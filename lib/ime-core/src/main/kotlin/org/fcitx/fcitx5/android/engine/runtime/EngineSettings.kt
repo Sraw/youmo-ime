@@ -57,7 +57,7 @@ data class EngineSettings(
     val wubi98: Boolean = false,
     /** 符号候选. */
     val symbols: Boolean = false,
-    /** 辅助码's table, [AUX_OFF], [AUX_ZIRANMA] or [AUX_IMPORTED]. */
+    /** 辅助码's table, one of [AUX_CODES]. */
     val auxCode: String = AUX_OFF,
     /** Its letters' way, as [strokeMode]. */
     val auxMode: String = STROKE_HEAD,
@@ -89,7 +89,16 @@ data class EngineSettings(
         const val AUX_CODE = "AuxCode"
         const val AUX_OFF = "Off"
         const val AUX_ZIRANMA = "Ziranma"
+        const val AUX_MORAN = "Moran"
+        const val AUX_MOQI = "Moqi"
+        const val AUX_HEXING = "Hexing"
+        const val AUX_HUMA = "Huma"
+        const val AUX_WUBI86 = "Wubi86"
+        const val AUX_WUBI98 = "Wubi98"
         const val AUX_IMPORTED = "Imported"
+        val AUX_CODES = listOf(
+            AUX_OFF, AUX_ZIRANMA, AUX_MORAN, AUX_MOQI, AUX_HEXING, AUX_HUMA, AUX_WUBI86, AUX_WUBI98, AUX_IMPORTED,
+        )
         const val AUX_MODE = "AuxCodeMode"
         const val TONE_MODE = "ToneMode"
 

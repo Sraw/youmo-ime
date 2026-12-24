@@ -131,12 +131,14 @@ pub struct SwipeMenuGrid {
     pub item_places: Vec<u32>,
 }
 
-/// The open editor: `first` and `selected` indexes, -1 for none; which buttons act.
+/// The open editor: `first`, `selected` and `under` (what letting go of the long press at once types, the first or with none
+/// the one it opens on) indexes, -1 for none; which buttons act.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct SwipeEditorState {
     pub items: Vec<SwipeItem>,
     pub first: i32,
+    pub under: i32,
     pub selected: i32,
     pub can_make_first: bool,
     pub can_left: bool,
@@ -608,6 +610,7 @@ impl SwipeDoor {
         Some(SwipeEditorState {
             items: ed.items().iter().map(|t| item_of_editor(t, ed.mark(t))).collect(),
             first: index(ed.first().and_then(|f| ed.items().iter().position(|t| t == f))),
+            under: index(e.editor.under()),
             selected: index(ed.selected()),
             can_make_first: e.editor.can_make_first(),
             can_left: can(Toward::Left),

@@ -483,9 +483,9 @@ impl NineKeys {
         self.taken.iter().any(|t| !t.letter)
     }
 
-    /// Whether a syllable taken ends at [at].
-    pub fn taken_to(&self, at: usize) -> bool {
-        self.taken.iter().any(|t| !t.letter && t.at + t.put.len() == at)
+    /// Whether a syllable taken starts between [at] and [end].
+    pub fn taken_in(&self, at: usize, end: usize) -> bool {
+        self.taken.iter().any(|t| !t.letter && (at..end).contains(&t.at))
     }
 
     // each syllable's commonest character's score; for the order offered only

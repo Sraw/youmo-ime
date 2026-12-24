@@ -7,8 +7,9 @@ package org.fcitx.fcitx5.android.input.status
 import android.app.AlertDialog
 import android.content.Context
 import android.view.View
-import android.widget.PopupMenu
+import android.widget.ListPopupWindow
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,6 +30,8 @@ import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.IconMenu
+import org.fcitx.fcitx5.android.input.OpenMenu
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.WordHint
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
@@ -63,7 +66,10 @@ class PanelActions(
     // floating, one-handed is of no use. Split, one-handed over it, and off is split again
     val oneHandedOffered get() = !floating
 
-    private var popupMenu: PopupMenu? = null
+    private val menu = OpenMenu()
+
+    @VisibleForTesting
+    internal val shownMenu: ListPopupWindow? get() = menu.shown
 
     // as the keyboard last heard of it (asking fcitx would block)
     private val keyboardPicker by lazy { KeyboardPicker(context) { fcitx.runImmediately { inputMethodEntryCached }.uniqueName } }
@@ -165,39 +171,28 @@ class PanelActions(
 
     /** Asked once more, saying what stays and what goes with it. */
     fun clearRecent(anchor: View) {
-        val popup = PopupMenu(context, anchor)
         val spans = listOf(
             LearningOp.Span.TEN_MINUTES to R.string.learning_span_ten_minutes,
             LearningOp.Span.HOUR to R.string.learning_span_hour,
             LearningOp.Span.TODAY to R.string.learning_span_today,
         )
-        for ((span, label) in spans) {
-            popup.menu.add(label).setOnMenuItemClickListener {
-                confirmClear(span, label)
-                true
-            }
-        }
-        popupMenu?.dismiss()
-        popupMenu = popup
-        popup.show()
+        show(IconMenu(anchor, spans.map { (_, label) -> IconMenu.Row(context.getString(label)) }) {
+            val (span, label) = spans[it]
+            confirmClear(span, label)
+        })
     }
 
     /** A toolbar button's own menu, put away as the others are. */
-    fun show(popup: PopupMenu) {
-        popupMenu?.dismiss()
-        popupMenu = popup
-        popup.show()
-    }
+    fun show(menu: IconMenu) = this.menu.show(menu)
 
     fun chooseKeyboard(anchor: View) {
-        popupMenu?.dismiss()
-        popupMenu = keyboardPicker.show(anchor)
+        keyboardPicker.menu(anchor)?.let(::show)
     }
 
-    fun dismiss() {
-        popupMenu?.dismiss()
-        popupMenu = null
-    }
+    /** True where a menu was up. */
+    fun dismiss(): Boolean = menu.close()
+
+    fun menuTakes(downTime: Long): Boolean = menu.takes(downTime)
 
     private fun confirmClear(span: LearningOp.Span, @StringRes label: Int) {
         val dialog = AlertDialog.Builder(context)

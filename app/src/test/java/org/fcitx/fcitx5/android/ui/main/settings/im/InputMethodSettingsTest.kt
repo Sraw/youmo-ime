@@ -192,6 +192,24 @@ class InputMethodSettingsTest {
         assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
     }
 
+    // the text pack's tables are refused while it lacks them; 自然码's and the user's own never are
+    @Test
+    @Uat("PY-431")
+    fun anAuxCodeOfTheTextPacksNeedsItsTable() {
+        val aux = InputMethodSettings.SHARED.flat().filterIsInstance<Choice>().single { it.key == EngineSettings.AUX_CODE }
+        val packed = EngineSettings.AUX_CODES - listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)
+        val was = auxCodesLacking
+        try {
+            auxCodesLacking = { packed }
+            assertEquals(packed, aux.values.filter { aux.refused(it) != null })
+            auxCodesLacking = { emptyList() }
+            assertTrue(aux.values.none { aux.refused(it) != null })
+        } finally {
+            auxCodesLacking = was
+        }
+        assertEquals("a later version's", EngineSettings.AUX_OFF, aux.nearest("NewerThanThis"))
+    }
+
     // one choice on both 五笔 pages; 98 refused while the text pack lacks its tables
     @Test
     fun wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables() {

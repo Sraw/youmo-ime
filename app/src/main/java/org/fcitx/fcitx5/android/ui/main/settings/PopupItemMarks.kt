@@ -54,7 +54,7 @@ class PopupItemMarks(
      * Always as many lines so nothing under it moves: a hint with nothing selected, what a variable item types now, else
      * how the selected is dragged; in a scroll list one line, blank for the last.
      */
-    val line: TextView = SteadyLine(ctx, if (menu) listOf(ctx.getString(R.string.long_press_card_line), selected("国"), ctx.getString(R.string.long_press_rows_apart)) else emptyList()).apply {
+    val line: TextView = SteadyLine(ctx, if (menu) listOf(ctx.getString(R.string.long_press_card_line), selected("国".repeat(SHOWN) + "…"), ctx.getString(R.string.long_press_rows_apart)) else emptyList()).apply {
         textSize = 12f
         setTextColor(ctx.styledColor(MaterialR.attr.colorOnSurfaceVariant))
         ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
@@ -135,9 +135,19 @@ class PopupItemMarks(
         val template = editor.items.getOrNull(editor.selected)?.takeIf { editor.selectedMark == ItemMark.Variables }
         line.text = when {
             template != null -> TextVariableHelp.typedNow(ctx, template, Calendar.getInstance())
-            editor.selected !in editor.items.indices -> ctx.getString(if (menu) R.string.long_press_card_line else R.string.scroll_list_line)
+            editor.selected !in editor.items.indices -> noneSelected()
             menu -> selected(shortened(editor.items[editor.selected]))
             else -> ""
+        }
+    }
+
+    // with no first the one letting go types is not one the user set
+    private fun noneSelected(): String {
+        val opens = editor.under.takeIf { editor.first == null }
+        return when {
+            !menu -> ctx.getString(R.string.scroll_list_line)
+            opens != null -> ctx.getString(R.string.long_press_no_first, shortened(opens))
+            else -> ctx.getString(R.string.long_press_card_line)
         }
     }
 
@@ -219,8 +229,13 @@ private class SteadyLine(ctx: Context, private val rooms: List<String>) : AppCom
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight).coerceAtLeast(1)
-        val lines = rooms.maxOfOrNull { StaticLayout.Builder.obtain(it, 0, it.length, paint, width).build().lineCount } ?: 1
-        if (minLines != lines || maxLines != lines) setLines(lines)
+        val laid = rooms.ifEmpty { listOf(" ") }.map {
+            StaticLayout.Builder.obtain(it, 0, it.length, paint, width).setUseLineSpacingFromFallbacks(isFallbackLineSpacing).build()
+        }
+        val lines = laid.maxOf { it.lineCount }
+        if (maxLines != lines) maxLines = lines
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // not lines by lineHeight: a fallback font's (Chinese) are taller
+        setMeasuredDimension(measuredWidth, laid.maxOf { it.height } + paddingTop + paddingBottom)
     }
 }

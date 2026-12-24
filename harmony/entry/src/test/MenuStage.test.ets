@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { SwipeEditorState, SwipeMenuGrid } from 'libyoumo_ohos.so';
-import { menuCrop, menuItemAt, menuLine, menuSpot, StageBox } from '../main/ets/common/MenuStageRules';
+import { menuCrop, menuItemAt, menuLine, menuOrder, menuSpot, StageBox } from '../main/ets/common/MenuStageRules';
 
 // 九键 5 in a short form: # over K 5 l, keys 100 × 40, the key under 5
 const GRID: SwipeMenuGrid = { left: 400, top: 200, rows: [[0, 1, 2], [-1, 3, -1]], itemRows: [2, 2, 2, 1], itemPlaces: [1, 2, 3, 2] };
@@ -9,7 +9,7 @@ function editor(selected: number): SwipeEditorState {
   return {
     items: [{ text: 'K', command: '', mark: '' }, { text: '5', command: '', mark: '' }, { text: 'l', command: '', mark: '' },
       { text: '.', command: '', mark: 'r' }],
-    first: 1, selected: selected, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false, canVariables: false, canAsIs: false, max: 16
+    first: 1, under: 1, selected: selected, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false, canVariables: false, canAsIs: false, max: 16
   };
 }
 
@@ -48,9 +48,17 @@ export default function menuStageTest() {
       expect(menuSpot(editor(-1), 3, GRID)).assertEqual('.，原样，第 1 行，左起第 2 个');
     })
 
+    it('theReaderGoesRowByRowFromTheTop', 0, () => {
+      expect(JSON.stringify(menuOrder(GRID))).assertEqual('[3,0,1,2]');
+    })
+
     it('theLineSaysWhatADragDoes', 0, () => {
       expect(menuLine(editor(-1), false)).assertEqual('和键盘上弹出的一样排，手指下的是首选');
       expect(menuLine(editor(0), false)).assertEqual('选中了「K」。按住它拖到别的字上，两个字换位置');
+      const none = editor(-1);
+      none.first = -1;
+      none.under = 2;
+      expect(menuLine(none, false)).assertEqual('松手打出 l，未设首选');
       expect(menuLine(editor(0), true)).assertEqual('字母和数字在最下面一行，符号在上面');
     })
   })

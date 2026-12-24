@@ -29,7 +29,6 @@
     <string name="whether_import_dict">您想要匯入此詞庫嗎？</string>
     <string name="opened_file_not_importable">不是能匯入的檔案</string>
     <string name="whether_import_pack">您想要匯入此資源包嗎？</string>
-    <string name="whether_import_theme">您想要匯入此主題嗎？</string>
     <string name="loading">正在載入</string>
     <string name="clipboard_listening">監聽剪貼簿</string>
     <string name="clipboard_limit">剪貼簿歷史紀錄限制</string>
@@ -1116,6 +1115,10 @@
     <string name="engine_data_phrase_pinyin">詞的聲調：mozillazg/phrase-pinyin-data，本專案校訂</string>
     <string name="engine_data_chaizi">拆字資料：開放詞典 kfcd/chaizi，部件讀音由本專案標注；筆畫表裡部分字的筆順按它的拆分由部件拼出（改作）</string>
     <string name="engine_data_aux_code">自然碼輔助碼表：萬象拼音 amzxyz/rime_wanxiang 的 ZRM-wanxiang.txt，經 HowcanoeWang/rime-lua-aux-code（MIT）轉存，未改動</string>
+    <string name="engine_data_aux_moran">魔然輔助碼表：rimeinn/rime-moran 的 moran_chai.txt（Copyright (C) 2024-2026 Project Moran，主要作者 ksqsf），轉成了 字=碼 的格式，轉後的表也按 CC BY-NC-SA 4.0 授權，只能非商業使用；轉換程式在本專案 lib/engine-rs/dict</string>
+    <string name="engine_data_aux_moqi">墨奇碼輔助碼表：gaboolic/moqima-tables，轉成了 字=碼 的格式</string>
+    <string name="engine_data_aux_hexing">鶴形輔助碼表：小鶴音形（何海峰的方案，https://flypy.cc）的雙形，qqj-jj/yehe 拆字。取自萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「野鹤」一欄，轉成了 字=碼 的格式；萬象拼音按 CC BY 4.0 散布這個檔案，碼的原作者沒有另外說明授權，作者要求就移除</string>
+    <string name="engine_data_aux_huma">虎碼首末輔助碼表：虎碼（https://www.tiger-code.com）首、末兩個字根的碼。取自萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「虎码首末」一欄，轉成了 字=碼 的格式；萬象拼音按 CC BY 4.0 散布這個檔案，碼的原作者沒有另外說明授權，作者要求就移除</string>
     <string name="engine_data_stroke_order">筆畫輸入、筆畫篩選和字卡的筆順（大陸規範筆順）：最初取自 cnchar（theajack/cnchar），之後由本專案維護校正</string>
     <string name="im_auto_select">打滿碼只有一個字時直接上屏</string>
     <string name="im_auto_select_summary">關掉後不自動上屏，等打下一碼時再上屏</string>
@@ -1164,19 +1167,28 @@
     <string name="filter_way_per_char">逐字</string>
     <string name="filter_way_any">任意字</string>
     <string name="aux_code">輔助碼</string>
-    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵、九鍵，和亂序17（照候選上方寫的鍵按）</string>
+    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵、九鍵，和亂序17（照候選上方寫的鍵按）。虎碼首末和五筆在亂序17 上用不了</string>
     <string name="aux_code_off">關</string>
     <string name="aux_code_ziranma">自然碼</string>
+    <string name="aux_code_moran">魔然</string>
+    <string name="aux_code_moqi">墨奇碼</string>
+    <string name="aux_code_hexing">鶴形</string>
+    <string name="aux_code_huma">虎碼首末</string>
+    <string name="aux_code_wubi86">五筆 86 前兩碼</string>
+    <string name="aux_code_wubi98">五筆 98 前兩碼</string>
+    <string name="aux_code_needs_pack_label">%1$s（需要文字包 v5）</string>
+    <string name="aux_code_needs_pack">這份碼表需要文字包 v5</string>
     <string name="aux_code_imported">匯入的碼表</string>
     <string name="aux_mode">輔助碼方式</string>
     <string name="aux_mode_summary">打的字母給哪個字。例：逐字打「jb」，j 給第一個字、b 給第二個字，留下「鎮定」</string>
     <string name="aux_code_import">匯入輔助碼碼表</string>
-    <string name="aux_code_import_none">還沒有匯入：選一個每行一個「字=碼」的文字檔，取代上次匯入的</string>
+    <string name="aux_code_import_none">還沒有匯入：選一個文字檔，每行一個字和它的碼（「字=碼」，或用定位字元、空格隔開），取代上次匯入的</string>
     <string name="aux_code_import_count">已匯入 %1$d 個字；再匯入一個檔案就取代</string>
     <string name="aux_code_import_not_luan17">亂序17 上用不了：這份碼表的字母不是按聲母編的（自然碼、鶴形、墨奇的是）</string>
     <string name="aux_code_import_done">匯入了 %1$d 個字（%2$d 個碼），%3$d 行讀不懂跳過了</string>
     <string name="aux_code_import_too_large">沒有匯入：檔案太大</string>
-    <string name="aux_code_import_empty">沒有匯入：沒有一行是「字=碼」</string>
+    <string name="aux_code_import_too_many">沒有匯入：編碼太多</string>
+    <string name="aux_code_import_empty">沒有匯入：沒有一行是一個字和它的碼（「字=碼」或「字 碼」）</string>
     <string name="aux_code_import_not_text">沒有匯入：不是 UTF-8 文字檔</string>
     <string name="import_not_text">沒有匯入：這不是文字檔</string>
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
@@ -1590,6 +1602,11 @@
     <string name="clipboard_unlimited_summary">條數設得太大可能會影響效能。</string>
     <string name="clipboard_recent">最近</string>
     <string name="clipboard_favorites">收藏</string>
+    <string name="clipboard_kind_all">全部</string>
+    <string name="clipboard_kind_number">號碼</string>
+    <string name="clipboard_kind_link">連結</string>
+    <string name="clipboard_kind_address">地址</string>
+    <string name="clipboard_kind_description">篩選：%s</string>
     <string name="clipboard_search">搜尋剪貼簿</string>
     <string name="clipboard_search_hint">打拼音或字母</string>
     <string name="clipboard_search_found">搜尋 %1$s：找到 %2$d 條</string>
@@ -1615,6 +1632,7 @@
     <string name="favorites_empty_history_off">打開「監聽剪貼簿」，複製後在「最近」裡長按收藏</string>
     <string name="favorites_empty_limit_zero">剪貼簿歷史上限是 0，複製的內容不會留下。調大上限後，在「最近」裡長按收藏</string>
     <string name="delete_all_recent">要刪除全部最近條目嗎？收藏不受影響。</string>
+    <string name="delete_all_recent_filtered">要刪除全部最近條目嗎？包括沒顯示出來的。收藏不受影響。</string>
     <string name="delete_all_recent_description">刪除全部最近條目</string>
     <string name="a11y_tab">標籤</string>
     <string name="a11y_sensitive_hidden">敏感內容，已隱藏</string>
@@ -1935,7 +1953,7 @@
     <string name="pack_unreadable">%1$s 沒能讀完（%2$s）。原來的資源包沒有變化。</string>
     <string name="pack_import_done_hint">匯入完成。選的 .youmopack 檔案已經用不到了，可以刪掉。</string>
     <string name="pack_unchanged_hint">原來的資源包沒有變化。</string>
-    <string name="pack_about">資源包隨每個版本和應用程式一起發布：文字版裡有文字包，語音版裡兩個都有。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
+    <string name="pack_about">資源包和安裝包放在同一個下載頁，單獨下載：文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
     <string name="pack_text_needed">需要匯入文字包才能打字</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是給更新版應用程式的：請更新幽默輸入法</string>
@@ -1993,7 +2011,8 @@
     <string name="shortcut_card_count">%1$d/%2$d</string>
     <string name="long_press_card">長按選單</string>
     <string name="long_press_card_summary">首選 %1$s · 共 %2$d 個</string>
-    <string name="long_press_card_summary_no_first">無首選 · 共 %1$d 個</string>
+    <string name="long_press_card_summary_no_first">放開打出 %1$s，未設首選 · 共 %2$d 個</string>
+    <string name="long_press_no_first">放開打出 %1$s，未設首選</string>
     <string name="long_press_card_summary_none">長按不彈出字元</string>
     <string name="long_press_card_read_only">唯讀</string>
     <string name="long_press_card_line">和鍵盤上彈出的一樣排，手指下的是首選</string>

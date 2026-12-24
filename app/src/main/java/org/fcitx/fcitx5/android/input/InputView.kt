@@ -211,7 +211,7 @@ class InputView(
 
     private var codeRowDp = KawaiiBarComponent.preeditHeight(fcitx.runImmediately { inputMethodEntryCached }.uniqueName)
     private val commonKeyActionListener = CommonKeyActionListener()
-    private val windowManager = InputWindowManager()
+    @VisibleForTesting internal val windowManager = InputWindowManager()
     @VisibleForTesting
     internal val kawaiiBar = KawaiiBarComponent()
     private val toolbarOverRow = if (codeFloats || !ThemeManager.prefs.toolbarFillsCodeRow.getValue()) null else ToolbarOverRow(kawaiiBar, preedit) { undoStripMoved() }
@@ -760,10 +760,12 @@ class InputView(
         ClipboardWindow.inputFinished()
     }
 
-    /** Back with a scroll column's menu up: true where it closed one. */
-    fun dismissMenu(): Boolean = keyboardWindow.inputFinished()
+    /** Back with a menu over the keyboard up, a candidate's first: true where it closed one. */
+    fun dismissMenu(): Boolean = dismissCandidateMenu() || keyboardWindow.inputFinished() || kawaiiBar.panelActions.dismiss() ||
+        windowManager.currentWindow?.dismissMenu() == true
 
-    override fun keyboardMenuTakes(downTime: Long): Boolean = keyboardWindow.menuTakes(downTime)
+    override fun keyboardMenuTakes(downTime: Long): Boolean =
+        kawaiiBar.panelActions.menuTakes(downTime) || windowManager.currentWindow?.menuTakes(downTime) == true
 
     // the candidates too: a remade view mid-typing showed the code row over an empty bar till the next key
     override fun onStartHandleFcitxEvent() {

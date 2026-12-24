@@ -1250,8 +1250,8 @@ private fun commandIcon(ctx: Context, command: KeyCommand) = ImageView(ctx).appl
 
 /**
  * A tap only selects; buttons act on it (a moving tap or a × beside it surprised). Buttons always there, so nothing moves.
- * [menu]: a long press's items as they pop up (the item's mark in words, a drag refused, a change); a [scroll] list's in a
- * column of their own order.
+ * [menu]: a long press's items as they pop up (the item's mark in words, a drag refused, a change); a [scroll] list's, and a
+ * long press's with no key to draw it over, in their own order.
  */
 @Suppress("LongParameterList")
 private fun chars(
@@ -1269,8 +1269,9 @@ private fun chars(
     val empty = text(ctx, ctx.getString(emptyText), body = true)
     val actions = FlexboxLayout(ctx).apply { flexWrap = FlexWrap.WRAP }
     lateinit var render: () -> Unit
-    val marks = PopupItemMarks(ctx, editor, field, punctuationKeys, scroll?.offered ?: ItemMark.entries, menu = menu != null) { render() }
-    val stage = menu?.invoke(marks::tag, marks::refused) { render() }
+    lateinit var marks: PopupItemMarks
+    val stage = menu?.invoke({ marks.tag(it) }, { marks.refused() }) { render() }?.takeIf { it.drawn }
+    marks = PopupItemMarks(ctx, editor, field, punctuationKeys, scroll?.offered ?: ItemMark.entries, menu = stage != null) { render() }
     val full = scroll?.full ?: R.string.long_press_full
     val buttons = listOfNotNull(
         Action(R.string.long_press_make_first, { editor.canMakeFirst }, editor::makeFirst).takeIf { scroll == null },
@@ -1289,8 +1290,9 @@ private fun chars(
     render = {
         stage?.render()
         keys.removeAllViews()
-        if (scroll != null) editor.items.forEachIndexed { i, item ->
-            val key = scroll.key(ctx, editor, i, marks.tag(item)) { keys.post { render() } }
+        if (stage == null) editor.items.forEachIndexed { i, item ->
+            val moved = { keys.post { render() }; Unit }
+            val key = scroll?.key(ctx, editor, i, marks.tag(item), moved) ?: plainKey(ctx, editor, i, marks.tag(item), moved)
             key.setOnClickListener { editor.tap(i); render() }
             keys.add(key, otherParams(ctx))
         }
@@ -1334,6 +1336,11 @@ private fun chars(
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(1))
     }
     return listOf((stage ?: keys) to 4, empty to 0, marks.line to 4, actions to 0, rule to 4, addRow to 4) + marks.underField()
+}
+
+/** An item in its list's own order, the first framed. */
+private fun plainKey(ctx: Context, editor: RustListEditor, i: Int, tag: String?, moved: () -> Unit): View = editor.items[i].let { item ->
+    KeyCaps.key(ctx, item, "", marked = item == editor.first, dimmed = false, selected = i == editor.selected, tag = tag).also { draggable(it, i, editor, moved) }
 }
 
 /** Held, it is carried to the item it is let go on (left and right stay for a screen reader). */
@@ -1447,7 +1454,8 @@ private fun longPressSummary(ctx: Context, editor: RustListEditor?): String = wh
     editor.items.isEmpty() -> ctx.getString(R.string.long_press_card_summary_none)
     // the count is what large text or a narrow screen has no room for
     editor.first != null && PopupItemMarks.cramped(ctx) -> ctx.getString(R.string.long_press_card_summary_short, editor.first)
-    // a key with no first: not said, since neither long press nor 长按首选 types it
-    else -> editor.first?.let { ctx.getString(R.string.long_press_card_summary, it, editor.items.size) }
-        ?: ctx.getString(R.string.long_press_card_summary_no_first, editor.items.size)
+    editor.first != null -> ctx.getString(R.string.long_press_card_summary, editor.first, editor.items.size)
+    // a long press let go at once types it all the same; 长按首选 does nothing
+    PopupItemMarks.cramped(ctx) -> ctx.getString(R.string.long_press_no_first, editor.under.orEmpty())
+    else -> ctx.getString(R.string.long_press_card_summary_no_first, editor.under.orEmpty(), editor.items.size)
 }

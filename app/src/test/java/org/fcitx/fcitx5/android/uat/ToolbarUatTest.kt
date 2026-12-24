@@ -19,6 +19,8 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.menuPopup
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
@@ -45,7 +47,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -287,10 +288,9 @@ class ToolbarUatTest {
     }
 
     private fun deleteAll(confirm: Boolean = true): String {
-        val before = ShadowPopupMenu.getLatestPopupMenu()
         h.tap(h.described(s(R.string.delete_all_recent_description)))
-        h.waitFor("the question") { ShadowPopupMenu.getLatestPopupMenu() !== before }
-        val question = ShadowPopupMenu.getLatestPopupMenu().menu.getItem(0).title.toString()
+        assertFalse("the editor keeps the window focus", h.menuPopup()!!.isModal)
+        val question = h.menuTitles().first()
         if (confirm) h.menuPick(h.service.getString(android.R.string.ok))
         h.after(500)
         h.relayout()
@@ -620,18 +620,16 @@ class ToolbarUatTest {
         assertNotNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
         h.tap(h.described(s(R.string.input_method_options)))
         assertNotNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
-        val before = ShadowPopupMenu.getLatestPopupMenu()
         h.tap(h.described(s(R.string.learning_clear_recent)))
-        assertTrue(ShadowPopupMenu.getLatestPopupMenu() !== before)
-        assertEquals(s(R.string.learning_span_ten_minutes), ShadowPopupMenu.getLatestPopupMenu().menu.getItem(0).title.toString())
+        assertEquals(s(R.string.learning_span_ten_minutes), h.menuTitles().first())
         assertFalse(lit(R.string.floating_keyboard))
-        val spans = ShadowPopupMenu.getLatestPopupMenu()
-        assertTrue(shadowOf(spans).isShowing)
         // the input view made anew for it: the spans gone with the old one
-        h.tap(h.described(s(R.string.floating_keyboard)))
+        val spans = h.menuPopup()!!
+        assertFalse("the editor keeps the window focus", spans.isModal)
+        h.described(s(R.string.floating_keyboard)).performClick()
         assertEquals(KeyboardStyle.FLOATING, TestStyles.stored(landscape = false))
         h.after(500)
-        assertFalse(shadowOf(spans).isShowing)
+        assertFalse(spans.isShowing)
     }
 
     @Test

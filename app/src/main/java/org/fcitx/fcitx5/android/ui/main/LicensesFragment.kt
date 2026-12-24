@@ -38,6 +38,10 @@ class LicensesFragment : PaddingPreferenceFragment() {
             VoiceFeature.Credit(getString(R.string.engine_data_emoji), "Unicode-3.0", "https://www.unicode.org/license.txt"),
             VoiceFeature.Credit(getString(R.string.engine_data_chaizi), "CC-BY-3.0", "https://github.com/kfcd/chaizi"),
             VoiceFeature.Credit(getString(R.string.engine_data_aux_code), "CC-BY-4.0", "https://github.com/amzxyz/rime_wanxiang"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_moran), "CC-BY-NC-SA-4.0", "https://github.com/rimeinn/rime-moran"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_moqi), "MIT, Copyright (c) 2024 gaboolic", "https://github.com/gaboolic/moqima-tables"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_hexing), "CC-BY-4.0", "https://github.com/amzxyz/rime-wanxiang"),
+            VoiceFeature.Credit(getString(R.string.engine_data_aux_huma), "CC-BY-4.0", "https://github.com/amzxyz/rime-wanxiang"),
             VoiceFeature.Credit(
                 getString(R.string.engine_data_stroke_order), "MIT, Copyright (c) 2017 - present theajack",
                 "https://github.com/theajack/cnchar/blob/b8397db3e08e88ebbf8acf92b5cbab1a7e4c1550/LICENSE",

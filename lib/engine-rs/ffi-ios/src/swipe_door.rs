@@ -255,6 +255,12 @@ fn board_of(id: &KeyId) -> &'static str {
     }
 }
 
+/// [board_of] a key's list, for the editor to draw it over; none for a key without one.
+#[uniffi::export]
+pub fn long_press_board(slot_key: String) -> Option<String> {
+    long_press_id(&slot_key).map(|id| board_of(&id).to_string())
+}
+
 fn resolver(board: &str, lists: &KeyLists, slots: &SwipeSlots) -> Option<KeyResolver> {
     let text = built_in::layout(board)?;
     let (variant, nodes) = wire::layout_nodes(&LayoutText::new(text.into(), Default::default()))?;
@@ -369,6 +375,11 @@ impl ListEditor {
 
     pub fn tap(&self, index: u32) {
         self.lock().tap(index as usize)
+    }
+
+    /// What letting go of the long press at once types: the first, or with none the one it opens on.
+    pub fn under(&self) -> Option<u32> {
+        self.lock().under().map(|i| i as u32)
     }
 
     pub fn can_make_first(&self) -> bool {

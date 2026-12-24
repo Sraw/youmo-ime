@@ -98,6 +98,18 @@ final class ThemesTests: XCTestCase {
         }
     }
 
+    /// A key of no board, or not on the one named, would have an empty card for its long press.
+    func testEveryKeyWithALongPressIsOnItsBoard() throws {
+        try theme("", files: [:])
+        let drawing = ThemeDrawing(try XCTUnwrap(ThemeSource.read(dir, dark: false)))
+        let keys = SwipeEditor(now: SwipeKeysView.read(), undo: nil).tabs().flatMap(\.keys)
+        XCTAssertGreaterThan(keys.filter { $0.hasPrefix("fn/") }.count, 5, "\(keys)")
+        for key in Set(keys) where longPressBoard(slotKey: key) != nil {
+            let shown = try drawing.keyboard(of: key, width: 390).scene.keys.compactMap(\.shortcut)
+            XCTAssertTrue(shown.contains(key), "\(key) not among \(shown)")
+        }
+    }
+
     func testACardThatEndedTheAppIsNotDrawnAgain() throws {
         try theme("", files: [:])
         var source = try XCTUnwrap(ThemeSource.read(dir, dark: false))

@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +30,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -87,8 +87,7 @@ class ClipboardSplitUatTest {
         h.waitFor("stored") { ClipboardManager.lastEntry?.text == "mima1234" }
         h.waitFor("dots listed") { startingWith("•") != null }
         held(startingWith("•")!!)
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        val titles = (0 until menu.size()).map { menu.getItem(it).title.toString() }
+        val titles = h.menuTitles()
         assertTrue(titles.toString(), s(R.string.delete) in titles)
         assertFalse(titles.toString(), s(R.string.clipboard_split) in titles)
     }
@@ -242,6 +241,22 @@ class ClipboardSplitUatTest {
         assertEquals("no hint over the page", none, buttonPlaces())
         h.tap(h.described(s(R.string.back_to_clipboard)))
         h.waitFor("listed") { h.entry("x.com li") != null }
+    }
+
+    /** The title gives way, not the buttons. */
+    @Test
+    @Uat("TB-404")
+    fun largeTextCutsTheTitleNotTheButtons() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        h.start()
+        h.copied("发到 li@x.com 看看")
+        h.clipboard("发到 li@x.com 看看")
+        split("发到 li@x.com 看看", "x.com")
+        val title = h.box(KeyboardHarness.all(h.inputView).first { h.shown(it) && it is TextView && it.text.toString() == s(R.string.clipboard_split) })
+        val places = buttonPlaces()
+        assertTrue("$title $places", title.right <= places[0].left)
+        places.zipWithNext { a, b -> assertTrue("$places", a.right <= b.left) }
+        assertTrue("$places", places.last().right <= h.box(h.inputView).right)
     }
 
     /** Shown as text with 隐藏敏感信息 off, an entry marked sensitive can be split: what is copied of it is marked too. */

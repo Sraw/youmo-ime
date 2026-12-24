@@ -77,13 +77,32 @@ class ThemeFragment : Fragment(), SearchAnchors {
         if (key in SIZE_KEYS) lifecycleScope.launch { previewUi.recalculateSize() }
     }
 
-    // opened from another app: asked about once, not again on the way back or as the page is made anew
+    // opened from another app: asked about once, not again on the way back; the page made anew (a turn) before the answer asks again
     private var opened: SettingsRoute.OpenedLook? = null
+    private var unanswered: SettingsRoute.OpenedLook? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState != null) return
-        opened = findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
+        opened = if (savedInstanceState == null) {
+            findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
+        } else {
+            // made anew before the activity gives the nav its graph: no route to ask it for yet
+            savedInstanceState.getString(UNANSWERED)?.let { SettingsRoute.OpenedLook(it, savedInstanceState.getBoolean(UNANSWERED_LAYOUT)) }
+        }
+        unanswered = opened
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        unanswered?.let {
+            outState.putString(UNANSWERED, it.uri)
+            outState.putBoolean(UNANSWERED_LAYOUT, it.layout)
+        }
+    }
+
+    /** Taken, declined, or said to be no import. */
+    fun openedAnswered() {
+        unanswered = null
     }
 
     /** The file a tab is to import on arrival, given once. */
@@ -251,6 +270,12 @@ class ThemeFragment : Fragment(), SearchAnchors {
         super.onStop()
     }
 
+    override fun onDestroyView() {
+        // left with the question open: not asked again on the way back
+        if (activity?.isChangingConfigurations != true) unanswered = null
+        super.onDestroyView()
+    }
+
     override fun onDestroy() {
         ThemeManager.removeOnChangedListener(onThemeChangeListener)
         AppPrefs.getInstance().keyboard.unregisterOnChangeListener(onSizeChangeListener)
@@ -260,6 +285,8 @@ class ThemeFragment : Fragment(), SearchAnchors {
     // the built-in themes by name (the user's own are not searched; the list shows them)
     companion object : SearchablePage {
         private const val LAYOUTS_TAB = 2
+        private const val UNANSWERED = "opened_unanswered"
+        private const val UNANSWERED_LAYOUT = "opened_unanswered_layout"
 
         private const val THEME = "view:theme/"
 

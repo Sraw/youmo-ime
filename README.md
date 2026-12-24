@@ -33,7 +33,7 @@
 
 ### 特色
 
-- **整句拼音**：全拼和双拼（小鹤、微软、自然码、首道、乱序17，乱序17 用自己的 17 键键盘），键盘可选全键盘、18 键、两个字母一个键的 14 键或九键（按 `64426` 就是"你好"），也能用注音九键、大千注音全键盘打；简拼、半截输入；中英混输（全拼和双拼都有，九键、14 键、18 键按英文字母所在的键也打得出）；点偏到相邻键时看点在键上的哪儿，自动纠正；打完拼音还能加辅助码（自然码或自己导入的码表）挑第一个字；前面选错的词点一下就能回去重选。
+- **整句拼音**：全拼和双拼（小鹤、微软、自然码、首道、乱序17，乱序17 用自己的 17 键键盘），键盘可选全键盘、18 键、两个字母一个键的 14 键或九键（按 `64426` 就是"你好"），也能用注音九键、大千注音全键盘打；简拼、半截输入；中英混输（全拼和双拼都有，九键、14 键、18 键按英文字母所在的键也打得出）；点偏到相邻键时看点在键上的哪儿，自动纠正；打完拼音还能加辅助码（自然码、魔然、墨奇码、鹤形、虎码首末、五笔前两码，或自己导入的码表）挑第一个字；前面选错的词点一下就能回去重选。
 - **笔画筛选**：打了拼音后在键盘上画一笔（横、竖、撇、点、折），只留第一个字这样起笔的候选，再画就按笔顺接着筛，不用翻页找字；也能换成画声调（ˉ ˊ ˇ ˋ），两根手指在键上左右一滑就切换（默认关，和滑行输入二选一）。展开候选后下面一排还能按声调、笔画、只看单字筛，不用开笔画筛选。
 - **自己训练的模型**：拼音和英文的 n-gram 模型从网页统计而来；两个小型句子模型参考前文，给整句重新排序，按手机处理器自动选用多少计算，候选在按键当时排好、不会停顿后跳动。
 - **新词**：近几年的新词（显眼包、破防、红温……）逐个校对后收进词库，每次发版更新。
@@ -72,10 +72,15 @@
 
 ### 下载
 
-到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 348 MB，语音版（再加语音包）约 524 MB；增强语音包单独一个文件，替换语音包用。
-需要 Android 10 以上的 arm64 手机。安装包约 35.1 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
+到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 的最新版，在页面下面的附件里下载。第一次安装要两个文件：
 
-**鸿蒙版**：已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机）。在应用市场搜「幽默输入法」，或打开[应用市场的页面](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo)安装；0.8.0 起文字包随应用一起装好，装完就能打字。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
+1. **安装包** `youmo-<版本>.apk`（约 35.1 MB）：先装它。
+2. **文字包** `youmo-text-v<N>.youmopack`（约 313 MB，词库和模型）：装好后打开应用，在 **设置 → 资源包** 导入，导入了才能打字。
+
+要语音输入，再下一个语音包，同样导入：`youmo-voice-basic-v<N>.youmopack`（约 176 MB），或更准的增强语音包 `youmo-voice-enhanced-v<N>.youmopack`（约 561 MB），二选一。
+需要 Android 10 以上的 arm64 手机，详细步骤见[安装与上手](docs/getting-started.md)。资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
+
+**鸿蒙版**：已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机）。在应用市场搜「幽默输入法」，或打开[应用市场的页面](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo)安装；0.8.0 起文字包随应用一起装好，装完就能打字。Releases 里的 `youmo-harmony-…-unsigned.zip` 是没有签名的鸿蒙安装包，不能直接装到手机上，给会自己签名的人用。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
 ### 下一步计划
 
@@ -95,6 +100,11 @@
 - 生僻字屏蔽的分组：一、二、三级字取自 Unihan 的 kTGH（《通用规范汉字表》，Unicode-3.0），繁体字按上面 OpenCC 的 `TSCharacters.txt`。
 - 拆字数据来自开放词典《汉语拆字字典》[kfcd/chaizi](https://github.com/kfcd/chaizi)（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)），按本项目的拼音数据给部件注音，未改动拆分；笔画表里一部分字的笔顺也是按它的拆分由部件拼出来的（改作，见下一条）。
 - 自然码辅助码的码表是万象拼音（[amzxyz/rime_wanxiang](https://github.com/amzxyz/rime_wanxiang)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）的 `ZRM-wanxiang.txt`，取自 [HowcanoeWang/rime-lua-aux-code](https://github.com/HowcanoeWang/rime-lua-aux-code)（MIT）转存的那份，未改动。
+- 文字包（v5 起）里的其他辅助码码表，都转成了 `字=码` 的格式（转换程序 `lib/engine-rs/dict/src/aux_codes.rs`，来源和校验和在 `EngineDataPlugin.kt`）：
+  - 魔然：[rimeinn/rime-moran](https://github.com/rimeinn/rime-moran) 的 `moran_chai.txt`，Copyright (C) 2024-2026 Project Moran，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。转后的 `auxcode-moran.data` 也按这份许可单独授权，只能非商业使用。iPhone 版的文字包里没有它。
+  - 墨奇码：[gaboolic/moqima-tables](https://github.com/gaboolic/moqima-tables)（MIT，Copyright (c) 2024 gaboolic）。
+  - 鹤形、虎码首末：取自万象拼音（[amzxyz/rime-wanxiang](https://github.com/amzxyz/rime-wanxiang)）`custom/aux_code.csv` 的「野鹤」「虎码首末」两列，万象拼音按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 分发这个文件。鹤形是[小鹤音形](https://flypy.cc)（何海峰的方案）的双形，由 [qqj-jj/yehe](https://github.com/qqj-jj/yehe) 拆字；虎码的方案见 [tiger-code.com](https://www.tiger-code.com)。这两种码的原作者都没有另外说明许可；作者要求移除，就移除。
+  - 五笔 86、98 前两码：由上面的五笔码表算出。
 - 笔画（笔画输入、笔画查字、笔画筛选、字卡的笔顺）：每个字一种大陆笔顺，共 27,863 字，出自本项目维护的两份表。`lexicon/stroke-order.tsv`（7,838 个字和部件，每笔按具体笔形）最初取自 [cnchar](https://github.com/theajack/cnchar)（MIT，Copyright (c) 2017 - present theajack），之后由本项目按规范校正、补齐《通用规范汉字表》；`lexicon/stroke-kinds.tsv`（其余 20,025 字，只分横竖撇点折五类）由 [rime-stroke](https://github.com/rime/rime-stroke)（LGPL-3.0-only）的笔画推出，取大陆那一种，另用上面 chaizi 的拆分按部件拼、Unicode Unihan 的笔画数（Unicode-3.0）挑选。合起来的笔画表按 LGPL-3.0 发布；并进来的 CC BY 3.0 部分只是每笔属于哪一类，近乎事实，照 CC BY 3.0 署名并注明改作。
 - 内置主题液态玻璃、霓虹赛博、国风·天青、机械键帽、奶油、护眼·纸色、多巴胺的素材都是本项目做的：图片由程序绘制，图标是手写的 SVG，按键音由脚本合成，以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
 - 自己统计和训练的部分：n-gram 和新词来自 [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb)、[FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2)（ODC-By 1.0）和 [Common Crawl](https://commoncrawl.org) 的网页；
@@ -159,10 +169,15 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 
 ### Download
 
-The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 348 MB, the voice bundle (and the voice pack) about 524 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
-Needs an arm64 phone on Android 10 or later. The APK is about 35.1 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
+From the files at the bottom of the latest [release](https://github.com/Sraw/youmo-ime/releases/latest). A first install takes two:
 
-**HarmonyOS**: on Huawei's AppGallery in mainland China, for phones on HarmonyOS 6.0 and later. Search AppGallery for 「幽默输入法」, or open [its page](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo). From 0.8.0 the text pack is installed with the app, so you can type right away. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
+1. **The APK**, `youmo-<version>.apk` (about 35.1 MB): install it first.
+2. **The text pack**, `youmo-text-v<N>.youmopack` (about 313 MB, the dictionary and models): open the app and import it under **Settings → Resource packs**; the keyboard types only once it is there.
+
+For voice input, download a voice pack too and import it the same way: `youmo-voice-basic-v<N>.youmopack` (about 176 MB), or the more accurate enhanced one, `youmo-voice-enhanced-v<N>.youmopack` (about 561 MB), one or the other.
+Needs an arm64 phone on Android 10 or later. When no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
+
+**HarmonyOS**: on Huawei's AppGallery in mainland China, for phones on HarmonyOS 6.0 and later. Search AppGallery for 「幽默输入法」, or open [its page](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo). From 0.8.0 the text pack is installed with the app, so you can type right away. The `youmo-harmony-…-unsigned.zip` in Releases is the HarmonyOS package without a signature: a phone does not install it as it is, it is for those who sign it themselves. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
 ### Next
 
@@ -182,6 +197,11 @@ Needs an arm64 phone on Android 10 or later. The APK is about 35.1 MB; the model
 - Rare character groups: levels 1 to 3 from Unihan's kTGH (the Table of General Standard Chinese Characters, Unicode-3.0), traditional characters by OpenCC's `TSCharacters.txt` above.
 - Characters by their parts (拆字): the open 汉语拆字字典 [kfcd/chaizi](https://github.com/kfcd/chaizi) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), its parts read by this project's pinyin data, the splits unchanged; its splits also build some characters' stroke orders in the stroke table from their parts (an adaptation, see the next line).
 - 自然码辅助码's table: 万象拼音's `ZRM-wanxiang.txt` ([amzxyz/rime_wanxiang](https://github.com/amzxyz/rime_wanxiang), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) as [HowcanoeWang/rime-lua-aux-code](https://github.com/HowcanoeWang/rime-lua-aux-code) (MIT) keeps it, unchanged.
+- The text pack's other 辅助码 tables (v5 on), each converted to `字=码` lines (by `lib/engine-rs/dict/src/aux_codes.rs`; sources and checksums in `EngineDataPlugin.kt`):
+  - 魔然: `moran_chai.txt` of [rimeinn/rime-moran](https://github.com/rimeinn/rime-moran), Copyright (C) 2024-2026 Project Moran, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The converted `auxcode-moran.data` is licensed apart from the app under the same terms, for non-commercial use only. The iPhone's text pack does not have it.
+  - 墨奇码: [gaboolic/moqima-tables](https://github.com/gaboolic/moqima-tables) (MIT, Copyright (c) 2024 gaboolic).
+  - 鹤形 and 虎码首末: from the 野鹤 and 虎码首末 columns of `custom/aux_code.csv` in 万象拼音 ([amzxyz/rime-wanxiang](https://github.com/amzxyz/rime-wanxiang)), which gives the file out under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 鹤形 is the shape half of [小鹤音形](https://flypy.cc) (何海峰's scheme), its characters divided by [qqj-jj/yehe](https://github.com/qqj-jj/yehe); 虎码 is described at [tiger-code.com](https://www.tiger-code.com). The authors of the two codes state no licence of their own; either is removed if its author asks.
+  - The first two letters of 五笔 86 and 98: from the 五笔 tables above.
 - Strokes (stroke input, strokes after u, the stroke filter, a card's stroke order): one mainland order a character, 27,863 characters, from two tables this project keeps. `lexicon/stroke-order.tsv` (7,838 characters and parts, each stroke by its shape) was first taken from [cnchar](https://github.com/theajack/cnchar) (MIT, Copyright (c) 2017 - present theajack), corrected against the standard and filled to the Table of General Standard Chinese Characters since; `lexicon/stroke-kinds.tsv` (the other 20,025, in the five kinds only) is derived from [rime-stroke](https://github.com/rime/rime-stroke) (LGPL-3.0-only), its mainland order, built from parts by chaizi's splits above and chosen by Unihan's stroke counts (Unicode-3.0). The stroke table as a whole is LGPL-3.0; the CC BY 3.0 part in it is only which of five kinds each stroke is, close to a fact, credited and marked as adapted as CC BY 3.0 asks.
 - The built-in themes 液态玻璃, 霓虹赛博, 国风·天青, 机械键帽, 奶油, 护眼·纸色 and 多巴胺: all their assets are made by this project (images drawn by a program, hand-written SVG icons, key sounds synthesized by a script), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Counted and trained by this project: n-grams and new words from web pages of [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb), [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2) (ODC-By 1.0) and [Common Crawl](https://commoncrawl.org);

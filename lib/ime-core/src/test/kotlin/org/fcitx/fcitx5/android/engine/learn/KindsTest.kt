@@ -74,6 +74,13 @@ class KindsTest {
         assertEquals("ㄅㄉㄚ ˙", Kinds.shownKeys(Code(Kinds.ZHUYIN_NINE, "${ZhuyinKeys.groupCode(0)}${ZhuyinKeys.toneCode(5)}")))
         assertEquals("bn ui", Kinds.shownKeys(Code(Kinds.keys(NineKeyLetters.G14.tag()), "${NineKeyLetters.G14.key('b')}${NineKeyLetters.G14.key('u')}")))
         assertEquals("nihao", Kinds.shownKeys(Code(Kinds.FULL, "nihao")))
+        // a layout's own groups written as 双拼's nine keys are filed: the codes tell them apart
+        val own = NineKeyLetters.custom(nine.tag().split(','))
+        for (keys in listOf(nine, own)) {
+            val code = Code("spk:MS:${nine.tag()}", "${keys.key('m')}${keys.key('g')}")
+            assertEquals(keys, Kinds.keysOf(code))
+            assertEquals("mno ghi", Kinds.shownKeys(code))
+        }
     }
 
     // a zhuyin code with a tone is one written before 0.6.3: no other kind's keys are tones

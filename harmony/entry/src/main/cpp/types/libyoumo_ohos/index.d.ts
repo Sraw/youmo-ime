@@ -741,6 +741,8 @@ export class Engine {
   methods(): string[];
   /** Whether the text pack has 五笔 98's tables; without them WubiVersion 98 types 86's. */
   hasWubi98(): boolean;
+  /** AuxCode's values whose table the text pack does not have (all but 自然码 before v5). */
+  auxCodesLacking(): string[];
   /** Types with name (one of methods) from now on: what is typed goes in as Return commits it. Null where it was the
    *  input method already. */
   setMethod(name: string, learning: boolean): KeyReply | null;
@@ -2133,12 +2135,21 @@ export interface ClipCard {
   time: number;
 }
 
+/** `kinds`: a clip's by the filter's bits (1 号码, 2 链接, 4 地址), as `ids` go; `offered`: all there are. */
+export interface ClipKinds {
+  ids: number[];
+  kinds: number[];
+  offered: number;
+}
+
 /** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
   /** For a backup: 收藏 alone, nothing of 最近. */
   favorites(): BackupFavorite[];
   list(favorites: boolean): ClipCard[];
+  /** The kinds of a page's clips, told on libuv's thread. */
+  kindsLater(favorites: boolean): Promise<ClipKinds>;
   get(id: number): Clip | null;
   /** False for one not kept: blank, too long or no room for any. */
   add(text: string, now: number, limit: number): boolean;
@@ -2202,6 +2213,15 @@ export function plainClipSearch(): ClipSearch;
 export function clipActions(favorites: boolean, first: boolean): string[];
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
+/** The kind still chosen (0 全部) once a page's clips hold the kinds `offered`. */
+export function clipKindKept(chosen: number, offered: number): number;
+/** The filter's row in a panel `height` vp high; `reach`: how far below it a finger still means it. */
+export interface ClipFilterRow {
+  height: number;
+  reach: number;
+  stays: boolean;
+}
+export function clipFilterRow(height: number): ClipFilterRow;
 export function clipShowsEnter(locked: boolean, returns: boolean): boolean;
 export function quickListOpens(list: boolean, entered: boolean, typedEmpty: boolean): boolean;
 export function quickListCloses(quick: boolean, typedEmpty: boolean): boolean;
@@ -2823,10 +2843,11 @@ export interface SwipeMenuGrid {
   itemPlaces: number[];
 }
 
-/** first and selected -1 for none. */
+/** first, selected and under -1 for none; under: what the long press let go at once types, the first or with none the one it opens on. */
 export interface SwipeEditorState {
   items: SwipeItem[];
   first: number;
+  under: number;
   selected: number;
   canMakeFirst: boolean;
   canLeft: boolean;
@@ -3656,7 +3677,7 @@ export interface AuxImport {
   onLuan17: boolean;
 }
 
-/** bytes, a `字=码` file the user chose, as the table userDir's engine reads for 辅助码. */
+/** bytes, a file of characters and their codes the user chose, as the table userDir's engine reads for 辅助码. */
 export function auxCodeImport(userDir: string, bytes: Uint8Array): AuxImport;
 
 /** userDir's imported 辅助码 table: how many characters it has, 0 for none, and AuxImport's onLuan17. */

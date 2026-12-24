@@ -66,7 +66,7 @@ a swipe, and the 工具栏 command opens the panel.
 What covers the bar (`Display::covers`, `IdleUi.covered`: a clipboard suggestion, a sum's result, a password manager's logins) takes both sides' room
 too, all but the first slot, always the arrow then: it opens the toolbar, or with nothing to open goes back to the bar at rest (read 「返回工具栏」; `IdleBar::menu_tapped`), and the right's last; the buttons are in their slots
 after it. The address suggestions, there for the whole field, cover nothing: shown where the empty middle has two slots (`Slots.addresses`).
-A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
+A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a menu (`IconMenu`) of the crate's
 `ToolbarConfig::menu`: the places it is not in (left, right, on the toolbar, the panel, hidden), greyed where the bar has no room, and 工具栏设置…; saved at once with an undo
 chip that says whom it sent to the panel (`toolbarMoved`: a full toolbar's last shown makes way). The same menu is the settings page's. The gear has none but the way to that page, so
 nobody locks himself out. Pinned 🌐 (the input method
@@ -1349,7 +1349,7 @@ in a password. Touches: `BaseKeyboard.findTouchTarget` asks the columns first an
 alone, as its own target in the keyboard's per-finger dispatch (the keyboard intercepts as before: a child taking the
 finger would have the others cancelled); a second finger on a column does nothing and voids the first's tap (not its
 drag once the column has moved), one on a key types, a column's finger never glides. A press held `longPressDelay` without passing the touch slop or scrolling opens the item's menu, a non-focusable
-`ListPopupWindow` anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
+`ListPopupWindow` (`IconMenu`, as every menu over the keyboard: a clipboard entry's, 清空最近's question, a toolbar button's, 键盘's and 清掉最近's, each place's one held by an `OpenMenu`; a focusable one, a `PopupMenu`, takes the editor's window focus, and a field that starts its input again on getting it back puts the panel and its undo away; `InputView.dismissMenu` closes them and a candidate's for back) anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
 each a TalkBack action too): the finger's moves and lift after it do nothing, an item is run by a tap, the item stays
 `activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays), a tap elsewhere on the
 keyboard only closes it (types nothing), a tap on the app closes it and reaches the app too (`ScrollColumnMenuTest.theMenuClosesWhen`). The board crate's `scroll_list_menu.rs` decides (ime-core's `ScrollListMenu` its values): the first has no 移到最前, an only
@@ -2502,6 +2502,9 @@ main, its models in the voice pack. The keyboard reaches voice through `VoiceFea
 `PackStore.status(VOICE)`: without a usable pack a notice says 语音输入需要导入语音包 (or which version)
 and a tap opens the 资源包 page; then the permission. An input method cannot ask for
 a permission itself, so `VoicePermissionActivity` asks and closes; it is asked on first use only.
+The dialog's window puts the keyboard away and below Android 12 the system leaves it so: answered, the service shows itself again
+as the same field's input starts (`takeAnswered`): the first field to start within `COMES_BACK_MS` (3 s) of the answer, alike the one asked in by app, id, type, name and hint. A web page's or
+Compose's has no id, so another just like it passes too; one the user taps meanwhile has its keyboard anyway.
 Refused by the system at once, with no dialog, when it had been asked before (refused for good), the page opens the app's
 settings page. Any other refusal after which the system would ask no more (the dialog dismissed, a second 拒绝, a refusal with no
 dialog slower than 0.5 s, or on the page's first ask after two in 试一试灵敏度: they cannot be told apart) is said on the strip above
@@ -3132,6 +3135,8 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
 ## Strings and languages
 
 The app speaks 简体中文, 繁體中文 and English (`AppLanguage`, chosen in the settings, independent of
-the phone's language) and nothing else: `androidResources.localeFilters` drops libraries'
+the phone's language; below Android 13 appcompat gives it to the activities alone, so `FcitxApplication.getResources` and the service's
+have it from the app's own copy, `Locales.picked`, as the settings' row does, and are told of a pick before appcompat, which takes the application's languages for the phone's when the
+phone's are picked again; a backup restores the app's copy, not appcompat's own, so each start hands appcompat the app's, `AppLanguage.handStored`) and nothing else: `androidResources.localeFilters` drops libraries'
 other translations. The host's own texts (the status area's toggles, tips, the input method name
 overlay, the default group's name) are app string resources too (`AppHostStrings`); there is no gettext.

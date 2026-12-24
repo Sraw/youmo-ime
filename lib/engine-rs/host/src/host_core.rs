@@ -512,17 +512,12 @@ impl<'e> HostCore<'e> {
                 if has_focus {
                     return;
                 }
-                // another app bound before the focused one unbound: its cleared panel goes nowhere, so send this one's
-                let replaced = h.contexts.focused();
-                if let Some(r) = replaced {
-                    h.focus_out_ic(r);
+                if let Some(replaced) = h.contexts.focused() {
+                    h.focus_out_ic(replaced);
                 }
                 h.contexts.focus(uid, true);
                 h.activate_input_method(uid);
                 h.focus_in(uid);
-                if replaced.is_some() {
-                    h.update_panel(uid);
-                }
             } else if has_focus {
                 h.focus_out_ic(uid);
             }
@@ -536,6 +531,12 @@ impl<'e> HostCore<'e> {
     }
 
     fn focus_out_ic(&mut self, uid: i32) {
+        // now: once its time is up the context may no longer be the active one, and its empty panel goes nowhere
+        self.hide_input_method_info(uid);
+        // another app bound before this one is left: this one's cleared panel goes nowhere either, so send that one's
+        if let Some(active) = self.contexts.active().filter(|&a| a != uid) {
+            self.update_panel(active);
+        }
         self.contexts.focus(uid, false);
         let Some(ic) = self.contexts.get(uid) else { return };
         if !ic.has(Capability::CLIENT_UNFOCUS_COMMIT) {

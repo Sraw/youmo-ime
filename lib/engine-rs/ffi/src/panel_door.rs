@@ -14,6 +14,7 @@ use youmo_board::address_book::{self as address, AddressBook, AddressField, Addr
 use youmo_board::address_learning::{AddressLearning, Left, Read};
 use youmo_board::address_suggestions::suggest;
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
+use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages::{self as pages, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
 use youmo_board::code_row;
@@ -119,6 +120,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             o.all(chunks::chunks(&text, &words), |o, c| o.number(c.start as i32).number(c.end as i32))
         }
         146 => o.number(chunks::cut(&i.own(), i.size()).len() as i32),
+        // the kinds of one entry by their bits
+        148 => o.number(kinds::kinds(&i.own()).bits().into()),
         147 => {
             let (text, all): (_, Vec<Chunk>) = (i.own(), i.many(|i| i.size()..i.size()));
             o.units(Some(&chunks::join(&text, &all, &i.many(In::size))))
@@ -227,6 +230,8 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         73 => one(code_row::magnifier_left(f.int(), f.int(), f.int())),
         74 => [code_row::ENLARGED_DP.into(), code_row::ENLARGED_TEXT.into(), 0.0, 0.0, 0.0, 0.0],
         75 => one(code_row::toolbar_fills(f.flag(), f.flag(), f.flag(), f.flag()).into()),
+        76 => one(kinds::kept(f.int() as u8, f.int() as u8).into()),
+        77 => [kinds::ROW_DP.into(), kinds::ROW_REACH_DP.into(), f64::from(kinds::row_stays(f.float())), 0.0, 0.0, 0.0],
         _ => one(chunks::scroll_direction(f.float(), (f.float(), f.float()), f.int(), f.int(), f.float())),
     }
 }

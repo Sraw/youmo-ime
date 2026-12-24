@@ -5,7 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PopupFrame, scenePopup, scenePopupKeys, SceneMeasurer, SceneTheme, SwipeEditorState, SwipeItem, SwipeMenuGrid, SwipePageDoor } from 'libyoumo_ohos.so';
 import { askPopup, KeyNode, Lacking, PopupAnswer, Scene } from '../ime/scene/SceneBytes';
 import { css, IconData, measured, ScenePainter } from '../ime/scene/ScenePainter';
-import { menuCrop, MenuCrop, menuItemAt, menuSpot, menuTag, StageBox } from '../common/MenuStageRules';
+import { menuCrop, MenuCrop, menuItemAt, menuOrder, menuSpot, menuTag, StageBox } from '../common/MenuStageRules';
 import { CapBoard } from './SwipeCaps';
 
 const KEY_MIN_WIDTH_DP = 34;
@@ -37,6 +37,7 @@ export struct MenuStage {
   @Event onRefused: () => void = () => {};
   @Local crop: MenuCrop = new MenuCrop();
   @Local boxes: StageBox[] = [];
+  @Local order: number[] = [];
   private grid: SwipeMenuGrid | undefined = undefined;
   private keyWidth: number = 1;
   private popup: Scene | undefined = undefined;
@@ -98,11 +99,13 @@ export struct MenuStage {
     const grid = this.door.menuPlace(outer, trigger, keyHeight, lift, this.keyWidth) ?? undefined;
     this.grid = grid;
     const items = texts();
-    const first = this.door.editorState()?.first ?? -1;
+    const now = this.door.editorState() ?? this.editor;
     this.popup = grid === undefined || sizes.length < 3 || items.length === 0 ? undefined : this.ask(() => scenePopup(this.theme, env, this.measurer, items,
-      grid.rows, this.keyWidth, sizes[1], sizes[2], first))?.scene;
+      grid.rows, this.keyWidth, sizes[1], sizes[2], now.under))?.scene;
     this.cropped();
-    if (items.some((t: string, i: number) => t !== this.editor.items[i]?.text)) {
+    // what can be done with a list just added to is known once it is placed
+    if (items.some((t: string, i: number) => t !== this.editor.items[i]?.text) || now.canLeft !== this.editor.canLeft ||
+      now.canRight !== this.editor.canRight) {
       this.onChanged();
     }
   }
@@ -115,6 +118,7 @@ export struct MenuStage {
     const b = this.cap.bounds;
     this.crop = menuCrop(g, this.keyWidth, this.px(KEY_HEIGHT_DP), new StageBox(b.left, b.top, b.right, b.bottom), this.board.width, this.w, this.px(EDGE_DP));
     this.boxes = this.crop.items;
+    this.order = menuOrder(g);
   }
 
   private draw(): void {
@@ -179,7 +183,7 @@ export struct MenuStage {
     const colors = this.theme.colors();
     c.font = `${Math.round(8 * density * this.crop.scale)}px sans-serif`;
     c.textAlign = 'center';
-    c.fillStyle = css((i === this.editor.first ? colors['genericActiveForeground'] : colors['popupText']) ?? 0);
+    c.fillStyle = css((i === this.editor.under ? colors['genericActiveForeground'] : colors['popupText']) ?? 0);
     c.fillText(words, (box.left + box.right) / 2, box.bottom - density, box.right - box.left);
   }
 
@@ -299,11 +303,11 @@ export struct MenuStage {
           this.lay();
           this.draw();
         })
-      ForEach(this.boxes, (b: StageBox, i: number) => {
+      ForEach(this.order.filter((i: number) => i < this.boxes.length), (i: number) => {
         Row()
-          .width(this.vp(b.right - b.left))
-          .height(this.vp(b.bottom - b.top))
-          .position({ x: this.vp(b.left), y: this.vp(b.top) })
+          .width(this.vp(this.boxes[i].right - this.boxes[i].left))
+          .height(this.vp(this.boxes[i].bottom - this.boxes[i].top))
+          .position({ x: this.vp(this.boxes[i].left), y: this.vp(this.boxes[i].top) })
           .accessibilityText(menuSpot(this.editor, i, this.grid))
           .accessibilitySelected(i === this.editor.selected)
           .onClick(() => {
@@ -311,7 +315,7 @@ export struct MenuStage {
             this.onChanged();
           })
           .id(`swipes-item-${i}`)
-      }, (b: StageBox, i: number) => `${i}|${b.left}|${b.top}|${b.right}|${b.bottom}|${menuSpot(this.editor, i, this.grid)}|${i === this.editor.selected}`)
+      }, (i: number) => `${i}|${this.boxes[i].left}|${this.boxes[i].top}|${this.boxes[i].right}|${this.boxes[i].bottom}|${menuSpot(this.editor, i, this.grid)}|${i === this.editor.selected}`)
     }
     .width('100%')
     .height(this.vp(Math.max(1, this.crop.height)))

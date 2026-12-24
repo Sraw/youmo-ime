@@ -223,4 +223,4 @@ App 里不能改主题；做主题在网页上做：**外观 → 主题 → 新�
 本项目由 Fcitx5 for Android 分叉而来，问题请报在这里，不要报到上游。
 
 **是开源的吗？**
-是。源代码在 GitHub（[Sraw/youmo-ime](https://github.com/Sraw/youmo-ime)），代码按 LGPL-2.1-or-later 授权；**⋮ → 关于** 里有源代码、许可和第三方库许可证。语音包按 CC BY-NC-SA 4.0 授权，只能非商业使用（见[语音包下载](voice-packs.md)）。
+是。源代码在 GitHub（[Sraw/youmo-ime](https://github.com/Sraw/youmo-ime)），代码按 LGPL-2.1-or-later 授权；**⋮ → 关于** 里有源代码、许可和第三方库许可证。语音包按 CC BY-NC-SA 4.0 授权，只能非商业使用（见[语音包下载](voice-packs.md)）；安卓、鸿蒙的文字包里的魔然辅助码码表也是（iPhone 版没有这张表）。

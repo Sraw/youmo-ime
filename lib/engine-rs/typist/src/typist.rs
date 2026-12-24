@@ -30,6 +30,7 @@ use youmo_engine::runtime::shelf::{self, TABLE_DIR};
 use youmo_engine::runtime::{im, keyboard};
 use youmo_engine::session::Action;
 use youmo_engine::stroke::FilterAct;
+use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
@@ -781,6 +782,12 @@ impl Typist {
     /// Whether the text pack has 五笔 98's tables (v2 on): without them `WubiVersion` `98` types 86's.
     pub fn has_wubi98(&self) -> bool {
         has_wubi98(&self.listener.source)
+    }
+
+    /// `AuxCode`'s values whose table the text pack does not have: 形 is not offered with them.
+    pub fn aux_codes_lacking(&self) -> Vec<String> {
+        let source = &self.listener.source;
+        AuxScheme::lacking(|f| source.find(f).is_ok()).into_iter().map(|s| s.key().to_string()).collect()
     }
 
     /// The input methods the text pack has the data for, in Android's order, by its names (`engine-pinyin`,
@@ -1638,7 +1645,7 @@ impl ItemRow {
             kind: lossy(&code.kind),
             keys: lossy(&code.keys),
             shown: item_keys(&code),
-            form: item_form(&code.kind).to_string(),
+            form: item_form(&code).to_string(),
             scheme: kinds::shuangpin_scheme(&code.kind).map(|s| lossy(&s)).unwrap_or_default(),
             old: kinds::is_zhuyin(&code.kind) && code.keys.iter().any(|&c| ZhuyinKeys::tone_of(c) > 0),
             ..row
@@ -1667,8 +1674,10 @@ fn item_keys(code: &Code) -> String {
 }
 
 /// `LearnedItemsFragment.kind`.
-fn item_form(kind: &[u16]) -> &'static str {
+fn item_form(code: &Code) -> &'static str {
+    let kind = code.kind.as_slice();
     let tag = kinds::keys_tag(kind);
+    let nine_sp = NineKeyLetters::nine_sp();
     let on = |k: &NineKeyLetters| tag.as_deref() == Some(u16s(&k.tag()).as_slice());
     if kinds::is(kind, kinds::FULL) {
         "full"
@@ -1683,7 +1692,8 @@ fn item_form(kind: &[u16]) -> &'static str {
     } else if kinds::is_shuangpin(kind) {
         match tag {
             None => "shuangpin",
-            Some(_) if on(NineKeyLetters::nine_sp()) => "shuangpin_nine",
+            // a layout's own groups may be written the same: its codes are others
+            Some(_) if on(nine_sp) && code.keys.iter().any(|&c| !nine_sp.letters(c).is_empty()) => "shuangpin_nine",
             Some(_) if on(NineKeyLetters::g14()) => "shuangpin_keys14",
             Some(_) if on(NineKeyLetters::g18()) => "shuangpin_keys18",
             Some(_) => "shuangpin_keys_own",

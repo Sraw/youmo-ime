@@ -43,6 +43,10 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
     var first: String? = first
         private set
 
+    /** The one a long press let go at once types, the first or with none the one it opens on; null in a scroll list. */
+    var under: String? = null
+        private set
+
     /** -1 for none. */
     var selected = -1
         private set
@@ -69,6 +73,7 @@ class RustListEditor private constructor(items: List<String>, first: String?, ma
         marks = read.filter { it.second >= 0 }.associate { (item, mark) -> item to ItemMark.entries[mark] }
         selected = number()
         first = text()
+        under = items.getOrNull(number())
         canMakeFirst = flag()
         steps = listOf(flag(), flag())
     }

@@ -342,7 +342,12 @@ its learning still its own), and handwriting and the tables keep the text before
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
    What it commits is recorded as corrected against what stood first before the first correction of the input, by
    syllable (`session/stood.rs`), taken at the tap: once one is listed or fixed, the first candidate is what the user
-   made of it. A syllable typed after that counts as it stands now.
+   made of it. The same for a reading taken off the left column, piece picked before it or not; one edited within stays
+   taken while letters of it are left. Typing on after a reading taken that changed no character of the first
+   candidate (the one that stood there, or its initial) lets its note go: what is typed may still change its characters,
+   and nothing was corrected. A syllable typed after that
+   counts as it stands now. Such a pick never has `Row.OWN_FIRST`: the first of what a change left is not the
+   decoder's own.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the
    reducer `LearnState`): rows by code (the keys typed, per input method) and the word before
    (`LastWord`: the last word of the model's reading of the text, `TextWords.boundaries` as 联想 reads
@@ -1255,7 +1260,8 @@ nothing, and a restore with old firsts waits in its stash till then), so every h
 the iOS app's word pages too. No page shows a table's `OrderPolicy` now, nor 笔画's; the option stays in `EngineOptions` and
 the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it).
 With the move, the input methods it was off for that have anything learned are written to `learn.order-notice`
-(`Learner::upgraded`; 笔画, on by default, where the user turned it off). `order_notice_due`, asked as a keyboard shows
+(`Learner::upgraded`; a backup of 0.7.3 restored where the move is done adds those the backup used and this phone never did, `Learner::order_changed`; both
+before the record, whose moved firsts say it was done, and a restore whose record is not written takes its own back; 笔画, on by default, where the user turned it off). `order_notice_due`, asked as a keyboard shows
 and as its input method changes, is true for those of them used (a 五笔 by its version, `table_of`) till the first is said: `order_notice_told`, after it was, drops the file. Never in a password or
 incognito field (`HostCore::order_notice_due`; Android looks at the field again as it says it, the engine having answered from its own thread) nor with the habits off, which it waits out. The platforms only say it. Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;

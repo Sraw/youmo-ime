@@ -9,6 +9,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 
+/** The first characters of an entry's [text]. */
+data class EntryStart(val id: Int, val text: String, val sensitive: Boolean)
+
 @Dao
 interface ClipboardDao {
     @Insert
@@ -67,6 +70,17 @@ interface ClipboardDao {
     // whole, for the search: as the pages order them
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
     suspend fun entries(favorite: Boolean): List<ClipboardEntry>
+
+    // sorted once: a page read by OFFSET is sorted anew, texts and all, for each part
+    @Query("SELECT id FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
+    suspend fun idsInOrder(favorite: Boolean): List<Int>
+
+    // what the panel's filter tells an entry's kinds by, some at a time: never all the texts at once
+    @Query("SELECT id, substr(text, 1, :chars) AS text, sensitive FROM ${ClipboardEntry.TABLE_NAME} WHERE id IN (:ids) AND deleted=0")
+    suspend fun starts(ids: List<Int>, chars: Int): List<EntryStart>
+
+    @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE id IN (:ids) AND deleted=0")
+    suspend fun entriesOf(ids: List<Int>): List<ClipboardEntry>
 
     // a copy of a favourite's text goes to 最近 as any copy, the favourite left as it is
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE text=:text AND sensitive=:sensitive AND pinned=0 AND deleted=0 LIMIT 1")

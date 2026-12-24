@@ -43,7 +43,7 @@ use crate::session::{
     Action, BlockScope, Choice, Clock, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers, PinyinParts,
     PinyinSession, Session, Snapshot, UserSide, Why,
 };
-use crate::stroke::aux_code::{AuxKeys, AuxScheme};
+use crate::stroke::aux_code::{AuxKeys, AuxScheme, AuxTable};
 use crate::stroke::lookup::{self, StrokeLookup};
 use crate::stroke::{
     AuxSource, FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
@@ -718,14 +718,16 @@ fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Aux
         return None;
     }
     let assets = parts.assets.clone();
+    // 乱序17's keys type initials only
+    let luan17 = aux_keys(im, s) == AuxKeys::Luan17;
+    let typed = move |t: &Rc<AuxTable>| !luan17 || t.by_initials();
     match s.aux_code {
         AuxScheme::Off => None,
-        AuxScheme::Ziranma => Some(Box::new(move || assets.aux_code())),
         AuxScheme::Imported => {
             let files = parts.learner.borrow().files().cloned()?;
-            let luan17 = aux_keys(im, s) == AuxKeys::Luan17;
-            Some(Box::new(move || assets.imported_aux_code(&*files).filter(|t| !luan17 || t.by_initials())))
+            Some(Box::new(move || assets.imported_aux_code(&*files).filter(&typed)))
         }
+        built_in => Some(Box::new(move || assets.aux_code(built_in).filter(&typed))),
     }
 }
 

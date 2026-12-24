@@ -13,14 +13,18 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 主要变化
 
 - **能导入自己的双拼方案了**：双拼设置里多了 **我的双拼方案**，可以选文件（fcitx5、百度、搜狗的双拼文件都认）、粘贴「拼音=键」的文字，或者一点就加上智能ABC、拼音加加、紫光、国标、中文之星、搜狗。加好的方案画出每个键的声母和韵母，能改名、修改、分享给别人；全键盘、18 键、14 键、九键和自己分组的键盘都能用，候选顺序单独学，跟着备份走。0.4 时用紫光这些的，升级后自动回来。安卓、鸿蒙、iPhone 都有。
+- **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码** 和 **五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，不用自己找码表导入。乱序17 上除了虎码首末和五笔都能用。码表在新的文字包（v5）里，文字包还是旧的时这几种写着「需要文字包 v5」。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#内置的码表)），只有魔然 iPhone 不带，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除。
 
 ### 小改动
 
+- **剪贴板能按号码、链接、地址筛**：剪贴板面板的卡片上面多了一行 **全部**、**号码**、**链接**、**地址**，点一个只看那一类，最近和收藏都行；没有哪类内容就没有哪个按钮。只是筛，「全部」里都在，一条收货信息在「号码」和「地址」里都有，点了粘贴的还是整条。号码是 5 位以上的数字，电话、验证码、快递单号、订单号、QQ 号都算，日期、时间、金额不算；光写 `example.com` 的也算链接；拿不准的也放进来，免得要在「全部」里找。只在本机按规则认，不联网；显示成圆点的敏感内容不归类。英文地址认不出。安卓、鸿蒙、iPhone 都有。
 - **切词里能复制了**：剪贴板的 **切词** 里，**上屏** 左边多了 **复制**：选中的几块按点的顺序拼好放到剪贴板，不输入，所选清空，留在切词里接着选。安卓、鸿蒙、iPhone 都有。
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），带字母的键不少于 8 个。安卓、鸿蒙、iPhone 都有。
+- **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里「字、码、词频」的单字也读得出；先写码再写字的不行，多一列拼音的要先删掉那列（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
+- **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip` 两个压缩包。第一次安装下安装包（`.apk`）和文字包（`.youmopack`）两个文件，先装安装包，再在 **设置 → 资源包** 导入文字包；要语音输入再下语音包（[安装与上手](docs/getting-started.md#下载什么)）。
 
 - **键上能写双拼的声母和韵母**：导入的布局可以在键的字母下面显示现在的双拼方案在这个键上的声母、韵母，换了方案跟着换。网页的布局编辑器里在「显示的字」选它，示例里多了一块 **小鹤 17 键**。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
@@ -29,6 +33,42 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **单字的读音清理了一遍**：词库里 2,200 多条古音、台湾读音和查不到出处的单字读音去掉了，打 `pi` 不再出「被」，打 `xuan` 不再出「县」；少见的读音排到常用字后面，`zhuo` 先出「桌」再出「着」，`chong` 先出「冲、虫」再出「种」。词不受影响。「唔、帧、骰、豉、鳜、嘞」按常见的错音（`en`、`zheng`、`shai`、`shi`、`jue`、`le`）照样能打，字的上方标出正确读音。要用新的文字包。
 - iPhone 上拼音用分组和 18 键、14 键不一样的导入布局时，按键没有反应，已修。
+- 点地球键换输入法后马上离开输入框（回桌面、切到别的 App），回来时编码行上不再一直挂着「拼」「双」「En」。
+- 九键等从左边一列挑读音时，学习记的「是不是改选」对了：先选了「你」再挑 `gao`，算改选，选两次「你高吗」才排第一；挑了以后第一个候选没变的（只打 744 就挑 `shi`、接着打完「时间」；注音打 ㄕ 就挑 ㄕ），不算改选。以前学到的不变。
+- 长按笔画查出的字（和别的带字卡的候选）点 **屏蔽**，确认的那句话在字卡下面右边被切掉；现在换行，整句看得到。只有安卓有这个问题。
+- Android 12 及以下，手机是别的语言、**界面语言** 选了中文时，快速输入的提示和备份等提示不再是手机的语言。恢复的备份里选了别的 **界面语言** 时，设置页也跟着变，不再只有键盘变。
+- 第一次点麦克风、答完录音权限后，键盘自己回到原来的输入框，不用再点一下（Android 11 及以下）。
+- 把 0.7.3 的备份恢复到新手机，第一次切到没开过 **调频** 的码表（或关过的笔画）时，也提示一次候选现在怎么排。安卓、鸿蒙、iPhone 都有。
+- 在网页的输入框里长按剪贴板面板的一条、点 **收藏** 或 **删除**，或点垃圾桶清空最近，面板有时会自己关掉，**撤销** 的提示也跟着没了；现在键盘上弹出的菜单（剪贴板、长按工具栏按钮、**键盘**、**清掉最近**）都不抢输入框的焦点，面板和提示都留着。只有安卓有这个问题。
+- 长按候选的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
+
+### Main changes
+
+- **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, chosen in **Shared input → Pinyin → 辅助码** with no table to find and import. All but 虎码首末 and 五笔 work on 乱序17 too. The tables are in the new text pack (v5); with an older one the six say they need it. On Android, HarmonyOS and iPhone ([help](docs/pinyin.md#内置的码表)), but for 魔然, which the iPhone does not carry and can [import](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音's file and are removed if their authors ask.
+
+### Smaller changes
+
+- **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
+- **切词 can copy**: **复制** beside **上屏** puts the pieces picked on the clipboard, in the order tapped, without typing them. On Android, HarmonyOS and iPhone.
+- **A theme or layout file opens with a tap** (Android): `.theme` and `.layout` files in a file manager, a browser's downloads, QQ or WeChat can be opened with Youmo, which asks before it imports.
+- **A long press is edited as it pops up**: a key's long press is drawn as on the keyboard, the first under the finger; drag a character onto another and the two swap places. On Android, HarmonyOS and iPhone.
+- **「共用」 is written under the key** on an imported layout's page, no longer over it.
+- **双拼 types on imported layouts with groups of their own**, such as a 17-key one with H and JK on one key, and learns their order apart. On Android, HarmonyOS and iPhone.
+- **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
+- **Downloads are single files** (Android): the release page no longer has the `-text.zip` and `-voice.zip` bundles. For a first install, download the APK and the text pack (`.youmopack`), install the APK, then import the pack under **Settings → Resource packs**; a voice pack too if you want voice input ([help](docs/getting-started.md#下载什么)).
+
+### Fixes
+
+- **Characters' readings cleaned up**: over 2,200 archaic, Taiwanese or unsourced readings of single characters are gone, and rare ones come after the common characters. Words are as they were. Needs the new text pack.
+- iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.
+- Leaving a field right after switching the input method with the globe key (to the home screen or another app) no longer leaves 「拼」, 「双」 or 「En」 on the code line when you come back.
+- On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking a reading that leaves the first candidate as it was (744, `shi`, then the rest of 「时间」; ㄕ taken for ㄕ in Zhuyin) is none. What was learned before stays.
+- Holding a character looked up by strokes (or any candidate with a character card) and tapping **Block**: the question under the card was cut off at the right; it now wraps and is all there. Android only.
+- On Android 12 and older, with the phone in another language and Chinese picked as the **App language**, quick input's hint, the backup's messages and the like are no longer in the phone's language. A language brought by a restored backup is the settings' too, not the keyboard's alone.
+- After the microphone permission is answered for the first time, the keyboard comes back to the field by itself, without another tap on it (Android 11 and older).
+- A backup of 0.7.3 restored on a new phone: the first switch to a table whose order did not follow use (**调频** off, for strokes too) also tells once how its candidates are ordered now. On Android, HarmonyOS and iPhone.
+- In a web page's field, holding an entry of the clipboard panel and tapping **Favorite** or **Delete**, or clearing the recent ones with the bin, sometimes closed the panel, and the notice with **Undo** went with it. The menus over the keyboard (the clipboard's, a held toolbar button's, **Keyboard**, **Clear recent**) no longer take the focus from the field, so both stay. Android only.
+- Back with a held candidate's menu open closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
 
 ---
 

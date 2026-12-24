@@ -322,9 +322,9 @@
 ### PY-29 [P0] 屏蔽一个词
 <!-- learning: U-82 -->
 - **前提**：B0。
-- **操作**：点 s h i，长按候选里的「是」，选 **屏蔽**，看确认框，确认；清空，再点 s h i。
-- **预期**：确认框写明范围（以后打字、手写、语音、联想都不再出现「是」）；之后候选里没有「是」。（测完在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复，或重置。）
-- **JVM**：`CandidateMenuUatTest.blockingAWordSaysWhereAndAsksFirst`（菜单、确认框写明范围（R.string.learning_block_everywhere）、确认后发出屏蔽；之后候选里没有「是」是引擎的事（学习的测试））；设备上不跑。
+- **操作**：点 s h i，长按候选里的「是」，选 **屏蔽**，看确认框，按返回；再长按「是」选 **屏蔽**，确认；清空，再点 s h i。
+- **预期**：确认框写明范围（以后打字、手写、语音、联想都不再出现「是」）；按返回只关菜单，键盘和打的字都在；之后候选里没有「是」。（测完在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复，或重置。）
+- **JVM**：`ClipboardFavoritesUatTest.backClosesACandidatesMenuNotTheKeyboard`、`CandidateMenuUatTest.blockingAWordSaysWhereAndAsksFirst`（菜单、确认框写明范围（R.string.learning_block_everywhere）、确认后发出屏蔽；之后候选里没有「是」是引擎的事（学习的测试））；设备上不跑。
 
 ### PY-114 [P0] 屏蔽一个整句候选，组成它的字照常出
 <!-- learning: U-82 -->
@@ -337,8 +337,8 @@
 <!-- learning: U-82 U-28 -->
 - **前提**：B0；表情候选、拆字开着；滑行那一步先在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 d i a n z a n，长按候选里的表情 👍；点 u n v z i，长按「好」；点 u h s 后长按查出的一个字；点 u c h i c h u，长按拆出的「行」（多音字），屏蔽后再分别打 u c h i c h u、x i n g、h a n g 看；打开滑行，划 n-i-h-a-o，长按第二个候选（另一种读法的词）。每个都选 **屏蔽**、确认，再打一次同样的键看；表情屏蔽后重启输入法（杀掉进程再弹出键盘），再点 d i a n z a n；最后在 **屏蔽的词**（笔画查字的在页顶"码表里按码屏蔽的"里，写着"笔画查字"，码显示成笔画，如 u h s 是「一丨」）里逐个恢复，再打一次。
-- **预期**：五个菜单里都有 **屏蔽**；笔画查字的确认写"打这串码不再出现"，多打一笔、打拼音还出这个字；其余写"以后打字……都不再出现"。屏蔽后同样的键不再出它，表情重启输入法后也不出（👍🏻 这种码位比音节多的表情也一样），恢复后又出。拆字出的多音字「行」菜单里也有 **屏蔽**，按上方标的读音（xíng）屏蔽：拆字和打 xing 不再出它，打 hang 还出。
-- **JVM**：`AsideBlockUatTest.anEmojiAndACharacterByStrokesAreBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
+- **预期**：五个菜单里都有 **屏蔽**；笔画查字的确认写"打这串码不再出现"，在字卡下面写不下时换行、整句看得到，多打一笔、打拼音还出这个字；其余写"以后打字……都不再出现"。屏蔽后同样的键不再出它，表情重启输入法后也不出（👍🏻 这种码位比音节多的表情也一样），恢复后又出。拆字出的多音字「行」菜单里也有 **屏蔽**，按上方标的读音（xíng）屏蔽：拆字和打 xing 不再出它，打 hang 还出。
+- **JVM**：`AsideBlockUatTest.anEmojiAndACharacterByStrokesAreBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）；确认换行是 `CandidateMenuUatTest.theConfirmationOfABlockUnderACharactersCardIsReadWhole`。设备上跑过（2026-11-08，emulator-5574）。
 
 ### PY-116 [P1] [共用] 繁體下长按候选能屏蔽
 <!-- learning: U-82 -->
@@ -1218,6 +1218,14 @@
 - **预期**：18 键上有 **形**；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。注音上没有 **形**。九键见 PY-384，乱序17 见 SP-95。
 - **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（注音）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_18_14_and_nine_keys_and_luan17s`。
 - **设备**：脚本（18 键）；注音手工。
+
+### PY-431 [P1] 内置的辅助码：魔然、墨奇码、鹤形、虎码首末、五笔 86/98 前两码各按自己的码筛
+- **前提**：B0；文字包 v5。
+- **操作**：**通用输入 → 拼音 → 辅助码** 依次选「魔然」「墨奇码」「鹤形」「虎码首末」「五笔 86 前两码」「五笔 98 前两码」，每次打 zhen，点 **形**，再打「镇」的码：魔然 `jv`，墨奇码、鹤形 `jb`，虎码首末 `zh`，五笔 `qf`。换到双拼乱序17，再各选一遍，打 Z S 看候选栏。
+- **预期**：每种打完两个字母「镇」都在，点了 形 后「镇」上方写的就是这个码。乱序17 上魔然、墨奇码、鹤形有 **形**，虎码首末和两种五笔没有。文字包是 v4 时：**自然码** 照样能用；选项里另六种后面写着「需要文字包 v5」，点了提示「这份码表需要文字包 v5」、选择不变；从备份恢复成其中一种时照常打字，没有 **形**，不报错。iPhone 的选项里没有「魔然」（v4 时是另五种写着「需要文字包 v5」）；恢复选了魔然的安卓备份，**辅助码** 显示「关」、下面没有 **辅助码方式**，打字没有 **形**、不报错，再从 iPhone 备份、恢复到安卓上仍是「魔然」；在 iPhone 上导入 moran_chai.txt 后打 zhen 点 **形** 打 `jv`，「镇」在。
+- **JVM**：`InputMethodSettingsTest.anAuxCodeOfTheTextPacksNeedsItsTable`。
+- **Rust**：`typist` 的 `an_aux_code_of_the_text_packs_is_offered_where_the_pack_has_its_table`；`ffi-ios` 的 `a_choice_the_iphone_has_no_table_for_is_off`；转换 `youmo-dict` 的 `aux_codes` 测试。
+- **设备**：手工（要 v5 的文字包）。
 
 ### PY-384 [P1] 九键的自然码辅助码：点 形 后按字母所在的键，候选上方写着字母
 - **前提**：B0-九键；辅助码选「自然码」。

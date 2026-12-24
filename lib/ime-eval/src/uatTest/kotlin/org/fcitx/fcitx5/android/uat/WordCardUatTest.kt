@@ -109,9 +109,10 @@ class WordCardUatTest {
                 // the style alone changed: the session and what was typed kept (Engines.settings), nothing made anew
                 r.engines.settings = r.engines.settings.copy(candidateReading = style)
                 // the first page, or for a misreading the pages its target is on; its target missing is a miss
-                val page = r.engines.candidates(r.im, 0, if (target == null) PAGE else MISREAD_PAGES * PAGE)
+                val pages = if (target?.codePointCount(0, target.length) == 1) MISREAD_CHAR_PAGES else MISREAD_PAGES
+                val page = r.engines.candidates(r.im, 0, if (target == null) PAGE else pages * PAGE)
                 val at = if (target == null) 0 else page.indexOfFirst { it.text == target }
-                val miss = if (at < 0) "$style $keys: $target not in the first $MISREAD_PAGES pages"
+                val miss = if (at < 0) "$style $keys: $target not in the first $pages pages"
                 else page.getOrNull(at)?.let { sameAsTheBar(r, style, at, it.text, it.readings, keys) } ?: continue
                 misses += miss
                 checked++
@@ -151,7 +152,8 @@ class WordCardUatTest {
         const val CHAT_ROWS = 100
         const val SHOWN = 10
         const val PAGE = 20
+        const val MISREAD_PAGES = 3
         // a character misread (幀 zheng) comes after the other characters of the syllable
-        const val MISREAD_PAGES = 15
+        const val MISREAD_CHAR_PAGES = 15
     }
 }

@@ -474,6 +474,16 @@ pub fn pack_has_wubi98(path: String) -> bool {
     has(im::WUBI98) && has(im::WUBI_PINYIN98)
 }
 
+/// `AuxCode`'s values whose table the text pack at [path] does not have: all but 自然码 before v5, or where it does not
+/// open.
+#[uniffi::export]
+pub fn pack_aux_codes_lacking(path: String) -> Vec<String> {
+    use youmo_engine::stroke::aux_code::AuxScheme;
+    let pack = youmo_pack::DataSource::open(Path::new(&path)).ok();
+    let lacking = AuxScheme::lacking(|f| pack.as_ref().is_some_and(|p| p.find(f).is_ok()));
+    lacking.into_iter().map(|s| s.key().to_string()).collect()
+}
+
 /// The gate for the pack at [path] when its head is what stops it; nil when the head is fine (a pack that still does
 /// not open is damaged).
 #[uniffi::export]

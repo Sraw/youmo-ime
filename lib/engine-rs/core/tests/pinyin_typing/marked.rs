@@ -5,38 +5,42 @@
 
 use crate::boards::{code, codes, first, nine, nine_on, on, plain, scheme, shuangpin};
 use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
+use youmo_engine::learn::Row;
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
-use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, ZhuyinKeys};
+use youmo_engine::pinyin::{
+    Fuzzy, GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
+};
 use youmo_engine::session::{Action, Keys, PinyinParts, Session, Snapshot};
 use youmo_engine::text::lossy;
 
 fn words() -> Lexicon {
-    lexicon(
-        &[
-            ("你", -2.0, "ni"),
-            ("米", -3.0, "mi"),
-            ("泥", -4.0, "ni"),
-            ("好", -2.5, "hao"),
-            ("号", -3.0, "hao"),
-            ("高", -3.0, "gao"),
-            ("搞", -3.5, "gao"),
-            ("干", -3.5, "gan"),
-            ("韩", -4.0, "han"),
-            ("哈", -4.0, "ha"),
-            ("哦", -4.0, "o"),
-            ("吗", -3.0, "ma"),
-            ("妈", -3.5, "ma"),
-            ("那", -3.5, "na"),
-            ("你好", -3.0, "ni hao"),
-            ("号码", -3.5, "hao ma"),
-            ("方", -3.0, "fang"),
-            ("案", -3.0, "an"),
-            ("按", -3.5, "an"),
-            ("反", -3.0, "fan"),
-            ("感", -3.2, "gan"),
-        ],
-        &[("你好", "吗", -0.5)],
-    )
+    lexicon(&words_listed(), &[("你好", "吗", -0.5)])
+}
+
+fn words_listed() -> Vec<(&'static str, f32, &'static str)> {
+    vec![
+        ("你", -2.0, "ni"),
+        ("米", -3.0, "mi"),
+        ("泥", -4.0, "ni"),
+        ("好", -2.5, "hao"),
+        ("号", -3.0, "hao"),
+        ("高", -3.0, "gao"),
+        ("搞", -3.5, "gao"),
+        ("干", -3.5, "gan"),
+        ("韩", -4.0, "han"),
+        ("哈", -4.0, "ha"),
+        ("哦", -4.0, "o"),
+        ("吗", -3.0, "ma"),
+        ("妈", -3.5, "ma"),
+        ("那", -3.5, "na"),
+        ("你好", -3.0, "ni hao"),
+        ("号码", -3.5, "hao ma"),
+        ("方", -3.0, "fang"),
+        ("案", -3.0, "an"),
+        ("按", -3.5, "an"),
+        ("反", -3.0, "fan"),
+        ("感", -3.2, "gan"),
+    ]
 }
 
 fn nine_keys() -> Typist {
@@ -1001,7 +1005,7 @@ fn a_correction_on_the_nine_keys_is_recorded_against_what_stood_first() {
     fn open(l: &Learner) -> Typist {
         l.nine_keys(|_| ())
     }
-    let ways: [Way; 16] = [
+    let ways: [Way; 19] = [
         (
             "from the left",
             |s| {
@@ -1010,6 +1014,37 @@ fn a_correction_on_the_nine_keys_is_recorded_against_what_stood_first() {
                 s.bar(&page, "gao");
             },
             "你高吗",
+            "你好吗",
+        ),
+        (
+            "from the left after a piece picked",
+            |s| {
+                s.keys("6442662");
+                let page = s.take("你");
+                s.bar(&page, "gao");
+            },
+            "你高吗",
+            "",
+        ),
+        (
+            "from the left, more keys after it",
+            |s| {
+                let page = s.keys("64426");
+                let page = s.bar(&page, "ni");
+                s.bar(&page, "gao");
+                s.keys("62");
+            },
+            "你高吗",
+            "你好吗",
+        ),
+        (
+            "from the left, as it stood, before the rest is typed",
+            |s| {
+                let page = s.keys("64");
+                s.bar(&page, "ni");
+                s.keys("42662");
+            },
+            "你好吗",
             "你好吗",
         ),
         (
@@ -1337,6 +1372,7 @@ fn whatever_is_changed_is_recorded_against_what_stood_first() {
             }
             let (stood, pressed) = (first(&page), s.s.keys_pressed());
             let mut said = vec![code(&page)];
+            let mut pieces = false;
             for _ in 0..1 + random.below(8) {
                 let action = match random.below(8) {
                     0..4 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
@@ -1358,6 +1394,7 @@ fn whatever_is_changed_is_recorded_against_what_stood_first() {
                 said.push(format!("{action:?}"));
                 page = s.act(action);
                 said.push(code(&page));
+                pieces |= s.s.picks_held() > 0;
             }
             let whole = s.end();
             if s.s.keys_pressed() != pressed || s.s.picks_held() > 0 || whole.candidates.is_empty() {
@@ -1372,6 +1409,11 @@ fn whatever_is_changed_is_recorded_against_what_stood_first() {
                 continue;
             }
             assert_eq!(row.1, picked != stood, "{name} {seed}: {stood}, {said:?}, {row:?}");
+            let untold = |r: &&Row| r.corrected() && r.shown.is_empty();
+            let commit = l.commits().pop().expect("a commit");
+            assert_eq!(commit.rows.iter().find(untold), None, "{name} {seed}: {said:?}");
+            // what comes after a piece gone back to is read anew, and what stood there is not kept
+            assert!(pieces || row.2 == stood, "{name} {seed}: {stood}, {said:?}, {row:?}");
             *(if row.1 { &mut corrected } else { &mut same }) += 1;
         }
     }
@@ -1390,7 +1432,372 @@ fn a_reading_edited_within_is_recorded_as_one_taken_as_it_comes() {
     s.end();
     s.keys("62");
     s.act(Action::Pick(0));
-    assert_eq!(whole_row(&l), ("案吗".into(), true, "好".into()));
+    assert_eq!(whole_row(&l), ("案吗".into(), true, "好吗".into()));
+}
+
+#[test]
+fn a_reading_edited_within_is_corrected_with_another_syllable_still_held() {
+    let l = Learner::new(words());
+    let mut s = l.nine_keys(|_| ());
+    let page = s.keys("6442662");
+    s.bar(&page, "mi");
+    chosen(&mut s, 7, "妈");
+    s.cursor(1);
+    s.key('4');
+    s.end();
+    s.act(Action::Pick(0));
+    let row = whole_row(&l);
+    assert!(row.1 && row.0 != row.2, "{row:?}");
+}
+
+#[test]
+fn a_syllable_edited_after_the_change_counts_as_it_stands_then() {
+    let l = Learner::new(words());
+    let mut s = l.nine_keys(|_| ());
+    s.keys("6442662");
+    read_as(&mut s, 1, "mi");
+    // 吗's first key taken out and another put at its end
+    s.cursor(6);
+    s.backspace();
+    s.end();
+    s.keys("6");
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("米好案".into(), true, "你好案".into()));
+    // what the first input's changes noted is none of the next one's
+    s.keys("426");
+    let page = s.end();
+    s.bar(&page, "gan");
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("感".into(), true, "好".into()));
+}
+
+// a first syllable's keys, the reading and character standing for them, the word and the reading of its rest
+const TYPED_ON: [(&str, &str, &str, &str); 29] = [
+    ("shi", "是", "时间", "jian"),
+    ("shen", "身", "什么", "me"),
+    ("zhong", "中", "中国", "guo"),
+    ("xian", "先", "现在", "zai"),
+    ("mei", "每", "没有", "you"),
+    ("jin", "近", "今天", "tian"),
+    ("ke", "可", "可以", "yi"),
+    ("zhi", "之", "知道", "dao"),
+    ("dian", "点", "电话", "hua"),
+    ("xue", "学", "学校", "xiao"),
+    ("gong", "共", "公司", "si"),
+    ("shou", "手", "手机", "ji"),
+    ("da", "大", "大家", "jia"),
+    ("sheng", "生", "生日", "ri"),
+    ("jia", "家", "加油", "you"),
+    ("hao", "好", "好的", "de"),
+    ("bei", "被", "北京", "jing"),
+    ("ming", "名", "明天", "tian"),
+    ("wan", "万", "晚上", "shang"),
+    ("chi", "吃", "吃饭", "fan"),
+    ("kan", "看", "看到", "dao"),
+    ("shui", "水", "水果", "guo"),
+    ("peng", "碰", "朋友", "you"),
+    ("lao", "老", "老师", "shi"),
+    ("qi", "其", "汽车", "che"),
+    ("huo", "或", "火车", "che"),
+    ("fei", "非", "飞机", "ji"),
+    ("ji", "及", "机会", "hui"),
+    ("jie", "节", "结果", "guo"),
+];
+
+fn nine_digits(letters: &str) -> String {
+    let keys = ["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
+    letters.chars().map(|c| (keys.iter().position(|k| k.contains(c)).unwrap() + 2).to_string()).collect()
+}
+
+#[test]
+fn a_reading_taken_as_it_stood_then_typed_on_corrects_nothing() {
+    for (read, character, word, rest) in TYPED_ON {
+        let whole = format!("{read} {rest}");
+        let l = Learner::new(lexicon(&[(character, -2.0, read), (word, -2.5, &whole)], &[]));
+        for from_the_left in [true, false] {
+            let mut s = l.nine_keys(|_| ());
+            let page = s.keys(&nine_digits(read));
+            assert_eq!(first(&page), character);
+            if from_the_left {
+                s.bar(&page, read);
+            } else {
+                read_as(&mut s, 1, read);
+                s.end();
+            }
+            assert_eq!(first(&s.keys(&nine_digits(rest))), word, "{whole}");
+            s.act(Action::Pick(0));
+            assert_eq!(whole_row(&l), (word.into(), false, word.into()), "{whole}");
+        }
+    }
+}
+
+#[test]
+fn a_word_accepted_after_its_reading_is_taken_as_it_stood_stays_first() {
+    let words = [("是", -2.0, "shi"), ("时间", -2.5, "shi jian"), ("事件", -4.0, "shi jian")];
+    let l = Learner::new(lexicon(&words, &[]));
+    let open = || l.nine_keys(|p| p.prediction = false);
+    let correct = || {
+        let mut s = open();
+        s.keys("7445426");
+        s.take("事件");
+    };
+    // used more, so that only two corrections in a row put the other first
+    for _ in 0..3 {
+        let mut s = open();
+        s.keys("7445426");
+        s.take("时间");
+    }
+    correct();
+    let mut s = open();
+    let page = s.keys("744");
+    s.bar(&page, "shi");
+    s.keys("5426");
+    s.take("时间");
+    correct();
+    assert_eq!(first(&open().keys("7445426")), "时间");
+    correct();
+    assert_eq!(first(&open().keys("7445426")), "事件");
+}
+
+#[test]
+fn a_reading_that_did_not_stand_is_a_correction_beside_one_that_did() {
+    let more = [("你", -2.0, "ni"), ("米", -3.0, "mi"), ("是", -2.0, "shi"), ("时间", -2.5, "shi jian")];
+    let typed = |readings: &[&str]| {
+        let l = Learner::new(lexicon(&more, &[]));
+        let mut s = l.nine_keys(|_| ());
+        let page = s.keys("64");
+        let mut page = s.bar(&page, readings[0]);
+        for r in &readings[1..] {
+            read_as(&mut s, 1, r);
+            page = s.end();
+        }
+        assert_eq!(page.syllable_listed, -1);
+        let page = s.keys("744");
+        s.bar(&page, "shi");
+        s.keys("5426");
+        s.act(Action::Pick(0));
+        let commit = l.commits().pop().unwrap();
+        let time = commit.rows.iter().find(|r| !r.whole() && lossy(&r.words.text) == "时间").expect("a row of its own");
+        assert!(!time.corrected(), "{readings:?}: {}", lossy(&time.shown));
+        whole_row(&l)
+    };
+    assert_eq!(typed(&["mi"]), ("米时间".into(), true, "你时间".into()));
+    assert_eq!(typed(&["ni"]), ("你时间".into(), false, "你时间".into()));
+    assert_eq!(typed(&["mi", "ni"]), ("你时间".into(), false, "你时间".into()));
+}
+
+// keys, a reading taken off the left, more keys, the first picked: a correction only where taking it changed what stood
+#[test]
+fn a_reading_taken_that_changed_nothing_corrects_nothing_on_any_keyboard() {
+    let fuzzy = || {
+        let fuzzies = [Fuzzy::SSh, Fuzzy::CCh, Fuzzy::ZZh];
+        Keys::Keyed(Box::new(T9Segmenter::new(&fuzzies, false, NineKeyLetters::standard(), false)))
+    };
+    let mut lexicon_words = words_listed();
+    lexicon_words.extend([
+        ("是", -2.5, "shi"),
+        ("四", -2.4, "si"),
+        ("晒", -4.0, "shai"),
+        ("时间", -2.5, "shi jian"),
+        ("四季", -2.6, "si ji"),
+        ("节", -3.0, "jie"),
+        ("接话", -4.0, "jie hua"),
+        ("和", -2.2, "he"),
+        ("个", -2.2, "ge"),
+    ]);
+    let lexicon = lexicon(&lexicon_words, &[]);
+    let boards = boards().into_iter().chain([("9 fuzzy", fuzzy as fn() -> Keys<'static>, None, "2466423754".into())]);
+    for (name, keys, letters, alphabet) in boards.filter(|b| !b.0.ends_with("26")) {
+        let alphabet: Vec<char> = alphabet.chars().collect();
+        let (mut unchanged, mut changed) = (0, 0);
+        for seed in 0..300u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x1234 | 1);
+            let l = Learner::new(lexicon);
+            let mut s = learning_on(&l, name, keys());
+            let typed = |s: &mut Typist, random: &mut Random, most: usize| {
+                let mut page = s.end();
+                for _ in 0..1 + random.below(most) {
+                    let c = alphabet[random.below(alphabet.len())].to_string();
+                    page = s.act(Action::key(codes(letters, &c).encode_utf16().next().unwrap()));
+                }
+                page
+            };
+            let page = typed(&mut s, &mut random, 5);
+            // letters read as nothing are one run, whose bounds a reading taken in it moves
+            let whole = |s: &Snapshot| !s.candidates.is_empty() && first(s).chars().all(|c| c > '\u{3000}');
+            if page.syllables.is_empty() || !whole(&page) {
+                continue;
+            }
+            let stood = (first(&page), code(&page).replace(['\'', ' '], ""));
+            let index = if random.below(2) == 0 { 0 } else { random.below(page.syllables.len()) };
+            let reading = bar(&page)[index].clone();
+            let page = s.act(Action::Syllable { index: index as i32, of: page.syllables_id });
+            let taken = (first(&page), code(&page).replace(['\'', ' '], ""));
+            if typed(&mut s, &mut random, 4).candidates.is_empty() {
+                continue;
+            }
+            s.act(Action::Pick(0));
+            if s.s.keys_held() > 0 || l.commits().is_empty() {
+                continue;
+            }
+            let row = whole_row(&l);
+            let said = format!("{name} {seed}: {stood:?}, {reading} taken: {taken:?}, {row:?}");
+            let first_other = stood.0.chars().zip(taken.0.chars()).position(|(a, b)| a != b);
+            if stood == taken {
+                assert!(!row.1, "{said}");
+                unchanged += 1;
+            } else if let Some(at) = first_other
+                && !reading.starts_with(|c: char| c.is_ascii_uppercase())
+                && row.0.chars().take(at + 1).eq(taken.0.chars().take(at + 1))
+            {
+                assert!(row.1, "{said}");
+                changed += 1;
+            }
+        }
+        assert!(unchanged > 20 && changed > 15, "{name}: {unchanged} unchanged, {changed} changed");
+    }
+}
+
+#[test]
+fn no_word_is_a_correction_of_nothing() {
+    let mut words_said = 0;
+    for (name, keys, letters, alphabet) in boards() {
+        let alphabet: Vec<char> = alphabet.chars().collect();
+        for seed in 0..200u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x55 | 1);
+            let l = Learner::new(words());
+            let mut s = learning_on(&l, name, keys());
+            let mut page = s.home();
+            for _ in 0..60 {
+                let action = match random.below(20) {
+                    0..9 => {
+                        let c = alphabet[random.below(alphabet.len())].to_string();
+                        Action::key(codes(letters, &c).encode_utf16().next().unwrap())
+                    }
+                    9..13 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
+                    13..15 => Action::Backspace,
+                    15..18 if !page.syllables.is_empty() => {
+                        Action::Syllable { index: random.below(page.syllables.len()) as i32, of: page.syllables_id }
+                    }
+                    18.. if !page.candidates.is_empty() => {
+                        Action::Pick(random.below(page.candidates.len().min(4)) as i32)
+                    }
+                    _ => continue,
+                };
+                page = s.act(action);
+            }
+            for r in l.commits().iter().flat_map(|c| &c.rows).filter(|r| r.flags & Row::LEVELS == Row::WORD) {
+                words_said += 1;
+                let same = r.shown.is_empty() || r.shown == r.words.text;
+                assert!(!(r.corrected() && same), "{name} {seed}: {:?}", l.rows());
+            }
+        }
+    }
+    assert!(words_said > 1000, "{words_said}");
+}
+
+// each place is told once, whatever lies over it
+// 奇 is the same by either reading, and the word it was in is no more
+#[test]
+fn a_reading_taken_that_changed_only_the_characters_beside_it_is_a_correction() {
+    let words =
+        [("奇里", -1.5, "pi li"), ("奇", -2.0, "pi/qi"), ("己", -2.0, "ji"), ("里", -4.0, "li"), ("吗", -3.0, "ma")];
+    let l = Learner::new(lexicon(&words, &[]));
+    let mut s = l.nine_keys(|_| ());
+    let page = s.keys("745462");
+    assert_eq!(first(&page), "奇里吗");
+    assert_eq!(first(&s.bar(&page, "qi")), "奇己吗");
+    s.keys("62");
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("奇己吗吗".into(), true, "奇里吗吗".into()));
+}
+
+// 哈 over 42 and 哦 over 6 are one piece once a reading is taken over all of 426, though its 哈 is the same
+#[test]
+fn what_stood_under_a_longer_reading_taken_is_kept_whole() {
+    let words = [("哈", -3.0, "ha/hao"), ("哦", -3.0, "o"), ("哈哦", -1.5, "ha o"), ("吗", -3.0, "ma")];
+    let l = Learner::new(lexicon(&words, &[]));
+    let mut s = l.nine_keys(|_| ());
+    let page = s.keys("426");
+    assert_eq!(first(&page), "哈哦");
+    let page = s.bar(&page, "hao");
+    assert_eq!(first(&page), "哈");
+    assert_eq!(first(&s.keys("62")), "哈吗");
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("哈吗".into(), true, "哈哦吗".into()));
+}
+
+#[test]
+fn what_stood_first_is_put_together_once() {
+    let shown = |name: &str, way: fn(&mut Typist)| {
+        let keys = boards().into_iter().find(|b| b.0 == name).expect("a board").1();
+        let l = Learner::new(words());
+        let mut s = learning_on(&l, name, keys);
+        way(&mut s);
+        s.end();
+        s.act(Action::Pick(0));
+        whole_row(&l)
+    };
+    // a reading taken, then a key put in within the syllable before it
+    let over = shown("luan17", |s| {
+        let page = s.keys("hhh");
+        s.act(Action::Syllable { index: 1, of: page.syllables_id });
+        s.cursor(2);
+        s.keys("h");
+    });
+    // a key's reading of a syllable, a separator after it, made its initial, and the next one changed
+    let alone = shown("zhuyin 9", |s| {
+        s.act(Action::key(63655));
+        let page = s.act(Action::key(63654));
+        s.bar(&page, "ㄢ");
+        read_as(s, 0, "ㄓ");
+        let page = s.mark(2);
+        s.act(Action::Syllable { index: 2, of: page.syllables_id });
+    });
+    assert_eq!(over, ("hh哈".into(), true, "哈好".into()));
+    assert_eq!(alone, ("ㄓㄐ".into(), true, "案高".into()));
+}
+
+#[test]
+fn a_reading_given_back_moves_what_stood_after_it() {
+    let l = Learner::new(words());
+    let mut s = l.nine_keys(|_| ());
+    s.keys("6442662");
+    chosen(&mut s, 4, "号");
+    let page = s.end();
+    s.bar(&page, "mi");
+    s.backspace();
+    s.end();
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("你号码".into(), true, "你好吗".into()));
+}
+
+// the decoder's own first is what it made of the keys alone
+#[test]
+fn the_first_of_what_a_change_left_is_not_the_decoders_own() {
+    let own = |way: fn(&mut Typist)| {
+        let l = Learner::new(words());
+        let mut s = l.nine_keys(|_| ());
+        way(&mut s);
+        s.act(Action::Pick(0));
+        let commit = l.commits().pop().expect("a commit");
+        commit.rows.iter().map(|r| (r.corrected(), r.own_first())).filter(|r| r.0).collect::<Vec<_>>()
+    };
+    let changed: [fn(&mut Typist); 2] = [
+        |s| {
+            let page = s.keys("6442662");
+            let page = s.bar(&page, "ni");
+            s.bar(&page, "gao");
+        },
+        |s| {
+            s.keys("6442662");
+            read_as(s, 4, "gao");
+        },
+    ];
+    for way in changed {
+        let rows = own(way);
+        assert!(!rows.is_empty() && rows.iter().all(|r| !r.1), "{rows:?}");
+    }
 }
 
 #[test]

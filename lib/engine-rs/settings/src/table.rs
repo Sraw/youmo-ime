@@ -46,6 +46,9 @@ fn text(s: &str) -> Value {
     Value::Text(s.to_string())
 }
 
+/// 辅助码's tables, `AuxScheme::ALL`'s names but its Off, in the list's order.
+const AUX_SCHEMES: &[&str] = &["Ziranma", "Moran", "Moqi", "Hexing", "Huma", "Wubi86", "Wubi98", "Imported"];
+
 fn is(key: &'static str, value: &str) -> Cond {
     Cond::Is(key, text(value))
 }
@@ -239,7 +242,7 @@ fn conditioned() -> Vec<SettingDef> {
         def(
             "AuxCode",
             Store::Engine,
-            Kind::Choice(vec!["Off", "Ziranma", "Imported"]),
+            Kind::Choice([&["Off"], AUX_SCHEMES].concat()),
             text("Off"),
             SHARED,
             "shared_section_pinyin",
@@ -253,7 +256,7 @@ fn conditioned() -> Vec<SettingDef> {
                 SHARED,
                 "shared_section_pinyin",
             ),
-            Cond::Any(vec![is("AuxCode", "Ziranma"), is("AuxCode", "Imported")]),
+            Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
             "",
         ),
         unpaired,

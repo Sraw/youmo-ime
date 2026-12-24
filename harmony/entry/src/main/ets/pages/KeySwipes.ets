@@ -1512,16 +1512,18 @@ struct KeySwipesPage {
   private firstNow(): string | undefined {
     const ed = this.ed;
     if (ed !== undefined && this.mode !== 'scroll') {
-      if (ed.first >= 0 && this.largeText()) {
-      return `首选 ${ed.items[ed.first].text}`;
-    }
-    return ed.first < 0 ? undefined : ed.items[ed.first].text;
+      return ed.first < 0 ? undefined : ed.items[ed.first].text;
     }
     const k = this.picked;
     return k === undefined || k.hint.length === 0 ? undefined : k.hint;
   }
 
-  // the long press as it pops up over the key; its board not drawn (no theme), nothing to show it on
+  // the long press's key is on its board: a layout's own `when=` may hide it
+  private overKey(): boolean {
+    return this.door !== undefined && this.theme !== undefined && this.pressBoard() !== undefined && this.pressKey() !== undefined;
+  }
+
+  // the long press as it pops up over the key
   @Builder
   menuItems() {
     if (this.door !== undefined && this.theme !== undefined && this.pressBoard() !== undefined && this.pressKey() !== undefined) {
@@ -1590,7 +1592,7 @@ struct KeySwipesPage {
   // the long press's items, or a scroll list's: a tap selects, the buttons act on it
   @Builder
   items(scroll: boolean) {
-    if (scroll) {
+    if (scroll || !this.overKey()) {
       this.scrollItems()
     } else {
       this.menuItems()
@@ -1598,12 +1600,12 @@ struct KeySwipesPage {
     if (this.edNow().items.length === 0) {
       this.small(scroll ? '至少留一项' : '长按这个键不弹出字符。')
     }
-    if (scroll) {
+    if (scroll || !this.overKey()) {
       Text(this.edNow().selected < 0 ? '点一个字符选中它，再调整' : ' ').fontSize(12).fontColor(GREY)
     } else {
       // the longest words hold its height, so nothing under it moves
       Stack({ alignContent: Alignment.TopStart }) {
-        Text('选中了「国」。按住它拖到别的字上，两个字换位置').fontSize(12).visibility(Visibility.Hidden).accessibilityLevel('no')
+        Text('选中了「国国国国国国…」。按住它拖到别的字上，两个字换位置').fontSize(12).visibility(Visibility.Hidden).accessibilityLevel('no')
         Text(menuLine(this.edNow(), this.refused)).fontSize(12).fontColor(GREY).id('swipes-menu-line')
       }
     }
@@ -1695,7 +1697,7 @@ struct KeySwipesPage {
 
   private edNow(): SwipeEditorState {
     return this.ed ?? {
-      items: [], first: -1, selected: -1, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false,
+      items: [], first: -1, under: -1, selected: -1, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false,
       canVariables: false, canAsIs: false, max: 0
     };
   }
@@ -1768,7 +1770,11 @@ struct KeySwipesPage {
     if (ed.first >= 0 && this.largeText()) {
       return `首选 ${ed.items[ed.first].text}`;
     }
-    return ed.first < 0 ? `无首选 · 共 ${ed.items.length} 个` : `首选 ${ed.items[ed.first].text} · 共 ${ed.items.length} 个`;
+    if (ed.first < 0) {
+      const opens = `松手打出 ${ed.items[ed.under]?.text ?? ''}，未设首选`;
+      return this.largeText() ? opens : `${opens} · 共 ${ed.items.length} 个`;
+    }
+    return `首选 ${ed.items[ed.first].text} · 共 ${ed.items.length} 个`;
   }
 
   @Builder

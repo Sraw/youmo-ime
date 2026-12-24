@@ -1978,3 +1978,6 @@ def tb421(d):
     check(gone, "点 ⌄ 后键盘还在")
     check(d._node("keyboard"), "再点框，键盘没出来")
     return "点 ⌄ 收起，再点框又出来"
+
+
+case("TB-434", needs="manual:上千条和很长的条目、各种键盘大小、大字体、升级后的旧条目，手工看；字体、单手、悬浮、左右分开时的样子在 JVM 上看过")(lambda d: None)

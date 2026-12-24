@@ -47,7 +47,17 @@ final class ClipboardPanel: UIView {
         trying: { PasteMarks.trying },
         tries: { PasteMarks.trying = $0 })
 
+    /// Those shown: the page's, or of the kind chosen alone.
     private var cards: [ClipCard] = []
+    private var page: [ClipCard] = []
+    // the filter's bits, 0 全部; [told] is nil till the page just turned to is told, its row then the page's before
+    private var chosen: UInt32 = 0
+    private var offered: UInt32 = 0
+    private var told: ClipKinds?
+    private let telling = OperationQueue()
+    private var tellings = 0
+    private var filterRow: UIScrollView?
+    private var listTop: NSLayoutConstraint?
     // its file did not read: not the same as none
     private var unread = false
     private var search: ClipSearch?
@@ -91,6 +101,8 @@ final class ClipboardPanel: UIView {
         header.alignment = .fill
         finding.maxConcurrentOperationCount = 1
         finding.qualityOfService = .userInitiated
+        telling.maxConcurrentOperationCount = 1
+        telling.qualityOfService = .userInitiated
         load()
         show()
         if !Shared.readOnly { taking.opened() }
@@ -108,6 +120,7 @@ final class ClipboardPanel: UIView {
         guard !Shared.readOnly else { return }
         taking.drop()
         finding.cancelAllOperations()
+        telling.cancelAllOperations()
         guard !pasted.isEmpty, !leaving, let clips else { return }
         let ids = pasted, now = ClipStore.now
         pasted = []
@@ -146,13 +159,57 @@ final class ClipboardPanel: UIView {
         guard !Shared.readOnly else { return }
         do {
             guard let clips else { throw CocoaError(.fileReadNoPermission) }
-            cards = try clips.list(favorites: settings.favorites)
+            page = try clips.list(favorites: settings.favorites)
             unread = false
         } catch {
             Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
-            cards = []
+            page = []
             unread = true
         }
+        filterCards()
+        // told as the search goes: it has read the clips too, and a full clipboard's twice is too much memory
+        if search == nil { tell() }
+    }
+
+    private func filterCards() {
+        guard chosen != 0, let told else { return cards = page }
+        let shown = Set(zip(told.ids, told.kinds).filter { $0.1 & chosen != 0 }.map(\.0))
+        cards = page.filter { shown.contains($0.id) }
+    }
+
+    /// The page's kinds off the main thread, one read at a time.
+    private func tell() {
+        guard let clips else { return }
+        tellings += 1
+        let (n, favorites) = (tellings, settings.favorites)
+        telling.cancelAllOperations()
+        telling.addOperation { [weak self] in
+            // unread: all of them, no row
+            let told = (try? clips.kinds(favorites: favorites)) ?? ClipKinds(ids: [], kinds: [], offered: 0)
+            DispatchQueue.main.async {
+                guard let self, n == self.tellings else { return }
+                self.took(told)
+            }
+        }
+    }
+
+    private func took(_ now: ClipKinds) {
+        let was = (offered, cards.map(\.id))
+        (told, offered) = (now, now.offered)
+        chosen = clipKindKept(chosen: chosen, offered: offered)
+        filterCards()
+        guard was.0 != offered || was.1 != cards.map(\.id) else { return }
+        guard search == nil, split == nil else { return }
+        // a sheet's lines are of the card it is over: shown anew as it goes
+        if sheet == nil { show() } else { list?.reloadData() }
+    }
+
+    private func choose(kind: UInt32) {
+        chosen = kind
+        filterCards()
+        // from its top
+        list = nil
+        show()
     }
 
     func reload() {
@@ -162,6 +219,7 @@ final class ClipboardPanel: UIView {
         // (a find still running holds it until it ends)
         search = nil
         search = try? newSearch()
+        if search == nil { tell() }
         guard search != nil, list?.accessibilityIdentifier == "clip-hits" else { return show() }
         sheet?.removeFromSuperview()
         sheet = nil
@@ -170,8 +228,11 @@ final class ClipboardPanel: UIView {
     }
 
     private func choose(favorites: Bool) {
+        let turned = settings.favorites != favorites
         Shared.settings?.set(favorites ? "Favorites" : "Recent", forKey: ClipSettings.pageKey)
         search = nil
+        // the same page keeps its cards under the filter till a new copy is told
+        if turned { told = nil }
         reload()
     }
 
@@ -288,7 +349,7 @@ final class ClipboardPanel: UIView {
                 all.append(button("换行", "clip-enter") { [weak self] in self?.host.newline() })
             }
             all.append(button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() })
-            if !settings.favorites, !cards.isEmpty, search == nil {
+            if !settings.favorites, !page.isEmpty, search == nil {
                 all.append(button("清空", "clip-clear") { [weak self] in self?.askClear() })
             }
             // with 粘贴后回到键盘 off a paste stays anyway
@@ -324,6 +385,7 @@ final class ClipboardPanel: UIView {
         let was = list?.accessibilityIdentifier
         subviews.forEach { $0.removeFromSuperview() }
         (list, sheet, typedLabel, sweep) = (nil, nil, nil, nil)
+        (filterRow, listTop) = (nil, nil)
         if Shared.readOnly {
             note(FullAccess.clipboardTitle, FullAccess.clipboardHint, "clip-no-access")
         } else if let split {
@@ -333,7 +395,7 @@ final class ClipboardPanel: UIView {
         } else if unread {
             note("剪贴板读不出", "过一会儿再打开；一直这样的话，在 App 的「剪贴板」里全部清空", "clip-unread")
         } else {
-            switch clipPageShows(favorites: settings.favorites, listening: settings.on, empty: cards.isEmpty) {
+            switch clipPageShows(favorites: settings.favorites, listening: settings.on, empty: page.isEmpty) {
             case "EnableListening": showEnable()
             case "Empty" where settings.favorites:
                 note("还没有收藏", ClipWords.noFavorites[clipFavoritesEmpty(listening: settings.on, limit: Int32(settings.limit))] ?? "",
@@ -341,13 +403,15 @@ final class ClipboardPanel: UIView {
             case "Empty":
                 note("还没有记录", settings.limit == 0 ? "剪贴板历史上限是 0，复制的内容不会留下" :
                     "复制以后打开这里就会记下。系统问「允许粘贴」时要点允许", "clip-empty")
-            default: showCards()
+            default:
+                showCards()
+                showFilter()
             }
         }
         // a card gone or come: the rest stays where it was
         if let list, let offset, was == list.accessibilityIdentifier, split == nil {
             list.layoutIfNeeded()
-            list.contentOffset.y = min(offset.y, max(0, list.contentSize.height - bounds.height))
+            list.contentOffset.y = min(offset.y, max(-list.contentInset.top, list.contentSize.height - list.bounds.height))
         }
     }
 
@@ -421,7 +485,97 @@ final class ClipboardPanel: UIView {
                 v.addGestureRecognizer(s)
             }
         }
-        fill(v)
+        v.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(v)
+        let top = v.topAnchor.constraint(equalTo: topAnchor)
+        NSLayoutConstraint.activate([
+            top, v.leadingAnchor.constraint(equalTo: leadingAnchor), v.trailingAnchor.constraint(equalTo: trailingAnchor),
+            v.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        listTop = top
+    }
+
+    /// 「全部 号码 链接 地址」 over the cards, those there are of; a finger a little below it means it still.
+    private func showFilter() {
+        guard offered != 0 else { return }
+        let size = clipFilterRow(height: 0)
+        let height = CGFloat(size.height + size.reach)
+        let row = UIStackView()
+        for (bit, name) in ClipWords.kinds where bit == 0 || offered & bit != 0 {
+            let on = bit == chosen
+            let b = UIButton(type: .custom, primaryAction: UIAction { [weak self] _ in self?.choose(kind: bit) })
+            b.setTitle(name, for: .normal)
+            b.titleLabel?.font = Self.cardFont
+            b.setTitleColor(on ? color("genericActiveForeground", .white) : ink, for: .normal)
+            b.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: CGFloat(size.reach), right: 16)
+            b.accessibilityIdentifier = "clip-kind-\(bit)"
+            b.accessibilityLabel = "筛选：\(name)"
+            if on { b.accessibilityTraits.insert(.selected) }
+            let fill = UIView()
+            fill.isUserInteractionEnabled = false
+            fill.backgroundColor = on ? color("genericActiveBackground", .tintColor) : entry
+            fill.layer.cornerRadius = CGFloat(size.height) / 2 - 4
+            fill.translatesAutoresizingMaskIntoConstraints = false
+            b.insertSubview(fill, at: 0)
+            NSLayoutConstraint.activate([
+                fill.leadingAnchor.constraint(equalTo: b.leadingAnchor, constant: 4),
+                fill.trailingAnchor.constraint(equalTo: b.trailingAnchor, constant: -4),
+                fill.topAnchor.constraint(equalTo: b.topAnchor, constant: 4),
+                fill.heightAnchor.constraint(equalToConstant: CGFloat(size.height) - 8),
+                b.heightAnchor.constraint(equalToConstant: height),
+                b.widthAnchor.constraint(greaterThanOrEqualToConstant: 52),
+            ])
+            row.addArrangedSubview(b)
+        }
+        let scroll = UIScrollView()
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.accessibilityIdentifier = "clip-kinds"
+        scroll.addSubview(row)
+        addSubview(scroll)
+        for v in [row, scroll] { v.translatesAutoresizingMaskIntoConstraints = false }
+        let wide = scroll.widthAnchor.constraint(equalTo: row.widthAnchor)
+        wide.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            scroll.topAnchor.constraint(equalTo: topAnchor),
+            scroll.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            scroll.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+            scroll.heightAnchor.constraint(equalToConstant: height),
+            wide,
+            row.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            row.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            row.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+        ])
+        filterRow = scroll
+        placeFilter()
+    }
+
+    /// The cards begin under the row; in a panel too low for it and a card it goes up with them.
+    private func placeFilter() {
+        guard filterRow != nil, let list, bounds.height > 0 else { return }
+        let size = clipFilterRow(height: Float(bounds.height))
+        let (top, inset) = size.stays ? (CGFloat(size.height), 0) : (0, CGFloat(size.height))
+        if listTop?.constant != top { listTop?.constant = top }
+        if list.contentInset.top != inset {
+            let atTop = list.contentOffset.y <= 0
+            list.contentInset.top = inset
+            if atTop { list.contentOffset.y = -inset }
+        }
+        moveFilter()
+    }
+
+    private func moveFilter() {
+        guard let filterRow, let list else { return }
+        filterRow.transform = CGAffineTransform(translationX: 0, y: list.contentInset.top > 0 ? min(0, -list.contentInset.top - list.contentOffset.y) : 0)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        placeFilter()
+    }
+
+    func scrollViewDidScroll(_ s: UIScrollView) {
+        if s === list { moveFilter() }
     }
 
     private func item(_ g: UIGestureRecognizer) -> Int? {
@@ -447,13 +601,13 @@ final class ClipboardPanel: UIView {
             offered = (hits[i].id, hits[i].favorite, hits[i].actions)
         } else {
             guard cards.indices.contains(i) else { return nil }
-            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, first: i == 0))
+            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, first: page.first?.id == cards[i].id))
         }
         return (offered.id, offered.favorite, offered.actions.filter { ClipWords.lines[$0] != nil })
     }
 
     private func askClear() {
-        ask("要删除全部最近条目吗？收藏不受影响。", [("确定", "clip-clear-ok", { [weak self] in self?.remove(nil) }),
+        ask(chosen == 0 ? "要删除全部最近条目吗？收藏不受影响。" : "要删除全部最近条目吗？包括没显示出来的。收藏不受影响。", [("确定", "clip-clear-ok", { [weak self] in self?.remove(nil) }),
                                           ("取消", "clip-clear-cancel", {})])
     }
 
@@ -465,7 +619,10 @@ final class ClipboardPanel: UIView {
         out.accessibilityIdentifier = "clip-sheet"
         let leave = { [weak self, weak out] in
             out?.removeFromSuperview()
-            self?.sheet = nil
+            guard let self else { return }
+            self.sheet = nil
+            // what was told under it, the filter's row too
+            if self.search == nil, self.split == nil { self.show() }
         }
         out.addAction(UIAction { _ in leave() }, for: .touchUpInside)
         let all = UIStackView()
@@ -514,10 +671,15 @@ final class ClipboardPanel: UIView {
     private func toggleSearch() {
         if search != nil {
             search = nil
+            tell()
         } else {
+            // cancelled, one already running still reads the clips to its end
+            telling.cancelAllOperations()
+            telling.waitUntilAllOperationsAreFinished()
             do {
                 search = try newSearch()
             } catch {
+                tell()
                 host.say("剪贴板现在读不出，过一会儿再试", nil)
             }
         }

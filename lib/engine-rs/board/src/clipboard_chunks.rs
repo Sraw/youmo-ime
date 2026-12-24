@@ -183,7 +183,7 @@ fn last_base(piece: &[u16]) -> u32 {
 }
 
 /// Not overlapping, trailing punctuation left out.
-fn links(text: &[u16]) -> Vec<Range<usize>> {
+pub(crate) fn links(text: &[u16]) -> Vec<Range<usize>> {
     let mut found: Vec<_> = urls(text).into_iter().chain(emails(text)).map(|r| trimmed(text, r)).collect();
     found.sort_by_key(|r| (r.start, std::cmp::Reverse(r.end)));
     let mut end = 0;

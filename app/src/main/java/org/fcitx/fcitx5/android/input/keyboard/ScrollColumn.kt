@@ -15,8 +15,6 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -27,11 +25,9 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import kotlin.math.max
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.KeySym
@@ -43,6 +39,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustScrollMenu
 import org.fcitx.fcitx5.android.engine.rs.RustScrollTouch
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
+import org.fcitx.fcitx5.android.input.IconMenu
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
@@ -64,7 +61,6 @@ import org.fcitx.fcitx5.android.scene.layout.Direction
 import org.fcitx.fcitx5.android.scene.layout.Slot
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import org.fcitx.fcitx5.android.utils.AppUtil
-import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.leftOfParent
@@ -620,50 +616,19 @@ internal class ScrollColumns(
     internal val shownMenu: ListPopupWindow? get() = popupMenu
 
     private fun open(c: Column, menu: ScrollListMenu, entries: List<ScrollListMenu.Entry>, anchor: View) {
-        val ctx = anchor.context
-        val tint = ctx.styledColor(android.R.attr.colorControlNormal)
         val rows = entries.map { e ->
             val label = when (e.op) {
-                ScrollListMenu.Op.ToFront -> ctx.getString(R.string.scroll_list_to_front)
-                ScrollListMenu.Op.Edit -> ctx.getString(R.string.scroll_list_edit)
-                ScrollListMenu.Op.Remove -> ctx.getString(R.string.scroll_list_remove, named(menu))
+                ScrollListMenu.Op.ToFront -> context.getString(R.string.scroll_list_to_front)
+                ScrollListMenu.Op.Edit -> context.getString(R.string.scroll_list_edit)
+                ScrollListMenu.Op.Remove -> context.getString(R.string.scroll_list_remove, named(menu))
             }
-            label to ICONS.getValue(e.op)
-        }
-        val adapter = object : ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows.map { it.first }) {
-            override fun areAllItemsEnabled() = false
-            override fun isEnabled(position: Int) = entries[position].enabled
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-                (super.getView(position, convertView, parent) as TextView).apply {
-                    val icon = ContextCompat.getDrawable(ctx, rows[position].second)?.mutate()?.also { it.setTint(tint) }
-                    setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
-                    compoundDrawablePadding = ctx.dp(MENU_ICON_GAP_DP)
-                    isEnabled = entries[position].enabled
-                }
-        }
-        // not a PopupMenu: one takes the window focus from the editor, and some finish composing when they lose it
-        // (an English word is composed in the field); not focusable, its back and outside touches come to the keyboard
-        val popup = ListPopupWindow(ctx, null, android.R.attr.popupMenuStyle)
-        popup.isModal = false
-        popup.anchorView = anchor
-        popup.setAdapter(adapter)
-        popup.setContentWidth(max(widest(adapter, FrameLayout(ctx)), ctx.dp(MENU_MIN_WIDTH_DP)))
-        popup.setOnItemClickListener { _, _, position, _ ->
-            popup.dismiss()
-            run(c, menu, entries[position].op)
+            IconMenu.Row(label, ICONS.getValue(e.op), e.enabled)
         }
         dismissMenu()
-        popup.setOnDismissListener { if (popup === popupMenu) closed() }
-        popupMenu = popup
         menuOn = c
         menuAnchor = anchor
         anchor.isActivated = true
-        popup.show()
-    }
-
-    private fun widest(adapter: ArrayAdapter<String>, parent: ViewGroup): Int {
-        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        return (0 until adapter.count).maxOf { i -> adapter.getView(i, null, parent).also { it.measure(unspecified, unspecified) }.measuredWidth }
+        popupMenu = IconMenu(anchor, rows) { run(c, menu, entries[it].op) }.show { if (it === popupMenu) closed() }
     }
 
     private fun hit(c: Column, x: Float, y: Float): Boolean {
@@ -765,11 +730,6 @@ internal class ScrollColumns(
 
         /** A finger's target: a column's place, no key's. */
         private const val REF = "scroll:"
-
-        // the platform's popup menu row: its least width, the gap between icon and title
-        private const val MENU_MIN_WIDTH_DP = 196
-
-        private const val MENU_ICON_GAP_DP = 16
 
         private val ICONS = mapOf(
             ScrollListMenu.Op.ToFront to R.drawable.ic_baseline_arrow_upward_24,

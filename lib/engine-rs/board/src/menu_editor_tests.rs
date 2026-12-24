@@ -412,6 +412,8 @@ fn an_action_moves_only_what_it_should() {
             if !open.menu.editor().items().is_empty() {
                 assert_eq!(shown, popped, "{} after {act}", said());
                 assert_eq!(first.as_deref(), open.menu.editor().first(), "{}", said());
+                let grid = open.grid();
+                assert_eq!(grid.at(grid.start), open.menu.under(), "{}", said());
             }
             done[5] += 1;
         }
@@ -434,9 +436,29 @@ fn an_untouched_list_is_drawn_as_the_keyboard_has_it() {
             let mut menu = MenuEditor::new(&start, default.as_ref(), MAX_ITEMS);
             let grid = menu.place(key(490), W);
             assert_eq!(menu.editor().items(), start.items);
+            assert_eq!(grid.at(grid.start), menu.under(), "{board} {name}");
             // the same list as the user's own: no action on it moves what it did not touch
             assert_eq!(menu.arranged(), menu.stored_as(&start.items, start.first.as_deref()), "{board} {name}");
             assert_eq!(grid, menu.place(key(490), W));
         }
     }
+}
+
+// a layout's own keyboard may hide the key, or have none of it: its list is edited in its own order
+// @Uat("ST-544")
+#[test]
+fn a_list_drawn_over_no_key_is_edited_in_its_own_order() {
+    let id = KeyId::of("fn/comma");
+    let lists = KeyLists::new([(id.clone(), user("a b c", "a"))]);
+    let start = resolver("qwerty", lists).edit(&id);
+    let mut list = ListEditing::Menu(Box::new(MenuEditor::new(&start, None, MAX_ITEMS)));
+    assert_eq!(list.under(), Some(0));
+    list.tap(2);
+    assert!(list.can_step(2, Toward::Left) && !list.can_step(2, Toward::Right));
+    assert!(list.step(2, Toward::Left));
+    assert!(list.drop_on(0, 2));
+    assert_eq!(list.editor().items(), ["c", "b", "a"]);
+    assert_eq!((list.editor().first(), list.under()), (Some("a"), Some(2)));
+    // the reader's own ids may be of no item
+    assert!(!list.can_step(usize::MAX, Toward::Right) && !list.step(usize::MAX, Toward::Right));
 }

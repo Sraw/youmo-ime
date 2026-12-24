@@ -5,8 +5,8 @@
 ### QU-01 [P0] 长按"符"进入快速输入
 - **前提**：B0。
 - **操作**：长按 **符**。
-- **预期**：候选栏上显示"快速输入："，等着打关键词。
-- **JVM**：`BarUatTest.holdingTheSymbolsKeyOpensQuickInput`（真宿主：长按「符」出快速输入的提示）和 `HostReplayUatTest.theQuickInputPromptIsInTheDevicesLanguage`（栏上是「快速输入: 」）；设备上留作冒烟（真引擎的快速输入模式）。
+- **预期**：候选栏上显示"快速输入："，等着打关键词。手机是英文、App 的 **界面语言** 选了简体中文时也一样（Android 12 及以下另走一条路）。
+- **JVM**：`AppLanguageUatTest.whatTheAppSaysOutsideAPageIsInTheLanguagePicked`（Android 10：英文手机选中文）、`BarUatTest.holdingTheSymbolsKeyOpensQuickInput`（真宿主：长按「符」出快速输入的提示）和 `HostReplayUatTest.theQuickInputPromptIsInTheDevicesLanguage`（栏上是「快速输入: 」）；设备上留作冒烟（真引擎的快速输入模式）。
 
 ### QU-02 [P1] [共用] 情绪词出颜文字
 - **前提**：B0，长按 **符** 进入快速输入。

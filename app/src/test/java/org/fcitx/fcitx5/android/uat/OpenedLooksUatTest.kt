@@ -152,16 +152,68 @@ class OpenedLooksUatTest : SettingsPageUat() {
     fun anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt() {
         val uri = Uri.parse("content://downloads/files/mine.theme")
         opened(theme("from-app.theme"), uri)
-        until("asked") { title() == s(R.string.theme) }
-        assertEquals(s(R.string.whether_import_theme), message())
+        until("asked: ${title()}") { title() == s(R.string.theme_pack_import_title, "from-app") }
+        assertTrue("${message()}", s(R.string.theme_pack_replaces) !in message().orEmpty())
         tap(DialogInterface.BUTTON_NEGATIVE)
         later()
         assertEquals(emptyList<Theme>(), own())
 
         opened(theme("from-app.theme"), uri)
-        until("asked again") { title() == s(R.string.theme) }
+        until("asked again") { title() == s(R.string.theme_pack_import_title, "from-app") }
         tap(DialogInterface.BUTTON_POSITIVE)
         until("in: ${title()}") { own().singleOrNull() is Theme.Custom }
+
+        // the user's own of that name goes: said before it does
+        later()
+        opened(theme("from-app.theme"), uri)
+        until("asked once more") { title() == s(R.string.theme_pack_import_title, "from-app") }
+        assertTrue("${message()}", s(R.string.theme_pack_replaces) in message().orEmpty())
+        tap(DialogInterface.BUTTON_NEGATIVE)
+        later()
+    }
+
+    /** Turned while the question is up, or while the file is still read: asked again on the page made anew. */
+    @Test
+    @Uat("ST-537")
+    fun aFileNotYetAnsweredIsAskedAboutAgainAfterATurn() {
+        opened(layout("azerty.layout"))
+        until("asked: ${title()}") { title() == s(R.string.layout_import_title, "AZERTY") }
+        val first = dialog()
+        st.recreate()
+        until("asked again: ${title()}") { title() == s(R.string.layout_import_title, "AZERTY") && dialog() !== first }
+        assertEquals(2, tab())
+        tap(DialogInterface.BUTTON_NEGATIVE)
+        later()
+        st.recreate()
+        later()
+        assertEquals("answered: not again", null, title())
+
+        opened(zipOf(PackManifest.NAME to "{}"), Uri.parse("content://media/external/downloads/10"))
+        until("the pack asked about") { title() == s(R.string.packs) }
+        val pack = dialog()
+        st.recreate()
+        until("asked again: ${title()}") { title() == s(R.string.packs) && dialog() !== pack }
+        tap(DialogInterface.BUTTON_NEGATIVE)
+    }
+
+    /** 现在就用在, left up as another file opens: gone with its page, whatever comes next. */
+    @Test
+    @Uat("ST-537")
+    fun theQuestionAfterAnImportGoesWithItsPage() {
+        // the import saves to the app's folder, not the test's
+        CustomKeyboards.dir = { CustomLayouts.dir() }
+        CustomKeyboards.forget()
+        opened(layout("azerty.layout"))
+        until("asked: ${title()}") { title() == s(R.string.layout_import_title, "AZERTY") }
+        tap(DialogInterface.BUTTON_POSITIVE)
+        until("asked where to use it") {
+            CustomLayouts.list().isNotEmpty() && ShadowDialog.getLatestDialog().isShowing &&
+                title() !in listOf(s(R.string.loading), s(R.string.layout_import_title, "AZERTY"))
+        }
+        val use = dialog()
+        opened(theme("from-maker.theme"), Uri.parse("content://media/external/downloads/11"))
+        until("the theme asked about: ${title()}") { page is ThemeFragment && tab() == 0 && title() != null && dialog() !== use && title() != s(R.string.loading) }
+        assertTrue("still over the next page", !use.isShowing)
     }
 
     @Test

@@ -9,11 +9,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.content.res.Resources
+import android.os.Build
 import android.os.Environment
 import android.os.Process
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.annotation.VisibleForTesting
 import androidx.preference.PreferenceManager
 import com.google.android.material.color.DynamicColors
 import kotlinx.coroutines.CoroutineName
@@ -35,7 +39,9 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.guide.GuideState
 import org.fcitx.fcitx5.android.host.ConfigHome
+import org.fcitx.fcitx5.android.input.ServiceLocaleResources
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
+import org.fcitx.fcitx5.android.ui.main.AppLanguage
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.KeyboardPages
@@ -115,6 +121,16 @@ class FcitxApplication : Application() {
             applicationContext
         }
 
+    // below Android 13 the app's own language reaches the activities alone, not what is said with no activity: the host's texts, toasts
+    private val localeResources = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) ServiceLocaleResources(this) else null
+
+    override fun getResources(): Resources = super.getResources().let { localeResources?.resources(it) ?: it }
+
+    /** The app's language as now picked: before the host that is to speak it starts. */
+    fun languagePicked() {
+        localeResources?.pickedChanged()
+    }
+
     override fun onCreate() {
         super.onCreate()
         DynamicColors.applyToActivitiesIfAvailable(this)
@@ -164,7 +180,7 @@ class FcitxApplication : Application() {
         Timber.d("isDirectBootMode=$isDirectBootMode")
 
         RestoreAtStart.log()
-        AppPrefs.init(HeldStore(sharedPrefs))
+        startPrefs(sharedPrefs)
         // before any host starts, which makes the engine
         RustEngineSetup.install()
         afterImport(AppPrefs.getInstance(), isDirectBootMode) { importedUserDataMarker(this) }
@@ -180,7 +196,7 @@ class FcitxApplication : Application() {
         }
         ClipboardManager.init(ctx)
         ThemeManager.init(resources.configuration)
-        Locales.onLocaleChange(resources.configuration)
+        Locales.onLocaleChange(super.getResources().configuration)
         registerReceiver(shutdownReceiver, IntentFilter(Intent.ACTION_SHUTDOWN))
         // the keyboard's first ask would wait on it on the main thread
         thread(name = "packs-load") {
@@ -209,6 +225,13 @@ class FcitxApplication : Application() {
             null,
             ContextCompat.RECEIVER_EXPORTED
         )
+    }
+
+    @VisibleForTesting
+    internal fun startPrefs(stored: SharedPreferences) {
+        AppPrefs.init(HeldStore(stored))
+        languagePicked()
+        AppLanguage.handStored()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

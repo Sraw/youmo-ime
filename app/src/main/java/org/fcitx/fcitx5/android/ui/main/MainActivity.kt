@@ -18,6 +18,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -102,8 +103,13 @@ class MainActivity : AppCompatActivity() {
             // no up arrow at the top level (system back still leaves)
             supportActionBar?.setDisplayHomeAsUpEnabled(!dest.hasRoute<SettingsRoute.Index>())
         }
-        // recreated: the pages are restored and the intent was acted on
-        val entry = if (savedInstanceState == null) processIntent(intent) else GuidePolicy.Entry.LAUNCHER
+        // recreated: the pages are restored and the intent was acted on, but for a file still read or asked about
+        val unanswered = savedInstanceState?.getString(KEY_OPENED)?.toUri()
+        val entry = when {
+            savedInstanceState == null -> processIntent(intent)
+            unanswered != null -> openFile(unanswered)
+            else -> GuidePolicy.Entry.LAUNCHER
+        }
         opening = try {
             Hooks.opening(entry, savedInstanceState?.getBoolean(KEY_DECIDE))
         } catch (e: LinkageError) {
@@ -118,6 +124,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (opened?.isActive == true || asked?.isShowing == true) outState.putString(KEY_OPENED, openedUri?.toString())
         opening?.let { outState.putBoolean(KEY_DECIDE, it.saved(reading = introRead?.isActive == true)) }
     }
 
@@ -228,6 +235,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var opened: Job? = null
+    private var openedUri: Uri? = null
     private var asked: AlertDialog? = null
 
     private fun processIntent(intent: Intent?): GuidePolicy.Entry {
@@ -237,19 +245,7 @@ class MainActivity : AppCompatActivity() {
             // a file to import: nothing else shown over its question; one not opened asks nothing, as the launcher
             Intent.ACTION_VIEW -> {
                 val uri = intent.data?.takeIf { importable(this, it) } ?: return GuidePolicy.Entry.LAUNCHER
-                // the last one opened is the one asked about
-                opened?.cancel()
-                asked?.dismiss()
-                opened = lifecycleScope.launch {
-                    val (kind, name) = withContext(Dispatchers.IO) {
-                        val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
-                        val kind = runCatching { contentResolver.openInputStream(uri)?.let { OpenedFile.of(it, name) } }.getOrNull()
-                        (kind ?: OpenedFile.named(name)) to name
-                    }
-                    // application/octet-stream's filter offers the app for every file of no known type: no question for those
-                    if (kind == OpenedFile.OTHER && !namedAsDictionary(name)) toast(R.string.opened_file_not_importable) else askImport(uri, kind)
-                }
-                return GuidePolicy.Entry.KEYBOARD_ROUTE
+                return openFile(uri)
             }
             Intent.ACTION_RUN -> {
                 val route = try {
@@ -285,6 +281,23 @@ class MainActivity : AppCompatActivity() {
         return GuidePolicy.Entry.LAUNCHER
     }
 
+    private fun openFile(uri: Uri): GuidePolicy.Entry {
+        // the last one opened is the one asked about
+        opened?.cancel()
+        asked?.dismiss()
+        openedUri = uri
+        opened = lifecycleScope.launch {
+            val (kind, name) = withContext(Dispatchers.IO) {
+                val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
+                val kind = runCatching { contentResolver.openInputStream(uri)?.let { OpenedFile.of(it, name) } }.getOrNull()
+                (kind ?: OpenedFile.named(name)) to name
+            }
+            // application/octet-stream's filter offers the app for every file of no known type: no question for those
+            if (kind == OpenedFile.OTHER && !namedAsDictionary(name)) toast(R.string.opened_file_not_importable) else askImport(uri, kind)
+        }
+        return GuidePolicy.Entry.KEYBOARD_ROUTE
+    }
+
     private fun askImport(uri: Uri, kind: OpenedFile) {
         // these pages ask with what the file holds
         val page = when (kind) {
@@ -317,6 +330,11 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    override fun onDestroy() {
+        asked?.dismiss()
+        super.onDestroy()
+    }
+
     override fun onStop() {
         viewModel.fcitx.runIfReady {
             save()
@@ -340,6 +358,7 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_HOME = "${BuildConfig.APPLICATION_ID}.EXTRA_HOME"
 
         private const val KEY_DECIDE = "guide_decide"
+        private const val KEY_OPENED = "opened_unanswered"
 
         /**
          * `content://`, or `file://` outside this app's own directories: read with the app's rights, such a path would import

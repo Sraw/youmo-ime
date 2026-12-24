@@ -29,7 +29,6 @@
     <string name="whether_import_dict">Would you like to import this dictionary?</string>
     <string name="opened_file_not_importable">Not a file that can be imported</string>
     <string name="whether_import_pack">Would you like to import this resource pack?</string>
-    <string name="whether_import_theme">Would you like to import this theme?</string>
     <string name="loading">Loading</string>
     <string name="clipboard_listening">Clipboard listening</string>
     <string name="clipboard_limit">Clipboard history limit</string>
@@ -1144,6 +1143,10 @@
     <string name="engine_data_phrase_pinyin">Tones of words: mozillazg/phrase-pinyin-data, put right by this project</string>
     <string name="engine_data_chaizi">Character decompositions: the open dictionary kfcd/chaizi, its components given readings by this project; its splits also build some characters\' stroke orders in the stroke table (adapted)</string>
     <string name="engine_data_aux_code">自然码 auxiliary codes: 万象拼音\'s ZRM-wanxiang.txt (amzxyz/rime_wanxiang) as HowcanoeWang/rime-lua-aux-code (MIT) keeps it, unchanged</string>
+    <string name="engine_data_aux_moran">魔然 auxiliary codes: moran_chai.txt of rimeinn/rime-moran (Copyright (C) 2024-2026 Project Moran, primary author ksqsf), converted to 字=码 lines; the converted table is under CC BY-NC-SA 4.0 too, non-commercial use only; the converter is this project\'s lib/engine-rs/dict</string>
+    <string name="engine_data_aux_moqi">墨奇码 auxiliary codes: gaboolic/moqima-tables, converted to 字=码 lines</string>
+    <string name="engine_data_aux_hexing">鹤形 auxiliary codes: the shape half of 小鹤音形 (何海峰\'s scheme, https://flypy.cc), characters divided by qqj-jj/yehe. From the 野鹤 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang, converted to 字=码 lines. 万象拼音 gives the file out under CC BY 4.0; the codes\' own authors state no licence. Removed if they ask</string>
+    <string name="engine_data_aux_huma">虎码首末 auxiliary codes: the first and last parts of 虎码 (https://www.tiger-code.com). From the 虎码首末 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang, converted to 字=码 lines. 万象拼音 gives the file out under CC BY 4.0; the codes\' own authors state no licence. Removed if they ask</string>
     <string name="engine_data_stroke_order">Stroke orders for stroke input, the stroke filter and a character\'s card (the mainland\'s standard): first taken from cnchar (theajack/cnchar), kept and corrected by this project since</string>
     <string name="im_auto_select">Commit a lone full code at once</string>
     <string name="im_auto_select_summary">Off, it waits for the next code\'s first key</string>
@@ -1192,19 +1195,28 @@
     <string name="filter_way_per_char">One per character</string>
     <string name="filter_way_any">Any character</string>
     <string name="aux_code">Auxiliary code</string>
-    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates with that code stay. 26, 14, 18 and nine keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate)</string>
+    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates with that code stay. 26, 14, 18 and nine keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate). Huma and Wubi do not work on 乱序17</string>
     <string name="aux_code_off">Off</string>
     <string name="aux_code_ziranma">自然码</string>
+    <string name="aux_code_moran">Moran (魔然)</string>
+    <string name="aux_code_moqi">Moqi (墨奇码)</string>
+    <string name="aux_code_hexing">Hexing (鹤形)</string>
+    <string name="aux_code_huma">Huma (虎码首末)</string>
+    <string name="aux_code_wubi86">Wubi 86, first two letters</string>
+    <string name="aux_code_wubi98">Wubi 98, first two letters</string>
+    <string name="aux_code_needs_pack_label">%1$s (needs text pack v5)</string>
+    <string name="aux_code_needs_pack">This table needs text pack v5</string>
     <string name="aux_code_imported">Imported table</string>
     <string name="aux_mode">Auxiliary code mode</string>
     <string name="aux_mode_summary">Which character the letters are of. One per character, jb: j the first\'s, b the second\'s, keeps 镇定</string>
     <string name="aux_code_import">Import an auxiliary code table</string>
-    <string name="aux_code_import_none">None imported yet: a text file, one 字=码 per line, replacing the last one</string>
+    <string name="aux_code_import_none">None imported yet: a text file, a character and its code per line (字=码, or a tab or space between), replacing the last one</string>
     <string name="aux_code_import_count">%1$d characters imported; another file replaces them</string>
     <string name="aux_code_import_not_luan17">Not on 乱序17: this table\'s letters do not stand for initials (those of 自然码, 鹤形 and 墨奇 do)</string>
     <string name="aux_code_import_done">Imported %1$d characters (%2$d codes); %3$d lines not understood were skipped</string>
     <string name="aux_code_import_too_large">Not imported: the file is too large</string>
-    <string name="aux_code_import_empty">Not imported: no line reads as 字=码</string>
+    <string name="aux_code_import_too_many">Not imported: too many codes</string>
+    <string name="aux_code_import_empty">Not imported: no line is a character and its code (字=码 or 字 码)</string>
     <string name="aux_code_import_not_text">Not imported: not a UTF-8 text file</string>
     <string name="import_not_text">Not imported: this is not a text file</string>
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>
@@ -1625,6 +1637,11 @@
     <string name="clipboard_unlimited_summary">A very large number may affect performance.</string>
     <string name="clipboard_recent">Recent</string>
     <string name="clipboard_favorites">Favorites</string>
+    <string name="clipboard_kind_all">All</string>
+    <string name="clipboard_kind_number">Numbers</string>
+    <string name="clipboard_kind_link">Links</string>
+    <string name="clipboard_kind_address">Addresses</string>
+    <string name="clipboard_kind_description">Filter: %s</string>
     <string name="clipboard_search">Search the clipboard</string>
     <string name="clipboard_search_hint">Type pinyin or letters</string>
     <string name="clipboard_search_found">%1$s: %2$d found</string>
@@ -1650,6 +1667,7 @@
     <string name="favorites_empty_history_off">Turn on “Clipboard listening”, then long-press a copy in Recent to add it</string>
     <string name="favorites_empty_limit_zero">The clipboard history limit is 0, so nothing copied is kept. Raise it, then long-press an entry in Recent</string>
     <string name="delete_all_recent">Delete all recent entries? Favorites are not affected.</string>
+    <string name="delete_all_recent_filtered">Delete all recent entries, those not shown too? Favorites are not affected.</string>
     <string name="delete_all_recent_description">Delete all recent entries</string>
     <string name="a11y_tab">Tab</string>
     <string name="a11y_sensitive_hidden">Sensitive content, hidden</string>
@@ -1972,7 +1990,7 @@
     <string name="pack_unreadable">%1$s could not be read through (%2$s). The pack you had is unchanged.</string>
     <string name="pack_import_done_hint">Imported. The .youmopack files you picked are no longer needed: you may delete them.</string>
     <string name="pack_unchanged_hint">The packs you had are unchanged.</string>
-    <string name="pack_about">The resource packs come with each release, beside the app: the text version has the text pack, the voice version both. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
+    <string name="pack_about">The resource packs are files of their own on the page the app is downloaded from: the text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
     <string name="pack_text_needed">Import the text pack to type</string>
     <string name="pack_text_needed_update">The text pack needs updating to v%1$d</string>
     <string name="pack_text_needed_app">The text pack v%1$d is for a newer app: update Youmo IME</string>
@@ -2030,7 +2048,8 @@
     <string name="shortcut_card_count">%1$d/%2$d</string>
     <string name="long_press_card">Long press</string>
     <string name="long_press_card_summary">First %1$s · %2$d in all</string>
-    <string name="long_press_card_summary_no_first">No first · %1$d in all</string>
+    <string name="long_press_card_summary_no_first">Let go to type %1$s, no first set · %2$d in all</string>
+    <string name="long_press_no_first">Let go to type %1$s, no first set</string>
     <string name="long_press_card_summary_none">Offers nothing</string>
     <string name="long_press_card_read_only">Read-only</string>
     <string name="long_press_card_line">As it pops up on the keyboard; the one under the finger is the first</string>

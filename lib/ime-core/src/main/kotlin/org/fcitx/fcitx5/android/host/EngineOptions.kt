@@ -75,7 +75,7 @@ class EngineOptions {
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(EngineSettings.STROKE_SINGLES_RANGE), EngineSettings.DEFAULT_STROKE_SINGLES.toString())
     private val filterWays = Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR, EngineSettings.STROKE_ANY))
     private val strokeMode = Option(EngineSettings.STROKE_MODE, filterWays, EngineSettings.STROKE_HEAD)
-    private val auxCode = Option(EngineSettings.AUX_CODE, Names(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)), EngineSettings.AUX_OFF)
+    private val auxCode = Option(EngineSettings.AUX_CODE, Names(EngineSettings.AUX_CODES), EngineSettings.AUX_OFF)
     private val auxMode = Option(EngineSettings.AUX_MODE, filterWays, EngineSettings.STROKE_HEAD)
     private val toneMode = Option(EngineSettings.TONE_MODE, filterWays, EngineSettings.STROKE_PER_CHAR)
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)

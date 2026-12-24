@@ -6,7 +6,7 @@
 use std::path::Path;
 use youmo_engine::stroke::aux_code;
 
-/// An import's outcome: [failure] `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept,
+/// An import's outcome: [failure] `too_large`, `too_many`, `not_text`, `empty` or `write` (the last table kept), else what it kept,
 /// and whether 乱序17 types it: its letters stand for initials.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct AuxImport {
@@ -17,7 +17,7 @@ pub struct AuxImport {
     pub on_luan17: bool,
 }
 
-/// [bytes], a `字=码` file the user chose, as the table [user_dir]'s keyboard reads.
+/// [bytes], a file of characters and their codes the user chose, as the table [user_dir]'s keyboard reads.
 #[uniffi::export]
 pub fn aux_code_import(user_dir: String, bytes: Vec<u8>) -> AuxImport {
     match aux_code::import_into(Path::new(&user_dir), &bytes) {

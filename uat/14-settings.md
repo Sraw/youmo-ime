@@ -345,9 +345,9 @@
 
 ### ST-25 [P1] 界面语言
 - **前提**：B0-设置。
-- **操作**：点 **界面语言** 看列表；选 English；看设置页；回测试页看空格键和工具栏；再改回"跟随系统"。在 youmo29（Android 10，系统语言中文）或 Android 10–12 的中文手机上再做一遍：选 English 后打开 **Voice input**（语音输入），看 **Voice pack**（语音包）那一行。
-- **预期**：列表只有 跟随系统、简体中文、繁體中文、English 四项（没有 Deutsch、日本語 等别的语言）；设置页变成英文，键盘上的文字（空格键上的输入法名等）也是英文；打出来的字不受影响（打 nihao 还是「你好」）。Android 10–12 的中文手机上选 English 后，**Voice pack** 那一行也是英文（如「Current: basic voice (X-ASR)」或「No voice pack: import one in Resource packs」），不是中文。
-- **JVM**：`SettingsMenuUatTest.theLanguagesOfferedAreFour`（列表只有四项，选 English 后应用语言是英文）、`AppLanguageUatTest.englishPickedTheKeyboardsOwnWordsAreEnglish`（中文手机上应用选了 English，键盘自己的字变成英文；Android 12 及以下的路径，13 起 Robolectric 没有应用语言的 LocaleManager）；打出来的字和界面语言无关（引擎不读它）；设备上不跑这条用例的脚本。Android 10–12 上应用语言只到 activity 的 resources、到不了 application 的，Robolectric 分不出来，所以 **语音输入** 页 **语音包** 那一行跟着应用语言走由 androidTest `VoiceSettingsLanguageDeviceTest.thePackRowIsInTheAppsLanguage` 在 youmo29（Android 10）上断言（中文手机上应用选 English，那一行是英文）；这一步也在 youmo29 上手工看一遍（`manual:`），其余设备上不跑。
+- **操作**：点 **界面语言** 看列表；选 English；看设置页；回测试页看空格键和工具栏；再改回"跟随系统"。在 youmo29（Android 10，系统语言中文）或 Android 10–12 的中文手机上再做一遍：选 English 后打开 **Voice input**（语音输入），看 **Voice pack**（语音包）那一行；英文手机上选 简体中文，再选「跟随系统」，转一次屏。
+- **预期**：列表只有 跟随系统、简体中文、繁體中文、English 四项（没有 Deutsch、日本語 等别的语言）；设置页变成英文，键盘上的文字（空格键上的输入法名等）也是英文；打出来的字不受影响（打 nihao 还是「你好」）。Android 10–12 的中文手机上选 English 后，**Voice pack** 那一行也是英文（如「Current: basic voice (X-ASR)」或「No voice pack: import one in Resource packs」），不是中文。英文手机上选「跟随系统」后，设置页当场变回英文，不用退出再进；转屏后还是英文。Android 10–12 上选着 English 时恢复一份选了 简体中文 的备份，重新打开后设置页和键盘都是简体中文，列表里勾的也是它，再点 English 当场变英文。
+- **JVM**：`AppLanguageUatTest.aRestoredLanguageIsThePagesTooFromTheNextStart`、`AppLanguageUatTest.theApplicationIsInTheLanguagePickedBeforeAppcompatIsTold`（都是 Android 12 及以下）、`SettingsMenuUatTest.theLanguagesOfferedAreFour`（列表只有四项，选 English 后应用语言是英文）、`AppLanguageUatTest.englishPickedTheKeyboardsOwnWordsAreEnglish`（中文手机上应用选了 English，键盘自己的字变成英文；Android 12 及以下的路径，13 起 Robolectric 没有应用语言的 LocaleManager）；打出来的字和界面语言无关（引擎不读它）；设备上不跑这条用例的脚本。Android 10–12 上应用语言只到 activity 的 resources、到不了 application 的，Robolectric 分不出来，所以 **语音输入** 页 **语音包** 那一行跟着应用语言走由 androidTest `VoiceSettingsLanguageDeviceTest.thePackRowIsInTheAppsLanguage` 在 youmo29（Android 10）上断言（中文手机上应用选 English，那一行是英文）；这一步也在 youmo29 上手工看一遍（`manual:`），其余设备上不跑。
 
 ### ST-26 [P1] 禁用动画
 - **前提**：B0-设置，**外观 → 大小与样式** 最下面打开 **禁用动画**。
@@ -668,7 +668,7 @@
 ### ST-62 [P0] 资源包页列出每个包的状态
 - **前提**：B0-设置，导入了文字包、没导入语音包。
 - **操作**：首页点 **资源包**；再导入语音包。（用过语音后再导入语音包是 ST-69，手工跑。）
-- **预期**：页上依次是「文字包」「语音包」两行，各写状态（已导入 vN／未导入／需要更新到 vN（现在是 vM））和用途（文字包：拼音、英文、形码、笔画、手写，没有它键盘不能打字；语音包：语音输入，可选）；下面是「导入资源包」和一段说明（资源包随每个版本发布、升级应用会保留）。导入语音包后，语音包那一行变成「已导入 vN」（N 是导入的语音包的版本，现在是 v4）。
+- **预期**：页上依次是「文字包」「语音包」两行，各写状态（已导入 vN／未导入／需要更新到 vN（现在是 vM））和用途（文字包：拼音、英文、形码、笔画、手写，没有它键盘不能打字；语音包：语音输入，可选）；下面是「导入资源包」和一段说明（资源包和安装包在同一个下载页、单独下载，升级应用会保留）。导入语音包后，语音包那一行变成「已导入 vN」（N 是导入的语音包的版本，现在是 v4）。
 - **JVM**：`PacksUatTest.thePageListsEachPacksStateAndWhatItIsFor`（两行的状态和用途、导入后跟着变；图）、`theStatusAPackRowSaysForEachState`。
 - **iOS**：只有文字包一行：test1Import。
 
@@ -1003,11 +1003,11 @@
 ### ST-153 [P1] 按键编辑框：三张卡片，打开就看得到上滑、下滑现在是什么
 - **前提**：B0-设置，上滑、下滑默认。
 - **操作**：选全键盘，点 a；不滚动，看对话框；点「下滑」那张的标题；点「长按首选」；看「下滑」的标题行；点「上滑」的标题。
-- **预期**：打开时「长按菜单」展开着（@ 带框），「上滑」的标题行写「长按首选 @」，「下滑」写「命令：全选」，三个标题行和「确定」都在屏幕里；
+- **预期**：打开时「长按菜单」展开着（@ 在手指下亮着），「上滑」的标题行写「长按首选 @」，「下滑」写「命令：全选」，三个标题行和「确定」都在屏幕里；
   点「下滑」后它展开、「长按菜单」收起成一行「首选 @ · 共 N 个」，三个标题行还都在；选了「长按首选」，标题行跟着变；点「上滑」后「下滑」收起，写「长按首选 @」。取消，键没变。
   另：「下滑」选「文字」、在它的文字框里打几个字（键盘弹出来），再点「上滑」的标题：「下滑」收起，键盘跟着收下去，不留在屏幕上。
-  另：选注音九键，点一个长按列表里有字、却没有首选的注音组键：「长按菜单」的标题行写「无首选 · 共 N 个」，不写「首选 … · 共 N 个」；「上滑」「下滑」的选项里「长按首选」后面不跟字。
-- **JVM**：`PopupOverridesFragmentTest$Cards.theEditorsCardsOpenOneAtATimeEachSayingWhatIsSet`、`PopupOverridesFragmentTest$Row.aGroupOfNoFirstIsSaidToHaveNone`（无首选的组：「无首选 · 共 N 个」，「长按首选」不带字）、`SettingsCardsLayoutTest.smallPhonesWindow`（三个标题行和「确定」在可见区里，按钮竖排时也是）；`FoldCardTest.a card folded over its focused field lets the focus and the keyboard go`（收起的卡里有焦点的输入框：键盘收下）。
+  另：选注音九键，点一个长按列表里有字、却没有首选的注音组键：「长按菜单」的标题行写「松手打出 X，未设首选 · 共 N 个」（X 是手指下亮着的那个），下面没选中字时也写「松手打出 X，未设首选」，不写「首选 … · 共 N 个」；「上滑」「下滑」的选项里「长按首选」后面不跟字。
+- **JVM**：`PopupOverridesFragmentTest$Cards.theEditorsCardsOpenOneAtATimeEachSayingWhatIsSet`、`PopupOverridesFragmentTest$Row.aGroupOfNoFirstIsSaidToHaveNone`（无首选的组：「松手打出 X，未设首选 · 共 N 个」，「长按首选」不带字）、`SettingsCardsLayoutTest.smallPhonesWindow`（三个标题行和「确定」在可见区里，按钮竖排时也是）；`FoldCardTest.a card folded over its focused field lets the focus and the keyboard go`（收起的卡里有焦点的输入框：键盘收下）。
 
 ### ST-154 [P1] 按键编辑框：出错时自动展开出错的那张；选中字符时输入框不跳
 - **前提**：B0-设置。
@@ -1155,7 +1155,7 @@
 <!-- 061-custom-layout §9 (L6) -->
 - **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：上滑写「哈哈」，长按写「嘿」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；**按键 → 按键字符和快捷键**，看顶上的卡片；点「UAT 键名」；看 `WE`、`HJK`、`哈` 三个键；点 `WE`，看对话框顶上，取消；点 `哈`，看长按菜单和上滑。
-- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（带框，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
+- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（手指下亮着的，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
 - **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest.aUsersNewNamesDefaultsAreWhatItsLayoutWrites`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
 
 ### ST-186 [P2] 按键字符和快捷键：导入了没用的布局没有卡片
@@ -1955,11 +1955,11 @@
 - **操作**：**外观 → 主题 → 新增主题 → 导入主题文件** 选 `uat-im-key.theme`，点它用上；回测试页点「普通文本」框，看 g 键；点地球键换到英文，再看 g 键。
 - **预期**：拼音下 g 键和旁边的 f、h 一个颜色（Nord 的键色）；换到英文后同一块 26 键上只有 g 是红的。主题只改了样子，g 的长按、角标两边一样。鸿蒙、iOS 上码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）也这样选中（Rust `scene_typed`，cargo test）。
 
-### ST-370 [P1] 辅助码的三个选项；导入码表后 形 按它筛，坏文件不动原来的
-- **前提**：B0-设置；`uat/fixtures/aux-sample.txt`（三行：`镇=qq`、`真=qw`、`针=zz`）和一个不是文本的文件推到「下载」。
-- **操作**：**通用输入**，看 **拼音** 一段的 **辅助码**；选「导入的码表」，看下面多出的一行；点 **导入辅助码码表** 选 `aux-sample.txt`；回测试页打 zhen 点 **形** 打 q；再回设置导入那个不是文本的文件。
-- **预期**：**辅助码** 默认「关」，选项是 关 / 自然码 / 导入的码表；这一行的说明以「不适用：拼音 · 九键、双拼 · 九键、拼音 · 注音九键、拼音 · 注音全键盘。」结尾；选「导入的码表」后下面出 **导入辅助码码表**，说明「还没有导入…」。导入后提示「导入了 3 个字（3 个码），0 行读不懂跳过了」，说明变成「已导入 3 个字…」。打 zhen 点 形 打 q 只留「镇」「真」，「针」没了。导入坏文件提示「没有导入：…」，说明还是「已导入 3 个字」。选「关」后候选栏没有 **形**，**首页至少几个单字** 一直在，不跟着辅助码。
-- **JVM**：`RustAuxCodeTest`（导入、计数、坏文件留着原来的）；Rust `aux_code` 的 `an_import_into_a_directory_replaces_the_last_and_a_failed_one_leaves_it`、`an_imported_table_is_read_from_the_user_directory_as_an_input_starts`。
+### ST-370 [P1] 辅助码的选项；导入码表后 形 按它筛，坏文件不动原来的
+- **前提**：B0-设置；`uat/fixtures/aux-sample.txt`（三行：`镇=qq`、`真=qw`、`针=zz`）、`aux-tabs.txt`（制表符隔开的 `镇 qq`、一行两个码的 `真 qw qv`、空格隔开的 `针 zz`）和一个不是文本的文件推到「下载」。
+- **操作**：**通用输入**，看 **拼音** 一段的 **辅助码**；选「导入的码表」，看下面多出的一行；点 **导入辅助码码表** 选 `aux-sample.txt`；回测试页打 zhen 点 **形** 打 q；再回设置导入那个不是文本的文件，最后导入 `aux-tabs.txt`。
+- **预期**：**辅助码** 默认「关」，选项是 关 / 自然码 / 魔然 / 墨奇码 / 鹤形 / 虎码首末 / 五笔 86 前两码 / 五笔 98 前两码 / 导入的码表（iPhone 没有魔然；文字包不到 v5 时中间六种见 PY-431）；这一行的说明以「不适用：拼音 · 九键、双拼 · 九键、拼音 · 注音九键、拼音 · 注音全键盘。」结尾；选「导入的码表」后下面出 **导入辅助码码表**，说明「还没有导入…」。导入后提示「导入了 3 个字（3 个码），0 行读不懂跳过了」，说明变成「已导入 3 个字…」。打 zhen 点 形 打 q 只留「镇」「真」，「针」没了。导入坏文件提示「没有导入：…」，说明还是「已导入 3 个字」。导入 `aux-tabs.txt` 提示「导入了 3 个字（4 个码），0 行读不懂跳过了」。选「关」后候选栏没有 **形**，**首页至少几个单字** 一直在，不跟着辅助码。
+- **JVM**：`RustAuxCodeTest`（导入、计数、坏文件留着原来的）；Rust `aux_code` 的 `a_tab_or_spaces_separate_too_and_a_line_has_several_codes`、`an_import_into_a_directory_replaces_the_last_and_a_failed_one_leaves_it`、`an_imported_table_is_read_from_the_user_directory_as_an_input_starts`。
 - **设备**：脚本。
 
 ### ST-371 [P2] 导入的辅助码码表跟着「备份全部」走：有就换掉手机上的，没有就不动，撤销换回来
@@ -2313,9 +2313,9 @@
 
 ### ST-537 [P1] 打开的文件不对、打不开、连着打开两个
 - **前提**：同 ST-535。
-- **操作**：A：把 `notes.md` 改名 `a.theme` 打开；一个超过 64 KB 的 `a.layout` 打开。B：打开一个已经删掉的 `.theme` 的地址。C：没有名字、内容也不是主题或布局的打开。D：打开一个主题，确认框还在时回文件管理器再打开一个布局。
-- **预期**：A：到 **外观** 页说导入出错和原因（不是主题、文件太大），什么都不留。B：同样由主题的导入说打不开。C：提示「不是能导入的文件」。D：前一个的确认框收起，只问后一个；前一个没装上。都不闪退。
-- **JVM**：`OpenedLooksUatTest.aFileOnlyNamedAsOneIsRefusedByItsImport`、`OpenedLooksUatTest.ofTwoOpenedQuicklyTheLastIsAskedAbout`；设备上手工看一遍 D。
+- **操作**：A：把 `notes.md` 改名 `a.theme` 打开；一个超过 64 KB 的 `a.layout` 打开。B：打开一个已经删掉的 `.theme` 的地址。C：没有名字、内容也不是主题或布局的打开。D：打开一个主题，确认框还在时回文件管理器再打开一个布局；导入它，「现在就用在」还在时再打开一个主题，取消，点那个旧框原来的位置。E：确认框还在时转屏。F：手机上有同名的 3.0 主题时再打开它。
+- **预期**：A：到 **外观** 页说导入出错和原因（不是主题、文件太大），什么都不留。B：同样由主题的导入说打不开。C：提示「不是能导入的文件」。D：前一个的确认框收起，只问后一个；前一个没装上；「现在就用在」也跟着它那一页收起。E：转过来再问一次，取消后再转不再问。F：标题写着主题名，下面写「会替换你已有的同名主题。」。都不闪退。
+- **JVM**：`OpenedLooksUatTest.aFileOnlyNamedAsOneIsRefusedByItsImport`、`OpenedLooksUatTest.ofTwoOpenedQuicklyTheLastIsAskedAbout`、`OpenedLooksUatTest.theQuestionAfterAnImportGoesWithItsPage`、`OpenedLooksUatTest.aFileNotYetAnsweredIsAskedAboutAgainAfterATurn`、`OpenedLooksUatTest.anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt`；设备上手工看一遍 D。
 
 ### ST-561 [P2] 带单个按键声音的主题导入 0.7.3：照常能用，只是没有单个按键的声音
 - **前提**：装 0.7.3 正式包和它的文字包，设为当前键盘；「下载」里有 `uat/tools/key_sounds_theme.py` 做的 `uat-key-sounds.theme`；按键音 **启用**，按键音音色 **跟随主题**。

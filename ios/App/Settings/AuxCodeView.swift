@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 导入辅助码码表: a `字=码` file read by the engine's own rules into the App Group's learning directory, which the
+/// 导入辅助码码表: a file of characters and their codes read by the engine's own rules into the App Group's learning directory, which the
 /// keyboard reads as an input starts.
 struct AuxCodeView: View {
     @State private var kept = AuxKept(chars: 0, onLuan17: false)
@@ -13,7 +13,7 @@ struct AuxCodeView: View {
 
     /// [luan17]: whether 双拼 is set to 乱序17, the only one told why it has no 形 with the table.
     static func summary(_ kept: AuxKept, luan17: Bool) -> String {
-        if kept.chars == 0 { return "还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的" }
+        if kept.chars == 0 { return "还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的" }
         let count = "已导入 \(kept.chars) 个字；再导入一个文件就替换"
         return kept.onLuan17 || !luan17 ? count : count + "\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）"
     }
@@ -57,7 +57,8 @@ struct AuxCodeView: View {
         case nil: return ("导入了 \(done.chars) 个字（\(done.codes) 个码），\(done.skipped) 行读不懂跳过了",
                           AuxKept(chars: done.chars, onLuan17: done.onLuan17))
         case "too_large": return ("没有导入：文件太大", nil)
-        case "empty": return ("没有导入：没有一行是「字=码」", nil)
+        case "too_many": return ("没有导入：编码太多", nil)
+        case "empty": return ("没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）", nil)
         case "not_text": return ("没有导入：不是 UTF-8 文本文件", nil)
         default: return ("没有导入：存不下", nil)
         }

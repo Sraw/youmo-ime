@@ -143,6 +143,9 @@ interface KeyboardRow extends RowText {
 let hasWubi98: boolean | undefined = undefined;
 // PackImports.packs when it was asked
 let wubi98Pack: number = 0;
+// the same of 辅助码's schemes it has no table for
+let auxLacking: string[] | undefined = undefined;
+let auxPack: number = 0;
 
 // the engine's own bound too: past it the file is no table
 const AUX_MAX_FILE = 8 * 1024 * 1024;
@@ -180,6 +183,8 @@ struct SettingsPage {
   private auxSeq: number = 0;
   // whether the text pack has 98's tables
   @Local wubi98: boolean = false;
+  // 辅助码's schemes the text pack has no table for
+  @Local auxLacking: string[] = [];
   @Local refused: number = 0;
   @Local clearing: boolean = false;
   @Local clearAll: boolean = false;
@@ -210,7 +215,7 @@ struct SettingsPage {
 
   private auxSaid(): string {
     if (this.auxChars === 0) {
-      return '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的';
+      return '还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的';
     }
     const count = `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
     // only one using 乱序17 is told why it has no 形 with the table
@@ -250,7 +255,8 @@ struct SettingsPage {
         this.auxOnLuan17 = done.onLuan17;
       }
       toast(done.failure === undefined || done.failure === null ? `导入了 ${done.chars} 个字（${done.codes} 个码），${done.skipped} 行读不懂跳过了` :
-        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是「字=码」' :
+        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'too_many' ? '没有导入：编码太多' :
+        done.failure === 'empty' ? '没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）' :
           done.failure === 'not_text' ? '没有导入：不是 UTF-8 文本文件' : '没有导入：存不下');
     } catch (e) {
       toast(`没能导入：${(e as Error).message}`);
@@ -309,6 +315,15 @@ struct SettingsPage {
       this.countRare(this.s);
     } else if (this.cat === 'typing') {
       this.countAux();
+      if (auxLacking === undefined || auxPack !== APP_IMPORTS.packs) {
+        auxPack = APP_IMPORTS.packs;
+        try {
+          auxLacking = withEngine(this.getUIContext().getHostContext() as common.UIAbilityContext, (e: Engine) => e.auxCodesLacking());
+        } catch (e) {
+          hilog.error(DOMAIN, TAG, 'aux codes: %{public}s', (e as Error).message);
+        }
+      }
+      this.auxLacking = auxLacking ?? [];
     } else if (this.cat === 'methods') {
       if (wubi98Pack !== APP_IMPORTS.packs) {
         wubi98Pack = APP_IMPORTS.packs;
@@ -665,6 +680,11 @@ struct SettingsPage {
       this.refused++;
       return;
     }
+    if (o === AUX_CODE && this.auxLacking.includes(value)) {
+      this.getUIContext().getPromptAction().showToast({ message: '这份码表需要文字包 v5' });
+      this.refused++;
+      return;
+    }
     this.put(storedAs(o), value);
     if (o === SHUANGPIN_SCHEME) {
       schemeChosen(this.store, this.s, this.layouts).forEach((w: LayoutWrite) => this.put(w[0], w[1]));
@@ -720,6 +740,10 @@ struct SettingsPage {
       offered: optionIn(this.s.options, ABBREVIATIONS) !== 'True', name: `settings-${storedAs(SHUANGPIN_UNPAIRED_SLIPS)}`,
       put: (now: boolean) => this.put(storedAs(SHUANGPIN_UNPAIRED_SLIPS), now ? 'True' : 'False')
     })
+  }
+
+  private auxCodes(): string[][] {
+    return AUX_CODES.map((c: string[]) => this.auxLacking.includes(c[0]) ? [c[0], `${c[1]}（需要文字包 v5）`] : c);
   }
 
   // 98's tables come with text pack v2
@@ -1046,10 +1070,13 @@ struct SettingsPage {
         title: '简拼', summary: '只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样', option: ABBREVIATIONS,
         value: optionIn(this.s.options, ABBREVIATIONS)
       })
-      this.optionRow({
-        title: '辅助码', summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）', option: AUX_CODE,
-        choices: AUX_CODES, value: optionIn(this.s.options, AUX_CODE)
-      })
+      // made anew where a scheme was refused, as the choice is kept
+      ForEach([this.refused], () => {
+        this.optionRow({
+          title: '辅助码', summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了', option: AUX_CODE,
+          choices: this.auxCodes(), value: optionIn(this.s.options, AUX_CODE)
+        })
+      }, (n: number) => `${n} ${this.auxLacking.length} ${optionIn(this.s.options, AUX_CODE)}`)
       if (optionIn(this.s.options, AUX_CODE) !== AUX_CODE.values[0]) {
         this.optionRow({
           title: '辅助码方式', summary: '打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」', option: AUX_MODE, choices: FILTER_WAYS,

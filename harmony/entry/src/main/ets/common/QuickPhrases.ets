@@ -112,6 +112,15 @@ export const CLIP_LINES: Record<string, string> = {
   'SaveQuickPhrase': '存为快速输入', 'Share': '分享', 'Delete': '删除'
 };
 
+// the clipboard's filter, by the bits clipKindKept knows
+export interface ClipKindName {
+  bit: number;
+  name: string;
+}
+
+export const CLIP_KINDS: ClipKindName[] =
+  [{ bit: 0, name: '全部' }, { bit: 1, name: '号码' }, { bit: 2, name: '链接' }, { bit: 4, name: '地址' }];
+
 export const FAVORITES_EMPTY: Record<string, string> = {
   'LongPressARecent': '在「最近」里长按一条，选「收藏」',
   'TurnOnHistory': '打开「记录剪贴板历史」，粘贴后在「最近」里长按收藏',
