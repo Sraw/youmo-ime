@@ -137,9 +137,10 @@ impl Predictions {
 
     /// `predict`.
     pub fn predict(&mut self, p: &mut Parts) {
-        let offer = match p.words {
+        let mut offer = match p.words {
             Some(words) if p.predictor.is_some() && p.learning => {
                 let text = (p.simplify)(&self.before);
+                let own = (p.simplify)(&self.before[self.cleared_to..]);
                 let mut last = self.word_before(p);
                 if last.is_empty() {
                     let written = (p.simplify)(&self.written);
@@ -147,9 +148,9 @@ impl Predictions {
                         last = written;
                     }
                 }
-                let continued = self.continued(p, &text, &last);
+                let continued = self.continued(p, &own, &last);
                 let (prev2, prev) = previous(&words.last_two(&text));
-                let learned_after = previous(&words.last_two(&(p.simplify)(&self.before[self.cleared_to..]))).1;
+                let learned_after = previous(&words.last_two(&own)).1;
                 let id_of = id_of(p.user, p.words);
                 let predictor = p.predictor.as_deref_mut().expect("predictor");
                 prediction_order::offer(
@@ -166,6 +167,10 @@ impl Predictions {
             }
             _ => Offer::default(),
         };
+        // a word begun in the text there when the field cleared: offered after, not learned after
+        if self.cleared_to > 0 && !(p.simplify)(&self.before[self.cleared_to..]).ends_with(&offer.after) {
+            offer.after.clear();
+        }
         self.show(offer);
     }
 

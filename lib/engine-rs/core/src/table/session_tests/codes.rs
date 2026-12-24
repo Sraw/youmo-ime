@@ -372,3 +372,26 @@ fn what_a_lookup_put_in_is_what_a_backspace_deletes() {
         (why, typist.uses("kkkk", "叫"), 1)
     }));
 }
+
+#[test]
+fn a_lookup_in_a_cleared_field_follows_what_was_typed_since() {
+    let table = dictionary(&["g 亾", "abcd 丨"]);
+    let (mut t, told) = looking(&table, TableOptions { pinyin_key: Some(b'z' as u16), ..TableOptions::wubi() });
+    t.act(Action::Context(Context { cleared: true, ..Context::of(u16s("万")) }));
+    let looked = |t: &mut Typing| {
+        told.borrow_mut().clear();
+        t.keys("zwo");
+        let contexts: Vec<Context> = told
+            .borrow()
+            .iter()
+            .filter_map(|a| if let Action::Context(c) = a { Some(c.clone()) } else { None })
+            .collect();
+        for _ in 0..3 {
+            t.act(Action::Backspace);
+        }
+        contexts.into_iter().map(|c| (lossy(&c.before), c.cleared, c.cleared_to)).collect::<Vec<_>>()
+    };
+    assert_eq!(looked(&mut t), [("万".to_owned(), true, 0)]);
+    t.keys("g ");
+    assert_eq!(looked(&mut t), [("万亾".to_owned(), false, 1)]);
+}

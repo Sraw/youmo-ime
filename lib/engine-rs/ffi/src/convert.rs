@@ -318,6 +318,7 @@ impl From<RsAction> for Action {
             RsAction::Context { context: c } => Action::Context(Context {
                 before: c.before.0,
                 cleared: c.cleared,
+                cleared_to: 0,
                 host: c.host,
                 started: c.started,
                 after: c.after.map(|a| a.0),

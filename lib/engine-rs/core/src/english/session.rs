@@ -1239,7 +1239,7 @@ impl<'d> EnglishSession<'d> {
             return Vec::new();
         }
         let before = self.before();
-        let mut prev = self.previous(&before);
+        let mut prev = if self.wrote_last() { self.previous(&before) } else { None };
         let mut first = before.last().is_some_and(|w| w == START);
         let mut seqs = Vec::with_capacity(1);
         for part in text.split(|&c| c == SPACE) {
@@ -1531,6 +1531,13 @@ impl<'d> EnglishSession<'d> {
 
     fn before(&self) -> Vec<String> {
         english_text::context(&self.recent, self.known && !self.cut)
+    }
+
+    // the last word of [before] is not of a text that stood there when the field cleared
+    fn wrote_last(&self) -> bool {
+        let Ok(at) = usize::try_from(self.cleared_at) else { return true };
+        let own = self.recent.get(at..).unwrap_or_default();
+        english_text::context(own, false).last().is_some_and(|w| w != START)
     }
 
     // the user's pairs are counted under a sentence's first word in mid-sentence form (Hello as hello)

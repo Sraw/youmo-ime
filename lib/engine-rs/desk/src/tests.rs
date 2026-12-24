@@ -1942,6 +1942,10 @@ fn a_text_told_late_is_nobodys_and_takes_no_field() {
     r.shown(2, told(7, false, false));
     r.shown(1, told(8, false, false));
     r.shown(1, told(7, false, false));
+    for (connection, context) in [(1, 8), (2, 7), (2, 8)] {
+        assert_eq!(r.say(connection, before(context, "专")), None);
+        assert_eq!(first(&mut r, 7), "丑", "nothing composed, told by {connection} of {context}");
+    }
     r.typed(7, "n");
     // of a field left, of another program's field, and of this one read before the letter
     for (connection, context) in [(1, 8), (2, 7), (1, 7)] {
@@ -1986,6 +1990,84 @@ fn kept_after(name: &str, again: bool) -> Vec<u8> {
     r.tap(7, KeySyms::SPACE);
     r.desk.close();
     kept(&dir.join("user")).into_values().flatten().collect()
+}
+
+// what the engine keeps after words typed by `method`, picked and followed by what may follow, each with `marker` standing
+// before the cursor: told by the program, or (`written`) as text the engine may learn after
+fn kept_beside(n: usize, method: &str, marker: &str, written: bool) -> (Vec<u8>, String) {
+    let dir = scratch(&format!("before-beside-{n}"));
+    let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
+    let mut r = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
+    let on = r#"{"PageSize": 5, "Prediction": true, "EnglishSuggest": true, "desk_english_autocorrect": true}"#;
+    assert!(r.desk.set(settings(on)).unwrap().is_empty());
+    r.hello(1, 11);
+    r.shown(1, told(7, false, false));
+    r.desk.switch_to(method.to_owned()).unwrap();
+    assert_eq!(r.desk.typist.method(), method);
+    let (mut out, mut logs) = (String::new(), Vec::new());
+    let keys = ('a'..='z').map(String::from).chain(["the", "teh", "nihao", "uhs", "za", "zni", ";a"].map(String::from));
+    for keys in keys {
+        for row in [0, 1] {
+            if written {
+                r.desk.typist.field(marker, false, true).unwrap();
+            } else {
+                assert_eq!(r.say(1, before(7, marker)), None);
+            }
+            r.typed(7, &keys);
+            let mut now = r.choose(row);
+            out += &now.commit;
+            // what may follow, then a word after it
+            if now.preedit.is_empty() && !now.candidates.is_empty() {
+                now = r.choose(0);
+                out += &now.commit;
+            }
+            out += &r.typed(7, &keys[..1]).commit;
+            out += &r.tap(7, KeySyms::SPACE).commit;
+            r.tap(7, KeySyms::ESCAPE);
+            logs.extend(r.desk.typist.take_logs());
+        }
+    }
+    r.desk.close();
+    assert!(written || !logs.concat().contains(marker), "{method}: {logs:?}");
+    (kept(&dir.join("user")).into_values().flatten().collect(), out)
+}
+
+#[test]
+fn no_input_method_keeps_a_word_that_was_read_before_the_cursor() {
+    let methods = [
+        im::PINYIN,
+        im::SHUANGPIN,
+        im::T9,
+        im::WUBI,
+        im::WUBI_PINYIN,
+        im::CANGJIE,
+        im::ZIRANMA,
+        im::ERBI,
+        im::STROKE,
+        im::ENGLISH,
+    ];
+    let has = |kept: &[u8], word: &str| kept.windows(word.len()).any(|w| w == word.as_bytes());
+    let mut wrong = Vec::new();
+    for (n, method) in methods.into_iter().enumerate() {
+        let word = match method {
+            im::ENGLISH => "Wilhelmina",
+            // it types 专 itself
+            im::ZIRANMA => "京",
+            _ => "专",
+        };
+        for (i, text) in [word.to_owned(), format!("my name is {word} "), format!("Done. {word}, ")].iter().enumerate()
+        {
+            let (kept, out) = kept_beside(n * 10 + i, method, text, false);
+            assert!(!out.is_empty() && !out.contains(word) && !kept.is_empty(), "{method}: {out}");
+            if has(&kept, word) {
+                wrong.push(format!("{method} after {text:?}"));
+            }
+        }
+        // or the words above would show nothing
+        let there = if method == im::ENGLISH { "my name is Wilhelmina " } else { word };
+        assert!(has(&kept_beside(n * 10 + 9, method, there, true).0, word), "{method} learns after what it may");
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 #[test]

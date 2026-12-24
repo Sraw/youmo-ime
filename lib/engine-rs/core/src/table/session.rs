@@ -680,7 +680,7 @@ impl<'d> TableSession<'d> {
 
     fn start_look_up(&mut self, c: u16, commit: &[u16]) -> Snapshot {
         let mut context = Context::of(self.predictions.before.clone());
-        context.cleared = self.predictions.cleared || self.predictions.cleared_to > 0;
+        (context.cleared, context.cleared_to) = (self.predictions.cleared, self.predictions.cleared_to);
         context.host = true;
         let code_of = self.code_of_fn();
         let (key, first) = if self.mode_looks_up(c) { (None, Some(c)) } else { (Some(c), None) };

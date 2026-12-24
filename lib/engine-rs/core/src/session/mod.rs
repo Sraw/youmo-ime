@@ -398,6 +398,8 @@ pub enum Action {
 pub struct Context {
     pub before: Text,
     pub cleared: bool,
+    /// The start of [before] that stood there when the field cleared: scored with, nothing learned after it.
+    pub cleared_to: usize,
     pub host: bool,
     pub started: bool,
     pub after: Option<Text>,
@@ -416,6 +418,7 @@ impl Context {
         Context {
             before,
             cleared: false,
+            cleared_to: 0,
             host: false,
             started: false,
             after: None,

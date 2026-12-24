@@ -543,3 +543,18 @@ fn a_space_takes_the_first_prediction_shown_a_while_only_with_the_switch_on() {
     let space = s.key(' ');
     assert!(space.commit.is_empty() && space.preedit.is_empty() && !space.handled, "{space:?}");
 }
+
+// 匐 is in the model as a part of 匍匐 alone
+#[test]
+fn what_follows_a_word_begun_in_a_cleared_text_is_offered_and_filed_under_nothing() {
+    for (cleared, filed) in [(false, vec!["匍匐"]), (true, vec![])] {
+        let words = [("匍匐", -3.0, "pu fu"), ("前进", -3.0, "qian jin")];
+        let mut f = Foretelling::new(lexicon(&words, &[("匍匐", "前进", -0.2)]));
+        f.p.go_on_from(&u16s("匍"), true);
+        f.p.learn_from(cleared);
+        assert_eq!(f.after("匐"), ["前进"], "cleared {cleared}");
+        assert_eq!(f.pick(0).as_deref(), Some("前进"));
+        let log = f.l.log.lock().unwrap();
+        assert_eq!(log.state().pairs.keys().map(|p| lossy(&p.prev)).collect::<Vec<_>>(), filed, "cleared {cleared}");
+    }
+}
