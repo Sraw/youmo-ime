@@ -1,6 +1,8 @@
 //! What kind of field the keys go into. macOS says of none that it is a password's: what there is is the program, and
 //! that some program has secure input on.
 
+use crate::border::caught;
+
 /// `youmo-wire`'s `Field`, and the program's kind.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Record)]
 pub struct MacField {
@@ -81,13 +83,18 @@ const TERMINALS: [&str; 10] = [
 
 #[uniffi::export]
 pub fn mac_field(bundle: Option<String>, holder: Holder) -> MacField {
+    // unknown, it is a password
+    caught(|| field(bundle, &holder)).unwrap_or(MacField { secret: true, private: true, program: Program::Unknown })
+}
+
+fn field(bundle: Option<String>, holder: &Holder) -> MacField {
     let name = bundle.unwrap_or_default().to_ascii_lowercase();
     let program = match name.as_str() {
         "" => Program::Unknown,
         n if TERMINALS.contains(&n) => Program::Terminal,
         _ => Program::Ordinary,
     };
-    let secure = secure(&name, &holder);
+    let secure = secure(&name, holder);
     // a terminal keeps it on for hours, for every key typed there
     let secret = ASKING.contains(&name.as_str()) || program != Program::Terminal && secure == Secure::Here;
     MacField { secret, private: secure != Secure::Off, program }

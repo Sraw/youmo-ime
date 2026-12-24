@@ -239,10 +239,9 @@ impl<P: Ports> Typing<P> {
             self.link.tell(Request::Before { context, text: before.to_owned() });
         }
         let Some(Answer::Shown(shown)) = self.link.call(Request::Key { context, key }).map(|r| r.answer) else {
-            if !key.up && keys::acts(key.sym) {
-                self.unheard = keys::is_letter(&key);
-            }
-            return self.lost();
+            let left = self.lost();
+            self.cut(Some(&key), &left.put);
+            return left;
         };
         let taken = shown.taken;
         let done = self.apply(shown);
@@ -277,6 +276,14 @@ impl<P: Ports> Typing<P> {
         };
         self.shown = shown;
         done
+    }
+
+    // The engine did not do `key`, or what else it was asked, and `left` went in: whether the word goes on in the program.
+    fn cut(&mut self, key: Option<&Key>, left: &str) {
+        match key.filter(|k| !k.up && keys::acts(k.sym)) {
+            Some(key) => self.unheard = keys::is_letter(key),
+            None => self.unheard |= !left.is_empty(),
+        }
     }
 
     // The composition goes in as the letters typed, with nobody to tell of it.
@@ -324,7 +331,11 @@ impl<P: Ports> Typing<P> {
         let left = self.orphan();
         let done = match self.link.call(Request::MenuPick { context: self.context, id }).map(|r| r.answer) {
             Some(Answer::Shown(shown)) => self.apply(shown),
-            _ => self.lost(),
+            _ => {
+                let left = self.lost();
+                self.cut(None, &left.put);
+                left
+            }
         };
         MacShown { put: left + &done.put, ..done }
     }
@@ -342,6 +353,10 @@ pub struct MacEngine {
 #[uniffi::export]
 pub fn mac_open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<Arc<MacEngine>> {
     hush();
+    caught(|| open(data, app, dark, host)).flatten()
+}
+
+fn open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<Arc<MacEngine>> {
     let own = Own::new().ok()?;
     let (to, heard) = channel();
     let numbers = Numbers::default();
@@ -380,18 +395,17 @@ impl MacEngine {
 
     /// `before`: at most 64 UTF-16 units, where [MacEngine::reads] and the program tells it.
     pub fn key(&self, key: MacKey, before: Option<String>) -> MacShown {
-        caught(|| self.typing().key(&key, before.as_deref()))
-            .unwrap_or_else(|| self.broke(keys::is_letter(&wire(&key))))
+        caught(|| self.typing().key(&key, before.as_deref())).unwrap_or_else(|| self.broke(Some(&wire(&key))))
     }
 
     /// The mouse went down in the field, what was to be ended by it ended before.
     pub fn clicked(&self) -> MacShown {
-        caught(|| self.typing().clicked()).unwrap_or_else(|| self.broke(false))
+        caught(|| self.typing().clicked()).unwrap_or_else(|| self.broke(None))
     }
 
     /// The composition is over; what goes in, in its place.
     pub fn finish(&self) -> String {
-        caught(|| self.typing().finish()).unwrap_or_else(|| self.broke(false).put)
+        caught(|| self.typing().finish()).unwrap_or_else(|| self.broke(None).put)
     }
 
     pub fn menu(&self) -> Vec<MacMenuLine> {
@@ -405,7 +419,7 @@ impl MacEngine {
     }
 
     pub fn menu_pick(&self, id: String) -> MacShown {
-        caught(|| self.typing().menu_pick(id)).unwrap_or_else(|| self.broke(false))
+        caught(|| self.typing().menu_pick(id)).unwrap_or_else(|| self.broke(None))
     }
 
     /// The window for what is on show, by the line at `line` of a screen of `width` × `height` px. `over`: the last one
@@ -441,16 +455,17 @@ pub fn mac_notice(
     measure: Arc<dyn MacMeasure>,
 ) -> MacWindow {
     let shown = Shown { tip: text, ..Shown::default() };
-    laid(&page::page(&shown), &page::look(&shown), line, (width, height), scale, false, &*measure)
+    caught(|| laid(&page::page(&shown), &page::look(&shown), line, (width, height), scale, false, &*measure))
+        .unwrap_or_default()
 }
 
 impl MacEngine {
-    // The letters go in as for an engine that is gone, and the one there forgets them; `on`: with the rest of their word.
-    fn broke(&self, on: bool) -> MacShown {
+    // The letters go in as for an engine that is gone, and the one there forgets them.
+    fn broke(&self, key: Option<&Key>) -> MacShown {
         let left = caught(|| self.typing().lost()).unwrap_or_default();
         caught(|| {
             let mut typing = self.typing();
-            typing.unheard = on;
+            typing.cut(key, &left.put);
             typing.leave()
         });
         left
@@ -772,6 +787,41 @@ mod tests {
         assert_eq!(t.finish(), "nih");
         t.focus(Some(2), ORDINARY);
         assert_eq!(typed(&mut t, "n").put, "");
+    }
+
+    #[test]
+    fn a_word_cut_by_a_key_let_go_a_shift_a_click_or_the_menu_goes_on_in_the_program() {
+        type Cut = fn(&mut Typing<Desk>) -> MacShown;
+        let cuts: [(&str, Cut); 4] = [
+            ("let go", |t| t.key(&MacKey { sym: 'h' as i32, up: true, ..MacKey::default() }, None)),
+            ("Shift", |t| press(t, 0xffe1)),
+            ("click", Typing::clicked),
+            ("menu", |t| t.menu_pick("x".into())),
+        ];
+        for (name, cut) in cuts {
+            let (desk, mut t) = typing();
+            typed(&mut t, "nih");
+            desk.0.borrow_mut().there = false;
+            assert_eq!(cut(&mut t).put, "nih", "{name}");
+            {
+                let mut m = desk.0.borrow_mut();
+                (m.there, m.now) = (true, 60_000);
+            }
+            assert_eq!(typed(&mut t, "ao"), MacShown::default(), "{name}");
+            press(&mut t, 0x20);
+            assert_eq!(typed(&mut t, "ni").preedit, "ni", "{name}: the next word");
+            // with nothing composed no word is cut
+            press(&mut t, 0x20);
+            desk.0.borrow_mut().there = false;
+            assert_eq!(cut(&mut t).put, "", "{name}");
+            {
+                let mut m = desk.0.borrow_mut();
+                (m.there, m.now) = (true, 120_000);
+            }
+            // the second time it is not dialled at once
+            t.settle();
+            assert_eq!(typed(&mut t, "ni").preedit, "ni", "{name}");
+        }
     }
 
     #[test]

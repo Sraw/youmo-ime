@@ -67,6 +67,8 @@ final class FakeEngine: Engine {
     var asked: (line: Spot, screen: CGSize, scale: Double)?
     var before: [String?] = []
     var tips = false
+    /// The next space puts in 你 alone, and the rest stays composed.
+    var part = false
     var lines: [MacMenuLine] = []
 
     private func shown(taken: Bool = false, put: String = "", window: Bool = false, passing: Bool = false) -> MacShown {
@@ -85,6 +87,11 @@ final class FakeEngine: Engine {
         if chinese, plain, (0x61...0x7A).contains(key.sym) {
             composed.unicodeScalars.append(Unicode.Scalar(UInt32(key.sym))!)
             return shown(taken: true, window: true)
+        }
+        if plain, key.sym == 0x20, part {
+            part = false
+            composed = "hao"
+            return shown(taken: true, put: "你", window: true)
         }
         if plain, key.sym == 0x20, !composed.isEmpty {
             composed = ""

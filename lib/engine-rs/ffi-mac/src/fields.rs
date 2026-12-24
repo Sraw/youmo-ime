@@ -2,6 +2,7 @@
 //! begin it again within one key, so a field is known by its program and its own name, and is left only once another is
 //! typed in or it has not come back for a moment.
 
+use crate::border::caught;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// How long a field let go may take to come back.
@@ -52,6 +53,22 @@ impl State {
         self.until = None;
         self.now.take().map(|field| Act::Leave { field }).into_iter().collect()
     }
+
+    fn enter(&mut self, program: String, name: String) -> Vec<Act> {
+        let field = self.number(program, name);
+        if self.now == Some(field) {
+            self.until = None;
+            return Vec::new();
+        }
+        let mut acts = self.leave();
+        self.now = Some(field);
+        acts.push(Act::Enter { field });
+        acts
+    }
+
+    fn is_now(&self, program: &str, name: &str) -> bool {
+        self.known.iter().any(|(p, n, field)| self.now == Some(*field) && *p == program && *n == name)
+    }
 }
 
 #[derive(Default, uniffi::Object)]
@@ -72,42 +89,34 @@ impl Fields {
 
     /// `activateServer:`, or a key of the field: the system may send one without the other.
     pub fn entered(&self, program: String, name: String) -> Vec<Act> {
-        let mut s = self.state();
-        let field = s.number(program, name);
-        if s.now == Some(field) {
-            s.until = None;
-            return Vec::new();
-        }
-        let mut acts = s.leave();
-        s.now = Some(field);
-        acts.push(Act::Enter { field });
-        acts
+        caught(|| self.state().enter(program, name)).unwrap_or_default()
     }
 
     /// Whether it is the one typed in: a word about another comes late.
     pub fn is_current(&self, program: String, name: String) -> bool {
-        let s = self.state();
-        s.known.iter().any(|(p, n, field)| s.now == Some(*field) && *p == program && *n == name)
+        caught(|| self.state().is_now(&program, &name)).unwrap_or(false)
     }
 
     /// `deactivateServer:`: how long until [Fields::passed] is to be asked; none where it is another's, late.
     pub fn let_go(&self, program: String, name: String, now_ms: i64) -> Option<i64> {
-        let mut s = self.state();
-        let field = s.known.iter().find(|(p, n, _)| *p == program && *n == name)?.2;
-        if s.now != Some(field) {
-            return None;
-        }
-        s.until = Some(now_ms + BACK_MS);
-        Some(BACK_MS)
+        caught(|| {
+            let mut s = self.state();
+            s.is_now(&program, &name).then(|| s.until = Some(now_ms + BACK_MS))?;
+            Some(BACK_MS)
+        })
+        .flatten()
     }
 
     pub fn passed(&self, now_ms: i64) -> Vec<Act> {
-        let mut s = self.state();
-        if s.until.is_some_and(|until| now_ms >= until) { s.leave() } else { Vec::new() }
+        caught(|| {
+            let mut s = self.state();
+            if s.until.is_some_and(|until| now_ms >= until) { s.leave() } else { Vec::new() }
+        })
+        .unwrap_or_default()
     }
 
     pub fn current(&self) -> Option<u32> {
-        self.state().now
+        caught(|| self.state().now).flatten()
     }
 }
 

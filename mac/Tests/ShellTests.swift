@@ -124,8 +124,10 @@ final class ShellTests: XCTestCase {
     func testAClickOutOfTheCompositionPutsItIn() {
         let click = NSEvent.mouseEvent(with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0,
                                        context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+        YoumoController().activateServer(field)
         XCTAssertFalse(YoumoController().handle(click, client: field))
         XCTAssertEqual(field.said, [], "nothing composed")
+        XCTAssertEqual(engine.said.last, "clicked", "a Shift held is no tap all the same")
         _ = type("ni")
         field.insideMarked = true
         XCTAssertFalse(YoumoController().handle(click, client: field))
@@ -149,6 +151,36 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(other.marked, "hao")
         YoumoController().commitComposition(other)
         XCTAssertEqual(other.text, "hao")
+    }
+
+    func testAWordOfTheProgramsFromInsideAnInsertionPutsNothingInTwice() {
+        // some end the composition as text comes, or move to another field
+        func once(_ does: @escaping () -> Void) {
+            field.onInsert = { [field] _ in
+                field.onInsert = { _ in }
+                does()
+            }
+        }
+        once { [field] in YoumoController().commitComposition(field) }
+        _ = type("ni")
+        YoumoController().commitComposition(field)
+        XCTAssertEqual(field.text, "ni")
+        let other = FakeField()
+        other.name = "other"
+        once { YoumoController().activateServer(other) }
+        _ = type("ni")
+        YoumoController().commitComposition(field)
+        XCTAssertEqual(field.text, "nini")
+        // the rest of what is composed stays, where a part of it went in
+        once { [field] in YoumoController().commitComposition(field) }
+        _ = type("nihao")
+        engine.part = true
+        _ = type(" ")
+        XCTAssertEqual(field.text, "nini你")
+        _ = type("n")
+        XCTAssertEqual(field.marked, "haon")
+        YoumoController().commitComposition(field)
+        XCTAssertEqual(field.text, "nini你haon")
     }
 
     func testAFieldsLettersGoToTheClientItHasNow() {

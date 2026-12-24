@@ -23,6 +23,7 @@ final class Shell {
     // no engine serves any more, and what the user was told of that beside what is typed
     private(set) var failed: String?
     private var told: String?
+    private var inserting = false
     // it stays while the user types on
     private var telling = false
     private var lines: [MacMenuLine] = []
@@ -68,7 +69,7 @@ final class Shell {
 
     /// The system or the program ends the composition: it goes in as the letters typed. Of a field left it comes late.
     func finish(_ client: Client) {
-        if isCurrent(client) { close(client) }
+        if !inserting, isCurrent(client) { close(client) }
     }
 
     private func isCurrent(_ client: Client) -> Bool {
@@ -143,11 +144,16 @@ final class Shell {
     // what is composed ends as its letters, and nothing stays over it
     private func putIn(_ client: Client) {
         let letters = engine?.finish() ?? ""
-        if typing?.marked.isEmpty == false {
-            client.insertText(letters.isEmpty ? typing?.marked ?? "" : letters, replacementRange: Self.anywhere)
-            typing?.marked = ""
-        }
+        if let marked = typing?.marked, !marked.isEmpty { insert(letters.isEmpty ? marked : letters, client) }
         hide()
+    }
+
+    // a program may end the composition, or go to another field, from inside this very call
+    private func insert(_ text: String, _ client: Client) {
+        typing?.marked = ""
+        inserting = true
+        defer { inserting = false }
+        client.insertText(text, replacementRange: Self.anywhere)
     }
 
     private func changes(_ shown: MacShown) -> Bool {
@@ -156,8 +162,7 @@ final class Shell {
 
     private func show(_ shown: MacShown, _ client: Client) {
         if !shown.put.isEmpty {
-            client.insertText(shown.put, replacementRange: Self.anywhere)
-            typing?.marked = ""
+            insert(shown.put, client)
         }
         // an empty one told where there was none is an edit all the same to some programs
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {

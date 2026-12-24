@@ -1,6 +1,8 @@
 //! Between macOS's coordinates (points, up from the main screen's lower left corner) and the candidate window's (px,
 //! down from the upper left corner of the screen it is on).
 
+use crate::border::caught;
+
 /// Left, bottom, width, height, in points.
 #[derive(Clone, Copy, Debug, Default, PartialEq, uniffi::Record)]
 pub struct Area {
@@ -37,14 +39,17 @@ pub struct Spot {
 #[uniffi::export]
 pub fn mac_spot(caret: Area, last: Option<Area>, window: Option<Area>, displays: Vec<Display>) -> Option<Spot> {
     let corner = window.map(|w| Area { width: 0.0, height: 1.0, ..w });
-    spot(&caret, &displays).or_else(|| spot(&last?, &displays)).or_else(|| spot(&corner?, &displays))
+    let find = || spot(&caret, &displays).or_else(|| spot(&last?, &displays)).or_else(|| spot(&corner?, &displays));
+    caught(find).flatten()
 }
 
 /// The lower left corner, in points, of a window whose upper left is at `left`, `top` px of the display.
 #[uniffi::export]
 pub fn mac_corner(left: f64, top: f64, height: f64, display: Display) -> Area {
     let Display { area, scale } = display;
-    Area { x: area.x + left / scale, y: area.y + area.height - (top + height) / scale, width: 0.0, height: 0.0 }
+    let corner =
+        || Area { x: area.x + left / scale, y: area.y + area.height - (top + height) / scale, width: 0.0, height: 0.0 };
+    caught(corner).unwrap_or_default()
 }
 
 fn spot(line: &Area, displays: &[Display]) -> Option<Spot> {

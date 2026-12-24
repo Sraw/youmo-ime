@@ -1,7 +1,7 @@
 //! A shell in the engine's own process: the messages of a socket, over a queue.
 
 use crate::doors::Numbers;
-use crate::system::now_ms;
+use crate::system::{now_ms, waited_for};
 use std::sync::mpsc::{Receiver, Sender, SyncSender, TrySendError, sync_channel};
 use std::time::Duration;
 use youmo_desk::run::Heard;
@@ -47,12 +47,17 @@ impl Pipe for End {
 
 /// A connection to the engine that hears `to_engine`, for a [Dialler](crate::dial::Dialler).
 pub fn to_engine(to_engine: Sender<Heard>, numbers: Numbers) -> impl Fn() -> Option<End> + Send + Sync {
+    relayed(to_engine, numbers, now_ms)
+}
+
+fn relayed(to_engine: Sender<Heard>, numbers: Numbers, now_ms: fn() -> u64) -> impl Fn() -> Option<End> + Send + Sync {
     let to_engine = std::sync::Mutex::new(to_engine);
     move || {
         let (shell, mut engine) = pair();
         let to_engine = to_engine.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
         let caller = Caller { connection: numbers.next(), process: 0, sandboxed: false };
         let talked = move || {
+            waited_for();
             talk::typing(&mut engine, caller, &to_engine, now_ms, || {});
             let _ = to_engine.send(Heard::Gone(caller.connection));
         };
@@ -64,6 +69,26 @@ pub fn to_engine(to_engine: Sender<Heard>, numbers: Numbers) -> impl Fn() -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // every key crosses it twice
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_thread_between_a_shell_and_the_engine_is_one_the_user_waits_for() {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        unsafe extern "C" {
+            fn qos_class_self() -> u32;
+        }
+        static CLASS: AtomicU32 = AtomicU32::new(0);
+        fn clock() -> u64 {
+            // SAFETY: no arguments, and it never fails.
+            CLASS.store(unsafe { qos_class_self() }, Ordering::Release);
+            now_ms()
+        }
+        let (to, heard) = std::sync::mpsc::channel();
+        drop(relayed(to, Numbers::default(), clock)().unwrap());
+        assert!(matches!(heard.recv(), Ok(Heard::Gone(_))));
+        assert_eq!(CLASS.load(Ordering::Acquire), libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE as u32);
+    }
 
     #[test]
     fn a_frame_goes_over_whole_and_a_wait_ends() {
