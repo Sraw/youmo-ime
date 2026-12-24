@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
@@ -470,8 +471,22 @@ class LayoutListFragment : Fragment() {
             .setMultiChoiceItems(names.toTypedArray(), checked) { _, i, on -> checked[i] = on }
             .setPositiveButton(android.R.string.ok) { _, _ -> done(slots.filterIndexed { i, _ -> checked[i] }) }
             .setNegativeButton(if (ask) R.string.layout_use_no else android.R.string.cancel, null)
-            .owned()
+            .show()
+            .also(::own)
+            .apply { sayTableRefused(listView, layout) }
     }
+
+    private fun sayTableRefused(list: ListView, layout: CustomChoice) {
+        if (ImKeyboards.tableRefused(layout)) list.addFooterView(refusedRow(list), null, false)
+    }
+
+    // a row that cannot be ticked, with why
+    private fun refusedRow(list: ListView): View =
+        (layoutInflater.inflate(android.R.layout.simple_list_item_multiple_choice, list, false) as TextView).apply {
+            val ctx = list.context
+            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, ImKeyboards.TABLE), ctx.getString(R.string.layout_finding_table_extras))
+            isEnabled = false
+        }
 
     private fun actions(card: Item.Card) {
         val entry = card.entry ?: return

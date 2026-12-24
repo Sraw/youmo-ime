@@ -271,8 +271,8 @@
 ### KB-107 [P1] 分词不动 ⇧ 的状态；英文、码表打字时 ⇧ 不变
 - **前提**：B0（全拼，全键盘）。
 - **操作**：点 x i，点「分词」，点 a n，点空格。清空，点 ⇧（字母变大写），点 x i，点「分词」，点 a n，点空格；看字母。切到英文打 `he`，看 ⇧ 的位置；切到五笔打 `gg`，看那个位置。
-- **预期**：分词打出 `'`，不是大写的 `"`。先点了 ⇧ 的那次：第一个字母作大写 `X` 直接进框，⇧ 随之用掉，后面的照常是拼音 `i'an`，上屏后字母是小写。英文打字时那里仍是 ⇧（点了下一个字母大写）；五笔打字时那里仍是 ⇧（五笔没有「拼」键），不是分词。按住 ⇧ 时打出第一个字母（另一指）、在分词上松手：打出分词，⇧ 不变。按住「分词」时上屏（另一指点空格）再松手：⇧ 和按下前一样；安卓照样发出 `'`，这时没在打字，和没打字时点全键盘的 `'` 一样，开着中文标点时框里是「‘’」；iPhone、鸿蒙什么都不打（有意这样：这个键是打完之前画的，不让它打出「‘」）。之后导入的、恢复 0.6.1 及以后做的备份带进来的主题自带全键盘布局（没写分词键），在 **外观 → 布局** 里选它给拼音用后，⇧ 一直是 ⇧：打拼音时点它字母变大写，不打 `'`；升级时已装的见 ST-143，旧备份恢复的见 PR-63。
-- **JVM**：`ShiftSeparatorCanvasTest.aShiftKeptBesideTheSeparatorStaysShift`（布局另有分词键、⇧ 还在时点 ⇧ 仍是 ⇧）、`ShiftSeparatorCanvasTest.theSeparatorKeepsShiftAsItWas`（分词发 `'`、不带 Shift，打完 ⇧ 还开着）、`ShiftSeparatorCanvasTest.shiftDownAsTypingBeginsUpIsTheSeparator`（⇧ 上按下、换成分词后松手发 `'`）、`ShiftSeparatorCanvasTest.theSeparatorLiftedAfterTypingEndedKeepsShiftOnce`（打完才松开的分词照样发 `'`，⇧ 不用掉；只看发出的键，不看框里的字）、`ShiftSeparatorCanvasTest.aThemesOwnShiftStaysShiftWhilePinyinIsTyped`（没分词键的主题布局 ⇧ 照旧是 Shift，点、长按都不发 `'`）、`ShiftSeparatorCanvasTest.aThemesPlainApostropheKeyUsesUpShiftOnce`（主题里发 `'` 的普通键照旧：带 Shift，一次性大写用掉）；设备上切英文、五笔看一眼。
+- **预期**：分词打出 `'`，不是大写的 `"`。先点了 ⇧ 的那次：第一个字母作大写 `X` 直接进框，⇧ 随之用掉，后面的照常是拼音 `i'an`，上屏后字母是小写。英文打字时那里仍是 ⇧（点了下一个字母大写）；五笔打字时那里仍是 ⇧（五笔没有「拼」键），不是分词。按住 ⇧ 时打出第一个字母（另一指）、在分词上松手：打出分词，⇧ 不变。按住「分词」时上屏（另一指点空格）再松手：⇧ 和按下前一样；什么都不打，三个平台一样（这个键是打完之前画的，不让它打出「‘」；安卓 0.8.0 及以前会打出「‘’」）。之后导入的、恢复 0.6.1 及以后做的备份带进来的主题自带全键盘布局（没写分词键），在 **外观 → 布局** 里选它给拼音用后，⇧ 一直是 ⇧：打拼音时点它字母变大写，不打 `'`；升级时已装的见 ST-143，旧备份恢复的见 PR-63。
+- **JVM**：`ShiftSeparatorCanvasTest.aShiftKeptBesideTheSeparatorStaysShift`（布局另有分词键、⇧ 还在时点 ⇧ 仍是 ⇧）、`ShiftSeparatorCanvasTest.theSeparatorKeepsShiftAsItWas`（分词发 `'`、不带 Shift，打完 ⇧ 还开着）、`ShiftSeparatorCanvasTest.shiftDownAsTypingBeginsUpIsTheSeparator`（⇧ 上按下、换成分词后松手发 `'`）、`ShiftSeparatorCanvasTest.theSeparatorLiftedAfterTypingEndedTypesNothingAndKeepsShiftOnce`（打完才松开的分词什么也不发，⇧ 不用掉）、`ShiftSeparatorCanvasTest.aThemesOwnShiftStaysShiftWhilePinyinIsTyped`（没分词键的主题布局 ⇧ 照旧是 Shift，点、长按都不发 `'`）、`ShiftSeparatorCanvasTest.aThemesPlainApostropheKeyUsesUpShiftOnce`（主题里发 `'` 的普通键照旧：带 Shift，一次性大写用掉）；设备上切英文、五笔看一眼。
 - **iOS**：FlowsUatHarnessTests.testTheDividerInShiftsPlace（⇧ 点一下时 x 作大写 X 直接进框、⇧ 随之用掉，分词仍是 `'`；按住 ⇧、另一指打 x、松手：打出分词，之后没有大写）。按住「分词」时上屏再松手没有测试，手工看。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.aShiftLiftedOnceItIsTheDividerTypesIt`（按住 ⇧、另一指打 x、松手：打出分词，⇧ 不变）、`CommonHarness.shiftIsTheSeparatorWhilePinyinIsTyped`（英文打字时 ⇧ 不变）。先点了 ⇧ 的那次、五笔、按住「分词」时上屏再松手没有测试，手工看。
 
@@ -617,12 +617,12 @@
   5. 连按：把「连按选字母」设为"中"，拼音九键不打字时快速连按 1 五下；关掉中文标点再按五下；切英文九键再按五下。
 - **预期**：
   1. 弹窗是 `1 …… ： ； ～ 。 - @ 、 “`，上屏 `。`（按中英文标点转换）。
-  2. 选中第 1 个候选。
+  2. 第 1 个候选上屏，后面跟着 `1`。
   3. 弹窗是同一组的英文形式 `1 ^ : ; ~ . - @ \ "`，上屏 `.`。
   4. 英文九键的 1 也只剩 `1 . @`（行里的 `1` 还在）。
   5. 中文标点下键面 `，。？！`，依次打出 `，` `。` `？` `！` `，`；中文标点关和英文下键面 `,.?!`，依次是 `,` `.` `?` `!` `,`（英文不再有 `'` `-`，它们在长按里）。
 - **JVM**：app `KeysEverywhereUatTest.nineKeysOneThroughThePunctuationEverywhereAndSharedOnceEdited`、`.nineKeysOnesTapCyclesThePunctuationAsItMapsInBothLanguages`。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneByTheMarksInBothLanguages`（第 1–3 步的弹窗和上滑选词）。改 1 的符号、连按那两步没有测试，手工看。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneByTheMarksInBothLanguages`（第 1–3 步的弹窗，上滑的首选和 `1`）。改 1 的符号、连按那两步没有测试，手工看。
 
 ### KB-77 [P1] 九键 5：符号共享，英文与拼音的长按相同
 - **前提**：拼音、英文、双拼（小鹤）的键盘都选九键。
@@ -1253,7 +1253,7 @@
 ### KB-394 [P1] 选命令时一组一个标签页：三个平台同一份分组
 - **前提**：B0。
 - **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，逐个点标签看一遍，再左右滑换页，选「笔画声调」里的「四声」；再点 **换**；换到别的标签看哪个标签有圆点；再到滑动列里点一行，点 **加命令…** 看一遍；**手势** 页点 **两指上滑**，换几个标签，点 **无**。安卓上横屏、字体最大、深色下各看一次。iPhone、鸿蒙上同样看。
-- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（打开 ⋯ 面板、剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、全/单、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
+- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、重复上屏、编辑菜单）、「光标」（全选、光标左移、光标右移、光标上移、光标下移、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（打开 ⋯ 面板、剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、全/单、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
 - **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…、`GestureSettingsFragmentTest`（停在哪一页、各页的命令、高度不变、**无**、读屏念的、横屏最大字体）；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
 - **iOS**：手工照做（点 **命令** 一行、「加命令…」、手势页的一行，进去是标签和列表）。
 - **鸿蒙**：手工照做（标签 id `swipes-group-<组>`、`gestures-group-<组>`）。
@@ -1348,6 +1348,52 @@
 - **预期**：点一下换到另一个输入法，露出来的是字母键盘；长按弹出选输入法的列表，取消后也是字母键盘，不是数字键盘。锁住的数字键盘不动，输入法照样换。
 - **iOS**：`StickyPadHarnessTests.testTheSwitchesShowTheLettersOverNumbersOpenedByHand`（🌐 点、长按两行，数字框里不动）。
 - **鸿蒙**：`KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`（`act(lang)`、`heldLong` 两步）；布局导入那一步手工。
+
+### KB-489 [P0] 打字时滑、长按出的字母和数字：先上屏首选，再打出它自己
+- **前提**：B0（全拼，全键盘）。
+- **操作**：打 `woyou`，上滑 E（3）；打 `woyou`，长按 E 选 `3`；打 `woyou`，长按 A 选 `B`；打 `xi`，上滑 Z（`'`）。换到 14 键、九键各打 `woyou`，上滑角标是数字的键。打 `woyou`，点 **123**，点 3。英文下打 `he`，上滑 E。
+- **预期**：依次是「我有3」「我有3」「我有B」；上滑 Z 是首选后面跟着 `'`（分词用「分词」键）。14 键、九键也是首选加数字，不再选候选。123 上点的 3 照旧选第三个候选。英文是 `he3`。
+- **JVM**：`PressAndRepeatHostTest.aDigitSwipedOrPickedGoesInAfterTheFirstCandidate`（真宿主）；14 键、九键 `GroupedKeyboardUatTest.aSwipeUpIsSentAsPicked`、`NineKeysHostUatTest.aSwipedDigitGoesInAfterTheFirst`；每种输入法 youmo-typist 的 `what_a_swipe_or_a_long_press_picks_is_no_code_of_any_methods`；滑出标点后的词照点按的排 `a_word_after_a_picked_mark_ranks_as_after_one_tapped`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testASwipeAsAnothersTapAndOneOfADigit`。**鸿蒙**：`KeySwipesHarness/aSwipeAsAnothersTapAndOneOfADigit`。
+
+### KB-490 [P1] [共用] 乱序17：长按 i、n 直接打出，长按 U 进拆字
+- **前提**：B0，双拼的方案选乱序17。
+- **操作**：没在打字时、打了一半时各长按带 `i`、`n` 的键选出它们；没在打字时长按选 `U`。
+- **预期**：`i`、`n` 直接上屏（打了一半时首选先上屏）；`U` 照旧进拆字。
+- **JVM**：youmo-typist 的 `what_a_swipe_or_a_long_press_picks_is_no_code_of_any_methods`（乱序17那几行）；设备上不跑。
+
+### KB-491 [P0] 「按键 z」：滑动、长按等于点一下那个键
+- **前提**：B0，添加五笔（在 **设置 → 输入法 → 五笔** 开着 z 反查），用五笔。
+- **操作**：打 `g`，上滑 X。清空，在 **设置 → 按键 → 按键字符和快捷键** 点 X，**上滑** 选 **按键**，更改里选 `z`，确定；回到输入框上滑 X，再打 `ni`。清空，拼音下打 `woyou`，把 Q 的长按列表加一格「按键 n」，长按 Q 选它。看九键那一页 2 键的上滑有没有「按键」。再把 `uat/fixtures/layouts/uat-wubi3.layout` 用在五笔上，看它那一页 X 键的上滑有没有「按键」。
+- **预期**：没设时上滑 X 是首选加 `z`。设好以后上滑 X 进反查，`zni` 出「你」的编码。拼音的编码行变成 `wo you n`，框里没上屏。X 角上是小的 z。九键没有「按键」这一项，导入的字母布局有。
+- **JVM**：`PressAndRepeatHostTest.aSwipeAsAnothersTapGoesOnWithWhatIsTyped`、`PressAndRepeatHostTest.aSwipeAsZLooksUpByPinyinInWubi`、`PopupOverridesLayoutTabTest.aLettersLayoutsOwnKeysMayBeAnothersTap`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testASwipeAsAnothersTapAndOneOfADigit`。**鸿蒙**：`KeySwipesHarness/aSwipeAsAnothersTapAndOneOfADigit`。
+
+### KB-492 [P1] 重复上屏：再上屏一遍刚上屏的
+- **前提**：B0；在 **按键字符和快捷键** 里把 Q 的下滑设成 **重复上屏**。
+- **操作**：打 `womenquchifan` 分两段选完，点空格，Q 下滑。点一个表情，Q 下滑。用剪贴板贴一条，Q 下滑。用语音说一句，Q 下滑。打 `ni` 不选，Q 下滑。到密码框打 `abc`，再到普通框 Q 下滑。收起键盘再打开，Q 下滑。复制两行 `cd /`、`ls` 贴进普通框，不收键盘切到终端框，Q 下滑。
+- **预期**：分两段选的整句一起重复，点的空格不算；表情、贴的（鸿蒙要先给剪贴板权限）、说的都重复一遍。打着 `ni` 时没有反应，编码还在。密码框里打的不记，普通框里重复的还是之前那一条。收起过键盘以后提示没有可以重复的内容。终端框、无痕时也不记。两行的到了终端什么都没打，键盘上方说「多行内容请用终端自己的粘贴（长按）」（鸿蒙、iPhone 认不出终端，照贴的办法打）。
+- **JVM**：`PressAndRepeatHostTest.theLastWordIsTypedAgainAndNothingWhileTyping`、`PressAndRepeatHostTest.whatIsHiddenIsNotRepeatedAndPuttingAwayForgets`、`PressAndRepeatHostTest.aPasteIsRepeatedButNotAClipShownAsDots`、`PressAndRepeatHostTest.aTalkIsRepeatedWhole`、`PressAndRepeatHostTest.linesAreNotRepeatedIntoATerminal`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testTheLastWordAgain`。**鸿蒙**：`KeySwipesHarness/theLastWordAgain`。
+
+### KB-493 [P1] 光标上移、下移、左移、右移
+- **前提**：B0；把 Q W E R 的下滑设成光标的左、右、上、下移（iPhone 只有左移、右移）。
+- **操作**：在多行框打两行，各滑一次；在终端框再各滑一次；到有两个输入框的页面，在第二个框的最前滑左移、最后滑右移，工具栏和编辑面板的方向键也点；打 `ni` 不选，滑左移。
+- **预期**：每滑一次光标走一格（上下走一行），到头不再动，焦点也不跳到另一个框（从不说自己有什么字的编辑框照发方向键）；终端里等于按方向键。打着字时先按输入法的规矩收好编码再移。
+- **JVM**：`PressAndRepeatHostTest.theCursorMovesOneStepAndTheFirstCandidateGoesInBeforeItUnguarded`、`PressAndRepeatHostTest.atTheFieldsEdgeTheCursorsKeyIsNotSent`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testTheCursorAStepASwipe`。**鸿蒙**：`KeySwipesHarness/theCursorAStepASwipe`。
+
+### KB-495 [P1] [共用] 缺 `;`、`*` 键的布局：检查和「用在…」说原因
+- **前提**：B0，添加五笔。
+- **操作**：把 `uat/fixtures/layouts/uat-wubi3.layout` 的 `;`、`*` 两个键删掉再导入；导入后点它 → **用在…**。再给 Q 写上 `swipe-up="shortcut:press_u003b" swipe-down="shortcut:press_u002a"` 重新导入；再加两个键，点按（`send=`）是 `;` 和 `shortcut:press_u002a`，重新导入。
+- **预期**：导入的确认框写着「能用在：拼音、双拼、英文」和「缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用」。「用在…」里「五笔等码表」那一行是灰的，写着同一句，勾不上。写在滑动上的不算，还是这样；加了两个键以后没有这句，能勾。
+- **JVM**：youmo-scene 的 `a_letters_board_without_semicolon_or_star_is_told_and_no_tables`、youmo-board 的 `a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why`；iPhone、鸿蒙的页面读同一份，由两边的 Rust 单元测试断言；设备上不跑。
+
+### KB-496 [P1] [共用] 新的设置恢复到 0.8.0 再回来还在
+- **前提**：0.8.0 和这一版各一台（或先后装）。
+- **操作**：这一版里把 X 上滑设成「按键 z」、Q 下滑设成 **重复上屏**，导出备份；在 0.8.0 恢复，看 X、Q，再导出备份；回到这一版恢复。
+- **预期**：0.8.0 里 X、Q 的这两个方向是默认的，别的键照旧；回到这一版后两项都在。在 0.8.0 里改过那个方向的，以那次改的为准。
+- **JVM**：youmo-board 的 `a_version_that_knows_neither_gives_both_back_whole`（不认识的命令原样留着、写回去）；设备上不跑。
 
 ### KB-481 [P0] iOS、鸿蒙：打到一半放进别的字，先上屏第一个候选
 - **前提**：B0，iOS 或鸿蒙；拼音全键盘，点「普通」框。

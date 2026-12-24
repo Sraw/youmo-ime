@@ -35,7 +35,22 @@
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
         "skills": [
-          { "entities": ["entity.system.home"], "actions": ["action.system.home"] }
+          { "entities": ["entity.system.home"], "actions": ["action.system.home"] },
+          // files opened from the file manager or another app; the types are declared in rawfile/arkdata/utd/utd.json5
+          {
+            "actions": ["ohos.want.action.viewData"],
+            "uris": [
+              { "scheme": "file", "type": "io.github.sraw.youmo.youmopack", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.youmobackup", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.theme", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.layout", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.youmosp", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.dict", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.scel", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "io.github.sraw.youmo.fxlb", "linkFeature": "FileOpen" },
+              { "scheme": "file", "type": "general.plain-text", "linkFeature": "FileOpen" }
+            ]
+          }
         ]
       }
     ],

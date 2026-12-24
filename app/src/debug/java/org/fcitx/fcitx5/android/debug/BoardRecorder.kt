@@ -317,6 +317,7 @@ class BoardRecorder(private val prefs: SharedPreferences, config: Configuration,
             is KeyAction.ShortcutAction -> when (val c = action.shortcut) {
                 is KeyShortcut.Command -> BoardDump.act("ShortcutAction", "command" to c.command)
                 is KeyShortcut.Text -> BoardDump.act("ShortcutAction", "text" to c.text, "variables" to c.variables)
+                is KeyShortcut.Press -> BoardDump.act("ShortcutAction", "press" to c.c)
                 KeyShortcut.None -> BoardDump.act("ShortcutAction")
             }
         }

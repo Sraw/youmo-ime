@@ -206,6 +206,14 @@ impl SceneLayout {
         )
     }
 
+    /// The characters its keys are set to press ([on] as [marks]'), for [table_extra] and 微软's `;`.
+    pub fn pressed(&self, swipes: String, lists: String, on: Vec<bool>) -> String {
+        calm(String::new, || {
+            let on = std::array::from_fn(|w| on.get(w).copied().unwrap_or(false));
+            youmo_board::key_slots::pressed(&self.0, &swipes, &lists, on)
+        })
+    }
+
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
     pub fn key_lists(&self, caps: bool) -> Vec<KeyList> {
         calm(Vec::new, || {

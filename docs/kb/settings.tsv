@@ -337,6 +337,11 @@ COMMAND	cmd:undo	撤销		按键 › 按键字符和快捷键
 COMMAND	cmd:redo	重做		按键 › 按键字符和快捷键	
 COMMAND	cmd:clear	清除		按键 › 按键字符和快捷键	
 COMMAND	cmd:restore	恢复刚删除的		按键 › 按键字符和快捷键	
+COMMAND	cmd:repeat_commit	重复上屏		按键 › 按键字符和快捷键	
+COMMAND	cmd:cursor_left	光标左移		按键 › 按键字符和快捷键	
+COMMAND	cmd:cursor_right	光标右移		按键 › 按键字符和快捷键	
+COMMAND	cmd:cursor_up	光标上移		按键 › 按键字符和快捷键	
+COMMAND	cmd:cursor_down	光标下移		按键 › 按键字符和快捷键	
 COMMAND	cmd:field_start	光标到开头		按键 › 按键字符和快捷键	
 COMMAND	cmd:field_end	光标到结尾		按键 › 按键字符和快捷键	
 COMMAND	cmd:select_to_start	选中至文首		按键 › 按键字符和快捷键	

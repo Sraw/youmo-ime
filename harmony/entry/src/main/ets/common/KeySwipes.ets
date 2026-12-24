@@ -13,6 +13,8 @@ import { DRAWS_GLIDE, KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings, SWIPE_DOWN,
 export const COMMANDS: string[][] = [
   ['select_all', '全选', '全选'], ['copy', '复制', '复制'], ['cut', '剪切', '剪切'], ['paste', '粘贴', '粘贴'],
   ['undo', '撤销', '撤销'], ['redo', '重做', '重做'], ['clear', '清除', '清除'], ['restore', '恢复刚删除的', '恢复'],
+  ['repeat_commit', '重复上屏', '重复'], ['cursor_left', '光标左移', '左移'], ['cursor_right', '光标右移', '右移'],
+  ['cursor_up', '光标上移', '上移'], ['cursor_down', '光标下移', '下移'],
   ['field_start', '光标到开头', '开头'], ['field_end', '光标到结尾', '结尾'], ['select_to_start', '选中至文首', '选首'],
   ['select_to_end', '选中至文尾', '选尾'], ['edit_menu', '编辑菜单', '编辑'], ['swipe_select', '滑选', '滑选'],
   ['panel', '打开 ⋯ 面板', '面板'], ['clipboard', '剪贴板', '剪贴'], ['quick_input', '快速输入', '快速'], ['emoji', '表情', '表情'], ['voice', '语音输入', '语音'],
@@ -91,6 +93,8 @@ export function slotShort(slot: SwipeSlotData): string | undefined {
       return commandName(slot.command);
     case 'text':
       return slot.text;
+    case 'press':
+      return `按键 ${slot.key}`;
     default:
       return undefined;
   }
@@ -119,6 +123,8 @@ export function slotSummary(slot: SwipeSlotData, first: string | undefined): str
       const name = `命令：${commandName(slot.command)}`;
       return !slot.asText ? name : slot.label.trim().length > 0 ? labelled(name, slot.label) : `${name}（显示成文字）`;
     }
+    case 'press':
+      return `按键：${slot.key}`;
     case 'text':
       return labelled(`文字：${slot.text}`, slot.label);
     default:

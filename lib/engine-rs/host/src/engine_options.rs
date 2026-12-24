@@ -325,6 +325,10 @@ impl EngineOptions {
         self.value(PAGE_SIZE).parse().expect("a number read")
     }
 
+    pub fn chaizi(&self) -> bool {
+        self.value(CHAIZI) == TRUE
+    }
+
     /// `suggestsEnglish`, `AndroidEngine::suggestsEnglish`.
     pub fn suggests_english(&self) -> bool {
         self.value(ENGLISH_SUGGEST) == TRUE

@@ -342,11 +342,11 @@
 - **预期**：选一次后这个字排第二（第一个不变），连着选两次后排第一；笔画的设置页只有「通用输入设置」一行，没有「调频」。
 - **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`（候选的顺序）、`SettingsUatTest`（设置页）、Rust `a_pick_under_a_wildcard_is_not_learned_under_it`；设备上照跑。
 
-### TBL-68 [P1] 笔画中间九个键的长按、上滑、角标和九键同一位置的键一样；打字时上滑选候选
+### TBL-68 [P1] 笔画中间九个键的长按、上滑、角标和九键同一位置的键一样；打字时上滑先上屏首选
 - **前提**：B0-笔画。空框。
 - **操作**：看键盘；长按 丨 看弹出，松开；上滑 丨。再点 丨 乛 一 丨，记下第二个候选，上滑 丨。最后长按右列的 0。按住 一 往右滑到 丨 的左部松手（不到一个键远）；按住右列的 0 往左滑到 。 上松手。
-- **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第二个候选（不打「2」）。长按里选的字母原样上屏（选 h 是 h，不是横）。0 没有角标，长按什么都不弹（和九键的 0 一样）。滑出不到一个键远的 一 照样打出 一（和九键 T9-85 一样，分词、通配也是）；0 滑出键就取消，什么也不打（和九键的 0 一样）。
-- **JVM**：app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是小键盘数字）、`StrokeKeyboardTest.aHeldStarOrQuoteWhileTypingIsTheWildcardOrSeparator`（打着笔画时长按选的 `*`、`'` 是通配、分词）、ime-core `SwipeSlotsTest.theCommaAndTheFullStopTypeACharacter`（笔画 3×3 同九键 1–9、笔画 0 同九键 0）；设备上照跑。
+- **预期**：一 丨 丿 / 丶 乛 * / 、 ， 。 角上依次是 1–9，丨 ， 。 另一角是复制、粘贴、撤销的图标（九键 2、8、9 的下滑）；长按 丨 弹出 A B C 2 a b c 和九键 2 的符号；空闲时上滑 丨 打出「2」；打着笔画时上滑 丨 上屏第一个候选，再打出「2」（0.8.1 起不再选第二个候选）；打着笔画时长按 。 选 `'`、长按别的键选 `*`，也是先上屏首选再打出（分词、通配用点按的键）。长按里选的字母原样上屏（选 h 是 h，不是横）。0 没有角标，长按什么都不弹（和九键的 0 一样）。滑出不到一个键远的 一 照样打出 一（和九键 T9-85 一样，分词、通配也是）；0 滑出键就取消，什么也不打（和九键的 0 一样）。
+- **JVM**：app `StrokeKeyboardTest.theThreeByThreeHoldsAndSwipesAsTheNineKeysOfItsPlaces`（角标 1–9、长按字母原样上屏、打字时上滑/长按数字是带「滑出」标记的小键盘数字）、`StrokeKeyboardTest.aHeldStarOrQuoteWhileTypingIsSentAsPicked`（打着笔画时长按选的 `*`、`'` 带同样的标记，首选先上屏）、ime-core `SwipeSlotsTest.theCommaAndTheFullStopTypeACharacter`（笔画 3×3 同九键 1–9、笔画 0 同九键 0）；设备上照跑。
 
 ### TBL-69 [P1] 笔画的键有自己的设置卡片，只在添加了笔画时出现
 - **前提**：B0-笔画。
@@ -682,3 +682,9 @@
 - **操作**：点 丿，⌄ 展开，底栏点 ˊ；⌫；把一个键的上滑设成 **三声**，滑它。
 - **预期**：底栏的声调筛候选，⌫ 先撤声调再删笔画；滑出的 ˇ 一样筛。键上照旧是笔画键自己的点按和滑动，不出轨迹。
 - **JVM**：Rust `strokes_typed_are_filtered_by_tones_alone`、`strokes_are_drawn_in_every_chinese_input_method_but_the_one_that_types_them`。
+
+### TBL-131 [P1] [共用] 二笔、仓颉的 `;`、`*` 键一直在
+- **前提**：B0，添加二笔、仓颉；全键盘。
+- **操作**：给别的键的上滑、角标留着默认的 `;`、`*`。切到二笔，看底部两行，打 `s`，点 `;`；切到仓颉打 `a`，点 `*`。
+- **预期**：二笔有 `;` 键，仓颉有 `*` 键（以前角上滑得出就藏起来）；点了接着打编码，框里没有字。
+- **JVM**：`TablesKeysUatTest.aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes`；设备上不跑。

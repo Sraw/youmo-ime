@@ -3,19 +3,19 @@
 import { common } from '@kit.AbilityKit';
 import { taskpool } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
-import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, underKey, WIDE_SIDE } from '../common/StyleSettings';
+import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, STYLES, underKey, WIDE_SIDE } from '../common/StyleSettings';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, Engine, nearestLevel, RareChars, readLayout, SchemeRow,
-  splitDockOffered
+  keyboardStylePicked, keyboardStyleRow, splitDockOffered, StoredStyle
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { readWhole } from '../common/Files';
 import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
-import { hasKeyboards, keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
+import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
 import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
@@ -634,15 +634,54 @@ struct SettingsPage {
     })
   }
 
+  // the display's short and long side, vp
+  private screenVp(): number[] {
+    const d = display.getDefaultDisplaySync();
+    const w = Math.floor(d.width / d.densityPixels + 1e-6);
+    const h = Math.floor(d.height / d.densityPixels + 1e-6);
+    return [Math.min(w, h), Math.max(w, h)];
+  }
+
+  private storedStyle(landscape: boolean): StoredStyle {
+    const st = this.s.style;
+    return { style: st.text(styleKey(landscape)), under: st.text(underKey(landscape)) };
+  }
+
+  private styleShown(landscape: boolean): string {
+    try {
+      const vp = this.screenVp();
+      return keyboardStyleRow(this.storedStyle(landscape), landscape, vp[0], vp[1]);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'display: %{public}s', (e as Error).message);
+      return STYLES[0][0];
+    }
+  }
+
+  private pickStyle(landscape: boolean, to: string): void {
+    try {
+      const vp = this.screenVp();
+      const now = keyboardStylePicked(this.storedStyle(landscape), landscape, vp[0], vp[1], to);
+      this.put(underKey(landscape), now.under);
+      this.put(styleKey(landscape), now.style);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'style: %{public}s', (e as Error).message);
+      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${(e as Error).message}` });
+    }
+  }
+
+  @Builder
+  styleRow(title: string, landscape: boolean) {
+    pickRow({
+      title: title, summary: '', choices: STYLES, value: this.styleShown(landscape), said: '', id: `settings-${styleKey(landscape)}`, offered: true,
+      wide: this.long(STYLES), pick: (i: number) => this.pickStyle(landscape, STYLES[i][0])
+    })
+  }
+
   // Android's KeyboardStyles.splitDockOffered: either shape of this screen splits by its stored style
   private splitDockOffered(): boolean {
     try {
-      const d = display.getDefaultDisplaySync();
-      const w = Math.floor(d.width / d.densityPixels + 1e-6);
-      const h = Math.floor(d.height / d.densityPixels + 1e-6);
-      const st = this.s.style;
-      return splitDockOffered({ style: st.text(styleKey(false)), under: st.text(underKey(false)) },
-        { style: st.text(styleKey(true)), under: st.text(underKey(true)) }, Math.min(w, h), Math.max(w, h));
+      const vp = this.screenVp();
+      return splitDockOffered(this.storedStyle(false), this.storedStyle(true), vp[0], vp[1]);
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', (e as Error).message);
       return false;
@@ -900,21 +939,25 @@ struct SettingsPage {
     }
     .attributeModifier(CARD)
 
-    this.section('九键')
-    Column() {
-      this.choiceRow({
-        title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
-        value: this.s.multiTap, offered: true
-      })
-      this.choiceRow({
-        title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按', key: T9_ENGLISH,
-        choices: T9_ENGLISH_TYPINGS, value: this.s.ninePredicts ? 'Predictive' : 'MultiTap', offered: true
-      })
-      this.link({
-        title: '按键字母', summary: '自定义每个数字键打出哪些字母，每键最多五个，可以重复', id: 'settings-t9-letters', go: () => this.open('pages/NineLetters')
-      })
+    if (onNineKeys(this.s, 'pinyin', this.layouts) || onNineKeys(this.s, 'english', this.layouts)) {
+      this.section('九键')
+      Column() {
+        this.choiceRow({
+          title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
+          value: this.s.multiTap, offered: true
+        })
+        if (onNineKeys(this.s, 'english', this.layouts)) {
+          this.choiceRow({
+            title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按', key: T9_ENGLISH,
+            choices: T9_ENGLISH_TYPINGS, value: this.s.ninePredicts ? 'Predictive' : 'MultiTap', offered: true
+          })
+        }
+        this.link({
+          title: '按键字母', summary: '自定义每个数字键打出哪些字母，每键最多五个，可以重复', id: 'settings-t9-letters', go: () => this.open('pages/NineLetters')
+        })
+      }
+      .attributeModifier(CARD)
     }
-    .attributeModifier(CARD)
 
     if (this.s.methods.includes(SHUANGPIN)) {
       this.section('双拼')
@@ -1239,6 +1282,8 @@ struct SettingsPage {
 
     this.section('分体和悬浮')
     Column() {
+      this.styleRow('竖屏键盘样式', false)
+      this.styleRow('横屏键盘样式', true)
       this.choiceRow({
         title: '分体时其他面板', summary: '', key: SPLIT_DOCK, choices: [['Right', '靠右'], ['Left', '靠左'], ['Full', '铺满']],
         value: this.s.style.dock(), offered: this.splitDockOffered()

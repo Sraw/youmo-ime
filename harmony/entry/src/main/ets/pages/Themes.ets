@@ -9,8 +9,11 @@ import { builtInLayout, LayoutCell, readLayout, SceneLayout, SceneTheme, ThemeLa
 import { unpackBuiltIns } from '../common/BuiltInThemes';
 import { BUILT_IN_DIR, THEMES_DIR, USER } from '../common/DrawnTheme';
 import { saveCopy } from '../common/Files';
+import { THEMES_PAGE } from '../common/InputMethods';
 import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { OpenedFiles } from '../common/OpenedFiles';
+import { importTemp, THEME_IN } from '../common/Restores';
 import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
 import { ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
@@ -79,7 +82,12 @@ struct ThemesPage {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'themes: %{public}s', (e as Error).message);
     }
-    this.start();
+    this.start().then(() => {
+      const opened = OpenedFiles.take(THEMES_PAGE);
+      if (opened !== undefined) {
+        this.importFile(opened);
+      }
+    });
   }
 
   aboutToDisappear(): void {
@@ -292,26 +300,27 @@ struct ThemesPage {
     return out;
   }
 
-  private async importFile(): Promise<void> {
+  // [from]: opened from another app
+  private async importFile(from?: string): Promise<void> {
     if (this.busy || this.unread.length > 0) {
       return;
     }
-    const cache = this.context().cacheDir;
-    const copy = `${cache}/theme-import.in`;
+    const copy = importTemp(this.context().cacheDir, THEME_IN);
     let opened: ThemeOpened | undefined = undefined;
     this.busy = true;
     try {
       // .theme has no type of its own: every file is shown, the name decides
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }
       const name = new fileUri.FileUri(uris[0]).name;
-      const from = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       try {
-        await fileIo.copyFile(from.fd, copy);
+        await fileIo.copyFile(file.fd, copy);
       } finally {
-        fileIo.closeSync(from);
+        fileIo.closeSync(file);
       }
       opened = await ThemeTasks.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
     } catch (e) {

@@ -37,6 +37,11 @@ impl KeyResolving {
     pub fn readings(&mut self) -> HashMap<String, String> {
         self.0.readings()
     }
+
+    #[napi(catch_unwind)]
+    pub fn pressed(&mut self) -> String {
+        self.0.pressed()
+    }
 }
 
 /// [layout]'s keys with `key_lists` ([lists], none where unset) and `key_swipes` ([swipes]); null for a layout not

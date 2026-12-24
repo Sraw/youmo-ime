@@ -460,6 +460,7 @@ fn code(shortcut: &KeyShortcut) -> Option<String> {
     match shortcut {
         KeyShortcut::Command(command) => Some(format!("c{}", command.key())),
         KeyShortcut::Text { text, variables } => Some(format!("{}{text}", if *variables { 'v' } else { 't' })),
+        KeyShortcut::Press(c) => Some(format!("p{c}")),
         KeyShortcut::None => None,
     }
 }

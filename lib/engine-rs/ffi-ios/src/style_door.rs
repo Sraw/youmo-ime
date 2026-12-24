@@ -64,6 +64,13 @@ pub fn one_handed_toggled(style: String, under: String) -> StoredStyle {
     )
 }
 
+/// 竖屏键盘样式, 横屏键盘样式 picked: 单手 or 普通.
+#[uniffi::export]
+pub fn keyboard_style_picked(style: String, under: String, one_handed: bool) -> StoredStyle {
+    let to = if one_handed { KeyboardStyle::OneHanded } else { KeyboardStyle::Normal };
+    calm(|| StoredStyle { style: style.clone(), under: under.clone() }, || stored(state(&style, &under).set(to)))
+}
+
 /// The keys' side and width (pt) one-handed at [side] (`one_handed_side`: Right, Left) on a keyboard [width] wide;
 /// none where too narrow to leave room beside them.
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -95,6 +102,16 @@ mod tests {
         assert_eq!(on, StoredStyle { style: "ONE_HANDED".into(), under: "NORMAL".into() });
         assert!(one_handed(on.style.clone(), on.under.clone()));
         let off = one_handed_toggled(on.style, on.under);
+        assert_eq!(off, StoredStyle { style: "NORMAL".into(), under: "NORMAL".into() });
+    }
+
+    #[test]
+    fn the_settings_page_picks_either() {
+        let on = keyboard_style_picked(String::new(), String::new(), true);
+        assert_eq!(on, StoredStyle { style: "ONE_HANDED".into(), under: "NORMAL".into() });
+        assert_eq!(keyboard_style_picked(on.style.clone(), on.under.clone(), true), on);
+        // a backup's split under it goes too: 普通 is what was picked
+        let off = keyboard_style_picked("ONE_HANDED".into(), "SPLIT".into(), false);
         assert_eq!(off, StoredStyle { style: "NORMAL".into(), under: "NORMAL".into() });
     }
 

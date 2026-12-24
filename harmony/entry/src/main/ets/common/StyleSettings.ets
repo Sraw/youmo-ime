@@ -19,6 +19,9 @@ export function spotKeys(landscape: boolean): string[] {
   return [`floating_${shape}_x`, `floating_${shape}_y`];
 }
 
+// 竖屏键盘样式 and 横屏键盘样式's choices, Android's KeyboardStyle in its order
+export const STYLES: string[][] = [['NORMAL', '普通'], ['SPLIT', '分体'], ['FLOATING', '悬浮'], ['ONE_HANDED', '单手']];
+
 export function styleKey(landscape: boolean): string {
   return landscape ? STYLE_LANDSCAPE : STYLE_PORTRAIT;
 }

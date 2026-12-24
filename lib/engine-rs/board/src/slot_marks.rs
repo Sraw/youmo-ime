@@ -20,10 +20,11 @@ pub fn symbol(first: &str) -> MarkContent {
 
 /// `now` asked of a text of variables alone: marks are made at each state, some 30-70 slots.
 pub fn content(shortcut: &KeyShortcut, now: &dyn Fn() -> Now) -> MarkContent {
-    let text = match shortcut {
+    let text: &str = match shortcut {
         KeyShortcut::Command(command) => return MarkContent::Icon(icon(command.key())),
         KeyShortcut::Text { text, variables: true } => &typed(text, true, &now()),
         KeyShortcut::Text { text, .. } => text,
+        KeyShortcut::Press(c) => return symbol(&c.to_string()),
         KeyShortcut::None => "",
     };
     if text.is_empty() {

@@ -203,7 +203,7 @@ class SceneKeyDef(
             is SceneAction.Code -> KeyAction.SymAction(KeySym(UNICODE + a.codePoint), KeyStates.Virtual)
             is SceneAction.Keypad -> KeyAction.SymAction(KeySym(FcitxKeyMapping.FcitxKey_KP_0 + a.digit), KeyStates.Virtual)
             is SceneAction.Caps -> KeyAction.CapsAction(a.lock)
-            is SceneAction.Shortcut -> KeyCommand.entries.firstOrNull { it.key == a.name }?.let { KeyAction.ShortcutAction(KeyShortcut.Command(it)) }
+            is SceneAction.Shortcut -> (KeyCommand.ofKey(a.name)?.let(KeyShortcut::Command) ?: KeyShortcut.Press.of(a.name))?.let(KeyAction::ShortcutAction)
             is SceneAction.EmojiSearch -> KeyAction.EmojiSearchAction(a.arg == "on")
             is SceneAction.Command -> COMMANDS[a.name]
             is SceneAction.Placeholder -> placeholder(a.name)

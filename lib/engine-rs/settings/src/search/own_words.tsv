@@ -1,0 +1,34 @@
+# Words of settings search that Android has none for, or says of something only it does. name<Tab>Chinese<Tab>English
+own_pinyin_keyboard	拼音键盘	Pinyin keyboard
+own_shuangpin_keyboard	双拼键盘	Shuangpin keyboard
+own_english_keyboard	英文键盘	English keyboard
+own_table_keyboard	码表键盘	Code table keyboard
+own_word_files	导入和导出词库	Import and export words
+own_word_files_summary	支持 .txt、.dict 和搜狗 .scel 文件；整个用户词库可以存成一个文件	.txt, .dict and Sogou .scel files; all your words can be saved as one file
+own_feedback	反馈问题	Report a problem
+own_diagnostics	诊断	Diagnostics
+own_pet_side	宠物可以换边站	The pet can change sides
+own_pet_side_summary	站在键盘上面的宠物，在 iPhone 上站在候选栏一头，长按能拖到另一头；关掉就一直待在右边	A pet that stands on the keyboard stands at one end of the candidate bar on iPhone; hold it to drag it to the other. Off, it stays on the right
+own_code_row_taller	高一点	Slightly taller
+own_code_row_thinner	矮一点	Slightly thinner
+own_quick_switch_summary	隔一会儿再按切换键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。	The switch key pressed after a pause goes back to the input method used before (as Alt+Tab); pressed again soon it goes on down the list.
+own_look_summary	主题、键盘大小、按键样式	Themes, keyboard size, key style
+own_backup_summary	设置、词和主题存成一个文件	Settings, words and themes in one file
+own_quick_phrases_summary	存好的文字，在键盘上点「快速输入」，打关键词的开头来挑	Text you have saved: tap Quick input on the keyboard and type the start of its keyword
+own_intro_voice_fun_body	更准的增强语音包，在首页导入。语音写法把单位写成符号（50毫克 → 50mg），也能自己定写法。	A more accurate voice pack: import it on the first page. Voice writing turns units into symbols (50毫克 → 50mg), and takes your own rules.
+own_level_auto_high	自动（本机：高档）	Auto (this device: high)
+own_look_summary_ohos	主题、布局、键盘大小，分体、悬浮	Themes, layouts, keyboard size, split, floating
+own_backup_summary_ohos	设置、词、学到的、短语、主题和布局存成一个文件	Settings, words, what was learned, phrases, themes and layouts in one file
+own_quick_phrases_summary_ohos	点键盘栏上的「快速输入」，打关键词的开头挑一段存好的文字；什么都不打时列出全部	Tap Quick input on the keyboard's bar and type the start of a keyword to pick a saved text; with nothing typed, all are listed
+own_command_hint	点一个键，在「上滑」或「下滑」的「做什么」里选「命令」，再点下面的「命令」，选 %1$s	Tap a key, choose Command as what Swipe up or Swipe down does, then tap Command below it and pick %1$s
+own_kw_packs	资源包|导入文字包|词典和模型	data pack|import the text pack|dictionaries and models
+own_section_tables	码表	Code tables
+own_intro_swipe_keys_body	上滑打出键角的小字，下滑是快捷键（c 复制、v 粘贴）。可以在 按键 → 按键字符和快捷键 里改成别的命令、一段文字，或换个显示的字。	Swipe up types the small character in the key's corner, swipe down is a shortcut (c copies, v pastes). Change either under Keys → Key characters and shortcuts to another command, a text of your own, or another label.
+own_key_labels_roots	全部字根	All roots
+own_section_pinyin	拼音（全拼、九键）	Pinyin (full pinyin, nine keys)
+own_section_motion	动效和宠物	Motion and pet
+own_tone_1_2	🏻 浅肤色	🏻 Light skin tone
+own_tone_3	🏼 中等浅肤色	🏼 Medium-light skin tone
+own_tone_4	🏽 中等肤色	🏽 Medium skin tone
+own_tone_5	🏾 中等深肤色	🏾 Medium-dark skin tone
+own_tone_6	🏿 深肤色	🏿 Dark skin tone

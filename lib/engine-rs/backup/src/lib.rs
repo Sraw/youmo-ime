@@ -10,6 +10,7 @@ mod items;
 mod journal;
 mod limits;
 mod manifest;
+pub mod opened_file;
 mod paths;
 mod slot;
 mod snapshot;

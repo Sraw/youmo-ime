@@ -147,6 +147,7 @@ internal class KeySwipes(
         val what = action.label ?: when (val s = action.shortcut) {
             is KeyShortcut.Text -> s.text
             is KeyShortcut.Command -> ctx.getString(KeyShortcutLooks.of(s.command).label)
+            is KeyShortcut.Press -> ctx.getString(R.string.shortcut_press_said, "${s.c}")
             KeyShortcut.None -> ""
         }
         KeyboardCanvasView.Action(action.way.ordinal, ctx.getString(R.string.a11y_swipe_action, way, what)) { touch.run(action) }

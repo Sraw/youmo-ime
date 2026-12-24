@@ -87,7 +87,8 @@ class RustShortcutCommands(
     fun run(shortcut: KeyShortcut) = when (shortcut) {
         is KeyShortcut.Text -> call(RUN, (if (shortcut.variables) "v" else "t") + shortcut.text)
         is KeyShortcut.Command -> call(RUN, "c" + shortcut.command.key)
-        KeyShortcut.None -> {}
+        // the keyboard's to tap
+        is KeyShortcut.Press, KeyShortcut.None -> {}
     }
 
     fun clear(typing: Retyping?, field: Any? = port.field) {

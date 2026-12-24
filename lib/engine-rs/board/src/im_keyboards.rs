@@ -167,6 +167,11 @@ fn unjudged(slot: &str, scheme: &str) -> bool {
     slot == im::SHUANGPIN && own_keyboard(scheme)
 }
 
+/// A table on a layout for letters that lacks its `;` or `*`: 用在… says why it cannot be ticked.
+pub fn table_refused(im: &str, layout: &CustomChoice) -> bool {
+    layout.drawn && layout.family == LETTERS && im::is_table(im) && !layout.table_extras
+}
+
 /// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has the
 /// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if every key its scheme
 /// types is on it; the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.

@@ -11,7 +11,7 @@ use youmo_scene::keys::{DefaultList, KeyId};
 use youmo_scene::kt::{OBuild, OMap, is_whitespace, oget, oput};
 use youmo_scene::skin::text::lines;
 
-use crate::shortcut::{escape, unescape};
+use crate::shortcut::{escape, presses, unescape};
 use crate::swipe_slots::{COPIED, same_entries, sorted};
 
 /// The default's, none, or the item of `Literal`'s text.
@@ -52,16 +52,24 @@ pub enum ItemMark {
     Variables,
     /// 不转中文标点 (`r`).
     AsIs,
+    /// 按键 (`k`), of a character [presses] alone: 0.8.0 and before read it as unmarked.
+    Press,
 }
 
 impl ItemMark {
-    fn letter(self) -> char {
-        if self == Self::Variables { 'v' } else { 'r' }
+    pub const ALL: [Self; 3] = [Self::Variables, Self::AsIs, Self::Press];
+
+    pub fn letter(self) -> char {
+        match self {
+            Self::Variables => 'v',
+            Self::AsIs => 'r',
+            Self::Press => 'k',
+        }
     }
 
     // one mark an item: of variables, typed as it is already, over as-is; an unknown letter (a later version's) as none
     fn of(letters: &str) -> Option<Self> {
-        [Self::Variables, Self::AsIs].into_iter().find(|m| letters.contains(m.letter()))
+        Self::ALL.into_iter().find(|m| letters.contains(m.letter()))
     }
 }
 
@@ -93,7 +101,7 @@ impl UserList {
             if items.len() == MAX_ITEMS {
                 break;
             }
-            let mark = stored.get(text.as_str()).copied();
+            let mark = stored.get(text.as_str()).copied().filter(|m| *m != ItemMark::Press || can_press(text));
             let item = clip(text, mark);
             if let Some(mark) = mark {
                 marks.entry(item).or_insert(mark);
@@ -118,6 +126,12 @@ impl UserList {
             && default.items().iter().map(|i| &i.text).eq(&self.items)
             && self.first.of(&self.items) == default.first.as_ref().map(|f| f.text.as_str())
     }
+}
+
+/// Whether an item may be 按键 (`ItemMark::Press`).
+pub fn can_press(item: &str) -> bool {
+    let mut chars = item.chars();
+    chars.next().is_some_and(presses) && chars.next().is_none()
 }
 
 pub(crate) fn is_blank(s: &str) -> bool {

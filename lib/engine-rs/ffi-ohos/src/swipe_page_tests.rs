@@ -413,3 +413,18 @@ fn the_keys_drawn_have_their_left_and_right_marks() {
     // handed back as given: nothing to write
     assert_eq!(door.stored(), s);
 }
+
+#[test]
+fn a_way_and_an_item_set_to_press_a_key_are_kept() {
+    let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
+    let x = key(&door.tabs(), "full", "full/x").clone();
+    let press = SwipeSlotData { key: "z".into(), ..kind("press") };
+    assert!(door.save_key(&x.slot_key, &press, &kind("first"), None, None));
+    assert_eq!(key(&door.tabs(), "full", "full/x").up, press);
+    let none = SwipeSlotData { key: "Z".into(), ..kind("press") };
+    assert!(!door.save_key(&x.slot_key, &none, &kind("first"), None, None));
+    door.open_key(&x.slot_key, &x.long_press, &x.board);
+    door.editor_add("z", "k");
+    let state = door.editor_state().unwrap();
+    assert!(state.can_press && state.items.iter().any(|i| i.text == "z" && i.mark == "k"), "{:?}", state.items);
+}

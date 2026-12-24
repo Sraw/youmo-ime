@@ -5572,6 +5572,9 @@ def st581(d):
     d._tap_node(f"method-add-{list(adds)[0]}")
     after = methods()
     d.settings_page("methods")
+    unused = _layout_nodes(d.hdc.layout(), "settings-t9-letters")
+    d.settings(pinyin_keyboard="NineKeys", english_keyboard="NineKeys")
+    d.settings_page("methods")
     d._scroll_to("settings-t9-letters")
     # what the section shows, by its place on the screen: a node may be anywhere in the dump
     found, stack = [], [d.hdc.layout()]
@@ -5590,6 +5593,7 @@ def st581(d):
     check(len(adds) == 7 and "五笔" in names[0] and "笔画" in names[-1], f"可添加的是 {names}")
     check(not any("九键" in n for n in names), f"可添加的里有九键：{names}")
     check(after == before + [list(adds)[0]], f"添加后列表 {after}")
+    check(not unused, "没用九键也有九键一栏")
     # the method added has its section next
     check("九键" in texts and "五笔" in texts, f"没看全九键一栏：{texts}")
     section = texts[texts.index("九键") + 1:texts.index("五笔")]

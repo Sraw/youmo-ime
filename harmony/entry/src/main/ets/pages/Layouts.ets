@@ -12,6 +12,7 @@ import {
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { LAYOUTS_GEN, layoutFile, layoutSettings, sweepLayouts } from '../common/Layouts';
+import { OpenedFiles } from '../common/OpenedFiles';
 import { schemeRead } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { openWeb } from '../common/WebLinks';
@@ -127,6 +128,11 @@ struct LayoutsPage {
       this.theme = new SceneTheme(this.themeText, drawn.dark, {}, {}, own ? drawn.dir : undefined);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+    }
+    const opened = OpenedFiles.take('pages/Layouts');
+    if (opened !== undefined) {
+      // the data moved first; one that did not move, the import says
+      this.store.migrate().catch(() => {}).then(() => this.importFile(opened));
     }
   }
 
@@ -262,7 +268,8 @@ struct LayoutsPage {
     }
   }
 
-  private async importFile(): Promise<void> {
+  // [from]: opened from another app
+  private async importFile(from?: string): Promise<void> {
     if (this.busy || !this.load()) {
       return;
     }
@@ -273,7 +280,8 @@ struct LayoutsPage {
     this.busy = true;
     try {
       // .layout has no type of its own: every file is shown, the content decides
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }
@@ -474,10 +482,18 @@ struct LayoutsPage {
         }
         ForEach(sheet.slots, (slot: LayoutSlot) => {
           Row({ space: 8 }) {
-            Checkbox({ name: slot.id }).select(this.ticked.includes(slot.id)).onChange((on: boolean) => {
+            Checkbox({ name: slot.id }).select(this.ticked.includes(slot.id)).enabled(slot.refused.length === 0).onChange((on: boolean) => {
               this.ticked = this.ticked.filter((s: string) => s !== slot.id).concat(on ? [slot.id] : []);
             }).id(`layout-slot-${slot.id}`)
-            Text(slot.name).fontSize(16)
+            Column() {
+              Text(slot.name).fontSize(16)
+              if (slot.refused.length > 0) {
+                Text(slot.refused).fontSize(13).id(`layout-slot-${slot.id}-refused`)
+              }
+            }
+            .alignItems(HorizontalAlign.Start)
+            .opacity(slot.refused.length > 0 ? 0.5 : 1)
+            .layoutWeight(1)
           }
         }, (slot: LayoutSlot) => slot.id)
         Row({ space: 12 }) {

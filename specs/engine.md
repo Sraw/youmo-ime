@@ -883,7 +883,7 @@ are offered where nothing is learned (a password field, `Session.learning` false
   (`Internal.handwritingRetired`) the toolbar's 手写 is pinned and, where it was first, turned on, and the user
   told (`Internal.handwritingRetiredUnseen`, said on the keyboard as 九键's notice is). On
   the nine keys every digit is a `PINYIN_NINE` code while typing: one the engine doesn't read (0)
-  ends the input with the first candidate and goes in after it (`Keyboard.char`), as 0.4 did. The router's IM is `engine-pinyin` on every pinyin keyboard;
+  ends the input with the first candidate and goes in after it (`Keyboard.char`), as 0.4 did. A digit, letter or mark a swipe or a long press picked (`KeyStates::PICKED`) goes in after the first candidate on every keyboard, picking none. The router's IM is `engine-pinyin` on every pinyin keyboard;
   `ImKeyboards.session(im, keyboard)` names the session. `KeyboardPair` stands for 拼音's keyboard: a
   code or a syllable key goes to its grouped session, an ASCII letter (a hardware keyboard) to
   full pinyin; while nothing is typed everything else goes to full pinyin (Esc to the app, digits

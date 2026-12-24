@@ -221,7 +221,9 @@ impl LetterBoard {
     pub fn picked(&mut self, c: char, now: Now) -> Option<Sent> {
         self.started = false;
         if matches!(self.kind, Layout::ZhuyinNine | Layout::ZhuyinFull) {
-            return self.zhuyin_code(c).and_then(Sent::code);
+            // a letter is no symbol's
+            let past = c.is_ascii_alphanumeric().then(|| Sent::text(c));
+            return self.zhuyin_code(c).and_then(Sent::code).or(past);
         }
         self.tap.reset();
         if !c.is_ascii_alphanumeric() {

@@ -11,13 +11,14 @@ use youmo_board::double_space;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::letter_keys::table_extra;
 use youmo_board::quick_switch::QuickSwitch;
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
 use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::{self, KeyCommand, KeyShortcuts};
 use youmo_board::space_cursor::{self, Line, LineRush};
 use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
-use youmo_board::{english_field, key_lists_migration, renamed_keys};
+use youmo_board::{english_field, key_lists_migration, pending_input, renamed_keys};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::NodeFacts;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
@@ -201,6 +202,9 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (code, asked) = (english_field::is_code(i.number()), i.number() as i32);
             o.number(caps_bits(english_field::caps_mode(code, caps_of(asked))))
         }
+        35 => o.flag(pending_input::picked_as_is(&i.text())),
+        36 => o.flag(shortcut::offers_press(&i.text(), i.flag())),
+        34 => o.all(table_extra(&i.text(), &i.text()), Out::text),
         // 滑动图标位置: the four ways on and their places in; each of the nine places and its way, or -1, out
         32 => {
             let on: [bool; 4] = std::array::from_fn(|_| i.flag());
@@ -290,6 +294,7 @@ impl Resolver {
                 None => o.flag(false),
             },
             6 => o.text(&self.keys.output(&Item::new(String::new()), Some(&i.text()))),
+            8 => o.text(&self.keys.pressed(&self.state)),
             _ => o.flag(self.keys.fills_in()),
         }
     }

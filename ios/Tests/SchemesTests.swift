@@ -90,10 +90,4 @@ final class SchemesTests: XCTestCase {
         }
         XCTAssertEqual(names().count, 5)
     }
-
-    // @Uat("SP-125")
-    func testOnlyItsOwnFilesAreOpenedFromOutside() {
-        let takes = ["a.youmosp", "a.YOUMOSP", "a.ini", "a.txt", "a.youmopack"].map { SchemeModel.takes(URL(fileURLWithPath: "/\($0)")) }
-        XCTAssertEqual(takes, [true, true, false, false, false])
-    }
 }

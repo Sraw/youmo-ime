@@ -2228,8 +2228,8 @@ HARMONY_SETTING_PAGES = {
                "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode", "engine/FuzzyEven"],
     "words": ["words-", "items-", "custom-phrases", "quick-phrases", "common-words", "rare-chars", "base-dictionaries",
               "word-files", "use-habits", "clear-learned", "auto-backup", "kept-backups"],
-    "look": ["follow-dark", "themes", "size-style", "layouts", "split_dock", "wide_side", "floating_handle",
-             "always_show_floating_handle"],
+    "look": ["follow-dark", "themes", "size-style", "layouts", "keyboard_style_portrait", "keyboard_style_landscape", "split_dock",
+             "wide_side", "floating_handle", "always_show_floating_handle"],
     "keys": ["key-swipes", "toolbar", "gestures", "popup_on_key_press", "letter_case", "long-press", "swipe_up", "swipe_down", "swipe_left",
              "swipe_right", "swipe-places", "swipe_guard_typing", "space_swipe_move_cursor"],
     "sound": ["haptic", "vibration_strength_level", "sound", "button-sound-volume", "key-sound-source"],
@@ -5968,7 +5968,7 @@ REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
 # each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
-UNSHOWN = {"android": 221, "harmony": 1033, "ios": 659}
+UNSHOWN = {"android": 221, "harmony": 1029, "ios": 653}
 
 
 def crate_problems(root):
