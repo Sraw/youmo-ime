@@ -556,7 +556,7 @@ export struct OverApp {
     Row() {
       // the button's edge: a tap on it is the button's
       Column().width(1).height(20).backgroundColor(css(this.colors['divider'] ?? 0)).margin({ right: 12 })
-      Text(this.shown.act).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
+      Text(this.shown.act).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['noticeAction'] ?? 0))
         .maxLines(1).textAlign(TextAlign.Center)
     }
     .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 49, minHeight: `${this.noticeRoom().least}px` })

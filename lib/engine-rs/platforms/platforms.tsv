@@ -173,6 +173,8 @@ ios	缺口	P108	显示明文的密码框：没有数字行；快速输入、Unic
 ios	缺口	P109	剪贴板长按没有「分享」（先在真机试键盘里弹不弹得出）
 ios	缺口	P110	没有引导页：不问用哪种输入法和键盘，不提从备份恢复；更新后和「关于」里没有版本介绍
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
+ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
+ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
 
 ios	设置	address.counts	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
 ios	设置	address.remembered	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(

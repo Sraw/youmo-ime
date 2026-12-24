@@ -2,6 +2,7 @@
 //! layout given once as their files' text and read on the thread that builds, the text sizes a build lacks asked back
 //! and told in batches. Each binding (uniffi, N-API) wraps these, so the bytes are one encoding.
 use crate::canvas::cell_layout;
+use crate::engine::bar_look::{BarLook, Base, over};
 use crate::engine::env::Env;
 use crate::engine::measure::{Material, TextMeasurer, TextMetrics};
 use crate::engine::popups::{MenuCell, PopupKeys, PopupMotion};
@@ -15,6 +16,7 @@ use crate::scene::{KeyEffect, KeyNode, KeyState, MarkFate, Op, Scene, SlotNode};
 use crate::shape::{PathOp, Rect, Shape};
 use crate::theme::cascade::Cascades;
 use crate::theme::model::SystemColors;
+use crate::theme::pack_check::legible;
 use crate::theme::reader::theme as read_theme;
 use crate::theme::{Argb, Theme, Transition};
 use std::any::Any;
@@ -209,9 +211,31 @@ pub fn theme_files(t: &ThemeText) -> (OMap<String, String>, OMap<String, String>
 }
 
 /// The theme's colours by name, for this light or dark (`Theme.colors`): what a host draws beside the scene takes them.
+/// With them the accent as a notice's button (撤销) is written, toward its ground's text till it reads (Kotlin
+/// `UndoChip.undoColour`): `noticeAction` on the popup's ground, `barAction` on the bar's, `pageAction` on the
+/// background.
 pub fn theme_colors(t: &ThemeText) -> OMap<String, Argb> {
     match &*theme_read(t) {
-        Ok(read) => read.theme.colors.clone(),
+        Ok(read) => {
+            let mut colors = read.theme.colors.clone();
+            let accent = |ground: Option<Argb>, toward: &str| {
+                Some(Argb(legible(oget(&colors, "accentKey")?.0, ground?.0, oget(&colors, toward)?.0)))
+            };
+            let background = oget(&colors, "background").copied();
+            let bar = match BarLook::of(&read.cascades, &themed(&read.theme, &Default::default()), false).base {
+                Some(Base::Solid(c)) => background.map(|b| over(c, b)),
+                Some(Base::Picture { fallback, .. }) => background.map(|b| over(fallback, b)),
+                None => background,
+            };
+            let own = [
+                ("noticeAction", accent(oget(&colors, "popupBackground").copied(), "popupText")),
+                ("barAction", accent(bar, "candidateText")),
+                ("pageAction", accent(background, "keyText")),
+            ];
+            colors.retain(|(name, _)| own.iter().all(|(o, _)| o != name));
+            colors.extend(own.into_iter().filter_map(|(name, c)| Some((name.to_string(), c?))));
+            colors
+        }
         Err(_) => Vec::new(),
     }
 }

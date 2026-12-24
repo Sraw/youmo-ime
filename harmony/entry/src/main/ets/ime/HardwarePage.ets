@@ -87,7 +87,7 @@ struct HardwarePage {
                 }
               })
             if (this.hard.said === '' && this.shown.said !== '' && this.shown.undoable) {
-              Text(this.shown.act).id('hw-undo').fontSize(15).fontColor(this.color('accentKey', 0xFF1A73E8))
+              Text(this.shown.act).id('hw-undo').fontSize(15).fontColor(this.color('pageAction', 0xFF1A73E8))
                 .onClick(() => Typing.undoAct())
             }
           }

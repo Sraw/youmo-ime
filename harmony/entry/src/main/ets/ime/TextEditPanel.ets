@@ -132,12 +132,12 @@ export struct TextEditPanel {
   button(key: string, alt: boolean) {
     Text(key === 'backspace' && this.icon !== undefined ? '' : LABELS.get(key))
       .fontSize(key.length > 5 || ['cut', 'copy', 'paste', 'select'].includes(key) ? 16 : 22)
-      .fontColor(this.lit(key, this.s.turns) ? this.color('accentKeyText') : this.color(alt ? 'altKeyText' : 'keyText'))
+      .fontColor(this.lit(key, this.s.turns) ? this.color('genericActiveForeground') : this.color(alt ? 'altKeyText' : 'keyText'))
       .textAlign(TextAlign.Center)
       .width('100%')
       .height('100%')
       .borderRadius(cornersOf(this.bar.shell?.editingRadius, 6))
-      .backgroundColor(this.lit(key, this.s.turns) ? this.color('accentKey') :
+      .backgroundColor(this.lit(key, this.s.turns) ? this.color('genericActiveBackground') :
         this.bar.shell?.editingFill !== undefined ? css(this.bar.shell.editingFill) : this.color(alt ? 'altKey' : 'key'))
       .overlay(this.own(key, alt), { align: Alignment.Center })
       .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')

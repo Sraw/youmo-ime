@@ -422,6 +422,24 @@ final class LooksHarnessTests: HarnessCase {
         }
     }
 
+    /// One-handed, a pet stands over the keys, on whichever side they are.
+    func testAPetIsOverTheKeysOneHanded() throws {
+        try eachRow(["fx-above", "fx-bar"]) { theme in
+            try harness()
+            try launch(["-testTheme", theme], options: "keyboard_motion=true,disable_animation=false")
+            XCTAssertTrue(h.until { self.view("pet") != nil }, app.debugDescription)
+            h.controller?.panels.act("one_handed")
+            for side in 0..<2 {
+                h.settle()
+                let shown = try XCTUnwrap(bar), all = h.frame(of: shown), pet = h.frame(of: try XCTUnwrap(view("pet")))
+                XCTAssertGreaterThan(shown.beside.left + shown.beside.right, 0)
+                XCTAssertGreaterThanOrEqual(pet.minX, all.minX + shown.beside.left - 1, "\(side)")
+                XCTAssertLessThanOrEqual(pet.maxX, all.maxX - shown.beside.right + 1, "\(side)")
+                app.buttons["one-handed-move"].tap()
+            }
+        }
+    }
+
     private func rows() throws -> (code: CGRect, first: CGRect, keyboard: CGRect) {
         let code = try XCTUnwrap(view("preedit")), first = try XCTUnwrap(view("cand-0"))
         let root = try XCTUnwrap(h.controller.view)

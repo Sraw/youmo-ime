@@ -823,7 +823,7 @@ export struct MorePanel {
   grid() {
     Flex({ wrap: FlexWrap.Wrap }) {
       ForEach(this.cells(this.state.turns), (b: BarButton) => {
-        Column({ space: 6 }) {
+        Column({ space: 2 }) {
           Stack() {
             if (isOn(b.key, this.shown)) {
               Circle().width(LIT).height(LIT).fill(colorOf(this.colors, 'genericActiveBackground'))
@@ -833,8 +833,8 @@ export struct MorePanel {
               color: isOn(b.key, this.shown) ? colorOf(this.colors, 'genericActiveForeground') : lit(b.key, this.shown, this.colors)
             })
           }
-          .width(BAR_ICON)
-          .height(BAR_ICON)
+          .width(LIT)
+          .height(LIT)
           Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
             .fontSize(12)
             .fontColor(colorOf(this.colors, 'keyText'))

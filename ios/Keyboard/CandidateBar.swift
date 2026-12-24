@@ -65,6 +65,7 @@ final class CandidateBar: UIView {
             sides?.leading.constant = 4 + beside.left
             sides?.trailing.constant = -4 - beside.right
             setNeedsLayout()
+            levelMoved?()
         }
     }
     private let content = UIStackView()
@@ -179,7 +180,7 @@ final class CandidateBar: UIView {
             levelMoved?()
         }
     }
-    /// [level] is another.
+    /// [level], or the room [beside] it, is another.
     var levelMoved: (() -> Void)?
     /// [level]'s height as the keyboard is placed, known before the bar is laid out; 0 until then.
     var rowHeight: CGFloat = 0 {
@@ -520,7 +521,7 @@ final class CandidateBar: UIView {
             let b = RowButton(type: .system, primaryAction: UIAction { _ in t.act() })
             b.setTitle(t.title, for: .normal)
             b.titleLabel?.font = .systemFont(ofSize: 14)
-            b.setTitleColor(color("accentKey") ?? .tintColor, for: .normal)
+            b.setTitleColor(color("barAction") ?? .tintColor, for: .normal)
             b.accessibilityIdentifier = t.id
             if let said = t.said { b.accessibilityLabel = said }
             b.heightAnchor.constraint(equalToConstant: 19).isActive = true
