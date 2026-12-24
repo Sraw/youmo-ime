@@ -56,7 +56,8 @@ type Pressed = (WPARAM, LPARAM, bool);
 const SAME_KEY_MS: i64 = 100;
 
 // a program that took longer to tell the text before the cursor is not asked again for so long
-const SLOW: Duration = Duration::from_millis(10);
+// (a test's machine may be slow itself)
+const SLOW: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10 });
 const SLOW_RESTS_MS: i64 = 60_000;
 
 // of a field that does not say what it is yet

@@ -265,9 +265,6 @@ struct Page {
     // how long it takes to give its text, and whether it gives none; how often it was asked
     slow: Cell<Duration>,
     mute: Cell<bool>,
-    // reads of what `types` put there, before any composition
-    reads: Cell<u32>,
-    stood: Cell<usize>,
     stands_in: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
@@ -324,7 +321,6 @@ impl Page {
             sink.OnTextChange(TS_ST_NONE, &change).unwrap();
             sink.OnSelectionChange().unwrap();
         }
-        self.stood.set(self.text.borrow().len());
     }
 
     fn grant(&self, flags: u32) -> HRESULT {
@@ -413,9 +409,6 @@ impl ITextStoreACP_Impl for Store_Impl {
         runs_length: *mut u32,
         next: *mut i32,
     ) -> Result<()> {
-        if (start as usize) < self.0.stood.get() {
-            self.0.reads.set(self.0.reads.get() + 1);
-        }
         std::thread::sleep(self.0.slow.get());
         if self.0.mute.get() {
             return Err(E_NOTIMPL.into());
@@ -599,8 +592,13 @@ fn key(c: char) -> usize {
     c.to_ascii_uppercase() as usize
 }
 
+fn reads() -> u32 {
+    scope::READS.get()
+}
+
 impl Program {
     fn new() -> Program {
+        scope::READS.set(0);
         let one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
         let engine = Engine::start();
         let field = Rc::new(Page::default());
@@ -782,10 +780,10 @@ fn the_text_before_the_cursor_is_told_once_a_word_with_its_first_letter() {
     p.types("hao ");
     assert_eq!(p.engine.told_before(), ["NI😀，你好"]);
     // no other key asks, nor a letter let go
-    let reads = p.field.reads.get();
+    let were = reads();
     p.press(LEFT);
     p.types(" 1");
-    assert_eq!((p.engine.told_before().len(), p.field.reads.get()), (0, reads));
+    assert_eq!((p.engine.told_before().len(), reads()), (0, were));
 }
 
 #[test]
@@ -816,7 +814,7 @@ fn no_text_is_read_in_a_password_private_field_or_terminal() {
         p.service.terminal.set(scope == IS_DEFAULT);
         p.field.types("hunter");
         p.types("ab ");
-        assert_eq!((p.engine.told_before().len(), p.field.reads.get()), (0, 0), "{scope:?}");
+        assert_eq!((p.engine.told_before().len(), reads()), (0, 0), "{scope:?}");
     }
 }
 
@@ -853,12 +851,12 @@ fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while
     p.field.slow.set(SLOW * 3);
     p.types("a ");
     assert_eq!(p.engine.told_before(), ["今天"]);
-    let reads = p.field.reads.get();
-    assert!(reads > 0);
+    let were = reads();
+    assert_eq!(were, 1);
     p.types("b ");
     p.field.slow.set(Duration::ZERO);
     p.types("a ");
-    assert_eq!((p.engine.told_before().len(), p.field.reads.get()), (0, reads));
+    assert_eq!((p.engine.told_before().len(), reads()), (0, were));
     p.service.rests.set(0);
     p.types("a ");
     assert_eq!(p.engine.told_before(), ["今天ABA"]);

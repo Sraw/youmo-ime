@@ -95,11 +95,19 @@ pub unsafe fn selected(context: &ITfContext, cookie: u32) -> Result<Option<ITfRa
     }
 }
 
+#[cfg(test)]
+thread_local! {
+    // TSF reads the program's text for itself too, so only this side can count ours
+    pub static READS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
 // The end of the text before the cursor, or before what is selected, which the next letter takes the place of. None where
 // the program does not say; empty at the beginning.
 //
 // SAFETY: for the caller: in the session `cookie` is of.
 unsafe fn stands_before(context: &ITfContext, cookie: u32) -> Option<Before> {
+    #[cfg(test)]
+    READS.set(READS.get() + 1);
     // SAFETY: the caller's session; out parameters; a buffer with its length.
     unsafe {
         let before = selected(context, cookie).ok()??.Clone().ok()?;
