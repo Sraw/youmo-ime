@@ -66,10 +66,10 @@ impl LetterBoard {
         self.0.peek(&send, time as i64)
     }
 
-    /// Each key's character for the taps' neighbours, empty for one that types no letter.
+    /// Each key's character for the taps' neighbours ([LetterBoard::typing_mark]), empty for one that types no letter.
     #[napi(catch_unwind)]
     pub fn typing_chars(&self, keys: Vec<BoardKey>) -> Vec<String> {
-        keys.iter().map(|k| self.0.typing_char(k.face()).map(String::from).unwrap_or_default()).collect()
+        keys.iter().map(|k| self.0.typing_mark(k.face())).collect()
     }
 
     #[napi(catch_unwind)]

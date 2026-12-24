@@ -35,6 +35,7 @@ import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -308,7 +309,7 @@ class GroupedKeyboardOwnGroupsTest {
         assertEquals(KeyAction.HostKeyAction("q"), actions[3])
     }
 
-    // 双拼's own codes, so pinyin never reads one still on its way; no place in the key
+    // 双拼's own codes, so pinyin never reads one still on its way; with where in the key
     @Test
     @Uat("SP-111")
     fun shuangpinTypesTheSampleOnCodesOfItsOwn() {
@@ -317,9 +318,8 @@ class GroupedKeyboardOwnGroupsTest {
         assertEquals(written, EngineState.ownKeys)
         keyboard.touch(keyboard.shownKey("PQRS"), 0.75f, 0.25f)
         keyboard.touch(keyboard.shownKey("BN"), 0.1f, 0.5f)
-        val own = listOf("pq rs", "bn").map { Keyboard.shuangpinOwnKey(codeOf(it)) }
-        assertEquals(own, sent.map(::symOf))
-        assertEquals(listOf("pq rs", "bn").map(::codeOf), own.map(Keyboard::keyedChar))
+        assertEquals(listOf(Keyboard.shuangpinOwnTap(codeOf("pq rs"), 0.75f, 0.25f), Keyboard.shuangpinOwnTap(codeOf("bn"), 0.1f, 0.5f)), sent.map(::symOf))
+        assertEquals(listOf("pq rs", "bn").map(::codeOf), sent.map { Keyboard.tappedCode(symOf(it)) })
         keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
         assertEquals(Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_KEYS_OWN), keyboard.chaiziU)
     }
@@ -364,7 +364,7 @@ class GroupedKeyboardOwnGroupsTest {
             assertNull(EngineState.ownKeys)
             val bn = keyboard.shownKey("BN")
             keyboard.touch(bn, 0.75f, 0.5f)
-            assertEquals(listOf<KeyAction>(KeyAction.SymAction(KeySym(UNICODE + Keyboard.shuangpin14Key(g14Code('b'))), KeyStates.Virtual)), sent)
+            assertEquals(listOf<KeyAction>(KeyAction.SymAction(KeySym(UNICODE + Keyboard.shuangpinTap(g14Code('b'), 0.75f)), KeyStates.Virtual)), sent)
             assertTrue(logged.toString(), logged.single().contains("lack a key"))
         } finally {
             timber.log.Timber.uproot(tree)
@@ -391,7 +391,9 @@ class GroupedKeyboardOwnGroupsTest {
         keyboard.touch(keyboard.shownKey("QW"), 0.9f, 0.1f)
         assertEquals(listOf(Keyboard.tapKey(qwCode, 0.9f), Keyboard.tapKey(qwCode, 0.1f)), sent.map(::symOf))
         assertEquals(listOf('w', 'q'), sent.map { Keyboard.typedLetter(symOf(it)) })
+        assertTrue(touches.last()!!.toString(), touches.last()!!.stacked)
         keyboard.touch(keyboard.shownKey("ER"), 0.5f, 0.5f)
+        assertFalse(touches.last()!!.toString(), touches.last()!!.stacked)
         val around = touches.last()!!.near(qwCode)
         assertTrue(touches.last()!!.near.toString(), around != null && around.stacked)
         assertTrue(touches.last()!!.near.toString(), touches.last()!!.near.filter { it.char != qwCode }.none { it.stacked })

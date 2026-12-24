@@ -32,8 +32,10 @@ object KeyedKeyboards {
     /** Null for none. */
     fun shuangpinKeyed(c: Int): String? = when {
         c in Keyboard.CHAIZI_U -> Keyboard.chaiziSession(c).takeUnless { pinyinsChaizi(c) }
-        c in Keyboard.SHUANGPIN_14 -> InputMethodCatalog.SHUANGPIN_KEYS14
-        c in Keyboard.SHUANGPIN_OWN -> InputMethodCatalog.SHUANGPIN_KEYS_OWN
+        c in Keyboard.SHUANGPIN_14 || c in Keyboard.SHUANGPIN_TAPS -> InputMethodCatalog.SHUANGPIN_KEYS14
+        c in Keyboard.SHUANGPIN_OWN || c in Keyboard.SHUANGPIN_PLACES -> InputMethodCatalog.SHUANGPIN_KEYS_OWN
+        c in Keyboard.SHUANGPIN_TAPS_18 -> InputMethodCatalog.SHUANGPIN_KEYS18
+        c in Keyboard.SHUANGPIN_TAPS_NINE -> InputMethodCatalog.SHUANGPIN_NINE
         else -> when (NineKeyLetters.ofCode(c)) {
             NineKeyLetters.G18 -> InputMethodCatalog.SHUANGPIN_KEYS18
             NineKeyLetters.NINE_SP -> InputMethodCatalog.SHUANGPIN_NINE

@@ -563,15 +563,14 @@ object LayoutCheck {
 
     // the input methods a family types (an object of its own, for the check's size)
     private object Ims {
-        // 双拼 on a grouped board of every letter and no fewer than 8 keys of them, as the engine's types_shuangpin takes it
+        // 双拼 on a grouped board of every letter, as the engine's types_all takes it
         fun of(layout: Layout, sources: Sources): List<String> = when (layout.family) {
             "letters" -> listOf("pinyin", "shuangpin", "english", "table")
             "nine" -> listOf("pinyin", "shuangpin", "english")
             "grouped" -> {
                 val groups = groups(layout, baseFragments(layout, sources))
                 val whole = ('a'..'z').all { c -> groups.any { c in it } }
-                val lettered = groups.count { g -> g.any { it in 'a'..'z' } }
-                if (whole && lettered >= 8) listOf("pinyin", "shuangpin") else listOf("pinyin")
+                if (whole) listOf("pinyin", "shuangpin") else listOf("pinyin")
             }
             in ZHUYIN_FAMILIES -> listOf("pinyin")
             LayoutLacks.LUAN17 -> listOf("shuangpin")

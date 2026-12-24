@@ -20325,8 +20325,8 @@ r
 r
 r
 >key		0	0.9
-=		men ou jiang w	0	0	1	1	0	8	0	1		2	0	-1	0	0	-1	0	0
-c	乨乸乕亭	乨乶乕亭	乨乸乕京	乨	乫
+=		men ou j de	0	0	1	1	0	8	0	1		2	0	-1	0	0	-1	0	0
+c	乨乶乓丯	乨乶乓丰	乨乸乕亭	乨	乫
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -20347,8 +20347,8 @@ r
 r
 @uptime	684466
 >key		0	0.9
-=		men ou jiang w	0	0	1	1	0	8	0	1		2	0	-1	0	0	-1	0	0
-c	乨乸乕亭	乨乶乕亭	乨乸乕京	乨	乫
+=		men ou j de	0	0	1	1	0	8	0	1		2	0	-1	0	0	-1	0	0
+c	乨乶乓丯	乨乶乓丰	乨乸乕亭	乨	乫
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -20576,8 +20576,8 @@ r
 r
 r
 >key		0	0.9
-=		men ou jiang e	0	0	1	1	0	9	0	1		10	0	-1	0	0	-1	0	0
-c	乨乸乕丽	乨乸乕亭	乨乸乕京	乨乸乕七	乨
+=		men ou jiang e	0	0	1	1	0	8	0	1		10	0	-1	0	0	-1	0	0
+c	乨乸乕丽	乫乸乕丼	乫乶乕丼	乨	乫
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -20735,7 +20735,7 @@ r
 r
 >key		0	0.5
 =		men ou	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
-c	乨乶	乨乸	乨丢	乨乷	乨专
+c	乨乶	乨乸	乨乷	乨丢	乨专
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -20745,7 +20745,7 @@ r
 r
 >key	
 =		men ou j	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
-c	乨乶乓	乨乶乑	乨乶乗	乨丢乓	乨乶乎
+c	乨乶乓	乨乶乑	乨乶乗	乨乶乎	乨乶乌
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -20756,7 +20756,7 @@ r
 @uptime	691616
 >key	
 =		men ou jiang	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
-c	乨乶乕	乨乸乕	乨丢乕	乫乶乕	乨乷乕
+c	乨乶乕	乨乸乕	乫乶乕	乨乷乕	乪乶乕
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -20807,7 +20807,7 @@ r
 @uptime	692587
 >key		0	0.1
 =		men ou jiang er o	0	0	1	1	0	10	0	1		16	0	-1	0	0	-1	0	0
-c	乨乶乕丸乵	乨乶乕丼乵	乨乶乕丸丑	乨乶乕丼万	乨乶乕丸丅
+c	乨乶乕丸乵	乨乶乕丼乵	乨乶乕主丠	乨乶乕丸东	乨乶乕丸丑
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -21467,8 +21467,8 @@ r
 >key		0	0.25
 =		ni you qu jue	0	0	1	1	0	10	0	1		42	0	2	0	0	-1	0	0
 c	乲东乼乙	乲亽乼乙	乲丆乼乙	世丅东乼乙	世丑东乼乙
-y	ni	bi	nuo	bo	b	n	B	N
-ys	ni	bi	nuo	bo	b	n	字母 B	字母 N
+y	ni	bi	bo	nuo	b	n	B	N
+ys	ni	bi	bo	nuo	b	n	字母 B	字母 N
 r
 r
 r
@@ -21478,8 +21478,8 @@ r
 >step	max
 =		ni you qu jue	0	0	1	1	0	10	0	1		42	0	-1	0	0	-1	0	0
 c	乲东乼乙	乲亽乼乙	乲丆乼乙	世丅东乼乙	世丑东乼乙
-y	ni	bi	nuo	bo	b	n	B	N
-ys	ni	bi	nuo	bo	b	n	字母 B	字母 N
+y	ni	bi	bo	nuo	b	n	B	N
+ys	ni	bi	bo	nuo	b	n	字母 B	字母 N
 r
 r
 r
@@ -22416,8 +22416,8 @@ r
 r
 @uptime	733874
 >key		0	0.9
-=		men chu	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
-c	乨丢	乨乸	乨乷	乨专	乨乶
+=		men ou	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
+c	乨乸	乨丢	乨乷	乨乶	乨专
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -22428,7 +22428,7 @@ r
 @uptime	734770
 >key	
 =		men chu j	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
-c	乨丢乓	乨丢乑	乨丢乗	乨丢乎	乨专乓
+c	乨丢乓	乨丢乑	乨乶乓	乨乸乓	乨丢乗
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -22439,7 +22439,7 @@ r
 @uptime	735611
 >key	
 =		men chu jiang	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
-c	乨丢乕	乨乸乕	乨乷乕	乨专乕	乫丢乕
+c	乨丢乕	乨乸乕	乨乷乕	乨乶乕	乨专乕
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -22450,7 +22450,7 @@ r
 @uptime	736295
 >bs
 =		men chu j	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
-c	乨丢乓	乨丢乑	乨丢乗	乨丢乎	乨专乓
+c	乨丢乓	乨丢乑	乨乶乓	乨乸乓	乨丢乗
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -22461,7 +22461,7 @@ r
 @uptime	736929
 >key	
 =		men chu jiang	0	0	1	1	0	10	0	1		73	0	-1	0	0	-1	0	0
-c	乨丢乕	乨乸乕	乨乷乕	乨专乕	乫丢乕
+c	乨丢乕	乨乸乕	乨乷乕	乨乶乕	乨专乕
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r
@@ -22481,8 +22481,8 @@ r
 r
 r
 >key	
-=		men chu jiang er	0	0	1	1	0	9	0	1		73	0	-1	0	0	-1	0	0
-c	乨丢乕丼	乨丢乕丽	乨丢乕丸	乨丢乕为	乫
+=		men chu jiang er	0	0	1	1	0	8	0	1		73	0	-1	0	0	-1	0	0
+c	乨丢乕丼	乨丢乕丽	乨丢乕丸	乫	乨
 y	men	meng	m	M
 ys	men	meng	m	字母 M
 r

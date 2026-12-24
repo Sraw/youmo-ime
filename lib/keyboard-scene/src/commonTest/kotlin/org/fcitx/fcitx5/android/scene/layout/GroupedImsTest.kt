@@ -7,7 +7,7 @@ import org.fcitx.fcitx5.android.scene.testData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which grouped boards 双拼 types too: every letter there, on eight keys of letters or more, as the engine takes them. */
+/** Which grouped boards 双拼 types too: every letter there, however few the keys, as the engine takes them. */
 class GroupedImsTest {
     private val k18 = testData("k18.xml").replaceFirst("id=\"k18\"", "id=\"my-k18\" based-on=\"k18\"")
     private val sources = LayoutCheck.Sources(
@@ -22,9 +22,8 @@ class GroupedImsTest {
     }
 
     @Test
-    fun shuangpinTakesEveryLetterOnEightKeysOrMore() {
-        assertEquals(listOf("pinyin", "shuangpin"), ims("abcd", "efgh", "ijkl", "mnop", "qrst", "uvw", "xy", "z"))
-        assertEquals(listOf("pinyin"), ims("abcd", "efgh", "ijkl", "mnop", "qrst", "uvw", "xyz", ";"), "seven of letters")
+    fun shuangpinTakesEveryLetterHoweverFewTheKeys() {
+        assertEquals(listOf("pinyin", "shuangpin"), ims("abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"))
         assertEquals(listOf("pinyin"), ims("ab", "cd", "ef", "gh", "ij", "kl", "mn", "op", "rs", "tu", "vw", "xyz"), "no q")
     }
 }

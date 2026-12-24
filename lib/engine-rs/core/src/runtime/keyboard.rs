@@ -151,6 +151,16 @@ pub const TAP_ROWS: i32 = 9;
 const CUSTOM_MAX: i32 = 30;
 /// `PLACES`: a layout's own keyboard's taps.
 pub const PLACES: Codes = Codes(0xF1000, 0xF1000 + CUSTOM_MAX * TAP_STEPS * TAP_ROWS);
+/// [PLACES] of 双拼, apart as [SHUANGPIN_OWN] is.
+pub const SHUANGPIN_PLACES: Codes = Codes(0xF2200, 0xF2200 + CUSTOM_MAX * TAP_STEPS * TAP_ROWS);
+/// [TAPS] of 双拼's 14 keys, apart as [SHUANGPIN_14] is.
+pub const SHUANGPIN_TAPS: Codes = Codes(0xF3400, 0xF3400 + ALPHABET * TAP_STEPS);
+/// [TAPS_18] of 双拼.
+pub const SHUANGPIN_TAPS_18: Codes = Codes(0xF3600, 0xF3600 + ALPHABET * TAP_STEPS);
+/// [TAPS] of 双拼's nine keys' digits.
+pub const SHUANGPIN_TAPS_NINE: Codes = Codes(0xF3800, 0xF3800 + NINE_SP_KEYS * TAP_STEPS);
+// 2 to 9: 微软's ; is one letter alone
+const NINE_SP_KEYS: i32 = 8;
 
 /// `NineKeyLetters.G18_BLOCK`, `G14_BLOCK`, `NINE_SP_BLOCK`, `CUSTOM_BLOCK`: the grouped keyboards' code blocks.
 pub const G18_FIRST: i32 = 0xF8C0;
@@ -244,26 +254,31 @@ fn full_char(n: usize) -> u16 {
     if n < symbols { ZHUYIN_FIRST + n as u16 } else { ZhuyinKeys::tone_code((n - symbols + 1) as i32) }
 }
 
+/// Each block of places across a key alone, with its keyboard's first code.
+const TAPS_ACROSS: [(Codes, i32); 5] = [
+    (TAPS, G14_FIRST),
+    (TAPS_18, G18_FIRST),
+    (SHUANGPIN_TAPS, G14_FIRST),
+    (SHUANGPIN_TAPS_18, G18_FIRST),
+    (SHUANGPIN_TAPS_NINE, NINE_SP_FIRST),
+];
+
 /// `isTap`.
 pub fn is_tap(c: i32) -> bool {
-    TAPS.has(c) || TAPS_18.has(c) || PLACES.has(c)
+    PLACES.has(c) || SHUANGPIN_PLACES.has(c) || TAPS_ACROSS.iter().any(|(b, _)| b.has(c))
 }
 
 /// `untapped`: a tap's code and place.
 pub fn untapped(c: i32) -> (u16, f32) {
     let steps = (TAP_STEPS - 1) as f32;
-    if TAPS_18.has(c) {
-        let n = c - TAPS_18.0;
-        return ((G18_FIRST + n / TAP_STEPS) as u16, (n % TAP_STEPS) as f32 / steps);
+    if let Some((block, first)) = TAPS_ACROSS.into_iter().find(|(b, _)| b.has(c)) {
+        let n = c - block.0;
+        return ((first + n / TAP_STEPS) as u16, (n % TAP_STEPS) as f32 / steps);
     }
-    if PLACES.has(c) {
-        let n = c - PLACES.0;
-        let across = (n / TAP_ROWS) % TAP_STEPS;
-        let place = crate::pinyin::place(across as f32 / steps, (n % TAP_ROWS) as f32 / (TAP_ROWS - 1) as f32);
-        return ((CUSTOM_BLOCK.0 + n / (TAP_ROWS * TAP_STEPS)) as u16, place);
-    }
-    let n = c - TAPS.0;
-    ((G14_FIRST + n / TAP_STEPS) as u16, (n % TAP_STEPS) as f32 / steps)
+    let n = c - if PLACES.has(c) { PLACES.0 } else { SHUANGPIN_PLACES.0 };
+    let across = (n / TAP_ROWS) % TAP_STEPS;
+    let place = crate::pinyin::place(across as f32 / steps, (n % TAP_ROWS) as f32 / (TAP_ROWS - 1) as f32);
+    ((CUSTOM_BLOCK.0 + n / (TAP_ROWS * TAP_STEPS)) as u16, place)
 }
 
 /// `tapKey` across alone: the 14 keys' codes; Java's `roundToInt` of the clamped place.
@@ -297,24 +312,19 @@ pub fn typed_letter(c: i32, own: Option<&NineKeyLetters>) -> Option<u16> {
     }
     let internal = keyed_char(c).map_or(c, i32::from);
     // a code alone has no side: its key's first letter
-    if PLACES.has(internal) {
-        let (code, place) = untapped(internal);
-        let letters = keyboard_of_code(code as i32, own)?;
-        let group = letters.letters(code);
-        // the letter the tap went least against, the first of ties; NaN last, as Kotlin's minBy orders floats
-        return (0..group.len())
-            .min_by(|&a, &b| letters.against(code, a, place).total_cmp(&letters.against(code, b, place)))
-            .map(|i| group[i]);
-    }
-    if !TAPS.has(internal) && !TAPS_18.has(internal) {
+    if !is_tap(internal) {
         return keyboard_of_code(internal, own).and_then(|k| k.letters(internal as u16).first().copied());
     }
-    let (code, at) = untapped(c);
-    let letters = if TAPS_18.has(internal) { NineKeyLetters::g18() } else { NineKeyLetters::g14() };
+    let (code, place) = untapped(internal);
+    let letters = keyboard_of_code(i32::from(code), own)?;
     let group = letters.letters(code);
-    let first = *group.first()?;
-    // the place runs along the group's letters as sent, so these halves are its letters' own
-    Some(if letters.weighs(code) && NineKeyLetters::against_halves(0, at) > 0.0 { group[1] } else { first })
+    if !letters.is_own() && !letters.weighs(code) {
+        return group.first().copied();
+    }
+    // the letter the tap went least against, the first of ties; NaN last, as Kotlin's minBy orders floats
+    (0..group.len())
+        .min_by(|&a, &b| letters.against(code, a, place).total_cmp(&letters.against(code, b, place)))
+        .map(|i| group[i])
 }
 
 /// Whether [c] is a code of one of the built-in grouped blocks (`G14_BLOCK`, `G18_BLOCK`).
@@ -750,6 +760,26 @@ mod tests {
         }
         assert_eq!(tapped_code(tap_key(g14('b'), 0.75)), Some(g14('b')));
         assert_eq!(tapped_code(g14('b') as i32), None);
+    }
+
+    // @Uat("SP-126")
+    #[test]
+    fn shuangpins_taps_are_read_as_pinyins_of_the_same_place() {
+        for (own, pinyins) in [(SHUANGPIN_TAPS, TAPS), (SHUANGPIN_TAPS_18, TAPS_18)] {
+            assert_eq!(own.1 - own.0, pinyins.1 - pinyins.0);
+            for n in 0..own.1 - own.0 {
+                assert!(is_tap(own.0 + n));
+                assert_eq!(untapped(own.0 + n), untapped(pinyins.0 + n));
+                assert_eq!(typed_letter(own.0 + n, None), typed_letter(pinyins.0 + n, None));
+            }
+        }
+        // WXYZ, the last of the nine keys'
+        let on = |step| SHUANGPIN_TAPS_NINE.0 + 7 * TAP_STEPS + step;
+        assert_eq!(on(16) + 1, SHUANGPIN_TAPS_NINE.1);
+        assert_eq!(untapped(on(4)), ((NINE_SP_FIRST + 7) as u16, 0.25));
+        for (step, letter) in [(0, b'w'), (6, b'x'), (10, b'y'), (16, b'z')] {
+            assert_eq!(typed_letter(on(step), None), Some(letter.into()));
+        }
     }
 
     #[test]

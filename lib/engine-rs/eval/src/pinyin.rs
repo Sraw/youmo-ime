@@ -276,7 +276,9 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     if let Some(spec) = o.get("touch") {
         samples = TouchSim::parse(spec)?.convert(&samples);
         ensure!(!samples.is_empty(), "--touch: no sample of {set_path} has a key on that keyboard");
-        if let Some(keys) = engine::keys_of(scheme) {
+        let grouped = scheme.and_then(crate::typed::grouped_scheme).map(|g| g.1);
+        let places = o.on("places", true)?;
+        if let Some(keys) = engine::keys_of(scheme).or(grouped).filter(|_| places) {
             samples = with_places(samples, keys);
         }
     }

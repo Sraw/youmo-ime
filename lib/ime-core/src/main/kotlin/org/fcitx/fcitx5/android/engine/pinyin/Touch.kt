@@ -6,8 +6,8 @@ package org.fcitx.fcitx5.android.engine.pinyin
 
 import java.util.concurrent.ConcurrentHashMap
 
-/** Where a key was tapped: [dx], [dy] from its centre in key widths/heights (±0.5 its edges), its size in dp, and its neighbours [near]; each key carries its own, so any layout reads alike. */
-data class Touch(val dx: Float, val dy: Float, val widthDp: Float, val heightDp: Float, val near: List<Near> = emptyList()) {
+/** Where a key was tapped: [dx], [dy] from its centre in key widths/heights (±0.5 its edges), its size in dp, its neighbours [near], and [stacked] as [Near.stacked], of the key itself (not in [text]); each key carries its own, so any layout reads alike. */
+data class Touch(val dx: Float, val dy: Float, val widthDp: Float, val heightDp: Float, val near: List<Near> = emptyList(), val stacked: Boolean = false) {
     fun near(c: Char): Near? = near.firstOrNull { it.char == c }
 
     /** For an evaluation set's column: `dx,dy,w,h`, then `|` and per neighbour its character and `,nx,ny,nw,nh`. */

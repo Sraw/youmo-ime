@@ -7,7 +7,9 @@
 
 use super::assets::EngineAssets;
 use super::factory::{self, Parts, Seams};
-use super::keyboard::{AGAIN, CUSTOM_BLOCK, Keyboard, LOOKUP, PLACES, RECALL, SHUANGPIN_OWN, event, filter_act};
+use super::keyboard::{
+    AGAIN, CUSTOM_BLOCK, Keyboard, LOOKUP, PLACES, RECALL, SHUANGPIN_OWN, SHUANGPIN_PLACES, event, filter_act,
+};
 use super::keyboard_pair::{Boards, KeyboardPair};
 use super::learner::{Learner, OnError};
 use super::lexicon::{Additions, Lexicon};
@@ -891,7 +893,7 @@ impl EngineHost for Engines<'_> {
 
 /// `OwnKeysTurn.isCode`: a layout's own keyboard's code, or a tap of one with its place.
 pub fn is_own_keys_code(c: i32) -> bool {
-    CUSTOM_BLOCK.has(c) || PLACES.has(c) || SHUANGPIN_OWN.has(c)
+    [CUSTOM_BLOCK, PLACES, SHUANGPIN_OWN, SHUANGPIN_PLACES].iter().any(|b| b.has(c))
 }
 
 // a user's scheme's file as it is now; None for the app's own

@@ -40,7 +40,9 @@ internal fun withTouch(action: KeyAction, k: KeyHandle, typing: TypingKeys?, den
     val placed = box?.let { KeyBoxes.touch(boxes, hitBox, it.left + at * it.w, it.top + down * it.h) } ?: return action
     // placed down the stacked letters, as a tap on it is sent (GroupedKeyboard.tapped)
     val stacked = typing.stackedKeys()
-    val touch = if (stacked.isEmpty()) placed else placed.copy(near = placed.near.map { n -> if (n.char in stacked) n.copy(stacked = true) else n })
+    val touch = if (stacked.isEmpty()) placed else placed.copy(
+        near = placed.near.map { n -> if (n.char in stacked) n.copy(stacked = true) else n }, stacked = boxes[hitBox].first in stacked,
+    )
     return when (action) {
         is KeyAction.HostKeyAction -> action.copy(touch = touch)
         is KeyAction.SymAction -> action.copy(touch = touch)

@@ -18,6 +18,12 @@ export default function keysTest() {
         { chars: 'qw', boxes: [0, 0, 40, 56, 40, 0, 80, 56], hit: 1, x: 75, y: 25 } as KeyTap));
       expect(tapOn(keys, 1, 150, 50, 2, letterSends(true))?.chars).assertEqual('qw;');
     });
+    it('aStackedKeysMarkIsNoKeyOfItsOwn', 0, () => {
+      const stacked = ['a|', '', 'b'].map((send: string, i: number) => ({ send: send, left: i, top: 0, right: i + 1, bottom: 1 } as TypingKey));
+      const tap = tapOn(stacked, 2, 2, 0, 1, /^.\|?$/);
+      expect(tap?.chars).assertEqual('a|b');
+      expect(tap?.hit).assertEqual(1);
+    });
     it('theNineKeysDigitsAndNoTapOnAnother', 0, () => {
       expect(tapOn(keys, 3, 250, 50, 2, /^[2-9]$/)?.chars).assertEqual('2');
       expect(tapOn(keys, 3, 250, 50, 2, letterSends(false))).assertUndefined();

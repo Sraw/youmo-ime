@@ -168,8 +168,8 @@ fn unjudged(slot: &str, scheme: &str) -> bool {
 }
 
 /// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has the
-/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its scheme is typed on
-/// those groups; the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
+/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if every key its scheme
+/// types is on it; the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
 pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     if !layout.drawn || unjudged(im, scheme) {
         return layout.drawn && layout.family == LUAN17;
@@ -179,9 +179,7 @@ pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
         LETTERS => typed || (im::is_table(im) && layout.table_extras),
         NINE => typed && (im != im::SHUANGPIN || has_nine(scheme)),
         GROUPED | ZHUYIN | ZHUYIN_NINE if im == im::PINYIN => true,
-        GROUPED if im == im::SHUANGPIN => {
-            letters_of(layout).is_some_and(|l| l.types_shuangpin(types_semicolon(scheme)))
-        }
+        GROUPED if im == im::SHUANGPIN => letters_of(layout).is_some_and(|l| l.types_all(types_semicolon(scheme))),
         _ => false,
     }
 }

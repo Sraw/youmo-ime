@@ -139,7 +139,7 @@ fn key_with(text: &str, letters: &str) -> String {
 }
 
 #[test]
-fn a_grouped_board_of_every_letter_is_shuangpins_on_eight_keys_of_them_or_more() {
+fn a_grouped_board_of_every_letter_is_shuangpins_however_few_its_keys() {
     let k18 = own("k18");
     let q = key_with(&k18, "q");
     let we = key_with(&k18, "we");
@@ -156,9 +156,7 @@ fn a_grouped_board_of_every_letter_is_shuangpins_on_eight_keys_of_them_or_more()
         let keys: String = groups.iter().map(|g| format!("<key id=\"{g}\" label=\"{g}\" letters=\"{g}\"/>")).collect();
         check(&format!("{}<row>{keys}</row>{}", &k18[..start], &k18[end..])).ims
     };
-    let eight = ["abcd", "efgh", "ijkl", "mnop", "qrst", "uvw", "xy", "z"];
-    assert_eq!(vec!["pinyin", "shuangpin"], of(&eight));
-    assert_eq!(vec!["pinyin"], of(&["abcd", "efgh", "ijkl", "mnop", "qrst", "uvw", "xyz", ";"]), "seven of letters");
+    assert_eq!(vec!["pinyin", "shuangpin"], of(&["abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"]));
 }
 
 #[test]

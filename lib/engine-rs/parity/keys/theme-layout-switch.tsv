@@ -57,7 +57,7 @@ qwerty	engine-pinyin=l1, engine-shuangpin=l1, keyboard-us=l1, table=l1	symbols=l
 qwerty				
 qwerty	keyboard-us=l2, table=l2		q/l2:keyboard-us+table	
 nine	engine-pinyin=l0, engine-shuangpin=l6, table=l0		p/l0:engine-pinyin+table, p/l6:engine-shuangpin	
-k18				
+k18	engine-shuangpin=l5		p/l5:engine-shuangpin	
 qwerty				
 qwerty		symbols=l0	q/l0:symbols	
 qwerty				
@@ -201,7 +201,7 @@ qwerty
 qwerty				
 null				
 qwerty		symbols=l3	p/l3:symbols	
-k14		number=l2	q/l2:number	p/l1
+k14	engine-shuangpin=l0	number=l2	q/l0:engine-shuangpin, q/l2:number	p/l1
 qwerty		number=l0	q/l0:number	
 qwerty		number=l2, symbols=l1	q/l1:symbols, p/l2:number	
 k18				
@@ -220,11 +220,11 @@ nine	keyboard-us=l0		q/l0:keyboard-us
 k14		symbols=l4	p/l4:symbols	
 nine				
 qwerty	engine-pinyin=l0		p/l0:engine-pinyin	p/l5
-k14				
+k14	engine-shuangpin=l1		p/l1:engine-shuangpin	
 nine				
-qwerty	engine-pinyin=l2, keyboard-us=l7	number=l1, symbols=l4	q/l1:number, p/l2:engine-pinyin, q/l4:symbols, p/l7:keyboard-us	q/l0
+qwerty	engine-pinyin=l2, engine-shuangpin=l2, keyboard-us=l7	number=l1, symbols=l4	q/l1:number, p/l2:engine-pinyin+engine-shuangpin, q/l4:symbols, p/l7:keyboard-us	q/l0
 k14				
-qwerty				
+qwerty	engine-shuangpin=l2		p/l2:engine-shuangpin	
 qwerty				
 qwerty				
 qwerty	engine-shuangpin=l4	number=l3	q/l3:number, q/l4:engine-shuangpin	
@@ -579,10 +579,10 @@ k14	engine-pinyin=l1, keyboard-us=l1		p/l1:engine-pinyin+keyboard-us
 qwerty				
 qwerty				
 qwerty	engine-shuangpin=l0, keyboard-us=l0		p/l0:engine-shuangpin+keyboard-us	
-qwerty				
+qwerty	engine-shuangpin=l0		p/l0:engine-shuangpin	
 null	keyboard-us=l3		p/l3:keyboard-us	
 null				
-qwerty		number=l1	q/l1:number	
+qwerty	engine-shuangpin=l5	number=l1	q/l1:number, q/l5:engine-shuangpin	
 qwerty				
 qwerty	engine-pinyin=l2		q/l2:engine-pinyin	
 qwerty				
@@ -768,7 +768,7 @@ qwerty
 qwerty				
 qwerty	engine-shuangpin=l3, keyboard-us=l3	number=l1	p/l1:number, p/l3:engine-shuangpin+keyboard-us	
 qwerty				
-nine	engine-pinyin=l1		p/l1:engine-pinyin	
+nine	engine-pinyin=l1, engine-shuangpin=l0		p/l0:engine-shuangpin, p/l1:engine-pinyin	
 null				
 qwerty				
 qwerty		symbols=l0	p/l0:symbols	
@@ -776,7 +776,7 @@ qwerty	engine-shuangpin=l0, keyboard-us=l0	number=l1	q/l0:engine-shuangpin+keybo
 qwerty				
 qwerty				q/l0
 qwerty				
-qwerty		number=l3	p/l3:number	
+qwerty	engine-shuangpin=l1	number=l3	p/l1:engine-shuangpin, p/l3:number	
 qwerty				
 qwerty				
 nine		number=l5	q/l5:number	
@@ -834,7 +834,7 @@ k14	engine-pinyin=l4	number=l6, symbols=l0	p/l0:symbols, q/l4:engine-pinyin, p/l
 qwerty				
 qwerty				
 qwerty				
-qwerty	keyboard-us=l3		q/l3:keyboard-us	
+qwerty	engine-shuangpin=l2, keyboard-us=l3		q/l2:engine-shuangpin, q/l3:keyboard-us	
 qwerty				
 qwerty				
 null				
@@ -982,7 +982,7 @@ null	engine-pinyin=l3, keyboard-us=l3		q/l3:engine-pinyin+keyboard-us
 qwerty				
 nine	keyboard-us=l1, table=l1		p/l1:keyboard-us+table	
 qwerty				
-k14				p/l2
+k14	engine-shuangpin=l1		p/l1:engine-shuangpin	p/l2
 qwerty		symbols=l2	p/l2:symbols	q/l0
 qwerty		number=l3, symbols=l1	q/l1:symbols, q/l3:number	
 nine				
@@ -1216,7 +1216,7 @@ qwerty	engine-shuangpin=l1		q/l1:engine-shuangpin
 qwerty	engine-pinyin=l1, engine-shuangpin=l1, keyboard-us=l1		q/l1:engine-pinyin+engine-shuangpin+keyboard-us	
 k14	keyboard-us=l3		q/l3:keyboard-us	
 qwerty				
-qwerty				
+qwerty	engine-shuangpin=l1		p/l1:engine-shuangpin	
 qwerty				
 qwerty	keyboard-us=l0		q/l0:keyboard-us	
 qwerty				p/l3
@@ -1435,7 +1435,7 @@ qwerty
 nine				
 qwerty				
 qwerty				
-k18				
+k18	engine-shuangpin=l2		q/l2:engine-shuangpin	
 qwerty	engine-pinyin=l2, engine-shuangpin=l2, keyboard-us=l2	number=l0	q/l0:number, q/l2:engine-pinyin+engine-shuangpin+keyboard-us	
 null				
 null				
@@ -1495,7 +1495,7 @@ null
 qwerty				
 null				
 qwerty	engine-pinyin=l0, keyboard-us=l0		q/l0:engine-pinyin+keyboard-us	p/l4
-qwerty	engine-pinyin=l2	number=l6	p/l2:engine-pinyin, p/l6:number	
+qwerty	engine-pinyin=l2, engine-shuangpin=l2	number=l6	p/l2:engine-pinyin+engine-shuangpin, p/l6:number	
 qwerty				
 qwerty				
 nine	engine-pinyin=l5, engine-shuangpin=l1		p/l1:engine-shuangpin, q/l5:engine-pinyin	q/l2
@@ -1804,7 +1804,7 @@ qwerty		number=l0	p/l0:number	q/l2
 qwerty				
 qwerty	engine-shuangpin=l1		p/l1:engine-shuangpin	q/l4
 qwerty		number=l3	p/l3:number	p/l4
-qwerty				
+qwerty	engine-shuangpin=l4		q/l4:engine-shuangpin	
 qwerty		number=l5	p/l5:number	q/l4
 qwerty	engine-pinyin=l6, engine-shuangpin=l5, keyboard-us=l5		q/l5:engine-shuangpin+keyboard-us, q/l6:engine-pinyin	
 null				
@@ -2026,7 +2026,7 @@ qwerty
 qwerty		number=l0	p/l0:number	
 k18		symbols=l4	p/l4:symbols	
 qwerty	engine-shuangpin=l2, keyboard-us=l2	number=l5, symbols=l0	q/l0:symbols, p/l2:engine-shuangpin+keyboard-us, q/l5:number	p/l4
-qwerty				
+qwerty	engine-shuangpin=l0		q/l0:engine-shuangpin	
 qwerty				
 qwerty	keyboard-us=l2	symbols=l1	q/l1:symbols, q/l2:keyboard-us	
 k18				
@@ -2414,7 +2414,7 @@ qwerty
 qwerty	engine-shuangpin=l1		q/l1:engine-shuangpin	
 qwerty				
 k18	keyboard-us=l5		p/l5:keyboard-us	
-qwerty	engine-pinyin=l1, keyboard-us=l6		q/l1:engine-pinyin, p/l6:keyboard-us	p/l4
+qwerty	engine-pinyin=l1, engine-shuangpin=l1, keyboard-us=l6		q/l1:engine-pinyin+engine-shuangpin, p/l6:keyboard-us	p/l4
 qwerty	engine-pinyin=l3, keyboard-us=l3, table=l3		q/l3:engine-pinyin+keyboard-us+table	
 qwerty	engine-shuangpin=l2, keyboard-us=l2		p/l2:engine-shuangpin+keyboard-us	
 qwerty	engine-pinyin=l5, engine-shuangpin=l4, keyboard-us=l1, table=l1		p/l1:keyboard-us+table, p/l4:engine-shuangpin, p/l5:engine-pinyin	
@@ -2811,7 +2811,7 @@ null	engine-pinyin=l1		q/l1:engine-pinyin
 qwerty	table=l1		p/l1:table	
 qwerty				q/l1
 null		number=l1	p/l1:number	
-qwerty				
+qwerty	engine-shuangpin=l4		q/l4:engine-shuangpin	
 qwerty	keyboard-us=l0		q/l0:keyboard-us	
 nine		symbols=l0	p/l0:symbols	
 qwerty				
@@ -2857,7 +2857,7 @@ null
 k18				
 qwerty				
 qwerty				
-qwerty				
+qwerty	engine-shuangpin=l3		p/l3:engine-shuangpin	
 qwerty				
 qwerty		symbols=l1	p/l1:symbols	
 qwerty		number=l2, symbols=l0	q/l0:symbols, q/l2:number	

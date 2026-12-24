@@ -222,9 +222,9 @@ export class KeyboardHarness {
   }
 
   /** A finger down at the key's centre and up after [holdMs]: the key Rust's rules land it on must be [id]. */
-  tap(id: string, holdMs: number = 40): void {
+  tap(id: string, holdMs: number = 40, across: number = 0.5): void {
     const b = this.key(id).hit.bounds;
-    const x = (b.left + b.right) / 2;
+    const x = b.left + (b.right - b.left) * across;
     const y = (b.top + b.bottom) / 2;
     const fingers = present(this.acts.fingers, 'fingers');
     const heard = this.view.acts.length;

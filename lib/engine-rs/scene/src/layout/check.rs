@@ -1197,7 +1197,7 @@ pub(crate) fn groups_of(layout: &Layout, fragments: &OMap<String, Fragment>) -> 
     keys_in(&cells(layout, fragments)).filter_map(|k| k.letters.as_ref().map(|l| l.rows.join(" "))).collect()
 }
 
-// 双拼 on a grouped board of every letter and no fewer than 8 keys of them, as the engine's types_shuangpin takes it
+// 双拼 on a grouped board of every letter, as the engine's types_all takes it
 fn ims(layout: &Layout, sources: &Sources) -> Vec<String> {
     let list = |l: &[&str]| l.iter().map(|s| s.to_string()).collect();
     match layout.family.as_str() {
@@ -1205,9 +1205,8 @@ fn ims(layout: &Layout, sources: &Sources) -> Vec<String> {
         "nine" => list(&["pinyin", "shuangpin", "english"]),
         "grouped" => {
             let groups = groups_of(layout, &base_fragments(layout, sources));
-            let lettered = groups.iter().filter(|g| g.contains(|c: char| c.is_ascii_lowercase())).count();
             let whole = ('a'..='z').all(|c| groups.iter().any(|g| g.contains(c)));
-            if whole && lettered >= 8 { list(&["pinyin", "shuangpin"]) } else { list(&["pinyin"]) }
+            if whole { list(&["pinyin", "shuangpin"]) } else { list(&["pinyin"]) }
         }
         f if ZHUYIN_FAMILIES.contains(&f) => list(&["pinyin"]),
         LUAN17 => list(&["shuangpin"]),

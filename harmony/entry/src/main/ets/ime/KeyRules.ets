@@ -146,7 +146,7 @@ export function tapOn(keys: TypingKey[], pressed: number, x: number, y: number, 
   keys.forEach((k: TypingKey, i: number) => {
     if (typing.test(k.send)) {
       if (i === pressed) {
-        tap.hit = tap.chars.length;
+        tap.hit = tap.boxes.length / 4;
       }
       tap.chars += k.send;
       // in whole pixels, as the cells drawn are

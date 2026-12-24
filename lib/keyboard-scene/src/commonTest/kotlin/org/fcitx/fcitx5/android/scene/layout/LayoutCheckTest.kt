@@ -93,7 +93,7 @@ class LayoutCheckTest {
     }
 
     @Test
-    fun aGroupedBoardOfEveryLetterIsShuangpinsOnEightKeysOfThemOrMore() {
+    fun aGroupedBoardOfEveryLetterIsShuangpins() {
         val k18 = own("k18")
         val q = Regex("<key [^>]*letters=\"q\"[^>]*/>").find(k18)!!.value
         val we = Regex("<key [^>]*letters=\"we\"[^>]*/>").find(k18)!!.value

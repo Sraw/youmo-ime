@@ -277,15 +277,27 @@ object Keyboard {
     /** A grouped keyboard's tap on a two-letter key, code plus place across ([tapKey]): the 14 keys' (26 × [TAP_STEPS]); pinyin's 18 keys use [TAPS_18]. Never learned or stored, so the numbering may change. */
     val TAPS = 0xF0200 until 0xF0200 + ALPHABET * TAP_STEPS
 
-    /** As [TAPS] for pinyin's 18 keys ([pinyin18Tap]): a separate block so 双拼's 18 keys, same codes, never send one. */
+    /** As [TAPS] for pinyin's 18 keys ([pinyin18Tap]). */
     val TAPS_18 = 0xF0500 until 0xF0500 + ALPHABET * TAP_STEPS
 
-    fun pinyin18Tap(code: Char, at: Float): Int {
-        require(!at.isNaN()) { "tap $code at $at" }
-        return TAPS_18.first + groupIndex(NineKeyLetters.G18_BLOCK, code) * TAP_STEPS + (at.coerceIn(0f, 1f) * (TAP_STEPS - 1)).roundToInt()
+    /** As [TAPS] and [TAPS_18] for 双拼 ([shuangpinTap]): separate blocks, so that after a switch pinyin never reads one still on its way. */
+    val SHUANGPIN_TAPS = 0xF3400 until 0xF3400 + ALPHABET * TAP_STEPS
+    val SHUANGPIN_TAPS_18 = 0xF3600 until 0xF3600 + ALPHABET * TAP_STEPS
+    val SHUANGPIN_TAPS_NINE = 0xF3800 until 0xF3800 + 8 * TAP_STEPS
+
+    fun pinyin18Tap(code: Char, at: Float): Int = TAPS_18.first + placed(NineKeyLetters.G18_BLOCK, code, at)
+
+    /** 双拼's 14, 18 or nine keys', by [code]. */
+    fun shuangpinTap(code: Char, at: Float): Int = when (code.code) {
+        in NineKeyLetters.G18_BLOCK -> SHUANGPIN_TAPS_18.first + placed(NineKeyLetters.G18_BLOCK, code, at)
+        in NineKeyLetters.NINE_SP_BLOCK -> SHUANGPIN_TAPS_NINE.first + placed(NineKeyLetters.NINE_SP_BLOCK, code, at)
+        else -> SHUANGPIN_TAPS.first + placed(NineKeyLetters.G14_BLOCK, code, at)
     }
 
-    fun isTap(codePoint: Int): Boolean = codePoint in TAPS || codePoint in TAPS_18 || codePoint in PLACES
+    private fun placed(block: IntRange, code: Char, at: Float): Int {
+        require(!at.isNaN()) { "tap $code at $at" }
+        return groupIndex(block, code) * TAP_STEPS + (at.coerceIn(0f, 1f) * (TAP_STEPS - 1)).roundToInt()
+    }
 
     /** Places down a key [tapKey] with a y distinguishes; the middle one, 4, is the centre. */
     const val TAP_ROWS = NineKeyLetters.PLACE_ROWS
@@ -296,8 +308,24 @@ object Keyboard {
     /** A layout's own keyboard's taps, code plus place across and down ([tapKey] with a y); as [TAPS], never learned or stored. */
     val PLACES = 0xF1000 until 0xF1000 + NineKeyLetters.CUSTOM_MAX * TAP_STEPS * TAP_ROWS
 
-    /** Whether taps on [code] carry a place: the 14 keys' and a layout's own codes. */
-    fun placesTaps(code: Char): Boolean = code in FIRST_CODE..LAST_CODE || code in FIRST_CUSTOM..LAST_CUSTOM
+    /** As [PLACES] for 双拼 ([shuangpinOwnTap]): a separate block, as [SHUANGPIN_OWN] is from pinyin's codes. */
+    val SHUANGPIN_PLACES = 0xF2200 until 0xF2200 + NineKeyLetters.CUSTOM_MAX * TAP_STEPS * TAP_ROWS
+
+    // each block of places across a key alone, with its keyboard's codes
+    private val TAPS_ACROSS = listOf(
+        TAPS to NineKeyLetters.G14_BLOCK,
+        TAPS_18 to NineKeyLetters.G18_BLOCK,
+        SHUANGPIN_TAPS to NineKeyLetters.G14_BLOCK,
+        SHUANGPIN_TAPS_18 to NineKeyLetters.G18_BLOCK,
+        SHUANGPIN_TAPS_NINE to NineKeyLetters.NINE_SP_BLOCK,
+    )
+
+    fun isTap(codePoint: Int): Boolean = codePoint in PLACES || codePoint in SHUANGPIN_PLACES || TAPS_ACROSS.any { codePoint in it.first }
+
+    fun shuangpinOwnTap(code: Char, x: Float, y: Float): Int {
+        require(code in FIRST_CUSTOM..LAST_CUSTOM) { "tap $code" }
+        return SHUANGPIN_PLACES.first + tapKey(code, x, y) - PLACES.first
+    }
 
     /** A tap at ([x], [y]) on [code]'s key (0–1, left to right, top to bottom) to the nearest place: [PLACES] for a layout's own, across alone for the 14 keys. Clamped first; NaN means no place, send the code. */
     fun tapKey(code: Char, x: Float, y: Float): Int {
@@ -306,6 +334,17 @@ object Keyboard {
         val across = (x.coerceIn(0f, 1f) * (TAP_STEPS - 1)).roundToInt()
         val down = (y.coerceIn(0f, 1f) * (TAP_ROWS - 1)).roundToInt()
         return PLACES.first + ((code - FIRST_CUSTOM) * TAP_STEPS + across) * TAP_ROWS + down
+    }
+
+    /** A tap at ([x], [y]) on the key that sends [wired] alone. */
+    fun tapOn(wired: Int, x: Float, y: Float): Int {
+        val code = keyedChar(wired) ?: wired.toChar()
+        return when (wired) {
+            in PINYIN_18 -> pinyin18Tap(code, x)
+            in SHUANGPIN_OWN -> shuangpinOwnTap(code, x, y)
+            in SHUANGPIN_14, in NineKeyLetters.G18_BLOCK -> shuangpinTap(code, x)
+            else -> tapKey(code, x, y)
+        }
     }
 
     /** Null for any other. */
@@ -318,20 +357,16 @@ object Keyboard {
         return TAPS.first + (code - FIRST_CODE) * TAP_STEPS + (at.coerceIn(0f, 1f) * (TAP_STEPS - 1)).roundToInt()
     }
 
-    // a [tapKey]'s code and place: across alone (TAPS, TAPS_18), or across and down as one (NineKeyLetters.place)
+    // a [tapKey]'s code and place: across alone ([TAPS_ACROSS]), or across and down as one (NineKeyLetters.place)
     internal fun untapped(codePoint: Int): Pair<Char, Float> {
-        if (codePoint in TAPS_18) {
-            val n = codePoint - TAPS_18.first
-            return (NineKeyLetters.G18_BLOCK.first + n / TAP_STEPS).toChar() to (n % TAP_STEPS).toFloat() / (TAP_STEPS - 1)
+        TAPS_ACROSS.find { codePoint in it.first }?.let { (taps, codes) ->
+            val n = codePoint - taps.first
+            return (codes.first + n / TAP_STEPS).toChar() to (n % TAP_STEPS).toFloat() / (TAP_STEPS - 1)
         }
-        if (codePoint in PLACES) {
-            val n = codePoint - PLACES.first
-            val across = (n / TAP_ROWS) % TAP_STEPS
-            return (FIRST_CUSTOM + n / (TAP_ROWS * TAP_STEPS)) to
-                NineKeyLetters.place(across.toFloat() / (TAP_STEPS - 1), (n % TAP_ROWS).toFloat() / (TAP_ROWS - 1))
-        }
-        val n = codePoint - TAPS.first
-        return (FIRST_CODE + n / TAP_STEPS) to (n % TAP_STEPS).toFloat() / (TAP_STEPS - 1)
+        val n = codePoint - (if (codePoint in PLACES) PLACES else SHUANGPIN_PLACES).first
+        val across = (n / TAP_ROWS) % TAP_STEPS
+        return (FIRST_CUSTOM + n / (TAP_ROWS * TAP_STEPS)) to
+            NineKeyLetters.place(across.toFloat() / (TAP_STEPS - 1), (n % TAP_ROWS).toFloat() / (TAP_ROWS - 1))
     }
 
     /** The letter [codePoint] types for a temporary mode (quick phrase, Unicode) that reads only letters: a tap its half's letter, a grouped code its key's first letter, pinyin's nine-key code (and 笔画's 0) its digit; null for others. */
@@ -339,19 +374,12 @@ object Keyboard {
         if (codePoint in PINYIN_NINE || codePoint == STROKE_ZERO) return keyedChar(codePoint)
         val internal = keyedChar(codePoint)?.code ?: codePoint
         // a code alone has no side: its key's first letter
-        if (internal in PLACES) {
-            val (code, place) = untapped(internal)
-            val letters = NineKeyLetters.ofCode(code.code) ?: return null
-            val group = letters.letters(code)
-            // the letter the tap went least against, the first of ties
-            return group[group.indices.minBy { letters.against(code, it, place) }]
-        }
-        if (internal !in TAPS && internal !in TAPS_18) return NineKeyLetters.ofCode(internal)?.letters(internal.toChar())?.first()
-        val (code, at) = untapped(codePoint)
-        val letters = if (internal in TAPS_18) NineKeyLetters.G18 else NineKeyLetters.G14
+        if (!isTap(internal)) return NineKeyLetters.ofCode(internal)?.letters(internal.toChar())?.first()
+        val (code, place) = untapped(internal)
+        val letters = NineKeyLetters.ofCode(code.code) ?: return null
         val group = letters.letters(code).ifEmpty { return null }
-        // the place runs along the group's letters as sent (a stacking key sends where down it fell), so these halves
-        // are its letters' own; past the middle goes against the first letter
-        return if (letters.weighs(code) && letters.against(0, at) > 0f) group[1] else group[0]
+        if (code.code !in NineKeyLetters.CUSTOM_BLOCK && !letters.weighs(code)) return group[0]
+        // the letter the tap went least against, the first of ties
+        return group[group.indices.minBy { letters.against(code, it, place) }]
     }
 }

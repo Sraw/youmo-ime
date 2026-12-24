@@ -275,6 +275,11 @@ impl NineKeyLetters {
         shape_fits(&groups.iter().map(|g| utf16(g)).collect::<Vec<_>>())
     }
 
+    /// Whether these are a layout's own groups ([custom](Self::custom)), not the app's.
+    pub fn is_own(&self) -> bool {
+        self.codes.first() == Some(&FIRST_CUSTOM_CODE)
+    }
+
     /// Zhuyin keys with their own codes: no separator.
     pub(crate) fn zhuyin(keys: Vec<Vec<u16>>, codes: Vec<u16>) -> Self {
         Self::new(keys, codes, None)
@@ -318,6 +323,20 @@ impl NineKeyLetters {
         against_rows(index, x, if y.is_nan() { HALF } else { y }, &cells)
     }
 
+    /// How far a tap at [place] on [code], [size] dp, is from each letter's part of the key, in dp.
+    pub fn away(&self, code: u16, place: f32, (w, h): (f32, f32)) -> Vec<f32> {
+        let (x, y) = (place_x(place), place_y(place));
+        let y = if y.is_nan() { HALF } else { y };
+        let rows = self.rows_of(code);
+        // from a part [i] of [n] along a side
+        let from = |at: f32, i: usize, n: usize| max0((at * n as f32 - i as f32 - HALF).abs() - HALF) / n as f32;
+        let each = |(r, row): (usize, &Vec<u16>)| {
+            let dy = from(y, r, rows.len()) * h;
+            (0..row.len()).map(|i| (from(x, i, row.len()) * w).hypot(dy)).collect::<Vec<_>>()
+        };
+        rows.iter().enumerate().flat_map(each).collect()
+    }
+
     /// `sameKey`: whether [c] is on the key [key] stands for: a code's letters, or the group of a letter typed as
     /// itself.
     pub fn same_key(&self, key: u16, c: u16) -> bool {
@@ -332,14 +351,10 @@ impl NineKeyLetters {
         self.codes.contains(&c)
     }
 
-    /// Whether a 双拼 scheme is typed on these: every letter on a key, `;` too where it types it, and no fewer keys of
-    /// letters than the nine-key pad's eight (a syllable of two presses is hardly told on fewer).
-    pub fn types_shuangpin(&self, semicolon: bool) -> bool {
-        let lower = u16::from(b'a')..=u16::from(b'z');
-        let on = |c: u16| self.keys.iter().any(|k| k.contains(&c));
-        lower.clone().all(on)
-            && (!semicolon || on(u16::from(b';')))
-            && self.keys.iter().filter(|k| k.iter().any(|c| lower.contains(c))).count() >= 8
+    /// Whether every letter is on a key, and `;` where asked: what a 双拼 scheme types.
+    pub fn types_all(&self, semicolon: bool) -> bool {
+        let on = |c: u8| self.keys.iter().any(|k| k.contains(&u16::from(c)));
+        (b'a'..=b'z').all(on) && (!semicolon || on(b';'))
     }
 
     pub fn keys_of(&self, c: u16) -> Vec<u16> {

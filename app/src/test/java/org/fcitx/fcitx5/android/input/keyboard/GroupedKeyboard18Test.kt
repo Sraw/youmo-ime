@@ -23,23 +23,26 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** 双拼's 18 keys: a tap sends the group's code, never a letter, and no place across the key (pinyin's does). */
+/** 双拼's 18 keys: a tap sends the group's code, never a letter. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
 class GroupedKeyboard18Test {
 
     private val context = RuntimeEnvironment.getApplication()
 
-    // pinyin's 18 keys send where across the key the tap fell (Keyboard.pinyin18Tap), 双拼's the code alone
     @Test
     @Uat("PY-152")
-    fun pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone() {
-        val we = GroupedKeyboard.code(NineKeyLetters.G18.key('w'))
+    fun aTapGoesWithWhereItFellInItsInputMethodsCode() {
         val k18 = SceneLayouts.of(context, "k18")!!
         val leaning = RustSceneGroups.leaning(NineKeyLetters.G18, RustSceneGroups(k18.layout, k18.fragments))
         assertTrue("we" in leaning && "bn" in leaning && "q" !in leaning)
-        assertEquals(we, GroupedKeyboard.tapped(we, 0.1f, NineKeyLetters.G18, leaning))
-        assertEquals(we, GroupedKeyboard.tapped(we, 0.9f, NineKeyLetters.G18, leaning))
+        for ((letters, wire) in listOf<Pair<NineKeyLetters, (Char) -> Int>>(NineKeyLetters.G18 to Char::code, NineKeyLetters.G14 to Keyboard::shuangpin14Key)) {
+            val key = GroupedKeyboard.code(letters.key('b'), wire)
+            val tap = KeyAction.SymAction(KeySym(UNICODE + Keyboard.shuangpinTap(letters.key('b'), 0.9f)), KeyStates.Virtual)
+            assertEquals(tap, GroupedKeyboard.tapped(key, 0.9f, letters, setOf("bn")))
+            assertEquals(key, GroupedKeyboard.tapped(key, 0.9f, letters, emptySet()))
+            assertEquals(key, GroupedKeyboard.tapped(key, Float.NaN, letters, setOf("bn")))
+        }
         val pinyinWe = GroupedKeyboard.code(NineKeyLetters.G18.key('w'), Keyboard::pinyin18Key)
         val code = NineKeyLetters.G18.key('w')
         for (at in listOf(0f, 0.1f, 0.9f, 1f)) {

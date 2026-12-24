@@ -336,6 +336,25 @@ fn a_tap_is_weighed_only_against_the_syllables_own_presses() {
     assert_eq!(fourteen("zhongchi", &[(5, 1.0)]).offered(words()), untapped);
 }
 
+// 自然码's hao is H K, han H J: on a key of both, the end tapped says which
+// @Uat("SP-126")
+#[test]
+fn a_tap_on_shuangpins_groups_is_weighed_by_the_schemes_letters() {
+    let words = || lexicon(&[("好", -2.0, "hao"), ("汉", -3.0, "han")], &[]);
+    let own = NineKeyLetters::custom(&["qwe", "rty", "uio", "pas", "dfg", "h", "jk", "lzx", "cvb", "nm"]);
+    for (keys, middle, left) in
+        [(&own, place(0.5, 0.5), place(0.0, 0.5)), (NineKeyLetters::g14(), 0.5, 0.0), (NineKeyLetters::g18(), 0.5, 0.0)]
+    {
+        let typed = [keys.key('h' as u16), keys.key('j' as u16)];
+        let bar = |tap| {
+            let s = GroupedShuangpinSegmenter::new(scheme("ZIRANMA"), keys, &[], true);
+            only(Bar::new(s, &typed, &[(1, tap)]).offered(words()), ["hao", "han"])
+        };
+        assert_eq!(bar(middle), ["hao", "han"], "{}", keys.tag());
+        assert_eq!(bar(left), ["han", "hao"], "{}", keys.tag());
+    }
+}
+
 // üe typed ue (L UI ER): UI tapped on i's side goes against lve as against u
 #[test]
 fn a_tap_on_the_u_of_ue_is_weighed_as_on_u() {

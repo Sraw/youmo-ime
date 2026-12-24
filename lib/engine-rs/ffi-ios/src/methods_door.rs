@@ -9,6 +9,7 @@ use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode};
 use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
+use youmo_board::letter_board::marked;
 use youmo_board::letter_keys::{semicolon_key, shift_separates};
 use youmo_board::pending_input;
 use youmo_engine::runtime::im;
@@ -136,8 +137,7 @@ impl KeyTouch {
         let mut hit = None;
         let mut boxes = Vec::new();
         for (i, k) in self.keys.iter().enumerate() {
-            let mut sent = k.send.chars();
-            let (Some(char), None) = (sent.next(), sent.next()) else { continue };
+            let [(char, stacked)] = marked(&k.send)[..] else { continue };
             // `;` is drawn only where the input method types with it
             let types = if self.coded {
                 true
@@ -150,7 +150,7 @@ impl KeyTouch {
                 if i == self.hit as usize {
                     hit = Some(boxes.len());
                 }
-                boxes.push(KeyBox { char, left: k.left, top: k.top, right: k.right, bottom: k.bottom });
+                boxes.push(KeyBox { char, left: k.left, top: k.top, right: k.right, bottom: k.bottom, stacked });
             }
         }
         Some((boxes, hit?))
@@ -562,5 +562,9 @@ mod tests {
             coded: true,
         };
         assert_eq!(typing(coded), Some(("\u{F0001}\u{F0002}".into(), 1)));
+        let stacked =
+            KeyTouch { keys: ["\u{F0001}|", "\u{F0002}"].map(key).into(), hit: 0, coded: true, ..touch(0, false) };
+        let (keys, _) = stacked.typing().unwrap();
+        assert_eq!(keys.iter().map(|k| k.stacked).collect::<Vec<_>>(), [true, false]);
     }
 }
