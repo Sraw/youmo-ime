@@ -699,7 +699,7 @@ per line.
   a word, the text before the cursor or the selection (`Request::Before`): in 英 too once a word, and again after another key, a
   click or a change of mode; nothing is asked for later or waited for, not in
   a password's or private field nor in a terminal (`win/common`'s `program.rs`), and a program that took over 10 ms to tell
-  it is not asked for a minute, one that took over 100 ms never again, one run as administrator not at all. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
+  it is not asked for a minute, one that took over 100 ms not for an hour, one run as administrator not at all. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
   read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
   what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
   no window stays over one whose keys are the program's. The system's open and close switch, which

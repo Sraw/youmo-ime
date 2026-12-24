@@ -18,7 +18,7 @@ use crate::window::{Did, Window, tells_alone};
 use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
@@ -66,9 +66,11 @@ fn clicks() -> i16 {
 // (a test's machine may be slow itself)
 const SLOW: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10 });
 const SLOW_RESTS_MS: i64 = 60_000;
-// nor ever again once it took this long, as nothing ends a read before the program does
+// nor for an hour once it took this long, as nothing ends a read before the program does
 const HOLDS: Duration = Duration::from_millis(if cfg!(test) { 2_000 } else { 100 });
-static HELD: AtomicBool = AtomicBool::new(false);
+const HELD_RESTS_MS: i64 = 3_600_000;
+// until when, in the whole program
+static HELD: AtomicI64 = AtomicI64::new(0);
 
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
@@ -105,7 +107,8 @@ pub struct State {
     // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
     unheard: Cell<bool>,
     // the last key, and when
-    asked: Cell<Option<(Pressed, i64)>>,
+    // the last key, when it was pressed, and when it was last asked about
+    asked: Cell<Option<(Pressed, i64, i64)>>,
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
     was_read: Cell<bool>,
     rests: Cell<i64>,
@@ -308,13 +311,18 @@ impl State {
     // earlier message's; asked about and then given, it is one key.
     fn time_of(&self, key: Pressed) -> i64 {
         let now = now_ms() as i64;
-        let same = self.asked.get().filter(|(k, at)| *k == key && now - at < SAME_KEY_MS);
+        let same = self.asked.get().filter(|(k, _, last)| *k == key && now - last < SAME_KEY_MS);
         if same.is_none() {
             self.was_read.set(false);
         }
-        let time = same.map_or(now, |(_, at)| at);
-        self.asked.set(Some((key, time)));
+        let time = same.map_or(now, |(_, at, _)| at);
+        self.asked.set(Some((key, time, now)));
         time
+    }
+
+    // the engine may have taken longer over the question than two presses of a key are apart
+    fn was_asked(&self) {
+        self.asked.set(self.asked.get().map(|(key, at, _)| (key, at, now_ms() as i64)));
     }
 
     // Whether the text before the cursor is to be read for `key`: once, as it may begin a word.
@@ -324,7 +332,7 @@ impl State {
             && !self.terminal.get()
             // what an administrator's program holds is not for the engine, an ordinary one
             && !self.raised.get()
-            && !HELD.load(Ordering::Relaxed)
+            && now >= HELD.load(Ordering::Relaxed)
             && !self.unheard.get()
             && !(self.passing.get() && self.clicks.get() == clicks())
             && now >= self.rests.get()
@@ -659,7 +667,7 @@ impl TextService_Impl {
     // not waited for
     fn stands_before(&self, field: &Field, text: Option<Before>, took: Duration) {
         if took > HOLDS {
-            HELD.store(true, Ordering::Relaxed);
+            HELD.store(now_ms() as i64 + HELD_RESTS_MS, Ordering::Relaxed);
         } else if took > SLOW {
             self.rests.set(now_ms() as i64 + SLOW_RESTS_MS);
         }
@@ -967,7 +975,9 @@ impl TextService_Impl {
             Ok(would)
         };
         // a failure is a key not taken, which the program then has
-        Ok(guard(would).unwrap_or(false).into())
+        let would = guard(would).unwrap_or(false);
+        self.was_asked();
+        Ok(would.into())
     }
 
     fn key(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {

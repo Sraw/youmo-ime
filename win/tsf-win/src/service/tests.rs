@@ -49,6 +49,8 @@ struct Model {
     code: String,
     cursor: usize,
     english: bool,
+    // how long it takes over a question
+    thinks: Duration,
     tip: String,
     // offers words with nothing typed
     follows: bool,
@@ -199,6 +201,9 @@ impl Engine {
                 *left = left.checked_sub(1)?;
             }
             model.heard.push(e.request.clone());
+            if matches!(e.request, Request::WouldTake { .. }) {
+                std::thread::sleep(model.thinks);
+            }
             if let Some(answer) = model.answer(&e.request) {
                 end.send(&Reply { seq: e.seq, engine_us: 0, answer }.frame(), FOREVER)?;
             }
@@ -599,8 +604,8 @@ fn reads() -> u32 {
 impl Program {
     fn new() -> Program {
         scope::READS.set(0);
-        HELD.store(false, Ordering::Relaxed);
         let one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+        HELD.store(0, Ordering::Relaxed);
         let engine = Engine::start();
         let field = Rc::new(Page::default());
         // SAFETY: this test's own thread, and objects used on it alone.
@@ -864,7 +869,7 @@ fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while
 }
 
 #[test]
-fn a_program_that_held_the_user_up_to_tell_its_text_is_never_asked_again() {
+fn a_program_that_held_the_user_up_to_tell_its_text_is_not_asked_again_for_an_hour() {
     let p = Program::new();
     p.field.types("今天");
     p.field.slow.set(HOLDS);
@@ -873,6 +878,23 @@ fn a_program_that_held_the_user_up_to_tell_its_text_is_never_asked_again() {
     assert_eq!((p.engine.told_before(), p.service.rests.get()), (vec!["今天".to_owned()], 0));
     p.types("b ");
     assert_eq!((p.engine.told_before().len(), reads()), (0, 1));
+    HELD.store(now_ms() as i64, Ordering::Relaxed);
+    p.types("a ");
+    assert_eq!(reads(), 2);
+}
+
+#[test]
+fn a_key_the_engine_took_long_to_be_asked_about_is_one_key() {
+    let p = Program::new();
+    p.engine.model().thinks = Duration::from_millis(SAME_KEY_MS as u64 + 50);
+    p.types("a");
+    let of = |r: &Request| match r {
+        Request::WouldTake { key, .. } | Request::Key { key, .. } if !key.up => Some(key.time_ms),
+        _ => None,
+    };
+    let times: Vec<i64> = p.engine.model().heard.iter().filter_map(of).collect();
+    assert!(times.len() == 2 && times[0] == times[1], "{times:?}");
+    assert_eq!(reads(), 1);
 }
 
 #[test]
