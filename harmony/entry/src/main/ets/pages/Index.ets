@@ -22,6 +22,7 @@ import { OpenedFiles } from '../common/OpenedFiles';
 import { lookForPack, PACK_NAME, PackFound, packLine } from '../common/Packs';
 import { keepLayoutGestures } from '../common/LayoutGestures';
 import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { Restores } from '../common/Restores';
 import { SystemPacks } from '../common/SystemPacks';
 import { BLUE, CARD, Chevron, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
 
@@ -115,6 +116,13 @@ struct Index {
     }
     this.store = SettingsStore.of(this.context(), Writer.APP);
     this.findData();
+    // of a restore the last process did not see through: 备份与恢复 may not be opened for long
+    Restores.started.then(() => {
+      const left = Restores.tooMany();
+      if (left.length > 0) {
+        this.getUIContext().showAlertDialog({ title: '上次恢复的备份', message: left, confirm: { value: '确定', action: () => {} } });
+      }
+    });
     OpenedFiles.home = () => {
       this.openedPack();
     };
@@ -295,7 +303,8 @@ struct Index {
         message: message,
         autoCancel: false,
         primaryButton: { value: no, action: () => done(false) },
-        secondaryButton: { value: yes, action: () => done(true) }
+        secondaryButton: { value: yes, action: () => done(true) },
+        cancel: () => done(false)
       });
     });
   }

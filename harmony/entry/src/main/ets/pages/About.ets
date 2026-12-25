@@ -3,14 +3,13 @@
 import { privacyManager } from '@kit.AppGalleryKit';
 import BuildProfile from 'BuildProfile';
 import { deviceSummary } from 'libyoumo_ohos.so';
-import { appVersion } from '../common/AppVersion';
+import { appVersion, manualUrl, versionName } from '../common/AppVersion';
 import { dateText } from '../common/Dates';
 import { PrivacyEntry, privacyUrl } from '../common/PrivacyLink';
 import { openWeb } from '../common/WebLinks';
 import { DiagAsk, VOICE_PAGE } from '../common/InputMethods';
 import { CARD, Chevron, GREY, INSETS, MAX_WIDTH, PAGE, PageBar, TEXT } from '../common/Look';
 
-const HELP_URL = 'https://github.com/Sraw/youmo-ime/blob/main/docs/README.md';
 const SOURCE_URL = 'https://github.com/Sraw/youmo-ime';
 
 // a string, not the build's own text as a type
@@ -89,7 +88,7 @@ struct About {
 
           Column() {
             this.link('使用说明', '每个设置、每种输入法怎么用（在 GitHub 上，用浏览器打开）', 'about-help',
-              () => openWeb(this.getUIContext(), HELP_URL))
+              () => openWeb(this.getUIContext(), manualUrl(versionName(), BuildProfile.DEBUG)))
             this.link('隐私政策', '', 'about-privacy', () => this.openPrivacy())
             this.link('开源软件许可', '第三方库许可证', 'about-licenses',
               () => this.getUIContext().getRouter().pushUrl({ url: 'pages/Licenses' }))

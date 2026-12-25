@@ -3,7 +3,7 @@
 
 //! A word page's list (the typist's [word_rows]) for HarmonyOS, made off the calling thread.
 
-use crate::ohos::{Lent, LentFile, PACK_NAME, UserWord, failed, regions, word_kind};
+use crate::ohos::{Lent, LentFile, PACK_NAME, UserWord, close_after, failed, regions, word_kind};
 use crate::word_rows::waiting;
 use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{AsyncTask, Task};
@@ -154,12 +154,12 @@ impl Task for CutsFinding {
         let find = || {
             let opened =
                 Opener::new().open_within(pack, self.at.0, self.at.1, PACK_NAME, lent, None, 0, Duration::ZERO)?;
-            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let Some(typist) = opened else { return Err("the text pack did not open".to_string()) };
             // the sentence models are not asked
             typist.set_options("LOW", &self.options)?;
             typist.set_additions("", "", &self.rare_chars)?;
             let found = typist.same_codes(&texts.iter().map(String::as_str).collect::<Vec<_>>(), &self.ims);
-            typist.close(0)?;
+            close_after(typist);
             found
         };
         let mut found = catch_unwind(AssertUnwindSafe(find))

@@ -211,6 +211,11 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
+    pub fn take_scroll(&mut self, stored: String) {
+        self.0.take_scroll(&stored);
+    }
+
+    #[napi(catch_unwind)]
     pub fn save_scroll(&mut self) -> bool {
         self.0.save_scroll()
     }

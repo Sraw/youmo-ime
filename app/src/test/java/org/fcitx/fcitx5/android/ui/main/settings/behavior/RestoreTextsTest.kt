@@ -54,6 +54,12 @@ class RestoreTextsTest {
         ),
     )
 
+    @Test
+    fun theLayoutsLeftOutComeFirstByName() = assertRows(
+        "none" to { assertEquals("", RestoreTexts.layoutsLeft(ctx, emptyList())) },
+        "two" to { assertEquals("没有恢复的布局：我的、k18\n", RestoreTexts.layoutsLeft(ctx, listOf("我的", "k18"))) },
+    )
+
     // a theme setting's theme is told of itself
     @Test
     fun aSettingTheBackupCouldNotTakeIsTold() = assertEquals(

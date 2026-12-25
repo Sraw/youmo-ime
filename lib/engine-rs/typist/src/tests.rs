@@ -1542,6 +1542,161 @@ fn the_imported_words_a_keyboard_holds_bound_a_list_and_a_restore_but_not_the_us
 }
 
 #[test]
+fn a_restore_onto_a_phone_past_the_limit_takes_none_of_its_own_lists() {
+    let (p, dir) = (pack("over"), scratch("over-files"));
+    let list = dir.join("list");
+    let import = |t: &Typist, name: &str, lines: &str| {
+        std::fs::write(&list, lines).unwrap();
+        t.import_prepared(&list, name, Some(lines.lines().count())).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let copy = |name: &str, lists: &[(&str, &str)]| {
+        let t = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        t.put_word("你你", "ni ni", false).unwrap();
+        lists.iter().for_each(|(file, lines)| import(&t, file, lines));
+        let to = dir.join(format!("{name}.fxlb"));
+        t.export_words(&to).unwrap();
+        to
+    };
+    let (mine, theirs) = (("mine", "你泥 ni'ni 5\n泥你 ni'ni 5\n"), ("theirs", "泥泥 ni'ni 5\n"));
+    for (name, backup, dropped) in [
+        ("none", copy("none-from", &[]), 0),
+        ("some", copy("some-from", &[mine, theirs]), 1),
+        ("shared", copy("shared-from", &[mine]), 0),
+    ] {
+        let phone = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        import(&phone, mine.0, mine.1);
+        assert_eq!(phone.import_within(&backup, "", None, 1), Ok((ImportDone::Restored, dropped)), "{name}");
+        assert_eq!(files(&phone), ["mine"], "{name}");
+
+        // the same merged as an engine opens
+        let user = dir.join(format!("{name}-waiting"));
+        let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+        let mut phone = open();
+        import(&phone, mine.0, mine.1);
+        phone.close(5000).unwrap();
+        let stash = user.join("learn.restore/1");
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(&backup, stash.join("learning.fxlb")).unwrap();
+        let phone = open();
+        assert_eq!(phone.trim_restored(&user, 1), Ok(dropped), "{name}");
+        assert_eq!(files(&phone), ["mine"], "{name}");
+    }
+}
+
+#[test]
+fn a_restore_the_keyboard_merged_is_trimmed_later_but_no_list_imported_since() {
+    let (p, dir) = (pack("later"), scratch("later-files"));
+    let (list, user) = (dir.join("in"), dir.join("user"));
+    let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+    let import = |t: &Typist, name: &str, line: &str| {
+        std::fs::write(&list, line).unwrap();
+        t.import_prepared(&list, name, Some(1)).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let wait = |name: &str, bytes: &[u8]| {
+        let stash = user.join("learn.restore").join(name);
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::write(stash.join("learning.fxlb"), bytes).unwrap();
+    };
+    let other = Typist::open(&p, Some(&dir.join("other")), ZONE, NOW).unwrap();
+    import(&other, "theirs", "你泥 ni'ni 5\n");
+    other.export_words(&dir.join("copy")).unwrap();
+
+    open().close(5000).unwrap();
+    wait("1", &std::fs::read(dir.join("copy")).unwrap());
+    open().close(5000).unwrap();
+    let mut keyboard = open();
+    import(&keyboard, "since", "泥你 ni'ni 5\n");
+    keyboard.close(5000).unwrap();
+    let mut app = open();
+    assert_eq!(app.trim_restored(&user, 0), Ok(1));
+    assert_eq!(files(&app), ["since"]);
+    assert_eq!(app.trim_restored(&user, 0), Ok(0), "once");
+    app.close(5000).unwrap();
+
+    // one that does not read brings nothing, and the copy there is of the restore before it
+    wait("2", b"no backup");
+    let app = open();
+    assert_eq!(app.trim_restored(&user, 0), Ok(0));
+    assert_eq!(files(&app), ["since"]);
+}
+
+#[test]
+fn every_restore_merged_before_the_app_looks_is_trimmed_and_nothing_else() {
+    let (p, dir) = (pack("twice"), scratch("twice-files"));
+    let list = dir.join("in");
+    let import = |t: &Typist, name: &str, line: &str| {
+        std::fs::write(&list, line).unwrap();
+        t.import_prepared(&list, name, Some(1)).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let backup = |name: &str, line: &str| {
+        let t = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        import(&t, name, line);
+        t.export_words(&dir.join(format!("{name}.fxlb"))).unwrap();
+        dir.join(format!("{name}.fxlb"))
+    };
+    let (first, second) = (backup("first", "你泥 ni'ni 5\n"), backup("second", "泥泥 ni'ni 5\n"));
+    let (own, restored) = ("泥你 ni'ni 5\n", |user: &Path, name: &str, from: &Path| {
+        let stash = user.join("learn.restore").join(name);
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(from, stash.join("learning.fxlb")).unwrap();
+    });
+    let open = |user: &Path| Opener::new().open(&p, Some(user), ZONE, Duration::ZERO).unwrap().unwrap();
+
+    // merged, but not deleted: merged again once the user has imported a list
+    let user = dir.join("left");
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.close(5000).unwrap();
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    assert_eq!(t.trim_restored(&user, 0), Ok(1));
+    assert_eq!(files(&t), ["own"]);
+    t.close(5000).unwrap();
+    // and again after what it brought was taken back
+    restored(&user, "1", &first);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(1), vec!["own".to_string()]));
+
+    // two of them, the user's list between
+    let user = dir.join("two");
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.close(5000).unwrap();
+    restored(&user, "2", &second);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(2), vec!["own".to_string()]));
+
+    // left before the copy that is there was made, by a restore on the page
+    let user = dir.join("dated");
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.import_prepared(&second, "", None).unwrap();
+    t.close(5000).unwrap();
+    restored(&user, "1", &first);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(1), vec!["second".to_string(), "own".to_string()]));
+
+    // a revert, and a clear, whose ids begin anew
+    for clear in [false, true] {
+        let user = dir.join(format!("anew-{clear}"));
+        restored(&user, "1", &first);
+        let t = open(&user);
+        assert!(user.join("learn.restored").exists());
+        if clear {
+            t.clear_learned(true).map(|_| ()).unwrap()
+        } else {
+            t.revert_words().unwrap()
+        }
+        assert!(!user.join("learn.restored").exists(), "{clear}");
+    }
+}
+
+#[test]
 fn a_restore_waiting_is_merged_at_the_opening_trimmed_and_taken_back() {
     let (p, dir) = (pack("waiting"), scratch("waiting-files"));
     let (list, user) = (dir.join("in"), dir.join("user"));
@@ -1567,7 +1722,6 @@ fn a_restore_waiting_is_merged_at_the_opening_trimmed_and_taken_back() {
 
     let mut t = open();
     assert_eq!((files(&t).len(), added(&t)), (2, vec!["你你".to_string()]));
-    assert_eq!(t.trim_restored(&user, 3), Ok(0));
     assert_eq!(t.trim_restored(&user, 2), Ok(2));
     assert_eq!(files(&t), ["mine"]);
     t.close(5000).unwrap();

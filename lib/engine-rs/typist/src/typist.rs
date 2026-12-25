@@ -93,7 +93,7 @@ pub struct PackListener {
     // something learned or a list refused by the disk since the last take
     unkept: AtomicBool,
     // whose address book rides in the backups ([address_backups]); none on memory alone
-    user_dir: Option<PathBuf>,
+    pub(crate) user_dir: Option<PathBuf>,
 }
 
 impl PackListener {
@@ -715,6 +715,11 @@ impl Typist {
         typist.tell_habits(true).map_err(failed)?;
         for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
             typist.told([Ok(out)]).map_err(failed)?;
+        }
+        if let Some(dir) = user_dir
+            && let Err(e) = typist.note_restored(dir)
+        {
+            typist.listener.keep(Level::Warn, "a restore's imported words not noted", &e);
         }
         Ok(typist)
     }

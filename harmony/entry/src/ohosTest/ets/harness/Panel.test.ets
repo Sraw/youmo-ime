@@ -6,14 +6,15 @@ import { KeyEvent as InputKeyEvent } from '@kit.InputKit';
 import { util } from '@kit.ArkTS';
 import { fileIo } from '@kit.CoreFileKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
-import { petSpotSet, SceneTheme } from 'libyoumo_ohos.so';
+import { ClipCard, petSpotSet, SceneTheme } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { afterCase, harnessCase } from './Strict';
+import { afterCase, harnessCase, present } from './Strict';
 import { FxSettings, PET_SPOTS } from '../../../main/ets/common/FxSettings';
 import { HARD_WINDOW, WINDOW_OFF } from '../../../main/ets/common/HardwareSettings';
 import { barNow, CLIP_HINT, takeClipHint } from '../../../main/ets/ime/ClipWatch';
 import { HARDWARE } from '../../../main/ets/ime/Hardware';
+import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KEY_EFFECTS } from '../../../main/ets/ime/KeyEffects';
@@ -277,6 +278,54 @@ export default function panelHarnessTest() {
         expect(gone).assertTrue();
         expect(text).assertEqual('甲');
       }));
+    // @Uat("TB-448", "TB-449", "TB-450")
+    it('aClipIsThereOnceAndADeletedOneIsOfferedNoMore', 0,
+      async () => harnessCase('PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const clips = present(Typing.clips(), 'the clips');
+        const texts = (): string => clips.list(false).map((c: ClipCard) => c.shown).join();
+        const idOf = (text: string): number => present(clips.list(false).find((c: ClipCard) => c.shown === text), text).id;
+        ['甲', '乙', '丙'].forEach((t: string, i: number) => clips.add(t, 1000 + i, 60));
+        const edited = clips.setText(idOf('乙'), '甲');
+        const once = texts();
+        // the hint of another stays
+        CLIP_HINT.text = '甲';
+        CLIP_HINT.id = idOf('甲');
+        CLIP_HINT.masked = false;
+        BAR_FOLD.copied(false, barNow());
+        CLIPBOARD.remove(idOf('丙'));
+        const stays = BAR_FOLD.clipWakeAt() !== null;
+        clips.add('乙', 4000, 60);
+        CLIPBOARD.remove(null);
+        const gone = BAR_FOLD.clipWakeAt() === null;
+        const empty = texts();
+        clips.add('甲', 5000, 60);
+        Typing.undoAct();
+        const undone = texts();
+        h.close();
+        expect(edited).assertTrue();
+        expect(once).assertEqual('丙,甲');
+        expect(stays).assertTrue();
+        expect(gone).assertTrue();
+        expect(empty).assertEqual('');
+        expect(undone).assertEqual('甲,乙');
+      }));
+    // @Uat("TB-451")
+    it('selectIsLitOnlyWhileItSelects', 0, async () => harnessCase('PanelHarness/selectIsLitOnlyWhileItSelects', async () => {
+      const field = new FakeField();
+      field.insertTextSync('你好');
+      const h = await KeyboardHarness.typing(field);
+      EDITING.click('select');
+      const lit = EDITING.selecting;
+      EDITING.click('paste');
+      const pasted = EDITING.selecting;
+      EDITING.click('select');
+      const again = EDITING.selecting;
+      EDITING.click('backspace');
+      const deleted = EDITING.selecting;
+      h.close();
+      expect(`${lit} ${pasted} ${again} ${deleted}`).assertEqual('true false true false');
+    }));
     it('aClipboardHintHalfInIsNotOfferedAgain', 0,
       async () => harnessCase('PanelHarness/aClipboardHintHalfInIsNotOfferedAgain', async () => {
         const field = new HalfField();

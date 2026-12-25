@@ -867,6 +867,9 @@ export class Engine {
   exportWords(to: string): Exported;
   /** Android's 退回恢复前: the learning as it was before the last restore was merged in. */
   revertWords(): void;
+  /** Once a restore was merged as an engine opened on dir: its imported words past the keyboard's memory taken back, how
+   *  many. */
+  trimRestored(dir: string): number;
   /** Imports from, which prepareImport wrote of the file named name and said holds words (undefined: a backup). One
    *  that throws may have done part of it; importing it again does the rest. */
   importPrepared(from: string, name: string, words: number | undefined): ImportDone;
@@ -1102,15 +1105,17 @@ export interface Exported {
   empty: boolean;
 }
 
-/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in), 'unsaved' (some
- *  of it in memory alone: open another engine before importing it again), 'full' (no room with those imported before)
- *  or 'gone' (no such file). */
+/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in, dropped of its
+ *  imported words past the keyboard's memory), 'undropped' (those past it not let go), 'unsaved' (some of it in memory
+ *  alone: open another engine before importing it again), 'full' (no room with those imported before) or 'gone' (no
+ *  such file). */
 export interface ImportDone {
   outcome: string;
   imported: number;
   added: number;
   blocked: number;
   unread: number;
+  dropped: number;
 }
 
 /** A word list's layout by DictionaryFormat.Detected's names; charset empty for UTF-8. */
@@ -3151,6 +3156,8 @@ export class SwipePageDoor {
   editorAddCommand(command: string): boolean;
   /** left, right: none where the dialog does not show them. */
   saveKey(slotKey: string, up: SwipeSlotData, down: SwipeSlotData, left?: SwipeSlotData | null, right?: SwipeSlotData | null): boolean;
+  /** The scroll lists as stored now, before one is edited over them; the editor open keeps its own. */
+  takeScroll(stored: string): void;
   saveScroll(): boolean;
   resetScroll(id: string): boolean;
   scrollNewer(): boolean;

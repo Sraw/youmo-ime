@@ -79,7 +79,7 @@
   const { sameFiles } = M;
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
-  const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
+  let store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
   function toast(text, ms = 3500) {
     const t = $('toast');
@@ -913,11 +913,14 @@
     if (read.d === d && read.board === board && read.on === on) return read.said;
     clearTimeout(read.asked);
     const mine = { d, board, on, said: null, asked: 0 };
-    const measure = () => {
-      if (history.current !== d || read !== mine) return;
+    const stands = () => history.current === d && read === mine;
+    const measure = async () => {
+      if (!stands()) return;
       // its pictures are still being read
       if (!sameFiles(assets.key, d.files)) { mine.asked = setTimeout(measure, 100); return; }
-      mine.said = measureLetters(d, board) || false;
+      const said = await measureLetters(d, board, stands);
+      if (!stands()) return;
+      mine.said = said || false;
       if (tab === 'background') refreshTab();
     };
     mine.asked = setTimeout(measure, 150);
@@ -928,20 +931,22 @@
   /**
    * The lowest contrast of the words on [board] with what is under them, in each version and both ways up: the theme
    * drawn with its words and without, a word's pixels where the two differ, so that every fill, picture and veil counts.
+   * The page answers between two of them; null where it no longer [stands].
    */
-  function measureLetters(d, board) {
+  async function measureLetters(d, board, stands) {
     const themes = [d.xml, F.wordless(d.xml)].map((x) => E.readTheme(x, null, null).theme);
     if (!themes[0] || !themes[1]) return null;
     const m = measurerFor($('preview'), d.xml);
     const vs = F.variants(d.xml);
+    const now = Object.assign({}, env);
     let worst = null;
     const tell = (ratio, key, dark, landscape) => { if (!worst || ratio < worst.ratio) worst = { ratio, key, dark, landscape, of: vs.length }; };
     for (const v of vs) {
       for (const landscape of [false, true]) {
-        const e = Object.assign({}, env, { dark: v === 'dark', landscape });
+        const e = Object.assign({}, now, { dark: v === 'dark', landscape });
         const j = M.envJson(E, e);
         const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
-        const drawn = themes.map((t) => {
+        const draw = (t) => {
           const s = typeof board === 'string' ? M.layoutOf(E, d, board, () => {}) : board;
           const keys = E.buildScene(s, t, ownEnv(s, e), m.ok ? m.measurer : null);
           const bar = E.buildBar(t, j, m.ok ? m.measurer : null);
@@ -958,7 +963,13 @@
           g.translate(0, above);
           E.paint(keys.scene, g, Object.assign({}, state, at(above, keys.scene.height)));
           return { keys: keys.scene.json().keys, w: c.width, px: g.getImageData(0, 0, c.width, c.height).data };
-        });
+        };
+        const drawn = [];
+        for (const t of themes) {
+          await new Promise((r) => setTimeout(r));
+          if (!stands()) return null;
+          drawn.push(draw(t));
+        }
         if (drawn.some((x) => !x)) return null;
         const [a, b] = drawn;
         const all = [{ box: [0, 0, a.w, above] }];
@@ -1586,7 +1597,7 @@
       showProblems(problems);
     }
     const d = history.current;
-    const said = PANELS.said.tidy([...wrong, ...warned, ...fontProblems(d), ...PANELS.find((p) => p.id === 'keys').ops.imageBudget(d, L, FORMAT.limits)], d.xml);
+    const said = PANELS.said.tidy([...wrong, ...warned, ...fontProblems(d)], d.xml);
     const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);
@@ -1960,7 +1971,14 @@
     fontsLoaded = Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')])).catch(() => null);
     wire();
     await fontsLoaded;
-    let kept = store ? await M.draft(store) : null;
+    let kept = null;
+    let unread = false;
+    try {
+      kept = store && await M.firstDraft(store);
+    } catch (e) {
+      store = null; // one may be there: nothing written over it until the page is loaded again
+      unread = true;
+    }
     const restore = async (from) => {
       // a board since gone would draw nothing
       const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
@@ -2033,6 +2051,7 @@
     const first = M.fromBuiltin(E, 'material');
     set(M.doc(M.withName(first.xml, NEW_NAME)), { fresh: true });
     $('new-panel').showModal();
+    if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
   start();

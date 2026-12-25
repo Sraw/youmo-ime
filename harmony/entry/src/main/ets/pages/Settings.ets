@@ -1269,7 +1269,7 @@ struct SettingsPage {
         on: this.s.autoBackup, name: 'settings-auto-backup', put: (on: boolean) => this.put(AUTO_BACKUP, on)
       })
       if (this.store?.shared ?? true) {
-        this.link({ title: '学习备份', summary: '从备份恢复，或退回恢复前', id: 'settings-kept-backups', go: () => this.open('pages/KeptBackups') })
+        this.link({ title: '学习备份', summary: '恢复学到的词，或退回恢复前', id: 'settings-kept-backups', go: () => this.open('pages/KeptBackups') })
       }
     }
     .attributeModifier(CARD)

@@ -323,3 +323,23 @@ def ax25(d):
 
 case("AX-40", platforms="ios", needs="manual:旁白要在 iOS 真机上手工听；键的读法由 panels_door 的单测和 testToolbar 查")(lambda d: None)
 case("AX-41", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testThePanelsKeysAreNotRead；旁白在真机上听")(lambda d: None)
+
+
+@case("AX-42", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的地址后缀页")
+def ax42(d):
+    rows = lambda: [n["text"] for i in range(3) for n in [d._node(f"addresses-text-{i}")] if n]
+    d.app_page("addresses")
+    d._tap_node("addresses-email")
+    time.sleep(1)
+    was = rows()
+    check(len(was) == 3, f"后缀的行 {was}")
+    d._tap_node("addresses-up-1")
+    time.sleep(1)
+    up = rows()
+    check(up == [was[1], was[0], was[2]], f"上移前 {was}，后 {up}")
+    d._tap_node("addresses-remove-0")
+    time.sleep(1)
+    left = rows()
+    check(left[:2] == [was[0], was[2]], f"删除后 {left}")
+    # the layout does not say what a reader is told
+    return f"{was} 上移成 {up}，删成 {left}（＋、输入法和选择的读法手工听）"

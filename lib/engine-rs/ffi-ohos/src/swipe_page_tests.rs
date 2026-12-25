@@ -267,6 +267,22 @@ fn a_scroll_list_is_edited_without_an_undo_step_and_reset_all_takes_it_back_in_o
 }
 
 #[test]
+fn a_scroll_list_saved_leaves_what_the_keyboard_changed_of_the_others_meanwhile() {
+    let items = |d: &SwipeDoor, id: &str| d.scroll_rows().into_iter().find(|r| r.id == id).unwrap().items;
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    let mut keyboard = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    keyboard.open_scroll("nine");
+    keyboard.editor_drop(0, 2);
+    assert!(keyboard.save_scroll());
+    door.open_scroll("number");
+    door.editor_add("§", "");
+    door.take_scroll(&keyboard.stored().scroll);
+    assert!(door.save_scroll());
+    assert_eq!(items(&door, "nine"), items(&keyboard, "nine"));
+    assert!(items(&door, "number").iter().any(|i| i.text == "§"));
+}
+
+#[test]
 fn the_nine_keys_scroll_list_keeps_marks_as_is_and_the_number_pads_does_not() {
     let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
     door.open_scroll("nine");

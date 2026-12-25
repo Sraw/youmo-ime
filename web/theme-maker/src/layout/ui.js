@@ -27,7 +27,7 @@
   let measurer = null; // {key: its fonts, m}
   let opened = null; // a .theme opened: {name, theme, images, fonts}, its bitmaps and font faces let go when another is
   const themes = new Map(); // a built-in theme read, by id
-  const store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
+  let store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
 
   const OLD_GROUPS = (keys) => (keys ? '；' + keys + ' 个分组键显示的字改成了大写字母（旧版页面写的 {group:…} 超过两个字母，App 读不了）' : '');
 
@@ -1603,7 +1603,14 @@
       await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
     } catch (e) {
     }
-    let kept = store ? await M.draft(store) : null;
+    let kept = null;
+    let unread = false;
+    try {
+      kept = store && await M.firstDraft(store);
+    } catch (e) {
+      store = null; // one may be there: nothing written over it until the page is loaded again
+      unread = true;
+    }
     const restore = (from) => {
       env = LM.restoreEnv(from, [...E.themes()]);
       fillEnv();
@@ -1682,6 +1689,7 @@
     }
     fillEnv();
     showNew();
+    if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
   start();

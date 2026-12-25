@@ -7,7 +7,7 @@ import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, UndoOffer } from '../common/ListUndo';
 import {
-  ENGLISH, EnglishRow, englishDetail, englishFound, englishWaiting, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
+  correctsAgain, ENGLISH, EnglishRow, englishDetail, englishFound, englishWaiting, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
 } from '../common/Words';
 import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -227,7 +227,7 @@ struct EnglishWordsPage {
               PickLine({
                 text: w.text, detail: englishDetail(w), textSize: 18, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(w.text)
               }) {
-                if (w.neverCorrected) {
+                if (correctsAgain(w)) {
                   Text('恢复自动改').fontSize(14).fontColor(BLUE).onClick(() => this.ask({
                     id: 0, op: 'restore_english', kind: '', text: w.text, pinyin: '', rows: []
                   })).id(`english-restore-${i}`)
@@ -258,7 +258,7 @@ struct EnglishWordsPage {
 
       // adding while choosing what to forget would be a muddle, nor over 撤销
       if (this.s.appOk && this.s.imeOk && this.picked.size === 0 && this.gone.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => {
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加英文词').onClick(() => {
           this.word = '';
           this.adding = true;
         }).id('english-add')

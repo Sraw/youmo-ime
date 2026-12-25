@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::Path;
 use std::sync::atomic::Ordering;
-use youmo_engine::learn::backup::{backups, learn_backup};
+use youmo_engine::learn::backup::{learn_backup, restore_stash};
 use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_format::{self, AnalyseError, Analysis, Cancelled, MAX_LINE, Options};
 pub use youmo_engine::user::dictionary_format::{Detected, Order, Reason, Source};
@@ -259,14 +259,28 @@ pub struct BatchRow {
     pub left: i32,
 }
 
-/// The batches to take back so that [now] holds [max] words at most: those a restore brought before those in [had],
-/// the largest first.
-fn past(max: usize, had: &[BatchRow], mut now: Vec<BatchRow>) -> Vec<BatchRow> {
+// a batch's line in the note [Typist::trim_restored] goes by
+fn noted(b: &BatchRow) -> String {
+    format!("{} {} {}", b.id, b.day, b.file.replace('\n', " "))
+}
+
+fn read_if_there(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    match std::fs::read(path) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// The batches to take back so that [now] holds [max] words at most, the largest first: only those a restore
+/// [brought], even where that is not enough.
+fn past(max: usize, now: Vec<BatchRow>, brought: impl Fn(&BatchRow) -> bool) -> Vec<BatchRow> {
     let words = |b: &BatchRow| usize::try_from(b.left).unwrap_or(0);
     let mut left: usize = now.iter().map(words).sum();
-    let mine = |b: &BatchRow| had.iter().any(|h| (&h.file, h.day) == (&b.file, b.day));
-    now.sort_by_key(|b| (mine(b), std::cmp::Reverse(b.left)));
-    now.into_iter()
+    let mut brought: Vec<BatchRow> = now.into_iter().filter(brought).collect();
+    brought.sort_by_key(|b| std::cmp::Reverse(b.left));
+    brought
+        .into_iter()
         .take_while(|b| {
             let over = left > max;
             left = left.saturating_sub(words(b));
@@ -335,7 +349,12 @@ impl Typist {
 
     /// Android's 退回恢复前 (`BackupOp.Revert`).
     pub fn revert_words(&self) -> Result<(), String> {
-        self.backup(RsBackupOp::Revert).map(|_| ())
+        self.backup(RsBackupOp::Revert)?;
+        if let Some(dir) = &self.listener.user_dir {
+            // what it noted is gone, its ids given anew
+            let _ = std::fs::remove_file(dir.join(restore_stash::BROUGHT));
+        }
+        Ok(())
     }
 
     /// Imports [from], which [prepare] wrote of the file named [name] and said holds [words] (none for a backup). An
@@ -369,7 +388,8 @@ impl Typist {
         if !matches!(done, ImportDone::Restored | ImportDone::Unsaved) {
             return Ok((done, 0));
         }
-        let over = past(most, &had, self.import_batches()?);
+        let mine = |b: &BatchRow| had.iter().any(|h| (&h.file, h.day) == (&b.file, b.day));
+        let over = past(most, self.import_batches()?, |b| !mine(b));
         let dropped = self.kept(|t| t.purge_imports(&over))?;
         Ok(match (dropped, done) {
             (Some(n), done) => (done, n),
@@ -378,20 +398,33 @@ impl Typist {
         })
     }
 
-    /// [Typist::import_within]'s end for a restore this engine merged as it opened on [user_dir]: what the phone had
-    /// before is in the copy kept for a revert.
+    /// What this engine merged as it opened on [user_dir] brought of imports, added to the note for
+    /// [Typist::trim_restored]: the keyboard may be the one that merges, more than once before the app opens.
+    pub(crate) fn note_restored(&self, user_dir: &Path) -> Result<(), String> {
+        let brought = self.engine.brought().map_err(|e| describe(&e))?;
+        if brought.is_empty() {
+            return Ok(());
+        }
+        let note = user_dir.join(restore_stash::BROUGHT);
+        let mut lines = read_if_there(&note)?.unwrap_or_default();
+        for b in brought {
+            let row = BatchRow { id: b.id, file: b.file.lossy(), day: b.local_day, left: b.left };
+            lines.extend_from_slice(format!("{}\n", noted(&row)).as_bytes());
+        }
+        std::fs::write(note, lines).map_err(|e| e.to_string())
+    }
+
+    /// [Typist::import_within]'s end for the restores merged as engines opened on [user_dir], once. An error where the
+    /// disk refused, to be tried again.
     pub fn trim_restored(&self, user_dir: &Path, most: usize) -> Result<u64, String> {
-        let before = match std::fs::read(user_dir.join(backups::DIR).join(backups::BEFORE_RESTORE)) {
-            Ok(bytes) => learn_backup::read(&bytes).map_err(|e| e.to_string())?.state.imports.batches(),
-            Err(e) if e.kind() == ErrorKind::NotFound => Vec::new(),
-            Err(e) => return Err(e.to_string()),
-        };
-        let had: Vec<BatchRow> = before
-            .into_iter()
-            .map(|b| BatchRow { id: b.id, file: String::from_utf16_lossy(&b.file), day: b.local_day, left: b.count })
-            .collect();
-        let over = past(most, &had, self.import_batches()?);
-        self.kept(|t| t.purge_imports(&over))?.ok_or_else(|| "not all of it saved".to_string())
+        let note = user_dir.join(restore_stash::BROUGHT);
+        let Some(lines) = read_if_there(&note)? else { return Ok(0) };
+        let lines = String::from_utf8_lossy(&lines);
+        let now = self.import_batches()?;
+        let over = past(most, now, |b| lines.lines().any(|l| l == noted(b)));
+        let dropped = self.kept(|t| t.purge_imports(&over))?.ok_or("not all of it saved")?;
+        std::fs::remove_file(&note).map_err(|e| e.to_string())?;
+        Ok(dropped)
     }
 
     /// Restored, or Unsaved where the engine left the restore to be tried again: what decides that try, not the page.
@@ -492,15 +525,13 @@ mod past_tests {
     use super::*;
 
     #[test]
-    fn a_restore_past_the_keyboards_memory_leaves_out_what_it_brought_first() {
+    fn a_restore_past_the_keyboards_memory_leaves_out_only_what_it_brought() {
         let batch = |id, file: &str, left| BatchRow { id, file: file.into(), day: 1, left };
-        let had = [batch(1, "mine", 8)];
-        // a restore may number them anew
-        let now = || vec![batch(1, "small", 2), batch(2, "mine", 8), batch(3, "large", 50)];
-        let files = |max| past(max, &had, now()).into_iter().map(|b| b.file).collect::<Vec<_>>();
+        let now = || vec![batch(1, "mine", 8), batch(2, "small", 2), batch(3, "large", 50)];
+        let files = |max| past(max, now(), |b| b.file != "mine").into_iter().map(|b| b.file).collect::<Vec<_>>();
         assert_eq!(files(60), Vec::<String>::new());
         assert_eq!(files(10), ["large"]);
         assert_eq!(files(9), ["large", "small"]);
-        assert_eq!(files(7), ["large", "small", "mine"]);
+        assert_eq!(files(7), ["large", "small"], "the phone's own stays, past it alone or not");
     }
 }
