@@ -398,7 +398,7 @@ pressed 0; Up 0 421e0000,42b50000 0,0,0 0,0 0001 nan,nan,nan,nan,-1; click nan,n
 hotspot; Move 0 422d0000,42bb0000 1,0,0 1,0 0001 nan,nan,nan,nan,-1; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 41980000,430e0000 0,0,0 1,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 41740000,4305c000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-Up 0 41740000,4305c000 0,0,0 0,0 0000 3e3425ed,3f4e8ba3,3e3425ed,3f4e8ba3,0; = 1
+Up 0 41740000,4305c000 0,0,0 0,0 0000 3e3425ed,3f4e8ba3,3e3425ed,3f4e8ba3,0; click 3e3425ed,3f4e8ba3,3e3425ed,3f4e8ba3,0; = 1
 hotspot; Move 0 42818000,432f0000 1,0,0 1,0 0001 nan,nan,nan,nan,0; = 1
 goes 1; stopped 0
 pressed 0; Up 0 42818000,432f0000 0,0,0 1,0 0001 3e3425ed,3f4e8ba3,3e3425ed,3f4e8ba3,0; = 1
@@ -716,7 +716,7 @@ hotspot; Move 0 42480000,42aa8000 1,0,0 2,0 0001 nan,nan,nan,nan,-1; = 1
 hotspot; Move 0 42540000,42988000 0,0,0 2,0 0001 nan,nan,nan,nan,-1; = 1
 hotspot; pressed 0; Move 0 43060000,43228000 3,0,0 5,0 0011 nan,nan,nan,nan,-1; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42800000,433b0000 0,0,0 5,0 0001 nan,nan,nan,nan,0; = 1
-pressed 0; Up 0 42800000,433b0000 0,0,0 0,0 0001 3f17b426,3f880000,3f17b426,3f880000,0; = 1
+pressed 0; Up 0 42800000,433b0000 0,0,0 0,0 0001 3f17b426,3f880000,3f17b426,3f880000,0; click 3f17b426,3f880000,3f17b426,3f880000,0; = 1
 pressed 0; Up 0 42560000,433bc000 0,0,0 0,0 0001 3f17b426,3f880000,3f17b426,3f880000,0; = 1
 hotspot; pressed 0; Move 0 c16c0000,43812000 0,0,0 0,0 0011 nan,nan,nan,nan,0; = 1
 stopped 0
@@ -1682,7 +1682,7 @@ stopped 0
 hotspot; Move 0 c2d88000,42f40000 0,0,0 -4,1 0101 nan,nan,nan,nan,-1; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 43010000,c1000000 0,0,0 -4,1 0101 nan,nan,nan,nan,0; = 1
 -
-pressed 0; Up 0 43010000,c1000000 0,0,0 0,0 0001 3f98e38e,bd3a2e8c,3f98e38e,bd3a2e8c,0; = 1
+pressed 0; Up 0 43010000,c1000000 0,0,0 0,0 0001 3f98e38e,bd3a2e8c,3f98e38e,bd3a2e8c,0; click 3f98e38e,bd3a2e8c,3f98e38e,bd3a2e8c,0; = 1
 pressed 0; Up 0 43010000,c1000000 0,0,0 0,0 0001 3f98e38e,bd3a2e8c,3f98e38e,bd3a2e8c,0; = 1
 pressed 0; Up 0 42f78000,40200000 0,0,0 0,0 0001 3f98e38e,bd3a2e8c,3f98e38e,bd3a2e8c,0; = 1
 hotspot; pressed 0; Move 0 42e40000,412c0000 0,0,0 0,0 0011 nan,nan,nan,nan,0; = 1
@@ -1719,16 +1719,16 @@ hotspot; Move 0 42510000,42c70000 0,1,0 0,1 0101 nan,nan,nan,nan,-1; = 1
 -
 hotspot; pressed 1; buzz 0; sound; Down 0 427c0000,41800000 0,0,0 0,1 0101 nan,nan,nan,nan,32; began 0; wakeAt +100; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 40e00000,42100000 0,0,0 0,0 0001 nan,nan,nan,nan,0; began 0; wakeAt +100; = 1
-pressed 0; Up 0 40e00000,42100000 0,0,0 0,0 0001 3d84bda1,3e51745d,3d84bda1,3e51745d,0; wakeAt never; = 1
+pressed 0; Up 0 40e00000,42100000 0,0,0 0,0 0001 3d84bda1,3e51745d,3d84bda1,3e51745d,0; wakeAt never; click 3d84bda1,3e51745d,3d84bda1,3e51745d,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 420c0000,42d80000 0,0,0 0,0 0001 nan,nan,nan,nan,0; began 0; wakeAt +100; = 1
-Up 0 420c0000,42d80000 0,0,0 0,0 0000 3ea5ed09,3f1d1746,3ea5ed09,3f1d1746,0; wakeAt never; = 1
+Up 0 420c0000,42d80000 0,0,0 0,0 0000 3ea5ed09,3f1d1746,3ea5ed09,3f1d1746,0; wakeAt never; click 3ea5ed09,3f1d1746,3ea5ed09,3f1d1746,0; = 1
 -
 hotspot; Move 0 42360000,42df8000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-pressed 0; Up 0 42360000,42df8000 0,0,0 0,0 0001 3ea5ed09,3f1d1746,3ea5ed09,3f1d1746,0; = 1
+pressed 0; Up 0 42360000,42df8000 0,0,0 0,0 0001 3ea5ed09,3f1d1746,3ea5ed09,3f1d1746,0; click 3ea5ed09,3f1d1746,3ea5ed09,3f1d1746,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42aa0000,42440000 0,0,0 0,0 0001 nan,nan,nan,nan,31; began 0; wakeAt +100; = 1
-Up 0 42aa0000,42440000 0,0,0 0,0 0000 3f497b42,3e8e8ba3,3f497b42,3e8e8ba3,31; wakeAt never; = 1
+Up 0 42aa0000,42440000 0,0,0 0,0 0000 3f497b42,3e8e8ba3,3f497b42,3e8e8ba3,31; wakeAt never; click 3f497b42,3e8e8ba3,3f497b42,3e8e8ba3,31; = 1
 goes 1; stopped 0
-Up 0 42a10000,41bc0000 0,0,0 0,0 0000 3f497b42,3e8e8ba3,3f497b42,3e8e8ba3,31; = 1
+Up 0 42a10000,41bc0000 0,0,0 0,0 0000 3f497b42,3e8e8ba3,3f497b42,3e8e8ba3,31; click 3f497b42,3e8e8ba3,3f497b42,3e8e8ba3,31; = 1
 hotspot; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 40c00000,c0c00000 0,0,0 0,0 0001 nan,nan,nan,nan,1; began 0; wakeAt +100; = 1
 hotspot; = 1
@@ -3216,16 +3216,16 @@ hotspot; Move 0 424b0000,42a18000 1,3,0 1,3 0101 nan,nan,nan,nan,-1; = 1
 hotspot; Move 0 423c0000,428e0000 1,3,0 1,3 0101 nan,nan,nan,nan,-1; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42600000,0 0,0,0 1,3 0101 nan,nan,nan,nan,0; wakeAt +300; = 1
 hotspot; Move 0 42838000,c1040000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-pressed 0; Up 0 42180000,c2160000 0,0,0 0,0 0001 3f04bda1,0,3f04bda1,0,0; wakeAt never; = 1
+pressed 0; Up 0 42180000,c2160000 0,0,0 0,0 0001 3f04bda1,0,3f04bda1,0,0; wakeAt never; click 3f04bda1,0,3f04bda1,0,0; = 1
 stopped 0
-pressed 0; Up 0 42180000,c2160000 0,0,0 0,0 0001 3f04bda1,0,3f04bda1,0,0; click 3f04bda1,0,3f04bda1,0,0; = 1
+pressed 0; Up 0 42180000,c2160000 0,0,0 0,0 0001 3f04bda1,0,3f04bda1,0,0; double 3f04bda1,0,3f04bda1,0,0; = 1
 hotspot; Move 0 42420000,c1d20000 1,-1,0 1,-1 0101 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 422d0000,c17c0000 0,0,0 1,-1 0101 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 421b0000,c1d80000 0,0,0 1,-1 0101 nan,nan,nan,nan,0; = 1
 pressed 0; Up 0 42330000,c18a0000 0,0,0 1,3 0101 3f04bda1,0,3f04bda1,0,0; = 1
 hotspot; Move 0 42180000,c1340000 0,0,0 1,-1 0101 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 42240000,bfc00000 0,0,0 1,-1 0101 nan,nan,nan,nan,0; = 1
-pressed 0; Up 0 42240000,bfc00000 0,0,0 1,-1 0101 3f04bda1,0,3f04bda1,0,0; click nan,nan,3f04bda1,0,0; = 1
+pressed 0; Up 0 42240000,bfc00000 0,0,0 1,-1 0101 3f04bda1,0,3f04bda1,0,0; = 1
 hotspot; Move 0 42000000,c0f00000 1,0,0 1,0 0001 nan,nan,nan,nan,0; = 1
 Up 0 42000000,c0f00000 0,0,0 1,0 1001 nan,nan,nan,nan,0; pressed 0; = 1
 goes 1; stopped 0
@@ -3896,7 +3896,7 @@ woken never
 -
 hotspot; Move 0 42240000,42b50000 1,3,0 1,3 0101 nan,nan,nan,nan,-1; = 1
 hotspot; Move 0 42120000,42aa8000 1,3,0 1,3 0101 nan,nan,nan,nan,-1; = 1
-pressed 0; Up 0 41d00000,42970000 0,0,0 0,0 0001 nan,nan,nan,nan,-1; = 1
+pressed 0; Up 0 41d00000,42970000 0,0,0 0,0 0001 nan,nan,nan,nan,-1; click nan,nan,nan,nan,-1; = 1
 hotspot; Move 0 419a0000,42a00000 0,0,0 1,3 0101 nan,nan,nan,nan,-1; = 1
 hotspot; Move 0 41c40000,42a90000 0,0,0 1,3 0101 nan,nan,nan,nan,-1; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 41980000,432b0000 0,0,0 1,3 0101 nan,nan,nan,nan,31; wakeAt +100; = 1
@@ -4139,22 +4139,22 @@ Up 0 41cc0000,43614000 0,0,0 1,0 0000 3f838e39,3f52e8ba,3f838e39,3f52e8ba,31; = 
 hotspot; pressed 1; buzz 0; sound; Down 0 426c0000,43180000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 42880000,43204000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 426f0000,43204000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-Up 0 425d0000,4318c000 0,0,0 0,0 0000 3f0bda13,3f5d1746,3f0bda13,3f5d1746,0; = 1
+Up 0 425d0000,4318c000 0,0,0 0,0 0000 3f0bda13,3f5d1746,3f0bda13,3f5d1746,0; click 3f0bda13,3f5d1746,3f0bda13,3f5d1746,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 41880000,42240000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-Up 0 41880000,42240000 0,0,0 0,0 0000 3e212f68,3e6e8ba3,3e212f68,3e6e8ba3,0; = 1
+Up 0 41880000,42240000 0,0,0 0,0 0000 3e212f68,3e6e8ba3,3e212f68,3e6e8ba3,0; double 3e212f68,3e6e8ba3,3e212f68,3e6e8ba3,0; = 1
 hotspot; Move 0 40e80000,42120000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 click 3d897b42,3e545d17,3d897b42,3e545d17,0
 stopped 0
-Up 0 418e0000,422d0000 0,0,0 0,0 0000 3e212f68,3e6e8ba3,3e212f68,3e6e8ba3,0; = 1
+Up 0 418e0000,422d0000 0,0,0 0,0 0000 3e212f68,3e6e8ba3,3e212f68,3e6e8ba3,0; click 3e212f68,3e6e8ba3,3e212f68,3e6e8ba3,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42a00000,c1900000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 42ac0000,c1e40000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 41c80000,43200000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42a20000,43190000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42e60000,42c60000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 42ef0000,42c30000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-Up 0 43020000,42d50000 0,0,0 0,0 0000 3f838e39,3f52e8ba,3f838e39,3f52e8ba,0; = 1
+Up 0 43020000,42d50000 0,0,0 0,0 0000 3f838e39,3f52e8ba,3f838e39,3f52e8ba,0; click 3f838e39,3f52e8ba,3f838e39,3f52e8ba,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 429e0000,42700000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-pressed 0; Up 0 429e0000,42700000 0,0,0 0,0 0001 3f3b425f,3eae8ba3,3f3b425f,3eae8ba3,0; = 1
+pressed 0; Up 0 429e0000,42700000 0,0,0 0,0 0001 3f3b425f,3eae8ba3,3f3b425f,3eae8ba3,0; double 3f3b425f,3eae8ba3,3f3b425f,3eae8ba3,0; = 1
 hotspot; pressed 0; Move 0 429b0000,425e0000 2,0,0 2,0 0011 nan,nan,nan,nan,0; = 1
 -
 -
@@ -4690,17 +4690,17 @@ hotspot; pressed 1; buzz 0; sound; Down 0 42920000,43090000 0,0,0 0,0 0001 nan,n
 hotspot; Move 0 42938000,4306c000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 42908000,430d8000 3,0,0 3,0 0001 nan,nan,nan,nan,0; = 1
 woken never
-pressed 0; Up 0 42908000,430d8000 0,0,0 0,0 0001 3f2d097b,3f4745d1,3f2d097b,3f4745d1,0; = 1
+pressed 0; Up 0 42908000,430d8000 0,0,0 0,0 0001 3f2d097b,3f4745d1,3f2d097b,3f4745d1,0; click 3f2d097b,3f4745d1,3f2d097b,3f4745d1,0; = 1
 hotspot; pressed 0; Move 0 42818000,4306c000 2,0,0 2,0 0011 nan,nan,nan,nan,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42fc0000,43270000 0,0,0 2,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 4307c000,4330c000 2,0,0 5,0 0001 nan,nan,nan,nan,0; = 1
-Up 0 4307c000,4330c000 0,0,0 0,0 0000 3f955555,3f72e8ba,3f955555,3f72e8ba,0; = 1
+Up 0 4307c000,4330c000 0,0,0 0,0 0000 3f955555,3f72e8ba,3f955555,3f72e8ba,0; click 3f955555,3f72e8ba,3f955555,3f72e8ba,0; = 1
 pressed 0; Up 0 4307c000,4330c000 0,0,0 0,0 0001 3f955555,3f72e8ba,3f955555,3f72e8ba,0; = 1
 hotspot; pressed 0; Move 0 4304c000,43384000 5,0,0 5,0 0011 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 430d0000,433e4000 0,0,0 5,0 0011 nan,nan,nan,nan,0; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 c1880000,43440000 0,0,0 5,0 0001 nan,nan,nan,nan,0; = 1
 click be212f68,3f8e8ba3,be212f68,3f8e8ba3,0
-pressed 0; Up 0 c1880000,43440000 0,0,0 0,0 0001 be212f68,3f8e8ba3,be212f68,3f8e8ba3,0; = 1
+pressed 0; Up 0 c1880000,43440000 0,0,0 0,0 0001 be212f68,3f8e8ba3,be212f68,3f8e8ba3,0; click be212f68,3f8e8ba3,be212f68,3f8e8ba3,0; = 1
 hotspot; pressed 0; Move 0 c1a00000,43410000 0,0,0 0,0 0011 nan,nan,nan,nan,0; = 1
 pressed 0; Up 0 c1a00000,43410000 0,0,0 0,0 0001 be212f68,3f8e8ba3,be212f68,3f8e8ba3,0; = 1
 pressed 0; Up 0 c1a00000,43410000 0,0,0 0,0 0001 be212f68,3f8e8ba3,be212f68,3f8e8ba3,0; = 1
@@ -5202,7 +5202,7 @@ hotspot; pressed 0; Move 0 426e0000,41680000 2,0,0 2,0 0011 nan,nan,nan,nan,0; =
 hotspot; pressed 1; buzz 0; sound; Down 0 c1200000,c1880000 0,0,0 2,0 0001 nan,nan,nan,nan,0; wakeAt +300; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 40c00000,43240000 0,0,0 0,0 0001 nan,nan,nan,nan,0; wakeAt +300; = 1
 goes 0; stopped 1
-pressed 0; Up 0 40c00000,43240000 0,0,0 0,0 0001 nan,nan,nan,nan,0; wakeAt never; = 1
+pressed 0; Up 0 40c00000,43240000 0,0,0 0,0 0001 nan,nan,nan,nan,0; wakeAt never; click nan,nan,nan,nan,0; = 1
 click nan,nan,nan,nan,0
 hotspot; Move 0 c2580000,432e8000 -1,1,0 -1,1 0101 nan,nan,nan,nan,0; = 1
 -
@@ -5301,7 +5301,7 @@ click bf3d097b,be2a2e8c,bf3d097b,be2a2e8c,31
 hotspot; Move 0 c2b48000,c1e40000 -1,0,0 -3,-1 0101 nan,nan,nan,nan,31; = 1
 stopped 0
 hotspot; pressed 1; buzz 0; sound; Down 0 42700000,43190000 0,0,0 -3,-1 0101 nan,nan,nan,nan,32; wakeAt +300; = 1
-pressed 0; Up 0 42460000,43238000 0,0,0 0,0 0001 3f0e38e4,3f5e8ba3,3f0e38e4,3f5e8ba3,32; wakeAt never; = 1
+pressed 0; Up 0 42460000,43238000 0,0,0 0,0 0001 3f0e38e4,3f5e8ba3,3f0e38e4,3f5e8ba3,32; wakeAt never; click 3f0e38e4,3f5e8ba3,3f0e38e4,3f5e8ba3,32; = 1
 -
 pressed 0; Up 0 42250000,432c8000 0,0,0 0,0 0001 3f0e38e4,3f5e8ba3,3f0e38e4,3f5e8ba3,32; click 3f0e38e4,3f5e8ba3,3f0e38e4,3f5e8ba3,32; = 1
 hotspot; Move 0 42b40000,435e0000 3,9,0 3,9 0101 nan,nan,nan,nan,32; = 1
@@ -5328,7 +5328,7 @@ woken never
 hotspot; pressed 1; buzz 0; sound; Down 0 c0000000,43100000 0,0,0 10,0 0001 nan,nan,nan,nan,0; = 1
 stopped 0
 hotspot; Move 0 40980000,4316c000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
-pressed 0; Up 0 40c80000,43220000 0,0,0 0,0 0001 bc97b426,3f51745d,bc97b426,3f51745d,0; = 1
+pressed 0; Up 0 40c80000,43220000 0,0,0 0,0 0001 bc97b426,3f51745d,bc97b426,3f51745d,0; click bc97b426,3f51745d,bc97b426,3f51745d,0; = 1
 -
 stopped 0
 hotspot; Move 0 42980000,4313c000 3,1,0 3,1 0101 nan,nan,nan,nan,0; = 1
@@ -6330,7 +6330,7 @@ pressed 0; Up 0 42c20000,41600000 0,0,0 0,0 0001 nan,nan,nan,nan,1; wakeAt never
 click nan,nan,nan,nan,1
 pressed 0; Up 0 42d40000,41940000 0,0,0 0,0 0001 nan,nan,nan,nan,1; = 1
 hotspot; pressed 1; buzz 0; sound; Down 0 42040000,421c0000 0,0,0 0,0 0001 nan,nan,nan,nan,0; wakeAt +100; = 1
-pressed 0; Up 0 42040000,421c0000 0,0,0 0,0 0001 nan,nan,nan,nan,0; wakeAt never; = 1
+pressed 0; Up 0 42040000,421c0000 0,0,0 0,0 0001 nan,nan,nan,nan,0; wakeAt never; click nan,nan,nan,nan,0; = 1
 pressed 0; Up 0 42040000,421c0000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 pressed 0; Up 0 42040000,421c0000 0,0,0 0,0 0001 nan,nan,nan,nan,0; = 1
 hotspot; Move 0 420a0000,42490000 0,2,0 0,2 0101 nan,nan,nan,nan,0; = 1

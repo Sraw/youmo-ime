@@ -40,7 +40,7 @@ const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
 // the voice's own side did not start (silero, the native library): not the microphone's fault
 const NO_ENGINE = '语音模型载入失败';
-const HINT = '点这里或麦克风 结束';
+const HINT = '等字出齐，再点这里或麦克风结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
 // past the frame that takes the layer away: the power service and the data group may be slow to answer

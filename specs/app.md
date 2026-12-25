@@ -443,7 +443,8 @@ its place the down point. That far with no swipe step to type instead (or both w
 with a step reached after (`pressAgain`, `KeySwipes.bubble`), and kept while another finger is down on the key. A
 function key (and a key of no name) slid off, or pressed on its cell and lifted off it, is taken back. Function
 keys (space, backspace …) reach their own up and down slots, nothing there leaving them as they were;
-the way slid, the axis, the steps and whether a listener took the gesture (`consumed`: a swipe's text, a long press, so no tap at the lift)
+the way slid, the axis, the steps, whether it slid a step (`swipe_repeated`: space, backspace) and whether a listener took the gesture
+(`consumed`: a swipe's text, a long press), either of which leaves no tap at the lift,
 are each finger's own (`Finger` in `recognizer.rs`: two thumbs on one wide key are two taps, with the swipes across on too, and one that swipes
 leaves the other's tap); only a long press's popup takes every finger on the key, one down later too (`under_popup`), so none types under it;
 space and backspace lock a touch to one axis (`KeyGestureRecognizer.axisLock`); in a multi-line field the

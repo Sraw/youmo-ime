@@ -352,6 +352,7 @@
     <string name="skip_newer">%1$s：要更新的版本才能還原</string>
     <string name="skip_bad_item">%1$s：讀不出來或不完整，沒有還原</string>
     <string name="skip_too_many">%1$s：手機上已有 100 個，沒有還原</string>
+    <string name="restore_layouts_left">沒有還原的版面：%1$s</string>
     <string name="skip_theme_missing">%1$d 項主題設定：那個主題沒還原成，留手機上的</string>
     <string name="exception_portable_newer">這個備份來自更新的版本，請先升級應用</string>
     <string name="exception_portable_corrupt">備份不完整：什麼都沒有還原</string>
