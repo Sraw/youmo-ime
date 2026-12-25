@@ -636,13 +636,35 @@ static CAUGHT_UP: AtomicUsize = AtomicUsize::new(0);
 
 /// A process of its own that writes in place.
 fn alone(name: &str) -> Process {
+    of_its_own(name, false)
+}
+
+fn of_its_own(name: &str, written_behind: bool) -> Process {
     let dir = std::env::temp_dir().join(format!("youmo-learn-queue-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    Process::start(&dir.join("learn.log"), &Arc::new(Clock(AtomicI64::new(1_792_461_600_000))), false, false)
+    Process::start(&dir.join("learn.log"), &Arc::new(Clock(AtomicI64::new(1_792_461_600_000))), written_behind, false)
+}
+
+/// One whose disk hangs with more typed than waits, 「占满」 the last of it, and a snapshot of it all on its way.
+fn hung(name: &str) -> Process {
+    let p = of_its_own(name, true);
+    let turn = p.turn.as_ref().unwrap();
+    p.types("先打", &Text::new());
+    turn.hangs.store(true, SeqCst);
+    p.overflows();
+    p.disk.full.store(false, SeqCst);
+    p.log().catch_up();
+    p
 }
 
 impl Process {
+    fn answered(&self) {
+        let turn = self.turn.as_ref().unwrap();
+        turn.hangs.store(false, SeqCst);
+        turn.run();
+    }
+
     fn types(&self, text: &str, shown: &Text) -> i64 {
         let mut rows = rows(0);
         rows[0].words = words(text, "zhi dao");
@@ -800,6 +822,70 @@ fn what_an_undo_leaves_waiting_is_still_written_an_act_at_a_time() {
         p.log().retry();
         assert_eq!(replay(&std::fs::read(&p.path).unwrap()).pins.len(), 1, "{room} bytes more");
     }
+}
+
+// @Uat("WD-46")
+#[test]
+fn what_is_typed_while_a_snapshot_is_on_its_way_is_not_said_to_be_saved_with_it() {
+    let p = hung("since");
+    let waits = || locked(&p.turn.as_ref().unwrap().waiting).len();
+    let long = u16s(&"长".repeat(20_000));
+    let before = waits();
+    p.types("后漏", &long);
+    p.log().catch_up();
+    assert_eq!(waits(), before, "a copy of the whole for each field");
+    p.answered();
+    assert_eq!(p.has(&["占满", "后漏"]), [true, false]);
+    assert!(!p.log().saving() && p.log().unwritten() == 1);
+    p.log().catch_up();
+    p.answered();
+    assert_eq!(p.has(&["占满", "后漏"]), [true; 2]);
+    assert!(p.log().saving());
+}
+
+#[test]
+fn what_a_snapshot_on_its_way_has_is_not_taken_back_by_its_own_undo() {
+    let p = of_its_own("copied", true);
+    p.turn.as_ref().unwrap().hangs.store(true, SeqCst);
+    p.overflows();
+    let seq = p.types("后打", &u16s(&"长".repeat(20_000)));
+    p.disk.full.store(false, SeqCst);
+    p.log().catch_up();
+    assert!(!p.log().undo(seq));
+    p.answered();
+    assert!(state_of(&p.filed()) == p.state());
+}
+
+// @Uat("WD-46")
+#[test]
+fn an_engine_closed_with_more_typed_than_waits_has_it_all_written_once_the_disk_answers() {
+    let long = u16s(&"长".repeat(20_000));
+    for copied in [false, true] {
+        let p = if copied { hung("closed-after") } else { of_its_own("closed", true) };
+        p.turn.as_ref().unwrap().hangs.store(true, SeqCst);
+        if !copied {
+            p.overflows();
+            p.disk.full.store(false, SeqCst);
+        }
+        p.types("后漏", &long);
+        p.log().close();
+        p.answered();
+        assert_eq!(p.has(&["占满", "后漏"]), [true; 2], "{copied}");
+        assert!(state_of(&p.filed()) == p.state(), "{copied}");
+    }
+}
+
+// @Uat("WD-46")
+#[test]
+fn a_clear_after_a_snapshot_says_it_goes_back_no_further() {
+    let mut p = hung("cleared");
+    p.answered();
+    let copied = (p.clock.now() / MINUTE) as i32;
+    p.clock.0.fetch_add(2 * MINUTE, SeqCst);
+    p.types("后打", &Text::new());
+    assert_eq!(p.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap(), Some(copied));
+    p.answered();
+    assert_eq!(p.has(&["占满", "后打"]), [true, false]);
 }
 
 // more rounds: YOUMO_RANDOM_ROUNDS

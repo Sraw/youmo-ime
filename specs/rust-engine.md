@@ -142,12 +142,15 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   most 1 MB waits, typing's alone: past it what is typed is in the state alone (`Missed::lost`; `saving` is false), while
   what is typed once there is room again is written as ever, but for the undo of such a commit, which the file would take
   for another's. They are written by a snapshot of the whole state (`LearnLog::catch_up`) as the keyboard goes away, before an
-  act or a rewrite, and at a close; one that fails (it needs room for a second copy) is tried again after 5 minutes. The
+  act or a rewrite, and at a close, where one is made for what was typed since though another is on its way (each counts only
+  what it has, `Snapshot::caught`); one that fails (it needs room for a second copy) is tried again after 5 minutes. The
   state is copied where it is asked for, and encoded and written by the writer. It is
   cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at
   most, saying from when (`learning_cleared_from`, `RecentCleared`). Till it
   is written a rewrite but 清掉最近 fails, as it would lose them. A file with records another store wrote since it was read
-  (`RecordStore::has_others`) gets none: the snapshot would not have them. An import, an export's learned words, and what is done
+  (`RecordStore::has_others`) gets none, till the engine starts anew: the
+  snapshot would not have them. What is in the state alone is lost then, and the log says so; what is typed after is
+  written as ever. An import, an export's learned words, and what is done
   only if kept (`only_kept`) never wait: refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and
   what waits, `Opened::history`) and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then go on in
   place; past it they fail as on a disk that refuses. A rewrite that leaves the file's own bytes as they are only changes what

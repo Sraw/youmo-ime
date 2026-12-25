@@ -115,7 +115,7 @@ struct Missed {
     lost: usize,
     /// Whether what was typed last is one of them.
     left_out: bool,
-    /// Of them, those the one on its way has.
+    /// Of them, those the ones on their way have.
     caught: usize,
     /// The minute the last one was not written.
     failed: Option<i32>,
@@ -428,6 +428,8 @@ struct Snapshot {
     disk: Arc<Disk>,
     state: LearnState,
     cut: i32,
+    /// Of [Missed::lost], those it has and none before it.
+    caught: usize,
     on_error: OnError,
     written: bool,
 }
@@ -459,11 +461,11 @@ impl Drop for Snapshot {
     fn drop(&mut self) {
         let mut missed = locked(&self.disk.missed);
         if self.written {
-            missed.lost -= missed.caught;
+            missed.lost -= self.caught;
             self.disk.cut.store(self.cut, Ordering::SeqCst);
         }
         missed.failed = (!self.written).then_some(self.cut);
-        missed.caught = 0;
+        missed.caught -= self.caught;
     }
 }
 
@@ -1220,23 +1222,26 @@ impl LearnLog {
     pub fn catch_up(&mut self) {
         let failed = self.store.as_ref().and_then(|d| locked(&d.missed).failed);
         if failed.is_none_or(|at| self.stamp(false).minute.abs_diff(at) >= CATCH_UP_AGAIN) {
-            self.catch_up_behind();
+            self.catch_up_behind(false);
         }
     }
 
-    // as after a restore, no commit before is taken back, and a clear of a span starts here at the earliest
-    fn catch_up_behind(&mut self) {
+    // as after a restore, no commit before is taken back, and a clear of a span starts here at the earliest; the [last]
+    // is made though one is on its way, for what was typed since
+    fn catch_up_behind(&mut self, last: bool) {
         let Some(disk) = self.store.clone() else { return };
-        {
+        let caught = {
             let mut missed = locked(&disk.missed);
-            if missed.lost == 0 || missed.caught > 0 {
+            let caught = missed.lost - missed.caught;
+            if caught == 0 || missed.caught > 0 && !last {
                 return;
             }
             missed.caught = missed.lost;
-        }
+            caught
+        };
         self.rewritten();
         let (cut, on_error) = (self.stamp(false).minute, self.on_error.clone());
-        let snapshot = Snapshot { disk, state: self.state.clone(), cut, on_error, written: false };
+        let snapshot = Snapshot { disk, state: self.state.clone(), cut, caught, on_error, written: false };
         self.in_turn(move || snapshot.write());
     }
 
@@ -1402,7 +1407,7 @@ impl LearnLog {
         if how != Rewrite::Forgetting {
             // one on its way first
             if self.lost() && self.settle(SETTLE) {
-                self.catch_up_behind();
+                self.catch_up_behind(false);
             }
         }
         let bytes = match self.at_rest()? {
@@ -1505,7 +1510,7 @@ impl LearnLog {
     /// Closed here, or, while something is still to be written, on the writer's thread after it: its owner waits for
     /// that.
     pub fn close(&mut self) {
-        self.catch_up_behind();
+        self.catch_up_behind(true);
         let Some(d) = self.store.take() else { return };
         let rests = self.settle(Duration::ZERO) && d.unwritten() == 0;
         let work = move || {
