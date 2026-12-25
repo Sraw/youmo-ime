@@ -73,6 +73,10 @@ extension KeyboardViewController: GestureField {
         case let .method(im):
             choose(im)
             lettersForSwitch()
+        case .spaceHeld("Enumerate"): keyTapped("lang", nil)
+        case .spaceHeld("ToggleActivate"): switchMethod { Typing.shared.switchFirst() }
+        case .spaceHeld("ShowPicker"): showPicker()
+        case .spaceHeld: break
         case let .stroke(s): stroke(s)
         case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):

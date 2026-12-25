@@ -158,10 +158,9 @@ export function busyText(p: BackupPending): string {
   return p.reason === 'NoRoom' ? '上次恢复还没做完：存储空间不够。腾出一些空间后，点「接着做上次恢复」。' : '上次恢复还没做完。点「接着做上次恢复」再试一次。';
 }
 
-// the bar's button and the space's long presses Android alone has, by the names of its settings
+// the bar's button Android alone has, by the name of its settings
 const ANDROIDS: Record<string, string> = {
-  'key_settings': '按键设置按钮', 'space:Enumerate': '长按空格轮换输入法', 'space:ToggleActivate': '长按空格在两个输入法之间切换',
-  'space:ShowPicker': '长按空格选输入法'
+  'key_settings': '按键设置按钮'
 };
 
 // [dropped] of a restore's imported words let go for the keyboard's memory; undefined: they could not be

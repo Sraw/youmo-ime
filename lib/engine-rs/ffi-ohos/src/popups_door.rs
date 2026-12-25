@@ -2,6 +2,7 @@
 
 use napi_derive_ohos::napi;
 use youmo_board::auto_caps::{AutoCaps, Caps};
+use youmo_board::hold::SpaceHold;
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
@@ -181,6 +182,12 @@ pub struct MethodMenu {
     pub methods: Vec<String>,
     pub start: i32,
     pub current: Option<i32>,
+}
+
+/// What holding the space does now, of `space_long_press_behavior` as stored; null where the hold is not taken.
+#[napi(catch_unwind)]
+pub fn space_held(stored: String, talks: bool) -> Option<String> {
+    SpaceHold::of(&stored).taken(talks).map(|h| h.key().into())
 }
 
 /// 选输入法's cells, at most `fit` with 更多… after them, the finger on `toward` (where 🌐 goes now).

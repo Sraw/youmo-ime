@@ -472,6 +472,7 @@ shortcut_trad_simp	切简繁	Traditional / Simplified
 shortcut_undo	撤销	Undo
 shortcut_voice	语音输入	Voice input
 show_candidates_window	显示候选窗口	Show candidates window
+show_lang_switch_key	显示语言切换键	Show language switch key
 shuangpin_keyboard	键盘	Keyboard
 shuangpin_keyboard_summary	屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。	The on-screen keyboard Shuangpin is typed on. Microsoft has no 14 keys. On the 9 keys many syllables share keys, so expect to pick more often. A hardware keyboard still types on the full layout.
 shuangpin_luan17	乱序17	Luan 17
@@ -482,6 +483,11 @@ shuangpin_shoudao	首道	Shoudao
 shuangpin_xiaohe	小鹤	Xiaohe
 shuangpin_ziranma	自然码	Ziranma
 source_code	源代码	Source code
+space_behavior_activate	在当前输入法和第一个输入法之间切换	Toggle input method activate state
+space_behavior_enumerate	轮换输入法	Enumerate input methods
+space_behavior_none	无	None
+space_behavior_picker	显示输入法选择对话框	Show input method picker dialog
+space_long_press_behavior	长按空格	Long press on space
 space_swipe_move_cursor	滑动空格移动光标	Swipe space to move the cursor
 split_dock	分体时其他面板	Other panels when split
 split_dock_full	铺满	Full width
@@ -556,6 +562,7 @@ voice_end_mark_drop	都不加	Never
 voice_end_mark_keep	照说的保留（单行框仍不加）	As spoken (one-line fields still none)
 voice_engine	语音包	Voice pack
 voice_how_to_talk	怎么开始说话	How to start talking
+voice_input	语音输入	Voice input
 voice_marks_as_spaces	标点换成空格	Punctuation as spaces
 voice_marks_as_spaces_summary	逗号、句号、问号这些都换成一个空格，句末不加标点	Commas, full stops, question marks and the like become one space; nothing at the end
 voice_pause_playback	说话时暂停播放	Pause playback while talking

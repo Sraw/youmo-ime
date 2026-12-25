@@ -469,7 +469,26 @@ its way back the method other fields are on (none told yet where the process sta
 🌐, the menu, the picker and the hardware keys, whose own memory is not told either. The choice goes on through a restart of
 the same field (`PasswordField.goesOn`: emptied by its app it is the same one, but where a view may hold several, as Compose, Flutter and web pages do) and a screen made anew within 2 s of a configuration change (`passwordKept`):
 `CapabilityFlag.SameField` with the flags (host.md). iOS and HarmonyOS reach the same through typist's
-`InputMethods::switch_quick`. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
+`InputMethods::switch_quick`. 长按空格 (`space_long_press_behavior`) and 显示语言切换键 (`show_lang_switch_key`) are Android's settings on all
+three, by the same names, order and defaults (语音输入, on). What a held space does is the board crate's `hold::SpaceHold`
+(`taken`: none where nothing would happen, so the hold is still a tap): a value no version here knows is 语音输入, and 语音输入
+where nothing can be said (no pack, a password, an iPhone, whose keyboard has no microphone) is a plain space, the stored
+value kept for the phone it came from. The iPhone's page offers the other four. 在当前输入法和第一个输入法之间切换 is typist's
+`InputMethods::switch_first`; Android's host does its own (`toggleIme`). The shells only ask and do: HarmonyOS
+`KeyboardActs.spaceHeld` (doors `spaceHeld`, `switchFirst`), the iPhone `SceneTouches` (`spaceHeld`, `Typing.switchFirst`).
+The microphone on the space is the scene's `holdVoice`, true only where the hold would talk. 🌐 off is the scene's
+`langKey` false: the layouts mark the key `when="lang-key"` and the row's flexible keys take its room, a user's layout made
+from them alike; a key a user's layout holds without the condition stays. The iPhone keeps 🌐 whatever is set where the
+system draws no switch key of its own (`needsInputModeSwitchKey`, `SceneView.needsLangKey`): without it there would be no
+way off the keyboard. Elsewhere the ways that remain are the toolbar's 🌐, 长按空格, the swipes and the app's 输入法 page;
+nothing forces one, as on Android. 选择输入法 lists the other apps' keyboards under a line on Android
+(`InputMethodPickerDialog`) and HarmonyOS (`ime/OtherKeyboards.ets`: the system's default and those turned on, ours
+left out), with 系统输入法设置 at its foot (`common/SystemKeyboards.ets`, the app's page of steps opens the same); an iPhone
+app cannot list or choose them, so its foot is the system's own list. HarmonyOS shows 没有输入法可供切换 only for a switch with
+nowhere to go, never for a hold. Change a choice: `hold.rs`, `SpaceLongPressBehavior`, `common/Settings.ets` `SPACE_HOLDS`,
+`PageTexts.swift`, `search/rows.rs`, platforms.tsv. Tests: `hold::tests`, typist `methods::tests`, `KeyboardActs.test.ets`,
+`Boards.test.ets`, `BoardsHarnessTests`, `SpaceLongPressNextImTest`.
+滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
 backspace's selection gets from `KeyGestureRecognizer`) go to `CommonKeyActionListener`'s
 `SwipeSelection` (the board crate's, through `RustSwipeSelection`), which begins after what is typed is committed (`afterPendingInput`) and

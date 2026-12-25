@@ -2346,6 +2346,13 @@ export class Typing {
     return next;
   }
 
+  /** 长按空格's 在当前输入法和第一个输入法之间切换: nothing with no other. */
+  static switchFirst(): void {
+    if (Typing.methods.switchFirst()) {
+      Typing.switchMethod();
+    }
+  }
+
   /** 中英切换; with nothing to go to, that is said. */
   static switchLanguage(): void {
     const english = Typing.english();

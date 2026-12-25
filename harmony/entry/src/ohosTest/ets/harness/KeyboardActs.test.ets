@@ -4,6 +4,12 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_KEYS, PAGE_WIDTH } from './PageKeys';
 import { KeyboardStyle, STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { preferences } from '@kit.ArkData';
+import { FakeField } from './FakeField';
+import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
+import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { VOICE } from '../../../main/ets/ime/Voice';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 
 // the screen at [vp], width and height
@@ -27,8 +33,87 @@ function boxes(h: KeyboardHarness): string[] {
   });
 }
 
+// typing, 长按空格 set to [behavior], with [methods] added
+async function heldSpace(field: FakeField, behavior: string, methods: string[]): Promise<KeyboardHarness> {
+  return KeyboardHarness.typing(field, new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, behavior],
+    [ENABLED_METHODS, JSON.stringify(methods)]]));
+}
+
 export default function keyboardActsTest() {
   describe('KeyboardActs', () => {
+    // @Uat("ST-17")
+    it('aHeldSpaceGoesToTheNextInputMethod', 0, async () => harnessCase('KeyboardActs/aHeldSpaceGoesToTheNextInputMethod', async () => {
+      const field = new FakeField();
+      const h = await heldSpace(field, 'Enumerate', [PINYIN, ENGLISH]);
+      h.hold('space', 1000);
+      const next = Typing.shown.im;
+      h.close();
+      const alone = await heldSpace(field, 'Enumerate', [ENGLISH]);
+      alone.hold('space', 1000);
+      const said = `${alone.view.picker.join()} ${alone.view.pickerAdds} ${Typing.shown.im}`;
+      alone.close();
+      expect(next).assertEqual(ENGLISH);
+      expect(said).assertEqual(`${ENGLISH} true ${ENGLISH}`);
+      expect(field.text).assertEqual('');
+    }));
+    // @Uat("ST-660")
+    it('aHeldSpaceTakesTurnsWithTheFirst', 0, async () => harnessCase('KeyboardActs/aHeldSpaceTakesTurnsWithTheFirst', async () => {
+      const field = new FakeField();
+      const h = await heldSpace(field, 'ToggleActivate', [PINYIN, ENGLISH, WUBI]);
+      Typing.chooseMethod(WUBI);
+      h.settle();
+      const seen: string[] = [];
+      for (let i = 0; i < 3; i++) {
+        h.hold('space', 1000);
+        seen.push(Typing.shown.im);
+      }
+      h.close();
+      const alone = await heldSpace(field, 'ToggleActivate', [PINYIN]);
+      alone.hold('space', 1000);
+      const rows = alone.view.picker.length;
+      alone.close();
+      expect(seen.join()).assertEqual([PINYIN, WUBI, PINYIN].join());
+      expect(rows).assertEqual(0);
+      expect(field.text).assertEqual('');
+    }));
+    // @Uat("ST-661")
+    it('aHeldSpaceShowsThePicker', 0, async () => harnessCase('KeyboardActs/aHeldSpaceShowsThePicker', async () => {
+      const field = new FakeField();
+      const h = await heldSpace(field, 'ShowPicker', [PINYIN, ENGLISH]);
+      h.hold('space', 1000);
+      const said = `${h.view.picker.join()} ${h.view.pickerAdds} ${Typing.shown.im}`;
+      h.close();
+      expect(said).assertEqual(`${PINYIN},${ENGLISH} false ${PINYIN}`);
+      expect(field.text).assertEqual('');
+    }));
+    // SpaceLongPressBehavior.talks: the microphone on the space where a hold talks, and nowhere else
+    // @Uat("ST-662")
+    it('theSpaceShowsItsMicrophoneWhereAHoldTalks', 0, async () => harnessCase('KeyboardActs/theSpaceShowsItsMicrophoneWhereAHoldTalks',
+      async () => {
+        const drawn: number[] = [];
+        for (const c of [['None', 'ready'], ['Voice', 'ready'], ['Voice', ''], ['Enumerate', 'ready']]) {
+          const h = await heldSpace(new FakeField(), c[0], [PINYIN, ENGLISH]);
+          VOICE.ready = c[1] === 'ready';
+          h.acts.rebuild();
+          drawn.push(h.key('space').ops(false).length);
+          VOICE.ready = false;
+          h.close();
+        }
+        expect(drawn[1] > drawn[0]).assertTrue();
+        expect(`${drawn[2]} ${drawn[3]}`).assertEqual(`${drawn[0]} ${drawn[0]}`);
+      }));
+    // 选择输入法 by 🌐's hold is the list with one input method too: the other apps' keyboards are under it
+    // @Uat("KB-145")
+    it('theGlobesHoldIsTheListNotThePrompt', 0, async () => harnessCase('KeyboardActs/theGlobesHoldIsTheListNotThePrompt', async () => {
+      const h = await heldSpace(new FakeField(), 'None', [PINYIN]);
+      h.hold('lang', 1000);
+      const held = `${h.view.picker.join()} ${h.view.pickerAdds}`;
+      h.acts.command('choose_input_method');
+      const more = `${h.view.picker.join()} ${h.view.pickerAdds}`;
+      h.close();
+      expect(held).assertEqual(`${PINYIN} false`);
+      expect(more).assertEqual(held);
+    }));
     // the keys built with no page are those the keyboard's page built on the emulator, box for box
     it('sceneIsThePages', 0, async () => harnessCase('KeyboardActs/sceneIsThePages', () => {
       const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);

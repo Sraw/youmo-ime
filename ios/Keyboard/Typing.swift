@@ -335,6 +335,18 @@ final class Typing {
         return moved
     }
 
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    func switchFirst() -> Bool {
+        if password {
+            password = false
+            // English shown there over a Chinese one: back to that
+            guard english else { return true }
+        }
+        let moved = methods.switchFirst()
+        keepPrevious()
+        return moved
+    }
+
     /// The command's switch to an input method: whether it is in the user's list; nil for another command.
     func switchNamed(_ command: String) -> Bool? {
         let added = methods.switchNamed(name: command)

@@ -143,8 +143,10 @@ class PageRecord implements ActsView {
   drawPops: () => void = () => {};
   clearPop: () => void = () => {};
   trail: (line: number[]) => void = () => {};
-  pick: (rows: string[]) => void = (rows: string[]) => {
+  pickerAdds: boolean = false;
+  pick: (rows: string[], adds: boolean) => void = (rows: string[], adds: boolean) => {
     this.picker = rows;
+    this.pickerAdds = adds;
   };
   openSymbols: () => void = () => {};
   barHeight: () => number = () => 0;

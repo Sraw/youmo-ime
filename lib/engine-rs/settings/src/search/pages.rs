@@ -48,8 +48,6 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
         &[
             "app_language",
             "intro_never",
-            "show_lang_switch_key",
-            "space_long_press_behavior",
             "split_dock",
             "show_candidates_window",
             "hardware_switch_shortcuts",
@@ -60,16 +58,7 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
             "PageSize",
         ],
     ),
-    (
-        "ohos",
-        &[
-            "app_language",
-            "intro_never",
-            "show_lang_switch_key",
-            "learning.voice_ask_remember",
-            "clipboard_mask_sensitive",
-        ],
-    ),
+    ("ohos", &["app_language", "intro_never", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
 ];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
@@ -238,7 +227,7 @@ const KEYS: Page = page(
             "section_long_press_swipe",
             &["keyboard_long_press_delay_level", "swipe_ways", "swipe_mark_places", "swipe_guard_typing"],
         ),
-        section("section_space", &["space_swipe_move_cursor"]),
+        section("section_space", &["space_long_press_behavior", "space_swipe_move_cursor", "show_lang_switch_key"]),
     ],
 );
 /// 按键字符和快捷键: the commands' results lead here.
@@ -471,6 +460,7 @@ pub const IOS: Platform = Platform {
         // no navigation bar's room under an iPhone's keyboard to give back
         ("keyboard_bottom_padding_level", "flush"),
         ("code_row_style", "InField"),
+        ("space_long_press_behavior", "Voice"),
         ("keyboard_style_portrait_list", "1"),
         ("keyboard_style_portrait_list", "2"),
         ("keyboard_style_landscape_list", "1"),

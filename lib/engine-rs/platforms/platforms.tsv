@@ -9,9 +9,6 @@
 ohos	缺口	P5	没选中时复制、剪切什么也不做；安卓对整个框做，空框说「没有内容可以复制」；复制完也不提示、不收选中
 ohos	缺口	P6	没有「回车键直接发送」
 ohos	缺口	P7	应用在同一个框里重启输入时，按着的键和墨迹被清掉
-ohos	缺口	P8	长按 🌐、「更多…」换不到别的应用的键盘；框下没有「系统输入法设置」
-ohos	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
-ohos	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
 ohos	缺口	P17	五笔「全部字根」在紧凑高度时照样画字根，安卓换成键名
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ohos	缺口	P32	「编辑菜单」放在滑动列、宠物、两指手势里点了没反应
@@ -83,8 +80,6 @@ ohos	设置	learning.voice_ask_remember	缺 P81
 ohos	设置	learning.voice_ask_shown	缺 P81
 ohos	设置	learning.voice_ask_taken	缺 P81
 ohos	设置	learning.voice_ask_hint_shown	缺 P81
-ohos	设置	show_lang_switch_key	缺 P10
-ohos	设置	space_long_press_behavior	部分 Enumerate,ToggleActivate,ShowPicker P9
 ohos	设置	theme_layouts_unseen	缺 P105
 ohos	设置	zhuyin_traditional_told	缺 P33
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
@@ -98,8 +93,6 @@ ios	缺口	P1	打着拼音回桌面、切应用再回来，拼音没了
 ios	缺口	P2	打着字在 26 键和九键之间换，字母直接进输入框
 ios	缺口	P3	打着拼音滑「收起键盘」「选择键盘」，拼音没了；安卓先上屏首选
 ios	缺口	P4	锁住的数字键盘经过控制中心可能解开（没见过真的发生）
-ios	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
-ios	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
 ios	缺口	P17	五笔「全部字根」在紧凑高度时照样画字根，安卓换成键名
 ios	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ios	缺口	P23	14 键、18 键、双拼九键上不能画笔画、声调
@@ -181,6 +174,7 @@ ios	设置	keyboard_button_y	只带着
 ios	设置	clipboard_clear_urls	缺 P86
 ios	设置	clipboard_mask_sensitive	缺 P85
 ios	设置	clipboard_suggestion	缺 P84
+ios	设置	space_long_press_behavior	部分 Voice 做不到 键盘扩展用不了麦克风
 ios	设置	code_row_style	部分 InField 做不到 网页清空输入框后会丢字（模拟器上实测）
 ios	设置	pinyin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	shuangpin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
@@ -210,8 +204,6 @@ ios	设置	voice_marks_as_spaces	做不到 键盘扩展用不了麦克风，没�
 ios	设置	voice_pause_playback	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_sensitivity	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_unit_symbols	做不到 键盘扩展用不了麦克风，没有语音输入
-ios	设置	show_lang_switch_key	缺 P10
-ios	设置	space_long_press_behavior	缺 P9
 ios	设置	keyboard_height_percent_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_height_percent"
 ios	设置	keyboard_side_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_side_padding"
 ios	设置	keyboard_bottom_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_padding"

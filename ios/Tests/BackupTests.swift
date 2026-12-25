@@ -191,7 +191,7 @@ final class BackupTests: XCTestCase {
             "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
             "scroll_lists": "@1\nnine\tt|，\tc|undo", "two_finger_gestures": "on;up=floating;down=panel;left=none;right=none",
             "pet_actions": "@1\ntap\tselect_all", "toolbar_buttons": "undo,redo,globe,theme,|,emoji,handwriting,voice,hide",
-            "space_long_press_behavior": "Enumerate",
+            "space_long_press_behavior": "Voice",
         ]
         let android = home.appendingPathComponent("android", isDirectory: true), file = home.appendingPathComponent("android.youmobackup")
         try FileManager.default.createDirectory(at: android, withIntermediateDirectories: true)
@@ -210,7 +210,7 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undone(), "said once")
         XCTAssertEqual(BackupTexts.restored(tooMany: 0, undone: undone), """
             已恢复，键盘下次打开时生效
-            有 8 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮、长按空格轮换输入法。都留着，换回安卓照常。
+            有 7 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮。都留着，换回安卓照常。
             """)
         // and that what 0.8.0's layouts wrote was looked for: SettingsMigration.moveLayoutGestures
         for (key, value) in kept {

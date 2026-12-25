@@ -103,7 +103,7 @@ pub struct RestoredUndone {
 /// [layouts] where the user's are, [buttons] the bar's here.
 #[uniffi::export]
 pub fn restored_undone(json: String, from: String, layouts: String, buttons: Vec<String>) -> RestoredUndone {
-    let does = youmo_backup::Does { commands: &crate::touch_door::DONE, buttons: &buttons, space: &[] };
+    let does = youmo_backup::Does { commands: &crate::touch_door::DONE, buttons: &buttons };
     let u = youmo_backup::undone(&json, &from, layouts.as_ref(), &does);
     RestoredUndone { commands: u.commands, works_on: u.works_on.into() }
 }

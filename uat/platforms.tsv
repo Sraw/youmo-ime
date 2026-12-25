@@ -23,7 +23,6 @@ harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版�
 harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本
 harmony,ios	EN-36 HK-17 HK-30 HK-72 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LS-55 LS-80 LS-81 MN-26 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65 WD-133	安卓系统或安卓版自己的做法
 ios	KB-145 LC-52	安卓系统或安卓版自己的做法
-harmony	KB-145	还没做（P8）：选择输入法框里的「系统输入法设置」
 harmony	ST-78	还没做（P90）：主题的「动态取色」
 ios	ST-78	主题没有「动态取色」：系统不把壁纸的颜色告诉应用
 ios	VO-*	没有语音输入：键盘扩展用不了麦克风
@@ -37,7 +36,6 @@ ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-3
 ios	KB-69 KB-85 KB-116 KB-118 KB-395 TB-451	输入法不能选文字
 ios	KB-117	还没做（P26）：长按滑动列里的一项出菜单
 ios	KB-370 KB-470	没有「回车键直接发送」
-ios	KB-38 KB-113 ST-17 ST-20	还没做（P9、P10）：「长按空格」和「显示语言切换键」
 ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
 ios	TB-09 TB-09a TB-40 TB-52 TB-450	剪贴板不自动记录：键盘没有后台；刚复制的在栏上提示还没做（P84）
 ios	TB-13	还没做（P86）：去掉复制的链接里的跟踪参数，现在照原样存

@@ -162,9 +162,13 @@ export const CLIPBOARD_UNLIMITED = 2147483647;
 const CLIPBOARD_LIMIT_DEFAULT = 10;
 // 用我的输入习惯
 export const USE_HABITS = 'learning.use_habits';
-// 语音输入's, by AppPrefs' keys: the space's long press (SpaceLongPressBehavior, of which only Voice does anything here)
+// 长按空格 (AppPrefs' SpaceLongPressBehavior), its choices in Android's order
 export const SPACE_LONG_PRESS = 'space_long_press_behavior';
 export const HOLD_TALKS = 'Voice';
+export const SPACE_HOLDS: string[][] = [['None', '无'], ['Enumerate', '轮换输入法'], ['ToggleActivate', '在当前输入法和第一个输入法之间切换'],
+  ['ShowPicker', '显示输入法选择对话框'], [HOLD_TALKS, '语音输入']];
+export const LANG_KEY = 'show_lang_switch_key';
+// 语音输入's, by AppPrefs' keys
 export const VOICE_PAUSE = 'voice_pause_playback';
 export const VOICE_END_MARK = 'voice_end_mark';
 export const VOICE_END_MARKS: string[][] = [['Auto', '按输入框', '按输入框：聊天、搜索框和单行输入框里不加'],
@@ -430,7 +434,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   rareChars: string = '';
   rareCharsGen: number = 0;
   // 语音输入's
-  holdTalks: boolean = true;
+  spaceHold: string = HOLD_TALKS;
+  langKey: boolean = true;
   voicePause: boolean = true;
   voiceEndMark: string = 'Auto';
   voiceUnitSymbols: boolean = false;
@@ -623,7 +628,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.phrasesGen = time(app, PHRASES_GEN);
     s.commonWordsGen = time(app, COMMON_WORDS_GEN);
     s.rareCharsGen = time(app, RARE_CHARS_GEN);
-    s.holdTalks = app(SPACE_LONG_PRESS, HOLD_TALKS) === HOLD_TALKS;
+    s.spaceHold = SPACE_HOLDS.find((c: string[]) => c[0] === text(app, SPACE_LONG_PRESS))?.[0] ?? HOLD_TALKS;
+    s.langKey = app(LANG_KEY, true) !== false;
     s.voicePause = app(VOICE_PAUSE, true) !== false;
     s.voiceEndMark = VOICE_END_MARKS.find((m: string[]) => m[0] === text(app, VOICE_END_MARK))?.[0] ?? 'Auto';
     s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;

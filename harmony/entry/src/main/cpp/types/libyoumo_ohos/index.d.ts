@@ -440,6 +440,9 @@ export interface MethodMenu {
   current?: number;
 }
 
+/** What holding the space does now, of space_long_press_behavior as [stored]; null where the hold is not taken. */
+export function spaceHeld(stored: string, talks: boolean): string | null;
+
 export function methodMenu(enabled: string[], current: string, fit: number, toward: string | null): MethodMenu;
 
 /** Shift (none, once, lock) as a field's capitals turn it on and off. */
@@ -732,6 +735,8 @@ export class InputMethods {
   switchQuick(nowMs: number, quick: boolean): boolean;
   /** 中英切换; false with nothing to go to. */
   switchLanguage(): boolean;
+  /** 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to. */
+  switchFirst(): boolean;
   /** The command [name]'s switch to an input method: whether it is in the user's list; null for another command. */
   switchNamed(name: string): boolean | null;
   /** Where 🌐 would go now, nothing changed. */
