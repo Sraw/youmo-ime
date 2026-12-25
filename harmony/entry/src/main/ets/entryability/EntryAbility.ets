@@ -72,7 +72,7 @@ export default class EntryAbility extends UIAbility {
     const page = want.parameters?.['page'];
     this.page.want(KEYBOARD_PAGES.find((p: string) => p === page) ?? '', new PanelAsk(want.parameters?.['clip'],
       want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder'],
-      want.parameters?.['phrase'], want.parameters?.['key']));
+      want.parameters?.['phrase'], want.parameters?.['key'], want.parameters?.['note']));
     const share = want.parameters?.['share'];
     if (typeof share === 'number') {
       shareClip(this.context, share);
@@ -96,7 +96,7 @@ export default class EntryAbility extends UIAbility {
       } else if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.phrase !== undefined ||
         OpenedFiles.waits(page)) {
         const to: routing.RouterOptions = { url: page, params: ask };
-        (takesPlace(top, TopPage.changed()) || (top === page && OpenedFiles.waits(page)) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
+        (takesPlace(top, TopPage.changed(), top === page && OpenedFiles.waits(page)) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
           hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);
           ui.getPromptAction().showToast({ message: '没能打开：先返回，关掉几个没存的编辑页' });
         });

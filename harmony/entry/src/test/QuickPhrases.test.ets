@@ -1,10 +1,11 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  ALL, FOLDER, KEYLESS, keylessSaid, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, recentKeeps, shelfOf, takesPlace, UNFILED
+  ALL, askedPhrase, FOLDER, KEYLESS, keylessSaid, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, recentKeeps, shelfOf, takesPlace, UNFILED
 } from '../main/ets/common/QuickPhrases';
 import { notWhole } from '../main/ets/common/ClipTake';
 import { linesOf } from '../main/ets/common/Lines';
-import { CLIPBOARD_PAGE, HOME_PAGE, PHRASES_PAGE } from '../main/ets/common/InputMethods';
+import { CLIPBOARD_PAGE, HOME_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../main/ets/common/InputMethods';
+import { SCHEMES_PAGE } from '../main/ets/common/OpenedFiles';
 import { keypadItem, keypadKey } from '../main/ets/ime/KeyRules';
 import { QuickRow, rowsAt } from '../main/ets/ime/QuickRows';
 import { CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_UNLIMITED, Getter, Settings, settingsAfter } from '../main/ets/common/Settings';
@@ -79,6 +80,19 @@ export default function quickPhrasesTest() {
       expect(takesPlace(PHRASES_PAGE, false)).assertTrue();
       expect(takesPlace(CLIPBOARD_PAGE, true)).assertFalse();
       expect(takesPlace(HOME_PAGE, false)).assertFalse();
+      // a file opened on the page already on top; 我的双拼方案 with a name or a text half typed stays under it
+      expect(takesPlace(SCHEMES_PAGE, false, true)).assertTrue();
+      expect(takesPlace(SCHEMES_PAGE, true, true)).assertFalse();
+      expect(takesPlace(SCHEMES_PAGE, false)).assertFalse();
+      // what the last page that takes text said is not this one's
+      expect(takesPlace(THEMES_PAGE, true, true)).assertTrue();
+    });
+
+    it('thePhraseAskedForIsTheOneWithItsNote', 0, () => {
+      const two = [p('dz', '北京', '家', ''), p('dz', '北京', '公司', '')];
+      expect(askedPhrase(two, new PanelAsk(undefined, undefined, undefined, undefined, '北京', 'dz', '公司'))?.note).assertEqual('公司');
+      expect(askedPhrase(two, new PanelAsk(undefined, undefined, undefined, undefined, '北京', 'dz', '家'))?.note).assertEqual('家');
+      expect(askedPhrase(two, new PanelAsk(undefined, undefined, undefined, undefined, '北京', 'dz'))).assertUndefined();
     });
 
     it('aNewClipIsAddedByTheLimitReadOrNotAtAll', 0, () => {

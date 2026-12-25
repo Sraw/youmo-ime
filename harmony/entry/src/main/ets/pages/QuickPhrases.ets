@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedPhrase, wrongFolder, wrongPhrase } from 'libyoumo_ohos.so';
 import {
-  ALL, FOLDER, KEYLESS, keylessSaid, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
+  ALL, askedPhrase, FOLDER, KEYLESS, keylessSaid, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
@@ -68,7 +68,11 @@ struct QuickPhrasesPage {
         this.edit(undefined, clip.text);
       }
     } else if (ask?.phrase !== undefined) {
-      const old = this.list.entries.find((e: QuickPhrase) => e.key === ask.key && e.content === ask.phrase);
+      const old = askedPhrase(this.list.entries, ask);
+      if (!this.readable) {
+        // the page says so: nothing is known to be deleted
+        return;
+      }
       if (old === undefined) {
         this.toast('这一条已经删除');
       } else {

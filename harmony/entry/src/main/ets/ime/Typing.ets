@@ -999,7 +999,7 @@ export class Typing {
     } else if (act === 'copy') {
       Typing.copy(phrase.content);
     } else if (act === 'edit') {
-      Typing.openApp(PHRASES_PAGE, { 'key': phrase.key, 'phrase': phrase.content });
+      Typing.openApp(PHRASES_PAGE, { 'key': phrase.key, 'phrase': phrase.content, 'note': phrase.note });
     } else {
       let removed: RemovedPhrase | null = null;
       if (Typing.changePhrases((files: QuickPhrases) => {
