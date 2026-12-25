@@ -12,7 +12,7 @@ use crate::learn::DayCounts;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::LearningControl;
 use crate::learn::control::learning_control::{self, CLEARED, Files, SharedLog};
-use crate::learn::log::{self, LearnLog, LogOptions};
+use crate::learn::log::{self, LearnLog, LogOptions, Opened};
 use crate::learn::record::{LearnRecord, Mine, kinds};
 use crate::learn::state::{LearnState, OldOrder};
 use crate::learn::{Changes, Habits, LogHabits, Off};
@@ -55,6 +55,7 @@ pub struct Learner {
     pub background: Option<Arc<dyn Executor>>,
     /// Where the record writes what typing learns ([LogOptions::writer]).
     pub writer: Option<Arc<dyn Writer>>,
+    pub(super) opened: Arc<Opened>,
     /// libime's own learning files, an older build's: deleted with what the clears clear (`legacyFiles`).
     pub legacy_files: Files,
     /// Told the record as it opens.
@@ -117,6 +118,7 @@ impl Learner {
             english: None,
             background: None,
             writer: None,
+            opened: Arc::default(),
             legacy_files: Vec::new(),
             on_open: None,
             unkept: None,
@@ -256,6 +258,7 @@ impl Learner {
             on_error: self.on_error.clone(),
             background: self.background.clone(),
             writer: self.writer.clone(),
+            opened: self.opened.clone(),
             unkept: match self.unkept.clone() {
                 Some(u) => Box::new(move || u()),
                 None => Box::new(|| {}),

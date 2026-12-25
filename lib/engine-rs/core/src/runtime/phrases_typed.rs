@@ -70,7 +70,7 @@ fn typing(phrases: &str, common: &str, f: impl FnOnce(&mut Typing)) {
         let learned = Arc::new(AtomicUsize::new(0));
         let count = learned.clone();
         let log = e.learner().borrow_mut().log();
-        log.lock().unwrap().appended = Some(Box::new(move |_, _| {
+        log.lock().unwrap().appended = Some(Box::new(move |_| {
             count.fetch_add(1, Ordering::SeqCst);
         }));
         f(&mut Typing { e, phrases: saved_phrases, words: saved_words, refuse, learned });

@@ -646,7 +646,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         val done = getString(R.string.import_words_done, imported.imported, imported.added + imported.learned, imported.blocked, imported.unread)
         AlertDialog.Builder(ctx)
             .setTitle(R.string.import_dict)
-            .setMessage(if (kept) done else "$done\n\n${getString(R.string.learning_unkept)}")
+            .setMessage(if (kept) done else "$done\n\n${getString(unkeptImport(imported))}")
             .setPositiveButton(android.R.string.ok, null)
             .owned()
     }
@@ -693,7 +693,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
                     val app = view.context.applicationContext
                     fcitx.lifecycleScope.launch {
                         // the record was reread since (a fold, a clear): nothing to put back
-                        if (fcitx.engineOrNull("restore an import") { sayIfNotKept { restoreImport(batch.id) } } != true) app.toast(R.string.import_restore_failed)
+                        if (fcitx.engineOrNull("restore an import") { sayIfNotKept(R.string.learning_change_refused) { restoreImport(batch.id) } } != true) app.toast(R.string.import_restore_failed)
                     }
                 }
                 .show()
@@ -776,6 +776,9 @@ internal fun isRimeDictionary(fileName: String) = PinyinDictManager.isRimeDictio
 
 internal fun mergesIntoBase(fileName: String) =
     PinyinDictionary.Type.fromFileName(withLowercaseExtension(fileName)) != null || isRimeDictionary(fileName)
+
+internal fun unkeptImport(imported: ImportLayer.Imported): Int =
+    if (imported.added + imported.blocked + imported.learned > 0) R.string.learning_unkept else R.string.learning_change_refused
 
 internal suspend fun importWordsFrom(
     fileName: String,

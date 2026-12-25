@@ -266,7 +266,7 @@ fn a_phrase_taken_learns_nothing_and_the_word_after_it_still_counts_as_first() {
 #[test]
 fn a_fault_of_the_record_loses_no_commit() {
     let l = Learner::new(few_words());
-    l.log.lock().unwrap().appended = Some(Box::new(|_, _| panic!("a fault")));
+    l.log.lock().unwrap().appended = Some(Box::new(|_| panic!("a fault")));
     let told: Arc<Mutex<Vec<String>>> = Arc::default();
     let to = told.clone();
     let habits = LogHabits::new(l.log.clone(), Arc::new(move |e| to.lock().unwrap().push(e.to_string())));

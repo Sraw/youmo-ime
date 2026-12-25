@@ -136,10 +136,15 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
 - **`learn.log` is written off the keys** (`LogOptions::writer`, a `store::Writer`; none: in place, as the dumps and golden
   files do). What typing learns (commits, runs, words made the user's, Backspace's undo) goes in its order to `engine-learn`,
   which does all of `RecordStore::append`, a finished fold's putting in place and its fsync too. The key takes it as written;
-  one refused later is counted unwritten and told (`unkept`) from that thread. At most 128 KB waits: past it a record is in
-  memory alone and told so. Nothing is held back to be written later. An act of the user's, a rewrite (clear, restore, an act
-  taken back), a backup's read of the file and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then
-  go on in place; past it they fail as on a disk that refuses. The keyboard's going away waits 300 ms (`HIDE_WAIT`), a close
+  one refused later is told (`unkept`) from that thread. **The file and what it lacks are the whole history**: what the
+  disk refuses waits in its order (`Missed`), and no later record is written before it, else a replay would apply an act to
+  a state it was not made on. It is written before the next write, at the next field (`LearnLog::retry`) and at a close. At
+  most 1 MB waits, typing's alone: past it what is typed is in the state alone till all that waits is written, and a rewrite
+  but 清掉最近 fails till then, as it would lose it. An import, and what is done only if kept (`only_kept`), never waits:
+  refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and
+  what waits, `Opened::history`) and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then go on in
+  place; past it they fail as on a disk that refuses. A rewrite that leaves the file's own bytes as they are only changes what
+  waits, so it needs no disk. The keyboard's going away waits 300 ms (`HIDE_WAIT`), a close
   goes behind what waits, if anything does, and `awaitWrites` waits for it. A killed process loses what was typed since a write the disk has
   not answered; before, the key waited for that write. On iOS `StoreLock::let_go` first gives up what no write
   has begun, so nothing goes to the file once the lock is gone; a write under way keeps the lock, as an engine not closed does.

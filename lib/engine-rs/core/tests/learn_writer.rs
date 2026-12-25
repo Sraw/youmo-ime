@@ -15,7 +15,7 @@ use youmo_engine::data::Bytes;
 use youmo_engine::learn::clock::LearnClock;
 use youmo_engine::learn::control::learning_control::TakenBack;
 use youmo_engine::learn::control::{LearningControl, log_rewrites};
-use youmo_engine::learn::log::replay;
+use youmo_engine::learn::log::{Opened, replay};
 use youmo_engine::learn::{Code, LearnLog, LogOptions, Row, Words};
 use youmo_engine::platform::{LogFile, LogOutput, StdFile};
 use youmo_engine::runtime::background::Queued;
@@ -220,13 +220,18 @@ impl Bench {
     }
 
     fn open_at(&self, path: &Path, writer: Option<Arc<dyn Writer>>) -> LearnLog {
-        self.opened(Arc::new(StdFile::new(path)), writer, None)
+        self.opened(Arc::new(StdFile::new(path)), writer, None, Arc::default())
+    }
+
+    /// [open](Self::open), [opened] telling a backup of it.
+    fn open_told(&self, opened: Arc<Opened>) -> LearnLog {
+        self.opened(Arc::new(StdFile::new(self.path())), Some(self.queued.clone()), None, opened)
     }
 
     /// As an engine opens it, its folds in the background.
     fn open_folding(&self) -> LearnLog {
         let file = Compacted(StdFile::new(self.path()), self.folds.clone());
-        self.opened(Arc::new(file), Some(self.queued.clone()), Some(self.folding.clone()))
+        self.opened(Arc::new(file), Some(self.queued.clone()), Some(self.folding.clone()), Arc::default())
     }
 
     fn opened(
@@ -234,6 +239,7 @@ impl Bench {
         file: Arc<dyn LogFile>,
         writer: Option<Arc<dyn Writer>>,
         background: Option<Arc<dyn Executor>>,
+        opened: Arc<Opened>,
     ) -> LearnLog {
         let (disk, unkept, errors) = (self.disk.clone(), self.unkept.clone(), self.errors.clone());
         let append: OpenAppend =
@@ -244,6 +250,7 @@ impl Bench {
             open_append: Some(append),
             writer,
             background,
+            opened,
             ..LogOptions::default()
         };
         let mut log = LearnLog::new(Some(file), Arc::new(Noon(self.day.clone())), options);
@@ -437,8 +444,12 @@ fn an_act_the_disk_does_not_answer_for_is_not_done() {
     log.only_kept = false;
     assert!(log.state().mine.contains_key(&u16s("词3")));
     assert_eq!(log.refused(), 1);
+    // one done whatever the disk does goes to it in its turn
+    log.pin(&Code::new(u16s("qp"), u16s("ci")), &u16s("词3"), &u16s("ci"), true);
+    assert_eq!((log.state().pins.len(), b.unkept.load(SeqCst)), (1, 1));
     b.disk.answer();
     b.settled();
+    assert_eq!(replay(&b.bytes()).pins.len(), 1);
     assert!(replay(&b.bytes()).mine.contains_key(&u16s("词3")));
     log.only_kept = true;
     log.delete(&u16s("词3"));
@@ -495,7 +506,7 @@ fn a_removal_the_disk_is_slow_to_answer_for_is_taken_out_or_said_not_to_be() {
 // @Uat("WD-126")
 #[test]
 fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
-    for (name, refused, taken_back) in [("a-few", 20..22, true), ("too-many", 20..1000, false)] {
+    for (name, refused, taken_back) in [("a-few", 20..22, true), ("too-many", 20..9000, false)] {
         let b = Bench::new(&format!("take-out-after-{name}"));
         let mut log = b.open();
         type_on(&mut log, 0..5);
@@ -505,11 +516,14 @@ fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
             log.record(word(i), &[], &[]);
             b.settled();
         }
-        b.disk.refuses.store(false, SeqCst);
-        type_on(&mut log, 5..9);
         // deleted since: the refused record of it goes before that, not after it
         log.delete(&u16s("词21"));
-        assert!(log.unwritten() > 0);
+        assert!(log.unwritten() > 2);
+        b.disk.refuses.store(false, SeqCst);
+        type_on(&mut log, 5..6);
+        b.settled();
+        type_on(&mut log, 6..9);
+        assert_eq!(log.unwritten() > 0, !taken_back, "{name}");
         let gone = u16s("词3");
         let log = Arc::new(Mutex::new(log));
         let l = log.clone();
@@ -521,10 +535,22 @@ fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
         type_on(&mut log.lock().unwrap(), 9..11);
         let was = log.lock().unwrap().state().snapshot(0);
         let taken = control.take_out(&records, &rows);
-        let log = log.lock().unwrap();
+        let shared = log;
+        let mut log = shared.lock().unwrap();
         if !taken_back {
-            // more than is kept to be written: nothing is lost of it
+            // more than waits to be written: nothing is lost of it
             assert_eq!((taken, log.state().snapshot(0)), (TakenBack::Failed, was), "{name}");
+            let same = &mut |bytes: &[u8], out: &mut Vec<u8>| {
+                out.extend_from_slice(bytes);
+                true
+            };
+            assert!(log.rewrite_whole(same).is_err(), "a restore");
+            drop(log);
+            assert!(control.clear_learned(true, &mut |_| {}).unwrap());
+            let mut log = shared.lock().unwrap();
+            type_on(&mut log, 10..11);
+            assert_eq!((log.unwritten(), log.saving()), (0, true));
+            assert!(log.rewrite_whole(same).unwrap() && log.state().word_uses.len() == 1);
             continue;
         }
         assert_eq!((taken, log.unwritten()), (TakenBack::Done, 0), "{name}");
@@ -537,7 +563,7 @@ fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
 }
 
 #[test]
-fn a_write_refused_later_is_told_and_what_follows_is_written() {
+fn a_write_refused_later_is_told_and_written_before_what_follows() {
     let b = Bench::new("refused");
     let mut log = b.open();
     b.disk.hang();
@@ -550,17 +576,43 @@ fn a_write_refused_later_is_told_and_what_follows_is_written() {
     b.disk.refuses.store(false, SeqCst);
     log.record(word(1), &[], &[]);
     b.settled();
-    assert_eq!((b.unkept.load(SeqCst), log.unwritten(), log.saving()), (1, 1, true));
+    assert_eq!((b.unkept.load(SeqCst), log.unwritten(), log.saving()), (1, 0, true));
     let on_disk = replay(&b.bytes());
     let texts =
         |s: &youmo_engine::learn::LearnState| [0, 1].map(|i| s.word_uses.contains_key(&u16s(&format!("词{i}"))));
-    assert_eq!((texts(log.state()), texts(&on_disk)), ([true, true], [false, true]));
-    assert!(log.drop_unwritten().unwrap());
-    assert_eq!(texts(log.state()), [false, true]);
+    assert_eq!((texts(log.state()), texts(&on_disk)), ([true, true], [true, true]));
+}
+
+// a backup made on another thread meanwhile
+// @Uat("PR-27")
+#[test]
+fn a_backup_as_the_file_is_given_what_it_lacked_has_each_record_once() {
+    let b = Bench::new("backup");
+    let opened: Arc<Opened> = Arc::default();
+    let mut log = b.open_told(opened.clone());
+    assert_eq!(opened.history().unwrap().unwrap(), b.bytes());
+    b.disk.refuses.store(true, SeqCst);
+    type_on(&mut log, 0..6);
+    b.settled();
+    b.disk.refuses.store(false, SeqCst);
+    let lacked = log.unwritten();
+    let begun = b.disk.begun.load(SeqCst);
+    b.disk.hang();
+    log.retry();
+    // the first of them written, the next on its way
+    b.disk.let_one();
+    b.begun(begun + 2);
+    let backup = std::thread::spawn(move || opened.history().unwrap().unwrap());
+    std::thread::sleep(Duration::from_millis(50));
+    b.disk.answer();
+    let copy = backup.join().unwrap();
+    b.settled();
+    assert!(lacked > 6 && log.unwritten() == 0 && copy == b.bytes());
+    assert!(replay(&copy).snapshot(0) == log.state().snapshot(0));
 }
 
 #[test]
-fn no_more_waits_for_the_disk_than_a_small_buffer() {
+fn no_more_typed_waits_for_the_disk_than_a_buffer_holds() {
     let b = Bench::new("full");
     let mut log = b.open();
     b.disk.hang();
@@ -568,9 +620,9 @@ fn no_more_waits_for_the_disk_than_a_small_buffer() {
     while log.unwritten() == 0 {
         log.record(word(n), &[], &[]);
         n += 1;
-        assert!(n < 2000, "nothing refused");
+        assert!(n < 20_000, "nothing left out");
     }
-    assert!(n > 300, "{n}");
+    assert!(n > 2000, "{n}");
     assert_eq!(b.unkept.load(SeqCst), 1);
     b.disk.answer();
     b.settled();

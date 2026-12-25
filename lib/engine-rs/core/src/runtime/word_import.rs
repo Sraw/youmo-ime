@@ -210,14 +210,17 @@ impl<'d> Engines<'d> {
         if self.only_kept(|_| locked(&log).imports(left)).1 { TakenBack::Done } else { TakenBack::Failed }
     }
 
-    /// `restoreImport`: 撤销 of [Engines::drop_import]; false if the record was reread or rewritten since.
+    /// `restoreImport`: 撤销 of [Engines::drop_import]; false if the record was reread or rewritten since, or the disk
+    /// refused it.
     pub fn restore_import(&mut self, batch: i32) -> bool {
         let log = self.parts.learner.borrow_mut().log();
         let records = locked(&log).state().imports.restore(batch);
         if records.is_empty() {
             return false;
         }
-        locked(&log).imports(records);
+        if !locked(&log).imports(records) {
+            return false;
+        }
         self.drop_sessions();
         self.forgotten();
         true
@@ -363,8 +366,7 @@ fn import_batch(lexicon: &mut Lexicon, learner: &mut Learner, file: &str, words:
         return 0;
     }
     let count = records.iter().filter(|r| matches!(r, LearnRecord::Imported { .. })).count();
-    l.imports(records);
-    count
+    if l.imports(records) { count } else { 0 }
 }
 
 // `learnAll`: an export's learned words made the user's own, skipping added or blocked ones

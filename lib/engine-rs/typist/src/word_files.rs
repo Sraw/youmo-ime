@@ -239,7 +239,7 @@ pub enum ImportDone {
         unread: u64,
     },
     Restored,
-    /// Some of it is in memory alone. Importing again writes it only on an engine opened anew: this one has the words.
+    /// The disk did not take all of it: importing again once there is room does the rest.
     Unsaved,
     /// A restore all saved, but of its imported words past the keyboard's memory the disk let none go: 导入的词 takes
     /// them back once there is room. Not one to try again, which would no longer go back to before it.
@@ -419,9 +419,9 @@ impl Typist {
         let text = String::from_utf8(bytes).map_err(|_| "not UTF-8")?;
         let lines: Vec<String> = text.split('\n').map(str::to_string).collect();
         let name = name.chars().take(MAX_NAME).collect();
+        let refused = self.refused();
         let done = self.engine.import_words(self.time(), lines, name).map_err(|e| describe(&e))?;
-        // nothing new too: its words may be those an import before left in memory
-        if !lists_saved() || !self.record_saved()? {
+        if !lists_saved() || !self.record_saved()? || self.refused() > refused {
             return Ok(ImportDone::Unsaved);
         }
         Ok(ImportDone::Words {

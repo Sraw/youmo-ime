@@ -418,10 +418,10 @@ impl RecordStore {
         self.out.is_some() && !self.refused
     }
 
-    /// Whether a [rewrite](Self::rewrite) may be tried again: false once the log could not be reopened, or was found
-    /// damaged, till the next open.
+    /// Whether a [rewrite](Self::rewrite) may be tried again: false once the log was found damaged or is another
+    /// store's, till the next open.
     pub fn takes_rewrites(&self) -> bool {
-        self.out.is_some() && !self.damaged
+        self.opened && !self.closed && !self.damaged && !self.claim.lost()
     }
 
     fn too_long(&self) -> bool {
@@ -481,9 +481,16 @@ impl RecordStore {
         lost
     }
 
-    // for a write: open and still its own
+    // for a write: open, again if it could not be after a refusal, and still its own
     fn ready(&mut self) -> bool {
-        if self.gave_way() || self.out.is_none() {
+        if self.gave_way() || !self.opened || self.closed {
+            return false;
+        }
+        // one shorter than what was written to it is not what this store left
+        if self.out.is_none() && self.file.length() >= self.end {
+            self.recover();
+        }
+        if self.out.is_none() {
             return false;
         }
         self.count_others();
@@ -613,12 +620,14 @@ impl RecordStore {
     /// Rewrites the log whole as the user asked: [transform] reads it and writes what is kept, header first; false
     /// leaves it. Returns the bytes written, None if nothing was.
     pub fn rewrite(&mut self, transform: &mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<Option<Vec<u8>>> {
-        self.check_open()?;
+        // what [transform] leaves needs no writes
+        let open = self.check_open();
         let mut written = Vec::new();
         let log = self.read_whole()?;
         if !transform(&log, &mut written) {
             return Ok(None);
         }
+        open?;
         self.replace(written)
     }
 
@@ -649,12 +658,15 @@ impl RecordStore {
         self.read_whole().map(|_| ())
     }
 
-    /// The log as on disk; an error if it was damaged since it was opened.
+    /// The log as on disk, without what a torn write left; an error if it was damaged since it was opened.
     pub fn read_whole(&mut self) -> io::Result<Vec<u8>> {
-        let log = self.file.read()?;
+        let mut log = self.file.read()?;
         let whole = check_whole(&*self.file, self.format, &log);
         self.damaged = whole.is_err();
-        whole.map(|_| log)
+        let end = whole?;
+        // a write refused in part, not cut back yet, may have left whole records too
+        log.truncate(if self.out.is_none() { end.min(self.end as usize) } else { end });
+        Ok(log)
     }
 
     /// Fails for a log that takes no writes.
@@ -845,14 +857,14 @@ impl Drop for RecordStore {
 }
 
 /// Fails (InvalidData) for a [log] damaged since it was opened: written anew it would lose the records past the damage,
-/// which the next open reads, keeping the log aside. A torn last record goes as it would there.
-pub fn check_whole(file: &dyn LogFile, format: RecordFormat, log: &[u8]) -> io::Result<()> {
+/// which the next open reads, keeping the log aside. Where its records end: a torn last one goes as it would there.
+pub fn check_whole(file: &dyn LogFile, format: RecordFormat, log: &[u8]) -> io::Result<usize> {
     if !format.has_header(log) {
         return Err(damaged(format!("{} lost its header: not written anew", file.path())));
     }
     let end = format.spans(log, &mut |_, _| {});
     if end == log.len() || torn_append(log, end) {
-        return Ok(());
+        return Ok(end);
     }
     Err(damaged(format!("{} damaged at byte {end}: not written anew", file.path())))
 }

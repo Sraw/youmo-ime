@@ -422,14 +422,15 @@ fn what_a_menu_does_that_the_record_refuses_is_taken_back() {
 }
 
 #[test]
-fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
+fn an_import_the_disk_refuses_is_not_done_and_a_smaller_one_after_it_is() {
     if let Some((t, dir)) = full_disk() {
         assert_eq!(import(&t, &dir.join("large"), ""), ImportDone::Unsaved);
-        assert_eq!(import(&t, &dir.join("small"), "你泥泥 ni'ni'ni 5\n"), ImportDone::Unsaved);
-        assert_eq!(saving(&t), (true, true, false), "the small one is written");
+        assert!(t.import_batches().unwrap().is_empty());
+        let small = import(&t, &dir.join("small"), "你泥泥 ni'ni'ni 5\n");
+        assert_eq!(small, ImportDone::Words { imported: 1, added: 0, blocked: 0, unread: 0 });
+        assert_eq!(saving(&t), (true, true, true));
         let batch = t.import_batches().unwrap().remove(0);
-        assert!(batch.file == "small" && t.kept(|t| t.drop_import(&batch)).unwrap().is_none());
-        assert!(t.kept(|t| t.put_word("你泥", "ni ni", false)).unwrap().is_none());
+        assert!(batch.file == "small" && t.kept(|t| t.drop_import(&batch)).unwrap() == Some(1));
         return;
     }
     let (p, dir) = (pack("large-refused"), scratch("large-refused-files"));
@@ -439,7 +440,7 @@ fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
     make_a_word(&mut t);
     // closed waiting for its writes, else the second process may find the store still held
     t.close(5000).unwrap();
-    on_a_full_disk("a_small_change_written_after_a_large_one_refused_is_not_told_as_saved", &p, &user);
+    on_a_full_disk("an_import_the_disk_refuses_is_not_done_and_a_smaller_one_after_it_is", &p, &user);
 }
 
 #[test]

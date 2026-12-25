@@ -19,7 +19,7 @@ use crate::learn::backup::restore_stash;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::control::learning_control::Files;
-use crate::learn::log;
+use crate::learn::log::{self, Opened};
 use crate::learn::records::FORMAT;
 use crate::platform::{LogFile, UserFiles};
 use crate::store::{Executor, Writer, check_whole};
@@ -87,7 +87,7 @@ impl<'d> Engines<'d> {
         let drop = self.upkeep.drop_asked.clone();
         let mut control = control(made, clock, &start.app_version, learner.clone(), lexicon, files.clone(), drop);
         if let Some(dir) = files.clone() {
-            control = control.log_bytes(log_bytes(dir, start.writer));
+            control = control.log_bytes(log_bytes(dir, start.writer, learner.borrow().opened.clone()));
         }
         if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
             control = control.addresses(get, put);
@@ -317,14 +317,18 @@ fn control<'d>(
     )
 }
 
-// the record's file for a backup, once [writer] wrote what was learned before it
+// the record for a backup, once [writer] wrote what was learned before it, with what the disk refused
 fn log_bytes(
     dir: Arc<dyn UserFiles>,
     writer: Option<Arc<dyn Writer>>,
+    opened: Arc<Opened>,
 ) -> impl Fn() -> io::Result<Option<Vec<u8>>> + Send + Sync + 'static {
     move || {
         if writer.as_ref().is_some_and(|w| !w.settle(log::SETTLE)) {
             return Err(log::unanswered());
+        }
+        if let Some(log) = opened.history() {
+            return log.map(Some);
         }
         let file = dir.file(log::FILE);
         if !file.exists() {
@@ -354,7 +358,7 @@ fn rewrite(
 ) -> io::Result<bool> {
     let log = learner.borrow_mut().log();
     let mut wrote: Option<Vec<u8>> = None;
-    let done = locked(&log).rewrite(&mut |old: &[u8], out: &mut Vec<u8>| {
+    let done = locked(&log).rewrite_whole(&mut |old: &[u8], out: &mut Vec<u8>| {
         let mut bytes = Vec::new();
         let ok = transform(old, &mut bytes);
         if ok {

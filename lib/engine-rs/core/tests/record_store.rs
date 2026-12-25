@@ -799,7 +799,7 @@ fn a_store_that_stopped_taking_writes_after_a_failed_one_does_not_compact_nor_th
     assert!(!s.writing());
     s.compact();
     s.close();
-    assert_eq!(vec!["disk full", "cannot open"], messages(&e));
+    assert_eq!(vec!["disk full", "cannot open", "cannot open"], messages(&e), "tried again as it is asked to write");
     assert_eq!(header(), tmp.bytes());
 }
 
@@ -1084,10 +1084,8 @@ fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_n
     later.run();
     assert!(s.writing(), "taking writes till the compaction is put in place");
     refuse.store(true, Ordering::SeqCst);
-    let mut asked = false;
-    let mut rewrite = |s: &mut RecordStore| {
+    let rewrite = |s: &mut RecordStore| {
         s.rewrite(&mut |_, out| {
-            asked = true;
             out.extend(header());
             true
         })
@@ -1098,10 +1096,13 @@ fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_n
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
     assert!(rewrite(&mut s).is_err());
     assert!(s.check_rewrites().is_err());
-    assert!(!asked, "the log was not read to be rewritten");
-    s.close();
-    assert_eq!(vec!["not opened"], messages(&e));
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
+    assert!(messages(&e).iter().all(|m| m == "not opened"));
+    refuse.store(false, Ordering::SeqCst);
+    learn(&mut s, &k, "a");
+    assert!(s.writing(), "opened again");
+    s.close();
+    assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
 }
 
 /// A thread of its own for each compaction, as Engines' default is.

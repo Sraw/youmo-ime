@@ -200,7 +200,7 @@ fn an_imported_sentence_taken_twice_is_the_users_till_forgotten() {
 /// 撤掉这批, then 撤销 of it or the file imported anew; or forgotten, then imported anew.
 #[test]
 fn an_import_undone_takes_its_sentence_away_and_restored_brings_it_back() {
-    let undo = |l: &Learner| l.log.lock().unwrap().imports(vec![LearnRecord::ImportUndo { batch: 1 }]);
+    let undo = |l: &Learner| assert!(l.log.lock().unwrap().imports(vec![LearnRecord::ImportUndo { batch: 1 }]));
     let forget = |l: &Learner| l.log.lock().unwrap().forget(&u16s(CLOUD));
     let restore = |l: &Learner| {
         let mut log = l.log.lock().unwrap();

@@ -1821,19 +1821,14 @@ place. Rules that keep old files and old users working:
  . A clear that
   fails on disk says so (`LearningResult.Failed`) and still saves a backup if they are on. An undo
   (`LearningOps.undo`) whose rewrite of the record failed answers `Failed` too, saving no backup: the act on disk, the
-  rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act whose records were never
-  written (refused while storage was full, or the record not saving) is taken back in memory and answers `Done`, nothing
-  on disk to drop (`LearnLog.dropUnwritten`: the state made the file's again); an act's records are appended at once, all or none
-  (`LearnLog.write_all`), so an act written in part is one of several calls: the rewrite
-  drops the part written. Both make the state the file's, so an act the file refused records of is taken back only
-  while those are all that is unwritten (`LearnLog.unwritten` counts them, R25 F8066): with anything else in memory
-  alone (learned before the act, as a word learned after storage filled and then deleted, or after it) the undo answers
-  `Unavailable`, nothing dropped. `Unavailable` too when the act can no longer be undone (its token stale, something learned since), and for a
+  rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act's records are appended at once, all or none
+  (`LearnLog.write_all`). An act the disk has not taken waits with all else it has not (rust-engine.md, `learn.log` off
+  the keys), and its undo takes it from there, nothing else lost: `Done`, no disk needed. `Failed` too where more was
+  learned than waits for the disk. `Unavailable` when the act can no longer be undone (its token stale), and for a
   forget on a record that did not open this run (`LearnLog.rewrite` writes nothing there), the word still deleted. `LearningOp.Saving` answers
   `LearningResult.Saving(saving, rewrites)`: `rewrites` false only while the record takes no rewrite till the process
-  starts anew (`RecordStore.checkRewrites` refuses: a write failed and the store did not open again; or a file there that
-  did not open this run, `LearnLog.takesRewrites`), true when storage is
-  full (writes refused, the record open), where the app tells to try again, not to restart.
+  starts anew (a file there that did not open this run, `LearnLog.takesRewrites`), true when storage is full or the file
+  could not be opened again after a write failed (each write tries anew), where the app tells to try again, not to restart.
   The tables (stream C) learn into the record too: a candidate's block is per code (`TableBlock`,
   listed as `Listed.TABLE_BLOCKS`), kept by U-88/U-86 but 全部清空, which also forgets the words
   remembered (the `TABLE_WORD` rows; U-88 drops those remembered from its cut on, `LogRewrites.clearSince`); 清空学到的 clears the orders learned under the tables' codes as any other. Tables and
