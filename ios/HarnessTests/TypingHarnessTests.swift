@@ -1078,6 +1078,27 @@ final class TypingHarnessTests: HarnessCase {
         wait("你好。")
     }
 
+    /// A mark of the nine keys' column, or a candidate, between two spaces makes them no pair.
+    // @Uat("KB-371")
+    func testDoubleSpaceWithAMarkOrACandidateBetween() throws {
+        try launch(options: "double_space=FullStop")
+        app.buttons["key-space"].tap()
+        h.controller.typeText("，")
+        app.buttons["key-space"].tap()
+        wait(" ， ")
+        app.buttons["key-backspace"].tap()
+        wait(" ，")
+        type("nihao")
+        waitFirst("你好")
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(h.until { app.buttons["cand-0"].exists && app.buttons["cand-0"].label != "你好" }, "what may follow")
+        let next = app.buttons["cand-0"].label
+        app.buttons["cand-0"].tap()
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(h.until { fieldText().hasPrefix(" ，你好\(next)") }, fieldText())
+        XCTAssertFalse(fieldText().contains("。"), fieldText())
+    }
+
     /// Too far apart: two spaces.
     // @Uat("KB-371")
     func testDoubleSpaceSlow() throws {

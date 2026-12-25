@@ -62,9 +62,9 @@ extension TypingUITests {
         XCTAssertTrue(text.exists, "not dragged away")
         app.buttons["editorCancel"].tap()
         XCTAssertTrue(app.buttons["放弃"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        // a popover has no 继续编辑 (iOS leaves its cancel out): a tap beside it is that
+        // a popover has no 继续编辑 (iOS leaves its cancel out): a tap over it, clear of the keyboard, is that
         let stay = app.buttons["继续编辑"].firstMatch
-        if stay.exists { stay.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        if stay.exists { stay.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap() }
         XCTAssertTrue(app.buttons["放弃"].firstMatch.waitForNonExistence(timeout: 5))
         XCTAssertEqual(text.value as? String, "qugongyuan")
         app.buttons["editorCancel"].tap()

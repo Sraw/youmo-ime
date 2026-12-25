@@ -506,16 +506,16 @@ impl ListEditor {
         self.lock().delete()
     }
 
-    /// [text]'s items added, all or none where one of them no list keeps. In a long press, one too long that names a
-    /// variable is a variable text, which may be longer: 使用变量 is ticked for it.
+    /// [text]'s items added, all or none where one of them no list keeps. In a long press, where the one too long names a
+    /// variable, [text] is a variable text, which may be longer: 使用变量 is ticked for it.
     pub fn add(&self, text: String, mark: Option<String>) -> ListAdded {
         if let Some(code) = key_code_in(&text) {
             return ListAdded::KeyCode { code: format!("U+{:04X}", code.chars().next().map_or(0, u32::from)) };
         }
         let mut list = self.lock();
         let mut mark = mark.as_deref().and_then(mark_of);
-        if too_long_in(&text, mark).is_some() {
-            if list.menu().is_none() || !TextVariables::fills_in(&text) {
+        if let Some(long) = too_long_in(&text, mark) {
+            if list.menu().is_none() || !TextVariables::fills_in(long) {
                 return ListAdded::TooLong;
             }
             mark = Some(ItemMark::Variables);
@@ -880,6 +880,8 @@ mod tests {
         // a variable text may be longer, as where 使用变量 is ticked first
         assert_eq!(ed.add("${year}，已经到了公司再过去".into(), None), ListAdded::Added);
         assert_eq!(ed.items().last().and_then(|i| i.mark.clone()).as_deref(), Some("v"));
+        // the variable of another item makes no long one of it
+        assert_eq!(ed.add("${day} zhangsan1990@gmail.com".into(), None), ListAdded::TooLong);
         assert_eq!(
             e.scroll_editor("nine".into()).add("zhangsan1990@gmail.com${year}".into(), None),
             ListAdded::TooLong

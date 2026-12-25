@@ -1233,17 +1233,17 @@ final class TypingUITests: XCTestCase {
         for _ in 0..<3 where !field.waitForExistence(timeout: 2) { app.swipeDown() }
     }
 
-    /// What [slip], Space and ⌫ make of a web field with [limit], each step's text. A slip no other test takes back: that
-    /// teaches the engine to leave it.
-    private func webTyped(_ slip: String, _ limit: String) -> [String] {
-        launch(["-webField", "page <input \(limit) value=olderwords12>"], methods: "keyboard-us,engine-pinyin")
+    /// What [slip], then each of [keys] (Space and ⌫) make of a web field with [older] and [limit], each step's text. A
+    /// slip no other test takes back: that teaches the engine to leave it.
+    private func webTyped(_ slip: String, _ limit: String, older: String = "olderwords12", keys: [String] = ["key-space", "key-backspace"]) -> [String] {
+        launch(["-webField", "page <input \(limit) value='\(older)'>"], methods: "keyboard-us,engine-pinyin")
         let web = app.webViews.textFields.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 10))
         web.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["key-t"].waitForExistence(timeout: 5))
         sleep(1)
         type(slip)
-        return ["", "key-space", "key-backspace"].map { key in
+        return ([""] + keys).map { key in
             if !key.isEmpty { app.buttons[key].tap() }
             usleep(700_000)
             return "\(web.value ?? "")"
@@ -1253,6 +1253,8 @@ final class TypingUITests: XCTestCase {
     /// A web field corrects as any other; a full one (`<input maxlength>`) refuses the word and tells the keyboard nothing:
     /// what is left of the older text then.
     func testEnglishFullWebField() {
+        XCTAssertEqual(webTyped("recieve", "", older: "", keys: []), ["Recieve"], "an empty one starts a sentence")
+        app.terminate()
         // iOS tells a web field's older text or does not, by its own timing: the slip starts small after it, else as a
         // sentence does (KeptUatHarnessTests has each); what is corrected and taken back keeps the first letter typed
         let typed = webTyped("recieve", "")
