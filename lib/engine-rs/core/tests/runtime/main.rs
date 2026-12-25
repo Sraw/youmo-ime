@@ -34,6 +34,7 @@ mod pinyin;
 #[path = "../../../dict/src/text.rs"]
 mod text;
 
+mod aux_direct;
 mod faults;
 mod filters;
 mod grouped_tables;

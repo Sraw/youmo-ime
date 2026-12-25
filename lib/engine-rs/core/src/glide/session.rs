@@ -368,6 +368,14 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.shown(s)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.session.aux_by_key(on)
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        self.session.codes_over(text, hint)
+    }
+
     fn reads(&self, c: u16) -> bool {
         self.session.reads(c)
     }

@@ -7,6 +7,7 @@
 mod abbreviations;
 mod args;
 mod audit_2a;
+mod aux_direct;
 mod data_check;
 mod engine;
 mod english;
@@ -306,6 +307,13 @@ const COMMANDS: &[Command] = &[
         operands: (4, usize::MAX),
         options: "keys half limit tier models threads",
         run: mark_readings::command,
+    },
+    Command {
+        name: "aux-direct",
+        usage: "<pinyin.data> <set.tsv> <auxcode.data> [--scheme <name>] [--codes on] [--limit <n>] [--corrections <names>] [--tier low|medium|high] [--models <dir>] [--threads <n>]",
+        operands: (3, 3),
+        options: "scheme codes limit corrections tier models threads",
+        run: aux_direct::command,
     },
     Command {
         name: "predict-set",

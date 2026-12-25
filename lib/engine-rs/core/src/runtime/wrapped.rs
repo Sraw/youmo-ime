@@ -18,6 +18,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).apply(action)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        (**self).aux_by_key(on)
+    }
+
     fn reads(&self, c: u16) -> bool {
         (**self).reads(c)
     }

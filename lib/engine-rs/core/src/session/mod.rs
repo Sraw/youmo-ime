@@ -9,6 +9,7 @@ pub mod coarse_candidates;
 pub mod commit_journal;
 pub mod commit_recorder;
 pub mod demotions;
+mod direct_aux;
 pub mod dump;
 pub mod enforced;
 pub mod field_journal;
@@ -33,6 +34,7 @@ pub mod table_run;
 pub mod table_run_words;
 
 pub use commit_journal::CommitJournal;
+pub use direct_aux::DirectParts;
 pub use field_journal::FieldJournal;
 pub use marked::SyllableShown;
 pub use pager::Pager;
@@ -159,6 +161,12 @@ pub trait Session {
     /// [text]'s [hint] over its characters, one each, where it is of aux codes: letters, never pinyin (`la`, `ou`).
     fn codes_over(&self, _text: &[u16], _hint: &[u16]) -> Vec<Text> {
         Vec::new()
+    }
+
+    /// 形 is lit ([on]) or no longer: while it is, the keys before it are no aux code of themselves (双拼直接接着打).
+    /// What is typed as it is listed now, None where nothing changed.
+    fn aux_by_key(&mut self, _on: bool) -> Option<Snapshot> {
+        None
     }
 
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {

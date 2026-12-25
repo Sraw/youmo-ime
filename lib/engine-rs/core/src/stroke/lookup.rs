@@ -327,6 +327,15 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         self.pinyin_apply(action)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        let s = self.pinyin.aux_by_key(on)?;
+        (!self.looking).then_some(s)
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        if self.looking { Vec::new() } else { self.pinyin.codes_over(text, hint) }
+    }
+
     fn reads(&self, c: u16) -> bool {
         if self.looking { self.pinyin_key(c) } else { c == self.key && self.idle || self.pinyin.reads(c) }
     }

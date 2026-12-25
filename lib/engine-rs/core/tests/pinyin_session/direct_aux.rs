@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 双拼直接接着打: the last keys read as the aux code of the last character, beside the pinyin they also are.
+
+use crate::typist::{Learner, Lexicon, Typist, lexicon, shown, strings};
+use std::rc::Rc;
+use youmo_engine::pinyin::{ShuangpinScheme, ShuangpinSegmenter};
+use youmo_engine::session::{Action, DirectParts, Keys, Session, Snapshot};
+use youmo_engine::stroke::aux_code::AuxTable;
+use youmo_engine::text::lossy;
+
+fn words() -> Lexicon {
+    lexicon(
+        &[
+            ("双", -3.0, "shuang"),
+            ("霜", -4.0, "shuang"),
+            ("拼", -3.0, "pin"),
+            ("频", -3.5, "pin"),
+            ("品", -4.0, "pin"),
+            ("双拼", -4.0, "shuang pin"),
+            ("双频", -4.5, "shuang pin"),
+            ("法", -2.5, "fa"),
+            ("发", -2.0, "fa"),
+            ("分", -3.0, "fen"),
+            ("的", -1.0, "de"),
+        ],
+        &[("双拼", "法", -0.5), ("双拼", "的", -0.1)],
+    )
+}
+
+const CODES: &str = "双=yy\n霜=yx\n拼=fk\n频=dy\n品=kk\n法=dt\n发=ff\n分=bd\n";
+
+fn learner() -> Learner {
+    Learner::new(words())
+}
+
+fn typist(l: &Learner, direct: bool) -> Typist {
+    l.letters(|p| {
+        let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
+        p.segmenter = Keys::Plain(Box::new(ShuangpinSegmenter::new(scheme, &[], true, true)));
+        p.spell = true;
+        p.learn_to = l.learn_to("sp:Xiaohe");
+        p.direct = direct.then(|| {
+            let table = Rc::new(AuxTable::parse(CODES.as_bytes()).unwrap().table);
+            DirectParts { table: Box::new(move || Some(table.clone())), reranker: None }
+        });
+    })
+}
+
+fn on() -> Typist {
+    typist(&learner(), true)
+}
+
+fn row(s: &Snapshot) -> String {
+    lossy(&s.preedit)
+}
+
+fn hint(s: &Snapshot, text: &str) -> String {
+    let at = shown(s).iter().position(|t| t == text).unwrap_or_else(|| panic!("{text} in {:?}", shown(s)));
+    strings(&s.hints).get(at).cloned().unwrap_or_default()
+}
+
+#[test]
+fn a_letter_after_the_syllables_is_the_last_characters_code() {
+    let mut s = on();
+    let page = s.keys("ulpbf");
+    assert_eq!((shown(&page)[0].as_str(), row(&page).as_str()), ("双拼", "shuang pin ·f"));
+    assert_eq!(hint(&page, "双拼"), "fk");
+    assert_eq!(shown(&page).iter().filter(|t| *t == "双拼").count(), 1);
+    assert_eq!(s.take("双拼").commit, "双拼".encode_utf16().collect::<Vec<_>>());
+    assert!(s.act(Action::Reset).preedit.is_empty(), "the code is used up");
+}
+
+#[test]
+fn the_characters_shown_stay_and_another_waits_in_second_place() {
+    // d is 频's, and 的's first key as likely
+    let page = on().keys("ulpbd");
+    let all = shown(&page);
+    assert_eq!(all.iter().position(|t| t == "双频"), Some(1), "{all:?}");
+    assert!(!row(&page).contains('·'), "{}", row(&page));
+}
+
+#[test]
+fn two_letters_are_the_code_where_they_read_no_worse_as_pinyin() {
+    let page = on().keys("ulpbkk");
+    assert_eq!(shown(&page)[0], "双品");
+    assert_eq!(row(&page), "shuang pin ·kk");
+    // fa is a syllable too, and the better sentence stays
+    let page = on().keys("ulpbfa");
+    assert_eq!(shown(&page)[0], "双拼法");
+}
+
+#[test]
+fn a_code_no_character_has_changes_nothing() {
+    for keys in ["ulpbq", "ulpbqq", "ul", "ulp", "ulpb"] {
+        let (off, on) = (typist(&learner(), false).keys(keys), on().keys(keys));
+        assert_eq!((shown(&on), row(&on), &on.hints), (shown(&off), row(&off), &off.hints), "{keys}");
+    }
+}
+
+#[test]
+fn backspace_takes_the_last_key_and_the_next_syllable_goes_on() {
+    let mut s = on();
+    s.keys("ulpbf");
+    assert_eq!(row(&s.act(Action::Backspace)), "shuang pin");
+    s.key('f');
+    let page = s.key('a');
+    assert_eq!((shown(&page)[0].as_str(), row(&page).as_str()), ("双拼法", "shuang pin fa"));
+    assert_eq!(row(&s.act(Action::Backspace)), "shuang pin ·f");
+}
+
+#[test]
+fn enter_puts_in_what_it_does_without() {
+    let of = |direct| {
+        let mut s = typist(&learner(), direct);
+        s.keys("ulpbf");
+        lossy(&s.act(Action::CommitRaw).commit)
+    };
+    assert_eq!(of(true), of(false));
+}
+
+#[test]
+fn the_cursor_in_the_row_reads_the_keys_as_pinyin() {
+    let mut s = on();
+    s.keys("ulpbf");
+    let page = s.act(Action::Step(-1));
+    assert!(!row(&page).contains('·') && hint(&page, "双拼").is_empty(), "{}", row(&page));
+    assert_eq!(row(&s.act(Action::Step(1))), "shuang pin ·f", "back at the end");
+    let page = s.act(Action::Cursor(2));
+    assert!(!row(&page).contains('·'), "{}", row(&page));
+}
+
+#[test]
+fn the_separator_ends_the_code() {
+    assert!(!row(&on().keys("ulpb'f")).contains('·'));
+    assert_eq!(row(&on().keys("ul'pbf")), "shuang'pin ·f");
+}
+
+#[test]
+fn a_piece_picked_leaves_the_rest_with_its_code() {
+    let mut s = on();
+    s.keys("ulpbf");
+    let page = s.take("霜");
+    assert_eq!((shown(&page)[0].as_str(), row(&page).as_str()), ("拼", "霜pin ·f"));
+    assert_eq!(lossy(&s.take("拼").commit), "霜拼");
+}
+
+#[test]
+fn what_is_learned_is_the_pinyins_without_the_code() {
+    let l = learner();
+    let mut s = typist(&l, true);
+    s.keys("ulpbf");
+    s.take("双拼");
+    s.act(Action::Reset);
+    assert_eq!(l.whole().0, "sp:Xiaohe:ulpb");
+    let plain = learner();
+    let mut s = typist(&plain, false);
+    s.keys("ulpb");
+    s.take("双拼");
+    s.act(Action::Reset);
+    assert_eq!(l.rows(), plain.rows());
+}
+
+#[test]
+fn what_the_user_pins_is_pinned_for_the_pinyin() {
+    let l = learner();
+    let mut s = typist(&l, true);
+    s.keys("ulpbd");
+    let at = s.find("双频");
+    s.act(Action::Pin(at));
+    s.act(Action::Reset);
+    assert_eq!(shown(&s.keys("ulpb"))[0], "双频");
+}
+
+#[test]
+fn while_the_form_key_is_lit_the_keys_are_pinyin() {
+    let mut s = on();
+    s.keys("ulpbf");
+    let page = s.s.aux_by_key(true).expect("read again");
+    assert!(!row(&page).contains('·'), "{}", row(&page));
+    assert_eq!(row(&s.s.aux_by_key(false).expect("read again")), "shuang pin ·f");
+}
+
+#[test]
+fn a_character_chosen_for_a_syllable_tapped_holds_and_the_code_after_it_is_of_that_one() {
+    for (key, first, code) in [('d', "双频", true), ('k', "双频k", false)] {
+        let mut s = on();
+        s.keys("ulpb");
+        let listed = s.act(Action::Tap(8));
+        let at = shown(&listed).iter().position(|t| t == "频").unwrap_or_else(|| panic!("{:?}", shown(&listed)));
+        assert_eq!(shown(&s.act(Action::Pick(at as i32)))[0], "双频");
+        s.act(Action::Cursor(i32::MAX));
+        let page = s.key(key);
+        assert_eq!((shown(&page)[0].as_str(), row(&page).contains('·')), (first, code), "{:?}", shown(&page));
+    }
+}

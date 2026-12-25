@@ -520,6 +520,8 @@ impl From<&RsSettings> for EngineSettings {
             symbols: s.symbols,
             aux_code: AuxScheme::of(&s.aux_code),
             aux_mode: StrokeMode::of(&s.aux_mode, StrokeMode::Head),
+            aux_button: true,
+            aux_direct: false,
             tone_mode: StrokeMode::of(&s.tone_mode, StrokeMode::PerChar),
             stand_in: false,
         }

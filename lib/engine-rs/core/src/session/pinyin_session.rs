@@ -6,6 +6,7 @@
 use super::aside_blocks;
 use super::coarse_candidates::{CoarseCandidates, word_text};
 use super::commit_recorder::{self, CommitRecorder, Env};
+use super::direct_aux::{Direct, DirectParts};
 use super::habit_order::HabitOrder;
 use super::long_placing::Shown;
 use super::marked::{Before, Fixed, Mark};
@@ -20,8 +21,8 @@ use super::{
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
     Candidate, CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, Extensions, ExtensionsSource,
-    LayerPrior, ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous,
-    spaces_as_commas,
+    LayerPrior, ModelScores, PackLayers, Penalties, Predictor, TextWords, ToneAllows, WordScorer, char_readings_of,
+    previous, spaces_as_commas,
 };
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
@@ -33,7 +34,7 @@ use crate::pinyin::{
 };
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
-use crate::text::{Text, is_letter, lossy, u16s};
+use crate::text::{Text, code_point_count, is_letter, lossy, u16s};
 use crate::user::{Entry, HabitCounts, LearningUse, UserModel, UserScorer};
 use crate::util::LinkedMap;
 use std::cell::{Cell, OnceCell, RefCell};
@@ -242,6 +243,8 @@ pub struct PinyinParts<'d> {
     pub use_: LearningUse,
     pub learn_to: LearnTo,
     pub reranker: Option<Box<dyn SentencePicker + 'd>>,
+    /// 双拼直接接着打; None: the last keys are pinyin alone.
+    pub direct: Option<DirectParts<'d>>,
     /// The look-ahead the engine's decoders share (`extensions`), asked with the user's counts version; None: the
     /// decoder's own.
     pub extensions: Option<SharedExtensions<'d>>,
@@ -294,6 +297,7 @@ impl<'d> PinyinParts<'d> {
             use_: LearningUse::DEFAULT,
             learn_to: LearnTo::default(),
             reranker: None,
+            direct: None,
             extensions: None,
             char_readings: None,
         }
@@ -412,6 +416,17 @@ pub(super) fn with_decoder<'d, T>(
     state: &mut Option<DecoderState>,
     f: impl FnOnce(&mut Decoder) -> T,
 ) -> T {
+    with_decoder_fitting(p, user, state, None, f)
+}
+
+/// [with_decoder] with which characters fit the marked last syllable, and what one that does not costs.
+pub(super) fn with_decoder_fitting<'d, T>(
+    p: &PinyinParts<'d>,
+    user: Option<&UserModel<'d>>,
+    state: &mut Option<DecoderState>,
+    fits: Option<(ToneAllows, f32)>,
+    f: impl FnOnce(&mut Decoder) -> T,
+) -> T {
     let scorers = Scorers::new(&p.data.model, user, p.use_);
     let prior = p.prior.as_ref().map(|v| {
         let extra = user.map(|u| u as &dyn PackLayers);
@@ -432,6 +447,10 @@ pub(super) fn with_decoder<'d, T>(
     parts.whole = p.use_.whole(user.is_some()).and(zero);
     parts.uncounted = p.use_.uncounted(user.is_some()).and(zero);
     parts.tone_allows = p.tone_allows.as_deref();
+    if let Some((fits, lacking)) = fits {
+        parts.tone_allows = Some(fits);
+        parts.penalties.tone = lacking;
+    }
     let asked = p.extensions.as_ref().map(|get| Asked { get, counts: user.map_or(0, |u| u.counts_version) });
     parts.extensions = asked.as_ref().map(|a| a as &dyn ExtensionsSource);
     let mut decoder = match state.take() {
@@ -501,6 +520,7 @@ pub struct PinyinSession<'d> {
     pub(super) longs: RefCell<LinkedMap<ById, Shown>>,
     pub(super) shows: RefCell<Shows>,
     pub(super) owned: Owned,
+    pub(super) direct: Option<Box<Direct>>,
 }
 
 impl<'d> PinyinSession<'d> {
@@ -546,6 +566,7 @@ impl<'d> PinyinSession<'d> {
             longs: RefCell::new(LinkedMap::new()),
             shows: RefCell::new(Shows::default()),
             owned: Owned::default(),
+            direct: p.direct.is_some().then(Box::default),
             p,
         }
     }
@@ -727,6 +748,9 @@ impl<'d> PinyinSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         let moves = matches!(action, Action::Cursor(_) | Action::Step(_) | Action::Tap(_));
+        if moves && self.direct.is_some() {
+            return self.moved_in_row(action);
+        }
         // the keyboard counts presses unaware of a tap on the preedit: the next press is a press of its own
         let after_move = self.cursor_moved;
         self.cursor_moved = moves;
@@ -735,6 +759,25 @@ impl<'d> PinyinSession<'d> {
             return self.letter(*letter, *again, cursor, *glided);
         }
         self.act(action)
+    }
+
+    // the cursor within the row reads every key as pinyin, at its end again as either
+    fn moved_in_row(&mut self, action: &Action) -> Snapshot {
+        self.cursor_moved = true;
+        let action = match action {
+            Action::Cursor(at) => Action::Cursor(self.plain_place(*at)),
+            Action::Tap(at) => Action::Tap(self.plain_place(*at)),
+            _ => {
+                self.plain_place(0);
+                action.clone()
+            }
+        };
+        let s = self.act(&action);
+        if self.predicting || self.held.is_some() || self.input.is_empty() || self.cursor < self.input.len() {
+            return s;
+        }
+        self.read();
+        self.snapshot(Text::new(), s.handled)
     }
 
     pub(super) fn act(&mut self, action: &Action) -> Snapshot {
@@ -1199,6 +1242,9 @@ impl<'d> PinyinSession<'d> {
         if let Some(h) = self.last_read.aside.get(&c.text) {
             return h.clone();
         }
+        if let Some(code) = self.last_read.direct.as_ref().and_then(|d| d.code(c)) {
+            return lossy(code);
+        }
         // 双拼's keys are no reading to compare
         if self.p.spell {
             return String::new();
@@ -1225,6 +1271,9 @@ impl<'d> PinyinSession<'d> {
         }
         if self.mark().is_some() {
             return self.pick_marked(&c);
+        }
+        if let Some(picked) = self.pick_direct(&c) {
+            return picked;
         }
         let (over, swapped) = self.as_shown(&c);
         // the word goes on into the next syllable: its keys put in order to part them
@@ -1372,7 +1421,7 @@ impl<'d> PinyinSession<'d> {
 
     /// The level whose end is [c]'s, by its code.
     fn level_code(&self, c: &Cand) -> Option<crate::learn::Code> {
-        let decoded = self.last_read.decoded.as_ref()?;
+        let decoded = self.decoded_for(c)?;
         decoded.levels.iter().find(|l| l.end == c.end).map(|l| l.code.clone())
     }
 
@@ -1418,12 +1467,12 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn pinned_here(&self, c: &Cand) -> Option<crate::learn::Words> {
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         self.pinned_on(c, decoded.as_ref().map(|d| d.graph.as_ref()))
     }
 
     // one lookup for the menu, why and [place_demoted], which ranks a [graph] not yet the last read's
-    fn pinned_on(&self, c: &Cand, graph: Option<&SyllableGraph>) -> Option<crate::learn::Words> {
+    pub(super) fn pinned_on(&self, c: &Cand, graph: Option<&SyllableGraph>) -> Option<crate::learn::Words> {
         if !self.recorder.learns() {
             return None;
         }
@@ -1432,12 +1481,12 @@ impl<'d> PinyinSession<'d> {
     }
 
     // 往后排's code: the keys pressed, as the levels rank pins
-    fn demote_code(&self, c: &Cand, graph: Option<&SyllableGraph>) -> crate::learn::Code {
+    pub(super) fn demote_code(&self, c: &Cand, graph: Option<&SyllableGraph>) -> crate::learn::Code {
         super::habit_order::code(&self.ctx(), graph, self.read_from(), c.end, &[], &Meant::new())
     }
 
     /// The demotion [c] is under; None for none. Its reading walked only where its keys hold one.
-    fn demotion_of(
+    pub(super) fn demotion_of(
         &self,
         c: &Cand,
         graph: Option<&SyllableGraph>,
@@ -1464,7 +1513,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn demotion(&self, c: &Cand) -> Option<crate::learn::Words> {
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         let graph = decoded.as_ref().map(|d| d.graph.as_ref());
         self.demotion_of(c, graph, &self.demote_code(c, graph))
     }
@@ -1479,12 +1528,12 @@ impl<'d> PinyinSession<'d> {
                 return self.snapshot(Text::new(), true);
             }
             let read = self.entries_and_slips(&c);
-            let decoded = self.last_read.decoded.clone();
+            let decoded = self.decoded_for(&c);
             let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &read);
             self.recording(|r, _| r.demote(&u16s(&c.text), true, || (code, read.0)));
         } else {
             let Some(words) = self.demotion(&c) else { return self.snapshot(Text::new(), true) };
-            let decoded = self.last_read.decoded.clone();
+            let decoded = self.decoded_for(&c);
             let code = self.demote_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()));
             self.recording(|r, _| r.habits.demote(&code, &words.text, &words.reading, false));
         }
@@ -1540,7 +1589,7 @@ impl<'d> PinyinSession<'d> {
         };
         // pins are the user's say, recorded wherever made
         let read = self.entries_and_slips(&c);
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(&c);
         let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &read);
         self.recording(|r, _| r.pin(&u16s(&c.text), true, || (code, read.0)));
         // a pinned word is one typed: the decoder's collected words are read again, as unpin's and forget's
@@ -1558,7 +1607,7 @@ impl<'d> PinyinSession<'d> {
         if self.predicting {
             return self.snapshot(Text::new(), true);
         }
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(&c);
         let code = self.span_code(&c, decoded.as_ref().map(|d| d.graph.as_ref()), &self.entries_and_slips(&c));
         self.recording(|r, _| r.pin(&pinned.text, false, || (code, None)));
         self.reset_decoder();
@@ -1664,7 +1713,7 @@ impl<'d> PinyinSession<'d> {
         if let Some(s) = self.longs.borrow().get(&ById(c.clone())) {
             return Some(vec![s.entry.clone()]);
         }
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         let graph = graph.or(decoded.as_ref().map(|d| d.graph.as_ref()))?;
         let r = self.readings(c, graph)?;
         Some(
@@ -1677,7 +1726,7 @@ impl<'d> PinyinSession<'d> {
 
     // [entries] and slips off one walk: each walked them, a trie walk a word, at every pin and pick
     pub(super) fn entries_and_slips(&self, c: &Cand) -> (Option<Vec<Entry>>, Meant) {
-        let decoded = self.last_read.decoded.clone();
+        let decoded = self.decoded_for(c);
         self.entries_and_slips_on(c, decoded.as_ref().map(|d| d.graph.as_ref()))
     }
 
@@ -2010,6 +2059,7 @@ impl<'d> PinyinSession<'d> {
         self.last_read = Read::default();
         // what another input method learned since would not reach the scores the decoder keeps key to key
         self.reset_decoder();
+        self.end_direct();
         if let Some(n) = self.nine_keys.as_mut() {
             n.clear();
         }
@@ -2035,21 +2085,10 @@ impl<'d> PinyinSession<'d> {
 
     // the model's pick put first of its part: the first [with] of [sentences], those with the user's words (enforce),
     // or the rest; neither crosses into the other
-    pub(super) fn rerank(&mut self, mut sentences: Vec<Cand>, with: usize) -> Vec<Cand> {
+    pub(super) fn rerank(&mut self, sentences: Vec<Cand>, with: usize) -> Vec<Cand> {
         let before = self.text_before();
         let after = self.read_after();
-        let Some(r) = self.p.reranker.as_mut() else { return sentences };
-        if sentences.len() < 2 {
-            return sentences;
-        }
-        // one pick a key, over the decoder's order (the large model's count and its agreeing with the first go by it)
-        let texts: Vec<Text> = sentences.iter().map(|c| [u16s(&c.text), after.clone()].concat()).collect();
-        let scores: Vec<f32> = sentences.iter().map(|c| c.score).collect();
-        let picked = r.pick(&before, &texts, &scores);
-        let to = if picked < with { 0 } else { with };
-        let c = sentences.remove(picked);
-        sentences.insert(to, c);
-        sentences
+        reranked(self.p.reranker.as_mut(), &before, &after, sentences, with)
     }
 
     pub(super) fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
@@ -2142,6 +2181,25 @@ fn after_chaizi_u(chaizi: &dyn PartsLookup, input: &[u16], from: usize, c: &Cand
     input.get(from) == Some(&key)
         && (key == crate::pinyin::CAPITAL_U || key == CHAIZI)
         && (if c.words.len() == 1 { c.words[0] } else { NO_WORD }) == NO_WORD
+}
+
+/// [PinyinSession::rerank] by [picker].
+pub(super) fn reranked(
+    picker: Option<&mut Box<dyn SentencePicker + '_>>,
+    before: &[u16],
+    after: &[u16],
+    mut sentences: Vec<Cand>,
+    with: usize,
+) -> Vec<Cand> {
+    let Some(r) = picker.filter(|_| sentences.len() > 1) else { return sentences };
+    // one pick a key, over the decoder's order (the large model's count and its agreeing with the first go by it)
+    let texts: Vec<Text> = sentences.iter().map(|c| [u16s(&c.text), after.to_vec()].concat()).collect();
+    let scores: Vec<f32> = sentences.iter().map(|c| c.score).collect();
+    let picked = r.pick(before, &texts, &scores);
+    let to = if picked < with { 0 } else { with };
+    let c = sentences.remove(picked);
+    sentences.insert(to, c);
+    sentences
 }
 
 impl Session for PinyinSession<'_> {
@@ -2292,6 +2350,26 @@ impl Session for PinyinSession<'_> {
         let text = u16s(&c.text);
         (!self.predicting && self.last_read.aside.contains_key(&c.text) && is_one_han(&text))
             .then(|| self.picked_text())
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        let Some(code) = self.last_read.direct.as_ref().and_then(|d| d.code_shown(text, hint)) else {
+            return Vec::new();
+        };
+        let mut over = vec![Text::new(); code_point_count(text)];
+        over.pop();
+        over.push(code.clone());
+        over
+    }
+
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.direct.as_mut()?.by_key = on;
+        if self.predicting || self.input.is_empty() || self.held.is_some() {
+            return None;
+        }
+        self.sync();
+        self.read();
+        Some(self.snapshot(Text::new(), true))
     }
 
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
