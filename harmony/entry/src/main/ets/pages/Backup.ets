@@ -215,7 +215,7 @@ struct Backup {
 
   // in a dialog: a toast is gone before the names are read
   private tellUndone(restores: Restores): boolean {
-    const undone = [restores.tooMany(), restores.undone()].filter((t: string) => t.length > 0).join('\n');
+    const undone = [Restores.tooMany(), restores.undone()].filter((t: string) => t.length > 0).join('\n');
     if (undone.length > 0) {
       this.tell(RESTORED, undone);
     }
