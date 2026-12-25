@@ -1412,7 +1412,7 @@
 - **前提**：B0；在 **按键字符和快捷键** 里把 Q 的下滑设成 **重复上屏**。
 - **操作**：打 `womenquchifan` 分两段选完，点空格，Q 下滑。点一个表情，Q 下滑。用剪贴板贴一条，Q 下滑。用语音说一句，Q 下滑。打 `ni` 不选，Q 下滑。到密码框打 `abc`，再到普通框 Q 下滑。收起键盘再打开，Q 下滑。复制两行 `cd /`、`ls` 贴进普通框，不收键盘切到终端框，Q 下滑。
 - **预期**：分两段选的整句一起重复，点的空格不算；表情、贴的（鸿蒙要先给剪贴板权限）、说的都重复一遍。打着 `ni` 时没有反应，编码还在。密码框里打的不记，普通框里重复的还是之前那一条。收起过键盘以后提示没有可以重复的内容。终端框、无痕时也不记。两行的到了终端什么都没打，键盘上方说「多行内容请用终端自己的粘贴（长按）」（鸿蒙、iPhone 认不出终端，照贴的办法打）。
-- **JVM**：`PressAndRepeatHostTest.theLastWordIsTypedAgainAndNothingWhileTyping`、`PressAndRepeatHostTest.whatIsHiddenIsNotRepeatedAndPuttingAwayForgets`、`PressAndRepeatHostTest.aPasteIsRepeatedButNotAClipShownAsDots`、`PressAndRepeatHostTest.aTalkIsRepeatedWhole`、`PressAndRepeatHostTest.linesAreNotRepeatedIntoATerminal`；设备上不跑。
+- **JVM**：`PressAndRepeatHostTest.theLastWordIsTypedAgainAndNothingWhileTyping`、`PressAndRepeatHostTest.whatIsHiddenIsNotRepeatedAndPuttingAwayForgets`、`PressAndRepeatHostTest.aPasteIsRepeatedButNotAClipShownAsDots`、`PressAndRepeatHostTest.aTalkIsRepeatedWhole`、`PressAndRepeatHostTest.linesAreNotRepeatedIntoATerminal`；设备上不跑。；`.aPasteReadsTheClipboardOnlyWhereItIsKept`（密码框、无痕框里粘贴不另读剪贴板）
 - **iOS**：`BoardsUatHarnessTests.testTheLastWordAgain`。**鸿蒙**：`KeySwipesHarness/theLastWordAgain`。
 
 ### KB-493 [P1] 光标上移、下移、左移、右移

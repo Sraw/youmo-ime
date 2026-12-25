@@ -129,6 +129,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
 - 18 键、14 键上一个手指在一个键上滑动时，另一个手指点这个键不再没反应。安卓、鸿蒙、iPhone 都有。
+- 接实体键盘打字时转屏，候选窗不再跑到屏幕外面。只有安卓有这个问题。
+- 在密码框、无痕框里粘贴，不再为了「重复上屏」多读一次剪贴板。只有安卓有这个问题。
+- 重启手机还没解锁时，键盘用的是最近的设置，不再漏掉在键盘上改的那几项。只有安卓有这个问题。
 
 ### Main changes
 
@@ -199,6 +202,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The licences page has the Rust libraries, each with its licence's text. Android only.
 - Two hints said only once (注音's traditional output, how to have a word remembered) stay 8 seconds. Android only.
 - On the 18- and 14-key boards, a tap on a key another finger is swiping on is no longer lost. On Android, HarmonyOS and iPhone.
+- Turning the phone while typing on a hardware keyboard no longer leaves the candidate window off the screen. Android only.
+- Pasting into a password or incognito field no longer reads the clipboard a second time for **重复上屏**. Android only.
+- Before the first unlock after a restart, the keyboard uses the latest settings, those changed on the keyboard too. Android only.
 - **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
 - **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
 - Importing custom phrases from a UTF-8 file with a byte order mark (an older Windows Notepad's) lost the first phrase without a word. On Android, HarmonyOS and iPhone.

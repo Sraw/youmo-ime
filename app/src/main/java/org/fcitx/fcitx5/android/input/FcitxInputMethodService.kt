@@ -548,6 +548,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         contentView.addView(newCandidatesView)
         inputDeviceMgr.setCandidatesView(newCandidatesView)
         candidatesView = newCandidatesView
+        placeCandidates()
         newCandidatesView
     }
 
@@ -769,6 +770,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         decorView = window.window!!.decorView
         contentView = decorView.findViewById(android.R.id.content)
+        contentView.addOnLayoutChangeListener { v, left, top, right, bottom, wasLeft, wasTop, wasRight, wasBottom ->
+            // turned, folded or split mid-typing: after the pass, which may show a window of its own
+            if (right - left != wasRight - wasLeft || bottom - top != wasBottom - wasTop) v.post(::placeCandidates)
+        }
         // the system's configuration, as onConfigurationChanged gets it, not the app-language one
         lastKnownConfig = Configuration(super.getResources().configuration)
         placeByCutout(lastKnownConfig)
@@ -1118,8 +1123,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // a cut's selection may be 全选's, not reported yet
         if (id == android.R.id.cut || id == android.R.id.paste && selection.latest.isNotEmpty()) fieldWritten.cut()
         currentInputConnection?.performContextMenuAction(id)
-        // the editor's own paste: told by the clipboard alone
-        if (id == android.R.id.paste) clipNow()?.let { clip -> clip.getItemAt(0).text?.let { wentIn(it.toString(), clip.isDotted()) } }
+        // the editor's own paste: told by the clipboard alone, read only where it would be kept
+        if (id == android.R.id.paste && !keepsNothing) clipNow()?.let { clip -> clip.getItemAt(0).text?.let { wentIn(it.toString(), clip.isDotted()) } }
     }
 
     private fun clipNow(): ClipData? =
@@ -1329,8 +1334,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // a clip shown as dots goes in now
     private var dotted = false
 
+    // what goes in here is not repeated
+    private val keepsNothing get() = fieldPolicy.sensitive || currentInputEditorInfo?.isClassNull() == true
+
     private fun wentIn(text: String, hidden: Boolean = dotted) {
-        lastCommit.told(text, voiceAsk.putting, hidden || fieldPolicy.sensitive || currentInputEditorInfo?.isClassNull() == true)
+        lastCommit.told(text, voiceAsk.putting, hidden || keepsNothing)
     }
 
     /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. */
@@ -2159,6 +2167,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         candidatesView?.updateCursorAnchor(contentSize)
     }
 
+    // beside a hardware keyboard, where a new window knows no place or the screen changed size
+    private fun placeCandidates() {
+        decorLocationUpdated = false
+        if (!inputViewStarted || inputDeviceMgr.isVirtualKeyboard) return
+        // till the field tells its cursor, or for good where it never does
+        anchorToCorner()
+        currentInputConnection?.monitorCursorAnchor()
+    }
+
     override fun onUpdateCursorAnchorInfo(info: CursorAnchorInfo) {
         // avoid calling `decorView.getLocationOnScreen` repeatedly
         if (!decorLocationUpdated) {
@@ -2442,7 +2459,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             it.setDimAmount(styledFloat(android.R.attr.backgroundDimAmount))
         }
         dialog.setOnDismissListener {
-            showingDialog = null
+            // told after the next one is shown, where that took its place
+            if (showingDialog === dialog) showingDialog = null
         }
         dialog.show()
         showingDialog = dialog

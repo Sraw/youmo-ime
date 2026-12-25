@@ -4,6 +4,9 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import org.fcitx.fcitx5.android.input.inLandscape
+import android.view.inputmethod.CursorAnchorInfo
+import android.graphics.Matrix
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyCharacterMap
@@ -476,6 +479,32 @@ class HardwareKeyUatTest {
         assertTrue("back taken", h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
         assertFalse("only the card gone by back", menu.isShowing)
         assertTrue(h.candidatesView.isShown)
+        generateSequence(word as View) { it.parent as? View }.first { it.isLongClickable }.performLongClick()
+        h.idle()
+        val again = checkNotNull(h.candidatesView.candidateActionMenu)
+        assertTrue(again.isShowing)
+        h.service.onFinishInputView(true)
+        assertFalse("gone with the keyboard", again.isShowing)
+    }
+
+    // the window laid out anew knew no place till the field next told its cursor, which few tell unasked
+    @Test
+    @Uat("HK-26")
+    fun turnedMidTypingTheCandidatesStayInTheWindow() {
+        val h = harness().start()
+        fun show() = h.emit(HostEvent.Paged(listOf(CandidateWord("", "是", ""), CandidateWord("", "时", "")), 0, false, true))
+        h.type("shi")
+        show()
+        h.service.onUpdateCursorAnchorInfo(CursorAnchorInfo.Builder().setMatrix(Matrix()).setInsertionMarkerLocation(40f, 1900f, 1950f, 1960f, 0).build())
+        h.idle()
+        h.inLandscape {
+            show()
+            h.idle()
+            val decor = h.service.window.window!!.decorView
+            val at = h.candidatesView
+            assertTrue("shown", at.isShown)
+            assertTrue("${at.x},${at.y} ${at.height} in ${decor.width}x${decor.height}", at.y >= 0 && at.y + at.height <= decor.height && at.x + at.width <= decor.width)
+        }
     }
 
     private fun learned(op: LearningOp): LearningResult {

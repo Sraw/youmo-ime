@@ -1511,7 +1511,9 @@ keyboard brought back mid-field is started for that field (`InputView.startInput
 the service while a page of the app is open (`HostDaemon`), so a new service and a restarted host are told which; the service's news of the code moving into the field or out of it, or of a commit
 kept (`codePlaceChanged`), redraws it only while it takes them: redrawn, it was shown, its lone button and
 touch window over the app (at the top left where it had never been placed, a chat's back button under it;
-LC-37). The
+LC-37). A new or resized window puts
+the candidates in the corner till the field tells its cursor again (`placeCandidates`): the old window's place may be outside
+it, and few fields tell unasked. The
 keyboard last typed on going away (`InputManager.InputDeviceListener.onInputDeviceRemoved`, the
 device id of the last key) brings it back too, hidden or shown: the configuration's `keyboard` cannot
 tell, a device with one built in (the emulator's `qwerty2`) reports QWERTY throughout.
@@ -2158,8 +2160,9 @@ Rules for settings, all decided:
   anew that unregister and register others in the same set (a theme change makes the input view
   anew, and `InputView` listens to `splitDock`), which threw ConcurrentModificationException.
 - **Direct boot.** Preferences the keyboard needs before the first unlock (in a password prompt)
-  are copied to device-protected storage (`AppPrefs.syncToDeviceEncryptedStorage`); a new
-  keyboard-facing category belongs in that list.
+  are copied to device-protected storage (`AppPrefs.syncToDeviceEncryptedStorage`, all at a start), each again as it changes:
+  the keyboard changes some itself (九键英文, the toolbar's buttons), and the settings page alone copied its own. A new
+  keyboard-facing category belongs in `readLocked`.
 - **生僻字屏蔽** (`RareCharsFragment`, 词库与短语's row after 常用词; `dev/design/061-rare-char-block.md`)
   is neither store: its file `pinyin/rarechars.txt` (`RareCharsManager`, engine-binding's `RareChoice` over the core's `rare_choice.rs`) is read
   by the engine at `reloadEngine`. The page copies the grid off the engine in one `HostApi.rareGrid`,
