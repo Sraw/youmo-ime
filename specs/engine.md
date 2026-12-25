@@ -1523,7 +1523,10 @@ words are neither corrected nor learned; nor is the rest of a word gone on with 
 cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
-page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
+page, which gives a word back to correction. Typed twice is not enough (D11). A search walks the key order's runs of one
+next letter down from the root, and nearly every word's first three letters are within the slips of any keys: those runs are kept
+(`EnglishData::first_runs`, some 80 KB, made in the warm-up) and each letter's cost on each key worked out once a search, which halved a
+full-keyboard key. `Misspellings` corrects common misspellings the web taught the model as
 words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
 (`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, where it changed) for the words it predicts at a
 sentence's start: off, only a name keeps its capital (`is_name`: the data has it with its capital alone, likelier so by

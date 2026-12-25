@@ -69,6 +69,8 @@ const FREQUENT: i32 = 30_000;
 pub const LIKE_CONTRACTIONS: [&str; 10] = ["hell", "id", "ill", "its", "lets", "shed", "shell", "wed", "well", "were"];
 
 const APOSTROPHE: u16 = b'\'' as u16;
+const A: u16 = b'a' as u16;
+const LETTERS: usize = 26;
 
 /// A word's score after a context: the decoder's `score` function, which the session makes the model's with the
 /// user's counts mixed in.
@@ -370,6 +372,8 @@ struct Search<'s, 'd, 'a, S> {
     n: usize,
     // rows of n + 1, a row per depth
     rows: Vec<f32>,
+    // what each letter meant costs for each key: the same few asked for thousands of words' letters
+    substitutions: Vec<f32>,
     path: Vec<u16>,
     // each word once: it has one key, and the walk ends where it offers a run's words
     found: Vec<Suggestion>,
@@ -397,6 +401,7 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
             touches,
             n,
             rows: vec![0.0; depths * (n + 1)],
+            substitutions: Vec::new(),
             path: vec![0; depths],
             found: Vec::new(),
             offered,
@@ -405,6 +410,10 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
     }
 
     fn run(mut self) -> Vec<Suggestion> {
+        self.substitutions = (0..LETTERS)
+            .flat_map(|i| (0..self.n).map(move |j| (i, j)))
+            .map(|(i, j)| self.cost(A + i as u16, j))
+            .collect();
         self.rows[0] = 0.0;
         for j in 1..=self.n {
             self.rows[j] = self.rows[j - 1] + self.decoder.costs.extra;
@@ -437,6 +446,19 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         if depth >= self.path.len() - 1 {
             return;
         }
+        // nearly every short prefix is within the slips of any keys, so their runs are not looked for anew at each
+        if let Some(runs) = data.first_runs(depth) {
+            for run in &runs[runs.partition_point(|r| r.end as usize <= pos)..] {
+                if pos >= to {
+                    break;
+                }
+                if self.step(depth, run.char) {
+                    self.visit(depth + 1, pos, run.end as usize);
+                }
+                pos = run.end as usize;
+            }
+            return;
+        }
         while pos < to {
             let c = data.key_char(pos, depth);
             let end = run_end(pos, to, c, |i| data.key_char(i, depth));
@@ -456,6 +478,11 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         row[n] <= self.complete_limit && self.at(depth - 1, n) > row[n] && row[n] <= least
     }
 
+    // of typing key [j] for [c]
+    fn cost(&self, c: u16, j: usize) -> f32 {
+        self.decoder.substitution(c, self.keys[j], self.touches.and_then(|t| t[j].as_ref()))
+    }
+
     fn step(&mut self, depth: usize, c: u16) -> bool {
         let costs = self.decoder.costs;
         let (n, w) = (self.n, self.n + 1);
@@ -468,8 +495,12 @@ impl<'s, 'd, 'a, S: EnglishScorer> Search<'s, 'd, 'a, S> {
         for j in 1..=n {
             let t = self.keys[j - 1];
             let extra = if j >= 2 && self.keys[j - 2] == t { costs.repeated } else { costs.extra };
-            let touch = self.touches.and_then(|t| t[j - 1].as_ref());
-            let mut v = self.rows[prev + j - 1] + self.decoder.substitution(c, t, touch);
+            let letter = c.wrapping_sub(A) as usize;
+            let substitution = match self.substitutions.get(letter * n + j - 1) {
+                Some(&cost) if letter < LETTERS => cost,
+                _ => self.cost(c, j - 1),
+            };
+            let mut v = self.rows[prev + j - 1] + substitution;
             v = java_min(v, java_min(self.rows[prev + j] + missed, self.rows[next + j - 1] + extra));
             if self.swapped(depth, j, c) {
                 v = java_min(v, self.at(depth - 1, j - 2) + costs.swapped);
@@ -594,7 +625,7 @@ mod tests {
                     (at / 3.0).floor() - ((c as u8 - b'1') / 3) as f32
                 )
             };
-            Touch::parse(&(format!("0.45,0.4,40,40") + &('2'..='9').map(beside).collect::<String>()))
+            Touch::parse(&('2'..='9').map(beside).fold("0.45,0.4,40,40".to_string(), |t, k| t + &k))
         };
         let mut held_back = 0;
         for _ in 0..800 {
