@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::SyllableMatches;
-use super::flags::ABBREV;
-use super::keys::{Slips, same_bits};
+use super::flags::{ABBREV, FIXED};
+use super::keys::{Meant, Slip, Slips, same_bits};
 use crate::data::NO_WORD;
 use std::cell::OnceCell;
 use std::sync::Arc;
@@ -295,10 +295,24 @@ impl SyllableGraph {
         self.slips(e).is_some()
     }
 
-    /// Where in [edge] the second press of a key pressed twice is, if [syllable] is read so.
-    pub fn twice(&self, edge: usize, syllable: i32) -> Option<usize> {
+    /// The keys [edge] reads as [syllable] means at each place of the input it reads otherwise.
+    pub fn meant(&self, edge: usize, syllable: i32) -> Meant {
+        let i = self.matches(edge).syllables.iter().position(|&s| s == syllable);
+        let Some((slips, i)) = self.slips(edge).zip(i) else { return Meant::new() };
+        slips.meant(i, self.edge_text(edge)).into_iter().map(|(at, k)| (self.from(edge) + at, k)).collect()
+    }
+
+    /// Where in [edge], and how, a key is read as [syllable] other than as typed.
+    pub fn slip(&self, edge: usize, syllable: i32) -> Option<(usize, Slip)> {
         let i = self.matches(edge).syllables.iter().position(|&s| s == syllable)?;
-        self.slips(edge).filter(|s| s.meant(i) == Slips::TWICE).map(|s| s.at(i))
+        self.slips(edge).map(|s| s.slip(i))
+    }
+
+    /// How [edge] reads [syllable] through a key pressed twice, left out or swapped (flags), and None if not so.
+    pub fn fix(&self, edge: usize, syllable: i32) -> Option<i32> {
+        let m = self.matches(edge);
+        let i = m.syllables.iter().position(|&s| s == syllable)?;
+        Some(m.flags[i]).filter(|f| f & FIXED != 0)
     }
 
     /// Log10; 0 for none.
@@ -477,7 +491,10 @@ impl SyllableGraph {
             };
             slips.push(old_slips.map(|s| {
                 let mut out = Slips::default();
-                kept.iter().for_each(|&i| out.add(s.cost(i), s.at(i), s.meant(i)));
+                kept.iter().for_each(|&i| {
+                    let (at, slip) = s.slip(i);
+                    out.add(s.cost(i), at, slip);
+                });
                 out
             }));
             if let Some(Some(a)) = self.edge_against.as_mut().map(|a| &mut a[e]) {

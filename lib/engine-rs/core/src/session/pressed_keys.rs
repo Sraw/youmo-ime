@@ -4,9 +4,8 @@
 use crate::english::chars::lower;
 use crate::pinyin::Touch;
 use crate::pinyin::is_separator;
-use crate::pinyin::{NineKeyLetters, Pin, Slips};
+use crate::pinyin::{Meant, NineKeyLetters, Pin};
 use crate::text::Text;
-use std::collections::BTreeMap;
 
 /// `PressedKeys.Run`: [length] places typed as [keys].
 #[derive(Clone, Debug)]
@@ -163,11 +162,11 @@ impl PressedKeys {
         self.runs.splice(i..j, was);
     }
 
-    /// `keys`: the keys pressed for places [from]..[to], [slips] as the key meant.
-    pub fn keys(&self, from: usize, to: usize, slips: &BTreeMap<usize, u16>) -> Text {
+    /// `keys`: the keys pressed for places [from]..[to], with those [meant] at a place in place of its own.
+    pub fn keys(&self, from: usize, to: usize, meant: &Meant) -> Text {
         let (i, j) = self.indices(from, to);
         let mut out = Text::new();
-        if slips.is_empty() {
+        if meant.is_empty() {
             for r in &self.runs[i..j] {
                 out.extend_from_slice(&r.keys);
             }
@@ -175,10 +174,8 @@ impl PressedKeys {
         }
         let mut place: usize = self.runs[..i].iter().map(|r| r.length).sum();
         for run in &self.runs[i..j] {
-            let meant = if run.length == 1 { slips.get(&place).copied() } else { None };
-            match meant {
-                Some(Slips::TWICE) => {}
-                Some(m) => out.extend(key_of(m)),
+            match meant.get(&place).filter(|_| run.length == 1) {
+                Some(m) => out.extend(m.iter().flat_map(|&k| key_of(k))),
                 None => out.extend_from_slice(&run.keys),
             }
             place += run.length;
@@ -221,6 +218,22 @@ impl PressedKeys {
             place += run.length;
         }
         out
+    }
+
+    /// Whether each place in [from]..[to] was typed a key at a time ([`Typed::by_hand`](crate::pinyin::Typed)).
+    pub fn by_hand(&self, from: usize, to: usize) -> Vec<bool> {
+        let places = self.runs.iter().flat_map(|r| {
+            let by_hand =
+                r.length == 1 && !(r.keys.is_empty() || r.glided || r.multi_tap || r.column || r.pin.is_some());
+            std::iter::repeat_n(by_hand, r.length)
+        });
+        places.take(to).skip(from).collect()
+    }
+
+    /// The keys of place [at] and the next, of a run each, the other way round.
+    pub fn swap(&mut self, at: usize) {
+        let i = self.index_at(at);
+        self.runs.swap(i, i + 1);
     }
 
     pub fn glided(&self, from: usize, to: usize) -> bool {

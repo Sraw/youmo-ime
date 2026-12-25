@@ -16,7 +16,8 @@ use std::rc::Rc;
 use youmo_engine::data::{ModelScorer, NO_WORD};
 use youmo_engine::lattice::{Decoder, DecoderParts, Extensions, ExtensionsSource, ToneAllows, UserWords, Work};
 use youmo_engine::pinyin::{
-    GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
+    Corrections, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, Typed,
+    ZhuyinKeys,
 };
 use youmo_engine::reading::ReadingTable;
 use youmo_engine::session::Keys;
@@ -105,9 +106,11 @@ impl Bench<'_> {
             ensure!(*line == sample.input, "{line} tapped as {}", sample.input);
             kept.reset();
             let input = u16s(line);
+            let by_hand = vec![true; input.len()];
             for n in 1..=input.len() {
                 let touches = sample.touches.as_ref().filter(|_| matches!(tapped, Tapped::Read(_))).map(|t| &t[..n]);
-                let graph = keys.segment(&input[..n], None, touches);
+                let typed = Typed { touches, by_hand: Some(&by_hand[..n]), ..Typed::default() };
+                let graph = keys.segment(&input[..n], &typed);
                 let read = kept.decode(&graph, NO_WORD, NO_WORD);
                 let work = kept.work();
                 sum.arcs += work.arcs;
@@ -140,8 +143,8 @@ impl Bench<'_> {
         }
     }
 
-    /// Tapped on [board], the slips read by [on] take little more than [off] without: a tenth is 1.5 ms of a 双拼 key's
-    /// 14.1 on the 6T.
+    /// Tapped on [board], the slips of neighbouring keys read by [on] take at most a tenth more than [off] without: 1.5 ms
+    /// of a 双拼 key's 14.1 on the 6T.
     fn slips(
         &mut self,
         what: &str,
@@ -150,16 +153,15 @@ impl Bench<'_> {
         [on, off]: [Keys; 2],
         user: Option<&UserModel>,
     ) -> Result<()> {
-        // 双拼's 18 keys take 1.11, a key pressed twice read too
-        let at_most = if board == "k18" { 1.12 } else { 1.10 };
+        const AT_MOST: f64 = 1.10;
         let read = self.type_(lines, &on, user, Tapped::Read(board))?;
         let plain = self.type_(lines, &off, user, Tapped::Unread(board))?;
         println!(
             "{what}: {:.0} arcs, {:.0} scored with the slips read; {:.0}, {:.0} without",
             read.arcs, read.scored, plain.arcs, plain.scored
         );
-        if read.arcs > plain.arcs * at_most || read.scored > plain.scored * at_most {
-            self.over.push(format!("{what}: over {at_most} times"));
+        if read.arcs > plain.arcs * AT_MOST || read.scored > plain.scored * AT_MOST {
+            self.over.push(format!("{what}: over a tenth more"));
         }
         Ok(())
     }
@@ -279,6 +281,29 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
     let zhuyin = in_zhuyin(&chat, dachen, None).into_iter().map(|s| s.input);
     let zhuyin: Vec<String> = zhuyin.filter(|i| length.contains(&i.chars().count())).take(LINES).collect();
     bench.slips("大千", &zhuyin, "zy", nine(dachen), None)?;
+
+    // keys pressed twice, left out and swapped read too, no slips; a quarter over what each was when measured
+    let all = Corrections { twice: true, missed: true, swapped: true };
+    let t9 = |letters| Box::new(T9Segmenter::new(&[], false, letters, false).with_corrections(all));
+    let grouped = |letters| Box::new(GroupedShuangpinSegmenter::new(scheme, letters, &[], true).with_corrections(all));
+    let letters = NineKeyLetters::standard();
+    let zhuyin_nine = in_zhuyin(&chat, ZhuyinKeys::nine(), None).into_iter().map(|s| s.input);
+    let zhuyin_nine: Vec<String> = zhuyin_nine.filter(|i| length.contains(&i.chars().count())).take(LINES).collect();
+    let whole = xiaohe(false);
+    let full = Box::new(PinyinSegmenter::with(&[], true, false).with_corrections(all));
+    let shuangpin = Box::new(ShuangpinSegmenter::new(scheme, &[], true, true).with_corrections(all));
+    for (name, lines, keys, user, caps) in [
+        ("full pinyin", pinyin.clone(), Keys::Plain(full), None, capped(4400.0, 360.0)),
+        ("the nine keys", on(&pinyin, letters)?, Keys::Keyed(t9(letters)), None, capped(22000.0, 4140.0)),
+        ("the 14 keys", on(&pinyin, g14)?, Keys::Keyed(t9(g14)), None, capped(10820.0, 1750.0)),
+        ("注音九键", zhuyin_nine, Keys::Keyed(t9(ZhuyinKeys::nine())), None, capped(9540.0, 1140.0)),
+        ("小鹤", whole.clone(), Keys::Plain(shuangpin), typed, capped(16650.0, 710.0)),
+        ("小鹤 14 keys", on(&whole, g14)?, Keys::Keyed(grouped(g14)), typed, capped(33000.0, 2200.0)),
+        ("小鹤 nine keys", on(&whole, sp9)?, Keys::Keyed(grouped(sp9)), typed, capped(67500.0, 6030.0)),
+    ] {
+        let taken = bench.type_(&lines, &keys, user, Tapped::No)?;
+        bench.held(&format!("{name}, corrected"), taken, caps);
+    }
 
     bench.over.iter().for_each(|o| eprintln!("key-work: {o}"));
     Ok(!bench.over.is_empty() as i32)

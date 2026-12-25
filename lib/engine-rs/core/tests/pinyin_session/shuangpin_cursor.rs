@@ -209,32 +209,6 @@ fn a_fuzzy_or_slipped_key_is_after_the_initial_shown() {
     assert_eq!(drawn(&s.act(Action::Step(-1))), "a|ng");
 }
 
-// @Uat("SP-127")
-#[test]
-fn a_key_pressed_twice_is_before_the_cursor_with_its_own() {
-    let nowhere = (usize::MAX, 0.0, 0.0);
-    for (typed, keys_shown, want) in [("hhc", false, "h|ao"), ("hcc", false, "h|ao"), ("hhc", true, "h|c")] {
-        let mut s = letters(&Learner::new(lexicon(&[("好", -2.0, "hao")], &[])), "XIAOHE", &[], keys_shown);
-        Board::letters().type_slipped(&mut s, &typed.encode_utf16().collect::<Vec<_>>(), nowhere);
-        assert_eq!(drawn(&s.act(Action::Step(-1))), want, "{typed}");
-    }
-}
-
-// @Uat("SP-127")
-#[test]
-fn keys_and_backspaces_after_the_first_key_go_before_one_pressed_twice() {
-    let nowhere = (usize::MAX, 0.0, 0.0);
-    for (typed, at, back, put) in [("hcc", "h|ao", "cc", "hmcc"), ("hhc", "h|ao", "hc", "hhmc")] {
-        for (action, want) in [(Action::Backspace, back), (Action::key('m' as u16), put)] {
-            let mut s = letters(&Learner::new(lexicon(&[("好", -2.0, "hao")], &[])), "XIAOHE", &[], false);
-            Board::letters().type_slipped(&mut s, &typed.encode_utf16().collect::<Vec<_>>(), nowhere);
-            assert_eq!(drawn(&s.act(Action::Step(-1))), at, "{typed}");
-            s.act(action);
-            assert_eq!(lossy(&s.act(Action::CommitRaw).commit), want, "{typed}");
-        }
-    }
-}
-
 #[test]
 fn shown_as_its_keys_the_cursor_is_between_them() {
     for (name, keys, want) in [("XIAOHE", "uh", "u|h"), ("MICROSOFT", "oj", "o|j")] {

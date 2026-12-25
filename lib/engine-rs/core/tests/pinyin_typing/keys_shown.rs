@@ -7,7 +7,7 @@
 use crate::boards::{code, codes, first, keyed, on, plain, scheme, shuangpin};
 use crate::touches;
 use crate::typist::{Lexicon, Typist, lexicon, shown, strings};
-use youmo_engine::pinyin::{Fuzzy, GroupedShuangpinSegmenter, NineKeyLetters, ShuangpinSegmenter};
+use youmo_engine::pinyin::{Corrections, Fuzzy, GroupedShuangpinSegmenter, NineKeyLetters, ShuangpinSegmenter};
 use youmo_engine::session::{Action, Keys, Snapshot};
 use youmo_engine::text::lossy;
 
@@ -252,14 +252,14 @@ fn a_slipped_key_shows_as_the_key_meant() {
 // @Uat("SP-127")
 #[test]
 fn a_key_pressed_twice_shows_once() {
-    let letters = ShuangpinSegmenter::new(scheme("XIAOHE"), &[], true, true).with_neighbours(true);
-    let (mut s, on) = (session(words(), plain(letters), true), touches::letters());
-    let all = s.touched("nihhc", &on.middles("nihhc"));
+    const TWICE: Corrections = Corrections { twice: true, missed: false, swapped: false };
+    let letters = ShuangpinSegmenter::new(scheme("XIAOHE"), &[], true, true).with_corrections(TWICE);
+    let all = session(words(), plain(letters), true).keys("nihhc");
     assert_eq!((first(&all), code(&all)), ("你好".into(), "ni hc".into()));
     let g18 = NineKeyLetters::g18();
     let keys = codes(Some(g18), "niihc");
-    let eighteen = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), g18, &[], true).with_neighbours(true);
-    let all = session(words(), keyed(eighteen), true).touched(&keys, &touches::eighteen().middles(&keys));
+    let eighteen = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), g18, &[], true).with_corrections(TWICE);
+    let all = session(words(), keyed(eighteen), true).keys(&keys);
     assert_eq!((first(&all), code(&all)), ("你好".into(), "ni hc".into()));
 }
 

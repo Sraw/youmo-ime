@@ -5,7 +5,7 @@
 
 use crate::pinyin::own_schemes::OwnSchemes;
 use crate::pinyin::scheme_file::is_id;
-use crate::pinyin::{Fuzzy, NineKeyLetters, ShuangpinScheme};
+use crate::pinyin::{Corrections, Fuzzy, NineKeyLetters, ShuangpinScheme};
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::stroke::StrokeMode;
@@ -77,6 +77,9 @@ pub struct EngineSettings {
     pub fuzzy_even: bool,
     /// Neighbour slips and common misspellings read as meant.
     pub typos: bool,
+    /// A key pressed twice, one left out, two neighbouring ones swapped read as meant, on every pinyin and zhuyin
+    /// keyboard.
+    pub corrections: Corrections,
     pub prediction: bool,
     /// 空格上屏联想词.
     pub space_picks_prediction: bool,
@@ -130,6 +133,7 @@ impl Default for EngineSettings {
             fuzzy: Vec::new(),
             fuzzy_even: false,
             typos: true,
+            corrections: Corrections::default(),
             prediction: true,
             space_picks_prediction: false,
             emoji: true,
@@ -175,6 +179,7 @@ impl PartialEq for EngineSettings {
             && set(&self.fuzzy) == set(&o.fuzzy)
             && self.fuzzy_even == o.fuzzy_even
             && self.typos == o.typos
+            && self.corrections == o.corrections
             && self.prediction == o.prediction
             && self.space_picks_prediction == o.space_picks_prediction
             && self.emoji == o.emoji

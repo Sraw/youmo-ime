@@ -4995,8 +4995,8 @@ pm	12-14
 L	Menu	py丼亹习	DICTIONARY		EVERYWHERE
 W	DICTIONARY	0	sp:Xiaohe	pyerxllr		0	0
 e	engine-shuangpin	0	103	1	key	g	0	-	-0.45,-1.5,40.0,56.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|t,-0.5,-1.0,1.0,1.0|y,0.5,-1.0,1.0,1.0|v,0.0,1.0,1.0,1.0
-=		pgyerxllr	0	0	1	1	0	5	0	1		0	0	2	0	0	-1	0	0
-c	pgyerxllr	pgyerxll乽	pgyerxll亁	pgyerxll乿
+=		pgyerxll r	0	0	1	1	0	5	0	1		0	0	2	0	0	-1	0	0
+c	pgyerxll乽	pgyerxll亁	pgyerxll乿	pgyerxll业
 @uptime	304033
 e	engine-shuangpin	0	101	1	key	e	0	-	-0.2,-0.5,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.5,1.0,1.0,1.0|d,0.5,1.0,1.0,1.0
 =		pgeyerxll r	0	0	1	1	0	5	0	1		0	0	3	0	0	-1	0	0
@@ -5123,8 +5123,8 @@ e	engine-shuangpin	0	101	1	key	e	0	-	-0.2,-0.5,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1.
 =		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 e	engine-shuangpin	0	101	1	key	e	0	-	-0.2,-0.5,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.5,1.0,1.0,1.0|d,0.5,1.0,1.0,1.0
-=		le e	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	世丼	世丽	世	世丸
+=		le e	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	世丼	世丽	世丸	世为
 e	engine-shuangpin	0	100	1	key	d	0	-	0.2,-1.5,40.0,56.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|e,-0.5,-1.0,1.0,1.0|r,0.5,-1.0,1.0,1.0|x,0.0,1.0,1.0,1.0
 =		le er	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	世丼	世丽	丒丼	世丸
@@ -5183,18 +5183,16 @@ e	engine-shuangpin	0	111	1	key	o	0	-	-0.2,-0.5,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.
 c	vy乵世丼ji丑	vy乵世丼ji丐	vy乵世丽ji丑	vy乵丒丼ji丑
 pm	8-9
 e	engine-shuangpin	0	122	1	key	z	0	-	-0.2,-2.5,40.0,56.0|x,1.0,0.0,1.0,1.0|s,0.0,-1.0,1.0,1.0
-=		vy ou le er ji ang	0	0	1	1	0	5	0	1		0	0	5	0	0	-1	0	0
-c	vy乸世丼ji丑	vy乷世丼ji丑	vy乸世丼ji丐	vy乸世丽ji丑
-pm	3-4	9-10
+=		vy o zleedjia h	0	0	1	1	0	5	0	1		0	0	6	0	0	-1	0	0
+c	vy乵zleedjia义	vy乵zleedjia之	vy乵zleedjia乇	vy乵zleedjia与
 @uptime	314495
 e	engine-shuangpin	0	100	1	key	d	0	-	0.0,-1.5,40.0,56.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|e,-0.5,-1.0,1.0,1.0|r,0.5,-1.0,1.0,1.0|x,0.0,1.0,1.0,1.0
 =		vy o zai le er ji ang	0	0	1	1	0	5	0	1		0	0	8	0	0	-1	0	0
 c	vy乵什世丼ji丑	vy乵丝世丼ji丑	vy乵什世丼ji丐	vy乵丛世丼ji丑
 pm	12-13
 e	engine-shuangpin	0	122	1	key	z	0	-	-0.45,-2.5,40.0,56.0|x,1.0,0.0,1.0,1.0|s,0.0,-1.0,1.0,1.0
-=		vy ou dz le er ji ang	0	0	1	1	0	5	0	1		0	0	8	0	0	-1	0	0
-c	vy乸dz世丼ji丑	vy乷dz世丼ji丑	vy乸dz世丼ji丐	vy乸dz世丽ji丑
-pm	3-4	12-13
+=		vy o zai zleedjia h	0	0	1	1	0	5	0	1		0	0	10	0	0	-1	0	0
+c	vy乵什zleedjia义	vy乵丝zleedjia义	vy乵丛zleedjia义	vy乵什zleedjia之
 e	engine-shuangpin	0	105	1	key	i	0	-	0.45,-0.5,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0
 =		vy o zai zi le er ji ang	0	0	1	1	0	5	0	1		0	0	11	0	0	-1	0	0
 c	vy乵什𠜎世丼ji丑	vy乵丝𠜎世丼ji丑	vy乵什𠜎世丼ji丐	vy乵丛𠜎世丼ji丑
@@ -7341,8 +7339,8 @@ c	kp乲kk	kpnkkk	kp乴kkk	kp乳kkk
 pm	3-4
 @uptime	444469
 e	engine-shuangpin	0	103	1	key	g	0	-	0.0,-1.5,40.0,56.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|t,-0.5,-1.0,1.0,1.0|y,0.5,-1.0,1.0,1.0|v,0.0,1.0,1.0,1.0
-=		kp ni kkg	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	kp乲kkg	kp乲kk乂	kp乲kk乀	kp乲kk丿
+=		kp ni kk g	0	0	1	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	kp乲kk乂	kp乲kk乀	kp乲kk丿	kp乲kk乄
 pm	3-4
 @uptime	445051
 e	engine-shuangpin	0	107	1	key	k	0	-	0.2,-1.5,40.0,56.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|i,-0.5,-1.0,1.0,1.0|o,0.5,-1.0,1.0,1.0|m,0.0,1.0,1.0,1.0
@@ -7582,8 +7580,8 @@ e	engine-shuangpin	0	121	1	key	y	0	-	0.0,-0.5,40.0,56.0|t,-1.0,0.0,1.0,1.0|u,1.0
 c	丯iy	丰iy	临iy	丫iy
 @uptime	458980
 e	engine-shuangpin	0	121	1	key	y	0	-	-0.2,-0.5,40.0,56.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.5,1.0,1.0,1.0|h,0.5,1.0,1.0,1.0
-=		de iyy	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丯iyy	丰iyy	临iyy	丫iyy
+=		de iy y	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
+c	丯iy丑	丰iy丑	临iy丑	丫iy丑
 @uptime	459495
 e	engine-shuangpin	0	105	1	key	i	0	-	-0.45,-0.5,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0
 =		de iy yi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
@@ -7700,7 +7698,7 @@ c	乸于jk丯	乸于jk丰	乸于jk丫	乸于jk临
 @uptime	470102
 e	engine-shuangpin	0	113	1	key	q	0	-	0.2,-0.5,40.0,56.0|w,1.0,0.0,1.0,1.0|a,0.5,1.0,1.0,1.0
 =		丯ou shi jkdq	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乸于jkdq	乸丢kd乼	乷丢kd乼	乸专kd乼
+c	乸于jkdq	乸二jkdq	乷于jkdq	乸些jkdq
 e	engine-shuangpin	0	116	1	key	t	0	-	0.2,-0.5,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0
 =		丯ou shi jkdq t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乸于jkdq亦	乸于jkdq交	乸二jkdq亦	乷于jkdq亦
@@ -7855,34 +7853,34 @@ e	engine-shuangpin	14	0	1
 c	乖bi乵亟	乖bi乵丙	乖bi乵亢	乖bi乵亣
 pm	9-12
 e	engine-shuangpin	0	118	1	key	v	0	-	-0.2,-2.5,40.0,56.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0|g,0.0,-1.0,1.0,1.0
-=		vjpbioo shuo	0	0	1	1	0	5	0	1		0	0	1	0	0	-1	0	0
-c	vjpbioo亟	vjpbioo丙	vjpbioo亢	vjpbioo亣
-pm	8-11
+=		vjpbio o shuo	0	0	1	1	0	5	0	1		0	0	1	0	0	-1	0	0
+c	vjpbio乵亟	vjpbio乵丙	vjpbio乵亢	vjpbio乵亣
+pm	9-12
 e	engine-shuangpin	0	115	1	key	s	0	-	0.45,-1.5,40.0,56.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|w,-0.5,-1.0,1.0,1.0|e,0.5,-1.0,1.0,1.0|z,0.0,1.0,1.0,1.0
 =		zhong jie bi o shuo	0	0	1	1	0	10	0	1		0	0	5	0	0	-1	0	0
 c	仇乖bi乵亟	仇乖bi乵丙	仈乖bi乵亟	仈乖bi乵丙
 pm	15-18
 e	engine-shuangpin	0	119	1	key	w	0	-	0.0,-0.5,40.0,56.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.5,1.0,1.0,1.0|s,0.5,1.0,1.0,1.0
-=		zhong wjpbioo shuo	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
-c	仇wjpbioo亟	仇wjpbioo丙	仇wjpbioo亢	仈wjpbioo亟
-pm	14-17
+=		zhong wjpbio o shuo	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
+c	仇wjpbio乵亟	仇wjpbio乵丙	仇wjpbio乵亢	仈wjpbio乵亟
+pm	15-18
 e	engine-shuangpin	0	117	1	key	u	0	-	0.2,-0.5,40.0,56.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.5,1.0,1.0,1.0|j,0.5,1.0,1.0,1.0
 =		zhong wu jie bi o shuo	0	0	1	1	0	10	0	1		0	0	8	0	0	-1	0	0
 c	仇wu乖bi乵亟	仇wu乖bi乵丙	仇wu乖bi乵亢	仈wu乖bi乵亟
 pm	18-21
 e	engine-shuangpin	1	0	1
-=		zhong wjpbioo shuo	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
-c	仇wjpbioo亟	仇wjpbioo丙	仇wjpbioo亢	仈wjpbioo亟
-pm	14-17
+=		zhong wjpbio o shuo	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
+c	仇wjpbio乵亟	仇wjpbio乵丙	仇wjpbio乵亢	仈wjpbio乵亟
+pm	15-18
 @uptime	483749
 e	engine-shuangpin	0	117	1
 =		zhong wu jie bi o shuo	0	0	1	1	0	10	0	1		0	0	8	0	0	-1	0	0
 c	仇wu乖bi乵亟	仇wu乖bi乵丙	仇wu乖bi乵亢	仈wu乖bi乵亟
 pm	18-21
 e	engine-shuangpin	0	109	1	key	m	0	-	0.2,-2.5,40.0,56.0|n,-1.0,0.0,1.0,1.0|k,0.0,-1.0,1.0,1.0
-=		zhong wumjpbioo shuo	0	0	1	1	0	10	0	1		0	0	9	0	0	-1	0	0
-c	仇wumjpbioo亟	仇wumjpbioo丙	仇wumjpbioo亢	仈wumjpbioo亟
-pm	16-19
+=		zhong wumjpbio o shuo	0	0	1	1	0	10	0	1		0	0	9	0	0	-1	0	0
+c	仇wumjpbio乵亟	仇wumjpbio乵丙	仇wumjpbio乵亢	仈wumjpbio乵亟
+pm	17-20
 @uptime	484145
 e	engine-shuangpin	0	102	1	key	f	0	-	0.45,-1.5,40.0,56.0|d,-1.0,0.0,1.0,1.0|g,1.0,0.0,1.0,1.0|r,-0.5,-1.0,1.0,1.0|t,0.5,-1.0,1.0,1.0|c,0.0,1.0,1.0,1.0
 =		zhong wu men jie bi o shuo	0	0	1	1	0	10	0	1		0	0	12	0	0	-1	0	0
@@ -7890,9 +7888,9 @@ c	仇wu乨乖bi乵亟	仇wu乨乖bi乵丙	仇wu乨乖bi乵亢	仈wu乨乖bi乵�
 pm	22-25
 @uptime	484551
 e	engine-shuangpin	0	108	1	key	l	0	-	-0.45,-1.5,40.0,56.0|k,-1.0,0.0,1.0,1.0|o,-0.5,-1.0,1.0,1.0|p,0.5,-1.0,1.0,1.0
-=		zhong wu men ljpbioo shuo	0	0	1	1	0	10	0	1		0	0	14	0	0	-1	0	0
-c	仇wu乨ljpbioo亟	仇wu乨ljpbioo丙	仇wu乨ljpbioo亢	仈wu乨ljpbioo亟
-pm	21-24
+=		zhong wu men ljpbio o shuo	0	0	1	1	0	10	0	1		0	0	14	0	0	-1	0	0
+c	仇wu乨ljpbio乵亟	仇wu乨ljpbio乵丙	仇wu乨ljpbio乵亢	仈wu乨ljpbio乵亟
+pm	22-25
 e	engine-shuangpin	0	100	1	key	d	0	-	0.2,-1.5,40.0,56.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|e,-0.5,-1.0,1.0,1.0|r,0.5,-1.0,1.0,1.0|x,0.0,1.0,1.0,1.0
 =		zhong wu men lai jie bi o shuo	0	0	1	1	0	10	0	1		0	0	16	0	0	-1	0	0
 c	仇wu乨乛乖bi乵亟	仇wu乨乛乖bi乵丙	仇wu乨乛乖bi乵亢	仈wu乨乛乖bi乵亟

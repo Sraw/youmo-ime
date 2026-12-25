@@ -4,14 +4,15 @@
 //! 双拼 (`ShuangpinScheme.kt`, `ShuangpinSegmenter.kt`): a key for each initial and final, so every syllable is
 //! two keys.
 
+use super::corrections::{Corrections, Reads, SHUANGPIN, Shorts, corrected, one_short};
 use super::flags::{ABBREV, COMPLETION, NEIGHBOUR, TYPO};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keyed::{Keyed, Pin};
-use super::keys::{SlipCost, Slips, Touch, pressed_twice};
+use super::keys::{Slip as Read, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, marked};
 use super::nine_keys::NineKeyLetters;
 use super::spelling_index::{INITIALS, SyllableMatches, U_IS_V, finals_after, keep_best, split, variants, z_reads_zh};
-use super::{Fuzzy, Segmenter, syllables};
+use super::{Fuzzy, Segmenter, Typed, syllables};
 use crate::text::lossy;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
@@ -283,6 +284,8 @@ pub struct ShuangpinSegmenter<'l> {
     scheme: &'l ShuangpinScheme,
     neighbours: bool,
     slip_cost: SlipCost,
+    corrections: Corrections,
+    short: OnceLock<Shorts>,
     latin: Vec<&'l dyn LatinSource>,
     capital_u: bool,
     arena: Arc<[SyllableMatches]>,
@@ -423,6 +426,8 @@ impl<'l> ShuangpinSegmenter<'l> {
             scheme,
             neighbours: false,
             slip_cost: SHUANGPIN_SLIP,
+            corrections: Corrections::default(),
+            short: OnceLock::new(),
             latin: Vec::new(),
             capital_u: false,
             arena: arena.into(),
@@ -455,6 +460,12 @@ impl<'l> ShuangpinSegmenter<'l> {
         self
     }
 
+    /// Keys pressed twice, left out or swapped read too.
+    pub fn with_corrections(mut self, corrections: Corrections) -> Self {
+        self.corrections = corrections;
+        self
+    }
+
     pub fn with_slip_cost(mut self, cost: SlipCost) -> Self {
         self.slip_cost = cost;
         self
@@ -480,7 +491,8 @@ impl<'l> ShuangpinSegmenter<'l> {
     fn taken(&self, input: &[u16], pin: &Pin, next: usize, edges: &mut GraphEdges) {
         let Some(t) = &self.taken else { return };
         let spelling = lossy(&pin.spelling);
-        let (keys, kind, m) = if pin.keys > 1 {
+        // one key too where the other was left out
+        let (keys, kind, m) = if pin.keys > 1 || !t.initials.contains_key(&spelling) {
             (pin.keys, Kind::Syllable, t.syllables.get(&spelling))
         } else if let Some(m) = t.with_final.get(&(spelling.clone(), next as u16)) {
             (2, Kind::Syllable, Some(m))
@@ -493,7 +505,33 @@ impl<'l> ShuangpinSegmenter<'l> {
         }
     }
 
-    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, touches: Option<&[Option<Touch>]>, pins: &[Pin]) {
+    fn corrected(&self, input: &[u16], at: usize, typed: &Typed, edges: &mut GraphEdges) {
+        let set = |i: u32| (i != 0).then(|| &self.arena[i as usize]);
+        let exact = |keys: &[u16]| match keys {
+            &[a, b] => set(self.pairs[a as usize * KEYS + b as usize]),
+            _ => None,
+        };
+        let short = |keys: &[u16]| {
+            let all = || {
+                let pair = |(i, &m): (usize, &u32)| Some((vec![(i / KEYS) as u16, (i % KEYS) as u16], set(m)?));
+                one_short(self.pairs.iter().enumerate().filter_map(pair))
+            };
+            self.short.get_or_init(all).get(keys)
+        };
+        let reads = Reads {
+            on: self.corrections,
+            costs: SHUANGPIN,
+            key: &|c| (c as usize) < KEYS && self.upper[c as usize] == 0,
+            exact: &exact,
+            short: &short,
+            alone: &|_| false,
+            pairs: true,
+        };
+        corrected(input, at, typed, &reads, edges);
+    }
+
+    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, typed: &Typed) {
+        let pins = typed.pins;
         let key = input[at] as usize;
         if key >= KEYS {
             return;
@@ -509,24 +547,13 @@ impl<'l> ShuangpinSegmenter<'l> {
             return;
         }
         let pair = if next < KEYS { self.pairs[key * KEYS + next] } else { 0 };
-        if let Some(t) = touches
+        if let Some(t) = typed.touches.filter(|_| self.neighbours)
             && next < KEYS
             && self.upper[next] == 0
         {
             self.slipped(input, at, pair, t, edges);
         }
-        if let Some(twice) = pressed_twice(input, at, touches, |c| (c as usize) < KEYS)
-            && next < KEYS
-            && (input[at + 2] as usize) < KEYS
-            && !pins.iter().any(|p| p.at == at + 2)
-        {
-            let p = self.pairs[key * KEYS + input[at + 2] as usize];
-            if p != 0 {
-                let m = self.arena[p as usize].with(NEIGHBOUR);
-                let slips = Slips::twice(m.len(), twice - at);
-                edges.add_with(at, 3, Kind::Syllable, Matches::Own(m), None, Some(slips));
-            }
-        }
+        self.corrected(input, at, typed, edges);
         if pair != 0 {
             edges.add(at, 2, Kind::Syllable, Matches::Shared(pair));
             if self.abbrevs[key] != 0 {
@@ -589,7 +616,7 @@ impl<'l> ShuangpinSegmenter<'l> {
         let mut slips = Slips::default();
         let mut m = SyllableMatches::default();
         for (&s, slip) in &best {
-            slips.add(slip.cost, slip.at, slip.meant);
+            slips.add(slip.cost, slip.at, Read::Key(slip.meant));
             m.syllables.push(s);
             m.flags.push(slip.flags);
         }
@@ -628,21 +655,6 @@ impl Keyed for ShuangpinSegmenter<'_> {
         true
     }
 
-    fn segment_pinned(&self, input: &[u16], touches: Option<&[Option<Touch>]>, pins: &[Pin]) -> SyllableGraph {
-        let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
-        let touches = touches.filter(|_| self.neighbours);
-        let pinned = |at: usize| pins.iter().any(|p| (p.at..p.at + p.keys).contains(&at));
-        GraphEdges::build(input, &self.arena, false, true, |at, edges| {
-            self.walk(input, at, edges, touches, pins);
-            if let Some(l) = &letters
-                && l[at]
-                && !pinned(at)
-            {
-                edges.add(at, 1, Kind::Letter, Matches::Static(letter_matches(input[at])));
-            }
-        })
-    }
-
     fn letter_taken(&self, c: u16) -> u16 {
         c - b'A' as u16 + TAKEN_A
     }
@@ -669,13 +681,18 @@ impl Keyed for ShuangpinSegmenter<'_> {
 }
 
 impl Segmenter for ShuangpinSegmenter<'_> {
-    fn segment_touched(
-        &self,
-        input: &[u16],
-        _taps: Option<&[f32]>,
-        touches: Option<&[Option<Touch>]>,
-    ) -> SyllableGraph {
-        self.segment_pinned(input, touches, &[])
+    fn segment_typed(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
+        let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
+        let pinned = |at: usize| typed.pins.iter().any(|p| (p.at..p.at + p.keys).contains(&at));
+        GraphEdges::build(input, &self.arena, false, true, |at, edges| {
+            self.walk(input, at, edges, typed);
+            if let Some(l) = &letters
+                && l[at]
+                && !pinned(at)
+            {
+                edges.add(at, 1, Kind::Letter, Matches::Static(letter_matches(input[at])));
+            }
+        })
     }
 
     fn reads(&self, c: u16) -> bool {

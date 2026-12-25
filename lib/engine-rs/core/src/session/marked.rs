@@ -11,7 +11,10 @@ use super::pressed_keys::PressedKeys;
 use super::stood::Stood;
 use super::{Action, Cand, Snapshot};
 use crate::data::NO_WORD;
-use crate::pinyin::{Hold, Kind, Pin, SEPARATOR, Slips, SyllableGraph, is_letter, skip_separators, syllables, tone_of};
+use crate::pinyin::flags::{FIXED, SWAP_OUT};
+use crate::pinyin::{
+    Hold, Kind, Meant, Pin, SEPARATOR, SyllableGraph, Typed, is_letter, skip_separators, syllables, tone_of,
+};
 use crate::text::{Text, u16s};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -34,6 +37,8 @@ pub(super) struct Mark {
     cursor: usize,
     // a piece of what stands before it was put in, for the list to follow
     lead: bool,
+    // the places of keys put in order over two syllables, each to be read alone
+    swapped: Vec<usize>,
 }
 
 impl Mark {
@@ -95,19 +100,43 @@ impl PinyinSession<'_> {
         let (preedit, places, marks) = (read.preedit.clone(), read.places.clone(), read.marks.clone());
         let (from, start) = (self.read_from(), row[index].at);
         let to = skip_separators(&self.input, row[index].end);
+        let swapped = self.swapped();
         let lead = start > from;
         if lead {
             let text = now[..index].concat();
             let words = self.words.last_two(&text);
             self.pieces.push(Piece { text, words, end: start, entries: None, learned: None });
         }
+        swapped.iter().for_each(|&at| self.swap_keys(at));
         let input = self.input.split_off(to);
         let pressed = self.recorder.pressed.split_off(to);
         self.cursor = to;
-        let mark = Mark { row, now, stands, index, cursor, lead };
+        let mark = Mark { row, now, stands, index, cursor, lead, swapped };
         self.held = Some(Held { pieces: Vec::new(), input, pressed, preedit, places, marks, mark: Some(mark) });
         self.read();
         self.snapshot(Text::new(), true)
+    }
+
+    // where the sentence shown reads a syllable's last key and the next one's first swapped
+    fn swapped(&self) -> Vec<usize> {
+        let read = &self.last_read;
+        let (Some(best), Some(decoded)) = (&read.best, &read.decoded) else { return Vec::new() };
+        let graph = &decoded.graph;
+        if !graph.has_slips() {
+            return Vec::new();
+        }
+        let out = |&(&s, &e): &(&i32, &usize)| graph.fix(e, s).is_some_and(|f| f & SWAP_OUT != 0);
+        let mut from = graph.start;
+        let mut places = Vec::new();
+        for (&word, &to) in best.words.iter().zip(&best.ends) {
+            let r = if word == NO_WORD { None } else { self.reading(graph, from, to, word) };
+            if let Some(r) = r {
+                let swaps = r.syllables.iter().zip(&r.edges).filter(out);
+                places.extend(swaps.map(|(_, &e)| self.read_from() + graph.to(e) - 1));
+            }
+            from = to;
+        }
+        places
     }
 
     // every syllable shown, held as it is, with the sentence's character, and which one starts at [hit]
@@ -163,10 +192,11 @@ impl PinyinSession<'_> {
         let mut spelt = u16s(syllables().spelling(syllable));
         let read = if k.pins() {
             let keys = graph.edge_text(e);
-            k.segment_pinned(keys, None, &[Pin { at: 0, keys: keys.len(), spelling: spelt }])
+            let pins = &[Pin { at: 0, keys: keys.len(), spelling: spelt }];
+            k.segment_typed(keys, &Typed { pins, ..Typed::default() })
         } else {
             spelt.push(SEPARATOR);
-            k.segment_touched(&spelt, None, None)
+            k.segment_typed(&spelt, &Typed::default())
         };
         let whole = |&w: &usize| read.kind(w) == Kind::Syllable && read.to(w) == read.end();
         let partners: Vec<i32> =
@@ -190,6 +220,7 @@ impl PinyinSession<'_> {
             self.pieces.pop();
         }
         self.put_back(h);
+        mark.swapped.iter().for_each(|&at| self.swap_keys(at));
         self.cursor = mark.cursor;
         Some(mark)
     }
@@ -215,6 +246,7 @@ impl PinyinSession<'_> {
 
     // what was chosen or taken there already, again: nothing for a Backspace to take back
     fn unchanged(&mut self, before: Before) -> Snapshot {
+        self.input = before.input;
         self.recorder.pressed = before.pressed;
         self.nine_keys = before.nine_keys;
         self.stood = before.stood;
@@ -229,15 +261,8 @@ impl PinyinSession<'_> {
         if mark.row.len() == 1 && !mark.lead && self.fixes.is_empty() {
             self.cursor = self.input.len();
             self.read();
-            loop {
-                let n = self.last_read.candidates.len();
-                if let Some(i) = self.last_read.candidates.iter().position(|x| x.text == c.text && x.end >= c.end) {
-                    return self.pick(i as i32);
-                }
-                self.read_until(n + 1, false);
-                if self.last_read.candidates.len() == n {
-                    break;
-                }
+            if let Some(picked) = self.pick_text(&c.text, c.end) {
+                return picked;
             }
         }
         let before = self.as_it_is();
@@ -248,6 +273,7 @@ impl PinyinSession<'_> {
         let word = if c.words[0] == NO_WORD { self.p.index.find(&text) } else { c.words[0] };
         self.note_stood(mark.stands);
         mark.row[mark.index].chosen = Some((text, word));
+        mark.swapped.iter().for_each(|&at| self.swap_keys(at));
         self.fix_row(mark.row);
         self.changed(before)
     }
@@ -270,6 +296,8 @@ impl PinyinSession<'_> {
         }
         let mut mark = self.taken_apart().expect("a syllable listed");
         let before = self.as_it_is();
+        mark.swapped.iter().for_each(|&at| self.swap_keys(at));
+        let read = self.input.clone();
         self.note_stood(std::mem::take(&mut mark.stands));
         let k = self.p.segmenter.bar().expect("a bar");
         let n = self.nine_keys.as_mut().expect("nine keys");
@@ -278,7 +306,7 @@ impl PinyinSession<'_> {
         let length = self.input.len();
         let end = n.take_again(&mut self.input, index, was.at, was.end, &mut self.recorder.pressed, k);
         let pins = |k: &PressedKeys| k.pins(0, length);
-        if self.input == before.input && was.chosen.is_none() && pins(&self.recorder.pressed) == pins(&before.pressed) {
+        if self.input == read && was.chosen.is_none() && pins(&self.recorder.pressed) == pins(&before.pressed) {
             return self.unchanged(before);
         }
         let delta = self.input.len() as i64 - length as i64;
@@ -296,13 +324,19 @@ impl PinyinSession<'_> {
         self.changed(before)
     }
 
-    // where the second press is, of a syllable from [at] to [end] read through a key pressed twice
-    fn pressed_twice(&self, at: usize, end: usize) -> Option<usize> {
-        let graph = &self.last_read.decoded.as_ref()?.graph;
+    // the keys meant by those from [at] to [end], a syllable read through one pressed twice, left out or swapped
+    fn meant_over(&self, at: usize, end: usize) -> Meant {
         let from = self.read_from();
-        let twice = |e| graph.matches(e).syllables.iter().find_map(|&s| graph.twice(e, s));
-        let mut over = graph.edges(at.checked_sub(from)?).filter(|&e| graph.edge_text(e).len() == end - at);
-        over.find_map(twice).map(|t| at + t)
+        let Some(graph) = self.last_read.decoded.as_ref().map(|d| &d.graph).filter(|_| at >= from) else {
+            return Meant::new();
+        };
+        let mut over = graph.edges(at - from).filter(|&e| graph.edge_text(e).len() == end - at);
+        let meant = over.find_map(|e| {
+            let m = graph.matches(e);
+            let i = m.flags.iter().position(|f| f & FIXED != 0)?;
+            Some(graph.meant(e, m.syllables[i]))
+        });
+        meant.unwrap_or_default().into_iter().map(|(p, k)| (from + p, k)).collect()
     }
 
     /// The readings the syllable listed may have instead, on its own keys.
@@ -310,10 +344,9 @@ impl PinyinSession<'_> {
         let Some(m) = self.mark() else { return };
         let (at, end) = (m.row[m.index].at, m.row[m.index].end);
         let Some(k) = self.p.segmenter.bar() else { return };
-        let twice = self.pressed_twice(at, end);
-        let once = twice.map(|at| (at, Slips::TWICE)).into_iter().collect();
-        let keys = self.recorder.pressed.keys(at, end, &once);
-        let graph = if k.pins() { k.segment_pinned(&keys, None, &[]) } else { k.segment_touched(&keys, None, None) };
+        let meant = self.meant_over(at, end);
+        let keys = self.recorder.pressed.keys(at, end, &meant);
+        let graph = k.segment_typed(&keys, &Typed::default());
         let learns = self.learning() && self.recorder.learns();
         let taken = if learns {
             self.recorder.habits.bar(&self.recorder.take_layout, &keys)
@@ -322,7 +355,7 @@ impl PinyinSession<'_> {
         };
         let data = self.p.data;
         if let Some(n) = self.nine_keys.as_mut() {
-            n.offer_for(at, end - at, &keys, twice, &graph, &taken, k, data);
+            n.offer_for(at, end - at, &keys, &meant, &graph, &taken, k, data);
         }
     }
 

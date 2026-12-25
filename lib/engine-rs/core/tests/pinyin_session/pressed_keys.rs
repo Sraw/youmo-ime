@@ -29,7 +29,7 @@ fn read(keys: &PressedKeys, from: usize, to: usize) -> String {
 
 // as [read], the places in [slips] as the key meant
 fn meant(keys: &PressedKeys, from: usize, to: usize, slips: &[(usize, char)]) -> String {
-    lossy(&keys.keys(from, to, &slips.iter().map(|&(at, c)| (at, c as u16)).collect()))
+    lossy(&keys.keys(from, to, &slips.iter().map(|&(at, c)| (at, vec![c as u16])).collect()))
 }
 
 #[test]

@@ -12,7 +12,7 @@ use youmo_engine::learn::control::learning_op::{
 };
 use youmo_engine::learn::control::{BackupOp, BackupResult, LearningOp, LearningResult};
 use youmo_engine::learn::record::Code;
-use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys, syllables};
+use youmo_engine::pinyin::{Corrections, Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys, syllables};
 use youmo_engine::reading::{CandidateCard, CardReading, CharCard, CharRow, Part, ReadingStyle, WordCard, WordRow};
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
@@ -475,6 +475,7 @@ impl From<&RsSettings> for EngineSettings {
             fuzzy: s.fuzzy.iter().filter_map(|f| Fuzzy::of_name(f)).collect(),
             fuzzy_even: s.fuzzy_even,
             typos: s.typos,
+            corrections: Corrections::default(),
             prediction: s.prediction,
             space_picks_prediction: s.space_picks_prediction,
             emoji: s.emoji,

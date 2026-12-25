@@ -10,7 +10,7 @@ use youmo_engine::learn::imported::spelled;
 use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::{
-    Fuzzy, NineKeyLetters, PinyinSegmenter, ShuangpinScheme, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
+    Fuzzy, NineKeyLetters, PinyinSegmenter, Segmenter, ShuangpinScheme, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
 };
 use youmo_engine::session::{Action, Keys, Offer, PinyinParts, Session};
 use youmo_engine::text::{lossy, u16s};
@@ -411,7 +411,7 @@ fn a_keys_search_for_a_sentence_is_bounded() {
     let segmenter = PinyinSegmenter::new();
     let mut found = 0;
     for keys in ["deshiwo", "dswn", "zhongguoda", "nitazaiyou", "shangxiadi"] {
-        found += s.model().completions(&segmenter.segment_utf16(&u16s(keys), None), 2, 3).len();
+        found += s.model().completions(&segmenter.segment(keys), 2, 3).len();
         let (walked, _) = s.model().long_work();
         assert!(walked <= 2 * (MAX_WALKED + 1), "{keys}: {walked}");
     }
@@ -419,7 +419,7 @@ fn a_keys_search_for_a_sentence_is_bounded() {
     let alone = |e: &&Entry| own.iter().filter(|o| o.syllables[..4] == e.syllables[..4]).count() == 1;
     let typed = own.iter().find(alone).unwrap();
     let start = lossy(&spelled(&typed.syllables[..4])).replace(' ', "'");
-    let shown = s.model().completions(&segmenter.segment_utf16(&u16s(&start), None), 2, 3);
+    let shown = s.model().completions(&segmenter.segment(&start), 2, 3);
     assert!(shown.iter().any(|c| c.entry.text == typed.text));
 }
 
@@ -433,6 +433,6 @@ fn initials_that_start_hundreds_of_sentences_are_read_only_so_far() {
             [0, 1, 2, 3, 4].iter().map(|k| char::from_u32(0x4E00 + (i * 5 + k) as u32).unwrap()).collect();
         s.model().list_by_hand(&Entry::new(u16s(&text), vec![a, b, a, b, a]));
     }
-    s.model().completions(&PinyinSegmenter::new().segment_utf16(&u16s("dddd"), None), 2, 3);
+    s.model().completions(&PinyinSegmenter::new().segment("dddd"), 2, 3);
     assert_eq!(s.model().long_work().0, MAX_WALKED + 1);
 }

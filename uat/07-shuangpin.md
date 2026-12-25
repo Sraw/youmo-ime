@@ -736,11 +736,15 @@
 - **预期**：点正中时「突」「提」这些音谁也不多扣，和不看位置时一样；点最左边 tu 在前，点最右边 ti 在前；三个字母的键按离得最近的排；点偏到旁边的键上时那个键也能读出，靠点的地方近的字母略优先；叠着写的看上下；`lean="off"` 的键不看；功能键和空档不当成字母键。App 自带的 18 键、14 键上点正中和不看位置时一样；都点最左边时 bi 的字比都点最右边时靠前，都点最右边时 14 键 ni、18 键 nuo（IO 的右边是 O）的字比都点最左边时靠前，谁排第一不定；九键依次是和不看位置时一样、wu 在前、zu 在前；拼音不读双拼的键；九键在快速输入里不管点在哪一边都算这个数字。
 - **JVM**：Rust `shuangpin_on_a_layouts_own_groups_weighs_the_letters_of_a_key_by_where_it_was_tapped`、`shuangpin_on_a_layouts_own_groups_weighs_the_key_slipped_to_a_little`、`a_letter_on_two_keys_or_under_another_is_weighed_on_the_key_tapped`、`a_slip_costs_as_little_on_the_apps_grouped_keys_as_on_a_layouts_own`、`a_function_key_or_a_gap_beside_a_key_is_no_neighbour`、`where_a_shuangpin_tap_fell_on_a_layouts_own_key_picks_the_letter`、`where_a_shuangpin_tap_fell_on_the_apps_grouped_keys_picks_the_letter`、`shuangpins_nine_keys_send_where_across_the_digit_the_tap_fell`、`shuangpins_taps_are_read_as_pinyins_of_the_same_place`、`a_tap_on_shuangpins_groups_is_weighed_by_the_schemes_letters`；设备上不跑。键盘发出落点见 PY-152。
 
-### SP-127 [P1] [共用] 双拼里一个键连按了两下，当按了一下
-- **前提**：无（引擎级）。
-- **操作**：小鹤，全键盘、18 键、14 键、九键和自己分组的 17 键，都用手指点在键中间：依次打 `nihhc`、`nihcc`、`nnihc`、`niihc`，选「你好」；打 `nihccma` 先选「你好」，打 `niihcma` 先选「你」；在全键盘以外的几种上打 `nnihc`、`nihcc`，从音节条依次点最上面的音节；再打 `aa`、`dada`、`uuuu`；开着 **编码行显示双拼按键** 打 `nihhc`；光标往左走一格，按一个键、退格各试一次；关掉 **纠正错拼和按偏的键**，和不带落点（实体键盘、读屏双击）时各打一次 `nihhc`。
-- **预期**：前四种读得出「你好」，全键盘上排第一，编码行 `ni hao` 里纠过的那个音节颜色淡一些，学到的是 `nihc`；先选「你好」后编码行剩 `ma`，先选「你」后剩 `hao ma`，多按的那一下不留下，学到的也不带它；音节条先是 ni 再是 hao，点完什么都不剩（乱序17 也一样）；`aa`、`dada`、`uuuu` 照原样每两个键读一个音节。显示双拼按键时是 `ni hc`；光标停在 `h|ao`（显示按键时 `h|c`），打 `hcc` 时也是，插进去的键在两个 `c` 前面，退格删的是 `h`。关掉开关和不带落点时不改。
-- **JVM**：Rust `a_shuangpin_key_pressed_twice_is_read_as_once_where_all_three_are_tapped`、`a_word_read_through_a_key_pressed_twice_is_learned_without_it`、`a_key_pressed_twice_shows_once`、`a_key_pressed_twice_is_before_the_cursor_with_its_own`、`a_word_picked_first_takes_the_second_press_of_its_last_key`、`the_syllable_bar_offers_the_syllable_shown_with_both_presses`、`keys_and_backspaces_after_the_first_key_go_before_one_pressed_twice`；设备上不跑。
+### SP-127 [P1] [共用] 连按了两下、漏按、按反的键，各自打开了就当按对的读
+- **前提**：无（引擎级）。连按两下、漏按、按反三种各是一个开关，都是关的；下面除了最后一步都先打开。
+- **操作**：全拼（全键盘、18 键、14 键、九键、自己分组的 17 键）、小鹤（同样五种，加乱序17）、注音九键和注音全键盘，一个键一个键地打，不用管点在键的哪里：
+  - 连按两下：全拼 `nnihaoma`、`nihaooma`，小鹤 `nnihcma`、`nihccma`；漏按：`nihoma`，`nihma`、`nicma`；按反：`inhaoma`、`nihoama`、`nhiaoma`，`nichma`、`nhicma`；注音照「ㄋㄧㄏㄠㄇㄚ」同样各打错一处。
+  - 每一种先选「你」、先选「你好」各一次；全键盘以外从音节条依次点最上面的音节，再退格退回来；点编码行的一个音节换字，再退格。
+  - 小鹤全键盘上光标从末尾往左一格一格走，编码行显示拼音和显示双拼按键各走一次；在 `hcc`、`hhc` 的中间插一个键、退格。
+  - 小鹤打 `aa`、`dada`、`uuuu`；全拼滑行打 `nnihao`；三个开关全关，各打一次。
+- **预期**：读出「你好吗」，编码行和打对时一样，只是纠过的音节颜色淡一些（跨两个音节按反的，两个都淡）；学到的编码和打对时一样。先选的词把它显示的键都带走，剩下的和打对时一样；跨两个音节按反的，前一个字单独在候选里时（全键盘开着简拼）选它，后一个字也还完整。音节条给的就是编码行上的音节，点完什么都不剩，退回来键还是原来按的顺序。光标：连按两下的停在第一下前面，漏了后一个键的停在按了的那个键后面，漏了前一个键的、同一音节里按反的中间不停；退格删的是真正最后按的键。`aa`、`dada`、`uuuu` 每两个键读一个音节；滑行打的不改；全关时和没有这个功能时一模一样。正在打的最后一个音节不当漏了键。
+- **JVM**：Rust `shuangpin_keys_pressed_twice_left_out_and_swapped_are_read_as_meant`、`keys_pressed_twice_left_out_and_swapped_show_and_are_learned_as_meant`、`a_word_picked_first_takes_all_the_keys_it_is_shown_for`、`a_character_picked_whose_last_key_is_after_the_next_ones_first_leaves_the_next_whole`、`the_syllable_bar_offers_the_syllables_shown_over_all_their_keys`、`a_syllable_tapped_is_changed_alone_over_keys_swapped_with_the_next`、`the_cursor_in_a_shuangpin_syllable_is_where_a_key_can_go_in`、`keys_go_in_and_out_at_the_cursor_as_they_were_pressed`、`letters_glided_or_chosen_are_read_as_they_are`、`a_key_pressed_twice_shows_once`；设备上不跑。
 
 ### SP-130 [P1] [共用] 双拼编码行里的光标停在声母和韵母之间
 - **前提**：B0-双拼。

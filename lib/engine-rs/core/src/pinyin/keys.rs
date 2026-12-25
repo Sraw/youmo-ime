@@ -5,6 +5,7 @@
 //! (`KeyNeighbours.kt`, `Touch.kt`, `Slips.kt`).
 
 use crate::data::java_min0;
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 /// Letters a finger may hit instead of the one meant on the app's QWERTY (`KeyNeighbours`): either side and
@@ -130,12 +131,27 @@ impl SlipCost {
     }
 }
 
-/// An edge's matches read with one key slipped (`Slips`): each one's cost (log10) and which key it reads as
-/// which letter, or as [no key](Slips::TWICE).
+/// How a match reads a place other than as typed.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Slip {
+    /// Another key meant.
+    Key(u16),
+    /// A second press of the key before: none meant.
+    Twice,
+    /// This key left out before it, or after the last.
+    Missed(u16),
+    /// It and the next the other way round.
+    Swapped,
+}
+
+/// The keys meant at each place that does not stand as typed.
+pub type Meant = BTreeMap<usize, Vec<u16>>;
+
+/// An edge's matches read with one key other than as typed (`Slips`): each one's cost (log10), where, and how.
 #[derive(Clone, Debug, Default)]
 pub struct Slips {
     cost: Vec<f32>,
-    keys: Vec<i32>,
+    keys: Vec<(usize, Slip)>,
 }
 
 impl PartialEq for Slips {
@@ -152,40 +168,7 @@ pub(crate) fn same_bits(a: f32, b: f32) -> bool {
     canon(a) == canon(b)
 }
 
-// what a second press costs (log10): at -3 it turns a sentence tapped at σ 0.15 wrong on the 14 keys, at -3.5 one with
-// the sentence model, and now and then what shows between a pair's two keys (小鹤 hhd: 还, not 行 and a d)
-const TWICE: f32 = -4.0;
-
-/// The place in [input] of the second press where the three keys from [at], all tapped, may be two with one pressed
-/// twice; only after whole pairs of keys ([key]), as a key alone before them would leave few keys read as typed.
-pub(super) fn pressed_twice(
-    input: &[u16],
-    at: usize,
-    touches: Option<&[Option<Touch>]>,
-    key: impl Fn(u16) -> bool,
-) -> Option<usize> {
-    let &[a, b, c] = input.get(at..at + 3)? else { return None };
-    if input[..at].iter().rev().take_while(|&&c| key(c)).count() % 2 != 0 {
-        return None;
-    }
-    let tapped = |t: &[Option<Touch>]| t.get(at..at + 3).is_some_and(|t| t.iter().all(Option::is_some));
-    if !touches.is_some_and(tapped) {
-        return None;
-    }
-    [(a, b), (b, c)].iter().position(|(first, second)| first == second).map(|i| at + 1 + i)
-}
-
 impl Slips {
-    /// [meant](Slips::meant) of a second press by mistake: no key.
-    pub const TWICE: u16 = 0;
-
-    /// [n] matches of an edge whose key at [at] is a second press.
-    pub(super) fn twice(n: usize, at: usize) -> Slips {
-        let mut slips = Slips::default();
-        (0..n).for_each(|_| slips.add(TWICE, at, Slips::TWICE));
-        slips
-    }
-
     pub fn len(&self) -> usize {
         self.cost.len()
     }
@@ -198,18 +181,26 @@ impl Slips {
         self.cost[i]
     }
 
-    /// Places into the edge of the slipped key.
-    pub fn at(&self, i: usize) -> usize {
-        (self.keys[i] as u32 >> 16) as usize
+    /// The place in the edge, and what is meant there.
+    pub fn slip(&self, i: usize) -> (usize, Slip) {
+        self.keys[i]
     }
 
-    pub fn meant(&self, i: usize) -> u16 {
-        (self.keys[i] & 0xffff) as u16
+    /// The keys match [i] means at each place of the edge's [text] it reads otherwise.
+    pub fn meant(&self, i: usize, text: &[u16]) -> Meant {
+        let (at, slip) = self.keys[i];
+        match slip {
+            Slip::Key(k) => [(at, vec![k])].into(),
+            Slip::Twice => [(at, Vec::new())].into(),
+            Slip::Missed(k) if at < text.len() => [(at, vec![k, text[at]])].into(),
+            Slip::Missed(k) => [(at - 1, vec![text[at - 1], k])].into(),
+            Slip::Swapped => [(at, vec![text[at + 1]]), (at + 1, vec![text[at]])].into(),
+        }
     }
 
-    pub fn add(&mut self, cost: f32, at: usize, meant: u16) {
+    pub fn add(&mut self, cost: f32, at: usize, slip: Slip) {
         self.cost.push(cost);
-        self.keys.push(((at as i32) << 16) | meant as i32);
+        self.keys.push((at, slip));
     }
 }
 

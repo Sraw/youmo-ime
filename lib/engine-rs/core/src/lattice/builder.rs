@@ -8,7 +8,7 @@ use super::path::Path;
 use super::penalties::is_short;
 use super::{StartWords, UserWords, WordScorer};
 use crate::data::NO_WORD;
-use crate::pinyin::flags::ABBREV;
+use crate::pinyin::flags::{ABBREV, SWAP_IN, SWAP_OUT, goes_on};
 use crate::pinyin::{Kind, SyllableGraph, SyllableMatches, syllables};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -409,6 +409,7 @@ impl LatticeBuilder {
         let merged = p.user.and_then(|u| u.merged_words());
         let matches: &SyllableMatches = graph.matches(e);
         let (syllable, flags) = (matches.syllables[i], matches.flags[i]);
+        let Some(fixed) = goes_on(self.path.fixed, flags) else { return };
         // over a key read alone, only user-typed or chosen words and the nodes to them
         let typed_only = self.path.alone > 0 || flags & ABBREV != 0;
         let child = if typed_only { typed_child(p, child) } else { child };
@@ -452,7 +453,18 @@ impl LatticeBuilder {
             + graph.slip_cost(e, i);
         let mut more = false;
         self.path.enter(syllable, tone, flags);
+        let fixed = std::mem::replace(&mut self.path.fixed, fixed);
         self.arcs.mark(&self.path);
+        // no word ends where its keys go on into the next syllable
+        if self.path.fixed & SWAP_OUT != 0 {
+            if to < graph.end() {
+                self.collect(p, graph, to, child, user_child, merged_child, c, edge_short, limit);
+            }
+            self.path.fixed = fixed;
+            self.path.leave(tone, flags);
+            self.arcs.mark(&self.path);
+            return;
+        }
         if child >= 0 {
             let words = dict.word_count(child).min(limit);
             self.add_words(p, to, child, words, c, edge_short);
@@ -467,6 +479,7 @@ impl LatticeBuilder {
         if to < graph.end() && more {
             self.collect(p, graph, to, child, user_child, merged_child, c, edge_short, limit);
         }
+        self.path.fixed = fixed;
         self.path.leave(tone, flags);
         self.arcs.mark(&self.path);
     }
@@ -544,6 +557,9 @@ impl LatticeBuilder {
             let edge_short = short || is_short(kind);
             for i in 0..graph.matches(e).len() {
                 let (syllable, flags) = (graph.matches(e).syllables[i], graph.matches(e).flags[i]);
+                if flags & (SWAP_IN | SWAP_OUT) != 0 {
+                    continue;
+                }
                 let child = starts.child(node, syllable);
                 if child < 0 {
                     continue;
