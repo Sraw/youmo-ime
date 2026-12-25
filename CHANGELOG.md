@@ -32,6 +32,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **文字包能点着去下载**：安卓的引导和 **资源包** 页、鸿蒙的首页都有 **GitHub 下载** 和 **123 云盘下载** 两个按钮，用浏览器打开下载页，应用自己还是不联网。以前安卓没有按钮，鸿蒙只有 123 云盘。Google Play 版没有这两个按钮。
 - **「输入法」页写着用的是哪种键盘**（鸿蒙、iPhone）：每个输入法下面有一行「全键盘，可换 18 键、14 键、九键……」。
 - **iPhone 键盘里面板的字跟着系统字号变大**：剪贴板、⋯、选键盘、长按菜单这些；按键和候选不变。
+- **iPhone 的按键字符和快捷键和安卓一样全了**：双拼用着乱序17、加了笔画时，各有一张自己的卡片；勾上 **使用变量** 后多了 **插入变量**（列出每个变量、说明和现在的值）、**现在打出：…** 的预览，写错的名字用红字指出来，不合适的 `$` 也会说；上滑、下滑设的字在键上画不下时，写明键上实际显示成什么。
+- **iPhone 导入皮肤能连键位一起导入**：确认时勾上 **一起导入**，皮肤里的键位就放进 **设置 → 布局**；不勾只要样子，和安卓一样。带布局的主题也能不勾、只要主题了。
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
 - **九键的 1 不再打逗号**：`，。？！` 左边那一列已经有了，1 键没打字时改成显示、打出它自己长按列表的前几个，默认 `：；～`（英文 `:;~^`），点一下是 `：`，其余的在候选栏里点一下就换。长按 1 的默认顺序也跟着换了，你改过的列表不动，键上就写你排在最前面的。**想要回以前的**：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去放到最前面。打字时照旧是分词；网址、邮箱框这些左边没有 `，。？！` 的地方，1 键还是 `，。？！`。安卓、鸿蒙、iPhone 都有。
 - **鸿蒙、iPhone 的用户词库能排序、多选、撤销和改词了**：和安卓版一样，**手动添加的词**、**自动学到的词** 能勾 **最近学到的在前**、**只看很久没用的**，每个词写着最近一次用的日子；能选几个或全选一起删，删完点 **撤销** 就回来，次数和日子跟原来一样；点一个词能 **编辑**。码表里的词写着编码，打不出的写着为什么，含屏蔽的生僻字的能就地 **放行**。
@@ -90,6 +92,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **读屏念得出单手模式、悬浮键盘开没开**：鸿蒙的 **⋯** 面板里这两个和 **手写**、**按键音**、**振动**、**单词提示** 都没念状态，iPhone 的 **⋯** 面板和工具栏里单手模式没念。
 - **有的主题选中的格子看不清字**：简蓝、素雅的深色版里，长按弹出的符号选中后是白底白字；现在换成和 **⋯** 面板亮起的按钮一样的颜色。清心、橙风、墨灰、奶油这些主题里太淡的选中格子、首选词、候选编号也加深了一点。安卓、鸿蒙、iPhone 一样。
+- 鸿蒙：五笔的 **按键显示** 选了全部字根时，**按键字符和快捷键** 里不再给没改过的键也各写一行「字根占了位置」，只说你自己设的。
+- **鸿蒙、iPhone 的备份恢复到安卓，不再把 26 键、九键改过的键抄到乱序17、笔画上**：0.8.0 做的旧备份也一样，恢复出来就是原来手机上的样子。
 - **鸿蒙：应用刷新同一个输入框时，按着的键和写了一半的字不再丢**：按住 ⌫ 会接着删，手写的笔画留在原处。换到别的框、密码框照旧重新开始。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
@@ -215,6 +219,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **The text pack is a tap away**: the guide and **Resource packs** on Android, and the home page on HarmonyOS, have two buttons, **Download from GitHub** and **Download from 123pan**, that open the page in the browser; the app itself still never goes online. Android had none, HarmonyOS 123pan alone. Not in the Google Play version.
 - **The input methods page says which keyboard each one uses** (HarmonyOS, iPhone), and which others it can have.
 - **The words in iPhone's keyboard panels follow the system's text size**: the clipboard, ⋯, the keyboard list and the long-press menus; the keys and candidates stay as they were.
+- **iPhone's page of key characters and shortcuts is as full as Android's**: 乱序17 (while 双拼 types with it) and 笔画 (once added) have cards of their own; **使用变量** has **插入变量**, a list of every variable with its value now, and a line of what the text types now, a wrong name said in red; a swipe's text the key has no room for is told with what the key shows instead.
+- **iPhone can import a skin's key places with it**: tick **一起导入** as you confirm, and they go to **设置 → 布局**; left alone, only the looks come, as on Android. A theme with layouts can come without them too.
 - **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,
   double taps and corners are set in the app, in **Key characters and shortcuts**; those a layout file writes no longer
   work, and the import says so. When you update, the long presses and swipes your layouts already had move into the
@@ -266,6 +272,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **Screen readers say whether one-handed mode and the floating keyboard are on**: HarmonyOS's ⋯ said no state for these nor for handwriting, key sound, vibration and word hints; the iPhone's ⋯ and toolbar said none for one-handed mode.
 - **The chosen cell could not be read in some themes**: in the dark 简蓝 and 素雅 a long press's chosen character was white on white; it now has the colours of a lit button in ⋯. Chosen cells, first candidates and candidate numbers too faint in 清心, 橙风, 墨灰, 奶油 and a few more are a little darker. On Android, HarmonyOS and iPhone.
+- **A backup of HarmonyOS or iPhone restored on Android no longer copies the 26 and nine keys' changes to 乱序17 and 笔画**: one made by 0.8.0 too comes back as it was on that phone.
+- HarmonyOS: with Wubi's **按键显示** at every root, the page of key characters and shortcuts no longer has a line for each key you never changed.
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, on HarmonyOS and iPhone too; 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android).

@@ -3170,6 +3170,10 @@ export class SwipePageDoor {
   marks(board: string, clock: number): string | null;
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
+  /** Whether the key's way is the user's, not the preset's. */
+  isSet(slotKey: string, up: boolean): boolean;
+  /** isSet of up, then down, as the key dialog holds them. */
+  wouldSet(slotKey: string, up: SwipeSlotData, down: SwipeSlotData): boolean[];
   listsNewer(): boolean;
   /** The swipes are a later version's: kept, not changed. */
   swipesNewer(): boolean;

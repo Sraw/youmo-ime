@@ -437,14 +437,77 @@ pub fn layout_gestures(home: String, used: Vec<String>, lists: String, swipes: S
     calm(|| None, || gestures(Path::new(&home), &used, &lists, &swipes))
 }
 
+/// The user's layouts chosen in [set], as their files are.
+fn used(home: &str, set: &Settings) -> (Vec<Entry>, Chosen) {
+    let ids = page::chosen(set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
+    let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(home), &id)).collect();
+    let chosen = page::chosen(set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+    (entries, chosen)
+}
+
+/// The app's own boards whose keys are theirs alone, tabs of 按键字符和快捷键 only while typed on: 乱序17's while 双拼 is
+/// one of [methods] with that scheme, 笔画's while it is one.
+#[uniffi::export]
+pub fn own_boards(methods: Vec<String>, stored: HashMap<String, SettingValue>) -> Vec<String> {
+    calm(Vec::new, || {
+        let on = |im: &str| methods.iter().any(|m| m == im);
+        let luan17 = im_keyboards::own_keyboard(&set_of(&stored).1) && on(im::SHUANGPIN);
+        [("luan17", luan17), ("stroke", on(im::STROKE))].into_iter().filter(|b| b.1).map(|b| b.0.into()).collect()
+    })
+}
+
+/// The keyboard an input method shows, for the swipes its keys have no room for: [text] a layout of the user's, called
+/// [name]; else the app's [board].
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct MethodKeyboard {
+    pub im: String,
+    /// As `letters` takes it.
+    pub letters: String,
+    pub board: String,
+    pub name: String,
+    pub text: Option<String>,
+}
+
+#[uniffi::export]
+pub fn method_keyboards(
+    home: String,
+    methods: Vec<String>,
+    stored: HashMap<String, SettingValue>,
+) -> Vec<MethodKeyboard> {
+    calm(Vec::new, || {
+        let (set, scheme) = set_of(&stored);
+        let (entries, chosen) = used(&home, &set);
+        let board = |l: Layout| match l {
+            Layout::Text => "qwerty",
+            Layout::PinyinNine | Layout::ShuangpinNine | Layout::EnglishNine => "nine",
+            Layout::Pinyin14 | Layout::Shuangpin14 => "k14",
+            Layout::Pinyin18 | Layout::Shuangpin18 => "k18",
+            Layout::Shuangpin17 => "luan17",
+            Layout::ZhuyinNine => "zhuyin-nine",
+            Layout::ZhuyinFull => "zhuyin",
+            Layout::Stroke => "stroke",
+        };
+        let of = |im: String| {
+            let shown = im_keyboards::shown(&im, &chosen, &scheme, false);
+            let own = shown.custom.and_then(|c| entries.iter().find(|e| e.id == c.id));
+            MethodKeyboard {
+                letters: format!("{:?}", shown.layout),
+                board: board(shown.layout).into(),
+                name: own.and_then(|e| Some(user::name(&user::read(&e.text)?))).unwrap_or_default(),
+                text: own.map(|e| e.text.clone()),
+                im,
+            }
+        };
+        methods.into_iter().map(of).collect()
+    })
+}
+
 /// The texts of the user's layouts the input methods type on, 按键字符和快捷键's tabs.
 #[uniffi::export]
 pub fn layouts_typed_on(home: String, stored: HashMap<String, SettingValue>) -> Vec<String> {
     calm(Vec::new, || {
         let (set, scheme) = set_of(&stored);
-        let ids = page::chosen(&set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
-        let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(&home), &id)).collect();
-        let chosen = page::chosen(&set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+        let (entries, chosen) = used(&home, &set);
         let ims = [im::PINYIN, im::SHUANGPIN, im::ENGLISH].into_iter().chain(table_keys::TABLES.map(|(im, _)| im));
         let mut out: Vec<String> = Vec::new();
         for c in ims.filter_map(|im| im_keyboards::shown(im, &chosen, &scheme, false).custom) {

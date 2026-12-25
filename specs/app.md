@@ -442,6 +442,19 @@ its rows laid out by the keyboard's own popup over the key on the ordinary uprig
 store that pops up so, so a swap or a step moves the two alone; letters and digits (the row under the finger) and symbols do not
 change places. `columns`, then `place` with the key width the engine gives, before the items are read: an addition settles there and
 may reorder them. A scroll list keeps its own order in a column (`ListEditing::Scroll`). The symbol picker's cells keep a built-in long press, outside the model.
+What the page says besides the keys is the same on the three platforms. A tab of 乱序17's own keys stands while 双拼 is on with
+that scheme, 笔画's while it is added, then one of each user layout typed on: their keys are named apart from the 26 and the
+nine keys', which are edited on tabs of their own (iPhone: ffi-ios `own_boards`, `layouts_typed_on`, given to `SwipeEditor`). A
+swipe up or down that a key has no room for is told, under the keys and in the key's dialog: every keyboard the input methods
+show is built upright and turned as the keyboard builds it, off the main thread, and the scene's `MarkFate`s are read
+(`SwipeFates` on Android; HarmonyOS's `KeySwipes.ets`; iPhone's `SwipeFates.swift` with `ThemeDrawing.fates`, the rule in
+youmo-board's `swipe_fates`). Told of are the ways the user set alone (`SwipeSlots::is_set`; else a table's
+roots would have a line for every key), none that is off or placed 无, and nothing where a scene was not made. What goes into
+the keyboard's env (roots, compact, key style, places, 单手's side) has to go into the page's too, or the page says another thing than the
+keys show. 使用变量's help, 插入变量, 现在打出 and what is not filled in, is one part under any field (`TextVariableHelp`, Kotlin and
+Swift): the table and the mistakes are the engine's `TextVariables`, only the words for each variable are the platform's, in
+the table's order.
+
 The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followKeyboardEditsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
 (060-swipe-slots; `SwipeSlots` in ime-core, `KeyDef.shortcut` naming the key, `fn/<name>` a function
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
@@ -2609,6 +2622,15 @@ A restore goes through youmo-backup's journal (`PhoneBackup`), done whole or not
 zip and Android's own `.youmobackup` by the old rules as steps (`RestorePlan` in ime-core), another platform's item by item,
 its settings and input methods by `PhoneSettings`. `RestoreAtStart` finishes a committed one before the settings are read;
 `Restores` undoes, gives up, and drops the undo when the clipboard or the learning is cleared.
+
+Android's start copies the 26 keys' settings to 乱序17's own keys and the nine keys' to 笔画's, once (`RenamedKeys`), where
+`key_lists` and `key_swipes` have no `#copied` mark; a phone from before those keys were named needs it. HarmonyOS and iPhone
+never had that phone, copy nothing at start, and 0.8.0 wrote no mark there. So youmo-backup's `data::settle_keys` goes by the
+platform the backup is from: another platform's is marked, uncopied, as it is restored and, for an Android of 0.8.0, as it is
+written (a text with no room left for the mark under `LONG_TEXT_MAX` is marked on Android alone, whose store has no
+limit); Android's without a mark is copied where it is restored on another platform, and left to Android's start on Android.
+A new pair of names in `KeyCopy` (youmo-board) needs nothing more there. Tests: `export/tests.rs`, `PortableRestoreTest`
+with a backup an iPhone simulator made.
 
 `PortableBackup.export` (备份全部) writes a `.youmobackup` alone, in `cache/export/` first (what a kill leaves there goes at
 the next start), then to the picked file. `PortableBackup.picked` lists every file 0.7.1's zip had but the clipboard, by its

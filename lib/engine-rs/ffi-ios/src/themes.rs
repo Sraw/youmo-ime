@@ -67,6 +67,8 @@ pub struct ThemeOpened {
     pub said: String,
     /// its boards may become the user's layouts, as [said] tells
     pub layouts: bool,
+    /// Another input method's skin: its boards are taken only where the user ticks 一起导入.
+    pub skin: bool,
 }
 
 #[derive(uniffi::Record)]
@@ -180,14 +182,14 @@ impl Themes {
     /// The theme or skin at [path], named [name] by who gave it.
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
         let l = crate::layouts_door::theme_layouts(&self.home).map_err(io)?;
-        // a skin's boards are the user's to take or leave, and there is nothing here to say so with: left, and said to be
-        let how = t::Import { layouts: t::names::is_theme(&name).then_some(&l), built_in: false };
+        let how = t::Import { layouts: Some(&l), built_in: false };
         let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
             .map_err(|r| failed(t::said::refused(&r, &name)))?;
         Ok(ThemeOpened {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
             layouts: !o.made.is_empty(),
+            skin: o.notes.is_some(),
             id: o.id,
             name: o.name,
             dir: o.dir.to_string_lossy().into_owned(),
@@ -543,8 +545,13 @@ mod layout_tests {
         fs::write(&file, yaml).unwrap();
         let themes = Themes::new(home.path().to_string_lossy().into_owned());
         let o = themes.open(file.to_string_lossy().into_owned(), "my.trime.yaml".into(), Arc::new(Plain)).unwrap();
-        assert!(!o.layouts && !o.said.contains("一起导入"), "{}", o.said);
-        assert!(o.said.contains("以下没有转过来") && o.said.contains("按键的位置和大小"), "{}", o.said);
+        assert!(o.skin && o.layouts && o.said.contains("勾上「一起导入」"), "{}", o.said);
+        assert_eq!(themes.place(o.dir, false).unwrap(), Vec::<String>::new(), "left where not ticked");
+        assert!(!home.path().join("layouts").exists());
+        let o = themes.open(file.to_string_lossy().into_owned(), "my.trime.yaml".into(), Arc::new(Plain)).unwrap();
+        let ids = themes.place(o.dir, true).unwrap();
+        assert_eq!(ids.len(), 1);
+        assert!(home.path().join(format!("layouts/{}.xml", ids[0])).is_file());
     }
 
     #[test]
