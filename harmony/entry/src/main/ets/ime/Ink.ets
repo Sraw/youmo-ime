@@ -1,7 +1,7 @@
 // Handwriting on the keys: the Rust pad, its reads and the keys typed beside them (libyoumo_ohos.so's Handwriting), with
 // their timers, held keys and the ink's fading, as Android's KeyInk.
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import type { Engine, Handwriting, InkTurn } from 'libyoumo_ohos.so';
+import type { Engine, Handwriting, InkTurn, KeyReply } from 'libyoumo_ohos.so';
 import type { Timers } from './Touches';
 
 const DOMAIN = 0x5970;
@@ -152,6 +152,16 @@ export class Ink {
       this.wake();
       this.drawn();
     }
+  }
+
+  /** The same field's input restarting, before the engine's ends: the ink stays, as another piece. */
+  goOn(engine: Engine, learning: boolean): KeyReply | null {
+    return this.wrote ? this.pad.goOn(engine, learning) : null;
+  }
+
+  /** What goOn took back told the engine again. */
+  toldAgain(engine: Engine, learning: boolean): KeyReply | null {
+    return this.wrote ? this.pad.toldAgain(engine, learning) : null;
   }
 
   /** Those done, with their alpha, then all still written. */
