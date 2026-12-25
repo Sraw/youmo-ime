@@ -299,7 +299,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val scheme = EngineState.shuangpinScheme
         // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
         val own = RustImKeyboards.ownKeyboard(scheme)
-        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
+        val on = viewModel.fcitx.cached { enabledImeCached }.map { it.uniqueName }
         val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
             .takeIf { own && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
         // 笔画's keys are its own too (stroke/1), a tab only while it is added

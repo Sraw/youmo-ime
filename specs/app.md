@@ -2316,7 +2316,8 @@ the picture once an orientation at the width it is drawn (halved while wider, an
 2048² pixels and 4096 high, so a 4096 cut is not held whole), its blurs from that (`BoxBlur`), each
 once a width it is drawn at within a tenth (the last three widths a blur is drawn at kept, never one still being made or waited for; a floating keyboard's blurred as much as the docked one),
 decoded ahead when the theme is picked and when the screen turns at every blur it shows (`prefetch`,
-`ThemeLook.pictureBlurs`; decoding and blurring outside the cache's lock, one decode a picture however
+`ThemeLook.pictureBlurs`; where nothing draws the picture sharp it is let go once no blur is still being made of it, up to
+16 MB, and decoded again for another width's blur; decoding and blurring outside the cache's lock, one decode a picture however
 many ask; a prefetch run after another theme was picked decodes nothing and keeps nothing). A view
 drawing does not wait for a picture another thread decodes (`pictureOrLater`): it draws the colour and
 is drawn again once it is in; a board's key
@@ -2549,7 +2550,9 @@ only then deletes the old; a failure deletes what it wrote and puts the old back
 leaves the old aside: the first listing of a process puts each `old-*/<name>` back where no `v4/<name>` took
 its place, then clears `v4/.saving`. A listing reads the newest `MAX_PACKS` folders and skips (logged, told
 once) a pack an import would refuse: one that does not read, whose name is not its folder's, a bad or a
-built-in's name, hiding the required keys' labels, or missing a file, leaving it as it is. Delete (either
+built-in's name, hiding the required keys' labels, or missing a file, leaving it as it is. One that passed is not read
+again in the process while `theme.xml`, `.checked` and `layouts/` keep their times and sizes and the system's colours stay
+(`ThemePackFiles.Passed`; that its other files are there is looked at each time); the parses of the newest 16 are kept. Delete (either
 version) removes the folder. Export writes `theme.xml`, its files by name, then `layouts/`; a 3.0 theme
 exports as `LookTheme.theme` of its look through `ThemeWriter` (`ThemePackFiles.of`, its files named by
 `LookTheme.fileNames`, its candidates' font and weight as T6a's `candidate` style), Monet's as its

@@ -568,7 +568,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     // again at each field too: a 双拼 scheme changed since
     private fun keepStart() {
-        if (standIn == null) fcitx.runImmediately { StartInputMethod.keep(inputMethodEntryCached, enabledImeCached) }
+        if (standIn == null) fcitx.cached { StartInputMethod.keep(inputMethodEntryCached, enabledImeCached) }
     }
 
     override fun onImeUpdate(ime: InputMethodEntry) {
