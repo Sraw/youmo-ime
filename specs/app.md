@@ -804,7 +804,8 @@ is dragged to rather than left to ⌄. What a word takes is still the board crat
 the one space commits whole, drawn smaller where the bar is narrower), English's three places by `bar_english_widths` (`bar_layout::Fit`),
 each through `ffi-ios` `sizes_door`. They are worked out for the room the row will have (`wordsRoom`), and once more only if it is laid
 out at another (`wordsLaidOut`), so a key measures each word once. The code row is a scroll view that `code_row::scroll_for`
-keeps the cursor in sight of when the code is told; a drag stays till the next. Rule, `CandidateBar`, `CandidateFace` (what is cut and
+keeps the cursor in sight of when the code is told; a drag stays till the next. A notice is said in the code row, as nothing can be drawn
+above the keyboard; the toolbar stays under it (`KeyboardPanels.barIdle`), its touch the whole height but for the notice's own. Rule, `CandidateBar`, `CandidateFace` (what is cut and
 drawn smaller) and `BarUatHarnessTests` change together. The expanded page draws a table's hint beside its word (`CandidateRead.hint`)
 and counts it in the word's columns.
 

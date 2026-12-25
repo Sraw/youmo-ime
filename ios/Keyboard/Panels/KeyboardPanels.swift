@@ -378,7 +378,8 @@ final class KeyboardPanels {
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
-    private var barIdle: Bool { bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty }
+    // a notice is said over the toolbar, in the code row
+    private var barIdle: Bool { bar.isEmpty && (bar.status ?? "").isEmpty }
 
     private func update() {
         toolbar.look = look

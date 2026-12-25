@@ -60,6 +60,8 @@ final class CandidateBar: UIView {
             v.topAnchor.constraint(equalTo: topAnchor),
             v.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
+        // the toolbar's touch is the code row's too: a notice there keeps its own
+        bringSubviewToFront(notices)
     }
     /// What it shows changed: typed, candidates, a notice, a status.
     var changed: (() -> Void)?

@@ -106,8 +106,6 @@ final class BoardsHarnessTests: HarnessCase {
         let seen = drawn(offered) { value in
             open()
             app.buttons["keyboard-\(value)"].tap()
-            // what 注音 says once has the toolbar's place till it goes
-            XCTAssertTrue(app.staticTexts["notice"].waitForNonExistence(timeout: 9), app.debugDescription)
         }
         XCTAssertEqual(seen, ["Full Text", "Keys18 Pinyin18", "Keys14 Pinyin14", "NineKeys Nine", "ZhuyinNine ZhuyinNine", "ZhuyinFull ZhuyinFull"])
     }

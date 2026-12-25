@@ -59,6 +59,76 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         wait(field.placeholderValue ?? "", "→ held to the end, then ⌫ deletes 好")
     }
 
+    /// A notice is said in the code row over the toolbar, whose buttons stay where they are and are tapped, ⋯ too, as the
+    /// user has the toolbar set and with a theme's own bar and pet.
+    // @Uat("TB-485")
+    func testTheToolbarIsUsedWhileANoticeIsSaid() throws {
+        let fills = "toolbar_fills_code_row", none = Toolbar.names.keys.sorted().map { "+" + $0 }.joined(separator: ",")
+        let rows: [(String, theme: String?, [String: Any])] = [
+            ("as installed", nil, [:]), ("占满", nil, [fills: true]), ("no menu key", nil, ["toolbar_expand_button": false]),
+            ("evenly", nil, ["toolbar_expand_button": false, "toolbar_even_spacing": true]),
+            ("nothing on it", nil, [ToolbarWorks.key: none]), ("large icons", nil, [:]),
+            ("a picture theme", "picture", [:]), ("a bar of its own", "fx-bar", [:]), ("a bar of its own, 占满", "fx-bar", [fills: true]),
+        ]
+        try eachRow(rows, { $0.0 }) { name, theme, set in
+            try harness()
+            try launch(theme.map { ["-testTheme", $0] } ?? [])
+            h.settings.asTheApp { set.forEach { h.settings.set($1, forKey: $0) } }
+            h.relaunch()
+            let root = try XCTUnwrap(h.controller.view)
+            func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+            if name == "large icons" { try XCTUnwrap(bar(in: root)).iconSizes = BarIconSizes(all: 140, own: [:], icon: nil, onIcon: nil) }
+            idleBar()
+            // no menu key to open it by; evenly spaced, what is there of it shut
+            if name == "no menu key" { h.controller.gesture(.command("toolbar")) }
+            let buttons = { [self] in h.elements().compactMap { e in e.id.hasPrefix("bar-") ? (e.object as? UIButton).map { (e.id, $0) } : nil } }
+            let places = { buttons().map { "\($0.0) \(Int($0.1.frame.minX.rounded())) \(Int($0.1.frame.width.rounded()))" }.sorted() }
+            let before = places(), high = root.bounds.height
+            XCTAssertEqual(app.buttons["bar-more"].exists, name != "evenly", app.debugDescription)
+            XCTAssertFalse(before.isEmpty)
+            h.controller.notices.say(FullAccess.learning(settings: true), lasts: Notices.once)
+            h.settle()
+            XCTAssertEqual(places(), before)
+            XCTAssertEqual(root.bounds.height, high)
+            let notice = app.staticTexts["notice"].frame
+            for (id, b) in buttons() {
+                XCTAssertTrue(h.reaches(b), id)
+                XCTAssertGreaterThanOrEqual(h.frame(of: try XCTUnwrap(b.imageView)).minY, notice.maxY - 1, "\(id) under the notice")
+            }
+            if name != "evenly" {
+                app.buttons["bar-more"].tap()
+                XCTAssertTrue(app.buttons["more-close"].exists, app.debugDescription)
+                XCTAssertTrue(app.staticTexts["notice"].exists)
+                app.buttons["more-close"].tap()
+            }
+            h.advance(9)
+            XCTAssertFalse(app.staticTexts["notice"].exists)
+            XCTAssertEqual(places(), before)
+        }
+    }
+
+    /// 撤销 beside what is said takes its own tap over the toolbar, and the words take theirs, which puts them away.
+    // @Uat("TB-485")
+    func testANoticesOwnTapsOverTheToolbar() throws {
+        for fills in [false, true] {
+            try launch(options: "toolbar_fills_code_row=\(fills)")
+            idleBar()
+            let pinned = { [self] in (h.settings.string(forKey: ToolbarWorks.key) ?? "").contains(",|,clipboard,") }
+            app.buttons["bar-clipboard"].press(forDuration: 1)
+            app.buttons["toolbar-left"].tap()
+            XCTAssertEqual(said, "剪贴板在左边了")
+            XCTAssertTrue(pinned())
+            // a tap is where a finger reaches it, or it fails
+            app.buttons["undo-act"].tap()
+            XCTAssertFalse(pinned())
+            XCTAssertTrue(app.buttons["bar-more"].exists, app.debugDescription)
+            h.controller.notices.say(FullAccess.learning(settings: true), lasts: Notices.once)
+            let words = app.staticTexts["notice"].frame
+            let hit = h.window.hitTest(CGPoint(x: words.midX, y: words.midY), with: nil)
+            XCTAssertTrue(hit is UIStackView && hit?.gestureRecognizers?.isEmpty == false, "\(hit.map { "\($0)" } ?? "nothing")")
+        }
+    }
+
     /// A long press on a toolbar button: its menu over the keys, pinned at the left at once and said with its undo; folded,
     /// it stays after the menu key; the undo puts it back (TB-372). 🌐 on the toolbar is a tap's next input method (TB-374).
     // @Uat("TB-372")
