@@ -278,6 +278,40 @@ fn a_thumb_that_swipes_leaves_the_others_tap_on_that_key() {
     assert!(b.took().contains("copy"));
 }
 
+// 14 键's two letters: one swiped for its mark, the other tapped, whichever lifts first
+// @Uat("PY-119")
+#[test]
+fn a_swipe_that_lifts_first_leaves_the_others_tap_on_that_key() {
+    for swiped_first in [true, false] {
+        let mut b = Board::new(&["u"]);
+        b.down(0, 0.25, &[0]);
+        b.pass(40);
+        b.down(1, 0.75, &[0, 1]);
+        b.event(&[(0, 0.25, -20.0), (1, 0.75, 75.0)], &[]);
+        let lift = |b: &mut Board, swiped: bool| if swiped { b.up(0, 0.25, -20.0) } else { b.up(1, 0.75, 75.0) };
+        lift(&mut b, swiped_first);
+        lift(&mut b, !swiped_first);
+        assert_eq!(b.typed.iter().filter(|t| *t == "u").count(), 1, "{:?}", b.typed);
+        assert_eq!(b.typed.iter().filter(|t| *t == "u First").count(), 1, "{:?}", b.typed);
+    }
+}
+
+// the popup is the key's: the finger that lifts after it picked types no tap
+#[test]
+fn a_popup_picked_by_one_finger_is_no_tap_of_the_others() {
+    for picks in [0, 1] {
+        let mut b = Board::new(&["a"]);
+        b.down(0, 0.25, &[0]);
+        b.pass(40);
+        b.down(1, 0.75, &[0, 1]);
+        b.pass(300);
+        b.up(picks, 0.5, 75.0);
+        b.up(1 - picks, 0.5, 75.0);
+        assert!(b.typed.iter().any(|t| t == "a PopupUp { cancelled: false }"), "{:?}", b.typed);
+        assert!(!b.typed.contains(&"a".to_string()), "{:?}", b.typed);
+    }
+}
+
 #[test]
 fn a_key_redrawn_under_the_finger_still_types() {
     let mut b = Board::new(&["a", "shift"]);

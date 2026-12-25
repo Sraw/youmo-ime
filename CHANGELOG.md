@@ -128,6 +128,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 关掉的自定义短语，编辑以后还是关着；它不再有拖动的把手，排在哪儿由 **候选位置** 定。安卓。
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
+- 18 键、14 键上一个手指在一个键上滑动时，另一个手指点这个键不再没反应。安卓、鸿蒙、iPhone 都有。
 
 ### Main changes
 
@@ -197,6 +198,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A custom phrase turned off stays off when edited, and has no drag handle, as its place is its 候选位置. Android only.
 - The licences page has the Rust libraries, each with its licence's text. Android only.
 - Two hints said only once (注音's traditional output, how to have a word remembered) stay 8 seconds. Android only.
+- On the 18- and 14-key boards, a tap on a key another finger is swiping on is no longer lost. On Android, HarmonyOS and iPhone.
 - **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
 - **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
 - Importing custom phrases from a UTF-8 file with a byte order mark (an older Windows Notepad's) lost the first phrase without a word. On Android, HarmonyOS and iPhone.
