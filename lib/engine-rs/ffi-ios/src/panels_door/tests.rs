@@ -20,15 +20,23 @@ fn said(id: &str, role: Option<&str>, label: Option<&str>, a11y: &str, states: &
 #[test]
 fn keys_are_said_in_androids_words() {
     let locked = KeyState::ALL.iter().position(|s| *s == KeyState::Locked).unwrap() as u8;
-    let words = keys_speech(vec![
-        said("q", None, Some("q"), "", &[]),
-        said("shift", Some("shift"), None, "a11y_key_shift", &[locked]),
-        said("lock", Some("lock"), None, "a11y_key_panel_lock", &[]),
-        said("lock", Some("lock"), None, "a11y_key_panel_lock", &[locked]),
-        said("enter", Some("enter"), None, "发送", &[]),
-    ]);
-    let told: Vec<_> = words.iter().map(|w| (w.label.as_str(), w.value.as_deref())).collect();
-    assert_eq!(told, [("q", None), ("大小写", Some("大写锁定")), ("锁定", None), ("解锁", None), ("发送", None)]);
+    let keys = || {
+        vec![
+            said("q", None, Some("q"), "", &[]),
+            said("shift", Some("shift"), None, "a11y_key_shift", &[locked]),
+            said("lock", Some("lock"), None, "a11y_key_panel_lock", &[]),
+            said("lock", Some("lock"), None, "a11y_key_panel_lock", &[locked]),
+            said("enter", Some("enter"), None, "发送", &[]),
+        ]
+    };
+    let told = |number_pad| -> Vec<_> {
+        keys_speech(keys(), number_pad).into_iter().map(|w| (w.label, w.value.unwrap_or_default())).collect()
+    };
+    let is = |all: [(&str, &str); 5]| all.map(|(l, v)| (l.to_string(), v.to_string()));
+    let lock = |off, on| is([("q", ""), ("大小写", "大写锁定"), (off, ""), (on, ""), ("发送", "")]);
+    assert_eq!(told(true), lock("锁定", "解锁"));
+    // a symbol panel's lock is what a pick does, which 锁定 would not say
+    assert_eq!(told(false), lock("选完符号后停留", "选完符号后返回"));
 }
 
 #[test]
@@ -39,7 +47,7 @@ fn every_name_the_built_in_layouts_say_has_words() {
         for (i, _) in text.match_indices("a11y=\"a11y_") {
             let word = text[i + 6..].split('"').next().unwrap();
             let asked = if word == "a11y_key_panel_lock" { "a11y_key_panel_lock_on" } else { word };
-            assert!(WORDS.iter().any(|w| w.0 == asked), "{name}: {word}");
+            assert!(a11y_words::word(asked, false).is_some(), "{name}: {word}");
         }
     }
 }
