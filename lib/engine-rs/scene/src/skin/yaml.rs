@@ -67,7 +67,7 @@ fn trim_end(s: &str) -> &str {
     s.trim_end_matches(is_whitespace)
 }
 
-// what a document's merges have copied, held to MAX_MERGED
+// the keys a document's merges have looked at, held to MAX_MERGED: one merged again and again copies none, yet costs all
 struct Merges {
     left: i32,
 }
@@ -85,8 +85,9 @@ impl Merges {
                 if self.left <= 0 {
                     return;
                 }
-                if into.put_new(k.clone(), x.clone()) {
-                    self.left -= 1;
+                self.left -= 1;
+                if into.get(k).is_none() {
+                    into.put(k.clone(), x.clone());
                 }
             }
         }
@@ -340,6 +341,7 @@ fn balanced(s: &str) -> bool {
     let mut open = 0i64;
     let mut quote = ' ';
     let mut escaped = false;
+    let mut prev = None;
     for c in s.chars() {
         if escaped {
             escaped = false;
@@ -349,15 +351,21 @@ fn balanced(s: &str) -> bool {
             if c == quote {
                 quote = ' ';
             }
-        } else if c == '"' || c == '\'' {
+        } else if (c == '"' || c == '\'') && prev.is_none_or(opens_quote) {
             quote = c;
         } else if c == '{' || c == '[' {
             open += 1;
         } else if c == '}' || c == ']' {
             open -= 1;
         }
+        prev = Some(c);
     }
     open <= 0
+}
+
+// what stands before a quote that opens a value; elsewhere it is a character (`don't`)
+fn opens_quote(before: char) -> bool {
+    " :{[,".contains(before)
 }
 
 // a flow collection: {a: b, c: [d, e]}
@@ -603,7 +611,7 @@ fn strip_comment(s: &str) -> &str {
             if c == quote {
                 quote = ' ';
             }
-        } else if (c == '"' || c == '\'') && prev.is_none_or(|p| " :{[,".contains(p)) {
+        } else if (c == '"' || c == '\'') && prev.is_none_or(opens_quote) {
             quote = c;
         } else if c == '#' && prev.is_none_or(|p| p == ' ') {
             return &s[..n];

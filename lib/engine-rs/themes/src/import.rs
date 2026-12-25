@@ -221,7 +221,7 @@ fn opened(
     if name.contains(['/', '\\']) || name.starts_with('.') {
         return Err(Refused::ThemeName(name));
     }
-    if !how.built_in && (!listed(&name) || BUILT_IN.iter().any(|b| b.name == name || b.id == name)) {
+    if !how.built_in && (!listed(&name) || taken(&name)) {
         return Err(Refused::NameTaken);
     }
     let id = theme_id(&name);
@@ -350,6 +350,10 @@ fn unpack(file: &Path, to: &Path) -> Result<(), Refused> {
     }
 }
 
+fn taken(name: &str) -> bool {
+    BUILT_IN.iter().any(|b| b.name == name || b.id == name)
+}
+
 fn convert(
     file: &Path,
     file_name: &str,
@@ -359,8 +363,12 @@ fn convert(
 ) -> Result<Vec<(SkinNote, Vec<String>)>, Refused> {
     let mut bytes = Vec::new();
     File::open(file)?.take(limits::MAX_ARCHIVE_BYTES as u64 + 1).read_to_end(&mut bytes)?;
-    let c = skins::convert(&bytes, file_name, codec).map_err(Refused::Skin)?;
+    let mut c = skins::convert(&bytes, file_name, codec).map_err(Refused::Skin)?;
     drop(bytes);
+    // its name is in the file, out of the user's reach
+    if taken(&c.name) {
+        c = c.told_apart();
+    }
     fs::write(to.join(THEME_XML), &c.theme_xml)?;
     for f in c.files {
         let name = f.name().to_string();

@@ -365,6 +365,37 @@ fn a_skin_becomes_a_theme_of_its_look_and_of_its_keys_where_they_are_wanted() {
     }
 }
 
+// @Uat("ST-101")
+#[test]
+fn a_skin_of_a_built_ins_name_is_told_apart_and_a_theme_of_it_refused() {
+    let p = Phone::new();
+    let file = p.0.path().join("my.trime.yaml");
+    for (name, listed) in [("奶油", "奶油（皮肤）"), ("suya", "suya（皮肤）"), ("我的奶油", "我的奶油")]
+    {
+        let yaml = format!(
+            "name: {name}\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    back_color: 0xEEEEEE\n    \
+             key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\n"
+        );
+        fs::write(&file, yaml).unwrap();
+        let o = p.open(&file).unwrap();
+        assert_eq!(o.name, listed);
+        p.place(&o);
+        // a second time it replaces itself, not another
+        assert!(p.open(&file).unwrap().replaces);
+    }
+    let long = youmo_scene::skin::theme::SkinConversion {
+        name: "奶".repeat(64),
+        theme_xml: format!("<theme xmlns=\"x\" name=\"{}\" variants=\"light\">", "奶".repeat(64)),
+        files: Vec::new(),
+        notes: Default::default(),
+        layouts: Default::default(),
+        theme_xml_with_layouts: String::new(),
+    }
+    .told_apart();
+    assert_eq!(long.name, format!("{}（皮肤）", "奶".repeat(60)));
+    assert!(long.theme_xml.contains(&format!("name=\"{}\" variants", long.name)));
+}
+
 #[test]
 fn a_themes_boards_become_the_users_layouts_and_never_write_over_a_changed_one() {
     let p = Phone::new();
