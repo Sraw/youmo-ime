@@ -4,7 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
 import { Clips } from 'libyoumo_ohos.so';
-import { CLIP_ON_AT } from '../common/ClipRead';
+import { CLIP_ON_AT, limitClips } from '../common/ClipRead';
 import { PanelAsk, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
@@ -162,11 +162,12 @@ struct ClipboardPage {
       this.toast('没能设定：剪贴板还没读出');
       return;
     }
-    // the clips go once the limit is kept: with the old one still there they would be lost for nothing
+    const store = this.store;
     const set = (): void => {
-      this.store?.put(CLIPBOARD_LIMIT, limit).then(() => {
-        clips.trim(limit);
-      }).catch((e: Error) => this.failed(e)).finally(() => this.load());
+      if (store !== undefined) {
+        limitClips(() => store.put(CLIPBOARD_LIMIT, limit), () => clips.trim(limit)).catch((e: Error) => this.failed(e))
+          .finally(() => this.load());
+      }
     };
     let over = 0;
     try {

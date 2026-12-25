@@ -88,7 +88,7 @@ export class KeyEffects {
       }
       this.allowed = fx.motion && !saving;
     }
-    return this.allowed && !KeyFeedback.systemStill();
+    return this.allowed && !KeyFeedback.systemStill;
   }
 
   /** [key] pressed: its effect, where its image is in. */

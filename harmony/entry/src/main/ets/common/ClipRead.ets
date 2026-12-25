@@ -49,6 +49,12 @@ export interface ClipMarks {
 /** The app's note of [ClipReadHost.onAt], in the data group's directory: the keyboard's own sandbox is not the app's. */
 export const CLIP_ON_AT = 'clip-on-at';
 
+/** 最近's limit: the clips over it go once it is kept, as with the old one still there they would be lost for nothing. */
+export async function limitClips(keep: () => Promise<void>, trim: () => void): Promise<void> {
+  await keep();
+  trim();
+}
+
 export class ClipRead {
   private readonly host: ClipReadHost;
   // the count of copies last looked at: the same copy is not read twice

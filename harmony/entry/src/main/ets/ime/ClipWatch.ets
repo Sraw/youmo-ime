@@ -147,8 +147,7 @@ function look(fresh: boolean): void {
 export function clipWatchShown(of: common.Context): void {
   context = of;
   Typing.pastedText = async () => {
-    // what goes into a password is not kept, so it is not read either
-    const text = !Typing.inPassword() && pasteboardGranted(of) ? (await pasteboardCopied()).text : undefined;
+    const text = pasteboardGranted(of) ? (await pasteboardCopied()).text : undefined;
     return CLIP_HINT.masked && text === CLIP_HINT.text ? undefined : text;
   };
   if (!listening) {
@@ -185,12 +184,14 @@ export function clipWatchHidden(): void {
 export function takeClipHint(): void {
   const id = CLIP_HINT.id;
   const wrote = Typing.text(CLIP_HINT.text, '', false, CLIP_HINT.masked);
+  // none of it in, the hint stays to be tapped again; part of it, another tap would put that in twice
+  if (wrote !== 'none') {
+    dropClipHint();
+  }
   if (wrote !== 'all') {
-    // the hint stays, to be tapped again
     Typing.tell(notWhole(wrote));
     return;
   }
-  dropClipHint();
   if (Typing.settingsNow().clipboardUsedFirst && id !== undefined) {
     try {
       Typing.clips()?.used([id], Date.now());

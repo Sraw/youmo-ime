@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { ClipMarks, ClipRead, copiedAt, Copied } from '../main/ets/common/ClipRead';
+import { ClipMarks, ClipRead, copiedAt, Copied, limitClips } from '../main/ets/common/ClipRead';
 
 // a pasteboard that counts its copies, the switch and the grant, and what was kept and hinted at
 class Board {
@@ -48,6 +48,21 @@ class Board {
 
 export default function clipReadTest() {
   describe('clipRead', () => {
+    it('the_clips_over_the_limit_go_only_once_it_is_kept', 0, async () => {
+      const did: string[] = [];
+      await limitClips(async () => {
+        await Promise.resolve();
+        did.push('kept');
+      }, () => did.push('trimmed'));
+      expect(did.join()).assertEqual('kept,trimmed');
+      let said = '';
+      await limitClips(() => Promise.reject(new Error('disk full')), () => did.push('trimmed')).catch((e: Error) => {
+        said = e.message;
+      });
+      expect(said).assertEqual('disk full');
+      expect(did.join()).assertEqual('kept,trimmed');
+    });
+
     it('aCopyWhileShownIsKeptAndHinted', 0, async () => {
       const b = new Board();
       await b.read.look(true);
