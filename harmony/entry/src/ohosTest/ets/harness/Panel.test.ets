@@ -10,15 +10,19 @@ import { petSpotSet, SceneTheme } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
-import { PET_SPOTS } from '../../../main/ets/common/FxSettings';
+import { FxSettings, PET_SPOTS } from '../../../main/ets/common/FxSettings';
 import { HARD_WINDOW, WINDOW_OFF } from '../../../main/ets/common/HardwareSettings';
 import { barNow, CLIP_HINT, takeClipHint } from '../../../main/ets/ime/ClipWatch';
 import { HARDWARE } from '../../../main/ets/ime/Hardware';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { KEY_EFFECTS } from '../../../main/ets/ime/KeyEffects';
+import { KeyFeedback } from '../../../main/ets/ime/KeyFeedback';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { PET } from '../../../main/ets/ime/Pet';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { EDITING } from '../../../main/ets/ime/TextEditPanel';
+import { Typing } from '../../../main/ets/ime/Typing';
 
 const READY_MS = 5000;
 const KEY_N = 2030;
@@ -78,6 +82,21 @@ function pressed(code: number, char: number): void {
   }
 }
 
+// takes the first piece of a long text, then goes
+class HalfField extends FakeField {
+  insertTextSync(text: string): void {
+    super.insertTextSync(text);
+    this.inserts = 'throws';
+  }
+}
+
+// what a page loaded and a promise done would do
+function later(): Promise<void> {
+  return new Promise<void>((resolve: () => void) => {
+    setTimeout(resolve, 300);
+  });
+}
+
 // a letter typed on a hardware keyboard, then another app opened: the system hides the window and tells nothing
 async function typedOnHardware(h: KeyboardHarness, panel: FakePanel): Promise<void> {
   HARDWARE.setPanel(asPanel(panel));
@@ -96,8 +115,13 @@ export default function panelHarnessTest() {
         const h = await KeyboardHarness.typing(new FakeField());
         const panel = new FakePanel();
         await typedOnHardware(h, panel);
+        // focused by the app alone: nothing comes up
         h.switchField(new FakeField());
+        await later();
+        const unasked = panel.up;
+        ImeEvents.keyboardShow();
         await h.until(() => panel.up, READY_MS);
+        expect(unasked).assertFalse();
         expect(panel.page).assertEqual('ime/HardwarePage');
         HARDWARE.leave();
         await h.until(() => panel.page === 'ime/KeyboardPage', READY_MS);
@@ -112,9 +136,33 @@ export default function panelHarnessTest() {
         await typedOnHardware(h, panel);
         await h.put(HARD_WINDOW, WINDOW_OFF);
         h.switchField(new FakeField());
+        await later();
+        const unasked = panel.up;
+        ImeEvents.keyboardShow();
         await h.until(() => panel.up && panel.page === 'ime/KeyboardPage', READY_MS);
+        expect(unasked).assertFalse();
         expect(HARDWARE.fixed()).assertTrue();
         h.close();
+      }));
+    it('aFieldGoneAsThePanelsPageLoadsShowsNeitherKeyboardNorWindow', 0,
+      async () => harnessCase('PanelHarness/aFieldGoneAsThePanelsPageLoadsShowsNeitherKeyboardNorWindow', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const panel = new FakePanel();
+        await typedOnHardware(h, panel);
+        HARDWARE.leave();
+        ImeEvents.inputStop();
+        await h.until(() => panel.page === 'ime/KeyboardPage', READY_MS);
+        await later();
+        const keyboard = panel.up;
+        h.switchField(new FakeField());
+        pressed(KEY_N, 0x6E);
+        ImeEvents.inputStop();
+        await h.until(() => panel.page === 'ime/HardwarePage', READY_MS);
+        await later();
+        const hard = panel.up;
+        h.close();
+        expect(keyboard).assertFalse();
+        expect(hard).assertFalse();
       }));
     it('theGripLetGoBeforeTheKeyboardFloatsLeavesNoDrag', 0,
       async () => harnessCase('PanelHarness/theGripLetGoBeforeTheKeyboardFloatsLeavesNoDrag', async () => {
@@ -171,6 +219,20 @@ export default function panelHarnessTest() {
         expect(docked).assertEqual(dragged);
         expect(forgotten).assertEqual(own);
       }));
+    it('theSystemsAnimationsOffPlayNoKeyEffects', 0,
+      async () => harnessCase('PanelHarness/theSystemsAnimationsOffPlayNoKeyEffects', () => {
+        const still = KeyFeedback.systemStill;
+        afterCase(() => {
+          KeyFeedback.systemStill = still;
+        });
+        const fx = new FxSettings();
+        fx.motion = true;
+        KeyFeedback.systemStill = false;
+        const plays = KEY_EFFECTS.on(fx);
+        KeyFeedback.systemStill = true;
+        expect(plays).assertTrue();
+        expect(KEY_EFFECTS.on(fx)).assertFalse();
+      }));
     it('anArrowClickedWithNoTouchMovesTheCursor', 0,
       async () => harnessCase('PanelHarness/anArrowClickedWithNoTouchMovesTheCursor', async () => {
         const field = new FakeField();
@@ -214,6 +276,42 @@ export default function panelHarnessTest() {
         expect(stays).assertTrue();
         expect(gone).assertTrue();
         expect(text).assertEqual('甲');
+      }));
+    it('aClipboardHintHalfInIsNotOfferedAgain', 0,
+      async () => harnessCase('PanelHarness/aClipboardHintHalfInIsNotOfferedAgain', async () => {
+        const field = new HalfField();
+        const h = await KeyboardHarness.typing(field);
+        CLIP_HINT.text = '甲'.repeat(150000);
+        CLIP_HINT.id = undefined;
+        CLIP_HINT.masked = false;
+        BAR_FOLD.copied(false, barNow());
+        takeClipHint();
+        const gone = BAR_FOLD.clipWakeAt() === null;
+        const went = field.text.length;
+        h.close();
+        expect(went > 0 && went < 150000).assertTrue();
+        expect(gone).assertTrue();
+      }));
+    it('aPasteIntoAPasswordReadsNoClipboard', 0,
+      async () => harnessCase('PanelHarness/aPasteIntoAPasswordReadsNoClipboard', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const reading = Typing.pastedText;
+        let reads = 0;
+        afterCase(() => {
+          Typing.pastedText = reading;
+        });
+        Typing.pastedText = async () => {
+          reads++;
+          return undefined;
+        };
+        Typing.command('paste');
+        const plain = reads;
+        h.switchField(new FakeField(inputMethodEngine.PATTERN_PASSWORD));
+        Typing.command('paste');
+        const all = reads;
+        h.close();
+        expect(plain).assertEqual(1);
+        expect(all).assertEqual(1);
       }));
   });
 }

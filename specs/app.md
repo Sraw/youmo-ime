@@ -1512,10 +1512,11 @@ and the switch is still on when the touch keyboard comes back (uat/17-hardware-k
 
 HarmonyOS (`ime/Hardware.ets`, `ime/HardwarePage.ets`): the one panel turns into the window at the cursor (`FLAG_CANDIDATE`), which
 the system does not show again by itself, and back. IME Kit tells of no tap on the field, and the keyboard does not hear of a
-hardware one unplugged, so the window's icon is the only way back: it is shown at each `inputStart` while the window stands in for the
-touch keyboard, before any key. It has to be shown anew each time: an app switched to hides it and tells nothing (no `inputStop`, only
-the next field's `inputStart`), while from one field to the next on a page it stays. With 显示候选窗口 at
-禁用 the touch keyboard comes back at that field, or at the next key (HK-54, HK-61, HK-62).
+hardware one unplugged, so the window's icon is the only way back: while the window stands in for the touch keyboard it is shown as
+each field wants a keyboard, before any key. That is `keyboardShow`, not `inputStart`: a field an app only gives the focus
+(`enableKeyboardOnFocus(false)`) has the second alone, and nothing is to come up there. It has to be shown anew each time: an app
+switched to hides it with the panel's `hide` alone, no `inputStop`. With 显示候选窗口 at 禁用 the touch keyboard comes back at that
+field, or at the next key; not where the field has gone while the page loads (HK-54, HK-61, HK-62, HK-63).
 
 Testing one (`uat/tools/emu-keyboard.sh`, the cases in `uat/17-hardware-keyboard.md`): the emulator only, never a container device such as redroid (it shares the host kernel, and a uinput
 keyboard there is the host's too). The emulator's own `qwerty2` is an ALPHA keyboard (sticky Shift, `unicodeChar` 0
@@ -2545,6 +2546,10 @@ an export, a clear, 学习备份's requests, the words' (`Words.ets`), the impor
   imported, its result written, its file removed, and only then the next. One that ended the keyboard is not begun again, and
   those after it go on. After one the disk took only part of, the next waits for an engine opened anew. A new request keeps those
   waiting and drops those done, and the results stay until then, a line each. 0.8.0 wrote a single request, not a list, and is read too.
+- 清空学到的 with imports waiting drops those it would undo, each named in its question: a plain one the backups (it leaves imported
+  words, so word lists go on waiting), 全部清空 all of them. One begun is let go if it is dropped before its mark is on the disk. One
+  being imported ends first, the clear coming at the next field; a backup's imported words are then left by a plain clear, as any are.
+  The queue is read anew before each import, so none dropped comes in between.
 
 Tests: `KeptBackups.test.ets`, `WordFiles.test.ets`, `Settle.test.ets` (both processes on one pair of disks).
 

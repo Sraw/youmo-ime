@@ -739,6 +739,23 @@ def hk62(d):
     return f"小窗用着时改成禁用，屏幕键盘回来；「{t}」"
 
 
+@case("HK-63", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk63(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    hm_window(d, "上屏后")
+    d.testbed("quiet")
+    time.sleep(1)
+    d._tap_node("quiet_focus")
+    time.sleep(2)
+    icon, touch = d.hard_window()
+    check(icon is None and not touch, f"应用给焦点后：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d._tap_node("quiet")
+    time.sleep(2)
+    hm_window(d, "手指点框后")
+    return "应用只给焦点时什么都不出来，手指点框小窗才出来"
+
+
 def hm_node(d, id):
     return d._node(id)
 

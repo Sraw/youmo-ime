@@ -30,9 +30,12 @@ export class ImeEvents {
     if (!found) {
       VOICE.fieldStarted();
     }
-    // once its settings are read
-    HARDWARE.fieldStarted();
     clipWatchField();
+  }
+
+  /** The field wants a keyboard: after inputStart, or later. A field an app only gives the focus has inputStart alone. */
+  static keyboardShow(): void {
+    HARDWARE.wanted();
   }
 
   static inputStop(): void {

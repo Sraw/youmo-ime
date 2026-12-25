@@ -84,17 +84,22 @@ export class Hardware {
   }
 
   /**
-   * A field begun with the window still in the touch keyboard's place: the hardware keyboard may be gone by now, which the
-   * system does not tell, so the way back to the touch keyboard is shown before any key; 禁用 since, that keyboard itself.
+   * A field wants a keyboard with the window still in the touch keyboard's place: the hardware keyboard may be gone by now,
+   * which the system does not tell, so the way back to the touch keyboard is shown before any key; 禁用 since, that itself.
    */
-  fieldStarted(): void {
+  wanted(): void {
     if (Typing.hardSettings().window === WINDOW_OFF) {
       this.leave();
     } else if (this.shown.on) {
-      // another app opened hides it and tells nothing, not even inputStop
+      // its hide may be told after this
       this.visible = false;
       this.show();
     }
+  }
+
+  /** The system hid the panel, as another app opened does with no inputStop. */
+  hidden(): void {
+    this.visible = false;
   }
 
   /** The field gone: a key held may never be let go. */
@@ -105,7 +110,7 @@ export class Hardware {
     this.dragFrom = [];
     this.forgetting = false;
     this.where.newField();
-    if (this.shown.on && this.visible) {
+    if (this.shown.on) {
       this.visible = false;
       this.panel?.hide().catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
     }
@@ -225,7 +230,7 @@ export class Hardware {
     }
     panel.setUiContent('ime/HardwarePage')
       .then(() => this.place())
-      .then(() => panel.show())
+      .then(() => Typing.inField() ? panel.show() : undefined)
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
   }
 
@@ -237,7 +242,7 @@ export class Hardware {
     }
     this.visible = true;
     // the field may be gone by the time it is placed
-    this.place().then(() => this.visible ? panel.show() : undefined)
+    this.place().then(() => Typing.inField() ? panel.show() : undefined)
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
   }
 
@@ -262,7 +267,8 @@ export class Hardware {
         return STYLE.settle(panel);
       })
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'touch keyboard: %{public}s', JSON.stringify(e)))
-      .then(() => panel.show())
+      // the field gone meanwhile: the system shows it at the next one
+      .then(() => Typing.inField() ? panel.show() : undefined)
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'touch keyboard show: %{public}s', JSON.stringify(e)));
   }
 
