@@ -83,7 +83,7 @@ final class BackupTests: XCTestCase {
         try WordText.phrases.write("dz,1=北京\n", in: p.dir)
         let quick = quickPhrases(p)
         for key in ["gh", "addr"] {
-            XCTAssertTrue(try quick.put(old: nil, phrase: QuickPhrase(key: key, content: "\(key) 的内容", note: "", folder: ""), now: 1))
+            XCTAssertTrue(try quick.put(old: nil, phrase: QuickPhrase(key: key, content: "\(key) 的内容", note: "", folder: "", variables: false), now: 1))
         }
         try quick.setBuiltIn(name: "latex.mb", on: false)
         quickBefore = try quick.list()

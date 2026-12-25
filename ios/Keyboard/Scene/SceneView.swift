@@ -357,6 +357,62 @@ final class SceneView: UIView {
     /// The keys' corners are others.
     func marksChanged() { rebuild(force: true) }
 
+    /// What of the keys, the columns and the popups is of variables, and the bar's and the panels'.
+    let live = LiveVariables()
+    /// A panel is over the keys.
+    var covered = false {
+        didSet {
+            guard covered != oldValue else { return }
+            tellCorners(corners?.clock ?? 0)
+            columns.forEach(tell)
+        }
+    }
+    // what the keys drawn are built again from as a corner's variables turn: all but the marks, and those at a time
+    private var corners: (layout: SceneLayout, env: [String: Any], marks: (Int64) -> Any?, templates: [String], clock: Int64)?
+
+    private func tellCorners(_ clock: Int64) {
+        live.show("keys", covered ? [] : corners?.templates ?? [], clock: clock) { [weak self] in self?.turnCorners() }
+    }
+
+    // the keys whose corner says another, and no other: no size nor place is another
+    private func turnCorners() {
+        guard let c = corners, let t = sceneTheme?.theme, let was = scene else { return }
+        let clock = LiveVariables.clock()
+        let marks = c.marks(clock)
+        guard let json = Self.json(c.env, marks: marks), let now = try? made(t, c.layout, json), now.keys.count == was.keys.count
+        else { return rebuild(force: true) }
+        envJson = json
+        let texts = { (m: Any?) in (m as? [String: Any])?["shortcuts"] as? [String: NSObject] ?? [:] }
+        let (old, new) = (texts(c.marks(c.clock)), texts(marks))
+        for (i, k) in now.keys.enumerated() {
+            guard let name = k.shortcut, ["up", "down", "left", "right"].contains(where: { old["\(name):\($0)"] != new["\(name):\($0)"] }) else { continue }
+            scene?.keys[i] = k
+            face(key: i, pressed: touches.turned(key: i, k))
+            #if DEBUG
+            cornersTurned.append(name)
+            #endif
+        }
+        corners?.clock = clock
+        tellCorners(clock)
+    }
+
+    #if DEBUG
+    /// The keys drawn again as time went on, the tests'.
+    private(set) var cornersTurned: [String] = []
+    #endif
+
+    private static func json(_ env: [String: Any], marks: Any?) -> String? {
+        var env = env
+        env["marks"] = marks
+        return (try? JSONSerialization.data(withJSONObject: env)).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    private func made(_ t: SceneTheme, _ layout: SceneLayout, _ env: String) throws -> Scene {
+        try SceneRounds.scene {
+            try SceneBytes.read(sceneBuild(theme: t, layout: layout, env: env, measurer: measurer))
+        } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+    }
+
     private func rebuild(force: Bool = false) {
         let dark = traitCollection.userInterfaceStyle == .dark
         let look = look
@@ -396,9 +452,9 @@ final class SceneView: UIView {
         // ReturnKeyDrawableComponent: plain Return while something is typed
         let returns = Self.returnLook(composing ? .default : returnKey)
         let s = scale
-        let keys = touches.settings, caps = shift != "none"
+        let keys = touches.settings, caps = shift != "none", clock = LiveVariables.clock()
         lists = Dictionary(layout.keyLists(caps: caps).map { ($0.name, $0) }) { a, _ in a }
-        for l in layout.userKeyLists(caps: caps, lists: keys.keyLists, punctuation: punctuation, clock: clockNow()) { lists[l.name] = l }
+        for l in layout.userKeyLists(caps: caps, lists: keys.keyLists, punctuation: punctuation, clock: clock) { lists[l.name] = l }
         let table = board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
         var input: [String: Any] = ["langKey": langKey, "ime": look.ime, "composing": look.composing, "field": method.field]
@@ -417,6 +473,7 @@ final class SceneView: UIView {
         }
         input.merge(panels?.input ?? [:]) { _, panel in panel }
         let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) }).merging(method.hints) { a, _ in a }
+        let punctuation = punctuation, allRoots = table?.roots.isEmpty == false
         var env: [String: Any] = [
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
             "landscape": landscape, "compact": compact, "oneHanded": oneHanded,
@@ -432,21 +489,22 @@ final class SceneView: UIView {
                       "returnLabel": returns.label, "returnIcon": returns.icon,
                       "comma": punctuation[","] ?? ",", "period": punctuation["."] ?? ".", "punctuation": punctuation],
         ]
-        if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clockNow(),
-                                on: on, positions: keys.places)?.data(using: .utf8) {
-            let marks = try? JSONSerialization.jsonObject(with: text)
-            env["marks"] = labelled ? Self.labelled(marks, all: table?.roots.isEmpty == false) : marks
-        }
-        nineOneMarks = nineOne(punctuation: punctuation, lists: keys.keyLists, scroll: keys.scrollLists,
-                               english: method.im == InputMethod.english, field: method.field)
-        if !nineOneMarks.isEmpty {
-            env["marks"] = (env["marks"] as? [String: Any] ?? [:]).merging(["nineOne": nineOneMarks]) { _, one in one }
+        let ones = nineOne(punctuation: punctuation, lists: keys.keyLists, scroll: keys.scrollLists,
+                           english: method.im == InputMethod.english, field: method.field)
+        nineOneMarks = ones
+        let marks = { (clock: Int64) -> Any? in
+            var marks: Any?
+            if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clock,
+                                       on: on, positions: keys.places)?.data(using: .utf8) {
+                marks = try? JSONSerialization.jsonObject(with: text)
+                if labelled { marks = Self.labelled(marks, all: allRoots) }
+            }
+            return ones.isEmpty ? marks : (marks as? [String: Any] ?? [:]).merging(["nineOne": ones]) { _, one in one }
         }
         if let k = keyStyleJson?.data(using: .utf8), let style = try? JSONSerialization.jsonObject(with: k) {
             env["keyStyle"] = style
         }
-        guard let json = try? JSONSerialization.data(withJSONObject: env), let envJson = String(data: json, encoding: .utf8)
-        else { return }
+        guard let envJson = Self.json(env, marks: marks(clock)) else { return }
         let started = Date()
         if sceneTheme?.dark != dark {
             // the painter's hold on the shown files let go too, before the next are made
@@ -460,9 +518,7 @@ final class SceneView: UIView {
         guard let t = sceneTheme?.theme else { built = nil; return }
         self.envJson = envJson
         do {
-            let scene = try SceneRounds.scene {
-                try SceneBytes.read(sceneBuild(theme: t, layout: layout, env: envJson, measurer: measurer))
-            } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+            let scene = try made(t, layout, envJson)
             // a finger still on a key types it when lifted
             self.scene = scene
             typingChars = chars(scene)
@@ -474,6 +530,11 @@ final class SceneView: UIView {
             }
             touches.feedback.readySounds()
             placeSlots(scene)
+            // most have none: the lists are not read again for them
+            let templates = (keys.keySwipes + keys.keyLists).contains("$")
+                ? layout.drawnTemplates(swipes: keys.keySwipes, lists: keys.keyLists, on: on) : []
+            corners = templates.isEmpty ? nil : (layout, env, marks, templates, clock)
+            tellCorners(clock)
             barLook?(slotColors, barGround(scene, t))
             updateAccessibility()
             if first || firstOfLayout { drewAfterCommit() }
@@ -569,13 +630,22 @@ final class SceneView: UIView {
         return l
     }
 
+    // its face alone, whatever motion it is in
+    private func face(key i: Int, pressed: Bool) {
+        guard let scene, i < keyLayers.count, i < scene.keys.count else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        keyLayers[i].sublayers = nil
+        painter.add(scene.keys[i].ops(pressed: pressed), to: keyLayers[i], scale: Double(scale))
+        CATransaction.commit()
+    }
+
     func draw(key i: Int, pressed: Bool) {
         guard let scene, i < keyLayers.count, i < scene.keys.count else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let was = keyLayers[i].sublayers
-        keyLayers[i].sublayers = nil
-        painter.add(scene.keys[i].ops(pressed: pressed), to: keyLayers[i], scale: Double(scale))
+        face(key: i, pressed: pressed)
         KeyPressMotion.drawn(keyLayers[i], scene.keys[i], pressed: pressed, was: was, scale: scale, moving: touches.feedback.fx.moving)
         CATransaction.commit()
     }
@@ -593,6 +663,7 @@ final class SceneView: UIView {
         // the system's edge gestures, the window's own recognizers, hold back touches by the screen's edges
         window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
         rebuild()
+        live.seen(window != nil)
     }
 
     /// What a finger holds let go of, unacted: the field under it changed, or the keyboard went.
@@ -860,6 +931,7 @@ final class SceneView: UIView {
             place(column: shownBoard == "EnglishNine" ? "nine-english" : nil, nine: true, show: Self.nineShow, in: face(slot),
                   slot: at, was: lastColumns)
         }
+        for c in lastColumns where !columns.contains(where: { $0.key == c.key }) { live.none("column \(c.key)") }
         if let panel { slotViews = [panel] }
         if let on = columnMenuOn, !columns.contains(where: { $0 === on }) { closeColumnMenu() }
         // a panel's own view stays: taken out, it would let go of the finger in it
@@ -870,13 +942,28 @@ final class SceneView: UIView {
     // 滑动列's of the user, else the app's
     private func columnItems(_ list: String?) -> [ColumnItem] {
         scrollItems(list: list, field: method.field, lists: touches.settings.scrollLists,
-                    english: method.im == InputMethod.english, marks: punctuation)
+                    english: method.im == InputMethod.english, marks: punctuation, clock: LiveVariables.clock())
+    }
+
+    // the column's items in sight said as they are now, and told of till they are not
+    private func tell(_ c: Column) {
+        let rows = covered ? [] : c.view.inSight.filter { c.items.indices.contains($0) && c.items[$0].template != nil }
+        let clock = LiveVariables.clock()
+        if !rows.isEmpty {
+            let now = columnItems(c.list)
+            guard now.count == c.items.count else { return }
+            for i in rows where now[i] != c.items[i] {
+                c.items[i] = now[i]
+                c.view.retitle(i, now[i].label)
+            }
+        }
+        live.show("column \(c.key)", rows.compactMap { c.items[$0].template }, clock: clock) { [weak self, weak c] in c.map { self?.tell($0) } }
     }
 
     private func shown(_ item: ColumnItem, id: String, color: UIColor) -> SlotList.Item {
         SlotList.Item(text: item.label, id: id, size: Self.scrollSize, color: color,
                       said: item.icon == nil ? nil : CommandNames.all[item.sent] ?? item.sent,
-                      icon: item.icon.flatMap { columnIcon($0, color) })
+                      icon: item.icon.flatMap { columnIcon($0, color) }, live: item.template != nil)
     }
 
     // the same picture for the same icon: a column drawn again has the same items, and a finger keeps its press
@@ -890,6 +977,11 @@ final class SceneView: UIView {
     }
 
     private func columnPicked(_ item: ColumnItem) {
+        if let template = item.template {
+            let now = LiveVariables.filled(template)
+            if !now.isEmpty { typed(now) }
+            return
+        }
         switch item.tap {
         case .key: tapped(item.sent, nil)
         case .text: typed(item.sent)
@@ -934,8 +1026,9 @@ final class SceneView: UIView {
             }
         }
         c.view.fingers = ColumnFingers(longPressMs: { [weak self] in self?.touches.settings.longPressMs ?? 300 },
-                                       items: { [weak c] in c.map { c in c.items.map { "\(c.shows ?? "") \($0.sent)" } } ?? [] },
+                                       items: { [weak c] in c.map { c in c.items.map { "\(c.shows ?? "") \($0.stored)" } } ?? [] },
                                        open: { [weak self, weak c] i in c.flatMap { self?.openMenu($0, i) } ?? false })
+        c.view.scrolled = { [weak self, weak c] in c.map { self?.tell($0) } }
         c.view.actions = { [weak self, weak c] i in
             guard let self, let c, let menu = menu(c, i) else { return [] }
             return menu.entries().filter(\.enabled).map { e in
@@ -955,7 +1048,7 @@ final class SceneView: UIView {
         let typing = c.nine && offersSyllables
         let shows = typing ? "syllables " + syllables.items.joined(separator: " ") : columnList(list: c.list, field: method.field)
         let items = typing ? [] : columnItems(c.list)
-        if columnMenuOn === c, c.shows != shows || c.items != items { closeColumnMenu() }
+        if columnMenuOn === c, c.shows != shows || c.items.map(\.timeless) != items.map(\.timeless) { closeColumnMenu() }
         let same = c.shows == shows
         let kept = c.shows == nil ? columnPlaces[c.key].flatMap { $0.shows == shows ? $0.row : nil } : nil
         (c.shows, c.items) = (shows, items)
@@ -965,12 +1058,13 @@ final class SceneView: UIView {
         c.view.show(typing ? syllables.items.enumerated().map { i, t in
             SlotList.Item(text: t, id: "nine-side-\(i)", size: Self.scrollSize, color: color,
                           said: syllables.said.indices.contains(i) ? syllables.said[i] : nil)
-        } : items.enumerated().map { i, item in shown(item, id: c.nine ? "nine-side-\(i)" : "scroll-\(item.sent)", color: color) },
+        } : items.enumerated().map { i, item in shown(item, id: c.nine ? "nine-side-\(i)" : "scroll-\(item.stored)", color: color) },
             keepOffset: same)
         if let kept {
             c.view.row = CGFloat(scrollRestItem(scrolled: Float(kept), itemSize: 1, count: UInt32(items.count),
                                                 show: UInt32(c.view.resting ?? 1)))
         }
+        tell(c)
     }
 
     /// Another field, or keys made anew: every column at its top, a menu open put away.
@@ -1117,6 +1211,18 @@ final class SceneView: UIView {
             #endif
             return e
         } + slotViews + hands.shown
+    }
+}
+
+private extension ColumnItem {
+    /// A variables text as it is kept, whatever it says now.
+    var stored: String { template ?? sent }
+
+    /// Itself, one of variables without what it says now.
+    var timeless: ColumnItem {
+        var item = self
+        if let template { (item.label, item.sent) = (template, template) }
+        return item
     }
 }
 

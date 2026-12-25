@@ -25,9 +25,8 @@ struct TextVariableHelp: View {
                     choosing = false
                 }
             }
-        // a clock's text is another a second later
-        TimelineView(.periodic(from: .now, by: 1)) { at in
-            let filled = textFilledIn(text: text, clock: clockNow(at.date), item: item)
+        TimelineView(VariableTurns(text: text)) { _ in
+            let filled = textFilledIn(text: text, clock: clockNow(), item: item)
             VStack(alignment: .leading, spacing: 4) {
                 Text(Self.now(filled)).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("variablesNow\(id)")
                 ForEach(Array(Self.problems(filled).enumerated()), id: \.offset) { i, said in
@@ -53,6 +52,20 @@ struct TextVariableHelp: View {
 
     static func problems(_ f: TextFilledIn) -> [String] {
         f.problems.map { $0.dropped ? "不认识 \($0.written)，会被去掉；要打出 $ 就写 $$" : "\($0.written) 会原样打出；要打出 $ 就写 $$" }
+    }
+}
+
+/// When what a text shows is another: no time at all without a variable.
+struct VariableTurns: TimelineSchedule {
+    let text: String
+
+    func entries(from start: Date, mode: Mode) -> AnySequence<Date> {
+        let texts = LiveTexts()
+        texts.show(by: "", templates: [text], clock: clockNow(start))
+        return AnySequence(sequence(first: start) { last in
+            // a hair late: on the turn itself the text would be the one before
+            texts.wait(ms: Int64(last.timeIntervalSince1970 * 1000)).map { last.addingTimeInterval(Double($0 + 4) / 1000) }
+        })
     }
 }
 

@@ -22,7 +22,7 @@ final class PanelPagesTests: XCTestCase {
     }
 
     private func phrase(_ key: String, _ content: String, folder: String = "") -> QuickPhrase {
-        QuickPhrase(key: key, content: content, note: "", folder: folder)
+        QuickPhrase(key: key, content: content, note: "", folder: folder, variables: false)
     }
 
     func testTheShelvesAndTheSearch() {

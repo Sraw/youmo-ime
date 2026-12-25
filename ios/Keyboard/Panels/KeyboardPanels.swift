@@ -77,6 +77,8 @@ final class KeyboardPanels {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
         bar.changed = { [weak self] in self?.update() }
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
+        bar.live = (keys.live, { Typing.shared.candidateNow($0, all: false) })
+        expanded.live = (keys.live, { Typing.shared.candidateNow($0, all: true) })
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
         bar.inEnglish = { Typing.shared.english }
@@ -113,7 +115,7 @@ final class KeyboardPanels {
         emoji.open = { board in keys.board = board }
         expanded.fetch = { from, count in
             let marks = KeyboardViewController.barMarks.words
-            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "") } }
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "", live: nil) } }
             return Typing.shared.candidates(from: from, count: count)
         }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -181,7 +183,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
+                p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -193,12 +195,11 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
+            p.live = expanded.live
+            p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
             update()
         }
     }
-
-    private func phrases(from: Int, count: Int) -> [String] { expanded.fetch(from, count).map(\.text) }
 
     static let quickListKey = "quick_phrase_list"
 
@@ -207,6 +208,7 @@ final class KeyboardPanels {
         quickList = nil
         bar.header = nil
         p.removeFromSuperview()
+        keys.live.none("quick")
         update()
     }
 
@@ -390,6 +392,7 @@ final class KeyboardPanels {
         offers.look = look
         // not the panel's accessibilityViewIsModal: its 返回 and tabs are in the bar
         keys.accessibilityElementsHidden = clipboard != nil || editing != nil || quickList != nil
+        keys.covered = keys.accessibilityElementsHidden
         listTold()
         if clipboard != nil || editing != nil || quickList != nil {
             bar.cover(nil)
