@@ -32,6 +32,13 @@ def shard(d):
     if "unit" in listed and (ended := read(f"{d}/unit.status").strip()) != "0":
         troubles.append(f"the unit tests {f'ended with {ended}' if ended else 'did not run to their end'}, "
                         f"{sum(c[1] != 'TypingUITests' for c in cases)} of them with a result")
+    status = read(f"{d}/status").strip() or "no status"
+    # its last checks not reached: a crash of the keyboard or a file left behind would go unsaid, whatever the tests did
+    if not os.path.exists(f"{d}/finished"):
+        troubles.append(f"sim-test.sh ended with {status} before its checks after the tests (run.log)")
+    # an end no test nor trouble tells of
+    elif status != "0" and not troubles and all(c[3] != "failed" for c in cases) and not to_retry(cases, set(OVERTIME.findall(log)), listed):
+        troubles.append(f"sim-test.sh ended with {status} (run.log)")
     return cases, set(OVERTIME.findall(log)), listed, troubles
 
 
@@ -71,10 +78,6 @@ def main():
         if "unit" in listed:
             times["unit"] = unit
         again += [(t, k, t in overtime) for t in sorted(retried)]
-        # an end no test nor trouble tells of
-        status = read(f"{out}/{k}/status").strip()
-        if status not in ("", "0") and not said and not retried and all(c[3] != "failed" for c in cases):
-            said.append(f"sim-test.sh ended with {status} (run.log)")
         troubles += [f"shard {k}: {l[:200]}" for l in said]
     retry = shard(f"{out}/retry")
     if os.path.isdir(f"{out}/retry"):

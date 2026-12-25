@@ -17,13 +17,15 @@ class ParResultsTest(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.out = pathlib.Path(d.name)
 
-    def shard(self, log, unit="0", status="0", run=""):
-        d = self.out / "0"
+    def shard(self, log, unit="0", status="0", run="", finished=True, name="0", tests="testMenu\nunit\n"):
+        d = self.out / name
         d.mkdir()
-        (d / "tests.txt").write_text("testMenu\nunit\n")
+        (d / "tests.txt").write_text(tests)
         (d / "uitest.log").write_text("\n".join(log) + "\n")
         (d / "run.log").write_text(run)
         (d / "status").write_text(status + "\n")
+        if finished:
+            (d / "finished").touch()
         if unit is not None:
             (d / "unit.status").write_text(unit + "\n")
 
@@ -74,13 +76,29 @@ class ParResultsTest(unittest.TestCase):
         self.assertEqual("testMenu\n", self.tool("retry").stdout)
         code, said = self.summary()
         self.assertEqual(1, code, said)
-        retry = self.out / "retry"
-        retry.mkdir()
-        (retry / "tests.txt").write_text("testMenu\n")
-        (retry / "uitest.log").write_text(UI + "\n")
+        self.shard([UI], unit=None, name="retry", tests="testMenu\n")
         code, said = self.summary()
         self.assertEqual(0, code, said)
         self.assertIn("retried: testMenu (shard 0, over time) -> passed", said)
+
+    def test_a_shard_killed_before_its_last_checks_fails_the_run_though_the_retry_passes(self):
+        self.shard([UNIT], status="137", finished=False)
+        self.assertEqual("testMenu\n", self.tool("retry").stdout)
+        self.shard([UI], unit=None, name="retry", tests="testMenu\n")
+        code, said = self.summary()
+        self.assertEqual(1, code, said)
+        self.assertIn("-> passed", said)
+        self.assertIn("shard 0: sim-test.sh ended with 137 before its checks", said)
+
+    def test_a_retry_killed_or_ended_with_a_failure_fails_the_run(self):
+        for finished, want in [(False, "retry: sim-test.sh ended with 137 before its checks"), (True, "retry: sim-test.sh ended with 137 (run.log)")]:
+            with self.subTest(finished=finished):
+                self.setUp()
+                self.shard([UNIT], status="65")
+                self.shard([UI], unit=None, status="137", finished=finished, name="retry", tests="testMenu\n")
+                code, said = self.summary()
+                self.assertEqual(1, code, said)
+                self.assertIn(want, said)
 
     def test_a_shard_that_ended_with_a_failure_nothing_tells_of_fails_the_run(self):
         self.shard([UNIT, UI], status="65")

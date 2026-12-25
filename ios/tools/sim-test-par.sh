@@ -186,7 +186,9 @@ if [ -n "$RETRY" ]; then
   echo "retrying alone: $RETRY"
   SIM_UDID=${UDIDS[${#UDIDS[@]}-1]} OUT_DIR=$d SHOTS=$d/shots "$IOS/tools/sim-test.sh" "$PACK" "$RETRY" > "$d/run.log" 2>&1 &
   PIDS+=($!)
-  wait $! || true
+  s=0
+  wait $! || s=$?
+  echo "$s" > "$d/status"
   find "$d/shots" -maxdepth 1 -name '*.png' -exec mv -f {} "$SHOTS/" \; 2>/dev/null || true
   cat "$d/shots/footprint.txt" >> "$SHOTS/footprint.txt" 2>/dev/null || true
 fi

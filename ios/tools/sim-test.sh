@@ -33,7 +33,8 @@
 # IMPORT=path: the tests import with `-importPack <file>` (the import past the picker) instead of the picker.
 # all: on several simulators at once, by sim-test-par.sh (SIMS, at most; SERIAL=1: on this one, one test after another).
 # SIM_UDID: the simulator to run on instead of SIM_NAME's. OUT_DIR: where uitest.log, steps/, the result bundles and
-# keyboard-log.txt go (default ios/build), and unit.status, what the unit bundles ended with (none: they never ran).
+# keyboard-log.txt go (default ios/build), and unit.status, what the unit bundles ended with (none: they never ran), and
+# finished, made once the checks after the tests (crash reports, inboxes) are done.
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
 PACK=${1:?usage: sim-test.sh <text.youmopack> [unit|smoke|full|test,…]}
@@ -47,6 +48,21 @@ case $TEST in
   full) TEST=all ;;
 esac
 if [ "$TEST" = all ] && [ -z "${SERIAL:-}" ]; then exec "$IOS/tools/sim-test-par.sh" "$PACK"; fi
+# each name asked for is a test there is: a wrong one beside others runs nothing and xcodebuild says nothing of it
+has_test() { grep -qsE "func $1\(" "${@:2}"; }
+UI_FILES=()
+while IFS= read -r f; do UI_FILES+=("$f"); done < <(grep -lE '^(final )?(class|extension) TypingUITests\b' "$IOS"/UITests/*.swift)
+unknown=""
+for t in ${TEST//,/ }; do
+  case $t in
+    all|fresh|unit|units|harness) continue ;;
+    */*) has_test "${t#*/}" "$IOS"/{Tests,UnitTests,HarnessTests}/"${t%%/*}.swift" && continue ;;
+    test*) has_test "$t" "${UI_FILES[@]}" && continue ;;
+    *) grep -qsE "class $t\b" "$IOS"/{Tests,UnitTests,HarnessTests}/"$t.swift" && continue ;;
+  esac
+  unknown="$unknown $t"
+done
+[ -z "$unknown" ] || { echo "no such test:$unknown" >&2; exit 1; }
 IMPORT=${IMPORT:-picker}
 SHOTS=${SHOTS:-$IOS/build/shots}
 LEVEL_LIMIT_MB=${LEVEL_LIMIT_MB:-60}
@@ -57,7 +73,7 @@ APP=$IOS/build/dd/Build/Products/$CONFIGURATION-iphonesimulator/Youmo.app
 NAME=${SIM_NAME:-youmo-ios-test}
 BUNDLE=io.github.sraw.youmo
 mkdir -p "$SHOTS"
-rm -rf "$STEPS" "$OUT_DIR/unit.status" && mkdir -p "$STEPS"
+rm -rf "$STEPS" "$OUT_DIR/unit.status" "$OUT_DIR/finished" && mkdir -p "$STEPS"
 : > "$SHOTS/footprint.txt"
 [ -d "$APP" ] || { echo "build first: ios/tools/build.sh" >&2; exit 1; }
 
@@ -310,6 +326,7 @@ if [ -n "$left" ]; then echo "the system's copies left in the inboxes:"; echo "$
 # this simulator's (its path is in the report): another's may crash beside it
 crashes=$(find "$REPORTS" -maxdepth 1 -name 'YoumoKeyboard-*.ips' -newer "$STEPS/start" -exec grep -l "$UDID" {} + 2>/dev/null || true)
 if [ -n "$crashes" ]; then echo "the keyboard crashed:"; echo "$crashes"; status=1; fi
+touch "$OUT_DIR/finished"
 # the keyboard's own figures (task_info), from the unified log
 sim log show --last 15m --style compact --predicate 'subsystem == "io.github.sraw.youmo"' 2>/dev/null \
   | grep -E 'footprint|engine opened|failed|busy|outlasted' | tail -20 > "$OUT_DIR/keyboard-log.txt" || true
