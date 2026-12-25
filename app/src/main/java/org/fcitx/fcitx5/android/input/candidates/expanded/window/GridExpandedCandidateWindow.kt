@@ -127,7 +127,7 @@ class GridExpandedCandidateWindow :
 
     override fun onCreateView(): View {
         adapter.bar = barLook
-        val filters = RustBar.filterBar(fcitx.runImmediately { inputMethodEntryCached }.uniqueName)
+        val filters = RustBar.filterBar(fcitx.cached { inputMethodEntryCached }.uniqueName)
         val textSp = ThemeManager.prefs.candidateTextSize.getValue()
         val row = context.dp(RustBar.heightDp(textSp, ReadingStyle.OFF, barLook.heightPercent))
         candidateLayout = ExpandedCandidateLayout(context, theme, barLook, filters, RustBar.filterBarHeight(row)).apply {
