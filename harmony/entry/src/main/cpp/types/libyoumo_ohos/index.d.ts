@@ -511,6 +511,8 @@ export interface FieldTaken {
 
 export class Editing {
   constructor();
+  /** takeOut's kind before the whole field is read, by the text's end: read where it is to be. */
+  takes(near: string | null, cursor: number | null): string;
   /** Each side read up to [asked] units, and the cursor. */
   takeOut(before: string | null, after: string | null, cursor: number | null, asked: number): FieldTaken;
   /** 剪切 of the whole field, its text on the pasteboard. */

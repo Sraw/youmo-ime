@@ -846,9 +846,13 @@ export default function typingHarnessTest() {
         // the field after a mark typed at once, the pasteboard, and what is said
         const does = async (name: string, field: FakeField, text: string, start: number, end: number = start): Promise<string> => {
           let copied = '';
-          Typing.toPasteboard = (t: string): boolean => {
-            copied = t;
-            return true;
+          let count = 0;
+          Typing.board = {
+            set: (t: string): void => {
+              copied = t;
+              count++;
+            },
+            count: (): number => count
           };
           h.switchField(field);
           field.text = text;
@@ -928,9 +932,16 @@ export default function typingHarnessTest() {
               for (const then of next.keys()) {
                 for (const ms of [0, 50]) {
                   let board = '';
-                  Typing.toPasteboard = (t: string): boolean => {
-                    board = refused ? board : t;
-                    return !refused;
+                  let count = 0;
+                  // a refusal throws nothing: only the count stays
+                  Typing.board = {
+                    set: (t: string): void => {
+                      if (!refused) {
+                        board = t;
+                        count++;
+                      }
+                    },
+                    count: (): number => count
                   };
                   const field = new FakeField();
                   field.web = app === 'web';
@@ -972,20 +983,52 @@ export default function typingHarnessTest() {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
         let board = '';
-        Typing.toPasteboard = (t: string): boolean => {
-          board = t;
-          return true;
+        let count = 0;
+        Typing.board = {
+          set: (t: string): void => {
+            board = t;
+            count++;
+          },
+          count: (): number => count
         };
-        Typing.text('今天');
+        const seen = (): string => `${field.text}|${board}`;
+        // letters half typed go in first, all in the command's own turn
+        h.type('ni');
+        const typed = h.preedit().length > 0;
+        Typing.command('copy');
+        const copied = seen();
+        h.type('hao');
         Typing.command('cut');
-        const at = `${field.text}|${board}`;
+        const cut = seen();
+        h.settle();
+        // held up, it answers from before what was typed: asked again, its end alone read till then
+        field.stale = '';
+        Typing.text('今天');
+        field.reads.splice(0, field.reads.length);
+        Typing.command('cut');
+        h.clock.advance(120);
+        const waits = `${seen()} ${Math.max(...field.reads) < 1000}`;
+        field.stale = undefined;
         h.settle();
         h.clock.advance(60);
+        const told = seen();
         h.settle();
-        const told = `${field.text}|${board}`;
+        // a selection is the app's own to copy
+        Typing.text('明天');
+        h.settle();
+        field.selectByRangeSync({ start: 0, end: 1 });
+        h.settle();
+        field.reads.splice(0, field.reads.length);
+        Typing.command('copy');
+        const selected = field.reads.every((n: number) => n < 1000);
+        await h.wait(50);
         h.close();
-        expect(at).assertEqual('今天|');
+        expect(typed).assertTrue();
+        expect(copied).assertEqual('你|你');
+        expect(cut).assertEqual('|你好');
+        expect(waits).assertEqual('今天|你好 true');
         expect(told).assertEqual('|今天');
+        expect(selected).assertTrue();
       }));
     // @Uat("KB-470")
     it('returnSendsInAKnownChatAndHeldBreaksTheLine', 0, async () => harnessCase('TypingHarness/returnSendsInAKnownChatAndHeldBreaksTheLine',

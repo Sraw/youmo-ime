@@ -1572,7 +1572,7 @@
 - **前提**：B0，鸿蒙；**按键字符和快捷键** 里 c 下滑是 **复制**、x 下滑是 **剪切**（默认）；测试页的多行框、网页里的多行框各做一遍。
 - **操作**：打「今天开会」，光标挪到「今」后面，在 c 上往下划，马上打一个「，」；选中「开会」再在 c 上往下划；在 x 上往下划；框空了再在 c、x 上各往下划一次。密码框里打 abcd，在 c、x 上各往下划一次，再打 e。
 - **预期**：第一次复制了整框，提示「已复制」，「，」写在「今」后面，别的字都在；选中时只复制「开会」，之后没有选区；剪切后框空了，不提示。空框里提示「没有内容可以复制」「没有内容可以剪切」，剪贴板不变。密码框里不提示，框里的字都在，剪贴板和剪贴板面板里没有 abcd。
-- **读不到的框**：不把框里的文字给输入法的应用，框里有图片，或光标一边的字太多（模拟器上三万字行，十万字不行）：提示「没有复制上」「没有剪切，字都还在」，框里不变。
+- **读不到的框**：不把框里的文字给输入法的应用，网页的框里有图片，或光标一边的字太多（模拟器上三万字行，十万字不行）：提示「没有复制上」「没有剪切，字都还在」，框里不变。
 - **自动**：`harness/Typing.test.ets` 的 `withNothingSelectedTheWholeFieldIsCopiedOrCut`、`whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard`、`aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll`；Rust `clears::tests::a_whole_field_is_taken_only_as_it_is_known`。
 
 ### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏

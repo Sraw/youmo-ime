@@ -1376,6 +1376,11 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
+    pub fn takes(&mut self, near: Option<Utf16String>, cursor: Option<i32>) -> String {
+        self.inner.takes(lossy(near).as_deref(), cursor).into()
+    }
+
+    #[napi(catch_unwind)]
     pub fn cut_all(&mut self, before: Utf16String, after: Utf16String) -> Vec<FieldEdit> {
         let (before, after) = (lossy(Some(before)), lossy(Some(after)));
         self.inner.cut_all(Sides { before: before.as_deref(), selected: "", after: after.as_deref() })

@@ -46,7 +46,7 @@ pub struct FieldTaken {
     pub text: String,
 }
 
-/// An app's picture or the like in its text: no text can hold it.
+/// A picture or the like in a web page's text: no text can hold it. ArkUI's RichEditor gives a space, not to be told.
 const OBJECT: char = '\u{fffc}';
 
 pub(crate) fn units16(text: &str) -> i32 {
@@ -75,24 +75,31 @@ impl Editing {
         (at.start >= 0 && !at.is_empty()).then(|| (at.start.min(at.end), at.start.max(at.end)))
     }
 
+    /// What `take_out` would say without the whole field read: "selected", "wait", "unread", or "read" to read it.
+    /// `near` is the text's end before the cursor. What was just written is known to be there once it is read there.
+    pub fn takes(&mut self, near: Option<&str>, cursor: Option<i32>) -> &'static str {
+        self.expire();
+        if self.selected().is_some() {
+            return "selected";
+        }
+        let (Some(near), Some(cursor)) = (near, cursor) else { return "unread" };
+        let at = self.session.selection.latest().start;
+        let told = self.settled() || !self.own.is_empty() && at >= 0;
+        let there = at < 0 || at == cursor;
+        if told && there && self.ends(near, "", self.own.chars().count() as i32) { "read" } else { "wait" }
+    }
+
     /// What 复制 or 剪切 takes, each side read up to `asked` units. The whole field is copied from what is read, in the
     /// turn it is read in: were it selected for the app to copy, the next key could take it all first.
     pub fn take_out(&mut self, sides: Sides, cursor: Option<i32>, asked: i32) -> FieldTaken {
-        self.expire();
         let kind = |kind: &str| FieldTaken { kind: kind.into(), text: String::new() };
-        if self.selected().is_some() {
-            return kind("selected");
-        }
-        if !self.settled() {
-            return kind("wait");
+        let takes = self.takes(sides.before, cursor);
+        if takes != "read" {
+            return kind(takes);
         }
         let (Some(before), Some(after), Some(cursor)) = (sides.before, sides.after, cursor) else {
             return kind("unread");
         };
-        let at = self.session.selection.latest().start;
-        if at >= 0 && at != cursor || !self.ends(before, "", before.chars().count() as i32) {
-            return kind("wait");
-        }
         if cursor == 0 && edit_plan::nothing_to_take(0, 0, Some(&sides.context()), false) {
             return kind("empty");
         }
@@ -299,6 +306,15 @@ mod tests {
         let mut e = at(0, 0);
         e.write("你好");
         assert_eq!(take(&mut e, sides("", ""), Some(0)), of("wait", ""));
+        assert_eq!(take(&mut e, sides("旧字", ""), Some(2)), of("wait", ""));
+        // not told, but read there: letters just put in by the command itself
+        assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("all", "你好"));
+        // a deletion, by the cursor it leaves
+        e.backspace(Some("你好"));
+        assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("wait", ""));
+        assert_eq!(take(&mut e, sides("你", ""), Some(1)), of("all", "你"));
+        let mut e = at(0, 0);
+        e.write("你好");
         e.moved(2, 2);
         assert_eq!(take(&mut e, sides("", ""), Some(0)), of("wait", ""));
         assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("all", "你好"));

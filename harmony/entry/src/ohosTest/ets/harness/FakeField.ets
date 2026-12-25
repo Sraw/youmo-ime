@@ -19,6 +19,8 @@ export class FakeField implements Field {
   untold: boolean = false;
   // a web page's: it takes no selectByRange
   web: boolean = false;
+  // an app held up: it answers with what it had, the text before its cursor
+  stale: string | undefined = undefined;
   // what the app's own 复制 or 剪切 put on the pasteboard; a password's field refuses both
   copied: string = '';
   // when an extend action asked for is answered
@@ -114,7 +116,8 @@ export class FakeField implements Field {
     if (!this.readable) {
       throw new Error('input method client error');
     }
-    return this.untold ? '' : this.text.substring(Math.max(0, this.start - length), this.start);
+    const before = this.stale ?? this.text.substring(0, this.start);
+    return this.untold ? '' : before.substring(Math.max(0, before.length - length));
   }
 
   getBackwardSync(length: number): string {
@@ -122,7 +125,7 @@ export class FakeField implements Field {
   }
 
   getTextIndexAtCursorSync(): number {
-    return this.start;
+    return this.stale?.length ?? this.start;
   }
 
   getEditorAttributeSync(): inputMethodEngine.EditorAttribute {

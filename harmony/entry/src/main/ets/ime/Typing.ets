@@ -6,7 +6,7 @@ import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@ki
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
-import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
+import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
@@ -81,6 +81,8 @@ const CHECK_READ = 16;
 const PASTE_HEARD_MS = 500;
 // 复制 and 剪切 of a whole field: each side read up to so much, and asked again till what was just typed is told
 const TAKE_READ = 1000000;
+// as much as Editing keeps of what was written
+const TAKE_NEAR = 128;
 const TAKE_TRIES = 10;
 const TAKE_AGAIN_MS = 50;
 const NOT_COPIED = '没有复制上';
@@ -343,10 +345,25 @@ const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
   ['select_all', inputMethodEngine.ExtendAction.SELECT_ALL], ['paste', inputMethodEngine.ExtendAction.PASTE]
 ]);
 
-function putOnPasteboard(text: string): boolean {
+/** Where 复制 and 剪切 of a whole field go; a test's own in its place. */
+export interface Board {
+  set: (text: string) => void;
+  /** Goes up with each copy. */
+  count: () => number;
+}
+
+const SYSTEM_BOARD: Board = {
+  set: (text: string) =>
+    pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text)),
+  count: () => pasteboard.getSystemPasteboard().getChangeCount()
+};
+
+// a refusal may throw nothing: the count tells
+function putOn(board: Board, text: string): boolean {
   try {
-    pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text));
-    return true;
+    const before = board.count();
+    board.set(text);
+    return board.count() !== before;
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'copy: %{public}s', messageOf(e));
     return false;
@@ -3262,8 +3279,13 @@ export class Typing {
   // all in one turn, nothing selected and nothing on its way: whatever comes next finds the field as it was, or cut and
   // on the pasteboard. Only a field that has not told what was just typed is asked again, till something else is written
   private static takeAll(client: Field, cut: boolean, says: boolean, changes: number, tries: number): void {
-    const sides = Typing.sides(client, TAKE_READ, TAKE_READ);
-    const taken = Typing.editing.takeOut(sides.before, sides.after, Typing.cursor(client), TAKE_READ);
+    const cursor = Typing.cursor(client);
+    let taken: FieldTaken = { kind: Typing.editing.takes(Typing.before(client, TAKE_NEAR), cursor), text: '' };
+    let sides: FieldSides = { before: null, after: null };
+    if (taken.kind === 'read') {
+      sides = Typing.sides(client, TAKE_READ, TAKE_READ);
+      taken = Typing.editing.takeOut(sides.before, sides.after, cursor, TAKE_READ);
+    }
     if (taken.kind === 'selected') {
       Typing.takeSelected(client, cut, says);
     } else if (!says) {
@@ -3281,7 +3303,7 @@ export class Typing {
           Typing.tell(cut ? NOT_CUT : NOT_COPIED);
         }
       }, TAKE_AGAIN_MS);
-    } else if (taken.kind !== 'all' || !Typing.toPasteboard(taken.text)) {
+    } else if (taken.kind !== 'all' || !putOn(Typing.board, taken.text)) {
       Typing.tell(cut ? NOT_CUT : NOT_COPIED);
     } else if (cut) {
       Typing.write(client, () => Typing.editing.cutAll(sides.before ?? '', sides.after ?? ''));
@@ -3290,8 +3312,7 @@ export class Typing {
     }
   }
 
-  /** Whether [text] is on the pasteboard; a test's own in its place. */
-  static toPasteboard: (text: string) => boolean = putOnPasteboard;
+  static board: Board = SYSTEM_BOARD;
 
   private static takeSelected(client: Field, cut: boolean, says: boolean): void {
     const copied = Typing.editing.selected();
@@ -4243,7 +4264,7 @@ export class Typing {
     Typing.breaksByPreview = false;
     Typing.breaksLine = false;
     Typing.sendsBy = undefined;
-    Typing.toPasteboard = putOnPasteboard;
+    Typing.board = SYSTEM_BOARD;
     Typing.forgetNext();
     Typing.nextSaidAt = 0;
     Typing.offered = [];
