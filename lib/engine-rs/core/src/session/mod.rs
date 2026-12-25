@@ -34,6 +34,7 @@ pub mod table_run_words;
 
 pub use commit_journal::CommitJournal;
 pub use field_journal::FieldJournal;
+pub use marked::SyllableShown;
 pub use pager::Pager;
 pub use pinyin_read::by_keys_read;
 pub use pinyin_session::{

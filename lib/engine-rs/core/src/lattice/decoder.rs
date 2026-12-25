@@ -7,7 +7,7 @@ use super::search::{BeamSearch, scoring};
 use super::{CoarseWords, Penalties, UserWords, WordScorer};
 use crate::data::{NO_WORD, PinyinDictionary, Vocabulary};
 use crate::pinyin::SyllableGraph;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// `PinyinDecoder.DEFAULT_BEAM`: states kept per position.
 pub const DEFAULT_BEAM: usize = 16;
@@ -498,6 +498,19 @@ impl<'d> Decoder<'d> {
         self.rank_to(graph.start, limit, &mut next, kept, &mut out, &mut seen);
         self.seen = seen;
         out
+    }
+
+    /// What the keys cost each of the best [n] starting words of the last decode, how likely the word is left out.
+    pub fn first_costs(&self, n: usize) -> HashMap<i32, f32> {
+        let arcs = &self.lattice.arcs;
+        let mut costs = HashMap::with_capacity(n);
+        for a in self.first_ranked.iter().map(|&k| k as i32 as usize) {
+            if costs.len() >= n {
+                break;
+            }
+            costs.entry(arcs.word[a]).or_insert(arcs.cost[a]);
+        }
+        costs
     }
 
     // ranked arcs from [next] on, each word once, till [n] past the [kept] typed ones

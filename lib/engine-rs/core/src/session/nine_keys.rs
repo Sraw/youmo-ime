@@ -237,8 +237,8 @@ impl NineKeys {
     }
 
     /// What the [length] places at [at] may be instead, all of them, per [graph] of their [keys], [meant] by those
-    /// pressed: the best reading's
-    /// first, then the most [taken], then commoner; of one key its initials too.
+    /// pressed: [first], what it reads as now if typed [whole], then the most [taken], then commoner; of one key its
+    /// initials too.
     pub fn offer_for(
         &mut self,
         at: usize,
@@ -246,15 +246,14 @@ impl NineKeys {
         keys: &[u16],
         meant: &Meant,
         graph: &SyllableGraph,
+        (first, whole): (i32, bool),
         taken: &HashMap<Text, i32>,
         keyed: &dyn Keyed,
         data: &PinyinData,
     ) {
-        let first = self.best.get(&at).map_or(-1, |b| b.0);
         let weights = self.weights(data);
         let count = |s: i32| taken.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0);
-        let mut order: Vec<i32> =
-            syllables_at(graph, 0, 0).iter().filter(|&(_, &n)| n == keys.len()).map(|(&s, _)| s).collect();
+        let mut order: Vec<i32> = syllables_over(graph, keys.len());
         order.sort_by(|&a, &b| {
             (b == first)
                 .cmp(&(a == first))
@@ -262,12 +261,17 @@ impl NineKeys {
                 .then(java_compare(weights[b as usize], weights[a as usize]))
         });
         let mut offered: Vec<Text> = order.iter().map(|&s| u16s(syllables().spelling(s))).collect();
+        let is_first = |s: &Text| first >= 0 && *s == u16s(syllables().spelling(first));
         if let [key] = keys {
             // 双拼's initial would take the next key as its final
             let alone = |i: &Text| keyed.keys_offered(i).is_none() && !keyed.pins();
             for i in keyed.initials_of(*key).iter().map(|i| u16s(i)).filter(alone) {
                 if keyed.key_of(&i).is_some() {
                     let shown = keyed.shown_offered(&i);
+                    // what it reads as now stays, though it shows as the initial does
+                    if whole && offered.first().is_some_and(|s| is_first(s) && keyed.shown_offered(s) == shown) {
+                        continue;
+                    }
                     offered.retain(|s| keyed.shown_offered(s) != shown);
                 }
                 offered.push(i);
@@ -613,6 +617,18 @@ fn bound_from(input: &[u16], from: usize, key: usize, graph: &SyllableGraph) -> 
 // whether [graph] reads a syllable from [start] over [key]
 fn binds(graph: &SyllableGraph, from: usize, start: usize, key: usize) -> bool {
     graph.edges(start - from).any(|e| graph.kind(e) == Kind::Syllable && graph.to(e) > key - from)
+}
+
+// the syllables [graph] reads over all of its [length] keys
+fn syllables_over(graph: &SyllableGraph, length: usize) -> Vec<i32> {
+    syllables_at(graph, 0, 0).iter().filter(|&(_, &n)| n == length).map(|(&s, _)| s).collect()
+}
+
+/// Of the syllables [graph] reads over all of its [length] keys, the one [shown] stands for: itself, or where it is read
+/// by a fuzzy sound alone the one of [own] typed; -1 for none.
+pub fn own_reading(graph: &SyllableGraph, length: usize, shown: i32, own: &[i32]) -> i32 {
+    let all = syllables_over(graph, length);
+    if all.contains(&shown) { shown } else { all.into_iter().find(|s| own.contains(s)).unwrap_or(-1) }
 }
 
 // syllables [graph] reads at [at], each to its most presses, in read order

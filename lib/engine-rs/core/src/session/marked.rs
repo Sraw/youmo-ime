@@ -7,10 +7,12 @@
 use super::nine_keys::{self, NineKeys};
 use super::pinyin_read::is_one_han;
 use super::pinyin_session::{Held, Piece, PinyinSession};
+use super::predictions::ModelWords;
 use super::pressed_keys::PressedKeys;
 use super::stood::Stood;
 use super::{Action, Cand, Snapshot};
 use crate::data::NO_WORD;
+use crate::lattice::{Candidate, Decoder, TextWordsScratch, previous};
 use crate::pinyin::flags::{FIXED, SWAP_OUT};
 use crate::pinyin::{
     Hold, Kind, Meant, Pin, SEPARATOR, SyllableGraph, Typed, is_letter, skip_separators, syllables, tone_of,
@@ -18,6 +20,19 @@ use crate::pinyin::{
 use crate::text::{Text, u16s};
 use std::rc::Rc;
 use std::sync::Arc;
+
+// characters shown on each side that a character is weighed among
+const BESIDE: usize = 3;
+
+/// A syllable shown: its [place] in the preedit, its keys [at]..[end], what it [read]s as and its character.
+#[derive(Clone, Debug)]
+pub struct SyllableShown {
+    pub place: usize,
+    pub at: usize,
+    pub end: usize,
+    pub read: Arc<[i32]>,
+    pub text: Text,
+}
 
 /// A syllable of the input held as shown, [at]..[end] without the separators after it (see [`Hold`]).
 #[derive(Clone, Debug)]
@@ -34,6 +49,12 @@ pub(super) struct Mark {
     now: Vec<Text>,
     pub(super) stands: Vec<Stood>,
     index: usize,
+    // what it reads as
+    syllable: i32,
+    // the reading at the left that is its own, -1 for none
+    current: i32,
+    // its own reading was tapped at the left: its characters alone
+    own: bool,
     cursor: usize,
     // a piece of what stands before it was put in, for the list to follow
     lead: bool,
@@ -57,6 +78,52 @@ impl Mark {
     pub fn leads(&self) -> bool {
         self.lead
     }
+
+    // typed whole, not by its start
+    fn whole(&self) -> bool {
+        self.row[self.index].read.as_ref().is_none_or(|(kind, _)| *kind == Kind::Syllable)
+    }
+
+    /// What is shown after it, up to a syllable with no character.
+    pub fn after(&self) -> impl Iterator<Item = &Text> {
+        self.now[self.index + 1..].iter().take_while(|t| !t.is_empty())
+    }
+}
+
+// the syllable a tap hit: which one of the row, and what it reads as
+type Hit = (usize, i32);
+
+/// What stands on both sides of the syllable listed, and the words before that.
+pub(super) struct Sides {
+    prev: (i32, i32),
+    left: Text,
+    right: Text,
+    now: Text,
+}
+
+impl Sides {
+    /// The characters [listed], the last decode's best, by how likely the text is with each in it and by what their
+    /// keys cost, best first.
+    pub fn order(&self, d: &Decoder, words: &ModelWords, listed: Vec<Cand>) -> Vec<Cand> {
+        let costs = d.first_costs(listed.len());
+        let parts = d.parts();
+        // as a word over all the input is scored: the user's uses of it are the habits', which order the list after
+        let words = words.with_scorer(parts.whole.unwrap_or(parts.scorer));
+        let mut scratch = TextWordsScratch::default();
+        let weigh = |c: Cand| {
+            let text = [&self.left[..], &u16s(&c.text), &self.right].concat();
+            let cost = costs.get(&c.words[0]).copied().unwrap_or(0.0);
+            let score = cost + words.log_prob_in(&text, self.prev.0, self.prev.1, &mut scratch);
+            Rc::new(Candidate { score, ..(*c).clone() })
+        };
+        let mut all: Vec<Cand> = listed.into_iter().map(weigh).collect();
+        all.sort_by(|a, b| b.score.total_cmp(&a.score));
+        all
+    }
+
+    pub fn is_now(&self, c: &Cand) -> bool {
+        u16s(&c.text) == self.now
+    }
 }
 
 /// What a Backspace after a change puts back, while the input is still as the change left it.
@@ -79,12 +146,13 @@ impl PinyinSession<'_> {
     /// A tap at [at] in the preedit: the cursor goes there, and the syllable it falls in is the one listed; a tap
     /// where the cursor of the one listed is lets it go.
     pub(super) fn tap(&mut self, at: i32) -> Snapshot {
+        let own = self.mark().is_some_and(|m| m.own);
         let was = self.unmark();
         let place = at.max(0) as usize;
         let places = &self.last_read.places;
         let hit = if places.piece_at(place).is_some() { None } else { places.syllable_at(place) };
         let row = if self.predicting || self.held.is_some() { None } else { hit.and_then(|h| self.marks(h)) };
-        let Some((row, now, index)) = row else { return self.act(&Action::Cursor(at)) };
+        let Some((row, now, (index, syllable))) = row else { return self.act(&Action::Cursor(at)) };
         // no cursor before a character chosen, as before a piece picked
         let cursor = match &row[index] {
             Fixed { chosen: Some(_), end, .. } => *end,
@@ -111,7 +179,8 @@ impl PinyinSession<'_> {
         let input = self.input.split_off(to);
         let pressed = self.recorder.pressed.split_off(to);
         self.cursor = to;
-        let mark = Mark { row, now, stands, index, cursor, lead, swapped };
+        let mark =
+            Mark { row, now, stands, index, syllable, current: -1, own: own && was == hit, cursor, lead, swapped };
         self.held = Some(Held { pieces: Vec::new(), input, pressed, preedit, places, marks, mark: Some(mark) });
         self.read();
         self.snapshot(Text::new(), true)
@@ -139,8 +208,8 @@ impl PinyinSession<'_> {
         places
     }
 
-    // every syllable shown, held as it is, with the sentence's character, and which one starts at [hit]
-    fn marks(&self, hit: usize) -> Option<(Vec<Fixed>, Vec<Text>, usize)> {
+    // every syllable shown, held as it is, with the sentence's character, and which one starts at [hit], read as what
+    fn marks(&self, hit: usize) -> Option<(Vec<Fixed>, Vec<Text>, Hit)> {
         let graph = self.last_read.decoded.as_ref()?.graph.clone();
         let best = self.last_read.best.clone()?;
         let base = self.read_from();
@@ -154,7 +223,7 @@ impl PinyinSession<'_> {
                 && let Some((text, _)) = &f.chosen
             {
                 if f.at == hit {
-                    index = Some(row.len());
+                    index = Some((row.len(), -1));
                 }
                 row.push(f.clone());
                 now.push(text.clone());
@@ -167,7 +236,7 @@ impl PinyinSession<'_> {
                 let at = base + graph.from(e);
                 let end = at + graph.edge_text(e).len();
                 if at == hit && !is_letter(s) {
-                    index = Some(row.len());
+                    index = Some((row.len(), s));
                 }
                 let chosen = self.fixes.iter().find(|f| f.at == at && f.end == end).and_then(|f| f.chosen.clone());
                 let read = Some((graph.kind(e), self.read_alike(&graph, e, s)));
@@ -202,6 +271,71 @@ impl PinyinSession<'_> {
         let partners: Vec<i32> =
             read.edges(0).filter(whole).flat_map(|w| read.matches(w).syllables.iter().copied()).collect();
         all.iter().copied().filter(|s| *s == syllable || partners.contains(s)).collect()
+    }
+
+    // [own] and what else [graph], of the syllable listed alone, reads over its [length] keys as they were typed
+    fn read_any(&self, graph: &SyllableGraph, length: usize, own: Option<&[i32]>) -> Arc<[i32]> {
+        let mut all = own.unwrap_or_default().to_vec();
+        for e in graph.edges(graph.start) {
+            if graph.edge_text(e).len() == length && graph.kind(e) == Kind::Syllable && !graph.is_slip(e) {
+                all.extend(graph.matches(e).syllables.iter().filter(|&&s| !is_letter(s)));
+            }
+        }
+        all.sort_unstable();
+        all.dedup();
+        all.into()
+    }
+
+    // the characters of every reading listed, not of the one shown alone
+    fn mixes(&self, m: &Mark) -> bool {
+        self.p.segmenter.bar().is_some() && !m.own && m.whole()
+    }
+
+    /// The reading [c] of the syllable listed brings with it; None where the one shown reads it too.
+    fn read_of(&self, c: &Cand) -> Option<(Kind, Arc<[i32]>)> {
+        let m = self.mark().filter(|m| self.mixes(m) && c.words[0] != NO_WORD)?;
+        let graph = &self.last_read.decoded.as_ref()?.graph;
+        let r = self.reading(graph, graph.start, graph.end(), c.words[0])?;
+        let f = &m.row[m.index];
+        if let Some((_, own)) = &f.read {
+            let to = graph.start + f.end - f.at;
+            let shown = Hold { from: graph.start, to, read: f.read.clone(), chosen: None };
+            let reads = |g: SyllableGraph| self.walk(&g, g.start, g.end(), c.words[0]).is_some();
+            if own.contains(&r.syllables[0]) || graph.held(&[shown]).is_some_and(reads) {
+                return None;
+            }
+        }
+        Some((Kind::Syllable, self.read_alike(graph, r.edges[0], r.syllables[0])))
+    }
+
+    /// What the characters listed are weighed among: on keys of several letters, where the small model, which picks
+    /// among the first of them, is there.
+    pub(super) fn sides(&self) -> Option<Sides> {
+        let m = self.mark().filter(|m| m.whole() && self.p.segmenter.bar().is_some() && self.p.reranker.is_some())?;
+        let mut before = self.text_before();
+        let low = |c: u16| (0xDC00..0xE000).contains(&c);
+        let mut starts = before.iter().enumerate().rev().filter(|&(_, &c)| !low(c)).map(|(i, _)| i);
+        let start = starts.nth(BESIDE - 1).unwrap_or(0);
+        let left = before.split_off(start);
+        let prev = previous(&self.words.last_two(&before));
+        Some(Sides { prev, left, right: m.after().take(BESIDE).flatten().copied().collect(), now: m.now().clone() })
+    }
+
+    /// What the small model reads after each of the characters listed.
+    pub(super) fn read_after(&self) -> Text {
+        self.sides().map_or_else(Text::new, |s| s.right)
+    }
+
+    /// Every syllable shown that a tap lists.
+    pub fn syllables_shown(&self) -> Vec<SyllableShown> {
+        let places = &self.last_read.places.syllables;
+        let Some((row, now, _)) = places.first().and_then(|p| self.marks(p.2)) else { return Vec::new() };
+        let shown = |&(place, _, at): &(usize, usize, usize)| {
+            let i = row.iter().position(|f| f.at == at)?;
+            let read = row[i].read.as_ref().map_or_else(|| Vec::new().into(), |r| r.1.clone());
+            Some(SyllableShown { place, at, end: row[i].end, read, text: now[i].clone() })
+        };
+        places.iter().filter_map(shown).collect()
     }
 
     /// The syllable listed let go, the whole input read again; where that syllable starts.
@@ -257,6 +391,7 @@ impl PinyinSession<'_> {
 
     /// The character [c] picked for the syllable listed; of a lone syllable, the pick it would be anyway.
     pub(super) fn pick_marked(&mut self, c: &Cand) -> Snapshot {
+        let read = self.read_of(c);
         let mut mark = self.taken_apart().expect("a syllable listed");
         if mark.row.len() == 1 && !mark.lead && self.fixes.is_empty() {
             self.cursor = self.input.len();
@@ -273,6 +408,9 @@ impl PinyinSession<'_> {
         let word = if c.words[0] == NO_WORD { self.p.index.find(&text) } else { c.words[0] };
         self.note_stood(mark.stands);
         mark.row[mark.index].chosen = Some((text, word));
+        if read.is_some() {
+            mark.row[mark.index].read = read;
+        }
         mark.swapped.iter().for_each(|&at| self.swap_keys(at));
         self.fix_row(mark.row);
         self.changed(before)
@@ -286,12 +424,24 @@ impl PinyinSession<'_> {
         self.fixes.extend(row);
     }
 
-    /// The [index]th reading offered taken for the syllable listed, in place of the one it had.
+    /// The [index]th reading offered taken for the syllable listed, in place of the one it had; that one itself lists
+    /// its own characters alone.
     pub(super) fn take_marked(&mut self, index: i32, of: i32) -> Snapshot {
         let stale = self.nine_keys.as_ref().is_none_or(|n| {
             of != Action::ANY && of != n.id || usize::try_from(index).ok().is_none_or(|i| i >= n.offered.len())
         });
         if stale {
+            return self.snapshot(Text::new(), true);
+        }
+        let of_current = |m: &Mark| {
+            let spelt = |n: &NineKeys| n.offered[index as usize] == u16s(syllables().spelling(m.current));
+            m.whole() && m.current >= 0 && self.nine_keys.as_ref().is_some_and(spelt)
+        };
+        if self.mark().is_some_and(of_current) {
+            if let Some(m) = self.held.as_mut().and_then(|h| h.mark.as_mut()) {
+                m.own = true;
+            }
+            self.read();
             return self.snapshot(Text::new(), true);
         }
         let mut mark = self.taken_apart().expect("a syllable listed");
@@ -354,16 +504,27 @@ impl PinyinSession<'_> {
             std::collections::HashMap::new()
         };
         let data = self.p.data;
+        let own = m.row[m.index].read.as_ref().map_or(&[][..], |r| &r.1);
+        let whole = m.whole();
+        let first = nine_keys::own_reading(&graph, keys.len(), m.syllable, own);
         if let Some(n) = self.nine_keys.as_mut() {
-            n.offer_for(at, end - at, &keys, &meant, &graph, &taken, k, data);
+            n.offer_for(at, end - at, &keys, &meant, &graph, (first, whole), &taken, k, data);
+        }
+        if let Some(m) = self.held.as_mut().and_then(|h| h.mark.as_mut()) {
+            m.current = first;
         }
     }
 
-    /// What the graph read from [from] is held to.
-    fn holds(&self, from: usize) -> Vec<Hold> {
+    /// What [graph], read from [from], is held to.
+    fn holds(&self, from: usize, graph: &SyllableGraph) -> Vec<Hold> {
         let hold = |f: &Fixed, chosen| Hold { from: f.at - from, to: f.end - from, read: f.read.clone(), chosen };
         if let Some(m) = self.mark() {
-            return vec![hold(&m.row[m.index], None)];
+            let f = &m.row[m.index];
+            let mut h = hold(f, None);
+            if self.mixes(m) {
+                h.read = Some((Kind::Syllable, self.read_any(graph, f.end - f.at, f.read.as_ref().map(|r| &r.1[..]))));
+            }
+            return vec![h];
         }
         let here = |f: &&Fixed| f.at >= from && f.end <= self.input.len();
         self.fixes.iter().filter(here).map(|f| hold(f, f.chosen.clone())).collect()
@@ -374,7 +535,7 @@ impl PinyinSession<'_> {
         if self.fixes.is_empty() && self.mark().is_none() {
             return (graph, None);
         }
-        let mut holds = self.holds(self.read_from());
+        let mut holds = self.holds(self.read_from(), &graph);
         if holds.is_empty() {
             return (graph, None);
         }
