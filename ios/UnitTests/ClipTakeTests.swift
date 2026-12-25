@@ -271,6 +271,8 @@ final class ClipTakeTests: XCTestCase {
             ("only a &", "&", "&"),
             ("a & before a ; at once", "&;", "&;"),
             ("a & with no ; after it", "&a", "&a"),
+            ("the quotes, dashes and signs a page is written with", "&ldquo;a&rdquo;&mdash;b&hellip; 3&times;4 &copy; &middot;", "“a”—b… 3×4 © ·"),
+            ("a < before Chinese is text", "1<二，三>二", "1<二，三>二"),
         ]
         for row in rows { XCTAssertEqual(ClipTake.htmlText(row.html), row.want, row.why) }
         let html = "<b>你</b>"

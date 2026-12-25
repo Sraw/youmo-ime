@@ -171,7 +171,7 @@ final class ClipTake {
             let c = s[i]
             if c == "<", at(i, Array("<!--".unicodeScalars)) {
                 i = find("-->", i + 4).map { $0 + 3 } ?? s.count
-            } else if c == "<", i < lastClose, s[i + 1] == "/" || s[i + 1] == "!" || s[i + 1] == "?" || s[i + 1].properties.isAlphabetic,
+            } else if c == "<", i < lastClose, s[i + 1] == "/" || s[i + 1] == "!" || s[i + 1] == "?" || (s[i + 1].isASCII && s[i + 1].properties.isAlphabetic),
                       let close = tagEnd(i + 1) {
                 let body = s[(i + 1)..<close].map(lower)
                 let closing = body.first == "/"
@@ -206,8 +206,20 @@ final class ClipTake {
     private static func entity(_ name: String) -> Unicode.Scalar? {
         if name.hasPrefix("#x") || name.hasPrefix("#X") { return UInt32(name.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init) }
         if name.hasPrefix("#") { return UInt32(name.dropFirst()).flatMap(Unicode.Scalar.init) }
-        return ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{A0}"][name]
+        return named[name]
     }
+
+    // those a text is written with: HTML 4's marks, spaces and signs
+    private static let named: [String: Unicode.Scalar] = [
+        "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{A0}", "ensp": "\u{2002}", "emsp": "\u{2003}",
+        "thinsp": "\u{2009}", "zwnj": "\u{200C}", "zwj": "\u{200D}", "shy": "\u{AD}", "ldquo": "“", "rdquo": "”", "lsquo": "‘", "rsquo": "’",
+        "sbquo": "‚", "bdquo": "„", "laquo": "«", "raquo": "»", "lsaquo": "‹", "rsaquo": "›", "hellip": "…", "mdash": "—",
+        "ndash": "–", "middot": "·", "bull": "•", "prime": "′", "Prime": "″", "iexcl": "¡", "iquest": "¿", "sect": "§", "para": "¶",
+        "dagger": "†", "Dagger": "‡", "permil": "‰", "deg": "°", "plusmn": "±", "times": "×", "divide": "÷", "minus": "−",
+        "ne": "≠", "le": "≤", "ge": "≥", "asymp": "≈", "infin": "∞", "radic": "√", "frac12": "½", "frac14": "¼", "frac34": "¾",
+        "sup1": "¹", "sup2": "²", "sup3": "³", "micro": "µ", "copy": "©", "reg": "®", "trade": "™", "euro": "€", "yen": "¥",
+        "pound": "£", "cent": "¢", "larr": "←", "uarr": "↑", "rarr": "→", "darr": "↓", "harr": "↔",
+    ]
 
     static func isSecret(_ types: [[String]]) -> Bool { types.joined().contains { secret.contains($0) } }
 
