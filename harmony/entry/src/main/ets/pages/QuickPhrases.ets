@@ -512,7 +512,8 @@ struct QuickPhrasesPage {
                 .key((e: QuickPhrase, i: number) => `${i}:${e.folder}\n${e.key}\n${e.note}\n${e.content}`)
                 .virtualScroll()
             }
-            .divider({ strokeWidth: 0.5, color: LINE })
+            // a list's own divider takes whole pixels, a group's does not
+            .divider({ strokeWidth: `${Math.round(this.getUIContext().vp2px(0.5))}px`, color: LINE })
           }
           ListItem() {
             Text('自带的').fontSize(14).fontColor(BLUE).padding({ top: 16, bottom: 4 })

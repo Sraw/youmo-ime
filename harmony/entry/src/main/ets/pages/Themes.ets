@@ -380,9 +380,12 @@ struct ThemesPage {
           return false;
         });
       this.trying = false;
-      if (this.leaving) {
-        this.getUIContext().getRouter().back();
+      // a file opened from another app may have put its page over this one
+      const router = this.getUIContext().getRouter();
+      if (this.leaving && router.getState().name === 'Themes') {
+        router.back();
       }
+      this.leaving = false;
       if (!draws) {
         throw new Error('这个主题画不出来');
       }
