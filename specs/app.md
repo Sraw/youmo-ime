@@ -199,7 +199,8 @@ What a focus out commits (handwriting not yet put in) after another field has st
 field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
 field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
 A restart is the same field only where `FieldRestart` can tell (of a web page's or a Compose screen's, the cursor where it was
-reported and the text before it as last read there, `ContextReads.otherText`); in doubt it is offered. HarmonyOS writes before its field
+reported; with ink half drawn also the text before it, read off the main thread as the character's first stroke began,
+`InkField`: not known, or not there yet, the ink stays; a page that rewrites its text during the character loses it); in doubt it is offered. HarmonyOS writes before its field
 goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
 start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 

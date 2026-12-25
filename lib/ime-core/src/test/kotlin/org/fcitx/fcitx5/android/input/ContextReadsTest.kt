@@ -34,16 +34,4 @@ class ContextReadsTest {
         assertFalse("started again", reads.isLatest(next))
         assertTrue(reads.isLatest(reads.ask()))
     }
-
-    @Test
-    fun anotherTextIsToldOnlyByWhatWasReadThere() {
-        assertFalse("nothing read", reads.otherText(3) { "xyz" })
-        reads.read("abc", 3)
-        assertTrue(reads.otherText(3) { "xyz" })
-        assertFalse(reads.otherText(3) { "abc" })
-        assertFalse("the cursor reported since, its text not read yet", reads.otherText(4) { "abcd" })
-        assertFalse("the editor does not answer", reads.otherText(3) { null })
-        reads.forget()
-        assertFalse("another field's", reads.otherText(3) { "xyz" })
-    }
 }

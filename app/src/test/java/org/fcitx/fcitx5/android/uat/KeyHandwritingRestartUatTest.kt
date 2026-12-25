@@ -142,21 +142,30 @@ class KeyHandwritingRestartUatTest {
     fun aCharacterHalfWrittenDoesNotGoOnInABoxWhoseCursorStandsWhereTheFirstOnesDid() {
         prefs.set(AppPrefs.getInstance().keyboard.handwritingPause, HandwritingPause.Slowest)
         prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
-        fun finishedAfter(next: String): Int {
+        // [written]: what the box started with, [then] what is in it as the character is drawn, [next] at the restart
+        fun finishedAfter(written: String, then: String, next: String): Int {
             open?.close()
             open = KeyboardHarness(im = KeyboardHarness.PINYIN)
-            h.start(fieldId = -1) { it.setText("abc"); it.setSelection(3) }
+            h.start(fieldId = -1) { it.setText(written); it.setSelection(written.length) }
+            if (then != written) {
+                h.field.setText(then)
+                h.field.setSelection(then.length)
+                h.service.onUpdateSelection(written.length, written.length, then.length, then.length, -1, -1)
+            }
             draw(h.key("t"))
-            until("read") { inks().isNotEmpty() }
+            until("read") { inks().isNotEmpty() && h.service.inkFieldKnown }
             val pad = board().keyInkForTest!!.pad
             h.field.setText(next)
-            h.field.setSelection(3)
+            h.field.setSelection(next.length)
             h.restart()
             return pad.finished.size
         }
         assertRows(
-            "the same text: its own restart" to { assertEquals(1, finishedAfter("abc")) },
-            "another text as long" to { assertEquals(0, finishedAfter("xyz")) },
+            "its own restart" to { assertEquals(1, finishedAfter("abc", "abc", "abc")) },
+            "its own, a letter changed for another before" to { assertEquals(1, finishedAfter("abc", "abd", "abd")) },
+            "its own, rewritten by the page before" to { assertEquals(1, finishedAfter("abc", "ABC", "ABC")) },
+            "another text as long" to { assertEquals(0, finishedAfter("abc", "abc", "xyz")) },
+            "another, this one's typed since it started" to { assertEquals(0, finishedAfter("", "abc", "xyz")) },
         )
     }
 
