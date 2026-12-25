@@ -1366,7 +1366,7 @@ finger would have the others cancelled); a second finger on a column does nothin
 drag once the column has moved), one on a key types, a column's finger never glides. A press held `longPressDelay` without passing the touch slop or scrolling opens the item's menu, a non-focusable
 `ListPopupWindow` (`IconMenu`, as every menu over the keyboard: a clipboard entry's, 清空最近's question, a toolbar button's, 键盘's and 清掉最近's, each place's one held by an `OpenMenu`; a focusable one, a `PopupMenu`, takes the editor's window focus, and a field that starts its input again on getting it back puts the panel and its undo away; `InputView.dismissMenu` closes them and a candidate's for back) anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
 each a TalkBack action too): the finger's moves and lift after it do nothing, an item is run by a tap, the item stays
-`activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays), a tap elsewhere on the
+`activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays; Android 16 sends no key for it, so `takeBack` registers an `OnBackInvokedCallback` while a menu is up), a tap elsewhere on the
 keyboard only closes it (types nothing), a tap on the app closes it and reaches the app too (`ScrollColumnMenuTest.theMenuClosesWhen`). The board crate's `scroll_list_menu.rs` decides (ime-core's `ScrollListMenu` its values): the first has no 移到最前, an only
 item no delete, all three faded for a newer `scroll_lists` or before the first unlock; a pick checks the column still shows
 that category with the item at that index, else does nothing. Delete and 移到最前 are written back through
@@ -2107,8 +2107,12 @@ Rules for settings, all decided:
   dictionary's own import go through `MainActivity.leavePage`, which asks 放弃这次的修改？ while the page shown `HoldsTyped.typed`: a
   field of an owned dialog changed since it was shown, or the page's own answer (quick input's, custom phrases' and the suffixes'
   editors). Anything new that navigates from outside the page goes through it too. Tests: `PageLeftWithTypingTest`.
+- **A page made again** (a rotation) shows the dialog again with its typing: `PageDialogs.kept` in `onSaveInstanceState`, `type` once
+  shown (custom phrases, the suffixes).
 - **The clipboard entry's editor** (`ClipboardEditActivity`) closes only once `ClipboardManager.updateText` says `Saved`; with
-  something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back or another entry.
+  something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back, a tap beside it or
+  another entry. Back goes by `onBackPressedDispatcher`: targeting 36, Android 16 never calls an activity's `onBackPressed`. Each entry
+  shown takes the window out of the recent apps again, and a password's is `FLAG_SECURE`; one gone meanwhile stays a password.
 - **A file export** is made whole in the cache first and then copied (`exportTo`), so one that fails does not empty the file it was
   to replace.
 

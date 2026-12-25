@@ -83,13 +83,24 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 第一次点麦克风、答完录音权限后，键盘自己回到原来的输入框，不用再点一下（Android 11 及以下）。
 - 把 0.7.3 的备份恢复到新手机，第一次切到没开过 **调频** 的码表（或关过的笔画）时，也提示一次候选现在怎么排。安卓、鸿蒙、iPhone 都有。
 - 在网页的输入框里长按剪贴板面板的一条、点 **收藏** 或 **删除**，或点垃圾桶清空最近，面板有时会自己关掉，**撤销** 的提示也跟着没了；现在键盘上弹出的菜单（剪贴板、长按工具栏按钮、**键盘**、**清掉最近**）都不抢输入框的焦点，面板和提示都留着。只有安卓有这个问题。
-- 长按候选的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
+- 长按候选、剪贴板卡片这些弹出的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
 - 双拼编码行里移光标，光标停在声母和韵母之间：`shang` 是 `sh|ang`、`hao` 是 `h|ao`，以前落在 `sha|ng`、`ha|o`；点这一行、滑空格、按方向键都一样。微软双拼的 `o` 这类只占位、不显示字母的键，光标停在它后面时在音节前面。安卓、鸿蒙、iPhone 都有。
 - 开着幽默输入法的设置页、用过实体键盘后换到别的输入法再换回来，候选栏不再一直空着（编码照常显示，中英文都没有候选，要重启应用才好）。只有安卓有这个问题。
 - 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
 - **做主题的网页**：有浅色、深色两版的主题，切到深色时点 **加一个** 颜色不再报错，两版都会加上；阴影写错时提示的模糊上限改成对的 16dp。
 - **做主题的网页会提醒两件事**：字体文件读不出来；按键图片加起来太大，安卓上会缩小着画、可能发糊。只是提醒，照样能保存。
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
+- **设置里的对话框，打了一半的字不再丢**：对话框开着时从键盘的 ⋯ 打开别的页，先问要不要放弃；以前对话框留在新的一页上，点 **确定** 什么也没存。加自定义短语、地址后缀时转屏，打的字也还在。只有安卓有这个问题。
+- **编辑剪贴板内容时，转屏、切到别的应用都不丢**：改过了再按返回、点旁边或点 **取消**，先问要不要放弃；没存上会说。两条改成一样的内容会并成一条，撤销删除也不再多出一条。只有安卓有这个问题。
+- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件。安卓。
+- 引导里划过中文输入法那一页，和点 **下一步** 一样会保存；最后一页会说还没有文字包。安卓。
+- 导出主题、双拼方案写到一半失败，不再把要替换的那个文件清空。只有安卓有这个问题。
+- 手机存储满、输入设置存不下时，会提示一次，等有空间了再存。安卓。
+- 正在导入资源包时不能恢复备份，恢复备份时也不能导入：恢复完要重启，会把导入打断。安卓。
+- 从面板回来，英文句首照样自动大写；宽屏九键旁边的标点跟着中文标点、半角标点变。只有安卓有这个问题。
+- 关掉的自定义短语，编辑以后还是关着；它不再有拖动的把手，排在哪儿由 **候选位置** 定。安卓。
+- **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
+- 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
 
 ### Main changes
 
@@ -127,13 +138,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
-- **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. Android only.
-- **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped, and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
+- **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
+- **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too. Android only.
 - The guide's page of Chinese input methods swiped past is saved, as with **Next**, and its last page says when no text pack is in. Android only.
 - An exported theme or 双拼 scheme that fails partway no longer empties the file it was to replace. Android only.
 - Input settings that could not be saved (storage full) are kept and saved later, and you are told once. Android only.
-- A backup is not restored while a resource pack is being imported: the restart ended the import. Android only.
+- A backup is not restored while a resource pack is being imported, nor a pack imported while one is restored: the restart ended the import. Android only.
 - After coming back from a panel, a sentence's first English letter is a capital again; the marks beside the nine keys on a wide screen follow Chinese or half-width punctuation. Android only.
 - A custom phrase turned off stays off when edited, and has no drag handle, as its place is its 候选位置. Android only.
 - The licences page has the Rust libraries, each with its licence's text. Android only.
@@ -158,7 +169,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - After the microphone permission is answered for the first time, the keyboard comes back to the field by itself, without another tap on it (Android 11 and older).
 - A backup of 0.7.3 restored on a new phone: the first switch to a table whose order did not follow use (**调频** off, for strokes too) also tells once how its candidates are ordered now. On Android, HarmonyOS and iPhone.
 - In a web page's field, holding an entry of the clipboard panel and tapping **Favorite** or **Delete**, or clearing the recent ones with the bin, sometimes closed the panel, and the notice with **Undo** went with it. The menus over the keyboard (the clipboard's, a held toolbar button's, **Keyboard**, **Clear recent**) no longer take the focus from the field, so both stay. Android only.
-- Back with a held candidate's menu open closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
+- Back with a menu over the keyboard open (a held candidate's, a clipboard card's, a toolbar button's) closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
 - In 双拼's code row the cursor stops between the initial and the final: `sh|ang`, `h|ao`, where it was `sha|ng`, `ha|o`; the same by a tap, a swipe on space or the arrow keys. After a key that only stands for no initial (微软's `o`), which shows no letter, it is before the syllable. On Android, HarmonyOS and iPhone.
 - With the app's settings open, typing on a hardware keyboard, then switching to another input method and back no longer leaves the candidate bar empty until the app restarts. Android only.
 - HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.

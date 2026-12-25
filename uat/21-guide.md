@@ -131,11 +131,11 @@
 - **预期**：滑过去的写下了双拼；写不进时自动回到这一页说明原因；跳过的不写。
 - **JVM**：`SetupActivityTest.theInputMethodPageSwipedPastIsWrittenToo`、`oneSwipedPastAndNotWrittenComesBackAndSaysWhy`、`oneSkippedIsNotWritten`；设备上不跑。
 
-### GD-22 [P1] 没导入文字包就走完：最后一页说明
+### GD-22 [P1] 没导入文字包就走完：最后一页和首页说明
 - **前提**：同 GD-01，没有文字包。
 - **操作**：一路 **下一步** 到最后一页。
-- **预期**：下面写着「还没有导入文字包，导入后才能打中文」。
-- **JVM**：`SetupPagesTest.theLastPageSaysNoTextPackIsIn`；设备上不跑。
+- **预期**：下面写着「还没有导入文字包，导入后才能打中文」；文字包损坏或版本不合的，写的是那个原因。首页的 **资源包** 一行也写着，导入后变回原来的说明。
+- **JVM**：`SetupPagesTest.theLastPageSaysNoTextPackIsIn`、`theLastPageSaysWhatIsWrongWithTheTextPack`、`MainFragmentVoiceRowTest.thePacksRowSaysTheTextPackIsNotIn`；设备上不跑。
 
 ### GD-23 [P1] 引导里选「备份全部」的文件
 - **前提**：同 GD-01，手机上有一份 `.youmobackup`。

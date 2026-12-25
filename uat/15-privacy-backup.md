@@ -493,8 +493,8 @@
 ### PR-144 [P1] 资源包正在导入时不恢复备份
 - **前提**：**资源包** 里正在导入一个包。
 - **操作**：**备份与恢复 → 从备份恢复**，选一份备份。
-- **预期**：提示正在导入，不出确认框；导入完再选就行。
-- **JVM**：`BackupFragmentTest.aBackupPickedWhileAPackIsImportedWaits`；设备上不跑。
+- **预期**：提示正在导入，不出确认框；导入完再选就行。反过来，恢复正在做时不开始导入，提示正在恢复备份。
+- **JVM**：`BackupFragmentTest.aBackupPickedWhileAPackIsImportedWaits`、`nothingIsImportedOrRestoredWhileARestoreRuns`；设备上不跑。
 
 ### PR-101 [P1] 上次恢复留下的旧文件导出成 zip；写到一半失败时说清楚
 - **前提**：B0；留下一次中断的恢复（恢复中 `am force-stop`），备份页出现「上次恢复留下的旧文件」。
