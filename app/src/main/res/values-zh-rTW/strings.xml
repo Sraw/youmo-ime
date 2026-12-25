@@ -2201,6 +2201,7 @@
     <string name="layout_quoted">「%1$s」</string>
     <string name="layout_not_deleted">%1$s 沒有刪掉</string>
     <string name="layout_info_unreadable">這個佈局的檔案讀不出，只能刪除。</string>
+    <string name="layout_info_unreadable_holds">這個佈局的檔案讀不出，只能刪除。它在的時候，別的佈局裡寫的長按和滑動存不進 App 的設定；刪掉它就能存。</string>
     <string name="delete_layout">刪除佈局</string>
     <string name="delete_layout_msg">刪除「%1$s」嗎？給它的鍵設的長按、上下滑留著，再匯入同一個佈局就回來。</string>
     <string name="layout_use">用在…</string>

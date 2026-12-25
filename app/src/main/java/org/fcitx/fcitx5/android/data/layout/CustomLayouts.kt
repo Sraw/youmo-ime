@@ -96,6 +96,9 @@ object CustomLayouts {
         }
     }
 
+    /** Whether [texts] is null for [file]: not read for now, not one that is no text. */
+    fun holdsBack(file: File): Boolean = runCatching { file.inputStream().use { CustomLayoutFiles.read(it) } }.isFailure
+
     fun text(file: File): String? =
         runCatching { file.inputStream().use { CustomLayoutFiles.read(it) } }
             .onFailure { Timber.w(it, "layout %s unread", file.name) }.getOrNull()

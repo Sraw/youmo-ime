@@ -268,11 +268,12 @@ pub fn said(e: &io::Error) -> String {
 }
 
 impl LayoutPage {
-    /// [settings]: the stored text of `layout_page::KEYS`' each; [scheme] 双拼's by the engine's name. Fails where the
+    /// [settings]: the stored text of `layout_page::KEYS`' and `READ`'s each; [scheme] 双拼's by the engine's name. Fails where the
     /// files cannot be listed: nothing is then to be changed.
     pub fn new(home: &str, settings: HashMap<String, String>, scheme: &str) -> io::Result<Self> {
         let home = PathBuf::from(home);
-        let set = settings.into_iter().filter(|(k, _)| page::KEYS.contains(&k.as_str())).collect();
+        let set =
+            settings.into_iter().filter(|(k, _)| page::KEYS.iter().chain(&page::READ).any(|key| key == k)).collect();
         let entries = ids(&home)?.iter().filter_map(|id| entry(&home, id)).collect();
         Ok(LayoutPage { page: Page::new(entries, set, scheme, APP_VERSION, &HERE), home })
     }

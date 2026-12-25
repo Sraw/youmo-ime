@@ -14,6 +14,7 @@ use youmo_scene::layout::user;
 use youmo_scene::theme::Theme;
 
 use crate::custom_layouts::{self, Installed, MAX_LAYOUTS, SHOWN, Verdict, valid_id};
+use crate::file_gestures;
 use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE, im_of, slot};
 use crate::layout_texts::{self as texts, OwnLacks};
 use crate::offered_layouts::OfferedLayouts;
@@ -32,6 +33,8 @@ pub const KEYS: [&str; 10] = [
     "number_keyboard_layout",
     "symbols_panel_layout",
 ];
+/// Read alone, not stored here: whether the layouts' gestures wait to be moved ([file_gestures::done]).
+pub const READ: [&str; 2] = ["key_lists", "key_swipes"];
 const OFFERED: &str = "keyboard_layouts_offered";
 const LUAN17: &str = "luan17";
 
@@ -240,6 +243,9 @@ pub struct Page<'a> {
     app_version: &'a str,
     here: &'a Here,
 }
+
+// one not read holds the move of every layout's (file_gestures.rs)
+const UNREAD_HOLDS: &str = "这个布局的文件暂时读不出，稍后再打开这一页。它一直读不出的话，别的布局里写的长按和滑动也存不进 App 的设置；删掉它就能存。";
 
 fn slot_name(slot: &str) -> &'static str {
     match slot {
@@ -597,6 +603,10 @@ impl<'a> Page<'a> {
 
     fn unread_said(&self, id: &str) -> String {
         if self.entry(id).is_some_and(|e| e.waits) {
+            let text = |k: &str| self.set.get(k).map_or("", String::as_str);
+            if !file_gestures::done(text(READ[0]), text(READ[1])) {
+                return UNREAD_HOLDS.into();
+            }
             "这个布局的文件暂时读不出，稍后再打开这一页。"
         } else {
             "这个布局的文件读不出，只能删除。"

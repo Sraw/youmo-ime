@@ -142,7 +142,11 @@ final class LayoutModel: ObservableObject {
     }
 
     func delete(_ id: String) {
-        work { Self.put(try $0.delete(id: id)) } done: { _ in }
+        work {
+            Self.put(try $0.delete(id: id))
+            // one not read may have held the others' gestures back
+            if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
+        } done: { _ in }
     }
 
     /// At each return to the app, so without reading the layouts where none did; one that fails is for the next.

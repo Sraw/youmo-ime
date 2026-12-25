@@ -965,11 +965,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         moveLayoutGestures()
     }
 
+    /** `key_lists` and `key_swipes` where [moveLayoutGestures] is still to do, else null. */
+    fun unmovedGestures(): Pair<String, String>? {
+        val lists = storedKeyLists() ?: return null
+        val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, "") }.getOrNull() ?: return null
+        return (lists to swipes).takeIf { RustKeySettings.layoutGesturesDone(lists, swipes) == false }
+    }
+
     /** What 0.8.0 took from the user's layouts' files held and swiped, made the user's settings once; both texts in one write, so a kill loses none. */
-    private fun moveLayoutGestures() {
-        val lists = storedKeyLists() ?: return
-        val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, "") }.getOrNull() ?: return
-        if (RustKeySettings.layoutGesturesDone(lists, swipes) != false) return
+    fun moveLayoutGestures() {
+        val (lists, swipes) = unmovedGestures() ?: return
         val used = keyboard.imKeyboards().layouts.values + PanelLayouts.Panel.entries.map { keyboard.panelLayout(it).getValue() }
         // one not read for now: tried again at the next start
         val texts = CustomLayouts.texts(used.toSet()) ?: return

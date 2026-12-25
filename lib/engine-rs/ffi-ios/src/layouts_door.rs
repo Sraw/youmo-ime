@@ -58,7 +58,7 @@ fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, String) {
         Some(SettingValue::Text { text }) => Some(text.clone()),
         _ => None,
     };
-    let set = page::KEYS.iter().filter_map(|k| Some((k.to_string(), text(k)?))).collect();
+    let set = page::KEYS.iter().chain(&page::READ).filter_map(|k| Some((k.to_string(), text(k)?))).collect();
     let scheme = scheme_name(&text("ShuangpinProfile").unwrap_or_default()).to_string();
     (set, scheme)
 }

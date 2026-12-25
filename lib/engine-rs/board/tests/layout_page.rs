@@ -136,6 +136,13 @@ fn one_that_does_not_read_is_said_so_and_only_deleted() {
     assert_eq!(p.info("azerty").1, "这个布局的文件读不出，只能删除。");
     let waits = page(vec![Entry::of("azerty", None, "", "0.7.2")], &set);
     assert!(waits.info("azerty").1.contains("稍后"));
+    // the other layouts' gestures wait for it: said till they are moved
+    assert!(waits.info("azerty").1.contains("删掉它就能存"));
+    let mut moved = set.clone();
+    let (lists, swipes) = youmo_board::file_gestures::moved("", "", &[]).unwrap();
+    moved.extend([("key_lists".to_string(), lists), ("key_swipes".into(), swipes)]);
+    let waits = page(vec![Entry::of("azerty", None, "", "0.7.2")], &moved);
+    assert_eq!(waits.info("azerty").1, "这个布局的文件暂时读不出，稍后再打开这一页。");
     // under another file's id
     assert!(entry("mine", &example("azerty")).layout.is_none());
     let Opened::Refused { title, said } = p.open("<keyboard", None) else { panic!("taken") };

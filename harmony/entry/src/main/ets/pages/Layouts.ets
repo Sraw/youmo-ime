@@ -15,7 +15,7 @@ import { LAYOUTS_GEN, layoutFile, layoutSettings, sweepLayouts } from '../common
 import { keepLayoutGestures } from '../common/LayoutGestures';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { schemeRead } from '../common/Schemes';
-import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { KEY_LISTS, KEY_SWIPES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
@@ -180,7 +180,10 @@ struct LayoutsPage {
         sweepLayouts(store.dataFiles);
       }
       schemeRead(store, this.s.scheme);
-      this.page = new LayoutPage(store.dataFiles.home(), layoutSettings(this.s), this.s.scheme);
+      const set = layoutSettings(this.s);
+      set[KEY_LISTS] = this.s.keyLists ?? '';
+      set[KEY_SWIPES] = this.s.keySwipes;
+      this.page = new LayoutPage(store.dataFiles.home(), set, this.s.scheme);
       this.unread = this.s.appOk ? '' : '没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。';
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);

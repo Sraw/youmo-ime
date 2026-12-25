@@ -2239,6 +2239,7 @@
     <string name="layout_quoted">“%1$s”</string>
     <string name="layout_not_deleted">%1$s was not deleted</string>
     <string name="layout_info_unreadable">This layout’s file cannot be read: it can only be deleted.</string>
+    <string name="layout_info_unreadable_holds">This layout’s file cannot be read: it can only be deleted. While it is there, the long presses and swipes your other layouts have cannot move into the app’s settings; deleting it lets them.</string>
     <string name="delete_layout">Delete layout</string>
     <string name="delete_layout_msg">Delete %1$s? What you set for its keys’ long press and swipes stays, and comes back if you import it again.</string>
     <string name="layout_use">Use for…</string>

@@ -2201,6 +2201,7 @@
     <string name="layout_quoted">「%1$s」</string>
     <string name="layout_not_deleted">%1$s 没有删掉</string>
     <string name="layout_info_unreadable">这个布局的文件读不出，只能删除。</string>
+    <string name="layout_info_unreadable_holds">这个布局的文件读不出，只能删除。它在的时候，别的布局里写的长按和滑动存不进 App 的设置；删掉它就能存。</string>
     <string name="delete_layout">删除布局</string>
     <string name="delete_layout_msg">删除「%1$s」吗？给它的键设的长按、上下滑留着，再导入同一个布局就回来。</string>
     <string name="layout_use">用在…</string>
