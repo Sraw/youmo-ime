@@ -522,13 +522,13 @@ fn latin(b: &mut Bench) -> Result<()> {
             b.sheet.of(format!("{rec}: English's key after it"), || said(t.key(Key::Char('t'), true)));
             b.sheet.of(format!("{rec}: English's second key"), || said(t.key(Key::Char('h'), true)));
             said(t.reset());
-            said(t.set_method(im::PINYIN, true));
+            b.sheet.of(format!("{rec}: back to pinyin after it"), || said(t.set_method(im::PINYIN, true)));
             b.sheet.of(format!("{rec}: pinyin's first key after it"), || said(t.key(Key::Char('n'), true)));
             b.sheet.of(format!("{rec}: pinyin's second key"), || said(t.key(Key::Char('i'), true)));
             said(t.reset());
             // again with no English between
             said(t.set_method(im::ENGLISH, true));
-            said(t.set_method(im::PINYIN, true));
+            b.sheet.of(format!("{rec}: back to pinyin, no English put in"), || said(t.set_method(im::PINYIN, true)));
             b.sheet.of(format!("{rec}: pinyin's first key, no English put in"), || said(t.key(Key::Char('n'), true)));
             said(t.reset());
         }
