@@ -1,20 +1,24 @@
 //! The text packs: the app's own, lying in its package, and one imported into the app data group, used where it is newer.
 //! The keyboard checks either before it opens it. The wording is iOS's (`ffi-ios`).
 
+use crate::voice::pack::{shown_free, shown_size};
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions, TryLockError};
-use std::io::ErrorKind;
+use std::io::{ErrorKind, Seek, SeekFrom};
 use std::os::unix::fs::{FileExt, MetadataExt};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use youmo_engine::learn::backup::restore_stash;
 use youmo_pack::DataSource;
 use youmo_pack::manifest::{Manifest, PackKind};
-use youmo_pack::shelf::{self, Checker, Refusal, Status};
+use youmo_pack::shelf::{self, Checker, Reason, Refusal, Status, VerifyDue, verify_due};
 
 pub const PACK: &str = "text.youmopack";
 /// An import not finished yet, beside the pack.
 pub const PART: &str = "text.youmopack.part";
+// beside the pack, each with [stamp] of the file it is of: when it was last read through whole, and that it was found damaged
+const VERIFIED: &str = "verified";
+const DAMAGED: &str = "damaged";
 // room past the pack itself for the zip's headers and the file system
 const SPACE_MARGIN: u64 = 16 << 20;
 
@@ -66,10 +70,31 @@ pub enum Stopped {
     Refused(String),
 }
 
+/// A pack put in place.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Imported {
+    pub version: i32,
+    /// The newer one it took the place of, which the user agreed to ([replacing]).
+    pub newer: Option<i32>,
+}
+
+/// The newer pack that works in [dir] the one in [file] would replace, as its version and [file]'s: asked about before the
+/// import. None where there is none, or [import] would refuse [file] and say why ([own] as its).
+pub fn replacing(checker: &Checker, file: File, dir: &Path, own: i32) -> Option<(i32, i32)> {
+    // the import reads the same open file on from where it stands
+    let mut kept = file.try_clone().ok()?;
+    let at = kept.stream_position().ok()?;
+    let head = checker.begin_file(file).map(|c| c.manifest().clone());
+    kept.seek(SeekFrom::Start(at)).ok()?;
+    let new = head.ok()?;
+    let old = state(checker, &dir.join(PACK)).ok()?;
+    (new.kind == PackKind::Text && new.version > own && new.version < old.version).then_some((old.version, new.version))
+}
+
 /// The pack read from [file] into [dir]: every byte checked as Android's import does into [PART], opened once by
 /// [probe], then renamed over the old one, which a keyboard that has it open keeps reading. Refused before a byte is
-/// written: not a text pack, one no newer than the app's [own] (its version, 0 for none), one that does not fit in [free]
-/// bytes, or older than one there that works. Until the rename the old pack is as it was, whatever stops this.
+/// written: not a text pack, one no newer than the app's [own] (its version, 0 for none), or one that does not fit in [free]
+/// bytes. Until the rename the old pack is as it was, whatever stops this.
 pub fn import(
     checker: &Checker,
     file: File,
@@ -78,7 +103,7 @@ pub fn import(
     own: i32,
     watch: &Watch,
     probe: impl FnOnce(&Path) -> Result<(), String>,
-) -> Result<Manifest, Stopped> {
+) -> Result<Imported, Stopped> {
     let (pack, part) = (dir.join(PACK), dir.join(PART));
     let said = |r: Refusal| Stopped::Refused(refused(checker, r));
     let checking = checker.begin_file(file).map_err(said)?;
@@ -93,9 +118,7 @@ pub fn import(
     if need > free {
         return Err(said(Refusal::NoSpace { need, free }));
     }
-    if let Some(installed) = installed(checker, &pack).ok().filter(|i| m.version < i.version) {
-        return Err(Stopped::Refused(format!("这个包（{}）比已导入的（{}）旧", m.version, installed.version)));
-    }
+    let newer = state(checker, &pack).ok().map(|i| i.version).filter(|v| m.version < *v);
     let made = (|| {
         // [sweep] takes one no import holds
         let _writing = claimed(&part).map_err(|e| said(Refusal::Unreadable(e.to_string())))?;
@@ -112,7 +135,7 @@ pub fn import(
         let _held = held(&pack);
         fs::rename(&part, &pack).map_err(|e| said(Refusal::Unreadable(e.to_string())))?;
         shelf::sync_directory(dir);
-        Ok(m)
+        Ok(Imported { version: m.version, newer })
     })();
     if made.is_err() {
         let _ = fs::remove_file(&part);
@@ -141,8 +164,58 @@ fn unopened(e: std::io::Error) -> Refusal {
     }
 }
 
+fn mark(pack: &Path, name: &str) -> PathBuf {
+    let mut to = OsString::from(pack.as_os_str());
+    to.push(".");
+    to.push(name);
+    PathBuf::from(to)
+}
+
+// which file is at a path: an import puts another there
+fn stamp(file: &File) -> std::io::Result<String> {
+    let m = file.metadata()?;
+    Ok(format!("{}:{}:{}.{}", m.ino(), m.len(), m.mtime(), m.mtime_nsec()))
+}
+
+/// Whether [verify] found the pack at [path] damaged.
+pub fn damaged(path: &Path) -> bool {
+    fs::read_to_string(mark(path, DAMAGED))
+        .is_ok_and(|m| File::open(path).and_then(|f| stamp(&f)).is_ok_and(|s| s == m))
+}
+
+/// The imported pack in [dir] read through where it is due ([verify_due]), as Android does: once after its import (the copy
+/// was checked as written, not as kept), then where 30 days have passed and it is [charging]. Whether it turned out damaged, which [state]
+/// says from then on; a read that failed says nothing, and is tried again.
+pub fn verify(checker: &Checker, dir: &Path, now_ms: i64, charging: bool) -> bool {
+    let path = dir.join(PACK);
+    let Ok(file) = File::open(&path) else { return false };
+    let Ok(stamp) = stamp(&file) else { return false };
+    let verified =
+        fs::read_to_string(mark(&path, VERIFIED)).ok().and_then(|t| t.strip_prefix(&stamp)?.trim().parse::<i64>().ok());
+    let due = match verify_due(verified, now_ms) {
+        VerifyDue::None => false,
+        VerifyDue::Unverified => true,
+        VerifyDue::Stale => charging,
+    };
+    if !due || state(checker, &path).is_err() {
+        return false;
+    }
+    // not written: the next look reads it through again
+    match checker.check_file(&path) {
+        Ok(_) => {
+            let _ = fs::write(mark(&path, VERIFIED), format!("{stamp} {now_ms}"));
+            false
+        }
+        Err(Refusal::Unreadable(_)) => false,
+        Err(_) => fs::write(mark(&path, DAMAGED), stamp).is_ok(),
+    }
+}
+
 /// The pack at [path] as the keyboard takes it, or its gate and what is told of it.
 pub fn state(checker: &Checker, path: &Path) -> Result<Manifest, (Gate, String)> {
+    if damaged(path) {
+        return Err((Gate::Damaged, "已损坏，请重新导入".into()));
+    }
     stated(checker, || installed(checker, path), || File::open(path).and_then(|f| reads(&f, 0, f.metadata()?.len())))
 }
 
@@ -356,9 +429,15 @@ pub fn refused(checker: &Checker, r: Refusal) -> String {
             "这个包比 App 新，请先更新 App".into()
         }
         Refusal::Incompatible(_) => "这个包太旧，请下载新版".into(),
-        Refusal::NoSpace { .. } => "空间不够".into(),
+        Refusal::NoSpace { need, free } => {
+            format!("空间不够，导入这个包需要 {} 可用空间，现在只有 {}", shown_size(need), shown_free(free))
+        }
         Refusal::Unreadable(e) => format!("读不了：{}", shelf::shown(&e)),
-        Refusal::Unsupported(..) => "这台设备用不了这个包".into(),
+        Refusal::Unsupported(_, Reason::Cpu) => {
+            "增强语音包用不了：这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度）。没有改动任何包".into()
+        }
+        Refusal::Unsupported(_, Reason::Memory) => "增强语音包要 6 GB 或更大内存的手机才能用。没有改动任何包".into(),
+        Refusal::Unsupported(_, Reason::Runtime) => "增强语音包用不了：载入不了它的运行库。没有改动任何包".into(),
     }
 }
 
@@ -614,11 +693,7 @@ mod tests {
         let voice = pack("voice", 9, youmo_pack::built::VOICE_FORMAT, b"x");
         assert_eq!(said(p.take(&voice, all, &w())), "这是语音包，不是文字包");
         assert_eq!(said(p.take(b"a photo", all, &w())), "不是幽默输入法的资源包");
-        assert_eq!(said(p.take(&next, 1 << 20, &w())), "空间不够");
-        assert_eq!(
-            said(p.take(&text(VERSION, 2), all, &w())),
-            format!("这个包（{VERSION}）比已导入的（{}）旧", VERSION + 1)
-        );
+        assert_eq!(said(p.take(&next, 1 << 20, &w())), "空间不够，导入这个包需要 18 MB 可用空间，现在只有 1 MB");
         assert_eq!(said(p.take(&pack("text", 9, TEXT_FORMAT + 1, b"x"), all, &w())), "这个包比 App 新，请先更新 App");
         assert_eq!(said(p.probed(&next, all, &w(), |_| Err("no pinyin".into()))), "文字包打不开（no pinyin）");
         let cancelled = w();
@@ -664,6 +739,68 @@ mod tests {
         assert!(matches!(state(&c, &p.0.join(PACK)), Err((Gate::Later, _))));
         fs::remove_dir(p.0.join(PACK)).unwrap();
         assert!(matches!(state(&c, &p.0.join(PACK)), Err((Gate::Later, _))));
+    }
+
+    // @Uat("SET-48")
+    #[test]
+    fn an_older_pack_is_asked_about_and_then_replaces_the_newer() {
+        let mut p = Place::new("ask");
+        let asks = |p: &Place, bytes: &[u8]| {
+            fs::write(p.0.join("picked"), bytes).unwrap();
+            replacing(&checker(), File::open(p.0.join("picked")).unwrap(), &p.0, p.1)
+        };
+        let older = text(VERSION, 2);
+        assert_eq!(asks(&p, &older), None);
+        p.take(&text(VERSION + 1, 1), u64::MAX, &Watch::default()).unwrap();
+        assert_eq!(asks(&p, &older), Some((VERSION + 1, VERSION)));
+        assert_eq!(asks(&p, &text(VERSION + 1, 2)), None);
+        assert_eq!(asks(&p, &pack("voice", 1, youmo_pack::built::VOICE_FORMAT, b"x")), None);
+        // what the import refuses it says itself
+        p.1 = VERSION;
+        assert_eq!(asks(&p, &older), None);
+        p.1 = 0;
+        fs::write(p.0.join("picked"), &older).unwrap();
+        let picked = File::open(p.0.join("picked")).unwrap();
+        // as the page does: asked about, then imported through the one open file
+        assert!(replacing(&checker(), picked.try_clone().unwrap(), &p.0, 0).is_some());
+        let made = import(&checker(), picked, &p.0, u64::MAX, 0, &Watch::default(), |_| Ok(()));
+        assert_eq!(made, Ok(Imported { version: VERSION, newer: Some(VERSION + 1) }));
+        assert_eq!(p.version(), Some(VERSION));
+    }
+
+    // @Uat("SET-48")
+    #[test]
+    fn an_import_is_read_through_once_then_every_30_days_on_the_charger() {
+        const DAY: i64 = 24 * 60 * 60 * 1000;
+        let p = Place::new("verify");
+        let at = p.0.join(PACK);
+        let looks = |days: i64, charging: bool| verify(&checker(), &p.0, days * DAY, charging);
+        assert!(!looks(0, true), "none there");
+        let harm = || {
+            let mut bytes = fs::read(&at).unwrap();
+            let middle = bytes.len() / 2;
+            bytes[middle] ^= 1;
+            let times = fs::metadata(&at).unwrap().modified().unwrap();
+            let file = OpenOptions::new().write(true).open(&at).unwrap();
+            file.write_all_at(&bytes, 0).unwrap();
+            // the storage's own fault leaves the file's time as it was
+            file.set_modified(times).unwrap();
+        };
+        p.take(&text(VERSION + 1, 1), u64::MAX, &Watch::default()).unwrap();
+        assert!(!looks(100, false));
+        harm();
+        assert!(!looks(130, true) && !looks(131, false), "not due, or not charging");
+        assert!(state(&checker(), &at).is_ok());
+        assert!(looks(131, true));
+        assert_eq!(state(&checker(), &at).unwrap_err().0, Gate::Damaged);
+        assert_eq!(standing(VERSION, &state(&checker(), &at)), Standing::Spare);
+        // an older one takes a damaged one's place unasked, and is told apart from it
+        fs::write(p.0.join("picked"), text(VERSION, 2)).unwrap();
+        assert_eq!(replacing(&checker(), File::open(p.0.join("picked")).unwrap(), &p.0, 0), None);
+        assert_eq!(p.take(&text(VERSION, 2), u64::MAX, &Watch::default()), Ok(VERSION));
+        assert!(state(&checker(), &at).is_ok());
+        harm();
+        assert!(looks(131, false), "the copy as it was kept");
     }
 
     #[test]

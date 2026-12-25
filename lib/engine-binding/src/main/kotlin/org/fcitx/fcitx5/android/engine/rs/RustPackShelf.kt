@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackShelf
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsPackStatus
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsRefusal
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVerifyDue
+import org.fcitx.fcitx5.android.engine.rs.ffi.packEngineRefusal
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -134,6 +135,12 @@ class RustPackShelf(
         is RsRefusal.NoSpace -> Refusal.NoSpace(need.toLong(), free.toLong())
         is RsRefusal.Unreadable -> Refusal.Unreadable(detail)
         is RsRefusal.Unsupported -> Refusal.Unsupported(manifest.toKotlin(), Refusal.Unsupported.Reason.valueOf(reason))
+    }
+
+    companion object {
+        /** Why a phone lacking [cpuMissing] (fa.h's FA_CPU_* bits, null: the library does not load) with [memory] bytes cannot run [engine]. */
+        fun engineRefusal(engine: String, cpuMissing: Int?, memory: Long): Refusal.Unsupported.Reason? =
+            packEngineRefusal(engine, cpuMissing?.toUInt(), memory.toULong())?.let(Refusal.Unsupported.Reason::valueOf)
     }
 
     // a failing stream (an IOException, or a provider's SecurityException) said as Unreadable, as PackShelf says it

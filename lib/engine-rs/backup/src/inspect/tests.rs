@@ -586,7 +586,7 @@ fn a_bad_item_is_skipped_and_the_rest_restored() {
         ("not text", vec![("themes/mine/theme.xml", b"\xff\xfe")]),
         ("theme.xml past 1 MB", vec![("themes/mine/theme.xml", &big)]),
         ("a layout that is none", vec![good, ("themes/mine/layouts/a.png", b"x")]),
-        ("a layout past 64 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..65 << 10])]),
+        ("a layout past 128 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..129 << 10])]),
         ("past 300 files", many),
         ("past 16 layouts", boards),
     ];
@@ -598,7 +598,7 @@ fn a_bad_item_is_skipped_and_the_rest_restored() {
     let (own, other) = (layout_xml("mine"), layout_xml("other"));
     let mine = |b: &[u8]| with_phrases(&ph, "layout", "layouts/mine.xml", &[("layouts/mine.xml", b)]);
     assert_eq!(mine(own.as_bytes()), []);
-    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..65 << 10], b"\xff"] {
+    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..129 << 10], b"\xff"] {
         assert_eq!(mine(no), bad(ItemKind::Layout));
     }
     let later = own.replacen("label=\"", "label=\"{later:x}", 1);
@@ -686,8 +686,8 @@ fn a_themes_layouts_are_the_ones_the_app_draws() {
     assert_eq!(skipped("zhuyin/backspace", "zhuyin", b"<layout/>"), 1, "or its own");
     assert_eq!(skipped("qwerty/backspace", "qwerty", qwerty.as_bytes()), 1, "one the user picks is never the pack's");
     assert_eq!(skipped("zhuyin/backspace", "zhuyin.xml", zhuyin.as_bytes()), 1);
-    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 64 KB
-    for bad in [1, 20 << 10] {
+    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 128 KB
+    for bad in [1, 43 << 10] {
         let text = [zhuyin.as_bytes(), b"<!--", &vec![0xFF; bad], b"-->"].concat();
         assert_eq!(skipped("zhuyin/gone", "zhuyin", &text), 1, "{bad}");
     }
@@ -792,6 +792,13 @@ fn a_skipped_item_is_never_taken_for_an_emptied_one() {
     // another module's config, a later app's
     let x = "config/conf/x.conf";
     assert_eq!(with(vec![it("fcitx-config", x)], &[(x, b"")]), all[..3]);
+    // read whole at each opening of the keyboard: a page of options, no more
+    let conf = |bytes: usize| {
+        let c = "config/conf/chttrans.conf";
+        previewed(&written("ohos", &[], vec![it("fcitx-config", c)], &[(c, &big[..bytes])]), &phone()).skip
+    };
+    assert!(conf(64 << 10).is_empty());
+    assert_eq!(conf(1 + (64 << 10)), [skip(Some(ItemKind::FcitxConfig), SkipReason::BadItem, 1, &[])]);
 }
 
 #[test]

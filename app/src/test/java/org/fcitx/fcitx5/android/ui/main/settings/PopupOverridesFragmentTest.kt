@@ -39,6 +39,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keys.First
+import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
@@ -82,6 +83,9 @@ class PopupOverridesFragmentTest {
     @Test
     fun aKeyCodeIsFoundInWhatIsTyped() {
         val bn = g14("bn")
+        assertEquals("zhangsan1990@gmail.com", tooLongIn("a zhangsan1990@gmail.com", null))
+        assertNull(tooLongIn("a zhangsan1990@gmail.com", ItemMark.Variables))
+        assertNull(tooLongIn("一二三四五六七八九十一二三四五六 a", null))
         assertEquals(bn, keyCodeIn("x $bn y"))
         // these older codes are text now
         assertNull(keyCodeIn("① b ⑴ ⒝ ⒉"))
@@ -102,13 +106,12 @@ class PopupOverridesFragmentTest {
         assertEquals("U+F0200", shownCode(String(Character.toChars(0xF0200))))
     }
 
-    // a backup restores key_swipes up to 16384 bytes: a save that grows it past is refused, one that shrinks it is not
+    // a backup restores key_swipes up to 131072 bytes: a save that grows it past is refused, one that shrinks it is not
     @Test
     fun aSaveGrowingTheSwipesPastWhatABackupRestoresIsRefused() {
         val long = SwipeSlot.Text("长".repeat(200))
-        val full = ('a'..'z').fold(SwipeSlots.Default) { s, c ->
-            SwipeWay.entries.fold(s) { t, way -> t.with("full/$c", way, long) }
-        }
+        val keys = listOf("full", "luan17", "own").flatMap { b -> ('a'..'z').map { "$b/$it" } }
+        val full = keys.fold(SwipeSlots.Default) { s, key -> SwipeWay.entries.fold(s) { t, way -> t.with(key, way, long) } }
         assertTrue(full.serialize().toByteArray().size > KEY_TEXT_MAX)
         fun refused(was: SwipeSlots, next: SwipeSlots) = tooLong(was.serialize(), next.serialize())
         assertTrue(refused(SwipeSlots.Default, full))
@@ -755,6 +758,21 @@ class PopupOverridesFragmentTest {
             assertEquals(newer, AppPrefs.getInstance().internal.keyLists.getValue())
         }
 
+        @Test
+        @Uat("ST-97")
+        fun aNewerVersionsSwipesAreNeverWritten() {
+            val newer = "@2\tfirst-up\nfull/q.up\tsomething"
+            open()
+            prefs.set(AppPrefs.getInstance().internal.keySwipes, newer)
+            st.open(SettingsRoute.PopupOverrides)
+            assertTrue(KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_newer) })
+            dialogOf("q").apply {
+                emptyUp()
+                ok()
+            }
+            assertEquals(newer, AppPrefs.getInstance().internal.keySwipes.getValue())
+        }
+
         // the number keyboard's long press reads it
         @Test
         @Uat("ST-109")
@@ -869,11 +887,11 @@ class PopupOverridesFragmentTest {
             fun SwipeSlots.size() = serialize().toByteArray().size
             // a text is read back cut at 200: filled key by key to a few bytes short, q left for the batch
             var stored = SwipeSlots.Default
-            for (c in ('a'..'z') - 'q') for (way in SwipeWay.entries) {
+            for (key in (0 until 9).flatMap { b -> ('a'..'z').map { "own$b/$it" } }) for (way in SwipeWay.entries) {
                 val room = KEY_TEXT_MAX - 4 - stored.size()
-                val overhead = stored.with("full/$c", way, SwipeSlot.Text("x")).size() - stored.size() - 1
+                val overhead = stored.with(key, way, SwipeSlot.Text("x")).size() - stored.size() - 1
                 if (room - overhead < 1) break
-                stored = stored.with("full/$c", way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
+                stored = stored.with(key, way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
             }
             assertEquals(KEY_TEXT_MAX - 4, stored.size())
             prefs.set(slotsPref, stored.serialize())
@@ -894,8 +912,8 @@ class PopupOverridesFragmentTest {
         @Uat("ST-493")
         fun aLongPressPastWhatABackupRestoresIsRefused() {
             val lists = AppPrefs.getInstance().internal.keyLists
-            val words = "\tset\t*" + (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
-            val full = KeyLists.HEADER + ('a'..'z').filter { it != 'q' }.flatMap { listOf("full/$it", "t9/$it") }.joinToString("") { "\n$it$words" }
+            val words = "\tset\t*" + (0 until 4).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
+            val full = KeyLists.HEADER + (0 until 30).flatMap { b -> ('a'..'z').map { "own$b/$it" } }.joinToString("") { "\n$it$words" }
             // as many whole lines as a backup takes, q's own not among them
             val stored = KeyLists.parse(full.lines().runningReduce { t, l -> "$t\n$l" }.last { it.toByteArray().size <= KEY_TEXT_MAX - 60 })!!.serialize()
             assertTrue("${stored.toByteArray().size}: nearly full", stored.toByteArray().size in KEY_TEXT_MAX - 500..KEY_TEXT_MAX)

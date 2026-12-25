@@ -33,6 +33,12 @@ export class ImeEvents {
     clipWatchField();
   }
 
+  /** The field wants a keyboard: after inputStart, or later. A field an app only gives the focus has inputStart alone. */
+  static keyboardShow(): void {
+    ImeEvents.told('keyboardShow');
+    HARDWARE.wanted();
+  }
+
   static inputStop(): void {
     ImeEvents.told('inputStop');
     Typing.fieldGone();

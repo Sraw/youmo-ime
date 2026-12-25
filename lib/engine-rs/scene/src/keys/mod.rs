@@ -20,6 +20,15 @@ impl KeyId {
     pub fn is_function(&self) -> bool {
         self.form() == FUNCTION
     }
+    /// The letter a key of a user's layout's own name is (`wubi3/q`), None for the app's.
+    pub fn own_letter(&self) -> Option<char> {
+        let mut key = self.key().chars();
+        let letter = key.next().filter(|c| c.is_ascii_lowercase() && key.next().is_none());
+        let form = self.form();
+        let layouts =
+            !form.is_empty() && form.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        letter.filter(|_| layouts && !crate::layout::check::NAME_PREFIXES.contains(&form))
+    }
     /// The only place a bare name becomes a function key's.
     pub fn of(layout_name: &str) -> KeyId {
         KeyId(if layout_name.contains('/') { layout_name.to_string() } else { format!("{FUNCTION}/{layout_name}") })

@@ -748,3 +748,22 @@ fn a_thin_strip_is_resized_down_first() {
 fn a_resize_past_the_limit_is_refused() {
     Pixels::filled(1, 1, 0xFF336699u32 as i32).resized(100_000, 100_000);
 }
+
+// Kotlin's SkinPartsTest and SkinFormatsTest hold the same
+#[test]
+fn a_tall_strip_stretched_wide_goes_down_first() {
+    let (dark, light) = (0xFF102030u32 as i32, 0xFFF0E0D0u32 as i32);
+    let strip = Pixels::with(1, 20_000, (0..20_000).map(|i| if i < 10_000 { dark } else { light }).collect());
+    let wide = strip.resized(4096, 4);
+    assert_eq!([dark, dark, light, light], [0, 1, 2, 3].map(|y| wide.argb[y * 4096 + 4095]));
+}
+
+#[test]
+fn a_mapping_merged_over_and_over_is_read_quickly() {
+    let n = 40_000;
+    let keys: String = (0..n).map(|i| format!("  k{i}: 1\n")).collect();
+    let text = format!("a: &a\n{keys}b:\n{}c: 1\n", "  <<: *a\n".repeat(n));
+    let at = Instant::now();
+    yaml::parse(&text).unwrap();
+    assert!(at.elapsed() < Duration::from_secs(10), "{:?}", at.elapsed());
+}

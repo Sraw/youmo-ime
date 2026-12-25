@@ -9,11 +9,11 @@ import { dateText } from './Dates';
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
-// the app's: the import asked for (ImportAsk), the export's id, and the one before it not saved yet (its ExportResult)
+// the app's: the imports asked for (ImportAsks, in order), the export's id, and the one before it not saved yet (its ExportResult)
 export const IMPORT_ASKED = 'words_import_asked';
 export const EXPORT_ASKED = 'words_export_asked';
 export const EXPORT_KEPT = 'words_export_kept';
-// the keyboard's: the import it began, what one came to (ImportResult), the last export (ExportResult)
+// the keyboard's: the import it began, what those asked for came to (ImportResult), the last export (ExportResult)
 export const IMPORT_TRIED = 'words_import_tried';
 export const IMPORT_DONE = 'words_import_done';
 export const EXPORT_DONE = 'words_export_done';
@@ -34,10 +34,12 @@ export interface ImportCounts {
   unread: number;
 }
 
-// libyoumo_ohos.so's outcomes; [done]'s is also 'stopped' (the keyboard ended while importing) or 'failed'
+// libyoumo_ohos.so's outcomes; [done]'s is also 'stopped' (the keyboard ended while importing) or 'failed'; [before]:
+// those done before it that are still among the asked
 export interface ImportResult {
   id: number;
   done: ImportCounts;
+  before?: ImportResult[];
 }
 
 // libyoumo_ohos.so's
@@ -126,8 +128,15 @@ function withId<T>(json: string): T | undefined {
   }
 }
 
-export function importAsked(m: FileMail): ImportAsk | undefined {
-  return withId<ImportAsk>(m.importAsked);
+// in the order asked; 0.8.0 wrote one, not a list
+export function importsAsked(m: FileMail): ImportAsk[] {
+  try {
+    const read = JSON.parse(m.importAsked.length > 0 ? m.importAsked : '[]') as Object | null;
+    const all = Array.isArray(read) ? read as (ImportAsk | null)[] : [read as ImportAsk | null];
+    return all.filter((a: ImportAsk | null) => a !== null && typeof a === 'object' && typeof a.id === 'number') as ImportAsk[];
+  } catch (e) {
+    return [];
+  }
 }
 
 export function importResult(m: FileMail): ImportResult | undefined {
@@ -138,10 +147,25 @@ export function exportResult(m: FileMail): ExportResult | undefined {
   return withId<ExportResult>(m.exportDone);
 }
 
-// the import the keyboard has not answered
+function importResults(m: FileMail): ImportResult[] {
+  const last = importResult(m);
+  return last === undefined ? [] : (last.before ?? []).concat(last);
+}
+
+// the imports the keyboard has not answered
+export function importsToDo(m: FileMail): ImportAsk[] {
+  const done = importResults(m).map((r: ImportResult) => r.id);
+  return importsAsked(m).filter((a: ImportAsk) => !done.includes(a.id));
+}
+
+// the one it does next
 export function importToDo(m: FileMail): ImportAsk | undefined {
-  const ask = importAsked(m);
-  return ask !== undefined && ask.id !== importResult(m)?.id ? ask : undefined;
+  return importsToDo(m)[0];
+}
+
+// the app's next request: [ask] after those waiting, those done dropped
+export function importAskedToo(m: FileMail, ask: ImportAsk): string {
+  return JSON.stringify(importsToDo(m).concat(ask));
 }
 
 export function exportToDo(m: FileMail): boolean {
@@ -271,10 +295,7 @@ export const working: number[] = [];
 // given up; those of [reading] (working) stay
 export function strayFiles(names: string[], m: FileMail, reading: number[]): string[] {
   const kept = reading.map((id: number) => importFile(id));
-  const waiting = importToDo(m);
-  if (waiting !== undefined) {
-    kept.push(importFile(waiting.id));
-  }
+  importsToDo(m).forEach((a: ImportAsk) => kept.push(importFile(a.id)));
   if (exportToDo(m) || exportReady(m)) {
     kept.push(exportFile(m.exportAsked));
   }
@@ -329,7 +350,8 @@ export class Imports {
   private running: number = 0;
   private finished: number = 0;
 
-  // true once one was imported, if not all of it on the disk ('unsaved'); [live] false when the engine closed while the mark was written
+  // true once one was imported, if not all of it on the disk ('unsaved'); [live] false when the engine closed, or the request was
+  // dropped, while the mark was written
   async run(doors: FileDoors, mail: FileMail, files: MailFiles, live: () => boolean, put: MailPut): Promise<boolean> {
     const ask = importToDo(mail);
     if (ask === undefined || ask.id === this.running || ask.id === this.finished || !doors.keeps()) {
@@ -342,13 +364,15 @@ export class Imports {
         mail.importTried = ask.id;
         await put(IMPORT_TRIED, ask.id);
         if (!live()) {
-          throw new Error('the engine closed');
+          throw new Error('the engine closed, or it is not wanted any more');
         }
       } catch (e) {
-        // not begun: for a later field
-        mail.importTried = 0;
-        this.running = 0;
-        await put(IMPORT_TRIED, 0);
+        // not begun: for a later field. Dropped by a clear, another may have begun since, whose mark this is not to take
+        if (this.running === ask.id) {
+          mail.importTried = 0;
+          this.running = 0;
+          await put(IMPORT_TRIED, 0);
+        }
         throw e as Error;
       }
       try {
@@ -359,7 +383,10 @@ export class Imports {
       this.running = 0;
     }
     this.finished = ask.id;
-    const result: ImportResult = { id: ask.id, done: done };
+    const asked = importsAsked(mail).map((a: ImportAsk) => a.id);
+    const before = importResults(mail).filter((r: ImportResult) => asked.includes(r.id))
+      .map((r: ImportResult): ImportResult => ({ id: r.id, done: r.done }));
+    const result: ImportResult = { id: ask.id, done: done, before: before };
     mail.importDone = JSON.stringify(result);
     const failed = (e: Error): void => {
       hilog.error(DOMAIN, TAG, 'word files: %{public}s', e.message);
@@ -435,14 +462,15 @@ export function importConfirm(p: PickedFile, m: FileMail): string {
   return `${what}${INTO_USER}\n\n${when}`;
 }
 
-// 导入词库's summary: what is waiting, or what the last one came to
+// 导入词库's summary: a line for each asked for, waiting or what it came to
 export function importStatus(m: FileMail): string {
-  const ask = importAsked(m);
-  if (ask === undefined) {
-    return '支持 .txt、.dict 和搜狗 .scel 文件，和本输入法导出的 .fxlb';
-  }
-  const done = importResult(m);
-  if (done === undefined || done.id !== ask.id) {
+  const asked = importsAsked(m);
+  return asked.length === 0 ? '支持 .txt、.dict 和搜狗 .scel 文件，和本输入法导出的 .fxlb' :
+    asked.map((a: ImportAsk) => importSaid(a, importResults(m).find((r: ImportResult) => r.id === a.id))).join('\n');
+}
+
+function importSaid(ask: ImportAsk, done: ImportResult | undefined): string {
+  if (done === undefined) {
     return `${ask.name}：下次打开键盘时导入`;
   }
   const d = done.done;

@@ -36,8 +36,8 @@ import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.theme.ThemeFileName
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.ui.main.settings.exportTo
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
-import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.utils.applyNavBarInsetsBottomPadding
 import org.fcitx.fcitx5.android.utils.importErrorDialog
 import org.fcitx.fcitx5.android.utils.queryFileName
@@ -91,10 +91,7 @@ class ThemeListFragment : Fragment() {
                 }
                 lifecycleScope.withLoadingDialog(requireContext()) {
                     try {
-                        withContext(Dispatchers.IO) {
-                            val outputStream = ctx.contentResolver.openOutputStreamOrThrow(uri)
-                            ThemeFilesManager.exportTheme(exported, outputStream).getOrThrow()
-                        }
+                        ctx.exportTo(uri) { ThemeFilesManager.exportTheme(exported, it).getOrThrow() }
                     } catch (e: Exception) {
                         ctx.toast(e)
                     }

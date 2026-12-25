@@ -19,6 +19,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class SkinFormatsTest {
     private fun SkinConversion.image(name: String) =
@@ -144,6 +146,59 @@ class SkinFormatsTest {
         assertContains(c.themeXml, "#444444")
         assertContains(c.themeXml, """<font name="skin" src="skin-k.ttf"/>""")
         assertEquals(setOf(SkinNote.LAYOUT, SkinNote.TEXT_SIZE, SkinNote.INCLUDES), c.notes.keys)
+    }
+
+    private fun trimeOf(edit: (String) -> String) = convert(trime().also { it["ink.trime.yaml"] = text(edit(trimeYaml)) })
+
+    // Trime's own ⏎ is one of its function keys, `key.enter` a kind of its own here
+    @Test
+    fun theReturnKeyLooksAsTheFunctionKeysDo() {
+        val one = trimeOf { it }
+        assertContains(one.themeXml, """select="key.enter" fill="#cccccc""")
+        assertContains(one.themeXml, """select="@dark key.enter" fill="#444444""")
+        // the light version's own colour is not the dark one's, whose function keys have theirs
+        val own = trimeOf {
+            it.replace("dark_scheme:", "enter_back_color: 0x0000AA\n    dark_scheme:")
+                .replace("key_text_color: 0xEEEEEE", "key_text_color: 0xEEEEEE\n    off_key_back_color: 0x555555")
+        }
+        assertContains(own.themeXml, """select="key.enter" fill="#0000aa""")
+        assertContains(own.themeXml, """select="@dark key.enter" fill="#555555""")
+        read(own)
+    }
+
+    // held at night, an icon of the day's pressed colour would be dark on dark
+    @Test
+    fun theDarkVersionsHeldKeysTintTheirOwnIcons() {
+        val c = trimeOf { it.replace("dark_scheme:", "hilited_off_key_text_color: 0x010203\n    dark_scheme:") }
+        assertContains(c.themeXml, "icon-color=\"#010203\"")
+        for (kind in listOf("key.function", "key.enter")) {
+            val line = c.themeXml.lines().single { "select=\"@dark $kind:pressed\"" in it }
+            assertContains(line, "icon-color=\"#eeeeee\"")
+        }
+    }
+
+    // the reader takes 64 UTF-16 units: the emoji that would be cut in half goes whole
+    @Test
+    fun aNameCutInAnEmojiEndsBeforeIt() {
+        val name = "a".repeat(63)
+        val t = read(trimeOf { it.replace("\"Ink\"", "\"$name\uD83D\uDE00b\"").replace("author: Cy\nstyle", "author: $name\uD83D\uDE00b\nstyle") })
+        assertEquals(name, t.name)
+        assertEquals(name, t.meta?.author)
+    }
+
+    @Test
+    fun anApostropheInAFlowIsACharacter() {
+        val y = SkinCorpus.yaml("a: {k: don't, j: [Cy's]}\nb: {k: 'it, }',\n  j: 2}\nc: 3\n") as Map<*, *>
+        assertEquals(mapOf("a" to mapOf("k" to "don't", "j" to listOf("Cy's")), "b" to mapOf("k" to "it, }", "j" to "2"), "c" to "3"), y)
+    }
+
+    // a second merge of the same mapping copies nothing: what it looks at counts
+    @Test
+    fun aMappingMergedOverAndOverIsReadQuickly() {
+        val n = 40_000
+        val text = "a: &a\n" + (0 until n).joinToString("") { "  k$it: 1\n" } + "b:\n" + "  <<: *a\n".repeat(n) + "c: 1\n"
+        val took = measureTime { assertEquals("1", (SkinYaml.parse(text) as Map<*, *>)["c"]) }
+        assertTrue(took < 10.seconds, "$took")
     }
 
     @Test

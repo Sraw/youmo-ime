@@ -321,38 +321,11 @@ class InputView(
 
     private val keyboardPrefs = AppPrefs.getInstance().keyboard
 
-
-    private val keyboardHeightPercent = keyboardPrefs.keyboardHeightPercent
-    private val keyboardHeightPercentLandscape = keyboardPrefs.keyboardHeightPercentLandscape
-    private val keyboardSidePadding = keyboardPrefs.keyboardSidePadding
-    private val keyboardSidePaddingLandscape = keyboardPrefs.keyboardSidePaddingLandscape
-    private val keyboardBottomPadding = keyboardPrefs.keyboardBottomPadding
-    private val keyboardBottomPaddingLandscape = keyboardPrefs.keyboardBottomPaddingLandscape
-    private val keyboardBottomFlush = keyboardPrefs.keyboardBottomFlush
-    private val keyboardHeightFollowTheme = keyboardPrefs.keyboardHeightFollowTheme
-    private val keyboardSidePaddingFollowTheme = keyboardPrefs.keyboardSidePaddingFollowTheme
-    private val keyboardBottomPaddingFollowTheme = keyboardPrefs.keyboardBottomPaddingFollowTheme
-
-    private val keyboardSizePrefs = listOf(
-        keyboardHeightPercent,
-        keyboardHeightPercentLandscape,
-        keyboardSidePadding,
-        keyboardSidePaddingLandscape,
-        keyboardBottomPadding,
-        keyboardBottomPaddingLandscape,
-        keyboardBottomFlush,
-        keyboardPrefs.keyboardBottomOver,
-        keyboardPrefs.keyboardBottomOverLandscape,
-        keyboardHeightFollowTheme,
-        keyboardSidePaddingFollowTheme,
-        keyboardBottomPaddingFollowTheme,
-    )
-
     private val keyboardSidePaddingPx: Int get() = KeyboardArea.sidePadding(context)
 
     @Keep
     private val onKeyboardSizeChangeListener = ManagedPreferenceProvider.OnChangeListener { key ->
-        if (keyboardSizePrefs.any { it.key == key }) {
+        if (KeyboardArea.sizedBy(key)) {
             SceneTrace.section("keyboard resized") { updateKeyboardSize() }
         }
     }
@@ -747,6 +720,8 @@ class InputView(
     fun finishInput(finishingInput: Boolean) {
         hold?.inputEnded(if (finishingInput) Hold.InputEnd.LEFT else Hold.InputEnd.HIDDEN)
         if (!finishingInput) keyboardWindow.keyboardHidden()
+        // not left to the engine's emptied list: a slow one's menu would take the app's next Back
+        dismissCandidateMenu()
         keyboardWindow.inputFinished()
         ClipboardWindow.inputFinished()
         floatingController.inputEnded()

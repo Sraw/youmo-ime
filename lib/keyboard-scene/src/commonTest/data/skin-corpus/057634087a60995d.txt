@@ -7,7 +7,7 @@ note	FONT
 note	LAYOUT
 note	TEXT_SIZE
 note	INCLUDES	1
-xml	7308
+xml	7750
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Ink" variants="light dark" version="4.0">
   <meta author="Cy" version="1" min-app="0.6.0"/>
@@ -73,6 +73,8 @@ xml	7308
   <style select="key:pressed" fill="#eeeeee" overlay="@keyPressHighlight" color="#333333"/>
   <style select="key.function" fill="#cccccc" color="#aa0000" icon-color="#aa0000"/>
   <style select="key.function:pressed" fill="#eeeeee" overlay="transparent" color="#333333" icon-color="#333333"/>
+  <style select="key.enter" fill="#cccccc" color="#aa0000" icon-color="#aa0000"/>
+  <style select="key.enter:pressed" fill="#eeeeee" overlay="transparent" color="#333333" icon-color="#333333"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="candidate" color="@candidateText"/>
   <style select="candidate:first" color="@first"/>
@@ -101,8 +103,10 @@ xml	7308
   <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
   <style select="@dark key" fill="#444444" color="#eeeeee"/>
   <style select="@dark key:pressed" fill="#222222" overlay="transparent" color="#eeeeee"/>
-  <style select="@dark key.function" fill="#444444" color="#eeeeee"/>
-  <style select="@dark key.function:pressed" fill="#222222" overlay="transparent" color="#eeeeee"/>
+  <style select="@dark key.function" fill="#444444" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="@dark key.function:pressed" fill="#222222" overlay="transparent" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="@dark key.enter" fill="#444444" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="@dark key.enter:pressed" fill="#222222" overlay="transparent" color="#eeeeee" icon-color="#eeeeee"/>
   <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="@dark candidate" color="@candidateText"/>
   <style select="@dark candidate:first" color="@first"/>

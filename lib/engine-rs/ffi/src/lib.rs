@@ -1127,10 +1127,10 @@ impl RustEngine {
         self.call(Some(time), |e, _| e.edit_word(&convert::user_words(old), text, pinyin))
     }
 
-    /// The words removed, back; [TakenBack::Gone] for an [undo] that does not read.
-    pub fn put_back(&self, time: &Time, undo: &str) -> Result<TakenBack, EngineError> {
+    /// The core's `put_back_within`; [TakenBack::Gone] for an [undo] that does not read.
+    pub fn put_back(&self, time: &Time, undo: &str, most: usize) -> Result<TakenBack, EngineError> {
         let Some(removal) = Removal::of(undo) else { return Ok(TakenBack::Gone) };
-        self.call(Some(time), |e, _| e.put_back(&removal))
+        self.call(Some(time), |e, _| e.put_back_within(&removal, most))
     }
 }
 
@@ -1138,6 +1138,11 @@ impl RustEngine {
     /// The core's `purge_import`, for the typist: Android offers [drop_import](Self::drop_import)'s 撤销 instead.
     pub fn purge_import(&self, time: Time, batch: i32) -> Result<bool, EngineError> {
         self.call(Some(&time), |e, _| e.purge_import(batch))
+    }
+
+    /// The core's `dropped_import`: the text [put_back](Self::put_back) takes to undo it.
+    pub fn dropped_import(&self, batch: i32) -> Result<Option<String>, EngineError> {
+        self.call(None, |e, _| e.dropped_import(batch).map(|r| r.text()))
     }
 
     /// [rare_grid](Self::rare_grid) as the core has it, for Rust over this crate (the typist).

@@ -162,8 +162,11 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             return (if (stored.isEmpty()) SwipeSlots.Default else SwipeSlots.parse(stored)).also { slotsOf = stored to it }
         }
         set(value) {
-            if (!unloaded) prefs.internal.keySwipes.setValue(value.serialize())
+            if (!unloaded && !swipesNewer) prefs.internal.keySwipes.setValue(value.serialize())
         }
+
+    /** A later version's: read as the preset, never written over. */
+    private val swipesNewer: Boolean get() = SwipeSlots.isLater(prefs.internal.keySwipes.getValue())
 
     // kept by its form: a layout's tab is made anew each rebuild
     private var page = KeyShortcutPages.Full
@@ -396,6 +399,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             add(text(ctx, hint, body = true), lParams(matchParent) { topMargin = ctx.dp(4) })
             val readOnly = if (unloaded) R.string.engine_unavailable_here else R.string.long_press_newer
             if (listsReadOnly) add(text(ctx, getString(readOnly), body = true), lParams(matchParent) { topMargin = ctx.dp(8) })
+            if (swipesNewer) add(text(ctx, getString(R.string.swipes_newer), body = true), lParams(matchParent) { topMargin = ctx.dp(8) })
         }
         if (page.form == KeyShortcuts.FUNCTION) functionPage(ctx, box, page, stored, user) else slotPage(ctx, box, page, stored, user)
         pageNotes(ctx, box, page, stored)
@@ -478,7 +482,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     }
 
     private fun applyPreset(orientation: SwipeOrientation) {
-        if (unloaded) return
+        if (unloaded || swipesNewer) return
         val now = slots
         slots = now.applied(orientation)
         if (orientation != now.orientation) swapPositions()
@@ -486,7 +490,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     // the ways' switches and places swap too, so marks stay put
     private fun flipAll() {
-        if (unloaded) return
+        if (unloaded || swipesNewer) return
         slots = slots.flippedAll(KeyShortcutPages.FUNCTION_KEYS.map(SwipeSlots::functionKey))
         swapPositions()
         with(prefs.keyboard) {
@@ -1194,6 +1198,10 @@ private class ScrollListsCard(
 /** A key code within longer text is text, kept. */
 internal fun keyCodeIn(text: String): String? = PopupOverrides.tokens(text).firstOrNull(PopupOverrides::rejects)
 
+/** The first item longer than one may be; with 使用变量 the whole field is one, shown cut to its own most. */
+internal fun tooLongIn(text: String, mark: ItemMark?): String? =
+    if (mark == ItemMark.Variables) null else PopupOverrides.tokens(text).firstOrNull { KeyLists.clip(it) != it }
+
 /** Private-use code points (双拼's 18 keys) are shown as U+F8C1: most fonts draw them blank. */
 internal fun shownCode(code: String): String = code.codePointAt(0).let {
     if (Character.getType(it) == Character.PRIVATE_USE.toInt()) "U+%04X".format(it) else code
@@ -1309,7 +1317,7 @@ private fun chars(
     }
     // false where the field holds a key code or what was typed did not all fit
     fun addTyped(): Boolean {
-        if (rejected(ctx, field)) return false
+        if (rejected(ctx, field, marks.adding)) return false
         val fit = editor.add(field.text.toString(), marks.adding, punctuationKeys)
         field.text = null
         if (!fit) {
@@ -1364,10 +1372,15 @@ private fun draggable(key: View, i: Int, editor: RustListEditor, moved: () -> Un
 
 private const val ICON_DP = 24
 
-/** A key code is never kept (a key typing it would read as that key): said, not silently dropped. */
-private fun rejected(ctx: Context, field: EditText): Boolean {
-    val code = keyCodeIn(field.text.toString()) ?: return false
-    field.error = ctx.getString(R.string.popup_overrides_code_rejected, shownCode(code))
+/** A key code is never kept (a key typing it would read as that key), nor an item over [KeyLists.MAX_ITEM]: said, not silently dropped or cut. */
+private fun rejected(ctx: Context, field: EditText, mark: ItemMark?): Boolean {
+    val text = field.text.toString()
+    val code = keyCodeIn(text)
+    field.error = when {
+        code != null -> ctx.getString(R.string.popup_overrides_code_rejected, shownCode(code))
+        tooLongIn(text, mark) != null -> ctx.getString(R.string.popup_overrides_too_long, KeyLists.MAX_ITEM)
+        else -> return false
+    }
     field.requestFocus()
     return true
 }
@@ -1443,7 +1456,7 @@ private class EditorCards(
 }
 
 /** What a backup restores of `key_swipes` and `key_lists` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
-internal const val KEY_TEXT_MAX = 16384
+internal const val KEY_TEXT_MAX = 131_072
 
 /** Grown past [KEY_TEXT_MAX]: a key's 确定 is refused, the dialog left open. */
 internal fun tooLong(was: String, next: String): Boolean {

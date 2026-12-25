@@ -2,11 +2,13 @@
 //! learning runs on an engine holding its store; the lists in files (短语, 常用词, 生僻字) are texts the app keeps and
 //! the keyboard reads.
 
+use crate::import_door::ImportWork;
 use crate::{Keyboard, TypingError, failed};
 use std::fs::File;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_typist::common_words::{self, CommonWord};
+use youmo_typist::import_work::Step;
 use youmo_typist::phrases;
 use youmo_typist::rare_chars::{Level, RarePage, Row, Search};
 use youmo_typist::typist::{ItemList, ItemRow, PhraseLine, Removed, TakenBack, Typist, WordKind, WordPut, WordRow};
@@ -101,6 +103,11 @@ impl WordRows {
         self.rows().editable(place)
     }
 
+    /// An English word 恢复自动改 is offered for.
+    pub fn never_corrected(&self, place: u32) -> bool {
+        self.rows().never_corrected(place)
+    }
+
     pub fn picked(&self, places: Vec<u32>) -> Vec<UserWord> {
         self.rows().picked(&places).into_iter().map(Into::into).collect()
     }
@@ -127,6 +134,12 @@ pub struct WordsRemoved {
     pub undo: Option<String>,
 }
 
+impl From<Removed> for WordsRemoved {
+    fn from(r: Removed) -> Self {
+        WordsRemoved { count: r.count as u64, undo: r.undo }
+    }
+}
+
 /// [TakenBack].
 #[derive(Debug, PartialEq, uniffi::Enum)]
 pub enum RemovalUndone {
@@ -135,6 +148,8 @@ pub enum RemovalUndone {
     Gone,
     /// The disk refused it.
     Failed,
+    /// A batch that no longer fits in what the user's words take.
+    Full,
 }
 
 #[derive(uniffi::Enum)]
@@ -186,19 +201,22 @@ pub struct LearnedItem {
     pub shown: String,
     pub form: String,
     pub scheme: String,
+    /// The input method whose table it is under, by name; empty for one under no table.
+    pub table: String,
     pub old: bool,
 }
 
 impl From<ItemRow> for LearnedItem {
     fn from(i: ItemRow) -> Self {
+        let table = i.table_name().unwrap_or_default().to_string();
         let ItemRow { text, reading, prev, kind, keys, shown, form, scheme, old } = i;
-        LearnedItem { text, reading, prev, kind, keys, shown, form, scheme, old }
+        LearnedItem { text, reading, prev, kind, keys, shown, form, scheme, table, old }
     }
 }
 
 impl From<LearnedItem> for ItemRow {
     fn from(i: LearnedItem) -> Self {
-        let LearnedItem { text, reading, prev, kind, keys, shown, form, scheme, old } = i;
+        let LearnedItem { text, reading, prev, kind, keys, shown, form, scheme, table: _, old } = i;
         ItemRow { text, reading, prev, kind, keys, shown, form, scheme, old }
     }
 }
@@ -230,6 +248,7 @@ pub enum WordsImported {
     Undropped,
     Full,
     Gone,
+    Cancelled,
 }
 
 /// A word file read through: [words] counted to the limit, none for a backup; [made] when a backup was (ms, 0 for
@@ -362,6 +381,27 @@ impl Keyboard {
         Ok(Arc::new(WordRows { rows: Mutex::new(rows::WordRows::new(kind, words)) }))
     }
 
+    /// 英文词库's words for the same page.
+    pub fn english_rows(&self) -> Result<Arc<WordRows>, TypingError> {
+        let words = self.asked(Typist::english_words)?;
+        Ok(Arc::new(WordRows { rows: Mutex::new(rows::WordRows::english(words)) }))
+    }
+
+    /// False for what English cannot type.
+    pub fn add_english_word(&self, text: String) -> Result<bool, TypingError> {
+        self.changed(|t| t.add_english_word(&text))
+    }
+
+    /// Undone by [undo_removal](Self::undo_removal).
+    pub fn forget_english_words(&self, texts: Vec<String>) -> Result<WordsRemoved, TypingError> {
+        self.changed(|t| t.forget_english_words(&texts)).map(Into::into)
+    }
+
+    /// 恢复自动改.
+    pub fn restore_english_correction(&self, texts: Vec<String>) -> Result<(), TypingError> {
+        self.changed(|t| t.restore_english_correction(&texts))
+    }
+
     /// Finds the words of [rows] that the tables among [ims] cannot type, for [WordRows::detail].
     pub fn find_cut_short(&self, rows: Arc<WordRows>, ims: Vec<String>) -> Result<(), TypingError> {
         let texts: Vec<String> = rows.rows().texts().into_iter().map(str::to_string).collect();
@@ -373,8 +413,7 @@ impl Keyboard {
     /// Those of [words] listed go; [undo_removal] with what this gives brings them back.
     pub fn remove_words(&self, kind: UserWordKind, words: Vec<UserWord>) -> Result<WordsRemoved, TypingError> {
         let rows: Vec<WordRow> = words.into_iter().map(Into::into).collect();
-        self.changed(|t| t.remove_words(kind.into(), &rows))
-            .map(|Removed { count, undo }| WordsRemoved { count: count as u64, undo })
+        self.changed(|t| t.remove_words(kind.into(), &rows)).map(Into::into)
     }
 
     pub fn undo_removal(&self, undo: String) -> Result<RemovalUndone, TypingError> {
@@ -382,6 +421,7 @@ impl Keyboard {
             TakenBack::Done => RemovalUndone::Done,
             TakenBack::Gone => RemovalUndone::Gone,
             TakenBack::Failed => RemovalUndone::Failed,
+            TakenBack::Full => RemovalUndone::Full,
         })
     }
 
@@ -433,7 +473,17 @@ impl Keyboard {
 
     /// The file [prepare_words] wrote at [path] of the one named [name], [words] as it said. Full past [MAX_WORDS], as
     /// on Android: the keyboard's memory with them is testWordFilesFull's.
-    pub fn import_words(&self, path: String, name: String, words: Option<u64>) -> Result<WordsImported, TypingError> {
+    pub fn import_words(
+        &self,
+        path: String,
+        name: String,
+        words: Option<u64>,
+        work: Arc<ImportWork>,
+    ) -> Result<WordsImported, TypingError> {
+        // the record takes a list whole: no 取消 once it is begun
+        if !work.0.began(Step::Importing) || !work.0.settle() {
+            return Ok(WordsImported::Cancelled);
+        }
         let words = words.map(|w| usize::try_from(w).unwrap_or(usize::MAX));
         let (done, dropped) = self.asked(|t| t.import_within(Path::new(&path), &name, words, MAX_WORDS))?;
         Ok(match done {
@@ -453,10 +503,10 @@ impl Keyboard {
         Ok(batches.into_iter().map(|b| WordBatch { id: b.id, file: b.file, day: b.day, left: b.left }).collect())
     }
 
-    /// How many words went; the user's own stay.
-    pub fn drop_import(&self, batch: WordBatch) -> Result<u64, TypingError> {
+    /// How many words went, the user's own staying; undone by [undo_removal](Self::undo_removal).
+    pub fn drop_import(&self, batch: WordBatch) -> Result<WordsRemoved, TypingError> {
         let WordBatch { id, file, day, left } = batch;
-        self.changed(|t| t.purge_import(&BatchRow { id, file, day, left }))
+        self.changed(|t| t.remove_import(&BatchRow { id, file, day, left })).map(Into::into)
     }
 
     /// [bytes], a user's file, laid over [list].
@@ -490,27 +540,36 @@ impl Keyboard {
 }
 
 /// Reads the picked [path], named [name], through and writes [out] for [Keyboard::import_words]; throws Failed saying
-/// why not, as Android's page does.
+/// why not, as Android's page does; nil once cancelled.
 #[uniffi::export]
-pub fn prepare_words(path: String, name: String, out: String) -> Result<WordFile, TypingError> {
+pub fn prepare_words(
+    path: String,
+    name: String,
+    out: String,
+    work: Arc<ImportWork>,
+) -> Result<Option<WordFile>, TypingError> {
     let read = File::open(&path)
         .map_err(Refusal::Io)
-        .and_then(|mut f| word_files::prepare(&mut f, &name, Path::new(&out)))
-        .map_err(|r| failed(refusal(&r)))?;
-    Ok(match read {
+        .and_then(|mut f| word_files::prepare_told(&mut f, &name, Path::new(&out), &work.0));
+    let read = match read {
+        Err(Refusal::Cancelled) => return Ok(None),
+        read => read.map_err(|r| failed(refusal(&r)))?,
+    };
+    Ok(Some(match read {
         Prepared::Backup { made } => WordFile { words: None, unread: 0, made: made.map_or(0, |(at, _)| at) },
         Prepared::Words { words, detected } => WordFile {
             words: Some(words as u64),
             unread: detected.map_or(0, |d| u64::try_from(d.unread).unwrap_or(0)),
             made: 0,
         },
-    })
+    }))
 }
 
 fn refusal(r: &Refusal) -> String {
     let reason = match r {
         Refusal::Backup => return "不是本输入法的备份".into(),
         Refusal::Words => return "这个词库太大，用户词库放不下".into(),
+        Refusal::Cancelled => return "已取消".into(),
         Refusal::Io(e) => return format!("没能读出文件：{e}"),
         Refusal::Format(Reason::Encoding) => "文件不是 UTF-8 或 GBK 文本",
         Refusal::Format(Reason::Binary) => "这不是文本文件",
@@ -831,6 +890,28 @@ mod tests {
     fn opened(data: &Path, user: &Path) -> Result<Arc<Keyboard>, String> {
         let path = |p: &Path| p.to_string_lossy().into_owned();
         Keyboard::on_store(path(data), path(user), 0, 0, false, None).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn a_word_list_cancelled_before_it_is_begun_is_not_imported() {
+        let data = data("import-cancelled");
+        let user = data.join("user");
+        std::fs::create_dir_all(&user).unwrap();
+        let k = opened(&data, &user).unwrap();
+        let (list, out) = (data.join("a.txt"), data.join("a.lines"));
+        std::fs::write(&list, "莫猴饼\tmo hou bing\t10\n").unwrap();
+        let path = |p: &Path| p.to_string_lossy().into_owned();
+        let read = |work| prepare_words(path(&list), "a.txt".into(), path(&out), work);
+        let words = read(ImportWork::new()).unwrap().unwrap().words;
+        let work = ImportWork::new();
+        work.cancel();
+        assert!(read(work.clone()).unwrap().is_none());
+        let import = |work| k.import_words(path(&out), "a.txt".into(), words, work).unwrap();
+        assert!(matches!(import(work), WordsImported::Cancelled));
+        assert_eq!(k.import_batches().unwrap().len(), 0);
+        let work = ImportWork::new();
+        assert!(matches!(import(work.clone()), WordsImported::Words { imported: 1, .. }));
+        assert!(!work.cancel(), "in the record by now");
     }
 
     #[test]

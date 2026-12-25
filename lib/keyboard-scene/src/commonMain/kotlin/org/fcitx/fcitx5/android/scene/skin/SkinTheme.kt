@@ -49,6 +49,8 @@ class SkinTheme(
                     darkPicture = it.board?.let { b -> darkOf(b, mainBoard) }
                     it.board = null
                 }
+                // ⏎ is a function key to every skin's own app; to a theme `key.function` is not it, and `key` would be
+                it.keys["key.function"]?.let { function -> it.keys.getOrPut("key.enter") { function } }
             }
         }
         return looks to darkPicture
@@ -164,7 +166,7 @@ class SkinTheme(
     }
 
     private fun xml(name: String, variants: String, preview: String?, body: List<String>, minApp: String): String = buildString {
-        val author = clean(source.author).take(MAX_META)
+        val author = takeWhole(clean(source.author), MAX_META)
         appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
         appendLine("""<theme xmlns="${ThemeReader.NAMESPACE}" name="${escape(name)}" variants="$variants" version="4.0">""")
         append("  <meta")
@@ -406,7 +408,8 @@ class SkinTheme(
             val base = look.keys["key"]
             for (sel in firstKeys - look.keys.keys) {
                 if (base != null) {
-                    writeKey(sel, base, prefix, px, again = true, st = ::st)
+                    // one that shows an icon: the first's own, more to the point, would tint it
+                    writeKey(sel, base, prefix, px, again = true, st = ::st, icons = base.icons || ICON_KINDS.any(sel::startsWith))
                 } else {
                     st(sel, "fill" to "@key", "color" to "@keyText", "icon-color" to "@keyText")
                     st("$sel:pressed", "fill" to "@key", "overlay" to "@keyPressHighlight", "color" to "@keyText")
@@ -450,14 +453,17 @@ class SkinTheme(
      * (another kind's pressed face, more general or the first version's, never shows through). [again]: a second
      * version's, which sets its pressed colour too, whatever the first version's was.
      */
-    private fun writeKey(sel: String, k: SkinKey, prefix: String, px: Double, again: Boolean, st: (String, Array<out Pair<String, String?>>) -> Unit) {
+    private fun writeKey(
+        sel: String, k: SkinKey, prefix: String, px: Double, again: Boolean, st: (String, Array<out Pair<String, String?>>) -> Unit,
+        icons: Boolean = k.icons,
+    ) {
         val fill = k.fill?.let { fill(it, prefix, sel, "n", px) }
         // a face with its symbol in it: none of the app's on top
         val color = if (k.drawn) "transparent" else k.color?.let(::hex)
         st(
             sel,
             arrayOf(
-                "fill" to fill, "color" to color, "icon-color" to color?.takeIf { k.icons || k.drawn },
+                "fill" to fill, "color" to color, "icon-color" to color?.takeIf { icons || k.drawn },
                 "scale" to k.scale?.coerceIn(Values.MIN_SCALE.toInt(), Values.MAX_SCALE.toInt())?.let { "$it%" },
                 "weight" to k.weight?.takeIf { it in WEIGHTS }?.toString(),
             ),
@@ -472,7 +478,7 @@ class SkinTheme(
                 "fill" to (pressed ?: fill),
                 "overlay" to if (pressed != null) "transparent" else "@keyPressHighlight",
                 "color" to pressedText,
-                "icon-color" to (k.pressedIconColor?.let(::hex) ?: pressedText?.takeIf { k.icons || k.drawn }),
+                "icon-color" to (k.pressedIconColor?.let(::hex) ?: pressedText?.takeIf { icons || k.drawn }),
                 "press-scale" to k.pressScale?.coerceIn(Values.MIN_PRESS_SCALE.toInt(), Values.MAX_PRESS_SCALE.toInt())?.let { "$it%" },
                 "transition" to k.transitionMs?.coerceIn(0, Values.MAX_TRANSITION_MS)?.let { "${it}ms ease-out" },
                 "press-sink" to k.pressSink?.takeIf { it.isFinite() }?.coerceIn(0.0, Values.MAX_PRESS_SINK_DP)?.let { "${dp(it)}dp" },
@@ -608,8 +614,20 @@ class SkinTheme(
         fun themeName(s: String): String {
             var n = clean(s).replace('/', '-').replace('\\', '-').trimStart('.', ' ')
             while (VARIANT_SUFFIX.containsMatchIn(n)) n = n.replace(VARIANT_SUFFIX, "").trimEnd()
-            return n.take(ThemeReader.MAX_NAME).trim()
+            return takeWhole(n, ThemeReader.MAX_NAME).trim()
         }
+
+        internal fun toldApart(name: String): String = "${takeWhole(name, ThemeReader.MAX_NAME - APART.length).trim()}$APART"
+
+        internal fun header(name: String): String = """ name="${escape(name)}" variants="""
+
+        private const val APART = "（皮肤）"
+
+        // the first [max] UTF-16 units at most, a pair they would split left out: a half is written as `?`
+        private fun takeWhole(s: String, max: Int): String = s.take(if (s.length > max && s[max - 1].isHighSurrogate()) max - 1 else max)
+
+        // a kind of key a skin's first version may tint an icon of, not its letters nor a single one of them
+        private val ICON_KINDS = listOf("key.function", "key.enter", "key.space", "key[role=")
 
         fun hex(argb: Int): String {
             val a = argb ushr 24
@@ -670,4 +688,11 @@ class SkinConversion(
     val notes: Map<SkinNote, List<String>>,
     val layouts: Map<String, String> = emptyMap(),
     val themeXmlWithLayouts: String = themeXml,
-)
+) {
+    /** Named apart from a theme of the app's own of the same name: 「奶油（皮肤）」. */
+    fun toldApart(): SkinConversion {
+        val apart = SkinTheme.toldApart(name)
+        fun renamed(xml: String) = xml.replaceFirst(SkinTheme.header(name), SkinTheme.header(apart))
+        return SkinConversion(apart, renamed(themeXml), files, notes, layouts, renamed(themeXmlWithLayouts))
+    }
+}

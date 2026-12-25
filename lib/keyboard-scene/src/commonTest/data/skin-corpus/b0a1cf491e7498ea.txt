@@ -40,7 +40,7 @@ image	l-key-n.png	97	142	2097152	false	4863caaa7ff57ccd
 image	l-key-p.png	97	142	2097152	false	e27a3304659bc4e5
 image	l-key-function-n.png	97	142	2097152	false	40305a22f339f52d
 image	l-preview-n.png	146	176	2097152	false	8817c0de708ecfe5
-xml	3864
+xml	4123
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="春日" variants="dark" version="4.0">
   <meta author="测试" version="1" min-app="0.6.0" preview="preview.png"/>
@@ -83,6 +83,8 @@ xml	3864
   <style select="key:pressed" fill="image(l-key-p.png, 29 44 29 44, 2x)" overlay="transparent" color="#0d1b3e"/>
   <style select="key.function" fill="image(l-key-function-n.png, 29 44 29 44, 2x)" color="#b0c4ff" icon-color="#b0c4ff"/>
   <style select="key.function:pressed" fill="image(l-key-p.png, 29 44 29 44, 2x)" overlay="transparent" color="#0d1b3e" icon-color="#0d1b3e"/>
+  <style select="key.enter" fill="image(l-key-function-n.png, 29 44 29 44, 2x)" color="#b0c4ff" icon-color="#b0c4ff"/>
+  <style select="key.enter:pressed" fill="image(l-key-p.png, 29 44 29 44, 2x)" overlay="transparent" color="#0d1b3e" icon-color="#0d1b3e"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="candidate" color="@candidateText"/>
   <style select="candidate:first" color="@first"/>

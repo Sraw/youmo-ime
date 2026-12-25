@@ -27,8 +27,8 @@ class ThemeLayoutSwitchTest {
     // keyboard-scene's test data mint-k17: 17 groups of its own, pinyin's alone
     private val g17 = listOf("q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jkl", "z", "xc", "v", "bn", "m")
 
-    private fun made(pack: String, board: String, family: String, groups: List<String> = emptyList(), drawn: Boolean = true, tableExtras: Boolean = false) =
-        Made(pack, board, CustomChoice("t$pack-$board", "$pack · $board", family, board, groups, drawn, tableExtras))
+    private fun made(pack: String, board: String, family: String, groups: List<String> = emptyList(), drawn: Boolean = true, tableKeys: String = "") =
+        Made(pack, board, CustomChoice("t$pack-$board", "$pack · $board", family, board, groups, drawn, tableKeys))
 
     @Test
     fun `the board each input method shows is the one its choice stood for`() {
@@ -56,10 +56,10 @@ class ThemeLayoutSwitchTest {
         // 双拼 on 17 keys of other groups: not, drawn the app's 18 keys
         assertEquals(mapOf(PINYIN to k17.choice.id, ENGLISH to qwerty.choice.id), plan.slots)
         assertEquals(mapOf(k17 to listOf(PINYIN), qwerty to listOf(ENGLISH)), plan.uses)
-        // the tables on the full keyboard: not on letters without their extra keys
+        // the tables on the full keyboard: not on letters without their keys
         assertEquals(emptyList<String>(), plan.aside.map { it.board })
-        val withExtras = made("mint", "qwerty", "letters", tableExtras = true)
-        assertEquals(withExtras.choice.id, ThemeLayoutSwitch.plan(Chosen(), xiaohe, emptyMap(), "mint", null, listOf(withExtras)).slots[ImKeyboards.TABLE])
+        val withKeys = made("mint", "qwerty", "letters", tableKeys = "abcdefghijklmnopqrstuvwxyz;*")
+        assertEquals(withKeys.choice.id, ThemeLayoutSwitch.plan(Chosen(), xiaohe, emptyMap(), "mint", null, listOf(withKeys)).slots[ImKeyboards.TABLE])
     }
 
     @Test

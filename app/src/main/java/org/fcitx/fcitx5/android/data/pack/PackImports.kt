@@ -64,9 +64,21 @@ object PackImports {
     internal var importer: PackImporter =
         { resolver, uri, progress, replace -> PackStore.import(resolver, uri, progress, replace) }
 
-    /** False (nothing started) if an import is under way. */
+    /** A restore's files are being replaced, before the app starts again; on the main thread. */
+    internal var restoring = false
+
+    /** Why neither an import nor a restore can begin now. */
+    @StringRes
+    fun busy(): Int? = when {
+        runningNow.value != null -> R.string.pack_import_busy
+        // it ends in a restart, and an import with it
+        restoring -> R.string.backup_restoring
+        else -> null
+    }
+
+    /** False (nothing started) if [busy]. */
     fun start(context: Context, uris: List<Uri>): Boolean {
-        if (runningNow.value != null || uris.isEmpty()) return false
+        if (busy() != null || uris.isEmpty()) return false
         val resolver = context.applicationContext.contentResolver
         runningNow.value = Running("", 0)
         FcitxApplication.getInstance().coroutineScope.launch {
@@ -128,6 +140,7 @@ object PackImports {
         runningNow.value = null
         replaceQuestionNow.value = null
         done.value = null
+        restoring = false
     }
 
     fun seen() {
@@ -174,6 +187,13 @@ object PackImports {
         } else {
             context.getString(R.string.pack_replace_newer, installed.version, question.manifest.version)
         }
+    }
+
+    /** Why the keys type no Chinese, in a line of its own; null once the text pack is in. */
+    fun textNeeded(context: Context): String? = when (val status = PackStore.status(PackKind.TEXT)) {
+        is PackStatus.Ready -> null
+        PackStatus.Missing -> context.getString(R.string.pack_text_needed)
+        else -> context.getString(R.string.pack_text_status, describe(context, status))
     }
 
     fun describe(context: Context, status: PackStatus): String = when (status) {

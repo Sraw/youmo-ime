@@ -221,7 +221,8 @@ class SkinThemeFeaturesTest {
         val c = convertWith(source(two))
         assertContains(c.themeXml, """<icon name="enter" src="icon-enter.png"/>""")
         assertContains(c.themeXml, """<icon name="search" src="icon-search.png"/>""")
-        assertTrue(c.lines("key.enter").none { "icon-color" in it } && c.lines("key.enter:pressed").none { "icon-color" in it })
+        // the function keys' alone, for the app's own icons: none of the skin's icons'
+        assertEquals(1, c.lines("key.enter").count { "icon-color" in it })
         read(c)
         val one = look().apply {
             icon("enter", face(64, 64, 8, white), null)
@@ -229,7 +230,7 @@ class SkinThemeFeaturesTest {
         }
         val o = convertWith(source(one))
         assertContains(o.themeXml, """<icon name="search" src="icon-search.png" tint="true"/>""")
-        assertEquals(1, o.lines("key.enter").count { "icon-color" in it })
+        assertEquals(2, o.lines("key.enter").count { "icon-color" in it })
     }
 
     private fun bound(w: Int, h: Int): Long = SkinTheme.pngBound(w, h)

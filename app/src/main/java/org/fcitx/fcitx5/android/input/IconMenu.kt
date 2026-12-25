@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,8 @@ import android.widget.CheckedTextView
 import android.widget.FrameLayout
 import android.widget.ListPopupWindow
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnPreDraw
@@ -45,8 +48,13 @@ class IconMenu(private val anchor: View, private val rows: List<Row>, private va
                 dismiss()
                 onPick(position)
             }
-            setOnDismissListener { onDismiss(this) }
+            var letBack = {}
+            setOnDismissListener {
+                letBack()
+                onDismiss(this)
+            }
             show()
+            letBack = takeBack(anchor)
             // a window without the focus is not gone to by itself; nothing where no screen reader runs
             listView?.let { list ->
                 list.doOnPreDraw { list.getChildAt(0)?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
@@ -102,6 +110,18 @@ class IconMenu(private val anchor: View, private val rows: List<Row>, private va
         const val EDGE_DP = 32
         const val ICON_GAP_DP = 16
     }
+}
+
+/**
+ * Back closes the menu alone. From Android 16 the system puts the keyboard away itself, an app targeting 36, and the service
+ * hears no KEYCODE_BACK, which closes it before. Call what it returns once the menu goes.
+ */
+internal fun ListPopupWindow.takeBack(anchor: View): () -> Unit {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return {}
+    val dispatcher = anchor.findOnBackInvokedDispatcher() ?: return {}
+    val close = OnBackInvokedCallback { dismiss() }
+    dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, close)
+    return { dispatcher.unregisterOnBackInvokedCallback(close) }
 }
 
 /** The [IconMenu] a place has up, one at a time. */

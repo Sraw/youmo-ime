@@ -45,8 +45,8 @@ pub const SLOT_KINDS: [&str; 6] =
 pub const NEEDED_SLOTS: [&str; 5] =
     ["handwriting-pad", "nine-side", "handwriting-candidates", "symbol-categories", "symbol-grid"];
 pub const SCROLL_FAMILIES: [&str; 5] = ["letters", "grouped", "nine", "number", "wide"];
-pub const MAX_SCROLLS: usize = 2;
-pub const MAX_SHOW: i32 = 8;
+pub const MAX_SCROLLS: usize = 10;
+pub const MAX_SHOW: i32 = 20;
 pub const SCROLL_LOOK: &str = "function";
 pub const SCROLL_FACE: Face = Face::Keep;
 const ACTIONS: [&str; 5] = ["send", "long-press", "swipe-up", "swipe-down", "double-tap"];

@@ -117,6 +117,12 @@ private struct InputMethodSettings: View {
                        key: "EnglishAutoSpace", fallback: true)
                 Switch(title: "句首自动大写", note: "在句子开头自动打开 Shift（密码、网址、邮箱框除外）",
                        key: Shared.englishAutoCapsKey, fallback: true)
+                Section("词库") {
+                    NavigationLink { WordListView(source: .english) } label: {
+                        SettingLabel(title: WordSource.english.title, summary: "打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改，点一个能恢复自动改")
+                    }
+                    .accessibilityIdentifier("englishWords")
+                }
             default:
                 if let t = Self.tables[im] { table(t) }
             }

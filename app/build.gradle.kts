@@ -484,6 +484,37 @@ abstract class CargoNdkTask : DefaultTask() {
     }
 }
 
+// The licences of the crates in the engine's library, with their texts, as the licences page shows them (raw/rust_licenses.json)
+abstract class RustLicensesTask : DefaultTask() {
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @get:Input
+    abstract val cargo: Property<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val script: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val raw = outputDir.get().dir("raw").asFile
+        raw.mkdirs()
+        val cargo = cargo.get()
+        exec.exec {
+            commandLine("python3", script.get().asFile.path, "android", File(raw, "rust_licenses.json").path)
+            environment("CARGO", cargo)
+            File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
+        }
+    }
+}
+
 // Every ABI of the APK (or Play's AAB) has the engine's library and JNA's, without which no Chinese is typed, and every
 // library there loads on 16 KB pages. The ELF headers are read, not zipalign's: legacy packaging compresses the .so, which
 // `zipalign -P 16` skips.
@@ -694,7 +725,14 @@ run {
             outputDir.set(layout.buildDirectory.dir("rust/$buildType/jniLibs"))
         }
     }
+    val rustLicenses = tasks.register<RustLicensesTask>("rustLicenses") {
+        cargo.set(providers.gradleProperty("cargo").orElse("cargo"))
+        script.set(layout.projectDirectory.file("licenses/licenses.py"))
+        sources.from(script, fileTree("licenses/texts"), fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml") })
+        outputDir.set(layout.buildDirectory.dir("generated/rust-licenses"))
+    }
     androidComponents.onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(rustLicenses, RustLicensesTask::outputDir)
         cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val released = variant.buildType == "release" || variant.buildType == "play"

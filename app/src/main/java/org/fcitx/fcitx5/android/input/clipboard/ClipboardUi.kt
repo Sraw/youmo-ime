@@ -255,16 +255,26 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseK
     /** [searching]: the search over the lists, which clears nothing. */
     fun show(page: ClipboardPage, shows: ClipboardShows, searching: Boolean = false) {
         Timber.d("Switch clipboard to $page $shows")
-        val motion = motionSettings()
-        if (RustMotion.animates(motion))
-            TransitionManager.beginDelayedTransition(root, Fade().apply { duration = RustMotion.enter(Motion.Medium, motion) })
-        viewAnimator.displayedChild = when (shows) {
+        val child = when (shows) {
             ClipboardShows.List -> if (page == ClipboardPage.Recent) 0 else 1
             ClipboardShows.Empty -> if (page == ClipboardPage.Recent) 2 else 3
             ClipboardShows.EnableListening -> 4
         }
         // none to clear on the favourites': they go one by one
-        deleteAllButton.visibility = if (!searching && page == ClipboardPage.Recent && shows == ClipboardShows.List) View.VISIBLE else View.INVISIBLE
+        val clears = if (!searching && page == ClipboardPage.Recent && shows == ClipboardShows.List) View.VISIBLE else View.INVISIBLE
+        // told at each page a list reads
+        if (viewAnimator.displayedChild == child && deleteAllButton.visibility == clears) return
+        val motion = motionSettings()
+        if (RustMotion.animates(motion)) {
+            val fade = Fade().apply {
+                duration = RustMotion.enter(Motion.Medium, motion)
+                // a card recycled meanwhile would be faded out in the overlay, its parent then: added again by the list, a crash
+                for (list in listOf(recentList, favoritesList)) excludeChildren(list, true)
+            }
+            TransitionManager.beginDelayedTransition(root, fade)
+        }
+        viewAnimator.displayedChild = child
+        deleteAllButton.visibility = clears
     }
 
     private companion object {

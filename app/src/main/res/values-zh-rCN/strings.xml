@@ -304,11 +304,13 @@
     <string name="export_user_data_too_big">没有备份：内容超过 2 GB 或 5 万个文件</string>
     <string name="export_user_data_failed">没有备份成，再试一次</string>
     <string name="backup_lacks_too_big">%1$s：这一项太大，恢复时会跳过</string>
+    <string name="backup_lacks_learning_too_big">%1$s：太大，没有备份</string>
     <string name="backup_lacks_setting">恢复到 iPhone 或鸿蒙手机时没有这项设置：%1$s（取值太长或认不出）</string>
     <string name="backup_lacks_name">%1$s：名字不能用，或和另一个只差大小写，没有带上</string>
     <string name="backup_lacks_favorites">剪贴板收藏太多：较早的 %1$s 条没有带上</string>
     <string name="backup_not_checked">没能核对备份有没有写完整：在「从备份恢复」里选它，确认框里写着是 %1$s 做的备份，就是好的，看完点取消</string>
     <string name="backup_left_damaged">选的那个文件可能已经不完整，别当备份用</string>
+    <string name="export_left_damaged">没有写完，选的那个文件可能已经坏了</string>
     <string name="backup_lacks_favorites_unread">剪贴板收藏没有带上：现在读不了，重启手机后再备份一次</string>
     <string name="confirm_import_user_data">导入用户数据会覆盖设置、自定义短语、常用词、语音写法、快速输入和剪贴板的最近条目（剪贴板收藏和手机上的合并，手机上的收藏都留着），标点用自带的（备份里没有的，手机上的也删掉：0.5.1 以前的备份没有快速输入，自己加的条目会没了，关掉的自带表会重新打开；0.6.0 以前的备份没有常用词，0.7.0 以前的没有语音写法，手机上的会没了；备份里没有生僻字屏蔽的（0.6.1 以前的，或做备份时没开过它），恢复后它是关的），学到的和词库与手机上现有的合并；重启应用后生效。继续吗？</string>
     <string name="confirm_import_android_backup">这是幽默输入法 %1$s 在 %2$s 做的备份。恢复会覆盖设置、自定义短语、常用词、生僻字屏蔽、语音写法和快速输入，标点用自带的（备份里没有的配置，手机上的也删掉）；学到的词、导入的词库和剪贴板收藏与手机上现有的合并，剪贴板最近记录不动；同名的主题和布局换成备份里的。%3$s%4$s重启应用后生效。继续吗？</string>
@@ -523,6 +525,7 @@
     <string name="a11y_filter_tone_2">二声</string>
     <string name="a11y_filter_tone_3">三声</string>
     <string name="a11y_filter_tone_4">四声</string>
+    <string name="a11y_key_tone_5">轻声</string>
     <string name="a11y_filter_clear">清空声调和笔画</string>
     <string name="expanded_nothing_left">没有符合的候选</string>
     <string name="a11y_add_item">添加</string>
@@ -636,7 +639,7 @@
     <string name="learning_unpin">取消固定</string>
     <string name="learning_demote">往后排</string>
     <string name="learning_undemote">取消往后排</string>
-    <string name="learning_delete_phrase">从自定义词组中删除</string>
+    <string name="learning_delete_phrase">从自定义短语中删除</string>
     <string name="learning_no_predict">不再联想</string>
     <string name="learning_why">为什么排在这</string>
     <string name="learning_block_everywhere">以后打字、手写、语音、联想都不再出现「%1$s」。</string>
@@ -666,7 +669,7 @@
     <string name="learning_done_unpin">已取消固定「%1$s」</string>
     <string name="learning_done_demote">已把「%1$s」往后排</string>
     <string name="learning_done_undemote">已取消往后排「%1$s」</string>
-    <string name="learning_done_delete_phrase">已从自定义词组中删除「%1$s」</string>
+    <string name="learning_done_delete_phrase">已从自定义短语中删除「%1$s」</string>
     <string name="learning_done_no_predict">不再联想「%1$s」</string>
     <string name="learning_undo_gone">已经撤销不了了</string>
     <string name="learning_undo_failed">没撤销成：学到的词现在存不下</string>
@@ -801,7 +804,7 @@
     <string name="words_section_manage">词</string>
     <string name="words_section_files">文件</string>
     <string name="learning_backups">学习备份</string>
-    <string name="learning_backups_summary">从备份恢复，或另存一份</string>
+    <string name="learning_backups_summary">恢复学到的词，或另存一份</string>
     <string name="learning_auto_backup">自动备份</string>
     <string name="learning_auto_backup_summary">每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了</string>
     <string name="learning_voice_ask">改错后问要不要记住</string>
@@ -822,7 +825,7 @@
     <string name="engine_failed_to_load">输入引擎加载失败，现在打不了中文。请重新安装应用。</string>
     <string name="engine_pack_first">先导入文字包，词库才打得开：设置 → 资源包</string>
     <string name="engine_unavailable_here">输入引擎没能加载，这里现在用不了</string>
-    <string name="learning_restore">从备份恢复</string>
+    <string name="learning_restore">恢复学到的词</string>
     <string name="learning_restore_summary">本输入法的备份或导出的词表，和手机上现有的合并</string>
     <string name="learning_restore_confirm">把 %1$s 的备份（%2$s）和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。恢复前会先另存一份现在的，后悔了可以退回。</string>
     <string name="learning_restore_confirm_undated">把这份备份（%1$s）和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。恢复前会先另存一份现在的，后悔了可以退回。</string>
@@ -922,6 +925,7 @@
     <string name="scheme_import_title">导入这个方案？</string>
     <string name="scheme_import_failed">没有导入</string>
     <string name="scheme_save_failed">没能保存</string>
+    <string name="scheme_export_gone">这个方案已经不在了，没有存成文件</string>
     <string name="scheme_saved">已保存</string>
     <string name="scheme_same_as">和自带的%1$s一样</string>
     <string name="scheme_twin_same">已经有键位一样的「%1$s」。替换后它学到的顺序都在</string>
@@ -1006,6 +1010,7 @@
     <string name="im_shuangpin_keys18">双拼 · 18 键</string>
     <string name="im_shuangpin_nine">双拼 · 九键</string>
     <string name="popup_overrides_code_rejected">%1$s 是键盘内部用的按键码，不能设成按键字符。</string>
+    <string name="popup_overrides_too_long">每项最多 %1$d 个字，没有加上；长的请用滑动的文字。</string>
     <string name="t9_english_typing">九键英文打法</string>
     <string name="t9_english_typing_summary">预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框和终端里总是连按</string>
     <string name="t9_english_predictive">预测</string>
@@ -1120,6 +1125,8 @@
     <string name="engine_data_aux_hexing">鹤形辅助码表：小鹤音形（何海峰的方案，https://flypy.cc）的双形，qqj-jj/yehe 拆字。取自万象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「野鹤」一列，转成了 字=码 的格式；万象拼音按 CC BY 4.0 分发这个文件，码的原作者没有另外说明许可，作者要求就移除</string>
     <string name="engine_data_aux_huma">虎码首末辅助码表：虎码（https://www.tiger-code.com）首、末两个字根的码。取自万象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「虎码首末」一列，转成了 字=码 的格式；万象拼音按 CC BY 4.0 分发这个文件，码的原作者没有另外说明许可，作者要求就移除</string>
     <string name="engine_data_stroke_order">笔画输入、笔画筛选和字卡的笔顺（大陆规范笔顺）：最初取自 cnchar（theajack/cnchar），之后由本项目维护校正</string>
+    <string name="engine_data_icons">键盘图标：Material Icons</string>
+    <string name="license_website">打开网站</string>
     <string name="im_auto_select">打满码只有一个字时直接上屏</string>
     <string name="im_auto_select_summary">关掉后不自动上屏，等打下一码时再上屏</string>
     <string name="im_top_on_next">再按接不上的键时顶第一个上屏</string>
@@ -1237,6 +1244,7 @@
     <string name="long_press_none">长按这个键不弹出字符。</string>
     <string name="long_press_off">这个键的长按已关。添加字符就重新打开。</string>
     <string name="long_press_newer">长按字符是新版本的应用设置的：原样保留，这里不能改。</string>
+    <string name="swipes_newer">上下左右滑是新版本的应用设置的：原样保留，这里不能改。</string>
     <string name="scroll_list_remove">删除「%1$s」</string>
     <string name="scroll_list_removed">已删除「%1$s」</string>
     <string name="scroll_list_moved_to_front">已移到最前</string>
@@ -1409,6 +1417,7 @@
     <string name="engine_unloadable">输入法数据无法加载，请重新安装应用；如果是导入的码表，请重新导入。</string>
     <string name="config_unreadable">部分输入设置读取失败。这些设置原样保留：这次先按默认值打字，改动在重启手机前不会保存。</string>
     <string name="config_not_settled">输入设置暂时无法就位。这次打字可能用的是默认设置，改动在重启手机前不会保存。</string>
+    <string name="config_not_written">输入设置没存下，重启后会变回原来的。存储可能满了，腾出一些再改一次</string>
     <string name="theme_file_missing">你的某个主题缺了图片或字体文件（被删掉，或恢复的备份里没有），这个主题不再列出。重新导入它就能再用。</string>
     <string name="user_data_unreadable">部分你添加的内容（自定义短语、快速输入、主题）读取失败或无法就位。它们原样保留、不会被覆盖：这次暂时缺失或改用内置的。重启手机后再试。</string>
     <string name="user_data_not_settled">你添加的内容和设置这次无法就位，暂时不能修改、备份或恢复。重启手机后再试。</string>
@@ -1568,8 +1577,8 @@
     <string name="host_default_group">默认</string>
     <string name="host_half">（半角）</string>
     <string name="host_offer_forget">忘记词汇</string>
-    <string name="host_offer_pin">以自定义词组的方式置顶</string>
-    <string name="host_offer_delete_phrase">从自定义词组中删除</string>
+    <string name="host_offer_pin">以自定义短语的方式置顶</string>
+    <string name="host_offer_delete_phrase">从自定义短语中删除</string>
     <string name="host_offer_block">不再显示这个词</string>
     <string name="host_offer_demote">往后排</string>
     <string name="host_offer_undemote">取消往后排</string>
@@ -1579,7 +1588,7 @@
     <string name="host_tip_simplified">切换到简体中文: 已启用简体中文。</string>
     <string name="host_quick_phrase_aux">"快速输入: "</string>
     <string name="host_unicode_aux">Unicode：</string>
-    <string name="host_unicode_hint">(输入编码或者描述来搜索 Unicode 字符)</string>
+    <string name="host_unicode_hint">打英文名（arrow）或编码（2192）找字符</string>
     <string name="host_cjk_ideograph" formatted="false">中日韩统一表意文字-%X</string>
     <string name="host_hangul_syllable" formatted="false">韩文音节 %s</string>
     <string name="host_non_private_high_surrogate">&lt;非专用高半代理区></string>
@@ -1637,6 +1646,7 @@
     <string name="favorites_empty_long_press">在「最近」里长按一条，选「收藏」</string>
     <string name="favorites_empty_history_off">打开「记录剪贴板历史」，复制后在「最近」里长按收藏</string>
     <string name="favorites_empty_limit_zero">剪贴板历史上限是 0，复制的内容不会留下。调大上限后，在「最近」里长按收藏</string>
+    <string name="recent_empty_limit_zero">剪贴板历史上限是 0，复制的内容不会留下</string>
     <string name="delete_all_recent">要删除全部最近条目吗？收藏不受影响。</string>
     <string name="delete_all_recent_filtered">要删除全部最近条目吗？包括没显示出来的。收藏不受影响。</string>
     <string name="delete_all_recent_description">删除全部最近条目</string>
@@ -1994,6 +2004,7 @@
     <string name="pack_import_summary">选 .youmopack 文件，可以一次选多个</string>
     <string name="pack_importing">正在导入 %1$s… %2$d%%</string>
     <string name="pack_import_busy">正在导入，请稍候</string>
+    <string name="backup_restoring">正在恢复备份，请稍候</string>
     <string name="pack_import_results">导入</string>
     <string name="pack_imported">%1$s：已导入 v%2$d</string>
     <string name="pack_imported_older">%1$s：已用 v%2$d 替换了更新的 v%3$d</string>
@@ -2014,6 +2025,7 @@
     <string name="pack_unchanged_hint">原来的资源包没有变化。</string>
     <string name="pack_about">资源包和安装包放在同一个下载页，单独下载：文字包必须有，语音包可选。升级应用时资源包会保留；资源包有新版本时，发布说明会写明。</string>
     <string name="pack_text_needed">需要导入文字包才能打字</string>
+    <string name="pack_text_status">文字包：%1$s</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是给更新版应用的：请更新幽默输入法</string>
     <string name="pack_text_damaged">文字包已损坏，请重新导入</string>
@@ -2168,7 +2180,7 @@
     <string name="layout_import_refused">这个布局导入不了</string>
     <string name="layout_import_more">……还有 %1$d 条</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
-    <string name="layout_import_too_big">文件超过 64 KB，布局不会这么大</string>
+    <string name="layout_import_too_big">文件超过 128 KB，布局不会这么大</string>
     <string name="layout_import_not_text">这个文件不是布局（不是 UTF-8 文本）</string>
     <string name="layout_import_too_many">已经有 %1$d 个自己的布局，先删掉一个再导入</string>
     <string name="layout_import_commits">这个布局里有 %1$d 个键会直接打出写好的文字：%2$s</string>
@@ -2189,6 +2201,7 @@
     <string name="layout_quoted">「%1$s」</string>
     <string name="layout_not_deleted">%1$s 没有删掉</string>
     <string name="layout_info_unreadable">这个布局的文件读不出，只能删除。</string>
+    <string name="layout_info_unreadable_holds">这个布局的文件读不出，只能删除。它在的时候，别的布局里写的长按和滑动存不进 App 的设置；删掉它就能存。</string>
     <string name="delete_layout">删除布局</string>
     <string name="delete_layout_msg">删除「%1$s」吗？给它的键设的长按、上下滑留着，再导入同一个布局就回来。</string>
     <string name="layout_use">用在…</string>
@@ -2263,7 +2276,7 @@
     <string name="layout_finding_commits">%1$s 个键点按打出写死的文字</string>
     <string name="layout_finding_theme_blank">当前主题下这个键什么都不显示：%1$s</string>
     <string name="layout_finding_unnamed">键「%1$s」没有按键名（shortcut=）：在 App 里改不了它的长按、上下滑</string>
-    <string name="layout_finding_held">%1$s 是%2$s的键，这里写的长按、角标、滑动不起作用</string>
+    <string name="layout_finding_gestures">长按和滑动请在 App 里设：%1$s 个键上写的不起作用</string>
     <string name="layout_finding_held_letters">%1$s 是%2$s的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名</string>
     <string name="layout_finding_held_popups">这里写的 popups= 不起作用，跟%1$s一样</string>
     <string name="layout_board_emoji">表情</string>
@@ -2275,7 +2288,11 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用</string>
-    <string name="layout_finding_table_extras">缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用</string>
+    <string name="layout_finding_table_none">缺 %1$s 键，码表不能用；拼音、双拼、英文能用</string>
+    <string name="layout_finding_table_some">缺 %2$s 键，%1$s不能用，还用全键盘</string>
+    <string name="layout_use_tables_part">%1$s（%2$s，还用全键盘）</string>
+    <string name="layout_use_table_lacks">%1$s缺 %2$s</string>
+    <string name="layout_finding_row_wide">这一行的键加起来比整行宽，按比例压窄到放得下</string>
     <string name="layout_finding_full_lacks">数字键盘缺 %1$s：数字框里打不出来（比如金额的负号、小数点）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>
@@ -2323,6 +2340,7 @@
     <string name="guide_luan17_note">用它自己的 17 键键盘</string>
     <string name="guide_not_enabled">还没启用，现在还用不了</string>
     <string name="guide_not_selected">没选为默认，现在还用不了</string>
+    <string name="guide_no_text_pack">还没有导入文字包，导入后才能打中文</string>
     <string name="guide_page_of">第 %1$d 页，共 %2$d 页，%3$s</string>
     <string name="intro_never">以后不再显示</string>
     <string name="intro_version_new">%1$s 新功能</string>

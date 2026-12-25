@@ -5,7 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   BaseDictionary, baseDictionaries, BaseMade, baseOwed, BasePicked, deleteBase, importBase, makeBase, prepareBase, turnBase
 } from 'libyoumo_ohos.so';
-import { BASE_DIR, BASE_MADE, Listed, PickedForBase } from './BaseDictionaries';
+import { BASE_DIR, BASE_MADE, Listed, NotCompiled, PickedForBase, wholeImport } from './BaseDictionaries';
 import { OpenPack } from './Packs';
 import { SettingsStore, Writer } from './Settings';
 import { withPack } from './SystemPacks';
@@ -79,11 +79,9 @@ export class BaseShelf {
   import(lines: string, name: string, words: number): Promise<PickedForBase> {
     return inTurn(async () => {
       try {
-        const kept = await importBase(this.where(), lines, name, words);
-        if (kept.outcome === 'words') {
-          await this.compile();
-        }
-        return said(kept);
+        const dir = this.where();
+        return await wholeImport(async () => said(await importBase(dir, lines, name, words)), () => this.compile(),
+          () => deleteBase(dir, name));
       } finally {
         this.drop(lines);
       }
@@ -94,7 +92,7 @@ export class BaseShelf {
     return inTurn(async () => {
       const turned = await turnBase(this.where(), name, on);
       if (turned.outcome === 'words') {
-        await this.compile();
+        await this.compiled();
       }
       return said(turned);
     });
@@ -103,7 +101,7 @@ export class BaseShelf {
   delete(name: string): Promise<boolean> {
     return inTurn(async () => {
       const gone = await deleteBase(this.where(), name);
-      await this.compile();
+      await this.compiled();
       return gone;
     });
   }
@@ -125,6 +123,13 @@ export class BaseShelf {
   private compileOwed(unasked: boolean): Promise<boolean> {
     const dir = this.where();
     return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
+  }
+
+  // after a change that is on the disk whether or not this ends well
+  private compiled(): Promise<BaseMade> {
+    return this.compile().catch((e: Error): BaseMade => {
+      throw new NotCompiled(e.message);
+    });
   }
 
   private async compile(): Promise<BaseMade> {

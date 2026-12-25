@@ -13,7 +13,7 @@ import org.fcitx.fcitx5.android.engine.platform.jvm.replaceFile
  * Config files written off the host thread, merged: each file once with its latest text, soon after a state change
  * (native fcitx saved at `MainActivity.onStop`, and a process killed from the keyboard lost it). Not [writable]
  * (direct boot, or [ConfigHome.Problem.EXTERNAL_AWAY]) nothing is written; a [hold]ed file (one that could not be
- * read) is not either, so defaults never replace it.
+ * read) is not either, so defaults never replace it. One not on disk (full) waits for the next write or flush.
  */
 class ConfigWriter(
     val writable: Boolean,
@@ -74,9 +74,13 @@ class ConfigWriter(
             val waiting = lands[path]
             if (sink(path, text())) {
                 waiting?.forEach { it() }
-            } else if (waiting != null) {
-                // not on disk: a later write of it may land them
-                synchronized(this) { if (path !in held) landing.getOrPut(path) { mutableListOf() }.addAll(0, waiting) }
+            } else {
+                synchronized(this) {
+                    if (path in held) return@synchronized
+                    // a newer one asked for meanwhile stands
+                    pending.putIfAbsent(path, text)
+                    waiting?.let { landing.getOrPut(path) { mutableListOf() }.addAll(0, it) }
+                }
             }
         }
     }

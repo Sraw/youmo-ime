@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
@@ -37,7 +38,9 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
 
-    private val restore by lazy { LearningRestore(this, { viewModel.fcitx }) { refresh() } }
+    private val dialogs = PageDialogs(this)
+
+    private val restore by lazy { LearningRestore(this, dialogs, { viewModel.fcitx }) { refresh() } }
 
     private lateinit var restoreLauncher: ActivityResultLauncher<Array<String>>
     private lateinit var saveLauncher: ActivityResultLauncher<String>
@@ -62,7 +65,7 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
             restoreLauncher.launch(arrayOf("*/*"))
         }
         screen.addPreference(R.string.learning_save_copy, R.string.learning_save_copy_summary, key = SAVE_COPY_KEY) {
-            askSaveCopy(ctx, R.string.learning_save_copy, "youmo-learning", saveLauncher::launch)
+            askSaveCopy(restore, R.string.learning_save_copy, "youmo-learning", saveLauncher::launch)
         }
         revert = Preference(ctx).apply {
             key = REVERT_KEY
@@ -129,7 +132,7 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
         summary = getString(R.string.learning_backup_item_summary, restore.source(info.head, info.own), info.head.day)
         isIconSpaceReserved = false
         setOnPreferenceClickListener {
-            AlertDialog.Builder(context)
+            val dialog = AlertDialog.Builder(context)
                 .setTitle(title)
                 .setItems(arrayOf(getString(R.string.learning_backup_restore), getString(R.string.learning_backup_delete))) { _, which ->
                     if (which == 0) {
@@ -143,8 +146,14 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
                     }
                 }
                 .show()
+            dialogs.own(dialog)
             true
         }
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     private fun saveTo(uri: Uri) = restore.saveCopy(uri, R.string.learning_saved)
@@ -167,13 +176,7 @@ class LearningBackupsFragment : PaddingPreferenceFragment() {
         ).map { (title, key, summary) -> PageEntry(context.getString(title), SearchHighlight.PREF + key, summary = context.getString(summary)) }
 
         /** Asked first: anyone with the phone could take the file and what is typed often. */
-        fun askSaveCopy(
-            ctx: Context,
-            title: Int,
-            prefix: String,
-            save: (String) -> Unit,
-            confirm: (title: Int, message: Int, ok: () -> Unit) -> Unit = { t, m, ok -> LearningRestore.confirmDialog(ctx, t, ctx.getString(m), ok) },
-        ) = confirm(title, R.string.learning_save_copy_warning) {
+        internal fun askSaveCopy(restore: LearningRestore, title: Int, prefix: String, save: (String) -> Unit) = restore.confirm(title, R.string.learning_save_copy_warning) {
             save("$prefix-${SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())}${LearningFiles.BACKUP_EXTENSION}")
         }
     }

@@ -10,7 +10,7 @@ import { FxSettings, PET_SPOTS } from '../common/FxSettings';
 import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KeyFeedback } from './KeyFeedback';
-import { STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
+import { KeyboardStyle, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { drawnPart, drawnRegion, hitCell } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { Typing } from './Typing';
@@ -136,6 +136,10 @@ export class PetHost {
         const turn = ++this.turn;
         this.load(pet, turn).catch((e: Error) => hilog.error(DOMAIN, TAG, 'pet: %{public}s', e.message));
       }
+    }
+    // forgotten or restored in the app
+    if (fx.petSpots !== this.spots) {
+      this.place();
     }
     if (motion !== this.motion) {
       this.motion = motion;
@@ -325,12 +329,13 @@ export class PetHost {
 
   private spot(): PetSpot | undefined {
     this.spots = Typing.settingsNow().fx.petSpots;
-    return petSpotIn(this.spots, this.landscape, false) ?? undefined;
+    return petSpotIn(this.spots, this.landscape, STYLE.floating) ?? undefined;
   }
 
   // as 选键盘's picks, so a backup carries it as Android's pet_spots
   private save(spot: PetSpot | undefined): void {
-    this.spots = petSpotSet(this.spots, this.landscape, false, spot);
+    // the app's page may have changed the other shapes' since it was placed
+    this.spots = petSpotSet(Typing.settingsNow().fx.petSpots, this.landscape, STYLE.floating, spot);
     Typing.pickKeyboard([[PET_SPOTS, this.spots]], '没能记下宠物的位置');
     this.place();
   }
@@ -480,9 +485,15 @@ export class PetHost {
         if (to.tick) {
           this.buzz();
         }
+      } else {
+        this.waited();
       }
     } else if (type === TouchType.Up) {
       clearTimeout(this.holdTimer);
+      if (!this.lifted) {
+        pet.moved(x, y);
+        this.waited();
+      }
       const up = pet.up(now, x, y, this.double());
       if (up.act === 'double') {
         clearTimeout(this.waitTimer);
@@ -506,7 +517,12 @@ export class PetHost {
   // [due]: a timer can run 1 ms before the wall clock says so, which asked once would miss the long press
   private held(due: number): void {
     const pet = this.pet;
-    if (pet !== undefined && pet.held(Math.max(nowMs(), due))) {
+    if (pet === undefined) {
+      return;
+    }
+    const lifts = pet.held(Math.max(nowMs(), due));
+    this.waited();
+    if (lifts) {
       clearTimeout(this.waitTimer);
       this.buzz();
       this.lifted = true;
@@ -526,6 +542,11 @@ export class PetHost {
       const due = nowMs() + DOUBLE_TAP_MS;
       this.waitTimer = setTimeout(() => this.act(this.pet?.timeout(Math.max(nowMs(), due)) ?? 'none'), DOUBLE_TAP_MS);
     }
+  }
+
+  // a tap whose wait is over, once the touch after it is no second one: before what that touch does
+  private waited(): void {
+    this.act(this.pet?.timeout(nowMs()) ?? 'none');
   }
 
   // a key typed means no second tap is coming: the waiting one runs before it
@@ -575,7 +596,7 @@ export class PetHost {
 
   private saidNow(): string {
     const pet = this.pet;
-    const spot = pet?.spotNow(petSpotIn(this.spots, this.landscape, false));
+    const spot = pet?.spotNow(petSpotIn(this.spots, this.landscape, STYLE.floating));
     return spot === undefined || spot === null ? '' : placeSaid(spot);
   }
 }
@@ -590,6 +611,7 @@ export struct PetLayer {
   @Param lift: number = 0;
   @Local pet: PetHost = PET;
   @Local room: PanelRoom = PANEL_ROOM;
+  @Local style: KeyboardStyle = STYLE;
   private settling: number = -1;
   private highPx: number = 0;
 
@@ -627,6 +649,12 @@ export struct PetLayer {
   @Monitor('lift')
   lifted(): void {
     this.pet.lift = this.lift;
+    this.pet.place();
+  }
+
+  // docked and floating each keep a place of their own, though the panel may stay the same size
+  @Monitor('style.floating')
+  floated(): void {
     this.pet.place();
   }
 

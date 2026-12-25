@@ -465,10 +465,11 @@ class LayoutListFragment : Fragment() {
                 .owned()
             return
         }
+        val rows = slots.map { rowName(ctx, it, layout) }
         val checked = BooleanArray(slots.size) { !ask && slots[it] in on }
         AlertDialog.Builder(ctx)
             .setTitle(if (ask) ctx.getString(R.string.layout_use_now_many) else ctx.getString(R.string.layout_use_title, layout.name))
-            .setMultiChoiceItems(names.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setMultiChoiceItems(rows.toTypedArray(), checked) { _, i, on -> checked[i] = on }
             .setPositiveButton(android.R.string.ok) { _, _ -> done(slots.filterIndexed { i, _ -> checked[i] }) }
             .setNegativeButton(if (ask) R.string.layout_use_no else android.R.string.cancel, null)
             .show()
@@ -476,15 +477,19 @@ class LayoutListFragment : Fragment() {
             .apply { sayTableRefused(listView, layout) }
     }
 
+    private fun rowName(ctx: Context, slot: String, layout: CustomChoice): String =
+        if (slot == ImKeyboards.TABLE) LayoutTexts.tablesName(ctx, imName(ctx, slot), layout) else imName(ctx, slot)
+
     private fun sayTableRefused(list: ListView, layout: CustomChoice) {
-        if (ImKeyboards.tableRefused(layout)) list.addFooterView(refusedRow(list), null, false)
+        val lacks = ImKeyboards.tableLacks(ImKeyboards.imOf(ImKeyboards.TABLE), layout)
+        if (lacks.isNotEmpty()) list.addFooterView(refusedRow(list, lacks), null, false)
     }
 
     // a row that cannot be ticked, with why
-    private fun refusedRow(list: ListView): View =
+    private fun refusedRow(list: ListView, lacks: String): View =
         (layoutInflater.inflate(android.R.layout.simple_list_item_multiple_choice, list, false) as TextView).apply {
             val ctx = list.context
-            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, ImKeyboards.TABLE), ctx.getString(R.string.layout_finding_table_extras))
+            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, ImKeyboards.TABLE), LayoutTexts.tableNone(ctx, lacks))
             isEnabled = false
         }
 
@@ -500,7 +505,7 @@ class LayoutListFragment : Fragment() {
             .setTitle(card.name)
             .setItems(items) { _, i ->
                 when (items[i]) {
-                    ctx.getString(R.string.theme_info) -> info(card, entry)
+                    ctx.getString(R.string.theme_info) -> info(entry, card)
                     ctx.getString(R.string.export) -> {
                         beingExported = entry.id
                         exportLauncher.launch(CustomLayoutFiles.exportName(entry.name))
@@ -511,11 +516,13 @@ class LayoutListFragment : Fragment() {
             .owned()
     }
 
-    private fun info(card: Item.Card, entry: CustomLayouts.Entry) {
+    @VisibleForTesting
+    internal fun info(entry: CustomLayouts.Entry, card: Item.Card? = null) {
         val ctx = requireContext()
         val layout = entry.layout
         if (layout == null) {
-            dialog(ctx, entry.id, ctx.getString(R.string.layout_info_unreadable), null).setPositiveButton(android.R.string.ok, null).owned()
+            val holds = AppPrefs.getInstance().unmovedGestures() != null && CustomLayouts.holdsBack(entry.file)
+            dialog(ctx, entry.id, ctx.getString(if (holds) R.string.layout_info_unreadable_holds else R.string.layout_info_unreadable), null).setPositiveButton(android.R.string.ok, null).owned()
             return
         }
         lifecycleScope.withLoadingDialog(ctx) {
@@ -525,11 +532,12 @@ class LayoutListFragment : Fragment() {
                     runCatching { LayoutCheck.check(text, CustomLayouts.sources, LayoutImport.appVersion(null), strict = false) }.getOrNull()
                 }
             }
-            dialog(ctx, entry.name, LayoutTexts.info(ctx, layout, report), card.scene).setPositiveButton(android.R.string.ok, null).owned()
+            dialog(ctx, entry.name, LayoutTexts.info(ctx, layout, report), card?.scene).setPositiveButton(android.R.string.ok, null).owned()
         }
     }
 
-    private fun delete(entry: CustomLayouts.Entry) = lifecycleScope.launch {
+    @VisibleForTesting
+    internal fun delete(entry: CustomLayouts.Entry) = lifecycleScope.launch {
         val ctx = requireContext()
         val prefs = AppPrefs.getInstance().keyboard
         val scheme = EngineState.shuangpinScheme
@@ -564,6 +572,8 @@ class LayoutListFragment : Fragment() {
                         }
                         PanelLayouts.usedBy(prefs.panelLayouts(), entry.id).forEach { prefs.panelLayout(it).setValue("") }
                         prefs.setOfferedLayouts(prefs.offeredLayouts().withoutAnywhere(entry.id))
+                        // one not read may have held the others' gestures back
+                        withContext(Dispatchers.IO) { AppPrefs.getInstance().moveLayoutGestures() }
                     }
                     (parentFragment as? ThemeFragment)?.previewLayout(null)
                     reload()

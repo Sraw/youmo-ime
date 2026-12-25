@@ -107,3 +107,21 @@ fn twenty_thousand_words_are_listed_at_once() {
     let listed = rows.listed(Ask { query: "yier", recent_first: true, unused_only: true });
     println!("made in {made:?}, {} listed in {:?}", listed.places.len(), at.elapsed() - made);
 }
+
+#[test]
+fn english_words_say_whether_they_are_corrected_and_are_neither_dated_nor_edited() {
+    let word = |text: &str, count, never_corrected| EnglishRow {
+        text: text.into(),
+        count,
+        never_corrected,
+        added: never_corrected,
+    };
+    let rows = WordRows::english(vec![word("don't", 3.0, false), word("youmo", 0.0, true), word("dot", 0.2, false)]);
+    let said: Vec<_> = (0..3).map(|p| rows.detail(p, &[])).collect();
+    assert_eq!(said, ["打过 3 次", "不再自动改", "打过 1 次"]);
+    assert_eq!((0..3).map(|p| rows.never_corrected(p)).collect::<Vec<_>>(), [false, true, false]);
+    assert!((0..3).all(|p| !rows.editable(p)));
+    assert_eq!(texts(&rows, Ask { query: "DO", recent_first: true, unused_only: true }), ["don't", "dot"]);
+    assert_eq!(rows.listed(ALL).said, "共 3 个");
+    assert_eq!(WordRows::english(vec![]).listed(ALL).said, "还没有词");
+}

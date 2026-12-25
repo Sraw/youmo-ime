@@ -855,7 +855,7 @@ export class Engine {
   putWord(text: string, pinyin: string, block: boolean): WordPutting;
   /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. */
   removeWords(kind: string, words: UserWord[]): WordsRemoved;
-  /** The words undo (WordsRemoved's) removed, back as they were: 'done', 'gone' (an hour on, or cleared) or 'failed'. */
+  /** The words undo (WordsRemoved's) removed, back as they were: 'done', 'gone' (an hour on, or cleared), 'failed' or 'full'. */
   undoRemoval(undo: string): string;
   /** 编辑: word, listed of kind, made the added word text pinyin; the old one as it was unless 'put'. */
   editWord(kind: string, word: UserWord, text: string, pinyin: string): WordPutting;
@@ -1142,10 +1142,12 @@ export interface PickedFile {
  *  there is nothing at out. fd stays open until it settles, the caller's to close. */
 export function prepareImport(fd: number, name: string, out: string): Promise<PickedFile>;
 
-/** outcome: imported, cancelled or refused (said: why, for the user). */
+/** outcome: imported, cancelled or refused (said: why, for the user); newer: the version of the newer pack it took the place
+ *  of, 0 for none. */
 export interface PackImported {
   outcome: string;
   version: number;
+  newer: number;
   said: string;
 }
 
@@ -1161,6 +1163,20 @@ export class PackImport {
   progress(): number;
   cancel(): void;
 }
+
+/** The newer text pack in the data group's dir the one in fd (the caller's to close) would replace, to be asked about before
+ *  its import: the version there, then fd's; empty for nothing to ask, or one the import refuses. own as run's. */
+export function packReplacing(fd: number, dir: string, own: number): number[];
+
+/** Which pack fd (the caller's to close) has, by its signed manifest: 'text', 'voice', or '' for no pack of ours. */
+export function packKind(fd: number, root: string): string;
+
+/** Both packs in the data group's dir read through off this thread where that is due, once after an import, then every 30
+ *  days while charging: whether either turned out damaged, which its state says from then on. */
+export function verifyPacks(dir: string, charging: boolean): Promise<boolean>;
+
+/** Whether verifyPacks found the text pack at path damaged. */
+export function packDamaged(path: string): boolean;
 
 /** gate: empty for a pack this build opens, else unsigned, needsUpdate, needsNewerApp (version: the one the gate names),
  *  damaged or later (it does not read now), and said why. standing: an imported one's beside the app's own, newer (used),
@@ -2073,6 +2089,8 @@ export interface UserLayout {
   description?: string | null;
   cells: LayoutCell[];
   uses: LayoutUse[];
+  /** The 码表 with every key of theirs on it. */
+  tables: string[];
   /** The app's keyboard it is typed as. */
   typedAs: string;
   /** Its letters' groups where they are no keyboard's of the app's. */
@@ -2088,16 +2106,22 @@ export interface LayoutReport {
   actions: LayoutAction[];
 }
 
-/** What a key (its label, else its id) does that its base's of its id does not; gesture send, swipe-up, swipe-down, long-press,
- *  double-tap, item (of a long press's list) or menu. */
+/** What a key (its label, else its id) does tapped that its base's of its id does not. */
 export interface LayoutAction {
   key: string;
-  gesture: string;
   action: string;
 }
 
 /** The app's board id as its file's text, null for none. */
 export function builtInLayout(id: string): string | null;
+/** key_lists and key_swipes as they are to be stored. */
+export interface LayoutGestures {
+  lists: string;
+  swipes: string;
+}
+/** key_lists (lists, '' where not stored) and key_swipes with what 0.8.0 took from the user's layouts in home moved in,
+ *  those of used first; null where there is nothing to store. */
+export function layoutGestures(home: string, used: string[], lists: string, swipes: string): LayoutGestures | null;
 /** The layout of the user's file's text; null where it does not read. */
 export function readLayout(text: string): UserLayout | null;
 /** text checked off the calling thread, every scene of it built: as an import (strict), or as one already taken. theme a
@@ -2776,6 +2800,27 @@ export function functionLongPress(id: string): string;
 /** 性能档位 自动: 'LOW', 'MEDIUM' or 'HIGH', as Android's DeviceProfile decides from the CPU's facts (read once). */
 export function autoModelLevel(): string;
 
+/** 本机处理器: 「中档 · 8 核（4 大）· 有 dotprod · 内核 SDOT」, as Android's. */
+export function deviceSummary(): string;
+
+/** Whether the data of releases, their tags, is over half a year old at now; builtAt, the commit's time, stands in where no
+ *  tag has a day. Epoch ms. */
+export function dataStale(releases: string[], builtAt: number, now: number): boolean;
+
+/** The log the user can share, kept in the data group's dir from now on, a file for each process: what happened, when, and
+ *  numbers, never text of the user's. verbose: the debug lines too. Called again where that changed. */
+export function journalOpen(dir: string, keyboard: boolean, verbose: boolean): void;
+
+/** A line: event a fixed name, never anything typed, a word or a clip; numbers sizes, counts, codes and versions alone. */
+export function journalNote(event: string, numbers: string): void;
+
+/** Both processes' lines, oldest first. */
+export function journalRead(dir: string): string;
+export function journalClear(dir: string): void;
+
+/** The engine's panics on this phone so far, both processes' together, since the log was last cleared. */
+export function enginePanics(dir: string): number;
+
 /** A toggle the input method offers now, by its bar key. */
 export interface BarToggle {
   key: string;
@@ -3036,9 +3081,10 @@ export interface SwipeEditorState {
   max: number;
 }
 
-/** code: the key code refused, nothing added; full: some did not fit. */
+/** code: the key code refused, long: the item over 16 characters, nothing added for either; full: some did not fit. */
 export interface SwipeAdded {
   code: string;
+  long: string;
   full: boolean;
 }
 
@@ -3082,6 +3128,8 @@ export class SwipePageDoor {
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
   listsNewer(): boolean;
+  /** The swipes are a later version's: kept, not changed. */
+  swipesNewer(): boolean;
   openKey(slotKey: string, longPress: string, board: string): SwipeKeyOpen;
   openScroll(id: string): boolean;
   closeEditor(): void;
@@ -3683,8 +3731,9 @@ export function voiceRestOf(text: string, shown: string): string;
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 
-/** Whether the pack in fd is a voice pack; fd the caller's to close. */
-export function voiceIsPack(fd: number, root: string): boolean;
+/** 「估计：…」: whether the enhanced pack under root writes while one speaks here, by device's calibration kept at the path
+ *  calibration; empty for another pack, or before a talk taught it. */
+export function voiceEstimate(root: string, calibration: string, device: string): string;
 
 /** The generations an import replaced, once no keyboard is to open them again. */
 export function voiceSweep(root: string): void;
@@ -3844,8 +3893,8 @@ export class VoiceProbe {
 /** One keyboard's voice input, every call on the engine's thread. */
 export class Voice {
   /** silero: the HAP's VAD model; notice: turn may have something, on this thread; Fun-ASR's calibration kept at the
-   *  path calibration for device. */
-  constructor(silero: ArrayBuffer, notice: () => void, calibration?: string, device?: string);
+   *  path calibration for device, taken over from the path before, an earlier version's place. */
+  constructor(silero: ArrayBuffer, notice: () => void, calibration?: string, device?: string, before?: string);
   /** A talk with the pack under root, the microphone the caller's to open; false: no voice pack. composes: the field
    *  takes a preview. */
   begin(engine: Engine | null, root: string, field: VoiceField, composes: boolean, talk: VoiceTalk): boolean;

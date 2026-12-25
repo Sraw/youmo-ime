@@ -22,6 +22,7 @@ import { ChosenLayouts } from '../common/Layouts';
 import { CANDIDATE_READING, nameOf, optionIn, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
 import { schemeRead } from '../common/Schemes';
+import { keepLayoutGestures } from '../common/LayoutGestures';
 import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
@@ -233,6 +234,7 @@ struct KeySwipesPage {
     if (this.store === undefined || this.mode !== 'page') {
       return;
     }
+    keepLayoutGestures(this.store);
     this.s = this.store.read();
     if (!this.s.appOk || this.s.keySwipesUnread) {
       return;
@@ -455,7 +457,7 @@ struct KeySwipesPage {
     this.s.methods.forEach((im: string) => {
       const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, this.s.scheme,
         false);
-      const own = chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '');
+      const own = chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '', im);
       const board = own !== undefined ? `layout:${own.id}` : SHOWN_BOARDS[letters] ?? 'qwerty';
       const tab = this.layoutTabs.find((l: SwipeLayoutTab) => `layout:${l.id}` === board);
       // roots fill only the full keyboard's letters

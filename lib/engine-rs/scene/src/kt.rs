@@ -6,14 +6,15 @@ pub fn len16(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
 }
 
-/// `String.take(n)`: the first [n] UTF-16 units, a pair split in half kept whole (Rust has no lone surrogate).
+/// The first [n] UTF-16 units at most, a pair they would split left out: past [n] a reader held to it refuses it, and a
+/// half is no character. `String.take(n)` where none is split.
 pub fn take16(s: &str, n: usize) -> &str {
     let mut units = 0;
     for (i, c) in s.char_indices() {
-        if units >= n {
+        units += c.len_utf16();
+        if units > n {
             return &s[..i];
         }
-        units += c.len_utf16();
     }
     s
 }

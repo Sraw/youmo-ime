@@ -1388,9 +1388,14 @@ impl Typist {
     }
 
     /// 撤销 of the removal that gave [undo], by this engine or one before it, whatever was learned since: the words with
-    /// their uses, days and places as they were. [TakenBack::Gone] once cleared, or where they are there again.
+    /// their uses, days and places as they were. [TakenBack::Gone] once cleared, or where they are there again;
+    /// [TakenBack::Full] for a batch that no longer fits in [MAX_WORDS](crate::word_files::MAX_WORDS).
     pub fn undo_removal(&self, undo: &str) -> Result<TakenBack, String> {
-        self.engine.put_back(&self.time(), undo).map_err(|e| describe(&e))
+        self.undo_removal_within(undo, crate::word_files::MAX_WORDS)
+    }
+
+    pub(crate) fn undo_removal_within(&self, undo: &str, most: usize) -> Result<TakenBack, String> {
+        self.engine.put_back(&self.time(), undo, most).map_err(|e| describe(&e))
     }
 
     /// 编辑: [old], listed under [kind], made the added word [text] [pinyin] (blank: the word's own). One that does not
@@ -1733,6 +1738,13 @@ impl ItemRow {
             old: kinds::is_zhuyin(&code.kind) && code.keys.iter().any(|&c| ZhuyinKeys::tone_of(c) > 0),
             ..row
         }
+    }
+
+    /// The input method whose table it is under, by name; none for one under no table.
+    pub fn table_name(&self) -> Option<&str> {
+        let table = lossy(&kinds::table_of(&u16s(&self.kind)));
+        let named = || crate::menu::TABLES.iter().find(|t| t.0 == table).map(|t| t.1);
+        (self.form == "table").then(named).flatten()
     }
 
     fn same(&self, i: &RsListedItem) -> bool {

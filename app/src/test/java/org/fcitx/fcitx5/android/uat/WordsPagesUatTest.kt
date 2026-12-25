@@ -17,6 +17,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import androidx.preference.TwoStatePreference
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -34,6 +35,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.shuangpinKeys
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
 import org.fcitx.fcitx5.android.ui.main.settings.PinyinCustomPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.UserWordsFragment
@@ -554,6 +556,24 @@ class WordsPagesUatTest : SettingsPageUat() {
             val saved = phrasesSaved()
             assertEquals(max + 1, saved.size)
             assertTrue("zz,1=乙乙" in saved)
+        } finally {
+            CustomPhraseManager.save(emptyList())
+        }
+    }
+
+    // one turned off and then edited stays off, and no row is dragged: 候选位置 orders them
+    @Test
+    @Uat("WD-136")
+    fun aCustomPhraseTurnedOffStaysOffWhenEdited() {
+        val off = PinyinCustomPhrase("dz", 1, "北京市").copyEnabled(false)
+        CustomPhraseManager.save(listOf(off))
+        try {
+            tapPhrase("北京市")
+            phraseDialog(null, null, "上海市")
+            assertFalse(KeyboardHarness.all(activity.window.decorView).filterIsInstance<RecyclerView>().map { it.adapter }.filterIsInstance<DynamicListAdapter<*>>().single().enableOrder)
+            open(SettingsRoute.About)
+            until("saved") { "reloadEngine()" in api.calls }
+            assertEquals(listOf(PinyinCustomPhrase("dz", 1, "上海市").copyEnabled(false)), CustomPhraseManager.load().toList())
         } finally {
             CustomPhraseManager.save(emptyList())
         }

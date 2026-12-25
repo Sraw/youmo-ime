@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A word page's list (手动添加的词, 自动学到的词, 屏蔽的词) as Android's `UserWordListFragment` shows it: what is
+//! A word page's list (手动添加的词, 自动学到的词, 屏蔽的词, 英文词库) as Android's `UserWordListFragment` shows it: what is
 //! listed in what order, what each row says and the line over them. A page holds [WordRows] and draws by place.
 
+use crate::english_words::EnglishRow;
 use crate::menu::TABLES;
 use crate::typist::{CutShort, WordKind, WordRow};
 use std::collections::{HashMap, HashSet};
@@ -13,7 +14,7 @@ use youmo_engine::learn::control::lexicon_view::UNUSED_DAYS;
 // what a row does not know of its word's uses
 const UNKNOWN: i32 = i32::MIN;
 
-/// What the page asks for: what is typed in its search field, and its two checks (blocked words have neither).
+/// What the page asks for: what is typed in its search field, and its two checks (blocked and English words have neither).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Ask<'a> {
     pub query: &'a str,
@@ -37,6 +38,8 @@ pub struct WordRows {
     recent: Vec<u32>,
     // a word's lines of the tables that cannot type it
     cut_short: HashMap<String, String>,
+    // 英文词库's alone: by place, whether the word is never corrected
+    english: Option<Vec<bool>>,
 }
 
 impl WordRows {
@@ -44,7 +47,27 @@ impl WordRows {
         let keys = rows.iter().map(|w| (search_key(&w.text), search_key(&w.pinyin))).collect();
         let mut recent: Vec<u32> = (0..rows.len() as u32).collect();
         recent.sort_by_key(|&i| std::cmp::Reverse(rows[i as usize].order));
-        WordRows { kind, rows, keys, recent, cut_short: HashMap::new() }
+        WordRows { kind, rows, keys, recent, cut_short: HashMap::new(), english: None }
+    }
+
+    pub fn english(rows: Vec<EnglishRow>) -> WordRows {
+        let never = rows.iter().map(|w| w.never_corrected).collect();
+        let row = |w: EnglishRow| WordRow {
+            text: w.text,
+            pinyin: String::new(),
+            count: w.count,
+            last_used: UNKNOWN,
+            idle: UNKNOWN,
+            order: 0,
+            table: String::new(),
+        };
+        let rows = WordRows::new(WordKind::Learned, rows.into_iter().map(row).collect());
+        WordRows { english: Some(never), ..rows }
+    }
+
+    /// Whether 恢复自动改 is offered for the word at [place].
+    pub fn never_corrected(&self, place: u32) -> bool {
+        self.english.as_ref().and_then(|e| e.get(place as usize)).is_some_and(|&n| n)
     }
 
     pub fn kind(&self) -> WordKind {
@@ -72,7 +95,7 @@ impl WordRows {
 
     /// Android's `searchWords` over `LexiconView.arrange`.
     pub fn listed(&self, ask: Ask) -> Listing {
-        let dated = self.kind != WordKind::Blocked;
+        let dated = self.kind != WordKind::Blocked && self.english.is_none();
         let shown = |&i: &u32| !(dated && ask.unused_only) || unused(&self.rows[i as usize]);
         let mut words: Vec<u32> = if dated && ask.recent_first {
             self.recent.iter().copied().filter(shown).collect()
@@ -100,7 +123,7 @@ impl WordRows {
     /// (those 生僻字屏蔽 holds back, not asked for a blocked word).
     pub fn detail(&self, place: u32, held: &[String]) -> String {
         let Some(w) = self.row(place) else { return String::new() };
-        let mut lines = vec![self.uses(w)];
+        let mut lines = vec![if self.english.is_some() { self.corrected(place, w) } else { self.uses(w) }];
         lines.extend(self.cut_short.get(&w.text).cloned());
         if !held.is_empty() {
             lines.push(format!("含屏蔽的字：{}", held.join("、")));
@@ -108,12 +131,17 @@ impl WordRows {
         lines.join("\n")
     }
 
+    // whether it is still corrected first: an added word may never have been typed
+    fn corrected(&self, place: u32, w: &WordRow) -> String {
+        if self.never_corrected(place) { "不再自动改".into() } else { format!("打过 {} 次", times(w)) }
+    }
+
     fn uses(&self, w: &WordRow) -> String {
         let said = if !w.table.is_empty() {
             let name = TABLES.iter().find(|t| t.0 == w.table).map_or(w.table.as_str(), |t| t.1);
             format!("{name} · {}", w.pinyin)
         } else if self.kind == WordKind::Learned {
-            format!("{} · 打过 {} 次", w.pinyin, w.count.round().max(1.0) as i64)
+            format!("{} · 打过 {} 次", w.pinyin, times(w))
         } else if self.kind == WordKind::Blocked && w.pinyin.is_empty() {
             let any_case = w.text == w.text.to_lowercase();
             (if any_case {
@@ -129,9 +157,9 @@ impl WordRows {
         if w.last_used == UNKNOWN { said } else { format!("{said} · 最近用于 {}", day(w.last_used)) }
     }
 
-    /// Whether 编辑 is offered: not for a blocked word, nor a table's own, under the code its rules give it.
+    /// Whether 编辑 is offered: not for a blocked word, nor a table's own, under the code its rules give it, nor English.
     pub fn editable(&self, place: u32) -> bool {
-        self.kind != WordKind::Blocked && self.row(place).is_some_and(|w| w.table.is_empty())
+        self.english.is_none() && self.kind != WordKind::Blocked && self.row(place).is_some_and(|w| w.table.is_empty())
     }
 
     /// [found]: each word's input methods that commit another before its code ends ([crate::typist::Typist::same_codes]).
@@ -145,6 +173,10 @@ impl WordRows {
             .map(|(text, by)| (text, by.into_iter().map(line).collect::<Vec<_>>().join("\n")))
             .collect();
     }
+}
+
+fn times(w: &WordRow) -> i64 {
+    w.count.round().max(1.0) as i64
 }
 
 fn unused(w: &WordRow) -> bool {

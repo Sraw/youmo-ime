@@ -25,7 +25,7 @@ private fun Packed.scheme(scheme: ShuangpinScheme) = text(scheme.name)
 internal fun Packed.custom(custom: CustomChoice?) {
     text(custom?.id)
     if (custom == null) return
-    text(custom.family).text(custom.basedOn).texts(custom.groups).flag(custom.drawn).flag(custom.tableExtras).text(custom.stamp).texts(custom.pads)
+    text(custom.family).text(custom.basedOn).texts(custom.groups).flag(custom.drawn).text(custom.tableKeys).text(custom.stamp).texts(custom.pads)
 }
 
 private fun Packed.customs(customs: Collection<CustomChoice>) {

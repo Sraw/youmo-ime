@@ -209,8 +209,12 @@ class VoiceAskUatTest : VoiceTapUat() {
         assertRows(
             "said, with nothing to tap" to { assertEquals(listOf(string(R.string.voice_ask_hint)), h.noticeTexts()) },
             "not counted as asked" to { assertEquals(0 to 0, counts()) },
+            "still there to be read after what a notice has" to {
+                h.advance(5000)
+                assertEquals(listOf(string(R.string.voice_ask_hint)), h.noticeTexts())
+            },
             "not again" to {
-                h.advance(3000)
+                h.advance(4000)
                 h.api.voiceAsk = hint
                 typed("婧")
                 assertEquals(emptyList<String>(), h.noticeTexts())

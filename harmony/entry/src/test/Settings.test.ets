@@ -1,6 +1,6 @@
 import {
   ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
-  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, removed, storedAs, STROKE_ORDER,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, ENGLISH_SUGGEST, methodsOf, movedTo, movedUp, putBack, optionIn, removed, storedAs, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -196,15 +196,23 @@ function unseen(): SeenFiles {
 export default function settingsTest() {
   describe('Settings', () => {
     it('the_bars_word_hint_and_habits_are_the_keyboards_picks_over_the_apps', 0, () => {
-      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING)]));
-      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true]]);
+      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING), SOUND, HAPTIC]));
+      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true], [SOUND, DISABLED], [HAPTIC, ENABLED]]);
       const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false],
-        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [KEYBOARDS_SEEN, 0]]);
-      const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f, (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [SOUND, ENABLED], [HAPTIC, DISABLED], [KEYBOARDS_SEEN, 0]]);
+      const read = (): Settings => Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f,
+        (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+      const s = read();
       expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
       expect(s.useHabits).assertFalse();
       expect(optionIn(s.options, CANDIDATE_READING)).assertEqual('Zhuyin');
       expect(s.readingLast).assertEqual('Pinyin');
+      expect(s.sound).assertEqual(ENABLED);
+      expect(s.haptic).assertEqual(DISABLED);
+      // the app's page wrote one of them since
+      app.set(KEYBOARDS_GEN, 1);
+      expect(read().sound).assertEqual(DISABLED);
+      expect(read().haptic).assertEqual(ENABLED);
     });
     it('the_column_menus_scroll_lists_is_the_keyboards_pick_while_it_stands', 0, () => {
       const app = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'app']]);
@@ -233,12 +241,17 @@ export default function settingsTest() {
       expect(settingsOf(new Map([[DOUBLE_SPACE, 'Question']])).doubleSpace).assertEqual('Question');
     });
 
+    // @Uat("ST-590")
     it('input_methods_are_the_users_in_order_and_as_installed_where_none_are_kept', 0, () => {
       expect(settingsOf(new Map()).methods.join()).assertEqual('engine-pinyin,keyboard-us');
       expect(settingsOf(new Map([[ENABLED_METHODS, '["keyboard-us","gone","engine-pinyin","keyboard-us"]']])).methods.join())
         .assertEqual('keyboard-us,engine-pinyin');
       expect(methodsOf('[]').length + methodsOf('{').length + methodsOf('null').length).assertEqual(6);
       expect(movedUp(['a', 'b', 'c'], 'c').join() + movedUp(['a', 'b'], 'a').join()).assertEqual('a,c,ba,b');
+      expect(movedTo(['a', 'b', 'c'], 'a', 2).join() + movedTo(['a', 'b', 'c'], 'c', 0).join() + movedTo(['a'], 'b', 0).join())
+        .assertEqual('b,c,ac,a,ba');
+      expect(putBack(['a', 'c'], 'b', 1).join() + putBack(['a'], 'c', 5).join() + putBack(['b', 'a'], 'a', 0).join())
+        .assertEqual('a,b,ca,cb,a');
       expect(removed(['a', 'b'], 'a').join() + removed(['b'], 'b').join()).assertEqual('bb');
     });
 

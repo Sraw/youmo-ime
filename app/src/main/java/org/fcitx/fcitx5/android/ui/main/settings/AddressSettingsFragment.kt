@@ -12,7 +12,9 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -25,18 +27,32 @@ import org.fcitx.fcitx5.android.engine.rs.RustAddressLists
 import org.fcitx.fcitx5.android.input.address.AddressLists
 import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
-import org.fcitx.fcitx5.android.ui.common.DynamicListUi
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.utils.lazyRoute
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
+import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
+import org.fcitx.fcitx5.android.utils.str
+import splitties.views.dsl.core.add
+import splitties.views.dsl.core.editText
+import splitties.views.dsl.core.lParams
+import splitties.views.dsl.core.matchParent
+import splitties.views.dsl.core.verticalLayout
+import splitties.views.dsl.core.wrapContent
+import splitties.views.setPaddingDp
 
 /** What the endings counted stays: it only orders them. */
 class AddressSettingsFragment : PaddingPreferenceFragment() {
+
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     private val remember = AppPrefs.getInstance().keyboard.rememberAddresses
 
@@ -95,6 +111,11 @@ class AddressSettingsFragment : PaddingPreferenceFragment() {
         listRemembered()
     }
 
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
+
     private fun listRemembered() {
         val ctx = requireContext()
         remembered.removeAll()
@@ -119,7 +140,7 @@ class AddressSettingsFragment : PaddingPreferenceFragment() {
                             listRemembered()
                         }
                         .setNegativeButton(android.R.string.cancel, null)
-                        .show()
+                        .owned()
                     true
                 }
             })
@@ -136,7 +157,7 @@ class AddressSettingsFragment : PaddingPreferenceFragment() {
                         listRemembered()
                     }
                     .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                    .owned()
                 true
             }
         })
@@ -162,7 +183,21 @@ class AddressSettingsFragment : PaddingPreferenceFragment() {
 }
 
 /** Saved as each change is made. */
-class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
+class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String>, HoldsTyped {
+
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
+
+    override val typed get() = dialogs.typed
+
+    // the one the dialog edits; null while one is added
+    private var editing: String? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBundle(ASKED, dialogs.kept()?.let { bundleOf(OF to editing, TYPED to it) })
+    }
 
     private val viewModel: MainViewModel by activityViewModels()
 
@@ -176,18 +211,21 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val lists = AddressStore.lists()
-        val entry: (String) -> String? = if (isEmail) RustAddressLists::emailEntry else RustAddressLists::urlEntry
-        ui = ctx.DynamicListUi(
-            mode = BaseDynamicListUi.Mode.FreeAdd(
-                hint = getString(if (isEmail) R.string.email_suffix_hint else R.string.url_suffix_hint),
-                converter = { entry(it)!! },
-                // each once
-                validator = { typed -> entry(typed)?.let { it !in ui.entries } == true },
-            ),
+        val read: (String) -> String? = if (isEmail) RustAddressLists::emailEntry else RustAddressLists::urlEntry
+        ui = object : BaseDynamicListUi<String>(
+            ctx,
+            Mode.FreeAdd(hint = getString(if (isEmail) R.string.email_suffix_hint else R.string.url_suffix_hint), converter = { read(it)!! }),
             initialEntries = if (isEmail) lists.email else lists.url,
             enableOrder = true,
-            show = { if (isEmail) AddressLists.EMAIL_MARK + it else it },
-        )
+        ) {
+            init {
+                addTouchCallback()
+            }
+
+            override fun showEntry(x: String) = if (isEmail) AddressLists.EMAIL_MARK + x else x
+
+            override fun showEditDialog(title: String, entry: String?, block: (String) -> Unit) = editSuffix(title, entry, read, block)
+        }
         ui.addOnItemChangedListener(this)
         requireActivity().addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -202,14 +240,57 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
         return ui.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        savedInstanceState?.getBundle(ASKED)?.let(::askAgain)
+    }
+
     override fun onStart() {
         super.onStart()
         viewModel.setToolbarTitle(getString(if (isEmail) R.string.email_suffixes else R.string.url_suffixes))
     }
 
     override fun onDestroyView() {
+        dialogs.dismiss()
         ui.removeItemChangedListener()
         super.onDestroyView()
+    }
+
+    private fun editSuffix(title: String, entry: String?, read: (String) -> String?, block: (String) -> Unit) {
+        val ctx = requireContext()
+        editing = entry
+        val field = ctx.editText {
+            hint = getString(if (isEmail) R.string.email_suffix_hint else R.string.url_suffix_hint)
+            if (entry != null) setText(ui.showEntry(entry))
+            addTextChangedListener { error = null }
+        }
+        val layout = ctx.verticalLayout {
+            setPaddingDp(20, 0, 20, 0)
+            add(field, lParams(matchParent, wrapContent))
+        }
+        AlertDialog.Builder(ctx)
+            .setTitle(title)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .owned()
+            .onPositiveButtonClick {
+                // each once, but the one edited may stay as it is
+                val suffix = read(field.str)?.takeIf { it == entry || it !in ui.entries }
+                if (suffix == null) field.error = getString(R.string.invalid_value) else block(suffix)
+                suffix != null
+            }
+        field.requestFocus()
+    }
+
+    private fun askAgain(kept: Bundle) {
+        val entry = kept.getString(OF)?.let { of -> ui.entries.firstOrNull { it == of } }
+        if (entry == null) {
+            ui.showEditDialog(getString(R.string.add)) { ui.addItem(item = it) }
+        } else {
+            ui.showEditDialog(getString(R.string.edit), entry) { if (it != entry) ui.updateItem(ui.indexItem(entry), it) }
+        }
+        dialogs.type(kept.getStringArrayList(TYPED).orEmpty())
     }
 
     private fun confirmReset() {
@@ -224,7 +305,7 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
                 ui.enableUndo = true
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     private fun save() = if (isEmail) AddressStore.setEmail(ui.entries) else AddressStore.setUrl(ui.entries)
@@ -239,5 +320,8 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
     companion object {
         const val EMAIL = "email"
         const val URL = "url"
+        private const val ASKED = "asked"
+        private const val OF = "of"
+        private const val TYPED = "typed"
     }
 }

@@ -44,7 +44,7 @@
 - **操作**：点 t e h，点空格（变成 the）；马上点 ⌫；再点空格；然后再打一次 t e h 空格。再打开 **输入法 → 英文 → 英文词库**，找「teh」，点它选 **恢复自动改**；回测试页清空，切到英文，打 t e h 点空格；马上点 ⌫，再点三次 ⌫ 删光，打 a d n 点空格。
 - **预期**：退格后框里恢复成「teh」；最后一次打 teh 空格不再被改，框里末尾是「teh 」。英文词库的列表里有「teh」，标着不再自动改；恢复后 teh 空格又变成「the」；删光后打的 adn 照常改成「and 」，英文词库里没有「adn」。
 - **JVM**：`OtherInputMethodsUatTest.englishBackspaceRightAfterACorrectionUndoesItForGoodUntilRestored`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 标着不再自动改，点它选恢复自动改，引擎被告知、标记没了）、Rust `only_the_word_given_back_stays_uncorrected_another_typed_in_its_place_does_not`（删光后打的另一个词）；设备上不跑。
-- **iOS**：做到第二次 teh 不再改为止，再打 adn，仍改成「and 」；没有英文词库页，恢复自动改那几步不做：FlowsUatHarnessTests.testACorrectionTakenBack。
+- **iOS**：打字的几步到第二次 teh 不再改为止，再打 adn，仍改成「and 」：FlowsUatHarnessTests.testACorrectionTakenBack；英文词库里点「teh」选 **恢复自动改**：`ios/tools/sim-test.sh` 的 testEnglishWords。
 
 ### EN-06 [P1] [共用] 打标点时空格移到标点后面
 - **前提**：B0-英文。
@@ -89,6 +89,7 @@
 - **操作**：回测试页切到英文，打 q w z x 空格。
 - **预期**：框里是「qwzx 」，没被改；打 q w z 时候选里有 qwzx。
 - **JVM**：`EnglishUatTest.aWordAddedIsNotCorrected`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **iOS**：英文词库里加词、不是单词的不收、选几个忘掉再撤销，两个入口是同一页：`ios/tools/sim-test.sh` 的 testEnglishWords。
 
 ### EN-13 [P1] 网址、邮箱、密码框里不提示也不改
 - **前提**：B0-英文，点「邮箱」框。
@@ -242,3 +243,9 @@
 - **前提**：鸿蒙，B0-英文。
 - **操作**：点 t e h 空格，马上点 ⌫，再点空格，再打 t e h 空格；**设置 → 词库与短语 → 英文词库** 里「teh」那一行选 **恢复自动改**；回试用框清空，打 t e h 空格。
 - **预期**：先是「the 」，退格后是「teh」，再打的 teh 不改；英文词库里有「teh」，标着不再自动改；恢复后又改成「the 」。
+
+### EN-61 [P1] 从面板回来，句首字母还是大写
+- **前提**：英文键盘，开着句首自动大写，空的普通文本框。
+- **操作**：点开 **文本编辑**，返回键盘，点 h。
+- **预期**：上屏 H。
+- **JVM**：`EnglishCapsUatTest.backFromAPanelASentenceStillStartsWithACapital`；设备上不跑。

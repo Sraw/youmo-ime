@@ -341,6 +341,7 @@ def set47(d):
 case("SET-42", needs="release:鸿蒙，要装着 0.7.3、导入过它的文字包、学过词，再更新到这一版，两种先后各一遍；发版时手动跑")(lambda d: None)
 case("SET-43", needs="release:鸿蒙，要认测试密钥的测试包和测试密钥签的更新的文字包（做法见 uat/README.md）；发版时手动跑")(lambda d: None)
 case("SET-45", platforms="harmony", needs="manual:鸿蒙，要两个测试包，一个能读下一种格式的文字包（做法见 uat/README.md）")(lambda d: None)
+case("SET-48", platforms="harmony", needs="manual:鸿蒙，要测试密钥签的新旧两个文字包和语音包")(lambda d: None)
 case("SET-46", platforms="harmony", needs="manual:鸿蒙，要自带文字包、没有数据组的测试包")(lambda d: None)
 
 

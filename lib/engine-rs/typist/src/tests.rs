@@ -1327,6 +1327,16 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
         let r = row(kind, "ni");
         assert_eq!((r.form.as_str(), r.scheme.as_str()), (form, scheme), "{kind}");
     }
+    let tables = [
+        ("tb:engine-wubi", Some("五笔")),
+        ("tb:engine-ziranma", Some("自然码")),
+        ("tb:own", None),
+        ("tb:strokes", None),
+        ("qp", None),
+    ];
+    for (kind, table) in tables {
+        assert_eq!(row(kind, "ni").table_name(), table, "{kind}");
+    }
     // a layout's own groups written as 双拼's nine keys are filed: the codes tell them apart
     let kind = format!("spk:Xiaohe:{}", nine.tag());
     let typed =

@@ -337,13 +337,207 @@ extension TypingUITests {
         XCTAssertTrue(drop.waitForExistence(timeout: 15))
         drop.tap()
         app.alerts.buttons["撤掉这批"].tap()
+        said("undoSaid", "撤掉了 2 个导入的词")
         said("batchesNote", "还没有导入过词表")
+        app.buttons["undo"].tap()
+        XCTAssertTrue(drop.waitForExistence(timeout: 15), app.debugDescription)
+        back()
+        back()
+        typeAgain()
+        type("mohoubing")
+        XCTAssertTrue(candidate("莫猴饼").waitForExistence(timeout: 5))
+        for _ in 0..<9 { app.buttons["key-backspace"].tap() }
+        open("settings-words")
+        open("wordFiles")
+        XCTAssertTrue(drop.waitForExistence(timeout: 15))
+        drop.tap()
+        app.alerts.buttons["撤掉这批"].tap()
+        said("batchesNote", "还没有导入过词表")
+        // not before the 撤销 tapped above: a picture takes most of the time it is offered
+        step("39a-batch-undo")
         back()
         back()
         typeAgain()
         type("mohoubing")
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         XCTAssertFalse(candidate("莫猴饼").exists)
+    }
+
+    /// English's words: added, refused, corrected again, several forgotten and taken back; the page under both its rows.
+    // @Uat("EN-04", "EN-12")
+    func testEnglishWords() {
+        func row(_ text: String) -> XCUIElement { app.descendants(matching: .any)["word-\(text)"].firstMatch }
+        launch()
+        open("settings-words")
+        open("englishWords")
+        app.buttons["addWord"].tap()
+        fill("wordText", "qw1")
+        XCTAssertFalse(app.textFields["wordPinyin"].exists)
+        app.buttons["editDone"].tap()
+        XCTAssertTrue(app.staticTexts["只能是字母，中间可以有撇号或连字符"].waitForExistence(timeout: 10), app.debugDescription)
+        fill("wordText", XCUIKeyboardKey.delete.rawValue + "zx")
+        done()
+        XCTAssertTrue(row("qwzx").waitForExistence(timeout: 10), app.debugDescription)
+        app.buttons["addWord"].tap()
+        fill("wordText", "teh")
+        done()
+        XCTAssertTrue(row("teh").waitForExistence(timeout: 10), app.debugDescription)
+        step("41-english")
+        step("42-english-dark")
+        row("teh").tap()
+        step("43-english-word-light")
+        app.buttons["恢复自动改"].firstMatch.tap()
+        expectation(for: NSPredicate(format: "exists == false"),
+                    evaluatedWith: app.descendants(matching: .any)["word-teh"].firstMatch)
+        waitForExpectations(timeout: 10)
+        app.buttons["selectWords"].tap()
+        app.buttons["selectAll"].tap()
+        app.buttons["deleteSelected"].tap()
+        app.alerts.buttons["忘掉"].tap()
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(row("qwzx").exists)
+        app.buttons["undo"].tap()
+        XCTAssertTrue(row("qwzx").waitForExistence(timeout: 10), app.debugDescription)
+        back()
+        back()
+        open("inputMethods")
+        open("method-keyboard-us")
+        open("englishWords")
+        XCTAssertTrue(row("qwzx").waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    /// Phrases and common words: several picked, deleted at once and taken back.
+    // @Uat("WD-135")
+    func testPhrasesPickedDeletedAndTakenBack() {
+        launch()
+        open("settings-words")
+        open("customPhrases")
+        for (key, value) in [("qzx", "一段话"), ("qzy", "另一段")] {
+            app.buttons["addPhrase"].tap()
+            fill("phraseKey", key)
+            fill("phraseValue", value)
+            done()
+        }
+        let first = app.descendants(matching: .any)["phrase-qzx"].firstMatch
+        let second = app.descendants(matching: .any)["phrase-qzy"].firstMatch
+        reveal(second)
+        app.buttons["selectWords"].tap()
+        first.tap()
+        second.tap()
+        XCTAssertTrue(app.navigationBars["已选 2 个"].waitForExistence(timeout: 5), app.debugDescription)
+        step("44-phrases-selected")
+        step("45-phrases-selected-dark")
+        app.buttons["deleteSelected"].tap()
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 5), app.debugDescription)
+        said("undoSaid", "已移除 2 个项目")
+        XCTAssertFalse(first.exists)
+        app.buttons["undo"].tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(second.exists)
+        back()
+        open("commonWords")
+        app.buttons["addCommon"].tap()
+        fill("commonText", "猴王")
+        fill("commonReplacements", "石")
+        done()
+        app.buttons["selectWords"].tap()
+        app.buttons["selectAll"].tap()
+        app.buttons["deleteSelected"].tap()
+        let common = app.descendants(matching: .any)["common-猴王"].firstMatch
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(common.exists)
+        app.buttons["undo"].tap()
+        XCTAssertTrue(common.waitForExistence(timeout: 5), app.debugDescription)
+        // none left to the tests after
+        for page in ["", "customPhrases"] {
+            if !page.isEmpty {
+                back()
+                open(page)
+            }
+            app.buttons["selectWords"].tap()
+            app.buttons["selectAll"].tap()
+            app.buttons["deleteSelected"].tap()
+            XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 5), app.debugDescription)
+        }
+        step("46-phrases-undo-light")
+    }
+
+    /// 撤销 of a phrase deleted before, tapped while others are picked: those picked are the ones that go.
+    // @Uat("WD-135")
+    func testPhrasePicksFollowTheList() {
+        launch()
+        open("settings-words")
+        open("customPhrases")
+        for (key, value) in [("qza", "甲段"), ("qzb", "乙段"), ("qzc", "丙段")] {
+            app.buttons["addPhrase"].tap()
+            fill("phraseKey", key)
+            fill("phraseValue", value)
+            done()
+        }
+        let row = { (key: String) in self.app.descendants(matching: .any)["phrase-\(key)"].firstMatch }
+        reveal(row("qzc"))
+        row("qza").swipeLeft()
+        app.buttons["删除"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["selectWords"].tap()
+        row("qzb").tap()
+        app.buttons["undo"].tap()
+        XCTAssertTrue(row("qza").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.navigationBars["已选 1 个"].exists, app.debugDescription)
+        app.buttons["deleteSelected"].tap()
+        said("undoSaid", "已移除 1 个项目")
+        XCTAssertFalse(row("qzb").exists)
+        XCTAssertTrue(row("qza").exists && row("qzc").exists, app.debugDescription)
+        // none left to the tests after
+        app.buttons["selectWords"].tap()
+        app.buttons["selectAll"].tap()
+        app.buttons["deleteSelected"].tap()
+        XCTAssertFalse(row("qza").waitForExistence(timeout: 1))
+    }
+
+    /// 取消 while a dictionary is read (a pipe, so that it is read for as long as the test takes): nothing of it is there,
+    /// the page can import again. The steps after are Rust's `an_import_cancelled_at_any_step…`.
+    // @Uat("WD-14i")
+    func testABaseImportCancelled() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("huge.txt")
+        try? FileManager.default.removeItem(at: file)
+        XCTAssertEqual(mkfifo(file.path, 0o600), 0)
+        defer { try? FileManager.default.removeItem(at: file) }
+        signal(SIGPIPE, SIG_IGN)
+        let line = Data("莫猴饼\tmo hou bing\t10\n".utf8)
+        let tapped = DispatchSemaphore(value: 0)
+        // not the case's own expectation, which step waits for too
+        let written = XCTestExpectation(description: "written")
+        DispatchQueue.global().async {
+            if let to = try? FileHandle(forWritingTo: file) {
+                for _ in 0..<200 { try? to.write(contentsOf: line) }
+                _ = tapped.wait(timeout: .now() + 120)
+                for _ in 0..<20_000 { try? to.write(contentsOf: line) }
+                try? to.close()
+            }
+            written.fulfill()
+        }
+        launch(["-importBase", file.path])
+        open("settings-words")
+        open("baseDictionaries")
+        let cancel = app.buttons["importCancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 20), app.debugDescription)
+        step("47-import-reading")
+        step("48-import-reading-dark")
+        cancel.tap()
+        said("importSaid", "正在取消")
+        XCTAssertFalse(cancel.exists)
+        tapped.signal()
+        wait(for: [written], timeout: 30)
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["importSaid"])
+        waitForExpectations(timeout: 60)
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["base-huge"].exists)
+        XCTAssertTrue(app.buttons["importBase"].isEnabled)
+        let dir = try group().appendingPathComponent("host/pinyin/dictionaries")
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        XCTAssertEqual(left.filter { $0.contains("huge") || $0.hasSuffix(".tmp") }, [])
+        step("49-import-cancelled-light")
     }
 
     /// The most words an import takes, at the highest level: the keyboard's memory with them (sim-test.sh's

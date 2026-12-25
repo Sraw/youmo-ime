@@ -173,7 +173,7 @@ pub fn types_a_char(key: &str) -> bool {
     (!is_function(key) && key != "stroke/0") || key == "fn/comma" || key == "fn/period"
 }
 
-fn way_name(key: &str, way: Way) -> String {
+pub(crate) fn way_name(key: &str, way: Way) -> String {
     format!("{key}.{}", way.key())
 }
 
@@ -274,6 +274,17 @@ impl SwipeSlots {
     /// Then its marks are drawn anew each minute.
     pub fn fills_in(&self) -> bool {
         self.table.iter().any(|(_, slot)| matches!(slot, SwipeSlot::Text { variables: true, .. }))
+    }
+
+    /// `<key>.<way>` of each way set, and the keys a later version's command is kept on, for one who asks of many keys.
+    pub fn taken(&self) -> (HashSet<String>, HashSet<String>) {
+        let set = self.table.iter().map(|(name, _)| name.clone()).collect();
+        (set, self.later.iter().map(|(name, _)| before_dot(name).to_string()).collect())
+    }
+
+    /// Ways set that are not yet ([SwipeSlots::taken]'s names), which the caller looked up: no scan for each.
+    pub fn add_new(&mut self, ways: Vec<(String, SwipeSlot)>) {
+        self.table.extend(ways);
     }
 
     /// Those set, each once.

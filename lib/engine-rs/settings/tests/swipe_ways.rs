@@ -35,11 +35,11 @@ fn an_older_builds_places_do_not_take_the_new_ones() {
 // Android's KEY_TEXT_MAX is the same number
 // @Uat("ST-493")
 #[test]
-fn every_keys_swipes_and_lists_take_up_to_16384_bytes() {
+fn every_keys_swipes_and_lists_take_up_to_128_kb() {
     let defs = youmo_settings::schema();
     for key in ["key_swipes", "key_lists", "scroll_lists"] {
         let kind = &find(&defs, key).unwrap().kind;
-        assert!(kind.accept(&text(&"x".repeat(16384))).is_some(), "{key}");
-        assert!(kind.accept(&text(&"x".repeat(16385))).is_none(), "{key}");
+        assert!(kind.accept(&text(&"x".repeat(131_072))).is_some(), "{key}");
+        assert!(kind.accept(&text(&"x".repeat(131_073))).is_none(), "{key}");
     }
 }

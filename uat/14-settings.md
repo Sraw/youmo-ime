@@ -158,9 +158,9 @@
 ### ST-101 [P1] 主题：导入别的输入法的皮肤（百度 .bds），坏的皮肤说清原因
 - **前提**：B0-设置，**外观 → 大小与样式** 里 **跟随系统深色模式** 关掉；"下载"里有脚本现做的百度皮肤 `uat-skin.bds`（不放第三方皮肤：面板是蓝色，字母键是橙色的图，名字「UAT 皮肤」，作者 `uat`）和一个坏的 `uat-bad.ssf`（开头是搜狗加密皮肤的 `Skin` 头，后面是乱码）。
 - **操作**：**主题 → 新增主题** 选 `uat-skin.bds`，看确认框，点 **导入**；在主题列表里点它，回测试页看键盘，按住空格和一个字母看键；**大小与样式** 的 **键盘高度** 选 **紧凑** 再看，再改回 **标准**。**新增主题** 选脚本用同样的文件另打的 `uat-skin-mac.zip`（像 macOS 访达压缩一个文件夹那样：文件都在一个顶层文件夹里，带 `__MACOSX/` 和 `._` 开头的项），看到确认框后按返回。再 **新增主题** 选 `uat-bad.ssf`。
-- **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。
+- **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。（仅 JVM）皮肤和内置主题同名（「奶油」）：名字自动变成「奶油（皮肤）」再导入，再导入一次替换自己；`.theme` 文件照旧提示重名、不导入。
 - 另：环境变量 `UAT_SKINS=<目录>` 指向一批真皮肤（`.bds`、`.bdi`、`.ssf`、同文的 `.yaml`、FlorisBoard 的 `.flex`、装着它们的 `.zip`，不进仓库）时，每个都导入一次：收下的选用后截 26 键、九键、符号面板三张图，再删掉；拒绝的截下提示。图要人看，脚本只查导入成没成。
-- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。
+- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。同名的皮肤：`ThemeSkinImportTest.aSkinNamedAsABuiltInThemeIsToldApart`、`themes/tests/import.rs` 的 `a_skin_of_a_built_ins_name_is_told_apart_and_a_theme_of_it_refused`。
 - **iOS**：`youmo-themes` 的 `tests/import.rs`（同一份 Rust 转换，同文的转成主题，坏的、不支持的说清原因）、`ThemesTests.testTheSkinCodec`。
 
 ### ST-35 [P1] App 里不做主题：新增主题导入或去网页制作，长按看信息、导出或删除
@@ -339,8 +339,8 @@
 ### ST-22 [P1] 按键字符：添加、恢复默认
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 a 键，**添加字符** `α β ⒜`；回测试页长按 a 看；再回来点 a 键，点长按菜单里的 β 看；最后点 **恢复此键默认**。（β 的 **左移**、**删除** 是 ST-70，手工跑。）（仅 JVM）拼音键盘改成「14 键」，对 q 添加 `⒜`，回测试页长按 QW 选 ⒜；双拼键盘改成「九键」，**按键字符和快捷键 → 九键** 页对 2 添加 `⒉`，长按 2 选 ⒉。（仅 JVM）再点 q 键，在添加框里单独输入一个键盘内部码（如 U+F8C1）点确定：设备上手工输不进私用区字符，这一步只由 JVM 测试做。
-- **预期**：长按 a 时弹出里有 α、β 和 ⒜（⒜ 这类带圈、带括号的字母数字是普通文字，可以设）；点 β 后它有一圈主题主色的轮廓，和首位那一项的颜色不同。恢复默认后没有了。14 键上的 ⒜、九键双拼上的 ⒉ 作为文字上屏，拼音行是空的（不当成按键码读）。单独一个内部码：输入框下提示「U+F8C1 是键盘内部用的按键码，不能设成按键字符。」，确定不起作用、对话框不关，什么也没存。
-- **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。
+- **预期**：长按 a 时弹出里有 α、β 和 ⒜（⒜ 这类带圈、带括号的字母数字是普通文字，可以设）；点 β 后它有一圈主题主色的轮廓，和首位那一项的颜色不同。恢复默认后没有了。14 键上的 ⒜、九键双拼上的 ⒉ 作为文字上屏，拼音行是空的（不当成按键码读）。单独一个内部码：输入框下提示「U+F8C1 是键盘内部用的按键码，不能设成按键字符。」，确定不起作用、对话框不关，什么也没存。（仅 JVM）一次加的里面有超过 16 个字符的（`zhangsan1990@gmail.com`）：不加，提示每项最多 16 个字；勾上「使用变量」的不受这条限制。
+- **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。超过 16 个字符：`board/tests/key_lists.rs` 的 `an_item_too_long_is_said_and_not_added`、`PopupOverridesFragmentTest`。
 
 ### ST-70 [P1] 按键字符：选中的一项左移、删除
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -380,17 +380,23 @@
 - **预期**：日志页有滚动的日志并能导出；导出的日志开头有「Packs & Voice」一段（装了哪些资源包、语音用基础还是增强、语音的几项设置、处理器特性），没有路径和说过的话；检查器开着时 **…** 面板里多一个 ⓘ 按钮，点开列出当前输入框的信息，inputType 里有 TYPE_TEXT_VARIATION_URI。
 - **JVM**：`DeveloperUatTest.theLiveLogOpensAndTheInspectorSwitchesOn`（点实时日志打开日志页，开关存下）、`DeveloperUatTest.theInspectorInTheStatusAreaListsTheFieldsInputType`（检查器开着时状态面板有 ⓘ，点开列出 TYPE_TEXT_VARIATION_URI）、`DeviceInfoTest`（日志开头的「Packs & Voice」：资源包、引擎、设置、处理器特性各一行，读不出的一项写 unreadable，别的照写）；设备上留作冒烟（日志页读的是真 logcat，滚动和导出只在设备上有）。
 
+- **鸿蒙**：在 **关于 → 开发者**。日志是 App 和键盘自己记的（鸿蒙不让应用读系统日志），页上能 **清空**、**导出**；开着 **编辑器信息检查器** 去点首页「网址」框再回来，页上列出 inputPattern「URI (6)」。日志里没有框所在的应用名和提示文字：`harmony/entry/src/test/FieldInfo.test.ets`、youmo-engine-ohos 的 `journal` 测试、harness 的 `FieldHarness.theLogHasTheFieldAndNothingTyped`；页面手工看。
+
 ### ST-31 [P1] 关于
 - **前提**：B0-设置，**⋮ → 关于**。
 - **操作**：看页面；点"第三方库许可证"。
 - **预期**：有版本号、提交时间、内置数据的版本、本机处理器、源代码、隐私政策、许可；许可证页列出第三方库，其中有手写识别模型几行：「…用 Make Me a Hanzi 的笔画（来自文鼎字体）和开源字体训练」、「…Make Me a Hanzi 没有的字用 AnimCJK 的笔画（来自文鼎字体）」，和 OFL-1.1 下的三款训练字体 全字库正楷体、霞鹜臻楷 Slab GB、朱雀仿宋（`app/licenses/credits.json`）。
 - **JVM**：`SettingsMenuUatTest.aboutListsVersionsSourceAndLicenses`（有版本号、提交、编译时间、内置数据、本机处理器、源代码、隐私政策、许可，许可证页打得开）；设备上不跑。
 
+- **鸿蒙**：「构建 Git 哈希」点了打开那次提交的页面；手工看。
+
 ### ST-199 [P1] 关于页的「本机处理器」和性能档位的自动一致，重启后不变
 - **前提**：B0-设置（新装，性能档位没改过）。
 - **操作**：打开 **⋮ → 关于**，记下 **本机处理器** 一行；打开 **通用输入**，看 **性能档位** 的摘要；`adb shell am force-stop <包名>` 后再打开这两页。
 - **预期**：本机处理器写着「X档 · N 核（M 大）· 有/无 dotprod · 内核 …」（各核一样快时没有「（M 大）」，检测时有核离线、因此定为中档时末尾写「检测时 K 核离线」，读不到处理器信息时是「中档 · … · 读不到处理器信息」，连核数也读不到时没有「N 核」）；性能档位摘要是「自动：根据 CPU 性能推荐（本机：X）」，两处的 X 相同（读不到处理器信息时也是「（本机：中）」，原因只在关于页写）；重启后两行都不变。「内核 …」是引擎用的那个（引擎造好以前按性能档案；Rust 引擎只在性能档案选了 SDOT 而自测还没过时自己按处理器报的选，选出的也一样）。logcat 里有一行 `device: auto=… source=probed`（第一次）或 `source=stored`（之后）。
 - **JVM**：`DeviceSummaryTest`（6T 的画像：「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL」，摘要「自动：根据 CPU 性能推荐（本机：中）」；读不到 MIDR 的画像：「中档 · 8 核（4 大）· 无 dotprod · 内核 MLAL · 读不到处理器信息」，摘要同样是「自动：根据 CPU 性能推荐（本机：中）」）；模拟器上手工做。
+
+- **鸿蒙**：**关于** 的 **本机处理器** 由 youmo-engine-ohos 的 `device_door` 测试断言；手工看重启后不变。
 
 ## 拼音的键盘
 
@@ -772,8 +778,8 @@
 ### ST-97 [P1] 按键字符和快捷键：给一个键的上滑、下滑各设一样，撤销
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**，选 **全键盘**。
 - **操作**：点 q 键，对话框里展开 **上滑** 卡片选「空」，展开 **下滑** 卡片选「文字」填 `你好世界`，确定；回测试页看 q 键，在 q 上向下滑，再向上滑；回设置页点标题栏的 **↶**（撤销）。再点 **功能键** 卡片，点 **回车**（没有长按可改的键：对话框打开时展开上滑，自己让上滑的文字框得到焦点），上滑选命令「全选」，确定；再点开回车的对话框，什么都不动直接点 **确定**；回测试页打几个字，在回车上向上滑。再点 q，**下滑** 选「文字」、在文字框里打几个字（键盘弹出来），改选「空」，再按几个键，取消。（设备脚本填 `okay`、看「ok…」：adb 打不了中文。回车这一步手动：脚本不点命令列表，q 有长按可改，复现不了文字框自己得到焦点。）
-- **预期**：q 的键角没有小字，左上画着这段文字（放得下整段画出，放不下先压窄、再画前两个字加「…」）；下滑时气泡里是整段「你好世界」，松手打出「你好世界」；上滑当作点了 q。撤销后 q 回到默认（右上 `1`，下滑没有快捷键）。不动直接确定后回车的上滑还是「全选」（上滑全选了打的字，不变成空文字）。文字框打过字后改选「空」：文字框藏起来，键盘跟着收下，再按的键不会打进藏起来的文字框、也不会又选回「文字」（这一步脚本不跑，JVM 上断言，设备上手工看）。
-- **JVM**：`TextVariableHelpTest.anotherWayPickedPutsTheTextsKeyboardAway`（打过字后改选别的：键盘收下、文字框不再有焦点）、`PopupOverridesFragmentTest$Dialog.aLettersSlotsAreSetInItsDialog`（对话框上滑、下滑两张卡片各四个选项，设好后两槽是空和文字，撤销回到默认）、`aFocusedTextFieldKeepsTheChosenCommandUntilTypedIn`（对话框自己让文字框得到焦点，不动直接确定不改掉存着的命令）、`SwipeSlotsUatTest.aTextSlotShowsTwoCharactersAndTypesAll`（键上两字加…，滑出全部）；设备上跑。
+- **预期**：q 的键角没有小字，左上画着这段文字（放得下整段画出，放不下先压窄、再画前两个字加「…」）；下滑时气泡里是整段「你好世界」，松手打出「你好世界」；上滑当作点了 q。撤销后 q 回到默认（右上 `1`，下滑没有快捷键）。不动直接确定后回车的上滑还是「全选」（上滑全选了打的字，不变成空文字）。文字框打过字后改选「空」：文字框藏起来，键盘跟着收下，再按的键不会打进藏起来的文字框、也不会又选回「文字」（这一步脚本不跑，JVM 上断言，设备上手工看）。（仅 JVM）存着的是更新版本的应用写的上下左右滑：页面写明这里不能改，怎么点都一个字不变。
+- **JVM**：`TextVariableHelpTest.anotherWayPickedPutsTheTextsKeyboardAway`（打过字后改选别的：键盘收下、文字框不再有焦点）、`PopupOverridesFragmentTest$Dialog.aLettersSlotsAreSetInItsDialog`（对话框上滑、下滑两张卡片各四个选项，设好后两槽是空和文字，撤销回到默认）、`aFocusedTextFieldKeepsTheChosenCommandUntilTypedIn`（对话框自己让文字框得到焦点，不动直接确定不改掉存着的命令）、`SwipeSlotsUatTest.aTextSlotShowsTwoCharactersAndTypesAll`（键上两字加…，滑出全部）；设备上跑。更新版本写的：`swipe_editor_tests.rs` 的 `a_newer_versions_swipes_are_never_written`、`PopupOverridesFragmentTest.aNewerVersionsSwipesAreNeverWritten`。
 
 ### ST-98 [P1] 按键字符和快捷键：预设、翻转上下滑
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -854,7 +860,7 @@
 - **JVM**：`PopupOverridesFragmentTest$Row.anEmptiedListIsOffItsRowGoneToo`（删光后没有那一行）；点按设备上跑。
 
 ### ST-115 [P1] 主题包的布局读得出、摆不下：画 App 自带的那个键盘，照常打字
-- **前提**：B0-设置；**输入法 → 拼音** 的 **键盘** 选「14 键」。导入一个主题包，`layouts/k14.xml` 读得出、键也齐，但有一行的键宽加起来超过 100（比如自带 14 键里键最多的那一行，每个键的宽都改成 30）。0.6.1 起这块放进 外观 → 布局（ST-72），要在 外观 → 布局 点「主题名 · 14 键」→ **用在…** 勾 **拼音** 才用它；注音的两块照旧由主题顶替，同样摆不下时也画 App 自带的。
+- **前提**：B0-设置；**输入法 → 拼音** 的 **键盘** 选「14 键」。导入一个主题包，`layouts/k14.xml` 读得出、键也齐，但多一行，里面只有一个写着 `when="lang-key !lang-key"` 的键（什么时候都不出现，这一行是空的）。0.6.1 起这块放进 外观 → 布局（ST-72），要在 外观 → 布局 点「主题名 · 14 键」→ **用在…** 勾 **拼音** 才用它；注音的两块照旧由主题顶替，同样摆不下时也画 App 自带的。
 - **操作**：在主题列表里点这个主题；回测试页看键盘，点 b n 所在的键（打 ni）看候选。
 - **预期**：键盘不是空白：画的是 App 自带的 14 键（不是包里那个），点按照自带的分组打，ni 出「你」一类候选，和内置主题一样。
 - **JVM**：`PackLayoutRefusedTest.aLayoutTheEngineRefusesDrawsTheAppsOwnOfItsId`（引擎摆放时拒绝的布局换成自带的同名布局画出来）、`PackLayoutRefusedTest.theAppsOwnLayoutDrawnInsteadIsTypedAsTheBuiltInGroups`（换上的自带 14 键按内置分组打字，被拒布局的分组不告诉引擎）、`PackLayoutRefusedTest.aLayoutRefusedIsNotMadeAgainAsWhatTheKeysShowChanges`（拒过的布局按布局和摆放它的环境记住：尺寸、输入框、输入法、Shift 这些，键上显示的东西变了也不再摆一次、不再记日志）、`PackLayoutRefusedTest.aRefusalInUseIsKeptThroughManyOthersAndLoggedOnce`（拒过的按最近用到的留 64 条，别的环境再多，在用的那个也不被挤掉：不再摆一次、不再记日志）、`PackLayoutRefusedTest.aLayoutRefusedInOneStateIsDrawnInAnotherAtTheSameSize`（在一种状态下拒过，同样尺寸的另一种状态照样画包里的布局）、`PackLayoutRefusedTest.theKeysTypedOnBeforeTheLayoutDrawnChangedSendTheDrawnLayoutsCodes`（打过字以后换成自带的布局画，或反过来，每个键都发画出来的那个布局的码，不留着上一个布局的）、`PackLayoutRefusedTest.aZhuyinKeyWhoseFaceChangedSendsTheSymbolItShows`（同一个根因在注音键上：包里的 `<variant>` 改了键面的注音键，发出的是键上显示的那个符号，不是上一个键面的）；导入时就读不出的布局见 ST-72；设备上不跑。
@@ -984,7 +990,7 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-qwerty-bad.layout`，再放一个不是文字的文件，改名 `uat-not-text.layout`。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选 `uat-qwerty-bad.layout`；再选 `uat-not-text.layout`。
 - **预期**：第一个对话框说布局不能导入，列出「第 N 行：键「…」显示的字太长：最多 16 个字符」一条；第二个提示「这个文件不是布局（不是 UTF-8 文本）」。两次之后列表不变，手机上没有留下布局文件。
-- **JVM**：`LayoutImportTest.theUatsLayoutsAreJudgedAsItSays`、`CustomLayoutsTest.aFileTooBigOrNotTextOrWrongIsRefusedAndNothingKept`（超过 64 KB、不是文字、读不了、DOCTYPE、id 带 `../` 都拒且不留文件）、`LayoutTextsTest`（每种问题都有说法）。
+- **JVM**：`LayoutImportTest.theUatsLayoutsAreJudgedAsItSays`、`CustomLayoutsTest.aFileTooBigOrNotTextOrWrongIsRefusedAndNothingKept`（超过 128 KB、不是文字、读不了、DOCTYPE、id 带 `../` 都拒且不留文件）、`LayoutTextsTest`（每种问题都有说法）。
 
 ### ST-150 [P1] 导入的布局：信息、导出、删除
 - **前提**：B0-设置；导入了 `uat-qwerty-1.1.layout`（UAT 26 键 1.1）。
@@ -1160,10 +1166,10 @@
 
 ### ST-185 [P1] 按键字符和快捷键：正在用的布局多一张卡片，同名键写「共用」
 <!-- 061-custom-layout §9 (L6) -->
-- **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：上滑写「哈哈」，长按写「嘿」）。
+- **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：文件里上滑写「哈哈」，长按写「嘿」，都不起作用）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；**按键 → 按键字符和快捷键**，看顶上的卡片；点「UAT 键名」；看 `WE`、`HJK`、`哈` 三个键；点 `WE`，看对话框顶上，取消；点 `哈`，看长按菜单和上滑。
-- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（手指下亮着的，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
-- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest.aUsersNewNamesDefaultsAreWhatItsLayoutWrites`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
+- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单是空的，上滑是默认的「长按首选」，不是文件里的「哈哈」；`HJK` 的长按菜单是 h、j、k。
+- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
 
 ### ST-186 [P2] 按键字符和快捷键：导入了没用的布局没有卡片
 - **前提**：B0-设置；「下载」里有 `uat-names.layout`。
@@ -1177,11 +1183,11 @@
 - **预期**：画不全时说的键盘名是「UAT 键名」（如「UAT 键名：画不下，键上显示为……」，或几块键盘画得一样时不带键盘名），不是「18 键」也不是「自定义」。
 - **JVM**：`SwipeFatesTest.aLayoutOfTheUsersIsNamedByItsName`。
 
-### ST-188 [P1] 导入时提醒：用了自带键的名字又写了滑动，写的不起作用
-- **前提**：B0-设置；「下载」里有 `uat-names.layout`（它的 `WE` 用 18 键的名字 `g18/we`，又写了下滑「我们」）。
+### ST-188 [P1] 导入时提醒：布局里写的长按、滑动不起作用
+- **前提**：B0-设置；「下载」里有 `uat-names.layout`（它的 `WE` 用 18 键的名字 `g18/we`，又写了下滑「我们」；`哈` 写了上滑「哈哈」和长按「嘿」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；到测试页用拼音在 `WE` 上下滑。
-- **预期**：确认框能导入，要注意的地方里写「第 14 行：g18/we 是 18 键的键，这里写的长按、角标、滑动不起作用」，会直接打出的文字里有「哈」。导入后 `WE` 下滑做的是 18 键 `WE` 的下滑（默认是快捷键），不打出「我们」。
-- **JVM**：`LayoutImportTest.theUatsLayoutOfNamesIsTakenItsHeldKeyTold`、`LayoutCheckTest.aKeyOfTheAppsNameWritingWhatItDoesHeldIsTold`、`LayoutTextsTest`；用了自带键名又写了不同分组字母的另提醒「……长按跟它走，不按这里写的字母……」：`LayoutCheckTest.aKeyOfTheAppsNameIsTheAppsKeyEachToldAndPopupsToo`。
+- **预期**：确认框能导入，要注意的地方里写「长按和滑动请在 App 里设：2 个键上写的不起作用」，会直接打出的文字只有「哈」。导入后 `WE` 下滑做的是 18 键 `WE` 的下滑（默认是快捷键），不打出「我们」；`哈` 上滑、长按都不打出别的。
+- **JVM**：`LayoutImportTest.theUatsLayoutOfNamesIsTakenItsHeldKeyTold`、`LayoutCheckTest.whatAFileWritesHeldOrSwipedIsToldOnce`、`LayoutTextsTest`；用了自带键名又写了不同分组字母的另提醒「……长按跟它走，不按这里写的字母……」：`LayoutCheckTest.aKeyOfTheAppsNameIsTheAppsKeyEachToldAndPopupsToo`。
 
 ### ST-189 [P1] 键盘布局网页：从 18 键新建，合并 H 和 JK，导入 App 后能打
 - **前提**：电脑浏览器打开键盘布局页（Pages 站点的 https://sraw.github.io/youmo-ime/theme-maker/layout/，或照 ST-56 组装后的 `web/theme-maker/build/layout/index.html`）；手机上 B0-设置。
@@ -1403,6 +1409,7 @@
 - **操作**：**开发者 → 清空剪贴板数据库**，看确认框，点确定；打开剪贴板面板看两页。
 - **预期**：确认框写「剪贴板数据库将会被完全清空，包括收藏。继续吗？」；确认后最近和收藏都空了。
 - **JVM**：`DeveloperUatTest.clearingTheClipboardDatabaseTakesTheFavouritesToo`；设备上不跑。
+- **鸿蒙**：在 **设置 → 剪贴板与表情 → 剪贴板** 点 **全部清空**，确认框写「删除剪贴板的全部内容，收藏也在内？删了不能恢复。」；手工。
 
 ### ST-218 [P1] 「滑动列」卡片：九键列加 `#`、排到第 2 位、标「不转中文标点」，再恢复默认
 <!-- dev/design/063-number-pad-t9 -->
@@ -1597,7 +1604,7 @@
   3. 主题制作页提示「打不开这个布局：这是主题包（.theme），不是 .layout 布局文件」；布局制作页打开主题，弹出用哪块键盘的选择。
   4. 字体提示「不是 TrueType 或 OpenType 字体（App 只收 .ttf、.otf）」，按键音提示「<文件名> 用不了：只能用 .ogg、.wav 或 .mp3」；选图片的按钮（键面图片、贴纸、图标、预览图）的文件选择只列图片。
   5. 马上提示「打不开这个文件：文件太大或文件太多，超过了 App 的限制」（不先把视频读进来，页面不卡），原来的主题不动。
-  6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 64 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
+  6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 128 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
 - **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒，**打开 .layout…** 选的大文件只读开头 64 KB 多一个字节就按大小拒；`layout-smoke.mjs` 在布局制作页 **打开文件…** 一个超过 64 MB 的 zip，不读就按大小拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。
 
 ### ST-260 [P2] 主题按组给注音键上色：声母、介音、韵母、声调
@@ -2119,8 +2126,8 @@
 ### ST-493 [P1] 很多键的长按都加满了，备份照样带上；再多就不让存
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：给 20 个以上的字母键的长按各加十条五个字的短语；**备份全部**，在一台全新的手机上恢复。再一直加，直到「确定」时提示。
-- **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 16 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项，用设置页上的名字（长按字符、滑动列）（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
-- **JVM**：`PopupOverridesFragmentTest.Dialog.aLongPressPastWhatABackupRestoresIsRefused`、`RestoreTextsTest.aSettingTheBackupCouldNotTakeIsTold`；Rust `settings` 的 `every_keys_swipes_and_lists_take_up_to_16384_bytes`、`board` 的 `long_presses_past_what_a_backup_restores_are_refused_and_said`、`ffi-ios` 的 `a_value_no_backup_may_have_is_handed_on_for_it_to_refuse`；设备上不跑。
+- **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 128 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项，用设置页上的名字（长按字符、滑动列）（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
+- **JVM**：`PopupOverridesFragmentTest.Dialog.aLongPressPastWhatABackupRestoresIsRefused`、`RestoreTextsTest.aSettingTheBackupCouldNotTakeIsTold`；Rust `settings` 的 `every_keys_swipes_and_lists_take_up_to_128_kb`、`board` 的 `long_presses_past_what_a_backup_restores_are_refused_and_said`、`ffi-ios` 的 `a_value_no_backup_may_have_is_handed_on_for_it_to_refuse`；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的单测 BackupTests `testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes`。
 
 ### ST-491 [P2] 添加输入法的框：一个输入法一行，名字挨着自己的说明
@@ -2469,3 +2476,57 @@
 - **操作**：点 5；点 K；按住 K 拖到 l 上松手；按住 K 拖到 `#` 上松手；开着旁白再点开，逐个听，用操作里的 **左移**、**下移**、**设为首选**。字号调到最大、换深色再看一遍。
 - **预期**：和 ST-542 到 ST-544、ST-538 一样；拖着的时候表单不跟着滚。
 - **iOS**：`ffi-ios` 的 `swipe_door::tests::a_long_press_is_edited_where_it_pops_up` 断言排法和换位；看得见的部分和旁白在真机上看。
+
+### ST-600 [P1] [共用] 从 0.8.0 升级：布局里写的长按、滑动存进 App 的设置，只存一次
+- **前提**：装着 0.8.0，B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`。
+- **操作**：在 0.8.0 导入它并给拼音用上，看 `哈` 上滑打出「哈哈」、长按有「嘿」；升级到这一版，在测试页对 `哈` 上滑、长按；**按键 → 按键字符和快捷键 → UAT 键名** 点 `哈`，看上滑和长按菜单，把上滑改成「无」；杀掉应用再开，看 `哈` 的上滑。
+- **预期**：升级后 `哈` 的上滑、长按和 0.8.0 一样，设置里是「改过」的样子；改成「无」以后重开还是「无」，不再变回「哈哈」。和 App 同名的 `WE` 不变。iPhone 没开完全访问、升级后先打字再到 App 里改，键盘下次弹出就按改的来。
+- **JVM**：`AppPrefsTest`（只存一次、不盖用户设过的、没存过设置的手机、有布局读不出时下次再存）、`LayoutListFragmentTest`（读不出的布局写明它挡着别的，删掉它别的就存进来）、youmo-board 的 `a_files_long_press_and_swipes_are_the_users_once`；iPhone `SettingsMigrationTests`、`ReadOnlySettingsTests`；鸿蒙 youmo-engine-ohos 的 `what_a_layout_wrote_held_or_swiped_is_moved_once_and_never_from_one_unread`、键盘测试框架的 `RestoresHarness/whatALayoutWroteIsReadOnceForTheKeyboard`。
+
+### ST-601 [P1] [共用] 恢复 0.8.0 的备份：布局里写的长按、滑动照旧能用
+- **前提**：0.8.0 上按 ST-600 用着 `uat-names.layout`，**备份全部** 存一份；另一台是这一版。
+- **操作**：在这一版 **从备份恢复** 选它；重开后对 `哈` 上滑、长按；再恢复一次同一份备份，再看。
+- **预期**：两次都打得出「哈哈」「嘿」；备份里用户给别的键设的长按、滑动照备份。
+- **JVM**：youmo-board 的 `nothing_of_the_users_is_written_over`、`AppPrefsTest`、iPhone `SettingsMigrationTests`。
+
+### ST-602 [P1] [共用] 300 个键的布局：能导入、能打字，0.8.0 说需要更新
+- **前提**：B0-设置；`python3 uat/fixtures/layouts/many.py 300 > many-300.layout` 做一份 300 个键的布局放进「下载」。
+- **操作**：**外观 → 布局 → + → 导入布局文件** 选它，给拼音用上，打几个字；在 0.8.0 上导入同一个文件。
+- **预期**：这一版导入、画出来、打字都正常。0.8.0 不导入，写着「需要幽默输入法 0.8.1 或更新（min-app）」，不闪退。
+- **JVM**：youmo-scene 的 `a_row_wider_than_the_board_is_squeezed_told_and_asks_for_081`；画出来的时间见 specs/app.md。
+
+### ST-603 [P2] [共用] 从 0.8.0 升级，手机上有很多写满长按、滑动的布局
+- **前提**：装着 0.8.0，导入过十个以上写了长按、滑动的布局，拼音用着其中一个。
+- **操作**：升级到这一版，在拼音里长按、上滑几个键；**按键 → 按键字符和快捷键** 给另一个键加长按字符，点 **确定**。
+- **预期**：打开应用不卡；拼音用着的布局，长按、上滑和 0.8.0 一样；加得进，不提示「加起来太长」。
+- **JVM**：youmo-board 的 `ten_full_layouts_are_moved_whole_and_the_user_can_add_more`、`past_the_room_the_layouts_in_use_are_moved_and_the_users_own_still_fit`。
+
+### ST-652 [P2] [共用] 从没改过按键时，打开一个键什么都不改点确定，不提示已修改
+- **前提**：iPhone 或鸿蒙，刚装好，没改过按键。
+- **操作**：**按键字符和快捷键** 里点一个键，不改，点 **确定**；再点正在用的那个预设。
+- **预期**：都不出「已修改」，**撤销** 是灰的。改了上滑再确定才提示。
+- **JVM**：`cargo test`：`swipe_editor_tests.rs` 的 `ok_with_nothing_changed_is_no_change_before_anything_was_stored`。
+
+### ST-590 [P1] 鸿蒙：输入法列表拖动改顺序，删了能撤销
+- **前提**：鸿蒙，**设置 → 输入法** 里有拼音、英文、五笔三个。
+- **操作**：按住「五笔」那一行拖到最上面松手；点「英文」的 **删除**；点底下的 **撤销**。
+- **预期**：拖完五笔在第一个，回键盘点 🌐 按新顺序切；删了出「已移除 英文」和 **撤销**，5 秒后自己收起；撤销后英文回到原来那一位。
+- **单测**：顺序怎么变由 `harmony/entry/src/test/Settings.test.ets` 断言（拖动、撤销回原位）；拖动本身手工看。
+
+### ST-591 [P1] 鸿蒙：「关于」的几栏和开发者页
+- **前提**：鸿蒙，带 `UAT=1` 的测试包。
+- **操作**：打开 **设置 → 关于**，看几栏；点 **开发者**，打开 **编辑器信息检查器**，回首页点「网址」框，再回开发者页看；点 **实时日志**，点 **清空**；关掉检查器。
+- **预期**：关于里有基础数据、本机处理器（「X档 · N 核 … · 内核 …」）、提交时间、构建 Git 哈希；开发者页写「引擎出错（panic）0 次」；检查器列出 inputPattern「URI (6)」；日志里有键盘记的 `field: pattern=6`，没有打的字；关掉检查器后那几行没了。
+- **单测**：日志里不留字由 youmo-engine-ohos 的 `journal` 测试断言。
+
+### ST-653 [P1] 设置的对话框里打了字，从键盘 ⋯ 开别的页先问
+- **前提**：**通用输入 → 网址和邮箱 → 邮箱后缀**，点 +，打 work.cn。
+- **操作**：键盘 **⋯** 里点 **按键设置**；点 **继续编辑**；再来一次，点 **放弃**。没打字时再试一次。打了字时转屏。**学习备份** 点一份备份、**备份与恢复** 选一份备份，停在询问的框上也这样开别的页。
+- **预期**：先问要不要放弃这次的修改；继续编辑：页面和对话框都在；放弃：换到按键页，对话框跟着关。没打字的直接换页，没有对话框留在新页面上。转屏后对话框和打的字都在（自定义短语也一样）。询问的框跟着页面关，不留在新页面上。
+- **JVM**：`PageLeftWithTypingTest`；设备上不跑。
+
+### ST-654 [P2] 开源许可：Rust 库和键盘图标都在，点开看全文
+- **前提**：**关于 → 开源许可**。
+- **操作**：往下翻到 ed25519-dalek，点开。
+- **预期**：有「键盘图标：Material Icons」一行；每个 Rust 库一行，点开是许可全文，下面有 **打开网站**。
+- **JVM**：`LicensePageUatTest.aRustLibrarysLicenceIsShownWhole`、app/licenses `test_licenses.py`；设备上不跑。

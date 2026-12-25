@@ -68,6 +68,8 @@ internal object RestoreTexts {
         when {
             it.kind == BackupKind.SETTINGS -> ctx.getString(R.string.backup_lacks_setting, setting(ctx, it.what))
             it.kind == BackupKind.FAVORITES -> ctx.getString(R.string.backup_lacks_favorites, it.what)
+            // not in the file at all
+            it.kind == BackupKind.LEARNING -> ctx.getString(R.string.backup_lacks_learning_too_big, what)
             it.why == BackupWhy.TOO_BIG -> ctx.getString(R.string.backup_lacks_too_big, what)
             else -> ctx.getString(R.string.backup_lacks_name, what)
         }

@@ -6,5 +6,6 @@ pub mod pack_layouts;
 pub mod pack_separator;
 pub mod reader;
 pub mod scaled_rows;
+pub mod table_keys;
 pub mod user;
 pub mod writer;

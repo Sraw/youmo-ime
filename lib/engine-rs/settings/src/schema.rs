@@ -94,8 +94,9 @@ pub fn theme_version(s: &str) -> (&str, &str) {
 /// The longest [TextRule::Free] value a backup carries, in bytes.
 pub const TEXT_MAX: usize = 4096;
 
-/// [TextRule::Long]'s: every key's swipes, four ways each, or every key's long press list.
-pub const LONG_TEXT_MAX: usize = 16384;
+/// [TextRule::Long]'s: every key's swipes, four ways each, or every key's long press list, a dozen layouts of 300 keys
+/// among them. 0.8.0 took 16384: a longer one in a backup is the one setting it leaves out, and says so.
+pub const LONG_TEXT_MAX: usize = 131_072;
 
 /// The version of a backup's settings.json: up by one when a setting's written form changes, with a step in [MIGRATIONS].
 pub const SETTINGS_V: u32 = 1;

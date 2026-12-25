@@ -11,7 +11,8 @@ import org.fcitx.fcitx5.android.scene.keys.KeyboardVariant
 /**
  * A theme's scope is the look, not the data: what a key does held or swiped is the app's key of its name's, never what
  * a theme pack's layout writes. [of] puts the app's in place before anything draws or reads it, so the scene, the
- * marks, the long press and TalkBack all see the app's. A user's layout keeps what it writes for a name of its own.
+ * marks, the long press and TalkBack all see the app's. So of a user's layout: a key of a name of its own has the
+ * app's defaults for what it taps.
  */
 object KeyData {
     val HELD = setOf("long-press", "swipe-up", "swipe-down", "double-tap")
@@ -56,11 +57,14 @@ object KeyData {
     // a 0.6.2 board's sign keys still do nothing held or swiped, as then, though the app's board has them no more
     private fun Board.withLegacy() = Board(popups, named, LegacyNumberKeys.SENDS.keys.associateWith { NONE } + unnamed, places)
 
-    private sealed interface Taken {
-        class App(val held: Held, val place: Int?) : Taken
+    private class Taken(val held: Held, val place: Int?)
 
-        class Written(val place: Int?) : Taken
-    }
+    // a function key's role, its tap, and the app's key of it; 返回's is the number pad's, which has no name
+    private val FUNCTION_TAPS = listOf(
+        Triple("shift", "caps", "fn/shift"), Triple("enter", "sym:Return", "fn/return"), Triple("confirm", "sym:Return", "fn/return"),
+        Triple("lang", "lang", "fn/lang"), Triple("space", "sym:space", "fn/space"), Triple("symbols", "layout:Symbol", "fn/symbols"),
+        Triple("numbers", "layout:Number", "fn/numbers"), Triple("back", "layout:Text", "back"),
+    )
 
     /**
      * `<defaults>` are laid on each key first, so nothing written there reaches a key past it. A group key's corner is
@@ -99,14 +103,23 @@ object KeyData {
     ) {
         val ignored = LinkedHashSet<Ignored>()
 
-        fun take(name: String?, keyId: String?, group: Boolean): Taken {
+        // what the app's function key of its role does held, where its tap is that key's
+        private fun byRole(a: KeyAttrs): Held {
+            val corner = a.alt?.takeIf(::shows)
+            val name = FUNCTION_TAPS.firstOrNull { (role, tap) -> a.role == role && a.actions["send"] == tap }?.third ?: return Held(corner)
+            val held = all.firstNotNullOfOrNull { it.named[name] ?: it.unnamed[name] } ?: NONE
+            val does = KeyDefaults.FUNCTION_ACTIONS[a.role]?.let { mapOf("long-press" to it) }.orEmpty()
+            return held.copy(alt = corner, actions = held.actions + does)
+        }
+
+        fun take(a: KeyAttrs, keyId: String?, group: Boolean): Taken {
+            val name = a.shortcut
             if (name != null) {
-                for (b in all) b.named[name]?.let { return Taken.App(it, if (group) b.places[name] ?: -1 else null) }
+                for (b in all) b.named[name]?.let { return Taken(it, if (group) b.places[name] ?: -1 else null) }
             } else if (keyId != null) {
-                for (b in own) b.unnamed[keyId]?.let { return Taken.App(it, if (group) -1 else null) }
+                for (b in own) b.unnamed[keyId]?.let { return Taken(it, if (group) -1 else null) }
             }
-            val place = if (group) -1 else null
-            return if (keepOwn) Taken.Written(place) else Taken.App(NONE, place)
+            return Taken(if (keepOwn) byRole(a) else NONE, if (group) -1 else null)
         }
 
         fun note(file: String, line: Int, key: String, written: Held, taken: Held) {
@@ -121,23 +134,16 @@ object KeyData {
         fun key(file: String, written: Key, under: KeyAttrs): Key {
             val a = written.attrs.over(under)
             val k = lookUpMoved(written, a, looksUp)
-            val t = take(a.shortcut, k.id, k.letters != null)
-            if (t is Taken.Written) {
-                val variants = k.variants.map { v -> if (v.attrs.shortcut != null) variant(file, v, a.shortcut ?: k.id) else v }
-                return k.with(k.attrs.holding(Held(a.alt, held(a.actions))), k.popup, k.menu, variants, t.place)
-            }
-            t as Taken.App
+            val t = take(a, k.id, k.letters != null)
             // a corner written as the app draws it at its name's place (0.6.0's k18 wrote each): no notice of it
             val corner = t.place?.takeIf { it >= 0 && t.held.alt == null }?.let { KeyDefaults.corner(form, it) }
             val written = Held(a.alt, held(a.actions), k.popup, k.menu)
             note(file, k.line, a.shortcut ?: k.id, corner?.let { written.besides(it) } ?: written, t.held)
-            return k.with(k.attrs.holding(t.held), t.held.popup, t.held.menu, k.variants.map { variant(file, it, a.shortcut ?: k.id) }, t.place)
+            return k.with(k.attrs.holding(t.held), t.held.popup, t.held.menu, k.variants.map { variant(file, it, a, a.shortcut ?: k.id) }, t.place)
         }
 
-        fun variant(file: String, v: Variant, key: String): Variant {
-            val t = v.attrs.shortcut?.let { take(it, null, false) } ?: Taken.App(NONE, null)
-            if (t is Taken.Written) return v
-            val taken = (t as Taken.App).held
+        fun variant(file: String, v: Variant, under: KeyAttrs, key: String): Variant {
+            val taken = if (v.attrs.shortcut != null) take(v.attrs.over(under), null, false).held else Held(v.attrs.alt?.takeIf(::shows))
             note(file, v.line, v.attrs.shortcut ?: key, Held(v.attrs.alt, held(v.attrs.actions)), taken)
             return Variant(v.condition, v.attrs.holding(taken), v.line)
         }
@@ -168,6 +174,9 @@ object KeyData {
         val places = DefaultMarks.nodes(layout, fragments).filter { it.second.place >= 0 }.associate { it.first to it.second.place }
         return Board(layout.popups, named, unnamed, places)
     }
+
+    // a corner that types nothing: 双拼's finals
+    private fun shows(corner: Text) = corner is Text.Binding && corner.name == "sp-hint"
 
     private fun held(actions: Map<String, String>) = actions.filterKeys { it in HELD }
 

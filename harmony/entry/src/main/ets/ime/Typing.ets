@@ -16,10 +16,12 @@ import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METH
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { slotOf } from '../common/KeyboardChoices';
+import { noteField, openJournal } from '../common/Journal';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate } from '../common/Packs';
 import { SystemPacks } from '../common/SystemPacks';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
+import { withLayoutGestures } from '../common/LayoutGestures';
 import { schemeRead } from '../common/Schemes';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
@@ -465,6 +467,9 @@ export class Typing {
     onStoreWanted(() => Typing.letGo());
     // the layouts and themes are files of the data directory, which is found only now
     Typing.storeWork = Typing.store.migrate().then(() => {
+      openJournal(store, true);
+      // the field that started the keyboard came before the data directory was found
+      noteField(store, Typing.settings, Typing.attribute, Typing.passwordField);
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
       const dir = Typing.store?.foundPath('');
@@ -555,7 +560,7 @@ export class Typing {
   // what the app's settings page wrote since the last field
   private static readSettings(): void {
     if (Typing.store !== undefined) {
-      Typing.settings = settingsAfter(Typing.settings, Typing.store.read());
+      Typing.settings = withLayoutGestures(Typing.store, settingsAfter(Typing.settings, Typing.store.read()));
       Typing.settings.handwriting = Typing.inkSwitch.after(Typing.settings.handwriting);
     }
     KeyFeedback.set(Typing.settings.haptic, Typing.settings.sound);
@@ -717,6 +722,10 @@ export class Typing {
     return new Settler(new EngineDoors(engine), host, Typing.imports);
   }
 
+  static inField(): boolean {
+    return Typing.client !== undefined;
+  }
+
   static inPassword(): boolean {
     return Typing.passwordField;
   }
@@ -776,6 +785,8 @@ export class Typing {
     Typing.attributes(attribute);
     Typing.checkField(same);
     Typing.trySettings();
+    // after them: the inspector just turned off writes no more
+    noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.session?.start();
     if (Typing.engine !== undefined) {
       const engine = Typing.engine;
@@ -1307,6 +1318,7 @@ export class Typing {
     Typing.ink?.restart();
     Typing.endInput(false);
     Typing.attributes(attribute);
+    noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.checkField(false);
     Typing.tellWriting();
     Typing.tellCaps();
@@ -3166,6 +3178,10 @@ export class Typing {
     client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
+      // what goes into a password is not kept, so it is not read either
+      if (Typing.passwordField) {
+        return;
+      }
       Typing.pastedText().then((text: string | undefined) => {
         if (text !== undefined && Typing.client === client) {
           Typing.wentIn(text);

@@ -102,7 +102,7 @@ final class ThemesTests: XCTestCase {
     func testEveryKeyWithALongPressIsOnItsBoard() throws {
         try theme("", files: [:])
         let drawing = ThemeDrawing(try XCTUnwrap(ThemeSource.read(dir, dark: false)))
-        let keys = SwipeEditor(now: SwipeKeysView.read(), undo: nil).tabs().flatMap(\.keys)
+        let keys = SwipeEditor(now: SwipeKeysView.read(), undo: nil, layouts: []).tabs().flatMap(\.keys)
         XCTAssertGreaterThan(keys.filter { $0.hasPrefix("fn/") }.count, 5, "\(keys)")
         for key in Set(keys) where longPressBoard(slotKey: key) != nil {
             let shown = try drawing.keyboard(of: key, width: 390).scene.keys.compactMap(\.shortcut)

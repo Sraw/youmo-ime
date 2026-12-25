@@ -483,29 +483,68 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         }
     }
 
-    suspend fun updateText(id: Int, text: String) {
-        lastEntry?.let {
-            if (id == it.id) updateLastEntry(it.copy(text = text))
+    enum class Edited { Saved, Blank, Gone, NotWritten }
+
+    /** Another on its page with the same text goes: once each text. */
+    suspend fun updateText(id: Int, text: String): Edited = orNeutral(Edited.NotWritten) {
+        if (text.isBlank()) return@orNeutral Edited.Blank
+        written {
+            // under the copy's lock: a copy of the same text meanwhile would show twice
+            mutex.withLock {
+                clbDb.withTransaction {
+                    val entry = clbDao.get(id) ?: return@withTransaction Edited.Gone
+                    clbDao.updateText(id, text)
+                    clbDao.deleteOthersOf(id, text, entry.sensitive, entry.favorite)
+                    Edited.Saved
+                }.also { edited -> lastEntry?.takeIf { it.id == id && edited == Edited.Saved }?.let { updateLastEntry(it.copy(text = text)) } }
+            }
+        }.also { recount() }
+    }
+
+    // what was written is so though the count is not read after it
+    private suspend fun recount() = orNeutral(Unit) { updateItemCount() }
+
+    // what the bar offers to paste goes with its entry; under the copy's lock, or a copy meanwhile would lose its offer
+    private fun forgetLast(ids: IntArray) {
+        val last = lastEntry?.takeIf { it.id in ids } ?: return
+        // an empty text is none for the bar
+        updateLastEntry(last.copy(text = ""))
+        lastEntry = null
+    }
+
+    /** False: it could not be marked, and stays. */
+    suspend fun delete(id: Int): Boolean = orNeutral(false) {
+        mutex.withLock {
+            written { clbDao.markAsDeleted(id) }
+            forgetLast(intArrayOf(id))
         }
-        orNeutral(Unit) { written { clbDao.updateText(id, text) } }
+        recount()
+        true
     }
 
-    suspend fun delete(id: Int) = orNeutral(Unit) {
-        written { clbDao.markAsDeleted(id) }
-        updateItemCount()
-    }
-
-    // none, for the undo hint to offer back, if they cannot be marked
-    suspend fun deleteAllRecent(): IntArray = orNeutral(IntArray(0)) {
-        val ids = clbDao.findRecentIds()
-        written { inBatches(ids) { clbDao.markAsDeleted(*it) } }
-        updateItemCount()
-        Restores.clipboardCleared(appContext, all = false)
+    /** Null if they could not be marked, and stay. */
+    suspend fun deleteAllRecent(): IntArray? = orNeutral(null) {
+        val ids = mutex.withLock {
+            clbDao.findRecentIds().also { ids ->
+                written { inBatches(ids) { clbDao.markAsDeleted(*it) } }
+                forgetLast(ids)
+            }
+        }
+        recount()
+        orNeutral(Unit) { Restores.clipboardCleared(appContext, all = false) }
         ids
     }
 
     suspend fun undoDelete(vararg ids: Int) = orNeutral(Unit) {
-        written { inBatches(ids) { clbDao.undoDelete(*it) } }
+        // under the copy's lock: one copied again since stays alone
+        written {
+            mutex.withLock {
+                inBatches(ids) {
+                    clbDao.purgeCopiedAgain(*it)
+                    clbDao.undoDelete(*it)
+                }
+            }
+        }
         updateItemCount()
     }
 
