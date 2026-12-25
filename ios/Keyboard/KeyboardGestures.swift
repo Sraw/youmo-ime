@@ -184,7 +184,11 @@ extension KeyboardViewController: GestureField {
     var english: Bool { Typing.shared.english }
 
     var hasText: Bool { proxy.hasText || before != nil || after != nil }
-    var password: Bool { keys.touches.password || seenSecret }
+    var password: Bool {
+        // it may have turned one since the app last told of it
+        seeSecret()
+        return keys.touches.password || seenSecret
+    }
     var copies: Bool { !Shared.readOnly }
 
     var clipboard: String? {
@@ -217,7 +221,7 @@ extension KeyboardViewController: GestureField {
             return false
         }
         apply(cleared.0, key: nil)
-        return clearsTyped(seen: around, again: cleared.1 && learning)
+        return clearsTyped(seen: around, again: cleared.1 && !password)
     }
 
     func retype() -> Bool {
@@ -246,10 +250,9 @@ extension KeyboardViewController: GestureField {
 
     var numbers: Bool { FieldTraits(proxy).number }
 
-    /// The user's Backspace in the field, not one of the engine's; [kept]: for 恢复, but never a password's or a private
-    /// field's.
+    /// The user's Backspace in the field, not one of the engine's; [kept]: for 恢复, but never a password's.
     func backspaceField(kept: Bool = true) {
-        if kept, learning { clearsDeleting(seen: around) }
+        if kept, !password { clearsDeleting(seen: around) }
         deleting = true
         let open = fieldQuoteOpen()
         write(fieldBackspace(seen: around))
@@ -258,13 +261,13 @@ extension KeyboardViewController: GestureField {
     }
 
     func cleared() -> (presses: Int, kept: Bool) {
-        let c = clearsClear(seen: around, password: !learning)
+        let c = clearsClear(seen: around, password: password)
         return (Int(c.presses), c.kept)
     }
 
-    func swiped(_ count: Int) -> Bool { clearsSwiped(seen: around, count: UInt32(count), password: !learning) }
+    func swiped(_ count: Int) -> Bool { clearsSwiped(seen: around, count: UInt32(count), password: password) }
 
-    func clearedAfter(_ text: String) -> Bool { clearsAfter(text: text, password: !learning) }
+    func clearedAfter(_ text: String) -> Bool { clearsAfter(text: text, password: password) }
 
     func restored() -> ClearsBack { clearsRestore(seen: around, typing: typing) }
 

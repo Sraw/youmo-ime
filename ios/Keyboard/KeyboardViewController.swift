@@ -48,10 +48,10 @@ final class KeyboardViewController: UIInputViewController {
 
     /// A field may turn secret while it is typed in, and is one till it is left; as last seen while the proxy is not to be
     /// asked ([ProxyTurn]).
-    private func seeSecret() { seeSecret(mayLearn && !turn.changing ? traits : nil) }
+    func seeSecret() { seeSecret(!seenSecret && !turn.changing ? traits : nil) }
 
     private func seeSecret(_ t: FieldTraits?) {
-        guard mayLearn, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
+        guard !seenSecret, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
         mayLearn = false
         seenSecret = true
         // the next field's, not told of yet: the address of the one before stays
@@ -440,7 +440,8 @@ final class KeyboardViewController: UIInputViewController {
         life("textDidChange")
         newsProbe.count(.did)
         turn.didChange()
-        news &+= 1
+        // told as the keyboard writes it is its own guess, no answer
+        if !writing { news &+= 1 }
         textChanged()
         turn.goOn()
     }
@@ -494,8 +495,6 @@ final class KeyboardViewController: UIInputViewController {
                 }
             }
         case .moved:
-            // a field of a web page may be another with the same document: nothing is put back after a move not ours
-            clearsEdited()
             gestures.stop(moved: true)
             drop()
         }

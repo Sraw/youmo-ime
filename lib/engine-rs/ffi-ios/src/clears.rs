@@ -49,6 +49,11 @@ pub fn selection_known(selected: String) -> bool {
     crate::panics::calm(|| false, || selected.encode_utf16().count() < SHOWN)
 }
 
+/// Whether [text] can be put back: not a picture, nor half a character.
+fn puts_back(text: &str) -> bool {
+    !text.contains([crate::field_walk::OBJECT, crate::field_walk::HALF])
+}
+
 fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
@@ -75,7 +80,10 @@ impl Clears {
             return ClearsCleared { presses, kept: false };
         }
         let read = edit_plan::Read { field: seen, before_given: false, after_given: true };
-        let cleared = edit_plan::clear(read, 0, selected, i32::MAX, password || selected >= SHOWN as i32).cleared;
+        let whole = selected < SHOWN as i32;
+        let taken = if selected > 0 { &read.field.selected } else { &read.field.before };
+        let keep = !password && whole && puts_back(&String::from_utf16_lossy(taken));
+        let cleared = edit_plan::clear(read, 0, selected, i32::MAX, !keep).cleared;
         let kept = cleared.is_some();
         self.kept.remember(self.field, cleared);
         ClearsCleared { presses, kept }
@@ -103,7 +111,7 @@ impl Clears {
             let cut = text.grapheme_indices(true).rev().nth(count.max(1) - 1).map_or(0, |(i, _)| i);
             (units(&text[..cut]), units(&text[cut..]))
         };
-        let known = selected_len < SHOWN;
+        let known = selected_len < SHOWN && puts_back(&String::from_utf16_lossy(&took));
         let kept = (!password && known && !took.is_empty()).then(|| Cleared {
             whole: false,
             ..Cleared::new(Context { before: left, selected: Vec::new(), after }, vec![Step::Replace(took)])
@@ -127,7 +135,7 @@ impl Clears {
             return ClearsBack { retype: true, ..ClearsBack::default() };
         }
         let text = back.restore.into_iter().find_map(|s| if let Step::Replace(text) = s { Some(text) } else { None });
-        let text = text.map(|t| String::from_utf16_lossy(&t));
+        let text = text.map(|t| String::from_utf16_lossy(&t)).filter(|t| puts_back(t));
         let back = text.as_deref().filter(|_| back.cursor_before).map_or(0, |t| -crate::field_walk::stride_of(t));
         ClearsBack { text, retype: false, back }
     }
@@ -168,6 +176,12 @@ pub fn clears_deleting(seen: Around) {
 #[uniffi::export]
 pub fn clears_edited() {
     calm((), |c| c.kept.edited());
+}
+
+/// The cursor went elsewhere, not by the keyboard: maybe to another field of a page, which has the same document and may
+/// read just like the one before.
+pub(crate) fn left() {
+    calm((), |c| c.kept.forget());
 }
 
 #[uniffi::export]
@@ -292,6 +306,43 @@ mod tests {
             c.deleting(seen("前", &long, ""));
             assert_eq!(text(c.restore(&seen("前", "", ""), false)).is_some(), kept);
         }
+    }
+
+    // @Uat("TB-07")
+    #[test]
+    fn what_no_text_can_put_back_is_not_kept() {
+        for text in ["一\u{fffc}二", "\u{fffd}二"] {
+            let mut c = Clears::default();
+            assert!(!c.clear(seen(text, "", ""), false).kept);
+            assert!(!c.clear(seen("", text, ""), false).kept);
+            assert!(!c.swiped(seen(text, "", ""), 3, false));
+            run(&mut c, &[text, "一", "一"]);
+            assert_eq!(text_of(&mut c), None);
+        }
+    }
+
+    // @Uat("TB-07")
+    #[test]
+    fn nothing_is_put_back_once_the_cursor_went_elsewhere() {
+        let _clock = crate::clock_door::tests_on_the_clock();
+        let empty = || Around { before: String::new(), selected: String::new(), after: String::new() };
+        let told = |ms, news| {
+            clears_start();
+            crate::field_door::field_start(empty());
+            assert!(clears_after("甲框".into(), false));
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+            crate::field_door::field_told(empty(), news);
+            clears_restore(empty(), false).text
+        };
+        // the app's own answer, then a tap into a field that reads just the same
+        assert_eq!(told(20, crate::field_door::FieldNews::Text).as_deref(), Some("甲框"));
+        assert_eq!(told(600, crate::field_door::FieldNews::Again).as_deref(), Some("甲框"));
+        assert_eq!(told(600, crate::field_door::FieldNews::Text), None);
+        assert_eq!(told(600, crate::field_door::FieldNews::Selection), None);
+    }
+
+    fn text_of(c: &mut Clears) -> Option<String> {
+        text(c.restore(&seen("", "", ""), false))
     }
 
     fn run(c: &mut Clears, shown: &[&str]) {

@@ -44,6 +44,8 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     private var shown: (before: String, after: String) = ("", "")
     /// How late, in seconds.
     var late = 0.012
+    /// Its guess at a move is told as the move is made, within the keyboard's own call.
+    var echoes = false
     var textContentType: UITextContentType!
 
     init(kind: FieldNewsTable.Kind, text: String = "") {
@@ -142,6 +144,10 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
             let (b, a) = (Array(shown.before.utf16), Array(shown.after.utf16))
             let all = b + a, at = min(max(b.count + offset, 0), all.count)
             shown = (String(decoding: all[..<at], as: UTF16.self), String(decoding: all[at...], as: UTF16.self))
+            if echoes {
+                controller?.textWillChange(nil)
+                controller?.textDidChange(nil)
+            }
             return tellCut()
         }
         tell(.keyboardMove)
@@ -225,6 +231,12 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         self.text = text
         selection = NSRange(location: text.utf16.count, length: 0)
         documentIdentifier = UUID()
+    }
+
+    /// A tap into the page's next field, which has the same document.
+    func nextOnPage(text: String = "") {
+        self.text = text
+        tapCursor(at: 0)
     }
 
     /// What UIKit tells after [act], later on the main queue, as the table says.

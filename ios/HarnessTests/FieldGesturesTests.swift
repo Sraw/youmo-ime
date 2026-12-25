@@ -8,10 +8,12 @@ final class FieldGesturesTests: XCTestCase {
         var selected: String? = ""
         var typing = false, english = false
         var access = true
+        /// The pasteboard takes nothing, 完全访问 or not.
+        var refuses = false
         private var copied: String?
         var clipboard: String? {
             get { copied }
-            set { if access { copied = newValue } }
+            set { if access, !refuses { copied = newValue } }
         }
         var did: [String] = []
         var kept: String?
@@ -632,6 +634,11 @@ final class FieldGesturesTests: XCTestCase {
         closed.access = false
         FieldGestures(closed).command("cut")
         XCTAssertEqual(closed.took(), "say 要在系统设置里给键盘「允许完全访问」才能复制")
+        let refused = Field("字")
+        refused.selected = "字"
+        refused.refuses = true
+        FieldGestures(refused).command("cut")
+        XCTAssertEqual(refused.took(), "say 没有剪切，字都还在")
         // a long selection's middle is not shown
         let page = Field("")
         page.selected = String(repeating: "字", count: 400)
@@ -658,6 +665,13 @@ final class FieldGesturesTests: XCTestCase {
         g.command("restore")
         XCTAssertEqual(f.before, "", "the cursor before it again")
         XCTAssertEqual(f.after, "一句。\n两句")
+        for how in 0..<2 {
+            let f = Field("", how == 0 ? "一\u{FFFC}二" : String(repeating: "字", count: 30_000))
+            FieldGestures(f).command("clear")
+            f.answerSlowly()
+            XCTAssertTrue(f.took().hasSuffix("say 没有清除，字都还在"))
+            XCTAssertEqual(f.presses, [])
+        }
         let empty = Field("")
         FieldGestures(empty).command("clear")
         XCTAssertEqual(empty.took(), "drop")

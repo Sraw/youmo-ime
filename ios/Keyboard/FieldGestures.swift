@@ -368,7 +368,7 @@ final class FieldGestures {
         let failed = cut ? "没有剪切，字都还在" : "没有复制上"
         if let text = field.selected, !text.isEmpty {
             guard !text.contains("\u{FFFC}"), selectionKnown(selected: text) else { return field.say(failed, restore: false) }
-            guard copied(text) else { return }
+            guard copied(text, failed) else { return }
             if cut {
                 // pinyin is on the bar, the selection in the field: both stay theirs
                 if !field.typing || field.english { field.drop() }
@@ -388,7 +388,7 @@ final class FieldGestures {
                 field.tell(before: nil)
                 return field.say(failed, restore: false)
             }
-            guard copied(found.text) else { return field.tell(before: nil) }
+            guard copied(found.text, failed) else { return field.tell(before: nil) }
             if cut {
                 field.forget()
                 field.backspace(Int(found.presses), clearing: true)
@@ -398,11 +398,11 @@ final class FieldGestures {
         }
     }
 
-    /// The pasteboard has [text]; without 完全访问 nothing is kept there, and that is said.
-    private func copied(_ text: String) -> Bool {
+    /// The pasteboard has [text]; where it has not, that is said, by [failed] or as 完全访问 is what it wants.
+    private func copied(_ text: String, _ failed: String) -> Bool {
         field.clipboard = text
         guard field.clipboard == text else {
-            field.say(FullAccess.copying, restore: false)
+            field.say(field.copies ? failed : FullAccess.copying, restore: false)
             return false
         }
         return true
@@ -436,7 +436,7 @@ final class FieldGestures {
             guard let self else { return }
             guard found.done else {
                 field.tell(before: nil)
-                return field.say("没能全部清除", restore: false)
+                return field.say("没有清除，字都还在", restore: false)
             }
             guard found.presses > 0 else { return }
             field.backspace(Int(found.presses), clearing: true)

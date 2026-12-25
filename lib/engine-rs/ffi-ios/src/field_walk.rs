@@ -22,13 +22,16 @@ use unicode_segmentation::UnicodeSegmentation;
 /// No walk keeps the keys pressed meanwhile longer.
 const LIMIT_MS: i64 = 2000;
 const LINES_LIMIT_MS: i64 = 1000;
+/// The most Backspaces 剪切 and 清除 of a walked field press: they go in one turn, and the keyboard and the app stand still
+/// for them.
+const PRESSES: usize = 2000;
 /// Waits in vain (of FieldGestures' `next`) before the app is taken to have told all, and before it is given up.
 const QUIET: u32 = 1;
 const SILENT: u32 = 5;
 /// A picture or the like: no text can hold it.
-const OBJECT: char = '\u{fffc}';
+pub(crate) const OBJECT: char = '\u{fffc}';
 /// Half of a character of two units, as Swift reads it.
-const HALF: char = '\u{fffd}';
+pub(crate) const HALF: char = '\u{fffd}';
 
 #[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
 pub enum WalkStep {
@@ -447,6 +450,9 @@ impl Walk {
     }
 
     fn whole(&mut self, cut: bool, shown: &Seen) -> WalkStep {
+        if cut && self.too_long() {
+            return self.leave(shown);
+        }
         if !self.start {
             return self.seek_start(shown);
         }
@@ -463,9 +469,13 @@ impl Walk {
         self.found(self.known.clone())
     }
 
+    fn too_long(&self) -> bool {
+        self.known.graphemes(true).nth(PRESSES).is_some()
+    }
+
     fn after(&mut self, shown: &Seen) -> WalkStep {
         // there is text before the cursor after all: that goes first
-        if self.home > 0 {
+        if self.home > 0 || self.too_long() {
             return self.leave(shown);
         }
         if !self.end {
@@ -474,7 +484,7 @@ impl Walk {
         if self.at < self.known.len() {
             return self.cross(self.known.len(), shown);
         }
-        if self.told != Some((0, self.known.len())) {
+        if self.told != Some((0, self.known.len())) || self.known.contains([OBJECT, HALF]) {
             return self.leave(shown);
         }
         self.found(self.known.clone())

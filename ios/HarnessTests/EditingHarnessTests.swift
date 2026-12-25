@@ -315,6 +315,76 @@ final class EditingHarnessTests: HarnessCase {
         XCTAssertEqual(h.proxy.selection.location, 0)
     }
 
+    /// What was cleared goes back into its own field alone: the page's next has the same document and is as empty.
+    // @Uat("TB-07")
+    func testAClearIsNotPutBackInTheNextField() throws {
+        for start in [0, 3] {
+            try launch(["-text", "甲框里"])
+            h.proxy.cut = true
+            h.proxy.tapCursor(at: start)
+            h.settle()
+            h.advance(1)
+            h.controller.keys.gesture(.command("clear"))
+            XCTAssertTrue(h.until { h.proxy.text.isEmpty }, h.proxy.text)
+            h.advance(1)
+            h.proxy.nextOnPage()
+            h.settle()
+            h.controller.keys.gesture(.command("restore"))
+            h.settle()
+            XCTAssertEqual(h.proxy.text, "", "\(start)")
+            XCTAssertEqual(notice, "没有可恢复的内容")
+        }
+    }
+
+    /// 撤销 is the memory's alone: without 完全访问 and in a field nothing is learned from too, but for a password's, whose
+    /// text after the cursor stays.
+    // @Uat("TB-07")
+    func testAClearIsPutBackWhereNothingIsLearned() throws {
+        for how in 0..<4 {
+            try launch(["-text", "一句。二"])
+            if how > 0 { h.proxy.textContentType = [.username, .oneTimeCode, .password][how - 1] }
+            h.fullAccess = how > 0
+            h.controller.viewWillDisappear(false)
+            h.show()
+            h.proxy.cut = true
+            h.proxy.tapCursor(at: 0)
+            h.settle()
+            h.advance(1)
+            h.controller.keys.gesture(.command("clear"))
+            if how == 3 {
+                h.advance(3)
+                XCTAssertEqual(h.proxy.text, "一句。二")
+                continue
+            }
+            XCTAssertTrue(h.until { h.proxy.text.isEmpty }, "\(how) \(h.proxy.text)")
+            h.controller.keys.gesture(.command("restore"))
+            XCTAssertTrue(h.until { h.proxy.text == "一句。二" }, "\(how) \(h.proxy.text)")
+        }
+        h.fullAccess = true
+    }
+
+    /// The proxy's guess told as the keyboard moves the cursor is not the app's answer.
+    // @Uat("KB-520")
+    func testAGuessIsNoAnswer() throws {
+        let text = "第一句。第二句？第三句！第四句。\n第二段\n\n😀第四段。末句"
+        try launch(["-text", text])
+        h.proxy.cut = true
+        h.proxy.echoes = true
+        h.proxy.late = 0.15
+        for at in [0, 9, 20] {
+            h.proxy.appSets(text)
+            h.proxy.tapCursor(at: at)
+            h.settle()
+            h.advance(1)
+            UIPasteboard.general.string = ""
+            h.controller.keys.gesture(.command("copy"))
+            h.advance(4)
+            h.settle()
+            XCTAssertTrue(["", text].contains(UIPasteboard.general.string ?? ""), "\(at): \(UIPasteboard.general.string ?? "")")
+            XCTAssertEqual(h.proxy.text, text)
+        }
+    }
+
     /// The edit panel's ↑ ↓ ⇤ ⇥ over lines not shown at once.
     // @Uat("TB-28")
     func testEditPanelsLines() throws {

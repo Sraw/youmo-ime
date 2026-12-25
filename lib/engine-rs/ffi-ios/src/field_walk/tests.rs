@@ -384,6 +384,26 @@ fn what_follows_a_cursor_at_the_start_is_known_and_after_text_nothing() {
     });
 }
 
+// @Uat("TB-07")
+#[test]
+fn a_picture_after_the_cursor_or_too_much_to_delete_at_once_stays() {
+    let long = "一句话。\n".repeat(PRESSES / 5 + 1);
+    for text in ["一\u{fffc}二", "\u{fffc}", &long] {
+        for shows in [Shows::Sentences, Shows::Window(500)] {
+            let mut f = Field::new("", text, true, shows, Some(1));
+            assert!(!f.walk(Goal::After, |_| {}).done, "{shows:?}");
+            f.settle();
+            assert_eq!((f.all().as_str(), f.sides().0.as_str()), (text, ""), "{shows:?}");
+        }
+    }
+    let most = "字".repeat(PRESSES);
+    let mut f = Field::new("", &most, true, Shows::Window(500), Some(1));
+    assert_eq!(f.walk(Goal::After, |_| {}).presses, PRESSES as u32);
+    // a copy deletes nothing
+    let mut f = Field::new("", &long, true, Shows::Window(500), Some(1));
+    assert!(f.walk(Goal::Whole { cut: false }, |_| {}).done);
+}
+
 #[test]
 fn the_fields_edges_are_past_what_is_shown() {
     each(|page, shows| {
