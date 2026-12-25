@@ -60,7 +60,12 @@ final class LayoutModel: ObservableObject {
             }
             return (bytes, page.open(bytes: bytes, theme: theme))
         } done: { (bytes: Data, said: LayoutOpened) in
-            if said.id.isEmpty { self.message = (said.title, said.said) } else { self.opened = (bytes, said) }
+            let ask = {
+                if said.id.isEmpty { self.message = (said.title, said.said) } else { self.opened = (bytes, said) }
+            }
+            // read while another is asked about or saved: after it
+            let free = self.opened == nil && self.taken == nil && self.asking == nil && self.message == nil && !self.busy
+            if free { ask() } else { OpenedModel.shared.later(ask) }
         }
     }
 
@@ -84,7 +89,6 @@ final class LayoutModel: ObservableObject {
     /// [asked]: the one the question was about.
     func save(_ asked: (bytes: Data, said: LayoutOpened)) {
         let (bytes, o) = asked
-        opened = nil
         taken = nil
         work { page in
             let change = try page.save(bytes: bytes)

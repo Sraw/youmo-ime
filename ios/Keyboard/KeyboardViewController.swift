@@ -790,8 +790,9 @@ final class KeyboardViewController: UIInputViewController {
         unkeptSaid = false
         let t = traits
         Journal.open(keyboard: true)
-        Journal.note("field", ["keyboard": t.keyboard.rawValue, "return": t.returnKey.rawValue, "caps": t.capitals.rawValue,
-                               "secret": t.secret.map { $0 ? 1 : 0 } ?? -1, "again": again ? 1 : 0])
+        // not whether it is a password's
+        Journal.detail("field", ["keyboard": t.keyboard.rawValue, "return": t.returnKey.rawValue, "caps": t.capitals.rawValue,
+                                 "again": again ? 1 : 0])
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
         let now = shownField
         // a password shown by its eye is one still: iOS does not tell it from the page's next field

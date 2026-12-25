@@ -208,18 +208,14 @@ struct SettingsPage: View {
     }
 
     var body: some View {
-        Group {
-            // turned, over the rows it would leave them no room
-            if preview, room == .compact {
-                HStack(spacing: 0) {
+        // turned, over the rows it would leave them no room; the form the one view either way, its place in it kept
+        VStack(spacing: 0) {
+            if preview, room != .compact { look.frame(maxWidth: .infinity).background(Color(.systemGroupedBackground)) }
+            HStack(spacing: 0) {
+                if preview, room == .compact {
                     look.padding(.horizontal, 12).frame(maxHeight: .infinity, alignment: .top).background(Color(.systemGroupedBackground))
-                    form
                 }
-            } else {
-                VStack(spacing: 0) {
-                    if preview { look.frame(maxWidth: .infinity).background(Color(.systemGroupedBackground)) }
-                    form
-                }
+                form
             }
         }
         .onAppear(perform: readSource)

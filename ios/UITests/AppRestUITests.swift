@@ -103,5 +103,13 @@ extension TypingUITests {
         XCTAssertTrue(preview.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertLessThan(preview.frame.maxX, app.frame.width * 0.6, "beside the rows, which would have no room under it")
         step("p100-sizes")
+        // the page's place is kept as the phone is turned back with it open
+        let low = any("setting-key_radius_choice")
+        reveal(low)
+        XCTAssertTrue(low.isHittable, app.debugDescription)
+        XCUIDevice.shared.orientation = .portrait
+        let upright = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.app.frame.width < self.app.frame.height }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [upright], timeout: 10), .completed)
+        XCTAssertTrue(low.waitForExistence(timeout: 5) && low.isHittable, "scrolled back to the top\n\(app.debugDescription)")
     }
 }

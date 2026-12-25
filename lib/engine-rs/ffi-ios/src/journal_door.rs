@@ -19,6 +19,12 @@ pub fn journal_note(error: bool, event: String, numbers: String) {
     calm(|| {}, || journal::note(level, &event, &numbers))
 }
 
+/// [journal_note]'s, kept with 详细记录日志 on alone.
+#[uniffi::export]
+pub fn journal_detail(event: String, numbers: String) {
+    calm(|| {}, || journal::note(Level::Debug, &event, &numbers))
+}
+
 #[uniffi::export]
 pub fn journal_read(dir: String) -> String {
     calm(String::new, || journal::read(Path::new(&dir)))

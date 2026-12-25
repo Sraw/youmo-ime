@@ -2285,7 +2285,8 @@ Tested by `journal.rs` and `FieldInfo.test.ets`.
 
 **And on iPhone** (`DeveloperView`, `LogsView`, from 关于): the same journal, `youmo_kept::journal`, by ffi-ios `journal_door`,
 in the App Group, so the keyboard keeps its half only with 完全访问. `Journal.note` and `.error` take a `StaticString` and
-numbers, an error its code: text cannot be given them. 编辑器信息检查器 is an ⓘ in ⋯ (`FieldInfoPanel`, `FieldTraits.lines`),
+numbers, an error its code: text cannot be given them; `.detail` (each field's start) is kept with 详细记录日志 alone. Its directory
+is out of iCloud's and a computer's backups. 编辑器信息检查器 is an ⓘ in ⋯ (`FieldInfoPanel`, `FieldTraits.lines`),
 shown over the field itself, so nothing of it is written. 关于's data, commit and time are Info.plist keys that
 `ios/tools/version.sh` fills in; `data_age::stale` with them is the home page's 这一版已超过半年. Tests: `JournalTests`, `AboutTests`,
 `FieldTests`, `BoardsHarnessTests.testTheFieldInspector`.

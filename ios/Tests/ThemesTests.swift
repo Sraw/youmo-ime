@@ -226,6 +226,42 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(m.notes(other).first, "这一版用不了")
     }
 
+    /// Imported anew the theme in use stays in use, as the new file has it; deleted, light and dark are the app's own again.
+    func testTheThemeInUseImportedAnewThenDeleted() throws {
+        let (m, themes) = model()
+        let take = { [self] (f: URL) in
+            m.open(f)
+            wait("asked") { m.opened != nil }
+            m.place(try XCTUnwrap(m.opened))
+            wait("placed") { !m.reading && m.cards.contains { $0.user } }
+        }
+        try take(try file("one"))
+        m.pick(try XCTUnwrap(m.cards.first { $0.user }), systemDark: true)
+        for dark in [false, true] { XCTAssertEqual(m.shown(dark: dark)?.id, "one") }
+        let old = try XCTUnwrap(m.shown(dark: true)?.key)
+        // another file of the same name
+        let again = dir.appendingPathComponent("made/themes/one/theme.xml")
+        let text = try String(contentsOf: again, encoding: .utf8).replacingOccurrences(of: "</theme>", with: "<!-- 2 --></theme>")
+        try text.write(to: again, atomically: true, encoding: .utf8)
+        let second = dir.appendingPathComponent("second.theme")
+        try Themes(home: dir.appendingPathComponent("made").path).export(id: "one", out: second.path)
+        try take(second)
+        XCTAssertEqual(m.cards.filter(\.user).count, 1)
+        let kept = try String(contentsOf: dir.appendingPathComponent("home/themes/one/theme.xml"), encoding: .utf8)
+        XCTAssertTrue(kept.contains("<!-- 2 -->"), "the old one kept")
+        for dark in [false, true] {
+            XCTAssertEqual(m.shown(dark: dark)?.id, "one")
+            // what the keyboard tells one drawn before by
+            XCTAssertNotEqual(m.shown(dark: dark)?.key, old)
+        }
+        m.delete(try XCTUnwrap(m.cards.first { $0.user }))
+        wait("deleted") { !m.reading && !m.cards.contains { $0.user } }
+        XCTAssertNil(m.message)
+        XCTAssertEqual(try themes.list().count, 0)
+        for key in ThemeStore.slotKeys { XCTAssertNil(settings.string(forKey: key), key) }
+        for dark in [false, true] { XCTAssertEqual(m.shown(dark: dark)?.user, false) }
+    }
+
     func testADeletionWhileAFileIsReadWaits() throws {
         let (m, themes) = model()
         m.open(try file("one"))

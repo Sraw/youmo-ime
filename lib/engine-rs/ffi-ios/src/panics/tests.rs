@@ -483,6 +483,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
         // nowhere to keep it: the other tests' lines are not to go to a file
         ("journal_open", Box::new(|| crate::journal_door::journal_open("/dev/null/none".into(), true, false))),
+        ("journal_detail", Box::new(|| crate::journal_door::journal_detail("test".into(), String::new()))),
         ("journal_note", Box::new(|| crate::journal_door::journal_note(false, "test".into(), String::new()))),
     ];
     all.extend(shown);

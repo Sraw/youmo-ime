@@ -91,9 +91,22 @@ struct LogsView: View {
         lines = now.split(separator: "\n").enumerated().map { Line(id: $0.offset, text: String($0.element)) }
     }
 
-    private func clear() {
+    func clear() {
         if let dir = Journal.dir { journalClear(dir: dir.path) }
+        try? FileManager.default.removeItem(at: Self.exports)
         read()
+    }
+
+    /// The last export alone is in it, until the next or 清空.
+    static let exports = FileManager.default.temporaryDirectory.appendingPathComponent("log-export", isDirectory: true)
+
+    static func write(_ text: String) throws -> URL {
+        let time = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        try? FileManager.default.removeItem(at: exports)
+        try FileManager.default.createDirectory(at: exports, withIntermediateDirectories: true)
+        let out = exports.appendingPathComponent("youmo-log-\(time).txt")
+        try Data((header() + text).utf8).write(to: out)
+        return out
     }
 
     /// Android's DeviceInfo: what the log is of, nothing of the user's.
@@ -109,12 +122,7 @@ struct LogsView: View {
     }
 
     private func export() {
-        let time = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-        let out = FileManager.default.temporaryDirectory.appendingPathComponent("youmo-log-\(time).txt")
-        do {
-            try Data((Self.header() + text).utf8).write(to: out)
-            exported = out
-        } catch {
+        do { exported = try Self.write(text) } catch {
             failed = "导出失败：\(PackImport.said(error))"
         }
     }

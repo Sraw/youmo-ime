@@ -35,4 +35,29 @@ final class JournalTests: XCTestCase {
         for part in ["Device Info", "Build Info", AboutView.version, AboutView.data, "Engine panics: "] { XCTAssertTrue(h.contains(part), "\(part)\n\(h)") }
         XCTAssertFalse(h.contains(UIDevice.current.name), h)
     }
+
+    /// Its directory is out of the backups, and what a field says of itself is not kept unless asked for.
+    func testItIsKeptOutOfBackupsAndDetailsOnlyWhereAsked() throws {
+        Journal.open(keyboard: false)
+        let own = try XCTUnwrap(Journal.dir)
+        XCTAssertNotEqual(own, Shared.container)
+        XCTAssertEqual(try own.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+        journalOpen(dir: dir.path, keyboard: true, verbose: false)
+        Journal.detail("field", ["keyboard": 3])
+        XCTAssertEqual(journalRead(dir: dir.path), "")
+        journalOpen(dir: dir.path, keyboard: true, verbose: true)
+        Journal.detail("field", ["keyboard": 3])
+        XCTAssertTrue(journalRead(dir: dir.path).contains("field: keyboard=3"))
+    }
+
+    func testOneExportIsThereAtMostAndNoneOnceCleared() throws {
+        let there = { (try? FileManager.default.contentsOfDirectory(atPath: LogsView.exports.path)) ?? [] }
+        let one = try LogsView.write("a\n")
+        XCTAssertTrue(try String(contentsOf: one, encoding: .utf8).hasSuffix("a\n"))
+        try Data().write(to: LogsView.exports.appendingPathComponent("youmo-log-old.txt"))
+        let two = try LogsView.write("b\n")
+        XCTAssertEqual(there(), [two.lastPathComponent])
+        LogsView().clear()
+        XCTAssertEqual(there(), [])
+    }
 }

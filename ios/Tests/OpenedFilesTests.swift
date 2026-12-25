@@ -134,6 +134,23 @@ final class OpenedFilesTests: XCTestCase {
         try await until("deleted") { names().isEmpty }
     }
 
+    /// One picked that is read just as the first is said yes to is asked about after it.
+    func testALayoutReadAsAnotherIsTakenIsAskedAboutNext() async throws {
+        let layouts = LayoutModel.shared
+        try await until("the first page") { presented.isEmpty }
+        layouts.open(try layout("a.layout", named: "甲"))
+        try await until("the first") { presented.first?.hasPrefix("导入布局 甲？") == true }
+        layouts.open(try layout("b.layout", named: "乙"))
+        try answer(true)
+        try await until("used where") { layouts.asking != nil && !presented.isEmpty }
+        layouts.asking = nil
+        try await until("the second") { presented.first?.hasPrefix("导入布局 乙？") == true }
+        try answer(false)
+        try await until("answered") { presented.isEmpty }
+        for c in layouts.cards where c.own { layouts.delete(c.id) }
+        try await until("deleted") { !layouts.cards.contains { $0.own } }
+    }
+
     /// Each is asked about once what is there is gone: another page's sheet, another kind's question.
     // @Uat("ST-372", "WD-49")
     func testAFileOpenedOverAnythingIsAskedAboutAfterIt() async throws {
