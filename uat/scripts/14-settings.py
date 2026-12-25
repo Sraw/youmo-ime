@@ -5799,3 +5799,8 @@ def st591(d):
     time.sleep(0.8)
     check(d._node("dev-field-inputPattern") is None, "检查器关了那几行还在")
     return str(facts)
+
+
+case("ST-670", platforms="ios", needs="ios:AppRestUITests 的 testThemeInformation；ThemesTests")(lambda d: None)
+case("ST-671", platforms="ios", needs="ios:AppRestUITests 的 testTheAppTurned")(lambda d: None)
+case("ST-672", platforms="ios", needs="ios:AppRestUITests 的 testDeveloperPage；AboutTests")(lambda d: None)

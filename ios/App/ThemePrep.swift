@@ -23,8 +23,9 @@ enum ThemePrep {
     // TrueType, OpenType, Apple's, a collection. Not WOFF: it is unpacked into memory whole, not mapped
     private static let fontKinds: Set<[UInt8]> = [[0, 1, 0, 0], Array("OTTO".utf8), Array("true".utf8), Array("ttcf".utf8)]
 
-    /// The theme in [dir], not yet stored, or restored from a backup.
-    static func run(_ dir: URL) throws {
+    /// The theme in [dir], not yet stored, or restored from a backup; its versions as drawn.
+    @discardableResult
+    static func run(_ dir: URL) throws -> [ThemeSource] {
         guard let d = themeToDraw(dir: dir.path) else { throw ThemeRefused("主题的 theme.xml 读不了") }
         for f in d.fonts {
             guard reads(font: dir.appendingPathComponent(f)) else { throw ThemeRefused("字体文件读不了：\(f)") }
@@ -59,17 +60,21 @@ enum ThemePrep {
         let copies = Dictionary(uniqueKeysWithValues: files.enumerated().map { i, f in
             (f.name, ThemeDrawn(path: themeCopyName(i: UInt32(i)), width: UInt32(f.size.width), height: UInt32(f.size.height)))
         })
+        var drawn: [ThemeSource] = []
         for dark in [false, true] where dark ? d.dark : d.light {
             guard var source = ThemeSource.read(dir, dark: dark) else { throw ThemeRefused("主题的 theme.xml 读不了") }
             source.copies = copies
             do { try ThemeDrawing(source).tryAll() } catch {
                 Shared.log.error("theme not drawn: \(String(describing: error), privacy: .private)")
+                Journal.error("theme not drawn", error)
                 throw ThemeRefused("这个主题画不出来")
             }
+            drawn.append(source)
         }
         try themeReady(dir: dir.path, light: d.light, dark: d.dark, copies: files.map {
             ThemeCopy(file: $0.name, width: UInt32($0.size.width), height: UInt32($0.size.height))
         })
+        return drawn
     }
 
     /// How much smaller each side has to be for [bytes] together to fit.

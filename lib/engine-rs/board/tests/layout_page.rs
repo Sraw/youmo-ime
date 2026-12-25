@@ -471,3 +471,21 @@ fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
         }
     }
 }
+
+// 九键's settings go with the keys drawn, not with the app's own nine keys alone
+#[test]
+fn a_nine_key_layout_of_the_users_is_the_nine_keys() {
+    let text = std::fs::read_to_string(format!(
+        "{}/../../keyboard-scene/src/commonMain/layouts/nine.xml",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
+    .replace("id=\"nine\" name=\"九键\"", "id=\"my9\" name=\"我的九键\"");
+    let nine =
+        |set: &[(&str, &str)]| page(vec![entry("my9", &text), entry("azerty", &example("azerty"))], &settings(set));
+    let own = nine(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "my9")]);
+    assert_eq!(own.keyboards(im::PINYIN).unwrap().1, "custom:my9");
+    assert!(own.nine_drawn(im::PINYIN) && !own.nine_drawn(im::ENGLISH));
+    assert!(nine(&[("pinyin_keyboard", "NineKeys")]).nine_drawn(im::PINYIN));
+    assert!(!nine(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "azerty")]).nine_drawn(im::PINYIN));
+}

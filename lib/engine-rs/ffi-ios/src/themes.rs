@@ -82,6 +82,8 @@ pub struct UserTheme {
     pub drawn: bool,
     /// this copy of it, as [Themes::ended] names one: another once imported anew
     pub key: String,
+    /// 信息: author, version, licence, format, a line each; empty where it does not read
+    pub info: String,
 }
 
 /// What the keyboard draws of a theme, by their names in it.
@@ -225,6 +227,7 @@ impl Themes {
             dark: l.dark,
             readable: l.readable,
             drawn: l.drawn,
+            info: l.info,
         };
         Ok(t::list(&self.themes).map_err(io)?.into_iter().map(one).collect())
     }

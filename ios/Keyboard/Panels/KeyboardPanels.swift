@@ -35,6 +35,7 @@ final class KeyboardPanels {
         let finish: () -> Void
         let quickInput: () -> Void
         let clipboard: () -> ClipboardPanel
+        let field: () -> UITextInputTraits?
     }
 
     private let bar: CandidateBar
@@ -62,6 +63,7 @@ final class KeyboardPanels {
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
+    private var fieldInfo: FieldInfoPanel?
     private var barMenuPanel: ToolbarMenuPanel?
     private var clipboard: ClipboardPanel?
     private var quickList: QuickListPanel?
@@ -130,6 +132,7 @@ final class KeyboardPanels {
         closeKeyboardPicker()
         closeEditing()
         closeClearing()
+        closeFieldInfo()
     }
 
     /// The toolbar's `clipboard` or `quick_input`.
@@ -589,6 +592,20 @@ final class KeyboardPanels {
         lay(p)
     }
 
+    private func showFieldInfo() {
+        closeMore()
+        closeFieldInfo()
+        guard let field = host.field() else { return }
+        let p = FieldInfoPanel(field, look: look) { [weak self] in self?.closeFieldInfo() }
+        fieldInfo = p
+        lay(p)
+    }
+
+    private func closeFieldInfo() {
+        fieldInfo?.removeFromSuperview()
+        fieldInfo = nil
+    }
+
     private func closeClearing() {
         clearing?.removeFromSuperview()
         clearing = nil
@@ -653,8 +670,16 @@ final class KeyboardPanels {
 
     // MARK: ⋯
 
+    // 开发者's, no button of the bar's
+    private static let inspector = "field_info"
+
     private func showMore() {
-        let panel = MorePanel(toolbar.panel.map(cell), look: look, saved: Typing.shared.learningSaved, held: { [weak self] in self?.showBarMenu($0) },
+        var cells = toolbar.panel.map(cell)
+        if Shared.settings?.bool(forKey: Journal.inspectorKey) == true {
+            cells.append(.init(key: Self.inspector, name: "编辑器信息检查器", icon: "") { [weak self] in self?.showFieldInfo() })
+        }
+        let panel = MorePanel(cells, look: look, saved: Typing.shared.learningSaved,
+                              held: { [weak self] in if $0 != Self.inspector { self?.showBarMenu($0) } },
                               closed: { [weak self] in self?.closeMore() })
         let over = moreOver
         closeMore()

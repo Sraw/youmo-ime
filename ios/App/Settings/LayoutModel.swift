@@ -14,6 +14,8 @@ final class LayoutModel: ObservableObject {
     @Published private(set) var cards: [LayoutCard] = []
     /// A file read, to be asked about: [save] or dropped.
     @Published var opened: (bytes: Data, said: LayoutOpened)?
+    /// The one said yes to, saved once its question has gone.
+    var taken: (bytes: Data, said: LayoutOpened)?
     @Published var asking: Asking?
     @Published var message: (title: String, said: String)?
     @Published var deleting: (id: String, said: String)?
@@ -83,6 +85,7 @@ final class LayoutModel: ObservableObject {
     func save(_ asked: (bytes: Data, said: LayoutOpened)) {
         let (bytes, o) = asked
         opened = nil
+        taken = nil
         work { page in
             let change = try page.save(bytes: bytes)
             Self.put(change.puts)

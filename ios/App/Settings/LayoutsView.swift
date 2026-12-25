@@ -13,8 +13,11 @@ struct LayoutsView: View {
         List {
             if let shown {
                 Section(shown.name) {
-                    LayoutPreview(card: shown, dark: scheme == .dark)
+                    LayoutPreview(board: shown.id, text: shown.text, dark: scheme == .dark)
                         .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
+                        // turned, a whole row's width would fill the screen
+                        .frame(maxWidth: ThemeDrawing.size.width + 40)
+                        .frame(maxWidth: .infinity)
                         .listRowInsets(EdgeInsets())
                         .accessibilityIdentifier("layoutPreview")
                 }
@@ -91,9 +94,10 @@ private struct LayoutThumbnail: View {
     }
 }
 
-/// A layout in the theme shown now, as the keyboard draws it.
+/// A layout in the theme shown now, as the keyboard draws it: the user's own [text], or the app's [board].
 private struct LayoutPreview: UIViewRepresentable {
-    let card: LayoutCard
+    let board: String
+    let text: String?
     let dark: Bool
 
     final class Keys: UIView {
@@ -121,10 +125,10 @@ private struct LayoutPreview: UIViewRepresentable {
         guard let source = ThemeSource.shown(systemDark: dark, packs: ThemeDrawing.packs) else { return }
         do {
             let drawing = ThemeDrawing(source)
-            if let text = card.text {
+            if let text {
                 try drawing.draw(userSceneLayout(text: text), to: view.keys)
             } else {
-                try drawing.draw(card.id, to: view.keys)
+                try drawing.draw(board, to: view.keys)
             }
         } catch {
             Shared.log.error("layout preview: \(String(describing: error), privacy: .private)")
@@ -139,11 +143,10 @@ struct LayoutQuestions: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(model.opened?.said.title ?? "", isPresented: Binding(get: { model.opened != nil && here }, set: { _ in }),
-                   presenting: model.opened) { o in
-                Button("导入") { model.save(o) }
-                Button("取消", role: .cancel) { model.opened = nil }
-            } message: { Text($0.said.said) }
+            .sheet(item: Binding(get: { here ? model.opened.map(Asked.init) : nil }, set: { _ in }), onDismiss: {
+                // the next question only once this one's sheet has gone: two at a time are not shown
+                if let o = model.taken { model.save(o) }
+            }) { LayoutImportSheet(opened: $0.opened) }
             .alert("布局", isPresented: Binding(get: { yesOrNo != nil && here }, set: { _ in }), presenting: yesOrNo) { a in
                 Button("用") {
                     model.asking = nil
@@ -171,10 +174,53 @@ struct LayoutQuestions: ViewModifier {
             .onDisappear { model.pages -= outside ? 0 : 1 }
     }
 
+    private struct Asked: Identifiable {
+        let opened: (bytes: Data, said: LayoutOpened)
+        var id: Data { opened.bytes }
+    }
+
     // both are there while the page is over the first one: the page alone asks then
     private var here: Bool { outside == (model.pages == 0) }
 
     private var yesOrNo: LayoutModel.Asking? { model.asking.flatMap { $0.ask.one || !$0.ask.panel.isEmpty ? $0 : nil } }
+}
+
+/// The question of an import, with the layout's picture as Android's.
+private struct LayoutImportSheet: View {
+    let opened: (bytes: Data, said: LayoutOpened)
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Pages {
+            Form {
+                Section {
+                    LayoutPreview(board: opened.said.id, text: String(decoding: opened.bytes, as: UTF8.self), dark: scheme == .dark)
+                        .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .frame(maxWidth: ThemeDrawing.size.width)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement()
+                        .accessibilityLabel("键盘预览")
+                        .accessibilityIdentifier("layoutPicture")
+                }
+                if !opened.said.said.isEmpty { Section { Text(opened.said.said).accessibilityIdentifier("layoutSaid") } }
+            }
+            .navigationTitle(opened.said.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { LayoutModel.shared.opened = nil } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("导入") {
+                        LayoutModel.shared.taken = opened
+                        LayoutModel.shared.opened = nil
+                    }
+                    .accessibilityIdentifier("layoutImport")
+                }
+            }
+        }
+        // its buttons alone answer it
+        .interactiveDismissDisabled()
+    }
 }
 
 private struct LayoutUses: View {

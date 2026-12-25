@@ -69,6 +69,7 @@ struct SystemPasteboard: Pasteboard {
             defer { done.signal() }
             guard let url, let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
                 Shared.log.error("paste: \(String(describing: error), privacy: .public)")
+                if let error { Journal.error("paste failed", error) } else { Journal.error("paste: nothing came") }
                 return
             }
             if size > most {
@@ -83,6 +84,7 @@ struct SystemPasteboard: Pasteboard {
         // a provider that never calls back would leave the panel reading for good, and this copy never kept
         guard done.wait(timeout: .now() + 10) == .success else {
             Shared.log.error("paste: no file in 10 s")
+            Journal.error("paste: no file in 10 s")
             return Loaded(copy: .slow)
         }
         return loaded

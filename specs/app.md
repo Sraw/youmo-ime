@@ -2262,6 +2262,17 @@ an app says of a field is written, for 编辑器信息检查器, only while that
 (`FieldInfo.ets`). Panics are counted by a hook in either process into one file. A new log line: `journalNote` with numbers.
 Tested by `journal.rs` and `FieldInfo.test.ets`.
 
+**And on iPhone** (`DeveloperView`, `LogsView`, from 关于): the same journal, `youmo_kept::journal`, by ffi-ios `journal_door`,
+in the App Group, so the keyboard keeps its half only with 完全访问. `Journal.note` and `.error` take a `StaticString` and
+numbers, an error its code: text cannot be given them. 编辑器信息检查器 is an ⓘ in ⋯ (`FieldInfoPanel`, `FieldTraits.lines`),
+shown over the field itself, so nothing of it is written. 关于's data, commit and time are Info.plist keys that
+`ios/tools/version.sh` fills in; `data_age::stale` with them is the home page's 这一版已超过半年. Tests: `JournalTests`, `AboutTests`,
+`FieldTests`, `BoardsHarnessTests.testTheFieldInspector`.
+
+**The iPhone app's import questions** (`ThemeImportSheet`, `LayoutImportSheet`) are sheets with the picture as the keyboard will
+draw it: the theme's from what `ThemePrep.run` made ready, before it is stored. Only their buttons close them. The app turns on
+its side; a page with a preview pinned over its rows has it beside them then.
+
 ## Theme files (`data/theme/`)
 
 A custom theme is `files/host-theme/<name>.json` and the files it names beside it, by file name

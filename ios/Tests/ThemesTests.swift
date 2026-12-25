@@ -195,6 +195,37 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(left, ["two"], "what was given up is gone")
     }
 
+    /// Asked with its picture: a version drawn for each it has.
+    func testAnImportIsAskedWithItsPicture() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        let o = try XCTUnwrap(m.opened)
+        XCTAssertEqual(m.openedLooks.map(\.dark), [false, true])
+        for s in m.openedLooks { XCTAssertTrue(s.text.contains("name=\"one\"")) }
+        XCTAssertFalse(o.layouts, "no layouts to ask about")
+    }
+
+    /// 信息 is what the theme's file says; what a card shows beside the name is said with it.
+    func testACardTellsOfItsTheme() throws {
+        let (m, _) = model()
+        m.open(try file("one"))
+        wait("asked") { m.opened != nil }
+        m.place(try XCTUnwrap(m.opened))
+        wait("placed") { !m.reading && !m.cards.filter(\.user).isEmpty }
+        let one = try XCTUnwrap(m.cards.first { $0.user })
+        XCTAssertTrue(one.info.contains("主题格式"), one.info)
+        XCTAssertTrue(one.exportable)
+        XCTAssertEqual(m.notes(one), [])
+        var other = one
+        (other.light, other.dark) = (true, false)
+        XCTAssertEqual(m.notes(other), ["无深色"])
+        (other.light, other.dark) = (false, true)
+        XCTAssertEqual(m.notes(other), ["无浅色"])
+        other.usable = false
+        XCTAssertEqual(m.notes(other).first, "这一版用不了")
+    }
+
     func testADeletionWhileAFileIsReadWaits() throws {
         let (m, themes) = model()
         m.open(try file("one"))

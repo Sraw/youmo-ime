@@ -705,6 +705,13 @@ impl<'a> Page<'a> {
         Some((out, format!("{CUSTOM}{id}")))
     }
 
+    /// Whether [im] is typed on the nine keys now, its own or a user's layout of them: 九键's settings are its too.
+    pub fn nine_drawn(&self, im: &str) -> bool {
+        use im_keyboards::Layout::{EnglishNine, PinyinNine, ShuangpinNine};
+        let layout = im_keyboards::shown(im, &self.chosen, &self.scheme, false).layout;
+        matches!(layout, PinyinNine | ShuangpinNine | EnglishNine)
+    }
+
     /// A choice of [Page::keyboards] made.
     pub fn choose(&self, im: &str, value: &str) -> Puts {
         let slot = slot(im);

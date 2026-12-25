@@ -16,6 +16,12 @@ final class InputMethodsTests: XCTestCase {
         XCTAssertEqual(InputMethod.addable(InputMethod.all.map(\.id)), [])
     }
 
+    /// 每页候选数 is asked where the engine's other settings are, as the engine bounds it.
+    func testThePageSizeIsOnTheSharedPage() throws {
+        let item = try XCTUnwrap(SettingTexts.shared.flatMap(\.items).first { $0.id == "PageSize" })
+        XCTAssertEqual(item.title, "每页候选数")
+    }
+
     func testTheEngineTakesOnlyWhatIsSet() throws {
         let name = "InputMethodsTests"
         let settings = try XCTUnwrap(UserDefaults(suiteName: name))
