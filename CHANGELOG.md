@@ -92,6 +92,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**学习备份** 里恢复、退回做完以后，回到这一页会说做成没有；还有恢复在等时，**退回恢复前** 先不能点，以前点了退掉的是刚排的那次。
 - 鸿蒙：在设置里恢复宠物的默认位置、或恢复备份以后，键盘上的宠物马上到位；悬浮和贴底的键盘各记各的位置。
 - 鸿蒙：开着读屏时，文本编辑里的箭头和 ⌫ 双击有反应了；系统关了动画时，按键动效和宠物也停。
+- 鸿蒙：手机空间不够、词库没能并入基础词库时，不再留下半个。
 
 ### Main changes
 
@@ -158,6 +159,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the learning backups page says how a restore or a revert went when you come back to it. While a restore waits, going back to before the last one is not offered: it undid the one still waiting.
 - HarmonyOS: the pet moves at once when its place is reset in the settings or a backup is restored, and the floating and the docked keyboard each keep a place of their own.
 - HarmonyOS: with the screen reader on, a double tap on the arrows and ⌫ in text editing works. Key effects and the pet hold still when the system's animations are off.
+- HarmonyOS: a word list that could not be merged into the base dictionary, the phone being full, no longer leaves half of one behind.
 
 ---
 

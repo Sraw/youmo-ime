@@ -30,6 +30,8 @@ const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/';
 // the hashes of the layouts themes made, so an import writes over none the user changed
 const MADE_LAYOUTS = 'theme-layouts.json';
 const NONE: ThemePacks = { packs: [], unread: [] };
+// the most libyoumo_ohos.so reads of a theme or a skin: a larger file is not copied for it to refuse
+const MOST_THEME_BYTES = 64 * 1024 * 1024;
 
 // over the page: an import to confirm, or a theme's information
 interface Sheet {
@@ -318,6 +320,9 @@ struct ThemesPage {
       const name = new fileUri.FileUri(uris[0]).name;
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       try {
+        if (fileIo.statSync(file.fd).size > MOST_THEME_BYTES) {
+          throw new Error('主题文件超过 64 MB');
+        }
         await fileIo.copyFile(file.fd, copy);
       } finally {
         fileIo.closeSync(file);
