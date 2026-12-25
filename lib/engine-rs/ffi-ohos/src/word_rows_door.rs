@@ -154,7 +154,7 @@ impl Task for CutsFinding {
         let find = || {
             let opened =
                 Opener::new().open_within(pack, self.at.0, self.at.1, PACK_NAME, lent, None, 0, Duration::ZERO)?;
-            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let Some(typist) = opened else { return Err("the text pack did not open".to_string()) };
             // the sentence models are not asked
             typist.set_options("LOW", &self.options)?;
             typist.set_additions("", "", &self.rare_chars)?;

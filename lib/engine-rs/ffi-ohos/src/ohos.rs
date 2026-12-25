@@ -1949,7 +1949,7 @@ impl Task for CommonImporting {
             }
             let opened =
                 Policy::new().open_within(pack, self.offset, self.length, PACK_NAME, lent, None, 0, Duration::ZERO)?;
-            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let Some(typist) = opened else { return Err("the text pack did not open".to_string()) };
             let made = typist.import_common_words(&self.list, &bytes);
             close_after(typist);
             made
@@ -2004,7 +2004,7 @@ impl Task for RareOpening {
         let open = || {
             let opened =
                 Policy::new().open_within(pack, self.offset, self.length, PACK_NAME, lent, None, 0, Duration::ZERO)?;
-            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let Some(typist) = opened else { return Err("the text pack did not open".to_string()) };
             let page = typist.rare_page(&self.text);
             close_after(typist);
             page
