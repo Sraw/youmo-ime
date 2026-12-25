@@ -4,7 +4,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { committed, RESTORE_DIR } from '../../../main/ets/common/RestoreFiles';
 import { BACKUP_IN, BACKUP_OUT, importTemp, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
-import { BackupAsk, RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
+import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { mailWaits, SeenFiles, Settings, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
 import { MemoryPrefs } from './MemoryPrefs';
 import { afterCase, harnessCase } from './Strict';
@@ -50,7 +50,7 @@ export default function restoresHarnessTest() {
     it('aBackupWaitsForALearningRestoreNotDone', 0, async () => harnessCase('RestoresHarness/aBackupWaitsForALearningRestoreNotDone', () => {
       const s = new Settings();
       const waits = [mailWaits(s)];
-      for (const op of [RESTORE, REVERT]) {
+      for (const op of [LEARNING_RESTORE, REVERT]) {
         const ask: BackupAsk = { asked: 9, ops: [{ id: 9, op: op, name: 'a' }] };
         s.backupAsk = JSON.stringify(ask);
         s.backupAnswer = '';

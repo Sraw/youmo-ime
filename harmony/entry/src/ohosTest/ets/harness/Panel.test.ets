@@ -6,7 +6,7 @@ import { KeyEvent as InputKeyEvent } from '@kit.InputKit';
 import { util } from '@kit.ArkTS';
 import { fileIo } from '@kit.CoreFileKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
-import { Clip, petSpotSet, SceneTheme } from 'libyoumo_ohos.so';
+import { ClipCard, petSpotSet, SceneTheme } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase, present } from './Strict';
@@ -283,8 +283,8 @@ export default function panelHarnessTest() {
       async () => harnessCase('PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore', async () => {
         const h = await KeyboardHarness.typing(new FakeField());
         const clips = present(Typing.clips(), 'the clips');
-        const texts = (): string => clips.list(false).map((c: Clip) => c.text).join();
-        const idOf = (text: string): number => present(clips.list(false).find((c: Clip) => c.text === text), text).id;
+        const texts = (): string => clips.list(false).map((c: ClipCard) => c.shown).join();
+        const idOf = (text: string): number => present(clips.list(false).find((c: ClipCard) => c.shown === text), text).id;
         ['甲', '乙', '丙'].forEach((t: string, i: number) => clips.add(t, 1000 + i, 60));
         const edited = clips.setText(idOf('乙'), '甲');
         const once = texts();
@@ -303,7 +303,7 @@ export default function panelHarnessTest() {
         Typing.undoAct();
         const undone = texts();
         h.close();
-        expect(edited).assertEqual('saved');
+        expect(edited).assertTrue();
         expect(once).assertEqual('丙,甲');
         expect(stays).assertTrue();
         expect(gone).assertTrue();

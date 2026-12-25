@@ -933,7 +933,11 @@ def tb454(d):
     harmony_clip_act(d, "Edit")
     check(wait_for(lambda: d._node("clip-text"), 8), "再点编辑，没打开编辑的页")
     d.fill("clip-text", " walk")
-    d.hdc.sh("uitest uiInput keyEvent Back")
+    # the first puts the keyboard away
+    for _ in range(2):
+        if "继续编辑" not in said():
+            d.hdc.sh("uitest uiInput keyEvent Back")
+            time.sleep(0.8)
     answer("继续编辑")
     kept = (d._node("clip-text") or {}).get("text", "")
     check("park" in kept and "walk" in kept, f"继续编辑，框里是「{kept}」")

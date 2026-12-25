@@ -131,6 +131,7 @@ export default function methodsHarnessTest() {
         const back = h.acts.shift;
         taps(h, ['h', 'i']);
         h.acts.openPanel('Emoji');
+        h.settle();
         h.acts.showLayout('Text');
         const inWord = h.acts.shift;
         h.close();

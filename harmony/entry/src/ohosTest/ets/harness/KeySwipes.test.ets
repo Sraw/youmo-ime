@@ -576,6 +576,7 @@ export default function keySwipesHarnessTest() {
       h.swipe('e', 0, DOWN);
       CLIPBOARD.open();
       const favorites = Typing.shown.clipboard && CLIPBOARD.favorites;
+      CLIPBOARD.show(false);
       Typing.shown.clipboard = false;
       h.swipe('r', 0, DOWN);
       const board = h.acts.board;
