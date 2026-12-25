@@ -1410,6 +1410,9 @@ def st599(d):
 
     def ticked():
         return [(d._node(k) or {}).get("checked") for k in keys]
+
+    def rows():
+        return [[(d._node(k) or {}).get(a) for a in ("bounds", "accessibilityId")] for k in keys]
     d._back_home()
     d._open_settings("corrections")
     d._scroll_to("settings-corrections")
@@ -1420,10 +1423,13 @@ def st599(d):
     said = _layout_texts(d.hdc.layout())
     for name, note in CORRECTIONS.items():
         check(name in said and note in said, f"没有「{name}」和它的说明")
+    before = rows()
     for k in keys[2:]:
         d._tap_node(k)
         time.sleep(0.8)
     d.shot("full", "纠错的四个开关")
+    # a row built anew loses a screen reader's place
+    check(rows() == before, f"开关一拨，那几行就换了：{before} → {rows()}")
     check(ticked() == ["true", "false", "true", "true"], f"勾上两个后不对：{ticked()}")
     check("错拼和按偏的键，漏按的键，按反的键" in _layout_texts(d.hdc.layout()), "纠错下面没列出开着的三个")
     for k in keys[2:]:
