@@ -5,15 +5,9 @@ import UIKit
 final class Toolbar: UIView {
     /// Android's key of a bar button this keyboard has and its words (ToolbarWorks, which 工具栏按钮 offers).
     static let names = Dictionary(uniqueKeysWithValues: ToolbarWorks.names.map { ($0.key, $0.name) })
-    /// The engine's toggles' names in a state (ToolbarButtonLooks.said), for ⋯'s cells and VoiceOver.
-    static func said(_ t: BarToggle) -> String {
-        switch t.key {
-        case "trad_simp": return t.on ? "繁体" : "简体"
-        case "full_width": return t.on ? "全角" : "半角"
-        case "punctuation": return t.on ? "中文标点" : "英文标点"
-        default: return names[t.key] ?? ""
-        }
-    }
+    /// The engine's toggles by what each turns on (ToolbarButtonLooks.toggle), for ⋯'s cells and VoiceOver: lit while it is.
+    static let toggles = ["trad_simp": "繁体", "full_width": "全角", "punctuation": "中文标点"]
+    static func onSaid(_ on: Bool) -> String { on ? "已开" : "已关" }
     static let more = "more", menu = "menu"
     private static let back = "back"
     static func feedbackSaid(_ key: String, on: Bool) -> String {
@@ -98,7 +92,8 @@ final class Toolbar: UIView {
 
     var look = PanelLook() {
         didSet {
-            for (key, b) in buttons { b.tintColor = tint(lit: key == "habits" && !Shared.useHabits) }
+            let on = Set(Typing.shared.toggles.filter(\.on).map(\.key))
+            for (key, b) in buttons { b.tintColor = tint(lit: on.contains(key) || key == "habits" && !Shared.useHabits) }
             addresses.look = look
         }
     }
@@ -182,10 +177,13 @@ final class Toolbar: UIView {
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
             // habits off is lit, as Android's: the keyboard is not as the user left it
-            let lit = b.key == "habits" && !habits
+            let lit = b.key == "habits" && !habits || toggle?.on == true
             v.setImage(theme.icon(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side, tint: tint(lit: lit)), for: .normal)
             v.ground = .init(theme.shell, lit: lit, most: bar?.lineHeight ?? high)
-            if let toggle { v.accessibilityLabel = Self.said(toggle) }
+            if let toggle {
+                v.accessibilityLabel = Self.toggles[b.key]
+                v.accessibilityValue = Self.onSaid(toggle.on)
+            }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
             if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
@@ -362,6 +360,8 @@ final class MorePanel: UIView {
         var name: String
         var icon: String
         var on = false
+        /// Whether it is on, said by VoiceOver beside a name that does not change.
+        var toggles = false
         var act: () -> Void
     }
 
@@ -415,6 +415,7 @@ final class MorePanel: UIView {
                 hold.on(b) { held(cell.key) }
                 b.accessibilityIdentifier = "more-\(cell.key)"
                 b.accessibilityLabel = cell.name
+                if cell.toggles { b.accessibilityValue = Toolbar.onSaid(cell.on) }
                 b.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "改按钮位置") { _ in
                     held(cell.key)
                     return true

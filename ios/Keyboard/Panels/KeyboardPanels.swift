@@ -696,9 +696,10 @@ final class KeyboardPanels {
             c.icon = barIcon(key: b.key, on: c.on)
         default:
             guard let t = Typing.shared.toggles.first(where: { $0.key == b.key }) else { break }
-            c.name = Toolbar.said(t)
+            c.name = Toolbar.toggles[b.key] ?? c.name
             c.icon = t.icon
             c.on = t.on
+            c.toggles = true
         }
         return c
     }

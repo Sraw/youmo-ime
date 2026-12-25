@@ -169,8 +169,8 @@ const UNAVAILABLE = 0.38;
 
 // habits off is lit: the keyboard is not as the user left it
 function isOn(key: string, shown: Shown): boolean {
-  return key === 'handwriting' && shown.handwriting && shown.handwritingHere || key === 'habits' && !Typing.habits() ||
-    key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
+  return toggleOf(key, shown)?.on === true || key === 'handwriting' && shown.handwriting && shown.handwritingHere ||
+    key === 'habits' && !Typing.habits() || key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
 }
 
 // a button lit while what it turns on is on
@@ -191,17 +191,20 @@ const FEEDBACK: string[] = ['key_sound', 'vibration'];
 // 清掉最近's spans, as Android's LearningOp.Span
 const SPANS: string[][] = [['TenMinutes', '最近 10 分钟'], ['Hour', '最近 1 小时'], ['Today', '今天']];
 const CLEAR_MESSAGE = '这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。';
-// a toggle's state's name, on and off, as Android's ToolbarButtonLooks.said
-const STATES: Map<string, string[]> = new Map([
-  ['trad_simp', ['繁体', '简体']], ['full_width', ['全角', '半角']], ['punctuation', ['中文标点', '英文标点']]
-]);
+// a toggle by what it turns on, as Android's ToolbarButtonLooks.toggle: lit while it is
+const TOGGLE_NAMES: Map<string, string> = new Map([['trad_simp', '繁体'], ['full_width', '全角'], ['punctuation', '中文标点']]);
 
 // the toggle of key offered here, and whether it is on
 function toggleOf(key: string, shown: Shown): BarToggle | undefined {
   return shown.toggles.find((t: BarToggle) => t.key === key);
 }
 
-// a toggle by its state, as Android's ToolbarButtonLooks.said
+// a cell's name in ⋯
+function named(key: string, shown: Shown): string {
+  return TOGGLE_NAMES.get(key) ?? (key === 'habits' ? said(key, shown) : BAR_NAMES.get(key)) ?? '设置';
+}
+
+// what a screen reader says: a toggle with whether it is on
 function said(key: string, shown: Shown): string | undefined {
   if (key === 'word_hint') {
     return Typing.wordHintOn() ? '单词提示：开' : '单词提示：关';
@@ -214,7 +217,7 @@ function said(key: string, shown: Shown): string | undefined {
   }
   const toggle = toggleOf(key, shown);
   if (toggle !== undefined) {
-    return STATES.get(key)?.[toggle.on ? 0 : 1];
+    return `${TOGGLE_NAMES.get(key)}，${toggle.on ? '已开' : '已关'}`;
   }
   const name = BAR_NAMES.get(key);
   return key !== 'handwriting' ? name : !shown.handwritingHere ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
@@ -835,7 +838,7 @@ export struct MorePanel {
           }
           .width(LIT)
           .height(LIT)
-          Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
+          Text(named(b.key, this.shown))
             .fontSize(12)
             .fontColor(colorOf(this.colors, 'keyText'))
         }
@@ -843,6 +846,7 @@ export struct MorePanel {
         .width('25%')
         .height(72)
         .accessibilityGroup(true)
+        .accessibilityText(TOGGLES.includes(b.key) ? said(b.key, this.shown) : named(b.key, this.shown))
         .opacity(faint(b.key, this.shown))
         .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
         .onTouch(pressFeel)

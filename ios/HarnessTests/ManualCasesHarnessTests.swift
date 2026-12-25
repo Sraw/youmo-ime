@@ -44,23 +44,23 @@ final class ManualCasesHarnessTests: HarnessCase {
         try launch()
         let comma = app.buttons["key-comma"]
         XCTAssertEqual(comma.label, "，")
-        toggle("英文标点")
+        toggle(chinese: false)
         XCTAssertEqual(comma.label, ",")
         comma.tap()
         until("an English comma") { self.fieldText() == "," }
-        toggle("中文标点")
+        toggle(chinese: true)
         XCTAssertEqual(comma.label, "，")
         comma.tap()
         until("a Chinese comma") { self.fieldText() == ",，" }
     }
 
-    private func toggle(_ to: String) {
+    private func toggle(chinese: Bool) {
         if app.buttons["drop-predictions"].exists { app.buttons["drop-predictions"].tap() }
         if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
         app.buttons["bar-more"].tap()
         XCTAssertTrue(app.buttons["more-punctuation"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["more-punctuation"].tap()
-        XCTAssertEqual(app.buttons["more-punctuation"].label, to)
+        XCTAssertEqual(app.buttons["more-punctuation"].value as? String, chinese ? "已开" : "已关")
         app.buttons["more-close"].tap()
         XCTAssertTrue(app.buttons["key-comma"].waitForExistence(timeout: 5), app.debugDescription)
     }

@@ -158,7 +158,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertFalse(app.staticTexts["notice"].exists)
     }
 
-    private static let zhuyin = "注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。"
+    private static let zhuyin = "注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。"
 
     // where what an engine could not read of its record waits to be told
     private static let aside = "kept_aside_unsaid", lost = "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复"
@@ -362,7 +362,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         more()
         app.buttons["more-trad_simp"].tap()
         app.buttons["more-punctuation"].tap()
-        XCTAssertEqual([app.buttons["more-trad_simp"].label, app.buttons["more-punctuation"].label], ["繁体", "英文标点"])
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已开", "已关"])
         app.buttons["more-close"].tap()
         try h.killed()
         h.show()
@@ -372,7 +372,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         app.buttons["key-comma"].tap()
         wait("國家,")
         more()
-        XCTAssertEqual([app.buttons["more-trad_simp"].label, app.buttons["more-punctuation"].label], ["繁体", "英文标点"])
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已开", "已关"])
     }
 
     /// Killed and shown again: the settings and what was learned are there, and it types.
