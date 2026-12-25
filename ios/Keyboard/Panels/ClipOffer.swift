@@ -65,8 +65,8 @@ final class ClipOffer {
     /// How long since this copy was first seen, which is all that is known of when it was made; nil for one the panel read
     /// before, or made while the history was off.
     private static func ago(_ count: Int) -> Int64? {
-        if let was = PasteMarks.offered, was.count == count { return ClipStore.now - was.at }
         guard count != PasteMarks.seen else { return nil }
+        if let was = PasteMarks.offered, was.count == count { return ClipStore.now - was.at }
         PasteMarks.offered = (count, ClipStore.now)
         return 0
     }

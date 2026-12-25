@@ -17,6 +17,7 @@ extension TypingUITests {
 
     private func cell(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
 
+    // a plain one stays 1 s, no longer than a first look takes: read it in tests launched with -testUndoSeconds
     private var notice: String { app.staticTexts["notice"].waitForExistence(timeout: 3) ? app.staticTexts["notice"].label : "" }
 
     /// The system's question about a paste from another app, if it asks, answered.
@@ -123,7 +124,7 @@ extension TypingUITests {
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
     // @Uat("TB-08", "TB-70", "TB-44", "TB-352")
     func testClipboard() {
-        launch(["-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["clip-back"].tap()
@@ -215,7 +216,7 @@ extension TypingUITests {
     /// A search's hit held: its card's menu, and the search stays open with its letters, up to date after each action.
     // @Uat("TB-379")
     func testClipboardSearchMenu() {
-        launch(["-testPanels", "YES", "-fillClips", "2"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "2"])
         panel("clipboard")
         XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5))
         app.buttons["clip-search"].tap()
@@ -258,7 +259,7 @@ extension TypingUITests {
     /// panel's next opening, as any copy, and compared there: the runner reading the pasteboard would be asked 允许粘贴.
     // @Uat("TB-403")
     func testPiecesCopied() {
-        launch(["-testPanels", "YES", "-fillClips", "1"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "1"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
         cell("clip-0").press(forDuration: 0.8)

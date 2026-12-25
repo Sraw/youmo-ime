@@ -96,6 +96,18 @@ final class ClipOfferHarnessTests: UatHarnessCase {
         XCTAssertFalse(offer.waitForExistence(timeout: 1), "no full access")
     }
 
+    /// A field that turns out secret as it is typed in: what was offered before goes.
+    // @Uat("TB-09")
+    func testAFieldTurnedSecretDropsTheOffer() throws {
+        try start()
+        copy("散步")
+        XCTAssertTrue(offer.waitForExistence(timeout: 5), app.debugDescription)
+        h.proxy.isSecureTextEntry = true
+        XCTAssertFalse(h.controller.learning)
+        h.settle()
+        XCTAssertFalse(offer.waitForExistence(timeout: 1))
+    }
+
     // MARK: felt
 
     private var heard: [String] = []

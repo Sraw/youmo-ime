@@ -59,6 +59,7 @@ final class KeyboardViewController: UIInputViewController {
         seenSecret = true
         // the next field's, not told of yet: the address of the one before stays
         if field == shownField { addresses.unlearn() }
+        panels.lookAtCopied()
     }
 
     // the field as last seen: another is told apart by these, though the keyboard stayed up

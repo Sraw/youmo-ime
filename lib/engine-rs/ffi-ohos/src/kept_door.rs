@@ -286,7 +286,8 @@ impl ClipSearch {
     /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
     #[napi(catch_unwind)]
     pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> Result<()> {
-        told(self.0.write().unwrap_or_else(PoisonError::into_inner).begin(&clips.0, favorites, listening))
+        // no copy is marked here: one that came marked is always dots, as in the lists
+        told(self.0.write().unwrap_or_else(PoisonError::into_inner).begin(&clips.0, favorites, listening, true))
     }
 
     #[napi(catch_unwind)]

@@ -2284,7 +2284,7 @@ Rules for settings, all decided:
   sends the keyboard no `changedNotification`, so `changeCount` is asked again as the bar comes to rest and as the field tells of anything. It says the kind, not the text, and lasts
   the board crate's 30 s from when the keyboard first saw the change (`PasteMarks.offered`, kept across fields and processes: when a copy was
   made is not told). What a read or a use has marked is not offered again; a password's field, one not learned from, the settings off and no
-  full access offer nothing. The tap types that very change or none (`tapped(only:)`). A copy with a concealing type is kept `sensitive`: dots
+  full access offer nothing. The tap types that very change or none (`tapped(only:)`). A copy with a concealing type is kept `sensitive`; a transient or auto-generated one is typed by a tap and never kept. Dots
   by `clipboard_mask_sensitive`, no search, no kind, no favourite in a backup, as Android's, by `youmo_kept::clips` for iOS and HarmonyOS both.
   A link is kept cleaned (`youmo_kept::trackers`, with data-and-build.md's own table); 粘贴 types it as copied, a clip or the offer cleaned.
   Change together: Android's `ClipboardManager`, `clips.rs`, `panel.rs`, PRIVACY.md. Held by `ClipTakeTests`, `ClipOfferTests`, `ClipOfferHarnessTests`.

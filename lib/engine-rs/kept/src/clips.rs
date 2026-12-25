@@ -153,7 +153,9 @@ impl All {
     fn merge(&mut self, restored: &[u8], room: usize) {
         let Ok(Restored { v: 1, mut items }) = serde_json::from_slice(restored) else { return };
         items.sort_by_key(|i| Reverse(i.time));
-        let mut there: HashSet<String> = self.clips.iter().filter(|c| c.favorite).map(|c| c.text.clone()).collect();
+        // a backup has none marked, and a marked one of the same text is another clip
+        let mut there: HashSet<String> =
+            self.clips.iter().filter(|c| c.favorite && !c.sensitive).map(|c| c.text.clone()).collect();
         let mut bytes = self.bytes(true);
         let mut left_out = 0;
         items.retain(|i| {
@@ -792,6 +794,19 @@ mod tests {
     }
 
     // @Uat("PR-99")
+    // @Uat("TB-401")
+    #[test]
+    fn a_restored_favourite_is_another_than_a_marked_one_of_its_text() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let c = of(&dir, &[]);
+        c.take("same".into(), true, 1, UNLIMITED).unwrap();
+        c.favorite(id(&c, false, "same"), 2).unwrap();
+        fs::write(dir.path().join(TO_MERGE), r#"{"v":1,"items":[{"text":"same","time":1}]}"#).unwrap();
+        let marks: Vec<bool> = c.cards(true, false).unwrap().iter().map(|c| c.sensitive).collect();
+        assert_eq!(marks, [false, true]);
+        assert_eq!(c.left_out().unwrap(), 0);
+    }
+
     #[test]
     fn restored_favourites_past_the_room_are_left_out_the_oldest_first() {
         let dir = tempfile::tempdir().unwrap();

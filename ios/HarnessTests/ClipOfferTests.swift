@@ -64,6 +64,11 @@ final class ClipOfferTests: XCTestCase {
     func testNoOfferOfWhatIsReadKeptOrNoText() {
         PasteMarks.seen = board.changeCount
         XCTAssertNil(look())
+        // offered, then read by the panel
+        board.changeCount += 1
+        XCTAssertNotNil(look())
+        PasteMarks.seen = board.changeCount
+        XCTAssertNil(look(), "offered again after the panel read it")
         board.changeCount += 1
         XCTAssertNil(look(allowed: false))
         XCTAssertNotNil(look(), "a password's field hides it, no more")

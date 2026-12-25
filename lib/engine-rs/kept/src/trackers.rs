@@ -39,6 +39,11 @@ mod tests {
                 "https://mp.weixin.qq.com/s?__biz=a&mid=1&idx=1&sn=b&chksm=c&scene=1",
                 "https://mp.weixin.qq.com/s?__biz=a&mid=1&idx=1&sn=b",
             ),
+            (
+                "https://www.bilibili.com:443/video/BV1x?p=2&vd_source=a&timestamp=1",
+                "https://www.bilibili.com:443/video/BV1x?p=2",
+            ),
+            ("https://x.com:443/a/status/1?s=20", "https://x.com:443/a/status/1"),
             ("https://youtu.be/abc?si=x&t=30", "https://youtu.be/abc?t=30"),
             ("https://x.com/a/status/1?s=20&t=x", "https://x.com/a/status/1"),
             ("https://www.google.com/search?q=a+b&ved=x&ei=y", "https://www.google.com/search?q=a+b"),
@@ -58,6 +63,9 @@ mod tests {
             // a lookalike is not the site
             "https://notbilibili.com/a?vd_source=1",
             "https://example.com/?u=https://www.bilibili.com/&vd_source=1",
+            // a site's own parameter where it is not only for tracking: an account's page of articles, a page that is no video
+            "https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=a&scene=124#wechat_redirect",
+            "https://space.bilibili.com/1/video?up_id=1&timestamp=2",
             // needed to open the note
             "https://www.xiaohongshu.com/explore/1?xsec_token=a&xsec_source=pc_share",
         ] {
