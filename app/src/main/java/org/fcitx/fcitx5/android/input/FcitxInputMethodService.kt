@@ -1953,6 +1953,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val startText = lazy(LazyThreadSafetyMode.NONE) { startText(attribute, again) }
         val sameField = staysInField(attribute, restarting, codeKept, startText::value)
         stayedInField = sameField
+        if (!sameField) inkField.ends()
         // sometimes when restarting input, onUpdateSelection happens before onStartInput, and
         // initialSel{Start,End} is outdated: the client app's job, a workaround would add bugs
         selection.startInput(again, attribute.initialSelStart, attribute.initialSelEnd)
@@ -2409,6 +2410,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onFinishInput() {
         terminalSlowTill = 0L
         Timber.d("onFinishInput")
+        inkField.ends()
         // a talk with the keyboard already hidden: what was heard typed now, while the connection is that field's
         inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.LEFT)
         // before the connection goes (the framework would keep it as text)

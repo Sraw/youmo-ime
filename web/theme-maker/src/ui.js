@@ -1162,7 +1162,8 @@
         if (n.kind === 'skin') said.push('已从皮肤转成主题');
         if (n.kind === 'min-app') notice = M.minAppNotice(n.version);
       }
-      if (said.length) toast(said.concat(unread ? M.UNREAD_DRAFT : []).join('；'), unread ? 10000 : undefined);
+      if (unread) said.push(M.UNREAD_DRAFT);
+      if (said.length) toast(said.join('；'), unread ? 10000 : undefined);
     } catch (e) {
       if (fromNew) $('new-panel').showModal();
       toast('打不开这个文件：' + M.openError(e));

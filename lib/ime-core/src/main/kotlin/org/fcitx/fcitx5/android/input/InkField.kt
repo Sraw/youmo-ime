@@ -17,6 +17,11 @@ class InkField {
         return ++character
     }
 
+    /** The box is left: its text is kept no longer, and one still being read is dropped. */
+    fun ends() {
+        begins()
+    }
+
     /** What was read for [character], the cursor at [cursor] before and after; late for one since begun, it says nothing. */
     fun read(character: Int, before: CharSequence?, cursor: Int) {
         if (character != this.character) return

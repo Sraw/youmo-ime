@@ -76,7 +76,8 @@ struct BaseDictionariesPage {
       hilog.error(DOMAIN, TAG, 'base update: %{public}s', (e as Error).message);
       await this.ask('词库', UPDATE_FAILED, '确定');
     } finally {
-      if (mine) {
+      // an import may have put its own line there
+      if (mine && this.working === UPDATING) {
         this.working = '';
       }
     }

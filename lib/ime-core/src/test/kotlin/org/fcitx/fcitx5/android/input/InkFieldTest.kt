@@ -25,4 +25,15 @@ class InkFieldTest {
         ink.read(first, "abc", 3)
         assertFalse("the first one's, late", ink.other(3) { "abd" })
     }
+
+    @Test
+    fun aBoxLeftIsForgottenWithWhatWasStillBeingRead() {
+        ink.read(ink.begins(), "abc", 3)
+        ink.ends()
+        assertFalse(ink.known)
+        val asked = ink.begins()
+        ink.ends()
+        ink.read(asked, "abc", 3)
+        assertFalse("the box before's, late", ink.other(3) { "xyz" })
+    }
 }
