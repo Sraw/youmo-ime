@@ -43,6 +43,7 @@
 - **操作**：点 w。
 - **预期**：候选旁边显示每个字还要按的键（例如「代」旁边是 a：代的简码是 wa；「你」不在 w 的第一页）。
 - **JVM**：`TablesUatTest.codeHintsByDefault`（:lib:ime-eval:uatTest，真数据）（w 的候选旁有编码提示，「代」旁是 a）；设备上不跑。
+- **iOS**：BarUatHarnessTests.testTheWholeListHasTheCodeHints（展开的候选里也有）。
 
 ### TBL-07 [P1] 关掉编码提示
 - **前提**：B0-设置，添加五笔，五笔设置里关掉 **显示编码提示**。

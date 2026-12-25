@@ -672,6 +672,26 @@ final class TypingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["key-n"].isHittable)
     }
 
+    /// ⌄ under a real finger: one that slips across or a little down opens the list, one down the bar's height hides.
+    func testExpandUnderAFinger() {
+        launch()
+        type("shi")
+        let expand = app.buttons["expand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 5))
+        func drag(_ dx: CGFloat, _ dy: CGFloat) {
+            let from = expand.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: dx, dy: dy)), withVelocity: .default, thenHoldForDuration: 0.05)
+        }
+        for (dx, dy) in [(15, 1), (15, -1), (0, 15)] as [(CGFloat, CGFloat)] {
+            drag(dx, dy)
+            XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), "\(dx), \(dy)")
+            expand.tap()
+            XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+        }
+        drag(3, 60)
+        waitFor(app.buttons["key-n"], "exists == false")
+    }
+
     /// ⌄: the whole list after the bar's, scrolled and paged; ⌄ where it was; a pick of it typed and the keys back.
     func testExpanded() {
         launch()

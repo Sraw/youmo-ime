@@ -32,7 +32,7 @@ final class ClipTakeTests: XCTestCase {
                 if self.keeping == .kept { self.kept.append($0) }
                 return self.keeping
             },
-            say: { self.said.append($0) }, done: {}, kept: { self.shown += 1 }, seen: { self.seen }, saw: { self.seen = $0 },
+            say: { self.said.append($0) }, sayOnce: { self.said.append("once: \($0)") }, done: {}, kept: { self.shown += 1 }, seen: { self.seen }, saw: { self.seen = $0 },
             trying: { self.trying }, tries: { self.trying = $0 }),
             away: { $0() }, back: { self.waiting.append($0) })
     }
@@ -183,7 +183,7 @@ final class ClipTakeTests: XCTestCase {
         answer()
         take.opened()
         answer()
-        XCTAssertEqual(said, ["剪贴板一直没读出，请用系统的粘贴", "刚复制的内容没读出，没记下"])
+        XCTAssertEqual(said, ["剪贴板一直没读出，请用系统的粘贴", "once: 刚复制的内容没读出，没记下"])
         XCTAssertEqual(board.reads, 2)
         XCTAssertEqual(typed + kept, [])
     }

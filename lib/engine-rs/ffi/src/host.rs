@@ -401,6 +401,7 @@ pub enum RsHostEvent {
     Paged {
         candidates: Vec<RsCandidateEntry>,
         cursor_index: i32,
+        lead_in: i64,
         has_prev: bool,
         has_next: bool,
         layout_hint: RsLayoutHint,
@@ -588,17 +589,20 @@ impl From<HostEvent> for RsHostEvent {
             HostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
                 RsHostEvent::Candidates { total, candidates: entries(candidates), predicting, lead, lead_in }
             }
-            HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint } => RsHostEvent::Paged {
-                candidates: entries(candidates),
-                cursor_index,
-                has_prev,
-                has_next,
-                layout_hint: match layout_hint {
-                    LayoutHint::NotSet => RsLayoutHint::NotSet,
-                    LayoutHint::Vertical => RsLayoutHint::Vertical,
-                    LayoutHint::Horizontal => RsLayoutHint::Horizontal,
-                },
-            },
+            HostEvent::Paged { candidates, cursor_index, lead_in, has_prev, has_next, layout_hint } => {
+                RsHostEvent::Paged {
+                    candidates: entries(candidates),
+                    cursor_index,
+                    lead_in,
+                    has_prev,
+                    has_next,
+                    layout_hint: match layout_hint {
+                        LayoutHint::NotSet => RsLayoutHint::NotSet,
+                        LayoutHint::Vertical => RsLayoutHint::Vertical,
+                        LayoutHint::Horizontal => RsLayoutHint::Horizontal,
+                    },
+                }
+            }
             HostEvent::Key { sym, states, unicode, up, timestamp } => {
                 RsHostEvent::Key { sym, states, unicode, up, timestamp }
             }

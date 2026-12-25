@@ -8,6 +8,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 use youmo_kept::panel::GivenPhrases;
+use youmo_typist::fonts;
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::typist::{Key, LearnedWord, OpenError, Reply, StoreLock, Typist};
 
@@ -114,6 +115,9 @@ pub struct KeyReply {
     /// The candidate bar's 形: shown, and lit.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// The candidate of the page space commits, drawn as the first; -1 none. After [lead_in] ms only, till then none is.
+    pub lead: i32,
+    pub lead_in: i64,
 }
 
 impl From<Reply> for KeyReply {
@@ -143,8 +147,17 @@ impl From<Reply> for KeyReply {
             singles_only: r.singles_only,
             aux_code_offered: r.aux_code_offered,
             aux_code_on: r.aux_code_on,
+            lead: r.lead,
+            lead_in: r.lead_in,
         }
     }
+}
+
+/// The emoji, and the characters one at a time, that candidates may hold and a font may lack.
+#[derive(uniffi::Record)]
+pub struct FontTexts {
+    pub emoji: Vec<String>,
+    pub text: Vec<String>,
 }
 
 /// A learned word on the app's word page.
@@ -266,6 +279,22 @@ impl Keyboard {
     /// The whole list's first candidate committed and the rest of what is typed dropped.
     pub fn commit_first(&self, learning: bool) -> Result<KeyReply, TypingError> {
         self.typist().commit_first(learning).map(Into::into).map_err(failed)
+    }
+
+    /// All there is to test the system's fonts for; any thread, and no key waits for it.
+    pub fn font_asks(&self) -> FontTexts {
+        let none = || FontTexts { emoji: Vec::new(), text: Vec::new() };
+        crate::panics::calm(none, || {
+            let fonts = self.typist().fonts();
+            let t = fonts.asks();
+            FontTexts { emoji: t.emoji, text: t.text }
+        })
+    }
+
+    /// Those of [font_asks] the fonts lack: no candidates from now on.
+    pub fn fonts_lack(&self, lacking: FontTexts) -> Result<(), TypingError> {
+        let lacking = fonts::FontTexts { emoji: lacking.emoji, text: lacking.text };
+        self.typist().fonts().lack(lacking).map_err(failed)
     }
 
     pub fn reset(&self) -> Result<KeyReply, TypingError> {

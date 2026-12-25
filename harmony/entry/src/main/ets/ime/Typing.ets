@@ -1,18 +1,20 @@
 // The keyboard's side of typing: keys to the Rust engine (libyoumo_ohos.so), its reply applied to the field. The
 // engine is made on this thread at the first key and used on it alone (the binding refuses other threads).
 import BuildProfile from 'BuildProfile';
-import { pasteboard } from '@kit.BasicServicesKit';
+import { deviceInfo, pasteboard } from '@kit.BasicServicesKit';
 import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
-  learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
+  FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
+import { undrawnFound } from '../common/AppEngine';
+import { appVersion } from '../common/AppVersion';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { slotOf } from '../common/KeyboardChoices';
@@ -35,9 +37,12 @@ import { onStoreWanted } from '../common/StoreCalls';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/Settle';
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
+import { otherWork } from '../common/TrialLists';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
 import { commandName } from '../common/KeySwipes';
 import { Field } from './Field';
+import { EmojiShows } from './EmojiShows';
+import { FontGaps, FontGapsMemory } from './FontGaps';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
@@ -46,7 +51,7 @@ import { Ink } from './Ink';
 import { keypadKey, oneCharacter, semicolonKey } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
-import { prefsOf, SymbolStore } from './Symbols';
+import { prefsOf, SymbolPrefs, SymbolStore } from './Symbols';
 import { Clock } from './Touches';
 import { Aside, Piece } from './VoiceLost';
 import { CHANGED_MS } from './VoiceWait';
@@ -1959,7 +1964,51 @@ export class Typing {
       hilog.error(DOMAIN, TAG, 'engine: %{public}s', messageOf(e));
     }
     Clock.later(() => Typing.tellRestore(), RESTORE_READ_MS);
+    Typing.tellFonts();
     Typing.tellWriting();
+    return true;
+  }
+
+  // what is kept at once, the rest found while nothing is typed
+  private static tellFonts(): void {
+    const context = Typing.context;
+    if (context === undefined) {
+      return;
+    }
+    let prefs: SymbolPrefs = FontGapsMemory.it;
+    try {
+      prefs = prefsOf(context)('font_gaps');
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'fonts in memory: %{public}s', messageOf(e));
+    }
+    const shows = new EmojiShows();
+    const told = FontGaps.tell({
+      prefs: prefs,
+      version: `${deviceInfo.displayVersion} ${(context as common.ExtensionContext).config?.fontId ?? ''} ${appVersion()}`,
+      asks: () => Typing.engine?.fontAsks() ?? { emoji: [], text: [] },
+      lacks: (lacking: FontTexts) => Typing.engine?.fontsLack(lacking),
+      emoji: (all: string[]) => {
+        shows.learn(all);
+        return all.filter((e: string) => shows.shows(e));
+      },
+      text: undrawnFound,
+      turn: async () => {
+        do {
+          await otherWork();
+        } while (await Typing.typedSince());
+      }
+    });
+    told.catch((e: Error) => hilog.warn(DOMAIN, TAG, 'fonts: %{public}s', e.message));
+  }
+
+  // true after a wait where something is being typed
+  private static async typedSince(): Promise<boolean> {
+    if (Typing.shown.preedit.length === 0) {
+      return false;
+    }
+    await new Promise<void>((done: () => void) => {
+      setTimeout(done, RESTORE_READ_MS);
+    });
     return true;
   }
 

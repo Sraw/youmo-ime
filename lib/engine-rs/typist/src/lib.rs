@@ -9,6 +9,7 @@ pub mod card;
 pub mod clips;
 pub mod common_words;
 pub mod english_words;
+pub mod fonts;
 pub mod host;
 pub mod import_work;
 pub mod kept_backups;

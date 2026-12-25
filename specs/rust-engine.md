@@ -186,6 +186,16 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
 - **Mapped data**: the core borrows `&[u8]` (`PinyinData<'a>`); the binding crate owns the mmap and the
   data together (self_cell), so the core has no `unsafe`.
 
+**What the fonts lack.** Emoji, symbols (符号候选) and 拆字's rare characters the device cannot draw are no candidates. Android's
+engine asks its font as it lists one (`EngineListener::shows`) and keeps the answer (`EngineAssets`). On the iPhone and HarmonyOS
+a test of a font is too slow for a key, so the shell tests all there is ahead (`youmo-typist`'s `Fonts::asks`: every emoji
+and every character the data can give) and tells what is lacking (`Fonts::lack`), which `PackListener::shows` answers by;
+until told, everything shows. It is done once for a system, its font and an app's version, then kept: `FontGaps.swift` on another thread,
+`FontGaps.ets` a piece at a time while nothing is typed (its engine and its text layout are on the page's thread). An emoji
+is tested whole, for one the font cannot join (`EmojiShows`), a character alone (`SystemFonts.lacking`, `undrawnFound`). New data
+with characters of its own must be in `Fonts::asks`, or its boxes come back. Tests: `typist/src/fonts/tests.rs`,
+`BarUatHarnessTests.testWhatNoFontDrawsIsNoCandidate`, `harmony/entry/src/test/FontGaps.test.ets`.
+
 ## Rules
 
 - **The same answers to the bit.** Float operations keep their order (Java's `Math.min` included, see

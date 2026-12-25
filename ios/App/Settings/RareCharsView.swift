@@ -54,7 +54,7 @@ final class RareCharsModel: ObservableObject {
         }
         LearnedWords.dictionary({ engine -> RareChars? in
             let page = try engine.rareChars(file: file)
-            page.map { $0.setUndrawn(places: Self.undrawn($0.chars())) }
+            page.map { $0.setUndrawn(places: SystemFonts.lacking($0.chars()).map(UInt32.init)) }
             return page
         }) { [weak self] r in
             guard let self else { return }
@@ -67,18 +67,6 @@ final class RareCharsModel: ObservableObject {
             case .success(nil): self.status = "这里用不了生僻字屏蔽：读不出字的分级表"
             case .failure(let e): self.status = LearnedWords.describe(e)
             }
-        }
-    }
-
-    /// The places of those the system's fonts lack.
-    static func undrawn(_ chars: [String]) -> [UInt32] {
-        let font = CTFontCreateUIFontForLanguage(.system, 17, "zh-Hans" as CFString) ?? CTFontCreateWithName("PingFangSC-Regular" as CFString, 17, nil)
-        return chars.indices.compactMap { i in
-            var units = Array(chars[i].utf16)
-            var glyphs = [CGGlyph](repeating: 0, count: units.count)
-            if CTFontGetGlyphsForCharacters(font, &units, &glyphs, units.count) { return nil }
-            let other = CTFontCreateForString(font, chars[i] as CFString, CFRange(location: 0, length: units.count))
-            return CTFontCopyPostScriptName(other) as String == "LastResort" ? UInt32(i) : nil
         }
     }
 

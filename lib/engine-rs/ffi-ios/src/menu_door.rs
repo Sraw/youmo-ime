@@ -36,11 +36,13 @@ impl From<MenuDone> for HeldDone {
     }
 }
 
-/// A candidate of the whole list, its [readings] one a character as [KeyReply]'s; none without.
+/// A candidate of the whole list, its [readings] one a character as [KeyReply]'s, none without, and its [hint] beside it
+/// (a table's keys still to press).
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct CandidateRead {
     pub text: String,
     pub readings: Vec<String>,
+    pub hint: String,
 }
 
 #[uniffi::export]
@@ -106,7 +108,12 @@ impl Keyboard {
     pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<CandidateRead>, TypingError> {
         let page = self.typist().candidates_read(from, count).map_err(failed)?;
         let mut readings = page.readings.into_iter();
-        let read = |text| CandidateRead { text, readings: readings.next().unwrap_or_default() };
+        let mut hints = page.hints.into_iter();
+        let read = |text| CandidateRead {
+            text,
+            readings: readings.next().unwrap_or_default(),
+            hint: hints.next().unwrap_or_default(),
+        };
         Ok(page.words.into_iter().map(read).collect())
     }
 

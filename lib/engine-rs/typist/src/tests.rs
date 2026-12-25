@@ -42,7 +42,7 @@ pub(crate) const ZONE: i32 = 8 * 3_600_000;
 // not zero: a child process another test starts holds a copy of every lock until it execs
 pub(crate) const NOW: Duration = Duration::from_millis(500);
 
-fn fixture() -> PathBuf {
+pub(crate) fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")
 }
 

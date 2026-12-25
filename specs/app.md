@@ -203,6 +203,10 @@ A restart is the same field only where `FieldRestart` can tell; in doubt it is o
 goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
 start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 
+How long one stays is `NoticeState::show`'s on every platform: 1 s said, 3 s with a button, 2 s for a failure the engine reports,
+which typing does not put away (the iPhone's, which covers the code, goes as a code is typed). The iPhone asks `notice_ms` (`Notices.swift`); what is said once and is long to read names
+its own time (`lasts`), and VoiceOver has 30 s. `OrderNoticeHarnessTests` holds the times.
+
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
 and OPPO's 后台弹出界面). Whether one of the app's own came is ime-core's `PageOpening`: an activity created, started or resumed (one
@@ -779,10 +783,20 @@ fcitx's label for number; a screen reader reads the candidate without the theme'
 text's content description). `:first` is the one space commits (`HostEvent.Candidates.lead`): in the bar
 the list's first while typing (scrolled, still it, out of sight), the space pick with 空格上屏联想词 (drawn only after `HostEvent.Candidates.leadIn`, the 0.3 s a space is still a space:
 `HorizontalCandidateComponent` posts it), none on plain predictions; in the hardware keyboard's window the cursor's (`HostEvent.Paged.cursorIndex`, already
-drawn `:selected`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
+drawn `:selected`, with its own `leadIn`; the iPhone's bar, which is paged too, goes by the two: `KeyReply.lead` and `lead_in`, `CandidateBar.light`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
 while the bar shows it. `gap` is the horizontal bar's alone; `padding` the bar's
 alone (the expanded grid and the hardware keyboard's window keep their own); the
 hardware keyboard's window has no pressed colour.
+
+The iPhone's bar (`CandidateBar.swift`) is two rows, the code over the words, and its words scroll within a page, so a word past the edge
+is dragged to rather than left to ⌄. What a word takes is still the board crate's rule: cut by `bar_word_room` and `bar_cut_at` (the first and
+the one space commits whole, drawn smaller where the bar is narrower), English's three places by `bar_english_widths` (`bar_layout::Fit`),
+each through `ffi-ios` `sizes_door`. They are worked out for the room the row will have (`wordsRoom`), and once more only if it is laid
+out at another (`wordsLaidOut`), so a key measures each word once. The code row is a scroll view that `code_row::scroll_for`
+keeps the cursor in sight of when the code is told; a drag stays till the next. Rule, `CandidateBar`, `CandidateFace` (what is cut and
+drawn smaller) and `BarUatHarnessTests` change together. The expanded page draws a table's hint beside its word (`CandidateRead.hint`)
+and counts it in the word's columns.
+
 One BarLook is worked out for a bar and handed to its holders (`HorizontalCandidateViewAdapter.bar`,
 `PagingCandidateViewAdapter.bar`, `PagedCandidatesUi`). `CandidateViewHolder` draws a holder bound at another index again where its
 look or label differs (the first's own look, its number). The candidate's size is still 候选字号's
