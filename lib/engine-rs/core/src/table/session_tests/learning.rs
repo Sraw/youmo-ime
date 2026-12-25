@@ -8,6 +8,7 @@ use crate::learn::LearnRecord;
 use crate::learn::habit_ranker::Tier;
 use crate::learn::simplifier::Simplifier;
 use crate::pinyin::syllables;
+use crate::session::UserSide;
 use crate::user::Entry;
 
 fn wubi() -> Dictionary {
@@ -664,6 +665,18 @@ fn a_run_typed_alone_is_learned_whole_at_once() {
         field(&mut t);
         (why, ["乵交人", "乵交"].map(|w| typist.habits.mine_order(&u16s(w)) >= 0), expected)
     }));
+}
+
+// each copy is the whole record's again, and there was one a word
+#[test]
+fn learning_from_a_run_copies_no_state() {
+    let typist = Typist::new();
+    let table = apart(true);
+    let mut parts = typist.parts(&table, kept());
+    reading_any(&mut parts);
+    typed_apart(&mut typist.with(&table, parts), "hh ps wa vb");
+    assert!(typist.habits.mine_order(&u16s("乭人")) >= 0 && typist.uses("wavb", "乵交") == 1);
+    assert_eq!(typist.user.borrow().as_ref().map(UserSide::states_copied), Some(0));
 }
 
 // @Uat("TBL-113")

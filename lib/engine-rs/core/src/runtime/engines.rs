@@ -18,8 +18,10 @@ use super::settings::EngineSettings;
 use super::{EngineSession, UserWord, UserWordKind, im};
 use crate::glide::GlideLayout;
 use crate::handwriting::session::NO_PIECE;
+use crate::lattice::UserWords;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_op::{LearningOp, LearningResult};
+use crate::pinyin::NineKeyLetters;
 use crate::pinyin::own_schemes::OwnSchemes;
 use crate::pinyin::scheme_file;
 use crate::platform::UserFiles;
@@ -147,7 +149,9 @@ pub struct Engines<'d> {
     seams: Box<dyn Seams<'d> + 'd>,
     settings: EngineSettings,
     // whether the settings name a layout's own keyboard, which reads its codes
-    own_keys: bool,
+    own_keys: Option<Rc<NineKeyLetters>>,
+    // whether the last field told types pinyin, whose imported words [warm_up](Self::warm_up) then sorts
+    pinyin_field: bool,
     // counts the settings set, for what is cached while they stay
     pub(super) settings_made: u64,
     pub(super) last_table_keyboard: Option<(super::table_doors::LastTableKeyboard, super::table_doors::TableKeyboard)>,
@@ -213,7 +217,8 @@ impl<'d> Engines<'d> {
             parts,
             seams,
             settings: EngineSettings::default(),
-            own_keys: false,
+            own_keys: None,
+            pinyin_field: false,
             settings_made: 0,
             last_table_keyboard: None,
             desk: Desk::default(),
@@ -260,7 +265,7 @@ impl<'d> Engines<'d> {
         let version_changed = value.wubi98 != self.settings.wubi98;
         self.settings = value;
         self.settings_made += 1;
-        self.own_keys = self.settings.own_keyboard().is_some();
+        self.own_keys = self.settings.own_keyboard().map(Rc::new);
         if reading_only {
             return;
         }
@@ -446,16 +451,16 @@ impl<'d> Engines<'d> {
         if im::LATIN_IMS.contains(&im) && !self.habits_due {
             self.sync_latin();
         }
-        if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
+        if self.own_keys.is_none() && event == event::CHAR && is_own_keys_code(arg) {
             return self.swallowed(im);
         }
         self.tell_added(event);
         let voice = self.voice_before(im);
-        let own = if self.own_keys { self.settings.own_keyboard() } else { None };
+        let own = self.own_keys.clone();
         let full_types = (0..=0xFFFF).contains(&arg) && self.settings.scheme().types(arg as u16);
         let (pair, mut board) = self.split(im);
         let s = match pair {
-            Some(p) => p.on_event(&mut board, event, arg, learning, payload, own.as_ref(), full_types),
+            Some(p) => p.on_event(&mut board, event, arg, learning, payload, own.as_deref(), full_types),
             None => {
                 let sent = if event == event::HARD_CHAR { event::CHAR } else { event };
                 board.event(im, sent, arg, learning, payload)
@@ -630,7 +635,16 @@ impl<'d> Engines<'d> {
 
     /// `warmUps`: one piece of what the next keys would otherwise make; whether some is left.
     pub fn warm_up(&mut self) -> bool {
-        self.parts.assets.warm_up(self.settings.model_level)
+        if self.parts.assets.warm_up(self.settings.model_level) {
+            return true;
+        }
+        if self.pinyin_field {
+            let home = self.parts.lexicon.borrow().main.clone();
+            if let Some(side) = home.borrow().as_ref() {
+                side.model.start_words();
+            }
+        }
+        false
     }
 
     /// `close`: the record closed (reopened and reread at next use), the user's words, English's and the tables
@@ -786,6 +800,7 @@ impl<'d> Engines<'d> {
             self.desk.keyboards.remove(im::STROKE);
         }
         self.settle();
+        self.pinyin_field = im.starts_with(im::PINYIN) || im.starts_with(im::SHUANGPIN);
         if im == im::STROKE {
             self.parts.assets.want_strokes();
         } else {

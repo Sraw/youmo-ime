@@ -393,8 +393,10 @@ its learning still its own), and handwriting and the tables keep the text before
    lifts it; the first page alone offers it (`OfferRules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
    typing days becomes the user's word (`Mine`, never expiring). The decoder's and 联想's counts
    are the words' uses in the last 30 typing days (`user/HabitCounts` fills `UserModel`: all anew
-   on a new typing day, a forget or an undo; a commit's words and a word formed, with its pairs,
-   alone). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
+   on a new typing day, a forget, a word no longer the user's or a rewrite; a commit's words and a word formed, with
+   its pairs, alone; an undo's words and pairs, with whatever else a count from scratch would then change:
+   `HabitCounts.undone` keeps `behind`, the words before a pair held to their old count, and the model's ids given since,
+   and counts all anew where an id went). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
    predictor's best 30 under the code `pred:<the word before>`, nothing before it), its picks filed
    by their text alone, so they move neither pinyin's order nor the decoder's counts; a word put in
    right after another 3 times (`Predictor.PAIRS`), any way, is offered after it (`UserModel.forEachPredicted`,
@@ -562,7 +564,8 @@ short pieces a line, not every piece of it.
   in a sentence's first page). Counted from the STAT rows as they are: `LearnState` keeps them by word
   and, for full and 简拼 codes, by keyboard and first key (`SpelledForm.filedUnder`: the nine keys by
   the reading's first letter, so 连按's letters and digits meet), so nothing is rebuilt after a commit;
-  no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
+  the map of the rows and the three indexes share one `Arc<StatKey>` a row (each its own copy was most of the record's
+  memory); no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
   `SpelledForm.spells` says the keys start each syllable in turn.
   Measured (2026-10-24, on the JVM, the Kotlin engine's `ime-eval learn-log-bench`, in v0.7.3 and not ported, 200,000 commits over 365
   days): a key typed with the record 0.81 ms before and after (v0.3.2: 0.81); the words of one first
@@ -635,7 +638,9 @@ short pieces a line, not every piece of it.
   import tells how many words are new; a file imported again as it is makes no batch. Builds before 0.8.1 read the first
   record of a word alone, so one that folds the log after the earlier batch was undone loses the word till it is imported again. U-86's 全部清空 drops the batches with the rest. Their ids are `UserModel`'s past `vocabulary.size + 2^28`, one per place; they are
   not in its trie but in `ImportTrie` (`UserWords.startWords`, packed arrays, made again when the
-  imports change), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
+  imports change: by the warm-up between keys where the field types pinyin, else at the first pinyin key; sorted as the long
+  ones are, `long_words::sort`, and the dictionary's words left out in one walk down its nodes, the sorted readings
+  sharing their starts), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
   flagged `START_ONLY`, which `BeamSearch.extend` skips, so such a word is never inside a sentence or after a
   word, nor in handwriting's sentences (C19), scored as the model's unknown word and
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
