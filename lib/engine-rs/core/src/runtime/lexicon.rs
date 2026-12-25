@@ -396,15 +396,16 @@ impl<'d> Lexicon<'d> {
     /// `addWord`: false if [text] does not read as [pinyin].
     pub fn add_word(&mut self, text: &str, pinyin: &str) -> bool {
         let Some(entry) = word_lists::entry(text, pinyin) else { return false };
-        // one reading left blocked would keep the word out of the tables and 笔画
-        self.unblock(&self.blocked_of(&entry.text));
         self.add(&[entry]);
         true
     }
 
     /// `add`: how many were new; unblocked first, as the user asks for them.
     pub fn add(&mut self, entries: &[Entry]) -> usize {
-        self.unblock(entries);
+        // one reading left blocked would keep the word out of the tables and 笔画
+        let texts: HashSet<&Text> = entries.iter().map(|e| &e.text).collect();
+        let blocked: Vec<Entry> = self.lists.blocked_words().into_iter().filter(|e| texts.contains(&e.text)).collect();
+        self.unblock(&blocked);
         let new = self.lists.add_all(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
             for e in &new {

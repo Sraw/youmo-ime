@@ -1260,7 +1260,7 @@ impl LearnLog {
         let mut bytes = Vec::with_capacity(records.len());
         for record in records {
             let Some(b) = encoded(&record) else {
-                (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
+                (self.on_error)(too_long(&record));
                 continue;
             };
             kept.push(record);
@@ -1294,7 +1294,7 @@ impl LearnLog {
 
     fn put_told(&mut self, record: LearnRecord, by: By, tell: bool) -> Put {
         let Some(bytes) = encoded(&record) else {
-            (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
+            (self.on_error)(too_long(&record));
             return Put::TooLong;
         };
         let kept = self.append(vec![bytes], by);
@@ -1528,6 +1528,13 @@ fn encoded(record: &LearnRecord) -> Option<Vec<u8>> {
     try_encode(record).filter(|r| r.len() <= 4 + RecordFormat::MAX_RECORD + 4)
 }
 
+// its kind alone: an error goes to a log users send
+fn too_long(record: &LearnRecord) -> io::Error {
+    let all = format!("{record:?}");
+    let kind = all.split(|c: char| !c.is_alphanumeric()).next().unwrap_or_default();
+    io::Error::other(format!("a record too long to keep: {kind}, {} long", all.len()))
+}
+
 /// [state] as a snapshot cut at [cut], each record handed to [write]; only those it [keeps].
 pub fn write_snapshot(
     state: &LearnState,
@@ -1701,5 +1708,11 @@ mod tests {
         log.absorb(&rows);
         assert_eq!(log.state().mine.len(), 10_000);
         assert_eq!((changing.load(Ordering::SeqCst), told.load(Ordering::SeqCst)), (1, 1));
+    }
+
+    #[test]
+    fn a_record_too_long_is_told_by_its_kind_not_what_it_says() {
+        let told = too_long(&LearnRecord::PhraseForget { minute: 1, text: crate::text::u16s("秘") }).to_string();
+        assert!(told.contains("PhraseForget") && !told.contains(&(u32::from('秘')).to_string()), "{told}");
     }
 }

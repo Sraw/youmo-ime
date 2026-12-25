@@ -406,6 +406,29 @@ fn a_word_blocked_before_its_import_is_blocked_as_it_comes_and_counted_once() {
     assert!(m.block(&word) && blocked(&m));
 }
 
+#[test]
+fn a_block_made_or_lifted_while_its_import_is_taken_back_holds_once_it_is_imported_again() {
+    let word = entry("我爱", "wo ai");
+    let (list, none) = (imports(&[("我爱", "wo ai")]), imports(&[]));
+    let offered = |m: &UserModel| at(m.start_words(), "wo ai").iter().any(|&id| !m.blocked(id, -1));
+    for blocked in [false, true] {
+        let mut m = words().model();
+        m.attach_imports(&list);
+        assert!(offered(&m));
+        if blocked {
+            m.block(&word);
+        }
+        m.attach_imports(&none);
+        if blocked {
+            m.unblock(&word)
+        } else {
+            assert!(!m.block(&word), "no such word now")
+        }
+        m.attach_imports(&list);
+        assert_eq!(offered(&m), blocked);
+    }
+}
+
 // ---- merged dictionaries ----
 
 #[test]
