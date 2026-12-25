@@ -37,6 +37,22 @@ pub struct FieldRestored {
     pub nothing: bool,
 }
 
+/// What 复制 or 剪切 takes: `kind` "selected" (the app's own action's), "empty", "wait" (what was typed is not told yet:
+/// asked again), "unread" (not all of it is known: left alone) or "all", `text` the whole field's.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FieldTaken {
+    pub kind: String,
+    pub text: String,
+}
+
+/// A picture or the like in a web page's text: no text can hold it. ArkUI's RichEditor gives a space, not to be told.
+const OBJECT: char = '\u{fffc}';
+
+pub(crate) fn units16(text: &str) -> i32 {
+    text.encode_utf16().count() as i32
+}
+
 fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
@@ -57,6 +73,55 @@ impl Editing {
     pub fn selected(&self) -> Option<(i32, i32)> {
         let at = self.session.selection.latest();
         (at.start >= 0 && !at.is_empty()).then(|| (at.start.min(at.end), at.start.max(at.end)))
+    }
+
+    /// What `take_out` would say without the whole field read: "selected", "wait", "unread", or "read" to read it.
+    /// `near` is the text's end before the cursor. What was just written is known to be there once it is read there.
+    pub fn takes(&mut self, near: Option<&str>, cursor: Option<i32>) -> &'static str {
+        self.expire();
+        if self.selected().is_some() {
+            return "selected";
+        }
+        let (Some(near), Some(cursor)) = (near, cursor) else { return "unread" };
+        let at = self.session.selection.latest().start;
+        let told = self.settled() || !self.own.is_empty() && at >= 0;
+        let there = at < 0 || at == cursor;
+        if told && there && self.ends(near, "", self.own.chars().count() as i32) { "read" } else { "wait" }
+    }
+
+    /// What 复制 or 剪切 takes, each side read up to `asked` units. The whole field is copied from what is read, in the
+    /// turn it is read in: were it selected for the app to copy, the next key could take it all first.
+    pub fn take_out(&mut self, sides: Sides, cursor: Option<i32>, asked: i32) -> FieldTaken {
+        let kind = |kind: &str| FieldTaken { kind: kind.into(), text: String::new() };
+        let takes = self.takes(sides.before, cursor);
+        if takes != "read" {
+            return kind(takes);
+        }
+        let (Some(before), Some(after), Some(cursor)) = (sides.before, sides.after, cursor) else {
+            return kind("unread");
+        };
+        if cursor == 0 && edit_plan::nothing_to_take(0, 0, Some(&sides.context()), false) {
+            return kind("empty");
+        }
+        if units16(before) != cursor || units16(after) >= asked || before.contains(OBJECT) || after.contains(OBJECT) {
+            return kind("unread");
+        }
+        FieldTaken { kind: "all".into(), text: format!("{before}{after}") }
+    }
+
+    /// 剪切 of the whole field, once `take_out`'s text is on the pasteboard and in the same turn.
+    pub fn cut_all(&mut self, sides: Sides) -> Vec<FieldEdit> {
+        self.owe_nothing();
+        self.begin();
+        let (before, after) = (sides.before.unwrap_or_default(), sides.after.unwrap_or_default());
+        if !before.is_empty() {
+            self.apply(&[Step::Delete { before: units16(before), after: 0 }], sides);
+        }
+        if !after.is_empty() {
+            self.apply(&[Step::Delete { before: 0, after: units16(after) }], sides);
+        }
+        self.cleared.forget();
+        self.made()
     }
 
     /// 清除 with nothing typed.
@@ -210,6 +275,51 @@ mod tests {
 
     fn told(edits: &[FieldEdit]) -> Vec<String> {
         edits.iter().map(|e| format!("{} {}{}-{}", e.kind, e.text, e.count, e.to)).collect()
+    }
+
+    // @Uat("KB-519")
+    #[test]
+    fn a_whole_field_is_taken_only_as_it_is_known() {
+        let take = |e: &mut Editing, s: Sides, cursor| {
+            let t = e.take_out(s, cursor, 100);
+            (t.kind, t.text)
+        };
+        let of = |kind: &str, text: &str| (kind.to_string(), text.to_string());
+        assert_eq!(take(&mut at(1, 3), sides("甲", "丁"), Some(3)), of("selected", ""));
+        assert_eq!(take(&mut at(3, 3), sides("a👍", "丙"), Some(3)), of("all", "a👍丙"));
+        assert_eq!(take(&mut at(0, 0), sides("", "丙"), Some(0)), of("all", "丙"));
+        assert_eq!(take(&mut at(0, 0), sides("", ""), Some(0)), of("empty", ""));
+        // not given, given short, an app saying "" past its start, cut at what was asked, a picture in it
+        let long = "字".repeat(100);
+        for (s, cursor) in [
+            (Sides::default(), Some(2)),
+            (sides("乙", "丙"), None),
+            (sides("乙", "丙"), Some(2)),
+            (sides("", ""), Some(2)),
+            (sides("甲乙", &long), Some(2)),
+            (sides("甲\u{fffc}", "丙"), Some(2)),
+        ] {
+            assert_eq!(take(&mut at(2, 2), s, cursor), of("unread", ""));
+        }
+        // moved, not told yet; then typed, not told, the field read from before it
+        assert_eq!(take(&mut at(2, 2), sides("甲", "乙"), Some(1)), of("wait", ""));
+        let mut e = at(0, 0);
+        e.write("你好");
+        assert_eq!(take(&mut e, sides("", ""), Some(0)), of("wait", ""));
+        assert_eq!(take(&mut e, sides("旧字", ""), Some(2)), of("wait", ""));
+        // not told, but read there: letters just put in by the command itself
+        assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("all", "你好"));
+        // a deletion, by the cursor it leaves
+        e.backspace(Some("你好"));
+        assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("wait", ""));
+        assert_eq!(take(&mut e, sides("你", ""), Some(1)), of("all", "你"));
+        let mut e = at(0, 0);
+        e.write("你好");
+        e.moved(2, 2);
+        assert_eq!(take(&mut e, sides("", ""), Some(0)), of("wait", ""));
+        assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("all", "你好"));
+        assert_eq!(told(&at(2, 2).cut_all(sides("甲乙", "丙"))), ["delete 2-0", "delete-after 1-0"]);
+        assert_eq!(told(&at(0, 0).cut_all(sides("", "丙"))), ["delete-after 1-0"]);
     }
 
     #[test]

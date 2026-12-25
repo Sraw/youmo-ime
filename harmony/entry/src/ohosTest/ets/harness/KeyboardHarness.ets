@@ -362,6 +362,12 @@ export class KeyboardHarness {
     }
   }
 
+  /** [realMs] of the real clock, for what is answered in a task of its own. */
+  async wait(realMs: number): Promise<void> {
+    await realWait(realMs);
+    this.settle();
+  }
+
   /**
    * A finger down on the key, moved [across] and [down] key widths (q to w) over 300 ms in 15 steps, as uat.py's
    * slide draws it, then lifted; what the field tells back, told.

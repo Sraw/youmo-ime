@@ -10,7 +10,7 @@ use crate::english::EnglishData;
 use crate::pinyin::{LatinSource, NineKeyLetters, UserLatinWords};
 use crate::text::{Text, lossy};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// `LatinSync.words`: the spellings the segmenters read, lower case, set anew by [LatinSync]. The owner keeps it
 /// beside the data and hands it in ([super::assets::EngineAssets::with_user_latin]), as sessions borrow it as long.
@@ -51,6 +51,26 @@ fn lower(word: &[u16]) -> Text {
     word.iter().map(|&c| if (b'A' as u16..=b'Z' as u16).contains(&c) { c + 32 } else { c }).collect()
 }
 
+/// One spelling of a word learned two ways (github, GitHub), after its lower case, in the order they come: the one
+/// [rank] says is added, else the more used, the first of equals.
+fn one_spelling_each(words: Vec<Text>, rank: impl Fn(&Text) -> (bool, f32)) -> Vec<(Text, Text)> {
+    let mut groups: Vec<(Text, Text)> = Vec::new();
+    let mut at: HashMap<Text, usize> = HashMap::new();
+    for w in words {
+        let key = lower(&w);
+        let Some(&g) = at.get(&key) else {
+            at.insert(key.clone(), groups.len());
+            groups.push((key, w));
+            continue;
+        };
+        let (a, b) = (rank(&groups[g].1), rank(&w));
+        if a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(a.1, b.1)).is_lt() {
+            groups[g].1 = w;
+        }
+    }
+    groups
+}
+
 impl LatinSync {
     // `englishHas`'s complement, asked once per word
     fn lacks<'e>(&mut self, english: impl FnOnce() -> Option<&'e EnglishData<'e>>, word: &[u16]) -> bool {
@@ -85,31 +105,14 @@ impl Engines<'_> {
         }
         sync.at = Some(at);
         let user = learner.english_user();
-        let added = user.added_words();
+        let added: HashSet<Text> = user.added_words().into_iter().collect();
         let mut typed = user.words();
         // in order, so the pick between spellings and the listing are the same each run
         typed.sort();
         // opened only for a word it is asked of, as Kotlin's lambda
         let assets = &self.parts.assets;
-        // one spelling of a word learned two ways (github, GitHub): the added one, else the more used
-        let mut groups: Vec<(Text, Text)> = Vec::new();
-        for w in typed {
-            if !is_latin(&w) || !(added.contains(&w) || sync.lacks(|| assets.english(), &w)) {
-                continue;
-            }
-            let key = lower(&w);
-            let rank = |x: &Text| (added.contains(x), user.count(x));
-            match groups.iter_mut().find(|(k, _)| *k == key) {
-                Some(slot) => {
-                    let (a, b) = (rank(&slot.1), rank(&w));
-                    // the first of equals kept, as Kotlin's maxWith
-                    if a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(a.1, b.1)).is_lt() {
-                        slot.1 = w;
-                    }
-                }
-                None => groups.push((key, w)),
-            }
-        }
+        typed.retain(|w| is_latin(w) && (added.contains(w) || sync.lacks(|| assets.english(), w)));
+        let groups = one_spelling_each(typed, |w| (added.contains(w), user.count(w)));
         let listed: Vec<Text> = groups.iter().map(|(_, w)| w.clone()).collect();
         lexicon.list_latin(&listed, &mut learner);
         words.set(groups.iter().map(|(k, _)| lossy(k)).collect());
@@ -119,8 +122,39 @@ impl Engines<'_> {
 #[cfg(test)]
 mod tests {
     use super::super::dump::{DumpBlobs, with_engines_over};
+    use super::{lower, one_spelling_each};
     use crate::data::PinyinData;
+    use crate::text::u16s;
     use std::path::PathBuf;
+
+    #[test]
+    fn each_word_has_the_spelling_that_is_best_of_all_its_own() {
+        let mut seed = 3u32;
+        let mut any = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 16) % n
+        };
+        for round in 0..200 {
+            let mut words: Vec<_> = (0..any(30))
+                .map(|_| (0..2).map(|_| char::from(b"abAB"[any(4) as usize])).collect::<String>())
+                .map(|w| u16s(&w))
+                .collect();
+            words.sort();
+            words.dedup();
+            let ranks: Vec<(bool, f32)> = words.iter().map(|_| (any(3) == 0, any(3) as f32)).collect();
+            let rank = |w: &Vec<u16>| ranks[words.iter().position(|x| x == w).expect("a word")];
+            let mut wanted = Vec::new();
+            for w in &words {
+                let alike = words.iter().filter(|x| lower(x) == lower(w));
+                // the last of equals from the end is the first
+                let best = alike.rev().max_by(|a, b| rank(a).partial_cmp(&rank(b)).expect("numbers")).expect("itself");
+                if !wanted.iter().any(|(k, _)| *k == lower(w)) {
+                    wanted.push((lower(w), best.clone()));
+                }
+            }
+            assert_eq!(one_spelling_each(words.clone(), rank), wanted, "round {round}");
+        }
+    }
 
     // a panic while the log was held poisons its lock: English's words are listed on, no panic at each key
     #[test]

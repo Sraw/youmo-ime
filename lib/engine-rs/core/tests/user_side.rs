@@ -192,7 +192,9 @@ fn commits_taken_back_at_once_count_as_one_by_one_and_copy_no_state() {
             commits.reverse();
             commits.truncate(10);
             let undone = if at_once {
-                log.lock().expect("the log").undo_all(&commits)
+                let mut undone = Vec::new();
+                log.lock().expect("the log").undo_all(&commits, &mut |u| undone.push(u));
+                undone
             } else {
                 let one = |c: &Commit| {
                     let undone = log.lock().expect("the log").undo(c.seq);
@@ -208,6 +210,32 @@ fn commits_taken_back_at_once_count_as_one_by_one_and_copy_no_state() {
         assert_eq!(at_once, taken_back(false), "seed {seed}");
         assert!(at_once.0.iter().all(|&u| u) && at_once.2 == 0);
     }
+}
+
+// English's are no counts of the user's model
+#[test]
+fn english_commits_taken_back_copy_no_state() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+    let buf = std::fs::read(path).expect("fixture.data");
+    let data = PinyinData::open(&buf, true).expect("the fixture opens");
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let log = Arc::new(Mutex::new(LearnLog::new(None, Arc::new(At(1_765_000_000_000)), LogOptions::default())));
+    let mut l = log.lock().expect("the log");
+    l.open();
+    l.record(commit(&mut Random(7)), &[], &[]);
+    drop(l);
+    let model = UserModel::new(&data.dictionary, &data.vocabulary, Some(&index), None, false);
+    let mut user = UserSide::learning(model, log.clone());
+    let before = counts(&user);
+    let mut l = log.lock().expect("the log");
+    let typed: Vec<i64> =
+        (0..5).map(|_| l.record_english(&u16s("a"), &u16s("word"), &u16s("word"), 0).expect("recorded").seq).collect();
+    let version = l.state().english_version;
+    assert!(typed.into_iter().rev().all(|seq| l.undo(seq)));
+    assert!(l.state().english_version > version && l.state().en_words.is_empty());
+    drop(l);
+    user.sync();
+    assert_eq!((user.states_copied(), counts(&user)), (0, before));
 }
 
 // a panic while the log was held (caught as LogHabits does) poisons its lock: learning reads on, no panic each key

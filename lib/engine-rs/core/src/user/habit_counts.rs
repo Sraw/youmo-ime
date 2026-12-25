@@ -626,7 +626,7 @@ mod tests {
 
         // 清掉最近, over the last [n] minutes
         fn reads_again(&mut self, n: i32) {
-            let cut = self.log.state().last_minute - n;
+            let cut = self.log.state().last_minute.saturating_sub(n);
             self.log.rewrite_forgetting(&mut |log, to| clear_since(log, cut, to)).expect("rewritten");
             self.told();
         }
@@ -911,6 +911,9 @@ mod tests {
             more.push(format!("{t} {} {:?}", l.model.typed_text(&u16s(t)), l.model.continuations.of(&u16s(t))));
         }
         for (a, _) in READINGS {
+            let mut after = Vec::new();
+            l.model.for_each_after(first_id(l, a), &mut |w| after.push(w));
+            more.push(format!("{a} {after:?}"));
             for (b, _) in READINGS {
                 let p = l.model.probability(first_id(l, a), first_id(l, b));
                 more.push(format!("{a}>{b} {p}"));
@@ -956,8 +959,10 @@ mod tests {
             let mut put: Vec<Commit> = Vec::new();
             // the record a restore goes back to, and the rows a merge brings
             let (mut saved, mut rows) = (Vec::new(), Vec::new());
-            for step in 0..120 {
-                let (what, w, x, how) = (below(40), READINGS[below(11)], READINGS[below(11)], below(8));
+            // counts a new day left stale are made anew at a field's start alone
+            both.iter_mut().for_each(|l| l.settles = seed % 2 == 0);
+            for step in 0..150 {
+                let (what, w, x, how) = (below(52), READINGS[below(11)], READINGS[below(11)], below(8));
                 let which = below(6);
                 let mut one = None;
                 let was = both[0].counts.rebuilt;
@@ -967,6 +972,7 @@ mod tests {
                 });
                 for (i, l) in both.iter_mut().enumerate() {
                     let at = || Code::new(u16s(kinds::FULL), u16s("a"));
+                    let last = put.last().map(|c| c.seq);
                     l.clock.0.fetch_add(60_000, Ordering::SeqCst);
                     match what {
                         0..12 => {
@@ -974,7 +980,11 @@ mod tests {
                                 // one a restore or a rewrite put out of reach is not
                                 let done = match &back[..] {
                                     [c] => l.log.undo(c.seq),
-                                    all => l.log.undo_all(all).contains(&true),
+                                    all => {
+                                        let mut any = false;
+                                        l.log.undo_all(all, &mut |undone| any |= undone);
+                                        any
+                                    }
                                 };
                                 l.told();
                                 if done && i == 1 {
@@ -1021,10 +1031,19 @@ mod tests {
                             l.log.rewrite(&mut same).expect("rewritten");
                         }
                         21 => drop(l.log.record_english(&u16s("a"), &u16s("word"), &u16s("word"), 0)),
+                        40 if how < 2 => l.log.delete_all(&[u16s(w.0), u16s(x.0)]),
+                        41 => l.log.forget_phrase(&u16s(&format!("{}{}", w.0, x.0))),
+                        42 => l.log.make_mine(&u16s(w.0), &u16s(w.1)),
+                        43 if how % 2 == 0 => l.log.make_mine_of_run(&u16s(w.0), &u16s(w.1), last),
+                        43 => l.log.run_typed(u16s(w.0), last),
+                        44 => l.model.unlist(&read(w.0, w.1)),
+                        45 => l.model.unblock(&read(w.0, w.1)),
+                        46 => l.log.demote(&at(), &u16s(w.0), &u16s(w.1), how % 2 == 0),
+                        47 => l.counts.settle(&mut l.model, l.log.state()),
                         _ => {
-                            let table = how == 0;
-                            let kind = if table { WUBI } else { kinds::FULL };
-                            let word = |(t, r): (&str, &str)| Word::new(u16s(t), u16s(if table { "" } else { r }));
+                            let kind = [WUBI, kinds::HANDWRITING, kinds::PREDICTION].get(how).copied();
+                            let (unread, kind) = (kind.is_some(), kind.unwrap_or(kinds::FULL));
+                            let word = |(t, r): (&str, &str)| Word::new(u16s(t), u16s(if unread { "" } else { r }));
                             let list = if how < 4 { vec![word(w)] } else { vec![word(w), word(x)] };
                             let made = how % 3 == 1;
                             let row = Row {
@@ -1034,7 +1053,12 @@ mod tests {
                                 prev: u16s(if which == 0 { "" } else { READINGS[which + 1].0 }),
                                 ..row(kind, w.0, w.1, "")
                             };
-                            one = l.log.record(vec![row], &[], &[]);
+                            // a second row after the first, or a 联想 pick's whole phrase
+                            let after =
+                                Row { words: Words::new(vec![word(x)]), prev: row.words.text.clone(), ..row.clone() };
+                            let whole = if kind == kinds::PREDICTION { [w.0, x.0].concat() } else { String::new() };
+                            let rows = if which % 3 == 0 { vec![row, after] } else { vec![row] };
+                            one = l.log.record(rows, &[], &u16s(&whole));
                         }
                     }
                     l.told();

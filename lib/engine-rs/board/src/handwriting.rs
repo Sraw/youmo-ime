@@ -178,6 +178,11 @@ impl InkPad {
         self.piece = next_piece();
     }
 
+    /// The strokes go on as another piece, which the engine's end of this one leaves alone.
+    pub fn renumber(&mut self) {
+        self.piece = next_piece();
+    }
+
     /// Whether the one being written was among them, now wiped.
     pub fn ended(&mut self, latest: i32) -> bool {
         if latest < self.piece {

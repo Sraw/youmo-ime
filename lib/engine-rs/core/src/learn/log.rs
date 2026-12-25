@@ -780,13 +780,14 @@ impl LearnLog {
         undone
     }
 
-    /// [undo_recent](Self::undo_recent) of each of [commits] in turn, the listener told once: whether each was.
-    pub fn undo_all(&mut self, commits: &[Commit]) -> Vec<bool> {
+    /// [undo_recent](Self::undo_recent) of each of [commits] in turn, the listener told once: [undone] told whether
+    /// each was as it is, so a panic on the way leaves those before it told.
+    pub fn undo_all(&mut self, commits: &[Commit], undone: &mut dyn FnMut(bool)) {
         self.changing();
-        let undone =
-            commits.iter().map(|c| self.undo_recent_quietly(c.seq, Some(&LearnRecord::Commit(c.clone())))).collect();
+        for c in commits {
+            undone(self.undo_recent_quietly(c.seq, Some(&LearnRecord::Commit(c.clone()))));
+        }
         self.changed();
-        undone
     }
 
     fn undo_recent_quietly(&mut self, seq: i64, commit: Option<&LearnRecord>) -> bool {

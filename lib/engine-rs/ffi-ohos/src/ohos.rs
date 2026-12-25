@@ -2,7 +2,7 @@
 //! [scene_build] over youmo-scene, every call on the thread that made it (the extension's ArkTS thread). Conversions
 //! only; the logic is the typist's and the scene's.
 
-use crate::clears::{FieldCleared, FieldRestored, Sides};
+use crate::clears::{FieldCleared, FieldRestored, FieldTaken, Sides};
 use crate::dictionaries_door::{Merging, PackAt, merging};
 use crate::editing::{self, FieldEdit};
 use crate::ink;
@@ -973,6 +973,16 @@ impl Handwriting {
     }
 
     #[napi(catch_unwind)]
+    pub fn go_on(&mut self, engine: &mut Engine, learning: bool) -> Option<KeyReply> {
+        self.inner.go_on(&mut engine.typist, learning).map(Into::into)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn told_again(&mut self, engine: &mut Engine, learning: bool) -> Option<KeyReply> {
+        self.inner.told_again(&mut engine.typist, learning).map(Into::into)
+    }
+
+    #[napi(catch_unwind)]
     pub fn followed(&mut self, engine: &Engine) -> Option<Vec<Vec<f64>>> {
         self.inner.followed(&engine.typist).map(points)
     }
@@ -1101,6 +1111,11 @@ impl Editing {
     #[napi(catch_unwind)]
     pub fn start(&mut self) {
         self.inner.start();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn same_field(&mut self, before: Option<Utf16String>, cursor: Option<i32>) -> bool {
+        self.inner.same_field(editing::Read { before: lossy(before).as_deref(), cursor })
     }
 
     #[napi(catch_unwind)]
@@ -1366,6 +1381,35 @@ impl Editing {
         let (before, after) = (lossy(before), lossy(after));
         let selected = lossy(Some(selected)).unwrap_or_default();
         self.inner.clear(Sides { before: before.as_deref(), selected: &selected, after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn take_out(
+        &mut self,
+        before: Option<Utf16String>,
+        after: Option<Utf16String>,
+        cursor: Option<i32>,
+        asked: i32,
+    ) -> FieldTaken {
+        let (before, after) = (lossy(before), lossy(after));
+        let sides = Sides { before: before.as_deref(), selected: "", after: after.as_deref() };
+        self.inner.take_out(sides, cursor, asked)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn takes(&mut self, near: Option<Utf16String>, cursor: Option<i32>) -> String {
+        self.inner.takes(lossy(near).as_deref(), cursor).into()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cut_all(&mut self, before: Utf16String, after: Utf16String) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(Some(before)), lossy(Some(after)));
+        self.inner.cut_all(Sides { before: before.as_deref(), selected: "", after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn saw(&mut self, before: Utf16String, cursor: i32) {
+        self.inner.saw(&lossy(Some(before)).unwrap_or_default(), cursor);
     }
 
     #[napi(catch_unwind)]
