@@ -10,7 +10,7 @@ use youmo_board::floating::Spot;
 use youmo_board::floating_drag::FloatingDrag;
 #[cfg(target_env = "ohos")]
 use youmo_board::floating_drag::GripPress;
-use youmo_scene::engine::window_looks::{Frame, Handle, WindowLooks};
+use youmo_scene::engine::window_looks::{Frame, Handle, WindowLooks, dark_buttons_on};
 use youmo_scene::theme::cascade::Cascades;
 use youmo_scene::theme::selector::Set;
 use youmo_scene::wire::{self, ThemeText};
@@ -185,6 +185,29 @@ pub fn window_look(theme: &ThemeText, scenes: Vec<String>, top: bool) -> Option<
     Some(look_of(&looks.frame(&set), &looks.handle(&set, top)))
 }
 
+object! {
+    /// The system's row of buttons under a docked keyboard: the ground drawn there, its buttons black or
+    /// white, and what the bottom padding over it goes on in from the keys.
+    pub struct SystemRowLook {
+        pub ground: u32,
+        pub under_keys: u32,
+        pub dark_buttons: bool,
+    }
+}
+
+/// [scenes] as [window_look]'s; [base]: the keyboard's ground. None for a theme not read.
+pub fn system_row_look(theme: &ThemeText, scenes: Vec<String>, base: u32) -> Option<SystemRowLook> {
+    let looks = WindowLooks::new(Cascades::new(wire::theme_of(theme)?));
+    let scenes: Set = scenes.into_iter().collect();
+    let under_keys = looks.under_keys(&scenes, youmo_scene::theme::colors::Argb(base as i32));
+    let ground = looks.navbar(&scenes).unwrap_or(under_keys);
+    Some(SystemRowLook {
+        ground: ground.0 as u32,
+        under_keys: under_keys.0 as u32,
+        dark_buttons: dark_buttons_on(ground),
+    })
+}
+
 fn look_of(f: &Frame, h: &Handle) -> WindowLook {
     let argb = |c: youmo_scene::theme::colors::Argb| c.0 as u32;
     WindowLook {
@@ -219,6 +242,22 @@ mod tests {
         assert!(!low.grows_down, "at the bottom it grows up");
         let back = drag_step(&mut d, 50.0, 400.0, -300.0, size, room, true);
         assert!(!back.in_zone, "the push given back first, then up");
+    }
+
+    #[test]
+    fn the_system_s_row_goes_by_what_is_under_it() {
+        let row = |styles: &str| {
+            let pixel = youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &format!("{styles}</theme>"));
+            let theme = ThemeText::new(pixel, false, Default::default(), None);
+            let look = system_row_look(&theme, vec![], 0xffee_eff3).expect("the theme reads");
+            (look.ground, look.under_keys, look.dark_buttons)
+        };
+        let fill = |c: &str| format!("<style select=\"keyboard\" fill=\"{c}\"/>");
+        assert_eq!(row(&fill("transparent")), (0xffee_eff3, 0xffee_eff3, true), "nothing laid: the keyboard's own ground");
+        assert_eq!(row(&fill("#202124")), (0xff20_2124, 0xff20_2124, false), "what the keys end on");
+        assert_eq!(row(&fill("#808080")).2, true, "a mid grey's black buttons stand out more");
+        let own = format!("{}<style select=\"navbar\" color=\"#112233\"/>", fill("#eeeeee"));
+        assert_eq!(row(&own), (0xff11_2233, 0xffee_eeee, false), "the theme's own first, over the row alone");
     }
 
     #[test]

@@ -39,6 +39,7 @@ import { DRAWS_GLIDE, HOLD_TALKS, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
+import { EDITING } from './TextEditPanel';
 import { TOOLBAR, togglePanel, toggleToolbar } from './Toolbar';
 import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
@@ -559,6 +560,9 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
+    if (this.shownBoard().startsWith('Zhuyin')) {
+      Typing.tellZhuyin();
+    }
     // a release's log does not say which board came up, a password's or a number's
     if (BuildProfile.DEBUG) {
       hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
@@ -893,6 +897,10 @@ export class KeyboardActs {
     } else if (name === 'symbols' || name === 'number_pad') {
       this.typedIn();
       this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
+    } else if (name === 'edit_menu') {
+      // a key's swipe opens its cells over the key (fingerMenu); what has no key to open them over, the page
+      TOOLBAR.more = false;
+      EDITING.show();
     } else if (name === 'chaizi') {
       this.chaizi();
     } else if (name === 'toolbar') {

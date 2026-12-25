@@ -21,6 +21,9 @@ import { KEY_EFFECTS } from '../../../main/ets/ime/KeyEffects';
 import { KeyFeedback } from '../../../main/ets/ime/KeyFeedback';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { PET } from '../../../main/ets/ime/Pet';
+import { cutoutsBeside, PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
+import { SpokenAction } from '../../../main/ets/ime/Speech';
+import { display } from '@kit.ArkUI';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { EDITING } from '../../../main/ets/ime/TextEditPanel';
 import { Typing } from '../../../main/ets/ime/Typing';
@@ -62,6 +65,10 @@ class FakePanel {
   }
 
   updateRegion(_region: Object): void {
+  }
+
+  async setSystemPanelButtonColor(fill: string | undefined, ground: string | undefined): Promise<void> {
+    this.calls.push(`row ${fill} ${ground}`);
   }
 
   async getSystemPanelCurrentInsets(_display: number): Promise<inputMethodEngine.SystemPanelInsets> {
@@ -220,6 +227,76 @@ export default function panelHarnessTest() {
         expect(docked).assertEqual(dragged);
         expect(forgotten).assertEqual(own);
       }));
+    // PetHost.moved: a tenth of the way at a time, at the edge said so and no further, back where the theme puts it
+    // @Uat("AX-44")
+    it('aScreenReaderMovesThePet', 0, async () => harnessCase('PanelHarness/aScreenReaderMovesThePet', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      await STYLE.settle(asPanel(new FakePanel()));
+      const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+      const dir = `${context.filesDir}/harness`;
+      const f = fileIo.openSync(`${dir}/idle.png`, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+      fileIo.writeSync(f.fd, new util.Base64Helper().decodeSync(SQUARE).buffer);
+      fileIo.closeSync(f);
+      const pet = '<pet place="above"><state name="idle" sheet="idle.png" frames="1" columns="1" fps="1"/></pet></theme>';
+      const theme = new SceneTheme(textOf(context.resourceManager, 'scene/pixel.xml').replace('</theme>', pet), false, {}, {}, dir);
+      afterCase(() => PET.show(false));
+      PET.show(true);
+      PET.sized(1080, 1200, () => 0);
+      PET.use(theme, 'harness-moved', false);
+      await h.until(() => PET.on, READY_MS);
+      const themes = PET.left;
+      const offers = PET.offers.map((a: SpokenAction) => a.words).join(' ');
+      const move = (words: string): void => PET.offers.find((a: SpokenAction) => a.words === words)?.run();
+      for (let i = 0; i < 12; i++) {
+        move('宠物往左挪');
+      }
+      const left = PET.left;
+      const edge = PET.said;
+      move('宠物往右挪');
+      const back = PET.left;
+      const said = PET.said;
+      move('宠物回到主题定的位置');
+      const reset = PET.left;
+      h.close();
+      expect(offers).assertEqual('宠物往左挪 宠物往右挪 宠物往上挪 宠物往下挪 宠物回到主题定的位置');
+      expect(left < themes && left < back).assertTrue();
+      expect(edge.startsWith('已到边上：在左头，')).assertTrue();
+      expect(said.startsWith('离左边 10%，')).assertTrue();
+      expect(reset).assertEqual(themes);
+    }));
+    // KeyboardArea.cutoutsBeside: a cutout is of the edge it is nearest, a corner's camera of the top
+    // @Uat("LS-58", "LS-59")
+    it('turnedTheKeysKeepClearOfACutout', 0, async () => harnessCase('PanelHarness/turnedTheKeysKeepClearOfACutout', () => {
+      const at = (left: number, top: number, width: number, height: number): display.Rect =>
+        ({ left: left, top: top, width: width, height: height });
+      expect(cutoutsBeside(false, [at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('130,0');
+      expect(cutoutsBeside(false, [at(2570, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,130');
+      expect(cutoutsBeside(false, [at(2090, 40, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
+      expect(cutoutsBeside(false, [at(580, 40, 90, 90)], 1250, 2700).join()).assertEqual('0,0');
+      expect(cutoutsBeside(true, [at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,0');
+      expect(cutoutsBeside(false, [], 2700, 1250).join()).assertEqual('0,0');
+    }));
+    // NavigationBarManager: the row in the theme's colours docked, the system's floating
+    // @Uat("LS-82")
+    it('theSystemsRowTakesTheThemesColours', 0, async () => harnessCase('PanelHarness/theSystemsRowTakesTheThemesColours', async () => {
+      const row = PANEL_ROOM.row;
+      const h = await KeyboardHarness.typing(new FakeField());
+      const panel = new FakePanel();
+      await STYLE.settle(asPanel(panel));
+      afterCase(() => {
+        PANEL_ROOM.float(false);
+        PANEL_ROOM.rowLook(row);
+      });
+      panel.calls.length = 0;
+      PANEL_ROOM.rowLook({ ground: 0xFF112233, underKeys: 0xFFEEEEEE, darkButtons: false });
+      await later();
+      PANEL_ROOM.rowLook({ ground: 0xFFEEEEEE, underKeys: 0xFFEEEEEE, darkButtons: true });
+      await later();
+      PANEL_ROOM.float(true);
+      await later();
+      h.close();
+      expect(panel.calls.join()).assertEqual('row #ffffffff #ff112233,row #ff000000 #ffeeeeee,row undefined undefined');
+    }));
     it('theSystemsAnimationsOffPlayNoKeyEffects', 0,
       async () => harnessCase('PanelHarness/theSystemsAnimationsOffPlayNoKeyEffects', () => {
         const still = KeyFeedback.systemStill;

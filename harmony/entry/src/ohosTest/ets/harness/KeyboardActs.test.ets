@@ -9,12 +9,14 @@ import { FakeField } from './FakeField';
 import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
 import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { Handwriting } from 'libyoumo_ohos.so';
+import { Handwriting, TouchAct } from 'libyoumo_ohos.so';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { Clock } from '../../../main/ets/ime/Touches';
 import { VOICE } from '../../../main/ets/ime/Voice';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
+import { EDITING } from '../../../main/ets/ime/TextEditPanel';
+import { TOOLBAR } from '../../../main/ets/ime/Toolbar';
 
 // the screen at [vp], width and height
 class ScreenAt extends KeyboardStyle {
@@ -112,6 +114,60 @@ export default function keyboardActsTest() {
         h.close();
       }
       expect(seen.join()).assertEqual(`1 ${PINYIN} ${ENGLISH},1 ${PINYIN} ${ENGLISH}`);
+    }));
+    // a swipe's 编辑菜单 opens over its key; a sliding column's item, the pet and two fingers have none, and open the page
+    // (KeyShortcutRunner.passOn)
+    // @Uat("TB-484")
+    it('editMenuWithNoKeyOpensThePage', 0, async () => harnessCase('KeyboardActs/editMenuWithNoKeyOpensThePage', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      EDITING.close();
+      const seen: boolean[] = [];
+      const run = (f: () => void): void => {
+        f();
+        h.settle();
+        seen.push(EDITING.open);
+        EDITING.close();
+      };
+      try {
+        run(() => h.acts.itemInTurn('编辑菜单', 'command:edit_menu'));
+        run(() => h.acts.boardAct({ kind: 'two-finger', key: -1, n: 0, text: 'edit_menu' } as TouchAct));
+        TOOLBAR.more = true;
+        run(() => h.acts.command('edit_menu'));
+        seen.push(TOOLBAR.more);
+      } finally {
+        EDITING.close();
+        TOOLBAR.more = false;
+      }
+      h.close();
+      expect(seen.join()).assertEqual('true,true,true,false');
+      expect(field.text).assertEqual('');
+    }));
+    // @Uat("TB-47")
+    it('zhuyinSaysOnceItGoesWithTraditional', 0, async () => harnessCase('KeyboardActs/zhuyinSaysOnceItGoesWithTraditional', async () => {
+      const said = (): string => {
+        const s = Typing.shown.said;
+        Typing.noticeTapped();
+        return s;
+      };
+      const pick = (h: KeyboardHarness, value: string): string => {
+        said();
+        KEYBOARD_PICKER.open();
+        KEYBOARD_PICKER.pick(value);
+        h.settle();
+        h.clock.advance(1);
+        return said();
+      };
+      const h = await KeyboardHarness.typing(new FakeField());
+      Typing.flipToggle('trad_simp');
+      h.settle();
+      // back to 简体 with no 注音 keys shown, which would say it by themselves
+      const seen: string[] = [pick(h, 'ZhuyinNine'), pick(h, 'Full')];
+      Typing.flipToggle('trad_simp');
+      h.settle();
+      seen.push(pick(h, 'ZhuyinFull'), pick(h, 'ZhuyinNine'));
+      h.close();
+      expect(seen.join('|')).assertEqual('||注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。|');
     }));
     // @Uat("KB-518")
     it('goingAwayPutsTheFirstCandidateIn', 0, async () => harnessCase('KeyboardActs/goingAwayPutsTheFirstCandidateIn', async () => {

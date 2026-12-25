@@ -151,7 +151,7 @@ pub fn legible(colour: i32, background: i32, toward: i32) -> i32 {
         .unwrap_or(extreme)
 }
 
-fn over(fg: i32, bg: i32) -> i32 {
+pub fn over(fg: i32, bg: i32) -> i32 {
     blend(bg, fg, f64::from((fg as u32 >> 24) & 0xff) / 255.0)
 }
 

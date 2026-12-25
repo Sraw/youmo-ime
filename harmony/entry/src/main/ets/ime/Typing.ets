@@ -26,6 +26,7 @@ import { schemeRead } from '../common/Schemes';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   SYSTEM_ROWS,
+  ZHUYIN_TOLD,
   ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
@@ -140,6 +141,9 @@ interface Waited {
 
 // the app's field_cleared and nothing_to_restore
 const CLEARED = '已清除';
+const ZHUYIN_TRADITIONAL = '注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。';
+// EngineNotices.ONCE_MS
+const ONCE_MS = 8000;
 const NOTHING_TO_RESTORE = '没有可恢复的内容';
 // 撤销's token of a clear, none of the engine's
 const RESTORES = -1;
@@ -912,6 +916,23 @@ export class Typing {
       Typing.tell(unread);
     }
     Typing.schemeSaid = unread;
+  }
+
+  /** 注音's keys shown: once ever, that it usually goes with 繁体, while pinyin types 简体 (KeyboardWindow.tellZhuyinOnce). */
+  static tellZhuyin(): void {
+    const s = Typing.settings;
+    if (s.zhuyinTold || !s.imeOk || !Typing.shown.toggles.some((b: BarToggle) => b.key === 'trad_simp' && !b.on)) {
+      return;
+    }
+    // the ⋯ panel closing or the field starting as the keys show would take a notice said now with it
+    Clock.later(() => {
+      if (Typing.settings.zhuyinTold || Typing.client === undefined) {
+        return;
+      }
+      Typing.settings.zhuyinTold = true;
+      Typing.store?.put(ZHUYIN_TOLD, true).catch((e: Error) => hilog.error(DOMAIN, TAG, 'zhuyin told: %{public}s', e.message));
+      Typing.say(ZHUYIN_TRADITIONAL, 0, ONCE_MS);
+    }, 0);
   }
 
   // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now

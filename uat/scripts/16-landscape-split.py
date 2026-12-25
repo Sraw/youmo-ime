@@ -209,3 +209,4 @@ case("LS-75", platforms="harmony", needs="harmonyunit:KeyboardActs 的 densityCh
 case("LS-76", platforms="harmony", needs="manual:鸿蒙 Mate X7 模拟器展开后的数字侧区、两侧符号栏、换边箭头")(lambda d: None)
 case("LS-77", platforms="harmony", needs="harmonyunit:KeyboardActs 的 floatingKeysAreTheStylesShape")(lambda d: None)
 case("LS-79", platforms="harmony", needs="manual:鸿蒙 Mate X7 模拟器展开后宽屏侧区滑动列的长按菜单、停在整项、换边关菜单、点列边缘的缝；页面不在 harness 里")(lambda d: None)
+case("LS-82", platforms="harmony", needs="harmonyunit:PanelHarness 的 theSystemsRowTakesTheThemesColours")(lambda d: None)
