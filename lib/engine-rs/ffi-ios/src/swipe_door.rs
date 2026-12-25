@@ -3,7 +3,7 @@
 
 use crate::panics::calm;
 use crate::touch_door::{DONE, TouchBox};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::key_lists::{ItemMark, KeyLists, can_press};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver};
@@ -15,6 +15,7 @@ use youmo_board::scroll_list_store::{self, MAX_ITEMS};
 use youmo_board::shortcut::{self, KeyCommand, offers_press, press_keys};
 use youmo_board::shortcut_pages;
 use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage};
+use youmo_board::swipe_fates;
 use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
 use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::built_in;
@@ -22,6 +23,7 @@ use youmo_scene::keys::scroll_defaults::ScrollItem;
 use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
 use youmo_scene::layout::{check, user};
 use youmo_scene::rules::key_marks::{self, At};
+use youmo_scene::scene::MarkFate;
 use youmo_scene::wire::{self, LayoutText};
 
 /// The settings the page edits, by their keys: `key_swipes`, `key_lists` (none where not stored), `swipe_up`,
@@ -276,8 +278,20 @@ struct Own {
     text: String,
 }
 
-fn own_pages(layouts: &[String]) -> Vec<Own> {
-    let mut out: Vec<Own> = Vec::new();
+fn built_in_page(id: &str) -> Option<Own> {
+    let name = match id {
+        "luan17" => "乱序17",
+        "stroke" => "笔画",
+        _ => return None,
+    };
+    let text = built_in::layout(id)?;
+    let read = LayoutText::new(text.into(), Default::default());
+    let page = wire::with_layout(&read, |held, f| shortcut_pages::of(id, name, held, f))?;
+    Some(Own { page, text: text.into() })
+}
+
+fn own_pages(boards: &[String], layouts: &[String]) -> Vec<Own> {
+    let mut out: Vec<Own> = boards.iter().filter_map(|id| built_in_page(id)).collect();
     for text in layouts {
         let Some(l) = user::read(text) else { continue };
         let page = wire::with_layout(&LayoutText::user(text.clone()), |held, f| {
@@ -405,11 +419,98 @@ fn mark_of(name: &str) -> Option<ItemMark> {
     ItemMark::ALL.into_iter().find(|m| m.letter().to_string() == name)
 }
 
-/// The characters 按键 may be, in the order offered; none on a key of a keyboard with no letter keys to tap.
+/// The characters 按键 may be, in the order offered.
 #[uniffi::export]
-pub fn press_offered(slot_key: String) -> Vec<String> {
-    // no tab here is of a layout of the user's
-    if offers_press(&slot_key, false) { press_keys().map(String::from).collect() } else { Vec::new() }
+pub fn press_offered() -> Vec<String> {
+    press_keys().map(String::from).collect()
+}
+
+/// How a keyboard draws a way of a key (youmo-scene's `MarkFate`).
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum SwipeFate {
+    AsSet,
+    Shortened { text: String },
+    Sign,
+    Dropped,
+}
+
+impl From<MarkFate> for SwipeFate {
+    fn from(f: MarkFate) -> Self {
+        match f {
+            MarkFate::AsSet => Self::AsSet,
+            MarkFate::Shortened(text) => Self::Shortened { text },
+            MarkFate::Sign => Self::Sign,
+            MarkFate::Dropped => Self::Dropped,
+        }
+    }
+}
+
+impl From<SwipeFate> for MarkFate {
+    fn from(f: SwipeFate) -> Self {
+        match f {
+            SwipeFate::AsSet => Self::AsSet,
+            SwipeFate::Shortened { text } => Self::Shortened(text),
+            SwipeFate::Sign => Self::Sign,
+            SwipeFate::Dropped => Self::Dropped,
+        }
+    }
+}
+
+/// A key's up and down, nil where its scene says nothing of the way.
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct KeyFates {
+    pub up: Option<SwipeFate>,
+    pub down: Option<SwipeFate>,
+}
+
+/// [swipe_fates::Seen].
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct KeyboardFates {
+    pub label: String,
+    pub upright: HashMap<String, KeyFates>,
+    pub turned: HashMap<String, KeyFates>,
+    pub roots: bool,
+}
+
+/// [swipe_fates::Note]; a way drawn as set is nil.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SwipeFateNote {
+    pub on: Option<String>,
+    pub upright: Option<SwipeFate>,
+    pub turned: Option<SwipeFate>,
+    pub roots: bool,
+}
+
+#[derive(uniffi::Object)]
+pub struct KeyboardsSeen(Vec<swipe_fates::Seen>);
+
+#[uniffi::export]
+impl KeyboardsSeen {
+    #[uniffi::constructor]
+    pub fn new(seen: Vec<KeyboardFates>) -> Arc<Self> {
+        let keys = |m: HashMap<String, KeyFates>| {
+            m.into_iter().map(|(name, f)| (name, [f.up.map(Into::into), f.down.map(Into::into)])).collect()
+        };
+        let of = |s: KeyboardFates| swipe_fates::Seen {
+            label: s.label,
+            upright: keys(s.upright),
+            turned: keys(s.turned),
+            roots: s.roots,
+        };
+        Arc::new(KeyboardsSeen(seen.into_iter().map(of).collect()))
+    }
+
+    /// [swipe_fates::note].
+    pub fn note(&self, name: String, up: bool) -> Option<SwipeFateNote> {
+        calm(
+            || None,
+            || {
+                let n = swipe_fates::note(&self.0, &name, up)?;
+                let of = |f: Option<MarkFate>| f.map(SwipeFate::from);
+                Some(SwipeFateNote { on: n.on, upright: of(n.upright), turned: of(n.turned), roots: n.roots })
+            },
+        )
+    }
 }
 
 /// 按键's character by its command's name (`press_z`), nil for any other.
@@ -544,6 +645,7 @@ impl ListEditor {
 #[derive(uniffi::Object)]
 pub struct SwipeEditor {
     page: Mutex<SwipePage>,
+    boards: Vec<String>,
     layouts: Vec<String>,
     own: Vec<Own>,
 }
@@ -560,11 +662,47 @@ fn keys(keys: &[String]) -> Vec<&str> {
 
 #[uniffi::export]
 impl SwipeEditor {
-    /// [layouts]: the texts of the user's layouts typed on, a tab each ([crate::layouts_door::layouts_typed_on]).
+    /// A tab each: [boards] ([crate::layouts_door::own_boards]), then [layouts], the texts of the user's typed on
+    /// ([crate::layouts_door::layouts_typed_on]).
     #[uniffi::constructor]
-    pub fn new(now: SwipeSettings, undo: Option<Arc<SwipeUndo>>, layouts: Vec<String>) -> Arc<Self> {
+    pub fn new(
+        now: SwipeSettings,
+        undo: Option<Arc<SwipeUndo>>,
+        boards: Vec<String>,
+        layouts: Vec<String>,
+    ) -> Arc<Self> {
         let page = Mutex::new(SwipePage::open(stored(now), undo.map(|u| u.0.clone())));
-        Arc::new(SwipeEditor { page, own: own_pages(&layouts), layouts })
+        Arc::new(SwipeEditor { page, own: own_pages(&boards, &layouts), boards, layouts })
+    }
+
+    /// As [new] was given.
+    pub fn boards(&self) -> Vec<String> {
+        self.boards.clone()
+    }
+
+    /// Whether 按键 is offered on the key.
+    pub fn presses(&self, slot_key: String) -> bool {
+        let letters = |o: &Own| o.page.letters && o.page.names().any(|n| n == slot_key);
+        offers_press(&slot_key, self.own.iter().any(letters))
+    }
+
+    /// `key_swipes` with the key's up and down as its dialog holds them, nothing saved.
+    pub fn trying(&self, slot_key: String, up: SwipeWay, down: SwipeWay) -> String {
+        let mut slots = self.page().slots();
+        slots.set_way(&slot_key, Way::Up, slot(&up));
+        slots.set_way(&slot_key, Way::Down, slot(&down));
+        slots.serialize()
+    }
+
+    /// Whether the key's up or down is the user's, not the preset's: what is told of how it is drawn is of those alone.
+    pub fn is_set(&self, slot_key: String, up: bool) -> bool {
+        self.page().slots().is_set(&slot_key, up)
+    }
+
+    /// [is_set] of each, up first, with the two as the key's dialog holds them.
+    pub fn would_set(&self, slot_key: String, up: SwipeWay, down: SwipeWay) -> Vec<bool> {
+        let slots = SwipeSlots::parse(&self.trying(slot_key.clone(), up, down));
+        vec![slots.is_set(&slot_key, true), slots.is_set(&slot_key, false)]
     }
 
     /// As [new] was given.
@@ -840,6 +978,8 @@ fn long_press_id(slot_key: &str) -> Option<KeyId> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::layouts_door::own_boards;
+    use crate::settings_door::SettingValue;
 
     fn fresh() -> SwipeSettings {
         SwipeSettings {
@@ -856,7 +996,7 @@ mod tests {
 
     #[test]
     fn the_tabs_are_androids_with_their_long_press_firsts() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let tabs = e.tabs();
         let forms: Vec<_> = tabs.iter().map(|t| t.form.as_str()).collect();
         assert_eq!(forms, ["full", "t9", "g14", "g18", "zy9", "zyfull", "num", FUNCTION]);
@@ -867,9 +1007,48 @@ mod tests {
         assert_eq!(tabs[0].keys.len(), 26);
     }
 
+    // @Uat("ST-360")
+    #[test]
+    fn luan17_and_strokes_have_tabs_of_their_own_keys_while_typed_on() {
+        let text = |t: &str| SettingValue::Text { text: t.into() };
+        let on = |scheme: &str, methods: &[&str]| {
+            let methods = methods.iter().map(|m| m.to_string()).collect();
+            own_boards(methods, HashMap::from([("ShuangpinProfile".to_string(), text(scheme))]))
+        };
+        assert_eq!(on("Luan17", &["engine-pinyin", "engine-shuangpin", "engine-stroke"]), ["luan17", "stroke"]);
+        assert!(on("Luan17", &["engine-pinyin"]).is_empty() && on("Xiaohe", &["engine-shuangpin"]).is_empty());
+
+        let e = SwipeEditor::new(fresh(), None, vec!["luan17".into(), "stroke".into()], Vec::new());
+        let tabs = e.tabs();
+        let titles: Vec<_> = tabs[7..].iter().map(|t| (t.form.as_str(), t.title.as_str())).collect();
+        assert_eq!(titles, [("layout:luan17", "乱序17"), ("layout:stroke", "笔画"), (FUNCTION, "")]);
+        assert_eq!(tabs[7].keys.len(), 17);
+        assert!(tabs[8].keys.contains(&"stroke/0".to_string()), "{:?}", tabs[8].keys);
+        let ed = e.key_editor("luan17/h".into()).expect("乱序17's H has a long press");
+        assert!(ed.layout().is_none() && long_press_board("luan17/h".into()).as_deref() == Some("luan17"));
+        let full = e.key_editor("full/h".into()).unwrap().items();
+        assert_eq!(ed.add("ä".into(), None), ListAdded::Added);
+        let first = way(&SwipeSlot::First);
+        let text = SwipeWay { kind: "text".into(), text: "你好".into(), ..first.clone() };
+        assert!(e.save_key("luan17/h".into(), text, first, None, None, Some(ed)));
+        let tabs = e.tabs();
+        assert_eq!((tabs[0].edited, tabs[7].edited), (0, 1), "the 26 keys' H is its own");
+        assert_eq!(e.key_editor("full/h".into()).unwrap().items(), full);
+    }
+
+    // @Uat("ST-106")
+    #[test]
+    fn a_way_being_typed_is_tried_unsaved() {
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
+        let text = SwipeWay { kind: "text".into(), text: "你好".into(), ..way(&SwipeSlot::Empty) };
+        let tried = e.trying("full/q".into(), text, way(&SwipeSlot::First));
+        assert!(tried.contains("你好"), "{tried}");
+        assert_eq!(e.settings().swipes, "");
+    }
+
     #[test]
     fn an_item_no_list_keeps_is_said_and_nothing_of_its_text_added() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let ed = e.key_editor("full/q".into()).expect("q has a long press");
         let was = ed.items().len();
         assert_eq!(ed.add("ä zhangsan1990@gmail.com".into(), None), ListAdded::TooLong);
@@ -890,7 +1069,7 @@ mod tests {
 
     #[test]
     fn a_key_saved_is_marked_kept_and_undone_after_the_page_closed() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let text = SwipeWay { kind: "text".into(), text: "你好".into(), ..way(&SwipeSlot::Empty) };
         let ed = e.key_editor("full/q".into()).expect("q has a long press");
         assert_eq!(ed.add("ä".into(), None), ListAdded::Added);
@@ -902,7 +1081,7 @@ mod tests {
         assert_eq!(tab.rows[0][0].up, text);
         assert_eq!(tab.edited, 1);
         let kept = e.undo_step();
-        let again = SwipeEditor::new(saved, kept, Vec::new());
+        let again = SwipeEditor::new(saved, kept, Vec::new(), Vec::new());
         assert!(again.can_undo());
         assert!(again.undo());
         assert_eq!(again.settings().swipes, "");
@@ -912,7 +1091,7 @@ mod tests {
     // a drag off the letters' row springs back; one within it exchanges the two
     #[test]
     fn a_long_press_is_edited_where_it_pops_up() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let ed = e.key_editor("t9/5".into()).expect("5 has a long press");
         let frame = |left, top, right, bottom| TouchBox { left, top, right, bottom };
         let on = MenuOn {
@@ -939,7 +1118,7 @@ mod tests {
 
     #[test]
     fn a_step_is_dropped_where_the_settings_changed_elsewhere() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         assert!(e.flip_all());
         let mut now = e.settings();
         assert_eq!((now.up_at.as_str(), now.down_at.as_str()), ("TopLeft", "TopRight"));
@@ -950,7 +1129,7 @@ mod tests {
         assert!(!e.tabs()[0].rows[1][0].marked, "{:?}", e.settings());
         now = e.settings();
         now.up = !now.up;
-        assert!(!SwipeEditor::new(now, e.undo_step(), Vec::new()).can_undo());
+        assert!(!SwipeEditor::new(now, e.undo_step(), Vec::new(), Vec::new()).can_undo());
     }
 
     // a document proxy selects and undoes nothing, and 手写 and 悬浮键盘 are not here
@@ -991,7 +1170,7 @@ mod tests {
 
     #[test]
     fn a_scroll_list_is_edited_and_reset() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let rows = e.scroll_rows();
         assert_eq!(rows.len(), 5);
         assert!(rows.iter().all(|r| !r.set));
@@ -1010,7 +1189,7 @@ mod tests {
 
     #[test]
     fn a_character_keys_sides_are_saved_marked_and_reset() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let q = &e.tabs()[0].rows[0][0];
         assert!(q.sideways && q.left.kind == "empty");
         assert!(!e.tabs()[7].rows[0][0].sideways, "a function key has no sides");
@@ -1031,7 +1210,7 @@ mod tests {
 
     #[test]
     fn a_saved_side_is_taken_back_and_a_right_alone_is_counted_and_reset() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let q = e.tabs()[0].rows[0][0].clone();
         let text = |t: &str| SwipeWay { kind: "text".into(), text: t.into(), ..way(&SwipeSlot::Empty) };
         assert!(e.save_key("full/q".into(), q.up.clone(), q.down.clone(), Some(text("左")), None, None));
@@ -1048,7 +1227,7 @@ mod tests {
     #[test]
     fn a_dialog_without_the_sides_keeps_them() {
         // 左滑/右滑 off: the dialog shows neither and saves none
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let q = e.tabs()[0].rows[0][0].clone();
         let text = |t: &str| SwipeWay { kind: "text".into(), text: t.into(), ..way(&SwipeSlot::Empty) };
         assert!(e.save_key("full/q".into(), q.up.clone(), q.down.clone(), Some(text("左")), Some(text("右")), None));
@@ -1059,7 +1238,7 @@ mod tests {
 
     #[test]
     fn a_way_and_an_item_set_to_press_a_key_are_kept() {
-        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let e = SwipeEditor::new(fresh(), None, Vec::new(), Vec::new());
         let press = |c: &str| SwipeWay { kind: "press".into(), key: c.into(), ..way(&SwipeSlot::Empty) };
         let ed = e.key_editor("full/x".into()).expect("x has a long press");
         assert_eq!(ed.add("z".into(), Some("k".into())), ListAdded::Added);
@@ -1068,15 +1247,16 @@ mod tests {
         let x = |e: &SwipeEditor| e.tabs()[0].rows.iter().flatten().find(|k| k.slot_key == "full/x").unwrap().clone();
         assert_eq!(x(&e).up, press("z"));
         assert!(e.settings().swipes.contains("full/x.up\tpress_z"), "{:?}", e.settings());
-        assert_eq!(x(&SwipeEditor::new(e.settings(), None, Vec::new())).up, press("z"));
+        assert_eq!(x(&SwipeEditor::new(e.settings(), None, Vec::new(), Vec::new())).up, press("z"));
         assert_eq!(slot(&press("Z")), SwipeSlot::Empty);
     }
 
     #[test]
     fn a_key_is_pressed_where_the_keyboard_has_it() {
-        assert_eq!(press_offered("full/x".into()).len(), 30);
-        assert_eq!(press_offered("fn/space".into()).last().map(String::as_str), Some("/"));
-        assert!(press_offered("t9/2".into()).is_empty() && press_offered("g14/qw".into()).is_empty());
+        assert_eq!((press_offered().len(), press_offered().last().map(String::as_str)), (30, Some("/")));
+        let e = SwipeEditor::new(fresh(), None, vec!["luan17".into(), "stroke".into()], Vec::new());
+        assert!(["full/x", "fn/space", "luan17/h"].iter().all(|k| e.presses(k.to_string())));
+        assert!(["t9/2", "g14/qw", "stroke/1"].iter().all(|k| !e.presses(k.to_string())));
         assert_eq!((press_taps("luan17".into()), press_taps("zyfull".into())), (true, false));
         assert_eq!((press_of("press_u002a".into()).as_deref(), press_of("copy".into())), (Some("*"), None));
     }

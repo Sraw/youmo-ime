@@ -381,6 +381,10 @@ fn the_marks_tried_are_the_dialogs_ways_before_they_are_saved() {
     }
     assert!(!door.marks("qwerty", 0).unwrap().contains("现在"));
     assert!(door.marks_trying("qwerty", 0, "full/j", &kind("first"), &kind("nonsense")).is_none());
+    // told of how it is drawn: a way of the user's alone
+    assert_eq!(door.would_set("full/j", &kind("first"), &text("现在怎么样了")), [false, true]);
+    assert_eq!(door.would_set("full/j", &kind("first"), &kind("nonsense")), [false, false]);
+    assert!(!door.is_set("full/j", false), "not saved");
 }
 
 #[test]

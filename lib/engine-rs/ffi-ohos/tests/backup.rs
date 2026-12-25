@@ -471,7 +471,7 @@ fn androids_commands_come_back_from_the_phones_that_do_not_do_them() {
     use youmo_board::toolbar::{Button, Place, Room, ToolbarConfig};
     let android: serde_json::Value = serde_json::json!({"v": 1, "values": {
         "swipe_left": true,
-        "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_end\nfull/w.left\tundo\nfull/w.left.look\ttext\nfull/w.left.label\t退",
+        "key_swipes": "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/q.up\tselect_to_end\nfull/w.left\tundo\nfull/w.left.look\ttext\nfull/w.left.label\t退",
         "scroll_lists": "@1\nnine\tt|，\tc|undo\tc|floating\tt|。",
         "two_finger_gestures": "on;up=undo;down=panel;left=select_all;right=voice",
         "pet_actions": "@1\ntap\tredo\nswipe\thandwriting",

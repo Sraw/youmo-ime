@@ -211,10 +211,15 @@ final class ThemeModel: ObservableObject {
     }
 
     /// What was asked about is imported; not chosen, as on Android: the user's light and dark themes stay.
-    func place(_ o: ThemeOpened) {
+    /// [layouts]: 一起导入, as Android's tick starts where nil.
+    func place(_ o: ThemeOpened, layouts: Bool? = nil) {
         opened = nil
-        work { _ = try self.themes?.place(dir: o.dir, layouts: o.layouts) } done: { _ in Shared.themeChanged() }
+        let layouts = layouts ?? ThemeModel.with(o)
+        work { _ = try self.themes?.place(dir: o.dir, layouts: layouts) } done: { _ in Shared.themeChanged() }
     }
+
+    /// A theme's layouts were made for it; a skin's keys are another input method's.
+    static func with(_ o: ThemeOpened) -> Bool { o.layouts && !o.skin }
 
     func giveUp(_ o: ThemeOpened) {
         opened = nil
@@ -460,10 +465,13 @@ struct ThemeNotices: ViewModifier {
             .changed(phase) { p in if p == .active { model.lookForEnded() } }
             .alert(model.opened.map { "导入主题 \($0.name)？" } ?? "",
                    // the buttons alone answer it: a dismissal told late would take away the next file's
-                   isPresented: Binding(get: { model.opened != nil }, set: { _ in }), presenting: model.opened) { o in
+                   isPresented: Binding(get: { model.opened?.layouts == false }, set: { _ in }), presenting: model.opened) { o in
                 Button("导入") { model.place(o) }
                 Button("取消", role: .cancel) { model.giveUp(o) }
             } message: { Text($0.said) }
+            .sheet(item: Binding(get: { model.opened.flatMap { $0.layouts ? Asked(opened: $0) : nil } }, set: { _ in })) { a in
+                ThemeImportSheet(opened: a.opened)
+            }
             .alert("主题", isPresented: Binding(get: { model.message != nil && model.opened == nil },
                                                set: { if !$0 { model.message = nil } })) {
                 Button("好") {}
@@ -472,5 +480,44 @@ struct ThemeNotices: ViewModifier {
                                                set: { _ in })) {
                 Button("好") { model.settleEnded() }
             } message: { Text(model.endedSaid) }
+    }
+
+    private struct Asked: Identifiable {
+        let opened: ThemeOpened
+        var id: String { opened.dir }
+    }
+}
+
+/// The question of an import that brings layouts: an alert has no room for the tick.
+struct ThemeImportSheet: View {
+    let opened: ThemeOpened
+    @State private var layouts: Bool
+
+    init(opened: ThemeOpened) {
+        self.opened = opened
+        _layouts = State(initialValue: ThemeModel.with(opened))
+    }
+
+    var body: some View {
+        Pages {
+            Form {
+                Section {
+                    // here whole: a title is one line
+                    Text("导入主题 \(opened.name)？").font(.headline)
+                    Text(opened.said).accessibilityIdentifier("themeSaid")
+                }
+                Section { Toggle("一起导入", isOn: $layouts).accessibilityIdentifier("themeLayouts") }
+            }
+            .navigationTitle("导入主题")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { ThemeModel.shared.giveUp(opened) } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("导入") { ThemeModel.shared.place(opened, layouts: layouts) }.accessibilityIdentifier("themeImport")
+                }
+            }
+        }
+        // its buttons alone answer it
+        .interactiveDismissDisabled()
     }
 }

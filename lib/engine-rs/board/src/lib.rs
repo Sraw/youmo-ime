@@ -134,6 +134,7 @@ pub mod sticky_numbers;
 pub mod stroke_lift;
 pub mod stroke_shape;
 pub mod swipe_editor;
+pub mod swipe_fates;
 pub mod swipe_selection;
 pub mod swipe_slots;
 pub mod text;

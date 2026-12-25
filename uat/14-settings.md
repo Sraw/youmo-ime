@@ -850,6 +850,13 @@
 - **操作**：**按键字符和快捷键** 选 **全键盘**，点 j，展开 **下滑** 卡片选文字，打「现在怎么样了」，等一下；点 **确定**，看页面键下面；再点 j 把文字改成「好」。手工再做一组（脚本不做）：关掉单手、键盘高度回 **标准**，**滑动方向** 勾上左、右，给 j 的左滑、右滑设命令「复制」「粘贴」，下滑设文字「现在怎么样了」；看下滑卡片的说明，再横屏回测试页看 j 键。
 - **预期**：下滑卡片最下面一行灰字说键上实际画成什么（如「画不下，键上显示为图标」，竖拿横拿不同时两个都说，如「竖拿显示为图标，横拿照常显示」）；页面键下面有「j 下滑：……」同一句；改成「好」后停一下那行字消失。回测试页 j 键上画的和说的一样，竖屏、横屏（转过来看）都一样；悬浮、九键（退格下滑设长文字）也一样。五笔「按键显示」选全部字根时，字母键的槽说「字根占了位置，键上不显示（滑动照常有效）」，不说「画不下」。手工那组：说明写的就是横屏时 j 上实际画的（左右的标记横屏时挪到角上，不算画不下）；j 上下滑文字整段画得出来时不出说明。
 - **JVM**：`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`（固定字宽的量具）、`theNoteNamesTheKeyboardThatDrawsTheWayWorst`、`theNoteSaysEachRungAndBothOrientations`、`SwipeFatesParityUatTest`（设置页算的和键盘画的一致：常规、单手、悬浮、横屏分体、九键退格；下滑关着或位置选「不显示」时不说）、`SwipeTextsDrawnTest.eachKeySaysHowItsSetWayIsDrawn`；设备上跑（截图）。
+- **iPhone**：`SwipeFatesTests`；一样的话，写在页面键下面和对话框那个方向的下面。
+
+### ST-610 [P1] [共用] 鸿蒙、iPhone 的备份恢复后，乱序17、笔画的键不多出改动
+- **前提**：iPhone 或鸿蒙（0.8.0 和这一版各做一遍），**按键字符和快捷键** 里改过全键盘的 h、九键的 2，没改乱序17 和笔画；做一份备份。安卓手机是新装的，双拼用乱序17，加了笔画。
+- **操作**：把备份恢复到安卓，重开 App；看 **按键字符和快捷键** 的 **全键盘**、**九键**、**乱序17**、**笔画**。再把同一份恢复到 iPhone、鸿蒙上看。
+- **预期**：全键盘的 h、九键的 2 是改过的；乱序17 的 h、笔画的 2 是 App 自带的。安卓很早的版本（乱序17 还没有自己的键时）做的备份，恢复到哪个平台，乱序17、笔画都带着 26 键、九键上改的。
+- **JVM**：Rust `keys_changed_on_a_phone_that_copies_none_are_not_copied_after_a_restore`、`an_old_androids_keys_are_copied_wherever_its_backup_is_restored`；`PortableRestoreTest`（iPhone 模拟器做的真备份）；iPhone `BackupTests`。
 
 ### ST-107 [P0] 输入法页没有九键长按入口
 - **前提**：B0，拼音的键盘选九键。
@@ -935,6 +942,7 @@
 - **操作**：勾输入框旁的 **使用变量**；点 **插入变量** 看列表；框里写 `$month月$day日`，看下面；改成 `$yaer年`，看下面；改回 `$month月$day日`，添加，确定；再点 q，点列表里这一项，看按钮排；展开 **下滑** 卡片选 **文字**，填 `${fullhour}:${minute}` 并勾它下面的 **使用变量**。
 - **预期**：勾上后框里的提示变成「整段算一项，比如 $month月$day日」，出现 **插入变量**；列表每行是变量名、说明和现在的值，选了在光标处插入 `${名字}`；框下实时写「现在打出：11月14日」；写错的名字下面红字「不认识 $yaer，会被去掉；要打出 $ 就写 $$」。整段（去掉首尾空白、换行变空格，最多 64 个字）存成一项，键帽下边写「变量」，读屏念「…，变量」。选中它时按钮排的 **使用变量** 开着（读屏念「使用变量，已开」），**不转中文标点** 置灰，上面一行写它现在打出的值。滑动文字槽勾上后同样有插入变量和预览。
 - **JVM**：`PopupMarksEditorTest.aFieldOfVariablesIsOneItemOfThemPreviewedAndTold`、`PopupMarksEditorTest.anItemOfVariablesIs64AtMostAndInsertedByName`、`PopupMarksEditorTest.aSwipesTextOfVariablesIsSetAndPreviewed`；ime-core `TextVariablesTest`、`RustListEditorTest`；设备上的一遍随 KB-93。
+- **iPhone**：`SwipeFatesTests.testVariablesAreListedPreviewedAndTheirMistakesTold`。
 
 ### ST-126 [P2] 用了变量和「不转中文标点」的设置：备份恢复、降级到 0.6.0
 - **前提**：ST-125、KB-98 做过；装着 0.6.0 的 APK 备用。
