@@ -4,13 +4,14 @@
 use super::sentence::CharSet;
 use super::word_file::{BASE, Listed, Making, Texts, WordFile};
 use super::{ModelWords, StrokeKeys, Strokes, java_compare};
-use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
+use crate::data::{Bytes, NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
 use crate::text::{code_point_count, code_points};
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashSet;
 use std::ops::Range;
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// Words of 2 to 12 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
 /// `engine/stroke/StrokeIndex.kt`: each word of up to [`BUCKETED`] in the bucket of its characters' first strokes
@@ -33,8 +34,8 @@ pub struct StrokeWords<'s, 'a> {
 pub trait WordFiles {
     /// The file made for [key], of [words] words.
     fn ready(&self, key: &str, words: usize) -> Option<Rc<WordFile>>;
-    /// [made] kept for the next time, and opened from there; None where it cannot be.
-    fn keep(&self, key: &str, words: usize, made: &[u8]) -> Option<Rc<WordFile>>;
+    /// [made] kept for the next time where it can be, no key waiting for it.
+    fn keep(&self, key: &str, words: usize, made: Arc<Vec<u8>>);
 }
 
 // words scored at a time as the keyboard idles: some milliseconds on a phone
@@ -61,7 +62,7 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         while !making.is_done() {
             making.work(vocabulary, usize::MAX, &mut score);
         }
-        let _ = w.file.set(w.opened(making.file(vocabulary, "")));
+        let _ = w.file.set(w.opened(making.file(vocabulary, "").into()));
         w
     }
 
@@ -119,18 +120,20 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
             return self.file.get().is_none();
         };
         if m.is_done() {
-            let made = making.take().expect("being made").file(&data.vocabulary, &key);
-            let kept = self.files.as_ref().and_then(|f| f.keep(&key, size, &made));
-            let _ = self.file.set(kept.unwrap_or_else(|| self.opened(made)));
+            let made = Arc::new(making.take().expect("being made").file(&data.vocabulary, &key));
+            let _ = self.file.set(self.opened(Bytes::Shared(made.clone())));
+            if let Some(files) = &self.files {
+                files.keep(&key, size, made);
+            }
             return false;
         }
         work_on(m, data, index, scored);
         true
     }
 
-    fn opened(&self, made: Vec<u8>) -> Rc<WordFile> {
+    fn opened(&self, made: Bytes) -> Rc<WordFile> {
         let key = self.data.map_or_else(String::new, |(data, _)| word_file_key(self.strokes, data));
-        Rc::new(WordFile::open(made.into(), &key, self.vocabulary.size(), false).expect("made just now"))
+        Rc::new(WordFile::open(made, &key, self.vocabulary.size(), false).expect("made just now"))
     }
 
     pub fn is_built(&self) -> bool {

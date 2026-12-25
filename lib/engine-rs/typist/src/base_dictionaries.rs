@@ -55,7 +55,7 @@ const REVISION: i32 = 2;
 // Android's marks (MergedDictionary.FAILED, ONCE): a stamp whose work failed, or with ONCE after it is begun and not ended
 const FAILED: &str = ".merged.failed";
 const ONCE: &str = "\tonce";
-// the compiled file's stamp, then the input methods an index of its words is made for ([Dictionaries::typing]), one a line
+// the compiled file's stamp, then each index of its words made ([Dictionaries::typing]), one a line
 const INDEXED: &str = ".merged.indexed";
 // the compiled file's stamp, then the names of its sources found damaged, one a line
 const UNREAD: &str = ".merged.damaged";
@@ -522,41 +522,55 @@ impl Dictionaries {
         base.map_or(&[][..], |b| &b.tables).iter().map(|t| t.0).filter(|im| wanted(im)).collect()
     }
 
-    // the input methods an index of the compiled file [stamp] is made for
+    // the note's lines on the compiled file [stamp]'s indexes ([Self::index_line])
     fn indexed(&self, stamp: &str) -> Vec<String> {
         let note = fs::read_to_string(self.path(INDEXED)).unwrap_or_default();
         let mut lines = note.lines();
         if lines.next() == Some(stamp) { lines.map(str::to_string).collect() } else { Vec::new() }
     }
 
-    // whether the compiled file [stamp] lacks an index
-    fn index_owed(&self, stamp: &str, base: Option<&Base>) -> bool {
-        let made = self.indexed(stamp);
-        self.indexed_ims(base).iter().any(|im| !made.iter().any(|m| m == im))
+    // [im]'s index as the note has it: what it is made by, and the file there now, its size and time; None for no file
+    fn index_line(&self, im: &str, table: &[u8]) -> Option<String> {
+        let m = fs::metadata(self.path(&index_file(im))).ok().filter(fs::Metadata::is_file)?;
+        Some(format!("{im} {} {} {}", tables::index_mark(im, table).ok()?, m.len(), modified_ms(&m)))
     }
 
-    // the indexes of the compiled file [stamp]'s words, noted once made. One that fails (no room) costs its input method
-    // these words alone
+    // whether the compiled file [stamp] lacks an index, or has one of another table's data, of another format or cut short
+    fn index_owed(&self, stamp: &str, base: Option<&Base>) -> bool {
+        let (made, ims) = (self.indexed(stamp), self.indexed_ims(base));
+        base.map_or(&[][..], |b| &b.tables)
+            .iter()
+            .filter(|t| ims.contains(&t.0))
+            .any(|(im, table)| self.index_line(im, table).is_none_or(|line| !made.contains(&line)))
+    }
+
+    // the indexes of the compiled file [stamp]'s words: each there checked whole, or made, then noted. One that fails (no
+    // room) costs its input method these words alone
     fn index(&self, stamp: &str, base: Option<&Base>) -> Result<(), String> {
         let ims = self.indexed_ims(base);
         let kept: Vec<String> = ims.iter().map(|im| index_file(im)).collect();
-        for left in
-            self.files(|f| f.ends_with(INDEX_TMP) || is_index(f) && !kept.iter().any(|k| k == f)).unwrap_or_default()
-        {
-            let _ = fs::remove_file(self.path(&left));
+        let left = self.files(|f| f.ends_with(INDEX_TMP) || is_index(f) && !kept.iter().any(|k| k == f));
+        let left = left.unwrap_or_default();
+        if left.iter().any(|f| is_index(f)) {
+            // first: killed between, it would name what is gone
+            let _ = fs::remove_file(self.path(INDEXED));
         }
+        left.iter().for_each(|f| _ = fs::remove_file(self.path(f)));
         let Some((base, bytes)) = base.zip(self.compiled()) else { return Ok(()) };
         let file = DictionaryFile::open(&bytes, false).map_err(|e| format!("{FILE}: {e}"))?;
         let dir: Arc<dyn UserFiles> = Arc::new(StdFiles::new(&self.dir));
-        let mut note = vec![stamp];
+        let mut note = vec![stamp.to_string()];
         let mut failed = Ok(());
         for (im, table) in base.tables.iter().filter(|t| ims.contains(&t.0)) {
             match index_of(im, table, &file, dir.clone()) {
-                Ok(()) => note.push(im),
+                Ok(()) => note.extend(self.index_line(im, table)),
                 Err(e) => failed = Err(format!("{}: {e}", index_file(im))),
             }
         }
-        write_synced(&self.path(INDEXED), note.join("\n").as_bytes()).map_err(|e| format!("{INDEXED}: {e}"))?;
+        let note = note.join("\n");
+        if fs::read_to_string(self.path(INDEXED)).ok().as_ref() != Some(&note) {
+            write_synced(&self.path(INDEXED), note.as_bytes()).map_err(|e| format!("{INDEXED}: {e}"))?;
+        }
         failed
     }
 
@@ -925,7 +939,8 @@ impl Dictionaries {
         }
         let stamp = self.stamp_of(&sources, base).map_err(at)?;
         if self.compiled().is_some_and(|b| DictionaryFile::open(&b, true).is_ok_and(|f| f.stamp == stamp)) {
-            if self.index_owed(&stamp, base) {
+            // those there opened too: one damaged is as long as it was
+            if !self.indexed_ims(base).is_empty() || self.path(INDEXED).exists() {
                 let _ = self.marking(base, || self.index(&stamp, base));
             } else {
                 // a kill may have come between the file and its mark's end

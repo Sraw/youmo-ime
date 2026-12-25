@@ -11,6 +11,7 @@ use crate::data::{CodeTable, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, ModelScores, TextWords, char_readings_of};
 use crate::platform::{LogFile, UserFiles};
 use crate::session::predictions::ModelWords;
+use crate::store::Executor;
 use crate::stroke::word_file::WordFile;
 use crate::stroke::{StrokeIndex, StrokeWords, Strokes, WordFiles};
 use crate::table::{TableDictionary, TableOptions};
@@ -88,7 +89,12 @@ impl<'d> Shelf<'d> {
             stroke_index: RefCell::new(None),
             stroke_words: RefCell::new(None),
             char_readings: Rc::default(),
-            word_files: Rc::new(StrokeWordFiles { blobs, cache: RefCell::default(), mapped: OnceCell::new() }),
+            word_files: Rc::new(StrokeWordFiles {
+                blobs,
+                cache: RefCell::default(),
+                background: RefCell::default(),
+                mapped: OnceCell::new(),
+            }),
             words,
         }
     }
@@ -96,6 +102,11 @@ impl<'d> Shelf<'d> {
     /// Where 笔画's words are kept once ranked, beside the tables' indexes, where the text pack has them not.
     pub fn keep_stroke_words(&self, indexes: Option<&dyn UserFiles>) {
         *self.word_files.cache.borrow_mut() = indexes.map(|d| d.file(STROKE_WORDS_CACHE));
+    }
+
+    /// The thread they are written on.
+    pub fn keep_on(&self, executor: Option<Arc<dyn Executor>>) {
+        *self.word_files.background.borrow_mut() = executor;
     }
 
     /// The model's words the shelf is made with, which the owner keeps beside the data.
@@ -194,6 +205,8 @@ const STROKE_WORDS_CACHE: &str = "stroke-words.ymc";
 struct StrokeWordFiles<'d> {
     blobs: &'d dyn Blobs,
     cache: RefCell<Option<Arc<dyn LogFile>>>,
+    // where the cache is written, on the caller's thread without
+    background: RefCell<Option<Arc<dyn Executor>>>,
     // kept through every switch: opening the cache reads it whole, and the system pages a mapped file out by itself
     mapped: OnceCell<Rc<WordFile>>,
 }
@@ -224,9 +237,15 @@ impl WordFiles for StrokeWordFiles<'_> {
         WordFile::cached(&**self.cache.borrow().as_ref()?, key, words).map(|f| self.held(f))
     }
 
-    fn keep(&self, key: &str, words: usize, made: &[u8]) -> Option<Rc<WordFile>> {
-        // no room, say: made again next time
-        WordFile::keep(&**self.cache.borrow().as_ref()?, key, words, made).ok().map(|f| self.held(f))
+    fn keep(&self, key: &str, words: usize, made: Arc<Vec<u8>>) {
+        let Some(dest) = self.cache.borrow().clone() else { return };
+        let key = key.to_string();
+        // not written, for want of room say: made again next time
+        let write = move || _ = WordFile::keep(&*dest, &key, words, &made);
+        match &*self.background.borrow() {
+            Some(e) => _ = e.execute(Box::new(write)),
+            None => write(),
+        }
     }
 }
 

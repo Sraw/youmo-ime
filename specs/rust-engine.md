@@ -525,7 +525,8 @@ per line.
   maps (emoji, 拆字, the tables) go with the engine's last hold and are mapped again at the next ask; the tables'
   indexes (`merged.<im>.ymc`) are mapped as Kotlin maps them, made by the keyboard's engine in the background on
   Android, on iPhone and HarmonyOS by the app where it merges (`Dictionaries::typing`: for the input methods on, noted in
-  `.merged.indexed`, whose lines are in the token the keyboard reads again by), the keyboard only opening one that fits
+  `.merged.indexed`, a line an index: its format, the CRC of the strokes or table it is made by, its size and time; one that
+  differs or is gone is owed. The lines are in the token the keyboard reads again by), the keyboard only opening one that fits
   (`RsAdditions::indexes_made`: it may have neither the memory nor the right to write); a merged dictionary made again lets the earlier
   mapping's pages go, its disk space freed only at the close: the mappings only grow (the engine borrows from
   them), so each remake in one engine's life holds one more unlinked `merged.ymd` on disk, none resident, till the

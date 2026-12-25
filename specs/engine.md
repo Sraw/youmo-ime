@@ -1430,8 +1430,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
   more, or a part's leading `*`, walk the order comparing each and stop at the first hits; the session looks through 3000 characters at most
   (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
-  warm-up thread when 笔画 comes up (`EngineAssets.warmUp`); the ranks and buckets
-  are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
+  warm-up thread when 笔画 comes up (`EngineAssets.warmUp`); the ranks, and buckets
+  held in memory (a mapped file stays open), are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
   `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
   (`wantStrokes`). At most `MAX_FOUND` (300).
 - **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
@@ -1455,7 +1455,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   0.8.1 refuse a pack with files anywhere new). With an older pack it is made once on the phone, in pieces as the
   keyboard idles (`StrokeWords::warm_up_some`, `Making::work`: 1 024 words scored, or 8 192 put in their lists or sorted
   there, a millisecond or so on a desktop), and kept as `stroke-words.ymc` in the additions' indexes directory
-  (`StrokeWordFiles`; not where only the app may write there: made in memory each time then), written beside under a
+  (`StrokeWordFiles`; not where only the app may write there: made in memory each time then), written on the warm-up executor beside under a
   name no other build has and renamed; deleted once the pack brings its own. Either is told apart by the CRCs the
   headers of `pinyin.data` and `stroke.data` have (`word_file_key`) and by `WordFile::VERSION`, **raised when the scoring, the order or
   the format changes**; one that does not fit or is damaged is as none. A mapped one stays open through every switch

@@ -128,7 +128,10 @@ impl WordFile {
         let start = file.bit_packed(START)?;
         let (ids, by_first, long) = (Ids::of(&file, IDS)?, Ids::of(&file, BY_FIRST)?, Ids::of(&file, LONG)?);
         let scores = file.span(SCORES)?;
-        if start.size != BUCKETS + 1 || scores.len() != words * 4 || words == 0 && ids.form.size + long.form.size > 0 {
+        if start.size != BUCKETS + 1
+            || scores.len() != words * 4
+            || words == 0 && ids.form.size + by_first.form.size + long.form.size > 0
+        {
             return refuse(format!("{} buckets and {} bytes of scores for {words} words", start.size, scores.len()));
         }
         start.check_runs("stroke buckets", 0, ids.form.size as i32)?;

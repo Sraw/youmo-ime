@@ -15,7 +15,7 @@ use crate::platform::UserFiles;
 use crate::stroke::Strokes;
 use crate::stroke::word_file::{Making, WordFile};
 use crate::table::Coded;
-use crate::table::coded_index::{CodedIndex, Indexing, Make};
+use crate::table::coded_index::{self, CodedIndex, Indexing, Make};
 use crate::table::{CodedWords, SavedPhrases, SharedWords, TableDictionary, TableOptions};
 use crate::text::{Text, code_point_count};
 use crate::user::UserModel;
@@ -269,6 +269,16 @@ pub fn make_strokes_index(strokes: &Strokes, file: &DictionaryFile, dir: Arc<dyn
     by_strokes(making, &strokes_key(strokes, file), file, &Indexes { dir, made: false }, &|| true).map(|_| ())
 }
 
+/// What [make_index] or [make_strokes_index] makes an index by, besides the merged file: with another table data or format,
+/// the one there does not fit.
+pub fn index_mark(im: &str, table: &[u8]) -> Result<String, DataError> {
+    Ok(if im == super::im::STROKE {
+        format!("{}-{:08x}", WordFile::VERSION, CodeTable::open(table, false)?.identity())
+    } else {
+        format!("{}-{:08x}", coded_index::VERSION, crate::data::crc32(table))
+    })
+}
+
 fn strokes_key(strokes: &Strokes, file: &DictionaryFile) -> String {
     format!("{:08x}/{}/{}", strokes.table.identity(), file.size, file.stamp)
 }
@@ -290,9 +300,12 @@ fn by_strokes(
     if dir.made {
         return Ok(None);
     }
-    while !making.is_done() {
+    loop {
         if !still() {
             return Ok(None);
+        }
+        if making.is_done() {
+            break;
         }
         making.work(file, SCORED_AT_ONCE, |place| file.score(place as i32));
     }
@@ -693,4 +706,36 @@ fn cut_short(
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::platform::StdFiles;
+
+    #[test]
+    fn an_index_no_more_wanted_is_not_written_wherever_it_stops() {
+        let read = |f: &str| std::fs::read(format!("{}/../parity/{f}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        let (table, merged) = (read("engine/files/engine/stroke.data"), read("user/merged.ymd"));
+        let strokes = Strokes::new(CodeTable::open(&table, true).unwrap(), Box::new(|_| 0.0)).unwrap();
+        let file = DictionaryFile::open(&merged, true).unwrap();
+        let at = std::env::temp_dir().join(format!("youmo-by-strokes-{}", std::process::id()));
+        std::fs::create_dir_all(&at).unwrap();
+        let dir = Indexes { dir: Arc::new(StdFiles::new(&at)), made: false };
+        let mut stopped = 0;
+        loop {
+            let asked = Cell::new(0);
+            let still = || asked.replace(asked.get() + 1) < stopped;
+            let making = Making::new(&strokes, file.size as usize);
+            if by_strokes(making, "k", &file, &dir, &still).unwrap().is_some() {
+                break;
+            }
+            assert_eq!(std::fs::read_dir(&at).unwrap().count(), 0, "stopped at the {stopped}th asking");
+            stopped += 1;
+        }
+        // before each of the four pieces, and before it is written
+        assert_eq!(stopped, 5);
+        assert!(at.join(STROKES_INDEX).exists());
+        std::fs::remove_dir_all(&at).unwrap();
+    }
 }

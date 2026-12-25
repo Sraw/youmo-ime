@@ -560,3 +560,65 @@ fn an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_aske
     fs::write(d.path(FAILED), d.work_stamp(Some(&base)).unwrap()).unwrap();
     assert!(!d.owed(Some(&base), true).unwrap() && d.owed(Some(&base), false).unwrap());
 }
+
+#[test]
+fn an_index_that_fits_no_more_or_is_damaged_is_owed_and_made_again() {
+    let (_, mut base) = with_tables("base-stale-index-pack");
+    let at = scratch("base-stale-index");
+    let d = Dictionaries::new(&at.join("dicts")).typing(vec![im::WUBI.into(), im::STROKE.into()]);
+    imported(&d, &at, "mine", "乲义么义乲 ni hao ni hao ni 1\n").unwrap();
+    d.make(Some(&base)).unwrap().unwrap();
+    let files = [(im::WUBI, KEPT), (im::STROKE, tables::STROKES_INDEX)];
+    let read = |f: &str| fs::read(d.path(f)).unwrap();
+    let whole = files.map(|f| read(f.1));
+    let owed = |base: &Base| d.owed(Some(base), true).unwrap();
+    let token = || d.seen(None).unwrap().token;
+    let made_again = |base: &Base, why: &str| {
+        let before = token();
+        assert!(owed(base), "{why}");
+        assert_eq!(d.make(Some(base)).unwrap(), None, "{why}: no word compiled again");
+        assert!(!owed(base) && d.marked().is_none(), "{why}");
+        assert_ne!(token(), before, "{why}: the keyboard is told");
+    };
+    assert!(!owed(&base));
+    for ((im, file), whole) in files.iter().zip(&whole) {
+        fs::write(d.path(file), &whole[..whole.len() / 2]).unwrap();
+        made_again(&base, &format!("{im} cut short"));
+        assert_eq!(read(file), *whole);
+        fs::remove_file(d.path(file)).unwrap();
+        made_again(&base, &format!("{im} gone"));
+        assert_eq!(read(file), *whole);
+        // of an earlier format, in the file's head and the note
+        let mut old = whole.clone();
+        old[4..8].iter_mut().for_each(|b| *b = 0);
+        fs::write(d.path(file), &old).unwrap();
+        let line = d.index_line(im, &base.tables.iter().find(|t| t.0 == *im).unwrap().1).unwrap();
+        let note = fs::read_to_string(d.path(INDEXED)).unwrap();
+        let old_line = line.replacen(&format!("{im} "), &format!("{im} 0"), 1);
+        let lines: Vec<&str> =
+            note.lines().map(|l| if l.starts_with(&format!("{im} ")) { &old_line } else { l }).collect();
+        fs::write(d.path(INDEXED), lines.join("\n")).unwrap();
+        made_again(&base, &format!("{im} of another format"));
+        assert_eq!(read(file), *whole);
+        // a byte gone wrong is only seen as it is opened whole
+        let mut wrong = whole.clone();
+        *wrong.last_mut().unwrap() ^= 1;
+        fs::write(d.path(file), &wrong).unwrap();
+        d.make(Some(&base)).unwrap();
+        assert_eq!(read(file), *whole, "{im}");
+        assert!(!owed(&base));
+    }
+    // a later pack's strokes and 五笔 table, its pinyin the same: some other table's bytes
+    let cangjie = base.tables.iter().find(|t| t.0 == im::CANGJIE).unwrap().1.clone();
+    let strokes = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/reading/stroke.data")).unwrap();
+    for (im, bytes) in [(im::STROKE, strokes.into()), (im::WUBI, cangjie)] {
+        base.tables.iter_mut().find(|t| t.0 == im).unwrap().1 = bytes;
+        let before = read(files.iter().find(|f| f.0 == im).unwrap().1);
+        made_again(&base, &format!("{im} of another pack"));
+        assert_ne!(read(files.iter().find(|f| f.0 == im).unwrap().1), before, "{im}");
+    }
+    // nothing to do: the note, and so the keyboard, left as they are
+    let before = token();
+    d.make(Some(&base)).unwrap();
+    assert_eq!(token(), before);
+}

@@ -3,7 +3,9 @@
 
 //! 笔画's words ready ranked: the text pack's file, or the cache made where an older pack has none.
 
+use super::indexing::Later;
 use crate::small::*;
+use std::sync::Arc;
 use std::sync::atomic::Ordering::SeqCst;
 use youmo_engine::PinyinData;
 use youmo_engine::data::{CodeTable, WordIndex};
@@ -164,6 +166,25 @@ fn builds_at_once_each_leave_a_whole_file() {
     });
     types(&older(&disk));
     assert_eq!(left(&disk), [CACHE]);
+}
+
+#[test]
+fn what_is_ranked_is_typed_at_once_and_written_on_the_background_thread() {
+    let disk = Disk::new();
+    let w = older(&disk);
+    let later = Arc::new(Later::default());
+    w.start.borrow_mut().warm_ups = Some(later.clone());
+    w.run(|e| {
+        assert_eq!(split(e).first().map(String::as_str), Some("你好"));
+        assert!(left(&disk).is_empty() && later.queued() == 1, "no key waits for the disk");
+        later.run_all();
+        assert_eq!(left(&disk), [CACHE]);
+        assert_eq!(std::fs::read(disk.dir.join(CACHE)).unwrap(), ranked(&w));
+    });
+    // read from there after, nothing written again
+    disk.refusing.full.store(true, SeqCst);
+    types(&w);
+    assert!(w.told().is_empty());
 }
 
 // 笔画's world with [merged] merged into the base, its index in [disk]: made by the app or here
