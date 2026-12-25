@@ -11,6 +11,7 @@ import {
   dataStale, journalNote, PackImport, PackImported, packKind, packReplacing, verifyPacks, voiceDelete, VoiceImport, VoiceImportDone,
   voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
+import { dropFieldInfo } from '../common/Journal';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
 import { VOICE_IMPORTS, VoiceImports, VoiceRun } from '../common/VoiceImports';
@@ -138,6 +139,7 @@ struct Index {
         this.look();
         if (store.dataReady) {
           this.sweepVoice();
+          dropFieldInfo(store);
           this.themeCrashed(store);
           this.verify();
         }

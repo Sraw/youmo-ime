@@ -2118,7 +2118,7 @@ Rules for settings, all decided:
 the app and the keyboard each keep a log of their own in the data group, two halves of 128 KiB, and 实时日志 shows both by
 time. It is made to be sent to us, so a line is a fixed event name or an error's class and numbers: never a message that
 could quote text, a word, a clip, or which app a field is in. The hilog lines go through the same door, stripped alike. What
-an app says of a field is written, for 编辑器信息检查器, only while that is on, and deleted when it is turned off
+an app says of a field is written, for 编辑器信息检查器, only while that is on, never a password field's, and deleted when it is turned off (again at the app's start and at 开发者, as the keyboard may write meanwhile)
 (`FieldInfo.ets`). Panics are counted by a hook in either process into one file. A new log line: `journalNote` with numbers.
 Tested by `journal.rs` and `FieldInfo.test.ets`.
 

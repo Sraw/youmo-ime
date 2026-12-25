@@ -5,7 +5,7 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { journalNote, journalOpen } from 'libyoumo_ohos.so';
 import { FIELD_INFO, fieldLines, fieldNumbers } from './FieldInfo';
-import { Settings, SettingsStore } from './Settings';
+import { FIELD_INSPECTOR, Settings, SettingsStore } from './Settings';
 
 // the directory and 详细记录日志 the log was last opened with
 let opened: string = '';
@@ -23,24 +23,46 @@ export function openJournal(store: SettingsStore, keyboard: boolean, s: Settings
   }
 }
 
-/** A field starts: noted by its numbers alone, and described for the inspector where that is on. */
-export function noteField(store: SettingsStore | undefined, s: Settings, a: inputMethodEngine.EditorAttribute | undefined): void {
-  if (store === undefined || a === undefined || store.foundPath('.') === undefined) {
-    return;
-  }
-  openJournal(store, true, s);
-  const numbers = fieldNumbers(a);
-  const now = Date.now();
-  if (numbers !== noted || now - notedAt > SAME_MS) {
-    journalNote('field', numbers);
-  }
-  noted = numbers;
-  notedAt = now;
-  if (!s.fieldInspector) {
-    return;
-  }
+/**
+ * A field starts: noted by its numbers alone, and described for the inspector where that is on, a [password]'s never.
+ * Nothing it meets stops the field's start.
+ */
+export function noteField(store: SettingsStore | undefined, s: Settings, a: inputMethodEngine.EditorAttribute | undefined,
+  password: boolean): void {
   try {
-    store.dataFiles.write(FIELD_INFO, JSON.stringify(fieldLines(a)));
+    if (store === undefined || a === undefined || store.foundPath('.') === undefined) {
+      return;
+    }
+    openJournal(store, true, s);
+    const numbers = fieldNumbers(a);
+    const now = Date.now();
+    if (numbers !== noted || now - notedAt > SAME_MS) {
+      journalNote('field', numbers);
+    }
+    noted = numbers;
+    notedAt = now;
+    // [s] may be from before the switch was turned off
+    if (!password && s.fieldInspector && store.read().fieldInspector) {
+      store.dataFiles.write(FIELD_INFO, JSON.stringify(fieldLines(a)));
+    }
+  } catch (e) {
+    hilog.warn(0x5970, 'youmo', 'field note: %{public}s', (e as Error).message);
+  }
+}
+
+/** 编辑器信息检查器 set by the app; off, what it described goes once that is saved. */
+export function putInspector(store: SettingsStore, on: boolean): Promise<void> {
+  return store.put(FIELD_INSPECTOR, on).then(() => dropFieldInfo(store));
+}
+
+/** What the inspector left while it is off: the keyboard may have been writing as it was turned off. */
+export function dropFieldInfo(store: SettingsStore): void {
+  try {
+    const s = store.read();
+    if (store.foundPath('.') !== undefined && s.appOk && !s.fieldInspector) {
+      store.dataFiles.remove(FIELD_INFO);
+      store.dataFiles.remove(`${FIELD_INFO}.tmp`);
+    }
   } catch (e) {
     hilog.warn(0x5970, 'youmo', 'field info: %{public}s', (e as Error).message);
   }

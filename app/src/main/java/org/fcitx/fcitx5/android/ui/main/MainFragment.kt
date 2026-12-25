@@ -131,7 +131,6 @@ class MainFragment : PaddingPreferenceFragment() {
     )
 
     companion object {
-        // an old tree built today is warned of too: by the releases' days, not the build's
         /** [stale] as the engine library answers; not loaded or failed, no: the settings open without the card. */
         internal fun dataOutdated(stale: () -> Boolean): Boolean = try {
             stale()
@@ -143,6 +142,7 @@ class MainFragment : PaddingPreferenceFragment() {
             false
         }
 
+        // an old tree built today is warned of too: by the releases' days, not the build's
         internal val DATA_RELEASES = listOf(BuildConfig.ENGINE_DATA, BuildConfig.ENGINE_WORDS)
 
         const val LANGUAGE_KEY = "app_language"

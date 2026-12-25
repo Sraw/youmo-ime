@@ -465,7 +465,7 @@ export class Typing {
     Typing.storeWork = Typing.store.migrate().then(() => {
       openJournal(store, true);
       // the field that started the keyboard came before the data directory was found
-      noteField(store, Typing.settings, Typing.attribute);
+      noteField(store, Typing.settings, Typing.attribute, Typing.passwordField);
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
       const dir = Typing.store?.foundPath('');
@@ -778,7 +778,7 @@ export class Typing {
     Typing.checkField(same);
     Typing.trySettings();
     // after them: the inspector just turned off writes no more
-    noteField(Typing.store, Typing.settings, attribute);
+    noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.session?.start();
     if (Typing.engine !== undefined) {
       const engine = Typing.engine;
@@ -1310,7 +1310,7 @@ export class Typing {
     Typing.ink?.restart();
     Typing.endInput(false);
     Typing.attributes(attribute);
-    noteField(Typing.store, Typing.settings, attribute);
+    noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.checkField(false);
     Typing.tellWriting();
     Typing.tellCaps();

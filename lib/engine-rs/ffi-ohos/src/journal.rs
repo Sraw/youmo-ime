@@ -68,7 +68,11 @@ impl Open {
         // the app cleared it, or the data was put back from a backup: into the file that is there now
         if self.long >= HALF || !path.exists() {
             if self.long >= HALF {
-                std::fs::rename(&path, older(&path))?;
+                match std::fs::rename(&path, older(&path)) {
+                    // cleared by the other process since: only a new file to open
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+                    _ => {}
+                }
             }
             *self = Open::at(&self.dir, self.process)?;
         }
@@ -254,6 +258,14 @@ mod tests {
         let got = read(&dir);
         assert!(got.len() as u64 <= 2 * HALF + LINE as u64 && got.len() as u64 > HALF, "{}", got.len());
         assert!(got.contains("n=5999 ") && !got.contains("n=0 "));
+        // cleared as it is full: the next line goes into a new file
+        while OPEN.lock().unwrap().as_ref().unwrap().long < HALF {
+            note(Level::Info, "line", &"0".repeat(60));
+        }
+        clear(&dir);
+        note(Level::Info, "after", "");
+        assert_eq!(read(&dir).lines().count(), 1);
+        assert!(read(&dir).ends_with("after\n"));
         std::fs::write(dir.join("journal-app.log"), "1999-01-01T00:00:00.000Z I app: first\n").unwrap();
         assert!(read(&dir).starts_with("1999-01-01"));
     }

@@ -9,6 +9,9 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { FIELD_INFO } from '../../../main/ets/common/FieldInfo';
+import { putInspector } from '../../../main/ets/common/Journal';
+import { FIELD_INSPECTOR } from '../../../main/ets/common/Settings';
 import { storedAs, WUBI_VERSION } from '../../../main/ets/common/InputMethods';
 
 // [key] after a code typed in [field]: the field's text, with + where the code goes on by it
@@ -64,6 +67,32 @@ export default function fieldHarnessTest() {
       expect(text).assertEqual('你好');
       expect(log.split('field: pattern=').length).assertEqual(2);
       expect(/你好|nihao|bundle/.test(log)).assertFalse();
+    }));
+    // @Uat("ST-591")
+    it('theInspectorKeepsAFieldOnlyWhileOnAndNeverAPassword', 0, async () => harnessCase('FieldHarness/theInspectorKeepsAFieldOnlyWhileOnAndNeverAPassword', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const kept = (): boolean => h.store().dataFiles.list().includes(FIELD_INFO);
+      await putInspector(h.store(), true);
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_PASSWORD));
+      const password = kept();
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_URI));
+      const on = kept();
+      await putInspector(h.store(), false);
+      const off = kept();
+      // told of the field before it reads the settings anew
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH));
+      const next = kept();
+      h.close();
+      expect([password, on, off, next].join()).assertEqual('false,true,false,false');
+    }));
+    // @Uat("ST-591")
+    it('aFieldStartedBeforeTheDataDirectoryIsFoundIsNoted', 0, async () => harnessCase('FieldHarness/aFieldStartedBeforeTheDataDirectoryIsFoundIsNoted', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_GO), new Map([[FIELD_INSPECTOR, true]]), undefined, true);
+      const files = h.store().dataFiles;
+      await h.until(() => files.list().includes(FIELD_INFO), 5000);
+      const log = journalRead(Typing.voiceRoot() ?? '');
+      h.close();
+      expect(log.split('field: pattern=').length).assertEqual(2);
     }));
     // ⌫ back to a sum offers it again, as a digit typed would; with the cursor mid-number (10*2|5) the sum before it is
     // not the one written: nothing

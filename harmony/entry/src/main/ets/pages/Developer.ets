@@ -4,7 +4,7 @@ import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { enginePanics } from 'libyoumo_ohos.so';
 import { FIELD_INFO, fieldLinesOf } from '../common/FieldInfo';
-import { openJournal } from '../common/Journal';
+import { dropFieldInfo, openJournal, putInspector } from '../common/Journal';
 import { FIELD_INSPECTOR, Settings, SettingsStore, VERBOSE_LOG, Writer } from '../common/Settings';
 import { CARD, Chevron, GREY, INSETS, MAX_WIDTH, PAGE, PageBar, SwitchLine, TEXT } from '../common/Look';
 
@@ -33,6 +33,7 @@ struct Developer {
     const dir = store.foundPath('.');
     this.panics = dir === undefined ? 0 : enginePanics(dir);
     this.field = [];
+    dropFieldInfo(store);
     if (this.s.fieldInspector && dir !== undefined) {
       try {
         this.field = fieldLinesOf(store.dataFiles.read(FIELD_INFO));
@@ -47,14 +48,13 @@ struct Developer {
     if (store === undefined) {
       return;
     }
-    store.put(key, value).catch((e: Error) => {
+    const saved = key === FIELD_INSPECTOR ? putInspector(store, value === true) : store.put(key, value);
+    saved.catch((e: Error) => {
       hilog.error(0x5970, 'youmo', 'developer: %{public}s', e.message);
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     });
     if (key === VERBOSE_LOG) {
       openJournal(store, false);
-    } else if (value === false && store.dataReady && store.dataFiles.list().includes(FIELD_INFO)) {
-      store.dataFiles.remove(FIELD_INFO);
     }
     this.load();
   }
