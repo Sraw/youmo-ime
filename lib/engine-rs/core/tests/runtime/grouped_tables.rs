@@ -149,9 +149,9 @@ fn a_letter_told_leaves_its_codes_and_backspace_gives_the_key_back_before_it_del
         assert_eq!(k.listed(), ["你"], "{on:?}");
         let back = k.back();
         assert_eq!((k.listed(), back.syllables.len()), (all, 2), "{on:?}");
-        assert_eq!(code_length(k, &k.im.to_string()), 4, "{on:?}");
+        assert_eq!(code_length(k, k.im), 4, "{on:?}");
         k.back();
-        assert_eq!(code_length(k, &k.im.to_string()), 3, "{on:?}");
+        assert_eq!(code_length(k, k.im), 3, "{on:?}");
     });
 }
 
