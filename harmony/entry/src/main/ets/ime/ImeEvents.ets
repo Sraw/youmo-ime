@@ -30,6 +30,8 @@ export class ImeEvents {
     if (!found) {
       VOICE.fieldStarted();
     }
+    // once its settings are read
+    HARDWARE.fieldStarted();
     clipWatchField();
   }
 

@@ -1510,6 +1510,13 @@ handwriting on, what is written and not yet put in goes in first, then the key (
 and the switch is still on when the touch keyboard comes back (uat/17-hardware-keyboard.md「手写和九键遇上实体键盘」).
 `-`/`=` page the candidates while composing (`KeyRouter`, physical keys only).
 
+HarmonyOS (`ime/Hardware.ets`, `ime/HardwarePage.ets`): the one panel turns into the window at the cursor (`FLAG_CANDIDATE`), which
+the system does not show again by itself, and back. IME Kit tells of no tap on the field, and the keyboard does not hear of a
+hardware one unplugged, so the window's icon is the only way back: it is shown at each `inputStart` while the window stands in for the
+touch keyboard, before any key. It has to be shown anew each time: an app switched to hides it and tells nothing (no `inputStop`, only
+the next field's `inputStart`), while from one field to the next on a page it stays. With 显示候选窗口 at
+禁用 the touch keyboard comes back at that field, or at the next key (HK-54, HK-61, HK-62).
+
 Testing one (`uat/tools/emu-keyboard.sh`, the cases in `uat/17-hardware-keyboard.md`): the emulator only, never a container device such as redroid (it shares the host kernel, and a uinput
 keyboard there is the host's too). The emulator's own `qwerty2` is an ALPHA keyboard (sticky Shift, `unicodeChar` 0
 in the IME): register a USB keyboard with `/system/bin/uinput` (JSON `register`, vid/pid unknown so it

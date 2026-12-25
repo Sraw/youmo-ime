@@ -64,7 +64,7 @@ export class Hardware {
   private paged: number = -1;
   private im: string = '';
   private saidTimer: number = -1;
-  // the window shown in this field: one in candidate style is the input method's to show and hide
+  // the window shown in this field, by the input method: the system shows none in candidate style
   private visible: boolean = false;
 
   listen(): void {
@@ -81,6 +81,20 @@ export class Hardware {
 
   setPanel(panel: inputMethodEngine.Panel): void {
     this.panel = panel;
+  }
+
+  /**
+   * A field begun with the window still in the touch keyboard's place: the hardware keyboard may be gone by now, which the
+   * system does not tell, so the way back to the touch keyboard is shown before any key; 禁用 since, that keyboard itself.
+   */
+  fieldStarted(): void {
+    if (Typing.hardSettings().window === WINDOW_OFF) {
+      this.leave();
+    } else if (this.shown.on) {
+      // another app opened hides it and tells nothing, not even inputStop
+      this.visible = false;
+      this.show();
+    }
   }
 
   /** The field gone: a key held may never be let go. */
@@ -102,7 +116,8 @@ export class Hardware {
     return !this.shown.on;
   }
 
-  private key(e: InputKeyEvent): boolean {
+  /** A key of the hardware keyboard; public for the harness. True: it goes no further. */
+  key(e: InputKeyEvent): boolean {
     if (e.action !== KEY_DOWN && e.action !== KEY_UP) {
       return false;
     }
@@ -180,22 +195,22 @@ export class Hardware {
   private enter(): void {
     // 禁用: the touch keyboard stays, its bar the whole list
     if (Typing.hardSettings().window === WINDOW_OFF) {
+      this.leave();
       return;
     }
     if (this.paged !== Typing.shown.opens) {
       this.paged = Typing.shown.opens;
       Typing.hardwarePaging(true);
     }
-    if (this.panel === undefined || this.shown.on && this.visible) {
+    if (this.shown.on) {
+      this.show();
+      return;
+    }
+    if (this.panel === undefined) {
       return;
     }
     const panel = this.panel;
     this.visible = true;
-    if (this.shown.on) {
-      this.place().then(() => panel.show())
-        .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
-      return;
-    }
     this.shown.on = true;
     PANEL_ROOM.held = true;
     try {
@@ -211,6 +226,18 @@ export class Hardware {
     panel.setUiContent('ime/HardwarePage')
       .then(() => this.place())
       .then(() => panel.show())
+      .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
+  }
+
+  // the window in this field, where it is not yet
+  private show(): void {
+    const panel = this.panel;
+    if (panel === undefined || this.visible) {
+      return;
+    }
+    this.visible = true;
+    // the field may be gone by the time it is placed
+    this.place().then(() => this.visible ? panel.show() : undefined)
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window: %{public}s', JSON.stringify(e)));
   }
 
