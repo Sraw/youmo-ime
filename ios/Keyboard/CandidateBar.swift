@@ -780,9 +780,11 @@ final class CandidateBar: UIView {
         face?.relook(look(of: lit, in: shown))
     }
 
-    private func look(of i: Int, in s: Typing.Shown) -> CandidateFace.Look {
+    private func look(of i: Int, in s: Typing.Shown, first: Bool? = nil) -> CandidateFace.Look {
         let labels = theme.bar?.labels ?? []
-        var look = wordLook(first: i == lit, label: labels.indices.contains(i) ? labels[i] : "")
+        var look = wordLook(first: first ?? (i == lit), label: labels.indices.contains(i) ? labels[i] : "")
+        // the mark comes to words already there: its room from the start, so that none moves under a finger
+        if i == s.lead { look.padding = wordLook(first: true).padding }
         if spaced, i < s.hints.count, !s.hints[i].isEmpty { look.padding[1] = 0 }
         return look
     }
@@ -861,12 +863,24 @@ final class CandidateBar: UIView {
             }]
             list.addArrangedSubview(b)
             faces.append(b)
-            if kept { b.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -beside).isActive = true }
+            if kept {
+                let most = b.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -beside)
+                // the row has no width before its first layout
+                most.priority = .required - 1
+                most.isActive = true
+            }
+            if i == s.lead, i != lit {
+                // the marked word's font may be another
+                let marked = CandidateWords(c, readings: i < s.readings.count ? s.readings[i] : [], look: self.look(of: i, in: s, first: true)).width
+                let least = b.widthAnchor.constraint(greaterThanOrEqualToConstant: max(marked, whole.width))
+                least.priority = .required - 2
+                least.isActive = true
+            }
             if let hint {
                 list.addArrangedSubview(hint)
                 list.setCustomSpacing(Self.hintGap, after: b)
                 if spaced {
-                    let past = wordLook(first: i == lit).padding[1]
+                    let past = wordLook(first: i == s.lead).padding[1]
                     b.reach = beside + past
                     list.setCustomSpacing(list.spacing + past, after: hint)
                 }
@@ -952,9 +966,16 @@ final class CandidateBar: UIView {
         if g.state == .began { expandHeld?() }
     }
 
-    // down at all, as hide_swipe's `hides`
+    // down by the bar's height and more down than across, as Android's and HarmonyOS's; the pan has taken the touch from the
+    // button, so any other finger lifted on it is a tap that slipped
     @objc private func swipedExpand(_ g: UIPanGestureRecognizer) {
-        if g.state == .ended, g.translation(in: self).y > 0 { expandHeld?() }
+        guard g.state == .ended else { return }
+        let moved = g.translation(in: self)
+        if moved.y >= lineHeight, moved.y > abs(moved.x) {
+            expandHeld?()
+        } else if expandKey.bounds.contains(g.location(in: expandKey)) {
+            expand?()
+        }
     }
 
     @objc private func pressed(_ g: UILongPressGestureRecognizer) {

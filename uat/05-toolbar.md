@@ -224,7 +224,7 @@
 - **操作**：打 `ni`（候选栏出现，右边是展开候选的 ⌄）；长按这个 ⌄。再点框调出键盘，打 `ni` 选「你」上屏，联想出现时点一下 ⌄；收起表格后再长按 ⌄。
 - **预期**：两次长按都让键盘收起，没有展开候选表格；联想时点一下 ⌄ 照常展开联想表格。（点一下 ⌄ 仍是展开候选，见 TB-05 一类用例；docs/keyboard.md 写的在 ⌄ 上往下滑也收起，由人顺手试一下。）
 - **JVM**：`ToolbarUatTest.holdingTheCandidatesExpandButtonHides`（有候选时长按 ⌄ 请求收起、不开表格；联想时点 ⌄ 展开、收起后再长按又收起）；设备上不跑。
-- **iOS**：BarUatHarnessTests.testASwipeDownOnTheListsButtonHides（往下滑也收起）。
+- **iOS**：BarUatHarnessTests.testASwipeDownOnTheListsButtonHides（往下滑过一条候选栏的高度也收起，手指滑歪一点仍是点）；真的手指见 TypingUITests.testExpandUnderAFinger。
 
 ### TB-30 [P2] 复制、剪切后有提示
 - **前提**：B0，点「长文本」框。
@@ -1175,5 +1175,5 @@
 ### TB-483 [P1] iOS：只说一句的提示停 1 秒，能撤销的停 3 秒
 - **前提**：B0，iOS，没开读屏。
 - **操作**：没选中文字时点文本编辑里的 **复制**；在剪贴板面板删一条。
-- **预期**：前一句约 1 秒后收起，接着打字也收起；带 **撤销** 的停 3 秒。输入法自己报的「没做成」停 2 秒，打字不收。
+- **预期**：前一句约 1 秒后收起，接着打字也收起；带 **撤销** 的停 3 秒。输入法自己报的「没做成」停 2 秒，开始打拼音就收（它盖着编码行）；没开完全访问时点 **清掉最近** 这类只说一次的长句停 8 秒。
 - **iOS**：OrderNoticeHarnessTests.testHowLongANoticeStays。

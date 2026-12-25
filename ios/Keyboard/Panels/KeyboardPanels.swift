@@ -30,6 +30,8 @@ final class KeyboardPanels {
         /// A setting changed with nothing typed: read again, the field and its board left as they are.
         let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        /// A long sentence said once, some seconds more.
+        let sayOnce: (String) -> Void
         let hush: () -> Void
         /// What is typed goes in before a panel of its own opens.
         let finish: () -> Void
@@ -580,7 +582,7 @@ final class KeyboardPanels {
     private func askClear() {
         closeMore()
         // nothing to ask what cannot be done
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         closeClearing()
         let p = ClearRecentPanel(look: look, cleared: { [weak self] span in
             self?.closeClearing()
@@ -596,7 +598,7 @@ final class KeyboardPanels {
     }
 
     private func clearRecent(_ span: String) {
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         guard let engine = Typing.shared.engineNow(opened: host.restart) else {
             host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
             return
@@ -615,17 +617,17 @@ final class KeyboardPanels {
         }
         // a restore's undo would bring back what was cleared; the lock may be the app's a while
         guard let dir = Shared.container else { return }
-        let say = host.say
+        let say = host.sayOnce
         OffMain.run(.utility) {
             do {
                 let backups = try Backups(roots: .inGroup(dir), launch: nil)
                 // the backups' lock is in the App Group: suspended holding it, the keyboard is killed
                 try ClipStore.change { try backups.dropUndo() }
                 guard !backups.keptAside().isEmpty else { return }
-                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除", nil) }
+                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除") }
             } catch {
                 Shared.log.error("a restore's undo not dropped: \(String(describing: error), privacy: .private)")
-                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它", nil) }
+                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它") }
             }
         }
     }

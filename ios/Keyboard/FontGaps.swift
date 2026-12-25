@@ -4,7 +4,7 @@ import Foundation
 /// an app's version, away from the keys, and kept for the engines opened after.
 enum FontGaps {
     private static let key = "fonts_lack"
-    private static var asking = false
+    private(set) static var asking = false
     #if DEBUG
     /// The tests' fonts.
     static var drawn: ((String) -> Bool)?

@@ -510,15 +510,25 @@ final class BarUatHarnessTests: UatHarnessCase {
             let lit = bar.wordLook(first: true), plain = bar.wordLook()
             XCTAssertNotEqual(lit, plain, "a look of its own")
             func looks() throws -> [Bool] { try bar.shown.candidates.indices.map { (try view("cand-\($0)") as? CandidateFace)?.look == lit } }
-            if on, bar.shown.leadIn > 0 { XCTAssertFalse(try looks().contains(true), "space is still a space") }
+            // as told at the commit: the harness's clock may be past the 0.3 s
+            var told = bar.shown
+            told.leadIn = on ? 0.3 : 0
+            bar.show(told)
+            XCTAssertFalse(try looks().contains(true), "space is still a space")
+            func places() throws -> [CGRect] {
+                bar.layoutIfNeeded()
+                return try bar.shown.candidates.indices.map(inBar)
+            }
+            let before = try places()
             h.advance(0.5)
+            XCTAssertEqual(try places(), before, "no word moves as the mark comes")
             XCTAssertEqual(try looks().filter { $0 }.count, on ? 1 : 0)
             if on {
                 // the engine's 0.3 s are the phone's own, not the harness's
                 Thread.sleep(forTimeInterval: 0.35)
-                let at = try XCTUnwrap(try looks().firstIndex(of: true)), word = bar.shown.candidates[at], before = fieldText()
+                let at = try XCTUnwrap(try looks().firstIndex(of: true)), word = bar.shown.candidates[at], text = fieldText()
                 app.buttons["key-space"].tap()
-                XCTAssertEqual(fieldText(), before + word)
+                XCTAssertEqual(fieldText(), text + word)
             }
         }
     }
@@ -545,25 +555,39 @@ final class BarUatHarnessTests: UatHarnessCase {
     func testASwipeDownOnTheListsButtonHides() throws {
         try launch()
         type("shi")
-        func swipe(_ dy: CGFloat) throws {
+        func swipe(_ dx: CGFloat, _ dy: CGFloat, inside: Bool = true) throws {
             let pan = try XCTUnwrap(try view("expand").gestureRecognizers?.first { $0 is UIPanGestureRecognizer })
             object_setClass(pan, PanDone.self)
-            PanDone.moved = CGPoint(x: 0, y: dy)
+            PanDone.moved = CGPoint(x: dx, y: dy)
+            PanDone.at = inside ? CGPoint(x: 22, y: 20) : CGPoint(x: 22, y: 90)
             try theBar().perform(NSSelectorFromString("swipedExpand:"), with: pan)
             h.settle()
         }
-        try swipe(40)
+        let list = app.collectionViews["expanded"], line = try theBar().lineHeight
+        // a finger that slips is a tap
+        for (dx, dy) in [(15, 1), (15, -1), (0, 15)] as [(CGFloat, CGFloat)] {
+            try swipe(dx, dy)
+            XCTAssertTrue(list.waitForExistence(timeout: 5), "\(dx), \(dy)")
+            app.buttons["expand"].tap()
+            XCTAssertFalse(list.exists)
+        }
+        for (dx, dy) in [(0, -60), (70, line + 1), (0, line - 1)] as [(CGFloat, CGFloat)] {
+            try swipe(dx, dy, inside: false)
+            XCTAssertFalse(list.exists, "\(dx), \(dy)")
+        }
+        XCTAssertEqual(h.system.dismissed, 0)
+        try swipe(5, line, inside: false)
         XCTAssertEqual(h.system.dismissed, 1)
-        XCTAssertFalse(app.collectionViews["expanded"].exists)
-        h.show()
-        type("shi")
-        try swipe(-40)
-        XCTAssertEqual(h.system.dismissed, 1, "up hides nothing")
+        XCTAssertFalse(list.exists)
     }
 
     /// An emoji the system's font lacks is no candidate, asked of the font once for all.
     // @Uat("TB-482")
     func testWhatNoFontDrawsIsNoCandidate() throws {
+        // one begun at an earlier case's engine asks the real fonts and would be kept
+        let ends = Date() + 60
+        while FontGaps.asking, Date() < ends { RunLoop.main.run(until: Date() + 0.05) }
+        XCTAssertFalse(FontGaps.asking)
         FontGaps.forget()
         var asked: [String: Int] = [:]
         let lock = NSLock()
@@ -598,7 +622,8 @@ final class BarUatHarnessTests: UatHarnessCase {
 
 /// A pan as its finger lifts, [moved] from where it came down.
 private final class PanDone: UIPanGestureRecognizer {
-    static var moved = CGPoint.zero
+    static var moved = CGPoint.zero, at = CGPoint.zero
     override var state: UIGestureRecognizer.State { get { .ended } set {} }
     override func translation(in view: UIView?) -> CGPoint { Self.moved }
+    override func location(in view: UIView?) -> CGPoint { Self.at }
 }

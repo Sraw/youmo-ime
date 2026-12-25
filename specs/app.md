@@ -203,7 +203,7 @@ goes where IME Kit tells it so; what did not go in is offered the same (`Typing.
 start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 
 How long one stays is `NoticeState::show`'s on every platform: 1 s said, 3 s with a button, 2 s for a failure the engine reports,
-which typing does not put away. The iPhone asks `notice_ms` (`Notices.swift`); what is said once and is long to read names
+which typing does not put away (the iPhone's, which covers the code, goes as a code is typed). The iPhone asks `notice_ms` (`Notices.swift`); what is said once and is long to read names
 its own time (`lasts`), and VoiceOver has 30 s. `OrderNoticeHarnessTests` holds the times.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through

@@ -14,8 +14,8 @@ final class OrderNoticeHarnessTests: HarnessCase {
         assertNoticeWhole()
     }
 
-    /// A line said goes after a second or as one types; one with 撤销 stays three; the engine's own failure two, though one
-    /// types on.
+    /// A line said goes after a second or as one types; one with 撤销 stays three; the engine's own failure two, till a code
+    /// needs its place.
     // @Uat("TB-483")
     func testHowLongANoticeStays() throws {
         try launch()
@@ -39,6 +39,10 @@ final class OrderNoticeHarnessTests: HarnessCase {
         notices.say("读不出", steady: true)
         notices.told()
         XCTAssertNotNil(bar.notice)
+        app.buttons["key-n"].tap()
+        notices.told()
+        XCTAssertNil(bar.notice, "over the code")
+        XCTAssertTrue(stays { notices.say("长句子", lasts: Notices.once) } == (true, true, true, true))
         notices.forget()
     }
 }

@@ -9,7 +9,7 @@ final class Notices {
     private var said = false
     // a notice said to stay until another is said
     private var holding = false
-    // a failure the engine reports: not put away by typing, its time alone
+    // a failure the engine reports: a reply with nothing typed does not put it away
     private var steady = false
     // a change that is not kept, to be told with what is said of it; once a showing
     private var unkept: Unkept?
@@ -23,6 +23,9 @@ final class Notices {
         return TimeInterval(noticeMs(undo: undo, steady: steady)) / 1000
     }
 
+    /// For a long sentence said once.
+    static let once: TimeInterval = 8
+
     init(_ bar: CandidateBar, turn: ProxyTurn) {
         self.bar = bar
         self.turn = turn
@@ -34,14 +37,15 @@ final class Notices {
 
     /// The engine replied: a notice said goes, one that holds stays.
     func told() {
-        if said, !holding, !steady { clear() }
+        // Android's stands above the code; here it covers it
+        if said, !holding, !steady || !bar.shown.preedit.isEmpty { clear() }
     }
 
     /// What is shown goes, a panel's tabs coming over it.
     func hush() { clear() }
 
     /// [text] said a while, or till another is said where it [holds], [undo] beside it; nil: gone. [lasts]: seconds, for
-    /// what takes longer to read. [steady]: a failure the engine reports, read though typing goes on.
+    /// what takes longer to read. [steady]: a failure the engine reports, read till a code needs its place.
     func say(_ text: String?, undo: (title: String, id: String, act: () -> Void)? = nil, holds: Bool = false,
              lasts: TimeInterval? = nil, steady: Bool = false) {
         clear()
