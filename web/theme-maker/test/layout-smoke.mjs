@@ -602,7 +602,7 @@ async function main() {
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await wait(300);
     const dialogWide = await js(`[document.documentElement.scrollWidth, document.getElementById('new-panel').getBoundingClientRect().right, document.querySelectorAll('#layout-examples button').length]`);
-    check(dialogWide[0] <= 360 && dialogWide[1] <= 360 && dialogWide[2] === 3, '新建 at 360 px: three examples, nothing wider than the screen: ' + dialogWide);
+    check(dialogWide[0] <= 360 && dialogWide[1] <= 360 && dialogWide[2] === 4, '新建 at 360 px: four examples, nothing wider than the screen: ' + dialogWide);
     await b.send('Emulation.clearDeviceMetricsOverride');
     await wait(300);
     check(await js(`document.getElementById('tab-save').hidden && !!document.querySelector('#tabs [aria-selected=true]').offsetHeight`), 'widened on 保存: another tab shown, chosen');

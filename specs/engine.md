@@ -1330,7 +1330,7 @@ On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 7
 63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
 `table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
 
-**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no keyboard sets it yet): the input is the keys' codes
+**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no platform offers it yet): the input is the keys' codes
 (`NineKeyLetters`), a letter told (`TableSession::fix_letter`) or a key of one letter as itself, so a lone `z` or `*` is the wildcard and `zx` is not.
 `table/grouped.rs`'s `Search` keeps, a layer a key, the codes the keys may be that go on to an entry or a word from outside, each with its range of the table; a
 Backspace drops layers, a key adds one. With no grouping none of it runs. `table/grouped_rank.rs` orders them: pinned, then the
@@ -1345,6 +1345,22 @@ keys (`TableSession::filed`) in a kind of their own, `tb:<table>:<the groups>` (
 A word typed a character at a time is learned as on the 26 keys: the user's by its characters, so every keyboard types it, or, the table's, a use under the keys against what they list first with nothing learned.
 The page of pins and 往后排 names the table and its keyboard (五笔98 · 14 键: `LearnedItemsFragment.onKeys`, `ItemRow.form` `table_*`) and writes the keys as letters. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
 `youmo-eval table-grouped` measures it (specs/testing.md).
+
+*Its keyboards.* Each table has one session a board (`im::TableBoard`: 18, 14, nine keys, a layout's own groups), `<table>#keys18`, `#keys14`, `#keys9`, `#keysOwn` (`im::table_on`), in the
+table's `KeyboardPair`, made at the first key of several letters; the table's own name stays its 26-key session. A key is a tap: `table_tap(board, code, x, y)`
+(`TABLE_TAPS_18` U+F0700, `TABLE_TAPS_14` U+F0900, `TABLE_TAPS_NINE` U+F0B00 of the digits 2–9, a layout's `TABLE_PLACES` U+F4000; 0.5, 0.5 where no place is known), a held key's letter `table_as_itself(board, c)`
+(U+F5200), 拼 `table_look_up(board)` (U+F5400). They are codes of their own as pinyin's go to pinyin, and every table reads them (`KeyRouter`). A board turned to in the middle of a code puts the code in as typed.
+The 18 keys file `l;` and `l` alone as one (`NineKeyLetters::for_table`), and a layout with the same groups with them. Groups edited drop the `#keysOwn` sessions.
+A held letter goes into the code as itself while one is typed (`z`: the wildcard, as `1` is on the nine keys) and into the field otherwise.
+`1` guesses in a code alone: after a full one it puts the first candidate in and then itself. With nothing typed the keyboard types its marks (`LetterBoard`), as on pinyin's. A character that is no board's code (the 26 keys', a hardware keyboard's), typed while these keys have nothing typed, goes to the 26-key session if it is a mark that starts a code or a lookup there (`[`, `*`, 二笔's `;`), the run typed before it left as by a letter there: whole only if the next context has a mark after it, nothing having come of the code; any other mark stays with the board's session.
+
+*Telling a letter.* While typing, `Snapshot.syllables` is the strip: the letters the leftmost key still open may be, those that lead to something, in the key's order; a key of one is
+skipped, `z` as the wildcard is never there. A tap is `syllable_key(index, syllables_id)`, as pinyin's strip; one on a list no longer shown does nothing. At the end of the code Backspace gives back the last letter told before it
+deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lookup the strip is pinyin's syllables.
+
+拼 is on every such keyboard but 五笔拼音's (`table_keyboard(<session>).look_up_key`); the 18 keys' `z` starts one for 五笔 too. It reads pinyin off the same keys (`T9Segmenter`), and turned on or off amid a code
+takes the keys over. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
+A run typed a character at a time is ranked, to see what its keys list first, after the word before the run and without the sentence model, which would cost the key that ends it.
 
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
 五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables
@@ -1516,7 +1532,7 @@ letter goes on only where the path passes near its key in order (first and last 
 a word is scored by the model less SHARK²'s location channel (the mean distance between the path
 and the word's keys joined, each resampled) and how near its keys come. `youmo-eval english-glide`
 measures it on simulated paths (key centres off by a Gaussian of 0.3 key widths, a touch point
-every 0.05): 94.6% first, 97.6% in the first three, 0.7 ms a word on one desktop core. Besides
+every 0.05): 94.6% first, 97.5% in the first three, 0.7 ms a word on one desktop core. Besides
 the shape and the keys, `GlidePath` costs where the path starts and lifts away from a word's ends,
 and each turn of the path (by how far it turns) that none of the word's keys is at: a finger turns
 on the keys it means. Words the user committed that the data lacks glide too: `EnglishSession` holds each to the same `GlidePath` and scores it by the user's counts less the cost. Whether a glided word needs a space before it is read off the
@@ -1607,9 +1623,9 @@ types the best reading's keys (the nine keys' as `Action.Letter`, so 426 is not 
 table's first candidate picked), and a glide that starts the input puts the next two readings'
 words after the first candidate, a pick of one typing its reading and picking it there, so it is
 learned and followed as any word. `youmo-eval pinyin-glide` measures it per dictionary word of a
-pinyin set (`--shuangpin`, `--keys nine`, `--table`): on pinyin-chat (readings compared with their separators, xi'an ≠ xian) full pinyin 85.3% first,
-96.5% in the first three, 0.4 ms; 双拼 (自然码) 82.1% / 94.2%; the nine keys 53.5% / 76.7% (a key three or four letters, the path reads far more; the weights moved it under a point); 五笔 70.6% / 90.0%,
-仓颉 94.5% / 99.3% (the characters it has). These times are with no user model: with one, a glide works out again only the words the user has counts of, at the nodes (pinyin) or entries (a table) it reaches, the rest kept till a word gets its first count, is forgotten or blocked; unmeasured. A table entry with no count of its own keeps its score meanwhile, though a counted word is in its likeliest split (你们 as 你 + 们). The setting is off by default: a sloppy fast tap may glide.
+pinyin set (`--shuangpin`, `--keys nine`, `--table`): on pinyin-chat (each sample cut into the syllables of the words it is, 可能 not as ken eng; readings compared with their separators, xi'an ≠ xian) full pinyin 85.4% first,
+96.5% in the first three, 0.4 ms; 双拼 (自然码) 82.4% / 94.2%; the nine keys 54.2% / 77.0% (a key three or four letters, the path reads far more; the weights moved it under a point); 五笔 70.3% / 90.0%,
+仓颉 94.6% / 99.3% (the characters it has). These times are with no user model: with one, a glide works out again only the words the user has counts of, at the nodes (pinyin) or entries (a table) it reaches, the rest kept till a word gets its first count, is forgotten or blocked; unmeasured. A table entry with no count of its own keeps its score meanwhile, though a counted word is in its likeliest split (你们 as 你 + 们). The setting is off by default: a sloppy fast tap may glide.
 
 Writing on the keys (the toolbar's 手写, designs 060-kbd-handwriting and 061-handwriting-toolbar; 0.6.0's
 handwriting input method and 键盘手写 merged into it): `InkOver` (`engine/handwriting`) wraps,

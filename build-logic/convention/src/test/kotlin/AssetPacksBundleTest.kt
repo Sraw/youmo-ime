@@ -28,9 +28,11 @@ class AssetPacksBundleTest {
     @Test
     fun aReleaseIsTheApkAndEachPackAsAFileOfItsOwn() {
         val out = folder.root.resolve("out")
-        AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice")), "0.6.0", emptyMap(), out)
+        AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice")), "0.6.0", emptyMap(), out) {
+            listOf(folder.root.resolve("youmo-kb-v0.6.0.json").apply { writeText("{}") })
+        }
         assertEquals(
-            setOf("youmo-0.6.0.apk", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack", "release-packs.json"),
+            setOf("youmo-0.6.0.apk", "youmo-kb-v0.6.0.json", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack", "release-packs.json"),
             out.list()!!.toSet(),
         )
     }
@@ -97,8 +99,9 @@ class AssetPacksBundleTest {
     @Test
     fun aRefusedReleaseWritesNothing() {
         fun write(apkFile: File = apk(), text: AssetPacksPlugin.Listing = listing("text"), voice: AssetPacksPlugin.Listing = listing("voice"), version: String = "0.6.0",
-                  before: Map<String, AssetPacksPlugin.Listing> = emptyMap(), profileable: Boolean = false): (File) -> Unit =
-            { out -> AssetPacksPlugin.writeBundles(apkFile, listOf(text, voice), version, before, out, profileable) }
+                  before: Map<String, AssetPacksPlugin.Listing> = emptyMap(), profileable: Boolean = false,
+                  more: () -> List<File> = { emptyList() }): (File) -> Unit =
+            { out -> AssetPacksPlugin.writeBundles(apkFile, listOf(text, voice), version, before, out, profileable, more) }
         val unsigned = folder.root.resolve("app-arm64-v8a-release-unsigned.apk").apply { writeText("apk") }
         // each row's own refusal: one refused for another reason would pass a table that took any refusal
         val stateException = IllegalStateException::class.java
@@ -114,6 +117,7 @@ class AssetPacksBundleTest {
             // build-03: the APK must be the release's own
             Triple("the APK unsigned (AGP's *-unsigned.apk: no release key set)", gradleException to "is not signed", write(apkFile = unsigned)),
             Triple("a profileable APK: a test build's", gradleException to "profileable", write(profileable = true)),
+            Triple("the knowledge bundle not made (a broken docs link)", gradleException to "a broken link", write(more = { throw GradleException("a broken link") })),
             Triple("built past the tag", gradleException to "not a release's tag", write(version = "0.6.0-5-gabc1234")),
             Triple("built off any tag", gradleException to "not a release's tag", write(version = "0.6.0-untagged")),
             Triple("built past a pre-release's tag", gradleException to "not a release's tag", write(version = "0.6.0-beta1-3-gabc1234")),

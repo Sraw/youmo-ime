@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
@@ -25,6 +26,8 @@ import java.time.format.DateTimeFormatter
 
 /** uat/06-pinyin.md: full pinyin, each case from B0 (a fresh install, the 普通文本 field focused, empty). */
 class PinyinUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("PY-01")

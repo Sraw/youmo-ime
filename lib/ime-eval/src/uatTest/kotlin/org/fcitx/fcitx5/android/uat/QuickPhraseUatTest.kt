@@ -14,10 +14,14 @@ import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/11-quick-unicode.md's cases over the user's own entries. */
 class QuickPhraseUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
+
     private val gh = RsQuickPhraseEntry("gh", "https://github.com/Sraw/youmo-ime", "", "")
     private val addr = RsQuickPhraseEntry("addr", "北京市海淀区\n3 号楼 502", "", "")
     private val invoice = RsQuickPhraseEntry("fp", "发票", "", "")

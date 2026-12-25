@@ -711,7 +711,7 @@ const FONTS = [['Youmo Latin', 400, 'latin-400'], ['Youmo Latin', 700, 'latin-70
 function pageOf(job) {
   const faces = FONTS.map(([family, weight, f]) => `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url(data:font/woff2;base64,${readFileSync(join(LIB, 'fonts', f + '.woff2')).toString('base64')}) format("woff2"); }`).join('\n');
   const data = JSON.stringify({ ...job, format: K.FORMAT, icons: json('youmo-engine-icons.json'), barIcons: json('youmo-bar-icons.json') }).replace(/</g, '\\u003c');
-  const scripts = [...PAGE_SCRIPTS.map(text), text('engine.cjs'), 'globalThis.youmoJob = ' + data + ';', readFileSync(join(HERE, 'preview.js'), 'utf8')];
+  const scripts = [...PAGE_SCRIPTS.map(text), text('drawn.js'), text('engine.cjs'), 'globalThis.youmoJob = ' + data + ';', readFileSync(join(HERE, 'preview.js'), 'utf8')];
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">${CSP}<title>预览</title>
 <style>body { margin: 16px; background: #888; } canvas { max-width: 100%; height: auto; }

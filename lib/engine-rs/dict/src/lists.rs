@@ -53,7 +53,10 @@ pub fn curated(text: &str, source: &str) -> Result<Ordered<String, Vec<String>>>
             syllable_ids(reading).is_some_and(|s| s.len() == word.chars().count()),
             "\"{reading}\" is no reading of {word}"
         );
-        out.entry(word.to_string(), Vec::new).push(reading.to_string());
+        let readings = out.entry(word.to_string(), Vec::new);
+        if !readings.iter().any(|r| r == reading) {
+            readings.push(reading.to_string());
+        }
         Ok(())
     })?;
     Ok(out)

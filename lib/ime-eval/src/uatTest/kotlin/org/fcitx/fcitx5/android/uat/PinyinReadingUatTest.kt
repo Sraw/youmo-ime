@@ -9,10 +9,13 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md: the readings above candidates, on the shipped data (PinyinUatTest is at detekt's size). */
 class PinyinReadingUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // 囖 has no tone under lo in the tone table: pinyin shows it toneless, zhuyin as tone 1
     @Test
