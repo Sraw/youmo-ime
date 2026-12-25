@@ -68,26 +68,33 @@ pub(crate) fn made(
             continue;
         }
         let first = pack_layouts::id_of(&theme.name, board);
+        let converted = |id: &str| {
+            let one = safely("a pack's layout could not be converted", 0, || {
+                let meta = theme.meta.as_ref();
+                Parsed::ok(pack_layouts::convert(
+                    &theme.name,
+                    meta,
+                    board,
+                    text,
+                    &fragments,
+                    sources,
+                    APP_VERSION,
+                    Some(id),
+                ))
+            });
+            one.or_null()
+        };
+        // one just as this import would write it is this theme's too: an import cut short wrote it and kept no hash, or a
+        // backup brought it to another phone
         let free = |id: &String| match layouts.texts.get(id) {
-            Some(t) => layouts.made.get(id).is_some_and(|h| *h == pack_layouts::hash(t)),
+            Some(t) => {
+                layouts.made.get(id).is_some_and(|h| *h == pack_layouts::hash(t))
+                    || matches!(converted(id), Some(Converted::Done { text, .. }) if text == *t)
+            }
             None => true,
         };
         let id = std::iter::once(first.clone()).chain((2..).map(|n| format!("{first}-{n}"))).find(free);
-        let id = id.unwrap_or(first);
-        let one = safely("a pack's layout could not be converted", 0, || {
-            let meta = theme.meta.as_ref();
-            Parsed::ok(pack_layouts::convert(
-                &theme.name,
-                meta,
-                board,
-                text,
-                &fragments,
-                sources,
-                APP_VERSION,
-                Some(&id),
-            ))
-        });
-        match one.or_null() {
+        match converted(&id.unwrap_or(first)) {
             Some(Converted::Done { id, name, text, problems, commits, .. }) => made.push(Made {
                 replaces: layouts.texts.contains_key(&id),
                 hash: pack_layouts::hash(&text),
