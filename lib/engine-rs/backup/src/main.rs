@@ -202,12 +202,14 @@ fn again(platform: Platform, backup: &Path, dir: &Path, out: &Path) -> Res<()> {
     if platform == Platform::Android {
         themes.push(built_in("monet", true));
     }
-    let android = platform == Platform::Android;
+    // as each app's own says; the iPhone only carries 语音写法
+    let mut owns: Vec<ItemKind> = replaced().into_iter().map(|(k, _)| k).collect();
+    owns.retain(|k| platform != Platform::Ios || *k != ItemKind::VoiceWriting);
     let caps = Caps {
         platform,
         app_version: m.app.version.clone(),
         restores,
-        owns: if android { replaced().into_iter().map(|(k, _)| k).collect() } else { vec![] },
+        owns,
         themes,
         input_methods: offered.iter().filter_map(|i| Some(i.as_str()?.to_owned())).collect(),
         free: vec![Room { volume: dir.to_path_buf(), free: u64::MAX / 2, disk: 0 }],

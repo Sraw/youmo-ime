@@ -297,7 +297,13 @@ final class BackupTests: XCTestCase {
             // the keyboard merged it first: its note is looked at once; one that cannot be (a disk that refuses) is said
             let note = b.dir.appendingPathComponent("engine/learn.restored")
             try "9\n".write(to: note, atomically: true, encoding: .utf8)
+            KeptAside.shared.found = true
             XCTAssertEqual(to.merge(), 0)
+            let kept = expectation(description: "after what the look tells the pages")
+            DispatchQueue.main.async { kept.fulfill() }
+            wait(for: [kept], timeout: 5)
+            XCTAssertTrue(KeptAside.shared.found, "the keyboard's merge is not this one's to end the notice")
+            KeptAside.shared.found = false
             XCTAssertFalse(FileManager.default.fileExists(atPath: note.path))
             try FileManager.default.createDirectory(at: note, withIntermediateDirectories: false)
             XCTAssertNil(to.merge())
@@ -308,6 +314,25 @@ final class BackupTests: XCTestCase {
             try to.undo()
             XCTAssertNil(to.pending)
             XCTAssertTrue(try learned(b).isDisjoint(with: ["莫猴键", "莫猴"]))
+
+            // its settings not written: not over, so nothing is merged or told of till it is
+            let c = try phone("c\(broken)")
+            _ = try on(c)
+            if broken { try TestPack.make(version: 99_999).write(to: c.dir.appendingPathComponent("text.youmopack")) }
+            let settings = try XCTUnwrap(StuckSettings(suiteName: "backup-test-c\(broken)"))
+            let stuck = try Restores(dir: c.dir, settings: settings, wait: 2000, wantStore: {})
+            XCTAssertEqual(try stuck.restore(try stuck.inspect(file).id), 0)
+            XCTAssertNotNil(stuck.pending)
+            let before = c.dir.appendingPathComponent("engine/learn.restored")
+            try "9\n".write(to: before, atomically: true, encoding: .utf8)
+            XCTAssertEqual(stuck.merge(), 0)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: before.path), "looked at before the restore was over")
+            settings.stuck = false
+            stuck.recover()
+            XCTAssertNil(stuck.pending)
+            XCTAssertEqual(stuck.merge(), 0)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: before.path))
+            XCTAssertTrue(try learned(c).isSuperset(of: ["莫猴键", "莫猴"]))
         }
     }
 

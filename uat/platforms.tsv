@@ -62,5 +62,5 @@ android,harmony	WD-135	iPhone 自己的用例；鸿蒙见 WD-129、WD-130
 harmony	PR-144	恢复备份后不重启 App，正在导入的资源包不会被打断
 ios	ST-653	键盘打不开 App 的页面，对话框不会被换掉
 ios	PR-144	导入资源包和恢复备份各做各的，都不重启 App，不用等
-android,harmony	PR-147	iPhone 自己的用例
+android	PR-147	iPhone、鸿蒙自己的用例，安卓一直这样
 android,harmony	AX-43	iPhone 自己的用例

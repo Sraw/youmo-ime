@@ -90,12 +90,12 @@ export default function backupTest() {
 
     it('says what a restore does and leaves, as Android', 0, () => {
       const p = JSON.parse('{"platform":"android","version":"0.7.2","created":0,"androidSame":false,"restore":[{"kind":"Settings","count":2,"how":"Merge"},' +
-        '{"kind":"Theme","count":1,"how":"Merge"},{"kind":"CustomPhrase","count":1,"how":"Replace"},{"kind":"CommonWords","count":0,"how":"Clear"}],' +
+        '{"kind":"Theme","count":1,"how":"Merge"},{"kind":"CustomPhrase","count":1,"how":"Replace"},{"kind":"CommonWords","count":0,"how":"Clear"},{"kind":"VoiceWriting","count":0,"how":"Clear"}],' +
         '"skip":[{"reason":"NotOnThisPlatform","count":1,"examples":[],"kind":"Favorites"},' +
         '{"reason":"BadItem","count":4,"examples":["a","b"],"kind":"Theme"}]}') as BackupPreview;
       const said = confirmText(p);
       expect(said.startsWith('这是安卓手机上的幽默输入法 0.7.2 在 ')).assertTrue();
-      expect(said.includes('会换成备份里的：设置、自定义短语。备份里没有、手机上的会清空：常用词。与手机上现有的合并：主题。有 5 项这台手机用不上')).assertTrue();
+      expect(said.includes('会换成备份里的：设置、自定义短语。备份里没有、手机上的会清空：常用词、语音写法。与手机上现有的合并：主题。有 5 项这台手机用不上')).assertTrue();
       expect(skippedText(p.skip)).assertEqual('剪贴板收藏：这个平台没有\n主题：读不出来或不完整，没有恢复 (a, b…)');
       expect(lacksText([], false, true).length > 0 && lacksText([], true, true).length === 0).assertTrue();
       expect(lacksText([], true, false)).assertContain('剪贴板收藏没有带上');

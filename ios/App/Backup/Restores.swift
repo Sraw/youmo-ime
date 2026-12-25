@@ -146,15 +146,17 @@ final class Restores {
     /// The restored learning merged here, where there is memory for it, not in the keyboard; one the keyboard merged
     /// first is looked at too (the engine's note of it, learn.restored). How many of its imported words were let go for
     /// the keyboard's memory; nil: the disk refused that, tried again at the app's next start. Without a pack it waits
-    /// for one.
+    /// for one. One not over waits for its [recover]: what it is told then says how many.
     func merge() -> UInt64? {
+        guard pending == nil else { return 0 }
         let note = engine.appendingPathComponent("learn.restored").path
-        guard !listed(engine.appendingPathComponent("learn.restore")).isEmpty || FileManager.default.fileExists(atPath: note)
-        else { return 0 }
+        let waits = !listed(engine.appendingPathComponent("learn.restore")).isEmpty
+        guard waits || FileManager.default.fileExists(atPath: note) else { return 0 }
         do {
             let left = try onStore { e in Result { try e.trimRestored(userDir: engine.path) } }
             guard let left else { return 0 }
-            KeptAside.shared.over()
+            // one the keyboard merged is no news of what this engine found
+            if waits { KeptAside.shared.over() }
             do { return try left.get() } catch {
                 Shared.log.error("restore: imported words past the limit stay: \(String(describing: error), privacy: .private)")
                 return nil

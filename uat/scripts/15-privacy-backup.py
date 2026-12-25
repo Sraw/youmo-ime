@@ -732,7 +732,7 @@ def pr90(d):
 ANDROID_COMMANDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fixtures/backups/android-commands.youmobackup")
 
 
-case("PR-147", platforms="ios", needs="iosunit:BackupTests 的 testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo")(lambda d: None)
+case("PR-147", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:BackupTests 的 testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo；鸿蒙 harness 的 RestoresHarness 的 whatTheBackupHasNoneOfIsClearedAndBackWithUndo；鸿蒙的确认框手工看")(lambda d: None)
 
 
 @case("PR-143", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")

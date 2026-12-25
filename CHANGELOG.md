@@ -109,7 +109,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
 - 长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
-- iPhone：恢复备份时，备份里没有的自定义短语、常用词、生僻字屏蔽和快速输入会清空，和安卓一样，确认框里写着。备份时太大没带上的不清，安卓、鸿蒙也是。
+- iPhone、鸿蒙：恢复备份时，备份里没有的自定义短语、常用词、生僻字屏蔽、快速输入和标点等配置会清空，鸿蒙还有语音写法，和安卓一样，确认框里写着，能 **撤销上次恢复**。备份时太大没带上的不清，安卓也是。以前的版本在 iPhone、鸿蒙上做的备份照旧不清。
 - iPhone：开着旁白，长按一个键会念出弹出的那一排，滑到哪一项念哪一项。
 - iPhone：恢复带来的导入词超过键盘放得下的，先合并的是键盘也会查；存不下改动时会说，下次打开 App 再试。
 - iPhone：关掉 **跟随系统深色模式** 时键盘留在当时的主题，不再跳到别的主题。
@@ -280,7 +280,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
 - Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
 - A long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
-- iPhone: a restore clears the custom phrases, common words, rare characters and quick phrases the backup has none of, as Android does, and the question says so. What the backup left out as too large stays, on Android and HarmonyOS too.
+- iPhone and HarmonyOS: a restore clears the custom phrases, common words, rare characters, quick phrases and punctuation settings (标点等配置) the backup has none of, and on HarmonyOS the voice writing too, as Android does; the question says so, and **撤销上次恢复** brings them back. What the backup left out as too large stays, on Android too. A backup made on an iPhone or HarmonyOS by an earlier version clears nothing, as before.
 - iPhone: with VoiceOver on, the list a held key opens is read out, and each item as the finger slides to it.
 - iPhone: imported words a restore brought past what the keyboard holds are let go also where the keyboard merged it first; where the phone is too full for that it says so and tries again as the app next opens.
 - iPhone: turning off following the system's dark mode leaves the keyboard in the theme it shows.
