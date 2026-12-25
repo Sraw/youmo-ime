@@ -17,7 +17,7 @@
 # STAGGER_S: seconds between the shards' starts (default 45): four boots and pack imports at once overloaded the Mac
 #   and left a test's app never idle, each of its taps waiting XCTest's 60 s.
 # SHOTS, CONFIGURATION, IMPORT, LEVEL_LIMIT_MB, TEST_TIMEOUT_S, THEME_DIR: as sim-test.sh's, for every shard.
-# ios/build/par/<k>/: shard k's run.log (sim-test.sh's output), uitest.log (xcodebuild's), its result bundles.
+# ios/build/par/<k>/: shard k's run.log (sim-test.sh's output) and status (its exit code), uitest.log (xcodebuild's), its result bundles.
 # ios/build/test-durations.txt: each test's seconds in the last run, which the next splits by (without it the serial
 # run's ios/build/uitest.log; a test with no time counts as the median).
 set -euo pipefail
@@ -146,11 +146,10 @@ for ((k = 0; k < N; k++)); do
   echo "shard $k: simulator ${UDIDS[$k]}, $(wc -l < "$d/tests.txt" | tr -d ' ') tests, $d/run.log"
   [ "$k" -eq $((N - 1)) ] || sleep "${STAGGER_S:-45}"
 done
-statuses=()
 for ((k = 0; k < N; k++)); do
   s=0
   wait "${PIDS[$k]}" || s=$?
-  statuses+=("$s")
+  echo "$s" > "$OUT/$k/status"
   echo "shard $k done ($s) at $(( ($(date +%s) - began) / 60 )) min"
 done
 # the quiet lane on the first shard's simulator, nothing else running; par-results.py reads it as one more shard
@@ -163,6 +162,7 @@ if [ -n "$QUIET_LIST" ]; then
   PIDS+=($!)
   s=0
   wait $! || s=$?
+  echo "$s" > "$d/status"
   echo "quiet lane done ($s) at $(( ($(date +%s) - began) / 60 )) min"
   N=$((N + 1))
 fi

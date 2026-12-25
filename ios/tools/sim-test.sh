@@ -33,7 +33,7 @@
 # IMPORT=path: the tests import with `-importPack <file>` (the import past the picker) instead of the picker.
 # all: on several simulators at once, by sim-test-par.sh (SIMS, at most; SERIAL=1: on this one, one test after another).
 # SIM_UDID: the simulator to run on instead of SIM_NAME's. OUT_DIR: where uitest.log, steps/, the result bundles and
-# keyboard-log.txt go (default ios/build).
+# keyboard-log.txt go (default ios/build), and unit.status, what the unit bundles ended with (none: they never ran).
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
 PACK=${1:?usage: sim-test.sh <text.youmopack> [unit|smoke|full|test,…]}
@@ -57,7 +57,7 @@ APP=$IOS/build/dd/Build/Products/$CONFIGURATION-iphonesimulator/Youmo.app
 NAME=${SIM_NAME:-youmo-ios-test}
 BUNDLE=io.github.sraw.youmo
 mkdir -p "$SHOTS"
-rm -rf "$STEPS" && mkdir -p "$STEPS"
+rm -rf "$STEPS" "$OUT_DIR/unit.status" && mkdir -p "$STEPS"
 : > "$SHOTS/footprint.txt"
 [ -d "$APP" ] || { echo "build first: ios/tools/build.sh" >&2; exit 1; }
 
@@ -275,7 +275,10 @@ if [ "$TEST" = fresh ]; then
 elif [ "$TEST" != testNoFullAccess ]; then
   reboot_with on
   if [[ "$TEST" = all || ",$TEST," = *,unit,* || -n "${UNIT:-}" ]]; then
-    run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests || status=$?
+    unit=0
+    run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests || unit=$?
+    echo "$unit" > "$OUT_DIR/unit.status"
+    [ "$unit" -eq 0 ] || status=$unit
   fi
   only=()
   for t in ${TEST//,/ }; do

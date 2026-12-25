@@ -128,21 +128,21 @@ jobs:
         working-directory: app/licenses
         run: python3 -m unittest test_licenses
 
-      # what the iOS release's checks refuse (the samples of a binary are compiled on a Mac alone)
-      - name: Run iOS release tool tests
+      # what the iOS release's checks refuse (the samples of a binary are compiled on a Mac alone), and how a sharded
+      # simulator run's logs are summed up
+      - name: Run iOS tool tests
         if: success() || failure()
-        working-directory: ios/tools
-        run: python3 -m unittest test_release
+        run: python3 -m unittest discover -s ios/tools
 
       # the facts the group's bot answers from
       - name: Run knowledge bundle tests
         if: success() || failure()
         run: python3 docs/kb/tools/test_kb.py
 
-      # what the HarmonyOS release's checks refuse
-      - name: Run HarmonyOS release tool tests
+      # what the HarmonyOS release's checks refuse, and a HAP that does not go on the device ends a test run
+      - name: Run HarmonyOS tool tests
         if: success() || failure()
-        run: python3 harmony/tools/test_release.py
+        run: python3 -m unittest discover -s harmony/tools
 
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests

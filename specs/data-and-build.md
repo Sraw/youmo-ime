@@ -63,7 +63,7 @@ bound. On a small machine run without the daemon and do not build while an emula
 | `Utils`, `Versions` | shared helpers; SDK and tool versions |
 | `NativeAppConventionPlugin` | ABI splits (`-PbuildABI`, one APK per ABI) and a version code per ABI |
 | `UnitTestResourcesPlugin` | gives Robolectric the app's linked resources (res + manifest) without its assets, so unit tests do not depend on merged assets and the engine data they drag in |
-| `ProjectExtensions` | version name from `git describe --tags --long --match v[0-9]*`; ABI selection (`-PbuildABI`) for the native libraries, which `lib/handwriting` and `lib/sherpa-onnx` build with their own CMake through `lib-convention` |
+| `ProjectExtensions` | version name from `git describe --tags --long --match v[0-9]*`; ABI selection (`-PbuildABI`) for the native libraries, which `lib/handwriting` and `lib/sherpa-onnx` build with their own CMake through `lib-convention`; `engineSources`, the one list of what the engine's binding is built from, for the APK's cargo-ndk tasks and `:lib:engine-binding`'s: a file it lacks (a new crate, a new `include_str!`) would change with the library left old, so `ProjectExtensionsTest` holds it to the crates |
 
 Any edit to build-logic changes the data task's implementation, so the next build compiles the
 engine data again (a few minutes). Expected.
