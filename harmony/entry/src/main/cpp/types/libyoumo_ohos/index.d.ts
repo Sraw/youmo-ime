@@ -503,18 +503,20 @@ export interface Asks {
  *  writes to make. */
 /** What 复制 or 剪切 takes. */
 export interface FieldTaken {
-  /** The field is empty. */
-  nothing: boolean;
-  /** Nothing is selected: the whole field is to be, first. */
-  all: boolean;
-  /** Where the cursor goes after, none to leave it. */
-  back?: number;
+  /** selected, empty, wait (asked again), unread (left alone) or all. */
+  kind: string;
+  /** The whole field's, for all. */
+  text: string;
 }
 
 export class Editing {
   constructor();
-  /** 复制 (else 剪切), a character of each side read, and the cursor. */
-  takeOut(copy: boolean, before: string | null, after: string | null, cursor: number | null): FieldTaken;
+  /** Each side read up to [asked] units, and the cursor. */
+  takeOut(before: string | null, after: string | null, cursor: number | null, asked: number): FieldTaken;
+  /** 剪切 of the whole field, its text on the pasteboard. */
+  cutAll(before: string, after: string): FieldEdit[];
+  /** Text read before the cursor, by which sameField tells the field. */
+  saw(before: string, cursor: number): void;
   /** The app started input again in a field like the one before: whether its text and cursor are as the writes left them. */
   sameField(before: string | null, cursor: number | null): boolean;
   /** Backspace's swipe begins, the cursor and the field as read: not sure where it is, the swipe does nothing. */

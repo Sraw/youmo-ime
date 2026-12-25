@@ -4,7 +4,7 @@
 use crate::editing::{Editing, FieldEdit, deletion};
 use youmo_board::cleared_text::{self, FieldId};
 use youmo_board::context::Context;
-use youmo_board::edit_plan::{self, Cleared, Menu, Read, Step};
+use youmo_board::edit_plan::{self, Cleared, Read, Step};
 
 /// What is read of each side at most: a field longer is cleared with nothing kept.
 pub const READ: i32 = 10_000;
@@ -37,16 +37,20 @@ pub struct FieldRestored {
     pub nothing: bool,
 }
 
-/// 复制 or 剪切, as edit_plan has them.
+/// What 复制 or 剪切 takes: `kind` "selected" (the app's own action's), "empty", "wait" (what was typed is not told yet:
+/// asked again), "unread" (not all of it is known: left alone) or "all", `text` the whole field's.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FieldTaken {
-    /// The field is empty: nothing done, that said.
-    pub nothing: bool,
-    /// Nothing is selected: the whole field is to be, first.
-    pub all: bool,
-    /// Where the cursor goes after, none to leave it.
-    pub back: Option<i32>,
+    pub kind: String,
+    pub text: String,
+}
+
+/// An app's picture or the like in its text: no text can hold it.
+const OBJECT: char = '\u{fffc}';
+
+pub(crate) fn units16(text: &str) -> i32 {
+    text.encode_utf16().count() as i32
 }
 
 fn units(text: &str) -> Vec<u16> {
@@ -71,26 +75,46 @@ impl Editing {
         (at.start >= 0 && !at.is_empty()).then(|| (at.start.min(at.end), at.start.max(at.end)))
     }
 
-    /// What 复制 (else 剪切) takes, the field's sides and cursor as read: a character each side tells an empty one, but not
-    /// while a write is not told, which the text read lacks, nor where the cursor is past the text it gives.
-    pub fn take_out(&mut self, copy: bool, sides: Sides, cursor: Option<i32>) -> FieldTaken {
+    /// What 复制 or 剪切 takes, each side read up to `asked` units. The whole field is copied from what is read, in the
+    /// turn it is read in: were it selected for the app to copy, the next key could take it all first.
+    pub fn take_out(&mut self, sides: Sides, cursor: Option<i32>, asked: i32) -> FieldTaken {
         self.expire();
-        let (start, end) = self.selected().unwrap_or_else(|| {
-            // the end of a field whose cursor is not known
-            let at = cursor.filter(|&at| at >= 0).unwrap_or(i32::MAX);
-            (at, at)
-        });
-        let given =
-            sides.before.is_some() && sides.after.is_some() && self.settled() && cursor.is_none_or(|at| at <= 0);
-        if edit_plan::nothing_to_take(start, end, given.then(|| sides.context()).as_ref(), false) {
-            return FieldTaken { nothing: true, ..<_>::default() };
+        let kind = |kind: &str| FieldTaken { kind: kind.into(), text: String::new() };
+        if self.selected().is_some() {
+            return kind("selected");
         }
-        let steps = if copy { edit_plan::copy(start, end) } else { edit_plan::cut(start, end) };
-        FieldTaken {
-            nothing: false,
-            all: steps.contains(&Step::ContextMenu(Menu::SelectAll)),
-            back: steps.iter().find_map(|s| if let Step::Select(at, _) = s { Some(*at) } else { None }),
+        if !self.settled() {
+            return kind("wait");
         }
+        let (Some(before), Some(after), Some(cursor)) = (sides.before, sides.after, cursor) else {
+            return kind("unread");
+        };
+        let at = self.session.selection.latest().start;
+        if at >= 0 && at != cursor || !self.ends(before, "", before.chars().count() as i32) {
+            return kind("wait");
+        }
+        if cursor == 0 && edit_plan::nothing_to_take(0, 0, Some(&sides.context()), false) {
+            return kind("empty");
+        }
+        if units16(before) != cursor || units16(after) >= asked || before.contains(OBJECT) || after.contains(OBJECT) {
+            return kind("unread");
+        }
+        FieldTaken { kind: "all".into(), text: format!("{before}{after}") }
+    }
+
+    /// 剪切 of the whole field, once `take_out`'s text is on the pasteboard and in the same turn.
+    pub fn cut_all(&mut self, sides: Sides) -> Vec<FieldEdit> {
+        self.owe_nothing();
+        self.begin();
+        let (before, after) = (sides.before.unwrap_or_default(), sides.after.unwrap_or_default());
+        if !before.is_empty() {
+            self.apply(&[Step::Delete { before: units16(before), after: 0 }], sides);
+        }
+        if !after.is_empty() {
+            self.apply(&[Step::Delete { before: 0, after: units16(after) }], sides);
+        }
+        self.cleared.forget();
+        self.made()
     }
 
     /// 清除 with nothing typed.
@@ -248,24 +272,38 @@ mod tests {
 
     // @Uat("KB-519")
     #[test]
-    fn a_copy_or_cut_takes_the_selection_else_the_whole_field_and_nothing_of_an_empty_one() {
-        let taken = |all, back| FieldTaken { nothing: false, all, back };
-        assert_eq!(at(1, 3).take_out(true, sides("甲", "丁"), Some(3)), taken(false, Some(3)));
-        assert_eq!(at(1, 3).take_out(false, sides("甲", "丁"), Some(3)), taken(false, None));
-        assert_eq!(at(2, 2).take_out(true, sides("乙", "丙"), Some(2)), taken(true, Some(2)));
-        assert_eq!(at(2, 2).take_out(false, sides("乙", "丙"), Some(2)), taken(true, None));
-        for copy in [true, false] {
-            assert!(at(0, 0).take_out(copy, sides("", ""), Some(0)).nothing);
-            // not read, or read short
-            assert!(!at(0, 0).take_out(copy, Sides::default(), Some(0)).nothing);
-            assert!(!at(5, 5).take_out(copy, sides("", ""), Some(5)).nothing);
+    fn a_whole_field_is_taken_only_as_it_is_known() {
+        let take = |e: &mut Editing, s: Sides, cursor| {
+            let t = e.take_out(s, cursor, 100);
+            (t.kind, t.text)
+        };
+        let of = |kind: &str, text: &str| (kind.to_string(), text.to_string());
+        assert_eq!(take(&mut at(1, 3), sides("甲", "丁"), Some(3)), of("selected", ""));
+        assert_eq!(take(&mut at(3, 3), sides("a👍", "丙"), Some(3)), of("all", "a👍丙"));
+        assert_eq!(take(&mut at(0, 0), sides("", "丙"), Some(0)), of("all", "丙"));
+        assert_eq!(take(&mut at(0, 0), sides("", ""), Some(0)), of("empty", ""));
+        // not given, given short, an app saying "" past its start, cut at what was asked, a picture in it
+        let long = "字".repeat(100);
+        for (s, cursor) in [
+            (Sides::default(), Some(2)),
+            (sides("乙", "丙"), None),
+            (sides("乙", "丙"), Some(2)),
+            (sides("", ""), Some(2)),
+            (sides("甲乙", &long), Some(2)),
+            (sides("甲\u{fffc}", "丙"), Some(2)),
+        ] {
+            assert_eq!(take(&mut at(2, 2), s, cursor), of("unread", ""));
         }
-        // the cursor not known: past the end is the end
-        assert_eq!(at(0, 0).take_out(true, Sides::default(), None).back, Some(i32::MAX));
-        // just typed, the field read from before it
+        // moved, not told yet; then typed, not told, the field read from before it
+        assert_eq!(take(&mut at(2, 2), sides("甲", "乙"), Some(1)), of("wait", ""));
         let mut e = at(0, 0);
         e.write("你好");
-        assert!(!e.take_out(true, sides("", ""), Some(0)).nothing);
+        assert_eq!(take(&mut e, sides("", ""), Some(0)), of("wait", ""));
+        e.moved(2, 2);
+        assert_eq!(take(&mut e, sides("", ""), Some(0)), of("wait", ""));
+        assert_eq!(take(&mut e, sides("你好", ""), Some(2)), of("all", "你好"));
+        assert_eq!(told(&at(2, 2).cut_all(sides("甲乙", "丙"))), ["delete 2-0", "delete-after 1-0"]);
+        assert_eq!(told(&at(0, 0).cut_all(sides("", "丙"))), ["delete-after 1-0"]);
     }
 
     #[test]

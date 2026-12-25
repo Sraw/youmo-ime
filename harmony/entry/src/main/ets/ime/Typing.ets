@@ -79,8 +79,12 @@ const OFFERED_MS = 8000;
 const CHECK_READ = 16;
 // a paste the field took has told its new cursor by then
 const PASTE_HEARD_MS = 500;
-// a field that takes selectByRange has told its selection gone by then
-const LET_GO_MS = 100;
+// 复制 and 剪切 of a whole field: each side read up to so much, and asked again till what was just typed is told
+const TAKE_READ = 1000000;
+const TAKE_TRIES = 10;
+const TAKE_AGAIN_MS = 50;
+const NOT_COPIED = '没有复制上';
+const NOT_CUT = '没有剪切，字都还在';
 // how much before the cursor a sum is looked for in, as the engine reads it
 const SUM_READ = sumRead();
 // AddressStrip.READ: more is a text that is no address, learned from not at all
@@ -339,9 +343,14 @@ const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
   ['select_all', inputMethodEngine.ExtendAction.SELECT_ALL], ['paste', inputMethodEngine.ExtendAction.PASTE]
 ]);
 
-// a copy or cut of the whole field; [back] where its cursor goes, undefined to stay
-interface Taking {
-  back?: number;
+function putOnPasteboard(text: string): boolean {
+  try {
+    pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text));
+    return true;
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'copy: %{public}s', messageOf(e));
+    return false;
+  }
 }
 
 const READING_SAID: Map<string, string> = new Map([['Pinyin', '拼音'], ['Zhuyin', '注音符号']]);
@@ -768,8 +777,6 @@ export class Typing {
   static attachField(client: Field, controller?: inputMethodEngine.KeyboardController): void {
     const inField = Typing.client !== undefined;
     Typing.client = client;
-    Typing.taking = undefined;
-    Typing.selects = false;
     Typing.shown.clipboard = false;
     Typing.controller = controller;
     Typing.hush(true);
@@ -988,6 +995,10 @@ export class Typing {
     if (before !== null) {
       const first = Typing.untold;
       Typing.untold = undefined;
+      const cursor = Typing.cursor(client);
+      if (cursor !== null) {
+        Typing.editing.saw(before, cursor);
+      }
       Typing.engineCall((e: Engine) => e.field(before, first, Typing.learns()));
     }
   }
@@ -1455,7 +1466,6 @@ export class Typing {
   // the cursor or selection moved: what is typed is dropped unless the keyboard's own commit put it there
   static selectionChanged(newBegin: number, newEnd: number): void {
     Typing.heard++;
-    Typing.selects = newBegin !== newEnd;
     if (BAR_FOLD.sumCursor(newBegin, newEnd)) {
       SUMS.turns++;
     }
@@ -3229,13 +3239,10 @@ export class Typing {
     }
   }
 
-  // a copy of the whole field on its way: where its cursor goes back to, before anything is typed over it
-  private static taking: Taking | undefined = undefined;
-
   /**
-   * 复制 or 剪切 by edit_plan's rule: with nothing selected the whole field, an empty one said ([says]). A copy lets go
-   * of the selection, its end where the cursor is, so that what is typed next does not replace it. Nothing in a
-   * password's: not every app refuses, and all of it selected would go with the next key.
+   * 复制 or 剪切: the app's own of a selection, a copy letting go of it, its end where the cursor is, so that what is
+   * typed next does not replace it. With nothing selected the whole field, an empty one said; not for the edit panel,
+   * which says all itself (![says]). Nothing in a password's: not every app refuses.
    */
   static takeOut(cut: boolean, says: boolean = true): void {
     const client = Typing.client;
@@ -3245,79 +3252,62 @@ export class Typing {
     Typing.hush();
     Typing.stepIn(true);
     beforeCommand(Typing.gestures(client));
-    const cursor = Typing.cursor(client);
-    const sides = Typing.sides(client, 1, 1);
-    const copied = Typing.editing.selected();
-    const plan = Typing.editing.takeOut(!cut, sides.before, sides.after, cursor);
-    if (plan.nothing) {
-      if (says) {
-        Typing.tell(cut ? '没有内容可以剪切' : '没有内容可以复制');
-      }
-      return;
-    }
     Typing.edit(() => {
       Typing.editing.stopSwipes();
       Typing.editing.changedPast();
     });
-    const taking: Taking = { back: plan.back };
-    const action = cut ? inputMethodEngine.ExtendAction.CUT : inputMethodEngine.ExtendAction.COPY;
-    // a web page takes no selectByRange, only the action; one after the other, as each is sent by itself
-    const ready = plan.all ? client.sendExtendAction(inputMethodEngine.ExtendAction.SELECT_ALL) : Promise.resolve();
-    if (plan.all) {
-      Typing.taking = taking;
+    Typing.takeAll(client, cut, says, Typing.changes, TAKE_TRIES);
+  }
+
+  // all in one turn, nothing selected and nothing on its way: whatever comes next finds the field as it was, or cut and
+  // on the pasteboard. Only a field that has not told what was just typed is asked again, till something else is written
+  private static takeAll(client: Field, cut: boolean, says: boolean, changes: number, tries: number): void {
+    const sides = Typing.sides(client, TAKE_READ, TAKE_READ);
+    const taken = Typing.editing.takeOut(sides.before, sides.after, Typing.cursor(client), TAKE_READ);
+    if (taken.kind === 'selected') {
+      Typing.takeSelected(client, cut, says);
+    } else if (!says) {
+      return;
+    } else if (taken.kind === 'empty') {
+      Typing.tell(cut ? '没有内容可以剪切' : '没有内容可以复制');
+    } else if (taken.kind === 'wait' && tries > 0) {
+      Clock.later(() => {
+        if (client !== Typing.client || Typing.hidAt !== undefined) {
+          return;
+        }
+        if (changes === Typing.changes) {
+          Typing.takeAll(client, cut, says, changes, tries - 1);
+        } else {
+          Typing.tell(cut ? NOT_CUT : NOT_COPIED);
+        }
+      }, TAKE_AGAIN_MS);
+    } else if (taken.kind !== 'all' || !Typing.toPasteboard(taken.text)) {
+      Typing.tell(cut ? NOT_CUT : NOT_COPIED);
+    } else if (cut) {
+      Typing.write(client, () => Typing.editing.cutAll(sides.before ?? '', sides.after ?? ''));
+    } else {
+      Typing.tell('已复制');
     }
-    ready.then(async () => {
-      // written since, over nothing: the cursor was put back first
-      if (client !== Typing.client || plan.all && taking !== Typing.taking) {
+  }
+
+  /** Whether [text] is on the pasteboard; a test's own in its place. */
+  static toPasteboard: (text: string) => boolean = putOnPasteboard;
+
+  private static takeSelected(client: Field, cut: boolean, says: boolean): void {
+    const copied = Typing.editing.selected();
+    client.sendExtendAction(cut ? inputMethodEngine.ExtendAction.CUT : inputMethodEngine.ExtendAction.COPY).then(() => {
+      if (client !== Typing.client || cut) {
         return;
       }
-      await client.sendExtendAction(action);
-      if (client === Typing.client && !cut && says) {
+      if (says) {
         Typing.tell('已复制');
       }
-    }).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e))).finally(() => {
-      if (client !== Typing.client) {
-        return;
-      }
-      if (plan.all) {
-        Typing.cursorBack(client, taking);
-        return;
-      }
       const now = Typing.editing.selected();
-      // ArkUI's own fields let go of it themselves
-      if (!cut && copied !== null && now !== null && now[0] === copied[0] && now[1] === copied[1]) {
+      // ArkUI's own fields let go of it themselves; a web page takes no selectByRange and keeps it
+      if (copied !== null && now !== null && now[0] === copied[0] && now[1] === copied[1]) {
         Typing.collapseSelection();
       }
-    });
-  }
-
-  private static cursorBack(client: Field, taking: Taking | undefined): void {
-    if (taking === undefined || taking !== Typing.taking) {
-      return;
-    }
-    Typing.taking = undefined;
-    const back = taking.back;
-    if (back !== undefined) {
-      Typing.unselect(client, back);
-      // as it will tell: what is typed next is not over the whole field
-      Typing.edit(() => {
-        const at = client.getTextIndexAtCursorSync();
-        Typing.editing.moved(at, at);
-      });
-    }
-  }
-
-  // the selection as last told, for unselect
-  private static selects: boolean = false;
-
-  // nothing selected, the cursor at [at]; in a web page, which takes no selectByRange, at the selection's end, by an arrow
-  private static unselect(client: Field, at: number): void {
-    Typing.edit(() => client.selectByRangeSync({ start: at, end: at }));
-    Clock.later(() => {
-      if (client === Typing.client && Typing.selects) {
-        Typing.edit(() => client.moveCursorSync(inputMethodEngine.CURSOR_RIGHT));
-      }
-    }, LET_GO_MS);
+    }).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
   }
 
   /** A KeyCommand of a swipe or the editing menu. */
@@ -3625,7 +3615,7 @@ export class Typing {
     const at = Typing.editing.selected();
     if (client !== undefined && at !== null) {
       const end = Math.max(at[0], at[1]);
-      Typing.unselect(client, end);
+      Typing.edit(() => client.selectByRangeSync({ start: end, end: end }));
     }
   }
 
@@ -4096,7 +4086,6 @@ export class Typing {
       Typing.changes++;
       Typing.endMarks();
     }
-    Typing.cursorBack(client, Typing.taking);
     Typing.edit(() => {
       if (!Typing.editing.placed()) {
         Typing.editing.place(Typing.editing.placeWithoutCode(client.getTextIndexAtCursorSync()));
@@ -4254,7 +4243,7 @@ export class Typing {
     Typing.breaksByPreview = false;
     Typing.breaksLine = false;
     Typing.sendsBy = undefined;
-    Typing.taking = undefined;
+    Typing.toPasteboard = putOnPasteboard;
     Typing.forgetNext();
     Typing.nextSaidAt = 0;
     Typing.offered = [];

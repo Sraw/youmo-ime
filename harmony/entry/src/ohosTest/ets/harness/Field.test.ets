@@ -59,14 +59,16 @@ export default function fieldHarnessTest() {
           return f;
         };
         // ⌫ held in [first] till [next] starts, then 500 ms more: characters gone before and after
-        const held = (first: FakeField, next: (f: FakeField) => FakeField): string => {
+        const held = (first: FakeField, next: (f: FakeField) => FakeField, types: boolean = true): string => {
           h.switchField(first);
-          Typing.text('一二三四五六七八');
+          if (types) {
+            Typing.text('一二三四五六七八');
+          }
           h.settle();
           const f = h.press('backspace');
           h.clock.advance(600);
           h.settle();
-          const before = 12 - first.text.length;
+          const before = (types ? 12 : 4) - first.text.length;
           const other = next(first);
           const from = other.text.length;
           h.switchField(other);
@@ -84,12 +86,14 @@ export default function fieldHarnessTest() {
           // as long, other words: another box of the same form
           held(typed(), (f: FakeField) => typed(inputMethodEngine.PATTERN_TEXT, '子'.repeat(f.text.length))),
           held(typed(), () => typed()),
+          // nothing written in it: told by what ⌫ read
+          held(typed(), (f: FakeField) => typed(inputMethodEngine.PATTERN_TEXT, '子'.repeat(f.text.length)), false),
           held(typed(), (f: FakeField) => alike(f, 2)),
           held(typed(), (f: FakeField) => typed(password, f.text)),
           held(typed(password), (f: FakeField) => f)
         ];
         h.close();
-        expect(rows.join()).assertEqual('true true,true true,true false,true false,true false,true false,true false');
+        expect(rows.join()).assertEqual('true true,true true,true false,true false,true false,true false,true false,true false');
       }));
     // @Uat("LC-54")
     it('aLetterHeldIsTypedOnceItsFieldStartedAgain', 0, async () => harnessCase('FieldHarness/aLetterHeldIsTypedOnceItsFieldStartedAgain', async () => {
@@ -134,6 +138,23 @@ export default function fieldHarnessTest() {
         h.tap('space');
         h.settle();
         const text = field.text;
+        // nothing written before the ink: another box as long, other words
+        const box = (text: string): FakeField => {
+          const f = new FakeField();
+          f.text = text;
+          f.start = f.end = text.length;
+          return f;
+        };
+        const inks: boolean[] = [];
+        for (const words of ['甲乙', '丙丁']) {
+          h.switchField(box('甲乙'));
+          ink.down(80, 150);
+          ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
+          ink.up();
+          h.switchField(box(words));
+          inks.push(ink.written());
+        }
+        h.switchField(field);
         // written once more, and gone in a password's
         ink.down(80, 150);
         ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
@@ -146,6 +167,7 @@ export default function fieldHarnessTest() {
         h.close();
         expect(again).assertEqual('true true |甲');
         expect(text).assertEqual('甲一');
+        expect(inks.join()).assertEqual('true,false');
         expect(password).assertEqual('false false |true');
       }));
     // the log can be sent to us: a field is there by its numbers, never what is typed in it or what it says of itself

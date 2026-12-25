@@ -1572,9 +1572,8 @@
 - **前提**：B0，鸿蒙；**按键字符和快捷键** 里 c 下滑是 **复制**、x 下滑是 **剪切**（默认）；测试页的多行框、网页里的多行框各做一遍。
 - **操作**：打「今天开会」，光标挪到「今」后面，在 c 上往下划，马上打一个「，」；选中「开会」再在 c 上往下划；在 x 上往下划；框空了再在 c、x 上各往下划一次。密码框里打 abcd，在 c、x 上各往下划一次，再打 e。
 - **预期**：第一次复制了整框，提示「已复制」，「，」写在「今」后面，别的字都在；选中时只复制「开会」，之后没有选区；剪切后框空了，不提示。空框里提示「没有内容可以复制」「没有内容可以剪切」，剪贴板不变。密码框里不提示，框里的字都在，剪贴板和剪贴板面板里没有 abcd。
-- **网页**：鸿蒙的网页不让输入法放光标，整框复制后光标到末尾，「，」写在最后；别的一样。
-  - 2026-12-25 模拟器（YOUMO 调试包，输入测试台的 `multiline` 和网页 `w_textarea`，光标在末尾）：两个框里整框复制后接着打空格，字都在；剪切后框空；系统日志里两次都写进了剪贴板。模拟器上粘贴被系统拒绝（没有读剪贴板的权限），没有粘出来看。
-- **自动**：`harness/Typing.test.ets` 的 `withNothingSelectedTheWholeFieldIsCopiedOrCut`、`aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField`；Rust `clears::tests::a_copy_or_cut_takes_the_selection_else_the_whole_field_and_nothing_of_an_empty_one`。
+- **读不到的框**：不把框里的文字给输入法的应用，框里有图片，或光标一边的字太多（模拟器上三万字行，十万字不行）：提示「没有复制上」「没有剪切，字都还在」，框里不变。
+- **自动**：`harness/Typing.test.ets` 的 `withNothingSelectedTheWholeFieldIsCopiedOrCut`、`whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard`、`aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll`；Rust `clears::tests::a_whole_field_is_taken_only_as_it_is_known`。
 
 ### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏
 - **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后」的都放回面板。

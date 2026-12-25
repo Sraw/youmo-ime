@@ -1365,13 +1365,25 @@ impl Editing {
     #[napi(catch_unwind)]
     pub fn take_out(
         &mut self,
-        copy: bool,
         before: Option<Utf16String>,
         after: Option<Utf16String>,
         cursor: Option<i32>,
+        asked: i32,
     ) -> FieldTaken {
         let (before, after) = (lossy(before), lossy(after));
-        self.inner.take_out(copy, Sides { before: before.as_deref(), selected: "", after: after.as_deref() }, cursor)
+        let sides = Sides { before: before.as_deref(), selected: "", after: after.as_deref() };
+        self.inner.take_out(sides, cursor, asked)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cut_all(&mut self, before: Utf16String, after: Utf16String) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(Some(before)), lossy(Some(after)));
+        self.inner.cut_all(Sides { before: before.as_deref(), selected: "", after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn saw(&mut self, before: Utf16String, cursor: i32) {
+        self.inner.saw(&lossy(Some(before)).unwrap_or_default(), cursor);
     }
 
     #[napi(catch_unwind)]

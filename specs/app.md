@@ -925,7 +925,7 @@ makes the held one its key's tap first; a stroke too sends the held one first; a
 or the field's end (`BoardTouch::forget`, from `Touches::cancel` and `GlideInput.forget`) drops it. An app may restart the field's input after
 every edit: with a finger or ink on the keys the keyboard is not attached anew then (`KeyboardWindow.keepsTouch`), which would cancel the touch and wipe the ink, and a held one
 stays held (`FieldRestartTouchUatTest`). HarmonyOS gives a field no id: `Typing.goesOn` takes it for the same one only with the same
-declaration and window, no password's, not hidden since, and the text and cursor as the keyboard left them (`Editing::same_field`); then no new
+declaration and window, no password's, not hidden since, and the cursor and the text before it as last read or written (`Editing::same_field`: a cursor in the same place alone tells nothing); then no new
 field is told to the keys (`shown.fieldStarts`), and the piece goes on through `InkKeys::go_on`, as below. In doubt, a selection too, it is another. Another finger down on a
 letter while it is still drawn makes it a tap at once. None is held from the split gap (no key to tap). A fast typist's finger slides toward the next key before it lifts (25–30dp on a nine-key row),
 the next key down within ~40ms; iOS and HarmonyOS get the same through `Touches::wake_at`.

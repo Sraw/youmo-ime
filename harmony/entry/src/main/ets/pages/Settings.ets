@@ -1055,7 +1055,7 @@ struct SettingsPage {
         value: optionIn(this.s.options, TONE_MODE)
       })
       this.switchRow({ title: '括号和引号成对输入，光标停在中间', summary: '', key: AUTO_PAIRS, on: this.s.autoPairs, yes: true, no: false })
-      this.switchRow({ title: '回车键直接发送', summary: '聊天时点回车直接发送。支持 QQ、Telegram 和微信，其他应用的支持可能不完全。长按回车换行', key: ENTER_SENDS, on: this.s.enterSends, yes: true, no: false })
+      this.switchRow({ title: '回车键直接发送', summary: '聊天时点回车直接发送。支持 QQ 和微信。长按回车换行', key: ENTER_SENDS, on: this.s.enterSends, yes: true, no: false })
       this.link({ title: '网址和邮箱', summary: '网址框、邮箱框里候选栏给的建议', id: 'settings-addresses', go: () => this.open('pages/Addresses') })
     }
     .attributeModifier(CARD)

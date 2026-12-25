@@ -843,8 +843,13 @@ export default function typingHarnessTest() {
     it('withNothingSelectedTheWholeFieldIsCopiedOrCut', 0, async () => harnessCase('TypingHarness/withNothingSelectedTheWholeFieldIsCopiedOrCut',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField());
-        // the field, its selection and the pasteboard after, and what is said
+        // the field after a mark typed at once, the pasteboard, and what is said
         const does = async (name: string, field: FakeField, text: string, start: number, end: number = start): Promise<string> => {
+          let copied = '';
+          Typing.toPasteboard = (t: string): boolean => {
+            copied = t;
+            return true;
+          };
           h.switchField(field);
           field.text = text;
           field.start = start;
@@ -852,74 +857,135 @@ export default function typingHarnessTest() {
           ImeEvents.selectionChanged(start, end);
           Typing.shown.said = '';
           Typing.command(name);
-          await h.wait(50);
-          h.clock.advance(200);
-          h.settle();
+          // the app's own of a selection is answered
+          if (start !== end) {
+            await h.wait(50);
+          }
           const said = Typing.shown.said;
           Typing.text('，');
-          return `${field.text}|${field.start}|${field.copied}|${said}`;
+          return `${field.text}|${field.copied}${copied}|${said}`;
         };
         const password = inputMethodEngine.PATTERN_PASSWORD;
-        const rows = [
-          await does('copy', new FakeField(), '今天开会', 1),
-          await does('copy', new FakeField(), '今天开会', 0, 2),
-          await does('copy', new FakeField(), '', 0),
-          await does('cut', new FakeField(), '今天开会', 1),
-          await does('cut', new FakeField(), '', 0),
-          // neither asked for
-          await does('copy', new FakeField(password), 'abcd', 2),
-          await does('cut', new FakeField(password), 'abcd', 2)
-        ];
-        // an app that gives no text is no empty field
+        const page = new FakeField();
+        page.web = true;
         const untold = new FakeField();
         untold.untold = true;
-        rows.push(await does('copy', untold, '今天', 2));
-        const page = (): FakeField => {
-          const field = new FakeField();
-          field.web = true;
-          return field;
-        };
-        rows.push(await does('copy', page(), '今天开会', 1), await does('copy', page(), '今天开会', 0, 2),
-          await does('cut', page(), '今天开会', 1));
+        const rows = [
+          await does('copy', new FakeField(), '今天开会', 1), await does('copy', new FakeField(), '今天开会', 0, 2),
+          await does('copy', new FakeField(), '', 0), await does('cut', new FakeField(), '今天开会', 1),
+          await does('cut', new FakeField(), '', 0), await does('copy', page, '今天开会', 1), await does('cut', page, '今天开会', 1),
+          // neither asked for
+          await does('copy', new FakeField(password), 'abcd', 2), await does('cut', new FakeField(password), 'abcd', 2),
+          // an app that gives no text is no empty field, and nothing of it goes
+          await does('copy', untold, '今天', 2), await does('cut', untold, '今天', 2)];
         h.close();
-        expect(rows.join('\n')).assertEqual(['今，天开会|2|今天开会|已复制', '今天，开会|3|今天|已复制', '，|1||没有内容可以复制',
-          '，|1|今天开会|', '，|1||没有内容可以剪切', 'ab，cd|3||', 'ab，cd|3||', '今天，|3|今天|已复制',
-          '今天开会，|5|今天开会|已复制', '今天，开会|3|今天|已复制', '，|1|今天开会|'].join('\n'));
+        expect(rows.join('\n')).assertEqual(['今，天开会|今天开会|已复制', '今天，开会|今天|已复制', '，||没有内容可以复制',
+          '，|今天开会|', '，||没有内容可以剪切', '今，天开会|今天开会|已复制', '，|今天开会|', 'ab，cd||', 'ab，cd||',
+          '今天，||没有复制上', '今天，||没有剪切，字都还在'].join('\n'));
       }));
     // @Uat("KB-519")
-    it('aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField', 0, async () => harnessCase('TypingHarness/aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField',
+    it('whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard', 0, async () => harnessCase('TypingHarness/whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const next: Map<string, (f: FakeField) => void> = new Map([
+          ['nothing', (_f: FakeField): void => {}],
+          ['key', (_f: FakeField): void => {
+            h.tap('q');
+          }],
+          ['mark', (_f: FakeField): void => {
+            Typing.text('，');
+          }],
+          ['backspace', (_f: FakeField): void => {
+            h.tap('backspace');
+          }],
+          ['paste', (_f: FakeField): void => {
+            Typing.command('paste');
+          }],
+          ['cut', (_f: FakeField): void => {
+            Typing.command('cut');
+          }],
+          ['arrow', (_f: FakeField): void => {
+            Typing.command('cursor_left');
+          }],
+          ['slide', (_f: FakeField): void => {
+            h.swipe('space', -1);
+          }],
+          ['restart', (f: FakeField): void => {
+            h.switchField(f);
+          }],
+          ['another', (_f: FakeField): void => {
+            h.switchField(new FakeField());
+          }],
+          ['hide', (_f: FakeField): void => {
+            h.hide();
+          }]
+        ]);
+        const lost: string[] = [];
+        let done = 0;
+        for (const name of ['copy', 'cut']) {
+          for (const app of ['plain', 'web', 'untold', 'deaf', 'never']) {
+            for (const refused of [false, true]) {
+              for (const then of next.keys()) {
+                for (const ms of [0, 50]) {
+                  let board = '';
+                  Typing.toPasteboard = (t: string): boolean => {
+                    board = refused ? board : t;
+                    return !refused;
+                  };
+                  const field = new FakeField();
+                  field.web = app === 'web';
+                  field.untold = app === 'untold';
+                  h.switchField(field);
+                  Typing.shown.showing = true;
+                  Typing.text('今天开会');
+                  // deaf: what was typed is told only after; never: not at all
+                  if (app !== 'deaf' && app !== 'never') {
+                    h.settle();
+                  }
+                  Typing.command(name);
+                  h.clock.advance(ms);
+                  (next.get(then) as (f: FakeField) => void)(field);
+                  if (app !== 'never') {
+                    h.settle();
+                  }
+                  h.clock.advance(1000);
+                  Typing.text('。');
+                  h.settle();
+                  done++;
+                  // ⌫ takes its own character
+                  const kept = (s: string): boolean => (then === 'backspace' ? '今天开' : '今天开会').split('').every((c: string) => s.includes(c));
+                  if (!kept(field.text) && !kept(board)) {
+                    lost.push(`${name} ${app} ${refused} ${then} ${ms}: ${field.text}|${board}`);
+                  }
+                }
+              }
+            }
+          }
+        }
+        h.close();
+        expect(lost.join('\n')).assertEqual('');
+        expect(done).assertEqual(440);
+      }));
+    // @Uat("KB-519")
+    it('aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll', 0, async () => harnessCase('TypingHarness/aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll',
       async () => {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
-        const late = async (f: FakeField): Promise<() => void> => {
-          let answer = (): void => {};
-          f.extended = new Promise<void>((done: () => void) => answer = done);
-          f.insertTextSync('今天开会');
-          h.settle();
-          Typing.command('copy');
-          await h.until(() => f.copied.length > 0, 1000);
-          return (): void => answer();
+        let board = '';
+        Typing.toPasteboard = (t: string): boolean => {
+          board = t;
+          return true;
         };
-        // typed before the answer: not over what is selected to be copied
-        const typedIn = await late(field);
-        Typing.text('，');
+        Typing.text('今天');
+        Typing.command('cut');
+        const at = `${field.text}|${board}`;
         h.settle();
-        typedIn();
-        const next = new FakeField();
-        h.switchField(next);
-        const other = await late(next);
-        const last = new FakeField();
-        last.text = '别的框';
-        last.start = 0;
-        last.end = 3;
-        h.switchField(last);
-        Typing.shown.said = '';
-        other();
-        await h.wait(100);
-        const kept = `${last.start} ${last.end}|${Typing.shown.said}`;
+        h.clock.advance(60);
+        h.settle();
+        const told = `${field.text}|${board}`;
         h.close();
-        expect(field.text).assertEqual('今天开会，');
-        expect(kept).assertEqual('0 3|');
+        expect(at).assertEqual('今天|');
+        expect(told).assertEqual('|今天');
       }));
     // @Uat("KB-470")
     it('returnSendsInAKnownChatAndHeldBreaksTheLine', 0, async () => harnessCase('TypingHarness/returnSendsInAKnownChatAndHeldBreaksTheLine',
