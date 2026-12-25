@@ -946,6 +946,12 @@ export class Typing {
     }
   }
 
+  /** [touched] by no finger, a page going away with one down: not the lift that offers a sum, which reads the field. */
+  static pageGone(): void {
+    Typing.sumAt = -1;
+    Typing.touched(false);
+  }
+
   /** A held candidate's menu: index on the page shown if paged, else of the whole list. Empty for none. */
   static menu(index: number, text: string, paged: boolean): MenuLine[] {
     const engine = Typing.plainField || Typing.client === undefined ? undefined : Typing.engine;

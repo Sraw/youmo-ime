@@ -526,7 +526,7 @@ struct KeyboardPage {
   aboutToDisappear(): void {
     // Typing's, which outlives the page: another took its place with the menu open or a finger down
     Typing.menuOpen = false;
-    Typing.touched(false);
+    Typing.pageGone();
     KEY_MOTION.clear();
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
