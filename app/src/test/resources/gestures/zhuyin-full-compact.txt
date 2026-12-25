@@ -22,7 +22,7 @@ lang long press: [] field hello world, again|18,18
 2 nudged: [sendKey(sym=17761428, states=536870912, code=0, up=false)] field hello world, again|18,18
 2 long press: [ㄉ]
 2 long press: [sendKey(sym=17761428, states=536870912, code=0, up=false)] field hello world, again|18,18
-3 said: ˇ
+3 said: Third tone
 3 pressed: [ˇ]
 3 tap: [sendKey(sym=17761463, states=536870912, code=0, up=false)] field hello world, again|18,18
 3 swiping: [ˇ]
@@ -33,7 +33,7 @@ lang long press: [] field hello world, again|18,18
 3 nudged: [sendKey(sym=17761463, states=536870912, code=0, up=false)] field hello world, again|18,18
 3 long press: [ˇ]
 3 long press: [sendKey(sym=17761463, states=536870912, code=0, up=false)] field hello world, again|18,18
-4 said: ˋ
+4 said: Fourth tone
 4 pressed: [ˋ]
 4 tap: [sendKey(sym=17761464, states=536870912, code=0, up=false)] field hello world, again|18,18
 4 swiping: [ˋ]
@@ -55,7 +55,7 @@ lang long press: [] field hello world, again|18,18
 5 nudged: [sendKey(sym=17761438, states=536870912, code=0, up=false)] field hello world, again|18,18
 5 long press: [ㄓ]
 5 long press: [sendKey(sym=17761438, states=536870912, code=0, up=false)] field hello world, again|18,18
-6 said: ˊ
+6 said: Second tone
 6 pressed: [ˊ]
 6 tap: [sendKey(sym=17761462, states=536870912, code=0, up=false)] field hello world, again|18,18
 6 swiping: [ˊ]
@@ -66,7 +66,7 @@ lang long press: [] field hello world, again|18,18
 6 nudged: [sendKey(sym=17761462, states=536870912, code=0, up=false)] field hello world, again|18,18
 6 long press: [ˊ]
 6 long press: [sendKey(sym=17761462, states=536870912, code=0, up=false)] field hello world, again|18,18
-7 said: ˙
+7 said: Neutral tone
 7 pressed: [˙]
 7 tap: [sendKey(sym=17761465, states=536870912, code=0, up=false)] field hello world, again|18,18
 7 swiping: [˙]

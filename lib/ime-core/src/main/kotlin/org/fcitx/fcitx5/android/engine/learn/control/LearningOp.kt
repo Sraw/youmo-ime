@@ -41,7 +41,7 @@ sealed class LearningOp {
         override fun at(index: Int, text: String) = copy(index = index, text = text)
     }
 
-    /** 取消固定, also 从自定义词组中删除: the candidate's kind tells the engine which. */
+    /** 取消固定, also 从自定义短语中删除: the candidate's kind tells the engine which. */
     data class Unpin(override val index: Int, override val text: String) : OnCandidate() {
         override fun at(index: Int, text: String) = copy(index = index, text = text)
     }

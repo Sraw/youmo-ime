@@ -635,7 +635,7 @@ pub struct KeyWords {
 }
 
 // Android's strings (values-zh-rCN), by the names the layouts and the board crate ask for
-const WORDS: [(&str, &str); 33] = [
+const WORDS: [(&str, &str); 34] = [
     ("a11y_key_shift", "大小写"),
     ("a11y_state_shift_once", "仅下一个字母大写"),
     ("a11y_state_caps_lock", "大写锁定"),
@@ -668,6 +668,7 @@ const WORDS: [(&str, &str); 33] = [
     ("a11y_filter_tone_2", "二声"),
     ("a11y_filter_tone_3", "三声"),
     ("a11y_filter_tone_4", "四声"),
+    ("a11y_key_tone_5", "轻声"),
     ("a11y_filter_clear", "清空声调和笔画"),
 ];
 

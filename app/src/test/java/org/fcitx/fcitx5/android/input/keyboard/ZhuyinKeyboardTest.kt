@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.KeyStates
@@ -60,6 +61,18 @@ class ZhuyinKeyboardTest {
         assertEquals("comma", nine["r4c4"])
         // a row's first key is its tone, named for the tone rather than a numbered group
         (1..4).forEach { assertEquals("zy9/tone-$it", nine["r${it}c1"]) }
+    }
+
+    // a screen reader's voice reads few of ˊ ˇ ˋ ˙
+    @Test
+    fun aToneKeyIsSaidByName() {
+        val context = RuntimeEnvironment.getApplication()
+        val names = listOf(R.string.a11y_filter_tone_1, R.string.a11y_filter_tone_2, R.string.a11y_filter_tone_3, R.string.a11y_filter_tone_4, R.string.a11y_key_tone_5)
+            .map(context::getString)
+        for ((nine, tones) in listOf(false to listOf("3" to 3, "4" to 4, "6" to 2, "7" to 5), true to (1..4).map { "r${it}c1" to it })) {
+            val said = ZhuyinKeyboard(context, TestThemes.PixelLight, nine = nine).laidOut().shownKeys().associate { it.id to it.description }
+            for ((id, tone) in tones) assertEquals(id, names[tone - 1], said[id])
+        }
     }
 
     @Test

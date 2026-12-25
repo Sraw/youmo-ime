@@ -523,6 +523,7 @@
     <string name="a11y_filter_tone_2">二声</string>
     <string name="a11y_filter_tone_3">三声</string>
     <string name="a11y_filter_tone_4">四声</string>
+    <string name="a11y_key_tone_5">轻声</string>
     <string name="a11y_filter_clear">清空声调和笔画</string>
     <string name="expanded_nothing_left">没有符合的候选</string>
     <string name="a11y_add_item">添加</string>
@@ -636,7 +637,7 @@
     <string name="learning_unpin">取消固定</string>
     <string name="learning_demote">往后排</string>
     <string name="learning_undemote">取消往后排</string>
-    <string name="learning_delete_phrase">从自定义词组中删除</string>
+    <string name="learning_delete_phrase">从自定义短语中删除</string>
     <string name="learning_no_predict">不再联想</string>
     <string name="learning_why">为什么排在这</string>
     <string name="learning_block_everywhere">以后打字、手写、语音、联想都不再出现「%1$s」。</string>
@@ -666,7 +667,7 @@
     <string name="learning_done_unpin">已取消固定「%1$s」</string>
     <string name="learning_done_demote">已把「%1$s」往后排</string>
     <string name="learning_done_undemote">已取消往后排「%1$s」</string>
-    <string name="learning_done_delete_phrase">已从自定义词组中删除「%1$s」</string>
+    <string name="learning_done_delete_phrase">已从自定义短语中删除「%1$s」</string>
     <string name="learning_done_no_predict">不再联想「%1$s」</string>
     <string name="learning_undo_gone">已经撤销不了了</string>
     <string name="learning_undo_failed">没撤销成：学到的词现在存不下</string>
@@ -1006,6 +1007,7 @@
     <string name="im_shuangpin_keys18">双拼 · 18 键</string>
     <string name="im_shuangpin_nine">双拼 · 九键</string>
     <string name="popup_overrides_code_rejected">%1$s 是键盘内部用的按键码，不能设成按键字符。</string>
+    <string name="popup_overrides_too_long">每项最多 %1$d 个字，没有加上；长的请用滑动的文字。</string>
     <string name="t9_english_typing">九键英文打法</string>
     <string name="t9_english_typing_summary">预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框和终端里总是连按</string>
     <string name="t9_english_predictive">预测</string>
@@ -1237,6 +1239,7 @@
     <string name="long_press_none">长按这个键不弹出字符。</string>
     <string name="long_press_off">这个键的长按已关。添加字符就重新打开。</string>
     <string name="long_press_newer">长按字符是新版本的应用设置的：原样保留，这里不能改。</string>
+    <string name="swipes_newer">上下左右滑是新版本的应用设置的：原样保留，这里不能改。</string>
     <string name="scroll_list_remove">删除「%1$s」</string>
     <string name="scroll_list_removed">已删除「%1$s」</string>
     <string name="scroll_list_moved_to_front">已移到最前</string>
@@ -1568,8 +1571,8 @@
     <string name="host_default_group">默认</string>
     <string name="host_half">（半角）</string>
     <string name="host_offer_forget">忘记词汇</string>
-    <string name="host_offer_pin">以自定义词组的方式置顶</string>
-    <string name="host_offer_delete_phrase">从自定义词组中删除</string>
+    <string name="host_offer_pin">以自定义短语的方式置顶</string>
+    <string name="host_offer_delete_phrase">从自定义短语中删除</string>
     <string name="host_offer_block">不再显示这个词</string>
     <string name="host_offer_demote">往后排</string>
     <string name="host_offer_undemote">取消往后排</string>
@@ -1579,7 +1582,7 @@
     <string name="host_tip_simplified">切换到简体中文: 已启用简体中文。</string>
     <string name="host_quick_phrase_aux">"快速输入: "</string>
     <string name="host_unicode_aux">Unicode：</string>
-    <string name="host_unicode_hint">(输入编码或者描述来搜索 Unicode 字符)</string>
+    <string name="host_unicode_hint">打英文名（arrow）或编码（2192）找字符</string>
     <string name="host_cjk_ideograph" formatted="false">中日韩统一表意文字-%X</string>
     <string name="host_hangul_syllable" formatted="false">韩文音节 %s</string>
     <string name="host_non_private_high_surrogate">&lt;非专用高半代理区></string>
