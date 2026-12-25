@@ -288,17 +288,28 @@ impl Clips {
 
     /// A copy taken: the first of 最近, once each text. False for one not kept: blank, too long or no room for any.
     pub fn add(&self, text: String, now: i64, limit: i32) -> io::Result<bool> {
+        self.take(text, now, limit).map(|id| id.is_some())
+    }
+
+    /// [add], telling the clip's id: to look for it after is to read the whole file again.
+    pub fn take(&self, text: String, now: i64, limit: i32) -> io::Result<Option<i64>> {
         if text.trim().is_empty() || text.encode_utf16().count() > MAX_TEXT || limit <= 0 {
-            return Ok(false);
+            return Ok(None);
         }
         self.change(|all| {
             let time = all.first(false, now);
-            match all.find(false, &text) {
-                Some(there) => there.time = time,
-                None => all.insert(text, false, time),
-            }
+            let id = match all.find(false, &text) {
+                Some(there) => {
+                    there.time = time;
+                    there.id
+                }
+                None => {
+                    all.insert(text, false, time);
+                    all.next - 1
+                }
+            };
             all.trim(limit, self.room);
-            (true, true)
+            (Some(id), true)
         })
     }
 
@@ -470,6 +481,19 @@ mod tests {
 
     fn id(c: &Clips, favorite: bool, text: &str) -> i64 {
         c.list(favorite).unwrap().into_iter().find(|c| c.text == text).unwrap().id
+    }
+
+    #[test]
+    fn a_copy_taken_tells_the_id_it_is_first_with() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["a", "b"]);
+        let first = || c.list(false).unwrap()[0].id;
+        let new = c.take("c".into(), 9, 2).unwrap();
+        assert_eq!(new, Some(first()));
+        let again = c.take("b".into(), 10, 2).unwrap();
+        assert_eq!(again, Some(first()));
+        assert_ne!(new, again);
+        assert_eq!(None, c.take(" ".into(), 11, 2).unwrap());
     }
 
     #[test]

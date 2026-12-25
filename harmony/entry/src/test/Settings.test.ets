@@ -11,7 +11,7 @@ import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearNotes, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME, mailWaits,
-  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
+  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, TextRead, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
@@ -462,6 +462,32 @@ export default function settingsTest() {
       expect(s.fuzzy.join(',')).assertEqual('L_N');
       expect(clearToDo(s)).assertEqual('');
       expect(clearStatus(app.read(), true).startsWith('已清空')).assertTrue();
+    });
+
+    // the words' may be 2 MB: SettingsStore.of gives every page's store the same texts
+    it('a_page_opened_after_another_reads_no_text_again', 0, () => {
+      const disk = new Disk();
+      const side = new Process(disk);
+      const texts = new Map<string, TextRead>();
+      const page = (): SettingsStore => new SettingsStore(side, Writer.APP, side, unseen(), false, texts);
+      page().put(PHRASES, 'dz,1=北京');
+      side.flush();
+      page().read();
+      const before = side.reads;
+      expect(page().read().phrases).assertEqual('dz,1=北京');
+      expect(side.reads).assertEqual(before);
+      page().put(PHRASES, 'dz,1=上海');
+      expect(page().read().phrases).assertEqual('dz,1=上海');
+      expect(new SettingsStore(side, Writer.APP, side, unseen()).read().phrases).assertEqual('dz,1=上海');
+      expect(side.reads).assertEqual(before + 1);
+      // gone meanwhile: said so on a page newly opened, not read as it was
+      page().put(PHRASES, 'dz,1=南京');
+      side.flush();
+      const shown = page();
+      expect(shown.read().phrasesOk).assertTrue();
+      disk.folder.delete('host/pinyin/customphrase');
+      expect(page().read().phrasesOk).assertFalse();
+      expect(shown.read().phrases).assertEqual('dz,1=南京');
     });
 
     it('a_file_that_does_not_read_is_told_from_an_empty_one', 0, () => {

@@ -7,6 +7,7 @@ import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRare
 import { OpenPack } from './Packs';
 import { Settings, SettingsStore, Writer } from './Settings';
 import { withPack } from './SystemPacks';
+import { otherWork } from './TrialLists';
 
 function appPack<T>(context: common.Context, use: (pack: OpenPack) => T): T {
   return withPack(SettingsStore.of(context, Writer.APP), context, use);
@@ -72,8 +73,21 @@ function glyphsOf(chars: string[]): number[] {
   return glyphs;
 }
 
-// the places in [chars] of those the phone's fonts lack; a piece at a time, the page drawn between
-export async function undrawnOf(chars: string[]): Promise<number[]> {
+// what undrawnOf found last, and of which characters in which font: neither changes from one opening of the page to the next
+let undrawnFor: string = '';
+let undrawn: number[] = [];
+
+/** The places in [chars] of those the phone's fonts lack, [font] the system's now; a piece at a time, the page drawn between. */
+export async function undrawnOf(chars: string[], font: string): Promise<number[]> {
+  const asked = `${font}\n${chars.join('')}`;
+  if (asked !== undrawnFor) {
+    undrawn = await undrawnFound(chars);
+    undrawnFor = asked;
+  }
+  return undrawn;
+}
+
+async function undrawnFound(chars: string[]): Promise<number[]> {
   const out: number[] = [];
   for (let from = 0; from < chars.length; from += CHECKED) {
     const piece = chars.slice(from, from + CHECKED);
@@ -88,9 +102,7 @@ export async function undrawnOf(chars: string[]): Promise<number[]> {
     } else {
       hilog.warn(0x5970, 'youmo', 'glyphs: %{public}d of %{public}d', glyphs.length, piece.length);
     }
-    await new Promise<void>((done: () => void) => {
-      setTimeout(done, 0);
-    });
+    await otherWork();
   }
   return out;
 }

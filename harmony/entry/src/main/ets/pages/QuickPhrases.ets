@@ -488,23 +488,33 @@ struct QuickPhrasesPage {
           }).id('quick-search')
         }
         List() {
-          ForEach(phrasesOn(this.list, this.shelf, this.query), (e: QuickPhrase, i: number) => {
-            ListItem() {
-              Column({ space: 2 }) {
-                Text() {
-                  Span(e.key.length === 0 ? '（没有关键词）' : e.key).fontColor(e.key.length === 0 ? RED : undefined)
-                  Span(e.note.length === 0 ? '' : `  ${e.note}`).fontColor(GREY)
-                }
-                .fontSize(16)
-                Text(e.content).fontSize(14).fontColor(GREY).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-              }
-              .alignItems(HorizontalAlign.Start)
-              .width('100%')
-              .padding({ top: 10, bottom: 10 })
+          // its own group: a list makes the rows of one Repeat alone as they are scrolled to; none when empty, for its line
+          if (phrasesOn(this.list, this.shelf, this.query).length > 0) {
+            ListItemGroup() {
+              Repeat<QuickPhrase>(phrasesOn(this.list, this.shelf, this.query))
+                .each((r: RepeatItem<QuickPhrase>) => {
+                  ListItem() {
+                    Column({ space: 2 }) {
+                      Text() {
+                        Span(r.item.key.length === 0 ? '（没有关键词）' : r.item.key).fontColor(r.item.key.length === 0 ? RED : undefined)
+                        Span(r.item.note.length === 0 ? '' : `  ${r.item.note}`).fontColor(GREY)
+                      }
+                      .fontSize(16)
+                      Text(r.item.content).fontSize(14).fontColor(GREY).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+                    }
+                    .alignItems(HorizontalAlign.Start)
+                    .width('100%')
+                    .padding({ top: 10, bottom: 10 })
+                  }
+                  .onClick(() => this.edit(r.item))
+                  .id(`quick-${r.index}`)
+                })
+                .key((e: QuickPhrase, i: number) => `${i}:${e.folder}\n${e.key}\n${e.note}\n${e.content}`)
+                .virtualScroll()
             }
-            .onClick(() => this.edit(e))
-            .id(`quick-${i}`)
-          }, (e: QuickPhrase) => JSON.stringify(e))
+            // a list's own divider takes whole pixels, a group's does not
+            .divider({ strokeWidth: `${Math.round(this.getUIContext().vp2px(0.5))}px`, color: LINE })
+          }
           ListItem() {
             Text('自带的').fontSize(14).fontColor(BLUE).padding({ top: 16, bottom: 4 })
           }

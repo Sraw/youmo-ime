@@ -141,7 +141,7 @@ struct ClipboardPage {
       return;
     }
     try {
-      const kept = this.edited === undefined ? clips.add(this.text, Date.now(), limit ?? 0) : clips.setText(this.edited, this.text);
+      const kept = this.edited === undefined ? clips.add(this.text, Date.now(), limit ?? 0) !== null : clips.setText(this.edited, this.text);
       if (kept) {
         this.editing = false;
       } else {

@@ -477,11 +477,6 @@ struct ToolbarButtons {
   }
 
   private would(over: Over): void {
-    const id = over.on === 'shut' || over.on === 'open' ? `${over.on}:${over.x}` : over.on;
-    if (id === this.overNow) {
-      return;
-    }
-    this.overNow = id;
     const key = this.held;
     const row = this.row();
     let to: BarHeld | null = null;
@@ -491,6 +486,12 @@ struct ToolbarButtons {
       over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
       to = { place: over.on, at: -1 };
     }
+    // the same place again, the finger a little further: the page is laid out as it would be already
+    const id = to === null ? 'none' : `${to.place}:${to.at}`;
+    if (id === this.overNow) {
+      return;
+    }
+    this.overNow = id;
     // let go in the panel it came out of, or ⋯ in its own, it was not moved
     if (to === null) {
       this.drop = new Drop('', null);

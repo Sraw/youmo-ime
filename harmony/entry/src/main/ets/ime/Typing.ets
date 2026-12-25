@@ -709,6 +709,9 @@ export class Typing {
       idle: () => Typing.idle(),
       settings: () => Typing.settings,
       dropTyped: () => Typing.clear(),
+      later: (f: () => void, ms: number) => {
+        Clock.later(f, ms);
+      },
       reopen: () => {
         Typing.close();
         Typing.opened(true);

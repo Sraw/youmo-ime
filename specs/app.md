@@ -2655,6 +2655,10 @@ page writes a request into the app's settings file and the keyboard does it at i
 (`common/Settle.ets`; each side writes its own file alone). Android and iPhone do the same things on the spot, so what the
 user is told and what is kept must come out as there. At a field's start, in this order, each step waiting for the one before:
 an export, a clear, 学习备份's requests, the words' (`Words.ets`), the imports.
+The words' lists asked for with no change to make first are written after the keyboard shows (`listLater`): 20,000 words take some
+frames. They wait again while a word is being typed, and are left for the next field when an export or a clear waits. After a clear, a
+restore or an import they are written at once, those there being of before it. A page looks again every second while shown and
+not answered (`AnswerWatch`).
 
 - 学习备份 (`common/KeptBackups.ets`, `pages/KeptBackups.ets`). A request is *waiting* (its id past the keyboard's `done`), then
   *done* (its result beside `done`), then *said* (its line shown on the page), then gone. The page takes the done ones off its

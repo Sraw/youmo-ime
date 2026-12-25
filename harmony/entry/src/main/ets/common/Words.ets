@@ -358,6 +358,36 @@ export function englishWaiting(rows: EnglishRow[], ops: WordOp[], done: number):
   return out;
 }
 
+// both kept till what they are made of changes: a page's redraws ask for them several times each
+export class EnglishRead {
+  private rows: EnglishRow[] = [];
+  private ops: string | undefined = undefined;
+  private done: number = 0;
+  private listed: EnglishRow[] = [];
+  private from: EnglishRow[] | undefined = undefined;
+  private query: string = '';
+  private hits: EnglishRow[] = [];
+
+  waiting(rows: EnglishRow[], ops: string, done: number): EnglishRow[] {
+    if (rows !== this.rows || ops !== this.ops || done !== this.done) {
+      this.listed = englishWaiting(rows, opsOf(ops), done);
+      this.rows = rows;
+      this.ops = ops;
+      this.done = done;
+    }
+    return this.listed;
+  }
+
+  found(rows: EnglishRow[], query: string): EnglishRow[] {
+    if (rows !== this.from || query !== this.query) {
+      this.hits = englishFound(rows, query);
+      this.from = rows;
+      this.query = query;
+    }
+    return this.hits;
+  }
+}
+
 // the keyboard's engine as the mailbox uses it (libyoumo_ohos.so's Engine)
 export interface WordDoors {
   keeps(): boolean;
@@ -575,4 +605,32 @@ export function wordsAnswerPut(doors: WordDoors, mail: WordMail, now: number, re
     }
   }
   return Promise.all(puts).then(() => {});
+}
+
+// how often what the keyboard wrote is read while it is waited for
+const WAITING_MS = 1000;
+
+/** While its page is shown, [again] every second that [waits]: the keyboard opened on a field of the page answers meanwhile. */
+export class AnswerWatch {
+  private readonly waits: () => boolean;
+  private readonly again: () => void;
+  private timer: number = -1;
+
+  constructor(waits: () => boolean, again: () => void) {
+    this.waits = waits;
+    this.again = again;
+  }
+
+  shown(ms: number = WAITING_MS): void {
+    this.hidden();
+    this.timer = setInterval(() => {
+      if (this.waits()) {
+        this.again();
+      }
+    }, ms);
+  }
+
+  hidden(): void {
+    clearInterval(this.timer);
+  }
 }
