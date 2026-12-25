@@ -7,7 +7,7 @@ import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, UndoOffer } from '../common/ListUndo';
 import {
-  correctsAgain, ENGLISH, EnglishRow, englishDetail, englishFound, englishWaiting, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
+  correctsAgain, ENGLISH, EnglishRow, englishDetail, EnglishRead, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
 } from '../common/Words';
 import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -21,6 +21,7 @@ struct EnglishWordsPage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   private readonly read: ListsRead = new ListsRead();
+  private readonly english: EnglishRead = new EnglishRead();
   @Local query: string = '';
   @Local adding: boolean = false;
   @Local word: string = '';
@@ -110,7 +111,7 @@ struct EnglishWordsPage {
   }
 
   private words(): EnglishRow[] {
-    return englishWaiting(this.read.of(this.s.words).english, opsOf(this.s.wordOps), this.s.wordsDone);
+    return this.english.waiting(this.read.of(this.s.words).english, this.s.wordOps, this.s.wordsDone);
   }
 
   private askForget(words: EnglishRow[]): void {
@@ -144,7 +145,7 @@ struct EnglishWordsPage {
   }
 
   private found(): EnglishRow[] {
-    return englishFound(this.words(), this.query);
+    return this.english.found(this.words(), this.query);
   }
 
   @Builder
@@ -222,27 +223,30 @@ struct EnglishWordsPage {
           EmptyState({ icon: $r('sys.symbol.character'), title: '还没有英文词', hint: '英文里打过的词和你添加的词记在这里' }).id('english-empty')
         }
         List() {
-          ForEach(this.found(), (w: EnglishRow, i: number) => {
-            ListItem() {
-              PickLine({
-                text: w.text, detail: englishDetail(w), textSize: 18, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(w.text)
-              }) {
-                if (correctsAgain(w)) {
-                  Text('恢复自动改').fontSize(14).fontColor(BLUE).onClick(() => this.ask({
-                    id: 0, op: 'restore_english', kind: '', text: w.text, pinyin: '', rows: []
-                  })).id(`english-restore-${i}`)
+          Repeat<EnglishRow>(this.found())
+            .each((r: RepeatItem<EnglishRow>) => {
+              ListItem() {
+                PickLine({
+                  text: r.item.text, detail: englishDetail(r.item), textSize: 18, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(r.item.text)
+                }) {
+                  if (correctsAgain(r.item)) {
+                    Text('恢复自动改').fontSize(14).fontColor(BLUE).onClick(() => this.ask({
+                      id: 0, op: 'restore_english', kind: '', text: r.item.text, pinyin: '', rows: []
+                    })).id(`english-restore-${r.index}`)
+                  }
+                  Text('忘掉').fontSize(14).fontColor(BLUE).onClick(() => this.askForget([r.item])).id(`english-forget-${r.index}`)
                 }
-                Text('忘掉').fontSize(14).fontColor(BLUE).onClick(() => this.askForget([w])).id(`english-forget-${i}`)
               }
-            }
-            .onClick(() => {
-              if (this.picked.size > 0) {
-                this.toggle(w);
-              }
+              .onClick(() => {
+                if (this.picked.size > 0) {
+                  this.toggle(r.item);
+                }
+              })
+              .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(r.item)))
+              .id(`english-${r.index}`)
             })
-            .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(w)))
-            .id(`english-${i}`)
-          }, (w: EnglishRow) => `${w.text}|${w.neverCorrected}|${w.count}`)
+            .key((w: EnglishRow, i: number) => `${i}:${w.text}|${w.neverCorrected}|${w.count}`)
+            .virtualScroll()
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)

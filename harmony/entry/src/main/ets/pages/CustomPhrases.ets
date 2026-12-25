@@ -352,30 +352,33 @@ struct CustomPhrasesPage {
           EmptyState({ icon: $r('sys.symbol.text_and_plus'), title: '还没有自定义短语', hint: '添加一条：打一个缩写，出一段话，比如 dz 出你的地址' }).id('phrases-empty')
         }
         List() {
-          ForEach(this.list, (p: PhraseItem, i: number) => {
-            ListItem() {
-              PickLine({ text: phraseEntry(p), faint: p.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(i) }) {
-                // Android's per-row check box: on or off by the order's sign
-                Toggle({ type: ToggleType.Checkbox, isOn: p.order > 0 })
-                  .accessibilityText(phraseEntry(p))
-                  .onChange((on: boolean) => {
-                    if (on !== p.order > 0) {
-                      this.save(phrasesEdited(this.list, i, phraseSwitched(p, on)));
-                    }
-                  })
-                  .id(`phrase-on-${i}`)
+          Repeat<PhraseItem>(this.list)
+            .each((r: RepeatItem<PhraseItem>) => {
+              ListItem() {
+                PickLine({ text: phraseEntry(r.item), faint: r.item.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(r.index) }) {
+                  // Android's per-row check box: on or off by the order's sign
+                  Toggle({ type: ToggleType.Checkbox, isOn: r.item.order > 0 })
+                    .accessibilityText(phraseEntry(r.item))
+                    .onChange((on: boolean) => {
+                      if (on !== r.item.order > 0) {
+                        this.save(phrasesEdited(this.list, r.index, phraseSwitched(r.item, on)));
+                      }
+                    })
+                    .id(`phrase-on-${r.index}`)
+                }
               }
-            }
-            .onClick(() => {
-              if (this.picked.size > 0) {
-                this.toggle(i);
-              } else {
-                this.edit(i);
-              }
+              .onClick(() => {
+                if (this.picked.size > 0) {
+                  this.toggle(r.index);
+                } else {
+                  this.edit(r.index);
+                }
+              })
+              .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(r.index)))
+              .id(`phrase-${r.index}`)
             })
-            .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(i)))
-            .id(`phrase-${i}`)
-          }, (p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
+            .key((p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
+            .virtualScroll()
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)

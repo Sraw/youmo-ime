@@ -1,7 +1,7 @@
 // 快速输入 as a list (Android's QuickPhraseListWindow): the phrases one to a row in place of the keys, as the clipboard
 // lists its entries; a tap commits one, 返回 gives the keys back for a keyword. Where they are in more than one folder, a
 // row of tabs over them shows one folder's at a time (全部 all of them), as the engine tells them.
-import { QuickRow, rowsAt } from './QuickRows';
+import { QuickRow, rowsAt, rowsUpTo } from './QuickRows';
 import { Shown, Typing } from './Typing';
 import { pressFeel } from './KeyFeedback';
 
@@ -58,7 +58,7 @@ export struct QuickListPanel {
     if (this.shown.candidates.length === 0) {
       this.rows = [];
     } else if (this.folder === undefined) {
-      this.rows = this.rowsFrom(0, this.fetched);
+      this.rows = rowsUpTo(this.fetched, this.rows, (from: number, many: number) => this.rowsFrom(from, many));
     } else {
       this.rows = rowsAt(this.places.slice(0, this.fetched), this.rows,
         (from: number, many: number) => this.rowsFrom(from, many));

@@ -27,3 +27,8 @@ export function rowsAt(places: number[], known: QuickRow[], read: (from: number,
   }
   return places.map((i: number): QuickRow => rows.get(i) ?? { index: i, text: '', hint: '' });
 }
+
+/** The first [many] rows of the whole list: those of [known], the first of them, as they are, the rest by [read]. */
+export function rowsUpTo(many: number, known: QuickRow[], read: (from: number, many: number) => QuickRow[]): QuickRow[] {
+  return known.length >= many ? known.slice(0, many) : known.concat(read(known.length, many - known.length));
+}
