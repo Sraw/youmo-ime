@@ -152,6 +152,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
 - 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
 - 鸿蒙：**关于 → 使用说明** 打开的是这一版的说明。
+- 安卓：语音说到一半点了发送，后面说的接着打进去。以前前面的字最后识别成了别的写法时，后面的要自己点提示才进去。
+- 工具栏的 **隐藏键盘** 改叫 **收起键盘**，和别处一个名字（安卓）。语音时盖层上写「等字出齐，再点这里或麦克风结束」（安卓、鸿蒙）。
+- 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 
 ### Main changes
 
@@ -289,6 +292,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: changing the input method while text that did not go in is offered keeps the offer; the line that the learned words could not be read no longer covers it either.
 - HarmonyOS: the tab, the input method chosen and 确定 on the keyboard's panels are readable in light themes too; a screen reader says which input method is chosen and whether 选择 in text editing is on.
 - HarmonyOS: **关于 → 使用说明** opens the manual of the version installed.
+- Android: when you tap send in the middle of a talk, what you say after it goes on into the field. Before, if the words already sent were written another way in the end, you had to tap a notice to put the rest in.
+- The toolbar's **Hide keyboard** is **收起键盘** in Chinese now, as elsewhere (Android). While you speak, the cover says to wait for all the text, then tap it or the microphone to stop (Android, HarmonyOS).
+- Android: a restore of a backup from 0.7.1 or before names the custom layouts it could not restore.
 
 ---
 
