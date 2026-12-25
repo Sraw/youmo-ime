@@ -5,6 +5,7 @@ import { BAR_ICON, BarIcon, CANDIDATES, CandidateState, cornersOf } from './Cand
 import { css, IconData } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback } from './KeyFeedback';
+import { Clock } from './Touches';
 
 // a held arrow or ⌫ goes on as a held key does
 export const REPEAT_AFTER_MS = 400;
@@ -17,6 +18,8 @@ export class EditingState {
   @Trace selecting: boolean = false;
   // a tap redraws whether text is selected
   @Trace turns: number = 0;
+  // an arrow's or ⌫'s finger acts as it lands
+  private touched: boolean = false;
 
   show(): void {
     this.selecting = false;
@@ -26,6 +29,24 @@ export class EditingState {
   close(): void {
     this.open = false;
     this.selecting = false;
+  }
+
+  /** A finger on an arrow or ⌫ ([down]), or gone from it: after the click this touch makes, if any. */
+  touch(down: boolean): void {
+    if (down) {
+      this.touched = true;
+    } else {
+      Clock.later(() => {
+        this.touched = false;
+      }, 0);
+    }
+  }
+
+  /** [key] clicked: an arrow or ⌫ whose finger acted already does nothing more; a screen reader's double tap has no touch. */
+  click(key: string): void {
+    if (!REPEATS.includes(key) || !this.touched) {
+      act(key);
+    }
   }
 }
 
@@ -151,6 +172,7 @@ export struct TextEditPanel {
         }
         if (e.type === TouchType.Down) {
           this.stop();
+          this.s.touch(true);
           // a held ⌫ looks for a sum once, as it lifts
           Typing.touched(true);
           act(key);
@@ -159,13 +181,10 @@ export struct TextEditPanel {
           }, REPEAT_AFTER_MS);
         } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
           this.stop();
+          this.s.touch(false);
         }
       })
-      .onClick(() => {
-        if (!REPEATS.includes(key)) {
-          act(key);
-        }
-      })
+      .onClick(() => this.s.click(key))
   }
 
   build() {

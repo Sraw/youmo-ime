@@ -88,6 +88,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 开着幽默输入法的设置页、用过实体键盘后换到别的输入法再换回来，候选栏不再一直空着（编码照常显示，中英文都没有候选，要重启应用才好）。只有安卓有这个问题。
 - 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
 - 鸿蒙：用过蓝牙键盘后把它关掉或拔掉，换到别的应用（或回一下桌面）再点输入框，屏幕键盘和光标旁的小窗都不出来。现在光标旁就有键盘图标，点它屏幕键盘就回来；**显示候选窗口** 改成禁用，屏幕键盘直接回来。
+- 鸿蒙：在设置里恢复宠物的默认位置、或恢复备份以后，键盘上的宠物马上到位；悬浮和贴底的键盘各记各的位置。
+- 鸿蒙：开着读屏时，文本编辑里的箭头和 ⌫ 双击有反应了；系统关了动画时，按键动效和宠物也停。
 
 ### Main changes
 
@@ -150,6 +152,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - With the app's settings open, typing on a hardware keyboard, then switching to another input method and back no longer leaves the candidate bar empty until the app restarts. Android only.
 - HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
 - HarmonyOS: with a Bluetooth keyboard put away after use, neither the touch keyboard nor the small window by the cursor came up in a field once another app or the home screen had been open. The keyboard icon is now by the cursor there, and a tap on it brings the touch keyboard back; with the candidate window set to off the touch keyboard comes back by itself.
+- HarmonyOS: the pet moves at once when its place is reset in the settings or a backup is restored, and the floating and the docked keyboard each keep a place of their own.
+- HarmonyOS: with the screen reader on, a double tap on the arrows and ⌫ in text editing works. Key effects and the pet hold still when the system's animations are off.
 
 ---
 

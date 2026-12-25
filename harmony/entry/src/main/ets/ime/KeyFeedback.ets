@@ -213,6 +213,7 @@ export class KeyFeedback {
   // the system's switches, read with the settings at each field
   private static systemHaptic: boolean = false;
   private static systemSound: boolean = false;
+  private static animationsOff: boolean = false;
   private static fromTheme: boolean = true;
   private static percent: number = 0;
   // 振动强度's level, from FxSettings.buzz's stored lengths and amplitudes: 0 系统默认 .. 3 强
@@ -232,6 +233,11 @@ export class KeyFeedback {
     return sound ? KeyFeedback.systemSound : KeyFeedback.systemHaptic;
   }
 
+  /** The system's animations off (动画时长缩放 0), as read with the settings. */
+  static systemStill(): boolean {
+    return KeyFeedback.animationsOff;
+  }
+
   static setContext(context: common.Context): void {
     KeyFeedback.context = context;
   }
@@ -244,6 +250,7 @@ export class KeyFeedback {
     if (context !== undefined) {
       KeyFeedback.systemHaptic = KeyFeedback.system(context, settings.sound.HAPTIC_FEEDBACK_STATUS, '1') !== '0';
       KeyFeedback.systemSound = KeyFeedback.system(context, settings.sound.SOUND_EFFECTS_STATUS, '0') === '1';
+      KeyFeedback.animationsOff = KeyFeedback.system(context, settings.display.ANIMATOR_DURATION_SCALE, '1') === '0';
     }
   }
 

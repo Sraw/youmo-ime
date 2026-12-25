@@ -116,5 +116,83 @@ export default function panelHarnessTest() {
         expect(HARDWARE.fixed()).assertTrue();
         h.close();
       }));
+    it('theGripLetGoBeforeTheKeyboardFloatsLeavesNoDrag', 0,
+      async () => harnessCase('PanelHarness/theGripLetGoBeforeTheKeyboardFloatsLeavesNoDrag', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        await STYLE.settle(asPanel(new FakePanel()));
+        STYLE.detach(100, 600, true);
+        STYLE.dragEnd(true);
+        await h.until(() => STYLE.floating && STYLE.frameWidth > 0, READY_MS);
+        const moving = STYLE.moving;
+        STYLE.dragEnd(false);
+        h.close();
+        expect(moving).assertFalse();
+      }));
+    // @Uat("MN-36")
+    it('aPetsPlaceIsReadAgainAndFloatingKeepsItsOwn', 0,
+      async () => harnessCase('PanelHarness/aPetsPlaceIsReadAgainAndFloatingKeepsItsOwn', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        await STYLE.settle(asPanel(new FakePanel()));
+        const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
+        const dir = `${context.filesDir}/harness`;
+        const f = fileIo.openSync(`${dir}/idle.png`, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+        fileIo.writeSync(f.fd, new util.Base64Helper().decodeSync(SQUARE).buffer);
+        fileIo.closeSync(f);
+        const pet = '<pet place="above"><state name="idle" sheet="idle.png" frames="1" columns="1" fps="1"/></pet></theme>';
+        const theme = new SceneTheme(textOf(context.resourceManager, 'scene/pixel.xml').replace('</theme>', pet), false, {}, {}, dir);
+        const floating = STYLE.floating;
+        afterCase(() => {
+          STYLE.floating = floating;
+          PET.show(false);
+        });
+        STYLE.floating = false;
+        PET.show(true);
+        PET.sized(1080, 1200, () => 0);
+        PET.use(theme, 'harness-pet', false);
+        await h.until(() => PET.on, READY_MS);
+        const own = PET.left;
+        const put = async (spots: string): Promise<number> => {
+          await h.put(PET_SPOTS, spots);
+          h.switchField(new FakeField());
+          PET.refresh();
+          return PET.left;
+        };
+        const dragged = await put(petSpotSet('', false, false, { x: 0, y: 0 }));
+        STYLE.floating = true;
+        PET.place();
+        const afloat = PET.left;
+        STYLE.floating = false;
+        PET.place();
+        const docked = PET.left;
+        const forgotten = await put('');
+        h.close();
+        expect(dragged !== own).assertTrue();
+        expect(afloat).assertEqual(own);
+        expect(docked).assertEqual(dragged);
+        expect(forgotten).assertEqual(own);
+      }));
+    it('anArrowClickedWithNoTouchMovesTheCursor', 0,
+      async () => harnessCase('PanelHarness/anArrowClickedWithNoTouchMovesTheCursor', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const did = (): number => field.calls.length;
+        const before = did();
+        // a screen reader's double tap
+        EDITING.click('left');
+        const read = did();
+        // a finger's: its touch did it already, the click after does nothing
+        EDITING.touch(true);
+        EDITING.click('left');
+        EDITING.touch(false);
+        EDITING.click('left');
+        const touched = did();
+        h.settle();
+        EDITING.click('left');
+        const after = did();
+        h.close();
+        expect(read > before).assertTrue();
+        expect(touched).assertEqual(read);
+        expect(after > touched).assertTrue();
+      }));
   });
 }
