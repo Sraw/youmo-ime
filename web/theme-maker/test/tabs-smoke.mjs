@@ -250,7 +250,7 @@ async function main() {
     await wait(500);
     // past the size a keyboard's file may have, no draft is written: asked as well
     await a.tab(LAYOUT);
-    await a.edit('</keyboard>', '<!-- ' + 'x'.repeat(70000) + ' --></keyboard>');
+    await a.edit('</keyboard>', '<!-- ' + 'x'.repeat(140000) + ' --></keyboard>');
     await a.press('#pages [data-page=theme]');
     await a.until(`document.getElementById('leave-panel').open`, 'the question for a keyboard too big');
     check(true, 'a keyboard too big for a draft: asked');
