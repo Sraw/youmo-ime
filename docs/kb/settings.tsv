@@ -367,6 +367,25 @@ COMMAND	cmd:switch_input_method	切输入法		按键 › 按键字符和快捷�
 COMMAND	cmd:choose_input_method	选输入法		按键 › 按键字符和快捷键	地球|切换输入法|语言
 COMMAND	cmd:hide_keyboard	收起键盘		按键 › 按键字符和快捷键	
 COMMAND	cmd:toolbar	展开/收起工具栏		按键 › 按键字符和快捷键	
+COMMAND	cmd:candidate_2	选第二个候选		按键 › 按键字符和快捷键	
+COMMAND	cmd:candidate_3	选第三个候选		按键 › 按键字符和快捷键	
+COMMAND	cmd:new_line	换行		按键 › 按键字符和快捷键	
+COMMAND	cmd:delete_word	删除前一个词		按键 › 按键字符和快捷键	
+COMMAND	cmd:kaomoji	颜文字		按键 › 按键字符和快捷键	
+COMMAND	cmd:clipboard_favorites	剪贴板收藏		按键 › 按键字符和快捷键	
+COMMAND	cmd:switch_language	中英切换		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_pinyin	切到拼音		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_shuangpin	切到双拼		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_wubi	切到五笔		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_cangjie	切到仓颉		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_ziranma	切到自然码		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_erbi	切到二笔		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_wubi_pinyin	切到五笔拼音		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_stroke	切到笔画		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_english	切到英文		按键 › 按键字符和快捷键	
+COMMAND	cmd:one_handed	单手模式		按键 › 按键字符和快捷键	
+COMMAND	cmd:key_sound	按键音		按键 › 按键字符和快捷键	
+COMMAND	cmd:vibration	振动		按键 › 按键字符和快捷键	
 COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符和快捷键	笔画筛选|笔顺|横竖撇点折
 PAGE	page:ToolbarButtons	工具栏按钮	直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来	按键	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮
 SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	

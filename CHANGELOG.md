@@ -18,6 +18,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **滑动、长按能当成点别的键**：**按键字符和快捷键** 里多了 **按键**，挑一个字母或 `;` `'` `*` `/`：X 上滑设成「按键 z」，五笔里就能用它打拼音反查。安卓、鸿蒙、iPhone 都有。
 - **重复上屏**：给一个键的滑动（或滚动列、两指手势、宠物）设上它，就把上一次打的词、句子、符号、表情或粘贴的内容再打一遍。密码框、无痕框里打的不记，键盘收起就忘。安卓、鸿蒙、iPhone 都有。
 - **光标左移、右移、上移、下移** 也能设成滑动，滑一次移一格。iPhone 只有左移、右移。
+- **又多了一批命令**：**第 2 / 第 3 个候选**、**中英切换**、**切到指定的输入法**（拼音、双拼、五笔……）、**换行**（从不发送）、**删除前一个词**、**颜文字**、**剪贴板收藏**、**单手模式**、**按键音**、**振动**，都能设在键的滑动、滚动列、两指手势、宠物上（[说明](docs/keyboard.md)）。安卓、鸿蒙、iPhone 都有。
+- **鸿蒙：工具栏的按键音、振动按钮能用了**：以前点了没反应，设置没有改掉。
 
 ### 小改动
 
@@ -95,6 +97,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **A swipe or a long press can be another key's tap**: **Key** in **Key characters and shortcuts** takes a letter or `;` `'` `*` `/`. X swiped up as **Key** z looks a word up by pinyin in 五笔.
 - **Repeat the last text** types what last went in again: a word, a sentence, a symbol, an emoji or a paste. Nothing from a password or private field is kept, and it is forgotten as the keyboard is put away.
 - **The cursor one step left, right, up or down** can be a swipe too (left and right alone on iPhone).
+- **More commands** for a key's swipe, a scroll list, two fingers or the pet: the **2nd / 3rd candidate**, **Chinese/English**, **switch to a named input method**, **new line** (never a send), **delete the word before**, **kaomoji**, **clipboard favourites**, **one-handed mode**, **key sound** and **key vibration**. On Android, HarmonyOS and iPhone.
+- **HarmonyOS: the toolbar's key sound and vibration buttons work**: a tap did nothing before, the setting never written.
 
 ### Smaller changes
 

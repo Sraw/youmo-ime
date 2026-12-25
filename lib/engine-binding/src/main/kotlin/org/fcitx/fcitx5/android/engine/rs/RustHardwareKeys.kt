@@ -44,6 +44,12 @@ class RustHardwareKeys(private val port: HardwareKeys.Port) {
         activate(to, from, action)
     }
 
+    fun switchLanguage(nowhere: (String) -> Unit) = port.post {
+        val from = current
+        val to = if (handle == NOT_LOADED) null else switching(handle, TOGGLE, null, from, enabled().toTypedArray())
+        if (to == null) nowhere(from) else activate(to, from, Action.TOGGLE)
+    }
+
     private suspend fun Host.see(changed: String? = null) {
         if (handle != NOT_LOADED) switching(handle, SEE, changed, current, enabled().toTypedArray())
     }

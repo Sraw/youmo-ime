@@ -242,9 +242,18 @@ final class ClipboardPanel: UIView {
         reload()
     }
 
+    // 收藏 asked for by its command: a copy read as the panel opens does not turn it to 最近
+    private var favoritesAsked = false
+
+    /// The 剪贴板收藏 command's.
+    func showFavorites() {
+        favoritesAsked = true
+        choose(favorites: true)
+    }
+
     /// The copy just made is wanted under the finger.
     private func copied() {
-        guard search == nil, split == nil, sheet == nil else {
+        guard search == nil, split == nil, sheet == nil, !favoritesAsked else {
             load()
             // the cards shown are the list's: a tap after the sheet is on the one it shows
             list?.reloadData()

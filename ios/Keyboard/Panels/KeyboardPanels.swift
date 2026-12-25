@@ -139,8 +139,17 @@ final class KeyboardPanels {
         switch name {
         case "quick_input": host.quickInput()
         case "clipboard": showClipboard()
+        case "clipboard_favorites":
+            showClipboard()
+            clipboard?.showFavorites()
         default: break
         }
+    }
+
+    /// The 颜文字 command: as 表情, on its own page.
+    func openKaomoji() {
+        closeMore()
+        keys.board = "Emoticon"
     }
 
     private func showClipboard() {
@@ -401,7 +410,7 @@ final class KeyboardPanels {
                     if flipped != nil { ReadOnlySettings.alsoChanged() }
                 }
             }
-        case "clipboard", "quick_input":
+        case "clipboard", "clipboard_favorites", "quick_input":
             closeMore()
             turn.run { [weak self] in self?.open(key) }
         case Toolbar.more: if more == nil { showMore() } else { closeMore() }

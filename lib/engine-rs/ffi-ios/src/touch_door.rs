@@ -50,7 +50,7 @@ mod tests;
 
 /// What a swipe does here: a document proxy selects nothing and reaches no undo, and knows of no lines; handwriting and a floating
 /// keyboard are not here.
-pub const DONE: [KeyCommand; 38] = [
+pub const DONE: [KeyCommand; 57] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -89,6 +89,25 @@ pub const DONE: [KeyCommand; 38] = [
     KeyCommand::Tone3,
     KeyCommand::Tone4,
     KeyCommand::Toolbar,
+    KeyCommand::Candidate2,
+    KeyCommand::Candidate3,
+    KeyCommand::NewLine,
+    KeyCommand::DeleteWord,
+    KeyCommand::Kaomoji,
+    KeyCommand::ClipboardFavorites,
+    KeyCommand::SwitchLanguage,
+    KeyCommand::ImPinyin,
+    KeyCommand::ImShuangpin,
+    KeyCommand::ImWubi,
+    KeyCommand::ImCangjie,
+    KeyCommand::ImZiranma,
+    KeyCommand::ImErbi,
+    KeyCommand::ImWubiPinyin,
+    KeyCommand::ImStroke,
+    KeyCommand::ImEnglish,
+    KeyCommand::OneHanded,
+    KeyCommand::KeySound,
+    KeyCommand::KeyVibration,
 ];
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {

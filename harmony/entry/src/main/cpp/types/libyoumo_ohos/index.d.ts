@@ -545,6 +545,8 @@ export class Editing {
   deletingReads(): boolean;
   /** Backspace is about to delete in the field. */
   deleting(before: string | null, after: string | null): void;
+  /** 删除前一个词: the last units (Engine.wordBefore's) of before go, kept for 恢复. */
+  deleteWord(units: number, before: string | null, after: string | null): FieldEdit[];
   /** The keyboard itself moves the cursor, left or up negative. */
   sliding(way: number): void;
   /** The last moved was that slide, told: what is typed since stays. */
@@ -723,6 +725,10 @@ export class InputMethods {
   choose(name: string): void;
   /** 🌐 at nowMs, quick the setting: after a pause back to the one used before, pressed again soon the next; false with no other. */
   switchQuick(nowMs: number, quick: boolean): boolean;
+  /** 中英切换; false with nothing to go to. */
+  switchLanguage(): boolean;
+  /** The command [name]'s switch to an input method: whether it is in the user's list; null for another command. */
+  switchNamed(name: string): boolean | null;
   /** Where 🌐 would go now, nothing changed. */
   quickTarget(nowMs: number, quick: boolean): string | null;
   /** The one in use before the current, kept across restarts. */
@@ -931,6 +937,8 @@ export class Engine {
   forgetHighlighted(learning: boolean): MenuDone | null;
   /** 切词 of a clip: its first most units, at the model's words. */
   clipPieces(text: string, most: number): ClipPieces;
+  /** 删除前一个词: how many units of [before] go. */
+  wordBefore(before: string): number;
   /** A search over clips, by the engine's readings. */
   clipSearch(): ClipSearch;
   /** Closes the engine, waiting up to timeoutMs for its writes; false if they outlast it. */
@@ -2354,6 +2362,10 @@ export class ClipSearch {
 
 /** With no engine: 汉字 one by one. */
 export function plainClipPieces(text: string, most: number): ClipPieces;
+/** [Engine.wordBefore] with no engine: a 汉字 at a time. */
+export function plainWordBefore(before: string): number;
+/** The candidate the command [name] picks of what is typed, and not of English's words; null: none. */
+export function commandPicks(name: string, typing: boolean, english: boolean): number | null;
 /** With no engine: by letters, no pinyin. */
 export function plainClipSearch(): ClipSearch;
 /** A clip's long-press menu by Android's names ('Favorite', 'MoveFirst', …). */

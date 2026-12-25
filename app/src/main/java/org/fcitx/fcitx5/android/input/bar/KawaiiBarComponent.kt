@@ -552,7 +552,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation -> { _ -> statusEntry(button)?.let(panelActions::activate) }
         ToolbarButton.Floating -> { _ -> panelActions.toggleFloating() }
         // resized where it is, not taken back to its letters
-        ToolbarButton.OneHanded -> { _ -> panelActions.toggleOneHanded(fromBar = true) }
+        // the bar has no button floating, a key's command may still be run
+        ToolbarButton.OneHanded -> { _ -> if (panelActions.oneHandedOffered) panelActions.toggleOneHanded(fromBar = true) else service.say(R.string.one_handed_not_floating) }
         ToolbarButton.Habits -> { _ -> panelActions.toggleHabits() }
         ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(v) }
         ToolbarButton.Theme -> { _ -> panelActions.themes() }

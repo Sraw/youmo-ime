@@ -10,15 +10,18 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
@@ -35,6 +38,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustDoubleSpace
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustSwipeSelection
+import org.fcitx.fcitx5.android.engine.rs.RustWordBefore
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.BoardLog
@@ -177,6 +181,40 @@ class CommonKeyActionListener :
             service.lifecycleScope.launch { service.showDialog(AddMoreInputMethodsPrompt.build(context)) }
         } else {
             nextInputMethod()
+        }
+    }
+
+    // as 🌐: what is typed left to the host's switch
+    private fun switchTo(im: String) {
+        service.postFcitxJob {
+            if (service.switchable(enabledIme()).none { it.uniqueName == im }) {
+                ContextCompat.getMainExecutor(context).execute {
+                    service.say(context.getString(R.string.input_method_not_added, InputMethodNames.of(context, im, im)))
+                }
+            } else if (inputMethodEntryCached.uniqueName != im) {
+                switchIme(im)
+            }
+        }
+        keyboardWindow.lettersForSwitch()
+    }
+
+    // what is typed goes as at ⌫'s swipe, the field untouched; the keys after it wait for the word to be gone
+    private fun deleteWord(source: KeyActionListener.Source) {
+        val field = service.startedField
+        service.postFcitxJob {
+            if (composingCached) {
+                reset(drop = true)
+                return@postFcitxJob
+            }
+            val before = withContext(Dispatchers.Main) { service.textForWord() }
+            val words = before?.let(RustWordBefore::asks)?.let { wordBoundaries(listOf(it)) }.orEmpty()
+            withContext(Dispatchers.Main) {
+                when {
+                    service.startedField !== field -> {}
+                    before != null -> service.deleteBefore(RustWordBefore.units(before, words))
+                    else -> listener.onKeyAction(SymAction(KeySym(FcitxKeyMapping.FcitxKey_BackSpace), KeyStates.Virtual), source)
+                }
+            }
         }
     }
 
@@ -468,8 +506,19 @@ class CommonKeyActionListener :
                     // as ⋯: what is typed stays. A turn later: two fingers are still on the keys it takes away
                     KeyCommand.Panel -> ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
                     KeyCommand.Singles -> flipSingles(source)
+                    // on the host's thread, after the keys before it: predictions and English's words are not picked by place
+                    KeyCommand.Candidate2, KeyCommand.Candidate3 -> service.postFcitxJob {
+                        if (composingCached && inputMethodEntryCached.uniqueName != InputMethodCatalog.ENGLISH) command.candidate?.let { select(it) }
+                    }
+                    KeyCommand.DeleteWord -> deleteWord(source)
+                    KeyCommand.SwitchLanguage -> {
+                        service.switchLanguage()
+                        keyboardWindow.lettersForSwitch()
+                    }
+                    // what is typed stays: a new line puts it in itself
+                    KeyCommand.NewLine, KeyCommand.KeySound, KeyCommand.KeyVibration -> shortcutRunner.run(action.shortcut)
                     // the engine's stroke or tone key whatever 在键上划 is; it does nothing with nothing typed
-                    else -> when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
+                    else -> if (command?.method != null) switchTo(command.method!!) else when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
                         null -> afterPendingInput {
                             ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
                         }

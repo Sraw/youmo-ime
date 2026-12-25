@@ -605,6 +605,35 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    /// The second or third of what is typed, as it is on the bar.
+    func pickPlace(_ name: String) {
+        guard let at = commandPicks(name: name, typing: typing, english: english && !inTempMode).map(Int.init),
+              at < bar.shown.candidates.count else { return }
+        pick(at, bar.shown.candidates[at])
+    }
+
+    /// 中英切换; with nothing to go to, that is said.
+    func switchLanguage() {
+        let wasEnglish = Typing.shared.english
+        if !switchMethod({ Typing.shared.switchLanguage() }) {
+            notices.say(wasEnglish ? "没有添加中文输入法，不能切换" : "没有添加英文，不能切换")
+        }
+    }
+
+    /// A command's switch to the input method it names (`im_wubi`); one not in the user's list is said.
+    func switchNamed(_ command: String) {
+        var added: Bool? = true
+        switchMethod {
+            let was = Typing.shared.im
+            added = Typing.shared.switchNamed(command)
+            return added == true && Typing.shared.im != was
+        }
+        if added == false {
+            let name = (CommandNames.all[command] ?? command).replacingOccurrences(of: "切到", with: "")
+            notices.say("还没添加\(name)，在设置的「输入法」里添加")
+        }
+    }
+
     /// What is typed goes in as its first candidate, English's word as it is, and the bar is emptied.
     private func finish() {
         hidePicker()

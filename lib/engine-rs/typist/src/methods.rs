@@ -1,5 +1,6 @@
 //! The user's input methods and the one typed with, by the Android host's own rules (`InputContexts`, one context):
 //! what 🌐, the picker and a changed list in the settings do. Apart from [Typist](crate::typist::Typist), as it outlives an engine.
+use youmo_board::hardware_keys;
 use youmo_board::quick_switch::QuickSwitch;
 use youmo_engine::runtime::im;
 use youmo_host::host_core::HostSetup;
@@ -13,6 +14,18 @@ pub struct InputMethods {
     listed: Vec<String>,
     available: Vec<String>,
     quick: QuickSwitch,
+    /// 中英切换's way back from English.
+    chinese: Option<String>,
+}
+
+/// What a named switch came to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Named {
+    Gone,
+    /// Typed with already.
+    Here,
+    /// Not in the user's list, or of a pack not there: to be said.
+    NotAdded,
 }
 
 impl Default for InputMethods {
@@ -22,7 +35,7 @@ impl Default for InputMethods {
         let mut contexts = InputContexts::new(ImGroup::of("", listed.clone(), im::ENGLISH), 1);
         contexts.activate(CONTEXT);
         let quick = QuickSwitch::restored(None);
-        let mut m = InputMethods { contexts, listed, available: HostSetup::available(), quick };
+        let mut m = InputMethods { contexts, listed, available: HostSetup::available(), quick, chinese: None };
         m.seen();
         m
     }
@@ -65,6 +78,9 @@ impl InputMethods {
     fn seen(&mut self) {
         let now = self.current();
         self.quick.changed(&now);
+        if now != im::ENGLISH {
+            self.chinese = Some(now);
+        }
     }
 
     /// The one in use before the current, for the platform to keep across restarts.
@@ -100,6 +116,29 @@ impl InputMethods {
         moved
     }
 
+    /// 中英切换. False with nothing to go to: English, or every Chinese one, not in the list.
+    pub fn switch_language(&mut self) -> bool {
+        // after a restart in English, the one used before it
+        let last = self.chinese.as_deref().or(self.quick.previous.as_deref());
+        let Some(to) = hardware_keys::toggle(&self.current(), self.enabled(), last).map(str::to_owned) else {
+            return false;
+        };
+        self.choose(&to);
+        true
+    }
+
+    /// A command's switch to `name` ([method](youmo_board::shortcut::KeyCommand::method)).
+    pub fn switch_named(&mut self, name: &str) -> Named {
+        if !self.enabled().iter().any(|m| m == name) {
+            return Named::NotAdded;
+        }
+        if self.current() == name {
+            return Named::Here;
+        }
+        self.choose(name);
+        Named::Gone
+    }
+
     /// The picker's.
     pub fn choose(&mut self, name: &str) {
         self.contexts.set_current_input_method(Some(CONTEXT), name, true, &mut Vec::new());
@@ -113,6 +152,46 @@ mod tests {
 
     fn v(s: &[&str]) -> Vec<String> {
         s.iter().map(|s| s.to_string()).collect()
+    }
+
+    // @Uat("KB-510")
+    #[test]
+    fn a_command_goes_to_each_input_method_there_is() {
+        let commands = youmo_board::shortcut::KeyCommand::ALL;
+        let named: Vec<&str> = commands.iter().filter_map(|c| c.0.method()).collect();
+        assert_eq!(named, HostSetup::available());
+        let mut m = InputMethods::default();
+        assert_eq!(m.switch_named(im::WUBI), Named::NotAdded);
+        assert_eq!(m.current(), im::PINYIN);
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        assert_eq!((m.switch_named(im::WUBI), m.switch_named(im::WUBI)), (Named::Gone, Named::Here));
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH]));
+        assert_eq!(m.switch_named(im::WUBI), Named::NotAdded, "taken off the list since");
+    }
+
+    // @Uat("KB-509")
+    #[test]
+    fn chinese_and_english_switch_back_to_the_chinese_one_left() {
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        m.choose(im::WUBI);
+        assert!(m.switch_language());
+        assert_eq!(m.current(), im::ENGLISH);
+        assert!(m.switch_language());
+        assert_eq!(m.current(), im::WUBI);
+        m.set_listed(v(&[im::PINYIN, im::WUBI]));
+        assert!(!m.switch_language(), "no English");
+        assert_eq!(m.current(), im::WUBI);
+        // opened again in English
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::ENGLISH, im::PINYIN, im::WUBI]));
+        m.choose(im::ENGLISH);
+        m.chinese = None;
+        m.restore_previous(Some(im::WUBI.into()));
+        assert!(m.switch_language());
+        assert_eq!(m.current(), im::WUBI);
+        m.set_listed(v(&[im::ENGLISH]));
+        assert!(!m.switch_language(), "no Chinese");
     }
 
     #[test]

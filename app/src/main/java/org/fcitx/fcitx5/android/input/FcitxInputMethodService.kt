@@ -38,6 +38,7 @@ import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.ContextCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
@@ -97,6 +98,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustResizeKept
 import org.fcitx.fcitx5.android.engine.rs.RustStickyNumbers
 import org.fcitx.fcitx5.android.engine.rs.RustTakenKey
 import org.fcitx.fcitx5.android.engine.rs.RustVoiceAsk
+import org.fcitx.fcitx5.android.engine.rs.RustWordBefore
 import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
 import org.fcitx.fcitx5.android.host.InputMethodEntries
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
@@ -253,6 +255,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         quickSwitch = { quickSwitch },
         switchable = ::switchable,
     )
+
+    /** 中英切换, with the hardware Shift's own memory of the Chinese one left. */
+    fun switchLanguage() = hardwareKeyboard.switchLanguage { from ->
+        val said = if (from == InputMethodCatalog.ENGLISH) R.string.no_chinese_added else R.string.no_english_added
+        ContextCompat.getMainExecutor(this).execute { say(said) }
+    }
 
     // true from onStartInputView to onFinishInputView: a touch keyboard brought back meanwhile is started here
     private var inputViewStarted = false
@@ -1540,6 +1548,19 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         fieldEditor.quietly { editingSession.deleteSelection() }
         tellContext(selected = false)
+    }
+
+    /** What 删除前一个词 reads; null where ⌫ is pressed instead: a selection, a password, a terminal, an editor that tells no text. */
+    fun textForWord(): String? {
+        if (selection.latest.isNotEmpty() || inPasswordField || currentInputEditorInfo?.isClassNull() != false) return null
+        return currentInputConnection?.getTextBeforeCursor(RustWordBefore.READ, 0)?.toString()
+    }
+
+    /** As ⌫'s swipe: selected, then deleted, for 恢复 to put back. */
+    fun deleteBefore(units: Int) {
+        if (units <= 0) return
+        applySelectionOffset(-units)
+        deleteSelection()
     }
 
     fun sendCombinationKeyEvents(

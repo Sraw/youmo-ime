@@ -171,3 +171,20 @@ fn a_letters_keyboards_keys_offer_it_the_users_layouts_too() {
     // an app's name is the app's key on any tab
     assert!(offers_press("full/x", k17) && offers_press("fn/enter", k17) && !offers_press("t9/2", wubi3));
 }
+
+/// 0.8.0 reading a 0.8.1 backup: every command of 0.8.1 is one it does not know, kept, doing nothing and none of its own.
+// @Uat("KB-515")
+#[test]
+fn a_command_not_known_does_nothing_and_goes_back_whole() {
+    let new = ["candidate_2", "new_line", "delete_word", "switch_language", "im_wubi", "one_handed", "key_sound"];
+    for key in new {
+        assert_eq!(KeyCommand::of_key(key).map(KeyCommand::key), Some(key));
+        // as that version sees it: a name it has not
+        let stored = format!("@1\tfirst-up\nfull/q.up\tx_{key}");
+        assert_eq!(KeyCommand::of_key(&format!("x_{key}")), None);
+        let mut there = SwipeSlots::parse(&stored);
+        assert!(!matches!(there.resolve("full/q", true), SwipeSlot::Command { .. }), "{key}");
+        there.set("full/w", true, SwipeSlot::Empty);
+        assert!(there.serialize().contains(&format!("full/q.up\tx_{key}")), "{key}");
+    }
+}

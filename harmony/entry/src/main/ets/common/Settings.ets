@@ -501,8 +501,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // [app]: the app's file, [ime]: the keyboard's
   static from(app: Getter, ime: Getter): Settings {
     const s = new Settings();
+    // the bar's buttons and the commands flip both too
     const mode = (key: string): string => {
-      const v = app(key, FOLLOWING_SYSTEM);
+      const v = chosen(app, ime)(key, FOLLOWING_SYSTEM);
       return v === ENABLED || v === DISABLED ? v : FOLLOWING_SYSTEM;
     };
     const text = (get: Getter, key: string): string => {

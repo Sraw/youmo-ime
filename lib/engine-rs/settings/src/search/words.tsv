@@ -366,6 +366,7 @@ my_words_learned	自动学到的词	Words learned as you type
 my_words_no_predict	不再联想的搭配	Suggestions turned off
 my_words_pinned	固定的词	Pinned words
 my_words_table_blocked	码表里按码屏蔽的	Blocked under a table code
+one_handed	单手模式	One-handed mode
 open_source_licenses	开源软件许可	Open source licenses
 pack_text	文字包	Text pack
 pet_above	宠物可以站到键盘上面	Let the pet stand on the keyboard
@@ -415,21 +416,36 @@ shared_input	通用输入	Shared typing
 shared_section_all	所有输入法	Every input method
 shared_section_chinese	中文输入法	Chinese input methods
 shared_section_pinyin	拼音（全拼、双拼、九键）	Pinyin (full, shuangpin, 9 keys)
+shortcut_candidate_2	选第二个候选	Pick the second candidate
+shortcut_candidate_3	选第三个候选	Pick the third candidate
 shortcut_choose_input_method	选输入法	Choose input method
 shortcut_choose_keyboard	切键盘	Choose keyboard
 shortcut_clear	清除	Clear
 shortcut_clipboard	剪贴板	Clipboard
+shortcut_clipboard_favorites	剪贴板收藏	Clipboard favorites
 shortcut_copy	复制	Copy
 shortcut_cursor_down	光标下移	Cursor down
 shortcut_cursor_left	光标左移	Cursor left
 shortcut_cursor_right	光标右移	Cursor right
 shortcut_cursor_up	光标上移	Cursor up
 shortcut_cut	剪切	Cut
+shortcut_delete_word	删除前一个词	Delete the word before
 shortcut_edit_menu	编辑菜单	Edit menu
 shortcut_emoji	表情	Emoji
 shortcut_field_end	光标到结尾	To the end
 shortcut_field_start	光标到开头	To the start
 shortcut_hide_keyboard	收起键盘	Hide keyboard
+shortcut_im_cangjie	切到仓颉	Switch to Cangjie
+shortcut_im_english	切到英文	Switch to English
+shortcut_im_erbi	切到二笔	Switch to Erbi
+shortcut_im_pinyin	切到拼音	Switch to Pinyin
+shortcut_im_shuangpin	切到双拼	Switch to Shuangpin
+shortcut_im_stroke	切到笔画	Switch to Stroke
+shortcut_im_wubi	切到五笔	Switch to Wubi
+shortcut_im_wubi_pinyin	切到五笔拼音	Switch to Wubi + Pinyin
+shortcut_im_ziranma	切到自然码	Switch to Ziranma
+shortcut_kaomoji	颜文字	Kaomoji
+shortcut_new_line	换行	New line
 shortcut_panel	打开 ⋯ 面板	Open the ⋯ panel
 shortcut_paste	粘贴	Paste
 shortcut_redo	重做	Redo
@@ -440,6 +456,7 @@ shortcut_select_to_end	选中至文尾	Select to end
 shortcut_select_to_start	选中至文首	Select to start
 shortcut_swipe_select	滑选	Swipe to select
 shortcut_switch_input_method	切输入法	Switch input method
+shortcut_switch_language	中英切换	Switch Chinese/English
 shortcut_symbols	符号面板	Symbol panel
 shortcut_toolbar	展开/收起工具栏	Open or fold the toolbar
 shortcut_trad_simp	切简繁	Traditional / Simplified
@@ -509,8 +526,10 @@ toolbar_even_spacing_summary	平时栏上的按钮排满一行，间隔一样宽
 toolbar_expand_button	显示展开按钮	Show the expand button
 toolbar_fills_code_row	工具栏占满编码行	Toolbar fills the code row
 toolbar_fills_code_row_summary	不打字时，工具栏用上编码行空着的地方，图标上下居中	While you are not typing, the toolbar uses the code row's empty space too, its icons centred
+toolbar_key_sound	按键音	Key sound
 toolbar_punctuation	中英文标点	Chinese / English punctuation
 toolbar_reset	恢复默认	Reset to default
+toolbar_vibration	振动	Vibration
 two_finger_down	两指下滑	Two fingers down
 two_finger_gestures	两指手势	Two-finger gestures
 two_finger_left	两指左滑	Two fingers left

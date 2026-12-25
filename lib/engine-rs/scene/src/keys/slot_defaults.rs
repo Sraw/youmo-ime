@@ -57,6 +57,7 @@ pub fn icon(command: &str) -> String {
         "edit_menu" => "cursor-move".into(),
         "switch_input_method" => "language".into(),
         "panel" => "more".into(),
+        _ if command.starts_with("im_") => "switch-to-method".into(),
         _ => command.replace('_', "-"),
     }
 }

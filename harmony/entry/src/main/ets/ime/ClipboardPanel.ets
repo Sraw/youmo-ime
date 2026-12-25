@@ -168,12 +168,23 @@ class ClipboardState {
     this.chosen = 0;
     this.offered = 0;
     this.told = undefined;
+    if (this.favoritesNext) {
+      this.favoritesNext = false;
+      this.favorites = true;
+    }
     this.load();
     const next = this.splitNext;
     this.splitNext = undefined;
     if (next !== undefined) {
       this.splitText(next.text, next.id);
     }
+  }
+
+  private favoritesNext: boolean = false;
+
+  /** 收藏 once the panel opens. */
+  favoritesOnOpen(): void {
+    this.favoritesNext = true;
   }
 
   /** 切词 of [text] once the panel opens; [id] its clip in 最近, if kept. */
@@ -490,6 +501,16 @@ function clipsRead(): boolean {
 /** 切词 of the bar's clip: the clipboard opens on it. */
 export function splitClip(text: string, id: number | undefined): void {
   CLIPBOARD.splitOnOpen(text, id);
+  Typing.openClipboard();
+}
+
+/** The 剪贴板收藏 command: the clipboard opens on 收藏, or turns to it. */
+export function openFavorites(): void {
+  if (Typing.shown.clipboard) {
+    CLIPBOARD.show(true);
+    return;
+  }
+  CLIPBOARD.favoritesOnOpen();
   Typing.openClipboard();
 }
 

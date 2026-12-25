@@ -143,6 +143,27 @@ impl Editing {
         self.cleared.deleting(FIELD, self.selected().is_some(), |_, _| sides.before.is_some().then_some(read));
     }
 
+    /// 删除前一个词: the last `units` before the cursor go at once, for 恢复 as that many ⌫. Not by selecting them: a
+    /// field that has not told a selection yet would keep it.
+    pub fn delete_word(&mut self, units: usize, sides: Sides) -> Vec<FieldEdit> {
+        let before = sides.before.unwrap_or_default();
+        let mut left = units;
+        let presses = before.chars().rev().take_while(|c| {
+            let goes = left > 0;
+            left = left.saturating_sub(c.len_utf16());
+            goes
+        });
+        let presses = presses.count();
+        for _ in 0..presses {
+            self.deleting(sides);
+        }
+        self.begin();
+        if presses > 0 {
+            self.delete(presses as i32, before);
+        }
+        self.made()
+    }
+
     fn apply(&mut self, steps: &[Step], sides: Sides) {
         for step in steps {
             match step {
@@ -273,6 +294,18 @@ mod tests {
         e.write("五");
         e.moved(4, 4);
         assert!(e.restore(sides("一二三五", ""), false).nothing);
+    }
+
+    // @Uat("KB-511")
+    #[test]
+    fn a_word_goes_before_the_field_tells_anything_and_comes_back() {
+        let mut e = at(6, 6);
+        assert_eq!(told(&e.delete_word(2, sides("一二三四👍", ""))), ["delete 1-0"]);
+        e.moved(4, 4);
+        assert_eq!(told(&e.delete_word(2, sides("一二三四", ""))), ["delete 2-0"]);
+        e.moved(2, 2);
+        assert_eq!(told(&e.restore(sides("一二", ""), false).edits), ["insert 三四👍0-0"]);
+        assert!(at(0, 0).delete_word(0, sides("", "后")).is_empty());
     }
 
     #[test]

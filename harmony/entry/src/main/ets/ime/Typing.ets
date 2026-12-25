@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -34,6 +34,7 @@ import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
+import { commandName } from '../common/KeySwipes';
 import { Field } from './Field';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
@@ -106,6 +107,8 @@ const RESTORE_READ_MS = 3000;
 const CLEAR_READ = 10000;
 // board's swipe_selection::READ
 const SELECT_READ = 500;
+// word_before.rs's READ
+const WORD_READ: number = 256;
 const RUN_READ = 1000;
 const RUN_READ_AFTER = 64;
 // beginWaiting's at a step, the cursor where it was
@@ -2321,6 +2324,27 @@ export class Typing {
     return next;
   }
 
+  /** 中英切换; with nothing to go to, that is said. */
+  static switchLanguage(): void {
+    const english = Typing.english();
+    if (Typing.methods.switchLanguage()) {
+      Typing.switchMethod();
+    } else {
+      Typing.tell(english ? '没有添加中文输入法，不能切换' : '没有添加英文，不能切换');
+    }
+  }
+
+  /** A command's switch to the input method it names ('im_wubi'); one not in the user's list is said. */
+  static switchNamed(command: string): void {
+    const was = Typing.methods.current();
+    const added = Typing.methods.switchNamed(command);
+    if (added === true && Typing.methods.current() !== was) {
+      Typing.switchMethod();
+    } else if (added === false) {
+      Typing.tell(`还没添加${commandName(command).replace('切到', '')}，在设置的「输入法」里添加`);
+    }
+  }
+
   /** Where 🌐 would go now: 选输入法 puts the finger there. */
   static quickTarget(): string | null {
     return Typing.methods.quickTarget(Typing.nowMs(), Typing.settings.quickSwitch);
@@ -2835,6 +2859,42 @@ export class Typing {
       Typing.commitFirst();
     }
     Typing.key('enter');
+  }
+
+  /** The 换行 command: [newline], but never the field's own Return, which may send or search. */
+  static newLine(): void {
+    if (newlineBy(Typing.attribute?.inputPattern ?? -1, Typing.multiLine(),
+      Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_SEND) === 'return') {
+      Typing.tell('这个框不能换行');
+      return;
+    }
+    Typing.newline();
+  }
+
+  /** 删除前一个词, as ⌫'s swipe over it, for 恢复 to put back; what is typed goes alone, a selection and a password as ⌫. */
+  static deleteWord(): void {
+    const client = Typing.client;
+    if (client === undefined) {
+      return;
+    }
+    if (Typing.composing()) {
+      Typing.drop();
+      return;
+    }
+    const sides: FieldSides = Typing.selecting() ? { before: null, after: null } :
+      Typing.sides(client, RUN_READ, RUN_READ_AFTER);
+    if (sides.before === null) {
+      Typing.key('backspace');
+      return;
+    }
+    const word = sides.before.slice(-WORD_READ);
+    const units = Typing.engine?.wordBefore(word) ?? plainWordBefore(word);
+    if (units > 0) {
+      Typing.hush();
+      // the engine forgets what it put in, maybe deleted with it
+      Typing.clear();
+      Typing.write(client, () => Typing.editing.deleteWord(units, sides.before, sides.after));
+    }
   }
 
   /** SpaceCursor's field: one whose Return is a new line. */

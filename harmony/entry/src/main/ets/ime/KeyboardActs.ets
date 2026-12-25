@@ -4,10 +4,11 @@ import { util } from '@kit.ArkTS';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BoardSent, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
+import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
   scenePopupKeys, scenePreview, pressOf, pressTaps, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
+import { openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
 import { filledIn, KeyResolvings, keysState } from './KeyResolvings';
@@ -38,7 +39,7 @@ import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { TOOLBAR, togglePanel, toggleToolbar } from './Toolbar';
-import { FLOATING, STYLE } from './KeyboardStyle';
+import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -922,6 +923,35 @@ export class KeyboardActs {
       if (Typing.filtersByStrokes()) {
         Typing.key(`stroke:${name.substring('stroke_'.length)}`, '');
       }
+    } else if (name === 'candidate_2' || name === 'candidate_3') {
+      const at = commandPicks(name, Typing.composing(), Typing.wordInField());
+      const text = at === null ? undefined : Typing.shown.candidates[at];
+      if (at !== null && text !== undefined) {
+        Typing.pick(at, text);
+      }
+    } else if (name === 'new_line') {
+      Typing.newLine();
+    } else if (name === 'delete_word') {
+      Typing.deleteWord();
+    } else if (name === 'kaomoji') {
+      this.openPanel('Emoticon');
+    } else if (name === 'clipboard_favorites') {
+      openFavorites();
+    } else if (name === 'switch_language') {
+      Typing.switchLanguage();
+      this.lettersForSwitch();
+    } else if (name.startsWith('im_')) {
+      Typing.switchNamed(name);
+      this.lettersForSwitch();
+    } else if (name === 'one_handed') {
+      if (STYLE.floating) {
+        Typing.tell('悬浮键盘没有单手模式');
+        return;
+      }
+      this.typedIn();
+      STYLE.toggle(ONE_HANDED);
+    } else if (name === 'key_sound' || name === 'vibration') {
+      Typing.flipFeedback(name === 'key_sound', () => TOOLBAR.turns++);
     } else if (name === 'repeat_commit') {
       Typing.repeatCommit();
     } else if (CURSOR_WAYS.has(name)) {

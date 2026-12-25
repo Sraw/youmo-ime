@@ -49,6 +49,9 @@ class HardwareKeyboard(
 
     fun fieldStarted() = keys.fieldStarted()
 
+    /** The keyboard's own 中英切换; [nowhere] is told the one typed with where there is nothing to go to, on the host's thread. */
+    fun switchLanguage(nowhere: (String) -> Unit) = keys.switchLanguage(nowhere)
+
     fun inputMethodChanged(im: String) = keys.inputMethodChanged(im)
 
     private fun keyOf(keyCode: Int) = when (keyCode) {

@@ -408,6 +408,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("InputMethods::switch_next", m(|m| assert!(!m.switch_next()))),
         ("InputMethods::choose", m(|m| m.choose("engine-pinyin".into()))),
         ("InputMethods::switch_quick", m(|m| assert!(!m.switch_quick(0, true)))),
+        ("InputMethods::switch_language", m(|m| assert!(!m.switch_language()))),
+        ("InputMethods::switch_named", m(|m| assert!(m.switch_named("im_wubi".into()).is_none()))),
         ("InputMethods::quick_target", m(|m| assert!(m.quick_target(0, true).is_none()))),
         ("InputMethods::previous", m(|m| assert!(m.previous().is_none()))),
         ("Keyboard::set_word_hints", k(|k| k.set_word_hints(true))),
@@ -461,6 +463,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
         ("clip_kind_kept", Box::new(|| assert_eq!(crate::kept_door::clip_kind_kept(1, 1), 0))),
         ("clip_filter_row", Box::new(|| assert!(crate::kept_door::clip_filter_row(0.0).stays))),
+        (
+            "command_picks",
+            Box::new(|| assert!(crate::kept_door::command_picks("candidate_2".into(), true, false).is_none())),
+        ),
+        ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true)))),
+        ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
     ];

@@ -177,7 +177,26 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::ChooseInputMethod
         | KeyCommand::HideKeyboard
         | KeyCommand::FilterKind
-        | KeyCommand::Toolbar => port.pass(command),
+        | KeyCommand::Toolbar
+        | KeyCommand::Candidate2
+        | KeyCommand::Candidate3
+        | KeyCommand::NewLine
+        | KeyCommand::DeleteWord
+        | KeyCommand::Kaomoji
+        | KeyCommand::ClipboardFavorites
+        | KeyCommand::SwitchLanguage
+        | KeyCommand::ImPinyin
+        | KeyCommand::ImShuangpin
+        | KeyCommand::ImWubi
+        | KeyCommand::ImCangjie
+        | KeyCommand::ImZiranma
+        | KeyCommand::ImErbi
+        | KeyCommand::ImWubiPinyin
+        | KeyCommand::ImStroke
+        | KeyCommand::ImEnglish
+        | KeyCommand::OneHanded
+        | KeyCommand::KeySound
+        | KeyCommand::KeyVibration => port.pass(command),
     }
 }
 
