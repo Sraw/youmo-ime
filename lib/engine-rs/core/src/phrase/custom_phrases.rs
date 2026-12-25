@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::{Now, PhraseKeys, TextVariables, kt_lines, len16};
+use crate::text::{Text, u16s};
 use crate::util::LinkedMap;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -49,6 +50,8 @@ pub struct CustomPhrases {
     // asked every key on grouped keys and tables: indexed once
     keys_by_length: OnceCell<HashMap<usize, Vec<String>>>,
     keys_on: OnceCell<BTreeSet<String>>,
+    // [keys_on] in UTF-16, sorted so
+    keys_on16: OnceCell<Vec<Text>>,
 }
 
 const BUILT_IN: &str = "rq,2=#$year年$month月$day日
@@ -112,7 +115,7 @@ pub(crate) fn unescape_value(s: &str) -> String {
 
 impl CustomPhrases {
     fn new(phrases: LinkedMap<String, Vec<Phrase>>) -> Self {
-        CustomPhrases { phrases, keys_by_length: OnceCell::new(), keys_on: OnceCell::new() }
+        CustomPhrases { phrases, keys_by_length: OnceCell::new(), keys_on: OnceCell::new(), keys_on16: OnceCell::new() }
     }
 
     pub fn empty() -> Self {
@@ -195,15 +198,36 @@ impl CustomPhrases {
 
     /// `leadsTo`: a table's code leading somewhere.
     pub fn leads_to(&self, prefix: &str) -> bool {
-        let on = self.keys_on.get_or_init(|| {
-            self.phrases.iter().filter(|(_, l)| l.iter().any(Phrase::enabled)).map(|(k, _)| k.clone()).collect()
-        });
-        on.range(prefix.to_string()..).next().is_some_and(|k| k.starts_with(prefix))
+        self.on().range(prefix.to_string()..).next().is_some_and(|k| k.starts_with(prefix))
     }
 
-    /// Whether some phrase's key [starts] as the keys typed may read, on keys of several letters.
-    pub fn leads_so(&self, starts: impl Fn(&str) -> bool) -> bool {
-        self.phrases.iter().any(|(k, l)| l.iter().any(Phrase::enabled) && starts(k))
+    fn on(&self) -> &BTreeSet<String> {
+        self.keys_on.get_or_init(|| {
+            self.phrases.iter().filter(|(_, l)| l.iter().any(Phrase::enabled)).map(|(k, _)| k.clone()).collect()
+        })
+    }
+
+    /// The phrases' keys that start with one of the characters of each of [places] in turn, on keys of several letters.
+    pub fn leading(&self, places: &[Text]) -> impl Iterator<Item = &Text> {
+        let all = self.keys_on16.get_or_init(|| {
+            let mut all: Vec<Text> = self.on().iter().map(|k| u16s(k)).collect();
+            all.sort_unstable();
+            all
+        });
+        // those of a run start alike, so each next character is in order in it
+        let mut runs: Vec<_> = std::iter::once(0..all.len()).collect();
+        for (at, on) in places.iter().enumerate() {
+            let narrowed = runs.iter().flat_map(|r| {
+                on.iter().map(|c| {
+                    let run = &all[r.clone()];
+                    let from = run.partition_point(|k| k.get(at) < Some(c));
+                    let to = run.partition_point(|k| k.get(at) <= Some(c));
+                    r.start + from..r.start + to
+                })
+            });
+            runs = narrowed.filter(|r| !r.is_empty()).collect();
+        }
+        runs.into_iter().flat_map(|r| &all[r])
     }
 
     /// `lookup`: each offered phrase's place and text.
@@ -446,6 +470,20 @@ mod tests {
 
     fn shown(phrases: &CustomPhrases, key: &str) -> Vec<String> {
         phrases.all().iter().filter(|p| p.key == key).map(Phrase::to_string).collect()
+    }
+
+    #[test]
+    fn the_keys_leading_on_from_several_letters_a_place_are_those_starting_so() {
+        let p = CustomPhrases::parse("ab,1=1\nabc,1=2\nac,1=3\nb,1=4\nbd,-1=5\ncbe,1=6\n");
+        let of = |places: &[&str]| -> Vec<String> {
+            let places: Vec<Text> = places.iter().map(|l| u16s(l)).collect();
+            p.leading(&places).map(|k| String::from_utf16_lossy(k)).collect()
+        };
+        assert_eq!(of(&["abc", "bd"]), ["ab", "abc", "cbe"], "bd is off");
+        assert_eq!(of(&["ba"]), ["b", "ab", "abc", "ac"]);
+        assert_eq!(of(&["abc", "b", "e"]), ["cbe"]);
+        assert!(of(&["x"]).is_empty() && of(&["b", "b"]).is_empty());
+        assert_eq!(of(&[]).len(), 5);
     }
 
     #[test]
