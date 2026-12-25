@@ -136,6 +136,7 @@ struct CustomPhrasesPage {
     this.order = p === undefined ? '' : String(Math.abs(p.order));
     this.value = p?.value ?? '';
     this.error = '';
+    this.formSave.opened();
     this.editing = true;
   }
 

@@ -59,6 +59,30 @@ export default function phrasesTest() {
       expect(closed).assertEqual(1);
     });
 
+    it('aSaveClosesNoFormOpenedSince', 0, async () => {
+      const form = new FormSave();
+      const closed: string[] = [];
+      const answers: ((kept: boolean) => void)[] = [];
+      const save = (): Promise<boolean> => new Promise<boolean>((done: (kept: boolean) => void) => {
+        answers.push(done);
+      });
+      form.opened();
+      const first = form.run(save, () => {
+        closed.push('first');
+      });
+      form.opened();
+      const second = form.run(save, () => {
+        closed.push('second');
+      });
+      expect(answers.length).assertEqual(2);
+      answers[0](true);
+      await first;
+      expect(closed.join()).assertEqual('');
+      answers[1](true);
+      await second;
+      expect(closed.join()).assertEqual('second');
+    });
+
     it('aPhraseIsSwitchedBySignAndOneOnOrOffIsImportedOnce', 0, () => {
       expect(phraseSwitched(p('dz', 3, '北京'), false).order).assertEqual(-3);
       expect(phraseSwitched(p('dz', -3, '北京'), true).order).assertEqual(3);

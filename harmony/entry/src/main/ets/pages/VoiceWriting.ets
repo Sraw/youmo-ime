@@ -153,6 +153,7 @@ struct VoiceWritingPage {
     this.afterNumber = r?.afterNumber ?? false;
     this.saidError = '';
     this.writtenError = '';
+    this.formSave.opened();
     this.editing = true;
   }
 

@@ -136,19 +136,29 @@ export class ListSaves<T> {
 
 /** A form's 确定: the form goes only once [save] kept it, what was typed being nowhere else; a tap meanwhile saves nothing more. */
 export class FormSave {
-  private saving: boolean = false;
+  // the form open, and the one a save is out for
+  private form: number = 1;
+  private saving: number = 0;
+
+  /** The form open for another entry: a save still out is not to close it. */
+  opened(): void {
+    this.form++;
+  }
 
   async run(save: () => Promise<boolean>, close: () => void): Promise<void> {
-    if (this.saving) {
+    const form = this.form;
+    if (this.saving === form) {
       return;
     }
-    this.saving = true;
+    this.saving = form;
     try {
-      if (await save()) {
+      if (await save() && this.form === form) {
         close();
       }
     } finally {
-      this.saving = false;
+      if (this.saving === form) {
+        this.saving = 0;
+      }
     }
   }
 }

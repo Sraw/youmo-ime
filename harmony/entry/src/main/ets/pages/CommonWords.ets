@@ -140,6 +140,7 @@ struct CommonWordsPage {
     this.pinyin = w?.pinyin ?? '';
     this.replacements = w?.replacements.join('\n') ?? '';
     this.error = '';
+    this.formSave.opened();
     this.editing = true;
   }
 
