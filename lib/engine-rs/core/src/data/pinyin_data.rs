@@ -256,6 +256,8 @@ pub struct PinyinData<'a> {
     pub char_readings: CharReadings<'a>,
     /// `misreadings`: words often misread, by text (meta `misread.<word>`).
     pub misreadings: HashMap<String, Misreading>,
+    /// What tells its file from any other.
+    pub identity: u32,
 }
 
 /// `Misreadings`: a word often misread, its true [reading] (toned, syllables apart by spaces) and the toneless
@@ -347,6 +349,15 @@ impl<'a> PinyinData<'a> {
                 Some((word.to_string(), Misreading::from_meta(word, value)?))
             })
             .collect();
-        Ok(PinyinData { vocabulary, dictionary, model, layers, tones, char_readings, misreadings })
+        Ok(PinyinData {
+            vocabulary,
+            dictionary,
+            model,
+            layers,
+            tones,
+            char_readings,
+            misreadings,
+            identity: DataFile::identity(buf),
+        })
     }
 }

@@ -11,7 +11,7 @@
 //! keeps those the table goes on from, `grouped_rank` orders what they give.
 
 pub mod coded_index;
-mod coded_words;
+pub(crate) mod coded_words;
 mod dictionary;
 mod grouped;
 mod grouped_rank;

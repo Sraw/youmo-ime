@@ -98,6 +98,9 @@ impl<'d> Engines<'d> {
         if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
             control = control.addresses(get, put);
         }
+        if let Some(shelf) = self.parts.assets.shelf() {
+            shelf.keep_on(start.warm_ups.clone());
+        }
         self.parts.tables.set_warm_ups(start.warm_ups);
         self.parts.assets.simplified.set(start.simplifier);
         let s = self.parts.assets.simplified.clone();

@@ -124,7 +124,7 @@ export class BaseShelf {
 
   private compileOwed(unasked: boolean): Promise<boolean> {
     const dir = this.where();
-    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
+    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, this.store.read().methods, unasked));
   }
 
   // after a change that is on the disk whether or not this ends well
@@ -138,7 +138,7 @@ export class BaseShelf {
     const dir = this.where();
     BaseShelf.compiling = true;
     try {
-      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length));
+      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length, this.store.read().methods));
       await this.store.put(BASE_MADE, Date.now());
       return made;
     } finally {

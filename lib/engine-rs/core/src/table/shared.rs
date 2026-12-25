@@ -29,6 +29,15 @@ pub trait SharedWords {
         Box::new(std::iter::empty())
     }
 
+    /// [words](Self::words) and [longer](Self::longer) by code length, which may put off reading some of the words: those
+    /// of a length go before the merged dictionaries' of it either way.
+    fn by_length<'a>(&self, prefix: &[u16]) -> (Vec<Coded>, Box<dyn Iterator<Item = Coded> + 'a>)
+    where
+        Self: 'a,
+    {
+        (self.words(prefix), self.longer(prefix, true))
+    }
+
     /// Differs once the merged dictionaries are others: loaded, or let go.
     fn held(&self) -> usize {
         0

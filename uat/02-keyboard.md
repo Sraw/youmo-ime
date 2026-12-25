@@ -1363,7 +1363,7 @@
 - **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，点返回。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
 - **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；点宠物也打开面板，返回后回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
 - **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelWhateverTheBarShows`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`、`ToolbarPinUatTest.clearingRecentPutsWhatIsTypedInFirst`；备份在 0.7.3 上手工照做。
-- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯，每次接着打完上屏「你好」，⌫ 不删框里的字；换 18 键后 ni 还在）、`testClearAndWordHintOverTypedText`、`testChooseKeyboardSwipeOverTypedText`、`testNineKeysChosenOverQuickInput`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`clearingPutsInWhatIsTyped`、`thePanelPutsTheQuickListAway`；打着字切换习惯（选了一半、九键、笔画、快速输入）在 youmo-typist 的 `flipped_habits`；画出来的看 KB-485。
+- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯，每次接着打完上屏「你好」，⌫ 不删框里的字）、`testClearAndWordHintOverTypedText`；换键盘见 LC-68。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`clearingPutsInWhatIsTyped`、`thePanelPutsTheQuickListAway`；打着字切换习惯（选了一半、九键、笔画、快速输入）在 youmo-typist 的 `flipped_habits`；画出来的看 KB-485。
 
 ### KB-485 [P1] 鸿蒙：⋯ 面板盖在打着的字上，栏上是返回那一行
 - **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**。
@@ -1503,6 +1503,12 @@
 - **操作**：拼音九键没打字时，从上到下点左边一列；点 **123**，再从上到下点。旁白读一遍命令那几项。换到密码框（用显示密码的，键盘还是我们的），选中字，点 **剪切**。
 - **预期**：九键打出「。」「!」（半角）「https://」和复制的字；数字键盘打出 `%`、复制的字、`https://`，命令画成图标、旁白读命令名；⋯ 面板打开。密码框里 **剪切** 什么都不做。
 - **iOS**：`ColumnListsHarnessTests`；命令的图标看图、旁白手工。
+
+### KB-518 [P1] iOS：打着拼音时滑「收起键盘」「切键盘」，先上屏首选
+- **前提**：iPhone，拼音 26 键；w 的上滑设成 **收起键盘**，q 的上滑设成 **切键盘**，两指上滑设成 **收起键盘**。
+- **操作**：打 ni，上滑 w；点框，两指上滑；点框，打 ni，上滑 q，点 **九键**；换回 **全键盘**，打 ni，上滑 q，点 **取消**。
+- **预期**：上滑 w：「你」上屏，键盘收起，再打开时编码行是空的；没打字时两指上滑只收起键盘。上滑 q：先上屏「你」，再出键盘列表，选了、取消了都不多不少。
+- **iOS**：TypingHarnessTests.testHideKeyboardOverTypedText、testChooseKeyboardSwipeOverTypedText；XCUITest testTheWordIsInBeforeTheKeyboardGoes（字真的进了 App 的框）。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。

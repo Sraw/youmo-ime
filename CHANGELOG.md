@@ -73,6 +73,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙：语音包一行写着这台手机是边说边出字，还是说完一段才出**（增强包，说过几次话以后）。
 - **鸿蒙：「关于」多了内置数据的版本、本机处理器、提交时间和开发者页**：开发者页里有能导出的日志（没有你打的字、词和剪贴板内容）、编辑器信息检查器、引擎出错次数。内置数据超过半年时首页提醒更新。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
+- **旧手机上打字更跟手**：笔画每次切过来后第一次按分词不再卡一下（文字包 v5 起；旧文字包头一次用时先整理一遍，之后就快），英文全键盘每个键快了一倍，九键和 14、18 键第一次按 U 拆字也不停顿。
+- **并入基础词库的词笔画也打得出了**：用 **分词** 打，排在词典自带的词后面。鸿蒙、iPhone 上，五笔这些码表以前也打不出这些词，现在和安卓一样能打；升级后打开一次 App，它会在后台整理好。
 - **鸿蒙：条目多的页面打开快了**：几千条的英文词库、自定义短语、常用词、快速输入，打开时不再卡一下；导入主题时，页面也不再卡住。
 
 ### 修复
@@ -181,6 +183,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 按笔画或拆字查出的生僻字（比如 𠮨）也标读音了，按拆字查出的也能屏蔽。安卓、鸿蒙、iPhone 都有这个问题。
 - iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
+- iPhone：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
 
 ### Main changes
 
@@ -239,6 +242,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **HarmonyOS: the input methods can be dragged into order, and one removed can be put back**.
 - **HarmonyOS: the voice pack's line says whether this phone writes while you speak or a part at a time** (the enhanced pack, once you have spoken a few times).
 - **HarmonyOS: 关于 has the version of the built-in data, this phone's processor, the commit's time and a 开发者 page**, with a log that can be exported (nothing you typed, no words, no clipboard), an inspector of what a field says it is, and the count of engine errors. The home page says so when the built-in data is over half a year old.
+- **Typing keeps up better on old phones**: the first 分词 after switching to strokes no longer stalls (from text pack v5 on; with an older one the words are sorted once, at first use), an English key takes half the time, and the first U on nine, 14 and 18 keys does not pause.
+- **Words merged into the base dictionary can be typed by strokes**, with **分词**, after the dictionary's own. On HarmonyOS and iPhone, Wubi and the other tables with rules for words could not type them either and now do, as on Android; after the update open the app once and it prepares them in the background.
 
 ### Fixes
 
@@ -340,6 +345,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
+- iPhone: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 
 ---
 

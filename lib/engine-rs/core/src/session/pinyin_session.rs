@@ -201,7 +201,11 @@ pub type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
 
 // the counts learning goes into, the log, and the changes heard and not yet applied
 /// Each change heard, with the state it left when a later record has changed that since.
-type Heard = Vec<(Changes, Option<LearnState>)>;
+#[derive(Default)]
+struct Heard {
+    changes: Vec<(Changes, Option<LearnState>)>,
+    copied: usize,
+}
 type Learned = (HabitCounts, Arc<Mutex<LearnLog>>, Arc<Mutex<Heard>>);
 
 /// What a [PinyinSession] reads and with what settings: `PinyinSession`'s parameters, with the segmenter's
@@ -317,16 +321,24 @@ impl<'d> UserSide<'d> {
             let mut l = crate::learn::habits::lock(&log);
             counts.attach(&mut model, l.state());
             let to = changes.clone();
-            l.listener = Some(Box::new(move |c: &Changes| crate::learn::habits::lock(&to).push((c.clone(), None))));
+            l.listener =
+                Some(Box::new(move |c: &Changes| crate::learn::habits::lock(&to).changes.push((c.clone(), None))));
             // Kotlin's listener counts each change against the state as it left it, not as later records do
             let at = changes.clone();
             l.changing = Some(Box::new(move |state: &LearnState| {
-                if let Some((_, left @ None)) = crate::learn::habits::lock(&at).last_mut() {
+                let mut heard = crate::learn::habits::lock(&at);
+                if let Some((_, left @ None)) = heard.changes.last_mut() {
                     *left = Some(state.clone());
+                    heard.copied += 1;
                 }
             }));
         }
         UserSide { model, learned: Some((counts, log, changes)) }
+    }
+
+    /// How often the whole state was copied, for a change not applied before the next was written.
+    pub fn states_copied(&self) -> usize {
+        self.learned.as_ref().map_or(0, |(_, _, heard)| crate::learn::habits::lock(heard).copied)
     }
 
     /// `HabitCounts.settle`: the counts a new typing day changed, remade.
@@ -340,7 +352,7 @@ impl<'d> UserSide<'d> {
     /// The changes heard since, applied in turn, each against the state it left.
     pub fn sync(&mut self) {
         let Some((counts, log, changes)) = self.learned.as_mut() else { return };
-        let pending: Heard = std::mem::take(&mut *crate::learn::habits::lock(changes));
+        let pending = std::mem::take(&mut crate::learn::habits::lock(changes).changes);
         if pending.is_empty() {
             return;
         }

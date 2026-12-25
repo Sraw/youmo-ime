@@ -302,8 +302,11 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
    and the rest of `Session`. A case's file holds its script (`@`, `?` and `>` lines), so the other sessions'
    dumps share the format. The log's changes reach the Rust session's model at its next read (`UserSide::sync`):
    each is applied in turn against the state it left (the
-   log's `changing` hook keeps that state when another record follows before the sync), and every read syncs
-   first. `core/tests/user_side.rs` holds a step of several records (commits
+   log's `changing` hook copies that state, the whole of it, when another record follows before the sync), and every read
+   syncs first. A copy of 10,000 rows is 9 MB, so what writes several records in one action syncs between them (a run's
+   words, `TableSession::learn_word`) or makes them one change (commits deleted together, `LearnLog::undo_all`);
+   `UserSide::states_copied` counts the copies. `HabitCounts`'s random test holds an undo to all counted anew.
+   `core/tests/user_side.rs` holds a step of several records (commits
    taken back and committed again, pins, forgets) to the same records synced one by one.
    生僻字屏蔽 (`parity/user/rare*`): a made-up `pinyin.data` and character levels, the grid's
    rows and the choice's changes over scripts of levels and picks. Word lists (`parity/user-imports/`): the JVM's
@@ -538,7 +541,11 @@ per line.
   `engine-bg` thread whose close waits for this engine's writes only. After `closeEngine` every door answers `Closed`; an
   engine whose data did not open closes `Ok`, its failure answered and counted at the door that met it. The blobs it
   maps (emoji, 拆字, the tables) go with the engine's last hold and are mapped again at the next ask; the tables'
-  indexes (`merged.<im>.ymc`) are mapped as Kotlin maps them; a merged dictionary made again lets the earlier
+  indexes (`merged.<im>.ymc`) are mapped as Kotlin maps them, made by the keyboard's engine in the background on
+  Android, on iPhone and HarmonyOS by the app where it merges (`Dictionaries::typing`: for the input methods on, noted in
+  `.merged.indexed`, a line an index: its format, the CRC of the strokes or table it is made by, its size and time; one that
+  differs or is gone is owed. The lines are in the token the keyboard reads again by), the keyboard only opening one that fits
+  (`RsAdditions::indexes_made`: it may have neither the memory nor the right to write); a merged dictionary made again lets the earlier
   mapping's pages go, its disk space freed only at the close: the mappings only grow (the engine borrows from
   them), so each remake in one engine's life holds one more unlinked `merged.ymd` on disk, none resident, till the
   host restarts or the process ends (accepted; looked at again if a device shows it). `SettingsMemo`'s statics (up to 4 `SpellingIndex` and 4 T9 `Tables`, as Kotlin's companion memo) stay for the process, past every engine's close. Its start only maps the files: pinyin's data is read on an `engine-open` thread of its own and the
@@ -550,7 +557,8 @@ per line.
   `engine-model` thread from the start, which its first ask joins. English's key order is checked as its keys are
   first read, a broken one told through `onError` as Kotlin's data tells it. `warmUp`, between keys after the start and after each field's `context`, makes the engine,
   then the word index, the models the level runs, 笔画's order and word buckets once 笔画 was in a field (let go with
-  its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read.
+  its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read, the imported words' tree where the
+  field types pinyin.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the

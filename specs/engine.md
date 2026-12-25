@@ -411,8 +411,10 @@ its learning still its own), and handwriting and the tables keep the text before
    lifts it; the first page alone offers it (`OfferRules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
    typing days becomes the user's word (`Mine`, never expiring). The decoder's and 联想's counts
    are the words' uses in the last 30 typing days (`user/HabitCounts` fills `UserModel`: all anew
-   on a new typing day, a forget or an undo; a commit's words and a word formed, with its pairs,
-   alone). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
+   on a new typing day, a forget, a word no longer the user's or a rewrite; a commit's words and a word formed, with
+   its pairs, alone; an undo's words and pairs, with whatever else a count from scratch would then change:
+   `HabitCounts.undone` keeps `behind`, the words before a pair held to their old count, and the model's ids given since,
+   and counts all anew where an id went). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
    predictor's best 30 under the code `pred:<the word before>`, nothing before it), its picks filed
    by their text alone, so they move neither pinyin's order nor the decoder's counts; a word put in
    right after another 3 times (`Predictor.PAIRS`), any way, is offered after it (`UserModel.forEachPredicted`,
@@ -580,7 +582,8 @@ short pieces a line, not every piece of it.
   in a sentence's first page). Counted from the STAT rows as they are: `LearnState` keeps them by word
   and, for full and 简拼 codes, by keyboard and first key (`SpelledForm.filedUnder`: the nine keys by
   the reading's first letter, so 连按's letters and digits meet), so nothing is rebuilt after a commit;
-  no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
+  the map of the rows and the three indexes share one `Arc<StatKey>` a row (each its own copy was most of the record's
+  memory); no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
   `SpelledForm.spells` says the keys start each syllable in turn.
   Measured (2026-10-24, on the JVM, the Kotlin engine's `ime-eval learn-log-bench`, in v0.7.3 and not ported, 200,000 commits over 365
   days): a key typed with the record 0.81 ms before and after (v0.3.2: 0.81); the words of one first
@@ -653,7 +656,9 @@ short pieces a line, not every piece of it.
   import tells how many words are new; a file imported again as it is makes no batch. Builds before 0.8.1 read the first
   record of a word alone, so one that folds the log after the earlier batch was undone loses the word till it is imported again. U-86's 全部清空 drops the batches with the rest. Their ids are `UserModel`'s past `vocabulary.size + 2^28`, one per place; they are
   not in its trie but in `ImportTrie` (`UserWords.startWords`, packed arrays, made again when the
-  imports change), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
+  imports change: by the warm-up between keys where the field types pinyin, else at the first pinyin key; sorted as the long
+  ones are, `long_words::sort`, and the dictionary's words left out in one walk down its nodes, the sorted readings
+  sharing their starts), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
   flagged `START_ONLY`, which `BeamSearch.extend` skips, so such a word is never inside a sentence or after a
   word, nor in handwriting's sentences (C19), scored as the model's unknown word and
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
@@ -872,10 +877,8 @@ short pieces a line, not every piece of it.
   (`LatinWords.forEachAtKeys`, a trie over the words' keys per keyboard; a fixed letter, `'A'..'Z'`,
   only that letter), every letter of the key a match at 0, no penalty beyond the full keyboard's.
   The preedit and Enter (`PinyinSession.shown`) give such an edge its letter in lower case.
-  The tries are built in the field's warm-up (the nine keys' as a nine-key
-  field starts, 14, 18 and own groups' with full pinyin's, 双拼's 18, 14 and nine keys' with 双拼's,
-  since which one is typed shows only at a key);
-  a few ms each on a desktop core. A keyboard with letters on several keys holds every word by its
+  Each trie is built at its keyboard's first key, under half a ms on a desktop core
+  (nodes in one list, first child and next sibling; no map a node). A keyboard with letters on several keys holds every word by its
   letters' first keys, its other typings only while the trie is under `LatinWords.MAX_KEY_NODES`
   (100 000: each letter on three keys, 375 000 unbounded and 100–165 ms to build, 25–75 ms bounded).
 
@@ -1300,6 +1303,12 @@ user lexicon of a word a table cannot type, a shorter code of it lone (blocked t
 (「二笔：打不出，前面几码就上屏了 工」 for 八国联军).
 The dictionaries' words are coded in the background (`InBackground`, on `warmUps`) at the first key
 after a user model is made or reloaded; till then a table offers the rest.
+The user's words are held flat for a table (`CodedWords`, some 25 bytes a word), changed in step with the model, and stay
+with `TableRegistry` when the table is let go (iPhone, HarmonyOS), the last one's alone (100 000 words are 2.5 MB), so coming
+back to it codes only what changed meanwhile, the dictionaries' and imports' all anew where one was added (its place among them is by id);
+an import's under codes longer than typed are read as the list is (`SharedWords::by_length`), not for every key. Tests:
+`the_users_words_stay_coded_for_a_table_left_and_follow_every_change_made_meanwhile` (random changes against all coded anew),
+`words_read_lazily_are_all_of_them_sorted_by_length`.
 Options per table are in the host's `EngineOptions` (`engineTable(...)`) and `TableOptions`; prediction and 性能档位
 are the shared settings on the 通用输入 page (`InputMethodSettings.SHARED`, `SharedInputFragment`), page size
 on the hardware keyboard page (`HARDWARE_KEYBOARD`); each table's group in `androidengine.conf` still carries them.
@@ -1437,7 +1446,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - Imported words (`StrokeUser::imported`, the places of each length kept, not the texts) are whole words of the parts alone, never
   in a sentence nor a first part's, as pinyin has them start only: right after the dictionary's first where every
   part writes its character out, else after its first `IMPORTS_AFTER`. Put in it is `Row::IMPORTED`, so the user's at the second time. The words of
-  a dictionary merged into the base one are not typed by strokes.
+  a dictionary merged into the base one (`StrokeUser::merged`) are typed by parts alone too, right after the dictionary's
+  own, as 五笔 lists them: found in `merged.strokes.ymc`, `stroke-words.data`'s format over that dictionary's places.
 - Emoji, symbols and the built-in phrases' dates (`place_asides`) by the tables' settings and closures (`factory::asides`),
   placed by `EmojiCandidates::placed`: the names are the first five that take all the strokes, and the characters written in
   just those strokes count as lifted, so that they stay before them. One put in is text: no row, and no word with it in it.
@@ -1454,8 +1464,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
   more, or a part's leading `*`, walk the order comparing each and stop at the first hits; the session looks through 3000 characters at most
   (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
-  warm-up thread when 笔画 comes up (`EngineAssets.warmUp`); the ranks and buckets
-  are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
+  warm-up thread when 笔画 comes up (`EngineAssets.warmUp`); the ranks, and buckets
+  held in memory (a mapped file stays open), are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
   `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
   (`wantStrokes`). At most `MAX_FOUND` (300).
 - **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
@@ -1464,7 +1474,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
-  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and youmo-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
+  the buckets are made: `StrokeWords.of` (the app's `EngineAssets` and youmo-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
   and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
   −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
   2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
@@ -1472,12 +1482,19 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
   characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
-  to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread (`build`: 0.5 s
-  on a Mac, 1 s on an emulator), else on a thread of their own at the first 分词 (`ready`: the warm-up behind,
-  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew; a making under way stops when 笔画 is left (`StrokeWords.drop` from `EngineAssets.dropStrokes`, looked at every 4 096 words) and none starts after); a
-  lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
-  `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
-  the 390 000 words). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
+  to the parts by `Vocabulary.length`/`char`, its text made only for a match. The buckets, `byFirst`, the long
+  words' list and every score are a file, `WordFile` (`stroke/word_file.rs`, a `DataFile` of kind 5, 3.1 MB), since scoring
+  every word takes 0.2 s on a desktop core and seconds on an old phone, which no key may wait for: `engine/table/stroke-words.data`
+  in the text pack from v5 on (`youmo-dict stroke-words`, in `compileEngineTables`; under `engine/table/` because apps before
+  0.8.1 refuse a pack with files anywhere new). With an older pack it is made once on the phone, in pieces as the
+  keyboard idles (`StrokeWords::warm_up_some`, `Making::work`: 1 024 words scored, or 8 192 put in their lists or sorted
+  there, a millisecond or so on a desktop), and kept as `stroke-words.ymc` in the additions' indexes directory
+  (`StrokeWordFiles`; not where only the app may write there: made in memory each time then), written on the warm-up executor beside under a
+  name no other build has and renamed; deleted once the pack brings its own. Either is told apart by the CRCs the
+  headers of `pinyin.data` and `stroke.data` have (`word_file_key`) and by `WordFile::VERSION`, **raised when the scoring, the order or
+  the format changes**; one that does not fit or is damaged is as none. A mapped one stays open through every switch
+  (30 KB), one in memory is let go with 笔画. Tests: `word_file.rs` (random words against each list sorted by itself),
+  `tests/runtime/stroke_words.rs` (made once, a full disk, a kill before the rename, a damaged file, another pack, two at once). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
   first, walked whole up to `MAX_LOOKED` (`BUCKETED` 4 the longest bucketed). First, up to `TYPED_FIRST` (4) of what
   was put in whole lately (`Habits.typedWhole`: `wordUses` with no reading in the last 30 typing days, by 笔画 or a
   table, most used then last used, the 5 000 first of all lengths, gathered once a day and each commit's put in place, `habits::Whole`)
@@ -1546,7 +1563,10 @@ words are neither corrected nor learned; nor is the rest of a word gone on with 
 cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
-page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
+page, which gives a word back to correction. Typed twice is not enough (D11). A search walks the key order's runs of one
+next letter down from the root, and nearly every word's first three letters are within the slips of any keys: those runs are kept
+(`EnglishData::first_runs`, some 80 KB, made in the warm-up) and each letter's cost on each key worked out once a search, which halved a
+full-keyboard key. `Misspellings` corrects common misspellings the web taught the model as
 words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
 (`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, where it changed) for the words it predicts at a
 sentence's start: off, only a name keeps its capital (`is_name`: the data has it with its capital alone, likelier so by

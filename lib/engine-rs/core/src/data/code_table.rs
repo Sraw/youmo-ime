@@ -156,6 +156,11 @@ impl<'a> CodeTable<'a> {
         Ok(CodeTable { header, rules, buf, codes, texts })
     }
 
+    /// What tells its file from any other.
+    pub fn identity(&self) -> u32 {
+        DataFile::identity(&self.buf)
+    }
+
     /// For a loop over many entries: the view made once, not at each unit.
     #[inline]
     pub fn codes(&self) -> StringTable<'_> {
@@ -332,7 +337,11 @@ pub(crate) mod tests {
 
     /// `CodeTable.Builder.build`'s bytes: entries sorted by code (stably), the meta in order.
     pub(crate) fn table(meta: &str, entries: &[(&str, &str)]) -> Vec<u8> {
-        let mut sorted: Vec<(Vec<u16>, Vec<u16>)> = entries.iter().map(|(c, t)| (utf16(c), utf16(t))).collect();
+        table_of_units(meta, entries.iter().map(|(c, t)| (utf16(c), utf16(t))).collect())
+    }
+
+    /// [table] of texts that may be no whole characters.
+    pub(crate) fn table_of_units(meta: &str, mut sorted: Vec<(Vec<u16>, Vec<u16>)>) -> Vec<u8> {
         sorted.sort_by(|a, b| a.0.cmp(&b.0));
         let strings = |texts: bool| {
             let mut offsets = vec![0u32];

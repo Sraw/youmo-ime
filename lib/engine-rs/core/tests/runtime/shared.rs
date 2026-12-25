@@ -8,14 +8,17 @@ use crate::indexing::Later;
 use crate::small::*;
 use std::sync::Arc;
 use youmo_engine::learn::LearnRecord;
+use youmo_engine::learn::control::Span;
 use youmo_engine::learn::control::learning_op::{CandidateAct, LearningOp, LearningResult, MenuItem, WordKind};
+use youmo_engine::pinyin::letter_syllable;
 use youmo_engine::runtime::im::WUBI_PINYIN;
 use youmo_engine::runtime::keyboard::{AGAIN, event};
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
-use youmo_engine::runtime::settings::{ModelLevel, TableSettings};
+use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
 use youmo_engine::runtime::{Engines, UserWordKind};
 use youmo_engine::session::Offer;
 use youmo_engine::text::u16s;
+use youmo_engine::user::Entry;
 use youmo_engine::user::word_list_files::EXPORT_MARK;
 
 fn has(shown: &[String], text: &str) -> bool {
@@ -383,13 +386,17 @@ fn the_users_words_coded_as_they_change_are_those_coded_all_anew() {
     let data = Pinyin::new().word("你", -2.0, "ni").word("拟", -3.0, "ni").word("好", -2.5, "hao");
     let mut w = World::of(data);
     w.put_table("wbx.data", wubi(&[("wqiy", "你"), ("wqiz", "拟"), ("vbg", "好")]));
+    let settings = w.settings.clone();
     w.run(|e| {
         let codes = ["wqvb", "vbwq", "wq", "vb"];
         let same = |e: &mut Engines<'_>, what: &str| {
-            let now: Vec<_> = codes.iter().map(|c| wubi_types(e, c)).collect();
+            let types = |e: &mut Engines<'_>| codes.iter().map(|c| wubi_types(e, c)).collect::<Vec<_>>();
+            let now = types(e);
+            // left and come back to
             e.on_event(WUBI, event::RESET, event::RESET_LEAVE, true, None);
-            let anew: Vec<_> = codes.iter().map(|c| wubi_types(e, c)).collect();
-            assert_eq!(now, anew, "{what}");
+            assert_eq!(types(e), now, "{what}");
+            coded_anew(e, &settings);
+            assert_eq!(types(e), now, "{what}, anew");
             now
         };
         same(e, "none");
@@ -412,6 +419,84 @@ fn the_users_words_coded_as_they_change_are_those_coded_all_anew() {
         assert!(matches!(e.apply(None, &LearningOp::ClearLearned(false)), LearningResult::Cleared(_)));
         assert!(!has(&same(e, "cleared")[1].1, "好拟"));
     });
+}
+
+/// 五笔's tables read again, and the user's words coded for them, as its other version was chosen between.
+fn coded_anew(e: &mut Engines<'_>, settings: &EngineSettings) {
+    e.set_settings(EngineSettings { wubi98: !settings.wubi98, ..settings.clone() });
+    e.set_settings(settings.clone());
+}
+
+#[test]
+fn the_users_words_stay_coded_for_a_table_left_and_follow_every_change_made_meanwhile() {
+    let data = Pinyin::new().word("你", -2.0, "ni").word("拟", -3.0, "ni").word("好", -2.5, "hao");
+    let disk = Disk::new();
+    let mut w = World::of(data).on(disk.files());
+    w.put_table("wbx.data", wubi(&[("wqiy", "你"), ("wqiz", "拟"), ("vbg", "好"), ("wqvb", "你好")]));
+    let settings = w.settings.clone();
+    let mut seen = std::collections::HashSet::new();
+    w.run(|e| {
+        let mut seed = 81u32;
+        let mut any = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 16) % n
+        };
+        let parts = [("你", "ni"), ("拟", "ni"), ("好", "hao")];
+        let (mut batches, mut undos) = (Vec::new(), Vec::new());
+        for step in 0..160 {
+            let all: Vec<(&str, &str)> = (0..2 + any(2)).map(|_| parts[any(3) as usize]).collect();
+            let word: String = all.iter().map(|p| p.0).collect();
+            let read = |by: &str| all.iter().map(|p| p.1).collect::<Vec<_>>().join(by);
+            let what = any(12);
+            match what {
+                0..3 => put_together(e, &read(""), &all.iter().map(|p| p.0).collect::<Vec<_>>()),
+                3 => _ = e.add_word(&word, &read(" ")),
+                4 => _ = e.block_word(&word, &read(" ")),
+                5 => {
+                    let kind = [UserWordKind::Added, UserWordKind::Learned, UserWordKind::Blocked][any(3) as usize];
+                    let gone = LearningOp::RemoveWords(vec![user_word(&word, &read(" "), kind)]);
+                    if let LearningResult::Done(undo) = e.apply(None, &gone) {
+                        undos.push(undo);
+                    }
+                }
+                6 => undos.pop().map(|u| e.apply(None, &LearningOp::Undo(u))).map_or((), drop),
+                7..9 => {
+                    let lines = [format!("{word} {}", read("'")), "好拟你 hao'ni'ni".into()];
+                    e.import_words(&lines, "a.txt");
+                    batches = e.import_batches().iter().map(|b| b.id).collect();
+                }
+                9 => batches.pop().map(|b| e.drop_import(b)).map_or((), drop),
+                10 if any(3) == 0 => _ = e.apply(None, &LearningOp::ClearRecent(Span::TenMinutes)),
+                11 if any(4) == 0 => _ = e.apply(None, &LearningOp::ClearLearned(any(2) == 0)),
+                _ => {}
+            }
+            let codes = ["w", "v", "wq", "vb", "wqvb", "wqwq", "vbwq", "vwwq", "vwwv"];
+            // learning nothing: what one typing taught would be there for the next
+            let types = |e: &mut Engines<'_>| {
+                let shown = |code: &&str| {
+                    e.reset(WUBI);
+                    let typed = code.chars().map(|c| e.on_event(WUBI, event::CHAR, c as i32, false, None));
+                    let s = typed.last().unwrap();
+                    (text(&s.commit), listed(&s))
+                };
+                codes.iter().map(shown).collect::<Vec<_>>()
+            };
+            // words added while the table is up stay after the others till it is left
+            let mut up = types(e);
+            e.on_event(WUBI, event::RESET, event::RESET_LEAVE, true, None);
+            let now = types(e);
+            coded_anew(e, &settings);
+            let mut anew = types(e);
+            assert_eq!(now, anew, "step {step}: {what} {word}");
+            up.iter_mut().chain(&mut anew).for_each(|(_, offered)| offered.sort());
+            assert_eq!(up, anew, "step {step}: {what} {word}, the table up");
+            seen.extend(anew.into_iter().flat_map(|a| a.1));
+            if step % 3 > 0 {
+                e.on_event(WUBI, event::RESET, event::RESET_LEAVE, true, None);
+            }
+        }
+    });
+    assert!(seen.len() >= 12, "{seen:?}");
 }
 
 /// A world whose tables' indexes are made only as [Later] is told.
@@ -660,6 +745,36 @@ fn englishs_words_listed_for_pinyin_are_not_the_tables_to_code() {
         assert_eq!(told(), (listings, false, true));
         lexicon.list_latin(&[], &mut learner);
         assert_eq!(told(), (listings, false, false));
+    });
+}
+
+#[test]
+fn englishs_words_listed_for_pinyin_are_those_given_last_and_no_other_word_is_unlisted() {
+    World::new().run(|e| {
+        let (lexicon, learner) = (e.lexicon().clone(), e.learner().clone());
+        let (mut lexicon, mut learner) = (lexicon.borrow_mut(), learner.borrow_mut());
+        let home = lexicon.user(&mut learner);
+        let words: Vec<_> = (b'a'..=b'p').map(|c| u16s(&format!("{}t", char::from(c)))).collect();
+        let spelt = |w: &[u16]| Entry::new(w.to_vec(), w.iter().map(|&c| letter_syllable(c)).collect());
+        // the user's otherwise
+        words[..3].iter().for_each(|w| _ = home.borrow_mut().as_mut().unwrap().model.list(&spelt(w)));
+        let mut seed = 5u32;
+        for step in 0..300 {
+            let mut given = words.clone();
+            given.retain(|_| {
+                seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                (seed >> 16) % 3 > step % 2
+            });
+            let by = step as usize % given.len().max(1);
+            given.rotate_left(by);
+            lexicon.list_latin(&given, &mut learner);
+            let side = home.borrow();
+            let model = &side.as_ref().unwrap().model;
+            for (i, w) in words.iter().enumerate() {
+                assert_eq!(model.knows_text(w), i < 3 || given.contains(w), "step {step}: {i}");
+            }
+            assert_eq!(model.listed_texts(), words[..3]);
+        }
     });
 }
 

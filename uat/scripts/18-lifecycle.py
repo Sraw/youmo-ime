@@ -742,6 +742,7 @@ def lc38_steps(d):
 case("LC-39", needs="release:0.7.1 的「备份全部」恢复到这一版；发版时手动跑")(lambda d: None)
 case("LC-40", needs="manual:要去掉 libyoumo_engine_ffi.so 后用 debug 密钥重签的 APK（check<Variant>EngineLibs 不让 Gradle 打出），手工装上照 .md 跑")(lambda d: None)
 case("LC-42", platforms="ios", needs="manual:iOS 拉下控制中心再回来，打括号、看网址框的后缀")(lambda d: None)
+case("LC-68", platforms="ios", needs="iosunit:TypingHarnessTests")(lambda d: None)
 
 
 @case("LC-43", base="B0", mutates=True, platforms="harmony", needs="harmony:数据组包；hdc 停 App、读 faultlog")
