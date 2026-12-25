@@ -129,13 +129,19 @@ export default function methodsHarnessTest() {
         h.acts.openPanel('Emoji');
         h.acts.showLayout('Text');
         const back = h.acts.shift;
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        const symbols = h.acts.shift;
         taps(h, ['h', 'i']);
         h.acts.openPanel('Emoji');
         h.settle();
         h.acts.showLayout('Text');
         const inWord = h.acts.shift;
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        const inWordAgain = h.acts.shift;
         h.close();
-        expect(`${back} ${inWord}`).assertEqual('once none');
+        expect(`${back} ${symbols} ${inWord} ${inWordAgain}`).assertEqual('once once none none');
         expect(field.text).assertEqual('Hi');
       }));
     // @Uat("PY-84", "PY-91", "PY-93")

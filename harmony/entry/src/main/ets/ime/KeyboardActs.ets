@@ -1326,17 +1326,22 @@ export class KeyboardActs {
       Typing.numbers.switched(board === 'Number');
     }
     this.board = board;
-    // back on the letters a sentence still starts with a capital; in a word what the field wants is as it began
-    this.shift = board === 'Text' && !Typing.composing() ? this.autoCaps.next('none', this.shown.wantsCaps) : 'none';
+    this.shift = this.shiftOn(board);
     if (board === 'Symbol') {
       this.view.openSymbols();
     }
     this.rebuild();
   }
 
+  // back on the letters a sentence still starts with a capital; in a word what the field wants is as it began
+  private shiftOn(board: string): string {
+    return board === 'Text' && !Typing.composing() ? this.autoCaps.next('none', this.shown.wantsCaps) : 'none';
+  }
+
   /** The symbols put away: the keys they were opened over. */
   closeSymbols(): void {
     this.board = this.under;
+    this.shift = this.shiftOn(this.board);
     this.rebuild();
   }
 
