@@ -2586,3 +2586,10 @@
 - **预期**：有「键盘图标：Material Icons」一行；每个 Rust 库一行，点开是许可全文，下面有 **打开网站**。
 - **JVM**：`LicensePageUatTest.aRustLibrarysLicenceIsShownWhole`、app/licenses `test_licenses.py`；设备上不跑。
 - **鸿蒙**：harness `CommonHarness/theLicencesListTheRustLibrariesAndTheKeysIcons`。
+
+### ST-680 [P2] 鸿蒙、iPhone：「输入法」页写着用的是哪种键盘
+- **前提**：鸿蒙或 iPhone；拼音、双拼（方案小鹤）、五笔、英文都在，键盘没改过。
+- **操作**：看 **输入法** 页每一行；拼音的 **键盘** 换成九键再回来看；双拼的方案换成乱序17 再看。
+- **预期**：拼音写「全键盘，可换 18 键、14 键……」，换了以后写「九键，可换全键盘……」；五笔只有一种键盘，不写；双拼用小鹤时写，用乱序17 时不写。
+- **鸿蒙**：单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others`。
+- **iOS**：单测 testTheKeyboardsLineSaysTheOneInUseAndTheOthers。

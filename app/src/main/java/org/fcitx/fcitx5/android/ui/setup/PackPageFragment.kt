@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackDownloads
 import org.fcitx.fcitx5.android.data.pack.PackImports
@@ -74,7 +75,7 @@ class PackPageFragment : Fragment() {
                 PackImports.busy()?.let(ctx::toast) ?: picker.launch(arrayOf("*/*"))
             }
         }
-        val downloads = PackDownloads.offered().map { from ->
+        val downloads = if (BuildConfig.PLAY) emptyList() else PackDownloads.entries.map { from ->
             MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 setText(from.label)
                 minHeight = ctx.dp(48)

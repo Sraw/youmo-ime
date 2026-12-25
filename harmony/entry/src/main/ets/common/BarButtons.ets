@@ -30,6 +30,14 @@ export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
 }
 
+// the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
+export const BAR_TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
+
+/** Whether the bar draws a button that is [on] lit: an engine's toggle is told there by its icon alone, and lit in ⋯ only. */
+export function barLit(key: string, on: boolean): boolean {
+  return on && !BAR_TOGGLES.includes(key);
+}
+
 /** What a screen reader says of a button that is a switch, wherever it stands. */
 export function barStateSaid(name: string, on: boolean): string {
   return `${name}，${on ? '已开' : '已关'}`;

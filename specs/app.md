@@ -106,9 +106,9 @@ dropping it failed; an act never written is taken back in memory, its undo `Done
 else `Unavailable`, `learning_undo_gone`) says `learning_undo_failed`, the chip
 then with no 撤销, no retry nor restart told (`CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo`). Whether a toggle entry is on is the
 host's `StatusEntry.active` (each toggle's `ActionLook::active`, worked out as its icon is), never read from the icon name's suffix.
-繁体, 全角 and 中文标点 keep one name in both states (`ToolbarButtonLooks.toggle`; HarmonyOS's `TOGGLE_NAMES`, iPhone's `Toolbar.toggles`), lit while on: a cell that said 简体 read as what a tap would do.
+繁体, 全角 and 中文标点 keep one name in both states (`ToolbarButtonLooks.toggle`; HarmonyOS's `TOGGLE_NAMES`, iPhone's `Toolbar.toggles`), lit in ⋯ while on: a cell that said 简体 read as what a tap would do. On the bar HarmonyOS and iPhone change their icon alone (`barLit`), the user's choice; Android's has always had the lit colour too.
 A switch whose name does not change is said on or off by a screen reader, alike on the bar and in ⋯ (`StatusAreaEntry.checked`, `ToolButton.setOn`; HarmonyOS's `barStateSaid`, iPhone's `Toolbar.onSaid`), one-handed mode and the floating keyboard among them.
-iPhone's panels take the system's text size up to 1.45 times (`UIFont.panel`): more would not fit over the keys. ⋯'s cells, its line and 关闭 are whole at the largest (`testTheMorePanelIsWholeInTheLargestText`).
+iPhone's panels take the system's text size up to 1.45 times (`UIFont.panel`): more would not fit over the keys. Left at their own size: the clipboard's row of up to eight buttons (at 1.45 times they do not fit 375 pt), its letters for the search and a card's number, 文本编辑's arrows and the emoji page, which are keys or signs. ⋯'s cells, its line and 关闭 are whole at the largest (`testTheMorePanelIsWholeInTheLargestText`).
 Its 输入法 page reads each setting through `SettingValues.now`, so a default is the table's, as the keyboard has it.
 The grid (`StatusAreaGrid`) makes its rows lower, to `StatusAreaEntryUi.minHeight` at the least, where that shows all of them, and else keeps 96 dp and scrolls; a name is one line, smaller where it is long (`LooksScreenshotTest`).
 Where `IdleUiPolicy` shows nothing (`IdleUi.emptyBar`), an email's or a
@@ -2404,7 +2404,7 @@ made is listed, used, exported and deleted like any other. Thumbnails (`ThemeThu
 theme's keys in little (`ThemeThumbnailKeys`, colours only: no key image decoded) over its base
 (its colour, or its picture: `ThemeAssets.thumbnail`).
 In each built-in theme the first candidate and a popup's or menu's chosen cell stand 3:1 from what is under them, a candidate's number 4.5:1
-(`chosen.rs`'s `what_is_chosen_reads_in_every_built_in_theme`, which names the ones let off and why). A bar button that is on has only its icon's colour, as the
+(`chosen.rs`'s `what_is_chosen_reads_in_every_built_in_theme`, which lets Pixel's and AMOLED 黑's popup off at 2.75: Android's own blue and teal, left by the user, as the Enter key's pair in the colour themes' menus). A bar button that is on has only its icon's colour, as the
 user chose; `tests/bar_on.tsv` holds that colour, so one a theme moves for the cells above needs another name for the bar (橙风's and 清心's `toolbarOn`).
 
 **Built-in themes** (060-render-p3 T3) are theme 4.0 files, `lib/keyboard-scene/src/commonMain/themes/`

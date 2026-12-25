@@ -5,7 +5,9 @@ import {
   AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, BarSpot, barSpread, barSwipedAcross, BarToggle,
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barStateSaid, barWithPins } from '../common/BarButtons';
+import {
+  BAR_BUTTON, BAR_NAMES, BAR_TOGGLES, BAR_WORKS, barChoice, barDropRefused, barLit, barMovedSaid, barName, barStateSaid, barWithPins
+} from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, ToolGround } from './CandidateBar';
@@ -173,9 +175,9 @@ function isOn(key: string, shown: Shown): boolean {
     key === 'habits' && !Typing.habits() || key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
 }
 
-// a button lit while what it turns on is on
+// a button's colour on the bar, or in ⋯ while it is off
 function lit(key: string, shown: Shown, colors: Record<string, number>, look?: SceneBarLook): string {
-  return isOn(key, shown) ? (look === undefined || CANDIDATES.shell === undefined ? colorOf(colors, 'accentKey') : css(CANDIDATES.shell.toolOnIcon)) :
+  return barLit(key, isOn(key, shown)) ? (look === undefined || CANDIDATES.shell === undefined ? colorOf(colors, 'accentKey') : css(CANDIDATES.shell.toolOnIcon)) :
     look !== undefined ? css(look.icon) : colorOf(colors, 'altKeyText');
 }
 
@@ -184,8 +186,6 @@ function faint(key: string, shown: Shown): number {
   return key === 'handwriting' && !shown.handwritingHere ? UNAVAILABLE : 1;
 }
 
-// the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
-const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
 // on or off beside a name that does not change
 const SWITCHES: string[] = ['handwriting', 'floating', 'one_handed'];
 // 按键音 and 振动: the settings page's switches, drawn on or off
@@ -238,7 +238,7 @@ function iconOf(b: BarButton, shown: Shown): string {
 
 // the buttons that do something here now
 function works(shown: Shown): string[] {
-  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
+  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(BAR_TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
     !(k === 'one_handed' && STYLE.floating) && !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain || shown.field !== 'text')));
 }
 
@@ -257,7 +257,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   }
   VOICE.outside();
   // ⋯ stays open over a toggle of the engine's, as Android's status area
-  if (TOGGLES.includes(key)) {
+  if (BAR_TOGGLES.includes(key)) {
     Typing.inTurn('other', () => Typing.flipToggle(key));
     return;
   }
@@ -648,7 +648,7 @@ export struct Toolbar {
           this.addressRow()
         } else {
           Stack() {
-            ToolGround({ on: isOn(b.key, this.shown), down: this.down === b.key, wide: this.cell })
+            ToolGround({ on: barLit(b.key, isOn(b.key, this.shown)), down: this.down === b.key, wide: this.cell })
             BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look), side: this.side(b.icon, this.cell) })
           }
           .opacity(faint(b.key, this.shown))
@@ -707,7 +707,7 @@ export struct MorePanel {
     // the app's settings before the engine's toggles, as Android's (not one the toolbar has no slot for, first here); no
     // button of the bar's, so always here
     const first = here.findIndex((b: BarButton) => !s.overflow.some((o: BarButton) => o.key === b.key));
-    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && TOGGLES.includes(b.key));
+    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && BAR_TOGGLES.includes(b.key));
     here.splice(toggles < 0 ? here.length : toggles, 0, { key: 'settings', icon: 'app-settings' });
     return here;
   }

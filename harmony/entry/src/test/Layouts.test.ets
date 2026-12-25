@@ -89,6 +89,7 @@ function put(s: Settings, writes: LayoutWrite[]): void {
 
 export default function layoutsTest() {
   describe('Layouts', () => {
+    // @Uat("ST-680")
     it('the_input_methods_line_says_the_keyboard_in_use_and_the_others', 0, () => {
       const all = [[FULL, '全键盘'], ['Keys18', '18 键'], [NINE_KEYS, '九键']];
       expect(keyboardLine(all, FULL)).assertEqual('全键盘，可换 18 键、九键');

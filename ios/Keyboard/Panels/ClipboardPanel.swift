@@ -335,6 +335,7 @@ final class ClipboardPanel: UIView {
     private func button(_ title: String, _ id: String, on: Bool = false, can: Bool = true, _ act: @escaping () -> Void) -> UIButton {
         let b = UIButton(type: .system, primaryAction: UIAction { _ in act() })
         b.setTitle(title, for: .normal)
+        // up to eight of these in one row: larger, they do not fit a 375 pt screen
         b.titleLabel?.font = .systemFont(ofSize: 15)
         b.setTitleColor(on ? accent : color("altKeyText", .label), for: .normal)
         b.isEnabled = can

@@ -390,6 +390,34 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertEqual(app.buttons["bar-one_handed"].value as? String, "已开")
     }
 
+    /// 繁体 and the others on: lit in ⋯, on the bar in the colours they have off.
+    // @Uat("TB-452")
+    func testTheBarDoesNotLightTheEnginesToggles() throws {
+        try launch()
+        h.settings.set("trad_simp,full_width,punctuation,|,hide", forKey: "toolbar_buttons")
+        h.otherField()
+        app.buttons["bar-menu"].tap()
+        h.settle()
+        func looks(_ key: String) throws -> (value: String?, tint: UIColor?, ground: ToolButton.Ground) {
+            let b = try XCTUnwrap(h.find("bar-\(key)") as? ToolButton, key)
+            return (b.accessibilityValue, b.tintColor, b.ground)
+        }
+        for key in ["trad_simp", "full_width", "punctuation"] {
+            if try looks(key).value == "已开" {
+                app.buttons["bar-\(key)"].tap()
+                h.settle()
+            }
+            let off = try looks(key)
+            XCTAssertEqual(off.value, "已关", key)
+            app.buttons["bar-\(key)"].tap()
+            h.settle()
+            let on = try looks(key)
+            XCTAssertEqual(on.value, "已开", key)
+            XCTAssertEqual(on.tint, off.tint, key)
+            XCTAssertEqual(on.ground, off.ground, key)
+        }
+    }
+
     /// Killed and shown again: the settings and what was learned are there, and it types.
     // @Uat("LC-11")
     func testKilledAndShownAgain() throws {

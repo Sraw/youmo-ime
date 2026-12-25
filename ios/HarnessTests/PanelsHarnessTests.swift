@@ -199,7 +199,9 @@ final class PanelsHarnessTests: HarnessCase {
         }
         func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
         var closed = false
-        let cells = (0..<12).map { MorePanel.Cell(key: "\($0)", name: "第 \($0)", icon: "edit", act: {}) }
+        let names = (Set(Toolbar.names.values).subtracting(Toolbar.toggles.values).sorted() + Toolbar.toggles.values.sorted() + ["恢复我的输入习惯"])
+        XCTAssertTrue(names.contains("不用我的输入习惯"))
+        let cells = names.enumerated().map { i, n in MorePanel.Cell(key: "\(i)", name: n, icon: "edit", on: i % 2 == 0, act: {}) }
         for saved in [true, false] {
             let p = MorePanel(cells, look: look, saved: saved, held: { _ in }, closed: {})
             func line(_ v: UIView) -> UILabel? {
@@ -214,6 +216,16 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertGreaterThanOrEqual(f.height, 44)
         close?.sendActions(for: .primaryActionTriggered)
         XCTAssertTrue(closed)
+        for (i, name) in names.enumerated() {
+            guard let b = all(more).first(where: { $0.accessibilityIdentifier == "more-\(i)" }) as? UIButton, let l = b.titleLabel else {
+                XCTFail(name)
+                continue
+            }
+            let need = (name as NSString).boundingRect(with: CGSize(width: l.bounds.width + 0.5, height: .greatestFiniteMagnitude),
+                                                       options: .usesLineFragmentOrigin, attributes: [.font: UIFont.panel(12)], context: nil).height
+            XCTAssertLessThanOrEqual(need, l.bounds.height + 1, "\(name) cut")
+            XCTAssertTrue(b.bounds.insetBy(dx: -0.5, dy: -0.5).contains(l.convert(l.bounds, to: b)), "\(name) at \(l.frame) out of \(b.bounds)")
+        }
         let scroll = all(more).compactMap { $0 as? UIScrollView }.first
         XCTAssertGreaterThan(scroll?.contentSize.height ?? 0, scroll?.bounds.height ?? 999, "its cells scroll")
 

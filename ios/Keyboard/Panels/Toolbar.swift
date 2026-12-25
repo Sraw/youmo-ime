@@ -92,8 +92,7 @@ final class Toolbar: UIView {
 
     var look = PanelLook() {
         didSet {
-            let on = Set(Typing.shared.toggles.filter(\.on).map(\.key))
-            for (key, b) in buttons { b.tintColor = tint(lit: on.contains(key) || key == "habits" && !Shared.useHabits) }
+            for (key, b) in buttons { b.tintColor = tint(lit: key == "habits" && !Shared.useHabits) }
             addresses.look = look
         }
     }
@@ -179,8 +178,9 @@ final class Toolbar: UIView {
             let toggle = toggles.first { $0.key == b.key }
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
-            // habits off is lit, as Android's: the keyboard is not as the user left it
-            let lit = b.key == "habits" && !habits || toggle?.on == true
+            // habits off is lit, as Android's: the keyboard is not as the user left it. A toggle is told by its icon alone
+            // here, and lit in ⋯
+            let lit = b.key == "habits" && !habits
             v.setImage(theme.icon(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side, tint: tint(lit: lit)), for: .normal)
             v.ground = .init(theme.shell, lit: lit, most: bar?.lineHeight ?? high)
             if let toggle {
@@ -408,6 +408,9 @@ final class MorePanel: UIView {
                 // the ground's edge takes the gap's room
                 c.imagePadding = cell.on ? 0 : 6
                 c.contentInsets.top = 0
+                // 不用我的输入习惯 in two lines on a 375 pt screen, in the largest text
+                c.contentInsets.leading = 1
+                c.contentInsets.trailing = 1
                 c.contentInsets.bottom = cell.on ? 6 : 0
                 var name = AttributedString(cell.name)
                 name.font = .panel(12)

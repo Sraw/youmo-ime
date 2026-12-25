@@ -64,12 +64,12 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         tabRow.isHidden = true
         let back = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in self?.back() })
         back.setTitle("返回", for: .normal)
-        back.titleLabel?.font = .systemFont(ofSize: 15)
+        back.titleLabel?.font = .panel(15)
         back.setTitleColor(color("altKeyText", .label), for: .normal)
         back.accessibilityIdentifier = "quick-list-back"
         let title = UILabel()
         title.text = "快速输入"
-        title.font = .boldSystemFont(ofSize: 15)
+        title.font = .panel(15, .bold)
         title.textColor = color("keyText", .label)
         header.spacing = 12
         header.alignment = .center
@@ -122,7 +122,7 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         for (i, v) in tabs.arrangedSubviews.enumerated() {
             guard let tab = v as? UIButton, var look = tab.configuration else { continue }
             let on = i == 0 ? folder == nil : folder == folders[i - 1]
-            let font: UIFont = on ? .boldSystemFont(ofSize: 15) : .systemFont(ofSize: 15)
+            let font: UIFont = .panel(15, on ? .bold : .regular)
             look.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
                 var a = a
                 a.font = font

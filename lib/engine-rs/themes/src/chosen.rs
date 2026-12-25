@@ -249,6 +249,8 @@ mod tests {
                 (
                     "popup",
                     chosen_pair(&cascade, &theme, "popup"),
+                    // 2.78 to 2.90 under Android's own blue and teal, which ⋯'s lit buttons have too: told to the
+                    // user, who left them
                     if ["pixel", "amoled-black"].contains(&id) { 2.75 } else { 3.0 },
                 ),
             ];
