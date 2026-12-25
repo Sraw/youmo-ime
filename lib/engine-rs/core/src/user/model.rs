@@ -1423,15 +1423,20 @@ impl<'d> UserModel<'d> {
     /// The texts of the user's dictionaries, packs and added words, blocked ones too, for the other input methods:
     /// by id, then the imports by place.
     pub fn listed_texts(&self) -> Vec<Text> {
-        let mut ids: Vec<i32> = self.listed.iter().copied().filter(|id| !self.latin_listed.contains(id)).collect();
-        ids.sort_unstable();
         let mut out: Vec<Text> = Vec::new();
         let mut seen: HashSet<Text> = HashSet::new();
-        let mut put = |t: Text, out: &mut Vec<Text>| {
-            if seen.insert(t.clone()) {
-                out.push(t);
+        self.for_each_listed(&mut |t| {
+            if seen.insert(t.to_vec()) {
+                out.push(t.to_vec());
             }
-        };
+        });
+        out
+    }
+
+    /// [listed_texts](Self::listed_texts), one listed in two readings or twice told each time.
+    pub fn for_each_listed(&self, put: &mut dyn FnMut(&[u16])) {
+        let mut ids: Vec<i32> = self.listed.iter().copied().filter(|id| !self.latin_listed.contains(id)).collect();
+        ids.sort_unstable();
         for id in ids {
             let text = match self.entries.get(&id) {
                 Some(e) => Some(e.text.clone()),
@@ -1440,16 +1445,15 @@ impl<'d> UserModel<'d> {
                 None => None,
             };
             if let Some(t) = text {
-                put(t, &mut out);
+                put(&t);
             }
         }
         // imports too: the tables offer them as a dictionary's, after their own
         if let Some(i) = &self.imports {
             for p in i.live_places(None) {
-                put(i.text(p).to_vec(), &mut out);
+                put(i.text(p));
             }
         }
-        out
     }
 
     pub fn dictionary_file(&self) -> Option<&DictionaryFile<'d>> {
