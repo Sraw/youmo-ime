@@ -267,24 +267,28 @@ extension TypingUITests {
             }
             func has(_ text: String, _ what: String) {
                 let there = expectation(for: NSPredicate { _, _ in (f.value as? String ?? "") == text }, evaluatedWith: nil)
-                XCTAssertEqual(XCTWaiter().wait(for: [there], timeout: 5), .completed, "\(name) \(what): \(f.value ?? "")")
+                XCTAssertEqual(XCTWaiter().wait(for: [there], timeout: 20), .completed, "\(name) \(what): \(f.value ?? "")")
             }
             proxyClear()
             has("", "cleared")
             proxy(["op": "insert", "text": text])
             proxy(["op": "move", "by": -3])
             swipe("c")
-            XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 5), name)
-            XCTAssertEqual(app.staticTexts["notice"].label, "已复制", name)
+            // what it says is gone in a second: told by what a paste puts in, where the cursor was before the copy
+            sleep(2)
             has(text, "copied")
+            swipe("v")
+            let twice = String(text.dropLast(3)) + text + String(text.suffix(3))
+            has(twice, "the copy pasted")
             swipe("x")
             has("", "cut")
             swipe("v")
-            has(text, "pasted")
+            has(twice, "pasted")
             swipe("q")
             sleep(1)
             swipe("e")
-            has(text.replacingOccurrences(of: "\n\n", with: "\nx\n"), "a line up")
+            let blank = try XCTUnwrap(twice.range(of: "\n\n", options: .backwards))
+            has(twice.replacingCharacters(in: blank, with: "\nx\n"), "a line up")
         }
     }
 

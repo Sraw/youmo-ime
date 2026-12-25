@@ -22,9 +22,9 @@ use unicode_segmentation::UnicodeSegmentation;
 /// No walk keeps the keys pressed meanwhile longer.
 const LIMIT_MS: i64 = 2000;
 const LINES_LIMIT_MS: i64 = 1000;
-/// The most Backspaces 剪切 and 清除 of a walked field press: they go in one turn, and the keyboard and the app stand still
-/// for them.
-const PRESSES: usize = 2000;
+/// The most characters 剪切 and 清除 of a walked field delete: their Backspaces go in one turn, and an app takes them one by
+/// one, standing still for a millisecond or so each (specs/pitfalls.md).
+const PRESSES: usize = 500;
 /// Waits in vain (of FieldGestures' `next`) before the app is taken to have told all, and before it is given up.
 const QUIET: u32 = 1;
 const SILENT: u32 = 5;

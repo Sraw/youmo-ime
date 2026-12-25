@@ -344,7 +344,7 @@ final class EditingHarnessTests: HarnessCase {
             try launch(["-text", "一句。二"])
             if how > 0 { h.proxy.textContentType = [.username, .oneTimeCode, .password][how - 1] }
             h.fullAccess = how > 0
-            h.controller.viewWillDisappear(false)
+            h.hide()
             h.show()
             h.proxy.cut = true
             h.proxy.tapCursor(at: 0)

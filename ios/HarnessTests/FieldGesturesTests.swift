@@ -648,7 +648,7 @@ final class FieldGesturesTests: XCTestCase {
     }
 
     func testAPagesOwnSpaceIsNoText() {
-        for (shown, sure) in [("\n 第二段", "第二段"), ("\n 第", "第"), ("\n ", "\n "), ("\n第二段", "\n第二段"), (" 第", " 第"), ("", "")] {
+        for (shown, sure) in [("\n 第二段", "第二段"), ("\n 第", "第"), ("\n ", "\n"), ("\n第二段", "\n第二段"), (" 第", " 第"), ("", "")] {
             XCTAssertEqual(FieldGestures.sure(shown), sure)
         }
         XCTAssertNil(FieldGestures.sure(nil))
@@ -667,9 +667,11 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertEqual(f.after, "一句。\n两句")
         for how in 0..<2 {
             let f = Field("", how == 0 ? "一\u{FFFC}二" : String(repeating: "字", count: 30_000))
-            FieldGestures(f).command("clear")
+            let g = FieldGestures(f)
+            g.command("clear")
             f.answerSlowly()
-            XCTAssertTrue(f.took().hasSuffix("say 没有清除，字都还在"))
+            let took = f.took()
+            XCTAssertTrue(took.hasSuffix("say 没有清除，字都还在"), "\(how) \(took)")
             XCTAssertEqual(f.presses, [])
         }
         let empty = Field("")

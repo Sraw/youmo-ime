@@ -283,6 +283,9 @@ proves a field whole, and 剪切 of what is shown would lose the rest. What was 
 - A web page counts characters, the other fields UTF-16 units.
 - A web page's text that is cut at a line break has a space after it that the field does not have: `FieldGestures.sure`
   leaves that start out, for all that reads the text before the cursor.
+- A Backspace costs the keyboard some 0.01 ms and the app about 1 ms, all of them before it does anything else: 500 took
+  0.7 s in a UITextView, 1,000 1.1 s, 5,000 5 s, 20,000 24 s, and in a web page's
+  textarea 1,000 0.5 s, 5,000 10 s, 20,000 did not end.
 - `selectedText` of a long selection is its first and last 250 or so units joined, with no sign of what is left out, and
   one ⌫ takes all of it. `clears.rs`' `selection_known` holds for one surely whole: no other is cut, copied or kept for 恢复.
 
@@ -292,8 +295,14 @@ move. An edge is known by a step past it that did nothing and one back that did.
 cursor at the start, ⇤ ⇥ and the lines (↑ ↓, the space's slide) all go through it; a new one belongs there too, never on
 one read of `documentContext…`. The order for 剪切 (`FieldGestures.takeOut`): both edges known, the pasteboard written and
 read back, only then the Backspaces, in the turn the last answer came in. Whatever else happens (a tap, another field, an
-app that tells nothing, two seconds over, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
-text and says so. Lines are to the next line break: where the app wraps one is told to no keyboard.
+app that tells nothing, two seconds over, more to delete than `PRESSES`, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
+text and says so. News told while the keyboard itself writes is the proxy's guess and no answer: `news` leaves it out.
+
+What was cleared is kept for 撤销 in memory (`clears.rs`), of every field but a password's, and never a text with a picture
+in it. A page's fields share one document identifier and an empty one reads like the next, so `field_told` lets go of all of
+it at any news later than an answer to our own edits (`Editing::others`), whatever the field shows.
+
+Lines are to the next line break: where the app wraps one is told to no keyboard.
 
 Held by `field_walk/tests.rs` (20,000 random orders on a field behaving as above), `EditingHarnessTests` on `FakeProxy.cut`,
 and on real fields `ProxySmokeUITests.testWholeField`: a change of how the proxy answers goes into all three.

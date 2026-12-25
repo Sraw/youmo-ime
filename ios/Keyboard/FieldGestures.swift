@@ -90,10 +90,11 @@ final class FieldGestures {
     private static let said = 16
 
     /// A web page puts a space after a line break its cut text begins with, one the field may not have: that start is left
-    /// out, as one cut a little later, or a ⌫ counted by it would take a character never shown.
+    /// out, as one cut a little later, or a ⌫ counted by it would take a character never shown. With nothing after it one of
+    /// the two is still sure.
     static func sure(_ before: String?) -> String? {
-        guard let before, before.hasPrefix("\n "), before.count > 2 else { return before }
-        return String(before.dropFirst(2))
+        guard let before, before.hasPrefix("\n ") else { return before }
+        return before.count > 2 ? String(before.dropFirst(2)) : "\n"
     }
 
     init(_ field: GestureField) {

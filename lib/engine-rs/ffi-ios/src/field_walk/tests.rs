@@ -387,16 +387,18 @@ fn what_follows_a_cursor_at_the_start_is_known_and_after_text_nothing() {
 // @Uat("TB-07")
 #[test]
 fn a_picture_after_the_cursor_or_too_much_to_delete_at_once_stays() {
-    let long = "一句话。\n".repeat(PRESSES / 5 + 1);
+    // no two places alike, or the walk could not tell one from the other
+    let long: String = (0..PRESSES / 4).map(|i| format!("第{i}句。\n")).collect();
     for text in ["一\u{fffc}二", "\u{fffc}", &long] {
         for shows in [Shows::Sentences, Shows::Window(500)] {
             let mut f = Field::new("", text, true, shows, Some(1));
             assert!(!f.walk(Goal::After, |_| {}).done, "{shows:?}");
             f.settle();
-            assert_eq!((f.all().as_str(), f.sides().0.as_str()), (text, ""), "{shows:?}");
+            assert!(f.all() == text, "{shows:?}");
+            assert_eq!(f.at, 0, "{shows:?}");
         }
     }
-    let most = "字".repeat(PRESSES);
+    let most: String = (0..PRESSES as u32).filter_map(|i| char::from_u32(0x4e00 + i)).collect();
     let mut f = Field::new("", &most, true, Shows::Window(500), Some(1));
     assert_eq!(f.walk(Goal::After, |_| {}).presses, PRESSES as u32);
     // a copy deletes nothing
