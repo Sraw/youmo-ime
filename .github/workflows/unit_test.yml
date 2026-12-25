@@ -134,11 +134,6 @@ jobs:
         if: success() || failure()
         run: python3 -m unittest discover -s ios/tools
 
-      # the facts the group's bot answers from
-      - name: Run knowledge bundle tests
-        if: success() || failure()
-        run: python3 docs/kb/tools/test_kb.py
-
       # what the HarmonyOS release's checks refuse, and a HAP that does not go on the device ends a test run
       - name: Run HarmonyOS tool tests
         if: success() || failure()
@@ -155,13 +150,19 @@ jobs:
         if: success() || failure()
         run: python3 uat/tools/uat.py counts
 
+      # tools/'s, the upstream sources' and the data job's scripts on a machine that lacks something (what they fetch is stubs)
+      - name: Run shell tool tests
+        if: success() || failure()
+        run: python3 -m unittest discover -s tools
+
       # the release gates' scripts (uat/gates): backup retargeting, the INI reading of their checks
       - name: Run gate tool tests
         if: success() || failure()
         working-directory: uat/gates
         run: python3 -m unittest test_gates
 
-      # fails on broken docs links, gone references and the size cap; prints settings no docs section names
+      # the facts the group's bot answers from: its tool's tests, then broken docs links, gone references and the size
+      # cap fail; settings no docs section names are printed
       - name: Check the group bot's knowledge base
         if: success() || failure()
         run: python3 -m unittest discover -s docs/kb/tools && python3 docs/kb/tools/build_kb.py --check
@@ -279,7 +280,7 @@ jobs:
       - name: Run theme maker tests
         if: success() || failure()
         run: |
-          node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/painter.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs web/theme-maker/test/skill.test.mjs
+          node --test web/theme-maker/test/*.test.mjs
 
       # the maker's tabs driven in a real browser (B13: every run and before a release): the runner's Chrome, without
       # its sandbox where CI is set (Ubuntu 24.04's AppArmor keeps it from user namespaces); its exit 2 (no browser
