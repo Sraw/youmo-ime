@@ -3025,9 +3025,10 @@ export interface SwipeEditorState {
   max: number;
 }
 
-/** code: the key code refused, nothing added; full: some did not fit. */
+/** code: the key code refused, long: the item over 16 characters, nothing added for either; full: some did not fit. */
 export interface SwipeAdded {
   code: string;
+  long: string;
   full: boolean;
 }
 
@@ -3071,6 +3072,8 @@ export class SwipePageDoor {
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
   listsNewer(): boolean;
+  /** The swipes are a later version's: kept, not changed. */
+  swipesNewer(): boolean;
   openKey(slotKey: string, longPress: string, board: string): SwipeKeyOpen;
   openScroll(id: string): boolean;
   closeEditor(): void;
