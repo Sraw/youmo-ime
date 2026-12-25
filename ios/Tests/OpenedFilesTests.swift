@@ -44,10 +44,25 @@ final class OpenedFilesTests: XCTestCase {
         var up = scenes.flatMap(\.windows).first { $0.isKeyWindow }?.rootViewController?.presentedViewController
         var all: [String] = []
         while let v = up {
-            all.append((v as? UIAlertController).map { "\($0.title ?? "")|\($0.message ?? "")" } ?? "sheet")
+            all.append((v as? UIAlertController).map { "\($0.title ?? "")|\($0.message ?? "")" } ?? sheet(v))
             up = v.presentedViewController
         }
         return all
+    }
+
+    /// An import's question by its title; "sheet" for any other.
+    private func sheet(_ v: UIViewController) -> String {
+        let title = (v as? UINavigationController)?.topViewController?.navigationItem.title
+        if title == "导入布局" { return LayoutModel.shared.opened?.said.title ?? "sheet" }
+        return v.children.lazy.map(sheet).first { $0 != "sheet" } ?? "sheet"
+    }
+
+    /// The layout's question answered as its buttons do.
+    private func answer(_ yes: Bool) throws {
+        let layouts = LayoutModel.shared
+        let asked = try XCTUnwrap(layouts.opened)
+        if yes { layouts.taken = asked }
+        layouts.opened = nil
     }
 
     private func words(_ name: String) throws -> URL {
@@ -105,18 +120,35 @@ final class OpenedFilesTests: XCTestCase {
         model.open(try layout("b.layout", named: "乙"), .layout)
         try await pause(1.5)
         XCTAssertEqual(presented.first?.hasPrefix("导入布局 甲？"), true, "\(presented)")
-        try tap("导入")
+        try answer(true)
         try await until("saved") { !names().isEmpty }
         XCTAssertEqual(names(), ["甲"])
         // where it is used, asked first
         try await until("used where") { layouts.asking != nil && !presented.isEmpty }
         layouts.asking = nil
         try await until("the second") { presented.first?.hasPrefix("导入布局 乙？") == true }
-        try tap("取消")
+        try answer(false)
         try await until("answered") { presented.isEmpty }
         XCTAssertEqual(names(), ["甲"])
         for c in layouts.cards where c.own { layouts.delete(c.id) }
         try await until("deleted") { names().isEmpty }
+    }
+
+    /// One picked that is read just as the first is said yes to is asked about after it.
+    func testALayoutReadAsAnotherIsTakenIsAskedAboutNext() async throws {
+        let layouts = LayoutModel.shared
+        try await until("the first page") { presented.isEmpty }
+        layouts.open(try layout("a.layout", named: "甲"))
+        try await until("the first") { presented.first?.hasPrefix("导入布局 甲？") == true }
+        layouts.open(try layout("b.layout", named: "乙"))
+        try answer(true)
+        try await until("used where") { layouts.asking != nil && !presented.isEmpty }
+        layouts.asking = nil
+        try await until("the second") { presented.first?.hasPrefix("导入布局 乙？") == true }
+        try answer(false)
+        try await until("answered") { presented.isEmpty }
+        for c in layouts.cards where c.own { layouts.delete(c.id) }
+        try await until("deleted") { !layouts.cards.contains { $0.own } }
     }
 
     /// Each is asked about once what is there is gone: another page's sheet, another kind's question.
@@ -136,7 +168,7 @@ final class OpenedFilesTests: XCTestCase {
         try await until("the pack") { presented == [askPack] }
         try tap("取消")
         try await until("the layout") { presented.first?.hasPrefix("导入布局 乙？") == true }
-        try tap("取消")
+        try answer(false)
         try await until("the list") { presented == [askWords] }
         try tap("取消")
         try await until("the last") { presented == ["不是能导入的文件|"] }

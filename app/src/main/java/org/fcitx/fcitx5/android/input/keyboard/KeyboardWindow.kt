@@ -314,6 +314,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.tempMode = tempMode
             // the toolbar's 手写: the current input method's own handwriting's
             it.inkSink = { reading, piece -> ink { offerInk(reading, piece) } }
+            it.inkBegins = service::inkBegins
             stripOwned = it.ownsSyllables
             preedit.ui.syllables.owned = stripHidden()
             spaceKeys.attach(it) {
@@ -463,6 +464,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     // the field of a restart with ink on the keys, as decided before the engine was told: the start here agrees with it.
     // A start the window never sees (a hardware keyboard's) leaves it to the next inputStarting, which resets it first.
     private var restartedSame: Boolean? = null
+
+    val inkDrawn: Boolean get() = ::keyboardView.isInitialized && currentKeyboard?.ink?.drawn == true
 
     /**
      * The service starting input, before it tells the engine ([restarting]: it focuses out and in). The same field's

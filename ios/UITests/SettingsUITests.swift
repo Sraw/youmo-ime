@@ -527,29 +527,15 @@ extension TypingUITests {
         XCTAssertFalse(row("qza").waitForExistence(timeout: 1))
     }
 
-    /// 取消 while a dictionary is read (a pipe, so that it is read for as long as the test takes): nothing of it is there,
-    /// the page can import again. The steps after are Rust's `an_import_cancelled_at_any_step…`.
+    /// 取消 while a dictionary is read (held for as long as the test takes): nothing of it is there, the page can import again. The steps after are Rust's `an_import_cancelled_at_any_step…`.
     // @Uat("WD-14i")
     func testABaseImportCancelled() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("huge.txt")
-        try? FileManager.default.removeItem(at: file)
-        XCTAssertEqual(mkfifo(file.path, 0o600), 0)
-        defer { try? FileManager.default.removeItem(at: file) }
-        signal(SIGPIPE, SIG_IGN)
-        let line = Data("莫猴饼\tmo hou bing\t10\n".utf8)
-        let tapped = DispatchSemaphore(value: 0)
-        // not the case's own expectation, which step waits for too
-        let written = XCTestExpectation(description: "written")
-        DispatchQueue.global().async {
-            if let to = try? FileHandle(forWritingTo: file) {
-                for _ in 0..<200 { try? to.write(contentsOf: line) }
-                _ = tapped.wait(timeout: .now() + 120)
-                for _ in 0..<20_000 { try? to.write(contentsOf: line) }
-                try? to.close()
-            }
-            written.fulfill()
-        }
-        launch(["-importBase", file.path])
+        let hold = FileManager.default.temporaryDirectory.appendingPathComponent("huge.hold")
+        try String(repeating: "莫猴饼\tmo hou bing\t10\n", count: 200).write(to: file, atomically: true, encoding: .utf8)
+        try Data().write(to: hold)
+        defer { for f in [file, hold] { try? FileManager.default.removeItem(at: f) } }
+        launch(["-importBase", file.path, "-holdImport", hold.path])
         open("settings-words")
         open("baseDictionaries")
         let cancel = app.buttons["importCancel"]
@@ -559,8 +545,7 @@ extension TypingUITests {
         cancel.tap()
         said("importSaid", "正在取消")
         XCTAssertFalse(cancel.exists)
-        tapped.signal()
-        wait(for: [written], timeout: 30)
+        try FileManager.default.removeItem(at: hold)
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["importSaid"])
         waitForExpectations(timeout: 60)
         XCTAssertFalse(app.alerts.firstMatch.exists)

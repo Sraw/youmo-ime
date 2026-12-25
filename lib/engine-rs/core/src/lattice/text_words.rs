@@ -28,6 +28,20 @@ impl WordScorer for ModelScores<'_, '_> {
     }
 }
 
+impl<S: WordScorer + ?Sized> WordScorer for &S {
+    fn context(&self, prev2: i32, prev: i32) -> i64 {
+        (**self).context(prev2, prev)
+    }
+
+    fn trigrams(&self, context: i64) -> Trigrams {
+        (**self).trigrams(context)
+    }
+
+    fn score_after(&self, context: i64, trigrams: Trigrams, word: i32) -> f32 {
+        (**self).score_after(context, trigrams, word)
+    }
+}
+
 /// `TextWords.Scratch`: [`TextWords::log_prob_in`]'s working arrays, kept by a caller scoring many texts.
 #[derive(Default)]
 pub struct TextWordsScratch {

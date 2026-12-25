@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 youmo-board = { path = "../board" }
 youmo-host = { path = "../host" }
+youmo-settings = { path = "../settings" }
 youmo-typist = { path = "../typist" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

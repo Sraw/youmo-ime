@@ -224,7 +224,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         ems += items[ems.count...].map { c in
             let width = c.readings.isEmpty ? (c.text as NSString).size(withAttributes: [.font: font]).width
                 : CandidateWords(c.text, readings: c.readings, look: face).width
-            return Float(width / Self.standard)
+            return Float((width + ExpandedCell.beside(c.hint)) / Self.standard)
         }
         layout.spans = expandedSpans(columns: UInt32(layout.columns), ems: ems).map(Int.init)
         list.reloadData()
@@ -251,8 +251,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let cell = v.dequeueReusableCell(withReuseIdentifier: "cell", for: at)
         guard let c = cell as? ExpandedCell else { return cell }
         let text = items[at.item].text, index = from + at.item
-        var face = face
-        c.show(CandidateFace(text, readings: items[at.item].readings, look: face), look)
+        c.show(CandidateFace(text, readings: items[at.item].readings, look: face), hint: items[at.item].hint, look)
         c.accessibilityIdentifier = "expanded-\(at.item)"
         c.accessibilityCustomActions = [UIAccessibilityCustomAction(name: CandidateMenu.action) { [weak self] _ in
             self?.held(index, text)
@@ -450,11 +449,15 @@ private final class ZonesMask: UIView {
 
 private final class ExpandedCell: UICollectionViewCell {
     private var face: CandidateFace?
+    // the keys still to press, beside the word as in the bar
+    private let hint = UILabel()
+    private static let gap: CGFloat = 4, hintFont = UIFont.systemFont(ofSize: 13)
     private let right = UIView(), under = UIView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        [right, under].forEach(contentView.addSubview)
+        hint.font = Self.hintFont
+        [hint, right, under].forEach(contentView.addSubview)
         selectedBackgroundView = UIView()
         isAccessibilityElement = true
         accessibilityTraits = .button
@@ -462,7 +465,13 @@ private final class ExpandedCell: UICollectionViewCell {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
-    func show(_ face: CandidateFace, _ look: PanelLook) {
+    /// What a [hint] takes past its word.
+    static func beside(_ hint: String) -> CGFloat {
+        hint.isEmpty ? 0 : gap + (hint as NSString).size(withAttributes: [.font: hintFont]).width.rounded(.up)
+    }
+
+    func show(_ face: CandidateFace, hint: String, _ look: PanelLook) {
+        (self.hint.text, self.hint.textColor) = (hint, face.look.readingColor)
         self.face?.removeFromSuperview()
         self.face = face
         // the cell's, the tap and what VoiceOver reads
@@ -473,6 +482,7 @@ private final class ExpandedCell: UICollectionViewCell {
         for v in [right, under] { v.backgroundColor = look.divider }
         selectedBackgroundView?.backgroundColor = look.color("keyPressHighlight", .systemFill)
         accessibilityLabel = face.accessibilityLabel
+        accessibilityValue = hint.isEmpty ? nil : hint
     }
 
     override func layoutSubviews() {
@@ -480,11 +490,14 @@ private final class ExpandedCell: UICollectionViewCell {
         let b = contentView.bounds
         if let face {
             // one longer than a row is drawn smaller, whole
-            let width = face.intrinsicContentSize.width, fit = min(1, (b.width - 4) / max(1, width))
-            face.transform = .identity
-            face.bounds = CGRect(x: 0, y: 0, width: width, height: b.height)
-            face.center = CGPoint(x: b.midX, y: b.midY)
-            face.transform = CGAffineTransform(scaleX: fit, y: fit)
+            let width = face.intrinsicContentSize.width, beside = Self.beside(hint.text ?? "")
+            let fit = min(1, (b.width - 4) / max(1, width + beside)), left = b.midX - (width + beside) * fit / 2
+            for (v, x, w) in [(face, 0, width), (hint, width + Self.gap, max(0, beside - Self.gap))] as [(UIView, CGFloat, CGFloat)] {
+                v.transform = .identity
+                v.bounds = CGRect(x: 0, y: 0, width: w, height: b.height)
+                v.center = CGPoint(x: left + (x + w / 2) * fit, y: b.midY)
+                v.transform = CGAffineTransform(scaleX: fit, y: fit)
+            }
         }
         right.frame = CGRect(x: b.maxX - 0.5, y: 0, width: 0.5, height: b.height)
         under.frame = CGRect(x: 0, y: b.maxY - 0.5, width: b.width, height: 0.5)

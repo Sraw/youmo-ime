@@ -416,6 +416,8 @@
 
 - **鸿蒙**：在 **关于 → 开发者**。日志是 App 和键盘自己记的（鸿蒙不让应用读系统日志），页上能 **清空**、**导出**；开着 **编辑器信息检查器** 去点首页「网址」框再回来，页上列出 inputPattern「URI (6)」。日志里没有框所在的应用名和提示文字：`harmony/entry/src/test/FieldInfo.test.ets`、youmo-engine-ohos 的 `journal` 测试、harness 的 `FieldHarness.theLogHasTheFieldAndNothingTyped`；页面手工看。
 
+- **iPhone**：在 **关于 → 开发者**。日志同鸿蒙，是 App 和键盘自己记的；键盘的那些要有完全访问。检查器开着时键盘的 **⋯** 面板里多一个 ⓘ，点开列出 keyboardType「URL (3)」：`JournalTests`、`FieldTests`、harness `BoardsHarnessTests/testTheFieldInspector`，页面 `testDeveloperPage`。
+
 ### ST-31 [P1] 关于
 - **前提**：B0-设置，**⋮ → 关于**。
 - **操作**：看页面；点"第三方库许可证"。
@@ -1451,7 +1453,7 @@
 - **操作**：**开发者 → 清空剪贴板数据库**，看确认框，点确定；打开剪贴板面板看两页。
 - **预期**：确认框写「剪贴板数据库将会被完全清空，包括收藏。继续吗？」；确认后最近和收藏都空了。
 - **JVM**：`DeveloperUatTest.clearingTheClipboardDatabaseTakesTheFavouritesToo`；设备上不跑。
-- **鸿蒙**：在 **设置 → 剪贴板与表情 → 剪贴板** 点 **全部清空**，确认框写「删除剪贴板的全部内容，收藏也在内？删了不能恢复。」；手工。
+- **鸿蒙、iPhone**：在 **设置 → 剪贴板与表情 → 剪贴板** 点 **全部清空**，确认框写「删除剪贴板的全部内容，收藏也在内？删了不能恢复。」；手工。
 
 ### ST-218 [P1] 「滑动列」卡片：九键列加 `#`、排到第 2 位、标「不转中文标点」，再恢复默认
 <!-- dev/design/063-number-pad-t9 -->
@@ -2587,9 +2589,27 @@
 - **JVM**：`LicensePageUatTest.aRustLibrarysLicenceIsShownWhole`、app/licenses `test_licenses.py`；设备上不跑。
 - **鸿蒙**：harness `CommonHarness/theLicencesListTheRustLibrariesAndTheKeysIcons`。
 
+### ST-670 [P1] iPhone：主题的 ⋯ 里有信息、导出、删除，导入前看得到样子
+- **前提**：iPhone，一个带背景图、没有布局的 .theme 文件。
+- **操作**：导入它，看确认的那一页，点 **导入**；**设置 → 外观** 里点它下面的 **⋯ → 信息**；再点 **⋯ → 删除**，确认。
+- **预期**：确认页最上面是用它画的键盘，没有 **一起导入**；信息写着名字、主题格式，和图；删掉后没有了。内置主题没有 **⋯**。
+- **iPhone**：`testThemeInformation`、`ThemesTests` 的 `testAnImportIsAskedWithItsPicture`、`testACardTellsOfItsTheme`。
+
+### ST-671 [P1] iPhone：App 横过来用
+- **前提**：iPhone，锁定竖屏关着。
+- **操作**：把手机横过来，看首页、**外观**、**大小与样式**、**关于**；再竖回来。
+- **预期**：都跟着转，行和字没有被刘海挡住；**大小与样式** 的预览在左边、行在右边，能滚能点。
+- **iPhone**：`testTheAppTurned`。
+
+### ST-672 [P1] iPhone：「关于」的版本几栏，内置数据超过半年的提醒
+- **前提**：iPhone。
+- **操作**：打开 **设置 → 关于**；把手机日期往后调一年，重开 App 看首页。
+- **预期**：有基础数据、提交时间、构建 Git 哈希（点了打开那次提交的页面）；首页最上面写「这一版已超过半年」「新词随新版本发布，到 App Store 看看有没有更新」；日期调回来后没有了。
+- **iPhone**：`AboutTests` 的 `testTheBuildSaysWhatItIsMadeOf`、`testOldDataIsToldOf`，`testDeveloperPage`。
+
 ### ST-680 [P2] 鸿蒙、iPhone：「输入法」页写着用的是哪种键盘
 - **前提**：鸿蒙或 iPhone；拼音、双拼（方案小鹤）、五笔、英文都在，键盘没改过。
 - **操作**：看 **输入法** 页每一行；拼音的 **键盘** 换成九键再回来看；双拼的方案换成乱序17 再看。
 - **预期**：拼音写「全键盘，可换 18 键、14 键……」，换了以后写「九键，可换全键盘……」；五笔只有一种键盘，不写；双拼用小鹤时写，用乱序17 时不写。
-- **鸿蒙**：单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others`。
+- **鸿蒙**：设备脚本（双拼那一步手工看）；那一行怎么写由单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others` 断言。
 - **iOS**：单测 testTheKeyboardsLineSaysTheOneInUseAndTheOthers。

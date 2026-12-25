@@ -126,4 +126,11 @@ final class SettingValuesTests: XCTestCase {
         SettingValues.put("code_row_style", .text(text: "InField"), in: settings)
         XCTAssertEqual(settingRows(stored: SettingValues.stored(in: settings), facts: [])["code_row_style"]?.value, .text(text: "InField"))
     }
+
+    /// The room under the keyboard each way up is known however the app is held.
+    func testTheRoomUnderTheKeyboardIsKnownTurned() {
+        XCTAssertEqual(ScreenRoom.below(now: 34, landscape: false), [34, 21])
+        XCTAssertEqual(ScreenRoom.below(now: 21, landscape: true), [34, 21])
+        XCTAssertEqual(ScreenRoom.below(now: 0, landscape: true), [0, 0], "a home button")
+    }
 }

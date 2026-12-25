@@ -101,7 +101,7 @@ private struct InputMethodSettings: View {
     var body: some View {
         Form {
             KeyboardChoice.Row(im: im, state: $keyboards)
-            if case .these(let all) = keyboards, all.now == "NineKeys" { nineKeys }
+            if case .these(let all) = keyboards, all.nine { nineKeys }
             switch im {
             case InputMethod.shuangpin:
                 if !schemes.isEmpty {
@@ -158,7 +158,7 @@ private struct InputMethodSettings: View {
         }
     }
 
-    /// 九键's, while this input method's keyboard is the nine keys.
+    /// 九键's, while this input method's keyboard is the nine keys, a layout of the user's too.
     @ViewBuilder
     private var nineKeys: some View {
         if im == InputMethod.english {

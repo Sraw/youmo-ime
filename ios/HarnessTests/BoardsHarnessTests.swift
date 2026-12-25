@@ -298,6 +298,23 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value == '★w'")
     }
 
+    /// 编辑器信息检查器: an ⓘ in ⋯ while the switch is on, what the field says of itself behind it.
+    // @Uat("ST-29")
+    func testTheFieldInspector() throws {
+        try launch()
+        more()
+        XCTAssertFalse(app.buttons["more-field_info"].exists)
+        app.buttons["more-close"].tap()
+        h.settings.set(true, forKey: Journal.inspectorKey)
+        defer { h.settings.removeObject(forKey: Journal.inspectorKey) }
+        more()
+        app.buttons["more-field_info"].tap()
+        XCTAssertTrue(app.staticTexts["field-keyboardType"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["field-keyboardType"].label, "keyboardType：default (0)")
+        app.buttons["field-info-close"].tap()
+        XCTAssertFalse(app.staticTexts["field-keyboardType"].exists)
+    }
+
     private func holdSpace() {
         app.buttons["key-space"].press(forDuration: 1)
     }

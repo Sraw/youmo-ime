@@ -128,6 +128,7 @@ enum SettingTexts {
             ])),
             SettingItem(id: "CandidateReading", title: "候选词注音", summary: "在候选词的每个字上标出读音和声调；候选栏会变高、候选词变宽",
                         look: .plain(names: [("Off", "关闭"), ("Pinyin", "拼音"), ("Zhuyin", "注音符号")])),
+            SettingItem(id: "PageSize", title: "每页候选数", summary: "长按候选的「往后排」把词排到第一页后面，这里定第一页算几个；候选栏左右滑，不分页"),
         ]
         // their data is in the keyboard only when the build put it there
         if EngineFiles.has("emoji") {
@@ -184,6 +185,7 @@ struct SettingsPage: View {
     /// The keyboard drawn over the page as its settings leave it.
     var preview = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.verticalSizeClass) private var room
     @State private var source: ThemeSource?
     // 自己调's sliders while they are dragged
     @State private var tried: [LevelWrite]?
@@ -206,18 +208,23 @@ struct SettingsPage: View {
     }
 
     var body: some View {
+        // turned, over the rows it would leave them no room; the form the one view either way, its place in it kept
         VStack(spacing: 0) {
-            if preview {
-                let _ = picks
-                SizePreview(source: source, style: sizeStyle.trying(tried))
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.systemGroupedBackground))
+            if preview, room != .compact { look.frame(maxWidth: .infinity).background(Color(.systemGroupedBackground)) }
+            HStack(spacing: 0) {
+                if preview, room == .compact {
+                    look.padding(.horizontal, 12).frame(maxHeight: .infinity, alignment: .top).background(Color(.systemGroupedBackground))
+                }
+                form
             }
-            form
         }
         .onAppear(perform: readSource)
         .changed(scheme) { _ in readSource() }
+    }
+
+    private var look: some View {
+        let _ = picks
+        return SizePreview(source: source, style: sizeStyle.trying(tried)).padding(.vertical, 8)
     }
 
     private var form: some View {

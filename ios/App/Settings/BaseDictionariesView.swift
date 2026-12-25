@@ -155,7 +155,15 @@ struct BaseDictionariesView: View {
         let pack = Shared.pack?.path
         let run = ImportRun()
         self.run = run
-        PickedFile.run({ try PickedFile.with(url, by: run.file) { basePrepare(path: $0.path, name: file, out: out.path, pack: pack, work: run.work) } }) { r in
+        PickedFile.run({ try PickedFile.with(url, by: run.file) { at in
+            #if DEBUG
+            // the tests' import held under way: `-holdImport <file>`, as long as that file is there
+            if let hold = UserDefaults.standard.string(forKey: "holdImport") {
+                while FileManager.default.fileExists(atPath: hold) { usleep(50_000) }
+            }
+            #endif
+            return basePrepare(path: at.path, name: file, out: out.path, pack: pack, work: run.work)
+        } }) { r in
             if self.run === run { (working, self.run) = (nil, nil) }
             switch r {
             case _ where run.cancelled: try? FileManager.default.removeItem(at: out)

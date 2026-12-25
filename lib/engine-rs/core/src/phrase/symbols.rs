@@ -26,6 +26,13 @@ impl Symbols {
         Self::of(word).iter().filter(|s| s.chars().all(|c| shows(c.encode_utf8(&mut buf)))).cloned().collect()
     }
 
+    /// Every character of every symbol, some more than once.
+    pub fn every_char() -> impl Iterator<Item = char> {
+        Self::read(TABLE)
+            .into_iter()
+            .flat_map(|(_, symbols)| symbols.into_iter().flat_map(|s| s.chars().collect::<Vec<_>>()))
+    }
+
     fn read(text: &'static str) -> Vec<(&'static str, Vec<String>)> {
         text.lines()
             .filter(|l| !l.is_empty() && !l.starts_with('#'))

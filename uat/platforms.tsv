@@ -7,14 +7,13 @@ harmony,ios	HK-24 HW-16 PAN-18 PAN-27 PR-03 PR-04 PR-05 PR-106 PR-107 PR-109 PR-
 harmony,ios	ST-02 ST-47 ST-156 ST-157 ST-158 ST-159 ST-165 ST-166 ST-167 ST-168 ST-169 ST-194 ST-223	还没做（P82）：设置里的搜索
 harmony,ios	LC-20 ST-25	界面只有简体中文
 harmony	ST-119	还没做（P81）：改错后问要不要记住，没有次数可看
-ios	ST-29 ST-119 ST-196 ST-199	还没做（P99）：开发者页、日志；没有本机处理器那一栏
+ios	ST-199	没有「本机处理器」那一栏：iPhone 都是高档
 harmony,ios	TB-03	系统不让输入法叫应用撤销、重做
 harmony,ios	KB-53 TB-90	没有接系统的自动填充
 harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-406）
 harmony,ios	PR-07 PR-54	认不出无痕的框
 harmony	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
 ios	PR-08 TB-83 TB-401	还没做（P85）：带「敏感」标记的整条不收，安卓收下画成圆点
-harmony	LS-58 LS-59	还没做（P34）：横屏时键盘铺到刘海下面
 ios	LS-58 LS-59	还没做（P111）：横屏时键盘铺到刘海下面
 harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-59 VO-67 WD-58 WD-59	还没做（P81）：改错后问要不要记住
@@ -26,7 +25,7 @@ ios	KB-145 LC-52	安卓系统或安卓版自己的做法
 harmony	ST-78	还没做（P90）：主题的「动态取色」
 ios	ST-78	主题没有「动态取色」：系统不把壁纸的颜色告诉应用
 ios	VO-*	没有语音输入：键盘扩展用不了麦克风
-ios	ST-69 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
+ios	ST-69 ST-119 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
 ios	HK-* KB-131	没有实体键盘：键盘扩展收不到它的按键
 ios	AX-13 HW-* LC-35 ST-122 ST-123 ST-124 TB-67	没有手写
 ios	LC-18 LS-40 LS-45 LS-67 MN-03 MN-10 MN-11 MN-12 MN-13 TB-22 TB-23 TB-24 TB-32 TB-34 TB-35 TB-36 TB-37 TB-39 TB-53 TB-58 TB-59 TB-60 TB-62 TB-63 TB-91 TB-371	没有悬浮键盘
@@ -46,6 +45,7 @@ ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
 harmony,ios	KB-378	键的滑动在 Rust 里一次接好，没有安卓「用到才做键」这一步（用例里自己写的）
 ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
 android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
+android	ST-680	「输入法」页那一行不写键盘，在齿轮里看
 android,ios	SET-42 SET-43 SET-48 ST-590 ST-591 KB-519	鸿蒙自己的用例
 android,harmony	ST-574	iPhone 自己的用例；安卓、鸿蒙的开关见 ST-570
 harmony,ios	TB-443	安卓自己的用例；鸿蒙见 TB-444，iPhone 见 TB-445
@@ -62,3 +62,8 @@ ios	ST-653	键盘打不开 App 的页面，对话框不会被换掉
 ios	PR-144	导入资源包和恢复备份各做各的，都不重启 App，不用等
 android	PR-147	iPhone、鸿蒙自己的用例，安卓一直这样
 android,harmony	AX-43	iPhone 自己的用例
+android,harmony	TB-480 TB-481 TB-483	iPhone 自己的用例；安卓、鸿蒙的候选栏和提示见 PY-175 一类用例
+android	TB-482	鸿蒙、iPhone 自己的用例：安卓的引擎列候选时就问字体
+android,ios	TB-484	鸿蒙自己的用例；安卓、iPhone 的「编辑菜单」见各自的键盘用例
+android,ios	AX-44	鸿蒙自己的用例；安卓见 MN-42，iPhone 见 MN-74
+android,ios	LS-82	鸿蒙自己的用例；安卓的导航栏见 ST-261，iPhone 的那一排在键盘外面

@@ -14,6 +14,9 @@ settings:
     MARKETING_VERSION: "${YOUMO_VERSION}"
     CURRENT_PROJECT_VERSION: "${YOUMO_BUILD}"
     YOUMO_SOURCE_TAG: "${YOUMO_SOURCE_TAG}"
+    YOUMO_COMMIT: "${YOUMO_COMMIT}"
+    YOUMO_COMMIT_TIME: "${YOUMO_COMMIT_TIME}"
+    YOUMO_DATA: "${YOUMO_DATA}"
     # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
@@ -149,10 +152,15 @@ targets:
         YoumoPrivacyPolicyURL: ""
         # the tag 关于's 源代码 leads to, empty for a build of no such tag
         YoumoSourceTag: $(YOUMO_SOURCE_TAG)
-        # for an iPad build (TARGETED_DEVICE_FAMILY "1,2"), portrait alone there too: without it App Store validation
-        # wants all four orientations (multitasking). An iPhone-only build has it unused
+        # 关于's 构建 Git 哈希, 提交时间 and 基础数据
+        YoumoCommit: $(YOUMO_COMMIT)
+        YoumoCommitTime: $(YOUMO_COMMIT_TIME)
+        YoumoData: $(YOUMO_DATA)
+        # for an iPad build (TARGETED_DEVICE_FAMILY "1,2"): without it App Store validation wants all four orientations
+        # (multitasking). An iPhone-only build has it unused
         UIRequiresFullScreen: true
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         LSSupportsOpeningDocumentsInPlace: false
         # .youmopack: 用其他应用打开 and the share sheet offer the app; the system copies the file into Documents/Inbox
         CFBundleDocumentTypes:

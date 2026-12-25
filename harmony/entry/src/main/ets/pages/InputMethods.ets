@@ -118,7 +118,7 @@ struct InputMethodsPage {
                   Column({ space: 2 }) {
                     Text(nameOf(im)).fontSize(18).id(`method-${im}`)
                     if (this.keyboard(im).length > 0) {
-                      Text(this.keyboard(im)).fontSize(13).fontColor(GREY).id(`method-keyboard-${im}`)
+                      Text(this.keyboard(im)).fontSize(13).fontColor(GREY).id(`keyboard-of-${im}`)
                     }
                   }
                   .alignItems(HorizontalAlign.Start)

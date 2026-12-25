@@ -945,6 +945,7 @@ struct KeyboardPage {
   private sceneLooks(theme: SceneTheme): void {
     const scenes = CANDIDATES.scened(theme, this.landscape());
     this.barBase = theme.barBase(scenes);
+    PANEL_ROOM.rowLook(theme.systemRowLook(scenes, this.colors['background'] ?? 0) ?? undefined);
     this.written = theme.written(scenes);
     this.pickerLook = theme.pickerLook(true, scenes) ?? undefined;
   }
@@ -2089,7 +2090,13 @@ struct KeyboardPage {
           if (this.style.stripAt(false)) {
             FloatingStrip({ colors: this.colors, icons: this.barIcons })
           }
-          Column().width('100%').height(`${this.room.bottom + this.room.below}px`).backgroundColor(this.color('background'))
+          Column() {
+            Column().width('100%').layoutWeight(1)
+            Column().width('100%').height(`${this.room.below}px`).backgroundColor(css(this.room.row?.ground ?? this.colors['background'] ?? 0))
+          }
+          .width('100%')
+          .height(`${this.room.bottom + this.room.below}px`)
+          .backgroundColor(css(this.room.row?.underKeys ?? this.colors['background'] ?? 0))
         }
         .width('100%')
         .layoutWeight(1)

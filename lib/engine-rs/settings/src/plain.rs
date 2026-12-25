@@ -83,9 +83,9 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("clipboard_pins_moved_told", Store::App, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
         plain("symbol_panel_category", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("learning.use_habits", Store::App, Kind::Bool, Value::Bool(true), EVERY),
-        plain("verbose_log", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
+        plain("verbose_log", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain("pid", Store::App, Kind::Int { min: -2147483648, max: 2147483647, step: 1 }, Value::Int(0), ANDROID_ONLY),
-        plain("editor_info_inspector", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
+        plain("editor_info_inspector", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain(
             "rust_engine_panics",
             Store::App,
@@ -438,7 +438,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("floating_handle", Store::Theme, Kind::Choice(vec!["Bottom", "Top"]), text("Bottom"), EVERY),
         plain("always_show_floating_handle", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),
         plain("pet_above", Store::Theme, Kind::Bool, Value::Bool(true), EVERY),
-        plain("landscape_under_cutout", Store::Theme, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
+        plain("landscape_under_cutout", Store::Theme, Kind::Bool, Value::Bool(false), &["android", "ohos"]),
         plain(
             "key_border_choice",
             Store::Theme,

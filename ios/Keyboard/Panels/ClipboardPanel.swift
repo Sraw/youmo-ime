@@ -8,6 +8,7 @@ final class ClipboardPanel: UIView {
         /// Typed at the cursor, past the engine.
         var type: (String) -> Void
         var say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        var sayOnce: (String) -> Void
         var close: () -> Void
         /// The clips changed, maybe after this panel closed: the one open now shows them.
         var changed: () -> Void
@@ -42,6 +43,7 @@ final class ClipboardPanel: UIView {
             return !done ? .failed : kept ? .kept : .refused
         },
         say: { [weak self] in self?.host.say($0, nil) },
+        sayOnce: host.sayOnce,
         done: { [weak self] in self?.pastedOne() },
         kept: { [weak self] in self?.copied() },
         seen: { PasteMarks.seen },

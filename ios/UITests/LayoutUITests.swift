@@ -27,9 +27,10 @@ extension TypingUITests {
         XCTAssertFalse((row.value as? String ?? "").contains("（自定义）"), app.debugDescription)
         app.terminate()
         try importLayout("azerty", methods: methods)
-        XCTAssertTrue(app.alerts.buttons["导入"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.buttons["layoutImport"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["layoutPicture"].firstMatch.exists, app.debugDescription)
         step("40-layout-ask")
-        app.alerts.buttons["导入"].tap()
+        app.buttons["layoutImport"].tap()
         XCTAssertTrue(app.switches["layout-slot-engine-pinyin"].waitForExistence(timeout: 10), app.debugDescription)
         for im in ["pinyin", "shuangpin"] { app.switches["layout-slot-engine-\(im)"].switches.firstMatch.tap() }
         app.buttons["layout-slots-done"].tap()
@@ -74,8 +75,8 @@ extension TypingUITests {
     /// The keyboard ended twice as it drew the layout: the app's board, then said in the app.
     func testLayoutThatCrashed() throws {
         try importLayout("big-number", ["-testLayoutEnds", "YES"])
-        XCTAssertTrue(app.alerts.buttons["导入"].waitForExistence(timeout: 20), app.debugDescription)
-        app.alerts.buttons["导入"].tap()
+        XCTAssertTrue(app.buttons["layoutImport"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["layoutImport"].tap()
         XCTAssertTrue(app.alerts.buttons["用"].waitForExistence(timeout: 10), app.debugDescription)
         app.alerts.buttons["用"].tap()
         app.alerts.buttons["好"].tap()

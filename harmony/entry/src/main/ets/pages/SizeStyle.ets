@@ -15,7 +15,7 @@ import { KEYBOARD_MOTION, NO_ANIMATION, PET_ABOVE } from '../common/FxSettings';
 import {
   BottomPadding, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
-  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW, TOOLBAR_FILLS
+  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW, TOOLBAR_FILLS, UNDER_CUTOUT
 } from '../common/SizeStyle';
 import { IconData, NoAssets, PaintAssets } from '../ime/scene/ScenePainter';
 import { SizePreview } from '../ime/scene/SizePreview';
@@ -306,6 +306,10 @@ struct SizeStylePage {
           SwitchLine({
             title: '宠物可以站到键盘上面', summary: '主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边', on: this.s.fx.petAbove, name: `size-${PET_ABOVE}`,
             put: (on: boolean) => this.put([[PET_ABOVE, on]])
+          })
+          SwitchLine({
+            title: '横屏时铺到刘海下面', summary: '带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上',
+            on: this.s.size.underCutout, name: `size-${UNDER_CUTOUT}`, put: (on: boolean) => this.put([[UNDER_CUTOUT, on]])
           })
 
           this.section('按键样式')

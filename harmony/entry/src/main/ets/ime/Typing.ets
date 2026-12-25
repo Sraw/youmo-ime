@@ -1,18 +1,20 @@
 // The keyboard's side of typing: keys to the Rust engine (libyoumo_ohos.so), its reply applied to the field. The
 // engine is made on this thread at the first key and used on it alone (the binding refuses other threads).
 import BuildProfile from 'BuildProfile';
-import { pasteboard } from '@kit.BasicServicesKit';
+import { deviceInfo, pasteboard } from '@kit.BasicServicesKit';
 import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
-  learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
+  FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
+import { undrawnFound } from '../common/AppEngine';
+import { appVersion } from '../common/AppVersion';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { slotOf } from '../common/KeyboardChoices';
@@ -26,6 +28,7 @@ import { schemeRead } from '../common/Schemes';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   SYSTEM_ROWS,
+  ZHUYIN_TOLD,
   ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
@@ -35,9 +38,12 @@ import { onStoreWanted } from '../common/StoreCalls';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/Settle';
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
+import { otherWork } from '../common/TrialLists';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
 import { commandName } from '../common/KeySwipes';
 import { Field } from './Field';
+import { EmojiShows } from './EmojiShows';
+import { FontGaps, FontGapsMemory } from './FontGaps';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
 import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
@@ -46,7 +52,7 @@ import { Ink } from './Ink';
 import { keypadKey, oneCharacter, semicolonKey } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
-import { prefsOf, SymbolStore } from './Symbols';
+import { prefsOf, SymbolPrefs, SymbolStore } from './Symbols';
 import { Clock } from './Touches';
 import { Aside, Piece } from './VoiceLost';
 import { CHANGED_MS } from './VoiceWait';
@@ -140,6 +146,9 @@ interface Waited {
 
 // the app's field_cleared and nothing_to_restore
 const CLEARED = '已清除';
+const ZHUYIN_TRADITIONAL = '注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。';
+// EngineNotices.ONCE_MS
+const ONCE_MS = 8000;
 const NOTHING_TO_RESTORE = '没有可恢复的内容';
 // 撤销's token of a clear, none of the engine's
 const RESTORES = -1;
@@ -748,11 +757,7 @@ export class Typing {
         Typing.close();
         Typing.opened(true);
       },
-      clearSymbols: () => {
-        if (Typing.context !== undefined) {
-          SymbolStore.clear(prefsOf(Typing.context));
-        }
-      }
+      clearSymbols: () => Typing.clearPicked(0)
     };
     return new Settler(new EngineDoors(engine), host, Typing.imports);
   }
@@ -912,6 +917,29 @@ export class Typing {
       Typing.tell(unread);
     }
     Typing.schemeSaid = unread;
+  }
+
+  /** 注音's keys come up: once ever, that it usually goes with 繁体, while pinyin types 简体 (KeyboardWindow.tellZhuyinOnce).
+   *  False while that cannot be known yet. */
+  static tellZhuyin(): boolean {
+    const s = Typing.settings;
+    const traditional = Typing.shown.toggles.find((b: BarToggle) => b.key === 'trad_simp')?.on;
+    if (!s.imeOk || traditional === undefined) {
+      return false;
+    }
+    if (s.zhuyinTold || traditional) {
+      return true;
+    }
+    // the ⋯ panel closing or the field starting as the keys show would take a notice said now with it
+    Clock.later(() => {
+      if (Typing.settings.zhuyinTold || Typing.client === undefined) {
+        return;
+      }
+      Typing.settings.zhuyinTold = true;
+      Typing.store?.put(ZHUYIN_TOLD, true).catch((e: Error) => hilog.error(DOMAIN, TAG, 'zhuyin told: %{public}s', e.message));
+      Typing.say(ZHUYIN_TRADITIONAL, 0, ONCE_MS);
+    }, 0);
+    return true;
   }
 
   // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now
@@ -1959,7 +1987,51 @@ export class Typing {
       hilog.error(DOMAIN, TAG, 'engine: %{public}s', messageOf(e));
     }
     Clock.later(() => Typing.tellRestore(), RESTORE_READ_MS);
+    Typing.tellFonts();
     Typing.tellWriting();
+    return true;
+  }
+
+  // what is kept at once, the rest found while nothing is typed
+  private static tellFonts(): void {
+    const context = Typing.context;
+    if (context === undefined) {
+      return;
+    }
+    let prefs: SymbolPrefs = FontGapsMemory.it;
+    try {
+      prefs = prefsOf(context)('font_gaps');
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'fonts in memory: %{public}s', messageOf(e));
+    }
+    const shows = new EmojiShows();
+    const told = FontGaps.tell({
+      prefs: prefs,
+      version: `${deviceInfo.displayVersion} ${(context as common.ExtensionContext).config?.fontId ?? ''} ${appVersion()}`,
+      asks: () => Typing.engine?.fontAsks() ?? { emoji: [], text: [] },
+      lacks: (lacking: FontTexts) => Typing.engine?.fontsLack(lacking),
+      emoji: (all: string[]) => {
+        shows.learn(all);
+        return all.filter((e: string) => shows.shows(e));
+      },
+      text: undrawnFound,
+      turn: async () => {
+        do {
+          await otherWork();
+        } while (await Typing.typedSince());
+      }
+    });
+    told.catch((e: Error) => hilog.warn(DOMAIN, TAG, 'fonts: %{public}s', e.message));
+  }
+
+  // true after a wait where something is being typed
+  private static async typedSince(): Promise<boolean> {
+    if (Typing.shown.preedit.length === 0) {
+      return false;
+    }
+    await new Promise<void>((done: () => void) => {
+      setTimeout(done, RESTORE_READ_MS);
+    });
     return true;
   }
 
@@ -3723,6 +3795,13 @@ export class Typing {
     Typing.flip(USE_HABITS, on, on ? '已恢复用我的输入习惯' : '已不用我的输入习惯，在 ⋯ 里恢复', done);
   }
 
+  // the panels' 最近 from [from] (epoch ms) on
+  private static clearPicked(from: number): void {
+    if (Typing.context !== undefined) {
+      SymbolStore.clear(prefsOf(Typing.context), from);
+    }
+  }
+
   /** 清掉最近 ([span] TenMinutes, Hour or Today), said as Android's learning_cleared and its kin. */
   static clearRecent(span: string): void {
     // none yet in a plain field, or since the app borrowed the learning: opened as 快速输入 opens it
@@ -3742,6 +3821,7 @@ export class Typing {
       // the pack read, so the phone is unlocked: the app has the learning
       Typing.tell(cleared !== null ? cleared.said : 'App 正在用词库，过一会儿再试');
       if (cleared !== null) {
+        Typing.clearPicked(Math.max(0, cleared.fromMinute * 60000));
         dropUndoAtKeyboard(Typing.store?.foundPath('') ?? '').then((kept: boolean) => {
           if (kept) {
             Typing.tell('上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除');

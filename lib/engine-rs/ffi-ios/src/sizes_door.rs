@@ -9,6 +9,7 @@ use std::sync::Arc;
 use youmo_board::bar_layout;
 use youmo_board::code_row;
 use youmo_board::keyboard_sizes::{self as sizes, BottomChoice, KeyboardSizes, Setting};
+use youmo_board::notice::NoticeState;
 use youmo_engine::reading::ReadingStyle;
 use youmo_scene::engine::key_style_choice;
 use youmo_scene::wire;
@@ -248,6 +249,82 @@ pub fn key_style(border: String, across: String, up_down: String, radius: String
 #[uniffi::export]
 pub fn bar_most(stored: String) -> u32 {
     calm(|| 0, || bar_layout::most_of(&stored) as u32)
+}
+
+/// `bar_layout::room_of`: the most a candidate but the first takes of the words' room [bar], what is drawn beside it [aside].
+#[uniffi::export]
+pub fn bar_word_room(bar: f64, aside: f64) -> f64 {
+    calm(|| bar, || f64::from(bar_layout::room_of(bar as i32, aside as f32)))
+}
+
+/// `bar_layout::cut_at` for a candidate wider than [bar_word_room]: the UTF-16 units shown before "…", none for the
+/// whole. [starts]: the width of the word up to each unit, its whole width last.
+#[uniffi::export]
+pub fn bar_cut_at(word: String, bar: f64, aside: f64, ellipsis: f64, starts: Vec<f64>) -> Option<u32> {
+    struct Widths<'a>(f32, f32, &'a [f64]);
+    impl bar_layout::WordWidths for Widths<'_> {
+        fn line(&self, _: usize, cut: Option<usize>) -> f32 {
+            self.start(0, cut.unwrap_or(self.2.len().saturating_sub(1))) + self.0
+        }
+        fn start(&self, _: usize, end: usize) -> f32 {
+            self.2.get(end).map_or(f32::MAX, |w| *w as f32)
+        }
+        fn aside(&self, _: usize) -> f32 {
+            self.0
+        }
+        fn ellipsis(&self) -> f32 {
+            self.1
+        }
+    }
+    calm(
+        || None,
+        || {
+            let units: Vec<u16> = word.encode_utf16().collect();
+            let widths = Widths(aside as f32, ellipsis as f32, &starts);
+            bar_layout::cut_at(1, &units, bar as i32, &widths).map(|at| at as u32)
+        },
+    )
+}
+
+/// `bar_layout::Fit` of English's candidates, in px: three equal places, [gap] after each, wider ones taking what they
+/// need. [wanted]: each one's own width; answered for all, those past the bar's edge no narrower than a place. [most]:
+/// [bar_most]'s.
+#[uniffi::export]
+pub fn bar_english_widths(width: i32, gap: i32, most: u32, wanted: Vec<i32>) -> Vec<i32> {
+    calm(
+        || wanted.clone(),
+        || {
+            let least = bar_layout::english_slot(width, gap);
+            let fit = bar_layout::Fit {
+                width,
+                trailing: gap,
+                least,
+                english: true,
+                listed: wanted.len(),
+                total: Some(wanted.len()),
+                fills: true,
+                most: most as usize,
+            };
+            let mut sizes = fit.sizes(|i| wanted[i]);
+            sizes.extend(wanted[sizes.len()..].iter().map(|&w| w.max(least)));
+            sizes
+        },
+    )
+}
+
+/// `code_row::scroll_for` in points: where the code row scrolls to for its cursor at [x]; none where it is in sight.
+#[uniffi::export]
+pub fn code_scroll_for(x: f64, scroll: f64, seen: f64) -> Option<f64> {
+    calm(
+        || None,
+        || code_row::scroll_for(x.ceil() as i32, code_row::REVEAL_DP, scroll as i32, seen as i32).map(f64::from),
+    )
+}
+
+/// `NoticeState::show`'s time in ms: with a button to reach for; [steady] a failure the engine reports; a line said.
+#[uniffi::export]
+pub fn notice_ms(undo: bool, steady: bool) -> i64 {
+    calm(|| 3000, || NoticeState::default().show(undo.then_some(()), steady, false, None).ms)
 }
 
 /// The bar's icons, % of the app's size: all's, and those of the buttons set apart, by icon name.

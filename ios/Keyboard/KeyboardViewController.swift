@@ -27,10 +27,12 @@ final class KeyboardViewController: UIInputViewController {
         hinted: { [weak self] in self?.hintsFlipped() }, clears: { [weak self] in self?.typedInUnlearned() },
         reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
+        sayOnce: { [weak self] in self?.notices.say($0, lasts: Notices.once) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
         quickInput: { [weak self] in self?.quickInput() },
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], look: self?.bar.theme.shell,
-                                                       tabs: self?.bar.theme.ownTabs, host: Self.clipboardHost(self)) }))
+                                                       tabs: self?.bar.theme.ownTabs, host: Self.clipboardHost(self)) },
+        field: { [weak self] in self?.proxy }))
     private var rows: UIView?
     private var mayLearn = true
     // the field was secret as it started or since, or another of its document before it
@@ -652,6 +654,7 @@ final class KeyboardViewController: UIInputViewController {
                 c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text, paste: true) }
             },
             say: { [weak c] text, undo in c?.notices.say(text, undo: undo.map { ("撤销", "undo", $0) }) },
+            sayOnce: { [weak c] in c?.notices.say($0, lasts: Notices.once) },
             close: { [weak c] in c?.panels.close() },
             changed: { [weak c] in c?.panels.reload() },
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
@@ -788,6 +791,10 @@ final class KeyboardViewController: UIInputViewController {
         notices.forget()
         unkeptSaid = false
         let t = traits
+        Journal.open(keyboard: true)
+        // not whether it is a password's
+        Journal.detail("field", ["keyboard": t.keyboard.rawValue, "return": t.returnKey.rawValue, "caps": t.capitals.rawValue,
+                                 "again": again ? 1 : 0])
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
         let now = shownField
         // a password shown by its eye is one still: iOS does not tell it from the page's next field
@@ -841,13 +848,13 @@ final class KeyboardViewController: UIInputViewController {
         panels.fieldStarted(password: t.password)
         tell(started: true)
         if brokenPack {
-            notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: 8)
+            notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: Notices.once)
         } else if !unkeptSaid, let unread = Typing.shared.takeSchemeUnread() {
             unkeptSaid = true
-            notices.say(unread)
+            notices.say(unread, steady: true)
         } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
             accessSaid = true
-            notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)
+            notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: Notices.once)
         } else if !unkeptSaid {
             // else the reset above said what was not kept: this waits for another field
             if !sayOrderChanged() { sayZhuyin() }
@@ -901,7 +908,7 @@ final class KeyboardViewController: UIInputViewController {
         guard keys.shownBoard.hasPrefix("Zhuyin"), !keys.composing, bar.notice == nil, !UserDefaults.standard.bool(forKey: told),
               Typing.shared.toggles.contains(where: { $0.key == "trad_simp" && !$0.on }) else { return }
         UserDefaults.standard.set(true, forKey: told)
-        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。", lasts: 8)
+        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。", lasts: Notices.once)
     }
 
     // once a showing: a setting flipped starts the field anew
@@ -910,7 +917,7 @@ final class KeyboardViewController: UIInputViewController {
     /// Once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); whether it was said.
     private func sayOrderChanged() -> Bool {
         guard !Shared.readOnly, !keys.composing, bar.notice == nil, Typing.shared.takeOrderNotice(learning: learning) else { return false }
-        notices.say("候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。", lasts: 8)
+        notices.say("候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。", lasts: Notices.once)
         return true
     }
 
@@ -928,11 +935,11 @@ final class KeyboardViewController: UIInputViewController {
         guard !unkeptSaid, !Shared.readOnly, !keys.composing, Typing.shared.problem == nil else { return }
         if let text = Typing.shared.takeStoreNotice() {
             unkeptSaid = true
-            return notices.say(text, lasts: 8)
+            return notices.say(text, lasts: Notices.once)
         }
         guard learning, !Typing.shared.keeps else { return }
         unkeptSaid = true
-        notices.say("这次学的词不保存：词库暂时打不开")
+        notices.say("这次学的词不保存：词库暂时打不开", steady: true)
     }
 
     // a table's 拼: its characters looked up by pinyin

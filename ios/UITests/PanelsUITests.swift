@@ -380,6 +380,7 @@ extension TypingUITests {
     }
 
     /// The app's clipboard page: a clip added, saved as a quick phrase; the limit; all cleared, the favourites too.
+    // @Uat("ST-196")
     func testPanelPages() {
         launch(["-testPanels", "YES", "-fillClips", "3"])
         open("settings-words")

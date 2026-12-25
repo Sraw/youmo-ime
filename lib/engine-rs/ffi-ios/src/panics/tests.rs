@@ -422,6 +422,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("InputMethods::quick_target", m(|m| assert!(m.quick_target(0, true).is_none()))),
         ("InputMethods::previous", m(|m| assert!(m.previous().is_none()))),
         ("Keyboard::set_word_hints", k(|k| k.set_word_hints(true))),
+        ("Keyboard::font_asks", k(|k| assert!(k.font_asks().emoji.is_empty()))),
         ("Keyboard::punctuation_keys", k(|k| assert!(k.punctuation_keys().is_empty()))),
         ("Keyboard::set_offset", k(|k| k.set_offset(0))),
         ("Keyboard::lists", k(|k| assert_eq!(k.lists(), 0))),
@@ -481,6 +482,10 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
+        // nowhere to keep it: the other tests' lines are not to go to a file
+        ("journal_open", Box::new(|| crate::journal_door::journal_open("/dev/null/none".into(), true, false))),
+        ("journal_detail", Box::new(|| crate::journal_door::journal_detail("test".into(), String::new()))),
+        ("journal_note", Box::new(|| crate::journal_door::journal_note(false, "test".into(), String::new()))),
     ];
     all.extend(shown);
     all

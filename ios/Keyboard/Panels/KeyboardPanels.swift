@@ -30,11 +30,14 @@ final class KeyboardPanels {
         /// A setting changed with nothing typed: read again, the field and its board left as they are.
         let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        /// A long sentence said once, some seconds more.
+        let sayOnce: (String) -> Void
         let hush: () -> Void
         /// What is typed goes in before a panel of its own opens.
         let finish: () -> Void
         let quickInput: () -> Void
         let clipboard: () -> ClipboardPanel
+        let field: () -> UITextInputTraits?
     }
 
     private let bar: CandidateBar
@@ -62,6 +65,7 @@ final class KeyboardPanels {
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
+    private var fieldInfo: FieldInfoPanel?
     private var barMenuPanel: ToolbarMenuPanel?
     private var clipboard: ClipboardPanel?
     private var quickList: QuickListPanel?
@@ -75,6 +79,7 @@ final class KeyboardPanels {
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
+        bar.inEnglish = { Typing.shared.english }
         bar.dropPredictions = { turn.run { if !host.endMarks() { host.reply(Typing.shared.dropPredictions()) } } }
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
         bar.syllableTapped = { at in turn.run { host.reply(Typing.shared.tapCode(at)) } }
@@ -108,7 +113,7 @@ final class KeyboardPanels {
         emoji.open = { board in keys.board = board }
         expanded.fetch = { from, count in
             let marks = KeyboardViewController.barMarks.words
-            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: []) } }
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "") } }
             return Typing.shared.candidates(from: from, count: count)
         }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -131,6 +136,7 @@ final class KeyboardPanels {
         closeKeyboardPicker()
         closeEditing()
         closeClearing()
+        closeFieldInfo()
     }
 
     /// The toolbar's `clipboard` or `quick_input`.
@@ -580,7 +586,7 @@ final class KeyboardPanels {
     private func askClear() {
         closeMore()
         // nothing to ask what cannot be done
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         closeClearing()
         let p = ClearRecentPanel(look: look, cleared: { [weak self] span in
             self?.closeClearing()
@@ -590,13 +596,27 @@ final class KeyboardPanels {
         lay(p)
     }
 
+    private func showFieldInfo() {
+        closeMore()
+        closeFieldInfo()
+        guard let field = host.field() else { return }
+        let p = FieldInfoPanel(field, look: look) { [weak self] in self?.closeFieldInfo() }
+        fieldInfo = p
+        lay(p)
+    }
+
+    private func closeFieldInfo() {
+        fieldInfo?.removeFromSuperview()
+        fieldInfo = nil
+    }
+
     private func closeClearing() {
         clearing?.removeFromSuperview()
         clearing = nil
     }
 
     private func clearRecent(_ span: String) {
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         guard let engine = Typing.shared.engineNow(opened: host.restart) else {
             host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
             return
@@ -608,6 +628,9 @@ final class KeyboardPanels {
                 host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：App 正在用词库", nil)
                 return
             }
+            let from = max(0, Int64(cleared.fromMinute) * 60_000)
+            RecentStore.clear(from: from)
+            RecentSymbols.clear(from: from, in: Shared.settings)
             host.say(cleared.said, nil)
         } catch {
             host.say("没清掉，再试一次", nil)
@@ -615,17 +638,17 @@ final class KeyboardPanels {
         }
         // a restore's undo would bring back what was cleared; the lock may be the app's a while
         guard let dir = Shared.container else { return }
-        let say = host.say
+        let say = host.sayOnce
         OffMain.run(.utility) {
             do {
                 let backups = try Backups(roots: .inGroup(dir), launch: nil)
                 // the backups' lock is in the App Group: suspended holding it, the keyboard is killed
                 try ClipStore.change { try backups.dropUndo() }
                 guard !backups.keptAside().isEmpty else { return }
-                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除", nil) }
+                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除") }
             } catch {
                 Shared.log.error("a restore's undo not dropped: \(String(describing: error), privacy: .private)")
-                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它", nil) }
+                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它") }
             }
         }
     }
@@ -654,8 +677,16 @@ final class KeyboardPanels {
 
     // MARK: ⋯
 
+    // 开发者's, no button of the bar's
+    private static let inspector = "field_info"
+
     private func showMore() {
-        let panel = MorePanel(toolbar.panel.map(cell), look: look, saved: Typing.shared.learningSaved, held: { [weak self] in self?.showBarMenu($0) },
+        var cells = toolbar.panel.map(cell)
+        if Shared.settings?.bool(forKey: Journal.inspectorKey) == true {
+            cells.append(.init(key: Self.inspector, name: "编辑器信息检查器", icon: "") { [weak self] in self?.showFieldInfo() })
+        }
+        let panel = MorePanel(cells, look: look, saved: Typing.shared.learningSaved,
+                              held: { [weak self] in if $0 != Self.inspector { self?.showBarMenu($0) } },
                               closed: { [weak self] in self?.closeMore() })
         let over = moreOver
         closeMore()

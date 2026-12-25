@@ -3,13 +3,11 @@ import UniformTypeIdentifiers
 
 @main
 struct YoumoApp: App {
-    #if DEBUG
-    @UIApplicationDelegateAdaptor(Turns.self) private var turns
-    #endif
-
     init() {
         FieldInSight.watch()
         EngineLog.start()
+        Journal.open(keyboard: false)
+        Journal.note("app started")
         NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: nil) { _ in
             EngineLog.panics()
         }
@@ -74,16 +72,6 @@ struct YoumoApp: App {
     }
 }
 
-#if DEBUG
-/// The app is upright alone; `-allowLandscape YES` lets the tests turn it, for the keyboard's landscape.
-private final class Turns: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        UserDefaults.standard.bool(forKey: "allowLandscape") ? .allButUpsideDown : .portrait
-    }
-}
-#endif
-
 struct HomeView: View {
     @ObservedObject private var backup = BackupModel.shared
     @State private var status = PackImport.status()
@@ -129,6 +117,7 @@ struct HomeView: View {
     var body: some View {
         Pages {
             Form {
+                if AboutView.outdated { DataOutdated() }
                 if !setUp {
                     Section(tried ? "已经可以用了" : "开始使用") { SetupSteps(tried: tried) }
                 }
@@ -214,10 +203,10 @@ struct HomeView: View {
                             }
                         }
                         .accessibilityIdentifier("hideKeyboard")
-                        // turned (`-allowLandscape YES`), the keyboard leaves no room for these buttons: hidden, then
+                        // turned, the keyboard leaves no room for these buttons: hidden, then
                         // shown for the other field, by itself
                         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
-                            guard UserDefaults.standard.bool(forKey: "allowLandscape"), UIDevice.current.orientation.isLandscape
+                            guard UIDevice.current.orientation.isLandscape
                             else { return }
                             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(later)) { focused = false }
                             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(later + 2000)) { focusedOther = true }

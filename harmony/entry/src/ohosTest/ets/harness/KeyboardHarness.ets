@@ -257,6 +257,8 @@ export class KeyboardHarness {
     const h = new KeyboardHarness();
     // each case's own process, as it were: the last one's engine closed, its words and files gone
     await Typing.resetForTests();
+    // closing the engine and opening the next in one task holds the main thread for both
+    await realWait(1);
     const dir = `${context.filesDir}/harness`;
     if (fileIo.accessSync(dir)) {
       fileIo.rmdirSync(dir);

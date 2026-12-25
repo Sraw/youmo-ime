@@ -5724,6 +5724,28 @@ def st581(d):
     return f"可添加 {names}；点了第一个后 {after}"
 
 
+@case("ST-680", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的输入法页")
+def st680(d):
+    def line(im):
+        return (d._node(f"keyboard-of-{im}") or {}).get("text", "")
+    d.app_page("methods")
+    full = line("engine-pinyin")
+    d._scroll_to("method-add")
+    d._tap_node("method-add")
+    d._scroll_to("method-add-engine-wubi")
+    d._tap_node("method-add-engine-wubi")
+    time.sleep(1)
+    wubi = d._node("method-engine-wubi"), line("engine-wubi")
+    d.settings(pinyin_keyboard="NineKeys")
+    d.app_page("methods")
+    nine = line("engine-pinyin")
+    d.shot("full", "输入法页，拼音用九键")
+    check(full.startswith("全键盘，可换") and "九键" in full, f"拼音那一行写的是「{full}」")
+    check(nine.startswith("九键，可换全键盘"), f"换成九键后写的是「{nine}」")
+    check(wubi[0] and not wubi[1], f"五笔那一行写的是「{wubi[1]}」")
+    return f"「{full}」，换了以后「{nine}」"
+
+
 @case("ST-590", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的输入法列表",
       covers="SET-05 SET-06")
 def st590(d):
@@ -5802,3 +5824,8 @@ def st591(d):
     time.sleep(0.8)
     check(d._node("dev-field-inputPattern") is None, "检查器关了那几行还在")
     return str(facts)
+
+
+case("ST-670", platforms="ios", needs="ios:AppRestUITests 的 testThemeInformation；ThemesTests")(lambda d: None)
+case("ST-671", platforms="ios", needs="ios:AppRestUITests 的 testTheAppTurned")(lambda d: None)
+case("ST-672", platforms="ios", needs="ios:AppRestUITests 的 testDeveloperPage；AboutTests")(lambda d: None)

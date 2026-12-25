@@ -157,7 +157,7 @@ final class LooksHarnessTests: HarnessCase {
     func testTheThemesStylesReachTheBarAndThePanels() throws {
         var typed = Typing.Shown.empty
         (typed.preedit, typed.code, typed.cursor, typed.corrected) = ("nihoa", "ni|hoa", 2, [2...4])
-        typed.candidates = ["你好", "你"]
+        (typed.candidates, typed.lead) = (["你好", "你"], 0)
         func face(_ i: Int) throws -> CandidateFace.Look { try XCTUnwrap(view("cand-\(i)") as? CandidateFace).look }
 
         var bar = try dressed(false)

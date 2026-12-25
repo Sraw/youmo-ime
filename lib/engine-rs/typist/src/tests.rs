@@ -42,7 +42,7 @@ pub(crate) const ZONE: i32 = 8 * 3_600_000;
 // not zero: a child process another test starts holds a copy of every lock until it execs
 pub(crate) const NOW: Duration = Duration::from_millis(500);
 
-fn fixture() -> PathBuf {
+pub(crate) fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")
 }
 
@@ -1260,6 +1260,21 @@ fn act_on(t: &mut Typist, act: RsCandidateAct) -> String {
     });
     t.reset().unwrap();
     shown[took.expect("one that takes it")].clone()
+}
+
+// 每页候选数 as the settings give it is where 往后排 puts a word
+#[test]
+fn a_word_put_back_goes_right_past_the_page_as_set() {
+    for size in [3, 5] {
+        let p = pack(&format!("page-size-{size}"));
+        let dir = scratch(&format!("page-size-user-{size}"));
+        let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+        t.set_options("HIGH", &options(&[("PageSize", &size.to_string())])).unwrap();
+        let back = act_on(&mut t, RsCandidateAct::Demote);
+        typed(&mut t, "n");
+        let words = t.candidates_read(0, 40).unwrap().words;
+        assert_eq!(words.iter().position(|w| *w == back), Some(size), "{back}: {words:?}");
+    }
 }
 
 #[test]

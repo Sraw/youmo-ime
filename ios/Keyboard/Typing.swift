@@ -66,6 +66,9 @@ final class Typing {
         /// The bar's 形: shown, and lit while an aux code is typed.
         var auxCodeOffered = false
         var auxCodeOn = false
+        /// The candidate space commits, drawn as the first, after [leadIn] seconds; -1 for none.
+        var lead = -1
+        var leadIn: TimeInterval = 0
 
         static let empty = Shown()
 
@@ -99,6 +102,8 @@ final class Typing {
             syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
+            lead = Int(r.lead)
+            leadIn = TimeInterval(r.leadIn) / 1000
             cursorBack = r.cursorBack
             aux = r.aux
             quick = r.quickPhrase
@@ -406,6 +411,7 @@ final class Typing {
 
     private func open() {
         EngineLog.start()
+        Journal.open(keyboard: true)
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -432,6 +438,7 @@ final class Typing {
             self.copy = copy
             marks = nil
             lastToggles = []
+            FontGaps.tell(opened) { [weak self] in self?.engine }
             keeps = !Shared.readOnly && opened.keeps()
             noteStore(opened, keeps)
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time
@@ -464,8 +471,10 @@ final class Typing {
                 }
             }
             Shared.log.notice("engine opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(id.size) bytes")
+            Journal.note("engine opened", ["ms": Int(Date().timeIntervalSince(t0) * 1000), "bytes": Int(id.size)])
         } catch {
             Shared.log.error("open failed: \(String(describing: error), privacy: .public)")
+            Journal.error("engine not opened", error)
             // the app's own in its place
             if Shared.passOver(pack, file) { return open() }
             problem = "文字包打不开，请在幽默输入法 App 里重新导入"
@@ -519,6 +528,7 @@ final class Typing {
             return
         }
         Shared.log.error("the engine's writes outlasted the wait: the store kept until they end")
+        Journal.error("writes outlasted the wait")
         lingering = old
         // still kept from suspension meanwhile (told it is to be suspended, the store is let go 2.5 s later)
         OffMain.run(.utility) {
@@ -570,6 +580,7 @@ final class Typing {
     /// The system's memory warning: acted on now with nothing on the bar, else before the next word.
     func warned() {
         Shared.log.error("memory warning at \(self.footprintLine(), privacy: .public)")
+        Journal.error("memory warning", ["left MB": Int(memoryLeft >> 20)])
         memory.warn()
         if !composing { watchMemory() }
     }
@@ -592,6 +603,7 @@ final class Typing {
         let loaded = largeLoaded
         guard let act = memory.look(high: Shared.modelLevel == "HIGH", loaded: loaded) else { return }
         Shared.log.error("memory short: \(act == .small ? "HIGH runs as MEDIUM" : "the engine opened again", privacy: .public), \(self.footprintLine(), privacy: .public)")
+        Journal.error("memory short", ["left MB": Int(memoryLeft >> 20), "opened again": act == .small ? 0 : 1])
         if act == .rebuild || loaded { close() } else if engine != nil { prepare() }
     }
 
@@ -820,6 +832,7 @@ final class Typing {
             // as Android's host: the engine's state dropped, the key typed as if there were none; its error may quote
             // what was typed
             Shared.log.error("key failed: \(String(describing: error), privacy: .private)")
+            Journal.error("key failed", error)
             logPanics()
             _ = try? engine.reset()
             fieldDrop()

@@ -168,6 +168,7 @@ struct KeyboardSettings: Equatable {
                 lastStamps[t] = stamp
             } catch {
                 Shared.log.error("\(t.rawValue, privacy: .public) not read: \((error as NSError).code)")
+                Journal.error("a setting not read", error)
             }
         }
         return lastTexts
@@ -190,6 +191,7 @@ struct KeyboardSettings: Equatable {
                 took = false
                 // what an error says may quote the user's own words
                 Shared.log.error("settings: \(what, privacy: .public) not taken: \(String(describing: error), privacy: .private)")
+                Journal.error("a setting not taken", error)
             }
         }
         // before anything typed is learned
