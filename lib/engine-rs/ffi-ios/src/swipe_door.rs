@@ -9,14 +9,14 @@ use youmo_board::key_lists::{ItemMark, KeyLists, can_press};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver};
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::pet_stores::Gesture;
-use youmo_board::popup_editor::{PopupEditor, too_long_in};
+use youmo_board::popup_editor::{PopupEditor, key_code_in, too_long_in};
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
 use youmo_board::shortcut::{self, KeyCommand, offers_press, press_keys};
 use youmo_board::shortcut_pages;
 use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage};
 use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::built_in;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
 use youmo_scene::keys::{DefaultList, FUNCTION, KeyId, key_defaults};
@@ -341,6 +341,20 @@ impl ListEditor {
     }
 }
 
+/// What [ListEditor::add] did.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum ListAdded {
+    Added,
+    /// Some did not fit (`long_press_full`, `scroll_list_full`).
+    Full,
+    /// One is over 16 characters: none added.
+    TooLong,
+    /// One is a code the keyboard's own keys type: none added.
+    KeyCode {
+        code: String,
+    },
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum Way4 {
     Left,
@@ -492,14 +506,21 @@ impl ListEditor {
         self.lock().delete()
     }
 
-    /// The item of `text` over 16 characters, which [add](Self::add) leaves out: said, nothing added, before it is asked.
-    pub fn too_long(&self, text: String, mark: Option<String>) -> Option<String> {
-        too_long_in(&text, mark.as_deref().and_then(mark_of)).map(String::from)
-    }
-
-    /// False where some did not fit (`long_press_full`, `scroll_list_full`).
-    pub fn add(&self, text: String, mark: Option<String>) -> bool {
-        self.lock().add(&text, mark.as_deref().and_then(mark_of), &punctuation_keys())
+    /// [text]'s items added, all or none where one of them no list keeps. In a long press, one too long that names a
+    /// variable is a variable text, which may be longer: 使用变量 is ticked for it.
+    pub fn add(&self, text: String, mark: Option<String>) -> ListAdded {
+        if let Some(code) = key_code_in(&text) {
+            return ListAdded::KeyCode { code: format!("U+{:04X}", code.chars().next().map_or(0, u32::from)) };
+        }
+        let mut list = self.lock();
+        let mut mark = mark.as_deref().and_then(mark_of);
+        if too_long_in(&text, mark).is_some() {
+            if list.menu().is_none() || !TextVariables::fills_in(&text) {
+                return ListAdded::TooLong;
+            }
+            mark = Some(ItemMark::Variables);
+        }
+        if list.add(&text, mark, &punctuation_keys()) { ListAdded::Added } else { ListAdded::Full }
     }
 
     /// A scroll list's 加命令… ([scroll_commands]' key); false where it did not fit.
@@ -847,11 +868,30 @@ mod tests {
     }
 
     #[test]
+    fn an_item_no_list_keeps_is_said_and_nothing_of_its_text_added() {
+        let e = SwipeEditor::new(fresh(), None, Vec::new());
+        let ed = e.key_editor("full/q".into()).expect("q has a long press");
+        let was = ed.items().len();
+        assert_eq!(ed.add("ä zhangsan1990@gmail.com".into(), None), ListAdded::TooLong);
+        assert_eq!(ed.add("ä \u{f8c1}".into(), None), ListAdded::KeyCode { code: "U+F8C1".into() });
+        assert_eq!(ed.items().len(), was);
+        // sixteen are no more than one may be
+        assert_eq!(ed.add("0123456789abcdef".into(), None), ListAdded::Added);
+        // a variable text may be longer, as where 使用变量 is ticked first
+        assert_eq!(ed.add("${year}，已经到了公司再过去".into(), None), ListAdded::Added);
+        assert_eq!(ed.items().last().and_then(|i| i.mark.clone()).as_deref(), Some("v"));
+        assert_eq!(
+            e.scroll_editor("nine".into()).add("zhangsan1990@gmail.com${year}".into(), None),
+            ListAdded::TooLong
+        );
+    }
+
+    #[test]
     fn a_key_saved_is_marked_kept_and_undone_after_the_page_closed() {
         let e = SwipeEditor::new(fresh(), None, Vec::new());
         let text = SwipeWay { kind: "text".into(), text: "你好".into(), ..way(&SwipeSlot::Empty) };
         let ed = e.key_editor("full/q".into()).expect("q has a long press");
-        assert!(ed.add("ä".into(), None));
+        assert_eq!(ed.add("ä".into(), None), ListAdded::Added);
         assert!(e.save_key("full/q".into(), text.clone(), way(&SwipeSlot::First), None, None, Some(ed)));
         let saved = e.settings();
         assert!(saved.lists.as_deref().is_some_and(|l| l.contains('ä')), "{saved:?}");
@@ -1020,7 +1060,7 @@ mod tests {
         let e = SwipeEditor::new(fresh(), None, Vec::new());
         let press = |c: &str| SwipeWay { kind: "press".into(), key: c.into(), ..way(&SwipeSlot::Empty) };
         let ed = e.key_editor("full/x".into()).expect("x has a long press");
-        assert!(ed.add("z".into(), Some("k".into())));
+        assert_eq!(ed.add("z".into(), Some("k".into())), ListAdded::Added);
         assert!(ed.items().iter().any(|i| i.text == "z" && i.mark.as_deref() == Some("k")));
         assert!(e.save_key("full/x".into(), press("z"), way(&SwipeSlot::First), None, None, Some(ed)));
         let x = |e: &SwipeEditor| e.tabs()[0].rows.iter().flatten().find(|k| k.slot_key == "full/x").unwrap().clone();
