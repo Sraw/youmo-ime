@@ -132,8 +132,8 @@ impl CodedWords {
         let range = self.range(prefix);
         let widest = self.words[range.clone()].iter().map(|w| w.code as usize).max().unwrap_or(0);
         (prefix.len() + 1..=widest).flat_map(move |n| {
-            let of = self.clone();
-            range.clone().filter_map(move |i| (of.words[i].code as usize == n).then(|| of.at(i)))
+            let (of, read) = (self.clone(), self.clone());
+            range.clone().filter(move |&i| of.words[i].code as usize == n).map(move |i| read.at(i))
         })
     }
 
