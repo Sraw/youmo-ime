@@ -17,9 +17,9 @@
 
 另外：
 
-- **剪贴板**：「记录剪贴板历史」开着时（默认开着，在 设置 → 剪贴板与表情 里），输入法运行期间你每复制一次，它就当场读一次，记进剪贴板历史，键盘收起时也一样。历史只存在手机上。应用标为敏感的内容（比如密码管理器复制的密码）也会记，默认显示成圆点，不进备份。关掉这个开关，就不再自动读，也不再记。0.8.0 起，在终端里点键盘上的「粘贴」时会读一次，把内容打进去。
+- **剪贴板**：「记录剪贴板历史」开着时（默认开着，在 设置 → 剪贴板与表情 里），输入法运行期间你每复制一次，它就当场读一次，记进剪贴板历史，键盘收起时也一样。历史只存在手机上。应用标为敏感的内容（比如密码管理器复制的密码）也会记，默认显示成圆点，不进备份。关掉这个开关，就不再自动读，也不再记。点键盘上的「粘贴」时会读一次，关了历史也一样：在终端里是为了把内容打进去，在别处是为了「重复上屏」能再打一遍刚贴的内容。读到的只留在内存里，键盘收起就忘。密码框和不让记录的输入框里，不为「重复上屏」读。
 - 改语音打错的词时问要不要记住：语音打进来的字只在内存里跟着，看你怎么改，离开输入框就丢掉，不存盘；点「记住」才把那个词存进用户词库。密码框等敏感输入框里不跟。问过几次、记住过几次这两个数只存在手机上，跟着「备份全部」走。
-- Android 12 及以上系统自带的换机迁移（新旧手机直连）会把设置、学到和添加的词、自定义短语、导入的词库和主题一起搬到新手机，剪贴板记录不会。应用不使用云端备份。
+- Android 12 及以上系统自带的换机迁移（新旧手机直连）会把设置（连同记住的邮箱地址）、学到和添加的词、自动备份、自定义短语、导入的词库、主题和资源包一起搬到新手机，剪贴板记录不会。应用不使用云端备份。
 
 #### Google Play 版
 
@@ -40,7 +40,7 @@
 
 - **振动**（ohos.permission.VIBRATE）：用于按键振动。
 - **麦克风**（ohos.permission.MICROPHONE）：你在应用首页（导入语音包后）或 设置 → 语音输入 里点「允许使用麦克风」，或在那一页开始「试一试灵敏度」时，由系统询问，启动时不问。只在语音输入进行时，和试灵敏度时（点「停止」或离开那一页就停）录音。语音在手机上识别，录音不保存、不发送。
-- **读取剪贴板**（ohos.permission.READ_PASTEBOARD）：只在「记录剪贴板历史」开着、而且你允许了这个权限时才读；只在键盘弹出、你正在输入时读，键盘收起时不读。刚复制的文字在候选栏上提示、点一下就能输入，并记进本机的剪贴板历史。在密码框里读到的当作密码：不记，提示显示成圆点。这个权限只在你打开剪贴板设置页（「记录剪贴板历史」开着时第一次）、打开「记录剪贴板历史」或点页面上的提示时由系统询问，启动时不问；不允许的话，仍能用系统的「粘贴」手动粘贴。
+- **读取剪贴板**（ohos.permission.READ_PASTEBOARD）：只在你允许了这个权限、键盘弹出、你正在输入时读，键盘收起时不读。「记录剪贴板历史」开着时，读最近一次复制的内容；点键盘上的「粘贴」命令时也读一次，关了历史也一样，只为「重复上屏」，留在内存里，键盘收起就忘，密码框里不读。刚复制的文字在候选栏上提示、点一下就能输入，并记进本机的剪贴板历史。在密码框里读到的当作密码：不记，提示显示成圆点。这个权限只在你打开剪贴板设置页（「记录剪贴板历史」开着时第一次）、打开「记录剪贴板历史」或点页面上的提示时由系统询问，启动时不问；不允许的话，仍能用系统的「粘贴」手动粘贴。
 
 另外：
 
@@ -71,10 +71,10 @@
 
 ### 各个版本都一样
 
-- 词典和模型在你自己导入的资源包（文字包）里；iPhone 版和鸿蒙版（0.8.0 起）的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
+- 词典和模型在你自己导入的资源包（文字包）里；iPhone 版和鸿蒙版（0.8.0 起）的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的、或从别的应用里用幽默打开的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
 - 拼音解码、句子模型以及其他输入方式的识别都在你的设备上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在你的设备上这个应用自己的存储空间里。
-- 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在你的设备上处理。密码框等敏感输入框不读、不学；在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
+- 为了按前文给出更准的候选，引擎会读输入框里光标前后的文字（Windows 版只读光标前的），和你打的字一样只在你的设备上处理。密码框等敏感输入框里的字不拿来选词，也不学。复制、剪切、清除这类命令会读选中的字，没选中时读整个输入框；安卓上移动光标时，会读光标旁边的字来判断是不是到头了，密码框里也一样，只用来判断，不存、不写进日志。在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
 - 在邮箱框里打过的完整邮箱地址会记在你的设备上（Windows 版没有），下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 通用输入 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储，鸿蒙还有日志），这些数据才会写成文件，存到你选的位置。
 - 卸载应用会删除它的全部数据；Windows 版卸载时默认留下，勾选「同时删除……」才删。
@@ -91,7 +91,7 @@
 - **查看和删除记住的邮箱地址**：设置 → 通用输入 → 网址和邮箱 → 记住的邮箱地址，点一个删一个，「全部清空」删掉所有的。
 - **最近用过的表情和符号**：「清空学到的」会一起清掉。
 - **自定义短语、常用词、主题、资源包**：在它们各自的页里删除。
-- **鸿蒙版的日志**：设置 → 关于 → 开发者 → 实时日志 里能看，「清空」连引擎出错的记录一起删掉；关掉「编辑器信息检查器」就删掉记下的那个输入框。「导出」的文件里除了日志，还有手机型号、系统版本、处理器、应用版本、资源包版本和引擎出错的次数，存到你选的位置，你不发给别人就不会离开手机。
+- **鸿蒙版的日志**：设置 → 关于 → 开发者 → 实时日志 里能看，「清空」连引擎出错的记录一起删掉；关掉「编辑器信息检查器」就删掉记下的那个输入框。「导出」的文件里除了日志，还有手机型号、设备类型、系统版本、处理器、应用版本、构建的提交和时间、内置数据的版本、资源包版本和引擎出错的次数，存到你选的位置，你不发给别人就不会离开手机。
 - **带走你的数据**：用「备份与恢复 → 备份全部」（各个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
@@ -118,9 +118,9 @@ It asks for no network permission and cannot go online. It asks for two permissi
 
 Also:
 
-- **Clipboard**: with “Clipboard listening” (in Settings → Clipboard and emoji) on, as it is by default, the running keyboard reads each copy as you make it and keeps it in the clipboard history, also while the keyboard is hidden. The history stays on the phone. What an app marks as sensitive (a password copied from a password manager, say) is kept too, shown as dots by default and left out of backups. With the switch off, it no longer reads copies by itself or keeps them. From 0.8.0, tapping the keyboard's paste in a terminal reads the clipboard once, to type it in.
+- **Clipboard**: with “Clipboard listening” (in Settings → Clipboard and emoji) on, as it is by default, the running keyboard reads each copy as you make it and keeps it in the clipboard history, also while the keyboard is hidden. The history stays on the phone. What an app marks as sensitive (a password copied from a password manager, say) is kept too, shown as dots by default and left out of backups. With the switch off, it no longer reads copies by itself or keeps them. Tapping the keyboard's paste reads the clipboard once, also with the history off: in a terminal to type it in, elsewhere so that “重复上屏” (repeat) can type again what was just pasted. What is read stays in memory only and is forgotten as the keyboard is hidden. In password fields and fields that ask for nothing to be recorded, it is not read for “重复上屏”.
 - When you correct a word voice got wrong, the app asks whether voice should remember it: what voice typed is followed in memory only, to see how you change it, dropped once you leave the field and never saved; only tapping “Remember” saves that word to your user dictionary. Password and other sensitive fields are not followed. How often it asked and how often you tapped “Remember”, two counts, stay on the phone and go with “Back up everything”.
-- The phone-to-phone transfer of Android 12 and later moves the settings, the words learned and added, custom phrases, imported dictionaries and themes to the new phone, but not the clipboard history. The app uses no cloud backup.
+- The phone-to-phone transfer of Android 12 and later moves the settings (with the email addresses remembered), the words learned and added, automatic backups, custom phrases, imported dictionaries, themes and resource packs to the new phone, but not the clipboard history. The app uses no cloud backup.
 
 #### From Google Play
 
@@ -141,7 +141,7 @@ It asks for no network permission and works fully offline. It asks for three per
 
 - **Vibrate** (ohos.permission.VIBRATE): for key feedback.
 - **Microphone** (ohos.permission.MICROPHONE): asked for by the system when you tap “允许使用麦克风” on the app's home page (once the voice pack is imported) or in Settings → Voice input, or start “Try the sensitivity” on that page, never at start. It records only while voice input runs and during that test (till you tap “停止” or leave the page). Speech is recognized on the phone, and recordings are neither kept nor sent.
-- **Read pasteboard** (ohos.permission.READ_PASTEBOARD): read only while “Record clipboard history” is on and you have granted it, and only while the keyboard is up and you are typing; never while the keyboard is hidden. What you just copied is offered on the candidate bar, typed with a tap, and kept in the clipboard history on the phone. What is read in a password field is treated as a password: not kept, and shown as dots. The system asks for it only when you open the clipboard settings page (the first time, with “Record clipboard history” on), turn “Record clipboard history” on, or tap the notice on that page; never at startup. Without it you can still paste with the system's “Paste”.
+- **Read pasteboard** (ohos.permission.READ_PASTEBOARD): read only once you have granted it, while the keyboard is up and you are typing; never while the keyboard is hidden. With “Record clipboard history” on, what was copied last is read; tapping the keyboard's “粘贴” (paste) command reads it once too, also with the history off, only for “重复上屏” (repeat): it stays in memory, is forgotten as the keyboard is hidden, and is not read in password fields. What you just copied is offered on the candidate bar, typed with a tap, and kept in the clipboard history on the phone. What is read in a password field is treated as a password: not kept, and shown as dots. The system asks for it only when you open the clipboard settings page (the first time, with “Record clipboard history” on), turn “Record clipboard history” on, or tap the notice on that page; never at startup. Without it you can still paste with the system's “Paste”.
 
 Also:
 
@@ -172,10 +172,10 @@ The program does not go online. Installing it needs an administrator; typing and
 
 ### On every version
 
-- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
+- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, or open with it from another app, checks its signature and copies it into its own directory, never deleting or changing yours.
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on your device.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on your device.
-- To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on your device only, and it is neither read nor learned from in password or other sensitive fields. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
+- To suggest better candidates from what comes before, the engine reads the text before and after the cursor in the input field (on Windows only before it). Like what you type, it is handled on your device only. The text in password and other sensitive fields is not used to choose candidates, nor learned from. Commands such as copy, cut and clear read the selected text, or the whole field when nothing is selected; on Android, moving the cursor reads the text beside it to tell whether it is at the end, in password fields too, for that alone: it is not kept or written to logs. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
 - Full email addresses you type in email fields are remembered on your device (not on Windows), to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Shared typing → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump, on HarmonyOS the log), to a place you choose.
 - Uninstalling the app deletes all of its data; on Windows it is kept unless you tick 「同时删除……」 (also delete) as you uninstall.
@@ -192,7 +192,7 @@ All Youmo IME keeps on your phone or computer is: the settings (with how keys an
 - **See and delete remembered email addresses**: Settings → Shared typing → Web and email addresses → Remembered addresses; tap one to delete it, or “Forget all”.
 - **Emoji and symbols used last**: “Clear learned” clears them too.
 - **Custom phrases, common words, themes, resource packs**: delete them on their own pages.
-- **The log on HarmonyOS**: see it in Settings → 关于 (About) → 开发者 (Developer) → 实时日志 (Live log); 清空 (Clear) deletes it together with the record of engine failures. Turning the editor info inspector off deletes the input field it described. Besides the log, a file saved with 导出 (Export) holds the phone's model, system version, processor, the app's version, the resource packs' versions and the number of engine failures; it is saved where you choose and leaves the phone only if you send it to someone.
+- **The log on HarmonyOS**: see it in Settings → 关于 (About) → 开发者 (Developer) → 实时日志 (Live log); 清空 (Clear) deletes it together with the record of engine failures. Turning the editor info inspector off deletes the input field it described. Besides the log, a file saved with 导出 (Export) holds the phone's model, kind of device, system version, processor, the app's version, its build's commit and time, the versions of the built-in data, the resource packs' versions and the number of engine failures; it is saved where you choose and leaves the phone only if you send it to someone.
 - **Take your data along**: “Backup and restore → Back up everything” (the same on every platform) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
