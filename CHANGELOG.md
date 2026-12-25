@@ -138,6 +138,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：加自定义短语、常用词、语音写法没存上时，对话框留着，填的字还在。
 - 鸿蒙：在剪贴板面板删掉一条后，候选栏不再提示粘贴它；历史上限设成 0 时，面板写明复制的内容不会留下。
 - 鸿蒙：正在写双拼方案时从别的应用打开文件，写了一半的不再丢；从键盘编辑关键词和内容都一样、只有注释不同的快速输入，打开的是点的那条。
+- 鸿蒙：主题里很大的按键图片，圆角和边不再画歪。
 
 ### Main changes
 
@@ -261,6 +262,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: a custom phrase, common word or spoken form that could not be saved keeps its form open with what was typed.
 - HarmonyOS: a clip deleted in the clipboard panel is no longer offered on the candidate bar, and with the history limit at 0 the panel says that nothing copied is kept.
 - HarmonyOS: a double-pinyin scheme half written is kept when a file is opened from another app; of two quick inputs that differ by their notes alone, editing one from the keyboard opens that one.
+- HarmonyOS: the corners and edges of a theme's very large key pictures are drawn as they should be.
 
 ---
 

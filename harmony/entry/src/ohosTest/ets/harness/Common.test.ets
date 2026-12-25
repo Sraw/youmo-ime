@@ -4,7 +4,8 @@ import { preferences } from '@kit.ArkData';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
-import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { Box, KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { nineSliceCut } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { SceneBarLook, keyStyle, windowScenes } from 'libyoumo_ohos.so';
@@ -48,6 +49,15 @@ function fieldWith(text: string, pattern: number = inputMethodEngine.PATTERN_TEX
 // what people do every day, a case or two each
 export default function commonHarnessTest() {
   describe('CommonHarness', () => {
+    it('aPictureDecodedSmallerIsCutAtTheSameCorners', 0,
+      async () => harnessCase('CommonHarness/aPictureDecodedSmallerIsCutAtTheSameCorners', () => {
+        const cut = (shrunk: number): string => {
+          const p = nineSliceCut(200 * shrunk, 200 * shrunk, shrunk, [20, 20, 20, 20], 4, new Box(0, 0, 300, 150), 3)[0];
+          return `${p.src.right / shrunk} ${p.src.bottom / shrunk} ${p.dst.right} ${p.dst.bottom}`;
+        };
+        expect(cut(1)).assertEqual('20 20 15 15');
+        expect(cut(0.5)).assertEqual('20 20 15 15');
+      }));
     // @Uat("KB-08", "KB-39")
     it('shiftTwiceLocksAndTheLettersShowIt', 0, async () => harnessCase('CommonHarness/shiftTwiceLocksAndTheLettersShowIt', async () => {
       const field = new FakeField();
