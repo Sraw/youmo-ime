@@ -142,7 +142,13 @@ impl Engine {
         let found = self.typist.quick_phrase_at(index).map_err(failed)?;
         Ok(found.map(|f| PhraseMenu {
             acts: phrase_acts(f.mine),
-            phrase: QuickPhrase { key: f.key, content: f.content, note: f.note, folder: f.folder },
+            phrase: QuickPhrase {
+                key: f.key,
+                content: f.content,
+                note: f.note,
+                folder: f.folder,
+                variables: f.variables,
+            },
         }))
     }
 

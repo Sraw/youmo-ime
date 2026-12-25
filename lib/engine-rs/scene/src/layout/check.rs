@@ -1532,7 +1532,7 @@ fn shown(layout: &Layout, fragments: &OMap<String, Fragment>, scenes: &[Scene]) 
                 .filter_map(|c| scroll_defaults::of(&c))
                 .flatten()
                 .filter_map(|i| match i {
-                    ScrollItem::Text { text, .. } => Some(text),
+                    ScrollItem::Text { text, .. } | ScrollItem::Variables(text) => Some(text),
                     ScrollItem::Command(_) => None,
                 })
                 .collect();

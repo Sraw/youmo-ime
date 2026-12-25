@@ -12,7 +12,7 @@ use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, press_key, typed};
 use youmo_board::swipe_slots::{
     Layer, Migrated, SwipeLayers, SwipeOrientation, SwipeSlot, SwipeSlots, Way, label_of, types_a_char,
 };
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, Rate};
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::{DefaultList, Form, KeyId, KeyboardVariant, key_defaults};
 use youmo_scene::rules::key_marks::At;
@@ -81,7 +81,7 @@ fn swipe_slots_as_kotlin() {
         let key = op[op.len() - 1];
         said![
             SwipeSlots::is_later(f[0]),
-            s.fills_in(),
+            s.rate() != Rate::Still,
             s.keys().join(" "),
             s.serialize(),
             changed.serialize(),
@@ -229,6 +229,7 @@ fn said_items(items: &[ScrollItem]) -> String {
     let said = |i: &ScrollItem| match i {
         ScrollItem::Text { text, as_is } => format!("{as_is}:{text}"),
         ScrollItem::Command(key) => key.clone(),
+        ScrollItem::Variables(text) => format!("variables:{text}"),
     };
     items.iter().map(said).collect::<Vec<_>>().join(" ")
 }

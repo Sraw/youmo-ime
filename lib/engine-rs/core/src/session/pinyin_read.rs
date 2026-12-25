@@ -498,7 +498,7 @@ impl<'d> PinyinSession<'d> {
         let now = || time.unwrap_or_else(|| self.now());
         let word_phrases = |word: &str| {
             if self.p.built_in_phrases && placed.is_empty() {
-                self.p.phrase_book.built_ins_of(word, now)
+                self.p.phrase_book.built_ins_of(word, now).into_iter().map(|o| self.p.clock.fill(o)).collect()
             } else {
                 Vec::new()
             }

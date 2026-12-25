@@ -118,6 +118,22 @@ fn the_code_is_shown_in_roots_only_where_the_keys_are_labelled_with_one_each() {
     ]);
 }
 
+// @Uat("QU-330")
+#[test]
+fn a_tables_phrase_of_variables_is_typed_as_at_the_pick() {
+    let typist = Typist::new();
+    typist.clock.now.set([2026, 12, 25, 14, 5, 59]);
+    let book =
+        PhraseBook::new(CustomPhrases::parse("qm,1=#$minute:$second"), CustomPhrases::empty(), Box::new(|_| Ok(())));
+    let table = dictionary(&["w 人"]);
+    let mut t = typist.with(&table, TableParts { phrases: book, ..typist.parts(&table, TableOptions::wubi()) });
+    let page = t.keys("qm");
+    let at = page.candidates.iter().position(|c| lossy(c) == "05:59").expect("listed") as i32;
+    assert_eq!(t.session.template(at).as_deref(), Some("$minute:$second"));
+    typist.clock.now.set([2026, 12, 25, 14, 6, 1]);
+    assert_eq!(lossy(&t.act(Action::Pick(at)).commit), "06:01");
+}
+
 /// Pinyin as far as a lookup sees it: 我 for wo, 你 for ni, the start of longer keys picked as a piece; keys go in at
 /// the cursor, Enter gives them, a ' first is refused.
 #[derive(Default)]

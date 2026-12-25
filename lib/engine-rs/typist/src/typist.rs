@@ -322,6 +322,16 @@ pub struct WordPage {
     pub words: Vec<String>,
     pub readings: Vec<Vec<String>>,
     pub hints: Vec<String>,
+    /// Those of variables, which [words] names as they were listed.
+    pub live: Vec<LiveWord>,
+}
+
+/// What the [index]th of a list's words says now, and the variables text it is filled in from.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct LiveWord {
+    pub index: i32,
+    pub text: String,
+    pub template: String,
 }
 
 impl WordPage {
@@ -336,6 +346,13 @@ impl WordPage {
                 .map(|c| c.readings.iter().map(|r| r.lossy()).collect())
                 .collect(),
             hints: candidates.iter().filter(|_| noted).map(|c| c.comment.lossy()).collect(),
+            live: (0..)
+                .zip(candidates)
+                .filter_map(|(index, c)| {
+                    let now = c.now.as_ref()?;
+                    Some(LiveWord { index, text: now.text.lossy(), template: now.template.clone() })
+                })
+                .collect(),
         }
     }
 }
@@ -373,6 +390,8 @@ pub struct Reply {
     /// One per code point of each of [candidates] (候选词注音, or a hint's reading), empty for none; none at all when no
     /// candidate has any.
     pub readings: Vec<Vec<String>>,
+    /// Those of [candidates] of variables: what each says now. A pick gives back the text of [candidates].
+    pub live: Vec<LiveWord>,
     /// Characters the cursor goes back by once [commit] is in: between a pair typed together.
     pub cursor_back: i32,
     /// Before [preedit] on the code row: quick input's or Unicode input's name and hint, a table's 拼.
@@ -1144,6 +1163,21 @@ impl Typist {
         // a failure here is not the next key's
         self.failures.store(self.failed(), Ordering::Relaxed);
         Ok(WordPage::of(&list.map_err(|e| describe(&e))?))
+    }
+
+    /// What the [index]th of [candidates] says now, of variables; none for another.
+    pub fn candidate_now(&self, index: i32) -> Result<Option<String>, String> {
+        self.said_now(self.host.candidate_of_all_now(self.time(), index))
+    }
+
+    /// What the [index]th of [Reply::candidates] says now, of variables; none for another.
+    pub fn page_word_now(&self, index: i32) -> Result<Option<String>, String> {
+        self.said_now(self.host.candidate_now(self.time(), index))
+    }
+
+    fn said_now(&self, now: Result<Option<Utf16>, EngineError>) -> Result<Option<String>, String> {
+        self.failures.store(self.failed(), Ordering::Relaxed);
+        Ok(now.map_err(|e| describe(&e))?.map(|text| text.lossy()))
     }
 
     /// The [index]th candidate of the whole list, as [candidates] counts, where it still is [text].

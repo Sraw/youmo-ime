@@ -35,7 +35,7 @@ pub use phrase_book::{PhraseBook, SavePhrases};
 pub use phrase_keys::{PhraseKeys, Taken, Ways};
 pub use shuangpin_parts::{ShuangpinParts, with_taken};
 pub use symbols::Symbols;
-pub use text_variables::{Now, Piece, TextProblem, TextVariables};
+pub use text_variables::{Now, Piece, Rate, TextProblem, TextVariables};
 
 /// Kotlin's `lines()`: apart at `\r\n`, `\n` or `\r`; a final break leaves an empty last line.
 pub fn kt_lines(text: &str) -> Vec<&str> {

@@ -160,6 +160,7 @@ fn env(env: &Env) -> String {
                         obj(vec![("text", Some(str(text))), ("asIs", bool(*as_is, false))])
                     }
                     ScrollItem::Command(k) => obj(vec![("command", Some(str(k)))]),
+                    ScrollItem::Variables(t) => panic!("{t}"),
                 });
                 (id.as_str(), Some(arr(items.collect())))
             })

@@ -10,7 +10,7 @@ use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, NAMES};
-use youmo_board::scroll_list_store::ScrollListStore;
+use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::swipe_slots::{SwipeSlots, Way};
 use youmo_engine::phrase::TextVariables;
@@ -115,8 +115,7 @@ impl Keys {
                 symbol: at_of(&s.up_at, At::SYMBOL_DEFAULT),
                 shortcut: at_of(&s.down_at, At::SHORTCUT_DEFAULT),
             },
-            // lists filling in variables are made anew each minute; with none, one state for good
-            minute: if self.keys.fills_in() { clock / 100 } else { 0 },
+            moment: self.keys.rate().moment(clock),
             // made once: the same Arc compares equal at once, as every redraw asks
             command_texts: if self.state.command_texts.is_empty() {
                 Arc::new(NAMES.map(|(c, name)| (c, name.to_string())).into())
@@ -170,9 +169,9 @@ impl Keys {
         out
     }
 
-    /// The user's lists or slots fill in variables: what they show is the minute's.
-    pub fn fills_in(&self) -> bool {
-        self.keys.fills_in()
+    /// The variables texts of the marks drawn.
+    pub fn drawn_templates(&mut self) -> Vec<String> {
+        self.keys.drawn_templates(&self.state)
     }
 
     /// The env's `marks`.
@@ -233,6 +232,8 @@ pub struct ScrollCell {
     /// The list it is in, and where in it: its menu's place, a command left out here (a password field's) counted.
     pub list: String,
     pub index: u32,
+    /// The variables text `label` and `text` were filled in from, or empty: what a tap types is filled in then.
+    pub template: String,
 }
 
 /// What a column of `kind` (`scroll`, `nine-side`) for the layout's `list` shows: None for the syllables, which are the
@@ -248,6 +249,7 @@ pub fn scroll_cells(
     composing: bool,
     punctuation: &HashMap<String, String>,
     password: bool,
+    clock: i64,
 ) -> Option<Vec<ScrollCell>> {
     let list = list.map(|l| if scroll_defaults::MERGED.contains(&l) { scroll_defaults::NUMBER } else { l });
     let id = match scroll_lists::shown(kind, list, Some(field), Some(ime), composing) {
@@ -257,7 +259,9 @@ pub fn scroll_cells(
     // the rule reads the input method by name; only English types differently here
     let english = (ime == "english").then_some("english");
     let marks: OMap<String, String> = punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
-    let cells = ScrollListStore::parse(store).get(&id).into_iter().enumerate().filter_map(|(index, item)| {
+    let items = ScrollListStore::parse(store).get(&id);
+    let filled = scroll_list_store::filled(&items, &key_slots::now_of(clock));
+    let cells = filled.into_iter().enumerate().filter_map(|(index, item)| {
         let label = match &item {
             ScrollItem::Command(key) => {
                 let c = KeyCommand::of_key(key)?;
@@ -266,8 +270,12 @@ pub fn scroll_cells(
             _ => scroll_lists::label(&id, &item, english, &marks).unwrap_or_default(),
         };
         let plain = match &item {
-            ScrollItem::Text { text, .. } => text.clone(),
+            ScrollItem::Text { text, .. } | ScrollItem::Variables(text) => text.clone(),
             ScrollItem::Command(key) => key.clone(),
+        };
+        let template = match &items[index] {
+            ScrollItem::Variables(t) => t.clone(),
+            _ => String::new(),
         };
         let (text, how) = match scroll_lists::typed(&id, &item, english, &marks) {
             Typed::Command(key) => {
@@ -280,7 +288,7 @@ pub fn scroll_cells(
             Typed::Commit { punctuation: true, .. } => (plain, "key"),
             Typed::Commit { text, .. } => (text, "as-is"),
         };
-        Some(ScrollCell { label, text, how: how.into(), list: id.clone(), index: index as u32 })
+        Some(ScrollCell { label, text, how: how.into(), list: id.clone(), index: index as u32, template })
     });
     Some(cells.collect())
 }
@@ -290,6 +298,8 @@ mod tests {
     use super::*;
     use youmo_board::key_lists::{First, ItemMark, UserList};
     use youmo_scene::built_in;
+
+    const CLOCK: i64 = 20_261_225_140_559;
 
     fn layout(id: &str) -> LayoutText {
         LayoutText::new(built_in::layout(id).unwrap().into(), HashMap::new())
@@ -380,10 +390,10 @@ mod tests {
     fn a_list_of_variables_is_filled_in_when_typed() {
         let own = own(&["$day"], First::Default, true);
         let mut keys = Keys::new(&layout("qwerty"), Some(&own), "", false, &crate::scene::DONE).unwrap();
-        // the keyboard redraws such keys in a new minute
-        assert!(keys.fills_in());
-        assert!(!Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap().fills_in());
         keys.set_state(KeysState { clock: 20261209101500.0, ..state() });
+        assert_eq!(keys.drawn_templates(), ["$day"]);
+        let mut plain = Keys::new(&layout("qwerty"), None, "", false, &crate::scene::DONE).unwrap();
+        assert_eq!(plain.drawn_templates(), Vec::<String>::new());
         let lists = keys.lists();
         let q = list(&lists, "full/q");
         let template = q.templates.as_ref().map(|t| t[0].clone()).unwrap_or_default();
@@ -395,7 +405,7 @@ mod tests {
     fn scroll_columns_read_the_users_lists() {
         let none = HashMap::new();
         let cells = |store: &str, kind, list, field, ime, composing| {
-            scroll_cells(store, kind, list, field, ime, composing, &none, false)
+            scroll_cells(store, kind, list, field, ime, composing, &none, false, CLOCK)
         };
         let number = cells("", "scroll", Some("phone"), "text", "pinyin", false).unwrap();
         assert_eq!((number[0].text.as_str(), number[0].how.as_str()), ("+", "keypad"));
@@ -407,7 +417,7 @@ mod tests {
         let nine = cells(own, "nine-side", None, "text", "pinyin", false).unwrap();
         let shown: Vec<_> = nine.iter().map(|c| (c.label.as_str(), c.how.as_str())).collect();
         assert_eq!(shown, [(";", "key"), ("#", "key"), ("复制", "command")]);
-        let password = scroll_cells(own, "nine-side", None, "text", "pinyin", false, &none, true).unwrap();
+        let password = scroll_cells(own, "nine-side", None, "text", "pinyin", false, &none, true, CLOCK).unwrap();
         assert_eq!(password.len(), 2);
     }
 }

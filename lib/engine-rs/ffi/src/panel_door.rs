@@ -61,7 +61,8 @@ impl In<'_> {
     }
 
     fn entry(&mut self) -> QuickPhraseEntry {
-        QuickPhraseEntry { key: self.text(), content: self.text(), note: self.text(), folder: self.text() }
+        let (key, content, note, folder) = (self.text(), self.text(), self.text(), self.text());
+        QuickPhraseEntry { key, content, note, folder, ..Default::default() }.ticked(self.flag())
     }
 
     /// The two files as they are, `mine` a byte a unit.
@@ -173,7 +174,10 @@ fn changed(op: jint, i: &mut In) -> Out {
             None => o.phrases(false, true, &all),
             Some(r) => {
                 let o = o.phrases(true, true, &all).number(r.index as i32).text(&r.entry.key).text(&r.entry.content);
-                o.text(&r.entry.note).text(&r.entry.folder).maybe(r.used_at.map(|t| t.to_string()).as_deref())
+                o.text(&r.entry.note)
+                    .text(&r.entry.folder)
+                    .flag(r.entry.variables)
+                    .maybe(r.used_at.map(|t| t.to_string()).as_deref())
             }
         },
         162 => {
