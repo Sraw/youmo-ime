@@ -292,3 +292,31 @@ fn code_of_reads_as_stoi() {
     assert_eq!(None, code_of(&u16s("dfff")));
     assert_eq!(Some(0x10FFFF), code_of(&u16s("10ffff")));
 }
+
+// a keyboard's Delete is U+007F as a character, which nobody would see in the name typed
+#[test]
+fn delete_deletes_and_types_nothing() {
+    let mut r = rig();
+    search(&mut r);
+    r.type_text("arrow");
+    let found = (r.page(), r.preedit());
+    assert!(!found.0.is_empty());
+    r.press(KeySyms::DELETE);
+    assert_eq!(found, (r.page(), r.preedit()), "nothing after the cursor to delete");
+    r.press(KeySyms::ESCAPE);
+    search(&mut r);
+    r.press(KeySyms::DELETE);
+    assert!(r.aux().is_empty(), "nothing typed: it leaves, as Backspace does");
+}
+
+// as a bare code in the search
+#[test]
+fn a_control_characters_code_types_nothing() {
+    for code in ["1b", "7f", "85"] {
+        let mut r = rig();
+        direct(&mut r);
+        r.type_text(code);
+        r.press(KeySyms::RETURN);
+        assert!(r.commits().is_empty(), "{code}");
+    }
+}

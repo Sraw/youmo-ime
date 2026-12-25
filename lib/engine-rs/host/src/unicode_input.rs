@@ -110,7 +110,12 @@ pub fn bare_code_of(text: &[u16]) -> Option<u32> {
     if !text.iter().all(|&c| is(c, b'0', b'9') || is(c, b'a', b'f') || is(c, b'A', b'F')) {
         return None;
     }
-    code_of(text).filter(|&c| !(c < 0x20 || (0x7f..=0x9f).contains(&c)))
+    code_of(text).filter(|&c| !is_control(c))
+}
+
+// Delete's own character is one
+fn is_control(c: u32) -> bool {
+    c < 0x20 || (0x7f..=0x9f).contains(&c)
 }
 
 /// `isHexKey`.
@@ -226,10 +231,11 @@ impl UnicodeInput {
         let b = state(ic).buffer();
         match key.sym {
             KeySyms::ESCAPE => self.reset(ic, out),
-            KeySyms::BACKSPACE => {
+            KeySyms::BACKSPACE | KeySyms::DELETE => {
+                let back = key.sym == KeySyms::BACKSPACE;
                 if b.is_empty() {
                     self.reset(ic, out);
-                } else if b.backspace() {
+                } else if if back { b.backspace() } else { b.del() } {
                     if b.is_empty() {
                         self.reset(ic, out);
                     } else {
@@ -239,7 +245,11 @@ impl UnicodeInput {
             }
             _ => {
                 let chr = KeySyms::to_unicode(key.sym);
-                let typed = if chr == 0 || KeySyms::is_private_use(chr) { Text::new() } else { chars(chr as u32) };
+                let typed = if is_control(chr as u32) || KeySyms::is_private_use(chr) {
+                    Text::new()
+                } else {
+                    chars(chr as u32)
+                };
                 b.type_text(&typed);
                 self.update_ui(ic, false, out);
             }
@@ -278,7 +288,7 @@ impl UnicodeInput {
         }
         if COMMIT_KEYS.contains(&key.sym) && !b.is_empty() {
             let value = code_of(&b.user_input());
-            if let Some(v) = value.filter(|&v| v != 0) {
+            if let Some(v) = value.filter(|&v| !is_control(v)) {
                 out.push(TempEvent::Commit(chars(v)));
             }
             self.reset(ic, out);
