@@ -2015,6 +2015,7 @@
     <string name="pack_import_summary">选 .youmopack 文件，可以一次选多个</string>
     <string name="pack_importing">正在导入 %1$s… %2$d%%</string>
     <string name="pack_import_busy">正在导入，请稍候</string>
+    <string name="pack_import_asking">「资源包」页在问要不要替换，请先去那里选</string>
     <string name="backup_restoring">正在恢复备份，请稍候</string>
     <string name="pack_import_results">导入</string>
     <string name="pack_imported">%1$s：已导入 v%2$d</string>

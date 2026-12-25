@@ -39,13 +39,16 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLearningUndo
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupUndoInfo
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
+import org.fcitx.fcitx5.android.ui.main.settings.LearningRestore
 import org.fcitx.fcitx5.android.ui.main.settings.PickedSave
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
+import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
@@ -187,6 +190,9 @@ class BackupFragment : PaddingPreferenceFragment() {
         lifecycleScope.withLoadingDialog(ctx) {
             try {
                 if (!settled(ctx)) return@withLoadingDialog
+                // 学习备份's file: asked and merged as its own page does
+                val learned = withContext(Dispatchers.IO) { open().use { input -> runCatching { ImportedText.isLearningBackup(input.readAtMost(LearningRestore.HEAD)) }.getOrDefault(false) } }
+                if (learned) return@withLoadingDialog LearningRestore(this@BackupFragment, dialogs, { viewModel.fcitx }).from(uri)
                 val read = withContext(Dispatchers.IO) { if (UserDataManager.isPortable(open())) UserDataManager.read(open()) else null }
                 if (read == null) {
                     confirm(ctx, R.string.import_user_data, ctx.getString(R.string.confirm_import_user_data)) {

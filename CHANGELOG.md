@@ -127,7 +127,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：手机空间不够、词库没能并入基础词库时，不再留下半个。
 - **设置里的对话框，打了一半的字不再丢**：对话框开着时从键盘的 ⋯ 打开别的页，先问要不要放弃；以前对话框留在新的一页上，点 **确定** 什么也没存。加自定义短语、地址后缀时转屏，打的字也还在。只有安卓有这个问题。
 - **编辑剪贴板内容时，转屏、切到别的应用都不丢**：改过了再按返回、点旁边或点 **取消**，先问要不要放弃；没存上会说。两条改成一样的内容会并成一条，撤销删除也不再多出一条。只有安卓有这个问题。
-- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件（安卓）。鸿蒙的确认框也改叫这个名字。
+- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件，**备份与恢复** 的 **从备份恢复** 里选了学到的词的备份也照样合并（安卓）。鸿蒙的确认框也改叫这个名字。
 - 引导里划过中文输入法那一页，和点 **下一步** 一样会保存；最后一页会说还没有文字包。安卓。
 - 导出主题、双拼方案写到一半失败，不再把要替换的那个文件清空。只有安卓有这个问题。
 - 手机存储满、输入设置存不下时，会提示一次，等有空间了再存。安卓。
@@ -162,6 +162,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 工具栏的 **隐藏键盘** 改叫 **收起键盘**，和别处一个名字（安卓）。语音时盖层上写「等字出齐，再点这里或麦克风结束」（安卓、鸿蒙）。
 - 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的（恢复以前学到的分不开，清不掉），以前只说「已清掉」。
+- 拼音里按笔画或拆字查出字以后点声调，读这个声调的字留着，以前全都没了。安卓、鸿蒙、iPhone 都有这个问题。
+- 码表里用拼音反查时，删掉或撤销一个词以后，候选旁的编码还在。安卓、鸿蒙、iPhone 都有这个问题。
+- 长按一个词看字卡，每个字的笔画数和单看这个字时一样（籠 23 画）。安卓、鸿蒙、iPhone 都有这个问题。
+- 鸿蒙、iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
+- 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
 
 ### Main changes
 
@@ -224,7 +229,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
-- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too (Android). HarmonyOS's question has the new name too.
+- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android). HarmonyOS's question has the new name too.
 - The guide's page of Chinese input methods swiped past is saved, as with **Next**, and its last page says when no text pack is in. Android only.
 - An exported theme or 双拼 scheme that fails partway no longer empties the file it was to replace. Android only.
 - Input settings that could not be saved (storage full) are kept and saved later, and you are told once. Android only.
@@ -304,6 +309,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: when you tap send in the middle of a talk, what you say after it goes on into the field. Before, if the words already sent were written another way in the end, you had to tap a notice to put the rest in.
 - The toolbar's **Hide keyboard** is **收起键盘** in Chinese now, as elsewhere (Android). While you speak, the cover says to wait for all the text, then tap it or the microphone to stop (Android, HarmonyOS).
 - Android: a restore of a backup from 0.7.1 or before names the custom layouts it could not restore.
+- A tone tapped after characters were looked up by strokes or parts in pinyin keeps those read in it; it took them all away. On Android, HarmonyOS and iPhone.
+- In a table's look-up by pinyin, the codes beside the candidates stay after a word is deleted or that is undone. On Android, HarmonyOS and iPhone.
+- A held word's card counts each character's strokes as the character's own card does (籠 23). On Android, HarmonyOS and iPhone.
+- HarmonyOS, iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
+- Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 
 ---
 

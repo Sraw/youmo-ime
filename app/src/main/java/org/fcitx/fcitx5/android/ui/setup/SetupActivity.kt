@@ -283,7 +283,7 @@ class SetupActivity : AppCompatActivity() {
             !InputMethodUtil.isEnabled() -> getString(R.string.guide_not_enabled)
             !InputMethodUtil.isSelected() -> getString(R.string.guide_not_selected)
             PackImports.running.value != null -> null
-            PackStore.status(PackKind.TEXT) is PackStatus.Missing -> getString(R.string.guide_no_text_pack)
+            !PackStore.unloaded && PackStore.status(PackKind.TEXT) is PackStatus.Missing -> getString(R.string.guide_no_text_pack)
             else -> PackImports.textNeeded(this)
         }
         binding.warningText.isVisible = notReady != null

@@ -176,4 +176,19 @@ class BackupFragmentTest {
             }
         }
     }
+
+    // 学习备份's file: merged, as from its own page, not refused as no backup
+    @Test
+    @Uat("PR-144")
+    fun aLearningBackupPickedAsksToBeMerged() {
+        val log = byteArrayOf('F'.code.toByte(), 'X'.code.toByte())
+        val uri = Uri.parse("content://files/youmo-words.fxlb")
+        val api = FakeHostApi()
+        SettingsHarness(api).use { st ->
+            shadowOf(st.activity.contentResolver).registerInputStreamSupplier(uri) { log.inputStream() }
+            st.open(SettingsRoute.Backup())
+            (st.page as BackupFragment).picked(uri)
+            until("asked", step = st::idle) { ShadowDialog.getLatestDialog()?.isShowing == true }
+        }
+    }
 }

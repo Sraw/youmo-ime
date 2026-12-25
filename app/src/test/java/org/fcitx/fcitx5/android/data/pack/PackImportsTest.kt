@@ -53,6 +53,7 @@ class PackImportsTest {
                 val first = withTimeout(WAIT) { PackImports.replaceQuestion.filterNotNull().first() }
                 assertEquals(listOf("a.youmopack", 1, 2), listOf(first.file, first.manifest.version, first.replacing.installed.version))
                 // an answer to a question no longer asked is let be: the one asked still waits
+                assertEquals(R.string.pack_import_asking, PackImports.busy())
                 PackImports.answer(PackImports.ReplaceQuestion("stale", manifestOf(1), older), true)
                 assertEquals(first, PackImports.replaceQuestion.value)
                 PackImports.answer(first, false)

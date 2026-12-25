@@ -18,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** The engine library not loading (the shelf reads packs through it): no packs and imports refused, never a throw. */
@@ -40,6 +41,10 @@ class PackStoreUnloadedTest {
                 assertEquals(PackStatus.Missing, PackStore.status(it))
                 assertNull(PackStore.dir(it))
             }
+            // one may be there, unread: not said to be missing
+            val app = RuntimeEnvironment.getApplication()
+            val said = app.getString(R.string.engine_unavailable_here)
+            assertEquals(listOf(said, said), listOf(PackImports.textNeeded(app), PackImports.describe(app, PackStatus.Missing)))
             val r = shelf.import(ByteArray(0).inputStream())
             assertTrue("$r", r is ImportResult.Refused && r.why is Refusal.Unreadable)
         }
