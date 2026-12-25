@@ -1,7 +1,7 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
-import { BackupCaps, BackupPending, BackupPlatform, BackupRestore } from 'libyoumo_ohos.so';
+import { BackupCaps, BackupLocal, BackupPending, BackupPlatform, BackupRestore } from 'libyoumo_ohos.so';
 import { BackupTasks } from '../../../main/ets/common/BackupTasks';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { committed, RESTORE_DIR, rootsOf } from '../../../main/ets/common/RestoreFiles';
@@ -45,7 +45,7 @@ export default function restoresHarnessTest() {
           free: [{ volume: dir, free: 1 << 30, disk: 0 }]
         };
       };
-      const local = { settingsJson: '{"v":1,"values":{}}', inputMethodsJson: '{"v":1,"enabled":[],"offered":["pinyin"]}' };
+      const local: BackupLocal = { settingsJson: '{"v":1,"values":{}}', inputMethodsJson: '{"v":1,"enabled":[],"offered":["pinyin"]}' };
       const over = async (tasks: BackupTasks, p: BackupPending): Promise<void> => {
         while (p.steps.length > 0) {
           const step = p.steps[0];

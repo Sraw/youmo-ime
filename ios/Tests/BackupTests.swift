@@ -324,6 +324,7 @@ final class BackupTests: XCTestCase {
             XCTAssertEqual(try stuck.restore(try stuck.inspect(file).id), 0)
             XCTAssertNotNil(stuck.pending)
             let before = c.dir.appendingPathComponent("engine/learn.restored")
+            try FileManager.default.createDirectory(at: before.deletingLastPathComponent(), withIntermediateDirectories: true)
             try "9\n".write(to: before, atomically: true, encoding: .utf8)
             XCTAssertEqual(stuck.merge(), 0)
             XCTAssertTrue(FileManager.default.fileExists(atPath: before.path), "looked at before the restore was over")
