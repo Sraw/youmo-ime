@@ -55,9 +55,9 @@ final class BackupTests: XCTestCase {
     private func base(on p: Phone) throws {
         let picked = home.appendingPathComponent("专业.txt"), lines = home.appendingPathComponent("lines")
         try "你好\tni hao\n世界\tshi jie\n测试\tce shi\n".write(to: picked, atomically: true, encoding: .utf8)
-        let read = basePrepare(path: picked.path, name: "专业.txt", out: lines.path, pack: nil)
+        let read = basePrepare(path: picked.path, name: "专业.txt", out: lines.path, pack: nil, work: ImportWork())
         XCTAssertNil(read.refused, read.message)
-        XCTAssertNil(baseImport(dir: dictionaries(p).path, lines: lines.path, name: "专业", words: read.words))
+        XCTAssertNil(baseImport(dir: dictionaries(p).path, lines: lines.path, name: "专业", words: read.words, pack: nil, work: ImportWork()))
     }
 
     private func quickPhrases(_ p: Phone) -> QuickPhrases { QuickPhrases(host: p.dir.appendingPathComponent("host").path) }

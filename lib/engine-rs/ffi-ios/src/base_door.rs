@@ -2,9 +2,11 @@
 //! (`base_dictionaries`) under the host data's `pinyin/dictionaries`. Each call is slow for a large dictionary: Swift
 //! runs them off the main thread, one at a time. The keyboard reads the compiled file when told (`set_additions_merged`).
 
+use crate::import_door::ImportWork;
 use crate::{TypingError, failed};
 use std::fs::File;
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_format::{Detected, Order, Reading, Source, Weight};
@@ -12,7 +14,7 @@ use youmo_typist::base_dictionaries::{self, Base, Dictionaries, Missing, Refusal
 use youmo_typist::typist::Typist;
 
 /// What reading a picked file found: `refused` (a `DictionaryFormat.Reason`'s name, `OWN` the user dictionary's own
-/// export, `NAME`, `TAKEN`, `EMPTY` for no words, `IO` with `message`), else what it is, for the confirming dialog:
+/// export, `NAME`, `TAKEN`, `EMPTY` for no words, `UNMADE` for one that did not compile in, `CANCELLED`, `IO` with `message`), else what it is, for the confirming dialog:
 /// `charset` a text not UTF-8's (GBK, UTF-16), `reading` and `weight` the Kotlin enums' names.
 #[derive(Debug, Default, PartialEq, uniffi::Record)]
 pub struct BasePicked {
@@ -64,6 +66,8 @@ fn refused(r: Refusal) -> BasePicked {
         Refusal::Name => ("NAME", String::new()),
         Refusal::Taken => ("TAKEN", String::new()),
         Refusal::NoWords => ("EMPTY", String::new()),
+        Refusal::Unmade(e) => ("UNMADE", e),
+        Refusal::Cancelled => ("CANCELLED", String::new()),
         Refusal::Io(e) => ("IO", e.to_string()),
     };
     BasePicked { refused: Some(reason.into()), message, ..BasePicked::default() }
@@ -115,7 +119,13 @@ pub fn base_name(file_name: String) -> Option<String> {
 /// The picked file at [path], named [name], read through for the base into [out] (nothing kept there when refused); a
 /// word without pinyin given its reading by an engine on the text pack at [pack], which learns nothing.
 #[uniffi::export]
-pub fn base_prepare(path: String, name: String, out: String, pack: Option<String>) -> BasePicked {
+pub fn base_prepare(
+    path: String,
+    name: String,
+    out: String,
+    pack: Option<String>,
+    work: Arc<ImportWork>,
+) -> BasePicked {
     let mut input = match File::open(&path) {
         Ok(f) => f,
         Err(e) => return refused(Refusal::Io(e)),
@@ -125,9 +135,16 @@ pub fn base_prepare(path: String, name: String, out: String, pack: Option<String
     let found = match typist.as_ref() {
         Some(t) => {
             let mut guess = |w: &str| t.pinyin_of(w).ok().flatten();
-            base_dictionaries::prepare(&mut input, &name, Path::new(&out), base.as_ref(), Some(&mut guess))
+            base_dictionaries::prepare_told(
+                &mut input,
+                &name,
+                Path::new(&out),
+                base.as_ref(),
+                Some(&mut guess),
+                &work.0,
+            )
         }
-        None => base_dictionaries::prepare(&mut input, &name, Path::new(&out), base.as_ref(), None),
+        None => base_dictionaries::prepare_told(&mut input, &name, Path::new(&out), base.as_ref(), None, &work.0),
     };
     if let Some(mut t) = typist {
         let _ = t.close(0);
@@ -159,11 +176,20 @@ pub fn base_dictionaries(dir: String) -> Result<Vec<BaseDictionaryRow>, TypingEr
     Ok(list.into_iter().map(row).collect())
 }
 
-/// [base_prepare]'s [lines], [words] of them, kept in [dir] as [name], on; refused as [base_prepare] says. [base_make]
-/// then compiles them in.
+/// [base_prepare]'s [lines], [words] of them, kept in [dir] as [name], on, and compiled in for the text pack at [pack]; refused as
+/// [base_prepare] says, and then nothing of it stays.
 #[uniffi::export]
-pub fn base_import(dir: String, lines: String, name: String, words: i32) -> Option<BasePicked> {
-    Dictionaries::new(Path::new(&dir)).import(Path::new(&lines), &name, words).err().map(refused)
+pub fn base_import(
+    dir: String,
+    lines: String,
+    name: String,
+    words: i32,
+    pack: Option<String>,
+    work: Arc<ImportWork>,
+) -> Option<BasePicked> {
+    let base = base_of(pack.as_deref());
+    let dictionaries = Dictionaries::new(Path::new(&dir));
+    dictionaries.import_made(Path::new(&lines), &name, words, base.as_ref(), &work.0).err().map(refused)
 }
 
 /// [name] turned [on] or off: none when done, else refused (`GONE` where it is not there, `TOO_MANY` past what the
@@ -232,16 +258,24 @@ mod tests {
         std::fs::write(&picked, "你好\tni hao\n世界\tshi jie\n测试\tce shi\n").unwrap();
         let out = home.path().join("lines");
         let dicts = home.path().join("dictionaries").to_string_lossy().into_owned();
-        let p = base_prepare(picked.to_string_lossy().into(), "专业.txt".into(), out.to_string_lossy().into(), None);
+        let p = base_prepare(
+            picked.to_string_lossy().into(),
+            "专业.txt".into(),
+            out.to_string_lossy().into(),
+            None,
+            Default::default(),
+        );
         assert_eq!(p.refused, None, "{p:?}");
         assert_eq!((p.words, p.reading.as_str(), p.charset), (3, "SPACES", None));
         let name = base_name("专业.txt".into()).unwrap();
-        assert_eq!(base_import(dicts.clone(), out.to_string_lossy().into(), name.clone(), p.words), None);
-        let again = base_import(dicts.clone(), out.to_string_lossy().into(), name.clone(), p.words);
+        assert_eq!(
+            base_import(dicts.clone(), out.to_string_lossy().into(), name.clone(), p.words, None, Default::default()),
+            None
+        );
+        let again =
+            base_import(dicts.clone(), out.to_string_lossy().into(), name.clone(), p.words, None, Default::default());
         assert_eq!(again.and_then(|a| a.refused).as_deref(), Some("TAKEN"));
-        let made = base_make(dicts.clone(), None).unwrap();
-        assert!(made.made && made.words == 3, "{made:?}");
-        assert!(!base_make(dicts.clone(), None).unwrap().made, "made once");
+        assert!(!base_make(dicts.clone(), None).unwrap().made, "made by the import");
         assert_eq!(
             base_dictionaries(dicts.clone()).unwrap(),
             vec![BaseDictionaryRow { name: name.clone(), on: true, words: 3, missing: None }]
@@ -261,10 +295,17 @@ mod tests {
         let dicts = home.path().join("dictionaries").to_string_lossy().into_owned();
         let lines = home.path().join("lines");
         std::fs::write(&lines, "你好\tni'hao\t0\n").unwrap();
-        assert_eq!(base_import(dicts.clone(), lines.to_string_lossy().into(), "坏的".into(), 1), None);
-        let kept = std::fs::read_dir(&dicts).unwrap().map(|e| e.unwrap().path()).find(|p| p.is_file()).unwrap();
+        assert_eq!(
+            base_import(dicts.clone(), lines.to_string_lossy().into(), "坏的".into(), 1, None, Default::default()),
+            None
+        );
+        let mut files = std::fs::read_dir(&dicts).unwrap().map(|e| e.unwrap().path());
+        let kept = files.find(|p| p.to_string_lossy().contains("坏的")).unwrap();
         std::fs::write(&kept, &std::fs::read(&kept).unwrap()[..5]).unwrap();
-        base_make(dicts.clone(), None).unwrap();
+        for on in [false, true] {
+            assert_eq!(base_turn(dicts.clone(), "坏的".into(), on), None);
+            base_make(dicts.clone(), None).unwrap();
+        }
         let listed = || base_dictionaries(dicts.clone()).unwrap().remove(0);
         assert_eq!((listed().on, listed().words, listed().missing), (true, 0, Some(BaseMissing::Unreadable)));
         assert_eq!(base_turn(dicts.clone(), "坏的".into(), false), None);
@@ -277,10 +318,17 @@ mod tests {
         let picked = home.path().join("picked.txt");
         std::fs::write(&picked, [0u8, 1, 2, 3, 0, 0, 0, 0xff].repeat(64)).unwrap();
         let out = home.path().join("lines");
-        let p = base_prepare(picked.to_string_lossy().into(), "x.txt".into(), out.to_string_lossy().into(), None);
+        let p = base_prepare(
+            picked.to_string_lossy().into(),
+            "x.txt".into(),
+            out.to_string_lossy().into(),
+            None,
+            Default::default(),
+        );
         assert!(p.refused.is_some(), "{p:?}");
         assert!(!out.exists());
-        let gone = base_prepare("/nowhere".into(), "x.txt".into(), out.to_string_lossy().into(), None);
+        let gone =
+            base_prepare("/nowhere".into(), "x.txt".into(), out.to_string_lossy().into(), None, Default::default());
         assert_eq!(gone.refused.as_deref(), Some("IO"));
     }
 }

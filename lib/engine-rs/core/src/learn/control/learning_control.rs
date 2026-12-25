@@ -51,6 +51,8 @@ pub enum TakenBack {
     /// The rewrite without the act failed (disk failed or full, or writes stopped), or the file did not read:
     /// nothing taken back, [on_error] told.
     Failed,
+    /// An import whose words would pass the most asked for. Nothing changed.
+    Full,
 }
 
 impl TakenBack {
@@ -59,6 +61,7 @@ impl TakenBack {
             TakenBack::Done => "DONE",
             TakenBack::Gone => "GONE",
             TakenBack::Failed => "FAILED",
+            TakenBack::Full => "FULL",
         }
     }
 }

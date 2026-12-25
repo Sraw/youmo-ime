@@ -9,7 +9,9 @@ use super::engines::Engines;
 use super::learner::{Learner, locked};
 use super::lexicon::Lexicon;
 use super::queries::pinyins_of;
+use super::removal::Removal;
 use crate::learn::clock::{self, MINUTE};
+use crate::learn::control::learning_control::TakenBack;
 use crate::learn::imported::{self, Incoming};
 use crate::learn::{LearnRecord, Row};
 use crate::text::{Text, any_han, lossy, u16s};
@@ -141,6 +143,71 @@ impl<'d> Engines<'d> {
             self.drop_sessions();
         }
         purged
+    }
+
+    /// What [put_back](Self::put_back) takes to undo the drop of [batch], after its purge too; None where nothing of it
+    /// can be back.
+    pub fn dropped_import(&mut self, batch: i32) -> Option<Removal> {
+        let log = self.parts.learner.borrow_mut().log();
+        let imports = locked(&log).state().imports.restore(batch);
+        (!imports.is_empty()).then(|| Removal { imports, ..Removal::default() })
+    }
+
+    /// [records], a batch and its words, imported again but for those there again since, under an id of its own where
+    /// another import took the batch's; not where that makes more than [most] words not the user's, as `left` counts them.
+    pub(super) fn import_again(&mut self, records: &[LearnRecord], most: usize) -> TakenBack {
+        let already: usize = self.import_batches().iter().map(|b| usize::try_from(b.left).unwrap_or(0)).sum();
+        let log = self.parts.learner.borrow_mut().log();
+        let left: Vec<LearnRecord> = {
+            let l = locked(&log);
+            let imports = &l.state().imports;
+            let was = records.iter().find_map(|r| match r {
+                LearnRecord::ImportBatch { id, file, local_day, .. } => Some((*id, file, *local_day)),
+                _ => None,
+            });
+            let Some((id, file, day)) = was else { return TakenBack::Gone };
+            // the same one: an undo the disk took in part
+            let taken = |b: &imported::Batch| b.id == id && (&b.file, b.local_day) != (file, day);
+            let id = if imports.batches().iter().any(taken) { imports.last_id + 1 } else { id };
+            let of = |r: &LearnRecord| match r {
+                LearnRecord::ImportBatch { file, local_day, count, .. } => {
+                    Some(LearnRecord::ImportBatch { id, file: file.clone(), local_day: *local_day, count: *count })
+                }
+                LearnRecord::Imported { order, text, reading, .. } if !imports.has_reading(text, reading) => {
+                    Some(LearnRecord::Imported {
+                        batch: id,
+                        order: *order,
+                        text: text.clone(),
+                        reading: reading.clone(),
+                    })
+                }
+                _ => None,
+            };
+            records.iter().filter_map(of).collect()
+        };
+        if !left.iter().any(|r| matches!(r, LearnRecord::Imported { .. })) {
+            return TakenBack::Gone;
+        }
+        let others: Vec<Entry> = {
+            let l = locked(&log);
+            let mine = &l.state().mine;
+            let entry = |r: &LearnRecord| match r {
+                LearnRecord::Imported { text, reading, .. } if !mine.contains_key(text) => {
+                    habit_counts::entry(text, reading)
+                }
+                _ => None,
+            };
+            left.iter().filter_map(entry).collect()
+        };
+        let more = {
+            let mut lexicon = self.parts.lexicon.borrow_mut();
+            let added: HashSet<Entry> = lexicon.lists().added_words().into_iter().collect();
+            others.iter().filter(|e| !added.contains(*e) && !lexicon.is_blocked_word(&e.text)).count()
+        };
+        if more > 0 && already + more > most {
+            return TakenBack::Full;
+        }
+        if self.only_kept(|_| locked(&log).imports(left)).1 { TakenBack::Done } else { TakenBack::Failed }
     }
 
     /// `restoreImport`: 撤销 of [Engines::drop_import]; false if the record was reread or rewritten since.

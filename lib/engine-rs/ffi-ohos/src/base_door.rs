@@ -124,6 +124,8 @@ fn said(r: Refusal) -> BasePicked {
         Refusal::Name => refused("NAME", String::new()),
         Refusal::Taken => refused("TAKEN", String::new()),
         Refusal::NoWords => refused("EMPTY", String::new()),
+        Refusal::Unmade(e) => refused("UNMADE", e),
+        Refusal::Cancelled => refused("CANCELLED", String::new()),
         Refusal::Io(e) => refused("IO", e.to_string()),
     }
 }

@@ -2578,7 +2578,8 @@ HarmonyOS the store is the keyboard's: the page queues `remove`, `edit` and `und
 and the keyboard does them at its next field, keeping the last removal's text in the lists it writes, for a 撤销 tapped within the hour whenever it comes to it; a removal and its undo
 both still queued cancel out. 英文词库 goes the same way (`forget_english`, `Engines::forget_english_kept`), but English leaves
 no mark of a word forgotten: after a fold the rows go back for the words the snapshot has not (`remember_english`), and a clear since is
-known by `clearedAt` alone.
+known by `clearedAt` alone. The English words' page on iPhone is the same `WordListView` over another `WordSource`:
+`WordRows::english` says the rows, and the undo is this one.
 
 The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are files the app alone writes, each saved whole. `common/ListUndo.ets` offers a
 deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
@@ -2612,6 +2613,21 @@ Tests: `KeptBackups.test.ets`, `WordFiles.test.ets`, `Settle.test.ets` (both pro
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.
+
+An import on iPhone runs in the app, never in the keyboard, whose memory is small. `typist::import_work::ImportWork` is what the
+page and the import share: the step and percent it draws (`ImportProgress`, Android's lines) and 取消, taken till the import
+`settle`s, just before the one write or rename that makes it so. A base import is that far only once compiled
+(`Dictionaries::import_made`): cancelled or failed, the dictionary goes and the compiled file is the one before. An import into the
+user's words is one append, so it can be cancelled only while its file is read and until that. Leaving the page cancels only while the file
+is read: one confirmed goes on, into the user's words or the base (`ImportRun.confirmed`), and what goes wrong then is told over whatever is
+shown. A batch's undo that would pass the 100,000 imported words is refused (`TakenBack::Full`), and an import confirmed takes the offer away.
+撤掉这批 on iPhone (`Typist::remove_import`) purges the batch from the record at once, so its undo carries the batch's own log
+records (`Removal::imports`) and `import_again` appends them: a word there again since is left as it is, and a batch whose number
+another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
+undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
+longer offered after another edit.
+Tests: `base_dictionaries_tests.rs`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
+testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
 
 ## Permissions and privacy
 

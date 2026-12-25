@@ -855,7 +855,7 @@ export class Engine {
   putWord(text: string, pinyin: string, block: boolean): WordPutting;
   /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. */
   removeWords(kind: string, words: UserWord[]): WordsRemoved;
-  /** The words undo (WordsRemoved's) removed, back as they were: 'done', 'gone' (an hour on, or cleared) or 'failed'. */
+  /** The words undo (WordsRemoved's) removed, back as they were: 'done', 'gone' (an hour on, or cleared), 'failed' or 'full'. */
   undoRemoval(undo: string): string;
   /** 编辑: word, listed of kind, made the added word text pinyin; the old one as it was unless 'put'. */
   editWord(kind: string, word: UserWord, text: string, pinyin: string): WordPutting;

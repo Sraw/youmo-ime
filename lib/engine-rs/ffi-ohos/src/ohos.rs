@@ -610,13 +610,15 @@ impl Engine {
         self.typist.remove_words(word_kind(&kind)?, &rows).map(Into::into).map_err(failed)
     }
 
-    /// The words [undo] removed, back as they were: `done`, `gone` (too long ago, or cleared since) or `failed` (the disk).
+    /// The words [undo] removed, back as they were: `done`, `gone` (too long ago, or cleared since), `failed` (the disk)
+    /// or `full` (an import the user's words have no room for).
     #[napi(catch_unwind)]
     pub fn undo_removal(&self, undo: String) -> Result<String> {
         Ok(match self.typist.undo_removal(&undo).map_err(failed)? {
             TakenBack::Done => "done",
             TakenBack::Gone => "gone",
             TakenBack::Failed => "failed",
+            TakenBack::Full => "full",
         }
         .to_string())
     }
@@ -1859,6 +1861,7 @@ fn picked(found: std::result::Result<Prepared, Refusal>) -> PickedFile {
         }
         Err(Refusal::Backup) => p.reason = "BACKUP".into(),
         Err(Refusal::Words) => p.reason = "WORDS".into(),
+        Err(Refusal::Cancelled) => p.reason = "CANCELLED".into(),
         Err(Refusal::Format(r)) => p.reason = r.name().into(),
         Err(Refusal::Io(e)) => {
             p.reason = "IO".into();

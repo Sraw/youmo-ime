@@ -28,6 +28,7 @@ mod editing;
 mod field_door;
 mod fx_door;
 mod guide_door;
+mod import_door;
 mod kept_door;
 mod key_lists_door;
 mod last_commit_door;

@@ -5968,7 +5968,7 @@ REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
 # each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
-UNSHOWN = {"android": 221, "harmony": 1038, "ios": 663}
+UNSHOWN = {"android": 221, "harmony": 1038, "ios": 662}
 
 
 def crate_problems(root):
