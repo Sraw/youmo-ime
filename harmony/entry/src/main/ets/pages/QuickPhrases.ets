@@ -7,6 +7,7 @@ import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedP
 import {
   ALL, askedPhrase, FOLDER, KEYLESS, keylessSaid, MAX_FOLDER, PanelAsk, phraseGone, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
+import { VariablesPart } from '../common/VariableHelp';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
@@ -31,6 +32,7 @@ struct QuickPhrasesPage {
   @Local word: string = '';
   @Local content: string = '';
   @Local note: string = '';
+  @Local variables: boolean = false;
   @Local folder: string = '';
   @Local error: string = '';
   // what the form was filled with: left changed, it is asked about
@@ -126,7 +128,7 @@ struct QuickPhrasesPage {
   }
 
   private typed(): QuickPhrase {
-    return { key: this.word, content: this.content, note: phraseNote(this.note), folder: this.folder };
+    return { key: this.word, content: this.content, note: phraseNote(this.note), folder: this.folder, variables: this.variables };
   }
 
   private edit(old: QuickPhrase | undefined, content: string = '', folder?: string): void {
@@ -134,6 +136,7 @@ struct QuickPhrasesPage {
     this.word = old?.key ?? '';
     this.content = old?.content ?? content;
     this.note = old?.note ?? '';
+    this.variables = old?.variables ?? false;
     this.folder = old?.folder ?? folder ?? (this.shelf.startsWith(FOLDER) ? this.shelf.substring(FOLDER.length) : '');
     this.error = '';
     this.filled = JSON.stringify(this.typed());
@@ -317,6 +320,10 @@ struct QuickPhrasesPage {
         TextArea({ text: this.content }).height(120).onChange((s: string) => {
           this.content = s;
         }).id('quick-content')
+        VariablesPart({
+          text: this.content, ticked: this.variables, name: 'quick', tick: (on: boolean) => this.variables = on,
+          put: (written: string) => this.content = this.content + written
+        })
         this.label('注释（可空，显示在候选里内容旁边）')
         TextInput({ text: this.note }).onChange((s: string) => {
           this.note = s;
@@ -498,6 +505,7 @@ struct QuickPhrasesPage {
                       Text() {
                         Span(r.item.key.length === 0 ? '（没有关键词）' : r.item.key).fontColor(r.item.key.length === 0 ? RED : undefined)
                         Span(r.item.note.length === 0 ? '' : `  ${r.item.note}`).fontColor(GREY)
+                        Span(r.item.variables ? '  变量' : '').fontColor(BLUE)
                       }
                       .fontSize(16)
                       Text(r.item.content).fontSize(14).fontColor(GREY).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -509,7 +517,7 @@ struct QuickPhrasesPage {
                   .onClick(() => this.edit(r.item))
                   .id(`quick-${r.index}`)
                 })
-                .key((e: QuickPhrase, i: number) => `${i}:${e.folder}\n${e.key}\n${e.note}\n${e.content}`)
+                .key((e: QuickPhrase, i: number) => `${i}:${e.folder}\n${e.key}\n${e.note}\n${e.content}\n${e.variables}`)
                 .virtualScroll()
             }
             // a list's own divider takes whole pixels, a group's does not

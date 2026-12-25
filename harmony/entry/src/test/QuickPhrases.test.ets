@@ -13,7 +13,7 @@ import { preferences } from '@kit.ArkData';
 import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
 
 function p(key: string, content: string, note: string, folder: string): QuickPhrase {
-  return { key: key, content: content, note: note, folder: folder };
+  return { key: key, content: content, note: note, folder: folder, variables: false };
 }
 
 function imported(added: number, duplicates: number, tooLong: number, badKey: number, keyless: number,
