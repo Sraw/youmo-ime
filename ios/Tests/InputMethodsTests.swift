@@ -16,6 +16,13 @@ final class InputMethodsTests: XCTestCase {
         XCTAssertEqual(InputMethod.addable(InputMethod.all.map(\.id)), [])
     }
 
+    func testTheKeyboardsLineSaysTheOneInUseAndTheOthers() {
+        let all = [("Full", "全键盘"), ("Keys18", "18 键"), ("NineKeys", "九键")].map { (value: $0.0, name: $0.1) }
+        XCTAssertEqual(InputMethod.keyboardLine(all, now: "Full"), "全键盘，可换 18 键、九键")
+        XCTAssertEqual(InputMethod.keyboardLine(all, now: "NineKeys"), "九键，可换全键盘、18 键")
+        XCTAssertNil(InputMethod.keyboardLine([all[0]], now: "Full"))
+    }
+
     func testTheEngineTakesOnlyWhatIsSet() throws {
         let name = "InputMethodsTests"
         let settings = try XCTUnwrap(UserDefaults(suiteName: name))

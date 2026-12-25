@@ -3,6 +3,7 @@ import SwiftUI
 /// 输入法: the input methods the keyboard's switch key goes round, in order, and each one's settings.
 struct InputMethodsView: View {
     @State private var list = InputMethod.list(Shared.settings?.string(forKey: InputMethod.listKey))
+    @State private var keyboards: [String: String] = [:]
     @State private var quick = Shared.settings?.object(forKey: InputMethod.quickSwitchKey) as? Bool ?? true
 
     var body: some View {
@@ -16,8 +17,15 @@ struct InputMethodsView: View {
             }
             Section {
                 ForEach(list, id: \.self) { im in
-                    NavigationLink(InputMethod.name(im)) {
+                    NavigationLink {
                         InputMethodSettings(im: im)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(InputMethod.name(im))
+                            if let keyboard = keyboards[im] {
+                                Text(keyboard).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
                     }
                         .accessibilityIdentifier("method-\(im)")
                         .deleteDisabled(list.count == 1)
@@ -45,6 +53,15 @@ struct InputMethodsView: View {
         }
         .navigationTitle("输入法")
         .toolbar { EditButton() }
+        // again on the way back from a page that chose another
+        .onAppear { list.forEach(readKeyboard) }
+        .changed(list) { $0.forEach(readKeyboard) }
+    }
+
+    private func readKeyboard(_ im: String) {
+        LayoutModel.shared.keyboards(im) { r in
+            keyboards[im] = (try? r.get()).flatMap { InputMethod.keyboardLine($0.choices.map { ($0.value, $0.name) }, now: $0.now) }
+        }
     }
 
     private func save(_ change: (inout [String]) -> Void) {
