@@ -786,7 +786,7 @@
 ### KB-96 [P2] 键盘开着过了一分钟再选：打出的是新时间
 - **前提**：KB-94 的 w，或长按列表里勾了 **使用变量** 的 `${minute}`。
 - **操作**：打开键盘，等到下一分钟，不收起键盘长按选它（或滑 w）。
-- **预期**：打出的是选的那一刻的分钟；键角在下一次画键盘时更新（再长按、换一下键盘都会更新）。
+- **预期**：打出的是选的那一刻的分钟；键角到整分自己换成新的（KB-541）。
 - **JVM**：app `TextVariablesUatTest.rowsCountedInANewMinuteLeaveTheCatchUpToDrawIt`（过了一分钟时先量键盘行高，键角照样按新的一分钟重画）；设备上等一分钟手工看。
 
 ### KB-97 [P2] 长按首选设到带变量的项：上滑打出填好的值
@@ -1615,3 +1615,27 @@
 - **操作**：打 ni，按住第一个候选约 0.35 秒松手。改成「长」（0.45 秒），再同样按一次。
 - **预期**：「短」时弹出菜单；「长」时没有菜单，上屏那个候选。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theLongPressDelayIsEveryonesAtTheNextField。
+
+### KB-540 [P1] 看得见的地方没有变量时，键盘不定时醒来
+- **前提**：B0，全键盘；w 的下滑设成文字「$minute」、不勾 **使用变量**。再设一次，勾上。
+- **操作**：两次都开着键盘放 10 分钟；勾上那次再收起键盘放 10 分钟。
+- **预期**：不勾时一次也不醒，也没有等着的定时器；勾上时一分钟醒一次，收起后不醒，再打开键角就是现在的分钟。
+- **JVM**：`VariablesKeptCurrentUatTest.noTimerWithoutAVariableInSight`、`.oneOfMinutesWakesOnceAMinuteWhileSeen`；Rust `live_texts.rs` 的 `no_timer_without_a_variable_in_sight`、`board/tests/live_variables.rs` 的 `the_keys_are_current_by_what_their_marks_show_and_no_more`。
+- **鸿蒙**：harness `VariablesHarness/noTimerWithoutAVariableInSight`。
+- **iOS**：harness 测试 testNoTimerWithoutAVariableInSight。
+
+### KB-541 [P1] 键角的时间自己走，只重画那一个键
+- **前提**：B0，全键盘；w 的上滑设成文字 `$second`，勾 **使用变量**；e 的上滑设成文字「晚安」。
+- **操作**：开着键盘不动，看 w 的键角几秒；上滑 w。
+- **预期**：键角每秒换成新的，不闪，别的键不动；打出的是滑的那一刻的秒数。读屏不念变化，摸到 w 时念当时的值。
+- **JVM**：`VariablesKeptCurrentUatTest.theCornerGoesOnWithTheSecond`；Rust `only_those_of_another_text_draw_again`、`a_corner_says_the_new_second_and_the_key_types_it`。
+- **鸿蒙**：harness `VariablesHarness/onlyTheKeyOfVariablesIsDrawnAgain`。
+- **iOS**：harness 测试 testOnlyTheKeyOfVariablesIsDrawnAgain。
+
+### KB-542 [P1] 手指下的时间变了，选中的还是那一项
+- **前提**：B0；q 的长按列表第一项是用变量的 `$minute:$second`；**滑动列 → 九键** 第一项也是它。
+- **操作**：长按 q，手指停在第一项上过两秒，松手。九键没打字时，按住左列第一项过一秒，松手。
+- **预期**：气泡和列里的时间每秒换，项的位置、大小、次序都不变；打出的是松手那一刻的时间。
+- **JVM**：`VariablesKeptCurrentUatTest.aPopupsItemTurnsUnderTheFinger`、`.aColumnsItemTurnsUnderTheFinger`；Rust `a_columns_item_types_what_it_says_in_every_column`。
+- **iOS**：harness 测试 testAPopupsItemTurnsWhereItIsAndTypesTheMoments、testAColumnsItemTurnsUnderAFinger。
+- **鸿蒙**：harness `VariablesHarness/aPopupsItemTurnsUnderTheFinger`；滑动列手工照做。

@@ -12,6 +12,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 主要变化
 
+- **变量能用在更多地方，显示的时间自己走**：快速输入的条目、九键和数字键盘左边的滑动列也能勾 **使用变量** 了，`$year年$month月$day日` 这样的换成当前的日期时间；自定义短语的编辑框也多了同样的勾选框、**插入变量** 和「现在打出：…」，不用再记着在开头写 `#`（以前写的照样认）。候选、键角、长按和滑动的气泡、滑动列里的时间到整分就换成新的，有秒的每秒换，以前要收起键盘再打开；上屏的一律是点下去那一刻的值。以前存的、带 `$` 的内容都不变。安卓、鸿蒙、iPhone 都有（[说明](docs/words.md#自定义短语)）。
 - **能导入自己的双拼方案了**：双拼设置里多了 **我的双拼方案**，可以选文件（fcitx5、百度、搜狗的双拼文件都认）、粘贴「拼音=键」的文字，或者一点就加上智能ABC、拼音加加、紫光、国标、中文之星、搜狗。加好的方案画出每个键的声母和韵母，能改名、修改、分享给别人；全键盘、18 键、14 键、九键和自己分组的键盘都能用，候选顺序单独学，跟着备份走。0.4 时用紫光这些的，升级后自动回来。安卓、鸿蒙、iPhone 都有。
 - **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码** 和 **五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，不用自己找码表导入。乱序17 上除了虎码首末和五笔都能用。码表在新的文字包（v5）里，文字包还是旧的时这几种写着「需要文字包 v5」。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#内置的码表)），只有魔然 iPhone 不带，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除。
 - **滑动、长按打出什么就是什么，只有点按才是打编码**：打中文时，长按选的、滑出的字母、数字、`'`、`*`、`;` 都直接上屏，正在打字先上屏第一个候选（`woyou` 滑 3 是「我有3」）。以前全键盘和乱序17 上有的会进编码行，滑数字会选候选，上滑 z 会分词。现在分词用分词键，选候选用点候选、空格或数字键盘。长按 U 照旧进拆字；注音九键长按选的注音符号、轻声 ˙ 照旧是编码。英文、实体键盘、点按都不变。安卓、鸿蒙、iPhone 一样。
@@ -233,6 +234,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Main changes
 
+- **Variables in more places, and the time they show moves by itself**: a quick input entry and the sliding column beside the nine keys and the number pad can be ticked **使用变量** too, so `$year年$month月$day日` is today's date; a custom phrase's editor has the same tick, **插入变量** and 现在打出 instead of a `#` to remember (phrases written with it still work). The time in candidates, key corners, bubbles and the column turns with the minute, or each second where it has seconds, without closing the keyboard; what goes in is always the value of the moment you tap. Text with a `$` stored before stays as it is. On Android, HarmonyOS and iPhone.
 - **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, chosen in **Shared input → Pinyin → 辅助码** with no table to find and import. All but 虎码首末 and 五笔 work on 乱序17 too. The tables are in the new text pack (v5); with an older one the six say they need it. On Android, HarmonyOS and iPhone ([help](docs/pinyin.md#内置的码表)), but for 魔然, which the iPhone does not carry and can [import](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音's file and are removed if their authors ask.
 - **What a swipe or a long press shows is what it types; only a tap is code**: while Chinese is typed, a letter, digit, `'`, `*` or `;` swiped or picked from a long press goes in as itself, after the first candidate (`woyou`, then 3 swiped, is 我有3). Before, some went into the code, digits picked a candidate and z swiped up split the syllable. U held still opens 拆字, and 注音's nine keys still take the symbols and ˙ held as code. English, hardware keyboards and taps are unchanged.
 - **A swipe or a long press can be another key's tap**: **Key** in **Key characters and shortcuts** takes a letter or `;` `'` `*` `/`. X swiped up as **Key** z looks a word up by pinyin in 五笔.
