@@ -1180,6 +1180,7 @@ The layouts are read through a `LayoutSource` by id (`BuiltInLayouts`: `lib/keyb
 copied by the build as raw resources `scene_layout_<id>`, `-` made `_`), each
 once a process with the fragments it includes, kept by the source's key and the id: `SceneLayouts.source`'s
 first, and where it has none or it does not read, one step back to the app's own (`fallback`);
+a new layout's id has a `_`, which the name of a user's never has, so it cannot take one (the scene crate's `built_in_layout_lint`);
 `invalidate(key)` has a source's read again. The source is asked each time (`ThemePackLayouts.current`): while a
 theme 4.0 pack is in use, `ThemePackLayouts` (key `theme:<file>@<theme.xml's time>`, so a pack imported again is read
 again; a theme change makes the input view anew) reads its `layouts/<id>.xml`, only for an id the app has outside the
