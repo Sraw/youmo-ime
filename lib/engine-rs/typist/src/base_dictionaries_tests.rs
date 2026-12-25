@@ -497,6 +497,7 @@ fn split_strokes(base: &Base, word: &str) -> String {
     word.chars().map(of).collect::<Vec<_>>().join("'")
 }
 
+// @Uat("TBL-144")
 #[test]
 fn the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them() {
     let (pack, base) = with_tables("base-indexed-pack");

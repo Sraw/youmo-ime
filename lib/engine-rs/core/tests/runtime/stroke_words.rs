@@ -217,6 +217,7 @@ fn types_merged(e: &mut Engines<'_>) -> bool {
     has(&listed(&last), "妤拟你妤妤")
 }
 
+// @Uat("TBL-144")
 #[test]
 fn a_merged_dictionarys_words_come_after_the_dictionarys_with_a_split_alone() {
     let disk = Disk::new();
