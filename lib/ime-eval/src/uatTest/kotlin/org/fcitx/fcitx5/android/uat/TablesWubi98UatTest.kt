@@ -8,10 +8,13 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/10-tables.md: 五笔 and 五笔拼音 with 98 chosen, on the app's 98 tables. */
 class TablesWubi98UatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // as 五笔's 版本 sets it: 五笔拼音 follows the same choice
     private fun EngineReplay.wubi98() {

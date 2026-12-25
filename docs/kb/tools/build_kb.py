@@ -87,16 +87,17 @@ def summary(sec, children):
 
 
 def broken_links(files, ids):
-    """Relative links between docs that point at a file or heading that is not there."""
+    """Relative links in docs/ to a file (a picture too) that is not there from docs/, where they are read, or to a
+    heading of another docs page that is not there."""
     errors = []
     for name, text in files.items():
         for i, line in enumerate(text.splitlines(), 1):
             for target in re.findall(r"\]\(([^)\s]+)\)", line):
-                if re.match(r"[a-z]+:", target) or target.startswith("images/") or not (".md" in target or target.startswith("#")):
+                if re.match(r"[a-z]+:", target):
                     continue
                 f, _, a = target.partition("#")
-                f = os.path.basename(f) if f else name
-                if f not in files and not os.path.exists(os.path.join(DOCS, f)) and not os.path.exists(os.path.join(ROOT, f)):
+                f = os.path.normpath(f) if f else name
+                if f not in files and not os.path.exists(os.path.join(DOCS, f)):
                     errors.append(f"docs/{name}:{i}: link to missing file {target}")
                 elif a and f in files and f"{f}#{a}" not in ids:
                     errors.append(f"docs/{name}:{i}: link to missing heading {target}")

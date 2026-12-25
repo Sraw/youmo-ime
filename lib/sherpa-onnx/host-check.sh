@@ -44,7 +44,7 @@ for line in open(refs, encoding='utf-8'):
 PY
 "$work/c-check" "$voice" "$onnx" "$list" "$work/c.tsv"
 java -Djava.library.path="$work/lib" -cp "$work/classes" com.k2fsa.sherpa.onnx.JniCheck "$voice" "$onnx" "$list" \
-  "$work/jni.tsv" 2>/dev/null
+  "$work/jni.tsv" 2> "$work/jni.log" || { tail -20 "$work/jni.log" >&2; exit 1; }
 if cmp -s "$work/c.tsv" "$work/jni.tsv"; then
   echo "C door = JNI: $(cut -f1 "$work/c.tsv" | sort | uniq -c | tr '\n' ' ')lines, byte for byte"
 else

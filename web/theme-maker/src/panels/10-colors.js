@@ -195,7 +195,7 @@
     const name = h('input', { type: 'text', placeholder: '名字（字母开头）' });
     el.append(row('加一个', name, h('button', { type: 'button', textContent: '加', on: { click: () => {
       const n = name.value.trim();
-      if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(n)) { api.toast('名字要字母开头，只用字母、数字、- 和 _'); return; }
+      if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(n)) { api.toast('名字要字母开头，只用字母、数字、- 和 _，最多 32 个字符'); return; }
       // a name the theme has already: set it above, not reset to grey here
       if (Object.prototype.hasOwnProperty.call(own, n) || named.has(n)) { api.toast('已经有「' + n + '」了，在上面改它'); return; }
       api.apply((x) => ops.set(x, n, '#808080', api.env().dark));

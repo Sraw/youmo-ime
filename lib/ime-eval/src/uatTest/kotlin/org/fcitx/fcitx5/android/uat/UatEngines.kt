@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
+import org.fcitx.fcitx5.android.engine.platform.Clock as EngineClock
 import org.fcitx.fcitx5.android.engine.platform.jvm.JvmClock
 import org.fcitx.fcitx5.android.engine.rs.RustEngines
 import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
@@ -21,11 +22,11 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
-import org.fcitx.fcitx5.android.host.EngineOptions
+import org.fcitx.fcitx5.android.host.HostStrings
+import org.junit.rules.ExternalResource
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
-import org.fcitx.fcitx5.android.engine.platform.Clock as EngineClock
 
 /** One [EngineDoors] over the app's own data (`uat.assets`), shared by every case: read once, each case starting from [fresh] as from `pm clear`. */
 object UatEngines {
@@ -153,6 +154,21 @@ object UatEngines {
 
     private var host: RustHostDoor? = null
 
+    // [engines] let go and none made since
+    private var gone = false
+
+    /** The engines closed, all they write written; fails on an error of the user's files. */
+    internal fun letGo() {
+        if (!gone) {
+            settle()
+            closed()
+            settle()
+            gone = true
+        }
+        val left = synchronized(errors) { errors.toList().also { errors.clear() } }
+        check(left.isEmpty()) { "user files: ${left.joinToString { it.toString() }}" }
+    }
+
     /** The engine with no host over it: one of a case's before closed. */
     internal fun unhosted(): RustEngines {
         host?.close()
@@ -164,14 +180,26 @@ object UatEngines {
         host = door
     }
 
+    /**
+     * B0's settings, what the app's host makes of no options so the replays cannot drift from the device's, at the high
+     * level (not 自动, which is lower on some phones, the 6T's medium among them: `DeviceProfile.of`); 双拼 is the
+     * baselines' 自然码.
+     */
+    val BASELINE: EngineSettings by lazy {
+        val told = make()
+        RustHostDoor.open(told, UatHost.setup(HostStrings.ENGLISH), null).first.run {
+            configure("")
+            close()
+        }
+        told.settings.copy(shuangpin = EngineSettings.ZIRANMA).also { told.close() }
+    }
+
     private var engines: RustEngines = make().also { it.settings = BASELINE }
 
-    /** The engines as `pm clear` leaves them, the mapped data kept; fails if the case before left an error of the user's files. */
+    /** The engines as `pm clear` leaves them, the mapped data kept. */
     fun fresh(): EngineDoors {
         // the case before's background work (compaction, backup, a table's coding) done first, or it lands in the next
-        settle()
-        closed()
-        settle()
+        letGo()
         userDir.listFiles()?.forEach { it.deleteRecursively() }
         installFile.delete()
         Clock.reset()
@@ -180,24 +208,15 @@ object UatEngines {
         rareChars = ""
         dictionaryFile = null
         indexes = null
-        val left = synchronized(errors) { errors.toList().also { errors.clear() } }
-        check(left.isEmpty()) { "user files: ${left.joinToString { it.toString() }}" }
         // a set install id, so backups name the same install in a replay
         installFile.parentFile.mkdirs()
         installFile.writeText(INSTALL_ID.toString())
         engines = make().also { it.settings = BASELINE }
+        gone = false
         return engines
     }
 
     private const val INSTALL_ID = 4242L
-
-    /**
-     * B0's settings, read from the host's fresh options so the replays cannot drift from the device's, at the high
-     * level (not 自动, which is lower on some phones, the 6T's medium among them: `DeviceProfile.of`); 双拼 is the
-     * baselines' 自然码.
-     */
-    val BASELINE: EngineSettings
-        get() = EngineOptions().toSettings(ModelLevel.HIGH).copy(shuangpin = EngineSettings.ZIRANMA)
 
     fun restart(): EngineDoors {
         val settings = engines.settings
@@ -233,4 +252,9 @@ object UatEngines {
     }
 
     private const val SETTLE_NANOS = 30_000_000_000L
+}
+
+/** Each case's: an error of the user's files fails the case that made it, not the next to start. */
+class UserFileErrors : ExternalResource() {
+    override fun after() = UatEngines.letGo()
 }

@@ -12,10 +12,13 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/07-shuangpin.md, uat/10-tables.md: 中英混输 in 双拼 as in full pinyin, every scheme and keyboard; none in the tables. */
 class ShuangpinLatinUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private val schemes = EngineSettings.SCHEMES.keys.toList()
 

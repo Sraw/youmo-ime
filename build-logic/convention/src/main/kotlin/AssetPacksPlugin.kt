@@ -254,19 +254,24 @@ class AssetPacksPlugin : Plugin<Project> {
             return minVersion
         }
 
-        /** The release's files in [out]: every check runs before anything is written, so a failed run leaves nothing releasable. */
+        /**
+         * The release's files in [out], with those [more] makes elsewhere: every check runs before anything is written, [more]'s
+         * too, so a failed run leaves nothing releasable.
+         */
         fun writeBundles(
             apk: File, packs: List<Listing>, version: String, before: Map<String, Listing>, out: File, profileable: Boolean = false,
+            more: () -> List<File> = { emptyList() },
         ) {
             if (apk.name.endsWith("-unsigned.apk")) throw GradleException("${apk.name} is not signed: set the release key (SIGN_KEY_FILE or SIGN_KEY_BASE64, BUILDING.md)")
             if (profileable) throw GradleException("buildProfileable is set: a release APK is never profileable (unset BUILD_PROFILEABLE / -PbuildProfileable)")
             if (!Versions.isTaggedName(version)) throw GradleException("version $version is not a release's tag: build at the release's tag (git tag v<version>)")
             packs.forEach { check(it.releaseKey) { "the ${it.id} pack is signed with the test key: a release ships the release key's" } }
             val changed = packs.map { changed(before[it.id], it) }
+            val made = more()
             out.deleteRecursively()
             out.mkdirs()
             apk.copyTo(out.resolve("youmo-$version.apk"))
-            packs.forEach { it.file.copyTo(out.resolve(it.file.name)) }
+            (packs.map { it.file } + made).forEach { it.copyTo(out.resolve(it.name)) }
             val lines = packs.zip(changed) { p, c ->
                 "  {\"pack\": ${jsonString(p.id)}, \"version\": ${p.version}, \"format\": ${p.format}, \"file\": ${jsonString(p.file.name)}, " +
                     "\"size\": ${p.file.length()}, \"sha256\": \"${p.sha256}\", \"contentSha256\": \"${p.contentSha256}\", \"changed\": $c}"
@@ -554,6 +559,21 @@ class AssetPacksPlugin : Plugin<Project> {
         @get:OutputDirectory
         abstract val outputDir: DirectoryProperty
 
+        /**
+         * A release asset the group bot answers from, and its .sha256; none for a pre-release, or the bot would explain
+         * features not out yet. build_kb.py fails on broken docs links, gone references and its size cap.
+         */
+        private fun knowledge(): List<File> {
+            val version = versionName.get()
+            if (!Regex("\\d+(\\.\\d+)*").matches(version)) {
+                logger.lifecycle("v$version is a pre-release: no knowledge bundle for the group bot")
+                return emptyList()
+            }
+            val out = temporaryDir.resolve("youmo-kb-v$version.json")
+            exec.exec { commandLine("python3", docsDir.get().asFile.resolve("kb/tools/build_kb.py").path, "--tag", "v$version", "--out", out.path) }
+            return listOf(out, out.resolveSibling("${out.name}.sha256"))
+        }
+
         @TaskAction
         fun bundle() {
             // before anything is made: a release that compared with nothing would call every pack changed
@@ -563,18 +583,7 @@ class AssetPacksPlugin : Plugin<Project> {
             val packs = listOf("text" to textPack, "voice" to voicePack, "voice-fun" to voiceFunPack).map { (id, dir) ->
                 Listing.read(listingIn(dir.get().asFile, id))
             }
-            writeBundles(apk, packs, versionName.get(), before, outputDir.get().asFile, profileable.get())
-            // a release asset the group bot answers from (with its .sha256); not for a pre-release, or the bot would
-            // explain features not out yet. build_kb.py fails on broken docs links, gone references and its size cap.
-            if (Regex("\\d+(\\.\\d+)*").matches(versionName.get())) {
-                val docs = docsDir.get().asFile
-                exec.exec {
-                    commandLine("python3", docs.resolve("kb/tools/build_kb.py").path, "--tag", "v${versionName.get()}",
-                        "--out", outputDir.get().asFile.resolve("youmo-kb-v${versionName.get()}.json").path)
-                }
-            } else {
-                logger.lifecycle("v${versionName.get()} is a pre-release: no knowledge bundle for the group bot")
-            }
+            writeBundles(apk, packs, versionName.get(), before, outputDir.get().asFile, profileable.get(), ::knowledge)
             logger.lifecycle(
                 packs.joinToString("\n") { p ->
                     val old = before[p.id]
