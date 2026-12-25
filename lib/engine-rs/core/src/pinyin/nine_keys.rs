@@ -17,6 +17,8 @@ pub struct NineKeyLetters {
     pub separator: Option<u16>,
     // the record's tag where it is not the letters (双拼 on nine keys)
     filed_as: Option<String>,
+    // each key's code in a record where it is not [codes]' (a table's)
+    filed_codes: Option<Vec<u16>>,
     // each key's letters as rows, where a tap falls; None: one row each
     rows: Option<Vec<Vec<Vec<u16>>>>,
     /// Private-use codes, not nine-key digits: shown as letters.
@@ -146,7 +148,7 @@ pub fn against_rows(index: usize, x: f32, y: f32, rows: &[Vec<u16>]) -> f32 {
 impl NineKeyLetters {
     fn new(keys: Vec<Vec<u16>>, codes: Vec<u16>, separator: Option<u16>) -> Self {
         let is_grouped = codes != utf16(DIGITS);
-        NineKeyLetters { keys, codes, separator, filed_as: None, rows: None, is_grouped }
+        NineKeyLetters { keys, codes, separator, filed_as: None, filed_codes: None, rows: None, is_grouped }
     }
 
     fn grouped(first: u16, keys: &[&str]) -> Self {
@@ -279,6 +281,31 @@ impl NineKeyLetters {
         out
     }
 
+    /// These keys as a table types on them. 双拼's 18 keys have 微软's `;` beside L, which to a table is a key of its own
+    /// if any; those and a layout's own 18 without it are the same keys, so one record's.
+    pub fn for_table(&self) -> Self {
+        let shared = Self::g18();
+        let semicolon = u16::from(b';');
+        let plain: Vec<Vec<u16>> =
+            shared.keys.iter().map(|k| k.iter().copied().filter(|&c| c != semicolon).collect()).collect();
+        let mut out = self.clone();
+        if self == shared {
+            out.keys = plain;
+            out.rows = None;
+            out.filed_as = Some(shared.tag());
+        } else if self.keys.len() == plain.len() {
+            let at: Option<Vec<u16>> =
+                self.keys.iter().map(|k| plain.iter().position(|p| p == k).map(|i| shared.codes[i])).collect();
+            // each of them once
+            let whole = |codes: &Vec<u16>| shared.codes.iter().all(|c| codes.contains(c));
+            if let Some(codes) = at.filter(whole) {
+                out.filed_as = Some(shared.tag());
+                out.filed_codes = Some(codes);
+            }
+        }
+        out
+    }
+
     /// Whether [groups] make a keyboard of their own (`Groups.problem` finds none).
     pub fn fits(groups: &[&str]) -> bool {
         shape_fits(&groups.iter().map(|g| utf16(g)).collect::<Vec<_>>())
@@ -393,8 +420,12 @@ impl NineKeyLetters {
 
     /// [code] in a record by [tag](Self::tag): the nine keys' digits as the same groups' of a layout's own.
     pub fn filed_code(&self, code: u16) -> u16 {
-        let at = self.codes.iter().position(|&c| c == code).filter(|_| !self.is_grouped);
-        at.map_or(code, |k| FIRST_CUSTOM_CODE + k as u16)
+        let Some(at) = self.codes.iter().position(|&c| c == code) else { return code };
+        match &self.filed_codes {
+            Some(filed) => filed[at],
+            None if self.is_grouped => code,
+            None => FIRST_CUSTOM_CODE + at as u16,
+        }
     }
 
     /// Codes as their key's first letter, 拆字 as U, the rest lower case. Nine-key digits stay digits.
