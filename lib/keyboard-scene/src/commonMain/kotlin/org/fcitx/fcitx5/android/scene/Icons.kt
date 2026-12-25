@@ -22,6 +22,8 @@ object Icons {
         "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
         "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "singles", "tone-1", "tone-2", "tone-3", "tone-4",
+        "candidate-2", "candidate-3", "new-line", "delete-word", "kaomoji", "clipboard-favorites", "switch-language", "switch-to-method",
+        "one-handed", "key-sound", "vibration",
     )
 
     /** A key's own (a layout's `icon=`, the keys the app draws an icon on). */
@@ -36,10 +38,10 @@ object Icons {
      * candidate bar's and the floating keyboard's strip's. Keys may name them too.
      */
     val TOOLBAR = listOf(
-        "toolbar-expand", "toolbar-collapse", "trad-simp-off", "one-handed", "habits-off", "clear-recent",
+        "toolbar-expand", "toolbar-collapse", "trad-simp-off", "habits-off", "clear-recent",
         "theme", "input-method-settings", "candidates-expand", "candidates-collapse", "predictions-close",
         "floating-dock", "floating-resize", "one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next",
-        "clipboard-search", "word-hint", "word-hint-off", "number-row", "key-sound", "key-sound-off", "vibration",
+        "clipboard-search", "word-hint", "word-hint-off", "number-row", "key-sound-off",
         "vibration-off",
     )
 
@@ -61,6 +63,8 @@ object Icons {
         "arrow-downward" to Ink(4.0, 4.0, 20.0, 20.0),
         "arrow-upward" to Ink(4.0, 4.0, 20.0, 20.0),
         "backspace" to Ink(0.0, 3.0, 24.0, 21.0),
+        "candidate-2" to Ink(4.0, 4.0, 20.0, 20.0),
+        "candidate-3" to Ink(4.0, 4.0, 20.0, 20.0),
         "candidate-reading" to Ink(5.0, 3.0, 19.4, 21.0),
         "candidates-collapse" to Ink(6.0, 8.0, 18.0, 15.41),
         "candidates-expand" to Ink(6.0, 8.59, 18.0, 16.0),
@@ -71,6 +75,7 @@ object Icons {
         "choose-keyboard" to Ink(2.0, 5.0, 22.0, 19.0),
         "clear-recent" to Ink(2.0, 4.0, 22.0, 20.0),
         "clipboard" to Ink(3.0, 1.0, 21.0, 22.0),
+        "clipboard-favorites" to Ink(2.0, 2.0, 22.0, 21.0),
         "clipboard-search" to Ink(3.0, 3.0, 20.49, 20.49),
         "content-copy" to Ink(2.0, 1.0, 21.0, 23.0),
         "content-cut" to Ink(2.0, 2.0, 22.0, 22.0),
@@ -81,6 +86,7 @@ object Icons {
         "cursor-right" to Ink(5.0, 5.0, 21.0, 19.0),
         "cursor-up" to Ink(5.0, 3.0, 19.0, 19.0),
         "delete-sweep" to Ink(2.0, 4.0, 22.0, 20.0),
+        "delete-word" to Ink(0.0, 3.0, 24.0, 21.0),
         "done" to Ink(3.4, 5.6, 21.0, 19.0),
         "emoji" to Ink(2.0, 2.0, 22.0, 22.0),
         "enter" to Ink(2.0, 6.0, 21.0, 18.0),
@@ -97,17 +103,21 @@ object Icons {
         "handwriting" to Ink(2.84, 3.0, 21.0, 20.98),
         "hide-keyboard" to Ink(2.0, 3.0, 22.0, 23.0),
         "input-method-settings" to Ink(1.0, 2.0, 23.0, 22.0),
+        "kaomoji" to Ink(3.0, 7.0, 21.0, 17.0),
         "keyboard-settings" to Ink(2.0, 5.0, 22.0, 19.0),
         "language" to Ink(2.0, 2.0, 22.0, 22.0),
         "lock" to Ink(4.0, 1.0, 20.0, 22.0),
         "lock-open" to Ink(4.0, 1.0, 20.0, 22.0),
         "more" to Ink(4.0, 10.0, 20.0, 14.0),
+        "new-line" to Ink(2.0, 6.0, 21.0, 18.0),
         "next" to Ink(1.0, 6.0, 22.0, 18.0),
         "number-pad" to Ink(6.1, 3.0, 17.9, 21.0),
         "number-row" to Ink(6.1, 3.0, 17.9, 21.0),
         "key-sound" to Ink(3.0, 3.23, 21.0, 20.77),
         "key-sound-off" to Ink(3.0, 3.0, 21.0, 21.0),
         "singles" to Ink(5.0, 5.0, 19.0, 19.0),
+        "switch-language" to Ink(2.0, 3.0, 23.0, 21.0),
+        "switch-to-method" to Ink(2.0, 5.0, 22.0, 19.0),
         "vibration" to Ink(0.0, 3.0, 24.0, 21.0),
         "vibration-off" to Ink(2.0, 2.0, 22.0, 22.5),
         "one-handed" to Ink(1.0, 0.0, 23.0, 24.0),

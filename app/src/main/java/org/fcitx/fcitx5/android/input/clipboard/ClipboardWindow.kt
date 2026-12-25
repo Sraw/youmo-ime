@@ -55,7 +55,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchUi
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
-import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -279,12 +278,9 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         }
     }
 
-    // ⌫'s slots' 清空 and 恢复 on the query, not the field
-    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome = when ((shortcut as? KeyShortcut.Command)?.command) {
-        KeyCommand.Clear -> query.clearAll()
-        KeyCommand.Restore -> query.restore()
-        else -> EmojiSearchQuery.Outcome.PASSED
-    }
+    // what takes away or puts back does it to the query, not the field
+    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome =
+        (shortcut as? KeyShortcut.Command)?.command?.let(query::command) ?: EmojiSearchQuery.Outcome.PASSED
 
     private fun search(on: Boolean) {
         if (!on && !searching) return

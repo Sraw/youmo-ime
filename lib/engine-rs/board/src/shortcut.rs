@@ -5,6 +5,7 @@
 //! text holds no unpaired surrogate (a settings file cannot), so it is a `str`; its limits are in UTF-16 units.
 
 use youmo_engine::phrase::{Now, TextVariables};
+use youmo_engine::runtime::im;
 use youmo_scene::keys::slot_defaults::{self, Slot};
 use youmo_scene::keys::{FUNCTION, KeyId};
 use youmo_scene::kt::{OBuild, OMap, oget};
@@ -87,6 +88,11 @@ pub fn clip(text: &str, length: usize) -> &str {
         units > length
     });
     over.map_or(text, |(i, _)| &text[..i])
+}
+
+/// The candidate `command` picks; None, nothing done, for predictions (nothing `typing`) and English's suggestions.
+pub fn picks(command: KeyCommand, typing: bool, english: bool) -> Option<i32> {
+    command.candidate().filter(|_| typing && !english)
 }
 
 /// What a command is, the heading it is listed under in every platform's pickers, in this order.
@@ -201,10 +207,35 @@ pub enum KeyCommand {
     Tone4,
     /// The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar.
     Toolbar,
+    /// The second of the candidates of what is typed, and the third ([KeyCommand::candidate]).
+    Candidate2,
+    Candidate3,
+    /// A line break, never the field's own Return: where it takes none, said ([crate::field::newline_commits]).
+    NewLine,
+    /// The word before the cursor ([crate::word_before]), or the selection; what is typed, while something is.
+    DeleteWord,
+    Kaomoji,
+    ClipboardFavorites,
+    /// Chinese to English, and back to the Chinese one last used ([crate::hardware_keys::toggle]).
+    SwitchLanguage,
+    /// To the input method named ([KeyCommand::method]), the user's list having it; else that is said.
+    ImPinyin,
+    ImShuangpin,
+    ImWubi,
+    ImCangjie,
+    ImZiranma,
+    ImErbi,
+    ImWubiPinyin,
+    ImStroke,
+    ImEnglish,
+    /// This and the two after it are the toolbar's.
+    OneHanded,
+    KeySound,
+    KeyVibration,
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 49] = [
+    pub const ALL: [(KeyCommand, &str, Group); 68] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -254,6 +285,25 @@ impl KeyCommand {
         (KeyCommand::Tone3, "tone_3", Group::Stroke),
         (KeyCommand::Tone4, "tone_4", Group::Stroke),
         (KeyCommand::Toolbar, "toolbar", Group::Keyboard),
+        (KeyCommand::Candidate2, "candidate_2", Group::Edit),
+        (KeyCommand::Candidate3, "candidate_3", Group::Edit),
+        (KeyCommand::NewLine, "new_line", Group::Edit),
+        (KeyCommand::DeleteWord, "delete_word", Group::Edit),
+        (KeyCommand::Kaomoji, "kaomoji", Group::Panel),
+        (KeyCommand::ClipboardFavorites, "clipboard_favorites", Group::Panel),
+        (KeyCommand::SwitchLanguage, "switch_language", Group::Keyboard),
+        (KeyCommand::ImPinyin, "im_pinyin", Group::Keyboard),
+        (KeyCommand::ImShuangpin, "im_shuangpin", Group::Keyboard),
+        (KeyCommand::ImWubi, "im_wubi", Group::Keyboard),
+        (KeyCommand::ImCangjie, "im_cangjie", Group::Keyboard),
+        (KeyCommand::ImZiranma, "im_ziranma", Group::Keyboard),
+        (KeyCommand::ImErbi, "im_erbi", Group::Keyboard),
+        (KeyCommand::ImWubiPinyin, "im_wubi_pinyin", Group::Keyboard),
+        (KeyCommand::ImStroke, "im_stroke", Group::Keyboard),
+        (KeyCommand::ImEnglish, "im_english", Group::Keyboard),
+        (KeyCommand::OneHanded, "one_handed", Group::Keyboard),
+        (KeyCommand::KeySound, "key_sound", Group::Switch),
+        (KeyCommand::KeyVibration, "vibration", Group::Switch),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -276,6 +326,31 @@ impl KeyCommand {
     /// 1–4.
     pub fn tone(self) -> Option<i32> {
         self.key().strip_prefix("tone_")?.parse().ok()
+    }
+
+    /// The place on the bar it picks, 0 the first. Only of what is typed ([picks]).
+    pub fn candidate(self) -> Option<i32> {
+        match self {
+            Self::Candidate2 => Some(1),
+            Self::Candidate3 => Some(2),
+            _ => None,
+        }
+    }
+
+    /// The input method it switches to.
+    pub fn method(self) -> Option<&'static str> {
+        Some(match self {
+            Self::ImPinyin => im::PINYIN,
+            Self::ImShuangpin => im::SHUANGPIN,
+            Self::ImWubi => im::WUBI,
+            Self::ImCangjie => im::CANGJIE,
+            Self::ImZiranma => im::ZIRANMA,
+            Self::ImErbi => im::ERBI,
+            Self::ImWubiPinyin => im::WUBI_PINYIN,
+            Self::ImStroke => im::STROKE,
+            Self::ImEnglish => im::ENGLISH,
+            _ => return None,
+        })
     }
 
     /// Not run in a password, which the editor will not give.
@@ -307,6 +382,8 @@ impl KeyCommand {
                 | Self::SelectToEnd
                 | Self::EditMenu
                 | Self::SwipeSelect
+                | Self::NewLine
+                | Self::DeleteWord
         )
     }
 }
@@ -467,7 +544,21 @@ mod tests {
     #[test]
     fn the_commands_are_listed_under_six_groups_each_in_the_tables_order() {
         let all = grouped(KeyCommand::ALL.map(|c| c.0));
-        let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "repeat_commit", "edit_menu"];
+        let edit = vec![
+            "copy",
+            "cut",
+            "paste",
+            "undo",
+            "redo",
+            "clear",
+            "restore",
+            "repeat_commit",
+            "edit_menu",
+            "candidate_2",
+            "candidate_3",
+            "new_line",
+            "delete_word",
+        ];
         let cursor = vec![
             "select_all",
             "cursor_left",
@@ -480,7 +571,18 @@ mod tests {
             "select_to_end",
             "swipe_select",
         ];
-        let panel = vec!["panel", "clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
+        let panel = vec![
+            "panel",
+            "clipboard",
+            "quick_input",
+            "emoji",
+            "voice",
+            "symbols",
+            "number_pad",
+            "chaizi",
+            "kaomoji",
+            "clipboard_favorites",
+        ];
         let keyboard = vec![
             "floating",
             "choose_keyboard",
@@ -488,8 +590,27 @@ mod tests {
             "choose_input_method",
             "hide_keyboard",
             "toolbar",
+            "switch_language",
+            "im_pinyin",
+            "im_shuangpin",
+            "im_wubi",
+            "im_cangjie",
+            "im_ziranma",
+            "im_erbi",
+            "im_wubi_pinyin",
+            "im_stroke",
+            "im_english",
+            "one_handed",
         ];
-        let switch = vec!["trad_simp", "full_width", "punctuation", "candidate_reading", "handwriting"];
+        let switch = vec![
+            "trad_simp",
+            "full_width",
+            "punctuation",
+            "candidate_reading",
+            "handwriting",
+            "key_sound",
+            "vibration",
+        ];
         let stroke = vec![
             "stroke_h",
             "stroke_s",
@@ -536,5 +657,15 @@ mod tests {
         let some = grouped([KeyCommand::Paste, KeyCommand::HideKeyboard, KeyCommand::Copy]);
         assert_eq!(keys(&some), vec![("edit", vec!["paste", "copy"]), ("keyboard", vec!["hide_keyboard"])]);
         assert!(grouped([]).is_empty());
+    }
+
+    // @Uat("KB-508")
+    #[test]
+    fn the_second_and_third_are_picked_of_what_is_typed_alone() {
+        assert_eq!(picks(KeyCommand::Candidate2, true, false), Some(1));
+        assert_eq!(picks(KeyCommand::Candidate3, true, false), Some(2));
+        assert_eq!(picks(KeyCommand::Candidate2, false, false), None, "predictions");
+        assert_eq!(picks(KeyCommand::Candidate2, true, true), None, "English's suggestions");
+        assert_eq!(picks(KeyCommand::Copy, true, false), None);
     }
 }

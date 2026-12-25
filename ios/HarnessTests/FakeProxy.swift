@@ -128,12 +128,18 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         tell(.keyboardMove)
     }
 
+    private var marked = ""
+
+    /// Only as 换行 does it: at once let stand as text, the app told of no key.
     func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
-        preconditionFailure("the keyboard sets no marked text")
+        calls.append("mark \(markedText ?? "")")
+        marked = markedText ?? ""
     }
 
     func unmarkText() {
-        preconditionFailure("the keyboard sets no marked text")
+        replace(selection, with: marked)
+        marked = ""
+        tell(.keyboardInsert)
     }
 
     private func replace(_ r: NSRange, with s: String) {

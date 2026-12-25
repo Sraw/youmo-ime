@@ -8,6 +8,7 @@ import kotlin.random.Random
 import org.fcitx.fcitx5.android.engine.rs.ffi.use
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.picker.PickerSections
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -102,8 +103,8 @@ class RustPopupTest {
             val told = when (random.nextInt(7)) {
                 0, 1 -> rust.type("ni")
                 2, 3 -> rust.backspace(repeats)
-                4 -> rust.clearAll()
-                5 -> rust.restore()
+                4 -> rust.command(KeyCommand.Clear)
+                5 -> rust.command(KeyCommand.Restore)
                 else -> if (random.nextInt(4) == 0) rust.clear() else null
             }
             t += told

@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 49] = [
+pub const COMMANDS: [&str; 60] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -52,6 +52,17 @@ pub const COMMANDS: [&str; 49] = [
     "tone-2",
     "tone-3",
     "tone-4",
+    "candidate-2",
+    "candidate-3",
+    "new-line",
+    "delete-word",
+    "kaomoji",
+    "clipboard-favorites",
+    "switch-language",
+    "switch-to-method",
+    "one-handed",
+    "key-sound",
+    "vibration",
 ];
 pub const KEYS: [&str; 13] = [
     "backspace",
@@ -68,11 +79,10 @@ pub const KEYS: [&str; 13] = [
     "arrow-upward",
     "arrow-downward",
 ];
-pub const TOOLBAR: [&str; 25] = [
+pub const TOOLBAR: [&str; 22] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
-    "one-handed",
     "habits-off",
     "clear-recent",
     "theme",
@@ -90,9 +100,7 @@ pub const TOOLBAR: [&str; 25] = [
     "word-hint",
     "word-hint-off",
     "number-row",
-    "key-sound",
     "key-sound-off",
-    "vibration",
     "vibration-off",
 ];
 pub const PANEL: [&str; 6] =
@@ -163,11 +171,13 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 97] = [
+pub const INK: [(&str, Ink); 105] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("backspace", Ink(0.0, 3.0, 24.0, 21.0)),
+    ("candidate-2", Ink(4.0, 4.0, 20.0, 20.0)),
+    ("candidate-3", Ink(4.0, 4.0, 20.0, 20.0)),
     ("candidate-reading", Ink(5.0, 3.0, 19.4, 21.0)),
     ("candidates-collapse", Ink(6.0, 8.0, 18.0, 15.41)),
     ("candidates-expand", Ink(6.0, 8.59, 18.0, 16.0)),
@@ -178,6 +188,7 @@ pub const INK: [(&str, Ink); 97] = [
     ("choose-keyboard", Ink(2.0, 5.0, 22.0, 19.0)),
     ("clear-recent", Ink(2.0, 4.0, 22.0, 20.0)),
     ("clipboard", Ink(3.0, 1.0, 21.0, 22.0)),
+    ("clipboard-favorites", Ink(2.0, 2.0, 22.0, 21.0)),
     ("clipboard-search", Ink(3.0, 3.0, 20.49, 20.49)),
     ("content-copy", Ink(2.0, 1.0, 21.0, 23.0)),
     ("content-cut", Ink(2.0, 2.0, 22.0, 22.0)),
@@ -188,6 +199,7 @@ pub const INK: [(&str, Ink); 97] = [
     ("cursor-right", Ink(5.0, 5.0, 21.0, 19.0)),
     ("cursor-up", Ink(5.0, 3.0, 19.0, 19.0)),
     ("delete-sweep", Ink(2.0, 4.0, 22.0, 20.0)),
+    ("delete-word", Ink(0.0, 3.0, 24.0, 21.0)),
     ("done", Ink(3.4, 5.6, 21.0, 19.0)),
     ("emoji", Ink(2.0, 2.0, 22.0, 22.0)),
     ("enter", Ink(2.0, 6.0, 21.0, 18.0)),
@@ -204,6 +216,7 @@ pub const INK: [(&str, Ink); 97] = [
     ("handwriting", Ink(2.84, 3.0, 21.0, 20.98)),
     ("hide-keyboard", Ink(2.0, 3.0, 22.0, 23.0)),
     ("input-method-settings", Ink(1.0, 2.0, 23.0, 22.0)),
+    ("kaomoji", Ink(3.0, 7.0, 21.0, 17.0)),
     ("key-sound", Ink(3.0, 3.23, 21.0, 20.77)),
     ("key-sound-off", Ink(3.0, 3.0, 21.0, 21.0)),
     ("keyboard-settings", Ink(2.0, 5.0, 22.0, 19.0)),
@@ -211,6 +224,7 @@ pub const INK: [(&str, Ink); 97] = [
     ("lock", Ink(4.0, 1.0, 20.0, 22.0)),
     ("lock-open", Ink(4.0, 1.0, 20.0, 22.0)),
     ("more", Ink(4.0, 10.0, 20.0, 14.0)),
+    ("new-line", Ink(2.0, 6.0, 21.0, 18.0)),
     ("next", Ink(1.0, 6.0, 22.0, 18.0)),
     ("number-pad", Ink(6.1, 3.0, 17.9, 21.0)),
     ("number-row", Ink(6.1, 3.0, 17.9, 21.0)),
@@ -243,6 +257,8 @@ pub const INK: [(&str, Ink); 97] = [
     ("stroke-s", Ink(10.75, 3.5, 13.25, 20.5)),
     ("stroke-z", Ink(5.0, 5.0, 20.71, 20.15)),
     ("swipe-select", Ink(2.0, 2.0, 22.0, 23.0)),
+    ("switch-language", Ink(2.0, 3.0, 23.0, 21.0)),
+    ("switch-to-method", Ink(2.0, 5.0, 22.0, 19.0)),
     ("symbols", Ink(6.0, 3.0, 21.0, 21.0)),
     ("theme", Ink(2.0, 2.0, 22.0, 22.0)),
     ("tone-1", Ink(5.0, 10.75, 19.0, 13.25)),

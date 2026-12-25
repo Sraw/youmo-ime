@@ -25,11 +25,12 @@ use std::time::Duration;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
+use youmo_board::shortcut::KeyCommand;
 use youmo_engine::user::word_lists;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
 use youmo_typist::menu;
-use youmo_typist::methods;
+use youmo_typist::methods::{self, Named};
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::rare_chars::{Level as RareLevel, RarePage, Row, Search};
 use youmo_typist::touch::{KeyBox, Tap};
@@ -979,6 +980,19 @@ impl InputMethods {
         self.inner.switch_quick(now_ms as i64, quick)
     }
 
+    /// 中英切换; false with nothing to go to.
+    #[napi(catch_unwind)]
+    pub fn switch_language(&mut self) -> bool {
+        self.inner.switch_language()
+    }
+
+    /// The command `name`'s switch to an input method: whether it is in the user's list; null for another command.
+    #[napi(catch_unwind)]
+    pub fn switch_named(&mut self, name: String) -> Option<bool> {
+        let im = KeyCommand::of_key(&name)?.method()?;
+        Some(self.inner.switch_named(im) != Named::NotAdded)
+    }
+
     /// Where 🌐 would go now, for 选输入法's finger.
     #[napi(catch_unwind)]
     pub fn quick_target(&self, now_ms: f64, quick: bool) -> Option<String> {
@@ -1322,6 +1336,18 @@ impl Editing {
     pub fn deleting(&mut self, before: Option<Utf16String>, after: Option<Utf16String>) {
         let (before, after) = (lossy(before), lossy(after));
         self.inner.deleting(Sides { before: before.as_deref(), selected: "", after: after.as_deref() });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn delete_word(
+        &mut self,
+        units: u32,
+        before: Option<Utf16String>,
+        after: Option<Utf16String>,
+    ) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(before), lossy(after));
+        let sides = Sides { before: before.as_deref(), selected: "", after: after.as_deref() };
+        self.inner.delete_word(units as usize, sides)
     }
 
     #[napi(catch_unwind)]

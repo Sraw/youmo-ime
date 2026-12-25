@@ -26,7 +26,14 @@ export const COMMANDS: string[][] = [
   ['stroke_h', '笔画：横', '横'], ['stroke_s', '笔画：竖', '竖'], ['stroke_p', '笔画：撇', '撇'], ['stroke_n', '笔画：点', '点'],
   ['stroke_z', '笔画：折', '折'], ['filter_kind', '切换笔画/声调筛选', '调笔'],
   ['singles', '全/单（只列单字）', '单'], ['tone_1', '一声', 'ˉ'], ['tone_2', '二声', 'ˊ'],
-  ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具']
+  ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具'],
+  ['candidate_2', '选第二个候选', '第二'], ['candidate_3', '选第三个候选', '第三'], ['new_line', '换行', '换行'],
+  ['delete_word', '删除前一个词', '删词'], ['kaomoji', '颜文字', '颜文'], ['clipboard_favorites', '剪贴板收藏', '收藏'],
+  ['switch_language', '中英切换', '中英'], ['im_pinyin', '切到拼音', '拼音'], ['im_shuangpin', '切到双拼', '双拼'],
+  ['im_wubi', '切到五笔', '五笔'], ['im_cangjie', '切到仓颉', '仓颉'], ['im_ziranma', '切到自然码', '自然'],
+  ['im_erbi', '切到二笔', '二笔'], ['im_wubi_pinyin', '切到五笔拼音', '五拼'], ['im_stroke', '切到笔画', '笔画'],
+  ['im_english', '切到英文', '英文'], ['one_handed', '单手模式', '单手'], ['key_sound', '按键音', '按键音'],
+  ['vibration', '振动', '振动']
 ];
 
 // the commands' picker's tabs, by KeyCommand's groups' keys

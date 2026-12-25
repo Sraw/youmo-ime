@@ -350,6 +350,33 @@ Every platform's command pickers (a way's, a scroll list's 加命令…) show a 
 keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
 HarmonyOS's `SwipePageDoor.commandGroups`. The pet's shows those of them it runs (`pet_stores::offered`), 不做什么 over the tabs.
 
+#### The commands and how one is added
+
+`board/src/shortcut.rs`'s `KeyCommand` with its table `ALL` (stored key, group) is the one list: pickers, checks of what is stored, the
+typing guard (`edits`), the pet's list and 设置's search all read it, and any later door (a voice window's 打开, a keys page) is to.
+A command is added there, then where each platform says and does it, each of which a test or the compiler asks for:
+
+- its mirror in ime-core's `KeyCommand` (same order), its short mark in `key_slots::NAMES`, its icon in `scene/src/icons.rs` and `Icons.kt`
+  (`slot_defaults::icon` where its name differs), its key in `check.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
+- its name: Android's `KeyShortcutLooks` and strings, HarmonyOS's `KeySwipes.ets`, iOS's `CommandNames.swift`, the web's `layout-edit.js`;
+- what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
+  One a platform cannot do stays out of `DONE` and gets a line with why in `platforms/platforms.tsv`.
+
+An app that does not know a stored key does nothing for it and keeps the line, so a newer backup goes through an older app and back.
+
+What the rules are, in Rust for all three:
+
+- 第 2 / 3 个候选: `shortcut::picks`, of what is typed alone. Predictions and English's words come and go unasked, so a swipe there would put in a word not looked at; fewer candidates do nothing.
+- 中英切换: `InputMethods::switch_language`, a hardware Shift's `hardware_keys::toggle` with its memory of the Chinese one left, after a start in English the one 切换输入法 goes back to (`last_other_input_method`). 切到…: `switch_named`; `KeyCommand::method`
+  names each, and `a_command_goes_to_each_input_method_there_is` holds the two lists together. One not in the user's list is said, never added for them. What is typed is left to the switch, as 🌐's.
+- 换行: a break where `field::newline_commits` allows one, never the field's own Return, which may send: said otherwise. On HarmonyOS and iOS it is marked text let stand, not a "\n" typed or a key pressed: a page, and a one-line field on iOS, takes those for Enter however plain its Return. On iOS only where Return is the default one: another's may be a field of one line, where the break is a space. On Android it is Shift+Enter, so a page that sends on Enter with Shift too still sends.
+- 删除前一个词: `word_before.rs` over at most `READ` units before the cursor. A 汉字 run is split by the pinyin model (`asks` the run, then `word_before` with its bounds), a
+  run of letters and digits is one word, as 切词 has it, with `_` between them (`user_name`), an address by its parts, spaces go with the word before them, a mark, an emoji or a line break is one. It is deleted as ⌫'s swipe selects and deletes, on HarmonyOS
+  straight (`delete_word`: a selection it has not told yet cannot be deleted), so 恢复 brings it back. A selection goes alone; what is typed is dropped as at ⌫'s swipe, English's word deleted as the field's text; in a search 清空, 删除前一个词 and 恢复 are its query's (`EmojiSearchQuery::command`); where the text is not read (a password, a terminal, an app that says "" past its start) it is one ⌫.
+- 单手模式, 按键音, 振动: the bar's buttons' taps. The two feedbacks turn from what keys do now, so 跟随系统 becomes a fixed on or off, and the notice says which.
+
+Tests: board's `shortcut`, `word_before` and `press_key.rs`, typist's `methods`, `ShortcutCommandsHostTest`, HarmonyOS's `KeySwipesHarness`, iOS's `BoardsUatHarnessTests`.
+
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,
 `Swipe`, `DoubleTap`), each a `KeyAction` (`HostKeyAction`, `SymAction`, `CommitAction`,

@@ -7,7 +7,9 @@ use youmo_board::glide::Ways;
 use youmo_board::key_lists::{First, ItemMark, KeyLists, UserList};
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
 use youmo_board::key_swipe::{Lift, Outcome, SwipedKey, decide, guard};
+use youmo_board::pet_stores::{Gesture, PetActions};
 use youmo_board::popup_editor::PopupEditor;
+use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::{KeyCommand, KeyShortcut, offers_press, press_key, press_of};
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, Way};
 use youmo_engine::phrase::Now;
@@ -170,4 +172,30 @@ fn a_letters_keyboards_keys_offer_it_the_users_layouts_too() {
     assert!(offers_press("uat-wubi3/x", wubi3) && !offers_press("uat-k17/hjk", k17));
     // an app's name is the app's key on any tab
     assert!(offers_press("full/x", k17) && offers_press("fn/enter", k17) && !offers_press("t9/2", wubi3));
+}
+
+/// 0.8.0 reading a 0.8.1 backup: every command of 0.8.1 is one it does not know, kept, doing nothing and none of its own.
+// @Uat("KB-515")
+#[test]
+fn a_command_not_known_does_nothing_and_goes_back_whole() {
+    let new = ["candidate_2", "new_line", "delete_word", "switch_language", "im_wubi", "one_handed", "key_sound"];
+    for key in new {
+        let unknown = format!("x_{key}");
+        let mut pet = PetActions::parse(&format!("@1\ntap\t{unknown}"));
+        assert_eq!(pet.get(Gesture::Tap), None, "{key}");
+        pet.set(Gesture::Double, Some(KeyCommand::Copy));
+        assert!(pet.serialize().contains(&format!("tap\t{unknown}")), "{key}: {}", pet.serialize());
+        let mut lists = ScrollListStore::parse(&format!("@1\nt9\tt|a\tc|{unknown}"));
+        assert_eq!(lists.get("t9").len(), 1, "{key}: not shown");
+        lists.to_front("t9", 0);
+        assert!(lists.serialize().contains(&format!("c|{unknown}")), "{key}: {}", lists.serialize());
+        assert_eq!(KeyCommand::of_key(key).map(KeyCommand::key), Some(key));
+        // as that version sees it: a name it has not
+        let stored = format!("@1\tfirst-up\nfull/q.up\tx_{key}");
+        assert_eq!(KeyCommand::of_key(&format!("x_{key}")), None);
+        let mut there = SwipeSlots::parse(&stored);
+        assert!(!matches!(there.resolve("full/q", true), SwipeSlot::Command { .. }), "{key}");
+        there.set("full/w", true, SwipeSlot::Empty);
+        assert!(there.serialize().contains(&format!("full/q.up\tx_{key}")), "{key}");
+    }
 }

@@ -8,6 +8,8 @@ import { Typing } from '../../../main/ets/ime/Typing';
 import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
+import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { BarToggle } from 'libyoumo_ohos.so';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
@@ -399,6 +401,156 @@ export default function keySwipesHarnessTest() {
         expect(divided).assertContain("'");
         expect(after).assertEqual('你好3');
       }));
+    // @Uat("KB-508", "KB-509", "KB-510")
+    it('candidatesAndMethodsByCommand', 0, async () => harnessCase('KeySwipesHarness/candidatesAndMethodsByCommand', async () => {
+      const field = new FakeField();
+      const slots = ['full/q.down\tcandidate_2', 'full/w.down\tcandidate_3', 'full/e.down\tswitch_language',
+        'full/r.down\tim_wubi', 'full/t.down\tim_erbi'];
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`],
+        ['swipe_guard_typing', false], ['input_methods', '["engine-pinyin","engine-wubi","keyboard-us"]']));
+      h.swipe('q', 0, DOWN);
+      const none = field.text;
+      h.type('ni');
+      const second = Typing.shown.candidates[1];
+      h.swipe('q', 0, DOWN);
+      h.type('ni');
+      const third = Typing.shown.candidates[2];
+      h.swipe('w', 0, DOWN);
+      const picked = field.text;
+      h.swipe('t', 0, DOWN);
+      const lacking = `${Typing.shown.im}|${Typing.shown.said}`;
+      h.swipe('r', 0, DOWN);
+      const wubi = Typing.shown.im;
+      h.swipe('e', 0, DOWN);
+      const english = Typing.shown.im;
+      h.swipe('e', 0, DOWN);
+      const back = Typing.shown.im;
+      h.close();
+      expect(none).assertEqual('');
+      expect(picked).assertEqual(second + third);
+      expect(lacking).assertEqual('engine-pinyin|还没添加二笔，在设置的「输入法」里添加');
+      expect(`${wubi} ${english} ${back}`).assertEqual('engine-wubi keyboard-us engine-wubi');
+    }));
+    // @Uat("KB-511", "KB-512")
+    it('newLineAndTheWordBefore', 0, async () => harnessCase('KeySwipesHarness/newLineAndTheWordBefore', async () => {
+      const field = new FakeField();
+      const slots = ['full/q.down\tdelete_word', 'full/w.down\tnew_line', 'full/e.down\trestore'];
+      const swipes = settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`], ['swipe_guard_typing', false]);
+      const h = await KeyboardHarness.typing(field, swipes);
+      typed(h, 'women');
+      h.type('nihao');
+      h.swipe('q', 0, DOWN);
+      const dropped = `${field.text}|${h.preedit()}`;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const gone = field.text;
+      h.swipe('e', 0, DOWN);
+      h.settle();
+      const back = field.text;
+      h.swipe('w', 0, DOWN);
+      h.settle();
+      const line = field.text;
+      const one = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH);
+      h.switchField(one);
+      h.swipe('w', 0, DOWN);
+      const said = `${one.text}|${Typing.shown.said}`;
+      // a web page's, its Return a new line as far as it says: the page may send on the key
+      const page = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEWLINE, '', '', true);
+      h.switchField(page);
+      h.swipe('w', 0, DOWN);
+      h.settle();
+      const broken = page.text;
+      const pressed = page.calls.filter((c: string) => c.startsWith('key') || c === 'insert \n');
+      const word = new FakeField();
+      h.switchField(word);
+      Typing.chooseMethod('keyboard-us');
+      h.settle();
+      h.type('hel');
+      const english = word.text;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const noWord = word.text;
+      h.swipe('e', 0, DOWN);
+      h.settle();
+      const itsBack = word.text;
+      h.close();
+      expect(broken).assertEqual('\n');
+      expect(pressed.join()).assertEqual('');
+      expect(field.calls.filter((c: string) => c.startsWith('key')).join()).assertEqual('');
+      expect(`${english}|${noWord}|${itsBack}`).assertEqual('hel||hel');
+      expect(dropped).assertEqual('我们|');
+      expect(gone).assertEqual('');
+      expect(back).assertEqual('我们');
+      expect(line).assertEqual('我们\n');
+      expect(said).assertEqual('|这个框不能换行');
+    }));
+    // in the emoji and the clipboard search what takes away or puts back does it to the letters searched for
+    // @Uat("KB-511")
+    it('theWordBeforeInASearch', 0, async () => harnessCase('KeySwipesHarness/theWordBeforeInASearch', async () => {
+      const field = new FakeField();
+      const slots = ['fn/backspace.up\tdelete_word', 'fn/backspace.down\trestore'];
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`]));
+      typed(h, 'women');
+      h.acts.openPanel('EmojiSearch');
+      h.type('xiao');
+      const asked = EMOJI_PANEL.typed;
+      h.swipe('backspace', 0, UP);
+      const none = EMOJI_PANEL.typed;
+      h.swipe('backspace', 0, UP);
+      h.swipe('backspace', 0, DOWN);
+      const back = EMOJI_PANEL.typed;
+      h.acts.openPanel('Text');
+      EMOJI_PANEL.close();
+      CLIPBOARD.open();
+      Typing.shown.clipboard = true;
+      CLIPBOARD.startSearch();
+      CLIPBOARD.asked(CLIPBOARD.query.letters('gy'));
+      h.acts.command('delete_word');
+      const clips = CLIPBOARD.typed;
+      h.acts.command('restore');
+      const clipsBack = CLIPBOARD.typed;
+      CLIPBOARD.endSearch();
+      Typing.shown.clipboard = false;
+      h.settle();
+      h.close();
+      expect(`${asked}|${none}|${back}`).assertEqual('xiao||xiao');
+      expect(`${clips}|${clipsBack}`).assertEqual('|gy');
+      expect(field.text).assertEqual('我们');
+    }));
+    // @Uat("KB-513", "KB-514")
+    it('panelsAndSwitchesByCommand', 0, async () => harnessCase('KeySwipesHarness/panelsAndSwitchesByCommand', async () => {
+      const slots = ['full/q.down\tone_handed', 'full/w.down\tkey_sound', 'full/e.down\tclipboard_favorites', 'full/r.down\tkaomoji',
+        'full/t.down\tvibration'];
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`]));
+      h.swipe('w', 0, DOWN);
+      await h.until(() => Typing.shown.said.startsWith('按键音'), 3000);
+      const first = Typing.shown.said;
+      h.swipe('w', 0, DOWN);
+      await h.until(() => Typing.shown.said.startsWith('按键音') && Typing.shown.said !== first, 3000);
+      const second = Typing.shown.said;
+      const buzzes: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        h.swipe('t', 0, DOWN);
+        await h.until(() => Typing.shown.said.startsWith('振动') && !buzzes.includes(Typing.shown.said), 3000);
+        buzzes.push(Typing.shown.said);
+      }
+      h.swipe('q', 0, DOWN);
+      const hand = STYLE.shown();
+      h.swipe('q', 0, DOWN);
+      const both = STYLE.shown();
+      h.swipe('e', 0, DOWN);
+      CLIPBOARD.open();
+      const favorites = Typing.shown.clipboard && CLIPBOARD.favorites;
+      Typing.shown.clipboard = false;
+      h.swipe('r', 0, DOWN);
+      const board = h.acts.board;
+      h.close();
+      expect(`${hand} ${both}`).assertEqual('ONE_HANDED NORMAL');
+      expect([first, second].sort().join()).assertEqual(['按键音：关', '按键音：开'].sort().join());
+      expect(buzzes.sort().join()).assertEqual(['振动：关', '振动：开'].sort().join());
+      expect(favorites).assertTrue();
+      expect(board).assertEqual('Emoticon');
+    }));
     // the word, not the space after it; nothing while typing; forgotten once put away
     // @Uat("KB-492")
     it('theLastWordAgain', 0, async () => harnessCase('KeySwipesHarness/theLastWordAgain', async () => {

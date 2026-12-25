@@ -264,6 +264,8 @@ class KeyShortcutsPageScreenshotTest {
         assertEquals(st.s(R.string.shortcut_group_cursor), picks.openTab())
         assertEquals("the command set is the one marked", listOf(st.s(R.string.shortcut_select_all)), picks.marked())
         captureScreen("dialog_commands")
+        picks.open(st.s(R.string.shortcut_group_keyboard))
+        captureScreen("dialog_commands_keyboard")
         (ShadowDialog.getLatestDialog() as AlertDialog).dismiss()
         letter.dismiss()
         st.idle()

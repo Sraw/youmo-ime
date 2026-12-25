@@ -12,7 +12,8 @@ type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueTy
 type Put = [string, preferences.ValueType];
 
 // the bar's 单词提示, ⋯'s 不用我的输入习惯 and the 候选词注音 command's are written the same way (InputMethods' storedAs, Settings' USE_HABITS)
-export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits', 'engine/CandidateReading'];
+export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits', 'engine/CandidateReading',
+  'sound_on_keypress', 'haptic_on_keypress'];
 // a scroll column's long press menu writes its list the same way (Settings' SCROLL_LISTS)
 export const COLUMN_KEYS: string[] = ['scroll_lists'];
 // a toolbar button's long press arranges the bar the same way (Settings' TOOLBAR_BUTTONS)
