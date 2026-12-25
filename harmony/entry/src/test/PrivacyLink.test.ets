@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
+import { manualUrl } from '../main/ets/common/AppVersion';
 import { PRIVACY_FALLBACK, PrivacyEntry, privacyUrl } from '../main/ets/common/PrivacyLink';
 
 const HOSTED = 'https://privacy.example/statement';
@@ -10,6 +11,14 @@ function entry(statement: boolean, url: string): PrivacyEntry {
 
 export default function privacyLinkTest() {
   describe('privacyLink', () => {
+    it('aReleaseOpensTheManualItShippedWith', 0, () => {
+      const at = (version: string, debug: boolean): string => manualUrl(version, debug).split('/').slice(6, 7).join();
+      expect(at('0.8.1', false)).assertEqual('v0.8.1');
+      expect(at('0.8.1', true)).assertEqual('HEAD');
+      expect(at('0.8.1-beta', false)).assertEqual('HEAD');
+      expect(at('', false)).assertEqual('HEAD');
+    });
+
     it('theHostedStatementElseGitHubs', 0, () => {
       // why, what AppGallery gives (undefined: the call throws), the address opened
       const rows: [string, PrivacyEntry[] | undefined, string][] = [

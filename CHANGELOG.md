@@ -141,6 +141,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：主题里很大的按键图片，圆角和边不再画歪。
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
 - 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
+- 鸿蒙：**关于 → 使用说明** 打开的是这一版的说明。
 
 ### Main changes
 
@@ -267,6 +268,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the corners and edges of a theme's very large key pictures are drawn as they should be.
 - HarmonyOS: changing the input method while text that did not go in is offered keeps the offer; the line that the learned words could not be read no longer covers it either.
 - HarmonyOS: the tab, the input method chosen and 确定 on the keyboard's panels are readable in light themes too; a screen reader says which input method is chosen and whether 选择 in text editing is on.
+- HarmonyOS: **关于 → 使用说明** opens the manual of the version installed.
 
 ---
 
