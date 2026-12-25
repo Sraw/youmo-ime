@@ -714,6 +714,7 @@ struct KeySwipesPage {
     }
     this.door.takeScroll(now.scrollLists);
     this.written.scroll = now.scrollLists;
+    this.s.scrollLists = now.scrollLists;
   }
 
   private stepped(toward: string): void {
