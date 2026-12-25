@@ -192,10 +192,10 @@ object PackImports {
     }
 
     /** Why the keys type no Chinese, in a line of its own; null once the text pack is in. */
-    fun textNeeded(context: Context): String? = when (val status = PackStore.status(PackKind.TEXT)) {
+    fun textNeeded(context: Context, @StringRes missing: Int = R.string.pack_text_needed): String? = when (val status = PackStore.status(PackKind.TEXT)) {
         is PackStatus.Ready -> null
         // one may well be there, unread
-        PackStatus.Missing -> context.getString(if (PackStore.unloaded) R.string.engine_unavailable_here else R.string.pack_text_needed)
+        PackStatus.Missing -> context.getString(if (PackStore.unloaded) R.string.engine_unavailable_here else missing)
         else -> context.getString(R.string.pack_text_status, describe(context, status))
     }
 

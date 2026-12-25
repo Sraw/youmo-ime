@@ -155,23 +155,6 @@ class CandidateMenuUatTest {
 
     // a word never picked has no 忘掉学到的, 删除 or 取消固定
     @Test
-    fun backClosesTheMenuAndNoMoreAndTheKeyboardHiddenTakesItAlong() {
-        engine(dictionary)
-        fun back() = h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
-        candidates("是")
-        longPress("是")
-        assertNotNull(menu)
-        assertTrue("taken", back())
-        assertNull(menu)
-        longPress("是")
-        assertNotNull(menu)
-        // the engine's emptied list not come yet
-        h.service.onFinishInputView(false)
-        assertNull(menu)
-        assertFalse("the app's own", h.inputView.dismissMenu())
-    }
-
-    @Test
     @Uat("PY-33")
     fun theMenuShowsTheRowsTheEngineGivesAndForgetOnceLearned() {
         engine(dictionary.copy(text = "试"))
