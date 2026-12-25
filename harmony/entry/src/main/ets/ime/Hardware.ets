@@ -90,6 +90,8 @@ export class Hardware {
   // the window's last place and size in px, and a drag's start: the finger's place and the window's
   private spot: number[] = [0, 0];
   private size: number[] = [0, 0];
+  // the last size the system took
+  private taken: number[] = [0, 0];
   private dragFrom: number[] = [];
   // a Shift+Delete that forgot: its repeats are taken too
   private forgetting: boolean = false;
@@ -289,6 +291,7 @@ export class Hardware {
     PANEL_ROOM.held = false;
     this.visible = false;
     this.size = [0, 0];
+    this.taken = [0, 0];
     this.dragFrom = [];
     this.shown.said = '';
     this.paged = -1;
@@ -398,15 +401,15 @@ export class Hardware {
       const h = Math.round(size[1]);
       const resized = w !== this.size[0] || h !== this.size[1];
       if (resized) {
-        const was = this.size;
         const asked = [w, h];
         this.size = asked;
         try {
           await this.panel.resize(w, h);
+          this.taken = asked;
         } catch (e) {
           // refused: asked for again the next time
           if (this.size === asked) {
-            this.size = was;
+            this.size = this.taken;
           }
           throw e as Error;
         }

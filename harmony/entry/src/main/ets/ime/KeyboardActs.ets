@@ -1013,7 +1013,16 @@ export class KeyboardActs {
     return `${this.shown.fieldStarts}:${this.shown.fieldStops}:${EMOJI_PANEL.board === 'EmojiSearch'}:${CLIPBOARD.takesKeys()}`;
   }
 
+  // a swipe that selects began in the App's field, not over a panel's search
+  private swipesField: boolean = false;
+
   selectAct(act: TouchAct): void {
+    if (act.kind === 'delete-begin' || act.kind === 'select-begin') {
+      this.swipesField = EMOJI_PANEL.board !== 'EmojiSearch' && !CLIPBOARD.takesKeys();
+    }
+    if (!this.swipesField && (act.kind.startsWith('delete-') || act.kind.startsWith('select'))) {
+      return;
+    }
     if (act.kind === 'repeat') {
       if (!EMOJI_PANEL.key('sym:BackSpace', true) && !CLIPBOARD.key('sym:BackSpace', true)) {
         this.inTurn('backspace', () => Typing.key('backspace'));

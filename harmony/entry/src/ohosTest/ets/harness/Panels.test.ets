@@ -567,15 +567,15 @@ export default function panelsHarnessTest() {
         const type = (): void => {
           CLIPBOARD.asked(CLIPBOARD.query.letters('gongyuan'));
         };
-        const touch = (dy: number, ms: number): void => {
+        const touch = (dy: number, ms: number, dx: number = 0): void => {
           CLIPBOARD.backspaceTouch(TouchType.Down, 0, 0);
           h.clock.advance(20);
-          if (dy !== 0) {
-            CLIPBOARD.backspaceTouch(TouchType.Move, 0, dy / 2);
-            CLIPBOARD.backspaceTouch(TouchType.Move, 0, dy);
+          if (dy !== 0 || dx !== 0) {
+            CLIPBOARD.backspaceTouch(TouchType.Move, dx / 2, dy / 2);
+            CLIPBOARD.backspaceTouch(TouchType.Move, dx, dy);
           }
           h.clock.advance(ms);
-          CLIPBOARD.backspaceTouch(TouchType.Up, 0, dy);
+          CLIPBOARD.backspaceTouch(TouchType.Up, dx, dy);
           CLIPBOARD.backspaceClick();
           h.settle();
           seen.push(CLIPBOARD.query.text());
@@ -586,6 +586,8 @@ export default function panelsHarnessTest() {
         type();
         touch(-far / 4, 20);
         touch(far / 4, 20);
+        // sideways it selects and deletes in a field, not in the App's behind the search
+        touch(0, 20, -far / 2);
         // a screen reader's click has no touch
         h.clock.advance(100);
         CLIPBOARD.backspaceClick();
@@ -593,7 +595,7 @@ export default function panelsHarnessTest() {
         CLIPBOARD.close();
         Typing.shown.clipboard = false;
         h.close();
-        expect(seen.join('|')).assertEqual('gongyua|||gongyuan|gongyua');
+        expect(seen.join('|')).assertEqual('gongyua|||gongyuan|gongyuan|gongyua');
         expect(field.text).assertEqual('框里的');
       }));
     // another finger's tap ends the search, whose ⌫ may get no touch's end
