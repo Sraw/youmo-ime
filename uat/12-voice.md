@@ -434,6 +434,7 @@
 - **操作**：① `adb shell content call --uri content://<包名>.voiceclip --method slow --arg 3`，按住空格说 30 秒，松开；② `--method slow --arg 1`、`--method hot --arg on`，再按住空格说 30 秒，松开；③ `--method slow --arg 8`、`hot off`，按住空格连着说不停，直到状态行有提示，继续说到麦克风停。每段看状态行和 `voice timing:`（按住说、松开后才有 `stopToSaidMs` 那一行；点麦克风结束只有 `voice timing: tapToTypedMs` 一行，没有 stopToSaidMs 那行）。
 - **预期**：① 出字间隔变长（`intervalMaxMs` 大于 2000），说完仍是整段、不重复，松开后超出松手预算的段落按片的文字上屏（`wholesDropped` 可能不为 0）。② 状态行一次「手机有点热，说完一段出一段」，之后每说完一段出一段（`tier=part_by_part`）。③ 积压过 30 秒时一次「识别跟不上，说完会慢一些」，满 60 秒时「识别跟不上太多，已停止收音」，麦克风停（像来电打断：已经说的照常识别上屏，手指还按着也不再收音）；每句只出一次。
 - **JVM**：`VoiceFunUatTest.itsNoticesShowAndFallingTooFarBehindStopsTheMicrophone`（提示显示、停止收音当作打断，说过的照常上屏）、`VoiceHeatTest`（温度状态、API 30 起的余量、省电模式经 FunHeat 定档；API 29 没有余量）、`SlowedRecognizerTest`。设备上手工跑（同 VO-60）。
+- **鸿蒙**：harness `TypingHarness/thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds`、youmo-engine-ohos `voice::tests::a_hot_phone_hears_the_enhanced_voice_part_by_part`。温度到「热」（`ThermalLevel` 3）以上或开着省电模式时说完一段出一段；真机上打开省电模式按住空格说两段，状态行一次「手机有点热，说完一段出一段」。
 
 ### VO-63 [P1] 增强语音包：识别正在跑时松手、取消、换输入框、收起键盘
 - **前提**：同 VO-60（debug 包可以先 `slow --arg 3`，让每次识别跑得久一点）。
@@ -615,7 +616,7 @@
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
 - **操作**：按住空格说一句，松开，出字后到 **设置 → 关于 → 诊断** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句长的，出了半句就按返回收起键盘，再点一下输入框；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
-- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
+- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。上屏的半句和后半句数字写法不同（「两点半」和「2:30」）时，接上也不多不少一个字。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`；youmo-voice `taken::tests::the_rest_of_a_text_is_what_its_preview_lacks`。
 
 ### VO-92 [P1] 鸿蒙：测速跑完一遍
@@ -635,6 +636,12 @@
 - **操作**：点麦克风说「今天」「很好」两句，框没收下第一句，收下了第二句；说完，或收起键盘再点一个框。在数字框、日期框里同样来一次。
 - **预期**：键盘上方提示「刚才没上屏的：今天」，不带已经上屏的「很好」；点 **放到这里** 只补「今天」。提示出来以前框其实收下了的，不提示。数字框、日期框里没收下的只说没有上屏，不写出文字，也不给别的框。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped`、`eachRefusedPieceIsToldWithWhatIsKnownOfItAlone`、`whatAPrivateFieldRefusedIsSaidButNotOffered`；`harness/Typing.test.ets` 的 `aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`、`aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone`。
+
+### VO-170 [P1] 鸿蒙：语音没写进去时又打了字，没写进去的还会提示
+- **前提**：鸿蒙，语音能用。应用卡住、不收字手工做不出来，由自动测试断言；真机上碰到时照预期看。
+- **操作**：点麦克风说「你好」，应用正卡着没回答；接着打「很远」，应用恢复。
+- **预期**：框里没有「你好」时，键盘上方提示「刚才没上屏的：你好」，点 **放到这里** 就补上；框里其实已经有「你好很远」时不提示。应用没恢复前不提示。
+- **自动**：harness `TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt`、`TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`；youmo-engine-ohos `unwritten::tests::what_was_typed_after_it_does_not_hide_whether_the_field_has_it`。
 
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。

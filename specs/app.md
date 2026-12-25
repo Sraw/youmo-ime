@@ -2952,6 +2952,12 @@ resets it and ends the engine's window.
   Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`, by youmo-voice's `taken.rs`, HarmonyOS's too: marks and
   spaces told apart from words once, so what is left never starts with the mark that stands in the field); one whose field went before
   fcitx's turn is offered, and goes into the same field restarted. HarmonyOS drops and counts them in `Voice::turn`.
+  Where a preview and the text write a number differently (两点半, 2:30), `rest_of` ends the cut at the whole number,
+  never inside it; where the preview has only its hour, the number is kept whole: doubled is seen, lost is not.
+  A text HarmonyOS's `insertTextSync` threw at may be in yet: `aside_now` asks the field once it can be read, with what
+  was typed since (`Typing.wentInSince`) taken off its end first, again every second while it cannot, and drops nothing
+  it is not sure of. In a field that stays it is offered only once two reads a second apart lack it: a busy app may read
+  as it was and take the text after. Tests: `taken.rs`, `unwritten.rs`, `Typing.test.ets`, `Voice.test.ets`.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
   `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;
   each push timed with the `leavingText` asked after it).
@@ -3194,7 +3200,10 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
   is neither learnt from nor slow, nor breaks a run of slow calls (`FunCalibration.tick`'s `pacedMs`): its speed is the
   one asked for. At a target no wider than the line (a slow phone's, the interval stretched) it is learnt as any. No setting; below API 31 nothing changes.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
-  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
+  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk. HarmonyOS's `VoiceHeat.ets` reads the thermal
+  level (callback, and every 10 s) and the power mode, which tells no change; `voice.rs`'s `phone_tier` gives them to the
+  same rule: `HOT` and above is Android's MODERATE, as both are where an app is to lower what is not critical, and the
+  three saving modes are battery saver. It has no headroom.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
   device-protected prefs) and passed to the next talk. 语音输入's 语音包 row estimates from it: an 8 s part's tick
   within 1 s is 说话时就出字 (`CalibrationState::streams`, both platforms'). HarmonyOS keeps the calibration in the data

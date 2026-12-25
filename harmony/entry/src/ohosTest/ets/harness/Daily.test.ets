@@ -763,8 +763,8 @@ export default function dailyHarnessTest() {
       expect(shift).assertTrue();
       expect(['好', '号', '虚'].filter((w: string) => !words.includes(w)).join()).assertEqual('');
     }));
-    // a private field is not told apart here (platforms.md), nor a terminal: a password's alone, and the way out of it
-    // @Uat("TBL-100")
+    // a private field is not told apart here (platforms.md): a password's and a terminal's, and the way out of it
+    // @Uat("TBL-100", "TM-04")
     it('aTableWordTypedApartInAPasswordIsNotLearned', 0, async () =>
       harnessCase('DailyHarness/aTableWordTypedApartInAPasswordIsNotLearned', async () => {
         const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([WUBI, ENGLISH])]));
@@ -795,9 +795,11 @@ export default function dailyHarnessTest() {
           return `${field.text} ${listed}`;
         };
         const seen = [apart(new FakeField(inputMethodEngine.PATTERN_PASSWORD), true),
-          apart(new FakeField(inputMethodEngine.PATTERN_PASSWORD), false), apart(new FakeField(), false)];
+          apart(new FakeField(inputMethodEngine.PATTERN_PASSWORD), false),
+          apart(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEWLINE, '', 'je.jia.termony'), false),
+          apart(new FakeField(), false)];
         h.close();
-        expect(seen.join()).assertEqual('sbje, false,sbje false,李明 true');
+        expect(seen.join()).assertEqual('sbje, false,sbje false,李明 false,李明 true');
       }));
   });
 }

@@ -416,3 +416,18 @@ the only other way is to add letters, none replaced; `docs/faq.md` says to long-
 two reads, for more than the two seconds the second one waits, may still delete the new letter. A paste of lines is kept out (`pasteText`): a terminal runs
 each line it is sent, and only its own paste brackets them. Anything of no class counts (remote desktops, emulators,
 old games): there the toolbar's undo only says it can't.
+
+HarmonyOS tells no such type, but the field's app: `board::field::terminal_box` takes for a terminal's own a box of plain
+text with no placeholder in one of `TERMINAL_APPS` (its other boxes, for a host's name or a search, have a placeholder or
+another pattern). `Typing.terminalField` is that, and does there what Android does; the engine is told by `set_terminal`
+(`TERMINAL` and `SENSITIVE`). Nothing before the cursor is read, and a paste is typed in where the clipboard may be read,
+else the app's own paste is asked for. IME Kit has no undo to refuse. A wrong name costs words not learned in that app,
+so only names seen are listed:
+- in the app's AppGallery link in its project's README: `app.hackeris.hish` (HiSH), `com.rssh.app` (RSSH),
+  `top.rwecho.cortexterminal` (云枢终端), `org.electerm.electerm` (Electerm), `com.nashaofu.shell360` (Shell360);
+- in `AppScope/app.json5` of its sources alone: `dev.hackeris.hish` (HiSH self-signed), `je.jia.termony` (Termony),
+  `com.leantty.app` (LeanTTY), `dev.sshairy.sshairy` (Sshairy).
+
+Not listed, their names not found: Xshell and the terminal of HarmonyOS PCs. The app's name of a field is in the editor
+inspector. Tests: `Terminal.test.ets`, `a_terminals_own_box_is_told_by_its_app`, youmo-typist's
+`a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned`.

@@ -236,6 +236,33 @@ export default function commonHarnessTest() {
       expect(boards.join()).assertEqual('Number 1.5-,Number 1.5-,Number 1.5-,Number 1.5-');
       expect(text).assertEqual('(');
     }));
+    // @Uat("EN-62")
+    it('englishIsOfferedInANumberFieldAndGoesInAsItIsInAPassword', 0,
+      async () => harnessCase('CommonHarness/englishIsOfferedInANumberFieldAndGoesInAsItIsInAPassword', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        taps(h, ['lang']);
+        const goes = (pattern: number, digits: string[]): string => {
+          const field = new FakeField(pattern);
+          h.switchField(field);
+          digits.forEach((d: string) => Typing.key(d));
+          h.settle();
+          // the pad first, but in a password and a code
+          if (h.acts.board === 'Number') {
+            taps(h, ['back']);
+          }
+          h.type('hel');
+          const offered = Typing.shown.candidates.includes('hello');
+          taps(h, ['space']);
+          return `${field.text}|${offered}`;
+        };
+        const seen = [inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_ONE_TIME_CODE,
+          inputMethodEngine.PATTERN_PASSWORD].map((p: number) => goes(p, []));
+        // against a digit, as anywhere
+        const after = [inputMethodEngine.PATTERN_TEXT, inputMethodEngine.PATTERN_NUMBER].map((p: number) => goes(p, ['1', '2']));
+        h.close();
+        expect(seen.join()).assertEqual('hel |true,hel |true,hel |true,hel |false');
+        expect(after[1]).assertEqual(after[0]);
+      }));
     // @Uat("EN-10", "EN-41", "EN-42")
     it('capitalsAtASentenceStartButInAddresses', 0, async () => harnessCase('CommonHarness/capitalsAtASentenceStartButInAddresses', async () => {
       const h = await KeyboardHarness.typing(new FakeField(), settings([ENGLISH_AUTO_CAPS, true]));

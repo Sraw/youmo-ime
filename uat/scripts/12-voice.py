@@ -1337,6 +1337,9 @@ for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-8
 case("VO-121", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone")(lambda d: None)
 
+case("VO-170", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt")(lambda d: None)
+
 
 @case("VO-120", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙没有语音包时的麦克风",
       covers="VO-34")

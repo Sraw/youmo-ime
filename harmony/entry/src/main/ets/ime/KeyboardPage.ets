@@ -2041,7 +2041,7 @@ struct KeyboardPage {
   }
 
   private pickSymbol(symbol: string): void {
-    if (!Typing.inPassword()) {
+    if (Typing.keepsRecent()) {
       this.symbolStore?.use(symbol, Typing.habits());
       // locked, the panel stays: the recently used are there to go to now
       this.recentEmpty = this.recentShown().length === 0;

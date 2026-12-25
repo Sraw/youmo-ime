@@ -592,12 +592,16 @@ pub struct Typist {
     paging: i32,
     // the capability flags last told
     flags: i64,
+    // the field's own answer, a terminal's aside: what it was before one is so again after it
+    learning: bool,
     // the input method typed with, one of [Typist::methods]
     im: String,
     // 五笔 types 98's tables
     pub(crate) wubi98: AtomicBool,
     // the field takes English suggestions ([Typist::set_word_hints])
     word_hints: bool,
+    // the field is a terminal's ([Typist::set_terminal])
+    terminal: bool,
     // there is text before the cursor, as told or committed ([Typist::field])
     wrote: bool,
     // the user directory asked for, while it could not be written when the engine opened
@@ -734,9 +738,11 @@ impl Typist {
             failures: AtomicU64::new(0),
             paging: PAGED,
             flags: 0,
+            learning: true,
             im: im::PINYIN.to_string(),
             wubi98: AtomicBool::new(false),
             word_hints: true,
+            terminal: false,
             wrote: false,
             waiting,
             cleared: None,
@@ -954,8 +960,10 @@ impl Typist {
 
     // the field as the host knows it: [learning] false a sensitive one, English suggestions by [word_hints]
     fn capabilities(&mut self, learning: bool) -> Result<(), String> {
-        let sensitive = if learning { 0 } else { Capability::SENSITIVE };
-        let flags = sensitive | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK };
+        self.learning = learning;
+        let sensitive = if learning && !self.terminal { 0 } else { Capability::SENSITIVE };
+        let terminal = if self.terminal { Capability::TERMINAL } else { 0 };
+        let flags = sensitive | terminal | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK };
         if flags != self.flags {
             let told = self.host.set_capabilities(self.time(), flags);
             self.told([told])?;
@@ -968,6 +976,16 @@ impl Typist {
     /// `english_field`). Without them English's keys type themselves.
     pub fn set_word_hints(&mut self, on: bool) {
         self.word_hints = on;
+    }
+
+    /// Whether the field is a terminal's: its marks are half width till turned there, nothing typed is learned, and
+    /// English types as it is. Told to the host at once, whose marks the keys show before the first of them.
+    pub fn set_terminal(&mut self, on: bool) -> Result<(), String> {
+        if on == self.terminal {
+            return Ok(());
+        }
+        self.terminal = on;
+        self.capabilities(self.learning)
     }
 
     /// The text before the cursor where the engine did not put it: a field [started], the cursor moved, text typed past
@@ -1190,8 +1208,7 @@ impl Typist {
     /// was; what is typed is dropped.
     pub fn set_nine(&mut self, nine: bool) -> Result<Reply, String> {
         let r = self.reset()?;
-        let learning = self.flags & Capability::SENSITIVE == 0;
-        Ok(self.set_method(if nine { im::T9 } else { im::PINYIN }, learning)?.unwrap_or(r))
+        Ok(self.set_method(if nine { im::T9 } else { im::PINYIN }, self.learning)?.unwrap_or(r))
     }
 
     /// The field changed under the keyboard (another field, the cursor moved): what is typed is dropped.

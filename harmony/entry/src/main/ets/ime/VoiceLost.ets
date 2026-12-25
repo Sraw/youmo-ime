@@ -8,6 +8,10 @@ export type RestOf = (text: string, shown: string) => string;
 export interface Aside {
   text: string;
   field: string;
+  /** Where in what was typed since it was thrown at ([Typing.wentInSince]) it stands. */
+  at: number;
+  /** Its field, staying, was last read without it. */
+  lacked?: boolean;
 }
 
 /** Of a talk's, one after another, with what is known of each alone. */
@@ -28,7 +32,7 @@ function added(pieces: Piece[], text: string, aside: Aside | undefined): Piece[]
     const one: Piece = { text: text, aside: aside };
     return pieces.concat([one]);
   }
-  const both: Piece = { text: last.text + text, aside: { text: before.text + aside.text, field: aside.field } };
+  const both: Piece = { text: last.text + text, aside: { text: before.text + aside.text, field: aside.field, at: aside.at } };
   return pieces.slice(0, -1).concat([both]);
 }
 
@@ -85,6 +89,11 @@ export class VoiceLost {
     this.stood = '';
     this.rest = [];
     this.untypedText = '';
+  }
+
+  /** Whether one of them may be in the field yet. */
+  get waits(): boolean {
+    return this.before.concat(this.all).some((p: Piece) => p.aside !== undefined);
   }
 
   get text(): string {
@@ -147,10 +156,10 @@ export class VoiceLost {
       return false;
     }
     if (taken) {
-      // one put aside may be in the field too: not told
-      const sure = this.before.concat(this.lacks.filter((p: Piece) => p.aside === undefined));
+      // one put aside may be in the field too: asked of it once it can be read
+      const waits = this.before.concat(this.lacks);
       this.forget();
-      this.before = sure;
+      this.before = waits;
       this.typed = true;
     } else {
       if (this.all.length === 0) {

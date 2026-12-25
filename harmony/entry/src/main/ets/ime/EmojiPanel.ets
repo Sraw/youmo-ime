@@ -181,7 +181,7 @@ export class EmojiState {
 
   pick(text: string): void {
     this.held = [];
-    if (!Typing.inPassword()) {
+    if (Typing.keepsRecent()) {
       this.store()?.use(text, Typing.habits());
     }
     Typing.text(text);

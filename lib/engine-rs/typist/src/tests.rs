@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+use youmo_board::toolbar::Button;
 use youmo_engine::PinyinData;
 use youmo_engine::data::Level;
 use youmo_engine::pinyin::{Fuzzy, ZhuyinKeys};
@@ -903,6 +904,37 @@ fn english_types_its_own_marks_and_words_and_itself_where_it_may_not_suggest() {
     as_is(&mut t);
     t.set_options("HIGH", &[]).unwrap();
     assert_eq!(typed(&mut t, "th").preedit, "th");
+}
+
+// @Uat("TM-04", "TM-05", "TM-12")
+#[test]
+fn a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned() {
+    let mut t = Typist::open(&full_pack("terminal", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::PINYIN, true).unwrap();
+    let comma = |t: &mut Typist| t.key(Key::Char(','), true).unwrap().commit;
+    let shown = |t: &Typist| t.bar_toggles().unwrap().into_iter().find(|b| b.0 == Button::Punctuation).unwrap().1;
+    assert_eq!(comma(&mut t), "，");
+    t.set_terminal(true).unwrap();
+    assert!(!shown(&t) && t.punctuation_keys().is_empty(), "before a key");
+    assert_eq!(comma(&mut t), ",");
+    t.flip(Button::Punctuation).unwrap();
+    assert_eq!(comma(&mut t), "，");
+    t.flip(Button::Punctuation).unwrap();
+    t.set_terminal(false).unwrap();
+    assert!(shown(&t));
+    assert_eq!(comma(&mut t), "，", "every other field's stays");
+    t.set_terminal(true).unwrap();
+    assert_eq!(comma(&mut t), ",");
+    t.set_method(im::ENGLISH, true).unwrap();
+    assert_eq!(t.key(Key::Char('l'), true).unwrap().commit, "l");
+
+    // a caller that says it learns learns nothing there, and as before past it
+    let mut t = Typist::open(&pack("terminal-words"), Some(&scratch("terminal-words-user")), ZONE, NOW).unwrap();
+    for (terminal, learned) in [(true, 0), (false, 1)] {
+        t.set_terminal(terminal).unwrap();
+        make_a_word(&mut t);
+        assert_eq!(t.learned_words().unwrap().len(), learned, "terminal: {terminal}");
+    }
 }
 
 #[test]

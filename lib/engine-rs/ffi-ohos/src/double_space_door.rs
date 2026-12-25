@@ -4,7 +4,7 @@ use napi_derive_ohos::napi;
 use youmo_board::double_space::{self, DoubleSpace};
 
 /// Whether a space tapped [since_last_ms] after the last one (negative: none, or another key between) is a pair's second;
-/// [raw_keys] a field whose keys type themselves (HarmonyOS tells of no terminal's; its plain fields are the nearest),
+/// [raw_keys] a field whose keys type themselves (a terminal's, a number's or a code's),
 /// [address] a URL's or a mail's field.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn double_space_twice(since_last_ms: i64, english: bool, raw_keys: bool, address: bool) -> bool {

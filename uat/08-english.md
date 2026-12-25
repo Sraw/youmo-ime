@@ -250,3 +250,11 @@
 - **预期**：上屏 H。
 - **JVM**：`EnglishCapsUatTest.backFromAPanelASentenceStillStartsWithACapital`；设备上不跑。
 - **鸿蒙**：harness `MethodsHarness/backFromAPanelASentenceStillStartsWithACapital`。
+
+### EN-62 [P1] 数字、电话、验证码框里打英文也提示单词
+- **前提**：开着单词提示。
+- **操作**：点数字框，返回字母键盘，切到英文，点 h e l，点空格；电话框、验证码框、密码框各来一遍。
+- **预期**：前三种框里候选有 hello，空格后是 `hel `；密码框里没有候选，字母直接上屏。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`；设备上不跑。
+- **iOS**：`FieldTests.testOnlyAPasswordAUrlOrAnEmailIsCode`（电话框、密码框由系统换成它自己的键盘）。
+- **鸿蒙**：harness `CommonHarness/englishIsOfferedInANumberFieldAndGoesInAsItIsInAPassword`。

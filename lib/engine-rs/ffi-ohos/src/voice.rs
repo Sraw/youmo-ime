@@ -14,7 +14,7 @@ use youmo_typist::voice::VoiceWords;
 use youmo_voice::choice::Language;
 use youmo_voice::fun::config::FunConfig;
 use youmo_voice::fun::talk::{FunCall, FunNotice, FunResult};
-use youmo_voice::fun::timing::CalibrationState;
+use youmo_voice::fun::timing::{CalibrationState, MODERATE, Tier, heat_tier};
 use youmo_voice::jtext::Text;
 use youmo_voice::polish::{Labels, Tagger, VoicePolishTags, VoicePolishVocab};
 use youmo_voice::run::{
@@ -193,6 +193,15 @@ impl Holding {
             HoldSaid::Press(Press::InputEnded)
         }
     }
+}
+
+/// Android's rule ([heat_tier]) for HarmonyOS's thermal.ThermalLevel and power.DevicePowerMode, each below 0 unknown: its
+/// HOT, where an app is to lower what is not critical, is Android's MODERATE. No forecast is told there.
+pub fn phone_tier(level: i32, power_mode: i32) -> Tier {
+    const HOT: i32 = 3;
+    // MODE_POWER_SAVE, MODE_EXTREME_POWER_SAVE, MODE_CUSTOM_POWER_SAVE
+    let saves = matches!(power_mode, 601 | 603 | 650);
+    heat_tier(if level >= HOT { MODERATE } else { 0 }, None, saves)
 }
 
 /// Models dropped off the keyboard's thread: onnxruntime's and Fun-ASR's teardown takes a while.
@@ -1603,6 +1612,11 @@ impl Voice {
     /// The microphone could not be opened or read.
     pub fn failed(&self, why: Failure) {
         self.send(In::Event(VoiceEvent::Failed(why)));
+    }
+
+    /// The phone as it is now ([phone_tier]): the enhanced voice hears part by part while it is hot, or saves power.
+    pub fn heat(&self, level: i32, power_mode: i32) {
+        self.send(In::Event(VoiceEvent::Heat(phone_tier(level, power_mode))));
     }
 
     pub fn field(&self, same_field: bool, password: bool, owns_composing: bool) {
@@ -3029,6 +3043,37 @@ mod tests {
             till_shelved(&v);
         }
         assert_eq!(1, loader.loads.load(Ordering::SeqCst));
+    }
+
+    // @Uat("VO-62")
+    #[test]
+    fn a_hot_phone_hears_the_enhanced_voice_part_by_part() {
+        for (level, mode, hot) in [
+            (-1, -1, false),
+            (0, 600, false),
+            (2, 602, false),
+            (3, 600, true),
+            (7, 600, true),
+            (1, 601, true),
+            (1, 603, true),
+            (1, 650, true),
+        ] {
+            assert_eq!(phone_tier(level, mode) == Tier::PartByPart, hot, "{level} {mode}");
+        }
+        // half a second of speech and no pause: a cool phone has heard some of it, a hot one waits for its part's end
+        for (level, ticks) in [(1, true), (3, false)] {
+            let loader = Arc::new(FakeLoader::default());
+            let mut v = voice(loader.clone());
+            v.begin(start(Engine::Fun)).unwrap();
+            v.heat(level, 600);
+            for _ in 0..60 {
+                v.pcm(&tone(true));
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert_eq!(loader.fun_calls.load(Ordering::SeqCst) > 0, ticks, "{level}");
+            v.press(Press::Mic);
+            assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)), "{level}");
+        }
     }
 
     // a whole block's call of nothing, its part's end first or not

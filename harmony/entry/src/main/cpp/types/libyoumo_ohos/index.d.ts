@@ -874,6 +874,8 @@ export class Engine {
   setOffset(offsetMs: number): void;
   /** Off in a password's, a URL's or an email's field: English's keys type themselves there, the rest as anywhere. */
   setWordHints(on: boolean): void;
+  /** The field is a terminal's (fieldIsTerminal): marks half width till turned there, nothing learned, English as it is. */
+  setTerminal(on: boolean): void;
   /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
    *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
    *  Android's default, and one whose key or value the schema does not have (logged). */
@@ -2848,10 +2850,13 @@ export function doubleSpaceText(choice: string, chineseMarks: boolean): string;
 /** 回车键直接发送 in a field whose Return is a new line: the action Return runs instead (EnterKeyType), none to leave it. */
 export function returnSends(pattern: number, app: string, placeholder: string): number | null;
 
+/** Whether a field is a terminal's own, told by its app. */
+export function fieldIsTerminal(pattern: number, app: string, placeholder: string): boolean;
+
 /** Long-press Return's 换行 and the clipboard's ⏎ in a field of pattern whose Return is a new line, or sends: 'key'
  *  Return's key, 'text' '\n' typed (a chat's 发送 never run), each after what is typed is committed; 'return' Return's
- *  own (search, done, go, a field of code). */
-export function newlineBy(pattern: number, returnIsNewline: boolean, sends: boolean): string;
+ *  own (search, done, go, a field of code), a terminal's too. */
+export function newlineBy(pattern: number, returnIsNewline: boolean, sends: boolean, terminal: boolean): string;
 
 /** The action a function key's long press runs (unicode, quickphrase, ime-picker…), as every keyboard's on Android;
  *  '' for a key of none. */
@@ -3798,8 +3803,8 @@ export function voiceSpeedStop(): void;
 export function voiceFieldLeft(partly: boolean): string;
 
 /** A text turnedAway put aside, as a field starts: 'yes', 'no', or 'aside' still; same: the one it was thrown at, now: its
- *  text before the cursor. */
-export function asideNow(text: string, now: string | null, same: boolean): string;
+ *  text before the cursor, typed: what went in since. */
+export function asideNow(text: string, now: string | null, same: boolean, typed: string): string;
 
 /** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
 export function voiceRestOf(text: string, shown: string): string;
@@ -3996,6 +4001,8 @@ export class Voice {
   noMicrophone(): void;
   /** away, left or gone. */
   taken(how: string): void;
+  /** The phone's ThermalLevel and DevicePowerMode now, below 0 unknown. */
+  heat(level: number, powerMode: number): void;
   field(sameField: boolean, password: boolean, ownsComposing: boolean): void;
   cancel(): void;
   talking(): boolean;

@@ -54,13 +54,16 @@ pub enum Away {
 }
 
 /// [text] put aside, as a field starts: [same] the one it was thrown at, [now] its text before the cursor.
-pub fn aside_now(text: &str, now: Option<&str>, same: bool) -> Away {
-    match now {
-        _ if !same => Away::Yes,
-        None => Away::Aside,
-        Some(now) if units(now).ends_with(last(&units(text))) => Away::No,
-        Some(_) => Away::Yes,
-    }
+pub fn aside_now(text: &str, now: Option<&str>, same: bool, typed: &str) -> Away {
+    let Some(now) = now.filter(|_| same) else { return if same { Away::Aside } else { Away::Yes } };
+    let (now, typed, text) = (units(now), units(typed), units(text));
+    let text = last(&text);
+    let has = match now.strip_suffix(&typed[..]) {
+        Some(before) => before.ends_with(text),
+        // more was done than typing: wherever it is, the user sees it
+        None => now.windows(text.len().max(1)).any(|w| w == text),
+    };
+    if has { Away::No } else { Away::Yes }
 }
 
 fn last(text: &[u16]) -> &[u16] {
@@ -612,7 +615,24 @@ mod tests {
             (Some("说：今天"), true, Away::No),
             (Some("说："), true, Away::Yes),
         ] {
-            assert_eq!(aside_now("今天", now, same), away, "{now:?} {same}");
+            assert_eq!(aside_now("今天", now, same, ""), away, "{now:?} {same}");
+        }
+    }
+
+    // @Uat("VO-170")
+    #[test]
+    fn what_was_typed_after_it_does_not_hide_whether_the_field_has_it() {
+        for (now, typed, away) in [
+            ("说：今天很好", "很好", Away::No),
+            ("说：很好", "很好", Away::Yes),
+            // said before too: not the one put aside
+            ("今天，很好", "，很好", Away::No),
+            ("今天说：很好", "很好", Away::Yes),
+            // a letter of it deleted since, or the cursor moved
+            ("说：今天很", "很好", Away::No),
+            ("说：很", "很好", Away::Yes),
+        ] {
+            assert_eq!(aside_now("今天", Some(now), true, typed), away, "{now} {typed}");
         }
     }
 

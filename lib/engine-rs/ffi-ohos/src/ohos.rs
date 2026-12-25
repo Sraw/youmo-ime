@@ -574,6 +574,12 @@ impl Engine {
         self.typist.set_word_hints(on);
     }
 
+    /// [Typist::set_terminal].
+    #[napi(catch_unwind)]
+    pub fn set_terminal(&mut self, on: bool) -> Result<()> {
+        self.typist.set_terminal(on).map_err(failed)
+    }
+
     /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run where `ModelLevel` is `Auto`) and [options] by the
     /// settings schema's keys (`Fuzzy/Z_ZH`, `ShuangpinProfile`, `Wubi/Hint`, `EnglishSuggest`, …), a flag `True` or
     /// `False`; every other setting Android's default. Throws on a key or a value the schema does not have.
@@ -1118,10 +1124,11 @@ fn away(away: editing::Away) -> String {
     .into()
 }
 
-/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text.
+/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text,
+/// [typed] what went in since.
 #[napi(catch_unwind)]
-pub fn aside_now(text: String, now: Option<Utf16String>, same: bool) -> String {
-    away(editing::aside_now(&text, lossy(now).as_deref(), same))
+pub fn aside_now(text: String, now: Option<Utf16String>, same: bool, typed: String) -> String {
+    away(editing::aside_now(&text, lossy(now).as_deref(), same, &typed))
 }
 
 #[napi]

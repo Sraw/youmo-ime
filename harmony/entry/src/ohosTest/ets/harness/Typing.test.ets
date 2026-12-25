@@ -4,6 +4,7 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { Piece } from '../../../main/ets/ime/VoiceLost';
+import { VoiceHeat } from '../../../main/ets/ime/VoiceHeat';
 import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
@@ -374,7 +375,7 @@ export default function typingHarnessTest() {
           h.close();
         }
         const offer = '刚才没上屏的：起去公园吧。';
-        expect(said.join(' / ')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, 'held up||',
+        expect(said.join(' / ')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, `held up||${offer}`,
           `refuses|刚才没上屏的：${whole}|刚才没上屏的：${whole}`].join(' / '));
       }));
     // @Uat("VO-121")
@@ -436,7 +437,7 @@ export default function typingHarnessTest() {
           }),
           // taken, and a key typed after it
           await held((_h: KeyboardHarness, _field: FakeField, has: (now: string) => void) => has(`${text}a`)),
-          // started again still held up, and it stays shown: let go of
+          // started again still held up, and then seen without it
           await held((h: KeyboardHarness, field: FakeField, has: (now: string) => void) => {
             h.hide();
             h.clock.advance(2000);
@@ -464,7 +465,77 @@ export default function typingHarnessTest() {
             h.switchField(new FakeField());
           })
         ];
-        expect(rows.join(' / ')).assertEqual(' /  /  / 刚才没上屏的：再见 /  / 刚才没上屏的：你好');
+        expect(rows.join(' / ')).assertEqual(' /  / 刚才没上屏的：你好 / 刚才没上屏的：再见 /  / 刚才没上屏的：你好');
+      }));
+    // @Uat("VO-170")
+    it('whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt', 0,
+      async () => harnessCase('TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt', async () => {
+        const said: string[] = [];
+        // neither ever, before what was typed, or late, once read without it
+        for (const taken of ['no', 'yes', 'late']) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voiceCommit('你好');
+          Typing.voiceEnded();
+          Typing.offerAtNext('你好');
+          h.switchField(field);
+          // the app takes calls again, what was typed goes in, and only then can it be read
+          field.inserts = 'made';
+          if (taken === 'yes') {
+            field.insertTextSync('你好');
+          }
+          Typing.text('很远');
+          h.clock.advance(1100);
+          field.readable = true;
+          h.clock.advance(1000);
+          const early = Typing.shown.said;
+          if (taken === 'late') {
+            field.text = '你好很远';
+            field.start = field.end = field.text.length;
+          }
+          h.clock.advance(1000);
+          said.push(`${field.text}|${early}|${Typing.shown.said}`);
+          h.close();
+        }
+        expect(said.join(' / ')).assertEqual('很远||刚才没上屏的：你好 / 你好很远|| / 你好很远||');
+      }));
+    // @Uat("VO-62")
+    it('thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds', 0,
+      async () => harnessCase('TypingHarness/thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        let level = 1;
+        let mode = 600;
+        let changed: () => void = () => {};
+        let stopped = 0;
+        const told: string[] = [];
+        const heat = new VoiceHeat({
+          heat: () => level,
+          powerMode: () => mode,
+          listen: (c: () => void) => {
+            changed = c;
+          },
+          stop: () => {
+            stopped++;
+          }
+        });
+        heat.watch((l: number, m: number) => {
+          told.push(`${l} ${m}`);
+        });
+        level = 3;
+        changed();
+        mode = 601;
+        h.clock.advance(10000);
+        heat.close();
+        heat.close();
+        changed();
+        h.clock.advance(30000);
+        h.close();
+        expect(told.join()).assertEqual('1 600,3 600,3 601');
+        expect(stopped).assertEqual(1);
       }));
     // @Uat("VO-82")
     it('aTalkShowsNothingOverWhatIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsNothingOverWhatIsSelected',
