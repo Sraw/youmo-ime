@@ -15,7 +15,7 @@ mkdir -p "$work" "$out"
 [ -d "$work/en10000" ] || "$EVAL" audit-2a "$PACK" "$work" "seed:$here/../ime-eval/data"
 probes=("$@")
 [ $# -gt 0 ] || probes=(undo run latin open-HIGH open-MEDIUM open-LOW grouped stroke table table-keys state unicode voice
-  glide-HIGH glide-MEDIUM glide-LOW phrases small english filter snapshot whose)
+  glide-HIGH glide-MEDIUM glide-LOW phrases small english filter snapshot rubbing whose)
 for round in 1 2; do
   for p in "${probes[@]}"; do
     level=()

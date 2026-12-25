@@ -1090,6 +1090,28 @@ fn snapshot(b: &mut Bench) -> Result<()> {
     Ok(())
 }
 
+/// Backspace held in a text of [long] words: each one by itself, the key and the text told apart.
+fn rubbing(b: &mut Bench) -> Result<()> {
+    let words = b.words(200)?;
+    let level = b.level.clone();
+    for long in [0usize, 40, 160] {
+        for round in 0..b.rounds.div_ceil(10) {
+            let mut t = b.typist("rec5k", &[("Prediction", "False")]);
+            warm(&t);
+            let mut doc = Doc::new(&mut t);
+            words.iter().skip(round).take(long).for_each(|w| doc.0.push_str(&w.0));
+            doc.told(&mut t);
+            words.iter().skip(round).take(16).for_each(|w| _ = doc.word(&mut t, w));
+            for i in 0..20 {
+                b.sheet.of(format!("{level} after {long} words: backspace {i}, the key"), || said(t.key(Key::Backspace, true)));
+                doc.0.pop();
+                b.sheet.of(format!("{level} after {long} words: backspace {i}, the text told"), || doc.told(&mut t));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Whose a key's allocations are: the share of each function
 /// named, inlined or not. Slow: every allocation's stack is read.
 fn whose(b: &mut Bench) -> Result<()> {
@@ -1132,7 +1154,7 @@ fn whose(b: &mut Bench) -> Result<()> {
     Ok(())
 }
 
-const PROBES: &str = "undo run latin open grouped stroke table table-keys state unicode voice glide phrases small english filter snapshot whose";
+const PROBES: &str = "undo run latin open grouped stroke table table-keys state unicode voice glide phrases small english filter snapshot rubbing whose";
 
 /// `audit-2a <text pack's directory> <work dir> <probe>[,<probe>...]`: `seed:<sets dir>` first, once.
 pub fn command(operands: &[String], o: &Options) -> Result<i32> {
@@ -1180,6 +1202,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
             "english" => english(&mut b)?,
             "filter" => filter(&mut b)?,
             "snapshot" => snapshot(&mut b)?,
+            "rubbing" => rubbing(&mut b)?,
             "whose" => whose(&mut b)?,
             _ => return usage(format!("audit-2a: one of {PROBES}, not {probe}")),
         }
