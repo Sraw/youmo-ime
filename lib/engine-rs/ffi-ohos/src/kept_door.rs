@@ -444,10 +444,10 @@ impl Clips {
         told(self.0.get(id))
     }
 
-    /// False for one not kept: blank, too long or no room for any.
+    /// Its id, the first of 最近; none for one not kept: blank, too long or no room for any.
     #[napi(catch_unwind)]
-    pub fn add(&self, text: String, now: i64, limit: i32) -> Result<bool> {
-        told(self.0.add(text, now, limit))
+    pub fn add(&self, text: String, now: i64, limit: i32) -> Result<Option<i64>> {
+        told(self.0.take(text, now, limit))
     }
 
     #[napi(catch_unwind)]

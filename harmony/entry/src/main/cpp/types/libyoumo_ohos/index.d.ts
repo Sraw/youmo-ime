@@ -2335,8 +2335,8 @@ export class Clips {
   /** The kinds of a page's clips, told on libuv's thread. */
   kindsLater(favorites: boolean): Promise<ClipKinds>;
   get(id: number): Clip | null;
-  /** False for one not kept: blank, too long or no room for any. */
-  add(text: string, now: number, limit: number): boolean;
+  /** Its id, the first of 最近; null for one not kept: blank, too long or no room for any. */
+  add(text: string, now: number, limit: number): number | null;
   trim(limit: number): number;
   /** 'added', 'already' or 'gone'. */
   favorite(id: number, now: number): string;
