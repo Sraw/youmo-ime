@@ -5,7 +5,6 @@ use super::grouped::Packed;
 use super::rules::{PhraseRules, code_point_count};
 use crate::data::{CodeTable, DataError};
 use std::cell::OnceCell;
-use std::collections::HashMap;
 use std::ops::Range;
 
 /// A set of UTF-16 units.
@@ -32,9 +31,20 @@ impl CharSet {
     }
 }
 
+// each character's entry of its longest code, the first of equals, by the character: places, as the table has the codes
+#[derive(Default)]
 struct Reverse {
-    codes: HashMap<Vec<u16>, Vec<u16>>,
-    construct: HashMap<Vec<u16>, Vec<u16>>,
+    codes: Vec<(u32, u32)>,
+    construct: Vec<(u32, u32)>,
+}
+
+// [text]'s one character, a lone surrogate too; None for none or more
+fn one_char(text: &[u16]) -> Option<u32> {
+    match *text {
+        [c] => Some(u32::from(c)),
+        [_, _] if code_point_count(text) == 1 => char::decode_utf16(text.iter().copied()).next()?.ok().map(u32::from),
+        _ => None,
+    }
 }
 
 fn utf16(s: &str) -> Vec<u16> {
@@ -103,29 +113,32 @@ impl<'a> TableDictionary<'a> {
 
     fn reverse(&self) -> &Reverse {
         self.reverse.get_or_init(|| {
-            let mut codes = HashMap::new();
-            let mut construct = HashMap::new();
+            let mut r = Reverse::default();
             let t = &self.table;
             for i in 0..t.size() {
+                // most entries are words: their texts are not made
+                let n = t.text_length(i);
                 // an empty code (a malformed table) has no first key: reading one would read the next entry's
-                if t.code_length(i) == 0 {
+                if !(1..=2).contains(&n) || t.code_length(i) == 0 {
                     continue;
                 }
                 let first = t.code_key(i, 0);
-                let (map, from) = if Some(first) == self.construct {
-                    (&mut construct, 1)
+                let to = if Some(first) == self.construct {
+                    &mut r.construct
                 } else if self.keys.contains(first) && !self.ignored.contains(first) {
-                    (&mut codes, 0)
+                    &mut r.codes
                 } else {
                     continue;
                 };
-                let text = t.text(i);
-                let longer = map.get(&text).is_none_or(|known: &Vec<u16>| known.len() < t.code_length(i) - from);
-                if longer && code_point_count(&text) == 1 {
-                    map.insert(text, t.code(i)[from..].to_vec());
-                }
+                let text = [t.text_char(i, 0), if n == 2 { t.text_char(i, 1) } else { 0 }];
+                to.extend(one_char(&text[..n]).map(|c| (c, i as u32)));
             }
-            Reverse { codes, construct }
+            for list in [&mut r.codes, &mut r.construct] {
+                list.sort_unstable_by_key(|&(c, i)| (c, std::cmp::Reverse(t.code_length(i as usize)), i));
+                list.dedup_by_key(|&mut (c, _)| c);
+                list.shrink_to_fit();
+            }
+            r
         })
     }
 
@@ -268,14 +281,25 @@ impl<'a> TableDictionary<'a> {
         self.table.exact_range(code).find(|&i| self.table.text_is(i, text))
     }
 
+    // [text]'s entry in [list], if one character
+    fn entry_of(list: &[(u32, u32)], text: &[u16]) -> Option<usize> {
+        let c = one_char(text)?;
+        list.binary_search_by_key(&c, |&(c, _)| c).ok().map(|at| list[at].1 as usize)
+    }
+
     /// `codeOf`: a character's longest code, or a word's by the 组词规则.
     pub fn code_of(&self, text: &[u16]) -> Option<Vec<u16>> {
-        self.reverse().codes.get(text).cloned().or_else(|| self.encode(text))
+        Self::entry_of(&self.reverse().codes, text).map(|i| self.code(i)).or_else(|| self.encode(text))
     }
 
     fn char_code(&self, char: &[u16]) -> Option<Vec<u16>> {
         let r = self.reverse();
-        if self.construct.is_some() { r.construct.get(char).cloned() } else { r.codes.get(char).cloned() }
+        if self.construct.is_some() {
+            // past the marker
+            Self::entry_of(&r.construct, char).map(|i| self.code(i).split_off(1))
+        } else {
+            Self::entry_of(&r.codes, char).map(|i| self.code(i))
+        }
     }
 
     /// `encode`: [text]'s code by the 组词规则.
@@ -287,7 +311,68 @@ impl<'a> TableDictionary<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::data::code_table::tests::{table, utf16};
+    use crate::data::code_table::tests::{table, table_of_units, utf16};
+    use std::collections::HashMap;
+
+    type Codes = HashMap<Vec<u16>, Vec<u16>>;
+
+    // each character's code by every entry's text, made one by one: by the 构词 marker, else by the keys
+    fn codes_by_map(d: &TableDictionary) -> (Codes, Codes) {
+        let (mut codes, mut construct) = (Codes::new(), Codes::new());
+        for i in (0..d.size()).filter(|&i| d.code_length(i) > 0) {
+            let first = d.code_key(i, 0);
+            let (map, from) = if Some(first) == d.construct {
+                (&mut construct, 1)
+            } else if d.keys.contains(first) && !d.ignored.contains(first) {
+                (&mut codes, 0)
+            } else {
+                continue;
+            };
+            let (text, code) = (d.text(i), d.code(i)[from..].to_vec());
+            if code_point_count(&text) == 1 && map.get(&text).is_none_or(|known: &Vec<u16>| known.len() < code.len()) {
+                map.insert(text, code);
+            }
+        }
+        (codes, construct)
+    }
+
+    #[test]
+    fn a_characters_code_is_its_longest_the_first_of_equals() {
+        let texts: [&[u16]; 9] = [
+            &[0x4e00],
+            &[0x4e01],
+            &[0x4e00, 0x4e01],
+            &[0xd840, 0xdc00],
+            &[0xd840, 0xdc01],
+            &[0xd840],
+            &[0xdc00, 0xd840],
+            &[],
+            &[0x4e02, 0x4e01, 0x4e00],
+        ];
+        let mut seed = 7u32;
+        let mut next = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 16) % n
+        };
+        for round in 0..300 {
+            let marker = if round % 2 == 0 { "header.构词=&\n" } else { "" };
+            let meta = format!("header.键码=abc\nheader.规避字符=c\n{marker}header.码长=4\n");
+            let entries: Vec<(Vec<u16>, Vec<u16>)> = (0..next(60))
+                .map(|_| {
+                    let code: String = (0..next(5)).map(|_| ['a', 'b', 'c', '&', 'x'][next(5) as usize]).collect();
+                    (utf16(&code), texts[next(9) as usize].to_vec())
+                })
+                .collect();
+            let bytes = table_of_units(&meta, entries.clone());
+            let d = TableDictionary::new(CodeTable::owning(bytes, false).expect("the table")).expect("its dictionary");
+            let (codes, construct) = codes_by_map(&d);
+            for t in texts {
+                assert_eq!(d.code_of(t), codes.get(t).cloned().or_else(|| d.encode(t)), "{t:x?} of {entries:?}");
+                let of = if d.construct.is_some() { &construct } else { &codes };
+                assert_eq!(d.char_code(t), of.get(t).cloned(), "{t:x?} of {entries:?}");
+            }
+        }
+    }
 
     #[test]
     fn an_empty_code_neither_panics_nor_borrows_the_next_entrys_key() {
