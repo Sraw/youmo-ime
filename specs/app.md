@@ -199,9 +199,15 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
 What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
 field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
 field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
-A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+A restart is the same field only where `FieldRestart` can tell (of a web page's or a Compose screen's, the cursor where it was
+reported; with ink half drawn also the text before it, read off the main thread as the character's first stroke began,
+`InkField`: not known, or not there yet, the ink stays; a page that rewrites its text during the character loses it); in doubt it is offered. HarmonyOS writes before its field
 goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
 start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
+
+How long one stays is `NoticeState::show`'s on every platform: 1 s said, 3 s with a button, 2 s for a failure the engine reports,
+which typing does not put away (the iPhone's, which covers the code, goes as a code is typed). The iPhone asks `notice_ms` (`Notices.swift`); what is said once and is long to read names
+its own time (`lasts`), and VoiceOver has 30 s. `OrderNoticeHarnessTests` holds the times.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
@@ -437,6 +443,19 @@ its rows laid out by the keyboard's own popup over the key on the ordinary uprig
 store that pops up so, so a swap or a step moves the two alone; letters and digits (the row under the finger) and symbols do not
 change places. `columns`, then `place` with the key width the engine gives, before the items are read: an addition settles there and
 may reorder them. A scroll list keeps its own order in a column (`ListEditing::Scroll`). The symbol picker's cells keep a built-in long press, outside the model.
+What the page says besides the keys is the same on the three platforms. A tab of 乱序17's own keys stands while 双拼 is on with
+that scheme, 笔画's while it is added, then one of each user layout typed on: their keys are named apart from the 26 and the
+nine keys', which are edited on tabs of their own (iPhone: ffi-ios `own_boards`, `layouts_typed_on`, given to `SwipeEditor`). A
+swipe up or down that a key has no room for is told, under the keys and in the key's dialog: every keyboard the input methods
+show is built upright and turned as the keyboard builds it, off the main thread, and the scene's `MarkFate`s are read
+(`SwipeFates` on Android; HarmonyOS's `KeySwipes.ets`; iPhone's `SwipeFates.swift` with `ThemeDrawing.fates`, the rule in
+youmo-board's `swipe_fates`). Told of are the ways the user set alone (`SwipeSlots::is_set`; else a table's
+roots would have a line for every key), none that is off or placed 无, and nothing where a scene was not made. What goes into
+the keyboard's env (roots, compact, key style, places, 单手's side) has to go into the page's too, or the page says another thing than the
+keys show. 使用变量's help, 插入变量, 现在打出 and what is not filled in, is one part under any field (`TextVariableHelp`, Kotlin and
+Swift): the table and the mistakes are the engine's `TextVariables`, only the words for each variable are the platform's, in
+the table's order.
+
 The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followKeyboardEditsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
 (060-swipe-slots; `SwipeSlots` in ime-core, `KeyDef.shortcut` naming the key, `fn/<name>` a function
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
@@ -766,10 +785,20 @@ fcitx's label for number; a screen reader reads the candidate without the theme'
 text's content description). `:first` is the one space commits (`HostEvent.Candidates.lead`): in the bar
 the list's first while typing (scrolled, still it, out of sight), the space pick with 空格上屏联想词 (drawn only after `HostEvent.Candidates.leadIn`, the 0.3 s a space is still a space:
 `HorizontalCandidateComponent` posts it), none on plain predictions; in the hardware keyboard's window the cursor's (`HostEvent.Paged.cursorIndex`, already
-drawn `:selected`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
+drawn `:selected`, with its own `leadIn`; the iPhone's bar, which is paged too, goes by the two: `KeyReply.lead` and `lead_in`, `CandidateBar.light`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
 while the bar shows it. `gap` is the horizontal bar's alone; `padding` the bar's
 alone (the expanded grid and the hardware keyboard's window keep their own); the
 hardware keyboard's window has no pressed colour.
+
+The iPhone's bar (`CandidateBar.swift`) is two rows, the code over the words, and its words scroll within a page, so a word past the edge
+is dragged to rather than left to ⌄. What a word takes is still the board crate's rule: cut by `bar_word_room` and `bar_cut_at` (the first and
+the one space commits whole, drawn smaller where the bar is narrower), English's three places by `bar_english_widths` (`bar_layout::Fit`),
+each through `ffi-ios` `sizes_door`. They are worked out for the room the row will have (`wordsRoom`), and once more only if it is laid
+out at another (`wordsLaidOut`), so a key measures each word once. The code row is a scroll view that `code_row::scroll_for`
+keeps the cursor in sight of when the code is told; a drag stays till the next. Rule, `CandidateBar`, `CandidateFace` (what is cut and
+drawn smaller) and `BarUatHarnessTests` change together. The expanded page draws a table's hint beside its word (`CandidateRead.hint`)
+and counts it in the word's columns.
+
 One BarLook is worked out for a bar and handed to its holders (`HorizontalCandidateViewAdapter.bar`,
 `PagingCandidateViewAdapter.bar`, `PagedCandidatesUi`). `CandidateViewHolder` draws a holder bound at another index again where its
 look or label differs (the first's own look, its number). The candidate's size is still 候选字号's
@@ -1443,8 +1472,9 @@ On iPhone a column is `SlotList`, a scroll view of buttons; `ColumnFingers`, a g
 its touches to the same `ScrollColumnTouch` (`ffi-ios/src/key_lists_door.rs`: `ColumnTouch`, and `column_menu` over
 `scroll_list_menu.rs`) and mutes the buttons' taps after a menu or a second finger, since UIKit gives each button its own.
 `SceneView.place(column:)` keeps the view of a column drawn again (a drag goes on), and `columnPlaces` its place past a
-visit to 123; `columnsToStart` is another field, the turn, a theme. The menu is `ColumnMenuView`, over the keys as a
-toolbar button's; a keyboard cannot open its app, so 编辑这一列… says the page. Tested by `ColumnListsHarnessTests`, whose
+visit to 123; `columnsToStart` is another field, the turn, a theme. The menu is `ColumnMenuView`, laid over the keys
+and the bar both (`KeyboardPanels.lay(overBar:)`), so a tap anywhere else only closes it, and any panel laid closes it;
+a keyboard cannot open its app, so 编辑这一列… says the page. Tested by `ColumnListsHarnessTests`, whose
 taps go through the recognizer's own entries (`KeyboardHarness.tap`); the recognizer beside UIKit's drag needs a finger.
 Where a column sits: another field shows every column from its start, the keyboards kept for later too
 (`KeyboardWindow.onStartInput` → `toStart`); the same field keeps it. the board's `field_track::FieldTrack` tells which, the last
@@ -2609,6 +2639,15 @@ zip and Android's own `.youmobackup` by the old rules as steps (`RestorePlan` in
 its settings and input methods by `PhoneSettings`. `RestoreAtStart` finishes a committed one before the settings are read;
 `Restores` undoes, gives up, and drops the undo when the clipboard or the learning is cleared.
 
+Android's start copies the 26 keys' settings to 乱序17's own keys and the nine keys' to 笔画's, once (`RenamedKeys`), where
+`key_lists` and `key_swipes` have no `#copied` mark; a phone from before those keys were named needs it. HarmonyOS and iPhone
+never had that phone, copy nothing at start, and 0.8.0 wrote no mark there. So youmo-backup's `data::settle_keys` goes by the
+platform the backup is from: another platform's is marked, uncopied, as it is restored and, for an Android of 0.8.0, as it is
+written (a text with no room left for the mark under `LONG_TEXT_MAX` is marked on Android alone, whose store has no
+limit); Android's without a mark is copied where it is restored on another platform, and left to Android's start on Android.
+A new pair of names in `KeyCopy` (youmo-board) needs nothing more there. Tests: `export/tests.rs`, `PortableRestoreTest`
+with a backup an iPhone simulator made.
+
 `PortableBackup.export` (备份全部) writes a `.youmobackup` alone, in `cache/export/` first (what a kill leaves there goes at
 the next start), then to the picked file. `PortableBackup.picked` lists every file 0.7.1's zip had but the clipboard, by its
 name there; youmo-backup puts those that are items of their own in the part every platform reads and the rest under
@@ -2734,7 +2773,11 @@ records (`Removal::imports`) and `import_again` appends them, those the batch ha
 another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
 undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
 longer offered after another edit.
-Tests: `base_dictionaries_tests.rs`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
+The 基础词库 page makes what is owed as it opens and, where nothing is by the files' names, sizes and times, looks at them whole
+(`Dictionaries::make`, off the main thread), so one damaged in place is made again; HarmonyOS's `BaseShelf.updateOwed` then says
+nothing of 正在更新, a start of the app or a restore does only what is owed. A picked file is read where it is, with seeks:
+the iPhone's picker gives one coordinated to be there whole, HarmonyOS's one of its file system, neither a pipe as an Android provider may. `-importBase` and `-holdImport <file>` (Debug) are the UI test's.
+Tests: `base_dictionaries_tests.rs`, `RestoresHarness/theBasesPageMakesADamagedFileAgain`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
 testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
 
 ## Permissions and privacy

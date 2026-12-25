@@ -106,6 +106,16 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
+    pub fn is_set(&self, slot_key: String, up: bool) -> bool {
+        self.0.is_set(&slot_key, up)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn would_set(&self, slot_key: String, up: SwipeSlotData, down: SwipeSlotData) -> Vec<bool> {
+        self.0.would_set(&slot_key, &up, &down)
+    }
+
+    #[napi(catch_unwind)]
     pub fn lists_newer(&self) -> bool {
         self.0.lists_newer()
     }

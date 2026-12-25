@@ -185,10 +185,37 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try WordText.commonWords.read(in: p.dir), "公司=幽默公司\n")
     }
 
+    /// The keys of 乱序17 and 笔画 are apart from the 26 and the nine keys' here: a backup says so to Android, which copies them.
+    // @Uat("ST-610")
+    func testABackupSaysThatNoKeysWereCopied() throws {
+        let p = try phone("keys")
+        p.settings.set("@2\nfull/h\tset\t*\t好\nt9/2\tset\t*\t啊", forKey: "key_lists")
+        p.settings.set("@1\tfirst-up\nfull/h.up\tcopy\nt9/2.up\tpaste", forKey: "key_swipes")
+        let file = home.appendingPathComponent("keys.youmobackup")
+        _ = try p.restores().export(to: file)
+        let to = try phone("keys again"), r = try to.restores()
+        let read = try r.inspect(file)
+        _ = try r.restore(read.id, from: read.preview.platform)
+        for key in ["key_lists", "key_swipes"] {
+            let text = try XCTUnwrap(to.settings.string(forKey: key))
+            for mark in ["luan17", "stroke", "stroke0"] { XCTAssertTrue(text.contains("#copied\t\(mark)\n"), "\(key): \(text)") }
+            XCTAssertTrue(text.contains("full/h") && text.contains("t9/2"), text)
+            XCTAssertFalse(text.contains("luan17/") || text.contains("stroke/"), text)
+        }
+        #if DEBUG
+        // the file Android's PortableRestoreTest restores: TEST_RUNNER_YOUMO_KEEP_BACKUP=<directory>
+        if let dir = ProcessInfo.processInfo.environment["YOUMO_KEEP_BACKUP"] {
+            try FileManager.default.copyItem(atPath: file.path, toPath: dir + "/keys.youmobackup")
+        }
+        #endif
+    }
+
     // @Uat("PR-143")
     func testWhatThisKeyboardDoesNotDoIsSaidAndKept() throws {
         let kept = [
-            "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
+            // marked, as Android's start leaves it
+            "key_swipes": "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\n"
+                + "full/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
             "scroll_lists": "@1\nnine\tt|，\tc|undo", "two_finger_gestures": "on;up=floating;down=panel;left=none;right=none",
             "pet_actions": "@1\ntap\tselect_all", "toolbar_buttons": "undo,redo,globe,theme,|,emoji,handwriting,voice,hide",
             "space_long_press_behavior": "Voice",

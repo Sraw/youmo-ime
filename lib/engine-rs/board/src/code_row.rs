@@ -16,6 +16,9 @@ pub fn tap_at(offset: usize, cursor: Option<usize>, aux: usize, preedit: &[u16])
     char::decode_utf16(before.iter().copied()).count()
 }
 
+/// The cursor's margin in the row scrolled to it.
+pub const REVEAL_DP: i32 = 32;
+
 /// None where `x` is in sight with `margin` already.
 pub fn scroll_for(x: i32, margin: i32, scroll: i32, seen: i32) -> Option<i32> {
     let to = if x - margin < scroll {

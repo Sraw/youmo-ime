@@ -867,6 +867,10 @@ impl<'d> Engines<'d> {
         }
     }
 
+    pub fn fonts_told(&self) {
+        self.parts.assets.fonts_told();
+    }
+
     /// 「用我的输入习惯」.
     pub fn use_habits(&self) -> bool {
         self.parts.learner.borrow().use_habits

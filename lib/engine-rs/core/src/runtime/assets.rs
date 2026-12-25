@@ -541,6 +541,12 @@ impl<'d> EngineAssets<'d> {
         all.into_iter().filter(|e| *shown.entry(e.clone()).or_insert_with(|| (self.emoji_shows)(e))).collect()
     }
 
+    /// What the phone's fonts draw is asked again.
+    pub fn fonts_told(&self) {
+        self.emoji_shown.borrow_mut().clear();
+        self.drawn.borrow_mut().clear();
+    }
+
     /// 符号候选: [word]'s symbols the phone can draw.
     pub fn symbols_of(&self, word: &str) -> Vec<String> {
         crate::phrase::Symbols::drawn(word, |c| self.shows(c))

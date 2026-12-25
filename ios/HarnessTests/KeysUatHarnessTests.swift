@@ -838,6 +838,7 @@ final class KeysUatHarnessTests: UatHarnessCase {
     }
 
     /// ⇧ held locks capitals, as a double tap; held again, off.
+    // @Uat("KB-522")
     func testShiftHeldLocksCapitals() throws {
         try launch(["-fieldCaps", "never"], methods: "keyboard-us", key: "key-q")
         app.buttons["key-shift"].press(forDuration: 0.6)
@@ -849,6 +850,7 @@ final class KeysUatHarnessTests: UatHarnessCase {
     }
 
     /// A user's layout: `commit:;` is that mark in Chinese too; a number pad's `pad=full` keys are there.
+    // @Uat("KB-523")
     func testAUsersLayoutsKeys() throws {
         try harness()
         func put(_ board: String, _ change: (String) -> String) throws {
@@ -867,6 +869,10 @@ final class KeysUatHarnessTests: UatHarnessCase {
         try launch(options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty,number_keyboard_layout=my-number")
         app.buttons["key-;"].tap()
         XCTAssertEqual(fieldText(), ";")
+        app.buttons["key-shift"].tap()
+        app.buttons["key-;"].tap()
+        XCTAssertEqual(fieldText(), ";;")
+        XCTAssertEqual(face("w")?.label, "w", "⇧ once is used up by it")
         app.buttons["key-numbers"].tap()
         XCTAssertTrue(h.controller.keys.scene?.keys.contains { $0.id == "padkey" } == true, app.debugDescription)
     }

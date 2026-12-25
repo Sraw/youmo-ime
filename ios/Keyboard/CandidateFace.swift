@@ -25,26 +25,45 @@ final class CandidateFace: UIButton {
         var labelColor: UIColor = .secondaryLabel
     }
 
-    private let words: CandidateWords
+    private var words: CandidateWords
     var look: Look { words.look }
+    private lazy var ownWidth = words.width
     private let blockLayer = CAShapeLayer(), pressLayer = CAShapeLayer()
     /// The fill goes on this far past the word, under the hint beside it.
     var reach: CGFloat = 0
 
-    /// [readings]: one a character, or none.
-    init(_ text: String, readings: [String], look: Look) {
-        words = CandidateWords(text, readings: readings, look: look)
+    /// [readings]: one a character, or none. [words] narrower than drawn are drawn smaller.
+    init(_ words: CandidateWords, said: String) {
+        self.words = words
         super.init(frame: .zero)
         backgroundColor = .clear
         contentMode = .redraw
-        accessibilityLabel = text
-        if look.fill != nil || look.pressed != nil {
-            blockLayer.fillColor = look.fill?.cgColor
-            pressLayer.fillColor = look.pressed?.cgColor
-            pressLayer.isHidden = true
-            layer.addSublayer(blockLayer)
-            layer.addSublayer(pressLayer)
-        }
+        accessibilityLabel = said
+        showBlock()
+    }
+
+    convenience init(_ text: String, readings: [String], look: Look) {
+        self.init(CandidateWords(text, readings: readings, look: look), said: text)
+    }
+
+    /// The same word as [look] has it.
+    func relook(_ look: Look) {
+        words = words.looking(look)
+        ownWidth = words.width
+        showBlock()
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+        setNeedsDisplay()
+    }
+
+    private func showBlock() {
+        [blockLayer, pressLayer].forEach { $0.removeFromSuperlayer() }
+        guard look.fill != nil || look.pressed != nil else { return }
+        blockLayer.fillColor = look.fill?.cgColor
+        pressLayer.fillColor = look.pressed?.cgColor
+        pressLayer.isHidden = true
+        layer.addSublayer(blockLayer)
+        layer.addSublayer(pressLayer)
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
@@ -59,7 +78,7 @@ final class CandidateFace: UIButton {
         }
     }
 
-    override var intrinsicContentSize: CGSize { CGSize(width: words.width, height: UIView.noIntrinsicMetric) }
+    override var intrinsicContentSize: CGSize { CGSize(width: ownWidth, height: UIView.noIntrinsicMetric) }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -73,7 +92,13 @@ final class CandidateFace: UIButton {
         CATransaction.commit()
     }
 
-    override func draw(_ rect: CGRect) { words.draw(in: bounds) }
+    override func draw(_ rect: CGRect) {
+        guard bounds.width < ownWidth - 0.5, let c = UIGraphicsGetCurrentContext() else { return words.draw(in: bounds) }
+        let fit = bounds.width / ownWidth
+        c.translateBy(x: 0, y: bounds.midY)
+        c.scaleBy(x: fit, y: fit)
+        words.draw(in: CGRect(x: 0, y: -bounds.height / 2, width: ownWidth, height: bounds.height))
+    }
 }
 
 /// A [CandidateFace]'s characters and readings, measured without a view.
@@ -92,6 +117,34 @@ struct CandidateWords {
         self.text = text
         self.readings = readings.count == text.count ? readings : []
         self.look = look
+    }
+
+    func looking(_ look: CandidateFace.Look) -> CandidateWords { CandidateWords(text, readings: readings, look: look) }
+
+    /// Of [width], its label.
+    var labelWidth: CGFloat { leadWidth }
+
+    /// The word alone, its readings counted, without its label and padding.
+    var wordWidth: CGFloat { width - leadWidth - sides }
+
+    /// Its first [units] (UTF-16) and "…".
+    func cut(_ units: Int) -> CandidateWords {
+        let kept = String(text.utf16.prefix(units)) ?? text
+        return CandidateWords(kept + "…", readings: readings.isEmpty ? [] : readings.prefix(kept.count) + [""], look: look)
+    }
+
+    /// The word's width up to each UTF-16 unit, a character's inner ones as its end.
+    var starts: [Double] {
+        var plain = look
+        (plain.label, plain.padding) = ("", [0, 0])
+        var out = [0.0]
+        var kept = ""
+        for (i, c) in text.enumerated() {
+            kept.append(c)
+            let w = CandidateWords(kept, readings: Array(readings.prefix(i + 1)), look: plain).width
+            out += Array(repeating: Double(w), count: c.utf16.count)
+        }
+        return out
     }
 
     private var font: UIFont { look.font ?? .systemFont(ofSize: look.size) }
@@ -145,7 +198,7 @@ struct CandidateWords {
         let f = font
         // pinyin's line over the characters is the bar's own; a hint's is in its height
         let line = look.reading == "Pinyin" ? (look.size * Self.readingLine).rounded() : 0
-        let baseline = line + (bounds.height - line - f.lineHeight) / 2 + f.ascender
+        let baseline = bounds.minY + line + (bounds.height - line - f.lineHeight) / 2 + f.ascender
         let plain: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: look.color]
         let charTop = baseline - f.ascender
         let from = look.padding[0] + leadWidth
@@ -155,14 +208,14 @@ struct CandidateWords {
         if over {
             // a hint as large as the room over the characters takes, its floor at least
             let hint = line == 0
-            let size = hint ? min(max(charTop / Self.readingLine, Self.hintFloor), look.size * Self.readingScale)
+            let size = hint ? min(max((charTop - bounds.minY) / Self.readingLine, Self.hintFloor), look.size * Self.readingScale)
                 : look.size * Self.readingScale
             let laid = pinyinLine(size)
             let left = from + max(0, (bounds.width - leadWidth - sides - laid.width) / 2)
             label(left)
             let p = UIFont.systemFont(ofSize: size)
             // in the line over the characters, or what room a hint has
-            let top = hint ? max(charTop - p.lineHeight, 0) : charTop - p.lineHeight
+            let top = hint ? max(charTop - p.lineHeight, bounds.minY) : charTop - p.lineHeight
             for (i, (char, reading)) in cells.enumerated() {
                 (char as NSString).draw(at: CGPoint(x: left + laid.chars[i], y: charTop), withAttributes: plain)
                 if let r = laid.readings[i] {
@@ -171,7 +224,8 @@ struct CandidateWords {
             }
             return
         }
-        var x = from
+        // in the middle of a place wider than it
+        var x = from + max(0, (bounds.width - width) / 2)
         label(x)
         for (char, reading) in cells {
             let w = (char as NSString).size(withAttributes: [.font: f]).width

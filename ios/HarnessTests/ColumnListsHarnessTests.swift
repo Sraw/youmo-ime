@@ -189,4 +189,63 @@ final class ColumnListsHarnessTests: HarnessCase {
         app.buttons["nine-side-0"].tap()
         XCTAssertEqual(fieldText(), "，")
     }
+
+    /// A tap on the bar closes the menu and does no more; so does a panel opened another way.
+    // @Uat("KB-117")
+    func testTheMenuGoesAtTheBarAndUnderAPanel() throws {
+        try launch(nine: true, options: Self.own)
+        app.buttons["nine-side-1"].press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["column-menu-edit"].exists)
+        let keys = h.controller.keys, root = try XCTUnwrap(keys.superview?.superview)
+        let bar = CGPoint(x: root.bounds.midX, y: root.convert(keys.bounds, from: keys).minY - 10)
+        let hit = root.hitTest(bar, with: nil) as? UIButton
+        XCTAssertEqual(hit?.accessibilityIdentifier, "menu-outside", "the bar's taps are the menu's")
+        hit?.sendActions(for: .touchUpInside)
+        h.settle()
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+        app.buttons["nine-side-1"].press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["column-menu-edit"].exists)
+        keys.gesture(.command("clipboard"))
+        h.settle()
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+        XCTAssertNil(try column().held)
+    }
+
+    /// A column kept has the colours of the look it is drawn in now.
+    // @Uat("KB-117")
+    func testAColumnKeptInAnotherLook() throws {
+        try launch(nine: true, options: Self.own)
+        step("column-light")
+        let light = try column(), was = light.pressed
+        step("column-dark")
+        XCTAssertTrue(try column() === light)
+        XCTAssertEqual(light.pressed, UIColor(argb: try XCTUnwrap(h.controller.keys.colors["keyPressHighlight"])))
+        XCTAssertNotEqual(light.pressed, was)
+        app.buttons["nine-side-2"].press(forDuration: 0.6)
+        let row = light.subviews.compactMap { $0 as? UIButton }.first { $0.tag == 2 }
+        XCTAssertEqual(row?.backgroundColor, light.pressed)
+    }
+
+    /// The lists changed in the app under a column not read again: the menu is of what is shown, and removes nothing else.
+    // @Uat("KB-117")
+    func testAMenuOverListsChangedInTheApp() throws {
+        try launch(nine: true, options: Self.own)
+        let now = "@1\nnine\tt|！\tt|～\tt|。"
+        Shared.settings?.set(now, forKey: "scroll_lists")
+        app.buttons["nine-side-1"].press(forDuration: 0.6)
+        XCTAssertEqual(app.buttons["column-menu-remove"].label, "删除「。」")
+        app.buttons["column-menu-remove"].tap()
+        XCTAssertEqual(stored, now)
+        XCTAssertEqual(labels(), ["！", "～", "。"], "read again")
+    }
+
+    /// Drawn again, a column with a command keeps the finger's press.
+    // @Uat("KB-117")
+    func testAPressOutlivesARedraw() throws {
+        try launch(nine: true, options: Self.own)
+        let row = try XCTUnwrap(try column().subviews.compactMap { $0 as? UIButton }.first { $0.tag == 1 })
+        row.isHighlighted = true
+        h.controller.keys.marksChanged()
+        XCTAssertTrue(row.isHighlighted)
+    }
 }

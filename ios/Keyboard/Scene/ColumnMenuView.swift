@@ -1,7 +1,7 @@
 import UIKit
 
-/// A held column item's menu over the keys, as Android's: it stays after the finger lifts, one of its lines tapped or a
-/// tap beside it closing it.
+/// A held column item's menu, as Android's: it stays after the finger lifts, one of its lines tapped or a tap beside it, on
+/// the keys or the bar, closing it and doing no more.
 final class ColumnMenuView: UIView {
     struct Line {
         var op: String
@@ -13,12 +13,14 @@ final class ColumnMenuView: UIView {
     private static let icons = ["front": "arrow.up.to.line", "edit": "pencil", "remove": "trash"]
     private let card = UIView()
     private let item: CGRect
+    private weak var keys: UIView?
     private let closed: () -> Void
     private let lines: UIStackView
 
-    /// [item]: the held one, which the card goes beside.
-    init(_ lines: [Line], item: CGRect, look: PanelLook, act: @escaping (String) -> Void, closed: @escaping () -> Void) {
+    /// [item]: the held one in [keys], which the card goes beside.
+    init(_ lines: [Line], item: CGRect, keys: UIView, look: PanelLook, act: @escaping (String) -> Void, closed: @escaping () -> Void) {
         self.item = item
+        self.keys = keys
         self.closed = closed
         self.lines = UIStackView(arrangedSubviews: lines.map { l in
             var c = UIButton.Configuration.plain()
@@ -64,13 +66,14 @@ final class ColumnMenuView: UIView {
     // on the column's wider side, the item's row first where it fits
     override func layoutSubviews() {
         super.layoutSubviews()
-        let n = CGFloat(lines.arrangedSubviews.count)
+        guard let keys else { return }
+        let area = convert(keys.bounds, from: keys), item = convert(item, from: keys)
         let widest = lines.arrangedSubviews.map { $0.intrinsicContentSize.width }.max() ?? 0
-        let right = item.minX <= bounds.width - item.maxX
-        let room = right ? bounds.width - item.maxX : item.minX
-        let size = CGSize(width: min(max(Self.least, widest), room), height: min(Self.row * n, bounds.height))
-        card.frame = CGRect(x: right ? item.maxX : item.minX - size.width, y: max(0, min(item.minY, bounds.height - size.height)),
-                            width: size.width, height: size.height)
+        let left = item.minX - area.minX, right = area.maxX - item.maxX
+        let size = CGSize(width: min(max(Self.least, widest), max(left, right)),
+                          height: min(Self.row * CGFloat(lines.arrangedSubviews.count), area.height))
+        card.frame = CGRect(x: left <= right ? item.maxX : item.minX - size.width,
+                            y: max(area.minY, min(item.minY, area.maxY - size.height)), width: size.width, height: size.height)
         lines.frame = card.bounds
     }
 

@@ -30,6 +30,8 @@ final class KeyboardPanels {
         /// A setting changed with nothing typed: read again, the field and its board left as they are.
         let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        /// A long sentence said once, some seconds more.
+        let sayOnce: (String) -> Void
         let hush: () -> Void
         /// What is typed goes in before a panel of its own opens.
         let finish: () -> Void
@@ -75,6 +77,7 @@ final class KeyboardPanels {
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
+        bar.inEnglish = { Typing.shared.english }
         bar.dropPredictions = { turn.run { if !host.endMarks() { host.reply(Typing.shared.dropPredictions()) } } }
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
         bar.syllableTapped = { at in turn.run { host.reply(Typing.shared.tapCode(at)) } }
@@ -107,7 +110,7 @@ final class KeyboardPanels {
         emoji.open = { board in keys.board = board }
         expanded.fetch = { from, count in
             let marks = KeyboardViewController.barMarks.words
-            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: []) } }
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "") } }
             return Typing.shared.candidates(from: from, count: count)
         }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -579,7 +582,7 @@ final class KeyboardPanels {
     private func askClear() {
         closeMore()
         // nothing to ask what cannot be done
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         closeClearing()
         let p = ClearRecentPanel(look: look, cleared: { [weak self] span in
             self?.closeClearing()
@@ -595,7 +598,7 @@ final class KeyboardPanels {
     }
 
     private func clearRecent(_ span: String) {
-        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
+        guard !Shared.readOnly else { return host.sayOnce(FullAccess.clearing) }
         guard let engine = Typing.shared.engineNow(opened: host.restart) else {
             host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
             return
@@ -607,6 +610,9 @@ final class KeyboardPanels {
                 host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：App 正在用词库", nil)
                 return
             }
+            let from = max(0, Int64(cleared.fromMinute) * 60_000)
+            RecentStore.clear(from: from)
+            RecentSymbols.clear(from: from, in: Shared.settings)
             host.say(cleared.said, nil)
         } catch {
             host.say("没清掉，再试一次", nil)
@@ -614,17 +620,17 @@ final class KeyboardPanels {
         }
         // a restore's undo would bring back what was cleared; the lock may be the app's a while
         guard let dir = Shared.container else { return }
-        let say = host.say
+        let say = host.sayOnce
         OffMain.run(.utility) {
             do {
                 let backups = try Backups(roots: .inGroup(dir), launch: nil)
                 // the backups' lock is in the App Group: suspended holding it, the keyboard is killed
                 try ClipStore.change { try backups.dropUndo() }
                 guard !backups.keptAside().isEmpty else { return }
-                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除", nil) }
+                DispatchQueue.main.async { say("上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除") }
             } catch {
                 Shared.log.error("a restore's undo not dropped: \(String(describing: error), privacy: .private)")
-                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它", nil) }
+                DispatchQueue.main.async { say("「备份与恢复」里的「撤销上次恢复」可能带回清掉的内容，先别用它") }
             }
         }
     }
@@ -738,16 +744,18 @@ final class KeyboardPanels {
     /// Said above the keys, [undo] beside it.
     func say(_ text: String, _ undo: (() -> Void)?) { host.say(text, undo) }
 
-    func lay(_ v: UIView) {
+    /// [overBar]: the bar too, so that a tap there is [v]'s.
+    func lay(_ v: UIView, overBar: Bool = false) {
         guard let root = keys.superview?.superview else { return }
         // a finger on a key under it is let go of
         keys.letGo()
+        keys.closeColumnMenu()
         v.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(v)
         NSLayoutConstraint.activate([
             v.leadingAnchor.constraint(equalTo: keys.leadingAnchor),
             v.trailingAnchor.constraint(equalTo: keys.trailingAnchor),
-            v.topAnchor.constraint(equalTo: keys.topAnchor),
+            v.topAnchor.constraint(equalTo: overBar ? root.topAnchor : keys.topAnchor),
             v.bottomAnchor.constraint(equalTo: keys.bottomAnchor),
         ])
         UIAccessibility.post(notification: .layoutChanged, argument: v)

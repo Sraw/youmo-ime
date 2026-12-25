@@ -18,7 +18,7 @@ use youmo_engine::lattice::{
 };
 use youmo_engine::pinyin::{Segmenter, Touch, Typed};
 use youmo_engine::rerank::SentencePicker;
-use youmo_engine::session::coarse_candidates::CoarseCandidates;
+use youmo_engine::session::coarse_candidates::{Asked, CoarseCandidates};
 use youmo_engine::session::{Cand, Keys, by_keys_read};
 use youmo_engine::text::{Text, u16s};
 use youmo_engine::user::dictionary_compiler;
@@ -252,7 +252,7 @@ impl PinyinRun<'_> {
         by_keys_read(&mut listed);
         // as the app lists them: a coarse word the user never typed waits past the first page
         let page = youmo_engine::runtime::settings::DEFAULT_PAGE_SIZE as usize;
-        let held = self.listed.held(&listed, page, &|_| false);
+        let held = self.listed.held(Asked::default(), &listed, page, &|_| false);
         let mut shown = self.listed.order(&listed, page, &held);
         shown.truncate(CANDIDATES);
         shown

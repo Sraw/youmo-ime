@@ -390,7 +390,7 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
 
     let theme = |key: &str, value: &str| theme_ref(caps, &user, key, value);
-    let (values, left) = data::own_settings(own.settings_json.as_bytes(), &schema(), caps.platform.name(), &theme)
+    let (mut values, left) = data::own_settings(own.settings_json.as_bytes(), &schema(), caps.platform.name(), &theme)
         .map_err(|_| BackupError::Invalid("the settings".into()))?;
     for (reason, key) in left {
         match reason {
@@ -399,6 +399,10 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
             // the platform's own, or another's
             _ => {}
         }
+    }
+    // for an Android of 0.8.0, which reads the text alone
+    if caps.platform != Platform::Android {
+        data::settle_keys(&mut values, caps.platform.name(), caps.platform);
     }
     let json = data::settings_json(&values).into_bytes();
     w.bytes(ItemKind::Settings, "settings.json", Some(values.len() as u64), json)?;

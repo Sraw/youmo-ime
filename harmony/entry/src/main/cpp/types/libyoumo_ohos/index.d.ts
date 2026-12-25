@@ -244,6 +244,12 @@ export interface MenuDone {
   copy?: string;
 }
 
+/** The emoji, and the characters one at a time, that candidates may hold and a font may lack. */
+export interface FontTexts {
+  emoji: string[];
+  text: string[];
+}
+
 /** A file the text pack lacks, lying in fd as getRawFdSync gives a HAP's rawfile. */
 export interface LentFile {
   name: string;
@@ -875,6 +881,10 @@ export class Engine {
   /** 清掉最近: span TenMinutes, Hour or Today. The minute since the epoch cleared from and what to say; null where
    *  clearLearned answers false. */
   clearRecent(span: string): RecentCleared | null;
+  /** All there is to test the system's fonts for. */
+  fontAsks(): FontTexts;
+  /** Those of fontAsks the fonts lack: no candidates from now on. */
+  fontsLack(lacking: FontTexts): void;
   /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone), 常用词 as
    *  formatCommonWords did, and 生僻字屏蔽 as RareChars.updated did (empty: off). */
   setAdditions(phrases: string, commonWords: string, rareChars: string): void;
@@ -3170,6 +3180,10 @@ export class SwipePageDoor {
   marks(board: string, clock: number): string | null;
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
+  /** Whether the key's way is the user's, not the preset's. */
+  isSet(slotKey: string, up: boolean): boolean;
+  /** isSet of up, then down, as the key dialog holds them. */
+  wouldSet(slotKey: string, up: SwipeSlotData, down: SwipeSlotData): boolean[];
   listsNewer(): boolean;
   /** The swipes are a later version's: kept, not changed. */
   swipesNewer(): boolean;

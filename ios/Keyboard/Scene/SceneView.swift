@@ -173,6 +173,8 @@ final class SceneView: UIView {
     private var columns: [Column] = []
     // what each column showed and how far down, past its keyboard's going
     private var columnPlaces: [String: (shows: String, row: CGFloat)] = [:]
+    private var columnIcons: [String: UIImage] = [:]
+    private static let mostIcons = 24
     private var columnMenuView: ColumnMenuView?
     private var columnMenuOn: Column?
     private let symbols = SymbolPanel(store: Shared.settings) { Shared.useHabits }
@@ -735,6 +737,7 @@ final class SceneView: UIView {
         }
         if let text = Self.committed(send) {
             typed(text)
+            shiftUsed()
             return
         }
         guard let name = Self.name(k) else {
@@ -873,7 +876,17 @@ final class SceneView: UIView {
     private func shown(_ item: ColumnItem, id: String, color: UIColor) -> SlotList.Item {
         SlotList.Item(text: item.label, id: id, size: Self.scrollSize, color: color,
                       said: item.icon == nil ? nil : CommandNames.all[item.sent] ?? item.sent,
-                      icon: item.icon.flatMap { painter.image($0, side: Self.columnIcon, color: color) })
+                      icon: item.icon.flatMap { columnIcon($0, color) })
+    }
+
+    // the same picture for the same icon: a column drawn again has the same items, and a finger keeps its press
+    private func columnIcon(_ name: String, _ color: UIColor) -> UIImage? {
+        let key = "\(name) \(color)"
+        if let kept = columnIcons[key] { return kept }
+        if columnIcons.count >= Self.mostIcons { columnIcons = [:] }
+        let made = painter.image(name, side: Self.columnIcon, color: color)
+        columnIcons[key] = made
+        return made
     }
 
     private func columnPicked(_ item: ColumnItem) {
@@ -912,7 +925,6 @@ final class SceneView: UIView {
 
     private func made(_ c: Column, _ show: Int) -> Column {
         c.view.resting = show
-        c.view.pressed = color("keyPressHighlight")
         c.view.picked = { [weak self, weak c] j in
             guard let self, let c else { return }
             if c.items.isEmpty {
@@ -947,6 +959,8 @@ final class SceneView: UIView {
         let same = c.shows == shows
         let kept = c.shows == nil ? columnPlaces[c.key].flatMap { $0.shows == shows ? $0.row : nil } : nil
         (c.shows, c.items) = (shows, items)
+        // a column kept may be another theme's by now
+        c.view.pressed = self.color("keyPressHighlight")
         let color = color(c.nine ? "keyText" : "altKeyText")
         c.view.show(typing ? syllables.items.enumerated().map { i, t in
             SlotList.Item(text: t, id: "nine-side-\(i)", size: Self.scrollSize, color: color,
@@ -969,8 +983,9 @@ final class SceneView: UIView {
     private static let scrollLists = "scroll_lists"
     private var storedLists: String { Shared.settings?.string(forKey: Self.scrollLists) ?? "" }
 
+    // of the lists the column shows: the app may have changed the stored ones since
     private func menu(_ c: Column, _ i: Int) -> ColumnMenu? {
-        c.items.isEmpty ? nil : c.shows.flatMap { columnMenu(lists: storedLists, list: $0, index: UInt32(i)) }
+        c.items.isEmpty ? nil : c.shows.flatMap { columnMenu(lists: touches.settings.scrollLists, list: $0, index: UInt32(i)) }
     }
 
     // a command by its name
@@ -986,18 +1001,18 @@ final class SceneView: UIView {
             ColumnMenuView.Line(op: e.op, text: e.op == "front" ? "移到最前" : e.op == "edit" ? "编辑这一列…" : "删除「\(name)」",
                                 enabled: e.enabled)
         }
-        let v = ColumnMenuView(lines, item: convert(c.view.frame(item: i), from: c.view), look: panels.look, act: { [weak self] op in
+        let v = ColumnMenuView(lines, item: convert(c.view.frame(item: i), from: c.view), keys: self, look: panels.look, act: { [weak self] op in
             self?.closeColumnMenu()
             self?.run(menu, op, c, named: name)
         }, closed: { [weak self] in self?.closeColumnMenu() })
+        panels.lay(v, overBar: true)
         columnMenuView = v
         columnMenuOn = c
-        panels.lay(v)
         c.view.held = i
         return true
     }
 
-    private func closeColumnMenu() {
+    func closeColumnMenu() {
         columnMenuView?.removeFromSuperview()
         columnMenuView = nil
         columnMenuOn?.view.held = nil
@@ -1010,7 +1025,10 @@ final class SceneView: UIView {
             panels?.say("在幽默输入法 App 的「按键字符和快捷键」里编辑", nil)
             return
         }
-        guard let change = menu.change(now: storedLists, shows: c.shows ?? "", op: op) else { return }
+        guard let change = menu.change(now: storedLists, shows: c.shows ?? "", op: op) else {
+            touches.settings = KeySettings(Shared.settings)
+            return
+        }
         store(lists: change.lists())
         panels?.say(op == "remove" ? "已删除「\(name)」" : "已移到最前") { [weak self] in
             guard let self, let back = change.undone(now: storedLists) else { return }

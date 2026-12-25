@@ -10,7 +10,6 @@ final class OneHanded {
     }
     // InputView's SIDE_BUTTON_DP: the least room beside the keys
     private static let button: CGFloat = 56
-    private static let sideKey = "one_handed_side"
     /// Where the keys are, as the scene's env names it: full, left or right.
     private(set) var dock = "full"
     private var place: HandPlace?
@@ -36,15 +35,13 @@ final class OneHanded {
 
     private var store: UserDefaults? { Shared.settings }
     private var landscape: Bool { (keys?.window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false }
-    private var styleKey: String { landscape ? "keyboard_style_landscape" : "keyboard_style_portrait" }
+    private var styleKey: String { SizeStyle.styleKey(landscape: landscape) }
 
     /// As the settings say for the screen's turn now.
     func show() {
         guard let keys else { return }
-        let on = oneHanded(style: store?.string(forKey: styleKey) ?? "", under: store?.string(forKey: styleKey + "_under") ?? "")
-        let side = store?.string(forKey: Self.sideKey) ?? "Right"
         width = keys.bounds.width
-        place = on ? oneHandedPlace(side: side, width: Int32(width)) : nil
+        place = SizeStyle.hand(store, landscape: landscape, width: width)
         let left = place?.left == true
         move.setImage(UIImage(systemName: left ? "arrow.right" : "arrow.left"), for: .normal)
         move.accessibilityLabel = left ? "键盘移到右边" : "键盘移到左边"
@@ -70,7 +67,7 @@ final class OneHanded {
     }
 
     private func moveOver() {
-        store?.set(place?.left == true ? "Right" : "Left", forKey: Self.sideKey)
+        store?.set(place?.left == true ? "Right" : "Left", forKey: SizeStyle.sideKey)
         show()
     }
 

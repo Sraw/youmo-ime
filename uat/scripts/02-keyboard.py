@@ -2070,6 +2070,9 @@ def kb379(d):
 case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)
 
 
+case("KB-523", platforms="ios", needs="iosunit:KeysUatHarnessTests 的 testAUsersLayoutsKeys")(lambda d: None)
+
+
 case("KB-519", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 withNothingSelectedTheWholeFieldIsCopiedOrCut、"
      "whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard、"

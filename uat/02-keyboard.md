@@ -916,6 +916,7 @@
 - **操作**：点 n i h a o，点空格，看联想（截图）。到 **通用输入** 打开 **空格上屏联想词**，回到空框再打 `nihao` 点空格，等 1 秒看联想（截图）。
 - **预期**：关着时联想词都没有底色（这时空格打空格）；开着时第一个联想词有底色（这时空格上屏它），联想刚出来的 0.3 秒里还没有（这一下空格还是空格）。快速输入这类临时模式里还没打字时也不画（空格打空格，JVM）。
 - **JVM**：app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`（含等 0.3 秒才画）；设备上跑。
+- **iOS**：BarUatHarnessTests.testThePredictionSpaceCommitsIsMarked。
 
 ### KB-129 [P2] 「首选加底色」默认关着，新装时不画；打开才画；主题自己给第一个候选设的底色照画
 - **前提**：B0（新装，没动过这个开关）。
@@ -1581,6 +1582,20 @@
 - **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。清空邮箱框，双拼（小鹤）打 nihc，点 `;`；方案改成微软，清空邮箱框，打 x，点 `;`。清空网址框，切到五笔打 gg，再打 -；清空，切到笔画打 一丨，再打 -；清空，再打 一丨，点 *。再到 **设置 → 输入法** 里加上二笔和仓颉，在网址框切到二笔打 s，点 ;；清空切到仓颉打 a，点 *；清空切到五笔打 gg，再打 1。切回二笔，到设置里把五笔版本换成另一版，回到网址框（不切输入法）打 s，点 ;。
 - **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 RustKeyRules.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）五笔框里是「gg-」，笔画是「一丨-」（码表只认它自己的键）；笔画的 * 还是通配，框里没字、候选照出。二笔的 ; 和仓颉的 * 是它们自己的键：框里没字、编码接着打；五笔框里是「gg1」。改过设置后二笔的 ; 照样接着打，框里不是「s;」。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes、addressFieldsTablesMarks、addressFieldsTablesMarksAfterASettingChanged。
+
+### KB-522 [P1] 长按 ⇧ 锁定大写
+- **前提**：B0（全拼，全键盘），没在打字。
+- **操作**：按住 ⇧ 半秒再松开；点 q w；再按住 ⇧ 半秒松开，看字母键。
+- **预期**：和双击一样锁定大写：框里是「QW」，打完还锁着；再长按就解开，字母变回小写。正在打拼音时这个键是分词，长按不锁定。
+- **JVM**：`SceneTouchTest.shiftHeldLocks`（按住锁定、打一个字母还锁着、再按住解开）。
+- **iOS**：KeysUatHarnessTests.testShiftHeldLocksCapitals。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.aShiftHeldLocksCapitals`。
+
+### KB-523 [P1] 导入的布局里写明上屏的键照原样打，只在完整数字键盘出现的键看得见
+- **前提**：导入一套布局：全键盘有一个 `commit:;` 的键；数字键盘有一个写着 `pad=full` 的键。打拼音。
+- **操作**：点那个键；点 ⇧，再点那个键，看字母键；打开数字键盘。
+- **预期**：打出「;」，不变成「；」；⇧ 点一下的大写随它用掉，字母变回小写。数字键盘上看得见 `pad=full` 的键。
+- **iOS**：KeysUatHarnessTests.testAUsersLayoutsKeys。
 
 ### KB-519 [P1] 鸿蒙：没选中时复制、剪切对整个输入框做
 - **前提**：B0，鸿蒙；**按键字符和快捷键** 里 c 下滑是 **复制**、x 下滑是 **剪切**（默认）；测试页的多行框、网页里的多行框各做一遍。

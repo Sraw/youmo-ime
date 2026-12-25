@@ -23,11 +23,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙、iPhone：长按空格能选做什么，地球键能关掉**：**按键 → 空格和语言键** 里和安卓一样有 **长按空格**（无、轮换输入法、在当前输入法和第一个输入法之间切换、显示输入法选择对话框、语音输入；iPhone 没有语音输入）和 **显示语言切换键**。带 Home 键的 iPhone 上关掉也还在，系统要求那里有切换键。鸿蒙的空格上长按能说话时画着麦克风角标。
 - **鸿蒙：长按地球键能换到别的应用的键盘**：框里横线下面是系统里打开了的别的键盘，框下多了 **系统输入法设置**。滑动里的「更多…」也一样。
 - **鸿蒙：工具栏的按键音、振动按钮能用了**：以前点了没反应，设置没有改掉。
+- **长句里点一个音节，候选列出这几个键所有读音的字**：九键打「你好吗」点 `hao`，「高」「感」也在候选里，直接点就行，读音跟着变，前后的字不动；以前要先在左边换成 gao 才找得到。画一笔、点声调也对它们一起筛。现在的字排第一，其余按放进这句话通不通顺排。只想看 hao 的字，点左边第一个 hao。九键、18 键、14 键、乱序17、注音九键、自己分组的键盘和这些键盘上的双拼都有，全键盘不变。安卓、鸿蒙、iPhone 都有（[说明](docs/pinyin.md#打字)）。
 
 ### 小改动
 
+- **iPhone 的按键字符和快捷键和安卓一样全了**：双拼用着乱序17、加了笔画时，各有一张自己的卡片；勾上 **使用变量** 后多了 **插入变量**（列出每个变量、说明和现在的值）、**现在打出：…** 的预览，写错的名字用红字指出来，不合适的 `$` 也会说；上滑、下滑设的字在键上画不下时，写明键上实际显示成什么。
+- **iPhone 导入皮肤能连键位一起导入**：确认时勾上 **一起导入**，皮肤里的键位就放进 **设置 → 布局**；不勾只要样子，和安卓一样。带布局的主题也能不勾、只要主题了。
 - **iPhone：长按滑动列里的一项有菜单了**：九键、数字键盘左边那一列，和安卓、鸿蒙一样，长按一项选 **移到最前** 或 **删除**，3 秒内能撤销（[说明](docs/keyboard.md)）。
-- **iPhone：长按 ⇧ 锁定大写**，和双击一样。
+- **鸿蒙、iPhone：长按 ⇧ 锁定大写**，和双击一样。
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
 - **九键的 1 不再打逗号**：`，。？！` 左边那一列已经有了，1 键没打字时改成显示、打出它自己长按列表的前几个，默认 `：；～`（英文 `:;~^`），点一下是 `：`，其余的在候选栏里点一下就换。长按 1 的默认顺序也跟着换了，你改过的列表不动，键上就写你排在最前面的。**想要回以前的**：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去放到最前面。打字时照旧是分词；网址、邮箱框这些左边没有 `，。？！` 的地方，1 键还是 `，。？！`。安卓、鸿蒙、iPhone 都有。
 - **鸿蒙、iPhone 的用户词库能排序、多选、撤销和改词了**：和安卓版一样，**手动添加的词**、**自动学到的词** 能勾 **最近学到的在前**、**只看很久没用的**，每个词写着最近一次用的日子；能选几个或全选一起删，删完点 **撤销** 就回来，次数和日子跟原来一样；点一个词能 **编辑**。码表里的词写着编码，打不出的写着为什么，含屏蔽的生僻字的能就地 **放行**。
@@ -82,13 +85,20 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **并入基础词库的词笔画也打得出了**：用 **分词** 打，排在词典自带的词后面。鸿蒙、iPhone 上，五笔这些码表以前也打不出这些词，现在和安卓一样能打；升级后打开一次 App，它会在后台整理好。
 - **鸿蒙：条目多的页面打开快了**：几千条的英文词库、自定义短语、常用词、快速输入，打开时不再卡一下；导入主题时，页面也不再卡住。
 
+- **iPhone 的候选栏和安卓一样了**：太长的候选（第一个除外）写到半条栏宽就截成「…」，后面的候选看得见，点了、读屏念的还是整个；英文的词三个一排、一样宽；开着 **空格上屏联想词** 时标出空格会上哪一个；长拼音跟着光标滚，也能左右拖着看；展开候选里也有五笔这些的编码提示；在 ⌄ 上往下滑收起键盘；只说一句的提示停 1 秒，不再停 3 秒。
+
 ### 修复
 
+- 鸿蒙：五笔的 **按键显示** 选了全部字根时，**按键字符和快捷键** 里不再给没改过的键也各写一行「字根占了位置」，只说你自己设的。
+- **鸿蒙、iPhone 的备份恢复到安卓，不再把 26 键、九键改过的键抄到乱序17、笔画上**：0.8.0 做的旧备份也一样，恢复出来就是原来手机上的样子。
+- **鸿蒙、iPhone：系统字体画不出的表情和符号不再当候选**：旧系统上，新出的表情、少见的符号和拆字打出的生僻字以前显示成方框，现在不列出来，和安卓一样。
 - iPhone：14 键、18 键和双拼九键上也能画笔画、声调了，以前画了没反应。
 - iPhone：乱序17 点偏了也按落点纠错，和全键盘一样。
 - iPhone：滑动列滑下去以后，键盘重画（比如回车键换了字）不再跳回最上面；两根手指同时按在一列上什么也不打，以前会各打一项。
 - iPhone：导入的布局里写明上屏「,」的键，打中文时不再变成「，」；数字键盘布局里只在完整数字键盘出现的键不再缺。
 - **鸿蒙：应用刷新同一个输入框时，按着的键和写了一半的字不再丢**：按住 ⌫ 会接着删，手写的笔画留在原处。换到别的框、密码框照旧重新开始。
+- 点编码行里的一个音节选字，选的字（或者它和旁边的字连成的词）是平时不主动列在首页的那种时，编码行后面的拼音不再变成一串数字或按键。安卓、鸿蒙、iPhone 都有这个问题。
+- 再点一次编码行里选过的少见字（比如「蜥」），它照样排第一，按空格不再把它换成别的字。安卓、鸿蒙、iPhone 都有这个问题。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
 - 手机存储满了的那段时间学到的词、固定和删掉的词，腾出空间后会补存下来，不再丢；这时导入的词表没存下就不导入，直接告诉你，以前要等键盘重启后才发现没了。安卓、鸿蒙、iPhone 都有这个问题。
@@ -186,6 +196,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 工具栏的 **隐藏键盘** 改叫 **收起键盘**，和别处一个名字（安卓）。语音时盖层上写「等字出齐，再点这里或麦克风结束」（安卓、鸿蒙）。
 - 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的（恢复以前学到的分不开，清不掉），以前只说「已清掉」。
+- 鸿蒙、iPhone：点 **清掉最近**，表情、颜文字、符号面板的「最近」里这段时间用过的也清掉，和安卓一样；以前还留着。
+- 鸿蒙：并入基础词库的词因为文件坏了打不出时，打开 **基础词库** 页就会修好；以前有的坏法看不出来。
+- 网页里手写到一半，点到另一个字数一样的输入框，写了一半的字不再跟过去。只有安卓有这个问题。
+- **做主题、做布局的网页**：刚打开、还在读草稿时拖进来的文件，不会再被草稿或新建的盖掉。
 - 拼音里按笔画或拆字查出字以后点声调，读这个声调的字留着，以前全都没了。安卓、鸿蒙、iPhone 都有这个问题。
 - 码表里用拼音反查时，删掉或撤销一个词以后，候选旁的编码还在。安卓、鸿蒙、iPhone 都有这个问题。
 - 长按一个词看字卡，每个字的笔画数和单看这个字时一样（籠 23 画）。安卓、鸿蒙、iPhone 都有这个问题。
@@ -207,8 +221,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **iPhone's page of key characters and shortcuts is as full as Android's**: 乱序17 (while 双拼 types with it) and 笔画 (once added) have cards of their own; **使用变量** has **插入变量**, a list of every variable with its value now, and a line of what the text types now, a wrong name said in red; a swipe's text the key has no room for is told with what the key shows instead.
+- **iPhone can import a skin's key places with it**: tick **一起导入** as you confirm, and they go to **设置 → 布局**; left alone, only the looks come, as on Android. A theme with layouts can come without them too.
 - **iPhone: a held item of the sliding column has its menu**: in the column beside the nine keys and the number pad, as on Android and HarmonyOS, hold an item to move it to the front or remove it, undone within 3 seconds.
-- **iPhone: holding ⇧ locks capitals**, as a double tap does.
+- **HarmonyOS, iPhone: holding ⇧ locks capitals**, as a double tap does.
 - **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,
   double taps and corners are set in the app, in **Key characters and shortcuts**; those a layout file writes no longer
   work, and the import says so. When you update, the long presses and swipes your layouts already had move into the
@@ -258,6 +274,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **A backup of HarmonyOS or iPhone restored on Android no longer copies the 26 and nine keys' changes to 乱序17 and 笔画**: one made by 0.8.0 too comes back as it was on that phone.
+- HarmonyOS: with Wubi's **按键显示** at every root, the page of key characters and shortcuts no longer has a line for each key you never changed.
 - iPhone: strokes and tones can be drawn on the 14 and 18 keys and Shuangpin's nine keys, where a line did nothing.
 - iPhone: 乱序17's taps are corrected by where they land, as the full keyboard's.
 - iPhone: the sliding column stays where it was when the keys are drawn again (a return key's new label), and two fingers on it type nothing, where each typed an item.
@@ -359,6 +377,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A held word's card counts each character's strokes as the character's own card does (籠 23). On Android, HarmonyOS and iPhone.
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
+- HarmonyOS, iPhone: **清掉最近** also takes what was used in that time out of 最近 in the emoji, emoticon and symbol panels, as on Android; it stayed before.
+- HarmonyOS: opening the **基础词库** page mends a damaged file of the merged dictionaries whose words could not be typed; some damage went unseen before.
+- A character half written by hand in a box of a web page no longer goes on in another box whose text is as long. Android only.
+- **Theme and layout maker pages**: a file dropped in while the page is still reading its draft is no longer replaced by the draft or a new one.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 - iPhone, HarmonyOS: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 

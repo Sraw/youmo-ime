@@ -4,6 +4,7 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { Piece } from '../../../main/ets/ime/VoiceLost';
+import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
@@ -1590,6 +1591,27 @@ export default function typingHarnessTest() {
       h.close();
       expect(said).assertEqual('主题放进展开栏了，剪贴板挪到了面板');
       expect(open).assertTrue();
+    }));
+    // @Uat("TB-482")
+    it('whatNoFontDrawsIsNoCandidate', 0, async () => harnessCase('TypingHarness/whatNoFontDrawsIsNoCandidate', async () => {
+      const kept = FontGapsMemory.it;
+      const offered = async (lacking: string | undefined): Promise<boolean> => {
+        if (lacking !== undefined) {
+          kept.save([['emoji', lacking]]);
+        }
+        const h = await KeyboardHarness.typing(new FakeField());
+        await h.until(() => kept.get('of').length > 0, 30000);
+        'xiao'.split('').forEach((k: string) => h.tap(k));
+        h.settle();
+        const all = Typing.shown.candidates.includes('😄');
+        h.close();
+        return all;
+      };
+      const drawn = await offered(undefined);
+      const found = kept.get('emoji');
+      afterCase(() => kept.save([['emoji', found]]));
+      const lacking = await offered('😄');
+      expect(`${drawn} ${lacking}`).assertEqual('true false');
     }));
     it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {
       let measures = 0;

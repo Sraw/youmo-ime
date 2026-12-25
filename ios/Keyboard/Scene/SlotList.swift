@@ -35,7 +35,9 @@ final class SlotList: UIScrollView {
     /// What a screen reader may do with an item besides a tap.
     var actions: (Int) -> [UIAccessibilityCustomAction] = { _ in [] }
     /// An item's ground while pressed (none: unchanged).
-    var pressed: UIColor?
+    var pressed: UIColor? {
+        didSet { if pressed != oldValue { for b in shown.values { b.pressed = pressed ?? b.normal } } }
+    }
     private let lanes: Int
     private let rowHeight: CGFloat
     private var items: [Item] = []
@@ -226,7 +228,9 @@ final class SlotList: UIScrollView {
 
     private final class ItemButton: UIButton {
         var normal: UIColor = .clear
-        var pressed: UIColor = .clear
+        var pressed: UIColor = .clear {
+            didSet { colour() }
+        }
         var menuOpen = false {
             didSet { colour() }
         }
