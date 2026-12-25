@@ -18,6 +18,7 @@ const GIT_HASH: string = BuildProfile.GIT_HASH;
 @Entry
 @ComponentV2
 struct About {
+  private readonly scroller: Scroller = new Scroller();
   @Local version: string = '';
   @Local processor: string = '';
 
@@ -75,8 +76,8 @@ struct About {
 
   build() {
     Column() {
-      PageBar({ title: '关于' })
-      Scroll() {
+      PageBar({ title: '关于', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column() {
           Column({ space: 6 }) {
             Image($r('app.media.app_icon')).width(72).height(72).borderRadius(18).accessibilityLevel('no')

@@ -30,7 +30,11 @@ struct SwipeKeysView: View {
     @StateObject private var fates = SwipeFates()
     @Environment(\.colorScheme) private var scheme
 
+    @Environment(\.searchAim) private var aim
+    @State private var aimed = false
+
     private static let scroll = "scroll", pet = "pet"
+    private static let scrollRow = "keys/board/scroll"
 
     /// tabs.count: 滑动列; one past it: 宠物.
     private var tab: Int {
@@ -69,7 +73,14 @@ struct SwipeKeysView: View {
             }
         }
         .overlay(alignment: .bottom) { if changed { changedBar } }
-        .onAppear(perform: reload)
+        .onAppear {
+            reload()
+            // a result of settings search on another card than the first
+            guard !aimed else { return }
+            aimed = true
+            if aim.rows.contains(Self.scrollRow) { form = Self.scroll }
+            if aim.rows.contains(PetActionsCard.row) { form = Self.pet }
+        }
         .sheet(item: Binding(get: { editing.map(Held.init) }, set: { editing = $0?.cap })) { held in
             KeyDialog(editor: editor, cap: held.cap, ways: Self.ways()) { saved in if saved { wrote() } else { reload() } }
         }
@@ -347,9 +358,11 @@ struct SwipeKeysView: View {
 
     private var actionBar: some View {
         HStack {
-            Button("预设") { presets = true }.accessibilityIdentifier("swipePresets")
+            Button("预设") { presets = true }.accessibilityIdentifier("swipePresets").searched("keys/presets", inList: false)
             Button("翻转上下滑") { act { editor.flipAll() } }.accessibilityIdentifier("swipeFlipAll")
+                .searched("keys/flip", inList: false)
             Button("多选") { selecting = true }.accessibilityIdentifier("swipeMulti").disabled(tab >= tabs.count)
+                .searched("keys/multi", inList: false)
         }
         .buttonStyle(.bordered)
     }
@@ -382,6 +395,7 @@ struct SwipeKeysView: View {
         Section {
             Text("九键和数字键盘左边那一列能滑的符号（自定义布局里放的滑动列也用这几类），按键盘和输入框分成几类，每类一行。点一行改它的内容。")
                 .font(.footnote)
+                .searched(Self.scrollRow)
             ForEach(scrolls, id: \.id) { r in
                 Button { scrollEditing = r } label: {
                     SettingLabel(title: Self.scrollNames[r.id] ?? r.id,

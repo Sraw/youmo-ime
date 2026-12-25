@@ -15,7 +15,6 @@ ohos	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、ne
 ohos	缺口	P79	导入的布局里横着的滑动列画成竖的
 ohos	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
 ohos	缺口	P81	语音打错改过来后，不问要不要记住
-ohos	缺口	P82	设置不能搜索
 ohos	缺口	P87	键盘重启后忘掉：符号锁、剪贴板停在哪页、表情还是颜文字、实体键盘小图标的位置；筛选种类不进备份
 ohos	缺口	P88	在幽默自己的框里点的表情也记进「最近」
 ohos	缺口	P89	动图背景画成静止的（先量内存）
@@ -80,11 +79,6 @@ ios	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 �
 ios	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
 ios	缺口	P79	导入的布局里横着的滑动列画成竖的
 ios	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
-ios	缺口	P82	设置不能搜索
-ios	缺口	P83	点候选、工具栏、⋯、符号、表情、剪贴板没有声音也不振
-ios	缺口	P84	刚复制的内容不在栏上提示（要完全访问；点了才读内容）
-ios	缺口	P85	从密码管理器复制的整条不收；安卓收下，画成圆点
-ios	缺口	P86	链接里的跟踪参数不去掉（等用户定）
 ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 ios	缺口	P92	单手换边直接跳过去
 ios	缺口	P93	长按符号没有变体
@@ -122,9 +116,6 @@ ios	设置	show_candidates_window	只带着
 ios	设置	hardware_switch_shortcuts	只带着
 ios	设置	keyboard_button_x	只带着
 ios	设置	keyboard_button_y	只带着
-ios	设置	clipboard_clear_urls	缺 P86
-ios	设置	clipboard_mask_sensitive	缺 P85
-ios	设置	clipboard_suggestion	缺 P84
 ios	设置	code_row_style	部分 InField 做不到 网页清空输入框后会丢字（模拟器上实测）
 ios	设置	pinyin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	shuangpin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())

@@ -41,6 +41,7 @@ function lastTalk(root: string): string {
 @Entry
 @ComponentV2
 struct VoiceSettingsPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local imports: VoiceImports = VOICE_IMPORTS;
@@ -398,8 +399,8 @@ struct VoiceSettingsPage {
 
   build() {
     Column() {
-      PageBar({ title: this.diag ? '诊断' : '语音输入' })
-      Scroll() {
+      PageBar({ title: this.diag ? '诊断' : '语音输入', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column() {
           if (this.diag) {
             this.diagnostics()

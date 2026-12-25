@@ -45,6 +45,7 @@ clipboard_clear_urls	去除链接中的跟踪参数	Remove tracking parameters f
 clipboard_clear_urls_summary	复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。	Clean copied links with ClearURLs rules before they enter clipboard history. The system clipboard is left unchanged.
 clipboard_limit	剪贴板历史记录上限	Clipboard history limit
 clipboard_listening	记录剪贴板历史	Clipboard listening
+clipboard_mask_sensitive	隐藏敏感信息（如密码）	Mask sensitive data (such as passwords)
 clipboard_move_used_first	点过的条目移到最前	Move pasted entries to the top
 clipboard_move_used_first_summary	在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按复制的先后排。	Entries pasted from Recent (also from the bar's suggestion and Split into words) go to the top. Off: ordered by when they were copied.
 clipboard_return_after_paste	粘贴后回到键盘	Back to the keyboard after pasting
@@ -379,6 +380,9 @@ my_words_pinned	固定的词	Pinned words
 my_words_table_blocked	码表里按码屏蔽的	Blocked under a table code
 one_handed	单手模式	One-handed mode
 open_source_licenses	开源软件许可	Open source licenses
+pack_download_123	123 云盘下载	Download from 123pan
+pack_download_github	GitHub 下载	Download from GitHub
+pack_download_summary	用浏览器打开下载页（应用不联网）	Opens the download page in the browser
 pack_text	文字包	Text pack
 pet_above	宠物可以站到键盘上面	Let the pet stand on the keyboard
 pet_above_summary	主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边	A theme's pet that stands on the keyboard's top edge leans out over the app; off, it sits at the bar's end
@@ -414,6 +418,7 @@ search_is_command	上滑或下滑的命令	a swipe up or down command
 search_not_added	未添加	not added
 search_stroke_commands	笔画：横、竖、撇、点、折	Strokes: horizontal, vertical, left-falling, dot, turning
 search_strokes_one	五个笔画命令（笔画：横…笔画：折）之一	one of the five stroke commands (Stroke: horizontal … Stroke: turning)
+search_where_corner	右上角	at the top right
 section_animation	动画	Animation
 section_emoji	表情	Emoji
 section_key_face	键面	Key faces

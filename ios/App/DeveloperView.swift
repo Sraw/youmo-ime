@@ -9,9 +9,10 @@ struct DeveloperView: View {
     var body: some View {
         Form {
             Section {
-                NavigationLink { LogsView() } label: { Text("实时日志") }.accessibilityIdentifier("dev-logs")
+                NavigationLink { LogsView() } label: { Text("实时日志") }.accessibilityIdentifier("dev-logs").searched("real_time_logs")
                 Toggle("详细记录日志", isOn: $verbose)
                     .accessibilityIdentifier("setting-\(Journal.verboseKey)")
+                    .searched(Journal.verboseKey)
                     .changed(verbose) {
                         Shared.settings?.set($0, forKey: Journal.verboseKey)
                         Journal.open(keyboard: false)
@@ -22,6 +23,7 @@ struct DeveloperView: View {
             Section {
                 Toggle("编辑器信息检查器", isOn: $inspector)
                     .accessibilityIdentifier("setting-\(Journal.inspectorKey)")
+                    .searched(Journal.inspectorKey)
                     .changed(inspector) { Shared.settings?.set($0, forKey: Journal.inspectorKey) }
             } footer: {
                 Text("打开后，键盘的 ⋯ 面板里多一个 ⓘ：点它看现在的输入框说自己是什么框。")

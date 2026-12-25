@@ -10,6 +10,8 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     var open: (String) -> Void = { _ in }
     /// False in a field nothing of which is kept.
     var keeps: () -> Bool = { true }
+    /// The tones opened, as a held key's bubble buzzes.
+    var buzzes: () -> Void = {}
     /// `Emoji`, `Emoticon` or `EmojiSearch` while shown.
     private(set) var board: String?
     /// The one of the two the emoji key opens: the last opened.
@@ -369,6 +371,7 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
             let t = TonePicker(others, over: cell.convert(cell.bounds, to: view), in: view.bounds, look: look, scale: view.traitCollection.displayScale)
             view.addSubview(t)
             tones = t
+            buzzes()
             list.isScrollEnabled = false
         case .changed: tones?.move(to: p)
         case .ended, .cancelled, .failed:

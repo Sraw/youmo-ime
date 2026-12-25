@@ -2310,6 +2310,20 @@ Rules for settings, all decided:
   file that did not read. A new such page goes by it.
 - **A row told to a screen reader**: a list's buttons name their row (`a11y_edit_x`, `a11y_settings_of_x`), and moving, a drag by hand,
   is also two actions on the row (上移, 下移). A move ends the undo offered before it, whose places it changes.
+- **iPhone's clipboard** (`ClipOffer`, `ClipTake`, `SystemPasteboard`, `PasteMarks`): iOS tells the user of each read of the pasteboard,
+  so it is read only as the panel opens and at a tap (粘贴, the bar's offer). The offer asks what the system answers unsaid, off the main
+  thread: `changeCount`, `types`, `detectPatterns` (which match; never `detectValues`, a read). It looks as a field starts; another app's copy
+  sends the keyboard no `changedNotification`, so `changeCount` is asked again as the bar comes to rest and as the field tells of anything. It says the kind, not the text, and lasts
+  the board crate's 30 s from when the keyboard first saw the change (`PasteMarks.offered`, kept across fields and processes: when a copy was
+  made is not told). What a read or a use has marked is not offered again; a password's field, one not learned from, the settings off and no
+  full access offer nothing. The tap types that very change or none (`tapped(only:)`). A copy with a concealing type is kept `sensitive`; a transient or auto-generated one is typed by a tap and never kept. Dots
+  by `clipboard_mask_sensitive`, no search, no kind, no favourite in a backup, as Android's, by `youmo_kept::clips` for iOS and HarmonyOS both.
+  A link is kept cleaned (`youmo_kept::trackers`, with data-and-build.md's own table); 粘贴 types it as copied, a clip or the offer cleaned.
+  Change together: Android's `ClipboardManager`, `clips.rs`, `panel.rs`, PRIVACY.md. Held by `ClipTakeTests`, `ClipOfferTests`, `ClipOfferHarnessTests`.
+- **iPhone's tap feel** (`TapFeel`): one passive recognizer on the keyboard's root view sounds and buzzes as a finger comes down on a button or
+  a cell, as `CustomGestureView` does, so no panel does it itself; the scene's keys, no controls, feel by `SceneTouches` alone. Menus, dialogs
+  and shades are silent, as on Android; long presses that open something buzz at their own place (`buzz(longPress:)`). Nothing without full
+  access. Held by `TapFeelTests` and `ClipOfferHarnessTests`.
 - **The clipboard entry's editor** (`ClipboardEditActivity`) closes only once `ClipboardManager.updateText` says `Saved`; with
   something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back, a tap beside it or
   another entry. Back goes by `onBackPressedDispatcher`: targeting 36, Android 16 never calls an activity's `onBackPressed`. Each entry

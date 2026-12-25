@@ -12,6 +12,7 @@ struct InputMethodsView: View {
                 Toggle("在常用的两个之间切换", isOn: $quick)
                     .accessibilityIdentifier(InputMethod.quickSwitchKey)
                     .changed(quick) { Shared.settings?.set($0, forKey: InputMethod.quickSwitchKey) }
+                    .searched(InputMethod.quickSwitchKey)
             } footer: {
                 Text("隔一会儿再按切换键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。")
             }
@@ -76,7 +77,7 @@ struct InputMethodsView: View {
 }
 
 /// One input method's settings, Android's wording and defaults.
-private struct InputMethodSettings: View {
+struct InputMethodSettings: View {
     let im: String
     // looked up once shown: it opens the pack
     @State private var has98 = true
@@ -115,6 +116,7 @@ private struct InputMethodSettings: View {
                         SettingLabel(title: "我的双拼方案", summary: "导入、修改、分享方案，看每个方案的键位")
                     }
                     .accessibilityIdentifier("schemes")
+                    .searched("shuangpin_schemes")
                 }
                 Switch(title: "编码行显示双拼按键", note: "编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）",
                        key: "ShuangpinKeysShown")
@@ -139,6 +141,7 @@ private struct InputMethodSettings: View {
                         SettingLabel(title: WordSource.english.title, summary: "打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改，点一个能恢复自动改")
                     }
                     .accessibilityIdentifier("englishWords")
+                    .searched("english_words")
                 }
             default:
                 if let t = Self.tables[im] { table(t) }
@@ -174,6 +177,7 @@ private struct InputMethodSettings: View {
                 SettingLabel(title: "按键字母", summary: "自定义每个数字键打出哪些字母，每键最多五个，可以重复")
             }
             .accessibilityIdentifier("t9_letters")
+            .searched("t9_letters")
         }
     }
 
@@ -225,6 +229,7 @@ private struct Choice: View {
             .labelsHidden()
             .accessibilityIdentifier(key)
             .changed(value) { v in Shared.settings?.set(v, forKey: key) }
+            .searched(key)
         } header: {
             Text(title)
         } footer: {
@@ -254,6 +259,7 @@ private struct Switch: View {
                     before?(v)
                     Shared.settings?.set(v, forKey: key)
                 }
+                .searched(key)
         } footer: {
             Text(note)
         }

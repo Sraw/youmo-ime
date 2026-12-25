@@ -435,8 +435,25 @@ per line.
   none for. **A setting added to the schema** needs a line in `rows.rs` and a place in `pages.rs` for each platform it is
   marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The guide:
   `guide::intros`, held to Android's `IntroPages.kt`. The doors are `search_door.rs` and `guide_door.rs` in `ffi-ios` and
-  `ffi-ohos`; no screen calls them yet. A result names its row by the schema's key or `rows.rs`' own id, which the
-  screens' ids mostly are not (`settings-haptic`, `clipboardPage`): matching them is the screens' to do.
+  `ffi-ohos`; no screen calls the guide's yet.
+- **The settings search of HarmonyOS and iPhone** only draws what `search::index` finds and goes there. A result names
+  its page by Android's route and its row by the schema's key or `rows.rs`' own id; `via` are the rows that show it where
+  it is hidden, `Platform::in_bar` the rows in a title bar, which are never pointed at: `said` tells where they are. The
+  shell's half is the way from a name to a page and a row:
+  - iPhone: `SearchOpened.page` (`ios/App/Settings/SettingsSearch.swift`) opens the page; a row says its own name with
+    `.searched("<row>")`, the generic pages' by `SettingItem.id` or `searchedAs`. `SearchAim.swift` scrolls to the id
+    without asking first, because a `List` makes a row only as it comes into sight; the row's appearing says it is there.
+  - HarmonyOS: `common/SearchPlaces.ets` maps page and row to a url and a component's id; `common/SearchAim.ets`, started
+    by `PageBar` on whatever page the search opened, finds the component by its id, widens a control to its row, scrolls
+    the page's `Scroller` (given to `PageBar`) and lays a veil over the row, so no row needs to know of it.
+  - Both: the row's own name is looked for about a second before its `via`, as a page may still be reading what shows
+    it, and all of them for five. 文字包 is on the app's first page: the search goes back to it, never opens a second.
+    The words stay because the page under the opened one is kept. The index is made once a page: on iPhone off the main
+    thread, on HarmonyOS on it, where a native object cannot change threads.
+  - **A row added, renamed or moved on a page** changes with it: its place in `pages.rs`, then `.searched` or
+    `SearchPlaces`. `SettingsSearchTests.testEveryResultHasAPageAndARow` and
+    `SearchHarness/everyResultHasAPageAndARow` open every result there can be (`all()` of the doors) and fail on the one
+    that lights another row or none. The way there and back is `SearchUITests` and the other `SearchHarness` cases.
 - 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
   `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
   drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for

@@ -27,6 +27,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **鸿蒙、iPhone 的设置能搜索了**：点右上角的 **🔍**（鸿蒙在 App 的 **设置** 页，iPhone 在 App 首页），打设置的名字、选项、快捷命令或常见的别的叫法，点结果就打开那一页、滚到那一行闪一下；返回时搜的字和结果都还在。和安卓一样。
 - **⋯ 面板里的「简体」「半角」「英文标点」改成固定的名字**：一直叫 **繁体**、**全角**、**中文标点**，亮着就是开着，不会再把「简体」看成点了会变简体。安卓、鸿蒙、iPhone 一样；读屏念「已开」「已关」。
 - **⋯ 面板三排按钮一屏放得下**（安卓）：按钮多于两排时每排收紧一点，不用再往上滑找第三排。
 - **⋯ 面板里两个分不清的名字改了**：「按键」改叫 **按键设置**，「键盘」改叫 **切键盘**。
@@ -41,6 +42,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone 导入皮肤能连键位一起导入**：确认时勾上 **一起导入**，皮肤里的键位就放进 **设置 → 布局**；不勾只要样子，和安卓一样。带布局的主题也能不勾、只要主题了。
 - **iPhone 的主题页和安卓一样全了**：你的主题下面多了 **⋯**，里面是 **信息**（样子、作者、版本、许可）、**导出**、**删除**，不用再长按；导入主题、布局前先看到样子；读屏会说主题缺深色还是浅色、为什么用不了。
 - **iPhone 有开发者页和日志了**：**关于** 里多了内置数据的版本、提交时间、构建 Git 哈希和 **开发者**：能导出的日志（没有你打的字、词和剪贴板内容）、编辑器信息检查器、引擎出错次数。内置数据超过半年时首页提醒更新。
+- **iPhone：刚复制的内容在候选栏上提示**：30 秒内点一下就粘贴，和安卓一样。点了才读剪贴板，所以提示只写「复制的号码」「复制的链接」「复制的地址」或「复制的内容」。要允许完全访问，**剪贴板与表情** 里能关（**显示剪贴板提示**），密码框里没有。
+- **iPhone：密码管理器复制的密码也收进剪贴板了**，默认画成圆点，不进搜索和备份；以前整条不收。**隐藏敏感信息（如密码）** 能关。被别的 App 标成临时的，点了能粘贴，不记进剪贴板。
+- **iPhone：复制的链接存进剪贴板历史前去掉跟踪参数**：`utm_` 开头的，和一些大网站的，没有安卓版去得全。系统剪贴板不动，**去除链接中的跟踪参数** 能关。
+- **iPhone：点候选、工具栏、⋯、符号、表情和剪贴板也有按键音和振动了**，长按出菜单时重一档，跟着 **声音与振动** 的设置走，和安卓一样。要允许完全访问。
 - **iPhone 的 App 能横过来用了**，**通用输入** 里多了 **每页候选数**（长按候选的 **往后排** 排到第几个之后）；拼音用着自己导入的九键布局时，**输入法** 页也有 **九键** 那一栏。
 - **手写** 按钮在写不了的地方变灰：数字键盘、符号、表情、快速输入、Unicode 里，和开着读屏时。以前那里也亮着，点了没用。按钮不挪位置，点了说为什么。安卓、鸿蒙都有。
 - 鸿蒙：插着实体键盘时，光标旁的小窗里也有编码提示和候选词注音，长按候选弹出和屏幕键盘上一样的菜单。
@@ -248,6 +253,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.
 - **⋯'s toggles keep one name**: **Traditional**, **Full-width** and **Chinese punctuation**, lit while on, where a cell used to turn into Simplified, Half-width or English punctuation. On Android, HarmonyOS and iPhone; screen readers say whether each is on.
 - **⋯'s three rows fit on one screen** (Android): the rows close up a little instead of leaving the third to be scrolled to.
 - **Two names in ⋯ told apart**: 按键 is now **按键设置** (Key settings) and 键盘 is **切键盘** (Choose keyboard).

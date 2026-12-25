@@ -2351,6 +2351,8 @@ export interface Clip {
   text: string;
   favorite: boolean;
   time: number;
+  /** Never here: HarmonyOS marks no copy so. */
+  sensitive: boolean;
 }
 
 /** What an undo puts back. */
@@ -2370,6 +2372,8 @@ export interface ClipCard {
   id: number;
   shown: string;
   time: number;
+  sensitive: boolean;
+  masked: boolean;
 }
 
 /** `kinds`: a clip's by the filter's bits (1 号码, 2 链接, 4 地址), as `ids` go; `offered`: all there are. */
@@ -4161,6 +4165,8 @@ export class SettingsFinder {
   constructor(english: boolean, autoLevel: string, tableLayouts: boolean);
   /** The best first; none for a blank query. added: the user's input methods, null while not known. */
   find(query: string, added: string[] | null): FoundSetting[];
+  /** Every result there can be, for the tests, which open each. */
+  all(): FoundSetting[];
 }
 
 /** introSeen: the newest version whose intro was shown, '' for none, not there while not judged (guideClassify). */

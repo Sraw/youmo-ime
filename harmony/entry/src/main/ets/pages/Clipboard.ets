@@ -21,6 +21,7 @@ const TAG = 'youmo';
 @Entry
 @ComponentV2
 struct ClipboardPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   private clips: Clips | undefined = undefined;
   @Local s: Settings = new Settings();
@@ -284,8 +285,8 @@ struct ClipboardPage {
 
   build() {
     Column() {
-      PageBar({ title: '剪贴板', onBack: () => this.onBackPress() })
-      Scroll() {
+      PageBar({ title: '剪贴板', onBack: () => this.onBackPress(), scroller: this.scroller })
+      Scroll(this.scroller) {
         if (this.editing) {
           this.form()
         } else {
