@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { SwipeCommandGroup, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { addedSaid, FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
 import { Settings } from '../main/ets/common/Settings';
@@ -64,6 +64,15 @@ export default function keySwipesTest() {
       const back = swipeWrites(now, stored());
       expect(JSON.stringify(back.removes)).assertEqual('["key_lists"]');
       expect(swipeWrites(was, stored()).puts.length).assertEqual(0);
+    });
+
+    it('says why what was typed was not added', 0, () => {
+      expect(addedSaid({ code: '', long: '', full: false }, false, 16)).assertEqual('');
+      expect(addedSaid({ code: 'U+F8C1', long: '', full: false }, false, 16)).assertEqual('U+F8C1 是键盘内部用的按键码，不能设成按键字符。');
+      expect(addedSaid({ code: '', long: 'zhangsan1990@gmail.com', full: false }, false, 16))
+        .assertEqual('每项最多 16 个字，没有加上；长的请用滑动的文字。');
+      expect(addedSaid({ code: '', long: '', full: true }, true, 24)).assertEqual('一列最多 24 项，多出的没有加上。');
+      expect(addedSaid({ code: '', long: '', full: true }, false, 16)).assertEqual('一个键最多 16 个字符，多出的没有加上。');
     });
 
     it('puts what its door holds back into the settings, but the sideways ways', 0, () => {

@@ -28,8 +28,8 @@ import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
-  capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedIn, storedOf,
-  FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
+  addedSaid, capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedIn,
+  storedOf, FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
@@ -162,6 +162,7 @@ struct KeySwipesPage {
   @Local canUndo: boolean = false;
   @Local canResetAll: boolean = false;
   @Local listsNewer: boolean = false;
+  @Local swipesNewer: boolean = false;
   @Local scrollNewer: boolean = false;
   @Local scrollRows: SwipeScrollRow[] = [];
   // the pet card's: each gesture's command ('' for none), and whether the theme has a pet and a place was dragged to
@@ -540,6 +541,7 @@ struct KeySwipesPage {
     this.canUndo = door.canUndo();
     this.canResetAll = door.canResetAll();
     this.listsNewer = door.listsNewer();
+    this.swipesNewer = door.swipesNewer();
     this.scrollNewer = door.scrollNewer();
     this.scrollRows = door.scrollRows();
     this.pet = petActionsRead(this.s.petActions);
@@ -724,16 +726,12 @@ struct KeySwipesPage {
       return true;
     }
     const added = door.editorAdd(this.field, this.addMark);
-    if (added.code.length > 0) {
-      this.fieldError = `${added.code} 是键盘内部用的按键码，不能设成按键字符。`;
-      this.edited();
-      return false;
+    this.fieldError = addedSaid(added, this.mode === 'scroll', this.ed?.max ?? 0);
+    if (added.code.length === 0 && added.long.length === 0) {
+      this.field = '';
     }
-    this.field = '';
-    this.fieldError = added.full ? (this.mode === 'scroll' ? `一列最多 ${this.ed?.max ?? 0} 项，多出的没有加上。` :
-      `一个键最多 ${this.ed?.max ?? 0} 个字符，多出的没有加上。`) : '';
     this.edited();
-    return !added.full;
+    return this.fieldError.length === 0;
   }
 
   @Monitor('up.kind', 'up.text', 'up.variables', 'up.textLabel', 'up.command', 'up.asText', 'up.commandLabel',
@@ -1016,6 +1014,9 @@ struct KeySwipesPage {
         .fontSize(13).fontColor(GREY).margin({ top: 4 })
       if (this.listsNewer) {
         this.small('长按字符是新版本的应用设置的：原样保留，这里不能改。', RED)
+      }
+      if (this.swipesNewer) {
+        this.small('上下左右滑是新版本的应用设置的：原样保留，这里不能改。', RED)
       }
       if (this.tabNow().form === FUNCTION_FORM) {
         Flex({ wrap: FlexWrap.Wrap }) {

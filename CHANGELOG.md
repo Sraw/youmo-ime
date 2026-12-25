@@ -104,7 +104,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
-- 安卓：长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- 安卓、鸿蒙：长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
 - 皮肤和内置主题同名时能导入了，名字后面加「（皮肤）」；同文等皮肤的回车键颜色和功能键一致。
 - 快速输入和 Unicode 输入不会再同时开着抢按键。
 - 安卓：输入法删光时留下拼音和英文，不再变成「不可用」。
@@ -229,7 +229,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
 - Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
-- Android: a long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- Android and HarmonyOS: a long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
 - A skin named as a built-in theme can be imported, with 「（皮肤）」 after its name; the return key of Trime and other skins has the function keys' colour.
 - Quick input and Unicode input are no longer open at once.
 - Android: deleting every input method leaves Pinyin and English.

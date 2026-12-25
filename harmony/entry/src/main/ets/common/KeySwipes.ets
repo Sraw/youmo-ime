@@ -2,7 +2,7 @@
 // SwipePageDoor.
 import { preferences } from '@kit.ArkData';
 import type {
-  SwipeCommandGroup, SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
+  SwipeAdded, SwipeCommandGroup, SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
 } from 'libyoumo_ohos.so';
 import { SHUANGPIN, STROKE } from './InputMethods';
 import { LayoutEntry } from './Layouts';
@@ -253,6 +253,18 @@ export function storedOf(s: Settings): SwipeStored {
     left: s.swipeLeft && s.drawing !== DRAWS_GLIDE, right: s.swipeRight && s.drawing !== DRAWS_GLIDE,
     leftAt: s.swipeLeftAt, rightAt: s.swipeRightAt
   };
+}
+
+// what an add to a key's long press, or ([scroll]) to a list, says under its field; '' where all of it went in. An item
+// is KeyLists.MAX_ITEM's sixteen characters at most, said as Android's popup_overrides_too_long
+export function addedSaid(added: SwipeAdded, scroll: boolean, max: number): string {
+  if (added.code.length > 0) {
+    return `${added.code} 是键盘内部用的按键码，不能设成按键字符。`;
+  }
+  if (added.long.length > 0) {
+    return '每项最多 16 个字，没有加上；长的请用滑动的文字。';
+  }
+  return !added.full ? '' : scroll ? `一列最多 ${max} 项，多出的没有加上。` : `一个键最多 ${max} 个字符，多出的没有加上。`;
 }
 
 // what the page's door holds now put back into [s], so that all that reads the settings after an action reads its change.
