@@ -605,7 +605,7 @@ pub const OHOS: Platform = Platform {
             "SizeStyle",
             "configure_look",
             "",
-            &[SIZE, section("section_size", &["pet_above"]), KEY_STYLE, ANIMATION],
+            &[SIZE, section("section_size", &["pet_above", "landscape_under_cutout"]), KEY_STYLE, ANIMATION],
         ),
         under("Theme", "Layouts", LAYOUTS, "", &[]),
         KEYS,

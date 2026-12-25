@@ -4,6 +4,7 @@ import { display } from '@kit.ArkUI';
 import {
   codeStripDp, keyboardRoom, keyboardStyleShown, keyStyle, SceneLayout, SceneTheme, screenLandscape, SizeSettings
 } from 'libyoumo_ohos.so';
+import { INSETS } from '../../common/Look';
 import { CANDIDATE_READING, optionIn } from '../../common/InputMethods';
 import { Settings } from '../../common/Settings';
 import { SYSTEM_ROW } from '../../common/SizeStyle';
@@ -17,7 +18,8 @@ const HALF = 0.5;
 class Room {
   width: number = 0;
   bar: number = 0;
-  side: number = 0;
+  left: number = 0;
+  right: number = 0;
   keys: number = 0;
   bottom: number = 0;
   look: PreviewLook = new PreviewLook();
@@ -59,7 +61,10 @@ export struct SizePreview {
     const r = new Room();
     r.width = drawn(screen.width);
     r.bar = drawn(k.bar + k.code);
-    r.side = drawn(k.side);
+    // a cutout beside the keys, as PanelRoom keeps them clear of it
+    const clear = turned && !z.underCutout;
+    r.left = drawn(k.side) + (clear ? INSETS.left * HALF : 0);
+    r.right = drawn(k.side) + (clear ? INSETS.right * HALF : 0);
     r.keys = drawn(k.keys);
     r.bottom = drawn(k.bottom + below);
     r.look.compact = k.compact;
@@ -74,11 +79,11 @@ export struct SizePreview {
       LayoutPreview({
         layout: this.layout, theme: this.theme, dark: this.dark, icons: this.icons, assets: this.assets, look: this.room.look
       })
-        .width(this.room.width - 2 * this.room.side)
+        .width(this.room.width - this.room.left - this.room.right)
         .height(this.room.keys)
     }
     .width(this.room.width)
-    .padding({ top: this.room.bar, bottom: this.room.bottom })
+    .padding({ left: this.room.left, right: this.room.right, top: this.room.bar, bottom: this.room.bottom })
     .backgroundColor(css(this.theme.colors()['background'] ?? 0))
     .borderRadius(8)
     .clip(true)

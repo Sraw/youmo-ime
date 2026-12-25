@@ -936,6 +936,26 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "你好hello")
     }
 
+    /// The panels' 最近 go with it, those used before the span stay.
+    // @Uat("TB-131")
+    func testClearRecentClearsThePanelsRecents() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        let old = KeyClock.date().addingTimeInterval(-7200)
+        RecentStore.use("🐱", .emoji, at: old, in: h.settings)
+        RecentSymbols.use("@", at: old, in: h.settings, habits: true)
+        RecentStore.use("🐶", .emoji, in: h.settings)
+        RecentStore.use("^_^", .emoticon, in: h.settings)
+        RecentSymbols.use("#", in: h.settings, habits: true)
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        XCTAssertEqual(RecentStore.shown(.emoji, in: h.settings), ["🐱"])
+        XCTAssertEqual(RecentStore.shown(.emoticon, in: h.settings), [])
+        XCTAssertEqual(RecentSymbols.list(in: h.settings, habits: true), ["@"])
+    }
+
     /// 快速输入's keyword from English too: its first entry goes in before 清掉最近 clears.
     // @Uat("KB-474")
     func testClearOverQuickInputFromEnglish() throws {

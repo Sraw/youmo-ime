@@ -101,11 +101,12 @@ export function uatLook(want: Want, context: common.UIAbilityContext): void {
   }
 }
 
-/** The app's window turned (`--ps uat landscape`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
+/** The app's window turned (`--ps uat landscape`, `landscape-inverted`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
 export function uatTurn(want: Want, stage: window.WindowStage | undefined): void {
-  const landscape = asks(want, 'landscape');
-  if (landscape || asks(want, 'portrait')) {
-    stage?.getMainWindowSync().setPreferredOrientation(landscape ? window.Orientation.LANDSCAPE : window.Orientation.PORTRAIT);
+  const to = asks(want, 'landscape') ? window.Orientation.LANDSCAPE :
+    asks(want, 'landscape-inverted') ? window.Orientation.LANDSCAPE_INVERTED : asks(want, 'portrait') ? window.Orientation.PORTRAIT : undefined;
+  if (to !== undefined) {
+    stage?.getMainWindowSync().setPreferredOrientation(to);
   }
 }
 

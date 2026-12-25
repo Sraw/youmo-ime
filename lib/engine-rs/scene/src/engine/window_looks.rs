@@ -6,6 +6,7 @@ use crate::shape::kmin;
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascades, KeyLook};
 use crate::theme::colors::{Argb, ColorExpr};
+use crate::theme::pack_check::{contrast_ratio, over};
 use crate::theme::selector::{Set, Target};
 use crate::theme::values::{Fill, Value};
 
@@ -53,6 +54,13 @@ pub struct SideButton {
 pub fn handle_color(base: Argb, ink: Argb) -> Argb {
     let mix = |b: i32, i: i32| (TENTHS * b + HANDLE_INK_TENTHS * (i - b) + TENTHS / 2) / TENTHS;
     Argb::of(base.alpha(), mix(base.red(), ink.red()), mix(base.green(), ink.green()), mix(base.blue(), ink.blue()))
+}
+
+/// Android's `SceneWindow.darkButtonsOn`: not its luminance over a half, as a mid grey's white buttons stand out less than
+/// black ones.
+pub fn dark_buttons_on(color: Argb) -> bool {
+    let opaque = Argb::of(255, color.red(), color.green(), color.blue()).0;
+    contrast_ratio(0xff00_0000_u32 as i32, opaque) > contrast_ratio(-1, opaque)
 }
 
 fn with(scenes: &Set, s: &str) -> Set {
@@ -196,6 +204,11 @@ impl WindowLooks {
             None => None,
         };
         c.filter(|c| !c.transparent())
+    }
+
+    /// What the keys end on goes on in under them, over `base`; the system's bar too, but for the theme's own `navbar`.
+    pub fn under_keys(&self, scenes: &Set, base: Argb) -> Argb {
+        self.keyboard_bottom(scenes).map_or(base, |c| Argb(over(c.0, base.0)))
     }
 
     // none where there are no stops, which the reader never makes but wasm would trap on

@@ -471,6 +471,15 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
                 let s = self.session.apply(action);
                 self.listed(s)
             }
+            // its own reading taken lists a syllable tapped still, by the same strokes
+            Action::Syllable { .. } => {
+                let s = self.session.apply(action);
+                if s.syllable_listed < 0 {
+                    self.end();
+                }
+                self.pager.reset();
+                self.listed(s)
+            }
             _ => self.passed(action),
         }
     }

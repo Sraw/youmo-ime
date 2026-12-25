@@ -1456,6 +1456,7 @@ impl<'e> HostCore<'e> {
                 self.s.events.push(HostEvent::Paged {
                     candidates: Vec::new(),
                     cursor_index: -1,
+                    lead_in: 0,
                     has_prev: false,
                     has_next: false,
                     layout_hint: LayoutHint::NotSet,
@@ -1467,10 +1468,17 @@ impl<'e> HostCore<'e> {
                 (0..size).filter_map(|i| self.on_page(uid, i as i32).map(|w| (self.label(uid, i), w))).collect();
             let page = self.entries(uid, &words);
             let pageable = self.pageable(uid, list);
-            let (cursor_index, layout_hint) = self.cursor_and_hint(uid, list);
+            let (cursor_index, lead_in, layout_hint) = self.cursor_and_hint(uid, list);
             let has_prev = pageable && self.has_prev(uid, list);
             let has_next = pageable && self.has_next(uid, list);
-            self.s.events.push(HostEvent::Paged { candidates: page, cursor_index, has_prev, has_next, layout_hint });
+            self.s.events.push(HostEvent::Paged {
+                candidates: page,
+                cursor_index,
+                lead_in,
+                has_prev,
+                has_next,
+                layout_hint,
+            });
             return;
         }
         let Some(list) = list else {
@@ -1512,14 +1520,16 @@ impl<'e> HostCore<'e> {
         self.s.events.push(HostEvent::Candidates { total, candidates, predicting, lead, lead_in });
     }
 
-    fn cursor_and_hint(&self, uid: i32, list: PanelList) -> (i32, LayoutHint) {
-        let Some(ic) = self.contexts.get(uid) else { return (-1, LayoutHint::NotSet) };
+    // the page's highlighted one, in how many ms it is, and how the page is laid out
+    fn cursor_and_hint(&self, uid: i32, list: PanelList) -> (i32, i64, LayoutHint) {
+        let none = (-1, 0, LayoutHint::NotSet);
+        let Some(ic) = self.contexts.get(uid) else { return none };
         match list {
-            PanelList::Engine => {
-                (ic.property_if_made::<EngineCandidateList>().map_or(-1, |l| l.cursor_index()), LayoutHint::NotSet)
-            }
+            PanelList::Engine => ic
+                .property_if_made::<EngineCandidateList>()
+                .map_or(none, |l| (l.cursor_index(), l.lead_in, LayoutHint::NotSet)),
             PanelList::Temp(owner) => {
-                self.s.temp_list(ic, owner).map_or((-1, LayoutHint::NotSet), |l| (l.cursor_index(), l.layout_hint))
+                self.s.temp_list(ic, owner).map_or(none, |l| (l.cursor_index(), 0, l.layout_hint))
             }
         }
     }

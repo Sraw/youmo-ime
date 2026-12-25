@@ -199,9 +199,15 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
 What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
 field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
 field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
-A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+A restart is the same field only where `FieldRestart` can tell (of a web page's or a Compose screen's, the cursor where it was
+reported; with ink half drawn also the text before it, read off the main thread as the character's first stroke began,
+`InkField`: not known, or not there yet, the ink stays; a page that rewrites its text during the character loses it); in doubt it is offered. HarmonyOS writes before its field
 goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
 start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
+
+How long one stays is `NoticeState::show`'s on every platform: 1 s said, 3 s with a button, 2 s for a failure the engine reports,
+which typing does not put away (the iPhone's, which covers the code, goes as a code is typed). The iPhone asks `notice_ms` (`Notices.swift`); what is said once and is long to read names
+its own time (`lasts`), and VoiceOver has 30 s. `OrderNoticeHarnessTests` holds the times.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
@@ -738,6 +744,15 @@ starts at the screen's top with the cutout as its top inset. Below API 35 the sy
 colour over such an inset, by default the input method theme's light one (a strip over a dark app), so `onCreate` also makes that
 colour transparent and takes its contrast scrim off; from API 35 edge to edge makes it transparent itself.
 
+HarmonyOS (`ime/PanelRoom.ets`): the panel is the screen's width either way up, so the strip at a cutout is the page's own
+padding. `cutoutsBeside` works its width out of `display.getCutoutInfo`, each cutout being of the edge it is nearest (a top corner's
+camera is of the top, a bottom corner's of the side), turned only and with 横屏时铺到刘海下面 off; the system's insets beside the keys
+(`getSystemPanelCurrentInsets`) are kept clear of whatever the setting says, the wider of the two winning. The system's row
+under the keys is the system's, but its colours are given (`setSystemPanelButtonColor`, API 22): the same rule as above in Rust
+(`window_looks.rs` `under_keys`, `navbar`, `dark_buttons_on`, through `systemRowLook`), the page drawing the same ground in the
+row's room and the keys' own over it in the bottom padding; floating, both are handed back to the system; before API 22 the ground is the keys' own. Tests:
+`Panel.test.ets`, `floating_moves.rs`; LS-58, LS-59, LS-82.
+
 The candidate bar, the expanded candidates and the hardware keyboard's window are drawn by their views
 as the theme's `candidate`, `candidates-divider`, `bar` and `candidates-panel` say (060-render-p3 T6a):
 the engine works out a `BarLook` (keyboard-scene `engine/BarLook`: per candidate plain, `:first`,
@@ -779,10 +794,20 @@ fcitx's label for number; a screen reader reads the candidate without the theme'
 text's content description). `:first` is the one space commits (`HostEvent.Candidates.lead`): in the bar
 the list's first while typing (scrolled, still it, out of sight), the space pick with 空格上屏联想词 (drawn only after `HostEvent.Candidates.leadIn`, the 0.3 s a space is still a space:
 `HorizontalCandidateComponent` posts it), none on plain predictions; in the hardware keyboard's window the cursor's (`HostEvent.Paged.cursorIndex`, already
-drawn `:selected`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
+drawn `:selected`, with its own `leadIn`; the iPhone's bar, which is paged too, goes by the two: `KeyReply.lead` and `lead_in`, `CandidateBar.light`); in the expanded grid only past the bar's cells (`PagingCandidateViewAdapter.lead`), so never
 while the bar shows it. `gap` is the horizontal bar's alone; `padding` the bar's
 alone (the expanded grid and the hardware keyboard's window keep their own); the
 hardware keyboard's window has no pressed colour.
+
+The iPhone's bar (`CandidateBar.swift`) is two rows, the code over the words, and its words scroll within a page, so a word past the edge
+is dragged to rather than left to ⌄. What a word takes is still the board crate's rule: cut by `bar_word_room` and `bar_cut_at` (the first and
+the one space commits whole, drawn smaller where the bar is narrower), English's three places by `bar_english_widths` (`bar_layout::Fit`),
+each through `ffi-ios` `sizes_door`. They are worked out for the room the row will have (`wordsRoom`), and once more only if it is laid
+out at another (`wordsLaidOut`), so a key measures each word once. The code row is a scroll view that `code_row::scroll_for`
+keeps the cursor in sight of when the code is told; a drag stays till the next. Rule, `CandidateBar`, `CandidateFace` (what is cut and
+drawn smaller) and `BarUatHarnessTests` change together. The expanded page draws a table's hint beside its word (`CandidateRead.hint`)
+and counts it in the word's columns.
+
 One BarLook is worked out for a bar and handed to its holders (`HorizontalCandidateViewAdapter.bar`,
 `PagingCandidateViewAdapter.bar`, `PagedCandidatesUi`). `CandidateViewHolder` draws a holder bound at another index again where its
 look or label differs (the first's own look, its number). The candidate's size is still 候选字号's
@@ -2749,7 +2774,11 @@ records (`Removal::imports`) and `import_again` appends them, those the batch ha
 another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
 undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
 longer offered after another edit.
-Tests: `base_dictionaries_tests.rs`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
+The 基础词库 page makes what is owed as it opens and, where nothing is by the files' names, sizes and times, looks at them whole
+(`Dictionaries::make`, off the main thread), so one damaged in place is made again; HarmonyOS's `BaseShelf.updateOwed` then says
+nothing of 正在更新, a start of the app or a restore does only what is owed. A picked file is read where it is, with seeks:
+the iPhone's picker gives one coordinated to be there whole, HarmonyOS's one of its file system, neither a pipe as an Android provider may. `-importBase` and `-holdImport <file>` (Debug) are the UI test's.
+Tests: `base_dictionaries_tests.rs`, `RestoresHarness/theBasesPageMakesADamagedFileAgain`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
 testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
 
 ## Permissions and privacy

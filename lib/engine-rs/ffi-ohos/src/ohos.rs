@@ -81,6 +81,13 @@ fn opening() {
     typist::set_sink(hilog);
 }
 
+/// `youmo_typist::fonts::FontTexts`.
+#[napi(object)]
+pub struct FontTexts {
+    pub emoji: Vec<String>,
+    pub text: Vec<String>,
+}
+
 /// What one key or pick does to the field and the bar (`Reply`), with JS's names.
 #[napi(object)]
 pub struct KeyReply {
@@ -587,6 +594,20 @@ impl Engine {
     pub fn clear_recent(&self, span: String) -> Result<Option<RecentCleared>> {
         let done = self.typist.clear_recent(&span).map_err(failed)?;
         Ok(done.map(|c| RecentCleared { from_minute: c.from_minute, said: c.said }))
+    }
+
+    /// The emoji and the characters, one at a time, that candidates may hold and a font may lack.
+    #[napi(catch_unwind)]
+    pub fn font_asks(&self) -> FontTexts {
+        let t = self.typist.fonts().asks();
+        FontTexts { emoji: t.emoji, text: t.text }
+    }
+
+    /// Those of [fontAsks] the fonts lack: no candidates from now on.
+    #[napi(catch_unwind)]
+    pub fn fonts_lack(&self, lacking: FontTexts) -> Result<()> {
+        let lacking = youmo_typist::fonts::FontTexts { emoji: lacking.emoji, text: lacking.text };
+        self.typist.fonts().lack(lacking).map_err(failed)
     }
 
     /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone), 常用词 as
@@ -2607,6 +2628,12 @@ impl SceneTheme {
     #[napi(catch_unwind)]
     pub fn window_look(&self, scenes: Vec<String>, top: bool) -> Option<crate::floating_moves::WindowLook> {
         crate::floating_moves::window_look(&self.0, scenes, top)
+    }
+
+    /// The system's row under the docked keyboard, whose ground is [base]; null where the theme does not read.
+    #[napi(catch_unwind)]
+    pub fn system_row_look(&self, scenes: Vec<String>, base: u32) -> Option<crate::floating_moves::SystemRowLook> {
+        crate::floating_moves::system_row_look(&self.0, scenes, base)
     }
 
     /// What else the theme writes for the bar and the panels, [scenes] as barLook's; null where it does not read.

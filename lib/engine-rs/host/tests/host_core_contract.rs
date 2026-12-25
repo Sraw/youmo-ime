@@ -556,7 +556,7 @@ fn the_paged_window_shows_the_page_labels_by_number_and_turns_while_composing() 
     t.core.set_candidate_paging_mode(1);
     t.mark();
     t.typed(&strs(&cs(1..=10)), 5, None, 0);
-    let Some(HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint }) =
+    let Some(HostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint, .. }) =
         t.log.iter().rev().find(|e| matches!(e, HostEvent::Paged { .. })).cloned()
     else {
         panic!("{:?}", t.log)

@@ -891,8 +891,8 @@ impl Dictionaries {
         Ok(match compiled_header(&path) {
             Some((compiled, of)) => Merged {
                 dictionary: Some(RsMergedRef { path: path.to_string_lossy().into_owned(), stamp: compiled.clone() }),
-                // told again once an index is made
-                token: [&format!("{FILE} {compiled}")]
+                // told again once an index is made, or a damaged file made again of the same dictionaries
+                token: [&format!("{FILE} {compiled} {}", fs::metadata(&path).map_or(0, |m| modified_ms(&m)))]
                     .into_iter()
                     .chain(&self.indexed(&compiled))
                     .map(String::as_str)

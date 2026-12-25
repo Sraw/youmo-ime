@@ -2027,3 +2027,8 @@ def tb421(d):
 case("TB-434", needs="manual:上千条和很长的条目、各种键盘大小、大字体、升级后的旧条目，手工看；字体、单手、悬浮、左右分开时的样子在 JVM 上看过")(lambda d: None)
 case("TB-446", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 PanelsHarness 的 theThemesLooksComeAgainAsTheWindowTurns；一排的样子手工看")(lambda d: None)
 case("TB-447", platforms="ios", needs="iosunit:LooksHarnessTests 的 testTheThemesStylesReachTheBarAndThePanels；一排的样子手工看")(lambda d: None)
+case("TB-480", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongCandidateIsCutButTheFirst、testEnglishHasThreeEqualPlaces")(lambda d: None)
+case("TB-481", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongCodeFollowsTheCursorAndIsDragged")(lambda d: None)
+case("TB-482", platforms="harmony,ios", needs="iosunit,harmonyunit,manual:BarUatHarnessTests 的 testWhatNoFontDrawsIsNoCandidate；鸿蒙 harness 的 TypingHarness 的 whatNoFontDrawsIsNoCandidate；老系统的真机上看一眼")(lambda d: None)
+case("TB-483", platforms="ios", needs="iosunit:OrderNoticeHarnessTests 的 testHowLongANoticeStays")(lambda d: None)
+case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenuWithNoKeyOpensThePage")(lambda d: None)

@@ -3,6 +3,7 @@
 //! (N-API, UniFFI) only converts.
 
 use crate::address_backups;
+use crate::fonts::Lacking;
 use crate::host::{self, BULK, PAGED, UserFiles};
 use crate::menu::{Held, table_name};
 use crate::opener::Stamp;
@@ -14,7 +15,7 @@ use std::io::ErrorKind as IoKind;
 use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::sync::{Arc, Mutex, OnceLock, RwLock, Weak};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use youmo_board::clipboard_search::ClipboardSearch;
 use youmo_engine::handwriting::InkReading;
@@ -80,7 +81,7 @@ pub fn to_sink(level: Level, class: &str, message: &str) {
 }
 
 /// The engine's files from a pack or a directory; the rest of what it asks answered as a keyboard with no settings
-/// pages would: every glyph drawn, no custom phrases to save, its messages to the [Sink] and kept for a debug page.
+/// pages would: no custom phrases to save, its messages to the [Sink] and kept for a debug page.
 pub struct PackListener {
     pub(crate) source: DataSource,
     offset_ms: AtomicI32,
@@ -91,6 +92,8 @@ pub struct PackListener {
     pub(crate) kept_aside: AtomicUsize,
     // something learned or a list refused by the disk since the last take
     unkept: AtomicBool,
+    // what the device's fonts lack, none till told ([Fonts::lack](crate::fonts::Fonts::lack))
+    pub(crate) lacking: RwLock<Lacking>,
     // whose address book rides in the backups ([address_backups]); none on memory alone
     pub(crate) user_dir: Option<PathBuf>,
 }
@@ -132,8 +135,8 @@ impl EngineListener for PackListener {
         self.keep(Level::Warn, "learning not kept", "");
     }
 
-    fn shows(&self, _text: String, _emoji: bool) -> bool {
-        true
+    fn shows(&self, text: String, emoji: bool) -> bool {
+        self.lacking.read().unwrap_or_else(|p| p.into_inner()).draws(&text, emoji)
     }
 
     fn now(&self) -> i64 {
@@ -383,7 +386,7 @@ pub struct Reply {
     /// After [Typist::show_whole_list]: how many candidates there are, [candidates] the first 16 at most; -1 not counted,
     /// more than these.
     pub total: i32,
-    /// After it: the one space commits, drawn as the first; -1 none, as for the first [lead_in] ms.
+    /// The one space commits, drawn as the first, its place in [candidates]' list; -1 none, as for the first [lead_in] ms.
     pub lead: i32,
     pub lead_in: i64,
     /// A page's highlighted candidate (fcitx's cursor), its place on the page; -1 for the whole list.
@@ -673,6 +676,7 @@ impl Typist {
             unsaved: AtomicUsize::new(0),
             kept_aside: AtomicUsize::new(0),
             unkept: AtomicBool::new(false),
+            lacking: RwLock::default(),
             user_dir: user_dir.map(Path::to_path_buf),
         });
         if let Some(d) = &waiting {

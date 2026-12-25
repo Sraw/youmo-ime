@@ -74,6 +74,16 @@ final class SymbolPanelTests: XCTestCase {
         XCTAssertEqual(p.symbols(SymbolPanel.recent), ["#"])
     }
 
+    /// 清掉最近's: what was used since goes, the rest stays; an older build's, without times, is of long ago.
+    func testClearedFromATimeOn() {
+        store.set(["texts": ["旧"], "clearings": 0], forKey: "picker_recently_used.symbol")
+        for (i, s) in ["@", "#"].enumerated() {
+            RecentSymbols.use(s, at: Date(timeIntervalSince1970: Double(i + 1)), in: store, habits: true)
+        }
+        RecentSymbols.clear(from: 2000, in: UserDefaults(suiteName: suite))
+        XCTAssertEqual(panel().symbols(SymbolPanel.recent), ["@", "旧"])
+    }
+
     func testAListWrittenFromBeforeTheAppClearedItIsNone() {
         let p = panel()
         p.use("@")
