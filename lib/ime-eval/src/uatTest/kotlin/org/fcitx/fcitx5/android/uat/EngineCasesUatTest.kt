@@ -29,10 +29,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/'s cases of the engine alone that no other class here has, over the app's data. */
 class EngineCasesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
+
     private fun EngineReplay.typed(keys: String): List<String> {
         focus("")
         type(keys)

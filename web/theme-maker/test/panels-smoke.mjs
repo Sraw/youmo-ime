@@ -168,6 +168,26 @@ async function main() {
     const src = await source();
     check(/name="aaa" value="#123456"/.test(src) && !/name="bbb"/.test(src), 'undo a rename: the row edits the colour it shows');
 
+    // one added while the dark version is shown is a colour of both; a name longer than the app takes is refused there
+    await click('这个主题有浅色版');
+    await wait(300);
+    const toneWas = await js(`document.getElementById('dark').textContent`);
+    if (toneWas !== '深色') await js(`document.getElementById('dark').click()`);
+    await wait(300);
+    const add = async (name) => {
+      await click('加一个');
+      await js(`document.activeElement.select()`);
+      await type(name);
+      await js(`[...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '加').click()`);
+      await wait(400);
+    };
+    await add('inDark');
+    check((await source()).split('name="inDark"').length === 3 && !/inDark/.test(await js(`document.getElementById('problems').textContent`)), 'a colour added in 深色: in both versions, no problem: ' + await js(`document.getElementById('problems').textContent`));
+    await add('n'.repeat(33));
+    check(!/n{33}/.test(await source()) && /32/.test(await js(`document.getElementById('toast').textContent`)), 'a colour name of 33 characters is refused');
+    for (const id of ['undo', 'undo', ...(toneWas === '深色' ? [] : ['dark'])]) await js(`document.getElementById('${id}').click()`);
+    await wait(300);
+
     await js(`document.querySelector('[data-tab=background]').click()`);
     await wait(200);
     const choose = (color) => js(`(async () => {
@@ -582,6 +602,12 @@ async function main() {
     await js(`document.getElementById('undo').click()`);
     await wait(300);
     check(/<font [^>]*tiny/.test(lettered) && /<style [^>]*\bfont="tiny/.test(lettered) && await source() === unlettered, '上传字体…: added and chosen, one ↶ takes both back: ' + (/<style [^>]*\bfont="[^>]*>/.exec(lettered) || [''])[0]);
+    // one cut short: said in the problems, as the app's import may refuse it
+    await put('上传字体…', 'cut.ttf', 'new Uint8Array(' + JSON.stringify(tiny.slice(0, 200)) + ')');
+    const cutShort = await js(`document.getElementById('problems').textContent`);
+    await js(`document.getElementById('undo').click()`);
+    await wait(300);
+    check(/字体「cut\.ttf」读不出来/.test(cutShort) && !/读不出来/.test(await js(`document.getElementById('problems').textContent`)), 'a font that does not read: said, and gone with it: ' + cutShort);
 
     await js(`document.querySelector('[data-tab=keys]').click()`);
     await range('all');

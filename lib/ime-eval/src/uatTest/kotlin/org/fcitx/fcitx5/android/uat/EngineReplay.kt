@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -17,8 +18,7 @@ import org.fcitx.fcitx5.android.host.Capability
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.editing.FieldWritten
+import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -187,7 +187,7 @@ class EngineReplay(
 
     private var sending = false
 
-    private val policy = FieldPolicy(FieldWritten())
+    private val policy = RustEditing(FakeEditor()).policy
 
     /** A long press's [op] on a candidate (KotlinHost.learning), sent only if the menu offers it on the candidate still shown. */
     fun learn(op: LearningOp): LearningResult =

@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
@@ -30,6 +31,8 @@ internal fun HostReplay.strokes(keys: String) {
 
 /** uat/10-tables.md's 笔画 cases: the 笔画 keyboard's keys (h s p n z, `*` 通配, `'` 分词) through the host on the app's data. */
 class StrokeInputUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("TBL-63")

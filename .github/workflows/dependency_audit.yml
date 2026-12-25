@@ -1,0 +1,36 @@
+name: Dependency Audit
+
+# The Rust crates the lock files pin held to RustSec's advisories: a published vulnerability in one fails the run
+# (unmaintained and yanked ones are only named). Weekly, as an advisory comes without a commit. Gradle's and npm's
+# libraries are not looked at: they have no list a reader without write access checks.
+
+on:
+  schedule:
+    - cron: "23 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # run from the root: in lib/engine-rs cargo would want the toolchain pinned there
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --version 0.23.0 --locked
+
+      - name: Audit the lock files
+        run: |
+          failed=0
+          for lock in lib/engine-rs/Cargo.lock harmony/ink/check/Cargo.lock; do
+            echo "== $lock"
+            cargo audit --file "$lock" || failed=1
+          done
+          exit $failed

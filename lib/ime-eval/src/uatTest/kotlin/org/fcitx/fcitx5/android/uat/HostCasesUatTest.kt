@@ -17,10 +17,13 @@ import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/ cases moved off the device whole: each case's 操作 on [HostReplay], its 预期 asserted as the .md has it. */
 class HostCasesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("KB-14")

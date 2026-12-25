@@ -8,7 +8,7 @@
 # files at a time: it decodes all the files it is given at once, or it runs out of memory
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-cmake_bin=$(ls -d "${ANDROID_HOME:-$HOME/android_sdk}"/cmake/*/bin | sort -V | tail -1)
+cmake_bin=$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/cmake/*/bin | sort -V | tail -1)
 export PATH=$cmake_bin:$PATH
 work=$here/build/host-eval
 cmake -G Ninja -S "$here/src/main/cpp" -B "$work" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \

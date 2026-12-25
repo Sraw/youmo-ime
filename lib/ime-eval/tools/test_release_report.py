@@ -1,8 +1,10 @@
 """release-report.sh's `cell` and engine-data.sh's copy of it, `top1`, run as the scripts have them on tables laid out
 as youmo-eval prints them: a column put before the one read moves it, not what is read. That youmo-eval prints them so
 is held by lib/engine-rs/eval/tests/learning/measures.rs."""
+import os
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -65,6 +67,14 @@ class Cell(unittest.TestCase):
     def test_engine_datas_copy_reads_the_first_tables_rate_over_all(self):
         self.assertEqual('96.8%', bash(TOP1 + 'top1', SCORES + '\n\n' + FLIPS))
         self.assertEqual('', bash(TOP1 + 'top1', FLIPS))
+
+    def test_a_report_is_not_compared_with_itself(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'report.txt').write_text('the last release')
+            env = {**os.environ, 'EVAL': 'false', 'DATA': 'x', 'MODELS': 'x', 'BASE': d}
+            run = subprocess.run(['bash', LIB / 'ime-eval/release-report.sh', d + '/.'], env=env, capture_output=True, text=True)
+            self.assertEqual((2, 'BASE is the <out dir>: give this run another\n'), (run.returncode, run.stdout))
+            self.assertEqual('the last release', (Path(d) / 'report.txt').read_text())
 
 
 if __name__ == '__main__':

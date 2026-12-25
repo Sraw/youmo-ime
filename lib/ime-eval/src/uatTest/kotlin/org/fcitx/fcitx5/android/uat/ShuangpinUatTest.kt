@@ -17,10 +17,13 @@ import org.fcitx.fcitx5.android.engine.session.Action
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/07-shuangpin.md: each case from B0-双拼 (自然码 unless the case sets another 方案). */
 class ShuangpinUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("SP-02", "SP-93")

@@ -87,6 +87,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 双拼编码行里移光标，光标停在声母和韵母之间：`shang` 是 `sh|ang`、`hao` 是 `h|ao`，以前落在 `sha|ng`、`ha|o`；点这一行、滑空格、按方向键都一样。微软双拼的 `o` 这类只占位、不显示字母的键，光标停在它后面时在音节前面。安卓、鸿蒙、iPhone 都有。
 - 开着幽默输入法的设置页、用过实体键盘后换到别的输入法再换回来，候选栏不再一直空着（编码照常显示，中英文都没有候选，要重启应用才好）。只有安卓有这个问题。
 - 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
+- **做主题的网页**：有浅色、深色两版的主题，切到深色时点 **加一个** 颜色不再报错，两版都会加上；阴影写错时提示的模糊上限改成对的 16dp。
+- **做主题的网页会提醒两件事**：字体文件读不出来；按键图片加起来太大，安卓上会缩小着画、可能发糊。只是提醒，照样能保存。
+- 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - 鸿蒙：用过蓝牙键盘后把它关掉或拔掉，换到别的应用（或回一下桌面）再点输入框，屏幕键盘和光标旁的小窗都不出来。现在光标旁就有键盘图标，点它屏幕键盘就回来；**显示候选窗口** 改成禁用，屏幕键盘直接回来。
 - 鸿蒙：接着选几个词库文件并入用户词库，以前只导入最后一个，也不提示；现在下次打开键盘时挨个导入，每个的结果都写出来。
 - 鸿蒙：**学习备份** 里恢复、退回做完以后，回到这一页会说做成没有；还有恢复在等时，**退回恢复前** 先不能点，以前点了退掉的是刚排的那次。
@@ -155,6 +158,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - In 双拼's code row the cursor stops between the initial and the final: `sh|ang`, `h|ao`, where it was `sha|ng`, `ha|o`; the same by a tap, a swipe on space or the arrow keys. After a key that only stands for no initial (微软's `o`), which shows no letter, it is before the syllable. On Android, HarmonyOS and iPhone.
 - With the app's settings open, typing on a hardware keyboard, then switching to another input method and back no longer leaves the candidate bar empty until the app restarts. Android only.
 - HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
+- **Theme maker page**: in a theme with a light and a dark version, adding a colour while the dark one is shown no longer gives an error (both get it); the hint for a wrong shadow gives the right blur limit, 16dp.
+- **The theme maker page warns of two more things**: a font file it cannot read, and key images so big together that Android draws them smaller and maybe blurred. You can still save.
+- The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - HarmonyOS: with a Bluetooth keyboard put away after use, neither the touch keyboard nor the small window by the cursor came up in a field once another app or the home screen had been open. The keyboard icon is now by the cursor there, and a tap on it brings the touch keyboard back; with the candidate window set to off the touch keyboard comes back by itself.
 - HarmonyOS: of several word lists picked one after another for the user dictionary only the last was imported, and nothing said so. They are now imported in turn when the keyboard next opens, each with its result.
 - HarmonyOS: the learning backups page says how a restore or a revert went when you come back to it. While a restore waits, going back to before the last one is not offered: it undid the one still waiting.
