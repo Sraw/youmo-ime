@@ -504,6 +504,8 @@ class FakeHostConnection(
     private val host: HostApi = api,
 ) : HostConnection {
 
+    override fun <T> cached(read: HostCached.() -> T): T = host.read()
+
     override fun <T> runImmediately(block: suspend HostApi.() -> T): T =
         runBlocking { block(host) }
 

@@ -36,6 +36,9 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     companion object {
         // 20f here is chosen randomly, since we only care about the ratio
         private const val TEXT_SIZE = 20f
+
+        // a page read in has every word before it asked again, in order: fewer kept than are listed would find none
+        private const val WIDTHS_KEPT = 4096
     }
 
     // the input view, and with it this adapter, is made anew when 候选字号 changes
@@ -45,7 +48,7 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     // the words' own: a wide font measured as the system's is squeezed into its cell
     private val drawnTypeface = SceneBar.typeface(theme, SceneBar.of(appContext, theme).plain)
 
-    private val measuredWidths = object : LruCache<String, Float>(200) {
+    private val measuredWidths = object : LruCache<String, Float>(WIDTHS_KEPT) {
         private val cachedPaint = Paint().apply {
             textSize = TEXT_SIZE
             typeface = drawnTypeface
@@ -75,7 +78,11 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     }
 
     // measured once each as the grid lays out again and again
-    private val annotatedWidths = LruCache<String, Float>(200)
+    private val annotatedWidths = LruCache<String, Float>(WIDTHS_KEPT)
+
+    /** Words measured so far, one asked for again after it was dropped counted again. */
+    @VisibleForTesting
+    internal val wordsMeasured get() = measuredWidths.missCount() + annotatedWidths.missCount()
 
     private val readingPaint = TextPaint().apply { typeface = drawnTypeface }
 

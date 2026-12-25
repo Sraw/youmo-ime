@@ -150,4 +150,20 @@ class CandidateViewHolderTest {
         val commented = ui.drawnText.toString().substringBefore('…')
         assertTrue("$bare $commented", bare.length in 6 until long.length && commented.length < bare.length)
     }
+
+    // let go of with its text on: bound next to none or to the same, it shows that and not what it held
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aHolderLetGoOfShowsWhatItIsBoundToNext() {
+        val ui = CandidateItemUi(RuntimeEnvironment.getApplication(), TestThemes.PixelDark)
+        val holder = CandidateViewHolder(ui)
+        for (next in listOf(CandidateWord.Empty, CandidateWord("", "你", ""), CandidateWord("", "拟", ""))) {
+            holder.update(1, CandidateWord("", "你", ""))
+            holder.clear()
+            assertEquals(-1, holder.idx)
+            assertEquals(CandidateWord.Empty, holder.candidate)
+            holder.update(1, next)
+            assertEquals(next.text, ui.drawnText.toString())
+        }
+    }
 }

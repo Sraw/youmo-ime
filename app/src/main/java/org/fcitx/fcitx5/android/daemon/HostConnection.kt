@@ -6,10 +6,14 @@ package org.fcitx.fcitx5.android.daemon
 
 import kotlinx.coroutines.CoroutineScope
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 
 interface HostConnection {
 
-    /** Runs [block] in the caller's thread now; only for non-blocking operations such as [HostApi.eventFlow]. */
+    /** Reads what the host keeps, on the caller's thread: what the main thread asks. */
+    fun <T> cached(read: HostCached.() -> T): T
+
+    /** Runs [block] on a background thread, the caller blocked till it is done: for work that must end first (a save as the phone shuts down). */
     fun <T> runImmediately(block: suspend HostApi.() -> T): T
 
     /** Runs [block] in the caller's thread, suspending until fcitx is ready. The usual choice. */
