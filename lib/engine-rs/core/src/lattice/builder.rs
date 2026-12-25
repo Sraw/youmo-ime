@@ -197,7 +197,7 @@ impl LatticeBuilder {
         }
         let raw = (from..self.arcs.size()).all(|a| self.arcs.flags[a] & START_ONLY != 0);
         if raw {
-            for e in graph.edges(at).filter(|&e| graph.matches(e).fixing() & SWAP_IN == 0) {
+            for e in graph.edges(at).filter(|&e| graph.matches(e).fixing() & (SWAP_IN | SWAP_OUT) == 0) {
                 self.arcs.add(graph.to(e), NO_WORD, p.penalties.raw, NO_WORD, false, false);
             }
         }

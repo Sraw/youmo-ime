@@ -4,11 +4,12 @@
 //! A key pressed twice, left out or swapped with the next: read, shown, picked, offered and learned as meant, on every
 //! keyboard and with no word of where a key was touched.
 
-use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown, strings};
+use crate::reads::Random;
+use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
 use youmo_engine::learn::LearnRecord;
 use youmo_engine::pinyin::{
-    Corrections, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinScheme, ShuangpinSegmenter,
-    T9Segmenter, ZhuyinKeys,
+    Corrections, GROUP_SYMBOLS, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinScheme,
+    ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
 };
 use youmo_engine::session::{Action, Keys, Snapshot};
 use youmo_engine::text::{lossy, u16s};
@@ -480,8 +481,88 @@ fn any_word_picked_over_a_key_pressed_twice_takes_both_presses_and_a_separator_a
 
 // @Uat("SP-127")
 #[test]
-fn a_letter_no_word_begins_with_is_kept_though_a_swap_might_end_before_it() {
+fn a_letter_no_word_begins_with_is_kept_though_a_swap_might_start_or_end_before_it() {
     let l = Learner::new(greetings());
-    let mut s = plain26(&l, Corrections { swapped: true, ..Corrections::default() });
-    assert_eq!(strings(&s.keys("nihaoihao").candidates)[0], "你好i好");
+    let first = |keys: &str, alone: bool| {
+        let on = Corrections { swapped: true, ..Corrections::default() };
+        let segmenter = PinyinSegmenter::with(&[], false, false).with_corrections(on).with_initials_alone(alone);
+        let mut s = typist(&l, FULL26, Keys::Plain(Box::new(segmenter)), false);
+        shown(&s.keys(keys)).first().cloned().unwrap_or_default()
+    };
+    assert_eq!(first("nihaoihao", true), "你好i好");
+    assert_eq!(first("io", true), "io");
+    // b with a for ba, no syllable begun with the a after it
+    assert_eq!(first("nihaobda", false), "你好bda");
+}
+
+// every keyboard, nothing dropped of what the keys can be
+fn boards(on: Corrections, alone: bool) -> Vec<(&'static str, Vec<u16>, Keys<'static>)> {
+    let t9 = |l: &'static NineKeyLetters| {
+        Keys::Keyed(Box::new(T9Segmenter::new(&[], false, l, false).with_corrections(on).with_initials_alone(alone)))
+    };
+    let sp = |l: &'static NineKeyLetters| {
+        let s = GroupedShuangpinSegmenter::new(xiaohe(), l, &[], true).with_corrections(on);
+        Keys::Keyed(Box::new(s.with_initials_alone(alone, false)))
+    };
+    let whole = |name: &str| {
+        let s = ShuangpinSegmenter::new(ShuangpinScheme::named(name).unwrap(), &[], true, true).with_corrections(on);
+        Box::new(s.with_initials_alone(alone, false))
+    };
+    let letters = || (b'a'..=b'z').map(u16::from).collect::<Vec<_>>();
+    let keys = |l: &'static NineKeyLetters| letters().into_iter().map(|c| l.key(c)).collect::<Vec<_>>();
+    let symbols =
+        GROUP_SYMBOLS.iter().flat_map(|g| g.chars()).map(|c| ZhuyinKeys::symbol_code(c as u16).unwrap()).collect();
+    let full = PinyinSegmenter::with(&[], false, false).with_corrections(on).with_initials_alone(alone);
+    vec![
+        (FULL26, letters(), Keys::Plain(Box::new(full))),
+        ("全拼18", keys(NineKeyLetters::g18()), t9(NineKeyLetters::g18())),
+        ("全拼14", keys(NineKeyLetters::g14()), t9(NineKeyLetters::g14())),
+        ("全拼九键", keys(NineKeyLetters::standard()), t9(NineKeyLetters::standard())),
+        ("全拼17", keys(own()), t9(own())),
+        ("双拼26", letters(), Keys::Plain(whole("XIAOHE"))),
+        ("双拼18", keys(NineKeyLetters::g18()), sp(NineKeyLetters::g18())),
+        ("双拼14", keys(NineKeyLetters::g14()), sp(NineKeyLetters::g14())),
+        ("双拼九键", keys(NineKeyLetters::nine_sp()), sp(NineKeyLetters::nine_sp())),
+        ("双拼17", keys(own()), sp(own())),
+        ("乱序17", letters(), Keys::Pinned(whole("LUAN17"))),
+        ("注音九键", (0..11).map(ZhuyinKeys::group_code).collect(), t9(ZhuyinKeys::nine())),
+        ("大千", symbols, t9(ZhuyinKeys::dachen())),
+    ]
+}
+
+// @Uat("SP-127")
+#[test]
+fn whatever_is_typed_no_correction_takes_every_candidate_away_or_leaves_keys_unread() {
+    let l = Learner::new(greetings());
+    let sets = (0..8).map(|b| Corrections { twice: b & 1 != 0, missed: b & 2 != 0, swapped: b & 4 != 0 });
+    let sets: Vec<_> = sets.collect();
+    for alone in [true, false] {
+        let mut r = Random(20_261_224);
+        let mut typists: Vec<_> = sets.iter().map(|&on| boards(on, alone)).collect();
+        while typists[0].last().is_some() {
+            let mut of: Vec<_> = typists.iter_mut().map(|b| b.pop().unwrap()).collect();
+            let (name, keys) = (of[0].0, of[0].1.clone());
+            let mut of: Vec<_> = of.drain(..).map(|(_, _, k)| typist(&l, name, k, false)).collect();
+            for _ in 0..25 {
+                let typed: Vec<u16> = (0..=r.next(7)).map(|_| keys[r.next(keys.len())]).collect();
+                let mut had = Vec::new();
+                for (s, on) in of.iter_mut().zip(&sets) {
+                    let mut last = None;
+                    for (at, &k) in typed.iter().enumerate() {
+                        let shows = !last.insert(s.act(Action::key(k))).candidates.is_empty();
+                        if on == &Corrections::default() {
+                            had.push(shows);
+                        }
+                        assert!(shows || !had[at], "{name} {alone} {on:?} {:?}", lossy(&typed[..=at]));
+                    }
+                    if had[typed.len() - 1] {
+                        // the first is of all the keys
+                        let said = s.act(Action::Select(0));
+                        assert!(!said.commit.is_empty(), "{name} {alone} {on:?} {:?}", lossy(&typed));
+                    }
+                    s.act(Action::CommitRaw);
+                }
+            }
+        }
+    }
 }

@@ -354,7 +354,8 @@ mod tests {
             let entries = entries(p, &now(Language::Chinese));
             let found = |key: &str| {
                 // 纠错's row keeps its switches beside 模糊音's pairs
-                let under = if corrections.contains(&key) { key.replacen("Fuzzy", "Corrections", 1) } else { key.into() };
+                let under =
+                    if corrections.contains(&key) { key.replacen("Fuzzy", "Corrections", 1) } else { key.into() };
                 let (row, choice) = (format!("pref:{key}"), under.replacen('/', "=", 1));
                 entries.iter().any(|e| {
                     let id = e.id.split('@').next().unwrap();

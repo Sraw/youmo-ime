@@ -1121,7 +1121,7 @@ struct SettingsPage {
             this.optionSwitch({ title: c.title, summary: c.summary, option: c.option, value: optionIn(this.s.options, c.option) })
           }
           .padding({ left: 8 })
-        }, (c: Correction) => `${c.option.key} ${optionIn(this.s.options, c.option)}`)
+        }, (c: Correction) => c.option.key)
       }
       this.optionSwitch({
         title: '中英混输', summary: `全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打${NOT_ZHUYIN}`, option: LATIN_WORDS,

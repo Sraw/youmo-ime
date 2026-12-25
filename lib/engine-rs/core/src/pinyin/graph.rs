@@ -169,7 +169,7 @@ impl GraphEdges {
             }
             let before = edges.to.len();
             walk(at, &mut edges);
-            let starts = (before..edges.to.len()).any(|e| edges.fixing(e) & SWAP_IN == 0);
+            let starts = (before..edges.to.len()).any(|e| edges.fixing(e) & (SWAP_IN | SWAP_OUT) == 0);
             if !starts && edges.reached[at] & WHOLE != 0 {
                 edges.add(at, 1, Kind::Raw, Matches::Shared(0));
             }

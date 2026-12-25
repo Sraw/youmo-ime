@@ -681,6 +681,19 @@ fn settings_cross_by_the_kotlin_entries_names() {
     assert_eq!(&e.nine_keys, youmo_engine::pinyin::NineKeyLetters::g14());
 }
 
+// @Uat("ST-599")
+#[test]
+fn each_correction_crosses_alone() {
+    for on in 0..3 {
+        let mut s = rs_settings(&dump_settings());
+        (s.key_twice, s.key_missed, s.keys_swapped) = (on == 0, on == 1, on == 2);
+        let e: EngineSettings = (&s).into();
+        assert_eq!([e.corrections.twice, e.corrections.missed, e.corrections.swapped], [on == 0, on == 1, on == 2]);
+        let back = crate::convert::rs_settings(&e, s.nine_keys.clone());
+        assert_eq!((back.key_twice, back.key_missed, back.keys_swapped), (on == 0, on == 1, on == 2));
+    }
+}
+
 fn merged_file(line: &str, stamp: &str) -> Vec<u8> {
     youmo_engine::user::dictionary_compiler::compile(&[&[line]], stamp, "", &|_, _| false, &["made-up"])
         .expect("compiled")

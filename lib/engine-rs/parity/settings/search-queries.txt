@@ -162,7 +162,7 @@ Medium: weighs the whole sentence at every key
 High: a larger model checks where unsure, most accurate
 Candidate readings
 Zhuyin
-Fix typos and slipped keys
+Corrections
 Type English words
 Ch
 Characters by their parts
