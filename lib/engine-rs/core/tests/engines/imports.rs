@@ -12,7 +12,7 @@ use youmo_engine::learn::control::learning_op::{CandidateAct, MenuItem, WordKind
 use youmo_engine::learn::control::{BackupOp, LearningOp, LearningResult, Span};
 use youmo_engine::pinyin::Fuzzy;
 use youmo_engine::runtime::UserWordKind;
-use youmo_engine::runtime::im::PINYIN;
+use youmo_engine::runtime::im::{PINYIN, WUBI};
 use youmo_engine::runtime::keyboard::{AGAIN, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::word_import::Imported;
@@ -83,6 +83,24 @@ fn imported_words_go_before_the_dictionarys_but_the_first_by_their_count_and_nev
         assert!(w.words(UserWordKind::Added).is_empty() && w.words(UserWordKind::Learned).is_empty());
         assert_eq!(w.engines.export_words(), ["!明 ming"]);
         assert_eq!(w.imported(), ["王晓鸣", "汪晓明"]);
+    });
+}
+
+#[test]
+fn imported_words_are_sorted_between_keys_where_pinyin_is_typed() {
+    run(&files(), With::default(), |w| {
+        let warmed = |w: &mut World, im: &str| {
+            w.context(im, "");
+            while w.engines.warm_up() {}
+            let lexicon = w.engines.lexicon().borrow();
+            lexicon.main.borrow().as_ref().is_some_and(|side| side.model.imports_sorted())
+        };
+        w.every("wang");
+        w.import(&LIST);
+        assert!(!warmed(w, WUBI), "no key of a table's asks for them");
+        assert!(warmed(w, PINYIN));
+        let all = w.every("wangxiaoming");
+        assert!(at(&all, "王晓鸣") < at(&all, "汪晓明"), "{all:?}");
     });
 }
 

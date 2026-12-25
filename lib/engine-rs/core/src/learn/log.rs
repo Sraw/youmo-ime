@@ -721,6 +721,13 @@ impl LearnLog {
 
     /// If one of the last few; whether it was.
     pub fn undo(&mut self, seq: i64) -> bool {
+        self.changing();
+        let undone = self.undo_quietly(seq);
+        self.changed();
+        undone
+    }
+
+    fn undo_quietly(&mut self, seq: i64) -> bool {
         let of = |u: &Undoable| (u.commit.clone(), u.befores.clone(), u.lost);
         while let Some(u) = self.undoable.get(&seq) {
             let Some(last) = u.of_run.last().map(of) else { break };
@@ -757,16 +764,32 @@ impl LearnLog {
             // in the file it would take an older use for this one
             Some(disk) => {
                 locked(&disk.missed).lost += 1;
-                self.apply(&undo, true);
+                self.apply(&undo, false);
                 true
             }
-            None => self.typed(undo),
+            None => !matches!(self.put_told(undo, By::Typing, false), Put::TooLong | Put::Refused),
         }
     }
 
     /// [undo](Self::undo) for a commit deleted right after writing: only one in the tail (the last hour or the same
     /// calendar day).
     pub fn undo_recent(&mut self, seq: i64, commit: Option<&LearnRecord>) -> bool {
+        self.changing();
+        let undone = self.undo_recent_quietly(seq, commit);
+        self.changed();
+        undone
+    }
+
+    /// [undo_recent](Self::undo_recent) of each of [commits] in turn, the listener told once: whether each was.
+    pub fn undo_all(&mut self, commits: &[Commit]) -> Vec<bool> {
+        self.changing();
+        let undone =
+            commits.iter().map(|c| self.undo_recent_quietly(c.seq, Some(&LearnRecord::Commit(c.clone())))).collect();
+        self.changed();
+        undone
+    }
+
+    fn undo_recent_quietly(&mut self, seq: i64, commit: Option<&LearnRecord>) -> bool {
         let c = self.undoable.get(&seq).map(|u| &u.commit);
         // the commit kept, not another with its seq: a rolled-back record reissues seqs
         if commit.is_some() && c != commit {
@@ -781,7 +804,7 @@ impl LearnLog {
         if now.wrapping_sub(minute) > TAIL_MINUTES && local_day != clock::local_day(&*self.clock, now) {
             return false;
         }
-        self.undo(seq)
+        self.undo_quietly(seq)
     }
 
     /// Pins [text] first under [code], or unpins it.
