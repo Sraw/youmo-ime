@@ -204,7 +204,7 @@ impl<'d> Engines<'d> {
             let added: HashSet<Entry> = lexicon.lists().added_words().into_iter().collect();
             others.iter().filter(|e| !added.contains(*e) && !lexicon.is_blocked_word(&e.text)).count()
         };
-        if already + more > most {
+        if more > 0 && already + more > most {
             return TakenBack::Full;
         }
         if self.only_kept(|_| locked(&log).imports(left)).1 { TakenBack::Done } else { TakenBack::Failed }

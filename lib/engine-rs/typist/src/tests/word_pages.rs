@@ -514,4 +514,8 @@ fn a_batch_is_not_put_back_past_the_most_words_imported() {
     let undo = t.remove_import(&of("表.txt")).unwrap().undo.unwrap();
     assert!(matches!(t.put_word("你泥", "ni ni", false), Ok(WordPut::Put(_))));
     assert_eq!(t.undo_removal_within(&undo, 2), Ok(TakenBack::Done));
+    // nor is one that adds none refused, however many there are
+    let undo = t.remove_import(&of("表.txt")).unwrap().undo.unwrap();
+    assert!(matches!(t.put_word("泥你", "ni ni", false), Ok(WordPut::Put(_))));
+    assert_eq!(t.undo_removal_within(&undo, 0), Ok(TakenBack::Done));
 }

@@ -213,11 +213,36 @@ extension View {
     }
 }
 
+/// What there was no window to tell over, told once the app is active again.
+enum Untold {
+    private static var kept: [String] = []
+    private static var coming: NSObjectProtocol?
+
+    static func keep(_ problem: String) {
+        kept.append(problem)
+        guard coming == nil else { return }
+        coming = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil,
+                                                        queue: .main) { _ in
+            coming.map(NotificationCenter.default.removeObserver)
+            coming = nil
+            let all = kept.joined(separator: "\n\n")
+            kept = []
+            tellAnywhere(all)
+        }
+    }
+}
+
 /// [problem] told over whatever page is shown: the one it came of was left.
 func tellAnywhere(_ problem: String) {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    guard var top = scenes.lazy.compactMap({ $0.keyWindow?.rootViewController }).first else { return }
-    while let over = top.presentedViewController { top = over }
+    guard var top = scenes.lazy.compactMap({ $0.keyWindow?.rootViewController }).first else { return Untold.keep(problem) }
+    while let over = top.presentedViewController {
+        // it would take the alert with it, and what is under it presents nothing till it is gone
+        if over.isBeingDismissed {
+            return DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { tellAnywhere(problem) }
+        }
+        top = over
+    }
     let alert = UIAlertController(title: problem, message: nil, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "好", style: .default))
     top.present(alert, animated: true)

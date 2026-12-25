@@ -176,12 +176,7 @@ final class OpenedFilesTests: XCTestCase {
             try Data("\(word)\t10\n".utf8).write(to: url)
             return url
         }
-        if Shared.pack.map({ FileManager.default.fileExists(atPath: $0.path) }) != true {
-            // an app built without one
-            let pack = try XCTUnwrap(ProcessInfo.processInfo.environment["YOUMO_TEST_PACK"])
-            addTeardownBlock { _ = PackImport.delete() }
-            XCTAssertNil(PackImport.run(from: URL(fileURLWithPath: pack)))
-        }
+        try packed()
         let which = { self.presented.last?.hasPrefix("并入哪个词库？") == true }
         try await until("the first page") { presented.isEmpty }
         model.open(try given("甲.txt", "莫猴饼\tmo hou bing"), .dictionary)
@@ -220,6 +215,62 @@ final class OpenedFilesTests: XCTestCase {
         try await until("closed") { presented.isEmpty }
         let kept = FileManager.default.temporaryDirectory.appendingPathComponent("opened-words")
         XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: kept.path)) ?? [], [], "the user's words left behind")
+    }
+
+    private func packed() throws {
+        if Shared.pack.map({ FileManager.default.fileExists(atPath: $0.path) }) != true {
+            // an app built without one
+            let pack = try XCTUnwrap(ProcessInfo.processInfo.environment["YOUMO_TEST_PACK"])
+            addTeardownBlock { _ = PackImport.delete() }
+            XCTAssertNil(PackImport.run(from: URL(fileURLWithPath: pack)))
+        }
+    }
+
+    /// One told to go into the user's words, refused once its page is gone.
+    // @Uat("WD-49")
+    func testAnImportRefusedAfterItsPageClosedIsTold() async throws {
+        try packed()
+        let model = OpenedModel.shared
+        try await until("the first page") { presented.isEmpty }
+        let url = dir.appendingPathComponent("己.txt")
+        try Data("莫猴勺\tmo hou shao\t10\n".utf8).write(to: url)
+        model.open(url, .dictionary)
+        try await until("asked") { presented == [askWords] }
+        try tap("确定")
+        try await until("which") { presented.last?.hasPrefix("并入哪个词库？") == true }
+        LearnedWords.inTurn("held") { Thread.sleep(forTimeInterval: 6) } done: {}
+        try tap("并入用户词库")
+        try await until("going in") { presented == ["sheet"] && model.importing > 0 }
+        // what was read through, gone before its turn
+        let tmp = FileManager.default.temporaryDirectory
+        let read = try FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("words-") }
+        XCTAssertFalse(read.isEmpty)
+        for f in read { try FileManager.default.removeItem(at: f) }
+        model.page = nil
+        try await until("told") { presented == ["没导入：文件不见了，再导入一次|"] }
+        try tap("好")
+        try await until("answered") { presented.isEmpty }
+    }
+
+    func testWhatCouldNotBeToldIsToldOnceActive() async throws {
+        try await until("the first page") { presented.isEmpty }
+        Untold.keep("没导入：甲")
+        Untold.keep("没导入：乙")
+        XCTAssertEqual(presented, [])
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        try await until("told") { presented == ["没导入：甲\n\n没导入：乙|"] }
+        try tap("好")
+        try await until("answered") { presented.isEmpty }
+        // over a page going away
+        share(try words("shared.txt"))
+        try await until("a sheet") { presented.first == "sheet" }
+        share(nil)
+        try await pause(0.05)
+        tellAnywhere("没导入：丙")
+        try await until("told after it") { presented == ["没导入：丙|"] }
+        try tap("好")
+        try await until("answered") { presented.isEmpty }
     }
 
     private func bases() async -> [String] {

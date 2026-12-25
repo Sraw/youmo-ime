@@ -152,6 +152,15 @@ struct WordFilesView: View {
     private static let intoBase = "适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。"
     private static let intoUser = "别的输入法的词表作为导入的词：排在你的词后面、词库自带的同音词前面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。"
 
+    /// Nothing the user has to be told of once the page was left.
+    private static func whole(_ done: WordsImported) -> Bool {
+        switch done {
+        case .words, .cancelled: return true
+        case .restored(let dropped): return dropped == 0
+        case .unsaved, .undropped, .full, .gone: return false
+        }
+    }
+
     static func said(_ done: WordsImported) -> String {
         switch done {
         case .words(let imported, let added, let blocked, let unread):
@@ -279,8 +288,9 @@ struct WordFilesView: View {
             OpenedModel.shared.importing -= 1
             switch r {
             case _ where run.cancelled: break
-            case .success(let done): status = Self.said(done)
-            case .failure(let e): status = "没导入完，可以再导入一次：\(LearnedWords.describe(e))"
+            case .success(let done) where Self.whole(done): status = Self.said(done)
+            case .success(let done): run.tell(Self.said(done)) { status = $0 }
+            case .failure(let e): run.tell("没导入完，可以再导入一次：\(LearnedWords.describe(e))") { status = $0 }
             }
             load()
         }
