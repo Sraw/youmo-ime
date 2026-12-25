@@ -466,8 +466,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             add(titleUi.root, lParams(matchParent, matchParent))
             // the input view replaced: 清掉最近's spans go with it
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) = Unit
+                override fun onViewAttachedToWindow(v: View) = handwriting.watch(true)
                 override fun onViewDetachedFromWindow(v: View) {
+                    handwriting.watch(false)
                     panelActions.dismiss()
                 }
             })
@@ -675,13 +676,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var imName: String? = null
 
     // lazy: the preferences and the input method are asked for once the bar is shown
-    private val handwriting by lazy {
+    val handwriting by lazy {
         HandwritingButton(context, handwritingOpen, ::im, { service.inPasswordField }, { service.say(it) }, ::arrangeButtons)
-    }
-
-    /** KeyboardWindow's, as another keyboard is shown or it can be written on or no longer. */
-    fun keysWritable(on: Boolean) {
-        handwriting.keysWritable = on
     }
 
     private fun im() = imName ?: fcitx.cached { inputMethodEntryCached }.uniqueName

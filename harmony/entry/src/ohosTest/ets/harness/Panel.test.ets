@@ -13,7 +13,7 @@ import { afterCase, harnessCase, present } from './Strict';
 import { FxSettings, PET_SPOTS } from '../../../main/ets/common/FxSettings';
 import { HARD_WINDOW, WINDOW_OFF } from '../../../main/ets/common/HardwareSettings';
 import { barNow, CLIP_HINT, takeClipHint } from '../../../main/ets/ime/ClipWatch';
-import { HARDWARE } from '../../../main/ets/ime/Hardware';
+import { HARDWARE, windowShares } from '../../../main/ets/ime/Hardware';
 import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
@@ -34,6 +34,8 @@ class FakePanel {
   page: string = '';
   up: boolean = false;
   readonly calls: string[] = [];
+  refuses: boolean = false;
+  readonly sizes: string[] = [];
 
   changeFlag(_flag: inputMethodEngine.PanelFlag): void {
   }
@@ -52,7 +54,11 @@ class FakePanel {
     this.calls.push('hide');
   }
 
-  async resize(_wide: number, _high: number): Promise<void> {
+  async resize(wide: number, high: number): Promise<void> {
+    this.sizes.push(`${wide}x${high}`);
+    if (this.refuses) {
+      throw new Error('refused');
+    }
   }
 
   async moveTo(_x: number, _y: number): Promise<void> {
@@ -129,6 +135,39 @@ export default function panelHarnessTest() {
         expect(HARDWARE.fixed()).assertTrue();
         h.close();
       }));
+    // @Uat("HK-73")
+    it('theWindowsSizeRefusedIsAskedForAgain', 0, async () => harnessCase('PanelHarness/theWindowsSizeRefusedIsAskedForAgain', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const panel = new FakePanel();
+      await typedOnHardware(h, panel);
+      afterCase(() => HARDWARE.menuOpened(false));
+      panel.refuses = true;
+      panel.sizes.splice(0);
+      HARDWARE.menuOpened(true);
+      const busy = Typing.menuOpen;
+      HARDWARE.relayout();
+      await later();
+      panel.refuses = false;
+      HARDWARE.relayout();
+      await later();
+      HARDWARE.relayout();
+      await later();
+      const sizes = Array.from(panel.sizes);
+      HARDWARE.menuOpened(false);
+      const idle = !Typing.menuOpen;
+      h.close();
+      expect(busy).assertTrue();
+      expect(idle).assertTrue();
+      expect(sizes.length).assertEqual(2);
+      expect(sizes[0]).assertEqual(sizes[1]);
+    }));
+    // @Uat("HK-73")
+    it('theWindowsMenuAndLinesShareALowScreen', 0, async () => harnessCase('PanelHarness/theWindowsMenuAndLinesShareALowScreen', () => {
+      expect(windowShares(1000, 300, 260).join()).assertEqual('300,260');
+      expect(windowShares(230, 40, 260).join()).assertEqual('40,190');
+      expect(windowShares(230, 300, 260).join()).assertEqual('115,115');
+      expect(windowShares(230, 300, 0).join()).assertEqual('230,0');
+    }));
     // @Uat("HK-62")
     it('theWindowTurnedOffGivesTheTouchKeyboardBackAtTheNextField', 0,
       async () => harnessCase('PanelHarness/theWindowTurnedOffGivesTheTouchKeyboardBackAtTheNextField', async () => {

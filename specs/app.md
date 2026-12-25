@@ -89,8 +89,9 @@ The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by defau
 语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
 `HandwritingMode.offered` (not English, not a password). There it keeps its place whatever is shown, but is lit or tapped only while
 `HandwritingMode.writable` (youmo-board's `handwriting::writable`, HarmonyOS's `Shown.handwritable`): letters on the keys, no quick input or
-Unicode over them, no touch exploration; else greyed, the tap saying which (HW-54). On Android `KeyWriting.ready` says so of the keyboard shown,
-`KeyboardWindow.tellWrites` tells the bar, which adds the symbols and emoji (`PickerWindow`); on HarmonyOS `KeyboardActs.rebuild` tells
+Unicode over them, no touch exploration; else greyed, the tap saying which (HW-54). Both are held to `board/tests/data/handwriting_writable.tsv`. On Android
+`KeyboardWindow.tellKeys` tells the bar's `HandwritingButton` the letters and the mode, which adds the symbols and emoji (`PickerWindow`) and a
+screen reader's start and end, and has ⋯'s panel drawn again; on HarmonyOS `KeyboardActs.rebuild` tells
 `Typing.boardShown`. A new board or mode the keys are not written on goes through these. Its state is `Internal.handwritingOpen`, kept across
 keyboards, input methods and restarts; lit (`ToolButton.setOn`, checkable for TalkBack) while on, and as
 `CandidateUi`'s `candidate_handwriting_btn`, left of ⌄, while candidates show. Turned on it warms the recognizer;
@@ -1568,12 +1569,17 @@ there. It has to be shown anew each time: an app switched to hides it with the p
 HK-62, HK-63).
 Its candidates have what the bar's have: the code hint, 候选词注音 (`Readings.ets`) and, held, the menu and card (HK-73). The panel is as
 big as `windowSize` says, so a line is `candidateHigh` for all alike (room for a reading always, as Android's `LabeledCandidateItemUi`), the
-page tells `HARDWARE.widest` for 竖排, and an open menu makes the window `MENU_HIGH` higher: what is drawn in it and `windowSize` change together.
+page tells `HARDWARE.widest` for 竖排, and an open menu makes the window `MENU_HIGH` higher: what is drawn in it and `windowSize` change together. The system refuses a panel
+higher than 0.7 of the screen, so on its side the menu and 竖排's lines share what there is (`windowShares`) and scroll.
 
 HarmonyOS's own long presses beside the keys (ArkUI's `LongPressGesture`: candidates, bar, clipboard, columns, emoji) take 长按延迟 through
 `CandidateBar.ets`'s `holdMs(shown.fieldStarts)`: the argument only has them built again at a field's start, where the settings are read; one
 without `duration` waits ArkUI's 500 ms. The clipboard search's ⌫ is handed to the keys' own ⌫ beneath (`ClipboardState.backspaceTouch`), so
-that it repeats and swipes as set for that key; `KeyboardActs` gives the query its ⌫ before the field, as the emoji search's.
+that it repeats and swipes as set for that key, and let go as the search ends (`letBackspaceGo`; `KeyboardActs.fieldNow` counts a search as a
+field, so no repeat reaches the app); `KeyboardActs` gives the query its ⌫ before the field, as the emoji search's.
+
+The system refuses a `PasteButton` with any part off the screen: the clipboard's bar scrolls everything else and keeps 粘贴 whole beside it,
+whatever the text size or the keyboard's width (TB-93).
 
 Testing one (`uat/tools/emu-keyboard.sh`, the cases in `uat/17-hardware-keyboard.md`): the emulator only, never a container device such as redroid (it shares the host kernel, and a uinput
 keyboard there is the host's too). The emulator's own `qwerty2` is an ALPHA keyboard (sticky Shift, `unicodeChar` 0

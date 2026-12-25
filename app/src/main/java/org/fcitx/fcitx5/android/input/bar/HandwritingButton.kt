@@ -22,22 +22,46 @@ class HandwritingButton(
     /** [writable] changed. */
     private val changed: () -> Unit,
 ) {
-    /** The keyboard shown has letters to write on, and no quick input, Unicode or screen reader takes them. */
-    var keysWritable = true
+    /** ⋯'s panel, while shown: 手写 is lit or greyed there too. */
+    var alsoChanged: (() -> Unit)? = null
+
+    /** The keyboard shown has letters to write on. */
+    var letters = true
+        set(value) = change(value != field) { field = value }
+
+    /** [HandwritingMode.tempMode]. */
+    var tempMode = false
         set(value) = change(value != field) { field = value }
 
     /** The symbols or emoji are over the keyboard. */
     var picking = false
         set(value) = change(value != field) { field = value }
 
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private var exploring = accessibility?.isTouchExplorationEnabled == true
+        set(value) = change(value != field) { field = value }
+    private val onExploring = AccessibilityManager.TouchExplorationStateChangeListener { exploring = it }
+
+    /** The bar shown or gone: a screen reader is told whatever is over the keys. */
+    fun watch(shown: Boolean) {
+        if (shown) {
+            accessibility?.addTouchExplorationStateChangeListener(onExploring)
+            exploring = accessibility?.isTouchExplorationEnabled == true
+        } else {
+            accessibility?.removeTouchExplorationStateChangeListener(onExploring)
+        }
+    }
+
     private fun change(differs: Boolean, set: () -> Unit) {
         set()
-        if (differs) changed()
+        if (!differs) return
+        changed()
+        alsoChanged?.invoke()
     }
 
     private val offered get() = HandwritingMode.offered(im(), password())
 
-    val writable get() = offered && keysWritable && !picking
+    val writable get() = HandwritingMode.writable(im(), password(), tempMode, letters && !picking, exploring)
 
     val lit get() = writable && open.getValue()
 
@@ -48,7 +72,7 @@ class HandwritingButton(
     fun tap() = when {
         writable -> open.setValue(!open.getValue())
         !offered -> say(R.string.handwriting_not_here)
-        context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true -> say(R.string.handwriting_not_exploring)
+        exploring -> say(R.string.handwriting_not_exploring)
         else -> say(R.string.handwriting_not_on_these)
     }
 

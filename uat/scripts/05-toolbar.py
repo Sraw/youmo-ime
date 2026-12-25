@@ -865,8 +865,14 @@ def tb93(d):
     d.expect_field("hello world" * 2)
     check(not d._node("clip-0"), "点了一条，面板没收起")
     d.bar("clipboard")
-    harmony_clip_act(d, "Favorite")
-    said = (d._node("said") or {}).get("text")
+    # the line goes 3 s after: read from the tap on, as 删除's below
+    d.hold_node("clip-0")
+    favorite = d._node("clip-act-Favorite")
+    check(favorite, "长按菜单里没有「收藏」")
+    d._click(*_middle(favorite["bounds"]))
+    tapped, said = time.time(), None
+    while not said and time.time() - tapped < 2.5:
+        said = (d._node("said") or {}).get("text")
     check(said == "已收藏", f"收藏后说「{said}」")
     d._tap_node("clip-search")
     for k in "wo":

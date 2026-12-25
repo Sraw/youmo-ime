@@ -669,7 +669,7 @@
 - **前提**：B0，鸿蒙；没允许读取剪贴板（没声明 `READ_PASTEBOARD` 的包，或刚装好还没允许）。
 - **操作**：在「多行」框里有 `hello world`，全选复制，清空；点栏上的 **› → 剪贴板**，点系统的 **粘贴**；再打开剪贴板，点那一条；再打开，长按那一条点 **收藏**；点 **搜索** 打 w o，按住 **⌫**；关掉搜索，长按那一条点 **切词**，点 world，点 **上屏**；再打开剪贴板，长按那一条点 **删除**，点 **撤销**；再点 **清空 → 确定**；看 **收藏**，点那一条。
 - **预期**：刚打开时「最近」是空的（系统不让键盘自己读剪贴板），说复制后点「粘贴」；点了上屏 `hello world`，面板回到键盘；再打开时「最近」里有它，点了又上屏一次、面板收起；收藏后说「已收藏」；搜索 wo 找到它，带 ★，按住 ⌫ 连着删空，框里的字不动；切词上屏只上 `world`；删除后说「已删除 1 项」，撤销后回来；清空后「最近」空了，「收藏」里还有它，点了上屏。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theClipboardSearchsBackspaceIsAKeysBackspace（⌫ 连删、上滑清除、下滑恢复）、aSweepAtTheEdgeScrollsThePieces（切词拖到边上接着滚）。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theClipboardSearchsBackspaceIsAKeysBackspace（⌫ 连删、上滑清除、下滑恢复）、aSweepAtTheEdgeScrollsThePieces（切词拖到边上接着滚）、aBackspaceHeldEndsWithTheSearch（按住 ⌫ 时关掉搜索，框里的字不删）。系统字体调到最大、悬浮键盘缩到最窄时，「粘贴」也要完整、点了上屏。
 
 ### TB-347 [P1] 鸿蒙：剪贴板搜索快打、删字，结果跟着最后打的
 - **前提**：B0，鸿蒙；「最近」里有「今天 hello」「明天 world」和二三十条别的。

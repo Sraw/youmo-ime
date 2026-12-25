@@ -190,6 +190,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
         typingClock.typed(composing && !tempMode)
         keyboards[currentKeyboardName]?.tempMode = tempMode
+        tellKeys()
         val standIn = quickInputStandIn(currentKeyboardName)
         if (data.quickPhrase && standIn != null) {
             standingInFor = currentKeyboardName
@@ -299,7 +300,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private fun attachLayout(target: String) {
         currentKeyboardName = target
         currentKeyboard?.let {
-            it.writesChanged = ::tellWrites
+            it.writesChanged = { writesChanged?.invoke() }
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
@@ -323,12 +324,13 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
                 it.onPunctuationUpdate(punctuation.mapping)
             }
         }
-        tellWrites()
+        tellKeys()
+        writesChanged?.invoke()
     }
 
-    private fun tellWrites() {
-        bar.keysWritable(currentKeyboard?.writable == true)
-        writesChanged?.invoke()
+    private fun tellKeys() {
+        bar.handwriting.letters = currentKeyboard?.writtenOn == true
+        bar.handwriting.tempMode = tempMode
     }
 
     private var stripOwned = false

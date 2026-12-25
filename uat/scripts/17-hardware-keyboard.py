@@ -913,7 +913,26 @@ def hk73(d):
     hinted = d.cands()
     check(any(re.search(r" [a-y]+$", c) for c in hinted), f"五笔的候选后面没有编码：{hinted}")
     d.kb("key", "ESC")
-    return f"有注音，菜单 {lines}，五笔 {hinted[:3]}"
+    # on its side the menu has less room: the system refuses a window higher than 0.7 of the screen
+    seen = {}
+    for lie in ("自动", "纵向"):
+        d.hard_settings(orientation=lie)
+        d.turn(True)
+        d.kb("type", "gg")
+        time.sleep(1.0)
+        hm_window(d, f"横屏{lie}按 g g 后")
+        low = hm_box(hm_node(d, "hw-window"))
+        lines = d.hold_node("cand-0")
+        time.sleep(0.6)
+        d.shot("full", f"横屏{lie}的菜单")
+        high, menu = hm_box(hm_node(d, "hw-window")), hm_node(d, "hw-menu")
+        check(menu is not None and lines, f"横屏{lie}长按候选没有菜单")
+        check(high[3] - high[1] >= low[3] - low[1] and hm_box(menu)[3] <= high[3] + 2, f"横屏{lie}小窗没变高或菜单出了小窗：{low} → {high}，菜单 {hm_box(menu)}")
+        seen[lie] = (low, high)
+        d.kb("key", "ESC")
+        d.turn(False)
+    d.hard_settings(orientation="自动")
+    return f"有注音，菜单 {lines}，五笔 {hinted[:3]}，横屏 {seen}"
 
 
 @case("HK-70", base="B0-实体", mutates=True)

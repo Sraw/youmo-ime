@@ -983,7 +983,8 @@ export class KeyboardActs {
   }
 
   fieldNow(): string {
-    return `${this.shown.fieldStarts}:${this.shown.fieldStops}`;
+    // a panel's search takes the keys as a field of its own
+    return `${this.shown.fieldStarts}:${this.shown.fieldStops}:${EMOJI_PANEL.board === 'EmojiSearch'}:${CLIPBOARD.takesKeys()}`;
   }
 
   selectAct(act: TouchAct): void {

@@ -596,6 +596,43 @@ export default function panelsHarnessTest() {
         expect(seen.join('|')).assertEqual('gongyua|||gongyuan|gongyua');
         expect(field.text).assertEqual('框里的');
       }));
+    // another finger's tap ends the search, whose ⌫ may get no touch's end
+    // @Uat("TB-93")
+    it('aBackspaceHeldEndsWithTheSearch', 0, async () => harnessCase('PanelsHarness/aBackspaceHeldEndsWithTheSearch', async () => {
+      const seen: string[] = [];
+      const ends: [string, () => void][] = [
+        ['搜索', () => CLIPBOARD.endSearch()],
+        ['收藏', () => CLIPBOARD.show(true)],
+        ['返回', () => {
+          Typing.shown.clipboard = false;
+        }],
+        ['its key gone', () => {
+          CLIPBOARD.letBackspaceGo();
+          CLIPBOARD.searching = false;
+        }]
+      ];
+      for (const end of ends) {
+        const field = fieldWith('框里的字还在');
+        const h = await KeyboardHarness.typing(field);
+        clip('公园', Date.now());
+        Typing.openClipboard();
+        CLIPBOARD.open();
+        CLIPBOARD.searching = true;
+        h.settle();
+        CLIPBOARD.asked(CLIPBOARD.query.letters('gongyuan'));
+        CLIPBOARD.backspaceTouch(TouchType.Down, 0, 0);
+        h.clock.advance(600);
+        const held = CLIPBOARD.query.text().length < 'gongyuan'.length;
+        end[1]();
+        h.clock.advance(3000);
+        h.settle();
+        seen.push(`${end[0]} ${held} ${field.text}`);
+        CLIPBOARD.close();
+        Typing.shown.clipboard = false;
+        h.close();
+      }
+      expect(seen.join('|')).assertEqual(ends.map((e: [string, () => void]) => `${e[0]} true 框里的字还在`).join('|'));
+    }));
     // held at an edge of the pieces: on and on to their end, and no further once let go
     // @Uat("TB-93")
     it('aSweepAtTheEdgeScrollsThePieces', 0, async () => harnessCase('PanelsHarness/aSweepAtTheEdgeScrollsThePieces', async () => {

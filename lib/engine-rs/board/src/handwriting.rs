@@ -219,23 +219,15 @@ impl InkPad {
 mod tests {
     use super::*;
 
+    // ime-core's HandwritingMode by the same table, HandwritingModeTest
     #[test]
-    fn a_label_alone_is_no_temp_mode() {
-        assert!(!temp_mode("", true, false));
-        assert!(!temp_mode("拼", true, false), "switched to");
-        assert!(temp_mode("拼", false, false), "looking up");
-        assert!(temp_mode("Unicode：（输入编码或名字）", true, false));
-        assert!(temp_mode("", true, true));
-    }
-
-    #[test]
-    fn writable_on_letters_alone() {
-        let pinyin = "pinyin";
-        assert!(writable(pinyin, false, false, true, false));
-        assert!(!writable(pinyin, true, false, true, false), "a password");
-        assert!(!writable("keyboard-us", false, false, true, false), "English");
-        assert!(!writable(pinyin, false, true, true, false), "quick input");
-        assert!(!writable(pinyin, false, false, false, false), "numbers");
-        assert!(!writable(pinyin, false, false, true, true), "a screen reader");
+    fn written_on_by_the_table() {
+        for line in include_str!("../tests/data/handwriting_writable.tsv").lines().filter(|l| !l.starts_with('#')) {
+            let r: Vec<&str> = line.split('\t').collect();
+            let yes = |i: usize| r[i] == "yes";
+            let temp = temp_mode(r[4], !yes(5), yes(3));
+            assert_eq!(temp, yes(8), "{}: temp mode", r[0]);
+            assert_eq!(writable(r[1], yes(2), temp, yes(6), yes(7)), yes(9), "{}", r[0]);
+        }
     }
 }

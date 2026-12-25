@@ -42,7 +42,7 @@ struct HardwarePage {
   }
 
   aboutToDisappear(): void {
-    this.hard.menu = false;
+    HARDWARE.menuOpened(false);
   }
 
   @Monitor('shown.theme', 'shown.dark')
@@ -78,12 +78,16 @@ struct HardwarePage {
       const readings = this.shown.readings[i] ?? [];
       return readings.length === 0 ? [] : room.pieces(word, readings, (t: string, at: number) => this.wide(t, at));
     });
-    HARDWARE.widest = Math.max(0, ...this.shown.candidates.map((word: string, i: number) => {
+    HARDWARE.widest = !this.vertical() ? 0 : Math.max(0, ...this.shown.candidates.map((word: string, i: number) => {
       const read = this.pieces[i];
       const hint = this.shown.hints[i] ?? '';
       return read.length === 0 ? this.wide(`${i + 1}.${word} ${hint}`, px) :
         this.wide(`${i + 1}. ${hint}`, px) + read.reduce((w: number, p: ReadPiece) => w + p.width, 0);
     }));
+  }
+
+  private vertical(): boolean {
+    return Typing.hardSettings().vertical(this.shown.vertical);
   }
 
   private held(index: number, text: string): void {
@@ -108,7 +112,7 @@ struct HardwarePage {
   }
 
   private menuChanged(): void {
-    this.hard.menu = this.menu.length > 0 || this.card !== undefined;
+    HARDWARE.menuOpened(this.menu.length > 0 || this.card !== undefined);
     HARDWARE.relayout();
   }
 
@@ -263,14 +267,19 @@ struct HardwarePage {
                 .onClick(() => Typing.undoAct())
             }
           }
-          if (Typing.hardSettings().vertical(this.shown.vertical)) {
-            Column() {
-              ForEach(this.shown.candidates, (word: string, i: number) => {
-                this.candidate(word, i)
-              }, (word: string, i: number) => `${i}:${word}`)
+          if (this.vertical()) {
+            Scroll() {
+              Column() {
+                ForEach(this.shown.candidates, (word: string, i: number) => {
+                  this.candidate(word, i)
+                }, (word: string, i: number) => `${i}:${word}`)
+              }
+              .id('hw-vertical')
+              .alignItems(HorizontalAlign.Start)
             }
-            .id('hw-vertical')
-            .alignItems(HorizontalAlign.Start)
+            .align(Alignment.TopStart)
+            .scrollBar(BarState.Off)
+            .height(`${this.hard.listHigh}px`)
           } else {
             Scroll() {
               Row({ space: 12 }) {

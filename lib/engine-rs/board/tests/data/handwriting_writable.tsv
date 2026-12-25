@@ -1,0 +1,14 @@
+# 手写 in the toolbar and on the keys: whether the letters are written on. Read by board's handwriting tests and HandwritingModeTest.
+# what	input method	password	quick input	line above the code	code	letters	touch exploring	temp mode	writable
+letters	pinyin	-	-		-	yes	-	-	yes
+a table's letters	engine-wubi	-	-		yes	yes	-	-	yes
+English	keyboard-us	-	-		-	yes	-	-	-
+no input method told yet		-	-		-	yes	-	-	-
+a password	pinyin	yes	-		-	yes	-	-	-
+switched to, its label shown	pinyin	-	-	拼	-	yes	-	-	yes
+a lookup	engine-wubi	-	-	拼	yes	yes	-	yes	-
+quick input	pinyin	-	yes		-	yes	-	yes	-
+quick input's prompt	pinyin	-	-	快速输入: 	-	yes	-	yes	-
+Unicode, a hint after its colon	pinyin	-	-	Unicode：（输入编码或名字）	-	yes	-	yes	-
+numbers, symbols, emoji	pinyin	-	-		-	-	-	-	-
+a screen reader	pinyin	-	-		-	yes	yes	-	-

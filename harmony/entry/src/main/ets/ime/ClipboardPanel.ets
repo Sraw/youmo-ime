@@ -371,6 +371,7 @@ class ClipboardState {
   }
 
   private dropSearch(): void {
+    this.letBackspaceGo();
     this.menu = undefined;
     this.searching = false;
     this.search = undefined;
@@ -394,6 +395,9 @@ class ClipboardState {
       const at = this.keys?.scene?.keys.find((k: KeyNode) => k.id === 'backspace')?.hit.bounds;
       this.backspaceAt = at === undefined ? [] : [(at.left + at.right) / 2, (at.top + at.bottom) / 2];
       this.backspaceTouched = this.backspaceAt.length > 0;
+      if (!this.backspaceTouched) {
+        KeyFeedback.press('delete');
+      }
     }
     if (this.backspaceAt.length === 0) {
       return;
@@ -417,6 +421,15 @@ class ClipboardState {
     }
   }
 
+  /** The search or its ⌫ gone under the finger, which may get no touch's end: its repeats would delete in the field. */
+  letBackspaceGo(): void {
+    if (this.backspaceAt.length > 0) {
+      this.backspaceAt = [];
+      this.backspaceTouched = false;
+      this.keys?.fingers?.cancel();
+    }
+  }
+
   /** ⌫ clicked: a screen reader's, or one with no ⌫ beneath; else its touch did it. */
   backspaceClick(): void {
     if (!this.backspaceTouched) {
@@ -424,14 +437,19 @@ class ClipboardState {
     }
   }
 
+  /** Whether the search has the keys. */
+  takesKeys(): boolean {
+    return Typing.shown.clipboard && this.searching;
+  }
+
   /** A key's ⌫ while searching; false where it is the field's. */
   key(send: string, repeat: boolean): boolean {
-    return Typing.shown.clipboard && this.searching && send === 'sym:BackSpace' && this.asked(this.query.backspace(repeat));
+    return this.takesKeys() && send === 'sym:BackSpace' && this.asked(this.query.backspace(repeat));
   }
 
   /** A command (the pet's) while searching; false where it is the field's. */
   command(name: string): boolean {
-    return Typing.shown.clipboard && this.searching && this.asked(this.query.command(name));
+    return this.takesKeys() && this.asked(this.query.command(name));
   }
 
   asked(outcome: QueryOutcome): boolean {
@@ -607,6 +625,9 @@ const SWEEP_SLOP = 8;
 // about half a card, as ItemTouchHelper's threshold
 const SWIPE_GONE = 80;
 
+// past it 粘贴 would be higher than the bar
+const PASTE_SCALE = 1.3;
+
 // vp of the pieces' edges a sweep scrolls at, and how far each frame, as Android's
 const SWEEP_EDGE = 32;
 const SWEEP_STEP = 8;
@@ -715,42 +736,63 @@ export struct ClipboardBar {
   build() {
     if (this.shown.clipboard) {
       Row() {
-        if (this.s.pieces.length > 0) {
-          this.button('返回剪贴板', 'clip-split-back', () => false, () => this.s.endSplit())
-          Blank()
-          this.button('重选', 'clip-split-reset', () => false, () => {
-            this.s.picked = [];
-          })
-          this.button('复制', 'clip-split-copy', () => false, () => this.s.copyPieces(), () => this.s.picked.length > 0)
-          this.button('上屏', 'clip-split-commit', () => this.s.picked.length > 0, () => this.s.commitPieces(), () => this.s.picked.length > 0)
-        } else {
-          this.button('返回', 'clip-back', () => false, () => {
-            Typing.shown.clipboard = false;
-          })
-          this.tab('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
-          this.tab('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
-          Blank()
-          // in the room Blank leaves, the buttons after it kept
-          if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn)) {
-            // long-press Return's 换行: a chat's line break, never its send; Return's own in a field of one line
-            this.button('换行', 'clip-enter', () => false, () => this.s.newLine())
-          }
-          this.button('搜索', 'clip-search', () => this.s.searching, () => this.s.searching ? this.s.endSearch() : this.s.startSearch())
-          this.button('清空', 'clip-clear', () => this.s.asking, () => {
-            if (!this.s.favorites && this.s.page.length > 0) {
-              this.s.asking = true;
+        // scrolled where a large text size or a narrow keyboard leaves no room, 粘贴 always whole
+        Scroll() {
+          Row() {
+            if (this.s.pieces.length > 0) {
+              Row() {
+                this.button('返回剪贴板', 'clip-split-back', () => false, () => this.s.endSplit())
+              }
+              Row() {
+                this.button('重选', 'clip-split-reset', () => false, () => {
+                  this.s.picked = [];
+                })
+                this.button('复制', 'clip-split-copy', () => false, () => this.s.copyPieces(), () => this.s.picked.length > 0)
+                this.button('上屏', 'clip-split-commit', () => this.s.picked.length > 0, () => this.s.commitPieces(), () => this.s.picked.length > 0)
+              }
+            } else {
+              Row() {
+                this.button('返回', 'clip-back', () => false, () => {
+                  Typing.shown.clipboard = false;
+                })
+                this.tab('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
+                this.tab('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
+              }
+              Row() {
+                if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn)) {
+                  // long-press Return's 换行: a chat's line break, never its send; Return's own in a field of one line
+                  this.button('换行', 'clip-enter', () => false, () => this.s.newLine())
+                }
+                this.button('搜索', 'clip-search', () => this.s.searching, () => this.s.searching ? this.s.endSearch() : this.s.startSearch())
+                this.button('清空', 'clip-clear', () => this.s.asking, () => {
+                  if (!this.s.favorites && this.s.page.length > 0) {
+                    this.s.asking = true;
+                  }
+                })
+                // with 粘贴后回到键盘 off a paste stays anyway
+                if (Typing.settingsNow().clipboardReturn) {
+                  this.button('停留', 'clip-lock', () => this.s.locked, () => {
+                    this.s.locked = !this.s.locked;
+                    Typing.tell(this.s.locked ? '粘贴后停留' : '粘贴后回到键盘');
+                  })
+                }
+              }
             }
-          })
-          // with 粘贴后回到键盘 off a paste stays anyway
-          if (Typing.settingsNow().clipboardReturn) {
-            this.button('停留', 'clip-lock', () => this.s.locked, () => {
-              this.s.locked = !this.s.locked;
-              Typing.tell(this.s.locked ? '粘贴后停留' : '粘贴后回到键盘');
-            })
           }
-          // the system draws it and reads nothing where its look is not plain to see: no opacity, nothing over it
+          .constraintSize({ minWidth: '100%' })
+          .height('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+        }
+        .scrollable(ScrollDirection.Horizontal)
+        .scrollBar(BarState.Off)
+        .layoutWeight(1)
+        .height('100%')
+        if (this.s.pieces.length === 0) {
+          // the system draws it and reads nothing where its look is not plain to see, or part of it is off the screen: no
+          // opacity, nothing over it
           PasteButton({ text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
             .fontSize(14)
+            .maxFontScale(PASTE_SCALE)
             .fontColor(colorOf(this.colors, 'accentKeyText'))
             .backgroundColor(colorOf(this.colors, 'accentKey'))
             .padding({ left: 12, right: 12, top: 5, bottom: 5 })
@@ -1058,13 +1100,13 @@ export struct ClipboardPanel {
       .onTouch((e: TouchEvent) => {
         const t = e.changedTouches[0];
         if (e.type === TouchType.Down) {
-          KeyFeedback.press('delete');
           this.backspaceDown = [t.windowX, t.windowY];
         }
         const ui = this.getUIContext();
         this.s.backspaceTouch(e.type, ui.vp2px(t.windowX - this.backspaceDown[0]), ui.vp2px(t.windowY - this.backspaceDown[1]));
       })
       .onClick(() => this.s.backspaceClick())
+      .onDisAppear(() => this.s.letBackspaceGo())
       .id('clip-key-back')
   }
 
