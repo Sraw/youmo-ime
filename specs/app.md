@@ -198,7 +198,8 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
 What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
 field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
 field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
-A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+A restart is the same field only where `FieldRestart` can tell (of a web page's or a Compose screen's, the cursor where it was
+reported and the text before it as last read there, `ContextReads.otherText`); in doubt it is offered. HarmonyOS writes before its field
 goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
 start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 
@@ -2704,7 +2705,11 @@ records (`Removal::imports`) and `import_again` appends them, those the batch ha
 another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
 undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
 longer offered after another edit.
-Tests: `base_dictionaries_tests.rs`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
+The 基础词库 page makes what is owed as it opens and, where nothing is by the files' names, sizes and times, looks at them whole
+(`Dictionaries::make`, off the main thread), so one damaged in place is made again; HarmonyOS's `BaseShelf.updateOwed` then says
+nothing of 正在更新, a start of the app or a restore does only what is owed. A picked file is read where it is, with seeks:
+the iPhone's picker gives one coordinated to be there whole, HarmonyOS's one of its file system, neither a pipe as an Android provider may. `-importBase` and `-holdImport <file>` (Debug) are the UI test's.
+Tests: `base_dictionaries_tests.rs`, `RestoresHarness/theBasesPageMakesADamagedFileAgain`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
 testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
 
 ## Permissions and privacy
