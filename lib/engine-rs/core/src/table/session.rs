@@ -875,6 +875,14 @@ impl<'d> TableSession<'d> {
         let mut commit = Text::new();
         if self.options.top_on_next && self.typing_at_end() && self.ends_code(c) {
             commit = self.auto_commit();
+            // the nine keys' 1 guesses in a code alone, and the one it was read in is in
+            if self.input_empty() && self.one_types(key) {
+                self.wrote_text(&[key], None);
+                if !glided {
+                    self.journal.unverify();
+                }
+                return self.left(key, key, commit);
+            }
         }
         // after a self-commit too: 叫 by kkkk, then z looks the next one up
         if starts_look_up && self.input_empty() {
@@ -897,8 +905,11 @@ impl<'d> TableSession<'d> {
 
     // the nine keys' 1, no letter's, is the wildcard in a code
     fn one_guesses(&self, c: u16) -> u16 {
-        let one = self.options.grouping.as_ref().is_some_and(|g| g.letters.separator == Some(c));
-        self.options.matching_key.filter(|_| one && !self.input_empty()).unwrap_or(c)
+        self.options.matching_key.filter(|_| self.one_types(c) && !self.input_empty()).unwrap_or(c)
+    }
+
+    fn one_types(&self, c: u16) -> bool {
+        self.options.grouping.as_ref().is_some_and(|g| g.letters.separator == Some(c))
     }
 
     // [c] left to the app after [text]; put in here where [key], the one pressed for it, is a code no app reads
@@ -1542,6 +1553,7 @@ impl Session for TableSession<'_> {
         } else if let Some(l) = self.look_up.as_ref().filter(|l| l.on) {
             l.reads(c)
         } else {
+            let c = self.one_guesses(c);
             self.is_code(c)
                 || (self.starts_look_up(c) && self.input_empty())
                 || (!self.input_empty() && self.options.selection_keys.contains(&c))
@@ -1550,7 +1562,7 @@ impl Session for TableSession<'_> {
 
     // as [type_key] goes: a selection key picks first, then a key the code cannot take commits the first shown
     fn tops(&self, c: u16) -> bool {
-        let c = self.plain(c);
+        let c = self.plain(self.one_guesses(c));
         !self.looking_up()
             && !(self.has_entry() && self.options.selection_keys.contains(&c))
             && self.is_code(c)

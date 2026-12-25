@@ -4,15 +4,19 @@
 //! The tables on keys of several letters, through the engines: every table on every such keyboard.
 
 use crate::small::*;
+use crate::tables::{HOME, KING, SWEET, sweet_king};
+use youmo_engine::learn::record::{Code, kinds};
+use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::pinyin::NineKeyLetters;
-use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::factory::board_letters;
 use youmo_engine::runtime::im::{self, CANGJIE, ERBI, TABLES, TableBoard, WUBI_PINYIN, ZIRANMA};
 use youmo_engine::runtime::keyboard::{
     event, filter_key, stroke_key, syllable_key, table_as_itself, table_look_up, table_tap,
 };
+use youmo_engine::runtime::keyboard_pair::nothing;
 use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::runtime::{Engines, UserWordKind};
 use youmo_engine::session::{Context, GlidePath, Snapshot};
 use youmo_engine::stroke::FilterAct;
 use youmo_engine::text::u16s;
@@ -323,9 +327,179 @@ fn a_tables_keyboard_says_what_it_shows_and_types_every_word() {
             }
         }
         assert!(!e.table_keyboard(WUBI).unwrap().look_up_key);
-        // of 好's code its first keys are 角色's whole one
-        let texts = [u16s("好好")];
-        assert_eq!(e.same_codes(&texts, &[im::table_on(WUBI, TableBoard::Keys14).unwrap()]).unwrap(), Vec::new());
+    });
+    // 你日 is wqjj, whose wqj commits 体 on the 26 keys
+    let mut w = world();
+    w.put_table("wbx.data", wubi(&[("wqiy", "你"), ("jjjj", "日"), ("wqj", "体")]));
+    w.run(|e| {
+        let told = |e: &mut Engines<'_>, im: &str| e.same_codes(&[u16s("你日")], &[im]).unwrap().len();
+        assert_eq!(told(e, WUBI), 1);
+        for board in TableBoard::ALL {
+            assert_eq!(told(e, im::table_on(WUBI, board).unwrap()), 0, "{board:?}: no code commits itself");
+        }
+    });
+}
+
+#[test]
+fn the_nine_keys_1_guesses_with_a_stroke_drawn_and_is_1_after_a_full_code() {
+    everywhere(|k, _| {
+        if k.board != TableBoard::Nine {
+            return;
+        }
+        let on = k.im;
+        let one = |s: &Snapshot| (text(&s.commit), s.handled, s.looking_up, text(&s.preedit));
+        let after = |t: &str| (t.to_string(), true, false, String::new());
+        k.type_("wq");
+        k.send(stroke_key(u16::from(b'p')));
+        assert_eq!(k.listed(), ["你"], "{}", k.im);
+        let s = k.hold(b'1');
+        if k.im == ZIRANMA {
+            assert_eq!(one(&s), after("你1"), "it has no wildcard");
+        } else {
+            assert!(s.commit.is_empty(), "{} {:?}", k.im, text(&s.commit));
+            assert_eq!(code_length(k, k.im), 3, "{}", k.im);
+            k.type_("y");
+            assert!(k.has("你"), "{on} {:?}", k.listed());
+        }
+        k.afresh("kkkk");
+        assert_eq!(one(&k.hold(b'1')), after("叫1"), "{}", k.im);
+        // the next is a code from its first key
+        k.type_("wqiy");
+        assert!(k.has("你"), "{on} {:?}", k.listed());
+        // the stroke of the one not first
+        let (stroke, kept) = if k.listed()[0] == "你" { (b'z', "年") } else { (b'p', "你") };
+        k.send(stroke_key(u16::from(stroke)));
+        assert_eq!(k.listed(), [kept], "{on}");
+        assert_eq!(one(&k.hold(b'1')), after(&format!("{kept}1")), "{on}: the filtered first");
+    });
+}
+
+#[test]
+fn a_mark_that_starts_a_lookup_or_a_code_is_the_26_keys_where_the_others_type_nothing() {
+    everywhere(|k, _| {
+        let on = (k.im, k.board);
+        for event in [event::CHAR, event::HARD_CHAR] {
+            let typed = |k: &mut On<'_, '_>, keys: &str| {
+                let s = keys.chars().map(|c| k.e.press(k.im, event, c as i32)).last().unwrap();
+                assert_eq!(k.e.shown_session(k.im), k.im, "{on:?} {keys}");
+                s
+            };
+            for reset in [false, true] {
+                let grouped = |k: &mut On<'_, '_>| {
+                    k.afresh("wqiy");
+                    assert_eq!(k.e.pick(k.im, "你"), "你");
+                    if reset {
+                        k.e.reset(k.im);
+                    }
+                };
+                if k.im == ERBI {
+                    grouped(k);
+                    assert!(typed(k, "[ni").looking_up && k.has("你"), "{on:?} {:?}", k.listed());
+                    grouped(k);
+                    assert_eq!(text(&typed(k, ";a").commit), "角色", "{on:?}: the one of its code commits itself");
+                }
+                if matches!(k.im, ERBI | CANGJIE) {
+                    grouped(k);
+                    let s = typed(k, "*qiy");
+                    assert!(s.commit.is_empty() && k.has("你") && k.has("事"), "{on:?} {:?}", k.listed());
+                }
+            }
+        }
+        // amid a code it is that code's, and a digit picks from it
+        k.afresh("wqiy");
+        let s = k.e.press(k.im, event::CHAR, i32::from(b'1'));
+        assert_eq!((s.commit.len(), k.e.shown_session(k.im)), (1, im::table_on(k.im, k.board).unwrap().into()));
+        if k.im == ERBI {
+            k.afresh("w");
+            assert!(k.e.press(k.im, event::CHAR, i32::from(b'*')).commit.is_empty());
+            k.type_("iy");
+            assert!(k.has("你"), "{on:?} {:?}", k.listed());
+        }
+    });
+}
+
+#[test]
+fn a_pick_is_recorded_by_the_keys_pressed_after_the_word_before_and_a_private_fields_not_at_all() {
+    for board in TableBoard::ALL {
+        for learning in [true, false] {
+            let disk = Disk::new();
+            let mut w = world();
+            w.files = Some(disk.files());
+            let mut keys = Vec::new();
+            w.run(|e| {
+                let letters = board_letters(board, e.settings());
+                // a key of one letter is that letter, on whatever keyboard
+                let filed = |key: u16| match letters.letters(key) {
+                    [one] => *one,
+                    _ => letters.filed_code(key),
+                };
+                keys = "wqiy".chars().map(|c| filed(letters.key(c as u16))).collect();
+                // the session is made amid the field, the 26 keys' before it
+                e.on_event(WUBI, event::CHAR, i32::from(b'w'), learning, None);
+                e.reset(WUBI);
+                e.context(WUBI, &Context::of(u16s("好")), learning);
+                let mut s = nothing();
+                for c in "wqiy".chars() {
+                    let code = table_tap(board, letters.key(c as u16), 0.5, 0.5);
+                    s = e.on_event(WUBI, event::CHAR, code, learning, None);
+                }
+                // told or not, the keys are the same
+                let w = s.syllables.iter().position(|l| text(l) == "w").expect("on the strip");
+                e.on_event(WUBI, event::CHAR, i32::from(syllable_key(w as i32, s.syllables_id)), learning, None);
+                let at = e.at(WUBI, "你");
+                assert_eq!(text(&e.on_event(WUBI, event::PICK, at, learning, None).commit), "你");
+            });
+            let of = |r| if let LearnRecord::Commit(c) = r { c.rows } else { Vec::new() };
+            let read = if disk.files().file(log::FILE).exists() { disk.records() } else { Vec::new() };
+            let rows: Vec<_> = read.into_iter().flat_map(of).collect();
+            if !learning {
+                assert!(rows.is_empty(), "{board:?} {rows:?}");
+                continue;
+            }
+            let tag = board_letters(board, &w.settings).tag();
+            let kind = kinds::table_keys(&kinds::table(&u16s(WUBI)), &u16s(&tag));
+            // the pick, and the word on no code
+            let told: Vec<_> = rows.iter().map(|r| (r.code.clone(), text(&r.words.text), text(&r.prev))).collect();
+            let row = |keys| (Code::new(kind.clone(), keys), "你".to_string(), "好".to_string());
+            assert_eq!(told, [row(keys), row(Vec::new())], "{board:?}");
+        }
+    }
+}
+
+#[test]
+fn a_run_typed_on_in_another_of_a_tables_keyboards_is_no_word_of_the_password_field_come_to_next() {
+    for (more, whole) in [(true, false), (false, true)] {
+        sweet_king().run(|e| {
+            e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
+            let on = |e: &mut Engines<'_>, board: TableBoard, (code, word): (&str, &str)| {
+                let letters = board_letters(board, e.settings());
+                let k = &mut On { e, im: WUBI, board, letters };
+                k.type_(code);
+                assert_eq!(k.e.pick(WUBI, word), word);
+            };
+            [HOME, HOME, SWEET, KING].into_iter().for_each(|c| on(e, TableBoard::Keys14, c));
+            e.reset(WUBI);
+            if more {
+                on(e, TableBoard::Keys18, KING);
+                e.reset(WUBI);
+            }
+            e.context(WUBI, &Context { started: true, ..Context::of(Vec::new()) }, false);
+            let words = e.words(UserWordKind::Learned);
+            assert_eq!(words.contains(&"家家甜王".to_string()), whole, "typed on: {more}, {words:?}");
+        });
+    }
+}
+
+#[test]
+fn the_marks_a_table_reads_are_those_of_the_keyboard_shown() {
+    let w = world();
+    w.run(|e| {
+        let letters = board_letters(TableBoard::Nine, e.settings());
+        let k = &mut On { e, im: ERBI, board: TableBoard::Nine, letters };
+        assert!(k.e.table_keys(ERBI).is_empty(), "no session yet");
+        k.type_("w");
+        let read = k.e.table_keys(ERBI);
+        assert!(read.contains(&u16::from(b';')) && read.contains(&u16::from(b'*')), "{read:?}");
     });
 }
 

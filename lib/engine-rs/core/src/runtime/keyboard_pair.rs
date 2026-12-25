@@ -208,7 +208,7 @@ impl KeyboardPair {
         };
         let target: Option<String> = match keyed.or(glided) {
             Some(k) => Some(k.to_string()),
-            None if to_full || letter => None,
+            None if to_full || letter || char && self.starts_on_full(b, arg) => None,
             None => self.active.clone(),
         };
         let out = self.to(b, target, event, arg, learning, payload);
@@ -216,6 +216,13 @@ impl KeyboardPair {
             self.last_context = None;
         }
         out
+    }
+
+    // a mark that may start a table's code or lookup, where its grouped keys, which send theirs as codes, type nothing
+    fn starts_on_full(&self, b: &dyn Boards, arg: i32) -> bool {
+        self.of == Of::Table
+            && u8::try_from(arg).is_ok_and(|c| c.is_ascii_punctuation())
+            && !self.active.as_ref().and_then(|k| b.showing(k)).is_some_and(composing)
     }
 
     fn reset(&mut self, b: &mut dyn Boards, arg: i32, learning: bool) -> Snapshot {

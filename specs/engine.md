@@ -1352,8 +1352,9 @@ table's `KeyboardPair`, made at the first key of several letters; the table's ow
 (U+F5200), 拼 `table_look_up(board)` (U+F5400). They are codes of their own as pinyin's go to pinyin, and every table reads them (`KeyRouter`). A board turned to in the middle of a code puts the code in as typed.
 The 18 keys file `l;` and `l` alone as one (`NineKeyLetters::for_table`), and a layout with the same groups with them. Groups edited drop the `#keysOwn` sessions.
 A held letter goes into the code as itself while one is typed (`z`: the wildcard, as `1` is on the nine keys) and into the field otherwise.
+`1` guesses in a code alone: after a full one it puts the first candidate in and then itself. With nothing typed the keyboard types its marks (`LetterBoard`), as on pinyin's. A mark typed as itself while these keys have nothing typed (`[`, `*`, 二笔's `;`: the 26 keys, a hardware keyboard) goes to the 26-key session.
 
-*Telling a letter.* While typing, `Snapshot.syllables` is the strip: the letters the leftmost key still open may be, those that lead to something, in the alphabet's order; a key of one is
+*Telling a letter.* While typing, `Snapshot.syllables` is the strip: the letters the leftmost key still open may be, those that lead to something, in the key's order; a key of one is
 skipped, `z` as the wildcard is never there. A tap is `syllable_key(index, syllables_id)`, as pinyin's strip; one on a list no longer shown does nothing. At the end of the code Backspace gives back the last letter told before it
 deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lookup the strip is pinyin's syllables.
 

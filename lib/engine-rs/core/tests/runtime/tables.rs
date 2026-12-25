@@ -1105,7 +1105,7 @@ fn a_word_learned_from_a_run_a_lookup_ended_is_taken_back_with_the_character_loo
 }
 
 /// 甜 and 王, which nothing has together, by 五笔, 笔画 and pinyin.
-fn sweet_king() -> World {
+pub fn sweet_king() -> World {
     let data = Pinyin::new().word("甜", -6.0, "tian").word("王", -6.0, "wang").word("家", -5.0, "jia");
     let data = data.word("家家", -3.0, "jia jia").word("好吃", -5.0, "hao chi").after("王", "好吃", -0.1);
     let mut w = World::of(data);
@@ -1132,9 +1132,9 @@ fn typed_alone(e: &mut Engines<'_>, im: &str, chars: &[(&str, &str)]) {
     e.context(im, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
 }
 
-const SWEET: (&str, &str) = ("tttt", "甜");
-const KING: (&str, &str) = ("gggg", "王");
-const HOME: (&str, &str) = ("pppp", "家");
+pub const SWEET: (&str, &str) = ("tttt", "甜");
+pub const KING: (&str, &str) = ("gggg", "王");
+pub const HOME: (&str, &str) = ("pppp", "家");
 
 /// 甜王 put in each way it is learned: alone and in a longer run by 五笔, whole and apart by 笔画, twice in pinyin.
 fn put_in_every_way(e: &mut Engines<'_>) {

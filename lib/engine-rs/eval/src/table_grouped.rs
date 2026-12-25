@@ -468,7 +468,7 @@ impl<'s> Typist<'s> {
         session.apply(&Action::Context(Context::of(before.to_vec())));
         keys.iter().for_each(|k| drop(session.apply(k)));
         if let Some((at, _)) = session.open_key() {
-            session.fix_letter(unit.code[at]);
+            assert!(session.fix_letter(unit.code[at]), "{}: its letter {at} not offered", lossy(&unit.word));
         }
         session.candidates(0, 1).first().is_some_and(|c| c.text == unit.word)
     }

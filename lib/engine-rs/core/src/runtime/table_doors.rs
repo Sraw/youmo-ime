@@ -76,7 +76,7 @@ impl<'d> Engines<'d> {
         let key = LastTableKeyboard { im: im.to_string(), session, settings: self.settings_made };
         if let Some((last, k)) = &self.last_table_keyboard
             && *last == key
-            && k.looking_up == on
+            && k.looking_up == (on && k.look_up_key)
         {
             return Some(k.clone());
         }
@@ -156,7 +156,7 @@ mod tests {
     use super::super::assets::{Blobs, Bytes};
     use super::super::dump::{DumpBlobs, with_engines};
     use super::super::im;
-    use super::super::keyboard::event;
+    use super::super::keyboard::{event, table_tap};
     use super::super::shelf::table_method;
     use super::*;
     use crate::data::PinyinData;
@@ -275,6 +275,38 @@ mod tests {
                 sorted(shared.going_on(&starts).into_iter().flatten().collect()),
                 sorted(starts.iter().flat_map(longer).collect())
             );
+        });
+    }
+
+    // its keys of several letters alone typed on, a table holds no 26-key session, and none of any once left
+    #[test]
+    fn a_tables_grouped_keys_make_no_other_session_and_go_with_it() {
+        with_tables(|e, _| {
+            let nine = im::table_on(im::WUBI, im::TableBoard::Nine).expect("its nine keys");
+            let held = |e: &Engines<'_>| [im::WUBI, nine].map(|s| e.desk.sessions.contains_key(s));
+            let tap = table_tap(im::TableBoard::Nine, u16::from(b'2'), 0.5, 0.5);
+            assert!(!e.on_event(im::WUBI, event::CHAR, tap, true, None).preedit.is_empty());
+            assert_eq!(held(e), [false, true]);
+            e.on_event(im::WUBI, event::RESET, 0, true, None);
+            assert_eq!(held(e), [false, true], "reset");
+            assert!(!e.on_event(im::WUBI, event::ESCAPE, 0, true, None).handled);
+            assert_eq!(held(e), [false, true], "Escape with nothing shown");
+            e.on_event(im::WUBI, event::CHAR, tap, true, None);
+            e.on_event(im::WUBI, event::RESET, event::RESET_LEAVE, true, None);
+            assert_eq!(held(e), [false, false], "left");
+            assert!(e.parts.tables.loaded(im::WUBI).is_none());
+        });
+    }
+
+    // 拼 is every keyboard's of a table, 五笔's 26 keys having none
+    #[test]
+    fn a_keyboard_with_no_look_up_key_is_kept_while_the_mode_is_on() {
+        with_tables(|e, _| {
+            e.make(im::WUBI).expect("its session");
+            e.parts.tables.look_up_mode(im::WUBI).set(true);
+            assert!(!e.table_keyboard(im::WUBI).expect("a table").looking_up);
+            e.last_table_keyboard.as_mut().expect("kept").1.im = "kept".into();
+            assert_eq!(e.table_keyboard(im::WUBI).expect("a table").im, "kept");
         });
     }
 

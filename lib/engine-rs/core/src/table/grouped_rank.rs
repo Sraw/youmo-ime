@@ -13,7 +13,6 @@ use crate::lattice::previous;
 use crate::phrase::PhraseKeys;
 use crate::session::table_habit_order as habit_order;
 use crate::text::{Text, code_point_count, u16s};
-use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};
 
@@ -72,13 +71,17 @@ impl<'d> TableSession<'d> {
 
     /// Whether some code, word or custom phrase may start as [keys] do.
     pub(super) fn grouped_leads(&self, keys: &[u16]) -> bool {
+        self.read(keys, Layer::leads) || self.phrases.offered(false).leading(&self.each_may(keys)).next().is_some()
+    }
+
+    // what each of [keys] may be in a custom phrase's key
+    fn each_may(&self, keys: &[u16]) -> Vec<Text> {
         let letters = &self.options.grouping.as_ref().expect("a grouping").letters;
-        let starts = |k: &str| {
-            let k = u16s(k);
-            let on = |(&key, &c): (&u16, &u16)| key == c || letters.letters(key).contains(&c);
-            k.len() >= keys.len() && keys.iter().zip(&k).all(on)
+        let may = |&key: &u16| match letters.letters(key) {
+            [] => vec![key],
+            on => on.to_vec(),
         };
-        self.read(keys, Layer::leads) || self.phrases.offered(false).leads_so(starts)
+        keys.iter().map(may).collect()
     }
 
     /// The first text of a code [keys] may be.
@@ -367,16 +370,10 @@ impl<'d> TableSession<'d> {
     pub fn open_key(&self) -> Option<(usize, Text)> {
         let letters = &self.options.grouping.as_ref()?.letters;
         let first = self.input.iter().position(|&k| letters.is_code(k))?;
-        let may = RefCell::new(self.read(&self.input, |l| l.letters(&self.table, self.input.len())));
-        let on = |key: u16, c: u16| key == c || letters.letters(key).contains(&c);
-        self.phrases.offered(false).leads_so(|k| {
-            let k = u16s(k);
-            if k.len() >= self.input.len() && self.input.iter().zip(&k).all(|(&key, &c)| on(key, c)) {
-                may.borrow_mut().iter_mut().zip(&k).for_each(|(m, &c)| m.extend([c]));
-            }
-            false
-        });
-        let may = may.into_inner();
+        let mut may = self.read(&self.input, |l| l.letters(&self.table, self.input.len()));
+        for key in self.phrases.offered(false).leading(&self.each_may(&self.input)) {
+            may.iter_mut().zip(key).for_each(|(m, &c)| m.extend([c]));
+        }
         let open = |at: usize| -> Text {
             let of = letters.letters(self.input[at]).iter().copied();
             of.filter(|c| may[at].contains(c) && Some(*c) != self.options.matching_key).collect()
