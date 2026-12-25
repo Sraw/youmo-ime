@@ -2650,10 +2650,10 @@ class HarmonyDriverTest(unittest.TestCase):
         self.assertIn("B0-九键双拼", str(e.exception))
 
     def test_a_settings_row_is_found_on_its_page_of_settings(self):
-        pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "engine/Fuzzy/NG_GN", "words-english",
+        pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "corrections", "words-english",
                                                            "english-words", "engine/Wubi/AutoSelect", "engine/Wubi/Hint", "about",
                                                            "emoji-tone", "swipe_guard_typing", "fuzzy-C_CH")}
-        self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "engine/Fuzzy/NG_GN": "typing",
+        self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "corrections": "typing",
                           "words-english": "words", "english-words": "methods", "engine/Wubi/AutoSelect": "methods",
                           "engine/Wubi/Hint": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys",
                           "fuzzy-C_CH": "typing"}, pages)

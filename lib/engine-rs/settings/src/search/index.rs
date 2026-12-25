@@ -349,10 +349,13 @@ mod tests {
     // a setting added is to be found: a title in rows.rs and a place in pages.rs, or why it has none
     #[test]
     fn every_setting_a_platform_has_is_found_there() {
+        let corrections = ["Fuzzy/NG_GN", "Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"];
         for p in PLATFORMS {
             let entries = entries(p, &now(Language::Chinese));
             let found = |key: &str| {
-                let (row, choice) = (format!("pref:{key}"), key.replacen('/', "=", 1));
+                // 纠错's row keeps its switches beside 模糊音's pairs
+                let under = if corrections.contains(&key) { key.replacen("Fuzzy", "Corrections", 1) } else { key.into() };
+                let (row, choice) = (format!("pref:{key}"), under.replacen('/', "=", 1));
                 entries.iter().any(|e| {
                     let id = e.id.split('@').next().unwrap();
                     id == row || (id == format!("value:{choice}"))

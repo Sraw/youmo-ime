@@ -167,8 +167,29 @@ export const SYMBOLS: EngineOption = { key: 'Symbols', values: OFF_FIRST };
 export const BUILT_IN_PHRASES: EngineOption = { key: 'BuiltInPhrases', values: ON_FIRST };
 export const MODEL_LEVEL: EngineOption = { key: 'ModelLevel', values: ['Auto', 'Low', 'Medium', 'High'] };
 export const CANDIDATE_READING: EngineOption = { key: 'CandidateReading', values: ['Off', 'Pinyin', 'Zhuyin'] };
-// gn for ng is the one pair on by default, so it is the switch for every slip, not one of 模糊音's
+// 纠错: Fuzzy/NG_GN is the switch for every slip, not one of 模糊音's pairs
 export const TYPOS: EngineOption = { key: 'Fuzzy/NG_GN', values: ON_FIRST };
+export const KEY_TWICE: EngineOption = { key: 'Fuzzy/KEY_TWICE', values: OFF_FIRST };
+export const KEY_MISSED: EngineOption = { key: 'Fuzzy/KEY_MISSED', values: OFF_FIRST };
+export const KEYS_SWAPPED: EngineOption = { key: 'Fuzzy/KEYS_SWAPPED', values: OFF_FIRST };
+
+export interface Correction {
+  option: EngineOption;
+  title: string;
+  summary: string;
+}
+
+export const CORRECTIONS: Correction[] = [
+  { option: TYPOS, title: '错拼和按偏的键', summary: '按在键的边上、靠着旁边哪个键，也按那个键读；全拼还认 gn 当成 ng 这类错拼' },
+  { option: KEY_TWICE, title: '连按了两下的键', summary: '多出来的一下当没按：nnihao → 你好' },
+  { option: KEY_MISSED, title: '漏按的键', summary: '少按了一个键也猜得出：zhogguo → 中国' },
+  { option: KEYS_SWAPPED, title: '按反的键', summary: '挨着的两个键按反了也读得出：zhidoa → 知道' },
+];
+
+export function correctionsSaid(options: string[][]): string {
+  const on = CORRECTIONS.filter((c: Correction) => optionIn(options, c.option) === 'True').map((c: Correction) => c.title);
+  return on.length === 0 ? '未开启' : on.join('，');
+}
 export const LATIN_WORDS: EngineOption = { key: 'LatinWords', values: ON_FIRST };
 export const CHAIZI: EngineOption = { key: 'Chaizi', values: ON_FIRST };
 export const ABBREVIATIONS: EngineOption = { key: 'Abbreviations', values: ON_FIRST };
@@ -202,7 +223,7 @@ export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4'
 export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: ['Freq', 'Fast', 'No'] };
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
-  PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
+  PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, LATIN_WORDS,
   CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, FUZZY_EVEN, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 

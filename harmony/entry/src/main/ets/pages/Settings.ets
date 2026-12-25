@@ -18,8 +18,8 @@ import { APP_IMPORTS } from '../common/PackImports';
 import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
 import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
 import {
-  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
-  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE, TYPOS,
+  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
   CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, isTable, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
@@ -174,6 +174,7 @@ struct SettingsPage {
   @Local rare: string = '';
   private rareCounted: string | undefined = undefined;
   @Local fuzzyOpen: boolean = false;
+  @Local correctionsOpen: boolean = false;
   // 辅助码's imported table: how many characters
   @Local auxChars: number = 0;
   @Local auxOnLuan17: boolean = false;
@@ -774,7 +775,7 @@ struct SettingsPage {
     SwitchLine({
       title: '按偏到键中间也纠',
       summary: optionIn(this.s.options, ABBREVIATIONS) === 'True' ? '先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读' :
-        '两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用',
+        '两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用',
       on: optionIn(this.s.options, ABBREVIATIONS) !== 'True' && optionIn(this.s.options, SHUANGPIN_UNPAIRED_SLIPS) === 'True',
       offered: optionIn(this.s.options, ABBREVIATIONS) !== 'True', name: `settings-${storedAs(SHUANGPIN_UNPAIRED_SLIPS)}`,
       put: (now: boolean) => this.put(storedAs(SHUANGPIN_UNPAIRED_SLIPS), now ? 'True' : 'False')
@@ -1106,10 +1107,22 @@ struct SettingsPage {
 
     this.section('拼音（全拼、双拼、九键）')
     Column() {
-      this.optionSwitch({
-        title: '纠正错拼和按偏的键', summary: '按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键', option: TYPOS,
-        value: optionIn(this.s.options, TYPOS)
-      })
+      Row() {
+        this.row({ title: '纠错', summary: correctionsSaid(this.s.options) })
+        Text(this.correctionsOpen ? '收起' : '选择').fontSize(14).fontColor(BLUE)
+      }
+      .width('100%')
+      .padding({ top: 8, bottom: 8 })
+      .onClick(() => this.correctionsOpen = !this.correctionsOpen)
+      .id('settings-corrections')
+      if (this.correctionsOpen) {
+        ForEach(CORRECTIONS, (c: Correction) => {
+          Column() {
+            this.optionSwitch({ title: c.title, summary: c.summary, option: c.option, value: optionIn(this.s.options, c.option) })
+          }
+          .padding({ left: 8 })
+        }, (c: Correction) => `${c.option.key} ${optionIn(this.s.options, c.option)}`)
+      }
       this.optionSwitch({
         title: '中英混输', summary: `全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打${NOT_ZHUYIN}`, option: LATIN_WORDS,
         value: optionIn(this.s.options, LATIN_WORDS)

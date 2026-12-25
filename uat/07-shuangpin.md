@@ -108,24 +108,24 @@
 ### SP-38 [P1] [共用] 双拼小鹤：按偏的键按落点读
 - **前提**：B0-双拼，方案换成小鹤（SP-02）。
 - **操作**：点 `t`，再点 `q` 靠下边缘（靠 `a`），看候选，删光；点 `t`，再点 `s` 靠左边缘（靠 `a`），看候选，删光；同样两串键都点在正中各打一遍。
-- **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠正错拼和按偏的键** 时一样。
+- **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠错** 里的 **错拼和按偏的键** 时一样。
 - **JVM**：Rust `shuangpin_reads_two_keys_with_one_slipped_where_tapped`、`each_shuangpin_scheme_reads_the_key_tapped_towards`（小鹤、自然码、微软）、`a_slip_costs_by_how_far_the_tap_is_from_the_key_meant`；设备上不跑。
 
 ### SP-39 [P1] [共用] 双拼自然码：按偏的键按落点读
 - **前提**：B0-双拼（自然码）。
 - **操作**：点 `t`，再点 `q` 靠下边缘（靠 `a`），看候选，删光；点 `t`，再点 `s` 靠左边缘（靠 `a`），看候选，删光；同样两串键都点在正中各打一遍。
-- **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠正错拼和按偏的键** 时一样。
+- **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠错** 里的 **错拼和按偏的键** 时一样。
 - **JVM**：Rust `each_shuangpin_scheme_reads_the_key_tapped_towards`（小鹤、自然码、微软）、`a_slip_costs_by_how_far_the_tap_is_from_the_key_meant`；设备上不跑。
 
 ### SP-40 [P1] [共用] 双拼微软：按偏的键按落点读
 - **前提**：B0-双拼，方案换成微软。
 - **操作**：点 `t`，再点 `q` 靠下边缘（靠 `a`），看候选，删光；点 `t`，再点 `s` 靠左边缘（靠 `a`），看候选，删光；同样两串键都点在正中各打一遍。
-- **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠正错拼和按偏的键** 时一样。
+- **预期**：`t q`（tiu 拼不成）首选「他」；`t s`（原样是 tong，也合法）候选里有「他」，点得越靠 `a` 越靠前；两串点在正中时，`t q` 不出 ta 的读法，`t s` 的首选和关掉 **纠错** 里的 **错拼和按偏的键** 时一样。
 - **JVM**：Rust `each_shuangpin_scheme_reads_the_key_tapped_towards`（小鹤、自然码、微软）、`a_slip_costs_by_how_far_the_tap_is_from_the_key_meant`；设备上不跑。
   微软的 `;` 是韵母键：`l` 点在靠 `;` 的边上，可以读成 `;`；在音节开头想按 `l` 却按到 `;` 时 `;` 照旧上屏成标点（已知限制）。
 
 ### SP-41 [P1] [共用] 双拼的中间简拼和按偏的键一起：只打声母的读法只看打没打过，不看点在哪
-- **前提**：B0-双拼（自然码），**纠正错拼和按偏的键** 开着，没打过「什么时候」。
+- **前提**：B0-双拼（自然码），**纠错** 里的 **错拼和按偏的键** 开着，没打过「什么时候」。
 - **操作**：每个键点在正中打 u f m u h，看第一页；删光，再打一遍，其中 `m` 点在靠 `n` 的边上；删光，全码打一次「什么时候」（u f m e u i h b）并选上；再照前两种点法各打一遍 u f m u h。
 - **预期**：没打过时两种点法都没有「什么时候」；打过以后，m 点在正中时它排第一，点在靠 n 的边上时第一页有它。相邻两个声母点在正中时不读成一个按偏的音节；按偏的键读出来的不限于打过的词（t 后面的 q 点在靠 a 的边上，没打过任何词也出「他」）。只打声母的读法和按偏的读法谁在前按各自的分数排，不另外保证。
 - **JVM**：`ShuangpinUatTest.initialsInTheMiddleReadTheWordsTypedWhereverTapped`（:lib:ime-eval:uatTest，真数据）、Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`；设备上不跑。
@@ -277,8 +277,8 @@
 - **JVM**：`EngineCasesUatTest.aWordIsReadTheSameTypedAnyWay`；设备上不跑。
 
 ### SP-48 [P1] 双拼 18 键：点在键边上读成旁边的键
-- **前提**：B0-18键，**方案** 是"小鹤"，**通用输入** 的 **纠正错拼和按偏的键** 开着。
-- **操作**：点 BN 键靠右边缘（靠 M），再点正中的 F，看候选和编码行，删光；两个键都点在正中再打一遍；到 **通用输入** 关掉 **纠正错拼和按偏的键**，回来照第一次打；方案换成自然码、微软各照第一次打一遍。
+- **前提**：B0-18键，**方案** 是"小鹤"，**通用输入** 的 **纠错** 里的 **错拼和按偏的键** 开着。
+- **操作**：点 BN 键靠右边缘（靠 M），再点正中的 F，看候选和编码行，删光；两个键都点在正中再打一遍；到 **通用输入** 关掉 **纠错** 里的 **错拼和按偏的键**，回来照第一次打；方案换成自然码、微软各照第一次打一遍。
 - **预期**：第一次候选里有「们」（men：BN 读成 M），选它以后同样点在正中的 M F 也学到；两个键点在正中、和关掉以后都不出 men 的读法，首选和关掉时一样。自然码、微软也一样。j、q、x、y 后的 u 按成 ü 的键（小鹤 `jv`）在 18 键上照旧不纠。
 - **JVM**：Rust `shuangpins_eighteen_and_fourteen_keys_read_a_group_as_the_one_next_to_it`（小鹤、自然码、微软）、`GroupedKeyboardTapTest.everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem`、`NeighbourTouchTest.aGroupKeysTapGoesWithTheGroupsAroundItAsTheEngineReadsThem`；设备上不跑。
 
@@ -335,7 +335,7 @@
 - **JVM**：`ShuangpinUatTest.aWordTypedByInitialsGoesSecondOnTheWayToAWordTypedInFull`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### SP-57 [P1] [共用] 有按偏的键时，打过的词照样按声母排上来
-- **前提**：B0-双拼（自然码），**纠正错拼和按偏的键** 开着。
+- **前提**：B0-双拼（自然码），**纠错** 里的 **错拼和按偏的键** 开着。
 - **操作**：点 k e y i 选「可以」；删光，点 k，再点 y 靠右边缘（靠 u），看候选；删光，两个键都点在正中再打一遍。
 - **预期**：点在正中时「可以」第二，紧跟在按音节读的第一个后面；靠边那次它在前 10 个候选里（点 ⌄ 展开看），y 读成 u 的读法（ku，例如「苦」）也在候选里（展开后的前两页），按它自己的分数排，可能排在「可以」前面。
 - **JVM**：Rust `words_typed_or_added_are_raised_by_their_initials_beside_a_slip`；设备上跑（看真坐标）。

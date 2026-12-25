@@ -150,7 +150,7 @@ const SHARED_CHINESE: Section = section(
 const SHARED_PINYIN: Section = section(
     "shared_section_pinyin",
     &[
-        "Fuzzy/NG_GN",
+        "Corrections",
         "LatinWords",
         "Chaizi",
         "Abbreviations",

@@ -83,7 +83,8 @@ class EngineOptions {
     private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
     private val fuzzy = Group(
         EngineSettings.FUZZY,
-        listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) + FUZZY_KEYS.map { Option(it, Flag, FALSE) },
+        listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) +
+            (listOf(EngineSettings.KEY_TWICE, EngineSettings.KEY_MISSED, EngineSettings.KEYS_SWAPPED) + FUZZY_KEYS).map { Option(it, Flag, FALSE) },
     )
 
     private val fuzzyEven = Option(EngineSettings.FUZZY_EVEN, Flag, FALSE)
@@ -220,6 +221,9 @@ class EngineOptions {
             fuzzy = Fuzzy.entries.filterTo(HashSet()) { values["${fuzzy.key}/${it.name}"] == TRUE },
             fuzzyEven = flag(fuzzyEven.key),
             typos = flag("${fuzzy.key}/${EngineSettings.TYPOS}"),
+            keyTwice = flag("${fuzzy.key}/${EngineSettings.KEY_TWICE}"),
+            keyMissed = flag("${fuzzy.key}/${EngineSettings.KEY_MISSED}"),
+            keysSwapped = flag("${fuzzy.key}/${EngineSettings.KEYS_SWAPPED}"),
             prediction = flag(prediction.key),
             spacePicksPrediction = flag(spacePicks.key),
             emoji = flag(emoji.key),
@@ -325,7 +329,7 @@ class EngineOptions {
         const val FALSE = "False"
         private const val NO_ORDER = "No"
 
-        // EngineFuzzyConfig's order after NG_GN
+        // EngineFuzzyConfig's order after 纠错's
         private val FUZZY_KEYS = listOf(
             "V_U", "AN_ANG", "EN_ENG", "IAN_IANG", "IN_ING", "U_OU", "UAN_UANG", "C_CH", "F_H", "L_N", "L_R", "S_SH", "Z_ZH",
         )
