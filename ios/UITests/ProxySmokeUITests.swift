@@ -281,6 +281,48 @@ extension TypingUITests {
         })
     }
 
+    /// 数字键盘 locked, 控制中心 pulled down and put away, the keyboard up and then put away: still locked in another field of
+    /// the app. The controller put away has to outlive the overlay: it alone hears that its own host is back.
+    // @Uat("PAN-42")
+    func testTheLockedNumbersThroughControlCentre() throws {
+        try proxyOn()
+        launch()
+        // as testFieldNews: the extra fields push the pack's status off the screen
+        start(["-focusField", "-nativeFields", "YES", "-fieldProbe", "YES", "-pinyinKeyboard", "Full",
+               "-inputMethods", "engine-pinyin,keyboard-us", "-engineOptions", ""])
+        show(app.buttons["key-lang"])
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func over() {
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.005))
+                .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6)))
+            sleep(5)
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+                .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+            sleep(2)
+        }
+        func numbers(_ field: String, _ note: String) {
+            reach(app.textFields[field])
+            app.textFields[field].tap()
+            // as [show]: a tap may only stop the page still scrolling
+            for _ in 0..<2 where !app.buttons["key-space"].waitForExistence(timeout: 4) { app.textFields[field].tap() }
+            XCTAssertTrue(app.buttons["key-back"].waitForExistence(timeout: 5), "\(note): \(app.debugDescription)")
+        }
+        app.buttons["key-numbers"].tap()
+        // the lock is the keyboard process's: left on, the next test's keyboard comes up with the numbers
+        addTeardownBlock { [app] in
+            if let back = app?.buttons["key-back"], back.exists { back.tap() }
+        }
+        app.buttons["key-back"].press(forDuration: 0.8)
+        over()
+        XCTAssertTrue(app.buttons["key-back"].waitForExistence(timeout: 5), "the same field")
+        numbers("nativeField", "another field")
+        app.buttons["bar-hide"].tap()
+        XCTAssertTrue(app.buttons["key-back"].waitForNonExistence(timeout: 5))
+        over()
+        numbers("nativeField2", "put away meanwhile")
+        print("youmo: life \(proxyLife().calls.suffix(40))")
+    }
+
     /// The real proxy does each of ProxyCases as FakeProxy does; then each gesture the harness gives as values, once
     /// by a real finger and a real timer: the space slid, ⌫ held on pinyin, two thumbs at once, a glide, a candidate held.
     func testProxySmoke() throws {
