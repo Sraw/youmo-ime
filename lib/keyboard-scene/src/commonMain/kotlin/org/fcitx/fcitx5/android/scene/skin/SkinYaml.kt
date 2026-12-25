@@ -380,10 +380,10 @@ object SkinYaml {
         return t.substring(0, at).trim() to t.substring(at + 1).trim()
     }
 
-    // [s] up to a comment: `#` at its start or after a space, outside quotes
     // elsewhere it is a character (`don't`)
     private fun opensQuote(s: CharSequence, n: Int) = s[n] in QUOTES && (n == 0 || s[n - 1] in " :{[,")
 
+    // [s] up to a comment: `#` at its start or after a space, outside quotes
     private fun stripComment(s: String): String {
         var quote = ' '
         var escaped = false
