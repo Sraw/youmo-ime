@@ -155,4 +155,14 @@ class CandidateLearningMenuTest {
         // shown converted, the engine's text named
         assertEquals("learning(OnPage(op=Delete(index=0, text=指导)))", connection.api.calls.last())
     }
+
+    @Test
+    fun aReportNotGivenIsSaidNotSilent() = runTest {
+        val connection = FakeHostConnection(this)
+        connection.api.learned = { if (it is LearningOp.Menu) menu(WordKind.DICTIONARY) else LearningResult.Unavailable }
+        val said = mutableListOf<Pair<String, Long>>()
+        CandidateLearningMenu(context, connection, this) { m, t -> said += m to t }.lines(2, "指导", paged = false)!![3].pick()!!.last().pick()
+        testScheduler.advanceUntilIdle()
+        assertEquals(listOf(placeholder(R.string.learning_not_done) to LearningResult.NO_UNDO), said)
+    }
 }

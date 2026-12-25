@@ -141,4 +141,7 @@ object EngineNotices {
         toast(text)?.let { appContext.toast(it, if (steady) Toast.LENGTH_LONG else Toast.LENGTH_SHORT) }
         unsaid(text)
     }
+
+    /** A sentence said once ever: time to read it. */
+    const val ONCE_MS = 8000L
 }

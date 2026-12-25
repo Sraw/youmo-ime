@@ -12,6 +12,7 @@ import android.icu.text.BreakIterator
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
@@ -65,7 +66,18 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
         setTextColor(theme.keyTextColor)
     }
 
+    private var checked: Boolean? = null
+
     override val root = object : CustomGestureView(ctx) {
+        // as the bar's buttons are said (ToolButton)
+        override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(info)
+            checked?.let {
+                info.isCheckable = true
+                info.isChecked = it
+            }
+        }
+
         val content = constraintLayout {
             add(bkg, lParams(dp(48), dp(48)) {
                 topOfParent(dp(4))
@@ -119,6 +131,8 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
         bkgDrawable.paint.color =
             if (entry.active) theme.genericActiveBackgroundColor else theme.keyBackgroundColor
         label.text = entry.label
+        root.contentDescription = entry.said?.let(ctx::getString)
+        checked = entry.checked
         root.alpha = if (entry.available) 1f else ToolButton.UNAVAILABLE_ALPHA
     }
 

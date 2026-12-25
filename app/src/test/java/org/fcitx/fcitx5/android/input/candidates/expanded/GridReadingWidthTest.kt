@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.input.candidates.expanded
 
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.text.Layout
 import android.text.Spanned
 import android.view.ViewGroup
@@ -80,5 +82,13 @@ class GridReadingWidthTest {
             EngineState.candidateReadingState.value = style
             assertEquals("$style", drawn(), grid.annotatedWidth(word, hint = style == ReadingStyle.OFF), 0.01f)
         }
+    }
+
+    // a wide font measured as the system's gave a word too narrow a cell
+    @Test
+    fun aWordIsMeasuredInTheFontItIsDrawnIn() {
+        val drawn = SceneBar.typeface(TestThemes.PixelLight, SceneBar.of(ctx, TestThemes.PixelLight).plain) ?: Typeface.DEFAULT
+        val field = GridPagingCandidateViewAdapter::class.java.getDeclaredField("labelPaint").apply { isAccessible = true }
+        assertEquals(drawn, (field.get(object : GridPagingCandidateViewAdapter(TestThemes.PixelLight) {}) as Paint).typeface ?: Typeface.DEFAULT)
     }
 }

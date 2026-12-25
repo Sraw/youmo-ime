@@ -24,6 +24,12 @@ sealed class StatusAreaEntry(
     /** The bar's button it is; null where no bar can have it. */
     abstract val button: ToolbarButton?
 
+    /** What a screen reader says for the label; null: the label, which says all. */
+    open val said: Int? get() = null
+
+    /** On or off, for a screen reader; null: no switch, or its name says it. */
+    open val checked: Boolean? get() = null
+
     class Android(label: String, val type: Type, active: Boolean = false) :
         StatusAreaEntry(label, ToolbarButtonLooks.drawable(iconOf(type).fallback), active, iconOf(type)) {
         enum class Type {
@@ -50,11 +56,16 @@ sealed class StatusAreaEntry(
             Type.ClearRecent -> ToolbarButton.ClearRecent
             Type.KeyboardChoice -> ToolbarButton.Keyboard
         }
+
+        override val checked = active.takeIf { type == Type.OneHandedToggle || type == Type.FloatingToggle }
     }
 
     /** Drawn [active] or not as the bar's button is ([BarIcons.of]). */
     class Bar(override val button: ToolbarButton, label: String, active: Boolean, available: Boolean) :
-        StatusAreaEntry(label, ToolbarButtonLooks.drawable(BarIcons.of(button, active).fallback), active, BarIcons.of(button, active), available)
+        StatusAreaEntry(label, ToolbarButtonLooks.drawable(BarIcons.of(button, active).fallback), active, BarIcons.of(button, active), available) {
+        override val said = ToolbarButtonLooks.said(button, active).takeIf { it != ToolbarButtonLooks.of(button).label }
+        override val checked = active.takeIf { button == ToolbarButton.Handwriting && available }
+    }
 
     class Host(val action: StatusEntry, label: String, icon: Int, active: Boolean) :
         StatusAreaEntry(label, icon, active, BarIcons.engine(action.icon)) {
