@@ -195,16 +195,15 @@ struct Backup {
   }
 
   private async restore(restores: Restores, owner: string, from: string): Promise<void> {
-    let tooMany = 0;
     try {
-      tooMany = await restores.restore(owner, from);
+      await restores.restore(owner, from);
     } catch (e) {
       await restores.discard(owner);
       throw e as Error;
     }
     if (Restores.pending !== undefined) {
       this.toast(busyText(Restores.pending));
-    } else if (!this.tellUndone(restores, tooMany)) {
+    } else if (!this.tellUndone(restores)) {
       this.toast(RESTORED);
     }
   }
@@ -215,9 +214,8 @@ struct Backup {
   }
 
   // in a dialog: a toast is gone before the names are read
-  private tellUndone(restores: Restores, tooMany: number = 0): boolean {
-    const undone = (tooMany > 0 ? [`导入的词超过键盘放得下的，有 ${tooMany} 个没有恢复`] : [])
-      .concat([restores.undone()]).filter((t: string) => t.length > 0).join('\n');
+  private tellUndone(restores: Restores): boolean {
+    const undone = [restores.tooMany(), restores.undone()].filter((t: string) => t.length > 0).join('\n');
     if (undone.length > 0) {
       this.tell(RESTORED, undone);
     }

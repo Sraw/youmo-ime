@@ -28,7 +28,13 @@ function revertTask(engine: LearningEngine): boolean {
 
 @Concurrent
 function mergeTask(engine: LearningEngine): number {
-  return onLearning<number>(engine, (e: Engine) => e.trimRestored(engine.dir)) ?? 0;
+  return onLearning<number>(engine, (e: Engine) => {
+    try {
+      return e.trimRestored(engine.dir);
+    } catch (e) {
+      return -1;
+    }
+  }) ?? 0;
 }
 
 @Concurrent
@@ -134,8 +140,10 @@ export class BackupTasks {
     return await ran(taskpool.execute(revertTask, engine)) as boolean;
   }
 
-  static async merge(engine: LearningEngine): Promise<number> {
-    return await ran(taskpool.execute(mergeTask, engine)) as number;
+  // undefined: the disk refused
+  static async merge(engine: LearningEngine): Promise<number | undefined> {
+    const dropped = await ran(taskpool.execute(mergeTask, engine)) as number;
+    return dropped < 0 ? undefined : dropped;
   }
 
   async inspect(file: string, caps: BackupCaps, owner: string): Promise<BackupPreview> {

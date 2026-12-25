@@ -164,6 +164,14 @@ const ANDROIDS: Record<string, string> = {
   'space:ShowPicker': '长按空格选输入法'
 };
 
+// [dropped] of a restore's imported words let go for the keyboard's memory; undefined: they could not be
+export function tooManyText(dropped: number | undefined): string {
+  if (dropped === undefined) {
+    return '导入的词超过键盘放得下的，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批';
+  }
+  return dropped > 0 ? `导入的词超过键盘放得下的，有 ${dropped} 个没有恢复` : '';
+}
+
 // from: the backup's platform; '' for nothing undone
 export function undoneText(u: RestoredUndone, from: string): string {
   if (u.commands.length === 0) {

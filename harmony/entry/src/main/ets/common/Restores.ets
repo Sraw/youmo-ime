@@ -13,7 +13,7 @@ import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSet
 import { BackupTasks, Exported } from './BackupTasks';
 import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
 import { BAR_WORKS } from './BarButtons';
-import { undoneText } from './BackupTexts';
+import { tooManyText, undoneText } from './BackupTexts';
 import { keepLayoutGestures } from './LayoutGestures';
 import { LAYOUTS_DIR } from './Layouts';
 import { BASE_TEMP, BaseShelf } from './BaseShelf';
@@ -25,7 +25,7 @@ import { APP_ASSETS, OpenPack } from './Packs';
 import { SystemPacks } from './SystemPacks';
 import { BuiltinTheme, mailWaits, SettingsStore, THEMES, Writer } from './Settings';
 import { anyLeft, committed, ENGINE_DIR, KEPT_DIR, listed, RESTORE_DIR, rootsOf, UNDO_DIR, CLIPBOARD_DIR } from './RestoreFiles';
-import { recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
+import { mergeLeft, recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
 import { holdStore, storeFree } from './StoreCalls';
 import { BUILT_IN } from './ThemeCards';
 import { ThemeTasks } from './ThemeImports';
@@ -41,6 +41,8 @@ const NO_ROOM = 1 << 20;
 const FAVORITES = 'staging/clipboard/favorites.json';
 // where the engine's directory holds a restored learning until an engine merges it
 const RESTORED_LEARNING = 'learn.restore';
+// the engine's note of one merged, there till the app has looked at how much it brought
+const MERGED_LEARNING = 'learn.restored';
 const FAVORITES_TO_MERGE = 'favorites-to-merge.json';
 export const BACKUP_OUT = 'backup.out';
 export const BACKUP_IN = 'backup.in';
@@ -97,6 +99,8 @@ export class Restores {
   // with later in this run told too. A start after it knows neither.
   private static brought: string | undefined = undefined;
   private static from: string | undefined = undefined;
+  // of its imported words, those let go for the keyboard's memory (undefined: not done), till told
+  private static dropped: number | undefined = 0;
 
   constructor(context: common.Context) {
     this.context = context;
@@ -309,9 +313,8 @@ export class Restores {
     return this.tasks().tell('discard', owner).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
   }
 
-  // thrown, nothing was changed; else done, or [pending] says what is left. How many of its imported words the keyboard's
-  // memory had no room for
-  restore(owner: string, from: string): Promise<number> {
+  // thrown, nothing was changed; else done, or [pending] says what is left
+  restore(owner: string, from: string): Promise<void> {
     const extra: BackupStep[] = fs.accessSync(`${this.group}/${RESTORE_DIR}/${owner}/${FAVORITES}`) ?
       [{ src: FAVORITES, root: CLIPBOARD_DIR, rel: FAVORITES_TO_MERGE }] : [];
     return this.change((tasks: BackupTasks) => {
@@ -330,20 +333,31 @@ export class Restores {
       Restores.brought = undefined;
       Restores.from = from;
       return tasks.commit(owner, this.local(), extra);
-    }).then(() => Restores.pending === undefined ? Restores.inTurn(() => this.merge()) : 0);
+    }).then(() => Restores.inTurn(() => this.merge()));
   }
 
-  // the restored learning merged here, as the engine opens: one that fails waits for the keyboard's
-  private async merge(): Promise<number> {
-    if (listed(`${this.path(ENGINE_DIR)}/${RESTORED_LEARNING}`).length === 0) {
-      return 0;
+  // the restored learning merged here, as the engine opens: one that fails waits for the keyboard's, and is looked at
+  // at the app's next start
+  private async merge(): Promise<void> {
+    if (Restores.pending !== undefined) {
+      return;
     }
-    try {
-      return await this.onStore((engine: LearningEngine | undefined) => engine === undefined ? Promise.resolve(0) : BackupTasks.merge(engine));
-    } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'restore: the learning waits: %{public}s', (e as Error).message);
-      return 0;
+    const engines = this.path(ENGINE_DIR);
+    const dropped = await mergeLeft({
+      waits: () => listed(`${engines}/${RESTORED_LEARNING}`).length > 0 || fs.accessSync(`${engines}/${MERGED_LEARNING}`),
+      merge: () => this.onStore((engine: LearningEngine | undefined) => engine === undefined ? Promise.resolve<number | undefined>(0) : BackupTasks.merge(engine)),
+      warn: (e: Error) => hilog.warn(DOMAIN, TAG, 'restore: the learning waits: %{public}s', e.message)
+    });
+    if (dropped !== 0) {
+      Restores.dropped = dropped;
     }
+  }
+
+  // [dropped], once: '' for none
+  tooMany(): string {
+    const dropped = Restores.dropped;
+    Restores.dropped = 0;
+    return tooManyText(dropped);
   }
 
   // what a restore now over brought that this keyboard does not do, once: '' for nothing
@@ -365,6 +379,7 @@ export class Restores {
   undo(): Promise<void> {
     return this.change((tasks: BackupTasks) => {
       Restores.forget();
+      Restores.dropped = 0;
       return tasks.undo(random(), this.local());
     });
   }
@@ -448,6 +463,7 @@ export class Restores {
         },
         restoring: () => this.values().get(RESTORING) === true,
         over: () => this.over(),
+        merge: () => this.merge(),
         compile: () => this.compile()
       });
     });
