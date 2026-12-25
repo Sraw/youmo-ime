@@ -381,7 +381,7 @@ def mn40(d):
     pet_theme(d, "uat-pet-corner", pet='<pet place="above" size="64dp">', states={"idle": (2, 2)}, sheet=corner_sheet)
     s = chat("uat-pet-corner")
     send = next((n for n in s.app() if n.rid == "chat_send"), None)
-    hide = s.find(desc="隐藏键盘", where="ime")
+    hide = s.find(desc="收起键盘", where="ime")
     bar = d.png()
     drawn = drawn_box(d)
     d.shot("full", "宠物站在「发送」上")
@@ -429,7 +429,7 @@ def mn40(d):
     check(sunk, "键盘上方找不到沉下去的宠物")
     # the bar's top is the keyboard's, where the first pet stood
     check(sunk[3] >= y1 + 16 * p, f"宠物 {sunk} 没沉进栏（键盘上沿 {y1}）")
-    now = s.find(desc="隐藏键盘", where="ime")
+    now = s.find(desc="收起键盘", where="ime")
     if hide:
         check(now and now.b == hide.b, f"宠物沉进来后 ⌄ 挪了：{hide.b} → {now and now.b}")
         check(-4 <= hide.b[0] - sunk[2] <= 16 * p, f"宠物右边 {sunk[2]} 没紧挨在 ⌄ 左边 {hide.b[0]} 里侧")

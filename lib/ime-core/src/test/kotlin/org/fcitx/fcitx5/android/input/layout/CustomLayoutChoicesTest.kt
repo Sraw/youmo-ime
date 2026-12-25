@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
+import org.fcitx.fcitx5.android.scene.layout.TableKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -35,26 +36,26 @@ class CustomLayoutChoicesTest {
         assertEquals("letters", qwerty.family)
         assertEquals("qwerty", qwerty.basedOn)
         assertEquals("1-2", qwerty.stamp)
-        // the full keyboard's ; and * for a table: a table may use it
-        assertTrue(qwerty.tableExtras)
         val k18 = read(own("k18")).choice
         assertEquals(NineKeyLetters.G18.tag().split(','), k18.groups)
-        assertEquals(ImKeyboard.KEYS18, ImKeyboards.groupedAs(k18))
-        assertEquals(ImKeyboard.KEYS14, ImKeyboards.groupedAs(read(own("k14")).choice))
         assertEquals(ImKeyboard.NINE_KEYS, ImKeyboards.baseOf(read(own("nine")).choice))
     }
 
     @Test
     @Uat("KB-495")
-    fun oneWithoutATablesKeysIsNoTables() {
+    fun aTableIsTypedOnALayoutWithEveryKeyOfItsCodes() {
         val bare = own("qwerty").replace(Regex("<key id=\"star\"[^>]*/>"), "")
-        assertFalse(read(bare).choice.tableExtras)
-        assertTrue(ImKeyboards.tableRefused(read(bare).choice))
-        assertFalse(ImKeyboards.tableRefused(read(own("qwerty")).choice))
+        fun lacks(text: String) = TableKeys.TABLES.keys.associateWith { ImKeyboards.tableLacks(it, read(text).choice) }.filterValues { it.isNotEmpty() }
+        assertEquals(mapOf(InputMethodCatalog.CANGJIE to "*", InputMethodCatalog.ERBI to "*"), lacks(bare))
+        assertEquals(emptyMap<String, String>(), lacks(own("qwerty")))
+        val noZ = own("qwerty").replace("send=\"z\"", "send=\"commit:z\"")
+        assertEquals(setOf(InputMethodCatalog.CANGJIE, InputMethodCatalog.ZIRANMA, InputMethodCatalog.ERBI), lacks(noZ).keys)
+        val noC = own("qwerty").replace("send=\"c\"", "send=\"commit:c\"")
+        assertEquals(TableKeys.TABLES.mapValues { "c" }, lacks(noC))
         // a key whose tap is 按键 * types it, what the file writes for a swipe does not
         fun with(key: String) = bare.replaceFirst("<key id=\"semicolon\"", "$key<key id=\"semicolon\"")
-        assertTrue(read(with("<key id=\"s1\" label=\"*\" send=\"shortcut:press_u002a\"/>")).choice.tableExtras)
-        assertFalse(read(with("<key id=\"s1\" label=\"1\" send=\"1\" shortcut=\"mine/s1\" swipe-down=\"shortcut:press_u002a\"/>")).choice.tableExtras)
+        assertEquals(emptyMap<String, String>(), lacks(with("<key id=\"s1\" label=\"*\" send=\"shortcut:press_u002a\"/>")))
+        assertEquals("*", lacks(with("<key id=\"s1\" label=\"1\" send=\"1\" shortcut=\"mine/s1\" swipe-down=\"shortcut:press_u002a\"/>"))[InputMethodCatalog.CANGJIE])
     }
 
     @Test
@@ -64,7 +65,6 @@ class CustomLayoutChoicesTest {
         assertFalse(r.choice.drawn)
         assertEquals(listOf("hidden-chars"), r.problems.map { it.key })
         assertEquals(ImKeyboard.KEYS18, ImKeyboards.baseOf(r.choice))
-        assertEquals(ImKeyboard.KEYS18, ImKeyboards.effective(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, ShuangpinScheme.ZIRANMA, r.choice))
     }
 
     @Test

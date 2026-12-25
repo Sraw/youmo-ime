@@ -2,10 +2,11 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::Fuzzy;
-use super::flags::{COMPLETION, FUZZY, NEIGHBOUR, TYPO};
+use super::corrections::{Shorts, one_short};
+use super::flags::{COMPLETION, FIXED, FUZZY, NEIGHBOUR, SWAP_IN, SWAP_OUT, TYPO};
 use super::syllables;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Syllables a spelling reaches, by id ascending, each with its [flags](super::flags).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
@@ -25,6 +26,12 @@ impl SyllableMatches {
 
     pub fn is_empty(&self) -> bool {
         self.syllables.is_empty()
+    }
+
+    /// The flags [`goes_on`](super::flags::goes_on) asks of, the same for all of an edge's.
+    #[inline]
+    pub(crate) fn fixing(&self) -> i32 {
+        self.flags.first().map_or(0, |f| f & (FIXED | SWAP_OUT | SWAP_IN))
     }
 
     /// Not only a typo: a syllable as typed.
@@ -63,6 +70,7 @@ pub struct SpellingIndex {
     slips: Vec<u16>,
     /// The match sets, named by index (0 for none); shared with the graphs made from it.
     pub arena: Arc<[SyllableMatches]>,
+    short: OnceLock<Shorts>,
 }
 
 pub(crate) const INITIALS: [&str; 23] = [
@@ -305,6 +313,7 @@ impl SpellingIndex {
             initials: vec![0; order.len()],
             slips: Vec::new(),
             arena: Arc::from(Vec::new()),
+            short: OnceLock::new(),
         };
         let mut initials = vec![0; order.len()];
         // each key is a node of its own, so the map's order does not matter
@@ -358,6 +367,27 @@ impl SpellingIndex {
     #[inline]
     pub fn slip(&self, node: i32) -> u32 {
         self.slips[node as usize] as u32
+    }
+
+    /// Every spelling with a syllable, one letter short.
+    pub(super) fn short(&self) -> &Shorts {
+        self.short.get_or_init(|| {
+            let mut all = Vec::new();
+            let mut left = vec![(Self::ROOT, Vec::new())];
+            while let Some((node, keys)) = left.pop() {
+                let m = self.of(self.matches(node));
+                if m.any_whole() {
+                    all.push((keys.clone(), m));
+                }
+                for c in b'a'..=b'z' {
+                    let child = self.child(node, c);
+                    if child >= 0 {
+                        left.push((child, [&keys[..], &[c as u16]].concat()));
+                    }
+                }
+            }
+            one_short(all.into_iter())
+        })
     }
 
     pub fn of(&self, matches: u32) -> &SyllableMatches {

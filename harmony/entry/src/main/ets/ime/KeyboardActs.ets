@@ -1,5 +1,6 @@
 // The keyboard's keys without their drawing: the scene built for the board shown, the fingers on it and what each key
 // does. KeyboardPage draws what it builds and hands it the touches; the test harness drives it with no page at all.
+import BuildProfile from 'BuildProfile';
 import { util } from '@kit.ArkTS';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
@@ -20,7 +21,7 @@ import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene 
 import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends,
   writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
@@ -410,7 +411,7 @@ export class KeyboardActs {
   userLayout(): LayoutEntry | undefined {
     const board = this.shownBoard();
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
-    const own = Typing.layouts.drawn(board, slot);
+    const own = Typing.layouts.drawn(board, slot, this.shown.im);
     if (own === undefined || this.refused.has(own)) {
       return undefined;
     }
@@ -555,8 +556,11 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
-    hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
-      built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    // a release's log does not say which board came up, a password's or a number's
+    if (BuildProfile.DEBUG) {
+      hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
+        built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    }
   }
 
   px(dp: number): number {
@@ -1136,15 +1140,14 @@ export class KeyboardActs {
     return undefined;
   }
 
-  // what a swipe up types: a named key's first, else its layout's swipe-up=
+  // what a swipe up types: a named key's first
   firstOf(key: KeyNode): Item | undefined {
     if (key.shortcut !== undefined) {
       const got = this.lists.get(key.shortcut);
       const l = got === undefined ? undefined : filledIn(got);
       return l === undefined || l.first < 0 ? undefined : new Item(l.items[l.first], l.commits[l.first]);
     }
-    const up = swipedBy(key.actions.get('swipe-up') ?? '');
-    return up === undefined ? undefined : new Item(up.plain, up.key === undefined ? 'as-is' : up.key === up.plain ? 'key' : up.key);
+    return undefined;
   }
 
   // SceneBehavior.content: a letter's face, another typing key's character
@@ -1323,16 +1326,22 @@ export class KeyboardActs {
       Typing.numbers.switched(board === 'Number');
     }
     this.board = board;
-    this.shift = 'none';
+    this.shift = this.shiftOn(board);
     if (board === 'Symbol') {
       this.view.openSymbols();
     }
     this.rebuild();
   }
 
+  // back on the letters a sentence still starts with a capital; in a word what the field wants is as it began
+  private shiftOn(board: string): string {
+    return board === 'Text' && !Typing.composing() ? this.autoCaps.next('none', this.shown.wantsCaps) : 'none';
+  }
+
   /** The symbols put away: the keys they were opened over. */
   closeSymbols(): void {
     this.board = this.under;
+    this.shift = this.shiftOn(this.board);
     this.rebuild();
   }
 

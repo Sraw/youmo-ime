@@ -179,6 +179,12 @@ class VoiceWritingPageUatTest {
             until("none") { rows().isEmpty() }
             // the lines that did not read go with them
             assertFalse(shown().toString(), s(R.string.voice_writing_page_unread, 1) in shown())
+            assertTrue(shown().toString(), s(R.string.removed_n_items, 4) in shown())
+            views().first { it.isShown && it is TextView && it.text.toString() == s(R.string.undo) }.performClick()
+            until("back, and what did not read") { rows().size == 3 && s(R.string.voice_writing_page_unread, 1) in shown() }
+            page.deleteAll()
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            until("none again") { rows().isEmpty() }
             savedAs("# youmo-voice-writing 1\n")
         } finally {
             VoiceWritingManager.write(emptyList())

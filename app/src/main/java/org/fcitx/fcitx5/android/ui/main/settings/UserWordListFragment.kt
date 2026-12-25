@@ -59,6 +59,8 @@ import org.fcitx.fcitx5.android.engine.learn.control.LexiconView
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.lazyRoute
@@ -91,7 +93,7 @@ import kotlin.math.roundToInt
 import com.google.android.material.R as MaterialR
 
 /** Thousands of rows: a search shows the list whole again rather than diffing (a search changes most of it). */
-class UserWordListFragment : Fragment() {
+class UserWordListFragment : Fragment(), HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
 
@@ -119,6 +121,10 @@ class UserWordListFragment : Fragment() {
     private var recentFirst = false
     private var unusedOnly = false
 
+    private val dialogs = PageDialogs(this)
+
+    override val typed get() = dialogs.typed
+
     private lateinit var countView: TextView
     private var fab: FloatingActionButton? = null
     private val adapter = WordAdapter()
@@ -130,6 +136,29 @@ class UserWordListFragment : Fragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        dialogs.restore(savedInstanceState)
+        savedInstanceState?.run {
+            query = getString(QUERY).orEmpty()
+            recentFirst = getBoolean(RECENT_FIRST)
+            unusedOnly = getBoolean(UNUSED_ONLY)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        dialogs.save(outState)
+        outState.putString(QUERY, query)
+        outState.putBoolean(RECENT_FIRST, recentFirst)
+        outState.putBoolean(UNUSED_ONLY, unusedOnly)
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val (searchLayout, searchField) = ctx.materialTextInput {
@@ -139,6 +168,7 @@ class UserWordListFragment : Fragment() {
         searchField.apply {
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setText(query)
             doAfterTextChanged {
                 query = it.toString()
                 filter(immediately = false)
@@ -270,6 +300,10 @@ class UserWordListFragment : Fragment() {
             all.filterTo(selected) { (it.text to it.pinyin) in picked }
             filter(immediately = true)
             selectionChanged()
+            dialogs.askAgain { of ->
+                val word = all.firstOrNull { named(it) == of }
+                if (word != null) editWord(word) else source.addLabel?.let(::addWord)
+            }
             loadSameCodes()
         }
     }
@@ -339,11 +373,12 @@ class UserWordListFragment : Fragment() {
 
     private fun confirmRemove(words: List<UserWord>) {
         if (words.isEmpty()) return
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setMessage(resources.getQuantityString(source.confirmRemove, words.size, words.size))
             .setPositiveButton(source.removeLabel) { _, _ -> remove(words) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(dialog)
     }
 
     private fun remove(words: List<UserWord>) {
@@ -457,18 +492,19 @@ class UserWordListFragment : Fragment() {
     private fun act(word: UserWord) {
         val held = rare(word.text)
         val actions = wordActions(source, word, held)
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle("${word.text}  ${word.pinyin}".trim())
             .setItems(actions.map { if (it == R.string.rare_allow_one) getString(it, held.first()) else getString(it) }.toTypedArray()) { _, which ->
                 when (actions[which]) {
                     R.string.rare_allow_one, R.string.rare_allow_these -> allowRare(held) { load() }
-                    R.string.edit -> edit(R.string.edit, word) { text, pinyin -> editUserWord(word, text, pinyin) }
+                    R.string.edit -> editWord(word)
                     R.string.english_restore_correction -> restoreCorrection(word)
                     R.string.voice_always_cancel -> voiceAlwaysOff(word)
                     else -> remove(listOf(word))
                 }
             }
             .show()
+        dialogs.own(dialog)
     }
 
     private fun allowRare(chars: List<String>, then: () -> Unit) {
@@ -493,6 +529,10 @@ class UserWordListFragment : Fragment() {
         is PinyinWords -> edit(title, null) { text, pinyin -> list.add(this, text, pinyin) }
     }
 
+    private fun editWord(word: UserWord) = edit(R.string.edit, word) { text, pinyin -> editUserWord(word, text, pinyin) }
+
+    private fun named(word: UserWord) = "${word.text}\n${word.pinyin}"
+
     private fun addEnglish(@StringRes title: Int) {
         val ctx = requireContext()
         val (layout, field) = ctx.materialTextInput { hint = getString(R.string.word_text) }
@@ -504,12 +544,13 @@ class UserWordListFragment : Fragment() {
             setPaddingDp(20, 10, 20, 0)
             add(layout, lParams(matchParent))
         }
-        AlertDialog.Builder(ctx)
+        val shown = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setView(padded)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(shown)
             .onPositiveButtonClick onClick@{
                 val dialog = this
                 val text = field.str.trim()
@@ -567,12 +608,13 @@ class UserWordListFragment : Fragment() {
             add(allow, lParams(wrapContent))
             add(pinyinLayout, lParams(matchParent))
         }
-        AlertDialog.Builder(ctx)
+        val shown = AlertDialog.Builder(ctx)
             .setTitle(title)
             .setView(layout)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(shown, of = word?.let(::named))
             .onPositiveButtonClick onClick@{
                 val text = textField.str.trim()
                 val pinyin = pinyinField.str
@@ -667,6 +709,9 @@ class UserWordListFragment : Fragment() {
 
     companion object {
         private const val SEARCH_DELAY = 150L
+        private const val QUERY = "query"
+        private const val RECENT_FIRST = "recent_first"
+        private const val UNUSED_ONLY = "unused_only"
         private const val SAVING_FAILED = "Saving a user word failed"
     }
 }

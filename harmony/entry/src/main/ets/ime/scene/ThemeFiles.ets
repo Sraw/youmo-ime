@@ -171,7 +171,7 @@ export class ThemeFiles implements PaintAssets {
           desiredSize: { width: Math.max(1, Math.round(size.width * k)), height: Math.max(1, Math.round(size.height * k)) }
         }) : source.createPixelMapSync();
         const got = map.getImageInfoSync().size;
-        p = { image: map, width: got.width, height: got.height };
+        p = { image: map, width: got.width, height: got.height, shrunk: k };
       } catch (e) {
         hilog.warn(DOMAIN, TAG, 'theme image %{public}s: %{public}s', file, (e as Error).message);
       } finally {

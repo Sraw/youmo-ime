@@ -220,9 +220,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "pinyin",
-        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,... [--fuzzy-cost <log10>]] [--half <half>] [--neighbours on|off] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
+        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,... [--fuzzy-cost <log10>]] [--half <half>] [--neighbours on|off] [--corrections twice,missed,swapped] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
         operands: (3, 3),
-        options: "scheme fuzzy fuzzy-cost half neighbours typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
+        options: "scheme fuzzy fuzzy-cost half neighbours corrections typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
         run: pinyin::command,
     },
     Command {

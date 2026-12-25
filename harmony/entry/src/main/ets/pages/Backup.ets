@@ -10,6 +10,7 @@ import {
 } from '../common/BackupTexts';
 import { saveCopy } from '../common/Files';
 import { OpenedFiles } from '../common/OpenedFiles';
+import { kindOf } from '../common/OpenedKind';
 import { BACKUP_IN, BACKUP_OUT, importTemp, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
 import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
@@ -167,7 +168,9 @@ struct Backup {
       } finally {
         fileIo.closeSync(file);
       }
-      const read = await restores.inspect(copy);
+      const read = await restores.inspect(copy).catch((e: Error) => {
+        throw e.message === 'NotABackup' && kindOf(uris[0]) === 'dictionary' ? new Error('Learning') : e;
+      });
       this.read = read;
       // an hour unheard from, it would be cleaned away
       this.alive = setInterval(() => restores.heartbeat(read.owner), HEARTBEAT_MS);
@@ -212,7 +215,7 @@ struct Backup {
 
   // in a dialog: a toast is gone before the names are read
   private tellUndone(restores: Restores): boolean {
-    const undone = restores.undone();
+    const undone = [restores.tooMany(), restores.undone()].filter((t: string) => t.length > 0).join('\n');
     if (undone.length > 0) {
       this.tell(RESTORED, undone);
     }

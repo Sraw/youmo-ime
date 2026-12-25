@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use crate::engine::{Family, TIERS, family, fuzzy_pairs, keys_of};
+use crate::engine::{Family, TIERS, corrections, family, fuzzy_pairs, keys_of};
 use crate::sets::HALVES;
 use crate::touch::{Hand, Taps, TouchSim};
 use crate::typed::{SHUANGPIN, SHUANGPIN_KEYS};
@@ -105,6 +105,9 @@ impl Options {
             }
         }
         self.on("neighbours", false)?;
+        if self.get("corrections").is_some_and(|c| corrections(c).is_none()) {
+            return usage(format!("no correction: {}", self.get("corrections").unwrap_or_default()));
+        }
         self.on("typos", true)?;
         needs("typos", matches!(family, Family::Pinyin | Family::NoLatin | Family::Shuangpin))?;
         // 中英混输 on keys and in 双拼; full pinyin's full keyboard's off is the scheme no-latin

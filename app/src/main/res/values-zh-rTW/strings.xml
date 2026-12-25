@@ -436,7 +436,7 @@
     <string name="expand_candidates_list">展開選字列表</string>
     <string name="hide_candidates_list">隱藏選字列表</string>
     <string name="drop_predictions">收起聯想</string>
-    <string name="hide_keyboard">隱藏鍵盤</string>
+    <string name="hide_keyboard">收起鍵盤</string>
     <string name="hide_toolbar">隱藏工具列</string>
     <string name="expand_toolbar">展開工具列</string>
     <string name="back_to_keyboard">返回鍵盤</string>
@@ -528,6 +528,8 @@
     <string name="a11y_filter_clear">清空聲調和筆畫</string>
     <string name="expanded_nothing_left">沒有符合的候選</string>
     <string name="a11y_add_item">新增</string>
+    <string name="a11y_edit_x">編輯 %1$s</string>
+    <string name="a11y_settings_of_x">%1$s 的設定</string>
     <string name="a11y_copy">複製</string>
     <string name="user_data">備份與還原</string>
     <string name="long_press_characters">按鍵字元和快捷鍵</string>
@@ -1096,14 +1098,21 @@
     <string name="device_reason_unread">讀不到處理器資訊</string>
     <string name="device_dotprod">有 dotprod</string>
     <string name="device_no_dotprod">無 dotprod</string>
-    <string name="im_typos">糾正錯拼和按偏的鍵</string>
-    <string name="im_typos_summary">按在鍵的邊上、靠著旁邊哪個鍵，也按那個鍵讀（點在鍵中間不改）；全拼還認 gn 當成 ng 這類錯拼，雙拼全鍵盤還認 j、q、x、y 後的 u 按成了 ü 的鍵</string>
+    <string name="im_corrections">糾錯</string>
+    <string name="im_typos">錯拼和按偏的鍵</string>
+    <string name="im_typos_summary">按在鍵的邊上、靠著旁邊哪個鍵，也按那個鍵讀；全拼還認 gn 當成 ng 這類錯拼</string>
+    <string name="im_key_twice">連按了兩下的鍵</string>
+    <string name="im_key_twice_summary">多出來的一下當沒按：nnihao → 你好</string>
+    <string name="im_key_missed">漏按的鍵</string>
+    <string name="im_key_missed_summary">少按了一個鍵也猜得出：zhogguo → 中國</string>
+    <string name="im_keys_swapped">按反的鍵</string>
+    <string name="im_keys_swapped_summary">挨著的兩個鍵按反了也讀得出：zhidoa → 知道</string>
     <string name="im_latin_words">中英混輸</string>
     <string name="im_latin_words_summary">全拼和雙拼裡直接打英文單詞，比如 iphone 出 iPhone；九鍵、14 鍵、18 鍵上也能打</string>
     <string name="im_shuangpin_keys_shown">編碼行顯示雙拼按鍵</string>
     <string name="im_shuangpin_keys_shown_summary">編碼行顯示按下的雙拼字母（小鶴 ni hc），不顯示完整拼音（ni hao）；18 鍵、14 鍵、九鍵顯示每個鍵讀出的那個字母</string>
     <string name="im_shuangpin_unpaired_slips">按偏到鍵中間也糾</string>
-    <string name="im_shuangpin_unpaired_slips_summary">兩個鍵按原樣拼不成音節時，點在旁邊那個鍵的正中也按旁邊的鍵讀（小鶴 xoxp → 謝謝）。通用輸入裡的「糾正錯拼和按偏的鍵」開著時才起作用</string>
+    <string name="im_shuangpin_unpaired_slips_summary">兩個鍵按原樣拼不成音節時，點在旁邊那個鍵的正中也按旁邊的鍵讀（小鶴 xoxp → 謝謝）。通用輸入 → 糾錯 裡的「錯拼和按偏的鍵」開著時才起作用</string>
     <string name="im_shuangpin_unpaired_slips_off">先在 通用輸入 → 拼音 裡關掉簡拼才能開：開著簡拼時，這樣的兩個鍵按兩個聲母讀</string>
     <string name="engine_data_libime">拼音詞典和語言模型：libime</string>
     <string name="engine_data_fineweb">語言模型、英文詞表、手寫的字頻統計和語音整理的合成口語用的網頁文本：FineWeb-2</string>
@@ -1942,7 +1951,7 @@
     <string name="voice_hold_cancel">鬆開手指，取消輸入</string>
     <string name="voice_hold_hint">鬆開 上屏 · 上滑 取消</string>
     <string name="voice_hold_nothing">沒有聽清</string>
-    <string name="voice_tap_hint">點這裡或麥克風 結束</string>
+    <string name="voice_tap_hint">等字出齊，再點這裡或麥克風結束</string>
     <string name="voice_tap_cut_short">最後幾個字可能沒辨識完</string>
     <string name="voice_field_left">離開了輸入框，上次說的沒有上屏</string>
     <string name="voice_not_typed">上次說的沒有上屏</string>
@@ -2100,7 +2109,7 @@
     <string name="settings_card_collapsed">已收起</string>
     <string name="settings_card_info">說明</string>
     <string name="slot_card_off">%1$s（已關閉）</string>
-    <string name="slot_card_off_note">這個方向現在關著，在鍵盤設定裡開啟。</string>
+    <string name="slot_card_off_note">這個方向現在關著，先到 按鍵 → 滑動方向 裡打開。</string>
     <string name="swipe_changed">已修改</string>
     <string name="swipes_too_long">所有鍵設的滑動或長按字元加起來太長，備份後恢復不了，這次沒有儲存。刪短一些再試。</string>
     <string name="swipe_preset_confirm">所有鍵盤的所有鍵都回到這個預設。之後可以還原。</string>
@@ -2180,7 +2189,7 @@
     <string name="layout_import_refused">這個佈局匯入不了</string>
     <string name="layout_import_more">……還有 %1$d 條</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
-    <string name="layout_import_too_big">檔案超過 64 KB，佈局不會這麼大</string>
+    <string name="layout_import_too_big">檔案超過 128 KB，佈局不會這麼大</string>
     <string name="layout_import_not_text">這個檔案不是佈局（不是 UTF-8 文字）</string>
     <string name="layout_import_too_many">已經有 %1$d 個自己的佈局，先刪掉一個再匯入</string>
     <string name="layout_import_commits">這個佈局裡有 %1$d 個鍵會直接打出寫好的文字：%2$s</string>
@@ -2201,6 +2210,7 @@
     <string name="layout_quoted">「%1$s」</string>
     <string name="layout_not_deleted">%1$s 沒有刪掉</string>
     <string name="layout_info_unreadable">這個佈局的檔案讀不出，只能刪除。</string>
+    <string name="layout_info_unreadable_holds">這個佈局的檔案讀不出，只能刪除。它在的時候，別的佈局裡寫的長按和滑動存不進 App 的設定；刪掉它就能存。</string>
     <string name="delete_layout">刪除佈局</string>
     <string name="delete_layout_msg">刪除「%1$s」嗎？給它的鍵設的長按、上下滑留著，再匯入同一個佈局就回來。</string>
     <string name="layout_use">用在…</string>
@@ -2275,7 +2285,7 @@
     <string name="layout_finding_commits">%1$s 個鍵點按打出寫死的文字</string>
     <string name="layout_finding_theme_blank">目前主題下這個鍵什麼都不顯示：%1$s</string>
     <string name="layout_finding_unnamed">鍵「%1$s」沒有按鍵名（shortcut=）：在 App 裡改不了它的長按、上下滑</string>
-    <string name="layout_finding_held">%1$s 是%2$s的鍵，這裡寫的長按、角標、滑動不起作用</string>
+    <string name="layout_finding_gestures">長按和滑動請在 App 裡設：%1$s 個鍵上寫的不起作用</string>
     <string name="layout_finding_held_letters">%1$s 是%2$s的鍵，長按跟它走，不按這裡寫的字母；要用這些字母，給它取個自己的鍵名</string>
     <string name="layout_finding_held_popups">這裡寫的 popups= 不起作用，跟%1$s一樣</string>
     <string name="layout_board_emoji">表情</string>
@@ -2287,7 +2297,11 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展開候選右邊那一列成立，這塊鍵盤上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 開關和 action:filter-… 只在展開候選底欄起作用，這塊鍵盤上沒用</string>
-    <string name="layout_finding_table_extras">缺 ; 或 * 鍵，碼表不能用；拼音、雙拼、英文能用</string>
+    <string name="layout_finding_table_none">缺 %1$s 鍵，碼表不能用；拼音、雙拼、英文能用</string>
+    <string name="layout_finding_table_some">缺 %2$s 鍵，%1$s不能用，還用全鍵盤</string>
+    <string name="layout_use_tables_part">%1$s（%2$s，還用全鍵盤）</string>
+    <string name="layout_use_table_lacks">%1$s缺 %2$s</string>
+    <string name="layout_finding_row_wide">這一行的鍵加起來比整行寬，按比例壓窄到放得下</string>
     <string name="layout_finding_full_lacks">數字鍵盤缺 %1$s：數字框裡打不出來（比如金額的負號、小數點）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>
     <string name="layout_finding_split_scaled">分體時這一行在「%2$s」有 %1$s 個鍵，不是 9 或 10 個，分不成左右兩半，只能整行縮小</string>

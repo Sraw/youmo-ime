@@ -38,8 +38,32 @@ export interface StartDoors {
   // the settings' note that a restore's files may be in place
   restoring: () => boolean;
   over: () => Promise<void>;
+  // what is in place now has its learning merged ([mergeLeft])
+  merge: () => Promise<void>;
   // as TurnDoors'
   compile: () => void;
+}
+
+// a restored learning merged by the app, for its imported words past the keyboard's memory to be let go
+export interface MergeDoors {
+  // one waits, or was merged by the keyboard and not looked at since
+  waits: () => boolean;
+  // how many went, undefined where the disk refused; an error: the learning still waits
+  merge: () => Promise<number | undefined>;
+  warn: (e: Error) => void;
+}
+
+// how many of its imported words were let go; undefined: they could not be
+export async function mergeLeft(doors: MergeDoors): Promise<number | undefined> {
+  if (!doors.waits()) {
+    return 0;
+  }
+  try {
+    return await doors.merge();
+  } catch (e) {
+    doors.warn(e as Error);
+    return 0;
+  }
 }
 
 // a committed restore gone on with; else what is left swept, and a note of one no longer there cleared. Then what the last
@@ -47,6 +71,7 @@ export interface StartDoors {
 export async function recoverAtStart(doors: StartDoors): Promise<void> {
   try {
     await recoverFiles(doors);
+    await doors.merge();
   } finally {
     doors.compile();
   }

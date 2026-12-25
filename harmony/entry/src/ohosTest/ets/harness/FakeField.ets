@@ -15,6 +15,8 @@ export class FakeField implements Field {
   inserts: 'made' | 'deaf' | 'throws' | 'throws-in' | 'late' = 'made';
   // false: held up, its text cannot be read
   readable: boolean = true;
+  // true: the app says '' for its text, though its cursor is past the start
+  untold: boolean = false;
   // when an extend action asked for is answered
   extended: Promise<void> = Promise.resolve();
   private readonly held: string[] = [];
@@ -108,11 +110,11 @@ export class FakeField implements Field {
     if (!this.readable) {
       throw new Error('input method client error');
     }
-    return this.text.substring(Math.max(0, this.start - length), this.start);
+    return this.untold ? '' : this.text.substring(Math.max(0, this.start - length), this.start);
   }
 
   getBackwardSync(length: number): string {
-    return this.text.substring(this.end, this.end + length);
+    return this.untold ? '' : this.text.substring(this.end, this.end + length);
   }
 
   getTextIndexAtCursorSync(): number {

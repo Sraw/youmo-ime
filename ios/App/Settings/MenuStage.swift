@@ -104,9 +104,9 @@ final class MenuStageView: UIView {
     }
 
     /// Whether [slotKey] is on its board, to draw the list over.
-    static func drawn(_ slotKey: String, dark: Bool) -> Bool {
+    static func drawn(_ slotKey: String, in own: String?, dark: Bool) -> Bool {
         guard let drawing = ThemeSource.shown(systemDark: dark, packs: ThemeDrawing.packs).map(ThemeDrawing.init) else { return false }
-        return (try? drawing.keyboard(of: slotKey, width: ThemeDrawing.size.width))?.scene.keys.contains { $0.shortcut == slotKey } ?? false
+        return (try? drawing.keyboard(of: slotKey, in: own, width: ThemeDrawing.size.width))?.scene.keys.contains { $0.shortcut == slotKey } ?? false
     }
 
     // sized, placed and drawn as the keyboard's openPopup does; the placing may put a list just added to in another order
@@ -114,7 +114,7 @@ final class MenuStageView: UIView {
         guard let drawing else { return }
         if board == nil {
             let screen = window?.windowScene?.screen.bounds ?? UIScreen.main.bounds
-            board = try? drawing.keyboard(of: slotKey, width: min(screen.width, screen.height))
+            board = try? drawing.keyboard(of: slotKey, in: editor.layout(), width: min(screen.width, screen.height))
             key = board?.scene.keys.first { $0.shortcut == slotKey }
         }
         guard let board, let key else { return }

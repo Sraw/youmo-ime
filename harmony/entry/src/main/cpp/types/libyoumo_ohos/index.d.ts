@@ -867,6 +867,9 @@ export class Engine {
   exportWords(to: string): Exported;
   /** Android's 退回恢复前: the learning as it was before the last restore was merged in. */
   revertWords(): void;
+  /** Once a restore was merged as an engine opened on dir: its imported words past the keyboard's memory taken back, how
+   *  many. */
+  trimRestored(dir: string): number;
   /** Imports from, which prepareImport wrote of the file named name and said holds words (undefined: a backup). One
    *  that throws may have done part of it; importing it again does the rest. */
   importPrepared(from: string, name: string, words: number | undefined): ImportDone;
@@ -1102,15 +1105,17 @@ export interface Exported {
   empty: boolean;
 }
 
-/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in), 'unsaved' (some
- *  of it in memory alone: open another engine before importing it again), 'full' (no room with those imported before)
- *  or 'gone' (no such file). */
+/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in, dropped of its
+ *  imported words past the keyboard's memory), 'undropped' (those past it not let go), 'unsaved' (some of it in memory
+ *  alone: open another engine before importing it again), 'full' (no room with those imported before) or 'gone' (no
+ *  such file). */
 export interface ImportDone {
   outcome: string;
   imported: number;
   added: number;
   blocked: number;
   unread: number;
+  dropped: number;
 }
 
 /** A word list's layout by DictionaryFormat.Detected's names; charset empty for UTF-8. */
@@ -2089,6 +2094,8 @@ export interface UserLayout {
   description?: string | null;
   cells: LayoutCell[];
   uses: LayoutUse[];
+  /** The 码表 with every key of theirs on it. */
+  tables: string[];
   /** The app's keyboard it is typed as. */
   typedAs: string;
   /** Its letters' groups where they are no keyboard's of the app's. */
@@ -2104,16 +2111,22 @@ export interface LayoutReport {
   actions: LayoutAction[];
 }
 
-/** What a key (its label, else its id) does that its base's of its id does not; gesture send, swipe-up, swipe-down, long-press,
- *  double-tap, item (of a long press's list) or menu. */
+/** What a key (its label, else its id) does tapped that its base's of its id does not. */
 export interface LayoutAction {
   key: string;
-  gesture: string;
   action: string;
 }
 
 /** The app's board id as its file's text, null for none. */
 export function builtInLayout(id: string): string | null;
+/** key_lists and key_swipes as they are to be stored. */
+export interface LayoutGestures {
+  lists: string;
+  swipes: string;
+}
+/** key_lists (lists, '' where not stored) and key_swipes with what 0.8.0 took from the user's layouts in home moved in,
+ *  those of used first; null where there is nothing to store. */
+export function layoutGestures(home: string, used: string[], lists: string, swipes: string): LayoutGestures | null;
 /** The layout of the user's file's text; null where it does not read. */
 export function readLayout(text: string): UserLayout | null;
 /** text checked off the calling thread, every scene of it built: as an import (strict), or as one already taken. theme a
@@ -3143,6 +3156,8 @@ export class SwipePageDoor {
   editorAddCommand(command: string): boolean;
   /** left, right: none where the dialog does not show them. */
   saveKey(slotKey: string, up: SwipeSlotData, down: SwipeSlotData, left?: SwipeSlotData | null, right?: SwipeSlotData | null): boolean;
+  /** The scroll lists as stored now, before one is edited over them; the editor open keeps its own. */
+  takeScroll(stored: string): void;
   saveScroll(): boolean;
   resetScroll(id: string): boolean;
   scrollNewer(): boolean;

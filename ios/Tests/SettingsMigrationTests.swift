@@ -60,4 +60,31 @@ final class SettingsMigrationTests: XCTestCase {
     func testEngineLevels() {
         XCTAssertEqual([nil, "Auto", "Low", "Medium", "High"].map(Shared.engineLevel), ["HIGH", "HIGH", "LOW", "MEDIUM", "HIGH"])
     }
+
+    /// What 0.8.0 took from a layout's file becomes the user's, once: a second start and what the user set since stay.
+    func testLayoutGesturesMovedOnce() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let layouts = home.appendingPathComponent("layouts")
+        try FileManager.default.createDirectory(at: layouts, withIntermediateDirectories: true)
+        try """
+        <keyboard xmlns="https://youmo-ime/layout/1" id="mine" name="Mine" family="letters" based-on="qwerty">
+          <row><key id="ha" label="哈" send="commit:哈" shortcut="mine/ha" swipe-up="commit:哈哈" swipe-down="commit:呵"/></row>
+        </keyboard>
+        """.write(to: layouts.appendingPathComponent("mine.xml"), atomically: true, encoding: .utf8)
+        let text = { (key: String) in self.settings.string(forKey: key) ?? "" }
+
+        FileManager.default.createFile(atPath: home.appendingPathComponent(".youmo-restore").path, contents: nil)
+        SettingsMigration.moveLayoutGestures(settings, home: home)
+        XCTAssertEqual(kept, [:], "a restore half done: nothing yet")
+
+        SettingsMigration.moveLayoutGestures(settings, home: home, restored: true)
+        XCTAssertTrue(text("key_lists").contains("哈哈"), text("key_lists"))
+        XCTAssertTrue(text("key_swipes").contains("呵"), text("key_swipes"))
+
+        let removed = text("key_swipes").split(separator: "\n").filter { !$0.hasPrefix("mine/ha") }.joined(separator: "\n")
+        settings.set(removed, forKey: "key_swipes")
+        SettingsMigration.moveLayoutGestures(settings, home: home, restored: true)
+        XCTAssertEqual(text("key_swipes"), removed, "not put back")
+    }
 }

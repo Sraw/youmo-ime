@@ -38,6 +38,8 @@ class SettingNotWrittenTest {
     @Test
     fun aSettingNotWrittenIsSaid() = runBlocking {
         val said = mutableListOf<String>()
+        // said once a process: a host of a test before may have said it
+        EngineNotices.forgetToldOnce()
         EngineNotices.sayer = EngineNotices.Sayer { message, _ -> said += message; true }
         val file = File(home, "config/${EngineOptions.PATH}")
         file.delete()

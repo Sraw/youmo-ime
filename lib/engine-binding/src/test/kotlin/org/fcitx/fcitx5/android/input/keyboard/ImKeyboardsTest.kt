@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.FULL
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.KEYS14
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.KEYS18
@@ -27,19 +28,19 @@ class ImKeyboardsTest {
 
     @Test
     fun eachInputMethodOffersItsKeyboardsInOrder() {
-        assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL), ImKeyboards.choices(PINYIN, ziranma))
-        assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS), ImKeyboards.choices(SHUANGPIN, ziranma))
-        assertEquals(listOf(FULL, NINE_KEYS), ImKeyboards.choices(ENGLISH, ziranma))
-        assertEquals(emptyList<ImKeyboard>(), ImKeyboards.choices(WUBI, ziranma))
+        assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL), RustImKeyboards.choices(PINYIN, ziranma))
+        assertEquals(listOf(FULL, KEYS18, KEYS14, NINE_KEYS), RustImKeyboards.choices(SHUANGPIN, ziranma))
+        assertEquals(listOf(FULL, NINE_KEYS), RustImKeyboards.choices(ENGLISH, ziranma))
+        assertEquals(emptyList<ImKeyboard>(), RustImKeyboards.choices(WUBI, ziranma))
     }
 
     @Test
     fun eachInputMethodShowsItsOwnChoice() {
         val chosen = Chosen(pinyin = NINE_KEYS, shuangpin = KEYS18, english = NINE_KEYS)
-        assertEquals(Layout.PINYIN_NINE, ImKeyboards.layoutOf(PINYIN, chosen, ziranma))
-        assertEquals(Layout.SHUANGPIN18, ImKeyboards.layoutOf(SHUANGPIN, chosen, ziranma))
-        assertEquals(Layout.ENGLISH_NINE, ImKeyboards.layoutOf(ENGLISH, chosen, ziranma))
-        assertEquals(Layout.TEXT, ImKeyboards.layoutOf(WUBI, chosen, ziranma))
+        assertEquals(Layout.PINYIN_NINE, RustImKeyboards.layoutOf(PINYIN, chosen, ziranma))
+        assertEquals(Layout.SHUANGPIN18, RustImKeyboards.layoutOf(SHUANGPIN, chosen, ziranma))
+        assertEquals(Layout.ENGLISH_NINE, RustImKeyboards.layoutOf(ENGLISH, chosen, ziranma))
+        assertEquals(Layout.TEXT, RustImKeyboards.layoutOf(WUBI, chosen, ziranma))
         val rows = listOf(
             Triple(PINYIN, FULL, Layout.TEXT),
             Triple(PINYIN, KEYS18, Layout.PINYIN18),
@@ -54,12 +55,12 @@ class ImKeyboardsTest {
         )
         // each keyboard of pinyin's and 双拼's choice is its own layout
         assertRows(rows, { "${it.first} ${it.second}" }) { (im, k, layout) ->
-            assertEquals(layout, ImKeyboards.layoutOf(im, Chosen(pinyin = k, shuangpin = k), ziranma))
+            assertEquals(layout, RustImKeyboards.layoutOf(im, Chosen(pinyin = k, shuangpin = k), ziranma))
         }
         // zhuyin is pinyin's alone: 双拼 set so (no build writes it) shows the full keyboard
-        assertEquals(Layout.TEXT, ImKeyboards.layoutOf(SHUANGPIN, Chosen(shuangpin = ZHUYIN_NINE), ziranma))
+        assertEquals(Layout.TEXT, RustImKeyboards.layoutOf(SHUANGPIN, Chosen(shuangpin = ZHUYIN_NINE), ziranma))
         // English has no 18 or 14 keys: one set so (no build writes it) shows the full keyboard
-        assertEquals(Layout.TEXT, ImKeyboards.layoutOf(ENGLISH, Chosen(english = KEYS14), ziranma))
+        assertEquals(Layout.TEXT, RustImKeyboards.layoutOf(ENGLISH, Chosen(english = KEYS14), ziranma))
         // a table has no choice: whatever pinyin's is
         assertEquals(FULL, Chosen(pinyin = NINE_KEYS).of(WUBI))
     }
@@ -67,7 +68,7 @@ class ImKeyboardsTest {
     @Test
     fun englishInAPasswordFieldIsTheFullKeyboardWhateverItChose() {
         // the password typed as on a computer; pinyin's nine keys stay, it commits letters there anyway
-        assertEquals(Layout.TEXT, ImKeyboards.layoutOf(ENGLISH, Chosen(english = NINE_KEYS), ziranma, password = true))
-        assertEquals(Layout.PINYIN_NINE, ImKeyboards.layoutOf(PINYIN, Chosen(pinyin = NINE_KEYS), ziranma, password = true))
+        assertEquals(Layout.TEXT, RustImKeyboards.layoutOf(ENGLISH, Chosen(english = NINE_KEYS), ziranma, password = true))
+        assertEquals(Layout.PINYIN_NINE, RustImKeyboards.layoutOf(PINYIN, Chosen(pinyin = NINE_KEYS), ziranma, password = true))
     }
 }

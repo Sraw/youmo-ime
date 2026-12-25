@@ -20,29 +20,18 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
-import java.io.File
-import java.io.IOException
 import kotlin.math.absoluteValue
 import kotlin.math.min
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
 import org.fcitx.fcitx5.android.ui.common.HoldsTyped
-import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
@@ -50,8 +39,6 @@ import org.fcitx.fcitx5.android.ui.main.addEditDeleteMenu
 import org.fcitx.fcitx5.android.ui.main.addOverflowMenu
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
-import org.fcitx.fcitx5.android.utils.NaiveDustman
-import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.materialTextInput
 import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.str
@@ -61,43 +48,24 @@ import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.verticalLayout
 import splitties.views.setPaddingDp
-import timber.log.Timber
 
-class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCustomPhrase>, HoldsTyped {
+class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
 
     private lateinit var ui: BaseDynamicListUi<PinyinCustomPhrase>
 
-    private val dustman = NaiveDustman<PinyinCustomPhrase>()
-
-    // false till read (the first read may wait on the data move), or when unreadable: nothing saved over it
-    private var readable = false
-
-    // an import or export delivered before it ends (activity recreated under the picker) waits on it
-    private var read: Job? = null
-
-    // what the keyboard changed since is kept on save
-    private var loaded = emptyList<PinyinCustomPhrase>()
-
-    // the dustman, reset as the save began, no longer tells of what it was to save
-    private var unsaved = false
-
-    private var saving: Deferred<Boolean>? = null
-
     private val dialogs = PageDialogs(this)
 
     override val typed get() = dialogs.typed
 
-    // the one the dialog edits; null while one is added
-    private var editing: PinyinCustomPhrase? = null
-
-    // what was typed as the page went, asked again with the page made again
-    private var askAgain: Bundle? = null
+    private val kept = KeptList(
+        this, "custom phrases", { ui }, { load() }, rows = { it }, CustomPhraseManager::saveOver, busy = { dialogs.open },
+    )
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBundle(ASKED, dialogs.kept()?.let { bundleOf(OF to editing?.serialize(), TYPED to it) } ?: askAgain)
+        dialogs.save(outState)
     }
 
     private lateinit var importLauncher: ActivityResultLauncher<String>
@@ -105,7 +73,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        askAgain = savedInstanceState?.getBundle(ASKED)
+        dialogs.restore(savedInstanceState)
         importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { it?.let(::importPhrases) }
         exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(::exportPhrases) }
     }
@@ -119,7 +87,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        readable = false
+        kept.forget()
         ui = object : BaseDynamicListUi<PinyinCustomPhrase>(
             requireContext(),
             Mode.FreeAdd("", converter = { PinyinCustomPhrase("", 1, "") }),
@@ -135,7 +103,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
         ) {
             // nothing added before the read: it would be taken for the file's
             override fun updateFAB() {
-                if (readable) super.updateFAB() else fab.hide()
+                if (kept.readable) super.updateFAB() else fab.hide()
             }
 
             override fun showEntry(x: PinyinCustomPhrase): String {
@@ -159,7 +127,6 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                 entry: PinyinCustomPhrase?,
                 block: (PinyinCustomPhrase) -> Unit
             ) {
-                editing = entry
                 val (keyLayout, keyField) = materialTextInput {
                     hint = keyLabel
                 }
@@ -208,7 +175,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                         }
                     }
                     .show()
-                dialogs.own(dialog)
+                dialogs.own(dialog, of = entry?.serialize())
                     .onPositiveButtonClick onClick@{
                         val key = keyField.str
                         if (key.isBlank()) {
@@ -236,9 +203,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                     .setCanceledOnTouchOutside(false)
             }
         }
-        ui.addOnItemChangedListener(this)
         ui.addTouchCallback()
-        resetDustman()
         ui.setViewModel(viewModel)
         return ui.root
     }
@@ -257,171 +222,47 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        read = viewLifecycleOwner.lifecycleScope.launch {
-            val items = try {
-                withContext(Dispatchers.IO) { load() }
-            } catch (e: IOException) {
-                Timber.w(e, "custom phrases")
-                requireContext().toast(e)
-                findNavController().popBackStack()
-                return@launch
-            }
-            loaded = items
-            // shown, not added: an add offered an undo that deleted the phrases read
-            ui.showAll(items)
-            // what was read is not a change to save
-            dustman.reset(items.associateBy { it.serialize() })
-            readable = true
-            ui.updateFAB()
-            // import and export too: one before the read would export nothing, or be lost
-            requireActivity().invalidateMenu()
-            viewModel.toolbarButton.value = if (ui.entries.isNotEmpty()) ButtonMode.EDIT else ButtonMode.NONE
-            askAgain?.let(::askAgain)
-        }
+        kept.read { dialogs.askAgain(::askAgain) }
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
         addOverflowMenu(
             R.string.import_file to { importLauncher.launch("*/*") },
             R.string.export_file to { exportLauncher.launch("youmo-phrases.txt") },
-            enabled = { readable },
+            enabled = { kept.readable },
         )
     }
 
-    private fun askAgain(kept: Bundle) {
-        val entry = kept.getString(OF)?.let { of -> ui.entries.firstOrNull { it.serialize() == of } }
+    private fun askAgain(of: String?) {
+        val entry = of?.let { ui.entries.firstOrNull { it.serialize() == of } }
         if (entry == null) {
             ui.showEditDialog(getString(R.string.add)) { ui.addItem(item = it) }
         } else {
             ui.showEditDialog(getString(R.string.edit), entry) { if (it != entry) ui.updateItem(ui.indexItem(entry), it) }
         }
-        dialogs.type(kept.getStringArrayList(TYPED).orEmpty())
-        askAgain = null
     }
 
     @VisibleForTesting
-    internal fun importPhrases(uri: Uri) {
-        val ctx = requireContext()
-        lifecycleScope.launch {
-            read?.join()
-            // the read failed and the page is left, or its view went with the read
-            if (!readable) return@launch
-            ctx.showingFileErrors("custom phrases import") {
-                val text = withContext(Dispatchers.IO) {
-                    importedText(ctx, ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readImported() })
-                }
-                val have = ui.entries.mapTo(HashSet()) { it.serialize() }
-                // thousands of phrases would hold the main thread for seconds
-                val phrases = withContext(Dispatchers.Default) {
-                    CustomPhraseManager.items(CustomPhrases.parse(text)).filter { have.add(it.serialize()) }
-                }
-                // the whole list is written at each save and read by the engine at each start
-                val kept = phrases.take((MAX_PHRASES - ui.entries.size).coerceAtLeast(0))
-                val done = getString(R.string.import_phrases_done, kept.size)
-                val over = phrases.size - kept.size
-                val said = if (over == 0) done else getString(R.string.import_over_limit, done, over, MAX_PHRASES)
-                // one bar with the count and this import's undo (a toast went unseen under it)
-                if (kept.isEmpty()) ctx.toast(said) else ui.addItems(kept, said)
-            }
+    internal fun importPhrases(uri: Uri) = kept.import(uri) { text ->
+        val have = ui.entries.mapTo(HashSet()) { it.serialize() }
+        // thousands of phrases would hold the main thread for seconds
+        val phrases = withContext(Dispatchers.Default) {
+            CustomPhraseManager.items(CustomPhrases.parse(text)).filter { have.add(it.serialize()) }
         }
+        // the whole list is written at each save and read by the engine at each start
+        val taken = phrases.take((MAX_PHRASES - ui.entries.size).coerceAtLeast(0))
+        val done = getString(R.string.import_phrases_done, taken.size)
+        val over = phrases.size - taken.size
+        val said = if (over == 0) done else getString(R.string.import_over_limit, done, over, MAX_PHRASES)
+        // one bar with the count and this import's undo (a toast went unseen under it)
+        if (taken.isEmpty()) requireContext().toast(said) else ui.addItems(taken, said)
     }
 
     @VisibleForTesting
-    internal fun exportPhrases(uri: Uri) {
-        val ctx = requireContext()
-        lifecycleScope.launch {
-            // one delivered before the read ends would write an empty file
-            read?.join()
-            if (!readable) return@launch
-            // a copy: written on another thread while the list may change
-            val items = ui.entries.toList()
-            ctx.showingFileErrors("custom phrases export") {
-                withContext(Dispatchers.IO) {
-                    val temp = File(ctx.cacheDir, "customphrase.export")
-                    try {
-                        CustomPhraseManager.save(items, temp)
-                        ctx.contentResolver.openOutputStreamOrThrow(uri).use { out -> temp.inputStream().use { it.copyTo(out) } }
-                    } finally {
-                        temp.delete()
-                    }
-                }
-            }
-        }
-    }
-
-    override fun onItemAdded(idx: Int, item: PinyinCustomPhrase) {
-        dustman.addOrUpdate(item.serialize(), item)
-    }
-
-    override fun onItemRemoved(idx: Int, item: PinyinCustomPhrase) {
-        dustman.remove(item.serialize())
-    }
-
-    override fun onItemRemovedBatch(indexed: List<Pair<Int, PinyinCustomPhrase>>) {
-        batchRemove(indexed)
-    }
-
-    override fun onItemUpdated(idx: Int, old: PinyinCustomPhrase, new: PinyinCustomPhrase) {
-        dustman.remove(old.serialize())
-        dustman.addOrUpdate(new.serialize(), new)
-    }
-
-    private fun saveConfig() {
-        if (!readable || !(dustman.dirty || unsaved)) return
-        unsaved = false
-        resetDustman()
-        val items = ui.entries.toList()
-        val base = loaded
-        // outlives the page, whose scope leaving cancels; begun at once: a recreated page reads the file next
-        val saved = FcitxApplication.getInstance().coroutineScope.async(Dispatchers.Main.immediate) {
-            try {
-                loaded = withContext(Dispatchers.IO) { CustomPhraseManager.saveOver(base, items) }
-                true
-            } catch (e: IOException) {
-                Timber.w(e, "custom phrases")
-                // the fragment may be gone by now
-                appContext.toast(e)
-                unsaved = true
-                false
-            }
-        }
-        saving = saved
-        val fcitx = viewModel.fcitx
-        // the connection checked now, in onStop, while the page has it
-        fcitx.lifecycleScope.launch(Dispatchers.Main.immediate) {
-            fcitx.runOnReady<Unit> { if (saved.await()) reloadEngine() }
-        }
-    }
-
-    private fun resetDustman() {
-        dustman.reset(ui.entries.associateBy { it.serialize() })
-    }
-
-    /** Shown only if the user changed nothing since: else the rows would restore what the keyboard deleted. */
-    private fun readAgain() {
-        // an open editor is of a row as it is now
-        fun busy() = !readable || dustman.dirty || unsaved || dialogs.open
-        if (busy()) return
-        viewLifecycleOwner.lifecycleScope.launch {
-            saving?.await()
-            val now = try {
-                withContext(Dispatchers.IO) { load() }
-            } catch (e: IOException) {
-                Timber.w(e, "custom phrases: read again")
-                return@launch
-            }
-            if (busy()) return@launch
-            loaded = now
-            if (now != ui.entries) {
-                ui.showAll(now)
-                resetDustman()
-                viewModel.toolbarButton.value = if (now.isNotEmpty()) ButtonMode.EDIT else ButtonMode.NONE
-            }
-        }
-    }
+    internal fun exportPhrases(uri: Uri) = kept.export(uri) { _, items, to -> CustomPhraseManager.export(items, to) }
 
     override fun onStart() {
         super.onStart()
-        readAgain()
+        kept.readAgain()
     }
 
     override fun onDestroyView() {
@@ -430,20 +271,12 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
     }
 
     override fun onStop() {
-        saveConfig()
+        kept.save { viewModel.fcitx }
         ui.exitMultiSelect()
         super.onStop()
     }
 
-    override fun onDestroy() {
-        ui.removeItemChangedListener()
-        super.onDestroy()
-    }
-
     companion object : SearchablePage {
-        private const val ASKED = "asked"
-        private const val OF = "of"
-        private const val TYPED = "typed"
         // ⋮'s items: no View to point at, said where they are
         override fun searchEntries(context: Context) = listOf(
             PageEntry(context.getString(R.string.import_file), "view:phrases/import", where = R.string.search_where_menu),

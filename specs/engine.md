@@ -199,7 +199,7 @@ its learning still its own), and handwriting and the tables keep the text before
    as well. A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
    segmenter over a grouped layout: see [The 14 keys](#the-14-keys-grouped-keys) below.
 
-   **Keys tapped off-centre** (纠正错拼和按偏的键; dev/design/061-neighbour-correction.md). A typing key's
+   **Keys tapped off-centre** (错拼和按偏的键; dev/design/061-neighbour-correction.md). A typing key's
    tap carries a `Touch` (pinyin/Touch.kt): where it fell across the key (`dx`, `dy`, ±0.5 its edges),
    the key's size in dp and the keys around it (`Near`: what each types, its centre and size in the
    tapped key's units). Where it fell is where the finger came down (`KeyGesture.fellAt`/`fellDown`),
@@ -234,7 +234,27 @@ its learning still its own), and handwriting and the tables keep the text before
    nothing; the loosest that turns no sentence typed in the keys' middle (σ 0.15) wrong, with tones or without,
    where -2.5 turned one with no tones; 061-neighbour-18key-impl-report). A key with no place (a hardware keyboard, TalkBack's double tap): 全拼 reads a
    slip only where the keys spell nothing (the 0.6.0 rule, `SlipCost.fixed`) and never consonants
-   alone; the others none. The decoder adds the slip's cost in the arc's score where it scores the syllable (`step`,
+   alone; the others none.
+
+   **A key pressed twice, one left out, two swapped** (`Fuzzy/KEY_TWICE`, `KEY_MISSED`, `KEYS_SWAPPED`, off by default;
+   pinyin/corrections.rs; dev/design/081-corrections.md §2). Every pinyin, 双拼 and zhuyin segmenter adds them with
+   `corrected`, over keys typed by hand only (`Typed::by_hand`: pressed for themselves; not glided, picked from a long
+   press, multi-tapped or pinned), with a place or without, so a hardware keyboard's and TalkBack's keys too; tables
+   none. Each edge holds one fix and says in its `Slips` which key it was, so it is shown paler, learned as meant and
+   picked over the keys pressed. Two keys swapped across two syllables are two edges, `SWAP_OUT` and then `SWAP_IN` in
+   the same word. A word holds one fix at most: whatever walks the edges asks `flags::goes_on` (the lattice's `collect`
+   and `collect_start`, `reading.rs`, `habit_order.rs`; `retype.rs` for the swap's two halves). Where only a `SWAP_OUT`
+   edge ends no word starts, so no other edge is made there; where nothing but a swap's halves starts, the key is kept
+   as typed too, as the other half may not follow. The last syllable is never read as short of a key while the
+   end is being typed. 双拼 reads them an even number of keys into the run: past an odd one any two keys pair up.
+   Costs (log10, `FULL`, `SHUANGPIN`, some keyboards' own): pressed twice −4 (−3 more where the second press is a
+   syllable alone, jiao o), left out −4, swapped −4.5 (双拼 −6: any two keys the other way round are most often a
+   syllable), 1 more for the last two where the keys spell as typed: the least by halves that turns no sentence of 2,090
+   typed right (σ 0.15) wrong, but one with the sentence model on 拼音 14 keys. An arc over a fix is searched after the
+   others of its end (`Lattice::sort_by_end`), when the beam is most often full of better;
+   readings of equal score may change places by it.
+   The decoder adds the slip's cost in the arc's score where it scores the
+   syllable (`step`,
    `startWords`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
    a slip is marked `SLIPPED`, apart from one over a key alone (`ALONE`; `Lattice.mark`: `Path.abbreviated` past
    `Path.alone`), and what reads a code read whole leaves out only the slips (`takes()` where `holdsSlips`, as
@@ -268,7 +288,7 @@ its learning still its own), and handwriting and the tables keep the text before
    machine: `youmo-eval key-work` (run by `:lib:ime-eval:uatTest`) holds a 小鹤 key on the app's data
    under ceilings by it, and each key's reading to a decoder's made afresh, and
    holds the keys read by where they were tapped (full pinyin, 小鹤, 九键, 14 keys, 双拼's 18, 14 and nine keys,
-   大千, clean taps) to a tenth over the same input with no place (061-neighbour-correction §7.2; it was 3.5% at most; 小鹤
+   大千, clean taps) to a tenth over the same input with no place, the 18 keys to 12% (061-neighbour-correction §7.2; it was 3.5% at most; 小鹤
    with the 3000 likeliest words typed, 8% of the arcs: with none typed a key takes so little that
    the slips' two hundred arcs are 12% of it). `youmo-eval sp-abbreviations`, run beside it, holds 双拼's
    abbreviations to a reading without them: every chat sentence on every keyboard, every syllable alone, and a session
@@ -1180,7 +1200,7 @@ lone full code; 顶字 (`topOnNext`, `TopOnNext`) the first candidate when the n
 full code auto-select left too (`waits`: 五码顶字 with auto-select off); 空码 is dropped by the next
 key. A config from before `TopOnNext` (its group saying AutoSelect, not it) reads it as AutoSelect, and
 a save writes it beside an AutoSelect off; iOS and HarmonyOS, which hand the engine only what is set, store
-it as shown before AutoSelect changes. A tap with a place (`Action.Key.touch`, 纠正错拼和按偏的键 on: `SessionFactory` hands it
+it as shown before AutoSelect changes. A tap with a place (`Action.Key.touch`, 错拼和按偏的键 on: `SessionFactory` hands it
 `TableSlips.SLIPS`, a `SlipCost` with floor −1.5) is read as a key around it only where the key as
 typed leads nowhere (an empty code, or 顶字) and that one leads on (`TableSlips`, asked by `TableSession.slipped` before
 anything else reads the key: the nearest, then the one whose first entry the word model weighs more;

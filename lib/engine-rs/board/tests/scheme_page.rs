@@ -81,7 +81,7 @@ fn no_nine_keys_where_a_semicolon_starts_a_syllable() {
         based_on: Some("nine".into()),
         groups: vec![],
         drawn: true,
-        table_extras: false,
+        table_keys: String::new(),
         stamp: String::new(),
         pads: vec![],
     };

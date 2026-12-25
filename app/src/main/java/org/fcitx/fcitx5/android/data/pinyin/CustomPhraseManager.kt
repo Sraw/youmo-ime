@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 
 /** Where fcitx5-chinese-addons kept them and the engine reads them. */
 object CustomPhraseManager {
@@ -45,8 +46,12 @@ object CustomPhraseManager {
     /** Whole or not at all. */
     fun save(items: List<PinyinCustomPhrase>, to: File? = null) {
         val target = to ?: fileToSave()
-        write(items.map { CustomPhrases.Phrase(it.key, it.order, it.value) }, target)
+        write(phrases(items), target)
     }
+
+    fun export(items: List<PinyinCustomPhrase>, to: OutputStream) = to.write(CustomPhrases.format(phrases(items)).toByteArray())
+
+    private fun phrases(items: List<PinyinCustomPhrase>) = items.map { CustomPhrases.Phrase(it.key, it.order, it.value) }
 
     /**
      * The keyboard writes the file too: if it changed since [base], only the editor's adds and removals apply to it as it

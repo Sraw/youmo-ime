@@ -2,7 +2,6 @@
 // 26-key, symbol or number layout in the built-in theme, drawn on a canvas. A tap goes to the key whose box it lands in, and on to Typing.
 import { FrameCallback, LengthMetricsUnit, display } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
-import { settings } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
@@ -232,12 +231,7 @@ struct KeyboardPage {
     if (Typing.settingsNow().fx.noAnimation) {
       return false;
     }
-    const context = Typing.contextOf();
-    try {
-      return context === undefined || settings.getValueSync(context, settings.display.ANIMATOR_DURATION_SCALE, '1') !== '0';
-    } catch (e) {
-      return true;
-    }
+    return !KeyFeedback.systemStill;
   }
 
   // gone by itself, or at a touch, which still does what it does
@@ -530,6 +524,9 @@ struct KeyboardPage {
   }
 
   aboutToDisappear(): void {
+    // Typing's, which outlives the page: another took its place with the menu open or a finger down
+    Typing.menuOpen = false;
+    Typing.pageGone();
     KEY_MOTION.clear();
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
@@ -1634,11 +1631,12 @@ struct KeyboardPage {
             ListItem() {
               Text(nameOf(im))
                 .fontSize(18)
-                .fontColor(this.color(im === this.shown.im ? 'accentKey' : 'keyText'))
+                .fontColor(this.color(im === this.shown.im ? 'pageAction' : 'keyText'))
                 .width('100%')
                 .padding(10)
             }
             .accessibilityGroup(true)
+            .accessibilityText(im === this.shown.im ? `${nameOf(im)}，已选` : nameOf(im))
             .onClick(() => {
               this.picker = [];
               this.acts.inTurn('other', () => Typing.chooseMethod(im));
@@ -1656,7 +1654,7 @@ struct KeyboardPage {
         Blank()
         Text(this.picker.length > 1 ? '输入法' : '添加')
           .fontSize(16)
-          .fontColor(this.color('accentKey'))
+          .fontColor(this.color('pageAction'))
           .padding(10)
           .onClick(() => {
             this.picker = [];

@@ -157,9 +157,12 @@
         <item>highlight</item>
         <item>first candidate</item>
     </string-array>
-    <string-array name="kw_typos">
+    <string-array name="kw_corrections">
         <item>typos</item>
         <item>autocorrect</item>
+        <item>double press</item>
+        <item>missing key</item>
+        <item>transposed</item>
     </string-array>
     <string-array name="kw_model_level">
         <item>battery</item>

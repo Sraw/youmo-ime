@@ -1,8 +1,12 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
+import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { committed, RESTORE_DIR } from '../../../main/ets/common/RestoreFiles';
 import { BACKUP_IN, BACKUP_OUT, importTemp, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
+import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
+import { mailWaits, SeenFiles, Settings, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
+import { MemoryPrefs } from './MemoryPrefs';
 import { afterCase, harnessCase } from './Strict';
 
 const RESTORE = '3f0c1a52-7d1e-4b7c-9a53-0c8f6f1d2e4b';
@@ -35,13 +39,27 @@ export default function restoresHarnessTest() {
       afterCase(() => fileIo.rmdirSync(dir));
       const copies = [THEME_IN, THEME_IN, BACKUP_IN, BACKUP_IN].map((n: string) => importTemp(dir, n));
       expect(new Set<string>(copies).size).assertEqual(4);
-      copies.concat([`${dir}/${THEME_IN}`, `${dir}/${BACKUP_OUT}.words`, `${dir}/mine`]).forEach((p: string) => {
+      copies.concat([`${dir}/${THEME_IN}`, `${dir}/${BACKUP_OUT}.words`, `${dir}/base-1766600000000.txt`, `${dir}/mine`]).forEach((p: string) => {
         fileIo.closeSync(fileIo.openSync(p, fileIo.OpenMode.CREATE));
       });
       sweepTemps(dir);
       expect(fileIo.listFileSync(dir).join()).assertEqual('mine');
     }));
 
+    // @Uat("PR-145")
+    it('aBackupWaitsForALearningRestoreNotDone', 0, async () => harnessCase('RestoresHarness/aBackupWaitsForALearningRestoreNotDone', () => {
+      const s = new Settings();
+      const waits = [mailWaits(s)];
+      for (const op of [LEARNING_RESTORE, REVERT]) {
+        const ask: BackupAsk = { asked: 9, ops: [{ id: 9, op: op, name: 'a' }] };
+        s.backupAsk = JSON.stringify(ask);
+        s.backupAnswer = '';
+        waits.push(mailWaits(s));
+        s.backupAnswer = '{"done":9}';
+        waits.push(mailWaits(s));
+      }
+      expect(waits.join()).assertEqual('false,true,false,true,false');
+    }));
     // @Uat("PR-105")
     it('aRestoreLetGoOfIsOver', 0, async () => harnessCase('RestoresHarness/aRestoreLetGoOfIsOver', () => {
       // as youmo-backup's disk.rs leaves one in the data group, its thread still at deleting it
@@ -60,6 +78,35 @@ export default function restoresHarnessTest() {
         return `${stage.split('.')[0]}:${committed(groupOf(dirs))}`;
       });
       expect(told.join(' ')).assertEqual('COMMITTED:true DONE:true ROLLBACK:true ROLLED_BACK:true LEFT:false journal:false');
+    }));
+
+    // the app not opened since 0.8.0: the keyboard asks at every field, and reads the layouts at the first alone
+    // @Uat("ST-600")
+    it('whatALayoutWroteIsReadOnceForTheKeyboard', 0, async () => harnessCase('RestoresHarness/whatALayoutWroteIsReadOnceForTheKeyboard', async () => {
+      const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext();
+      const home = `${context.filesDir}/layout-gestures`;
+      fileIo.mkdirSync(`${home}/layouts`, true);
+      afterCase(() => fileIo.rmdirSync(home));
+      const layout = `${home}/layouts/mine.xml`;
+      const file = fileIo.openSync(layout, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+      fileIo.writeSync(file.fd, '<keyboard xmlns="https://youmo-ime/layout/1" id="mine" name="Mine" family="letters" columns="10"><row>' +
+        '<key id="ha" label="哈" send="commit:哈" shortcut="mine/ha" long-press="commit:嘿"/></row></keyboard>');
+      fileIo.closeSync(file);
+      const data = new SystemData(context, home);
+      await data.find(false);
+      const store = new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, data, new SeenFiles(data));
+      const listsOver = (own: string): string => {
+        const read = store.read();
+        read.keyLists = own;
+        return withLayoutGestures(store, read).keyLists ?? '';
+      };
+      // lists no other case has, which the process may have moved for already
+      expect(listsOver('@2\nfull/q\tset\t*\t一').includes('嘿')).assertTrue();
+      fileIo.unlinkSync(layout);
+      expect(listsOver('@2\nfull/q\tset\t*\t一').includes('嘿')).assertTrue();
+      const again = listsOver('@2\nfull/q\tset\t*\t二');
+      expect(again.includes('嘿')).assertFalse();
+      expect(again.includes('full/q')).assertTrue();
     }));
   });
 }

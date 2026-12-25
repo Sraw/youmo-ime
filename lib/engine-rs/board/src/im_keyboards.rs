@@ -9,6 +9,7 @@ use youmo_engine::pinyin::{NineKeyLetters, ShuangpinScheme};
 use youmo_engine::runtime::im;
 use youmo_engine::text::u16s;
 use youmo_scene::kt::{OMap, oget};
+use youmo_scene::layout::table_keys;
 
 /// An on-screen keyboard an input method is typed on. [Custom](ImKeyboard::Custom): a user's own layout, stored beside
 /// it.
@@ -35,7 +36,8 @@ pub struct CustomChoice {
     pub groups: Vec<String>,
     /// False: its base is drawn instead.
     pub drawn: bool,
-    pub table_extras: bool,
+    /// Those of a table's code keys it has ([table_keys::typed]).
+    pub table_keys: String,
     /// Changes with its file.
     pub stamp: String,
     /// Only a number board's.
@@ -136,7 +138,7 @@ pub fn slot(im: &str) -> &str {
     if im::is_table(im) { TABLE } else { im }
 }
 
-/// The tables choose alike: any one stands for them.
+/// The tables choose alike; the first stands for them, as a layout with its keys missing types none of them.
 pub fn im_of(slot: &str) -> &str {
     if slot == TABLE { im::TABLES[0] } else { slot }
 }
@@ -180,13 +182,14 @@ fn unjudged(slot: &str, scheme: &str) -> bool {
     slot == im::SHUANGPIN && own_keyboard(scheme)
 }
 
-/// A table on a layout for letters that lacks its `;` or `*`: 用在… says why it cannot be ticked.
-pub fn table_refused(im: &str, layout: &CustomChoice) -> bool {
-    layout.drawn && layout.family == LETTERS && im::is_table(im) && !layout.table_extras
+/// The keys of the table `im` a layout for letters lacks, for 用在… to say; empty where it has them or is no such layout.
+pub fn table_lacks(im: &str, layout: &CustomChoice) -> String {
+    let judged = layout.drawn && layout.family == LETTERS;
+    if judged { table_keys::missing(im, &layout.table_keys) } else { String::new() }
 }
 
-/// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has the
-/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if every key its scheme
+/// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has
+/// that table's code keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if every key its scheme
 /// types is on it; the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
 pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     if !layout.drawn || unjudged(im, scheme) {
@@ -194,7 +197,7 @@ pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     }
     let typed = [im::PINYIN, im::SHUANGPIN, im::ENGLISH].contains(&im);
     match layout.family.as_str() {
-        LETTERS => typed || (im::is_table(im) && layout.table_extras),
+        LETTERS => typed || (im::is_table(im) && table_lacks(im, layout).is_empty()),
         NINE => typed && (im != im::SHUANGPIN || has_nine(scheme)),
         GROUPED | ZHUYIN | ZHUYIN_NINE if im == im::PINYIN => true,
         GROUPED if im == im::SHUANGPIN => letters_of(layout).is_some_and(|l| l.types_all(types_semicolon(scheme))),
@@ -417,7 +420,7 @@ mod tests {
             based_on: None,
             groups: groups.iter().map(|g| (*g).to_string()).collect(),
             drawn: true,
-            table_extras: false,
+            table_keys: String::new(),
             stamp: String::new(),
             pads: Vec::new(),
         };

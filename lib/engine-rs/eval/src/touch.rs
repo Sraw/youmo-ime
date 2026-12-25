@@ -173,8 +173,12 @@ impl Board {
         if groups.len() < 2 || !NineKeyLetters::fits(&letters.iter().map(String::as_str).collect::<Vec<_>>()) {
             return None;
         }
-        let made = NineKeyLetters::custom(&groups);
-        let built_in = made == *NineKeyLetters::g14() || made == *NineKeyLetters::g18();
+        let made = match groups.join(",").as_str() {
+            "abc,def,ghi,jkl,mno,pqrs,tuv,wxyz" => NineKeyLetters::standard().clone(),
+            "abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz" => NineKeyLetters::nine_sp().clone(),
+            _ => NineKeyLetters::custom(&groups),
+        };
+        let built_in = !made.is_own();
         let (mut keys, mut letters, mut n) = (Vec::new(), HashMap::new(), 0);
         for (r, row) in rows.iter().enumerate() {
             let left = ROW - row.iter().filter_map(|k| k.1).sum::<f32>();

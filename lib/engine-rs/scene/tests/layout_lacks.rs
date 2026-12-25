@@ -218,7 +218,7 @@ fn what_cannot_be_drawn_and_the_basic_limits_are_still_errors() {
             check(&q.replace("send=\"commit:/\"", &format!("send=\"commit:{}\"", "x".repeat(check::MAX_COMMIT + 1)))),
         ),
         ("groups", check(&with_row(&thirteen_groups(), &own("k18")))),
-        ("scene", check(&q.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\""))),
+        ("scene", check(&with_row("<key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>", &q))),
     ];
     for (key, r) in rows {
         assert!(r.errors.iter().any(|e| e.key == key), "{key}: {:?}", r.errors);

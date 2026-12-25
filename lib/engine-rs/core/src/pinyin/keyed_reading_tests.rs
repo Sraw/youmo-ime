@@ -394,7 +394,7 @@ fn luan17s_taken_z_c_and_s_read_their_h_too_but_not_with_a_final_after() {
     let s = full("LUAN17");
     let read = |typed: &str, initial: &str| {
         let pins = [Pin { at: 0, keys: 1, spelling: u(initial) }];
-        marked(&s.segment_pinned(&u(typed), None, &pins), |_| true)
+        marked(&s.segment_typed(&u(typed), &Typed { pins: &pins, ..Typed::default() }), |_| true)
     };
     for (z, key) in [("z", "w"), ("c", "f"), ("s", "m")] {
         has(&read(key, z), &[&format!("{z}a…"), &format!("{z}ha…")]);

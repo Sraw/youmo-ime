@@ -112,8 +112,9 @@ class RustFloatingTest {
     fun aSecondTapOnThePetIsADouble() {
         for (apart in 298L..302L) {
             val rust = RustPetTouch(16f, 400, 300)
-            val acts = listOf(1000L, 1000L + apart).map { up ->
-                t += rust.down(up - 50, 5f, 5f, 0, true, PetTouchOwner.Where.entries[0])
+            // by when the second comes down, however long it stays
+            val acts = listOf(950L to 1000L, 1000L + apart to 1100L + apart).map { (down, up) ->
+                t += rust.down(down, 5f, 5f, 0, true, PetTouchOwner.Where.entries[0])
                 rust.up(up, 5f, 5f, true)
             }
             assertEquals("$apart ms", listOf(PetTouchGate.Act.WAIT, if (apart <= 300) PetTouchGate.Act.DOUBLE else PetTouchGate.Act.WAIT), acts)

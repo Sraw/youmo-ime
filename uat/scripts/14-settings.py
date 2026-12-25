@@ -1,5 +1,6 @@
 """uat/14-settings.md. The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
+import io
 import os
 import re
 import shlex
@@ -1372,27 +1373,72 @@ case("ST-92", needs="manual:主题制作网页；在电脑浏览器上手工跑�
 case("ST-93", needs="manual:主题制作网页；在电脑浏览器上手工跑（选动画 WebP 做背景，导入 App 看）")(lambda d: None)
 
 
-@case("ST-96", base="B0-设置")
-def st96(d):
-    """纠错's summary on the device: keys tapped off-centre read by where they land, 双拼's full keyboard the
-    ü-key slip; no 不适用 line (注音九键 reads slips too since the user's 11-16)"""
-    title = "纠正错拼和按偏的键"
+CORRECTIONS = {
+    "错拼和按偏的键": "按在键的边上、靠着旁边哪个键，也按那个键读；全拼还认 gn 当成 ng 这类错拼",
+    "连按了两下的键": "多出来的一下当没按：nnihao → 你好",
+    "漏按的键": "少按了一个键也猜得出：zhogguo → 中国",
+    "按反的键": "挨着的两个键按反了也读得出：zhidoa → 知道",
+}
+
+
+def corrections_dialog(d):
+    """纠错's dialog, each name with what is under it"""
     d.goto("通用输入")
-    r = None
-    for _ in range(8):
-        s = d.screen()
-        r = d.row(title, s)
-        if r is not None and any(n.rid == "summary" for n in r.walk()):
-            break
-        if not d.scroll(s):
-            break
-    check(r is not None, f"通用输入里没有「{title}」：{d.screen().texts()[:10]}")
-    summary = " ".join(n.text for n in r.walk() if n.rid == "summary" and n.text)
-    check(summary.startswith("按在键的边上、靠着旁边哪个键，也按那个键读") and "双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键" in summary,
-          f"说明不对：{summary}")
-    check("不适用" not in summary, f"说明里还有不适用：{summary}")
-    d.shot("full", "纠正错拼和按偏的键的说明")
-    return summary
+    d.tap_text("纠错")
+    said = "\n".join(d.screen().texts())
+    for name, note in CORRECTIONS.items():
+        check(f"{name}\n{note}" in said, f"勾选框里没有「{name}」和它的说明：{said}")
+    check("不适用" not in said, f"勾选框里写了不适用：{said}")
+    return said
+
+
+@case("ST-96", base="B0-设置", mutates=True)
+def st96(d):
+    corrections_dialog(d)
+    d.shot("full", "纠错的四个开关")
+    for name in ("漏按的键", "按反的键"):
+        d.tap_text(name + "\n", contains=True, scroll=False)
+    d.tap_text("确定", scroll=False)
+    d.shot("full", "纠错下面列出开着的")
+    said = "\n".join(d.screen().texts())
+    check("错拼和按偏的键  漏按的键  按反的键" in said, f"纠错下面写的不对：{said}")
+    return "四个开关和说明对，没有不适用，纠错下面列出开着的三个"
+
+
+@case("ST-599", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def st599(d):
+    keys = [f"settings-engine/Fuzzy/{k}" for k in ("NG_GN", "KEY_TWICE", "KEY_MISSED", "KEYS_SWAPPED")]
+
+    def ticked():
+        return [(d._node(k) or {}).get("checked") for k in keys]
+
+    def rows():
+        return [[(d._node(k) or {}).get(a) for a in ("bounds", "accessibilityId")] for k in keys]
+    d._back_home()
+    d._open_settings("corrections")
+    d._scroll_to("settings-corrections")
+    d._tap_node("settings-corrections")
+    d._scroll_to(keys[-1])
+    time.sleep(0.8)
+    check(ticked() == ["true", "false", "false", "false"], f"默认不对：{ticked()}")
+    said = _layout_texts(d.hdc.layout())
+    for name, note in CORRECTIONS.items():
+        check(name in said and note in said, f"没有「{name}」和它的说明")
+    before = rows()
+    for k in keys[2:]:
+        d._tap_node(k)
+        time.sleep(0.8)
+    d.shot("full", "纠错的四个开关")
+    # a row built anew loses a screen reader's place
+    check(rows() == before, f"开关一拨，那几行就换了：{before} → {rows()}")
+    check(ticked() == ["true", "false", "true", "true"], f"勾上两个后不对：{ticked()}")
+    check("错拼和按偏的键，漏按的键，按反的键" in _layout_texts(d.hdc.layout()), "纠错下面没列出开着的三个")
+    for k in keys[2:]:
+        d._tap_node(k)
+        time.sleep(0.8)
+    check(ticked() == ["true", "false", "false", "false"], f"取消勾选后不对：{ticked()}")
+    d.back_to_field()
+    return "四个开关各开各的，纠错下面列出开着的"
 
 
 
@@ -3413,10 +3459,10 @@ def st185(d):
     dialog_card(d, "长按菜单")
     s = d.screen()
     items = sorted(menu_items(s))
-    check(items == sorted(["哈哈", "嘿"]), f"哈 的长按菜单不是 哈哈、嘿：{items}")
+    check("哈哈" not in items and "嘿" not in items, f"哈 的长按菜单里有文件写的 哈哈、嘿：{items}")
     up = next((h.desc or h.text for h in dialog_heads(s) if head_name(h) == "上滑"), "")
-    check("哈哈" in up, f"哈 的上滑不是长按首选 哈哈：{up!r}")
-    d.shot("full", "哈 的对话框：长按菜单 哈哈（首选）、嘿")
+    check("哈哈" not in up, f"哈 的上滑是文件写的 哈哈：{up!r}")
+    d.shot("full", "哈 的对话框：没有文件里写的 哈哈、嘿")
     d.tap_text("取消", where="all", scroll=False, after=1.0)
     return f"卡片 {tabs}；WE 共用、对话框说和 18 键共用；哈 的长按 {items}，上滑「{up}」"
 
@@ -3449,8 +3495,8 @@ def st186(d):
 @case("ST-188", base="B0-设置", mutates=True)
 def st188(d):
     told = import_uat_names(d)
-    warn = "第 14 行：g18/we 是 18 键的键，这里写的长按、角标、滑动不起作用"
-    check(any(warn in t for t in told), f"确认框没提醒 WE 写的不起作用：{told[:12]}")
+    warn = "长按和滑动请在 App 里设：2 个键上写的不起作用"
+    check(any(warn in t for t in told), f"确认框没提醒写的长按、滑动不起作用：{told[:12]}")
     check(any("哈" in t and "直接打出" in t for t in told) or any(t == "哈" for t in told), f"确认框没列出直接打出的「哈」：{told[:12]}")
     d.open_page("text")
     d.clear()
@@ -3930,9 +3976,10 @@ def st311(d):
     check("通用输入" in texts, "通用输入页的标题不对")
     for title in ("所有输入法", "手写", "中文输入法", "拼音（全拼、双拼、九键）"):
         check(title in texts, f"通用输入页上没有「{title}」")
-    for key in ("Prediction", "SpacePicksPrediction", "Emoji", "BuiltInPhrases", "ModelLevel", "CandidateReading", "Fuzzy/NG_GN",
+    for key in ("Prediction", "SpacePicksPrediction", "Emoji", "BuiltInPhrases", "ModelLevel", "CandidateReading",
                 "LatinWords", "Chaizi", "Abbreviations"):
         check(f"settings-engine/{key}" in ids, f"设置页上没有 {key} 这一行")
+    check("settings-corrections" in ids, "设置页上没有「纠错」这一行")
     # the level is whatever the emulator's processor makes it, not one the app picks
     tier = next((m.group(1) for t in texts for m in [re.search(r"本机：([低中高])）", t)] if m), None)
     check(tier is not None, "性能档位没写本机的档位")
@@ -4781,6 +4828,77 @@ def st337(d):
     check("改过 1" in tab, f"改完后功能键标签：{tab}")
     check("改过" not in after, f"改回空后功能键标签：{after}")
     return f"对话框「{title}」，改完「{tab}」，改回后「{after}」"
+
+
+def _with_a_pet(d):
+    """a theme with a pet in use, on 按键字符和快捷键's 宠物 tab"""
+    from PIL import Image
+    with zipfile.ZipFile(os.path.join(os.path.dirname(SOUNDS_ICONS), "..", "..", "web", "theme-maker", "test", "testdata", "from-maker.theme")) as z:
+        xml = z.read("theme.xml").decode()
+    xml = re.sub(r'(<theme [^>]*name=")[^"]*"', r'\g<1>uat-pet"', xml, count=1)
+    png = io.BytesIO()
+    Image.new("RGB", (384, 96), (150, 0, 150)).save(png, "PNG")
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "uat-pet.theme")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("theme.xml", xml.replace("</theme>", '  <pet>\n    <state name="idle" sheet="idle.png" frames="4" fps="4"/>\n  </pet>\n</theme>'))
+            z.writestr("idle.png", png.getvalue())
+        d.themes_page()
+        title, refused = d.import_theme(p)
+    if not title:
+        raise Blocked(f"带宠物的主题没导入：{refused}")
+    d._tap_node("theme-sheet-ok")
+    d._await("theme-user:uat-pet", "导入的主题")
+    time.sleep(2)
+    d._tap_node("theme-user:uat-pet")
+    time.sleep(1)
+    d.leave_themes()
+    _swipes_page(d)
+
+
+def _pet_does(d, gesture, group, command):
+    """the pet's 轻点, 双击, 划一下 (0, 1, 2) set to [command], whose tab is [group]"""
+    d._tap_node("swipes-tab-pet")
+    _swipes_tap(d, f"swipes-pet-{gesture}")
+    d._tap_node(f"swipes-group-{group}")
+    time.sleep(0.6)
+    d._tap_node(f"swipes-command-{command}")
+    time.sleep(1)
+
+
+@case("ST-655", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的按键字符和快捷键页")
+def st655(d):
+    _with_a_pet(d)
+    _swipes_up_text(d, "full/q", "uat")
+    _harmony_await_text(d, "已修改", "改了没提示已修改")
+    _pet_does(d, 0, "edit", "copy")
+    d._tap_node("swipes-tab-full")
+    _swipes_up_text(d, "full/w", "two")
+    time.sleep(1)
+    kept = {k: _swipes_said(d, k) for k in ("full/q", "full/w")}
+    d._tap_node("swipes-tab-pet")
+    pet = (d._node("swipes-pet-0") or {}).get("text", "") + " ".join(t for t in _layout_texts(d.hdc.layout()) if t)
+    d.back_to_field()
+    d.slide("q", 0, -1.5)
+    typed = d.field_text()
+    d.clear()
+    # 全部恢复默认 taken back brings the pet's too: the next one chosen is written beside it
+    _swipes_page(d)
+    d._tap_node("swipes-reset-all")
+    _harmony_tap_text(d, "确定", "确认全部恢复默认")
+    time.sleep(1)
+    d._tap_node("swipes-undo")
+    time.sleep(1)
+    _pet_does(d, 1, "edit", "paste")
+    both = " ".join(t for t in _layout_texts(d.hdc.layout()) if t)
+    check("uat" in kept["full/q"] and "two" in kept["full/w"], f"设宠物前后改的键：{kept}")
+    check("复制" in pet, f"宠物：{pet}")
+    check(typed == "uat", f"键盘上 q 上滑打出「{typed}」")
+    check("复制" in both and "粘贴" in both, f"撤销后再选一个手势：{both}")
+    return f"q、w 和宠物三样都在，q 上滑「{typed}」；全部恢复默认撤销后再选双击，轻点还在"
+
+
+case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
 
 
 @case("ST-338", base="B0", platforms="harmony", needs="harmony:鸿蒙的设置页")

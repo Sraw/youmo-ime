@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 
 /** Both the settings page and the keyboard write the file, each merging its changes over the current file ([saveOver]). */
 object CommonWordsManager {
@@ -58,4 +59,6 @@ object CommonWordsManager {
         target.parentFile?.mkdirs()
         replaceFile(target, File(target.path + ".new")) { it.writeText(words.format()) }
     }
+
+    fun export(words: CommonWords, to: OutputStream) = to.write(words.format().toByteArray())
 }

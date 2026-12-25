@@ -116,6 +116,16 @@ class SettingsSearchFragment : Fragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        query = savedInstanceState?.getString(QUERY).orEmpty()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(QUERY, query)
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val (fieldLayout, field) = ctx.materialTextInput { hint = getString(R.string.search_settings_hint) }
@@ -231,6 +241,8 @@ class SettingsSearchFragment : Fragment() {
     }
 
     companion object {
+        private const val QUERY = "query"
+
         /** A choice, a command, an input method not in [added] (unsaid while unknown), the other name it was found by. */
         fun notes(context: Context, found: SettingsSearch.Found<SettingsIndex.Target>, added: Set<String>?): List<String> {
             val entry = found.entry

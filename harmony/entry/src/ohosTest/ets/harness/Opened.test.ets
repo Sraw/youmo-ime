@@ -1,9 +1,10 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
-import { THEMES_PAGE } from '../../../main/ets/common/InputMethods';
-import { NOT_ONE, openedUri, pageFor, pathOf, linked, VIEW_DATA } from '../../../main/ets/common/OpenedFiles';
+import { CLIPBOARD_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../../../main/ets/common/InputMethods';
+import { NOT_ONE, openedUri, pageFor, pathOf, linked, SCHEMES_PAGE, VIEW_DATA } from '../../../main/ets/common/OpenedFiles';
 import { kindOf } from '../../../main/ets/common/OpenedKind';
+import { takesPlace } from '../../../main/ets/common/QuickPhrases';
 import { afterCase, harnessCase } from './Strict';
 
 // the page a file of [name] and [text] is asked about on
@@ -52,6 +53,13 @@ export default function openedHarnessTest() {
       afterCase(() => fileIo.unlinkSync(path));
       afterCase(() => fileIo.closeSync(file));
       expect([path, `/proc/self/fd/${file.fd}`, `${dir}/gone.theme`].map(linked).join()).assertEqual('false,true,false');
+    }));
+
+    // @Uat("ST-653")
+    it('aPageHalfTypedStaysUnderTheOneOpened', 0, async () => harnessCase('OpenedHarness/aPageHalfTypedStaysUnderTheOneOpened', () => {
+      const typed = [CLIPBOARD_PAGE, PHRASES_PAGE, SCHEMES_PAGE].map((page: string) => takesPlace(page, true, true));
+      const plain = [CLIPBOARD_PAGE, PHRASES_PAGE, SCHEMES_PAGE].map((page: string) => takesPlace(page, false, true));
+      expect(`${typed} ${plain}`).assertEqual('false,false,false true,true,true');
     }));
 
     // @Uat("WD-49")

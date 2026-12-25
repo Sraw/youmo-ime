@@ -293,7 +293,8 @@ export class ChosenLayouts {
   }
 
   // the one drawn for [board] (shownBoard's), [slot]'s input method typed with; '' for one that takes none
-  drawn(board: string, slot: string): LayoutEntry | undefined {
+  // [im] is it: a 码表 is drawn on a layout only with every key of its own
+  drawn(board: string, slot: string, im: string = ''): LayoutEntry | undefined {
     if (board === 'Number') {
       return this.number;
     }
@@ -301,7 +302,7 @@ export class ChosenLayouts {
       return this.symbols;
     }
     const letters = slot === 'english' ? this.english : slot === 'shuangpin' ? this.shuangpin : slot === 'pinyin' ? this.pinyin :
-      slot === TABLE ? this.table : undefined;
+      slot === TABLE && (im === '' || this.table?.layout?.tables.includes(im)) ? this.table : undefined;
     const family = board === 'Text' ? 'letters' : board === 'Luan17' ? 'luan17' : board === 'ZhuyinFull' ? 'zhuyin' : board === 'ZhuyinNine' ? 'zhuyin-nine' :
       board.endsWith('Nine') ? 'nine' : /^(Pinyin|Shuangpin)1[48]$/.test(board) ? 'grouped' : '';
     return family !== '' && letters?.layout?.family === family ? letters : undefined;

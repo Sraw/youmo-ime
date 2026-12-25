@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -23,6 +24,11 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupInfo
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.data.pinyin.CommonWordsManager
+import org.fcitx.fcitx5.android.data.voice.VoiceWritingManager
+import org.fcitx.fcitx5.android.engine.phrase.CommonWords
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
@@ -182,6 +188,94 @@ class PageLeftWithTypingTest {
         } finally {
             toKeys()
             CustomPhraseManager.save(emptyList())
+        }
+    }
+
+    private fun texts() = fields().map { it.text.toString() }
+
+    private fun row(text: String) {
+        fun row() = KeyboardHarness.all(st.activity.window.decorView).firstOrNull { it.isShown && it is TextView && text in it.text }
+        until(text, step = st::idle) { row() != null }
+        generateSequence(row()) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+        st.idle()
+    }
+
+    // [typed] into the dialog's last field: the page is not left unasked, and made again asks the same
+    private fun typingIsKept(name: String, route: SettingsRoute, typed: String, open: () -> Unit) {
+        st.open(route)
+        open()
+        val was = texts()
+        fields().last().setText(typed)
+        val page = st.page.javaClass
+        toKeys()
+        latest().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        st.idle()
+        assertEquals("$name: asked first", page, st.page.javaClass)
+        st.recreate()
+        until("$name: asked again", step = st::idle) { latest().isShowing && fields().size == was.size }
+        assertEquals(name, was.dropLast(1) + typed, texts())
+        val again = latest()
+        toKeys()
+        latest().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        st.idle()
+        assertFalse("$name: left with its page", again.isShowing)
+    }
+
+    @Test
+    @Uat("ST-653")
+    fun whatIsTypedInTheWordPagesIsKeptAndAskedAbout() {
+        st.api.userWords += UserWord("公园", "gong'yuan", UserWord.Kind.ADDED)
+        CommonWordsManager.write(CommonWords.of(listOf(CommonWords.Word("你好", checkNotNull(CommonWords.syllables("你好", "ni hao")), listOf("您好")))))
+        VoiceWritingManager.write(listOf(VoiceWriting.Rule("微信", "WeChat")))
+        fun add() {
+            val fab = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<FloatingActionButton>().single()
+            until("the add button", step = st::idle) { fab.isShown && fab.hasOnClickListeners() }
+            fab.performClick()
+            st.idle()
+        }
+        val words = SettingsRoute.UserWordList(UserWord.Kind.ADDED.name)
+        try {
+            typingIsKept("a word edited", words, "gong yuan r") {
+                row("公园")
+                latest().listView.performItemClick(null, 0, 0)
+                st.idle()
+            }
+            typingIsKept("a word added", words, "bei jing", ::add)
+            typingIsKept("an English word", SettingsRoute.UserWordList("", english = true), "youmo", ::add)
+            typingIsKept("a common word", SettingsRoute.CommonWords, "您好\n你们好") { row("你好") }
+            typingIsKept("how voice writes a word", SettingsRoute.VoiceWriting, "Weixin") {
+                fun pen() = KeyboardHarness.all(st.activity.window.decorView).firstOrNull { it.isShown && it is ImageButton && "微信" in "${it.contentDescription}" }
+                until("微信", step = st::idle) { pen() != null }
+                pen()!!.performClick()
+                st.idle()
+            }
+            typingIsKept("a nine key's letters", SettingsRoute.T9Letters, "abcd") {
+                st.idle()
+                KeyboardHarness.all(st.activity.window.decorView).first { it.isShown && it.hasOnClickListeners() && "abc" in "${it.contentDescription}".lowercase() }.performClick()
+                st.idle()
+            }
+        } finally {
+            CommonWordsManager.write(CommonWords.EMPTY)
+            VoiceWritingManager.write(emptyList())
+        }
+    }
+
+    // turned with a word looked for, the list was whole again under a box still holding the word, or the search empty
+    @Test
+    fun aSearchOutlivesThePageMadeAgain() {
+        fun box() = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<EditText>().single()
+        st.api.userWords += listOf(UserWord("公园", "gong'yuan", UserWord.Kind.ADDED), UserWord("北京", "bei'jing", UserWord.Kind.ADDED))
+        for ((route, looked, other) in listOf(
+            Triple(SettingsRoute.UserWordList(UserWord.Kind.ADDED.name), "公园", "北京"),
+            Triple(SettingsRoute.Search, st.s(R.string.key_drawing), null),
+        )) {
+            st.open(route)
+            box().setText(looked)
+            fun found() = KeyboardHarness.all(st.activity.window.decorView).any { it.isShown && it is TextView && it !is EditText && looked in it.text }
+            until("$route found", step = st::idle) { found() && st.texts().none { it == other } }
+            st.recreate()
+            assertEquals("$route", looked, box().text.toString())
+            until("$route found again", step = st::idle) { found() && st.texts().none { it == other } }
         }
     }
 }

@@ -20,7 +20,7 @@ export const CLIPBOARD_UNREAD = 'ClipboardUnread';
 
 const OWN: Record<string, string> = {
   'KeyboardBusy': '键盘还在用学到的词，没等到它放手：什么都没有动。在任意输入框点出键盘再收起，马上回来再试；还不行就重启手机',
-  'MailWaits': '还有加的词、导入或清空没做完：先随便打开一次键盘，再回来。什么都没有动',
+  'MailWaits': '还有加的词、导入、清空或学习备份的恢复、退回没做完：先随便打开一次键盘，再回来。什么都没有动',
   'SettingsUnread': '没能读出设置：什么都没有动。稍后再试',
   'ClipboardUnread': '上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在设置的「剪贴板」里全部清空（收藏也会删掉），再恢复'
 };
@@ -114,6 +114,7 @@ function said(message: string, texts: Record<string, string>, other: string): st
 export function failedText(message: string): string {
   return said(message, {
     'NotABackup': '这个文件不是本应用的备份。安卓 0.7.1 或更早的 .zip 备份这里读不了：先在安卓上用 0.7.2 恢复它、重新备份，再在这里恢复新的 .youmobackup',
+    'Learning': '这不是整份备份，是学到的词的备份或者词库。到「用户词库」里点「导入词库」选它',
     'NewerFormat': '这个备份来自更新的版本，请先升级应用',
     'Corrupt': '备份不完整：什么都没有恢复',
     'BadPath': '备份不完整：什么都没有恢复',
@@ -162,6 +163,14 @@ const ANDROIDS: Record<string, string> = {
   'key_settings': '按键设置按钮', 'space:Enumerate': '长按空格轮换输入法', 'space:ToggleActivate': '长按空格在两个输入法之间切换',
   'space:ShowPicker': '长按空格选输入法'
 };
+
+// [dropped] of a restore's imported words let go for the keyboard's memory; undefined: they could not be
+export function tooManyText(dropped: number | undefined): string {
+  if (dropped === undefined) {
+    return '导入的词超过键盘放得下的，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批';
+  }
+  return dropped > 0 ? `导入的词超过键盘放得下的，有 ${dropped} 个没有恢复` : '';
+}
 
 // from: the backup's platform; '' for nothing undone
 export function undoneText(u: RestoredUndone, from: string): string {

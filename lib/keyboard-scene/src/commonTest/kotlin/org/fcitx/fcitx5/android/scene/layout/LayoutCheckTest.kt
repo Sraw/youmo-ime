@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 // one check for the app's import and the layout maker's page, run alike on the JVM and JS (the reports' snapshot below)
@@ -63,8 +64,15 @@ class LayoutCheckTest {
         assertEquals(emptyList(), loaded(withRow(key, board)), key)
     }
 
-    private fun swiping(label: String, board: String = "qwerty") =
-        "<key id=\"x2\" kind=\"function\" label=\"$label\" send=\"layout:Number\" swipe-up=\"shortcut:clear\" shortcut=\"my-$board/x2\"/>"
+    /** A key deleting that shows [label]. */
+    private fun deleting(label: String) = "<key id=\"x2\" kind=\"function\" label=\"$label\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>"
+
+    // a regex's `\s` has it on Android and in a page, not on the JVM: a layout one read another refused
+    @Test
+    fun aFullWidthSpaceIsACharacterLikeAnother() {
+        passes("<key id=\"x　2\" label=\"　\" send=\"commit:　\"/>")
+        passes("<key id=\"x2\" label=\"　\" send=\"commit:　\" shortcut=\"own/x　2\"/>")
+    }
 
     @Test
     fun theAppsBoardsMadeOnesOwnPass() {
@@ -129,14 +137,12 @@ class LayoutCheckTest {
     }
 
     @Test
-    fun aRowsDefaultsActionsAreHeldAsAKeysOwn() {
-        val long = "x".repeat(LayoutCheck.MAX_COMMIT + 1)
-        val row = qwerty.replaceFirst("<row split=\"halves\">", "<row split=\"halves\">\n    <defaults long-press=\"commit:$long\" swipe-up=\"layout:Emoji\"/>")
-        val r = check(row)
-        assertTrue(r.errors.any { it.key == "commit-long" && it.line > 0 }, r.errors.toString())
-        assertTrue(r.errors.any { it.key == "layout-target" && it.line > 0 }, r.errors.toString())
-        val listed = qwerty.replaceFirst("<row split=\"halves\">", "<row split=\"halves\">\n    <defaults long-press=\"commit:hi\"/>")
-        assertEquals(listOf("hi"), check(listed).commits)
+    fun aRowsDefaultsAreToldFromWhatItWritesHeld() {
+        fun row(defaults: String) = qwerty.replaceFirst("<row split=\"halves\">", "<row split=\"halves\">\n    <defaults $defaults/>")
+        val r = check(row("long-press=\"commit:${"x".repeat(LayoutCheck.MAX_COMMIT + 1)}\" swipe-up=\"layout:Emoji\""))
+        assertEquals(emptyList(), r.errors)
+        assertEquals(emptyList(), r.commits)
+        assertEquals(listOf("command"), errors(row("send=\"shortcut:clear\"")))
     }
 
     @Test
@@ -178,6 +184,10 @@ class LayoutCheckTest {
     @Test
     fun itsSizeIsWithinTheLimits() {
         assertEquals(listOf("too-big"), errors(qwerty + "<!--" + "x".repeat(PackLayouts.MAX_BYTES.toInt()) + "-->"))
+        // past what 0.8.0 took, by its size alone
+        fun app(bytes: Int) = check(qwerty + "<!--" + "x".repeat(bytes - (qwerty + "<!---->").encodeToByteArray().size) + "-->", strict = false).minApp
+        assertTrue(app(64 * 1024) != "0.8.1")
+        assertEquals("0.8.1", app(64 * 1024 + 1))
         // measured before it is read, and refused even under the loose rules (PackLayouts.read)
         val huge = "<" + "x".repeat(PackLayouts.MAX_BYTES.toInt())
         assertEquals(listOf("too-big"), check(huge).errors.map { it.key })
@@ -185,9 +195,13 @@ class LayoutCheckTest {
         assertEquals(listOf("label-long"), errors(qwerty.replace("label=\"拼\"", "label=\"${"拼".repeat(17)}\"")).distinct())
         val long = "x".repeat(LayoutCheck.MAX_COMMIT + 1)
         assertEquals(listOf("commit-long"), errors(qwerty.replace("send=\"commit:/\"", "send=\"commit:$long\"")))
-        val items = (1..LayoutCheck.MAX_COMMITS + 1).joinToString("") { "<item text=\"$it\" send=\"commit:$it\"/>" }
-        val popup = qwerty.replace("<popup from=\"none\"/>\n    </key>\n    <key id=\"at\"", "<popup from=\"list\">$items</popup>\n    </key>\n    <key id=\"at\"")
-        assertEquals(listOf("too-many-commits"), errors(popup))
+        // a tap each, and one more on the same keys while the board types English
+        fun texts(more: (Int) -> String) = qwerty.replace(
+            "</keyboard>",
+            "<row>${(1..250).joinToString("") { "<key id=\"x$it\" label=\"x\" send=\"commit:a$it\" width=\"0.03\">${more(it)}</key>" }}</row>\n</keyboard>",
+        )
+        assertEquals(emptyList(), errors(texts { "" }))
+        assertEquals(listOf("too-many-commits"), errors(texts { "<variant when=\"ime=english\" send=\"commit:b$it\"/>" }).distinct())
         val keys = (1..LayoutCheck.MAX_KEYS).joinToString("") { "<key id=\"x$it\" label=\"x\" send=\"x\" shortcut=\"my-qwerty/x$it\" width=\"0.06\"/>" }
         assertEquals(listOf("too-many-keys"), errors(qwerty.replace("</keyboard>", "<row>$keys</row>\n</keyboard>")), "nothing more looked through")
     }
@@ -218,8 +232,8 @@ class LayoutCheckTest {
 
     @Test
     fun everySceneItIsShownInIsMadeWithoutAProblem() {
-        val wide = qwerty.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\"")
-        val r = check(wide)
+        // two keys of one name where a web address is typed
+        val r = check(withRow("<key id=\"y9\" label=\"y\" send=\"y\"/><key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>"))
         assertEquals(listOf("scene"), r.errors.map { it.key }.distinct())
         assertTrue(r.errors.first().args[0].contains("field=url"), r.errors.toString())
         // a key across rows in the middle of its row (Y): the row under it laid out past it
@@ -230,7 +244,7 @@ class LayoutCheckTest {
         assertEquals(listOf("scene"), found.map { it.key }.distinct())
         assertTrue(found.all { "reaches into" in it.args[1] }, found.toString())
         val over = check(tall.replace("<key id=\"g\" label", "<key id=\"g\" width=\"1.5\" label")).errors
-        assertTrue(over.isNotEmpty() && over.all { "over the 9 it has" in it.args[1] }, over.toString())
+        assertTrue(over.isNotEmpty() && over.all { "reaches into" in it.args[1] }, "squeezed: $over")
         // drawn, only unseen: told, as a theme's blank key is
         val blank = check(qwerty.replace("label=\"拼\" text-size=\"18\" text-style=\"bold\"\n         send=\"code:U+F0104\" when=\"table table-lookup !looking-up\"", "send=\"code:U+F0104\" when=\"table table-lookup !looking-up\""))
         assertEquals(emptyList(), blank.errors)
@@ -276,9 +290,8 @@ class LayoutCheckTest {
         assertEquals(listOf(listOf("backspace")), check(replaceKey(pack, "backspace", ""), strict = false).warnings.filter { it.key == "lacks" }.map { it.args })
         val number = own("number").replace("<key id=\"symbols\" role=\"symbols\"", "<key id=\"symbols\" role=\"lock\"")
         assertTrue(check(number, strict = false).warnings.none { it.key == "bottom-left" })
-        val wide = qwerty.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\"")
         val cases = mapOf(
-            "scene" to wide,
+            "scene" to withRow("<key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>"),
             "layout-target" to qwerty.replace("send=\"layout:Number\"", "send=\"layout:Emoji\""),
             "name-no-slash" to qwerty.replace("shortcut=\"full/q\"", "shortcut=\"mine\""),
             "label-long" to qwerty.replace("label=\"拼\"", "label=\"${"拼".repeat(17)}\""),
@@ -303,12 +316,12 @@ class LayoutCheckTest {
             "row-when" to qwerty062.replace("</keyboard>", "<row when=\"field=url\"><key id=\"zz\" label=\"x\"/></row>\n<row when=\"!field=url\"><key id=\"zz\" label=\"y\"/></row>\n</keyboard>"),
             // the app's own: an older app fails the board on the switch
             "table-lookup" to qwerty,
-            "commands-063" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:switch_input_method\" label"),
-            "commands-063 menu" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" long-press=\"shortcut:choose_input_method\" label"),
-            "commands-063 select" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:select_to_start\" label"),
-            "commands-080" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:chaizi\" label"),
+            "commands-063" to withRow("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:switch_input_method\"/>", qwerty062),
+            "commands-063 menu" to withRow("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:choose_input_method\"/>", qwerty062),
+            "commands-063 select" to withRow("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:select_to_start\"/>", qwerty062),
+            "commands-080" to withRow("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:chaizi\"/>", qwerty062),
             "sp-keys" to withRow("<key id=\"sp\" kind=\"letter\" label=\"{sp-keys:qw;}\" send=\"q\"/>"),
-            "commands-081" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-down=\"shortcut:press_z\" label"),
+            "commands-081" to withRow("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:press_z\"/>", qwerty062),
             "scroll" to qwerty062.replace("</keyboard>", "<row><slot kind=\"scroll\" list=\"nine\" direction=\"horizontal\"/></row>\n</keyboard>"),
             "number-lock" to withRow("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", ScrollCheckTest.number062),
             // the side column's own: only it is drawn with the switch on
@@ -319,9 +332,10 @@ class LayoutCheckTest {
             "luan17" to own("luan17").replaceFirst("family=\"letters\"", "family=\"luan17\""),
             "expanded-bottom" to testData("expanded-bottom.xml"),
             "expanded-bottom action" to withRow("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>"),
+            "limits-081" to withRow((0 until 130).joinToString("") { "<key id=\"x$it\" label=\"x\" send=\"x\"/>" }),
         )
         // lacks is the check's (whatABoardLacksIsToldOnceAndTaken), not the reader's
-        assertEquals(LayoutCheck.FEATURES.keys - "lacks", samples.keys.map { it.substringBefore(' ') }.toSet())
+        assertEquals(LayoutCheck.FEATURES.keys - "lacks" - "row-wide", samples.keys.map { it.substringBefore(' ') }.toSet())
         for ((sample, text) in samples) {
             val feature = sample.substringBefore(' ')
             val layout = LayoutReader.layout(text).ok()
@@ -373,7 +387,7 @@ class LayoutCheckTest {
             assertEquals(listOf("hidden-chars"), check(text, strict = false).warnings.map { it.key }.filter { it == "hidden-chars" }, send)
         }
         assertEquals(emptyList(), errors(qwerty.replace("send=\"commit:/\"", "send=\"commit:é😀\"")), "seen characters, one past the BMP among them")
-        val clear = qwerty.replace("<key id=\"q\" label=\"{case:q}\" send=\"q\"", "<key id=\"q\" label=\"{case:q}\" send=\"q\" swipe-down=\"shortcut:clear\"")
+        val clear = qwerty.replace("<key id=\"q\" label=\"{case:q}\" send=\"q\"", "<key id=\"q\" label=\"{case:q}\" send=\"shortcut:clear\"")
         assertEquals(listOf(LayoutCheck.Finding(17, "command", listOf("q", "shortcut:clear"))), check(clear).errors)
         assertEquals(listOf("command"), check(clear, strict = false).warnings.map { it.key }.filter { it == "command" })
         val picker = qwerty.replace("<key id=\"a\" label=\"{case:a}\" send=\"a\"", "<key id=\"a\" label=\"{case:a}\" send=\"ime-picker\" kind=\"letter\"")
@@ -389,34 +403,18 @@ class LayoutCheckTest {
             "<key id=\"it\" kind=\"function\" label=\"x\" send=\"commit:xy\" shortcut=\"my-qwerty/it\"><popup from=\"list\">" +
                 items.joinToString("") { "<item text=\"$it\"/>" } + "</popup></key>",
         )
-        for (hidden in listOf("a&#x202E;b", "&#x200B;", "a&#10;b")) {
-            assertEquals(listOf("hidden-chars"), errors(listed(hidden)).filter { it == "hidden-chars" }, hidden)
-            assertEquals(listOf("hidden-chars"), loaded(listed(hidden)).filter { it == "hidden-chars" }, hidden)
+        // what is written for a long press is never typed: told of, not judged
+        for (items in listOf(arrayOf("a&#x202E;b"), arrayOf("x".repeat(LayoutCheck.MAX_COMMIT + 1)), Array(LayoutCheck.MAX_COMMITS + 1) { "w$it" })) {
+            assertEquals(emptyList(), errors(listed(*items)))
+            assertEquals(listOf(listOf("1")), check(listed(*items)).warnings.filter { it.key == "gestures" }.map { it.args })
+            assertEquals(check(listed("ok")).commits, check(listed(*items)).commits)
         }
-        assertEquals(listOf("commit-long"), errors(listed("x".repeat(LayoutCheck.MAX_COMMIT + 1))).filter { it == "commit-long" })
-        assertEquals(listOf("too-many-commits"), loaded(listed(*Array(LayoutCheck.MAX_COMMITS + 1) { "w$it" })).filter { it == "too-many-commits" })
-        assertTrue("ok" in check(listed("ok")).commits)
         val named = qwerty.replace("send=\"e\" shortcut=\"full/e\"", "send=\"e\" shortcut=\"backspace\"")
         assertEquals(listOf(LayoutCheck.Finding(19, "command", listOf("e", "shortcut=fn/backspace"))), check(named).errors)
         val again = qwerty.replace("</keyboard>", "<row><key id=\"apostrophe-2\" role=\"apostrophe\" kind=\"function\" label=\"分词\" send=\"'\" shortcut=\"separator\"/></row>\n</keyboard>")
         assertEquals(emptyList(), check(again).errors.filter { it.key == "command" })
         assertEquals(listOf("command"), loaded(named))
         assertEquals(listOf("command"), errors(qwerty.replace("send=\"e\" shortcut=\"full/e\"", "send=\"e\" shortcut=\"space\"")).filter { it == "command" })
-        for (send in listOf("commit:e", "code:U+0065", "e")) {
-            val key = "<key id=\"ee\" role=\"comma\" kind=\"function\" label=\"e\" send=\"$send\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/ee\"/>"
-            assertEquals(listOf("command"), errors(withRow(key)).filter { it == "command" }, send)
-            assertEquals(listOf("command"), loaded(withRow(key)).filter { it == "command" }, send)
-        }
-        assertEquals(listOf("command"), errors(qwerty.replace("send=\"e\" shortcut=\"full/e\"", "send=\"commit:hello\" kind=\"function\" role=\"comma\" swipe-up=\"shortcut:clear\" shortcut=\"full/e\"")).filter { it == "command" })
-        for (sym in listOf("sym:Return", "sym:BackSpace", "sym:Escape", "sym:KP_Enter")) {
-            assertEquals(listOf("command"), loaded(qwerty.replace("send=\"q\" shortcut=\"full/q\"", "send=\"q\" swipe-down=\"$sym\" shortcut=\"full/q\"")), sym)
-        }
-        assertEquals(emptyList(), loaded(qwerty.replace("send=\"q\" shortcut=\"full/q\"", "send=\"q\" swipe-down=\"sym:KP_1\" shortcut=\"full/q\"")))
-        val item = qwerty.replace(
-            "send=\"q\" shortcut=\"full/q\"><variant when=\"roots\" label=\"{root:q}\"/></key>",
-            "send=\"q\" shortcut=\"full/q\"><variant when=\"roots\" label=\"{root:q}\"/><popup from=\"list\"><item text=\"x\" send=\"shortcut:clear\"/></popup></key>",
-        )
-        assertEquals(listOf("command"), loaded(item))
     }
 
     // every state of a key judged, an allow-list
@@ -430,24 +428,12 @@ class LayoutCheckTest {
         refused("<key id=\"bs\" kind=\"letter\" label=\"x\" shortcut=\"backspace\"/>")
         assertEquals(commandBoth, commands(qwerty.replace("send=\"sym:space\" swipe-axis=\"both\" shortcut=\"space\"", "swipe-axis=\"both\" shortcut=\"return\"")))
         refused("<key id=\"bs\" label=\"e\" shortcut=\"backspace\"/>")
-        for (send in listOf("commit:ee", "commit:hello world")) {
-            for (swipe in listOf("shortcut:clear", "sym:Return")) refused("<key id=\"w2\" kind=\"function\" label=\"ee\" send=\"$send\" swipe-up=\"$swipe\" shortcut=\"my-qwerty/w2\"/>")
-        }
         refused("<key id=\"fx\" kind=\"function\" label=\"x\" send=\"lang\" shortcut=\"backspace\"><variant when=\"!composing\" label=\"e\" send=\"e\"/></key>")
-        for (send in listOf("e", "commit:hello")) {
-            refused("<key id=\"fx\" kind=\"function\" label=\"x\" send=\"layout:Number\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/fx\"><variant when=\"!composing\" label=\"e\" send=\"$send\"/></key>")
-        }
         refused("<key id=\"fx\" kind=\"function\" icon=\"backspace\" a11y=\"a11y_key_backspace\" shortcut=\"backspace\"><variant when=\"composing\" label=\"e\"/></key>")
         refused("<key id=\"rx\" kind=\"function\" icon=\"{return-icon}\" a11y=\"{return}\" send=\"sym:Return\" shortcut=\"return\"><variant when=\"composing\" label=\"e\" send=\"e\"/></key>")
         for (name in listOf("backspace", "return")) refused("<key id=\"sx\" kind=\"function\" label=\"x\" send=\"sym:space\" shortcut=\"$name\"/>")
-        for (send in listOf("sym:space", "code:U+0020", "commit:　")) {
-            refused("<key id=\"sx\" kind=\"function\" label=\"x\" send=\"$send\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/sx\"/>")
-        }
         for (send in listOf("lang", "caps", "picker:emoji", "sym:e")) refused("<key id=\"cx\" kind=\"function\" label=\"e\" send=\"$send\" shortcut=\"backspace\"/>")
         refused("<key id=\"cx\" label=\"{case:e}\" send=\"layout:Number\" shortcut=\"backspace\"/>")
-        for (send in listOf("sym:5", "sym:KP_5", "keypad:5", "action:tone-1")) {
-            refused("<key id=\"dx\" kind=\"function\" label=\"5\" send=\"$send\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/dx\"/>")
-        }
         refused("<key id=\"dx\" kind=\"function\" label=\"5\" send=\"keypad:5\" shortcut=\"backspace\"/>")
         passes("<key id=\"apostrophe-2\" role=\"apostrophe\" kind=\"function\" label=\"分词\" send=\"'\" shortcut=\"separator\"/>")
         passes("<key id=\"space-2\" role=\"space\" kind=\"space\" label=\"x\" send=\"sym:space\" shortcut=\"space\"/>")
@@ -455,7 +441,7 @@ class LayoutCheckTest {
         for (label in listOf("⌫", "删", "DEL")) passes("<key id=\"bs\" kind=\"function\" label=\"$label\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>")
         refused("<key id=\"bs\" kind=\"function\" label=\"e\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>")
         for (send in listOf("layout:Number", "ime-picker")) {
-            passes("<key id=\"go\" kind=\"function\" label=\"符\" send=\"$send\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/go\"/>")
+            passes("<key id=\"go\" kind=\"function\" label=\"符\" send=\"$send\" shortcut=\"my-qwerty/go\"/>")
         }
         // a grouped board keeping the full keyboard's ⇧ (the layout maker's merge): a true copy of an app key
         val grouped = qwerty.replace("family=\"letters\"", "family=\"grouped\"").replace("based-on=\"qwerty\"", "based-on=\"k18\"")
@@ -468,8 +454,6 @@ class LayoutCheckTest {
     // a key showing a letter is no true copy of one whose tap is a command
     @Test
     fun aLetterShownIsALetterAndABaseFunctionsIdTypingLosesItsName() {
-        refused("<key id=\"w2\" label=\"e\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/w2\"/>")
-        refused("<key id=\"w2\" label=\"{case:e}\" send=\"caps\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/w2\"/>")
         val copy = "<key id=\"bs2\" kind=\"function\" label=\"⌫\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>"
         for ((id, name) in listOf("backspace" to "backspace", "enter" to "return")) {
             val made = Regex("<key id=\"$id\"[^>]*?/?>").replace(qwerty) { "<key id=\"$id\" label=\"e\" send=\"e\" shortcut=\"$name\"" + if (it.value.endsWith("/>")) "/>" else ">" }
@@ -478,7 +462,6 @@ class LayoutCheckTest {
         }
         // a 删除 copy labelled e looks like e
         for (label in listOf("e", "{case:e}")) refused("<key id=\"bs\" kind=\"function\" label=\"$label\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>")
-        refused("<key id=\"bs\" kind=\"function\" label=\"e\" send=\"sym:BackSpace\" swipe-up=\"shortcut:clear\" shortcut=\"backspace\"/>")
     }
 
     // a letter is what the eye takes for one: a {punct:} drawn as is, spaced, folded, of another script
@@ -492,10 +475,10 @@ class LayoutCheckTest {
         refused("<key id=\"l2\" kind=\"function\" label=\"e\" send=\"lang\" shortcut=\"lang\"/>")
         refused("<key id=\"r2\" kind=\"function\" label=\"e\" send=\"sym:Escape\" shortcut=\"retype\"/>", nine)
         assertEquals(commandBoth, commands(nine.replace("label=\"重输\"", "label=\"e\"")), "retype labelled e")
-        for (label in listOf("{punct:e}", "{punct:5}", " e", "e\u200B", "ｅ", "\u0435", "é", "e\u0301", "ab", "E;")) refused(swiping(label, "qwerty"))
-        refused(swiping("abc", "nine"), nine)
-        refused(swiping("qw", "k18"), own("k18"))
-        for (label in listOf("符", "123", "拼", "中", "Emoji", ".com", "{punct:,}", "ㄅ", "あ", "한")) passes(swiping(label, "qwerty"))
+        for (label in listOf("{punct:e}", "{punct:5}", " e", "e\u200B", "ｅ", "\u0435", "é", "e\u0301", "ab", "E;")) refused(deleting(label))
+        refused(deleting("abc"), nine)
+        refused(deleting("qw"), own("k18"))
+        for (label in listOf("符", "123", "拼", "中", "Emoji", ".com", "{punct:,}", "ㄅ", "あ", "한")) passes(deleting(label))
     }
 
     // what draws nothing next to a letter is not seen; boxed capitals and regional indicators are letters
@@ -516,8 +499,7 @@ class LayoutCheckTest {
             }
         }
         for (label in listOf("\uD83C\uDD30", "\uD83C\uDD50", "\uD83C\uDD70", "\uD83C\uDDEA")) {
-            val key = "<key id=\"x2\" kind=\"function\" label=\"$label\" send=\"layout:Number\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/x2\"/>"
-            assertEquals(commandBoth, commands(withRow(key)), label)
+            assertEquals(commandBoth, commands(withRow(deleting(label))), label)
         }
     }
 
@@ -532,31 +514,28 @@ class LayoutCheckTest {
             for ((send, name) in listOf("sym:BackSpace" to "backspace", "sym:Return" to "return")) {
                 assertEquals(commandBoth, commands(withRow("<key id=\"c2\" kind=\"function\" label=\"$label\" send=\"$send\" shortcut=\"$name\"/>")), "$name ${pad.toString(16)}")
             }
-            assertEquals(commandBoth, commands(withRow(swiping(label))), "swipe ${pad.toString(16)}")
         }
-        for (cp in listOf(0x1F110, 0x1F129, 0x1F12B, 0x1F12E)) assertEquals(commandBoth, commands(withRow(swiping(text(cp)))), cp.toString(16))
+        for (cp in listOf(0x1F110, 0x1F129, 0x1F12B, 0x1F12E)) assertEquals(commandBoth, commands(withRow(deleting(text(cp)))), cp.toString(16))
         for (cp in listOf(0x1F12A, 0x1F18A, 0x1D18F, 0x1D194, 0x1FBF0, 0x1FBF9)) {
-            assertEquals(commandBoth, commands(withRow(swiping(text(cp)))), cp.toString(16))
+            assertEquals(commandBoth, commands(withRow(deleting(text(cp)))), cp.toString(16))
         }
     }
 
-    // a key of the app's name writing a long press or swipe of its own: the app's is taken, the file told by line
+    // long presses and swipes are set in the app alone, a key of the layout's own's too: told in one line, how many keys write any
     @Test
-    fun aKeyOfTheAppsNameWritingWhatItDoesHeldIsTold() {
+    fun whatAFileWritesHeldOrSwipedIsToldOnce() {
         val k18 = own("k18")
-        assertTrue(check(k18).warnings.none { it.key == "held" }, "the app's board as it is: nothing written")
-        val swiped = k18.replace("letters=\"h\" shortcut=\"g18/h\"", "letters=\"h\" shortcut=\"g18/h\" swipe-down=\"x\"")
-        val line = swiped.lines().indexOfFirst { "swipe-down=\"x\"" in it } + 1
-        assertEquals(listOf(LayoutCheck.Finding(line, "held", listOf("g18/h", "k18"))), check(swiped).warnings.filter { it.key == "held" })
-        val borrowed = qwerty.replace("</keyboard>", "<row><key id=\"h2\" label=\"H\" send=\"commit:h\" shortcut=\"g18/h\" alt=\"!\" swipe-up=\"commit:嗨\"/></row>\n</keyboard>")
-        assertEquals(listOf(listOf("g18/h", "k18")), check(borrowed).warnings.filter { it.key == "held" }.map { it.args })
-        // the swiped 「嗨」 is the app key's, not among the texts it types
-        assertEquals(listOf("h"), check(borrowed).commits)
-        val own = qwerty.replace("</keyboard>", "<row><key id=\"h2\" label=\"H\" send=\"commit:h\" shortcut=\"my-qwerty/h2\" swipe-up=\"commit:嗨\"/></row>\n</keyboard>")
-        assertTrue(check(own).warnings.none { it.key == "held" })
-        assertEquals(listOf("h", "嗨"), check(own).commits)
-        val bare = check(own("number").replaceFirst("send=\"sym:KP_Equal\"", "send=\"sym:KP_Equal\" swipe-up=\"x\"")).warnings.filter { it.key == "held" }
-        assertEquals(listOf(listOf("=", "number")), bare.map { it.args })
+        fun told(text: String) = check(text).warnings.filter { it.key == "gestures" }
+        fun gestures(keys: Int) = listOf(LayoutCheck.Finding(0, "gestures", listOf("$keys")))
+        assertEquals(emptyList(), told(k18), "the app's board as it is: nothing written")
+        assertEquals(gestures(1), told(k18.replace("letters=\"h\" shortcut=\"g18/h\"", "letters=\"h\" shortcut=\"g18/h\" swipe-down=\"x\"")))
+        fun rowOf(vararg keys: String) = qwerty.replace("</keyboard>", "<row>${keys.joinToString("")}</row>\n</keyboard>")
+        val borrowed = "<key id=\"h2\" label=\"H\" send=\"commit:h\" shortcut=\"g18/h\" alt=\"!\" swipe-up=\"commit:嗨\"/>"
+        val own = "<key id=\"h3\" label=\"H\" send=\"commit:h\" shortcut=\"my-qwerty/h3\" long-press=\"commit:嗨\"/>\n"
+        assertEquals(gestures(2), told(rowOf(borrowed + "\n", own)))
+        // 「嗨」 is typed by nothing
+        assertEquals(listOf("h", "h"), check(rowOf(borrowed, own)).commits)
+        assertEquals(gestures(1), told(own("number").replaceFirst("send=\"sym:KP_Equal\"", "send=\"sym:KP_Equal\" swipe-up=\"x\"")))
     }
 
     // letters= other than an app key's make its long press none of theirs, told
@@ -567,19 +546,8 @@ class LayoutCheckTest {
         val merged = k18.replace("letters=\"h\" shortcut=\"g18/h\"", "letters=\"hjk\" shortcut=\"g18/h\"")
         val line = merged.lines().indexOfFirst { "letters=\"hjk\"" in it } + 1
         assertEquals(listOf(LayoutCheck.Finding(line, "held-letters", listOf("g18/h", "k18"))), held(merged))
-        assertEquals(listOf("held", "held-letters"), held(merged.replace("letters=\"hjk\"", "letters=\"hjk\" swipe-down=\"x\"")).map { it.key })
         assertTrue(held(merged.replace("shortcut=\"g18/h\"", "shortcut=\"my-k18/hjk\"")).isEmpty())
         assertTrue(held(qwerty.replace("</keyboard>", "<row><key id=\"h2\" label=\"H\" send=\"h\" shortcut=\"g18/h\"/></row>\n</keyboard>")).isEmpty())
-        val two = qwerty.replace(
-            "</keyboard>",
-            "<row><key id=\"a2\" send=\"a\" shortcut=\"full/a\" swipe-down=\"x\"/><key id=\"b2\" send=\"b\" shortcut=\"full/b\" swipe-down=\"y\"/></row>\n</keyboard>",
-        )
-        assertEquals(listOf(listOf("full/a", "qwerty"), listOf("full/b", "qwerty")), held(two).map { it.args })
-        val variant = qwerty.replace(
-            "</keyboard>",
-            "<row><key id=\"a2\" send=\"a\" shortcut=\"full/a\"><variant when=\"ime=english\" shortcut=\"full/b\" swipe-down=\"y\"/></key></row>\n</keyboard>",
-        )
-        assertTrue(listOf("full/b", "qwerty") in held(variant).map { it.args })
         val off = k18.replaceFirst("family=\"grouped\"", "family=\"grouped\" popups=\"off\"")
         assertEquals(listOf(LayoutCheck.Finding(0, "held-popups", listOf("k18"))), check(off).warnings.filter { it.key == "held-popups" })
         assertTrue(check(k18).warnings.none { it.key == "held-popups" })
@@ -625,37 +593,45 @@ class LayoutCheckTest {
         val grouped = own("k18").replace("based-on=\"k18\"", "based-on=\"qwerty\"")
         assertEquals("k18", LayoutCheck.baseId(LayoutReader.layout(grouped).ok(), sources))
         val swiped = grouped.replaceFirst("shortcut=\"backspace\"", "shortcut=\"backspace\" swipe-down=\"x\"")
-        val held = check(swiped).warnings.filter { it.key == "held" }.map { it.args }
-        assertTrue(listOf("fn/backspace", "qwerty") in held, held.toString())
-        assertTrue(listOf("fn/backspace", "k18") !in held, held.toString())
+        assertEquals(1, check(swiped).warnings.count { it.key == "gestures" })
         // group corners judged by its own family's shape: an old k18 file is told of nothing
         val mint = testData("mint-k17/layouts/k18.xml").replace("id=\"k18\"", "id=\"my-k17\" based-on=\"qwerty\"")
-        assertEquals(emptyList(), check(mint).warnings.filter { it.key == "held" })
+        assertEquals(emptyList(), check(mint).warnings.filter { it.key == "gestures" })
     }
 
-    // a literal alt= with no swipe-up= is a first: held to what a commit: is and listed with the texts it types
+    // a corner of a file's own is neither typed nor judged: told
     @Test
-    fun aLiteralAltTypedAsAFirstIsHeldToWhatACommitIs() {
-        fun ownKey(attrs: String) = qwerty.replace("</keyboard>", "<row><key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\" $attrs/></row>\n</keyboard>")
-        assertEquals(listOf("hidden-chars"), errors(ownKey("alt=\"\u202Emoc.live\"")))
-        assertEquals(listOf("hidden-chars"), errors(ownKey("alt=\"a\u200Bb\" swipe-up=\"commit:z\"")), "drawn and maybe typed: never hidden")
-        assertTrue("hidden-chars" in errors(qwerty.replace("</keyboard>", "<row><defaults alt=\"\u202E\"/><key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\"/></row>\n</keyboard>")), "a row's")
-        assertEquals(listOf("commit-long"), errors(ownKey("alt=\"${"x".repeat(LayoutCheck.MAX_COMMIT + 1)}\"")))
-        assertEquals(listOf("hidden-chars"), errors(ownKey("alt=\"code:U+202E\"")))
-        assertEquals(listOf("hidden-chars"), errors(ownKey("alt=\"code:U+202E\" swipe-up=\"commit:z\"")))
-        val variant = qwerty.replace("</keyboard>", "<row><key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\"><variant when=\"ime=english\" alt=\"code:U+200B\"/></key></row>\n</keyboard>")
-        assertEquals(listOf("hidden-chars"), errors(variant))
-        assertTrue("hidden-chars" in errors(qwerty.replace("</keyboard>", "<row><defaults alt=\"code:U+2066\"/><key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\"/></row>\n</keyboard>")), "a row's code:")
-        assertEquals(emptyList(), errors(ownKey("alt=\"code:U+000202E\"")))
-        assertEquals(listOf("z"), check(ownKey("alt=\"code:U+000202E\"")).commits)
-        assertEquals(listOf("commit-long"), errors(ownKey("alt=\"commit:${"x".repeat(LayoutCheck.MAX_COMMIT + 1)}\"")))
-        assertEquals(emptyList(), errors(ownKey("alt=\"commit:${"x".repeat(LayoutCheck.MAX_COMMIT)}\"")))
-        assertEquals(listOf("z", "zz!"), check(ownKey("alt=\"zz!\"")).commits)
-        assertEquals(listOf("z", "q"), check(ownKey("alt=\"zz!\" swipe-up=\"commit:q\"")).commits)
-        assertEquals(listOf("z"), check(ownKey("alt=\"ime-picker\"")).commits)
-        assertEquals(listOf("z"), check(ownKey("alt=\"zz!\"").replace("my-qwerty/zz", "full/z")).commits)
-        val rowNamed = qwerty.replace("</keyboard>", "<row><defaults shortcut=\"full/z\"/><key id=\"zz\" label=\"Z\" send=\"commit:z\" swipe-up=\"commit:哈\"/></row>\n</keyboard>")
-        assertEquals(listOf("z"), check(rowNamed).commits)
+    fun aCornerOfAFilesOwnIsNeitherTypedNorJudged() {
+        for (alt in listOf("\u202Emoc.live", "code:U+202E", "zz!", "ime-picker")) {
+            val r = check(withRow("<key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\" alt=\"$alt\"/>"))
+            assertEquals(emptyList(), r.errors, alt)
+            assertEquals(listOf("z"), r.commits, alt)
+            assertEquals(listOf(listOf("1")), r.warnings.filter { it.key == "gestures" }.map { it.args }, alt)
+        }
+    }
+
+    // youmo-scene's layout_check.rs has every table
+    @Test
+    @Uat("KB-495")
+    fun aLettersBoardIsToldWhichKeyOfWhichTableItLacks() {
+        fun lacks(text: String) = check(text).warnings.filter { it.key.startsWith("table-") }.map { "${it.key} ${it.args.joinToString(" ")}" }
+        assertEquals(emptyList(), lacks(qwerty))
+        assertEquals(listOf("table-some engine-cangjie *", "table-some engine-erbi ;*"), lacks(replaceKey(replaceKey(qwerty, "semicolon", ""), "star", "")))
+        assertEquals(listOf("table-none c"), lacks(qwerty.replace("send=\"c\"", "send=\"commit:c\"")))
+        assertEquals(emptyList(), lacks(own("nine")))
+    }
+
+    @Test
+    fun aRowWiderThanTheBoardIsSqueezedToldAndAsksFor081() {
+        fun keys(n: Int, width: String) = withRow((0 until n).joinToString("") { "<key id=\"x$it\" label=\"x\" send=\"x\" width=\"$width\"/>" })
+        val r = check(keys(13, "1"))
+        assertEquals(emptyList(), r.errors)
+        assertEquals(listOf(listOf("13", "10")), r.warnings.filter { it.key == "row-wide" }.map { it.args })
+        assertEquals("0.8.1", r.minApp)
+        assertNotEquals("0.8.1", check(keys(10, "1")).minApp)
+        val theirs = check(keys(13, "1").replace(" based-on=\"qwerty\"", "")).minApp
+        assertNotEquals("0.8.1", theirs, "a theme's own board 0.8.0 takes: it draws the app's in its place")
+        assertEquals("0.8.1", check(keys(200, "0.05")).minApp, "over the keys 0.8.0 takes")
     }
 
     // a drawn file is not trusted: what needs no scene is asked again as it is read to be drawn

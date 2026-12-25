@@ -153,7 +153,7 @@ class LayoutLacksTest {
             Triple("a label too long", "label-long", { check(qwerty.replace("label=\"拼\"", "label=\"${"拼".repeat(17)}\"")) }),
             Triple("a text too long", "commit-long", { check(qwerty.replace("send=\"commit:/\"", "send=\"commit:${"x".repeat(LayoutCheck.MAX_COMMIT + 1)}\"")) }),
             Triple("31 groups, past the engine's block", "groups", { check(withRow(THIRTEEN_GROUPS, own("k18"))) }),
-            Triple("not laid out on a screen", "scene", { check(qwerty.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\"")) }),
+            Triple("not laid out on a screen", "scene", { check(withRow("<key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>")) }),
         )
         assertRows(rows, { it.first }) { (_, key, made) -> assertTrue(key in made().errors.map { it.key }, made().errors.toString()) }
     }

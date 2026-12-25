@@ -9,6 +9,7 @@ import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed,
 import { BaseShelf } from '../common/BaseShelf';
 import { saveCopy } from '../common/Files';
 import { OpenedFiles } from '../common/OpenedFiles';
+import { kindOf } from '../common/OpenedKind';
 import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
@@ -186,7 +187,7 @@ struct WordFilesPage {
         fileIo.closeSync(file);
       }
       if (found.outcome === 'refused') {
-        await this.ask('导入错误', refusedSaid(found), '确定');
+        await this.ask('导入错误', refusedSaid(found, kindOf(uris[0]) === 'backup'), '确定');
         return;
       }
       const backup = found.outcome === 'backup';
@@ -202,7 +203,7 @@ struct WordFilesPage {
         if (into !== 1) {
           return;
         }
-      } else if (!await this.ask(backup ? '从备份恢复' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
+      } else if (!await this.ask(backup ? '恢复学到的词' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
         return;
       }
       const ask: ImportAsk = { id: id, name: name, words: backup ? -1 : found.words };

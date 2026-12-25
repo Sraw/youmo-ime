@@ -371,7 +371,7 @@ final class ClipboardPanel: UIView {
                    tab("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room]
             // in the room's place, the buttons after it kept
             if clipShowsEnter(locked: Self.locked, returns: settings.returns) {
-                // long-press Return's 换行, whatever the field makes of it (iOS has one Return)
+                // long-press Return's 换行
                 all.append(button("换行", "clip-enter") { [weak self] in self?.host.newline() })
             }
             all.append(button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() })

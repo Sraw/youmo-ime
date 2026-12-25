@@ -10,7 +10,7 @@ use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::{Form, KeyId, default_marks, key_defaults};
 use youmo_scene::kt::{OMap, oget};
 use youmo_scene::layout::key_data::{self, Board, Held, Ignored, KeyDataResult, Mode};
-use youmo_scene::layout::model::{Fragment, Key, KeyAttrs, Layout, Part, Popup, Text};
+use youmo_scene::layout::model::{Fragment, Key, KeyAttrs, Layout, Part, Popup};
 use youmo_scene::layout::{reader, writer};
 
 fn read(text: &str) -> Layout {
@@ -156,16 +156,15 @@ fn a_themes_zhuyin_keys_are_held_as_the_apps_what_it_writes() {
 }
 
 #[test]
-fn a_listed_boards_own_name_keeps_what_it_writes_the_apps_take_the_apps() {
+fn a_listed_boards_keys_take_nothing_they_write_of_any_name() {
     let text = test_data("qwerty.xml")
         .replace("shortcut=\"full/e\"", "shortcut=\"mine/e\" swipe-up=\"commit:ee\" alt=\"E\"")
         .replace("send=\"r\"", "send=\"r\" swipe-up=\"commit:rr\"");
     let r = pack("qwerty", &text);
     let k = keys_of(&r);
-    assert_eq!(Some("commit:ee".into()), act(&k["e"].attrs, "swipe-up"));
-    assert_eq!(Some(Text::Literal("E".into())), k["e"].attrs.alt);
+    assert_eq!((None, None), (act(&k["e"].attrs, "swipe-up"), k["e"].attrs.alt.clone()));
     assert_eq!(None, act(&k["r"].attrs, "swipe-up"));
-    assert_eq!(vec!["swipe-up"], whats(&r));
+    assert_eq!(vec!["alt", "swipe-up", "swipe-up"], whats(&r));
 }
 
 #[test]
@@ -179,8 +178,11 @@ fn a_key_of_no_name_takes_the_apps_of_its_id_on_its_board() {
         .replace("<key id=\"1\"", "<key id=\"mine\" label=\"x\" send=\"x\" swipe-up=\"commit:xx\"/><key id=\"1\"");
     assert_eq!(None, act(&keys_of(&pack("zhuyin", &extra))["mine"].attrs, "swipe-up"));
     let own = of("zhuyin", &read(&extra), &Vec::new(), Mode::Own);
-    assert_eq!(Some("commit:xx".into()), act(&keys_of(&own)["mine"].attrs, "swipe-up"));
-    assert!(own.ignored.is_empty());
+    assert_eq!(None, act(&keys_of(&own)["mine"].attrs, "swipe-up"));
+    assert_eq!(vec!["swipe-up"], whats(&own));
+    // read once more for what 0.8.0 used
+    let written = of("zhuyin", &read(&extra), &Vec::new(), Mode::Written);
+    assert_eq!(Some("commit:xx".into()), act(&keys_of(&written)["mine"].attrs, "swipe-up"));
 }
 
 #[test]
@@ -243,7 +245,7 @@ fn the_lookup_order_on_a_board_that_reads() {
     let own = keys_of(&on("x", Mode::Own, Some("b")));
     let ids = ["k1", "k2", "k3", "k4", "kk", "k5"];
     assert_eq!(
-        vec![Some("b"), Some("b"), Some("q"), Some("z"), Some("b-k"), Some("commit:own")]
+        vec![Some("b"), Some("b"), Some("q"), Some("z"), Some("b-k"), None]
             .into_iter()
             .map(|s| s.map(String::from))
             .collect::<Vec<_>>(),
@@ -329,14 +331,10 @@ fn a_group_keys_corner_is_judged_by_its_own_familys_shape_not_its_based_ons() {
 #[test]
 fn a_group_key_of_a_name_of_its_own_has_no_corner_of_the_apps() {
     let text = k17().replace("shortcut=\"g18/h\"", "shortcut=\"k17/hjk\"");
+    // whatever it writes
     let own = key_data::of("x", &read(&text), &fragments(), Mode::Own, Some("k18"), None);
-    let marks = shortcuts(&own.layout, &own.fragments, Some("k18"));
-    assert_eq!(Some(&MarkContent::Symbol("(".into())), oget(&marks, "k17/hjk:up"));
-    let bare_text = text.replace("alt=\"{punct:(}\" letters=\"hjk\" swipe-up=\"(\"", "letters=\"hjk\"");
-    assert_ne!(text, bare_text);
-    let bare = key_data::of("x", &read(&bare_text), &fragments(), Mode::Own, Some("k18"), None);
-    assert_eq!(Some(-1), keys_of(&bare)["r2c4"].place);
-    assert_eq!(Some(&MarkContent::Empty), oget(&shortcuts(&bare.layout, &bare.fragments, Some("k18")), "k17/hjk:up"));
+    assert_eq!(Some(-1), keys_of(&own)["r2c4"].place);
+    assert_eq!(Some(&MarkContent::Empty), oget(&shortcuts(&own.layout, &own.fragments, Some("k18")), "k17/hjk:up"));
 }
 
 #[test]
@@ -359,45 +357,43 @@ fn a_keyboards_popups_is_the_apps() {
 }
 
 #[test]
-fn a_key_of_its_own_name_keeps_what_its_defaults_give_it() {
-    // the defaults are cleared, so what they give a key keeping its own is put on the key
+fn defaults_written_reach_no_key_of_its_own_name_either() {
     let text = test_data("qwerty.xml")
         .replace("<defaults kind=\"letter\"", "<defaults kind=\"letter\" swipe-up=\"commit:zz\" alt=\"Z\"")
         .replace("shortcut=\"full/e\"", "shortcut=\"mine/e\"");
     assert_ne!(test_data("qwerty.xml"), text.replace("shortcut=\"mine/e\"", "shortcut=\"full/e\""));
     let r = pack("qwerty", &text);
     let e = keys_of(&r)["e"].attrs.over(&r.layout.defaults);
-    assert_eq!(Some("commit:zz".into()), act(&e, "swipe-up"));
-    assert_eq!(Some(Text::Literal("Z".into())), e.alt);
+    assert_eq!((None, None), (act(&e, "swipe-up"), e.alt.clone()));
     assert_eq!(None, act(&keys_of(&r)["r"].attrs.over(&r.layout.defaults), "swipe-up"));
 }
 
 #[test]
-fn a_users_new_names_defaults_are_what_its_layout_writes() {
+fn a_users_new_names_defaults_are_the_apps_not_what_its_layout_writes() {
     let text = test_data("qwerty.xml").replacen("id=\"qwerty\"", "id=\"mine\" based-on=\"qwerty\"", 1).replace(
         "</keyboard>",
         concat!(
             "<row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"mine/ha\" swipe-up=\"commit:哈哈\" swipe-down=\"commit:呵\">",
             "<popup from=\"list\"><item text=\"嘿\"/><item text=\"嗨\"/></popup></key>",
             "<key id=\"lit\" label=\"L\" send=\"commit:l\" shortcut=\"mine/lit\" alt=\"$year\"/>",
+            "<key id=\"q2\" label=\"q\" send=\"q\" shortcut=\"mine/q\"/>",
             "<key id=\"xy\" label=\"{group:xy}\" letters=\"xy\" shortcut=\"mine/xy\"/></row>\n</keyboard>"
         ),
     );
     let r = key_data::of("mine", &read(&text), &Vec::new(), Mode::Own, Some("qwerty"), None);
-    assert_eq!(Vec::<Ignored>::new(), r.ignored, "a new name's own: nothing told");
+    assert_eq!(4, whats(&r).len(), "{:?}", r.ignored);
     let variant = default_marks::variant_of(&r.layout, Some("qwerty"));
     let n = nodes(&r);
     let list =
         |name: &str| key_defaults::of(Some(&KeyId(name.into())), &variant, oget(&n, name).unwrap(), false).unwrap();
-    let ha = list("mine/ha");
-    assert_eq!(Some("哈哈".to_string()), ha.first.as_ref().map(|i| i.text.clone()));
-    assert_eq!(
-        strs(&["哈哈", "嘿", "嗨"]),
-        ha.symbols.iter().map(|i| i.text.clone()).collect::<Vec<_>>(),
-        "the first, then the <popup>'s"
-    );
-    assert_eq!(Some("commit:呵".into()), act(&keys_of(&r)["ha"].attrs.over(&r.layout.defaults), "swipe-down"));
-    assert_eq!(Some("$year".to_string()), list("mine/lit").first.map(|i| i.text));
+    assert_eq!(None, act(&keys_of(&r)["ha"].attrs.over(&r.layout.defaults), "swipe-down"));
+    for name in ["mine/ha", "mine/lit"] {
+        let l = key_defaults::of(Some(&KeyId(name.into())), &variant, oget(&n, name).unwrap(), false);
+        let texts = l.map_or(vec![], |l| l.first.into_iter().chain(l.symbols).map(|i| i.text).collect());
+        assert_eq!(strs(&[]), texts, "{name}");
+    }
+    // one letter: the app's key's of it
+    assert_eq!(list("full/q"), list("mine/q"));
     let xy = list("mine/xy");
     assert_eq!(strs(&["X", "Y", "x", "y"]), xy.row.iter().map(|i| i.text.clone()).collect::<Vec<_>>());
     assert_eq!(None, xy.first);
@@ -416,8 +412,8 @@ fn a_variant_of_the_apps_name_on_a_key_of_its_own_is_the_apps() {
     assert_ne!(test_data("qwerty.xml"), text);
     let r = pack("qwerty", &text);
     let v: Vec<Option<String>> = keys_of(&r)["q"].variants.iter().map(|v| act(&v.attrs, "swipe-up")).collect();
-    assert_eq!(vec![None, Some("commit:qq".into()), Some("commit:u".into())], v);
-    assert_eq!(vec!["swipe-up"], whats(&r));
+    assert_eq!(vec![None, None, None], v);
+    assert_eq!(vec!["swipe-up"; 3], whats(&r));
 }
 
 fn laid(l: &Layout, frags: &OMap<String, Fragment>) -> OMap<String, (Key, KeyAttrs)> {
@@ -516,7 +512,7 @@ fn a_grouped_layout_of_its_own_is_told_by_what_it_is_based_on() {
 }
 
 #[test]
-fn a_key_of_its_own_name_keeps_what_an_included_fragments_defaults_give_it() {
+fn an_included_fragments_defaults_reach_no_key_of_its_own_name() {
     let source = test_data("grouped-bottom.xml");
     let at = source.find("<fragment ").unwrap();
     let at = at + source[at..].find('>').unwrap() + 1;
@@ -528,7 +524,7 @@ fn a_key_of_its_own_name_keeps_what_an_included_fragments_defaults_give_it() {
     let g = oget(&r.fragments, "grouped-bottom").unwrap();
     let laid = keys(&Layout { parts: Vec::new(), ..r.layout.clone() }, &vec![("grouped-bottom".into(), g.clone())]);
     let under = |id: &str| laid[id].attrs.over(&g.defaults).over(&r.layout.defaults);
-    assert_eq!(Some("commit:zz".into()), act(&under("symbols"), "swipe-up"));
+    assert_eq!(None, act(&under("symbols"), "swipe-up"));
     assert_eq!(None, act(&under("numbers"), "swipe-up"));
 }
 

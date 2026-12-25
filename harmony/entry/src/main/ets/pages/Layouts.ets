@@ -12,9 +12,10 @@ import {
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { LAYOUTS_GEN, layoutFile, layoutSettings, sweepLayouts } from '../common/Layouts';
+import { keepLayoutGestures } from '../common/LayoutGestures';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { schemeRead } from '../common/Schemes';
-import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { KEY_LISTS, KEY_SWIPES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
@@ -25,7 +26,7 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/layout/';
 // pack_layouts::MAX_BYTES: one byte more read tells the engine's page a bigger one
-const MAX_BYTES = 64 * 1024;
+const MAX_BYTES = 128 * 1024;
 // the app's boards this keyboard has that the engine's page does not list (iOS has none of them)
 const MORE_BUILT_IN: string[] = ['k18', 'k14'];
 
@@ -171,6 +172,7 @@ struct LayoutsPage {
     if (store === undefined) {
       return false;
     }
+    keepLayoutGestures(store);
     this.s = store.read();
     try {
       // a save of this page's own may be writing its file now
@@ -178,7 +180,10 @@ struct LayoutsPage {
         sweepLayouts(store.dataFiles);
       }
       schemeRead(store, this.s.scheme);
-      this.page = new LayoutPage(store.dataFiles.home(), layoutSettings(this.s), this.s.scheme);
+      const set = layoutSettings(this.s);
+      set[KEY_LISTS] = this.s.keyLists ?? '';
+      set[KEY_SWIPES] = this.s.keySwipes;
+      this.page = new LayoutPage(store.dataFiles.home(), set, this.s.scheme);
       this.unread = this.s.appOk ? '' : '没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。';
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
@@ -612,7 +617,7 @@ struct LayoutsPage {
         .height('100%')
 
         if (this.unread.length === 0) {
-          Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
+          Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加布局').enabled(!this.busy).onClick(() => {
             this.add();
           }).id('layouts-add')
         }

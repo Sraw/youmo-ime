@@ -63,8 +63,7 @@
 
   // the attributes as the form names them; one with no field here is said as written
   const ATTR = {
-    width: '宽度', rows: '跨行', label: '显示的字', icon: '图标', a11y: '读屏念', kind: '种类', letters: '分组字母', lean: '落点', send: '点按', 'long-press': '长按',
-    'swipe-up': '上滑', 'swipe-down': '下滑', 'double-tap': '双击', height: '行高', indent: '缩进', columns: '列数', name: '名字', family: '种类', 'based-on': '从哪块键盘改来', 'on-split': '分体时',
+    width: '宽度', rows: '跨行', label: '显示的字', icon: '图标', a11y: '读屏念', kind: '种类', letters: '分组字母', lean: '落点', send: '点按', height: '行高', indent: '缩进', columns: '列数', name: '名字', family: '种类', 'based-on': '从哪块键盘改来', 'on-split': '分体时',
     shortcut: '按键名', when: '出现条件', list: '类别', direction: '方向', show: '显示几项', author: '作者', version: '版本', license: '许可', description: '说明', 'min-app': '最低 App',
   };
   const attrName = (a) => (Object.hasOwn(ATTR, a) ? q(ATTR[a]) : ' ' + a + '= ');
@@ -196,6 +195,9 @@
   }
   const inPlace = (where) => (whereWords(where) ? whereWords(where) + '时，' : '');
 
+  const TABLES = { 'engine-wubi': '五笔', 'engine-wubipinyin': '五笔拼音', 'engine-cangjie': '仓颉', 'engine-ziranma': '自然码', 'engine-erbi': '二笔' };
+  const keysOf = (lacks) => [...lacks].map((c) => c.toUpperCase()).join('、');
+
   const WORDS = {
     read: ([msg]) => said(msg).message,
     newer: ([v]) => '需要幽默输入法 ' + v + ' 或更新（min-app）',
@@ -226,13 +228,15 @@
     commits: ([n]) => n + ' 个键点按打出写死的文字（导入时 App 会列给用户看）',
     'theme-blank': ([where]) => '预览主题下这个键什么都不显示：' + where,
     unnamed: ([key]) => '键' + q(key) + '没有按键名（shortcut=）：用户在 App 里改不了它的长按、上下滑',
-    held: ([key, board]) => key + ' 是' + boardName(board) + '的键，这里写的长按、角标、滑动不起作用',
+    gestures: ([n]) => '长按和滑动请在 App 里设：' + n + ' 个键上写的不起作用',
     'held-letters': ([key, board]) => key + ' 是' + boardName(board) + '的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名',
     'held-popups': ([board]) => '这里写的 popups= 不起作用，跟' + boardName(board) + '一样',
     'gap-look': () => '空位（gap）的 look=、class= 不起作用',
     'backspace-top': () => 'backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立',
     'expanded-bottom': () => 'filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用',
-    'table-extras': () => '缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用',
+    'table-none': ([lacks]) => '缺 ' + keysOf(lacks) + ' 键，码表不能用；拼音、双拼、英文能用',
+    'table-some': ([im, lacks]) => '缺 ' + keysOf(lacks) + ' 键，' + (TABLES[im] || im) + '不能用，还用全键盘',
+    'row-wide': ([units, room]) => '这一行的键加起来宽 ' + units + '，整行只有 ' + room + '：App 按比例压窄到放得下',
     // the one pad, every number field's
     'pad-lacks': ([, keys]) => '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）',
     'pad-letters': ([key]) => '键' + q(key) + '打出的是字母：数字输入框多半不收字母',
@@ -257,7 +261,7 @@
 
   function problemOf(level, f) {
     const args = Array.from(f.args || []);
-    const raw = Object.hasOwn(RAW, f.key) ? said(RAW[f.key](args)) : {};
+    const raw = Object.hasOwn(RAW, f.key) ? said(RAW[f.key](args)) : f.key === 'row-wide' ? { kind: 'wide', over: args.map(Number) } : {};
     const p = { level, line: f.line || 0, message: words(f), key: f.key };
     const attr = raw.attr || OF[f.key];
     if (attr) p.attr = attr;
@@ -284,7 +288,7 @@
       if (p.kind === 'empty' && errors.some((e) => e !== p && e.kind !== 'empty' && e.line >= p.line && e.line <= p.line + 3)) return false;
       if (p.kind === 'required' && errors.some((e) => e !== p && e.line === p.line && e.attr === p.attr && e.kind !== 'required')) return false;
       if (p.kind === 'wide' && p.over[0] <= columns && errors.some((e) => e.kind === 'rows' && e.line < p.line)) return false;
-      if (p.kind === 'halves' && errors.some((e) => e.kind === 'wide' && e.line === p.line)) return false;
+      if (p.kind === 'halves' && list.some((e) => e.kind === 'wide' && e.line === p.line)) return false;
       const key = p.line + '|' + (p.kind ? p.kind + '|' + (p.attr || '') : p.message);
       return !seen.has(key) && seen.add(key);
     });
@@ -424,6 +428,27 @@
     };
   }
 
+  const GESTURES = ['long-press', 'swipe-up', 'swipe-down', 'double-tap'];
+
+  /** [xml] without what a layout no longer says of its keys: long presses, swipes, double taps, their lists, and corners (but 双拼's finals). */
+  function withoutGestures(xml) {
+    let out = xml;
+    for (const name of ['key', 'variant', 'defaults', 'row']) {
+      for (const e of F.elements(out, name).reverse()) {
+        const alt = Object.fromEntries(e.attrs).alt;
+        const tag = [...GESTURES, ...(alt != null && !alt.startsWith('{sp-hint:') ? ['alt'] : [])].reduce((t, g) => withAttr(t, g, null), e.tag);
+        let text = tag + out.slice(e.start + e.tag.length, e.end);
+        if (name === 'key') {
+          for (const list of ['popup', 'menu']) for (const l of F.elements(text, list).reverse()) text = text.slice(0, l.start).trimEnd() + text.slice(l.end);
+          // a key left with nothing inside closes itself
+          if (!tag.endsWith('/>') && !text.slice(tag.length, -'</key>'.length).trim()) text = tag.replace(/>$/, '/>');
+        }
+        out = out.slice(0, e.start) + text + out.slice(e.end);
+      }
+    }
+    return out;
+  }
+
   /**
    * A new layout from the app's board [base] (§12.4 从内置键盘开始): the board as LayoutWriter writes it (its includes
    * kept: the app's bottom row followed when it changes), under [id] and [name], `based-on` [base]. Its family the board's.
@@ -436,7 +461,7 @@
     }
     const l = E.layout(base);
     if (!l) throw new Error('no built-in layout ' + base);
-    let xml = E.writeLayout(l);
+    let xml = withoutGestures(E.writeLayout(l));
     xml = setKeyboard(xml, 'id', id);
     xml = setKeyboard(xml, 'name', name.trim());
     xml = setKeyboard(xml, 'based-on', base);
@@ -453,7 +478,7 @@
   function fromExample(E, example, id, name) {
     const r = E.readOwnLayout(example.xml);
     if (!r.ok) throw new Error('example ' + example.id + ' unread');
-    let xml = E.writeLayout(r.layout);
+    let xml = withoutGestures(E.writeLayout(r.layout));
     const meta = F.elements(xml, 'meta')[0];
     if (meta) xml = xml.slice(0, meta.start).replace(/\n[ \t]*$/, '') + xml.slice(meta.end);
     return setKeyboard(setId(xml, id), 'name', name.trim());
@@ -489,9 +514,15 @@
     const report = E.checkLayout(xml, version, theme || null);
     const { errors, warnings } = said(report, xml);
     if (errors.length) return { errors, warnings, xml };
-    const out = setMeta(xml, 'min-app', report.minApp);
+    let out = setMeta(xml, 'min-app', report.minApp);
     if (out === xml) return { errors, warnings, xml };
-    const again = said(E.checkLayout(out, version, theme || null), out, '写进 min-app 以后：');
+    let checked = E.checkLayout(out, version, theme || null);
+    // the words written can themselves take the file past what an older app reads
+    if (!checked.errors.length && checked.minApp !== report.minApp) {
+      out = setMeta(out, 'min-app', checked.minApp);
+      checked = E.checkLayout(out, version, theme || null);
+    }
+    const again = said(checked, out, '写进 min-app 以后：');
     return again.errors.length ? { errors: again.errors, warnings: again.warnings, xml } : { errors, warnings, xml: out };
   }
 
@@ -712,7 +743,7 @@
   root.YoumoLayoutMaker = {
     PUNCTUATION: M.ZH_PUNCTUATION,
     BASE_LABEL, FAMILY_LABEL, PAD_LABEL, SLOT_LABEL, SCROLL_LABEL, DIRECTIONS, IMES, SHIFTS, FIELDS, FORMS, AT, ENV, WORDS,
-    words, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, fileName, saveCheck,
+    words, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, withoutGestures, fileName, saveCheck,
     restoreEnv, shape, envJson, check, themeBoards, refusal,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
