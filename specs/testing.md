@@ -155,7 +155,8 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   buttons stacked or not. Robolectric has no status or navigation bar: a window is given as the screen's
   qualifiers. A change to a card's size or a page's top keeps it green.
 - No `@Ignore`, `.only`, skipped or placeholder tests left behind.
-- Kover: 77% lines overall in ime-core. New logic needs its tests.
+- Kover: 77% lines overall in ime-core. New logic needs its tests. Only ime-core's own tests count: one moved to engine-binding
+  for the Rust rules it asks takes along only the cases that ask them.
 
 Keeping the suite lean. In 2026-10 a one-off PIT mutation run found 22 tests that killed no
 mutant: 3 were deleted, 1 merged and 18 kept with a reason. It also found about 150 tests that
@@ -693,8 +694,8 @@ The `.layout` format and its check are keyboard-scene's, held alike on the JVM a
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
 `LayoutImportTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
-`CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `PanelLayoutsTest`, `KeyShortcutPagesTest`,
-`RenamedKeysTest`; engine-binding's, on the Rust rules: `ImKeyboardsTest`, `OfferedLayoutsTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
+`CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `KeyShortcutPagesTest`,
+`RenamedKeysTest`; engine-binding's, on the Rust rules: `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.
