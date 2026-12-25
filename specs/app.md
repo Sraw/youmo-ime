@@ -46,7 +46,7 @@ neither mark it is in the panel where the platform's own panel has it, else hidd
 from then on each has one place, till then the panel repeats its own that are on the bar. So what 0.7.3 wrote looks as it did, and 0.7.3 skips the marks and keeps every
 button; a name this version does not know is kept in its section): the board crate's `toolbar::ToolbarConfig`
 parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ⋯ `more` is a button like the others but for its own panel, and a list without it has it last on the toolbar; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
-offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar,
+offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 切键盘 too), says which go on the opened toolbar,
 which at the left (after the menu key, or in its slot where 显示展开按钮, `internal.toolbarExpandButton`, is off and no screen reader
 is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
@@ -87,7 +87,12 @@ A bar arranged before 手写 was on the list (0.6.0's, `RustBarRules.handwriting
 单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where youmo-host's `input_context::NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL, email or terminal; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone, Terminal for a field of no class, and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS` or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page's menu says it is English's alone (`ToolbarPlaceMenu.note`).
 The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (the crate's default: 表情, 手写,
 语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
-`HandwritingMode.offered` (not English, not a password). Its state is `Internal.handwritingOpen`, kept across
+`HandwritingMode.offered` (not English, not a password). There it keeps its place whatever is shown, but is lit or tapped only while
+`HandwritingMode.writable` (youmo-board's `handwriting::writable`, HarmonyOS's `Shown.handwritable`): letters on the keys, no quick input or
+Unicode over them, no touch exploration; else greyed, the tap saying which (HW-54). Both are held to `board/tests/data/handwriting_writable.tsv`. On Android
+`KeyboardWindow.tellKeys` tells the bar's `HandwritingButton` the letters and the mode, which adds the symbols and emoji (`PickerWindow`) and a
+screen reader's start and end, and has ⋯'s panel drawn again; on HarmonyOS `KeyboardActs.rebuild` tells
+`Typing.boardShown`. A new board or mode the keys are not written on goes through these. Its state is `Internal.handwritingOpen`, kept across
 keyboards, input methods and restarts; lit (`ToolButton.setOn`, checkable for TalkBack) while on, and as
 `CandidateUi`'s `candidate_handwriting_btn`, left of ⌄, while candidates show. Turned on it warms the recognizer;
 turned off it finishes the character being written and leaves what it read typed.
@@ -106,6 +111,11 @@ dropping it failed; an act never written is taken back in memory, its undo `Done
 else `Unavailable`, `learning_undo_gone`) says `learning_undo_failed`, the chip
 then with no 撤销, no retry nor restart told (`CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo`). Whether a toggle entry is on is the
 host's `StatusEntry.active` (each toggle's `ActionLook::active`, worked out as its icon is), never read from the icon name's suffix.
+繁体, 全角 and 中文标点 keep one name in both states (`ToolbarButtonLooks.toggle`; HarmonyOS's `TOGGLE_NAMES`, iPhone's `Toolbar.toggles`), lit in ⋯ while on: a cell that said 简体 read as what a tap would do. On the bar HarmonyOS and iPhone change their icon alone (`barLit`), the user's choice; Android's has always had the lit colour too.
+A switch whose name does not change is said on or off by a screen reader, alike on the bar and in ⋯ (`StatusAreaEntry.checked`, `ToolButton.setOn`; HarmonyOS's `barStateSaid`, iPhone's `Toolbar.onSaid`), one-handed mode and the floating keyboard among them.
+iPhone's panels take the system's text size up to 1.45 times (`UIFont.panel`): more would not fit over the keys. Left at their own size: the clipboard's row of up to eight buttons (at 1.45 times they do not fit 375 pt), its letters for the search and a card's number, 文本编辑's arrows and the emoji page, which are keys or signs. ⋯'s cells, its line and 关闭 are whole at the largest (`testTheMorePanelIsWholeInTheLargestText`).
+Its 输入法 page reads each setting through `SettingValues.now`, so a default is the table's, as the keyboard has it.
+The grid (`StatusAreaGrid`) makes its rows lower, to `StatusAreaEntryUi.minHeight` at the least, where that shows all of them, and else keeps 96 dp and scrolls; a name is one line, smaller where it is long (`LooksScreenshotTest`).
 Where `IdleUiPolicy` shows nothing (`IdleUi.emptyBar`), an email's or a
 URL's field gets its address suggestions (`input/address/AddressStrip`, the choice the board's `address_suggestions`:
 the field, the text around the cursor, the two lists, the counts in; the text to put in, what it replaces, the cursor out).
@@ -804,7 +814,8 @@ is dragged to rather than left to ⌄. What a word takes is still the board crat
 the one space commits whole, drawn smaller where the bar is narrower), English's three places by `bar_english_widths` (`bar_layout::Fit`),
 each through `ffi-ios` `sizes_door`. They are worked out for the room the row will have (`wordsRoom`), and once more only if it is laid
 out at another (`wordsLaidOut`), so a key measures each word once. The code row is a scroll view that `code_row::scroll_for`
-keeps the cursor in sight of when the code is told; a drag stays till the next. Rule, `CandidateBar`, `CandidateFace` (what is cut and
+keeps the cursor in sight of when the code is told; a drag stays till the next. A notice is said in the code row, as nothing can be drawn
+above the keyboard; the toolbar stays under it (`KeyboardPanels.barIdle`), its touch the whole height but for the notice's own. Rule, `CandidateBar`, `CandidateFace` (what is cut and
 drawn smaller) and `BarUatHarnessTests` change together. The expanded page draws a table's hint beside its word (`CandidateRead.hint`)
 and counts it in the word's columns.
 
@@ -1477,6 +1488,14 @@ that category with the item at that index, else does nothing. Delete and 移到�
 list is as the change left it). The menu closes on another field (`toStart`), the column's category or items changing
 (`update`), the keyboard detached or the input view finishing (`KeyboardWindow.inputFinished`); outside taps and back
 are the popup's own. 编辑这一列… is `AppUtil.launchMainToScrollList`. Syllables have no menu.
+On iPhone a column is `SlotList`, a scroll view of buttons; `ColumnFingers`, a gesture recognizer that only watches, gives
+its touches to the same `ScrollColumnTouch` (`ffi-ios/src/key_lists_door.rs`: `ColumnTouch`, and `column_menu` over
+`scroll_list_menu.rs`) and mutes the buttons' taps after a menu or a second finger, since UIKit gives each button its own.
+`SceneView.place(column:)` keeps the view of a column drawn again (a drag goes on), and `columnPlaces` its place past a
+visit to 123; `columnsToStart` is another field, the turn, a theme. The menu is `ColumnMenuView`, laid over the keys
+and the bar both (`KeyboardPanels.lay(overBar:)`), so a tap anywhere else only closes it, and any panel laid closes it;
+a keyboard cannot open its app, so 编辑这一列… says the page. Tested by `ColumnListsHarnessTests`, whose
+taps go through the recognizer's own entries (`KeyboardHarness.tap`); the recognizer beside UIKit's drag needs a finger.
 Where a column sits: another field shows every column from its start, the keyboards kept for later too
 (`KeyboardWindow.onStartInput` → `toStart`); the same field keeps it. the board's `field_track::FieldTrack` tells which, the last
 start only (a field in between is a new start): the same EditorInfo, else the same app, view id, input type, field name
@@ -1623,6 +1642,19 @@ window stands in for the touch keyboard it is shown as each field wants a keyboa
 there. It has to be shown anew each time: an app switched to hides it with the panel's `hide` alone, no `inputStop`. With 显示候选窗口 at
 禁用 the touch keyboard comes back at that field, or at the next key; not where the field has gone while the page loads (HK-54, HK-61,
 HK-62, HK-63).
+Its candidates have what the bar's have: the code hint, 候选词注音 (`Readings.ets`) and, held, the menu and card (HK-73). The panel is as
+big as `windowSize` says, so a line is `candidateHigh` for all alike (room for a reading always, as Android's `LabeledCandidateItemUi`), the
+page tells `HARDWARE.widest` for 竖排, and an open menu makes the window `MENU_HIGH` higher: what is drawn in it and `windowSize` change together. The system refuses a panel
+higher than 0.7 of the screen, so on its side the menu and 竖排's lines share what there is (`windowShares`) and scroll.
+
+HarmonyOS's own long presses beside the keys (ArkUI's `LongPressGesture`: candidates, bar, clipboard, columns, emoji) take 长按延迟 through
+`CandidateBar.ets`'s `holdMs(shown.fieldStarts)`: the argument only has them built again at a field's start, where the settings are read; one
+without `duration` waits ArkUI's 500 ms. The clipboard search's ⌫ is handed to the keys' own ⌫ beneath (`ClipboardState.backspaceTouch`), so
+that it repeats and swipes as set for that key, and let go as the search ends (`letBackspaceGo`; `KeyboardActs.fieldNow` counts a search as a
+field, so no repeat reaches the app); `KeyboardActs` gives the query its ⌫ before the field, as the emoji search's.
+
+The system refuses a `PasteButton` with any part off the screen: the clipboard's bar scrolls everything else and keeps 粘贴 whole beside it,
+whatever the text size or the keyboard's width (TB-93).
 
 Testing one (`uat/tools/emu-keyboard.sh`, the cases in `uat/17-hardware-keyboard.md`): the emulator only, never a container device such as redroid (it shares the host kernel, and a uinput
 keyboard there is the host's too). The emulator's own `qwerty2` is an ALPHA keyboard (sticky Shift, `unicodeChar` 0
@@ -1708,7 +1740,7 @@ The prefs are `AppPrefs.keyboard.pinyinKeyboard` (`PinyinKeyboard`: `Full`, `Key
 微软 双拼 reads: `GroupedKeyboard(semicolon = false)`), `shuangpinKeyboard` (`ShuangpinKeyboard`, the same
 four) and `englishKeyboard` (`EnglishKeyboard`: `Full`, `NineKeys`, key `english_keyboard`, never
 following pinyin's); each is in `recreateInputViewPrefs`. The router's IM stays `engine-pinyin` on
-every pinyin keyboard. The ⋯ panel's 「键盘」 entry is `KeyboardPicker` (`show(anchor)`): the current
+every pinyin keyboard. The ⋯ panel's 「切键盘」 entry is `KeyboardPicker` (`show(anchor)`): the current
 input method's `choices`, the one in use ticked; a pick sets that input method's pref, so the view is
 rebuilt at once. No entry where there is no choice (a table with no usable layout of the user's; 双拼 under 乱序17).
 乱序17 (`ImKeyboards.ownKeyboard(scheme)`) has no choice: `choices` is empty, `layoutOf` is `Layout.SHUANGPIN17`
@@ -2435,6 +2467,9 @@ the slot's version and keeps the theme picked, not the card: `SimpleThemeListAda
 made is listed, used, exported and deleted like any other. Thumbnails (`ThemeThumbnailUi`) draw four rows of the
 theme's keys in little (`ThemeThumbnailKeys`, colours only: no key image decoded) over its base
 (its colour, or its picture: `ThemeAssets.thumbnail`).
+In each built-in theme the first candidate and a popup's or menu's chosen cell stand 3:1 from what is under them, a candidate's number 4.5:1
+(`chosen.rs`'s `what_is_chosen_reads_in_every_built_in_theme`, which lets Pixel's and AMOLED 黑's popup off at 2.75: Android's own blue and teal, left by the user, as the Enter key's pair in the colour themes' menus). A bar button that is on has only its icon's colour, as the
+user chose; `tests/bar_on.tsv` holds that colour, so one a theme moves for the cells above needs another name for the bar (橙风's and 清心's `toolbarOn`).
 
 **Built-in themes** (060-render-p3 T3) are theme 4.0 files, `lib/keyboard-scene/src/commonMain/themes/`
 (material, pixel, monet with `variants="light dark"`; amoled-black dark only; nord, deep-blue, monokai

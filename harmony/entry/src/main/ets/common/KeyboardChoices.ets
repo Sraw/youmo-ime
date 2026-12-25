@@ -38,6 +38,16 @@ export function keyboardOf(s: Settings, slot: string, layouts: LayoutEntry[]): s
   return keyboardsOf(s, slot, layouts).find((k: string[]) => k[0] === value) ?? [FULL, own17(s, slot) ? LUAN17_NAME : '全键盘'];
 }
 
+/** The keyboard in use and the others to change to; empty where there is no other. */
+export function keyboardLine(all: string[][], now: string): string {
+  const used = all.find((k: string[]) => k[0] === now);
+  if (used === undefined || all.length < 2) {
+    return '';
+  }
+  const others = all.filter((k: string[]) => k[0] !== now).map((k: string[]) => k[1]).join('、');
+  return `${used[1]}，可换${/^[ -~]/.test(others) ? ' ' : ''}${others}`;
+}
+
 /** Whether [slot]'s keyboard is the nine keys, the app's or a user's layout of their family: 九键's rows are for it. */
 export function onNineKeys(s: Settings, slot: string, layouts: LayoutEntry[]): boolean {
   const id = layoutOf(s, slot);

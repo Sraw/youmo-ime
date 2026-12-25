@@ -2,13 +2,13 @@
 import { abilityDelegatorRegistry, Component, Driver, ON } from '@kit.TestKit';
 import { preferences } from '@kit.ArkData';
 import { UIAbility } from '@kit.AbilityKit';
-import { UIContext, window } from '@kit.ArkUI';
+import { router as routing, UIContext, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { describe, expect, it } from '@ohos/hypium';
 import { FoundSetting, SettingsFinder } from 'libyoumo_ohos.so';
 import { ENABLED_METHODS, INPUT_METHODS } from '../../../main/ets/common/InputMethods';
-import { LIT_KEY } from '../../../main/ets/common/SearchAim';
-import { askOf, FIRST_PAGE, pageUrl } from '../../../main/ets/common/SearchPlaces';
+import { LIT_KEY, SearchAim } from '../../../main/ets/common/SearchAim';
+import { askOf, FIRST_PAGE, pageUrl, rowId } from '../../../main/ets/common/SearchPlaces';
 import { SettingsStore, Writer } from '../../../main/ets/common/Settings';
 import { afterCase, harnessCase, present } from './Strict';
 

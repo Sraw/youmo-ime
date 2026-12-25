@@ -60,7 +60,8 @@ class ToolButtonNodeTest {
         h.emit(HostEvent.StatusArea(traditional, KeyboardHarness.PINYIN))
         h.relayout()
         assertFalse(node(R.string.learning_habits_on).isCheckable)
-        assertFalse(node(R.string.status_traditional).isCheckable)
+        val traditionalNode = node(R.string.status_traditional)
+        assertEquals(true to true, traditionalNode.isCheckable to traditionalNode.isChecked)
         val oneHanded = node(R.string.one_handed)
         assertEquals(true to false, oneHanded.isCheckable to oneHanded.isChecked)
     }

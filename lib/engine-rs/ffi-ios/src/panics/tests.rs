@@ -48,6 +48,7 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "BarFold::new",
             "ChosenLayouts::new",
             "Clips::new",
+            "ColumnTouch::new",
             "EmojiBook::new",
             "EmojiQuery::new",
             "InputMethods::new",
@@ -74,6 +75,8 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
     (
         "constants, or a copy of a field: nothing in it can panic, though a key asks it",
         &[
+            "ColumnChange::lists",
+            "ColumnMenu::entries",
             "InputMethods::current",
             "InputMethods::enabled",
             "Keyboard::keeps",
@@ -480,6 +483,10 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ),
         ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true, false, true)))),
         ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
+        (
+            "setting_rows",
+            Box::new(|| assert!(crate::settings_door::setting_rows(HashMap::new(), Vec::new()).is_empty())),
+        ),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
         // nowhere to keep it: the other tests' lines are not to go to a file

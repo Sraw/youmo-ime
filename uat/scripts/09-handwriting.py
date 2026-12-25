@@ -255,7 +255,22 @@ def hw54(d):
     d.type("ni")
     p = d.preedit()
     check(p == "ni", f"关掉手写后打 ni，拼音行「{p}」")
-    return f"候选 {c[:5]}，框里「大人」，关掉后拼音行「{p}」"
+    d.clear()
+    # greyed in its place on the numbers
+    d.bar("handwriting")
+    at = d._node("bar-handwriting")["bounds"]
+    d.press("numbers")
+    d.shot("kb", "数字键盘上，手写灰着")
+    grey = _hm_colour(d, "bar-handwriting")
+    check(grey < 40 and d._node("bar-handwriting")["bounds"] == at, f"数字键盘上手写的颜色深浅 {grey}，位置 {at} → {d._node('bar-handwriting')['bounds']}")
+    d._tap_node("bar-handwriting")
+    said = (d._node("said") or {}).get("text", "")
+    check(said.startswith("这里不能手写：数字"), f"点灰着的手写，说「{said}」")
+    d.press("back")
+    lit = _hm_colour(d, "bar-handwriting")
+    check(lit > 100, f"回到字母后手写没亮：{lit}")
+    d.bar("handwriting")
+    return f"候选 {c[:5]}，框里「大人」，关掉后拼音行「{p}」，数字键盘上灰着"
 
 
 @case("HW-55", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字")

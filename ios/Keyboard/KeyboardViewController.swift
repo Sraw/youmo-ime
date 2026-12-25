@@ -908,7 +908,7 @@ final class KeyboardViewController: UIInputViewController {
         guard keys.shownBoard.hasPrefix("Zhuyin"), !keys.composing, bar.notice == nil, !UserDefaults.standard.bool(forKey: told),
               Typing.shared.toggles.contains(where: { $0.key == "trad_simp" && !$0.on }) else { return }
         UserDefaults.standard.set(true, forKey: told)
-        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。", lasts: Notices.once)
+        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。", lasts: Notices.once)
     }
 
     // once a showing: a setting flipped starts the field anew

@@ -214,6 +214,18 @@ export default function boardsHarnessTest() {
         h.close();
         expect(`${after} ${code}`).assertEqual("none x'i");
       }));
+    // @Uat("KB-522")
+    it('aShiftHeldLocksCapitals', 0, async () => harnessCase('BoardsHarness/aShiftHeldLocksCapitals', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', 'Full']));
+      h.hold('shift', 600);
+      const held = h.acts.shift;
+      taps(h, ['q', 'w']);
+      const typed = h.acts.shift;
+      h.hold('shift', 600);
+      const again = h.acts.shift;
+      h.close();
+      expect(`${held} ${typed} ${again}`).assertEqual('lock lock none');
+    }));
     // a strip docked on top stands between the code row and the bar: a toolbar over the row would cover its grip
     // @Uat("ST-575")
     it('aStripOnTopKeepsTheToolbarOffTheCodeRow', 0, async () => harnessCase('BoardsHarness/aStripOnTopKeepsTheToolbarOffTheCodeRow', async () => {

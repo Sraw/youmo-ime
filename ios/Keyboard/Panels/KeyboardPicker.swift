@@ -30,11 +30,11 @@ final class KeyboardPicker: UIView {
         accessibilityViewIsModal = true
         let title = UILabel()
         title.text = "键盘"
-        title.font = .boldSystemFont(ofSize: 16)
+        title.font = .panel(16, .bold)
         title.textColor = color("keyText", .label)
         func style(_ b: UIButton, _ text: String, _ id: String, accent: Bool = false) {
             b.setTitle(text, for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 18)
+            b.titleLabel?.font = .panel(18)
             b.titleLabel?.numberOfLines = 0
             b.setTitleColor(accent ? color("accentKey", .tintColor) : color("keyText", .label), for: .normal)
             b.accessibilityIdentifier = id

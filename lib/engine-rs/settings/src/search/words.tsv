@@ -379,6 +379,9 @@ my_words_pinned	固定的词	Pinned words
 my_words_table_blocked	码表里按码屏蔽的	Blocked under a table code
 one_handed	单手模式	One-handed mode
 open_source_licenses	开源软件许可	Open source licenses
+pack_download_123	123 云盘下载	Download from 123pan
+pack_download_github	GitHub 下载	Download from GitHub
+pack_download_summary	用浏览器打开下载页（应用不联网）	Opens the download page in the browser
 pack_text	文字包	Text pack
 pet_above	宠物可以站到键盘上面	Let the pet stand on the keyboard
 pet_above_summary	主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边	A theme's pet that stands on the keyboard's top edge leans out over the app; off, it sits at the bar's end

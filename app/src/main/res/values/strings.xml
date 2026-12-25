@@ -1008,7 +1008,7 @@
     <string name="keyboard_zhuyin_full">Zhuyin (Dachen)</string>
     <string name="im_zhuyin_nine">Pinyin (Zhuyin 9 keys)</string>
     <string name="im_zhuyin">Pinyin (Zhuyin Dachen)</string>
-    <string name="zhuyin_traditional_hint">Zhuyin is usually written in Traditional Chinese: tap Simplified in ⋯ to switch.</string>
+    <string name="zhuyin_traditional_hint">Zhuyin is usually written in Traditional Chinese: tap Traditional in ⋯.</string>
     <string name="keyboard_nine">9 keys</string>
     <string name="keyboard_custom">Your own layout</string>
     <string name="keyboard_custom_named">%1$s (your own)</string>
@@ -1027,6 +1027,8 @@
     <string name="table_keyboard_summary">The on-screen keyboard every table input method is typed on: the full keyboard, or a layout of your own that has the ; and * keys.</string>
     <string name="handwriting">Handwriting</string>
     <string name="handwriting_not_here">Handwriting isn\'t available here: not in English nor a password field</string>
+    <string name="handwriting_not_on_these">Handwriting isn\'t available here: not on numbers, symbols or emoji, nor in quick input, Unicode or a pinyin lookup</string>
+    <string name="handwriting_not_exploring">Handwriting isn\'t available while a screen reader is on</string>
     <string name="handwriting_unavailable">%1$s, not available here</string>
     <string name="toolbar_more">More</string>
     <string name="handwriting_retired">Handwriting is on the toolbar now: tap its handwriting button to write on the keyboard, tap again to stop%1$s</string>
@@ -1034,7 +1036,7 @@
     <string name="handwriting_retired_traditional">. What you write now follows the simplified/traditional setting of the input method you write in</string>
     <string name="key_handwriting_retired">Handwriting on keys is now the toolbar\'s handwriting button; drawing on keys is set to off</string>
     <string name="order_changed">Candidates now follow the words before and your picks. To keep one first, hold it and choose “Pin first”.</string>
-    <string name="status_keyboard">Keyboard</string>
+    <string name="toolbar_key_settings">Key settings</string>
     <string name="learning_kind_shuangpin_keys18">Shuangpin, 18 keys</string>
     <string name="learning_kind_shuangpin_nine">Shuangpin, 9 keys</string>
     <string name="im_shuangpin_keys18">Shuangpin (18 keys)</string>
@@ -1246,11 +1248,8 @@
     <string name="filter_kind_tones">Tone filter</string>
     <string name="filter_kind_strokes">Stroke filter</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>
-    <string name="status_punctuation_english">English punctuation</string>
     <string name="status_full_width">Full-width</string>
-    <string name="status_half_width">Half-width</string>
     <string name="status_traditional">Traditional</string>
-    <string name="status_simplified">Simplified</string>
     <string name="custom_phrase_key">Typed as</string>
     <string name="custom_phrase_order">Position</string>
     <string name="custom_phrase_phrase">Phrase</string>
@@ -2072,7 +2071,7 @@
     <string name="pack_unreadable">%1$s could not be read through (%2$s). The pack you had is unchanged.</string>
     <string name="pack_import_done_hint">Imported. The .youmopack files you picked are no longer needed: you may delete them.</string>
     <string name="pack_unchanged_hint">The packs you had are unchanged.</string>
-    <string name="pack_about">The resource packs are files of their own on the page the app is downloaded from: the text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
+    <string name="pack_about">The text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
     <string name="pack_text_needed">Import the text pack to type</string>
     <!-- %1$s: one of pack_status_* -->
     <string name="pack_text_status">Text pack: %1$s</string>
@@ -2365,7 +2364,10 @@
     <string name="guide_enable_go">Turn it on</string>
     <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
-    <string name="guide_pack_body">%1$s\nWhere to download it is in the release notes (the app never goes online). Pick the voice pack along with it if you have one.</string>
+    <string name="guide_pack_body">%1$s\nDownload it in the browser (the app itself never goes online), then choose the file here. Pick the voice pack along with it if you have one.</string>
+    <string name="pack_download_github">Download from GitHub</string>
+    <string name="pack_download_123">Download from 123pan</string>
+    <string name="pack_download_summary">Opens the download page in the browser</string>
     <string name="guide_pack_pick">Choose files</string>
     <string name="guide_pack_ready">Text pack v%1$d imported</string>
     <string name="guide_pack_skip_note">Without it the keyboard cannot type; import it later in Settings → Resource packs</string>

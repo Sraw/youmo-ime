@@ -71,7 +71,7 @@ final class KeyboardPanels {
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
-    private var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
+    var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
 
     init(_ bar: CandidateBar, _ keys: SceneView, turn: ProxyTurn, host: Host) {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
@@ -94,6 +94,7 @@ final class KeyboardPanels {
         bar.endSlotIn = { [weak toolbar] in toolbar?.cell(in: $0) ?? Toolbar.button }
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
+        toolbar.oneHanded = { [weak self] in self?.keys.hands.dock != "full" }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         toolbar.backed = { [weak self] in
             self?.offers.drop()
@@ -381,7 +382,8 @@ final class KeyboardPanels {
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
-    private var barIdle: Bool { bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty }
+    // a notice is said over the toolbar, in the code row
+    private var barIdle: Bool { bar.isEmpty && (bar.status ?? "").isEmpty }
 
     private func update() {
         toolbar.look = look
@@ -491,7 +493,7 @@ final class KeyboardPanels {
 
     // saved at once and said with its undo
     private func choose(_ key: String, _ place: String, _ before: String) {
-        // a notice puts ⋯ away: it stays, its cells as the bar now is
+        // an open ⋯ is shown anew: its cells as the bar now is
         let open = more != nil
         defer { if open { showMore() } }
         let room = toolbar.room
@@ -710,6 +712,7 @@ final class KeyboardPanels {
         switch b.key {
         case "one_handed":
             c.on = keys.hands.dock != "full"
+            c.toggles = true
             c.act = { [weak self] in
                 self?.closeMore()
                 self?.act("one_handed")
@@ -727,9 +730,10 @@ final class KeyboardPanels {
             c.icon = barIcon(key: b.key, on: c.on)
         default:
             guard let t = Typing.shared.toggles.first(where: { $0.key == b.key }) else { break }
-            c.name = Toolbar.said(t)
+            c.name = Toolbar.toggles[b.key] ?? c.name
             c.icon = t.icon
             c.on = t.on
+            c.toggles = true
         }
         return c
     }
@@ -766,16 +770,21 @@ final class KeyboardPanels {
         keyboardPicker = nil
     }
 
-    private func lay(_ v: UIView) {
+    /// Said above the keys, [undo] beside it.
+    func say(_ text: String, _ undo: (() -> Void)?) { host.say(text, undo) }
+
+    /// [overBar]: the bar too, so that a tap there is [v]'s.
+    func lay(_ v: UIView, overBar: Bool = false) {
         guard let root = keys.superview?.superview else { return }
         // a finger on a key under it is let go of
         keys.letGo()
+        keys.closeColumnMenu()
         v.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(v)
         NSLayoutConstraint.activate([
             v.leadingAnchor.constraint(equalTo: keys.leadingAnchor),
             v.trailingAnchor.constraint(equalTo: keys.trailingAnchor),
-            v.topAnchor.constraint(equalTo: keys.topAnchor),
+            v.topAnchor.constraint(equalTo: overBar ? root.topAnchor : keys.topAnchor),
             v.bottomAnchor.constraint(equalTo: keys.bottomAnchor),
         ])
         UIAccessibility.post(notification: .layoutChanged, argument: v)

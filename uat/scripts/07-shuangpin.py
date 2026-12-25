@@ -459,7 +459,7 @@ def sp78(d):
     tb = script("05-toolbar")
     tb.status_panel(d)
     panel = d.screen().texts("ime")
-    d.shot("kb", "乱序17 下 ⋯ 里没有「键盘」")
+    d.shot("kb", "乱序17 下 ⋯ 里没有「切键盘」")
     d.back(0.8)
     gear(d, "双拼")
     choose(d, "双拼方案", "小鹤")
@@ -473,7 +473,7 @@ def sp78(d):
     k = d.keys(refresh=True)
     d.shot("kb", "改回小鹤：键盘一行回来是全键盘，键盘是 26 键")
     check(row is None, "乱序17 下设置里还有「键盘」一行")
-    check("键盘" not in panel, f"⋯ 里 {panel}")
+    check("切键盘" not in panel, f"⋯ 里 {panel}")
     check(back is not None and back.startswith("全键盘"), f"改回小鹤后「键盘」是「{back}」")
     check(all(ch in k for ch in "aeiou"), f"改回小鹤后键盘 {sorted(k)[:30]}")
     return f"乱序17 无键盘一行、⋯ 无键盘；改回小鹤「{back}」"

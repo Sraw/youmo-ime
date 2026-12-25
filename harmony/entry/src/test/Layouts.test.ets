@@ -5,7 +5,7 @@ import {
   layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, sweepLayouts, TABLE
 } from '../main/ets/common/Layouts';
 import { ENGLISH, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, TABLE_SETTINGS, TableSettings } from '../main/ets/common/InputMethods';
-import { hasKeyboards, keyboardOf, KeyboardsOffered, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
+import { hasKeyboards, keyboardLine, keyboardOf, KeyboardsOffered, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -89,6 +89,14 @@ function put(s: Settings, writes: LayoutWrite[]): void {
 
 export default function layoutsTest() {
   describe('Layouts', () => {
+    // @Uat("ST-680")
+    it('the_input_methods_line_says_the_keyboard_in_use_and_the_others', 0, () => {
+      const all = [[FULL, '全键盘'], ['Keys18', '18 键'], [NINE_KEYS, '九键']];
+      expect(keyboardLine(all, FULL)).assertEqual('全键盘，可换 18 键、九键');
+      expect(keyboardLine(all, NINE_KEYS)).assertEqual('九键，可换全键盘、18 键');
+      expect(keyboardLine([all[0]], FULL)).assertEqual('');
+    });
+
     it('theFilesAreListedByNameAndOneThatDoesNotReadIsShownSo', 0, () => {
       const f = new Files();
       f.write(layoutFile('b-1'), 'b-1:letters');

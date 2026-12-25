@@ -568,6 +568,15 @@ mod tests {
     }
 
     #[test]
+    fn the_download_buttons_are_found_where_the_app_has_them() {
+        for (words, id) in [("GitHub 下载", "pref:pack_download_GitHub"), ("123 云盘", "pref:pack_download_Share123")]
+        {
+            assert_eq!(ids(&OHOS, words, Language::Chinese).first().map(String::as_str), Some(id));
+            assert!(!ids(&IOS, words, Language::Chinese).iter().any(|i| i == id));
+        }
+    }
+
+    #[test]
     fn a_commands_result_says_how_to_choose_it() {
         let search = Search::new(&OHOS, &now(Language::Chinese));
         let of = |query| search.hint(&search.find(query)[0].entry.target);

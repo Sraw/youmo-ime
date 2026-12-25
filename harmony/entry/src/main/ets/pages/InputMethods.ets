@@ -1,8 +1,11 @@
 // 输入法: the input methods 🌐 goes round, in order; adding, moving and removing them, as Android's page of that name.
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { readLayout } from 'libyoumo_ohos.so';
 import { BaseShelf } from '../common/BaseShelf';
 import { aboutOf, addable, ENABLED_METHODS, movedTo, movedUp, nameOf, putBack, removed } from '../common/InputMethods';
+import { keyboardLine, keyboardOf, keyboardsOf, slotOf } from '../common/KeyboardChoices';
+import { LayoutEntry, layoutsIn } from '../common/Layouts';
 import { QUICK_SWITCH, Settings, SettingsStore, Writer } from '../common/Settings';
 import { TouchGuide } from '../ime/Speech';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, SwitchLine } from '../common/Look';
@@ -17,6 +20,7 @@ struct InputMethodsPage {
   private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
+  @Local layouts: LayoutEntry[] = [];
   @Local adding: boolean = false;
   // the one just removed and where it was, while 撤销 is offered; empty: none
   @Local gone: string = '';
@@ -26,11 +30,22 @@ struct InputMethodsPage {
   onPageShow(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
+    try {
+      this.layouts = layoutsIn(this.store.dataFiles, readLayout);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+    }
     TouchGuide.look();
   }
 
   aboutToDisappear(): void {
     clearTimeout(this.snackTimer);
+  }
+
+  // the keyboard an input method is typed on, and that there are others
+  private keyboard(im: string): string {
+    const slot = slotOf(im);
+    return slot === undefined ? '' : keyboardLine(keyboardsOf(this.s, slot, this.layouts), keyboardOf(this.s, slot, this.layouts)[0]);
   }
 
   private remove(im: string): void {
@@ -101,7 +116,14 @@ struct InputMethodsPage {
             ForEach(this.s.methods, (im: string) => {
               ListItem() {
                 Row({ space: 8 }) {
-                  Text(nameOf(im)).fontSize(18).layoutWeight(1).id(`method-${im}`)
+                  Column({ space: 2 }) {
+                    Text(nameOf(im)).fontSize(18).id(`method-${im}`)
+                    if (this.keyboard(im).length > 0) {
+                      Text(this.keyboard(im)).fontSize(13).fontColor(GREY).id(`keyboard-of-${im}`)
+                    }
+                  }
+                  .alignItems(HorizontalAlign.Start)
+                  .layoutWeight(1)
                   // the drag's way for a screen reader, too
                   Button('上移').fontSize(14).enabled(this.s.methods.indexOf(im) > 0)
                     .onClick(() => this.save((e: string[]) => movedUp(e, im)))

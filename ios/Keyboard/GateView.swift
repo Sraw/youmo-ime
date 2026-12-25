@@ -25,8 +25,8 @@ final class GateView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .secondarySystemBackground
-        title.font = .boldSystemFont(ofSize: 18)
-        hint.font = .systemFont(ofSize: 14)
+        title.font = .panel(18, .bold)
+        hint.font = .panel(14)
         hint.textColor = .secondaryLabel
         for l in [title, hint] {
             l.numberOfLines = 0
