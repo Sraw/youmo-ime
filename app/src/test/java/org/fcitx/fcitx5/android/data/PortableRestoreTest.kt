@@ -140,7 +140,7 @@ class PortableRestoreTest {
     @Test
     @Uat("ST-610")
     fun keysChangedOnAnIPhoneAreNotCopiedToTheKeysOf17AndStrokes() {
-        for (made in listOf("ios-keys-0.8.0", "ios-keys")) {
+        for (made in listOf("ios-keys-unmarked", "ios-keys")) {
             rawPrefs().edit().remove("key_lists").remove("key_swipes").commit()
             try {
                 val file = File("src/test/resources/backups/xplat/$made.youmobackup")

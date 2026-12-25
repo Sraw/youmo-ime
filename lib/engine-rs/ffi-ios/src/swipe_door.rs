@@ -694,6 +694,17 @@ impl SwipeEditor {
         slots.serialize()
     }
 
+    /// Whether the key's up or down is the user's, not the preset's: what is told of how it is drawn is of those alone.
+    pub fn is_set(&self, slot_key: String, up: bool) -> bool {
+        self.page().slots().is_set(&slot_key, up)
+    }
+
+    /// [is_set] of each, up first, with the two as the key's dialog holds them.
+    pub fn would_set(&self, slot_key: String, up: SwipeWay, down: SwipeWay) -> Vec<bool> {
+        let slots = SwipeSlots::parse(&self.trying(slot_key.clone(), up, down));
+        vec![slots.is_set(&slot_key, true), slots.is_set(&slot_key, false)]
+    }
+
     /// As [new] was given.
     pub fn layouts(&self) -> Vec<String> {
         self.layouts.clone()

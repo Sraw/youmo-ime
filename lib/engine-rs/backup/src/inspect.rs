@@ -686,7 +686,7 @@ impl Staging<'_> {
                             // Android's own start copies what an old Android's backup has
                             let android = Platform::Android.name();
                             if self.caps.platform != Platform::Android || m.app.platform != android {
-                                data::settle_keys(&mut v, &m.app.platform);
+                                data::settle_keys(&mut v, &m.app.platform, self.caps.platform);
                             }
                             (v.len() as u64, left, Some(data::settings_json(&v)))
                         },

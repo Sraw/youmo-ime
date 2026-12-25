@@ -442,8 +442,9 @@ nine keys', which are edited on tabs of their own (iPhone: ffi-ios `own_boards`,
 swipe up or down that a key has no room for is told, under the keys and in the key's dialog: every keyboard the input methods
 show is built upright and turned as the keyboard builds it, off the main thread, and the scene's `MarkFate`s are read
 (`SwipeFates` on Android; HarmonyOS's `KeySwipes.ets`; iPhone's `SwipeFates.swift` with `ThemeDrawing.fates`, the rule in
-youmo-board's `swipe_fates`). Nothing is said of a way that is off or placed 无, nor where a scene was not made. What goes into
-the keyboard's env (roots, compact, key style, places) has to go into the page's too, or the page says another thing than the
+youmo-board's `swipe_fates`). Told of are the ways the user set alone (`SwipeSlots::is_set`; else a table's
+roots would have a line for every key), none that is off or placed 无, and nothing where a scene was not made. What goes into
+the keyboard's env (roots, compact, key style, places, 单手's side) has to go into the page's too, or the page says another thing than the
 keys show. 使用变量's help, 插入变量, 现在打出 and what is not filled in, is one part under any field (`TextVariableHelp`, Kotlin and
 Swift): the table and the mistakes are the engine's `TextVariables`, only the words for each variable are the platform's, in
 the table's order.
@@ -2598,7 +2599,8 @@ Android's start copies the 26 keys' settings to 乱序17's own keys and the nine
 `key_lists` and `key_swipes` have no `#copied` mark; a phone from before those keys were named needs it. HarmonyOS and iPhone
 never had that phone, copy nothing at start, and 0.8.0 wrote no mark there. So youmo-backup's `data::settle_keys` goes by the
 platform the backup is from: another platform's is marked, uncopied, as it is restored and, for an Android of 0.8.0, as it is
-written; Android's without a mark is copied where it is restored on another platform, and left to Android's start on Android.
+written (a text with no room left for the mark under `LONG_TEXT_MAX` is marked on Android alone, whose store has no
+limit); Android's without a mark is copied where it is restored on another platform, and left to Android's start on Android.
 A new pair of names in `KeyCopy` (youmo-board) needs nothing more there. Tests: `export/tests.rs`, `PortableRestoreTest`
 with a backup an iPhone simulator made.
 

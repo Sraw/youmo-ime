@@ -53,4 +53,15 @@ struct SizeStyle: Equatable {
         keyboardRoom(theme: theme, wide: Double(screen.width), high: Double(screen.height), below: Double(below),
                      set: sizes, textSp: textSp, reading: reading, codeRow: codeRow, syllables: syllables)
     }
+
+    static let sideKey = "one_handed_side"
+
+    static func styleKey(landscape: Bool) -> String { landscape ? "keyboard_style_landscape" : "keyboard_style_portrait" }
+
+    /// Where 单手 puts the keys on a keyboard [width] wide; nil where it is off for this turn, or leaves too little beside them.
+    static func hand(_ store: UserDefaults?, landscape: Bool, width: CGFloat) -> HandPlace? {
+        let key = styleKey(landscape: landscape)
+        guard oneHanded(style: store?.string(forKey: key) ?? "", under: store?.string(forKey: key + "_under") ?? "") else { return nil }
+        return oneHandedPlace(side: store?.string(forKey: sideKey) ?? "Right", width: Int32(width))
+    }
 }

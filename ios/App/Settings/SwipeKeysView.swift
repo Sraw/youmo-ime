@@ -14,8 +14,8 @@ struct SwipeKeysView: View {
     @State private var scrolls: [ScrollRow] = []
     /// 宠物's gestures set.
     @State private var pets = 0
-    /// tabs.count: 滑动列; one past it: 宠物.
-    @State private var tab = 0
+    /// The chosen card, by its tab's `form`: a keyboard gone takes no other's place. The first where it is none's.
+    @State private var form = ""
     @State private var selecting = false
     @State private var selected: Set<String> = []
     @State private var changed = false
@@ -29,6 +29,22 @@ struct SwipeKeysView: View {
     @State private var resetting = false
     @StateObject private var fates = SwipeFates()
     @Environment(\.colorScheme) private var scheme
+
+    private static let scroll = "scroll", pet = "pet"
+
+    /// tabs.count: 滑动列; one past it: 宠物.
+    private var tab: Int {
+        switch form {
+        case Self.scroll: return tabs.count
+        case Self.pet: return tabs.count + 1
+        default: return tabs.firstIndex { $0.form == form } ?? 0
+        }
+    }
+
+    /// The chosen card's chip; "" till the tabs are read.
+    private var shown: String {
+        tab < tabs.count ? tabs[tab].form : tabs.isEmpty ? "" : form
+    }
 
     var body: some View {
         List {
@@ -201,17 +217,22 @@ struct SwipeKeysView: View {
     }
 
     private var tabStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack {
-                ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
-                    let picked = selecting ? t.keys.filter(selected.contains).count : 0
-                    chip(Self.title(t) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
-                         on: i == tab, id: "swipeTab-\(t.form)") { tab = i }
+        ScrollViewReader { strip in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
+                        let picked = selecting ? t.keys.filter(selected.contains).count : 0
+                        chip(Self.title(t) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
+                             on: i == tab, id: "swipeTab-\(t.form)") { form = t.form }.id(t.form)
+                    }
+                    let set = scrolls.filter(\.set).count
+                    chip("滑动列" + (set > 0 ? " · 改过 \(set) 类" : ""), on: tab == tabs.count, id: "swipeTab-scroll") { form = Self.scroll }.id(Self.scroll)
+                    chip("宠物" + (pets > 0 ? " · 设了 \(pets) 个" : ""), on: tab == tabs.count + 1, id: "swipeTab-pet") { form = Self.pet }.id(Self.pet)
                 }
-                let set = scrolls.filter(\.set).count
-                chip("滑动列" + (set > 0 ? " · 改过 \(set) 类" : ""), on: tab == tabs.count, id: "swipeTab-scroll") { tab = tabs.count }
-                chip("宠物" + (pets > 0 ? " · 设了 \(pets) 个" : ""), on: tab == tabs.count + 1, id: "swipeTab-pet") { tab = tabs.count + 1 }
             }
+            // a chosen one off the edge comes in sight
+            .onAppear { strip.scrollTo(shown, anchor: .center) }
+            .onChange(of: shown) { shown in strip.scrollTo(shown, anchor: .center) }
         }
     }
 
@@ -261,7 +282,7 @@ struct SwipeKeysView: View {
         guard let seen = fates.seen else { return [] }
         let set = editor.settings()
         return t.rows.flatMap { $0 }.filter { !$0.elsewhere }.flatMap { cap in
-            [("上滑", true), ("下滑", false)].filter { SwipeFates.drawn(set, up: $0.1) }.compactMap { name, up in
+            [("上滑", true), ("下滑", false)].filter { SwipeFates.drawn(set, up: $0.1) && editor.isSet(slotKey: cap.slotKey, up: $0.1) }.compactMap { name, up in
                 let label = t.form == "fn" ? Self.functionNames[cap.label] ?? cap.label : cap.label
                 return seen.note(name: cap.slotKey, up: up).map { "\(label) \(name)：\(SwipeFates.said($0))" }
             }
@@ -611,6 +632,7 @@ private struct KeyDialog: View {
     private func fate(_ id: String) -> String? {
         let up = id == "up"
         guard ["up", "down"].contains(id), SwipeFates.drawn(editor.settings(), up: up),
+              editor.wouldSet(slotKey: cap.slotKey, up: self.up, down: down)[up ? 0 : 1],
               let n = fates.seen?.note(name: cap.slotKey, up: up) else { return nil }
         let strokes = !up && ["text", "command", "press"].contains(down.kind) && Self.plainKeys()
         return SwipeFates.said(n) + (strokes ? "\n这个键以后不能起笔" : "")
