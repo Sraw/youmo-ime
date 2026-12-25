@@ -107,6 +107,16 @@ interface ClipboardDao {
     @Query("UPDATE ${ClipboardEntry.TABLE_NAME} SET deleted=0 WHERE id in (:ids) AND deleted=1")
     suspend fun undoDelete(vararg ids: Int)
 
+    // an IN over all of them, not one look a row: an undone clear may be of thousands
+    @Query(
+        "DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE id in (:ids) AND deleted=1 AND sensitive || text IN " +
+            "(SELECT sensitive || text FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=0 AND deleted=0)"
+    )
+    suspend fun purgeCopiedAgain(vararg ids: Int)
+
+    @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE id<>:id AND text=:text AND sensitive=:sensitive AND pinned=:favorite AND deleted=0")
+    suspend fun deleteOthersOf(id: Int, text: String, sensitive: Boolean, favorite: Boolean)
+
     @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE deleted=1")
     suspend fun purgeAllMarked()
 
