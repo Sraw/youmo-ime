@@ -1,3 +1,4 @@
+import fontGapsTest from './FontGaps.test';
 import filesTest from './Files.test';
 import backupTest from './Backup.test';
 import packsTest from './Packs.test';
@@ -98,6 +99,7 @@ export default function testsuite() {
   packSessionTest();
   touchesTest();
   filesTest();
+  fontGapsTest();
   backupTest();
   hardwareSettingsTest();
   hardwareTest();

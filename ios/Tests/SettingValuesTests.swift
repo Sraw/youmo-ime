@@ -36,6 +36,15 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(ticked?.value, .bool(on: true))
     }
 
+    func testNowIsWhatIsStoredOrTheKeyboardsDefault() {
+        XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"))
+        XCTAssertEqual(["Wubi/Hint", "Cangjie/Hint"].map { SettingValues.now($0, in: settings) }, [.bool(on: true), .bool(on: false)])
+        settings.set(true, forKey: "Cangjie/Hint")
+        settings.set("Radicals", forKey: "Cangjie/KeyLabels")
+        XCTAssertEqual(SettingValues.now("Cangjie/Hint", in: settings), .bool(on: true))
+        XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"), "what the keyboard cannot take")
+    }
+
     // @Uat("ST-599")
     func testEachCorrectionIsASwitchOfItsOwn() {
         guard case .noted(_, let flags)? = SettingTexts.shared.flatMap(\.items).first(where: { $0.id == "Corrections" })?.look else {
@@ -68,7 +77,9 @@ final class SettingValuesTests: XCTestCase {
                 case .switch, .number: XCTAssertTrue(names.isEmpty, item.id)
                 case .choice(let values):
                     XCTAssertTrue(names.allSatisfy { values.contains($0.value) }, item.id)
-                    XCTAssertTrue(names.contains { .text(text: $0.value) == rows[item.id]?.value }, item.id)
+                    // 长按空格's default, 语音输入, is none of this phone's: 无 is shown, as it does
+                    XCTAssertEqual(names.contains { .text(text: $0.value) == rows[item.id]?.value },
+                                   item.id != "space_long_press_behavior", item.id)
                 default: XCTFail("\(item.id) is no row")
                 }
             case .level(let names):
@@ -114,5 +125,12 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(SettingItem.offered("InField", names), "Floating")
         SettingValues.put("code_row_style", .text(text: "InField"), in: settings)
         XCTAssertEqual(settingRows(stored: SettingValues.stored(in: settings), facts: [])["code_row_style"]?.value, .text(text: "InField"))
+    }
+
+    /// The room under the keyboard each way up is known however the app is held.
+    func testTheRoomUnderTheKeyboardIsKnownTurned() {
+        XCTAssertEqual(ScreenRoom.below(now: 34, landscape: false), [34, 21])
+        XCTAssertEqual(ScreenRoom.below(now: 21, landscape: true), [34, 21])
+        XCTAssertEqual(ScreenRoom.below(now: 0, landscape: true), [0, 0], "a home button")
     }
 }

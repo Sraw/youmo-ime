@@ -87,9 +87,11 @@ export async function undrawnOf(chars: string[], font: string): Promise<number[]
   return undrawn;
 }
 
-async function undrawnFound(chars: string[]): Promise<number[]> {
+/** [undrawnOf] found anew; [turn] awaited before each piece, for one who types meanwhile. */
+export async function undrawnFound(chars: string[], turn?: () => Promise<void>): Promise<number[]> {
   const out: number[] = [];
   for (let from = 0; from < chars.length; from += CHECKED) {
+    await turn?.();
     const piece = chars.slice(from, from + CHECKED);
     const glyphs = glyphsOf(piece);
     // not one to a character, which says nothing of any: all taken as drawn

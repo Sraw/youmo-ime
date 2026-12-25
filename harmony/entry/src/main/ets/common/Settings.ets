@@ -122,6 +122,8 @@ const HANDWRITING_RESTORED = 'handwriting_restored';
 // 展开候选's split page's mask, the board crate's ZonesHint: the keyboard's, as `<ZONES_HINT_AGAIN then>|<hint>`, and when
 // 手势's 「再显示一次」 last started it anew in the app's file
 export const ZONES_HINT = 'expanded_zones_hint_seen';
+// 注音's word on 繁体字 was said, once ever
+export const ZHUYIN_TOLD = 'zhuyin_traditional_told';
 export const ZONES_HINT_AGAIN = 'expanded_zones_hint_again';
 // the system's row under the keyboard upright and turned, vp, as the keyboard was last told: 大小与样式's sliders start over it
 export const SYSTEM_ROWS: string[] = ['system_row', 'system_row_landscape'];
@@ -163,9 +165,13 @@ export const CLIPBOARD_UNLIMITED = 2147483647;
 const CLIPBOARD_LIMIT_DEFAULT = 10;
 // 用我的输入习惯
 export const USE_HABITS = 'learning.use_habits';
-// 语音输入's, by AppPrefs' keys: the space's long press (SpaceLongPressBehavior, of which only Voice does anything here)
+// 长按空格 (AppPrefs' SpaceLongPressBehavior), its choices in Android's order
 export const SPACE_LONG_PRESS = 'space_long_press_behavior';
 export const HOLD_TALKS = 'Voice';
+export const SPACE_HOLDS: string[][] = [['None', '无'], ['Enumerate', '轮换输入法'], ['ToggleActivate', '在当前输入法和第一个输入法之间切换'],
+  ['ShowPicker', '显示输入法选择对话框'], [HOLD_TALKS, '语音输入']];
+export const LANG_KEY = 'show_lang_switch_key';
+// 语音输入's, by AppPrefs' keys
 export const VOICE_PAUSE = 'voice_pause_playback';
 export const VOICE_END_MARK = 'voice_end_mark';
 export const VOICE_END_MARKS: string[][] = [['Auto', '按输入框', '按输入框：聊天、搜索框和单行输入框里不加'],
@@ -195,7 +201,7 @@ export const WORDS_GEN = 'words_gen';
 export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT].concat(SYSTEM_ROWS);
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT, ZHUYIN_TOLD].concat(SYSTEM_ROWS);
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -406,6 +412,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ZONES_HINT's hint since ZONES_HINT_AGAIN
   zonesHint: string = '';
   zonesHintAgain: number = 0;
+  zhuyinTold: boolean = false;
   // SYSTEM_ROWS, -1 where the keyboard was not told yet
   systemRows: number[] = [-1, -1];
   englishAutoCaps: boolean = true;
@@ -432,7 +439,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   rareChars: string = '';
   rareCharsGen: number = 0;
   // 语音输入's
-  holdTalks: boolean = true;
+  spaceHold: string = HOLD_TALKS;
+  langKey: boolean = true;
   voicePause: boolean = true;
   voiceEndMark: string = 'Auto';
   voiceUnitSymbols: boolean = false;
@@ -608,6 +616,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
       const row = ime(key, -1);
       return typeof row === 'number' ? row : -1;
     });
+    s.zhuyinTold = ime(ZHUYIN_TOLD, false) === true;
     const hint = text(ime, ZONES_HINT);
     const since = `${s.zonesHintAgain}|`;
     s.zonesHint = hint.startsWith(since) ? hint.substring(since.length) : '';
@@ -626,7 +635,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.phrasesGen = time(app, PHRASES_GEN);
     s.commonWordsGen = time(app, COMMON_WORDS_GEN);
     s.rareCharsGen = time(app, RARE_CHARS_GEN);
-    s.holdTalks = app(SPACE_LONG_PRESS, HOLD_TALKS) === HOLD_TALKS;
+    s.spaceHold = SPACE_HOLDS.find((c: string[]) => c[0] === text(app, SPACE_LONG_PRESS))?.[0] ?? HOLD_TALKS;
+    s.langKey = app(LANG_KEY, true) !== false;
     s.voicePause = app(VOICE_PAUSE, true) !== false;
     s.voiceEndMark = VOICE_END_MARKS.find((m: string[]) => m[0] === text(app, VOICE_END_MARK))?.[0] ?? 'Auto';
     s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;

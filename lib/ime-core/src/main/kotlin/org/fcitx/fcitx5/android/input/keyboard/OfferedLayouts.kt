@@ -9,7 +9,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 
 /**
- * Which of the user's layouts each slot's ([ImKeyboards.SLOTS]) keyboard choice lists (⋯ → 键盘, an input method's 键盘):
+ * Which of the user's layouts each slot's ([ImKeyboards.SLOTS]) keyboard choice lists (⋯ → 切键盘, an input method's 键盘):
  * those 用在… turned on for it, its current one whatever is stored. Stored as [HEADER] then a line a slot, `pinyin id id…`;
  * [parse] never throws.
  */

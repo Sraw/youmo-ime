@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  lookForPack, OpenPack, PackDoors, PackFound, PackGate, packLine, PackLook, packToUse, PackTries, PackWatch
+  lookForPack, OpenPack, PACK_PAGES, PackDoors, PackFound, PackGate, packLine, PackLook, packToUse, PackTries, PackWatch
 } from '../main/ets/common/Packs';
 import { NO_FILE } from '../main/ets/common/Files';
 import { PackImports, PackRun, PART_NAME } from '../main/ets/common/PackImports';
@@ -146,6 +146,12 @@ function look(d: Doors): PackLook {
 
 export default function packsTest() {
   describe('Packs', () => {
+    // @Uat("SET-18")
+    it('a_pack_is_downloaded_from_either_page', 0, () => {
+      expect(Array.from(PACK_PAGES.entries()).map((p: [string, string]) => p.join(' ')).join('|')).assertEqual(
+        'GitHub 下载 https://github.com/Sraw/youmo-ime/releases|123 云盘下载 https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#');
+    });
+
     it('only_a_missing_file_in_an_open_directory_is_no_pack', 0, () => {
       const d = new Doors();
       expect(look(d).found).assertEqual(PackFound.NONE);

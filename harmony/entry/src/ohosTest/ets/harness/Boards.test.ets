@@ -16,6 +16,7 @@ import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_CODE, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
@@ -118,8 +119,49 @@ async function nineSlowRun(field: FakeField, asked: boolean): Promise<string> {
   }
 }
 
+// the bottom row's keys and the space's width, 🌐 shown and not; the two rows as wide as each other
+async function globeGone(h: KeyboardHarness): Promise<string> {
+  const row = (): KeyNode[] => {
+    const bottom = h.key('space').bounds.bottom;
+    return h.scene().keys.filter((k: KeyNode) => Math.abs(k.bounds.bottom - bottom) < 2);
+  };
+  const right = (): number => Math.round(Math.max(...row().map((k: KeyNode) => k.hit.bounds.right)));
+  const wide = (): number => h.key('space').bounds.right - h.key('space').bounds.left;
+  const had = row().some((k: KeyNode) => k.id === 'lang');
+  const before = [wide(), right()];
+  await h.put(LANG_KEY, false);
+  h.switchField(new FakeField());
+  const has = h.scene().keys.some((k: KeyNode) => k.id === 'lang');
+  const after = [wide(), right()];
+  await h.put(LANG_KEY, true);
+  return `${had} ${has} ${after[0] > before[0]} ${after[1] === before[1]}`;
+}
+
 export default function boardsHarnessTest() {
   describe('BoardsHarness', () => {
+    // @Uat("ST-20", "KB-113")
+    it('noLanguageKeyAWiderSpaceOnEveryKeyboard', 0, async () => harnessCase('BoardsHarness/noLanguageKeyAWiderSpaceOnEveryKeyboard',
+      async () => {
+        const said: string[] = [];
+        for (const k of ['Full', 'NineKeys', 'Keys14', 'Keys18', 'ZhuyinNine', 'ZhuyinFull']) {
+          const h = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', k]));
+          said.push(`${k} ${await globeGone(h)}`);
+          h.close();
+        }
+        for (const im of [STROKE, WUBI, ENGLISH]) {
+          const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([im])]));
+          said.push(`${im} ${await globeGone(h)}`);
+          h.close();
+        }
+        // a layout of the user's
+        const own = await KeyboardHarness.typing(new FakeField(), settings());
+        await ownSwapped(own, 'qwerty', /<key id="q"[\s\S]*?<\/key>/, /<key id="w"[\s\S]*?<\/key>/, 1);
+        const mine = own.acts.userLayout() !== undefined;
+        said.push(`own ${await globeGone(own)}`);
+        own.close();
+        expect(mine).assertTrue();
+        expect(said.filter((s: string) => !s.endsWith(' true false true true')).join('; ')).assertEqual('');
+      }));
     // @Uat("KB-169")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb169
     it('pinyinOnFourteenEighteenAndZhuyinNine', 0, async () => harnessCase('BoardsHarness/pinyinOnFourteenEighteenAndZhuyinNine',
@@ -172,6 +214,18 @@ export default function boardsHarnessTest() {
         h.close();
         expect(`${after} ${code}`).assertEqual("none x'i");
       }));
+    // @Uat("KB-522")
+    it('aShiftHeldLocksCapitals', 0, async () => harnessCase('BoardsHarness/aShiftHeldLocksCapitals', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', 'Full']));
+      h.hold('shift', 600);
+      const held = h.acts.shift;
+      taps(h, ['q', 'w']);
+      const typed = h.acts.shift;
+      h.hold('shift', 600);
+      const again = h.acts.shift;
+      h.close();
+      expect(`${held} ${typed} ${again}`).assertEqual('lock lock none');
+    }));
     // a strip docked on top stands between the code row and the bar: a toolbar over the row would cover its grip
     // @Uat("ST-575")
     it('aStripOnTopKeepsTheToolbarOffTheCodeRow', 0, async () => harnessCase('BoardsHarness/aStripOnTopKeepsTheToolbarOffTheCodeRow', async () => {

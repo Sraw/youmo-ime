@@ -4,6 +4,7 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { Piece } from '../../../main/ets/ime/VoiceLost';
+import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
@@ -969,6 +970,10 @@ export default function typingHarnessTest() {
                     lost.push(`${name} ${app} ${refused} ${then} ${ms}: ${field.text}|${board}`);
                   }
                 }
+                // 440 in one go hold the main thread past the 6 s the system calls a freeze
+                await new Promise<void>((done: () => void) => {
+                  setTimeout(done, 20);
+                });
               }
             }
           }
@@ -1294,16 +1299,20 @@ export default function typingHarnessTest() {
           new Map<string, preferences.ValueType>([['input_methods', '["engine-stroke"]']]));
         // the words are read off the main thread: strokes typed before them list characters alone, not listed again
         for (let tries = 0; tries < 50 && !Typing.shown.candidates.includes('晚上'); tries++) {
-          while (Typing.shown.code !== '') {
+          for (let left = 40; Typing.shown.code !== ''; left--) {
+            if (left === 0) {
+              throw new Error(`40 backspaces leave ${Typing.shown.code}`);
+            }
             h.tap('backspace');
-            h.settle();
+            // lets the main thread go too, as below
+            await h.wait(1);
           }
           await new Promise<void>((done: () => void) => {
             setTimeout(done, 100);
           });
           for (const c of "sz'sh'sz'nn'sz'pz") {
             Typing.key(c);
-            h.settle();
+            await h.wait(1);
           }
         }
         Typing.codeCursorTo(1);
@@ -1586,6 +1595,27 @@ export default function typingHarnessTest() {
       h.close();
       expect(said).assertEqual('主题放进展开栏了，剪贴板挪到了面板');
       expect(open).assertTrue();
+    }));
+    // @Uat("TB-482")
+    it('whatNoFontDrawsIsNoCandidate', 0, async () => harnessCase('TypingHarness/whatNoFontDrawsIsNoCandidate', async () => {
+      const kept = FontGapsMemory.it;
+      const offered = async (lacking: string | undefined): Promise<boolean> => {
+        if (lacking !== undefined) {
+          kept.save([['emoji', lacking]]);
+        }
+        const h = await KeyboardHarness.typing(new FakeField());
+        await h.until(() => kept.get('of').length > 0, 30000);
+        'xiao'.split('').forEach((k: string) => h.tap(k));
+        h.settle();
+        const all = Typing.shown.candidates.includes('😄');
+        h.close();
+        return all;
+      };
+      const drawn = await offered(undefined);
+      const found = kept.get('emoji');
+      afterCase(() => kept.save([['emoji', found]]));
+      const lacking = await offered('😄');
+      expect(`${drawn} ${lacking}`).assertEqual('true false');
     }));
     it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {
       let measures = 0;

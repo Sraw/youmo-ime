@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.rawPrefs
 import org.fcitx.fcitx5.android.core.zipOf
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.BuiltinPacks
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
@@ -133,6 +134,28 @@ class PortableRestoreTest {
         theme.put("v4/mine/theme.xml", pack("mine"))
         external.put("notes/a.txt", "the phone's")
         external.put("notes/b.txt", "the phone's")
+    }
+
+    /** Backups an iPhone simulator made (iOS `BackupTests.testABackupSaysThatNoKeysWereCopied`): with no mark, as 0.8.0 writes, and as now. */
+    @Test
+    @Uat("ST-610")
+    fun keysChangedOnAnIPhoneAreNotCopiedToTheKeysOf17AndStrokes() {
+        for (made in listOf("ios-keys-unmarked", "ios-keys")) {
+            rawPrefs().edit().remove("key_lists").remove("key_swipes").commit()
+            try {
+                val file = File("src/test/resources/backups/xplat/$made.youmobackup")
+                assertFalse(UserDataManager.read(file.inputStream(), phone(made)).restore().stillPending)
+                // as the next start does
+                AppPrefs(rawPrefs()).dropRetired()
+                for (key in listOf("key_lists", "key_swipes")) {
+                    val text = rawPrefs().getString(key, null).orEmpty()
+                    assertTrue("$made $key: $text", "full/h" in text && "t9/2" in text)
+                    assertFalse("$made $key: $text", "luan17/" in text || "stroke/" in text)
+                }
+            } finally {
+                rawPrefs().edit().remove("key_lists").remove("key_swipes").commit()
+            }
+        }
     }
 
     @Test

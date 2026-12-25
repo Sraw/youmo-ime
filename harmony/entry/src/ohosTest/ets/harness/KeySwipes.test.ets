@@ -10,6 +10,7 @@ import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
+import { SymbolStore } from '../../../main/ets/ime/Symbols';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { BarToggle, petActionsRead, petActionsSet, SwipePageDoor, SwipeSlotData } from 'libyoumo_ohos.so';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
@@ -324,6 +325,8 @@ export default function keySwipesHarnessTest() {
         for (const pattern of [inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_TEXT]) {
           for (const way of ways) {
             const field = new FakeField(pattern, inputMethodEngine.ENTER_KEY_TYPE_GO);
+            // the main thread let go between rounds: held for seconds on a busy machine, the system kills the app
+            await h.wait(1);
             h.switchField(field);
             h.acts.showLayout('Text');
             h.settle();
@@ -544,9 +547,12 @@ export default function keySwipesHarnessTest() {
       const slots = ['fn/backspace.up\tdelete_word', 'fn/backspace.down\trestore'];
       const h = await KeyboardHarness.typing(field, settings(['key_swipes', `@1\tfirst-up\n${slots.join('\n')}`]));
       typed(h, 'women');
+      // 搜索 is a key of the emoji panel's: opened without it, the search has no skin tone and fails
+      h.acts.openPanel('Emoji');
       h.acts.openPanel('EmojiSearch');
       h.type('xiao');
       const asked = EMOJI_PANEL.typed;
+      const found = EMOJI_PANEL.found.length;
       h.swipe('backspace', 0, UP);
       const none = EMOJI_PANEL.typed;
       h.swipe('backspace', 0, UP);
@@ -572,6 +578,7 @@ export default function keySwipesHarnessTest() {
       h.settle();
       h.close();
       expect(`${asked}|${none}|${back}`).assertEqual('xiao||xiao');
+      expect(found > 0).assertTrue();
       expect(`${clips}|${clipsBack}`).assertEqual('|gy');
       expect(`${lines}|${line}`).assertEqual('xiao|我们|gy|我们');
       expect(field.text).assertEqual('我们');
@@ -864,7 +871,7 @@ export default function keySwipesHarnessTest() {
       act('keyboard', () => {});
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
-      if (typed() !== '你好你好|ni|false') {
+      if (typed() !== '你好你好||false') {
         left.push(`keyboard: ${typed()}`);
       }
       h.close();
@@ -884,6 +891,24 @@ export default function keySwipesHarnessTest() {
       h.close();
       expect(cleared).assertEqual('你||0');
       expect(on).assertEqual('你好');
+    }));
+    // the panels' 最近 go with it; those used before the span stay
+    // @Uat("TB-313")
+    it('clearingTakesThePanelsRecents', 0, async () => harnessCase('KeySwipesHarness/clearingTakesThePanelsRecents', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      // the test's context opens no preferences: a panel's store in memory, as before the first unlock
+      const kept = SymbolStore.open(() => {
+        throw new Error('none');
+      });
+      const now = Date.now();
+      kept.recent.use('@', now - 7200000, true);
+      kept.recent.use('#', now, true);
+      const before = kept.shown(true).join('');
+      Typing.clearRecent('Hour');
+      h.settle();
+      const left = kept.shown(true).join('');
+      h.close();
+      expect(`${before}|${left}`).assertEqual('#@|@');
     }));
     // Unicode input's code over English is not the field's word: it stays on the bar, and its first character goes in
     // @Uat("KB-474")

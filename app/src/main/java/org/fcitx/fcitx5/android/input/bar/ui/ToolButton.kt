@@ -101,7 +101,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
     /**
      * Said as a checkable node (stateDescription is API 30's). [checkable] false where its name is the state's
-     * or the tap's (简繁, 我的输入习惯), which a checked state would contradict.
+     * or the tap's (单词提示, 我的输入习惯), which a checked state would contradict.
      */
     fun setOn(on: Boolean, checkable: Boolean = true) {
         this.on = on

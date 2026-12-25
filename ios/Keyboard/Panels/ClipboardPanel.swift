@@ -8,6 +8,7 @@ final class ClipboardPanel: UIView {
         /// Typed at the cursor, past the engine.
         var type: (String) -> Void
         var say: (_ text: String, _ undo: (() -> Void)?) -> Void
+        var sayOnce: (String) -> Void
         var close: () -> Void
         /// The clips changed, maybe after this panel closed: the one open now shows them.
         var changed: () -> Void
@@ -42,6 +43,7 @@ final class ClipboardPanel: UIView {
             return !done ? .failed : kept ? .kept : .refused
         },
         say: { [weak self] in self?.host.say($0, nil) },
+        sayOnce: host.sayOnce,
         done: { [weak self] in self?.pastedOne() },
         kept: { [weak self] in self?.copied() },
         seen: { PasteMarks.seen },
@@ -85,7 +87,8 @@ final class ClipboardPanel: UIView {
     // ClipboardChunksWindow's
     private static let splitChars: UInt32 = 5000
     private static let hitBefore: UInt32 = 8, hitChars: UInt32 = 40
-    fileprivate static let cardFont = UIFont.systemFont(ofSize: 14), pieceFont = UIFont.systemFont(ofSize: 16)
+    fileprivate static var cardFont: UIFont { .panel(14) }
+    fileprivate static var pieceFont: UIFont { .panel(16) }
 
     #if DEBUG
     static var alive = 0
@@ -334,6 +337,7 @@ final class ClipboardPanel: UIView {
     private func button(_ title: String, _ id: String, on: Bool = false, can: Bool = true, _ act: @escaping () -> Void) -> UIButton {
         let b = UIButton(type: .system, primaryAction: UIAction { _ in act() })
         b.setTitle(title, for: .normal)
+        // up to eight of these in one row: larger, they do not fit a 375 pt screen
         b.titleLabel?.font = .systemFont(ofSize: 15)
         b.setTitleColor(on ? accent : color("altKeyText", .label), for: .normal)
         b.isEnabled = can
@@ -451,7 +455,7 @@ final class ClipboardPanel: UIView {
     private func label(_ text: String, _ size: CGFloat, dim: Bool = false, _ id: String? = nil) -> UILabel {
         let l = UILabel()
         l.text = text
-        l.font = .systemFont(ofSize: size)
+        l.font = .panel(size)
         l.textColor = ink.withAlphaComponent(dim ? 0.7 : 1)
         l.numberOfLines = 0
         l.textAlignment = .center
@@ -664,7 +668,7 @@ final class ClipboardPanel: UIView {
                 l.act()
             }
             b.setTitleColor(color("popupText", .label), for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 16)
+            b.titleLabel?.font = .panel(16)
             b.heightAnchor.constraint(equalToConstant: 38).isActive = true
             all.addArrangedSubview(b)
         }

@@ -174,12 +174,18 @@ abstract class BaseKeyboard(
 
     var inkSink: ((InkReading, piece: Int) -> Unit)? = null
 
+    /** A character's first stroke on the keys. */
+    var inkBegins: (() -> Unit)? = null
+
     private var keyInk: KeyInk? = null
 
     private var keyWriting: KeyWriting? = null
 
     /** Whether the keys take handwriting now. */
     val writes: Boolean get() = keyWriting?.now == true
+
+    /** Whether it has letters, which are written on. */
+    val writtenOn: Boolean get() = keyWriting != null
 
     protected open fun onWritesChanged() {}
 
@@ -219,6 +225,7 @@ abstract class BaseKeyboard(
         val ink = KeyInk(
             this, color, width, pause = { prefs.keyboard.handwritingPause.getValue().millis },
             deliver = { reading, piece -> inkSink?.invoke(reading, piece) },
+            begins = { inkBegins?.invoke() },
         ).also { keyInk = it }
         val area = LetterArea(letters, writesAlso).also { letterArea = it }
         keyWriting = KeyWriting(this, ink, area, prefs.internal.handwritingOpen, { canvas }, { keysIm }, { inPasswordField }, { tempMode }) {

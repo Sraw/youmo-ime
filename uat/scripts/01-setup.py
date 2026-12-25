@@ -217,6 +217,8 @@ def set18(d):
     check(state == "还没有文字包，导入后才能打字", f"首页「{state}」")
     # the browser and 123's page are looked at by hand (the emulator may have no network)
     check(d.home_node("pack-download"), "首页没有文字包的下载说明")
+    for page in ("GitHub 下载", "123 云盘下载"):
+        check(d.home_node(f"pack-download-{page}"), f"首页没有「{page}」")
     if not d.gate():
         d._refocus()
     d._tap_node("gate-switch")

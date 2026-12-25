@@ -346,7 +346,7 @@ class ToolbarUatTest {
         val im = opened(s(R.string.input_method_options))
         page(im).let { assertTrue(it, it.contains("InputMethodConfig")) }
         h.start()
-        val keys = opened(s(R.string.virtual_keyboard))
+        val keys = opened(s(R.string.toolbar_key_settings))
         page(keys).let { assertTrue(it, it.contains("Keys")) }
         h.start()
         val gear = opened(null, R.string.open_input_method_settings)
@@ -575,7 +575,7 @@ class ToolbarUatTest {
 
     private fun barButtons(): List<String> {
         val names = ToolbarButton.entries.map { s(ToolbarButtonLooks.of(it).label) }.toSet() +
-            listOf(R.string.status_simplified, R.string.status_traditional, R.string.learning_habits_on).map(::s)
+            listOf(R.string.status_traditional, R.string.learning_habits_on).map(::s)
         return KeyboardHarness.all(h.bar).filter { h.shown(it) && it.contentDescription?.toString() in names }
             .sortedBy { h.box(it).left }.map { it.contentDescription.toString() }.toList()
     }

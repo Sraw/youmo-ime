@@ -61,6 +61,42 @@ final class LooksHarnessTests: HarnessCase {
         }
     }
 
+    /// A panel's words follow the system's text size: never under their own, and no larger than the panel holds.
+    func testAPanelsWordsFollowTheSystemsTextSize() {
+        func size(_ c: UIContentSizeCategory) -> CGFloat { UIFont.panel(16, .regular, UITraitCollection(preferredContentSizeCategory: c)).pointSize }
+        XCTAssertEqual(size(.extraSmall), 16)
+        XCTAssertEqual(size(.large), 16)
+        XCTAssertGreaterThan(size(.extraExtraExtraLarge), 18)
+        XCTAssertEqual(size(.accessibilityExtraExtraExtraLarge), 16 * 1.45, accuracy: 0.01)
+    }
+
+    /// ⋯'s cells and the line under them are whole in the largest text, nothing half under 关闭.
+    func testTheMorePanelIsWholeInTheLargestText() throws {
+        UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        defer { UIFont.panelTraits = nil }
+        try launch()
+        app.buttons["bar-menu"].tap()
+        app.buttons["bar-more"].tap()
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 5), app.debugDescription)
+        h.settle()
+        let scroll = try XCTUnwrap(view("more-panel")?.subviews.compactMap { $0 as? UIScrollView }.first)
+        XCTAssertLessThanOrEqual(scroll.contentSize.height, scroll.bounds.height + 0.5)
+    }
+
+    /// A held bar button's menu shows all its lines, 取消 whole under them.
+    func testAHeldBarButtonsLinesAllShow() throws {
+        try launch(["-testPanels", "YES"])
+        app.buttons["bar-menu"].tap()
+        app.buttons["bar-clipboard"].press(forDuration: 1)
+        XCTAssertTrue(app.buttons["toolbar-menu-cancel"].waitForExistence(timeout: 5), app.debugDescription)
+        h.settle()
+        let cancel = try XCTUnwrap(view("toolbar-menu-cancel")), menu = try XCTUnwrap(cancel.superview)
+        XCTAssertGreaterThanOrEqual(cancel.bounds.height, cancel.intrinsicContentSize.height - 0.5)
+        XCTAssertTrue(menu.bounds.contains(cancel.frame), "\(cancel.frame) in \(menu.bounds)")
+        let last = try XCTUnwrap(view("toolbar-settings"))
+        XCTAssertLessThanOrEqual(last.convert(last.bounds, to: menu).maxY, cancel.frame.minY)
+    }
+
     private func faces(under v: UIView) -> [CandidateFace] {
         (v as? CandidateFace).map { [$0] } ?? v.subviews.flatMap { faces(under: $0) }
     }
@@ -121,7 +157,7 @@ final class LooksHarnessTests: HarnessCase {
     func testTheThemesStylesReachTheBarAndThePanels() throws {
         var typed = Typing.Shown.empty
         (typed.preedit, typed.code, typed.cursor, typed.corrected) = ("nihoa", "ni|hoa", 2, [2...4])
-        typed.candidates = ["你好", "你"]
+        (typed.candidates, typed.lead) = (["你好", "你"], 0)
         func face(_ i: Int) throws -> CandidateFace.Look { try XCTUnwrap(view("cand-\(i)") as? CandidateFace).look }
 
         var bar = try dressed(false)

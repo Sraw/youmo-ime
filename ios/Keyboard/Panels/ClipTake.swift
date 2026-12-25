@@ -38,6 +38,8 @@ final class ClipTake {
         var type: (String) -> Void
         var keep: (String) -> Keeping
         var say: (String) -> Void
+        /// Said once, some seconds more.
+        var sayOnce: (String) -> Void
         /// After a paste.
         var done: () -> Void
         /// After a copy kept with the panel opened.
@@ -238,8 +240,8 @@ final class ClipTake {
             guard case .copy(let copy) = found else { return }
             guard case .text(let text) = copy else {
                 host.saw(count)
-                if copy == .long { host.say("刚复制的内容太长，没记下") }
-                if copy == .slow { host.say("刚复制的内容没读出，没记下") }
+                if copy == .long { host.sayOnce("刚复制的内容太长，没记下") }
+                if copy == .slow { host.sayOnce("刚复制的内容没读出，没记下") }
                 return
             }
             // a field it may not be kept from: the next opening elsewhere takes it

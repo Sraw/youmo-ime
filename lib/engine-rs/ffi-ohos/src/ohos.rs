@@ -81,6 +81,13 @@ fn opening() {
     typist::set_sink(hilog);
 }
 
+/// `youmo_typist::fonts::FontTexts`.
+#[napi(object)]
+pub struct FontTexts {
+    pub emoji: Vec<String>,
+    pub text: Vec<String>,
+}
+
 /// What one key or pick does to the field and the bar (`Reply`), with JS's names.
 #[napi(object)]
 pub struct KeyReply {
@@ -589,6 +596,20 @@ impl Engine {
         Ok(done.map(|c| RecentCleared { from_minute: c.from_minute, said: c.said }))
     }
 
+    /// The emoji and the characters, one at a time, that candidates may hold and a font may lack.
+    #[napi(catch_unwind)]
+    pub fn font_asks(&self) -> FontTexts {
+        let t = self.typist.fonts().asks();
+        FontTexts { emoji: t.emoji, text: t.text }
+    }
+
+    /// Those of [fontAsks] the fonts lack: no candidates from now on.
+    #[napi(catch_unwind)]
+    pub fn fonts_lack(&self, lacking: FontTexts) -> Result<()> {
+        let lacking = youmo_typist::fonts::FontTexts { emoji: lacking.emoji, text: lacking.text };
+        self.typist.fonts().lack(lacking).map_err(failed)
+    }
+
     /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone), 常用词 as
     /// [formatCommonWords] did, and 生僻字屏蔽 as [RareChars::updated] did (empty: off).
     #[napi(catch_unwind)]
@@ -797,6 +818,24 @@ pub struct SceneWritten {
 #[napi(catch_unwind)]
 pub fn handwriting_offered(method: String, password: bool) -> bool {
     youmo_board::handwriting::offered(&method, password)
+}
+
+/// What is typed goes to quick input, Unicode or a lookup; the input method's label alone is none.
+#[napi(catch_unwind)]
+pub fn temp_mode(aux: String, code_empty: bool, quick_input: bool) -> bool {
+    youmo_board::handwriting::temp_mode(&aux, code_empty, quick_input)
+}
+
+/// ... and the keys shown now are written on: [temp_mode] quick input or Unicode, [letters] shown.
+#[napi(catch_unwind)]
+pub fn handwriting_writable(
+    method: String,
+    password: bool,
+    temp_mode: bool,
+    letters: bool,
+    touch_exploring: bool,
+) -> bool {
+    youmo_board::handwriting::writable(&method, password, temp_mode, letters, touch_exploring)
 }
 
 /// The test library's alone: the reading turn gave, each `<text><score>` as ink/check's golden.tsv has it.
@@ -1031,6 +1070,12 @@ impl InputMethods {
     #[napi(catch_unwind)]
     pub fn switch_language(&mut self) -> bool {
         self.inner.switch_language()
+    }
+
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    #[napi(catch_unwind)]
+    pub fn switch_first(&mut self) -> bool {
+        self.inner.switch_first()
     }
 
     /// The command `name`'s switch to an input method: whether it is in the user's list; null for another command.
@@ -2601,6 +2646,12 @@ impl SceneTheme {
     #[napi(catch_unwind)]
     pub fn window_look(&self, scenes: Vec<String>, top: bool) -> Option<crate::floating_moves::WindowLook> {
         crate::floating_moves::window_look(&self.0, scenes, top)
+    }
+
+    /// The system's row under the docked keyboard, whose ground is [base]; null where the theme does not read.
+    #[napi(catch_unwind)]
+    pub fn system_row_look(&self, scenes: Vec<String>, base: u32) -> Option<crate::floating_moves::SystemRowLook> {
+        crate::floating_moves::system_row_look(&self.0, scenes, base)
     }
 
     /// What else the theme writes for the bar and the panels, [scenes] as barLook's; null where it does not read.

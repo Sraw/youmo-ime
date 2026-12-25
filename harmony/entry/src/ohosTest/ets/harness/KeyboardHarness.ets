@@ -143,8 +143,10 @@ class PageRecord implements ActsView {
   drawPops: () => void = () => {};
   clearPop: () => void = () => {};
   trail: (line: number[]) => void = () => {};
-  pick: (rows: string[]) => void = (rows: string[]) => {
+  pickerAdds: boolean = false;
+  pick: (rows: string[], adds: boolean) => void = (rows: string[], adds: boolean) => {
     this.picker = rows;
+    this.pickerAdds = adds;
   };
   openSymbols: () => void = () => {};
   barHeight: () => number = () => 0;
@@ -255,6 +257,8 @@ export class KeyboardHarness {
     const h = new KeyboardHarness();
     // each case's own process, as it were: the last one's engine closed, its words and files gone
     await Typing.resetForTests();
+    // closing the engine and opening the next in one task holds the main thread for both
+    await realWait(1);
     const dir = `${context.filesDir}/harness`;
     if (fileIo.accessSync(dir)) {
       fileIo.rmdirSync(dir);

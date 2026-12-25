@@ -42,6 +42,7 @@ final class WordsCopy {
             } catch {
                 // a file the app took away meanwhile, or a store not read before the first unlock
                 Shared.log.error("\(file, privacy: .public) not copied: \(String(describing: error), privacy: .private)")
+                Journal.error("words not copied", error)
             }
         }
     }

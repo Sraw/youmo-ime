@@ -39,8 +39,8 @@ const HERE: Here = Here {
     acts,
     lacks: &[
         ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉"),
-        ("lang", "没有地球键：换不了输入法"),
-        ("lang-no-space", "没有地球键：换不了输入法；也没有空格"),
+        ("lang", "没有地球键：换输入法要把长按空格设成切换输入法"),
+        ("lang-no-space", "没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了"),
     ],
 };
 
@@ -247,6 +247,8 @@ pub struct LayoutChoice {
 pub struct LayoutChoices {
     pub choices: Vec<LayoutChoice>,
     pub now: String,
+    /// typed on the nine keys, the app's or a layout of the user's
+    pub nine: bool,
 }
 
 /// The files and settings as they were when it was made: one for each listing, question or change, off the main thread.
@@ -384,7 +386,7 @@ impl LayoutPage {
             || {
                 let (all, now) = self.page.keyboards(&im)?;
                 let choices = all.into_iter().map(|(value, name)| LayoutChoice { value, name }).collect();
-                Some(LayoutChoices { choices, now })
+                Some(LayoutChoices { choices, now, nine: self.page.nine_drawn(&im) })
             },
         )
     }
@@ -437,14 +439,77 @@ pub fn layout_gestures(home: String, used: Vec<String>, lists: String, swipes: S
     calm(|| None, || gestures(Path::new(&home), &used, &lists, &swipes))
 }
 
+/// The user's layouts chosen in [set], as their files are.
+fn used(home: &str, set: &Settings) -> (Vec<Entry>, Chosen) {
+    let ids = page::chosen(set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
+    let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(home), &id)).collect();
+    let chosen = page::chosen(set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+    (entries, chosen)
+}
+
+/// The app's own boards whose keys are theirs alone, tabs of 按键字符和快捷键 only while typed on: 乱序17's while 双拼 is
+/// one of [methods] with that scheme, 笔画's while it is one.
+#[uniffi::export]
+pub fn own_boards(methods: Vec<String>, stored: HashMap<String, SettingValue>) -> Vec<String> {
+    calm(Vec::new, || {
+        let on = |im: &str| methods.iter().any(|m| m == im);
+        let luan17 = im_keyboards::own_keyboard(&set_of(&stored).1) && on(im::SHUANGPIN);
+        [("luan17", luan17), ("stroke", on(im::STROKE))].into_iter().filter(|b| b.1).map(|b| b.0.into()).collect()
+    })
+}
+
+/// The keyboard an input method shows, for the swipes its keys have no room for: [text] a layout of the user's, called
+/// [name]; else the app's [board].
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct MethodKeyboard {
+    pub im: String,
+    /// As `letters` takes it.
+    pub letters: String,
+    pub board: String,
+    pub name: String,
+    pub text: Option<String>,
+}
+
+#[uniffi::export]
+pub fn method_keyboards(
+    home: String,
+    methods: Vec<String>,
+    stored: HashMap<String, SettingValue>,
+) -> Vec<MethodKeyboard> {
+    calm(Vec::new, || {
+        let (set, scheme) = set_of(&stored);
+        let (entries, chosen) = used(&home, &set);
+        let board = |l: Layout| match l {
+            Layout::Text => "qwerty",
+            Layout::PinyinNine | Layout::ShuangpinNine | Layout::EnglishNine => "nine",
+            Layout::Pinyin14 | Layout::Shuangpin14 => "k14",
+            Layout::Pinyin18 | Layout::Shuangpin18 => "k18",
+            Layout::Shuangpin17 => "luan17",
+            Layout::ZhuyinNine => "zhuyin-nine",
+            Layout::ZhuyinFull => "zhuyin",
+            Layout::Stroke => "stroke",
+        };
+        let of = |im: String| {
+            let shown = im_keyboards::shown(&im, &chosen, &scheme, false);
+            let own = shown.custom.and_then(|c| entries.iter().find(|e| e.id == c.id));
+            MethodKeyboard {
+                letters: format!("{:?}", shown.layout),
+                board: board(shown.layout).into(),
+                name: own.and_then(|e| Some(user::name(&user::read(&e.text)?))).unwrap_or_default(),
+                text: own.map(|e| e.text.clone()),
+                im,
+            }
+        };
+        methods.into_iter().map(of).collect()
+    })
+}
+
 /// The texts of the user's layouts the input methods type on, 按键字符和快捷键's tabs.
 #[uniffi::export]
 pub fn layouts_typed_on(home: String, stored: HashMap<String, SettingValue>) -> Vec<String> {
     calm(Vec::new, || {
         let (set, scheme) = set_of(&stored);
-        let ids = page::chosen(&set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
-        let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(&home), &id)).collect();
-        let chosen = page::chosen(&set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+        let (entries, chosen) = used(&home, &set);
         let ims = [im::PINYIN, im::SHUANGPIN, im::ENGLISH].into_iter().chain(table_keys::TABLES.map(|(im, _)| im));
         let mut out: Vec<String> = Vec::new();
         for c in ims.filter_map(|im| im_keyboards::shown(im, &chosen, &scheme, false).custom) {
@@ -500,6 +565,16 @@ pub struct ColumnItem {
     pub reads_field: bool,
 }
 
+/// The list of `scroll_lists` a column of [list] shows in [field]: an address's or an email's own there.
+#[uniffi::export]
+pub fn column_list(list: Option<String>, field: String) -> String {
+    calm(String::new, || {
+        let own = [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str());
+        let list = if own { Some(field) } else { list }.unwrap_or_else(|| scroll_defaults::NINE.into());
+        if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER.into() } else { list }
+    })
+}
+
 /// A scroll column's items as the user's `scroll_lists` ([lists]) has them, else the built-in ones; an address's or an
 /// email's field's own. [marks]: the punctuation keys as the input method types them, but where an item is kept as it is.
 #[uniffi::export]
@@ -510,9 +585,7 @@ pub fn scroll_items(
     english: bool,
     marks: HashMap<String, String>,
 ) -> Vec<ColumnItem> {
-    let of = if [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str()) { Some(field) } else { list };
-    let list = of.unwrap_or_else(|| scroll_defaults::NINE.into());
-    let list = if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER } else { &list };
+    let list = &column_list(list, field);
     let (ime, marks) = (english.then_some("english"), marks.into_iter().collect());
     let shown = |i: ScrollItem| {
         let label = scroll_lists::label(list, &i, ime, &marks).unwrap_or_default();

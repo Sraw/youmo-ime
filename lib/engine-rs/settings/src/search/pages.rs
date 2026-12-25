@@ -48,8 +48,6 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
         &[
             "app_language",
             "intro_never",
-            "show_lang_switch_key",
-            "space_long_press_behavior",
             "split_dock",
             "show_candidates_window",
             "hardware_switch_shortcuts",
@@ -57,19 +55,9 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
             "candidates_window_font_size",
             "floating_handle",
             "always_show_floating_handle",
-            "PageSize",
         ],
     ),
-    (
-        "ohos",
-        &[
-            "app_language",
-            "intro_never",
-            "show_lang_switch_key",
-            "learning.voice_ask_remember",
-            "clipboard_mask_sensitive",
-        ],
-    ),
+    ("ohos", &["app_language", "intro_never", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
 ];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
@@ -252,7 +240,7 @@ const KEYS: Page = page(
             "section_long_press_swipe",
             &["keyboard_long_press_delay_level", "swipe_ways", "swipe_mark_places", "swipe_guard_typing"],
         ),
-        section("section_space", &["space_swipe_move_cursor"]),
+        section("section_space", &["space_long_press_behavior", "space_swipe_move_cursor", "show_lang_switch_key"]),
     ],
 );
 /// 按键字符和快捷键: the commands' results lead here.
@@ -407,7 +395,12 @@ pub const IOS: Platform = Platform {
         ),
         T9_LETTERS,
         SCHEMES,
-        page("SharedInput", "shared_input", "home_shared_input_summary", &[SHARED_ALL, SHARED_CHINESE, SHARED_PINYIN]),
+        page(
+            "SharedInput",
+            "shared_input",
+            "home_shared_input_summary",
+            &[SHARED_ALL, SHARED_CHINESE, section("shared_section_chinese", &["PageSize"]), SHARED_PINYIN],
+        ),
         ADDRESSES,
         page(
             "PinyinDict",
@@ -472,7 +465,24 @@ pub const IOS: Platform = Platform {
             "About",
             "about",
             "",
-            &[section("", &["help", "privacy_policy", "open_source_licenses", "source_code", "own_feedback"])],
+            &[section(
+                "",
+                &[
+                    "help",
+                    "privacy_policy",
+                    "open_source_licenses",
+                    "source_code",
+                    "engine_data",
+                    "own_feedback",
+                    "developer",
+                ],
+            )],
+        ),
+        by_row(
+            "About",
+            "Developer",
+            "developer",
+            &[section("", &["real_time_logs", "verbose_log", "editor_info_inspector"])],
         ),
     ],
     without: &[
@@ -485,6 +495,7 @@ pub const IOS: Platform = Platform {
         // no navigation bar's room under an iPhone's keyboard to give back
         ("keyboard_bottom_padding_level", "flush"),
         ("code_row_style", "InField"),
+        ("space_long_press_behavior", "Voice"),
         ("keyboard_style_portrait_list", "1"),
         ("keyboard_style_portrait_list", "2"),
         ("keyboard_style_landscape_list", "1"),
@@ -497,6 +508,8 @@ pub const IOS: Platform = Platform {
         ("page:Backup", "", "own_backup_summary"),
         ("page:QuickPhrase", "", "own_quick_phrases_summary"),
         ("quick_switch_input_methods", "", "own_quick_switch_summary"),
+        ("PageSize", "", "own_page_size_summary"),
+        ("editor_info_inspector", "own_editor_info_inspector", ""),
         ("Cangjie/KeyLabels", "im_wubi_key_labels", ""),
         // every iPhone the app runs on is one
         ("ModelLevel=Auto", "own_level_auto_high", ""),
@@ -615,7 +628,7 @@ pub const OHOS: Platform = Platform {
             "SizeStyle",
             "configure_look",
             "",
-            &[SIZE, section("section_size", &["pet_above"]), KEY_STYLE, ANIMATION],
+            &[SIZE, section("section_size", &["pet_above", "landscape_under_cutout"]), KEY_STYLE, ANIMATION],
         ),
         under("Theme", "Layouts", LAYOUTS, "", &[]),
         KEYS,

@@ -87,7 +87,7 @@ class KeyboardPickerUatTest {
 
     private fun picked(pick: Int? = null): Pair<List<String>, String> {
         statusArea()
-        h.tap(button(s(R.string.status_keyboard)) ?: error("no 键盘 in ${h.texts(h.inputView)}"))
+        h.tap(button(s(R.string.shortcut_choose_keyboard)) ?: error("no 切键盘 in ${h.texts(h.inputView)}"))
         val shown = h.menuTitles() to ticked()
         if (pick != null) h.menuPick(s(pick))
         return shown
@@ -150,7 +150,7 @@ class KeyboardPickerUatTest {
         h.start()
         switchTo(entry(InputMethodCatalog.WUBI))
         statusArea()
-        assertFalse(h.texts(h.inputView).toString(), s(R.string.status_keyboard) in h.texts(h.inputView))
+        assertFalse(h.texts(h.inputView).toString(), s(R.string.shortcut_choose_keyboard) in h.texts(h.inputView))
     }
 
     @Test
@@ -160,7 +160,7 @@ class KeyboardPickerUatTest {
         prefs.set(keyboard.pinyinKeyboard, PinyinKeyboard.Full)
         prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "undo,|,keyboard,hide")
         start()
-        h.tap(h.described(s(R.string.status_keyboard)))
+        h.tap(h.described(s(R.string.shortcut_choose_keyboard)))
         val pinyinKeyboards = listOf(R.string.pinyin_keyboard_full, R.string.keyboard_18, R.string.pinyin_keyboard_14, R.string.keyboard_nine, R.string.keyboard_zhuyin_nine, R.string.keyboard_zhuyin_full).map(::s)
         assertEquals(pinyinKeyboards, h.menuTitles())
         assertEquals(s(R.string.pinyin_keyboard_full), ticked())
@@ -171,6 +171,6 @@ class KeyboardPickerUatTest {
         switchTo(entry(InputMethodCatalog.WUBI))
         h.idle()
         h.relayout()
-        assertFalse(KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.status_keyboard) })
+        assertFalse(KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.shortcut_choose_keyboard) })
     }
 }

@@ -1904,8 +1904,33 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun start(of: EditorInfo) = PasswordField.Start(of.fieldIdentity(), of.imeOptions, of.initialSelStart)
 
     /** Asked while [startedWith] and the cursor are still the start's before. */
-    private fun staysInField(attribute: EditorInfo, restarting: Boolean, codeKept: Boolean) = codeKept || restarting &&
-        FieldRestart.same(startedWith?.let(::start), start(attribute), selection.latest.start, identical = attribute === startedWith)
+    private fun staysInField(attribute: EditorInfo, restarting: Boolean, codeKept: Boolean, startText: () -> CharSequence?) = codeKept || restarting &&
+        FieldRestart.same(startedWith?.let(::start), start(attribute), selection.latest.start, identical = attribute === startedWith) {
+            inputView?.inkDrawn == true && inkField.other(selection.latest.start, startText)
+        }
+
+    // an editor without initial text may still answer; after a turn ([again]) the initial text is the first start's, so ask
+    private fun startText(of: EditorInfo, again: Boolean): CharSequence? =
+        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !again) of.getInitialTextBeforeCursor(ContextChars, 0) else null)
+            ?: currentInputConnection?.getTextBeforeCursor(ContextChars, 0)
+
+    private val inkField = InkField()
+
+    @get:VisibleForTesting
+    val inkFieldKnown get() = inkField.known
+
+    /** A character's first stroke: its box's text read once, off the main thread, where a restart may be another box. */
+    fun inkBegins() {
+        val character = inkField.begins()
+        val field = startedWith ?: return
+        if (fieldPolicy.sensitive || !FieldRestart.shares(field.fieldIdentity())) return
+        val editor = currentInputConnection ?: return
+        lifecycleScope.launch {
+            val cursor = selection.latest.start
+            val before = withContext(Dispatchers.IO) { editor.getTextBeforeCursor(ContextChars, 0) }
+            if (selection.latest.start == cursor) inkField.read(character, before, cursor)
+        }
+    }
 
     /** A “ left open is the field's before, or of text gone from this one. */
     private fun quotesStartAnew(attribute: EditorInfo, restarting: Boolean, codeKept: Boolean) =
@@ -1923,8 +1948,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val again = restarting && attribute === startedWith
         val passwordGoesOn = passwordGoesOn(attribute, restarting, selection.latest.start, codeKept)
         val before = fieldRun
-        val sameField = staysInField(attribute, restarting, codeKept)
+        // asked at most once, as a slow app may take its time; what composes is taken away or finished below
+        val composed = editingSession.hasComposingText
+        val startText = lazy(LazyThreadSafetyMode.NONE) { startText(attribute, again) }
+        val sameField = staysInField(attribute, restarting, codeKept, startText::value)
         stayedInField = sameField
+        if (!sameField) inkField.ends()
         // sometimes when restarting input, onUpdateSelection happens before onStartInput, and
         // initialSel{Start,End} is outdated: the client app's job, a workaround would add bugs
         selection.startInput(again, attribute.initialSelStart, attribute.initialSelEnd)
@@ -1998,13 +2027,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         contextDropped = false
         if (!isNullType) {
-            // an editor without initial text may still answer; after a turn the initial text is the first start's, so ask
             val initial = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !again
             tellContext(
-                before = {
-                    (if (initial) attribute.getInitialTextBeforeCursor(ContextChars, 0) else null)
-                        ?: currentInputConnection?.getTextBeforeCursor(ContextChars, 0)
-                },
+                before = { if (composed) startText(attribute, again) else startText.value },
                 after = {
                     (if (initial) attribute.getInitialTextAfterCursor(Action.Context.HOST_CHARS, 0) else null)
                         ?: currentInputConnection?.getTextAfterCursor(Action.Context.HOST_CHARS, 0)
@@ -2385,6 +2410,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onFinishInput() {
         terminalSlowTill = 0L
         Timber.d("onFinishInput")
+        inkField.ends()
         // a talk with the keyboard already hidden: what was heard typed now, while the connection is that field's
         inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.LEFT)
         // before the connection goes (the framework would keep it as text)

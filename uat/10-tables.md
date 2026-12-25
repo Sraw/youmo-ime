@@ -43,6 +43,7 @@
 - **操作**：点 w。
 - **预期**：候选旁边显示每个字还要按的键（例如「代」旁边是 a：代的简码是 wa；「你」不在 w 的第一页）。
 - **JVM**：`TablesUatTest.codeHintsByDefault`（:lib:ime-eval:uatTest，真数据）（w 的候选旁有编码提示，「代」旁是 a）；设备上不跑。
+- **iOS**：BarUatHarnessTests.testTheWholeListHasTheCodeHints（展开的候选里也有）。
 
 ### TBL-07 [P1] 关掉编码提示
 - **前提**：B0-设置，添加五笔，五笔设置里关掉 **显示编码提示**。
@@ -648,7 +649,7 @@
 - **操作**：用分词打其中一个词，每个字打开头两笔；不用分词打它第一个字的笔画。切到五笔打这个词的编码。到基础词库里关掉这个词库，再用分词打一次。
 - **预期**：用分词打得出，排在词典自带的词后面；不用分词不出现。五笔也打得出。关掉词库以后两边都没有了。
 - **iOS、鸿蒙**：词库由 App 合并时一起整理好，键盘只读：先并入词库，再在 **输入法** 页打开笔画（或五笔），回到键盘就打得出；升级到这一版后打开一次 App 也就有了。
-- **JVM**：Rust `a_merged_dictionarys_words_come_after_the_dictionarys_with_a_split_alone`、`a_merged_dictionary_made_again_or_its_index_damaged_is_indexed_again`、`a_keyboard_whose_app_makes_the_indexes_only_opens_a_whole_one_that_fits`、`the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them`、`an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_asked`；设备上不跑。
+- **JVM**：Rust `a_merged_dictionarys_words_come_after_the_dictionarys_with_a_split_alone`、`a_merged_dictionary_made_again_or_its_index_damaged_is_indexed_again`、`a_keyboard_whose_app_makes_the_indexes_only_opens_a_whole_one_that_fits`、`the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them`、鸿蒙的页 `RestoresHarness/theBasesPageMakesADamagedFileAgain`、`an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_asked`；设备上不跑。
 
 ### TBL-129 [P2] [共用] 笔画：按分词，原来排第一的不被自己的三字词挤开
 - **前提**：B0-笔画。词库里手动加「晚上喵」（读音 wan'shang'miao）。空框。
@@ -664,8 +665,8 @@
 
 ### TBL-135 [P1] 五笔等码表用导入的字母布局打字
 - **前提**：B0-五笔，再添加「仓颉」。空框。
-- **操作**：看五笔的 **⋯** 里有没有 **键盘**。**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，「现在就用在」只勾 **五笔等码表**、确定。回到输入框用五笔打 `wqvb`，点「你好」；切到仓颉、英文各看一眼；切回五笔，打开 **⋯ → 键盘**，点「全键盘」，再打开、点回「UAT 26 键」。在五笔的设置里看 **键盘**（鸿蒙是 **输入法** 页的 **码表键盘**）。最后删掉这个布局。
-- **预期**：没有给码表打开的布局时 **⋯** 里没有 **键盘**，设置里也没有那一行。勾了以后卡片写「用在：五笔等码表」，五笔的键盘换成导入的（a 打出「哈哈」），`wqvb` 出「你好」；仓颉用同一块，键上是仓颉的字根；英文、拼音还是原来的。选「全键盘」当场换回，选回来又是导入的；设置里写的是同一个。删掉后换回全键盘，照常打字。
+- **操作**：看五笔的 **⋯** 里有没有 **切键盘**。**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，「现在就用在」只勾 **五笔等码表**、确定。回到输入框用五笔打 `wqvb`，点「你好」；切到仓颉、英文各看一眼；切回五笔，打开 **⋯ → 切键盘**，点「全键盘」，再打开、点回「UAT 26 键」。在五笔的设置里看 **键盘**（鸿蒙是 **输入法** 页的 **码表键盘**）。最后删掉这个布局。
+- **预期**：没有给码表打开的布局时 **⋯** 里没有 **切键盘**，设置里也没有那一行。勾了以后卡片写「用在：五笔等码表」，五笔的键盘换成导入的（a 打出「哈哈」），`wqvb` 出「你好」；仓颉用同一块，键上是仓颉的字根；英文、拼音还是原来的。选「全键盘」当场换回，选回来又是导入的；设置里写的是同一个。删掉后换回全键盘，照常打字。
 - **JVM**：`KeyboardPickerUatTest`、Rust `a_layout_is_drawn_in_every_slot_it_is_offered_for`（每个能选的地方，选了就画）；设备上手工。
 - **iOS**：BarUatHarnessTests.testATablesKeyboardsAreTheUsersLayouts、Rust `a_layout_is_drawn_in_every_slot_the_page_offers`。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/theCodeTablesTypeOnALayoutImportedAndChosenForThem。

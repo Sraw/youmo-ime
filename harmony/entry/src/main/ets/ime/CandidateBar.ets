@@ -27,6 +27,16 @@ export function barIconVp(look: SceneBarLook | undefined, name: string, cell: nu
 
 const TONES_SAID_VP = 16;
 
+/** 长按延迟 for a long press beside the keys; [_fieldStarts], Shown's, has it asked again where the settings are read again. */
+export function holdMs(_fieldStarts: number): number {
+  return Typing.keySettings().longPressMs;
+}
+
+/** A finger moved [dx], [dy] over a ⌄ [high] high, all in one unit: Android's swipe on it, which puts the keyboard away. */
+export function hidesKeyboard(dx: number, dy: number, high: number): boolean {
+  return dy >= high && dy > Math.abs(dx);
+}
+
 /** A text's width in px at a size in px, in the theme's font named. */
 export type Measure = (text: string, px: number, weight: number, font?: string) => number;
 
@@ -40,6 +50,9 @@ export interface ShownWord {
   // its characters with their readings; none where it has none
   pieces: ReadPiece[];
 }
+
+// ToolButton.UNAVAILABLE_ALPHA
+export const UNAVAILABLE = 0.38;
 
 // its button is there only while handwriting is on: a tap turns it off
 function writes(shown: Shown): boolean {
@@ -293,6 +306,7 @@ export struct CandidateCell {
   @Param picks: () => boolean = () => true;
   @Local down: boolean = false;
   @Local s: CandidateState = CANDIDATES;
+  @Local shown: Shown = Typing.shown;
   // the word the finger came down on: another may be drawn here as it lifts
   private touched: ShownWord | undefined = undefined;
 
@@ -357,7 +371,7 @@ export struct CandidateCell {
         Typing.pick(word.index, word.text);
       }
     })
-    .gesture(LongPressGesture().onAction(() => {
+    .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
       const word = this.taken();
       if (this.picks()) {
         this.held(word.index, word.text);
@@ -475,14 +489,19 @@ export struct CandidateBar {
         }
         if (writes(this.shown)) {
           Stack() {
-            ToolGround({ on: true, down: this.down === 'handwriting-on', wide: this.s.row.button / PANEL_ROOM.density })
-            BarIcon({ icon: this.icons.get('handwriting'), color: this.s.shell === undefined ? this.accent : css(this.s.shell.toolOnIcon), side: this.side('handwriting') })
+            ToolGround({ on: this.shown.handwritable, down: this.down === 'handwriting-on', wide: this.s.row.button / PANEL_ROOM.density })
+            BarIcon({
+              icon: this.icons.get('handwriting'), side: this.side('handwriting'),
+              color: !this.shown.handwritable ? css(this.s.look?.icon ?? 0) : this.s.shell === undefined ? this.accent : css(this.s.shell.toolOnIcon)
+            })
           }
+          // still in its place, as on the bar
+          .opacity(this.shown.handwritable ? 1 : UNAVAILABLE)
           .width(`${this.s.row.button}px`)
           .height('100%')
           .position({ x: `${this.s.wide - 2 * this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
-          .accessibilityText('手写，已开')
+          .accessibilityText(this.shown.handwritable ? '手写，已开' : '手写，这里用不了')
           .onTouch((e: TouchEvent) => this.touched('handwriting-on', e))
           .onClick(() => Typing.flipHandwriting())
           .id('handwriting-on')
@@ -505,11 +524,11 @@ export struct CandidateBar {
           .onClick(() => this.toggle())
           .gesture(GestureGroup(GestureMode.Exclusive,
             PanGesture({ direction: PanDirection.Down, distance: this.swipe() }).onActionEnd((e: GestureEvent) => {
-              if (e.offsetY >= this.swipe() && e.offsetY > Math.abs(e.offsetX)) {
+              if (hidesKeyboard(e.offsetX, e.offsetY, this.swipe())) {
                 Typing.hideKeyboard();
               }
             }),
-            LongPressGesture().onAction(() => {
+            LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
               KeyFeedback.buzz(true);
               Typing.hideKeyboard();
             })))

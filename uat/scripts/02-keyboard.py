@@ -1852,15 +1852,14 @@ def kb485(d):
     d.shot("ime", "打着 ni 打开面板")
     check(d._node("title-back"), "栏上没有返回那一行")
     check(not d._node("cand-0"), "面板开着，候选还在栏上")
-    # the cell says its label, and so does the text in it
-    label = lambda: "".join(script("05-toolbar")._texts(d.hdc.layout(), "more-trad_simp")[-1:])
-    check(label() == "简体", f"面板里简繁那一格是「{label()}」")
+    label = lambda: "".join(script("05-toolbar")._texts(d.hdc.layout(), "more-trad_simp")[:1])
+    check("已关" in label(), f"面板里简繁那一格是「{label()}」")
     d._tap_node("more-trad_simp")
     time.sleep(0.8)
     flipped = label()
     d._tap_node("more-trad_simp")
     time.sleep(0.8)
-    check(flipped == "繁体" and label() == "简体", f"点简繁后是「{flipped}」，再点是「{label()}」")
+    check("已开" in flipped and "已关" in label(), f"点简繁后是「{flipped}」，再点是「{label()}」")
     d._tap_node("more-habits")
     time.sleep(0.8)
     d._tap_node("more-habits")
@@ -1919,7 +1918,7 @@ case("KB-493", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest.theCursorMo
 case("KB-495", needs="jvm:youmo-scene 的 a_letters_board_is_told_which_key_of_which_table_it_lacks；youmo-board 的 a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why")(lambda d: None)
 case("KB-496", needs="manual:先后装 0.8.0 和这一版，导出、恢复要手工")(lambda d: None)
 case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
-case("KB-518", platforms="ios", needs="ios,iosunit:TypingHarnessTests")(lambda d: None)
+case("KB-518", platforms="ios,harmony", needs="ios,iosunit,harmonyunit,manual:TypingHarnessTests；KeyboardActs 的 goingAwayPutsTheFirstCandidateIn；字进了别的 App 的框，鸿蒙手工看")(lambda d: None)
 
 
 def sideways(d, prefs):
@@ -2070,6 +2069,9 @@ def kb379(d):
 case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)
 
 
+case("KB-523", platforms="ios", needs="iosunit:KeysUatHarnessTests 的 testAUsersLayoutsKeys")(lambda d: None)
+
+
 case("KB-519", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 withNothingSelectedTheWholeFieldIsCopiedOrCut、"
      "whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard、"
@@ -2166,3 +2168,20 @@ def kb385(d):
     d.press("enter")
     time.sleep(0.8)
     check(any(e.get("event") == "action" for e in d.testbed_log("terminal")), "回车没到 sendFunctionKey")
+
+
+@case("KB-530", base="B0", mutates=True, platforms="harmony")
+def kb530(d):
+    seen = {}
+    for ms in (200, 450):
+        d.settings(keyboard_long_press_delay=ms)
+        d.type("ni")
+        node = d._node("cand-0")
+        x, y = uat._middle(node["bounds"])
+        d.hdc.sh(f"uinput -T -d {x} {y} -i 350 -u {x} {y}")
+        time.sleep(0.8)
+        seen[ms] = bool(d.menu_lines()), d.field_text()
+        d.clear()
+    check(seen[200] == (True, "") and not seen[450][0] and seen[450][1], f"按住 0.35 秒（有没有菜单，框里）：{seen}")
+    return f"{seen}"
+

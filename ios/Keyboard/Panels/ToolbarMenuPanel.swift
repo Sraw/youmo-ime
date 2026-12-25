@@ -14,20 +14,22 @@ final class ToolbarMenuPanel: UIView {
         let all = UIStackView()
         all.axis = .vertical
         all.alignment = .leading
-        all.spacing = 4
         let title = UILabel()
         title.text = name
-        title.font = .boldSystemFont(ofSize: 16)
+        title.font = .panel(16, .bold)
         title.textColor = look.text
         title.accessibilityTraits = .header
         all.addArrangedSubview(title)
         func line(_ text: String, _ id: String, _ act: @escaping () -> Void) -> UIButton {
             var c = UIButton.Configuration.plain()
             var t = AttributedString(text)
-            t.font = .systemFont(ofSize: 16)
+            let font = UIFont.panel(16)
+            t.font = font
             t.foregroundColor = look.text
             c.attributedTitle = t
-            c.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 8, bottom: 10, trailing: 8)
+            // the most a line has for all of them to show over an iPhone's keys, in larger words too
+            let gap = max(4, (37 - font.lineHeight) / 2)
+            c.contentInsets = NSDirectionalEdgeInsets(top: gap, leading: 8, bottom: gap, trailing: 8)
             let b = UIButton(configuration: c, primaryAction: UIAction { _ in act() })
             b.accessibilityIdentifier = id
             return b

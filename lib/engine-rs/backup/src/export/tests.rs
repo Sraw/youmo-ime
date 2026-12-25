@@ -1,10 +1,13 @@
 use super::{HELD_FILE, collect, settled, write_out};
-use crate::inspect::tests::{Phone, ext, fxlb, ios, launch, layout_xml, phone, saved, theme_named, token, tree};
+use crate::inspect::tests::{
+    Phone, ext, fxlb, ios, it, launch, layout_xml, phone, saved, theme_named, token, tree, written,
+};
 use crate::*;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use youmo_board::renamed_keys::KeyCopy;
 use youmo_engine::pinyin::scheme_file::SchemeKeys;
 
 const IMS: &str = r#"{"offered":["pinyin","wubi98","en"],"enabled":["en","pinyin"],"v":1}"#;
@@ -135,12 +138,17 @@ fn restored(ph: &Phone, zip: &[u8]) -> (Own, Vec<Skip>) {
     own.favorites = items.map(|f| favorite(f["text"].as_str().unwrap(), f["time"].as_i64().unwrap(), false)).collect();
     // the engine's merge
     let engine = &ph.roots.root(RootId::Engine).path;
-    for stash in disk::names(&engine.join("learn.restore")).unwrap() {
+    for stash in disk::names(&engine.join("learn.restore")).unwrap_or_default() {
         let stash = engine.join("learn.restore").join(stash);
         own.learning = fs::read(stash.join("learning.fxlb")).ok();
-        fs::rename(stash.join("words.en.blocked"), engine.join("words.en.blocked")).unwrap();
+        if stash.join("words.en.blocked").exists() {
+            fs::rename(stash.join("words.en.blocked"), engine.join("words.en.blocked")).unwrap();
+        }
     }
-    fs::remove_dir_all(engine.join("learn.restore")).unwrap();
+    // none where the backup has no learning
+    if engine.join("learn.restore").exists() {
+        fs::remove_dir_all(engine.join("learn.restore")).unwrap();
+    }
     (own, p.skip)
 }
 
@@ -630,6 +638,80 @@ fn what_is_turned_off_is_off_on_the_next_phone_too() {
             let dictionaries = disk::names(&ext(b.dir.path()).join("data/pinyin/dictionaries")).unwrap();
             assert_eq!(dictionaries, ["手写.txt.disable", "计算机 词库.txt.gz.disable"], "{from:?} {to:?}");
         }
+    }
+}
+
+/// The keys' settings a platform is handed as `zip` is restored there.
+fn keys_restored(to: Platform, zip: &[u8]) -> [String; 2] {
+    let (own, _) = restored(&on(empty(), to), zip);
+    let v: Value = serde_json::from_str(&own.settings_json).unwrap();
+    ["key_lists", "key_swipes"].map(|k| v["values"][k].as_str().unwrap_or_else(|| panic!("{to:?}: {v}")).to_string())
+}
+
+/// A backup of `from` with these texts as they are, no mark written: 0.8.0's.
+fn with_keys(from: Platform, lists: &str, swipes: &str) -> Vec<u8> {
+    let v = json!({"v": 1, "values": {"key_lists": lists, "key_swipes": swipes}}).to_string();
+    written(from.name(), &["settings"], vec![it("settings", "settings.json")], &[("settings.json", v.as_bytes())])
+}
+
+const LISTS: &str = "@2\nfull/h\tset\t*\tx\nt9/2\tset\t*\ty\nfn/zero\tset\t*\tz";
+const SWIPES: &str = "@1\tfirst-up\nfull/h.up\tcopy\nt9/2.up\tpaste\nfn/zero.up\tcut";
+
+// @Uat("ST-610")
+#[test]
+fn keys_changed_on_a_phone_that_copies_none_are_not_copied_after_a_restore() {
+    for from in [Platform::Ios, Platform::Ohos] {
+        let made = json!({"key_lists": LISTS, "key_swipes": SWIPES});
+        let (zip, _) = exported(&on(empty(), from), own(made));
+        for (zip, by) in [(with_keys(from, LISTS, SWIPES), "0.8.0"), (zip, "now")] {
+            for to in PLATFORMS {
+                let [lists, swipes] = keys_restored(to, &zip);
+                for t in [&lists, &swipes] {
+                    assert!(!t.contains("luan17/") && !t.contains("stroke/"), "{from:?} {by} {to:?}: {t}");
+                    assert!(t.contains("full/h") && t.contains("t9/2"), "{from:?} {by} {to:?}: {t}");
+                }
+                // what Android does at its next start
+                for c in KeyCopy::ALL {
+                    assert_eq!((c.lists(&lists), c.swipes(&swipes)), (None, None), "{from:?} {by} {to:?} {c:?}");
+                }
+            }
+        }
+    }
+}
+
+// @Uat("ST-610")
+#[test]
+fn keys_with_no_room_for_the_mark_in_a_backup_are_marked_on_android() {
+    use youmo_settings::schema::LONG_TEXT_MAX;
+    let line = |i: usize| format!("\nfull/key{i:05}\tset\t*\tx");
+    let mut lists = "@2\nfull/h\tset\t*\tx".to_string();
+    for i in 0.. {
+        if lists.len() + line(i).len() > LONG_TEXT_MAX {
+            break;
+        }
+        lists += &line(i);
+    }
+    assert!(KeyCopy::Luan17.lists(&lists).unwrap().len() > LONG_TEXT_MAX, "{}", lists.len());
+    let [stored, _] = keys_restored(Platform::Android, &with_keys(Platform::Ios, &lists, SWIPES));
+    assert!(stored.len() > lists.len() && !stored.contains("luan17/"));
+    assert!(KeyCopy::ALL.into_iter().all(|c| c.lists(&stored).is_none()));
+}
+
+// @Uat("ST-610")
+#[test]
+fn an_old_androids_keys_are_copied_wherever_its_backup_is_restored() {
+    let zip = with_keys(Platform::Android, LISTS, SWIPES);
+    // Android's own restore takes its preferences, which its start copies
+    for to in [Platform::Ios, Platform::Ohos] {
+        let [lists, swipes] = keys_restored(to, &zip);
+        for t in [&lists, &swipes] {
+            for name in ["luan17/h", "stroke/2", "stroke/0"] {
+                assert!(t.contains(name), "{to:?} {name}: {t}");
+            }
+        }
+        // a key reset since is not copied again
+        let reset = with_keys(Platform::Android, &lists.replace("luan17/h", "luan17/z"), &swipes);
+        assert!(!keys_restored(to, &reset)[0].contains("luan17/h"), "{to:?}");
     }
 }
 

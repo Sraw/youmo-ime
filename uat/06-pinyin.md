@@ -368,7 +368,7 @@
 ### PY-116 [P1] [共用] 繁體下长按候选能屏蔽
 <!-- learning: U-82 -->
 - **前提**：B0；在状态面板（⋯）里切到 **繁體**。
-- **操作**：点 g u o j i a，长按「國家」，选 **屏蔽**、确认；清空再点 g u o j i a；切回 **简体** 再点一次。
+- **操作**：点 g u o j i a，长按「國家」，选 **屏蔽**、确认；清空再点 g u o j i a；关掉 **繁体** 再点一次。
 - **预期**：菜单里有 **屏蔽**，能用；屏蔽后繁體下 guojia 不再出「國家」（词库里另有一个本来就是繁体的「國家」，显示一样，一起屏蔽），简体下不再出「国家」（屏蔽记的是原文「国家」）。
 - **JVM**：`EngineCasesUatTest.aCandidateHeldUnderTraditionalOutputIsBlockedAsTheEnginesWord`。设备上跑过（2026-11-08，emulator-5574；修之前菜单里没有屏蔽）。
 
@@ -608,10 +608,10 @@
 - **JVM**：ime-core `NineKeyLettersCustomTest.theBuiltInGroupsInAnotherOrderAreThatKeyboardAndItsRecord`（同样的码、同样的记录）；app `GroupedKeyboardOwnGroupsTest.theEighteenKeysRearrangedAreDrawnAsWrittenAndTypedAsTheEighteenKeys`；设备上不跑（换位的样子由 SP-51 在设备上看）。
 
 ### PY-155 [P1] 打字时换成另一种分组的键盘：没选的拼音清掉，用新键盘从头打
-- **前提**：B0；导入了两个自己分组的布局（比如 17 键和另一种 17 键），两个都在 **外观 → 布局** 点它 → **用在…** 勾了 **拼音**（这样都在拼音的 ⋯ → 键盘 里），拼音用其中一个。
-- **操作**：在第一个键盘上打 nih（不选候选）；打字时从工具栏 **⋯ → 键盘** 换成另一个；先点一下退格，再点新键盘上的一个字母键。
+- **前提**：B0；导入了两个自己分组的布局（比如 17 键和另一种 17 键），两个都在 **外观 → 布局** 点它 → **用在…** 勾了 **拼音**（这样都在拼音的 ⋯ → 切键盘 里），拼音用其中一个。
+- **操作**：在第一个键盘上打 nih（不选候选）；打字时从工具栏 **⋯ → 切键盘** 换成另一个；先点一下退格，再点新键盘上的一个字母键。
 - **预期**：换的时候没选的拼音直接清掉，不上屏，拼音栏和候选栏都空（同 LC-14）；退格删的是框里的字；字母键从新键盘的分组开始打。
-- **JVM**：清掉见 LC-14 的 `StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`。下面这些守着引擎：键盘的分组在编码还没清时变了，也不按新的分组去读旧的编码：ime-core `OwnKeysTurnTest`（什么键等、什么键换）；app `OwnKeysTurnChainTest.anotherGroupingShownWhileTypingTakesOverAtItsFirstKey`（两个自己分组的键盘各自显示、点键，经真的 KotlinHost 到真引擎：退格、上屏、新键盘接着打）、`KotlinHostOwnKeysTest.otherGroupsWhileTypingCommitTheCodeAtTheirFirstCode`、`aBackspaceAfterOtherGroupsAreToldTakesFromTheCodeTyped`、`otherGroupsLeaveTheFieldsComposingTextAlone`、`EngineBridgeTest.theConfigReadAgainKeepsTheGroupsTypedOnTillTheOthersFirstCode`（换了还没打时改设置也不丢）；设备上不跑：要导入两个自己分组的布局再在 ⋯ → 键盘 里换，脚本没在 0.6.1 写，留到 0.6.1 之后。
+- **JVM**：清掉见 LC-14 的 `StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`。下面这些守着引擎：键盘的分组在编码还没清时变了，也不按新的分组去读旧的编码：ime-core `OwnKeysTurnTest`（什么键等、什么键换）；app `OwnKeysTurnChainTest.anotherGroupingShownWhileTypingTakesOverAtItsFirstKey`（两个自己分组的键盘各自显示、点键，经真的 KotlinHost 到真引擎：退格、上屏、新键盘接着打）、`KotlinHostOwnKeysTest.otherGroupsWhileTypingCommitTheCodeAtTheirFirstCode`、`aBackspaceAfterOtherGroupsAreToldTakesFromTheCodeTyped`、`otherGroupsLeaveTheFieldsComposingTextAlone`、`EngineBridgeTest.theConfigReadAgainKeepsTheGroupsTypedOnTillTheOthersFirstCode`（换了还没打时改设置也不丢）；设备上不跑：要导入两个自己分组的布局再在 ⋯ → 切键盘 里换，脚本没在 0.6.1 写，留到 0.6.1 之后。
 
 ### PY-156 [P2] 跨两行的字母键：上下两半都和旁边的键算挨着，点在边上纠，点在正中不改
 - **前提**：B0；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-tall-1.0.layout`（UAT 17 键的 HJK 往下跨两行（`rows="2"`），在第 2、3 行中间：上半在第 2 行挨着 FG，下半在第 3 行挨着 BN 和 M）；导入它并用在拼音上（同 PY-153）。**纠错** 里的 **错拼和按偏的键** 开着（默认）。
@@ -1311,7 +1311,7 @@
 ### PY-420 [P1] 点编码行中间的音节，只改这一个音节
 - **前提**：B0-九键。空框。
 - **操作**：打 6442662，点编码行里的 `hao`；在左边一列点 `gao`；点编码行末尾右边的空处。再点 `gao`，点候选里的一个字；按空格。
-- **预期**：点了以后 `hao` 标出来，左边一列是 hao、gao、gan、han 等同样几个键的读法，候选都是单字；点 `gao` 后编码行是 `ni gao'ma`，候选回到整句；点字后编码行中间是这个字，前后仍是拼音；空格上屏的整句里这个位置是选的字。标着时在同一个音节里点别的位置只挪光标，在光标处再点一下就放开。18 键、14 键、乱序17 上点编码行时，编码和右边的音节条之间不多出空处，点最后一个字母的右半边回到整句。横屏、悬浮一样；编码行选「输入框里」时点编码只移光标。
+- **预期**：点了以后 `hao` 标出来，左边一列是 hao、gao、gan、han 等同样几个键的读法，候选都是单字，这几个读音的都有，第一个是原来那个字；点 `gao` 后编码行是 `ni gao'ma`，候选回到整句；点字后编码行中间是这个字，前后仍是拼音；空格上屏的整句里这个位置是选的字。标着时在同一个音节里点别的位置只挪光标，在光标处再点一下就放开。18 键、14 键、乱序17 上点编码行时，编码和右边的音节条之间不多出空处，点最后一个字母的右半边回到整句。横屏、悬浮一样；编码行选「输入框里」时点编码只移光标。
 - **JVM**：core `pinyin_typing::marked`、`runtime::luan17_bar`（辅助码），typist `a_syllable_listed_is_filtered_and_the_pick_is_its_own`（笔画、单字）；光标、点击位置见 board `code_row`。
 
 ### PY-421 [P1] [共用] 改过以后按退格撤销，光标照旧能插字母
@@ -1338,7 +1338,7 @@
 
 ### PY-425 [P2] [共用] 选的还是原来那个读法或字，不多占一次退格
 - **前提**：B0-九键。空框。
-- **操作**：打 6442662，点 `hao`，点 `gao`；再点 `gao`，左边一列还点 `gao`；按 ⌫。点 `hao` 选「号」，再点「号」还选「号」；按 ⌫。
+- **操作**：打 6442662，点 `hao`，点 `gao`；再点 `gao`，左边一列还点 `gao`，点编码行末尾右边的空处；按 ⌫。点 `hao` 选「号」，再点「号」还选「号」；按 ⌫。
 - **预期**：两回都是按一次 ⌫ 就回到 `ni hao ma`。
 - **JVM**：core `pinyin_typing::marked` 的 `what_is_chosen_or_taken_already_costs_no_backspace_again`。
 
@@ -1359,6 +1359,18 @@
 - **操作**：打 nihaoma，点编码行里的 `hao` 选「号」，空格上屏「你号码」；再打 nihaoma，看第一个候选；照样再选一次、上屏，再打 nihaoma。
 - **预期**：选过一次第一个仍是「你好吗」，两次以后是「你号码」。双拼一样。
 - **JVM**：core `pinyin_typing::marked` 的 `a_character_chosen_on_letter_keys_is_recorded_against_what_stood_first`；九键见 T9-119。
+
+### PY-437 [P1] [共用] 点一个音节，直接选别的读音的字
+- **前提**：B0-九键；**在键上划** 选 **笔画/声调筛选**。空框。
+- **操作**：打 6442662，点编码行里的 `hao`，看候选；点「高」，再点编码行里的「高」，看左边一列；按 ⌫。再点 `hao`，在键上画一横，看候选；⌫ 撤掉这一笔。点左边第一个 `hao`，看候选；再点声调 ˇ，看候选，⌫ 撤掉；点左边的 `gao`。清空，打 9494，点第一个音节选「蜥」，再点「蜥」，按空格。换 14 键、18 键、乱序17、注音九键、双拼九键和自己分组的键盘，各点一个音节选一个别的读音的字；最后换全键盘打 nihaoma 点 `hao`。
+- **预期**：第一个是「好」，后面「高」「号」「感」这些不同读音的混着排；点「高」后只有中间变成「高」，前后的拼音不动，再点它左边第一个是 gao；⌫ 一次回到 `ni hao ma`。画一横后只留一横起笔的字，几个读音的都可以有。点左边的 `hao` 以后还停在这个音节上，编码行不变，候选只剩 hao 的字，点了声调只剩其中这个声调的；点 `gao` 后回到整句，编码行是 `ni gao'ma`。再点「蜥」它排第一，按空格还是「蜥」。注音九键上一个键的音节（是 ㄕ）也排在左边第一个。全键盘只列 hao 的字。
+- **JVM**：core `pinyin_typing::mixed`。
+
+### PY-438 [P2] [共用] 点音节选了平时不主动列的字，后面照样是拼音
+- **前提**：B0-九键。空框。
+- **操作**：打 6422662，点编码行里的 `cao`，展开候选选「艹」；看编码行。
+- **预期**：编码行是 `ni 艹 ma`，「艹」后面还是一个个音节，没有数字；还能接着点后面的音节改。
+- **JVM**：core `pinyin_typing::mixed` 的 `a_character_held_off_the_first_page_chosen_leaves_the_rest_as_it_reads`。
 
 ### PY-436 [P2] [共用] 按笔画查出的字也能按声调筛
 - **前提**：B0；**在键上划** 选 **笔画/声调筛选**。

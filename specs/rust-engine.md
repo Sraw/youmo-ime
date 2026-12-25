@@ -146,7 +146,9 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   what it has, `Snapshot::caught`); one that fails (it needs room for a second copy) is tried again after 5 minutes. The
   state is copied where it is asked for, and encoded and written by the writer. It is
   cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at
-  most, saying from when (`learning_cleared_from`, `RecentCleared`). Till it
+  most, saying from when (`learning_cleared_from`, `RecentCleared`). The panels' 最近 are kept by each shell, which takes
+  from them what was used since the same minute (`from_minute`: Android's `recentsSince`, HarmonyOS's `SymbolStore.clear`,
+  the iPhone's `RecentStore.clear` and `RecentSymbols.clear`; one kept without a time stays). Till it
   is written a rewrite but 清掉最近 fails, as it would lose them. A file with records another store wrote since it was read
   (`RecordStore::has_others`) gets none, till the engine starts anew: the
   snapshot would not have them. What is in the state alone is lost then, and the log says so; what is typed after is
@@ -185,6 +187,16 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   x86_64 too where `-PbuildABI` asks for it (CI's emulator jobs).
 - **Mapped data**: the core borrows `&[u8]` (`PinyinData<'a>`); the binding crate owns the mmap and the
   data together (self_cell), so the core has no `unsafe`.
+
+**What the fonts lack.** Emoji, symbols (符号候选) and 拆字's rare characters the device cannot draw are no candidates. Android's
+engine asks its font as it lists one (`EngineListener::shows`) and keeps the answer (`EngineAssets`). On the iPhone and HarmonyOS
+a test of a font is too slow for a key, so the shell tests all there is ahead (`youmo-typist`'s `Fonts::asks`: every emoji
+and every character the data can give) and tells what is lacking (`Fonts::lack`), which `PackListener::shows` answers by;
+until told, everything shows. It is done once for a system, its font and an app's version, then kept: `FontGaps.swift` on another thread,
+`FontGaps.ets` a piece at a time while nothing is typed (its engine and its text layout are on the page's thread). An emoji
+is tested whole, for one the font cannot join (`EmojiShows`), a character alone (`SystemFonts.lacking`, `undrawnFound`). New data
+with characters of its own must be in `Fonts::asks`, or its boxes come back. Tests: `typist/src/fonts/tests.rs`,
+`BarUatHarnessTests.testWhatNoFontDrawsIsNoCandidate`, `harmony/entry/src/test/FontGaps.test.ets`.
 
 ## Rules
 

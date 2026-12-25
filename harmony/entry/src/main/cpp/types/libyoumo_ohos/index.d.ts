@@ -244,6 +244,12 @@ export interface MenuDone {
   copy?: string;
 }
 
+/** The emoji, and the characters one at a time, that candidates may hold and a font may lack. */
+export interface FontTexts {
+  emoji: string[];
+  text: string[];
+}
+
 /** A file the text pack lacks, lying in fd as getRawFdSync gives a HAP's rawfile. */
 export interface LentFile {
   name: string;
@@ -439,6 +445,9 @@ export interface MethodMenu {
   start: number;
   current?: number;
 }
+
+/** What holding the space does now, of space_long_press_behavior as [stored]; null where the hold is not taken. */
+export function spaceHeld(stored: string, talks: boolean): string | null;
 
 export function methodMenu(enabled: string[], current: string, fit: number, toward: string | null): MethodMenu;
 
@@ -671,6 +680,10 @@ export interface InkTurn {
 
 /** The toolbar's 手写 works with the input method and the field. */
 export function handwritingOffered(method: string, password: boolean): boolean;
+/** What is typed goes to quick input, Unicode or a lookup; the input method's label alone is none. */
+export function tempMode(aux: string, codeEmpty: boolean, quickInput: boolean): boolean;
+/** ... and the keys shown now are written on: tempMode quick input or Unicode, letters shown. */
+export function handwritingWritable(method: string, password: boolean, tempMode: boolean, letters: boolean, touchExploring: boolean): boolean;
 
 /** Handwriting on the keys. After up, press, took, deliver and each notice, take turn's steps until it gives null, but
  *  never from within a step (a flag round the loop, cleared in a finally). Each step in a try of its own, what it throws
@@ -754,6 +767,8 @@ export class InputMethods {
   switchQuick(nowMs: number, quick: boolean): boolean;
   /** 中英切换; false with nothing to go to. */
   switchLanguage(): boolean;
+  /** 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to. */
+  switchFirst(): boolean;
   /** The command [name]'s switch to an input method: whether it is in the user's list; null for another command. */
   switchNamed(name: string): boolean | null;
   /** Where 🌐 would go now, nothing changed. */
@@ -870,6 +885,10 @@ export class Engine {
   /** 清掉最近: span TenMinutes, Hour or Today. The minute since the epoch cleared from and what to say; null where
    *  clearLearned answers false. */
   clearRecent(span: string): RecentCleared | null;
+  /** All there is to test the system's fonts for. */
+  fontAsks(): FontTexts;
+  /** Those of fontAsks the fonts lack: no candidates from now on. */
+  fontsLack(lacking: FontTexts): void;
   /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone), 常用词 as
    *  formatCommonWords did, and 生僻字屏蔽 as RareChars.updated did (empty: off). */
   setAdditions(phrases: string, commonWords: string, rareChars: string): void;
@@ -1288,6 +1307,8 @@ export class SceneTheme {
   /** What else it writes for the bar and the panels; scenes as barLook's. */
   shellLook(scenes: string[]): SceneShellLook | null;
   windowLook(scenes: string[], top: boolean): WindowLook | null;
+  /** The system's row under the docked keyboard, whose ground is base; null where the theme does not read. */
+  systemRowLook(scenes: string[], base: number): SystemRowLook | null;
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
   written(scenes: string[]): SceneWritten | null;
@@ -2392,6 +2413,9 @@ export class ClipPieces {
 
 /** A finger moved dx, dy from where it went down over the pieces: null under slop, true sideways (a sweep), false a scroll. */
 export function sweepStarts(dx: number, dy: number, slop: number): boolean | null;
+/** Which way a sweep at y scrolls pieces height high: -1 up, 1 down, 0 not; minY, maxY: the farthest it was, band an edge's
+ *  height. */
+export function sweepScrolls(y: number, minY: number, maxY: number, height: number, band: number, slop: number): number;
 
 /** text with its link cleaned by rules (clearurls_rules.json), for 最近; as it is where it is no link. */
 export function clearUrls(text: string, rules: string): string;
@@ -3165,6 +3189,10 @@ export class SwipePageDoor {
   marks(board: string, clock: number): string | null;
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
+  /** Whether the key's way is the user's, not the preset's. */
+  isSet(slotKey: string, up: boolean): boolean;
+  /** isSet of up, then down, as the key dialog holds them. */
+  wouldSet(slotKey: string, up: SwipeSlotData, down: SwipeSlotData): boolean[];
   listsNewer(): boolean;
   /** The swipes are a later version's: kept, not changed. */
   swipesNewer(): boolean;
@@ -3439,6 +3467,14 @@ export function zonesHintShown(stored: string, goneMs?: number): string;
 
 /** Left fill, left text, right fill, right text, ARGB, from the theme's accent, key and the page's under. */
 export function zonesHintColors(accent: number, key: number, under: number): number[];
+
+/** The system's row under a docked keyboard: the ground drawn there, its buttons black or white, and what the bottom
+ *  padding over it goes on in from the keys. */
+export interface SystemRowLook {
+  ground: number;
+  underKeys: number;
+  darkButtons: boolean;
+}
 
 /** pet_actions read: each gesture's command key (tap, double, swipe in turn), '' for none; newer: a later version's. */
 export interface PetActionsRead {

@@ -317,6 +317,8 @@
 - **操作**：回测试页长按空格。再到 **输入法** 里只留英文一个，回测试页长按空格。
 - **预期**：切到英文（空格键上的名字变了）。只启用了一个输入法时不切换，弹出「您想添加更多输入法吗？」，和点语言键一样。
 - **JVM**：`SettingsEffectUatTest.holdingTheSpaceGoesToTheNextInputMethod`（轮换输入法时长按空格让引擎换到下一个输入法）、`SpaceLongPressNextImTest.holdingTheSpaceWithOneInputMethodAsksToAddMore`（只启用英文时长按空格弹出添加输入法的对话框，不调 `enumerateIme`）；设备上不跑。
+- **鸿蒙**：`KeyboardActs/aHeldSpaceGoesToTheNextInputMethod`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`；只有一个输入法时弹出「没有输入法可供切换」的框，和点地球键一样。
 
 ### ST-18 [P1] 关掉空格滑动移光标
 - **前提**：B0-设置，关掉 **滑动空格移动光标**；点「长文本」框，光标在末尾。
@@ -330,11 +332,36 @@
 - **预期**：框里只有「（」。
 - **JVM**：`SettingsEffectUatTest.bracketsUnpairedWhenOff`（关掉成对后长按 k 选括号只有一个括号）；设备上不跑。
 
+### ST-660 [P1] 长按空格：在当前输入法和第一个输入法之间切换
+- **前提**：B0-设置，输入法按顺序启用拼音、英文、五笔，**长按空格** 选"在当前输入法和第一个输入法之间切换"。
+- **操作**：切到五笔，长按空格三次。再到 **输入法** 里只留一个，长按空格。
+- **预期**：依次是拼音、五笔、拼音，不经过英文，不打出空格。只有一个时什么都不发生，也不弹东西。
+- **JVM**：`SpaceLongPressNextImTest.holdingTheSpaceTakesTurnsWithTheFirst`；设备上不跑。
+- **Rust**：youmo-typist `the_first_and_the_one_left_for_it_take_turns`。
+- **鸿蒙**：`KeyboardActs/aHeldSpaceTakesTurnsWithTheFirst`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`。
+
+### ST-661 [P1] 长按空格：显示输入法选择对话框
+- **前提**：B0-设置，**长按空格** 选"显示输入法选择对话框"。
+- **操作**：长按空格；点一个别的输入法。
+- **预期**：弹出和长按地球键一样的「选择输入法」框；点了换过去，不打出空格。
+- **JVM**：`SpaceLongPressNextImTest.holdingTheSpaceShowsThePicker`；设备上不跑。
+- **鸿蒙**：`KeyboardActs/aHeldSpaceShowsThePicker`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`。
+
+### ST-662 [P1] 鸿蒙：空格上的麦克风角标
+- **前提**：鸿蒙，导入了语音包，**长按空格** 是"语音输入"（默认）。
+- **操作**：看空格；点密码框再看；**长按空格** 改成别的再看；**设置 → 语音输入 → 怎么开始说话** 点进去。
+- **预期**：空格上有麦克风角标；密码框里、没有语音包时、长按空格是别的时没有。怎么开始说话打开 **按键**，滚到最下面的 **长按空格**。
+- **鸿蒙**：`KeyboardActs/theSpaceShowsItsMicrophoneWhereAHoldTalks`。
+
 ### ST-20 [P1] 隐藏地球键
 - **前提**：B0-设置，关掉 **显示语言切换键**。
 - **操作**：回测试页看底排。
 - **预期**：底排没有地球键，空格变宽。
 - **JVM**：`SettingsEffectUatTest.noLanguageKeyAWiderSpace`（关掉后底排没有地球键，空格变宽）；设备上不跑。
+- **鸿蒙**：`BoardsHarness/noLanguageKeyAWiderSpaceOnEveryKeyboard`。
+- **iOS**：`BoardsHarnessTests/testNoLanguageKeyAWiderSpaceOnEveryKeyboard`；键盘下面没有系统那一排的机型（带 Home 键）上关掉也还在：`testTheLanguageKeyStaysWhereThePhoneHasNoOther`。
 
 ### ST-21 [P1] 按键字符：设为首选
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -388,6 +415,8 @@
 - **JVM**：`DeveloperUatTest.theLiveLogOpensAndTheInspectorSwitchesOn`（点实时日志打开日志页，开关存下）、`DeveloperUatTest.theInspectorInTheStatusAreaListsTheFieldsInputType`（检查器开着时状态面板有 ⓘ，点开列出 TYPE_TEXT_VARIATION_URI）、`DeviceInfoTest`（日志开头的「Packs & Voice」：资源包、引擎、设置、处理器特性各一行，读不出的一项写 unreadable，别的照写）；设备上留作冒烟（日志页读的是真 logcat，滚动和导出只在设备上有）。
 
 - **鸿蒙**：在 **关于 → 开发者**。日志是 App 和键盘自己记的（鸿蒙不让应用读系统日志），页上能 **清空**、**导出**；开着 **编辑器信息检查器** 去点首页「网址」框再回来，页上列出 inputPattern「URI (6)」。日志里没有框所在的应用名和提示文字：`harmony/entry/src/test/FieldInfo.test.ets`、youmo-engine-ohos 的 `journal` 测试、harness 的 `FieldHarness.theLogHasTheFieldAndNothingTyped`；页面手工看。
+
+- **iPhone**：在 **关于 → 开发者**。日志同鸿蒙，是 App 和键盘自己记的；键盘的那些要有完全访问。检查器开着时键盘的 **⋯** 面板里多一个 ⓘ，点开列出 keyboardType「URL (3)」：`JournalTests`、`FieldTests`、harness `BoardsHarnessTests/testTheFieldInspector`，页面 `testDeveloperPage`。
 
 ### ST-31 [P1] 关于
 - **前提**：B0-设置，**⋮ → 关于**。
@@ -573,7 +602,7 @@
 ### ST-72 [P1] 主题包带的 26 键、18 键、九键：导入时一起放进 外观 → 布局，不再顶替；缺键的照样放并写出缺什么，坏的那块不放
 - **前提**：B0-设置；**外观 → 大小与样式** 里 **跟随系统深色模式** 关掉。"下载"里有 `uat-layouts.theme`（脚本做）：内置 Nord 的 `theme.xml`（`lib/keyboard-scene/src/commonMain/themes/nord.xml`，`name` 改成 `uat-layouts`），`layouts/` 里四个文件：`qwerty.xml` 是自带 26 键把 `name` 改成「主题 26 键」、q 键的 `send` 改成 `commit:你好`；`k18.xml` 是自带 18 键把 `name` 改成「主题 18 键」；`nine.xml` 是自带九键把 `name` 改成「主题九键」、0 键换成同宽的空隙；`k14.xml` 只有 `<keyboard/>`（读不出）。
 - **操作**：**主题 → 新增主题** 选它，看确认框（**一起导入** 勾着），点 **导入**；在主题列表里点它。回测试页用拼音点 q；看 **输入法 → 拼音** 的 **键盘** 的选项。看 **外观 → 布局**，点「uat-layouts · 主题 26 键」卡片的 **用在…** 勾 **拼音**、点 **确定**，回测试页点 q。**输入法 → 拼音** 的 **键盘** 打开看选项。删掉这个主题和三张卡片，把手机转成横屏，再选它导入：在确认框里往下滚到 **一起导入**，取消勾选，点 **导入**。
-- **预期**：确认框写「这个主题带 3 个布局：uat-layouts · 主题 26 键、uat-layouts · 主题 18 键、uat-layouts · 主题九键，导入后在 外观 → 布局 里，要用时点它 → 用在…。」，下面有勾着的 **一起导入**；有一行「uat-layouts · 主题九键 缺键（在 外观 → 布局 里照样能用）：」，下面一行「· 没有数字键 0」（0.6.3 起主题包的布局和自己导入的一样，缺键只提醒）；另一行「不会使用的布局（读不出、缺键盘必需的键，或不是已有的键盘）：k14」；没有「此主题包含自定义布局」那一行（这几块不再顶替）。用这个主题时拼音仍是自带全键盘，点 q 是拼音的 q；**输入法 → 拼音** 的 **键盘**（和 ⋯ → 键盘 同一份）里没有这三块（0.6.3 起要 **用在…** 打开）。布局页字母键盘段里有「uat-layouts · 主题 26 键」「uat-layouts · 主题 18 键」「uat-layouts · 主题九键」三张卡片（九键和自带的一样在字母键盘段），没有 k14 的。用在拼音上后点 q 框里是「你好」。键盘选项里没有「（主题：…）」，有「uat-layouts · 主题 26 键（自定义）」。确认框里还有一行「其中 1 个动作直接输入布局里写的文字。」（q 的 `commit:你好`）。同一个主题再导入一次（新版）时确认框写「替换已有的『uat-layouts · 主题 26 键』…」；那块之后改过的不写、不替换，新版另存为「…-2」（只在 JVM 上断言）。横屏时确认框能滚到 **一起导入**，勾选框整个显示、点得到（不被说明文字挤掉）；取消勾选后只导入主题，布局页没有这三张卡片。横屏这一段脚本不跑，JVM 上断言，设备上手工看。布局列表已满（100 块）时再导入带布局的主题，主题照样导入，提示「它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。」（只在 JVM 上断言）。
+- **预期**：确认框写「这个主题带 3 个布局：uat-layouts · 主题 26 键、uat-layouts · 主题 18 键、uat-layouts · 主题九键，导入后在 外观 → 布局 里，要用时点它 → 用在…。」，下面有勾着的 **一起导入**；有一行「uat-layouts · 主题九键 缺键（在 外观 → 布局 里照样能用）：」，下面一行「· 没有数字键 0」（0.6.3 起主题包的布局和自己导入的一样，缺键只提醒）；另一行「不会使用的布局（读不出、缺键盘必需的键，或不是已有的键盘）：k14」；没有「此主题包含自定义布局」那一行（这几块不再顶替）。用这个主题时拼音仍是自带全键盘，点 q 是拼音的 q；**输入法 → 拼音** 的 **键盘**（和 ⋯ → 切键盘 同一份）里没有这三块（0.6.3 起要 **用在…** 打开）。布局页字母键盘段里有「uat-layouts · 主题 26 键」「uat-layouts · 主题 18 键」「uat-layouts · 主题九键」三张卡片（九键和自带的一样在字母键盘段），没有 k14 的。用在拼音上后点 q 框里是「你好」。键盘选项里没有「（主题：…）」，有「uat-layouts · 主题 26 键（自定义）」。确认框里还有一行「其中 1 个动作直接输入布局里写的文字。」（q 的 `commit:你好`）。同一个主题再导入一次（新版）时确认框写「替换已有的『uat-layouts · 主题 26 键』…」；那块之后改过的不写、不替换，新版另存为「…-2」（只在 JVM 上断言）。横屏时确认框能滚到 **一起导入**，勾选框整个显示、点得到（不被说明文字挤掉）；取消勾选后只导入主题，布局页没有这三张卡片。横屏这一段脚本不跑，JVM 上断言，设备上手工看。布局列表已满（100 块）时再导入带布局的主题，主题照样导入，提示「它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。」（只在 JVM 上断言）。
 - **JVM**：`ThemePackDialogsTest.whatIsUnderALongTextIsReachedOnALowScreen`（横屏低屏：长说明下面的 **一起导入** 滚得到、整个显示）、`ThemeLayoutsToListTest.onePackImportedUntickedIsRecordedNotListed`（不勾 **一起导入**：只记下，不放进列表）、`ThemePackLayoutsTest.theImportTellsTheLayoutsItWouldList`（确认框列出放进去的布局和其中写死文字的动作数、缺键的照样列并逐条写出缺什么、不合格的列为不用、包里的底排不算没用的片段）、`ThemeLayoutsToListTest.aPacksBoardLackingKeysIsListedAtTheFirstStartNotChosen`（从 0.6.0 升级或恢复它的备份时缺键的那块只放进列表、不换上去；缺字母的全键盘也一样，缺字母的 14/18 键 0.6.0 画的是它，照样换上：`ThemeLayoutsToListTest.aPacksBoardLackingWhat060RefusedIsListedNotChosen`、keyboard-scene `PackConvertTest.whatLacking060RefusedTheBoardForIsMarked`）、`ThemeLayoutsToListTest.anImportListsAloneOnceAndOneImportedAgainUpdatesTheSameLayout`（一起导入只放进列表不换选择、同一个包不重复放、再导入新版更新同一个布局、记录里每个包只留最新一行）、`ThemeLayoutsToListTest.aPackImportedAgainReplacesOnlyTheLayoutItMadeAsItIs`（确认框说替换哪块；用户改过的、别的主题撞上散列的、用户自己同 id 的都不覆盖，新版另存 `-2`）、`ThemeLayoutsToListTest.aListFullTakesNoNewOneThePackRecordedAllTheSame`（满了不放新的，确认框先说，导入后提示没有全部放进去）；ime-core `CustomLayoutFilesTest`（替换还是另存的判断、记录的读写和去重）；keyboard-scene `PackConvertTest`（怎么转：id、名字、based-on、抄片段、改不合规的键名（含 `<defaults>` 给的）、比 App 新的不转、0.6.0 数字键盘写上它能用的全部 pad、数写死文字的动作，JVM 和 JS 一样）；设备上走一遍导入、布局页、用在拼音上、点按。
 
 ### ST-79 [P2] 主题包只给九键的回车键换图片，全键盘的回车键不变
@@ -688,7 +717,7 @@
 ### ST-62 [P0] 资源包页列出每个包的状态
 - **前提**：B0-设置，导入了文字包、没导入语音包。
 - **操作**：首页点 **资源包**；再导入语音包。（用过语音后再导入语音包是 ST-69，手工跑。）
-- **预期**：页上依次是「文字包」「语音包」两行，各写状态（已导入 vN／未导入／需要更新到 vN（现在是 vM））和用途（文字包：拼音、英文、形码、笔画、手写，没有它键盘不能打字；语音包：语音输入，可选）；下面是「导入资源包」和一段说明（资源包和安装包在同一个下载页、单独下载，升级应用会保留）。导入语音包后，语音包那一行变成「已导入 vN」（N 是导入的语音包的版本，现在是 v4）。
+- **预期**：页上依次是「文字包」「语音包」两行，各写状态（已导入 vN／未导入／需要更新到 vN（现在是 vM））和用途（文字包：拼音、英文、形码、笔画、手写，没有它键盘不能打字；语音包：语音输入，可选）；下面是「导入资源包」、「GitHub 下载」「123 云盘下载」（点了用浏览器打开 GitHub 的发布页、123 云盘的分享页；Google Play 版没有）和一段说明（文字包必须有、语音包可选，升级应用会保留）。导入语音包后，语音包那一行变成「已导入 vN」（N 是导入的语音包的版本，现在是 v4）。
 - **JVM**：`PacksUatTest.thePageListsEachPacksStateAndWhatItIsFor`（两行的状态和用途、导入后跟着变；图）、`theStatusAPackRowSaysForEachState`。
 - **iOS**：只有文字包一行：test1Import。
 
@@ -823,6 +852,13 @@
 - **操作**：**按键字符和快捷键** 选 **全键盘**，点 j，展开 **下滑** 卡片选文字，打「现在怎么样了」，等一下；点 **确定**，看页面键下面；再点 j 把文字改成「好」。手工再做一组（脚本不做）：关掉单手、键盘高度回 **标准**，**滑动方向** 勾上左、右，给 j 的左滑、右滑设命令「复制」「粘贴」，下滑设文字「现在怎么样了」；看下滑卡片的说明，再横屏回测试页看 j 键。
 - **预期**：下滑卡片最下面一行灰字说键上实际画成什么（如「画不下，键上显示为图标」，竖拿横拿不同时两个都说，如「竖拿显示为图标，横拿照常显示」）；页面键下面有「j 下滑：……」同一句；改成「好」后停一下那行字消失。回测试页 j 键上画的和说的一样，竖屏、横屏（转过来看）都一样；悬浮、九键（退格下滑设长文字）也一样。五笔「按键显示」选全部字根时，字母键的槽说「字根占了位置，键上不显示（滑动照常有效）」，不说「画不下」。手工那组：说明写的就是横屏时 j 上实际画的（左右的标记横屏时挪到角上，不算画不下）；j 上下滑文字整段画得出来时不出说明。
 - **JVM**：`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`（固定字宽的量具）、`theNoteNamesTheKeyboardThatDrawsTheWayWorst`、`theNoteSaysEachRungAndBothOrientations`、`SwipeFatesParityUatTest`（设置页算的和键盘画的一致：常规、单手、悬浮、横屏分体、九键退格；下滑关着或位置选「不显示」时不说）、`SwipeTextsDrawnTest.eachKeySaysHowItsSetWayIsDrawn`；设备上跑（截图）。
+- **iPhone**：`SwipeFatesTests`；一样的话，写在页面键下面和对话框那个方向的下面。
+
+### ST-610 [P1] [共用] 鸿蒙、iPhone 的备份恢复后，乱序17、笔画的键不多出改动
+- **前提**：iPhone 或鸿蒙（0.8.0 和这一版各做一遍），**按键字符和快捷键** 里改过全键盘的 h、九键的 2，没改乱序17 和笔画；做一份备份。安卓手机是新装的，双拼用乱序17，加了笔画。
+- **操作**：把备份恢复到安卓，重开 App；看 **按键字符和快捷键** 的 **全键盘**、**九键**、**乱序17**、**笔画**。再把同一份恢复到 iPhone、鸿蒙上看。
+- **预期**：全键盘的 h、九键的 2 是改过的；乱序17 的 h、笔画的 2 是 App 自带的。安卓很早的版本（乱序17 还没有自己的键时）做的备份，恢复到哪个平台，乱序17、笔画都带着 26 键、九键上改的。
+- **JVM**：Rust `keys_changed_on_a_phone_that_copies_none_are_not_copied_after_a_restore`、`an_old_androids_keys_are_copied_wherever_its_backup_is_restored`；`PortableRestoreTest`（iPhone 模拟器做的真备份）；iPhone `BackupTests`。
 
 ### ST-107 [P0] 输入法页没有九键长按入口
 - **前提**：B0，拼音的键盘选九键。
@@ -908,6 +944,7 @@
 - **操作**：勾输入框旁的 **使用变量**；点 **插入变量** 看列表；框里写 `$month月$day日`，看下面；改成 `$yaer年`，看下面；改回 `$month月$day日`，添加，确定；再点 q，点列表里这一项，看按钮排；展开 **下滑** 卡片选 **文字**，填 `${fullhour}:${minute}` 并勾它下面的 **使用变量**。
 - **预期**：勾上后框里的提示变成「整段算一项，比如 $month月$day日」，出现 **插入变量**；列表每行是变量名、说明和现在的值，选了在光标处插入 `${名字}`；框下实时写「现在打出：11月14日」；写错的名字下面红字「不认识 $yaer，会被去掉；要打出 $ 就写 $$」。整段（去掉首尾空白、换行变空格，最多 64 个字）存成一项，键帽下边写「变量」，读屏念「…，变量」。选中它时按钮排的 **使用变量** 开着（读屏念「使用变量，已开」），**不转中文标点** 置灰，上面一行写它现在打出的值。滑动文字槽勾上后同样有插入变量和预览。
 - **JVM**：`PopupMarksEditorTest.aFieldOfVariablesIsOneItemOfThemPreviewedAndTold`、`PopupMarksEditorTest.anItemOfVariablesIs64AtMostAndInsertedByName`、`PopupMarksEditorTest.aSwipesTextOfVariablesIsSetAndPreviewed`；ime-core `TextVariablesTest`、`RustListEditorTest`；设备上的一遍随 KB-93。
+- **iPhone**：`SwipeFatesTests.testVariablesAreListedPreviewedAndTheirMistakesTold`。
 
 ### ST-126 [P2] 用了变量和「不转中文标点」的设置：备份恢复、降级到 0.6.0
 - **前提**：ST-125、KB-98 做过；装着 0.6.0 的 APK 备用。
@@ -1051,7 +1088,7 @@
 ### ST-162 [P1] 点卡片「用在…」：勾上、去掉
 - **前提**：B0-设置；导入了 `uat-qwerty-1.0.layout`，导入后点了 **先不用**。
 - **操作**：看 **输入法 → 拼音** 的 **键盘** 的选项；**外观 → 布局** 点「UAT 26 键」卡片，点底下提示条的 **用在…**；勾 **拼音**、**英文**，点 **确定**；到测试页用拼音点 a，再看拼音 **键盘** 的选项；回来再点卡片 **用在…**，去掉 **拼音**，点 **确定**；再用拼音点 a。
-- **预期**：没用在输入法上时卡片下没有「用在：」，拼音的 **键盘**（和 ⋯ → 键盘 同一份）里没有「UAT 26 键（自定义）」。点卡片上方预览换成它，底下出带 **用在…** 的提示条；「「UAT 26 键」用在」里有拼音、双拼、英文，用着的打勾。勾后卡片写「用在：拼音、英文」，拼音的 a 打出「哈哈」，拼音的 **键盘** 里有「UAT 26 键（自定义）」。去掉拼音后卡片写「用在：英文」，拼音换回全键盘（a 打 a）。
+- **预期**：没用在输入法上时卡片下没有「用在：」，拼音的 **键盘**（和 ⋯ → 切键盘 同一份）里没有「UAT 26 键（自定义）」。点卡片上方预览换成它，底下出带 **用在…** 的提示条；「「UAT 26 键」用在」里有拼音、双拼、英文，用着的打勾。勾后卡片写「用在：拼音、英文」，拼音的 a 打出「哈哈」，拼音的 **键盘** 里有「UAT 26 键（自定义）」。去掉拼音后卡片写「用在：英文」，拼音换回全键盘（a 打 a）。
 - **JVM**：`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`（先不用的不在键盘选单里，勾上才有）。
 
 ### ST-163 [P1] 删掉正在用的布局：说清楚换回什么
@@ -1416,7 +1453,7 @@
 - **操作**：**开发者 → 清空剪贴板数据库**，看确认框，点确定；打开剪贴板面板看两页。
 - **预期**：确认框写「剪贴板数据库将会被完全清空，包括收藏。继续吗？」；确认后最近和收藏都空了。
 - **JVM**：`DeveloperUatTest.clearingTheClipboardDatabaseTakesTheFavouritesToo`；设备上不跑。
-- **鸿蒙**：在 **设置 → 剪贴板与表情 → 剪贴板** 点 **全部清空**，确认框写「删除剪贴板的全部内容，收藏也在内？删了不能恢复。」；手工。
+- **鸿蒙、iPhone**：在 **设置 → 剪贴板与表情 → 剪贴板** 点 **全部清空**，确认框写「删除剪贴板的全部内容，收藏也在内？删了不能恢复。」；手工。
 
 ### ST-218 [P1] 「滑动列」卡片：九键列加 `#`、排到第 2 位、标「不转中文标点」，再恢复默认
 <!-- dev/design/063-number-pad-t9 -->
@@ -1481,28 +1518,28 @@
 ### ST-226 [P1] 升级到 0.6.3：每个输入法的键盘选单只留下正在用的导入布局
 <!-- dev/design/063-picker-opt-in -->
 - **前提**：装着 0.6.2，**外观 → 布局** 里有一个主题带的「uat-layouts · 主题 18 键」和自己导入的 `uat-qwerty-1.0.layout`；拼音选着主题 18 键，英文选着 uat-qwerty，双拼是 App 的全键盘。
-- **操作**：覆盖安装这一版，打开测试页点「普通文本」框；拼音、英文、双拼下各点 **⋯ → 键盘** 看列表；看 **外观 → 布局** 两张卡片下写的「用在：」。
+- **操作**：覆盖安装这一版，打开测试页点「普通文本」框；拼音、英文、双拼下各点 **⋯ → 切键盘** 看列表；看 **外观 → 布局** 两张卡片下写的「用在：」。
 - **预期**：拼音的列表是 App 自带的加上「uat-layouts · 主题 18 键（自定义）」（打勾）；英文的是自带的加 uat-qwerty（打勾）；双拼只有自带的。主题 18 键的卡片写「用在：拼音」，uat-qwerty 的写「用在：英文」。各输入法正在用的键盘没变。
 - **JVM**：ime-core `OfferedLayoutsTest.anUpgradeKeepsEachInputMethodsCurrentOneAlone`（每个输入法只留正在用的那个，换回自带键盘的不留）、app `AppPrefsTest.theLayoutsOfferedAreEachInputMethodsCurrentOneTillAnyIsStored`（第一次启动写一次、直接启动时只读不写、存过的照旧）；0.6.2 装好再升级的那半发版时在设备上手动跑。
 
 ### ST-227 [P1] 主题带的布局导入后不进键盘选单；用在… 勾上才有，取消就没有
 <!-- dev/design/063-picker-opt-in -->
 - **前提**：B0-设置，没导入过布局；「下载」里有带 `layouts/` 的主题（同 ST-72 的 `uat-layouts.theme`）。
-- **操作**：**主题 → 新增主题** 选它，**一起导入** 勾着，点 **导入**；回测试页用拼音点 **⋯ → 键盘** 看列表；到 **外观 → 布局** 点「uat-layouts · 主题 18 键」→ **用在…**，勾 **拼音**、点 **确定**，再看 ⋯ → 键盘；再点 **用在…**，取消 **拼音**、勾 **双拼**，点 **确定**，看拼音和双拼的 ⋯ → 键盘。
+- **操作**：**主题 → 新增主题** 选它，**一起导入** 勾着，点 **导入**；回测试页用拼音点 **⋯ → 切键盘** 看列表；到 **外观 → 布局** 点「uat-layouts · 主题 18 键」→ **用在…**，勾 **拼音**、点 **确定**，再看 ⋯ → 切键盘；再点 **用在…**，取消 **拼音**、勾 **双拼**，点 **确定**，看拼音和双拼的 ⋯ → 切键盘。
 - **预期**：导入后拼音的列表只有 App 自带的键盘，布局页的卡片下没有「用在：」。勾上拼音后列表里有「uat-layouts · 主题 18 键（自定义）」并打着勾（拼音换成了它），卡片写「用在：拼音」。第二次 **用在…** 里拼音勾着；取消拼音、勾双拼后，拼音换回 18 键、列表里没有它；双拼的列表里有它并打着勾，卡片写「用在：双拼」。
-- **JVM**：app `ThemeImportLayoutsTest.aPacksLayoutsTakenAreOnForNoInputMethod`（导入后不给任何输入法打开，⋯ → 键盘 里没有；备份留下的同 id 也关掉）、`LayoutListFragmentTest.useForTurnsOnWhatIsTickedAndOffWhatIsNot`（勾上换上、取消换回改自的键盘）、`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`；设备上手动看一遍（主题导入后的 ⋯ → 键盘）。
+- **JVM**：app `ThemeImportLayoutsTest.aPacksLayoutsTakenAreOnForNoInputMethod`（导入后不给任何输入法打开，⋯ → 切键盘 里没有；备份留下的同 id 也关掉）、`LayoutListFragmentTest.useForTurnsOnWhatIsTickedAndOffWhatIsNot`（勾上换上、取消换回改自的键盘）、`CustomKeyboardTest.anImportedLayoutIsOfferedOnlyWhereTurnedOn`；设备上手动看一遍（主题导入后的 ⋯ → 切键盘）。
 
 ### ST-228 [P1] 重新导入同一个布局：只问还没打开的输入法，「先不用」不动正在用的
 <!-- dev/design/063-picker-opt-in -->
 - **前提**：B0-设置；导入了 `uat-k18-swapped-1.0.layout`，「现在就用在…」只勾了 **拼音**。
-- **操作**：把同一个文件（或改了名字的新版）再导入一次，点 **导入**；问「现在就用在 双拼 上吗？」时点 **先不用**；看拼音、双拼的 ⋯ → 键盘。
+- **操作**：把同一个文件（或改了名字的新版）再导入一次，点 **导入**；问「现在就用在 双拼 上吗？」时点 **先不用**；看拼音、双拼的 ⋯ → 切键盘。
 - **预期**：导入后提示「已更新 …，拼音 照常用它」；只问双拼（拼音已经打开），点 **先不用** 后拼音照样用它、列表里有它，双拼的列表里没有它，键盘不变。
 - **JVM**：app `LayoutListFragmentTest.importedAgain`；设备上不跑。
 
 ### ST-229 [P2] 恢复 0.6.2 的备份：每个输入法只留下备份里正在用的；恢复 0.6.3 的备份带着打开的
 <!-- dev/design/063-picker-opt-in -->
 - **前提**：B0-设置；一份 0.6.2 做的备份（拼音选着某个导入布局），一份这一版做的备份（某个导入布局用在… 给拼音、英文都打开，拼音正在用）。
-- **操作**：从 0.6.2 的备份恢复，看各输入法的 ⋯ → 键盘；再从这一版的备份恢复，看英文的 ⋯ → 键盘。
+- **操作**：从 0.6.2 的备份恢复，看各输入法的 ⋯ → 切键盘；再从这一版的备份恢复，看英文的 ⋯ → 切键盘。
 - **预期**：0.6.2 的备份恢复后，拼音列表里只有备份里正在用的那个导入布局，别的输入法没有；这一版的备份恢复后英文的列表里也有它（打开的跟着备份走）。备份里打开着、但文件没能恢复的布局，之后再导入同一个 id 时不算打开。
 - **JVM**：`AppPrefsTest.theLayoutsOfferedAreEachInputMethodsCurrentOneTillAnyIsStored`（没存过时恢复后第一次启动按正在用的写）、`LayoutListFragmentTest.aFreshFileUnderAnIdLeftOnIsOnNowhere`；整个设置文件随备份走（`keyboard_layouts_offered` 和别的设置一样）；设备上手动，发版时跑。
 
@@ -2551,3 +2588,28 @@
 - **预期**：有「键盘图标：Material Icons」一行；每个 Rust 库一行，点开是许可全文，下面有 **打开网站**。
 - **JVM**：`LicensePageUatTest.aRustLibrarysLicenceIsShownWhole`、app/licenses `test_licenses.py`；设备上不跑。
 - **鸿蒙**：harness `CommonHarness/theLicencesListTheRustLibrariesAndTheKeysIcons`。
+
+### ST-670 [P1] iPhone：主题的 ⋯ 里有信息、导出、删除，导入前看得到样子
+- **前提**：iPhone，一个带背景图、没有布局的 .theme 文件。
+- **操作**：导入它，看确认的那一页，点 **导入**；**设置 → 外观** 里点它下面的 **⋯ → 信息**；再点 **⋯ → 删除**，确认。
+- **预期**：确认页最上面是用它画的键盘，没有 **一起导入**；信息写着名字、主题格式，和图；删掉后没有了。内置主题没有 **⋯**。
+- **iPhone**：`testThemeInformation`、`ThemesTests` 的 `testAnImportIsAskedWithItsPicture`、`testACardTellsOfItsTheme`。
+
+### ST-671 [P1] iPhone：App 横过来用
+- **前提**：iPhone，锁定竖屏关着。
+- **操作**：把手机横过来，看首页、**外观**、**大小与样式**、**关于**；再竖回来。
+- **预期**：都跟着转，行和字没有被刘海挡住；**大小与样式** 的预览在左边、行在右边，能滚能点。
+- **iPhone**：`testTheAppTurned`。
+
+### ST-672 [P1] iPhone：「关于」的版本几栏，内置数据超过半年的提醒
+- **前提**：iPhone。
+- **操作**：打开 **设置 → 关于**；把手机日期往后调一年，重开 App 看首页。
+- **预期**：有基础数据、提交时间、构建 Git 哈希（点了打开那次提交的页面）；首页最上面写「这一版已超过半年」「新词随新版本发布，到 App Store 看看有没有更新」；日期调回来后没有了。
+- **iPhone**：`AboutTests` 的 `testTheBuildSaysWhatItIsMadeOf`、`testOldDataIsToldOf`，`testDeveloperPage`。
+
+### ST-680 [P2] 鸿蒙、iPhone：「输入法」页写着用的是哪种键盘
+- **前提**：鸿蒙或 iPhone；拼音、双拼（方案小鹤）、五笔、英文都在，键盘没改过。
+- **操作**：看 **输入法** 页每一行；拼音的 **键盘** 换成九键再回来看；双拼的方案换成乱序17 再看。
+- **预期**：拼音写「全键盘，可换 18 键、14 键……」，换了以后写「九键，可换全键盘……」；五笔只有一种键盘，不写；双拼用小鹤时写，用乱序17 时不写。
+- **鸿蒙**：设备脚本（双拼那一步手工看）；那一行怎么写由单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others` 断言。
+- **iOS**：单测 testTheKeyboardsLineSaysTheOneInUseAndTheOthers。

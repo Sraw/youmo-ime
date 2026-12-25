@@ -337,7 +337,6 @@ mod tests {
             ],
         ),
         ("ohos", "kept by the keyboard itself as it is used", &["handwriting_open"]),
-        ("ohos", "its row is 怎么开始说话", &["space_long_press_behavior"]),
         ("ohos", "chosen on the page 主题 itself", &["light_mode_theme", "dark_mode_theme"]),
     ];
 
@@ -529,7 +528,7 @@ mod tests {
     #[test]
     fn other_names_lead_somewhere() {
         // Android's own, of rows neither platform has
-        let androids = ["kw_app_language", "kw_version_intros", "kw_old_space_long_press", "kw_old_voice_ask"];
+        let androids = ["kw_app_language", "kw_version_intros", "kw_old_voice_ask"];
         let ids: HashSet<String> = PLATFORMS
             .iter()
             .flat_map(|p| entries(p, &now(Language::Chinese)))

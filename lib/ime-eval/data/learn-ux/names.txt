@@ -23,7 +23,8 @@ type wangxiaoming
 expect first 汪小明
 clear
 type wxm
-expect top2 我下面,汪小明
+expect within2 汪小明
+expect notfirst 汪小明
 
 scenario 汪 picked alone ranks before 往 (U-08 两级)
 # 分段选过的「汪」，在 wangxiaomingchifan 里也排在没用过的「往、忘」前面

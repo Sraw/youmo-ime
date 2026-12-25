@@ -158,8 +158,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var composing = false
 
-    // its panel is the only one with a line above a preedit (a TempPanel's auxUp), and what is typed in it is
-    // not the input method's
+    // what is typed in it is not the input method's
     private var tempMode = false
 
     // one for every keyboard: a switch of keyboards keeps what is typed
@@ -187,10 +186,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         if (entered && windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), true, !composing)) {
             windowManager.attachWindow(QuickPhraseListWindow())
         }
-        tempMode = data.auxUp.isNotEmpty()
+        tempMode = HandwritingMode.tempMode(data.auxUp.toString(), data.preedit.isEmpty(), data.quickPhrase)
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
         typingClock.typed(composing && !tempMode)
         keyboards[currentKeyboardName]?.tempMode = tempMode
+        tellKeys()
         val standIn = quickInputStandIn(currentKeyboardName)
         if (data.quickPhrase && standIn != null) {
             standingInFor = currentKeyboardName
@@ -314,6 +314,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.tempMode = tempMode
             // the toolbar's 手写: the current input method's own handwriting's
             it.inkSink = { reading, piece -> ink { offerInk(reading, piece) } }
+            it.inkBegins = service::inkBegins
             stripOwned = it.ownsSyllables
             preedit.ui.syllables.owned = stripHidden()
             spaceKeys.attach(it) {
@@ -324,7 +325,13 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
                 it.onPunctuationUpdate(punctuation.mapping)
             }
         }
+        tellKeys()
         writesChanged?.invoke()
+    }
+
+    private fun tellKeys() {
+        bar.handwriting.letters = currentKeyboard?.writtenOn == true
+        bar.handwriting.tempMode = tempMode
     }
 
     private var stripOwned = false
@@ -463,6 +470,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     // the field of a restart with ink on the keys, as decided before the engine was told: the start here agrees with it.
     // A start the window never sees (a hardware keyboard's) leaves it to the next inputStarting, which resets it first.
     private var restartedSame: Boolean? = null
+
+    val inkDrawn: Boolean get() = ::keyboardView.isInitialized && currentKeyboard?.ink?.drawn == true
 
     /**
      * The service starting input, before it tells the engine ([restarting]: it focuses out and in). The same field's

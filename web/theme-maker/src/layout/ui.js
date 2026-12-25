@@ -1236,7 +1236,7 @@
       const bytes = new Uint8Array(await f.slice(0, FORMAT.limits.bytes + 1).arrayBuffer());
       const read = M.oldGroupFaces(LM.openText(bytes, FORMAT.limits.bytes, f.size));
       const clean = LM.withoutGestures(read.xml);
-      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + (clean === read.xml ? '' : '。长按和滑动请在 App 里设，文件里写的去掉了') + begin(clean));
+      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + (clean === read.xml ? '' : '。长按和滑动请在 App 里设，文件里写的去掉了') + begin(clean) + (unread ? '。' + M.UNREAD_DRAFT : ''));
       return true;
     } catch (e) {
       toast('打不开 ' + f.name + '：' + (e.message || e));
@@ -1481,6 +1481,10 @@
       e.preventDefault();
       const f = e.dataTransfer.files[0];
       if (!f) return;
+      // while the draft is read (tried again for up to 0.8 s): it, or the new one, would be put over the file
+      const mine = ++drops;
+      while (starting && !$('restore-panel').open) await new Promise((r) => setTimeout(r, 50));
+      if (mine !== drops) return; // another file dropped since
       const asking = document.querySelector('dialog[open]');
       if (asking && !['new-panel', 'help-panel', 'ai-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
@@ -1589,6 +1593,9 @@
     chooseBase('qwerty');
   }
 
+  let starting = false;
+  let drops = 0;
+  let unread = false; // the draft could not be read: none is kept
   async function start() {
     if (!E) {
       // a browser too old to read the engine's script leaves no 'youmo-engine' either
@@ -1604,7 +1611,6 @@
     } catch (e) {
     }
     let kept = null;
-    let unread = false;
     try {
       kept = store && await M.firstDraft(store);
     } catch (e) {
@@ -1692,5 +1698,6 @@
     if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
-  start();
+  starting = true;
+  start().finally(() => { starting = false; });
 })();

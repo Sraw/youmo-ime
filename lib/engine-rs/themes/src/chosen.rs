@@ -108,9 +108,13 @@ mod tests {
     use std::fs::{self, File};
     use std::path::Path;
     use youmo_scene::built_in::THEMES;
-    use youmo_scene::engine::bar_look::{Base, over};
+    use youmo_scene::engine::bar_look::{BarLook, Base, over};
+    use youmo_scene::kt::oget;
+    use youmo_scene::theme::cascade::Cascade;
     use youmo_scene::theme::pack_check::contrast_ratio;
-    use youmo_scene::theme::{Argb, model::SystemColors, reader};
+    use youmo_scene::theme::selector::Target;
+    use youmo_scene::theme::values::{Fill, Value};
+    use youmo_scene::theme::{Argb, Theme, model::SystemColors, reader};
     use youmo_scene::wire::{self, ThemeText};
     use youmo_zip::ZipStream;
 
@@ -214,6 +218,53 @@ mod tests {
         assert_eq!(include_str!("../tests/notice_actions.tsv"), lines, "{lines}");
     }
 
+    // the colour themes' menu cell and category are the Enter key's pair, kept as they were before themes had styles
+    const AS_ENTER: [&str; 4] = ["monet", "material", "pixel", "amoled-black"];
+
+    // the words on what is chosen, on its own fill
+    fn chosen_pair(c: &Cascade, theme: &Theme, widget: &str) -> f64 {
+        let v = c.of(&Target { states: ["selected".into()].into(), ..Target::widget(widget) });
+        let (Some(Value::OfFill(Fill::Solid(fill))), Some(Value::OfColor(text))) =
+            (oget(&v, "fill"), oget(&v, "color"))
+        else {
+            panic!("{widget} {v:?}");
+        };
+        contrast_ratio(theme.color(text).0, theme.color(fill).0)
+    }
+
+    #[test]
+    fn what_is_chosen_reads_in_every_built_in_theme() {
+        let mut low = Vec::new();
+        for (id, dark, c) in built_in_colors() {
+            let t = ThemeText::new(text_of(id), dark, SystemColors::default(), None);
+            let (theme, bar) = (wire::theme_of(&t).unwrap(), wire::theme_bar(&t, &Default::default()).unwrap());
+            let cascade = Cascade::new(theme.clone(), &Default::default());
+            let ground = over(solid_bar(&bar), Argb(c["background"]));
+            let block = bar.first.fill.map_or(ground, |f| over(f, ground)).0;
+            let tab = wire::theme_picker(&t, false, &Default::default()).unwrap().selected;
+            let mut asks = vec![
+                ("first", contrast_ratio(bar.first.color.0, block), 3.0),
+                ("number", contrast_ratio(bar.plain.label_color.0, ground.0), 4.5),
+                ("number of the first", contrast_ratio(bar.first.label_color.0, block), 4.5),
+                (
+                    "popup",
+                    chosen_pair(&cascade, &theme, "popup"),
+                    // 2.78 to 2.90 under Android's own blue and teal, which ⋯'s lit buttons have too: told to the
+                    // user, who left them
+                    if ["pixel", "amoled-black"].contains(&id) { 2.75 } else { 3.0 },
+                ),
+            ];
+            if !AS_ENTER.contains(&id) {
+                asks.push(("menu", chosen_pair(&cascade, &theme, "menu"), 3.0));
+                asks.push(("category", contrast_ratio(tab.color.0, tab.fill.unwrap().0), 3.0));
+            }
+            low.extend(
+                asks.iter().filter(|(_, r, least)| r < least).map(|(what, r, _)| format!("{id} {dark} {what} {r:.2}")),
+            );
+        }
+        assert_eq!(Vec::<String>::new(), low);
+    }
+
     #[test]
     fn what_is_on_shows_in_every_built_in_theme() {
         let low: Vec<String> = built_in_colors()
@@ -223,6 +274,27 @@ mod tests {
             .map(|(id, dark, ratio)| format!("{id} {dark} {ratio:.2}"))
             .collect();
         assert_eq!(Vec::<String>::new(), low);
+    }
+
+    /// The user's choice: a bar button on is told by its icon alone, and keeps its colours when a theme's others move.
+    #[test]
+    fn a_bar_button_on_is_as_it_was() {
+        let mut lines = String::new();
+        for (id, dark, _) in built_in_colors() {
+            let t = ThemeText::new(text_of(id), dark, SystemColors::default(), None);
+            let look = wire::theme_bar(&t, &Default::default()).unwrap().toolbar;
+            assert_eq!(look.on_fill, look.fill, "{id} {dark}");
+            lines += &format!("{id}\t{}\t{:08x}\n", if dark { "dark" } else { "light" }, look.on_icon.0);
+        }
+        assert_eq!(include_str!("../tests/bar_on.tsv"), lines, "{lines}");
+    }
+
+    fn solid_bar(look: &BarLook) -> Argb {
+        match &look.base {
+            Some(Base::Solid(c)) => *c,
+            Some(Base::Picture { fallback, .. }) => *fallback,
+            None => Argb(0),
+        }
     }
 
     #[test]

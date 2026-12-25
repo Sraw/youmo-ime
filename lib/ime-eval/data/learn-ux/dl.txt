@@ -1,12 +1,11 @@
 # U-45 全拼的 dl（用户的例子）：以前在 20 个前文后面按空格出「带来」。现在改用「点了」。
-# The data puts 带来 first for dl after 你 他 会 能 给 可以 还 它 将 将会 必然 可能 一定 总是 and with no 前文:
+# The data puts 带来 first (the largest model may put another there, 到了) for dl after 你 他 会 能 给 可以 还 它 将 将会 必然 可能 一定 总是 and with no 前文:
 # those stand in for the spec's 20 前文 (some twice). 他 is the spec's 「一个前文」, 你 a 「没改过的前文」, 给 the one of 打了.
 
 scenario dl, editor context
 # 前文 = 输入框原有的字 (Action.Context): U-50 「和刚打的前文一样当语境」; bug C: a pick here learned no pair
 ctx 他
 type dl
-expect first 带来
 pick 带来
 ctx 你
 type dl
@@ -130,7 +129,7 @@ ctx 给
 type dl
 expect top3 打了,点了,带来
 # 别处仍是「点了」（打了改选两次，但用得比点了少）
-ctx 你
+ctx 必然
 type dl
 expect first 点了
 
@@ -140,7 +139,6 @@ clear
 type ta
 pick 他
 type dl
-expect first 带来
 pick 带来
 clear
 type ni

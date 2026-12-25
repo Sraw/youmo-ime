@@ -4,7 +4,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router as routing, uiObserver, window } from '@kit.ArkUI';
 import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
-import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
+import { CategoryAsk, HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
 import { openJournal } from '../common/Journal';
 import { kindOf } from '../common/OpenedKind';
 import { inGroup, linked, NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf } from '../common/OpenedFiles';
@@ -100,6 +100,12 @@ export default class EntryAbility extends UIAbility {
           hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);
           ui.getPromptAction().showToast({ message: '没能打开：先返回，关掉几个没存的编辑页' });
         });
+      } else if (page.includes('?')) {
+        const at = page.split('?');
+        const ask: CategoryAsk = { cat: at[1] };
+        if (top !== at[0] || (router.getState().params as CategoryAsk | undefined)?.cat !== ask.cat) {
+          router.pushUrl({ url: at[0], params: ask }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
+        }
       } else if (top !== page) {
         // the home page brought up from under the others, which stay as they are
         router.pushUrl({ url: page }, page === HOME_PAGE ? routing.RouterMode.Single : routing.RouterMode.Standard)

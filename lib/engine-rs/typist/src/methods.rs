@@ -5,7 +5,7 @@ use youmo_board::quick_switch::QuickSwitch;
 use youmo_engine::runtime::im;
 use youmo_host::host_core::HostSetup;
 use youmo_host::im_group::ImGroup;
-use youmo_host::input_contexts::InputContexts;
+use youmo_host::input_contexts::{InputContexts, SwitchReason};
 
 const CONTEXT: i32 = 0;
 
@@ -95,6 +95,16 @@ impl InputMethods {
         if self.current() == im::ENGLISH {
             self.chinese = self.quick.previous.clone();
         }
+        // the group's default, which Android's profile keeps: what the first goes back to. Gone there and back, as the
+        // context's own (an email field's English) would come before it
+        let first = self.current();
+        if self.enabled().first() == Some(&first) {
+            let kept = self.quick.previous.clone().filter(|p| self.enabled().contains(p));
+            let to = kept.unwrap_or_else(|| self.contexts.group.default_input_method.clone());
+            for name in [to, first] {
+                self.contexts.set_current_input_method(Some(CONTEXT), &name, false, &mut Vec::new());
+            }
+        }
     }
 
     /// 🌐 at `now_ms` ([QuickSwitch::press]; `quick` the setting): after a pause back to the one used before, pressed
@@ -128,6 +138,13 @@ impl InputMethods {
         };
         self.choose(&to);
         true
+    }
+
+    /// 长按空格's 在当前输入法和第一个输入法之间切换 (`Instance::toggle`). False with no other to go to.
+    pub fn switch_first(&mut self) -> bool {
+        let moved = self.contexts.toggle(CONTEXT, SwitchReason::Trigger, &mut Vec::new());
+        self.seen();
+        moved
     }
 
     /// A command's switch to `name` ([method](youmo_board::shortcut::KeyCommand::method)).
@@ -249,6 +266,48 @@ mod tests {
         assert_eq!(m.current(), im::WUBI);
         assert!(m.switch_quick(20_000, false));
         assert_eq!(m.current(), im::PINYIN, "off: the list's next");
+    }
+
+    // @Uat("ST-660")
+    #[test]
+    fn the_first_and_the_one_left_for_it_take_turns() {
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI, im::CANGJIE]));
+        let turns = |m: &mut InputMethods| [m.switch_first(), m.switch_first()].map(|moved| (moved, m.current()));
+        m.choose(im::WUBI);
+        assert!(m.switch_first());
+        assert_eq!(m.current(), im::PINYIN);
+        assert!(m.switch_first());
+        assert_eq!(m.current(), im::WUBI, "not the second of the list");
+        // by 🌐 as by the picker
+        assert!(m.switch_next());
+        assert_eq!((m.current(), turns(&mut m)[1].1.clone()), (im::CANGJIE.into(), im::CANGJIE.into()));
+        // opened again
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        m.restore_previous(Some(im::WUBI.into()));
+        assert_eq!(m.current(), im::PINYIN);
+        assert!(m.switch_first());
+        assert_eq!(m.current(), im::WUBI);
+        // an email field's English over the first
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        m.choose(im::WUBI);
+        m.choose(im::PINYIN);
+        let before = m.previous();
+        m.choose(im::ENGLISH);
+        m.choose(im::PINYIN);
+        m.restore_previous(before);
+        assert_eq!((m.current(), m.previous()), (im::PINYIN.into(), Some(im::WUBI.into())));
+        assert!(m.switch_first());
+        assert_eq!(m.current(), im::WUBI, "not the field's English");
+        // over another, the one typed with stays
+        assert!(m.switch_next() && m.switch_next());
+        m.restore_previous(Some(im::WUBI.into()));
+        assert_eq!(m.current(), im::ENGLISH);
+        m.set_listed(v(&[im::PINYIN]));
+        assert!(!m.switch_first());
+        assert_eq!(m.current(), im::PINYIN);
     }
 
     #[test]

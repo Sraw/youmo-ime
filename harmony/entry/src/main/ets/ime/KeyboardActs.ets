@@ -7,7 +7,7 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
-  scenePopupKeys, scenePreview, pressOf, pressTaps, strokeKey, tableExtra } from 'libyoumo_ohos.so';
+  scenePopupKeys, scenePreview, pressOf, pressTaps, spaceHeld, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
@@ -35,10 +35,11 @@ import { EMOJI_PANEL } from './EmojiPanel';
 import { LetterKeys } from './LetterKeys';
 import { Ink } from './Ink';
 import { Shown, Typing } from './Typing';
-import { DRAWS_GLIDE, Settings } from '../common/Settings';
+import { DRAWS_GLIDE, HOLD_TALKS, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
+import { EDITING } from './TextEditPanel';
 import { TOOLBAR, togglePanel, toggleToolbar } from './Toolbar';
 import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
@@ -67,8 +68,8 @@ const CURSOR_WAYS: Map<string, number> = new Map([
   ['cursor_left', inputMethodEngine.CURSOR_LEFT], ['cursor_right', inputMethodEngine.CURSOR_RIGHT],
   ['cursor_up', inputMethodEngine.CURSOR_UP], ['cursor_down', inputMethodEngine.CURSOR_DOWN]
 ]);
-// what a function key's long press runs here (123's and 符's)
-const HELD_RUNS: string[] = ['unicode', 'quickphrase'];
+// what a function key's long press runs here (123's, 符's and ⇧'s)
+const HELD_RUNS: string[] = ['unicode', 'quickphrase', 'caps:lock'];
 // pinyin's and 双拼's nine keys; the 14 and 18 keys; where 笔画筛选 draws (Android: not English's nine keys nor zhuyin's)
 const NINES: string[] = ['Nine', 'ShuangpinNine'];
 const GROUPED: string[] = ['Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18'];
@@ -96,8 +97,8 @@ export interface ActsView {
   clearPop: () => void;
   /** A glide's trail, cleared where [line] is empty. */
   trail: (line: number[]) => void;
-  /** 选择输入法's rows; none closes it. */
-  pick: (rows: string[]) => void;
+  /** 选择输入法, the input methods and the other apps' keyboards; [adds]: with no other to go to, that is said instead. */
+  pick: (rows: string[], adds: boolean) => void;
   openSymbols: () => void;
   /** The bar's height in px, over the keys. */
   barHeight: () => number;
@@ -155,6 +156,8 @@ export class KeyboardActs {
   inkStale: boolean = false;
   // the board and width written on
   private inkOn: string = '';
+  // the 注音 keys the hint was asked for as they came up: 简体 turned on under them asks no more
+  private zhuyinAsked: string = '';
   // Typing.strokeLift as it came down
   strokeLift: string | undefined = undefined;
   // by TouchAct.key, as popups
@@ -182,6 +185,7 @@ export class KeyboardActs {
     this.view = view;
     // 🌐 pinned on the bar, held: the list of input methods, as the command's
     TOOLBAR.command = (name: string) => this.command(name);
+    CLIPBOARD.keys = this;
   }
 
   /** The fingers on the keys, at the screen's [density] (vp2px(1)). */
@@ -443,6 +447,7 @@ export class KeyboardActs {
 
   // the canvas in px, as Android's: the scene's sizes and the theme's dp are the engine's to work out from density
   rebuild(): void {
+    Typing.boardShown(writtenOn(this.shownBoard()));
     const theme = this.theme;
     const own = this.userLayout();
     const layout = own === undefined ? this.layouts.get(this.shownBoard()) : this.userLayouts.get(own);
@@ -510,6 +515,9 @@ export class KeyboardActs {
       envOf.input.composing = typing;
     }
     envOf.input.field = this.shown.field;
+    envOf.input.langKey = settings.langKey;
+    // a microphone on every space, or no one would know
+    envOf.input.holdVoice = this.spaceHeld() === HOLD_TALKS;
     // the theme's @im= by the input method itself, as on Android: a table's name, every 双拼 scheme
     envOf.typed = sceneTyped(this.shown.im, this.shown.field);
     envOf.input.pad = this.shownBoard() === 'Number' ? 'full' : undefined;
@@ -556,6 +564,10 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
+    const shown = this.shownBoard();
+    if (shown !== this.zhuyinAsked) {
+      this.zhuyinAsked = shown.startsWith('Zhuyin') && Typing.tellZhuyin() ? shown : '';
+    }
     // a release's log does not say which board came up, a password's or a number's
     if (BuildProfile.DEBUG) {
       hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
@@ -622,12 +634,17 @@ export class KeyboardActs {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || this.locksHeld(key) || send === 'sym:space' && VOICE.spaceTalks() || keyMenu(key.menu).items.length > 0;
+      k.picks || this.locksHeld(key) || send === 'sym:space' && this.spaceHeld() !== null || keyMenu(key.menu).items.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
     k.stroked = NINES.includes(this.shownBoard()) && send === '1';
     return k;
+  }
+
+  // 长按空格 as it does something now
+  private spaceHeld(): string | null {
+    return spaceHeld(Typing.keySettings().spaceHold, VOICE.talks());
   }
 
   // the number keyboard's alone: a letter layout's panel-lock locks nothing
@@ -850,8 +867,12 @@ export class KeyboardActs {
   // 🌐, its command and the toolbar's: with no other input method, the picker says so and offers to add one
   private nextMethod(): void {
     if (!Typing.nextMethod()) {
-      this.view.pick(Typing.enabledMethods());
+      this.view.pick(Typing.enabledMethods(), true);
     }
+  }
+
+  private pickMethod(): void {
+    this.view.pick(Typing.enabledMethods(), false);
   }
 
   command(name: string): void {
@@ -864,7 +885,7 @@ export class KeyboardActs {
       this.lettersForSwitch();
     } else if (name === 'choose_input_method') {
       this.lettersForSwitch();
-      this.view.pick(Typing.enabledMethods());
+      this.pickMethod();
     } else if (name === 'clipboard') {
       Typing.openClipboard();
     } else if (name === 'quick_input') {
@@ -874,12 +895,18 @@ export class KeyboardActs {
     } else if (name === 'newline') {
       Typing.newline();
     } else if (name === 'hide_keyboard') {
+      this.typedIn();
       Typing.hideKeyboard();
     } else if (name === 'voice') {
       VOICE.tap();
     } else if (name === 'symbols' || name === 'number_pad') {
       this.typedIn();
       this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
+    } else if (name === 'edit_menu') {
+      // a key's swipe opens its cells over the key (fingerMenu); what has no key to open them over, the page
+      TOOLBAR.more = false;
+      Typing.shown.quickList = false;
+      EDITING.show();
     } else if (name === 'chaizi') {
       this.chaizi();
     } else if (name === 'toolbar') {
@@ -900,6 +927,7 @@ export class KeyboardActs {
       this.typedIn();
       STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
+      this.typedIn();
       this.lettersForSwitch();
       KEYBOARD_PICKER.open();
     } else if (name === 'filter_kind') {
@@ -981,12 +1009,22 @@ export class KeyboardActs {
   }
 
   fieldNow(): string {
-    return `${this.shown.fieldStarts}:${this.shown.fieldStops}`;
+    // a panel's search takes the keys as a field of its own
+    return `${this.shown.fieldStarts}:${this.shown.fieldStops}:${EMOJI_PANEL.board === 'EmojiSearch'}:${CLIPBOARD.takesKeys()}`;
   }
 
+  // a swipe that selects began in the App's field, not over a panel's search
+  private swipesField: boolean = false;
+
   selectAct(act: TouchAct): void {
+    if (act.kind === 'delete-begin' || act.kind === 'select-begin') {
+      this.swipesField = EMOJI_PANEL.board !== 'EmojiSearch' && !CLIPBOARD.takesKeys();
+    }
+    if (!this.swipesField && (act.kind.startsWith('delete-') || act.kind.startsWith('select'))) {
+      return;
+    }
     if (act.kind === 'repeat') {
-      if (!EMOJI_PANEL.key('sym:BackSpace', true)) {
+      if (!EMOJI_PANEL.key('sym:BackSpace', true) && !CLIPBOARD.key('sym:BackSpace', true)) {
         this.inTurn('backspace', () => Typing.key('backspace'));
       }
     } else if (act.kind === 'delete-begin') {
@@ -1044,7 +1082,14 @@ export class KeyboardActs {
   heldLong(at: number, key: KeyNode): void {
     if (key.actions.get('send') === 'sym:space') {
       // the long press's own feel has buzzed already
-      if (VOICE.spaceTalks() && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
+      const held = this.spaceHeld();
+      if (held === 'Enumerate') {
+        this.inTurn('other', () => this.nextMethod());
+      } else if (held === 'ToggleActivate') {
+        this.inTurn('other', () => Typing.switchFirst());
+      } else if (held === 'ShowPicker') {
+        this.pickMethod();
+      } else if (held === HOLD_TALKS && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
         this.holdAt = at;
         this.holdY = undefined;
       }
@@ -1052,7 +1097,7 @@ export class KeyboardActs {
     }
     if (key.actions.get('send') === 'lang') {
       this.lettersForSwitch();
-      this.view.pick(Typing.enabledMethods());
+      this.pickMethod();
       return;
     }
     if (this.locksHeld(key)) {
@@ -1060,6 +1105,10 @@ export class KeyboardActs {
       return;
     }
     const held = functionLongPress(key.id);
+    if (held === 'caps:lock') {
+      this.act(key, held);
+      return;
+    }
     if (held === 'unicode') {
       Typing.unicode();
       return;
@@ -1372,7 +1421,7 @@ export class KeyboardActs {
       this.openPanel(panel);
       return;
     }
-    if (EMOJI_PANEL.key(send, false)) {
+    if (EMOJI_PANEL.key(send, false) || CLIPBOARD.key(send, false)) {
       return;
     }
     if (send === 'panel-lock') {
@@ -1395,7 +1444,7 @@ export class KeyboardActs {
     }
     if (send === 'lang') {
       // a long press taken back as a tap (its lift waited behind a stalled main thread) had opened it
-      this.view.pick([]);
+      this.view.pick([], false);
       this.nextMethod();
       this.lettersForSwitch();
       return;
@@ -1585,9 +1634,9 @@ export class Env {
   }
 }
 
-// Android's show_lang_switch_key defaults on
 export class EnvInput {
   langKey: boolean = true;
+  holdVoice: boolean = false;
   ime: string = 'pinyin';
   schemeTypes: string[] = [];
   table: string | undefined = undefined;

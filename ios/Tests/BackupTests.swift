@@ -77,6 +77,7 @@ final class BackupTests: XCTestCase {
         let p = try phone("full")
         p.settings.set(false, forKey: "Prediction")
         p.settings.set(450, forKey: "keyboard_long_press_delay")
+        p.settings.set(4, forKey: "PageSize")
         p.settings.set("[\"engine-wubi\",\"keyboard-us\"]", forKey: InputMethod.listKey)
         p.settings.set("user:mint#light", forKey: ThemeStore.lightKey)
         try WordText.phrases.write("dz,1=北京\n", in: p.dir)
@@ -109,6 +110,7 @@ final class BackupTests: XCTestCase {
     private func checkRestored(_ p: Phone, _ line: UInt = #line) throws {
         XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, false, line: line)
         XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
+        XCTAssertEqual(p.settings.integer(forKey: "PageSize"), 4, line: line)
         XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], line: line)
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "dz,1=北京\n", line: line)
         // back where the keyboard reads them (Shared.dictionariesDir), on
@@ -185,13 +187,40 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try WordText.commonWords.read(in: p.dir), "公司=幽默公司\n")
     }
 
+    /// The keys of 乱序17 and 笔画 are apart from the 26 and the nine keys' here: a backup says so to Android, which copies them.
+    // @Uat("ST-610")
+    func testABackupSaysThatNoKeysWereCopied() throws {
+        let p = try phone("keys")
+        p.settings.set("@2\nfull/h\tset\t*\t好\nt9/2\tset\t*\t啊", forKey: "key_lists")
+        p.settings.set("@1\tfirst-up\nfull/h.up\tcopy\nt9/2.up\tpaste", forKey: "key_swipes")
+        let file = home.appendingPathComponent("keys.youmobackup")
+        _ = try p.restores().export(to: file)
+        let to = try phone("keys again"), r = try to.restores()
+        let read = try r.inspect(file)
+        _ = try r.restore(read.id, from: read.preview.platform)
+        for key in ["key_lists", "key_swipes"] {
+            let text = try XCTUnwrap(to.settings.string(forKey: key))
+            for mark in ["luan17", "stroke", "stroke0"] { XCTAssertTrue(text.contains("#copied\t\(mark)\n"), "\(key): \(text)") }
+            XCTAssertTrue(text.contains("full/h") && text.contains("t9/2"), text)
+            XCTAssertFalse(text.contains("luan17/") || text.contains("stroke/"), text)
+        }
+        #if DEBUG
+        // the file Android's PortableRestoreTest restores: TEST_RUNNER_YOUMO_KEEP_BACKUP=<directory>
+        if let dir = ProcessInfo.processInfo.environment["YOUMO_KEEP_BACKUP"] {
+            try FileManager.default.copyItem(atPath: file.path, toPath: dir + "/keys.youmobackup")
+        }
+        #endif
+    }
+
     // @Uat("PR-143")
     func testWhatThisKeyboardDoesNotDoIsSaidAndKept() throws {
         let kept = [
-            "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
+            // marked, as Android's start leaves it
+            "key_swipes": "@1\tfirst-up\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\n"
+                + "full/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
             "scroll_lists": "@1\nnine\tt|，\tc|undo", "two_finger_gestures": "on;up=floating;down=panel;left=none;right=none",
             "pet_actions": "@1\ntap\tselect_all", "toolbar_buttons": "undo,redo,globe,theme,|,emoji,handwriting,voice,hide",
-            "space_long_press_behavior": "Enumerate",
+            "space_long_press_behavior": "Voice",
         ]
         let android = home.appendingPathComponent("android", isDirectory: true), file = home.appendingPathComponent("android.youmobackup")
         try FileManager.default.createDirectory(at: android, withIntermediateDirectories: true)
@@ -210,7 +239,7 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undone(), "said once")
         XCTAssertEqual(BackupTexts.restored(tooMany: 0, undone: undone), """
             已恢复，键盘下次打开时生效
-            有 8 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮、长按空格轮换输入法。都留着，换回安卓照常。
+            有 7 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮。都留着，换回安卓照常。
             """)
         // and that what 0.8.0's layouts wrote was looked for: SettingsMigration.moveLayoutGestures
         for (key, value) in kept {

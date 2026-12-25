@@ -1,6 +1,7 @@
 //! What the app and the keyboard both write where they are two processes (iOS, HarmonyOS): the quick phrases
 //! (`phrases`, Android's files) and the clipboard's items (`clips`), one lock file a directory (`files`); `panel` is what
-//! the keyboard's panels ask the engine; `confs` the host's settings files its toggles write (iOS and HarmonyOS). The
+//! the keyboard's panels ask the engine; `confs` the host's settings files its toggles write (iOS and HarmonyOS); `journal` 开发者's
+//! log. The
 //! bindings convert only.
 
 macro_rules! object {
@@ -15,5 +16,6 @@ pub mod clear_urls;
 pub mod clips;
 pub mod confs;
 pub mod files;
+pub mod journal;
 pub mod panel;
 pub mod phrases;

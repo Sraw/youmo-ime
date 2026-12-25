@@ -20,7 +20,14 @@ final class CandidateBar: UIView {
     var tonesDrawn: () -> Bool = { false }
     // under the words, seen by none: VoiceOver says it
     private let tonesSaid = UIView()
-    /// ⌄ held: the keyboard hidden.
+    /// English's words are in three equal places.
+    var inEnglish: () -> Bool = { false }
+    // the candidate drawn as the first, what space commits; -1 none
+    private var lit = -1
+    private var relight: KeyTimer?
+    // the words' room they were cut and placed for, and the longest but the first's own width
+    private var laidFor: CGFloat = 0, longest: CGFloat = 0
+    /// ⌄ held or swiped down: the keyboard hidden.
     var expandHeld: (() -> Void)?
     var expanded = false {
         didSet {
@@ -53,6 +60,8 @@ final class CandidateBar: UIView {
             v.topAnchor.constraint(equalTo: topAnchor),
             v.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
+        // the toolbar's touch is the code row's too: a notice there keeps its own
+        bringSubviewToFront(notices)
     }
     /// What it shows changed: typed, candidates, a notice, a status.
     var changed: (() -> Void)?
@@ -114,7 +123,7 @@ final class CandidateBar: UIView {
             changed?()
         }
     }
-    private let notices = UIStackView()
+    private let notices = NoticeRow()
     #if DEBUG
     /// The tests' count of engines opened: "<pid> <count>", the process told apart from one started anew.
     var opened: String? {
@@ -310,7 +319,10 @@ final class CandidateBar: UIView {
     var endSlotIn: ((CGFloat) -> CGFloat)?
     private var room: CGFloat = 0
     private let list = UIStackView()
-    private let scroll = UIScrollView()
+    private let scroll = RowScroll()
+    // the code longer than its row is dragged, and follows the cursor
+    private let codeScroll = RowScroll()
+    private var revealing = false
     private let previousPage = UIButton(type: .system)
     private let nextPage = UIButton(type: .system)
     // the theme's colours by name (none yet: the system's) and its ground, bottom-aligned, reaching above the bar
@@ -329,8 +341,8 @@ final class CandidateBar: UIView {
         preedit.isUserInteractionEnabled = true
         // the system makes a label with a tap on it a button to VoiceOver (and the UI tests), where a double tap does nothing
         preedit.accessibilityTraits = .staticText
-        // its start cut, not its end: the cursor is mostly at the end
-        preedit.lineBreakMode = .byTruncatingHead
+        preedit.lineBreakMode = .byClipping
+        preedit.translatesAutoresizingMaskIntoConstraints = false
         preedit.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(codeTap(_:))))
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(codeHold(_:)))
         hold.allowableMovement = .greatestFiniteMagnitude
@@ -343,14 +355,10 @@ final class CandidateBar: UIView {
         magnifier.accessibilityIdentifier = "code-magnifier"
         list.axis = .horizontal
         list.spacing = 14
-        scroll.showsHorizontalScrollIndicator = false
-        if #available(iOS 26, *) {
-            // the edge blur of iOS 26 covers a bar this low whole
-            for e in [scroll.topEdgeEffect, scroll.bottomEdgeEffect, scroll.leftEdgeEffect, scroll.rightEdgeEffect] {
-                e.isHidden = true
-            }
-        }
+        scroll.laidOut = { [weak self] in self?.wordsLaidOut() }
         scroll.addSubview(list)
+        codeScroll.laidOut = { [weak self] in self?.reveal() }
+        codeScroll.addSubview(preedit)
         previousPage.setTitle("‹", for: .normal)
         nextPage.setTitle("›", for: .normal)
         previousPage.accessibilityIdentifier = "page-up"
@@ -392,6 +400,7 @@ final class CandidateBar: UIView {
         showExpandKey()
         expandKey.addAction(UIAction { [weak self] _ in self?.expand?() }, for: .touchUpInside)
         expandKey.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldExpand(_:))))
+        expandKey.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(swipedExpand(_:))))
         expandKey.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "收起键盘") { [weak self] _ in
             self?.expandHeld?()
             return true
@@ -422,8 +431,8 @@ final class CandidateBar: UIView {
         line.spacing = 4
         // the code gives way, not the syllables
         preedit.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
-        preedit.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        [preedit, syllables].forEach(codeLine.addArrangedSubview)
+        codeScroll.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
+        [codeScroll, syllables].forEach(codeLine.addArrangedSubview)
         let rows = UIStackView(arrangedSubviews: [codeLine, line])
         rows.axis = .vertical
         // ⌄ is the last, so it stays where it is as the others come and go
@@ -442,9 +451,15 @@ final class CandidateBar: UIView {
             tonesSaid.topAnchor.constraint(equalTo: line.topAnchor),
             tonesSaid.bottomAnchor.constraint(equalTo: line.bottomAnchor),
             tonesSaid.widthAnchor.constraint(equalToConstant: 16),
-            notices.leadingAnchor.constraint(equalTo: preedit.leadingAnchor, constant: 6),
+            preedit.leadingAnchor.constraint(equalTo: codeScroll.contentLayoutGuide.leadingAnchor),
+            preedit.trailingAnchor.constraint(equalTo: codeScroll.contentLayoutGuide.trailingAnchor),
+            preedit.topAnchor.constraint(equalTo: codeScroll.contentLayoutGuide.topAnchor),
+            preedit.bottomAnchor.constraint(equalTo: codeScroll.contentLayoutGuide.bottomAnchor),
+            preedit.heightAnchor.constraint(equalTo: codeScroll.frameLayoutGuide.heightAnchor),
+            preedit.widthAnchor.constraint(greaterThanOrEqualTo: codeScroll.frameLayoutGuide.widthAnchor),
+            notices.leadingAnchor.constraint(equalTo: codeScroll.leadingAnchor, constant: 6),
             notices.trailingAnchor.constraint(lessThanOrEqualTo: codeLine.trailingAnchor),
-            notices.centerYAnchor.constraint(equalTo: preedit.centerYAnchor),
+            notices.centerYAnchor.constraint(equalTo: codeScroll.centerYAnchor),
             sides.leading, sides.trailing,
             all.topAnchor.constraint(equalTo: topAnchor),
             all.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -533,12 +548,25 @@ final class CandidateBar: UIView {
         text.size(withAttributes: [.font: preedit.font ?? .systemFont(ofSize: 13)]).width
     }
 
-    // past the row's width the start is cut off: how much of it
-    private var cutOff: CGFloat { max(0, codeWidth(preedit.text ?? "") - (preedit.bounds.width - preedit.pastEnd)) }
+    // the nearest character edge of the row to [x], in its text's points
+    private func edge(at x: CGFloat) -> Int { codeEdge(preedit.text ?? "", at: x, width: codeWidth) }
 
-    // the nearest character edge of what the row shows to [x]
-    private func edge(at x: CGFloat) -> Int {
-        codeEdge(preedit.text ?? "", at: x + cutOff, width: codeWidth)
+    // the cursor in sight of the code just told, a status from its start; a drag since is left alone
+    private func reveal() {
+        guard revealing, codeScroll.bounds.width > 0 else { return }
+        revealing = false
+        let seen = codeScroll.bounds.width, most = max(0, preedit.intrinsicContentSize.width - seen)
+        guard most > 0, !isEmpty else { return codeScroll.contentOffset = .zero }
+        let before = String((preedit.text ?? "").utf16.prefix(shown.aux.utf16.count + max(0, shown.cursor))) ?? ""
+        let x = shown.cursor < 0 ? preedit.intrinsicContentSize.width : codeWidth(before)
+        let was = codeScroll.contentOffset.x
+        let to = codeScrollFor(x: Double(x), scroll: Double(was), seen: Double(seen)).map { CGFloat($0) } ?? was
+        codeScroll.contentOffset = CGPoint(x: min(to, most), y: 0)
+    }
+
+    private func revealCursor() {
+        revealing = true
+        codeScroll.setNeedsLayout()
     }
 
     private func toEnd() { codeTapped?(UInt32(shown.preedit.unicodeScalars.count)) }
@@ -582,7 +610,7 @@ final class CandidateBar: UIView {
     func syllablesRead(_ s: Typing.Shown) -> [Any]? {
         guard !isEmpty, !s.codeSyllables.isEmpty else { return nil }
         let row = s.aux + s.code
-        let before = { (n: Int) in self.codeWidth(String(row.utf16.prefix(n)) ?? "") - self.cutOff }
+        let before = { (n: Int) in self.codeWidth(String(row.utf16.prefix(n)) ?? "") }
         // the end: the place past the code, or with syllables beside it the last letter's right half ([tapCode])
         let ends = preedit.pastEnd > 0 ? preedit.bounds.width - preedit.pastEnd
             : (before(row.utf16.count - 1) + before(row.utf16.count)) / 2
@@ -594,7 +622,7 @@ final class CandidateBar: UIView {
             one.accessibilityLabel = "\(said)，第 \(i + 1) 个音节，共 \(s.codeSyllables.count) 个"
             one.accessibilityTraits = i == s.syllableListed ? [.button, .selected] : .button
             let at = drawn(place, in: s)
-            let left = max(0, before(at.lowerBound))
+            let left = before(at.lowerBound)
             let right = toWhole ? min(ends, before(at.upperBound)) : before(at.upperBound)
             one.accessibilityFrameInContainerSpace = CGRect(x: left, y: 0, width: max(1, right - left),
                                                             height: preedit.bounds.height)
@@ -641,7 +669,7 @@ final class CandidateBar: UIView {
     func tapCode(atX x: CGFloat) {
         guard let at = codeAt(x) else { return }
         // with no room past the end, the last letter's right half is the end
-        let past = x + cutOff > codeWidth(preedit.text ?? "")
+        let past = x > codeWidth(preedit.text ?? "")
             || syllablesBeside && Int(at) == shown.preedit.unicodeScalars.count
         touched = true
         grow(true)
@@ -665,7 +693,7 @@ final class CandidateBar: UIView {
 
     // the cursor to the edge under the finger, each step felt; the magnifier follows
     private func held(_ x: CGFloat) {
-        heldX = x
+        heldX = x - codeScroll.contentOffset.x
         guard let at = codeAt(x) else { return }
         if at != heldAt {
             if heldAt != nil { codeStepped?() }
@@ -696,8 +724,8 @@ final class CandidateBar: UIView {
         host.bringSubviewToFront(magnifier)
         var size = magnifier.intrinsicContentSize
         size = CGSize(width: size.width + 24, height: size.height + 12)
-        let row = preedit.convert(preedit.bounds, to: host)
-        let x = preedit.convert(CGPoint(x: heldX, y: 0), to: host).x
+        let row = codeScroll.convert(codeScroll.bounds, to: host)
+        let x = row.minX + heldX
         let at = codeMagnifierAt(x: Double(x), own: [Double(size.width), Double(size.height)],
                                  row: [Double(row.minY), Double(row.maxY)], roomTop: 0,
                                  width: Double(host.bounds.width), gap: 8)
@@ -717,6 +745,7 @@ final class CandidateBar: UIView {
     // it would push away
     private func spaceEnd() {
         preedit.pastEnd = grown && !syllablesBeside ? 48 : 0
+        revealCursor()
     }
 
     private var syllablesBeside: Bool { !syllablesInWords && !syllables.isHidden }
@@ -737,23 +766,95 @@ final class CandidateBar: UIView {
         if s.preedit.isEmpty, holding { lift() }
         magnify()
         preedit.read = { [weak self] in self.flatMap { $0.syllablesRead($0.shown) } }
+        showPageKeys()
+        lit = s.leadIn > 0 ? -1 : s.lead
+        relight?.invalidate()
+        relight = s.leadIn > 0 && s.lead >= 0 ? KeyClock.after(s.leadIn) { [weak self] in self?.light() } : nil
+        showWords(room: wordsRoom)
+        scroll.contentOffset = .zero
+        changed?()
+    }
+
+    // 空格上屏联想词's first moments over: the one space now commits is drawn as the first
+    private func light() {
+        (shown.leadIn, lit) = (0, shown.lead)
+        let face = list.arrangedSubviews.lazy.compactMap { $0 as? CandidateFace }.first { $0.tag == self.lit }
+        face?.relook(look(of: lit, in: shown))
+    }
+
+    private func look(of i: Int, in s: Typing.Shown, first: Bool? = nil) -> CandidateFace.Look {
+        let labels = theme.bar?.labels ?? []
+        var look = wordLook(first: first ?? (i == lit), label: labels.indices.contains(i) ? labels[i] : "")
+        // the mark comes to words already there: its room from the start, so that none moves under a finger
+        if i == s.lead { look.padding = wordLook(first: true).padding }
+        if spaced, i < s.hints.count, !s.hints[i].isEmpty { look.padding[1] = 0 }
+        return look
+    }
+
+    /// The words' room as the row will be laid out: what stands beside them is shown or hidden already.
+    private var wordsRoom: CGFloat {
+        guard bounds.width > 0 else { return 0 }
+        let beside: [(UIView, CGFloat)] = [(petLead, petLeadWidth.constant), (previousPage, 30), (nextPage, 30), (dropKey, Self.sideKey),
+                                           (auxKey, Self.sideKey), (petTrail, petTrailWidth.constant)]
+        let taken = beside.reduce(0) { $0 + ($1.0.isHidden ? 0 : $1.1 + line.spacing) }
+            + (syllablesInWords && !syllables.isHidden ? syllables.bounds.width + line.spacing : 0)
+        let ends = (expandKey.isHidden ? 0 : endSlot) + (switchKey.isHidden ? 0 : 40)
+        return max(0, bounds.width - self.beside.left - self.beside.right - 8 - ends - taken)
+    }
+
+    // laid out at another width than the words were cut and placed for
+    private func wordsLaidOut() {
+        let now = scroll.bounds.width, narrower = min(now, laidFor)
+        guard abs(now - laidFor) > 0.5, !shown.candidates.isEmpty else { return }
+        if english(shown) || longest > CGFloat(barWordRoom(bar: Double(narrower), aside: 0)) {
+            showWords(room: now)
+        } else {
+            laidFor = now
+        }
+    }
+
+    // the word cut where, longer than its share of the [room], it would push the rest off the bar
+    private func cut(_ text: String, _ words: CandidateWords, beside: CGFloat, room: CGFloat) -> CandidateWords {
+        let aside = Double(beside + words.labelWidth), room = Double(room)
+        let own = words.wordWidth
+        longest = max(longest, own + beside + words.labelWidth)
+        guard room > 0, Double(own) > barWordRoom(bar: room, aside: aside) else { return words }
+        var plain = words.look
+        (plain.label, plain.padding) = ("", [0, 0])
+        let dots = CandidateWords("…", readings: [], look: plain).width
+        return barCutAt(word: text, bar: room, aside: aside, ellipsis: Double(dots), starts: words.starts).map { words.cut(Int($0)) } ?? words
+    }
+
+    private func showWords(room: CGFloat) {
+        let s = shown
+        (laidFor, longest) = (room, 0)
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
         list.spacing = spaced ? CGFloat(theme.bar?.gap ?? 0) : 14
         // 候选栏最多显示几个词: each candidate, with its hint, at least the bar's width over it less the gap after it,
         // as Auto Layout keeps it while the page keys and × come and go or the screen turns
-        let most = CGFloat(barMost(stored: style.barCount))
+        let count = barMost(stored: style.barCount), most = CGFloat(count), places = english(s)
         let share = { (from: NSLayoutXAxisAnchor, to: NSLayoutXAxisAnchor) in
-            guard most > 0 else { return }
+            guard most > 0, !places else { return }
             from.anchorWithOffset(to: to).constraint(greaterThanOrEqualTo: self.scroll.frameLayoutGuide.widthAnchor,
                                                      multiplier: 1 / most, constant: -self.list.spacing).isActive = true
         }
+        var faces: [CandidateFace] = []
         for (i, c) in s.candidates.enumerated() {
-            let first = i == 0 && !s.predicting
-            let labels = theme.bar?.labels ?? []
-            var look = wordLook(first: first, label: labels.indices.contains(i) ? labels[i] : "")
-            let hinted = i < s.hints.count && !s.hints[i].isEmpty, past = look.padding[1]
-            if spaced, hinted { look.padding[1] = 0 }
-            let b = CandidateFace(c, readings: i < s.readings.count ? s.readings[i] : [], look: look)
+            let look = look(of: i, in: s)
+            let hint = i < s.hints.count && !s.hints[i].isEmpty ? UILabel() : nil
+            if let hint {
+                hint.text = s.hints[i]
+                hint.font = .systemFont(ofSize: Self.hintSize)
+                hint.textColor = look.readingColor
+                hint.accessibilityIdentifier = "hint-\(i)"
+                // the candidate widens, the hint stays beside it
+                hint.setContentHuggingPriority(.required, for: .horizontal)
+            }
+            let beside = hint.map { Self.hintGap + $0.intrinsicContentSize.width } ?? 0
+            let whole = CandidateWords(c, readings: i < s.readings.count ? s.readings[i] : [], look: look)
+            // the first, and the one space commits, whole: drawn smaller where the bar is too narrow
+            let kept = i == 0 || i == s.lead
+            let b = CandidateFace(kept ? whole : cut(c, whole, beside: beside, room: room), said: c)
             b.accessibilityIdentifier = "cand-\(i)"
             b.addAction(UIAction { [weak self] _ in self?.picked?(i, c) }, for: .touchUpInside)
             b.tag = i
@@ -763,18 +864,26 @@ final class CandidateBar: UIView {
                 return true
             }]
             list.addArrangedSubview(b)
-            if hinted {
-                let hint = UILabel()
-                hint.text = s.hints[i]
-                hint.font = .systemFont(ofSize: 13)
-                hint.textColor = look.readingColor
-                hint.accessibilityIdentifier = "hint-\(i)"
-                // the candidate widens, the hint stays beside it
-                hint.setContentHuggingPriority(.required, for: .horizontal)
+            faces.append(b)
+            if kept {
+                let most = b.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -beside)
+                // the row has no width before its first layout
+                most.priority = .required - 1
+                most.isActive = true
+            }
+            if i == s.lead, i != lit {
+                // the marked word's font may be another
+                let marked = CandidateWords(c, readings: i < s.readings.count ? s.readings[i] : [], look: self.look(of: i, in: s, first: true)).width
+                let least = b.widthAnchor.constraint(greaterThanOrEqualToConstant: max(marked, whole.width))
+                least.priority = .required - 2
+                least.isActive = true
+            }
+            if let hint {
                 list.addArrangedSubview(hint)
-                list.setCustomSpacing(4, after: b)
+                list.setCustomSpacing(Self.hintGap, after: b)
                 if spaced {
-                    b.reach = 4 + hint.intrinsicContentSize.width + past
+                    let past = wordLook(first: i == s.lead).padding[1]
+                    b.reach = beside + past
                     list.setCustomSpacing(list.spacing + past, after: hint)
                 }
                 share(b.leadingAnchor, hint.trailingAnchor)
@@ -782,10 +891,21 @@ final class CandidateBar: UIView {
                 share(b.leadingAnchor, b.trailingAnchor)
             }
         }
-        scroll.contentOffset = .zero
-        showPageKeys()
-        changed?()
+        guard places, room > 0 else { return }
+        let px = traitCollection.displayScale
+        let widths = barEnglishWidths(width: Int32(room * px), gap: Int32((list.spacing * px).rounded(.up)), most: count,
+                                      wanted: faces.map { Int32(($0.intrinsicContentSize.width * px).rounded(.up)) })
+        for (face, w) in zip(faces, widths) {
+            let own = face.widthAnchor.constraint(equalToConstant: CGFloat(w) / px)
+            // till the row is laid out at the width it was placed for
+            own.priority = .required - 1
+            own.isActive = true
+        }
     }
+
+    private static let hintSize: CGFloat = 13, hintGap: CGFloat = 4
+
+    private func english(_ s: Typing.Shown) -> Bool { inEnglish() && !s.quick }
 
     /// The first candidate of its page that ends past the words' edge, which ⌄'s list goes on from; the page's count where
     /// all are in view.
@@ -848,9 +968,42 @@ final class CandidateBar: UIView {
         if g.state == .began { expandHeld?() }
     }
 
+    // down by the bar's height and more down than across, as Android's and HarmonyOS's; the pan has taken the touch from the
+    // button, so any other finger lifted on it is a tap that slipped
+    @objc private func swipedExpand(_ g: UIPanGestureRecognizer) {
+        guard g.state == .ended else { return }
+        let moved = g.translation(in: self)
+        if moved.y >= lineHeight, moved.y > abs(moved.x) {
+            expandHeld?()
+        } else if expandKey.bounds.contains(g.location(in: expandKey)) {
+            expand?()
+        }
+    }
+
     @objc private func pressed(_ g: UILongPressGestureRecognizer) {
         guard g.state == .began, let i = g.view?.tag, shown.candidates.indices.contains(i) else { return }
         held?(i, shown.candidates[i])
+    }
+}
+
+/// A row wider than the bar, dragged along.
+private final class RowScroll: UIScrollView {
+    var laidOut: () -> Void = {}
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        showsHorizontalScrollIndicator = false
+        if #available(iOS 26, *) {
+            // the edge blur of iOS 26 covers a bar this low whole
+            for e in [topEdgeEffect, bottomEdgeEffect, leftEdgeEffect, rightEdgeEffect] { e.isHidden = true }
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("made in code") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        laidOut()
     }
 }
 
@@ -858,6 +1011,14 @@ final class CandidateBar: UIView {
 private final class RowButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.insetBy(dx: -7, dy: -6).contains(point)
+    }
+}
+
+/// A notice's words and its button, whose touch reaches past the row: the toolbar's buttons are right under it.
+private final class NoticeRow: UIStackView {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event)
+            || arrangedSubviews.contains { $0 is RowButton && $0.point(inside: convert(point, to: $0), with: event) }
     }
 }
 

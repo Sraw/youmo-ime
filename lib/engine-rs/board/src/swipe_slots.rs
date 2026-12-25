@@ -241,6 +241,11 @@ impl SwipeSlots {
         self.orientation
     }
 
+    /// No slot of the user's, a later version's among them.
+    pub fn is_empty(&self) -> bool {
+        self.table.is_empty() && self.later.is_empty()
+    }
+
     pub fn is_copied(&self, mark: &str) -> bool {
         self.copied.contains(mark)
     }

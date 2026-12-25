@@ -355,6 +355,7 @@ pub const ROWS: &[Row] = &[
         ],
     ),
     row("candidate_first_block", "candidate_first_block", "candidate_first_block_summary", &[]),
+    row("landscape_under_cutout", "landscape_under_cutout", "landscape_under_cutout_summary", &[]),
     row("keyboard_style_portrait_list", "keyboard_style_portrait", "", KEYBOARD_STYLES),
     row("keyboard_style_landscape_list", "keyboard_style_landscape", "", KEYBOARD_STYLES),
     row(
@@ -439,7 +440,20 @@ pub const ROWS: &[Row] = &[
     row("swipe_ways", "swipe_ways", "", &[]),
     row("swipe_mark_places", "swipe_mark_places", "swipe_mark_places_summary", &[]),
     row("swipe_guard_typing", "swipe_guard_typing", "swipe_guard_typing_summary", &[]),
+    row(
+        "space_long_press_behavior",
+        "space_long_press_behavior",
+        "",
+        &[
+            ("None", "space_behavior_none"),
+            ("Enumerate", "space_behavior_enumerate"),
+            ("ToggleActivate", "space_behavior_activate"),
+            ("ShowPicker", "space_behavior_picker"),
+            ("Voice", "voice_input"),
+        ],
+    ),
     row("space_swipe_move_cursor", "space_swipe_move_cursor", "", &[]),
+    row("show_lang_switch_key", "show_lang_switch_key", "", &[]),
     row("keys/presets", "swipe_presets", "", &[]),
     row("keys/flip", "swipe_flip_all", "", &[]),
     row("keys/multi", "swipe_multi_select", "", &[]),

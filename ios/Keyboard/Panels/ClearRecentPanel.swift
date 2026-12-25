@@ -41,7 +41,7 @@ final class ClearRecentPanel: UIView {
     private func line(_ text: String, _ id: String, strong: Bool = false, _ act: @escaping () -> Void) -> UIButton {
         var c = UIButton.Configuration.plain()
         var title = AttributedString(text)
-        title.font = .systemFont(ofSize: 16, weight: strong ? .medium : .regular)
+        title.font = .panel(16, strong ? .medium : .regular)
         title.foregroundColor = strong ? look.accent : look.text
         c.attributedTitle = title
         c.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 8, bottom: 10, trailing: 8)
@@ -63,12 +63,12 @@ final class ClearRecentPanel: UIView {
         all.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let title = UILabel()
         title.text = "清掉\(name)学到的？"
-        title.font = .boldSystemFont(ofSize: 18)
+        title.font = .panel(18, .bold)
         title.textColor = look.text
         title.accessibilityTraits = .header
         let text = UILabel()
         text.text = Self.message
-        text.font = .systemFont(ofSize: 14)
+        text.font = .panel(14)
         text.textColor = look.text
         text.numberOfLines = 0
         text.accessibilityIdentifier = "clear-message"

@@ -423,7 +423,7 @@ def py116(d):
     # the keyboard up, the bar showing its tools: nothing typed
     d.type("a")
     d.clear()
-    trad = tb.status_toggle(d, "简体")
+    trad = tb.status_toggle(d, "繁体")
     try:
         d.type("guojia")
         c = d.cands(timeout=30)
@@ -1489,3 +1489,5 @@ case("PY-423", needs="manual:读屏的念法要人听；各音节的节点和点
 case("PY-424", needs="jvm:core pinyin_typing::marked 的 one_backspace_takes_back_the_character_and_the_next_its_reading")(lambda d: None)
 case("PY-427", needs="jvm:core pinyin_typing::marked 的 a_change_after_a_piece_picked_leaves_what_was_chosen_under_it")(lambda d: None)
 case("PY-425", needs="jvm:core pinyin_typing::marked 的 what_is_chosen_or_taken_already_costs_no_backspace_again")(lambda d: None)
+case("PY-437", needs="jvm:core pinyin_typing::mixed 的 a_character_of_another_reading_changes_that_syllables_reading_alone")(lambda d: None)
+case("PY-438", needs="jvm:core pinyin_typing::mixed 的 a_character_held_off_the_first_page_chosen_leaves_the_rest_as_it_reads")(lambda d: None)

@@ -251,7 +251,7 @@ twice; `--user-counts none|multi|full` and `--short-guard off` change a channel 
 the scores, `LearningUse`, to see what it is worth; `--misses <out.tsv>` writes what was not first), `learn-ux` (scripted user behaviour,
 `data/learn-ux/*.txt`: type, pick, a context, then the order the learning spec says, each
 expectation PASS, FAIL or PENDING where the engine cannot do it yet; `--seed <n>` commits n real
-samples first, `--gate` fails on a FAIL or when nothing was checked; a `space` with only 联想 shown stops the scenario), `ksc` (keystrokes, and the share found first, in the first three and on the first page;
+samples first, `--gate` fails on a FAIL or when nothing was checked, and runs on the medium tier with `:lib:ime-eval:uatTest` (`learnUx`, some seconds): a script asks for what holds on every tier, as the tiers' models put unlearned words differently; a `space` with only 联想 shown stops the scenario), `ksc` (keystrokes, and the share found first, in the first three and on the first page;
 `--user` with an empty user dictionary as the app has it, `--merged <source>` with a base dictionary merged in, `--imports <list>` with a
 list imported into the user dictionary), `t9` (a set turned into digits, then read with `pinyin --scheme
 t9-strict`, as the app types it; `--presses once`, 连按 off, the default, or `letters`, each letter
@@ -567,7 +567,7 @@ when a tab is pressed is in the draft or asked about, and what opens on coming b
   a tab opened with the middle button is none, and asks. With no `sessionStorage` every page asks.
 - The drafts' database is opened again where the browser closed it (its `close`, or `InvalidStateError`) or did not open it (`maker.js` `idbStore`).
 - A draft that could not be read as the page opened is not taken for none: the read is tried twice more (`firstDraft`), then the page says so and
-  writes no draft until it is loaded again, so the one there stays (`tabs-lost.mjs`).
+  writes no draft until it is loaded again, so the one there stays (`tabs-lost.mjs`). A file dropped meanwhile waits for it, else the draft or the new one would go over the file.
 - What a table's keyboard is told (`TABLES`: `tableExtra`, `tableLookUp`, `roots`) and the words for what a board lacks (`lacks`) are in `maker.js` alone; the layout page and the skill read them there.
 - A draft is written in one IndexedDB transaction (`maker.js` `keepDraft`): two windows' writes one after another, a page closed half way through leaving the one before. A page being
   closed asks for all of it at once, first the words alone over the files already there (`draft-late`): a file of some 2 MB does not get there before the page is gone. What opens is the newest whose files are there.

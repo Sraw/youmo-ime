@@ -38,7 +38,7 @@ final class TextEditPanel: UIView {
         back.widthAnchor.constraint(equalToConstant: 44).isActive = true
         let title = UILabel()
         title.text = "文本编辑"
-        title.font = .systemFont(ofSize: 16)
+        title.font = .panel(16)
         title.textColor = look.text
         header.addArrangedSubview(back)
         header.addArrangedSubview(title)
@@ -103,7 +103,7 @@ final class TextEditPanel: UIView {
     private func button(_ key: String, _ look: PanelLook, alt: Bool) -> UIButton {
         let b = UIButton(type: .custom)
         b.setTitle(Self.labels[key], for: .normal)
-        b.titleLabel?.font = .systemFont(ofSize: ["cut", "copy", "paste"].contains(key) ? 16 : 22)
+        b.titleLabel?.font = ["cut", "copy", "paste"].contains(key) ? .panel(16) : .systemFont(ofSize: 22)
         b.setTitleColor(alt ? look.quiet : look.text, for: .normal)
         b.backgroundColor = look.theme.shell?.editingFill.map { UIColor(argb: $0) }
             ?? look.color(alt ? "altKey" : "key", alt ? .systemGray4 : .systemBackground)
