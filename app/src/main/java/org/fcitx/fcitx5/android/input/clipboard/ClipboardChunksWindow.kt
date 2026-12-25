@@ -225,6 +225,8 @@ class ClipboardChunksUi(
                 // what was not split: nothing to tap
                 holder.label.text = ctx.getString(R.string.clipboard_split_cut, ClipboardChunksWindow.MAX_CHARS)
                 holder.label.alpha = 0.6f
+                // a picked chunk's holder comes here with its colour
+                holder.label.setTextColor(look.color.value)
                 holder.badge.isVisible = false
                 holder.cell.background = null
                 holder.cell.setOnClickListener(null)

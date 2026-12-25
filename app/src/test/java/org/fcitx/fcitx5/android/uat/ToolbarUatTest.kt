@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
 import androidx.navigation.fragment.NavHostFragment
@@ -15,6 +16,7 @@ import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -655,5 +657,45 @@ class ToolbarUatTest {
         val all = barButtons()
         assertTrue(all.toString(), s(R.string.status_area) in all && s(R.string.input_method_options) in all)
         assertFalse(all.toString(), s(R.string.one_handed) in all)
+    }
+
+    // with nothing selected the editor tells of no change: 选择 follows what the panel itself did
+    @Test
+    @Uat("TB-451")
+    fun selectIsLitOnlyWhileItSelects() {
+        h.start()
+        typed("你好")
+        editing()
+        val select = button(s(R.string.select))
+        h.tap(select)
+        assertTrue(select.isActivated)
+        h.tap(button(h.service.getString(android.R.string.paste)))
+        assertFalse("after 粘贴", select.isActivated)
+        h.tap(select)
+        h.described(s(R.string.backspace)).performClick()
+        h.idle()
+        assertFalse("after ⌫", select.isActivated)
+    }
+
+    // the same button, said as the bar says it
+    @Test
+    @Uat("TB-452")
+    fun thePanelSaysOnAndOffAsTheBarDoes() {
+        // more than the bar has room for: the last in ⋯
+        prefs.set(toolbarButtons, "undo,redo,text_editing,quick_phrases,clipboard,emoji,voice,input_method_settings,clear_recent,habits,one_handed,key_sound,|,hide")
+        prefs.set(AppPrefs.getInstance().keyboard.soundOnKeyPress, InputFeedbackMode.Enabled)
+        prefs.setStyleDefault()
+        h.start()
+        expand()
+        ToolbarSpacingUatTest.openMore(h)
+        h.described(s(ToolbarButtonLooks.said(ToolbarButton.KeySound, on = true)))
+        fun node(text: Int): AccessibilityNodeInfo {
+            val v = button(s(text))
+            return AccessibilityNodeInfo.obtain(v).also(v::onInitializeAccessibilityNodeInfo)
+        }
+        val floating = node(R.string.floating_keyboard)
+        assertTrue(floating.isCheckable)
+        assertFalse(floating.isChecked)
+        assertFalse("a page opened, not a switch", node(R.string.theme).isCheckable)
     }
 }

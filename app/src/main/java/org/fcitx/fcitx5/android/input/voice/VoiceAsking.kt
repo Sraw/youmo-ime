@@ -8,6 +8,7 @@ package org.fcitx.fcitx5.android.input.voice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustVoiceAsk
@@ -77,7 +78,7 @@ class VoiceAsking(
         val said = voiceAsk.says(window, ask.hint, ask.always, prefs.voiceAskHintShown.getValue(), now()) ?: return
         if (said == RustVoiceAsk.Said.HINT) {
             prefs.voiceAskHintShown.setValue(true)
-            service.say(R.string.voice_ask_hint)
+            service.say(service.getString(R.string.voice_ask_hint), ms = EngineNotices.ONCE_MS)
             return
         }
         prefs.voiceAskShown.setValue(prefs.voiceAskShown.getValue() + 1)

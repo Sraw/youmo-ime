@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Kinds
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -23,13 +24,19 @@ import org.fcitx.fcitx5.android.engine.learn.control.ListedItem
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.utils.lazyRoute
+import org.fcitx.fcitx5.android.utils.toast
 
 /** Pins, demoted words and turned-off predictions the learning record keeps; tapping one undoes it. A few dozen at most, so a preference page. */
 class LearnedItemsFragment : PaddingPreferenceFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
+
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     private val args by lazyRoute<SettingsRoute.LearnedItems>()
 
@@ -48,6 +55,11 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
         viewModel.setToolbarTitle(getString(title(what)))
     }
 
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
+
     // no engine, no text pack, or locked since boot: why said on the page rather than a blank one
     private fun saidWhyNot() {
         val why = engineMissing(context ?: return) ?: return
@@ -62,11 +74,12 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
 
     private fun load() {
         lifecycleScope.launch {
-            val listed = viewModel.fcitx.runOnReady { learning(LearningOp.ListItems(what)) } as? LearningResult.Listed
+            val listed = viewModel.fcitx.engineOrNull("learned items") { learning(LearningOp.ListItems(what)) } as? LearningResult.Listed
                 ?: return@launch saidWhyNot()
             val ctx = requireContext()
             // as the list page names them: translated, not fcitx's own
-            names = viewModel.fcitx.runOnReady { availableIme() }.associate { it.uniqueName to InputMethodNames.of(ctx, it) }
+            names = viewModel.fcitx.engineOrNull("input methods' names") { availableIme() }.orEmpty()
+                .associate { it.uniqueName to InputMethodNames.of(ctx, it) }
             val screen = preferenceScreen
             screen.removeAll()
             if (listed.items.isEmpty()) {
@@ -116,14 +129,14 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
                 },
             ) { _, _ ->
                 lifecycleScope.launch {
-                    viewModel.fcitx.runOnReady {
+                    viewModel.fcitx.engineOrNull("remove a learned item") {
                         sayIfNotKept(R.string.learning_change_refused) { learning(LearningOp.RemoveItems(listOf(item))) }
-                    }
+                    } ?: requireContext().let { it.toast(engineMissing(it) ?: R.string.dict_change_failed) }
                     load()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     companion object {

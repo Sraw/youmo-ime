@@ -418,7 +418,9 @@ abstract class BaseInputView(
                     setContentWidth(width())
                     show()
                 }
+                var letBack = {}
                 setOnDismissListener {
+                    letBack()
                     candidateActionMenuClosed = SystemClock.uptimeMillis()
                     if (candidateActionMenu === menu) candidateActionMenu = null
                     cardFocused = null
@@ -426,6 +428,7 @@ abstract class BaseInputView(
                 // not the platform's drop-down animation: grown out of the candidate pressed (Motion)
                 animationStyle = 0
                 show()
+                letBack = takeBack(view)
                 listView?.rootView?.let(::notSlid)
                 scrollbarShown(listView, card = head != null)
                 listView?.rootView?.let { decor -> decor.doOnPreDraw { growFrom(decor, view) } }

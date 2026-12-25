@@ -6,10 +6,12 @@ package org.fcitx.fcitx5.android.uat
 
 import android.os.Looper
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.FakeHostApi
@@ -20,6 +22,7 @@ import org.fcitx.fcitx5.android.until as waitUntil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +31,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -97,5 +101,19 @@ class LicensePageUatTest {
             "the tagger was fine-tuned from Chinese ELECTRA small, Apache-2.0" to
                 credited("Chinese ELECTRA (hfl/chinese-electra-180g-small-ex-discriminator)", "Apache-2.0", "https://github.com/ymcui/Chinese-ELECTRA"),
         )
+    }
+
+    // their licences ask for the notice along with the app, so the text is here, not a site's
+    @Test
+    @Uat("ST-654")
+    fun aRustLibrarysLicenceIsShownWhole() {
+        st.open(SettingsRoute.License)
+        until("listed") { preferences((st.page as PreferenceFragmentCompat).preferenceScreen ?: return@until false).size > 3 }
+        val prefs = preferences((st.page as PreferenceFragmentCompat).preferenceScreen)
+        assertNotNull(prefs.firstOrNull { it.title == st.s(R.string.engine_data_icons) })
+        prefs.first { it.title.toString().startsWith("ed25519-dalek:") }.performClick()
+        st.idle()
+        val text = (ShadowDialog.getLatestDialog() as AlertDialog).findViewById<TextView>(android.R.id.message)!!.text
+        assertTrue("$text", "Redistribution and use" in text)
     }
 }

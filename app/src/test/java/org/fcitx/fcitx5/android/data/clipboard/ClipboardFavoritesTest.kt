@@ -242,7 +242,7 @@ class ClipboardFavoritesTest {
         val pasted = favorites()
         val ids = ClipboardManager.deleteAllRecent()
         val cleared = favorites() to recent()
-        ClipboardManager.purgeMarked(*ids)
+        ClipboardManager.purgeMarked(*ids!!)
         copy("甲")
         val copiedAgain = favorites() to recent()
         assertRows(
@@ -478,5 +478,47 @@ class ClipboardFavoritesTest {
         assertEquals(listOf("无类型" to "text/plain"), page(false).map { it.text to it.type })
         copy("还在听")
         assertEquals(listOf("还在听", "无类型"), recent())
+    }
+
+    // 编辑 made one the same as another of its page: once each text, as a copy of it would be
+    @Test
+    @Uat("TB-448")
+    fun anEntryEditedIntoAnothersTextIsThereOnce() = runBlocking {
+        copy("甲")
+        copy("乙")
+        assertEquals(ClipboardManager.Edited.Saved, ClipboardManager.updateText(recentId("乙"), "甲"))
+        assertEquals(listOf("甲"), recent())
+        assertEquals(ClipboardManager.Edited.Blank, ClipboardManager.updateText(recentId("甲"), " "))
+        assertEquals(ClipboardManager.Edited.Gone, ClipboardManager.updateText(-7, "丙"))
+        assertEquals(listOf("甲"), recent())
+    }
+
+    @Test
+    @Uat("TB-449")
+    fun oneCopiedAgainAfterItsDeletionIsThereOnceWhenUndone() = runBlocking {
+        copy("甲")
+        copy("乙")
+        val cleared = ClipboardManager.deleteAllRecent()!!
+        copy("甲")
+        ClipboardManager.undoDelete(*cleared)
+        assertEquals(listOf("甲", "乙"), recent().sorted().reversed())
+    }
+
+    // the bar offered to paste what was just deleted
+    @Test
+    @Uat("TB-450")
+    fun theLastCopyDeletedIsTheLastNoMore() = runBlocking {
+        copy("甲")
+        val told = mutableListOf<String>()
+        val listener = ClipboardManager.OnClipboardUpdateListener { told += it.text }
+        ClipboardManager.addOnUpdateListener(listener)
+        try {
+            ClipboardManager.delete(recentId("甲"))
+            shadowOf(Looper.getMainLooper()).idle()
+        } finally {
+            ClipboardManager.removeOnUpdateListener(listener)
+        }
+        assertNull(ClipboardManager.lastEntry)
+        assertEquals(listOf(""), told)
     }
 }

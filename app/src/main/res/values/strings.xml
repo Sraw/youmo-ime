@@ -317,6 +317,7 @@
     <string name="backup_lacks_favorites">Too many clipboard favorites: the oldest %1$s are not in the backup</string>
     <string name="backup_not_checked">Could not check that the backup was written whole. Pick it in Restore from backup: if you are then asked to confirm a backup made %1$s, it is good (cancel there)</string>
     <string name="backup_left_damaged">The file you picked may be damaged: do not count on it as a backup</string>
+    <string name="export_left_damaged">Not written to the end: the file you picked may be damaged</string>
     <string name="backup_lacks_favorites_unread">Clipboard favorites are not in the backup: they cannot be read now. Restart the phone and back up again</string>
     <string name="confirm_import_user_data">Importing user data overrides the settings, custom phrases, common words, voice writings, quick input and the clipboard\'s recent entries (its favorites are merged with this phone\'s, every one here kept), uses the built-in punctuation (what the backup lacks is deleted here too: a backup from before 0.5.1 has no quick input, so your own entries go and the built-in tables you turned off come back on; one from before 0.6.0 has no common words, one from before 0.7.0 no voice writings, so this phone\'s go; with no rare characters\' choice in it (one from before 0.6.1, or made before it was ever turned on), they are left off), and merges the words and what was learned with this phone\'s; the app restarts for it to take effect. Proceed?</string>
     <string name="confirm_import_android_backup">This backup was made by Youmo %1$s on %2$s. Restoring overrides the settings, custom phrases, common words, hidden rare characters, voice writings and quick input, with built-in punctuation (configs the backup lacks are deleted from the phone too); learned words, imported dictionaries and clipboard favorites are merged with the phone\'s, the recent clipboard is left alone; themes and layouts of the same name become the backup\'s. %3$s%4$sTakes effect after the app restarts. Continue?</string>
@@ -846,7 +847,7 @@
     <string name="engine_failed_to_load">The input engine failed to load: Chinese can\'t be typed now. Reinstall the app.</string>
     <string name="engine_pack_first">Import the text pack first to open your words: Settings → Resource packs</string>
     <string name="engine_unavailable_here">The input engine did not load: this can\'t be used now</string>
-    <string name="learning_restore">Restore from a backup</string>
+    <string name="learning_restore">Restore learned words</string>
     <string name="learning_restore_summary">A backup or a word list exported from this keyboard, merged with what this phone has</string>
     <string name="learning_restore_confirm">Merge the backup of %1$s (%2$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>
     <string name="learning_restore_confirm_undated">Merge this backup (%1$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>
@@ -950,6 +951,7 @@
     <string name="scheme_import_title">Import this scheme?</string>
     <string name="scheme_import_failed">Not imported</string>
     <string name="scheme_save_failed">Not saved</string>
+    <string name="scheme_export_gone">That scheme is no longer there: no file was saved</string>
     <string name="scheme_saved">Saved</string>
     <string name="scheme_same_as">The same as the built-in %1$s</string>
     <string name="scheme_twin_same">“%1$s” already has the same keys. Replaced, it keeps the order it learned</string>
@@ -1151,6 +1153,8 @@
     <string name="engine_data_aux_hexing">鹤形 auxiliary codes: the shape half of 小鹤音形 (何海峰\'s scheme, https://flypy.cc), characters divided by qqj-jj/yehe. From the 野鹤 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang, converted to 字=码 lines. 万象拼音 gives the file out under CC BY 4.0; the codes\' own authors state no licence. Removed if they ask</string>
     <string name="engine_data_aux_huma">虎码首末 auxiliary codes: the first and last parts of 虎码 (https://www.tiger-code.com). From the 虎码首末 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang, converted to 字=码 lines. 万象拼音 gives the file out under CC BY 4.0; the codes\' own authors state no licence. Removed if they ask</string>
     <string name="engine_data_stroke_order">Stroke orders for stroke input, the stroke filter and a character\'s card (the mainland\'s standard): first taken from cnchar (theajack/cnchar), kept and corrected by this project since</string>
+    <string name="engine_data_icons">Keyboard icons: Material Icons</string>
+    <string name="license_website">Open website</string>
     <string name="im_auto_select">Commit a lone full code at once</string>
     <string name="im_auto_select_summary">Off, it waits for the next code\'s first key</string>
     <string name="im_top_on_next">Commit the first when a key cannot go on</string>
@@ -1446,6 +1450,7 @@
     <string name="engine_unloadable">Input method data could not be loaded. Reinstall the app; for an imported table, import it again.</string>
     <string name="config_unreadable">Some of your input settings could not be read. They are left as they were: typing uses their defaults for now, and changes to them are not saved until the phone is restarted.</string>
     <string name="config_not_settled">Your input settings could not be put in place. Typing may use their defaults this time, and changes are not saved until the phone is restarted.</string>
+    <string name="config_not_written">Input settings were not saved and will go back after a restart. Storage may be full: free some, then change them again</string>
     <string name="theme_file_missing">A picture or font of one of your themes is gone (deleted, or not in a backup restored): that theme is not listed. Import it again to use it.</string>
     <string name="user_data_unreadable">Some of what you added (custom phrases, quick input, themes) could not be read or put in place. It is left as it was and not saved over: for now it is missing or the built-in one is used. Restart the phone to try again.</string>
     <string name="user_data_not_settled">What you added and your settings could not be put in place this time, so they cannot be changed, backed up or restored now. Restart the phone to try again.</string>
@@ -1676,6 +1681,7 @@
     <string name="favorites_empty_long_press">Long-press an entry in Recent and choose Favorite</string>
     <string name="favorites_empty_history_off">Turn on “Clipboard listening”, then long-press a copy in Recent to add it</string>
     <string name="favorites_empty_limit_zero">The clipboard history limit is 0, so nothing copied is kept. Raise it, then long-press an entry in Recent</string>
+    <string name="recent_empty_limit_zero">The clipboard history limit is 0, so nothing copied is kept</string>
     <string name="delete_all_recent">Delete all recent entries? Favorites are not affected.</string>
     <string name="delete_all_recent_filtered">Delete all recent entries, those not shown too? Favorites are not affected.</string>
     <string name="delete_all_recent_description">Delete all recent entries</string>
@@ -2035,6 +2041,7 @@
     <string name="pack_import_summary">Pick the .youmopack files (several at once if you like)</string>
     <string name="pack_importing">Importing %1$s… %2$d%%</string>
     <string name="pack_import_busy">An import is under way</string>
+    <string name="backup_restoring">A restore is under way</string>
     <string name="pack_import_results">Import</string>
     <string name="pack_imported">%1$s: imported v%2$d</string>
     <string name="pack_imported_older">%1$s: v%2$d imported in place of the newer v%3$d</string>
@@ -2055,6 +2062,8 @@
     <string name="pack_unchanged_hint">The packs you had are unchanged.</string>
     <string name="pack_about">The resource packs are files of their own on the page the app is downloaded from: the text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
     <string name="pack_text_needed">Import the text pack to type</string>
+    <!-- %1$s: one of pack_status_* -->
+    <string name="pack_text_status">Text pack: %1$s</string>
     <string name="pack_text_needed_update">The text pack needs updating to v%1$d</string>
     <string name="pack_text_needed_app">The text pack v%1$d is for a newer app: update Youmo IME</string>
     <string name="pack_text_damaged">The text pack is damaged: import it again</string>
@@ -2366,6 +2375,7 @@
     <string name="guide_luan17_note">It uses its own 17-key keyboard</string>
     <string name="guide_not_enabled">Not enabled yet: it cannot be used for now</string>
     <string name="guide_not_selected">Not selected as the default yet: it cannot be used for now</string>
+    <string name="guide_no_text_pack">No text pack yet: import it to type Chinese</string>
     <string name="guide_page_of">Page %1$d of %2$d, %3$s</string>
     <string name="intro_never">Don\'t show again</string>
     <string name="intro_version_new">New in %1$s</string>

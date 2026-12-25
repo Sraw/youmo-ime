@@ -97,6 +97,8 @@ class TextEditingWindow : InputWindow.ExtendedInputWindow<TextEditingWindow>(),
             selectAllButton.setOnClickListener {
                 // activate select button after operation
                 userSelection = true
+                // an empty field tells of no selection: 选择 shown on all the same
+                updateSelection()
                 service.performContextMenuAction(android.R.id.selectAll)
             }
             cutButton.setOnClickListener {
@@ -130,17 +132,27 @@ class TextEditingWindow : InputWindow.ExtendedInputWindow<TextEditingWindow>(),
                 updateSelection(hasSelection, false)
             }
             pasteButton.setOnClickListener {
-                userSelection = false
+                endSelecting()
                 service.paste()
             }
             backspaceButton.onClickWithRepeating {
-                userSelection = false
+                endSelecting()
                 service.sendBackspaceKey()
             }
             clipboardButton.setOnClickListener {
                 windowManager.attachWindow(ClipboardWindow())
             }
         }
+    }
+
+    // with nothing selected the editor tells of no change, and the button would stay lit
+    private fun endSelecting() {
+        userSelection = false
+        updateSelection()
+    }
+
+    private fun updateSelection() {
+        ui.updateSelection(hasSelection, userSelection)
     }
 
     override fun onCreateView(): View = ui.root
@@ -154,7 +166,7 @@ class TextEditingWindow : InputWindow.ExtendedInputWindow<TextEditingWindow>(),
 
     override fun onSelectionUpdate(start: Int, end: Int) {
         hasSelection = start != end
-        ui.updateSelection(hasSelection, userSelection)
+        updateSelection()
     }
 
     override val title by lazy {

@@ -243,6 +243,9 @@ they stay: a pack carries no code.
   both load. The release key's private half is never in the repo: its path is `youmo.packKey` in
   local.properties (or `YOUMO_PACK_KEY`); without it `:app:packs` signs with the test key, which release
   builds refuse.
+- **Android's licences page** (`LicensesFragment`): its data's rows are its own list, held to `credits.json`'s rows with no `only` by
+  `test_licenses.py`; the libraries' are AboutLibraries'; the Rust crates' come with their texts, as MIT and BSD ask, from
+  `licenses.py android`, which `:app:rustLicenses` writes to `raw/rust_licenses.json` (python3 and cargo in every app build).
 - **Taking out a 辅助码 table** (鹤形 or 虎码首末, should an author ask): `AuxScheme` (`stroke/aux_code.rs`), `AUX_SCHEMES`
   (`settings/src/table.rs`, then its export), `EngineDataPlugin.AUX_TABLES`, `EngineSettings` and `InputMethodSettings`
   with its strings, `InputMethods.ets`, `SettingsHome.swift`; the credits: README, `credits.json` with its test,

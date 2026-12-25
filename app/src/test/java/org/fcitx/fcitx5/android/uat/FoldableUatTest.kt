@@ -124,11 +124,16 @@ class FoldableUatTest {
         assertTrue("$r $b", r.left < b.left && r.right > b.right && Math.abs(r.top - b.top) <= 2)
         assertTrue("$b", Math.abs((b.left + b.right) / 2 - width / 2) < width / 20)
         assertNull(arrow())
-        val comma = h.keys(c).first { it.label == "，" || it.label == "," }
+        h.chinesePunctuation()
+        val comma = h.keys(c).first { it.label == "，" }
         assertTrue("${comma.bounds} $b", comma.bounds.right <= b.left)
         h.tap(comma)
         assertTrue(sent().toString(), sent().isNotEmpty())
         h.captureBoard("FoldableUatTest/columns", c)
+        // as they type, the marks turned English
+        h.chinesePunctuation(marks = emptyMap())
+        val shown = h.keys(c).map { it.label }
+        assertTrue("$shown", "," in shown && "，" !in shown)
     }
 
     // a cutout's strip is padded like the side margins: the side area's places start after either

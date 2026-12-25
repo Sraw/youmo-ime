@@ -83,7 +83,7 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         ).registerUi()
     }
 
-    val sizeFollowMigrated: Boolean get() = sharedPreferences.getBoolean(SIZES_FOLLOW_MIGRATED, false)
+    val sizeFollowMigrated: Boolean get() = runCatching { sharedPreferences.getBoolean(SIZES_FOLLOW_MIGRATED, false) }.getOrDefault(false)
 
     /**
      * Once: each size at an older version's default follows the theme. Also marked where a 跟随主题 is stored (only this

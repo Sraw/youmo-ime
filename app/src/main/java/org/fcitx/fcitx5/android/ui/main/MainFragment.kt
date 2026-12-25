@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.engine.rs.RustDataAge
 import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
@@ -104,7 +105,10 @@ class MainFragment : PaddingPreferenceFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { PackStore.state.collect { refreshVoice() } }
+            repeatOnLifecycle(Lifecycle.State.STARTED) { PackStore.state.collect {
+                refreshVoice()
+                findPreference<Preference>(PACKS_KEY)?.run { summary = PackImports.textNeeded(context) ?: getString(R.string.home_packs_summary) }
+            } }
         }
     }
 
@@ -125,7 +129,7 @@ class MainFragment : PaddingPreferenceFragment() {
         }
     }
 
-    /** [key]: a row whose summary is said anew ([VOICE_KEY]); search still finds it by [summary]. */
+    /** [key]: a row whose summary is said anew ([VOICE_KEY], [PACKS_KEY]); search still finds it by [summary]. */
     internal class Row(
         @StringRes val title: Int, @StringRes val summary: Int, @DrawableRes val icon: Int, val route: SettingsRoute, val key: String? = null,
     )
@@ -147,6 +151,7 @@ class MainFragment : PaddingPreferenceFragment() {
 
         const val LANGUAGE_KEY = "app_language"
         const val VOICE_KEY = "voice_settings"
+        const val PACKS_KEY = "resource_packs"
 
         /** The app's language last, whose summary is its value. */
         internal val HOME = listOf(
@@ -160,7 +165,7 @@ class MainFragment : PaddingPreferenceFragment() {
             Row(R.string.clipboard_and_emoji, R.string.home_clipboard_summary, R.drawable.ic_clipboard, SettingsRoute.Clipboard),
             Row(R.string.hardware_keyboard, R.string.home_hardware_summary, R.drawable.ic_baseline_keyboard_24, SettingsRoute.HardwareKeyboard),
             Row(R.string.user_data, R.string.home_backup_summary, R.drawable.ic_baseline_save_24, SettingsRoute.Backup()),
-            Row(R.string.packs, R.string.home_packs_summary, R.drawable.ic_baseline_library_books_24, SettingsRoute.Packs),
+            Row(R.string.packs, R.string.home_packs_summary, R.drawable.ic_baseline_library_books_24, SettingsRoute.Packs, PACKS_KEY),
         )
     }
 }

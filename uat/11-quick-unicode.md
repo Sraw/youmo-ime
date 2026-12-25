@@ -241,3 +241,9 @@
 - **操作**：点工具栏的快速输入，不打字，再长按 123 打开 Unicode 输入，打 degree，点「°」；反过来先开 Unicode 输入，再点快速输入，打 dz 选「北京市海淀区」。
 - **预期**：后开的一个接管，前一个关掉：打的字、候选和栏上写的是同一个；上屏后回到普通打字，没有另一个还开着。
 - **JVM**：`cargo test`：`host/tests/host_core.rs` 的 `quick_input_and_unicode_end_each_other`。
+
+### QU-321 [P2] 快速输入：使用时间没写下，短语照样算存好
+- **前提**：存储刚好写不下使用时间的文件。
+- **操作**：加一条短语。
+- **预期**：提示已存，列表里有它。
+- **JVM**：`QuickPhraseManagerTest.aPhraseIsSavedThoughWhenItWasUsedIsNot`；设备上不跑。
