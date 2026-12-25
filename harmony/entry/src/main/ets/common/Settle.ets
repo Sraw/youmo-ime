@@ -8,12 +8,14 @@ import {
 import {
   exportFailed, exportFor, exportToDo, FileDoors, ImportAsk, importResult, Imports, importsAsked, importToDo, MailPut
 } from './WordFiles';
-import { anyUnsaved, undoKept, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
+import { anyUnsaved, opsOf, opsToDo, undoKept, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
 import { answerOf, BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const DONE_FILE = 'requests-done.json';
+// the lists asked for with nothing to do first: the keyboard shows before them, 20,000 words being some frames' work
+const LIST_MS = 600;
 
 // the keyboard's engine (libyoumo_ohos.so's Engine)
 export interface SettleDoors extends WordDoors, FileDoors, BackupDoors {
@@ -35,6 +37,8 @@ export interface SettleHost {
   clearSymbols: () => void;
   // this engine closed and another opened and settled
   reopen: () => void;
+  // [f] on this thread in [ms]
+  later: (f: () => void, ms: number) => void;
 }
 
 // the last clear, word request and backup request done, in a file beside the learning they were done to: the keyboard's
@@ -153,6 +157,8 @@ export class Settler {
   private autoBackup: boolean | undefined = undefined;
   // it has what the disk refused, and another is to be opened
   private inMemory: boolean = false;
+  // the lists wait for LIST_MS to pass
+  private listing: boolean = false;
 
   constructor(doors: SettleDoors, host: SettleHost, imports: Imports) {
     this.doors = doors;
@@ -360,7 +366,33 @@ export class Settler {
     return cleared;
   }
 
+  // what was asked of the words done now, with the lists as it left them; the lists alone once the keyboard shows
   private words(s: Settings, mail: Mailbox, put: MailPut): void {
+    if (opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0) {
+      this.wordsNow(s, mail, put);
+    } else if (s.wordsAsked !== s.wordsAnswered && !this.listing) {
+      this.listLater(mail, put);
+    }
+  }
+
+  private listLater(mail: Mailbox, put: MailPut): void {
+    this.listing = true;
+    this.host.later(() => {
+      this.listing = false;
+      const s = this.host.settings();
+      // asked again at the next field; a clear or an export not done yet goes before the lists
+      if (!this.host.live() || !s.appOk || !s.imeOk || exportToDo(s) || clearsAll(clearToDo(s))) {
+        return;
+      }
+      if (this.host.idle()) {
+        this.wordsNow(s, mail, put);
+      } else {
+        this.listLater(mail, put);
+      }
+    }, LIST_MS);
+  }
+
+  private wordsNow(s: Settings, mail: Mailbox, put: MailPut): void {
     let unsaved = false;
     const noting: MailPut = (key: string, value: string | number) => {
       unsaved = unsaved || (key === WORD_RESULTS && anyUnsaved(String(value)));

@@ -194,6 +194,14 @@ class Keyboard {
     this.settler = this.settlerOf(this.doors);
   }
 
+  holds: boolean = false;
+  waiting: (() => void)[] = [];
+
+  /** What waits now is run. */
+  passed(): void {
+    this.waiting.splice(0).forEach((f: () => void) => f());
+  }
+
   private settlerOf(doors: Doors): Settler {
     const host: SettleHost = {
       live: () => this.doors === doors,
@@ -204,6 +212,13 @@ class Keyboard {
       },
       clearSymbols: () => {
         this.did.push('symbols');
+      },
+      // at once, but where a case holds them, or types
+      later: (f: () => void) => {
+        this.waiting.push(f);
+        if (!this.holds && !this.typing) {
+          this.passed();
+        }
       },
       reopen: () => {
         this.did.push('reopened');
@@ -337,6 +352,48 @@ export default function settleTest() {
       expect(p.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
       const s = p.app.read();
       expect(opsMissed(opsOf(s.wordOps), s.wordsDone, s.wordResults).join()).assertEqual('');
+    });
+
+    it('lists_asked_for_alone_wait_for_the_keyboard_to_show_and_for_the_word_typed', 0, async () => {
+      const p = new Phone();
+      p.app.put(WORDS_ASKED, '7');
+      const k = p.keyboard();
+      k.holds = true;
+      const answered = (): string => p.app.read().wordsAnswered;
+      const waits = (): number => k.waiting.length;
+      k.field();
+      k.field();
+      await written();
+      expect(waits()).assertEqual(1);
+      expect(answered() === '7').assertFalse();
+      k.typing = true;
+      k.passed();
+      await written();
+      expect(waits()).assertEqual(1);
+      expect(answered() === '7').assertFalse();
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(waits()).assertEqual(0);
+      expect(answered()).assertEqual('7');
+      // the engine closed meanwhile: the next one's
+      p.app.put(WORDS_ASKED, '8');
+      k.field();
+      k.reopen();
+      k.passed();
+      await written();
+      expect(answered()).assertEqual('7');
+      k.field();
+      k.passed();
+      await written();
+      expect(answered()).assertEqual('8');
+      // what is to be done to them is done at once, and they are listed with it
+      p.ask({ id: 0, op: 'add', kind: '', text: '甲', pinyin: '', rows: [] });
+      p.app.put(WORDS_ASKED, '9');
+      k.field();
+      await written();
+      expect(waits()).assertEqual(0);
+      expect(answered()).assertEqual('9');
     });
 
     // @Uat("WD-126")
