@@ -1105,7 +1105,7 @@ final class KeyboardViewController: UIInputViewController {
     /// Long-press Return's 换行 and the clipboard's: a line break, never a chat's send; as a tap on Return where the field
     /// takes none (search, done).
     func newline() {
-        if traits.breaksLines { lineBreak() } else { typeText("\n") }
+        if traits.breaksLines { lineBreak() } else { press(KeyPress(name: "enter")) }
     }
 
     /// 换行 as text. Marked text let stand: a "\n" typed is Return to a one-line field and to a page (its Enter key),
