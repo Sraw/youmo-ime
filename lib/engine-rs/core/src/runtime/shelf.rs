@@ -62,7 +62,7 @@ pub struct Shelf<'d> {
     // let go while another input method types ([drop_strokes](Self::drop_strokes))
     stroke_index: RefCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
     stroke_words: RefCell<Option<Rc<StrokeWords<'d, 'd>>>>,
-    char_readings: OnceCell<Rc<CharReadings>>,
+    char_readings: Rc<OnceCell<Rc<CharReadings>>>,
     /// The model's words of a text, as tables and 笔画 weigh them where no user is.
     pub words: &'d ModelWords<'d>,
 }
@@ -83,7 +83,7 @@ impl<'d> Shelf<'d> {
             strokes,
             stroke_index: RefCell::new(None),
             stroke_words: RefCell::new(None),
-            char_readings: OnceCell::new(),
+            char_readings: Rc::default(),
             words,
         }
     }
@@ -134,6 +134,11 @@ impl<'d> Shelf<'d> {
         self.char_readings
             .get_or_init(|| Rc::new(char_readings_of(&self.data.dictionary, &self.data.vocabulary)))
             .clone()
+    }
+
+    /// Where [char_readings](Self::char_readings) are kept, for 候选词注音 to read by the same.
+    pub fn char_readings_held(&self) -> Rc<OnceCell<Rc<CharReadings>>> {
+        self.char_readings.clone()
     }
 
     pub fn data(&self) -> &'d PinyinData<'d> {
@@ -228,6 +233,22 @@ mod tests {
         super::super::dump::run(&data, &blobs, &then, &mut out);
         // another setting changed: the table stays
         assert_eq!(blobs.reads("wbx98.data"), 2, "{:?}", blobs.loaded.borrow());
+    }
+
+    // half a MB on a phone's keyboard, and 20 ms on a key to make the second
+    #[test]
+    fn one_table_of_readings_serves_the_readings_beside_candidates_and_the_sessions() {
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        super::super::dump::with_engines(&data, &Counted::new(vec![], vec![]), |e| {
+            let assets = &e.parts.assets;
+            let held = assets.shelf().expect("a shelf").char_readings_held();
+            let word = (0..data.vocabulary.size()).find(|&w| data.vocabulary.length(w) == 2).expect("a word");
+            assert!(held.get().is_none());
+            let text = crate::text::lossy(&data.vocabulary.utf16(word));
+            assert!(!assets.candidate_readings().of(&text, crate::reading::ReadingStyle::Pinyin, None).is_empty());
+            assert!(held.get().is_some(), "{text} read by the shelf's");
+        });
     }
 
     #[test]

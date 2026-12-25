@@ -633,7 +633,11 @@ impl<'d> EngineAssets<'d> {
             let simplified = self.simplified.clone();
             let simplify =
                 Box::new(move |t: &str| crate::text::lossy(&simplified.get().simplify(&crate::text::u16s(t))));
-            CandidateReadings::new(data, index, &data.tones, simplify)
+            let readings = CandidateReadings::new(data, index, &data.tones, simplify);
+            match &self.shelf {
+                Some(shelf) => readings.with_char_readings(shelf.char_readings_held()),
+                None => readings,
+            }
         })
     }
 }
