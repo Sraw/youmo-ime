@@ -485,7 +485,7 @@ struct WordListPage {
 
       // adding while choosing what to delete would be a muddle, nor over 撤销
       if (this.kind !== LEARNED && this.s.appOk && this.s.imeOk && this.picked.size === 0 && this.gone.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('words-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加词').onClick(() => this.edit(undefined)).id('words-add')
       }
     }
     .width('100%')

@@ -420,7 +420,7 @@ struct VoiceWritingPage {
       .height('100%')
 
       if (this.unread.length === 0 && this.picked.size === 0 && this.undoSaid.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('writing-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加语音写法').onClick(() => this.edit(undefined)).id('writing-add')
       }
     }
     .width('100%')

@@ -134,6 +134,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：恢复的备份里导入的词太多、键盘放不下时，放不下的不恢复，并说有几个；以前全留着，之后别的词库都导入不了。
 - 鸿蒙：恢复时选错了文件（学到的词的备份、**备份全部** 的文件），会说该到哪一页恢复它。
 - 鸿蒙：设置里开着一条滑动列的编辑框时，在键盘上挪了别的滑动列，保存后不再退回去。
+- 鸿蒙：读屏念得出各页右下角 ＋ 是加什么；**地址后缀** 每行有 **上移**、**删除**，开着读屏也能排序、删除。
 
 ### Main changes
 
@@ -253,6 +254,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: a restored backup with more imported words than the keyboard holds leaves out those past it and says how many; they all stayed before, and no other word list could be imported after.
 - HarmonyOS: picking the wrong kind of backup (of the learned words, or of everything) says which page restores it.
 - HarmonyOS: items moved in a scrolling column on the keyboard while another column's editor is open in the settings are no longer put back by its save.
+- HarmonyOS: a screen reader says what the ＋ at the foot of a page adds, and each row of the address endings has 上移 and 删除, so they can be put in order and removed with it on.
 
 ---
 

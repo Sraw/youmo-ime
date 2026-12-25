@@ -390,7 +390,7 @@ struct CustomPhrasesPage {
       .height('100%')
 
       if (this.readable && this.picked.size === 0 && this.undoSaid.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(-1)).id('phrases-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加自定义短语').onClick(() => this.edit(-1)).id('phrases-add')
       }
     }
     .width('100%')

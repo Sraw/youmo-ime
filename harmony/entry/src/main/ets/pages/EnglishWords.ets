@@ -258,7 +258,7 @@ struct EnglishWordsPage {
 
       // adding while choosing what to forget would be a muddle, nor over 撤销
       if (this.s.appOk && this.s.imeOk && this.picked.size === 0 && this.gone.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => {
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加英文词').onClick(() => {
           this.word = '';
           this.adding = true;
         }).id('english-add')

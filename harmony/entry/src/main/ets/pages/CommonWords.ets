@@ -412,7 +412,7 @@ struct CommonWordsPage {
       .height('100%')
 
       if (this.unread.length === 0 && !this.importing && this.picked.size === 0 && this.undoSaid.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('common-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加常用词').onClick(() => this.edit(undefined)).id('common-add')
       }
     }
     .width('100%')

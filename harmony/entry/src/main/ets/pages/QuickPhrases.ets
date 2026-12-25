@@ -544,7 +544,7 @@ struct QuickPhrasesPage {
       .height('100%')
 
       if (this.readable) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('quick-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加快速输入').onClick(() => this.edit(undefined)).id('quick-add')
       }
     }
     .width('100%')

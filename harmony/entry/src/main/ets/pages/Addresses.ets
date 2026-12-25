@@ -5,6 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   addressesRemembered, addressSuffixEntry, addressSuffixes, addressSuffixesDefault, forgetAddresses, RememberedAddress
 } from 'libyoumo_ohos.so';
+import { movedUp } from '../common/InputMethods';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, SOFT, SwitchLine } from '../common/Look';
 
@@ -239,7 +240,16 @@ struct AddressesPage {
       List() {
         ForEach(this.list(), (e: string, i: number) => {
           ListItem() {
-            Text(this.shown(e)).fontSize(17).width('100%').padding({ top: 14, bottom: 14 })
+            Row({ space: 8 }) {
+              Text(this.shown(e)).fontSize(17).layoutWeight(1)
+              // the drag's and the swipe's way for a screen reader, too
+              Button('上移').fontSize(14).enabled(i > 0).onClick(() => this.save(movedUp(this.list(), e))).id(`addresses-up-${i}`)
+              Button('删除').fontSize(14).buttonStyle(ButtonStyleMode.NORMAL)
+                .onClick(() => this.save(this.list().filter((x: string) => x !== e)))
+                .id(`addresses-remove-${i}`)
+            }
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
           }
           .padding({ left: 16, right: 16 })
           .swipeAction({ end: this.deleteButton(e, i) })
