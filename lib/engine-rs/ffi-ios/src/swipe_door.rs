@@ -9,7 +9,7 @@ use youmo_board::key_lists::{ItemMark, KeyLists, can_press};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver};
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::pet_stores::Gesture;
-use youmo_board::popup_editor::PopupEditor;
+use youmo_board::popup_editor::{PopupEditor, too_long_in};
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
 use youmo_board::shortcut::{self, KeyCommand, offers_press, press_keys};
@@ -492,6 +492,11 @@ impl ListEditor {
         self.lock().delete()
     }
 
+    /// The item of `text` over 16 characters, which [add](Self::add) leaves out: said, nothing added, before it is asked.
+    pub fn too_long(&self, text: String, mark: Option<String>) -> Option<String> {
+        too_long_in(&text, mark.as_deref().and_then(mark_of)).map(String::from)
+    }
+
     /// False where some did not fit (`long_press_full`, `scroll_list_full`).
     pub fn add(&self, text: String, mark: Option<String>) -> bool {
         self.lock().add(&text, mark.as_deref().and_then(mark_of), &punctuation_keys())
@@ -572,6 +577,11 @@ impl SwipeEditor {
     /// The long presses are a later version's: shown, not changed.
     pub fn lists_newer(&self) -> bool {
         self.page().lists_newer()
+    }
+
+    /// The swipes are: kept, not changed.
+    pub fn swipes_newer(&self) -> bool {
+        self.page().swipes_newer()
     }
 
     /// The app's tabs and the user's layouts', the function keys' last.

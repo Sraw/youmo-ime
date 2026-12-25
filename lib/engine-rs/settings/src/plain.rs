@@ -83,9 +83,9 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("clipboard_pins_moved_told", Store::App, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
         plain("symbol_panel_category", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("learning.use_habits", Store::App, Kind::Bool, Value::Bool(true), EVERY),
-        plain("verbose_log", Store::App, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
+        plain("verbose_log", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("pid", Store::App, Kind::Int { min: -2147483648, max: 2147483647, step: 1 }, Value::Int(0), ANDROID_ONLY),
-        plain("editor_info_inspector", Store::App, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
+        plain("editor_info_inspector", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain(
             "rust_engine_panics",
             Store::App,

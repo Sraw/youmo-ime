@@ -64,6 +64,6 @@ object SlotDefaults {
         // 🌐's own: a theme's globe drawn on the swipe that does its job
         "switch_input_method" -> "language"
         "panel" -> "more"
-        else -> command.replace('_', '-')
+        else -> if (command.startsWith("im_")) "switch-to-method" else command.replace('_', '-')
     }
 }

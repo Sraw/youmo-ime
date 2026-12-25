@@ -976,7 +976,7 @@ impl FunTalk {
         match ctx.words.fix(&r.text) {
             Fix::Clean(text) => Outcome { result: Some(r), text, redo: Vec::new(), unprompted: false },
             Fix::Redecode(phrases, judged) => {
-                let text = typed::clean(&blocking::deleted(&judged, &phrases), ctx.words);
+                let text = typed::clean(&blocking::gapped(&judged, &phrases), ctx.words);
                 Outcome { result: Some(r), text, redo: phrases, unprompted: false }
             }
         }

@@ -111,7 +111,12 @@ impl UserList {
             }
         }
         let first = match &self.first {
-            First::Literal(text) => First::Literal(clip(text, Some(ItemMark::Variables)).into()),
+            // cut as its item was; 0.8.0 stored it whole beside an item it had cut
+            First::Literal(text) => {
+                let (whole, cut) = (clip(text, Some(ItemMark::Variables)), clip(text, None));
+                let has = |t: &str| items.iter().any(|i| i == t);
+                First::Literal(if !has(whole) && has(cut) { cut } else { whole }.into())
+            }
             first => first.clone(),
         };
         let marks = items.iter().filter_map(|t| Some((t.clone(), *marks.get(t.as_str())?))).collect();

@@ -286,6 +286,33 @@ fn a_newer_versions_lists_are_never_written() {
     assert_eq!(ResetAllSays::ScrollLists, p.reset_all_says());
 }
 
+// @Uat("ST-97")
+#[test]
+fn a_newer_versions_swipes_are_never_written() {
+    let newer = "@2\tfirst-up\nfull/q.up\tsomething".to_string();
+    let mut p = page(Stored { swipes: newer.clone(), ..fresh() });
+    assert!(p.swipes_newer());
+    let was = p.stored().clone();
+    p.apply_preset(SwipeOrientation::FirstDown);
+    p.flip_all();
+    p.flip(&["full/q"]);
+    p.reset_key("full/q", None);
+    p.save_key("full/q", vec![(Way::Up, SwipeSlot::Empty)], None);
+    assert!(was == *p.stored(), "the ways' places too");
+    assert!(!p.can_undo());
+}
+
+// @Uat("ST-652")
+#[test]
+fn ok_with_nothing_changed_is_no_change_before_anything_was_stored() {
+    let mut p = page(Stored { swipes: String::new(), ..fresh() });
+    let up = p.slots().resolve_way("full/q", Way::Up);
+    assert!(!p.save_key("full/q", vec![(Way::Up, up)], None));
+    assert!(!p.apply_preset(SwipeSlots::default().orientation()));
+    assert!(!p.can_undo());
+    assert!(p.save_key("full/q", vec![(Way::Up, SwipeSlot::Empty)], None));
+}
+
 #[test]
 fn undo_after_reset_all_brings_the_scroll_lists_back_too() {
     let mut store = ScrollListStore::default();
@@ -462,7 +489,7 @@ fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
     let save = |p: &mut SwipePage, key: &str, items: usize| {
         let mut e = editor(&start);
         for i in 0..items {
-            assert!(e.add(&format!("{key}{i:02}{}", "长".repeat(9)), None, &HashSet::new()));
+            assert!(e.add(&format!("{key}{i:02}{}", "长".repeat(8)), None, &HashSet::new()));
         }
         p.save_key(key, Vec::new(), Some(LongPress { id: KeyId::of(key), start: &start, editor: &e, default: None }))
     };

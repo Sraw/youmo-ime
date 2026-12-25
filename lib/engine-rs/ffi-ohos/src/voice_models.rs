@@ -195,6 +195,13 @@ fn door() -> Result<&'static Door, String> {
     Ok(DOOR.get_or_init(|| d))
 }
 
+/// fa.h's FA_CPU_* bits this CPU lacks; none where the library does not load.
+pub fn cpu_missing() -> Option<u32> {
+    let door = door().inspect_err(|e| crate::voice_log(&format!("fun: {e}"))).ok()?;
+    // SAFETY: reads the CPU's features only
+    Some(unsafe { (door.fa_cpu_missing)() })
+}
+
 fn c(s: &str) -> Result<CString, String> {
     CString::new(s).map_err(|e| e.to_string())
 }

@@ -116,6 +116,23 @@ object RustClipboardChunks {
     }
 }
 
+/** 删除前一个词, by the board crate's `word_before`; on any thread. Where the library did not load a character goes. */
+object RustWordBefore {
+    /** word_before.rs's: UTF-16 units read before the cursor. */
+    const val READ = 256
+
+    /** The run the engine is asked to split; null where the word is no Chinese one. */
+    fun asks(before: String): String? = KeyPolicyDoor.ask(149) { flag(true).text(before) }?.text()
+
+    fun units(before: String, words: Map<String, IntArray>): Int = KeyPolicyDoor.ask(149) {
+        flag(false).text(before).number(words.size)
+        for ((run, bounds) in words) {
+            text(run).number(bounds.size)
+            bounds.forEach { number(it) }
+        }
+    }?.number() ?: before.codePoints().toArray().lastOrNull()?.let(Character::charCount) ?: 0
+}
+
 /** Main thread only. It picks nothing more where the library did not load. */
 class RustSwipePick<T>(private val all: List<T>, private val before: List<T>, anchor: Int) {
     private val kept = KeyPolicyDoor.Kept(62) {

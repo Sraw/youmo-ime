@@ -18,6 +18,7 @@ use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages::{self as pages, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
 use youmo_board::code_row;
+use youmo_board::word_before;
 use youmo_host::quickphrase_book::QuickPhraseEntry;
 use youmo_host::quickphrase_store::{QuickPhraseStore, Removed};
 
@@ -119,6 +120,15 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let words: HashMap<_, _> = i.many(|i| (i.own(), i.many(In::size))).into_iter().collect();
             o.all(chunks::chunks(&text, &words), |o, c| o.number(c.start as i32).number(c.end as i32))
         }
+        // 删除前一个词: the run to be split, then the units that go
+        149 => match i.flag() {
+            true => o.units(word_before::asks(&i.own()).as_deref()),
+            false => {
+                let before = i.own();
+                let words: HashMap<_, _> = i.many(|i| (i.own(), i.many(In::size))).into_iter().collect();
+                o.number(word_before::word_before(&before, &words).units as i32)
+            }
+        },
         146 => o.number(chunks::cut(&i.own(), i.size()).len() as i32),
         // the kinds of one entry by their bits
         148 => o.number(kinds::kinds(&i.own()).bits().into()),

@@ -10,12 +10,13 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { slotOf } from '../common/KeyboardChoices';
+import { noteField, openJournal } from '../common/Journal';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate } from '../common/Packs';
 import { SystemPacks } from '../common/SystemPacks';
@@ -35,6 +36,7 @@ import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
+import { commandName } from '../common/KeySwipes';
 import { Field } from './Field';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
@@ -107,6 +109,8 @@ const RESTORE_READ_MS = 3000;
 const CLEAR_READ = 10000;
 // board's swipe_selection::READ
 const SELECT_READ = 500;
+// word_before.rs's READ
+const WORD_READ: number = 256;
 const RUN_READ = 1000;
 const RUN_READ_AFTER = 64;
 // beginWaiting's at a step, the cursor where it was
@@ -463,6 +467,9 @@ export class Typing {
     onStoreWanted(() => Typing.letGo());
     // the layouts and themes are files of the data directory, which is found only now
     Typing.storeWork = Typing.store.migrate().then(() => {
+      openJournal(store, true);
+      // the field that started the keyboard came before the data directory was found
+      noteField(store, Typing.settings, Typing.attribute, Typing.passwordField);
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
       const dir = Typing.store?.foundPath('');
@@ -715,6 +722,10 @@ export class Typing {
     return new Settler(new EngineDoors(engine), host, Typing.imports);
   }
 
+  static inField(): boolean {
+    return Typing.client !== undefined;
+  }
+
   static inPassword(): boolean {
     return Typing.passwordField;
   }
@@ -774,6 +785,8 @@ export class Typing {
     Typing.attributes(attribute);
     Typing.checkField(same);
     Typing.trySettings();
+    // after them: the inspector just turned off writes no more
+    noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.session?.start();
     if (Typing.engine !== undefined) {
       const engine = Typing.engine;
@@ -1305,6 +1318,7 @@ export class Typing {
     Typing.ink?.restart();
     Typing.endInput(false);
     Typing.attributes(attribute);
+    noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.checkField(false);
     Typing.tellWriting();
     Typing.tellCaps();
@@ -2322,6 +2336,27 @@ export class Typing {
     return next;
   }
 
+  /** 中英切换; with nothing to go to, that is said. */
+  static switchLanguage(): void {
+    const english = Typing.english();
+    if (Typing.methods.switchLanguage()) {
+      Typing.switchMethod();
+    } else {
+      Typing.tell(english ? '没有添加中文输入法，不能切换' : '没有添加英文，不能切换');
+    }
+  }
+
+  /** A command's switch to the input method it names ('im_wubi'); one not in the user's list is said. */
+  static switchNamed(command: string): void {
+    const was = Typing.methods.current();
+    const added = Typing.methods.switchNamed(command);
+    if (added === true && Typing.methods.current() !== was) {
+      Typing.switchMethod();
+    } else if (added === false) {
+      Typing.tell(`还没添加${commandName(command).replace('切到', '')}，在设置的「输入法」里添加`);
+    }
+  }
+
   /** Where 🌐 would go now: 选输入法 puts the finger there. */
   static quickTarget(): string | null {
     return Typing.methods.quickTarget(Typing.nowMs(), Typing.settings.quickSwitch);
@@ -2838,6 +2873,46 @@ export class Typing {
     Typing.key('enter');
   }
 
+  /** The 换行 command: a line break as text, never Return's key, which a page may send on however it says Return is
+   *  a new line. ArkWeb drops a '\n' put in alone but takes one as a preview finished, as every field with previews does. */
+  static newLine(): void {
+    if (newlineBy(Typing.attribute?.inputPattern ?? -1, Typing.multiLine(),
+      Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_SEND) === 'return') {
+      Typing.tell('这个框不能换行');
+      return;
+    }
+    Typing.breaksByPreview = Typing.attribute?.isTextPreviewSupported ?? false;
+    Typing.text('\n');
+    Typing.breaksByPreview = false;
+  }
+
+  /** 删除前一个词, as ⌫'s swipe over it, for 恢复 to put back; what is typed goes alone, a selection and a password as ⌫. */
+  static deleteWord(): void {
+    const client = Typing.client;
+    if (client === undefined) {
+      return;
+    }
+    // English's word is the field's, for 恢复 to put back
+    if (Typing.composing() && !Typing.wordInField()) {
+      Typing.drop();
+      return;
+    }
+    const sides: FieldSides = Typing.selecting() ? { before: null, after: null } :
+      Typing.sides(client, RUN_READ, RUN_READ_AFTER);
+    if (sides.before === null) {
+      Typing.key('backspace');
+      return;
+    }
+    const word = sides.before.slice(-WORD_READ);
+    const units = Typing.engine?.wordBefore(word) ?? plainWordBefore(word);
+    if (units > 0) {
+      Typing.hush();
+      // the engine forgets what it put in, maybe deleted with it
+      Typing.clear();
+      Typing.write(client, () => Typing.editing.deleteWord(units, sides.before, sides.after));
+    }
+  }
+
   /** SpaceCursor's field: one whose Return is a new line. */
   static multiLine(): boolean {
     return Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED ||
@@ -3102,6 +3177,10 @@ export class Typing {
     client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
+      // what goes into a password is not kept, so it is not read either
+      if (Typing.passwordField) {
+        return;
+      }
       Typing.pastedText().then((text: string | undefined) => {
         if (text !== undefined && Typing.client === client) {
           Typing.wentIn(text);
@@ -3834,6 +3913,9 @@ export class Typing {
   private static wrote: Wrote = 'none';
   private static judging: number = -1;
 
+  // 换行's own write
+  private static breaksByPreview: boolean = false;
+
   // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field
   // after; [step]: the cursor put into the pair just typed, 1's too
   private static write(client: Field, made: () => FieldEdit[], types: boolean = false, step: boolean = false): Wrote {
@@ -3853,7 +3935,12 @@ export class Typing {
       Typing.editing.checkRead(types && Typing.editing.checkAsks() ? Typing.before(client, CHECK_READ) : null);
       for (const e of made()) {
         if (e.kind === 'insert') {
-          client.insertTextSync(e.text);
+          if (Typing.breaksByPreview && e.text === '\n') {
+            client.setPreviewTextSync(e.text, { start: -1, end: -1 });
+            client.finishTextPreviewSync();
+          } else {
+            client.insertTextSync(e.text);
+          }
           some = true;
           last = e.text;
           deleted = false;

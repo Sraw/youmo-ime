@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
@@ -456,7 +457,9 @@ class ThemeSkinImportTest : ThemePackFixture() {
     }
 
     @Test
-    fun aSkinNamedAsABuiltInThemeIsRefused() {
-        assertEquals(appContext.getString(R.string.exception_theme_name_clash), skinRefusal(baidu(name = "nord")))
+    @Uat("ST-101")
+    fun aSkinNamedAsABuiltInThemeIsToldApart() {
+        assertEquals("nord（皮肤）", skin(baidu(name = "nord")).getOrThrow().staged.name)
+        assertEquals("sea", skin(baidu(name = "sea")).getOrThrow().staged.name)
     }
 }

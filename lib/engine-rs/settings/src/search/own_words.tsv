@@ -7,6 +7,7 @@ own_word_files	导入和导出词库	Import and export words
 own_word_files_summary	支持 .txt、.dict 和搜狗 .scel 文件；整个用户词库可以存成一个文件	.txt, .dict and Sogou .scel files; all your words can be saved as one file
 own_feedback	反馈问题	Report a problem
 own_diagnostics	诊断	Diagnostics
+own_editor_info_inspector	编辑器信息检查器	Editor info inspector
 own_pet_side	宠物可以换边站	The pet can change sides
 own_pet_side_summary	站在键盘上面的宠物，在 iPhone 上站在候选栏一头，长按能拖到另一头；关掉就一直待在右边	A pet that stands on the keyboard stands at one end of the candidate bar on iPhone; hold it to drag it to the other. Off, it stays on the right
 own_code_row_taller	高一点	Slightly taller

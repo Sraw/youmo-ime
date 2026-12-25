@@ -663,3 +663,16 @@ fn the_switches_of_the_built_in_tables_go_without_a_phrase() {
     // nothing of quick input's, nothing said of it
     assert!(!opened(&exported(&empty(), own(json!({}))).0).1.keys().any(|n| n.contains("quickphrase")));
 }
+
+#[test]
+fn learning_past_what_a_reader_takes_is_left_out_and_the_rest_backed_up() {
+    let mut learning = fxlb();
+    learning.resize((64 << 20) + 1, 0);
+    let (zip, s) = exported(&full(b"d"), Own { learning: Some(learning), ..own(chosen()) });
+    let what = "words/learning.fxlb".to_string();
+    assert_eq!(s.lacks, [Lacks { kind: ItemKind::Learning, why: Why::TooBig, what }]);
+    let files = opened(&zip).1;
+    assert!(!files.contains_key("words/learning.fxlb"));
+    assert_eq!(files["words/words.en.blocked"], b"teh\n");
+    assert_eq!(values(&zip)["dark_mode_theme"], "user:night");
+}

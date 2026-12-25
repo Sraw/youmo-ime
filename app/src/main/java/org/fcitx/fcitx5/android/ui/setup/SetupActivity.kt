@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackImports
@@ -69,6 +70,11 @@ class SetupActivity : AppCompatActivity() {
 
     // a feature page to resume on, which the input methods not yet read may not show: landed on once they are
     private var landing: String? = null
+
+    // left by 跳过: what is ticked is not written
+    private var imsSkipped = false
+
+    private var shown: String? = null
 
     private val internal get() = AppPrefs.getInstance().internal
 
@@ -202,6 +208,9 @@ class SetupActivity : AppCompatActivity() {
 
     private fun selected(position: Int) {
         val id = pages.getOrNull(position) ?: return
+        val left = shown
+        shown = id
+        if (left == IMS && position > pages.indexOf(IMS)) keepPicks()
         when (mode) {
             // not before landing: the step resumed on is kept
             Mode.GUIDE -> if (landing == null) internal.guideStep.setValue(id)
@@ -211,6 +220,18 @@ class SetupActivity : AppCompatActivity() {
         }
         ViewCompat.setAccessibilityPaneTitle(binding.viewpager, getString(R.string.guide_page_of, position + 1, pages.size, titleOf(id)))
         updateBar()
+    }
+
+    /** The input method page swiped past, as with 下一步 (which has written them already); not written, back to it, which says why. */
+    private fun keepPicks() {
+        val skipped = imsSkipped
+        imsSkipped = false
+        if (skipped || mode != Mode.GUIDE) return
+        lifecycleScope.launch {
+            // the list still being read, or a write under way: back at once it would say nothing
+            combine(model.read, model.writing) { read, writing -> !writing && read !is GuideModel.Read.Reading }.first { it }
+            if (!model.write()) binding.viewpager.setCurrentItem(pages.indexOf(IMS), false)
+        }
     }
 
     internal fun titleOf(id: String): String = when (id) {
@@ -237,7 +258,7 @@ class SetupActivity : AppCompatActivity() {
         val last = current == pages.lastIndex
         binding.prevButton.visibility = if (current == 0) View.INVISIBLE else View.VISIBLE
         // the list being written: nothing else meanwhile; 下一步 waits for it to be read too
-        val writing = id == IMS && model.writing.value
+        val writing = mode == Mode.GUIDE && model.writing.value
         binding.prevButton.isEnabled = !writing
         binding.skipButton.isEnabled = !writing
         val skip = skippable(id)
@@ -259,12 +280,14 @@ class SetupActivity : AppCompatActivity() {
         // a guide ended with the keyboard not yet usable says so on its last page
         val notReady = when {
             mode != Mode.GUIDE || !last -> null
-            !InputMethodUtil.isEnabled() -> R.string.guide_not_enabled
-            !InputMethodUtil.isSelected() -> R.string.guide_not_selected
-            else -> null
+            !InputMethodUtil.isEnabled() -> getString(R.string.guide_not_enabled)
+            !InputMethodUtil.isSelected() -> getString(R.string.guide_not_selected)
+            PackImports.running.value != null -> null
+            PackStore.status(PackKind.TEXT) is PackStatus.Missing -> getString(R.string.guide_no_text_pack)
+            else -> PackImports.textNeeded(this)
         }
         binding.warningText.isVisible = notReady != null
-        notReady?.let(binding.warningText::setText)
+        binding.warningText.text = notReady
     }
 
     private fun skip() {
@@ -273,7 +296,10 @@ class SetupActivity : AppCompatActivity() {
             id == WELCOME || id.startsWith(FEATURE) -> end()
             // the two steps alone: skipped as before, asked again in the next process
             mode == Mode.SYSTEM -> leave()
-            else -> forward()
+            else -> {
+                imsSkipped = id == IMS
+                forward()
+            }
         }
     }
 

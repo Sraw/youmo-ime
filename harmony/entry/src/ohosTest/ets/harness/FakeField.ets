@@ -184,6 +184,10 @@ export class FakeField implements Field {
 
   finishTextPreviewSync(): void {
     this.calls.push('finishPreview');
+    // stays as text
+    if (this.preview.length > 0) {
+      this.replace(this.preview);
+    }
     this.preview = '';
   }
 

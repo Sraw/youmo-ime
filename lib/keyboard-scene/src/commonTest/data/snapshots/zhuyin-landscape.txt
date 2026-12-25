@@ -29,7 +29,7 @@ key 2 kind=letter a11y="ㄉ"
     text "ㄉ" 292.75,70.19 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(220.88,10.5,417.13,90.5 r=10.5,10.5,10.5,10.5) #1f000000
-key 3 kind=letter a11y="ˇ"
+key 3 kind=letter a11y="a11y_filter_tone_3"
   bounds 425,0,638,101
   shape rect(432.88,10.5,630.13,90.5 r=10.5,10.5,10.5,10.5)
   hit rect(425,0,638,101)
@@ -43,7 +43,7 @@ key 3 kind=letter a11y="ˇ"
     text "ˇ" 515.75,68.88 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(432.88,10.5,630.13,90.5 r=10.5,10.5,10.5,10.5) #1f000000
-key 4 kind=letter a11y="ˋ"
+key 4 kind=letter a11y="a11y_filter_tone_4"
   bounds 638,0,851,101
   shape rect(645.88,10.5,843.13,90.5 r=10.5,10.5,10.5,10.5)
   hit rect(638,0,851,101)
@@ -71,7 +71,7 @@ key 5 kind=letter a11y="ㄓ"
     text "ㄓ" 931.25,70.19 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(858.88,10.5,1056.13,90.5 r=10.5,10.5,10.5,10.5) #1f000000
-key 6 kind=letter a11y="ˊ"
+key 6 kind=letter a11y="a11y_filter_tone_2"
   bounds 1064,0,1276,101
   shape rect(1071.88,10.5,1268.13,90.5 r=10.5,10.5,10.5,10.5)
   hit rect(1064,0,1276,101)
@@ -85,7 +85,7 @@ key 6 kind=letter a11y="ˊ"
     text "ˊ" 1154.25,68.88 system 400 52.5 #ff37474f
   pressed
     +2 fill rect(1071.88,10.5,1268.13,90.5 r=10.5,10.5,10.5,10.5) #1f000000
-key 7 kind=letter a11y="˙"
+key 7 kind=letter a11y="a11y_key_tone_5"
   bounds 1276,0,1489,101
   shape rect(1283.88,10.5,1481.13,90.5 r=10.5,10.5,10.5,10.5)
   hit rect(1276,0,1489,101)

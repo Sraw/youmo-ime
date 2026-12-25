@@ -133,6 +133,11 @@ impl SwipePage {
         self.now.lists.as_deref().is_some_and(|t| KeyLists::parse(t, true).is_none() && !KeyLists::needs_migration(t))
     }
 
+    /// A later version's `key_swipes`: read as the preset, never written over.
+    pub fn swipes_newer(&self) -> bool {
+        SwipeSlots::is_later(&self.now.swipes)
+    }
+
     /// The user's long presses; none where not stored or a later version's.
     pub fn lists(&self) -> KeyLists {
         self.now.lists.as_deref().and_then(|t| KeyLists::parse(t, true)).unwrap_or_default()
@@ -165,8 +170,8 @@ impl SwipePage {
             let mut slots = p.slots();
             let was = slots.orientation();
             slots.apply(orientation);
-            p.now.swipes = slots.serialize();
-            if orientation != was {
+            p.write_slots(&slots);
+            if orientation != was && !p.swipes_newer() {
                 p.swap_places();
             }
         })
@@ -174,11 +179,14 @@ impl SwipePage {
 
     /// 全部上下对调: the ways' switches and places swap too, so marks stay put.
     pub fn flip_all(&mut self) -> bool {
+        if self.swipes_newer() {
+            return false;
+        }
         self.change(false, |p| {
             let mut slots = p.slots();
             let functions: Vec<String> = FUNCTION_KEYS.iter().map(|k| function_key(k)).collect();
             slots.flip_all(&functions.iter().map(String::as_str).collect::<Vec<_>>());
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
             p.swap_places();
             std::mem::swap(&mut p.now.up, &mut p.now.down);
         })
@@ -215,7 +223,7 @@ impl SwipePage {
             }
             let mut slots = p.slots();
             slots.reset(&[slot_key]);
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
         })
     }
 
@@ -233,7 +241,7 @@ impl SwipePage {
                     slots.set_way(slot_key, way, slot);
                 }
             }
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
         })
     }
 
@@ -325,6 +333,15 @@ impl SwipePage {
         self.lists_newer()
     }
 
+    fn write_slots(&mut self, slots: &SwipeSlots) {
+        let text = slots.serialize();
+        // never stored: as the preset, no change
+        let same = self.now.swipes.is_empty() && text == SwipeSlots::default().serialize();
+        if !self.swipes_newer() && !same {
+            self.now.swipes = text;
+        }
+    }
+
     fn write_lists(&mut self, lists: &KeyLists) {
         if !self.lists_read_only() {
             self.now.lists = Some(lists.serialize());
@@ -365,7 +382,7 @@ impl SwipePage {
         self.change(false, |p| {
             let mut slots = p.slots();
             edit(&mut slots);
-            p.now.swipes = slots.serialize();
+            p.write_slots(&slots);
         })
     }
 

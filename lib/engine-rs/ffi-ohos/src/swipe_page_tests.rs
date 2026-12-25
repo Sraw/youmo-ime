@@ -104,6 +104,7 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     assert_eq!(before.selected, -1);
     assert_eq!(door.editor_add("a \u{F8C1}", "").code, "U+F8C1", "a key code: nothing added");
     assert_eq!(door.editor_state().unwrap().items.len(), before.items.len());
+    assert_eq!(door.editor_add("a zhangsan1990@gmail.com", "").long, "zhangsan1990@gmail.com", "nothing added");
     assert_eq!(door.editor_add("★ ☆ ✓", "").code, "");
     assert_eq!(door.editor_state().unwrap().selected, before.items.len() as i32 + 2, "the last added");
     door.editor_delete();
@@ -147,6 +148,14 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     assert!(door.editor_state().unwrap().items.iter().any(|i| i.text == "★"));
     assert!(door.reset_key("full/q", "full/q"));
     assert!(!key(&door.tabs(), "full", "full/q").marked);
+}
+
+#[test]
+fn a_later_versions_swipes_are_told_and_kept() {
+    let later = SwipeStored { swipes: "@2\nnew".into(), ..stored() };
+    for (stored, newer) in [(stored(), false), (later, true)] {
+        assert_eq!(SwipeDoor::open(&stored, None, layouts(), Vec::new()).swipes_newer(), newer);
+    }
 }
 
 #[test]

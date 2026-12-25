@@ -206,13 +206,40 @@ pub fn voice_stamp(root: String) -> String {
 #[napi(catch_unwind)]
 pub fn voice_replacing(fd: i32, offset: i64, root: String) -> Result<String> {
     let file = borrowed(fd)?;
-    Ok(pack::replacing(youmo_pack::built::checker(), file, offset.max(0) as u64, Path::new(&root)).unwrap_or_default())
+    let at = offset.max(0) as u64;
+    Ok(pack::replacing(youmo_pack::built::checker(), this_phone, file, at, Path::new(&root)).unwrap_or_default())
 }
 
-/// Whether the pack in [fd] is a voice pack; [fd] the caller's to close.
+// what the import of a pack asks of the phone: nothing for one every phone runs
+fn this_phone(engine: &str) -> Option<youmo_pack::shelf::Reason> {
+    if engine != youmo_pack::built::FUN {
+        return None;
+    }
+    let missing = crate::voice_models::cpu_missing();
+    // unread, the pack is let in: said, or the gate would be off with nobody knowing
+    let memory = crate::device_door::memory(Path::new("/")).unwrap_or_else(|| {
+        hilog(Level::Warn, "memory", "/proc/meminfo does not read");
+        u64::MAX
+    });
+    youmo_pack::built::engine_refusal(engine, missing, memory)
+}
+
+/// Which pack [fd] has, by its signed manifest: text, voice, or empty for no pack of ours; [fd] the caller's to close.
 #[napi(catch_unwind)]
-pub fn voice_is_pack(fd: i32, root: String) -> Result<bool> {
-    Ok(pack::is_voice(youmo_pack::built::checker(), borrowed(fd)?, Path::new(&root)))
+pub fn pack_kind(fd: i32, root: String) -> Result<String> {
+    let kind = pack::kind(youmo_pack::built::checker(), borrowed(fd)?, Path::new(&root));
+    Ok(kind.map(|k| k.id().to_string()).unwrap_or_default())
+}
+
+/// [pack::estimate] for [device]'s calibration kept at [calibration].
+#[napi(catch_unwind)]
+pub fn voice_estimate(root: String, calibration: String, device: String) -> String {
+    let state = pack::state(youmo_pack::built::checker(), Path::new(&root));
+    pack::estimate(&state, &calibrations(calibration, device)).into()
+}
+
+fn calibrations(path: String, device: String) -> Calibrations {
+    Calibrations { path: path.into(), device, threads: crate::voice_models::THREADS }
 }
 
 /// The generations an import replaced, once no keyboard is to open them again.
@@ -262,6 +289,7 @@ impl Task for VoiceImportRun {
             let root = Path::new(&self.root);
             pack::import_watched(
                 youmo_pack::built::checker,
+                this_phone,
                 file,
                 self.offset,
                 self.length,
@@ -458,7 +486,8 @@ impl Task for VoiceImporting {
     fn compute(&mut self) -> Result<VoiceImported> {
         let Some(file) = self.file.take() else { return Err(failed("imported already".into())) };
         let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            pack::import(youmo_pack::built::checker, file, self.offset, self.length, Path::new(&self.root), self.free)
+            let root = Path::new(&self.root);
+            pack::import(youmo_pack::built::checker, this_phone, file, self.offset, self.length, root, self.free)
         }))
         .map_err(|_| failed("the import panicked".into()))?;
         Ok(match made {
@@ -678,13 +707,14 @@ pub struct Voice {
 #[napi]
 impl Voice {
     /// [silero]: the HAP's VAD model; [notice] is called, on this thread, when [turn] may have something; Fun-ASR's
-    /// calibration kept in the file at [calibration] for [device].
+    /// calibration kept in the file at [calibration] for [device], taken over from [before], an earlier version's place.
     #[napi(constructor, catch_unwind)]
     pub fn new(
         silero: ArrayBuffer,
         notice: Function<'_, (), UnknownReturnValue>,
         calibration: Option<String>,
         device: Option<String>,
+        before: Option<String>,
     ) -> Result<Self> {
         let notice = notice.build_threadsafe_function::<()>().weak::<true>().build()?;
         let notify = Arc::new(move || {
@@ -696,11 +726,11 @@ impl Voice {
         let loader = Arc::new(PackLoader { silero: silero.to_vec() });
         let mut inner = voice::Voice::new(loader, notify, &ROOM);
         if let Some(path) = calibration {
-            inner = inner.with_calibrations(Calibrations {
-                path: path.into(),
-                device: device.unwrap_or_default(),
-                threads: crate::voice_models::THREADS,
-            });
+            let kept = calibrations(path, device.unwrap_or_default());
+            if let Some(before) = before {
+                kept.take_over(Path::new(&before));
+            }
+            inner = inner.with_calibrations(kept);
         }
         Ok(Voice { inner, set: None, chars: HashMap::new(), noted: None, note: String::new() })
     }

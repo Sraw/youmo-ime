@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
+import io.mockk.every
+import io.mockk.mockk
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.utils.formatDateTime
@@ -34,10 +36,12 @@ class LearningBackupsFragmentTest {
         val saved = ArrayList<String>()
         var asked: Int? = null
         var accept: () -> Unit = {}
-        LearningBackupsFragment.askSaveCopy(RuntimeEnvironment.getApplication(), R.string.export_words, "youmo-words", saved::add) { _, message, ok ->
-            asked = message
-            accept = ok
+        val restore = mockk<LearningRestore>()
+        every { restore.confirm(R.string.export_words, any<Int>(), any()) } answers {
+            asked = secondArg()
+            accept = thirdArg()
         }
+        LearningBackupsFragment.askSaveCopy(restore, R.string.export_words, "youmo-words", saved::add)
         assertEquals(R.string.learning_save_copy_warning, asked)
         assertTrue(saved.isEmpty())
         accept()

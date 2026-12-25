@@ -173,6 +173,11 @@ fn is_latin_word(cp: u32) -> bool {
     is_digit(cp) || among(&LATIN_LETTERS, cp)
 }
 
+/// A Latin word or a number, by what it begins and ends with.
+pub(crate) fn is_latin_word_at_ends(piece: &[u16]) -> bool {
+    is_latin_word(first(piece)) && is_latin_word(last_base(piece))
+}
+
 fn first(text: &[u16]) -> u32 {
     code_points(text).next().unwrap_or(0)
 }

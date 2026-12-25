@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.host.QuickPhraseStore
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
 import java.io.IOException
+import timber.log.Timber
 
 /** Each change rereads and rewrites the files whole, so the page and the keyboard never lose each other's changes. */
 object QuickPhraseManager {
@@ -140,7 +141,12 @@ object QuickPhraseManager {
 
     private fun write(dir: File, all: RustQuickPhrases.Write) {
         all.mine?.let { replace(dir, QuickPhraseBook.MINE, it) }
-        replace(dir, QuickPhraseBook.USED, all.used)
+        // when each was last used only orders them: the phrases are saved without it
+        try {
+            replace(dir, QuickPhraseBook.USED, all.used)
+        } catch (e: IOException) {
+            Timber.w(e, "when the quick phrases were used not written")
+        }
     }
 
     private fun replace(dir: File, name: String, text: String) {

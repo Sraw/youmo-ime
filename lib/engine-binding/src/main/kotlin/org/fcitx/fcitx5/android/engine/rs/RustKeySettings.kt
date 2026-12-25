@@ -63,8 +63,8 @@ object RustKeySettings {
     private const val RENAMED_SWIPES = 22
     private const val SWIPES = 23
     private const val MARK_PLACES = 32
-    private const val GESTURES_DONE = 37
-    private const val GESTURES = 38
+    private const val GESTURES_DONE = 38
+    private const val GESTURES = 39
 }
 
 private fun Packed.item(item: ScrollItem) = when (item) {

@@ -554,7 +554,9 @@ object ThemeFilesManager {
     fun openSkin(src: InputStream, fileName: String, themes: List<Theme> = ThemeManager.getAllThemes()): Result<Opened.Pack> =
         SkinImport.backstop(runCatching {
             if (!writable) notSettled()
-            converted(SkinImport.convert(src, fileName, skinCodec), themes)
+            // its name is in the file, out of the user's reach
+            val skin = SkinImport.convert(src, fileName, skinCodec).let { if (isBuiltins(it.name, setOf(false, true), themes)) it.toldApart() else it }
+            converted(skin, themes)
         })
 
     @VisibleForTesting
@@ -656,9 +658,12 @@ object ThemeFilesManager {
 
     /** A built-in name is refused (settings name one theme by it); a user 3.0 theme of the name is replaced. */
     private fun packClash(staged: ThemePackFiles.Staged, themes: List<Theme>) {
+        if (isBuiltins(staged.name, staged.theme.variants, themes)) errorRuntime(R.string.exception_theme_name_clash)
+    }
+
+    private fun isBuiltins(name: String, variants: Set<Boolean>, themes: List<Theme>): Boolean {
         val builtins = themes.filterIsInstance<Theme.Builtin>().ifEmpty { ThemeManager.BuiltinThemes }
-        if (ThemePackFiles.builtinClash(staged.name, staged.theme.variants, builtins)) errorRuntime(R.string.exception_theme_name_clash)
-        if (staged.name in ThemeManager.BuiltinPackNames) errorRuntime(R.string.exception_theme_name_clash)
+        return ThemePackFiles.builtinClash(name, variants, builtins) || name in ThemeManager.BuiltinPackNames
     }
 
     // not a Mac's "._<name>" (attributes some zippers put at the top)

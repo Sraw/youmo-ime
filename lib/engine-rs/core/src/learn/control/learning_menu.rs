@@ -23,7 +23,7 @@ pub enum Row {
     /// 往后排, and its undoing.
     Demote,
     Undemote,
-    /// 从自定义词组中删除: a custom phrase or built-in date.
+    /// 从自定义短语中删除: a custom phrase or built-in date.
     DeletePhrase,
     /// 从常用词中删除: a common word's replacement.
     DeleteCommonWord,

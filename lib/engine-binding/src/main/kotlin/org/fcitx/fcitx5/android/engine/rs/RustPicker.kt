@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery.Outcome
 import org.fcitx.fcitx5.android.input.picker.PickerSections
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 
 // The emoji and symbol panels by the board crate's `picker` and `emoji_tones` through popup_door.rs.
 
@@ -27,9 +28,8 @@ class RustSearchQuery {
 
     fun backspace(repeat: Boolean): Outcome = told(1) { flag(repeat) } ?: Outcome.PASSED
 
-    fun clearAll(): Outcome = told(2) ?: Outcome.SWALLOWED
-
-    fun restore(): Outcome = told(3) ?: Outcome.SWALLOWED
+    /** A key's: 清空, 删除前一个词 and 恢复 are the query's, any other the field's. */
+    fun command(command: KeyCommand): Outcome = told(2) { text(command.key) } ?: Outcome.PASSED
 
     fun clear() {
         told(4)

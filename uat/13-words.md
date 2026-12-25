@@ -427,7 +427,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打 mzp，长按候选「糸」，选 **从常用词中删除**；清掉再打 mzp；到 **词库与短语 → 常用词** 看「米字旁」那行，点开它把替换项「米」改成「米 粒」再存（只是随便改一下），回测试页打 mzp。
 - **预期**：「糸」的长按菜单里有 **从常用词中删除**，选后提示「已从常用词中删除「糸」」；再打 mzp 时前面只有「米」，没有「糸」；常用词页那行是「米字旁 → 米」；页上改过、存过以后「糸」也没有回来。
 - **JVM**：`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删掉的替换项页上照删、页上再改不放回）、ime-core `LearningMenuTest.theDeleteIsNamedByWhatTheWordIs`（菜单项「从常用词中删除」）；长按菜单和提示在设备上手工看。
-- **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义词组中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
+- **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义短语中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
 
 ### WD-44 [P1] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉
 - **前提**：B0-设置；在 **词库与短语 → 常用词** 页加两行「木字旁 → 木、米」「米字旁 → 米、糸」（都打 mzp），常用词只有这两行。
@@ -745,3 +745,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**英文词库** 里点 teh 选 **忘掉**，点底部提示里的 **撤销**；**常用词** 导入只有「你好 → 您好」的文件，点 **撤销**，再导入一次后离开；**语音写法** 导入「微信 → Weixin」「克 → g」，点 **撤销**。
 - **预期**：忘掉后提示「已删掉 1 个」，撤销后 teh 回来，次数和「不再自动改」跟原来一样；常用词导入后提示「新增 1 个，更新 0 个」，撤销后只少这次导入的，原来两条都在；语音写法提示「新增 1 条，更新 1 条」，撤销后「微信」又写成 WeChat。
 - **JVM**：`WordsPagesUatTest.englishWordsForgottenAreTakenBack`、`EngineBackedHostApiTest`、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`、`VoiceWritingPageUatTest.aRuleAddedImportedExportedSavedAndAllDeleted`；设备上不跑。
+
+### WD-136 [P2] 自定义短语：停用的改了还是停用，没有拖动的把手
+- **前提**：一条自定义短语「北京市」，去掉它的勾。
+- **操作**：点它，把短语改成 上海市，确定。
+- **预期**：「上海市」还是没勾；每行没有拖动把手（先后由候选位置定）。
+- **JVM**：`WordsPagesUatTest.aCustomPhraseTurnedOffStaysOffWhenEdited`；设备上不跑。

@@ -302,7 +302,7 @@ drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent 
 drawn cells, its view's `onTouchEvent` declining a down where the pet has no action set, while the keys take handwriting
 (`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
 nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
-tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
+tap goes on waiting while a second finger that came down in time is still down (its lift says it was a double tap; one that moves or is held is none, and the tap runs before what it does: `PetTouchGate.timeout` asked again then); it is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
 as custom actions wherever it takes touches, the moves only standing above, set again as `petActions`, its place (above,
 sunk, the bar's end), its fade, the keyboard shown or the keys' writing (`KeyboardWindow.writesChanged`) change; the node is
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
@@ -350,6 +350,33 @@ Every platform's command pickers (a way's, a scroll list's 加命令…) show a 
 keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
 HarmonyOS's `SwipePageDoor.commandGroups`. The pet's shows those of them it runs (`pet_stores::offered`), 不做什么 over the tabs.
 
+#### The commands and how one is added
+
+`board/src/shortcut.rs`'s `KeyCommand` with its table `ALL` (stored key, group) is the one list: pickers, checks of what is stored, the
+typing guard (`edits`), the pet's list and 设置's search all read it, and any later door (a voice window's 打开, a keys page) is to.
+A command is added there, then where each platform says and does it, each of which a test or the compiler asks for:
+
+- its mirror in ime-core's `KeyCommand` (same order), its short mark in `key_slots::NAMES`, its icon in `scene/src/icons.rs` and `Icons.kt`
+  (`slot_defaults::icon` where its name differs), its key in `check.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
+- its name: Android's `KeyShortcutLooks` and strings, HarmonyOS's `KeySwipes.ets`, iOS's `CommandNames.swift`, the web's `layout-edit.js`;
+- what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
+  One a platform cannot do stays out of `DONE` and gets a line with why in `platforms/platforms.tsv`.
+
+An app that does not know a stored key does nothing for it and keeps the line, so a newer backup goes through an older app and back.
+
+What the rules are, in Rust for all three:
+
+- 第 2 / 3 个候选: `shortcut::picks`, of what is typed alone. Predictions and English's words come and go unasked, so a swipe there would put in a word not looked at; fewer candidates do nothing.
+- 中英切换: `InputMethods::switch_language`, a hardware Shift's `hardware_keys::toggle` with its memory of the Chinese one left, after a start in English the one 切换输入法 goes back to (`last_other_input_method`). 切到…: `switch_named`; `KeyCommand::method`
+  names each, and `a_command_goes_to_each_input_method_there_is` holds the two lists together. One not in the user's list is said, never added for them. What is typed is left to the switch, as 🌐's.
+- 换行: a break where `field::newline_commits` allows one, never the field's own Return, which may send: said otherwise. On HarmonyOS and iOS it is marked text let stand, not a "\n" typed or a key pressed: a page, and a one-line field on iOS, takes those for Enter however plain its Return. On iOS only where Return is the default one: another's may be a field of one line, where the break is a space. On Android it is Shift+Enter, so a page that sends on Enter with Shift too still sends.
+- 删除前一个词: `word_before.rs` over at most `READ` units before the cursor. A 汉字 run is split by the pinyin model (`asks` the run, then `word_before` with its bounds), a
+  run of letters and digits is one word, as 切词 has it, with `_` between them (`user_name`), an address by its parts, spaces go with the word before them, a mark, an emoji or a line break is one. It is deleted as ⌫'s swipe selects and deletes, on HarmonyOS
+  straight (`delete_word`: a selection it has not told yet cannot be deleted), so 恢复 brings it back. A selection goes alone; what is typed is dropped as at ⌫'s swipe, English's word deleted as the field's text; in a search 清空, 删除前一个词 and 恢复 are its query's (`EmojiSearchQuery::command`); where the text is not read (a password, a terminal, an app that says "" past its start) it is one ⌫.
+- 单手模式, 按键音, 振动: the bar's buttons' taps. The two feedbacks turn from what keys do now, so 跟随系统 becomes a fixed on or off, and the notice says which.
+
+Tests: board's `shortcut`, `word_before` and `press_key.rs`, typist's `methods`, `ShortcutCommandsHostTest`, HarmonyOS's `KeySwipesHarness`, iOS's `BoardsUatHarnessTests`.
+
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,
 `Swipe`, `DoubleTap`), each a `KeyAction` (`HostKeyAction`, `SymAction`, `CommitAction`,
@@ -366,7 +393,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`) in the app's own boards alone: a theme pack's and a custom layout's never reach it (KeyData, "What a layout says of a key" below); a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 128 KB in all (16 before 0.8.1, which leaves a longer one of a backup out and says so), as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 128 KB in all (16 before 0.8.1, which leaves a longer one of a backup out and says so), as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`); an item past its length is not added and the page says so (`PopupEditor::add`, `too_long_in`), and a literal first is cut as its item was, 0.8.0's stored whole beside a cut item with it (`KeyLists.cleaned` on both sides, held to `board/tests/data/long_press_firsts.tsv`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's
@@ -416,6 +443,7 @@ its place the down point. That far with no swipe step to type instead (or both w
 with a step reached after (`pressAgain`, `KeySwipes.bubble`), and kept while another finger is down on the key. A
 function key (and a key of no name) slid off, or pressed on its cell and lifted off it, is taken back. Function
 keys (space, backspace …) reach their own up and down slots, nothing there leaving them as they were;
+the way slid, the axis and the steps are each finger's own (`Finger` in `recognizer.rs`: two thumbs on one wide key are two taps, with the swipes across on too);
 space and backspace lock a touch to one axis (`KeyGestureRecognizer.axisLock`); in a multi-line field the
 space slid sideways then moves a line a vertical step (`KeyGestureRecognizer.crossStepY`, `SpaceCursor`,
 060-space-2d): not while composing, and no Up at the field's very start nor Down at its end, so focus never
@@ -960,7 +988,8 @@ faded (`HandwritingMode.faded`, 35%, no grid, no pad). `KeyInk` (`input/keyboard
 holds the pad (`InkPad`, ime-core, which also says when the pause is next tried: `wakeAt`/`tick`, a `MainWake` running it) and the ink drawn over the keys after them in `dispatchDraw` (`HandwritingMode.inkColor`,
 3.5 dp; faded over 150 ms as a piece ends). The recognizer is the shared one (`HandwritingRecognition.shared`), made
 and warmed up as the toggle turns on, never for English. Keys go through `InkKeys` (in order behind the reads,
-backspace a stroke first, a key for the engine wiping the piece) while written on. Readings go out through
+backspace a stroke first, a key for the engine wiping the piece) while written on. A waiting read is dropped for a
+newer one of its piece only where no key is held between them: the key commits what was drawn before it. Readings go out through
 `KeyboardWindow` as `HostApi.offerInk`; pieces the engine ended come back through `EngineState.handwritingEnded`.
 `restartInk` drops the pad at each new input but the same field's restart: the ink stays. Its focus out would put in
 what the engine read of the piece being written and end its number, so as the service starts the restart
@@ -1366,7 +1395,7 @@ finger would have the others cancelled); a second finger on a column does nothin
 drag once the column has moved), one on a key types, a column's finger never glides. A press held `longPressDelay` without passing the touch slop or scrolling opens the item's menu, a non-focusable
 `ListPopupWindow` (`IconMenu`, as every menu over the keyboard: a clipboard entry's, 清空最近's question, a toolbar button's, 键盘's and 清掉最近's, each place's one held by an `OpenMenu`; a focusable one, a `PopupMenu`, takes the editor's window focus, and a field that starts its input again on getting it back puts the panel and its undo away; `InputView.dismissMenu` closes them and a candidate's for back) anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
 each a TalkBack action too): the finger's moves and lift after it do nothing, an item is run by a tap, the item stays
-`activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays), a tap elsewhere on the
+`activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays; Android 16 sends no key for it, so `takeBack` registers an `OnBackInvokedCallback` while a menu is up), a tap elsewhere on the
 keyboard only closes it (types nothing), a tap on the app closes it and reaches the app too (`ScrollColumnMenuTest.theMenuClosesWhen`). The board crate's `scroll_list_menu.rs` decides (ime-core's `ScrollListMenu` its values): the first has no 移到最前, an only
 item no delete, all three faded for a newer `scroll_lists` or before the first unlock; a pick checks the column still shows
 that category with the item at that index, else does nothing. Delete and 移到最前 are written back through
@@ -1509,6 +1538,15 @@ nine keys types them as full pinyin and the nine keys come back with the touch k
 handwriting on, what is written and not yet put in goes in first, then the key (`InkOver.letter`, HK-48),
 and the switch is still on when the touch keyboard comes back (uat/17-hardware-keyboard.md「手写和九键遇上实体键盘」).
 `-`/`=` page the candidates while composing (`KeyRouter`, physical keys only).
+
+HarmonyOS (`ime/Hardware.ets`, `ime/HardwarePage.ets`): the one panel turns into the window at the cursor (`FLAG_CANDIDATE`), which
+the system does not show again by itself, and back. A tap in the field it is in is told by `keyboardShow` alone, which only shows
+the window again, and the keyboard does not hear of a hardware one unplugged, so the window's icon is the only way back: while the
+window stands in for the touch keyboard it is shown as each field wants a keyboard, before any key. That is `keyboardShow`, not
+`inputStart`: a field an app only gives the focus (`enableKeyboardOnFocus(false)`) has the second alone, and nothing is to come up
+there. It has to be shown anew each time: an app switched to hides it with the panel's `hide` alone, no `inputStop`. With 显示候选窗口 at
+禁用 the touch keyboard comes back at that field, or at the next key; not where the field has gone while the page loads (HK-54, HK-61,
+HK-62, HK-63).
 
 Testing one (`uat/tools/emu-keyboard.sh`, the cases in `uat/17-hardware-keyboard.md`): the emulator only, never a container device such as redroid (it shares the host kernel, and a uinput
 keyboard there is the host's too). The emulator's own `qwerty2` is an ALPHA keyboard (sticky Shift, `unicodeChar` 0
@@ -1711,7 +1749,8 @@ board crate's `file_gestures::moved` puts each the user has not set into `key_li
 first, as two may hold one name. The mark `#copied\tlayouts` in both texts says it is done (`done`): a second run, and a
 start after a kill between two writes, changes nothing the user set since. A 0.8.0 backup's texts come without the mark,
 so a restore moves again, never over what the backup set. A layout or a directory not read for now stops it without the mark, to be tried
-again (Android `CustomLayouts.texts`); a file that is no layout does not. Run by Android
+again (Android `CustomLayouts.texts`); a file that is no layout does not. While it does, 信息 of the one unread says that
+deleting it lets the others' move (`layout_page.rs` `UNREAD_HOLDS`, Android `layout_info_unreadable_holds`), and a delete runs it. Run by Android
 `AppPrefs.moveLayoutGestures` (each start and restore, both texts in one edit), iPhone `SettingsMigration.moveLayoutGestures`
 (the app's start, a restore's end; swipes stored first, then lists; the keyboard only reads, computing the same in memory
 till the app has run), HarmonyOS `LayoutGestures.ets` (the keyboard's settings read, the pages, `Restores.over`).
@@ -2145,6 +2184,23 @@ Rules for settings, all decided:
   all folded at the start; the first bounded measure decides; one view tree that never changes, so a focused
   field keeps its input connection; a card folded over a focused field hides the keyboard and lets the focus go). A card's body and its strip are two nodes read one after the other.
 
+### Dialogs of a page, and what is typed on it
+
+- **A dialog goes with its page.** A page's dialogs are shown through `PageDialogs.own` and dismissed in `onDestroyView`: a plain
+  `AlertDialog` outlives the fragment, stays over the next page, and crashes or saves nothing once answered.
+- **Typing is asked about before another page takes its place.** The keyboard's ⋯, a file opened from another app and the
+  dictionary's own import go through `MainActivity.leavePage`, which asks 放弃这次的修改？ while the page shown `HoldsTyped.typed`: a
+  field of an owned dialog changed since it was shown, or the page's own answer (quick input's, custom phrases' and the suffixes'
+  editors). Anything new that navigates from outside the page goes through it too. Tests: `PageLeftWithTypingTest`.
+- **A page made again** (a rotation) shows the dialog again with its typing: `PageDialogs.kept` in `onSaveInstanceState`, `type` once
+  shown (custom phrases, the suffixes).
+- **The clipboard entry's editor** (`ClipboardEditActivity`) closes only once `ClipboardManager.updateText` says `Saved`; with
+  something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back, a tap beside it or
+  another entry. Back goes by `onBackPressedDispatcher`: targeting 36, Android 16 never calls an activity's `onBackPressed`. Each entry
+  shown takes the window out of the recent apps again, and a password's is `FLAG_SECURE`; one gone meanwhile stays a password.
+- **A file export** is made whole in the cache first and then copied (`exportTo`), so one that fails does not empty the file it was
+  to replace.
+
 ### Adding a setting, the usual way
 
 1. Decide the default first; the setting exists only if a user will want both values.
@@ -2159,6 +2215,14 @@ Rules for settings, all decided:
    hand is named in that page's `searchEntries` (`SettingsPagesTest` fails until it is). Words a user may
    search it by that are not in its title go in `SearchKeywords` (and the three `search_keywords.xml`).
 6. Describe it in `docs/settings.md`.
+
+**开发者 on HarmonyOS** (`pages/Developer`, `pages/Logs`, from 关于; ffi-ohos `journal.rs`). An app cannot read hilog back, so
+the app and the keyboard each keep a log of their own in the data group, two halves of 128 KiB, and 实时日志 shows both by
+time. It is made to be sent to us, so a line is a fixed event name or an error's class and numbers: never a message that
+could quote text, a word, a clip, or which app a field is in. The hilog lines go through the same door, stripped alike. What
+an app says of a field is written, for 编辑器信息检查器, only while that is on, never a password field's, and deleted when it is turned off (again at the app's start and at 开发者, as the keyboard may write meanwhile)
+(`FieldInfo.ets`). Panics are counted by a hook in either process into one file. A new log line: `journalNote` with numbers.
+Tested by `journal.rs` and `FieldInfo.test.ets`.
 
 ## Theme files (`data/theme/`)
 
@@ -2317,7 +2381,8 @@ first unlock (none listed). Then `ThemePrefs.migrateThemeRefs` moves a slot (`no
 (`ThemeFilesManager.mayHoldThemes`, the directory read once: its json there unread, or the directory not
 read; such a slot is read as the built-in theme meanwhile); a name of no theme stays (the default). No
 mark: no old name is written any more and an import of one (or of a reference) is refused
-(`exception_theme_name_clash`), so it runs at every start and a backup of an older version, or the
+(`exception_theme_name_clash`; a skin of another input method's, whose name the user cannot reach, gets 「（皮肤）」 after its
+name: `SkinConversion.toldApart`, `told_apart`), so it runs at every start and a backup of an older version, or the
 device-encrypted copy an older version wrote, is moved as it is read; `syncToDeviceEncryptedStorage`
 copies the references as they are now. Before the first unlock nothing is moved, so a user's theme name
 there that is a reference now (`monokai`, in a copy synced before the theme was moved) reads as the
@@ -2566,6 +2631,32 @@ The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are file
 deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
 The pages share their rows, 全选 and 撤销 in `common/ListParts.ets`; tests: `ListUndo.test.ets`.
 
+**HarmonyOS: what a page asks of the keyboard.** The learning is in the keyboard's own sandbox, which the app cannot open, so a
+page writes a request into the app's settings file and the keyboard does it at its next field and writes back what it came to
+(`common/Settle.ets`; each side writes its own file alone). Android and iPhone do the same things on the spot, so what the
+user is told and what is kept must come out as there. At a field's start, in this order, each step waiting for the one before:
+an export, a clear, 学习备份's requests, the words' (`Words.ets`), the imports.
+
+- 学习备份 (`common/KeptBackups.ets`, `pages/KeptBackups.ets`). A request is *waiting* (its id past the keyboard's `done`), then
+  *done* (its result beside `done`), then *said* (its line shown on the page), then gone. The page takes the done ones off its
+  queue only as it opens or asks again, and keeps their lines for as long as it is open: the user has to leave it to type, so
+  a result would else be dropped before anyone saw it. A restore takes the place of the copy 退回恢复前 goes back to, so while
+  a restore or a revert waits 退回恢复前 is grey: it would undo the restore still waiting, not the one its question names, and
+  the older copy would be lost. `done` is also in `requests-done.json`, beside the learning: the keyboard's settings may be lost
+  or put back to an older copy, and a restore done again would take that copy's place, a revert undo a later restore.
+- Imports (`common/WordFiles.ets`, `pages/WordFiles.ets`). `words_import_asked` holds those asked, in order; each file waits in the
+  data directory as `import-<id>` until its own request is done. The keyboard does one after another: marked begun on the disk,
+  imported, its result written, its file removed, and only then the next. One that ended the keyboard is not begun again, and
+  those after it go on. After one the disk took only part of, the next waits for an engine opened anew. A new request keeps those
+  waiting and drops those done, and the results stay until then, a line each. 0.8.0 wrote a single request, not a list, and is read too.
+- 清空学到的 with imports waiting drops those it would undo, each named in its question: a plain one the backups (it leaves imported
+  words, so word lists go on waiting), 全部清空 all of them. One begun is let go if it is dropped before its mark is on the disk. One
+  being imported ends first, the clear coming at the next field: of a backup a plain clear then leaves the imported words, the pinned
+  and the blocked, as its question says of one that has begun. Those asked for after the clear wait for it.
+  The queue is read anew before each import, so none dropped comes in between.
+
+Tests: `KeptBackups.test.ets`, `WordFiles.test.ets`, `Settle.test.ets` (both processes on one pair of disks).
+
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.
 
@@ -2699,7 +2790,14 @@ resets it and ends the engine's window.
   n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
   anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: the run (`youmo-voice`'s `choice`) picks its text among the
   n-best (`VoiceChoice`, the pinyin engine's model), and the stream is reset. The user's blocked words are in the
-  search graph (`createStream(hotwords, blocked)`), not searched again. A hotword begun but not finished where a
+  search graph (`createStream(hotwords, blocked)`), not searched again; those it cannot spell (with letters, past 12
+  characters, past the 3000th) are looked for in the text as written (`Words.blockedWords`, `VoiceWords::blocked_words`: two
+  characters or more, a Chinese one among them; the words blocked on the English keyboard are not voice's), never inside a
+  run of letters or digits (`blocking.rs`, `Spaced::inside`). Where every hypothesis has one the first is typed as heard
+  (`choice::choose`); Fun-ASR's result, recognized again without it, loses one of 2–12 Chinese characters, a gap left, and
+  keeps any other (`blocking::gapped`). What piled up while the models
+  loaded is fed 4 windows at a time, an empty `RunVad` between, so that each endpoint is seen before the next sentence
+  goes in (`run.rs`, `FED_AT_ONCE`). A hotword begun but not finished where a
   segment ends adds nothing to its n-best's scores (0.6.1; `lib/sherpa-onnx/README.md`, "Unfinished hotwords"). After the microphone closes, 2.42 s of
   zeros pad the tail (`TAIL_PADDING`: a chunk and half a second, else the last words wait for a chunk that
   never comes; changing it must raise `voice.minVersion`, as the pack's tuning is measured with it; 2.92 s before 2026-11-11, the same CER and last characters on 1448 clips, a second chunk decoded
@@ -2930,7 +3028,8 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
   device-protected prefs) and passed to the next talk. 语音输入's 语音包 row estimates from it: an 8 s part's tick
-  within 1 s is 说话时就出字.
+  within 1 s is 说话时就出字 (`CalibrationState::streams`, both platforms'). HarmonyOS keeps the calibration in the data
+  group, where the app's page can read it, and takes over the keyboard's own file of 0.8.0 once.
 - Notices (`VoiceRun`'s `Hint::Notice`, each once a talk): HOT and BEHIND are status lines; STOPPED (60 s behind) also stops the
   microphone as an audio-focus loss does (the run's `stop_now`), what was said still recognized and typed.
 - Give-up: once stopped, `VoiceRun`'s `Tick` asks `FunTalk.overdue` (15 s from the last final text) every

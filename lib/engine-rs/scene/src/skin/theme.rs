@@ -90,6 +90,20 @@ pub struct SkinConversion {
     pub theme_xml_with_layouts: String,
 }
 
+impl SkinConversion {
+    /// Named apart from a theme of the app's own of the same name: 「奶油（皮肤）」.
+    pub fn told_apart(mut self) -> Self {
+        let name = format!("{}（皮肤）", trim(take16(&self.name, reader::MAX_NAME - 4)));
+        let named = |n: &str| format!(" name=\"{}\" variants=", escape(n));
+        let (was, now) = (named(&self.name), named(&name));
+        for xml in [&mut self.theme_xml, &mut self.theme_xml_with_layouts] {
+            *xml = xml.replacen(&was, &now, 1);
+        }
+        self.name = name;
+        self
+    }
+}
+
 /// A board's layout as written (`SkinLayoutWriter.Written`): [lacks] each a `lacks` finding's arguments.
 #[derive(Clone, Debug)]
 pub struct Written {
@@ -198,6 +212,12 @@ impl<'s> SkinTheme<'s> {
             } else {
                 dark_picture = look.board.as_ref().and_then(|b| dark_of(b, main_board.as_ref()));
                 look.board = None;
+            }
+            // ⏎ is a function key to every skin's own app; to a theme `key.function` is not it, and `key` would be
+            if look.key("key.enter").is_none()
+                && let Some(function) = look.key("key.function").cloned()
+            {
+                oput(&mut look.keys, "key.enter".into(), function);
             }
             looks.push((*v, look));
         }
@@ -584,6 +604,8 @@ impl<'s> SkinTheme<'s> {
             for sel in first_keys.iter().filter(|k| look.key(k).is_none()) {
                 match base {
                     Some(base) => {
+                        // one that shows an icon: the first's own, more to the point, would tint it
+                        let base = &SkinKey { icons: base.icons || shows_icons(sel), ..base.clone() };
                         self.write_key(sel, base, prefix, px, true, &mut |sel, attrs| st(&mut out, sel, attrs))
                     }
                     None => {
@@ -986,6 +1008,11 @@ fn colors(c: &OMap<&str, String>, dark: bool) -> Vec<String> {
     out.extend(c.iter().map(|(k, v)| format!(r#"    <color name="{k}" value="{v}"/>"#)));
     out.push("  </colors>".into());
     out
+}
+
+// a kind of key a skin's first version may tint an icon of, not its letters nor a single one of them
+fn shows_icons(sel: &str) -> bool {
+    ["key.function", "key.enter", "key.space", "key[role="].iter().any(|k| sel.starts_with(k))
 }
 
 // the app's own widgets' colours (panels, the clipboard, menus) from the skin's

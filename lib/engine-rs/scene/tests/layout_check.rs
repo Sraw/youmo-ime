@@ -568,6 +568,8 @@ fn the_features_table_is_the_readers() {
         ("sp-keys", with_row("<key id=\"sp\" kind=\"letter\" label=\"{sp-keys:qw;}\" send=\"q\"/>", &q)),
         ("commands-081", with_row("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:press_z\"/>", &q)),
         ("commands-081 repeat", with_row("<key id=\"rp\" kind=\"function\" label=\"重\" send=\"shortcut:repeat_commit\"/>", &q)),
+        ("commands-081 word", with_row("<key id=\"rp\" kind=\"function\" label=\"重\" send=\"shortcut:delete_word\"/>", &q)),
+        ("commands-081 method", with_row("<key id=\"rp\" kind=\"function\" label=\"重\" send=\"shortcut:im_wubi_pinyin\"/>", &q)),
         ("limits-081", with_row(&(0..130).map(|i| format!("<key id=\"x{i}\" label=\"x\" send=\"x\"/>")).collect::<String>(), &q)),
     ];
     let mut named: Vec<&str> = samples.iter().map(|(s, _)| s.split(' ').next().unwrap()).collect();

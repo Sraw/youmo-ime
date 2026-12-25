@@ -12,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 // contract: key_lists' stored @2 format, which a backup, a later version and a downgrade read back
 class KeyListsFormatTest {
@@ -42,6 +43,16 @@ class KeyListsFormatTest {
     fun aBadLineIsSkippedTheRestKept() {
         val l = parse("full/q", "full/w\tmaybe", "FULL/e\toff", "/x\toff", "full/\toff", "full/r\tset\t?\ta", "full/t\toff")
         assertEquals(setOf(KeyId("full/t")), l.lists.keys)
+    }
+
+    // Rust's KeyLists by the same table, board/tests/key_lists.rs
+    @Test
+    fun aFirstIsCutAsItsItemIs() {
+        val key = KeyId("full/q")
+        File("../engine-rs/board/tests/data/long_press_firsts.tsv").readLines().filterNot { it.startsWith("#") }.forEach { line ->
+            val (stored, kept) = line.split('\t').map { it.replace('|', '\t') }
+            assertEquals(stored, "@2\n$kept", KeyLists.Empty.plus(key, parse(stored)[key]!!).serialize())
+        }
     }
 
     @Test
