@@ -112,7 +112,17 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
-- 安卓、鸿蒙：长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- 长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- iPhone、鸿蒙：恢复备份时，备份里没有的自定义短语、常用词、生僻字屏蔽、快速输入和标点等配置会清空，鸿蒙还有语音写法，和安卓一样，确认框里写着，能 **撤销上次恢复**。备份时太大没带上的不清，安卓也是。以前的版本在 iPhone、鸿蒙上做的备份照旧不清。
+- iPhone：开着旁白，长按一个键会念出弹出的那一排，滑到哪一项念哪一项。
+- iPhone：恢复带来的导入词超过键盘放得下的，先合并的是键盘也会查；存不下改动时会说，下次打开 App 再试。
+- iPhone：关掉 **跟随系统深色模式** 时键盘留在当时的主题，不再跳到别的主题。
+- iPhone：加常用词时猜出的拼音先给你看，再点 **确定** 才存；存不了、导入没做完会说清楚，填的字都在。
+- iPhone：辅助码码表还在 iCloud 里没下载的，先下载再导入，不再说读不出来。
+- iPhone：从网页复制的文字里，引号、破折号、©、× 这些不再变成 `&ldquo;` 一类的代码。
+- iPhone、鸿蒙：导入主题中途断了再导一次，不再多出一个一样的布局。
+- iPhone：恢复 iPhone 或电脑做的备份，确认框里写对了是哪种设备；在 **备份与恢复** 里选了只有学到的词的备份，会说该去哪一页选。
+- iPhone：设置里 **中英混输**、**简拼**、**拆字** 的说明补上了双拼、14 键和 18 键的打法。
 - 皮肤和内置主题同名时能导入了，名字后面加「（皮肤）」；同文等皮肤的回车键颜色和功能键一致。
 - 快速输入和 Unicode 输入不会再同时开着抢按键。
 - 安卓：输入法删光时留下拼音和英文，不再变成「不可用」。
@@ -127,7 +137,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：手机空间不够、词库没能并入基础词库时，不再留下半个。
 - **设置里的对话框，打了一半的字不再丢**：对话框开着时从键盘的 ⋯ 打开别的页，先问要不要放弃；以前对话框留在新的一页上，点 **确定** 什么也没存。加自定义短语、地址后缀时转屏，打的字也还在。只有安卓有这个问题。
 - **编辑剪贴板内容时，转屏、切到别的应用都不丢**：改过了再按返回、点旁边或点 **取消**，先问要不要放弃；没存上会说。两条改成一样的内容会并成一条，撤销删除也不再多出一条。只有安卓有这个问题。
-- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件，**备份与恢复** 的 **从备份恢复** 里选了学到的词的备份也照样合并（安卓）。鸿蒙的确认框也改叫这个名字。
+- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**，鸿蒙和 iPhone 也改叫这个名字；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件，**备份与恢复** 的 **从备份恢复** 里选了学到的词的备份也照样合并（安卓）。
 - 引导里划过中文输入法那一页，和点 **下一步** 一样会保存；最后一页会说还没有文字包。安卓。
 - 导出主题、双拼方案写到一半失败，不再把要替换的那个文件清空。只有安卓有这个问题。
 - 手机存储满、输入设置存不下时，会提示一次，等有空间了再存。安卓。
@@ -230,7 +240,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
-- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android). HarmonyOS's question has the new name too.
+- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, on HarmonyOS and iPhone too; 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android).
 - The guide's page of Chinese input methods swiped past is saved, as with **Next**, and its last page says when no text pack is in. Android only.
 - An exported theme or 双拼 scheme that fails partway no longer empties the file it was to replace. Android only.
 - Input settings that could not be saved (storage full) are kept and saved later, and you are told once. Android only.
@@ -280,7 +290,17 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
 - Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
-- Android and HarmonyOS: a long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- A long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- iPhone and HarmonyOS: a restore clears the custom phrases, common words, rare characters, quick phrases and punctuation settings (标点等配置) the backup has none of, and on HarmonyOS the voice writing too, as Android does; the question says so, and **撤销上次恢复** brings them back. What the backup left out as too large stays, on Android too. A backup made on an iPhone or HarmonyOS by an earlier version clears nothing, as before.
+- iPhone: with VoiceOver on, the list a held key opens is read out, and each item as the finger slides to it.
+- iPhone: imported words a restore brought past what the keyboard holds are let go also where the keyboard merged it first; where the phone is too full for that it says so and tries again as the app next opens.
+- iPhone: turning off following the system's dark mode leaves the keyboard in the theme it shows.
+- iPhone: a common word's guessed pinyin is shown first and saved by the next tap; what could not be saved is said, with what you typed kept.
+- iPhone: an auxiliary-code table still in iCloud is downloaded and then imported.
+- iPhone: quotes, dashes, © and × in text copied from a web page no longer come out as codes such as `&ldquo;`.
+- iPhone and HarmonyOS: a theme imported again after a broken-off import no longer leaves a second, identical layout.
+- iPhone: the question about a backup made on an iPhone or a computer names the right device, and a backup of the learned words alone, picked under **备份与恢复**, says which page takes it.
+- iPhone: the settings of English words in pinyin, abbreviations and character parts now tell how to type them in 双拼 and on the 14 and 18 keys.
 - A skin named as a built-in theme can be imported, with 「（皮肤）」 after its name; the return key of Trime and other skins has the function keys' colour.
 - Quick input and Unicode input are no longer open at once.
 - Android: deleting every input method leaves Pinyin and English.

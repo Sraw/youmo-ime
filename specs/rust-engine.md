@@ -645,7 +645,7 @@ per line.
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
   engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a
   refusal, `refused` counted around one act (a menu's act says it was not saved, an app's word op ends `unsaved`), and
-  `take_kept_aside` a record set aside unread, which the keyboard or the iPhone app's word pages say. Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
+  `take_kept_aside` a record set aside unread, which the keyboard or the iPhone app's word pages say. Messages go to the platform's `Sink` as they come and are kept for `take_logs`. On iPhone the sink is `log_to` (`log_door.rs`), given by `EngineLog.start()` as the keyboard and the app start: what happened is public in the system log, the message private, since it may quote typed text; the app logs the panics too, as it goes to the background.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`); the store's build: specs/data-and-build.md, Resource packs. Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
@@ -667,7 +667,7 @@ per line.
   the sentences said. The simulator's sandbox does not enforce this; the tests make the directory read-only.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
-  typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:
+  typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
   `panel_layout` gives the shared layout a slot for its view.
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's

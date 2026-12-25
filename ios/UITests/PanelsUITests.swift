@@ -38,6 +38,40 @@ extension TypingUITests {
         return false
     }
 
+    /// What is typed over a clip in the app stays through a turn and another app, and is asked about before it goes.
+    // @Uat("TB-453")
+    func testAClipEditedIsAskedAboutBeforeItGoes() {
+        launch()
+        open("settings-words")
+        open("clipboardPage")
+        app.buttons["clipAdd"].tap()
+        let text = app.descendants(matching: .any)["clipText"].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        app.buttons["editorCancel"].tap()
+        XCTAssertTrue(text.waitForNonExistence(timeout: 5), "nothing typed, nothing asked")
+        app.buttons["clipAdd"].tap()
+        fill("clipText", "qugongyuan")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        XCTAssertEqual(text.value as? String, "qugongyuan")
+        app.swipeDown(velocity: .fast)
+        XCTAssertTrue(text.exists, "not dragged away")
+        app.buttons["editorCancel"].tap()
+        XCTAssertTrue(app.buttons["放弃"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        // a popover has no 继续编辑 (iOS leaves its cancel out): a tap over it, clear of the keyboard, is that
+        let stay = app.buttons["继续编辑"].firstMatch
+        if stay.exists { stay.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap() }
+        XCTAssertTrue(app.buttons["放弃"].firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(text.value as? String, "qugongyuan")
+        app.buttons["editorCancel"].tap()
+        app.buttons["放弃"].firstMatch.tap()
+        XCTAssertTrue(text.waitForNonExistence(timeout: 5))
+    }
+
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
     // @Uat("TB-08", "TB-70", "TB-44", "TB-352")
     func testClipboard() {

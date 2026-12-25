@@ -347,12 +347,19 @@ fn another_platform_skips_what_it_has_none_of_and_clears_by_the_writers_owns() {
     assert!(p.restore.contains(&clear), "the writer's owns, whoever reads");
     assert!(!staged(&ph, 0, "android").exists() && !staged(&ph, 0, "clipboard").exists());
 
-    // an iOS backup owns nothing: an Android reader keeps its phrases
+    // one of iOS up to 0.8.0 owns nothing: an Android reader keeps its phrases
     let ph = phone();
     let zip = written("ios", &[], vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
     let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
     assert_eq!(p.restore, [Restore { kind: ItemKind::Settings, count: 1, how: How::Merge }]);
     assert_eq!(p.rules, Rules::Portable);
+    // one since does, but not 语音写法, which it has no page for
+    let ph = phone();
+    let owns = ["customphrase", "commonwords", "rarechars", "quickphrase", "fcitx-config"];
+    let zip = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    let cleared: Vec<_> = p.restore.iter().filter(|r| r.how == How::Clear).map(|r| r.kind).collect();
+    assert!(cleared.contains(&ItemKind::CustomPhrase) && !cleared.contains(&ItemKind::VoiceWriting), "{cleared:?}");
 }
 
 #[test]

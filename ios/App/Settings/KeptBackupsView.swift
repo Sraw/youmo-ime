@@ -61,7 +61,7 @@ struct KeptBackupsView: View {
         switch asking {
         case .delete: return "删除"
         case .revert: return "退回恢复前"
-        default: return "从备份恢复"
+        default: return "恢复学到的词"
         }
     }
 

@@ -316,6 +316,25 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(cards.filter { $0.id == ids[0] }.count, 1, "\(cards.map(\.id))")
     }
 
+    /// 跟随系统深色模式 turned off, the keyboard stays in the theme it was showing, whichever was last tapped.
+    // @Uat("ST-36")
+    func testTheThemeShownStaysWhenTheSystemIsFollowedNoMore() throws {
+        let name = UUID().uuidString
+        let settings = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { settings.removePersistentDomain(forName: name) }
+        for dark in [false, true] {
+            let m = ThemeModel(themes: Themes(home: dir.path), settings: settings)
+            let both = builtInThemes().filter { $0.light && $0.dark }.map(\.id)
+            let picked = { themePicked(id: $0, user: false, light: true, dark: true) }
+            m.set([ThemeStore.followKey: true, ThemeStore.lightKey: picked(both[0]).light, ThemeStore.darkKey: picked(both[1]).dark,
+                   ThemeStore.normalKey: picked(both[2]).light])
+            let was = try XCTUnwrap(m.shown(dark: dark))
+            m.follow(false, systemDark: dark)
+            XCTAssertEqual(m.shown(dark: dark)?.id, was.id)
+            XCTAssertEqual(m.shown(dark: dark)?.dark, was.dark)
+        }
+    }
+
     // @Uat("ST-101")
     func testASkinOfAnotherAppIsImported() throws {
         let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))

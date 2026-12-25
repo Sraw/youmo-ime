@@ -129,11 +129,20 @@ final class ThemeModel: ObservableObject {
     func pick(_ c: Card, systemDark: Bool) {
         guard c.usable else { return }
         let p = themePicked(id: c.id, user: c.user, light: c.light, dark: c.dark)
-        if follows {
-            set([ThemeStore.lightKey: p.light, ThemeStore.darkKey: p.dark])
-        } else {
-            set([ThemeStore.normalKey: systemDark ? p.dark : p.light])
+        // the one not followed too, as Android: a backup of this phone's is told it
+        let one = [ThemeStore.normalKey: systemDark ? p.dark : p.light]
+        set(follows ? one.merging([ThemeStore.lightKey: p.light, ThemeStore.darkKey: p.dark]) { $1 } : one)
+    }
+
+    /// 跟随系统深色模式: turned off, the keyboard stays in the theme it is in.
+    func follow(_ on: Bool, systemDark: Bool) {
+        var values: [String: Any] = [ThemeStore.followKey: on]
+        if !on, let s = shown(dark: systemDark) {
+            let c = cards.first { $0.id == s.id && $0.user == s.user }
+            let p = themePicked(id: s.id, user: s.user, light: c?.light ?? true, dark: c?.dark ?? true)
+            values[ThemeStore.normalKey] = s.dark ? p.dark : p.light
         }
+        set(values)
     }
 
     func set(_ values: [String: Any]) {
@@ -291,7 +300,7 @@ struct ThemesView: View {
                     .accessibilityIdentifier("settings-look")
                 }
                 titled("主题") {
-                    Toggle("跟随系统深色模式", isOn: Binding(get: { model.follows }, set: { model.set([ThemeStore.followKey: $0]) }))
+                    Toggle("跟随系统深色模式", isOn: Binding(get: { model.follows }, set: { model.follow($0, systemDark: scheme == .dark) }))
                         .accessibilityIdentifier("themeFollow")
                     if model.follows {
                         Divider()

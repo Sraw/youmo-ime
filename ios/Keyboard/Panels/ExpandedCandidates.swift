@@ -160,7 +160,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let rows = max(1, (list.bounds.height / row).rounded(.down))
         let y = list.contentOffset.y + (down ? rows : -rows) * row
         let end = max(0, list.contentSize.height - list.bounds.height)
-        list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / row).rounded() * row), end)), animated: true)
+        list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / row).rounded() * row), end)), animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
     // where the left part ends, in the page's (the list's superview's) points

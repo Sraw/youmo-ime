@@ -226,6 +226,9 @@ struct SwipeKeysView: View {
                 t.form == "fn" ? "点一个键，改它\(named)做什么。" : "点一个键，改它\(named)做什么，和长按弹出的字符。")
                 .font(.footnote)
             if editor.listsNewer() { Text("长按字符是新版本的应用设置的：原样保留，这里不能改。").font(.footnote) }
+            if editor.swipesNewer() {
+                Text("上下左右滑是新版本的应用设置的：原样保留，这里不能改。").font(.footnote).accessibilityIdentifier("swipesNewer")
+            }
             VStack(spacing: 6) {
                 ForEach(Array(t.rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 4) {
@@ -358,7 +361,8 @@ private struct ItemsEditor: View {
     /// Its key is on no board as it stands: the items in their own order then.
     @State private var drawn = true
     @State private var adding = ""
-    @State private var full = false
+    /// What the last add left out, and why.
+    @State private var left: String?
     @State private var refused = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var textSize
@@ -441,14 +445,29 @@ private struct ItemsEditor: View {
         HStack {
             // large text has no room for it all
             TextField(textSize > .xxLarge ? "添加字符" : "添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
-            Button("添加") {
-                act { full = !editor.add(text: adding, mark: nil) }
-                adding = ""
-            }
+            Button("添加", action: add)
             .disabled(adding.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityIdentifier("itemAddButton")
         }
-        if full { Text(long ? "一个键最多 16 个字符，多出的没有加上。" : "一列最多 24 项，多出的没有加上。").font(.footnote) }
+        if let left { Text(left).font(.footnote).accessibilityIdentifier("itemLeft") }
+    }
+
+    private func add() {
+        act {
+            let added = editor.add(text: adding, mark: nil)
+            left = Self.said(added, long: long)
+            // what was refused stays, to be made shorter
+            if added == .added || added == .full { adding = "" }
+        }
+    }
+
+    private static func said(_ added: ListAdded, long: Bool) -> String? {
+        switch added {
+        case .added: return nil
+        case .full: return long ? "一个键最多 16 个字符，多出的没有加上。" : "一列最多 24 项，多出的没有加上。"
+        case .tooLong: return "每项最多 16 个字，没有加上；长的请用滑动的文字。"
+        case .keyCode(let code): return "\(code) 是键盘内部用的按键码，不能设成按键字符。"
+        }
     }
 
     private func mark(_ m: String) -> Binding<Bool> {
@@ -593,7 +612,7 @@ private struct KeyDialog: View {
             Text(on ? name : "\(name)（已关闭）")
         } footer: {
             if !on {
-                Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，在键盘设置里打开。")
+                Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，先到 按键 → 滑动方向 里打开。")
             }
             // 只从没有下滑命令的键起笔: left and right count too, shown only while on
             else if id != "up", ["text", "command", "press"].contains(w.wrappedValue.kind), Self.plainKeys() {

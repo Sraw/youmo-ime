@@ -8,13 +8,15 @@ struct PetActionsCard: View {
     /// Written: the page reads the settings again.
     let done: () -> Void
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var phase
     @State private var hasPet = true
-    @State private var spots = Shared.settings?.string(forKey: Self.spotsKey) ?? ""
+    @State private var spots = Self.stored()
     @State private var reset = false
     // a pick drawn at once: the editor is no state of the view's
     @State private var picks = 0
 
     private static let spotsKey = "pet_spots"
+    private static func stored() -> String { Shared.settings?.string(forKey: spotsKey) ?? "" }
     /// The key swipes' groups, of them what a pet runs.
     static func groups(stored: String?) -> [CommandGroup] {
         let pets = petCommands(stored: stored)
@@ -42,6 +44,8 @@ struct PetActionsCard: View {
                 .accessibilityIdentifier("petGesture-\(r.gesture)")
             }
             Button {
+                // as it is now: the keyboard may have been up over this page
+                spots = Self.stored()
                 guard let cleared = petSpotsCleared(spots: spots) else { return }
                 Shared.settings?.set(cleared, forKey: Self.spotsKey)
                 spots = cleared
@@ -53,6 +57,11 @@ struct PetActionsCard: View {
             .disabled(petSpotsCleared(spots: spots) == nil)
             .accessibilityIdentifier("petSpotsReset")
         } header: { Text("宠物") }
+        // dragged in another app's keyboard meanwhile
+        .changed(phase) { p in
+            guard p == .active, spots != Self.stored() else { return }
+            (spots, reset) = (Self.stored(), false)
+        }
         .onAppear {
             var source = ThemeSource.shown(systemDark: scheme == .dark, packs: ThemeDrawing.packs)
             #if DEBUG
