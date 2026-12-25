@@ -227,7 +227,7 @@ class SetupActivity : AppCompatActivity() {
         imsSkipped = false
         if (skipped || mode != Mode.GUIDE) return
         lifecycleScope.launch {
-            if (!model.write()) binding.viewpager.currentItem = pages.indexOf(IMS)
+            if (!model.write()) binding.viewpager.setCurrentItem(pages.indexOf(IMS), false)
         }
     }
 
