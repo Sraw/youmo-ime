@@ -15,8 +15,14 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.FileOutputStream
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,11 +35,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.FileOutputStream
-import java.io.IOException
 
 /** A file the user picked that cannot be read or written is told of, where thrown it would close the app. */
 @RunWith(RobolectricTestRunner::class)
@@ -200,5 +201,16 @@ class PickedFilesTest {
         assertEquals(0, out.size())
         ctx.exportTo(into) { it.write("whole".toByteArray()) }
         assertEquals("whole", out.toString())
+    }
+
+    // no space left halfway into one that was there: its file is no copy of anything now
+    @Test
+    fun anExportCutShortIntoAFileThatWasThereSaysItMayBeDamaged() = runBlocking {
+        val into = Uri.parse("content://docs/3")
+        shadowOf(ctx.contentResolver).registerOutputStream(into, object : ByteArrayOutputStream() {
+            override fun write(b: ByteArray, off: Int, len: Int) = throw IOException("no space")
+        })
+        val thrown = runCatching { ctx.exportTo(into) { it.write("whole".toByteArray()) } }.exceptionOrNull()
+        assertEquals(ctx.getString(R.string.export_left_damaged), thrown?.message)
     }
 }

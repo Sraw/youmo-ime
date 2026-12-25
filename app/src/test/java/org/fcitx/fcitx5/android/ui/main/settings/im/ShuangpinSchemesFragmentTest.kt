@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.im
 
+import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.net.Uri
 import android.widget.EditText
 import android.widget.ListView
@@ -34,6 +36,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class)
@@ -288,6 +291,21 @@ class ShuangpinSchemesFragmentTest {
         press(AlertDialog.BUTTON_POSITIVE)
         waitFor { api.calls.count { it.startsWith("setImOptions") } == told + 1 }
         assertEquals(row.stored, chosen)
+    }
+
+    @Test
+    fun oneDeletedWhileTheSaverWasOpenIsSaidGone() {
+        val row = imported(use = false)
+        page.menu(row)
+        pick(R.string.scheme_save_file)
+        // the guide the app starts on its first run may come first
+        var saver = shadowOf(st.activity).nextStartedActivityForResult
+        until("the saver", { saver?.intent }, step = { st.idle(); saver = shadowOf(st.activity).nextStartedActivityForResult }) {
+            saver?.intent?.action == Intent.ACTION_CREATE_DOCUMENT
+        }
+        RustSchemes.delete(ShuangpinNames.dir(st.activity), row.stored)
+        st.activity.activityResultRegistry.dispatchResult(saver!!.requestCode, Activity.RESULT_OK, Intent().setData(Uri.parse("content://saver/s")))
+        until("said", { ShadowToast.getTextOfLatestToast() }, step = st::idle) { ShadowToast.getTextOfLatestToast() == st.s(R.string.scheme_export_gone) }
     }
 
     private companion object {
