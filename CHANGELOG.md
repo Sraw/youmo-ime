@@ -87,6 +87,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 双拼编码行里移光标，光标停在声母和韵母之间：`shang` 是 `sh|ang`、`hao` 是 `h|ao`，以前落在 `sha|ng`、`ha|o`；点这一行、滑空格、按方向键都一样。微软双拼的 `o` 这类只占位、不显示字母的键，光标停在它后面时在音节前面。安卓、鸿蒙、iPhone 都有。
 - 开着幽默输入法的设置页、用过实体键盘后换到别的输入法再换回来，候选栏不再一直空着（编码照常显示，中英文都没有候选，要重启应用才好）。只有安卓有这个问题。
 - 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
+- **语音：模型还在加载时连说两句，第二句不再丢**。
+- **屏蔽的词带字母（A股）或是一整句，语音也不写了**。
+- **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
+- 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
+- 长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- 皮肤和内置主题同名时能导入了，名字后面加「（皮肤）」；同文等皮肤的回车键颜色和功能键一致。
+- 快速输入和 Unicode 输入不会再同时开着抢按键。
+- 安卓：输入法删光时留下拼音和英文，不再变成「不可用」。
+- 读屏：注音键盘的声调键读「一声」到「轻声」。
+- 长按候选菜单里的「自定义词组」改叫「自定义短语」，和设置里一样。
 
 ### Main changes
 
@@ -148,6 +158,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - In 双拼's code row the cursor stops between the initial and the final: `sh|ang`, `h|ao`, where it was `sha|ng`, `ha|o`; the same by a tap, a swipe on space or the arrow keys. After a key that only stands for no initial (微软's `o`), which shows no letter, it is before the syllable. On Android, HarmonyOS and iPhone.
 - With the app's settings open, typing on a hardware keyboard, then switching to another input method and back no longer leaves the candidate bar empty until the app restarts. Android only.
 - HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
+- **Voice: two sentences said while the model still loads are both typed.**
+- **A blocked word with letters (A股), or a whole sentence, is no longer typed by voice.**
+- **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
+- Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
+- A long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- A skin named as a built-in theme can be imported, with 「（皮肤）」 after its name; the return key of Trime and other skins has the function keys' colour.
+- Quick input and Unicode input are no longer open at once.
+- Android: deleting every input method leaves Pinyin and English.
+- Screen readers name the tone keys of the Zhuyin keyboard.
+- "自定义词组" in a candidate's long-press menu is now "自定义短语", as in Settings.
 
 ---
 

@@ -197,7 +197,7 @@
 ### QU-32 [P0] Unicode 打开时不列剪贴板
 - **前提**：B0；在「长文本」框里复制「公园」（剪贴板里最新的一条是它）。
 - **操作**：打开输入测试台 `types` 页，分别点普通框 `text`、密码框 `pw_text`、无痕框 `no_learning`，每个框里长按 **123** 打开 Unicode 输入，看栏上和候选区，再点 ⌫ 退出。
-- **预期**：三种框里（鸿蒙的密码框、无痕框见下）栏上都是「Unicode：(输入编码或者描述来搜索 Unicode 字符)」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
+- **预期**：三种框里（鸿蒙的密码框、无痕框见下）栏上都是「Unicode：打英文名（arrow）或编码（2192）找字符」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
 - **JVM**：Rust host 的 `search_opens_with_nothing_listed`、ffi 的 `unicode_input_opens_with_nothing_listed_then_finds_what_is_typed`、typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙）；剪贴板这条线（`RsModuleInputs.clipboard`、`set_clipboard`、`KotlinHost` 的剪贴板监听）已整条删掉，没有东西能把剪贴板交给 Unicode；设备上照跑。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `PanelsHarness.unicodeOpenListsNothingOfTheClipboard`（普通框）。密码框由系统的键盘管，不经过幽默；无痕的框鸿蒙不告诉输入法，和普通框一样。
 
@@ -235,3 +235,9 @@
 - **前提**：鸿蒙，B0；「下载」里有 `.mb`：`#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`。
 - **操作**：**快速输入 → 导入** 选它；键盘上打开快速输入，什么都不打看候选；回页上点「待补关键词 (1)」，点那一条补 `dz`；键盘上快速输入打 dz。
 - **预期**：目录条上面写着「有 1 条原来的关键词是中文，转不出英文关键词……」；三条都在，关键词 `#wz`、注释「百度」「新浪」，另一条写「（没有关键词）」、注释「地址」；什么都不打时键盘上也列出它；补上后「待补关键词」和上面那句没了，打 dz 第一个是「北京市海淀区」。
+
+### QU-58 [P1] [共用] 快速输入和 Unicode 输入不会同时开着
+- **前提**：B0；**长按数字键** 设为 Unicode 输入。
+- **操作**：点工具栏的快速输入，不打字，再长按 123 打开 Unicode 输入，打 degree，点「°」；反过来先开 Unicode 输入，再点快速输入，打 dz 选「北京市海淀区」。
+- **预期**：后开的一个接管，前一个关掉：打的字、候选和栏上写的是同一个；上屏后回到普通打字，没有另一个还开着。
+- **JVM**：`cargo test`：`host/tests/host_core.rs` 的 `quick_input_and_unicode_end_each_other`。

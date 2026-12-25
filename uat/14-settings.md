@@ -158,9 +158,9 @@
 ### ST-101 [P1] 主题：导入别的输入法的皮肤（百度 .bds），坏的皮肤说清原因
 - **前提**：B0-设置，**外观 → 大小与样式** 里 **跟随系统深色模式** 关掉；"下载"里有脚本现做的百度皮肤 `uat-skin.bds`（不放第三方皮肤：面板是蓝色，字母键是橙色的图，名字「UAT 皮肤」，作者 `uat`）和一个坏的 `uat-bad.ssf`（开头是搜狗加密皮肤的 `Skin` 头，后面是乱码）。
 - **操作**：**主题 → 新增主题** 选 `uat-skin.bds`，看确认框，点 **导入**；在主题列表里点它，回测试页看键盘，按住空格和一个字母看键；**大小与样式** 的 **键盘高度** 选 **紧凑** 再看，再改回 **标准**。**新增主题** 选脚本用同样的文件另打的 `uat-skin-mac.zip`（像 macOS 访达压缩一个文件夹那样：文件都在一个顶层文件夹里，带 `__MACOSX/` 和 `._` 开头的项），看到确认框后按返回。再 **新增主题** 选 `uat-bad.ssf`。
-- **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。
+- **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。（仅 JVM）皮肤和内置主题同名（「奶油」）：名字自动变成「奶油（皮肤）」再导入，再导入一次替换自己；`.theme` 文件照旧提示重名、不导入。
 - 另：环境变量 `UAT_SKINS=<目录>` 指向一批真皮肤（`.bds`、`.bdi`、`.ssf`、同文的 `.yaml`、FlorisBoard 的 `.flex`、装着它们的 `.zip`，不进仓库）时，每个都导入一次：收下的选用后截 26 键、九键、符号面板三张图，再删掉；拒绝的截下提示。图要人看，脚本只查导入成没成。
-- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。
+- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。同名的皮肤：`ThemeSkinImportTest.aSkinNamedAsABuiltInThemeIsToldApart`、`themes/tests/import.rs` 的 `a_skin_of_a_built_ins_name_is_told_apart_and_a_theme_of_it_refused`。
 - **iOS**：`youmo-themes` 的 `tests/import.rs`（同一份 Rust 转换，同文的转成主题，坏的、不支持的说清原因）、`ThemesTests.testTheSkinCodec`。
 
 ### ST-35 [P1] App 里不做主题：新增主题导入或去网页制作，长按看信息、导出或删除
@@ -339,8 +339,8 @@
 ### ST-22 [P1] 按键字符：添加、恢复默认
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 a 键，**添加字符** `α β ⒜`；回测试页长按 a 看；再回来点 a 键，点长按菜单里的 β 看；最后点 **恢复此键默认**。（β 的 **左移**、**删除** 是 ST-70，手工跑。）（仅 JVM）拼音键盘改成「14 键」，对 q 添加 `⒜`，回测试页长按 QW 选 ⒜；双拼键盘改成「九键」，**按键字符和快捷键 → 九键** 页对 2 添加 `⒉`，长按 2 选 ⒉。（仅 JVM）再点 q 键，在添加框里单独输入一个键盘内部码（如 U+F8C1）点确定：设备上手工输不进私用区字符，这一步只由 JVM 测试做。
-- **预期**：长按 a 时弹出里有 α、β 和 ⒜（⒜ 这类带圈、带括号的字母数字是普通文字，可以设）；点 β 后它有一圈主题主色的轮廓，和首位那一项的颜色不同。恢复默认后没有了。14 键上的 ⒜、九键双拼上的 ⒉ 作为文字上屏，拼音行是空的（不当成按键码读）。单独一个内部码：输入框下提示「U+F8C1 是键盘内部用的按键码，不能设成按键字符。」，确定不起作用、对话框不关，什么也没存。
-- **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。
+- **预期**：长按 a 时弹出里有 α、β 和 ⒜（⒜ 这类带圈、带括号的字母数字是普通文字，可以设）；点 β 后它有一圈主题主色的轮廓，和首位那一项的颜色不同。恢复默认后没有了。14 键上的 ⒜、九键双拼上的 ⒉ 作为文字上屏，拼音行是空的（不当成按键码读）。单独一个内部码：输入框下提示「U+F8C1 是键盘内部用的按键码，不能设成按键字符。」，确定不起作用、对话框不关，什么也没存。（仅 JVM）一次加的里面有超过 16 个字符的（`zhangsan1990@gmail.com`）：不加，提示每项最多 16 个字；勾上「使用变量」的不受这条限制。
+- **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。超过 16 个字符：`board/tests/key_lists.rs` 的 `an_item_too_long_is_said_and_not_added`、`PopupOverridesFragmentTest`。
 
 ### ST-70 [P1] 按键字符：选中的一项左移、删除
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -772,8 +772,8 @@
 ### ST-97 [P1] 按键字符和快捷键：给一个键的上滑、下滑各设一样，撤销
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**，选 **全键盘**。
 - **操作**：点 q 键，对话框里展开 **上滑** 卡片选「空」，展开 **下滑** 卡片选「文字」填 `你好世界`，确定；回测试页看 q 键，在 q 上向下滑，再向上滑；回设置页点标题栏的 **↶**（撤销）。再点 **功能键** 卡片，点 **回车**（没有长按可改的键：对话框打开时展开上滑，自己让上滑的文字框得到焦点），上滑选命令「全选」，确定；再点开回车的对话框，什么都不动直接点 **确定**；回测试页打几个字，在回车上向上滑。再点 q，**下滑** 选「文字」、在文字框里打几个字（键盘弹出来），改选「空」，再按几个键，取消。（设备脚本填 `okay`、看「ok…」：adb 打不了中文。回车这一步手动：脚本不点命令列表，q 有长按可改，复现不了文字框自己得到焦点。）
-- **预期**：q 的键角没有小字，左上画着这段文字（放得下整段画出，放不下先压窄、再画前两个字加「…」）；下滑时气泡里是整段「你好世界」，松手打出「你好世界」；上滑当作点了 q。撤销后 q 回到默认（右上 `1`，下滑没有快捷键）。不动直接确定后回车的上滑还是「全选」（上滑全选了打的字，不变成空文字）。文字框打过字后改选「空」：文字框藏起来，键盘跟着收下，再按的键不会打进藏起来的文字框、也不会又选回「文字」（这一步脚本不跑，JVM 上断言，设备上手工看）。
-- **JVM**：`TextVariableHelpTest.anotherWayPickedPutsTheTextsKeyboardAway`（打过字后改选别的：键盘收下、文字框不再有焦点）、`PopupOverridesFragmentTest$Dialog.aLettersSlotsAreSetInItsDialog`（对话框上滑、下滑两张卡片各四个选项，设好后两槽是空和文字，撤销回到默认）、`aFocusedTextFieldKeepsTheChosenCommandUntilTypedIn`（对话框自己让文字框得到焦点，不动直接确定不改掉存着的命令）、`SwipeSlotsUatTest.aTextSlotShowsTwoCharactersAndTypesAll`（键上两字加…，滑出全部）；设备上跑。
+- **预期**：q 的键角没有小字，左上画着这段文字（放得下整段画出，放不下先压窄、再画前两个字加「…」）；下滑时气泡里是整段「你好世界」，松手打出「你好世界」；上滑当作点了 q。撤销后 q 回到默认（右上 `1`，下滑没有快捷键）。不动直接确定后回车的上滑还是「全选」（上滑全选了打的字，不变成空文字）。文字框打过字后改选「空」：文字框藏起来，键盘跟着收下，再按的键不会打进藏起来的文字框、也不会又选回「文字」（这一步脚本不跑，JVM 上断言，设备上手工看）。（仅 JVM）存着的是更新版本的应用写的上下左右滑：页面写明这里不能改，怎么点都一个字不变。
+- **JVM**：`TextVariableHelpTest.anotherWayPickedPutsTheTextsKeyboardAway`（打过字后改选别的：键盘收下、文字框不再有焦点）、`PopupOverridesFragmentTest$Dialog.aLettersSlotsAreSetInItsDialog`（对话框上滑、下滑两张卡片各四个选项，设好后两槽是空和文字，撤销回到默认）、`aFocusedTextFieldKeepsTheChosenCommandUntilTypedIn`（对话框自己让文字框得到焦点，不动直接确定不改掉存着的命令）、`SwipeSlotsUatTest.aTextSlotShowsTwoCharactersAndTypesAll`（键上两字加…，滑出全部）；设备上跑。更新版本写的：`swipe_editor_tests.rs` 的 `a_newer_versions_swipes_are_never_written`、`PopupOverridesFragmentTest.aNewerVersionsSwipesAreNeverWritten`。
 
 ### ST-98 [P1] 按键字符和快捷键：预设、翻转上下滑
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -2469,3 +2469,9 @@
 - **操作**：点 5；点 K；按住 K 拖到 l 上松手；按住 K 拖到 `#` 上松手；开着旁白再点开，逐个听，用操作里的 **左移**、**下移**、**设为首选**。字号调到最大、换深色再看一遍。
 - **预期**：和 ST-542 到 ST-544、ST-538 一样；拖着的时候表单不跟着滚。
 - **iOS**：`ffi-ios` 的 `swipe_door::tests::a_long_press_is_edited_where_it_pops_up` 断言排法和换位；看得见的部分和旁白在真机上看。
+
+### ST-652 [P2] [共用] 从没改过按键时，打开一个键什么都不改点确定，不提示已修改
+- **前提**：iPhone 或鸿蒙，刚装好，没改过按键。
+- **操作**：**按键字符和快捷键** 里点一个键，不改，点 **确定**；再点正在用的那个预设。
+- **预期**：都不出「已修改」，**撤销** 是灰的。改了上滑再确定才提示。
+- **JVM**：`cargo test`：`swipe_editor_tests.rs` 的 `ok_with_nothing_changed_is_no_change_before_anything_was_stored`。

@@ -302,7 +302,7 @@ drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent 
 drawn cells, its view's `onTouchEvent` declining a down where the pet has no action set, while the keys take handwriting
 (`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
 nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
-tap is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
+tap goes on waiting while a second finger that came down in time is still down (its lift says it was a double tap); it is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
 as custom actions wherever it takes touches, the moves only standing above, set again as `petActions`, its place (above,
 sunk, the bar's end), its fade, the keyboard shown or the keys' writing (`KeyboardWindow.writesChanged`) change; the node is
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
@@ -366,7 +366,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`); an item past its length is not added and the page says so (`PopupEditor::add`, `too_long_in`), and a literal first is cut as its item was, 0.8.0's stored whole beside a cut item with it (`KeyLists.cleaned` on both sides, held to `board/tests/data/long_press_firsts.tsv`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's
@@ -416,6 +416,7 @@ its place the down point. That far with no swipe step to type instead (or both w
 with a step reached after (`pressAgain`, `KeySwipes.bubble`), and kept while another finger is down on the key. A
 function key (and a key of no name) slid off, or pressed on its cell and lifted off it, is taken back. Function
 keys (space, backspace …) reach their own up and down slots, nothing there leaving them as they were;
+the way slid, the axis and the steps are each finger's own (`Finger` in `recognizer.rs`: two thumbs on one wide key are two taps, with the swipes across on too);
 space and backspace lock a touch to one axis (`KeyGestureRecognizer.axisLock`); in a multi-line field the
 space slid sideways then moves a line a vertical step (`KeyGestureRecognizer.crossStepY`, `SpaceCursor`,
 060-space-2d): not while composing, and no Up at the field's very start nor Down at its end, so focus never
@@ -960,7 +961,8 @@ faded (`HandwritingMode.faded`, 35%, no grid, no pad). `KeyInk` (`input/keyboard
 holds the pad (`InkPad`, ime-core, which also says when the pause is next tried: `wakeAt`/`tick`, a `MainWake` running it) and the ink drawn over the keys after them in `dispatchDraw` (`HandwritingMode.inkColor`,
 3.5 dp; faded over 150 ms as a piece ends). The recognizer is the shared one (`HandwritingRecognition.shared`), made
 and warmed up as the toggle turns on, never for English. Keys go through `InkKeys` (in order behind the reads,
-backspace a stroke first, a key for the engine wiping the piece) while written on. Readings go out through
+backspace a stroke first, a key for the engine wiping the piece) while written on. A waiting read is dropped for a
+newer one of its piece only where no key is held between them: the key commits what was drawn before it. Readings go out through
 `KeyboardWindow` as `HostApi.offerInk`; pieces the engine ended come back through `EngineState.handwritingEnded`.
 `restartInk` drops the pad at each new input but the same field's restart: the ink stays. Its focus out would put in
 what the engine read of the piece being written and end its number, so as the service starts the restart
@@ -2271,7 +2273,8 @@ first unlock (none listed). Then `ThemePrefs.migrateThemeRefs` moves a slot (`no
 (`ThemeFilesManager.mayHoldThemes`, the directory read once: its json there unread, or the directory not
 read; such a slot is read as the built-in theme meanwhile); a name of no theme stays (the default). No
 mark: no old name is written any more and an import of one (or of a reference) is refused
-(`exception_theme_name_clash`), so it runs at every start and a backup of an older version, or the
+(`exception_theme_name_clash`; a skin of another input method's, whose name the user cannot reach, gets 「（皮肤）」 after its
+name: `SkinConversion.toldApart`, `told_apart`), so it runs at every start and a backup of an older version, or the
 device-encrypted copy an older version wrote, is moved as it is read; `syncToDeviceEncryptedStorage`
 copies the references as they are now. Before the first unlock nothing is moved, so a user's theme name
 there that is a reference now (`monokai`, in a copy synced before the theme was moved) reads as the
@@ -2653,7 +2656,11 @@ resets it and ends the engine's window.
   n-best) decodes as the audio comes; no VAD cuts the segments (silero only says whether a segment was speech, **Quiet** below). Its endpoint rules (2.4 s of silence before
   anything, 1.2 s after something (set in `VoiceEngine.config()`; the Kotlin API's default is 1.4 s), 20 s at most) close a segment: the run (`youmo-voice`'s `choice`) picks its text among the
   n-best (`VoiceChoice`, the pinyin engine's model), and the stream is reset. The user's blocked words are in the
-  search graph (`createStream(hotwords, blocked)`), not searched again. A hotword begun but not finished where a
+  search graph (`createStream(hotwords, blocked)`), not searched again; those it cannot spell (with letters, past 12
+  characters, past the 3000th) are looked for in the text as written (`Words.blockedWords`, `VoiceWords::blocked_words`: two
+  characters or more) and, where every hypothesis has one, taken out (`choice::choose`). What piled up while the models
+  loaded is fed 4 windows at a time, an empty `RunVad` between, so that each endpoint is seen before the next sentence
+  goes in (`run.rs`, `FED_AT_ONCE`). A hotword begun but not finished where a
   segment ends adds nothing to its n-best's scores (0.6.1; `lib/sherpa-onnx/README.md`, "Unfinished hotwords"). After the microphone closes, 2.42 s of
   zeros pad the tail (`TAIL_PADDING`: a chunk and half a second, else the last words wait for a chunk that
   never comes; changing it must raise `voice.minVersion`, as the pack's tuning is measured with it; 2.92 s before 2026-11-11, the same CER and last characters on 1448 clips, a second chunk decoded
