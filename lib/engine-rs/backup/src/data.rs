@@ -511,6 +511,25 @@ mod tests {
         );
     }
 
+    // @Uat("PR-148")
+    #[test]
+    fn a_backup_carries_the_two_ways_into_the_aux_code() {
+        let ways = ["AuxCodeButton", "AuxCodeDirect"];
+        let on = r#"{"v":1,"values":{"AuxCode":"Ziranma","AuxCodeButton":false,"AuxCodeDirect":true}}"#;
+        for platform in ["android", IOS, OHOS] {
+            let (values, left) = take(on, platform).unwrap();
+            assert!(left.is_empty(), "{platform}: {left:?}");
+            assert!(values.contains(r#""AuxCodeButton":false,"AuxCodeDirect":true"#), "{values}");
+            let (values, left) = take(r#"{"v":1,"values":{"AuxCode":"Ziranma"}}"#, platform).unwrap();
+            assert!(left.is_empty() && !ways.iter().any(|k| values.contains(k)), "{platform}: {values}");
+        }
+        // 0.8.0's own table lacks them
+        let was: Vec<SettingDef> = schema().iter().filter(|d| !ways.contains(&d.key)).cloned().collect();
+        let (values, left) = read_settings(on.as_bytes(), &was, "android", false, &|_, _| None).unwrap();
+        assert_eq!(values.into_iter().collect::<Vec<_>>(), [("AuxCode", Value::Text("Ziranma".into()))]);
+        assert_eq!(left, ways.map(|k| (SkipReason::UnknownSetting, k.to_owned())));
+    }
+
     // the phone moves the old firsts by it, restored before the learning (Learner::old_order)
     // @Uat("TBL-103")
     #[test]

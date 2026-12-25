@@ -62,6 +62,7 @@ fn hint(s: &Snapshot, text: &str) -> String {
     strings(&s.hints).get(at).cloned().unwrap_or_default()
 }
 
+// @Uat("SP-131")
 #[test]
 fn a_letter_after_the_syllables_is_the_last_characters_code() {
     let mut s = on();
@@ -73,6 +74,7 @@ fn a_letter_after_the_syllables_is_the_last_characters_code() {
     assert!(s.act(Action::Reset).preedit.is_empty(), "the code is used up");
 }
 
+// @Uat("SP-131")
 #[test]
 fn the_characters_shown_stay_and_another_waits_in_second_place() {
     // d is 频's, and 的's first key as likely
@@ -82,6 +84,7 @@ fn the_characters_shown_stay_and_another_waits_in_second_place() {
     assert!(!row(&page).contains('·'), "{}", row(&page));
 }
 
+// @Uat("SP-132")
 #[test]
 fn two_letters_are_the_code_where_they_read_no_worse_as_pinyin() {
     let page = on().keys("ulpbkk");
@@ -92,6 +95,7 @@ fn two_letters_are_the_code_where_they_read_no_worse_as_pinyin() {
     assert_eq!(shown(&page)[0], "双拼法");
 }
 
+// @Uat("SP-131")
 #[test]
 fn a_code_no_character_has_changes_nothing() {
     for keys in ["ulpbq", "ulpbqq", "ul", "ulp", "ulpb"] {
@@ -100,6 +104,7 @@ fn a_code_no_character_has_changes_nothing() {
     }
 }
 
+// @Uat("SP-132")
 #[test]
 fn backspace_takes_the_last_key_and_the_next_syllable_goes_on() {
     let mut s = on();
@@ -121,6 +126,7 @@ fn enter_puts_in_what_it_does_without() {
     assert_eq!(of(true), of(false));
 }
 
+// @Uat("SP-132")
 #[test]
 fn the_cursor_in_the_row_reads_the_keys_as_pinyin() {
     let mut s = on();
@@ -132,12 +138,14 @@ fn the_cursor_in_the_row_reads_the_keys_as_pinyin() {
     assert!(!row(&page).contains('·'), "{}", row(&page));
 }
 
+// @Uat("SP-132")
 #[test]
 fn the_separator_ends_the_code() {
     assert!(!row(&on().keys("ulpb'f")).contains('·'));
     assert_eq!(row(&on().keys("ul'pbf")), "shuang'pin ·f");
 }
 
+// @Uat("SP-132")
 #[test]
 fn a_piece_picked_leaves_the_rest_with_its_code() {
     let mut s = on();
@@ -147,6 +155,7 @@ fn a_piece_picked_leaves_the_rest_with_its_code() {
     assert_eq!(lossy(&s.take("拼").commit), "霜拼");
 }
 
+// @Uat("SP-131")
 #[test]
 fn what_is_learned_is_the_pinyins_without_the_code() {
     let l = learner();

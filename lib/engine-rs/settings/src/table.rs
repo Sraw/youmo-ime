@@ -265,6 +265,11 @@ fn conditioned() -> Vec<SettingDef> {
             "shared_section_pinyin",
         ),
         shown(
+            def("AuxCodeButton", Store::Engine, Kind::Bool, Value::Bool(true), SHARED, "shared_section_pinyin"),
+            Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
+            "",
+        ),
+        shown(
             def(
                 "AuxCodeMode",
                 Store::Engine,
@@ -273,6 +278,11 @@ fn conditioned() -> Vec<SettingDef> {
                 SHARED,
                 "shared_section_pinyin",
             ),
+            Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
+            "",
+        ),
+        shown(
+            def("AuxCodeDirect", Store::Engine, Kind::Bool, Value::Bool(false), SHARED, "shared_section_pinyin"),
             Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
             "",
         ),

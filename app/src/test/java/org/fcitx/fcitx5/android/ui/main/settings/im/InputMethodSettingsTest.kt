@@ -105,7 +105,7 @@ class InputMethodSettingsTest {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, EngineSettings.TONE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.ENTER_SENDS, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.SYMBOLS, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            InputMethodSettings.CORRECTIONS, EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_MODE, AUX_CODE_IMPORT,
+            InputMethodSettings.CORRECTIONS, EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_BUTTON, EngineSettings.AUX_MODE, EngineSettings.AUX_DIRECT, AUX_CODE_IMPORT,
             EngineSettings.FUZZY, EngineSettings.FUZZY_EVEN,
         )
         assertEquals(shared, sharedKeys())
@@ -164,6 +164,9 @@ class InputMethodSettingsTest {
         val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
         assertEquals(zhuyin, notFor(EngineSettings.AUX_CODE))
         assertEquals(zhuyin, notFor(EngineSettings.AUX_MODE))
+        assertEquals(zhuyin, notFor(EngineSettings.AUX_BUTTON))
+        // its summary says the one keyboard it is for
+        assertEquals(emptyList<String>(), notFor(EngineSettings.AUX_DIRECT))
         // u and v are both on 8: only that pair is no use to the nine keys
         val (corrections, fuzzy) = rows.filterIsInstance<Flags>()
         assertEquals(emptyMap<String, List<String>>(), corrections.notFor)

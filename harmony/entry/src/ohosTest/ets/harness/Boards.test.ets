@@ -13,7 +13,7 @@ import { afterCase, harnessCase, present } from './Strict';
 import { keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { AUX_CODE, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
+import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
@@ -273,6 +273,15 @@ export default function boardsHarnessTest() {
       const said = `${Typing.shown.candidates[0]}:${h.preedit()}`;
       h.close();
       expect(said).assertEqual('镇定:zhen ding ·jb');
+    }));
+    // @Uat("ST-681")
+    it('anAuxCodeTypedStraightOn', 0, async () => harnessCase('BoardsHarness/anAuxCodeTypedStraightOn', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN])],
+        [storedAs(SHUANGPIN_SCHEME), 'Xiaohe'], [storedAs(AUX_CODE), 'Hexing'], [storedAs(AUX_BUTTON), 'False'], [storedAs(AUX_DIRECT), 'True']));
+      taps(h, ['u', 'l', 'p', 'b', 'f']);
+      const said = `${Typing.shown.candidates[0]}:${h.preedit()}:${Typing.shown.auxCodeOffered}`;
+      h.close();
+      expect(said).assertEqual('双拼:shuang pin ·f:false');
     }));
     // @Uat("SP-108")
     it('luan17sSyllablesBesideTheCode', 0, async () => harnessCase('BoardsHarness/luan17sSyllablesBesideTheCode', async () => {

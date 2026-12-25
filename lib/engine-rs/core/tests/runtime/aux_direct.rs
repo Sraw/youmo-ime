@@ -29,6 +29,7 @@ fn world(button: bool, direct: bool) -> World {
 
 const TILDE: i32 = b'`' as i32;
 
+// @Uat("SP-133", "HK-70")
 #[test]
 fn each_way_into_the_code_is_switched_for_itself() {
     for (button, direct) in [(true, true), (true, false), (false, true), (false, false)] {
@@ -44,6 +45,7 @@ fn each_way_into_the_code_is_switched_for_itself() {
     }
 }
 
+// @Uat("SP-133")
 #[test]
 fn while_the_form_key_is_lit_the_code_is_typed_there() {
     world(true, true).run(|e| {
@@ -53,6 +55,7 @@ fn while_the_form_key_is_lit_the_code_is_typed_there() {
     });
 }
 
+// @Uat("SP-133")
 #[test]
 fn without_a_table_or_on_other_keyboards_the_keys_are_pinyin() {
     let off = |w: &mut World| w.settings.aux_code = AuxScheme::Off;

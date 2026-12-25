@@ -547,6 +547,17 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit, "zhen ding ·jb")
     }
 
+    /// 双拼直接接着打 with 形 taken off the bar.
+    // @Uat("ST-681")
+    func testAuxCodeTypedStraightOn() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Xiaohe,AuxCode=Hexing,AuxCodeButton=False,AuxCodeDirect=True",
+                   key: "key-lang")
+        type("ulpbf")
+        waitFirst("双拼")
+        XCTAssertEqual(preedit, "shuang pin ·f")
+        XCTAssertFalse(app.buttons["aux-code"].exists)
+    }
+
     /// 乱序17's syllables beside the code, each wide enough for a finger and the row as tall: one tapped is taken, ⌫
     /// gives it back; the nine keys' stay in their column.
     // @Uat("SP-108")

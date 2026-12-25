@@ -808,6 +808,32 @@ short pieces a line, not every piece of it.
   characters of `NAMED_PARTS` it has start with their part's initial: 91% and up for 自然码, 鹤形 and 墨奇, 11% and
   less for 五笔 86 and 仓颉; a table with fewer than ten of them, `FEWEST_TOLD`, is let through rather than refused for
   a wrong reason); the doors' `on_luan17` tells the settings pages, which say why not to one whose 双拼 is 乱序17.
+- **双拼直接接着打.** `session/direct_aux.rs`, on 双拼's 26 keys but 乱序17's (`im::reads_aux_direct`; the user's own schemes
+  too), while 形 is not lit. The keys are read twice: all as pinyin, and those before the code as pinyin whose last
+  character has the code. The keys after the last `'` and what is picked decide: odd, from three, the last key is the code;
+  even, from four, the last two (`code_at`). The code is a second reading, never typed text: ⌫, Enter and the cursor act
+  on keys alone, and with the cursor inside the row or a syllable held as shown over the code's keys (a tap's pick) there is only the pinyin.
+  - *Which is first* (`leads`): by the decoder's log10 score, one letter where its text is what the plain first starts
+    with or it scores ten times better, two where it scores no worse. A plain first that is no plain decoding (used or pinned under
+    these keys, a phrase, a Latin word) stays first. One letter is as likely the next syllable's first key: always first, 58% of keys
+    would change a character already shown, against 21% without and 23.5% so.
+  - *How many* (`merged`): `LEADING` 2 where it leads, `SECOND` 1 behind the plain first. A word typed one key short is
+    the same keys: with three, it was in the first three 63% of the time, with these 75%, without the setting 80%.
+    Its first place is 60% against 64%.
+  - *What is recorded* is the pinyin's: a pick drops the code's keys, reads the rest again and picks there
+    (`pick_direct`), and the menu's acts ask `decoded_for` which keys the candidate was read off. Coarse words and
+    those put back (往后排) are not put up front by a code.
+  - *The decoder* is its own (`DecoderParts::last_fits`: which characters a word over the last key may end in), with its
+    own state, reranker and `HabitOrder`, made only while the setting is on, so off it costs nothing. The code is no
+    part of the graph, so arcs onto the last key are made anew at every decode and the rest are kept.
+  - The filter tells the session whether 形 is lit (`Session::aux_by_key`) and gives the codes over its candidates
+    where the filter has none (`codes_over`).
+  Measured by `youmo-eval aux-direct` (one who types no codes, one who does, slips by `--touch`), which fails past 3.5
+  points more keys changing what is shown or 1 point fewer sentences right: run it after a change to the scores, the
+  decoder or the penalties. Slips lose next to nothing by it (55.5% of sentences right with a key tapped beside, 55.2% with it on).
+  A key takes about twice the time (medium, odd keys, on the Mac: 0.7 to 1.3 ms; with every correction on 1.1 to 2.5), and the second
+  state some 4 MB at 中档, 7 MB at 高档. Rust alone: the platforms have the row in their settings and nothing else.
+- **候选栏显示「形」** (`AuxCodeButton`) off, `factory` gives the filter no table: nothing is offered and `` ` `` is the mark it is.
 - **Tones without a reading typed.** A session that knows its candidate's reading gives it (`Session::typed_reading`: pinyin's,
   a table's lookup, 五笔拼音's entry spelt in pinyin); any other candidate (a table's, 笔画's, one 笔画查字 or 拆字 found, a phrase) goes by each character's readings
   as the bar lists them (`CandidateReadings::tones_of`, `with_char_tones`): any of them fits, one with a neutral

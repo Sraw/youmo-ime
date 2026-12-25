@@ -167,7 +167,11 @@ mod tests {
         assert_eq!((&rows["AuxCode"].value, rows["AuxCodeMode"].shown), (&text("Off"), false));
         assert!(engine_options(chosen("Moran")).is_empty());
         assert!(crate::restore_door::backup_settings(chosen("Moran")).contains("Moran"), "kept for the next backup");
-        assert!(setting_rows(chosen("Hexing"), vec![])["AuxCodeMode"].shown);
+        assert!(!rows["AuxCodeButton"].shown && !rows["AuxCodeDirect"].shown);
+        let rows = setting_rows(chosen("Hexing"), vec![]);
+        assert!(["AuxCodeButton", "AuxCodeMode", "AuxCodeDirect"].iter().all(|k| rows[*k].shown));
+        let bool = |on| SettingValue::Bool { on };
+        assert_eq!((&rows["AuxCodeButton"].value, &rows["AuxCodeDirect"].value), (&bool(true), &bool(false)));
         assert_eq!(engine_options(chosen("Hexing")).len(), 1);
     }
 

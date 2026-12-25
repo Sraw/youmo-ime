@@ -2408,6 +2408,29 @@ fn filter(t: &mut Typist, act: FilterAct) -> Reply {
     t.key(Key::Filter(act), true).unwrap()
 }
 
+// @Uat("SP-133")
+#[test]
+fn shuangpins_last_keys_are_the_code_without_the_form_key_where_the_setting_says() {
+    let (p, lone) = aux_pack("aux-direct");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    for (button, direct) in [("True", "True"), ("True", "False"), ("False", "True"), ("False", "False")] {
+        t.reset().unwrap();
+        let set = [
+            ("ShuangpinProfile", "Ziranma"),
+            ("AuxCode", "Ziranma"),
+            ("AuxCodeButton", button),
+            ("AuxCodeDirect", direct),
+        ];
+        t.set_options("HIGH", &options(&set)).unwrap();
+        // hk is 自然码's hao, ab the second of its lone characters
+        let r = typed(&mut t, "hkab");
+        assert_eq!(r.aux_code_offered, button == "True", "{set:?}: {r:?}");
+        let first = (r.candidates[0].as_str(), r.preedit.as_str());
+        assert_eq!(first == (lone[1].as_str(), "hao ·ab"), direct == "True", "{set:?}: {r:?}");
+    }
+}
+
 // 辅助码 on pinyin: 形 offered while typing, letters typed into the code keep the first characters whose code fits,
 // backspace takes a letter then the code, space picks the filtered first
 // @Uat("PY-340")

@@ -464,6 +464,8 @@ pub struct RsSettings {
     /// 辅助码: `Off`, `Ziranma` or `Imported`.
     pub aux_code: String,
     pub aux_mode: String,
+    pub aux_button: bool,
+    pub aux_direct: bool,
     pub tone_mode: String,
 }
 
@@ -520,8 +522,8 @@ impl From<&RsSettings> for EngineSettings {
             symbols: s.symbols,
             aux_code: AuxScheme::of(&s.aux_code),
             aux_mode: StrokeMode::of(&s.aux_mode, StrokeMode::Head),
-            aux_button: true,
-            aux_direct: false,
+            aux_button: s.aux_button,
+            aux_direct: s.aux_direct,
             tone_mode: StrokeMode::of(&s.tone_mode, StrokeMode::PerChar),
             stand_in: false,
         }
@@ -580,6 +582,8 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
         aux_mode: s.aux_mode.key().into(),
+        aux_button: s.aux_button,
+        aux_direct: s.aux_direct,
         tone_mode: s.tone_mode.key().into(),
     }
 }

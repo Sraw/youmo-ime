@@ -255,12 +255,14 @@ pub const ROWS: &[Row] = &[
             ("Imported", "aux_code_imported"),
         ],
     ),
+    row("AuxCodeButton", "aux_button", "aux_button_summary", &[]),
     row(
         "AuxCodeMode",
         "aux_mode",
         "aux_mode_summary",
         &[("Head", "filter_way_head"), ("PerChar", "filter_way_per_char"), ("Any", "filter_way_any")],
     ),
+    row("AuxCodeDirect", "aux_direct", "aux_direct_summary", &[]),
     row("aux_code_import", "aux_code_import", "aux_code_import_none", &[]),
     row(
         "Fuzzy",
@@ -655,6 +657,7 @@ pub const KEYWORDS: &[(&[&str], &str)] = &[
     (&["value:key_drawing=Glide"], "kw_glide"),
     (&["page:RareChars"], "kw_rare_chars"),
     (&["pref:Fuzzy"], "kw_fuzzy"),
+    (&["pref:AuxCodeDirect"], "kw_aux_direct"),
     (&["pref:FuzzyEven"], "kw_fuzzy_even"),
     (&["pref:haptic_on_keypress"], "kw_haptic"),
     (&["pref:sound_on_keypress"], "kw_key_sound"),

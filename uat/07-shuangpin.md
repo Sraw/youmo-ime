@@ -752,3 +752,21 @@
 - **操作**：小鹤打 `uhuh`（shang shang），在空格上一格一格往左滑（或按 ←）到开头，看每一格光标在哪；退到第二个音节中间，按退格，再按 `v`；点编码行里 `sh`、`ang` 的各个字母之间。换自然码、微软、首道、乱序17，18 键、14 键、九键和自己分组的键盘各打几个；零声母的 an、ang、e、er、ou 也打；开着「编码行显示双拼按键」再看一次。
 - **预期**：每一格停在一个键后面：`shang sh|ang`、`shang| shang`、`sh|ang shang`、开头。退格删的是第二个 `u`，按 `v` 后是 `shang zh|ang`。点在声母或韵母的字母中间，光标到近的那一头。第一个键就是元音的（小鹤 `ah`）停在 `a|ng`；第一个键只占位的（微软 `oh`、首道 `ue`）不显示字母，停在音节前面（`ni |ang`），这个音节在最前面时少停一格。`aa` 这类只显示一个字母的中间不停。显示双拼按键时停在两个键之间（`u|h`）。
 - **JVM**：Rust `after_the_first_key_the_cursor_is_after_the_initial_whatever_two_keys_type`、`a_step_stops_after_each_key_where_the_pinyin_has_a_place_of_its_own_for_it`、`a_tap_goes_between_the_keys_or_to_the_nearer_end_of_what_one_key_shows`、`keys_and_backspaces_at_the_cursor_change_the_key_it_is_after`、`every_syllable_of_every_scheme_on_every_keyboard_has_its_first_key_after_its_initial`；设备上不跑。
+
+### SP-131 [P1] [共用] 双拼直接接着打：打完拼音再打一个字母，是最后一个字的辅助码
+- **前提**：无（引擎级）。小鹤双拼，**双拼直接接着打** 开着；词库和码表用测试自带的（双 yy、霜 yx、拼 fk、频 dy、品 kk、法 dt）。
+- **操作**：打 `ulpb`，再打 `f`，看候选和编码行；选「双拼」。重打 `ulpbd`（「频」的码是 d 开头，「的」也是 d）。重打 `ulpbq`。
+- **预期**：打 `f` 后「双拼」第一，编码行 `shuang pin ·f`，它上方写着码；选了以后什么都不剩，学到的编码是 `ulpb`。`ulpbd` 第一个还是平常的，「双频」第二，编码行没有 `·`。`ulpbq` 哪个字都对不上，和没开这个设置时一样。
+- **JVM**：Rust `a_letter_after_the_syllables_is_the_last_characters_code`、`the_characters_shown_stay_and_another_waits_in_second_place`、`a_code_no_character_has_changes_nothing`、`what_is_learned_is_the_pinyins_without_the_code`。
+
+### SP-132 [P1] [共用] 双拼直接接着打：打两个字母，⌫ 一个个删，接着打下一个字恢复原样
+- **前提**：同 SP-131。
+- **操作**：打 `ulpbkk`；重打 `ulpbf`，按 ⌫，再打 `f`、`a`，再按 ⌫。重打 `ulpb'f`、`ul'pbf`。打 `ulpbf`，按 ← 一下，再按 →；选「霜」。
+- **预期**：`ulpbkk` 第一个的末字是「品」，编码行 `shuang pin ·kk`。⌫ 后是 `shuang pin`；打 `fa` 后「双拼法」第一，编码行 `shuang pin fa`；再 ⌫ 回到 `shuang pin ·f`。分词键后面只有一个 `f` 时当拼音，`ul'pbf` 的 `f` 是码。光标不在末尾时没有 `·`，回到末尾又有。选「霜」后剩下的「拼」第一，编码行 `霜pin ·f`。
+- **JVM**：Rust `two_letters_are_the_code_where_they_read_no_worse_as_pinyin`、`backspace_takes_the_last_key_and_the_next_syllable_goes_on`、`the_separator_ends_the_code`、`the_cursor_in_the_row_reads_the_keys_as_pinyin`、`a_piece_picked_leaves_the_rest_with_its_code`。
+
+### SP-133 [P1] [共用] 「形」和「双拼直接接着打」各开各的
+- **前提**：无（引擎级）。辅助码选自然码。
+- **操作**：**候选栏显示「形」**、**双拼直接接着打** 四种开关组合，各打 `ulpbf`，按 ⌫，再按 `` ` ``。两个都开时打 `ulpb`，点 **形**，打 `y`。换乱序17、全拼，辅助码关掉，各打几个键。
+- **预期**：接着打开着才有 `·f`；「形」开着才有 **形** 按钮，`` ` `` 才点亮它，关着时 `` ` `` 是标点。点亮 **形** 以后打的 `y` 是第一个字的码，「双拼」留下。乱序17、全拼和没有码表时，开不开「直接接着打」都一样。
+- **JVM**：Rust `each_way_into_the_code_is_switched_for_itself`、`while_the_form_key_is_lit_the_code_is_typed_there`、`without_a_table_or_on_other_keyboards_the_keys_are_pinyin`、`shuangpins_last_keys_are_the_code_without_the_form_key_where_the_setting_says`。
