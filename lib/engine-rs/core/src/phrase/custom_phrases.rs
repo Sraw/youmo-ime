@@ -215,7 +215,7 @@ impl CustomPhrases {
             all
         });
         // those of a run start alike, so each next character is in order in it
-        let mut runs = vec![0..all.len()];
+        let mut runs: Vec<_> = std::iter::once(0..all.len()).collect();
         for (at, on) in places.iter().enumerate() {
             let narrowed = runs.iter().flat_map(|r| {
                 on.iter().map(|c| {
