@@ -98,6 +98,32 @@ export default function clipReadTest() {
       expect(b.said()).assertEqual('keep after|hint after 7');
     });
 
+    it('aCopyThatCouldNotBeReadIsReadAtTheNextLook', 0, async () => {
+      const b = new Board();
+      const copied = b.copied;
+      b.copied = {};
+      await b.read.look(true);
+      expect(b.said()).assertEqual('');
+      b.copied = copied;
+      await b.read.look(true);
+      expect(b.said()).assertEqual('keep abc|hint abc 7');
+      await b.read.look(true);
+      expect(b.reads).assertEqual(2);
+    });
+
+    it('oneNotReadAsTheSwitchComesOnIsStillNotTakenInAfter', 0, async () => {
+      const b = new Board();
+      b.allowed = false;
+      await b.read.look(false);
+      b.allowed = true;
+      b.copied = {};
+      await b.read.look(false);
+      b.copied = { text: 'password', stamp: 3 };
+      await b.read.look(false);
+      expect(b.reads).assertEqual(2);
+      expect(b.said()).assertEqual('');
+    });
+
     // a restore or the system's settings turned it on, and the app's page never told when
     it('turnedOnElsewhereACopyMadeWhileTheKeyboardWasDownIsNotTakenIn', 0, async () => {
       const b = new Board();

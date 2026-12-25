@@ -194,5 +194,26 @@ export default function panelHarnessTest() {
         expect(touched).assertEqual(read);
         expect(after > touched).assertTrue();
       }));
+    it('theClipboardHintStaysWhereItDidNotGoIn', 0,
+      async () => harnessCase('PanelHarness/theClipboardHintStaysWhereItDidNotGoIn', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        CLIP_HINT.text = '甲';
+        CLIP_HINT.id = undefined;
+        CLIP_HINT.masked = false;
+        BAR_FOLD.copied(false, barNow());
+        field.inserts = 'throws';
+        takeClipHint();
+        const stays = BAR_FOLD.clipWakeAt() !== null;
+        field.inserts = 'made';
+        takeClipHint();
+        const gone = BAR_FOLD.clipWakeAt() === null;
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(stays).assertTrue();
+        expect(gone).assertTrue();
+        expect(text).assertEqual('甲');
+      }));
   });
 }
