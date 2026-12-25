@@ -9,11 +9,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LayoutReaderSpacesTest {
-    // no JVM test can tell: Android's `\s` has the full-width space, the JVM's has not
+    // no JVM test can tell: Android's `\s`, `\w` and `\d` have the full-width space, letters and digits, the JVM's have not.
+    // Anywhere in the code: a pattern may be of several lines, or a constant's
     @Test
-    fun theReadersPatternsWriteTheirSpacesOut() {
-        val reader = File("src/commonMain/kotlin/org/fcitx/fcitx5/android/scene/layout/LayoutReader.kt")
-        val short = reader.readLines().filter { "Regex(" in it && Regex("""\\\\[sS]""").containsMatchIn(it) }
+    fun aLayoutsPatternsWriteTheirClassesOut() {
+        val short = listOf("LayoutReader.kt", "LayoutCheck.kt").flatMap { name ->
+            val code = File("src/commonMain/kotlin/org/fcitx/fcitx5/android/scene/layout/$name").readText().replace(Regex("""(?s)/\*.*?\*/|//[^\n]*"""), "")
+            Regex("""\\[sSdDwW].{0,20}""").findAll(code).map { "$name: ${it.value}" }
+        }
         assertEquals(emptyList(), short)
     }
 }

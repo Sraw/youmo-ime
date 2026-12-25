@@ -67,7 +67,8 @@ class LayoutCheckTest {
     /** A key deleting that shows [label]. */
     private fun deleting(label: String) = "<key id=\"x2\" kind=\"function\" label=\"$label\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>"
 
-    // a regex's `\s` has it on Android and in a page, not on the JVM: a layout one read another refused
+    // a regex's `\s` has it on Android and in a page, not on the JVM, where this passes either way: LayoutReaderSpacesTest
+    // keeps the patterns from `\s`
     @Test
     fun aFullWidthSpaceIsACharacterLikeAnother() {
         passes("<key id=\"x　2\" label=\"　\" send=\"commit:　\"/>")
