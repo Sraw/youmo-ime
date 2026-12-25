@@ -260,7 +260,7 @@ fn made<'d>(
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
     let made: Box<dyn EngineSession + 'd> = if im::filters_candidates(im) {
-        let filter = stroke_filter(made, s, parts, im == im::STROKE || im::types_table(im));
+        let filter = stroke_filter(made, s, parts);
         // 笔画's strokes are what it types
         let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
         Box::new(match aux_source(im, s, parts) {
@@ -789,8 +789,6 @@ fn stroke_filter<'d>(
     made: Box<dyn EngineSession + 'd>,
     s: &EngineSettings,
     parts: &Parts<'d>,
-    // typed by no reading: a candidate's tones are its characters' own
-    by_character: bool,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
     let singles = s.stroke_singles.max(0) as usize;
@@ -798,12 +796,8 @@ fn stroke_filter<'d>(
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
     let filter =
         StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones, s.tone_mode);
-    let filter = if by_character {
-        let a = assets.clone();
-        filter.with_char_tones(Box::new(move |c| a.candidate_readings().tones_of(c)))
-    } else {
-        filter
-    };
+    let a = assets.clone();
+    let filter = filter.with_char_tones(Box::new(move |c| a.candidate_readings().tones_of(c)));
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 

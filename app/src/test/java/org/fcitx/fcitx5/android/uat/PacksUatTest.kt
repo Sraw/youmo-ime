@@ -179,6 +179,22 @@ class PacksUatTest {
         }
     }
 
+    // the voice pack may be there, unread: not said to be missing, and no page to import it
+    @Test
+    @Uat("VO-34")
+    fun theMicrophoneWithTheEngineNotLoadedSaysSoAlone() {
+        KeyboardHarness().use { h ->
+            h.start()
+            PackStore.useShelf(PackStore.openShelf { throw UnsatisfiedLinkError("no libyoumo_engine_ffi.so") })
+            h.idle()
+            val mic = KeyboardHarness.all(h.inputView).first { h.shown(it) && it.contentDescription == h.service.getString(R.string.voice_input) }
+            h.tap(mic)
+            h.idle()
+            assertEquals(listOf(h.service.getString(R.string.engine_unavailable_here)), h.noticeTexts())
+            assertNull(opened())
+        }
+    }
+
     // this build takes voice packs from v2: a v1 stays installed but unused, the microphone says which version to
     // import, and importing v2 is the way back
     @Test

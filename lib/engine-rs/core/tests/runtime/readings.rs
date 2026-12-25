@@ -431,3 +431,24 @@ fn a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r() {
         }
     });
 }
+
+#[test]
+fn a_character_of_two_units_is_read_as_the_others_are() {
+    let mut w = World::of(Pinyin::new().word("你", -2.0, "ni").word("𠮨", -9.0, "ya").tone('𠮨', "ya", 4));
+    w.put(files::CHAIZI_DATA, "kouya\t𠮨\n".into());
+    styled(w, ReadingStyle::Off).run(|e| assert_eq!(above(&e.keys(PINYIN, "ukouya"), "𠮨"), read(&["yà"])));
+}
+
+#[test]
+fn a_words_card_counts_strokes_as_the_characters_own_card_does() {
+    let mut w = styled(world(), ReadingStyle::Off);
+    // the pack's order has one more than Unihan counts
+    w.put(files::STROKE_DATA, strokes(&[("行", "psphhsz")]));
+    w.run(|e| {
+        let same = |_: &mut Engines<'_>, t: &str| t.to_string();
+        e.keys(PINYIN, "yinhang");
+        let at = e.at(PINYIN, "银行");
+        let rows = word_card(e.card(PINYIN, at, "银行", false, &same).unwrap()).rows;
+        assert_eq!(rows[1].strokes, Some(7));
+    });
+}

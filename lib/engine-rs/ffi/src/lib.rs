@@ -141,6 +141,10 @@ pub struct RsStart {
     /// does not report it, as Kotlin's `useKernel(kind, tested)`.
     #[uniffi(default = false)]
     pub kernel_tested: bool,
+    /// What a restore merged at a start brought of imports noted in the user's directory, where the host holds only so
+    /// many.
+    #[uniffi(default = false)]
+    pub notes_restored: bool,
     pub time: Time,
 }
 
@@ -208,7 +212,7 @@ enum Held {
 
 /// The most the keyboard's going away waits for a disk that does not answer: on the host's thread, whose next key may
 /// come at once in another field.
-pub const HIDE_WAIT: Duration = Duration::from_millis(300);
+const HIDE_WAIT: Duration = Duration::from_millis(300);
 
 #[derive(uniffi::Object)]
 pub struct RustEngine {
@@ -387,6 +391,13 @@ impl RustEngine {
         self.learn.as_ref().is_none_or(|b| b.settle(timeout))
     }
 
+    /// The keyboard goes away, on the engine's own thread: what is learned and in memory alone goes on its way too, then
+    /// [settle_learned](Self::settle_learned) for a moment.
+    pub fn put_away(&self, time: &Time) {
+        let _ = self.call(Some(time), |e, _| e.put_away());
+        self.settle_learned(HIDE_WAIT);
+    }
+
     /// For after [close_engine](Self::close_engine), any thread: what was learned and no write has begun for is given
     /// up, told as unkept; true if none is under way either, so the record is written to no more.
     pub fn abandons_learned(&self) -> impl Fn() -> bool + Send + Sync + 'static {
@@ -559,6 +570,7 @@ impl RustEngine {
                     .map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>)
                     .collect(),
                 background: bg.clone().map(|b| b as Arc<dyn Executor>),
+                notes_restored: start.notes_restored,
                 writer: learn.clone().map(|b| b as Arc<dyn Writer>),
                 warm_ups: warm.clone().map(|b| b as Arc<dyn Executor>),
             };
@@ -1138,11 +1150,6 @@ impl RustEngine {
     /// The core's `purge_import`, for the typist: Android offers [drop_import](Self::drop_import)'s 撤销 instead.
     pub fn purge_import(&self, time: Time, batch: i32) -> Result<bool, EngineError> {
         self.call(Some(&time), |e, _| e.purge_import(batch))
-    }
-
-    /// The core's `brought`, for the typist.
-    pub fn brought(&self) -> Result<Vec<RsImportBatch>, EngineError> {
-        self.call(None, |e, _| e.brought().iter().cloned().map(Into::into).collect())
     }
 
     /// The core's `dropped_import`: the text [put_back](Self::put_back) takes to undo it.

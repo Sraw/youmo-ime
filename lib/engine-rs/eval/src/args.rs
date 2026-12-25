@@ -157,7 +157,8 @@ pub fn run(commands: &[Command], args: &[String]) -> Result<i32> {
             continue;
         };
         let value = if FLAGS.contains(&name) { Some(String::new()) } else { args.next().cloned() };
-        let Some(value) = value else { return usage(format!("--{name}: no value")) };
+        // the next option is no value
+        let Some(value) = value.filter(|v| !v.starts_with("--")) else { return usage(format!("--{name}: no value")) };
         if options.0.insert(name.into(), value).is_some() {
             return usage(format!("--{name} given twice"));
         }
@@ -193,4 +194,16 @@ fn help(commands: &[Command]) -> String {
         HALVES.join(" "),
         crate::table::PRESETS.map(|p| p.0).join(" "),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_option_is_no_value_of_the_one_before() {
+        let args = ["x", "--misses", "--threads", "4"].map(String::from);
+        let Err(Fail(told, _)) = run(&[], &args) else { panic!("run") };
+        assert!(told.contains("--misses: no value"), "{told}");
+    }
 }

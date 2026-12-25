@@ -466,3 +466,19 @@ fn the_strokes_drawn_for_a_syllable_listed_are_all_its_character() {
         assert_eq!((code(&picked), picked.syllable_listed), ("duan 长 shi".into(), -1));
     });
 }
+
+// @Uat("PY-436")
+#[test]
+fn a_tone_keeps_what_a_look_up_by_strokes_found_that_is_read_in_it() {
+    let data = Pinyin::new().word("段", -2.5, "duan").word("使", -2.6, "shi");
+    let mut w = World::of(data.listed('段', "duan", 4).listed('使', "shi", 3));
+    w.put(files::STROKE_DATA, strokes(&[("段", "psh"), ("使", "psh")]));
+    w.run(|e| {
+        for (tone, kept) in [(4, "段"), (3, "使")] {
+            e.reset(PINYIN);
+            let all = e.keys(PINYIN, "upsh");
+            assert_eq!(listed(&all), ["段", "使"]);
+            assert_eq!(listed(&act(e, FilterAct::Tone(tone))), [kept]);
+        }
+    });
+}

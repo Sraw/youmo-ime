@@ -391,6 +391,8 @@ impl Iterator for Longer<'_> {
 pub struct Indexing<K> {
     asked: Option<K>,
     slot: Arc<Mutex<Slot>>,
+    // the last make failed, told
+    fell: bool,
 }
 
 #[derive(Default)]
@@ -432,6 +434,7 @@ impl<K> Indexing<K> {
             return self.made(on_error);
         }
         self.asked = Some(key);
+        self.fell = false;
         let ask = {
             let mut s = slot(&self.slot);
             s.asks += 1;
@@ -473,15 +476,23 @@ impl<K> Indexing<K> {
         self.made(on_error)
     }
 
-    fn made(&self, on_error: &dyn Fn(io::Error)) -> Option<Arc<CodedIndex>> {
+    fn made(&mut self, on_error: &dyn Fn(io::Error)) -> Option<Arc<CodedIndex>> {
         let (made, failed) = {
             let mut s = slot(&self.slot);
             (s.made.clone(), s.failed.take())
         };
         if let Some(e) = failed {
+            self.fell = true;
             on_error(io::Error::new(e.kind(), format!("coding the merged dictionaries for a table: {e}")));
         }
         made
+    }
+
+    /// The next [get](Self::get) makes again what the last could not (a full disk).
+    pub fn retry(&mut self) {
+        if std::mem::take(&mut self.fell) {
+            self.asked = None;
+        }
     }
 
     /// Stops a make under way, as the engines close: it writes nothing more.

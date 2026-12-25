@@ -895,6 +895,19 @@ fn a_blocked_word_added_by_hand_is_blocked_no_more() {
     });
 }
 
+#[test]
+fn a_word_of_two_readings_blocked_and_added_again_by_a_list_is_blocked_at_neither() {
+    run(&Files::default(), With::default(), |w| {
+        for reading in ["ni hao", "ni hao'"] {
+            w.engines.block_word("拟好", reading.trim_end_matches('\''));
+        }
+        assert!(w.engines.block_word("拟好", "ni he"));
+        let lines = ["# youmo-words 1", "拟好 ni'hao"].map(str::to_string);
+        w.engines.import_words(&lines, "");
+        assert!(w.words(UserWordKind::Blocked).is_empty(), "{:?}", w.words(UserWordKind::Blocked));
+    });
+}
+
 // what a key alone stands for is the model's, not the words typed in full
 #[test]
 fn an_initial_keeps_the_models_order_whatever_words_were_typed_in_full() {

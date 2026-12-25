@@ -569,16 +569,16 @@ pub fn slips(operands: &[String], o: &Options) -> Result<i32> {
         };
         let way = (went(&s.type_(u, false)), went(&on));
         *all.entry(way).or_insert(0) += 1;
+        if way.1 == Went::Wrong {
+            let cells = [&p.word, &p.code, &u.input, &on].map(|t| lossy(t)).join("\t");
+            misses.push(format!("wrong\t{cells}"));
+        }
         let Some(dead) = s.dead(&u.input) else { continue };
         *empty.entry(way).or_insert(0) += 1;
         // the key that led nowhere came after a whole code, which the tables that top (顶字) commit
         let before = &u.input[..dead - 1];
         if s.run.dictionary.first_of(before).is_some_and(|i| s.run.dictionary.code_length(i) == before.len()) {
             *after_whole.entry(way).or_insert(0) += 1;
-        }
-        if way.1 == Went::Wrong {
-            let cells = [&p.word, &p.code, &u.input, &on].map(|t| lossy(t)).join("\t");
-            misses.push(format!("wrong\t{cells}"));
         }
     }
 

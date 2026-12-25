@@ -16,7 +16,7 @@ use youmo_engine::learn::log::{self, LearnLog, LogOptions};
 use youmo_engine::learn::records::{FORMAT, Reader, encode};
 use youmo_engine::platform::{LogFile, LogOutput, StdFile};
 use youmo_engine::store::{Background, Executor, OpenAppend, RecordFormat};
-use youmo_engine::text::u16s;
+use youmo_engine::text::{Text, u16s};
 
 const DAY: i64 = 86_400_000;
 
@@ -303,23 +303,25 @@ fn records(log: &[u8]) -> Vec<(Option<LearnRecord>, Vec<u8>)> {
 }
 
 #[test]
-fn a_word_another_batch_has_too_keeps_the_record_as_it_is() {
+fn a_word_another_batch_has_too_stays_when_the_first_is_taken_back() {
     let dir = Dir::new("both");
     let clock = Arc::new(Clock(AtomicI64::new(1_765_000_000_000)));
     let (mut log, _) = open(&dir.log(), &clock);
-    // as a merged backup may bring it: taken from the first alone, so gone with it
     for id in [1, 2] {
         log.imports(vec![
             LearnRecord::ImportBatch { id, file: u16s("a"), local_day: 1, count: 1 },
             LearnRecord::Imported { batch: id, order: 0, text: u16s("八"), reading: u16s("ba") },
         ]);
     }
-    assert!(!take_back(&mut log, 1));
-    // the other gone too, as Typist::purge_imports takes them
-    log.imports(vec![LearnRecord::ImportUndo { batch: 2 }]);
-    assert!(log.purge_import(1) && log.purge_import(2));
+    assert!(take_back(&mut log, 1));
+    let of = |s: &youmo_engine::learn::state::LearnState| {
+        (s.imports.size, s.imports.order(&u16s("八")) >> 32, s.imports.batches().len())
+    };
+    let read = || log::replay(&fs::read(dir.log()).unwrap());
+    assert_eq!([of(log.state()), of(&read())], [(1, 2, 1); 2]);
+    assert!(take_back(&mut log, 2));
     log.close();
-    assert_eq!(0, log::replay(&fs::read(dir.log()).unwrap()).imports.size);
+    assert_eq!(0, read().imports.size);
 }
 
 #[test]
@@ -380,7 +382,7 @@ impl LogOutput for Room {
 }
 
 #[test]
-fn a_small_record_written_does_not_hide_a_large_one_refused() {
+fn an_import_refused_is_not_done_and_a_small_one_after_it_is_written() {
     let dir = Dir::new("room");
     let room = Arc::new(AtomicI64::new(400));
     let append: OpenAppend = Box::new(move |f: &dyn LogFile| {
@@ -391,9 +393,9 @@ fn a_small_record_written_does_not_hide_a_large_one_refused() {
     let mut log = LearnLog::new(Some(Arc::new(StdFile::new(dir.log()))), clock, options);
     log.open();
     import(&mut log, 1, 200);
-    assert!(!log.saving());
+    assert!(!log.saving() && log.state().imports.size == 0);
     import(&mut log, 2, 1);
-    assert!(log.saving() && log.unwritten() >= 200, "{}", log.unwritten());
+    assert_eq!((log.saving(), log.unwritten(), log.state().imports.size), (true, 0, 1));
     log.close();
     assert_eq!(log::replay(&fs::read(dir.log()).unwrap()).imports.size, 1);
 }
@@ -454,17 +456,23 @@ fn what_the_disk_refused_is_not_dropped_for_a_damaged_log() {
     let mut log = LearnLog::new(Some(Arc::new(StdFile::new(dir.log()))), clock, options);
     log.open();
     import(&mut log, 1, 2);
-    import(&mut log, 2, 200);
+    let words: Vec<Text> = (0..100).map(|i| u16s(&format!("甲{i}"))).collect();
+    log.delete_all(&words);
+    assert!(log.unwritten() > 0);
     let whole = fs::read(dir.log()).unwrap();
-    let live = held(&log);
+    let live = log.state().snapshot(0);
+    let same = &mut |bytes: &[u8], out: &mut Vec<u8>| {
+        out.extend_from_slice(bytes);
+        true
+    };
     for at in [0, RecordFormat::HEADER_SIZE + 6] {
         let mut bytes = whole.clone();
         bytes[at] ^= 1;
         fs::write(dir.log(), &bytes).unwrap();
-        assert!(log.drop_unwritten().is_err());
-        assert_eq!(held(&log), live);
+        assert!(log.rewrite(same).is_err());
+        assert!(log.state().snapshot(0) == live);
     }
     fs::write(dir.log(), &whole).unwrap();
-    assert!(log.drop_unwritten().unwrap());
-    assert_eq!((log.state().imports.batches().len(), log.unwritten()), (1, 0));
+    assert!(log.rewrite(same).unwrap());
+    assert!(log.state().snapshot(0) == live && log.unwritten() > 0);
 }

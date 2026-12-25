@@ -60,6 +60,13 @@ impl From<UserWord> for WordRow {
 
 /// [rows::Listing].
 #[derive(uniffi::Record)]
+pub struct RecentCleared {
+    /// The minute since the epoch cleared from.
+    pub from_minute: i32,
+    pub said: String,
+}
+
+#[derive(uniffi::Record)]
 pub struct WordListing {
     pub places: Vec<u32>,
     pub said: String,
@@ -461,9 +468,10 @@ impl Keyboard {
         if all { self.changed(|t| t.clear_learned(all)) } else { self.asked(|t| t.clear_learned(all)) }
     }
 
-    /// 清掉最近 ([span] `TenMinutes`, `Hour` or `Today`): false where there is no record to clear now.
-    pub fn clear_recent(&self, span: String) -> Result<bool, TypingError> {
-        self.asked(|t| t.clear_recent(&span))
+    /// 清掉最近 ([span] `TenMinutes`, `Hour` or `Today`): none where there is no record to clear now.
+    pub fn clear_recent(&self, span: String) -> Result<Option<RecentCleared>, TypingError> {
+        let done = self.asked(|t| t.clear_recent(&span))?;
+        Ok(done.map(|c| RecentCleared { from_minute: c.from_minute, said: c.said }))
     }
 
     /// The whole user library as a learning backup at [to]; false where there was nothing in it.
@@ -989,7 +997,7 @@ mod tests {
         let data = data("clear-recent");
         let k = opened(&data, &data.join("user")).unwrap();
         for span in ["TenMinutes", "Hour", "Today"] {
-            assert!(k.clear_recent(span.into()).unwrap(), "{span}");
+            assert_eq!(k.clear_recent(span.into()).unwrap().unwrap().said, "已清掉", "{span}");
         }
         assert!(k.clear_recent("Week".into()).is_err());
     }

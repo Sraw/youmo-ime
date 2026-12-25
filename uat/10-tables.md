@@ -694,3 +694,9 @@
 - **操作**：14 键上打一串键，选靠后的一个，两次；再打同样的键；换 26 键打它的编码；换 18 键打。逐字打一个表里没有的词，换 26 键按组词规则打它。打满四码不选，接着打下一个字的键，顶上去的是错的，退格删掉。
 - **预期**：14 键上它排第一，26 键和 18 键的顺序不变；九键和自己做的同样分组（abc def …）学的是同一份。逐字打过的词两种键盘都打得出。顶错马上删掉的不算用过，下次不往前排。
 - **JVM**：Rust `what_is_picked_is_learned_under_the_keys_and_goes_first_there_alone`、`what_is_learned_on_one_keyboard_is_of_its_groups_alone`、`the_nine_keys_and_the_same_groups_of_a_layouts_own_read_one_record`、`a_word_typed_a_character_at_a_time_on_the_keys_is_typed_on_every_keyboard`、`a_word_the_table_has_typed_so_is_used_under_the_keys_against_what_they_list_first`、`a_wrong_word_a_next_key_topped_in_deleted_at_once_is_not_learned`；还没有选这种键盘的设置，设备上不跑。
+
+### TBL-461 [P2] [共用] 拼音反查里删掉、撤销一个词以后，候选旁的编码还在
+- **前提**：B0-五笔；全拼里打过「你好」以外的一个自己的词，比如「拟好」。
+- **操作**：点 z，打 nihao，长按「拟好」选 **删除**，看候选；点提示条的 **撤销**，再看。
+- **预期**：删掉后、撤销后，候选旁边都还写着五笔编码，编码栏还是反查的样子；不用重打。
+- **JVM**：Rust `a_look_up_read_again_still_shows_the_codes`；设备上不跑。

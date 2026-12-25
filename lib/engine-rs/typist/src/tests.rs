@@ -1455,8 +1455,8 @@ fn a_word_list_is_a_batch_listed_and_dropped_and_the_users_own_comes_back_as_it_
     // with the two there, no more than the limit less two
     assert_eq!(t.import_prepared(&out, "", Some(MAX_WORDS - 1)), Ok(ImportDone::Full));
     // an id listed before a clear is another batch's after it
-    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(0));
-    assert_eq!(t.drop_import(&batches[0]), Ok(2));
+    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(None));
+    assert_eq!(t.drop_import(&batches[0]), Ok(Some(2)));
     assert_eq!(t.import_batches().unwrap(), []);
 
     let own = "# youmo-words 1\n你泥 ni'ni\n!泥你 ni'ni\n";
@@ -1620,6 +1620,38 @@ fn a_restore_the_keyboard_merged_is_trimmed_later_but_no_list_imported_since() {
     let app = open();
     assert_eq!(app.trim_restored(&user, 0), Ok(0));
     assert_eq!(files(&app), ["since"]);
+}
+
+#[test]
+fn a_restore_trimmed_leaves_the_words_the_users_lists_have_too() {
+    let (p, dir) = (pack("trimmed-shared"), scratch("trimmed-shared-files"));
+    let (list, user) = (dir.join("in"), dir.join("user"));
+    let open = || Opener::new().open(&p, Some(&user), ZONE, Duration::ZERO).unwrap().unwrap();
+    let import = |t: &Typist, name: &str, lines: &str| {
+        std::fs::write(&list, lines).unwrap();
+        t.import_prepared(&list, name, Some(lines.lines().count())).unwrap();
+    };
+    let other = Typist::open(&p, Some(&dir.join("other")), ZONE, NOW).unwrap();
+    import(&other, "theirs", "你泥 ni'ni 5\n泥你 ni'ni 5\n泥泥 ni'ni 5\n");
+    other.export_words(&dir.join("copy")).unwrap();
+
+    // one list from before the restore, one the user brought in after it, which the restored one had first
+    let mut t = open();
+    import(&t, "before", "你泥 ni'ni 5\n");
+    t.close(5000).unwrap();
+    let stash = user.join("learn.restore/1");
+    std::fs::create_dir_all(&stash).unwrap();
+    std::fs::rename(dir.join("copy"), stash.join("learning.fxlb")).unwrap();
+    let mut t = open();
+    import(&t, "since", "泥你 ni'ni 5\n");
+    t.close(5000).unwrap();
+    let mut t = open();
+    assert_eq!(t.trim_restored(&user, 2), Ok(1), "the one no list of the user's has");
+    let left = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| (b.file, b.left)).collect::<Vec<_>>();
+    let both = ["since", "before"].map(|file| (file.to_string(), 1));
+    assert_eq!(left(&t), both);
+    t.close(5000).unwrap();
+    assert_eq!(left(&open()), both);
 }
 
 #[test]

@@ -17,8 +17,8 @@ pub enum Looked {
     Picked(Text, Option<Commit>),
     /// Text put in, then a key the app's.
     Passed(Text, Option<Commit>, u16),
-    /// What was typed, raw.
-    Typed(Text),
+    /// What was typed, raw, with the record of what was picked of it.
+    Typed(Text, Option<Commit>),
     /// Left by a Reset or a context.
     Left(Action),
     /// Dropped, nothing put in.
@@ -103,9 +103,9 @@ impl<'d> PinyinLookUp<'d> {
             }
             Action::Backspace => self.backspace(code_of),
             Action::CommitRaw => {
-                let text = self.typed();
+                let (text, record) = self.typed();
                 self.end();
-                Looked::Typed(text)
+                Looked::Typed(text, record)
             }
             Action::Reset | Action::Context(_) => {
                 self.end();
@@ -163,10 +163,15 @@ impl<'d> PinyinLookUp<'d> {
     }
 
     fn pass_on(&mut self, c: u16) -> Looked {
-        let mut text = if self.keys.is_empty() { Text::new() } else { self.pinyin.apply(&Action::Select(0)).commit };
-        let record = if text.is_empty() { None } else { self.pinyin.last_commit() };
+        let mut text = Text::new();
+        if !self.keys.is_empty() {
+            // back in a word picked, the first shown is that word alone
+            self.pinyin.apply(&Action::Step(i32::MAX));
+            text = self.pinyin.apply(&Action::Select(0)).commit;
+        }
+        let mut record = if text.is_empty() { None } else { self.pinyin.last_commit() };
         if text.is_empty() {
-            text = self.typed();
+            (text, record) = self.typed();
         }
         self.end();
         Looked::Passed(text, record, c)
@@ -188,17 +193,16 @@ impl<'d> PinyinLookUp<'d> {
     }
 
     // what was typed, raw: the key too, unless a word was picked
-    fn typed(&mut self) -> Text {
+    fn typed(&mut self) -> (Text, Option<Commit>) {
+        // with none, the last record is an earlier lookup's
+        let picked = self.pinyin.picks_held() > 0;
         let raw = if self.keys.is_empty() { Text::new() } else { self.pinyin.apply(&Action::CommitRaw).commit };
         let keys_alone = raw.len() == self.keys.len() && raw.iter().all(|&c| is_letter(c) || c == b'\'' as u16);
-        match self.key {
-            Some(k) if keys_alone => {
-                let mut t = vec![k];
-                t.extend_from_slice(&raw);
-                t
-            }
+        let text = match self.key {
+            Some(k) if keys_alone => [&[k][..], &raw].concat(),
             _ => raw,
-        }
+        };
+        (text, self.pinyin.last_commit().filter(|_| picked))
     }
 
     fn looked_of(&mut self, s: Snapshot, code_of: &dyn Fn(&[u16]) -> Text) -> Looked {
@@ -277,8 +281,12 @@ impl<'d> PinyinLookUp<'d> {
         Some(BlockScope::Everywhere)
     }
 
-    pub fn reread(&mut self) -> Option<Snapshot> {
-        self.pinyin.reread()
+    pub fn reread(&mut self, code_of: &dyn Fn(&[u16]) -> Text) -> Option<Snapshot> {
+        let s = self.pinyin.reread()?;
+        match self.looked_of(s, code_of) {
+            Looked::Shown(s) => Some(s),
+            _ => None,
+        }
     }
 
     pub fn picks_held(&self) -> usize {

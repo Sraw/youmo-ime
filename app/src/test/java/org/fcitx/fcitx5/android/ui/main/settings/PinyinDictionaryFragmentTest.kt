@@ -74,6 +74,15 @@ class PinyinDictionaryFragmentTest {
     private fun le(vararg v: Int) = v.flatMap { listOf((it and 0xff).toByte(), (it shr 8).toByte()) }.toByteArray()
 
     @Test
+    fun anImportNotWrittenSaysWhatBecameOfIt() {
+        val refused = R.string.learning_change_refused
+        for (none in listOf(ImportLayer.Imported(0, 0, unread = 2), ImportLayer.Imported(0, 0, 0, learned = 1)))
+            assertEquals(refused, unkeptImport(none))
+        for (kept in listOf(ImportLayer.Imported(1, 0, 0), ImportLayer.Imported(0, 1, 0)))
+            assertEquals(R.string.learning_unkept, unkeptImport(kept))
+    }
+
+    @Test
     fun theListsImportedShowNewestFirstButThoseWithNothingLeftToUndo() {
         val a = ImportLayer.Batch(1, "a.txt", 20000, 3, 3)
         val b = ImportLayer.Batch(2, "b.scel", 20001, 5, 2)

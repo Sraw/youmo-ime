@@ -6,6 +6,11 @@ package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import android.net.Uri
 import android.os.Looper
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
@@ -25,7 +30,10 @@ import kotlinx.coroutines.test.setMain
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.data.pack.PackImports
+import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.uat.SettingsHarness
@@ -174,6 +182,50 @@ class BackupFragmentTest {
             } finally {
                 PackImports.reset()
             }
+        }
+    }
+
+    // 学习备份's file: merged, as from its own page, not refused as no backup
+    @Test
+    @Uat("PR-144")
+    fun aLearningBackupPickedAsksToBeMerged() {
+        val file = "FXLB".toByteArray() + byteArrayOf(0, 0, 0, 1)
+        val uri = Uri.parse("content://files/youmo-words.fxlb")
+        val api = FakeHostApi()
+        api.learned = { BackupResult() }
+        SettingsHarness(api).use { st ->
+            shadowOf(st.activity.contentResolver).registerInputStreamSupplier(uri) { file.inputStream() }
+            st.open(SettingsRoute.Backup())
+            (st.page as BackupFragment).picked(uri)
+            fun yes() = (ShadowDialog.getLatestDialog() as? AlertDialog)?.takeIf { it.isShowing }?.getButton(AlertDialog.BUTTON_POSITIVE)
+            until("asked", step = st::idle) { yes()?.isShown == true }
+            val source = st.s(R.string.learning_backup_earlier_version)
+            assertEquals(
+                st.activity.getString(R.string.learning_restore_confirm_undated, source),
+                ShadowDialog.getLatestDialog().findViewById<TextView>(android.R.id.message).text.toString(),
+            )
+            yes()!!.performClick()
+            until("merged", step = st::idle) { api.calls.any { "Restore" in it } }
+        }
+    }
+
+    @Test
+    @Uat("PR-144")
+    fun aLearningBackupPickedWithTheEngineNotLoadedSaysSo() {
+        val uri = Uri.parse("content://files/youmo-words.fxlb")
+        mockkObject(ImportedText)
+        try {
+            every { ImportedText.isLearningBackup(any()) } throws UnsatisfiedLinkError("no libyoumo_engine_ffi.so")
+            SettingsHarness().use { st ->
+                shadowOf(st.activity.contentResolver).registerInputStreamSupplier(uri) { "FXLB".byteInputStream() }
+                st.open(SettingsRoute.Backup())
+                (st.page as BackupFragment).picked(uri)
+                until("said", step = st::idle) {
+                    ShadowDialog.getLatestDialog()?.findViewById<TextView>(android.R.id.message)?.text?.toString() == st.s(R.string.engine_unavailable_here)
+                }
+            }
+        } finally {
+            unmockkObject(ImportedText)
         }
     }
 }

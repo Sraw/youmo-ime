@@ -236,6 +236,7 @@ impl<'d> Shared<'d> {
             self.coded();
             self.added();
         }
+        self.table.indexing.borrow_mut().retry();
         self.merged_now();
     }
 
