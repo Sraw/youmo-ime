@@ -196,6 +196,8 @@ pub struct UserModel<'d> {
     pub changes: i32,
     pub listings: i32,
     id_changes: ChangedTexts,
+    /// Goes up as an id goes, its counts left behind.
+    pub ids_dropped: i32,
     merged_chosen: BitSet,
     merged_counted: i32,
     owned_base: BitSet,
@@ -274,6 +276,7 @@ impl<'d> UserModel<'d> {
             changes: 0,
             listings: 0,
             id_changes: ChangedTexts::default(),
+            ids_dropped: 0,
             merged_chosen: BitSet::new(),
             merged_counted: 0,
             owned_base: BitSet::new(),
@@ -737,6 +740,24 @@ impl<'d> UserModel<'d> {
         }
     }
 
+    /// The readings [word] counts at, and no other: a use taken back may leave one.
+    pub fn read_at(&mut self, word: i32, readings: Vec<Vec<i32>>) {
+        let own = self.entries.get(&word).map(|e| &e.syllables);
+        let others: Vec<Vec<i32>> = readings.into_iter().filter(|r| Some(r) != own).collect();
+        self.typed_nodes.get_mut().read_at(word, others);
+    }
+
+    /// No word of [text] is counted.
+    pub fn untyped(&mut self, text: &[u16]) {
+        self.typed_texts.remove(text);
+    }
+
+    /// Counts were taken back, as after [clear_counts](Self::clear_counts).
+    pub fn recounted(&mut self) {
+        self.changes += 1;
+        self.counts_version += 1;
+    }
+
     /// The count of [next] after [prev]; [by_text]: [next] was put in by text alone, for 联想 only.
     pub fn set_pair(&mut self, prev: i32, next: i32, count: f32, by_text: bool) {
         self.counts_version += 1;
@@ -829,6 +850,7 @@ impl<'d> UserModel<'d> {
     }
 
     pub fn drop_own(&mut self, word: &Entry, id: i32) {
+        self.ids_dropped += 1;
         self.word_changed(&word.text);
         if self.owned.remove(&id) {
             let text = self.entries.get(&id).map(|e| e.text.clone());

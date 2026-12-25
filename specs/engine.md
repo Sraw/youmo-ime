@@ -393,8 +393,10 @@ its learning still its own), and handwriting and the tables keep the text before
    lifts it; the first page alone offers it (`OfferRules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
    typing days becomes the user's word (`Mine`, never expiring). The decoder's and 联想's counts
    are the words' uses in the last 30 typing days (`user/HabitCounts` fills `UserModel`: all anew
-   on a new typing day, a forget or an undo; a commit's words and a word formed, with its pairs,
-   alone). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
+   on a new typing day, a forget, a word no longer the user's or a rewrite; a commit's words and a word formed, with
+   its pairs, alone; an undo's words and pairs, with whatever else a count from scratch would then change:
+   `HabitCounts.undone` keeps `behind`, the words before a pair held to their old count, and the model's ids given since,
+   and counts all anew where an id went). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
    predictor's best 30 under the code `pred:<the word before>`, nothing before it), its picks filed
    by their text alone, so they move neither pinyin's order nor the decoder's counts; a word put in
    right after another 3 times (`Predictor.PAIRS`), any way, is offered after it (`UserModel.forEachPredicted`,

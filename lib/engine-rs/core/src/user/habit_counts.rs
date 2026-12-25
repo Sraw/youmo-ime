@@ -4,7 +4,7 @@
 use super::{Entry, UserModel};
 use crate::data::NO_WORD;
 use crate::learn::imported::syllables_of;
-use crate::learn::state::{Counted, PairKey, WINDOW, heard};
+use crate::learn::state::{Counted, PairKey, WINDOW, heard, pairs_of, phrases_of};
 use crate::learn::{Changes, Commit, DayCounts, LearnState, Word};
 use crate::pinyin::is_letter;
 use crate::text::Text;
@@ -37,7 +37,8 @@ fn by_reading(readings: &HashMap<Text, DayCounts>) -> Vec<(&Text, &DayCounts)> {
 /// enough. Keyed by model ids. A word of no reading (a table's, handwriting's) is not counted, but it still counts
 /// as the word before a pair, for 联想; a pair to it is 联想's alone.
 ///
-/// [rebuild](Self::rebuild) remakes all; [committed](Self::committed) adds one commit. [attach](Self::attach) and
+/// [rebuild](Self::rebuild) remakes all; [committed](Self::committed) adds one commit; [undone](Self::undone) counts
+/// what a commit taken back used, and whatever else a rebuild then would change. [attach](Self::attach) and
 /// [apply](Self::apply) keep the user's own words in the model as the record has them.
 #[derive(Default)]
 pub struct HabitCounts {
@@ -46,14 +47,22 @@ pub struct HabitCounts {
     ids: HashMap<Text, HashMap<Text, i32>>,
     text_ids: HashMap<Text, Vec<i32>>,
     // 联想's counts by a pair's texts, each reading apart: 联想 offers a text whatever its reading, so they are summed
-    predicted_counts: HashMap<(Text, Text), HashMap<Text, i32>>,
+    predicted_counts: HashMap<Text, HashMap<Text, Vec<(Text, i32)>>>,
+    // the words before a pair held to their count, and the texts a rebuild would count otherwise than they are
+    held: HashSet<Text>,
+    behind: HashSet<Text>,
+    // the model's ids the counts are of: how often they changed, and went
+    ids_counted: i32,
+    ids_dropped: i32,
+    #[cfg(test)]
+    rebuilt: i32,
     /// A new typing day came: counts are remade as a field starts ([settle](Self::settle)).
     pub stale: bool,
 }
 
 impl HabitCounts {
     pub fn new() -> Self {
-        HabitCounts { ids_at: -1, ..Default::default() }
+        HabitCounts { ids_at: -1, ids_counted: -1, ..Default::default() }
     }
 
     fn ids_now(&mut self, user: &UserModel) {
@@ -103,8 +112,12 @@ impl HabitCounts {
                 user.own(&e);
             }
         }
+        self.behind.extend(changes.formed.keys().cloned());
         if changes.recount || !changes.removed.is_empty() {
-            return self.rebuild(user, state);
+            if !changes.only_undone().is_some_and(|commits| self.undone(user, state, commits)) {
+                self.rebuild(user, state);
+            }
+            return;
         }
         if changes.pins {
             self.pinned(user, state);
@@ -129,11 +142,75 @@ impl HabitCounts {
         for text in texts {
             self.count(user, state, text, from);
         }
-        for (key, c) in &state.pairs {
-            if texts.contains(&key.prev) || texts.contains(&key.next) {
+        for (key, c) in pairs_with(state, texts) {
+            self.pair(user, state, key, c.count);
+        }
+    }
+
+    /// What [commits], taken back, used, counted as [rebuild](Self::rebuild) would now, with all a rebuild would change
+    /// besides. False, nothing done, where that is not known.
+    fn undone(&mut self, user: &mut UserModel, state: &LearnState, commits: &[Commit]) -> bool {
+        if self.stale || self.ids_dropped != user.ids_dropped {
+            return false;
+        }
+        let Some(named) = user.texts_changed_since(self.ids_counted) else { return false };
+        let named: HashSet<Text> = named.into_iter().collect();
+        let mut texts: HashMap<Text, HashSet<Text>> = HashMap::new();
+        for text in self.behind.drain().chain(named.iter().cloned()) {
+            texts.entry(text).or_default();
+        }
+        for row in commits.iter().flat_map(|c| &c.rows).filter(|r| r.whole()) {
+            texts.entry(row.words.text.clone()).or_default().insert(row.words.reading.clone());
+            for w in heard(row) {
+                texts.entry(w.text).or_default().insert(w.reading);
+            }
+        }
+        let from = from(state);
+        for (text, gone) in &texts {
+            self.count_again(user, state, text, gone, from);
+        }
+        for text in texts.keys() {
+            for next in
+                self.predicted_counts.get(text).map(|n| n.keys().cloned().collect::<Vec<_>>()).unwrap_or_default()
+            {
+                self.pair_again(user, state, text, &next);
+            }
+        }
+        for key in commits.iter().flat_map(|c| &c.rows).filter(|r| r.whole()).flat_map(pairs_of) {
+            if !texts.contains_key(&key.prev) {
+                self.pair_again(user, state, &key.prev, &key.next);
+            }
+        }
+        if !named.is_empty() {
+            let pairs = pairs_with(state, &named);
+            // the next word may go by another id than it did
+            for (key, _) in &pairs {
+                let ids = user.ids_of_text(&key.next);
+                for prev in user.ids_of_text(&key.prev) {
+                    for &next in &ids {
+                        user.set_predicted(prev, next, 0.0);
+                        user.set_pair(prev, next, 0.0, true);
+                    }
+                }
+            }
+            for (key, c) in pairs {
                 self.pair(user, state, key, c.count);
             }
         }
+        for text in commits.iter().flat_map(phrases_of) {
+            phrase(user, &text, state.phrases.get(&text));
+        }
+        self.pinned(user, state);
+        user.recounted();
+        self.counted(user);
+        true
+    }
+
+    // every count is of the model's ids as they are now
+    fn counted(&mut self, user: &UserModel) {
+        self.behind.clear();
+        self.ids_counted = user.ids_changed();
+        self.ids_dropped = user.ids_dropped;
     }
 
     pub fn settle(&mut self, user: &mut UserModel, state: &LearnState) {
@@ -144,8 +221,13 @@ impl HabitCounts {
 
     pub fn rebuild(&mut self, user: &mut UserModel, state: &LearnState) {
         self.stale = false;
+        #[cfg(test)]
+        {
+            self.rebuilt += 1;
+        }
         user.clear_counts();
         self.predicted_counts.clear();
+        self.held.clear();
         // listed first, or the uses and pairs of one no list has would find no id
         Self::list_pinned(user, state);
         let from = from(state);
@@ -185,6 +267,7 @@ impl HabitCounts {
             phrase(user, text, Some(c));
         }
         self.count_pinned(user, state);
+        self.counted(user);
     }
 
     fn pinned(&mut self, user: &mut UserModel, state: &LearnState) {
@@ -251,7 +334,41 @@ impl HabitCounts {
         }
     }
 
+    // [text] at each of its readings and those it may have [gone] from, none it was typed at before left
+    fn count_again(&mut self, user: &mut UserModel, state: &LearnState, text: &[u16], gone: &HashSet<Text>, from: i32) {
+        let uses = state.word_uses.get(text);
+        let mut left: HashMap<i32, Vec<Vec<i32>>> = HashMap::new();
+        for reading in gone.iter().filter(|r| !r.is_empty() && uses.is_none_or(|u| !u.contains_key(*r))) {
+            let id = self.id(user, state, text, reading);
+            if id != NO_WORD {
+                left.insert(id, Vec::new());
+            }
+        }
+        for (reading, uses) in uses.into_iter().flatten().filter(|(r, _)| !r.is_empty()) {
+            let id = self.id(user, state, text, reading);
+            if id != NO_WORD {
+                let at = left.entry(id).or_default();
+                if uses.sum_from(from) > 0 {
+                    at.extend(entry(text, reading).map(|e| e.syllables));
+                }
+            }
+        }
+        for (&id, _) in left.iter().filter(|(_, at)| at.is_empty()) {
+            user.set_count(id, 0.0, None);
+        }
+        self.count(user, state, text, from);
+        if left.values().all(Vec::is_empty) {
+            user.untyped(text);
+        }
+        for (id, at) in left {
+            user.read_at(id, at);
+        }
+    }
+
     fn count(&mut self, user: &mut UserModel, state: &LearnState, text: &[u16], from: i32) {
+        if self.held.contains(text) {
+            self.behind.insert(text.to_vec());
+        }
         let Some(readings) = state.word_uses.get(text) else { return };
         let mut counted: Vec<(i32, f32)> = Vec::new();
         let mut read: HashMap<i32, Entry> = HashMap::new();
@@ -294,33 +411,75 @@ impl HabitCounts {
         if predicted == NO_WORD && next == NO_WORD {
             return;
         }
-        let texts = (key.prev.clone(), key.next.clone());
-        self.predicted_counts.entry(texts.clone()).or_default().insert(key.next_reading.clone(), count);
-        let readings: Vec<(Text, i32)> = self.predicted_counts[&texts].iter().map(|(r, c)| (r.clone(), *c)).collect();
+        let nexts = self.predicted_counts.entry(key.prev.clone()).or_default();
+        let readings = nexts.entry(key.next.clone()).or_default();
+        match readings.iter_mut().find(|r| r.0 == key.next_reading) {
+            Some(r) => r.1 = count,
+            None => readings.push((key.next_reading.clone(), count)),
+        }
+        let readings = readings.clone();
+        self.set_pair(user, state, &key.prev, (&key.next, &key.next_reading), &readings);
+    }
+
+    // [next] after [prev] at each reading it was counted at, by what the record has now
+    fn pair_again(&mut self, user: &mut UserModel, state: &LearnState, prev: &Text, next: &Text) {
+        let Some(nexts) = self.predicted_counts.get_mut(prev) else { return };
+        let Some(was) = nexts.get(next).cloned() else { return };
+        let mut now = was.clone();
+        now.retain_mut(|(reading, count)| {
+            let key = PairKey { prev: prev.clone(), next: next.clone(), next_reading: reading.clone() };
+            state.pairs.get(&key).map(|c| *count = c.count).is_some()
+        });
+        if now.is_empty() {
+            nexts.remove(next);
+            if nexts.is_empty() {
+                self.predicted_counts.remove(prev);
+            }
+        } else {
+            nexts.insert(next.clone(), now.clone());
+        }
+        for (reading, _) in &was {
+            self.set_pair(user, state, prev, (next, reading), &now);
+        }
+    }
+
+    // the counts of [next] read so after [prev], [readings] all it is counted at there
+    fn set_pair(
+        &mut self,
+        user: &mut UserModel,
+        state: &LearnState,
+        before: &Text,
+        (text, reading): (&Text, &Text),
+        readings: &[(Text, i32)],
+    ) {
+        let predicted = self.id(user, state, text, &[]);
+        let next = self.id(user, state, text, reading);
         let summed: i32 = readings.iter().map(|r| r.1).sum();
-        let for_prediction = key.next_reading.is_empty();
-        let mut paired = count;
-        if !for_prediction {
-            paired = 0;
-            for (reading, c) in &readings {
-                if !reading.is_empty() && self.id(user, state, &key.next, reading) == next {
-                    paired += c;
-                }
+        let for_prediction = reading.is_empty();
+        let mut paired = 0;
+        for (r, c) in readings {
+            let counts =
+                if for_prediction { r.is_empty() } else { !r.is_empty() && self.id(user, state, text, r) == next };
+            if counts {
+                paired += c;
             }
         }
         let by_text =
-            state.word_uses.get(&key.prev).and_then(|r| r.get(&Text::new())).map_or(0, |u| u.sum_from(from(state)));
+            state.word_uses.get(before).and_then(|r| r.get(&Text::new())).map_or(0, |u| u.sum_from(from(state)));
         self.ids_now(user);
-        if !self.text_ids.contains_key(&key.prev) {
-            let ids = user.ids_of_text(&key.prev);
-            self.text_ids.insert(key.prev.clone(), ids);
+        if !self.text_ids.contains_key(before) {
+            let ids = user.ids_of_text(before);
+            self.text_ids.insert(before.clone(), ids);
         }
-        for prev in self.text_ids[&key.prev].clone() {
+        for prev in self.text_ids[before].clone() {
             if predicted != NO_WORD {
                 user.set_predicted(prev, predicted, summed as f32);
             }
             if next != NO_WORD {
                 let cap = user.count(prev).max(by_text as f32);
+                if cap < paired as f32 && !self.held.contains(before) {
+                    self.held.insert(before.clone());
+                }
                 user.set_pair(prev, next, (paired as f32).min(cap), for_prediction);
             }
         }
@@ -366,6 +525,14 @@ fn from(state: &LearnState) -> i32 {
     state.day - WINDOW + 1
 }
 
+// the record's pairs with one of [texts] in them; most of thousands are told by a character
+fn pairs_with<'s>(state: &'s LearnState, texts: &HashSet<Text>) -> Vec<(&'s PairKey, &'s Counted)> {
+    let bit = |t: &Text| t.first().map_or(0, |c| 1u64 << (c & 63));
+    let firsts = texts.iter().map(bit).fold(0, |a, b| a | b);
+    let has = |t: &Text| firsts & bit(t) != 0 && texts.contains(t);
+    state.pairs.iter().filter(|(k, _)| has(&k.prev) || has(&k.next)).collect()
+}
+
 fn phrase(user: &mut UserModel, text: &[u16], c: Option<&Counted>) {
     user.continuations.set(text, c.map_or(0, |c| c.count), c.map_or(0, |c| c.last_day), PAIRS);
 }
@@ -373,7 +540,9 @@ fn phrase(user: &mut UserModel, text: &[u16], c: Option<&Counted>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::learn::LearnRecord;
     use crate::learn::clock::LearnClock;
+    use crate::learn::control::log_rewrites::clear_since;
     use crate::learn::imported::{Incoming, plan};
     use crate::learn::log::{LearnLog, LogOptions};
     use crate::learn::record::{Code, Row, Words, kinds};
@@ -410,12 +579,16 @@ mod tests {
 
     impl Learner {
         fn new() -> Self {
+            Self::over(words().model())
+        }
+
+        fn over(mut model: UserModel<'static>) -> Self {
             let clock = Arc::new(Days(AtomicI64::new(1_790_000_000_000)));
             let mut log = LearnLog::new(None, clock.clone(), LogOptions::default());
             let changes: Arc<Mutex<Vec<Changes>>> = Arc::default();
             let told = changes.clone();
             log.listener = Some(Box::new(move |c: &Changes| told.lock().unwrap().push(c.clone())));
-            let (mut model, mut counts) = (words().model(), HabitCounts::new());
+            let mut counts = HabitCounts::new();
             counts.attach(&mut model, log.state());
             Learner { clock, log, changes, model, counts, settles: true }
         }
@@ -448,6 +621,13 @@ mod tests {
 
         fn forget(&mut self, text: &str) {
             self.log.forget(&u16s(text));
+            self.told();
+        }
+
+        // 清掉最近, over the last [n] minutes
+        fn reads_again(&mut self, n: i32) {
+            let cut = self.log.state().last_minute - n;
+            self.log.rewrite_forgetting(&mut |log, to| clear_since(log, cut, to)).expect("rewritten");
             self.told();
         }
 
@@ -721,5 +901,122 @@ mod tests {
             l.type_in("解", "jie", "");
         }
         assert_eq!(below(&l), [false, false, false, false, false, true]);
+    }
+
+    // what a rebuild gives, of the ways to a word and the totals too
+    fn everything(l: &Learner) -> (Vec<Pairs>, Vec<bool>, Vec<String>) {
+        let below = READINGS.iter().map(|(_, r)| l.typed_below(r)).collect();
+        let mut more = vec![format!("{}", l.model.total)];
+        for (t, _) in READINGS {
+            more.push(format!("{t} {} {:?}", l.model.typed_text(&u16s(t)), l.model.continuations.of(&u16s(t))));
+        }
+        for (a, _) in READINGS {
+            for (b, _) in READINGS {
+                let p = l.model.probability(first_id(l, a), first_id(l, b));
+                more.push(format!("{a}>{b} {p}"));
+            }
+        }
+        (l.all().to_vec(), below, more)
+    }
+
+    fn first_id(l: &Learner, text: &str) -> i32 {
+        l.model.ids_of_text(&u16s(text)).first().copied().unwrap_or(NO_WORD)
+    }
+
+    const READINGS: [(&str, &str); 11] = [
+        ("你", "ni"),
+        ("好", "hao"),
+        ("了", "le"),
+        ("了", "liao"),
+        ("行", "hang"),
+        ("行", "xing"),
+        ("你好", "ni hao"),
+        ("解", "jie"),
+        ("你解", "ni jie"),
+        ("好解", "hao jie"),
+        ("解了", "jie le"),
+    ];
+
+    #[test]
+    fn a_commit_taken_back_counts_as_if_all_were_counted_anew() {
+        let (mut taken, mut rebuilt) = (0, 0);
+        let seeds = std::env::var("SEEDS").map_or(8u64, |s| s.parse().expect("a number"));
+        for seed in 0..seeds {
+            let merged = ["好解 hao'jie 0.1", "行你 xing'ni 0.1"];
+            let model = || if seed % 3 == 0 { words().merged(&merged) } else { words().model() };
+            // the second counts all anew after each commit taken back
+            let mut both = [Learner::over(model()), Learner::over(model())];
+            let mut r = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+            let mut below = |n: usize| {
+                r ^= r << 13;
+                r ^= r >> 7;
+                r ^= r << 17;
+                (r >> 20) as usize % n
+            };
+            let mut seqs: Vec<i64> = Vec::new();
+            for step in 0..120 {
+                let (what, w, x, how) = (below(40), READINGS[below(11)], READINGS[below(11)], below(8));
+                let which = below(6);
+                let mut seq = None;
+                let was = both[0].counts.rebuilt;
+                let back = (what < 12 && !seqs.is_empty()).then(|| seqs.remove(seqs.len().saturating_sub(1 + which)));
+                for (i, l) in both.iter_mut().enumerate() {
+                    let at = || Code::new(u16s(kinds::FULL), u16s("a"));
+                    l.clock.0.fetch_add(60_000, Ordering::SeqCst);
+                    match what {
+                        0..12 => {
+                            if let Some(seq) = back {
+                                l.log.undo(seq);
+                                l.told();
+                                if i == 1 {
+                                    l.counts.rebuild(&mut l.model, l.log.state());
+                                }
+                            }
+                        }
+                        12 if how == 0 => l.forget(w.0),
+                        13 => l.log.pin(&at(), &u16s(w.0), &u16s(w.1), how % 2 == 0),
+                        14 => {
+                            let words = [w, ("解你", "jie ni")].map(|(t, r)| Incoming {
+                                text: u16s(t),
+                                reading: u16s(r),
+                                frequency: None,
+                            });
+                            l.log.imports(plan(step + 1, &u16s("a.txt"), 20000, &words, &mut |_, _| false));
+                        }
+                        15 => drop(l.log.event(|_, _| LearnRecord::ImportUndo { batch: step - 5 })),
+                        16 if how == 0 => l.days(1),
+                        17 => drop(l.model.list_by_hand(&read(w.0, w.1))),
+                        18 => l.model.unlist_by_hand(&read(w.0, w.1)),
+                        19 => drop(l.model.block(&read(w.0, w.1))),
+                        20 if how == 0 => l.reads_again(10 * which as i32),
+                        21 => drop(l.log.record_english(&u16s("a"), &u16s("word"), &u16s("word"), 0)),
+                        _ => {
+                            let table = how == 0;
+                            let kind = if table { WUBI } else { kinds::FULL };
+                            let word = |(t, r): (&str, &str)| Word::new(u16s(t), u16s(if table { "" } else { r }));
+                            let list = if how < 4 { vec![word(w)] } else { vec![word(w), word(x)] };
+                            let made = how % 3 == 1;
+                            let row = Row {
+                                flags: Row::PICK | Row::WHOLE | if made { Row::CORRECTED } else { 0 },
+                                words: Words::new(list),
+                                origin: if made { Row::NONE } else { Row::DICTIONARY },
+                                prev: u16s(if which == 0 { "" } else { READINGS[which + 1].0 }),
+                                ..row(kind, w.0, w.1, "")
+                            };
+                            seq = l.log.record(vec![row], &[], &[]).map(|c| c.seq);
+                        }
+                    }
+                    l.told();
+                }
+                seqs.extend(seq);
+                if back.is_some() {
+                    taken += 1;
+                    rebuilt += both[0].counts.rebuilt - was;
+                }
+                let [a, b] = &both;
+                assert_eq!(everything(a), everything(b), "seed {seed} step {step}: {what} {w:?} {x:?} {how}");
+            }
+        }
+        assert!(rebuilt * 4 < taken, "{rebuilt} of {taken} counted all anew");
     }
 }

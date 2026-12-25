@@ -82,6 +82,10 @@ pub struct Changes {
     pub removed: LinkedMap<Text, Text>,
     pub forgotten: Vec<Text>,
     pub recount: bool,
+    // counted anew for more than commits taken back
+    anew: bool,
+    /// Pinyin's and the tables' commits taken back.
+    pub undone: Vec<Commit>,
     pub window: bool,
     pub commits: Vec<Commit>,
     pub imports: bool,
@@ -98,6 +102,17 @@ impl Changes {
             && self.commits.is_empty()
             && !self.imports
             && !self.pins
+    }
+
+    /// The commits taken back, where the counts change for those alone.
+    pub fn only_undone(&self) -> Option<&[Commit]> {
+        let more = self.anew || self.window || self.imports || self.pins;
+        (self.recount && !more && self.removed.is_empty() && self.commits.is_empty()).then_some(&self.undone)
+    }
+
+    fn all_anew(&mut self) {
+        self.recount = true;
+        self.anew = true;
     }
 
     /// From [was] to [now], a state rebuilt: user words that came and went, every count anew.
@@ -117,7 +132,7 @@ impl Changes {
                 c.formed.insert(text.clone(), m.reading.clone());
             }
         }
-        c.recount = true;
+        c.all_anew();
         c.imports = true;
         c
     }
@@ -357,7 +372,7 @@ impl LearnState {
                 self.forget(text);
             }
             PhraseForget { text, .. } => {
-                self.changes.recount = true;
+                self.changes.all_anew();
                 self.phrases.remove(text);
             }
             NoPredict { prev, text, on, .. } => {
@@ -878,6 +893,7 @@ impl LearnState {
         self.changes.recount = true;
         match undone {
             LearnRecord::Commit(c) => {
+                self.changes.undone.push(c.clone());
                 self.run_undone(undone_seq);
                 self.uncount(c)
             }
@@ -1010,7 +1026,7 @@ impl LearnState {
     /// Forgets [text] under every code and after every word, and its pieces' habits of following each other in it;
     /// no undo restores its firsts.
     fn forget(&mut self, text: &[u16]) {
-        self.changes.recount = true;
+        self.changes.all_anew();
         self.changes.forgotten.push(text.to_vec());
         self.remove_stats_if(|k, _| k.text == text);
         self.word_uses.remove(text);
@@ -1088,7 +1104,7 @@ impl LearnState {
 
     fn absorb(&mut self, minute: i32, added: &[LearnRecord], removed: &[LearnRecord]) {
         use LearnRecord::*;
-        self.changes.recount = true;
+        self.changes.all_anew();
         for r in removed {
             match r {
                 MineRow { text, .. } => self.forget(text),
@@ -1403,7 +1419,7 @@ fn keyed(row: &Row) -> bool {
 }
 
 // the pairs a commit's words make, after the word before them
-fn pairs_of(row: &Row) -> Vec<PairKey> {
+pub(crate) fn pairs_of(row: &Row) -> Vec<PairKey> {
     let mut out = Vec::new();
     let mut prev = row.prev.clone();
     for w in heard(row) {
@@ -1416,7 +1432,7 @@ fn pairs_of(row: &Row) -> Vec<PairKey> {
 }
 
 /// Whole phrases [c] used: its whole rows' texts and the phrase a 联想 pick continued with.
-fn phrases_of(c: &Commit) -> Vec<Text> {
+pub(crate) fn phrases_of(c: &Commit) -> Vec<Text> {
     let mut out = Vec::new();
     for row in &c.rows {
         if !row.whole() || row.flags & Row::RETYPED != 0 || kinds::is(&row.code.kind, kinds::PREDICTION) {
