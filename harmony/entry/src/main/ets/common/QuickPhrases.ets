@@ -137,3 +137,5 @@ export const UNFAVORITED: Record<string, string> = {
 };
 
 export const FAVORITED: Record<string, string> = { 'added': '已收藏', 'already': '已在收藏里', 'gone': '这一条已经删除' };
+export const RECENT_KEEPS_NONE = '剪贴板历史上限是 0，复制的内容不会留下';
+

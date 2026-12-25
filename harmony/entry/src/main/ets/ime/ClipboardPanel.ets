@@ -12,9 +12,10 @@ import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
 import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
-import { CLIP_KINDS, CLIP_LINES, ClipKindName, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
+import { CLIP_KINDS, CLIP_LINES, ClipKindName, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, RECENT_KEEPS_NONE, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
 import { CANDIDATES, CandidateState, cornersOf } from './CandidateBar';
+import { clipsDeleted } from './ClipWatch';
 import { css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
@@ -316,6 +317,7 @@ class ClipboardState {
     this.with((clips: Clips) => {
       const undo: ClipUndo = clips.deleteRecent(id);
       if (undo.clips.length > 0) {
+        clipsDeleted(undo.clips.map((c: Clip) => c.id));
         Typing.tell(`已删除 ${undo.clips.length} 项`, () => this.undo(undo));
       }
     });
@@ -1107,7 +1109,7 @@ export struct ClipboardPanel {
           this.note('还没有收藏', FAVORITES_EMPTY[clipFavoritesEmpty(Typing.settingsNow().clipboardOn, Typing.settingsNow().clipboardLimit)],
             'clip-no-favorites')
         } else if (this.shows() === 'Empty') {
-          this.note('还没有记录', clipsRead() ? '键盘弹出时，复制的文字会记在这里' :
+          this.note('还没有记录', Typing.settingsNow().clipboardLimit === 0 ? RECENT_KEEPS_NONE : clipsRead() ? '键盘弹出时，复制的文字会记在这里' :
             '复制后点右上角的「粘贴」：文字上屏，也记在这里。没在设置的「剪贴板」里允许读取剪贴板，键盘自己读不了', 'clip-empty')
         } else {
           this.cards()

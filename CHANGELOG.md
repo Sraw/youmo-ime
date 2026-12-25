@@ -136,6 +136,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：设置里开着一条滑动列的编辑框时，在键盘上挪了别的滑动列，保存后不再退回去。
 - 鸿蒙：读屏念得出各页右下角 ＋ 是加什么；**地址后缀** 每行有 **上移**、**删除**，开着读屏也能排序、删除。
 - 鸿蒙：加自定义短语、常用词、语音写法没存上时，对话框留着，填的字还在。
+- 鸿蒙：在剪贴板面板删掉一条后，候选栏不再提示粘贴它；历史上限设成 0 时，面板写明复制的内容不会留下。
 
 ### Main changes
 
@@ -257,6 +258,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: items moved in a scrolling column on the keyboard while another column's editor is open in the settings are no longer put back by its save.
 - HarmonyOS: a screen reader says what the ＋ at the foot of a page adds, and each row of the address endings has 上移 and 删除, so they can be put in order and removed with it on.
 - HarmonyOS: a custom phrase, common word or spoken form that could not be saved keeps its form open with what was typed.
+- HarmonyOS: a clip deleted in the clipboard panel is no longer offered on the candidate bar, and with the history limit at 0 the panel says that nothing copied is kept.
 
 ---
 
