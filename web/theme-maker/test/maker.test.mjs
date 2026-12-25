@@ -316,6 +316,18 @@ test('a key tapped is picked alone; with 加选 or Shift it is added or dropped,
   assert.deepEqual(rows.filter(([, was, key, more, at, want]) => !isDeepStrictEqual(pickKey(was, key, more, at), want)).map(([why]) => why), []);
 });
 
+test('as a page opens, a draft not read is tried again, and never taken for none', async () => {
+  const s = memoryStore();
+  assert.equal(await M.firstDraft(s), null, 'none there');
+  await M.keepDraft(s, M.doc('<theme name="old"/>'), {}, [], { id: 'old' });
+  const { read } = s;
+  let fails = 2;
+  s.read = async (act) => { if (fails-- > 0) throw new Error('no'); return read(act); };
+  assert.equal((await M.firstDraft(s)).key, 'old');
+  fails = Infinity;
+  await assert.rejects(M.firstDraft(s), /no/);
+});
+
 test('the environment is the engine\'s: every board and form builds, its size the device\'s keyboard', () => {
   const d = M.fromBuiltin(E, 'material');
   for (const board of M.BOARDS) {
@@ -338,6 +350,9 @@ test('the environment is the engine\'s: every board and form builds, its size th
   const ids = (ime) => shown(ime).map((k) => k.id).filter((id) => ['shift', 'lookup', 'semicolon', 'star'].includes(id));
   assert.deepEqual(['wubi', 'cangjie', 'ziranma', 'erbi'].map(ids), [['shift'], ['star', 'lookup'], ['lookup'], ['semicolon', 'lookup']], 'the keys the app has for each table');
   assert.equal(shown('cangjie').find((k) => k.id === 'a').label, '日');
+  // the engine's own table (core's roots.rs)
+  const roots = /const CANGJIE: &str =\s*"([^"]*)"/.exec(readFileSync(new URL('../../../lib/engine-rs/core/src/table/roots.rs', import.meta.url), 'utf8'))[1];
+  assert.equal(Object.entries(M.CANGJIE_ROOTS).map(([k, r]) => k.slice(5) + r).join(' '), roots);
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).width, 2340);
   // turned, 标准's four rows: 48 dp on a phone, 56 dp where the short side is 600 dp or more (061-landscape-height)
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).height, Math.round(192 * 2.625));

@@ -79,7 +79,7 @@
   const { sameFiles } = M;
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
-  const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
+  let store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
   function toast(text, ms = 3500) {
     const t = $('toast');
@@ -1971,7 +1971,14 @@
     fontsLoaded = Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')])).catch(() => null);
     wire();
     await fontsLoaded;
-    let kept = store ? await M.draft(store) : null;
+    let kept = null;
+    let unread = false;
+    try {
+      kept = store && await M.firstDraft(store);
+    } catch (e) {
+      store = null; // one may be there: nothing written over it until the page is loaded again
+      unread = true;
+    }
     const restore = async (from) => {
       // a board since gone would draw nothing
       const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
@@ -2044,6 +2051,7 @@
     const first = M.fromBuiltin(E, 'material');
     set(M.doc(M.withName(first.xml, NEW_NAME)), { fresh: true });
     $('new-panel').showModal();
+    if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
   start();

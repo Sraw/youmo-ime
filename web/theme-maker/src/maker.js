@@ -434,7 +434,8 @@
     }
     return all.length > 1 && all[1].at > all[0].at ? all[1] : all[0] || null;
   }
-  function draft(store) {
+  const UNREAD_DRAFT = '这次读不到草稿，也不会存草稿：做好了记得点「保存」。刷新页面可以再试';
+  function readDraft(store) {
     return store.read(async (t) => {
       const v = await newest(t);
       if (!v) return null;
@@ -450,7 +451,15 @@
       const d = doc(v.doc.xml, files || {}, v.doc.layouts || {});
       if (v.v === 4) keptFiles.set(store, { id: v.files, files: d.files });
       return { doc: d, env: v.env || null, crops: v.crops || [], at: v.at, key: keyOf(v), under: v.under || null };
-    }).catch(() => null);
+    });
+  }
+  const draft = (store) => readDraft(store).catch(() => null);
+  /** The draft as a page opens, a read that fails tried again: throws where none is answered, which is not that there is no draft. */
+  async function firstDraft(store) {
+    for (const ms of [200, 600]) {
+      try { return await readDraft(store); } catch (e) { await new Promise((r) => setTimeout(r, ms)); }
+    }
+    return readDraft(store);
   }
   // one written before drafts had an id: by its time
   const keyOf = (v) => v.id || 'at ' + v.at;
@@ -583,7 +592,7 @@
     ziranma: table({ tableLookUp: true }), erbi: table({ tableLookUp: true, tableExtra: 'semicolon' }),
   };
   /** What {root:a}… show, by EnvJson's texts.other. */
-  const CANGJIE_ROOTS = Object.fromEntries([...'日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜'].map((r, n) => ['root:' + String.fromCharCode(97 + n), r]));
+  const CANGJIE_ROOTS = Object.fromEntries([...'日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜重'].map((r, n) => ['root:' + String.fromCharCode(97 + n), r]));
 
   /** As the app ships it (`punc.mb.zh_CN`): the test holds it to the app's file. */
   const ZH_PUNCTUATION = {
@@ -1257,7 +1266,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, TABLES, CANGJIE_ROOTS, NINE, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, firstDraft, UNREAD_DRAFT, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
