@@ -164,8 +164,8 @@ impl EnglishBlocks {
         gone
     }
 
-    /// `clear`: all, unknown lines too; a file that did not read is deleted unread.
-    pub fn clear(&mut self) {
+    /// `clear`: all, unknown lines too; a file that did not read is deleted unread. Whether none is left on the disk.
+    pub fn clear(&mut self) -> bool {
         self.clear_list();
         // what a write killed halfway left has the words too
         if let Some(half) = self.dir.as_ref().map(|d| d.file(&format!("{FILE}.new")))
@@ -173,7 +173,9 @@ impl EnglishBlocks {
             && !half.delete()
         {
             (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+            return false;
         }
+        !self.unread && !self.unwritten
     }
 
     fn clear_list(&mut self) {
@@ -189,7 +191,7 @@ impl EnglishBlocks {
             }
             return;
         }
-        if self.words.is_empty() && self.unknown.is_empty() {
+        if self.words.is_empty() && self.unknown.is_empty() && !self.unwritten {
             return;
         }
         self.words = LinkedMap::new();
@@ -370,6 +372,18 @@ mod tests {
             blocks.clear();
             assert!(!half.exists() && told.lock().unwrap().is_empty(), "{text:?}");
         }
+    }
+
+    #[test]
+    fn a_clear_the_disk_refused_is_done_by_the_next() {
+        let disk = Disk::new("clear-refused");
+        let (mut blocks, _) = disk.with("the\n");
+        disk.writable(false);
+        assert!(!blocks.clear() && blocks.is_empty());
+        assert_eq!(disk.text(), "the\n");
+        disk.writable(true);
+        assert!(blocks.clear());
+        assert_eq!(disk.text(), "");
     }
 
     #[test]

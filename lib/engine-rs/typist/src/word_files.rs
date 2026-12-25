@@ -239,7 +239,7 @@ pub enum ImportDone {
         unread: u64,
     },
     Restored,
-    /// Some of it is in memory alone. Importing again writes it only on an engine opened anew: this one has the words.
+    /// The disk did not take all of it: importing again once there is room does the rest.
     Unsaved,
     /// A restore all saved, but of its imported words past the keyboard's memory the disk let none go: 导入的词 takes
     /// them back once there is room. Not one to try again, which would no longer go back to before it.
@@ -257,11 +257,6 @@ pub struct BatchRow {
     pub file: String,
     pub day: i32,
     pub left: i32,
-}
-
-// a batch's line in the note [Typist::trim_restored] goes by
-fn noted(b: &BatchRow) -> String {
-    format!("{} {} {}", b.id, b.day, b.file.replace('\n', " "))
 }
 
 fn read_if_there(path: &Path) -> Result<Option<Vec<u8>>, String> {
@@ -349,12 +344,7 @@ impl Typist {
 
     /// Android's 退回恢复前 (`BackupOp.Revert`).
     pub fn revert_words(&self) -> Result<(), String> {
-        self.backup(RsBackupOp::Revert)?;
-        if let Some(dir) = &self.listener.user_dir {
-            // what it noted is gone, its ids given anew
-            let _ = std::fs::remove_file(dir.join(restore_stash::BROUGHT));
-        }
-        Ok(())
+        self.backup(RsBackupOp::Revert).map(|_| ())
     }
 
     /// Imports [from], which [prepare] wrote of the file named [name] and said holds [words] (none for a backup). An
@@ -389,8 +379,7 @@ impl Typist {
             return Ok((done, 0));
         }
         let mine = |b: &BatchRow| had.iter().any(|h| (&h.file, h.day) == (&b.file, b.day));
-        let over = past(most, self.import_batches()?, |b| !mine(b));
-        let dropped = self.kept(|t| t.purge_imports(&over))?;
+        let dropped = self.kept(|t| t.purge_past(most, |b| !mine(b)))?;
         Ok(match (dropped, done) {
             (Some(n), done) => (done, n),
             (None, ImportDone::Restored) => (ImportDone::Undropped, 0),
@@ -398,20 +387,17 @@ impl Typist {
         })
     }
 
-    /// What this engine merged as it opened on [user_dir] brought of imports, added to the note for
-    /// [Typist::trim_restored]: the keyboard may be the one that merges, more than once before the app opens.
-    pub(crate) fn note_restored(&self, user_dir: &Path) -> Result<(), String> {
-        let brought = self.engine.brought().map_err(|e| describe(&e))?;
-        if brought.is_empty() {
-            return Ok(());
+    // [past]'s, and again while the words another batch had too leave more
+    fn purge_past(&self, most: usize, brought: impl Fn(&BatchRow) -> bool) -> Result<u64, String> {
+        let mut gone = 0;
+        loop {
+            let now = self.import_batches()?;
+            let over = past(most, now.clone(), &brought);
+            gone += self.purge_imports(&over)?;
+            if over.is_empty() || self.import_batches()? == now {
+                return Ok(gone);
+            }
         }
-        let note = user_dir.join(restore_stash::BROUGHT);
-        let mut lines = read_if_there(&note)?.unwrap_or_default();
-        for b in brought {
-            let row = BatchRow { id: b.id, file: b.file.lossy(), day: b.local_day, left: b.left };
-            lines.extend_from_slice(format!("{}\n", noted(&row)).as_bytes());
-        }
-        std::fs::write(note, lines).map_err(|e| e.to_string())
     }
 
     /// [Typist::import_within]'s end for the restores merged as engines opened on [user_dir], once. An error where the
@@ -420,9 +406,8 @@ impl Typist {
         let note = user_dir.join(restore_stash::BROUGHT);
         let Some(lines) = read_if_there(&note)? else { return Ok(0) };
         let lines = String::from_utf8_lossy(&lines);
-        let now = self.import_batches()?;
-        let over = past(most, now, |b| lines.lines().any(|l| l == noted(b)));
-        let dropped = self.kept(|t| t.purge_imports(&over))?.ok_or("not all of it saved")?;
+        let brought = |b: &BatchRow| lines.lines().any(|l| l == restore_stash::noted(b.id, b.day, &b.file));
+        let dropped = self.kept(|t| t.purge_past(most, brought))?.ok_or("not all of it saved")?;
         std::fs::remove_file(&note).map_err(|e| e.to_string())?;
         Ok(dropped)
     }
@@ -452,9 +437,9 @@ impl Typist {
         let text = String::from_utf8(bytes).map_err(|_| "not UTF-8")?;
         let lines: Vec<String> = text.split('\n').map(str::to_string).collect();
         let name = name.chars().take(MAX_NAME).collect();
+        let refused = self.refused();
         let done = self.engine.import_words(self.time(), lines, name).map_err(|e| describe(&e))?;
-        // nothing new too: its words may be those an import before left in memory
-        if !lists_saved() || !self.record_saved()? {
+        if !lists_saved() || !self.record_saved()? || self.refused() > refused {
             return Ok(ImportDone::Unsaved);
         }
         Ok(ImportDone::Words {
@@ -476,14 +461,14 @@ impl Typist {
         Ok(rows)
     }
 
-    /// 撤掉这批: [batch] as listed (a clear starts the ids anew), the user's own words staying. How many went; 0 for
-    /// no such batch.
-    pub fn drop_import(&self, batch: &BatchRow) -> Result<u64, String> {
+    /// 撤掉这批: [batch] as listed (a clear starts the ids anew), the user's own words and another batch's staying. How
+    /// many went; None for no such batch, or where the disk refused it.
+    pub fn drop_import(&self, batch: &BatchRow) -> Result<Option<u64>, String> {
         let same = |b: &BatchRow| (b.id, &b.file, b.day) == (batch.id, &batch.file, batch.day);
         if !self.import_batches()?.iter().any(same) {
-            return Ok(0);
+            return Ok(None);
         }
-        Ok(self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))?.unwrap_or(0))
+        self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))
     }
 
     /// [drop_import](Self::drop_import), and out of the record's file: for a keyboard short of memory, which would hold
@@ -494,26 +479,20 @@ impl Typist {
 
     /// [purge_import](Self::purge_import), undone by [Typist::undo_removal].
     pub fn remove_import(&self, batch: &BatchRow) -> Result<Removed, String> {
-        let count = self.drop_import(batch)?;
-        let undo = match count {
-            0 => None,
-            // before the purge, after which the record holds none of it
-            _ => self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?,
-        };
-        if count > 0 {
-            self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
-        }
+        let Some(count) = self.drop_import(batch)? else { return Ok(Removed { count: 0, undo: None }) };
+        // before the purge, after which the record holds none of it
+        let undo = self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?;
+        self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
         Ok(Removed { count: usize::try_from(count).unwrap_or(usize::MAX), undo })
     }
 
-    /// [purge_import](Self::purge_import) of each, all dropped first: one sharing a word with another still there stays
-    /// in the file.
+    /// [purge_import](Self::purge_import) of each, all dropped first.
     pub fn purge_imports(&self, batches: &[BatchRow]) -> Result<u64, String> {
         let mut dropped = Vec::new();
         for b in batches {
-            dropped.push((b.id, self.drop_import(b)?));
+            dropped.extend(self.drop_import(b)?.map(|n| (b.id, n)));
         }
-        for (id, _) in dropped.iter().filter(|(_, n)| *n > 0) {
+        for (id, _) in &dropped {
             self.engine.purge_import(self.time(), *id).map_err(|e| describe(&e))?;
         }
         Ok(dropped.iter().map(|(_, n)| n).sum())
@@ -527,7 +506,8 @@ mod past_tests {
     #[test]
     fn a_restore_past_the_keyboards_memory_leaves_out_only_what_it_brought() {
         let batch = |id, file: &str, left| BatchRow { id, file: file.into(), day: 1, left };
-        let now = || vec![batch(1, "mine", 8), batch(2, "small", 2), batch(3, "large", 50)];
+        // a restore may number them anew
+        let now = || vec![batch(1, "small", 2), batch(2, "mine", 8), batch(3, "large", 50)];
         let files = |max| past(max, now(), |b| b.file != "mine").into_iter().map(|b| b.file).collect::<Vec<_>>();
         assert_eq!(files(60), Vec::<String>::new());
         assert_eq!(files(10), ["large"]);

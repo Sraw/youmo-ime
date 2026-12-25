@@ -10,6 +10,7 @@ use crate::typist::{Typist, describe};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
 use sha2::{Digest, Sha256};
+use std::cell::RefCell;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -177,10 +178,17 @@ fn is_on(file: &str) -> bool {
     !file.ends_with(OFF)
 }
 
+const RIME: &str = ".dict.yaml";
+
 /// A name a dictionary can be kept under: the picked file's own, its extension off (`PinyinDictManager.dictionaryName`).
 pub fn dictionary_name(file_name: &str) -> Option<String> {
     let base = file_name.rsplit('/').next().unwrap_or(file_name);
-    let name = base.rfind('.').map_or(base, |i| &base[..i]).trim();
+    // a Rime dictionary's whole extension, as on Android
+    let rime = base
+        .len()
+        .checked_sub(RIME.len())
+        .filter(|&i| base.is_char_boundary(i) && base[i..].eq_ignore_ascii_case(RIME));
+    let name = rime.or_else(|| base.rfind('.')).map_or(base, |i| &base[..i]).trim();
     let fits = !name.is_empty() && !name.starts_with('.') && name.len() <= MAX_NAME && !name.contains(['/', '\0']);
     fits.then(|| name.to_string())
 }
@@ -345,7 +353,7 @@ fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// [out] as the base keeps them; [guess] gives a word without pinyin its reading (the engine's `pinyin_of`). The
 /// detection says what it is, for the confirming dialog; refused before anything is kept.
 pub fn prepare(
-    input: &mut dyn Read,
+    input: &mut dyn Picked,
     file_name: &str,
     out: &Path,
     base: Option<&Base>,
@@ -354,9 +362,23 @@ pub fn prepare(
     prepare_told(input, file_name, out, base, guess, &ImportWork::default())
 }
 
+/// A picked file, or what was converted of it.
+pub trait Picked: Read + Seek {}
+
+impl<T: Read + Seek> Picked for T {}
+
+// one reading of the file, from where it was wound back to
+struct Again<'a, 'f>(&'a RefCell<&'f mut dyn Picked>);
+
+impl Read for Again<'_, '_> {
+    fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+        self.0.borrow_mut().read(out)
+    }
+}
+
 /// [prepare] for a page that shows [work] and may cancel it.
 pub fn prepare_told(
-    input: &mut dyn Read,
+    input: &mut dyn Picked,
     file_name: &str,
     out: &Path,
     base: Option<&Base>,
@@ -371,35 +393,45 @@ pub fn prepare_told(
     } else {
         MAX_TEXT
     };
-    let mut bytes = Vec::new();
-    input.take(max + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > max {
+    let size = input.seek(SeekFrom::End(0))?;
+    if size > max {
         return Err(Refusal::Format(Reason::TooLarge));
     }
+    input.rewind()?;
     if (lower.ends_with(".scel") || lower.ends_with(".dict")) && !work.began(Step::Converting) {
         return Err(Refusal::Cancelled);
     }
     let text = if lower.ends_with(".scel") {
-        let mut text = String::new();
+        let (mut text, mut bytes) = (String::new(), Vec::new());
+        input.read_to_end(&mut bytes)?;
         scel::read(&bytes, &mut |w| {
             text.push_str(&w.line());
             text.push('\n');
             Ok(())
         })
         .map_err(|e| Refusal::Format(scel::refusal(&e)))?;
-        text.into_bytes()
+        Some(text)
     } else if lower.ends_with(".dict") {
-        let mut text = String::new();
+        let (mut text, mut bytes) = (String::new(), Vec::new());
+        input.read_to_end(&mut bytes)?;
         libime_files::pinyin_lines(&bytes, &mut |l| {
             text.push_str(&l);
             text.push('\n');
         })
         .map_err(|_| Refusal::Format(Reason::Unreadable))?;
-        text.into_bytes()
+        Some(text)
     } else {
-        bytes
+        None
     };
-    if word_list_files::is_own_export(&text[..text.len().min(64 << 10)]) {
+    // a text as large as [MAX_TEXT] is read where it is, over again, never held
+    let mut converted = text.map(io::Cursor::new);
+    let (size, input): (u64, &mut dyn Picked) = match converted.as_mut() {
+        Some(t) => (t.get_ref().len() as u64, t),
+        None => (size, input),
+    };
+    let mut head = Vec::new();
+    input.take(64 << 10).read_to_end(&mut head)?;
+    if word_list_files::is_own_export(&head) {
         return Err(Refusal::OwnExport);
     }
     let data = base.and_then(Base::data);
@@ -430,13 +462,18 @@ pub fn prepare_told(
     };
     let mut progress = |share| if work.went(Step::Analysing, share) { Ok(()) } else { Err(Cancelled) };
     let options = Options {
-        size: text.len() as u64,
+        size,
         write: Some(&mut write),
         knows: knows.as_mut().map(|k| k as &mut dictionary_format::Knows),
         guess: guessing.as_mut().map(|g| g as &mut dictionary_format::Guess),
         progress: Some(&mut progress),
     };
-    let analysed = dictionary_format::analyse(&mut || Ok(Box::new(&text[..])), options);
+    let input = RefCell::new(input);
+    let mut open = || {
+        input.borrow_mut().rewind()?;
+        Ok(Box::new(Again(&input)) as Box<dyn Read>)
+    };
+    let analysed = dictionary_format::analyse(&mut open, options);
     drop(write);
     if let Some(e) = failed {
         return Err(e.into());

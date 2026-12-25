@@ -10,6 +10,11 @@ export interface CandidatePage {
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
  *  and candidates. handedBack: the engine left the key; after that the keyboard does what it does in the field
  *  (Enter: the field's action; Backspace: delete the character before the cursor). */
+export interface RecentCleared {
+  fromMinute: number;
+  said: string;
+}
+
 export interface KeyReply {
   commit: string;
   deleteBefore: number;
@@ -840,8 +845,9 @@ export class Engine {
    *  (back to as installed). False if there is nothing to clear yet (the learning not there before the first
    *  unlock); throws if the record could not be written. */
   clearLearned(all: boolean): boolean;
-  /** 清掉最近: span TenMinutes, Hour or Today; as clearLearned answers. */
-  clearRecent(span: string): boolean;
+  /** 清掉最近: span TenMinutes, Hour or Today. The minute since the epoch cleared from and what to say; null where
+   *  clearLearned answers false. */
+  clearRecent(span: string): RecentCleared | null;
   /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone), 常用词 as
    *  formatCommonWords did, and 生僻字屏蔽 as RareChars.updated did (empty: off). */
   setAdditions(phrases: string, commonWords: string, rareChars: string): void;

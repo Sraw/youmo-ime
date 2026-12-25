@@ -940,7 +940,7 @@ final class SceneView: UIView {
         let s = scale
         let words = keysSpeech(keys: scene.keys.map {
             KeySaid(id: $0.id, role: $0.role, label: $0.label, a11y: $0.a11y, states: Data($0.states), longPress: $0.actions["long-press"])
-        })
+        }, numberPad: board == "Number")
         accessibilityElements = zip(scene.keys, words).enumerated().map { i, pair in
             let (k, said) = pair
             let e = KeyElement(accessibilityContainer: self)

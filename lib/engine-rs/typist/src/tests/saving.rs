@@ -8,7 +8,7 @@ use youmo_engine::learn::backup::backups::{BEFORE_RESTORE, BEFORE_RESTORE_PLAN, 
 use youmo_engine::learn::records::encode;
 use youmo_engine::store::RecordFormat;
 use youmo_engine::text::u16s;
-use youmo_engine_ffi::RsSpan;
+use youmo_engine_ffi::{RsBackupOp, RsSpan};
 
 const FULL_DISK: &str = "YOUMO_FULL_DISK";
 
@@ -422,14 +422,15 @@ fn what_a_menu_does_that_the_record_refuses_is_taken_back() {
 }
 
 #[test]
-fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
+fn an_import_the_disk_refuses_is_not_done_and_a_smaller_one_after_it_is() {
     if let Some((t, dir)) = full_disk() {
         assert_eq!(import(&t, &dir.join("large"), ""), ImportDone::Unsaved);
-        assert_eq!(import(&t, &dir.join("small"), "你泥泥 ni'ni'ni 5\n"), ImportDone::Unsaved);
-        assert_eq!(saving(&t), (true, true, false), "the small one is written");
+        assert!(t.import_batches().unwrap().is_empty());
+        let small = import(&t, &dir.join("small"), "你泥泥 ni'ni'ni 5\n");
+        assert_eq!(small, ImportDone::Words { imported: 1, added: 0, blocked: 0, unread: 0 });
+        assert_eq!(saving(&t), (true, true, true));
         let batch = t.import_batches().unwrap().remove(0);
-        assert!(batch.file == "small" && t.kept(|t| t.drop_import(&batch)).unwrap().is_none());
-        assert!(t.kept(|t| t.put_word("你泥", "ni ni", false)).unwrap().is_none());
+        assert!(batch.file == "small" && t.kept(|t| t.drop_import(&batch)).unwrap() == Some(Some(1)));
         return;
     }
     let (p, dir) = (pack("large-refused"), scratch("large-refused-files"));
@@ -439,7 +440,7 @@ fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
     make_a_word(&mut t);
     // closed waiting for its writes, else the second process may find the store still held
     t.close(5000).unwrap();
-    on_a_full_disk("a_small_change_written_after_a_large_one_refused_is_not_told_as_saved", &p, &user);
+    on_a_full_disk("an_import_the_disk_refuses_is_not_done_and_a_smaller_one_after_it_is", &p, &user);
 }
 
 #[test]
@@ -450,7 +451,7 @@ fn a_deletion_the_disk_refuses_is_not_done() {
     };
     let drop = |t: &Typist| {
         let batch = t.import_batches().unwrap().remove(0);
-        t.kept(|t| t.drop_import(&batch)).unwrap()
+        t.kept(|t| t.drop_import(&batch)).unwrap().flatten()
     };
     if let Some((t, _)) = full_disk() {
         let item = |n: usize| RsLearningOp::RemoveItems {
@@ -536,7 +537,31 @@ fn clearing_the_last_hour_forgets_a_pick_made_in_it() {
     typed(&mut t, "ni");
     t.pick(was as i32, &word, true).unwrap();
     assert!(at(&mut t).is_some_and(|i| i < was), "learned");
-    assert_eq!(t.clear_recent("Hour"), Ok(true));
+    assert_eq!(t.clear_recent("Hour").unwrap().unwrap().said, "已清掉");
     assert_eq!(at(&mut t), Some(was), "forgotten");
     assert!(t.clear_recent("Week").is_err());
+
+    // no clear goes back past a restore, whose record is one piece
+    let bytes = t.backup(RsBackupOp::Copy).unwrap().bytes.unwrap();
+    t.backup(RsBackupOp::Restore { bytes }).unwrap();
+    let since = t.time().now.div_euclid(60_000) as i32;
+    let cleared = t.clear_recent("Hour").unwrap().unwrap();
+    assert!((since - 1..=since + 1).contains(&cleared.from_minute));
+    assert!(cleared.said.ends_with("以后学到的，再早的清不掉"), "{cleared:?}");
+}
+
+#[test]
+fn a_clear_that_does_not_reach_as_far_as_asked_says_from_when() {
+    // 00:20 in Shanghai
+    let now = Time {
+        now: 1_792_427_400_000 - 1_792_427_400_000 % 86_400_000 + (16 * 60 + 20) * 60_000,
+        uptime: 0,
+        offset: ZONE,
+    };
+    let minute = (now.now / 60_000) as i32;
+    let said = |ago: i32, span| crate::typist::RecentCleared::from(minute - ago, span, now).said;
+    assert_eq!([said(10, RsSpan::TenMinutes), said(60, RsSpan::Hour), said(20, RsSpan::Today)], ["已清掉"; 3]);
+    assert_eq!(said(9, RsSpan::TenMinutes), "已清掉 00:11 以后学到的，再早的清不掉");
+    assert_eq!(said(25, RsSpan::Hour), "已清掉 23:55 以后学到的，再早的清不掉");
+    assert_eq!(said(19, RsSpan::Today), "已清掉 00:01 以后学到的，再早的清不掉");
 }

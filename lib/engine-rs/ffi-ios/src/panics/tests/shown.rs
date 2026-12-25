@@ -30,6 +30,12 @@ use std::sync::Arc;
 
 struct NoClock;
 
+struct NoLogs;
+
+impl crate::log_door::EngineLogs for NoLogs {
+    fn log(&self, _: bool, _: String, _: String) {}
+}
+
 impl KeyClockPort for NoClock {
     fn now_ms(&self) -> i64 {
         0
@@ -168,7 +174,7 @@ fn of_the_scene() -> Vec<Door> {
         ),
         ("SceneMeasurer::tell", on(&measurer, |m| m.tell(vec![]))),
         ("scene_typed", Box::new(|| assert!(scene_typed(text("engine-wubi"), None).is_empty()))),
-        ("keys_speech", Box::new(|| assert!(keys_speech(vec![]).is_empty()))),
+        ("keys_speech", Box::new(|| assert!(keys_speech(vec![], false).is_empty()))),
         ("key_style", Box::new(|| assert!(key_style(text("Off"), text(""), text(""), text("")).is_none()))),
         ("bar_most", Box::new(|| assert_eq!(bar_most(text("Three")), 0))),
         ("code_tap_at", Box::new(|| assert_eq!(code_tap_at(5, 2, 1, text("ni'hao")), 4))),
@@ -255,6 +261,7 @@ fn of_the_choices(home: &str) -> Vec<Door> {
         ("engine_options", Box::new(|| assert!(engine_options(HashMap::new()).is_empty()))),
         ("merged_seen", Box::new(|| assert!(merged_seen(text("/nowhere"), text("/nowhere")).is_none()))),
         ("key_clock", Box::new(|| key_clock(Arc::new(NoClock)))),
+        ("log_to", Box::new(|| crate::log_door::log_to(Arc::new(NoLogs)))),
         (
             "back_up_addresses",
             Box::new(|| crate::addresses_door::back_up_addresses(text("/nowhere"), text("/nowhere"))),

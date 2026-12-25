@@ -3566,8 +3566,8 @@ export class Typing {
     try {
       const cleared = engine.clearRecent(span);
       // the pack read, so the phone is unlocked: the app has the learning
-      Typing.tell(cleared ? '已清掉' : 'App 正在用词库，过一会儿再试');
-      if (cleared) {
+      Typing.tell(cleared !== null ? cleared.said : 'App 正在用词库，过一会儿再试');
+      if (cleared !== null) {
         dropUndoAtKeyboard(Typing.store?.foundPath('') ?? '').then((kept: boolean) => {
           if (kept) {
             Typing.tell('上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除');

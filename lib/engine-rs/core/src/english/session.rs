@@ -1649,10 +1649,11 @@ impl Session for EnglishSession<'_> {
         }
         offer_rules::offers(
             true,
-            || get(&self.candidates, index).and_then(|w| self.learned_as(w)).is_some(),
+            // [recalled]'s is the word typed, there to go back to
+            || self.recalled.is_none() && get(&self.candidates, index).and_then(|w| self.learned_as(w)).is_some(),
             || false,
             || false,
-            || self.blockable(index),
+            || self.recalled.is_none() && self.blockable(index),
             false,
         )
     }

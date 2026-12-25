@@ -741,33 +741,38 @@ impl ChosenLayouts {
 const THEME_MADE: &str = "theme-layouts.json";
 
 /// The user's layouts in [home] for a theme's boards to join: each one's text, and those made of themes before.
-pub(crate) fn theme_layouts(home: &Path) -> youmo_themes::Layouts {
-    let text = |id: &str| -> Option<String> {
+pub(crate) fn theme_layouts(home: &Path) -> io::Result<youmo_themes::Layouts> {
+    // one that does not read, or too big for the keyboard to, is still the user's: there, never matching a theme's hash
+    let text = |id: &str| -> String {
         let mut bytes = Vec::new();
-        fs::File::open(file(home, id)).ok()?.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes).ok()?;
-        // one too big for the keyboard to read is still the user's: there, never matching a theme's hash
-        if bytes.len() > pack_layouts::MAX_BYTES {
+        let read = fs::File::open(file(home, id))
+            .and_then(|f| f.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes));
+        if read.is_err() || bytes.len() > pack_layouts::MAX_BYTES {
             bytes.clear();
         }
-        String::from_utf8(bytes).ok()
+        String::from_utf8(bytes).unwrap_or_default()
     };
-    let texts = ids(home).unwrap_or_default().into_iter().filter_map(|id| Some((id.clone(), text(&id)?))).collect();
+    let texts = ids(home)?.into_iter().map(|id| (id.clone(), text(&id))).collect();
     let made = fs::read(home.join(THEME_MADE))
         .ok()
         .and_then(|b| serde_json::from_slice::<std::collections::BTreeMap<String, String>>(&b).ok())
         .unwrap_or_default();
-    youmo_themes::Layouts { texts, made }
+    Ok(youmo_themes::Layouts { texts, made })
 }
 
-/// A theme's boards written as the user's layouts, and their hashes kept; the ids written.
+/// A theme's boards written as the user's layouts, and the hashes kept of those written, all or not; the ids written.
 pub(crate) fn keep_theme_layouts(
     home: &Path,
     mut was: youmo_themes::Layouts,
     made: Vec<youmo_themes::Made>,
 ) -> io::Result<Vec<String>> {
     let mut ids = Vec::new();
+    let mut all = Ok(());
     for m in made {
-        write(home, &m.id, &m.text)?;
+        all = write(home, &m.id, &m.text);
+        if all.is_err() {
+            break;
+        }
         was.made.insert(m.id.clone(), m.hash);
         ids.push(m.id);
     }
@@ -780,7 +785,7 @@ pub(crate) fn keep_theme_layouts(
         f.sync_all()?;
         fs::rename(new, home.join(THEME_MADE))?;
     }
-    Ok(ids)
+    all.map(|()| ids)
 }
 
 #[cfg(test)]
@@ -790,6 +795,38 @@ mod tests {
     fn example(id: &str) -> Vec<u8> {
         fs::read(format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR")))
             .unwrap()
+    }
+
+    #[test]
+    fn a_layout_that_does_not_read_is_never_a_themes_own() {
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir(d.path())).unwrap();
+        fs::write(file(d.path(), "bytes"), b"\xff\xfe").unwrap();
+        fs::create_dir(file(d.path(), "unread")).unwrap();
+        let texts = theme_layouts(d.path()).unwrap().texts;
+        assert_eq!(texts, [("bytes".into(), String::new()), ("unread".into(), String::new())].into());
+        fs::remove_dir_all(dir(d.path())).unwrap();
+        fs::write(dir(d.path()), "").unwrap();
+        assert!(theme_layouts(d.path()).is_err(), "not told what is there, nothing is written over");
+    }
+
+    #[test]
+    fn a_themes_boards_written_before_one_that_was_not_keep_their_hashes() {
+        let d = tempfile::tempdir().unwrap();
+        let made = |id: &str| youmo_themes::Made {
+            id: id.into(),
+            name: id.into(),
+            text: "<keyboard/>".into(),
+            hash: "h".into(),
+            replaces: false,
+            commits: 0,
+            lacks: 0,
+        };
+        let was = theme_layouts(d.path()).unwrap();
+        assert!(keep_theme_layouts(d.path(), was, vec![made("one"), made("not/an/id"), made("two")]).is_err());
+        let now = theme_layouts(d.path()).unwrap();
+        assert_eq!(now.made, [("one".into(), "h".into())].into());
+        assert_eq!(now.texts.len(), 1);
     }
 
     type Stored = HashMap<String, SettingValue>;

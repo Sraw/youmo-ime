@@ -1701,3 +1701,46 @@ fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {
         e.press(ZIRANMA, event::CHAR, LOOKUP);
     });
 }
+
+// @Uat("TBL-461")
+#[test]
+fn a_look_up_read_again_still_shows_the_codes() {
+    world(false).run(|e| {
+        e.afresh(WUBI, "zni");
+        let shown = e.keys(WUBI, "h");
+        assert!(shown.looking_up && !shown.hints.iter().all(|h| h.is_empty()), "{shown:?}");
+        let again = e.press(WUBI, event::CHAR, AGAIN);
+        assert_eq!((again.looking_up, &again.hints, &again.candidates), (true, &shown.hints, &shown.candidates));
+    });
+}
+
+#[test]
+fn a_mark_in_a_look_up_puts_in_what_follows_a_picked_word_as_words_too() {
+    world(false).run(|e| {
+        e.afresh(WUBI, "znihao");
+        let at = e.at(WUBI, "你");
+        e.press(WUBI, event::PICK, at);
+        // back in the word picked
+        e.press(WUBI, event::CURSOR, 0);
+        let s = e.keys(WUBI, ",");
+        assert_eq!(text(&s.commit), "你好");
+    });
+}
+
+#[test]
+fn a_word_picked_in_a_look_up_whose_rest_went_in_as_letters_is_taken_back_as_it_is_deleted() {
+    let disk = Disk::new();
+    let undone = || disk.records().iter().filter(|r| matches!(r, LearnRecord::Undo { .. })).count();
+    world(false).on(disk.files()).run(|e| {
+        e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
+        e.keys(WUBI, "znihao");
+        let at = e.at(WUBI, "你");
+        e.press(WUBI, event::PICK, at);
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "你hao");
+        e.context(WUBI, &Context { after: Some(Vec::new()), ..Context::of(u16s("你hao")) }, true);
+        (0..4).for_each(|_| _ = e.press(WUBI, event::BACKSPACE, 0));
+        // deletions are settled by the next action
+        e.reset(WUBI);
+        assert_eq!(undone(), 1);
+    });
+}

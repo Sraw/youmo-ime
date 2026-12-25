@@ -85,6 +85,13 @@ extension TypingUITests {
         waitForExpectations(timeout: 10)
     }
 
+    /// A common word's guessed pinyin is filled in to be looked at, saved by the next 确定.
+    func commonPinyinFilled() {
+        app.buttons["editDone"].tap()
+        expectation(for: NSPredicate(format: "value MATCHES '[a-z ]+'"), evaluatedWith: app.textFields["commonPinyin"])
+        waitForExpectations(timeout: 10)
+    }
+
     func said(_ id: String, _ text: String) {
         let there = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text),
                                               object: app.staticTexts[id])
@@ -156,6 +163,8 @@ extension TypingUITests {
         try XCTSkipUnless((ProcessInfo.processInfo.environment["ENGINE_FILES"] ?? "").contains("charlevels"), "no charlevels")
         launch()
         let file = try group().appendingPathComponent("host/pinyin/rarechars.txt")
+        // on with no group: another test's would hold nothing
+        defer { try? FileManager.default.removeItem(at: file) }
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try "# youmo-rare-chars 1\non\t1\ngroups\t\nallow\t\nblock\t龘\n".write(to: file, atomically: true, encoding: .utf8)
         open("settings-words")
@@ -225,6 +234,7 @@ extension TypingUITests {
         app.buttons["addCommon"].tap()
         fill("commonText", "猴王")
         fill("commonReplacements", "石")
+        commonPinyinFilled()
         done()
         XCTAssertTrue(app.buttons["common-猴王"].waitForExistence(timeout: 5))
         step("35-common")
@@ -275,6 +285,27 @@ extension TypingUITests {
             XCTAssertFalse(candidate(text).exists, "\(text) is gone")
             for _ in keys { app.buttons["key-backspace"].tap() }
         }
+    }
+
+    /// A phrase turned off and then edited is still off; no handle to drag, its place being its own number.
+    // @Uat("WD-136")
+    func testAPhraseTurnedOffStaysOffWhenEdited() {
+        launch()
+        open("settings-words")
+        open("customPhrases")
+        app.buttons["addPhrase"].tap()
+        fill("phraseKey", "qzw")
+        fill("phraseValue", "北京市")
+        done()
+        turn("phraseOn-qzw", false)
+        app.buttons["phrase-qzw"].tap()
+        fill("phraseValue", "上海")
+        done()
+        XCTAssertTrue(app.buttons["phrase-qzw"].label.contains("上海"), app.buttons["phrase-qzw"].label)
+        XCTAssertEqual(app.switches["phraseOn-qzw"].firstMatch.value as? String, "0")
+        XCTAssertFalse(app.images["Reorder"].exists || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Reorder'")).firstMatch.exists)
+        app.buttons["phrase-qzw"].swipeLeft()
+        app.buttons["删除"].firstMatch.tap()
     }
 
     /// 生僻字屏蔽 turned on holds 扩展区; one character more held is a candidate no more, and one again once let through.
@@ -439,6 +470,7 @@ extension TypingUITests {
         app.buttons["addCommon"].tap()
         fill("commonText", "猴王")
         fill("commonReplacements", "石")
+        commonPinyinFilled()
         done()
         app.buttons["selectWords"].tap()
         app.buttons["selectAll"].tap()

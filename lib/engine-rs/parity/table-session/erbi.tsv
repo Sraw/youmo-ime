@@ -187,8 +187,9 @@ Q	DICTIONARY	0	qp	ywpn		0	0
 @uptime	54670
 @at	1765106310791
 ?reread
-=		y w p n	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+=		y w p n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	丑京p乴	亽京p乴	丑亭p乴	丑京p乭	亽亭p乴
+h					
 @uptime	55870
 @at	1765112176740
 >context	𠜎乆 ,亂亘主亽b丑*hi-hpnue	h
@@ -327,8 +328,9 @@ c	义义乴乴	义义乴乭	义义乴乲	义义乭乴	义义乭乭
 h	..nn	..nx	..nz	..xn	..xx
 @uptime	76190
 ?reread
-=		h h n n	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
+=		h h n n	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	义义乴乴	义义乴乭	义义乴乲	义义乭乴	义义乭乭
+h	..nn	..nx	..nz	..xn	..xx
 @uptime	77090
 >bs
 =		h h n	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
@@ -2352,8 +2354,9 @@ h	z.z.	x.z.	z.zx	z.zx	x.zx
 @uptime	473730
 @uptime	473770
 ?reread
-=		y h o s	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+=		y h o s	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	丑义乵于	亽义乵于	丑义乵亃	丑义乵予	亽义乵亃
+h	z.z.	x.z.	z.zx	z.zx	x.zx
 @uptime	474670
 @at	1766501534488
 ?offers	4
@@ -2980,8 +2983,9 @@ c	乿亸一乵ga	乽亸一乵ga	乿亸七乵ga	业亸一乵ga	三亸一乵ga
 h					
 @uptime	580760
 ?reread
-=		ren'xiang a o ga	0	0	1	1	0	13	0	1		0	0	0	0	0	-1	0	0
+=		ren'xiang a o ga	0	0	1	1	0	13	0	1		0	0	0	1	0	-1	0	0
 c	乿亸一乵ga	乽亸一乵ga	乿亸七乵ga	业亸一乵ga	三亸一乵ga
+h					
 @uptime	581660
 >key	u
 =		u ren'xiang a o ga	0	0	0	1	0	5	0	1		0	0	1	1	0	-1	0	0
@@ -3177,8 +3181,9 @@ c	乿	业	三	亁	亀
 h	hpjv	xvxu	h.mi	nqwo	yhwf
 @uptime	617040
 ?reread
-=		ren	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		ren	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乿	业	三	亁	亀
+h	hpjv	xvxu	h.mi	nqwo	yhwf
 @uptime	617160
 >key	n
 =		ren n	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
@@ -3264,8 +3269,9 @@ c	乌乸	乌乷	乎乸	乌乹	乌乶
 h	.yyg	.yx,	nyyg	.yxc	.yzr
 @uptime	630550
 ?reread
-=		jia ou	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+=		jia ou	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
 c	乌乸	乌乷	乎乸	乌乹	乌乶
+h	.yyg	.yx,	nyyg	.yxc	.yzr
 @uptime	630590
 >forget	1
 =		jia ou	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -3484,8 +3490,9 @@ c	亸k乵v乵乀乀u	亸k乵v乵乀丿u	亸k乵v乵丿乀u	亶k乵v乵乀乀u	�
 h					
 @uptime	666110
 ?reread
-=		x k o v o g ge u	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+=		x k o v o g ge u	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
 c	亸k乵v乵乀乀u	亸k乵v乵乀丿u	亸k乵v乵丿乀u	亶k乵v乵乀乀u	亸k乵v乵丿丿u
+h					
 @uptime	666150
 ?offers	2
 Q	
@@ -7368,8 +7375,9 @@ c	义	之	乇	与	么
 h	zeuq	zyga	.pcs	x.hn	nvun
 @uptime	1412900
 ?reread
-=		h	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		h	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	义	之	乇	与	么
+h	zeuq	zyga	.pcs	x.hn	nvun
 @uptime	1412940
 ?ends	a
 Q	0
@@ -11218,8 +11226,9 @@ c	丢亸	专亸	丢亶	丢亳	专亶
 h	ynxl	hmxl	ynx,	ynnl	hmx,
 @uptime	2001930
 ?reread
-=		c x	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+=		c x	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
 c	丢亸	专亸	丢亶	丢亳	专亶
+h	ynxl	hmxl	ynx,	ynnl	hmx,
 @uptime	2002180
 >block	4
 =		c x	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
@@ -11231,8 +11240,9 @@ Q
 @uptime	2006220
 @at	1771589666427
 ?reread
-=		c x	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+=		c x	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
 c	丢亸	专亸	丢亶	丢亳	专亶
+h	ynxl	hmxl	ynx,	ynnl	hmx,
 @uptime	2007120
 >cursor	1
 =		c x	0	0	1	1	0	16	0	1		0	0	1	1	0	-1	0	0
@@ -11809,8 +11819,9 @@ c	乭	买	乮	乯	乬
 h	.prh	.vjj	xhpf	zzvl	zumd
 @uptime	2092880
 ?reread
-=		ni	1	1	0	1	0	10	5	1		0	0	-1	0	0	-1	0	0
+=		ni	1	1	0	1	0	10	5	1		0	0	-1	1	0	-1	0	0
 c	乭	买	乮	乯	乬
+h	.prh	.vjj	xhpf	zzvl	zumd
 @uptime	2092920
 @at	1771912682534
 >pick	2

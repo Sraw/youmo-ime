@@ -107,7 +107,7 @@ abstract class BaseInputView(
         eventHandlerJob = service.lifecycleScope.launch {
             // caches read once subscribed: an event in between (a rebuild's reset) comes after them; the flow
             // keeps none for late comers
-            fcitx.runImmediately { eventFlow }.onSubscription { onStartHandleFcitxEvent() }.collect {
+            fcitx.cached { eventFlow }.onSubscription { onStartHandleFcitxEvent() }.collect {
                 // the menu holds an index: in a changed list it names another candidate, and "Forget word" would
                 // forget that one
                 if (it is HostEvent.Candidates || it is HostEvent.Paged) {
@@ -315,7 +315,7 @@ abstract class BaseInputView(
      * menu with the card in the same trip; else, for an addon's input method, its own words.
      */
     private suspend fun candidateMenu(idx: Int, text: String): Pair<List<CandidateLearningMenu.Line>, CandidateCard?> {
-        val im = fcitx.runImmediately { inputMethodEntryCached }.uniqueName
+        val im = fcitx.cached { inputMethodEntryCached }.uniqueName
         val engines = EngineBridge.isEngines(im)
         val phrase = if (pagedCandidates) null else fcitx.runOnReady { quickPhraseAt(idx) }
         if (phrase != null) return quickPhraseLines(idx, text, phrase) to null

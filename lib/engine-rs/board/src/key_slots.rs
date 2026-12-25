@@ -71,7 +71,7 @@ pub const NAMES: [(KeyCommand, &str); 68] = [
     (KeyCommand::Tone2, "ˊ"),
     (KeyCommand::Tone3, "ˇ"),
     (KeyCommand::Tone4, "ˋ"),
-    (KeyCommand::Toolbar, "工具栏"),
+    (KeyCommand::Toolbar, "工具"),
     (KeyCommand::Candidate2, "第二"),
     (KeyCommand::Candidate3, "第三"),
     (KeyCommand::NewLine, "换行"),

@@ -402,9 +402,9 @@
 ### PY-33 [P1] 长按候选的菜单只列适用的项
 <!-- learning: U-82 -->
 - **前提**：B0。
-- **操作**：点 s h i，长按一个从没选过的字，看菜单；点空白处关菜单，点这个字上屏；再点 s h i，长按同一个字。
-- **预期**：第一次菜单里有 **屏蔽**、**固定首位**、**往后排**（它在第一页）、**为什么排在这**，没有 **忘掉学到的**（还没学到什么）、**删除**（只对你的词、导入的词）和 **取消固定**；第二次多了 **忘掉学到的**。
-- **JVM**：`KeyboardHalvesUatTest.theMenuListsOnlyWhatApplies`（uatTest，真数据：没选过的字菜单有屏蔽、固定首位、往后排、为什么排在这，没有忘掉学到的、删除、取消固定；选过一次后多了忘掉学到的）、`CandidateMenuUatTest.theMenuShowsTheRowsTheEngineGivesAndForgetOnceLearned`（菜单按引擎给的项写成这些字）；设备上不跑。
+- **操作**：点 s h i，长按一个从没选过的字，看菜单；点空白处关菜单，点这个字上屏；再点 s h i，长按同一个字；按返回；再长按它，按返回关菜单后再按一次返回，最后再按一次。
+- **预期**：第一次菜单里有 **屏蔽**、**固定首位**、**往后排**（它在第一页）、**为什么排在这**，没有 **忘掉学到的**（还没学到什么）、**删除**（只对你的词、导入的词）和 **取消固定**；第二次多了 **忘掉学到的**。第一次返回只关菜单，第二次收起键盘，第三次是 App 自己的返回。
+- **JVM**：`CandidateMenuBackTest.backClosesTheMenuAloneAndTheKeyboardHiddenTakesItAlong`（返回关菜单、键盘收起时菜单一起关）、`KeyboardHalvesUatTest.theMenuListsOnlyWhatApplies`（uatTest，真数据：没选过的字菜单有屏蔽、固定首位、往后排、为什么排在这，没有忘掉学到的、删除、取消固定；选过一次后多了忘掉学到的）、`CandidateMenuUatTest.theMenuShowsTheRowsTheEngineGivesAndForgetOnceLearned`（菜单按引擎给的项写成这些字）；设备上不跑。
 
 ### PY-180 [P1] [共用] 往后排：第一页的词排到第 8 个以后，展开能点到，点了恢复
 - **前提**：B0。
@@ -1359,3 +1359,9 @@
 - **操作**：打 nihaoma，点编码行里的 `hao` 选「号」，空格上屏「你号码」；再打 nihaoma，看第一个候选；照样再选一次、上屏，再打 nihaoma。
 - **预期**：选过一次第一个仍是「你好吗」，两次以后是「你号码」。双拼一样。
 - **JVM**：core `pinyin_typing::marked` 的 `a_character_chosen_on_letter_keys_is_recorded_against_what_stood_first`；九键见 T9-119。
+
+### PY-436 [P2] [共用] 按笔画查出的字也能按声调筛
+- **前提**：B0；**在键上划** 选 **笔画/声调筛选**。
+- **操作**：点 u p s h，看候选；⌄ 展开，底栏点 ˋ；⌫，点 ˇ。拆字（u 后打各部分的拼音）再做一遍。
+- **预期**：点了声调只留读这个声调的字（ˋ 留「段」，ˇ 留「使」），不会一个都不剩；⌫ 撤掉声调，字都回来。
+- **JVM**：Rust `a_tone_keeps_what_a_look_up_by_strokes_found_that_is_read_in_it`；设备上不跑。

@@ -48,18 +48,23 @@ object LayoutCheck {
         val ok: Boolean get() = errors.isEmpty()
     }
 
-    /** The app's boards and fragments as text, read lazily once and shared across threads. */
+    /** The app's boards and fragments as text, each read when first asked for, once, and shared across threads: drawing a user's layout asks for its base alone. */
     class Sources(val layouts: Map<String, String>, val fragments: Map<String, String>) {
-        private val read: Map<String, Layout?> by lazy { layouts.mapValues { (_, t) -> (LayoutReader.layout(t) as? Parsed.Ok)?.value } }
-        private val readFragments: Map<String, Fragment?> by lazy { fragments.mapValues { (_, t) -> (LayoutReader.fragment(t) as? Parsed.Ok)?.value } }
+        private val read: Map<String, Lazy<Layout?>> by lazy { layouts.mapValues { (_, t) -> lazy { (LayoutReader.layout(t) as? Parsed.Ok)?.value } } }
+        private val readFragments: Map<String, Lazy<Fragment?>> by lazy { fragments.mapValues { (_, t) -> lazy { (LayoutReader.fragment(t) as? Parsed.Ok)?.value } } }
+        private val names: Map<String, Lazy<Set<String>>> by lazy { layouts.mapValues { (id, _) -> lazy { appNames(id, this) } } }
 
-        internal val names: Set<String> by lazy { appNames(this) }
+        /** Whether a board has a key of [name]; [first]'s asked before the others. */
+        internal fun named(name: String, first: String?): Boolean = names[first]?.value?.contains(name) == true || names.values.any { name in it.value }
+
+        /** Boards read so far. */
+        internal val boardsRead: Int get() = read.values.count { it.isInitialized() }
 
         internal val taps: Map<KeyId, List<Set<String>>> by lazy { tapsByName(this) }
 
-        internal fun layout(id: String): Layout? = read[id]
+        internal fun layout(id: String): Layout? = read[id]?.value
 
-        fun fragment(id: String): Fragment? = readFragments[id]
+        fun fragment(id: String): Fragment? = readFragments[id]?.value
     }
 
     val FAMILIES = listOf("letters", "grouped", "nine", "luan17", "zhuyin", "zhuyin-nine", "number", "symbols")
@@ -362,7 +367,7 @@ object LayoutCheck {
             .flatMap { k -> (listOf(k.attrs) + k.variants.map { it.attrs }).mapNotNull { it.shortcut }.distinct().map { k.line to it } }
         val defaults = listOfNotNull(layout.defaults.shortcut?.let { 0 to it }) + rows.mapNotNull { r -> r.defaults.shortcut?.let { r.line to it } }
         return (defaults + keys).mapNotNull { (line, name) ->
-            when (nameProblem(name, sources)) {
+            when (nameProblem(name, sources, layout.basedOn ?: layout.id)) {
                 "name-no-slash" -> Finding(line, "name-no-slash", listOf(KeyId(name).key))
                 "name-prefix" -> Finding(line, "name-prefix", listOf(name))
                 else -> null
@@ -370,14 +375,14 @@ object LayoutCheck {
         }
     }
 
-    internal fun nameProblem(name: String, sources: Sources): String? {
-        if (name in sources.names) return null
+    internal fun nameProblem(name: String, sources: Sources, base: String? = null): String? {
         val id = KeyId(name)
-        return when {
+        val problem = when {
             id.isFunction -> "name-no-slash"
             id.form in NAME_PREFIXES -> "name-prefix"
             else -> null
         }
+        return problem?.takeUnless { sources.named(name, base) }
     }
 
     /** What stops a stored user layout from being drawn: the file is not trusted, so the scene-free errors are asked again. */
@@ -438,25 +443,24 @@ object LayoutCheck {
 
     /** An allow-list (a deny-list let the next shape through): a typing key may not gain commands or app function names its base's key of the same id lacks. */
     private fun commands(layout: Layout, base: Layout, baseFragments: Map<String, Fragment>, sources: Sources): List<Finding> {
-        val appNames = sources.names
         val baseKeys = keysOf(base, baseFragments)
         val theirs = baseKeys.groupBy({ it.first.id }, { taps(it.first) }).mapValues { (_, a) -> a.flatten().toSet() }
         val theirNames = baseKeys.groupBy({ it.first.id }, { states(it.first, it.second).mapNotNull { s -> s.shortcut?.let(KeyId::of) } })
             .mapValues { (_, n) -> n.flatten().toSet() }
-        val named = sources.taps
         val letters = baseKeys.filter { (k, a) -> typing(k, a) }.map { it.first.id }.toSet()
         fun copies(k: Key, a: KeyAttrs, name: KeyId): Boolean {
             if (k.id in letters) return false
             val states = states(k, a)
             if (states.any { showsLetter(it.label) } && states.any { s -> s.actions["send"]?.let(::isCommand) == true }) return false
             val taps = states.map { it.actions["send"].orEmpty() }
-            return taps.none { it.isEmpty() } && named[name].orEmpty().any { it.containsAll(taps) }
+            return taps.none { it.isEmpty() } && sources.taps[name].orEmpty().any { it.containsAll(taps) }
         }
         return keysOf(layout, emptyMap()).flatMap { (k, a) ->
             val held = k.id in letters || typing(k, a)
-            val taken = states(k, a).mapNotNull { it.shortcut }.distinct().filter { it in appNames && KeyId.of(it).isFunction }
-            val copied = taken.filter { copies(k, a, KeyId.of(it)) }
-            val taps = if (copied.isEmpty()) emptySet() else states(k, a).mapNotNull { it.actions["send"] }.toSet()
+            val taken = states(k, a).mapNotNull { it.shortcut }.distinct().filter { KeyId.of(it).isFunction && sources.named(it, base.id) }
+            // asked only where it decides: it needs every board read
+            val copied by lazy { taken.filter { copies(k, a, KeyId.of(it)) } }
+            val taps by lazy { if (copied.isEmpty()) emptySet() else states(k, a).mapNotNull { it.actions["send"] }.toSet() }
             // a base function key's id made a letter keeps none of its commands (the base's 回车 shown as e)
             val kept = if (k.id in letters) theirs[k.id].orEmpty() else emptySet()
             val commands = if (!held) emptyList() else taps(k).filter(::isCommand).filter { it !in kept && it !in taps }.distinct()
@@ -517,12 +521,9 @@ object LayoutCheck {
         return base
     }
 
-    private fun appNames(sources: Sources): Set<String> = buildSet {
-        for (id in sources.layouts.keys) {
-            val l = sources.layout(id) ?: continue
-            val fragments = l.parts.filterIsInstance<Include>().mapNotNull { inc -> sources.fragment(inc.src)?.let { inc.src to it } }.toMap()
-            DefaultMarks.nodes(l, fragments).forEach { add(it.first) }
-        }
+    private fun appNames(id: String, sources: Sources): Set<String> {
+        val l = sources.layout(id) ?: return emptySet()
+        return DefaultMarks.nodes(l, baseFragments(l, sources)).mapTo(HashSet()) { it.first }
     }
 
     private fun groupShape(layout: Layout, fragments: Map<String, Fragment>): List<Finding> =

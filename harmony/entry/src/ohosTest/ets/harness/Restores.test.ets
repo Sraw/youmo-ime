@@ -1,9 +1,11 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
+import { BackupCaps, BackupLocal, BackupPending, BackupPlatform, BackupRestore } from 'libyoumo_ohos.so';
+import { BackupTasks } from '../../../main/ets/common/BackupTasks';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
-import { committed, RESTORE_DIR } from '../../../main/ets/common/RestoreFiles';
-import { BACKUP_IN, BACKUP_OUT, importTemp, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
+import { committed, RESTORE_DIR, rootsOf } from '../../../main/ets/common/RestoreFiles';
+import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, RESTORES, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
 import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { mailWaits, SeenFiles, Settings, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
 import { MemoryPrefs } from './MemoryPrefs';
@@ -32,6 +34,50 @@ function groupOf(dirs: Record<string, string[]>): string {
 
 export default function restoresHarnessTest() {
   describe('RestoresHarness', () => {
+    // a backup of this app's with none of what it has pages for; the steps that are the settings' are only said done
+    // @Uat("PR-147")
+    it('whatTheBackupHasNoneOfIsClearedAndBackWithUndo', 0, async () => harnessCase('RestoresHarness/whatTheBackupHasNoneOfIsClearedAndBackWithUndo', async () => {
+      const group = groupOf({});
+      const text = (path: string): string => fileIo.accessSync(path) ? fileIo.readTextSync(path) : '';
+      const caps = (dir: string): BackupCaps => {
+        return {
+          platform: BackupPlatform.Ohos, appVersion: '0.8.1', restores: RESTORES, owns: OWNS, themes: [], inputMethods: ['pinyin'],
+          free: [{ volume: dir, free: 1 << 30, disk: 0 }]
+        };
+      };
+      const local: BackupLocal = { settingsJson: '{"v":1,"values":{}}', inputMethodsJson: '{"v":1,"enabled":[],"offered":["pinyin"]}' };
+      const over = async (tasks: BackupTasks, p: BackupPending): Promise<void> => {
+        while (p.steps.length > 0) {
+          const step = p.steps[0];
+          await tasks.begins(p.turn, step);
+          p = await tasks.done(p.turn, step);
+        }
+        expect(p.stillPending).assertFalse();
+      };
+      const bare = `${group}/bare`;
+      const phone = `${group}/phone`;
+      const files = [`${phone}/host/pinyin/customphrase`, `${phone}/host/pinyin/commonwords.txt`, `${phone}/host/voice/writing.txt`];
+      const was = ['mine,1=我的\n', '公司=幽默公司\n', '幽默=莫猴\n'];
+      [bare, `${phone}/host/pinyin`, `${phone}/host/voice`].forEach((d: string) => fileIo.mkdirSync(d, true));
+      files.forEach((f: string, i: number) => {
+        const file = fileIo.openSync(f, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+        fileIo.writeSync(file.fd, was[i]);
+        fileIo.closeSync(file);
+      });
+      const out = `${group}/bare.youmobackup`;
+      await new BackupTasks(rootsOf(bare), 'a').export(caps(bare), {
+        build: 1, created: 7, settingsJson: local.settingsJson, inputMethodsJson: local.inputMethodsJson, favorites: [], customThemes: [], android: []
+      }, undefined, out);
+      const tasks = new BackupTasks(rootsOf(phone), 'b');
+      const read = await tasks.inspect(out, caps(phone), 'owner');
+      expect(read.restore.filter((r: BackupRestore) => String(r.how) === 'Clear').map((r: BackupRestore) => String(r.kind)).join())
+        .assertEqual('CustomPhrase,CommonWords,RareChars,VoiceWriting,QuickPhrase,FcitxConfig');
+      await over(tasks, await tasks.commit('owner', local, []));
+      expect(files.map(text).join('')).assertEqual('');
+      await over(tasks, await tasks.undo('undo', local));
+      expect(files.map(text).join('')).assertEqual(was.join(''));
+    }));
+
     // two at once each delete their own, and the next start what a process killed left
     it('importsCopiesAreTheirOwnAndSwept', 0, async () => harnessCase('RestoresHarness/importsCopiesAreTheirOwnAndSwept', () => {
       const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext().filesDir}/temps`;

@@ -72,7 +72,7 @@ object ThemeAssets {
 
     private val lock = Any()
 
-    // another look of the same files (a colour, brightness or blur changed) decodes nothing again
+    // another look of the same files (a colour, brightness or blur changed) keeps what was decoded
     private var look: ThemeLook? = null
     private var files: List<String>? = null
 
@@ -95,6 +95,15 @@ object ThemeAssets {
 
     // access order: the least lately drawn widths' blurs go first
     private val pictures = LinkedHashMap<PictureKey, PictureSlot>(16, 0.75f, true)
+
+    // the sharp one is drawn itself, not only what the blurs are made of
+    private var sharpDrawn = false
+
+    // the orientation and width the sharp one was first decoded for: again as fine, though a narrower blur asks
+    private var sharpFor: Pair<Boolean, Int>? = null
+
+    // prefetches still making their blurs
+    private var ahead = 0
     private val boards = LinkedHashMap<String, BoardImages>(8, 0.75f, true)
     private val fonts = HashMap<Pair<String?, Int>, Typeface?>()
 
@@ -109,6 +118,8 @@ object ThemeAssets {
         val files = look.files()
         if (this.files == files) return
         this.files = files
+        sharpDrawn = false
+        sharpFor = null
         pictures.clear()
         boards.clear()
         fonts.clear()
@@ -131,19 +142,31 @@ object ThemeAssets {
 
     /** Decoded about as wide as drawn and within [MAX_PIXELS] (a 4096 cut is 64 MB whole). */
     fun picture(look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float): Bitmap? {
-        synchronized(lock) { use(look) }
+        asked(look, blurDp)
         return pictureOf(look, landscape, blurDp, widthPx, density, null)?.bitmap
     }
 
     /** Null till the decode thread has it, [then] told on the main thread: a view does not wait a frame on a 4096 picture. */
     fun pictureOrLater(look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float, then: () -> Unit): Got? {
-        synchronized(lock) { use(look) }
+        asked(look, blurDp)
         return pictureOf(look, landscape, blurDp, widthPx, density, then)
+    }
+
+    /** What is drawn till [pictureOrLater]'s is in: the same picture as much blurred, of the width drawn last. */
+    fun standIn(look: ThemeLook, landscape: Boolean, blurDp: Int): Bitmap? = synchronized(lock) {
+        if (blurDp == 0 || !current(look)) return null
+        pictures.entries.lastOrNull { (k, v) -> k.landscape == landscape && k.blurDp == blurDp && v.bitmap != null }?.value?.bitmap
+    }
+
+    private fun asked(look: ThemeLook, blurDp: Int) = synchronized(lock) {
+        use(look)
+        if (blurDp == 0) sharpDrawn = true
     }
 
     /** Only if [look] is still drawn: a late prefetch after another pick decodes nothing. */
     private fun pictureOf(look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float, then: (() -> Unit)?): Got? {
         if (blurDp > 0 && then != null) {
+            synchronized(lock) { pictures[PictureKey(landscape, blurDp, widthBucket(widthPx))]?.takeIf { it.done && current(look) } }?.let { return Got(it.bitmap) }
             // the sharp one first, without waiting: the blur's maker would wait on it
             pictureOf(look, landscape, 0, widthPx, density, then) ?: return null
         }
@@ -194,6 +217,14 @@ object ThemeAssets {
         others.take(maxOf(0, over)).forEach { e -> pictures.remove(e.key) }
     }
 
+    // up to 16 MB nothing draws once its blurs are made; decoded again on its thread for another width's. Under the lock
+    private fun letGoOfSharp(landscape: Boolean) {
+        if (sharpDrawn || ahead > 0) return
+        if (pictures.any { (k, v) -> k.blurDp > 0 && !v.done }) return
+        val sharp = PictureKey(landscape, 0, 0)
+        if (pictures[sharp]?.let { it.done && it.waiting.isEmpty() } == true) pictures.remove(sharp)
+    }
+
     private fun fill(slot: PictureSlot, look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float): Got {
         slot.decoding.lock()
         val told = try {
@@ -202,6 +233,7 @@ object ThemeAssets {
             synchronized(lock) {
                 slot.bitmap = b
                 slot.done = true
+                if (blurDp > 0) letGoOfSharp(landscape)
                 slot.waiting.toList().also { slot.waiting.clear() }
             }
         } finally {
@@ -214,10 +246,14 @@ object ThemeAssets {
     private fun decodePicture(look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float): Bitmap? {
         val p = look.picture ?: return null
         return if (blurDp == 0) {
-            decodePicture(if (landscape) p.landscape?.file ?: p.portrait.file else p.portrait.file, widthPx)
+            decodePicture(if (landscape) p.landscape?.file ?: p.portrait.file else p.portrait.file, sharpWidth(landscape, widthPx))
         } else {
             pictureOf(look, landscape, 0, widthPx, density, null)?.bitmap?.let { blurred(it, blurDp, widthPx, density) }
         }
+    }
+
+    private fun sharpWidth(landscape: Boolean, widthPx: Int): Int = synchronized(lock) {
+        (sharpFor?.takeIf { it.first == landscape } ?: (landscape to widthPx).also { sharpFor = it }).second
     }
 
     // log base 1.1: steps of about a tenth
@@ -341,7 +377,17 @@ object ThemeAssets {
         val blurs = look.pictureBlurs()
         if (blurs.isEmpty()) return
         // the sharp one first, as blurs are made from it
-        runner { (listOf(0) + blurs).distinct().forEach { pictureOf(look, landscape, it, widthPx, density, null) } }
+        synchronized(lock) {
+            if (0 in blurs) sharpDrawn = true
+            ahead++
+        }
+        runner {
+            (listOf(0) + blurs).distinct().forEach { pictureOf(look, landscape, it, widthPx, density, null) }
+            synchronized(lock) {
+                ahead--
+                letGoOfSharp(landscape)
+            }
+        }
     }
 
     private class Thumbnail {

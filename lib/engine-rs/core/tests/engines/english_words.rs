@@ -546,3 +546,15 @@ fn only_the_word_given_back_stays_uncorrected_another_typed_in_its_place_does_no
         assert_eq!(never(w), ["teh"]);
     });
 }
+
+#[test]
+fn the_word_as_typed_offered_in_place_of_its_correction_is_not_one_to_block() {
+    run(&halves(), With::default(), |w| {
+        w.afresh(ENGLISH);
+        assert_eq!(lossy(&w.keys(ENGLISH, "then teh ").commit), "the ");
+        assert!(w.context(ENGLISH, "then the"));
+        w.event(ENGLISH, event::CHAR, RECALL);
+        assert_eq!(w.engines.offers(ENGLISH, 0).0, 0);
+        assert_eq!(w.pick(ENGLISH, 0), "teh");
+    });
+}

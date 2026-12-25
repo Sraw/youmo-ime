@@ -264,6 +264,8 @@ extension TypingUITests {
     // @Uat("WD-50")
     func testRareCharactersHeldAndBack() throws {
         try XCTSkipUnless((ProcessInfo.processInfo.environment["ENGINE_FILES"] ?? "").contains("charlevels"), "no charlevels")
+        // off, its groups the default ones, whatever a test before left
+        try? FileManager.default.removeItem(at: try group().appendingPathComponent("host/pinyin/rarechars.txt"))
         launch()
         func rare() -> Bool {
             type("din")

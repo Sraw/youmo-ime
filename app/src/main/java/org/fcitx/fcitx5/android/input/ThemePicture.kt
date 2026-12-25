@@ -80,13 +80,16 @@ class PictureHost(
     private val viewAt = IntArray(2)
     private val matrix = Matrix()
 
-    /** Null with no picture, or while it is decoded on another thread ([view] drawn again once in: no frame waited). */
+    /**
+     * Null with no picture, or while the first is decoded on another thread ([view] drawn again once in: no frame
+     * waited). While another width's is made ([decoding]), the one drawn before.
+     */
     fun paint(view: View, blurDp: Int, brightness: Int, into: PicturePaint, left: Int = 0, top: Int = 0): Paint? {
         val w = base.width
         val h = base.height
         if (w == 0 || h == 0) return null
         val at = placed[blurDp]?.takeIf { it.w == w && it.h == h && it.generation == ThemeAssets.generation }
-            ?: place(view, blurDp, w, h) ?: return null
+            ?: place(view, blurDp, w, h) ?: standIn(blurDp, w, h) ?: return null
         val bitmap = at.bitmap ?: return null
         matrix.setScale(at.scale, at.scale)
         if (!offsetOf(view)) {
@@ -97,6 +100,11 @@ class PictureHost(
         }
         matrix.postTranslate(at.dx - offset[0] - left, at.dy - offset[1] - top)
         return into.of(bitmap, matrix, brightness)
+    }
+
+    // not kept as placed: its own is on the way
+    private fun standIn(blurDp: Int, w: Int, h: Int): Placed? = ThemeAssets.standIn(look, landscape, blurDp)?.let { b ->
+        PictureWindow.centerCrop(b.width, b.height, w.toFloat(), h.toFloat()).let { Placed(b, w, h, it.scale, it.dx, it.dy, ThemeAssets.generation) }
     }
 
     private val decodingBlurs = HashSet<Int>()

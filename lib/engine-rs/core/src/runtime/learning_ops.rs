@@ -251,12 +251,13 @@ impl<'d> Engines<'d> {
                 return Ok(None);
             }
             // the lists only once the record is cleared: a failed clear forgets nothing
+            let mut lists = true;
             if all {
-                lexicon.borrow_mut().clear_lists();
+                lists = lexicon.borrow_mut().clear_lists();
                 learner.borrow_mut().order_notice_told();
             }
             waiting?;
-            Ok(Some(LearningResult::Cleared(ALL)))
+            Ok(Some(if lists { LearningResult::Cleared(ALL) } else { LearningResult::Failed }))
         })
     }
 

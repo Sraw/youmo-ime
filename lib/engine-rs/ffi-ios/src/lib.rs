@@ -33,6 +33,7 @@ mod kept_door;
 mod key_lists_door;
 mod last_commit_door;
 mod layouts_door;
+mod log_door;
 mod looks_door;
 mod mark_offers_door;
 mod menu_door;
@@ -281,11 +282,6 @@ impl Keyboard {
 
     pub fn mapped(&self) -> Result<Vec<String>, TypingError> {
         self.typist().mapped().map_err(failed)
-    }
-
-    /// The messages since the last take, oldest first.
-    pub fn take_logs(&self) -> Vec<String> {
-        self.typist().take_logs()
     }
 
     /// The learned words, for the app's word page.

@@ -146,7 +146,7 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
     }
 
     /// `boundaries(text)`: [text]'s word boundaries as [last_two](Self::last_two) splits its end, offsets
-    /// ascending, 0 and its length included; an uncovered char is its own word. Not `splitLong`'s.
+    /// ascending, 0 and its length included; an uncovered char is its own word (one of two units too). Not `splitLong`'s.
     pub fn boundaries(&self, text: &[u16]) -> Vec<usize> {
         let mut ends = vec![0];
         if text.is_empty() {
@@ -203,13 +203,19 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
         let mut start = vec![0usize; n + 1];
         best[0] = 0.0;
         let unknown = self.model.score1(NO_WORD);
+        let pair = |at: usize| {
+            at + 1 < n
+                && char::decode_utf16([text[at], text[at + 1]])
+                    .next()
+                    .is_some_and(|c| c.is_ok_and(|c| c.len_utf16() == 2))
+        };
         for end in 1..=n {
             for length in 1..=longest.min(end) {
                 let begin = end - length;
                 let id = self.index.find(&text[begin..end]);
                 let score = if id != NO_WORD {
                     self.model.score1(id)
-                } else if length == 1 {
+                } else if length == 1 || length == 2 && pair(begin) {
                     unknown
                 } else {
                     continue;
@@ -271,6 +277,21 @@ pub fn previous(words: &[i32]) -> (i32, i32) {
 mod tests {
     use super::*;
     use crate::text::{lossy, u16s};
+
+    #[test]
+    fn a_character_of_two_units_no_word_has_is_never_split() {
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+        let buf = std::fs::read(file).unwrap();
+        let data = crate::data::PinyinData::open(&buf, true).unwrap();
+        let index = crate::data::WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let words = TextWords::new(&data.model, &index, crate::lattice::ModelScores(&data.model));
+        for text in ["𠮷", "你𠮷", "𠮷你𠮷𠮷"] {
+            let text = u16s(text);
+            for ends in [words.boundaries(&text), words.boundaries_split_long(&text)] {
+                assert!(ends.iter().all(|&e| e == text.len() || !(0xDC00..0xE000).contains(&text[e])), "{ends:?}");
+            }
+        }
+    }
 
     // @Uat("PY-432")
     #[test]

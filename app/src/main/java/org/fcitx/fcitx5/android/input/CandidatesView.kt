@@ -159,7 +159,7 @@ class CandidatesView(
 
     override fun onStartHandleFcitxEvent() {
         // read together; a change meanwhile has its event come after, to the collector
-        val (panel, page) = fcitx.runImmediately { inputPanelCached to pagedCached }
+        val (panel, page) = fcitx.cached { inputPanelCached to pagedCached }
         handleFcitxEvent(panel)
         handleFcitxEvent(page)
     }

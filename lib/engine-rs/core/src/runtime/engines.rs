@@ -826,14 +826,25 @@ impl<'d> Engines<'d> {
             && !self.parts.learner.borrow_mut().english_user().words().is_empty()
     }
 
-    // `learner.settle`: a new typing day's counts remade as a field starts, not on a key, once the record is open
+    // `learner.settle`: a new typing day's counts remade as a field starts, not on a key, once the record is open;
+    // what the disk refused tried again
     fn settle(&mut self) {
         if !self.parts.learner.borrow().is_open() {
             return;
         }
+        let log = self.parts.learner.borrow_mut().log();
+        super::learner::locked(&log).retry();
         let home = self.parts.lexicon.borrow().main.clone();
         if let Some(side) = home.borrow_mut().as_mut() {
             side.settle();
+        }
+    }
+
+    /// The keyboard goes away: [catch_up](crate::learn::LearnLog::catch_up).
+    pub fn put_away(&mut self) {
+        if self.parts.learner.borrow().is_open() {
+            let log = self.parts.learner.borrow_mut().log();
+            super::learner::locked(&log).catch_up();
         }
     }
 

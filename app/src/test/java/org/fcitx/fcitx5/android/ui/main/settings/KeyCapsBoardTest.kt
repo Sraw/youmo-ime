@@ -93,6 +93,19 @@ class KeyCapsBoardTest {
         check("大千", KeyNames.ZHUYIN, KeyboardHarness.PINYIN, ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL))
     }
 
+    // a page draws its keys' caps of one board made once, not once each
+    @Test
+    fun aPagesCapsAreOfOneBoard() {
+        val before = SceneKeyCell.boardsMade
+        val caps = ('a'..'z').map { cap("full/$it", KeyNames.QWERTY) }
+        assertEquals(('a'..'z').map { "full/$it" }, caps.map { it.keyNode!!.shortcut })
+        assertEquals(1, SceneKeyCell.boardsMade - before)
+        // a setting that changes what the board shows makes another
+        prefs.set(AppPrefs.getInstance().keyboard.keyboardHeightPercent, 20)
+        cap("full/a", KeyNames.QWERTY).keyNode!!
+        assertEquals(2, SceneKeyCell.boardsMade - before)
+    }
+
     private companion object {
         const val SIZE = 154
     }

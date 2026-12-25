@@ -134,7 +134,9 @@ One process. Inside it:
   taps around it; a glide goes so too (`Keyboard.GLIDE`).
 
 Access to the host from outside the service goes through `HostDaemon` → `HostConnection`
-(`runOnReady`, `runIfReady`, `runImmediately` for cached reads and `eventFlow` only). Never
+(`runOnReady`, `runIfReady`; `cached` for what the host keeps, `HostCached`: volatile fields the host thread writes,
+read on the caller's thread with nothing dispatched; `runImmediately` blocks, for the save as the phone shuts down
+only, and `KeyboardHarness` refuses it). Never
 `runBlocking` on the main thread to wait for the host. `HostDaemon` starts `KotlinHost` with the
 first client and stops it after the last.
 

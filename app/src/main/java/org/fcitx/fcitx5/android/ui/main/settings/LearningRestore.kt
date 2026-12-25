@@ -148,7 +148,7 @@ internal class LearningRestore(
 
     companion object {
         // enough to tell a backup or an export (PinyinDictionaryFragment's peek)
-        private const val HEAD = 64 shl 10
+        const val HEAD = 64 shl 10
 
         // far more than years of typing make
         private const val MAX_BACKUP = 64 shl 20

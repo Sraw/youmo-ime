@@ -191,7 +191,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (isVirtualKeyboard) {
             hideStatusIcon()
         } else {
-            showStatusIcon(StatusIconMapping.fromEntry(fcitx.runImmediately { inputMethodEntryCached }))
+            showStatusIcon(StatusIconMapping.fromEntry(fcitx.cached { inputMethodEntryCached }))
         }
         window.window?.let {
             navbarMgr.evaluate(it, isVirtualKeyboard)
@@ -235,7 +235,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun passwordStarts(flags: CapabilityFlags, goesOn: Boolean): CapabilityFlags {
         // on its English, with nothing chosen, one shown is on what other fields are, as one never hidden
         passwordShown = goesOn && !flags.choosesInPassword &&
-            (passwordShown || fcitx.runImmediately { inputMethodEntryCached }.uniqueName != InputMethodCatalog.ENGLISH)
+            (passwordShown || fcitx.cached { inputMethodEntryCached }.uniqueName != InputMethodCatalog.ENGLISH)
         if (goesOn && (flags.choosesInPassword || passwordShown)) {
             return CapabilityFlags(flags.flags + CapabilityFlag.Password + CapabilityFlag.SameField)
         }
@@ -410,7 +410,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** The bar's marks after the nine keys' 1; anything written ends them, so each is offered after its commit. */
     val markOffers = MarkOffers(
-        show = { inputView?.handleFcitxEvent(fcitx.runImmediately { candidatesCached }) },
+        show = { inputView?.handleFcitxEvent(fcitx.cached { candidatesCached }) },
         put = { text, replacing, marks ->
             inputView?.cursorMoved()
             commitOverEngine(text, replacing, typed = true, marks = marks)
@@ -718,7 +718,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         tellWhichCandidates(inputDeviceMgr.isVirtualKeyboard)
         lifecycleScope.launch {
-            fcitx.runImmediately { eventFlow }.collect {
+            fcitx.cached { eventFlow }.collect {
                 handleFcitxEvent(it)
             }
         }
@@ -1667,7 +1667,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
         // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
         if (inputView != null && !editingSession.hasComposingText && Resized.only(diff, RESIZE_CHANGES, IGNORED_CHANGES or CONFIG_WINDOW_CONFIGURATION)) {
-            val composing = fcitx.runImmediately { composingCached }
+            val composing = fcitx.cached { composingCached }
             Timber.d("onConfigurationChanged diff=$diff: resized, composing=$composing")
             resizeKept.resized(startedWith?.let(::resizedField), composing, SystemClock.uptimeMillis())
             rebuilding(ViewRebuild.RESIZED)
@@ -2052,7 +2052,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             // a WebView restarted after an edit keeps its cursor and drag
             if (!restarting) forgetCursor()
             if (currentInputConnection?.monitorCursorAnchor() != true) anchorToCorner()
-            showStatusIcon(StatusIconMapping.fromEntry(fcitx.runImmediately { inputMethodEntryCached }))
+            showStatusIcon(StatusIconMapping.fromEntry(fcitx.cached { inputMethodEntryCached }))
         }
         // shown again in the field it was hidden in, no onStartInput between to tell it anew
         if (contextDropped) {
@@ -2089,9 +2089,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }
     }
 
-    // only while recording (debug); the host's cached values, read on its thread as the status icon reads them
+    // only while recording (debug); the host's cached values, as the status icon reads them
     private fun boardStarted(sink: BoardLog.Sink, info: EditorInfo, restarting: Boolean, open: InputConnection? = null) =
-        sink.started(info, restarting, fcitx.runImmediately { inputMethodEntryCached }.uniqueName, fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }, open)
+        sink.started(info, restarting, fcitx.cached { inputMethodEntryCached }.uniqueName, fcitx.cached { enabledImeCached }.map { it.uniqueName }, open)
 
     override fun getCurrentInputConnection(): InputConnection? = super.getCurrentInputConnection()?.let { BoardLog.sink?.connection(it) ?: it }
 
