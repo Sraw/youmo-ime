@@ -480,6 +480,14 @@ export default function settingsTest() {
       expect(page().read().phrases).assertEqual('dz,1=上海');
       expect(new SettingsStore(side, Writer.APP, side, unseen()).read().phrases).assertEqual('dz,1=上海');
       expect(side.reads).assertEqual(before + 1);
+      // gone meanwhile: said so on a page newly opened, not read as it was
+      page().put(PHRASES, 'dz,1=南京');
+      side.flush();
+      const shown = page();
+      expect(shown.read().phrasesOk).assertTrue();
+      disk.folder.delete('host/pinyin/customphrase');
+      expect(page().read().phrasesOk).assertFalse();
+      expect(shown.read().phrases).assertEqual('dz,1=南京');
     });
 
     it('a_file_that_does_not_read_is_told_from_an_empty_one', 0, () => {

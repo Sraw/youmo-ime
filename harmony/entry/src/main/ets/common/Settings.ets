@@ -1189,6 +1189,8 @@ export class SettingsStore {
   private early: boolean = false;
   // each TextFile's text as last read or written here, by its generation: an unchanged one is not read again
   private readonly texts: Map<string, TextRead>;
+  // the files of [texts] this store found there: one gone since another store read it is said so
+  private readonly found: Set<string> = new Set();
   // whether the group's files open, undefined until known
   private grouped: boolean | undefined = undefined;
   // every install of this build has the group
@@ -1380,17 +1382,24 @@ export class SettingsStore {
       return old;
     }
     const last = this.texts.get(file.file);
-    if (last !== undefined && last.gen === gen) {
-      return last.text;
-    }
     try {
+      if (last !== undefined && last.gen === gen && (this.found.has(file.file) || this.there(file.file))) {
+        this.found.add(file.file);
+        return last.text;
+      }
       const text = this.data.read(file.file);
+      this.found.add(file.file);
       this.texts.set(file.file, new TextRead(gen, text));
       return text;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'settings: %{public}s: %{public}s', file.file, (e as Error).message);
       return undefined;
     }
+  }
+
+  private there(name: string): boolean {
+    const cut = name.lastIndexOf('/');
+    return (cut < 0 ? this.data.list() : this.data.list(name.substring(0, cut))).includes(name.substring(cut + 1));
   }
 
   // whether [file] is not there at all, rather than not readable for now
