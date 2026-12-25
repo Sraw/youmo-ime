@@ -27,6 +27,11 @@ function revertTask(engine: LearningEngine): boolean {
 }
 
 @Concurrent
+function mergeTask(engine: LearningEngine): number {
+  return onLearning<number>(engine, (e: Engine) => e.trimRestored(engine.dir)) ?? 0;
+}
+
+@Concurrent
 function inspectTask(roots: BackupRoots, launch: string, file: string, caps: BackupCaps, owner: string): BackupPreview {
   return new Backups(roots, launch).inspect(file, caps, owner);
 }
@@ -127,6 +132,10 @@ export class BackupTasks {
 
   static async revert(engine: LearningEngine): Promise<boolean> {
     return await ran(taskpool.execute(revertTask, engine)) as boolean;
+  }
+
+  static async merge(engine: LearningEngine): Promise<number> {
+    return await ran(taskpool.execute(mergeTask, engine)) as number;
   }
 
   async inspect(file: string, caps: BackupCaps, owner: string): Promise<BackupPreview> {

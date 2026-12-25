@@ -869,6 +869,8 @@ export class Engine {
   revertWords(): void;
   /** Imports from, which prepareImport wrote of the file named name and said holds words (undefined: a backup). One
    *  that throws may have done part of it; importing it again does the rest. */
+  /** After an open on dir that merged a restore: its imported words past the keyboard's memory taken back, how many. */
+  trimRestored(dir: string): number;
   importPrepared(from: string, name: string, words: number | undefined): ImportDone;
   /** 导入的词: the lists imported, the newest first, those with nothing left to undo left out. */
   importBatches(): ImportBatch[];
@@ -1102,15 +1104,17 @@ export interface Exported {
   empty: boolean;
 }
 
-/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in), 'unsaved' (some
- *  of it in memory alone: open another engine before importing it again), 'full' (no room with those imported before)
- *  or 'gone' (no such file). */
+/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in, dropped of its
+ *  imported words past the keyboard's memory), 'undropped' (those past it not let go), 'unsaved' (some of it in memory
+ *  alone: open another engine before importing it again), 'full' (no room with those imported before) or 'gone' (no
+ *  such file). */
 export interface ImportDone {
   outcome: string;
   imported: number;
   added: number;
   blocked: number;
   unread: number;
+  dropped: number;
 }
 
 /** A word list's layout by DictionaryFormat.Detected's names; charset empty for UTF-8. */

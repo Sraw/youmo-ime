@@ -5,6 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { INTO_USER } from './BaseDictionaries';
 import { ImportBatch } from './Words';
 import { dateText } from './Dates';
+import { restoredSaid } from './KeptBackups';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -32,6 +33,8 @@ export interface ImportCounts {
   added: number;
   blocked: number;
   unread: number;
+  // of a backup's imported words, those past the keyboard's memory; not in one kept by an earlier version
+  dropped?: number;
 }
 
 // libyoumo_ohos.so's outcomes; [done]'s is also 'stopped' (the keyboard ended while importing) or 'failed'; [before]:
@@ -398,7 +401,7 @@ export class Imports {
     } catch (e) {
       failed(e as Error);
     }
-    return ['words', 'restored', 'unsaved'].includes(done.outcome);
+    return ['words', 'restored', 'undropped', 'unsaved'].includes(done.outcome);
   }
 }
 
@@ -411,7 +414,11 @@ const REASONS: Record<string, string> = {
 };
 
 // Android's; the base dictionary's refusals are baseRefusedSaid's (BaseDictionaries.ets)
-export function refusedSaid(p: PickedFile): string {
+// [whole]: it is a backup of everything, not of the learning
+export function refusedSaid(p: PickedFile, whole: boolean = false): string {
+  if (whole) {
+    return '这是整份备份：到「备份与恢复」里点「从备份恢复」选它';
+  }
   if (p.reason === 'BACKUP') {
     return '不是本输入法的备份';
   }
@@ -476,7 +483,7 @@ function importSaid(ask: ImportAsk, done: ImportResult | undefined): string {
   const d = done.done;
   const said = d.outcome === 'words' ?
     `导入完成：导入 ${d.imported} 个词，添加 ${d.added} 个，屏蔽 ${d.blocked} 个，${d.unread} 行没能读懂` :
-    d.outcome === 'restored' ? '已恢复' :
+    d.outcome === 'restored' || d.outcome === 'undropped' ? restoredSaid(d.outcome === 'undropped' ? undefined : d.dropped ?? 0) :
       d.outcome === 'full' ? '没导入：用户词库里导入的词已近上限，放不下这些词；请先删掉以前导入的词' :
         d.outcome === 'stopped' ? '没导入完：键盘中途停了，可以再导入一次' :
           d.outcome === 'gone' ? '没导入：文件不见了，再导入一次' :

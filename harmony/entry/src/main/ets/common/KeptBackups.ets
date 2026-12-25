@@ -238,13 +238,20 @@ export function resultSaid(op: BackupOp, result: string): string {
     return '没全存下：腾出空间，再试一次';
   }
   if (result === 'undropped') {
+    return restoredSaid(undefined);
+  }
+  if (!result.startsWith('restored')) {
+    return '';
+  }
+  return op.op === REVERT ? '已退回恢复前' : restoredSaid(result.startsWith('restored:') ? Number(result.substring(9)) : 0);
+}
+
+// [dropped] of its imported words past the keyboard's memory; undefined: they could not be let go
+export function restoredSaid(dropped: number | undefined): string {
+  if (dropped === undefined) {
     return '已恢复；备份里导入的词太多，键盘的内存放不下，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批';
   }
-  const dropped = result.startsWith('restored:') ? Number(result.substring(9)) : 0;
-  if (dropped > 0) {
-    return `已恢复；备份里导入的词太多，键盘的内存放不下，其中 ${dropped} 个没有并进来`;
-  }
-  return result.startsWith('restored') ? (op.op === REVERT ? '已退回恢复前' : '已恢复') : '';
+  return dropped > 0 ? `已恢复；备份里导入的词太多，键盘的内存放不下，其中 ${dropped} 个没有并进来` : '已恢复';
 }
 
 // the page's line under the title: what waits for the keyboard, or when it listed them

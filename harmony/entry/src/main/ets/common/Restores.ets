@@ -39,6 +39,8 @@ const RESTORING = 'restoring';
 const NO_ROOM = 1 << 20;
 // in a restore's directory, and where the clipboard takes them in (clips.rs's TO_MERGE)
 const FAVORITES = 'staging/clipboard/favorites.json';
+// where the engine's directory holds a restored learning until an engine merges it
+const RESTORED_LEARNING = 'learn.restore';
 const FAVORITES_TO_MERGE = 'favorites-to-merge.json';
 export const BACKUP_OUT = 'backup.out';
 export const BACKUP_IN = 'backup.in';
@@ -307,8 +309,9 @@ export class Restores {
     return this.tasks().tell('discard', owner).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
   }
 
-  // thrown, nothing was changed; else done, or [pending] says what is left
-  restore(owner: string, from: string): Promise<void> {
+  // thrown, nothing was changed; else done, or [pending] says what is left. How many of its imported words the keyboard's
+  // memory had no room for
+  restore(owner: string, from: string): Promise<number> {
     const extra: BackupStep[] = fs.accessSync(`${this.group}/${RESTORE_DIR}/${owner}/${FAVORITES}`) ?
       [{ src: FAVORITES, root: CLIPBOARD_DIR, rel: FAVORITES_TO_MERGE }] : [];
     return this.change((tasks: BackupTasks) => {
@@ -327,7 +330,20 @@ export class Restores {
       Restores.brought = undefined;
       Restores.from = from;
       return tasks.commit(owner, this.local(), extra);
-    });
+    }).then(() => Restores.pending === undefined ? Restores.inTurn(() => this.merge()) : 0);
+  }
+
+  // the restored learning merged here, as the engine opens: one that fails waits for the keyboard's
+  private async merge(): Promise<number> {
+    if (listed(`${this.path(ENGINE_DIR)}/${RESTORED_LEARNING}`).length === 0) {
+      return 0;
+    }
+    try {
+      return await this.onStore((engine: LearningEngine | undefined) => engine === undefined ? Promise.resolve(0) : BackupTasks.merge(engine));
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'restore: the learning waits: %{public}s', (e as Error).message);
+      return 0;
+    }
   }
 
   // what a restore now over brought that this keyboard does not do, once: '' for nothing

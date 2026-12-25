@@ -79,7 +79,7 @@ struct KeptBackupsPage {
       const restore: BackupOp = { id: 0, op: RESTORE, name: b.name };
       const remove: BackupOp = { id: 0, op: DELETE, name: b.name };
       if (what.index === 0) {
-        this.confirm('从备份恢复', restoreQuestion(b), restore);
+        this.confirm('恢复学到的词', restoreQuestion(b), restore);
       } else if (what.index === 1) {
         // asked, as a restore is: one copied in may be the only copy
         this.confirm('删除', deleteQuestion(b), remove);

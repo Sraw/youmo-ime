@@ -114,6 +114,7 @@ function said(message: string, texts: Record<string, string>, other: string): st
 export function failedText(message: string): string {
   return said(message, {
     'NotABackup': '这个文件不是本应用的备份。安卓 0.7.1 或更早的 .zip 备份这里读不了：先在安卓上用 0.7.2 恢复它、重新备份，再在这里恢复新的 .youmobackup',
+    'Learning': '这不是整份备份，是学到的词的备份或者词库。到「用户词库」里点「导入词库」选它',
     'NewerFormat': '这个备份来自更新的版本，请先升级应用',
     'Corrupt': '备份不完整：什么都没有恢复',
     'BadPath': '备份不完整：什么都没有恢复',

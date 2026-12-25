@@ -17,6 +17,7 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   calls: string[] = [];
   there: string[] = [];
   outcome: string = 'words';
+  dropped: number = 0;
   keeps(): boolean {
     return this.kept;
   }
@@ -35,7 +36,7 @@ class Doors implements FileDoors, MailFiles, WordDoors {
     if (this.throws) {
       throw new Error('cut short');
     }
-    return { outcome: this.outcome, imported: 2, added: 1, blocked: 0, unread: 3 };
+    return { outcome: this.outcome, imported: 2, added: 1, blocked: 0, unread: 3, dropped: this.dropped };
   }
   path(name: string): string {
     return `/d/${name}`;
@@ -128,6 +129,21 @@ export default function wordFilesTest() {
       expect(importStatus(m)).assertEqual('表.txt：导入完成：导入 2 个词，添加 1 个，屏蔽 0 个，3 行没能读懂');
       expect(await imports.run(d, m, d, YES, p.put)).assertFalse();
       expect(d.calls.length).assertEqual(2);
+    });
+
+    it('aBackupsWordsPastTheMemoryAreSaid', 0, async () => {
+      const said = async (outcome: string, dropped: number): Promise<string> => {
+        const d = new Doors();
+        d.outcome = outcome;
+        d.dropped = dropped;
+        const m = mail(5, -1);
+        // the engine has it, and what was typed went with its sessions
+        expect(await new Imports().run(d, m, d, YES, new Puts().put)).assertTrue();
+        return importStatus(m);
+      };
+      expect(await said('restored', 0)).assertEqual('表.txt：已恢复');
+      expect(await said('restored', 3)).assertEqual('表.txt：已恢复；备份里导入的词太多，键盘的内存放不下，其中 3 个没有并进来');
+      expect(await said('undropped', 0)).assertContain('没能撤掉');
     });
 
     it('anImportThatEndedTheKeyboardIsNotBegunAgain', 0, async () => {
