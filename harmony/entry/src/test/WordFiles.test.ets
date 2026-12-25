@@ -487,6 +487,8 @@ export default function wordFilesTest() {
       expect(refusedSaid(picked('refused', 'BACKUP'))).assertEqual('不是本输入法的备份');
       expect(refusedSaid(picked('refused', 'BINARY'))).assertEqual('格式不支持：这不是文本文件');
       expect(refusedSaid(picked('refused', 'IO'))).assertEqual('没能读出文件：why');
+      // a whole backup, by where it is restored
+      expect(refusedSaid(picked('refused', 'BINARY'), true)).assertContain('到「备份与恢复」里点「从备份恢复」');
       const l: PickedList = {
         rime: false, charset: 'GBK', pinyinFirst: true, reading: 'Spaces', weight: 'Count', words: 2, textOnly: 1, unread: 0
       };

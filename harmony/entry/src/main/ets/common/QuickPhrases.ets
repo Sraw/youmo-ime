@@ -42,6 +42,11 @@ export function askedPhrase(entries: QuickPhrase[], ask: PanelAsk): QuickPhrase 
   return entries.find((e: QuickPhrase) => e.key === ask.key && e.content === ask.phrase && e.note === ask.note);
 }
 
+/** Whether [found], what [askedPhrase] gave, says the phrase is deleted: of a list that did not read nothing is known. */
+export function phraseGone(readable: boolean, found: QuickPhrase | undefined): boolean {
+  return readable && found === undefined;
+}
+
 // asked of the app's page on top before another takes its place: whether something typed there would be lost
 export class TopPage {
   static changed: () => boolean = () => false;
@@ -141,7 +146,14 @@ export const FAVORITES_EMPTY: Record<string, string> = {
   'LimitIsZero': '剪贴板历史上限是 0，粘贴的内容不会留下。调大上限后，在「最近」里长按收藏'
 };
 
-export const RECENT_KEEPS_NONE = '剪贴板历史上限是 0，复制的内容不会留下';
+/** What 最近 says with nothing in it; [reads]: the keyboard may read the clipboard. */
+export function recentEmpty(limit: number, reads: boolean): string {
+  if (limit === 0) {
+    return '剪贴板历史上限是 0，复制的内容不会留下';
+  }
+  return reads ? '键盘弹出时，复制的文字会记在这里' :
+    '复制后点右上角的「粘贴」：文字上屏，也记在这里。没在设置的「剪贴板」里允许读取剪贴板，键盘自己读不了';
+}
 
 export const UNFAVORITED: Record<string, string> = {
   'dropped': '已取消收藏并删除：「最近」不保留', 'moved': '已取消收藏，放回「最近」', 'merged': '已取消收藏'

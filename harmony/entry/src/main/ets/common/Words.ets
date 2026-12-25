@@ -65,6 +65,11 @@ export interface EnglishRow {
   added: boolean;
 }
 
+/** Whether 恢复自动改 does anything for [w]: of one added, not typed, it would leave nothing. */
+export function correctsAgain(w: EnglishRow): boolean {
+  return w.neverCorrected && !w.added;
+}
+
 // a list imported, as Engine.importBatches lists it
 export interface ImportBatch {
   id: number;

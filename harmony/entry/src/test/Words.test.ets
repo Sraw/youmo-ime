@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
-  ADDED, anyUnsaved, BLOCKED, DEMOTED, ENGLISH, englishWaiting, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
+  ADDED, anyUnsaved, BLOCKED, correctsAgain, DEMOTED, ENGLISH, englishWaiting, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
   TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, undoRefused, WordLists, WordOp, WordRow,
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordsGone, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut
 } from '../main/ets/common/Words';
@@ -231,6 +231,11 @@ export default function wordsTest() {
     });
 
     // @Uat("WD-127")
+    it('aWordAddedByHandIsNotOfferedToBeCorrectedAgain', 0, () => {
+      const row = (never: boolean, added: boolean): EnglishRow => ({ text: 'teh', count: 1, neverCorrected: never, added: added });
+      expect([correctsAgain(row(true, false)), correctsAgain(row(true, true)), correctsAgain(row(false, false))].join()).assertEqual('true,false,false');
+    });
+
     it('aWordIsEditedByOneRequest', 0, () => {
       const d = new Doors();
       const edit = opOf(1, ADDED, '乙', 'edit');

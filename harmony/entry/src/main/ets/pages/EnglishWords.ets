@@ -7,7 +7,7 @@ import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, UndoOffer } from '../common/ListUndo';
 import {
-  ENGLISH, EnglishRow, englishDetail, englishFound, englishWaiting, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
+  correctsAgain, ENGLISH, EnglishRow, englishDetail, englishFound, englishWaiting, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
 } from '../common/Words';
 import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -227,8 +227,7 @@ struct EnglishWordsPage {
               PickLine({
                 text: w.text, detail: englishDetail(w), textSize: 18, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(w.text)
               }) {
-                // of one added, not typed, it would leave nothing
-                if (w.neverCorrected && !w.added) {
+                if (correctsAgain(w)) {
                   Text('恢复自动改').fontSize(14).fontColor(BLUE).onClick(() => this.ask({
                     id: 0, op: 'restore_english', kind: '', text: w.text, pinyin: '', rows: []
                   })).id(`english-restore-${i}`)
