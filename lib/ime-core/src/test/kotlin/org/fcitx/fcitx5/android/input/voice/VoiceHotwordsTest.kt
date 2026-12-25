@@ -61,7 +61,7 @@ class VoiceHotwordsTest {
     @Uat("VO-10")
     fun aBlockedWordWithLettersOrLongIsBlockedAsWritten() {
         val long = "一二三四五六七八九十一二三"
-        val words = listOf("A股", long, "\uD842\uDFB6仔", "佛", "\uD842\uDFB6", "A股").map { UserWord(it, "", Kind.BLOCKED) }
+        val words = listOf("A股", long, "\uD842\uDFB6仔", "佛", "\uD842\uDFB6", "A股", "ass", "hell", "sex").map { UserWord(it, "", Kind.BLOCKED) }
         val got = VoiceHotwords.ofUser(words)
         assertEquals("", got.blocked)
         assertEquals(listOf("A股", long, "\uD842\uDFB6仔"), got.blockedWords)

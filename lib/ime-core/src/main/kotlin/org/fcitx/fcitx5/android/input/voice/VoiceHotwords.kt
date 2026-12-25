@@ -102,12 +102,13 @@ object VoiceHotwords {
         )
     }
 
-    // one character is blocked by its code alone, as in typing
+    // one character is blocked by its code alone, as in typing; one all letters on the English keyboard, for its completions
     private fun blockedAsWritten(words: List<UserWord>): List<String> = words
         .filter { it.kind == UserWord.Kind.BLOCKED && it.table.isEmpty() }
         .map { it.text.replace(" ", "") }
-        .filter { it.codePointCount(0, it.length) > 1 }
+        .filter { it.codePointCount(0, it.length) > 1 && HAN.containsMatchIn(it) }
         .distinct()
 
+    private val HAN = Regex("\\p{IsHan}")
     private val MINE = setOf(UserWord.Kind.ADDED, UserWord.Kind.LEARNED)
 }

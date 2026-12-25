@@ -87,13 +87,9 @@ pub fn choose(
     let again = search_blocked();
     let nbest = unheld(if again.nbest.is_empty() { vec![again.text.clone()] } else { again.nbest.clone() }, held);
     let first = if held(&again.text) { nbest[0].clone() } else { again.text.clone() };
-    // the search blocks a word as the model spells it: one written in other tokens, with letters (A股) or too long for
-    // it can still win, and is taken out as Fun-ASR's is
-    first_unblocked(&nbest, blocked, language, Some(&first), true).unwrap_or_else(|| {
-        let text = blocking::typed(&first);
-        let boundaries = language.boundaries(std::slice::from_ref(&text)).remove(&text);
-        blocking::deleted(&first, &blocking::standing(&first, blocked, boundaries.as_deref()))
-    })
+    // the search blocks a word as the model spells it: written in other tokens, or one it cannot spell (A股), it can
+    // still win
+    first_unblocked(&nbest, blocked, language, Some(&first), true).unwrap_or(first)
 }
 
 // the first alone if each has

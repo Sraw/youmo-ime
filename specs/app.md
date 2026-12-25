@@ -2658,7 +2658,10 @@ resets it and ends the engine's window.
   n-best (`VoiceChoice`, the pinyin engine's model), and the stream is reset. The user's blocked words are in the
   search graph (`createStream(hotwords, blocked)`), not searched again; those it cannot spell (with letters, past 12
   characters, past the 3000th) are looked for in the text as written (`Words.blockedWords`, `VoiceWords::blocked_words`: two
-  characters or more) and, where every hypothesis has one, taken out (`choice::choose`). What piled up while the models
+  characters or more, a Chinese one among them; the words blocked on the English keyboard are not voice's), never inside a
+  run of letters or digits (`blocking.rs`, `Spaced::inside`). Where every hypothesis has one the first is typed as heard
+  (`choice::choose`); Fun-ASR's result, recognized again without it, loses one of 2–12 Chinese characters, a gap left, and
+  keeps any other (`blocking::gapped`). What piled up while the models
   loaded is fed 4 windows at a time, an empty `RunVad` between, so that each endpoint is seen before the next sentence
   goes in (`run.rs`, `FED_AT_ONCE`). A hotword begun but not finished where a
   segment ends adds nothing to its n-best's scores (0.6.1; `lib/sherpa-onnx/README.md`, "Unfinished hotwords"). After the microphone closes, 2.42 s of

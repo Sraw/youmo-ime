@@ -70,8 +70,8 @@
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
 - **操作**：按住空格说"今天天气很好"，松开。
-- **预期**：结果里没有「天气」这个词。（仅 JVM）屏蔽的词带字母（「A股」）、或是一整句，也不写出来；没屏蔽的更长的词（「A股票」）照常。
-- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。屏蔽的词带字母或是一整句：`a_blocked_word_the_search_cannot_block_is_taken_out_of_what_the_base_voice_hears`、`VoiceHotwordsTest.aBlockedWordWithLettersOrLongIsBlockedAsWritten`。
+- **预期**：结果里没有「天气」这个词。（仅 JVM）屏蔽的词带字母（「A股」）、或是一整句，识别的别的读法里没有它就写那一个，都有就照听到的写，不留空；没屏蔽的更长的词（「A股票」）照常，在英文键盘上屏蔽的词不影响语音。
+- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。屏蔽的词带字母或是一整句：`a_blocked_word_the_search_cannot_block_gives_way_to_another_reading`、`a_blocked_word_with_letters_is_changed_only_where_it_stands_and_leaves_no_gap`、`VoiceHotwordsTest.aBlockedWordWithLettersOrLongIsBlockedAsWritten`。
 
 ### VO-11 [P0] 密码框里不能语音输入
 - **前提**：B0-语音，点「密码」框。
