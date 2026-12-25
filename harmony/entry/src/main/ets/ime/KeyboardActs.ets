@@ -1322,7 +1322,8 @@ export class KeyboardActs {
       Typing.numbers.switched(board === 'Number');
     }
     this.board = board;
-    this.shift = 'none';
+    // back on the letters a sentence still starts with a capital
+    this.shift = board === 'Text' ? this.autoCaps.next('none', this.shown.wantsCaps) : 'none';
     if (board === 'Symbol') {
       this.view.openSymbols();
     }

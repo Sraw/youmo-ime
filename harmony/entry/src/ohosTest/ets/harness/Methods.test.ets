@@ -121,6 +121,22 @@ export default function methodsHarnessTest() {
       expect(`${lit} ${face} ${after} ${again}`).assertEqual('once H none once');
       expect(field.text.trimEnd()).assertEqual('Hi. Ok');
     }));
+    // @Uat("EN-61")
+    it('backFromAPanelASentenceStillStartsWithACapital', 0,
+      async () => harnessCase('MethodsHarness/backFromAPanelASentenceStillStartsWithACapital', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['english_auto_caps', true], [ENABLED_METHODS, JSON.stringify([ENGLISH])]));
+        h.acts.openPanel('Emoji');
+        h.acts.showLayout('Text');
+        const back = h.acts.shift;
+        taps(h, ['h', 'i']);
+        h.acts.openPanel('Emoji');
+        h.acts.showLayout('Text');
+        const inWord = h.acts.shift;
+        h.close();
+        expect(`${back} ${inWord}`).assertEqual('once none');
+        expect(field.text).assertEqual('Hi');
+      }));
     // @Uat("PY-84", "PY-91", "PY-93")
     it('theFourteenKeysAndEnglishsOwn', 0, async () => harnessCase('MethodsHarness/theFourteenKeysAndEnglishsOwn', async () => {
       const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'Keys14']));

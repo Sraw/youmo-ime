@@ -124,7 +124,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 导出主题、双拼方案写到一半失败，不再把要替换的那个文件清空。只有安卓有这个问题。
 - 手机存储满、输入设置存不下时，会提示一次，等有空间了再存。安卓。
 - 正在导入资源包时不能恢复备份，恢复备份时也不能导入：恢复完要重启，会把导入打断。安卓。
-- 从面板回来，英文句首照样自动大写；宽屏九键旁边的标点跟着中文标点、半角标点变。只有安卓有这个问题。
+- 从面板回来，英文句首照样自动大写（安卓、鸿蒙）；宽屏九键旁边的标点跟着中文标点、半角标点变（安卓）。
 - 关掉的自定义短语，编辑以后还是关着；它不再有拖动的把手，排在哪儿由 **候选位置** 定。安卓。
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
@@ -203,7 +203,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - An exported theme or 双拼 scheme that fails partway no longer empties the file it was to replace. Android only.
 - Input settings that could not be saved (storage full) are kept and saved later, and you are told once. Android only.
 - A backup is not restored while a resource pack is being imported, nor a pack imported while one is restored: the restart ended the import. Android only.
-- After coming back from a panel, a sentence's first English letter is a capital again; the marks beside the nine keys on a wide screen follow Chinese or half-width punctuation. Android only.
+- After coming back from a panel, a sentence's first English letter is a capital again (Android, HarmonyOS); the marks beside the nine keys on a wide screen follow Chinese or half-width punctuation (Android).
 - A custom phrase turned off stays off when edited, and has no drag handle, as its place is its 候选位置. Android only.
 - The licences page has the Rust libraries, each with its licence's text. Android only.
 - Two hints said only once (注音's traditional output, how to have a word remembered) stay 8 seconds. Android only.
