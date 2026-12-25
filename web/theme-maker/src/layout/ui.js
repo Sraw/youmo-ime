@@ -1481,6 +1481,8 @@
       e.preventDefault();
       const f = e.dataTransfer.files[0];
       if (!f) return;
+      // while the draft is read (tried again for up to 0.8 s): it, or the new one, would be put over the file
+      while (starting && !$('restore-panel').open) await new Promise((r) => setTimeout(r, 50));
       const asking = document.querySelector('dialog[open]');
       if (asking && !['new-panel', 'help-panel', 'ai-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
@@ -1692,5 +1694,6 @@
     if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
-  start();
+  let starting = true;
+  start().finally(() => { starting = false; });
 })();

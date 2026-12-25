@@ -1833,10 +1833,12 @@
     $('busy').addEventListener('cancel', (e) => e.preventDefault());
     // a file dropped anywhere is opened as 打开文件… opens one
     document.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-    document.addEventListener('drop', (e) => {
+    document.addEventListener('drop', async (e) => {
       const f = e.dataTransfer && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
+      // while the draft is read (tried again for up to 0.8 s): it, or the new one, would be put over the file
+      while (starting && !$('restore-panel').open) await new Promise((r) => setTimeout(r, 50));
       openBytes(f);
     });
 
@@ -2054,5 +2056,6 @@
     if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
-  start();
+  let starting = true;
+  start().finally(() => { starting = false; });
 })();
