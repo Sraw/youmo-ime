@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -334,9 +334,13 @@ const FIELD_EDGES: Map<string, boolean[]> = new Map([
 const FAR = 0x7FFFFFFF;
 
 const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
-  ['select_all', inputMethodEngine.ExtendAction.SELECT_ALL], ['cut', inputMethodEngine.ExtendAction.CUT],
-  ['copy', inputMethodEngine.ExtendAction.COPY], ['paste', inputMethodEngine.ExtendAction.PASTE]
+  ['select_all', inputMethodEngine.ExtendAction.SELECT_ALL], ['paste', inputMethodEngine.ExtendAction.PASTE]
 ]);
+
+// a copy or cut of the whole field; [back] where its cursor goes, undefined to stay
+interface Taking {
+  back?: number;
+}
 
 const READING_SAID: Map<string, string> = new Map([['Pinyin', '拼音'], ['Zhuyin', '注音符号']]);
 
@@ -760,7 +764,9 @@ export class Typing {
 
   /** The field typed into from here on: the system's (RealField) or a test's. */
   static attachField(client: Field, controller?: inputMethodEngine.KeyboardController): void {
+    const inField = Typing.client !== undefined;
     Typing.client = client;
+    Typing.taking = undefined;
     Typing.shown.clipboard = false;
     Typing.controller = controller;
     Typing.hush(true);
@@ -773,21 +779,28 @@ export class Typing {
     // the same field started again soon after a fold goes on where it was: its cursor as known, so the selection it
     // tells at the start is no move that would end the code
     const kept = Typing.kept?.started(Typing.resizedField(attribute), Clock.now()) === 'keep';
-    if (!kept) {
+    const goesOn = !kept && inField && Typing.goesOn(client, attribute);
+    if (!kept && !goesOn) {
       Typing.edit(() => Typing.editing.start());
     }
-    Typing.ink?.restart();
+    if (goesOn) {
+      Typing.inkGoesOn();
+    } else {
+      Typing.ink?.restart();
+    }
     // before a setting changes the input method, which would put what was typed for the last field into this one. Nor is
     // what is written put in here: two boxes of a window may tell the same of themselves
     if (!kept) {
-      Typing.endInput(false);
+      Typing.endInput(goesOn);
     }
     Typing.starts++;
     const same = attribute !== undefined && Typing.resizedField(Typing.attribute) === Typing.resizedField(attribute);
     // before the settings, whose change of input method reads the field: not a password
-    Typing.attributes(attribute);
+    Typing.attributes(attribute, goesOn);
     Typing.checkField(same);
     Typing.trySettings();
+    // 回车键直接发送 as just read
+    Typing.tellAction();
     // after them: the inspector just turned off writes no more
     noteField(Typing.store, Typing.settings, attribute, Typing.passwordField);
     Typing.session?.start();
@@ -805,6 +818,9 @@ export class Typing {
     Typing.tellWriting();
     Typing.tellCaps();
     Typing.tellField(true);
+    if (goesOn) {
+      Typing.inkToldAgain();
+    }
     Typing.tellRestore();
     Typing.startAddresses();
     Typing.voiceRestarted(true);
@@ -819,6 +835,44 @@ export class Typing {
     Typing.tellScheme();
     Typing.tellOrder();
     Typing.tellUnkept();
+  }
+
+  // an app may start its field's input again after every edit: with a finger or ink on the keys, both go on (Android's
+  // KeyboardWindow.keepsTouch). IME Kit gives no field an id, so another alike is told by its text and cursor, in doubt
+  // another; a password's, or one shown again, always is
+  private static goesOn(client: Field, attribute: inputMethodEngine.EditorAttribute | undefined): boolean {
+    const was = Typing.attribute;
+    if (!(Typing.down || (Typing.ink?.written() ?? false)) || Typing.hidAt !== undefined || attribute === undefined ||
+      was === undefined || Typing.passwordField || attribute.inputPattern === inputMethodEngine.PATTERN_ONE_TIME_CODE ||
+      was.windowId !== attribute.windowId || Typing.resizedField(was) !== Typing.resizedField(attribute)) {
+      return false;
+    }
+    const before = Typing.before(client, CHECK_READ);
+    const cursor = Typing.cursor(client);
+    let same = false;
+    Typing.edit(() => {
+      same = Typing.editing.sameField(before, cursor);
+    });
+    return same;
+  }
+
+  // the piece being written goes on: what was read of it is taken back, for the end of the input to put in only the
+  // characters before it
+  private static inkGoesOn(): void {
+    const engine = Typing.engine;
+    const reply = engine === undefined ? null : Typing.ink?.goOn(engine, Typing.learns()) ?? null;
+    if (reply !== null) {
+      Typing.run('', () => reply);
+    }
+  }
+
+  private static inkToldAgain(): void {
+    const engine = Typing.engine;
+    const reply = engine === undefined ? null : Typing.ink?.toldAgain(engine, Typing.learns()) ?? null;
+    if (reply !== null) {
+      Typing.run('', () => reply);
+      Typing.writtenFor.began(Typing.editing.settled());
+    }
   }
 
   // once for each that does not read, and again after one that did; what is said now goes first, and it waits
@@ -1338,7 +1392,20 @@ export class Typing {
     Typing.sayUnwritten();
   }
 
-  private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined): void {
+  // 回车键直接发送's action where Return would be a new line, for the key to do and show; undefined where it does its own
+  private static sendsBy: number | undefined = undefined;
+  // 换行's Return, which never sends
+  private static breaksLine: boolean = false;
+
+  private static tellAction(): void {
+    const a = Typing.attribute;
+    Typing.sendsBy = Typing.settings.enterSends && a !== undefined && Typing.multiLine() ?
+      returnSends(a.inputPattern, a.bundleName ?? '', a.placeholder ?? '') ?? undefined : undefined;
+    Typing.shown.action = actionOf(Typing.sendsBy ?? Typing.enterKeyType);
+  }
+
+  // [goesOn]: the same field's, a finger or ink on the keys, which are told of no new field
+  private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined, goesOn: boolean = false): void {
     const same = attribute !== undefined && Typing.resizedField(Typing.attribute) === Typing.resizedField(attribute);
     Typing.attribute = attribute;
     Typing.sumAt = -1;
@@ -1369,8 +1436,10 @@ export class Typing {
     Typing.hidAt = undefined;
     Typing.shown.numbersKept = Typing.numbers.started(attribute?.bundleName ?? '', !Typing.plainField && !Typing.addressField,
       Typing.shown.numberField, same);
-    Typing.shown.action = actionOf(Typing.enterKeyType);
-    Typing.shown.fieldStarts++;
+    Typing.tellAction();
+    if (!goesOn) {
+      Typing.shown.fieldStarts++;
+    }
     Typing.endMarks();
     hilog.debug(DOMAIN, TAG, 'field: pattern %{public}d, enter %{public}d', attribute?.inputPattern ?? -1,
       Typing.enterKeyType);
@@ -2886,7 +2955,9 @@ export class Typing {
     if (by === 'key' && Typing.composing()) {
       Typing.commitFirst();
     }
+    Typing.breaksLine = by === 'key';
     Typing.key('enter');
+    Typing.breaksLine = false;
   }
 
   /** The 换行 command: a line break as text, never Return's key, which a page may send on however it says Return is
@@ -3154,23 +3225,85 @@ export class Typing {
     }
   }
 
-  /** The selection copied and let go of, its end where the cursor is, so that what is typed next does not replace it. */
-  static copyOut(): void {
+  // a copy of the whole field on its way: where its cursor goes back to, before anything is typed over it
+  private static taking: Taking | undefined = undefined;
+
+  /**
+   * 复制 or 剪切 by edit_plan's rule: with nothing selected the whole field, an empty one said ([says]). A copy lets go
+   * of the selection, its end where the cursor is, so that what is typed next does not replace it. Nothing in a
+   * password's: not every app refuses, and all of it selected would go with the next key.
+   */
+  static takeOut(cut: boolean, says: boolean = true): void {
     const client = Typing.client;
+    if (client === undefined || Typing.passwordField) {
+      return;
+    }
+    Typing.hush();
+    Typing.stepIn(true);
+    beforeCommand(Typing.gestures(client));
+    const cursor = Typing.cursor(client);
+    const sides = Typing.sides(client, 1, 1);
     const copied = Typing.editing.selected();
-    Typing.command('copy', () => {
+    const plan = Typing.editing.takeOut(!cut, sides.before, sides.after, cursor);
+    if (plan.nothing) {
+      if (says) {
+        Typing.tell(cut ? '没有内容可以剪切' : '没有内容可以复制');
+      }
+      return;
+    }
+    Typing.edit(() => {
+      Typing.editing.stopSwipes();
+      Typing.editing.changedPast();
+    });
+    const taking: Taking = { back: plan.back };
+    if (plan.all) {
+      // at once, and before the action: IME Kit sends the actions by themselves
+      Typing.edit(() => client.selectByRangeSync({ start: 0, end: FAR }));
+      Typing.taking = taking;
+    }
+    client.sendExtendAction(cut ? inputMethodEngine.ExtendAction.CUT : inputMethodEngine.ExtendAction.COPY).then(() => {
+      if (client === Typing.client && !cut && says) {
+        Typing.tell('已复制');
+      }
+    }).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e))).finally(() => {
+      if (client !== Typing.client) {
+        return;
+      }
+      if (plan.all) {
+        Typing.cursorBack(client, taking);
+        return;
+      }
       const now = Typing.editing.selected();
       // ArkUI's own fields let go of it themselves
-      if (client === Typing.client && copied !== null && now !== null && now[0] !== now[1] && now[0] === copied[0] &&
-        now[1] === copied[1]) {
+      if (!cut && copied !== null && now !== null && now[0] === copied[0] && now[1] === copied[1]) {
         Typing.collapseSelection();
       }
     });
   }
 
-  /** A KeyCommand of a swipe or the editing menu; [done] once the field was given one of its own. */
-  static command(name: string, done?: () => void): void {
+  private static cursorBack(client: Field, taking: Taking | undefined): void {
+    if (taking === undefined || taking !== Typing.taking) {
+      return;
+    }
+    Typing.taking = undefined;
+    const back = taking.back;
+    if (back !== undefined) {
+      Typing.edit(() => client.selectByRangeSync({ start: back, end: back }));
+      // as it will tell: what is typed next is not over the whole field
+      Typing.edit(() => {
+        const at = client.getTextIndexAtCursorSync();
+        Typing.editing.moved(at, at);
+      });
+    }
+  }
+
+  /** A KeyCommand of a swipe or the editing menu. */
+  static command(name: string): void {
     const client = Typing.client;
+    if (name === 'copy' || name === 'cut') {
+      Typing.takeOut(name === 'cut');
+      return;
+    }
     if (name === 'clear' || name === 'restore') {
       name === 'clear' ? Typing.clearField() : Typing.restore();
       return;
@@ -3191,7 +3324,7 @@ export class Typing {
       Typing.editing.stopSwipes();
       Typing.editing.changedPast();
     });
-    client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
+    client.sendExtendAction(action).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
       // what goes into a password is not kept, so it is not read either
@@ -3604,7 +3737,7 @@ export class Typing {
     }
     if (name === 'enter') {
       Typing.stepIn(true);
-      const type = Typing.enterKeyType;
+      const type = Typing.breaksLine ? Typing.enterKeyType : Typing.sendsBy ?? Typing.enterKeyType;
       // a new-line field gets its action, since ArkWeb drops an inserted '\n'
       Typing.write(client, () => Typing.editing.enter(type === inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED ? null : type), true);
       return;
@@ -3940,6 +4073,7 @@ export class Typing {
       Typing.changes++;
       Typing.endMarks();
     }
+    Typing.cursorBack(client, Typing.taking);
     Typing.edit(() => {
       if (!Typing.editing.placed()) {
         Typing.editing.place(Typing.editing.placeWithoutCode(client.getTextIndexAtCursorSync()));
@@ -4095,6 +4229,9 @@ export class Typing {
     Typing.schemeSaid = undefined;
     Typing.pastedText = async () => undefined;
     Typing.breaksByPreview = false;
+    Typing.breaksLine = false;
+    Typing.sendsBy = undefined;
+    Typing.taking = undefined;
     Typing.forgetNext();
     Typing.nextSaidAt = 0;
     Typing.offered = [];

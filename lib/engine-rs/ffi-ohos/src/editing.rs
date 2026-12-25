@@ -242,6 +242,24 @@ impl Editing {
         self.unwritten.started();
     }
 
+    /// The app started input again in a field that says it is the one before: true where its cursor and the text before
+    /// it, as read, are where the writes made here left them, which another field like it (a form's) rarely has. An
+    /// empty field, or one held up, is another: in doubt nothing goes on. Its clears are never put back after it, as
+    /// Android's.
+    pub fn same_field(&mut self, read: Read) -> bool {
+        self.expire();
+        let at = self.session.selection.latest();
+        let Some(before) = read.before.filter(|b| !b.is_empty()) else { return false };
+        // as much of what was written as was read
+        let ours = self.ends(before, "", before.chars().count() as i32);
+        let same = at.is_empty() && at.start > 0 && read.cursor == Some(at.start) && ours;
+        if same {
+            self.cleared.forget();
+            self.forget_pairs();
+        }
+        same
+    }
+
     fn lost_place(&mut self) {
         self.session.reset_composing_state();
         self.placed = false;
@@ -710,6 +728,41 @@ mod tests {
 
     fn said(edits: Vec<FieldEdit>) -> String {
         edits.iter().map(|e| format!("{} {}{}", e.kind, e.text, e.count)).collect::<Vec<_>>().join(", ")
+    }
+
+    // @Uat("LC-54")
+    #[test]
+    fn a_field_started_again_is_the_same_only_where_its_text_and_cursor_are_as_left() {
+        let typed = || {
+            let mut e = at(2);
+            e.write("你好");
+            assert!(!e.moved(4, 4));
+            e
+        };
+        let goes = |mut e: Editing, before: Option<&str>, cursor: Option<i32>| e.same_field(Read { before, cursor });
+        assert!(goes(typed(), Some("ab你好"), Some(4)));
+        // told nothing yet of the last write
+        let mut e = at(2);
+        e.write("你好");
+        assert!(goes(e, Some("ab你好"), Some(4)));
+        // another box: empty, its cursor elsewhere, other text as long, one that tells nothing
+        assert!(!goes(typed(), Some(""), Some(0)));
+        assert!(!goes(typed(), Some("ab你"), Some(3)));
+        assert!(!goes(typed(), Some("张三李四"), Some(4)));
+        assert!(!goes(typed(), None, Some(4)));
+        assert!(!goes(typed(), Some("ab你好"), None));
+        // nothing of its cursor known, or something selected
+        assert!(!goes(Editing::default(), Some("你"), Some(1)));
+        let mut e = typed();
+        e.moved(0, 4);
+        assert!(!goes(e, Some("ab你好"), Some(4)));
+        // more was written than is read
+        let mut e = at(0);
+        e.write("一二三四五六七八");
+        assert!(goes(e, Some("七八"), Some(8)));
+        // it tells its cursor at the start: no move of the user's
+        let mut e = typed();
+        assert!(e.same_field(Read { before: Some("ab你好"), cursor: Some(4) }) && !e.moved(4, 4));
     }
 
     #[test]

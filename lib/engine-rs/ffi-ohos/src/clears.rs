@@ -4,7 +4,7 @@
 use crate::editing::{Editing, FieldEdit, deletion};
 use youmo_board::cleared_text::{self, FieldId};
 use youmo_board::context::Context;
-use youmo_board::edit_plan::{self, Cleared, Read, Step};
+use youmo_board::edit_plan::{self, Cleared, Menu, Read, Step};
 
 /// What is read of each side at most: a field longer is cleared with nothing kept.
 pub const READ: i32 = 10_000;
@@ -37,6 +37,18 @@ pub struct FieldRestored {
     pub nothing: bool,
 }
 
+/// 复制 or 剪切, as edit_plan has them.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FieldTaken {
+    /// The field is empty: nothing done, that said.
+    pub nothing: bool,
+    /// Nothing is selected: the whole field is to be, first.
+    pub all: bool,
+    /// Where the cursor goes after, none to leave it.
+    pub back: Option<i32>,
+}
+
 fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
@@ -57,6 +69,28 @@ impl Editing {
     pub fn selected(&self) -> Option<(i32, i32)> {
         let at = self.session.selection.latest();
         (at.start >= 0 && !at.is_empty()).then(|| (at.start.min(at.end), at.start.max(at.end)))
+    }
+
+    /// What 复制 (else 剪切) takes, the field's sides and cursor as read: a character each side tells an empty one, but not
+    /// while a write is not told, which the text read lacks, nor where the cursor is past the text it gives.
+    pub fn take_out(&mut self, copy: bool, sides: Sides, cursor: Option<i32>) -> FieldTaken {
+        self.expire();
+        let (start, end) = self.selected().unwrap_or_else(|| {
+            // the end of a field whose cursor is not known
+            let at = cursor.filter(|&at| at >= 0).unwrap_or(i32::MAX);
+            (at, at)
+        });
+        let given =
+            sides.before.is_some() && sides.after.is_some() && self.settled() && cursor.is_none_or(|at| at <= 0);
+        if edit_plan::nothing_to_take(start, end, given.then(|| sides.context()).as_ref(), false) {
+            return FieldTaken { nothing: true, ..<_>::default() };
+        }
+        let steps = if copy { edit_plan::copy(start, end) } else { edit_plan::cut(start, end) };
+        FieldTaken {
+            nothing: false,
+            all: steps.contains(&Step::ContextMenu(Menu::SelectAll)),
+            back: steps.iter().find_map(|s| if let Step::Select(at, _) = s { Some(*at) } else { None }),
+        }
     }
 
     /// 清除 with nothing typed.
@@ -210,6 +244,28 @@ mod tests {
 
     fn told(edits: &[FieldEdit]) -> Vec<String> {
         edits.iter().map(|e| format!("{} {}{}-{}", e.kind, e.text, e.count, e.to)).collect()
+    }
+
+    // @Uat("KB-519")
+    #[test]
+    fn a_copy_or_cut_takes_the_selection_else_the_whole_field_and_nothing_of_an_empty_one() {
+        let taken = |all, back| FieldTaken { nothing: false, all, back };
+        assert_eq!(at(1, 3).take_out(true, sides("甲", "丁"), Some(3)), taken(false, Some(3)));
+        assert_eq!(at(1, 3).take_out(false, sides("甲", "丁"), Some(3)), taken(false, None));
+        assert_eq!(at(2, 2).take_out(true, sides("乙", "丙"), Some(2)), taken(true, Some(2)));
+        assert_eq!(at(2, 2).take_out(false, sides("乙", "丙"), Some(2)), taken(true, None));
+        for copy in [true, false] {
+            assert!(at(0, 0).take_out(copy, sides("", ""), Some(0)).nothing);
+            // not read, or read short
+            assert!(!at(0, 0).take_out(copy, Sides::default(), Some(0)).nothing);
+            assert!(!at(5, 5).take_out(copy, sides("", ""), Some(5)).nothing);
+        }
+        // the cursor not known: past the end is the end
+        assert_eq!(at(0, 0).take_out(true, Sides::default(), None).back, Some(i32::MAX));
+        // just typed, the field read from before it
+        let mut e = at(0, 0);
+        e.write("你好");
+        assert!(!e.take_out(true, sides("", ""), Some(0)).nothing);
     }
 
     #[test]

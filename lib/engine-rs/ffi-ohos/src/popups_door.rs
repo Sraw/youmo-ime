@@ -170,6 +170,12 @@ pub fn caps_wanted(mode: i32, before: String) -> bool {
     crate::caps::wanted_at(mode, &before)
 }
 
+/// [crate::newline::sends].
+#[napi(catch_unwind)]
+pub fn return_sends(pattern: i32, app: String, placeholder: String) -> Option<i32> {
+    crate::newline::sends(pattern, &app, &placeholder)
+}
+
 /// Long-press Return's 换行 and the clipboard's ⏎: [crate::newline::by].
 #[napi(catch_unwind)]
 pub fn newline_by(pattern: i32, return_is_newline: bool, sends: bool) -> String {

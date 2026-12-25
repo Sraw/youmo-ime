@@ -172,6 +172,7 @@ pub const ROWS: &[Row] = &[
         &[("Head", "filter_way_head"), ("PerChar", "filter_way_per_char"), ("Any", "filter_way_any")],
     ),
     row("auto_pairs", "auto_pairs", "", &[]),
+    row("enter_sends", "enter_sends", "enter_sends_summary", &[]),
     row("addresses", "address_suggestions", "address_suggestions_summary", &[]),
     row(
         "handwriting_pause",

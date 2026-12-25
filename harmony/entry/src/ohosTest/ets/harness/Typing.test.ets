@@ -827,7 +827,7 @@ export default function typingHarnessTest() {
       // a slow app: it still copies what is selected
       let answer = (): void => {};
       field.extended = new Promise<void>((done: () => void) => answer = done);
-      Typing.copyOut();
+      Typing.takeOut(false, false);
       h.clock.advance(1000);
       const slow = `${field.start} ${field.end}`;
       answer();
@@ -839,6 +839,114 @@ export default function typingHarnessTest() {
       expect(slow).assertEqual('0 2');
       expect(text).assertEqual('今天，开会');
     }));
+    // @Uat("KB-519")
+    it('withNothingSelectedTheWholeFieldIsCopiedOrCut', 0, async () => harnessCase('TypingHarness/withNothingSelectedTheWholeFieldIsCopiedOrCut',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        // the field, its selection and the pasteboard after, and what is said
+        const does = async (name: string, field: FakeField, text: string, start: number, end: number = start): Promise<string> => {
+          h.switchField(field);
+          field.text = text;
+          field.start = start;
+          field.end = end;
+          ImeEvents.selectionChanged(start, end);
+          Typing.shown.said = '';
+          Typing.command(name);
+          await h.until(() => field.start === field.end, 1000);
+          h.settle();
+          return `${field.text}|${field.start}|${field.copied}|${Typing.shown.said}`;
+        };
+        const password = inputMethodEngine.PATTERN_PASSWORD;
+        const rows = [
+          await does('copy', new FakeField(), '今天开会', 1),
+          await does('copy', new FakeField(), '今天开会', 0, 2),
+          await does('copy', new FakeField(), '', 0),
+          await does('cut', new FakeField(), '今天开会', 1),
+          await does('cut', new FakeField(), '', 0),
+          // refused, and nothing left selected for the next key to take
+          await does('copy', new FakeField(password), 'abcd', 2),
+          await does('cut', new FakeField(password), 'abcd', 2)
+        ];
+        // an app that gives no text is no empty field
+        const untold = new FakeField();
+        untold.untold = true;
+        rows.push(await does('copy', untold, '今天', 2));
+        h.close();
+        expect(rows.join()).assertEqual(['今天开会|1|今天开会|已复制', '今天开会|2|今天|已复制', '|0||没有内容可以复制', '|0|今天开会|',
+          '|0||没有内容可以剪切', 'abcd|2||', 'abcd|2||', '今天|2|今天|已复制'].join());
+      }));
+    // @Uat("KB-519")
+    it('aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField', 0, async () => harnessCase('TypingHarness/aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const late = (f: FakeField): (() => void) => {
+          let answer = (): void => {};
+          f.extended = new Promise<void>((done: () => void) => answer = done);
+          f.insertTextSync('今天开会');
+          h.settle();
+          Typing.command('copy');
+          h.settle();
+          return answer;
+        };
+        // typed before the answer: not over what is selected to be copied
+        const typedIn = late(field);
+        Typing.text('，');
+        h.settle();
+        typedIn();
+        const next = new FakeField();
+        h.switchField(next);
+        const other = late(next);
+        const last = new FakeField();
+        last.text = '别的框';
+        last.start = 0;
+        last.end = 3;
+        h.switchField(last);
+        Typing.shown.said = '';
+        other();
+        await h.wait(100);
+        const kept = `${last.start} ${last.end}|${Typing.shown.said}`;
+        h.close();
+        expect(field.text).assertEqual('今天开会，');
+        expect(kept).assertEqual('0 3|');
+      }));
+    // @Uat("KB-470")
+    it('returnSendsInAKnownChatAndHeldBreaksTheLine', 0, async () => harnessCase('TypingHarness/returnSendsInAKnownChatAndHeldBreaksTheLine',
+      async () => {
+        const box = (app: string, pattern: number = inputMethodEngine.PATTERN_TEXT, placeholder: string = '',
+          enter: number = inputMethodEngine.ENTER_KEY_TYPE_NEWLINE): FakeField => new FakeField(pattern, enter, '', app, false, placeholder);
+        const chat = box('com.tencent.wechat');
+        const h = await KeyboardHarness.typing(chat, new Map([['enter_sends', true]]));
+        // what Return shows, and does: tapped, then as 换行
+        const does = (field: FakeField): string => {
+          h.switchField(field);
+          field.calls.splice(0, field.calls.length);
+          h.tap('enter');
+          const tapped = field.calls.splice(0, field.calls.length).join();
+          Typing.newline();
+          h.settle();
+          return `${Typing.shown.action}: ${tapped}: ${field.calls.join()}`;
+        };
+        const send = inputMethodEngine.ENTER_KEY_TYPE_SEND;
+        const line = inputMethodEngine.ENTER_KEY_TYPE_NEWLINE;
+        const rows = [does(chat), does(box('com.tencent.mqq')), does(box('com.tencent.wechat', inputMethodEngine.PATTERN_TEXT, '这一刻的想法')),
+          does(box('com.example.notes')), does(box('com.tencent.wechat', inputMethodEngine.PATTERN_PASSWORD))];
+        // what is typed goes in first, and is not sent
+        h.switchField(chat);
+        chat.calls.splice(0, chat.calls.length);
+        h.type('ni');
+        h.tap('enter');
+        h.settle();
+        const typed = chat.calls.filter((c: string) => c.startsWith('insert') || c.startsWith('keyFunction')).join();
+        await h.put('enter_sends', false);
+        const off = does(box('com.tencent.wechat'));
+        h.close();
+        const sends = `send: keyFunction ${send}: keyFunction ${line}`;
+        const breaks = `enter: keyFunction ${line}: keyFunction ${line}`;
+        expect(rows.join('\n')).assertEqual([sends, sends, breaks, breaks, breaks].join('\n'));
+        expect(typed).assertEqual('insert ni');
+        expect(off).assertEqual(breaks);
+      }));
     // @Uat("VO-82")
     it('aTalkShowsInTheFieldAgainOnceNothingIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsInTheFieldAgainOnceNothingIsSelected',
       async () => {

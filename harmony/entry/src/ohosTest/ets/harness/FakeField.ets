@@ -17,6 +17,8 @@ export class FakeField implements Field {
   readable: boolean = true;
   // true: the app says '' for its text, though its cursor is past the start
   untold: boolean = false;
+  // the pasteboard: what 复制 or 剪切 put there; a password's field refuses both
+  copied: string = '';
   // when an extend action asked for is answered
   extended: Promise<void> = Promise.resolve();
   private readonly held: string[] = [];
@@ -30,9 +32,9 @@ export class FakeField implements Field {
   // ability: the page's ability, as an ArkUI field tells it (a web page's tells none)
   constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
     enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '', app: string = '',
-    previews: boolean = false) {
+    previews: boolean = false, placeholder: string = '', windowId: number = 1) {
     this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: previews, abilityName: ability,
-      bundleName: app };
+      bundleName: app, placeholder: placeholder, windowId: windowId };
   }
 
   private moved(start: number, end: number): void {
@@ -197,6 +199,13 @@ export class FakeField implements Field {
     this.calls.push(`extend ${action}`);
     if (action === inputMethodEngine.ExtendAction.SELECT_ALL) {
       this.moved(0, this.text.length);
+    }
+    const takes = this.attribute.inputPattern !== inputMethodEngine.PATTERN_PASSWORD && this.start !== this.end;
+    if (takes && action === inputMethodEngine.ExtendAction.COPY) {
+      this.copied = this.text.substring(this.start, this.end);
+    } else if (takes && action === inputMethodEngine.ExtendAction.CUT) {
+      this.copied = this.text.substring(this.start, this.end);
+      this.replace('');
     }
     return this.extended;
   }
