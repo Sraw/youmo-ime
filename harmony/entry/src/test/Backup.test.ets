@@ -3,7 +3,7 @@ import { preferences } from '@kit.ArkData';
 import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { UNSURE } from '../main/ets/common/Files';
-import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, undoneText } from '../main/ets/common/BackupTexts';
+import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, tooManyText, undoneText } from '../main/ets/common/BackupTexts';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
   return { key: key, kind: kind, engine: engine };
@@ -123,6 +123,11 @@ export default function backupTest() {
       // its way out told, not the generic one: else only clearing the clipboard ends it
       expect(failedText(CLIPBOARD_UNREAD).startsWith('上次恢复的剪贴板收藏还没放进剪贴板')).assertTrue();
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
+      // the learning's own backup, by where it is imported
+      expect(failedText('Learning')).assertContain('到「用户词库」里点「导入词库」');
+      expect(tooManyText(0)).assertEqual('');
+      expect(tooManyText(3)).assertEqual('导入的词超过键盘放得下的，有 3 个没有恢复');
+      expect(tooManyText(undefined)).assertContain('没能撤掉');
       expect(notExportedText('Unsaved:没写全')).assertEqual('没有备份成：没写全');
       expect(notExportedText('anything')).assertEqual('没有备份成，再试一次');
       // no app opens a backup: how to look into it is told

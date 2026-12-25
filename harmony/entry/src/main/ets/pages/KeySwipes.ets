@@ -28,8 +28,8 @@ import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
-  capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
-  FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
+  addedSaid, capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedIn,
+  storedOf, FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
@@ -162,6 +162,7 @@ struct KeySwipesPage {
   @Local canUndo: boolean = false;
   @Local canResetAll: boolean = false;
   @Local listsNewer: boolean = false;
+  @Local swipesNewer: boolean = false;
   @Local scrollNewer: boolean = false;
   @Local scrollRows: SwipeScrollRow[] = [];
   // the pet card's: each gesture's command ('' for none), and whether the theme has a pet and a place was dragged to
@@ -540,10 +541,11 @@ struct KeySwipesPage {
     this.canUndo = door.canUndo();
     this.canResetAll = door.canResetAll();
     this.listsNewer = door.listsNewer();
+    this.swipesNewer = door.swipesNewer();
     this.scrollNewer = door.scrollNewer();
     this.scrollRows = door.scrollRows();
     this.pet = petActionsRead(this.s.petActions);
-    this.petMoved = petSpotsSet(this.s.petSpots);
+    this.petMoved = petSpotsSet(this.s.fx.petSpots);
     this.buildCaps();
   }
 
@@ -556,6 +558,7 @@ struct KeySwipesPage {
     const now = door.stored();
     const w = swipeWrites(this.written, now);
     this.written = now;
+    storedIn(this.s, now);
     if (w.puts.length === 0 && w.removes.length === 0) {
       return;
     }
@@ -651,11 +654,7 @@ struct KeySwipesPage {
         says === 'press' ? '将所有按键的长按字符恢复为内置默认值？滑动列是新版本的设置，保持不变。' :
           '将所有按键的长按字符和滑动列恢复为内置默认值？',
       primaryButton: { value: '取消', action: () => {} },
-      secondaryButton: { value: '确定', action: () => {
-        this.acted(this.door?.resetAll() ?? false);
-        this.s.petActions = this.door?.stored().pet ?? this.s.petActions;
-        this.pet = petActionsRead(this.s.petActions);
-      } }
+      secondaryButton: { value: '确定', action: () => this.acted(this.door?.resetAll() ?? false) }
     });
   }
 
@@ -703,6 +702,19 @@ struct KeySwipesPage {
     this.door?.closeEditor();
     this.ed = undefined;
     this.mode = 'page';
+    this.takeScroll();
+    this.refresh();
+  }
+
+  // the keyboard's column menu moves items while an editor is open here: what it stored is what a save changes
+  private takeScroll(): void {
+    const now = this.store?.read();
+    if (this.door === undefined || this.written === undefined || now === undefined || !now.appOk || !now.imeOk) {
+      return;
+    }
+    this.door.takeScroll(now.scrollLists);
+    this.written.scroll = now.scrollLists;
+    this.s.scrollLists = now.scrollLists;
   }
 
   private stepped(toward: string): void {
@@ -727,16 +739,12 @@ struct KeySwipesPage {
       return true;
     }
     const added = door.editorAdd(this.field, this.addMark);
-    if (added.code.length > 0) {
-      this.fieldError = `${added.code} 是键盘内部用的按键码，不能设成按键字符。`;
-      this.edited();
-      return false;
+    this.fieldError = addedSaid(added, this.mode === 'scroll', this.ed?.max ?? 0);
+    if (added.code.length === 0 && added.long.length === 0) {
+      this.field = '';
     }
-    this.field = '';
-    this.fieldError = added.full ? (this.mode === 'scroll' ? `一列最多 ${this.ed?.max ?? 0} 项，多出的没有加上。` :
-      `一个键最多 ${this.ed?.max ?? 0} 个字符，多出的没有加上。`) : '';
     this.edited();
-    return !added.full;
+    return this.fieldError.length === 0;
   }
 
   @Monitor('up.kind', 'up.text', 'up.variables', 'up.textLabel', 'up.command', 'up.asText', 'up.commandLabel',
@@ -819,6 +827,7 @@ struct KeySwipesPage {
     if (door === undefined) {
       return;
     }
+    this.takeScroll();
     if (!door.openScroll(id)) {
       this.getUIContext().showAlertDialog({
         title: SCROLL_NAMES.get(id) ?? id, message: '这是新版本的设置', confirm: { value: '确定', action: () => {} }
@@ -836,6 +845,7 @@ struct KeySwipesPage {
     if (door === undefined || !this.addTyped() || (this.ed?.items.length ?? 0) === 0) {
       return;
     }
+    this.takeScroll();
     const changed = door.saveScroll();
     this.ed = undefined;
     this.mode = 'page';
@@ -843,6 +853,7 @@ struct KeySwipesPage {
   }
 
   private resetScroll(): void {
+    this.takeScroll();
     const changed = this.door?.resetScroll(this.scrollId) ?? false;
     this.ed = undefined;
     this.mode = 'page';
@@ -1020,6 +1031,9 @@ struct KeySwipesPage {
       if (this.listsNewer) {
         this.small('长按字符是新版本的应用设置的：原样保留，这里不能改。', RED)
       }
+      if (this.swipesNewer) {
+        this.small('上下左右滑是新版本的应用设置的：原样保留，这里不能改。', RED)
+      }
       if (this.tabNow().form === FUNCTION_FORM) {
         Flex({ wrap: FlexWrap.Wrap }) {
           ForEach(this.tabNow().rows, (r: SwipeKey[]) => {
@@ -1156,7 +1170,7 @@ struct KeySwipesPage {
         .opacity(this.petMoved ? 1 : 0.4)
         .accessibilityText('宠物位置恢复默认，忘掉拖过的位置（竖屏、横屏、贴底、悬浮各记一个）')
         .onClick(() => {
-          this.putPet(PET_SPOTS, petSpotsCleared(this.s.petSpots));
+          this.putPet(PET_SPOTS, petSpotsCleared(this.s.fx.petSpots));
           this.getUIContext().getPromptAction().showToast({ message: '宠物回到主题定的位置了' });
         })
         .id('swipes-pet-spots-reset')
@@ -1182,7 +1196,7 @@ struct KeySwipesPage {
     if (key === PET_ACTIONS) {
       this.s.petActions = value;
     } else {
-      this.s.petSpots = value;
+      this.s.fx.petSpots = value;
     }
     this.store?.put(key, value).catch((e: Error) => {
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });

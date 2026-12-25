@@ -8,6 +8,7 @@ import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
 import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { ENGLISH } from '../../../main/ets/common/InputMethods';
 import type { AddressOffer } from 'libyoumo_ohos.so';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
@@ -507,6 +508,21 @@ export default function typingHarnessTest() {
         expect(said).assertEqual('刚才没上屏的：你好');
         expect(before).assertEqual('');
         expect(after).assertEqual('你好');
+      }));
+    // @Uat("VO-96")
+    it('anOfferStaysAsTheInputMethodChanges', 0, async () => harnessCase('TypingHarness/anOfferStaysAsTheInputMethodChanges',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.offerAtNext('你好');
+        const next = new FakeField();
+        h.switchField(next);
+        Typing.chooseMethod(ENGLISH);
+        const said = Typing.shown.said;
+        Typing.undoAct();
+        const text = next.text;
+        h.close();
+        expect(said).assertEqual('刚才没上屏的：你好');
+        expect(text).assertEqual('你好');
       }));
     // @Uat("VO-96")
     it('anOfferGoesAsItsFieldTurnsIntoAPasswordAndAfterFiveMinutes', 0, async () => harnessCase('TypingHarness/anOfferGoesAsItsFieldTurnsIntoAPasswordAndAfterFiveMinutes',

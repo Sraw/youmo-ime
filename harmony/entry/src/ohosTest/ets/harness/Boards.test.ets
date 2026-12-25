@@ -20,7 +20,7 @@ import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
-import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
+import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -546,6 +546,21 @@ export default function boardsHarnessTest() {
         expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
           'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
       }));
+    // @Uat("QU-321")
+    it('aPhraseIsSavedThoughWhenItWasUsedIsNot', 0, async () => harnessCase('BoardsHarness/aPhraseIsSavedThoughWhenItWasUsedIsNot', () => {
+      const host = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness-host`;
+      const dir = `${host}/data/quickphrase.d`;
+      afterCase(() => {
+        fileIo.rmdirSync(host);
+      });
+      // in the way of the file that takes the times' place
+      fileIo.mkdirSync(`${dir}/mine.used.new`, true);
+      const files = new QuickPhrases(host);
+      const put = files.put(null, { key: 'dz', content: '北京', note: '', folder: '' }, 1);
+      expect(put).assertTrue();
+      expect(files.list().entries.map((e: QuickPhrase) => e.content).join()).assertEqual('北京');
+      expect(fileIo.accessSync(`${dir}/mine.used`)).assertFalse();
+    }));
     // @Uat("QU-310")
     it('quickInputsMenuDeletesAnEntryAndUndoesIt', 0, async () => harnessCase('BoardsHarness/quickInputsMenuDeletesAnEntryAndUndoesIt',
       async () => {

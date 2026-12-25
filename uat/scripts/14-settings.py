@@ -1,5 +1,6 @@
 """uat/14-settings.md. The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
+import io
 import os
 import re
 import shlex
@@ -4827,6 +4828,77 @@ def st337(d):
     check("改过 1" in tab, f"改完后功能键标签：{tab}")
     check("改过" not in after, f"改回空后功能键标签：{after}")
     return f"对话框「{title}」，改完「{tab}」，改回后「{after}」"
+
+
+def _with_a_pet(d):
+    """a theme with a pet in use, on 按键字符和快捷键's 宠物 tab"""
+    from PIL import Image
+    with zipfile.ZipFile(os.path.join(os.path.dirname(SOUNDS_ICONS), "..", "..", "web", "theme-maker", "test", "testdata", "from-maker.theme")) as z:
+        xml = z.read("theme.xml").decode()
+    xml = re.sub(r'(<theme [^>]*name=")[^"]*"', r'\g<1>uat-pet"', xml, count=1)
+    png = io.BytesIO()
+    Image.new("RGB", (384, 96), (150, 0, 150)).save(png, "PNG")
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "uat-pet.theme")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("theme.xml", xml.replace("</theme>", '  <pet>\n    <state name="idle" sheet="idle.png" frames="4" fps="4"/>\n  </pet>\n</theme>'))
+            z.writestr("idle.png", png.getvalue())
+        d.themes_page()
+        title, refused = d.import_theme(p)
+    if not title:
+        raise Blocked(f"带宠物的主题没导入：{refused}")
+    d._tap_node("theme-sheet-ok")
+    d._await("theme-user:uat-pet", "导入的主题")
+    time.sleep(2)
+    d._tap_node("theme-user:uat-pet")
+    time.sleep(1)
+    d.leave_themes()
+    _swipes_page(d)
+
+
+def _pet_does(d, gesture, group, command):
+    """the pet's 轻点, 双击, 划一下 (0, 1, 2) set to [command], whose tab is [group]"""
+    d._tap_node("swipes-tab-pet")
+    _swipes_tap(d, f"swipes-pet-{gesture}")
+    d._tap_node(f"swipes-group-{group}")
+    time.sleep(0.6)
+    d._tap_node(f"swipes-command-{command}")
+    time.sleep(1)
+
+
+@case("ST-655", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的按键字符和快捷键页")
+def st655(d):
+    _with_a_pet(d)
+    _swipes_up_text(d, "full/q", "uat")
+    _harmony_await_text(d, "已修改", "改了没提示已修改")
+    _pet_does(d, 0, "edit", "copy")
+    d._tap_node("swipes-tab-full")
+    _swipes_up_text(d, "full/w", "two")
+    time.sleep(1)
+    kept = {k: _swipes_said(d, k) for k in ("full/q", "full/w")}
+    d._tap_node("swipes-tab-pet")
+    pet = (d._node("swipes-pet-0") or {}).get("text", "") + " ".join(t for t in _layout_texts(d.hdc.layout()) if t)
+    d.back_to_field()
+    d.slide("q", 0, -1.5)
+    typed = d.field_text()
+    d.clear()
+    # 全部恢复默认 taken back brings the pet's too: the next one chosen is written beside it
+    _swipes_page(d)
+    d._tap_node("swipes-reset-all")
+    _harmony_tap_text(d, "确定", "确认全部恢复默认")
+    time.sleep(1)
+    d._tap_node("swipes-undo")
+    time.sleep(1)
+    _pet_does(d, 1, "edit", "paste")
+    both = " ".join(t for t in _layout_texts(d.hdc.layout()) if t)
+    check("uat" in kept["full/q"] and "two" in kept["full/w"], f"设宠物前后改的键：{kept}")
+    check("复制" in pet, f"宠物：{pet}")
+    check(typed == "uat", f"键盘上 q 上滑打出「{typed}」")
+    check("复制" in both and "粘贴" in both, f"撤销后再选一个手势：{both}")
+    return f"q、w 和宠物三样都在，q 上滑「{typed}」；全部恢复默认撤销后再选双击，轻点还在"
+
+
+case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
 
 
 @case("ST-338", base="B0", platforms="harmony", needs="harmony:鸿蒙的设置页")

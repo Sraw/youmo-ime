@@ -51,6 +51,13 @@ function dropClipHint(): void {
   SUMS.turns++;
 }
 
+/** Those of 最近 just deleted: a hint of one of them goes with it. */
+export function clipsDeleted(ids: number[]): void {
+  if (CLIP_HINT.id !== undefined && ids.includes(CLIP_HINT.id)) {
+    dropClipHint();
+  }
+}
+
 // as the panel's paste button keeps one; the id of the kept clip
 function keep(text: string): number | undefined {
   const s = Typing.settingsNow();

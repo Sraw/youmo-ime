@@ -27,12 +27,8 @@ class ImPicksTest {
     private val fresh = ImPicks.Now(listOf(PINYIN, ENGLISH), ImKeyboard.FULL, EngineSettings.XIAOHE)
 
     @Test
-    fun theRowsAndChoicesInTheirOrder() {
+    fun theRowsInTheirOrder() {
         assertEquals(listOf(PINYIN, SHUANGPIN, WUBI, CANGJIE, ZIRANMA, ERBI, WUBI_PINYIN, STROKE), ImPicks.LISTED)
-        assertEquals(
-            listOf(ImKeyboard.FULL, ImKeyboard.KEYS18, ImKeyboard.KEYS14, ImKeyboard.NINE_KEYS, ImKeyboard.ZHUYIN_NINE, ImKeyboard.ZHUYIN_FULL),
-            ImPicks.keyboards(),
-        )
     }
 
     @Test

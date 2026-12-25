@@ -508,6 +508,13 @@ pub fn voice_streams(tick_ms0: f64, tick_ms_per_s: f64, samples: i32) -> Option<
     CalibrationState { tick_ms0, tick_ms_per_s, whole_ms_per_s: 0.0, samples }.streams()
 }
 
+/// What of a talk's `text` still goes in after `shown`, which the app took; `left`: it stands in the field as text
+/// ([youmo_voice::taken::rest_after]).
+#[uniffi::export]
+pub fn voice_rest_after(text: Utf16, shown: Utf16, left: bool) -> Utf16 {
+    youmo_voice::taken::rest_after(&text.lossy(), &shown.lossy(), left).as_str().into()
+}
+
 /// silero's threshold for the base voice's detector, which the platform makes.
 #[uniffi::export]
 pub fn voice_vad_threshold(s: RsSensitivity) -> f32 {

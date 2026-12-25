@@ -11,7 +11,7 @@ import {
 import { saveBytes, utf8 } from '../common/Files';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
-import { ListSaves } from '../common/Phrases';
+import { FormSave, ListSaves } from '../common/Phrases';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -39,6 +39,7 @@ struct CommonWordsPage {
   // the file as read, for its lines that are not words
   private file: string = '';
   private saves: ListSaves<CommonItem[]> = new ListSaves<CommonItem[]>();
+  private formSave: FormSave = new FormSave();
   // the texts of the words picked
   @Local picked: Set<string> = new Set();
   // what is said of the last deletion or import while it is offered back
@@ -139,6 +140,7 @@ struct CommonWordsPage {
     this.pinyin = w?.pinyin ?? '';
     this.replacements = w?.replacements.join('\n') ?? '';
     this.error = '';
+    this.formSave.opened();
     this.editing = true;
   }
 
@@ -169,8 +171,9 @@ struct CommonWordsPage {
       this.error = '这个词已经在列表里，点它编辑';
       return;
     }
-    this.save(list);
-    this.editing = false;
+    this.formSave.run(() => this.save(list), () => {
+      this.editing = false;
+    });
   }
 
   private remove(): void {
@@ -412,7 +415,7 @@ struct CommonWordsPage {
       .height('100%')
 
       if (this.unread.length === 0 && !this.importing && this.picked.size === 0 && this.undoSaid.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('common-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加常用词').onClick(() => this.edit(undefined)).id('common-add')
       }
     }
     .width('100%')

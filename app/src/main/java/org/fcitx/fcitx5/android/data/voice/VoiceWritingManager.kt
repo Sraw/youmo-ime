@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 
 /** 语音写法's own rules in fcitx's data, beside 常用词' (so a backup has them); the settings page alone writes them. */
 object VoiceWritingManager {
@@ -49,6 +50,9 @@ object VoiceWritingManager {
         replaceFile(target, File(target.path + ".new")) { it.writeText(VoiceWriting.format(rules, unread)) }
         writes++
     }
+
+    /** As [write], into a file of the user's. */
+    fun export(rules: List<VoiceWriting.Rule>, unread: List<String>, to: OutputStream) = to.write(VoiceWriting.format(rules, unread).toByteArray())
 
     // two saves within the file time's grain, of one length, would look unchanged by the file alone
     @Volatile

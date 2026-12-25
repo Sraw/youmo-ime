@@ -45,7 +45,7 @@ data class ImPicks(val ims: List<String>, val keyboard: ImKeyboard, val scheme: 
         val LISTED: List<String> = InputMethodCatalog.LISTED.filter { it.chinese }.map { it.name }
 
         /** Pinyin's keyboards offered: the app's own, never a layout of the user's. */
-        fun keyboards(): List<ImKeyboard> = ImKeyboards.choices(InputMethodCatalog.PINYIN, EngineSettings.SCHEMES.getValue(EngineSettings.XIAOHE)) - ImKeyboard.CUSTOM
+        fun keyboards(rules: ImKeyboards.Rules): List<ImKeyboard> = rules.choices(InputMethodCatalog.PINYIN, EngineSettings.SCHEMES.getValue(EngineSettings.XIAOHE)) - ImKeyboard.CUSTOM
 
         fun of(now: Now): ImPicks = ImPicks(now.enabled.filter { it in LISTED }, now.keyboard, now.scheme)
 

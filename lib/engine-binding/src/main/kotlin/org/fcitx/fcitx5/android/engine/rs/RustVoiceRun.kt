@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceRun
 import org.fcitx.fcitx5.android.engine.rs.ffi.VoiceLanguage
 import org.fcitx.fcitx5.android.engine.rs.ffi.libraryReady
 import org.fcitx.fcitx5.android.engine.rs.ffi.voiceRecognizerChars
+import org.fcitx.fcitx5.android.engine.rs.ffi.voiceRestAfter
 import org.fcitx.fcitx5.android.engine.rs.ffi.voiceStreams
 import org.fcitx.fcitx5.android.engine.rs.ffi.voiceVadThreshold
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
@@ -59,6 +60,9 @@ class RustVoiceRun(config: RsRunConfig, language: VoiceLanguage, jni: Boolean) :
 
         /** Whether text comes while speaking on a phone [state] was learnt on; null: nothing learnt yet. */
         fun streams(state: FunCalibration.State): Boolean? = voiceStreams(state.tickMs0, state.tickMsPerS, state.samples)
+
+        /** What of a talk's [text] still goes in after [shown], which the app took; [left]: it stands in the field as text. */
+        fun restAfter(text: String, shown: String, left: Boolean): String = voiceRestAfter(text, shown, left)
 
         /** silero's threshold at [sensitivity], for the base detector the platform makes. */
         fun vadThreshold(sensitivity: RsSensitivity): Float = voiceVadThreshold(sensitivity)

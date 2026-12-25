@@ -295,7 +295,8 @@ struct Index {
         message: message,
         autoCancel: false,
         primaryButton: { value: no, action: () => done(false) },
-        secondaryButton: { value: yes, action: () => done(true) }
+        secondaryButton: { value: yes, action: () => done(true) },
+        cancel: () => done(false)
       });
     });
   }

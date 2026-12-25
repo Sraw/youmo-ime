@@ -22,8 +22,8 @@ import {
   EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportFailed, exportFound, exportToDo, exportUnsaved, FileMail, IMPORT_ASKED, IMPORT_DONE, IMPORT_TRIED, ImportAsk, importsToDo,
   MailFiles
 } from './WordFiles';
-import { WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
-import { AUTO_BACKUP, BACKUP_ANSWER, BACKUP_ASK } from './KeptBackups';
+import { opsOf, opsToDo, WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
+import { answerOf, askOf, AUTO_BACKUP, BACKUP_ANSWER, BACKUP_ASK, BackupAsk, BackupOp, restoresLeft } from './KeptBackups';
 
 import { FxSettings, PET_ACTIONS, PET_SPOTS } from './FxSettings';
 import { SizeStyle } from './SizeStyle';
@@ -361,7 +361,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   keyLists: string | undefined = undefined;
   scrollLists: string = '';
   petActions: string = '';
-  petSpots: string = '';
   swipeUpAt: string = '';
   swipeDownAt: string = '';
   swipeLeftAt: string = '';
@@ -564,7 +563,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     const lists = app(KEY_LISTS, false);
     s.keyLists = typeof lists === 'string' ? lists : undefined;
     s.petActions = text(app, PET_ACTIONS);
-    s.petSpots = text(app, PET_SPOTS);
     s.swipeUpAt = text(app, SWIPE_UP_AT);
     s.swipeDownAt = text(app, SWIPE_DOWN_AT);
     s.swipeLeftAt = text(app, SWIPE_LEFT_AT);
@@ -742,6 +740,9 @@ export function clearNotes(s: Settings, all: boolean): string[] {
     out.push(!all && a.id === s.importTried ? `${a.name} 可能正在导入：导完再清，里面的词、固定、屏蔽会留下。` :
       `${a.name} 还没导入，清空后不再导入。`);
   });
+  if (restoresLeft(askOf(s.backupAsk), answerOf(s.backupAnswer)).length > 0) {
+    out.push('学习备份里点的恢复或退回还没做，清空后不再做。');
+  }
   return out;
 }
 
@@ -760,6 +761,13 @@ export function clearAsk(s: Settings, all: boolean, now: number, salt: number, d
     const left = importsToDo(s).filter((a: ImportAsk) => !dropped.some((d: ImportAsk) => d.id === a.id));
     out.push([IMPORT_ASKED, left.length === 0 ? '' : JSON.stringify(left)]);
   }
+  const backups = askOf(s.backupAsk);
+  if (restoresLeft(backups, answerOf(s.backupAnswer)).length > 0) {
+    // those done stay: the page says what they came to by them
+    const kept: BackupAsk = { asked: backups.asked, ops: backups.ops.filter((o: BackupOp) =>
+      !restoresLeft(backups, answerOf(s.backupAnswer)).some((l: BackupOp) => l.id === o.id)) };
+    out.push([BACKUP_ASK, JSON.stringify(kept)]);
+  }
   if (dropExport) {
     out.push([EXPORT_ASKED, 0]);
   }
@@ -773,6 +781,13 @@ export function clearAsk(s: Settings, all: boolean, now: number, salt: number, d
 // the request a field's start clears for, '' for none: one not yet done
 export function clearToDo(s: Settings): string {
   return s.clearAsked.length > 0 && s.clearAsked !== s.clearDone ? s.clearAsked : '';
+}
+
+// whether the keyboard still has something of the app's to do that a backup made now would miss, or that would undo a
+// restore: it does what was asked only after it took a restore's files in
+export function mailWaits(s: Settings): boolean {
+  return clearToDo(s).length > 0 || importsToDo(s).length > 0 || opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0 ||
+    restoresLeft(askOf(s.backupAsk), answerOf(s.backupAnswer)).length > 0;
 }
 
 // the request not done and not to be tried again: the user is told [why] and can ask again

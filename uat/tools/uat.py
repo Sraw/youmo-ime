@@ -1677,7 +1677,7 @@ class Device(Driver):
             self.tap_text("展开工具栏", where="ime", scroll=False)
 
     def hide_keyboard(self):
-        n = self.screen().find(desc="隐藏键盘", where="ime")
+        n = self.screen().find(desc="收起键盘", where="ime")
         if n:
             self.tap(n.c)
             self._kb_at = None   # gone: the next one up slides in again
@@ -5968,7 +5968,7 @@ REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
 # each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
-UNSHOWN = {"android": 221, "harmony": 1038, "ios": 662}
+UNSHOWN = {"android": 221, "harmony": 1027, "ios": 662}
 
 
 def crate_problems(root):

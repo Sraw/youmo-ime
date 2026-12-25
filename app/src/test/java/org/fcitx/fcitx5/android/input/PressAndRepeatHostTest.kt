@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.text.InputType
@@ -223,6 +224,28 @@ class PressAndRepeatHostTest {
         host.until("not the password") { text.endsWith("剪贴") }
     }
 
+    // read to be repeated alone: in a password's field, or a private one, the system says the clipboard was read
+    @Test
+    @Uat("KB-492")
+    fun aPasteReadsTheClipboardOnlyWhereItIsKept() {
+        repeats()
+        host.up()
+        fun reads(start: () -> Unit): Int {
+            start()
+            val before = PasteCount.reads
+            h.service.getSystemService(ClipboardManager::class.java).setPrimaryClip(PasteCount())
+            h.service.paste()
+            host.synced()
+            return PasteCount.reads - before
+        }
+        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        val plain = reads { h.start(fieldId = 2) }
+        assertRows(
+            "a password" to { assertEquals(plain - 1, reads { h.start(inputType = password, fieldId = 3) }) },
+            "incognito" to { assertEquals(plain - 1, reads { h.start(imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, fieldId = 4) }) },
+        )
+    }
+
     @Test
     @Uat("KB-492")
     fun aTalkIsRepeatedWhole() {
@@ -328,5 +351,14 @@ class PressAndRepeatHostTest {
 
     private companion object {
         const val LINES = "cd /\nls\n"
+    }
+}
+
+/** A clip that counts its text's reads. */
+private class PasteCount : ClipData("t", arrayOf("text/plain"), Item("公园")) {
+    override fun getItemAt(index: Int): Item = super.getItemAt(index).also { reads++ }
+
+    companion object {
+        var reads = 0
     }
 }

@@ -443,7 +443,9 @@ its place the down point. That far with no swipe step to type instead (or both w
 with a step reached after (`pressAgain`, `KeySwipes.bubble`), and kept while another finger is down on the key. A
 function key (and a key of no name) slid off, or pressed on its cell and lifted off it, is taken back. Function
 keys (space, backspace …) reach their own up and down slots, nothing there leaving them as they were;
-the way slid, the axis and the steps are each finger's own (`Finger` in `recognizer.rs`: two thumbs on one wide key are two taps, with the swipes across on too);
+the way slid, the axis, the steps and whether a listener took the gesture (`consumed`: a swipe's text, a long press, so no tap at the lift)
+are each finger's own (`Finger` in `recognizer.rs`: two thumbs on one wide key are two taps, with the swipes across on too, and one that swipes
+leaves the other's tap); only a long press's popup takes every finger on the key, one down later too (`under_popup`), so none types under it;
 space and backspace lock a touch to one axis (`KeyGestureRecognizer.axisLock`); in a multi-line field the
 space slid sideways then moves a line a vertical step (`KeyGestureRecognizer.crossStepY`, `SpaceCursor`,
 060-space-2d): not while composing, and no Up at the field's very start nor Down at its end, so focus never
@@ -1178,6 +1180,7 @@ The layouts are read through a `LayoutSource` by id (`BuiltInLayouts`: `lib/keyb
 copied by the build as raw resources `scene_layout_<id>`, `-` made `_`), each
 once a process with the fragments it includes, kept by the source's key and the id: `SceneLayouts.source`'s
 first, and where it has none or it does not read, one step back to the app's own (`fallback`);
+a new layout's id has a `_`, which the name of a user's never has, so it cannot take one (the scene crate's `built_in_layout_lint`);
 `invalidate(key)` has a source's read again. The source is asked each time (`ThemePackLayouts.current`): while a
 theme 4.0 pack is in use, `ThemePackLayouts` (key `theme:<file>@<theme.xml's time>`, so a pack imported again is read
 again; a theme change makes the input view anew) reads its `layouts/<id>.xml`, only for an id the app has outside the
@@ -1219,8 +1222,8 @@ brought not in its own `.converted` (by file name: a restored pack's stamp is th
 in `noBackupFilesDir/theme-layouts-restored` (first line `switch` where the backup's `.converted` has no `#l7`: 0.6.0's,
 a 0.6.1 beta's, none; else `list`). The first two of the start switch: `ThemeLayoutSwitch.plan` (ime-core, pure) chooses for each slot on the
 board the pack in use stood for (the shown theme's pack, else the other slot's of 跟随系统深色模式; Q15: where both
-have it the shown one's, the other's told as set aside) its layout where `ImKeyboards.usable` (S8: 双拼 not on other
-groups; one not drawn, none) and it lacks nothing 0.6.0 refused it for (`PackLayouts.Converted.Done.refusedBy060`, by `LayoutCheck.refusedBy060`: a slot,
+have it the shown one's, the other's told as set aside) its layout where `RustImKeyboards.usable` (one not drawn, none; 双拼 not on groups other than
+the 14 and 18 keys': 0.6.0 drew the app's there) and it lacks nothing 0.6.0 refused it for (`PackLayouts.Converted.Done.refusedBy060`, by `LayoutCheck.refusedBy060`: a slot,
 ⌫, 回车, 地球键, a digit, a letters board's letter (0.6.0's reader refused that board); 0.6.0 drew the app's for such a one: listed only, no confirmation there to tell it; one lacking
 ⇧, the space bar, 返回 or a grouped board's letter 0.6.0 drew, so switched), and the number/symbol prefs where the app's is chosen (a pref of a layout gone or of
 another family counts as that, as the app's card says it: `PanelLayouts.missing`, one whose file does not read kept; the number keyboard's takes effect at the next input
@@ -1509,7 +1512,9 @@ keyboard brought back mid-field is started for that field (`InputView.startInput
 the service while a page of the app is open (`HostDaemon`), so a new service and a restarted host are told which; the service's news of the code moving into the field or out of it, or of a commit
 kept (`codePlaceChanged`), redraws it only while it takes them: redrawn, it was shown, its lone button and
 touch window over the app (at the top left where it had never been placed, a chat's back button under it;
-LC-37). The
+LC-37). A new or resized window puts
+the candidates in the corner till the field tells its cursor again (`placeCandidates`): the old window's place may be outside
+it, and few fields tell unasked. The
 keyboard last typed on going away (`InputManager.InputDeviceListener.onInputDeviceRemoved`, the
 device id of the last key) brings it back too, hidden or shown: the configuration's `keyboard` cannot
 tell, a device with one built in (the emulator's `qwerty2`) reports QWERTY throughout.
@@ -1619,7 +1624,8 @@ always (keys of their own there left the space an eighth of the width, its label
 keys committing the pinyin as typed before a mark: that is a hardware key's path, not the screen's.)
 
 Each of 拼音, 双拼 and English picks its touch keyboard. The choice logic is the board crate's `im_keyboards.rs`
-(`RustImKeyboards`; ime-core's `ImKeyboards` has the values): `ImKeyboard` (`FULL`,
+(`RustImKeyboards`; ime-core's `ImKeyboards` has the values, and its code that asks, 用在…, the guide, a theme's layouts, is handed
+the answers as `ImKeyboards.Rules`: never decide a keyboard in Kotlin again): `ImKeyboard` (`FULL`,
 `KEYS18`, `KEYS14`, `NINE_KEYS`), `Chosen(pinyin, shuangpin, english)`, `choices(im, scheme)` (pinyin
 all four, 双拼 all four but 14 where `has14(scheme)` is false, i.e. 微软 whose `;` is a
 final, English full and nine), `effective` (a 14 chosen under such a scheme shows the 18 keys, the nearest), `fallback` (that
@@ -1654,7 +1660,7 @@ ime-core's `CustomLayoutChoices.of`, which holds it again to `LayoutCheck.loaded
 identity, limits, includes, targets, its base board exists, names, the groups' shape, `hidden-chars`, `command`; a
 board lacking keys is drawn as it is, a grouped one lacking letters on its own groups, `Groups.shape` alone asked by
 `NineKeyLetters.problem` and `SceneGroups.letters`); one that fails is
-`drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where a tap types every key of that table's codes: `TableKeys`, below); `effective(…, custom)` draws a layout not usable, not read or refused as its base
+`drawn = false`. `usable` is §5.1's table (a table only where a tap types every key of that table's codes: `TableKeys`, below); `effective(…, custom)` draws a layout not usable, not read or refused as its base
 (`baseOf`: `based-on` k18/k14/nine, else the full keyboard), the pref left as it is; `shown` gives the built-in
 `Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14 or SHUANGPIN14) and the
 `CustomChoice`. `KeyboardWindow` names such a keyboard `<built-in name>|<id>@<stamp>` (`KeyboardNames`), its maker
@@ -2156,8 +2162,9 @@ Rules for settings, all decided:
   anew that unregister and register others in the same set (a theme change makes the input view
   anew, and `InputView` listens to `splitDock`), which threw ConcurrentModificationException.
 - **Direct boot.** Preferences the keyboard needs before the first unlock (in a password prompt)
-  are copied to device-protected storage (`AppPrefs.syncToDeviceEncryptedStorage`); a new
-  keyboard-facing category belongs in that list.
+  are copied to device-protected storage (`AppPrefs.syncToDeviceEncryptedStorage`, all at a start), each again as it changes:
+  the keyboard changes some itself (九键英文, the toolbar's buttons), and the settings page alone copied its own. A new
+  keyboard-facing category belongs in `readLocked`.
 - **生僻字屏蔽** (`RareCharsFragment`, 词库与短语's row after 常用词; `dev/design/061-rare-char-block.md`)
   is neither store: its file `pinyin/rarechars.txt` (`RareCharsManager`, engine-binding's `RareChoice` over the core's `rare_choice.rs`) is read
   by the engine at `reloadEngine`. The page copies the grid off the engine in one `HostApi.rareGrid`,
@@ -2192,8 +2199,14 @@ Rules for settings, all decided:
   dictionary's own import go through `MainActivity.leavePage`, which asks 放弃这次的修改？ while the page shown `HoldsTyped.typed`: a
   field of an owned dialog changed since it was shown, or the page's own answer (quick input's, custom phrases' and the suffixes'
   editors). Anything new that navigates from outside the page goes through it too. Tests: `PageLeftWithTypingTest`.
-- **A page made again** (a rotation) shows the dialog again with its typing: `PageDialogs.kept` in `onSaveInstanceState`, `type` once
-  shown (custom phrases, the suffixes).
+- **A page made again** (a rotation) shows the dialog again with its typing: `PageDialogs.save` in `onSaveInstanceState`, `askAgain` once
+  the page's list is read (custom phrases, the suffixes, common words, 语音写法, the user words, the nine keys' letters). What is searched for and the
+  lists' filters are kept too.
+- **A list kept in the engine's own file** (custom phrases, common words) reads, saves, imports and exports by `KeptList`: one at a
+  time, what was read taken as the base of the save, a save that failed made again at the next leave, nothing written over a
+  file that did not read. A new such page goes by it.
+- **A row told to a screen reader**: a list's buttons name their row (`a11y_edit_x`, `a11y_settings_of_x`), and moving, a drag by hand,
+  is also two actions on the row (上移, 下移). A move ends the undo offered before it, whose places it changes.
 - **The clipboard entry's editor** (`ClipboardEditActivity`) closes only once `ClipboardManager.updateText` says `Saved`; with
   something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back, a tap beside it or
   another entry. Back goes by `onBackPressedDispatcher`: targeting 36, Android 16 never calls an activity's `onBackPressed`. Each entry
@@ -2797,7 +2810,8 @@ resets it and ends the engine's window.
   which offers it in the next field of the app if the framework had closed the connection first.
 - `VoiceListener.taken` (left as text, or sent): the Shows and Composes answered and not yet done are dropped and counted, the
   run takes them back (`TakenUnseen`) and starts a new utterance after what had shown. `leave` tells it before anything else. A
-  Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`); one whose field went before
+  Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`, by youmo-voice's `taken.rs`, HarmonyOS's too: marks and
+  spaces told apart from words once, so what is left never starts with the mark that stands in the field); one whose field went before
   fcitx's turn is offered, and goes into the same field restarted. HarmonyOS drops and counts them in `Voice::turn`.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
   `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;

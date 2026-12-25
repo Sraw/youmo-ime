@@ -197,6 +197,12 @@ abstract class BaseDynamicListUi<T>(
         snackbar?.dismiss()
     }
 
+    // its undo goes by where the rows were
+    override fun moveItem(fromIdx: Int, toIdx: Int) {
+        super.moveItem(fromIdx, toIdx)
+        snackbar?.dismiss()
+    }
+
     /** [long]: a sentence or two, given time and lines to be read. */
     private fun showSnackbar(text: String, long: Boolean = false, action: () -> Unit) {
         if (suspendUndo) return

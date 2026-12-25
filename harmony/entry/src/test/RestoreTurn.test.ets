@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { BackupPending } from 'libyoumo_ohos.so';
 import { busyText, KEYBOARD_BUSY } from '../main/ets/common/BackupTexts';
-import { recoverAtStart, RestoreTurn, REVERT, StartDoors, TurnDoors } from '../main/ets/common/RestoreTurn';
+import { mergeLeft, recoverAtStart, RestoreTurn, REVERT, StartDoors, TurnDoors } from '../main/ets/common/RestoreTurn';
 
 // youmo-backup with two steps of the platform's and the engine's, and the phone; its nth call from here on fails
 class Phone {
@@ -126,6 +126,9 @@ class Start {
       over: async () => {
         this.calls.push('over');
       },
+      merge: async () => {
+        this.calls.push('merge');
+      },
       compile: () => {
         this.calls.push('compile');
       }
@@ -228,13 +231,13 @@ export default function restoreTurnTest() {
     it('the_start_goes_on_with_what_is_committed_sweeps_what_is_left_and_clears_a_stale_note', 0, async () => {
       // [why, committed, files left, recover leaves it pending, the RESTORING note, calls|pending]
       const rows: [string, boolean, boolean, boolean, boolean, string][] = [
-        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn compile|before'],
+        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn merge compile|before'],
         ['not committed, files left: swept, and what recover could not finish stays pending', false, true, true, false,
-          'recover compile|pending'],
-        ['swept clean: nothing pending', false, true, false, false, 'recover compile|none'],
-        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over compile|none'],
-        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over compile|pending'],
-        ['nothing there: only what the last process did not compile', false, false, false, false, 'compile|none']
+          'recover merge compile|pending'],
+        ['swept clean: nothing pending', false, true, false, false, 'recover merge compile|none'],
+        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over merge compile|none'],
+        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over merge compile|pending'],
+        ['nothing there: only what the last process did not compile', false, false, false, false, 'merge compile|none']
       ];
       const wrong: string[] = [];
       for (const r of rows) {
@@ -244,6 +247,31 @@ export default function restoreTurnTest() {
         }
       }
       expect(wrong.join('\n')).assertEqual('');
+    });
+
+    it('a_learning_left_is_merged_and_what_went_told_apart_from_what_could_not', 0, async () => {
+      // [waits, how many went; undefined: the disk refused; -1: the keyboard is busy]
+      const told = async (waits: boolean, went: number | undefined): Promise<string> => {
+        const calls: string[] = [];
+        const dropped = await mergeLeft({
+          waits: () => waits,
+          merge: async () => {
+            calls.push('merge');
+            if (went === -1) {
+              throw new Error(KEYBOARD_BUSY);
+            }
+            return went;
+          },
+          warn: (e: Error) => {
+            calls.push(e.message);
+          }
+        });
+        return `${calls.join(' ')}|${dropped}`;
+      };
+      expect(await told(false, 3)).assertEqual('|0');
+      expect(await told(true, 3)).assertEqual('merge|3');
+      expect(await told(true, undefined)).assertEqual('merge|undefined');
+      expect(await told(true, -1)).assertEqual('merge KeyboardBusy|0');
     });
   });
 }

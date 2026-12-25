@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { SwipeCommandGroup, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { addedSaid, FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
+import { Settings } from '../main/ets/common/Settings';
 
 function stored(): SwipeStored {
   return { swipes: '', lists: undefined, up: true, down: true, upAt: 'TopRight', downAt: 'TopLeft', scroll: '', pet: '' };
@@ -63,6 +64,27 @@ export default function keySwipesTest() {
       const back = swipeWrites(now, stored());
       expect(JSON.stringify(back.removes)).assertEqual('["key_lists"]');
       expect(swipeWrites(was, stored()).puts.length).assertEqual(0);
+    });
+
+    it('says why what was typed was not added', 0, () => {
+      expect(addedSaid({ code: '', long: '', full: false }, false, 16)).assertEqual('');
+      expect(addedSaid({ code: 'U+F8C1', long: '', full: false }, false, 16)).assertEqual('U+F8C1 是键盘内部用的按键码，不能设成按键字符。');
+      expect(addedSaid({ code: '', long: 'zhangsan1990@gmail.com', full: false }, false, 16))
+        .assertEqual('每项最多 16 个字，没有加上；长的请用滑动的文字。');
+      expect(addedSaid({ code: '', long: '', full: true }, true, 24)).assertEqual('一列最多 24 项，多出的没有加上。');
+      expect(addedSaid({ code: '', long: '', full: true }, false, 16)).assertEqual('一个键最多 16 个字符，多出的没有加上。');
+    });
+
+    it('puts what its door holds back into the settings, but the sideways ways', 0, () => {
+      const now: SwipeStored = { swipes: '@1\tfirst-up', lists: '@2', up: false, down: true, upAt: 'TopLeft', downAt: 'TopRight',
+        scroll: '@1', pet: '@1;tap=copy', left: true, right: true };
+      const s = new Settings();
+      storedIn(s, now);
+      expect(JSON.stringify(swipeWrites(now, storedOf(s)))).assertEqual('{"puts":[],"removes":[]}');
+      expect(s.swipeLeft || s.swipeRight).assertFalse();
+      now.lists = undefined;
+      storedIn(s, now);
+      expect(s.keyLists).assertUndefined();
     });
 
     it('gives 乱序17 a tab while 双拼 types on it, 笔画 while added, and each drawn layout once', 0, () => {

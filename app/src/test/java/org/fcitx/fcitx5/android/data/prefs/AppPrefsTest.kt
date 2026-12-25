@@ -35,6 +35,7 @@ import org.fcitx.fcitx5.android.uat.withLibraryThrowing
 import org.fcitx.fcitx5.android.uat.withoutLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -592,6 +593,32 @@ class AppPrefsTest {
             assertEquals(listOf(ScrollItem.Text("@")), locked())
         } finally {
             pref.setValue(ScrollListStore.HEADER)
+        }
+    }
+
+    // changed on the keyboard, no page stopping after it to sync
+    @Test
+    fun whatTheKeyboardChangesIsInTheDeviceProtectedCopyAtOnce() {
+        val de = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication().createDeviceProtectedStorageContext())
+        val prefs = AppPrefs.getInstance()
+        val (keyboard, buttons, table) = Triple(prefs.keyboard.pinyinKeyboard, prefs.internal.toolbarButtons, prefs.keyboard.tableKeyboardLayout)
+        val was = Triple(keyboard.getValue(), buttons.getValue(), table.getValue())
+        prefs.syncToDeviceEncryptedStorage()
+        try {
+            prefs.keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.NINE_KEYS)
+            buttons.setValue("[]")
+            table.setValue("mine")
+            val locked = AppPrefs(de)
+            assertNamedRows(
+                "the keyboard picked" to { assertEquals(prefs.keyboard.pinyinKeyboard.getValue(), locked.keyboard.pinyinKeyboard.getValue()) },
+                "it is another" to { assertNotEquals(was.first, locked.keyboard.pinyinKeyboard.getValue()) },
+                "the bar's buttons" to { assertEquals("[]", locked.internal.toolbarButtons.getValue()) },
+                "a table's layout" to { assertEquals("mine", locked.keyboard.tableKeyboardLayout.getValue()) },
+            )
+        } finally {
+            keyboard.setValue(was.first)
+            buttons.setValue(was.second)
+            table.setValue(was.third)
         }
     }
 }

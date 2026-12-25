@@ -244,6 +244,10 @@ struct VoiceSettingsPage {
       await capturer.start();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice probe: %{public}s', JSON.stringify(e));
+      // stopped as it started, and maybe started again since
+      if (run !== this.probeRun) {
+        return;
+      }
       this.stopProbe();
       this.getUIContext().getPromptAction().showToast({ message: '麦克风打不开' });
     }
