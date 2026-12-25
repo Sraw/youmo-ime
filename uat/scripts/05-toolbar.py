@@ -909,6 +909,44 @@ def tb93(d):
     return f"点一条就上屏，搜索「{hit}」，切词上屏 world，清空后收藏还在、点了上屏"
 
 
+@case("TB-454", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD, covers="TB-453")
+def tb454(d):
+    said = lambda: " ".join(t for t in _layout_texts(d.hdc.layout()) if t)
+
+    def answer(text):
+        time.sleep(0.8)
+        at = _layout_text(d.hdc.layout(), text)
+        check(at, f"没有「{text}」：{said()[:120]}")
+        d._click(*_middle(at["bounds"]))
+        time.sleep(0.8)
+    harmony_clip(d, "park")
+    d.bar("clipboard")
+    d._tap_node("clip-paste")
+    d.bar("clipboard")
+    harmony_clip_act(d, "Edit")
+    check(wait_for(lambda: d._node("clip-text"), 8), "点编辑，没打开编辑的页")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(0.8)
+    check(not d._node("clip-text") and "放弃这次的修改" not in said(), "没改过，返回时没有直接关")
+    d.back_to_field()
+    d.bar("clipboard")
+    harmony_clip_act(d, "Edit")
+    check(wait_for(lambda: d._node("clip-text"), 8), "再点编辑，没打开编辑的页")
+    d.fill("clip-text", " walk")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    answer("继续编辑")
+    kept = (d._node("clip-text") or {}).get("text", "")
+    check("park" in kept and "walk" in kept, f"继续编辑，框里是「{kept}」")
+    d._tap_node("clip-cancel")
+    answer("放弃")
+    check(not d._node("clip-text"), "放弃后编辑还开着")
+    d.back_to_field()
+    d.bar("clipboard")
+    left = (d._node("clip-0") or {}).get("text", "")
+    check("walk" not in left, f"放弃了，剪贴板里却是「{left}」")
+    return f"没改过直接关；改了先问，继续编辑还是「{kept}」；放弃后没变"
+
+
 @case("TB-94", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
 def tb94(d):
     harmony_clip(d, "not kept")

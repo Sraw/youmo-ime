@@ -1111,24 +1111,28 @@
 - **操作**：长按「乙」点 **编辑**，改成 甲，确定。
 - **预期**：「最近」里只有一条「甲」。
 - **JVM**：`ClipboardFavoritesTest.anEntryEditedIntoAnothersTextIsThereOnce`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore`。
 
 ### TB-449 [P2] 剪贴板：清空后又复制同样的，撤销不多出一条
 - **前提**：「最近」里有「甲」「乙」。
 - **操作**：点垃圾桶清空；马上再复制 甲；点 **撤销**。
 - **预期**：「甲」「乙」各一条。
 - **JVM**：`ClipboardFavoritesTest.oneCopiedAgainAfterItsDeletionIsThereOnceWhenUndone`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore`。
 
 ### TB-450 [P2] 剪贴板：删掉刚复制的那条，栏上不再给它
 - **前提**：刚复制了 甲，栏上显示着它。
 - **操作**：在剪贴板里删掉它，返回键盘。
 - **预期**：栏上没有「甲」。
 - **JVM**：`ClipboardFavoritesTest.theLastCopyDeletedIsTheLastNoMore`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/aClipIsThereOnceAndADeletedOneIsOfferedNoMore`。
 
 ### TB-451 [P2] 文本编辑：粘贴、⌫ 之后「选择」不再亮着
 - **前提**：框里有「你好」，什么都没选中。
 - **操作**：点 **选择**，点 **粘贴**；再点 **选择**，点 ⌫。
 - **预期**：每次之后「选择」都不亮。
 - **JVM**：`ToolbarUatTest.selectIsLitOnlyWhileItSelects`；设备上不跑。
+- **鸿蒙**：harness `PanelHarness/selectIsLitOnlyWhileItSelects`；读屏念「选择，已开」。
 
 ### TB-452 [P2] ⋯ 面板的开关，读屏念得出开着还是关着
 - **前提**：系统读屏开着，按键音开。
@@ -1141,3 +1145,9 @@
 - **操作**：长按「公园」点 **编辑**，改成 去公园散步；转屏；去看别的 App，从最近任务回来；点 **取消**；再来一次，按返回键、从屏幕边上滑返回、点窗口外面各一次。
 - **预期**：转屏和回来后改的字都在；取消、返回、点外面都先问要不要放弃；这一条已经不在了时说明没存，页面留着。没改过时切走、返回、点外面都直接关掉。带敏感标记的条目不进最近任务，也截不了屏。
 - **JVM**：`ClipboardEditCopyTest`；返回键和返回手势在 Android 16 的模拟器上看。
+- **鸿蒙**：见 TB-454。
+
+### TB-454 [P1] 鸿蒙：剪贴板编辑到一半，返回、取消先问
+- **前提**：B0，鸿蒙，剪贴板「最近」里有「park」。
+- **操作**：长按它点 **编辑**，直接返回；再点 **编辑**，加上 walk，返回，点 **继续编辑**；点 **取消**，点 **放弃**。
+- **预期**：没改过的直接关；改过的先问，继续编辑时字都在，放弃后这一条没变。

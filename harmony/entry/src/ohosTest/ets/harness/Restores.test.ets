@@ -4,7 +4,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { committed, RESTORE_DIR } from '../../../main/ets/common/RestoreFiles';
 import { BACKUP_IN, BACKUP_OUT, importTemp, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
-import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
+import { BackupAsk, RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
+import { mailWaits, SeenFiles, Settings, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
 import { MemoryPrefs } from './MemoryPrefs';
 import { afterCase, harnessCase } from './Strict';
 
@@ -45,6 +46,20 @@ export default function restoresHarnessTest() {
       expect(fileIo.listFileSync(dir).join()).assertEqual('mine');
     }));
 
+    // @Uat("PR-145")
+    it('aBackupWaitsForALearningRestoreNotDone', 0, async () => harnessCase('RestoresHarness/aBackupWaitsForALearningRestoreNotDone', () => {
+      const s = new Settings();
+      const waits = [mailWaits(s)];
+      for (const op of [RESTORE, REVERT]) {
+        const ask: BackupAsk = { asked: 9, ops: [{ id: 9, op: op, name: 'a' }] };
+        s.backupAsk = JSON.stringify(ask);
+        s.backupAnswer = '';
+        waits.push(mailWaits(s));
+        s.backupAnswer = '{"done":9}';
+        waits.push(mailWaits(s));
+      }
+      expect(waits.join()).assertEqual('false,true,false,true,false');
+    }));
     // @Uat("PR-105")
     it('aRestoreLetGoOfIsOver', 0, async () => harnessCase('RestoresHarness/aRestoreLetGoOfIsOver', () => {
       // as youmo-backup's disk.rs leaves one in the data group, its thread still at deleting it

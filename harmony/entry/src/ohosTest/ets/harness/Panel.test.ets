@@ -295,6 +295,7 @@ export default function panelHarnessTest() {
         BAR_FOLD.copied(false, barNow());
         CLIPBOARD.remove(idOf('丙'));
         const stays = BAR_FOLD.clipWakeAt() !== null;
+        clips.add('乙', 4000, 60);
         CLIPBOARD.remove(null);
         const gone = BAR_FOLD.clipWakeAt() === null;
         const empty = texts();
@@ -307,7 +308,7 @@ export default function panelHarnessTest() {
         expect(stays).assertTrue();
         expect(gone).assertTrue();
         expect(empty).assertEqual('');
-        expect(undone).assertEqual('甲');
+        expect(undone).assertEqual('甲,乙');
       }));
     // @Uat("TB-451")
     it('selectIsLitOnlyWhileItSelects', 0, async () => harnessCase('PanelHarness/selectIsLitOnlyWhileItSelects', async () => {

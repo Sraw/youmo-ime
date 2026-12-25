@@ -4852,6 +4852,9 @@ def st655(d):
     return f"q、w 和宠物三样都在，q 上滑「{typed}」；全部恢复默认撤销后再选双击，轻点还在"
 
 
+case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
+
+
 @case("ST-338", base="B0", platforms="harmony", needs="harmony:鸿蒙的设置页")
 def st338(d):
     d._home()

@@ -187,7 +187,7 @@ struct AddressesPage {
   page() {
     Scroll() {
       Column() {
-        Text('按列表的顺序显示在候选栏，用得多的排前面。在列表里向左滑动一项删掉，拖动一项调顺序').fontSize(13).fontColor(GREY)
+        Text('按列表的顺序显示在候选栏，用得多的排前面。在列表里点「上移」「删除」，也可以拖动、向左滑').fontSize(13).fontColor(GREY)
           .margin({ top: 8, bottom: 8 })
         if (!this.s.appOk) {
           Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
@@ -241,7 +241,7 @@ struct AddressesPage {
         ForEach(this.list(), (e: string, i: number) => {
           ListItem() {
             Row({ space: 8 }) {
-              Text(this.shown(e)).fontSize(17).layoutWeight(1)
+              Text(this.shown(e)).fontSize(17).layoutWeight(1).id(`addresses-text-${i}`)
               // the drag's and the swipe's way for a screen reader, too
               Button('上移').fontSize(14).enabled(i > 0).onClick(() => this.save(movedUp(this.list(), e))).id(`addresses-up-${i}`)
               Button('删除').fontSize(14).buttonStyle(ButtonStyleMode.NORMAL)

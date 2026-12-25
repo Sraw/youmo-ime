@@ -1716,6 +1716,12 @@
 - **预期**：q、w 改的和宠物的轻点都在，q 上滑打出 uat；撤销以后再选双击，轻点还是复制。
 - **单测**：`harmony/entry/src/ohosTest/ets/harness/KeySwipes.test.ets` 的 `theSwipePagesSettingsFollowItsDoor`。
 
+### ST-656 [P2] 鸿蒙：主题的大按键图片，圆角和边不画歪
+- **前提**：鸿蒙；主题的按键图片比屏幕上的键大几倍，写了九宫格的边。
+- **操作**：用上它，看字母键和空格的四角。
+- **预期**：图片缩小读进来后，四角仍按图片自己的边切，大小和安卓一样。
+- **鸿蒙**：harness `CommonHarness/aPictureDecodedSmallerIsCutAtTheSameCorners`。
+
 ### ST-338 [P1] 鸿蒙：性能档位等选项很长的行，选项放在标题下面
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 通用输入**，看 **性能档位**；点它选 **中档**；再看 **候选词注音**，和 **输入法** 页五笔的 **按键显示**。
@@ -2530,9 +2536,11 @@
 - **操作**：键盘 **⋯** 里点 **按键设置**；点 **继续编辑**；再来一次，点 **放弃**。没打字时再试一次。打了字时转屏。**学习备份** 点一份备份、**备份与恢复** 选一份备份，停在询问的框上也这样开别的页。
 - **预期**：先问要不要放弃这次的修改；继续编辑：页面和对话框都在；放弃：换到按键页，对话框跟着关。没打字的直接换页，没有对话框留在新页面上。转屏后对话框和打的字都在（自定义短语也一样）。询问的框跟着页面关，不留在新页面上。
 - **JVM**：`PageLeftWithTypingTest`；设备上不跑。
+- **鸿蒙**：从键盘开的页放在有字的那一页上面，返回时字和对话框都在；从别的应用打开文件也一样。harness `OpenedHarness/aPageHalfTypedStaysUnderTheOneOpened`。
 
 ### ST-654 [P2] 开源许可：Rust 库和键盘图标都在，点开看全文
 - **前提**：**关于 → 开源许可**。
 - **操作**：往下翻到 ed25519-dalek，点开。
 - **预期**：有「键盘图标：Material Icons」一行；每个 Rust 库一行，点开是许可全文，下面有 **打开网站**。
 - **JVM**：`LicensePageUatTest.aRustLibrarysLicenceIsShownWhole`、app/licenses `test_licenses.py`；设备上不跑。
+- **鸿蒙**：harness `CommonHarness/theLicencesListTheRustLibrariesAndTheKeysIcons`。

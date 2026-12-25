@@ -75,6 +75,7 @@ export default function quickPhrasesTest() {
       expect(`${edited.key} ${edited.phrase}`).assertEqual('nh 你好');
     });
 
+    // @Uat("ST-653")
     it('aPageAskedForTakesThePlaceOfOneWithNothingToLose', 0, () => {
       expect(takesPlace(CLIPBOARD_PAGE, false)).assertTrue();
       expect(takesPlace(PHRASES_PAGE, false)).assertTrue();
