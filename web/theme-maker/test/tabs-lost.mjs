@@ -363,7 +363,7 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
     const file = (await a.source()).replace(/ name="[^"]*"/, ' name="拖来的"');
     check(await failing(1) === 'ask' && /「旧稿」/.test(await question()), which + ': the store opened at the second try: the draft asked about as ever');
     // a file dropped while the store is tried again
-    const dropped = `const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(file)}], '拖来的.xml')); document.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, cancelable: true }));`;
+    const dropped = `{ const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(file)}], '拖来的.xml')); document.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, cancelable: true })); }`;
     const over = await failing(2, dropped);
     await wait(500);
     const told = await a.js(`document.getElementById('toast').textContent`);
@@ -377,6 +377,11 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
     check(await failing(1e9) === 'new', which + ': the store never opened: 新建');
     const said = await a.js(`document.getElementById('toast').classList.contains('on') && document.getElementById('toast').textContent`);
     check(/^这次读不到草稿，也不会存草稿/.test(said), 'and it is said: ' + said);
+    await failing(1e9, dropped.replaceAll('拖来的', '先拖的') + dropped);
+    await wait(1000);
+    const after = await a.js(`document.getElementById('toast').textContent`);
+    check(await a.name() === '拖来的' && /这次读不到草稿/.test(after) && (which === THEME || /^已打开/.test(after)), which + ': two dropped, the store never opened: the last one open, still said that no draft is kept: ' + after);
+    await failing(1e9);
     await a.js('window.__fails = 0'); // it would open now: still not written
     await a.start();
     await a.call('新做的');

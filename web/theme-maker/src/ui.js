@@ -1162,7 +1162,7 @@
         if (n.kind === 'skin') said.push('已从皮肤转成主题');
         if (n.kind === 'min-app') notice = M.minAppNotice(n.version);
       }
-      if (said.length) toast(said.join('；'));
+      if (said.length) toast(said.concat(unread ? M.UNREAD_DRAFT : []).join('；'), unread ? 10000 : undefined);
     } catch (e) {
       if (fromNew) $('new-panel').showModal();
       toast('打不开这个文件：' + M.openError(e));
@@ -1838,7 +1838,9 @@
       if (!f) return;
       e.preventDefault();
       // while the draft is read (tried again for up to 0.8 s): it, or the new one, would be put over the file
+      const mine = ++drops;
       while (starting && !$('restore-panel').open) await new Promise((r) => setTimeout(r, 50));
+      if (mine !== drops) return; // another file dropped since
       openBytes(f);
     });
 
@@ -1961,6 +1963,9 @@
 
   const tabIds = () => [...PANELS.map((p) => p.id), 'source'];
 
+  let starting = false;
+  let drops = 0;
+  let unread = false; // the draft could not be read: none is kept
   async function start() {
     if (!E) {
       // a browser too old to read the engine's script leaves no 'youmo-engine' either
@@ -1974,7 +1979,6 @@
     wire();
     await fontsLoaded;
     let kept = null;
-    let unread = false;
     try {
       kept = store && await M.firstDraft(store);
     } catch (e) {
@@ -2056,6 +2060,6 @@
     if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
-  let starting = true;
+  starting = true;
   start().finally(() => { starting = false; });
 })();
