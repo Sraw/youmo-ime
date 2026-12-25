@@ -913,11 +913,14 @@
     if (read.d === d && read.board === board && read.on === on) return read.said;
     clearTimeout(read.asked);
     const mine = { d, board, on, said: null, asked: 0 };
-    const measure = () => {
-      if (history.current !== d || read !== mine) return;
+    const stands = () => history.current === d && read === mine;
+    const measure = async () => {
+      if (!stands()) return;
       // its pictures are still being read
       if (!sameFiles(assets.key, d.files)) { mine.asked = setTimeout(measure, 100); return; }
-      mine.said = measureLetters(d, board) || false;
+      const said = await measureLetters(d, board, stands);
+      if (!stands()) return;
+      mine.said = said || false;
       if (tab === 'background') refreshTab();
     };
     mine.asked = setTimeout(measure, 150);
@@ -928,20 +931,22 @@
   /**
    * The lowest contrast of the words on [board] with what is under them, in each version and both ways up: the theme
    * drawn with its words and without, a word's pixels where the two differ, so that every fill, picture and veil counts.
+   * The page answers between two of them; null where it no longer [stands].
    */
-  function measureLetters(d, board) {
+  async function measureLetters(d, board, stands) {
     const themes = [d.xml, F.wordless(d.xml)].map((x) => E.readTheme(x, null, null).theme);
     if (!themes[0] || !themes[1]) return null;
     const m = measurerFor($('preview'), d.xml);
     const vs = F.variants(d.xml);
+    const now = Object.assign({}, env);
     let worst = null;
     const tell = (ratio, key, dark, landscape) => { if (!worst || ratio < worst.ratio) worst = { ratio, key, dark, landscape, of: vs.length }; };
     for (const v of vs) {
       for (const landscape of [false, true]) {
-        const e = Object.assign({}, env, { dark: v === 'dark', landscape });
+        const e = Object.assign({}, now, { dark: v === 'dark', landscape });
         const j = M.envJson(E, e);
         const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
-        const drawn = themes.map((t) => {
+        const draw = (t) => {
           const s = typeof board === 'string' ? M.layoutOf(E, d, board, () => {}) : board;
           const keys = E.buildScene(s, t, ownEnv(s, e), m.ok ? m.measurer : null);
           const bar = E.buildBar(t, j, m.ok ? m.measurer : null);
@@ -958,7 +963,13 @@
           g.translate(0, above);
           E.paint(keys.scene, g, Object.assign({}, state, at(above, keys.scene.height)));
           return { keys: keys.scene.json().keys, w: c.width, px: g.getImageData(0, 0, c.width, c.height).data };
-        });
+        };
+        const drawn = [];
+        for (const t of themes) {
+          await new Promise((r) => setTimeout(r));
+          if (!stands()) return null;
+          drawn.push(draw(t));
+        }
         if (drawn.some((x) => !x)) return null;
         const [a, b] = drawn;
         const all = [{ box: [0, 0, a.w, above] }];
