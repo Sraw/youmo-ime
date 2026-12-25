@@ -17,6 +17,8 @@ use std::{fmt, io};
 pub const DIR: &str = "learn.restore";
 /// Beside [DIR]: unreadable stashes, reported once rather than retried every start.
 pub const UNREADABLE: &str = "learn.restore.unreadable";
+/// Beside [DIR]: what the merges brought of imports, where the host holds only so many ([crate::runtime::Engines::brought]).
+pub const BROUGHT: &str = "learn.restored";
 
 /// Told to an `on_error` when a stash did not read and was set aside: its learning is not merged, and the user is to be
 /// told (`RestoreStash.Unreadable`).
@@ -66,6 +68,8 @@ pub fn drop_pending(user_dir: &dyn UserFiles) -> io::Result<()> {
             dropped = Err(io::Error::other(format!("cannot delete {}", dir.path())));
         }
     }
+    // its batches' ids are given anew
+    user_dir.file(BROUGHT).delete();
     dropped
 }
 

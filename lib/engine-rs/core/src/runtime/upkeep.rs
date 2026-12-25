@@ -8,6 +8,7 @@
 use super::engines::Engines;
 use super::learner::{Learner, OnError, locked};
 use super::lexicon::{Lexicon, apostrophed, spaced};
+use super::word_import::ImportBatch;
 use super::{UserWord, UserWordKind};
 use crate::learn::LearnLog;
 use crate::learn::backup::backup_control::PutFn;
@@ -66,6 +67,8 @@ pub struct Upkeep<'d> {
     backups: Option<BackupControl<'d>>,
     // a restore rewrote the record or the lists: every session remade once the act is done
     drop_asked: Rc<Cell<bool>>,
+    // [Engines::brought]
+    brought: Vec<ImportBatch>,
     pub(super) latin: super::latin_sync::LatinSync,
 }
 
@@ -169,6 +172,11 @@ impl<'d> Engines<'d> {
         self.forgotten();
     }
 
+    /// The imports the stashes merged as this opened brought, those there before (a stash merged twice) left out.
+    pub fn brought(&self) -> &[ImportBatch] {
+        &self.upkeep.brought
+    }
+
     // `StashIntake.takeAll`: each merged as of the time it was left and removed; an unreadable one set aside
     fn take_stashes(&mut self, user_dir: &dyn UserFiles, on_error: &OnError) {
         let root = user_dir.dir(restore_stash::DIR);
@@ -204,6 +212,7 @@ impl<'d> Engines<'d> {
             Ok(b) => b,
             Err(e) => return unreadable(e),
         };
+        let had: Vec<i32> = self.import_batches().iter().map(|b| b.id).collect();
         let Some(control) = &self.upkeep.backups else { return false };
         // a 退回恢复前 copy from an earlier killed try is kept: it is the phone's prior state
         let merged = control.restore(backup, Some(time)).and_then(|_| match control.backups.unsaved_restore() {
@@ -211,6 +220,9 @@ impl<'d> Engines<'d> {
             None => Ok(()),
         });
         self.dropped_if_asked();
+        // merged but not saved too: it is the phone's as it is typed with
+        let brought = self.import_batches().into_iter().filter(|b| !had.contains(&b.id));
+        self.upkeep.brought.extend(brought);
         if let Err(e) = merged {
             on_error(io::Error::new(e.kind(), format!("a restored backup's learning not merged yet: {e}")));
             return false;

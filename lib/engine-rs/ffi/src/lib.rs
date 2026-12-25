@@ -1147,6 +1147,11 @@ impl RustEngine {
         self.call(Some(&time), |e, _| e.purge_import(batch))
     }
 
+    /// The core's `brought`, for the typist.
+    pub fn brought(&self) -> Result<Vec<RsImportBatch>, EngineError> {
+        self.call(None, |e, _| e.brought().iter().cloned().map(Into::into).collect())
+    }
+
     /// The core's `dropped_import`: the text [put_back](Self::put_back) takes to undo it.
     pub fn dropped_import(&self, batch: i32) -> Result<Option<String>, EngineError> {
         self.call(None, |e, _| e.dropped_import(batch).map(|r| r.text()))

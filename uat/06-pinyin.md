@@ -840,7 +840,7 @@
 - **前提**：B0-14键。
 - **操作**：用两个手指打 dui：点 DF，然后一个手指按住 UI 的左半边不放，另一个手指点 UI 的右半边，再先抬起第一个手指、后抬起第二个；看编码行和候选。
 - **预期**：编码行读 dui，首选是「对」；两次按 UI 各算一个字母，第一下按它自己的落点（左半边 u），不按第二个手指的。
-- **左右滑开着**：打开 **左滑**、**右滑** 再做一遍，两下也都在；以前第一下会被当成滑动或没有字。Rust：`key_touches/tests.rs` 的 `two_thumbs_on_one_wide_key_both_type_with_the_swipes_across_on`、`a_thumb_that_swipes_leaves_the_others_tap_on_that_key`。一个手指滑动打出字，另一个手指的点按照样算（同一个测试）。
+- **左右滑开着**：打开 **左滑**、**右滑** 再做一遍，两下也都在；以前第一下会被当成滑动或没有字。Rust：`key_touches/tests.rs` 的 `two_thumbs_on_one_wide_key_both_type_with_the_swipes_across_on`、`a_thumb_that_swipes_leaves_the_others_tap_on_that_key`、`a_swipe_that_lifts_first_leaves_the_others_tap_on_that_key`。一个手指滑动打出字，另一个手指的点按照样算（后两个测试：滑动的手指后抬、先抬）；在空格、退格上滑动时也一样（`a_slide_on_space_or_backspace_leaves_the_others_tap_on_that_key`）。
 - **注**：0.6.0 beta1 里第一个手指抬起时用的是第二个手指的落点，两下都偏向 i（060-fast-typing）。`adb shell input` 不能两指叠按，设备上手动。
 - **JVM**：`FastTypingTest.fourteenKeysTwoFingersOnOneKeyTypeEachItsHalf`（两下各发一个码，落点各是各的）；不同键叠按、三指滚按、同键快点两下见同一个类。
 

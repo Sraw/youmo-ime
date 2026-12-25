@@ -183,25 +183,24 @@ object CustomLayouts {
         File(dir, CustomLayoutFiles.fileName(id)).inputStream().use { it.copyTo(out) }
     }
 
-    /** Into [out], what to put in [to]: each restorable layout replaces the phone's of its id, others stay; a new id only below the limit. Record merged. */
+    /** Into [out], what to put in [to]: each restorable layout replaces the phone's of its id, others stay; a new id only below the limit. Record merged. Returns the names of those left out. */
     @Throws(IOException::class)
-    fun restore(from: File, to: File, versionName: String?, out: File = to) {
-        if (!from.isDirectory) return
+    fun restore(from: File, to: File, versionName: String?, out: File = to): List<String> {
+        if (!from.isDirectory) return emptyList()
+        val left = mutableListOf<String>()
         val appVersion = LayoutImport.appVersion(versionName)
         val phone = to.list().orEmpty().mapNotNull(CustomLayoutFiles::idOf).toMutableSet()
         val files = from.listFiles().orEmpty().filter { it.isFile }
         for (name in CustomLayoutFiles.restoredNames(files.map { it.name })) {
             val id = CustomLayoutFiles.idOf(name)!!
-            if (id !in phone && phone.size >= CustomLayoutFiles.MAX_LAYOUTS) {
-                Timber.w("layout %s of the backup not restored: the phone holds %d", name, CustomLayoutFiles.MAX_LAYOUTS)
-                continue
-            }
             val bytes = File(from, name).takeIf { it.length() <= CustomLayoutFiles.MAX_BYTES }?.readBytes()
-            if (bytes != null && CustomLayoutFiles.restorable(name, bytes, sources, appVersion)) {
+            val room = id in phone || phone.size < CustomLayoutFiles.MAX_LAYOUTS
+            if (room && bytes != null && CustomLayoutFiles.restorable(name, bytes, sources, appVersion)) {
                 save(id, bytes.decodeToString(), out)
                 phone += id
             } else {
-                Timber.w("layout %s of the backup not restored", name)
+                Timber.w("layout %s of the backup not restored, the phone holds %d", name, phone.size)
+                left += bytes?.let(CustomLayoutFiles::decode)?.let { runCatching { LayoutImport.layout(it)?.let(LayoutImport::installed)?.name }.getOrNull() }.orEmpty().ifBlank { id }
             }
         }
         val converted = File(from, CustomLayoutFiles.CONVERTED).takeIf { it.isFile && it.length() <= CustomLayoutFiles.MAX_CONVERTED_BYTES }
@@ -210,6 +209,7 @@ object CustomLayouts {
             val phoneRecord = mine.takeIf { it.isFile && it.length() <= CustomLayoutFiles.MAX_CONVERTED_BYTES }?.readText()
             putInPlace(File(out, mine.name), CustomLayoutFiles.mergeConverted(phoneRecord, converted.readBytes().let(CustomLayoutFiles::decode)))
         }
+        return left
     }
 
     @Synchronized

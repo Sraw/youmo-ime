@@ -89,6 +89,8 @@ export function sweepTemps(dir: string): void {
 }
 
 export class Restores {
+  // [start]'s recovery, over: what it left untold ([tooMany]) is the home page's to say
+  static started: Promise<void> = Promise.resolve();
   // this process's, another each start
   private static readonly launch: string = random();
   // not over: neither a backup nor a restore can be made
@@ -111,7 +113,7 @@ export class Restores {
   static start(context: common.Context): void {
     const restores = new Restores(context);
     if (restores.shared) {
-      restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
+      Restores.started = restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
     }
     sweepTemps(context.cacheDir);
   }
@@ -354,7 +356,7 @@ export class Restores {
   }
 
   // [dropped], once: '' for none
-  tooMany(): string {
+  static tooMany(): string {
     const dropped = Restores.dropped;
     Restores.dropped = 0;
     return tooManyText(dropped);

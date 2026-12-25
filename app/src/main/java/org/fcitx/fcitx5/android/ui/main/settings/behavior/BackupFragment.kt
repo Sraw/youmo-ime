@@ -190,7 +190,7 @@ class BackupFragment : PaddingPreferenceFragment() {
                 val read = withContext(Dispatchers.IO) { if (UserDataManager.isPortable(open())) UserDataManager.read(open()) else null }
                 if (read == null) {
                     confirm(ctx, R.string.import_user_data, ctx.getString(R.string.confirm_import_user_data)) {
-                        replace(ctx) { open().use { UserDataManager.import(it).getOrThrow() }.let { imported(ctx, it.exportTime) } }
+                        replace(ctx) { open().use { UserDataManager.import(it).getOrThrow() }.let { RestoreTexts.layoutsLeft(ctx, it.layoutsLeft) + imported(ctx, it.exportTime) } }
                     }
                 } else {
                     confirmRead(ctx, read)
@@ -284,7 +284,7 @@ class BackupFragment : PaddingPreferenceFragment() {
         }
         lifecycleScope.withLoadingDialog(ctx) {
             outliving {
-                ctx.toast(closed(block))
+                ctx.toast(closed(block), Toast.LENGTH_LONG)
                 // the toast made before the process ends
                 delay(400L)
                 AppUtil.restart(ctx.applicationContext)

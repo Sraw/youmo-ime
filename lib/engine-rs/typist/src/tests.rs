@@ -1655,6 +1655,80 @@ fn a_restore_trimmed_leaves_the_words_the_users_lists_have_too() {
 }
 
 #[test]
+fn every_restore_merged_before_the_app_looks_is_trimmed_and_nothing_else() {
+    let (p, dir) = (pack("twice"), scratch("twice-files"));
+    let list = dir.join("in");
+    let import = |t: &Typist, name: &str, line: &str| {
+        std::fs::write(&list, line).unwrap();
+        t.import_prepared(&list, name, Some(1)).unwrap();
+    };
+    let files = |t: &Typist| t.import_batches().unwrap().into_iter().map(|b| b.file).collect::<Vec<_>>();
+    let backup = |name: &str, line: &str| {
+        let t = Typist::open(&p, Some(&dir.join(name)), ZONE, NOW).unwrap();
+        import(&t, name, line);
+        t.export_words(&dir.join(format!("{name}.fxlb"))).unwrap();
+        dir.join(format!("{name}.fxlb"))
+    };
+    let (first, second) = (backup("first", "你泥 ni'ni 5\n"), backup("second", "泥泥 ni'ni 5\n"));
+    let (own, restored) = ("泥你 ni'ni 5\n", |user: &Path, name: &str, from: &Path| {
+        let stash = user.join("learn.restore").join(name);
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(from, stash.join("learning.fxlb")).unwrap();
+    });
+    let open = |user: &Path| Opener::new().open(&p, Some(user), ZONE, Duration::ZERO).unwrap().unwrap();
+
+    // merged, but not deleted: merged again once the user has imported a list
+    let user = dir.join("left");
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.close(5000).unwrap();
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    assert_eq!(t.trim_restored(&user, 0), Ok(1));
+    assert_eq!(files(&t), ["own"]);
+    t.close(5000).unwrap();
+    // and again after what it brought was taken back
+    restored(&user, "1", &first);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(1), vec!["own".to_string()]));
+
+    // two of them, the user's list between
+    let user = dir.join("two");
+    restored(&user, "1", &first);
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.close(5000).unwrap();
+    restored(&user, "2", &second);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(2), vec!["own".to_string()]));
+
+    // left before the copy that is there was made, by a restore on the page
+    let user = dir.join("dated");
+    let mut t = open(&user);
+    import(&t, "own", own);
+    t.import_prepared(&second, "", None).unwrap();
+    t.close(5000).unwrap();
+    restored(&user, "1", &first);
+    let t = open(&user);
+    assert_eq!((t.trim_restored(&user, 0), files(&t)), (Ok(1), vec!["second".to_string(), "own".to_string()]));
+
+    // a revert, and a clear, whose ids begin anew
+    for clear in [false, true] {
+        let user = dir.join(format!("anew-{clear}"));
+        restored(&user, "1", &first);
+        let t = open(&user);
+        assert!(user.join("learn.restored").exists());
+        if clear {
+            t.clear_learned(true).map(|_| ()).unwrap()
+        } else {
+            t.revert_words().unwrap()
+        }
+        assert!(!user.join("learn.restored").exists(), "{clear}");
+    }
+}
+
+#[test]
 fn a_restore_waiting_is_merged_at_the_opening_trimmed_and_taken_back() {
     let (p, dir) = (pack("waiting"), scratch("waiting-files"));
     let (list, user) = (dir.join("in"), dir.join("user"));

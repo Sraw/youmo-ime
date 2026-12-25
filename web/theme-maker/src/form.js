@@ -520,6 +520,9 @@
     return new RegExp('(["\'])(?:' + lit(file) + '|' + lit(escape(file)) + ')\\1|\\(\\s*(["\']?)' + lit(file) + '\\2\\s*[,)]').test(plain);
   }
 
+  /** The files the functions [names] (`a|b`) take in [xml]: up to the comma, as the app reads one (it may have spaces). */
+  const imagesIn = (xml, names) => new Set([...uncommented(xml).matchAll(new RegExp('(?<![\\w-])(?:' + names + ')\\(([^,()<>"]+)', 'g'))].map((m) => unescape(m[1]).trim()));
+
   function parseFill(text) {
     if (text == null) return null;
     const t = text.trim();
@@ -655,7 +658,7 @@
     uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, groupedValue, dropGrouped, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
     COLOR_GROUPS, COLOR_LABEL, colors, setColor, variants, withDark, hexOf, parseHex,
     wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound, keySounds, setKeySound,
-    fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
+    imagesIn, fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
     keyName, KEY_NAME, keyOf, selectors, RANGES, SCENES, STATES, IMS, selector,
   };

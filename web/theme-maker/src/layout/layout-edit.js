@@ -686,6 +686,8 @@
   function actionText(type, arg) {
     if (!type || !arg) return null;
     if (type === 'press') return pressText(arg);
+    // a space of any script but ASCII's: Android before 0.8.1 reads none as a character
+    if (type === 'char' && /^\s$/.test(arg)) return 'commit:' + arg;
     return type === 'char' || type === 'other' ? arg : type + ':' + arg;
   }
 

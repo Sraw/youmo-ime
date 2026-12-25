@@ -92,7 +92,7 @@ pub struct PackListener {
     // something learned or a list refused by the disk since the last take
     unkept: AtomicBool,
     // whose address book rides in the backups ([address_backups]); none on memory alone
-    user_dir: Option<PathBuf>,
+    pub(crate) user_dir: Option<PathBuf>,
 }
 
 impl PackListener {
@@ -657,7 +657,6 @@ impl Typist {
             Some(d) => lock_user_dir(d, wait)?,
             None => None,
         });
-        let restores = user_dir.map(crate::word_files::restores_waiting).unwrap_or_default();
         let started = Instant::now();
         let start_time = Time { now: now_ms(), uptime: 0, offset: offset_ms };
         let start = RsStart {
@@ -716,8 +715,8 @@ impl Typist {
         for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
             typist.told([Ok(out)]).map_err(failed)?;
         }
-        if let Some(dir) = user_dir.filter(|_| !restores.is_empty())
-            && let Err(e) = typist.note_restored(dir, &restores)
+        if let Some(dir) = user_dir
+            && let Err(e) = typist.note_restored(dir)
         {
             typist.listener.keep(Level::Warn, "a restore's imported words not noted", &e);
         }
