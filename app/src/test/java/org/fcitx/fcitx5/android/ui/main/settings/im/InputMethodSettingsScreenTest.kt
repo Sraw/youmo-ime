@@ -316,12 +316,10 @@ class InputMethodSettingsScreenTest {
         var saves = 0
         val page = create(InputMethodSettings.SHARED, cfg) { saves++ }
         page.titled(R.string.im_prediction).callChangeListener(false)
-        page.titled(R.string.im_typos).callChangeListener(false)
         page.findPreference<ListPreference>(EngineSettings.MODEL_LEVEL)!!.callChangeListener("Low")
         create(InputMethodSettings.HARDWARE_KEYBOARD, cfg) { saves++ }.findPreference<ListPreference>(EngineSettings.PAGE_SIZE)!!.callChangeListener("5")
-        assertEquals(4, saves)
-        assertEquals("False", cfg["${EngineSettings.FUZZY}/${EngineSettings.TYPOS}"])
-        assertEquals(defaults.copy(prediction = false, typos = false, pageSize = 5, modelLevel = ModelLevel.LOW), engineReads(InputMethodCatalog.PINYIN, cfg))
+        assertEquals(3, saves)
+        assertEquals(defaults.copy(prediction = false, pageSize = 5, modelLevel = ModelLevel.LOW), engineReads(InputMethodCatalog.PINYIN, cfg))
     }
 
     // a page saves only what it shows, so a table page opened earlier does not write back stale prediction

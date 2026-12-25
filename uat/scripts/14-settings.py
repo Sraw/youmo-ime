@@ -1373,27 +1373,72 @@ case("ST-92", needs="manual:主题制作网页；在电脑浏览器上手工跑�
 case("ST-93", needs="manual:主题制作网页；在电脑浏览器上手工跑（选动画 WebP 做背景，导入 App 看）")(lambda d: None)
 
 
-@case("ST-96", base="B0-设置")
-def st96(d):
-    """纠错's summary on the device: keys tapped off-centre read by where they land, 双拼's full keyboard the
-    ü-key slip; no 不适用 line (注音九键 reads slips too since the user's 11-16)"""
-    title = "纠正错拼和按偏的键"
+CORRECTIONS = {
+    "错拼和按偏的键": "按在键的边上、靠着旁边哪个键，也按那个键读；全拼还认 gn 当成 ng 这类错拼",
+    "连按了两下的键": "多出来的一下当没按：nnihao → 你好",
+    "漏按的键": "少按了一个键也猜得出：zhogguo → 中国",
+    "按反的键": "挨着的两个键按反了也读得出：zhidoa → 知道",
+}
+
+
+def corrections_dialog(d):
+    """纠错's dialog, each name with what is under it"""
     d.goto("通用输入")
-    r = None
-    for _ in range(8):
-        s = d.screen()
-        r = d.row(title, s)
-        if r is not None and any(n.rid == "summary" for n in r.walk()):
-            break
-        if not d.scroll(s):
-            break
-    check(r is not None, f"通用输入里没有「{title}」：{d.screen().texts()[:10]}")
-    summary = " ".join(n.text for n in r.walk() if n.rid == "summary" and n.text)
-    check(summary.startswith("按在键的边上、靠着旁边哪个键，也按那个键读") and "双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键" in summary,
-          f"说明不对：{summary}")
-    check("不适用" not in summary, f"说明里还有不适用：{summary}")
-    d.shot("full", "纠正错拼和按偏的键的说明")
-    return summary
+    d.tap_text("纠错")
+    said = "\n".join(d.screen().texts())
+    for name, note in CORRECTIONS.items():
+        check(f"{name}\n{note}" in said, f"勾选框里没有「{name}」和它的说明：{said}")
+    check("不适用" not in said, f"勾选框里写了不适用：{said}")
+    return said
+
+
+@case("ST-96", base="B0-设置", mutates=True)
+def st96(d):
+    corrections_dialog(d)
+    d.shot("full", "纠错的四个开关")
+    for name in ("漏按的键", "按反的键"):
+        d.tap_text(name + "\n", contains=True, scroll=False)
+    d.tap_text("确定", scroll=False)
+    d.shot("full", "纠错下面列出开着的")
+    said = "\n".join(d.screen().texts())
+    check("错拼和按偏的键  漏按的键  按反的键" in said, f"纠错下面写的不对：{said}")
+    return "四个开关和说明对，没有不适用，纠错下面列出开着的三个"
+
+
+@case("ST-599", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def st599(d):
+    keys = [f"settings-engine/Fuzzy/{k}" for k in ("NG_GN", "KEY_TWICE", "KEY_MISSED", "KEYS_SWAPPED")]
+
+    def ticked():
+        return [(d._node(k) or {}).get("checked") for k in keys]
+
+    def rows():
+        return [[(d._node(k) or {}).get(a) for a in ("bounds", "accessibilityId")] for k in keys]
+    d._back_home()
+    d._open_settings("corrections")
+    d._scroll_to("settings-corrections")
+    d._tap_node("settings-corrections")
+    d._scroll_to(keys[-1])
+    time.sleep(0.8)
+    check(ticked() == ["true", "false", "false", "false"], f"默认不对：{ticked()}")
+    said = _layout_texts(d.hdc.layout())
+    for name, note in CORRECTIONS.items():
+        check(name in said and note in said, f"没有「{name}」和它的说明")
+    before = rows()
+    for k in keys[2:]:
+        d._tap_node(k)
+        time.sleep(0.8)
+    d.shot("full", "纠错的四个开关")
+    # a row built anew loses a screen reader's place
+    check(rows() == before, f"开关一拨，那几行就换了：{before} → {rows()}")
+    check(ticked() == ["true", "false", "true", "true"], f"勾上两个后不对：{ticked()}")
+    check("错拼和按偏的键，漏按的键，按反的键" in _layout_texts(d.hdc.layout()), "纠错下面没列出开着的三个")
+    for k in keys[2:]:
+        d._tap_node(k)
+        time.sleep(0.8)
+    check(ticked() == ["true", "false", "false", "false"], f"取消勾选后不对：{ticked()}")
+    d.back_to_field()
+    return "四个开关各开各的，纠错下面列出开着的"
 
 
 
@@ -3931,9 +3976,10 @@ def st311(d):
     check("通用输入" in texts, "通用输入页的标题不对")
     for title in ("所有输入法", "手写", "中文输入法", "拼音（全拼、双拼、九键）"):
         check(title in texts, f"通用输入页上没有「{title}」")
-    for key in ("Prediction", "SpacePicksPrediction", "Emoji", "BuiltInPhrases", "ModelLevel", "CandidateReading", "Fuzzy/NG_GN",
+    for key in ("Prediction", "SpacePicksPrediction", "Emoji", "BuiltInPhrases", "ModelLevel", "CandidateReading",
                 "LatinWords", "Chaizi", "Abbreviations"):
         check(f"settings-engine/{key}" in ids, f"设置页上没有 {key} 这一行")
+    check("settings-corrections" in ids, "设置页上没有「纠错」这一行")
     # the level is whatever the emulator's processor makes it, not one the app picks
     tier = next((m.group(1) for t in texts for m in [re.search(r"本机：([低中高])）", t)] if m), None)
     check(tier is not None, "性能档位没写本机的档位")

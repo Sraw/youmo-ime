@@ -6,8 +6,8 @@
 
 use crate::ini::{self, ConfigTree};
 use std::collections::{BTreeMap, HashMap};
-use youmo_engine::pinyin::Fuzzy;
 use youmo_engine::pinyin::scheme_file::is_id;
+use youmo_engine::pinyin::{Corrections, Fuzzy};
 use youmo_engine::reading::ReadingStyle;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::{self, EngineSettings, ModelLevel, SCHEMES, STROKE_GROUP, TableSettings, XIAOHE};
@@ -55,6 +55,9 @@ pub const ENGLISH_SUGGEST: &str = "EnglishSuggest";
 pub const ENGLISH_AUTO_SPACE: &str = "EnglishAutoSpace";
 /// `EngineSettings.TYPOS`: libime's `NG_GN` fuzzy key, read as typos on.
 pub const TYPOS: &str = "NG_GN";
+pub const KEY_TWICE: &str = "KEY_TWICE";
+pub const KEY_MISSED: &str = "KEY_MISSED";
+pub const KEYS_SWAPPED: &str = "KEYS_SWAPPED";
 pub const AUTO_SELECT: &str = "AutoSelect";
 /// `TableSettings.TOP_ON_NEXT`: 顶字, once part of [AUTO_SELECT].
 pub const TOP_ON_NEXT: &str = "TopOnNext";
@@ -69,7 +72,7 @@ const PAGE_SIZES: (i32, i32) = (3, 10);
 /// `StrokeFilter.SINGLES_RANGE`.
 const SINGLES_RANGE: (i32, i32) = (0, 5);
 
-// EngineFuzzyConfig's order after NG_GN
+// EngineFuzzyConfig's order after 纠错's
 const FUZZY_KEYS: [&str; 13] =
     ["V_U", "AN_ANG", "EN_ENG", "IAN_IANG", "IN_ING", "U_OU", "UAN_UANG", "C_CH", "F_H", "L_N", "L_R", "S_SH", "Z_ZH"];
 
@@ -234,7 +237,8 @@ impl EngineOptions {
             order_policy.clone(),
         ];
         let mut fuzzy = vec![opt(TYPOS, Kind::Flag, TRUE)];
-        fuzzy.extend(FUZZY_KEYS.iter().map(|k| opt(k, Kind::Flag, FALSE)));
+        fuzzy
+            .extend([KEY_TWICE, KEY_MISSED, KEYS_SWAPPED].iter().chain(&FUZZY_KEYS).map(|k| opt(k, Kind::Flag, FALSE)));
         let mut entries = vec![
             Entry::Opt(opt(SHUANGPIN_PROFILE, Kind::Scheme, XIAOHE)),
             Entry::Opt(opt(PAGE_SIZE, Kind::Number(PAGE_SIZES.0, PAGE_SIZES.1), &page_size)),
@@ -466,6 +470,11 @@ impl EngineOptions {
                 .collect(),
             fuzzy_even: on(FUZZY_EVEN),
             typos: on(&format!("{FUZZY}/{TYPOS}")),
+            corrections: Corrections {
+                twice: on(&format!("{FUZZY}/{KEY_TWICE}")),
+                missed: on(&format!("{FUZZY}/{KEY_MISSED}")),
+                swapped: on(&format!("{FUZZY}/{KEYS_SWAPPED}")),
+            },
             prediction: on(PREDICTION),
             space_picks_prediction: on(SPACE_PICKS_PREDICTION),
             emoji: on(EMOJI),
@@ -664,6 +673,20 @@ mod tests {
         assert!(!settings_of("Chaizi=False\n").chaizi && !settings_of("Emoji=False\n").emoji);
         assert!(settings_of("Symbols=True\n").symbols && !settings_of("").symbols);
         assert!(settings_of("FuzzyEven=True\n").fuzzy_even && !settings_of("").fuzzy_even);
+    }
+
+    #[test]
+    fn each_correction_is_its_own_switch() {
+        let read = |text: &str| {
+            let s = settings_of(text);
+            (s.typos, s.corrections)
+        };
+        let off = Corrections::default();
+        assert_eq!(read(""), (true, off));
+        assert_eq!(read("[Fuzzy]\nNG_GN=False\n"), (false, off));
+        assert_eq!(read("[Fuzzy]\nKEY_TWICE=True\n"), (true, Corrections { twice: true, ..off }));
+        assert_eq!(read("[Fuzzy]\nKEY_MISSED=True\n"), (true, Corrections { missed: true, ..off }));
+        assert_eq!(read("[Fuzzy]\nNG_GN=False\nKEYS_SWAPPED=True\n"), (false, Corrections { swapped: true, ..off }));
     }
 
     #[test]

@@ -598,6 +598,53 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         wait("Hel")
     }
 
+    /// Held Return let go: a line, never a chat's send; in a field that takes none, Return itself.
+    // @Uat("KB-370", "KB-512")
+    func testHoldingReturnNeverSends() throws {
+        try launch(options: "swipe_guard_typing=false,key_swipes=@1\\nfull/w.down\tnew_line")
+        func held(_ set: (FakeProxy) -> Void) -> (text: String, pressed: Bool) {
+            h.otherField(set)
+            type("women")
+            let calls = h.proxy.calls.count
+            app.buttons["key-enter"].press(forDuration: 1)
+            return (h.proxy.text, h.proxy.calls.dropFirst(calls).contains("insert \n"))
+        }
+        for key in [UIReturnKeyType.default, .send] {
+            let r = held { $0.returnKeyType = key }
+            XCTAssertEqual(r.text, "我们\n", "\(key.rawValue)")
+            XCTAssertFalse(r.pressed, "\(key.rawValue)")
+        }
+        swipe("w", 0, 50)
+        XCTAssertEqual(h.proxy.text, "我们\n\n")
+        h.proxy.select(NSRange(location: 1, length: 2))
+        h.controller.newline()
+        XCTAssertEqual(h.proxy.text, "我\n\n", "in the place of what is selected")
+        // told by nothing from a chat's: a space, and not sent
+        let line = held { $0.returnKeyType = .send; $0.oneLine = true }
+        h.proxy.oneLine = false
+        XCTAssertEqual(line.text, "我们 ")
+        XCTAssertFalse(line.pressed)
+        // as a tap: the letters go in, then Return itself
+        let taps: [(FakeProxy) -> Void] = [UIReturnKeyType.search, .go, .next, .done].map { key in { $0.returnKeyType = key } }
+            + [UIKeyboardType.emailAddress, .URL].map { board in { $0.keyboardType = board; $0.returnKeyType = .send } }
+        for (i, tap) in taps.enumerated() {
+            let r = held(tap)
+            XCTAssertEqual(r.text, "women", "\(i)")
+            XCTAssertFalse(r.pressed, "\(i)")
+            app.buttons["key-enter"].press(forDuration: 1)
+            XCTAssertTrue(h.proxy.calls.contains("insert \n"), "\(i)")
+        }
+        for board in [UIKeyboardType.emailAddress, .URL] {
+            h.otherField { $0.keyboardType = board; $0.returnKeyType = .send }
+            swipe("w", 0, 50)
+            XCTAssertEqual(h.proxy.text, "")
+            XCTAssertEqual(label("notice", in: h.window)?.text, "这个框不能换行")
+        }
+        h.otherField { $0.keyboardType = .numberPad; $0.returnKeyType = .send }
+        h.controller.newline()
+        XCTAssertTrue(h.proxy.calls.contains("insert \n"), "digits: Return's own")
+    }
+
     /// In the emoji and the clipboard search what takes away or puts back does it to the letters searched for.
     // @Uat("KB-511")
     func testTheWordBeforeInASearch() throws {
@@ -614,12 +661,16 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         swipe("backspace", 0, -50)
         swipe("backspace", 0, 50)
         XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
+        h.controller.gesture(.command("new_line"))
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
         XCTAssertEqual(fieldText(), "我们")
         while app.buttons["key-back"].exists { app.buttons["key-back"].tap() }
         toolbar()
         app.buttons["bar-clipboard"].tap()
         app.buttons["clip-search"].tap()
         for c in ["g", "y"] { app.buttons["clip-key-\(c)"].tap() }
+        h.controller.gesture(.command("new_line"))
+        XCTAssertEqual(fieldText(), "我们")
         h.controller.gesture(.command("delete_word"))
         XCTAssertEqual(app.staticTexts["clip-search-typed"].label, "打拼音或字母")
         h.controller.gesture(.command("restore"))

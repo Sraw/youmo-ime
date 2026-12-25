@@ -474,7 +474,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             "command_picks",
             Box::new(|| assert!(crate::kept_door::command_picks("candidate_2".into(), true, false).is_none())),
         ),
-        ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true)))),
+        ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true, false, true)))),
         ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),

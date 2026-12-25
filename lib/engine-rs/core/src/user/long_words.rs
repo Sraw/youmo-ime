@@ -194,8 +194,7 @@ impl LongWords {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pinyin::PinyinSegmenter;
-    use crate::text::u16s;
+    use crate::pinyin::{PinyinSegmenter, Segmenter};
 
     struct Made<L: Fn(i32) -> usize, S: Fn(i32, usize) -> i32>(L, S);
 
@@ -248,7 +247,7 @@ mod tests {
             },
         );
         let words = LongWords::of(&(0..20_000).collect::<Vec<_>>(), &keys);
-        let graph = PinyinSegmenter::default().segment_utf16(&u16s(&"d".repeat(8)), None);
+        let graph = PinyinSegmenter::default().segment(&"d".repeat(8));
         let walked = words.find(&graph, 2, false, &keys, &mut |_| false);
         assert!((MAX_WALKED..=MAX_WALKED + 1).contains(&walked), "{walked} walked");
     }
@@ -259,7 +258,7 @@ mod tests {
         let keys = Made(|_| 5, |_, at| ids[at]);
         let offered = |sentences: i32, typed: &str| {
             let words = LongWords::of(&(0..sentences).collect::<Vec<_>>(), &keys);
-            let graph = PinyinSegmenter::default().segment_utf16(&u16s(typed), None);
+            let graph = PinyinSegmenter::default().segment(typed);
             let mut n = 0;
             words.find(&graph, TYPED, false, &keys, &mut |_| {
                 n += 1;

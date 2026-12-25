@@ -103,7 +103,7 @@ private struct InputMethodSettings: View {
                        key: "ShuangpinKeysShown", fallback: false)
                 let slips = settingRows(stored: SettingValues.stored(), facts: [])[Self.slips]?.enabled != false
                 Switch(title: "按偏到键中间也纠",
-                       note: slips ? "两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用"
+                       note: slips ? "两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用"
                            : "先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读",
                        key: Self.slips, fallback: false)
                     .disabled(!slips)

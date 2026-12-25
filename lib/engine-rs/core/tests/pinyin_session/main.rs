@@ -21,6 +21,7 @@ mod pinyin;
 #[path = "../../../dict/src/text.rs"]
 mod text;
 
+mod corrections;
 mod hints;
 mod learn_log;
 mod learning;

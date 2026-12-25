@@ -132,6 +132,24 @@ class ClipboardSearchUatTest {
     }
 
     @Test
+    @Uat("KB-512")
+    fun aNewLineInTheSearchIsNobodys() {
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("fn/backspace", up = true, SwipeSlot.Command(KeyCommand.NewLine)).serialize())
+        prefs.setWays(up = true, down = true)
+        readings()
+        h.start(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, prefill = { it.setText("two words"); it.setSelection(9) })
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("gy")
+        val backspace = h.keys(search()!!.keyboard).filterIsInstance<SceneShownKey>().single { k -> k.node.shortcut?.let { KeyId.of(it).name } == "fn/backspace" }
+        h.swipe(backspace, 0f, -backspace.height * 1.3f)
+        h.idle()
+        found("gy", listOf("公园"))
+        assertEquals("two words", h.field.text.toString())
+    }
+
+    @Test
     @Uat("TB-77", "TB-85")
     fun lockedSeveralPasteInARowUnlockedATapGoesBack() {
         h.start()

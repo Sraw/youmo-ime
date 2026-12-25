@@ -48,6 +48,15 @@ class EngineOptionsTest {
     }
 
     @Test
+    fun `each correction is read by its own key`() {
+        fun corrections(s: EngineSettings) = listOf(s.typos, s.keyTwice, s.keyMissed, s.keysSwapped)
+        assertEquals(listOf(true, false, false, false), corrections(settingsOf("")))
+        listOf("KEY_TWICE", "KEY_MISSED", "KEYS_SWAPPED").forEachIndexed { i, key ->
+            assertEquals(key, listOf(false, i == 0, i == 1, i == 2), corrections(settingsOf("[Fuzzy]\nNG_GN=False\n$key=True\n")))
+        }
+    }
+
+    @Test
     fun `a config from before TopOnNext keeps 顶字 as AutoSelect had it, a page sets the two apart`() {
         val old = settingsOf("[Wubi]\nAutoSelect=False\n[Erbi]\nAutoSelect=True\n").tables
         assertEquals(false to false, old.getValue("Wubi").let { it.autoSelect to it.topOnNext })

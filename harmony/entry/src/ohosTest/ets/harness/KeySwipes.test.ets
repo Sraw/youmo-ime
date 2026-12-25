@@ -496,6 +496,22 @@ export default function keySwipesHarnessTest() {
       h.settle();
       const broken = page.text;
       const pressed = page.calls.filter((c: string) => c.startsWith('key') || c === 'insert \n');
+      // an app that says '' past its start: ⌫, and at its start nothing
+      const untold = new FakeField();
+      untold.untold = true;
+      untold.text = 'two words';
+      untold.start = 9;
+      untold.end = 9;
+      h.switchField(untold);
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const oneLess = `${untold.text}|${untold.calls.filter((c: string) => c.startsWith('deleteForward')).join()}`;
+      untold.start = 0;
+      untold.end = 0;
+      untold.calls.length = 0;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const atStart = untold.calls.filter((c: string) => c.startsWith('delete')).join();
       const word = new FakeField();
       h.switchField(word);
       Typing.chooseMethod('keyboard-us');
@@ -509,6 +525,8 @@ export default function keySwipesHarnessTest() {
       h.settle();
       const itsBack = word.text;
       h.close();
+      expect(oneLess).assertEqual('two word|deleteForward 1');
+      expect(atStart).assertEqual('');
       expect(broken).assertEqual('\n');
       expect(pressed.join()).assertEqual('');
       expect(field.calls.filter((c: string) => c.startsWith('key')).join()).assertEqual('');
@@ -534,12 +552,17 @@ export default function keySwipesHarnessTest() {
       h.swipe('backspace', 0, UP);
       h.swipe('backspace', 0, DOWN);
       const back = EMOJI_PANEL.typed;
+      h.acts.command('new_line');
+      h.settle();
+      const lines = `${EMOJI_PANEL.typed}|${field.text}`;
       h.acts.openPanel('Text');
       EMOJI_PANEL.close();
       CLIPBOARD.open();
       Typing.shown.clipboard = true;
       CLIPBOARD.startSearch();
       CLIPBOARD.asked(CLIPBOARD.query.letters('gy'));
+      h.acts.command('new_line');
+      const line = `${CLIPBOARD.typed}|${field.text}`;
       h.acts.command('delete_word');
       const clips = CLIPBOARD.typed;
       h.acts.command('restore');
@@ -550,6 +573,7 @@ export default function keySwipesHarnessTest() {
       h.close();
       expect(`${asked}|${none}|${back}`).assertEqual('xiao||xiao');
       expect(`${clips}|${clipsBack}`).assertEqual('|gy');
+      expect(`${lines}|${line}`).assertEqual('xiao|我们|gy|我们');
       expect(field.text).assertEqual('我们');
     }));
     // @Uat("KB-513", "KB-514")

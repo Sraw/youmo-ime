@@ -19,13 +19,14 @@ use crate::learn::habit_ranker::Tier;
 use crate::phrase::PartsLookup;
 use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase, with_taken};
 use crate::pinyin::{
-    CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables, taken_letter,
+    CHAIZI, Keyed, Kind, Meant, NineKeyLetters, SEPARATOR, Slip, SyllableGraph, Typed, ZhuyinKeys, syllables,
+    taken_letter,
 };
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
 use crate::user::long_completions::Completion;
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 // a kept reading's end and start, 16 bits each, beside its word: a longer input's readings are not kept
@@ -291,8 +292,17 @@ impl<'d> PinyinSession<'d> {
             self.shows.borrow_mut().clear();
             self.pins_read = pins;
         }
-        let graph =
-            self.p.segmenter.segment_pinned(&self.input[from..], taps.as_deref(), touches.as_deref(), &self.pins_read);
+        let by_hand = self.recorder.pressed.by_hand(from, len);
+        let graph = self.p.segmenter.segment(
+            &self.input[from..],
+            &Typed {
+                taps: taps.as_deref(),
+                touches: touches.as_deref(),
+                by_hand: Some(&by_hand),
+                pins: &self.pins_read,
+                goes_on: self.held.as_ref().is_some_and(|h| !h.input.is_empty()),
+            },
+        );
         let (graph, free) = self.held_graph(graph);
         let (prev2, prev) = self.prev_pair();
         let after = self.ranked_after();
@@ -737,17 +747,15 @@ impl<'d> PinyinSession<'d> {
         Some(out)
     }
 
-    /// `Shows.slips`: the keys of [c] read as their neighbours, each place to the key meant: learned so.
-    pub(super) fn slips(&self, graph: &SyllableGraph, readings: Option<&[Reading]>) -> BTreeMap<usize, u16> {
-        let mut out = BTreeMap::new();
+    /// `Shows.slips`: the keys of [c] read other than as typed, each place to those meant: learned so.
+    pub(super) fn slips(&self, graph: &SyllableGraph, readings: Option<&[Reading]>) -> Meant {
+        let mut out = Meant::new();
         if !graph.has_other_readings() {
             return out;
         }
         let from = self.read_from();
         for r in readings.unwrap_or_default() {
-            for (&at, &key) in &r.slips {
-                out.insert(from + at, key);
-            }
+            out.extend(r.slips.iter().map(|(&at, keys)| (from + at, keys.clone())));
         }
         out
     }
@@ -824,19 +832,31 @@ impl<'d> PinyinSession<'d> {
         })
     }
 
-    // where 双拼's two keys part [shown]: the letters of the first, and the place of the second in [graph]'s input
+    // where 双拼's two keys part [shown]: the letters of the first, and the place in [graph]'s input after it. Of a key
+    // pressed twice its first press is the second key's; of one left out the place is where it goes; swapped ones have
+    // none between them
     fn cut(&self, graph: &SyllableGraph, edge: usize, syllable: i32, shown: &[u16]) -> Option<(usize, usize)> {
         let text = graph.edge_text(edge);
-        let last = text.len().checked_sub(1).filter(|&l| l > 0 && graph.kind(edge) == Kind::Syllable)?;
-        // a syllable taken whole stands in the input as its letters
-        if self.keyed().is_some_and(|k| !k.is_key(text[last])) {
-            return None;
-        }
+        let fixed = graph.fix(edge, syllable);
         let keys = self.keys_of(graph, edge, syllable);
-        if keys == shown {
+        let letters = || self.p.segmenter.first_key_letters(&keys, shown);
+        let after = match graph.slip(edge, syllable).filter(|_| fixed.is_some()) {
+            None => 1,
+            // only 双拼 shows its keys
+            Some(_) if !self.p.keys_shown && letters().is_none() => return None,
+            Some((2, Slip::Twice)) => 2,
+            Some((_, Slip::Twice)) => 1,
+            Some((1, Slip::Missed(_))) => 0,
+            Some(_) => return Some((shown.len(), graph.to(edge))),
+        };
+        let last = text.len().checked_sub(after).filter(|&l| l > 0 && graph.kind(edge) == Kind::Syllable)?;
+        // a syllable taken whole stands in the input as its letters
+        if self.keyed().is_some_and(|k| last < text.len() && !k.is_key(text[last])) {
             return None;
         }
-        Some((self.p.segmenter.first_key_letters(&keys, shown)?, graph.from(edge) + last))
+        // a letter a key, but for one pressed twice or left out
+        let letters = if keys == shown { fixed.map(|_| 1) } else { letters() };
+        Some((letters?, graph.from(edge) + last))
     }
 
     pub(super) fn shown(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
@@ -876,16 +896,9 @@ impl<'d> PinyinSession<'d> {
 
     fn keys_of(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
         let text = graph.edge_text(edge);
-        let slip = graph.slips(edge);
-        let i = slip.and_then(|_| graph.matches(edge).syllables.iter().position(|&s| s == syllable));
-        let meant: Text = match (slip, i) {
-            (Some(s), Some(i)) => {
-                let mut m = text.to_vec();
-                m[s.at(i)] = s.meant(i);
-                m
-            }
-            _ => text.to_vec(),
-        };
+        let slips = graph.meant(edge, syllable);
+        let own = |(i, &c): (usize, &u16)| slips.get(&(graph.from(edge) + i)).cloned().unwrap_or_else(|| vec![c]);
+        let meant: Text = text.iter().enumerate().flat_map(own).collect();
         let keyed = self.keyed();
         keyed.and_then(|k| k.keys_shown(&meant, syllable)).unwrap_or_else(|| self.p.segmenter.typed_or_self(&meant))
     }
@@ -1033,7 +1046,7 @@ fn joined(
             out.syllables.push((out.text.len(), out.text.len() + shown.len() - 1, base + start));
         }
         match cuts.get(&k).filter(|_| !w) {
-            Some(&(cut, last)) => out.add_cut(&shown, base + start, base + last, cut, marked[k]),
+            Some(&(cut, last)) => out.add_cut(&shown, base + start, base + last, base + end, cut, marked[k]),
             None => out.add_marked(&shown, base + start, base + end, w, marked[k]),
         };
         // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does

@@ -19,6 +19,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **重复上屏**：给一个键的滑动（或滚动列、两指手势、宠物）设上它，就把上一次打的词、句子、符号、表情或粘贴的内容再打一遍。密码框、无痕框里打的不记，键盘收起就忘。安卓、鸿蒙、iPhone 都有。
 - **光标左移、右移、上移、下移** 也能设成滑动，滑一次移一格。iPhone 只有左移、右移。
 - **又多了一批命令**：**选第二 / 第三个候选**、**中英切换**、**切到指定的输入法**（拼音、双拼、五笔……）、**换行**（只换行，不按回车）、**删除前一个词**、**颜文字**、**剪贴板收藏**、**单手模式**、**按键音**、**振动**，都能设在键的滑动、滚动列、两指手势、宠物上（[说明](docs/keyboard.md)）。安卓、鸿蒙、iPhone 都有。
+- iPhone：**长按回车** 松手换一行，聊天框里回车是「发送」时也不再发出去（以前和点回车一样会发送），剪贴板锁着时的「换行」也一样。自己盯着文字、一见换行就发送的 App 除外。
 - **鸿蒙：工具栏的按键音、振动按钮能用了**：以前点了没反应，设置没有改掉。
 
 ### 小改动
@@ -51,6 +52,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **学到的词存不下时，⋯ 面板最上面会说**（鸿蒙、iPhone）：手机存储满了、学到的词只留在内存里的时候，和安卓一样写一行，存得下以后不再显示。
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），键多键少自己定，一个键上的字母越多，重码越多。两个字母以上的键也看点在哪一边，靠近的字母往前排；点偏到旁边的键上也能纠回来。安卓、鸿蒙、iPhone 都有。
+- **纠错多了三样，各有开关**（**通用输入 → 纠错**，都默认关）：**连按了两下的键**（`nnihao` → 你好）、**漏按的键**（`zhogguo` → 中国）、**按反的键**（`zhidoa` → 知道）。全拼、双拼、注音的每种键盘都能用，实体键盘也行；编码行显示改对之后的拼音，纠过的音节颜色淡一些，学词记的是对的拼音。原来的 **纠正错拼和按偏的键** 也搬进了这个菜单，叫 **错拼和按偏的键**，开着还是关着和以前一样。安卓、鸿蒙、iPhone 都有。每种键盘能纠对多少见[拼音 · 纠错](docs/pinyin.md#纠错)。
 - **双拼的 18 键、14 键、九键也看点在键的哪一边**：和拼音的 14/18 键一样，靠近的字母往前排，点在键中间不变，九键瞄着字母点时差得最明显；点偏到旁边的键上比以前更常纠回来。安卓、鸿蒙、iPhone 都有。
 - **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里「字、码、词频」的单字也读得出；先写码再写字的不行，多一列拼音的要先删掉那列（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
 - **码表逐字打的词，打一次就学会**：五笔等码表里单独打的 2～4 个字（前后是标点、空格、换行或什么也没有）整个算一个词，打过一次「赣江公」，`uiwc` 就打得出它；以前要在两个不同的地方见过，词库切开的还学不到。打长句时词库里没有的连着几个字也是一次就学，只有「的」「我」这类字开头、「的」「不」这类字结尾的不算。笔画里也一样记住整个词，用 **分词** 打得出。偶尔会多学几个不成词的，长按 **删除** 就好。安卓、鸿蒙、iPhone 都有。
@@ -151,6 +153,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Repeat the last text** types what last went in again: a word, a sentence, a symbol, an emoji or a paste. Nothing from a password or private field is kept, and it is forgotten as the keyboard is put away.
 - **The cursor one step left, right, up or down** can be a swipe too (left and right alone on iPhone).
 - **More commands** for a key's swipe, a scroll list, two fingers or the pet: the **2nd / 3rd candidate**, **Chinese/English**, **switch to a named input method**, **new line** (a line break, not Return), **delete the word before**, **kaomoji**, **clipboard favourites**, **one-handed mode**, **key sound** and **key vibration**. On Android, HarmonyOS and iPhone.
+- iPhone: **hold Return** and let go to break the line, now also where Return is Send (it used to send), as does 换行 in the locked clipboard. An app that itself sends once it sees a line break in the text still does.
 - **HarmonyOS: the toolbar's key sound and vibration buttons work**: a tap did nothing before, the setting never written.
 
 ### Smaller changes
@@ -181,6 +184,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Themes can size the toolbar's icons**: each button's icon by itself, or all at once, 80%–140% of the app's own size; the buttons' places, touch areas and the bar's height stay, and an icon with no room for it shrinks. In the theme maker: **更多 → 候选栏 → 工具栏按钮** ([format](docs/theme-format.md#属性)). Older apps import such a theme as before and draw the usual size. On Android, HarmonyOS and iPhone; on iPhone icons grow only with **工具栏占满编码行** on, as the row is too low otherwise.
 - **「共用」 is written under the key** on an imported layout's page, no longer over it.
 - **双拼 types on imported layouts with groups of their own**, such as a 17-key one with H and JK on one key, and learns their order apart. On Android, HarmonyOS and iPhone.
+- **Three more corrections, each with its own switch** (**通用输入 → 纠错**, all off by default): **a key pressed twice** (`nnihao` for 你好), **a key left out** (`zhogguo` for 中国) and **two keys swapped** (`zhidoa` for 知道). They work on every full-pinyin, 双拼 and zhuyin keyboard and on a hardware keyboard; the code line shows the pinyin meant with the corrected syllable paler, and words are learned under it. The old **纠正错拼和按偏的键** is in the same menu as **错拼和按偏的键**, on or off as you had it. On Android, HarmonyOS and iPhone.
 - **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
 - **A word typed a character at a time in a table is learned the first time**: 2 to 4 characters typed by themselves (marks, spaces, line ends or nothing beside them) are one word whole, so after 「赣江公」 once, `uiwc` types it. It took two different places before, and what the dictionary splits was never learned. In a longer run, characters no dictionary has together are learned at once too, but for those starting or ending with 「的」, 「了」 and the like. Strokes remember the whole word as well, for **分词**. Now and then one is no word: hold it and tap **删除**. On Android, HarmonyOS and iPhone.
 - **A deleted word is not learned back**: once deleted from a long press, a word is never made yours again by typing it, in pinyin, tables or strokes (pinyin and strokes took it back after two more commits, strokes after one where it was only remembered). Add it by hand in the user dictionary to have it again. On Android, HarmonyOS and iPhone.

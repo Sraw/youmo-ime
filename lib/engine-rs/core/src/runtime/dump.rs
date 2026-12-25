@@ -21,7 +21,7 @@ use crate::learn::control::learning_control::Span;
 use crate::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, Why, WordKind,
 };
-use crate::pinyin::{Fuzzy, LatinWords, NineKeyLetters};
+use crate::pinyin::{Corrections, Fuzzy, LatinWords, NineKeyLetters};
 use crate::platform::{LogFile, StdFile, StdFiles, UserFiles};
 use crate::reading::ReadingStyle;
 use crate::rerank::SentenceModel;
@@ -607,6 +607,10 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
         }
         "fuzzyeven" => s.fuzzy_even = on(arg),
         "typos" => s.typos = on(arg),
+        "corrections" => {
+            let has = |f: &str| arg.split(',').any(|a| a == f);
+            s.corrections = Corrections { twice: has("twice"), missed: has("missed"), swapped: has("swapped") };
+        }
         "prediction" => s.prediction = on(arg),
         "spacepicks" => s.space_picks_prediction = on(arg),
         "emoji" => s.emoji = on(arg),

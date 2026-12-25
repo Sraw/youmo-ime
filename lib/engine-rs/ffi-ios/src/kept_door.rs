@@ -216,11 +216,18 @@ pub fn word_before(before: String, engine: Option<Arc<Keyboard>>) -> u32 {
     calm(|| 1, || of(engine.as_deref()))
 }
 
-/// Whether 换行 types a line break here: only where Return is one ([plain_return], the field's key says nothing else). One
-/// that sends or searches may be a field of one line, where the break is a space.
+/// Whether 换行 types a line break here: where Return is one ([plain_return]: the field's key says nothing else) or
+/// [sends], in a field of text ([plain_text]: no password, address or number). One that searches or goes on to the next is
+/// of one line, as a rule.
 #[uniffi::export]
-pub fn takes_new_line(plain_return: bool) -> bool {
-    calm(|| false, || newline_commits(&EditorTraits { is_multi_line: plain_return, ..Default::default() }))
+pub fn takes_new_line(plain_return: bool, sends: bool, plain_text: bool) -> bool {
+    let traits = EditorTraits {
+        is_multi_line: plain_return && plain_text,
+        sends,
+        is_plain_text: plain_text,
+        ..Default::default()
+    };
+    calm(|| false, || newline_commits(&traits))
 }
 
 /// The candidate the command [name] picks of what is typed ([typing]), and not of English's words; nil: none.
