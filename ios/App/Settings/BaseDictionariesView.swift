@@ -71,7 +71,7 @@ struct BaseDictionariesView: View {
             Button("删除", role: .destructive) { delete(r) }
         } message: { Text("删除词库「\($0.name)」？") }
         .telling($problem)
-        .onDisappear { run?.cancel() }
+        .onDisappear { run?.pageLeft() }
         .onAppear {
             Self.sweep
             // a new text pack, or a change the app was stopped in: compiled anew where owed
@@ -101,7 +101,8 @@ struct BaseDictionariesView: View {
                 note = nil
             case .failure(let e): note = "读不了：\(LearnedWords.describe(e))"
             }
-            if let told { problem = told }
+            guard let told else { return }
+            if let mine { mine.tell(told) { problem = $0 } } else { problem = told }
         }
     }
 
@@ -155,8 +156,7 @@ struct BaseDictionariesView: View {
         let run = ImportRun()
         self.run = run
         PickedFile.run({ try PickedFile.with(url, by: run.file) { basePrepare(path: $0.path, name: file, out: out.path, pack: pack, work: run.work) } }) { r in
-            working = nil
-            self.run = nil
+            if self.run === run { (working, self.run) = (nil, nil) }
             switch r {
             case _ where run.cancelled: try? FileManager.default.removeItem(at: out)
             case .success(let p) where p.refused == nil: asked = Asked(name: name, at: out, picked: p)
@@ -171,15 +171,24 @@ struct BaseDictionariesView: View {
     }
 
     private func importing(_ a: Asked) {
-        let run = ImportRun()
+        let run = ImportRun(confirmed: true)
         self.run = run
         change("正在导入…") { dir in
             defer { try? FileManager.default.removeItem(at: a.at) }
             if let refused = baseImport(dir: dir, lines: a.at.path, name: a.name, words: a.picked.words, pack: Shared.pack?.path, work: run.work) {
-                return run.cancelled ? nil : Self.refusal(refused, name: a.name)
+                return Self.notImported(refused, name: a.name)
             }
             DispatchQueue.main.async { status = "导入完成：\(a.name)，\(a.picked.words) 个词" }
             return nil
+        }
+    }
+
+    /// What to tell of an import into the base that was [refused]: nothing of one cancelled, unless some of it stayed.
+    static func notImported(_ refused: BasePicked, name: String) -> String? {
+        switch refused.refused {
+        case "CANCELLED": return nil
+        case "IO": return "没导入成：\(refused.message)"
+        default: return refusal(refused, name: name)
         }
     }
 

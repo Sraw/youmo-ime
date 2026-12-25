@@ -257,6 +257,7 @@ extension Undo {
         case .done: return (nil, nil)
         case .gone: return (nil, gone)
         case .failed: return (again("没撤销成：学到的词现在存不下"), nil)
+        case .full: return (nil, "没撤销：导入的词一共最多 10 万个，这批放不下了。要用这批词，先撤掉别的，再导入一次")
         }
     }
 }

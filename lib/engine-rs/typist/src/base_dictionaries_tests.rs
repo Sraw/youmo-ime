@@ -440,6 +440,20 @@ fn an_import_cancelled_at_any_step_or_not_compiled_in_leaves_nothing_behind() {
 }
 
 #[test]
+fn an_import_undone_whose_file_stays_says_so() {
+    let at = scratch("base-stays");
+    let d = Dictionaries::new(&at.join("dicts"));
+    imported(&d, &at, "甲", "氪喵\tke miao\t5\n").unwrap();
+    // no file, so not removed as one
+    fs::create_dir_all(d.path(&text_name("甲", false))).unwrap();
+    let stays = d.removed("甲");
+    assert!(matches!(&stays, Err(Refusal::Io(e)) if e.to_string().contains("「甲」")), "{stays:?}");
+    fs::remove_dir(d.path(&text_name("甲", false))).unwrap();
+    d.removed("甲").unwrap();
+    assert_eq!(names(&d.dir), Vec::<String>::new());
+}
+
+#[test]
 fn the_only_dictionary_cancelled_leaves_an_empty_base() {
     let at = scratch("base-cancelled-alone");
     let d = Dictionaries::new(&at.join("dicts"));

@@ -2528,12 +2528,14 @@ An import on iPhone runs in the app, never in the keyboard, whose memory is smal
 page and the import share: the step and percent it draws (`ImportProgress`, Android's lines) and 取消, taken till the import
 `settle`s, just before the one write or rename that makes it so. A base import is that far only once compiled
 (`Dictionaries::import_made`): cancelled or failed, the dictionary goes and the compiled file is the one before. An import into the
-user's words is one append, so it can be cancelled only while its file is read and until that. Leaving the page cancels, but for words already told to
-go into the user's words.
+user's words is one append, so it can be cancelled only while its file is read and until that. Leaving the page cancels only while the file
+is read: one confirmed goes on, into the user's words or the base (`ImportRun.confirmed`), and what goes wrong then is told over whatever is
+shown. A batch's undo that would pass the 100,000 imported words is refused (`TakenBack::Full`), and an import confirmed takes the offer away.
 撤掉这批 on iPhone (`Typist::remove_import`) purges the batch from the record at once, so its undo carries the batch's own log
 records (`Removal::imports`) and `import_again` appends them: a word there again since is left as it is, and a batch whose number
 another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
-undo writes the file as it was, refused where anything wrote it since (`TextPage`) and no longer offered after another edit.
+undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
+longer offered after another edit.
 Tests: `base_dictionaries_tests.rs`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
 testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
 

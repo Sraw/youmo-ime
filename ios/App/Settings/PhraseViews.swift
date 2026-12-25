@@ -22,6 +22,14 @@ struct DataFile: FileDocument {
 enum PhraseEdits {
     /// Letters alone, lower case, as the engine matches keys.
     static func key(_ typed: String) -> String { typed.lowercased().filter { $0.isASCII && $0.isLetter } }
+
+    /// Where the phrases at the places [picked] of [old] are in [new], the nth of several alike the nth still.
+    static func followed(_ picked: Set<Int>, from old: [CustomPhrase], to new: [CustomPhrase]) -> Set<Int> {
+        guard !picked.isEmpty, old != new else { return picked }
+        let now = Dictionary(grouping: new.indices) { new[$0] }
+        let was = Dictionary(grouping: old.indices) { old[$0] }
+        return Set(was.flatMap { p, at in zip(at, now[p] ?? []).filter { picked.contains($0.0) }.map(\.1) })
+    }
 }
 
 struct PhrasesView: View {
@@ -84,7 +92,7 @@ struct PhrasesView: View {
         .navigationTitle(picking == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : "自定义短语")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            PickBar(editing: $picking, picked: $picked, all: Array(list.indices), removal: "删除") {
+            PickBar(editing: $picking, picked: $picked, all: Array(list.indices), removal: "删除", busy: busy) {
                 let left = list.enumerated().filter { !picked.contains($0.offset) }.map(\.element)
                 problem = save(left, said: "已移除 \(picked.count) 个项目")
                 (picking, picked) = (.inactive, [])
@@ -102,7 +110,10 @@ struct PhrasesView: View {
             }
         }
         .overlay { if busy { ProgressView() } }
-        .offering($undo) { problem = save(text: $0.text) }
+        .offering($undo, busy: busy) { u in
+            (undo, problem) = page.takeBack(u)
+            load()
+        }
         .sheet(item: $editing) { e in
             PhraseEditor(phrase: e.phrase, isNew: e.isNew) { p in
                 var next = list
@@ -122,6 +133,8 @@ struct PhrasesView: View {
     }
 
     private func load() {
+        let before = list
+        defer { picked = PhraseEdits.followed(picked, from: before, to: list) }
         do {
             list = try phrasesOf(text: try page.read())
             unread = false
@@ -142,7 +155,7 @@ struct PhrasesView: View {
         defer { load() }
         do {
             try page.write(text)
-            undo = said.flatMap { said in before.map { Undo(said: said, text: $0) } }
+            undo = said.flatMap { said in before.map { Undo(said: said, text: $0, over: text) } }
             return nil
         } catch {
             return "没能保存：\(LearnedWords.describe(error))"
@@ -269,7 +282,7 @@ struct CommonWordsView: View {
         .navigationTitle(choosing == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : "常用词")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            PickBar(editing: $choosing, picked: $picked, all: list.map(\.text), removal: "删除") {
+            PickBar(editing: $choosing, picked: $picked, all: list.map(\.text), removal: "删除", busy: busy) {
                 problem = save(list.filter { !picked.contains($0.text) }, said: "已移除 \(picked.count) 个项目")
                 (choosing, picked) = (.inactive, [])
             } more: {
@@ -286,7 +299,10 @@ struct CommonWordsView: View {
             }
         }
         .overlay { if busy { ProgressView() } }
-        .offering($undo) { problem = save(text: $0.text) }
+        .offering($undo, busy: busy) { u in
+            (undo, problem) = page.takeBack(u)
+            load()
+        }
         .confirmationDialog("删除全部 \(list.count) 个常用词？", isPresented: $deletingAll, titleVisibility: .visible) {
             Button("全部删除", role: .destructive) { problem = save([], said: "已移除 \(list.count) 个项目") }
         }
@@ -311,6 +327,7 @@ struct CommonWordsView: View {
     }
 
     private func load() {
+        defer { picked.formIntersection(list.map(\.text)) }
         do {
             let read = try commonWordsOf(text: try page.read())
             list = read ?? []
@@ -337,7 +354,7 @@ struct CommonWordsView: View {
         defer { load() }
         do {
             try page.write(text)
-            undo = said.flatMap { said in before.map { Undo(said: said, text: $0) } }
+            undo = said.flatMap { said in before.map { Undo(said: said, text: $0, over: text) } }
             return nil
         } catch {
             return "没能保存：\(LearnedWords.describe(error))"

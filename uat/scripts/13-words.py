@@ -1603,4 +1603,4 @@ def wd132(d):
     return f"多选忘掉「{deleted}」，两次撤销后都是 {after}"
 
 
-case("WD-135", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPhrasesPickedDeletedAndTakenBack")(lambda d: None)
+case("WD-135", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPhrasesPickedDeletedAndTakenBack、testPhrasePicksFollowTheList")(lambda d: None)

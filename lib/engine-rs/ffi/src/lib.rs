@@ -1127,10 +1127,10 @@ impl RustEngine {
         self.call(Some(time), |e, _| e.edit_word(&convert::user_words(old), text, pinyin))
     }
 
-    /// The words removed, back; [TakenBack::Gone] for an [undo] that does not read.
-    pub fn put_back(&self, time: &Time, undo: &str) -> Result<TakenBack, EngineError> {
+    /// The core's `put_back_within`; [TakenBack::Gone] for an [undo] that does not read.
+    pub fn put_back(&self, time: &Time, undo: &str, most: usize) -> Result<TakenBack, EngineError> {
         let Some(removal) = Removal::of(undo) else { return Ok(TakenBack::Gone) };
-        self.call(Some(time), |e, _| e.put_back(&removal))
+        self.call(Some(time), |e, _| e.put_back_within(&removal, most))
     }
 }
 

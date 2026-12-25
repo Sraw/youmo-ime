@@ -640,7 +640,7 @@ impl Dictionaries {
     }
 
     /// [import](Self::import) and its compile as one import, [work] told: cancelled or not compiled in, the dictionary
-    /// goes again and the base is as it was.
+    /// goes again and the base is as it was; [Refusal::Io] where it cannot go.
     pub fn import_made(
         &self,
         lines: &Path,
@@ -657,7 +657,7 @@ impl Dictionaries {
         if made.is_ok() && work.settle() {
             return Ok(());
         }
-        self.delete(name)?;
+        self.removed(name)?;
         // the mark is of a list with the one just gone in it
         if self.make(base).is_ok() {
             let _ = fs::remove_file(self.path(FAILED));
@@ -666,6 +666,16 @@ impl Dictionaries {
             Err(e) if !work.cancelled() => Refusal::Unmade(e),
             _ => Refusal::Cancelled,
         })
+    }
+
+    // an import's own, so that one said to be undone is
+    fn removed(&self, name: &str) -> Result<(), Refusal> {
+        match self.delete(name) {
+            Ok(true) => Ok(()),
+            _ => {
+                Err(Refusal::Io(io::Error::other(format!("「{name}」的文件没能删掉，它还在基础词库里，请在那里删除"))))
+            }
+        }
     }
 
     /// [name] turned [on] or off; false where it is not there. One past what the compiler takes is refused and left

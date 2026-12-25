@@ -26,6 +26,19 @@ struct TextPage {
         try file.write(next, in: container)
         self.text = next
     }
+
+    /// The text before [undo]'s change written back: what is to be offered still and what to tell. Over that change's own
+    /// text alone: the page may have read another's since.
+    mutating func takeBack(_ undo: Undo) -> (undo: Undo?, problem: String?) {
+        do {
+            guard try file.read(in: container) == undo.over else { return (nil, "没撤销：刚在别处改过") }
+            try file.write(undo.text, in: container)
+            text = undo.text
+            return (nil, nil)
+        } catch {
+            return (undo.again("没撤销成：\(LearnedWords.describe(error))"), nil)
+        }
+    }
 }
 
 /// A file picked by the user, perhaps a provider's still to be downloaded.
@@ -66,14 +79,30 @@ enum PickedFile {
 
 /// An import under way: its 取消 ends the wait for its file too.
 final class ImportRun {
-    let work = ImportWork()
+    let work: ImportWork
     let file = NSFileCoordinator()
-    /// Words told to go in go in, the page left or not.
-    var outlivesPage = false
+    /// Told to go in, its file read: it goes on, the page left or not.
+    let confirmed: Bool
+    private var left = false
     var cancelled: Bool { work.cancelled() }
+
+    init(confirmed: Bool = false) {
+        self.confirmed = confirmed
+        work = confirmed ? .importing() : ImportWork()
+    }
 
     func cancel() {
         if work.cancel() { file.cancel() }
+    }
+
+    func pageLeft() {
+        left = true
+        if !confirmed { cancel() }
+    }
+
+    /// [problem] told by [page], or once that was left over whatever is shown.
+    func tell(_ problem: String, on page: (String) -> Void) {
+        if left { tellAnywhere(problem) } else { page(problem) }
     }
 }
 
@@ -106,6 +135,8 @@ struct PickBar<Place: Hashable, More: View>: ToolbarContent {
     @Binding var picked: Set<Place>
     let all: [Place]
     let removal: String
+    /// Something may change the list meanwhile.
+    var busy = false
     let remove: () -> Void
     @ViewBuilder let more: () -> More
 
@@ -120,7 +151,7 @@ struct PickBar<Place: Hashable, More: View>: ToolbarContent {
                 picked = []
                 editing = editing == .active ? .inactive : .active
             }
-            .disabled(editing != .active && all.isEmpty)
+            .disabled(editing != .active && (all.isEmpty || busy))
             .accessibilityIdentifier("selectWords")
         }
         ToolbarItemGroup(placement: .bottomBar) {
@@ -147,16 +178,18 @@ struct PageVisits {
 struct Undo: Equatable {
     let said: String
     let text: String
+    /// What the change left in the file; nil for what is no file's.
+    var over: String?
     /// Shown till it is tapped, not for a while.
     var stays = false
 
     /// Offered once more, as [why] kept it from being done.
-    func again(_ why: String) -> Undo { Undo(said: why, text: text, stays: true) }
+    func again(_ why: String) -> Undo { Undo(said: why, text: text, over: over, stays: true) }
 }
 
 extension View {
     /// Android's bar under a list after a change: what was done, and 撤销, for a while.
-    func offering(_ undo: Binding<Undo?>, _ takeBack: @escaping (Undo) -> Void) -> some View {
+    func offering(_ undo: Binding<Undo?>, busy: Bool = false, _ takeBack: @escaping (Undo) -> Void) -> some View {
         safeAreaInset(edge: .bottom) {
             if let u = undo.wrappedValue {
                 HStack {
@@ -166,6 +199,7 @@ extension View {
                         undo.wrappedValue = nil
                         takeBack(u)
                     }
+                    .disabled(busy)
                     .accessibilityIdentifier("undo")
                 }
                 .padding()

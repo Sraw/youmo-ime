@@ -94,6 +94,59 @@ final class WordPagesTests: XCTestCase {
         XCTAssertEqual(try WordText.phrases.read(in: dir), "c,1=d\n")
     }
 
+    // @Uat("WD-135")
+    func testAnUndoNotWrittenIsOfferedStill() throws {
+        try WordText.phrases.write("a,1=b\n", in: dir)
+        var page = TextPage(.phrases, in: dir)
+        let before = try page.read()
+        try page.write("")
+        let undo = Undo(said: "已移除 1 个项目", text: before, over: "")
+        let home = dir.appendingPathComponent("host/pinyin").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: home)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: home) }
+        let refused = page.takeBack(undo)
+        XCTAssertNil(refused.problem)
+        let again = try XCTUnwrap(refused.undo)
+        XCTAssertTrue(again.stays && again.said.hasPrefix("没撤销成："), again.said)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: home)
+        let done = page.takeBack(again)
+        XCTAssertTrue(done.undo == nil && done.problem == nil)
+        XCTAssertEqual(try WordText.phrases.read(in: dir), before)
+    }
+
+    /// Nor once the page has read what another wrote.
+    func testAnUndoOverAnothersChangeIsRefusedAndOfferedNoMore() throws {
+        var page = TextPage(.phrases, in: dir)
+        _ = try page.read()
+        try page.write("")
+        let undo = Undo(said: "已移除 1 个项目", text: "a,1=b\n", over: "")
+        try WordText.phrases.write("c,1=d\n", in: dir)
+        _ = try page.read()
+        let refused = page.takeBack(undo)
+        XCTAssertNil(refused.undo)
+        XCTAssertEqual(refused.problem, "没撤销：刚在别处改过")
+        XCTAssertEqual(try WordText.phrases.read(in: dir), "c,1=d\n")
+    }
+
+    // @Uat("WD-135")
+    func testPicksFollowTheirPhrases() {
+        let of = { (keys: String) in keys.map { CustomPhrase(key: String($0), order: 1, value: "值") } }
+        XCTAssertEqual(PhraseEdits.followed([0, 2], from: of("bcd"), to: of("abcd")), [1, 3])
+        XCTAssertEqual(PhraseEdits.followed([1, 2], from: of("abc"), to: of("ac")), [1])
+        XCTAssertEqual(PhraseEdits.followed([1], from: of("aab"), to: of("baa")), [2], "the second of two alike")
+        XCTAssertEqual(PhraseEdits.followed([0], from: of("a"), to: []), [])
+    }
+
+    func testAnImportIntoTheBaseThatStaysIsToldThoughCancelled() {
+        func refused(_ why: String, _ message: String) -> BasePicked {
+            BasePicked(refused: why, message: message, rime: false, charset: nil, pinyinFirst: false, reading: "", weight: "",
+                       words: 0, guessed: 0, textOnly: 0, unguessed: 0, unread: 0)
+        }
+        XCTAssertNil(BaseDictionariesView.notImported(refused("CANCELLED", ""), name: "甲"))
+        XCTAssertEqual(BaseDictionariesView.notImported(refused("IO", "还在"), name: "甲"), "没导入成：还在")
+        XCTAssertEqual(BaseDictionariesView.notImported(refused("TAKEN", ""), name: "甲"), "词库已存在")
+    }
+
     func testOneChangedSinceIsNotWrittenOver() throws {
         var page = TextPage(.commonWords, in: dir)
         _ = try page.read()

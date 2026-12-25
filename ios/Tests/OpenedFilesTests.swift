@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Youmo
 
@@ -219,6 +220,73 @@ final class OpenedFilesTests: XCTestCase {
         try await until("closed") { presented.isEmpty }
         let kept = FileManager.default.temporaryDirectory.appendingPathComponent("opened-words")
         XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: kept.path)) ?? [], [], "the user's words left behind")
+    }
+
+    private func bases() async -> [String] {
+        guard let dir = BaseDictionariesView.dir else { return [] }
+        return await withCheckedContinuation { c in BaseShelf.names(in: dir) { c.resume(returning: $0) } }
+    }
+
+    /// A dictionary told to go into the base goes on once its page is closed, from another app's file and from 基础词库 alike.
+    // @Uat("WD-14i", "WD-49")
+    func testAConfirmedImportIntoTheBaseGoesOnOncePagesClose() async throws {
+        let shelf = try XCTUnwrap(BaseDictionariesView.dir)
+        let clear = {
+            BaseShelf.change(in: shelf, { dir in
+                for name in ["丁", "戊"] { _ = try baseDelete(dir: dir, name: name) }
+                return nil
+            }) { _, _ in }
+        }
+        clear()
+        // gone before the next test: a word the base has makes no batch
+        addTeardownBlock {
+            clear()
+            _ = await self.bases()
+        }
+        // the import waits behind it, its page closed meanwhile
+        let hold = {
+            BaseShelf.change(in: shelf, { _ in
+                Thread.sleep(forTimeInterval: 5)
+                return nil
+            }) { _, _ in }
+        }
+        let given = { (name: String) throws -> URL in
+            let url = self.dir.appendingPathComponent(name)
+            try Data("莫猴钉\tmo hou ding\t10\n".utf8).write(to: url)
+            return url
+        }
+        let model = OpenedModel.shared
+        try await until("the first page") { presented.isEmpty }
+        model.open(try given("丁.txt"), .dictionary)
+        try await until("asked") { presented == [askWords] }
+        try tap("确定")
+        try await until("which") { presented.last?.hasPrefix("并入哪个词库？") == true }
+        hold()
+        try tap("并入基础词库（推荐）")
+        try await until("going in") { presented == ["sheet"] && model.importing > 0 }
+        model.page = nil
+        try await until("closed") { presented.isEmpty }
+        XCTAssertGreaterThan(model.importing, 0, "closed before it was done")
+        var now = await bases()
+        XCTAssertTrue(now.contains("丁"), "\(now)")
+        try await until("told done") { model.importing == 0 }
+        XCTAssertEqual(presented, [])
+
+        UserDefaults.standard.set(try given("戊.txt").path, forKey: "importBase")
+        defer { UserDefaults.standard.removeObject(forKey: "importBase") }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let first = try XCTUnwrap(scenes.flatMap(\.windows).first { $0.isKeyWindow }?.rootViewController)
+        let page = UIHostingController(rootView: NavigationView { BaseDictionariesView() }.navigationViewStyle(.stack))
+        first.present(page, animated: true)
+        try await until("the page asks") { presented.last?.hasPrefix("并入基础词库|") == true }
+        hold()
+        try tap("导入词库")
+        try await until("answered") { presented == ["sheet"] }
+        try await pause(0.5)
+        page.dismiss(animated: true)
+        try await until("the page closed") { presented.isEmpty }
+        now = await bases()
+        XCTAssertTrue(now.contains("戊"), "\(now)")
     }
 
     /// A page closed while its file was read leaves what that wrote: the next start takes it, and no other file.

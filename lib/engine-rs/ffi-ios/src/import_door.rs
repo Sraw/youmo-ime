@@ -21,6 +21,12 @@ impl ImportWork {
         Arc::default()
     }
 
+    /// Of a file read already.
+    #[uniffi::constructor]
+    pub fn importing() -> Arc<Self> {
+        Arc::new(ImportWork(import_work::ImportWork::importing()))
+    }
+
     /// False where the import can no longer be left undone.
     pub fn cancel(&self) -> bool {
         self.0.cancel()

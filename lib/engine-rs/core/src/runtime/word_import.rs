@@ -154,8 +154,9 @@ impl<'d> Engines<'d> {
     }
 
     /// [records], a batch and its words, imported again but for those there again since, under an id of its own where
-    /// another import took the batch's.
-    pub(super) fn import_again(&mut self, records: &[LearnRecord]) -> TakenBack {
+    /// another import took the batch's; not where that makes more than [most] words not the user's, as `left` counts them.
+    pub(super) fn import_again(&mut self, records: &[LearnRecord], most: usize) -> TakenBack {
+        let already: usize = self.import_batches().iter().map(|b| usize::try_from(b.left).unwrap_or(0)).sum();
         let log = self.parts.learner.borrow_mut().log();
         let left: Vec<LearnRecord> = {
             let l = locked(&log);
@@ -186,6 +187,25 @@ impl<'d> Engines<'d> {
         };
         if !left.iter().any(|r| matches!(r, LearnRecord::Imported { .. })) {
             return TakenBack::Gone;
+        }
+        let others: Vec<Entry> = {
+            let l = locked(&log);
+            let mine = &l.state().mine;
+            let entry = |r: &LearnRecord| match r {
+                LearnRecord::Imported { text, reading, .. } if !mine.contains_key(text) => {
+                    habit_counts::entry(text, reading)
+                }
+                _ => None,
+            };
+            left.iter().filter_map(entry).collect()
+        };
+        let more = {
+            let mut lexicon = self.parts.lexicon.borrow_mut();
+            let added: HashSet<Entry> = lexicon.lists().added_words().into_iter().collect();
+            others.iter().filter(|e| !added.contains(*e) && !lexicon.is_blocked_word(&e.text)).count()
+        };
+        if already + more > most {
+            return TakenBack::Full;
         }
         if self.only_kept(|_| locked(&log).imports(left)).1 { TakenBack::Done } else { TakenBack::Failed }
     }

@@ -490,3 +490,28 @@ fn a_batch_taken_back_is_put_back_by_an_engine_opened_since_but_for_words_there_
     t.close(0).unwrap();
     assert_eq!(batches(&open()), both);
 }
+
+#[test]
+fn a_batch_is_not_put_back_past_the_most_words_imported() {
+    let (p, dir) = (pack("batch-undo-full"), youmo_pack::testing::scratch("batch-undo-full-files"));
+    let t = Typist::open(&p, Some(&dir.join("user")), ZONE, NOW).unwrap();
+    let import = |text: &str, name: &str| {
+        let list = dir.join("list");
+        std::fs::write(&list, text).unwrap();
+        t.import_prepared(&list, name, Some(text.lines().count())).unwrap()
+    };
+    let batches = || t.import_batches().unwrap().into_iter().map(|b| (b.file, b.left)).collect::<Vec<_>>();
+    import("你泥 ni'ni 5\n泥你 ni'ni 3\n", "表.txt");
+    let undo = t.remove_import(&t.import_batches().unwrap()[0]).unwrap().undo.unwrap();
+    import("泥泥 ni'ni 1\n", "别的.txt");
+    let alone = batches();
+    assert_eq!(t.undo_removal_within(&undo, 2), Ok(TakenBack::Full));
+    assert_eq!(batches(), alone, "nothing changed");
+    assert_eq!(t.undo_removal_within(&undo, 3), Ok(TakenBack::Done));
+    assert_eq!(batches().iter().map(|b| b.1).sum::<i32>(), 3);
+    // a word the user's own by then is none of them
+    let of = |file: &str| t.import_batches().unwrap().into_iter().find(|b| b.file == file).unwrap();
+    let undo = t.remove_import(&of("表.txt")).unwrap().undo.unwrap();
+    assert!(matches!(t.put_word("你泥", "ni ni", false), Ok(WordPut::Put(_))));
+    assert_eq!(t.undo_removal_within(&undo, 2), Ok(TakenBack::Done));
+}

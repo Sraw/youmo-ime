@@ -267,7 +267,7 @@ impl<'d> Engines<'d> {
         {
             return match self.put_back(&removal) {
                 TakenBack::Done => LearningResult::Done(NO_UNDO),
-                TakenBack::Gone => LearningResult::Unavailable,
+                TakenBack::Gone | TakenBack::Full => LearningResult::Unavailable,
                 TakenBack::Failed => {
                     // to be asked again
                     self.undo = Some((token, Inverse::Removed(removal)));
@@ -277,7 +277,7 @@ impl<'d> Engines<'d> {
         }
         match self.with_control(|_, c| c.take_back(token)) {
             TakenBack::Done => self.inverse(token),
-            TakenBack::Gone => return LearningResult::Unavailable,
+            TakenBack::Gone | TakenBack::Full => return LearningResult::Unavailable,
             TakenBack::Failed => return LearningResult::Failed,
         }
         let rereads = im.and_then(|im| self.desk.sessions.get(&self.shown_session(im)).map(|s| s.rereads()));
@@ -362,8 +362,14 @@ impl<'d> Engines<'d> {
     /// learned since kept. The lists first, as the record's rewrite is what a later try looks for; not done, neither
     /// has them. Unpinned last, as a pin put on since cannot be put back with the lists.
     pub fn put_back(&mut self, r: &Removal) -> TakenBack {
+        self.put_back_within(r, usize::MAX)
+    }
+
+    /// [put_back](Self::put_back); [TakenBack::Full] for an import that would leave more than [most] imported words not
+    /// the user's.
+    pub fn put_back_within(&mut self, r: &Removal, most: usize) -> TakenBack {
         if !r.imports.is_empty() {
-            let done = self.import_again(&r.imports);
+            let done = self.import_again(&r.imports, most);
             self.drop_sessions();
             self.forgotten();
             return done;

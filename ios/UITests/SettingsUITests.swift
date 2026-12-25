@@ -462,6 +462,39 @@ extension TypingUITests {
         step("46-phrases-undo-light")
     }
 
+    /// 撤销 of a phrase deleted before, tapped while others are picked: those picked are the ones that go.
+    // @Uat("WD-135")
+    func testPhrasePicksFollowTheList() {
+        launch()
+        open("settings-words")
+        open("customPhrases")
+        for (key, value) in [("qza", "甲段"), ("qzb", "乙段"), ("qzc", "丙段")] {
+            app.buttons["addPhrase"].tap()
+            fill("phraseKey", key)
+            fill("phraseValue", value)
+            done()
+        }
+        let row = { (key: String) in self.app.descendants(matching: .any)["phrase-\(key)"].firstMatch }
+        reveal(row("qzc"))
+        row("qza").swipeLeft()
+        app.buttons["删除"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["selectWords"].tap()
+        row("qzb").tap()
+        app.buttons["undo"].tap()
+        XCTAssertTrue(row("qza").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.navigationBars["已选 1 个"].exists, app.debugDescription)
+        app.buttons["deleteSelected"].tap()
+        said("undoSaid", "已移除 1 个项目")
+        XCTAssertFalse(row("qzb").exists)
+        XCTAssertTrue(row("qza").exists && row("qzc").exists, app.debugDescription)
+        // none left to the tests after
+        app.buttons["selectWords"].tap()
+        app.buttons["selectAll"].tap()
+        app.buttons["deleteSelected"].tap()
+        XCTAssertFalse(row("qza").waitForExistence(timeout: 1))
+    }
+
     /// 取消 while a dictionary is read (a pipe, so that it is read for as long as the test takes): nothing of it is there,
     /// the page can import again. The steps after are Rust's `an_import_cancelled_at_any_step…`.
     // @Uat("WD-14i")

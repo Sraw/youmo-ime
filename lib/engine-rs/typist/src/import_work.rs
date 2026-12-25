@@ -14,7 +14,7 @@ pub enum Step {
     Compiling,
     Merging,
     Writing,
-    /// The user dictionary's import, which tells no share.
+    /// The user dictionary's import, which tells no share; and any that waits its turn.
     Importing,
 }
 
@@ -34,6 +34,11 @@ pub struct ImportWork {
 }
 
 impl ImportWork {
+    /// Of a file read already, till the import comes to its turn.
+    pub fn importing() -> ImportWork {
+        ImportWork { at: Mutex::new(At { step: Step::Importing, ..At::default() }) }
+    }
+
     #[cfg(test)]
     pub(crate) fn cancelled_at(step: Step) -> ImportWork {
         ImportWork { at: Mutex::new(At { cancel_at: Some(step), ..At::default() }) }
@@ -118,6 +123,7 @@ mod tests {
     fn an_import_says_its_step_and_share_till_it_is_cancelled() {
         let work = ImportWork::default();
         assert_eq!((work.said().as_str(), work.percent()), ("正在读取词库…", None));
+        assert_eq!(ImportWork::importing().said(), "正在导入…");
         assert!(work.went(Step::Merging, 0.427));
         assert_eq!((work.said().as_str(), work.percent()), ("正在和其他词库合并… 42%", Some(42)));
         assert!(work.cancel() && !work.cancellable());

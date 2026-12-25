@@ -165,7 +165,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**词库与短语 → 导入词库** 选 frost，看读文件时的对话框；选「基础词库」点 **导入词库**，对话框显示「正在整理词条… N%」时点 **取消**；再导入一次，点 **导入词库** 后等「正在导入」对话框出现马上点它的 **取消**（还在保存词库时，记下这时对话框写的什么）；看词库页、词库目录和应用的缓存目录（先 `adb root` 再 `adb shell ls -a /data/data/<包名>/cache`；列不出来就记为阻塞）；打 k e m i a o x i n g g a n g。
 - **预期**：读文件和导入时都有进度条和百分比（正在分析格式，再到正在整理词条），一路往前走；取消后对话框关掉，不报错；词库页和词库目录跟导入前一样（没有 frost，没有 `.tmp` 或 `.build` 文件），缓存目录里没有 `import*` 文件；候选里仍有「氪喵星港」。
 - **JVM**：`DictionaryUatTest.aCancelledImportChangesNothing`（导入时取消：目录、词库页、缓存都和之前一样，仍有氪喵星港。用 big-words.txt 代替 frost）；设备上不跑。
-- **iOS**：进度和 **取消** 在页顶一行；取消后列表和词库目录里都没有它：`ios/tools/sim-test.sh` 的 testABaseImportCancelled；每一步取消、合并失败都不留文件：Rust `an_import_cancelled_at_any_step_or_not_compiled_in_leaves_nothing_behind`。
+- **iOS**：进度和 **取消** 在页顶一行；取消后列表和词库目录里都没有它：`ios/tools/sim-test.sh` 的 testABaseImportCancelled；点了导入以后离开这一页，照样导入完：OpenedFilesTests 的 testAConfirmedImportIntoTheBaseGoesOnOncePagesClose；每一步取消、合并失败都不留文件：Rust `an_import_cancelled_at_any_step_or_not_compiled_in_leaves_nothing_behind`。
 
 ### WD-14j [P1] 停用、启用、删除词库：合好之前页面说正在更新
 - **前提**：B0-设置，已按 WD-14e 把 `rime-words.dict.yaml` 并入基础词库。
@@ -751,5 +751,5 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-135 [P1] iPhone：自定义短语、常用词选几个一起删，能撤销
 - **前提**：iPhone；**自定义短语** 里加了 qzx「一段话」、qzy「另一段」，**常用词** 里加了「猴王」→「石」。
 - **操作**：**自定义短语** 右上角点 **选择**，点这两条，点底下的 **删除**，再点 **撤销**；**常用词** 里点 **选择**、**全选**、**删除**，再点 **撤销**。
-- **预期**：选中时标题写「已选 2 个」，点一行是选它，不是打开它；删后底下写「已移除 2 个项目 · 撤销」；撤销后都回来，次序不变。
-- **iOS**：`ios/tools/sim-test.sh` 的 testPhrasesPickedDeletedAndTakenBack。
+- **预期**：选中时标题写「已选 2 个」，点一行是选它，不是打开它；删后底下写「已移除 2 个项目 · 撤销」；撤销后都回来，次序不变。选的时候点了上一次删除的 **撤销**，选中的还是原来那几条；手机没空间、撤销没写成时，「撤销」还在，能再点。
+- **iOS**：`ios/tools/sim-test.sh` 的 testPhrasesPickedDeletedAndTakenBack、testPhrasePicksFollowTheList；没写成的撤销：WordPagesTests 的 testAnUndoNotWrittenIsOfferedStill。

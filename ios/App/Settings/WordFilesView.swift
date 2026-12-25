@@ -109,11 +109,11 @@ struct WordFilesView: View {
                       contentType: .data, defaultFilename: DataFile.name("words", "fxlb")) { r in
             if case .failure(let e) = r { problem = "没能导出：\(e.localizedDescription)" }
         }
-        .offering($undo) { u in takeBack(u) }
+        .offering($undo, busy: busy) { u in takeBack(u) }
         .telling($problem)
         // closed over a question, by another file opened: its copy of the words
         .onDisappear {
-            if let importing, !importing.outlivesPage { importing.cancel() }
+            importing?.pageLeft()
             for at in [targets?.at, asked?.at].compactMap({ $0 }) { try? FileManager.default.removeItem(at: at) }
             dropOpened()
         }
@@ -193,7 +193,7 @@ struct WordFilesView: View {
             let run = ImportRun()
             importing = run
             PickedFile.run({ try PickedFile.with(url, by: run.file) { basePrepare(path: $0.path, name: name, out: out.path, pack: pack, work: run.work) } }) { r in
-                importing = nil
+                if importing === run { importing = nil }
                 switch r {
                 case _ where run.cancelled: cancelled(out)
                 case .success(let p) where p.refused == nil:
@@ -216,7 +216,7 @@ struct WordFilesView: View {
         let work = ImportRun()
         importing = work
         PickedFile.run({ try PickedFile.with(url, by: work.file) { try prepareWords(path: $0.path, name: name, out: out.path, work: work.work) } }) { r in
-            importing = nil
+            if importing === work { importing = nil }
             busy = false
             switch r {
             case _ where work.cancelled: cancelled(out)
@@ -243,21 +243,21 @@ struct WordFilesView: View {
         guard let dir = BaseDictionariesView.dir else { return problem = "App Group 不可用" }
         busy = true
         OpenedModel.shared.importing += 1
-        let run = ImportRun()
-        importing = run
+        let run = ImportRun(confirmed: true)
+        (importing, undo) = (run, nil)
         BaseShelf.change(in: dir, { dir in
             defer { try? FileManager.default.removeItem(at: t.at) }
             if let refused = baseImport(dir: dir, lines: t.at.path, name: t.name, words: t.picked.words, pack: Shared.pack?.path, work: run.work) {
-                return BaseDictionariesView.refusal(refused, name: t.name)
+                return BaseDictionariesView.notImported(refused, name: t.name)
             }
             return nil
         }) { told, _ in
             dropOpened()
             busy = false
-            importing = nil
+            if importing === run { importing = nil }
             OpenedModel.shared.importing -= 1
-            if run.cancelled { return }
-            if let told { problem = told } else { status = "已并入基础词库：\(t.name)，\(t.picked.words) 个词" }
+            if let told { return run.tell(told) { problem = $0 } }
+            if !run.cancelled { status = "已并入基础词库：\(t.name)，\(t.picked.words) 个词" }
         }
     }
 
@@ -268,11 +268,11 @@ struct WordFilesView: View {
     private func run(_ a: Asked) {
         busy = true
         OpenedModel.shared.importing += 1
-        let run = ImportRun()
-        run.outlivesPage = true
-        importing = run
+        let run = ImportRun(confirmed: true)
+        // the batch it is of may no longer fit beside these words
+        (importing, undo) = (run, nil)
         LearnedWords.run({ try $0.importWords(path: a.at.path, name: a.name, words: a.file.words, work: run.work) }) { r in
-            importing = nil
+            if importing === run { importing = nil }
             try? FileManager.default.removeItem(at: a.at)
             dropOpened()
             busy = false

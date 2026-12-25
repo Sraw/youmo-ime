@@ -148,6 +148,8 @@ pub enum RemovalUndone {
     Gone,
     /// The disk refused it.
     Failed,
+    /// A batch that no longer fits in what the user's words take.
+    Full,
 }
 
 #[derive(uniffi::Enum)]
@@ -419,6 +421,7 @@ impl Keyboard {
             TakenBack::Done => RemovalUndone::Done,
             TakenBack::Gone => RemovalUndone::Gone,
             TakenBack::Failed => RemovalUndone::Failed,
+            TakenBack::Full => RemovalUndone::Full,
         })
     }
 
