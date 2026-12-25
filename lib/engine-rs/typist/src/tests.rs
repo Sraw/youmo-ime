@@ -1455,8 +1455,8 @@ fn a_word_list_is_a_batch_listed_and_dropped_and_the_users_own_comes_back_as_it_
     // with the two there, no more than the limit less two
     assert_eq!(t.import_prepared(&out, "", Some(MAX_WORDS - 1)), Ok(ImportDone::Full));
     // an id listed before a clear is another batch's after it
-    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(0));
-    assert_eq!(t.drop_import(&batches[0]), Ok(2));
+    assert_eq!(t.drop_import(&BatchRow { file: "别的".to_string(), ..batches[0].clone() }), Ok(None));
+    assert_eq!(t.drop_import(&batches[0]), Ok(Some(2)));
     assert_eq!(t.import_batches().unwrap(), []);
 
     let own = "# youmo-words 1\n你泥 ni'ni\n!泥你 ni'ni\n";

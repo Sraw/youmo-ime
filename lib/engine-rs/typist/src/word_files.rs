@@ -369,8 +369,7 @@ impl Typist {
         if !matches!(done, ImportDone::Restored | ImportDone::Unsaved) {
             return Ok((done, 0));
         }
-        let over = past(most, &had, self.import_batches()?);
-        let dropped = self.kept(|t| t.purge_imports(&over))?;
+        let dropped = self.kept(|t| t.purge_past(most, &had))?;
         Ok(match (dropped, done) {
             (Some(n), done) => (done, n),
             (None, ImportDone::Restored) => (ImportDone::Undropped, 0),
@@ -390,8 +389,20 @@ impl Typist {
             .into_iter()
             .map(|b| BatchRow { id: b.id, file: String::from_utf16_lossy(&b.file), day: b.local_day, left: b.count })
             .collect();
-        let over = past(most, &had, self.import_batches()?);
-        self.kept(|t| t.purge_imports(&over))?.ok_or_else(|| "not all of it saved".to_string())
+        self.kept(|t| t.purge_past(most, &had))?.ok_or_else(|| "not all of it saved".to_string())
+    }
+
+    // [past]'s, and again while the words another batch had too leave more
+    fn purge_past(&self, most: usize, had: &[BatchRow]) -> Result<u64, String> {
+        let mut gone = 0;
+        loop {
+            let now = self.import_batches()?;
+            let over = past(most, had, now.clone());
+            gone += self.purge_imports(&over)?;
+            if over.is_empty() || self.import_batches()? == now {
+                return Ok(gone);
+            }
+        }
     }
 
     /// Restored, or Unsaved where the engine left the restore to be tried again: what decides that try, not the page.
@@ -443,14 +454,14 @@ impl Typist {
         Ok(rows)
     }
 
-    /// 撤掉这批: [batch] as listed (a clear starts the ids anew), the user's own words staying. How many went; 0 for
-    /// no such batch.
-    pub fn drop_import(&self, batch: &BatchRow) -> Result<u64, String> {
+    /// 撤掉这批: [batch] as listed (a clear starts the ids anew), the user's own words and another batch's staying. How
+    /// many went; None for no such batch, or where the disk refused it.
+    pub fn drop_import(&self, batch: &BatchRow) -> Result<Option<u64>, String> {
         let same = |b: &BatchRow| (b.id, &b.file, b.day) == (batch.id, &batch.file, batch.day);
         if !self.import_batches()?.iter().any(same) {
-            return Ok(0);
+            return Ok(None);
         }
-        Ok(self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))?.unwrap_or(0))
+        self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))
     }
 
     /// [drop_import](Self::drop_import), and out of the record's file: for a keyboard short of memory, which would hold
@@ -461,26 +472,20 @@ impl Typist {
 
     /// [purge_import](Self::purge_import), undone by [Typist::undo_removal].
     pub fn remove_import(&self, batch: &BatchRow) -> Result<Removed, String> {
-        let count = self.drop_import(batch)?;
-        let undo = match count {
-            0 => None,
-            // before the purge, after which the record holds none of it
-            _ => self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?,
-        };
-        if count > 0 {
-            self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
-        }
+        let Some(count) = self.drop_import(batch)? else { return Ok(Removed { count: 0, undo: None }) };
+        // before the purge, after which the record holds none of it
+        let undo = self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?;
+        self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
         Ok(Removed { count: usize::try_from(count).unwrap_or(usize::MAX), undo })
     }
 
-    /// [purge_import](Self::purge_import) of each, all dropped first: one sharing a word with another still there stays
-    /// in the file.
+    /// [purge_import](Self::purge_import) of each, all dropped first.
     pub fn purge_imports(&self, batches: &[BatchRow]) -> Result<u64, String> {
         let mut dropped = Vec::new();
         for b in batches {
-            dropped.push((b.id, self.drop_import(b)?));
+            dropped.extend(self.drop_import(b)?.map(|n| (b.id, n)));
         }
-        for (id, _) in dropped.iter().filter(|(_, n)| *n > 0) {
+        for (id, _) in &dropped {
             self.engine.purge_import(self.time(), *id).map_err(|e| describe(&e))?;
         }
         Ok(dropped.iter().map(|(_, n)| n).sum())

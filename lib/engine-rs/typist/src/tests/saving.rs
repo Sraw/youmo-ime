@@ -430,7 +430,7 @@ fn an_import_the_disk_refuses_is_not_done_and_a_smaller_one_after_it_is() {
         assert_eq!(small, ImportDone::Words { imported: 1, added: 0, blocked: 0, unread: 0 });
         assert_eq!(saving(&t), (true, true, true));
         let batch = t.import_batches().unwrap().remove(0);
-        assert!(batch.file == "small" && t.kept(|t| t.drop_import(&batch)).unwrap() == Some(1));
+        assert!(batch.file == "small" && t.kept(|t| t.drop_import(&batch)).unwrap() == Some(Some(1)));
         return;
     }
     let (p, dir) = (pack("large-refused"), scratch("large-refused-files"));
@@ -451,7 +451,7 @@ fn a_deletion_the_disk_refuses_is_not_done() {
     };
     let drop = |t: &Typist| {
         let batch = t.import_batches().unwrap().remove(0);
-        t.kept(|t| t.drop_import(&batch)).unwrap()
+        t.kept(|t| t.drop_import(&batch)).unwrap().flatten()
     };
     if let Some((t, _)) = full_disk() {
         let item = |n: usize| RsLearningOp::RemoveItems {

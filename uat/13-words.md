@@ -107,6 +107,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**词库与短语 → 导入词库**，选 `extra.dict`，**并入哪个词库？** 选"用户词库"，导入；打开 **导入的词**；回测试页打 c o n g j i n g 看候选，点「琮璟」；再打 c o n g j i n g 看候选，点「琮璟」；再打一次 c o n g j i n g；打开 **用户词库 → 自动学到的词**。然后 **词库与短语 → 导入的词**，点 `extra.dict` 那一行，看提示，点 **撤掉这批**；回测试页打 x i a o q i n、c o n g j i n g。再把 `extra.dict` 导入用户词库一次，再撤掉这一批，这回在页底的提示条上点 **撤销**，看 **导入的词**，回测试页打 x i a o q i n。
 - **预期**：对话框一开始选的是"基础词库（推荐）"；导入完成提示导入 2 个词；**导入的词** 里有 `extra.dict` 这一批，2 个词还不是你的；第一次打时「从警」第一、「琮璟」紧跟在它后面，在词库自带的其余同拼音词前面；点过一次后它仍排第二；点过两次后它排第一，成了你的词：在"自动学到的词"里（没有"我的词"这一页）。撤掉时那一行写着"1 个词还不是你的"，确认框问"撤掉 extra.dict 里还不是你的 1 个词？"；撤掉后提示"撤掉了 1 个导入的词"，**导入的词** 里没有这一批，xiaoqin 里没有「骁骎」，congjing 里「琮璟」照旧（它已经是你的词）；再导入时提示导入 1 个词（撤掉的「骁骎」照样导得进来，「琮璟」已是你的词）；点撤销后这一批回到 **导入的词**，「骁骎」又打得出来。
 - **JVM**：`LexiconUatTest.aDictFileIntoTheUserDictionaryRanksBecomesYoursDroppedAndUndone`（:lib:ime-eval:uatTest，真数据）（extra.dict 经 LibimeFiles 读成两行导入；琮璟先在从警后、点一次第二、两次第一成学到的词；撤掉 1 个、xiaoqin 没有骁骎；再导入 1 个，撤销后回来（确认框文字是界面））；设备上不跑。
+- 两次导入都有的词，撤掉一次还在，两次都撤掉才没有：Rust `a_word_two_imports_have_stays_till_both_are_dropped`、typist `a_batch_all_of_another_goes_and_comes_back_and_leaves_its_words`；设备上不跑。
 - **iOS**：撤掉一批、撤销、再撤掉：`ios/tools/sim-test.sh` 的 testWordFiles；隔了重开的引擎、又导入过别的：Rust `a_batch_taken_back_is_put_back_by_an_engine_opened_since_but_for_words_there_again`。
 
 ### WD-14z [P1] 搜狗细胞词库（.scel）并入用户词库，成为导入的词

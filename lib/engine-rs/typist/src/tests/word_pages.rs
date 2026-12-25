@@ -492,6 +492,40 @@ fn a_batch_taken_back_is_put_back_by_an_engine_opened_since_but_for_words_there_
 }
 
 #[test]
+fn a_batch_all_of_another_goes_and_comes_back_and_leaves_its_words() {
+    let (p, dir) = (pack("batch-shared"), youmo_pack::testing::scratch("batch-shared-files"));
+    let open = || Typist::open(&p, Some(&dir.join("user")), ZONE, NOW).unwrap();
+    let import = |t: &Typist, text: &str, name: &str| {
+        let list = dir.join("list");
+        std::fs::write(&list, text).unwrap();
+        t.import_prepared(&list, name, Some(text.lines().count())).unwrap()
+    };
+    let batches = |t: &Typist| {
+        let rows = t.import_batches().unwrap();
+        rows.into_iter().map(|b| (b.file, b.left)).collect::<Vec<_>>()
+    };
+    let named = |name: &str, left: i32| (name.to_string(), left);
+    let mut t = open();
+    import(&t, "你泥 ni'ni 5\n", "小.txt");
+    import(&t, "你泥 ni'ni 5\n泥你 ni'ni 3\n", "大.txt");
+    assert_eq!(batches(&t), [named("大.txt", 1), named("小.txt", 1)]);
+    let gone = t.remove_import(&t.import_batches().unwrap()[1]).unwrap();
+    assert_eq!((gone.count, batches(&t)), (0, vec![named("大.txt", 2)]));
+    let undo = gone.undo.unwrap();
+    t.close(0).unwrap();
+    // out of the file, and back from an engine opened since
+    let mut t = open();
+    assert_eq!(batches(&t), [named("大.txt", 2)]);
+    assert_eq!(t.undo_removal(&undo), Ok(TakenBack::Done));
+    let words: i32 = batches(&t).iter().map(|b| b.1).sum();
+    assert_eq!((t.undo_removal(&undo), words), (Ok(TakenBack::Gone), 2));
+    let all = t.import_batches().unwrap();
+    assert_eq!(t.purge_imports(&all), Ok(2));
+    t.close(0).unwrap();
+    assert_eq!(batches(&open()), []);
+}
+
+#[test]
 fn a_batch_is_not_put_back_past_the_most_words_imported() {
     let (p, dir) = (pack("batch-undo-full"), youmo_pack::testing::scratch("batch-undo-full-files"));
     let t = Typist::open(&p, Some(&dir.join("user")), ZONE, NOW).unwrap();

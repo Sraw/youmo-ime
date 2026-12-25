@@ -608,8 +608,12 @@ short pieces a line, not every piece of it.
   again has them). A rewrite of the record (an undo, a clear, a restore) makes them anew, their places
   numbered again: the model is made again, and the sessions (`LearningFacade.rewriteLearning`, then `Engines.invalidate`; review-G M1). A
   restore (`BackupMerge`) puts every batch first, the phone's of an id before the backup's (renumbered
-  unless the same file, day and count), then the phone's words, then the backup's: a word in both is
-  the phone's batch's (review-G S10). U-86's 全部清空 drops the batches with the rest. Their ids are `UserModel`'s past `vocabulary.size + 2^28`, one per place; they are
+  unless the same file, day and count), then the phone's words, then the backup's. A word more than one
+  batch brought has an `Imported` record, and a snapshot row, of each: it counts as the earliest's (its place, `left`), and
+  goes only with the last that has it, or as the user deletes it. The batches past a word's first are a list beside the
+  places, `imported::MAX_SHARED` in all; past it an import leaves such a word out, and undoing the earlier batch takes it. An
+  import tells how many words are new; a file imported again as it is makes no batch. Builds before 0.8.1 read the first
+  record of a word alone, so one that folds the log after the earlier batch was undone loses the word till it is imported again. U-86's 全部清空 drops the batches with the rest. Their ids are `UserModel`'s past `vocabulary.size + 2^28`, one per place; they are
   not in its trie but in `ImportTrie` (`UserWords.startWords`, packed arrays, made again when the
   imports change), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
   flagged `START_ONLY`, which `BeamSearch.extend` skips, so such a word is never inside a sentence or after a

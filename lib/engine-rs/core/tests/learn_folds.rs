@@ -303,23 +303,25 @@ fn records(log: &[u8]) -> Vec<(Option<LearnRecord>, Vec<u8>)> {
 }
 
 #[test]
-fn a_word_another_batch_has_too_keeps_the_record_as_it_is() {
+fn a_word_another_batch_has_too_stays_when_the_first_is_taken_back() {
     let dir = Dir::new("both");
     let clock = Arc::new(Clock(AtomicI64::new(1_765_000_000_000)));
     let (mut log, _) = open(&dir.log(), &clock);
-    // as a merged backup may bring it: taken from the first alone, so gone with it
     for id in [1, 2] {
         log.imports(vec![
             LearnRecord::ImportBatch { id, file: u16s("a"), local_day: 1, count: 1 },
             LearnRecord::Imported { batch: id, order: 0, text: u16s("八"), reading: u16s("ba") },
         ]);
     }
-    assert!(!take_back(&mut log, 1));
-    // the other gone too, as Typist::purge_imports takes them
-    log.imports(vec![LearnRecord::ImportUndo { batch: 2 }]);
-    assert!(log.purge_import(1) && log.purge_import(2));
+    assert!(take_back(&mut log, 1));
+    let of = |s: &youmo_engine::learn::state::LearnState| {
+        (s.imports.size, s.imports.order(&u16s("八")) >> 32, s.imports.batches().len())
+    };
+    let read = || log::replay(&fs::read(dir.log()).unwrap());
+    assert_eq!([of(log.state()), of(&read())], [(1, 2, 1); 2]);
+    assert!(take_back(&mut log, 2));
     log.close();
-    assert_eq!(0, log::replay(&fs::read(dir.log()).unwrap()).imports.size);
+    assert_eq!(0, read().imports.size);
 }
 
 #[test]

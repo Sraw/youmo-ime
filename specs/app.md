@@ -2622,7 +2622,7 @@ user's words is one append, so it can be cancelled only while its file is read a
 is read: one confirmed goes on, into the user's words or the base (`ImportRun.confirmed`), and what goes wrong then is told over whatever is
 shown. A batch's undo that would pass the 100,000 imported words is refused (`TakenBack::Full`), and an import confirmed takes the offer away.
 撤掉这批 on iPhone (`Typist::remove_import`) purges the batch from the record at once, so its undo carries the batch's own log
-records (`Removal::imports`) and `import_again` appends them: a word there again since is left as it is, and a batch whose number
+records (`Removal::imports`) and `import_again` appends them, those the batch has already left out; a batch whose number
 another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
 undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
 longer offered after another edit.

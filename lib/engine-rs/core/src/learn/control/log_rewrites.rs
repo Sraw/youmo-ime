@@ -88,8 +88,8 @@ fn never_corrected(c: &EnCommit) -> Vec<u8> {
 }
 
 /// [log] without the import [batch], taken back: its words, its undo, nothing else. False, nothing written, for none,
-/// and where the rest would not replay to the same: one still there, a word of it that another batch has too, or one
-/// deleted before it was imported, buried again without it.
+/// and where the rest would not replay to the same: one still there, or a word deleted before it was imported, buried
+/// again without it.
 pub fn without_import(log: &[u8], batch: i32, to: &mut Vec<u8>) -> bool {
     use LearnRecord::*;
     let mut reader = Reader::new();

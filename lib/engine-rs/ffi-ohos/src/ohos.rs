@@ -687,11 +687,11 @@ impl Engine {
         Ok(rows.into_iter().map(|b| ImportBatch { id: b.id, file: b.file, day: b.day, left: b.left }).collect())
     }
 
-    /// 撤掉这批: [batch] as listed, the user's own words staying. How many went.
+    /// 撤掉这批: [batch] as listed, the user's own words and another batch's staying. How many went.
     #[napi(catch_unwind)]
     pub fn drop_import(&self, batch: ImportBatch) -> Result<u32> {
         let ImportBatch { id, file, day, left } = batch;
-        let n = self.typist.drop_import(&BatchRow { id, file, day, left }).map_err(failed)?;
+        let n = self.typist.drop_import(&BatchRow { id, file, day, left }).map_err(failed)?.unwrap_or(0);
         Ok(u32::try_from(n).unwrap_or(u32::MAX))
     }
 

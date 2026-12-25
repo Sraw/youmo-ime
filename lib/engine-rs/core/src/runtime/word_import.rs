@@ -112,7 +112,8 @@ impl<'d> Engines<'d> {
             .collect()
     }
 
-    /// `dropImport`: undoes [batch], the user's own words staying: how many went; None for no such batch.
+    /// `dropImport`: undoes [batch], the user's own words and those another batch has too staying: how many went; None
+    /// for no such batch, or where the disk refused it.
     pub fn drop_import(&mut self, batch: i32) -> Option<usize> {
         let count = {
             let mut learner = self.parts.learner.borrow_mut();
@@ -120,7 +121,9 @@ impl<'d> Engines<'d> {
             if !locked(&log).state().imports.batches().iter().any(|b| b.id == batch) {
                 return None;
             }
-            only(&mut self.parts.lexicon.borrow_mut(), &mut learner, Some(batch)).len()
+            let places = only(&mut self.parts.lexicon.borrow_mut(), &mut learner, Some(batch));
+            let l = locked(&log);
+            places.into_iter().filter(|&p| !l.state().imports.shared(p)).count()
         };
         let undo = |e: &mut Self| {
             let log = e.parts.learner.borrow_mut().log();
@@ -153,7 +156,7 @@ impl<'d> Engines<'d> {
         (!imports.is_empty()).then(|| Removal { imports, ..Removal::default() })
     }
 
-    /// [records], a batch and its words, imported again but for those there again since, under an id of its own where
+    /// [records], a batch and its words, imported again but for those it has already, under an id of its own where
     /// another import took the batch's; not where that makes more than [most] words not the user's, as `left` counts them.
     pub(super) fn import_again(&mut self, records: &[LearnRecord], most: usize) -> TakenBack {
         let already: usize = self.import_batches().iter().map(|b| usize::try_from(b.left).unwrap_or(0)).sum();
@@ -173,7 +176,7 @@ impl<'d> Engines<'d> {
                 LearnRecord::ImportBatch { file, local_day, count, .. } => {
                     Some(LearnRecord::ImportBatch { id, file: file.clone(), local_day: *local_day, count: *count })
                 }
-                LearnRecord::Imported { order, text, reading, .. } if !imports.has_reading(text, reading) => {
+                LearnRecord::Imported { order, text, reading, .. } if !imports.has_of(id, text, reading) => {
                     Some(LearnRecord::Imported {
                         batch: id,
                         order: *order,
@@ -190,9 +193,11 @@ impl<'d> Engines<'d> {
         }
         let others: Vec<Entry> = {
             let l = locked(&log);
-            let mine = &l.state().mine;
+            let s = l.state();
             let entry = |r: &LearnRecord| match r {
-                LearnRecord::Imported { text, reading, .. } if !mine.contains_key(text) => {
+                LearnRecord::Imported { text, reading, .. }
+                    if !s.mine.contains_key(text) && !s.imports.has_reading(text, reading) =>
+                {
                     habit_counts::entry(text, reading)
                 }
                 _ => None,
@@ -343,7 +348,8 @@ fn learned_count(line: &str) -> f32 {
     java_float(last).filter(|&c| c > 0.0).unwrap_or(1.0)
 }
 
-// `kept`: words an import leaves alone: the dictionary's in any reading, or added, imported or blocked already
+// how many it brought. Left alone are the dictionary's in any reading, those added or blocked already, and past
+// [imported::MAX_SHARED] another batch's; a file imported again as it is makes no batch
 fn import_batch(lexicon: &mut Lexicon, learner: &mut Learner, file: &str, words: &[Incoming]) -> usize {
     let home = lexicon.user(learner);
     let blocked: HashSet<Entry> = lexicon.lists().blocked_words().into_iter().collect();
@@ -359,14 +365,40 @@ fn import_batch(lexicon: &mut Lexicon, learner: &mut Learner, file: &str, words:
     let mut l = locked(&log);
     let day = clock::local_day(&*clock, clock.now().div_euclid(MINUTE) as i32);
     let state = l.state();
-    let records = imported::plan(state.imports.last_id + 1, &u16s(file), day, words, &mut |text, reading| {
-        state.mine.contains_key(text) || state.imports.has_reading(text, reading) || known(text, reading)
+    let imports = &state.imports;
+    // another batch's word, if it is not to be left alone
+    let shared = |text: &[u16], reading: &[u16]| {
+        imports.has_reading(text, reading)
+            && !state.mine.contains_key(text)
+            && !habit_counts::entry(text, reading).is_some_and(|e| blocked.contains(&e))
+    };
+    let mut room = imports.room();
+    let records = imported::plan(imports.last_id + 1, &u16s(file), day, words, &mut |text, reading| {
+        if !shared(text, reading) {
+            return state.mine.contains_key(text) || known(text, reading);
+        }
+        let full = room == 0;
+        room = room.saturating_sub(1);
+        full
     });
-    if records.is_empty() {
+    let brought: Vec<(&Text, &Text)> = records
+        .iter()
+        .filter_map(|r| match r {
+            LearnRecord::Imported { text, reading, .. } => Some((text, reading)),
+            _ => None,
+        })
+        .collect();
+    let new = brought.iter().filter(|(text, reading)| !imports.has_reading(text, reading)).count();
+    let again = |b: &imported::Batch| {
+        b.file == u16s(file)
+            && brought.iter().all(|(text, reading)| imports.has_of(b.id, text, reading))
+            && imports.of(b.id).iter().filter(|(p, _)| shared(imports.text(*p), &imports.reading(*p))).count()
+                == brought.len()
+    };
+    if brought.is_empty() || new == 0 && imports.batches().iter().any(again) {
         return 0;
     }
-    let count = records.iter().filter(|r| matches!(r, LearnRecord::Imported { .. })).count();
-    if l.imports(records) { count } else { 0 }
+    if l.imports(records) { new } else { 0 }
 }
 
 // `learnAll`: an export's learned words made the user's own, skipping added or blocked ones
