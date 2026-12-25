@@ -9,6 +9,7 @@ use crate::learn::imported::spelled;
 use crate::learn::{Commit, Row, Word, Words};
 use crate::pinyin::Kind;
 use crate::pinyin::SyllableGraph;
+use crate::pinyin::flags::{SWAP_OUT, goes_on};
 use crate::pinyin::syllables;
 use crate::text::{Text, all_han, code_point_count, lossy};
 use std::collections::HashMap;
@@ -134,7 +135,7 @@ impl Retype {
     /// nor slipped.
     pub fn by_reading(graph: SyllableGraph) -> Matcher<'static> {
         let whole = graph.has_other_readings() && graph.reads_whole(graph.start, graph.end());
-        Box::new(move |units, from| go(&graph, whole, units, from, graph.start, from))
+        Box::new(move |units, from| go(&graph, whole, units, from, graph.start, from, 0))
     }
 
     /// `syllables`: a pinyin commit's [picks] as units, as far as its words are Han read so.
@@ -158,7 +159,16 @@ impl Retype {
     }
 }
 
-fn go(graph: &SyllableGraph, whole: bool, units: &Units, from: usize, place: usize, k: usize) -> Option<usize> {
+// [swap]: the last syllable's [SWAP_OUT]
+fn go(
+    graph: &SyllableGraph,
+    whole: bool,
+    units: &Units,
+    from: usize,
+    place: usize,
+    k: usize,
+    swap: i32,
+) -> Option<usize> {
     if place == graph.end() {
         return (k - from > 0).then_some(k - from);
     }
@@ -171,7 +181,8 @@ fn go(graph: &SyllableGraph, whole: bool, units: &Units, from: usize, place: usi
         }
         let m = graph.matches(e);
         if m.syllables.contains(&units.syllables[k])
-            && let Some(n) = go(graph, whole, units, from, graph.to(e), k + 1)
+            && let Some(fixed) = goes_on(swap, m.fixing())
+            && let Some(n) = go(graph, whole, units, from, graph.to(e), k + 1, fixed & SWAP_OUT)
         {
             return Some(n);
         }

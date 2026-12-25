@@ -11,7 +11,7 @@ use youmo_engine::learn::control::learning_op::{CandidateAct, LearningResult, NO
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::phrase::{CommonWords, CustomPhrases};
-use youmo_engine::pinyin::{Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys};
+use youmo_engine::pinyin::{Corrections, Fuzzy, Near, NineKeyLetters, Touch, ZhuyinKeys};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{ENGLISH, SHUANGPIN, SHUANGPIN_KEYS18, STROKE, T9, ZHUYIN};
 use youmo_engine::runtime::keyboard::{INK, event, pinyin_nine_key, syllable_key};
@@ -379,6 +379,27 @@ fn settings_shape_what_is_typed_after_them_and_setting_them_again_changes_nothin
         assert_eq!(e.afresh(PINYIN, "li"), NI);
         e.set_settings(set);
         assert_eq!(text(&e.keys(PINYIN, " ").commit), "你", "still typed");
+    });
+}
+
+#[test]
+fn a_correction_turned_on_alone_is_read_from_the_next_key_on() {
+    World::new().run(|e| {
+        let read = |e: &mut Engines<'_>, keys: &str| e.afresh(PINYIN, keys).contains(&"好".to_string());
+        let off = Corrections::default();
+        let on = |corrections| EngineSettings { corrections, abbreviations: false, ..EngineSettings::default() };
+        e.set_settings(on(off));
+        assert_eq!(["haao", "honi", "aho"].map(|keys| read(e, keys)), [false; 3]);
+        for (corrections, keys) in [
+            (Corrections { twice: true, ..off }, "haao"),
+            (Corrections { missed: true, ..off }, "honi"),
+            (Corrections { swapped: true, ..off }, "aho"),
+        ] {
+            e.set_settings(on(corrections));
+            assert!(read(e, keys), "{keys}");
+        }
+        e.set_settings(on(off));
+        assert!(!read(e, "aho"));
     });
 }
 

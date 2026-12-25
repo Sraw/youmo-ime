@@ -81,14 +81,22 @@ impl PlacesBuilder {
     }
 
     /// `add_marked` for a 双拼 syllable from [from]: its first [cut] letters are its initial's, the rest those of the
-    /// key at [last].
-    pub fn add_cut(&mut self, shown: &[u16], from: usize, last: usize, cut: usize, marked: bool) -> &mut Self {
+    /// keys at [last]..[to].
+    pub fn add_cut(
+        &mut self,
+        shown: &[u16],
+        from: usize,
+        last: usize,
+        to: usize,
+        cut: usize,
+        marked: bool,
+    ) -> &mut Self {
         self.show(shown, marked);
         // an initial taken off the bar stands in the input as its letters and a separator
         let letters = last - from - 1;
         for j in 0..shown.len() {
             let (start, length, before, after) =
-                if j < cut { (0, cut, from, last) } else { (cut, shown.len() - cut, last, last + 1) };
+                if j < cut { (0, cut, from, last) } else { (cut, shown.len() - cut, last, to) };
             let own = j < cut && letters > 1;
             let place = if own { from + j * letters / cut } else { before };
             self.places.push(place);

@@ -196,12 +196,16 @@ object InputMethodSettings {
         val offered: ((Context, String) -> List<String>)? = null,
     ) : Titled
 
+    class Flag(val name: String, val label: (Context) -> String, @StringRes val summary: Int = 0)
+
+    /** Options on or off under [path], ticked in one dialog; [key] is the row's. */
     class Flags(
         val path: String,
         @StringRes val title: Int,
         @StringRes val none: Int,
-        val flags: List<Pair<String, String>>,
+        val flags: List<Flag>,
         val notFor: Map<String, List<String>> = emptyMap(),
+        val key: String = path,
     ) : Item
 
     /** Kept by the app, not fcitx; [pref] is asked only when the page is made. A value not [offered] shows as [instead] has it. */
@@ -288,7 +292,16 @@ object InputMethodSettings {
         Fuzzy.V_U to "u ↔ v", Fuzzy.AN_ANG to "an ↔ ang", Fuzzy.EN_ENG to "en ↔ eng", Fuzzy.IAN_IANG to "ian ↔ iang",
         Fuzzy.IN_ING to "in ↔ ing", Fuzzy.U_OU to "u ↔ ou", Fuzzy.UAN_UANG to "uan ↔ uang", Fuzzy.C_CH to "c ↔ ch",
         Fuzzy.F_H to "f ↔ h", Fuzzy.L_N to "l ↔ n", Fuzzy.L_R to "l ↔ r", Fuzzy.S_SH to "s ↔ sh", Fuzzy.Z_ZH to "z ↔ zh",
-    ).map { (fuzzy, label) -> fuzzy.name to label }
+    ).map { (fuzzy, label) -> Flag(fuzzy.name, { label }) }
+
+    /** 纠错's row. */
+    const val CORRECTIONS = "Corrections"
+    private val CORRECTIONS_FLAGS = listOf(
+        Flag(EngineSettings.TYPOS, text(R.string.im_typos), R.string.im_typos_summary),
+        Flag(EngineSettings.KEY_TWICE, text(R.string.im_key_twice), R.string.im_key_twice_summary),
+        Flag(EngineSettings.KEY_MISSED, text(R.string.im_key_missed), R.string.im_key_missed_summary),
+        Flag(EngineSettings.KEYS_SWAPPED, text(R.string.im_keys_swapped), R.string.im_keys_swapped_summary),
+    )
 
     const val SHARED_LINK = "shared_input"
 
@@ -362,7 +375,7 @@ object InputMethodSettings {
         ),
         Section(
             R.string.shared_section_pinyin, listOf(
-                Toggle("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", text(R.string.im_typos), R.string.im_typos_summary),
+                Flags(EngineSettings.FUZZY, R.string.im_corrections, R.string.im_fuzzy_none, CORRECTIONS_FLAGS, key = CORRECTIONS),
                 Toggle(EngineSettings.LATIN_WORDS, text(R.string.im_latin_words), R.string.im_latin_words_summary, notFor = zhuyin),
                 Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = zhuyin),
                 Toggle(EngineSettings.ABBREVIATIONS, text(R.string.im_abbreviations), R.string.im_abbreviations_summary),
@@ -600,7 +613,7 @@ object InputMethodSettings {
                 is Section -> item.items.forEach(::walk)
                 is Toggle -> copy(item.key)
                 is Choice -> copy(item.key)
-                is Flags -> item.flags.forEach { copy("${item.path}/${it.first}") }
+                is Flags -> item.flags.forEach { copy("${item.path}/${it.name}") }
                 is AppChoice<*>, is TableKeyboard, is AppToggle, is Page, is FileImport -> Unit
             }
         }
@@ -685,7 +698,7 @@ object InputMethodSettings {
                 }
                 is Toggle -> into(toggle(context, item, slotOf(item.key), options, save).also { refreshers += shownBy(it, item.shown, options) })
                 is Choice -> into(choice(context, item, slotOf(item.key), saved).also { refreshers += shownBy(it, item.shown, options) })
-                is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.first}") }, saved))
+                is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.name}") }, saved))
                 is AppChoice<*> -> into(appChoice(context, item, options, refreshers, ::changed))
                 is TableKeyboard -> into(tableKeyboard(context, item, refreshers))
                 is Page -> into(page(context, item, open).also { refreshers += shownBy(it, item.shown, options) })
@@ -735,7 +748,7 @@ object InputMethodSettings {
         object : Preference(context) {
             fun refresh() {
                 val on = item.flags.filterIndexed { i, _ -> slots[i].value == "True" }
-                summary = if (on.isEmpty()) context.getString(item.none) else on.joinToString("  ") { it.second }
+                summary = if (on.isEmpty()) context.getString(item.none) else on.joinToString("  ") { it.label(context) }
             }
 
             override fun onClick() {
@@ -752,7 +765,7 @@ object InputMethodSettings {
                     .show()
             }
         }.apply {
-            key = item.path
+            key = item.key
             isPersistent = false
             isIconSpaceReserved = false
             setTitle(item.title)
@@ -920,7 +933,9 @@ object InputMethodSettings {
 
     private fun flagList(context: Context, item: Flags, checked: BooleanArray): ListView {
         // on its own line: brackets around it would be one language's
-        val labels = item.flags.map { (key, label) -> summaryOf(context, 0, item.notFor[key].orEmpty())?.let { "$label\n$it" } ?: label }
+        val labels = item.flags.map { f ->
+            listOfNotNull(f.label(context), summaryOf(context, f.summary, item.notFor[f.name].orEmpty())).joinToString("\n")
+        }
         val list = ListView(context)
         list.choiceMode = ListView.CHOICE_MODE_MULTIPLE
         list.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_multiple_choice, labels)

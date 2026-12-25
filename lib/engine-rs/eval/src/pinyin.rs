@@ -16,7 +16,7 @@ use youmo_engine::lattice::{
     Candidate, CoarseWords, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, Decoder, DecoderParts, Decoding,
     LayerPrior, PackLayers, Penalties, UserWords, WordScorer, previous, spaces_as_commas,
 };
-use youmo_engine::pinyin::{Segmenter, Touch};
+use youmo_engine::pinyin::{Segmenter, Touch, Typed};
 use youmo_engine::rerank::SentencePicker;
 use youmo_engine::session::coarse_candidates::CoarseCandidates;
 use youmo_engine::session::{Cand, Keys, by_keys_read};
@@ -209,7 +209,9 @@ impl PinyinRun<'_> {
         taps: Option<&[f32]>,
         touches: Option<&[Option<Touch>]>,
     ) -> Decoding {
-        let graph = self.keys.segment(input, taps, touches);
+        let by_hand = vec![true; input.len()];
+        let typed = Typed { taps, touches, by_hand: Some(&by_hand), ..Typed::default() };
+        let graph = self.keys.segment(input, &typed);
         let (prev2, prev) = previous(before);
         self.decoder.decode_with(&graph, prev2, prev, self.setup.sentences, DEFAULT_WORDS)
     }

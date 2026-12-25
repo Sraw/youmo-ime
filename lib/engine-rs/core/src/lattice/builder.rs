@@ -8,7 +8,7 @@ use super::path::Path;
 use super::penalties::is_short;
 use super::{StartWords, UserWords, WordScorer};
 use crate::data::NO_WORD;
-use crate::pinyin::flags::ABBREV;
+use crate::pinyin::flags::{ABBREV, SWAP_IN, SWAP_OUT, goes_on};
 use crate::pinyin::{Kind, SyllableGraph, SyllableMatches, syllables};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -157,7 +157,7 @@ impl LatticeBuilder {
         self.steps = 0;
         for at in 0..=n {
             self.arcs.start[at] = self.arcs.size() as u32;
-            if graph.edges(at).is_empty() {
+            if !graph.starts_word(at) {
                 continue;
             }
             match &was {
@@ -197,7 +197,7 @@ impl LatticeBuilder {
         }
         let raw = (from..self.arcs.size()).all(|a| self.arcs.flags[a] & START_ONLY != 0);
         if raw {
-            for e in graph.edges(at) {
+            for e in graph.edges(at).filter(|&e| graph.matches(e).fixing() & (SWAP_IN | SWAP_OUT) == 0) {
                 self.arcs.add(graph.to(e), NO_WORD, p.penalties.raw, NO_WORD, false, false);
             }
         }
@@ -305,7 +305,7 @@ impl LatticeBuilder {
     ) {
         for e in graph.edges(at) {
             self.read(graph, at, e);
-            if graph.kind(e) == Kind::Raw {
+            if graph.kind(e) == Kind::Raw || goes_on(self.path.fixed, graph.matches(e).fixing()).is_none() {
                 continue;
             }
             // where every match reads only the user's typed words, walk the dictionary children with one below
@@ -409,6 +409,7 @@ impl LatticeBuilder {
         let merged = p.user.and_then(|u| u.merged_words());
         let matches: &SyllableMatches = graph.matches(e);
         let (syllable, flags) = (matches.syllables[i], matches.flags[i]);
+        let Some(fixed) = goes_on(self.path.fixed, flags) else { return };
         // over a key read alone, only user-typed or chosen words and the nodes to them
         let typed_only = self.path.alone > 0 || flags & ABBREV != 0;
         let child = if typed_only { typed_child(p, child) } else { child };
@@ -452,7 +453,18 @@ impl LatticeBuilder {
             + graph.slip_cost(e, i);
         let mut more = false;
         self.path.enter(syllable, tone, flags);
+        let fixed = std::mem::replace(&mut self.path.fixed, fixed);
         self.arcs.mark(&self.path);
+        // no word ends where its keys go on into the next syllable
+        if self.path.fixed & SWAP_OUT != 0 {
+            if to < graph.end() {
+                self.collect(p, graph, to, child, user_child, merged_child, c, edge_short, limit);
+            }
+            self.path.fixed = fixed;
+            self.path.leave(tone, flags);
+            self.arcs.mark(&self.path);
+            return;
+        }
         if child >= 0 {
             let words = dict.word_count(child).min(limit);
             self.add_words(p, to, child, words, c, edge_short);
@@ -467,6 +479,7 @@ impl LatticeBuilder {
         if to < graph.end() && more {
             self.collect(p, graph, to, child, user_child, merged_child, c, edge_short, limit);
         }
+        self.path.fixed = fixed;
         self.path.leave(tone, flags);
         self.arcs.mark(&self.path);
     }
@@ -537,9 +550,9 @@ impl LatticeBuilder {
         for e in graph.edges(at) {
             self.read(graph, at, e);
             let kind = graph.kind(e);
-            if kind == Kind::Raw {
+            let Some(fixed) = goes_on(self.path.fixed, graph.matches(e).fixing()).filter(|_| kind != Kind::Raw) else {
                 continue;
-            }
+            };
             let to = graph.to(e);
             let edge_short = short || is_short(kind);
             for i in 0..graph.matches(e).len() {
@@ -555,8 +568,10 @@ impl LatticeBuilder {
                     + p.penalties.tap * graph.against(e, i)
                     + graph.slip_cost(e, i);
                 self.path.count(flags, 1);
+                let before = std::mem::replace(&mut self.path.fixed, fixed);
                 self.arcs.mark(&self.path);
-                for w in 0..starts.word_count(child) {
+                let words = if fixed & SWAP_OUT != 0 { 0 } else { starts.word_count(child) };
+                for w in 0..words {
                     let word = starts.word(child, w);
                     // when continuing, those ending before the restart point are there already
                     if to >= self.start_from
@@ -570,6 +585,7 @@ impl LatticeBuilder {
                 if to < graph.end() && starts.child_count(child) > 0 {
                     self.collect_start(p, user, graph, to, starts, child, c, edge_short);
                 }
+                self.path.fixed = before;
                 self.path.count(flags, -1);
                 self.arcs.mark(&self.path);
             }

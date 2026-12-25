@@ -29,7 +29,7 @@ VALUE	value:shuangpin_keyboard=Keys14@engine-shuangpin	14 键		输入法 › 双
 VALUE	value:shuangpin_keyboard=NineKeys@engine-shuangpin	九键		输入法 › 双拼 › 方案 › 键盘	九宫格|T9
 VALUE	value:shuangpin_keyboard=Custom@engine-shuangpin	自定义布局		输入法 › 双拼 › 方案 › 键盘	
 SETTING	pref:ShuangpinKeysShown@engine-shuangpin	编码行显示双拼按键	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	输入法 › 双拼 › 输入	拼音行|按键显示|双拼字母
-SETTING	pref:ShuangpinUnpairedSlips@engine-shuangpin	按偏到键中间也纠	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用	输入法 › 双拼 › 输入	纠错|按偏|临键
+SETTING	pref:ShuangpinUnpairedSlips@engine-shuangpin	按偏到键中间也纠	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用	输入法 › 双拼 › 输入	纠错|按偏|临键
 PAGE	page:InputMethodConfig/engine-wubi	五笔		输入法	
 SETTING	pref:WubiVersion@engine-wubi	版本	五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打	输入法 › 五笔 › 输入	
 VALUE	value:WubiVersion=86@engine-wubi	86 版		输入法 › 五笔 › 输入 › 版本	
@@ -126,7 +126,11 @@ SETTING	pref:CandidateReading	候选词注音	在候选词的每个字上标出�
 VALUE	value:CandidateReading=Off	关闭		通用输入 › 中文输入法 › 候选词注音	
 VALUE	value:CandidateReading=Pinyin	拼音		通用输入 › 中文输入法 › 候选词注音	
 VALUE	value:CandidateReading=Zhuyin	注音符号		通用输入 › 中文输入法 › 候选词注音	
-SETTING	pref:Fuzzy/NG_GN	纠正错拼和按偏的键	按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键	通用输入 › 拼音（全拼、双拼、九键）	按错|拼错|纠错
+SETTING	pref:Corrections	纠错		通用输入 › 拼音（全拼、双拼、九键）	纠正错拼和按偏的键|按错|拼错|临键|按重|多按|少按|颠倒
+VALUE	value:Corrections=NG_GN	错拼和按偏的键		通用输入 › 拼音（全拼、双拼、九键） › 纠错	
+VALUE	value:Corrections=KEY_TWICE	连按了两下的键		通用输入 › 拼音（全拼、双拼、九键） › 纠错	
+VALUE	value:Corrections=KEY_MISSED	漏按的键		通用输入 › 拼音（全拼、双拼、九键） › 纠错	
+VALUE	value:Corrections=KEYS_SWAPPED	按反的键		通用输入 › 拼音（全拼、双拼、九键） › 纠错	
 SETTING	pref:LatinWords	中英混输	全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打	通用输入 › 拼音（全拼、双拼、九键）	
 SETTING	pref:Chaizi	拆字	不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关	通用输入 › 拼音（全拼、双拼、九键）	拆字|部件|偏旁|生僻字|双拼拆字|U 键
 SETTING	pref:Abbreviations	简拼	只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样	通用输入 › 拼音（全拼、双拼、九键）	

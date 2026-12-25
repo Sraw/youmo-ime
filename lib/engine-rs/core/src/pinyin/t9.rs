@@ -4,16 +4,17 @@
 //! Pinyin or zhuyin typed on grouped keys (`T9Segmenter.kt`, `KeySpelling.kt`): nine-key digits, the 14 and 18
 //! keys, custom groups, 注音九键 and 大千.
 
+use super::corrections::{Corrections, Costs, FULL, Reads, Shorts, corrected, one_short};
 use super::flags::{COMPLETION, FUZZY, NEIGHBOUR};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph, is_separator};
 use super::keyed::{Keyed, pinyin_ways};
-use super::keys::{Near, SlipCost, Slips, Touch};
+use super::keys::{Near, Slip as Read, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, letter_syllable, marked_on_keys};
 use super::nine_keys::{CHAIZI, NineKeyLetters, place, place_y, unit};
 use super::settings_memo::{SettingsMemo, fuzzy_set};
 use super::spelling_index::{SpellingIndex, SyllableMatches, finals_after, keep_best, split, variants, z_reads_zh};
 use super::zhuyin::{Zhuyin, ZhuyinKeys};
-use super::{Fuzzy, Segmenter, syllables};
+use super::{Fuzzy, Segmenter, Typed, syllables};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
@@ -158,6 +159,7 @@ struct Building {
 
 /// What a segmenter reads the keys by under its fuzzy pairs.
 struct Tables {
+    short: OnceLock<Shorts>,
     arena: Arc<[SyllableMatches]>,
     whole: HashMap<Vec<u16>, Entry>,
     starts: HashMap<Vec<u16>, Entry>,
@@ -358,6 +360,7 @@ impl Tables {
             })
             .collect();
         Tables {
+            short: OnceLock::new(),
             arena: arena.into(),
             whole,
             starts,
@@ -407,6 +410,8 @@ pub struct T9Segmenter<'l> {
     abbreviations: bool,
     slips: bool,
     slip_cost: SlipCost,
+    corrections: Corrections,
+    costs: Costs,
     latin: Vec<&'l dyn LatinSource>,
     initials_alone: bool,
 }
@@ -441,9 +446,26 @@ impl<'l> T9Segmenter<'l> {
             abbreviations,
             slips: neighbours,
             slip_cost,
+            corrections: Corrections::default(),
+            // -4 turned a clean sentence or two wrong with the sentence model
+            costs: if letters == NineKeyLetters::g14() {
+                Costs { twice: -4.5, missed: -4.5, ..FULL }
+            } else if letters == ZhuyinKeys::nine() {
+                Costs { missed: -4.5, ..FULL }
+            } else if letters.is_grouped {
+                FULL
+            } else {
+                Costs { twice: -4.5, ..FULL }
+            },
             latin: Vec::new(),
             initials_alone: true,
         }
+    }
+
+    /// Keys pressed twice, left out or swapped read too.
+    pub fn with_corrections(mut self, corrections: Corrections) -> Self {
+        self.corrections = corrections;
+        self
     }
 
     /// 简拼 off: no initial alone short of the end.
@@ -732,6 +754,28 @@ impl<'l> T9Segmenter<'l> {
         d != typed && self.letters.is_code(d) && !self.letters.letters(d).is_empty()
     }
 
+    fn corrected(&self, input: &[u16], at: usize, typed: &Typed, edges: &mut GraphEdges) {
+        let t = &self.tables;
+        let exact = |keys: &[u16]| t.whole.get(keys).filter(|_| keys.len() > 1).map(|e| &t.arena[e.m as usize]);
+        let short = |keys: &[u16]| {
+            let all = || {
+                let whole = t.whole.iter().filter(|(k, _)| k.len() > 1);
+                one_short(whole.map(|(k, e)| (k.clone(), &t.arena[e.m as usize])))
+            };
+            t.short.get_or_init(all).get(keys)
+        };
+        let reads = Reads {
+            on: self.corrections,
+            costs: self.costs,
+            key: &|c| self.is_key(c) && !is_fixed_letter(c),
+            exact: &exact,
+            short: &short,
+            alone: &|c| t.whole.contains_key(&[c][..]),
+            pairs: false,
+        };
+        corrected(input, at, typed, &reads, edges);
+    }
+
     /// Adds, per key run from [at], whole syllables spelt with one key slipped to a neighbour, those spelt as
     /// typed left out, each at its cheapest.
     fn slipped(
@@ -779,7 +823,7 @@ impl<'l> T9Segmenter<'l> {
         let Some(found) = best.filter(|b| !b.is_empty()) else { return };
         let mut slips = Slips::default();
         for s in found.values() {
-            slips.add(s.cost, s.at, s.meant);
+            slips.add(s.cost, s.at, Read::Key(s.meant));
         }
         let m = SyllableMatches {
             syllables: found.keys().copied().collect(),
@@ -1024,7 +1068,8 @@ impl Segmenter for T9Segmenter<'_> {
         self.spelling.phrase_ways(&self.letters, c)
     }
 
-    fn segment_touched(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph {
+    fn segment_typed(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
+        let (taps, touches) = (typed.taps, typed.touches);
         let placed = taps.filter(|t| self.letters.is_grouped && t.iter().any(|a| !a.is_nan()));
         let touched = touches.filter(|_| self.slips).and_then(|t| self.passing(input, t));
         // a bar-chosen syllable (lower case) is no key, so never a word's
@@ -1037,6 +1082,7 @@ impl Segmenter for T9Segmenter<'_> {
                 self.chosen(input, at, edges);
             } else {
                 self.walk(input, at, edges, placed);
+                self.corrected(input, at, typed, edges);
                 if let Some(p) = &touched {
                     self.slipped(input, at, edges, placed, p);
                 }

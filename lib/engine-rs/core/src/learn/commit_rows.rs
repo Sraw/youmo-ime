@@ -8,9 +8,9 @@
 //! give it says whether it was corrected.
 
 use super::{Code, Row, Word, Words};
+use crate::pinyin::Meant;
 use crate::text::Text;
 use crate::util::LinkedMap;
-use std::collections::BTreeMap;
 
 /// The first sentence shown at a pick: its words' texts and where each ends, from [from]; no text (empty) for one that
 /// read as nothing, None for one whose place an earlier word's text is over.
@@ -40,8 +40,8 @@ pub struct Pick {
     pub reference: Text,
     pub shown: Option<Shown>,
     pub own: bool,
-    /// Keys read as their neighbours, by input position to the key meant: learned as that key.
-    pub slips: BTreeMap<usize, u16>,
+    /// Keys read other than as typed, by input position to the keys meant: learned as those.
+    pub slips: Meant,
     /// Among its words is a character with no reading there (a custom phrase's): learned are the words beside it,
     /// each run of them as a whole commit is.
     pub in_parts: bool,

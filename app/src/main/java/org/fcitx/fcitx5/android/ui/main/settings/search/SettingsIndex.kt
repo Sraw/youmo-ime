@@ -209,8 +209,8 @@ object SettingsIndex {
             }
             is InputMethodSettings.Toggle -> visit(setting(item.title(context), text(item.summary), item.key, item.via ?: via))
             is InputMethodSettings.Flags -> {
-                visit(setting(text(item.title), "", item.path, via))
-                for ((flag, label) in item.flags) value(label, item.path, flag, path + text(item.title), via)?.let(visit)
+                visit(setting(text(item.title), "", item.key, via))
+                for (f in item.flags) value(f.label(context), item.key, f.name, path + text(item.title), via)?.let(visit)
             }
             is InputMethodSettings.Titled -> {
                 val at = item.via ?: via

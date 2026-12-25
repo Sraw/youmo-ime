@@ -229,6 +229,16 @@ class RustEngineConversionsTest {
     }
 
     @Test
+    fun eachCorrectionCrossesAlone() {
+        val sent = listOf(EngineSettings(keyTwice = true), EngineSettings(keyMissed = true), EngineSettings(keysSwapped = true))
+        sent.forEachIndexed { i, s ->
+            val rs = rsSettings(s)
+            assertEquals(listOf(i == 0, i == 1, i == 2), listOf(rs.keyTwice, rs.keyMissed, rs.keysSwapped))
+            assertEquals(s, settingsOf(rs))
+        }
+    }
+
+    @Test
     fun offersAreBits() {
         assertEquals(emptySet<Offer>(), offersOf(0u))
         assertEquals(setOf(Offer.FORGET, Offer.BLOCK, Offer.UNDEMOTE), offersOf((1 or 8 or 128).toUInt()))

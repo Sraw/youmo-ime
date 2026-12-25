@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::path::Path;
+use crate::pinyin::flags::FIXED;
 use std::rc::Rc;
 
 // [Lattice::flags] bits
@@ -13,6 +14,8 @@ pub(super) const START_ONLY: i32 = 2;
 pub(super) const ALONE: i32 = 4;
 /// Over a key read as its neighbour.
 pub(super) const SLIPPED: i32 = 8;
+/// Over a key pressed twice, one left out or two swapped.
+pub(super) const CORRECTED: i32 = 16;
 
 /// Arcs grouped by start, each group in end order (`Lattice`), with what collecting each position read, so the
 /// next build can keep what a key did not change.
@@ -37,6 +40,8 @@ pub(super) struct Lattice {
     // whether arcs added now are over a mid-input 简拼 or a slip
     alone: bool,
     slipped: bool,
+    corrected: bool,
+    // twice an end, and one more over a correction
     ends: Vec<u32>,
     copy: Vec<(u32, i32, i32, f32, i32)>,
 }
@@ -79,12 +84,13 @@ impl Lattice {
     pub fn mark(&mut self, path: &Path) {
         self.alone = path.alone > 0;
         self.slipped = path.abbreviated > path.alone;
+        self.corrected = path.fixed & FIXED != 0;
     }
 
     pub fn clear(&mut self, end: usize) {
         if self.start.len() < end + 2 {
             self.start = vec![0; end + 2];
-            self.ends = vec![0; end + 2];
+            self.ends = vec![0; 2 * (end + 2)];
             self.reach_read = vec![0; end + 2];
             self.reach_to = vec![0; end + 2];
             self.copied = vec![false; end + 2];
@@ -100,29 +106,36 @@ impl Lattice {
         self.flags.clear();
     }
 
+    // corrected ones last of an end's: by then the beam there is most often full of better, and they are not scored
+    fn order(to: u32, flags: i32) -> usize {
+        2 * to as usize + usize::from(flags & CORRECTED != 0)
+    }
+
     /// Stably orders the arcs from [first] on, none ending past [end], by end.
     pub fn sort_by_end(&mut self, first: usize, end: usize) {
         let size = self.size();
-        if (first + 1..size).all(|a| self.to[a] >= self.to[a - 1]) {
+        let order = |a: usize| Self::order(self.to[a], self.flags[a]);
+        if (first + 1..size).all(|a| order(a) >= order(a - 1)) {
             return;
         }
         self.copy.clear();
         for a in first..size {
             self.copy.push((self.to[a], self.word[a], self.scored[a], self.cost[a], self.flags[a]));
         }
-        self.ends[..=end].fill(0);
+        self.ends[..2 * (end + 1)].fill(0);
         for a in first..size {
-            self.ends[self.to[a] as usize] += 1;
+            self.ends[Self::order(self.to[a], self.flags[a])] += 1;
         }
         let mut next = first as u32;
-        for ends in &mut self.ends[..=end] {
+        for ends in &mut self.ends[..2 * (end + 1)] {
             let c = *ends;
             *ends = next;
             next += c;
         }
         for &(to, word, scored, cost, flags) in &self.copy {
-            let a = self.ends[to as usize] as usize;
-            self.ends[to as usize] += 1;
+            let slot = &mut self.ends[Self::order(to, flags)];
+            let a = *slot as usize;
+            *slot += 1;
             self.to[a] = to;
             self.word[a] = word;
             self.scored[a] = scored;
@@ -161,7 +174,8 @@ impl Lattice {
             (if short { SHORT } else { 0 })
                 | (if start_only { START_ONLY } else { 0 })
                 | (if self.alone { ALONE } else { 0 })
-                | (if self.slipped { SLIPPED } else { 0 }),
+                | (if self.slipped { SLIPPED } else { 0 })
+                | (if self.corrected { CORRECTED } else { 0 }),
         );
     }
 

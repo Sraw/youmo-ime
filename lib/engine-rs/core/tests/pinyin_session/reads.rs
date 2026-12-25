@@ -273,11 +273,11 @@ fn a_word_over_keys_alone_is_read_the_same_whichever_way_it_is_walked() {
     assert!(read > 30, "{read} read over keys alone");
 }
 
-struct Random(u64);
+pub struct Random(pub u64);
 
 impl Random {
     // under [n]
-    fn next(&mut self, n: usize) -> usize {
+    pub fn next(&mut self, n: usize) -> usize {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;

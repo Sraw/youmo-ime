@@ -22,6 +22,10 @@ data class EngineSettings(
     val fuzzyEven: Boolean = false,
     /** Whether neighbour slips and common misspellings are read as meant. */
     val typos: Boolean = true,
+    /** Whether a key pressed twice, one left out and two neighbouring ones swapped are read as meant. */
+    val keyTwice: Boolean = false,
+    val keyMissed: Boolean = false,
+    val keysSwapped: Boolean = false,
     val prediction: Boolean = true,
     /** 空格上屏联想词: a space takes the first prediction shown, in pinyin and the tables. */
     val spacePicksPrediction: Boolean = false,
@@ -120,6 +124,9 @@ data class EngineSettings(
 
         /** libime's key for its misspellings (gn for ng); here it turns slips on too. */
         const val TYPOS = "NG_GN"
+        const val KEY_TWICE = "KEY_TWICE"
+        const val KEY_MISSED = "KEY_MISSED"
+        const val KEYS_SWAPPED = "KEYS_SWAPPED"
 
         const val DEFAULT_PAGE_SIZE = 7
         val PAGE_SIZES = 3..10
