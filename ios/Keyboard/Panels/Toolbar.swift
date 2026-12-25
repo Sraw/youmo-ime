@@ -98,6 +98,8 @@ final class Toolbar: UIView {
         }
     }
 
+    /// Whether the keyboard is one-handed.
+    var oneHanded: () -> Bool = { false }
     /// The width of its buttons, told at each layout.
     var celled: (CGFloat) -> Void = { _ in }
 
@@ -122,7 +124,8 @@ final class Toolbar: UIView {
         let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
         let habits = Shared.useHabits
         let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
-        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
+        let oneHanded = oneHanded()
+        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits),one_handed=\(oneHanded)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
         // s.menu is off too while there is nothing to open, which a button moved there brings back
         let everything = barSlots(stored: stored, works: Self.names.keys.sorted(), row: Int32(bounds.width), preferred: Int32(Self.button), menuHidden: !menuShown)
@@ -184,6 +187,7 @@ final class Toolbar: UIView {
                 v.accessibilityLabel = Self.toggles[b.key]
                 v.accessibilityValue = Self.onSaid(toggle.on)
             }
+            if b.key == "one_handed" { v.accessibilityValue = Self.onSaid(oneHanded) }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
             if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }

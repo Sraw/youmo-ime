@@ -36,6 +36,15 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(ticked?.value, .bool(on: true))
     }
 
+    func testNowIsWhatIsStoredOrTheKeyboardsDefault() {
+        XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"))
+        XCTAssertEqual(["Wubi/Hint", "Cangjie/Hint"].map { SettingValues.now($0, in: settings) }, [.bool(on: true), .bool(on: false)])
+        settings.set("True", forKey: "Cangjie/Hint")
+        settings.set("Radicals", forKey: "Cangjie/KeyLabels")
+        XCTAssertEqual(SettingValues.now("Cangjie/Hint", in: settings), .bool(on: true))
+        XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"), "what the keyboard cannot take")
+    }
+
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
         let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look

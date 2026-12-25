@@ -2306,7 +2306,8 @@
     <string name="guide_select_title">选为默认输入法</string>
     <string name="guide_pack_title">导入文字包</string>
     <string name="guide_pack_body">%1$s\n先用浏览器下载（应用不联网），再回来选择文件。有语音包的话可以一起选。</string>
-    <string name="pack_download">去下载</string>
+    <string name="pack_download_github">GitHub 下载</string>
+    <string name="pack_download_123">123 云盘下载</string>
     <string name="pack_download_summary">用浏览器打开下载页（应用不联网）</string>
     <string name="guide_pack_pick">选择文件</string>
     <string name="guide_pack_ready">已导入文字包 v%1$d</string>

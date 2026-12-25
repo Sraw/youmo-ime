@@ -2306,7 +2306,8 @@
     <string name="guide_select_title">選為預設輸入法</string>
     <string name="guide_pack_title">匯入文字包</string>
     <string name="guide_pack_body">%1$s\n先用瀏覽器下載（應用程式不連網），再回來選擇檔案。有語音包的話可以一起選。</string>
-    <string name="pack_download">去下載</string>
+    <string name="pack_download_github">GitHub 下載</string>
+    <string name="pack_download_123">123 雲端硬碟下載</string>
     <string name="pack_download_summary">用瀏覽器開啟下載頁（應用程式不連網）</string>
     <string name="guide_pack_pick">選擇檔案</string>
     <string name="guide_pack_ready">已匯入文字包 v%1$d</string>

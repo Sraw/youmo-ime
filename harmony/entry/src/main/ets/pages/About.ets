@@ -5,13 +5,13 @@ import BuildProfile from 'BuildProfile';
 import { deviceSummary } from 'libyoumo_ohos.so';
 import { appVersion } from '../common/AppVersion';
 import { dateText } from '../common/Dates';
+import { SOURCE_URL } from '../common/Packs';
 import { PrivacyEntry, privacyUrl } from '../common/PrivacyLink';
 import { openWeb } from '../common/WebLinks';
 import { DiagAsk, VOICE_PAGE } from '../common/InputMethods';
 import { CARD, Chevron, GREY, INSETS, MAX_WIDTH, PAGE, PageBar, TEXT } from '../common/Look';
 
-const HELP_URL = 'https://github.com/Sraw/youmo-ime/blob/main/docs/README.md';
-const SOURCE_URL = 'https://github.com/Sraw/youmo-ime';
+const HELP_URL = `${SOURCE_URL}/blob/main/docs/README.md`;
 
 // a string, not the build's own text as a type
 const GIT_HASH: string = BuildProfile.GIT_HASH;

@@ -263,24 +263,28 @@ mod tests {
         assert_eq!(Vec::<String>::new(), low);
     }
 
-    /// A button that is on by a fill of its own, or by another colour of its icon.
     #[test]
-    fn a_bar_button_on_shows_in_every_built_in_theme() {
-        let mut low = Vec::new();
-        for (id, dark, c) in built_in_colors() {
-            let t = ThemeText::new(text_of(id), dark, SystemColors::default(), None);
-            let bar = wire::theme_bar(&t, &Default::default()).unwrap();
-            let ground = over(solid_bar(&bar), Argb(c["background"]));
-            let look = &bar.toolbar;
-            let under = look.on_fill.map_or(ground, |f| over(f, ground));
-            let differs = look.on_fill != look.fill || look.on_icon != look.icon;
-            let reads = contrast_ratio(look.on_icon.0, under.0);
-            // material's light accent, as its Enter key
-            if !differs || reads < if id == "material" { 1.9 } else { 3.0 } {
-                low.push(format!("{id} {dark} {reads:.2}"));
-            }
-        }
+    fn what_is_on_shows_in_every_built_in_theme() {
+        let low: Vec<String> = built_in_colors()
+            .iter()
+            .map(|(id, dark, c)| (id, dark, contrast_ratio(c["genericActiveForeground"], c["genericActiveBackground"])))
+            .filter(|(.., ratio)| *ratio < 2.0)
+            .map(|(id, dark, ratio)| format!("{id} {dark} {ratio:.2}"))
+            .collect();
         assert_eq!(Vec::<String>::new(), low);
+    }
+
+    /// The user's choice: a bar button on is told by its icon alone, and keeps its colours when a theme's others move.
+    #[test]
+    fn a_bar_button_on_is_as_it_was() {
+        let mut lines = String::new();
+        for (id, dark, _) in built_in_colors() {
+            let t = ThemeText::new(text_of(id), dark, SystemColors::default(), None);
+            let look = wire::theme_bar(&t, &Default::default()).unwrap().toolbar;
+            assert_eq!(look.on_fill, look.fill, "{id} {dark}");
+            lines += &format!("{id}\t{}\t{:08x}\n", if dark { "dark" } else { "light" }, look.on_icon.0);
+        }
+        assert_eq!(include_str!("../tests/bar_on.tsv"), lines, "{lines}");
     }
 
     fn solid_bar(look: &BarLook) -> Argb {

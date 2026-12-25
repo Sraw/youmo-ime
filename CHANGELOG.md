@@ -26,7 +26,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **⋯ 面板里的「简体」「半角」「英文标点」改成固定的名字**：一直叫 **繁体**、**全角**、**中文标点**，亮着就是开着，不会再把「简体」看成点了会变简体。安卓、鸿蒙、iPhone 一样；读屏念「已开」「已关」。
 - **⋯ 面板三排按钮一屏放得下**（安卓）：按钮多于两排时每排收紧一点，不用再往上滑找第三排。
 - **⋯ 面板里两个分不清的名字改了**：「按键」改叫 **按键设置**，「键盘」改叫 **切键盘**。
-- **文字包能点着去下载**（安卓）：引导和 **资源包** 页多了 **去下载**，用浏览器打开下载页，应用自己还是不联网。Google Play 版没有这个按钮。
+- **文字包能点着去下载**：安卓的引导和 **资源包** 页、鸿蒙的首页都有 **GitHub 下载** 和 **123 云盘下载** 两个按钮，用浏览器打开下载页，应用自己还是不联网。以前安卓没有按钮，鸿蒙只有 123 云盘。Google Play 版没有这两个按钮。
 - **「输入法」页写着用的是哪种键盘**（鸿蒙、iPhone）：每个输入法下面有一行「全键盘，可换 18 键、14 键、九键……」。
 - **iPhone 键盘里面板的字跟着系统字号变大**：剪贴板、⋯、选键盘、长按菜单这些；按键和候选不变。
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
@@ -77,8 +77,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **读屏念得出单手模式、悬浮键盘开没开**：鸿蒙的 **⋯** 面板里这两个和 **手写**、**按键音**、**振动**、**单词提示** 都没念状态，iPhone 的 **⋯** 面板和工具栏里单手模式没念。
 - **有的主题选中的格子看不清字**：简蓝、素雅的深色版里，长按弹出的符号选中后是白底白字；现在换成和 **⋯** 面板亮起的按钮一样的颜色。清心、橙风、墨灰、奶油这些主题里太淡的选中格子、首选词、候选编号也加深了一点。安卓、鸿蒙、iPhone 一样。
-- **工具栏按钮开没开看得出来了**：简蓝、素雅、橙风、奶油、机械键帽、护眼·纸色里，开着的按钮有了底色；以前简蓝和素雅深色开关一个颜色。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
 - 导入「带 BOM 的 UTF-8」文本（旧版 Windows 记事本存的）时，自定义短语的第一条会丢，也不提示；现在读得到。安卓、鸿蒙、iPhone 都有这个问题。
@@ -150,7 +150,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **⋯'s toggles keep one name**: **Traditional**, **Full-width** and **Chinese punctuation**, lit while on, where a cell used to turn into Simplified, Half-width or English punctuation. On Android, HarmonyOS and iPhone; screen readers say whether each is on.
 - **⋯'s three rows fit on one screen** (Android): the rows close up a little instead of leaving the third to be scrolled to.
 - **Two names in ⋯ told apart**: 按键 is now **按键设置** (Key settings) and 键盘 is **切键盘** (Choose keyboard).
-- **The text pack is a tap away** (Android): **Download** in the guide and on **Resource packs** opens the download page in the browser; the app itself still never goes online. Not in the Google Play version.
+- **The text pack is a tap away**: the guide and **Resource packs** on Android, and the home page on HarmonyOS, have two buttons, **Download from GitHub** and **Download from 123pan**, that open the page in the browser; the app itself still never goes online. Android had none, HarmonyOS 123pan alone. Not in the Google Play version.
 - **The input methods page says which keyboard each one uses** (HarmonyOS, iPhone), and which others it can have.
 - **The words in iPhone's keyboard panels follow the system's text size**: the clipboard, ⋯, the keyboard list and the long-press menus; the keys and candidates stay as they were.
 - A layout without `;` or `*` says why the code tables cannot use it, at the import, in the web layout maker and in **Use for…**.
@@ -186,8 +186,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **Screen readers say whether one-handed mode and the floating keyboard are on**: HarmonyOS's ⋯ said no state for these nor for handwriting, key sound, vibration and word hints; the iPhone's ⋯ and toolbar said none for one-handed mode.
 - **The chosen cell could not be read in some themes**: in the dark 简蓝 and 素雅 a long press's chosen character was white on white; it now has the colours of a lit button in ⋯. Chosen cells, first candidates and candidate numbers too faint in 清心, 橙风, 墨灰, 奶油 and a few more are a little darker. On Android, HarmonyOS and iPhone.
-- **A toolbar button that is on shows it**: in 简蓝, 素雅, 橙风, 奶油, 机械键帽 and 护眼·纸色 it has a ground of its own; in 简蓝 and the dark 素雅 on and off were one colour.
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too. Android only.

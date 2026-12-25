@@ -30,6 +30,11 @@ export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
 }
 
+/** What a screen reader says of a button that is a switch, wherever it stands. */
+export function barStateSaid(name: string, on: boolean): string {
+  return `${name}，${on ? '已开' : '已关'}`;
+}
+
 // why a place does not fit; twoFree: the opened bar needs two free slots, of which one may be in view
 export function barNoRoom(twoFree: boolean): string {
   return twoFree ? '要空出两格' : '满了';

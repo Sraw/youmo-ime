@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { BarPlace } from 'libyoumo_ohos.so';
-import { BAR_NAMES, BAR_PLACES, barChoice, barDropRefused, barMovedSaid, barRefusedRow, barSteppedSaid, barWantsTwo, barWithPins, barWordsFit } from '../main/ets/common/BarButtons';
+import { BAR_NAMES, BAR_PLACES, barChoice, barDropRefused, barMovedSaid, barRefusedRow, barStateSaid, barSteppedSaid, barWantsTwo, barWithPins, barWordsFit } from '../main/ets/common/BarButtons';
 
 export default function barButtonsTest() {
   describe('BarButtons', () => {
@@ -49,6 +49,11 @@ export default function barButtonsTest() {
       const hint = 5 * 13;
       expect([1, 2, 3, 9].map((free: number) => barWordsFit(hint, free * slot)).join(' ')).assertEqual('false false true true');
       expect([1, 2, 3, 9].map((free: number) => barWordsFit(2 * hint, free * slot)).join(' ')).assertEqual('false false false true');
+    });
+
+    // @Uat("TB-452")
+    it('a_switch_is_said_with_its_state', 0, () => {
+      expect([true, false].map((on: boolean) => barStateSaid('单手模式', on)).join(' ')).assertEqual('单手模式，已开 单手模式，已关');
     });
 
     it('the_globe_has_a_name', 0, () => {

@@ -19,13 +19,12 @@ import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { openWeb } from '../common/WebLinks';
 import { HOME_PAGE } from '../common/InputMethods';
 import { OpenedFiles } from '../common/OpenedFiles';
-import { lookForPack, PACK_NAME, PackFound, packLine } from '../common/Packs';
+import { lookForPack, PACK_NAME, PACK_PAGES, PackFound, packLine } from '../common/Packs';
 import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { SystemPacks } from '../common/SystemPacks';
 import { BLUE, CARD, Chevron, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
-const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
 // the system's 设置 app on its 输入法 page (seen on emulators only); a uri it does not know opens an empty page and no
 // error, so what is told holds for either
 const SYSTEM_SETTINGS = 'com.huawei.hmos.settings';
@@ -546,14 +545,14 @@ struct Index {
     if (this.imports.said.length > 0) {
       Text(this.imports.said).fontSize(13).fontColor(GREY).id('pack-said')
     }
-    Text() {
-      Span(`${this.own > 0 ? '语音包' : '文字包和语音包'}在 123 云盘下载（应用不联网，用浏览器打开）：`).fontColor(GREY)
-      Span('去下载')
-        .fontColor(BLUE)
-        .onClick(() => openWeb(this.getUIContext(), PACKS_DOWNLOAD))
+    Text(`${this.own > 0 ? '语音包' : '文字包和语音包'}用浏览器下载（应用不联网）：`).fontSize(13).fontColor(GREY).id('pack-download')
+    Row({ space: 12 }) {
+      ForEach(Array.from(PACK_PAGES.keys()), (from: string) => {
+        Button(from, { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
+          .onClick(() => openWeb(this.getUIContext(), PACK_PAGES.get(from) as string))
+          .id(`pack-download-${from}`)
+      }, (from: string) => from)
     }
-    .fontSize(13)
-    .id('pack-download')
   }
 
   @Builder

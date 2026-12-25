@@ -15,7 +15,6 @@ import androidx.core.view.descendants
 import androidx.core.view.isVisible
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.pack.TestShelves
@@ -100,24 +99,33 @@ class PackDownloadScreenshotTest : SetupActivityFixture() {
         shoot("packs_dark", st.activity.window.decorView)
     }
 
-    private fun assertOpensThePage(a: Activity) {
+    private val pages = listOf(
+        "GitHub 下载" to "https://github.com/Sraw/youmo-ime/releases",
+        "123 云盘下载" to "https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#",
+    )
+
+    private fun assertOpens(a: Activity, url: String) {
         val opened = shadowOf(a).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, opened.action)
-        assertEquals(BuildConfig.UPDATES_URL, opened.dataString)
+        assertEquals(url, opened.dataString)
     }
 
     @Test
-    fun theGuidesButtonOpensTheDownloads() {
+    fun theGuidesButtonsOpenTheDownloads() {
         val a = guide(GuidePolicy.PACK).get()
-        (a.window.decorView as ViewGroup).descendants.filterIsInstance<Button>().first { it.isVisible && it.text.toString() == "去下载" }.performClick()
-        assertOpensThePage(a)
+        for ((name, url) in pages) {
+            (a.window.decorView as ViewGroup).descendants.filterIsInstance<Button>().first { it.isVisible && it.text.toString() == name }.performClick()
+            assertOpens(a, url)
+        }
     }
 
     @Test
-    fun thePacksRowOpensTheDownloads() = SettingsHarness().use { st ->
+    fun thePacksRowsOpenTheDownloads() = SettingsHarness().use { st ->
         st.activity
         st.open(SettingsRoute.Packs)
-        st.preferences().first { it.key == "pack_download" }.performClick()
-        assertOpensThePage(st.activity)
+        for ((name, url) in pages) {
+            st.preferences().first { it.title.toString() == name }.performClick()
+            assertOpens(st.activity, url)
+        }
     }
 }

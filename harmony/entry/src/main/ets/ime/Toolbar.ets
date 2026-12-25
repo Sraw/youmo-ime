@@ -5,7 +5,7 @@ import {
   AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, BarSpot, barSpread, barSwipedAcross, BarToggle,
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barStateSaid, barWithPins } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, ToolGround } from './CandidateBar';
@@ -186,6 +186,8 @@ function faint(key: string, shown: Shown): number {
 
 // the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
 const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
+// on or off beside a name that does not change
+const SWITCHES: string[] = ['handwriting', 'floating', 'one_handed'];
 // 按键音 and 振动: the settings page's switches, drawn on or off
 const FEEDBACK: string[] = ['key_sound', 'vibration'];
 // 清掉最近's spans, as Android's LearningOp.Span
@@ -215,12 +217,11 @@ function said(key: string, shown: Shown): string | undefined {
   if (FEEDBACK.includes(key)) {
     return `${BAR_NAMES.get(key)}：${Typing.feedbackOn(key === 'key_sound') ? '开' : '关'}`;
   }
-  const toggle = toggleOf(key, shown);
-  if (toggle !== undefined) {
-    return `${TOGGLE_NAMES.get(key)}，${toggle.on ? '已开' : '已关'}`;
+  const name = TOGGLE_NAMES.get(key) ?? BAR_NAMES.get(key);
+  if (name === undefined || !SWITCHES.includes(key) && toggleOf(key, shown) === undefined) {
+    return name;
   }
-  const name = BAR_NAMES.get(key);
-  return key !== 'handwriting' ? name : !shown.handwritingHere ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
+  return key === 'handwriting' && !shown.handwritingHere ? `${name}，这里用不了` : barStateSaid(name, isOn(key, shown));
 }
 
 // a button's picture in its state
@@ -846,7 +847,7 @@ export struct MorePanel {
         .width('25%')
         .height(72)
         .accessibilityGroup(true)
-        .accessibilityText(TOGGLES.includes(b.key) ? said(b.key, this.shown) : named(b.key, this.shown))
+        .accessibilityText(said(b.key, this.shown) ?? named(b.key, this.shown))
         .opacity(faint(b.key, this.shown))
         .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
         .onTouch(pressFeel)

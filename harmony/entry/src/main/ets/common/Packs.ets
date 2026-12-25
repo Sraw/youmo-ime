@@ -6,6 +6,14 @@ import { noFile, unlocked } from './Files';
 
 export const PACK_NAME = 'text.youmopack';
 
+export const SOURCE_URL = 'https://github.com/Sraw/youmo-ime';
+
+/** Where the browser gets a pack: its button, the page. */
+export const PACK_PAGES: Map<string, string> = new Map([
+  ['GitHub 下载', `${SOURCE_URL}/releases`],
+  ['123 云盘下载', 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#'],
+]);
+
 // LATER: it cannot be told yet (before the first unlock, or any error but "no such file")
 export enum PackFound { THERE, NONE, LATER }
 

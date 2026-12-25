@@ -375,6 +375,25 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已开", "已关"])
     }
 
+    // @Uat("TB-452")
+    func testOneHandedIsSaidOnAndOff() throws {
+        try launch()
+        more()
+        XCTAssertEqual(app.buttons["more-one_handed"].value as? String, "已关")
+        app.buttons["more-one_handed"].tap()
+        h.settle()
+        more()
+        XCTAssertEqual(app.buttons["more-one_handed"].value as? String, "已开")
+        app.buttons["more-one_handed"].tap()
+        h.settle()
+        h.settings.set("undo,|,one_handed,hide", forKey: "toolbar_buttons")
+        h.otherField()
+        XCTAssertEqual(app.buttons["bar-one_handed"].value as? String, "已关")
+        app.buttons["bar-one_handed"].tap()
+        h.settle()
+        XCTAssertEqual(app.buttons["bar-one_handed"].value as? String, "已开")
+    }
+
     /// Killed and shown again: the settings and what was learned are there, and it types.
     // @Uat("LC-11")
     func testKilledAndShownAgain() throws {

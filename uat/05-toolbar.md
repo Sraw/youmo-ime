@@ -1132,9 +1132,9 @@
 
 ### TB-452 [P2] ⋯ 面板的开关，读屏念得出开着还是关着
 - **前提**：系统读屏开着，按键音开。
-- **操作**：打开 **⋯**，摸 **按键音**、**悬浮键盘**、**主题**。
-- **预期**：按键音念出开着，悬浮键盘念「未选中」，主题不念状态；和放在工具栏上时念的一样。
-- **JVM**：`ToolbarUatTest.thePanelSaysOnAndOffAsTheBarDoes`；设备上不跑。
+- **操作**：打开 **⋯**，摸 **按键音**、**单手模式**、**悬浮键盘**（iPhone 没有）、**主题**；打开单手模式，再摸一次。
+- **预期**：按键音念出开着，单手模式、悬浮键盘念出关着（安卓「未选中」，鸿蒙、iPhone「已关」），主题不念状态；单手打开后念开着；和放在工具栏上时念的一样。
+- **JVM**：`ToolbarUatTest.thePanelSaysOnAndOffAsTheBarDoes`；鸿蒙单测 `a_switch_is_said_with_its_state`；iPhone harness `testOneHandedIsSaidOnAndOff`；设备上不跑。
 
 ### TB-453 [P1] 剪贴板：编辑到一半转屏、切走、关掉都不丢
 - **前提**：「最近」里有「公园」「散步」。

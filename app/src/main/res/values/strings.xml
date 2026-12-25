@@ -2346,7 +2346,8 @@
     <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
     <string name="guide_pack_body">%1$s\nDownload it in the browser (the app itself never goes online), then choose the file here. Pick the voice pack along with it if you have one.</string>
-    <string name="pack_download">Download</string>
+    <string name="pack_download_github">Download from GitHub</string>
+    <string name="pack_download_123">Download from 123pan</string>
     <string name="pack_download_summary">Opens the download page in the browser</string>
     <string name="guide_pack_pick">Choose files</string>
     <string name="guide_pack_ready">Text pack v%1$d imported</string>
