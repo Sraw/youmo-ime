@@ -24,6 +24,7 @@ mod stroke_sentences;
 mod strokes;
 mod table;
 mod table_blind;
+mod table_grouped;
 mod table_words;
 mod touch;
 mod tuning;
@@ -219,9 +220,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "pinyin",
-        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,...] [--half <half>] [--neighbours on|off] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
+        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,... [--fuzzy-cost <log10>]] [--half <half>] [--neighbours on|off] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
         operands: (3, 3),
-        options: "scheme fuzzy half neighbours typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
+        options: "scheme fuzzy fuzzy-cost half neighbours typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
         run: pinyin::command,
     },
     Command {
@@ -448,6 +449,13 @@ const COMMANDS: &[Command] = &[
         operands: (2, 2),
         options: "preset pinyin tier models",
         run: table::command,
+    },
+    Command {
+        name: "table-grouped",
+        usage: "<table.data> <pinyin.data> <set.tsv> --table <preset> [--keys 26|18|17|14|9|6|<rows by /, keys by ,>] [--typing full|simple|table] [--tier low|medium --models <dir>; without, the table's order] [--picked-char <log10>|off] [--by-place on|off] [--hand <σ, TouchSim's: s0.2side>] [--learned] [--own <words>] [--merged <words>] [--top on|off] [--half tune|held-out] [--threads <n>] [--misses <out.tsv>] [--scan <strings of keys>]",
+        operands: (3, 3),
+        options: "table keys typing tier models picked-char by-place hand learned own merged top half threads misses scan",
+        run: table_grouped::command,
     },
     Command {
         name: "table-slips",

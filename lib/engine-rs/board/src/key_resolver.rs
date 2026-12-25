@@ -13,7 +13,9 @@ use youmo_scene::categories::is_letter;
 use youmo_scene::engine::env::MarkSettings;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::{self, NodeFacts};
-use youmo_scene::keys::{Commit, DefaultList, Form, Item, KeyId, KeyboardVariant, default_marks};
+use youmo_scene::keys::{
+    Commit, DefaultList, Form, Item, KeyId, KeyboardVariant, default_marks, nine_one, scroll_lists,
+};
 use youmo_scene::kt::{OMap, len16, oget};
 use youmo_scene::rules::key_marks::{At, Spots};
 
@@ -21,6 +23,7 @@ use crate::glide::Ways;
 use crate::key_lists::{First, ItemMark, KeyLists, UserList};
 use crate::key_output::KeyOutput;
 use crate::key_swipe::SwipedKey;
+use crate::scroll_list_store::ScrollListStore;
 use crate::shortcut::{KeyCommand, press_key, press_of};
 use crate::slot_marks;
 use crate::swipe_editor;
@@ -46,6 +49,27 @@ pub struct KeyState {
     pub minute: i64,
     /// A command's short name by the app's language, for a slot drawn as text.
     pub command_texts: Arc<OMap<KeyCommand, String>>,
+    pub beside_one: BesideOne,
+}
+
+/// The nine keys' left column, which 1 shows what it lacks of: `lists` the stored `scroll_lists`; `field` as the lists'
+/// rule reads it (`url`, `email`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BesideOne {
+    pub lists: Arc<str>,
+    pub english: bool,
+    pub field: Option<String>,
+}
+
+impl BesideOne {
+    fn has_the_marks(&self) -> bool {
+        let ime = self.english.then_some("english");
+        let field = self.field.as_deref();
+        let side = scroll_lists::NINE_SIDE;
+        nine_one::is_column(side, None, field)
+            && matches!(scroll_lists::shown(side, None, field, ime, false), scroll_lists::Shown::Category(id)
+                if nine_one::beside(&ScrollListStore::parse(&self.lists).get(&id)))
+    }
 }
 
 impl Default for KeyState {
@@ -60,6 +84,7 @@ impl Default for KeyState {
             side_spots: (At::Left, At::Right),
             minute: 0,
             command_texts: Arc::default(),
+            beside_one: BesideOne::default(),
         }
     }
 }
@@ -332,9 +357,36 @@ impl KeyResolver {
             first_up: self.slots.orientation() == SwipeOrientation::FirstUp,
             shortcuts,
             user,
+            nine_one: self.nine_one(state),
             ..Default::default()
         };
         self.marks.insert((state.clone(), Arc::new(marks))).1.clone()
+    }
+
+    /// What 1 shows and types with nothing typed, where its key and the column beside it are the nine keys'; empty: ，。？！.
+    pub fn nine_one(&mut self, state: &KeyState) -> Vec<String> {
+        let there = self.nodes.iter().any(|(_, n)| *n == KeyId::of(nine_one::NAME));
+        if !there || !state.beside_one.has_the_marks() {
+            return Vec::new();
+        }
+        nine_one::face(self.ones_items(state).iter(), &state.punctuation)
+    }
+
+    /// [nine_one::offers] of the key's long press.
+    pub fn ones_offers(&mut self, state: &KeyState) -> Vec<String> {
+        nine_one::offers(self.ones_items(state).iter(), &state.punctuation)
+    }
+
+    fn ones_items(&mut self, state: &KeyState) -> Vec<Item> {
+        let Some(m) = self.made(&KeyId::of(nine_one::NAME), false) else { return Vec::new() };
+        // a value filled in from variables is no mark, and another by the time it is typed
+        let plain = |i: usize| !matches!(m.templates.get(i), Some(Some(_)));
+        m.items(&state.punctuation)
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| plain(*i))
+            .map(|(_, item)| item.clone())
+            .collect()
     }
 
     // a character key of `mark="false"` (注音's) draws and says no default first; a user list's still shows

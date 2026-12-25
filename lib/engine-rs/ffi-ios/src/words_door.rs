@@ -9,8 +9,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_typist::common_words::{self, CommonWord};
 use youmo_typist::phrases;
 use youmo_typist::rare_chars::{Level, RarePage, Row, Search};
-use youmo_typist::typist::{ItemList, ItemRow, PhraseLine, Typist, WordKind, WordPut, WordRow};
+use youmo_typist::typist::{ItemList, ItemRow, PhraseLine, Removed, TakenBack, Typist, WordKind, WordPut, WordRow};
 use youmo_typist::word_files::{self, BatchRow, ImportDone, MAX_WORDS, Prepared, Reason, Refusal};
+use youmo_typist::word_rows::{self as rows, Ask};
 
 #[derive(Clone, uniffi::Enum)]
 pub enum UserWordKind {
@@ -35,29 +36,105 @@ pub struct UserWord {
     pub text: String,
     pub pinyin: String,
     pub count: f32,
+    pub last_used: i32,
+    pub idle: i32,
     pub order: i64,
     pub table: String,
 }
 
 impl From<WordRow> for UserWord {
     fn from(w: WordRow) -> Self {
-        UserWord { text: w.text, pinyin: w.pinyin, count: w.count, order: w.order, table: w.table }
+        let WordRow { text, pinyin, count, last_used, idle, order, table } = w;
+        UserWord { text, pinyin, count, last_used, idle, order, table }
     }
 }
 
 impl From<UserWord> for WordRow {
     fn from(w: UserWord) -> Self {
-        let unknown = i32::MIN;
-        WordRow {
-            text: w.text,
-            pinyin: w.pinyin,
-            count: w.count,
-            last_used: unknown,
-            idle: unknown,
-            order: w.order,
-            table: w.table,
-        }
+        let UserWord { text, pinyin, count, last_used, idle, order, table } = w;
+        WordRow { text, pinyin, count, last_used, idle, order, table }
     }
+}
+
+/// [rows::Listing].
+#[derive(uniffi::Record)]
+pub struct WordListing {
+    pub places: Vec<u32>,
+    pub said: String,
+}
+
+/// The words of one kind as they were listed, told apart by their place ([rows::WordRows]). It outlasts its engine.
+#[derive(uniffi::Object)]
+pub struct WordRows {
+    rows: Mutex<rows::WordRows>,
+}
+
+impl WordRows {
+    fn rows(&self) -> MutexGuard<'_, rows::WordRows> {
+        self.rows.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+#[uniffi::export]
+impl WordRows {
+    #[uniffi::constructor]
+    pub fn new(kind: UserWordKind, words: Vec<UserWord>) -> Arc<Self> {
+        let words = words.into_iter().map(Into::into).collect();
+        Arc::new(WordRows { rows: Mutex::new(rows::WordRows::new(kind.into(), words)) })
+    }
+
+    pub fn listed(&self, query: String, recent_first: bool, unused_only: bool) -> WordListing {
+        let rows::Listing { places, said } = self.rows().listed(Ask { query: &query, recent_first, unused_only });
+        WordListing { places, said }
+    }
+
+    pub fn row(&self, place: u32) -> Option<UserWord> {
+        self.rows().row(place).cloned().map(Into::into)
+    }
+
+    /// Its lines, [held] the characters of it 生僻字屏蔽 holds back ([RareChars::held_in]).
+    pub fn detail(&self, place: u32, held: Vec<String>) -> String {
+        self.rows().detail(place, &held)
+    }
+
+    pub fn editable(&self, place: u32) -> bool {
+        self.rows().editable(place)
+    }
+
+    pub fn picked(&self, places: Vec<u32>) -> Vec<UserWord> {
+        self.rows().picked(&places).into_iter().map(Into::into).collect()
+    }
+
+    /// Where the words at [places] of [before] are here.
+    pub fn followed(&self, before: Arc<WordRows>, places: Vec<u32>) -> Vec<u32> {
+        if std::ptr::eq(self, &*before) {
+            return places;
+        }
+        self.rows().followed(&before.rows(), &places)
+    }
+}
+
+/// What the form says under the word while it has the [held] characters; empty for none.
+#[uniffi::export]
+pub fn held_said(held: Vec<String>) -> String {
+    rows::held_said(&held)
+}
+
+/// [Removed].
+#[derive(uniffi::Record)]
+pub struct WordsRemoved {
+    pub count: u64,
+    pub undo: Option<String>,
+}
+
+/// [TakenBack].
+#[derive(Debug, PartialEq, uniffi::Enum)]
+pub enum RemovalUndone {
+    Done,
+    /// Cleared since, or the words are there again.
+    Gone,
+    /// The disk refused it.
+    Failed,
 }
 
 #[derive(uniffi::Enum)]
@@ -67,6 +144,16 @@ pub enum WordAdded {
     Unknown,
     /// The pinyin does not read the word.
     Invalid,
+}
+
+impl From<WordPut> for WordAdded {
+    fn from(p: WordPut) -> Self {
+        match p {
+            WordPut::Put(_) => WordAdded::Done,
+            WordPut::Unknown => WordAdded::Unknown,
+            WordPut::Invalid => WordAdded::Invalid,
+        }
+    }
 }
 
 #[derive(Clone, uniffi::Enum)]
@@ -221,16 +308,17 @@ const UNREAD: &str = "词库里的词表现在读不出来：过一会儿再试�
 impl Keyboard {
     /// As [Keyboard::new] for the app's word pages: Failed where the learning at [user_dir] is not read and kept (the
     /// disk full), as an engine on memory alone lists no words and clears nothing. [clearing]: for a clear alone, which
-    /// a list that did not read does not stop.
-    #[uniffi::constructor]
+    /// a list that did not read does not stop. [assets]: [Opener::open]'s, for what a page says of its words.
+    #[uniffi::constructor(default(assets = None))]
     pub fn on_store(
         data: String,
         user_dir: String,
         offset_ms: i32,
         lock_wait_ms: u32,
         clearing: bool,
+        assets: Option<String>,
     ) -> Result<Arc<Self>, TypingError> {
-        let opened = Keyboard::new(data, Some(user_dir), offset_ms, lock_wait_ms)?;
+        let opened = Keyboard::over(&data, assets.as_deref(), Some(&user_dir), offset_ms, lock_wait_ms)?;
         let ready = opened.asked(if clearing { Typist::record_open } else { Typist::record_saved });
         if !opened.keeps() || !matches!(ready, Ok(true)) {
             // the record open and written, a list did not read: room does not help, an engine opened later may read it
@@ -267,19 +355,50 @@ impl Keyboard {
         self.asked(|t| t.user_words(kind.into())).map(|v| v.into_iter().map(Into::into).collect())
     }
 
-    /// How many of [words], as listed, were there to remove.
-    pub fn remove_words(&self, kind: UserWordKind, words: Vec<UserWord>) -> Result<u64, TypingError> {
+    /// The words of [kind] for their page.
+    pub fn word_rows(&self, kind: UserWordKind) -> Result<Arc<WordRows>, TypingError> {
+        let kind = kind.into();
+        let words = self.asked(|t| t.user_words(kind))?;
+        Ok(Arc::new(WordRows { rows: Mutex::new(rows::WordRows::new(kind, words)) }))
+    }
+
+    /// Finds the words of [rows] that the tables among [ims] cannot type, for [WordRows::detail].
+    pub fn find_cut_short(&self, rows: Arc<WordRows>, ims: Vec<String>) -> Result<(), TypingError> {
+        let texts: Vec<String> = rows.rows().texts().into_iter().map(str::to_string).collect();
+        let found = self.asked(|t| t.same_codes(&texts.iter().map(String::as_str).collect::<Vec<_>>(), &ims))?;
+        rows.rows().set_cut_short(found);
+        Ok(())
+    }
+
+    /// Those of [words] listed go; [undo_removal] with what this gives brings them back.
+    pub fn remove_words(&self, kind: UserWordKind, words: Vec<UserWord>) -> Result<WordsRemoved, TypingError> {
         let rows: Vec<WordRow> = words.into_iter().map(Into::into).collect();
-        self.changed(|t| t.remove_words(kind.into(), &rows)).map(|n| n as u64)
+        self.changed(|t| t.remove_words(kind.into(), &rows))
+            .map(|Removed { count, undo }| WordsRemoved { count: count as u64, undo })
+    }
+
+    pub fn undo_removal(&self, undo: String) -> Result<RemovalUndone, TypingError> {
+        Ok(match self.changed(|t| t.undo_removal(&undo))? {
+            TakenBack::Done => RemovalUndone::Done,
+            TakenBack::Gone => RemovalUndone::Gone,
+            TakenBack::Failed => RemovalUndone::Failed,
+        })
+    }
+
+    /// 编辑: [word], listed of [kind], made the added word [text] [pinyin]; the old one as it was unless Done.
+    pub fn edit_word(
+        &self,
+        kind: UserWordKind,
+        word: UserWord,
+        text: String,
+        pinyin: String,
+    ) -> Result<WordAdded, TypingError> {
+        self.changed(|t| t.edit_word(kind.into(), &word.into(), &text, &pinyin)).map(Into::into)
     }
 
     /// Adds [text], or blocks it; a blank [pinyin] is the word's own.
     pub fn put_word(&self, text: String, pinyin: String, block: bool) -> Result<WordAdded, TypingError> {
-        Ok(match self.changed(|t| t.put_word(&text, &pinyin, block))? {
-            WordPut::Put(_) => WordAdded::Done,
-            WordPut::Unknown => WordAdded::Unknown,
-            WordPut::Invalid => WordAdded::Invalid,
-        })
+        self.changed(|t| t.put_word(&text, &pinyin, block)).map(Into::into)
     }
 
     pub fn pinyin_of(&self, text: String) -> Result<Option<String>, TypingError> {
@@ -446,7 +565,7 @@ pub struct PhrasesImport {
 #[uniffi::export]
 pub fn import_phrases(list: Vec<CustomPhrase>, bytes: Vec<u8>) -> Result<PhrasesImport, TypingError> {
     let mut list: Vec<PhraseLine> = list.into_iter().map(Into::into).collect();
-    let made = phrases::import_phrases(&list, &bytes);
+    let made = phrases::import_phrases(&list, &bytes).map_err(failed)?;
     let added = made.added.len() as u64;
     list.extend(made.added);
     Ok(PhrasesImport { list: list.into_iter().map(Into::into).collect(), added, over: made.over as u64 })
@@ -658,6 +777,16 @@ impl RareChars {
         self.page().undo()
     }
 
+    /// The characters of [text] held, each once.
+    pub fn held_in(&self, text: String) -> Result<Vec<String>, TypingError> {
+        self.page().held_in(&text).map_err(failed)
+    }
+
+    /// 放行 on a word page: [chars] let through.
+    pub fn allow(&self, chars: Vec<String>) -> Result<(), TypingError> {
+        self.page().allow(&chars).map_err(failed)
+    }
+
     /// The changes not saved laid over [file], the file as it is now; nil for none. Once it is written,
     /// [RareChars::saved] with it and [sent].
     pub fn unsaved(&self, file: String) -> Result<Option<RareUnsaved>, TypingError> {
@@ -701,7 +830,7 @@ mod tests {
 
     fn opened(data: &Path, user: &Path) -> Result<Arc<Keyboard>, String> {
         let path = |p: &Path| p.to_string_lossy().into_owned();
-        Keyboard::on_store(path(data), path(user), 0, 0, false).map_err(|e| e.to_string())
+        Keyboard::on_store(path(data), path(user), 0, 0, false, None).map_err(|e| e.to_string())
     }
 
     #[test]
@@ -725,13 +854,31 @@ mod tests {
         // room would not help it
         assert_eq!(opened(&data, &user).err().unwrap(), UNREAD);
         let path = |p: &Path| p.to_string_lossy().into_owned();
-        let clearing = || Keyboard::on_store(path(&data), path(&user), 0, 0, true).unwrap();
+        let clearing = || Keyboard::on_store(path(&data), path(&user), 0, 0, true, None).unwrap();
         // 清空学到的 leaves the lists be
         let k = clearing();
         assert!(k.clear_learned(false).unwrap() && k.close(5000).unwrap());
         let k = clearing();
         assert!(k.clear_learned(true).unwrap() && k.close(5000).unwrap());
         assert!(opened(&data, &user).unwrap().user_words(UserWordKind::Added).unwrap().is_empty());
+    }
+
+    // else a word with a character held back neither says so nor offers to let it through
+    #[test]
+    fn a_word_page_with_the_keyboards_files_knows_the_characters_held_back() {
+        let data = data("store-levels");
+        let (user, assets) = (data.join("user"), data.join("assets"));
+        std::fs::create_dir_all(&assets).unwrap();
+        let levels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/rare-levels.data");
+        std::fs::copy(levels, assets.join("charlevels.data")).unwrap();
+        let path = |p: &Path| p.to_string_lossy().into_owned();
+        let page = |assets: Option<String>| {
+            let k = Keyboard::on_store(path(&data), path(&user), 0, 0, false, assets).unwrap();
+            let page = k.rare_chars(String::new()).unwrap();
+            assert!(k.close(5000).unwrap());
+            page.is_some()
+        };
+        assert!(page(Some(path(&assets))) && !page(None));
     }
 
     // the word pages and the keyboard's first keys come before the settings: 0.7.3's table firsts go by the stored

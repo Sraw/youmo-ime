@@ -108,7 +108,10 @@ mod tests {
     use std::fs::{self, File};
     use std::path::Path;
     use youmo_scene::built_in::THEMES;
-    use youmo_scene::theme::{model::SystemColors, reader};
+    use youmo_scene::engine::bar_look::{Base, over};
+    use youmo_scene::theme::pack_check::contrast_ratio;
+    use youmo_scene::theme::{Argb, model::SystemColors, reader};
+    use youmo_scene::wire::{self, ThemeText};
     use youmo_zip::ZipStream;
 
     fn at(follow: bool, slot: &str, system_dark: bool) -> (String, bool, bool) {
@@ -160,6 +163,68 @@ mod tests {
         assert_eq!(picked("a1", true, (false, true)), two("user:a1", "user:a1"));
     }
 
+    /// A built-in theme's file, as Android's.
+    fn text_of(id: &str) -> String {
+        let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/src/main/res/raw");
+        match THEMES.iter().find(|(n, _)| *n == id) {
+            Some((_, t)) => t.to_string(),
+            None => {
+                let file = raw.join(format!("builtin_theme_{}.theme", id.replace('-', "_")));
+                let mut z = ZipStream::new(File::open(file).unwrap());
+                while z.next_entry().unwrap().unwrap().name != "theme.xml" {}
+                let (mut out, mut buf) = (Vec::new(), vec![0; 4096]);
+                while let n @ 1.. = z.read(&mut buf).unwrap() {
+                    out.extend_from_slice(&buf[..n]);
+                }
+                String::from_utf8(out).unwrap()
+            }
+        }
+    }
+
+    /// Each built-in theme in each version it has, Monet with them, and its colours.
+    fn built_in_colors() -> Vec<(&'static str, bool, HashMap<String, i32>)> {
+        let all = BUILT_IN.iter().map(|b| (b.id, b.light, b.dark)).chain([("monet", true, true)]);
+        all.flat_map(|(id, light, dark)| [(id, false, light), (id, true, dark)])
+            .filter(|(.., has)| *has)
+            .map(|(id, dark, _)| {
+                let t = ThemeText::new(text_of(id), dark, SystemColors::default(), None);
+                (id, dark, wire::theme_colors(&t).into_iter().map(|(n, c)| (n, c.0)).collect())
+            })
+            .collect()
+    }
+
+    /// notice_actions.tsv is held to Android's own rule by the app's NoticeActionsTest.
+    #[test]
+    fn a_notices_button_reads_in_every_built_in_theme() {
+        let mut lines = String::new();
+        for (id, dark, c) in built_in_colors() {
+            for (action, ground) in [("noticeAction", "popupBackground"), ("pageAction", "background")] {
+                let ratio = contrast_ratio(c[action], c[ground]);
+                assert!(ratio >= 4.5, "{id} {dark} {action} {ratio}");
+            }
+            let t = ThemeText::new(text_of(id), dark, SystemColors::default(), None);
+            let bar = match wire::theme_bar_base(&t, &Default::default()) {
+                Some(Base::Solid(bar)) => over(bar, Argb(c["background"])).0,
+                Some(Base::Picture { fallback, .. }) => over(fallback, Argb(c["background"])).0,
+                None => c["background"],
+            };
+            assert!(contrast_ratio(c["barAction"], bar) >= 4.5, "{id} {dark}");
+            lines += &format!("{id}\t{}\t{:08x}\n", if dark { "dark" } else { "light" }, c["noticeAction"]);
+        }
+        assert_eq!(include_str!("../tests/notice_actions.tsv"), lines, "{lines}");
+    }
+
+    #[test]
+    fn what_is_on_shows_in_every_built_in_theme() {
+        let low: Vec<String> = built_in_colors()
+            .iter()
+            .map(|(id, dark, c)| (id, dark, contrast_ratio(c["genericActiveForeground"], c["genericActiveBackground"])))
+            .filter(|(.., ratio)| *ratio < 2.0)
+            .map(|(id, dark, ratio)| format!("{id} {dark} {ratio:.2}"))
+            .collect();
+        assert_eq!(Vec::<String>::new(), low);
+    }
+
     #[test]
     fn the_built_in_themes_are_androids() {
         let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/src/main/res/raw");
@@ -172,19 +237,7 @@ mod tests {
         here.sort();
         assert_eq!(here, packs);
         for b in &BUILT_IN {
-            let text = match THEMES.iter().find(|(n, _)| *n == b.id) {
-                Some((_, t)) => t.to_string(),
-                None => {
-                    let file = raw.join(format!("builtin_theme_{}.theme", b.id.replace('-', "_")));
-                    let mut z = ZipStream::new(File::open(file).unwrap());
-                    while z.next_entry().unwrap().unwrap().name != "theme.xml" {}
-                    let (mut out, mut buf) = (Vec::new(), vec![0; 4096]);
-                    while let n @ 1.. = z.read(&mut buf).unwrap() {
-                        out.extend_from_slice(&buf[..n]);
-                    }
-                    String::from_utf8(out).unwrap()
-                }
-            };
+            let text = text_of(b.id);
             let t = reader::theme(&text, &SystemColors::default(), None, usize::MAX).or_null().unwrap();
             assert_eq!(t.variants, (b.light, b.dark), "{}", b.id);
             assert!(t.name == b.name || t.name == b.id, "{}", t.name);

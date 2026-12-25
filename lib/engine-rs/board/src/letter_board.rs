@@ -7,7 +7,8 @@
 
 use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::{im, keyboard as codes};
-use youmo_scene::kt::{OMap, oget};
+use youmo_scene::keys::nine_one;
+use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 
 use crate::im_keyboards::Layout;
@@ -18,7 +19,6 @@ use crate::scene_groups::{self, Group, Taken, Typist};
 pub const ENGLISH_TAP_MS: i64 = 600;
 /// What follows a stacked key's character in [LetterBoard::typing_mark].
 const STACKED: char = '|';
-const ONE: &str = ",.?!";
 const TONES: &str = "ˉˊˇˋ˙";
 
 /// A key as drawn.
@@ -40,6 +40,8 @@ pub struct Now<'a> {
     pub composing: bool,
     /// Each punctuation key's mark as typed now.
     pub marks: &'a [(String, String)],
+    /// 1's as the env's marks have them (`MarkSettings::nine_one`), typed where the key was drawn with them.
+    pub nine_one: &'a [String],
     /// Shift, English's.
     pub upper: bool,
     /// English guesses the word from the digits ([spells_words](crate::im_keyboards::spells_words)).
@@ -100,6 +102,16 @@ pub fn chaizi_pick(im_name: &str, kind: &str, on: bool) -> Option<&'static str> 
     let kind = Layout::ALL.into_iter().find(|l| format!("{l:?}") == kind)?;
     let key = chaizi_key(im_name, kind, false, on)?;
     Some(if key == 'u' as i32 { "u" } else { "U" })
+}
+
+/// What the nine keys' 1 types, as it is drawn (`label`): `nine_one`, or ，。？！ as `marks` map them (no column of them
+/// beside it, a theme's picture or a layout's own label).
+pub fn ones_marks(label: &str, nine_one: &[String], marks: &[(String, String)]) -> Vec<String> {
+    // 分词: typed before the frame that takes it off the key
+    if !nine_one.is_empty() && (label == nine_one.concat() || label.starts_with("分词")) {
+        return nine_one.to_vec();
+    }
+    nine_one::MARKS.map(|m| marks.iter().find(|(k, _)| k == m).map_or(m, |(_, v)| v).to_string()).to_vec()
 }
 
 /// One letter keyboard in use.
@@ -213,7 +225,7 @@ impl LetterBoard {
         match self.kind {
             _ if self.grouped() => self.group_code(key).and_then(|c| self.tapped(c, at)),
             Layout::ZhuyinNine | Layout::ZhuyinFull => self.zhuyin(key, now.composing),
-            _ => self.nine(key.send, at, now),
+            _ => self.nine(key, at, now),
         }
     }
 
@@ -336,13 +348,13 @@ impl LetterBoard {
         Sent::code(chaizi_code(self.kind, self.own.is_some())?)
     }
 
-    fn nine(&mut self, send: &str, at: Option<(f32, f32)>, now: Now) -> Option<Sent> {
-        let Some(digit) = digit_of(send) else {
+    fn nine(&mut self, key: Face, at: Option<(f32, f32)>, now: Now) -> Option<Sent> {
+        let Some(digit) = digit_of(key.send) else {
             self.tap.reset();
             return None;
         };
         if digit == '1' && !now.composing {
-            return Some(self.one(now));
+            return Some(self.one(key.label, now));
         }
         match self.kind {
             Layout::EnglishNine => self.english(digit, now),
@@ -410,22 +422,26 @@ impl LetterBoard {
     }
 
     // 1's marks, the first until pressed again soon
-    fn one(&mut self, now: Now) -> Sent {
-        let run: Vec<u16> = ONE.encode_utf16().collect();
-        let next = self.tap.press(b'1'.into(), &run, now.time);
-        if next.is_none() {
-            self.tap.marks = now.marks.to_vec();
+    fn one(&mut self, label: &str, now: Now) -> Sent {
+        let going = self.tap.marks.len() as u16;
+        if going < 2 {
+            // nothing to go round to: each press types its own
+            self.tap.reset();
         }
-        let marks = self.tap.marks.clone();
-        self.cycled(next.unwrap_or(run[0]), next.is_some(), |c| {
-            let c = c.to_string();
-            oget(&marks, c.as_str()).cloned().unwrap_or(c)
-        })
+        let next = self.tap.press(b'1'.into(), &(0..going).collect::<Vec<_>>(), now.time);
+        if next.is_none() {
+            self.tap.marks = ones_marks(label, now.nine_one, now.marks);
+        }
+        let mark = self.tap.marks[usize::from(next.unwrap_or(0))].clone();
+        self.replacing(mark, next.is_some())
     }
 
     // what the run's last press committed goes ([MultiTap::typed]), not the letter before mapped anew
     fn cycled(&mut self, c: u16, again: bool, text: impl Fn(char) -> String) -> Sent {
-        let text = text(char::from_u32(u32::from(c)).unwrap_or_default());
+        self.replacing(text(char::from_u32(u32::from(c)).unwrap_or_default()), again)
+    }
+
+    fn replacing(&mut self, text: String, again: bool) -> Sent {
         let last = std::mem::replace(&mut self.tap.typed, text.clone());
         Sent::Commit { text, replacing: if again { last } else { String::new() } }
     }

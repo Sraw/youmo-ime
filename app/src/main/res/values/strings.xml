@@ -853,7 +853,6 @@
     <string name="learning_try_again_not_saving">Not done: the learning record cannot be changed now; restart the keyboard, then try again</string>
     <string name="learning_change_refused">Not changed: it cannot be saved now; free some storage, then try again</string>
     <string name="learning_change_refused_not_saving">Not changed: the learning record cannot be changed now; restart the keyboard, then try again</string>
-    <string name="learning_edit_refused">Not changed: it cannot be saved now, and both words stay; free some storage, then delete the one you do not want</string>
     <string name="learning_not_all_saved">Not all saved: free some storage, then try again</string>
     <string name="learning_reverted">Back to before the restore</string>
     <string name="learning_backup_this_install">made by this install</string>
@@ -1010,6 +1009,7 @@
     <string name="im_pinyin_keys18">Pinyin (18 keys)</string>
     <string name="im_shuangpin_keys14">Shuangpin (14 keys)</string>
     <string name="learning_kind_keys18">Pinyin, 18 keys</string>
+    <string name="learning_kind_own_groups">Own grouped keys</string>
     <string name="learning_kind_keys_own">Pinyin, own grouped keys</string>
     <string name="learning_kind_shuangpin_keys14">Shuangpin, 14 keys</string>
     <string name="learning_kind_shuangpin_keys_own">Shuangpin, own grouped keys</string>
@@ -1238,6 +1238,8 @@
     <string name="custom_phrase_phrase">Phrase</string>
     <string name="im_fuzzy">Fuzzy pinyin</string>
     <string name="im_fuzzy_none">Off</string>
+    <string name="im_fuzzy_even">Rank fuzzy readings with exact ones</string>
+    <string name="im_fuzzy_even_summary">Words read through a fuzzy pair no longer come after the exact ones</string>
     <string name="picker_recent">Recent</string>
     <string name="picker_common">Common</string>
     <string name="picker_ascii">ASCII symbols</string>
@@ -1532,6 +1534,7 @@
     <string name="common_word_listed">This word is listed already: tap it to edit</string>
     <string name="common_words_delete_all">Delete all %1$d common words?</string>
     <string name="common_words_import_counts">%1$d to add, %2$d to update, %3$d skipped</string>
+    <string name="common_words_import_done">Added %1$d, updated %2$d</string>
     <string name="common_words_import_line">Line %1$d “%2$s”: %3$s</string>
     <string name="common_words_import_full">“%1$s”: the list is full (2000)</string>
     <string name="common_word_keys_full_pinyin_only">%1$s (full pinyin\'s 26 keys only)</string>
@@ -1559,6 +1562,7 @@
     <string name="voice_writing_delete_all">Delete all voice writings (%1$d)?</string>
     <string name="voice_writing_delete_all_unread">Delete all voice writings (%1$d) and the lines that do not read (%2$d)?</string>
     <string name="voice_writing_import_counts">%1$d to add, %2$d to update, %3$d skipped</string>
+    <string name="voice_writing_import_done">Added %1$d, updated %2$d</string>
     <string name="voice_writing_import_full">“%1$s”: the list is full (500)</string>
     <string name="voice_writing_newer">The voice writings were saved by a newer version of the keyboard: this one cannot read them, and leaves them as they are</string>
     <string name="voice_writing_unread">Lines of the voice writings that do not read: %1$d. They were left out, the rest work: see Settings → Voice input → Voice writing</string>

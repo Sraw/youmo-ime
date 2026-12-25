@@ -521,8 +521,8 @@ def t971(d):
         d.clear()
         kb = d.need_keyboard()
         descs = {n.desc: n.b for n in kb.walk() if n.clickable and n.desc}
-        # as a screen reader says them: 1 by its marks (「，。？！」), 2 「ABC，2」, the space 「空格，拼音」
-        said = {"1": lambda t: t.startswith("，。"), "2": lambda t: t.endswith("，2"), "3": lambda t: t.endswith("，3"),
+        # as a screen reader says them: 1 by its marks (「：；～」), 2 「ABC，2」, the space 「空格，拼音」
+        said = {"1": lambda t: t.startswith("：；"), "2": lambda t: t.endswith("，2"), "3": lambda t: t.endswith("，3"),
                 "空格": lambda t: t.startswith("空格")}
         keys = {k: next((b for t, b in descs.items() if f(t)), None) for k, f in said.items()}
         if None in keys.values():

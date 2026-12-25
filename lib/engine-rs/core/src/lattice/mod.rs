@@ -24,7 +24,7 @@ pub use decoder::{
     AsTyped, Candidate, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, DEFAULT_WORDS_PER_READING, Decoder,
     DecoderParts, DecoderState, Decoding, ToneAllows, Work,
 };
-pub use penalties::Penalties;
+pub use penalties::{FUZZY_EVEN, Penalties};
 pub use predictor::{
     CharReadings, DEFAULT_LIMIT as PREDICTOR_LIMIT, Predictor, USER_WEIGHT as PREDICTOR_USER_WEIGHT, char_readings_of,
 };

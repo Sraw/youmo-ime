@@ -1005,15 +1005,22 @@ unsafe extern "system" fn take_back(
     terminal: jboolean,
 ) -> jint {
     // SAFETY: the calling thread's env, a live String
-    let asked = PostedCommit::new(None, &unsafe { units(env, replacing) }, &[]);
+    let replacing = String::from_utf16_lossy(&unsafe { units(env, replacing) });
     // SAFETY: as door's
     unsafe {
         door(env, handle, port, 0, |b| {
             let s = &mut b.session;
+            let asked: Vec<u16> = s.before_cursor(&replacing).encode_utf16().collect();
+            let asked = PostedCommit::new(None, &asked, &[]);
             let (composing, editor) = (!s.composing.is_empty(), &mut s.editor);
-            b.posted
-                .take_back(&asked, sensitive, terminal, composing, &s.selection, |n| editor.text_before_cursor(n))
-                .map_or(0, |d| d.count * 2 + d.in_code_points as jint)
+            let back = b
+                .posted
+                .take_back(&asked, sensitive, terminal, composing, &s.selection, |n| editor.text_before_cursor(n));
+            if back.as_ref().is_some_and(|d| d.count == 1) {
+                // an opening mark of a run on one nine key goes with its closer
+                s.backspace_pair();
+            }
+            back.map_or(0, |d| d.count * 2 + d.in_code_points as jint)
         })
     }
 }

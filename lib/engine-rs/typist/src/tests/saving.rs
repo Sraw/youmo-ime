@@ -352,6 +352,7 @@ fn unkept_learning_is_told_once() {
     if let Some((mut t, _)) = full_disk() {
         learn(&mut t, 400);
         assert!(!saving(&t).2, "written behind the keys");
+        assert_eq!(t.learning_saved(), saving(&t).0);
         assert!(t.take_unkept() && !t.take_unkept());
         return;
     }
@@ -359,7 +360,7 @@ fn unkept_learning_is_told_once() {
     let user = dir.join("user");
     let mut t = Typist::open(&p, Some(&user), ZONE, NOW).unwrap();
     learn(&mut t, 1);
-    assert!(saving(&t).2 && !t.take_unkept());
+    assert!(saving(&t).2 && !t.take_unkept() && t.learning_saved());
     assert!(t.close(5000).unwrap());
     on_a_full_disk("unkept_learning_is_told_once", &p, &user);
 }
@@ -445,7 +446,7 @@ fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
 fn a_deletion_the_disk_refuses_is_not_done() {
     let remove = |t: &Typist, kind| {
         let rows = t.user_words(kind).unwrap();
-        t.kept(|t| t.remove_words(kind, &rows)).unwrap()
+        t.kept(|t| t.remove_words(kind, &rows)).unwrap().map(|r| r.count)
     };
     let drop = |t: &Typist| {
         let batch = t.import_batches().unwrap().remove(0);

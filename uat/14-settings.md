@@ -81,6 +81,13 @@
 
 ## 外观
 
+### ST-582 [P1] 模糊音和精确的一起排：在哪、什么时候有
+- **前提**：B0-设置，**模糊音** 一项都没勾。
+- **操作**：打开 **通用输入**，看 **模糊音** 下面；勾上 in ↔ ing 再看；打开 **模糊音和精确的一起排**；取消勾选 in ↔ ing 再看，再勾上。
+- **预期**：没勾时没有 **模糊音和精确的一起排**；勾了就出现在 **模糊音** 下面，默认关。取消勾选又没有了；再勾上时还是开着的。
+- **JVM**：`SettingsUatTest.fuzzyRankedWithTheExactIsThereWhileAPairIsOn`；默认值和哪些平台有见 Rust `settings` 的 schema；设备上不跑。
+- **iOS**：`SettingValuesTests.testFuzzyEvenIsShownWhileAPairIsOn`。**鸿蒙**：脚本在模拟器上跑。
+
 ### ST-353 [P1] 只从没有下滑命令的键起笔、打字时不触发编辑类滑动：在哪、默认、备份
 - **前提**：B0-设置。
 - **操作**：打开 **通用输入**，看 **在键上划** 下面；改成 **笔画/声调筛选** 再看；改成 **滑行输入** 再看。打开 **按键**，看 **长按和滑动** 那一组。把 **只从没有下滑命令的键起笔** 打开、**打字时不触发编辑类滑动** 关掉，**筛选灵敏度** 设成「低」，备份；恢复默认后再从备份恢复，回去看三项。
@@ -2467,7 +2474,7 @@
 - **前提**：装着 0.8.0，B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`。
 - **操作**：在 0.8.0 导入它并给拼音用上，看 `哈` 上滑打出「哈哈」、长按有「嘿」；升级到这一版，在测试页对 `哈` 上滑、长按；**按键 → 按键字符和快捷键 → UAT 键名** 点 `哈`，看上滑和长按菜单，把上滑改成「无」；杀掉应用再开，看 `哈` 的上滑。
 - **预期**：升级后 `哈` 的上滑、长按和 0.8.0 一样，设置里是「改过」的样子；改成「无」以后重开还是「无」，不再变回「哈哈」。和 App 同名的 `WE` 不变。iPhone 没开完全访问、升级后先打字再到 App 里改，键盘下次弹出就按改的来。
-- **JVM**：`AppPrefsTest`（只存一次、不盖用户设过的、没存过设置的手机、有布局读不出时下次再存）、youmo-board 的 `a_files_long_press_and_swipes_are_the_users_once`；iPhone `SettingsMigrationTests`、`ReadOnlySettingsTests`；鸿蒙 youmo-engine-ohos 的 `what_a_layout_wrote_held_or_swiped_is_moved_once_and_never_from_one_unread`。
+- **JVM**：`AppPrefsTest`（只存一次、不盖用户设过的、没存过设置的手机、有布局读不出时下次再存）、youmo-board 的 `a_files_long_press_and_swipes_are_the_users_once`；iPhone `SettingsMigrationTests`、`ReadOnlySettingsTests`；鸿蒙 youmo-engine-ohos 的 `what_a_layout_wrote_held_or_swiped_is_moved_once_and_never_from_one_unread`、键盘测试框架的 `RestoresHarness/whatALayoutWroteIsReadOnceForTheKeyboard`。
 
 ### ST-601 [P1] [共用] 恢复 0.8.0 的备份：布局里写的长按、滑动照旧能用
 - **前提**：0.8.0 上按 ST-600 用着 `uat-names.layout`，**备份全部** 存一份；另一台是这一版。

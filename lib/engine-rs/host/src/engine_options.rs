@@ -36,6 +36,7 @@ pub const SYMBOLS: &str = "Symbols";
 pub const CHAIZI: &str = "Chaizi";
 pub const BUILT_IN_PHRASES: &str = "BuiltInPhrases";
 pub const FUZZY: &str = "Fuzzy";
+pub const FUZZY_EVEN: &str = "FuzzyEven";
 pub const MODEL_LEVEL: &str = "ModelLevel";
 pub const LATIN_WORDS: &str = "LatinWords";
 pub const ABBREVIATIONS: &str = "Abbreviations";
@@ -266,6 +267,7 @@ impl EngineOptions {
             Entry::Opt(opt(AUX_CODE, names(&AuxScheme::ALL.map(AuxScheme::key)), AuxScheme::Off.key())),
             Entry::Opt(opt(AUX_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::Head.key())),
             Entry::Opt(opt(TONE_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::PerChar.key())),
+            Entry::Opt(opt(FUZZY_EVEN, Kind::Flag, FALSE)),
         ];
         let mut tables = Vec::new();
         for method in shelf::TABLES.iter().filter(|m| im::is_table(m.im)) {
@@ -462,6 +464,7 @@ impl EngineOptions {
                 .into_iter()
                 .filter(|f| self.get(&format!("{FUZZY}/{}", f.name())) == Some(TRUE))
                 .collect(),
+            fuzzy_even: on(FUZZY_EVEN),
             typos: on(&format!("{FUZZY}/{TYPOS}")),
             prediction: on(PREDICTION),
             space_picks_prediction: on(SPACE_PICKS_PREDICTION),
@@ -557,6 +560,7 @@ impl EngineOptions {
                 AUX_CODE,
                 AUX_MODE,
                 TONE_MODE,
+                FUZZY_EVEN,
                 FUZZY,
             ],
             // 简拼 read, not shown: it greys out unpaired slips
@@ -659,6 +663,7 @@ mod tests {
         assert!(settings_of("EnglishSuggest=maybe\n").english_suggest);
         assert!(!settings_of("Chaizi=False\n").chaizi && !settings_of("Emoji=False\n").emoji);
         assert!(settings_of("Symbols=True\n").symbols && !settings_of("").symbols);
+        assert!(settings_of("FuzzyEven=True\n").fuzzy_even && !settings_of("").fuzzy_even);
     }
 
     #[test]

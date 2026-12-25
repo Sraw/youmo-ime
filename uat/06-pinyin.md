@@ -212,6 +212,12 @@
 - **预期**：候选第一页没有「中国」。
 - **JVM**：`PinyinUatTest.fuzzyOffByDefault`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### PY-435 [P1] [共用] 模糊音和精确的一起排
+- **前提**：B0，学习记录是空的，**通用输入** 的 **模糊音** 里勾 in ↔ ing 和 ian ↔ iang。
+- **操作**：打 `jing`、`xian`，看「金」「香」在哪；打开 **模糊音和精确的一起排** 再打一遍；取消勾选两项再打一遍。小鹤双拼打 `jk`、`xm` 再各看一遍。
+- **预期**：关着时「金」在第 15 个左右，「香」要翻到 20 多个；开着时「金」在第一页（第 4 个左右），「香」在前 14 个里，没有哪个字词出现两次。全拼和双拼一样。取消勾选后和没开过一样，都没有「金」「香」。
+- **JVM**：`FuzzyUatTest.fuzzyReadingsRankWithTheExactWhenAsked`（:lib:ime-eval:uatTest，真数据，全拼和双拼）；核心 `fuzzy_even::a_fuzzy_reading_ranks_among_the_exact_and_an_equal_one_after_it`（同分时精确的在前）、`fuzzy_even::what_was_picked_comes_first_either_way`、`fuzzy_even::a_reading_taken_and_a_stroke_filter_keep_the_order`；设备上不跑。
+
 ### PY-22 [P0] [共用] 中英混输
 - **前提**：B0。
 - **操作**：点 w o d e i p h o n e，点空格。
@@ -783,8 +789,8 @@
 ### PY-94 [P1] 已学条目里的 14 键
 - **前提**：B0-14键。点 AS GH UI，长按第五个候选选 **固定首位**。
 - **操作**：打开 **用户词库** 的"固定的词"。
-- **预期**：那一条写着「14 键」，按键显示成 `as gh ui`，不是键盘内部的码（私用区字符）。
-- **JVM**：`WordsUatTest.aPinOnTheFourteenKeysIsListedUnderItsKeys`（:lib:ime-eval:uatTest，真数据：AS GH UI 上固定首位，记成 14 键的码）、`WordsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters`（"固定的词"那一条写「14 键」、按键 `as gh ui`）；设备上不跑。
+- **预期**：那一条写着「14 键」，按键显示成 `as gh ui`，不是键盘内部的码（私用区字符）。码表在一键多字母的键盘上固定的写码表的名字和键盘（「五笔98 · 14 键」），按键一样写成字母；26 键上固定的照旧。
+- **JVM**：`WordsUatTest.aPinOnTheFourteenKeysIsListedUnderItsKeys`（:lib:ime-eval:uatTest，真数据：AS GH UI 上固定首位，记成 14 键的码）、`WordsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters`（"固定的词"那一条写「14 键」、按键 `as gh ui`）；码表的那几行 `LearnedItemsFragmentTest.aTablesKeyboardIsNamedAndItsKeysAreLetters`、鸿蒙和 iPhone 共用的 Rust `an_items_keys_are_shown_by_the_keyboard_they_are_typed_on`；设备上不跑。
 
 ### PY-95 [P1] [共用] 14 键上的自带短语和自定义短语
 - **前提**：B0-14键。

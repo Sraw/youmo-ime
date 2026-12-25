@@ -96,7 +96,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
 
     /// The candidates' size and readings and the rows' height as [bar] has them.
     func looks(like bar: CandidateBar) {
-        let now = CandidateFace.Look(size: CGFloat(bar.style.textSp), reading: bar.style.reading)
+        let now = bar.wordLook()
         guard now != face || bar.lineHeight != layout.row else { return }
         face = now
         layout.row = bar.lineHeight
@@ -137,7 +137,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let columns = Int(expandedColumns(landscape: landscape))
         guard list.frame != frame || self.look != look || columns != layout.columns else { return list }
         self.look = look
-        list.backgroundColor = look.color("bar", .secondarySystemBackground)
+        list.backgroundColor = look.theme.bar?.panel.map { UIColor(argb: $0) } ?? look.color("bar", .secondarySystemBackground)
         nothing.textColor = look.color("text", .secondaryLabel)
         list.frame = frame
         layout.columns = columns
@@ -252,8 +252,6 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         guard let c = cell as? ExpandedCell else { return cell }
         let text = items[at.item].text, index = from + at.item
         var face = face
-        face.color = look.color("candidateText", .label)
-        face.readingColor = look.color("candidateComment", .secondaryLabel)
         c.show(CandidateFace(text, readings: items[at.item].readings, look: face), look)
         c.accessibilityIdentifier = "expanded-\(at.item)"
         c.accessibilityCustomActions = [UIAccessibilityCustomAction(name: CandidateMenu.action) { [weak self] _ in
@@ -472,7 +470,7 @@ private final class ExpandedCell: UICollectionViewCell {
         face.isAccessibilityElement = false
         contentView.insertSubview(face, at: 0)
         setNeedsLayout()
-        for v in [right, under] { v.backgroundColor = look.color("divider", .separator) }
+        for v in [right, under] { v.backgroundColor = look.divider }
         selectedBackgroundView?.backgroundColor = look.color("keyPressHighlight", .systemFill)
         accessibilityLabel = face.accessibilityLabel
     }

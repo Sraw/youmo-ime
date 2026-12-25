@@ -126,9 +126,9 @@ class RustKeyPoliciesTest {
                 val (key, letters, on) = Triple("23".random(random), listOf("abc", "", "def").random(random), one())
                 t += rust.peek(key, letters, time)
                 if (random.nextInt(9) == 0) rust.reset() else t += rust.press(key, letters, time)
-                t += rust.typed to rust.marks
+                t += rust.typed to rust.marks.associateBy { "a" }
                 rust.typed = "$it"
-                rust.marks = mapOf("a" to "$it")
+                rust.marks = listOf("$it")
                 when (random.nextInt(6)) {
                     0 -> shift.reset()
                     1 -> t += shift.typed()

@@ -1,6 +1,6 @@
 use super::*;
 use crate::addresses_door::*;
-use crate::boards_door::{BoardKey, BoardNow, letter_keys};
+use crate::boards_door::{BoardKey, BoardNow, letter_keys, nine_one};
 use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
@@ -61,6 +61,7 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "SceneTheme::new",
             "SentenceShift::new",
             "LastCommit::new",
+            "MarkOffers::new",
             "StickyPad::new",
             "ThemeGuard::keyboard",
             "Themes::keyboard",
@@ -215,7 +216,7 @@ fn live() -> TouchLive {
 }
 
 fn board_now() -> BoardNow {
-    BoardNow { time: 0, composing: false, marks: HashMap::new(), upper: false, spells: false }
+    BoardNow { time: 0, composing: false, marks: HashMap::new(), nine_one: Vec::new(), upper: false, spells: false }
 }
 
 fn board_key() -> BoardKey {
@@ -278,7 +279,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         Box::new(move || f(&strip)) as Box<dyn Fn()>
     };
     let pet = pet();
-    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false).unwrap();
+    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false, None).unwrap();
     let shown = shown::calls(user, &keyboard, &pet);
     let with_pet = move |f: fn(&KeyboardPet)| {
         let pet = pet.clone();
@@ -422,6 +423,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("Keyboard::lists", k(|k| assert_eq!(k.lists(), 0))),
         ("Keyboard::take_kept_aside", k(|k| assert!(!k.take_kept_aside()))),
         ("Keyboard::take_unkept", k(|k| assert!(!k.take_unkept()))),
+        ("Keyboard::learning_saved", k(|k| assert!(k.learning_saved()))),
         ("stroke_key", Box::new(|| assert!(stroke_key("h".into()).is_none()))),
         ("is_table", Box::new(|| assert!(!is_table("wbx".into())))),
         ("method_glides", Box::new(|| assert!(!method_glides("engine-pinyin".into())))),
@@ -457,6 +459,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("particle_ends", Box::new(|| assert!(particle_ends(3, 1.0, 1).is_empty()))),
+        (
+            "nine_one",
+            Box::new(|| {
+                assert!(nine_one(HashMap::new(), String::new(), String::new(), false, String::new()).is_empty())
+            }),
+        ),
         ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
         ("clip_kind_kept", Box::new(|| assert_eq!(crate::kept_door::clip_kind_kept(1, 1), 0))),
         ("clip_filter_row", Box::new(|| assert!(crate::kept_door::clip_filter_row(0.0).stays))),

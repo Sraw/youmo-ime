@@ -145,7 +145,7 @@ its learning still its own), and handwriting and the tables keep the text before
 
 1. **Segment.** A `Segmenter` turns the input into a `SyllableGraph`: nodes are positions, each edge
    carries every syllable that stretch may stand for, with `SyllableMatches` flags saying how it
-   strays (fuzzy, typo, slipped onto a neighbouring key, initial only = 简拼, partial = still being
+   strays (fuzzy (a point a syllable, `Penalties.fuzzy`; `FUZZY_EVEN` with 模糊音和精确的一起排), typo, slipped onto a neighbouring key, initial only = 简拼, partial = still being
    typed, a Latin letter, raw). Unlike libime, every cut is kept and the language model chooses.
    `PinyinSegmenter` (全拼), `ShuangpinSegmenter` (双拼, same graph; where a key and the next make a
    syllable it reads the key alone too, an initial flagged `SyllableMatches.ABBREV`: 简拼 in the
@@ -1329,6 +1329,22 @@ the 重码 typed first after the text before, codes too short to be sorted left 
 On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 76.4% → 93.3%, 二笔
 63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
 `table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
+
+**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no keyboard sets it yet): the input is the keys' codes
+(`NineKeyLetters`), a letter told (`TableSession::fix_letter`) or a key of one letter as itself, so a lone `z` or `*` is the wildcard and `zx` is not.
+`table/grouped.rs`'s `Search` keeps, a layer a key, the codes the keys may be that go on to an entry or a word from outside, each with its range of the table; a
+Backspace drops layers, a key adds one. With no grouping none of it runs. `table/grouped_rank.rs` orders them: pinned, then the
+codes as long as the keys (what was learned first; under one or two keys each code in its own order and the most frequent head first, past that all by the word model
+after the text before, of a longer list its 1,024 first by frequency, shared among the codes, are looked at and the 128 most frequent weighed, and `picked_char` having the sentence model choose among the first five), then the longer codes' words (`Rest`), read as the bar comes to them, the shortest
+first, 64 at a time by frequency. A wildcard finds whole codes of the table alone, read off a copy of its codes made at the first one (8 bytes an entry), at most 10,000 entries
+as on the 26 keys, shared among the codes; a `z` that starts pinyin lists pinyin from its first key. `by_place` weighs a key's letters by where it was tapped (`NineKeyLetters::weighed`, 双拼's own groups' too).
+The user's own words, learned ones too: the two of most weight before the table's second, the others after its.
+Nothing commits itself; a key past the longest code, or leading nowhere, tops the first (顶字) as `top_on_next` says, the one setting for every keyboard; where pinyin goes on past the
+longest code (五笔拼音), as on the 26 keys, a key tops only once no pinyin goes on by it: on few keys often not. Order, pins, 往后排 and blocks under a code are filed by the
+keys (`TableSession::filed`) in a kind of their own, `tb:<table>:<the groups>` (`kinds::table_keys`), its keys the same codes whichever keyboard has the groups (`NineKeyLetters::filed_code`), so neither the 26 keys' records nor another grouping's are read or changed; 0.8.0 keeps such a record as it is.
+A word typed a character at a time is learned as on the 26 keys: the user's by its characters, so every keyboard types it, or, the table's, a use under the keys against what they list first with nothing learned.
+The page of pins and 往后排 names the table and its keyboard (五笔98 · 14 键: `LearnedItemsFragment.onKeys`, `ItemRow.form` `table_*`) and writes the keys as letters. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
+`youmo-eval table-grouped` measures it (specs/testing.md).
 
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
 五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables

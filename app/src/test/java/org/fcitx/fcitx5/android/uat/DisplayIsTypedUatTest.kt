@@ -201,7 +201,7 @@ class DisplayIsTypedUatTest {
             val corner = key().node.shortcut != "t9/1"
             if (corner) assertTrue("${board.name}: ${key().drawnTexts}", mapped in key().drawnTexts)
             assertTrue(board.name, mapped in h.longPress(key()))
-            if (board.name == "nine") h.nineAsTyped("，。？！", "，")
+            if (board.name == "nine") h.nineAsTyped("：；～", "，。？！")
             h.api.punctuationCached = emptyMap()
             h.emit(HostEvent.StatusArea(emptyList(), board.im, emptyMap()))
             h.idle()
@@ -209,20 +209,20 @@ class DisplayIsTypedUatTest {
             if (corner) assertTrue("${board.name}: ${key().drawnTexts}", first in key().drawnTexts && mapped !in key().drawnTexts)
             val held = h.longPress(key())
             assertTrue("${board.name}: $held", first in held && mapped !in held)
-            if (board.name == "nine") h.nineAsTyped(",.?!", ",")
+            if (board.name == "nine") h.nineAsTyped(":;~^", ",.?!")
         }
     }
 
-    private fun KeyboardHarness.nineAsTyped(face: String, first: String) {
+    private fun KeyboardHarness.nineAsTyped(face: String, marks: String) {
         assertEquals(face, nineKey("1").label)
         val column = nineColumn()
-        assertEquals(face.map { it.toString() } + "…", column.take(5).map { it.text.toString() })
+        assertEquals(marks.map { it.toString() } + "…", column.take(5).map { it.text.toString() })
         val before = field.text.toString()
         after(BUBBLE_GONE_MS)
         tap(nineKey("1"))
         after(BUBBLE_GONE_MS)
         tap(column.first())
-        assertEquals(before + first + first, field.text.toString())
+        assertEquals(before + face.first() + marks.first(), field.text.toString())
     }
 
     private fun KeyboardHarness.nineColumn(): List<TextView> = KeyboardHarness.all(keyboard).filterIsInstance<ScrollView>().first { shown(it) }
@@ -245,7 +245,7 @@ class DisplayIsTypedUatTest {
         assertEquals(h.api.calls.toString(), "", h.field.text.toString())
         punctuation.update(zh)
         h.idle()
-        h.nineAsTyped("，。？！", "，")
+        h.nineAsTyped("：；～", "，。？！")
     }
 
     private companion object {

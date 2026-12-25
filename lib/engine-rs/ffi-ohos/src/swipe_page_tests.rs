@@ -153,7 +153,8 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
 fn a_key_refused_as_too_long_keeps_its_long_press_edits_for_the_next_ok() {
     let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
     let long = text(&"长".repeat(youmo_board::shortcut::MAX_TEXT));
-    let refused = ('a'..='z').map(|c| format!("full/{c}")).find(|k| {
+    let mut keys = ["full", "luan17", "own"].into_iter().flat_map(|b| ('a'..='z').map(move |c| format!("{b}/{c}")));
+    let refused = keys.find(|k| {
         door.open_key(k, k, "qwerty");
         door.editor_add("★", "");
         !door.save_key(k, &long, &long, Some(&long), Some(&long))

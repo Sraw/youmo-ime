@@ -19,9 +19,12 @@ final class TextEditPanel: UIView {
         "left": "向左移动光标", "right": "向右移动光标", "home": "把光标移动到开头", "end": "把光标移动到结尾", "backspace": "删除",
     ]
     private var timer: KeyTimer?
+    private var buttons: [UIButton] = []
+    private let radius: [Double]?
     private var arrowHeld = false
 
     init(look: PanelLook, closed: @escaping () -> Void) {
+        radius = look.theme.shell?.editingRadius
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
         accessibilityIdentifier = "edit-panel"
@@ -64,6 +67,11 @@ final class TextEditPanel: UIView {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        for b in buttons { Corners.set(b, radius, own: 6) }
+    }
+
     override func removeFromSuperview() {
         stop()
         super.removeFromSuperview()
@@ -89,8 +97,16 @@ final class TextEditPanel: UIView {
         b.setTitle(Self.labels[key], for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: ["cut", "copy", "paste"].contains(key) ? 16 : 22)
         b.setTitleColor(alt ? look.quiet : look.text, for: .normal)
-        b.backgroundColor = look.color(alt ? "altKey" : "key", alt ? .systemGray4 : .systemBackground)
-        b.layer.cornerRadius = 6
+        b.backgroundColor = look.theme.shell?.editingFill.map { UIColor(argb: $0) }
+            ?? look.color(alt ? "altKey" : "key", alt ? .systemGray4 : .systemBackground)
+        // the others are signs of direction and words, not a theme's to replace
+        if key == "backspace", look.theme.replaces(key) {
+            let tint = alt ? look.quiet : look.text
+            b.setTitle(nil, for: .normal)
+            b.setImage(look.theme.icon(key, tint: tint), for: .normal)
+            b.tintColor = tint
+        }
+        buttons.append(b)
         b.accessibilityIdentifier = "edit-\(key)"
         b.accessibilityLabel = Self.said[key] ?? Self.labels[key]
         if ["left", "right", "backspace"].contains(key) {

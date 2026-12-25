@@ -688,3 +688,9 @@
 - **操作**：给别的键的上滑、角标留着默认的 `;`、`*`。切到二笔，看底部两行，打 `s`，点 `;`；切到仓颉打 `a`，点 `*`。
 - **预期**：二笔有 `;` 键，仓颉有 `*` 键（以前角上滑得出就藏起来）；点了接着打编码，框里没有字。
 - **JVM**：`TablesKeysUatTest.aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes`；设备上不跑。
+
+### TBL-460 [P1] [共用] 码表在一键多字母的键盘上：和 26 键分开学，新词两边都打得出，顶错退格不学
+- **前提**：码表用 18 键、14 键、九键或自己分组的键盘；词频和前文照常。
+- **操作**：14 键上打一串键，选靠后的一个，两次；再打同样的键；换 26 键打它的编码；换 18 键打。逐字打一个表里没有的词，换 26 键按组词规则打它。打满四码不选，接着打下一个字的键，顶上去的是错的，退格删掉。
+- **预期**：14 键上它排第一，26 键和 18 键的顺序不变；九键和自己做的同样分组（abc def …）学的是同一份。逐字打过的词两种键盘都打得出。顶错马上删掉的不算用过，下次不往前排。
+- **JVM**：Rust `what_is_picked_is_learned_under_the_keys_and_goes_first_there_alone`、`what_is_learned_on_one_keyboard_is_of_its_groups_alone`、`the_nine_keys_and_the_same_groups_of_a_layouts_own_read_one_record`、`a_word_typed_a_character_at_a_time_on_the_keys_is_typed_on_every_keyboard`、`a_word_the_table_has_typed_so_is_used_under_the_keys_against_what_they_list_first`、`a_wrong_word_a_next_key_topped_in_deleted_at_once_is_not_learned`；还没有选这种键盘的设置，设备上不跑。

@@ -1,5 +1,5 @@
 import {
-  ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
+  ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
   PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, removed, storedAs, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
@@ -287,15 +287,15 @@ export default function settingsTest() {
 
     it('通用输入 goes to the engine by the schema\'s keys, each default as docs/settings.md says', 0, () => {
       const defaults = [PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
-        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
+        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, FUZZY_EVEN].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
       expect(defaults).assertEqual('Prediction=True SpacePicksPrediction=False Emoji=True Symbols=False BuiltInPhrases=True ModelLevel=Auto ' +
         'CandidateReading=Off Fuzzy/NG_GN=True LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False ' +
-        'StrokeMode=Head ToneMode=PerChar AuxCode=Off AuxCodeMode=Head');
+        'StrokeMode=Head ToneMode=PerChar AuxCode=Off AuxCodeMode=Head FuzzyEven=False');
       const set: Map<string, preferences.ValueType> = new Map([[storedAs(TYPOS), 'False'], [storedAs(MODEL_LEVEL), 'Low'],
         [storedAs(STROKE_SINGLES), '0'], [storedAs(PREDICTION), 'True'], [FUZZY, '["L_N"]'], [storedAs(AUX_CODE), 'Ziranma'], [storedAs(TONE_MODE), 'Any'],
-        [storedAs(AUX_MODE), 'Tail']]);
+        [storedAs(AUX_MODE), 'Tail'], [storedAs(FUZZY_EVEN), 'True']]);
       expect(JSON.stringify(settingsOf(set).engineOptions()))
-        .assertEqual('[["Fuzzy/L_N","True"],["ModelLevel","Low"],["Fuzzy/NG_GN","False"],["StrokeSingles","0"],["ToneMode","Any"],["AuxCode","Ziranma"]]');
+        .assertEqual('[["Fuzzy/L_N","True"],["ModelLevel","Low"],["Fuzzy/NG_GN","False"],["StrokeSingles","0"],["ToneMode","Any"],["AuxCode","Ziranma"],["FuzzyEven","True"]]');
     });
 
     it('the_theme_follows_the_system_or_is_the_one_chosen', 0, () => {
@@ -935,8 +935,15 @@ export default function settingsTest() {
       expect(clearAsk(s, true, 5, 0.5, false, false).length).assertEqual(0);
       expect(clearAsk(s, false, 5, 0.5, false, false).length).assertEqual(2);
       expect(clearMessage(true).startsWith('回到刚装好')).assertTrue();
-      expect(clearMessage(true).includes('手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想\n\n留下：\n· 自定义短语')).assertTrue();
+      expect(clearMessage(true).includes('手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想、英文里不再自动改的词\n\n留下：\n· 自定义短语')).assertTrue();
       expect(clearMessage(false).includes('留下：\n· 手动加的词')).assertTrue();
+      // @Uat("WD-25")
+      for (const s of [clearMessage(true), clearMessage(false)]) {
+        expect(s.includes('表情和符号面板的「最近」')).assertTrue();
+        expect(s.includes('快速输入')).assertTrue();
+        expect(s.includes('自动备份一并删掉')).assertTrue();
+        expect(s.includes('不能再「退回恢复前」')).assertTrue();
+      }
     });
 
     it('a_clear_lands_in_one_change_with_the_export_it_gives_up_and_the_queue_it_drops_or_not_at_all', 0, async () => {

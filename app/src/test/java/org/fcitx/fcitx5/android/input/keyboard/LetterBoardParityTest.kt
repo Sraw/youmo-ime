@@ -100,6 +100,9 @@ class LetterBoardParityTest {
             },
         )
         private val marks = if (english) emptyMap() else mapOf("," to "，", "?" to "？")
+        // drawn with the first of its long press
+        private val drawn = if ('~' in board) listOf("～", "@", "……") else emptyList()
+        private val ones = T9Keyboard.ones(drawn.joinToString(""), drawn, marks)
         private var runUpper = false
 
         fun press(press: String): String {
@@ -124,9 +127,9 @@ class LetterBoardParityTest {
         private fun resolve(action: KeyAction.HostKeyAction, source: Source, time: Long, rest: String): KeyAction {
             val composing = 'c' in rest
             return when {
-                english -> T9Keyboard.resolveEnglish(action, source, tap, time, composing, 's' in rest, 'u' in rest, runUpper, marks = marks)
-                board.startsWith("Shuangpin") -> T9Keyboard.resolveShuangpin(action, source, tap, time, composing, board.endsWith(";"), marks)
-                else -> T9Keyboard.coded(T9Keyboard.resolve(action, source, tap, time, composing, marks = marks), composing, NineKeyLetters.STANDARD)
+                english -> T9Keyboard.resolveEnglish(action, source, tap, time, composing, 's' in rest, 'u' in rest, runUpper, ones = ones)
+                board.startsWith("Shuangpin") -> T9Keyboard.resolveShuangpin(action, source, tap, time, composing, board.endsWith(";"), ones)
+                else -> T9Keyboard.coded(T9Keyboard.resolve(action, source, tap, time, composing, ones = ones), composing, NineKeyLetters.STANDARD)
             }
         }
     }

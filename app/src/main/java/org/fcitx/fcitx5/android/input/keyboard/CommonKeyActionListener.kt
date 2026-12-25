@@ -410,6 +410,7 @@ class CommonKeyActionListener :
                 is EndSwipeSelectAction -> if (!backHeld) endSwipeSelect(lifted = true)
                 else -> endSwipeSelect()
             }
+            if ((action as? CommitAction)?.marks == null) service.markOffers.end()
             if (secondSpace(action)) return@KeyActionListener
             when (action) {
                 // through the engine a digit would pick a candidate, _ be ——
@@ -429,7 +430,7 @@ class CommonKeyActionListener :
                 is SymAction -> sym(if (source == KeyActionListener.Source.Popup) action.copy(states = KeyStates(action.states.states + KeyState.Picked)) else action)
                 // a hold stops once what is typed now is deleted (BackspaceHold)
                 is BackspaceDownAction -> service.postFcitxJob { action.hold.press(composingCached) }
-                is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true)
+                is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true, marks = action.marks)
                 // Chrome takes a committed "\n" for Return, which sends a web chat; a field of one line gets Return's own
                 is NewlineAction -> if (service.newlineCommits()) {
                     service.newLineOverEngine()

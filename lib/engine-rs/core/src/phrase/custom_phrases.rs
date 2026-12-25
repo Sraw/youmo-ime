@@ -201,6 +201,11 @@ impl CustomPhrases {
         on.range(prefix.to_string()..).next().is_some_and(|k| k.starts_with(prefix))
     }
 
+    /// Whether some phrase's key [starts] as the keys typed may read, on keys of several letters.
+    pub fn leads_so(&self, starts: impl Fn(&str) -> bool) -> bool {
+        self.phrases.iter().any(|(k, l)| l.iter().any(Phrase::enabled) && starts(k))
+    }
+
     /// `lookup`: each offered phrase's place and text.
     pub fn lookup(&self, key: &str, now: &Now) -> Vec<(i32, String)> {
         self.offered_one(key, now).into_iter().map(|o| (o.index, o.text)).collect()

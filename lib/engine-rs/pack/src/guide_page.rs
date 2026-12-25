@@ -19,6 +19,12 @@ pub fn restates(result: &ImportResult, status: &Status) -> bool {
         && replaced.as_ref().is_none_or(|r| r.engine == manifest.engine && r.version <= manifest.version)
 }
 
+/// The two of them where a screen knows versions alone, as iPhone and HarmonyOS do (one text pack at a time): [ready] the
+/// text pack in use, None where none types; [imported], over [replaced], the last import's.
+pub fn by_versions(ready: Option<i32>, imported: Option<i32>, replaced: Option<i32>) -> (bool, bool) {
+    (ready.is_none(), imported.is_some() && ready == imported && replaced <= imported)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -55,5 +61,16 @@ mod tests {
         assert!(!restates(&imported(voice.clone(), None), &Status::Ready(voice)));
         assert!(!restates(&ImportResult::AlreadyThere(now.clone()), &ready));
         assert!(!restates(&ImportResult::Refused(Refusal::Unreadable("x".into())), &ready));
+    }
+
+    #[test]
+    fn versions_alone_say_the_same() {
+        assert_eq!(by_versions(None, None, None), (true, false));
+        assert_eq!(by_versions(None, Some(2), None), (true, false));
+        assert_eq!(by_versions(Some(2), None, None), (false, false));
+        assert_eq!(by_versions(Some(2), Some(2), None), (false, true));
+        assert_eq!(by_versions(Some(2), Some(2), Some(1)), (false, true));
+        assert_eq!(by_versions(Some(2), Some(2), Some(3)), (false, false));
+        assert_eq!(by_versions(Some(3), Some(2), None), (false, false));
     }
 }

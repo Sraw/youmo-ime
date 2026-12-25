@@ -262,9 +262,10 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     private func paintTabs() {
         for (i, v) in tabs.arrangedSubviews.enumerated() {
             // a block behind it: an accent on the icon alone is hard to see in some themes
-            v.backgroundColor = i == tab ? look.accent : .clear
+            let own = look.theme.ownTabs
+            v.backgroundColor = own.map { (i == tab ? $0.shownSide : $0.side).map { UIColor(argb: $0) } ?? .clear } ?? (i == tab ? look.accent : .clear)
             v.layer.cornerRadius = 8
-            v.tintColor = i == tab ? look.color("accentKeyText", .white) : look.quiet
+            v.tintColor = own.map { UIColor(argb: i == tab ? $0.shownText : $0.text) } ?? (i == tab ? look.color("accentKeyText", .white) : look.quiet)
             v.accessibilityTraits = i == tab ? [.button, .selected] : .button
         }
     }

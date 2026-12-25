@@ -151,7 +151,7 @@ fn nine_typing_as_kotlin() {
                 clock += op[3].parse::<i64>().unwrap();
                 let l = letter(taps.press(key(), &letters(), clock));
                 if taps.marks.is_empty() {
-                    taps.marks = vec![(op[1].into(), op[2].into())];
+                    taps.marks = vec![op[2].into()];
                 }
                 taps.typed += l.as_deref().unwrap_or(op[1]);
                 answer = or_null(l);
@@ -167,7 +167,7 @@ fn nine_typing_as_kotlin() {
             "typed" => answer = shift.typed().to_string(),
             _ => shift.reset(),
         }
-        let marks: Vec<&str> = taps.marks.iter().map(|(_, m)| m.as_str()).collect();
+        let marks: Vec<&str> = taps.marks.iter().map(String::as_str).collect();
         said![answer, taps.typed, marks.join(", "), constant(shift.caps()), shift.upper()]
     });
 }

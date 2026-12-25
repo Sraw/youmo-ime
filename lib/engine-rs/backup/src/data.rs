@@ -380,7 +380,7 @@ pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_settings::schema::{IOS, OHOS, Store, schema};
+    use youmo_settings::schema::{IOS, LONG_TEXT_MAX, OHOS, Store, schema};
 
     fn take(json: &str, platform: &str) -> Result<(String, Vec<(SkipReason, String)>), SkipReason> {
         let theme = |_: &str, t: &str| (t != "gone").then(|| t.to_owned());
@@ -430,7 +430,7 @@ mod tests {
                 }
                 Kind::Float { min, max } => bad.extend([(min - 1.0).to_string(), (max + 1.0).to_string()]),
                 Kind::Text(TextRule::Free) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(4097))]),
-                Kind::Text(TextRule::Long) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(16385))]),
+                Kind::Text(TextRule::Long) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(LONG_TEXT_MAX + 1))]),
                 Kind::Text(_) | Kind::Choice(_) => bad.extend(["1".into(), "\"No Such\"".into()]),
             }
             for b in bad {

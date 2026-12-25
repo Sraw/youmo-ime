@@ -390,7 +390,7 @@ class RareCharsPageUatTest : RarePageUat() {
     }
 
     @Test
-    @Uat("WD-56")
+    @Uat("WD-56", "WD-125")
     fun aUserWordWithACharacterHeldIsMarkedAndLetThrough() {
         RareCharsManager.update(listOf(Change.On(true), Change.One(0x9F98, true)), TestCharLevels.levels)
         api.userWords += UserWord("龘龘", "da da", UserWord.Kind.ADDED)

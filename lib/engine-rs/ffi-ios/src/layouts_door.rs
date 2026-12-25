@@ -822,6 +822,7 @@ mod tests {
             time: 0,
             composing: true,
             marks: HashMap::new(),
+            nine_one: Vec::new(),
             upper: false,
             spells: false,
         };

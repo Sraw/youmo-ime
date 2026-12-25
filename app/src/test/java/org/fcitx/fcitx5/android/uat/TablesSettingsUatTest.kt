@@ -56,7 +56,7 @@ class TablesSettingsUatTest {
 
     // 鲸园 joins 五笔's qglf, 昏天黑地's alone; 二笔's og alone commits 工 before 八国联军's oglj is typed whole
     @Test
-    @Uat("TBL-12")
+    @Uat("TBL-12", "WD-125")
     fun aWordATableCannotTypeSaysWhichWordCommitsFirst() {
         val wubi = InputMethodEntry(InputMethodCatalog.WUBI, "五笔", "", "五", "zh_CN")
         val erbi = InputMethodEntry(InputMethodCatalog.ERBI, "二笔", "", "二", "zh_CN")

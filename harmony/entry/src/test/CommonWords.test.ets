@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { commonEdited, commonEntry, commonExportName, commonImportSaid, CommonItem, commonKeys, commonProblem, SkippedItem } from '../main/ets/common/CommonWords';
+import { commonEdited, commonEntry, commonExportName, commonImported, commonImportSaid, CommonItem, commonKeys, commonProblem, SkippedItem } from '../main/ets/common/CommonWords';
 
 function item(text: string, replacement: string): CommonItem {
   return { text: text, pinyin: 'mi\'zi', replacements: [replacement, '糸'], keys: ['mizi', 'mz'], fullOnly: true };
@@ -38,6 +38,7 @@ export default function commonWordsTest() {
       expect(said[9]).assertEqual('…');
       expect(commonImportSaid({ list: [], added: 0, updated: 0, skipped: [], full: ['满'], passed: 1 }))
         .assertEqual('新增 0 个，更新 0 个，跳过 1 行\n「满」：常用词已满 2000 个');
+      expect(commonImported({ list: [], added: 1, updated: 2, skipped: [], full: [], passed: 0 })).assertEqual('新增 1 个，更新 2 个');
       expect(commonProblem('NO_PINYIN')).assertEqual('拼音和词对不上：每个字一个音节');
       expect(commonExportName(new Date(2026, 0, 2))).assertEqual('youmo-common-words-2026-01-02.txt');
     });

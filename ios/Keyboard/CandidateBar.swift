@@ -1,7 +1,7 @@
 import UIKit
 
-/// The pinyin typed above, this page's candidates below with ‹ › to page and ⌄ for them all, in the theme's colours over its ground; the
-/// first in the accent's unless predicting.
+/// The pinyin typed above, this page's candidates below with ‹ › to page and ⌄ for them all, as the theme draws them over its
+/// ground.
 final class CandidateBar: UIView {
     var picked: ((_ index: Int, _ text: String) -> Void)?
     var paged: ((Bool) -> Void)?
@@ -11,7 +11,7 @@ final class CandidateBar: UIView {
     var expand: (() -> Void)?
     /// 联想's × .
     var dropPredictions: (() -> Void)?
-    private let dropKey = UIButton(type: .system)
+    private let dropKey = ToolButton(type: .system)
     /// 形: an aux code after the pinyin, or none again.
     var auxCode: (() -> Void)?
     private let auxKey = UIButton(type: .system)
@@ -48,7 +48,7 @@ final class CandidateBar: UIView {
         v.translatesAutoresizingMaskIntoConstraints = false
         addSubview(v)
         NSLayoutConstraint.activate([
-            v.leadingAnchor.constraint(equalTo: leadingAnchor),
+            v.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: -4),
             v.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             v.topAnchor.constraint(equalTo: topAnchor),
             v.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -57,6 +57,17 @@ final class CandidateBar: UIView {
     /// What it shows changed: typed, candidates, a notice, a status.
     var changed: (() -> Void)?
     private weak var covering: UIView?
+    private var sides: (leading: NSLayoutConstraint, trailing: NSLayoutConstraint)?
+    /// The room left on each side, where the keys are one-handed: what it shows is over them.
+    var beside: (left: CGFloat, right: CGFloat) = (0, 0) {
+        didSet {
+            guard beside != oldValue else { return }
+            sides?.leading.constant = 4 + beside.left
+            sides?.trailing.constant = -4 - beside.right
+            setNeedsLayout()
+            levelMoved?()
+        }
+    }
     private let content = UIStackView()
     /// A panel's buttons in the candidates' place, the notices above them still said.
     var header: UIView? {
@@ -86,7 +97,7 @@ final class CandidateBar: UIView {
         headerSides?.1.constant = -4 - room(false)
     }
     private let line = UIStackView()
-    private let expandKey = UIButton(type: .system)
+    private let expandKey = ToolButton(type: .system)
     var status: String? {
         didSet {
             if isEmpty { showStatus() }
@@ -169,7 +180,7 @@ final class CandidateBar: UIView {
             levelMoved?()
         }
     }
-    /// [level] is another.
+    /// [level], or the room [beside] it, is another.
     var levelMoved: (() -> Void)?
     /// [level]'s height as the keyboard is placed, known before the bar is laid out; 0 until then.
     var rowHeight: CGFloat = 0 {
@@ -190,10 +201,48 @@ final class CandidateBar: UIView {
         expandKey.contentEdgeInsets.top = codeHeight
         switchKey.contentEdgeInsets.top = rowFilled ? 0 : codeHeight
     }
-    /// The first candidate's block, the theme's or 首选词加底色's.
-    var block: FirstBlock? {
-        didSet { if block != oldValue { show(shown) } }
+    /// What the theme writes besides its colours, 首选词加底色's block with it.
+    var theme = ThemeLooks() {
+        didSet {
+            guard theme != oldValue else { return }
+            colorCode()
+            fitIcons()
+            tintIcons()
+            iconsChanged()
+            show(shown)
+        }
     }
+
+    // the label's own is that of the first letter it shows
+    private var codeColor: UIColor { theme.shell?.preedit.map { UIColor(argb: $0) } ?? color("candidateComment") ?? .secondaryLabel }
+
+    private func colorCode() {
+        preedit.textColor = codeColor
+        syllables.color = theme.shell?.preedit.map { UIColor(argb: $0) } ?? color("candidateText") ?? .label
+    }
+
+    /// A candidate as the theme has it, in the bar or ⌄'s page.
+    func wordLook(first: Bool = false, label: String = "") -> CandidateFace.Look {
+        var l = CandidateFace.Look(size: CGFloat(style.textSp), color: color("candidateText") ?? .label,
+                                   readingColor: color("candidateComment") ?? .secondaryLabel, reading: style.reading)
+        guard let bar = theme.bar else { return l }
+        let word = first ? bar.first : bar.plain
+        (l.color, l.readingColor, l.labelColor) = (UIColor(argb: word.color), UIColor(argb: word.commentColor), UIColor(argb: word.labelColor))
+        if let named = word.font.flatMap({ theme.files?.font($0, size: Double(l.size)) }) {
+            l.font = named as UIFont
+        } else if word.weight != 400 {
+            l.font = ScenePainter.font(weight: word.weight, size: Double(l.size)) as UIFont
+        }
+        (l.fill, l.radius, l.inset) = (word.fill.map { UIColor(argb: $0) }, word.radius, word.inset)
+        l.pressed = theme.shell?.candidatePressed.map { UIColor(argb: $0) }
+        l.label = label
+        // bar_layout's padding_dp
+        let own = min((0.45 * l.size).rounded(), 10)
+        if spaced || l.fill != nil { l.padding = bar.padding.map { $0.map { CGFloat($0) } } ?? [own, own] }
+        return l
+    }
+
+    private var spaced: Bool { theme.shell?.spaced == true }
     /// What the pet takes of the words' row at its start or end (pt); nil for nothing. ⌄ stays where it is.
     var petRoom: (start: Bool, width: CGFloat)? {
         didSet {
@@ -237,11 +286,21 @@ final class CandidateBar: UIView {
                             row: Double(row ?? rowHeight)))
     }
     private func tintIcons() {
-        for b in [dropKey, expandKey] { b.tintColor = iconSizes.icon.map { UIColor(argb: $0) } ?? color("candidateText") ?? tintColor }
+        for b in [dropKey, expandKey] {
+            b.tintColor = iconTint
+            b.ground = ToolButton.Ground(theme.shell, lit: false, most: lineHeight)
+        }
+    }
+
+    private var iconTint: UIColor { iconSizes.icon.map { UIColor(argb: $0) } ?? color("candidateText") ?? tintColor }
+
+    /// [name]'s icon as the theme draws it.
+    private func icon(_ name: String, side: CGFloat) -> UIImage? {
+        theme.icon(name, side: side, tint: iconTint)
     }
 
     private func fitIcons() {
-        dropKey.setImage(PanelIcon.named("predictions-close", side: iconSide("predictions-close", cell: Self.sideKey)), for: .normal)
+        dropKey.setImage(icon("predictions-close", side: iconSide("predictions-close", cell: Self.sideKey)), for: .normal)
         auxChip.font = .systemFont(ofSize: iconSide("", cell: Self.sideKey, side: 15))
         showExpandKey()
     }
@@ -375,6 +434,9 @@ final class CandidateBar: UIView {
         for v in [all, list, notices] { v.translatesAutoresizingMaskIntoConstraints = false }
         addSubview(all)
         addSubview(notices)
+        let sides = (leading: all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+                     trailing: all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4))
+        self.sides = sides
         NSLayoutConstraint.activate([
             tonesSaid.leadingAnchor.constraint(equalTo: line.leadingAnchor),
             tonesSaid.topAnchor.constraint(equalTo: line.topAnchor),
@@ -383,8 +445,7 @@ final class CandidateBar: UIView {
             notices.leadingAnchor.constraint(equalTo: preedit.leadingAnchor, constant: 6),
             notices.trailingAnchor.constraint(lessThanOrEqualTo: codeLine.trailingAnchor),
             notices.centerYAnchor.constraint(equalTo: preedit.centerYAnchor),
-            all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            sides.leading, sides.trailing,
             all.topAnchor.constraint(equalTo: topAnchor),
             all.bottomAnchor.constraint(equalTo: bottomAnchor),
             preeditHeight,
@@ -408,8 +469,7 @@ final class CandidateBar: UIView {
         self.ground = ground
         layer.insertSublayer(ground, at: 0)
         setNeedsLayout()
-        preedit.textColor = color("candidateComment") ?? .secondaryLabel
-        syllables.color = color("candidateText") ?? .label
+        colorCode()
         syllables.pressed = color("keyPressHighlight") ?? .systemGray4
         switchKey.tintColor = color("candidateText") ?? tintColor
         for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
@@ -421,7 +481,7 @@ final class CandidateBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let now = bounds.width - 4 - (switchKey.isHidden ? 0 : 40)
+        let now = bounds.width - beside.left - beside.right - 4 - (switchKey.isHidden ? 0 : 40)
         if now != room, let endSlotIn {
             room = now
             endSlot = endSlotIn(now)
@@ -461,7 +521,7 @@ final class CandidateBar: UIView {
             let b = RowButton(type: .system, primaryAction: UIAction { _ in t.act() })
             b.setTitle(t.title, for: .normal)
             b.titleLabel?.font = .systemFont(ofSize: 14)
-            b.setTitleColor(color("accentKey") ?? .tintColor, for: .normal)
+            b.setTitleColor(color("barAction") ?? .tintColor, for: .normal)
             b.accessibilityIdentifier = t.id
             if let said = t.said { b.accessibilityLabel = said }
             b.heightAnchor.constraint(equalToConstant: 19).isActive = true
@@ -485,12 +545,23 @@ final class CandidateBar: UIView {
 
     // plain, it would take the look of the first letter shown before it: a listed syllable's
     private func showStatus() {
-        preedit.attributedText = status.map { NSAttributedString(string: $0) }
+        preedit.attributedText = status.map { NSAttributedString(string: $0, attributes: [.foregroundColor: codeColor]) }
     }
 
-    // the row's text, the syllable listed marked
+    // the row's text: the pieces read other than as typed paler, its cursor the theme's, the syllable listed marked
     private func marked(_ s: Typing.Shown) -> NSAttributedString {
-        let text = NSMutableAttributedString(string: s.aux + s.code)
+        let own = codeColor
+        let text = NSMutableAttributedString(string: s.aux + s.code, attributes: [.foregroundColor: own])
+        let comment = theme.bar.map { UIColor(argb: $0.plain.commentColor) } ?? own
+        for place in s.corrected {
+            let at = drawn(place, in: s)
+            guard at.upperBound <= text.length else { continue }
+            // the code is in the comments' colour already where the theme gives it none
+            text.addAttribute(.foregroundColor, value: comment == own ? own.withAlphaComponent(own.cgColor.alpha * Self.paler) : comment, range: NSRange(at))
+        }
+        if s.cursor >= 0, let cursor = theme.shell?.cursor {
+            text.addAttribute(.foregroundColor, value: UIColor(argb: cursor), range: NSRange(location: s.aux.utf16.count + s.cursor, length: 1))
+        }
         guard s.codeSyllables.indices.contains(s.syllableListed) else { return text }
         let at = drawn(s.codeSyllables[s.syllableListed], in: s)
         guard at.upperBound <= text.length else { return text }
@@ -498,6 +569,8 @@ final class CandidateBar: UIView {
                             .backgroundColor: color("genericActiveBackground") ?? .tintColor], range: NSRange(at))
         return text
     }
+
+    private static let paler: CGFloat = 0.6
 
     // a syllable's places in the row, past the aux text and the cursor drawn
     private func drawn(_ place: ClosedRange<Int>, in s: Typing.Shown) -> Range<Int> {
@@ -665,6 +738,7 @@ final class CandidateBar: UIView {
         magnify()
         preedit.read = { [weak self] in self.flatMap { $0.syllablesRead($0.shown) } }
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        list.spacing = spaced ? CGFloat(theme.bar?.gap ?? 0) : 14
         // 候选栏最多显示几个词: each candidate, with its hint, at least the bar's width over it less the gap after it,
         // as Auto Layout keeps it while the page keys and × come and go or the screen turns
         let most = CGFloat(barMost(stored: style.barCount))
@@ -675,11 +749,10 @@ final class CandidateBar: UIView {
         }
         for (i, c) in s.candidates.enumerated() {
             let first = i == 0 && !s.predicting
-            let look = CandidateFace.Look(
-                size: CGFloat(style.textSp),
-                color: (first ? color("accentKey") : color("candidateText")) ?? (first ? .systemBlue : .label),
-                readingColor: color("candidateComment") ?? .secondaryLabel, reading: style.reading,
-                block: first ? block : nil)
+            let labels = theme.bar?.labels ?? []
+            var look = wordLook(first: first, label: labels.indices.contains(i) ? labels[i] : "")
+            let hinted = i < s.hints.count && !s.hints[i].isEmpty, past = look.padding[1]
+            if spaced, hinted { look.padding[1] = 0 }
             let b = CandidateFace(c, readings: i < s.readings.count ? s.readings[i] : [], look: look)
             b.accessibilityIdentifier = "cand-\(i)"
             b.addAction(UIAction { [weak self] _ in self?.picked?(i, c) }, for: .touchUpInside)
@@ -690,16 +763,20 @@ final class CandidateBar: UIView {
                 return true
             }]
             list.addArrangedSubview(b)
-            if i < s.hints.count, !s.hints[i].isEmpty {
+            if hinted {
                 let hint = UILabel()
                 hint.text = s.hints[i]
                 hint.font = .systemFont(ofSize: 13)
-                hint.textColor = color("candidateComment") ?? .secondaryLabel
+                hint.textColor = look.readingColor
                 hint.accessibilityIdentifier = "hint-\(i)"
                 // the candidate widens, the hint stays beside it
                 hint.setContentHuggingPriority(.required, for: .horizontal)
                 list.addArrangedSubview(hint)
                 list.setCustomSpacing(4, after: b)
+                if spaced {
+                    b.reach = 4 + hint.intrinsicContentSize.width + past
+                    list.setCustomSpacing(list.spacing + past, after: hint)
+                }
                 share(b.leadingAnchor, hint.trailingAnchor)
             } else {
                 share(b.leadingAnchor, b.trailingAnchor)
@@ -743,8 +820,9 @@ final class CandidateBar: UIView {
         auxChip.textColor = shown.auxCodeOn ? color("accentKeyText") ?? .white : color("altKeyText") ?? .label
         auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
         expandKey.isHidden = shown.candidates.isEmpty
-        // its place kept with one page, so × and it do not move
-        expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded ? 1 : 0
+        // its place kept with one page, so × and it do not move; the marks 1 offers are one page, maybe wider than the bar
+        let marksPast = shown.predicting && !KeyboardViewController.barMarks.words.isEmpty && firstOutOfView < shown.candidates.count
+        expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded || marksPast ? 1 : 0
     }
 
     /// Again as 筛选方式 changes, nothing else on the bar changed.
@@ -755,7 +833,7 @@ final class CandidateBar: UIView {
     private func showExpandKey() {
         let icon = expanded ? "candidates-collapse" : "candidates-expand"
         let side = iconSide(icon, cell: endSlot)
-        expandKey.setImage(PanelIcon.named(icon, side: side), for: .normal)
+        expandKey.setImage(self.icon(icon, side: side), for: .normal)
         expandKey.accessibilityLabel = expanded ? "隐藏候选词列表" : "展开候选词列表"
     }
 

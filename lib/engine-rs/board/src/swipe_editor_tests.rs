@@ -429,7 +429,7 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
     let mut p = page(fresh());
     let long = SwipeSlot::Text { text: "长".repeat(crate::shortcut::MAX_TEXT), variables: false, label: None };
     let ways = || Way::ALL.into_iter().map(|w| (w, long.clone())).collect::<Vec<_>>();
-    let keys: Vec<String> = ('a'..='z').map(|c| format!("full/{c}")).collect();
+    let keys: Vec<String> = ["full", "luan17", "own"].iter().flat_map(|b| ('a'..='z').map(move |c| format!("{b}/{c}"))).collect();
     let mut saved = 0;
     for key in &keys {
         let before = p.stored().clone();
@@ -451,7 +451,7 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
     assert!(p.undo() && !p.too_long(), "an undo is an action too");
 }
 
-// key_lists' room is its own: 26 letters' long presses alone fill it, no swipe set
+// key_lists' room is its own: long presses alone fill it, no swipe set
 // @Uat("ST-493")
 #[test]
 fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
@@ -464,7 +464,7 @@ fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
         }
         p.save_key(key, Vec::new(), Some(LongPress { id: KeyId::of(key), start: &start, editor: &e, default: None }))
     };
-    let keys: Vec<String> = ('a'..='z').flat_map(|c| [format!("full/{c}"), format!("t9/{c}")]).collect();
+    let keys: Vec<String> = (0..12).flat_map(|b| ('a'..='z').map(move |c| format!("own{b}/{c}"))).collect();
     let refused = keys.iter().position(|k| {
         let before = p.stored().clone();
         let saved = save(&mut p, k, crate::key_lists::MAX_ITEMS);

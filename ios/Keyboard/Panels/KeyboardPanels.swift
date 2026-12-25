@@ -9,6 +9,9 @@ final class KeyboardPanels {
         /// Text typed as it is.
         let type: (String) -> Void
         let reply: (Typing.Shown?) -> Void
+        /// 1's mark on the bar picked; false where the bar's are the engine's.
+        let mark: (Int) -> Bool
+        let endMarks: () -> Bool
         /// The candidates shown are still for where the cursor is; else they are dropped.
         let stays: () -> Bool
         let learning: () -> Bool
@@ -64,7 +67,7 @@ final class KeyboardPanels {
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
-    private var look: PanelLook { PanelLook(colors: keys.colors) }
+    private var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
 
     init(_ bar: CandidateBar, _ keys: SceneView, turn: ProxyTurn, host: Host) {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
@@ -72,7 +75,7 @@ final class KeyboardPanels {
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
-        bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
+        bar.dropPredictions = { turn.run { if !host.endMarks() { host.reply(Typing.shared.dropPredictions()) } } }
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
         bar.syllableTapped = { at in turn.run { host.reply(Typing.shared.tapCode(at)) } }
         bar.codeStepped = { [weak keys] in keys?.touches.feedback.buzz(longPress: false) }
@@ -102,11 +105,15 @@ final class KeyboardPanels {
         emoji.keeps = host.learning
         keys.keepsRecent = host.learning
         emoji.open = { board in keys.board = board }
-        expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
+        expanded.fetch = { from, count in
+            let marks = KeyboardViewController.barMarks.words
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: []) } }
+            return Typing.shared.candidates(from: from, count: count)
+        }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
         expanded.moved = { keys.statesChanged() }
         expanded.picked = { i, text in
-            turn.run { if host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
+            turn.run { if !host.mark(i), host.stays() { host.reply(Typing.shared.pickAt(i, text, learning: host.learning())) } }
         }
         keys.panels = self
         update()
@@ -215,6 +222,8 @@ final class KeyboardPanels {
         update()
     }
 
+    var offersSum: Bool { !offers.isEmpty }
+
     /// The field of [proxy] told of a change.
     func fieldMoved(in proxy: UITextDocumentProxy) {
         offers.moved(before: proxy.documentContextBeforeInput)
@@ -320,7 +329,7 @@ final class KeyboardPanels {
 
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
-        let look = PanelLook(colors: colors)
+        let look = PanelLook(colors: colors, theme: bar.theme)
         expanded.looks(like: bar)
         if expanded.open { return expanded.place(frame, look, landscape: landscape) }
         return emoji.board == nil ? nil : emoji.place(frame, look)
@@ -633,7 +642,7 @@ final class KeyboardPanels {
     // MARK: ⋯
 
     private func showMore() {
-        let panel = MorePanel(toolbar.panel.map(cell), look: look, held: { [weak self] in self?.showBarMenu($0) },
+        let panel = MorePanel(toolbar.panel.map(cell), look: look, saved: Typing.shared.learningSaved, held: { [weak self] in self?.showBarMenu($0) },
                               closed: { [weak self] in self?.closeMore() })
         let over = moreOver
         closeMore()
@@ -789,7 +798,8 @@ final class KeyboardPanels {
 
     private func hold(_ index: Int, _ text: String, paged: Bool) {
         turn.run { [weak self] in
-            guard let self else { return }
+            // 1's marks: nothing of the engine's to forget or pin
+            guard let self, KeyboardViewController.barMarks.words.isEmpty else { return }
             // another's: the engine keeps the last one's alone
             self.closeMenu()
             guard self.host.stays() else { return }

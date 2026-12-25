@@ -54,7 +54,9 @@ test('every snapshot is what the library builds of its ask (the JVM wrote them, 
 
 test("a board's default marks are the app's (the JVM recorded them), its own layout's too, a key's first as the punctuation shows it", () => {
   for (const f of readdirSync(join(data, 'default-marks')).filter((n) => n.endsWith('.json'))) {
-    assert.deepEqual(E.defaultMarks(basename(f, '.json'), null), JSON.parse(read(data, 'default-marks', f)), f);
+    const { nineOne, ...marks } = E.defaultMarks(basename(f, '.json'), null);
+    assert.deepEqual(marks, JSON.parse(read(data, 'default-marks', f)), f);
+    assert.deepEqual(nineOne, f === 'nine.json' ? [':', ';', '~', '^'] : undefined, f);
   }
   const own = E.readLayout(read(scene, 'commonMain', 'layouts', 'qwerty.xml'), null);
   assert.ok(own.ok, JSON.stringify(own.problems));
@@ -64,6 +66,7 @@ test("a board's default marks are the app's (the JVM recorded them), its own lay
   const nine = E.defaultMarks('nine', null);
   assert.deepEqual(nine.shortcuts['t9/1:up'], { symbol: '1' });
   assert.deepEqual(E.defaultMarks('nine', { '1': 'x', '2': 'x', ',': '，' }), nine);
+  assert.deepEqual(E.defaultMarks('nine', { ':': '：', ';': '；', '~': '～' }).nineOne, ['：', '；', '～', '^']);
 });
 
 test("a scene's keys, slots and size as a page reads them", () => {

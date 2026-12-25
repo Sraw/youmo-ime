@@ -14,7 +14,7 @@ final class KeyboardSizing {
     // the code row grown for editing: the keyboard as much taller
     private var codeGrown = false
     // the first candidate's block as last read: of this theme, turned or not, 首选词加底色 or not
-    private var blocked: (theme: ObjectIdentifier, scenes: [String], block: Bool)?
+    private var blocked: (theme: SceneTheme, scenes: [String], block: Bool)?
 
     /// [rows]: the bar over the keys, held to [view]'s edges here.
     init(view: UIView, rows: UIView, bar: CandidateBar, keys: SceneView) {
@@ -31,6 +31,7 @@ final class KeyboardSizing {
         NSLayoutConstraint.activate([leading, trailing, bottom, barHeight, height,
                                      rows.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.barTop)])
         bar.magnifierHost = view
+        keys.hands.moved = { [weak bar] left, right in bar?.beside = (left, right) }
         bar.codeGrown = { [weak self] on in
             self?.codeGrown = on
             self?.heights()
@@ -93,10 +94,14 @@ final class KeyboardSizing {
         guard let keys, let theme = keys.sceneTheme?.theme, let screen = view?.window?.screen.bounds.size else { return }
         let turned = screen.width > screen.height
         let scenes = windowScenes(landscape: turned, compact: keys.compact, keyStyle: keys.keyStyleJson)
-        let now = (ObjectIdentifier(theme), scenes, style.firstBlock)
-        if let blocked, blocked == now { return }
-        blocked = now
-        bar?.block = firstBlock(theme: theme, turned: turned, block: now.2)
+        let block = style.firstBlock
+        if let blocked, blocked.theme === theme, (blocked.scenes, blocked.block) == (scenes, block) { return }
+        blocked = (theme, scenes, block)
+        let looks = ThemeLooks(bar: sceneBarLook(theme: theme, scenes: scenes, block: block),
+                               shell: sceneShellLook(theme: theme, scenes: scenes),
+                               tabs: scenePickerLook(theme: theme, scenes: scenes, side: false), files: keys.painter.files)
+        bar?.theme = looks
+        keys.hands.theme = looks
         bar?.iconSizes = barIconSizes(theme: theme, scenes: scenes)
     }
 }

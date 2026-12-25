@@ -1,8 +1,11 @@
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
+import { withLayoutGestures } from '../../../main/ets/common/LayoutGestures';
 import { committed, RESTORE_DIR } from '../../../main/ets/common/RestoreFiles';
 import { BACKUP_IN, BACKUP_OUT, importTemp, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
+import { SeenFiles, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
+import { MemoryPrefs } from './MemoryPrefs';
 import { afterCase, harnessCase } from './Strict';
 
 const RESTORE = '3f0c1a52-7d1e-4b7c-9a53-0c8f6f1d2e4b';
@@ -60,6 +63,35 @@ export default function restoresHarnessTest() {
         return `${stage.split('.')[0]}:${committed(groupOf(dirs))}`;
       });
       expect(told.join(' ')).assertEqual('COMMITTED:true DONE:true ROLLBACK:true ROLLED_BACK:true LEFT:false journal:false');
+    }));
+
+    // the app not opened since 0.8.0: the keyboard asks at every field, and reads the layouts at the first alone
+    // @Uat("ST-600")
+    it('whatALayoutWroteIsReadOnceForTheKeyboard', 0, async () => harnessCase('RestoresHarness/whatALayoutWroteIsReadOnceForTheKeyboard', async () => {
+      const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext();
+      const home = `${context.filesDir}/layout-gestures`;
+      fileIo.mkdirSync(`${home}/layouts`, true);
+      afterCase(() => fileIo.rmdirSync(home));
+      const layout = `${home}/layouts/mine.xml`;
+      const file = fileIo.openSync(layout, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+      fileIo.writeSync(file.fd, '<keyboard xmlns="https://youmo-ime/layout/1" id="mine" name="Mine" family="letters" columns="10"><row>' +
+        '<key id="ha" label="哈" send="commit:哈" shortcut="mine/ha" long-press="commit:嘿"/></row></keyboard>');
+      fileIo.closeSync(file);
+      const data = new SystemData(context, home);
+      await data.find(false);
+      const store = new SettingsStore(new MemoryPrefs(), Writer.KEYBOARD, data, new SeenFiles(data));
+      const listsOver = (own: string): string => {
+        const read = store.read();
+        read.keyLists = own;
+        return withLayoutGestures(store, read).keyLists ?? '';
+      };
+      // lists no other case has, which the process may have moved for already
+      expect(listsOver('@2\nfull/q\tset\t*\t一').includes('嘿')).assertTrue();
+      fileIo.unlinkSync(layout);
+      expect(listsOver('@2\nfull/q\tset\t*\t一').includes('嘿')).assertTrue();
+      const again = listsOver('@2\nfull/q\tset\t*\t二');
+      expect(again.includes('嘿')).assertFalse();
+      expect(again.includes('full/q')).assertTrue();
     }));
   });
 }

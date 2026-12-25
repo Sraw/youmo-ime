@@ -10,13 +10,15 @@ import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import timber.log.Timber
 
-class CandidatesPagingSource(val fcitx: HostConnection, val total: Int, val offset: Int) :
+/** [marks]: the whole list where it is not the engine's ([org.fcitx.fcitx5.android.input.MarkOffers]). */
+class CandidatesPagingSource(val fcitx: HostConnection, val total: Int, val offset: Int, private val marks: List<CandidateWord> = emptyList()) :
     PagingSource<Int, CandidateWord>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, CandidateWord> {
         // use candidate index for key, null means load from beginning (with offset)
         val startIndex = params.key ?: offset
         val pageSize = params.loadSize
+        if (marks.isNotEmpty()) return LoadResult.Page(marks.drop(startIndex), null, null)
         Timber.d("getCandidates(offset=$startIndex, limit=$pageSize)")
         val candidates = fcitx.runOnReady {
             getCandidates(startIndex, pageSize)

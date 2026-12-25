@@ -71,7 +71,7 @@ class HorizontalCandidateComponent :
             override fun onBindViewHolder(holder: CandidateViewHolder, position: Int) {
                 super.onBindViewHolder(holder, position)
                 holder.itemView.setOnClickListener {
-                    fcitx.launchOnReady(holder.pick())
+                    if (!inputView.service.markOffers.pick(holder.idx)) fcitx.launchOnReady(holder.pick())
                 }
                 holder.itemView.setOnLongClickListener {
                     inputView.showCandidateActionMenu(holder.idx, holder.candidate.text, holder.ui.root)

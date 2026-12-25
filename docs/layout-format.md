@@ -93,7 +93,7 @@
 - `{group:qw}`：分组键上的一两个字母（按「中文键盘字母大小写」显示）。三个字母以上的组写文字，如 `label="HJK"`。
 - `{sp-keys:qw}`（0.8.1 起，只能写在 `label=` 里）：1–8 个字母，两行：第一行是这几个字母（`QW`），第二行是现在用的双拼方案在这几个键上的声母（zh、ch、sh）和韵母，换了方案跟着换，字多了自动缩小；不在打双拼时只有第一行。用了它的布局 `min-app` 是 0.8.1；更早的 App 认不得这个绑定，导入时说读不进来，不会说要更新。0.8.1 起先看 `min-app`：以后的 App 才有的写法，这时说的是要更新 App。
 - `{sp-hint:x}`：只要上面第二行里 x 一个键的那几个，不在打双拼时是空的；`label=`、`alt=` 里都能用。0.8.1 以前认得它，但什么都不显示。
-- `{punct:x}`：按标点转换显示的字符；`label=` 里最多四个，`alt=`、`a11y=` 里一个。
+- `{punct:x}`：按标点转换显示的字符；`label=` 里最多四个，`alt=`、`a11y=` 里一个。九键 1（`shortcut="t9/1"`、`send="1"`）的 `{punct:,.?!}` 0.8.1 起在布局有九键的标点列（`nine-side`，或 `list=` 是 `nine`、`nine-english` 的滑动列）时，写出和打出的是这个键长按列表的前几个（默认 `：；～`）；没有那一列、或者 `label=` 写成别的，还是打 `，。？！`。
 - `{ime-name}`、`{return}`、`{confirm}`、`{comma}`、`{period}`、`{table-extra}`、`{back}`（「返回」）；`{zhuyin-group:n}`、`{nine-letters:n}`。
 - 图标绑定（`icon=`、`badge=`）：`{shift-icon}`、`{return-icon}`、`{hold-badge}`、`{lock-icon}`。
 

@@ -8,6 +8,8 @@ use crate::fx_door::*;
 use crate::kept_door::*;
 use crate::last_commit_door::*;
 use crate::layouts_door::*;
+use crate::looks_door::*;
+use crate::mark_offers_door::*;
 use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::nine_letters_door::*;
@@ -135,7 +137,12 @@ fn of_the_scene() -> Vec<Door> {
         ("window_scenes", on(&theme, |_| assert!(window_scenes(true, false, None).is_empty()))),
         ("bar_icon_sizes", on(&theme, |t| assert_eq!(bar_icon_sizes(t.clone(), vec![]).all, 100.0))),
         ("bar_icon_side", Box::new(|| assert_eq!(bar_icon_side(24.0, 140.0, 44.0, 44.0), 24))),
-        ("first_block", on(&theme, |t| assert!(first_block(t.clone(), false, true).is_none()))),
+        ("scene_bar_look", on(&theme, |t| assert!(scene_bar_look(t.clone(), vec![], true).is_none()))),
+        (
+            "scene_shell_look",
+            on(&theme, |t| assert_eq!(scene_shell_look(t.clone(), vec![]), SceneShellLook::default())),
+        ),
+        ("scene_picker_look", on(&theme, |t| assert!(scene_picker_look(t.clone(), vec![], false).is_none()))),
         ("theme_sounds", on(&theme, |t| assert!(theme_sounds(t.clone()).is_empty()))),
         ("keyboard_pet", on(&theme, |t| assert!(keyboard_pet(t.clone(), ask()).is_none()))),
         ("checked_sounds", Box::new(|| assert!(checked_sounds(vec![]).is_empty()))),
@@ -191,6 +198,7 @@ fn of_the_choices(home: &str) -> Vec<Door> {
     let methods = InputMethods::new();
     let pad = Arc::new(StickyPad::new());
     let last = Arc::new(LastCommit::new());
+    let offers = Arc::new(MarkOffers::new());
     vec![
         ("LayoutPage::keyboards", on(&page, |p| assert!(p.keyboards(text("engine-pinyin")).is_none()))),
         ("LayoutPage::choose", on(&page, |p| assert!(p.choose(text("engine-pinyin"), text("Full")).is_empty()))),
@@ -223,6 +231,10 @@ fn of_the_choices(home: &str) -> Vec<Door> {
         ("LastCommit::told", on(&last, |l| l.told(text("好"), false))),
         ("LastCommit::repeat", on(&last, |l| assert!(l.repeat(false, false).is_none()))),
         ("LastCommit::forget", on(&last, |l| l.forget())),
+        ("MarkOffers::typed", on(&offers, |o| o.typed(text("："), text(""), HashMap::new()))),
+        ("MarkOffers::shown", on(&offers, |o| assert!(o.shown().is_empty()))),
+        ("MarkOffers::pick", on(&offers, |o| assert!(o.pick(0).is_none()))),
+        ("MarkOffers::end", on(&offers, |o| assert!(!o.end()))),
         ("StickyPad::locked", on(&pad, |p| assert!(!p.locked()))),
         ("StickyPad::field_started", on(&pad, |p| assert!(!p.field_started(true, true, None, text(""))))),
         ("StickyPad::shown", on(&pad, |p| p.shown(true, true))),

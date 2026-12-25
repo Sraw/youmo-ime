@@ -947,7 +947,7 @@ class EngineBridgeTest {
         val done = LearningResult.Done()
         for (op in listOf(LearningOp.Undo(1), LearningOp.UseHabits(false), LearningOp.ClearLearned(true),
             LearningOp.NoPredict(0, "你"), LearningOp.OnPage(LearningOp.NoPredict(0, "你")), LearningOp.RemoveWords(emptyList()),
-            BackupOp.Restore(ByteArray(0)), BackupOp.RestoreKept("a"), BackupOp.Revert)) {
+            LearningOp.EditWord(UserWord("你", "ni", UserWord.Kind.ADDED), "泥", "ni"), BackupOp.Restore(ByteArray(0)), BackupOp.RestoreKept("a"), BackupOp.Revert)) {
             assertTrue(op.toString(), bridge.shownAnew(op, pinyin, done))
         }
         // what only reads, or the addon shows itself

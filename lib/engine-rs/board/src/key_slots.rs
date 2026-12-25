@@ -8,15 +8,17 @@ use std::sync::Arc;
 
 use crate::glide::Ways;
 use crate::key_lists::KeyLists;
-use crate::key_resolver::{KeyResolver, KeyState, ResolvedKey};
+use crate::key_resolver::{BesideOne, KeyResolver, KeyState, ResolvedKey};
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way as SlotWay};
 use youmo_engine::phrase::Now;
 use youmo_scene::engine::mark_content::MarkContent;
-use youmo_scene::keys::KeyId;
 use youmo_scene::keys::default_marks::{self, Way};
+use youmo_scene::keys::key_defaults::NodeFacts;
+use youmo_scene::keys::{Form, KeyId, KeyboardVariant, nine_one};
 use youmo_scene::kt::OMap;
+use youmo_scene::layout::model::Popup;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
@@ -133,6 +135,26 @@ pub fn pressed(layout: &LayoutText, swipes: &str, lists: &str, on: [bool; 4]) ->
     let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(swipes), nodes, Box::new(|| now_of(0)));
     let [up, down, left, right] = on;
     keys.pressed(&KeyState { ways: Ways { up, down, left, right }, ..KeyState::default() })
+}
+
+/// What the nine keys' 1 shows and types ([KeyResolver::nine_one]) with the user's `lists`, for a keyboard that keeps no
+/// resolver.
+pub fn nine_one(lists: &str, punctuation: OMap<String, String>, beside_one: BesideOne) -> Vec<String> {
+    let state = KeyState { punctuation: Arc::new(punctuation), beside_one, ..KeyState::default() };
+    nine_ones_key(lists).nine_one(&state)
+}
+
+/// [KeyResolver::ones_offers] with the user's `lists`.
+pub fn ones_offers(lists: &str, punctuation: OMap<String, String>) -> Vec<String> {
+    nine_ones_key(lists).ones_offers(&KeyState { punctuation: Arc::new(punctuation), ..KeyState::default() })
+}
+
+fn nine_ones_key(lists: &str) -> KeyResolver {
+    let popup = Popup { from: "nine".into(), preset: None, items: Vec::new(), options: Vec::new() };
+    let node = (nine_one::NAME.to_string(), NodeFacts { popup: Some(popup), place: -1, ..Default::default() });
+    let lists = KeyLists::parse(lists, true).unwrap_or_default();
+    let clock = Box::new(|| now_of(0));
+    KeyResolver::new(KeyboardVariant::new(Form::Nine), lists, SwipeSlots::default(), vec![node], clock)
 }
 
 /// As [marks], a key's first as the user's `lists` has it where they set one.

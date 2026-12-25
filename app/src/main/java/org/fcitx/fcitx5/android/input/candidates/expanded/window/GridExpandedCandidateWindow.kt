@@ -246,7 +246,8 @@ class GridExpandedCandidateWindow :
                 CandidatesPagingSource(
                     fcitx,
                     total = horizontalCandidate.adapter.total,
-                    offset = adapter.offset
+                    offset = adapter.offset,
+                    marks = inputView.service.markOffers.words,
                 )
             }
         )
@@ -300,7 +301,7 @@ class GridExpandedCandidateWindow :
 
     fun bindCandidateUiViewHolder(holder: CandidateViewHolder) {
         holder.itemView.setOnClickListener {
-            fcitx.launchOnReady(holder.pick())
+            if (!inputView.service.markOffers.pick(holder.idx)) fcitx.launchOnReady(holder.pick())
         }
         holder.itemView.setOnLongClickListener {
             candidateLayout.heldForMenu()

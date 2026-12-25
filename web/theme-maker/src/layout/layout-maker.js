@@ -518,7 +518,7 @@
     if (out === xml) return { errors, warnings, xml };
     let checked = E.checkLayout(out, version, theme || null);
     // the words written can themselves take the file past what an older app reads
-    if (checked.minApp !== report.minApp) {
+    if (!checked.errors.length && checked.minApp !== report.minApp) {
       out = setMeta(out, 'min-app', checked.minApp);
       checked = E.checkLayout(out, version, theme || null);
     }

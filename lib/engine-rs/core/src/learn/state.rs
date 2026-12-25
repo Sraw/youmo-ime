@@ -863,7 +863,7 @@ impl LearnState {
     }
 
     fn put_in_row(&mut self, text: &Text, last: i64) {
-        if last != 0 {
+        if last > self.put_in.get(text).copied().unwrap_or(0) {
             self.put_in.insert(text.clone(), last);
         }
     }
@@ -1017,27 +1017,73 @@ impl LearnState {
         self.runs.remove(text);
         self.run_by.remove(text);
         self.put_in.remove(text);
-        let keys: Vec<FirstKey> = self.firsts.keys().cloned().collect();
-        for key in keys {
-            if key.prev == text {
-                self.firsts.remove(&key);
-                continue;
-            }
-            let f = self.firsts.get(&key).unwrap();
-            // a piece picked after the piece before it in [text] would rank the deleted word first again
-            let gone = |w: &Words| w.text == text || within(text, &key.prev, &w.text);
-            let first = f.first.clone().filter(|w| !gone(w));
-            let set: Vec<Words> = f.set.iter().filter(|w| !gone(w)).cloned().collect();
-            if first != f.first || set.len() != f.set.len() {
-                let last_day = f.last_day;
-                self.firsts.insert(key, First { first, set, last_day, last_by: FORGOTTEN });
-            }
-        }
+        self.firsts.retain(|key, _| key.prev != text);
+        let less: Vec<_> = self
+            .firsts
+            .iter()
+            .filter_map(|(key, f)| Some((key.clone(), first_without(f, &|w| w == text || within(text, &key.prev, w))?)))
+            .collect();
+        less.into_iter().for_each(|(key, f)| drop(self.firsts.insert(key, f)));
         self.pending.remove(text);
         self.drop_mine(text);
         self.pairs.retain(|k, _| k.prev != text && k.next != text && !within(text, &k.prev, &k.next));
         let changed = self.imports.forget(text);
         self.note_imports(changed);
+    }
+
+    /// [gone], forgotten, as they were before it by the [rows] it [takes](Gone::takes); what was learned since stays.
+    pub fn remember(&mut self, gone: &Gone, rows: &[LearnRecord]) {
+        use LearnRecord::*;
+        self.buried.retain(|t| !gone.words.contains(t));
+        for r in rows.iter().filter(|r| gone.takes(r)) {
+            let since = match r {
+                StatRow { code, words: w, .. } => {
+                    let key = StatKey { code: code.clone(), text: w.text.clone(), reading: w.reading.clone() };
+                    self.stat_map.contains_key(&key)
+                }
+                FirstRow { code, prev, value } => {
+                    let now = self.firsts.get(&FirstKey { code: code.clone(), prev: prev.clone() });
+                    let left = first_without(value, &|w| gone.after(prev, w));
+                    now.is_some_and(|f| gone.words.contains(prev) || Some(f) != left.as_ref())
+                }
+                PendingRow { text, .. } => self.pending.contains_key(text),
+                MineRow { text, .. } => self.mine.contains_key(text),
+                PairRow { prev, next, next_reading, .. } => {
+                    let key = PairKey { prev: prev.clone(), next: next.clone(), next_reading: next_reading.clone() };
+                    self.pairs.contains_key(&key)
+                }
+                WordUseRow { text, reading, .. } => self.word_uses.get(text).is_some_and(|u| u.contains_key(reading)),
+                RunRow { text, .. } => self.runs.contains_key(text),
+                TableWordRow { im, code, text, .. } => {
+                    self.table_words.contains_key(&(im.clone(), code.clone(), text.clone()))
+                }
+                PinRow { code, .. } => self.pins.contains_key(code),
+                _ => false,
+            };
+            if !since {
+                self.row(r);
+            }
+        }
+    }
+
+    /// [remember](Self::remember) for English [words].
+    pub fn remember_english(&mut self, words: &HashSet<Text>, rows: &[LearnRecord]) {
+        use LearnRecord::*;
+        for r in rows {
+            let gone = match r {
+                EnWordRow { word, .. } => words.contains(word),
+                EnPairRow { prev, word, .. } => {
+                    // a pair with a word forgotten since would bring that one back
+                    (words.contains(word) || words.contains(prev) && self.en_words.contains_key(word))
+                        && !self.en_pairs.contains_key(&(prev.clone(), word.clone()))
+                }
+                PinRow { code, text, .. } => words.contains(text) && !self.pins.contains_key(code),
+                _ => false,
+            };
+            if gone {
+                self.row(r);
+            }
+        }
     }
 
     fn absorb(&mut self, minute: i32, added: &[LearnRecord], removed: &[LearnRecord]) {
@@ -1299,6 +1345,56 @@ fn spelled_key(key: &StatKey) -> Option<(Text, u16)> {
 fn within(text: &[u16], prev: &[u16], next: &[u16]) -> bool {
     let n = prev.len() + next.len();
     !prev.is_empty() && !next.is_empty() && text.windows(n).any(|w| w.starts_with(prev) && w.ends_with(next))
+}
+
+// [f] with the [gone] words forgotten; None where it has none of them
+fn first_without(f: &First, gone: &dyn Fn(&[u16]) -> bool) -> Option<First> {
+    let first = f.first.as_ref().filter(|w| !gone(&w.text)).cloned();
+    let set: Vec<Words> = f.set.iter().filter(|w| !gone(&w.text)).cloned().collect();
+    let less = first != f.first || set.len() != f.set.len();
+    less.then_some(First { first, set, last_day: f.last_day, last_by: FORGOTTEN })
+}
+
+/// Words forgotten together.
+pub struct Gone {
+    words: HashSet<Text>,
+    /// Their stretches of two characters or more: [within] of any of them.
+    stretches: HashSet<Text>,
+}
+
+impl Gone {
+    pub fn new(words: HashSet<Text>) -> Self {
+        let of = |t: &Text| (2..=t.len()).flat_map(|n| t.windows(n).map(<[u16]>::to_vec)).collect::<Vec<_>>();
+        let stretches = words.iter().flat_map(of).collect();
+        Gone { words, stretches }
+    }
+
+    // a piece picked after the piece before it in a word would rank the deleted word first again
+    fn after(&self, prev: &[u16], next: &[u16]) -> bool {
+        self.words.contains(next)
+            || !prev.is_empty() && !next.is_empty() && self.stretches.contains(&[prev, next].concat())
+    }
+
+    /// Whether forgetting them takes [row], or some of it.
+    pub fn takes(&self, row: &LearnRecord) -> bool {
+        use LearnRecord::*;
+        match row {
+            StatRow { words, .. } => self.words.contains(&words.text),
+            PendingRow { text, .. }
+            | MineRow { text, .. }
+            | WordUseRow { text, .. }
+            | RunRow { text, .. }
+            | TableWordRow { text, .. }
+            | ImportedRow { text, .. }
+            | PinRow { text, .. }
+            | BuriedRow { text } => self.words.contains(text),
+            PairRow { prev, next, .. } => self.words.contains(prev) || self.after(prev, next),
+            FirstRow { prev, value, .. } => {
+                self.words.contains(prev) || first_without(value, &|w| self.after(prev, w)).is_some()
+            }
+            _ => false,
+        }
+    }
 }
 
 // a table's or handwriting's whole commit, under no keys: its words' uses and pairs only, for 联想

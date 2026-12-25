@@ -73,6 +73,8 @@ pub struct EngineSettings {
     /// 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off.
     pub shuangpin_unpaired_slips: bool,
     pub fuzzy: Vec<Fuzzy>,
+    /// 模糊音和精确的一起排: what a [fuzzy](Self::fuzzy) pair reads ranks with the exact ([FUZZY_EVEN](crate::lattice::FUZZY_EVEN)).
+    pub fuzzy_even: bool,
     /// Neighbour slips and common misspellings read as meant.
     pub typos: bool,
     pub prediction: bool,
@@ -126,6 +128,7 @@ impl Default for EngineSettings {
             shuangpin_keys_shown: false,
             shuangpin_unpaired_slips: false,
             fuzzy: Vec::new(),
+            fuzzy_even: false,
             typos: true,
             prediction: true,
             space_picks_prediction: false,
@@ -170,6 +173,7 @@ impl PartialEq for EngineSettings {
             && self.shuangpin_keys_shown == o.shuangpin_keys_shown
             && self.shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
             && set(&self.fuzzy) == set(&o.fuzzy)
+            && self.fuzzy_even == o.fuzzy_even
             && self.typos == o.typos
             && self.prediction == o.prediction
             && self.space_picks_prediction == o.space_picks_prediction

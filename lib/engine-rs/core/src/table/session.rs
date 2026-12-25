@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::dictionary::TableDictionary;
+use super::grouped::{Search, Taps};
 use super::language::TableLanguage;
 use super::look_up::{Looked, PinyinLookUp};
 use super::merged::Item;
@@ -12,9 +13,10 @@ use super::saved::SavedPhrases;
 use super::shared::SharedWords;
 use super::slips::{SlipCosts, SlipHooks, TableSlips};
 use crate::learn::keyed_rows::{self, Pick};
+use crate::learn::record::kinds;
 use crate::learn::{Code, Commit, Habits, Off, Row, Word};
 use crate::phrase::{EmojiCandidates, Now, PhraseBook};
-use crate::pinyin::{Touch, syllables};
+use crate::pinyin::{KEY_DP, Touch, syllables};
 use crate::reading::WordReading;
 use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
@@ -68,7 +70,10 @@ pub struct TableSession<'d> {
     look_up_mode: Rc<Cell<bool>>,
     look_up: Option<PinyinLookUp<'d>>,
     slips: Option<TableSlips>,
-    input: Text,
+    pub(super) input: Text,
+    // on keys of several letters: what [input] may be, and how each of its taps weighs its key's
+    pub(super) search: RefCell<Search>,
+    pub(super) taps: Taps,
     // in a lookup the pinyin's
     cursor: usize,
     ranking: RefCell<Ranking<'d>>,
@@ -111,7 +116,12 @@ fn identity(t: &[u16]) -> Text {
 }
 
 impl<'d> TableSession<'d> {
-    pub fn new(table: Rc<TableDictionary<'d>>, p: TableParts<'d>) -> Self {
+    pub fn new(table: Rc<TableDictionary<'d>>, mut p: TableParts<'d>) -> Self {
+        // what such keys give is a guess: a lone one waits, whole or not
+        p.options.auto_select &= p.options.grouping.is_none();
+        if let (Some(g), Some(l)) = (&p.options.grouping, &mut p.language) {
+            l.kind = kinds::table_keys(&l.kind, &u16s(&g.letters.tag()));
+        }
         let labels = p.options.selection_keys.clone();
         let journal = FieldJournal::default();
         TableSession {
@@ -127,6 +137,8 @@ impl<'d> TableSession<'d> {
             phrases: p.phrases,
             look_up_mode: p.look_up_mode,
             input: Text::new(),
+            search: RefCell::default(),
+            taps: Taps::new(),
             cursor: 0,
             ranking: RefCell::new(Ranking::none()),
             learning: true,
@@ -162,6 +174,19 @@ impl<'d> TableSession<'d> {
         Code::new(self.language.as_ref().map(|l| l.kind.clone()).unwrap_or_default(), code.to_vec())
     }
 
+    /// [code] as what is learned under it is filed: on keys of several letters by the keys, whatever they were read as.
+    pub(super) fn filed(&self, code: &[u16]) -> Text {
+        match &self.options.grouping {
+            Some(g) => g.filed(code, self.options.matching_key),
+            None => code.to_vec(),
+        }
+    }
+
+    // what is typed, as learned under
+    fn here(&self) -> Code {
+        self.keyed(&self.filed(&self.input))
+    }
+
     fn kind(&self) -> Text {
         self.language.as_ref().map(|l| l.kind.clone()).unwrap_or_default()
     }
@@ -183,11 +208,12 @@ impl<'d> TableSession<'d> {
     }
 
     fn env(&self) -> Env<'_, 'd> {
-        Env { table: &self.table, shared: &*self.shared, language: self.language.as_ref() }
+        let grouping = self.options.grouping.as_deref();
+        Env { table: &self.table, shared: &*self.shared, language: self.language.as_ref(), grouping }
     }
 
     // `ranking[i]`
-    fn at(&self, i: i32) -> Option<Item> {
+    pub(super) fn at(&self, i: i32) -> Option<Item> {
         let i = usize::try_from(i).ok()?;
         self.ranking.borrow_mut().get(i, &self.env()).cloned()
     }
@@ -286,6 +312,9 @@ impl<'d> TableSession<'d> {
 
     // a pattern with the wildcard, no code to learn, pin or block under; 五笔拼音's z in what pinyin spells is a letter
     pub(super) fn guesses(&self) -> bool {
+        if self.options.grouping.is_some() {
+            return self.wild() && self.read(&self.input, |l| l.spelt.is_empty());
+        }
         self.wild() && !self.table.spells_pinyin(&self.input, self.pinyin_prefix(&self.input))
     }
 }
@@ -371,13 +400,13 @@ impl<'d> TableSession<'d> {
     // [word] as it is learned, [typed] as the table has it; [prev] the word before it, as a pick's; [by]: the commit
     // that wrote the word's end, deleted with which it is taken back
     fn learn_word(&mut self, word: &[u16], typed: &[u16], mine: bool, prev: &[u16], by: Option<i64>) {
-        let table = &*self.table;
+        let table = &*self.table.clone();
         let Some(full) = table.encode(typed).filter(|c| c.len() == table.max_length) else { return };
         let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, typed));
         let code = listed.unwrap_or(&full).to_vec();
         let kind = self.kind();
         let Some(l) = self.language.as_ref() else { return };
-        if (l.blocked_under)(&Code::new(kind.clone(), code.clone())).contains(typed) {
+        if (l.blocked_under)(&Code::new(kind.clone(), self.filed(&code))).contains(typed) {
             return;
         }
         // written otherwise simplified, it would be the user's under a code it is not typed by
@@ -391,9 +420,15 @@ impl<'d> TableSession<'d> {
             }
             return;
         }
-        let shown = table.matches(&code, None).into_iter().find(|&i| table.code(i) == code).map(|i| table.text(i));
+        let shown = match &self.options.grouping {
+            Some(g) => {
+                let keys = g.keys_of(&code);
+                self.grouped_own_first(&keys)
+            }
+            None => table.matches(&code, None).into_iter().find(|&i| table.code(i) == code).map(|i| table.text(i)),
+        };
         let pick = Pick {
-            keys: code,
+            keys: self.filed(&code),
             text: typed.to_vec(),
             how: Row::HOW_PICKED,
             shown: shown.unwrap_or_default(),
@@ -585,7 +620,7 @@ impl<'d> TableSession<'d> {
     fn typed_action(&mut self, action: &Action) -> Snapshot {
         let empty = Text::new();
         match action {
-            Action::Key { char, glided, touch, .. } => self.type_key(*char, *glided, touch.as_ref()),
+            Action::Key { char, glided, at, touch, .. } => self.type_key(*char, *glided, *at, touch.as_ref()),
             Action::Backspace => self.backspace(),
             Action::Select(i) => self.select(*i),
             Action::Pick(i) => self.pick(*i),
@@ -597,7 +632,7 @@ impl<'d> TableSession<'d> {
             Action::NextPage => self.turn(self.pager.page() + 1),
             Action::PreviousPage => self.turn(self.pager.page() - 1),
             Action::CommitRaw => {
-                let text = self.input.clone();
+                let text = self.letters_shown();
                 self.clear();
                 // nothing typed: Enter is the app's
                 if !text.is_empty() {
@@ -674,6 +709,21 @@ impl<'d> TableSession<'d> {
         self.table.keys.contains(c)
             || Some(c) == self.options.matching_key
             || (self.table.pinyin_marker.is_some() && letter(c))
+            || self.options.grouping.as_ref().is_some_and(|g| {
+                let types = |&l: &u16| self.table.keys.contains(l) || self.table.pinyin_marker.is_some();
+                g.letters.letters(c).iter().any(types)
+            })
+    }
+
+    // [c] as [input] has it
+    fn plain(&self, c: u16) -> u16 {
+        self.options.grouping.as_ref().map_or(c, |g| g.plain(c))
+    }
+
+    fn tap_on(&self, key: u16, at: f32, touch: Option<&Touch>) -> Vec<f32> {
+        let Some(g) = self.options.grouping.as_ref().filter(|g| g.by_place) else { return Vec::new() };
+        let (size, stacked) = touch.map_or((KEY_DP, false), |t| ((t.width_dp, t.height_dp), t.stacked));
+        g.letters.weighed(key, at, size, stacked)
     }
 
     fn mode_looks_up(&self, c: u16) -> bool {
@@ -730,6 +780,7 @@ impl<'d> TableSession<'d> {
             }
             if !code.is_empty() {
                 self.input.extend_from_slice(&code);
+                self.taps.resize(self.input.len(), Vec::new());
                 self.cursor = self.input.len();
                 self.update();
             }
@@ -748,12 +799,15 @@ impl<'d> TableSession<'d> {
         })
     }
 
-    fn type_key(&mut self, typed: u16, glided: bool, touch: Option<&Touch>) -> Snapshot {
+    fn type_key(&mut self, typed: u16, glided: bool, at: f32, touch: Option<&Touch>) -> Snapshot {
         // a slip is read first, so 顶字 and the 空码 drop never see it
         let c = match touch {
             None => typed,
             Some(t) => self.slipped(typed, t),
         };
+        // a place on the key slipped from says nothing of the one meant
+        let tap = if c == typed { self.tap_on(c, at, touch) } else { Vec::new() };
+        let c = self.plain(c);
         let starts_look_up = self.starts_look_up(c);
         // a selection key picks while there are candidates, a code key too, as in fcitx
         if !self.input_empty() && self.has_entry() {
@@ -786,7 +840,7 @@ impl<'d> TableSession<'d> {
             }
             return self.snapshot(commit, false);
         }
-        self.type_into(c, commit)
+        self.type_into(c, tap, commit)
     }
 
     // slips at the code's end only: past its first key, short of a full code or end key, with no wildcard
@@ -806,13 +860,20 @@ impl<'d> TableSession<'d> {
             let leads = |p: &[u16]| self.leads_anywhere(p);
             let topped = || self.topped(marks);
             let score = |t: &[u16]| self.language.as_ref().map_or(0.0, |l| l.log_prob_after(t, &[]));
+            let first_of = |p: &[u16]| {
+                if self.options.grouping.is_some() {
+                    return self.grouped_first(p);
+                }
+                self.table.first_of(p).map(|i| self.table.text(i))
+            };
             let hooks = SlipHooks {
                 is_code: &is_code,
                 leads_anywhere: &leads,
+                first_of: &first_of,
                 topped: &topped,
                 score: self.language.as_ref().map(|_| &score as &dyn Fn(&[u16]) -> f32),
             };
-            slips.read(&self.table, c, touch, &self.input, &hooks)
+            slips.read(c, touch, &self.input, &hooks)
         };
         self.slips = Some(slips);
         read
@@ -844,7 +905,7 @@ impl<'d> TableSession<'d> {
                 .is_some_and(|i| !i.pinyin && i.phrase.is_none() && self.whole(&i.code))
     }
 
-    fn type_into(&mut self, c: u16, committed: Text) -> Snapshot {
+    fn type_into(&mut self, c: u16, tap: Vec<f32>, committed: Text) -> Snapshot {
         let mut commit = committed;
         // a full code mended: the key has nowhere to go
         if self.table.pinyin_marker.is_none() && self.input.len() >= self.table.max_length && !self.typing_at_end() {
@@ -855,6 +916,7 @@ impl<'d> TableSession<'d> {
             s.inserted(cursor, length);
         }
         self.input.insert(self.cursor, c);
+        self.taps.insert(self.cursor, tap);
         self.cursor += 1;
         self.update();
         let only = self.ranking.borrow_mut().only(&self.env());
@@ -876,7 +938,8 @@ impl<'d> TableSession<'d> {
     fn ends_code(&self, c: u16) -> bool {
         let mut next = self.input.clone();
         next.push(c);
-        (self.table.pinyin_marker.is_none() && self.input.len() >= self.table.max_length)
+        let full = self.input.len() >= self.table.max_length;
+        (full && self.table.pinyin_marker.is_none())
             || self.options.end_keys.contains(self.input.last().expect("a key"))
             || (self.tops_on_no_match(self.marks()) && !self.leads_anywhere(&next))
     }
@@ -892,7 +955,7 @@ impl<'d> TableSession<'d> {
 
     // a lone candidate's code all that was typed, long enough to commit itself where auto-select is on
     fn whole(&self, code: &[u16]) -> bool {
-        code == self.input.as_slice()
+        (if self.options.grouping.is_some() { code.len() == self.input.len() } else { code == self.input.as_slice() })
             && self.input.len() <= self.table.max_length
             && self.reaches(self.options.auto_select_length)
     }
@@ -927,6 +990,7 @@ impl<'d> TableSession<'d> {
         }
         self.cursor -= 1;
         self.input.remove(self.cursor);
+        self.taps.remove(self.cursor);
         let cursor = self.cursor;
         if let Some(s) = self.slips.as_mut() {
             s.deleted(cursor);
@@ -1059,7 +1123,7 @@ impl<'d> TableSession<'d> {
             h.forget(&item.text);
         } else {
             // this code's order alone: what pinyin learned of the text is pinyin's to forget
-            h.forget_under(&self.keyed(&self.input), &item.text);
+            h.forget_under(&self.here(), &item.text);
         }
         self.ranked_again()
     }
@@ -1081,7 +1145,7 @@ impl<'d> TableSession<'d> {
             }
             return self.ranked_again();
         }
-        let code = self.keyed(&self.input);
+        let code = self.here();
         let h = self.habits();
         // the block wins: a pin of it would show it all the same
         if h.pinned(&code).is_some_and(|p| p.text == item.text) {
@@ -1116,7 +1180,7 @@ impl<'d> TableSession<'d> {
         if item.as_text() || !self.offers_of(&item, false).has(offer) {
             return self.snapshot(Text::new(), true);
         }
-        self.habits().pin(&self.keyed(&self.input), &item.text, &[], on);
+        self.habits().pin(&self.here(), &item.text, &[], on);
         // back to the first page, unlike a block or a forget: a pin is first there
         self.update();
         self.snapshot(Text::new(), true)
@@ -1131,7 +1195,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn is_demoted(&self, item: &Item) -> bool {
-        !item.as_text() && self.demoted_here(&self.input).contains(&self.simplify(&item.text))
+        !item.as_text() && self.demoted_here(&self.filed(&self.input)).contains(&self.simplify(&item.text))
     }
 
     fn demote(&mut self, index: i32, on: bool) -> Snapshot {
@@ -1146,12 +1210,14 @@ impl<'d> TableSession<'d> {
         if item.as_text() || !self.offers_of(&item, index < self.options.page_size as i32).has(offer) {
             return self.snapshot(Text::new(), true);
         }
-        self.habits().demote(&self.keyed(&self.input), &self.simplify(&item.text), &[], on);
+        self.habits().demote(&self.here(), &self.simplify(&item.text), &[], on);
         self.ranked_again()
     }
 
     fn ranked_again(&mut self) -> Snapshot {
         let shown = self.pager.page();
+        // the words outside the table may have changed
+        self.search.get_mut().clear();
         self.update();
         let mut pager = self.pager.clone();
         pager.keep_by(shown, |i| self.at(i).is_some());
@@ -1170,7 +1236,7 @@ impl<'d> TableSession<'d> {
     // forget only where something was learned; pin and block under the code typed, never under a wildcard
     fn offers_of(&self, item: &Item, first_page: bool) -> Offers {
         let h = self.habits();
-        let here = self.keyed(&self.input);
+        let here = self.here();
         let learned = if item.in_table() {
             h.knows_under(&here, &item.text)
         } else {
@@ -1193,7 +1259,7 @@ impl<'d> TableSession<'d> {
     }
 
     fn take(&mut self, item: Option<&Item>) -> Text {
-        let typed = self.input.clone();
+        let typed = self.filed(&self.input);
         let guessed = self.guesses();
         let first = self.at(0).map(|i| i.text).unwrap_or_default();
         let own = self.ranking.borrow().own.clone();
@@ -1242,6 +1308,8 @@ impl<'d> TableSession<'d> {
 
     fn clear(&mut self) {
         self.input.clear();
+        self.taps.clear();
+        self.search.get_mut().clear();
         self.cursor = 0;
         if let Some(s) = self.slips.as_mut() {
             s.clear();
@@ -1251,13 +1319,16 @@ impl<'d> TableSession<'d> {
     }
 
     pub(super) fn leads_anywhere(&self, pattern: &[u16]) -> bool {
+        if self.options.grouping.is_some() {
+            return self.grouped_leads(pattern);
+        }
         self.table.has_match(pattern, self.options.matching_key)
             || self.saved.leads_anywhere(pattern)
             || self.shared.leads_anywhere(pattern)
             || self.phrases.offered(false).leads_to(&lossy(pattern))
     }
 
-    fn update(&mut self) {
+    pub(super) fn update(&mut self) {
         self.pager.reset();
         let ranking = if self.input_empty() { Ranking::none() } else { self.rank(&self.input.clone()) };
         *self.ranking.borrow_mut() = ranking;
@@ -1269,7 +1340,7 @@ impl<'d> TableSession<'d> {
             Text::new()
         } else if item.pinyin {
             self.table.code_of(&item.text).unwrap_or_default()
-        } else if wild {
+        } else if wild || self.options.grouping.is_some() {
             item.code.clone()
         } else {
             item.code[self.input.len()..].to_vec()
@@ -1280,6 +1351,7 @@ impl<'d> TableSession<'d> {
         if self.offering() && self.input_empty() && !self.looking_up() {
             return self.predicted(commit, handled);
         }
+        let letters = self.letters_shown();
         let env = self.env();
         let mut ranking = self.ranking.borrow_mut();
         let (from, size) = (self.pager.from(), self.pager.size);
@@ -1293,7 +1365,7 @@ impl<'d> TableSession<'d> {
         };
         let mut s = Snapshot::new(
             commit,
-            self.options.shown(&self.input),
+            self.options.shown(&letters),
             shown.iter().map(|i| i.text.clone()).collect(),
             self.pager.page(),
             self.pager.has_previous(),
@@ -1374,6 +1446,7 @@ impl Session for TableSession<'_> {
 
     // as [type_key] goes: a selection key picks first, then a key the code cannot take commits the first shown
     fn tops(&self, c: u16) -> bool {
+        let c = self.plain(c);
         !self.looking_up()
             && !(self.has_entry() && self.options.selection_keys.contains(&c))
             && self.is_code(c)
@@ -1462,8 +1535,9 @@ impl Session for TableSession<'_> {
             return self.predictions.why(has, index - self.self_emoji.len() as i32);
         }
         let item = self.at(index).filter(|i| i.phrase.is_none())?;
-        let here = self.keyed(&self.input);
-        let remembered = self.saved.is_saved(&self.input, &item.text);
+        let here = self.here();
+        let code = if self.options.grouping.is_some() { &item.code } else { &self.input };
+        let remembered = self.saved.is_saved(code, &item.text);
         let demoted = self.is_demoted(&item);
         habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text), remembered, demoted)
     }

@@ -281,6 +281,7 @@ mod tests {
         assert!(lists.len().max(swipes.len()) <= MOVED_MAX, "{} {}", lists.len(), swipes.len());
     }
 
+    // @Uat("ST-603")
     #[test]
     fn past_the_room_the_layouts_in_use_are_moved_and_the_users_own_still_fit() {
         let texts: Vec<String> = (0..40).map(|n| many(n, 300)).collect();

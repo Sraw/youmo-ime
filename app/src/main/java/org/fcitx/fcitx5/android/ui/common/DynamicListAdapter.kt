@@ -217,7 +217,7 @@ abstract class DynamicListAdapter<T>(
     }
 
     /** Not the user's change, so the listener is not told (nothing to save or undo). */
-    fun showAll(items: List<T>) {
+    open fun showAll(items: List<T>) {
         dragged = null
         _entries.clear()
         _entries.addAll(items)
