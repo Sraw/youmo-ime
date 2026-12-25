@@ -86,7 +86,7 @@ fn is_whitespace(c: u16) -> bool {
         || matches!(category(u32::from(c)), G::SpaceSeparator | G::LineSeparator | G::ParagraphSeparator)
 }
 
-/// `UnicodePunctuation`: Java's seven punctuation categories.
+/// Java's seven punctuation categories.
 fn is_unicode_punctuation(c: u16) -> bool {
     matches!(
         category(u32::from(c)),
