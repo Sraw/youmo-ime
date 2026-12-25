@@ -287,4 +287,39 @@ class ThemePackListingTest : ThemePackFixture() {
         assertEquals(emptyList<Theme.Pack>(), ThemeFilesManager.listPacks())
         assertTrue(File(packs, "broken/theme.xml").exists())
     }
+
+    // listed again as nothing changed: no pack read; one changed, that one
+    @Test
+    fun onlyAPackWhoseFilesChangedIsReadAgain() {
+        for (i in 1..20) placed(sample(sampleXml.replace("name=\"mine\"", "name=\"mine$i\"")))
+        ThemePackFiles.forgetListings()
+        fun read(): Int {
+            val before = ThemePackFiles.packsRead
+            ThemeManager.refreshThemes()
+            return ThemePackFiles.packsRead - before
+        }
+        val builtIn = BuiltinPacks.FILES.size
+        assertEquals(20 + builtIn, read())
+        val names = ThemeManager.Packs.map { it.name }
+        assertEquals(40, names.size)
+        assertEquals(0, read())
+        assertEquals(names, ThemeManager.Packs.map { it.name })
+        fun later(name: String) = File(packs, name).let { it.setLastModified(it.lastModified() + 10_000L) }
+        later("mine3/theme.xml")
+        assertEquals(1, read())
+        later("mine4/layouts/qwerty.xml")
+        assertEquals(1, read())
+        // a restored backup's check is not the app's word
+        ThemePackFiles.dropStamps(dir)
+        assertEquals(20, read())
+        assertTrue(File(packs, "mine5/.checked").isFile)
+        // a file a pack needs gone: not listed, though its theme.xml is as it was
+        read()
+        File(packs, "mine6/enter.png").delete()
+        read()
+        assertEquals(38, ThemeManager.Packs.size)
+        File(packs, "mine7").deleteRecursively()
+        read()
+        assertEquals(36, ThemeManager.Packs.size)
+    }
 }

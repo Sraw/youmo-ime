@@ -11,9 +11,11 @@ import android.icu.lang.UProperty
 import android.icu.text.UnicodeSet
 import android.os.Build
 import android.text.TextPaint
+import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceEnum
 import org.fcitx.fcitx5.android.engine.rs.RustPickerPopups
+import java.util.concurrent.ConcurrentHashMap
 
 object EmojiModifier {
 
@@ -35,7 +37,20 @@ object EmojiModifier {
         UnicodeSet("[:RGI_Emoji:]").freeze()
     }
 
-    fun isValidEmoji(emoji: String): Boolean = isValidEmoji(emoji, DefaultTextPaint)
+    // each asked of the font once: it does not change while the process lives
+    private val asked = ConcurrentHashMap<String, Boolean>()
+
+    @VisibleForTesting
+    internal val askedCount get() = asked.size
+
+    /** On the main thread. */
+    fun isValidEmoji(emoji: String): Boolean = asked.getOrPut(emoji) { isValidEmoji(emoji, DefaultTextPaint) }
+
+    /** Off the main thread, so that the panel asks nothing as it opens. */
+    fun askAhead(emoji: Collection<String>) {
+        val valid = validator()
+        for (e in emoji) asked.getOrPut(e) { valid(e) }
+    }
 
     private fun isValidEmoji(emoji: String, paint: TextPaint): Boolean {
         // UProperty.RGI_EMOJI is available on 34+
