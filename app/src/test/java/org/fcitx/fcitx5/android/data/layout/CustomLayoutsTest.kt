@@ -126,7 +126,7 @@ class CustomLayoutsTest {
         File(backup, "evil.txt").writeText(own("evil"))
         File(backup, "huge.xml").writeText(own("huge").replace("</keyboard>", "<!--" + "x".repeat(CustomLayoutFiles.MAX_BYTES.toInt()) + "--></keyboard>"))
         File(backup, CustomLayoutFiles.CONVERTED).writeText("q@2\np@1\n")
-        CustomLayouts.restore(backup, dir, "0.6.1")
+        assertEquals(3, CustomLayouts.restore(backup, dir, "0.6.1").size)
         val listed = CustomLayouts.list(dir)
         assertEquals(listOf("kept", "new", "same"), listed.map { it.id }.sorted())
         assertEquals("备份的", listed.single { it.id == "same" }.name)
@@ -147,8 +147,8 @@ class CustomLayoutsTest {
         val backup = File(folder.root, "backup").apply { mkdirs() }
         // one of the phone's ids (replaced, room or not), then new ones: only the first new one has room
         File(backup, "p1.xml").writeText(own("p1", name = "备份的"))
-        listOf("q1", "q2", "q3").forEach { File(backup, "$it.xml").writeText(own(it)) }
-        CustomLayouts.restore(backup, dir, "0.6.1")
+        listOf("q1", "q2", "q3").forEach { File(backup, "$it.xml").writeText(own(it, name = "布局$it")) }
+        assertEquals(listOf("布局q2", "布局q3"), CustomLayouts.restore(backup, dir, "0.6.1"))
         val ids = dir.list()!!.mapNotNull(CustomLayoutFiles::idOf).toSet()
         assertEquals(max, ids.size)
         assertTrue("q1" in ids && "q2" !in ids && "q3" !in ids)

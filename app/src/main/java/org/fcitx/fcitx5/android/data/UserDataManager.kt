@@ -8,6 +8,7 @@ import android.content.Context
 import android.os.Environment
 import androidx.annotation.VisibleForTesting
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -75,7 +76,9 @@ object UserDataManager {
         val packageName: String,
         val versionCode: Long,
         val versionName: String,
-        val exportTime: Long
+        val exportTime: Long,
+        /** The names of its layouts not restored. */
+        @Transient val layoutsLeft: List<String> = emptyList(),
     )
 
     internal class Dirs(
@@ -217,8 +220,9 @@ object UserDataManager {
                     throw IOException("cannot rename ${legacy.name}")
                 }
             }
-            restore(tempDir, origin == UserDataOrigin.Own, metadata.versionCode, dirs)
-            metadata
+            val layoutsLeft = mutableListOf<String>()
+            restore(tempDir, origin == UserDataOrigin.Own, metadata.versionCode, dirs, layoutsLeft)
+            metadata.copy(layoutsLeft = layoutsLeft)
         }
     }
 
@@ -258,7 +262,7 @@ object UserDataManager {
     internal var committing: () -> Unit = {}
 
     /** The unpacked old backup at [unpacked] put in place: all of it, now or at a later start, or where this throws nothing. */
-    private fun restore(unpacked: File, own: Boolean, versionCode: Long, dirs: Dirs) = PhoneBackup(dirs).restoring({ begin(it) }) {
+    private fun restore(unpacked: File, own: Boolean, versionCode: Long, dirs: Dirs, layoutsLeft: MutableList<String>) = PhoneBackup(dirs).restoring({ begin(it) }) {
         val old = File(home(), OLD)
         if (!unpacked.renameTo(old)) {
             // the cache may be apart from the files: once more the room
@@ -276,7 +280,7 @@ object UserDataManager {
             all.filter { it.isDirectory }.map(path).toSet(),
             packs.associate { it.name to "$OLD/${path(it)}" },
         )
-        commit(byTheOldRules(backup, listOf(File(old, CustomLayouts.DIR)), own, versionCode, dirs), dirs)
+        commit(byTheOldRules(backup, listOf(File(old, CustomLayouts.DIR)), own, versionCode, dirs, layoutsLeft), dirs)
     }
 
     /** Read and checked, not yet restored; [discard]ed or left for an hour it is gone. */
@@ -332,7 +336,8 @@ object UserDataManager {
         }
         val backup = RestorePlan.Contents(files, entries.filter { it.third.isDirectory }.map { it.first }.toSet(), packs)
         val layouts = listOf("", "android/").map { File(home(), "${PhoneBackup.STAGING}/$it${CustomLayouts.DIR}") }
-        return commit(made + byTheOldRules(backup, layouts, own = true, FIRST_WITH_SEPARATOR, dirs), dirs)
+        // those of its layouts left out were told of before it began ([Read.preview])
+        return commit(made + byTheOldRules(backup, layouts, own = true, FIRST_WITH_SEPARATOR, dirs, mutableListOf()), dirs)
     }
 
     // where a 0.7.1 backup had it; null: none of its files (the settings again, the learning already stashed, a pack's)
@@ -399,7 +404,7 @@ object UserDataManager {
         }
     }
 
-    private fun PhoneBackup.Restoring.byTheOldRules(backup: RestorePlan.Contents, layouts: List<File>, own: Boolean, versionCode: Long, dirs: Dirs): List<RestorePlan.Step> {
+    private fun PhoneBackup.Restoring.byTheOldRules(backup: RestorePlan.Contents, layouts: List<File>, own: Boolean, versionCode: Long, dirs: Dirs, layoutsLeft: MutableList<String>): List<RestorePlan.Step> {
         val made = mutableListOf<RestorePlan.Step>()
         stash(plan.stash(backup))
         // the clipboard's history is the backup's, its favourites both; one not kept fails the restore
@@ -422,7 +427,7 @@ object UserDataManager {
             if (versionCode < FIRST_WITH_SEPARATOR) record(made, ThemeSeparators.restoredFile().name) { ThemeSeparators.restoredBeforeSeparator(backup.packs.keys, it) }
         }
         val laidOut = File(home(), "$MADE/${CustomLayouts.DIR}")
-        runCatching { layouts.forEach { CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
+        runCatching { layouts.forEach { layoutsLeft += CustomLayouts.restore(it, dirs.layouts, ThemePackFiles.minAppVersion(BuildConfig.VERSION_NAME), laidOut) } }
             .onFailure { Timber.w(it, "layouts not restored") }
         laidOut.list().orEmpty().forEach { made += RestorePlan.Step("$MADE/${CustomLayouts.DIR}/$it", RestorePlan.LAYOUTS, it) }
         val places = made.map { it.root to it.rel }.toSet()
