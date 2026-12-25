@@ -754,8 +754,6 @@ impl<'l> T9Segmenter<'l> {
         d != typed && self.letters.is_code(d) && !self.letters.letters(d).is_empty()
     }
 
-    /// Adds, per key run from [at], whole syllables spelt with one key slipped to a neighbour, those spelt as
-    /// typed left out, each at its cheapest.
     fn corrected(&self, input: &[u16], at: usize, typed: &Typed, edges: &mut GraphEdges) {
         let t = &self.tables;
         let exact = |keys: &[u16]| t.whole.get(keys).filter(|_| keys.len() > 1).map(|e| &t.arena[e.m as usize]);
@@ -778,6 +776,8 @@ impl<'l> T9Segmenter<'l> {
         corrected(input, at, typed, &reads, edges);
     }
 
+    /// Adds, per key run from [at], whole syllables spelt with one key slipped to a neighbour, those spelt as
+    /// typed left out, each at its cheapest.
     fn slipped(
         &self,
         input: &[u16],

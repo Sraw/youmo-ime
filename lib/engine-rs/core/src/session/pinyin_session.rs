@@ -358,6 +358,8 @@ pub(super) struct Piece {
     pub end: usize,
     pub entries: Option<Vec<Entry>>,
     pub learned: Option<Pick>,
+    /// Its last key and the next, put in this order for it: they go back with it, if still there.
+    pub swapped: Option<[u16; 2]>,
 }
 
 /// A piece picked gone back to: it and the pieces after it, with the input and keys after it, set aside while the
@@ -900,9 +902,11 @@ impl<'d> PinyinSession<'d> {
         };
         if types {
             let h = self.held.take().expect("a piece gone back to");
-            self.pieces.extend(h.pieces.into_iter().next());
             self.input.extend(h.input);
             self.recorder.pressed.append(h.pressed);
+            let mut pieces = h.pieces.into_iter();
+            self.pieces.extend(pieces.next());
+            pieces.for_each(|p| self.swap_back(&p));
             self.cursor = end;
         }
         types
@@ -1082,10 +1086,11 @@ impl<'d> PinyinSession<'d> {
             self.cursor = self.input.len();
             self.input.extend(h.input);
             self.recorder.pressed.append(h.pressed);
+            h.pieces.iter().for_each(|p| self.swap_back(p));
             self.read();
             return self.snapshot(Text::new(), true);
         }
-        if self.cursor == self.read_from() && self.pieces.pop().is_some() {
+        if self.cursor == self.read_from() && self.pop_piece() {
             self.read();
             return self.snapshot(Text::new(), true);
         }
@@ -1101,7 +1106,7 @@ impl<'d> PinyinSession<'d> {
         };
         if let Some((given, had, keys)) = given {
             while self.pieces.last().is_some_and(|p| p.end > given) {
-                self.pieces.pop();
+                self.pop_piece();
             }
             self.fixes_edited(given, had, keys, false);
             self.stood_replaced(given, had, keys, false);
@@ -1124,7 +1129,7 @@ impl<'d> PinyinSession<'d> {
                 self.input.remove(self.cursor);
             }
             while self.pieces.last().is_some_and(|p| p.end > self.cursor || p.end >= self.input.len()) {
-                self.pieces.pop();
+                self.pop_piece();
             }
         }
         self.read();
@@ -1214,8 +1219,15 @@ impl<'d> PinyinSession<'d> {
         if let Some(at) = swapped {
             self.swap_keys(at);
             self.read();
-            let picked = self.pick_text(&c.text, over.end);
-            return picked.unwrap_or_else(|| self.snapshot(Text::new(), true));
+            if let Some(picked) = self.pick_text(&c.text, over.end) {
+                if let Some(p) = self.pieces.last_mut().filter(|p| p.end == at + 1) {
+                    p.swapped = Some([self.input[at], self.input[at + 1]]);
+                }
+                return picked;
+            }
+            self.swap_keys(at);
+            self.read();
+            return self.snapshot(Text::new(), true);
         }
         if let Some(h) = self.held.take() {
             return self.picked_again(&c, &over, h);
@@ -1223,7 +1235,7 @@ impl<'d> PinyinSession<'d> {
         let entries = if self.user.is_none() { None } else { self.entries(&c, None) };
         let learned = self.pick_of(&c, &over);
         let end = self.read_from() + over.end;
-        self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned });
+        self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned, swapped: None });
         if self.pieces.last().is_some_and(|p| p.end < self.input.len()) {
             self.read();
             return self.snapshot(Text::new(), true);
@@ -1273,7 +1285,8 @@ impl<'d> PinyinSession<'d> {
         }
         // another reading of the same keys goes over the second press too
         let over = shown.iter().find(|&&(s, e)| {
-            graph.slip(e, s) == Some((graph.edge_text(e).len() - 1, Slip::Twice)) && graph.to(e) == c.end + 1
+            let keys = graph.edge_text(e).len();
+            graph.slip(e, s) == Some((keys - 1, Slip::Twice)) && graph.from(e) + keys == c.end + 1
         });
         let Some(&(_, e)) = over else { return (c.clone(), None) };
         let mut ends = c.ends.clone();
@@ -1285,6 +1298,22 @@ impl<'d> PinyinSession<'d> {
     pub(super) fn swap_keys(&mut self, at: usize) {
         self.input.swap(at, at + 1);
         self.recorder.pressed.swap(at);
+    }
+
+    // the last piece picked taken back, its keys as they were pressed
+    fn pop_piece(&mut self) -> bool {
+        let Some(p) = self.pieces.pop() else { return false };
+        self.swap_back(&p);
+        true
+    }
+
+    fn swap_back(&mut self, p: &Piece) {
+        let Some(keys) = p.swapped else { return };
+        let (at, to) = (p.end - 1, p.end + 1);
+        // a syllable may have been taken over the second
+        if self.input.get(at..to) == Some(&keys[..]) && self.recorder.pressed.by_hand(at, to) == [true; 2] {
+            self.swap_keys(at);
+        }
     }
 
     /// The candidate [text] of the input read again, over [end] of it at least, picked; None if there is none.
@@ -1306,18 +1335,23 @@ impl<'d> PinyinSession<'d> {
         let end = self.read_from() + over.end;
         let mut after = h.pieces.into_iter();
         let was = after.next().expect("the piece gone back to");
+        let mut dropped = None;
         if was.end == end && lossy(&was.text) == c.text {
             self.pieces.push(was);
         } else {
             let entries = if self.user.is_none() { None } else { self.entries(c, None) };
             let learned = self.pick_of(c, over);
-            self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned });
+            let swapped = was.swapped.filter(|_| was.end == end);
+            self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned, swapped });
+            dropped = swapped.is_none().then_some(was);
         }
         let whole = end == self.input.len();
         self.input.extend(h.input);
         self.recorder.pressed.append(h.pressed);
         if whole {
             self.pieces.extend(after);
+        } else {
+            dropped.into_iter().chain(after).for_each(|p| self.swap_back(&p));
         }
         self.cursor = self.input.len();
         self.read();

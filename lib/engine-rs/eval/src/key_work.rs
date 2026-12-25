@@ -293,13 +293,25 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
     let full = Box::new(PinyinSegmenter::with(&[], true, false).with_corrections(all));
     let shuangpin = Box::new(ShuangpinSegmenter::new(scheme, &[], true, true).with_corrections(all));
     for (name, lines, keys, user, caps) in [
-        ("full pinyin", pinyin.clone(), Keys::Plain(full), None, capped(4400.0, 360.0)),
-        ("the nine keys", on(&pinyin, letters)?, Keys::Keyed(t9(letters)), None, capped(22000.0, 4140.0)),
-        ("the 14 keys", on(&pinyin, g14)?, Keys::Keyed(t9(g14)), None, capped(10820.0, 1750.0)),
-        ("注音九键", zhuyin_nine, Keys::Keyed(t9(ZhuyinKeys::nine())), None, capped(9540.0, 1140.0)),
-        ("小鹤", whole.clone(), Keys::Plain(shuangpin), typed, capped(16650.0, 710.0)),
-        ("小鹤 14 keys", on(&whole, g14)?, Keys::Keyed(grouped(g14)), typed, capped(33000.0, 2200.0)),
-        ("小鹤 nine keys", on(&whole, sp9)?, Keys::Keyed(grouped(sp9)), typed, capped(67500.0, 6030.0)),
+        ("full pinyin", pinyin.clone(), Keys::Plain(full), None, [3770.0, 305.0, 6510.0, f64::INFINITY]),
+        (
+            "the nine keys",
+            on(&pinyin, letters)?,
+            Keys::Keyed(t9(letters)),
+            None,
+            [22000.0, 4140.0, 20790.0, f64::INFINITY],
+        ),
+        ("the 14 keys", on(&pinyin, g14)?, Keys::Keyed(t9(g14)), None, [10210.0, 1630.0, 12500.0, f64::INFINITY]),
+        ("注音九键", zhuyin_nine, Keys::Keyed(t9(ZhuyinKeys::nine())), None, [9540.0, 1140.0, 12830.0, f64::INFINITY]),
+        ("小鹤", whole.clone(), Keys::Plain(shuangpin), typed, [16650.0, 710.0, 8970.0, f64::INFINITY]),
+        ("小鹤 14 keys", on(&whole, g14)?, Keys::Keyed(grouped(g14)), typed, [33000.0, 2200.0, 19520.0, f64::INFINITY]),
+        (
+            "小鹤 nine keys",
+            on(&whole, sp9)?,
+            Keys::Keyed(grouped(sp9)),
+            typed,
+            [67500.0, 6030.0, 43130.0, f64::INFINITY],
+        ),
     ] {
         let taken = bench.type_(&lines, &keys, user, Tapped::No)?;
         bench.held(&format!("{name}, corrected"), taken, caps);

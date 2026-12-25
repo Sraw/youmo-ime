@@ -135,7 +135,9 @@ pub mod flags {
     pub const SWAP_IN: i32 = 128;
 
     /// A word read [so_far] (0 at its start) going on over a match of [flags]: what it is then, None if it may not. One
-    /// key pressed twice, left out or swapped a word; it does not end while [SWAP_OUT] is in it.
+    /// key pressed twice, left out or swapped a word; it does not end while [SWAP_OUT] is in it. Whatever walks a graph
+    /// word by word over such edges asks it: the lattice's `collect` and `collect_start`, `session/reading.rs`'s and
+    /// `session/habit_order.rs`'s walks; `session/retype.rs`'s knows no words, so only of [SWAP_OUT].
     #[inline]
     pub fn goes_on(so_far: i32, flags: i32) -> Option<i32> {
         if (so_far & SWAP_OUT != 0) != (flags & SWAP_IN != 0) {

@@ -128,12 +128,21 @@ impl Best {
     }
 }
 
+// a syllable's keys at most, one of them pressed twice
+const MOST: usize = 7;
+
+fn copy(keys: &[u16]) -> [u16; MOST] {
+    let mut out = [0; MOST];
+    out[..keys.len()].copy_from_slice(keys);
+    out
+}
+
 /// Adds edges from [at] of what the keys spell with one of [Reads::on]; only keys typed by hand.
 pub(super) fn corrected(input: &[u16], at: usize, typed: &Typed, r: &Reads, edges: &mut GraphEdges) {
     let Some(by_hand) = typed.by_hand.filter(|_| r.on.any()) else { return };
     let (on, c) = (r.on, &r.costs);
     let key = |i: usize| i < input.len() && by_hand[i] && (r.key)(input[i]);
-    let most = if r.pairs { 3 } else { 7 };
+    let most = if r.pairs { 3 } else { MOST };
     let run = (at..at + most + 1).take_while(|&i| key(i)).count();
     // 双拼's keys go by twos: past one too many or too few they would read as anything
     let even = !r.pairs || (0..at).rev().take_while(|&i| key(i)).count() % 2 == 0;
@@ -145,9 +154,9 @@ pub(super) fn corrected(input: &[u16], at: usize, typed: &Typed, r: &Reads, edge
         if on.twice && even && n > if r.pairs { 2 } else { 1 } {
             // of three alike the second stands for the third
             for i in (1..n).filter(|&i| keys[i] == keys[i - 1] && (i < 2 || keys[i - 2] != keys[i])) {
-                let mut once = keys.to_vec();
-                once.remove(i);
-                if let Some(m) = (r.exact)(&once) {
+                let mut once = copy(keys);
+                once.copy_within(i + 1..n, i);
+                if let Some(m) = (r.exact)(&once[..n - 1]) {
                     let alone = (r.alone)(keys[i]) && (r.exact)(&keys[..i]).is_some();
                     best.put_all(m, full, c.twice + if alone { c.alone } else { 0.0 }, i, Slip::Twice);
                 }
@@ -169,9 +178,9 @@ pub(super) fn corrected(input: &[u16], at: usize, typed: &Typed, r: &Reads, edge
         let swaps = on.swapped && if r.pairs { n == 2 } else { n <= 6 };
         if swaps {
             for i in (1..n).filter(|&i| keys[i] != keys[i - 1]) {
-                let mut other = keys.to_vec();
+                let mut other = copy(keys);
                 other.swap(i, i - 1);
-                if let Some(m) = (r.exact)(&other) {
+                if let Some(m) = (r.exact)(&other[..n]) {
                     best.put_all(m, full, c.swapped + legal, i - 1, Slip::Swapped);
                 }
             }
@@ -182,18 +191,18 @@ pub(super) fn corrected(input: &[u16], at: usize, typed: &Typed, r: &Reads, edge
         }
         // over two syllables of a word: this one's last key is the one after it, that one's first the one before it
         if n < run && input[at + n] != keys[n - 1] {
-            let mut other = keys.to_vec();
+            let mut other = copy(keys);
             other[n - 1] = input[at + n];
-            if let Some(m) = (r.exact)(&other) {
+            if let Some(m) = (r.exact)(&other[..n]) {
                 let mut best = Best::default();
                 best.put_all(m, None, c.swapped, n - 1, Slip::Key(input[at + n]));
                 best.edge(at, n, SWAP_OUT, edges);
             }
         }
-        if at > 0 && key(at - 1) && input[at - 1] != keys[0] {
-            let mut other = keys.to_vec();
+        if edges.swapped_to(at) && key(at - 1) && input[at - 1] != keys[0] {
+            let mut other = copy(keys);
             other[0] = input[at - 1];
-            if let Some(m) = (r.exact)(&other) {
+            if let Some(m) = (r.exact)(&other[..n]) {
                 let mut best = Best::default();
                 best.put_all(m, None, 0.0, 0, Slip::Key(input[at - 1]));
                 best.edge(at, n, SWAP_IN, edges);

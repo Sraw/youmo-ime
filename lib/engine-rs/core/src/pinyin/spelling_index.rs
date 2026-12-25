@@ -3,7 +3,7 @@
 
 use super::Fuzzy;
 use super::corrections::{Shorts, one_short};
-use super::flags::{COMPLETION, FUZZY, NEIGHBOUR, TYPO};
+use super::flags::{COMPLETION, FIXED, FUZZY, NEIGHBOUR, SWAP_IN, SWAP_OUT, TYPO};
 use super::syllables;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, OnceLock};
@@ -26,6 +26,12 @@ impl SyllableMatches {
 
     pub fn is_empty(&self) -> bool {
         self.syllables.is_empty()
+    }
+
+    /// The flags [`goes_on`](super::flags::goes_on) asks of, the same for all of an edge's.
+    #[inline]
+    pub(crate) fn fixing(&self) -> i32 {
+        self.flags.first().map_or(0, |f| f & (FIXED | SWAP_OUT | SWAP_IN))
     }
 
     /// Not only a typo: a syllable as typed.

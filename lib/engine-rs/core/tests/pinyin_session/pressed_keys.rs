@@ -86,6 +86,29 @@ fn a_letter_pressed_for_and_a_glide_are_marked() {
     assert_eq!(keys.length(), 0);
 }
 
+// @Uat("SP-127")
+#[test]
+fn only_a_key_pressed_for_itself_alone_is_typed_by_hand() {
+    let by_hand = |change: &dyn Fn(&mut PressedKeys)| {
+        let mut keys = typed("6442");
+        change(&mut keys);
+        keys.by_hand(0, 4)
+    };
+    assert_eq!(by_hand(&|_| ()), [true; 4]);
+    let but_the_second = [true, false, true, true];
+    assert_eq!(by_hand(&|k| k.set(1, u16s("i"), true)), but_the_second, "pressed for a letter of its");
+    assert_eq!(by_hand(&|k| k.set_column(1, u16s("i"))), but_the_second, "a letter off the bar");
+    assert_eq!(by_hand(&|k| k.pin(1, 2, u16s("yi"), u16s("4"))), but_the_second, "a syllable off the bar");
+    assert_eq!(by_hand(&|k| k.replace(1, 3, 2, u16s("44"), 0)), [true, false, false, true], "one for two places");
+    let glided = |k: &mut PressedKeys| {
+        k.delete(1, &u16s("6442"), None);
+        k.insert(1, &u16s("4"), true, f32::NAN, None, None, None);
+    };
+    assert_eq!(by_hand(&glided), but_the_second, "glided");
+    let separated = |k: &mut PressedKeys| k.insert(1, &u16s("'"), false, f32::NAN, None, None, None);
+    assert_eq!(by_hand(&separated), but_the_second, "a separator");
+}
+
 const X: f32 = f32::NAN;
 
 // equal, NaN as itself

@@ -4,7 +4,8 @@
 //! A key pressed twice, left out or swapped with the next: read, shown, picked, offered and learned as meant, on every
 //! keyboard and with no word of where a key was touched.
 
-use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
+use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown, strings};
+use youmo_engine::learn::LearnRecord;
 use youmo_engine::pinyin::{
     Corrections, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinScheme, ShuangpinSegmenter,
     T9Segmenter, ZhuyinKeys,
@@ -361,4 +362,126 @@ fn letters_glided_or_chosen_are_read_as_they_are() {
     s.act(Action::Reset);
     assert_eq!(lossy(&s.keys("nnihao").preedit), "ni hao");
     assert_eq!(s.s.keys_pressed(), u16s("nnihao"));
+}
+
+// what Enter types of the keys as they are now
+fn raw(s: &mut Typist) -> String {
+    lossy(&s.act(Action::CommitRaw).commit)
+}
+
+fn plain26(l: &Learner, on: Corrections) -> Typist {
+    typist(l, FULL26, Keys::Plain(Box::new(PinyinSegmenter::with(&[], false, false).with_corrections(on))), false)
+}
+
+// @Uat("SP-127")
+#[test]
+fn a_pick_taken_back_leaves_the_keys_as_they_were_pressed() {
+    let l = Learner::new(greetings());
+    let picked = || {
+        let mut s = plain26(&l, ALL);
+        s.keys("nhiaoma");
+        assert_eq!(lossy(&s.take("你").preedit), "你hao ma");
+        s
+    };
+    let mut s = picked();
+    // the pick stands: its keys are in order
+    assert_eq!(raw(&mut s), "你haoma");
+    let mut s = picked();
+    s.act(Action::Step(i32::MIN));
+    s.act(Action::Backspace);
+    assert_eq!(raw(&mut s), "nhiaoma");
+    // gone back to
+    let mut s = picked();
+    s.act(Action::Step(i32::MIN));
+    s.act(Action::Step(-1));
+    s.act(Action::Backspace);
+    assert_eq!(raw(&mut s), "nhiaoma");
+    // the key after it put in since is not the one swapped
+    let mut s = picked();
+    s.act(Action::Step(i32::MIN));
+    s.act(Action::key(u16::from(b'h')));
+    s.act(Action::Step(i32::MIN));
+    s.act(Action::Backspace);
+    assert_eq!(raw(&mut s), "nihhaoma");
+}
+
+// @Uat("SP-127")
+#[test]
+fn one_key_a_word_is_read_as_pressed_twice_left_out_or_swapped() {
+    let l = Learner::new(lexicon(&[("你好", -2.0, "ni hao")], &[]));
+    let first = |keys: &str| shown(&plain26(&l, ALL).keys(keys)).first().cloned();
+    for one in ["nnihao", "nihhao", "nihaoo", "nhiao", "inhao"] {
+        assert_eq!(first(one).as_deref(), Some("你好"), "{one}");
+    }
+    for keys in ["nnihhao", "inhhao", "nnihoa", "nhiaoo"] {
+        assert_ne!(first(keys).as_deref(), Some("你好"), "{keys}");
+    }
+}
+
+// @Uat("SP-127")
+#[test]
+fn an_imported_word_is_read_as_any_other_one_key_a_word_and_learned_as_meant() {
+    const NAME: &str = "倪昊码象";
+    let words = [("倪", -4.0, "ni"), ("昊", -4.0, "hao"), ("码", -4.0, "ma"), ("象", -4.0, "xiang")];
+    let typed = |keys: &str, on: Corrections| {
+        let l = Learner::new(lexicon(&words, &[]));
+        l.log.lock().unwrap().imports(vec![
+            LearnRecord::ImportBatch { id: 1, file: u16s("f"), local_day: 20_000, count: 1 },
+            LearnRecord::Imported { batch: 1, order: 0, text: u16s(NAME), reading: u16s("ni hao ma xiang") },
+        ]);
+        let mut s = plain26(&l, on);
+        let listed = shown(&s.keys(keys)).contains(&NAME.to_string());
+        listed.then(|| {
+            s.take(NAME);
+            filed(&l)[0].clone()
+        })
+    };
+    let learned = Some("nihaomaxiang".to_string());
+    // nhiao: swapped over two syllables
+    for one in ["nihaomaxiang", "nnihaomaxiang", "nihomaxiang", "nihaomaxinag", "nhiaomaxiang", "nihaommaxiang"] {
+        assert_eq!(typed(one, ALL), learned, "{one}");
+        assert_eq!(typed(one, Corrections::default()).is_some(), one == "nihaomaxiang", "{one}");
+    }
+    // a character at a time
+    for two in ["nnihhaomaxiang", "nihhaomaxxiang"] {
+        assert_eq!(typed(two, ALL), learned, "{two}");
+    }
+}
+
+// @Uat("SP-127")
+#[test]
+fn keys_that_spell_as_typed_are_read_so_before_a_correction_as_likely() {
+    let first = |words: &[(&str, f32, &str)], keys: &str| {
+        let l = Learner::new(lexicon(words, &[]));
+        shown(&plain26(&l, ALL).keys(keys))[0].clone()
+    };
+    // na for an, a likelier character by 5
+    assert_eq!(first(&[("安", -7.0, "an"), ("那", -2.0, "na")], "an"), "安");
+    assert_eq!(first(&[("安", -8.0, "an"), ("那", -2.0, "na")], "an"), "那");
+    // jiao o, not jiao with its o pressed twice
+    assert_eq!(first(&[("交", -2.0, "jiao"), ("哦", -4.0, "o")], "jiaoo"), "交哦");
+    assert_eq!(first(&[("你", -2.0, "ni"), ("衣", -9.0, "yi")], "nii"), "你");
+}
+
+// @Uat("SP-127")
+#[test]
+fn any_word_picked_over_a_key_pressed_twice_takes_both_presses_and_a_separator_after_them() {
+    let words = [("好", -2.0, "hao"), ("高", -2.5, "gao"), ("哈", -3.0, "ha"), ("吗", -2.0, "ma")];
+    let (name, sent, keys) = shuangpin().into_iter().find(|b| b.0 == "双拼九键").unwrap();
+    let l = Learner::new(lexicon(&words, &[]));
+    for typed in ["hccma", "hcc'ma"] {
+        for text in ["好", "高", "哈"] {
+            let mut s = typist(&l, name, keys(), false);
+            typed.chars().for_each(|c| _ = s.act(Action::key(if c == '\'' { 39 } else { sent(c) })));
+            assert_eq!(lossy(&s.take(text).preedit), format!("{text}ma"), "{typed}");
+        }
+    }
+}
+
+// @Uat("SP-127")
+#[test]
+fn a_letter_no_word_begins_with_is_kept_though_a_swap_might_end_before_it() {
+    let l = Learner::new(greetings());
+    let mut s = plain26(&l, Corrections { swapped: true, ..Corrections::default() });
+    assert_eq!(strings(&s.keys("nihaoihao").candidates)[0], "你好i好");
 }

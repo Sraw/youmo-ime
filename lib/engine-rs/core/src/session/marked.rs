@@ -105,7 +105,7 @@ impl PinyinSession<'_> {
         if lead {
             let text = now[..index].concat();
             let words = self.words.last_two(&text);
-            self.pieces.push(Piece { text, words, end: start, entries: None, learned: None });
+            self.pieces.push(Piece { text, words, end: start, entries: None, learned: None, swapped: None });
         }
         swapped.iter().for_each(|&at| self.swap_keys(at));
         let input = self.input.split_off(to);
@@ -410,6 +410,8 @@ impl PinyinSession<'_> {
         if let Some(n) = self.nine_keys.as_mut() {
             n.edited(at, removed, added);
         }
+        // the key that goes back with a piece is no longer the one after it
+        self.pieces.iter_mut().filter(|p| at <= p.end).for_each(|p| p.swapped = None);
         self.stood_edited(at, removed, added, separates);
         self.fixes_edited(at, removed, added, separates);
     }
