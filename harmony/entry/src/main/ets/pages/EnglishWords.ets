@@ -7,7 +7,7 @@ import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, UndoOffer } from '../common/ListUndo';
 import {
-  correctsAgain, ENGLISH, EnglishRow, englishDetail, EnglishRead, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
+  AnswerWatch, correctsAgain, ENGLISH, EnglishRow, englishDetail, EnglishRead, ListsRead, listStatus, opsMissed, opsOf, queued, resultSaid, undoRefused, WORD_OPS, WordOp, WORDS_ASKED
 } from '../common/Words';
 import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -35,6 +35,8 @@ struct EnglishWordsPage {
     this.gone = said;
   });
 
+  private readonly watch: AnswerWatch = new AnswerWatch(() => this.s.wordsAsked !== this.s.wordsAnswered, () => this.reread());
+
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
@@ -44,11 +46,17 @@ struct EnglishWordsPage {
   }
 
   aboutToDisappear(): void {
+    this.watch.hidden();
     this.offer.drop();
   }
 
   onPageShow(): void {
     this.reread();
+    this.watch.shown();
+  }
+
+  onPageHide(): void {
+    this.watch.hidden();
   }
 
   private reread(): void {

@@ -356,21 +356,27 @@ export default function settleTest() {
 
     it('lists_asked_for_alone_wait_for_the_keyboard_to_show_and_for_the_word_typed', 0, async () => {
       const p = new Phone();
-      p.app.put(WORDS_ASKED, '7');
+      p.app.put(WORDS_ASKED, '6');
       const k = p.keyboard();
       k.holds = true;
       const answered = (): string => p.app.read().wordsAnswered;
       const waits = (): number => k.waiting.length;
+      // none written yet: at once
+      k.field();
+      await written();
+      expect(waits()).assertEqual(0);
+      expect(answered()).assertEqual('6');
+      p.app.put(WORDS_ASKED, '7');
       k.field();
       k.field();
       await written();
       expect(waits()).assertEqual(1);
-      expect(answered() === '7').assertFalse();
+      expect(answered()).assertEqual('6');
       k.typing = true;
       k.passed();
       await written();
       expect(waits()).assertEqual(1);
-      expect(answered() === '7').assertFalse();
+      expect(answered()).assertEqual('6');
       k.typing = false;
       k.passed();
       await written();
@@ -394,6 +400,24 @@ export default function settleTest() {
       await written();
       expect(waits()).assertEqual(0);
       expect(answered()).assertEqual('9');
+    });
+
+    it('the_lists_of_before_a_clear_are_written_over_at_once', 0, async () => {
+      const p = new Phone();
+      p.app.put(WORDS_ASKED, '7');
+      const k = p.keyboard();
+      k.field();
+      await written();
+      k.holds = true;
+      const before = p.app.read().words;
+      p.clear(false);
+      k.field();
+      await written();
+      expect(k.waiting.length).assertEqual(0);
+      const after = p.app.read();
+      expect(after.wordsAnswered).assertEqual(after.wordsAsked);
+      expect(after.words === before).assertFalse();
+      expect(p.listed()).assertEqual('clear,symbols');
     });
 
     // @Uat("WD-126")

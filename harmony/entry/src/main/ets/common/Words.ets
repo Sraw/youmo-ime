@@ -606,3 +606,31 @@ export function wordsAnswerPut(doors: WordDoors, mail: WordMail, now: number, re
   }
   return Promise.all(puts).then(() => {});
 }
+
+// how often what the keyboard wrote is read while it is waited for
+const WAITING_MS = 1000;
+
+/** While its page is shown, [again] every second that [waits]: the keyboard opened on a field of the page answers meanwhile. */
+export class AnswerWatch {
+  private readonly waits: () => boolean;
+  private readonly again: () => void;
+  private timer: number = -1;
+
+  constructor(waits: () => boolean, again: () => void) {
+    this.waits = waits;
+    this.again = again;
+  }
+
+  shown(ms: number = WAITING_MS): void {
+    this.hidden();
+    this.timer = setInterval(() => {
+      if (this.waits()) {
+        this.again();
+      }
+    }, ms);
+  }
+
+  hidden(): void {
+    clearInterval(this.timer);
+  }
+}

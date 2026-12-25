@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
-  ADDED, anyUnsaved, BLOCKED, correctsAgain, DEMOTED, ENGLISH, englishWaiting, EnglishRead, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
+  ADDED, AnswerWatch, anyUnsaved, BLOCKED, correctsAgain, DEMOTED, ENGLISH, englishWaiting, EnglishRead, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
   TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, undoRefused, WordLists, WordOp, WordRow,
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordsGone, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut
 } from '../main/ets/common/Words';
@@ -497,6 +497,25 @@ export default function wordsTest() {
       const rows = [w('undo', 1, false), w("don't", 1, false), w('do', 1, false)];
       expect(englishFound(rows, 'do').map((r: EnglishRow) => r.text).join()).assertEqual("don't,do,undo");
       expect(englishFound(rows, ' ').length).assertEqual(3);
+    });
+
+    it('aShownPageLooksAgainUntilWhatItAskedForIsThere', 0, async () => {
+      let answered = false;
+      let looked = 0;
+      const watch = new AnswerWatch(() => !answered, () => {
+        looked++;
+        answered = looked === 3;
+      });
+      const passed = (ms: number): Promise<void> => new Promise<void>((done: () => void) => {
+        setTimeout(done, ms);
+      });
+      watch.shown(5);
+      await passed(200);
+      expect(looked).assertEqual(3);
+      answered = false;
+      watch.hidden();
+      await passed(50);
+      expect(looked).assertEqual(3);
     });
   });
 }

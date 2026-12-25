@@ -366,9 +366,10 @@ export class Settler {
     return cleared;
   }
 
-  // what was asked of the words done now, with the lists as it left them; the lists alone once the keyboard shows
+  // what was asked of the words done now, with the lists as it left them; the lists alone once the keyboard shows, but at
+  // once where those written are of before a clear, a restore or an import, or there are none
   private words(s: Settings, mail: Mailbox, put: MailPut): void {
-    if (opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0) {
+    if (opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0 || (s.wordsAnswered === '' && s.wordsAsked !== '')) {
       this.wordsNow(s, mail, put);
     } else if (s.wordsAsked !== s.wordsAnswered && !this.listing) {
       this.listLater(mail, put);
