@@ -302,8 +302,11 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
    and the rest of `Session`. A case's file holds its script (`@`, `?` and `>` lines), so the other sessions'
    dumps share the format. The log's changes reach the Rust session's model at its next read (`UserSide::sync`):
    each is applied in turn against the state it left (the
-   log's `changing` hook keeps that state when another record follows before the sync), and every read syncs
-   first. `core/tests/user_side.rs` holds a step of several records (commits
+   log's `changing` hook copies that state, the whole of it, when another record follows before the sync), and every read
+   syncs first. A copy of 10,000 rows is 9 MB, so what writes several records in one action syncs between them (a run's
+   words, `TableSession::learn_word`) or makes them one change (commits deleted together, `LearnLog::undo_all`);
+   `UserSide::states_copied` counts the copies. `HabitCounts`'s random test holds an undo to all counted anew.
+   `core/tests/user_side.rs` holds a step of several records (commits
    taken back and committed again, pins, forgets) to the same records synced one by one.
    生僻字屏蔽 (`parity/user/rare*`): a made-up `pinyin.data` and character levels, the grid's
    rows and the choice's changes over scripts of levels and picks. Word lists (`parity/user-imports/`): the JVM's

@@ -44,7 +44,7 @@ impl FieldJournal {
 
     pub fn settle(&mut self, r: &Record) {
         let habits = r.habits;
-        self.now(r).settle(&mut |c| habits.learns() && habits.undo(c));
+        self.now(r).settle(&mut |all| if habits.learns() { habits.undo_all(all) } else { vec![false; all.len()] });
     }
 
     /// `before`: a context checks the field; anything else settles deletions, a Reset leaving the field unknown.
