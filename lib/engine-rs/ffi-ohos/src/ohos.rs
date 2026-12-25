@@ -665,8 +665,8 @@ impl Engine {
         self.typist.revert_words().map_err(failed)
     }
 
-    /// After an open on [dir] that merged a restore: its imported words past what the keyboard's memory holds taken back,
-    /// how many.
+    /// Once a restore was merged as an engine opened on [dir]: its imported words past what the keyboard's memory holds
+    /// taken back, how many.
     #[napi(catch_unwind)]
     pub fn trim_restored(&self, dir: String) -> Result<u32> {
         let n = self.typist.trim_restored(Path::new(&dir), word_files::MAX_WORDS).map_err(failed)?;

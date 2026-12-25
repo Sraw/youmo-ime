@@ -867,10 +867,11 @@ export class Engine {
   exportWords(to: string): Exported;
   /** Android's 退回恢复前: the learning as it was before the last restore was merged in. */
   revertWords(): void;
+  /** Once a restore was merged as an engine opened on dir: its imported words past the keyboard's memory taken back, how
+   *  many. */
+  trimRestored(dir: string): number;
   /** Imports from, which prepareImport wrote of the file named name and said holds words (undefined: a backup). One
    *  that throws may have done part of it; importing it again does the rest. */
-  /** After an open on dir that merged a restore: its imported words past the keyboard's memory taken back, how many. */
-  trimRestored(dir: string): number;
   importPrepared(from: string, name: string, words: number | undefined): ImportDone;
   /** 导入的词: the lists imported, the newest first, those with nothing left to undo left out. */
   importBatches(): ImportBatch[];
