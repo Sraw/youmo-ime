@@ -88,8 +88,9 @@ struct Listed {
 #[derive(Default)]
 pub struct TableRegistry<'d> {
     tables: RefCell<BTreeMap<String, Rc<Table<'d>>>>,
-    // the user's words as a table let go had them coded: 100 000 are 2.5 MB, and 100 ms to code again
-    coded: RefCell<HashMap<String, Rc<RefCell<Coding>>>>,
+    // the last table let go, with the user's words as it had them coded: 100 000 are 2.5 MB, and 100 ms to code again.
+    // No other table's, which an iPhone's keyboard has no room for
+    coded: RefCell<Option<(String, Rc<RefCell<Coding>>)>>,
     look_ups: RefCell<HashMap<String, Rc<Cell<bool>>>>,
     warm_ups: RefCell<Option<Arc<dyn crate::store::Executor>>>,
     // the merged file's words by their characters' strokes, for 笔画; None where there is no file to open
@@ -129,7 +130,8 @@ impl<'d> TableRegistry<'d> {
         let log = learner.log();
         convert(&log, &dictionary);
         let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(log)));
-        let coded = self.coded.borrow_mut().remove(im).unwrap_or_default();
+        let kept = self.coded.borrow_mut().take().filter(|(k, _)| k == im);
+        let coded = kept.map(|(_, c)| c).unwrap_or_default();
         let t = Rc::new(Table { dictionary, saved, coded, im: im.to_string(), indexing: RefCell::default() });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());
         Ok(Some(t))
@@ -146,14 +148,14 @@ impl<'d> TableRegistry<'d> {
         let typed: std::collections::HashSet<&str> =
             super::im::TABLES.iter().map(|t| super::im::table_of(t, wubi98)).collect();
         self.tables.borrow_mut().retain(|k, _| typed.contains(k.as_str()));
-        self.coded.borrow_mut().retain(|k, _| typed.contains(k.as_str()));
+        self.coded.borrow_mut().take_if(|(k, _)| !typed.contains(k.as_str()));
     }
 
     /// Lets go of [im]'s table, read anew at its next key; the user's words stay coded for it.
     pub fn let_go(&self, im: &str) {
         if let Some(t) = self.tables.borrow_mut().remove(im) {
             t.coded.borrow_mut().back = true;
-            self.coded.borrow_mut().insert(im.to_string(), t.coded.clone());
+            *self.coded.borrow_mut() = Some((im.to_string(), t.coded.clone()));
         }
     }
 
@@ -171,7 +173,7 @@ impl<'d> TableRegistry<'d> {
     pub fn closed(&self) {
         self.let_go_indexes();
         self.tables.borrow_mut().clear();
-        self.coded.borrow_mut().clear();
+        *self.coded.borrow_mut() = None;
     }
 
     /// Each merged file's index is asked for again at its next use.
@@ -457,6 +459,8 @@ impl<'d> Shared<'d> {
                 let (words, at, from) = match &c.made {
                     Some(l) if l.key == key => (l.words.clone(), l.at, l.from),
                     _ => {
+                        // before the new, not beside it
+                        (c.made, c.listed) = (None, None);
                         let w = Rc::new(CodedWords::new(dictionary, |put| model.for_each_listed(put)));
                         c.made = Some(Listed { key, words: w.clone(), at: model.listings, from: since.len() });
                         (w, model.listings, since.len())
