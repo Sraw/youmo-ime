@@ -130,7 +130,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 关掉的自定义短语，编辑以后还是关着；它不再有拖动的把手，排在哪儿由 **候选位置** 定。安卓。
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
-- 18 键、14 键上一个手指在一个键上滑动时，另一个手指点这个键不再没反应。安卓、鸿蒙、iPhone 都有。
+- 一个手指在 18 键、14 键的一个键上，或在空格、退格上滑动时，另一个手指点这个键不再没反应。安卓、鸿蒙、iPhone 都有。
 - 自己分组的布局给双拼用时，**用在…** 里双拼打着勾，也能取消了。只有安卓有这个问题。
 - 接实体键盘打字时转屏，候选窗不再跑到左上角盖住内容。只有安卓有这个问题。
 - 在密码框、无痕框里粘贴，不再为了「重复上屏」多读一次剪贴板。只有安卓有这个问题。
@@ -223,7 +223,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A custom phrase turned off stays off when edited, and has no drag handle, as its place is its 候选位置. Android only.
 - The licences page has the Rust libraries, each with its licence's text. Android only.
 - Two hints said only once (注音's traditional output, how to have a word remembered) stay 8 seconds. Android only.
-- On the 18- and 14-key boards, a tap on a key another finger is swiping on is no longer lost. On Android, HarmonyOS and iPhone.
+- A tap on a key another finger is swiping on is no longer lost, on the 18- and 14-key boards, space and backspace. On Android, HarmonyOS and iPhone.
 - A layout with groups of its own that 双拼 uses is ticked for it in **用在…**, and can be turned off there. Android only.
 - Turning the phone while typing on a hardware keyboard no longer moves the candidate window to the top left, over the app. Android only.
 - Pasting into a password or incognito field no longer reads the clipboard a second time for **重复上屏**. Android only.
