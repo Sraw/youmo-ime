@@ -564,3 +564,12 @@ fn shuangpins_capital_u_looks_up_by_strokes_only_where_its_switch_and_scheme_let
         });
     }
 }
+
+#[test]
+fn two_keyboards_that_group_alike_take_characters_apart_each_by_its_own_codes() {
+    run(&Files::default(), With::default(), |w| {
+        let nine = w.assets.keyed_parts(&NineKeyLetters::standard(), None);
+        let own = NineKeyLetters::custom(&["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]);
+        assert!(!std::rc::Rc::ptr_eq(&nine, &w.assets.keyed_parts(&own, None)));
+    });
+}

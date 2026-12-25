@@ -51,7 +51,7 @@ impl<'d> Engines<'d> {
         }
         let pinyin = self.readings_of(im, at, &c, ReadingStyle::Pinyin);
         let zhuyin = self.readings_of(im, at, &c, ReadingStyle::Zhuyin);
-        let word = WordCard::of(chars, &pinyin, &zhuyin, self.parts.assets.char_info());
+        let word = WordCard::of(chars, &pinyin, &zhuyin, self.parts.assets.char_info(), || self.parts.assets.strokes());
         let line = word.line(style);
         if han > 1 || chars.chars().count() > 1 {
             return Some(CandidateCard::Word { line, card: word });
