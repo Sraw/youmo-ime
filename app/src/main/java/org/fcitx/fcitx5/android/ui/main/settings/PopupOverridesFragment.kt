@@ -1443,7 +1443,7 @@ private class EditorCards(
 }
 
 /** What a backup restores of `key_swipes` and `key_lists` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
-internal const val KEY_TEXT_MAX = 16384
+internal const val KEY_TEXT_MAX = 131_072
 
 /** Grown past [KEY_TEXT_MAX]: a key's 确定 is refused, the dialog left open. */
 internal fun tooLong(was: String, next: String): Boolean {

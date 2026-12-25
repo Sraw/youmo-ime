@@ -971,7 +971,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, "") }.getOrNull() ?: return
         if (RustKeySettings.layoutGesturesDone(lists, swipes) != false) return
         val used = keyboard.imKeyboards().layouts.values + PanelLayouts.Panel.entries.map { keyboard.panelLayout(it).getValue() }
-        val texts = CustomLayouts.list().sortedBy { it.id !in used }.mapNotNull { CustomLayouts.text(it.file) }
+        // one not read for now: tried again at the next start
+        val texts = CustomLayouts.texts(used.toSet()) ?: return
         val (movedLists, movedSwipes) = RustKeySettings.layoutGestures(lists, swipes, texts) ?: return
         sharedPreferences.edit { putString(KEY_LISTS, movedLists).putString(KEY_SWIPES, movedSwipes) }
     }

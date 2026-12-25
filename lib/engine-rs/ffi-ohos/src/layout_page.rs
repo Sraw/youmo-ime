@@ -474,6 +474,16 @@ mod tests {
         assert!(moved.lists.contains("same/q\tset") && moved.lists.contains('B'), "{moved:?}");
         assert!(!moved.lists.contains('A'), "the one in use first: {moved:?}");
         assert_eq!(gestures(home.path(), &[], &moved.lists, &moved.swipes), None);
+
+        // a file there but not read: not taken for one that wrote nothing
+        fs::create_dir(file(home.path(), "cc")).unwrap();
+        assert_eq!(gestures(home.path(), &["bb".into()], "", ""), None);
+        fs::remove_dir(file(home.path(), "cc")).unwrap();
+        put("cc", "no layout");
+        assert_eq!(gestures(home.path(), &["bb".into()], "", ""), Some(moved), "one that is none is no reason to wait");
+        let unlisted = tempfile::tempdir().unwrap();
+        fs::write(dir(unlisted.path()), "no directory").unwrap();
+        assert_eq!(gestures(unlisted.path(), &[], "", ""), None);
     }
 
     // @Uat("KB-495")

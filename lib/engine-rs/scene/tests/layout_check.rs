@@ -300,6 +300,14 @@ fn its_size_is_within_the_limits() {
     let q = qwerty();
     let comment = format!("{q}<!--{}-->", "x".repeat(pack_layouts::MAX_BYTES));
     assert_eq!(vec!["too-big"], errors(&comment));
+    // past what 0.8.0 took, by its size alone
+    let app = |bytes: usize| {
+        let whole = format!("{q}<!--{}-->", "x".repeat(bytes - q.len() - "<!---->".len()));
+        (whole.len(), check_with(&whole, false, "0.8.1").min_app)
+    };
+    let (at, past) = (app(64 << 10), app((64 << 10) + 1));
+    assert_ne!((at.0, at.1.as_str()), (64 << 10, "0.8.1"));
+    assert_eq!((past.0, past.1.as_str()), ((64 << 10) + 1, "0.8.1"));
     let huge = format!("<{}", "x".repeat(pack_layouts::MAX_BYTES));
     assert_eq!(vec!["too-big"], errors(&huge));
     assert_eq!(vec!["too-big"], keys(&check_with(&comment, false, "0.6.1").errors));

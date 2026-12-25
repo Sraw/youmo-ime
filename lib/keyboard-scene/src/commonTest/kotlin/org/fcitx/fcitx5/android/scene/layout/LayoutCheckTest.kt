@@ -177,6 +177,10 @@ class LayoutCheckTest {
     @Test
     fun itsSizeIsWithinTheLimits() {
         assertEquals(listOf("too-big"), errors(qwerty + "<!--" + "x".repeat(PackLayouts.MAX_BYTES.toInt()) + "-->"))
+        // past what 0.8.0 took, by its size alone
+        fun app(bytes: Int) = check(qwerty + "<!--" + "x".repeat(bytes - (qwerty + "<!---->").encodeToByteArray().size) + "-->", strict = false).minApp
+        assertTrue(app(64 * 1024) != "0.8.1")
+        assertEquals("0.8.1", app(64 * 1024 + 1))
         // measured before it is read, and refused even under the loose rules (PackLayouts.read)
         val huge = "<" + "x".repeat(PackLayouts.MAX_BYTES.toInt())
         assertEquals(listOf("too-big"), check(huge).errors.map { it.key })

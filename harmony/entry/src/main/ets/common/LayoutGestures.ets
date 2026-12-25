@@ -10,13 +10,22 @@ import { KEY_LISTS, KEY_SWIPES, Settings, SettingsStore } from './Settings';
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
+// what the keyboard's last move was of and came to: until the app is opened it asks at every field, of the same texts.
+// The files change only by the app, which stores the move; one that came to nothing is asked again.
+let last: string = '';
+let came: LayoutGestures | null = null;
+
+function usedBy(s: Settings): string[] {
+  return SLOTS.map((slot: string) => layoutOf(s, slot)).concat([s.numberLayout, s.symbolsLayout]);
+}
+
 function moved(store: SettingsStore, s: Settings): LayoutGestures | null {
   // the files not found yet are not files without any
   if (!store.dataReady || !s.appOk || s.keySwipesUnread) {
     return null;
   }
   try {
-    const used = SLOTS.map((slot: string) => layoutOf(s, slot)).concat([s.numberLayout, s.symbolsLayout]);
+    const used = usedBy(s);
     return layoutGestures(store.dataFiles.home(), used, s.keyLists ?? '', s.keySwipes);
   } catch (e) {
     hilog.error(DOMAIN, TAG, 'layout gestures: %{public}s', (e as Error).message);
@@ -24,9 +33,14 @@ function moved(store: SettingsStore, s: Settings): LayoutGestures | null {
   }
 }
 
-/** [s] with them; nothing stored. */
+/** [s] with them, for the keyboard; nothing stored. */
 export function withLayoutGestures(store: SettingsStore, s: Settings): Settings {
-  const now = moved(store, s);
+  const of = JSON.stringify([usedBy(s), s.keyLists ?? '', s.keySwipes]);
+  if (came === null || of !== last) {
+    came = moved(store, s);
+    last = of;
+  }
+  const now = came;
   if (now !== null) {
     s.keyLists = now.lists;
     s.keySwipes = now.swipes;

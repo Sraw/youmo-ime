@@ -5,13 +5,14 @@
 //! where alone they are set now; never over the user's.
 
 use youmo_scene::keys::key_defaults::item_of;
-use youmo_scene::keys::{Commit, Item};
+use youmo_scene::keys::{Commit, Item, KeyId};
 use youmo_scene::layout::user::{self, Written};
 use youmo_settings::schema::LONG_TEXT_MAX;
 
 use crate::key_lists::{First, HEADER, ItemMark, KeyLists, UserList};
 use crate::shortcut::{KeyCommand, press_of, presses};
-use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
+use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way, preset_of, way_name};
+use std::collections::HashSet;
 
 const MARK: &str = "layouts";
 
@@ -29,53 +30,112 @@ pub fn done(lists: &str, swipes: &str) -> bool {
 }
 
 /// `key_lists` and `key_swipes` to store together, marked even with nothing moved: a later import's file is not taken
-/// up. `layouts`: the texts of the user's, those in use first. None where done before, or of a later version. A backup
-/// of 0.8.0 has no mark, so what it brings is moved again.
+/// up. `layouts`: the texts of the user's, those in use first; what is past [MOVED_MAX] stays behind. None where done
+/// before, or of a later version. A backup of 0.8.0 has no mark, so what it brings is moved again.
 pub fn moved(lists: &str, swipes: &str, layouts: &[String]) -> Option<(String, String)> {
     if done(lists, swipes) {
         return None;
     }
-    let mut to = (KeyLists::parse(stored(lists), true)?, SwipeSlots::parse(swipes));
-    let (new_lists, new_swipes) = (!to.0.is_copied(MARK), !to.1.is_copied(MARK));
-    to.0.mark_copied(MARK);
-    to.1.mark_copied(MARK);
-    for layout in layouts.iter().filter_map(|t| user::read(t)) {
-        for key in user::written(&layout) {
-            let mut next = to.clone();
-            put(&mut next, &key, new_lists, new_swipes);
-            // past it a backup would not restore them
-            let fits = [next.0.serialize(), next.1.serialize()].iter().all(|t| t.len() <= LONG_TEXT_MAX);
-            if fits {
-                to = next;
-            }
-        }
-    }
-    Some((to.0.serialize(), to.1.serialize()))
+    let mut to = Moving::new(KeyLists::parse(stored(lists), true)?, SwipeSlots::parse(swipes));
+    // one at a time: a full text reads no more of them
+    layouts.iter().filter_map(|t| user::read(t)).flat_map(|l| user::written(&l)).all(|key| to.put(&key));
+    let Moving { mut lists, mut swipes, more_lists, more_ways, .. } = to;
+    lists.add_new(more_lists);
+    swipes.add_new(more_ways);
+    lists.mark_copied(MARK);
+    swipes.mark_copied(MARK);
+    Some((lists.serialize(), swipes.serialize()))
 }
 
-fn put((lists, swipes): &mut (KeyLists, SwipeSlots), key: &Written, new_lists: bool, new_swipes: bool) {
-    let users = lists.get(&key.id).is_some();
-    let list = list_of(key).filter(|_| new_lists && !users);
-    let first = match &list {
-        Some(l) => l.first.of(&l.items).map(str::to_string),
-        None => key.now.as_ref().and_then(|l| l.first.as_ref()).map(|i| i.text.clone()),
-    };
-    if let Some(l) = &list {
-        lists.put(key.id.clone(), l);
-    }
-    if !new_swipes || swipes.holds_later(&key.id.0) {
-        return;
-    }
-    let first_up = swipes.orientation() == SwipeOrientation::FirstUp;
-    // the user's own first is what the swipe reached before, whatever the file wrote
-    let up = key.up.as_ref().filter(|a| !users && first.as_deref() != Some(&item_of(a).text));
-    for (action, way) in [(up, Way::of_up(first_up)), (key.down.as_ref(), Way::of_up(!first_up))] {
-        if let Some(slot) = action.and_then(|a| slot_of(a))
-            && !swipes.is_set_way(&key.id.0, way)
-        {
-            swipes.set_way(&key.id.0, way, slot);
+/// The most bytes a text has after it: the rest of what a backup carries is left for the user's own.
+const MOVED_MAX: usize = LONG_TEXT_MAX - (16 << 10);
+
+/// The two texts and what is to be added, hashed and counted: 100 layouts of 300 keys are 30,000 keys.
+struct Moving {
+    lists: KeyLists,
+    swipes: SwipeSlots,
+    new_lists: bool,
+    new_swipes: bool,
+    listed: HashSet<KeyId>,
+    ways: HashSet<String>,
+    later: HashSet<String>,
+    more_lists: Vec<(KeyId, UserList)>,
+    more_ways: Vec<(String, SwipeSlot)>,
+    // no less than they come to
+    lists_len: usize,
+    swipes_len: usize,
+}
+
+impl Moving {
+    fn new(lists: KeyLists, swipes: SwipeSlots) -> Self {
+        let (ways, later) = swipes.taken();
+        Self {
+            new_lists: !lists.is_copied(MARK),
+            new_swipes: !swipes.is_copied(MARK),
+            listed: lists.lists().iter().map(|(id, _)| id.clone()).collect(),
+            lists_len: lists.serialize().len() + lists.lists().iter().map(|(_, l)| l.items.len()).sum::<usize>(),
+            swipes_len: swipes.serialize().len(),
+            more_lists: Vec::new(),
+            more_ways: Vec::new(),
+            ways,
+            later,
+            lists,
+            swipes,
         }
     }
+
+    /// False, and nothing of it added, where it no longer fits.
+    fn put(&mut self, key: &Written) -> bool {
+        let users = self.listed.contains(&key.id);
+        let list = list_of(key).filter(|_| self.new_lists && !users);
+        let ways = self.ways_of(key, users, list.as_ref());
+        let lists_len = self.lists_len + list.as_ref().map_or(0, |l| list_len(&key.id, l));
+        let swipes_len = self.swipes_len + ways_len(&ways);
+        if lists_len > MOVED_MAX || swipes_len > MOVED_MAX {
+            return list.is_none() && ways.is_empty();
+        }
+        (self.lists_len, self.swipes_len) = (lists_len, swipes_len);
+        if let Some(l) = list {
+            self.listed.insert(key.id.clone());
+            self.more_lists.push((key.id.clone(), l));
+        }
+        self.ways.extend(ways.iter().map(|(name, _)| name.clone()));
+        self.more_ways.extend(ways);
+        true
+    }
+
+    fn ways_of(&self, key: &Written, users: bool, list: Option<&UserList>) -> Vec<(String, SwipeSlot)> {
+        if !self.new_swipes || self.later.contains(&key.id.0) {
+            return Vec::new();
+        }
+        let first = match list {
+            Some(l) => l.first.of(&l.items).map(str::to_string),
+            None => key.now.as_ref().and_then(|l| l.first.as_ref()).map(|i| i.text.clone()),
+        };
+        let orientation = self.swipes.orientation();
+        let first_up = orientation == SwipeOrientation::FirstUp;
+        // the user's own first is what the swipe reached before, whatever the file wrote
+        let up = key.up.as_ref().filter(|a| !users && first.as_deref() != Some(&item_of(a).text));
+        [(up, Way::of_up(first_up)), (key.down.as_ref(), Way::of_up(!first_up))]
+            .into_iter()
+            .filter_map(|(action, way)| {
+                let (name, slot) = (way_name(&key.id.0, way), slot_of(action?)?);
+                (!self.ways.contains(&name) && slot != preset_of(&key.id.0, way, orientation)).then_some((name, slot))
+            })
+            .collect()
+    }
+}
+
+// a mark on any item of any list puts a byte before every one
+fn list_len(id: &KeyId, list: &UserList) -> usize {
+    KeyLists::new([(id.clone(), list.clone())]).serialize().len() - HEADER.len() + list.items.len()
+}
+
+fn ways_len(ways: &[(String, SwipeSlot)]) -> usize {
+    let mut alone = SwipeSlots::default();
+    let empty = alone.serialize().len();
+    alone.add_new(ways.to_vec());
+    alone.serialize().len() - empty
 }
 
 // a long press written on the key was typed in its popup's place; a command cannot be in a list
@@ -136,7 +196,6 @@ fn slot_of(action: &str) -> Option<SwipeSlot> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_scene::keys::KeyId;
 
     fn file(keys: &str) -> String {
         format!(
@@ -200,5 +259,70 @@ mod tests {
         assert_eq!(moved("@9\nx", "", &[]), None);
         assert_eq!(moved("", "@9\tfirst-up", &[]), None);
         assert!(moved("", "", &[]).is_some(), "marked with no layout");
+    }
+
+    // the keys of layout [n], each with a long press and a swipe of its own
+    fn many(n: usize, keys: usize) -> String {
+        let row: String = (0..keys)
+            .map(|k| {
+                format!(r#"<key id="k{k}" label="k" send="k" shortcut="l{n}/k{k}" long-press="commit:长{k}" swipe-up="commit:上{k}"/>"#)
+            })
+            .collect();
+        file(&row)
+    }
+
+    // @Uat("ST-603")
+    #[test]
+    fn ten_full_layouts_are_moved_whole_and_the_user_can_add_more() {
+        let texts: Vec<String> = (0..10).map(|n| many(n, 300)).collect();
+        let (lists, swipes) = moved("", "", &texts).unwrap();
+        let (l, s) = (KeyLists::parse(&lists, true).unwrap(), SwipeSlots::parse(&swipes));
+        assert_eq!((l.lists().len(), s.keys().len()), (3000, 3000));
+        assert!(lists.len().max(swipes.len()) <= MOVED_MAX, "{} {}", lists.len(), swipes.len());
+    }
+
+    #[test]
+    fn past_the_room_the_layouts_in_use_are_moved_and_the_users_own_still_fit() {
+        let texts: Vec<String> = (0..40).map(|n| many(n, 300)).collect();
+        let (lists, swipes) = moved("@2\nfull/q\tset\t*\t9", "", &texts).unwrap();
+        let (l, s) = (KeyLists::parse(&lists, true).unwrap(), SwipeSlots::parse(&swipes));
+        for n in 0..10 {
+            for k in [0, 299] {
+                assert_eq!(items(&l, &format!("l{n}/k{k}")), [format!("长{k}")]);
+                assert!(s.is_set(&format!("l{n}/k{k}"), true));
+            }
+        }
+        assert_eq!(items(&l, "full/q"), ["9"]);
+        assert!(l.get(&KeyId("l39/k0".into())).is_none());
+        for text in [&lists, &swipes] {
+            assert!(text.len() <= MOVED_MAX && text.contains("#copied\tlayouts"), "{}", text.len());
+        }
+        // short of it by the byte an item kept for a mark
+        assert!(lists.len().max(swipes.len()) > MOVED_MAX - 6000, "filled: {} {}", lists.len(), swipes.len());
+    }
+
+    #[test]
+    #[ignore = "a measurement: cargo test --release -p youmo-board --lib -- --ignored --nocapture what_the_move_costs"]
+    fn what_the_move_costs() {
+        for keys in [40, 300] {
+            for n in [1, 5, 100] {
+                let texts: Vec<String> = (0..n).map(|n| many(n, keys)).collect();
+                let from = std::time::Instant::now();
+                let (lists, swipes) = moved("", "", &texts).unwrap();
+                let took = from.elapsed();
+                let from = std::time::Instant::now();
+                assert!(done(&lists, &swipes));
+                let read = from.elapsed();
+                let slots = SwipeSlots::parse(&swipes);
+                let from = std::time::Instant::now();
+                (0..1000).for_each(|_| drop(std::hint::black_box(slots.resolve("none/none", true))));
+                let press = from.elapsed() / 1000;
+                println!(
+                    "{n} of {keys}: {took:?}, {} {} bytes, read {read:?}, a key's swipe {press:?}",
+                    lists.len(),
+                    swipes.len()
+                );
+            }
+        }
     }
 }

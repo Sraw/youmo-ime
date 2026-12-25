@@ -382,6 +382,44 @@ class AppPrefsTest {
         assertFalse("not set: 0.5's", prefs.keyboard.swipeDown.getValue())
     }
 
+    // a layout, or their directory, not read for now: nothing stored, no mark, so the next start moves them
+    @Test
+    @Uat("ST-600")
+    fun aLayoutNotReadIsMovedAtAStartThatReadsIt() {
+        val dir = CustomLayouts.dir().apply { mkdirs() }
+        val file = File(dir, "uat-names.xml")
+        val aside = File(dir.path + "-aside")
+        val marked = { "#copied\tlayouts" in sp.getString("key_lists", null).orEmpty() || "#copied\tlayouts" in sp.getString("key_swipes", null).orEmpty() }
+        try {
+            file.writeText(File("../uat/fixtures/layouts/uat-names.layout").readText())
+            sp.edit { putInt("pid", 1) }
+            assertTrue(file.setReadable(false))
+            // root reads it all the same
+            if (!file.canRead()) {
+                AppPrefs(sp).dropRetired()
+                assertFalse("a file", marked())
+            }
+            assertTrue(file.setReadable(true))
+
+            assertTrue(dir.renameTo(aside))
+            dir.writeText("no directory")
+            AppPrefs(sp).dropRetired()
+            assertFalse("the directory", marked())
+            assertTrue(dir.delete() && aside.renameTo(dir))
+
+            // one that is no layout is no reason to wait
+            File(dir, "picture.xml").writeBytes(byteArrayOf(-1, -2, 0))
+            AppPrefs(sp).dropRetired()
+            assertTrue(marked())
+            assertTrue("嘿" in sp.getString("key_lists", null)!!)
+        } finally {
+            if (dir.isFile) dir.delete()
+            if (aside.exists()) aside.renameTo(dir)
+            File(dir, "picture.xml").delete()
+            file.delete()
+        }
+    }
+
     // 0.8.0 used what a layout wrote for a key of its own held or swiped: the user's settings since, once
     @Test
     @Uat("ST-600", "ST-601")

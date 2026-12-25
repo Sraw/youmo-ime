@@ -220,6 +220,19 @@ test("an attribute is found by its name, never inside another's value; a value w
   assert.deepEqual(LM.info(LM.setMeta(minApp, 'min-app', null)).meta, { description: "needs min-app='0.1' x=1" });
 });
 
+test('保存 a file past 64 KB: min-app 0.8.1, also where writing min-app is what takes it past', () => {
+  const xml = LM.setMeta(fresh('nine'), 'min-app', null);
+  const of = (bytes) => xml + `<!--${'x'.repeat(bytes - enc(xml).length - 7)}-->`;
+  const app = (bytes) => {
+    const r = LM.saveCheck(E, of(bytes), FORMAT.version, material);
+    assert.deepEqual(r.errors, []);
+    return LM.info(r.xml).meta['min-app'];
+  };
+  assert.notEqual(app(60 << 10), '0.8.1');
+  assert.equal(app((64 << 10) + 1), '0.8.1');
+  assert.equal(app(64 << 10), '0.8.1', 'written past it');
+});
+
 test('a file is opened as the app imports one: UTF-8 with or without BOM, within 128 KB, a layout; else said why', () => {
   const xml = fresh('nine');
   assert.equal(LM.openText(enc(xml), FORMAT.limits.bytes), xml);

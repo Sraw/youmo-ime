@@ -242,6 +242,7 @@ pub const MAX_KEYS: usize = 300;
 pub const MAX_COMMIT: usize = 64;
 pub const MAX_COMMITS: usize = 300;
 // before 0.8.1
+const OLD_BYTES: usize = 64 * 1024;
 const OLD_KEYS: usize = 150;
 const OLD_COMMITS: usize = 100;
 const OLD_SCROLLS: usize = 2;
@@ -273,7 +274,13 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
         };
     };
     let layout = &layout;
-    let min_app = min_app(layout);
+    let mut min_app = min_app(layout);
+    // read off the file, not its layout
+    if text.len() > OLD_BYTES
+        && let Some(v) = feature("limits-081").filter(|v| newer(v, &min_app))
+    {
+        min_app = v.into();
+    }
     let pads: Vec<String> =
         if layout.family == "number" { layout.pads.clone().unwrap_or_else(|| vec!["full".into()]) } else { Vec::new() };
     if let Some(m) = layout.meta.as_ref().and_then(|m| m.min_app.as_ref())

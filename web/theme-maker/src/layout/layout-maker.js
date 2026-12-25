@@ -514,9 +514,15 @@
     const report = E.checkLayout(xml, version, theme || null);
     const { errors, warnings } = said(report, xml);
     if (errors.length) return { errors, warnings, xml };
-    const out = setMeta(xml, 'min-app', report.minApp);
+    let out = setMeta(xml, 'min-app', report.minApp);
     if (out === xml) return { errors, warnings, xml };
-    const again = said(E.checkLayout(out, version, theme || null), out, '写进 min-app 以后：');
+    let checked = E.checkLayout(out, version, theme || null);
+    // the words written can themselves take the file past what an older app reads
+    if (checked.minApp !== report.minApp) {
+      out = setMeta(out, 'min-app', checked.minApp);
+      checked = E.checkLayout(out, version, theme || null);
+    }
+    const again = said(checked, out, '写进 min-app 以后：');
     return again.errors.length ? { errors: again.errors, warnings: again.warnings, xml } : { errors, warnings, xml: out };
   }
 

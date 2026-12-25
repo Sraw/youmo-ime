@@ -220,6 +220,11 @@ impl KeyLists {
         oput(&mut self.lists, id, list.cleaned());
     }
 
+    /// [KeyLists::put] of many whose keys have none, which the caller looked up: no scan for each.
+    pub fn add_new(&mut self, lists: Vec<(KeyId, UserList)>) {
+        self.lists.extend(lists.into_iter().map(|(id, l)| (id, l.cleaned())));
+    }
+
     pub fn mark_copied(&mut self, mark: &str) {
         self.copied.insert(mark.into());
     }

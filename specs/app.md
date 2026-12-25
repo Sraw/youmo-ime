@@ -366,7 +366,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`) in the app's own boards alone: a theme pack's and a custom layout's never reach it (KeyData, "What a layout says of a key" below); a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 128 KB in all (16 before 0.8.1, which leaves a longer one of a backup out and says so), as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's
@@ -1699,11 +1699,20 @@ neither writes nor shows any: `withoutGestures` (`layout-maker.js`) takes them o
 board crate's `file_gestures::moved` puts each the user has not set into `key_lists` and `key_swipes`; the layouts in use
 first, as two may hold one name. The mark `#copied\tlayouts` in both texts says it is done (`done`): a second run, and a
 start after a kill between two writes, changes nothing the user set since. A 0.8.0 backup's texts come without the mark,
-so a restore moves again, never over what the backup set. An unread layout stops it without the mark, to be tried again. Run by Android
+so a restore moves again, never over what the backup set. A layout or a directory not read for now stops it without the mark, to be tried
+again (Android `CustomLayouts.texts`); a file that is no layout does not. Run by Android
 `AppPrefs.moveLayoutGestures` (each start and restore, both texts in one edit), iPhone `SettingsMigration.moveLayoutGestures`
 (the app's start, a restore's end; swipes stored first, then lists; the keyboard only reads, computing the same in memory
-till the app has run), HarmonyOS `LayoutGestures.ets` (the keyboard's settings read, the pages, `Restores.over`). A gesture
-the settings cannot hold (a command on a long press or in a `<menu>`, a double tap) is not kept.
+till the app has run), HarmonyOS `LayoutGestures.ets` (the keyboard's settings read, the pages, `Restores.over`).
+
+Lost, as CHANGELOG and docs/layout-format.md say, with no notice: what the settings cannot hold (a command on a long press or in a
+`<menu>`, a double tap, a swipe's action no shortcut names) and all a key without a name (`shortcut=`) wrote, which the app cannot
+set either. The keyboard without 完全访问 keeps what it moved in `ReadOnlySettings`, where any key the app stores since is the
+app's again (`reread`). HarmonyOS's keyboard moves once for the same texts (`withLayoutGestures`).
+Both texts stop at `MOVED_MAX`, 16 KB short of the 128 a backup carries, so the user can go on setting keys: ten layouts of 300 keys
+with a long press and a swipe each fit. On the Mac, a release
+build (`what_the_move_costs`): 1, 5 and 100 layouts of 40 keys 0.8, 4.9 and 72 ms, of 300 keys 7, 24 and 68 ms (full by then), and
+from then on the two texts, read as a field starts, at most 5 ms, a swipe's lookup 5 µs.
 
 A table may be typed on a `letters` layout with a tap for every key its codes use: `table_keys::TABLES` (Kotlin `TableKeys`):
 五笔 and 五笔拼音 a–y, 自然码 a–z, 仓颉 `*` as well, 二笔 `;` and `*`; held to the tables' own data by a test. The first's
@@ -1714,7 +1723,7 @@ full keyboard (`effective`).
 Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
 300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board
 is narrowed to it, indents and keys alike (`place.rs` `squeeze`, `Place.kt`), and told (`row-wide`). A file using what 0.8.0 refuses gets
-`min-app` 0.8.1 (`FEATURES`: `limits-081`, `row-wide`), so 0.8.0 answers with 需要幽默输入法 0.8.1 或更新; changing a limit
+`min-app` 0.8.1 (`FEATURES`: `limits-081`, `row-wide`), so 0.8.0 answers with 需要幽默输入法 0.8.1 或更新 (past 64 KB too, by the text's size in `check`; 0.8.0 looks at the size first and says it is too big, unless a theme around it says the version); changing a limit
 means both `check` files, the reader, the feature, docs/layout-format.md and `web/theme-maker/skill/SKILL.md`.
 On an arm64 emulator (benchmark build, medians, layouts of `uat/fixtures/layouts/many.py`, whose texts all shrink to fit; the
 Mac busy) at 100, 200 and 300 keys: the import's check 332, 737, 740 ms; first drawn 75, 88, 96 ms, or 501, 718, 867 ms where no

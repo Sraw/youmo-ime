@@ -83,6 +83,19 @@ object CustomLayouts {
         return Entry(id, f, modified, size, layout, fragments, cells)
     }
 
+    /** Every file's text, those of [first] ids first, one that is no text left out; null where the directory or a file could not be read. */
+    fun texts(first: Set<String>, dir: File = dir()): List<String>? {
+        val files = dir.listFiles() ?: return if (dir.exists()) null else emptyList()
+        val ids = files.mapNotNull { f -> CustomLayoutFiles.idOf(f.name)?.takeUnless { f.isDirectory }?.let { it to f } }
+        return try {
+            ids.sortedWith(compareBy({ it.first !in first }, { it.first }))
+                .mapNotNull { (_, f) -> (f.inputStream().use { CustomLayoutFiles.read(it) } as? CustomLayoutFiles.Read.Text)?.text }
+        } catch (e: IOException) {
+            Timber.w(e, "layouts unread")
+            null
+        }
+    }
+
     fun text(file: File): String? =
         runCatching { file.inputStream().use { CustomLayoutFiles.read(it) } }
             .onFailure { Timber.w(it, "layout %s unread", file.name) }.getOrNull()

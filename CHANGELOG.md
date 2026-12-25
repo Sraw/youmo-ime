@@ -32,7 +32,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：没有用九键的键盘时，**输入法** 页不再列 **九键** 那一栏；折叠屏和平板上，底部边距写明了用哪条滑块。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
 - **主题能调工具栏图标的大小**：每个按钮的图标单独设，也能一起设，原来大小的 80%–140%；按钮的位置、点按范围和栏高不变，放不下时自动缩小。主题制作页在 **更多 → 候选栏 → 工具栏按钮** 里拖（[写法](docs/theme-format.md#属性)）。旧版 App 照常导入这样的主题，图标是原来的大小。安卓、鸿蒙、iPhone 都有；iPhone 上要打开 **工具栏占满编码行** 才放得大，调小不用。大小和颜色都能按横屏、紧凑、无边框、深色另写；iPhone 工具栏图标（连同 ⌄ 和 ×）的颜色从此也按主题的 `toolbar` `icon-color`，鸿蒙的候选栏也认横屏、紧凑、无边框的样式。
-- **导入的布局只管键在哪、什么样、点一下打什么**：长按、滑动、双击和角标都在 App 的 **按键字符和快捷键** 里设，布局文件里写的不再起作用，导入时说一句。升级时，你手机上布局里写好的长按、滑动自动存进 App 的设置，键照旧能用；恢复 0.8.0 的备份也一样。自己起名的字母键，长按、滑动、角标默认和 App 里同一个字母的键一样。做布局的网页也去掉了这些项。安卓、鸿蒙、iPhone 一样。
+- **导入的布局只管键在哪、什么样、点一下打什么**：长按、滑动、双击和角标都在 App 的 **按键字符和快捷键** 里设，布局文件里写的不再起作用，导入时说一句。升级时，你手机上布局里写好的长按、滑动自动存进 App 的设置，恢复 0.8.0 的备份也一样。这几样存不进去，升级后就没有了：没有按键名的键上写的（App 里也设不了，要先在做布局的网页给键起名），长按打开的命令和菜单，双击，还有 App 设置里没有的动作。自己起名的字母键，长按、滑动、角标默认和 App 里同一个字母的键一样。做布局的网页也去掉了这些项。安卓、鸿蒙、iPhone 一样。
 - **缺几个键的布局也能给码表用了**：按每个码表自己要的键算：五笔只要 a–y，自然码 a–z，仓颉再加 `*`，二笔再加 `;` 和 `*`。以前缺 `;` 或 `*` 的，所有码表都不能用。缺哪个键、哪个码表不能用，导入时、**用在…** 里和做布局的网页都写着。
 - **布局能放更多键**：一块最多 300 个键、300 个直接打出文字的键（以前 150、100），文件最大 128 KB；滑动列能放多条、每条显示更多项；一行的键加起来太宽时自动压窄，不再拒绝导入。用到这些的布局旧版 App 会说需要更新。
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
@@ -86,8 +86,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,
   double taps and corners are set in the app, in **Key characters and shortcuts**; those a layout file writes no longer
-  work, and the import says so. When you update, the ones your layouts already had move into the app's own settings, so
-  the keys keep working; the same when a 0.8.0 backup is restored. A letter key with a name of its own starts with what
+  work, and the import says so. When you update, the long presses and swipes your layouts already had move into the
+  app's own settings; the same when a 0.8.0 backup is restored. Some cannot move and are gone after the update: those of
+  a key without a name (the app cannot set them either, until the key is named in the web layout maker), a command or a
+  menu on a long press, double taps, and actions the app's settings do not have. A letter key with a name of its own starts with what
   the app's key of that letter does. The web layout maker no longer has these fields. On Android, HarmonyOS and iPhone.
 - **A layout lacking a few keys can be used for a code table.** Each table asks for its own keys: a–y for Wubi, a–z for
   Ziranma, `*` as well for Cangjie, `;` and `*` for Erbi. One without `;` or `*` used to be no table's. The import,

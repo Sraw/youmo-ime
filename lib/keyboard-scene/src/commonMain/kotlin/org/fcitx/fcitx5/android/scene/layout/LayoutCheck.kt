@@ -138,7 +138,8 @@ object LayoutCheck {
         val newRule: (Finding) -> Unit = { if (strict) errors += it else warnings += it }
         val source = text.removePrefix(BOM)
         val layout = readAsTheApp(text, appVersion, errors) ?: return Report(errors, warnings, null, emptyList(), emptyList(), emptyList(), BASE_VERSION)
-        val minApp = minApp(layout)
+        // the size read off the file, not its layout
+        val minApp = if (text.encodeToByteArray().size > Limits080.BYTES) newest(minApp(layout), FEATURES.getValue("limits-081")) else minApp(layout)
         val pads = if (layout.family == "number") layout.pads ?: listOf("full") else emptyList()
         layout.meta?.minApp?.let { if (ThemeReader.newer(it, appVersion)) errors += Finding(0, "newer", listOf(it)) }
         identity(layout, sources).forEach(newRule)
@@ -802,6 +803,7 @@ object LayoutCheck {
 
 // what 0.8.0 takes no more than
 private object Limits080 {
+    const val BYTES = 64 * 1024
     private const val KEYS = 150
     private const val COMMITS = 100
     private const val SCROLLS = 2
