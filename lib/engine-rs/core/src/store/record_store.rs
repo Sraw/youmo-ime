@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::claim::Claim;
-use super::{IoError, RecordFormat};
+use super::{IoError, RecordFormat, next_whole};
 use crate::platform::{LogFile, LogOutput};
 use std::fmt;
 use std::io::{self, BufWriter, Write};
@@ -861,14 +861,17 @@ fn damaged(message: String) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-/// Whether the records stop at [end] as a torn append leaves them: a last record running past the end.
+/// Whether the records stop at [end] as a torn append leaves them: a last record running past the end, and none whole
+/// past where it starts, as where its length was garbled.
 fn torn_append(bytes: &[u8], end: usize) -> bool {
     let left = bytes.len() - end;
     if left < 4 {
         return true;
     }
     let length = i32::from_be_bytes(bytes[end..end + 4].try_into().unwrap());
-    (1..=RecordFormat::MAX_RECORD as i32).contains(&length) && left < 4 + length as usize + 4
+    (1..=RecordFormat::MAX_RECORD as i32).contains(&length)
+        && left < 4 + length as usize + 4
+        && next_whole(bytes, end).is_none()
 }
 
 fn append_since(next: &dyn LogFile, size: u64, compacting: &Pending) -> io::Result<()> {
