@@ -846,12 +846,13 @@ export class Typing {
     }
   }
 
+  // what is said now goes first: it may offer what a field did not take
   private static tellRestore(): void {
-    if (Typing.client !== undefined && Typing.learning.length > 0 && Typing.idle() && restoreUnread(Typing.learning)) {
-      Typing.say(RESTORE_UNREAD, 0, RESTORE_UNREAD_MS);
+    if (Typing.client === undefined || Typing.shown.said.length > 0 || !Typing.idle()) {
       return;
     }
-    if (Typing.client === undefined || !Typing.idle()) {
+    if (Typing.learning.length > 0 && restoreUnread(Typing.learning)) {
+      Typing.say(RESTORE_UNREAD, 0, RESTORE_UNREAD_MS);
       return;
     }
     let aside = Typing.asideWaits;
@@ -945,6 +946,12 @@ export class Typing {
     }
   }
 
+  /** [touched] by no finger, a page going away with one down: not the lift that offers a sum, which reads the field. */
+  static pageGone(): void {
+    Typing.sumAt = -1;
+    Typing.touched(false);
+  }
+
   /** A held candidate's menu: index on the page shown if paged, else of the whole list. Empty for none. */
   static menu(index: number, text: string, paged: boolean): MenuLine[] {
     const engine = Typing.plainField || Typing.client === undefined ? undefined : Typing.engine;
@@ -999,7 +1006,7 @@ export class Typing {
     } else if (act === 'copy') {
       Typing.copy(phrase.content);
     } else if (act === 'edit') {
-      Typing.openApp(PHRASES_PAGE, { 'key': phrase.key, 'phrase': phrase.content });
+      Typing.openApp(PHRASES_PAGE, { 'key': phrase.key, 'phrase': phrase.content, 'note': phrase.note });
     } else {
       let removed: RemovedPhrase | null = null;
       if (Typing.changePhrases((files: QuickPhrases) => {
@@ -2793,7 +2800,10 @@ export class Typing {
 
   // the engine and the keyboard on the input method chosen; what was typed goes in as Return commits it
   private static useMethod(): void {
-    Typing.hush();
+    // what is offered stays: an engine opened again comes here too, unasked
+    const offered = Typing.offering;
+    Typing.endMarks();
+    Typing.unsaid(offered);
     let im = Typing.methods.current();
     const engine = Typing.engine;
     if (engine !== undefined) {
@@ -2829,6 +2839,9 @@ export class Typing {
       Typing.shown.im = im;
       Typing.tellBoard();
       Typing.tellCaps();
+    }
+    if (offered) {
+      Typing.sayUnwritten();
     }
   }
 
@@ -3057,7 +3070,7 @@ export class Typing {
       let from: FieldEdit[] | null = null;
       if (!Typing.edit(() => {
         from = Typing.editing.lineFrom(lines > 0);
-      }) || from === null || !Typing.write(client, () => from ?? [])) {
+      }) || from === null || Typing.write(client, () => from ?? []) !== 'all') {
         return;
       }
       // an app held up still has the cursor at the selection's end, which is no line's
@@ -4071,6 +4084,14 @@ export class Typing {
     Typing.voiceReturn = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
     Typing.voiceApart = false;
     Typing.offering = false;
+    Typing.last = new LastCommit();
+    Typing.talk = 0;
+    Typing.voiceSelected = false;
+    Typing.capsTold = undefined;
+    Typing.schemeUnread = undefined;
+    Typing.schemeSaid = undefined;
+    Typing.pastedText = async () => undefined;
+    Typing.breaksByPreview = false;
     Typing.forgetNext();
     Typing.nextSaidAt = 0;
     Typing.offered = [];

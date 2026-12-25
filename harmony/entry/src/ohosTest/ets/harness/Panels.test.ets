@@ -18,6 +18,7 @@ import { CodePiece, codePieces } from '../../../main/ets/ime/OverApp';
 import { Shown } from '../../../main/ets/ime/Typing';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { fileIo } from '@kit.CoreFileKit';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 
 const WUBI = 'engine-wubi';
@@ -493,6 +494,24 @@ export default function panelsHarnessTest() {
         h.close();
         // a password's keyboard is the system's; ours, brought up there all the same, opens and lists nothing
         expect(seen.join()).assertEqual(['Unicode：打英文名（arrow）或编码（2192）找字符|', '', '|', ''].join());
+      }));
+
+    it('aRestoreThatDidNotReadIsToldOnceNothingElseIsSaid', 0,
+      async () => harnessCase('PanelsHarness/aRestoreThatDidNotReadIsToldOnceNothingElseIsSaid', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const aside = `${h.engineDir()}/learn.restore.unreadable`;
+        fileIo.mkdirSync(aside);
+        fileIo.closeSync(fileIo.openSync(`${aside}/learning.fxlb`, fileIo.OpenMode.CREATE));
+        // as the engine opened its look is still to come
+        Typing.tell('先说的', undefined, undefined, 60000);
+        h.clock.advance(4000);
+        const first = Typing.shown.said;
+        h.clock.advance(60000);
+        h.switchField(new FakeField());
+        const then = Typing.shown.said;
+        h.close();
+        expect(first).assertEqual('先说的');
+        expect(then).assertContain('恢复的备份里学到的读不出来');
       }));
   });
 }

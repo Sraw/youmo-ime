@@ -247,3 +247,4 @@
 - **操作**：加一条短语。
 - **预期**：提示已存，列表里有它。
 - **JVM**：`QuickPhraseManagerTest.aPhraseIsSavedThoughWhenItWasUsedIsNot`；设备上不跑。
+- **鸿蒙**：harness `BoardsHarness/aPhraseIsSavedThoughWhenItWasUsedIsNot`。

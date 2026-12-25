@@ -617,7 +617,7 @@ struct LayoutsPage {
         .height('100%')
 
         if (this.unread.length === 0) {
-          Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
+          Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加布局').enabled(!this.busy).onClick(() => {
             this.add();
           }).id('layouts-add')
         }

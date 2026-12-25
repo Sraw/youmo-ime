@@ -1,15 +1,19 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
-import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { Box, KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { nineSliceCut } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { SceneBarLook, keyStyle, windowScenes } from 'libyoumo_ohos.so';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { PHRASES } from '../../../main/ets/common/Phrases';
+import { Credit, creditsOf } from '../../../main/ets/common/Credits';
+import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { PHRASES, phraseTyped } from '../../../main/ets/common/Phrases';
 import { AUTO_PAIRS, ENGLISH_AUTO_CAPS, SPACE_MOVES } from '../../../main/ets/common/Settings';
 
 const UP = -1.5;
@@ -48,6 +52,40 @@ function fieldWith(text: string, pattern: number = inputMethodEngine.PATTERN_TEX
 // what people do every day, a case or two each
 export default function commonHarnessTest() {
   describe('CommonHarness', () => {
+    // @Uat("WD-136")
+    it('aPhraseTurnedOffStaysOffWhenItIsEdited', 0,
+      async () => harnessCase('CommonHarness/aPhraseTurnedOffStaysOffWhenItIsEdited', () => {
+        const off = phraseTyped({ key: 'bjs', order: -2, value: '北京市' }, 'bjs', 2, '上海市');
+        const on = phraseTyped({ key: 'bjs', order: 2, value: '北京市' }, 'bjs', 3, '上海市');
+        expect(`${off.order} ${off.value} ${on.order}`).assertEqual('-2 上海市 3');
+      }));
+    // @Uat("ST-654")
+    it('theLicencesListTheRustLibrariesAndTheKeysIcons', 0,
+      async () => harnessCase('CommonHarness/theLicencesListTheRustLibrariesAndTheKeysIcons', () => {
+        const all = creditsOf(textOf(abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager, 'licenses.json'));
+        const named = (name: string): Credit | undefined => {
+          for (const s of all) {
+            const c = s.credits.find((one: Credit) => one.name.startsWith(name));
+            if (c !== undefined) {
+              return c;
+            }
+          }
+          return undefined;
+        };
+        expect(named('ed25519-dalek:')?.text.includes('Redistribution and use')).assertTrue();
+        expect(named('ed25519-dalek:')?.url.startsWith('https://')).assertTrue();
+        expect(named('键盘图标：Material Icons')?.text.includes('Apache License')).assertTrue();
+      }));
+    // @Uat("ST-656")
+    it('aPictureDecodedSmallerIsCutAtTheSameCorners', 0,
+      async () => harnessCase('CommonHarness/aPictureDecodedSmallerIsCutAtTheSameCorners', () => {
+        const cut = (shrunk: number): string => {
+          const p = nineSliceCut(200 * shrunk, 200 * shrunk, shrunk, [20, 20, 20, 20], 4, new Box(0, 0, 300, 150), 3)[0];
+          return `${p.src.right / shrunk} ${p.src.bottom / shrunk} ${p.dst.right} ${p.dst.bottom}`;
+        };
+        expect(cut(1)).assertEqual('20 20 15 15');
+        expect(cut(0.5)).assertEqual('20 20 15 15');
+      }));
     // @Uat("KB-08", "KB-39")
     it('shiftTwiceLocksAndTheLettersShowIt', 0, async () => harnessCase('CommonHarness/shiftTwiceLocksAndTheLettersShowIt', async () => {
       const field = new FakeField();

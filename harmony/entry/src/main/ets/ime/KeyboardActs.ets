@@ -1,5 +1,6 @@
 // The keyboard's keys without their drawing: the scene built for the board shown, the fingers on it and what each key
 // does. KeyboardPage draws what it builds and hands it the touches; the test harness drives it with no page at all.
+import BuildProfile from 'BuildProfile';
 import { util } from '@kit.ArkTS';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
@@ -555,8 +556,11 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
-    hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
-      built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    // a release's log does not say which board came up, a password's or a number's
+    if (BuildProfile.DEBUG) {
+      hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
+        built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    }
   }
 
   px(dp: number): number {
@@ -1322,16 +1326,22 @@ export class KeyboardActs {
       Typing.numbers.switched(board === 'Number');
     }
     this.board = board;
-    this.shift = 'none';
+    this.shift = this.shiftOn(board);
     if (board === 'Symbol') {
       this.view.openSymbols();
     }
     this.rebuild();
   }
 
+  // back on the letters a sentence still starts with a capital; in a word what the field wants is as it began
+  private shiftOn(board: string): string {
+    return board === 'Text' && !Typing.composing() ? this.autoCaps.next('none', this.shown.wantsCaps) : 'none';
+  }
+
   /** The symbols put away: the keys they were opened over. */
   closeSymbols(): void {
     this.board = this.under;
+    this.shift = this.shiftOn(this.board);
     this.rebuild();
   }
 

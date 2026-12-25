@@ -5,12 +5,14 @@ export const VIEW_DATA = 'ohos.want.action.viewData';
 // said, and no page opened
 export const NOT_ONE = 'none';
 
+export const SCHEMES_PAGE = 'pages/Schemes';
+
 const PAGES: Record<string, string> = {
   'pack': HOME_PAGE,
   'backup': 'pages/Backup',
   'theme': THEMES_PAGE,
   'layout': 'pages/Layouts',
-  'scheme': 'pages/Schemes',
+  'scheme': SCHEMES_PAGE,
   'dictionary': 'pages/WordFiles'
 };
 

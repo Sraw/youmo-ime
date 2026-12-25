@@ -347,7 +347,7 @@
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 a 键，**添加字符** `α β ⒜`；回测试页长按 a 看；再回来点 a 键，点长按菜单里的 β 看；最后点 **恢复此键默认**。（β 的 **左移**、**删除** 是 ST-70，手工跑。）（仅 JVM）拼音键盘改成「14 键」，对 q 添加 `⒜`，回测试页长按 QW 选 ⒜；双拼键盘改成「九键」，**按键字符和快捷键 → 九键** 页对 2 添加 `⒉`，长按 2 选 ⒉。（仅 JVM）再点 q 键，在添加框里单独输入一个键盘内部码（如 U+F8C1）点确定：设备上手工输不进私用区字符，这一步只由 JVM 测试做。
 - **预期**：长按 a 时弹出里有 α、β 和 ⒜（⒜ 这类带圈、带括号的字母数字是普通文字，可以设）；点 β 后它有一圈主题主色的轮廓，和首位那一项的颜色不同。恢复默认后没有了。14 键上的 ⒜、九键双拼上的 ⒉ 作为文字上屏，拼音行是空的（不当成按键码读）。单独一个内部码：输入框下提示「U+F8C1 是键盘内部用的按键码，不能设成按键字符。」，确定不起作用、对话框不关，什么也没存。（仅 JVM）一次加的里面有超过 16 个字符的（`zhangsan1990@gmail.com`）：不加，提示每项最多 16 个字；勾上「使用变量」的不受这条限制。
-- **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。超过 16 个字符：`board/tests/key_lists.rs` 的 `an_item_too_long_is_said_and_not_added`、`PopupOverridesFragmentTest`。
+- **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。超过 16 个字符：`board/tests/key_lists.rs` 的 `an_item_too_long_is_said_and_not_added`、`PopupOverridesFragmentTest`。鸿蒙页面上的话：`KeySwipes.test.ets`。
 
 ### ST-70 [P1] 按键字符：选中的一项左移、删除
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
@@ -1717,6 +1717,18 @@
 - **操作**：**设置 → 按键 → 按键字符和快捷键 → 功能键**，点 **空格**；展开 **下滑**，选 **命令：全选**，点 **确定**；再点空格，选 **空**，确定。
 - **预期**：点功能键打开它的对话框（标题写「空格」，只有上滑、下滑两张卡，没有长按字符），不闪退；确定后空格带框，「功能键」标签写「改过 1」，底下「已修改 · 撤销」；改回空后不再带框。功能键没有长按字符，库给的编辑状态是 null，页面当作没有（之前当成有，读 null 的 first 闪退）。
 
+### ST-655 [P1] 鸿蒙：改键、设宠物手势、再改键，三样都在
+- **前提**：B0，鸿蒙；正在用的主题带宠物。
+- **操作**：**按键字符和快捷键** 里把 q 的上滑改成文字 uat；不离开这一页，点 **宠物** 标签，把 **轻点** 设成复制；回 **全键盘** 把 w 的上滑改成文字 two；回到输入框上滑 q。再打开这一页，点 **全部恢复默认**、确定、**撤销**，把宠物的 **双击** 设成粘贴。
+- **预期**：q、w 改的和宠物的轻点都在，q 上滑打出 uat；撤销以后再选双击，轻点还是复制。
+- **单测**：`harmony/entry/src/ohosTest/ets/harness/KeySwipes.test.ets` 的 `theSwipePagesSettingsFollowItsDoor`。
+
+### ST-656 [P2] 鸿蒙：主题的大按键图片，圆角和边不画歪
+- **前提**：鸿蒙；主题的按键图片比屏幕上的键大几倍，写了九宫格的边。
+- **操作**：用上它，看字母键和空格的四角。
+- **预期**：图片缩小读进来后，四角仍按图片自己的边切，大小和安卓一样。
+- **鸿蒙**：harness `CommonHarness/aPictureDecodedSmallerIsCutAtTheSameCorners`。
+
 ### ST-338 [P1] 鸿蒙：性能档位等选项很长的行，选项放在标题下面
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 通用输入**，看 **性能档位**；点它选 **中档**；再看 **候选词注音**，和 **输入法** 页五笔的 **按键显示**。
@@ -2531,9 +2543,11 @@
 - **操作**：键盘 **⋯** 里点 **按键设置**；点 **继续编辑**；再来一次，点 **放弃**。没打字时再试一次。打了字时转屏。**学习备份** 点一份备份、**备份与恢复** 选一份备份，停在询问的框上也这样开别的页。
 - **预期**：先问要不要放弃这次的修改；继续编辑：页面和对话框都在；放弃：换到按键页，对话框跟着关。没打字的直接换页，没有对话框留在新页面上。转屏后对话框和打的字都在（自定义短语也一样）。询问的框跟着页面关，不留在新页面上。常用词、语音写法、用户词库、九键字母页的对话框也都这样；搜索框里打的字转屏后也在。
 - **JVM**：`PageLeftWithTypingTest`；设备上不跑。
+- **鸿蒙**：从键盘开的页放在有字的那一页上面，返回时字和对话框都在；从别的应用打开文件也一样。harness `OpenedHarness/aPageHalfTypedStaysUnderTheOneOpened`。
 
 ### ST-654 [P2] 开源许可：Rust 库和键盘图标都在，点开看全文
 - **前提**：**关于 → 开源许可**。
 - **操作**：往下翻到 ed25519-dalek，点开。
 - **预期**：有「键盘图标：Material Icons」一行；每个 Rust 库一行，点开是许可全文，下面有 **打开网站**。
 - **JVM**：`LicensePageUatTest.aRustLibrarysLicenceIsShownWhole`、app/licenses `test_licenses.py`；设备上不跑。
+- **鸿蒙**：harness `CommonHarness/theLicencesListTheRustLibrariesAndTheKeysIcons`。
