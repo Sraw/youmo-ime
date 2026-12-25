@@ -109,6 +109,54 @@ final class ThemeDrawing {
         return (scene, env)
     }
 
+    /// [m]'s keyboard as it stands in the settings [style] and [store], [screen] wide: how each key's up and down are drawn.
+    /// [swipes]: `key_swipes`; [labels]: what a table's letters have on them (None, Names, Roots).
+    func fates(_ m: MethodKeyboard, _ screen: CGSize, below: Double, style: SizeStyle, labels: String, settings: SwipeSettings,
+               swipes: String, scheme: String) throws -> [String: KeyFates] {
+        let asked = letters(im: m.im, scheme: scheme, shown: m.letters, composing: false)
+        let room = style.room(screen: screen, below: below, theme: theme, syllables: asked.rowSyllables)
+        let width = screen.width - 2 * room.side
+        guard var env = try JSONSerialization.jsonObject(with: Data(try env(shift: "none", width: width).utf8)) as? [String: Any]
+        else { return [:] }
+        let english = m.im == InputMethod.english
+        let layout = m.text.map { userSceneLayout(text: $0) }
+            ?? SceneLayout(layout: builtInLayoutText(id: m.board) ?? "", fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])
+        let labelled = m.letters == "Text" && labels != "None"
+        env["height"] = room.keys * Self.density
+        env["compact"] = room.compact
+        env["landscape"] = screen.width > screen.height
+        env["keyStyle"] = try style.keyStyleJson.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) }
+        env["typed"] = sceneTyped(uniqueName: m.im, field: "")
+        var input: [String: Any] = ["langKey": true, "ime": asked.ime]
+        if asked.semicolon { input["schemeTypes"] = ["semicolon"] }
+        if asked.ime == "table" { input.merge(["table": "table", "roots": labelled]) { $1 } }
+        env["input"] = input
+        var texts = env["texts"] as? [String: Any] ?? [:]
+        texts["imeName"] = InputMethod.name(m.im)
+        // each name is one character: which one makes no difference to the room
+        if labelled { texts["other"] = Dictionary(uniqueKeysWithValues: "abcdefghijklmnopqrstuvwxyz".map { ("root:\($0)", "国") }) }
+        if english { texts.merge(["comma": ",", "period": "."]) { $1 } }
+        env["texts"] = texts
+        let punctuation = english ? [:] : [",": "，", ".": "。", "?": "？", "!": "！", ":": "：", ";": "；"]
+        let ways = SwipeKeysView.ways(), store = Shared.settings
+        let places = [settings.upAt, settings.downAt, store?.string(forKey: "swipe_left_position") ?? "Left",
+                      store?.string(forKey: "swipe_right_position") ?? "Right"]
+        if let text = layout.marks(punctuation: punctuation, swipes: swipes, lists: settings.lists ?? "", clock: clockNow(),
+                                   on: [ways.up, ways.down, ways.left && !ways.glide, ways.right && !ways.glide], positions: places),
+           var marks = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] {
+            if labelled, labels == "Roots" { marks["charShortcuts"] = false }
+            marks["nineOne"] = nineOne(punctuation: punctuation, lists: settings.lists ?? "", scroll: settings.scroll, english: english, field: "")
+            env["marks"] = marks
+        }
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self)
+        let scene = try SceneRounds.scene {
+            try SceneBytes.read(sceneBuild(theme: theme, layout: layout, env: json, measurer: measurer))
+        } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+        return Dictionary(scene.keys.compactMap { k in
+            k.shortcut.map { ($0, KeyFates(up: k.fates[true].map(SwipeFate.init), down: k.fates[false].map(SwipeFate.init))) }
+        }) { a, _ in a }
+    }
+
     /// A long press's keys' width, height and text size, as the keyboard sizes them.
     func popupKeys(_ labels: [String], columns: Int32, room: Double, minWidth: Double, height: Double, env: String) throws -> [Double] {
         while true {

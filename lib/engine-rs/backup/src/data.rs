@@ -1,7 +1,7 @@
 //! The backup's JSON items as this phone takes them: the settings it has, the input methods it offers, the favorites.
 //! Read straight into what they hold, as the manifest is.
 
-use crate::inspect::SkipReason;
+use crate::inspect::{Platform, SkipReason};
 use crate::limits::{ENTRIES, SMALL_BYTES};
 use crate::manifest::Few;
 use serde::Deserialize;
@@ -9,7 +9,10 @@ use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::json;
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
-use youmo_settings::schema::{Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate};
+use youmo_board::renamed_keys;
+use youmo_settings::schema::{
+    Check, Kind, LONG_TEXT_MAX, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
+};
 
 /// The `v` of input-methods.json and favorites.json.
 const DATA_V: u64 = 1;
@@ -150,6 +153,24 @@ pub(crate) fn settings(
     theme: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<(BTreeMap<&'static str, Value>, Left), SkipReason> {
     read_settings(bytes, defs, platform, false, theme)
+}
+
+/// The changed keys of 乱序17 and 笔画, as the backup of `from` means them: Android's of before those had keys of their own
+/// typed with the 26 and the nine keys' and has them copied; no other platform ever copied them, so theirs is marked and
+/// Android's next start copies nothing.
+pub(crate) fn settle_keys(values: &mut BTreeMap<&'static str, Value>, from: &str) {
+    type Turn = fn(&str) -> Option<String>;
+    let android = from == Platform::Android.name();
+    let lists: Turn = if android { renamed_keys::lists_copied } else { renamed_keys::lists_as_they_are };
+    let swipes: Turn = if android { renamed_keys::swipes_copied } else { renamed_keys::swipes_as_they_are };
+    for (key, turn) in [("key_lists", lists), ("key_swipes", swipes)] {
+        if let Some(Value::Text(t)) = values.get_mut(key)
+            // past it no phone reads the setting at all
+            && let Some(new) = turn(t).filter(|n| n.len() <= LONG_TEXT_MAX)
+        {
+            *t = new;
+        }
+    }
 }
 
 /// A settings.json's text setting as it is there; None for one not there or a file that does not read.
@@ -380,7 +401,7 @@ pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_settings::schema::{IOS, LONG_TEXT_MAX, OHOS, Store, schema};
+    use youmo_settings::schema::{IOS, OHOS, Store, schema};
 
     fn take(json: &str, platform: &str) -> Result<(String, Vec<(SkipReason, String)>), SkipReason> {
         let theme = |_: &str, t: &str| (t != "gone").then(|| t.to_owned());

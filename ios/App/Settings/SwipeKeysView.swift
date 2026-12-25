@@ -9,7 +9,7 @@ struct SwipeKeysView: View {
     /// A key's 确定 refused ([SwipeEditor.tooLong]), as Android and HarmonyOS say it.
     static let tooLongSaid = "所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。"
 
-    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept, layouts: Self.layouts())
+    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept, boards: Self.boards(), layouts: Self.layouts())
     @State private var tabs: [SwipeTab] = []
     @State private var scrolls: [ScrollRow] = []
     /// 宠物's gestures set.
@@ -27,6 +27,8 @@ struct SwipeKeysView: View {
     @State private var presets = false
     @State private var preset: Bool?
     @State private var resetting = false
+    @StateObject private var fates = SwipeFates()
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         List {
@@ -100,6 +102,11 @@ struct SwipeKeysView: View {
 
     // MARK: settings
 
+    /// 乱序17 and 笔画 while typed on, a tab each.
+    static func boards() -> [String] {
+        ownBoards(methods: InputMethod.list(Shared.settings?.string(forKey: InputMethod.listKey)), stored: SettingValues.stored())
+    }
+
     /// The user's layouts typed on now, a tab each.
     static func layouts() -> [String] {
         guard let home = Shared.container else { return [] }
@@ -150,11 +157,14 @@ struct SwipeKeysView: View {
     private func reload() {
         let now = Self.read()
         // another page changed what is stored: the page opened anew on it, a step that would undo that too dropped
-        let layouts = Self.layouts()
-        if now != editor.settings() || layouts != editor.layouts() { editor = SwipeEditor(now: now, undo: Self.kept, layouts: layouts) }
+        let layouts = Self.layouts(), boards = Self.boards()
+        if now != editor.settings() || layouts != editor.layouts() || boards != editor.boards() {
+            editor = SwipeEditor(now: now, undo: Self.kept, boards: boards, layouts: layouts)
+        }
         tabs = editor.tabs()
         scrolls = editor.scrollRows()
         pets = PetActionsCard.edited(editor)
+        fates.ask(editor.settings(), dark: scheme == .dark)
     }
 
     /// After an action that changed something: written, kept, told (已修改 · 撤销).
@@ -238,11 +248,24 @@ struct SwipeKeysView: View {
                 }
             }
             .padding(.vertical, 4)
+            ForEach(fateNotes(t), id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("swipeFate") }
             Text("带框的键是改过的；变淡的键长按不弹出字符，滑向长按首选等于点这个键。").font(.caption).foregroundStyle(.secondary)
             ForEach(Array(Set(t.rows.flatMap { $0 }.filter(\.elsewhere).map(\.label))).sorted(), id: \.self) { l in
                 Text("这一页的 \(l) 是功能键：长按照常可用，在功能键页改。").font(.caption).foregroundStyle(.secondary)
             }
         } header: { Text(Self.title(t)) }
+    }
+
+    /// A line for each way that is not drawn as set: 「j 下滑：画不下，键上显示为图标」.
+    private func fateNotes(_ t: SwipeTab) -> [String] {
+        guard let seen = fates.seen else { return [] }
+        let set = editor.settings()
+        return t.rows.flatMap { $0 }.filter { !$0.elsewhere }.flatMap { cap in
+            [("上滑", true), ("下滑", false)].filter { SwipeFates.drawn(set, up: $0.1) }.compactMap { name, up in
+                let label = t.form == "fn" ? Self.functionNames[cap.label] ?? cap.label : cap.label
+                return seen.note(name: cap.slotKey, up: up).map { "\(label) \(name)：\(SwipeFates.said($0))" }
+            }
+        }
     }
 
     private static let functionNames = [
@@ -357,10 +380,14 @@ private struct ItemsEditor: View {
     /// A long press's key, over which its items pop up; nil for a scroll list.
     let slotKey: String?
     let asIs: Bool
+    /// 按键 is offered on the key.
+    var offersPress = false
     @Binding var version: Int
     /// Its key is on no board as it stands: the items in their own order then.
     @State private var drawn = true
     @State private var adding = ""
+    /// 使用变量 for what is added: the whole text one item.
+    @State private var variables = false
     /// What the last add left out, and why.
     @State private var left: String?
     @State private var refused = false
@@ -371,7 +398,7 @@ private struct ItemsEditor: View {
 
     // one read from elsewhere can still be taken off
     private var presses: Bool {
-        slotKey.map { !pressOffered(slotKey: $0).isEmpty } == true || editor.items().contains { $0.mark == "k" }
+        offersPress || editor.items().contains { $0.mark == "k" }
     }
 
     private func can(_ toward: Way4) -> Bool { editor.selected().map { editor.canStep(item: $0, toward: toward) } ?? false }
@@ -396,6 +423,7 @@ private struct ItemsEditor: View {
             MenuStage(editor: editor, slotKey: slotKey, dark: scheme == .dark, version: version) { act {} } refused: { refused = true } placed: { version += 1 }
                 .listRowSeparator(.hidden)
                 .onAppear { drawn = MenuStageView.drawn(slotKey, in: editor.layout(), dark: scheme == .dark) }
+            if let at, items[Int(at)].mark == "v" { typedNow(items[Int(at)].text) }
             // the longest words hold its height, so nothing under it moves
             ZStack(alignment: .topLeading) {
                 Text("选中了「国国国国国国…」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)
@@ -444,17 +472,29 @@ private struct ItemsEditor: View {
         }
         HStack {
             // large text has no room for it all
-            TextField(textSize > .xxLarge ? "添加字符" : "添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
+            TextField(variables ? "整段算一项，比如 $month月$day日" : textSize > .xxLarge ? "添加字符" : "添加字符，空格分隔", text: $adding)
+                .accessibilityIdentifier("itemAdd")
             Button("添加", action: add)
             .disabled(adding.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityIdentifier("itemAddButton")
         }
         if let left { Text(left).font(.footnote).accessibilityIdentifier("itemLeft") }
+        if long {
+            Toggle("使用变量", isOn: $variables).accessibilityIdentifier("itemVariables")
+            if variables { TextVariableHelp(text: $adding, item: true) }
+        }
+    }
+
+    private func typedNow(_ text: String) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { now in
+            Text(TextVariableHelp.now(textFilledIn(text: text, clock: clockNow(now.date), item: true)))
+                .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("itemNow")
+        }
     }
 
     private func add() {
         act {
-            let added = editor.add(text: adding, mark: nil)
+            let added = editor.add(text: adding, mark: variables ? "v" : nil)
             left = Self.said(added, long: long)
             // what was refused stays, to be made shorter
             if added == .added || added == .full { adding = "" }
@@ -491,7 +531,9 @@ private struct KeyDialog: View {
     @State private var list: ListEditor?
     @State private var version = 0
     @State private var tooLong = false
+    @StateObject private var fates = SwipeFates()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
 
     private static func plainKeys() -> Bool {
         let s = Shared.settings
@@ -516,7 +558,7 @@ private struct KeyDialog: View {
                 if let list {
                     Section {
                         if list.off() { Text("这个键的长按已关。添加字符就重新打开。").font(.footnote) }
-                        ItemsEditor(editor: list, slotKey: cap.slotKey, asIs: true, version: $version)
+                        ItemsEditor(editor: list, slotKey: cap.slotKey, asIs: true, offersPress: editor.presses(slotKey: cap.slotKey), version: $version)
                         Text("和键盘上弹出的一样排。手指下的那个是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首选。点一个字符选中它，再用下面的按钮调整；也可以按住它拖到别的字上，两个字换位置。字母和数字在最下面一行，符号在上面。")
                             .font(.caption).foregroundStyle(.secondary)
                     } header: { Text("长按菜单") }
@@ -534,6 +576,9 @@ private struct KeyDialog: View {
                     }
                 }
             }
+            .onAppear { ask(after: 0) }
+            // once typing stops
+            .changed([up, down]) { _ in ask(after: 0.3) }
             .navigationTitle(cap.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -562,6 +607,19 @@ private struct KeyDialog: View {
         }
     }
 
+    /// How the key would draw the way as it is set here, with 这个键以后不能起笔 where that holds too.
+    private func fate(_ id: String) -> String? {
+        let up = id == "up"
+        guard ["up", "down"].contains(id), SwipeFates.drawn(editor.settings(), up: up),
+              let n = fates.seen?.note(name: cap.slotKey, up: up) else { return nil }
+        let strokes = !up && ["text", "command", "press"].contains(down.kind) && Self.plainKeys()
+        return SwipeFates.said(n) + (strokes ? "\n这个键以后不能起笔" : "")
+    }
+
+    private func ask(after: Double) {
+        fates.ask(editor.settings(), swipes: editor.trying(slotKey: cap.slotKey, up: up, down: down), after: after, dark: scheme == .dark)
+    }
+
     private func slot(_ id: String) -> Binding<SwipeWay> {
         switch id {
         case "down": return $down
@@ -583,7 +641,7 @@ private struct KeyDialog: View {
                 Text("长按首选").tag("first")
                 Text("文字").tag("text")
                 Text("命令").tag("command")
-                if w.wrappedValue.kind == "press" || !pressOffered(slotKey: cap.slotKey).isEmpty { Text("按键").tag("press") }
+                if w.wrappedValue.kind == "press" || editor.presses(slotKey: cap.slotKey) { Text("按键").tag("press") }
                 Text("空").tag("empty")
             }
             .pickerStyle(.segmented)
@@ -591,7 +649,8 @@ private struct KeyDialog: View {
             switch w.wrappedValue.kind {
             case "text":
                 TextField("文字", text: w.text).accessibilityIdentifier("wayText-\(id)")
-                Toggle("使用变量", isOn: w.variables)
+                Toggle("使用变量", isOn: w.variables).accessibilityIdentifier("wayVariables-\(id)")
+                if w.wrappedValue.variables { TextVariableHelp(text: w.text, id: "-\(id)") }
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
             case "command":
                 let now = w.wrappedValue.command
@@ -603,7 +662,7 @@ private struct KeyDialog: View {
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
             case "press":
                 Picker("哪个键", selection: w.key) {
-                    ForEach(pressOffered(slotKey: "full/"), id: \.self) { Text($0).tag($0) }
+                    ForEach(pressOffered(), id: \.self) { Text($0).tag($0) }
                 }
                 .accessibilityIdentifier("wayPress-\(id)")
             default: EmptyView()
@@ -613,6 +672,9 @@ private struct KeyDialog: View {
         } footer: {
             if !on {
                 Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，先到 按键 → 滑动方向 里打开。")
+            }
+            else if let note = fate(id) {
+                Text(note).accessibilityIdentifier("wayFate-\(id)")
             }
             // 只从没有下滑命令的键起笔: left and right count too, shown only while on
             else if id != "up", ["text", "command", "press"].contains(w.wrappedValue.kind), Self.plainKeys() {

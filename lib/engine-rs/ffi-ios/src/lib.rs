@@ -54,6 +54,7 @@ mod sizes_door;
 mod sticky_door;
 mod style_door;
 mod swipe_door;
+mod text_variables_door;
 mod themes;
 mod toggles_door;
 mod touch_door;
