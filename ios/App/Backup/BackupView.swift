@@ -41,10 +41,13 @@ final class BackupModel: ObservableObject {
     func goOn() {
         work({ r in
             r.recover()
-            r.merge()
-            return r.undone()
-        }, failed: BackupTexts.failed) { undone in
-            if let undone { self.message = BackupTexts.restored(tooMany: 0, undone: undone) }
+            return (r.merge(), r.undone())
+        }, failed: BackupTexts.failed) { (words, undone) in
+            if let undone {
+                self.message = BackupTexts.restored(tooMany: words, undone: undone)
+            } else if words != 0 {
+                self.message = BackupTexts.tooMany(words)
+            }
         }
     }
 

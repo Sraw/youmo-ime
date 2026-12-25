@@ -160,6 +160,31 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undoInfo())
     }
 
+    // @Uat("PR-147")
+    func testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo() throws {
+        let a = try phone("bare")
+        a.settings.set(false, forKey: "Prediction")
+        let file = home.appendingPathComponent("bare.youmobackup")
+        _ = try a.restores().export(to: file)
+        let p = try phone("other")
+        try WordText.phrases.write("mine,1=我的\n", in: p.dir)
+        try WordText.commonWords.write("公司=幽默公司\n", in: p.dir)
+        let writing = p.dir.appendingPathComponent("\(WordText.home)/voice/writing.txt")
+        try FileManager.default.createDirectory(at: writing.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "幽默=莫猴\n".write(to: writing, atomically: true, encoding: .utf8)
+        let r = try p.restores()
+        let read = try r.inspect(file)
+        let asked = BackupTexts.confirm(read.preview)
+        XCTAssertTrue(asked.contains("备份里没有、iPhone 上的会清空：自定义短语、常用词"), asked)
+        _ = try r.restore(read.id)
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "")
+        XCTAssertEqual(try WordText.commonWords.read(in: p.dir), "")
+        XCTAssertEqual(try String(contentsOf: writing, encoding: .utf8), "幽默=莫猴\n", "no page here: only carried")
+        try r.undo()
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "mine,1=我的\n")
+        XCTAssertEqual(try WordText.commonWords.read(in: p.dir), "公司=幽默公司\n")
+    }
+
     // @Uat("PR-143")
     func testWhatThisKeyboardDoesNotDoIsSaidAndKept() throws {
         let kept = [
@@ -269,6 +294,16 @@ final class BackupTests: XCTestCase {
             let there = try learned(b)
             XCTAssertTrue(there.isSuperset(of: ["莫猴键", "莫猴"]), "\(there)")
 
+            // the keyboard merged it first: its note is looked at once; one that cannot be (a disk that refuses) is said
+            let note = b.dir.appendingPathComponent("engine/learn.restored")
+            try "9\n".write(to: note, atomically: true, encoding: .utf8)
+            XCTAssertEqual(to.merge(), 0)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: note.path))
+            try FileManager.default.createDirectory(at: note, withIntermediateDirectories: false)
+            XCTAssertNil(to.merge())
+            XCTAssertTrue(BackupTexts.restored(tooMany: nil).contains("没能撤掉"))
+            try FileManager.default.removeItem(at: note)
+
             XCTAssertNotNil(to.undoInfo())
             try to.undo()
             XCTAssertNil(to.pending)
@@ -368,6 +403,13 @@ final class BackupTests: XCTestCase {
         XCTAssertThrowsError(try phone("none").restores().inspect(file)) {
             XCTAssertTrue(BackupTexts.failed($0).contains("其他手机上 0.7.1 及以前"), "\($0)")
         }
+        // the learned words' own backup is sent to its page
+        for magic in ["FXLB", "FXLR"] {
+            try (Data(magic.utf8) + Data([0, 0, 0, 1, 9])).write(to: file)
+            XCTAssertThrowsError(try phone("none").restores().inspect(file)) {
+                XCTAssertTrue(BackupTexts.failed($0).contains("导入和导出词库"), "\($0)")
+            }
+        }
     }
 
     // its way out told, not the generic one: else only clearing the clipboard ends it
@@ -387,6 +429,11 @@ final class BackupTests: XCTestCase {
             XCTAssertTrue(said.contains(part), "\(part): \(said)")
         }
         XCTAssertEqual(BackupTexts.skipped(skip), "剪贴板收藏：这个平台没有")
+        for (platform, name) in [("ios", "iPhone"), ("windows", "电脑"), ("macos", "Mac"), ("linux", "Linux 电脑")] {
+            var other = p
+            other.platform = platform
+            XCTAssertTrue(BackupTexts.confirm(other).contains("\(name)上的幽默输入法 0.7.2"), BackupTexts.confirm(other))
+        }
         XCTAssertEqual(BackupTexts.fileName(Date(timeIntervalSince1970: 0)), "youmo_1970-01-01T00-00-00Z.youmobackup")
     }
 }
