@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { baseDetected, baseRefusedSaid, importTargets, keptName, offersBase, PickedForBase, rowSummary } from '../main/ets/common/BaseDictionaries';
+import { baseDetected, baseRefusedSaid, importTargets, keptName, offersBase, PickedForBase, rowSummary, wholeImport } from '../main/ets/common/BaseDictionaries';
 
 function refused(reason: string): PickedForBase {
   return { outcome: 'refused', reason: reason, message: 'm', rime: false, words: 0, guessed: 0, unguessed: 0, unread: 0 };
@@ -47,6 +47,29 @@ export default function baseDictionariesTest() {
       expect(importTargets('luna_pinyin.dict.yaml', ['luna_pinyin'])).assertEqual('clash');
       expect(importTargets('youmo-words.fxlb', [])).assertEqual('user');
       expect(importTargets('.txt', [])).assertEqual('user');
+    });
+
+    it('an import that does not compile leaves no dictionary behind', 0, async () => {
+      const did: string[] = [];
+      const run = async (kept: PickedForBase, compiles: boolean): Promise<string> => {
+        did.length = 0;
+        const end = await wholeImport(async () => kept, async () => {
+          did.push('compile');
+          if (!compiles) {
+            throw new Error('no space');
+          }
+          return '';
+        }, async () => {
+          did.push('drop');
+          return true;
+        }).then((p: PickedForBase) => p.outcome, (e: Error) => e.message);
+        return `${did.join()} ${end}`;
+      };
+      const words = refused('');
+      words.outcome = 'words';
+      expect(await run(words, true)).assertEqual('compile words');
+      expect(await run(words, false)).assertEqual('compile,drop no space');
+      expect(await run(refused('TAKEN'), true)).assertEqual(' refused');
     });
   });
 }

@@ -106,6 +106,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：输入法删光时留下拼音和英文，不再变成「不可用」。
 - 读屏：注音键盘的声调键读「一声」到「轻声」。
 - 长按候选菜单里的「自定义词组」改叫「自定义短语」，和设置里一样。
+- 鸿蒙：用过蓝牙键盘后把它关掉或拔掉，换到别的应用（或回一下桌面）再点输入框，屏幕键盘和光标旁的小窗都不出来。现在光标旁就有键盘图标，点它屏幕键盘就回来；**显示候选窗口** 改成禁用，屏幕键盘直接回来。
+- 鸿蒙：接着选几个词库文件并入用户词库，以前只导入最后一个，也不提示；现在下次打开键盘时挨个导入，每个的结果都写出来。
+- 鸿蒙：**学习备份** 里恢复、退回做完以后，回到这一页会说做成没有；还有恢复在等时，**退回恢复前** 先不能点，以前点了退掉的是刚排的那次。
+- 鸿蒙：在设置里恢复宠物的默认位置、或恢复备份以后，键盘上的宠物马上到位；悬浮和贴底的键盘各记各的位置。
+- 鸿蒙：开着读屏时，文本编辑里的箭头和 ⌫ 双击有反应了；系统关了动画时，按键动效和宠物也停。
+- 鸿蒙：点候选栏上的剪贴板提示没能上屏时，提示留着，能再点一次。
+- 鸿蒙：手机空间不够、词库没能并入基础词库时，不再留下半个。
 
 ### Main changes
 
@@ -187,6 +194,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: deleting every input method leaves Pinyin and English.
 - Screen readers name the tone keys of the Zhuyin keyboard.
 - "自定义词组" in a candidate's long-press menu is now "自定义短语", as in Settings.
+- HarmonyOS: with a Bluetooth keyboard put away after use, neither the touch keyboard nor the small window by the cursor came up in a field once another app or the home screen had been open. The keyboard icon is now by the cursor there, and a tap on it brings the touch keyboard back; with the candidate window set to off the touch keyboard comes back by itself.
+- HarmonyOS: of several word lists picked one after another for the user dictionary only the last was imported, and nothing said so. They are now imported in turn when the keyboard next opens, each with its result.
+- HarmonyOS: the learning backups page says how a restore or a revert went when you come back to it. While a restore waits, going back to before the last one is not offered: it undid the one still waiting.
+- HarmonyOS: the pet moves at once when its place is reset in the settings or a backup is restored, and the floating and the docked keyboard each keep a place of their own.
+- HarmonyOS: with the screen reader on, a double tap on the arrows and ⌫ in text editing works. Key effects and the pet hold still when the system's animations are off.
+- HarmonyOS: a clipboard suggestion that could not go in stays on the bar, to be tapped again.
+- HarmonyOS: a word list that could not be merged into the base dictionary, the phone being full, no longer leaves half of one behind.
 
 ---
 

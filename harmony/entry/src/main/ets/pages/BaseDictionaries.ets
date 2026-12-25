@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { baseDetected, baseRefusedSaid, INTO_BASE, keptName, Listed, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
+import { baseDetected, baseRefusedSaid, INTO_BASE, keptName, Listed, NotCompiled, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -107,7 +107,11 @@ struct BaseDictionariesPage {
       }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'base change: %{public}s', (e as Error).message);
-      this.toast('修改失败');
+      if (e instanceof NotCompiled) {
+        await this.ask('词库', UPDATE_FAILED, '确定');
+      } else {
+        this.toast('修改失败');
+      }
     } finally {
       this.working = '';
     }

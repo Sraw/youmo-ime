@@ -721,6 +721,10 @@ export class Typing {
     return new Settler(new EngineDoors(engine), host, Typing.imports);
   }
 
+  static inField(): boolean {
+    return Typing.client !== undefined;
+  }
+
   static inPassword(): boolean {
     return Typing.passwordField;
   }
@@ -3172,6 +3176,10 @@ export class Typing {
     client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
+      // what goes into a password is not kept, so it is not read either
+      if (Typing.passwordField) {
+        return;
+      }
       Typing.pastedText().then((text: string | undefined) => {
         if (text !== undefined && Typing.client === client) {
           Typing.wentIn(text);

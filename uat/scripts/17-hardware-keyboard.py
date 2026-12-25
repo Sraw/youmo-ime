@@ -685,6 +685,77 @@ def hk53(d):
 case("HK-54", platforms="harmony", needs="manual:鸿蒙真机接实体键盘：模拟器拔不了键盘，点框也不是真的手指")(lambda d: None)
 
 
+def hm_icon_back(d, what):
+    """the window alone with its icon, which brings the touch keyboard back"""
+    hm_window(d, what)
+    d.hard_icon()
+    for _ in range(8):
+        icon, touch = d.hard_window()
+        if touch:
+            break
+        time.sleep(0.5)
+    check(touch and icon is None, f"{what}，点图标后：小窗{'还在' if icon else '没了'}，屏幕键盘{'在' if touch else '没回来'}")
+
+
+@case("HK-61", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk61(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    d.step("点另一个框")
+    d.open_field("url")
+    time.sleep(1.5)
+    hm_window(d, "换到网址框、还没按键时")
+    d.step("回桌面再回来点框")
+    d.hdc.sh("uitest uiInput keyEvent Home")
+    time.sleep(2)
+    d.hdc.sh("aa start -a EntryAbility -b io.github.sraw.youmo")
+    time.sleep(3)
+    d.open_field("text")
+    time.sleep(1.5)
+    hm_icon_back(d, "回桌面再回来、还没按键时")
+    d.open_field("url")
+    time.sleep(1.5)
+    d.open_field("text")
+    time.sleep(1.5)
+    icon, touch = d.hard_window()
+    check(touch and icon is None, f"再换回来：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d.type("hao")
+    check("好" in d.cands()[:5], f"屏幕键盘打 hao 的候选 {d.cands()[:5]}")
+    return "换框、回桌面再回来后光标旁都有键盘图标，点它屏幕键盘回来"
+
+
+@case("HK-62", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk62(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    hm_window(d, "上屏后")
+    d.hard_settings(window="禁用")
+    time.sleep(1.0)
+    icon, touch = d.hard_window()
+    check(touch and icon is None, f"改成禁用后：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d.kb("type", "ni ")
+    t = d.expect_field("你你")
+    d.hard_settings(window="根据输入设备而定")
+    return f"小窗用着时改成禁用，屏幕键盘回来；「{t}」"
+
+
+@case("HK-63", mutates="learn", platforms="harmony", needs=HM_HARD)
+def hk63(d):
+    d.kb("type", "ni ")
+    d.expect_field("你")
+    hm_window(d, "上屏后")
+    d.testbed("quiet")
+    time.sleep(1)
+    d._tap_node("quiet_focus")
+    time.sleep(2)
+    icon, touch = d.hard_window()
+    check(icon is None and not touch, f"应用给焦点后：小窗{'在' if icon else '不在'}，屏幕键盘{'在' if touch else '不在'}")
+    d._tap_node("quiet")
+    time.sleep(2)
+    hm_window(d, "手指点框后")
+    return "应用只给焦点时什么都不出来，手指点框小窗才出来"
+
+
 def hm_node(d, id):
     return d._node(id)
 

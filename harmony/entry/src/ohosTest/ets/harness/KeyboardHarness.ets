@@ -316,13 +316,17 @@ export class KeyboardHarness {
   }
 
   /** [field] focused, as ClientCases measured IME Kit telling it. */
-  switchField(field: FakeField): void {
+  switchField(field: FakeField, asks: boolean = true): void {
     this.field = field;
     FIELD_START.forEach((event: string) => {
       if (event === 'editorAttributeChanged') {
         ImeEvents.attributeChanged(field.getEditorAttributeSync());
       } else if (event === 'inputStart') {
         ImeEvents.inputStart(field);
+      } else if (event === 'keyboardShow') {
+        if (asks) {
+          ImeEvents.keyboardShow();
+        }
       } else {
         ImeEvents.selectionChanged(field.start, field.end);
       }

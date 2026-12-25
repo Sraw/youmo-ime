@@ -1539,6 +1539,15 @@ handwriting on, what is written and not yet put in goes in first, then the key (
 and the switch is still on when the touch keyboard comes back (uat/17-hardware-keyboard.md「手写和九键遇上实体键盘」).
 `-`/`=` page the candidates while composing (`KeyRouter`, physical keys only).
 
+HarmonyOS (`ime/Hardware.ets`, `ime/HardwarePage.ets`): the one panel turns into the window at the cursor (`FLAG_CANDIDATE`), which
+the system does not show again by itself, and back. A tap in the field it is in is told by `keyboardShow` alone, which only shows
+the window again, and the keyboard does not hear of a hardware one unplugged, so the window's icon is the only way back: while the
+window stands in for the touch keyboard it is shown as each field wants a keyboard, before any key. That is `keyboardShow`, not
+`inputStart`: a field an app only gives the focus (`enableKeyboardOnFocus(false)`) has the second alone, and nothing is to come up
+there. It has to be shown anew each time: an app switched to hides it with the panel's `hide` alone, no `inputStop`. With 显示候选窗口 at
+禁用 the touch keyboard comes back at that field, or at the next key; not where the field has gone while the page loads (HK-54, HK-61,
+HK-62, HK-63).
+
 Testing one (`uat/tools/emu-keyboard.sh`, the cases in `uat/17-hardware-keyboard.md`): the emulator only, never a container device such as redroid (it shares the host kernel, and a uinput
 keyboard there is the host's too). The emulator's own `qwerty2` is an ALPHA keyboard (sticky Shift, `unicodeChar` 0
 in the IME): register a USB keyboard with `/system/bin/uinput` (JSON `register`, vid/pid unknown so it
@@ -2557,6 +2566,32 @@ known by `clearedAt` alone.
 The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are files the app alone writes, each saved whole. `common/ListUndo.ets` offers a
 deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
 The pages share their rows, 全选 and 撤销 in `common/ListParts.ets`; tests: `ListUndo.test.ets`.
+
+**HarmonyOS: what a page asks of the keyboard.** The learning is in the keyboard's own sandbox, which the app cannot open, so a
+page writes a request into the app's settings file and the keyboard does it at its next field and writes back what it came to
+(`common/Settle.ets`; each side writes its own file alone). Android and iPhone do the same things on the spot, so what the
+user is told and what is kept must come out as there. At a field's start, in this order, each step waiting for the one before:
+an export, a clear, 学习备份's requests, the words' (`Words.ets`), the imports.
+
+- 学习备份 (`common/KeptBackups.ets`, `pages/KeptBackups.ets`). A request is *waiting* (its id past the keyboard's `done`), then
+  *done* (its result beside `done`), then *said* (its line shown on the page), then gone. The page takes the done ones off its
+  queue only as it opens or asks again, and keeps their lines for as long as it is open: the user has to leave it to type, so
+  a result would else be dropped before anyone saw it. A restore takes the place of the copy 退回恢复前 goes back to, so while
+  a restore or a revert waits 退回恢复前 is grey: it would undo the restore still waiting, not the one its question names, and
+  the older copy would be lost. `done` is also in `requests-done.json`, beside the learning: the keyboard's settings may be lost
+  or put back to an older copy, and a restore done again would take that copy's place, a revert undo a later restore.
+- Imports (`common/WordFiles.ets`, `pages/WordFiles.ets`). `words_import_asked` holds those asked, in order; each file waits in the
+  data directory as `import-<id>` until its own request is done. The keyboard does one after another: marked begun on the disk,
+  imported, its result written, its file removed, and only then the next. One that ended the keyboard is not begun again, and
+  those after it go on. After one the disk took only part of, the next waits for an engine opened anew. A new request keeps those
+  waiting and drops those done, and the results stay until then, a line each. 0.8.0 wrote a single request, not a list, and is read too.
+- 清空学到的 with imports waiting drops those it would undo, each named in its question: a plain one the backups (it leaves imported
+  words, so word lists go on waiting), 全部清空 all of them. One begun is let go if it is dropped before its mark is on the disk. One
+  being imported ends first, the clear coming at the next field: of a backup a plain clear then leaves the imported words, the pinned
+  and the blocked, as its question says of one that has begun. Those asked for after the clear wait for it.
+  The queue is read anew before each import, so none dropped comes in between.
+
+Tests: `KeptBackups.test.ets`, `WordFiles.test.ets`, `Settle.test.ets` (both processes on one pair of disks).
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.
