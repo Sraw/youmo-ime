@@ -36,11 +36,8 @@ class CustomLayoutChoicesTest {
         assertEquals("letters", qwerty.family)
         assertEquals("qwerty", qwerty.basedOn)
         assertEquals("1-2", qwerty.stamp)
-        assertEquals(TableKeys.TABLES.keys.toList(), TableKeys.TABLES.keys.filter { ImKeyboards.usable(it, qwerty, ShuangpinScheme.ZIRANMA) })
         val k18 = read(own("k18")).choice
         assertEquals(NineKeyLetters.G18.tag().split(','), k18.groups)
-        assertEquals(ImKeyboard.KEYS18, ImKeyboards.groupedAs(k18))
-        assertEquals(ImKeyboard.KEYS14, ImKeyboards.groupedAs(read(own("k14")).choice))
         assertEquals(ImKeyboard.NINE_KEYS, ImKeyboards.baseOf(read(own("nine")).choice))
     }
 
@@ -68,7 +65,6 @@ class CustomLayoutChoicesTest {
         assertFalse(r.choice.drawn)
         assertEquals(listOf("hidden-chars"), r.problems.map { it.key })
         assertEquals(ImKeyboard.KEYS18, ImKeyboards.baseOf(r.choice))
-        assertEquals(ImKeyboard.KEYS18, ImKeyboards.effective(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, ShuangpinScheme.ZIRANMA, r.choice))
     }
 
     @Test

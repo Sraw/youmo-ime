@@ -46,13 +46,13 @@ private fun Packed.Reader.keyboard() = text()?.let { ImKeyboard.entries[it.toInt
 /**
  * Which keyboards each input method offers and which is shown for it, decided by the board crate's `im_keyboards`; on any thread. Where the library did not load everything is the full keyboard.
  */
-object RustImKeyboards {
-    fun choices(im: String, scheme: ShuangpinScheme): List<ImKeyboard> =
+object RustImKeyboards : ImKeyboards.Rules {
+    override fun choices(im: String, scheme: ShuangpinScheme): List<ImKeyboard> =
         KeyPolicyDoor.ask(CHOICES) { text(im).scheme(scheme) }?.all { keyboard()!! }.orEmpty()
 
     fun ownKeyboard(scheme: ShuangpinScheme): Boolean = KeyPolicyDoor.ask(OWN_KEYBOARD) { scheme(scheme) }?.flag() == true
 
-    fun usable(im: String, layout: CustomChoice, scheme: ShuangpinScheme): Boolean = customs(im, scheme, listOf(layout)).isNotEmpty()
+    override fun usable(im: String, layout: CustomChoice, scheme: ShuangpinScheme): Boolean = customs(im, scheme, listOf(layout)).isNotEmpty()
 
     fun customs(im: String, scheme: ShuangpinScheme, all: List<CustomChoice>): List<CustomChoice> = KeyPolicyDoor.ask(CUSTOMS) {
         text(im).scheme(scheme).customs(all)
@@ -61,7 +61,7 @@ object RustImKeyboards {
     fun offers(im: String, scheme: ShuangpinScheme, all: List<CustomChoice>): Boolean =
         KeyPolicyDoor.ask(OFFERS) { text(im).scheme(scheme).customs(all) }?.flag() == true
 
-    fun effective(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): ImKeyboard =
+    override fun effective(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice?): ImKeyboard =
         KeyPolicyDoor.ask(EFFECTIVE) { text(im).number(chosen.ordinal).scheme(scheme).custom(custom) }?.keyboard() ?: ImKeyboard.FULL
 
     fun fallback(im: String, chosen: ImKeyboard, scheme: ShuangpinScheme, custom: CustomChoice? = null): ImKeyboard? =
@@ -97,12 +97,12 @@ object RustImKeyboards {
         TypedWith(Layout.entries[number()], scheme.takeIf { flag() }, if (flag()) all { text()!! } else null)
     } ?: TypedWith(Layout.TEXT, scheme.takeIf { im == InputMethodCatalog.SHUANGPIN })
 
-    /** [ImKeyboards.shown]. */
+    /** A user's layout drawn where [im] chose one and may type on it; English's nine keys fall to full in a [password]. */
     fun shown(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Shown = KeyPolicyDoor.ask(SHOWN) {
         text(im).scheme(scheme).flag(password).chosen(chosen)
     }?.run { Shown(Layout.entries[number()], if (flag()) chosen.customOf(im) else null) } ?: Shown(Layout.TEXT)
 
-    fun layoutOf(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Layout = shown(im, chosen, scheme, password).layout
+    override fun layoutOf(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean): Layout = shown(im, chosen, scheme, password).layout
 
     /** [capabilities]: the field's, as the host is told. */
     fun spellsWords(predictive: Boolean, suggests: Boolean, capabilities: Long): Boolean =

@@ -1222,8 +1222,8 @@ brought not in its own `.converted` (by file name: a restored pack's stamp is th
 in `noBackupFilesDir/theme-layouts-restored` (first line `switch` where the backup's `.converted` has no `#l7`: 0.6.0's,
 a 0.6.1 beta's, none; else `list`). The first two of the start switch: `ThemeLayoutSwitch.plan` (ime-core, pure) chooses for each slot on the
 board the pack in use stood for (the shown theme's pack, else the other slot's of 跟随系统深色模式; Q15: where both
-have it the shown one's, the other's told as set aside) its layout where `ImKeyboards.usable` (S8: 双拼 not on other
-groups; one not drawn, none) and it lacks nothing 0.6.0 refused it for (`PackLayouts.Converted.Done.refusedBy060`, by `LayoutCheck.refusedBy060`: a slot,
+have it the shown one's, the other's told as set aside) its layout where `RustImKeyboards.usable` (one not drawn, none; 双拼 not on groups other than
+the 14 and 18 keys': 0.6.0 drew the app's there) and it lacks nothing 0.6.0 refused it for (`PackLayouts.Converted.Done.refusedBy060`, by `LayoutCheck.refusedBy060`: a slot,
 ⌫, 回车, 地球键, a digit, a letters board's letter (0.6.0's reader refused that board); 0.6.0 drew the app's for such a one: listed only, no confirmation there to tell it; one lacking
 ⇧, the space bar, 返回 or a grouped board's letter 0.6.0 drew, so switched), and the number/symbol prefs where the app's is chosen (a pref of a layout gone or of
 another family counts as that, as the app's card says it: `PanelLayouts.missing`, one whose file does not read kept; the number keyboard's takes effect at the next input
@@ -1624,7 +1624,8 @@ always (keys of their own there left the space an eighth of the width, its label
 keys committing the pinyin as typed before a mark: that is a hardware key's path, not the screen's.)
 
 Each of 拼音, 双拼 and English picks its touch keyboard. The choice logic is the board crate's `im_keyboards.rs`
-(`RustImKeyboards`; ime-core's `ImKeyboards` has the values): `ImKeyboard` (`FULL`,
+(`RustImKeyboards`; ime-core's `ImKeyboards` has the values, and its code that asks, 用在…, the guide, a theme's layouts, is handed
+the answers as `ImKeyboards.Rules`: never decide a keyboard in Kotlin again): `ImKeyboard` (`FULL`,
 `KEYS18`, `KEYS14`, `NINE_KEYS`), `Chosen(pinyin, shuangpin, english)`, `choices(im, scheme)` (pinyin
 all four, 双拼 all four but 14 where `has14(scheme)` is false, i.e. 微软 whose `;` is a
 final, English full and nine), `effective` (a 14 chosen under such a scheme shows the 18 keys, the nearest), `fallback` (that
@@ -1659,7 +1660,7 @@ ime-core's `CustomLayoutChoices.of`, which holds it again to `LayoutCheck.loaded
 identity, limits, includes, targets, its base board exists, names, the groups' shape, `hidden-chars`, `command`; a
 board lacking keys is drawn as it is, a grouped one lacking letters on its own groups, `Groups.shape` alone asked by
 `NineKeyLetters.problem` and `SceneGroups.letters`); one that fails is
-`drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where a tap types every key of that table's codes: `TableKeys`, below); `effective(…, custom)` draws a layout not usable, not read or refused as its base
+`drawn = false`. `usable` is §5.1's table (a table only where a tap types every key of that table's codes: `TableKeys`, below); `effective(…, custom)` draws a layout not usable, not read or refused as its base
 (`baseOf`: `based-on` k18/k14/nine, else the full keyboard), the pref left as it is; `shown` gives the built-in
 `Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14 or SHUANGPIN14) and the
 `CustomChoice`. `KeyboardWindow` names such a keyboard `<built-in name>|<id>@<stamp>` (`KeyboardNames`), its maker
