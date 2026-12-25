@@ -240,7 +240,7 @@ class SceneBuilder(
             }
             Drawn.of(PlacedIcon(name, Box(box.centerX - w / 2, box.centerY - h / 2, box.centerX + w / 2, box.centerY + h / 2), Part.Icon))
         }
-        is ScrollItem.Text -> {
+        is ScrollItem.Text, is ScrollItem.Variables -> {
             val label = ScrollLists.label(id, item, env.input.ime, env.texts.punctuation).orEmpty()
             Content.measure(measurer, label, look, look.weight, size).squeezed(box.width).at(box.centerX, box.centerY, Part.Label)
         }

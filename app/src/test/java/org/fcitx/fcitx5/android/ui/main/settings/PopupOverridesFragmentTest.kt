@@ -10,6 +10,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.RadioButton
@@ -1440,7 +1441,7 @@ class PopupOverridesFragmentTest {
         fun onlyTheNineKeysListsOfferNotConvertingAndNoneLeftCannotBeKept() {
             open()
             editorOf(ScrollDefaults.NUMBER).apply {
-                assertTrue(texts().none { it == st.s(R.string.text_as_is) || it == st.s(R.string.text_variables_use) })
+                assertTrue(texts().none { it == st.s(R.string.text_as_is) })
                 // every item can be dragged; left and right stay
                 val items = KeyboardHarness.all(window!!.decorView).filter { it.contentDescription?.toString() == "+" && it.hasOnClickListeners() }.toList()
                 assertTrue(items.single().isLongClickable)
@@ -1454,9 +1455,28 @@ class PopupOverridesFragmentTest {
             assertFalse(store().isSet(ScrollDefaults.NUMBER))
             editorOf(ScrollDefaults.NINE).apply {
                 assertTrue(st.s(R.string.text_as_is) in texts())
-                assertTrue(texts().none { it == st.s(R.string.text_variables_use) })
                 dismiss()
             }
+        }
+
+        @Test
+        @Uat("ST-692")
+        fun everyListTakesATextOfVariablesToldAsItIsNow() {
+            open()
+            editorOf(ScrollDefaults.NUMBER).apply {
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<CheckBox>().single { it.isShown && it.text.toString() == st.s(R.string.text_variables_use) }.performClick()
+                field().setText("\$year年 \$yaer")
+                st.idle()
+                assertTrue(texts().toString(), texts().any { "${java.time.Year.now()}年" in it })
+                assertTrue(texts().toString(), texts().any { "\$yaer" in it && it != "\$year年 \$yaer" })
+                field().setText("\$year年")
+                ok()
+            }
+            editorOf(ScrollDefaults.NUMBER).apply {
+                assertTrue(texts().toString(), st.s(R.string.text_mark_variables) in texts())
+                dismiss()
+            }
+            assertEquals(ScrollItem.Variables("\$year年"), store()[ScrollDefaults.NUMBER]!!.last())
         }
 
         // a long press's items are never dragged

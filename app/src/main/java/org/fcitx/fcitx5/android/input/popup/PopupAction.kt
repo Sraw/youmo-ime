@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.view.View
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 
 sealed class PopupAction {
@@ -26,6 +27,7 @@ sealed class PopupAction {
         val words: Boolean = false,
         /** Already what the swipe types, so no keyboard puts its letters' case over it (a q whose first is Q read q and typed Q). */
         val shown: Boolean = false,
+        val live: LiveText? = null,
     ) : PopupAction()
 
     data class DismissAction(

@@ -91,9 +91,18 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     private var folder: String? = null
     private var rows: List<Int>? = null
 
-    private class Row(val ui: ClipboardEntryUi) : RecyclerView.ViewHolder(ui.root) {
+    private class Row(val ui: ClipboardEntryUi) : RecyclerView.ViewHolder(ui.root), LiveCandidates.Cell {
         var index = -1
         var candidate = CandidateWord.Empty
+
+        override val at get() = index
+        override val word get() = candidate
+
+        override fun current(word: CandidateWord) {
+            candidate = word
+            ui.textView.text = row(word, ui.textView.currentTextColor)
+            ui.root.contentDescription = word.textWithComment()
+        }
     }
 
     private val look by lazy { ScenePanels.clipboard(context, theme) }
@@ -117,21 +126,8 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
             override fun onBindViewHolder(holder: Row, position: Int) {
                 val (index, word) = getItem(position) ?: (-1 to CandidateWord.Empty)
                 holder.index = index
-                holder.candidate = word
-                holder.ui.textView.text = row(word, holder.ui.textView.currentTextColor)
-                holder.ui.root.contentDescription = word.textWithComment()
+                holder.current(word)
             }
-        }
-    }
-
-    // the note (or the keyword) a small line above: two phrases of one keyword told apart, as in the bar
-    private fun row(word: CandidateWord, color: Int): CharSequence {
-        if (word.comment.isBlank()) return word.text
-        return SpannableStringBuilder().apply {
-            append(word.comment, RelativeSizeSpan(0.8f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(ForegroundColorSpan(ColorUtils.setAlphaComponent(color, 0xA0)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append('\n')
-            append(word.text)
         }
     }
 
@@ -249,7 +245,7 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
             layoutManager = LinearLayoutManager(context)
             addItemDecoration(SpacesItemDecoration(dp(4)))
             adapter = this@QuickPhraseListWindow.adapter
-        }
+        }.also { LiveCandidates(it, inputView.live, fcitx, imeScope) }
     }
 
     private val empty by lazy {
@@ -337,5 +333,16 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
             override fun areItemsTheSame(oldItem: Pair<Int, CandidateWord>, newItem: Pair<Int, CandidateWord>) = false
             override fun areContentsTheSame(oldItem: Pair<Int, CandidateWord>, newItem: Pair<Int, CandidateWord>) = false
         }
+    }
+}
+
+// the note (or the keyword) a small line above: two phrases of one keyword told apart, as in the bar
+private fun row(word: CandidateWord, color: Int): CharSequence {
+    if (word.comment.isBlank()) return word.shown
+    return SpannableStringBuilder().apply {
+        append(word.comment, RelativeSizeSpan(0.8f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(ForegroundColorSpan(ColorUtils.setAlphaComponent(color, 0xA0)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        append('\n')
+        append(word.shown)
     }
 }

@@ -204,11 +204,11 @@ class TextVariablesUatTest {
         assertTrue(q.drawnTexts.toString(), "14…" in q.drawnTexts)
         clock.at = time(15, 0, 0, 30)
         h.longPress(h.key("q"))
-        board.catchUpMinute()
+        board.catchUpMoment()
         assertTrue(q.drawnTexts.toString(), "15…" in q.drawnTexts)
         val drawn = q.canvas.scene
         clock.at = time(15, 0, 0, 50)
-        board.catchUpMinute()
+        board.catchUpMoment()
         assertSame(drawn, q.canvas.scene)
     }
 
@@ -225,7 +225,7 @@ class TextVariablesUatTest {
         assertTrue(q.drawnTexts.toString(), "14…" in q.drawnTexts)
         clock.at = time(15, 0, 0)
         KeyboardWindow.rowUnits(board, ThemeManager.shownLook(TestThemes.PixelLight))
-        board.catchUpMinute()
+        board.catchUpMoment()
         assertTrue(q.drawnTexts.toString(), "15…" in q.drawnTexts)
     }
 

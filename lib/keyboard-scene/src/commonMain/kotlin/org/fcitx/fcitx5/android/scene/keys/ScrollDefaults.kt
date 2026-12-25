@@ -11,6 +11,9 @@ sealed interface ScrollItem {
 
     /** By KeyCommand's key (`copy`, `switch_input_method`). */
     data class Command(val key: String) : ScrollItem
+
+    /** A text with 使用变量: filled in (`ScrollListStore.filled`) before it is shown or typed. */
+    data class Variables(val text: String) : ScrollItem
 }
 
 /** The scroll lists' categories, fixed by the app (a layout names one, never adds one), and each one's built-in items, top to bottom. */
