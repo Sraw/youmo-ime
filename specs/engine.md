@@ -849,10 +849,8 @@ short pieces a line, not every piece of it.
   (`LatinWords.forEachAtKeys`, a trie over the words' keys per keyboard; a fixed letter, `'A'..'Z'`,
   only that letter), every letter of the key a match at 0, no penalty beyond the full keyboard's.
   The preedit and Enter (`PinyinSession.shown`) give such an edge its letter in lower case.
-  The tries are built in the field's warm-up (the nine keys' as a nine-key
-  field starts, 14, 18 and own groups' with full pinyin's, 双拼's 18, 14 and nine keys' with 双拼's,
-  since which one is typed shows only at a key);
-  a few ms each on a desktop core. A keyboard with letters on several keys holds every word by its
+  Each trie is built at its keyboard's first key, under half a ms on a desktop core
+  (nodes in one list, first child and next sibling; no map a node). A keyboard with letters on several keys holds every word by its
   letters' first keys, its other typings only while the trie is under `LatinWords.MAX_KEY_NODES`
   (100 000: each letter on three keys, 375 000 unbounded and 100–165 ms to build, 25–75 ms bounded).
 

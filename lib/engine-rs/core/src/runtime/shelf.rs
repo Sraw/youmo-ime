@@ -252,6 +252,24 @@ mod tests {
     }
 
     #[test]
+    fn the_grouped_keyboards_parts_are_made_as_the_keyboard_idles() {
+        use super::super::im;
+        let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
+        let data = PinyinData::open(&buf, true).expect("the fixture opens");
+        super::super::dump::with_engines(&data, &Counted::new(vec![], vec![]), |e| {
+            let made = |e: &super::super::Engines| e.parts.assets.parts_made();
+            while e.warm_up() {}
+            assert_eq!(made(e), 0, "none on the full keyboard");
+            for (im, tables) in [(im::T9, 1), (im::PINYIN_KEYS18, 2)] {
+                e.make(im).expect("a session");
+                assert_eq!(made(e), tables - 1);
+                while e.warm_up() {}
+                assert_eq!(made(e), tables, "{im}");
+            }
+        });
+    }
+
+    #[test]
     fn beyond_basic_reads_each_table_and_lets_go() {
         let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
         let data = PinyinData::open(&buf, true).expect("the fixture opens");

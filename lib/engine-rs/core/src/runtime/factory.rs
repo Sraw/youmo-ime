@@ -1285,6 +1285,7 @@ fn keyed_chaizi<'d>(
     if !s.chaizi {
         return Box::new(NoParts);
     }
+    parts.assets.want_parts(letters, scheme);
     Box::new(KeyedChaizi { parts: parts.clone(), letters: letters.clone(), scheme, table: RefCell::new(None) })
 }
 
