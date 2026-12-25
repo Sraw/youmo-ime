@@ -199,6 +199,14 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
         return outcome != .passed
     }
 
+    /// True where it was the search's.
+    func command(_ name: String) -> Bool {
+        guard board == "EmojiSearch" else { return false }
+        let outcome = query.command(name: name)
+        if outcome == .changed { showSearch() }
+        return outcome != .passed
+    }
+
     /// A finger came down on the keys: the next Backspace is no repeat.
     func fingerDown() { deletes = 0 }
 

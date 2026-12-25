@@ -581,35 +581,80 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         wait("我们")
         swipe("w", 0, 50)
         wait("我们\n")
+        XCTAssertFalse(h.proxy.calls.contains("insert \n"), "a page's Enter key, a one-line field's Return")
         h.otherField { $0.returnKeyType = .search }
         swipe("w", 0, 50)
         XCTAssertEqual(fieldText(), empty)
         XCTAssertEqual(label("notice", in: h.window)?.text, "这个框不能换行")
+        // an English word is the field's as it is typed
+        h.otherField()
+        app.buttons["key-lang"].tap()
+        XCTAssertTrue(Typing.shared.english)
+        type("hel")
+        wait("Hel")
+        swipe("q", 0, 50)
+        wait(empty)
+        swipe("e", 0, 50)
+        wait("Hel")
+    }
+
+    /// In the emoji and the clipboard search what takes away or puts back does it to the letters searched for.
+    // @Uat("KB-511")
+    func testTheWordBeforeInASearch() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "2"], options: "key_swipes=@1\\nfn/backspace.up\tdelete_word\\nfn/backspace.down\trestore")
+        type("women")
+        candidate("我们").tap()
+        toolbar()
+        app.buttons["bar-emoji"].tap()
+        app.buttons["key-search"].tap()
+        type("xiao")
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
+        swipe("backspace", 0, -50)
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "打拼音找表情")
+        swipe("backspace", 0, -50)
+        swipe("backspace", 0, 50)
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
+        XCTAssertEqual(fieldText(), "我们")
+        while app.buttons["key-back"].exists { app.buttons["key-back"].tap() }
+        toolbar()
+        app.buttons["bar-clipboard"].tap()
+        app.buttons["clip-search"].tap()
+        for c in ["g", "y"] { app.buttons["clip-key-\(c)"].tap() }
+        h.controller.gesture(.command("delete_word"))
+        XCTAssertEqual(app.staticTexts["clip-search-typed"].label, "打拼音或字母")
+        h.controller.gesture(.command("restore"))
+        XCTAssertEqual(app.staticTexts["clip-search-typed"].label, "gy")
+        XCTAssertEqual(fieldText(), "我们")
     }
 
     // @Uat("KB-513", "KB-514")
     func testPanelsAndSwitchesByCommand() throws {
-        try launch(options: "key_swipes=@1\\nfull/q.down\tone_handed\\nfull/w.down\tkey_sound\\nfull/e.down\tclipboard_favorites\\nfull/r.down\tkaomoji")
+        try launch(options: "key_swipes=@1\\nfull/q.down\tone_handed\\nfull/w.down\tkey_sound\\nfull/e.down\tclipboard_favorites\\nfull/r.down\tkaomoji"
+            + "\\nfull/t.down\tvibration")
         let wide = app.buttons["key-g"].frame.width
         swipe("q", 0, 50)
         XCTAssertLessThan(app.buttons["key-g"].frame.width, wide)
         swipe("q", 0, 50)
         XCTAssertEqual(app.buttons["key-g"].frame.width, wide, accuracy: 0.5)
-        var said = Set<String>()
-        for _ in 0..<2 {
-            swipe("w", 0, 50)
-            said.insert(label("notice", in: h.window)?.text ?? "")
+        for (key, names) in [("w", ["按键音：关", "按键音：开"]), ("t", ["振动：关", "振动：开"])] {
+            var said = Set<String>()
+            for _ in 0..<2 {
+                swipe(key, 0, 50)
+                said.insert(label("notice", in: h.window)?.text ?? "")
+            }
+            XCTAssertEqual(said, Set(names))
         }
-        XCTAssertEqual(said.count, 2, "on, then off: \(said)")
         swipe("r", 0, 50)
         XCTAssertFalse(app.buttons["key-g"].exists)
     }
 
     // @Uat("KB-513")
     func testFavoritesByCommand() throws {
-        try launch(options: "key_swipes=@1\\nfull/e.down\tclipboard_favorites")
+        try launch(["-testPanels", "YES", "-fillClips", "2"], options: "key_swipes=@1\\nfull/e.down\tclipboard_favorites")
         swipe("e", 0, 50)
-        XCTAssertEqual(Shared.settings?.string(forKey: ClipSettings.pageKey), "Favorites")
+        XCTAssertTrue(app.buttons["clip-favorites"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["clip-favorites"].isSelected, "on 收藏, not the clips of 最近")
+        XCTAssertFalse(app.cells.matching(NSPredicate(format: "label BEGINSWITH '第 1 条'")).firstMatch.exists)
     }
 
     /// 光标左移 and 右移, a step a swipe.

@@ -9,9 +9,11 @@ import android.view.inputmethod.EditorInfo
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardPage
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
@@ -28,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /** The commands of 0.8.1 that pick, switch, break a line, delete a word or press the bar's buttons, on a key's swipe through a real host. */
 @RunWith(RobolectricTestRunner::class)
@@ -107,6 +110,22 @@ class ShortcutCommandsHostTest {
     }
 
     @Test
+    @Uat("KB-508")
+    fun theSecondOfQuickInputInEnglishToo() {
+        set(KeyCommand.Candidate2)
+        host.up(side = { home -> TinyEngine(home).also { File(home, "data/${QuickPhraseBook.DIR}/${QuickPhraseBook.MINE}").apply { parentFile!!.mkdirs() }.writeText("yx 甲\nyx 乙\n") } })
+        h.start()
+        enable(InputMethodCatalog.ENGLISH)
+        h.service.postFcitxJob { triggerQuickPhrase() }
+        host.synced()
+        type("yx")
+        host.until("both", state = { "${host.fcitx.candidatesCached} ${host.fcitx.inputPanelCached}" }) { host.fcitx.candidatesCached.candidates.size > 1 }
+        val second = host.fcitx.candidatesCached.candidates[1].text
+        down("q")
+        assertEquals(second, text)
+    }
+
+    @Test
     @Uat("KB-509")
     fun englishAndBackToTheChineseOneLeft() {
         set(KeyCommand.SwitchLanguage)
@@ -121,6 +140,23 @@ class ShortcutCommandsHostTest {
         down("q")
         assertEquals(InputMethodCatalog.PINYIN, im)
         assertEquals(listOf(string(R.string.no_english_added)), h.noticeTexts())
+    }
+
+    @Test
+    @Uat("KB-509")
+    fun openedAgainInEnglishTheOneLastUsed() {
+        set(KeyCommand.SwitchLanguage)
+        host.up()
+        h.start()
+        enable(InputMethodCatalog.ENGLISH, InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI)
+        for (next in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.ENGLISH)) {
+            h.service.postFcitxJob { activateIme(next) }
+            host.until("on $next") { im == next }
+        }
+        host.reopened().start()
+        host.until("in English", state = { im }) { im == InputMethodCatalog.ENGLISH }
+        down("q")
+        host.until("the one last used, not the first") { im == InputMethodCatalog.WUBI }
     }
 
     @Test
@@ -174,6 +210,39 @@ class ShortcutCommandsHostTest {
     }
 
     @Test
+    @Uat("KB-511")
+    fun anEnglishWordBeingTypedComesBack() {
+        set(KeyCommand.DeleteWord, KeyCommand.Restore)
+        host.up()
+        h.start()
+        enable(InputMethodCatalog.ENGLISH)
+        write("say ")
+        type("hel")
+        down("q")
+        assertEquals("say " to "", text to host.preedit)
+        down("w")
+        assertEquals("say hel", text)
+    }
+
+    @Test
+    @Uat("KB-511")
+    fun aFieldThatTellsNoTextHasOneCharacterDeleted() {
+        set(KeyCommand.DeleteWord)
+        host.up()
+        h.start(prefill = { it.setText("two words") })
+        h.textNeverTold = true
+        h.field.setSelection(9)
+        h.idle()
+        host.synced()
+        down("q")
+        assertEquals("two word", text)
+        h.field.setSelection(0)
+        h.idle()
+        down("q")
+        assertEquals("nothing before the cursor", "two word", text)
+    }
+
+    @Test
     @Uat("KB-512")
     fun aNewLineIsNeverTheFieldsReturn() {
         set(KeyCommand.NewLine)
@@ -191,7 +260,7 @@ class ShortcutCommandsHostTest {
 
     @Test
     @Uat("KB-513")
-    fun kaomojiAndTheFavoritesOpen() {
+    fun kaomojiOpens() {
         set(KeyCommand.Kaomoji)
         host.up()
         h.start()
@@ -206,6 +275,7 @@ class ShortcutCommandsHostTest {
         set(KeyCommand.ClipboardFavorites)
         host.up()
         h.start()
+        h.copied("刚复制的")
         down("q")
         assertEquals(ClipboardWindow::class.java, h.inputView.windowManager.currentWindow?.javaClass)
         assertEquals(ClipboardPage.Favorites.name, AppPrefs.getInstance().internal.clipboardPage.getValue())

@@ -198,13 +198,22 @@ class CommonKeyActionListener :
         keyboardWindow.lettersForSwitch()
     }
 
-    // what is typed goes as at ⌫'s swipe, the field untouched; the keys after it wait for the word to be gone
+    // English's letters are the field's word, but what 快速输入 looks up
+    private val HostApi.wordInField
+        get() = inputMethodEntryCached.uniqueName == InputMethodCatalog.ENGLISH && inputPanelCached.run { auxUp.isEmpty() && auxDown.isEmpty() }
+
+    // what is typed goes as at ⌫'s swipe, the field untouched; English's word is the field's, for 恢复 to put back. The keys
+    // after it wait for the word to be gone
     private fun deleteWord(source: KeyActionListener.Source) {
         val field = service.startedField
+        val address = service.inAddressField
         service.postFcitxJob {
             if (composingCached) {
-                reset(drop = true)
-                return@postFcitxJob
+                if (!wordInField) {
+                    reset(drop = true)
+                    return@postFcitxJob
+                }
+                with(service) { commitAndReset(address) }
             }
             val before = withContext(Dispatchers.Main) { service.textForWord() }
             val words = before?.let(RustWordBefore::asks)?.let { wordBoundaries(listOf(it)) }.orEmpty()
@@ -506,9 +515,9 @@ class CommonKeyActionListener :
                     // as ⋯: what is typed stays. A turn later: two fingers are still on the keys it takes away
                     KeyCommand.Panel -> ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
                     KeyCommand.Singles -> flipSingles(source)
-                    // on the host's thread, after the keys before it: predictions and English's words are not picked by place
+                    // on the host's thread, after the keys before it
                     KeyCommand.Candidate2, KeyCommand.Candidate3 -> service.postFcitxJob {
-                        if (composingCached && inputMethodEntryCached.uniqueName != InputMethodCatalog.ENGLISH) command.candidate?.let { select(it) }
+                        RustKeyRules.picks(command, composingCached, wordInField)?.let { select(it) }
                     }
                     KeyCommand.DeleteWord -> deleteWord(source)
                     KeyCommand.SwitchLanguage -> {

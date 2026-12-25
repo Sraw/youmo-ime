@@ -91,6 +91,10 @@ impl InputMethods {
     /// What the platform kept; the current one is no previous.
     pub fn restore_previous(&mut self, previous: Option<String>) {
         self.quick.previous = previous.filter(|p| !p.is_empty() && *p != self.current());
+        // opened again in English: the installed list's pinyin, seen first, was not the user's
+        if self.current() == im::ENGLISH {
+            self.chinese = self.quick.previous.clone();
+        }
     }
 
     /// 🌐 at `now_ms` ([QuickSwitch::press]; `quick` the setting): after a pause back to the one used before, pressed
@@ -118,8 +122,7 @@ impl InputMethods {
 
     /// 中英切换. False with nothing to go to: English, or every Chinese one, not in the list.
     pub fn switch_language(&mut self) -> bool {
-        // after a restart in English, the one used before it
-        let last = self.chinese.as_deref().or(self.quick.previous.as_deref());
+        let last = self.chinese.as_deref();
         let Some(to) = hardware_keys::toggle(&self.current(), self.enabled(), last).map(str::to_owned) else {
             return false;
         };
@@ -182,16 +185,28 @@ mod tests {
         m.set_listed(v(&[im::PINYIN, im::WUBI]));
         assert!(!m.switch_language(), "no English");
         assert_eq!(m.current(), im::WUBI);
-        // opened again in English
-        let mut m = InputMethods::default();
-        m.set_listed(v(&[im::ENGLISH, im::PINYIN, im::WUBI]));
-        m.choose(im::ENGLISH);
-        m.chinese = None;
-        m.restore_previous(Some(im::WUBI.into()));
-        assert!(m.switch_language());
-        assert_eq!(m.current(), im::WUBI);
         m.set_listed(v(&[im::ENGLISH]));
         assert!(!m.switch_language(), "no Chinese");
+    }
+
+    // @Uat("KB-509")
+    #[test]
+    fn opened_again_chinese_is_the_one_last_used() {
+        // as the platforms do at the first field: the list, then what was kept
+        let opened = |list: &[&str], previous: &str| {
+            let mut m = InputMethods::default();
+            m.set_listed(v(list));
+            m.restore_previous(Some(previous.into()));
+            m
+        };
+        let mut m = opened(&[im::ENGLISH, im::PINYIN, im::WUBI], im::WUBI);
+        assert_eq!(m.current(), im::ENGLISH);
+        assert!(m.switch_language());
+        assert_eq!(m.current(), im::WUBI);
+        // taken off the list since: the first there is
+        let mut m = opened(&[im::ENGLISH, im::PINYIN], im::WUBI);
+        assert!(m.switch_language());
+        assert_eq!(m.current(), im::PINYIN);
     }
 
     #[test]

@@ -1550,10 +1550,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         tellContext(selected = false)
     }
 
-    /** What 删除前一个词 reads; null where ⌫ is pressed instead: a selection, a password, a terminal, an editor that tells no text. */
+    /** What 删除前一个词 reads; null where ⌫ is pressed instead: a selection, a password, a terminal, an editor that tells no text (null, or none before a cursor past the start). */
     fun textForWord(): String? {
         if (selection.latest.isNotEmpty() || inPasswordField || currentInputEditorInfo?.isClassNull() != false) return null
-        return currentInputConnection?.getTextBeforeCursor(RustWordBefore.READ, 0)?.toString()
+        val before = currentInputConnection?.getTextBeforeCursor(RustWordBefore.READ, 0)?.toString()
+        return before?.takeUnless { it.isEmpty() && selection.latest.start > 0 }
     }
 
     /** As ⌫'s swipe: selected, then deleted, for 恢复 to put back. */

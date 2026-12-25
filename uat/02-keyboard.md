@@ -1434,18 +1434,18 @@
 - **预期**：0.8.0 里 X、Q 的这两个方向是默认的，别的键照旧；回到这一版后两项都在。在 0.8.0 里改过那个方向的，以那次改的为准。
 - **JVM**：youmo-board 的 `a_version_that_knows_neither_gives_both_back_whole`（不认识的命令原样留着、写回去）；设备上不跑。
 
-### KB-508 [P1] 第 2 个候选、第 3 个候选
-- **前提**：B0；把 Q、W 的下滑设成 **第 2 个候选**、**第 3 个候选**，关掉 **打字时不触发编辑类滑动** 或不关各一次。
-- **操作**：打 `ni`，Q 下滑；再打 `ni`，W 下滑。清空后 Q 下滑。选「你」出联想后 Q 下滑。用五笔打只剩一个候选的编码，Q 下滑。切英文打 `hel`，Q 下滑。
-- **预期**：前两次上屏的是栏上第二、三个。其余都没有反应：什么也不上屏，编码、联想还在。开不开那个开关都一样。
+### KB-508 [P1] 选第二个候选、选第三个候选
+- **前提**：B0；把 Q、W 的下滑设成 **选第二个候选**、**选第三个候选**，关掉 **打字时不触发编辑类滑动** 或不关各一次。
+- **操作**：打 `ni`，Q 下滑；再打 `ni`，W 下滑。清空后 Q 下滑。选「你」出联想后 Q 下滑。用五笔打只剩一个候选的编码，Q 下滑。切英文打 `hel`，Q 下滑。英文下开快速输入，打一条的缩写，Q 下滑。
+- **预期**：前两次上屏的是栏上第二、三个，快速输入也是第二个。其余都没有反应：什么也不上屏，编码、联想还在。开不开那个开关都一样。
 - **JVM**：`ShortcutCommandsHostTest.theSecondAndThirdOfWhatIsTypedAlone`，youmo-board 的 `the_second_and_third_are_picked_of_what_is_typed_alone`；设备上不跑。
 - **iOS**：`BoardsUatHarnessTests.testCandidatesAndMethodsByCommand`。**鸿蒙**：`KeySwipesHarness/candidatesAndMethodsByCommand`。
 
 ### KB-509 [P1] 中英切换
 - **前提**：B0，输入法里有拼音、五笔、英文；Q 下滑设成 **中英切换**。
-- **操作**：切到五笔，Q 下滑两次。打 `gg` 不选，Q 下滑。去掉英文，Q 下滑。
-- **预期**：到英文、再回到五笔（不是拼音）。打着字时和点 🌐 换过去一样处理。没有英文时不换，提示「没有添加英文，不能切换」。
-- **JVM**：`ShortcutCommandsHostTest.englishAndBackToTheChineseOneLeft`，youmo-typist 的 `chinese_and_english_switch_back_to_the_chinese_one_left`；设备上不跑。
+- **操作**：切到五笔，Q 下滑两次。打 `gg` 不选，Q 下滑。在英文时强行停止再打开键盘，Q 下滑。去掉英文，Q 下滑。
+- **预期**：到英文、再回到五笔（不是拼音），重开以后也是。打着字时和点 🌐 换过去一样处理。没有英文时不换，提示「没有添加英文，不能切换」。
+- **JVM**：`ShortcutCommandsHostTest.englishAndBackToTheChineseOneLeft`、`openedAgainInEnglishTheOneLastUsed`，`RustHardwareKeysTest.openedAgainInEnglishTheChineseOneLastUsed`，youmo-typist 的 `chinese_and_english_switch_back_to_the_chinese_one_left`、`opened_again_chinese_is_the_one_last_used`；设备上不跑。
 - **iOS**：`BoardsUatHarnessTests.testCandidatesAndMethodsByCommand`。**鸿蒙**：`KeySwipesHarness/candidatesAndMethodsByCommand`。
 
 ### KB-510 [P1] 切到指定的输入法
@@ -1457,24 +1457,24 @@
 
 ### KB-511 [P1] 删除前一个词
 - **前提**：B0；Q 下滑设成 **删除前一个词**，关掉 **打字时不触发编辑类滑动**。
-- **操作**：依次在「我们去吃饭」「hello world 」「你好，」「好😀」「用iPhone」后面 Q 下滑；再滑到框空，再滑一次。选中两个字，Q 下滑。打 `ni` 不选，Q 下滑。密码框、终端框里 Q 下滑。删过后滑 **恢复刚删除的**。
-- **预期**：去掉「吃饭」、`world ` 连空格、「，」、「😀」、`iPhone`；空框里没有反应。选中的只删选中的。打着字时只清掉编码，框里不动。密码框、终端里只删一个字符。恢复把删的放回来。
-- **JVM**：`ShortcutCommandsHostTest.theWordBeforeGoesAndComesBack`，youmo-board 的 `a_chinese_word_goes_as_the_model_has_it_and_a_character_without_one`、`a_latin_word_a_number_a_mark_and_an_emoji_go_whole`、`a_line_break_goes_alone_and_the_start_of_the_field_gives_nothing`；设备上不跑。
-- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`。
+- **操作**：依次在「我们去吃饭」「hello world 」「你好，」「好😀」「用iPhone」「a user_name」「me@site.com」后面 Q 下滑；再滑到框空，再滑一次。选中两个字，Q 下滑。打 `ni` 不选，Q 下滑。切英文打 `hel`，Q 下滑再恢复。表情搜索、剪贴板搜索里打几个字母，用 ⌫ 的滑动或宠物删、恢复。密码框、终端框里 Q 下滑。删过后滑 **恢复刚删除的**。
+- **预期**：去掉「吃饭」、`world ` 连空格、「，」、「😀」、`iPhone`、`user_name`、`site.com`；空框里没有反应。选中的只删选中的。打着字时只清掉编码，框里不动；英文的 `hel` 删掉、恢复又回来。搜索里删和恢复的是搜索的字母，框里不动。密码框、终端里只删一个字符。恢复把删的放回来。
+- **JVM**：`ShortcutCommandsHostTest.theWordBeforeGoesAndComesBack`、`anEnglishWordBeingTypedComesBack`、`aFieldThatTellsNoTextHasOneCharacterDeleted`，`PanelKeysUatTest.theWordBeforeInTheSearchIsItsQuery`，`ClipboardSearchUatTest.theWordBeforeInTheSearchIsItsQuery`，youmo-board 的 `a_chinese_word_goes_as_the_model_has_it_and_a_character_without_one`、`a_latin_word_a_number_a_mark_and_an_emoji_go_whole`、`a_line_break_goes_alone_and_the_start_of_the_field_gives_nothing`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`、`testTheWordBeforeInASearch`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`、`KeySwipesHarness/theWordBeforeInASearch`。
 
 ### KB-512 [P0] 换行：从不发送
 - **前提**：B0；Q 下滑设成 **换行**。
-- **操作**：多行框里 Q 下滑；打 `ni` 不选再滑（关掉 **打字时不触发编辑类滑动**）。到回车是发送的聊天框、单行的搜索框各滑一次。
-- **预期**：多行框换一行；打着字时先上屏第一个候选再换行。聊天框里换行、不发送（iPhone 上回车键写着「发送」的不换，出提示）；单行框里不换、不搜索，提示「这个框不能换行」。
+- **操作**：多行框里 Q 下滑；打 `ni` 不选再滑（关掉 **打字时不触发编辑类滑动**）。到回车是发送的聊天框、单行的搜索框各滑一次。浏览器里开一个按回车就发送的网页聊天框（回车键上不写「发送」），打几个字，Q 下滑，再点回车；网页里单行的输入框、应用里单行的框也各滑一次。
+- **预期**：多行框换一行；打着字时先上屏第一个候选再换行。聊天框里换行、不发送（iPhone 上回车键写着「发送」的不换，出提示）；单行框里不换、不搜索，提示「这个框不能换行」。网页聊天框里也只换行，点回车才发送；网页的单行框里最多没有反应，不提交。安卓上发的是 Shift+回车：不分 Shift 的网页仍会发送，这是已知的。
 - **JVM**：`ShortcutCommandsHostTest.aNewLineIsNeverTheFieldsReturn`；设备上不跑。
-- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`。
+- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`，网页里 `TypingUITests.testNewLineOnAPageThatSends`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`。
 
 ### KB-513 [P1] 颜文字、剪贴板收藏
 - **前提**：B0；Q、W 下滑设成 **颜文字**、**剪贴板收藏**。
 - **操作**：Q 下滑；返回，W 下滑；关掉剪贴板再从工具栏打开。关掉 **剪贴板历史**，W 下滑。密码框里各滑一次。
 - **预期**：表情面板停在颜文字；剪贴板停在 **收藏**。历史关掉时收藏照样能看。密码框里和工具栏的表情、剪贴板按钮一样。
-- **JVM**：`ShortcutCommandsHostTest.kaomojiAndTheFavoritesOpen`；设备上不跑。
-- **iOS**：`BoardsUatHarnessTests.testPanelsAndSwitchesByCommand`。**鸿蒙**：`KeySwipesHarness/panelsAndSwitchesByCommand`。
+- **JVM**：`ShortcutCommandsHostTest.kaomojiOpens`、`theFavoritesOpenWithAFreshCopyToo`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testPanelsAndSwitchesByCommand`、`testFavoritesByCommand`。**鸿蒙**：`KeySwipesHarness/panelsAndSwitchesByCommand`。
 
 ### KB-514 [P1] 单手模式、按键音、振动
 - **前提**：B0；Q、W、E 下滑设成 **单手模式**、**按键音**、**振动**，按键音、振动是 **跟随系统**。

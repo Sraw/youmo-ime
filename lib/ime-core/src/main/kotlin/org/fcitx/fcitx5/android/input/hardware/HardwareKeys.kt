@@ -13,6 +13,9 @@ object HardwareKeys {
         /** Not one of raw keys (a game's or a terminal), where every key is the app's, Ctrl+Space too. */
         val inTextField: Boolean
 
+        /** In use before the current one when last kept: from English after a restart, the Chinese one to go back to. */
+        val previous: String get() = ""
+
         fun post(job: suspend Host.() -> Unit)
     }
 

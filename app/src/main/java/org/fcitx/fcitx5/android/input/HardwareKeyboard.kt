@@ -27,6 +27,7 @@ class HardwareKeyboard(
     private val keys = RustHardwareKeys(object : HardwareKeys.Port {
         override val shortcutsOn get() = this@HardwareKeyboard.shortcutsOn()
         override val inTextField get() = this@HardwareKeyboard.inTextField()
+        override val previous get() = quickSwitch().previous
         override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this).job() }
     })
 

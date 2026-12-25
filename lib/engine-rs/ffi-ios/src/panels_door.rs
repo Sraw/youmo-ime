@@ -6,6 +6,7 @@ use crate::panics::calm;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
+use youmo_board::shortcut::KeyCommand;
 use youmo_board::toolbar::{self, Button, Moved, Own, Place, Room, Situation, ToolbarConfig};
 use youmo_board::{a11y_tree, bar_icons, emoji_tones};
 use youmo_engine::phrase::EmojiData;
@@ -92,6 +93,14 @@ impl EmojiQuery {
     /// [repeat]: one of a held key's.
     pub fn backspace(&self, repeat: bool) -> QueryOutcome {
         calm(|| QueryOutcome::Swallowed, || held(&self.0).backspace(repeat).into())
+    }
+
+    /// A key's: 清空, 删除前一个词 and 恢复 are the query's, any other the field's.
+    pub fn command(&self, name: String) -> QueryOutcome {
+        calm(
+            || QueryOutcome::Swallowed,
+            || KeyCommand::of_key(&name).map_or(Outcome::Passed, |c| held(&self.0).command(c)).into(),
+        )
     }
 }
 

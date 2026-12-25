@@ -8,7 +8,7 @@ import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, Popup
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
   scenePopupKeys, scenePreview, pressOf, pressTaps, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
-import { openFavorites } from './ClipboardPanel';
+import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
 import { filledIn, KeyResolvings, keysState } from './KeyResolvings';
@@ -851,8 +851,8 @@ export class KeyboardActs {
   }
 
   command(name: string): void {
-    // in the emoji search 清空 and 恢复 are the query's, as Android's PickerWindow
-    if (EMOJI_PANEL.command(name)) {
+    // in a search what takes away or puts back does it to the query, as Android's PickerWindow
+    if (EMOJI_PANEL.command(name) || CLIPBOARD.command(name)) {
       return;
     }
     if (name === 'switch_input_method') {

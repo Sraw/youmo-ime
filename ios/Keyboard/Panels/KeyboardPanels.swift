@@ -279,6 +279,9 @@ final class KeyboardPanels {
         return true
     }
 
+    /// A key's or the pet's command in a search: what takes away or puts back does it to the query, not the field.
+    func command(_ name: String) -> Bool { emoji.command(name) || clipboard?.command(name) == true }
+
     // MARK: the scene's
 
     /// The panel's board a key's send opens.

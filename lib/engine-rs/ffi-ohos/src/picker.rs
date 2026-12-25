@@ -3,6 +3,7 @@
 use napi_derive_ohos::napi;
 use youmo_board::emoji_tones;
 use youmo_board::picker::{self, EmojiSearchQuery, Outcome};
+use youmo_board::shortcut::KeyCommand;
 use youmo_engine::phrase::EmojiData;
 
 #[napi(object)]
@@ -85,13 +86,8 @@ impl EmojiQuery {
     }
 
     #[napi(catch_unwind)]
-    pub fn clear_all(&mut self) -> QueryOutcome {
-        self.0.clear_all().into()
-    }
-
-    #[napi(catch_unwind)]
-    pub fn restore(&mut self) -> QueryOutcome {
-        self.0.restore().into()
+    pub fn command(&mut self, name: String) -> QueryOutcome {
+        KeyCommand::of_key(&name).map_or(Outcome::Passed, |c| self.0.command(c)).into()
     }
 }
 

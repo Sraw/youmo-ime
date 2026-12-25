@@ -3,13 +3,14 @@
 
 //! 删除前一个词: how much before the cursor goes. A word as 切词 has it ([crate::clipboard_chunks]): a Chinese one as the
 //! pinyin model splits the text, a Latin word or a number whole, a mark or an emoji by itself. Spaces go with the word
-//! before them, a line break alone.
+//! before them, a line break alone. `user_name` is one word, as the systems' own word delete has it; an address goes by
+//! its parts, as there too.
 
 use std::collections::HashMap;
 
 use youmo_engine::text::{Text, is_whitespace};
 
-use crate::clipboard_chunks::{chunks, han_runs};
+use crate::clipboard_chunks::{Chunk, chunks, han_runs, is_latin_word_at_ends};
 use crate::pieces::cluster_bounds;
 
 /// UTF-16 units read before the cursor: a longer word goes that far.
@@ -37,10 +38,21 @@ pub fn word_before(before: &[u16], words: &HashMap<Text, Vec<usize>>) -> WordBef
         _ => {
             let start = line_start(before);
             // nothing but spaces, or what is not shown, back to the line's start
-            start + chunks(&before[start..], words).last().map_or(0, |c| c.start)
+            start + last_word(&before[start..], &chunks(&before[start..], words))
         }
     };
     WordBefore { units: before.len() - from, characters: bounds.iter().filter(|&&b| b >= from).count() - 1 }
+}
+
+// where the last piece begins, or the first of those a `_` ties to it
+fn last_word(line: &[u16], pieces: &[Chunk]) -> usize {
+    let ties = |a: &Chunk, b: &Chunk| {
+        let low = |c: &Chunk| line[c.clone()] == [b'_'.into()];
+        let word = |c: &Chunk| low(c) || is_latin_word_at_ends(&line[c.clone()]);
+        a.end == b.start && (low(a) || low(b)) && word(a) && word(b)
+    };
+    let tied = pieces.windows(2).rev().take_while(|p| ties(&p[0], &p[1])).count();
+    pieces.iter().rev().nth(tied).map_or(0, |c| c.start)
 }
 
 fn is_break(c: u16) -> bool {
@@ -98,6 +110,12 @@ mod tests {
             ("好👨‍👩‍👧", "好"),
             ("好🇨🇳❤️", "好🇨🇳"),
             ("cafe\u{301}", ""),
+            ("a user_name", "a "),
+            ("a __init_2__ ", "a "),
+            ("你好_", "你好"),
+            ("你好_x", "你好"),
+            ("me@site.com", "me@"),
+            ("me@", "me"),
         ];
         for (text, wants) in cases {
             assert_eq!(left(text, &[]), wants, "{text}");

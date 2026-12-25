@@ -216,8 +216,8 @@ pub fn word_before(before: String, engine: Option<Arc<Keyboard>>) -> u32 {
     calm(|| 1, || of(engine.as_deref()))
 }
 
-/// Whether 换行 types a line break here: only where Return is one ([plain_return], the field's key says nothing else). An
-/// app takes a break typed where its Return sends or searches for that Return.
+/// Whether 换行 types a line break here: only where Return is one ([plain_return], the field's key says nothing else). One
+/// that sends or searches may be a field of one line, where the break is a space.
 #[uniffi::export]
 pub fn takes_new_line(plain_return: bool) -> bool {
     calm(|| false, || newline_commits(&EditorTraits { is_multi_line: plain_return, ..Default::default() }))

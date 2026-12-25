@@ -2539,9 +2539,8 @@ export class EmojiQuery {
   clear(): void;
   letters(letters: string): QueryOutcome;
   backspace(repeat: boolean): QueryOutcome;
-  // 清空, and 恢复 of what it cleared
-  clearAll(): QueryOutcome;
-  restore(): QueryOutcome;
+  // a key's: 清空, 删除前一个词 and 恢复 are the query's, any other the field's
+  command(name: string): QueryOutcome;
 }
 
 // tone: 默认 0, then the five

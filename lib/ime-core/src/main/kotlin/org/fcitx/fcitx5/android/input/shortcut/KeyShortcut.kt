@@ -59,8 +59,6 @@ enum class KeyCommand(
     val key: String,
     val group: Group,
     val stroke: Char? = null,
-    /** The place on the bar it picks, 0 the first, of what is typed alone. */
-    val candidate: Int? = null,
     /** The input method it switches to. */
     val method: String? = null,
 ) {
@@ -144,9 +142,9 @@ enum class KeyCommand(
     /** The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar. */
     Toolbar("toolbar", Group.Keyboard),
 
-    /** The second of the candidates of what is typed, and the third ([candidate]). */
-    Candidate2("candidate_2", Group.Edit, candidate = 1),
-    Candidate3("candidate_3", Group.Edit, candidate = 2),
+    /** The second of the candidates of what is typed, and the third (`RustKeyRules.picks`). */
+    Candidate2("candidate_2", Group.Edit),
+    Candidate3("candidate_3", Group.Edit),
 
     /** A line break, never the field's own Return: where it takes none, said. */
     NewLine("new_line", Group.Edit),

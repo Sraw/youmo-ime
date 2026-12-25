@@ -6,7 +6,7 @@ import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, ClipHit, clipKindKept, ClipKinds, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
-  plainClipPieces, plainClipSearch, sweepStarts, UnfavoredClip
+  EmojiQuery, plainClipPieces, plainClipSearch, QueryOutcome, sweepStarts, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
@@ -64,6 +64,7 @@ class ClipboardState {
   @Trace asking: boolean = false;
   @Trace searching: boolean = false;
   @Trace typed: string = '';
+  readonly query: EmojiQuery = new EmojiQuery();
   @Trace hits: ClipHit[] = [];
   @Trace pieces: string[] = [];
   @Trace cut: boolean = false;
@@ -360,7 +361,20 @@ class ClipboardState {
     this.menu = undefined;
     this.searching = false;
     this.search = undefined;
+    this.query.clear();
     this.type('');
+  }
+
+  /** A command (the pet's) while searching; false where it is the field's. */
+  command(name: string): boolean {
+    return Typing.shown.clipboard && this.searching && this.asked(this.query.command(name));
+  }
+
+  asked(outcome: QueryOutcome): boolean {
+    if (outcome === 'Changed') {
+      this.type(this.query.text());
+    }
+    return outcome !== 'Passed';
   }
 
   // off the UI thread: a long history's search would hold up the keys
@@ -949,10 +963,10 @@ export struct ClipboardPanel {
       ForEach(LETTERS, (row: string, r: number) => {
         Row({ space: 5 }) {
           ForEach(row.split(''), (c: string) => {
-            this.letter(c, `clip-key-${c}`, () => this.s.type(this.s.typed + c))
+            this.letter(c, `clip-key-${c}`, () => this.s.asked(this.s.query.letters(c)))
           }, (c: string) => c)
           if (r === LETTERS.length - 1) {
-            this.letter('⌫', 'clip-key-back', () => this.s.type(this.s.typed.slice(0, -1)))
+            this.letter('⌫', 'clip-key-back', () => this.s.asked(this.s.query.backspace(true)))
           }
         }
         .width(r === 1 ? '92%' : '100%')

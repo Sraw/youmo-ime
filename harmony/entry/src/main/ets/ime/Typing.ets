@@ -2861,14 +2861,17 @@ export class Typing {
     Typing.key('enter');
   }
 
-  /** The 换行 command: [newline], but never the field's own Return, which may send or search. */
+  /** The 换行 command: a line break as text, never Return's key, which a page may send on however it says Return is
+   *  a new line. ArkWeb drops a '\n' put in alone but takes one as a preview finished, as every field with previews does. */
   static newLine(): void {
     if (newlineBy(Typing.attribute?.inputPattern ?? -1, Typing.multiLine(),
       Typing.enterKeyType === inputMethodEngine.ENTER_KEY_TYPE_SEND) === 'return') {
       Typing.tell('这个框不能换行');
       return;
     }
-    Typing.newline();
+    Typing.breaksByPreview = Typing.attribute?.isTextPreviewSupported ?? false;
+    Typing.text('\n');
+    Typing.breaksByPreview = false;
   }
 
   /** 删除前一个词, as ⌫'s swipe over it, for 恢复 to put back; what is typed goes alone, a selection and a password as ⌫. */
@@ -2877,7 +2880,8 @@ export class Typing {
     if (client === undefined) {
       return;
     }
-    if (Typing.composing()) {
+    // English's word is the field's, for 恢复 to put back
+    if (Typing.composing() && !Typing.wordInField()) {
       Typing.drop();
       return;
     }
@@ -3893,6 +3897,9 @@ export class Typing {
   private static wrote: Wrote = 'none';
   private static judging: number = -1;
 
+  // 换行's own write
+  private static breaksByPreview: boolean = false;
+
   // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field
   // after; [step]: the cursor put into the pair just typed, 1's too
   private static write(client: Field, made: () => FieldEdit[], types: boolean = false, step: boolean = false): Wrote {
@@ -3912,7 +3919,12 @@ export class Typing {
       Typing.editing.checkRead(types && Typing.editing.checkAsks() ? Typing.before(client, CHECK_READ) : null);
       for (const e of made()) {
         if (e.kind === 'insert') {
-          client.insertTextSync(e.text);
+          if (Typing.breaksByPreview && e.text === '\n') {
+            client.setPreviewTextSync(e.text, { start: -1, end: -1 });
+            client.finishTextPreviewSync();
+          } else {
+            client.insertTextSync(e.text);
+          }
           some = true;
           last = e.text;
           deleted = false;

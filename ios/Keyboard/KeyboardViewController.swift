@@ -731,6 +731,9 @@ final class KeyboardViewController: UIInputViewController {
         defer { writing = false }
         for e in edits {
             switch e {
+            case .insert("\n") where breaking:
+                proxy.setMarkedText("\n", selectedRange: NSRange(location: 1, length: 0))
+                proxy.unmarkText()
             case .insert(let text): proxy.insertText(text)
             case .delete: proxy.deleteBackward()
             case .move(let units): proxy.adjustTextPosition(byCharacterOffset: Int(units))
@@ -1101,6 +1104,16 @@ final class KeyboardViewController: UIInputViewController {
 
     /// Long-press Return's 换行. iOS has one Return: a field that sends on it sends here too.
     func newline() { typeText("\n") }
+
+    /// The 换行 command's. Marked text let stand: a "\n" typed is Return to a one-line field and to a page (its Enter key),
+    /// however plain the Return they show, and either may send on it.
+    func lineBreak() {
+        breaking = true
+        defer { breaking = false }
+        newline()
+    }
+
+    private var breaking = false
 
     /// Text put in past the engine (a symbol, an emoji, a clip): after what is typed, as Android's commitOverEngine.
     /// [paste]: no bracket paired (照原样上屏); [hidden]: a password manager's copy.

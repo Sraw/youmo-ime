@@ -3,6 +3,7 @@ import UIKit
 /// The keys' gestures on the field shown ([FieldGestures]), by the engine, the editing session and the document proxy.
 extension KeyboardViewController: GestureField {
     func gesture(_ g: KeyGesture) {
+        if case let .command(name) = g, panels.command(name) { return }
         switch g {
         case let .held(down): gestures.held(down)
         case .cancelled: gestures.cancel()
@@ -38,8 +39,8 @@ extension KeyboardViewController: GestureField {
         case .command("repeat_commit"): repeatCommit()
         case let .command(name) where name.hasPrefix("candidate_"): pickPlace(name)
         case .command("new_line"):
-            // an app takes a break typed where its Return sends or searches for that Return
-            if takesNewLine(plainReturn: FieldTraits(proxy).returnKey == .default) { newline() } else { notices.say("这个框不能换行") }
+            // where Return searches or sends the field may be one line, a break in it a space
+            if takesNewLine(plainReturn: FieldTraits(proxy).returnKey == .default) { lineBreak() } else { notices.say("这个框不能换行") }
         case .command("delete_word"): deleteWord()
         case .command("kaomoji"): panels.openKaomoji()
         case .command("clipboard_favorites"): panels.act("clipboard_favorites")

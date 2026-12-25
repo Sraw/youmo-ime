@@ -64,6 +64,7 @@ final class ClipboardPanel: UIView {
     private var unread = false
     private var search: ClipSearch?
     private var typed = ""
+    private let query = EmojiQuery()
     private var hits: [ClipHit] = []
     private var foundFor = ""
     // one at a time, off the main thread: a full clipboard is some 700,000 characters to match
@@ -709,6 +710,7 @@ final class ClipboardPanel: UIView {
             }
         }
         typed = ""
+        query.clear()
         hits = []
         show()
     }
@@ -716,6 +718,14 @@ final class ClipboardPanel: UIView {
     private func newSearch() throws -> ClipSearch {
         guard let clips else { throw CocoaError(.fileReadNoPermission) }
         return try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, engine: host.engine())
+    }
+
+    /// A command while searching: true where it was the query's.
+    func command(_ name: String) -> Bool { search != nil && asked(query.command(name: name)) }
+
+    private func asked(_ outcome: QueryOutcome) -> Bool {
+        if outcome == .changed { find(query.text()) }
+        return outcome != .passed
     }
 
     private func find(_ typed: String) {
@@ -770,7 +780,7 @@ final class ClipboardPanel: UIView {
             let r = UIStackView(arrangedSubviews: line.map { c in
                 let b = button(String(c), c == "⌫" ? "clip-key-back" : "clip-key-\(c)") { [weak self] in
                     guard let self else { return }
-                    self.find(c == "⌫" ? String(self.typed.dropLast()) : self.typed + String(c))
+                    _ = self.asked(c == "⌫" ? self.query.backspace(repeat: true) : self.query.letters(letters: String(c)))
                 }
                 b.constraints.forEach { $0.isActive = false }
                 b.titleLabel?.font = .systemFont(ofSize: 19)
