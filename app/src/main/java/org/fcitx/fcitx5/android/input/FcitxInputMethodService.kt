@@ -2348,6 +2348,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         inputDeviceMgr.onFinishInputView()
         markOffers.end()
         inputView?.finishInput(finishingInput)
+        candidatesView?.dismissCandidateMenu()
         currentInputConnection?.apply {
             // voice's tail is taken away, not left as text: its talk types or drops it. The field's own
             // composing region is let go too, whatever the session holds
