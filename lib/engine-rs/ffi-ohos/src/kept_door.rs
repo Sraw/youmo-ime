@@ -238,6 +238,14 @@ pub fn sweep_starts(dx: f64, dy: f64, slop: f64) -> Option<bool> {
     youmo_board::clipboard_chunks::starts_swipe(dx as f32, dy as f32, slop as f32)
 }
 
+/// Which way a sweep at [y] scrolls the pieces, [height] high: -1 up, 1 down, 0 not; [min_y], [max_y] the farthest it was,
+/// [band] an edge's height.
+#[napi(catch_unwind)]
+pub fn sweep_scrolls(y: f64, min_y: f64, max_y: f64, height: f64, band: f64, slop: f64) -> i32 {
+    let far = (min_y as f32, max_y as f32);
+    youmo_board::clipboard_chunks::scroll_direction(y as f32, far, height as i32, band as i32, slop as f32)
+}
+
 /// `shown`: the text around the match, which is from `start` to `end` of it.
 #[napi(object)]
 pub struct ClipHit {

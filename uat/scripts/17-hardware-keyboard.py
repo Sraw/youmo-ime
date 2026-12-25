@@ -885,6 +885,56 @@ def _hm_middle(node):
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
+@case("HK-73", mutates=True, platforms="harmony", needs=HM_HARD)
+def hk73(d):
+    d.settings(**{"engine/CandidateReading": "Zhuyin"})
+    d.kb("type", "nihao")
+    time.sleep(1.0)
+    hm_window(d, "按 n i h a o 后")
+    d.shot("full", "小窗里的注音")
+    texts = str(d.hdc.layout())
+    check("ㄋ" in texts and "ㄏ" in texts, "小窗的候选没有注音")
+    low = hm_box(hm_node(d, "hw-window"))
+    lines = d.hold_node("cand-0")
+    d.shot("full", "长按候选的菜单")
+    high = hm_box(hm_node(d, "hw-window"))
+    check(hm_node(d, "hw-menu") is not None and lines, f"长按候选没有菜单：{lines}")
+    check(high[3] - high[1] > low[3] - low[1], f"小窗没变高：{low} → {high}")
+    d.kb("type", "m")
+    time.sleep(1.0)
+    after = hm_box(hm_node(d, "hw-window"))
+    check(hm_node(d, "hw-menu") is None and after[3] - after[1] == low[3] - low[1], f"接着打字，菜单还在或小窗没变回去：{after}")
+    d.kb("key", "ESC")
+    d.settings(input_methods='["engine-wubi"]')
+    d.kb("type", "gg")
+    time.sleep(1.0)
+    hm_window(d, "五笔按 g g 后")
+    d.shot("full", "小窗里的编码提示")
+    hinted = d.cands()
+    check(any(re.search(r" [a-y]+$", c) for c in hinted), f"五笔的候选后面没有编码：{hinted}")
+    d.kb("key", "ESC")
+    # on its side the menu has less room: the system refuses a window higher than 0.7 of the screen
+    seen = {}
+    for lie in ("自动", "纵向"):
+        d.hard_settings(orientation=lie)
+        d.turn(True)
+        d.kb("type", "gg")
+        time.sleep(1.0)
+        hm_window(d, f"横屏{lie}按 g g 后")
+        low = hm_box(hm_node(d, "hw-window"))
+        lines = d.hold_node("cand-0")
+        time.sleep(0.6)
+        d.shot("full", f"横屏{lie}的菜单")
+        high, menu = hm_box(hm_node(d, "hw-window")), hm_node(d, "hw-menu")
+        check(menu is not None and lines, f"横屏{lie}长按候选没有菜单")
+        check(high[3] - high[1] >= low[3] - low[1] and hm_box(menu)[3] <= high[3] + 2, f"横屏{lie}小窗没变高或菜单出了小窗：{low} → {high}，菜单 {hm_box(menu)}")
+        seen[lie] = (low, high)
+        d.kb("key", "ESC")
+        d.turn(False)
+    d.hard_settings(orientation="自动")
+    return f"有注音，菜单 {lines}，五笔 {hinted[:3]}，横屏 {seen}"
+
+
 @case("HK-70", base="B0-实体", mutates=True)
 def hk70(d):
     """` is 形 while pinyin is typed, its punctuation choice otherwise"""

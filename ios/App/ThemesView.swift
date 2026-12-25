@@ -15,6 +15,8 @@ final class ThemeModel: ObservableObject {
         var usable = true
         /// its files are whole
         var exportable = false
+        /// 信息's lines
+        var info = ""
         var key: String { (user ? "user:" : "") + id }
     }
 
@@ -26,6 +28,8 @@ final class ThemeModel: ObservableObject {
     @Published var message: String?
     /// A theme read, to be asked about: [place] or [giveUp].
     @Published var opened: ThemeOpened?
+    /// [opened]'s versions, as the keyboard draws them.
+    private(set) var openedLooks: [ThemeSource] = []
     /// The themes the keyboard ended drawing, the user not told yet.
     @Published private(set) var ended: [(key: String, name: String)] = []
     /// Why a theme not imported here cannot be used, by id.
@@ -103,7 +107,7 @@ final class ThemeModel: ObservableObject {
     private func listed() -> [Card] {
         ((try? themes?.list()) ?? []).map {
             Card(id: $0.id, name: $0.name, user: true, light: $0.light, dark: $0.dark, usable: $0.readable && $0.drawn,
-                 exportable: $0.readable)
+                 exportable: $0.readable, info: $0.info)
         }
     }
 
@@ -181,19 +185,22 @@ final class ThemeModel: ObservableObject {
             waiting.append((url, given))
             return
         }
-        var read: ThemeOpened?
+        var read: ThemeOpened?, looks: [ThemeSource] = []
         work {
             // copied first (a clone): converting a skin takes seconds, and its provider waits while it is held
             let own = FileManager.default.temporaryDirectory.appendingPathComponent("theme-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: own) }
             try Self.copy(url, to: own, given: given)
             guard let o = try self.themes?.open(path: own.path, name: url.lastPathComponent, codec: SkinCodec()) else { return }
-            do { try ThemePrep.run(URL(fileURLWithPath: o.dir)) } catch {
+            do { looks = try ThemePrep.run(URL(fileURLWithPath: o.dir)) } catch {
                 self.themes?.giveUp(dir: o.dir)
                 throw error
             }
             read = o
-        } done: { _ in self.opened = read }
+        } done: { _ in
+            self.openedLooks = looks
+            self.opened = read
+        }
     }
 
     private static func copy(_ url: URL, to own: URL, given: Bool) throws {
@@ -220,6 +227,12 @@ final class ThemeModel: ObservableObject {
 
     /// A theme's layouts were made for it; a skin's keys are another input method's.
     static func with(_ o: ThemeOpened) -> Bool { o.layouts && !o.skin }
+
+    /// What a card says of [c] beside its name.
+    func notes(_ c: Card) -> [String] {
+        if !c.usable { return ["这一版用不了", problems[c.id]].compactMap { $0 } }
+        return c.light == c.dark ? [] : [c.light ? "无深色" : "无浅色"]
+    }
 
     func giveUp(_ o: ThemeOpened) {
         opened = nil
@@ -283,6 +296,7 @@ struct ThemesView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var importing = false
     @State private var deleting: ThemeModel.Card?
+    @State private var told: ThemeModel.Card?
 
     private static let maker = URL(string: "https://sraw.github.io/youmo-ime/theme-maker/")!
 
@@ -355,6 +369,7 @@ struct ThemesView: View {
         } message: { _ in
             Text("删除这个主题吗？它的图片和字体也一起删掉。")
         }
+        .sheet(item: $told) { ThemeInfoSheet(card: $0, source: model.source($0, systemDark: scheme == .dark)) }
         .sheet(isPresented: Binding(get: { model.exported != nil }, set: { if !$0 { model.exported = nil } })) {
             if let url = model.exported { ShareSheet(url: url) }
         }
@@ -400,8 +415,8 @@ struct ThemesView: View {
     private func card(_ c: ThemeModel.Card) -> some View {
         let s = model.shown(dark: scheme == .dark)
         let picked = s.map { $0.user == c.user && $0.id == c.id } ?? false
-        return Button { model.pick(c, systemDark: scheme == .dark) } label: {
-            VStack(spacing: 4) {
+        return VStack(spacing: 4) {
+            Button { model.pick(c, systemDark: scheme == .dark) } label: {
                 // drawn anew only where its source is another (ThemeCardView.show), a theme imported anew among them
                 ThemeCard(source: model.source(c, systemDark: scheme == .dark))
                     .allowsHitTesting(false)
@@ -409,28 +424,77 @@ struct ThemesView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8)
                         .stroke(picked ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: picked ? 3 : 1))
-                Text(c.usable ? c.name : "\(c.name)（这一版用不了）").font(.footnote).lineLimit(1)
-                if !c.usable, let why = model.problems[c.id] {
-                    Text(why).font(.caption2).foregroundStyle(.secondary).lineLimit(3)
+                    // the drawn keys take no touches themselves
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(([c.name] + model.notes(c)).joined(separator: "，"))
+            .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
+            .accessibilityIdentifier("theme-\(c.key)")
+            .contextMenu { if c.user { actions(c) } }
+            HStack(spacing: 4) {
+                VStack(spacing: 2) {
+                    Text(c.name).font(.footnote).lineLimit(1)
+                    ForEach(model.notes(c), id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary).lineLimit(3) }
                 }
-                if c.usable, c.light != c.dark {
-                    Text(c.light ? "无深色" : "无浅色").font(.caption2).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                // said with the card
+                .accessibilityHidden(true)
+                if c.user {
+                    Menu { actions(c) } label: {
+                        Image(systemName: "ellipsis.circle").frame(minWidth: 32, minHeight: 32).contentShape(Rectangle())
+                            .accessibilityLabel("更多：\(c.name)")
+                    }
+                    .accessibilityIdentifier("theme-more-\(c.key)")
                 }
             }
-            // the drawn keys take no touches themselves
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(c.name)
-        .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("theme-\(c.key)")
-        .contextMenu {
-            if c.user {
-                if c.exportable { Button("导出") { model.export(c) } }
-                Button("删除主题", role: .destructive) { deleting = c }
+    }
+
+    /// Android's long press on a theme, there on ⋯ too.
+    @ViewBuilder
+    private func actions(_ c: ThemeModel.Card) -> some View {
+        if c.exportable {
+            Button("信息") { told = c }
+            Button("导出") { model.export(c) }
+        }
+        Button("删除", role: .destructive) { deleting = c }
+    }
+}
+
+/// 信息, as Android's dialog: the theme's picture and what its file says of it.
+private struct ThemeInfoSheet: View {
+    let card: ThemeModel.Card
+    let source: ThemeSource?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Pages {
+            Form {
+                Section { ThemePicture(source: source) }
+                Section { Text(card.info).textSelection(.enabled).accessibilityIdentifier("themeInfo") }
             }
+            .navigationTitle(card.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("好") { dismiss() }.accessibilityIdentifier("themeInfoDone") } }
         }
+    }
+}
+
+/// A theme over a sheet's text, no wider than an upright iPhone's keyboard.
+struct ThemePicture: View {
+    let source: ThemeSource?
+
+    var body: some View {
+        ThemeCard(source: source)
+            .aspectRatio(ThemeDrawing.size.width / ThemeDrawing.size.height, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .frame(maxWidth: ThemeDrawing.size.width)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement()
+            .accessibilityLabel("键盘预览")
+            .accessibilityIdentifier("themePicture")
     }
 }
 
@@ -463,14 +527,9 @@ struct ThemeNotices: ViewModifier {
                 #endif
             }
             .changed(phase) { p in if p == .active { model.lookForEnded() } }
-            .alert(model.opened.map { "导入主题 \($0.name)？" } ?? "",
-                   // the buttons alone answer it: a dismissal told late would take away the next file's
-                   isPresented: Binding(get: { model.opened?.layouts == false }, set: { _ in }), presenting: model.opened) { o in
-                Button("导入") { model.place(o) }
-                Button("取消", role: .cancel) { model.giveUp(o) }
-            } message: { Text($0.said) }
-            .sheet(item: Binding(get: { model.opened.flatMap { $0.layouts ? Asked(opened: $0) : nil } }, set: { _ in })) { a in
-                ThemeImportSheet(opened: a.opened)
+            // its buttons alone answer it: a dismissal told late would take away the next file's
+            .sheet(item: Binding(get: { model.opened.map(Asked.init) }, set: { _ in })) { a in
+                ThemeImportSheet(opened: a.opened, looks: model.openedLooks)
             }
             .alert("主题", isPresented: Binding(get: { model.message != nil && model.opened == nil },
                                                set: { if !$0 { model.message = nil } })) {
@@ -488,25 +547,28 @@ struct ThemeNotices: ViewModifier {
     }
 }
 
-/// The question of an import that brings layouts: an alert has no room for the tick.
+/// The question of an import, with its picture as Android's; 一起导入 where it brings layouts.
 struct ThemeImportSheet: View {
     let opened: ThemeOpened
+    let looks: [ThemeSource]
     @State private var layouts: Bool
+    @Environment(\.colorScheme) private var scheme
 
-    init(opened: ThemeOpened) {
-        self.opened = opened
+    init(opened: ThemeOpened, looks: [ThemeSource]) {
+        (self.opened, self.looks) = (opened, looks)
         _layouts = State(initialValue: ThemeModel.with(opened))
     }
 
     var body: some View {
         Pages {
             Form {
+                Section { ThemePicture(source: looks.first { $0.dark == (scheme == .dark) } ?? looks.first) }
                 Section {
                     // here whole: a title is one line
                     Text("导入主题 \(opened.name)？").font(.headline)
                     Text(opened.said).accessibilityIdentifier("themeSaid")
                 }
-                Section { Toggle("一起导入", isOn: $layouts).accessibilityIdentifier("themeLayouts") }
+                if opened.layouts { Section { Toggle("一起导入", isOn: $layouts).accessibilityIdentifier("themeLayouts") } }
             }
             .navigationTitle("导入主题")
             .navigationBarTitleDisplayMode(.inline)

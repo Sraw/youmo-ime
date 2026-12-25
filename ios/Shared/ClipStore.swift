@@ -86,7 +86,7 @@ enum ClipStore {
     }
 
     /// Out of iCloud's and a computer's backups, as Android's clipboard is: a password copied would go along, and stay there
-    /// once cleared here. Said of the directory, made if missing: one put in its place (a restore) is to be told again.
+    /// once cleared here; the log (Journal) too. Said of the directory, made if missing: one put in its place (a restore) is to be told again.
     static func keepHere(_ dir: URL) {
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -95,7 +95,7 @@ enum ClipStore {
             out.isExcludedFromBackup = true
             try dir.setResourceValues(out)
         } catch {
-            Shared.log.error("clipboard in backups: \(String(describing: error), privacy: .public)")
+            Shared.log.error("\(dir.lastPathComponent, privacy: .public) in backups: \(String(describing: error), privacy: .public)")
         }
     }
 

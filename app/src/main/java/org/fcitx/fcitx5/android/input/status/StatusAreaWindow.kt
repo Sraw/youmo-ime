@@ -55,7 +55,6 @@ import splitties.views.dsl.core.textView
 import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.wrapContent
 import splitties.views.dsl.recyclerview.recyclerView
-import splitties.views.recyclerview.gridLayoutManager
 import timber.log.Timber
 
 class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
@@ -135,7 +134,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
             add(notSaving, lParams(matchParent, wrapContent))
             add(
                 context.recyclerView {
-                    layoutManager = gridLayoutManager(4)
+                    layoutManager = StatusAreaGrid(context)
                     adapter = this@StatusAreaWindow.adapter
                 },
                 lParams(matchParent, matchParent),
@@ -218,6 +217,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     override fun onCreateBarExtension() = barExtension
 
     override fun onAttached() {
+        bar.handwriting.alsoChanged = { show(hostEntries) }
         val told = statusesTold
         fcitx.launchOnReady {
             val data = it.statusArea()
@@ -244,6 +244,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     }
 
     override fun onDetached() {
+        bar.handwriting.alsoChanged = null
         actions.dismiss()
     }
 

@@ -31,7 +31,8 @@ final class KeyboardViewController: UIInputViewController {
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
         quickInput: { [weak self] in self?.quickInput() },
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], look: self?.bar.theme.shell,
-                                                       tabs: self?.bar.theme.ownTabs, host: Self.clipboardHost(self)) }))
+                                                       tabs: self?.bar.theme.ownTabs, host: Self.clipboardHost(self)) },
+        field: { [weak self] in self?.proxy }))
     private var rows: UIView?
     private var mayLearn = true
     // the field was secret as it started or since, or another of its document before it
@@ -790,6 +791,10 @@ final class KeyboardViewController: UIInputViewController {
         notices.forget()
         unkeptSaid = false
         let t = traits
+        Journal.open(keyboard: true)
+        // not whether it is a password's
+        Journal.detail("field", ["keyboard": t.keyboard.rawValue, "return": t.returnKey.rawValue, "caps": t.capitals.rawValue,
+                                 "again": again ? 1 : 0])
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
         let now = shownField
         // a password shown by its eye is one still: iOS does not tell it from the page's next field
@@ -903,7 +908,7 @@ final class KeyboardViewController: UIInputViewController {
         guard keys.shownBoard.hasPrefix("Zhuyin"), !keys.composing, bar.notice == nil, !UserDefaults.standard.bool(forKey: told),
               Typing.shared.toggles.contains(where: { $0.key == "trad_simp" && !$0.on }) else { return }
         UserDefaults.standard.set(true, forKey: told)
-        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。", lasts: Notices.once)
+        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。", lasts: Notices.once)
     }
 
     // once a showing: a setting flipped starts the field anew

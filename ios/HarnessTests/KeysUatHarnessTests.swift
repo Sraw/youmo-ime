@@ -769,4 +769,111 @@ final class KeysUatHarnessTests: UatHarnessCase {
         app.buttons["key-space"].tap()
         wait("你是我最喜欢的")
     }
+
+    // MARK: strokes, ⇧ held, a layout's own keys
+
+    /// A line drawn on the 14 and 18 keys and 双拼's nine is a stroke, as on the full keyboard; a tap types still.
+    // @Uat("KB-42")
+    func testStrokesOnKeysOfSeveralLetters() throws {
+        let rows = [("engine-pinyin", "pinyin_keyboard=Keys14", ["r2c3", "r1c4"], "r1c1"),
+                    ("engine-pinyin", "pinyin_keyboard=Keys18", ["r2c4", "r1c5"], "r1c1"),
+                    ("engine-shuangpin", "ShuangpinProfile=Ziranma,shuangpin_keyboard=NineKeys", ["9", "6"], "2"),
+                    ("engine-shuangpin", "ShuangpinProfile=Ziranma,shuangpin_keyboard=Keys14", ["r2c3", "r1c4"], "r1c1")]
+        try eachRow(rows, { "\($0.0) \($0.1)" }) { im, options, typed, key in
+            try launch(methods: "\(im),keyboard-us", options: options + ",key_drawing=StrokeFilter", key: "key-\(key)")
+            taps(typed)
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            let code = preedit
+            for (dx, dy, stroke) in [(90.0, 0.0, "一"), (0, 80, "丨")] {
+                swipe(key, dx, dy)
+                XCTAssertTrue(h.until { preedit.hasSuffix(stroke) }, "\(dx),\(dy): \(preedit)")
+                app.buttons["key-backspace"].tap()
+                XCTAssertEqual(preedit, code)
+            }
+            app.buttons["key-\(key)"].tap()
+            XCTAssertNotEqual(preedit, code)
+        }
+    }
+
+    /// 声调 the same way: a line to the right is the first tone.
+    // @Uat("KB-42")
+    func testATonesLineOnFourteenKeys() throws {
+        try launch(options: "pinyin_keyboard=Keys14,key_drawing=StrokeFilter", key: "key-r1c1")
+        h.controller.keys.gesture(.command("filter_kind"))
+        taps(["r2c3", "r1c4"])
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let code = preedit
+        swipe("r1c1", 90, 0)
+        XCTAssertTrue(h.until { preedit != code }, preedit)
+        XCTAssertFalse(preedit.hasSuffix("一"), preedit)
+    }
+
+    /// 乱序17's taps go with where they landed, as the full keyboard's.
+    // @Uat("SP-101")
+    func testLuan17sTapsHaveTheirPlace() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17", key: "key-lang")
+        var places: [KeyTouch?] = []
+        let tapped = h.controller.keys.tapped
+        h.controller.keys.tapped = { name, touch in
+            places.append(touch)
+            tapped(name, touch)
+        }
+        type("hh")
+        XCTAssertEqual(places.count, 2)
+        for touch in places {
+            let t = try XCTUnwrap(touch)
+            XCTAssertEqual(t.keys[Int(t.hit)].send, "h")
+        }
+        XCTAssertEqual(preedit, "hua")
+    }
+
+    /// 乱序17's keys go by their own settings, not the full keyboard's.
+    // @Uat("KB-142")
+    func testLuan17sKeysHaveTheirOwnSettings() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17,key_swipes=@1\\nfull/h.up\ttext:full", key: "key-lang")
+        swipe("h", 0, -60)
+        XCTAssertFalse(fieldText().contains("full"), fieldText())
+        XCTAssertEqual(list("d").labels.last, "U")
+        XCTAssertEqual(list("d").first, "+")
+    }
+
+    /// ⇧ held locks capitals, as a double tap; held again, off.
+    // @Uat("KB-522")
+    func testShiftHeldLocksCapitals() throws {
+        try launch(["-fieldCaps", "never"], methods: "keyboard-us", key: "key-q")
+        app.buttons["key-shift"].press(forDuration: 0.6)
+        type("qw")
+        XCTAssertEqual(fieldText(), "QW")
+        app.buttons["key-shift"].press(forDuration: 0.6)
+        type("e")
+        XCTAssertEqual(fieldText(), "QWe")
+    }
+
+    /// A user's layout: `commit:;` is that mark in Chinese too; a number pad's `pad=full` keys are there.
+    // @Uat("KB-523")
+    func testAUsersLayoutsKeys() throws {
+        try harness()
+        func put(_ board: String, _ change: (String) -> String) throws {
+            let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: board, withExtension: "xml"))
+            var text = change(try String(contentsOf: file, encoding: .utf8))
+            let head = try XCTUnwrap(text.range(of: "id=\"\(board)\" name=\"[^\"]*\"", options: .regularExpression))
+            text.replaceSubrange(head, with: "id=\"my-\(board)\" name=\"我的\" based-on=\"\(board)\"")
+            let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try text.write(to: dir.appendingPathComponent("my-\(board).xml"), atomically: true, encoding: .utf8)
+        }
+        try put("qwerty") { $0.replacingOccurrences(of: #"<key id="q" label="{case:q}" send="q""#, with: #"<key id="q" label="{case:q}" send="commit:;""#) }
+        try put("number") {
+            $0.replacingOccurrences(of: #"<key id="=" kind="letter""#, with: #"<key id="padkey" when="pad=full" kind="letter""#)
+        }
+        try launch(options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty,number_keyboard_layout=my-number")
+        app.buttons["key-;"].tap()
+        XCTAssertEqual(fieldText(), ";")
+        app.buttons["key-shift"].tap()
+        app.buttons["key-;"].tap()
+        XCTAssertEqual(fieldText(), ";;")
+        XCTAssertEqual(face("w")?.label, "w", "⇧ once is used up by it")
+        app.buttons["key-numbers"].tap()
+        XCTAssertTrue(h.controller.keys.scene?.keys.contains { $0.id == "padkey" } == true, app.debugDescription)
+    }
 }

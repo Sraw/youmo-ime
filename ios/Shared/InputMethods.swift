@@ -32,6 +32,13 @@ enum InputMethod {
         (english, "一次打一个词，有单词提示和改正"),
     ])
 
+    /// The keyboard in use and the others to change to; none where there is no other.
+    static func keyboardLine(_ choices: [(value: String, name: String)], now: String) -> String? {
+        guard choices.count > 1, let used = choices.first(where: { $0.value == now }) else { return nil }
+        let others = choices.filter { $0.value != now }.map(\.name).joined(separator: "、")
+        return "\(used.name)，可换\(others.first?.isASCII == true ? " " : "")\(others)"
+    }
+
     /// 🌐 after a pause back to the one used before (the keyboard's Typing reads it).
     static let quickSwitchKey = "quick_switch_input_methods"
 

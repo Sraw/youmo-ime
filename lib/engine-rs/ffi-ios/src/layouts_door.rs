@@ -247,6 +247,8 @@ pub struct LayoutChoice {
 pub struct LayoutChoices {
     pub choices: Vec<LayoutChoice>,
     pub now: String,
+    /// typed on the nine keys, the app's or a layout of the user's
+    pub nine: bool,
 }
 
 /// The files and settings as they were when it was made: one for each listing, question or change, off the main thread.
@@ -384,7 +386,7 @@ impl LayoutPage {
             || {
                 let (all, now) = self.page.keyboards(&im)?;
                 let choices = all.into_iter().map(|(value, name)| LayoutChoice { value, name }).collect();
-                Some(LayoutChoices { choices, now })
+                Some(LayoutChoices { choices, now, nine: self.page.nine_drawn(&im) })
             },
         )
     }
@@ -563,6 +565,16 @@ pub struct ColumnItem {
     pub reads_field: bool,
 }
 
+/// The list of `scroll_lists` a column of [list] shows in [field]: an address's or an email's own there.
+#[uniffi::export]
+pub fn column_list(list: Option<String>, field: String) -> String {
+    calm(String::new, || {
+        let own = [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str());
+        let list = if own { Some(field) } else { list }.unwrap_or_else(|| scroll_defaults::NINE.into());
+        if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER.into() } else { list }
+    })
+}
+
 /// A scroll column's items as the user's `scroll_lists` ([lists]) has them, else the built-in ones; an address's or an
 /// email's field's own. [marks]: the punctuation keys as the input method types them, but where an item is kept as it is.
 #[uniffi::export]
@@ -573,9 +585,7 @@ pub fn scroll_items(
     english: bool,
     marks: HashMap<String, String>,
 ) -> Vec<ColumnItem> {
-    let of = if [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str()) { Some(field) } else { list };
-    let list = of.unwrap_or_else(|| scroll_defaults::NINE.into());
-    let list = if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER } else { &list };
+    let list = &column_list(list, field);
     let (ime, marks) = (english.then_some("english"), marks.into_iter().collect());
     let shown = |i: ScrollItem| {
         let label = scroll_lists::label(list, &i, ime, &marks).unwrap_or_default();

@@ -368,7 +368,7 @@
 ### PY-116 [P1] [共用] 繁體下长按候选能屏蔽
 <!-- learning: U-82 -->
 - **前提**：B0；在状态面板（⋯）里切到 **繁體**。
-- **操作**：点 g u o j i a，长按「國家」，选 **屏蔽**、确认；清空再点 g u o j i a；切回 **简体** 再点一次。
+- **操作**：点 g u o j i a，长按「國家」，选 **屏蔽**、确认；清空再点 g u o j i a；关掉 **繁体** 再点一次。
 - **预期**：菜单里有 **屏蔽**，能用；屏蔽后繁體下 guojia 不再出「國家」（词库里另有一个本来就是繁体的「國家」，显示一样，一起屏蔽），简体下不再出「国家」（屏蔽记的是原文「国家」）。
 - **JVM**：`EngineCasesUatTest.aCandidateHeldUnderTraditionalOutputIsBlockedAsTheEnginesWord`。设备上跑过（2026-11-08，emulator-5574；修之前菜单里没有屏蔽）。
 
@@ -608,10 +608,10 @@
 - **JVM**：ime-core `NineKeyLettersCustomTest.theBuiltInGroupsInAnotherOrderAreThatKeyboardAndItsRecord`（同样的码、同样的记录）；app `GroupedKeyboardOwnGroupsTest.theEighteenKeysRearrangedAreDrawnAsWrittenAndTypedAsTheEighteenKeys`；设备上不跑（换位的样子由 SP-51 在设备上看）。
 
 ### PY-155 [P1] 打字时换成另一种分组的键盘：没选的拼音清掉，用新键盘从头打
-- **前提**：B0；导入了两个自己分组的布局（比如 17 键和另一种 17 键），两个都在 **外观 → 布局** 点它 → **用在…** 勾了 **拼音**（这样都在拼音的 ⋯ → 键盘 里），拼音用其中一个。
-- **操作**：在第一个键盘上打 nih（不选候选）；打字时从工具栏 **⋯ → 键盘** 换成另一个；先点一下退格，再点新键盘上的一个字母键。
+- **前提**：B0；导入了两个自己分组的布局（比如 17 键和另一种 17 键），两个都在 **外观 → 布局** 点它 → **用在…** 勾了 **拼音**（这样都在拼音的 ⋯ → 切键盘 里），拼音用其中一个。
+- **操作**：在第一个键盘上打 nih（不选候选）；打字时从工具栏 **⋯ → 切键盘** 换成另一个；先点一下退格，再点新键盘上的一个字母键。
 - **预期**：换的时候没选的拼音直接清掉，不上屏，拼音栏和候选栏都空（同 LC-14）；退格删的是框里的字；字母键从新键盘的分组开始打。
-- **JVM**：清掉见 LC-14 的 `StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`。下面这些守着引擎：键盘的分组在编码还没清时变了，也不按新的分组去读旧的编码：ime-core `OwnKeysTurnTest`（什么键等、什么键换）；app `OwnKeysTurnChainTest.anotherGroupingShownWhileTypingTakesOverAtItsFirstKey`（两个自己分组的键盘各自显示、点键，经真的 KotlinHost 到真引擎：退格、上屏、新键盘接着打）、`KotlinHostOwnKeysTest.otherGroupsWhileTypingCommitTheCodeAtTheirFirstCode`、`aBackspaceAfterOtherGroupsAreToldTakesFromTheCodeTyped`、`otherGroupsLeaveTheFieldsComposingTextAlone`、`EngineBridgeTest.theConfigReadAgainKeepsTheGroupsTypedOnTillTheOthersFirstCode`（换了还没打时改设置也不丢）；设备上不跑：要导入两个自己分组的布局再在 ⋯ → 键盘 里换，脚本没在 0.6.1 写，留到 0.6.1 之后。
+- **JVM**：清掉见 LC-14 的 `StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`。下面这些守着引擎：键盘的分组在编码还没清时变了，也不按新的分组去读旧的编码：ime-core `OwnKeysTurnTest`（什么键等、什么键换）；app `OwnKeysTurnChainTest.anotherGroupingShownWhileTypingTakesOverAtItsFirstKey`（两个自己分组的键盘各自显示、点键，经真的 KotlinHost 到真引擎：退格、上屏、新键盘接着打）、`KotlinHostOwnKeysTest.otherGroupsWhileTypingCommitTheCodeAtTheirFirstCode`、`aBackspaceAfterOtherGroupsAreToldTakesFromTheCodeTyped`、`otherGroupsLeaveTheFieldsComposingTextAlone`、`EngineBridgeTest.theConfigReadAgainKeepsTheGroupsTypedOnTillTheOthersFirstCode`（换了还没打时改设置也不丢）；设备上不跑：要导入两个自己分组的布局再在 ⋯ → 切键盘 里换，脚本没在 0.6.1 写，留到 0.6.1 之后。
 
 ### PY-156 [P2] 跨两行的字母键：上下两半都和旁边的键算挨着，点在边上纠，点在正中不改
 - **前提**：B0；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-tall-1.0.layout`（UAT 17 键的 HJK 往下跨两行（`rows="2"`），在第 2、3 行中间：上半在第 2 行挨着 FG，下半在第 3 行挨着 BN 和 M）；导入它并用在拼音上（同 PY-153）。**纠错** 里的 **错拼和按偏的键** 开着（默认）。

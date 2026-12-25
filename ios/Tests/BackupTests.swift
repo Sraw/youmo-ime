@@ -77,6 +77,7 @@ final class BackupTests: XCTestCase {
         let p = try phone("full")
         p.settings.set(false, forKey: "Prediction")
         p.settings.set(450, forKey: "keyboard_long_press_delay")
+        p.settings.set(4, forKey: "PageSize")
         p.settings.set("[\"engine-wubi\",\"keyboard-us\"]", forKey: InputMethod.listKey)
         p.settings.set("user:mint#light", forKey: ThemeStore.lightKey)
         try WordText.phrases.write("dz,1=北京\n", in: p.dir)
@@ -109,6 +110,7 @@ final class BackupTests: XCTestCase {
     private func checkRestored(_ p: Phone, _ line: UInt = #line) throws {
         XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, false, line: line)
         XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
+        XCTAssertEqual(p.settings.integer(forKey: "PageSize"), 4, line: line)
         XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], line: line)
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "dz,1=北京\n", line: line)
         // back where the keyboard reads them (Shared.dictionariesDir), on

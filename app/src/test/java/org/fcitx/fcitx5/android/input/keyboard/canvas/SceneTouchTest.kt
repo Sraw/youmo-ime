@@ -172,6 +172,24 @@ class SceneTouchTest {
     }
 
     @Test
+    @Uat("KB-522")
+    fun shiftHeldLocks() {
+        val locked = gesture { h ->
+            fun held(): Boolean {
+                val shift = h.keyView("shift")
+                val f = h.finger(shift, h.at(shift))
+                h.after(delay + 50)
+                f.up(h.at(shift))
+                return h.textKeyboard().capsLocked
+            }
+            val first = held()
+            h.touchTap(h.keyView("q"))
+            listOf(first, h.textKeyboard().capsLocked, held())
+        }
+        assertEquals(listOf(true, true, false), locked)
+    }
+
+    @Test
     fun shiftTappedTwiceLocks() {
         gesture { h ->
             val shift = h.keyView("shift")

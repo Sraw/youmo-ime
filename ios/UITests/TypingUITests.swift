@@ -367,11 +367,14 @@ final class TypingUITests: XCTestCase {
     private func importTheme(_ file: String, saying: String = "主题格式") throws {
         let dir = try XCTUnwrap(ProcessInfo.processInfo.environment["THEMES_DIR"])
         start(["-importTheme", "\(dir)/\(file).theme"])
-        XCTAssertTrue(app.alerts.buttons["导入"].waitForExistence(timeout: 60), app.debugDescription)
-        let said = app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", saying)).firstMatch
-        XCTAssertTrue(said.exists, app.alerts.debugDescription)
+        XCTAssertTrue(app.buttons["themeImport"].waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["themePicture"].firstMatch.exists, app.debugDescription)
+        let said = app.staticTexts["themeSaid"]
+        reveal(said)
+        XCTAssertTrue(said.label.contains(saying), said.label)
+        XCTAssertFalse(app.switches["themeLayouts"].exists, "a theme with no layouts asks of none")
         step("30-theme-\(file)-ask")
-        app.alerts.buttons["导入"].tap()
+        app.buttons["themeImport"].tap()
         openThemes()
         let card = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-user:'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10), app.debugDescription)
@@ -394,8 +397,8 @@ final class TypingUITests: XCTestCase {
         openThemes()
         let card = app.buttons["theme-user:\(importedTheme ?? "")"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
-        card.press(forDuration: 1.2)
-        app.buttons["删除主题"].tap()
+        app.buttons["theme-more-user:\(importedTheme ?? "")"].tap()
+        app.buttons["删除"].tap()
         app.buttons["confirmDeleteTheme"].firstMatch.tap()
         XCTAssertTrue(card.waitForNonExistence(timeout: 10))
     }
@@ -444,10 +447,10 @@ final class TypingUITests: XCTestCase {
     func testTwoThemes() throws {
         let dir = try XCTUnwrap(ProcessInfo.processInfo.environment["THEMES_DIR"])
         start(["-importTheme", "\(dir)/picture.theme,\(dir)/heavy.theme"])
-        XCTAssertTrue(app.alerts["导入主题 夜湖？"].waitForExistence(timeout: 60), app.debugDescription)
-        app.alerts.buttons["取消"].tap()
-        XCTAssertTrue(app.alerts["导入主题 heavy？"].waitForExistence(timeout: 60), app.debugDescription)
-        app.alerts.buttons["取消"].tap()
+        XCTAssertTrue(app.staticTexts["导入主题 夜湖？"].waitForExistence(timeout: 60), app.debugDescription)
+        app.buttons["取消"].tap()
+        XCTAssertTrue(app.staticTexts["导入主题 heavy？"].waitForExistence(timeout: 60), app.debugDescription)
+        app.buttons["取消"].tap()
         openThemes()
         XCTAssertTrue(app.buttons["theme-pixel"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-user:'")).firstMatch.exists)
@@ -1009,8 +1012,12 @@ final class TypingUITests: XCTestCase {
         open("about")
         XCTAssertTrue(app.staticTexts["about-version"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.staticTexts["about-version"].label.hasPrefix("版本 0."), app.staticTexts["about-version"].label)
-        for id in ["about-help", "privacyPolicy", "about-feedback"] { XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.exists, id) }
+        for id in ["about-help", "privacyPolicy"] { XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.exists, id) }
         step("licenses-0-about")
+        let feedback = app.descendants(matching: .any)["about-feedback"].firstMatch
+        reveal(feedback)
+        XCTAssertTrue(feedback.exists)
+        reveal(app.descendants(matching: .any)["licenses"].firstMatch, up: true)
         open("licenses")
         XCTAssertTrue(app.staticTexts["拼音词典和语言模型：libime"].waitForExistence(timeout: 5))
         step("licenses-1-light")
@@ -1094,7 +1101,7 @@ final class TypingUITests: XCTestCase {
     /// whose return key is told before the view is in its window.
     func testLandscape() {
         defer { XCUIDevice.shared.orientation = .portrait }
-        launch(["-testTheme", "picture", "-allowLandscape", "YES", "-letGoMs", "6000"])
+        launch(["-testTheme", "picture", "-letGoMs", "6000"])
         waitLook("picture portrait")
         XCUIDevice.shared.orientation = .landscapeLeft
         waitLook("picture landscape")
@@ -1131,7 +1138,7 @@ final class TypingUITests: XCTestCase {
 
     private func showings(_ name: String, turned: Bool = false) {
         step("29-\(name)-start-restart-keyboard")
-        launch(level: "HIGH", ["-showings", "15"] + (turned ? ["-allowLandscape", "YES"] : []))
+        launch(level: "HIGH", ["-showings", "15"])
         cameBack("29-\(name)")
         type("nihao")
         app.buttons["key-space"].tap()

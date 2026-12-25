@@ -184,6 +184,9 @@ abstract class BaseKeyboard(
     /** Whether the keys take handwriting now. */
     val writes: Boolean get() = keyWriting?.now == true
 
+    /** Whether it has letters, which are written on. */
+    val writtenOn: Boolean get() = keyWriting != null
+
     protected open fun onWritesChanged() {}
 
     /** Told as [writes] changes. */

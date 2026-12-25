@@ -17,6 +17,8 @@ object Const {
     // in the repository, so a release links the manual as it shipped
     val helpUrl = manualUrl(githubRepo, BuildConfig.VERSION_NAME)
     const val releasesUrl = "$githubRepo/releases"
+    // the share folder with the resource packs
+    const val packsShareUrl = "https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#"
     // published by .github/workflows/pages.yml
     val themeMakerUrl = githubRepo.removePrefix("https://github.com/").split('/').let { (owner, repo) ->
         "https://${owner.lowercase()}.github.io/$repo/theme-maker/"

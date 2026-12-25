@@ -510,7 +510,10 @@ export default function wordsTest() {
         setTimeout(done, ms);
       });
       watch.shown(5);
-      await passed(200);
+      for (let i = 0; i < 100 && !answered; i++) {
+        await passed(50);
+      }
+      await passed(50);
       expect(looked).assertEqual(3);
       answered = false;
       watch.hidden();

@@ -159,10 +159,12 @@ final class Restores {
             if waits { KeptAside.shared.over() }
             do { return try left.get() } catch {
                 Shared.log.error("restore: imported words past the limit stay: \(String(describing: error), privacy: .private)")
+                Journal.error("restore: imported words past the limit stay", error)
                 return nil
             }
         } catch {
             Shared.log.error("restore: the learning waits: \(String(describing: error), privacy: .private)")
+            Journal.error("restore: the learning waits", error)
             return 0
         }
     }
@@ -383,5 +385,6 @@ final class Restores {
     // an error's own words may hold a setting's value
     private func log(_ what: String, _ e: Error) {
         Shared.log.error("restore: \(what, privacy: .public): \(String(describing: e), privacy: .private)")
+        Journal.error("restore: a part not done", e)
     }
 }

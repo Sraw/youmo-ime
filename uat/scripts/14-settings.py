@@ -1020,11 +1020,11 @@ case("ST-64", needs="release:要上一版（0.5.2）的包覆盖安装、它导�
 case("ST-195", needs="release:发版时手工跑：装 0.6.0 正式版并导入它的文字包 v1、语音包 v2（dev/old-apks/v0.6.0），覆盖安装这一版的发布包，两个包都还在、语音照常")(lambda d: None)
 
 
-case("ST-226", needs="release:发版时手工跑：0.6.2 正式版里主题 18 键给拼音、uat-qwerty 给英文选着，覆盖安装这一版，看各输入法的 ⋯ → 键盘 和卡片的「用在：」；"
+case("ST-226", needs="release:发版时手工跑：0.6.2 正式版里主题 18 键给拼音、uat-qwerty 给英文选着，覆盖安装这一版，看各输入法的 ⋯ → 切键盘 和卡片的「用在：」；"
      "JVM 见 OfferedLayoutsTest.anUpgradeKeepsEachInputMethodsCurrentOneAlone、AppPrefsTest.theLayoutsOfferedAreEachInputMethodsCurrentOneTillAnyIsStored")(lambda d: None)
 
 
-case("ST-229", needs="release:发版时手工跑：恢复 0.6.2 做的备份和这一版做的备份，看各输入法的 ⋯ → 键盘；"
+case("ST-229", needs="release:发版时手工跑：恢复 0.6.2 做的备份和这一版做的备份，看各输入法的 ⋯ → 切键盘；"
      "JVM 见 AppPrefsTest.theLayoutsOfferedAreEachInputMethodsCurrentOneTillAnyIsStored、LayoutListFragmentTest.aFreshFileUnderAnIdLeftOnIsOnNowhere")(lambda d: None)
 
 
@@ -2958,7 +2958,7 @@ def st360(d):
 
 
 def pinyin_keyboards(d):
-    """the options of 输入法 → 拼音's 键盘, the list ⋯ → 键盘 shows too"""
+    """the options of 输入法 → 拼音's 键盘, the list ⋯ → 切键盘 shows too"""
     gear(d, "拼音")
     d.tap_text("键盘", after=1.0)
     d.wait_text("注音全键盘", timeout=10, where="all")
@@ -5697,6 +5697,9 @@ def st581(d):
     d.settings(pinyin_keyboard="NineKeys", english_keyboard="NineKeys")
     d.settings_page("methods")
     d._scroll_to("settings-t9-letters")
+    # the section's title may have gone over the top
+    d.hdc.sh("uitest uiInput swipe 600 900 600 1400 1500")
+    time.sleep(1)
     # what the section shows, by its place on the screen: a node may be anywhere in the dump
     found, stack = [], [d.hdc.layout()]
     while stack:
@@ -5722,6 +5725,28 @@ def st581(d):
     check(titles == ["连按选字母", "九键英文打法", "按键字母"], f"九键一栏里是 {section}")
     check("长按" in held, f"按键字符和快捷键的九键页，5 的弹窗里没有长按：{held[:120]}")
     return f"可添加 {names}；点了第一个后 {after}"
+
+
+@case("ST-680", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的输入法页")
+def st680(d):
+    def line(im):
+        return (d._node(f"keyboard-of-{im}") or {}).get("text", "")
+    d.app_page("methods")
+    full = line("engine-pinyin")
+    d._scroll_to("method-add")
+    d._tap_node("method-add")
+    d._scroll_to("method-add-engine-wubi")
+    d._tap_node("method-add-engine-wubi")
+    time.sleep(1)
+    wubi = d._node("method-engine-wubi"), line("engine-wubi")
+    d.settings(pinyin_keyboard="NineKeys")
+    d.app_page("methods")
+    nine = line("engine-pinyin")
+    d.shot("full", "输入法页，拼音用九键")
+    check(full.startswith("全键盘，可换") and "九键" in full, f"拼音那一行写的是「{full}」")
+    check(nine.startswith("九键，可换全键盘"), f"换成九键后写的是「{nine}」")
+    check(wubi[0] and not wubi[1], f"五笔那一行写的是「{wubi[1]}」")
+    return f"「{full}」，换了以后「{nine}」"
 
 
 @case("ST-590", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的输入法列表",
@@ -5802,3 +5827,8 @@ def st591(d):
     time.sleep(0.8)
     check(d._node("dev-field-inputPattern") is None, "检查器关了那几行还在")
     return str(facts)
+
+
+case("ST-670", platforms="ios", needs="ios:AppRestUITests 的 testThemeInformation；ThemesTests")(lambda d: None)
+case("ST-671", platforms="ios", needs="ios:AppRestUITests 的 testTheAppTurned")(lambda d: None)
+case("ST-672", platforms="ios", needs="ios:AppRestUITests 的 testDeveloperPage；AboutTests")(lambda d: None)

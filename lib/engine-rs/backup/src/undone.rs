@@ -35,7 +35,7 @@ pub struct Undone {
 
 /// What Android's keyboard alone does: the others' `DONE` and bar lack it.
 pub fn android_alone(key: &str) -> bool {
-    matches!(key, "undo" | "redo" | "key_settings")
+    matches!(key, "undo" | "redo")
 }
 
 fn on_bar(place: Place) -> bool {
@@ -247,5 +247,8 @@ mod tests {
         let (select, undo) = ("@1\ntap\tselect_all", "@1\ntap\tselect_all\nswipe\tundo");
         assert_eq!([on("android", select), on("ohos", select), on("ios", select)], ["android", "ohos", "android"]);
         assert_eq!(on("ohos", undo), "android", "no undo on HarmonyOS");
+        let bar = [("toolbar_buttons", json!("key_settings,|,emoji"))];
+        let told = undone(&settings(&bar), "ohos", Path::new("none"), &does);
+        assert_eq!((told.commands, told.works_on), (vec!["key_settings".to_string()], "ohos"), "按键设置 is there too");
     }
 }

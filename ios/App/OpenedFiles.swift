@@ -89,6 +89,12 @@ final class OpenedModel: ObservableObject {
         look()
     }
 
+    /// [ask] once nothing is there and nothing is read.
+    func later(_ ask: @escaping () -> Void) {
+        next.append(ask)
+        look()
+    }
+
     func show(_ f: File) {
         let kept = File(url: OpenedFiles.kept(f.url))
         next.insert({ self.page = kept }, at: 0)

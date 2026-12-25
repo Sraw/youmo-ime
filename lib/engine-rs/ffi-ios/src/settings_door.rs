@@ -73,30 +73,34 @@ fn here(d: &SettingDef, stored: &HashMap<String, SettingValue>) -> Option<Value>
 /// Each setting of iOS by its key, over what is [stored]; [facts]: those of the table's that hold, past those every iPhone has.
 #[uniffi::export]
 pub fn setting_rows(stored: HashMap<String, SettingValue>, facts: Vec<String>) -> HashMap<String, SettingRow> {
-    let defs = schema();
-    let values: HashMap<&str, Value> =
-        defs.iter().filter_map(|d| Some((d.key, here(d, &stored).or_else(|| d.default.clone())?))).collect();
-    let read = |key: &str| values.get(key).cloned();
-    let fact = |name: &str| facts.iter().any(|f| f == name) || name == "code_row_inside";
-    defs.iter()
-        .filter(|d| d.platforms.contains(&IOS))
-        .filter_map(|d| {
-            let kind = match &d.kind {
-                Kind::Bool => SettingKind::Switch,
-                Kind::Int { min, max, step } => SettingKind::Number { min: *min, max: *max, step: *step },
-                Kind::Choice(names) => SettingKind::Choice { values: names.iter().map(|n| n.to_string()).collect() },
-                Kind::Float { .. } | Kind::Text(_) => SettingKind::Other,
-            };
-            let holds = |c: &Option<youmo_settings::schema::Cond>| c.as_ref().is_none_or(|c| c.holds(&read, &fact));
-            let row = SettingRow {
-                kind,
-                value: read(d.key)?.into(),
-                enabled: holds(&d.enabled_when),
-                shown: holds(&d.shown_when),
-            };
-            Some((d.key.to_string(), row))
-        })
-        .collect()
+    calm(HashMap::new, || {
+        let defs = schema();
+        let values: HashMap<&str, Value> =
+            defs.iter().filter_map(|d| Some((d.key, here(d, &stored).or_else(|| d.default.clone())?))).collect();
+        let read = |key: &str| values.get(key).cloned();
+        let fact = |name: &str| facts.iter().any(|f| f == name) || name == "code_row_inside";
+        defs.iter()
+            .filter(|d| d.platforms.contains(&IOS))
+            .filter_map(|d| {
+                let kind = match &d.kind {
+                    Kind::Bool => SettingKind::Switch,
+                    Kind::Int { min, max, step } => SettingKind::Number { min: *min, max: *max, step: *step },
+                    Kind::Choice(names) => {
+                        SettingKind::Choice { values: names.iter().map(|n| n.to_string()).collect() }
+                    }
+                    Kind::Float { .. } | Kind::Text(_) => SettingKind::Other,
+                };
+                let holds = |c: &Option<youmo_settings::schema::Cond>| c.as_ref().is_none_or(|c| c.holds(&read, &fact));
+                let row = SettingRow {
+                    kind,
+                    value: read(d.key)?.into(),
+                    enabled: holds(&d.enabled_when),
+                    shown: holds(&d.shown_when),
+                };
+                Some((d.key.to_string(), row))
+            })
+            .collect()
+    })
 }
 
 /// What is [stored] for the engine, as [crate::Keyboard::set_options] takes it: those apart from their defaults. Not

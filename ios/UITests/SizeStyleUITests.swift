@@ -65,7 +65,7 @@ extension TypingUITests {
     /// the screen turns.
     func testBarCount() {
         defer { XCUIDevice.shared.orientation = .portrait }
-        launch(["-allowLandscape", "YES"], options: "candidate_bar_count=Four")
+        launch(options: "candidate_bar_count=Four")
         // one the words' scroll clips at its edge is not hittable
         func inView() -> [CGRect] {
             (0..<12).map { app.buttons["cand-\($0)"] }.filter { $0.exists && $0.isHittable }.map(\.frame)
