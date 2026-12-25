@@ -1960,6 +1960,7 @@
     <string name="pack_import_summary">选 .youmopack 文件，可以一次选多个</string>
     <string name="pack_importing">正在导入 %1$s… %2$d%%</string>
     <string name="pack_import_busy">正在导入，请稍候</string>
+    <string name="backup_restoring">正在恢复备份，请稍候</string>
     <string name="pack_import_results">导入</string>
     <string name="pack_imported">%1$s：已导入 v%2$d</string>
     <string name="pack_imported_older">%1$s：已用 v%2$d 替换了更新的 v%3$d</string>
@@ -1980,6 +1981,7 @@
     <string name="pack_unchanged_hint">原来的资源包没有变化。</string>
     <string name="pack_about">资源包和安装包放在同一个下载页，单独下载：文字包必须有，语音包可选。升级应用时资源包会保留；资源包有新版本时，发布说明会写明。</string>
     <string name="pack_text_needed">需要导入文字包才能打字</string>
+    <string name="pack_text_status">文字包：%1$s</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是给更新版应用的：请更新幽默输入法</string>
     <string name="pack_text_damaged">文字包已损坏，请重新导入</string>

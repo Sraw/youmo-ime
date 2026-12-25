@@ -24,6 +24,11 @@ class PageDialogs(private val page: Fragment) : HoldsTyped {
     private class Shown(val dialog: AlertDialog) {
         private val filled = dialog.window?.decorView?.let(::fields).orEmpty().associateWith { it.text.toString() }
 
+        // as the dialog has them
+        var texts: List<String>
+            get() = filled.keys.map { it.text.toString() }
+            set(value) = filled.keys.zip(value).forEach { (field, text) -> field.setText(text) }
+
         val typed get() = filled.any { (field, was) -> field.text.toString() != was }
 
         private fun fields(view: View): List<EditText> = when (view) {
@@ -47,9 +52,21 @@ class PageDialogs(private val page: Fragment) : HoldsTyped {
         return dialog
     }
 
+    /** What is typed in the dialog shown, for the page made again; null with nothing typed, or more than a saved state has room for. */
+    fun kept(): ArrayList<String>? = shown.lastOrNull { it.dialog.isShowing && it.typed }?.texts?.takeIf { texts -> texts.sumOf { it.length } <= MOST_KEPT }?.let(::ArrayList)
+
+    /** [kept], in the same dialog just shown again: the user's typing still. */
+    fun type(kept: List<String>) {
+        shown.lastOrNull()?.texts = kept
+    }
+
     /** In `onDestroyView`. */
     fun dismiss() {
         shown.toList().forEach { it.dialog.dismiss() }
         shown.clear()
+    }
+
+    private companion object {
+        const val MOST_KEPT = 100_000
     }
 }

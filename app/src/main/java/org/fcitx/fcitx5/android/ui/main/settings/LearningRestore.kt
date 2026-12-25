@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustOpenedFile
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.input.learning.failedMessage
 import org.fcitx.fcitx5.android.pack.OpenedFile
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.formatDateTime
@@ -35,6 +36,7 @@ import timber.log.Timber
  */
 internal class LearningRestore(
     private val fragment: Fragment,
+    private val dialogs: PageDialogs,
     private val fcitx: () -> HostConnection,
     private val ran: () -> Unit = {},
 ) {
@@ -59,7 +61,17 @@ internal class LearningRestore(
         confirm(R.string.learning_restore, message, restore)
     }
 
-    fun confirm(title: Int, message: String, ok: () -> Unit) = confirmDialog(ctx, title, message, ok)
+    fun confirm(title: Int, message: Int, ok: () -> Unit) = confirm(title, ctx.getString(message), ok)
+
+    fun confirm(title: Int, message: String, ok: () -> Unit) {
+        val dialog = AlertDialog.Builder(ctx)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> ok() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        dialogs.own(dialog)
+    }
 
     /** The engine's reason is logged only (an exception's text); an unreadable file is told apart in [from]. */
     private suspend fun failed(ctx: Context, op: BackupOp, result: BackupResult?) {
@@ -140,15 +152,5 @@ internal class LearningRestore(
 
         // far more than years of typing make
         private const val MAX_BACKUP = 64 shl 20
-
-        /** The one every learning and input method page asks. */
-        fun confirmDialog(ctx: Context, title: Int, message: CharSequence, ok: () -> Unit) {
-            AlertDialog.Builder(ctx)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok) { _, _ -> ok() }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
     }
 }

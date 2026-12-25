@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.until
 import org.junit.Assert.assertEquals
@@ -43,7 +44,7 @@ class LearningRestoreTest {
         activity.supportFragmentManager.beginTransaction().add(fragment, null).commitNow()
         val fcitx = FakeHostConnection(MainScope())
         var ran = 0
-        val restore = LearningRestore(fragment, { fcitx }) { ran++ }
+        val restore = LearningRestore(fragment, PageDialogs(fragment), { fcitx }) { ran++ }
         for (pending in listOf(true, false)) {
             ShadowToast.reset()
             fcitx.api.learned = { BackupResult(pending = pending) }
@@ -67,7 +68,7 @@ class LearningRestoreTest {
         val uri = Uri.parse("content://files/youmo.zip")
         shadowOf(RuntimeEnvironment.getApplication().contentResolver).registerInputStreamSupplier(uri) { zip.inputStream() }
         val fcitx = FakeHostConnection(MainScope())
-        LearningRestore(fragment, { fcitx }).from(uri)
+        LearningRestore(fragment, PageDialogs(fragment), { fcitx }).from(uri)
         var opened: Intent? = null
         until("the settings", step = ShadowLooper::idleMainLooper) { shadowOf(activity).nextStartedActivity?.also { opened = it } != null }
         assertEquals(Intent.ACTION_VIEW to uri, opened!!.action to opened!!.data)

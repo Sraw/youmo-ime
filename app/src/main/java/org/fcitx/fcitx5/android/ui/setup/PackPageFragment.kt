@@ -50,7 +50,8 @@ class PackPageFragment : Fragment() {
         super.onCreate(savedInstanceState)
         picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isEmpty()) return@registerForActivityResult
-            if (!PackImports.start(requireContext(), uris)) requireContext().toast(R.string.pack_import_busy)
+            PackImports.busy()?.let { return@registerForActivityResult requireContext().toast(it) }
+            PackImports.start(requireContext(), uris)
         }
     }
 
@@ -68,7 +69,7 @@ class PackPageFragment : Fragment() {
             setText(R.string.guide_pack_pick)
             minHeight = ctx.dp(48)
             setOnClickListener {
-                if (PackImports.running.value != null) ctx.toast(R.string.pack_import_busy) else picker.launch(arrayOf("*/*"))
+                PackImports.busy()?.let(ctx::toast) ?: picker.launch(arrayOf("*/*"))
             }
         }
         progress = ctx.guideText()

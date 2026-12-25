@@ -355,7 +355,7 @@ class MainActivity : AppCompatActivity() {
                     navController.popBackStack(SettingsRoute.Index, false)
                     if (pack) {
                         // the packs page shows its progress and results
-                        if (!PackImports.start(this, listOf(uri))) toast(R.string.pack_import_busy)
+                        PackImports.busy()?.let { toast(it) } ?: PackImports.start(this, listOf(uri))
                         navController.navigateWithAnim(SettingsRoute.Packs)
                     } else {
                         navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))

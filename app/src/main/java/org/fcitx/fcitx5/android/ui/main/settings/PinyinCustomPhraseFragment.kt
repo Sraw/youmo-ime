@@ -20,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -88,11 +89,23 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
 
     override val typed get() = dialogs.typed
 
+    // the one the dialog edits; null while one is added
+    private var editing: PinyinCustomPhrase? = null
+
+    // what was typed as the page went, asked again with the page made again
+    private var askAgain: Bundle? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBundle(ASKED, dialogs.kept()?.let { bundleOf(OF to editing?.serialize(), TYPED to it) } ?: askAgain)
+    }
+
     private lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var exportLauncher: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        askAgain = savedInstanceState?.getBundle(ASKED)
         importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { it?.let(::importPhrases) }
         exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { it?.let(::exportPhrases) }
     }
@@ -146,6 +159,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                 entry: PinyinCustomPhrase?,
                 block: (PinyinCustomPhrase) -> Unit
             ) {
+                editing = entry
                 val (keyLayout, keyField) = materialTextInput {
                     hint = keyLabel
                 }
@@ -262,6 +276,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
             // import and export too: one before the read would export nothing, or be lost
             requireActivity().invalidateMenu()
             viewModel.toolbarButton.value = if (ui.entries.isNotEmpty()) ButtonMode.EDIT else ButtonMode.NONE
+            askAgain?.let(::askAgain)
         }
         viewModel.toolbarButton.value = ButtonMode.NONE
         addEditDeleteMenu(viewModel.toolbarButton, ui)
@@ -270,6 +285,17 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
             R.string.export_file to { exportLauncher.launch("youmo-phrases.txt") },
             enabled = { readable },
         )
+    }
+
+    private fun askAgain(kept: Bundle) {
+        val entry = kept.getString(OF)?.let { of -> ui.entries.firstOrNull { it.serialize() == of } }
+        if (entry == null) {
+            ui.showEditDialog(getString(R.string.add)) { ui.addItem(item = it) }
+        } else {
+            ui.showEditDialog(getString(R.string.edit), entry) { if (it != entry) ui.updateItem(ui.indexItem(entry), it) }
+        }
+        dialogs.type(kept.getStringArrayList(TYPED).orEmpty())
+        askAgain = null
     }
 
     @VisibleForTesting
@@ -415,6 +441,9 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
     }
 
     companion object : SearchablePage {
+        private const val ASKED = "asked"
+        private const val OF = "of"
+        private const val TYPED = "typed"
         // ⋮'s items: no View to point at, said where they are
         override fun searchEntries(context: Context) = listOf(
             PageEntry(context.getString(R.string.import_file), "view:phrases/import", where = R.string.search_where_menu),

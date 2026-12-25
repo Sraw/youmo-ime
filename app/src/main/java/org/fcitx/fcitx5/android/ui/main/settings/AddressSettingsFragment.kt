@@ -12,6 +12,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
@@ -190,6 +191,14 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String>, Holds
 
     override val typed get() = dialogs.typed
 
+    // the one the dialog edits; null while one is added
+    private var editing: String? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBundle(ASKED, dialogs.kept()?.let { bundleOf(OF to editing, TYPED to it) })
+    }
+
     private val viewModel: MainViewModel by activityViewModels()
 
     private val args by lazyRoute<SettingsRoute.AddressSuffixes>()
@@ -231,6 +240,11 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String>, Holds
         return ui.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        savedInstanceState?.getBundle(ASKED)?.let(::askAgain)
+    }
+
     override fun onStart() {
         super.onStart()
         viewModel.setToolbarTitle(getString(if (isEmail) R.string.email_suffixes else R.string.url_suffixes))
@@ -244,6 +258,7 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String>, Holds
 
     private fun editSuffix(title: String, entry: String?, read: (String) -> String?, block: (String) -> Unit) {
         val ctx = requireContext()
+        editing = entry
         val field = ctx.editText {
             hint = getString(if (isEmail) R.string.email_suffix_hint else R.string.url_suffix_hint)
             if (entry != null) setText(ui.showEntry(entry))
@@ -266,6 +281,16 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String>, Holds
                 suffix != null
             }
         field.requestFocus()
+    }
+
+    private fun askAgain(kept: Bundle) {
+        val entry = kept.getString(OF)?.let { of -> ui.entries.firstOrNull { it == of } }
+        if (entry == null) {
+            ui.showEditDialog(getString(R.string.add)) { ui.addItem(item = it) }
+        } else {
+            ui.showEditDialog(getString(R.string.edit), entry) { if (it != entry) ui.updateItem(ui.indexItem(entry), it) }
+        }
+        dialogs.type(kept.getStringArrayList(TYPED).orEmpty())
     }
 
     private fun confirmReset() {
@@ -295,5 +320,8 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String>, Holds
     companion object {
         const val EMAIL = "email"
         const val URL = "url"
+        private const val ASKED = "asked"
+        private const val OF = "of"
+        private const val TYPED = "typed"
     }
 }

@@ -106,7 +106,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
     private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     // reread after a restore so the imports merged in are listed
-    private val restore by lazy { LearningRestore(this, { viewModel.fcitx }) { rebuild() } }
+    private val restore by lazy { LearningRestore(this, dialogs, { viewModel.fcitx }) { rebuild() } }
 
     private lateinit var launcher: ActivityResultLauncher<String>
 

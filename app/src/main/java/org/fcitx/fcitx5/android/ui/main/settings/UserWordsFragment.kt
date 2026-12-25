@@ -59,7 +59,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
 
     private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
-    private val restore by lazy { LearningRestore(this, { viewModel.fcitx }) }
+    private val restore by lazy { LearningRestore(this, dialogs, { viewModel.fcitx }) }
 
     private val lists = mutableMapOf<UserWord.Kind, Preference>()
 
@@ -163,7 +163,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             navigateWithAnim(SettingsRoute.LearningBackups)
         }
         files.addPreference(R.string.export_words, R.string.export_words_summary, key = EXPORT_KEY) {
-            LearningBackupsFragment.askSaveCopy(ctx, R.string.export_words, "youmo-words", exportLauncher::launch)
+            LearningBackupsFragment.askSaveCopy(restore, R.string.export_words, "youmo-words", exportLauncher::launch)
         }
     }
 
