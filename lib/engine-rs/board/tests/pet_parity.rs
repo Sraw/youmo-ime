@@ -10,7 +10,7 @@ use keys::{or_null, said, same};
 use youmo_board::notice_place::Frame;
 use youmo_board::pet_place::{self, Dock, Place, Room, Spot, Theme};
 use youmo_board::pet_stores::{self, Gesture, PetActions, PetSpots, Where as Screen};
-use youmo_board::pet_touch::{self, Edge, PetTouchGate, PetTouchOwner, Where, drawn, hit_shape};
+use youmo_board::pet_touch::{self, Act, Edge, PetTouchGate, PetTouchOwner, Where, drawn, hit_shape};
 use youmo_board::shortcut::KeyCommand;
 
 fn num<T: std::str::FromStr>(s: &str) -> T {
@@ -100,6 +100,48 @@ const WHERE: [Where; 3] = [Where::Above, Where::Unplaced, Where::OverKeys];
 
 fn new_gate() -> PetTouchGate {
     PetTouchGate::new(7.0, 400, 300)
+}
+
+// a double tap set: down, moves and the lift or the long press asked in the order the platforms ask, the wait's timer too
+#[test]
+fn a_tap_whose_second_was_none_runs_before_what_that_does() {
+    use Act::{Double, Drop, None, Swipe, Tap};
+    // the second finger down at 100, the tap lifted at 0; when it moves away, is held, lifts; what each asked runs
+    let run = |moves: Option<i64>, held: Option<bool>, up: i64| {
+        let mut g = new_gate();
+        g.down(-50, (0.0, 0.0), Option::None, false);
+        assert_eq!(g.up(0, (0.0, 0.0), true), Act::Wait);
+        assert!(g.down(100, (0.0, 0.0), Option::None, false));
+        let (mut ran, mut at) = (Vec::new(), (0.0, 0.0));
+        for now in 101..=up {
+            if moves == Some(now) {
+                at = (50.0, 0.0);
+                g.moved(at);
+                ran.push(g.timeout(now));
+            }
+            if now == 300 {
+                ran.push(g.timeout(now));
+            }
+            if let Some(lifts) = held.filter(|_| now == 500) {
+                g.held(now, lifts);
+                ran.push(g.timeout(now));
+            }
+        }
+        if !g.lifted() {
+            g.moved(at);
+            ran.push(g.timeout(up));
+        }
+        ran.push(g.up(up, at, true));
+        ran.retain(|&a| a != None);
+        ran
+    };
+    assert_eq!(run(Option::None, Option::None, 200), [Double]);
+    assert_eq!(run(Option::None, Option::None, 380), [Double], "its lift after the wait");
+    assert_eq!(run(Some(350), Option::None, 380), [Tap, Swipe]);
+    assert_eq!(run(Some(380), Option::None, 380), [Tap, Swipe]);
+    assert_eq!(run(Some(150), Option::None, 380), [Tap, Swipe], "the wait's own end");
+    assert_eq!(run(Option::None, Some(true), 600), [Tap, Drop]);
+    assert_eq!(run(Option::None, Some(false), 600), [Tap], "a corner's, not to be lifted");
 }
 
 #[test]

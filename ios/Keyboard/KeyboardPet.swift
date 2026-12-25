@@ -309,19 +309,20 @@ final class PetView: UIView {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let pet, let t = touches.first else { return }
         let at = t.location(in: self)
-        tapTimer?.invalidate()
         guard pet.down(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs, keysDown: keysDown) else { return }
         let ms = Double(longPressMs) / 1000
         heldTimer = KeyClock.after(ms) { [weak self] in
-            guard let self, let pet = self.pet, pet.held(nowMs: Self.nowMs) else { return }
-            self.lift()
+            guard let self, let pet = self.pet else { return }
+            let lifts = pet.held(nowMs: Self.nowMs)
+            self.waited()
+            if lifts { self.lift() }
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let pet, let t = touches.first else { return }
         let at = t.location(in: self)
-        guard let m = pet.moved(x: Float(at.x * scale), y: Float(at.y * scale)) else { return }
+        guard let m = pet.moved(x: Float(at.x * scale), y: Float(at.y * scale)) else { return waited() }
         if m.snapped { tick.selectionChanged() }
         quietly { box.position = CGPoint(x: CGFloat(m.left) / scale, y: CGFloat(m.top) / scale - liftPt) }
     }
@@ -330,6 +331,10 @@ final class PetView: UIView {
         heldTimer?.invalidate()
         guard let pet, let t = touches.first else { return }
         let at = t.location(in: self)
+        if !lifted {
+            _ = pet.moved(x: Float(at.x * scale), y: Float(at.y * scale))
+            waited()
+        }
         ended(pet.up(x: Float(at.x * scale), y: Float(at.y * scale), nowMs: Self.nowMs))
     }
 
@@ -337,6 +342,13 @@ final class PetView: UIView {
         heldTimer?.invalidate()
         pet?.cancel(nowMs: Self.nowMs)
         if lifted { land() }
+    }
+
+    /// A tap whose wait is over, once the touch after it is no second one: before what that touch does.
+    private func waited() {
+        guard let up = pet?.timeout(nowMs: Self.nowMs) else { return }
+        if up.played { draw() }
+        if let c = up.command { command(c) }
     }
 
     private func ended(_ up: PetUp) {
@@ -351,10 +363,8 @@ final class PetView: UIView {
         }
         if up.wait {
             let ms = 0.3
-            tapTimer = KeyClock.after(ms) { [weak self] in
-                guard let self, let pet = self.pet else { return }
-                self.ended(pet.timeout(nowMs: Self.nowMs))
-            }
+            tapTimer?.invalidate()
+            tapTimer = KeyClock.after(ms) { [weak self] in self?.waited() }
         }
         if up.played { draw() }
         if let c = up.command { command(c) }

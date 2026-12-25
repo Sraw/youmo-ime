@@ -94,7 +94,8 @@ impl PetTouchGate {
         }
         if lifts {
             self.touch = Touch::Lifted;
-            self.tap_at = None;
+            // one whose wait is over is still to run ([Self::timeout])
+            self.tap_at = self.tap_at.filter(|tap| now_ms - tap >= self.double_ms);
         } else {
             self.touch = Touch::Ignored;
         }
@@ -122,14 +123,18 @@ impl PetTouchGate {
         }
     }
 
-    /// At the double tap's time after a [Act::Wait]: the tap it was, where no second came.
+    /// At the double tap's time after a [Act::Wait]: the tap it was, where no second came. One still down then may yet be
+    /// the second, so this is asked again as it moves, at the long press's time and before its lift ([Self::moved] told of
+    /// its place first): once it is none, the tap runs before what it does.
     pub fn timeout(&mut self, now_ms: i64) -> Act {
         if self.tap_at.is_none_or(|tap| now_ms - tap < self.double_ms) {
             return Act::None;
         }
+        if self.second && self.touch == Touch::Down {
+            return Act::None;
+        }
         self.tap_at = None;
-        // the second still down: its lift says; as a swipe or a hold it is that alone
-        if self.second && self.touch == Touch::Down { Act::None } else { Act::Tap }
+        Act::Tap
     }
 
     /// Cancelled (the view hidden): nothing pending.

@@ -287,7 +287,7 @@ true	false
 true	false
 TAP	false
 true	false
-NONE	false
+TAP	false
 false	false
 NONE	false
 false	false
@@ -1562,7 +1562,7 @@ true	false
 NONE	false
 false	false
 true	false
-NONE	false
+TAP	false
 true	false
 	false
 true	false
@@ -3423,7 +3423,7 @@ NONE	false
 false	false
 true	true
 true	false
-NONE	false
+TAP	false
 true	false
 false	false
 false	false
@@ -7238,7 +7238,7 @@ true	false
 false	false
 true	true
 DROP	false
-NONE	false
+TAP	false
 NONE	false
 true	false
 TAP	false
@@ -7852,7 +7852,7 @@ false	false
 false	false
 true	false
 	false
-NONE	false
+TAP	false
 false	false
 TAP	false
 NONE	false

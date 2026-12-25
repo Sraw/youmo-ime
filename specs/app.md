@@ -302,7 +302,7 @@ drop is saved. At a corner or the bar's end (a bar-end pet's, or one above sent 
 drawn cells, its view's `onTouchEvent` declining a down where the pet has no action set, while the keys take handwriting
 (`KeyboardWindow.writes`), off its cells or brushed by typing, so the key or bar under it gets it; a long press there is
 nothing (`PetTouchGate.held(lifts = false)`), and its `drag` state is dropped as it is made. A tap waiting out the double
-tap goes on waiting while a second finger that came down in time is still down (its lift says it was a double tap); it is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
+tap goes on waiting while a second finger that came down in time is still down (its lift says it was a double tap; one that moves or is held is none, and the tap runs before what it does: `PetTouchGate.timeout` asked again then); it is dropped as another window attaches or the view detaches, and runs at once as a key or a finger the pet did not take goes down (`PetTouch.tapNow`): no second tap can follow, and its command comes before theirs. `PetAccessibility` gives the screen reader the set gestures
 as custom actions wherever it takes touches, the moves only standing above, set again as `petActions`, its place (above,
 sunk, the bar's end), its fade, the keyboard shown or the keys' writing (`KeyboardWindow.writesChanged`) change; the node is
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
