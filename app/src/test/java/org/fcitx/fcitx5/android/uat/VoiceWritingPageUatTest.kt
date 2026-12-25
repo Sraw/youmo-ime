@@ -152,6 +152,14 @@ class VoiceWritingPageUatTest {
             idle()
             until("imported") { rows().size == 3 && rows()[0] == "微信 → Weixin" }
 
+            assertTrue(shown().toString(), s(R.string.voice_writing_import_done, 1, 1) in shown())
+            views().first { it.isShown && it is TextView && it.text.toString() == s(R.string.undo) }.performClick()
+            until("undone") { rows() == listOf("微信 → WeChat", "公斤 → kg\n${s(R.string.voice_writing_after_number_shown)}") }
+            shadowOf(activity.contentResolver).registerInputStream(from, ByteArrayInputStream("微信\tWeixin\n克\tg\t数字后\n坏\n".toByteArray()))
+            page.importRules(from)
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            until("imported again") { rows().size == 3 }
+
             val whole = "# youmo-voice-writing 1\n微信\tWeixin\n公斤\tkg\t数字后\n克\tg\t数字后\n微 信\tx\n"
             val to = Uri.parse("content://writing.test/export.txt")
             val exported = ByteArrayOutputStream()

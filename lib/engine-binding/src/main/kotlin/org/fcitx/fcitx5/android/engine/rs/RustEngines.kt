@@ -629,8 +629,6 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun addEnglishWord(text: String): Boolean = door { rust.addEnglishWord(time(), text) }
 
-    override fun forgetEnglishWords(texts: Collection<String>) = door { rust.forgetEnglishWords(time(), texts.toList()) }
-
     override fun restoreEnglishCorrection(texts: Collection<String>) = door { rust.restoreEnglishCorrection(time(), texts.toList()) }
 
     // read whole, as WordImport reads them: in several calls each would be a batch of its own

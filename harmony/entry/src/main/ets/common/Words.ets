@@ -20,6 +20,8 @@ export const WORDS = 'words';
 export const ADDED = 'added';
 export const LEARNED = 'learned';
 export const BLOCKED = 'blocked';
+// the kind of an undo of 英文词库's
+export const ENGLISH = 'english';
 // Android's my_words_added, my_words_learned, my_words_blocked
 export const WORD_KINDS: string[][] = [[ADDED, '手动添加的词'], [LEARNED, '自动学到的词'], [BLOCKED, '屏蔽的词']];
 
@@ -72,7 +74,7 @@ export interface ImportBatch {
 }
 
 // one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'edit' the row of kind to
-// text and pinyin, 'remove' rows of kind, 'undo' the removal with the id [of],
+// text and pinyin, 'remove' rows of kind, 'undo' the removal ('remove' or 'forget_english') with the id [of],
 // 'unlist' items of the list kind, 'drop_import' a batch; 英文词库's 'add_english' or 'restore_english' the text,
 // 'forget_english' the english rows
 export interface WordOp {
@@ -313,14 +315,36 @@ export function opsToDo(ops: WordOp[], done: number): WordOp[] {
   return ops.filter((o: WordOp) => o.id > done).sort((a: WordOp, b: WordOp) => a.id - b.id);
 }
 
+const REMOVALS: string[] = ['remove', 'forget_english'];
+
 // the removals of [todo] taken back before they were done, with what takes them back: none is done
 export function cancelled(todo: WordOp[]): Set<number> {
   const out = new Set<number>();
   for (const undo of todo) {
     const of = undo.op === 'undo' ? undo.of : undefined;
-    if (of !== undefined && todo.some((o: WordOp) => o.op === 'remove' && o.id === of)) {
+    if (of !== undefined && todo.some((o: WordOp) => REMOVALS.includes(o.op) && o.id === of)) {
       out.add(of);
       out.add(undo.id);
+    }
+  }
+  return out;
+}
+
+// 英文词库 as the keyboard last listed it with the removals asked since as if done, and those taken back there again; an
+// added word is for the keyboard to list, which alone knows whether English types it
+export function englishWaiting(rows: EnglishRow[], ops: WordOp[], done: number): EnglishRow[] {
+  const todo = opsToDo(ops, done);
+  const off = cancelled(todo);
+  let out = rows;
+  for (const o of todo) {
+    const asked = o.english ?? [];
+    if (off.has(o.id) || asked.length === 0) {
+      continue;
+    }
+    const texts = new Set(asked.map((w: EnglishRow) => w.text));
+    out = out.filter((w: EnglishRow) => !texts.has(w.text));
+    if (o.op === 'undo') {
+      out = asked.concat(out);
     }
   }
   return out;
@@ -344,7 +368,7 @@ export interface WordDoors {
   dropImport(batch: ImportBatch): number;
   englishWords(): EnglishRow[];
   addEnglishWord(text: string): boolean;
-  forgetEnglishWords(texts: string[]): void;
+  forgetEnglishWords(texts: string[]): WordsGone;
   restoreEnglishCorrection(texts: string[]): void;
 }
 
@@ -405,13 +429,16 @@ export function anyUnsaved(results: string): boolean {
   return Object.values(JSON.parse(results) as Record<string, string>).includes(UNSAVED);
 }
 
+function removed(op: WordOp, gone: WordsGone, taken: Taken): string {
+  const undo = gone.undo ?? '';
+  taken.last = undo.length === 0 ? undefined : { id: op.id, undo: undo };
+  return `removed:${gone.count}`;
+}
+
 function opTried(doors: WordDoors, op: WordOp, taken: Taken): string {
   try {
     if (op.op === 'remove') {
-      const gone = doors.removeWords(op.kind, op.rows);
-      const undo = gone.undo ?? '';
-      taken.last = undo.length === 0 ? undefined : { id: op.id, undo: undo };
-      return `removed:${gone.count}`;
+      return removed(op, doors.removeWords(op.kind, op.rows), taken);
     }
     if (op.op === 'undo') {
       const undone = taken.last !== undefined && taken.last.id === op.of ? doors.undoRemoval(taken.last.undo) : 'gone';
@@ -432,9 +459,7 @@ function opTried(doors: WordDoors, op: WordOp, taken: Taken): string {
       return doors.addEnglishWord(op.text) ? 'put:' : 'not_english';
     }
     if (op.op === 'forget_english') {
-      const texts = (op.english ?? []).map((w: EnglishRow) => w.text);
-      doors.forgetEnglishWords(texts);
-      return `removed:${texts.length}`;
+      return removed(op, doors.forgetEnglishWords((op.english ?? []).map((w: EnglishRow) => w.text)), taken);
     }
     if (op.op === 'restore_english') {
       doors.restoreEnglishCorrection([op.text]);

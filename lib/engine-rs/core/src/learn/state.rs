@@ -1066,6 +1066,26 @@ impl LearnState {
         }
     }
 
+    /// [remember](Self::remember) for English [words].
+    pub fn remember_english(&mut self, words: &HashSet<Text>, rows: &[LearnRecord]) {
+        use LearnRecord::*;
+        for r in rows {
+            let gone = match r {
+                EnWordRow { word, .. } => words.contains(word),
+                EnPairRow { prev, word, .. } => {
+                    // a pair with a word forgotten since would bring that one back
+                    (words.contains(word) || words.contains(prev) && self.en_words.contains_key(word))
+                        && !self.en_pairs.contains_key(&(prev.clone(), word.clone()))
+                }
+                PinRow { code, text, .. } => words.contains(text) && !self.pins.contains_key(code),
+                _ => false,
+            };
+            if gone {
+                self.row(r);
+            }
+        }
+    }
+
     fn absorb(&mut self, minute: i32, added: &[LearnRecord], removed: &[LearnRecord]) {
         use LearnRecord::*;
         self.changes.recount = true;

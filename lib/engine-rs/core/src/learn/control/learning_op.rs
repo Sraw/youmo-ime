@@ -102,6 +102,8 @@ pub enum LearningOp {
     ListItems(Listed),
     /// 一起删掉 on the lexicon page: added words deleted, learned ones forgotten, blocked ones shown again; undoable.
     RemoveWords(Vec<UserWord>),
+    /// English words forgotten: uses, pairs, whether added or never corrected; undoable.
+    ForgetEnglish(Vec<Text>),
     /// 编辑 of a listed word: [LearningResult::Unavailable] where [text] [pinyin] does not read, [LearningResult::Failed]
     /// where the disk refused it; either way the word is as it was.
     EditWord {

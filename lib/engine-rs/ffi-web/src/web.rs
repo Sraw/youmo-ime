@@ -18,9 +18,9 @@ use youmo_scene::engine::popups::{self, MenuCell};
 use youmo_scene::engine::scene_builder::{SceneBuilder, scroll_category, scroll_list};
 use youmo_scene::engine::window_looks::WindowLooks;
 use youmo_scene::json::env_json;
-use youmo_scene::keys::default_marks;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists;
+use youmo_scene::keys::{default_marks, nine_one};
 use youmo_scene::kt::{OMap, oget, oput};
 use youmo_scene::layout::check::{self, Finding, Sources};
 use youmo_scene::layout::key_data::{self, Ignored, Mode};
@@ -720,7 +720,11 @@ fn marks(l: &LayoutRead, punctuation: &OMap<String, String>) -> String {
         default_marks::nodes(&l.layout, &l.fragments)
     };
     let variant = default_marks::variant_of(&l.layout, Some(&l.shape_of));
-    default_marks::json(&default_marks::shortcuts(&variant, punctuation, true, &nodes))
+    let json = default_marks::json(&default_marks::shortcuts(&variant, punctuation, true, &nodes));
+    if !nodes.iter().any(|(name, _)| name == nine_one::NAME) {
+        return json;
+    }
+    nine_one::in_preview(json, punctuation)
 }
 
 fn check_layout(text: &str, app: &str, theme: Option<&Rc<Theme>>) -> String {

@@ -145,7 +145,6 @@ class EngineUnavailable(val cause: Throwable) : EngineDoors {
 
     override fun addEnglishWord(text: String): Boolean = none()
 
-    override fun forgetEnglishWords(texts: Collection<String>) = none()
 
     override fun restoreEnglishCorrection(texts: Collection<String>) = none()
 

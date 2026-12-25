@@ -39,6 +39,7 @@ import org.fcitx.fcitx5.android.input.keyboard.swipeRightAt
 import org.fcitx.fcitx5.android.input.keyboard.swipeSpots
 import org.fcitx.fcitx5.android.input.keyboard.swipeWays
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
+import org.fcitx.fcitx5.android.input.keys.BesideOne
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
@@ -129,7 +130,11 @@ object KeyCaps {
     }
 
     private fun keysState(ctx: Context) =
-        KeysState(ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), commandTexts = KeyShortcutLooks.markTexts(ctx))
+        KeysState(ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), commandTexts = KeyShortcutLooks.markTexts(ctx), besideOne = BesideOne(AppPrefs.getInstance().internal.scrollLists.getValue()))
+
+    /** What the nine keys' 1 shows with nothing typed ([MarkSettings.nineOne][org.fcitx.fcitx5.android.scene.engine.MarkSettings.nineOne]). */
+    fun nineOne(ctx: Context, punctuation: Map<String, String>): List<String> =
+        resolver(ctx, KeyNames.NINE)?.marks(keysState(ctx).copy(punctuation = punctuation))?.nineOne.orEmpty()
 
     /** With the user's 按键字母 and 18 键's L with its `:` (the item every other keyboard skips). */
     fun resolver(ctx: Context, layout: String): RustKeyResolver? = SceneLayouts.board(ctx, layout)?.let {

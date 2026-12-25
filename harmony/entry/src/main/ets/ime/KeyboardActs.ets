@@ -130,6 +130,8 @@ export class KeyboardActs {
   shift: string = 'none';
   // the keys' marks as typed now (BaseKeyboard.keysPunctuation): what labels, bubbles and long presses show
   punctuation: Record<string, string> = {};
+  // the nine keys' 1 as last drawn
+  private nineOne: string[] = [];
   private readonly autoCaps: ShiftRules = new ShiftRules();
   // the sizes told stay known to it: a later build measures only new texts
   measurer: SceneMeasurer = new SceneMeasurer();
@@ -459,11 +461,13 @@ export class KeyboardActs {
     const labelled = table !== undefined && Object.keys(table.labels).length > 0;
     const roots = labelled && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
     const keys = this.resolvings.of(layout, settings, semicolon);
-    keys?.setState(keysState(settings, caps, punctuation, labelled, roots));
+    keys?.setState(keysState(settings, caps, punctuation, labelled, roots,
+      this.english() || this.shownBoard() === 'EnglishNine', this.shown.field));
     this.builtMinute = keys?.fillsIn() ? minuteNow() : 0;
     this.lists = new Map();
     keys?.lists().forEach((l: KeyList) => this.lists.set(l.name, l));
     const corners = keys === null ? undefined : JSON.parse(keys.marks()) as Marks;
+    this.nineOne = corners?.nineOne ?? [];
     const envOf = new Env(this.pxWidth, this.pxHeight, this.density, this.shown.dark, this.shift,
       nameOf(this.shown.im), this.board === 'Number' ? Typing.numbers.locked() : this.locked, corners);
     envOf.texts.shows(punctuation);
@@ -1304,8 +1308,11 @@ export class KeyboardActs {
 
   // what Android's TextKeyboard and KeyboardWindow do with a key's send, for what this board has
   act(key: KeyNode, send: string): void {
+    if (send !== '1') {
+      Typing.endMarks();
+    }
     if (this.board === 'Text' && this.typeSent(this.letterKeys.press(this.shown.letters, key, send, this.downX, this.downY, this.downAt.get(key.id) ?? nowMs(),
-      this.shift !== 'none', this.punctuation), key)) {
+      this.shift !== 'none', this.punctuation, this.nineOne), key, send === '1')) {
       return;
     }
     if (send === 'caps' || send === 'caps:lock') {
@@ -1441,15 +1448,18 @@ export class KeyboardActs {
   // LetterKeys.chars of the scene drawn
   typingChars: string[] | undefined = undefined;
 
-  // a letter keyboard's press; false for none
-  typeSent(sent: BoardSent | null, key?: KeyNode): boolean {
+  // a letter keyboard's press; false for none. [one]: the nine keys' 1
+  typeSent(sent: BoardSent | null, key?: KeyNode, one: boolean = false): boolean {
     if (sent === null) {
       return false;
     }
     if (sent.key.length > 0) {
       Typing.key(sent.key, sent.plain, key === undefined ? undefined : this.tapOf(key));
     } else {
-      Typing.text(sent.text, sent.replacing);
+      const wrote = Typing.text(sent.text, sent.replacing);
+      if (one && wrote !== 'none') {
+        Typing.offerMarks(sent.text, this.punctuation);
+      }
     }
     this.letterKeys.typed();
     if (sent.started && this.shift === 'once') {

@@ -83,6 +83,8 @@ export interface BoardNow {
   time: number;
   composing: boolean;
   marks: Record<string, string>;
+  /** The env's marks' nineOne. */
+  nineOne: string[];
   upper: boolean;
   spells: boolean;
 }
@@ -583,7 +585,8 @@ export class Editing {
   answer(commit: string, deleteBefore: number, word: string, key: string, typed: string, pairing: boolean,
     before: string | null, cursor: number | null, after: string | null): FieldEdit[];
   /** text in place of replacing, where that is what is before the cursor. */
-  replace(text: string, replacing: string, before: string | null, cursor: number | null): FieldEdit[];
+  replace(text: string, replacing: string, pairing: boolean, before: string | null, cursor: number | null,
+    after: string | null): FieldEdit[];
   /** The selection, or the character before the cursor, an empty pair's closer with it. */
   erase(pairing: boolean, before: string | null, cursor: number | null, after: string | null): FieldEdit[];
   /** A pair is put in, the cursor still after it: the field is read for step as it tells its cursor, and before Return. */
@@ -873,7 +876,8 @@ export class Engine {
   englishWords(): EnglishWord[];
   /** False for what English cannot type. */
   addEnglishWord(text: string): boolean;
-  forgetEnglishWords(texts: string[]): void;
+  /** undoRemoval takes its undo. */
+  forgetEnglishWords(texts: string[]): WordsRemoved;
   /** 恢复自动改. */
   restoreEnglishCorrection(texts: string[]): void;
   /** 退回恢复前: 'restored' or 'unsaved'. */
@@ -988,6 +992,9 @@ export function checkCommonWord(text: string, pinyin: string, replacements: stri
 /** list as the common words file, the lines file has that are not words kept. Throws for a later version's. */
 export function formatCommonWords(list: CommonWord[], file: string): string;
 
+/** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
+export function pickedText(bytes: Uint8Array): string;
+
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 
@@ -1035,7 +1042,7 @@ export interface WordPutting {
   pinyin?: string;
 }
 
-/** How many words Engine.removeWords found; no undo where the disk refused it, nothing deleted. */
+/** How many words Engine.removeWords or forgetEnglishWords found; no undo where the disk refused it, nothing deleted. */
 export interface WordsRemoved {
   count: number;
   undo?: string;
@@ -1545,6 +1552,10 @@ export interface KeysState {
   /** As upAt; none: Left, Right. */
   leftAt?: string;
   rightAt?: string;
+  /** The nine keys' column, which 1 goes by: scroll_lists as stored, English's, the field (url, email or another). */
+  scrollLists?: string;
+  english?: boolean;
+  field?: string;
 }
 
 /** A layout's keys with the user's key_lists and key_swipes (board's KeyResolver): long presses, swipe firsts, corners. */
@@ -3270,6 +3281,8 @@ export function addressSuffixEntry(email: boolean, typed: string): string | null
 
 /** A phone's letters of 2–9. */
 export function nineLettersStandard(): string[];
+/** What 1 shows with nothing typed, with key_lists and scroll_lists as stored; empty: ,.?!. */
+export function nineOne(lists: string, scroll: string): string[];
 /** t9_letters with key digit's (its character code) letters typed: a–z, each once, at most five; none typed, a phone's. */
 export function nineLettersEdited(text: string, digit: number, typed: string): string;
 /** The letters a–z on no key. */
@@ -3461,6 +3474,23 @@ export class LastCommit {
   repeat(password: boolean, typing: boolean): string | null;
   /** The keyboard put away. */
   forget(): void;
+}
+
+/** text in place of replacing, where that is still before the cursor. */
+export interface MarkReplaced {
+  text: string;
+  replacing: string;
+}
+
+/** What the bar offers in place of the mark the nine keys' 1 typed (board's mark_offers). */
+export class MarkOffers {
+  constructor();
+  /** The key typed mark; lists the user's, marks as the punctuation maps them. */
+  typed(mark: string, lists: string, marks: Record<string, string>): void;
+  shown(): string[];
+  pick(index: number): MarkReplaced | null;
+  /** Anything else pressed or written, the cursor moved, another field. False: none were offered. */
+  end(): boolean;
 }
 
 /** The number keyboard kept across fields and its lock (board's StickyNumbers). */

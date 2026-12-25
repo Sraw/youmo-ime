@@ -143,7 +143,7 @@ export default function panelsHarnessTest() {
       const words = Typing.shown.candidates.slice(0, 5);
       h.close();
       expect(keys.join(' / ')).assertEqual('1 2 3 backspace / 4 5 6 reset / 7 8 9 0 / symbols numbers space lang enter');
-      expect(one).assertEqual('，。？！');
+      expect(one).assertEqual('：；～');
       expect((two ?? '').toUpperCase()).assertEqual('ABC');
       expect(idle).assertEqual(0);
       expect(column.includes('ni') && at >= 0 && column.includes('o')).assertTrue();

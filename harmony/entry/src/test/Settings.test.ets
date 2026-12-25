@@ -935,8 +935,15 @@ export default function settingsTest() {
       expect(clearAsk(s, true, 5, 0.5, false, false).length).assertEqual(0);
       expect(clearAsk(s, false, 5, 0.5, false, false).length).assertEqual(2);
       expect(clearMessage(true).startsWith('回到刚装好')).assertTrue();
-      expect(clearMessage(true).includes('手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想\n\n留下：\n· 自定义短语')).assertTrue();
+      expect(clearMessage(true).includes('手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想、英文里不再自动改的词\n\n留下：\n· 自定义短语')).assertTrue();
       expect(clearMessage(false).includes('留下：\n· 手动加的词')).assertTrue();
+      // @Uat("WD-25")
+      for (const s of [clearMessage(true), clearMessage(false)]) {
+        expect(s.includes('表情和符号面板的「最近」')).assertTrue();
+        expect(s.includes('快速输入')).assertTrue();
+        expect(s.includes('自动备份一并删掉')).assertTrue();
+        expect(s.includes('不能再「退回恢复前」')).assertTrue();
+      }
     });
 
     it('a_clear_lands_in_one_change_with_the_export_it_gives_up_and_the_queue_it_drops_or_not_at_all', 0, async () => {

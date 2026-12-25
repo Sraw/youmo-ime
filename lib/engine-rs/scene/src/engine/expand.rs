@@ -1,5 +1,6 @@
 //! Kotlin `Expand`, `ExpandedRow` and the expanded items: a layout's rows as they show in an environment.
 use super::env::{Env, LetterCase, Shift, Texts, letter_case};
+use crate::keys::nine_one;
 use crate::kt::{OMap, oget};
 use crate::layout::model::{
     Cell, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width, text::SP_KEYS,
@@ -118,6 +119,9 @@ pub fn rows(
             }
         }
     }
+    if !env.marks.nine_one.is_empty() {
+        beside_the_column(&mut out, env);
+    }
     if out.is_empty() && p.is_empty() {
         p.add(0, "no row shows here");
     }
@@ -187,6 +191,30 @@ fn key(key: &Key, attrs: KeyAttrs, env: &Env) -> ExpandedKey {
         alt_raw: attrs.alt.as_ref().map(written),
         attrs,
     }
+}
+
+fn beside_the_column(rows: &mut [ExpandedRow], env: &Env) {
+    let column = |i: &Item| matches!(i, Item::Slot(s) if nine_one::is_column(&s.kind, s.list.as_deref(), env.input.field.as_deref()));
+    if !rows.iter().flat_map(|r| &r.items).any(column) {
+        return;
+    }
+    for item in rows.iter_mut().flat_map(|r| &mut r.items) {
+        if let Item::Key(k) = item
+            && shows_nine_ones_marks(&k.attrs)
+        {
+            let label = env.marks.nine_one.concat();
+            if k.attrs.a11y.is_none() {
+                k.a11y = spoken(&k.attrs, k.key.letters.is_some(), Some(&label), k.alt.as_deref(), &env.texts);
+            }
+            k.label = Some(label);
+        }
+    }
+}
+
+/// The nine keys' 1 drawn with ，。？！, not 分词 nor a layout's own label.
+pub fn shows_nine_ones_marks(attrs: &KeyAttrs) -> bool {
+    attrs.shortcut.as_deref() == Some(nine_one::NAME)
+        && matches!(&attrs.label, Some(Text::Binding { name, arg }) if name == "punct" && arg.as_deref() == Some(",.?!"))
 }
 
 fn reading(attrs: &KeyAttrs, env: &Env) -> Option<String> {

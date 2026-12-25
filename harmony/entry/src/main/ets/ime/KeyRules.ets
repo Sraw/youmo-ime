@@ -36,6 +36,8 @@ export interface Marks {
   downOn?: boolean;
   firstUp?: boolean;
   user?: string[];
+  /** What the nine keys' 1 shows and types; empty: ，。？！. */
+  nineOne?: string[];
 }
 
 /** yyyyMMddHHmmss, a text's variables' time. */

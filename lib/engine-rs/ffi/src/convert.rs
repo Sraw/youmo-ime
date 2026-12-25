@@ -792,6 +792,7 @@ pub enum RsLearningOp {
     Saving,
     ListItems { list: RsListed },
     RemoveWords { words: Vec<RsUserWord> },
+    ForgetEnglish { texts: Vec<Utf16> },
     EditWord { word: RsUserWord, text: Utf16, pinyin: Utf16 },
     RestoreCorrection { texts: Vec<Utf16> },
     VoiceAlways { text: Utf16, on: bool },
@@ -826,6 +827,7 @@ impl From<RsLearningOp> for LearningOp {
                 RsListed::Demoted => Listed::Demoted,
             }),
             RsLearningOp::RemoveWords { words } => LearningOp::RemoveWords(user_words(words)),
+            RsLearningOp::ForgetEnglish { texts } => LearningOp::ForgetEnglish(units(texts)),
             RsLearningOp::EditWord { word, text, pinyin } => {
                 LearningOp::EditWord { word: word.into(), text: text.0, pinyin: pinyin.0 }
             }

@@ -22,7 +22,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
+- **九键的 1 不再打逗号**：`，。？！` 左边那一列已经有了，1 键没打字时改成显示、打出它自己长按列表的前几个，默认 `：；～`（英文 `:;~^`），点一下是 `：`，其余的在候选栏里点一下就换。长按 1 的默认顺序也跟着换了，你改过的列表不动，键上就写你排在最前面的。**想要回以前的**：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去放到最前面。打字时照旧是分词；网址、邮箱框这些左边没有 `，。？！` 的地方，1 键还是 `，。？！`。安卓、鸿蒙、iPhone 都有。
 - **鸿蒙、iPhone 的用户词库能排序、多选、撤销和改词了**：和安卓版一样，**手动添加的词**、**自动学到的词** 能勾 **最近学到的在前**、**只看很久没用的**，每个词写着最近一次用的日子；能选几个或全选一起删，删完点 **撤销** 就回来，次数和日子跟原来一样；点一个词能 **编辑**。码表里的词写着编码，打不出的写着为什么，含屏蔽的生僻字的能就地 **放行**。
+- **鸿蒙的自定义短语、常用词、语音写法、英文词库能多选删除和撤销**：长按一条就能选几条或全选一起删；删除和导入以后，页底都能点 **撤销**，只退掉这一次的。导入短语和语音写法认得 GBK 和 UTF-16 文件，中文不再变成乱码；选了照片这类不是文本的，会说「这不是文本文件」。
+- **安卓的英文词库忘掉的词能撤销，常用词、语音写法的导入也能**：忘掉英文词后点底部的 **撤销**，次数和「不再自动改」一起回来；导入后底部写着新增、更新了几条，点 **撤销** 只退掉这一次的。
 - **剪贴板能按号码、链接、地址筛**：剪贴板面板的卡片上面多了一行 **全部**、**号码**、**链接**、**地址**，点一个只看那一类，最近和收藏都行；没有哪类内容就没有哪个按钮。只是筛，「全部」里都在，一条收货信息在「号码」和「地址」里都有，点了粘贴的还是整条。号码是 5 位以上的数字，电话、验证码、快递单号、订单号、QQ 号都算，日期、时间、金额不算；光写 `example.com` 的也算链接；拿不准的也放进来，免得要在「全部」里找。只在本机按规则认，不联网；显示成圆点的敏感内容不归类。英文地址认不出。安卓、鸿蒙、iPhone 都有。
 - **切词里能复制了**：剪贴板的 **切词** 里，**上屏** 左边多了 **复制**：选中的几块按点的顺序拼好放到剪贴板，不输入，所选清空，留在切词里接着选。安卓、鸿蒙、iPhone 都有。
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
@@ -63,6 +66,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
+- 导入「带 BOM 的 UTF-8」文本（旧版 Windows 记事本存的）时，自定义短语的第一条会丢，也不提示；现在读得到。安卓、鸿蒙、iPhone 都有这个问题。
+- 鸿蒙：开着自定义短语、常用词或语音写法时，从文件管理器打开备份并恢复，回来再改一条，会把恢复出来的列表盖掉；现在回到这一页会重新读。
 - **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
 - **码表里没打完的词不会因为接着进密码框被记住**：五笔打了「家家甜王」，换拼音接着打「王」，再点进密码框，以前「家家甜王」会当成一个词记下来。
 - 安卓上按住 **分词** 时，另一个手指点空格把词上屏了，松手不再多打一个「‘’」。
@@ -82,6 +87,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 长按候选的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
 - 双拼编码行里移光标，光标停在声母和韵母之间：`shang` 是 `sh|ang`、`hao` 是 `h|ao`，以前落在 `sha|ng`、`ha|o`；点这一行、滑空格、按方向键都一样。微软双拼的 `o` 这类只占位、不显示字母的键，光标停在它后面时在音节前面。安卓、鸿蒙、iPhone 都有。
 - 开着幽默输入法的设置页、用过实体键盘后换到别的输入法再换回来，候选栏不再一直空着（编码照常显示，中英文都没有候选，要重启应用才好）。只有安卓有这个问题。
+- 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
 
 ### Main changes
 
@@ -95,6 +101,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - A layout without `;` or `*` says why the code tables cannot use it, at the import, in the web layout maker and in **Use for…**.
 - **Wubi, Cangjie and the other code tables filter by stroke and tone too**: drawing on the keys did so in pinyin and 双拼 alone, and a table had only the strokes of the expanded page's bar. Now 五笔 86/98, 五笔拼音, 仓颉, 自然码 and 二笔 do as pinyin does: draw a line on the keys after a code, or use a swipe's command, the expanded page's bar or its left part. With no pinyin typed, a tone goes by the character's common readings; nothing is typed by a line, and ⌫ takes it back first. 笔画 filters by tone too (the bar, the page's left part and swipe commands, not its keys). The setting **笔画筛选** is now **笔画/声调筛选** (Stroke/tone filter) and **笔画筛选灵敏度** **筛选灵敏度** (Filter sensitivity); what you chose stays, off is still the default, and where it is on, a swipe over a letter key while a code is typed now draws. On Android, HarmonyOS and iPhone.
+- **HarmonyOS: custom phrases, common words, spoken forms and English words are deleted several at a time, and it can be undone**: long-press one to pick several or all; a deletion or an import can be taken back at the foot of the page, that change alone. Phrases and spoken forms are read from GBK and UTF-16 files too, no longer garbled, and a photo is refused as no text.
+- **Android: English words forgotten can be taken back, and so can an import of common words or spoken forms**: 撤销 at the foot of the page brings an English word back with its count and whether it is never corrected; after an import it says how many were added and updated, and takes that import back alone.
+- **The nine keys' 1 no longer types a comma**: ，。？！ are in the column on its left already, so with nothing typed 1 shows and types the first marks of its own long press, `：；～` by default (`:;~^` in English): a tap types `：`, and the rest are on the candidate bar to put in its place. The default order of that long press changed to match; a list you changed stays as it is, and the key shows what you put first. **To have the old key back**, tap 1 in **Key characters and shortcuts → Nine keys**, add `,` `.` `?` `!` and move them to the front. While typing it is 分词 as before, and where the column has no ，。？！ (URL and email fields) the key keeps them. On Android, HarmonyOS and iPhone.
 - **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
 - **切词 can copy**: **复制** beside **上屏** puts the pieces picked on the clipboard, in the order tapped, without typing them. On Android, HarmonyOS and iPhone.
 - **A theme or layout file opens with a tap** (Android): `.theme` and `.layout` files in a file manager, a browser's downloads, QQ or WeChat can be opened with Youmo, which asks before it imports.
@@ -119,6 +128,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
 - **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
+- Importing custom phrases from a UTF-8 file with a byte order mark (an older Windows Notepad's) lost the first phrase without a word. On Android, HarmonyOS and iPhone.
+- HarmonyOS: with custom phrases, common words or spoken forms open, restoring a backup opened from the file manager and then changing an entry wrote the old list over the restored one. The page reads its list again when you are back on it.
 - **A slow disk no longer slows a key**: what you type is remembered in a file, and a key used to wait for it; when the storage took a second or two, so did the key. It is now written in the background, and a write that fails is still told.
 - **A code table no longer learns an unfinished word because a password field came next**: 家家甜王 typed in 五笔 and 王 after it in pinyin was learned as a word once a password field was tapped.
 - The arrows of the toolbar and the editing panel no longer jump to another field from the start or the end of the one typed in (Android only).
@@ -138,6 +149,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Back with a held candidate's menu open closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
 - In 双拼's code row the cursor stops between the initial and the final: `sh|ang`, `h|ao`, where it was `sha|ng`, `ha|o`; the same by a tap, a swipe on space or the arrow keys. After a key that only stands for no initial (微软's `o`), which shows no letter, it is before the syllable. On Android, HarmonyOS and iPhone.
 - With the app's settings open, typing on a hardware keyboard, then switching to another input method and back no longer leaves the candidate bar empty until the app restarts. Android only.
+- HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
 
 ---
 

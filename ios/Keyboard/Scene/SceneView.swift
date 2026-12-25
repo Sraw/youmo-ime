@@ -24,6 +24,10 @@ final class SceneView: UIView {
     var typed: (String) -> Void = { _ in }
     /// A press of a letter keyboard past the full one ([letterKeys]).
     var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
+    /// The nine keys' 1's mark, in place of [boardSent].
+    var oneSent: (_ sent: BoardSent) -> Void = { _ in }
+    /// A key other than 1 acts.
+    var otherKey: () -> Void = {}
     /// The keys of the letters' keyboard where it is one past the full one; nil where its keys type themselves.
     var letterKeys: LetterKeys? {
         didSet { typingChars = scene.flatMap(chars) }
@@ -176,6 +180,8 @@ final class SceneView: UIView {
     // the long presses of the board as shifted now, by name; the env the last scene was built in, the popups' too
     private(set) var lists: [String: KeyList] = [:]
     private(set) var envJson = ""
+    // the nine keys' 1 as last drawn
+    private var nineOneMarks: [String] = []
     /// The bubbles, the long press's keys and a glide's line, over the keys and the bar.
     let popLayer = CALayer()
     /// The theme's ripples and particles, over the keys.
@@ -413,6 +419,11 @@ final class SceneView: UIView {
             let marks = try? JSONSerialization.jsonObject(with: text)
             env["marks"] = labelled ? Self.labelled(marks, all: table?.roots.isEmpty == false) : marks
         }
+        nineOneMarks = nineOne(punctuation: punctuation, lists: keys.keyLists, scroll: keys.scrollLists,
+                               english: method.im == InputMethod.english, field: method.field)
+        if !nineOneMarks.isEmpty {
+            env["marks"] = (env["marks"] as? [String: Any] ?? [:]).merging(["nineOne": nineOneMarks]) { _, one in one }
+        }
         if let k = keyStyleJson?.data(using: .utf8), let style = try? JSONSerialization.jsonObject(with: k) {
             env["keyStyle"] = style
         }
@@ -638,13 +649,14 @@ final class SceneView: UIView {
 
     /// What Android's TextKeyboard does with a key's send, for what this board has.
     func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
+        if send != "1" { otherKey() }
         if board == "Text", let letterKeys {
             let s = Double(scale), b = k.bounds
             let at = touch.map { (x: (Double($0.x) * s - b.left) / max(1, b.width), y: (Double($0.y) * s - b.top) / max(1, b.height)) }
             let now = BoardNow(time: KeyClock.now(), composing: composing,
-                               marks: send == "1" ? punctuation : [:], upper: shift != "none", spells: spells)
+                               marks: send == "1" ? punctuation : [:], nineOne: nineOneMarks, upper: shift != "none", spells: spells)
             if let sent = letterKeys.press(key: Self.boardKey(k, send: send), x: at?.x ?? 0.5, y: at?.y ?? 0.5, now: now) {
-                boardSent(sent, touch)
+                if send == "1", sent.key.isEmpty { oneSent(sent) } else { boardSent(sent, touch) }
                 if sent.started, shift == "once" {
                     sentence.changed()
                     shift = "none"

@@ -10,7 +10,7 @@ use crate::layouts;
 use crate::packs;
 use crate::scene::{self, SceneSize};
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function, Utf16String};
+use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function, Uint8Array, Utf16String};
 use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnValue};
 use napi_ohos::{Env, Error, Result, Status, Task};
 use std::collections::{BTreeMap, HashMap};
@@ -25,6 +25,7 @@ use std::time::Duration;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
+use youmo_engine::user::word_lists;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
 use youmo_typist::menu;
@@ -603,8 +604,7 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn remove_words(&self, kind: String, words: Vec<UserWord>) -> Result<WordsRemoved> {
         let rows: Vec<WordRow> = words.into_iter().map(WordRow::from).collect();
-        let Removed { count, undo } = self.typist.remove_words(word_kind(&kind)?, &rows).map_err(failed)?;
-        Ok(WordsRemoved { count: u32::try_from(count).unwrap_or(u32::MAX), undo })
+        self.typist.remove_words(word_kind(&kind)?, &rows).map(Into::into).map_err(failed)
     }
 
     /// The words [undo] removed, back as they were: `done`, `gone` (too long ago, or cleared since) or `failed` (the disk).
@@ -1130,10 +1130,14 @@ impl Editing {
         &mut self,
         text: String,
         replacing: String,
+        pairing: bool,
         before: Option<Utf16String>,
         cursor: Option<i32>,
+        after: Option<Utf16String>,
     ) -> Vec<FieldEdit> {
-        self.inner.replace(&text, &replacing, editing::Read { before: lossy(before).as_deref(), cursor })
+        let (before, after) = (lossy(before), lossy(after));
+        let read = editing::Read { before: before.as_deref(), cursor };
+        self.inner.replace(&text, &replacing, pairing, read, after.as_deref())
     }
 
     #[napi(catch_unwind)]
@@ -1596,6 +1600,13 @@ pub fn format_common_words(list: Vec<CommonWord>, file: String) -> Result<String
     common_words::common_words_text(&rows(list), &file).map_err(failed)
 }
 
+/// The text of a file the user picked, whichever charset it is in: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that
+/// is no text.
+#[napi(catch_unwind)]
+pub fn picked_text(bytes: Uint8Array) -> Result<String> {
+    word_lists::picked_text(&bytes).map_err(failed)
+}
+
 /// [phrases] as the phrase file, for [custom_phrases] and `Engine.setAdditions`.
 #[napi(catch_unwind)]
 pub fn format_phrases(phrases: Vec<CustomPhrase>) -> String {
@@ -1666,6 +1677,12 @@ impl From<WordPut> for WordPutting {
 pub struct WordsRemoved {
     pub count: u32,
     pub undo: Option<String>,
+}
+
+impl From<Removed> for WordsRemoved {
+    fn from(r: Removed) -> Self {
+        WordsRemoved { count: u32::try_from(r.count).unwrap_or(u32::MAX), undo: r.undo }
+    }
 }
 
 /// A word the user pinned, put back (往后排) or blocked under keys, or a prediction off after prev (empty: a whole
@@ -2483,14 +2500,16 @@ impl SceneLayout {
         down: Option<bool>,
     ) -> Option<String> {
         let swipes = swipes.unwrap_or_default();
-        youmo_board::key_slots::marks(
+        let map = punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        let marks = youmo_board::key_slots::marks(
             &self.0,
             punctuation,
             &swipes,
             clock.unwrap_or_default() as i64,
             (up.unwrap_or(true), down.unwrap_or(true)),
             &crate::scene::DONE,
-        )
+        )?;
+        Some(youmo_scene::keys::nine_one::in_preview(marks, &map))
     }
 
     /// What its keys are read with, as the env's `alts` (`speech::readings`).

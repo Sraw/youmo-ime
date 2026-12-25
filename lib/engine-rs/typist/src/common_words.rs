@@ -107,7 +107,7 @@ pub fn common_words_text(list: &[CommonWord], file: &str) -> Result<String, Stri
 impl Typist {
     /// [bytes], a user's file, laid over [list]; words it gives no pinyin take the dictionary's.
     pub fn import_common_words(&self, list: &[CommonWord], bytes: &[u8]) -> Result<CommonImport, String> {
-        let text = word_lists::decode(bytes);
+        let text = word_lists::picked_text(bytes)?;
         // a line may end in \r alone, as the parse has it
         if text.replace("\r\n", "\n").split_terminator(['\n', '\r']).nth(MAX_LINES).is_some() {
             return Err(format!("这不像常用词文件：超过 {MAX_LINES} 行"));

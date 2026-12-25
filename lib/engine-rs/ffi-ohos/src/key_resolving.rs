@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, NAMES};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::KeyCommand;
@@ -46,6 +46,10 @@ pub struct KeysState {
     /// As `up_at`; none: `Left`, `Right`.
     pub left_at: Option<String>,
     pub right_at: Option<String>,
+    /// The nine keys' column, which 1 goes by: `scroll_lists` as stored, English's, the field (`url`, `email` or another).
+    pub scroll_lists: Option<String>,
+    pub english: Option<bool>,
+    pub field: Option<String>,
 }
 
 /// One key's resolver over a layout, its state the last one told.
@@ -118,6 +122,11 @@ impl Keys {
                 Arc::new(NAMES.map(|(c, name)| (c, name.to_string())).into())
             } else {
                 self.state.command_texts.clone()
+            },
+            beside_one: BesideOne {
+                lists: s.scroll_lists.unwrap_or_default().into(),
+                english: s.english.unwrap_or(false),
+                field: s.field,
             },
         };
         // the same state kept, so the resolver's are kept with it
@@ -195,9 +204,9 @@ fn at_name(at: At) -> &'static str {
 fn marks_json(m: &MarkSettings) -> String {
     let shortcuts = default_marks::json(&m.shortcuts);
     let shortcuts = shortcuts.trim_end().strip_suffix('}').unwrap_or("{");
-    let user: Vec<String> = m.user.iter().map(|u| default_marks::quote(u)).collect();
+    let quoted = |texts: &[String]| texts.iter().map(|t| default_marks::quote(t)).collect::<Vec<_>>().join(", ");
     format!(
-        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}]}}",
+        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}], \"nineOne\": [{}]}}",
         at_name(m.up_at),
         at_name(m.down_at),
         at_name(m.left_at),
@@ -208,7 +217,8 @@ fn marks_json(m: &MarkSettings) -> String {
         m.left_on,
         m.right_on,
         m.first_up,
-        user.join(", ")
+        quoted(&m.user),
+        quoted(&m.nine_one)
     )
 }
 

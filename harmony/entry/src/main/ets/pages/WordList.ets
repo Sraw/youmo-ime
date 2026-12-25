@@ -8,6 +8,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Engine, heldSaid, openWordRows, RareChars, wordReads, WordRows } from 'libyoumo_ohos.so';
 import { cutShort, rareCharsOf, withEngine } from '../common/AppEngine';
 import { WordListParams } from '../common/InputMethods';
+import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
+import { goneSaid, UndoOffer } from '../common/ListUndo';
 import { RARE_CHARS } from '../common/RareChars';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
@@ -18,39 +20,7 @@ import { DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const SEARCH_DELAY = 150;
-// how long 撤销 is offered
-const UNDO_SHOWN = 8000;
 const UNREAD = '没能读出设置，这次没保存，稍后再试';
-
-@ComponentV2
-struct WordLine {
-  @Param at: number = 0;
-  @Param text: string = '';
-  @Param detail: string = '';
-  @Param selecting: boolean = false;
-  @Param picked: boolean = false;
-
-  build() {
-    Row() {
-      Column({ space: 2 }) {
-        Text(this.text).fontSize(18).id(`word-${this.at}`)
-        Text(this.detail).fontSize(13).fontColor(GREY)
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-
-      if (this.selecting) {
-        // the row takes the tap: the box only shows it
-        Checkbox().select(this.picked).hitTestBehavior(HitTestMode.None)
-      }
-    }
-    .width('100%')
-    .padding({ top: 10, bottom: 10 })
-    .accessibilityGroup(true)
-    .accessibilityText(`${this.text}，${this.detail}`)
-    .accessibilityChecked(this.selecting ? this.picked : undefined)
-  }
-}
 
 @Entry
 @ComponentV2
@@ -73,11 +43,11 @@ struct WordListPage {
   @Local unusedOnly: boolean = false;
   // the rows' lines to be asked again
   @Local step: number = 0;
-  // the last removal's id, 0 once it is not offered back, its words and what is said of it
-  @Local gone: number = 0;
-  @Local goneSaid: string = '';
-  private goneWords: WordRow[] = [];
-  private goneTimer: number = -1;
+  // what is said of the last removal while it is offered back
+  @Local gone: string = '';
+  private offer: UndoOffer = new UndoOffer((said: string) => {
+    this.gone = said;
+  });
   private searchTimer: number = -1;
   @Local query: string = '';
   @Local adding: boolean = false;
@@ -102,7 +72,7 @@ struct WordListPage {
   }
 
   aboutToDisappear(): void {
-    clearTimeout(this.goneTimer);
+    this.offer.drop();
     clearTimeout(this.searchTimer);
   }
 
@@ -215,7 +185,7 @@ struct WordListPage {
   }
 
   private title(): string {
-    return this.picked.size > 0 ? `已选 ${this.picked.size} 个` : WORD_KINDS.find((k: string[]) => k[0] === this.kind)?.[1] ?? '';
+    return this.picked.size > 0 ? pickedSaid(this.picked.size) : WORD_KINDS.find((k: string[]) => k[0] === this.kind)?.[1] ?? '';
   }
 
   private emptyHint(): string {
@@ -236,9 +206,7 @@ struct WordListPage {
   }
 
   private toggle(place: number): void {
-    if (!this.picked.delete(place)) {
-      this.picked.add(place);
-    }
+    this.picked = toggled(this.picked, place);
   }
 
   private askRemove(places: number[]): void {
@@ -260,30 +228,24 @@ struct WordListPage {
       return;
     }
     this.picked = new Set();
-    this.goneWords = words;
-    this.goneSaid = `已删掉 ${words.length} 个`;
-    this.gone = op.id;
-    clearTimeout(this.goneTimer);
-    this.goneTimer = setTimeout(() => this.gone = 0, UNDO_SHOWN);
+    this.offer.show(goneSaid(words.length), () => this.takeBack(op.id, words));
   }
 
   // done or not by the keyboard, which alone knows
-  private takeBack(): void {
-    if (!this.ask({ id: 0, op: 'undo', kind: this.kind, text: '', pinyin: '', rows: this.goneWords, of: this.gone })) {
+  private takeBack(id: number, words: WordRow[]): boolean {
+    const asked = this.ask({ id: 0, op: 'undo', kind: this.kind, text: '', pinyin: '', rows: words, of: id });
+    if (!asked) {
       this.toast(UNREAD);
-      return;
     }
-    this.gone = 0;
+    return asked;
   }
 
   // a 撤销 the disk refused stays offered, with why
   private offerAgain(): void {
     const undo = undoRefused(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults);
-    if (undo?.of !== undefined && undo.kind === this.kind) {
-      clearTimeout(this.goneTimer);
-      this.goneWords = undo.rows;
-      this.goneSaid = resultSaid('undo_failed');
-      this.gone = undo.of;
+    const of = undo?.of;
+    if (undo !== undefined && of !== undefined && undo.kind === this.kind) {
+      this.offer.show(resultSaid('undo_failed'), () => this.takeBack(of, undo.rows), true);
     }
   }
 
@@ -512,13 +474,8 @@ struct WordListPage {
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('words-list')
-        if (this.gone > 0) {
-          Row() {
-            Text(this.goneSaid).fontSize(15).layoutWeight(1).id('words-gone')
-            Button('撤销').buttonStyle(ButtonStyleMode.TEXTUAL).onClick(() => this.takeBack()).id('words-undo')
-          }
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
+        if (this.gone.length > 0) {
+          UndoLine({ name: 'words', said: this.gone, undo: () => this.offer.take() })
         }
       }
       .alignItems(HorizontalAlign.Start)
@@ -527,7 +484,7 @@ struct WordListPage {
       .height('100%')
 
       // adding while choosing what to delete would be a muddle, nor over 撤销
-      if (this.kind !== LEARNED && this.s.appOk && this.s.imeOk && this.picked.size === 0 && this.gone === 0) {
+      if (this.kind !== LEARNED && this.s.appOk && this.s.imeOk && this.picked.size === 0 && this.gone.length === 0) {
         Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('words-add')
       }
     }
@@ -538,8 +495,9 @@ struct WordListPage {
   // the whole item: a row kept while the list is sorted is told its new index only through it
   @Builder
   line(r: RepeatItem<number>) {
-    WordLine({
-      at: r.index,
+    PickLine({
+      name: `word-${r.index}`,
+      textSize: 18,
       text: this.rows?.row(r.item)?.text ?? '',
       detail: this.detail(r.item, this.step),
       selecting: this.picked.size > 0,
@@ -571,11 +529,14 @@ struct WordListPage {
   barEnd() {
     if (this.adding) {
     } else if (this.picked.size > 0) {
-      Button('全选').buttonStyle(ButtonStyleMode.TEXTUAL).onClick(() => {
-        this.picked = new Set(Array.from(this.picked).concat(this.shown));
-      }).id('words-all')
-      Button(this.removal()).buttonStyle(ButtonStyleMode.TEXTUAL).fontColor(RED)
-        .onClick(() => this.askRemove(Array.from(this.picked))).id('words-remove')
+      PickButtons({
+        name: 'words',
+        removal: this.removal(),
+        all: () => {
+          this.picked = new Set(Array.from(this.picked).concat(this.shown));
+        },
+        remove: () => this.askRemove(Array.from(this.picked))
+      })
     } else if (this.kind !== BLOCKED) {
       Button({ type: ButtonType.Circle }) {
         SymbolGlyph($r('sys.symbol.line_3_horizontal')).fontSize(22).fontColor([TEXT])

@@ -415,6 +415,8 @@ internal class ScrollColumns(
     private val listener = ManagedPreference.OnChangeListener<String> { _, v ->
         store = ScrollListStore.parse(v)
         update()
+        // the nine keys' 1 shows what its column lacks
+        canvas()?.invalidateScene()
     }
 
     init {

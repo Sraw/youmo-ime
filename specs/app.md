@@ -1562,7 +1562,18 @@ letters, 1's the rest of 搜狗's column. `KeyDef.Popup.Keyboard.Explicit.symbol
 as Chinese punctuation maps them and typed as keys to the engine (`Commit.AsKey`), as the full keyboard's long
 press is (the first candidate, then the mark: quotes in turn, brackets paired; `'` while typing is the syllable
 separator, as there); 1's too (owner decision: the nine keys' 1 and left column follow the punctuation mode, what
-shows is what is typed). A digit or a lone letter is never a symbol: the
+shows is what is typed). With nothing typed 1 shows and types the first of that list (`MarkSettings.nineOne`, `keys/nine_one.rs`'
+`face`: at most four marks in four full-width marks' room, `……` two, no `1`, command, variable or text over two characters; of the
+defaults not `.`), its `KeyResolver` leaving it empty where the column's list (`BesideOne`) lacks any of ，。？！ (an address's, the
+user's own), and the scene drawing it only over `{punct:,.?!}` on a `t9/1` beside a nine keys' column whose label no theme
+hides; else ，。？！. What the key is drawn with is what it types: `T9Keyboard.ones` and `letter_board.rs` `ones_marks` go by the drawn
+label. After such a tap the candidate bar offers the rest of the long press, ，。？！ after it (`board/mark_offers.rs`; the glues
+`MarkOffers.kt`, `Typing.offerMarks` in HarmonyOS's `Typing.ets`, `BarMarks.swift`), drawn as 联想 are with their ×: one picked
+goes in place of the mark just typed, through 连按's `replacing`, and may be replaced in its turn; where that is no longer
+before the cursor it is only typed. A replaced opener, or a pair typed whole and still empty (`EditingSession::before_cursor`),
+takes its closer. Any other key, a write, a cursor moved by the user, ×, another field and the keyboard going end them; a
+notice does not. None in a password, nor over a sum's result or what was just copied. The engine is not told, so space and
+hardware digits pick none, nothing is learned, and its own candidates end them. A digit or a lone letter is never a symbol: the
 long press has those already. In an address field the column offers what addresses are made of
 (the `url` or `email` scroll list: `/` or `@`, `.`, `.com` …) in place of punctuation, pinyin's syllables still
 while typing, from the same `address` both boards take from `KeyboardWindow`; the bottom row is as
@@ -1877,7 +1888,7 @@ the launcher opens the settings' home, which says the engine failed.
   and asks, a 3.0 theme too: `Opened.Unasked`), anything else to the dictionary's question when its name is a dictionary's
   (`namedAsDictionary`: the base's extensions, Rime's, `.fxlb`), else 「不是能导入的文件」 (octet-stream offers the app for every
   file of no known type). The import pickers ask for `*/*`
-  and read the content (a text one refuses a NUL, `WordLists.decodeText`). The entry is decided at an opening and at
+  and read the content (a text one refuses a NUL, Rust's `picked_text`). The entry is decided at an opening and at
   a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
   keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (`RustGuideOpening`,
   `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle). The intros wait for the engine's read of the input methods in use without a
@@ -2501,7 +2512,16 @@ a clear it says it cannot. A 撤销 the disk refuses stays offered, with why. An
 off once that is kept (`Engines::edit_word`). The iPhone app does all this on the shared store. On
 HarmonyOS the store is the keyboard's: the page queues `remove`, `edit` and `undo` (`common/Words.ets`), shows them as if done,
 and the keyboard does them at its next field, keeping the last removal's text in the lists it writes, for a 撤销 tapped within the hour whenever it comes to it; a removal and its undo
-both still queued cancel out.
+both still queued cancel out. 英文词库 goes the same way (`forget_english`, `Engines::forget_english_kept`), but English leaves
+no mark of a word forgotten: after a fold the rows go back for the words the snapshot has not (`remember_english`), and a clear since is
+known by `clearedAt` alone.
+
+The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are files the app alone writes, each saved whole. `common/ListUndo.ets` offers a
+deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
+The pages share their rows, 全选 and 撤销 in `common/ListParts.ets`; tests: `ListUndo.test.ets`.
+
+A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
+where a NUL shows it is no text.
 
 ## Permissions and privacy
 

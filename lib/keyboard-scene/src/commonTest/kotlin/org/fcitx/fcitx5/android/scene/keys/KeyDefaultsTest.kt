@@ -32,7 +32,7 @@ class KeyDefaultsTest {
         val one = KeyDefaults.nine('1', nine)
         assertEquals(Item("1", Commit.Keypad('1')), one.first)
         // as the punctuation maps them from (… 、 “ as Chinese punctuation has them), typed as keys, as ，'s are
-        assertEquals(listOf("^", ":", ";", "~", ".", "-", "@", "\\", "\""), one.symbols.map { it.text })
+        assertEquals(listOf(":", ";", "~", "^", "\\", "\"", "@", "-", "."), one.symbols.map { it.text })
         assertEquals(setOf<Commit>(Commit.AsKey), one.symbols.map { it.commit }.toSet())
     }
 

@@ -160,7 +160,8 @@ class Doors implements SettleDoors {
     return true;
   }
 
-  forgetEnglishWords(texts: string[]): void {
+  forgetEnglishWords(texts: string[]): WordsGone {
+    return { count: texts.length, undo: '' };
   }
 
   restoreEnglishCorrection(texts: string[]): void {

@@ -29,7 +29,14 @@ data class KeyState(
     val minute: Long = 0,
     /** A command's short name by the app's language, for a slot drawn as text ([SwipeSlot.Command.asText]); one map kept, compared at once. */
     val commandTexts: Map<KeyCommand, String> = emptyMap(),
+    val besideOne: BesideOne = BesideOne(),
 )
+
+/**
+ * The nine keys' left column, which 1 shows what it lacks of: [lists] the stored scroll lists, [field] as their rule
+ * reads it (`url`, `email`, null).
+ */
+data class BesideOne(val lists: String = "", val english: Boolean = false, val field: String? = null)
 
 /** [focus] the first item, under the finger; [own] the row's middle (-1 with no row), where the row centres when the first is not in it. */
 sealed interface KeyPopup {

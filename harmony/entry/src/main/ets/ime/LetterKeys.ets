@@ -56,10 +56,10 @@ export class LetterKeys {
 
   /** x, y: where the finger came down, px. */
   press(letters: string, key: KeyNode, send: string, x: number, y: number, time: number, shifted: boolean,
-    marks: Record<string, string>): BoardSent | null {
+    marks: Record<string, string>, nineOne: string[] = []): BoardSent | null {
     const b = key.bounds;
     return this.pressed(letters)?.press(faceOf(key, send), (x - b.left) / (b.right - b.left), (y - b.top) / (b.bottom - b.top), {
-      time: time, composing: Typing.composing(), marks: send === '1' ? marks : {}, upper: shifted, spells: Typing.nineSpells()
+      time: time, composing: Typing.composing(), marks: send === '1' ? marks : {}, nineOne: nineOne, upper: shifted, spells: Typing.nineSpells()
     }) ?? null;
   }
 

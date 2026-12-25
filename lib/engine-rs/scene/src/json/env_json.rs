@@ -199,7 +199,9 @@ fn marks(mut m: Members) -> R<MarkSettings> {
             user.push(x);
         }
     }
+    let nine_one = m.nullable_strings("nineOne", None)?.unwrap_or_default();
     let r = MarkSettings {
+        nine_one,
         up_at,
         down_at,
         symbols,

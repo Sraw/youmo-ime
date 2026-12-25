@@ -854,11 +854,13 @@ impl Editing {
     }
 
     /// [text] past the engine in place of [replacing], the last press's of a run on one nine key: that stays where it is
-    /// not what is just before the cursor.
+    /// not what is just before the cursor. An opening mark goes with its closer, as by Backspace.
     pub fn replace(&mut self, text: &str, replacing: &str, seen: &Context) -> Vec<Write> {
         self.begin(seen);
         self.word.clear();
+        let replacing = self.session.before_cursor(replacing);
         if !replacing.is_empty() && seen.before.ends_with(&units(replacing)) {
+            self.closer_gone(Last::Text);
             for g in replacing.graphemes(true).rev() {
                 self.delete(g.encode_utf16().count());
             }
@@ -884,16 +886,7 @@ impl Editing {
     pub fn backspace(&mut self, seen: &Context) -> Vec<Write> {
         let sure = self.begin(seen);
         let old = self.field().before;
-        let paired = self.pairing && {
-            // an empty pair's closer first
-            let was = self.field();
-            self.session.backspace_pair();
-            let gone = !self.session.editor.made.is_empty();
-            if gone {
-                self.pass_from(was, Last::Backspace);
-            }
-            gone
-        };
+        let paired = self.closer_gone(Last::Backspace);
         if !self.selected.is_empty() {
             self.pass(Last::Backspace);
             self.session.delete_selection();
@@ -910,6 +903,20 @@ impl Editing {
         let made = self.made();
         // whatever the session made of it, the key is never lost
         if made.is_empty() { vec![Write::Delete] } else { made }
+    }
+
+    /// An empty pair's closer, before its opener is deleted. False: none there.
+    fn closer_gone(&mut self, last: Last) -> bool {
+        if !self.pairing {
+            return false;
+        }
+        let was = self.field();
+        self.session.backspace_pair();
+        let gone = !self.session.editor.made.is_empty();
+        if gone {
+            self.pass_from(was, last);
+        }
+        gone
     }
 
     fn claim(&mut self, mut others: Vec<Vec<u16>>, seen: &Context, mut new: usize) {

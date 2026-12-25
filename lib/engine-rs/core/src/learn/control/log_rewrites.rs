@@ -176,7 +176,8 @@ pub fn with_refused(log: &[u8], refused: &[(usize, Vec<u8>)]) -> Vec<u8> {
 }
 
 /// [log] with those of [words] its snapshot has deleted there again as [rows] have them ([LearnState::remember]), what
-/// was written since as it is. False, nothing written, where it has none of them deleted.
+/// was written since as it is, and so the English words of [rows] it has not, which leave no mark deleted. False, nothing
+/// written, where it has none of them deleted.
 pub fn with_rows(log: &[u8], words: &HashSet<Text>, rows: &[LearnRecord], to: &mut Vec<u8>) -> bool {
     let spans = spans(log);
     let (mut reader, mut state) = (Reader::new(), LearnState::new());
@@ -187,10 +188,18 @@ pub fn with_rows(log: &[u8], words: &HashSet<Text>, rows: &[LearnRecord], to: &m
     });
     let Some(tail) = tail else { return false };
     let deleted: HashSet<Text> = words.iter().filter(|t| state.buried.contains(*t)).cloned().collect();
-    if deleted.is_empty() {
+    let english: HashSet<Text> = rows
+        .iter()
+        .filter_map(|r| match r {
+            LearnRecord::EnWordRow { word, .. } if !state.en_words.contains_key(word) => Some(word.clone()),
+            _ => None,
+        })
+        .collect();
+    if deleted.is_empty() && english.is_empty() {
         return false;
     }
     state.remember(&Gone::new(deleted), rows);
+    state.remember_english(&english, rows);
     to.extend_from_slice(&log[..RecordFormat::HEADER_SIZE]);
     write_snapshot(&state, state.cut, &mut |b| to.extend(b), reader.kinds(), &|_| true);
     to.extend_from_slice(&log[tail..spans.last().map_or(tail, |s| s.1)]);
