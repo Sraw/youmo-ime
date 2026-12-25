@@ -1439,7 +1439,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
-  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and youmo-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
+  the buckets are made: `StrokeWords.of` (the app's `EngineAssets` and youmo-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
   and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
   −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
   2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
@@ -1447,12 +1447,19 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
   characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
   5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
-  to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread (`build`: 0.5 s
-  on a Mac, 1 s on an emulator), else on a thread of their own at the first 分词 (`ready`: the warm-up behind,
-  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew; a making under way stops when 笔画 is left (`StrokeWords.drop` from `EngineAssets.dropStrokes`, looked at every 4 096 words) and none starts after); a
-  lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
-  `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
-  the 390 000 words). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
+  to the parts by `Vocabulary.length`/`char`, its text made only for a match. The buckets, `byFirst`, the long
+  words' list and every score are a file, `WordFile` (`stroke/word_file.rs`, a `DataFile` of kind 5, 3.1 MB), since scoring
+  every word takes 0.2 s on a desktop core and seconds on an old phone, which no key may wait for: `engine/table/stroke-words.data`
+  in the text pack from v5 on (`youmo-dict stroke-words`, in `compileEngineTables`; under `engine/table/` because apps before
+  0.8.1 refuse a pack with files anywhere new). With an older pack it is made once on the phone, in pieces as the
+  keyboard idles (`StrokeWords::warm_up_some`, `Making::work`: 1 024 words scored, or 8 192 put in their lists or sorted
+  there, a millisecond or so on a desktop), and kept as `stroke-words.ymc` in the additions' indexes directory
+  (`StrokeWordFiles`; not where only the app may write there: made in memory each time then), written beside under a
+  name no other build has and renamed; deleted once the pack brings its own. Either is told apart by the CRCs the
+  headers of `pinyin.data` and `stroke.data` have (`word_file_key`) and by `WordFile::VERSION`, **raised when the scoring, the order or
+  the format changes**; one that does not fit or is damaged is as none. A mapped one stays open through every switch
+  (30 KB), one in memory is let go with 笔画. Tests: `word_file.rs` (random words against each list sorted by itself),
+  `tests/runtime/stroke_words.rs` (made once, a full disk, a kill before the rename, a damaged file, another pack, two at once). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
   first, walked whole up to `MAX_LOOKED` (`BUCKETED` 4 the longest bucketed). First, up to `TYPED_FIRST` (4) of what
   was put in whole lately (`Habits.typedWhole`: `wordUses` with no reading in the last 30 typing days, by 笔画 or a
   table, most used then last used, the 5 000 first of all lengths, gathered once a day and each commit's put in place, `habits::Whole`)

@@ -24,8 +24,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::process::ExitCode;
 use text::{Fail, Ordered, Result, ensure, fixed, read};
 use youmo_engine::PinyinData;
-use youmo_engine::data::{CharInfo, CharLevels, Misreading, WordLayers};
+use youmo_engine::data::{CharInfo, CharLevels, CodeTable, Misreading, WordIndex, WordLayers};
 use youmo_engine::runtime::factory;
+use youmo_engine::stroke::{Strokes, char_score, rank_words};
 use youmo_engine::user::word_pack;
 use youmo_engine::voice::is_han_script;
 use youmo_host::chinese_converter::{ChineseConverter, OpenCcData};
@@ -40,7 +41,7 @@ struct Command {
 
 const MANY: usize = usize::MAX;
 
-const COMMANDS: [Command; 16] = [
+const COMMANDS: [Command; 17] = [
     Command {
         synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--char-readings <char-readings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
@@ -82,6 +83,12 @@ codes of a 五笔 table `table` compiles; --note is a comment on its first line:
         about: "each character's one stroke order: the shapes, then the kinds of the rest",
         inputs: (2, 2),
         run: strokes,
+    },
+    Command {
+        synopsis: "stroke-words -o <out> --pinyin <pinyin.data> <stroke.data>",
+        about: "the pinyin data's words by their characters' first strokes, ranked, as 笔画's 分词 finds them",
+        inputs: (1, 1),
+        run: stroke_words,
     },
     Command {
         synopsis: "emoji -o <out> --test <emoji-test.txt> --lexicon <emoji.tsv> --pinyin <pinyin.data> <annotations/zh.xml>",
@@ -524,6 +531,14 @@ fn strokes(o: &Options) -> Result<()> {
     let table = table::strokes((&read(orders)?, orders), (&read(kinds)?, kinds))?;
     println!("strokes: {} characters", table.entries.len());
     o.write(table.bytes()?)
+}
+
+fn stroke_words(o: &Options) -> Result<()> {
+    let (held, table) = (o.data("--pinyin")?, bytes(&o.inputs[0])?);
+    let data = PinyinData::open(&held, true)?;
+    let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+    let strokes = Strokes::new(CodeTable::open(&table, true)?, char_score(&data, &index))?;
+    o.write(rank_words(&strokes, &data, &index))
 }
 
 fn emoji_data(o: &Options) -> Result<()> {

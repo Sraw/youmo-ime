@@ -83,6 +83,8 @@ pub mod files {
     pub const PINYIN_DATA: &str = "engine/pinyin.data";
     pub const ENGLISH_DATA: &str = "engine/english.data";
     pub const STROKE_DATA: &str = "engine/stroke.data";
+    /// 笔画's words ready ranked ([`WordFile`](crate::stroke::word_file::WordFile)); older text packs have none.
+    pub const STROKE_WORDS: &str = "engine/table/stroke-words.data";
     pub const EMOJI_DATA: &str = "engine/emoji.data";
     pub const CHAIZI_DATA: &str = "engine/chaizi.data";
     pub const AUX_CODE_DATA: &str = crate::stroke::aux_code::BUILT_IN;
@@ -409,7 +411,7 @@ impl<'d> EngineAssets<'d> {
             Some(Warm::Small) => drop(self.models.get()),
             Some(Warm::Large) => drop(self.large.get()),
             Some(Warm::Strokes(s)) => s.warm_up(),
-            Some(Warm::StrokeWords(w)) => w.build(),
+            Some(Warm::StrokeWords(w)) => _ = w.warm_up_some(),
             Some(Warm::English(e)) => e.warm_up(),
             Some(Warm::Chaizi) => _ = self.chaizi(),
             Some(Warm::KeyedParts(letters, scheme)) => _ = self.keyed_parts(&letters, scheme),

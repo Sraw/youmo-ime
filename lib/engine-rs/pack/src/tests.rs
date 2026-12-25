@@ -626,3 +626,17 @@ fn the_older_text_format_is_still_taken_and_a_build_of_it_alone_refuses_the_newe
     let m = Manifest::parse(&manifest_json("text", 2, built::TEXT_MIN_FORMAT, FILES)).unwrap();
     assert!(!old_build.needs_newer_app(&m) && !old_build.needs_update(&m));
 }
+
+// as text pack 5 brings 笔画's words to an app of 0.8.0: a file in the pack's own directories is taken, whatever its name
+#[test]
+fn a_file_this_build_does_not_know_comes_in_with_the_pack() {
+    let root = scratch("shelf-unknown");
+    let (s, ..) = shelf(&root);
+    s.load(true);
+    let files: &[(&str, &[u8])] = &[FILES[0], ("engine/table/stroke-words.data", b"ranked"), FILES[1]];
+    let pack = signed_pack(test_seed(), &manifest_json("text", 5, built::TEXT_FORMAT, files), files);
+    let r = import(&s, &pack);
+    assert!(matches!(r, ImportResult::Imported { .. }), "{r:?}");
+    let dir = s.dir(PackKind::Text).unwrap();
+    assert_eq!(std::fs::read(dir.join("engine/table/stroke-words.data")).unwrap(), b"ranked");
+}

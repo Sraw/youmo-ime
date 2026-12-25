@@ -115,6 +115,12 @@ pub struct Lexicon<'d> {
     opened: Vec<(std::sync::Weak<DictionaryFile<'d>>, &'d crate::data::Bytes)>,
 }
 
+fn keep_stroke_words(assets: &EngineAssets, additions: Option<&Additions>) {
+    if let Some(shelf) = assets.shelf() {
+        shelf.keep_stroke_words(additions.and_then(|a| a.indexes.as_deref()));
+    }
+}
+
 impl<'d> Lexicon<'d> {
     /// [on_error]: told an edit the additions' save refused, and a list not read or written.
     pub fn new(
@@ -123,6 +129,7 @@ impl<'d> Lexicon<'d> {
         additions: Option<Additions>,
         on_error: super::learner::OnError,
     ) -> Self {
+        keep_stroke_words(&assets, additions.as_ref());
         Lexicon {
             on_error: on_error.clone(),
             assets,
@@ -333,6 +340,7 @@ impl<'d> Lexicon<'d> {
     pub fn reload(&mut self, additions: Additions) {
         let before = self.additions.as_ref().map(|a| a.dictionaries.clone()).unwrap_or_default();
         let changed = additions.dictionaries != before;
+        keep_stroke_words(&self.assets, Some(&additions));
         self.additions = Some(additions);
         *self.phrases.borrow_mut() = None;
         *self.common_words.borrow_mut() = None;

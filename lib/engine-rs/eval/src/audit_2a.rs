@@ -651,11 +651,16 @@ fn stroke(b: &mut Bench) -> Result<()> {
             w.build();
             w
         });
-        for n in [100_000, v.size()] {
-            b.sheet.of(format!("the buckets of {n} words, a score ready"), || {
-                StrokeWords::new(&strokes, v, n, |id| data.model.score1(id as i32))
-            });
+        let w = StrokeWords::of(&strokes, data, index);
+        let mut pieces = Vec::new();
+        while !w.is_built() {
+            pieces.push(took(|| w.warm_up_some()).1);
         }
+        b.sheet.put("the warm-up's last piece", pieces.pop().expect("a piece"));
+        pieces.into_iter().for_each(|t| b.sheet.put("another of its pieces", t));
+        b.sheet.of(format!("the buckets of {} words, a score ready", v.size()), || {
+            StrokeWords::new(&strokes, v, |id| data.model.score1(id as i32))
+        });
     }
     Ok(())
 }
@@ -679,7 +684,8 @@ fn table(b: &mut Bench) -> Result<()> {
         let file = b.data.join(youmo_engine::runtime::shelf::TABLE_DIR).join(method.file);
         for _ in 0..b.rounds.div_ceil(4) {
             let d = crate::table::dictionary(&file.to_string_lossy())?;
-            b.sheet.of(format!("{}: codes by character, of {} entries", table.name, d.size()), || d.encode(&u16s("我们")));
+            b.sheet
+                .of(format!("{}: codes by character, of {} entries", table.name, d.size()), || d.encode(&u16s("我们")));
         }
     }
     Ok(())
@@ -768,7 +774,11 @@ fn unicode(b: &mut Bench) -> Result<()> {
 /// C-shared-03-well-01, C-shared-03-well-05, D-ffi-04-02, A-core-04-well-05: what a talk takes of the user's words.
 fn voice(b: &mut Bench) -> Result<()> {
     // as many characters as the enhanced recognizer's
-    let mut chars: Vec<Text> = (0x4e00u32..0xa000).chain(0x3400..0x4dc0).filter_map(char::from_u32).map(|c| u16s(c.encode_utf8(&mut [0; 4]))).collect();
+    let mut chars: Vec<Text> = (0x4e00u32..0xa000)
+        .chain(0x3400..0x4dc0)
+        .filter_map(char::from_u32)
+        .map(|c| u16s(c.encode_utf8(&mut [0; 4])))
+        .collect();
     chars.truncate(27_584);
     let words = b.words(6_000)?;
     for (rec, added) in [("0 words added", 0), ("1,000 words added", 1_000), ("5,000 words added", 5_000)] {
@@ -782,7 +792,8 @@ fn voice(b: &mut Bench) -> Result<()> {
         println!("# {rec}: {} words of the user's", said(e.user_words(None)).len());
         for _ in 0..b.rounds.div_ceil(4) {
             let words = b.sheet.of(format!("{rec}: all of voice_words"), || t.voice_words(&chars, true));
-            let all: Vec<RsUserWord> = b.sheet.of(format!("{rec}: 1 the user's words read"), || said(e.user_words(None)));
+            let all: Vec<RsUserWord> =
+                b.sheet.of(format!("{rec}: 1 the user's words read"), || said(e.user_words(None)));
             b.sheet.of(format!("{rec}: 2 whether each is held, words"), || {
                 said(e.rare_held(all.iter().map(|w| w.text.clone()).collect()))
             });
@@ -932,18 +943,28 @@ fn small(b: &mut Bench) -> Result<()> {
         }
         s.of("each character's readings, a second copy", || char_readings_of(&data.dictionary, &data.vocabulary));
         let own = EngineSettings {
-            own_keys: Some(["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"].map(String::from).to_vec()),
+            own_keys: Some(
+                ["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"]
+                    .map(String::from)
+                    .to_vec(),
+            ),
             ..EngineSettings::default()
         };
         s.of("a layout's own groups made", || own.own_keyboard());
         let k = NineKeyLetters::g14();
-        s.of("1000 places on a key of 14", || (0..1000).map(|i| k.against(k.key(b'q' as u16), i % 2, 0.3)).sum::<f32>());
+        s.of("1000 places on a key of 14", || {
+            (0..1000).map(|i| k.against(k.key(b'q' as u16), i % 2, 0.3)).sum::<f32>()
+        });
         s.of("1000 places on a key of 14, halves alone", || {
             (0..1000).map(|i| NineKeyLetters::against_halves(i % 2, 0.3)).sum::<f32>()
         });
-        s.of("9 keys' letters copied 100 times", || (0..100).map(|_| NineKeyLetters::standard().clone()).count());
+        s.of("9 keys' letters copied 100 times", || {
+            (0..100).map(|_| NineKeyLetters::standard().clone()).collect::<Vec<_>>()
+        });
     }
-    for (name, keys) in [("9", NineKeyLetters::standard()), ("14", NineKeyLetters::g14()), ("18", NineKeyLetters::g18())] {
+    for (name, keys) in
+        [("9", NineKeyLetters::standard()), ("14", NineKeyLetters::g14()), ("18", NineKeyLetters::g18())]
+    {
         for _ in 0..rounds.div_ceil(4) {
             let words = youmo_engine::pinyin::LatinWords::of(&data.dictionary);
             let input: Vec<u16> = u16s("he").iter().map(|&c| keys.key(c)).collect();
@@ -955,12 +976,15 @@ fn small(b: &mut Bench) -> Result<()> {
     // 200 words of a code scored after the same two
     let words = engine::text_words(data, index);
     let ready = TextWords::new(&data.model, index, Ready(&data.model));
-    let texts: Vec<Text> = likeliest(data, 200).iter().map(|l| u16s(l.split('\t').next().unwrap_or_default())).collect();
+    let texts: Vec<Text> =
+        likeliest(data, 200).iter().map(|l| u16s(l.split('\t').next().unwrap_or_default())).collect();
     let before = words.last_two(&u16s("我们今天"));
     let (p2, p1) = (before[0], before[before.len() - 1]);
     for _ in 0..rounds {
-        let a: f32 = s.of("200 words scored, the context at each", || texts.iter().map(|t| words.log_prob(t, p2, p1)).sum());
-        let c: f32 = s.of("200 words scored, the context once", || texts.iter().map(|t| ready.log_prob(t, p2, p1)).sum());
+        let a: f32 =
+            s.of("200 words scored, the context at each", || texts.iter().map(|t| words.log_prob(t, p2, p1)).sum());
+        let c: f32 =
+            s.of("200 words scored, the context once", || texts.iter().map(|t| ready.log_prob(t, p2, p1)).sum());
         ensure!(a == c, "the scores differ: {a} {c}");
     }
     // the user's chosen among four million merged words: the last
@@ -972,13 +996,16 @@ fn small(b: &mut Bench) -> Result<()> {
         });
     }
     let words = b.words(12_000)?;
-    let entries: Vec<Entry> = words.iter().filter_map(|(t, r)| {
-        let mut w = youmo_engine::user::word_lists::entry(t, "");
-        if w.is_none() {
-            w = youmo_engine::user::word_lists::entry(t, r);
-        }
-        w
-    }).collect();
+    let entries: Vec<Entry> = words
+        .iter()
+        .filter_map(|(t, r)| {
+            let mut w = youmo_engine::user::word_lists::entry(t, "");
+            if w.is_none() {
+                w = youmo_engine::user::word_lists::entry(t, r);
+            }
+            w
+        })
+        .collect();
     println!("# {} words added by hand", entries.len());
     for n in [1_000, 10_000] {
         let mut lists = WordLists::new(None, crate::learner::silent());
@@ -992,7 +1019,9 @@ fn small(b: &mut Bench) -> Result<()> {
 /// A-core-01-well-03, -04, -05: English's keys by their place in a word, with words of the user's and one blocked.
 fn english(b: &mut Bench) -> Result<()> {
     let sentence = "the information about international development should probably understand something different";
-    for (rec, added, block) in [("rec5k", 0, false), ("rec5k", 0, true), ("rec5k", 1_000, false), ("rec5k", 5_000, false)] {
+    for (rec, added, block) in
+        [("rec5k", 0, false), ("rec5k", 0, true), ("rec5k", 1_000, false), ("rec5k", 5_000, false)]
+    {
         let mut t = b.typist(rec, &[]);
         let e = t.engine_probed().clone();
         for w in made_english(added) {
@@ -1023,7 +1052,9 @@ fn english(b: &mut Bench) -> Result<()> {
         let name = format!("{added} words added{}", if block { ", 8 common ones blocked" } else { "" });
         said(t.set_method(im::ENGLISH, true));
         said(t.field("", true, true));
-        for (keyboard, round) in ["full", "nine"].iter().flat_map(|k| (0..b.rounds.div_ceil(5) + 1).map(move |r| (*k, r))) {
+        for (keyboard, round) in
+            ["full", "nine"].iter().flat_map(|k| (0..b.rounds.div_ceil(5) + 1).map(move |r| (*k, r)))
+        {
             for word in sentence.split(' ') {
                 for (i, c) in word.chars().enumerate() {
                     let digit = i32::from(b"22233344455566677778889999"[(c as u8 - b'a') as usize] - b'0');
@@ -1033,7 +1064,13 @@ fn english(b: &mut Bench) -> Result<()> {
                     };
                     let (_, one) = took(|| said(t.key(Key::Char(c), true)));
                     if round > 0 {
-                        let at = if i == 0 { "1" } else if i < 4 { "2-4" } else { "5 on" };
+                        let at = if i == 0 {
+                            "1"
+                        } else if i < 4 {
+                            "2-4"
+                        } else {
+                            "5 on"
+                        };
                         b.sheet.put(format!("{keyboard}, {name}: key {at}"), one);
                     }
                 }
@@ -1064,7 +1101,9 @@ fn filter(b: &mut Bench) -> Result<()> {
                     b.sheet.of(format!("{name}{typed}: stroke {}", i + 1), || said(t.key(key, true)));
                 }
                 said(t.key(Key::named("filter:clear").expect("a key"), true));
-                b.sheet.of(format!("{name}{typed}: tone 4"), || said(t.key(Key::named("filter:tone:4").expect("a key"), true)));
+                b.sheet.of(format!("{name}{typed}: tone 4"), || {
+                    said(t.key(Key::named("filter:tone:4").expect("a key"), true))
+                });
                 said(t.key(Key::named("filter:clear").expect("a key"), true));
                 said(t.key(Key::named("filter:singles:off").expect("a key"), true));
                 said(t.reset());
@@ -1103,7 +1142,9 @@ fn rubbing(b: &mut Bench) -> Result<()> {
             doc.told(&mut t);
             words.iter().skip(round).take(16).for_each(|w| _ = doc.word(&mut t, w));
             for i in 0..20 {
-                b.sheet.of(format!("{level} after {long} words: backspace {i}, the key"), || said(t.key(Key::Backspace, true)));
+                b.sheet.of(format!("{level} after {long} words: backspace {i}, the key"), || {
+                    said(t.key(Key::Backspace, true))
+                });
                 doc.0.pop();
                 b.sheet.of(format!("{level} after {long} words: backspace {i}, the text told"), || doc.told(&mut t));
             }
@@ -1115,9 +1156,8 @@ fn rubbing(b: &mut Bench) -> Result<()> {
 /// Whose a key's allocations are: the share of each function
 /// named, inlined or not. Slow: every allocation's stack is read.
 fn whose(b: &mut Bench) -> Result<()> {
-    let names = [
-        "ink_over", "Snapshot", "phrase", "sync", "rerank", "lattice", "segment", "habit", "to_string", "host", "ffi",
-    ];
+    let names =
+        ["ink_over", "Snapshot", "phrase", "sync", "rerank", "lattice", "segment", "habit", "to_string", "host", "ffi"];
     for (name, options, nine_on) in [("26 keys", &[][..], false), ("9 keys", &[][..], true)] {
         let mut t = b.typist("rec5k", options);
         warm(&t);

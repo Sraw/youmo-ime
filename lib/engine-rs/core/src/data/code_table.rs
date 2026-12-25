@@ -156,6 +156,11 @@ impl<'a> CodeTable<'a> {
         Ok(CodeTable { header, rules, buf, codes, texts })
     }
 
+    /// What tells its file from any other.
+    pub fn identity(&self) -> u32 {
+        DataFile::identity(&self.buf)
+    }
+
     /// For a loop over many entries: the view made once, not at each unit.
     #[inline]
     pub fn codes(&self) -> StringTable<'_> {

@@ -6,15 +6,18 @@
 //! assets own the [Shelf]; what it makes is shared, so an owner holding the data and the engine together can hold it.
 
 use super::LoadError;
-use super::assets::Blobs;
+use super::assets::{Blobs, files};
 use crate::data::{CodeTable, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, ModelScores, TextWords, char_readings_of};
+use crate::platform::{LogFile, UserFiles};
 use crate::session::predictions::ModelWords;
-use crate::stroke::{StrokeIndex, StrokeWords, Strokes};
+use crate::stroke::word_file::WordFile;
+use crate::stroke::{StrokeIndex, StrokeWords, Strokes, WordFiles};
 use crate::table::{TableDictionary, TableOptions};
 use std::cell::{OnceCell, RefCell};
 use std::io;
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// `InputMethodCatalog.TABLE_DIR`.
 pub const TABLE_DIR: &str = "engine/table";
@@ -63,6 +66,7 @@ pub struct Shelf<'d> {
     stroke_index: RefCell<Option<Rc<StrokeIndex<'d, 'd>>>>,
     stroke_words: RefCell<Option<Rc<StrokeWords<'d, 'd>>>>,
     char_readings: Rc<OnceCell<Rc<CharReadings>>>,
+    word_files: Rc<StrokeWordFiles<'d>>,
     /// The model's words of a text, as tables and 笔画 weigh them where no user is.
     pub words: &'d ModelWords<'d>,
 }
@@ -84,8 +88,14 @@ impl<'d> Shelf<'d> {
             stroke_index: RefCell::new(None),
             stroke_words: RefCell::new(None),
             char_readings: Rc::default(),
+            word_files: Rc::new(StrokeWordFiles { blobs, cache: RefCell::default(), mapped: OnceCell::new() }),
             words,
         }
+    }
+
+    /// Where 笔画's words are kept once ranked, beside the tables' indexes, where the text pack has them not.
+    pub fn keep_stroke_words(&self, indexes: Option<&dyn UserFiles>) {
+        *self.word_files.cache.borrow_mut() = indexes.map(|d| d.file(STROKE_WORDS_CACHE));
     }
 
     /// The model's words the shelf is made with, which the owner keeps beside the data.
@@ -114,7 +124,12 @@ impl<'d> Shelf<'d> {
     pub fn stroke_words(&self) -> Option<Rc<StrokeWords<'d, 'd>>> {
         let strokes = self.strokes?;
         let mut held = self.stroke_words.borrow_mut();
-        Some(held.get_or_insert_with(|| Rc::new(StrokeWords::of(strokes, self.data, self.index))).clone())
+        Some(
+            held.get_or_insert_with(|| {
+                Rc::new(StrokeWords::of(strokes, self.data, self.index).with_files(self.word_files.clone()))
+            })
+            .clone(),
+        )
     }
 
     /// `dropStrokes`: 笔画's ranks and word buckets (megabytes) let go while another input method types, made again
@@ -165,6 +180,49 @@ impl<'d> Shelf<'d> {
                 super::queries::beyond_basic(&t.text(i), into);
             }
         }
+    }
+}
+
+// named as the tables' indexes, which backups leave out
+const STROKE_WORDS_CACHE: &str = "stroke-words.ymc";
+
+// 笔画's words ready ranked: the text pack's, or the cache made for an older one
+struct StrokeWordFiles<'d> {
+    blobs: &'d dyn Blobs,
+    cache: RefCell<Option<Arc<dyn LogFile>>>,
+    // kept through every switch: opening the cache reads it whole, and the system pages a mapped file out by itself
+    mapped: OnceCell<Rc<WordFile>>,
+}
+
+impl StrokeWordFiles<'_> {
+    fn held(&self, file: WordFile) -> Rc<WordFile> {
+        let file = Rc::new(file);
+        if file.is_mapped() {
+            let _ = self.mapped.set(file.clone());
+        }
+        file
+    }
+}
+
+impl WordFiles for StrokeWordFiles<'_> {
+    fn ready(&self, key: &str, words: usize) -> Option<Rc<WordFile>> {
+        if let Some(file) = self.mapped.get() {
+            return Some(file.clone());
+        }
+        // an unreadable one is as none: the words are ranked here, as with a pack that has it not
+        let packed = self.blobs.load(files::STROKE_WORDS).ok();
+        if let Some(file) = packed.and_then(|b| WordFile::open(b, key, words, false).ok()) {
+            if let Some(cache) = self.cache.borrow().as_ref().filter(|c| c.exists()) {
+                cache.delete();
+            }
+            return Some(self.held(file));
+        }
+        WordFile::cached(&**self.cache.borrow().as_ref()?, key, words).map(|f| self.held(f))
+    }
+
+    fn keep(&self, key: &str, words: usize, made: &[u8]) -> Option<Rc<WordFile>> {
+        // no room, say: made again next time
+        WordFile::keep(&**self.cache.borrow().as_ref()?, key, words, made).ok().map(|f| self.held(f))
     }
 }
 

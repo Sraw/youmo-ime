@@ -25,6 +25,7 @@ pub mod session_dump;
 mod shape;
 mod strokes;
 mod unicode;
+pub mod word_file;
 mod words;
 
 pub use filter::{
@@ -39,7 +40,7 @@ pub use sentence::Spans;
 pub use session::{BlockWith, CodeBlocks, IDLE_SPLIT, SHOWN_WILDCARD, StrokeOptions, StrokeParts, StrokeSession};
 pub use shape::StrokeShape;
 pub use strokes::{CharScore, Strokes, char_score, lookup_found};
-pub use words::StrokeWords;
+pub use words::{StrokeWords, WordFiles, rank_words};
 
 use crate::lattice::{ModelScores, TextWords};
 
