@@ -491,7 +491,8 @@ export default function typingHarnessTest() {
           Typing.text('很远');
           h.clock.advance(1100);
           field.readable = true;
-          h.clock.advance(1000);
+          // read at 3 s, and again a second later
+          h.clock.advance(2000);
           const early = Typing.shown.said;
           if (taken === 'late') {
             field.text = '你好很远';
@@ -502,6 +503,124 @@ export default function typingHarnessTest() {
           h.close();
         }
         expect(said.join(' / ')).assertEqual('很远||刚才没上屏的：你好 / 你好很远|| / 你好很远||');
+      }));
+    // @Uat("VO-170")
+    it('aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt', 0,
+      async () => harnessCase('TypingHarness/aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt', async () => {
+        const moves = (at: number): void => ImeEvents.selectionChanged(at, at);
+        const puts = (field: FakeField, text: string): void => {
+          field.text = text;
+          field.start = field.end = text.length;
+          moves(text.length);
+        };
+        // [what is done once the app took it, what is said after]
+        const rows: [string, (h: KeyboardHarness, field: FakeField) => void][] = [
+          ['Return', () => {
+            Typing.newLine();
+          }],
+          ['sent', (_h: KeyboardHarness, field: FakeField) => {
+            puts(field, '你好');
+            puts(field, '');
+          }],
+          ['the cursor moved', (_h: KeyboardHarness, field: FakeField) => {
+            field.start = field.end = 0;
+            moves(0);
+          }],
+          ['the cursor moved by the keyboard', () => Typing.moveCursor(false, -1)],
+          ['a space of the app\'s', (_h: KeyboardHarness, field: FakeField) => {
+            field.text = '你好 ';
+            field.start = field.end = 3;
+          }],
+          ['a character deleted', (h: KeyboardHarness) => {
+            h.tap('backspace');
+            h.settle();
+          }],
+          ['the next talk\'s preview', () => {
+            Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+            Typing.voiceCompose('', '今天');
+          }]
+        ];
+        const said: string[] = [];
+        for (const row of rows) {
+          const field = new FakeField(undefined, undefined, '', '', true);
+          const h = await KeyboardHarness.typing(field);
+          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voiceCommit('你好');
+          Typing.voiceEnded();
+          Typing.offerAtNext('你好');
+          field.inserts = 'made';
+          field.text = '你好';
+          field.start = field.end = 2;
+          row[1](h, field);
+          field.readable = true;
+          let shown = '';
+          for (let i = 0; i < 8; i++) {
+            h.clock.advance(1000);
+            shown = shown.length > 0 ? shown : Typing.shown.said;
+          }
+          said.push(`${row[0]}:${shown}`);
+          h.close();
+        }
+        expect(said.join(' / ')).assertEqual(rows.map((r) => `${r[0]}:`).join(' / '));
+      }));
+    // @Uat("VO-170")
+    it('anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice', 0,
+      async () => harnessCase('TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice', async () => {
+        const seen: string[] = [];
+        for (const told of [true, false]) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voiceCommit('你好');
+          Typing.voiceEnded();
+          Typing.offerAtNext('你好');
+          field.inserts = 'made';
+          field.readable = true;
+          h.clock.advance(1000);
+          h.clock.advance(1000);
+          h.clock.advance(1000);
+          const offered = Typing.shown.said;
+          field.text = '你好';
+          field.start = field.end = 2;
+          if (told) {
+            ImeEvents.selectionChanged(2, 2);
+          }
+          const after = Typing.shown.said;
+          Typing.undoAct();
+          seen.push(`${offered}|${after}|${field.text}`);
+          h.close();
+        }
+        expect(seen.join(' / ')).assertEqual('刚才没上屏的：你好||你好 / 刚才没上屏的：你好|刚才没上屏的：你好|你好');
+      }));
+    // @Uat("VO-170")
+    it('aFieldThatCannotBeReadIsAskedLessAndLess', 0, async () => harnessCase('TypingHarness/aFieldThatCannotBeReadIsAskedLessAndLess',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+        Typing.shown.showing = true;
+        field.inserts = 'throws';
+        field.readable = false;
+        Typing.voiceCommit('你好');
+        Typing.voiceEnded();
+        Typing.offerAtNext('你好');
+        field.reads.splice(0);
+        const at: number[] = [];
+        for (let s = 1; s <= 95; s++) {
+          h.clock.advance(1000);
+          if (field.reads.length > 0) {
+            at.push(s);
+          }
+          field.reads.splice(0);
+        }
+        h.close();
+        expect(at.join()).assertEqual('1,3,7,15,31,61,91');
       }));
     // @Uat("VO-62")
     it('thePhonesHeatIsToldAtTheStartAsItChangesAndEveryTenSeconds', 0,

@@ -906,6 +906,26 @@ fn english_types_its_own_marks_and_words_and_itself_where_it_may_not_suggest() {
     assert_eq!(typed(&mut t, "th").preedit, "th");
 }
 
+// @Uat("EN-62")
+#[test]
+fn english_is_offered_but_put_in_as_typed_where_it_may_not_correct() {
+    let mut t = Typist::open(&full_pack("no-corrects", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    let goes = |t: &mut Typist, key: Key| {
+        let offered = !typed(t, "recieve").candidates.is_empty();
+        (offered, t.key(key, true).unwrap().commit)
+    };
+    assert_eq!(goes(&mut t, Key::Space), (true, "receive ".into()));
+    t.set_corrects(false);
+    assert_eq!(goes(&mut t, Key::Space), (true, "recieve ".into()));
+    assert_eq!(goes(&mut t, Key::Char(',')), (true, "recieve,".into()));
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+    // a code's field learns nothing either
+    t.field("", true, false).unwrap();
+    let r = "hel".chars().map(|c| t.key(Key::Char(c), false).unwrap()).last().unwrap();
+    assert!(!r.candidates.is_empty(), "offered though not learned");
+}
+
 // @Uat("TM-04", "TM-05", "TM-12")
 #[test]
 fn a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned() {

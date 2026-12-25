@@ -876,6 +876,8 @@ export class Engine {
   setWordHints(on: boolean): void;
   /** The field is a terminal's (fieldIsTerminal): marks half width till turned there, nothing learned, English as it is. */
   setTerminal(on: boolean): void;
+  /** Whether a space or a mark may put English's word in place of the one typed. */
+  setCorrects(on: boolean): void;
   /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
    *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
    *  Android's default, and one whose key or value the schema does not have (logged). */
@@ -3802,9 +3804,20 @@ export function voiceSpeedStop(): void;
 /** What a talk whose field went ends with, kept for the next field; partly: some of it is in. */
 export function voiceFieldLeft(partly: boolean): string;
 
-/** A text turnedAway put aside, as a field starts: 'yes', 'no', or 'aside' still; same: the one it was thrown at, now: its
- *  text before the cursor, typed: what went in since. */
-export function asideNow(text: string, now: string | null, same: boolean, typed: string): string;
+/** What was done in a field since a text was thrown at it: typed and still there, characters deleted past those, anything
+ *  else (Return, a command, the cursor moved), and whether it had some text, then or since. */
+export interface AsideSince {
+  typed: string;
+  deleted: number;
+  other: boolean;
+  stood: boolean;
+}
+
+/** A text turnedAway put aside: 'yes' where it is sure not to be in, 'no', or 'aside' still; same: the field it was thrown
+ *  at, before and after: its text as read, 1000 on each side of the cursor, pending: a preview or a word half typed stands
+ *  in it. */
+export function asideNow(text: string, before: string | null, after: string | null, same: boolean, since: AsideSince,
+  pending: boolean): string;
 
 /** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
 export function voiceRestOf(text: string, shown: string): string;

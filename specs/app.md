@@ -2954,10 +2954,16 @@ resets it and ends the engine's window.
   fcitx's turn is offered, and goes into the same field restarted. HarmonyOS drops and counts them in `Voice::turn`.
   Where a preview and the text write a number differently (两点半, 2:30), `rest_of` ends the cut at the whole number,
   never inside it; where the preview has only its hour, the number is kept whole: doubled is seen, lost is not.
-  A text HarmonyOS's `insertTextSync` threw at may be in yet: `aside_now` asks the field once it can be read, with what
-  was typed since (`Typing.wentInSince`) taken off its end first, again every second while it cannot, and drops nothing
-  it is not sure of. In a field that stays it is offered only once two reads a second apart lack it: a busy app may read
-  as it was and take the text after. Tests: `taken.rs`, `unwritten.rs`, `Typing.test.ets`, `Voice.test.ets`.
+  A number said digit by digit goes on inside it (一三八, 138…), from two digits on: 二 may be 二十五.
+  A text HarmonyOS's `insertTextSync` threw at may be in yet. `aside_now` offers it only where it is sure not to be in,
+  as a doubled text is worse than one not offered: with typing alone since (`AsideSince.typed`), the end before it is
+  looked at; after a Return, a command, a deletion or the cursor moved, both sides are searched, 1000 characters each,
+  and past those it is not known; a field emptied since was sent; a preview or a word half typed is waited out. In a
+  field that stays two reads a second apart must lack it, as a busy app may read as it was. One that cannot be read is
+  asked after 1, 2, 4 … 30 s, and soon once it tells its cursor. An offer on show goes once its text turns up, and is
+  looked for again at the tap. Left as it is: 好 not taken where 你好 stood already reads as in, and is not offered.
+  One-time codes: `Typing.codeField` offers English's words, and `set_corrects(false)` puts in what was typed; IME Kit
+  tells them, Android does not, where they are any number's. Tests: `taken.rs`, `unwritten.rs`, `Typing.test.ets`, `Voice.test.ets`.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
   `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;
   each push timed with the `leavingText` asked after it).

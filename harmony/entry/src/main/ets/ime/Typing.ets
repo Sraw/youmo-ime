@@ -6,7 +6,7 @@ import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@ki
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
-import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, handwritingWritable, tempMode, InputMethods, KeyReply, KeyTap, LearnedItem,
+import { AddressOffer, AddressRead, AsideSince, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, handwritingWritable, tempMode, InputMethods, KeyReply, KeyTap, LearnedItem,
   FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
@@ -71,6 +71,7 @@ const OWED_MS = 100;
 const UNDO_MS = 3000;
 // the panel's hide may come after what was thrown at as it went
 const ASIDE_MS = 1000;
+const ASIDE_MOST_MS = 30000;
 // back past what was typed meanwhile
 const ASIDE_READ = 1000;
 
@@ -139,6 +140,8 @@ interface Unwritten {
   at: number;
   // till it is known whether its field has it
   aside: Aside | undefined;
+  // as it was till then
+  was?: Aside;
 }
 
 interface Waited {
@@ -299,6 +302,8 @@ const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE,
   inputMethodEngine.PATTERN_DATETIME, inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
+// English's words are offered in one, no more: a code is not language
+const CODE_PATTERNS: number[] = [inputMethodEngine.PATTERN_ONE_TIME_CODE];
 const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI];
 const CANNOT_SELECT = '这个输入框不能选中文字';
 const LINES_IN_TERMINAL = '多行内容请用终端自己的粘贴（长按）';
@@ -413,6 +418,8 @@ export class Typing {
   // the field's, safe until it says otherwise
   // its pattern's: a password's, a number's, a one-time code's
   private static asTypedField: boolean = true;
+  // a one-time code's
+  private static codeField: boolean = false;
   // a terminal's, told by its app: what goes in is run, not kept as text
   private static terminalField: boolean = false;
   // a URL's or an email's: English suggests, corrects, capitalises and glides nothing there (the board's english_field)
@@ -758,7 +765,7 @@ export class Typing {
   }
 
   private static learns(): boolean {
-    return (Typing.settler?.learns ?? false) && !Typing.ownField() && !Typing.terminalField;
+    return (Typing.settler?.learns ?? false) && !Typing.ownField() && !Typing.terminalField && !Typing.codeField;
   }
 
   // a field of this app learns nothing, as Android's (CapabilityFlags.forField); the UAT build's do, standing in for
@@ -1059,6 +1066,7 @@ export class Typing {
       Typing.edit(() => {
         engine.setWordHints(!Typing.passwordField && !Typing.addressField);
         engine.setTerminal(Typing.terminalField);
+        engine.setCorrects(!Typing.codeField);
       });
     }
   }
@@ -1338,10 +1346,27 @@ export class Typing {
         Typing.settleAside(client, false);
         Typing.sayUnwritten();
       }
-    }, ASIDE_MS);
+    }, Typing.asideMs);
+    Typing.asideMs = Math.min(Typing.asideMs * 2, ASIDE_MOST_MS);
   }
 
   private static awaiting: number = -1;
+  // till the next read, longer each time
+  private static asideMs: number = ASIDE_MS;
+
+  // the field answers again, or is looked at again: read soon
+  private static awaitAsideAnew(): void {
+    // not put off by each key of one who types on
+    if (Typing.awaiting >= 0 && Typing.asideMs <= 2 * ASIDE_MS) {
+      return;
+    }
+    if (Typing.unwritten.some((l: Unwritten) => l.aside !== undefined)) {
+      Clock.stop(Typing.awaiting);
+      Typing.awaiting = -1;
+      Typing.asideMs = ASIDE_MS;
+      Typing.awaitAside();
+    }
+  }
 
   // [starts]: as a field starts. In one that stays, a busy app may read as it was before a text it takes yet: lacking it
   // twice, a wait apart, it has none
@@ -1350,19 +1375,39 @@ export class Typing {
       if (l.aside === undefined) {
         return true;
       }
-      const field = Typing.fieldIdentity();
-      // one that tells nothing of itself may be the same
-      const same = field.length === 0 || l.aside.field.length === 0 || l.aside.field === field;
-      const away = asideNow(l.aside.text, Typing.before(client, ASIDE_READ), same, Typing.wentInSince.substring(l.aside.at));
+      const away = Typing.asideIn(client, l.aside);
       const lacked = l.aside.lacked === true;
       l.aside.lacked = away === 'yes';
+      if (away === 'yes') {
+        Typing.asideMs = ASIDE_MS;
+      }
       if (away === 'yes' && (starts || lacked)) {
+        l.was = l.aside;
         l.aside = undefined;
       } else if (away !== 'no') {
         Typing.awaitAside();
       }
       return away !== 'no';
     });
+  }
+
+  private static tookLate(client: Field, l: Unwritten): boolean {
+    const was = l.was;
+    return was !== undefined && Typing.sameAs(was) && Typing.asideIn(client, was) === 'no';
+  }
+
+  // an offer on show is taken back once its field has the text, or may
+  private static takeBack(): void {
+    const client = Typing.client;
+    if (!Typing.offering || client === undefined) {
+      return;
+    }
+    const back = Typing.offered.filter((l: Unwritten) => Typing.tookLate(client, l));
+    if (back.length > 0) {
+      Typing.dropOffered(back);
+      Typing.unsaid(true);
+      Typing.sayUnwritten();
+    }
   }
 
   /** The field is told to have ended: what it is not seen to have taken is not in it. */
@@ -1372,6 +1417,9 @@ export class Typing {
       Typing.settleAside(Typing.client);
     }
     Typing.aside = undefined;
+    // never read, and something done there since: it may be in
+    Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => l.aside === undefined ||
+      !(l.aside.since.other || l.aside.since.deleted > 0 || l.aside.since.typed.length > 0));
     Typing.unwritten.forEach((l: Unwritten) => {
       l.aside = undefined;
     });
@@ -1394,7 +1442,11 @@ export class Typing {
       }
       Typing.tell(`刚才没上屏的：${from > 0 ? '…' : ''}${all.substring(from)}`, () => {
         Typing.dropOffered(ready);
-        Typing.text(all, '', false);
+        const client = Typing.client;
+        const now = ready.filter((l: Unwritten) => client === undefined || !Typing.tookLate(client, l));
+        if (now.length > 0) {
+          Typing.text(now.map((l: Unwritten) => l.text).join(''), '', false);
+        }
       }, '放到这里', OFFERED_MS);
       Typing.offering = true;
       Typing.offered = ready;
@@ -1438,9 +1490,7 @@ export class Typing {
       Typing.forgetNext();
     }
     Typing.sayUnwritten();
-    if (Typing.unwritten.some((l: Unwritten) => l.aside !== undefined)) {
-      Typing.awaitAside();
-    }
+    Typing.awaitAsideAnew();
   }
 
   /** A password's, a one-time code's, a terminal's: its text is offered to no other field, nor another's to it. */
@@ -1534,6 +1584,7 @@ export class Typing {
     TouchGuide.look();
     Typing.asTypedField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
     Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
+    Typing.codeField = attribute !== undefined && fieldAmong(attribute.inputPattern, CODE_PATTERNS);
     Typing.terminalField = attribute !== undefined &&
       fieldIsTerminal(attribute.inputPattern, attribute.bundleName ?? '', attribute.placeholder ?? '');
     if (Typing.privateField()) {
@@ -1616,6 +1667,13 @@ export class Typing {
     if (moved || slid) {
       Typing.changes++;
     }
+    for (const s of Typing.sinces) {
+      s.stood = s.stood || newBegin > 0;
+      // at the start of one never seen to have any: still empty
+      s.other = s.other || (s.stood && (moved || slid));
+    }
+    Typing.takeBack();
+    Typing.awaitAsideAnew();
     if (moved) {
       Typing.endMarks();
     }
@@ -1662,7 +1720,7 @@ export class Typing {
     // not attachField's: the attributes told just before another field's start have made it the same by then
     const anew = name !== Typing.addressesOf;
     Typing.addressesOf = name;
-    const learns = !Typing.closedField && !Typing.ownField() && Typing.settings.useHabits;
+    const learns = !Typing.closedField && !Typing.codeField && !Typing.ownField() && Typing.settings.useHabits;
     const read = field === 'text' || !learns ? undefined : Typing.around(client, true);
     const s = Typing.settings;
     Typing.edit(() => {
@@ -1757,7 +1815,7 @@ export class Typing {
       return;
     }
     let wants = false;
-    if (Typing.english() && !Typing.plainField && !Typing.addressField && !Typing.terminalField && Typing.settings.englishAutoCaps) {
+    if (Typing.english() && !Typing.plainField && !Typing.addressField && !Typing.terminalField && !Typing.codeField && Typing.settings.englishAutoCaps) {
       // the field's text is from before a write it has not told
       const before = Typing.editing.settled() ? Typing.before(client, CAPS_READ) : null;
       if (before === null) {
@@ -1801,7 +1859,7 @@ export class Typing {
   /** A key goes to the app itself, whose Return may send: what waits is not judged. */
   static changedPast(up: boolean): void {
     if (!up) {
-      Typing.edit(() => Typing.editing.changedPast());
+      Typing.edit(() => Typing.pastChanged());
     }
   }
 
@@ -1809,13 +1867,46 @@ export class Typing {
   static stopping: boolean = false;
   // the last thrown at, for [offerAtNext] to keep aside
   private static aside: Aside | undefined = undefined;
-  // what went in while one waits to be told of, each from its [at] on
-  private static wentInSince: string = '';
+  // of each still waiting to be told of, or offered
+  private static sinces: AsideSince[] = [];
+
+  // [text] typed, [deleted] characters gone before the cursor, else anything that may have changed the field
+  private static did(text: string, deleted: number = 0): void {
+    for (const s of Typing.sinces) {
+      if (text.length > 0 && !Typing.closedField) {
+        s.typed += text;
+      } else if (deleted > 0) {
+        const typed = Array.from(s.typed);
+        s.typed = typed.slice(0, Math.max(0, typed.length - deleted)).join('');
+        s.deleted += Math.max(0, deleted - typed.length);
+      } else {
+        s.other = true;
+      }
+    }
+  }
+
+  private static pastChanged(): void {
+    Typing.did('');
+    Typing.editing.changedPast();
+  }
+
+  // one that tells nothing of itself may be the same
+  private static sameAs(aside: Aside): boolean {
+    const field = Typing.fieldIdentity();
+    return field.length === 0 || aside.field.length === 0 || aside.field === field;
+  }
+
+  private static asideIn(client: Field, aside: Aside): string {
+    const same = Typing.sameAs(aside);
+    const sides = same ? Typing.sides(client, ASIDE_READ, ASIDE_READ) : undefined;
+    return asideNow(aside.text, sides?.before ?? null, sides?.after ?? null, same, aside.since,
+      Typing.voicePreviewed || (Typing.wordInField() && Typing.composing()));
+  }
 
   // a talk's own waits with it till its end
   private static asideWaiting(): boolean {
     return Typing.voiceTalk?.asideWaits?.() === true ||
-      Typing.unwritten.some((l: Unwritten) => l.aside !== undefined);
+      Typing.unwritten.some((l: Unwritten) => l.aside !== undefined || l.was !== undefined);
   }
 
   // [text] was thrown at: whether the field lacks it all the same, or may, and it is to be offered at the next one
@@ -1828,10 +1919,17 @@ export class Typing {
           Typing.stopping);
       }
     });
-    if (away === 'aside' && !Typing.asideWaiting()) {
-      Typing.wentInSince = '';
+    if (!Typing.asideWaiting()) {
+      Typing.sinces = [];
     }
-    Typing.aside = away === 'aside' ? { text: text, field: Typing.fieldIdentity(), at: Typing.wentInSince.length } : undefined;
+    Typing.aside = undefined;
+    if (away === 'aside') {
+      const at = Typing.editing.selected();
+      const since: AsideSince = { typed: '', deleted: 0, other: false, stood: at !== null && at[0] > 0 };
+      Typing.sinces.push(since);
+      Typing.asideMs = ASIDE_MS;
+      Typing.aside = { text: text, field: Typing.fieldIdentity(), since: since };
+    }
     return away !== 'no';
   }
 
@@ -1917,7 +2015,7 @@ export class Typing {
       Typing.edit(() => Typing.editing.forgetUnwritten());
       Typing.showKept();
     } else {
-      Typing.edit(() => Typing.editing.changedPast());
+      Typing.edit(() => Typing.pastChanged());
     }
     Typing.ink?.restart();
     Typing.shown.clipboard = false;
@@ -3229,6 +3327,7 @@ export class Typing {
     Typing.edit(() => {
       Typing.editing.sliding(steps);
       for (let i = Math.abs(steps); i > 0; i--) {
+        Typing.did('');
         client.moveCursorSync(way);
       }
     });
@@ -3446,7 +3545,7 @@ export class Typing {
     beforeCommand(Typing.gestures(client));
     Typing.edit(() => {
       Typing.editing.stopSwipes();
-      Typing.editing.changedPast();
+      Typing.pastChanged();
     });
     Typing.takeAll(client, cut, says, Typing.changes, TAKE_TRIES);
   }
@@ -3535,7 +3634,7 @@ export class Typing {
     beforeCommand(Typing.gestures(client));
     Typing.edit(() => {
       Typing.editing.stopSwipes();
-      Typing.editing.changedPast();
+      Typing.pastChanged();
     });
     client.sendExtendAction(action).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
@@ -3590,7 +3689,7 @@ export class Typing {
     beforeCommand(Typing.gestures(client));
     Typing.edit(() => {
       Typing.editing.stopSwipes();
-      Typing.editing.changedPast();
+      Typing.pastChanged();
     });
     const edge = toStart ? 0 : FAR;
     let from = edge;
@@ -3825,7 +3924,7 @@ export class Typing {
     beforeCommand(Typing.gestures(client));
     Typing.edit(() => {
       Typing.editing.stopSwipes();
-      Typing.editing.changedPast();
+      Typing.pastChanged();
     });
     Typing.edit(() => select ? client.selectByMovementSync({ direction: way }) : client.moveCursorSync(way));
   }
@@ -4013,9 +4112,6 @@ export class Typing {
 
   // told to 重复上屏; [hidden]: a clip shown as dots
   private static wentIn(text: string, hidden: boolean = false, talk?: number): void {
-    if (!Typing.closedField && Typing.asideWaiting()) {
-      Typing.wentInSince += text;
-    }
     Typing.last.told(text, talk, hidden || Typing.closedField || Typing.ownField());
   }
 
@@ -4345,18 +4441,24 @@ export class Typing {
           some = true;
           last = e.text;
           deleted = false;
+          Typing.did(e.text);
         } else if (e.kind === 'select') {
           client.selectByRangeSync({ start: e.count, end: e.to });
+          Typing.did('');
         } else if (e.kind === 'delete') {
           client.deleteForwardSync(e.count);
           deleted = true;
+          Typing.did('', e.count);
         } else if (e.kind === 'delete-after') {
           client.deleteBackwardSync(e.count);
+          Typing.did('');
         } else if (e.kind === 'move') {
+          Typing.did('');
           client.moveCursorSync(e.count < 0 ? inputMethodEngine.CURSOR_LEFT : inputMethodEngine.CURSOR_RIGHT);
         } else if (e.kind === 'preview-end') {
           Typing.endPreview(client);
         } else {
+          Typing.did('');
           client.sendKeyFunction(e.count).catch((e: Object) => {
             hilog.warn(DOMAIN, TAG, 'enter: %{public}s', messageOf(e));
           });
@@ -4407,7 +4509,9 @@ export class Typing {
     Typing.attribute = undefined;
     Typing.asTypedField = true;
     Typing.terminalField = false;
-    Typing.wentInSince = '';
+    Typing.codeField = false;
+    Typing.sinces = [];
+    Typing.asideMs = ASIDE_MS;
     Typing.awaiting = -1;
     Typing.addressField = false;
     Typing.passwordField = false;

@@ -239,7 +239,7 @@ export default function commonHarnessTest() {
     // @Uat("EN-62")
     it('englishIsOfferedInANumberFieldAndGoesInAsItIsInAPassword', 0,
       async () => harnessCase('CommonHarness/englishIsOfferedInANumberFieldAndGoesInAsItIsInAPassword', async () => {
-        const h = await KeyboardHarness.typing(new FakeField());
+        const h = await KeyboardHarness.typing(new FakeField(), settings([ENGLISH_AUTO_CAPS, true]));
         taps(h, ['lang']);
         const goes = (pattern: number, digits: string[]): string => {
           const field = new FakeField(pattern);
@@ -251,7 +251,7 @@ export default function commonHarnessTest() {
             taps(h, ['back']);
           }
           h.type('hel');
-          const offered = Typing.shown.candidates.includes('hello');
+          const offered = Typing.shown.candidates.some((w: string) => /^hel[a-z]/i.test(w));
           taps(h, ['space']);
           return `${field.text}|${offered}`;
         };
@@ -259,8 +259,21 @@ export default function commonHarnessTest() {
           inputMethodEngine.PATTERN_PASSWORD].map((p: number) => goes(p, []));
         // against a digit, as anywhere
         const after = [inputMethodEngine.PATTERN_TEXT, inputMethodEngine.PATTERN_NUMBER].map((p: number) => goes(p, ['1', '2']));
+        // a code's: as typed, nothing learned of it, no capital; a number's as any other
+        const kept = [inputMethodEngine.PATTERN_ONE_TIME_CODE, inputMethodEngine.PATTERN_NUMBER].map((p: number) => {
+          const field = new FakeField(p);
+          h.switchField(field);
+          if (h.acts.board === 'Number') {
+            taps(h, ['back']);
+          }
+          const caps = Typing.shown.wantsCaps;
+          h.type('teh');
+          taps(h, ['space']);
+          return `${field.text}|${caps}`;
+        });
         h.close();
-        expect(seen.join()).assertEqual('hel |true,hel |true,hel |true,hel |false');
+        expect(kept.join()).assertEqual('teh |false,The |true');
+        expect(seen.join()).assertEqual('Hel |true,Hel |true,hel |true,hel |false');
         expect(after[1]).assertEqual(after[0]);
       }));
     // @Uat("EN-10", "EN-41", "EN-42")

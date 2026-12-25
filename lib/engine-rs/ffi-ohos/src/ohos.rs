@@ -574,6 +574,12 @@ impl Engine {
         self.typist.set_word_hints(on);
     }
 
+    /// [Typist::set_corrects].
+    #[napi(catch_unwind)]
+    pub fn set_corrects(&mut self, on: bool) {
+        self.typist.set_corrects(on);
+    }
+
     /// [Typist::set_terminal].
     #[napi(catch_unwind)]
     pub fn set_terminal(&mut self, on: bool) -> Result<()> {
@@ -1124,11 +1130,31 @@ fn away(away: editing::Away) -> String {
     .into()
 }
 
-/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text,
-/// [typed] what went in since.
+/// [editing::Since].
+#[napi(object)]
+pub struct AsideSince {
+    pub typed: String,
+    pub deleted: i32,
+    pub other: bool,
+    pub stood: bool,
+}
+
+/// A text [Editing::turned_away] put aside: `same` the field it was thrown at, `before` and `after` its text as read (1000
+/// on each side), [since] what was done there, [pending] a preview or a word half typed stands in it.
 #[napi(catch_unwind)]
-pub fn aside_now(text: String, now: Option<Utf16String>, same: bool, typed: String) -> String {
-    away(editing::aside_now(&text, lossy(now).as_deref(), same, &typed))
+pub fn aside_now(
+    text: String,
+    before: Option<Utf16String>,
+    after: Option<Utf16String>,
+    same: bool,
+    since: AsideSince,
+    pending: bool,
+) -> String {
+    let (before, after) = (lossy(before), lossy(after));
+    let field = before.as_deref().zip(after.as_deref());
+    let AsideSince { typed, deleted, other, stood } = since;
+    let since = editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending };
+    away(editing::aside_now(&text, field, same, &since))
 }
 
 #[napi]

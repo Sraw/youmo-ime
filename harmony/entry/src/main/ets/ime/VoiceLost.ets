@@ -1,6 +1,8 @@
 // Whether the end of a talk tells that its field, left meanwhile, took with it something said: the
 // field refused a text and had nothing of the talk, or what the layer showed was never in the field.
 
+import type { AsideSince } from 'libyoumo_ohos.so';
+
 /** What of [text] a field that took nothing after lacks, [shown] its preview then. */
 export type RestOf = (text: string, shown: string) => string;
 
@@ -8,8 +10,8 @@ export type RestOf = (text: string, shown: string) => string;
 export interface Aside {
   text: string;
   field: string;
-  /** Where in what was typed since it was thrown at ([Typing.wentInSince]) it stands. */
-  at: number;
+  /** What was done there since, which Typing goes on writing. */
+  since: AsideSince;
   /** Its field, staying, was last read without it. */
   lacked?: boolean;
 }
@@ -32,7 +34,7 @@ function added(pieces: Piece[], text: string, aside: Aside | undefined): Piece[]
     const one: Piece = { text: text, aside: aside };
     return pieces.concat([one]);
   }
-  const both: Piece = { text: last.text + text, aside: { text: before.text + aside.text, field: aside.field, at: aside.at } };
+  const both: Piece = { text: last.text + text, aside: { text: before.text + aside.text, field: aside.field, since: before.since } };
   return pieces.slice(0, -1).concat([both]);
 }
 

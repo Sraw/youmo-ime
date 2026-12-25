@@ -35,7 +35,12 @@ pub fn rest_of(text: &str, shown: &str) -> String {
     }
     let mut at = same;
     if let Some(&end) = shown.get(same..).and_then(<[char]>::last) {
-        at = after_tail(&text, &shown, same, after_as_much(&text, same, &shown[same..]));
+        let near = after_as_much(&text, same, &shown[same..]);
+        at = within_number(&text, near, &shown).unwrap_or_else(|| after_tail(&text, &shown, same, near));
+        // 3:00 and 三点钟
+        if matches!(text.get(at), Some('钟' | '整')) && text[at - 1] == '点' && shown.contains(&':') {
+            at += 1;
+        }
         while text.get(at).is_some_and(|c| matches!(c, '%' | '％') || !end.is_alphanumeric() && !c.is_alphanumeric()) {
             at += 1;
         }
@@ -51,6 +56,10 @@ fn in_units_of(text: &str, shown: &str) -> String {
         if !shown.contains(written) && !text.contains(said) && text.contains(written) {
             shown = shown.replace(said, written);
         }
+    }
+    // 三点钟 and 3:00
+    for whole in ['钟', '整'].into_iter().filter(|c| !text.contains(*c)) {
+        shown = shown.replace(&format!("点{whole}"), "点");
     }
     shown
 }
@@ -91,7 +100,7 @@ fn token_end(text: &[char], at: usize, digits: bool) -> usize {
 
 // characters of a number however written: a time's 半 and colon too
 fn is_of_number(c: char) -> bool {
-    c.is_ascii_digit() || is_figure(c) || matches!(c, '半' | '刻' | ':' | '：' | '.' | '%' | '％')
+    c.is_ascii_digit() || is_figure(c) || matches!(c, '半' | '刻' | '比' | ':' | '：' | '.' | '%' | '％')
 }
 
 fn is_time(token: &[char]) -> bool {
@@ -173,12 +182,30 @@ fn after_as_much(text: &[char], from: usize, shown: &[char]) -> usize {
         let end = of_text.get(&at).copied().unwrap_or_else(|| token_end(text, at, in_shown));
         much -= if is_letter(text[at]) { much.min(end - at) } else { usize::from(text[at].is_alphanumeric()) };
         // the hour alone was shown: its minutes are nowhere in the field
-        if much == 0 && !of_text.contains_key(&at) && is_time(&text[at..end]) && ends_in_hour(shown) {
+        if much == 0
+            && !of_text.contains_key(&at)
+            && is_time(&text[at..end])
+            && !text[at..end].ends_with(&[':', '0', '0'])
+            && ends_in_hour(shown)
+        {
             return at;
         }
         at = end;
     }
     at
+}
+
+/// Where a number said digit by digit goes on, [shown] having its first ones alone (一三八, 13812345678): [end] is past it.
+/// One digit is too little to tell: 二 may be 二十五.
+fn within_number(text: &[char], end: usize, shown: &[char]) -> Option<usize> {
+    let digit =
+        |c: &char| c.to_digit(10).or_else(|| "零一二三四五六七八九".chars().position(|d| d == *c).map(|d| d as u32));
+    let run = |t: &[char]| t.iter().rev().map_while(digit).collect::<Vec<_>>();
+    let (whole, begun) = (run(&text[..end]), run(shown));
+    let part = |t: &[char], n: usize| t.len().checked_sub(n + 1).is_some_and(|i| is_of_number(t[i]));
+    let more = whole.len().checked_sub(begun.len()).filter(|n| *n > 0)?;
+    let apart = begun.len() > 1 && !part(&text[..end], whole.len()) && !part(shown, begun.len());
+    (apart && whole[more..] == begun).then_some(end - more)
 }
 
 /// After [shown]'s last three characters, or two, where [text] has them past [from], the nearest to [near]; else [near].
@@ -248,6 +275,18 @@ mod tests {
             // more was said of the time than the preview has: the whole of it, nothing of it lost
             ("下午2:30出发", "下午两点", "2:30出发"),
             ("下午3:15出发", "下午三", "3:15出发"),
+            ("下午3:00开会", "下午三点", "开会"),
+            ("下午3:00开会", "下午三点钟", "开会"),
+            ("下午3:00开会", "下午三点整", "开会"),
+            ("下午三点钟开会", "下午3:00", "开会"),
+            ("下午3:15出发", "下午三点钟", "3:15出发"),
+            ("比分3:2赢了", "比分三比二", "赢了"),
+            ("比分三比二赢了", "比分3:2", "赢了"),
+            ("13812345678", "一三八一二三", "45678"),
+            ("一三八一二三四五六七八", "138123", "四五六七八"),
+            ("电话13812345678谢谢", "店话13812", "345678谢谢"),
+            ("电话13812345678谢谢", "电话一三八一二三四五六七八", "谢谢"),
+            ("一共25人", "一共二十五", "人"),
         ] {
             assert_eq!(rest_of(text, shown), rest, "{text} {shown}");
         }

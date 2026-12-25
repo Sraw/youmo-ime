@@ -53,17 +53,57 @@ pub enum Away {
     Yes,
 }
 
-/// [text] put aside, as a field starts: [same] the one it was thrown at, [now] its text before the cursor.
-pub fn aside_now(text: &str, now: Option<&str>, same: bool, typed: &str) -> Away {
-    let Some(now) = now.filter(|_| same) else { return if same { Away::Aside } else { Away::Yes } };
-    let (now, typed, text) = (units(now), units(typed), units(text));
+/// As much of each side is read; past it the text may be, once the cursor moved.
+pub const ASIDE_READ: usize = 1000;
+
+/// What was done in its field since a text was thrown at.
+#[derive(Clone, Debug, Default)]
+pub struct Since {
+    /// Typed and still there, so far as the keyboard took it back itself.
+    pub typed: String,
+    /// Characters deleted past those.
+    pub deleted: usize,
+    /// Return, a command, the cursor moved.
+    pub other: bool,
+    /// The field had some text, then or since.
+    pub stood: bool,
+    /// A preview or a word half typed stands in it.
+    pub pending: bool,
+}
+
+/// [text] put aside: [same] the field it was thrown at, [field] its text on each side of the cursor. Yes only where it is
+/// sure not to be in: offered then, it would else go in twice.
+pub fn aside_now(text: &str, field: Option<(&str, &str)>, same: bool, since: &Since) -> Away {
+    let done = since.other || since.deleted > 0 || !since.typed.is_empty();
+    if !same {
+        return if done { Away::No } else { Away::Yes };
+    }
+    let Some((before, after)) = field else { return Away::Aside };
+    let left = text.chars().count().saturating_sub(since.deleted);
+    // sent, or taken back: with it or without cannot be told
+    if left == 0 || before.is_empty() && after.is_empty() && (done || since.stood) {
+        return Away::No;
+    }
+    let text = units(&text.chars().take(left).collect::<String>());
     let text = last(&text);
-    let has = match now.strip_suffix(&typed[..]) {
-        Some(before) => before.ends_with(text),
-        // more was done than typing: wherever it is, the user sees it
-        None => now.windows(text.len().max(1)).any(|w| w == text),
+    let (before, after) = (units(before), units(after));
+    let at = |t: &[u16]| t.windows(text.len()).rposition(|w| w == text);
+    let has = match before
+        .strip_suffix(&units(&since.typed)[..])
+        .filter(|_| !since.other && !since.pending && since.deleted == 0)
+    {
+        // words after it that were not typed since are older than it, as it is then
+        Some(b) => {
+            at(b).is_some_and(|i| !String::from_utf16_lossy(&b[i + text.len()..]).chars().any(char::is_alphanumeric))
+                || at(&after).is_some()
+        }
+        None => at(&[&before[..], &after[..]].concat()).is_some() || before.len().max(after.len()) >= ASIDE_READ,
     };
-    if has { Away::No } else { Away::Yes }
+    match (has, since.pending) {
+        (true, _) => Away::No,
+        (false, true) => Away::Aside,
+        (false, false) => Away::Yes,
+    }
 }
 
 fn last(text: &[u16]) -> &[u16] {
@@ -615,7 +655,7 @@ mod tests {
             (Some("说：今天"), true, Away::No),
             (Some("说："), true, Away::Yes),
         ] {
-            assert_eq!(aside_now("今天", now, same, ""), away, "{now:?} {same}");
+            assert_eq!(aside_now("今天", now.map(|n| (n, "")), same, &Since::default()), away, "{now:?} {same}");
         }
     }
 
@@ -632,8 +672,38 @@ mod tests {
             ("说：今天很", "很好", Away::No),
             ("说：很", "很好", Away::Yes),
         ] {
-            assert_eq!(aside_now("今天", Some(now), true, typed), away, "{now} {typed}");
+            let since = Since { typed: typed.into(), ..Since::default() };
+            assert_eq!(aside_now("今天", Some((now, "")), true, &since), away, "{now} {typed}");
         }
+    }
+
+    // @Uat("VO-170")
+    #[test]
+    fn what_may_be_in_is_not_offered_whatever_was_done_after_it() {
+        let since =
+            |typed: &str, deleted, other| Since { typed: typed.into(), deleted, other, stood: true, pending: false };
+        let word = Since { pending: true, ..since("", 0, false) };
+        for (why, before, after, since, away) in [
+            ("Return", "今天很好\n", "", since("\n", 0, true), Away::No),
+            ("sent", "", "", since("", 0, true), Away::No),
+            ("sent by the app's own button", "", "", since("", 0, false), Away::No),
+            ("a word half typed after it", "今天很好hel", "", word.clone(), Away::No),
+            ("half typed, and lacking it", "说：hel", "", word, Away::Aside),
+            ("a space the app added", "今天很好 ", "", since("", 0, false), Away::No),
+            ("the same under what was typed", "今天很好 嗯", "", since("嗯", 0, false), Away::No),
+            ("its end deleted", "今天很", "", since("", 1, false), Away::No),
+            ("all of it deleted", "说：", "", since("", 4, false), Away::No),
+            ("the cursor before it", "", "今天很好", since("", 0, true), Away::No),
+            ("the cursor before it, not told", "", "今天很好", since("", 0, false), Away::No),
+            ("the cursor in it", "今天", "很好", since("", 0, true), Away::No),
+            ("the cursor moved, and lacking it", "说", "：", since("", 0, true), Away::Yes),
+            ("said before too, and lacking it", "今天很好，他说", "", since("", 0, false), Away::Yes),
+        ] {
+            assert_eq!(aside_now("今天很好", Some((before, after)), true, &since), away, "{why}");
+        }
+        let far = "说".repeat(ASIDE_READ);
+        assert_eq!(aside_now("今天很好", Some((&far, "")), true, &since("", 0, true)), Away::No, "past what is read");
+        assert_eq!(aside_now("今天很好", None, false, &since("", 0, true)), Away::No, "another field, none the wiser");
     }
 
     #[test]

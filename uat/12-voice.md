@@ -616,7 +616,7 @@
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
 - **操作**：按住空格说一句，松开，出字后到 **设置 → 关于 → 诊断** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句长的，出了半句就按返回收起键盘，再点一下输入框；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
-- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。上屏的半句和后半句数字写法不同（「两点半」和「2:30」）时，接上也不多不少一个字。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
+- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。上屏的半句和后半句数字写法不同（「两点半」和「2:30」、「三比二」和「3:2」、「三点钟」和「3:00」）时，后半句从这个数字后面接起；上屏的只有整点、后半句有几分（「三点」和「3:15」）时，整个「3:15」再写一遍，不丢掉几分。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`；youmo-voice `taken::tests::the_rest_of_a_text_is_what_its_preview_lacks`。
 
 ### VO-92 [P1] 鸿蒙：测速跑完一遍
@@ -640,8 +640,8 @@
 ### VO-170 [P1] 鸿蒙：语音没写进去时又打了字，没写进去的还会提示
 - **前提**：鸿蒙，语音能用。应用卡住、不收字手工做不出来，由自动测试断言；真机上碰到时照预期看。
 - **操作**：点麦克风说「你好」，应用正卡着没回答；接着打「很远」，应用恢复。
-- **预期**：框里没有「你好」时，键盘上方提示「刚才没上屏的：你好」，点 **放到这里** 就补上；框里其实已经有「你好很远」时不提示。应用没恢复前不提示。
-- **自动**：harness `TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt`、`TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`；youmo-engine-ohos `unwritten::tests::what_was_typed_after_it_does_not_hide_whether_the_field_has_it`。
+- **预期**：框里没有「你好」时，键盘上方提示「刚才没上屏的：你好」，点 **放到这里** 就补上；框里其实已经有「你好很远」时不提示。应用没恢复前不提示。「你好」晚了才写进去，之后按了回车、发了出去、删了字、挪了光标、又说了一句，都不提示；已经在提示时「你好」出现在框里，提示收起，点 **放到这里** 也不会打两遍。
+- **自动**：harness `TypingHarness/whatWasTypedAfterATextThrownAtNeitherHidesNorLosesIt`、`TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`、`TypingHarness/aTextTakenLateIsNotOfferedAgainWhateverIsDoneAfterIt`、`TypingHarness/anOfferIsTakenBackOnceItsTextIsInAndTappedPutsNoneTwice`、`TypingHarness/aFieldThatCannotBeReadIsAskedLessAndLess`；youmo-engine-ohos `unwritten::tests::what_was_typed_after_it_does_not_hide_whether_the_field_has_it`、`what_may_be_in_is_not_offered_whatever_was_done_after_it`。
 
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。
