@@ -34,7 +34,7 @@
   </row>
   <row split="halves">
     <key id="shift" role="shift" kind="function" width="fill" icon="{shift-icon}" a11y="a11y_key_shift" shortcut="shift"
-         send="caps" double-tap="caps:lock" when="!table !composing"/>
+         send="caps" when="!table !composing"/>
     <key id="apostrophe" role="apostrophe" kind="function" width="fill" label="分词" text-size="16" a11y="a11y_key_separator"
          send="'" shortcut="separator" when="composing !table"/>
     <key id="lookup" role="lookup" kind="function" width="fill" label="拼" text-size="18" text-style="bold"
@@ -60,37 +60,19 @@
     <key id="numbers" role="numbers" kind="function" width="1.2" label="123" text-size="16" text-style="bold"
          send="layout:Number" shortcut="numbers"/>
     <key id="comma" role="comma" kind="function" label="{comma}" send="," shortcut="comma" when="!field=url|email"/>
-    <key id="slash" role="slash" kind="function" label="/" send="commit:/" mark="false" when="field=url">
-      <popup from="none"/>
-    </key>
-    <key id="at" role="at" kind="function" label="@" send="commit:@" mark="false" when="field=email">
-      <popup from="none"/>
-    </key>
+    <key id="slash" role="slash" kind="function" label="/" send="commit:/" mark="false" when="field=url"/>
+    <key id="at" role="at" kind="function" label="@" send="commit:@" mark="false" when="field=email"/>
     <key id="space" role="space" kind="space" face="special" width="fill" label="{ime-name}" text-size="13"
          badge="{hold-badge}" sound="space" send="sym:space" swipe-axis="both" shortcut="space"/>
     <key id="period" role="period" kind="function" label="{period}" send="." shortcut="period" when="!field=url|email"/>
-    <key id="dot" role="dot" kind="function" label="." send="commit:." mark="false" when="field=url|email">
-      <popup from="none"/>
-    </key>
+    <key id="dot" role="dot" kind="function" label="." send="commit:." mark="false" when="field=url|email"/>
     <key id="domain" role="domain" kind="function" width="1.4" label=".com" text-size="16" send="commit:.com" mark="false"
-         when="field=url|email">
-      <popup from="list" as-is="true">
-        <item text=".com"/><item text=".cn"/><item text=".net"/><item text=".org"/>
-      </popup>
-    </key>
+         when="field=url|email"/>
     <key id="lang" role="lang" kind="letter" class="alt-text" icon="language" a11y="a11y_key_switch_language" shortcut="lang"
          send="lang" when="lang-key"/>
     <key id="enter" role="enter" kind="enter" face="special" width="1.5" icon="{return-icon}" a11y="{return}"
-         sound="return" send="sym:Return" shortcut="return" when="!composing, !table">
-      <menu>
-        <item label="Emoji" icon="emoji" do="picker:"/>
-      </menu>
-    </key>
+         sound="return" send="sym:Return" shortcut="return" when="!composing, !table"/>
     <key id="confirm" role="confirm" kind="enter" face="keep" width="1.5" label="{confirm}" text-size="16" text-style="bold"
-         sound="return" send="sym:Return" shortcut="return" when="composing table">
-      <menu>
-        <item label="Emoji" icon="emoji" do="picker:"/>
-      </menu>
-    </key>
+         sound="return" send="sym:Return" shortcut="return" when="composing table"/>
   </row>
 </keyboard>

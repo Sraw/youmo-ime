@@ -9,7 +9,7 @@ struct SwipeKeysView: View {
     /// A key's 确定 refused ([SwipeEditor.tooLong]), as Android and HarmonyOS say it.
     static let tooLongSaid = "所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。"
 
-    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept)
+    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept, layouts: Self.layouts())
     @State private var tabs: [SwipeTab] = []
     @State private var scrolls: [ScrollRow] = []
     /// 宠物's gestures set.
@@ -100,6 +100,13 @@ struct SwipeKeysView: View {
 
     // MARK: settings
 
+    /// The user's layouts typed on now, a tab each.
+    static func layouts() -> [String] {
+        guard let home = Shared.container else { return [] }
+        Schemes.read()
+        return layoutsTypedOn(home: home.path, stored: SettingValues.stored())
+    }
+
     static func read() -> SwipeSettings {
         let s = Shared.settings
         let on = { (k: String) in s?.object(forKey: k) as? Bool ?? true }
@@ -143,7 +150,8 @@ struct SwipeKeysView: View {
     private func reload() {
         let now = Self.read()
         // another page changed what is stored: the page opened anew on it, a step that would undo that too dropped
-        if now != editor.settings() { editor = SwipeEditor(now: now, undo: Self.kept) }
+        let layouts = Self.layouts()
+        if now != editor.settings() || layouts != editor.layouts() { editor = SwipeEditor(now: now, undo: Self.kept, layouts: layouts) }
         tabs = editor.tabs()
         scrolls = editor.scrollRows()
         pets = PetActionsCard.edited(editor)
@@ -177,9 +185,9 @@ struct SwipeKeysView: View {
 
     // MARK: tabs
 
-    static func title(_ form: String) -> String {
-        ["full": "全键盘", "t9": "九键", "g14": "14 键", "g18": "18 键", "zy9": "注音九键", "zyfull": "注音全键盘",
-         "num": "数字键盘", "fn": "功能键"][form] ?? form
+    static func title(_ t: SwipeTab) -> String {
+        t.title.isEmpty ? ["full": "全键盘", "t9": "九键", "g14": "14 键", "g18": "18 键", "zy9": "注音九键", "zyfull": "注音全键盘",
+         "num": "数字键盘", "fn": "功能键"][t.form] ?? t.form : t.title
     }
 
     private var tabStrip: some View {
@@ -187,7 +195,7 @@ struct SwipeKeysView: View {
             HStack {
                 ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
                     let picked = selecting ? t.keys.filter(selected.contains).count : 0
-                    chip(Self.title(t.form) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
+                    chip(Self.title(t) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
                          on: i == tab, id: "swipeTab-\(t.form)") { tab = i }
                 }
                 let set = scrolls.filter(\.set).count
@@ -231,7 +239,7 @@ struct SwipeKeysView: View {
             ForEach(Array(Set(t.rows.flatMap { $0 }.filter(\.elsewhere).map(\.label))).sorted(), id: \.self) { l in
                 Text("这一页的 \(l) 是功能键：长按照常可用，在功能键页改。").font(.caption).foregroundStyle(.secondary)
             }
-        } header: { Text(Self.title(t.form)) }
+        } header: { Text(Self.title(t)) }
     }
 
     private static let functionNames = [
@@ -383,7 +391,7 @@ private struct ItemsEditor: View {
         if let slotKey, drawn {
             MenuStage(editor: editor, slotKey: slotKey, dark: scheme == .dark, version: version) { act {} } refused: { refused = true } placed: { version += 1 }
                 .listRowSeparator(.hidden)
-                .onAppear { drawn = MenuStageView.drawn(slotKey, dark: scheme == .dark) }
+                .onAppear { drawn = MenuStageView.drawn(slotKey, in: editor.layout(), dark: scheme == .dark) }
             // the longest words hold its height, so nothing under it moves
             ZStack(alignment: .topLeading) {
                 Text("选中了「国国国国国国…」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)

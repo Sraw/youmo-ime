@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
+import org.fcitx.fcitx5.android.scene.layout.TableKeys
 
 /**
  * An on-screen keyboard an input method is typed on. The app stores its own enums' names (PinyinKeyboard and
@@ -26,7 +27,7 @@ data class CustomChoice(
     val basedOn: String?,
     val groups: List<String> = emptyList(),
     val drawn: Boolean = true,
-    val tableExtras: Boolean = false,
+    val tableKeys: String = "",
     val stamp: String = "",
     val pads: List<String> = emptyList(),
 )
@@ -101,12 +102,13 @@ object ImKeyboards {
     /** 乱序17's keys are its own 17, no grouping of the 26: nothing else is offered under it, nor a user's layout. */
     fun ownKeyboard(scheme: ShuangpinScheme): Boolean = scheme === ShuangpinScheme.LUAN17
 
-    /** A layout for letters that lacks a table's `;` or `*`: 用在… says why no table is ticked; in the board crate `table_refused`. */
-    fun tableRefused(layout: CustomChoice): Boolean = layout.drawn && layout.family == LETTERS && !layout.tableExtras
+    /** The keys of the table [im] a layout for letters lacks, for 用在… to say; empty where it has them or is no such layout; in the board crate `table_lacks`. */
+    fun tableLacks(im: String, layout: CustomChoice): String =
+        if (layout.drawn && layout.family == LETTERS) TableKeys.missing(im, layout.tableKeys) else ""
 
     /**
      * Whether [im] may be typed on a user's [layout]: `letters` by every input method that chooses (a table if it
-     * has the table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
+     * has that table's code keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
      * the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
      */
     fun usable(im: String, layout: CustomChoice, scheme: ShuangpinScheme): Boolean {
@@ -114,7 +116,7 @@ object ImKeyboards {
         if (im == InputMethodCatalog.SHUANGPIN && ownKeyboard(scheme)) return layout.family == LUAN17
         val table = InputMethodCatalog.hasTableKeys(im)
         return when (layout.family) {
-            LETTERS -> im in TYPED || (table && layout.tableExtras)
+            LETTERS -> im in TYPED || (table && tableLacks(im, layout).isEmpty())
             NINE -> im in TYPED
             ZHUYIN, ZHUYIN_NINE -> im == InputMethodCatalog.PINYIN
             LUAN17 -> false
@@ -167,7 +169,7 @@ object ImKeyboards {
         }
     }
 
-    /** The tables choose alike: any one stands for them. */
+    /** The tables choose alike; the first stands for them, as a layout with its keys missing types none of them. */
     fun imOf(slot: String): String = if (slot == TABLE) InputMethodCatalog.TABLES.keys.first() else slot
 
     /** [on]: it; else, where it was its keyboard, as [afterDelete]; null to leave as it is. */

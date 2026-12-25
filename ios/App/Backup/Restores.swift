@@ -293,6 +293,7 @@ final class Restores {
         pending = p.stillPending ? p : nil
         if p.abandoning { (brought, from) = (nil, nil) }
         changed = true
+        if pending == nil { SettingsMigration.moveLayoutGestures(settings, home: dir, restored: true) }
         // a backup has the base's dictionaries without their compiled file: the keyboard has them once compiled here
         let dictionaries = dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true)
         if FileManager.default.fileExists(atPath: dictionaries.path) {

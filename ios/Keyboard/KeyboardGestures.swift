@@ -173,6 +173,7 @@ extension KeyboardViewController: GestureField {
         gestures.cancel()
         gestures.stop()
         clearsStart()
+        if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
         keys.touches.settings = KeySettings(Shared.settings)
         keys.touches.feedback.fx = FxSettings(Shared.settings)
         keys.touches.password = t.password

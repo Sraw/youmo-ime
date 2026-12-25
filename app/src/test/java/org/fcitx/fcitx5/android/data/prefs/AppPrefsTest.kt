@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows as assertNamedRows
 import org.fcitx.fcitx5.android.data.InputFeedbacks
+import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
@@ -44,6 +45,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
+@Config(application = FcitxApplication::class)
 class AppPrefsTest {
 
     private val sp = RuntimeEnvironment.getApplication().getSharedPreferences("app-prefs-test", Context.MODE_PRIVATE)
@@ -64,7 +66,6 @@ class AppPrefsTest {
 
     // the side 单手模式 was last at is app state: kept across a backup import
     @Test
-    @Config(application = FcitxApplication::class)
     @Uat("PR-53")
     fun theOneHandedSideRememberedIsKeptAfterAnImport() {
         sp.edit { putString("one_handed_side", "Left") }
@@ -381,6 +382,82 @@ class AppPrefsTest {
         assertFalse("not set: 0.5's", prefs.keyboard.swipeDown.getValue())
     }
 
+    // a layout, or their directory, not read for now: nothing stored, no mark, so the next start moves them
+    @Test
+    @Uat("ST-600")
+    fun aLayoutNotReadIsMovedAtAStartThatReadsIt() {
+        val dir = CustomLayouts.dir().apply { mkdirs() }
+        val file = File(dir, "uat-names.xml")
+        val aside = File(dir.path + "-aside")
+        val marked = { "#copied\tlayouts" in sp.getString("key_lists", null).orEmpty() || "#copied\tlayouts" in sp.getString("key_swipes", null).orEmpty() }
+        try {
+            file.writeText(File("../uat/fixtures/layouts/uat-names.layout").readText())
+            sp.edit { putInt("pid", 1) }
+            assertTrue(file.setReadable(false))
+            // root reads it all the same
+            if (!file.canRead()) {
+                AppPrefs(sp).dropRetired()
+                assertFalse("a file", marked())
+            }
+            assertTrue(file.setReadable(true))
+
+            assertTrue(dir.renameTo(aside))
+            dir.writeText("no directory")
+            AppPrefs(sp).dropRetired()
+            assertFalse("the directory", marked())
+            assertTrue(dir.delete() && aside.renameTo(dir))
+
+            // one that is no layout is no reason to wait
+            File(dir, "picture.xml").writeBytes(byteArrayOf(-1, -2, 0))
+            AppPrefs(sp).dropRetired()
+            assertTrue(marked())
+            assertTrue("嘿" in sp.getString("key_lists", null)!!)
+        } finally {
+            if (dir.isFile) dir.delete()
+            if (aside.exists()) aside.renameTo(dir)
+            File(dir, "picture.xml").delete()
+            file.delete()
+        }
+    }
+
+    // 0.8.0 used what a layout wrote for a key of its own held or swiped: the user's settings since, once
+    @Test
+    @Uat("ST-600", "ST-601")
+    fun whatALayoutWroteHeldOrSwipedBecomesTheUsersOnce() {
+        val dir = CustomLayouts.dir().apply { mkdirs() }
+        val file = File(dir, "uat-names.xml")
+        file.writeText(File("../uat/fixtures/layouts/uat-names.layout").readText())
+        fun list() = sp.getString("key_lists", null).orEmpty().lines().firstOrNull { it.startsWith("uat-names/ha\t") }
+        try {
+            // settings never stored: a phone nobody set anything on
+            sp.edit { putInt("pid", 1) }
+            AppPrefs(sp).dropRetired()
+            // its swipe up reaches the list's first
+            assertTrue(list(), "哈哈" in list()!! && "嘿" in list()!!)
+            assertFalse("the app's key stays the app's", "g18/we" in sp.getString("key_swipes", null)!!)
+            val moved = sp.all
+            AppPrefs(sp).dropRetired()
+            assertEquals("a second start", moved, sp.all)
+
+            // taken off by the user since: never put back
+            AppPrefs(sp).setStoredKeyLists(sp.getString("key_lists", null)!!.lines().filterNot { it.startsWith("uat-names/ha\t") }.joinToString("\n"))
+            AppPrefs(sp).dropRetired()
+            assertEquals(null, list())
+
+            // a 0.8.0 backup restored over it: its own list stays, read as one of 0.8.0's
+            sp.edit { putString("key_lists", "@2\nuat-names/ha\tset\t:您\t您"); remove("key_swipes") }
+            AppPrefs(sp).dropRetired()
+            assertEquals("uat-names/ha\tset\t:您\t您", list())
+
+            sp.edit { clear(); putInt("pid", 1) }
+            withoutLibrary { AppPrefs(sp).dropRetired() }
+            AppPrefs(sp).dropRetired()
+            assertTrue("done by the first start that can", "嘿" in list()!!)
+        } finally {
+            file.delete()
+        }
+    }
+
     // pid is stored by the end of the first start, so the next would take it for an upgrade
     @Test
     fun aNewInstallStartedWithoutTheLibraryKeepsTheNewDefaults() {
@@ -500,7 +577,6 @@ class AppPrefsTest {
 
     // the column's lists before the first unlock: what a direct boot's AppPrefs reads, copied at a sync and at every change
     @Test
-    @Config(application = FcitxApplication::class)
     fun theScrollListsAreInTheDeviceProtectedCopy() {
         val de = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication().createDeviceProtectedStorageContext())
         val set = ScrollListStore.Empty.with(ScrollDefaults.NUMBER, listOf(ScrollItem.Text("#"))).serialize()

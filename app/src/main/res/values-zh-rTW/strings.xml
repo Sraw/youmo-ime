@@ -2180,7 +2180,7 @@
     <string name="layout_import_refused">這個佈局匯入不了</string>
     <string name="layout_import_more">……還有 %1$d 條</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
-    <string name="layout_import_too_big">檔案超過 64 KB，佈局不會這麼大</string>
+    <string name="layout_import_too_big">檔案超過 128 KB，佈局不會這麼大</string>
     <string name="layout_import_not_text">這個檔案不是佈局（不是 UTF-8 文字）</string>
     <string name="layout_import_too_many">已經有 %1$d 個自己的佈局，先刪掉一個再匯入</string>
     <string name="layout_import_commits">這個佈局裡有 %1$d 個鍵會直接打出寫好的文字：%2$s</string>
@@ -2201,6 +2201,7 @@
     <string name="layout_quoted">「%1$s」</string>
     <string name="layout_not_deleted">%1$s 沒有刪掉</string>
     <string name="layout_info_unreadable">這個佈局的檔案讀不出，只能刪除。</string>
+    <string name="layout_info_unreadable_holds">這個佈局的檔案讀不出，只能刪除。它在的時候，別的佈局裡寫的長按和滑動存不進 App 的設定；刪掉它就能存。</string>
     <string name="delete_layout">刪除佈局</string>
     <string name="delete_layout_msg">刪除「%1$s」嗎？給它的鍵設的長按、上下滑留著，再匯入同一個佈局就回來。</string>
     <string name="layout_use">用在…</string>
@@ -2275,7 +2276,7 @@
     <string name="layout_finding_commits">%1$s 個鍵點按打出寫死的文字</string>
     <string name="layout_finding_theme_blank">目前主題下這個鍵什麼都不顯示：%1$s</string>
     <string name="layout_finding_unnamed">鍵「%1$s」沒有按鍵名（shortcut=）：在 App 裡改不了它的長按、上下滑</string>
-    <string name="layout_finding_held">%1$s 是%2$s的鍵，這裡寫的長按、角標、滑動不起作用</string>
+    <string name="layout_finding_gestures">長按和滑動請在 App 裡設：%1$s 個鍵上寫的不起作用</string>
     <string name="layout_finding_held_letters">%1$s 是%2$s的鍵，長按跟它走，不按這裡寫的字母；要用這些字母，給它取個自己的鍵名</string>
     <string name="layout_finding_held_popups">這裡寫的 popups= 不起作用，跟%1$s一樣</string>
     <string name="layout_board_emoji">表情</string>
@@ -2287,7 +2288,11 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展開候選右邊那一列成立，這塊鍵盤上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 開關和 action:filter-… 只在展開候選底欄起作用，這塊鍵盤上沒用</string>
-    <string name="layout_finding_table_extras">缺 ; 或 * 鍵，碼表不能用；拼音、雙拼、英文能用</string>
+    <string name="layout_finding_table_none">缺 %1$s 鍵，碼表不能用；拼音、雙拼、英文能用</string>
+    <string name="layout_finding_table_some">缺 %2$s 鍵，%1$s不能用，還用全鍵盤</string>
+    <string name="layout_use_tables_part">%1$s（%2$s，還用全鍵盤）</string>
+    <string name="layout_use_table_lacks">%1$s缺 %2$s</string>
+    <string name="layout_finding_row_wide">這一行的鍵加起來比整行寬，按比例壓窄到放得下</string>
     <string name="layout_finding_full_lacks">數字鍵盤缺 %1$s：數字框裡打不出來（比如金額的負號、小數點）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>
     <string name="layout_finding_split_scaled">分體時這一行在「%2$s」有 %1$s 個鍵，不是 9 或 10 個，分不成左右兩半，只能整行縮小</string>

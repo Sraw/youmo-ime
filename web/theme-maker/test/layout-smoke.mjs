@@ -163,13 +163,13 @@ async function main() {
     await type(`(t) => t.replace('id="number"', 'id="my-number"')`);
     await wait(800);
     const keptBefore = await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker')).then((d) => d && d.doc.xml)`);
-    await type(`(t) => t.replace('</keyboard>', '<!--' + 'x'.repeat(70000) + '--></keyboard>')`);
+    await type(`(t) => t.replace('</keyboard>', '<!--' + 'x'.repeat(140000) + '--></keyboard>')`);
     await wait(800);
     const big = await js(`[...document.querySelectorAll('#problems li')].map((li) => li.textContent)`);
     const blank = await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.toDataURL() === e.toDataURL(); })()`);
-    check(big.length === 1 && /超过 64 KB/.test(big[0]) && !blank, 'past 64 KB: one error, the last drawing kept: ' + JSON.stringify(big).slice(0, 120));
+    check(big.length === 1 && /超过 128 KB/.test(big[0]) && !blank, 'past 128 KB: one error, the last drawing kept: ' + JSON.stringify(big).slice(0, 120));
     const keptAfter = await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker')).then((d) => d && d.doc.xml)`);
-    check(keptAfter !== null && keptAfter === keptBefore && keptAfter.length < 65536, 'past 64 KB: the draft not replaced');
+    check(keptAfter !== null && keptAfter === keptBefore && keptAfter.length < 131072, 'past 128 KB: the draft not replaced');
     await js(`document.getElementById('undo').click()`);
 
     await wait(800);
@@ -324,20 +324,13 @@ async function main() {
 
     await click('e');
     const shared = await js(`[document.getElementById('tab-key').textContent, !!document.querySelector('#tab-key select[aria-label=长按], #tab-key input[aria-label=长按列表]'), document.querySelector('#tab-key select[aria-label=点按]').disabled]`);
-    check(/跟 App 自带的「26 键 E」一样，在 App 的「按键 → 按键字符和快捷键」里设/.test(shared[0]) && !shared[1] && !shared[2], 'E (full/e): its long press and swipes one sentence, no rows that cannot be changed; its tap not');
+    check(!/长按|上滑|下滑|双击|角标/.test(shared[0]) && !shared[1] && !shared[2], 'E: its tap to be changed, no word of long presses, swipes or corners');
 
     await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=字符键打出的文字]'); i.value = '你好'; })()`);
     await js(`[...document.querySelectorAll('#tab-key button')].filter((x) => x.textContent === '加')[1].click()`);
     await wait(300);
     check(/<key id="c1" label="你好" send="commit:你好" shortcut="my-qwerty\/c1"[^>]*\/>/.test(await source()) && (await rowIds(0)).startsWith('q w c1 e'), '字符键 加 left of E, its own name: ' + await rowIds(0));
-    await js(`(() => { const s = document.querySelector('#tab-key select[aria-label=长按]'); s.value = 'commit'; s.dispatchEvent(new Event('change')); })()`);
-    await wait(200);
-    await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=长按的参数]'); i.value = '您好'; i.dispatchEvent(new Event('change')); })()`);
-    await wait(300);
-    check(/<key id="c1"[^>]* long-press="commit:您好"/.test(await source()), 'its long press set: commit:您好');
-    await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=长按列表]'); i.value = '你 好'; i.dispatchEvent(new Event('change')); })()`);
-    await wait(300);
-    check(/<popup from="list"><item text="你"\/><item text="好"\/><\/popup>/.test(await source()), 'its long-press list written');
+    check(!/长按|上滑|下滑|双击|角标/.test(await keyTab()), 'a key of its own: the same');
     await press('删除');
     await wait(300);
     check(!/id="c1"/.test(await source()), '删除 takes it out');
@@ -355,7 +348,7 @@ async function main() {
       '加 into a full row: narrowed, said so, no error: ' + (await count()) + ' ' + await rowIds(0));
     await js(`document.getElementById('undo').click()`);
     await wait(500);
-    check(/^1 个错误/.test(await count()) && (await rowIds(0)).split(' ').length === 11, '↶ once: the narrowing undone, the key still there: ' + (await count()));
+    check(/^0 个错误，[1-9]/.test(await count()) && (await rowIds(0)).split(' ').length === 11, '↶ once: the narrowing undone, the key still there: ' + (await count()));
     await js(`document.getElementById('redo').click()`);
     await wait(500);
     check((await source()) === fitted, '↷: narrowed again');
@@ -402,15 +395,6 @@ async function main() {
     }
     check(String(kinds.text) === 'text,QW,QW,true' && kinds.case[0] === 'group' && Object.values(kinds).every((k) => !/分组/.test(k[1]) && k[3]) && (await source()) === merged, 'a group key\'s 显示的字 made another kind: its letters written, and back: ' + JSON.stringify(kinds));
 
-    await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}.replace(/<key id="q"([^>]*?) shortcut="[^"]*"/, '<key id="q"$1 shortcut="full/q" long-press="commit:Q"')`);
-    await js(`document.getElementById('source').dispatchEvent(new Event('input'))`);
-    await wait(500);
-    await click('q');
-    const also = await js(`document.getElementById('tab-key').textContent`);
-    check(/源码里给它另写了：长按（long-press）。/.test(also), 'a key of the app\'s name with its own long press in the source: said: ' + also.slice(-120));
-    await js(`document.getElementById('undo').click()`);
-    await wait(500);
-    check((await source()) === merged, 'undone: the merged board again');
     await click('qw');
 
     const keyPress = async (k, code, vk, modifiers = 0) => {
@@ -475,13 +459,6 @@ async function main() {
     await js(`(() => { const s = document.querySelector('#tab-key select[aria-label=显示的字是]'); s.value = 'none'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await wait(300);
     check(await js(`document.querySelector('#tab-key input[aria-label=显示的字]').disabled`), '不显示字: the label field off');
-    await type(`(t) => t.replace('</keyboard>', '  <row>\\n    <key id="z9" label="z" send="z" shortcut="my-qwerty/z9"><popup from="preset" preset="q" in-row="2"/></key>\\n  </row>\\n</keyboard>')`);
-    await click('z9');
-    check(/这个键的长按来自键 q/.test(await keyTab()), 'a preset long press: where it comes from said');
-    await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=长按列表]'); i.value = '甲'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-    await wait(300);
-    check(/<popup from="list" in-row="2"><item text="甲"\/><\/popup>/.test(await source()), 'a list written over it: its in-row kept');
-
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('k18', 'my-k18');
     await wait(300);
@@ -746,11 +723,11 @@ async function main() {
     await wait(300);
     await type(`(t) => t.replace('<key id="w"', '<key id="w" width="4"')`);
     const wideList = await listOf();
-    check(wideList.length === 1 && /^错误 · 第 1 行：太宽了，放不下/.test(wideList[0]), 'a row too wide: said once, by its row: ' + JSON.stringify(wideList));
+    check(wideList.length === 1 && /^提醒 · 第 1 行：这一行的键加起来宽 13，整行只有 10/.test(wideList[0]), 'a row too wide: said once, by its row: ' + JSON.stringify(wideList));
     check(!(await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.toDataURL() === e.toDataURL(); })()`)), 'a row too wide: the board still seen');
     const wideAt = await goFirst();
     check(wideAt[0] === '宽度' && wideAt[2] === '选中 w', 'clicked: its widest key\'s 宽度: ' + wideAt);
-    await js(`[...document.querySelectorAll('#problems button')].find((x) => /压窄/.test(x.textContent)).click()`);
+    await js(`[...document.querySelectorAll('#problems button')].find((x) => /^把这一行压窄/.test(x.textContent)).click()`);
     await wait(800);
     check((await listOf()).length === 0, '压窄: no problem left');
     await type(`(t) => t.replace('<key id="e"', '<key id="e" kind="big"')`);
@@ -810,12 +787,9 @@ async function main() {
     await js(`document.querySelector('#tab-row .when button').click()`);
     await wait(300);
     check(/只在这时出现：手机横着时。按现在的预览选项它不出现/.test(await js(`document.getElementById('tab-key').textContent`)), '键: when it shows, and that it does not now: ' + (await js(`document.querySelector('#tab-key .when')?.textContent`)));
-    await put('长按列表', '， "Hi there"');
-    check(/<item text="，"\/><item text="Hi there"\/>/.test(await source()), '长按列表: an item with a space in it');
-    await put('角标', '九');
     await js(`document.querySelector('[aria-label="按住连发"]').click()`);
     await wait(500);
-    check(/id="mine"[^>]* alt="九"[^>]* repeat="true"/.test(await source()), '角标, 按住连发 written');
+    check(/id="mine"[^>]* repeat="true"/.test(await source()), '按住连发 written');
     await press('复制');
     check(/id="mine-2"[^>]*when="landscape"/.test(await source()), '复制: a key of its own after it');
     await js(`document.querySelector('#tabs [data-tab=row]').click()`);
@@ -985,7 +959,7 @@ async function main() {
     check((await js(`document.getElementById('preview').getBoundingClientRect().height`)) > 0, 'undone: drawn again');
     // two rows on one line: no button that would narrow the wrong one
     await drop('flat.layout', JSON.stringify(half.replace(/\n\s*/g, '').replace('<key id="a"', '<key id="a" width="6"')));
-    check(/太宽了/.test(await js(`document.getElementById('problems').textContent`)) && !(await js(`[...document.querySelectorAll('#problems button')].some((x) => /压窄/.test(x.textContent))`)), 'rows on one line, one too wide: no button to narrow it');
+    check(/整行只有/.test(await js(`document.getElementById('problems').textContent`)) && !(await js(`[...document.querySelectorAll('#problems button')].some((x) => /^把这一行压窄/.test(x.textContent))`)), 'rows on one line, one too wide: no button to narrow it');
     await undo();
 
     // asked about the draft: a file dropped is neither opened nor let to the browser

@@ -174,20 +174,10 @@ export function keypadBy(action: string): string | undefined {
 const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Clear', 'sym:Escape', 'layout:Text', 'layout:Number',
   'layout:Symbol'];
 
-/** Whether this keyboard does [action] on [gesture] (LayoutAction's), as KeyboardPage.act and firstOf do. The 布局 page
- *  reads ffi-ohos layout_page.rs's copy of it (`acts`): change both together. */
-export function acts(gesture: string, action: string): boolean {
-  switch (gesture) {
-    case 'send': return COMMANDS.includes(action) || typedBy(action) !== undefined || keypadBy(action) !== undefined;
-    case 'swipe-up': return swipedBy(action) !== undefined;
-    case 'double-tap': return action === 'caps:lock';
-    default: return false;
-  }
-}
-
-/** A swipe up's text: an action that is no text (a command's name) types nothing. */
-export function swipedBy(action: string): Typed | undefined {
-  return SYMS.has(action) ? undefined : typedBy(action);
+/** Whether this keyboard does [action] on a tap, as KeyboardPage.act does. The 布局 page reads ffi-ohos layout_page.rs's
+ *  copy of it (`acts`): change both together. */
+export function acts(action: string): boolean {
+  return COMMANDS.includes(action) || typedBy(action) !== undefined || keypadBy(action) !== undefined;
 }
 
 // a layout's file may write thousands, all measured and drawn at each move of the finger

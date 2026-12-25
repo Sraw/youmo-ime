@@ -6,6 +6,7 @@ use crate::clears::{FieldCleared, FieldRestored, Sides};
 use crate::dictionaries_door::{Merging, PackAt, merging};
 use crate::editing::{self, FieldEdit};
 use crate::ink;
+use crate::layout_page;
 use crate::layouts;
 use crate::packs;
 use crate::scene::{self, SceneSize};
@@ -2621,6 +2622,18 @@ pub fn built_in_layout(id: String) -> Option<String> {
 #[napi(catch_unwind)]
 pub fn read_layout(text: String) -> Option<layouts::UserLayout> {
     layouts::read(&text)
+}
+
+/// `key_lists` ([lists], '' where not stored) and `key_swipes` with what 0.8.0 took from the user's layouts in [home]
+/// moved in, those of [used] first; null where there is nothing to store.
+#[napi(catch_unwind)]
+pub fn layout_gestures(
+    home: String,
+    used: Vec<String>,
+    lists: String,
+    swipes: String,
+) -> Option<layout_page::LayoutGestures> {
+    layout_page::gestures(home.as_ref(), &used, &lists, &swipes)
 }
 
 pub struct LayoutChecking {

@@ -143,7 +143,7 @@ mod tests {
             based_on: based_on.map(Into::into),
             groups: Vec::new(),
             drawn: true,
-            table_extras: false,
+            table_keys: String::new(),
             stamp: String::new(),
             pads: Vec::new(),
         };

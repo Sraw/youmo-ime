@@ -7,7 +7,9 @@ use super::reader;
 use crate::built_in;
 use crate::engine::measure::{FixedMeasurer, Material};
 use crate::engine::scene_builder::SceneBuilder;
-use crate::kt::OMap;
+use crate::keys::key_defaults::{self, NodeFacts};
+use crate::keys::{DefaultList, KeyId, default_marks};
+use crate::kt::{OMap, oget};
 use crate::shape::Rect;
 use crate::theme::model::Theme;
 use std::collections::HashSet;
@@ -84,55 +86,98 @@ pub fn held(layout: &Layout) -> Option<(Layout, OMap<String, Fragment>)> {
     Some((held.layout, held.fragments))
 }
 
-/// What a key does on `gesture`: a tap (`send`), `swipe-up`, `swipe-down`, `long-press`, `double-tap`, a long press's
-/// `item` or a `menu`'s. `key` its label, else its id.
+/// What a key does tapped. `key` its label, else its id.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeyAct {
     pub key: String,
-    pub gesture: String,
     pub action: String,
 }
 
-/// What [layout]'s own keys do that its base's keys of their ids do not, held and swiped as the app's keys of their names:
-/// for a platform that says what it does not do yet.
+/// What [layout]'s own keys do tapped that its base's keys of their ids do not: for a platform that says what it does not do yet.
 pub fn new_acts(layout: &Layout) -> Vec<KeyAct> {
-    let Some((held, _)) = held(layout) else { return Vec::new() };
     let base = base(layout).and_then(|b| sources().layout(&b));
     let fragments = base.map(|b| check::base_fragments(b, sources())).unwrap_or_default();
     let mut theirs = HashSet::new();
     let cells = base.map(|b| check::cells(b, &fragments)).unwrap_or_default();
     for k in check::keys_in(&cells) {
-        theirs.extend(acts_of(k, &KeyAttrs::default()).into_iter().map(|(g, a)| (k.id.clone(), g, a)));
+        theirs.extend(taps_of(k, &KeyAttrs::default()).into_iter().map(|a| (k.id.clone(), a)));
     }
     let mut out = Vec::new();
-    for row in check::own_rows(&held) {
-        let under = row.defaults.over(&held.defaults);
+    for row in check::own_rows(layout) {
+        let under = row.defaults.over(&layout.defaults);
         for k in row.cells.iter().filter_map(check::as_key) {
-            for (gesture, action) in acts_of(k, &under) {
-                if theirs.contains(&(k.id.clone(), gesture.clone(), action.clone())) {
+            for action in taps_of(k, &under) {
+                if theirs.contains(&(k.id.clone(), action.clone())) {
                     continue;
                 }
                 let label = match &k.attrs.label {
                     Some(Text::Literal(t)) => check::plain(t),
                     _ => String::new(),
                 };
-                out.push(KeyAct { key: if label.trim().is_empty() { k.id.clone() } else { label }, gesture, action });
+                out.push(KeyAct { key: if label.trim().is_empty() { k.id.clone() } else { label }, action });
             }
         }
     }
     out
 }
 
-fn acts_of(k: &Key, under: &KeyAttrs) -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = std::iter::once(&k.attrs.over(under))
-        .chain(k.variants.iter().map(|v| &v.attrs))
-        .flat_map(|a| a.actions.iter())
-        .filter(|(g, _)| check::ACTION_ATTRS.contains(&g.as_str()))
-        .cloned()
-        .collect();
-    // an item without a send= types its text, as every platform does
-    out.extend(k.popup.iter().flat_map(|p| &p.items).filter_map(|(_, send)| Some(("item".into(), send.clone()?))));
-    out.extend(k.menu.iter().map(|m| ("menu".into(), m.action.clone())));
+fn taps_of(k: &Key, under: &KeyAttrs) -> Vec<String> {
+    let all = std::iter::once(k.attrs.over(under)).chain(k.variants.iter().map(|v| v.attrs.clone()));
+    all.filter_map(|a| oget(&a.actions, "send").cloned()).collect()
+}
+
+/// What a key of a name of the layout's own was given by its file, as 0.8.0 took it.
+#[derive(Clone, Debug)]
+pub struct Written {
+    pub id: KeyId,
+    pub long_press: Option<String>,
+    pub up: Option<String>,
+    pub down: Option<String>,
+    /// Its long press then, and the app's it has now.
+    pub was: Option<DefaultList>,
+    pub now: Option<DefaultList>,
+}
+
+/// Those of [layout] whose file wrote a long press or a swipe.
+pub fn written(layout: &Layout) -> Vec<Written> {
+    let Some(fragments) = fragments(layout) else { return Vec::new() };
+    let shape = base(layout);
+    let (based_on, shape) = (layout.based_on.as_deref(), shape.as_deref());
+    let held = |mode| key_data::of(&layout.id, layout, &fragments, mode, based_on, shape);
+    let (was, now) = (held(Mode::Written), held(Mode::Own));
+    let variant = default_marks::variant_of(layout, shape);
+    let list = |id: &KeyId, nodes: &[(String, NodeFacts)]| {
+        let facts = nodes.iter().find(|(n, _)| *n == id.0)?;
+        key_defaults::of(Some(id), &variant, &facts.1, false)
+    };
+    let nodes_was = default_marks::nodes(&was.layout, &was.fragments);
+    let nodes_now = default_marks::nodes(&now.layout, &now.fragments);
+    let mut out: Vec<Written> = Vec::new();
+    for (key, a) in check::keys_of(&was.layout, &was.fragments) {
+        let all = std::iter::once(a.clone()).chain(key.variants.iter().map(|v| v.attrs.over(&a)));
+        for a in all {
+            let Some(id) = a.shortcut.as_ref().filter(|n| n.contains('/')).map(|n| KeyId::of(n)) else { continue };
+            if check::NAME_PREFIXES.contains(&id.form()) || out.iter().any(|w| w.id == id) {
+                continue;
+            }
+            let does = |gesture: &str| oget(&a.actions, gesture).cloned();
+            let corner = match &a.alt {
+                Some(Text::Literal(t)) => Some(t.clone()),
+                _ => None,
+            };
+            let w = Written {
+                long_press: does("long-press"),
+                up: does("swipe-up").or(corner),
+                down: does("swipe-down"),
+                was: list(&id, &nodes_was),
+                now: list(&id, &nodes_now),
+                id,
+            };
+            if w.long_press.is_some() || w.up.is_some() || w.down.is_some() || w.was != w.now {
+                out.push(w);
+            }
+        }
+    }
     out
 }
 
@@ -192,7 +237,7 @@ mod tests {
         let text = file("web/theme-maker/examples/layouts/azerty.layout");
         let told = |t: &str| {
             let acts = new_acts(&read(t).unwrap()).into_iter();
-            acts.map(|a| format!("{} {} {}", a.key, a.gesture, a.action)).collect::<Vec<_>>()
+            acts.map(|a| format!("{} {}", a.key, a.action)).collect::<Vec<_>>()
         };
         // moved letters are told as typing, the base's own commands are not
         let plain = told(&text);
@@ -202,7 +247,7 @@ mod tests {
         let mut own = told(&format!("{}{more}{}", &text[..at], &text[at..]));
         own.retain(|a| !plain.contains(a));
         own.sort();
-        assert_eq!(own, ["粘贴 item lang", "粘贴 send shortcut:paste", "粘贴 swipe-up ime-picker"]);
+        assert_eq!(own, ["粘贴 shortcut:paste"], "what it writes held or swiped does nothing");
     }
 
     #[test]

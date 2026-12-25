@@ -5,6 +5,7 @@ use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
 use crate::fx_door::*;
+use crate::layouts_door::layout_gestures;
 use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::offers_door::*;
@@ -298,6 +299,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
     let mut all: Vec<Door> = vec![
         ("field_start", Box::new(|| field_start(seen()))),
         ("field_pairs", Box::new(|| field_pairs(true))),
+        (
+            "layout_gestures",
+            Box::new(|| {
+                assert!(layout_gestures("/nowhere".into(), Vec::new(), String::new(), String::new()).is_none())
+            }),
+        ),
         ("field_quote_open", Box::new(|| assert!(!field_quote_open()))),
         ("field_quote_left_open", Box::new(|| assert!(!field_quote_left_open()))),
         ("field_end", Box::new(field_end)),

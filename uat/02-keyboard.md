@@ -1422,11 +1422,11 @@
 - **JVM**：`PressAndRepeatHostTest.theCursorMovesOneStepAndTheFirstCandidateGoesInBeforeItUnguarded`、`PressAndRepeatHostTest.atTheFieldsEdgeTheCursorsKeyIsNotSent`；设备上不跑。
 - **iOS**：`BoardsUatHarnessTests.testTheCursorAStepASwipe`。**鸿蒙**：`KeySwipesHarness/theCursorAStepASwipe`。
 
-### KB-495 [P1] [共用] 缺 `;`、`*` 键的布局：检查和「用在…」说原因
-- **前提**：B0，添加五笔。
-- **操作**：把 `uat/fixtures/layouts/uat-wubi3.layout` 的 `;`、`*` 两个键删掉再导入；导入后点它 → **用在…**。再给 Q 写上 `swipe-up="shortcut:press_u003b" swipe-down="shortcut:press_u002a"` 重新导入；再加两个键，点按（`send=`）是 `;` 和 `shortcut:press_u002a`，重新导入。
-- **预期**：导入的确认框写着「能用在：拼音、双拼、英文」和「缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用」。「用在…」里「五笔等码表」那一行是灰的，写着同一句，勾不上。写在滑动上的不算，还是这样；加了两个键以后没有这句，能勾。
-- **JVM**：youmo-scene 的 `a_letters_board_without_semicolon_or_star_is_told_and_no_tables`、youmo-board 的 `a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why`；iPhone、鸿蒙的页面读同一份，由两边的 Rust 单元测试断言；设备上不跑。
+### KB-495 [P1] [共用] 布局缺码表要的键：检查和「用在…」说缺哪个键
+- **前提**：B0，添加五笔、仓颉、二笔。
+- **操作**：把 `uat/fixtures/layouts/uat-wubi3.layout` 的 `;`、`*` 两个键删掉再导入；点它 → **用在…** 勾 **五笔等码表**；用五笔、仓颉、二笔各打几个字。再把 C 键也删掉重新导入，看确认框和「用在…」。再给 Q 写上 `swipe-up="shortcut:press_u003b"` 重新导入一次原来那份。
+- **预期**：第一次的确认框写着「缺 * 键，仓颉不能用，还用全键盘」「缺 ;、* 键，二笔不能用，还用全键盘」；五笔画这块布局、能打字，仓颉、二笔画全键盘。删了 C 的写着「缺 C 键，码表不能用；拼音、双拼、英文能用」，「用在…」里「五笔等码表」那一行是灰的，写着同一句，勾不上。写在滑动上的不算有键。
+- **JVM**：youmo-scene 的 `a_letters_board_is_told_which_key_of_which_table_it_lacks`、youmo-board 的 `a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why`、`CustomLayoutChoicesTest.aTableIsTypedOnALayoutWithEveryKeyOfItsCodes`；iPhone、鸿蒙的页面读同一份，由两边的 Rust 单元测试断言；设备上不跑。
 
 ### KB-496 [P1] [共用] 新的设置恢复到 0.8.0 再回来还在
 - **前提**：0.8.0 和这一版各一台（或先后装）。

@@ -44,8 +44,8 @@ object SlotDefaults {
     fun command(id: KeyId): String? = when (id.form) {
         "full", "luan17", "g14", "g18", "zyfull" -> ofLetters(id.key)
         "t9", "stroke" -> id.key.singleOrNull()?.let(KeyboardVariant.STANDARD_NINE::get)?.let(::ofLetters)
-        // 注音九键's keys are no letters, the number pad's digits none either
-        else -> null
+        // a letter of a user's layout's own name, as the full keyboard's; 注音九键's keys and the number pad's are none
+        else -> id.ownLetter?.let { ofLetters(it.toString()) }
     }
 
     fun ofLetters(letters: String): String? {

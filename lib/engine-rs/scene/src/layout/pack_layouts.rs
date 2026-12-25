@@ -22,7 +22,7 @@ pub fn replaces(id: &str) -> bool {
 }
 
 /// A layout file's most bytes.
-pub const MAX_BYTES: usize = 64 * 1024;
+pub const MAX_BYTES: usize = 128 * 1024;
 
 /// Any other is not the pack's: the app's own is drawn in its place.
 pub fn readable(files: &OMap<String, String>, has: impl Fn(&str) -> bool) -> OMap<String, String> {

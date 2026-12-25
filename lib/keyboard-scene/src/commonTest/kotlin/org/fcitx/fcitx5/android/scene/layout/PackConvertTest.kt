@@ -184,15 +184,15 @@ class PackConvertTest {
         done(convert(k17.replace("<defaults kind", "<meta min-app=\"0.6.0\"/>\n<defaults kind")))
     }
 
-    // a key of the app's name is the app's key: what it writes held and told, not typed
+    // what a key writes for a swipe is told, not typed
     @Test
     fun itsNewCommitsAreCounted() {
         assertEquals(emptyList(), done(convert(k17)).commits)
         val own = done(convert(k17.replace("swipe-up=\"keypad:1\"\nshortcut=\"g18/q\"", "swipe-up=\"commit:hello\"\nshortcut=\"fn/mine\"")))
-        assertEquals(listOf("hello"), own.commits)
+        assertEquals(emptyList(), own.commits)
         val held = done(convert(k17.replace("swipe-up=\"keypad:1\"", "swipe-up=\"commit:hello\"")))
         assertEquals(emptyList(), held.commits)
-        assertTrue(held.problems.any { it.key == "held" && it.args.first() == "g18/q" }, held.problems.toString())
+        assertTrue(held.problems.any { it.key == "gestures" }, held.problems.toString())
     }
 
     // 0.6.0's number board stood for every pad: one without pads= is made for the one there is, lacking keys or not

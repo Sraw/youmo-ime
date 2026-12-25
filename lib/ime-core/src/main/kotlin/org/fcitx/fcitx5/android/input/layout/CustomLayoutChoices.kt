@@ -10,7 +10,7 @@ import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.fcitx.fcitx5.android.scene.layout.Include
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.TableExtras
+import org.fcitx.fcitx5.android.scene.layout.TableKeys
 
 /** A user layout's file read to draw: untrusted, held again to [LayoutCheck.loaded]; one that fails is not drawn, its base in its place (读不出，暂用 …), the choices left. */
 object CustomLayoutChoices {
@@ -29,7 +29,7 @@ object CustomLayoutChoices {
             basedOn = runCatching { LayoutCheck.baseId(layout, sources) }.getOrNull(),
             groups = runCatching { SceneGroups.of(layout, fragments) }.getOrDefault(emptyList()),
             drawn = problems.isEmpty(),
-            tableExtras = TableExtras.on(layout, fragments),
+            tableKeys = TableKeys.typed(layout, fragments),
             stamp = stamp,
             pads = PanelLayouts.pads(layout),
         )

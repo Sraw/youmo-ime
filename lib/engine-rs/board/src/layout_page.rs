@@ -14,6 +14,7 @@ use youmo_scene::layout::user;
 use youmo_scene::theme::Theme;
 
 use crate::custom_layouts::{self, Installed, MAX_LAYOUTS, SHOWN, Verdict, valid_id};
+use crate::file_gestures;
 use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE, im_of, slot};
 use crate::layout_texts::{self as texts, OwnLacks};
 use crate::offered_layouts::OfferedLayouts;
@@ -32,6 +33,8 @@ pub const KEYS: [&str; 10] = [
     "number_keyboard_layout",
     "symbols_panel_layout",
 ];
+/// Read alone, not stored here: whether the layouts' gestures wait to be moved ([file_gestures::done]).
+pub const READ: [&str; 2] = ["key_lists", "key_swipes"];
 const OFFERED: &str = "keyboard_layouts_offered";
 const LUAN17: &str = "luan17";
 
@@ -58,8 +61,8 @@ pub struct Here {
     pub keyboard: &'static str,
     /// Whether it has the board `slot`'s input method is typed on by the app's `keyboard`.
     pub has: fn(slot: &str, keyboard: ImKeyboard) -> bool,
-    /// Whether it does `action` on `gesture` ([user::KeyAct]).
-    pub acts: fn(gesture: &str, action: &str) -> bool,
+    /// Whether a tap does `action` ([user::KeyAct]).
+    pub acts: fn(action: &str) -> bool,
     pub lacks: &'static OwnLacks,
 }
 
@@ -219,10 +222,10 @@ pub enum Ask {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Slot {
     pub id: &'static str,
-    pub name: &'static str,
+    pub name: String,
     pub on: bool,
     /// Why it cannot be ticked, shown greyed; empty where it can.
-    pub refused: &'static str,
+    pub refused: String,
 }
 
 pub enum Opened {
@@ -240,6 +243,9 @@ pub struct Page<'a> {
     app_version: &'a str,
     here: &'a Here,
 }
+
+// one not read holds the move of every layout's (file_gestures.rs)
+const UNREAD_HOLDS: &str = "这个布局的文件暂时读不出，稍后再打开这一页。它一直读不出的话，别的布局里写的长按和滑动也存不进 App 的设置；删掉它就能存。";
 
 fn slot_name(slot: &str) -> &'static str {
     match slot {
@@ -296,9 +302,16 @@ impl<'a> Page<'a> {
         SLOTS.into_iter().filter(|s| self.here.types(s, c, &self.scheme)).collect()
     }
 
-    // the tables', where its lacking `;` or `*` alone keeps them off
-    fn tables_refused(&self, c: &CustomChoice) -> impl Iterator<Item = &'static str> {
-        SLOTS.into_iter().filter(|s| im_keyboards::table_refused(im_of(s), c) && self.here.board(s, c))
+    // the tables', where the keys it lacks alone keep them off
+    fn tables_refused(&self, c: &CustomChoice) -> Option<Slot> {
+        let lacks = im_keyboards::table_lacks(im_of(TABLE), c);
+        let refused = texts::table_none(&lacks);
+        (!lacks.is_empty() && self.here.board(TABLE, c)).then(|| Slot {
+            id: TABLE,
+            name: slot_name(TABLE).into(),
+            on: false,
+            refused,
+        })
     }
 
     fn used_by(&self, id: &str, c: Option<&CustomChoice>) -> Vec<&'static str> {
@@ -438,19 +451,10 @@ impl<'a> Page<'a> {
 
     // the keys of which something is not done here
     fn undone(&self, l: &Layout) -> Option<String> {
-        let gesture = |g: &str| match g {
-            "send" => "点按",
-            "swipe-up" => "上滑",
-            "swipe-down" => "下滑",
-            "long-press" => "长按",
-            "double-tap" => "双击",
-            "item" => "长按里的一项",
-            _ => "长按菜单",
-        };
         let mut each: Vec<String> = Vec::new();
         for a in safely(|| user::new_acts(l)).unwrap_or_default() {
-            let said = format!("「{}」{}", a.key, gesture(&a.gesture));
-            if !(self.here.acts)(&a.gesture, &a.action) && !each.contains(&said) {
+            let said = format!("「{}」", a.key);
+            if !(self.here.acts)(&a.action) && !each.contains(&said) {
                 each.push(said);
             }
         }
@@ -459,7 +463,7 @@ impl<'a> Page<'a> {
         }
         let more = if each.len() > SHOWN { format!("，还有 {} 个", each.len() - SHOWN) } else { String::new() };
         each.truncate(SHOWN);
-        Some(format!("{}还不支持这些键的动作：{}{more}", self.here.keyboard, each.join("、")))
+        Some(format!("{}还不支持这些键的动作：{}{more}", self.here.keyboard, each.concat()))
     }
 
     // the slots on the layout `by` replaces that cannot type on it, each with what it goes back to
@@ -551,13 +555,13 @@ impl<'a> Page<'a> {
                 title: if imported { "现在就用在".into() } else { format!("「{}」用在", c.name) },
                 slots: slots
                     .into_iter()
-                    .map(|s| Slot { id: s, name: slot_name(s), on: !imported && on.contains(&s), refused: "" })
-                    .chain(self.tables_refused(c).map(|s| Slot {
+                    .map(|s| Slot {
                         id: s,
-                        name: slot_name(s),
-                        on: false,
-                        refused: texts::TABLE_EXTRAS,
-                    }))
+                        name: if s == TABLE { texts::tables_name(slot_name(s), c) } else { slot_name(s).into() },
+                        on: !imported && on.contains(&s),
+                        refused: String::new(),
+                    })
+                    .chain(self.tables_refused(c))
                     .collect(),
             },
         }
@@ -599,6 +603,10 @@ impl<'a> Page<'a> {
 
     fn unread_said(&self, id: &str) -> String {
         if self.entry(id).is_some_and(|e| e.waits) {
+            let text = |k: &str| self.set.get(k).map_or("", String::as_str);
+            if !file_gestures::done(text(READ[0]), text(READ[1])) {
+                return UNREAD_HOLDS.into();
+            }
             "这个布局的文件暂时读不出，稍后再打开这一页。"
         } else {
             "这个布局的文件读不出，只能删除。"
@@ -670,7 +678,7 @@ impl<'a> Page<'a> {
             .map(|(k, n)| (n.to_string(), self.keyboard_name(slot, *k).to_string()))
             .collect();
         let all: Vec<CustomChoice> = self.entries.iter().filter_map(|e| e.choice.clone()).collect();
-        let typed = |c: &&CustomChoice| self.here.types(slot, c, &self.scheme);
+        let typed = |c: &&CustomChoice| im_keyboards::usable(im, c, &self.scheme) && self.here.board(slot, c);
         let listed: Vec<&CustomChoice> =
             self.offered.listed(im, &self.chosen, &all).into_iter().filter(typed).collect();
         // 乱序17's own keyboard alone is no choice, a layout waiting for another scheme kept as it is

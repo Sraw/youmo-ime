@@ -61,6 +61,7 @@ struct YoumoApp: App {
         Shared.settings?.set(UserDefaults.standard.double(forKey: "testUndoSeconds"), forKey: Shared.testUndoSecondsKey)
         AddressesView.seed(UserDefaults.standard.string(forKey: "testAddresses"))
         #endif
+        if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
     }
 
     var body: some SwiftUI.Scene {
