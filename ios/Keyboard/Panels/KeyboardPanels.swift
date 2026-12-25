@@ -489,7 +489,7 @@ final class KeyboardPanels {
 
     // saved at once and said with its undo
     private func choose(_ key: String, _ place: String, _ before: String) {
-        // a notice puts ⋯ away: it stays, its cells as the bar now is
+        // an open ⋯ is shown anew: its cells as the bar now is
         let open = more != nil
         defer { if open { showMore() } }
         let room = toolbar.room

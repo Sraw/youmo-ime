@@ -118,6 +118,9 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
             app.buttons["toolbar-left"].tap()
             XCTAssertEqual(said, "剪贴板在左边了")
             XCTAssertTrue(pinned())
+            let undo = app.buttons["undo-act"].frame
+            let under = h.window.hitTest(CGPoint(x: undo.midX, y: undo.maxY + 4), with: nil)
+            XCTAssertEqual(under?.accessibilityIdentifier, "undo-act", "just under it: not the toolbar's button")
             // a tap is where a finger reaches it, or it fails
             app.buttons["undo-act"].tap()
             XCTAssertFalse(pinned())

@@ -123,7 +123,7 @@ final class CandidateBar: UIView {
             changed?()
         }
     }
-    private let notices = UIStackView()
+    private let notices = NoticeRow()
     #if DEBUG
     /// The tests' count of engines opened: "<pid> <count>", the process told apart from one started anew.
     var opened: String? {
@@ -1011,6 +1011,14 @@ private final class RowScroll: UIScrollView {
 private final class RowButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.insetBy(dx: -7, dy: -6).contains(point)
+    }
+}
+
+/// A notice's words and its button, whose touch reaches past the row: the toolbar's buttons are right under it.
+private final class NoticeRow: UIStackView {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event)
+            || arrangedSubviews.contains { $0 is RowButton && $0.point(inside: convert(point, to: $0), with: event) }
     }
 }
 
