@@ -217,8 +217,8 @@ impl KeyboardPair {
             None => self.active.clone(),
         };
         let out = self.to(b, target, event, arg, learning, payload);
-        if let Some((left, mark)) = starts {
-            // what was typed a character at a time before it is whole, as before any mark
+        if let Some((left, mark)) = starts.filter(|_| !out.handled) {
+            // it started nothing and is written: what was typed a character at a time before it is whole
             b.written_after(&left, &[mark]);
         }
         if !out.commit.is_empty() {

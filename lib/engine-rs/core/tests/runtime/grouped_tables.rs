@@ -515,7 +515,7 @@ fn no_glide_is_read_over_keys_of_several_letters() {
 }
 
 #[test]
-fn a_run_typed_on_a_tables_grouped_keys_is_learned_whole_before_any_mark() {
+fn a_run_typed_on_a_tables_grouped_keys_is_learned_whole_before_a_mark_written_not_one_starting_a_code() {
     for (im, file) in [(WUBI, "wbx.data"), (ERBI, "erbi.data"), (CANGJIE, "cj.data")] {
         let mut w = sweet_king();
         let rules = [("e2", "p11+p12+p21+p22"), ("e3", "p11+p21+p31+p32"), ("a4", "p11+p21+p31+n11")];
@@ -545,11 +545,81 @@ fn a_run_typed_on_a_tables_grouped_keys_is_learned_whole_before_any_mark() {
                         let shown = if starts { im } else { im::table_on(im, board).unwrap() };
                         assert_eq!(k.e.shown_session(im), shown, "{on:?}");
                         let words = k.e.words(UserWordKind::Learned);
-                        for word in ["甜王", "家家甜王"] {
-                            assert!(words.contains(&word.to_string()), "{on:?} {word} {words:?}");
-                        }
+                        let learned = ["甜王", "家家甜王"].map(|w| words.contains(&w.to_string()));
+                        assert_eq!(learned, [true, !starts], "{on:?} {words:?}");
                     });
                 }
+            }
+        }
+    }
+}
+
+/// 家家甜王 typed on [board], the 26 keys if None, then [more] on the 26 keys, its first picked, or, if empty, [mark]
+/// alone and Backspace; then a comma and, [told] the text there or at another field's start, the next context: what is
+/// learned.
+fn learned_after(board: Option<TableBoard>, mark: &str, more: &str, told: bool) -> Vec<String> {
+    let mut w = sweet_king();
+    w.settings = owned(&OWN);
+    let rules = [("e2", "p11+p12+p21+p22"), ("e3", "p11+p21+p31+p32"), ("a4", "p11+p21+p31+n11")];
+    let entries = [(";a", "日"), ("aaa", "日"), HOME, KING, SWEET];
+    w.put_table("erbi.data", table("abcdefghijklmnopqrstuvwxy;", 4, &rules, &entries));
+    let start = Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) };
+    w.run(|e| {
+        let picked = |e: &mut Engines<'_>, s: Snapshot| {
+            if !s.commit.is_empty() {
+                return text(&s.commit);
+            }
+            let first = e.listed(ERBI)[0].clone();
+            e.pick(ERBI, &first)
+        };
+        e.context(ERBI, &start, true);
+        let mut wrote = String::new();
+        for (code, _) in [HOME, HOME, SWEET, KING] {
+            let s = match board {
+                Some(board) => {
+                    let letters = board_letters(board, e.settings());
+                    On { e, im: ERBI, board, letters }.type_(code)
+                }
+                None => e.keys(ERBI, code),
+            };
+            wrote += &picked(e, s);
+        }
+        assert_eq!(wrote, "家家甜王");
+        if more.is_empty() {
+            assert!(e.keys(ERBI, mark).handled);
+            assert!(e.press(ERBI, event::BACKSPACE, 0).preedit.is_empty());
+        } else {
+            let s = e.keys(ERBI, &format!("{mark}{more}"));
+            wrote += &picked(e, s);
+        }
+        assert!(!e.keys(ERBI, ",").handled);
+        if told {
+            e.context(ERBI, &Context::of(u16s(&format!("{wrote}，"))), true);
+        } else {
+            e.reset(ERBI);
+            e.context(ERBI, &start, true);
+        }
+        let mut words = e.words(UserWordKind::Learned);
+        words.sort();
+        words
+    })
+}
+
+#[test]
+fn a_run_before_a_mark_that_starts_a_code_is_whole_only_where_nothing_came_of_it() {
+    let whole = "家家甜王".to_string();
+    for told in [false, true] {
+        for (mark, more) in [(";", "a"), ("*", "a"), ("[", "jia")] {
+            assert!(!learned_after(None, mark, more, told).contains(&whole), "{mark}{more} on the 26 keys");
+            for board in TableBoard::ALL {
+                let on = (board, mark, told);
+                let picked = learned_after(Some(board), mark, more, told);
+                assert!(!picked.contains(&whole), "{on:?} {picked:?}");
+                // as where a letter is what turns to the 26 keys
+                assert_eq!(picked, learned_after(Some(board), "", "aaa", told), "{on:?}");
+                let given_up = learned_after(Some(board), mark, "", told);
+                assert!(given_up.contains(&whole), "{on:?} {given_up:?}");
+                assert_eq!(given_up, learned_after(None, mark, "", told), "{on:?}: as on the 26 keys");
             }
         }
     }
