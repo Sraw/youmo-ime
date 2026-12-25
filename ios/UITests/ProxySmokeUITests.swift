@@ -286,7 +286,11 @@ extension TypingUITests {
     // @Uat("PAN-42")
     func testTheLockedNumbersThroughControlCentre() throws {
         try proxyOn()
-        launch(["-nativeFields", "YES", "-fieldTests", "YES", "-sameKind", "YES"])
+        launch()
+        // as testFieldNews: the extra fields push the pack's status off the screen
+        start(["-focusField", "-nativeFields", "YES", "-fieldProbe", "YES", "-pinyinKeyboard", "Full",
+               "-inputMethods", "engine-pinyin,keyboard-us", "-engineOptions", ""])
+        show(app.buttons["key-lang"])
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         func over() {
             board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.005))
@@ -299,18 +303,23 @@ extension TypingUITests {
         func numbers(_ field: String, _ note: String) {
             reach(app.textFields[field])
             app.textFields[field].tap()
+            // as [show]: a tap may only stop the page still scrolling
+            for _ in 0..<2 where !app.buttons["key-space"].waitForExistence(timeout: 4) { app.textFields[field].tap() }
             XCTAssertTrue(app.buttons["key-back"].waitForExistence(timeout: 5), "\(note): \(app.debugDescription)")
         }
         app.buttons["key-numbers"].tap()
+        // the lock is the keyboard process's: left on, the next test's keyboard comes up with the numbers
+        addTeardownBlock { [app] in
+            if let back = app?.buttons["key-back"], back.exists { back.tap() }
+        }
         app.buttons["key-back"].press(forDuration: 0.8)
         over()
         XCTAssertTrue(app.buttons["key-back"].waitForExistence(timeout: 5), "the same field")
-        numbers("field2", "another field")
-        reach(app.buttons["hideKeyboard"])
-        app.buttons["hideKeyboard"].tap()
+        numbers("nativeField", "another field")
+        app.buttons["bar-hide"].tap()
         XCTAssertTrue(app.buttons["key-back"].waitForNonExistence(timeout: 5))
         over()
-        numbers("nativeField", "put away meanwhile")
+        numbers("nativeField2", "put away meanwhile")
         print("youmo: life \(proxyLife().calls.suffix(40))")
     }
 

@@ -59,7 +59,7 @@ extension TypingUITests {
     /// 收起键盘 swiped over a word half typed: the app has the word though the keyboard goes at once.
     // @Uat("KB-518")
     func testTheWordIsInBeforeTheKeyboardGoes() {
-        launch(options: "key_swipes=@1\\tfirst-up\\nfull/w.up\\thide_keyboard")
+        launch(options: "key_swipes=@1\tfirst-up\\nfull/w.up\thide_keyboard")
         type("ni")
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         let word = app.buttons["cand-0"].label
