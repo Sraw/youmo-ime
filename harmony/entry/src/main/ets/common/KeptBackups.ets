@@ -128,6 +128,11 @@ export function askedAgain(ask: BackupAsk, answer: BackupAnswer, op: BackupOp | 
   return JSON.stringify(next);
 }
 
+// askedAgain, and what the page is to go on showing: [said] with what the ops that drops came to
+export function askedOver(said: string[], ask: BackupAsk, answer: BackupAnswer, op: BackupOp | undefined, now: number): [string[], string] {
+  return [said.concat(resultsSaid(ask, answer)), askedAgain(ask, answer, op, now)];
+}
+
 function opDone(doors: BackupDoors, op: BackupOp): string {
   try {
     if (op.op === DELETE) {

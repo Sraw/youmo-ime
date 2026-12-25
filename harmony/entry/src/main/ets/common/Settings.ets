@@ -19,7 +19,7 @@ import {
 import { PHRASES } from './Phrases';
 import { RARE_CHARS } from './RareChars';
 import {
-  EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportFailed, exportFound, exportToDo, exportUnsaved, FileMail, IMPORT_ASKED, IMPORT_DONE, IMPORT_TRIED, ImportAsk, importToDo,
+  EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportFailed, exportFound, exportToDo, exportUnsaved, FileMail, IMPORT_ASKED, IMPORT_DONE, IMPORT_TRIED, ImportAsk, importsToDo,
   MailFiles
 } from './WordFiles';
 import { WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
@@ -715,10 +715,9 @@ export function clearsAll(request: string): boolean {
   return request.endsWith('-all');
 }
 
-// the import still waiting that a clear drops, as it would take what it brings: a plain one leaves imported words
-function importDropped(s: Settings, all: boolean): ImportAsk | undefined {
-  const waiting = importToDo(s);
-  return waiting !== undefined && (all || waiting.words < 0) ? waiting : undefined;
+// the imports still waiting that a clear drops, as it would take what they bring: a plain one leaves imported words
+function importsDropped(s: Settings, all: boolean): ImportAsk[] {
+  return importsToDo(s).filter((a: ImportAsk) => all || a.words < 0);
 }
 
 // what a clear does to the files still waiting, for its dialog
@@ -731,10 +730,9 @@ export function clearNotes(s: Settings, all: boolean): string[] {
     out.push(exportUnsaved(s) === undefined ? '上次导出没成，没有存下来：现在清掉就找不回来了。' :
       '重新导出没成，没存走的还是以前那份：那以后的词现在清掉就找不回来了。');
   }
-  const dropped = importDropped(s, all);
-  if (dropped !== undefined) {
-    out.push(`${dropped.name} 还没导入，清空后不再导入。`);
-  }
+  importsDropped(s, all).forEach((a: ImportAsk) => {
+    out.push(`${a.name} 还没导入，清空后不再导入。`);
+  });
   return out;
 }
 
@@ -748,8 +746,10 @@ export function clearAsk(s: Settings, all: boolean, now: number, salt: number, d
     return [];
   }
   const out: [string, preferences.ValueType][] = all ? [[WORD_OPS, '']] : [];
-  if (importDropped(s, all) !== undefined) {
-    out.push([IMPORT_ASKED, '']);
+  const dropped = importsDropped(s, all);
+  if (dropped.length > 0) {
+    const left = importsToDo(s).filter((a: ImportAsk) => !dropped.some((d: ImportAsk) => d.id === a.id));
+    out.push([IMPORT_ASKED, left.length === 0 ? '' : JSON.stringify(left)]);
   }
   if (dropExport) {
     out.push([EXPORT_ASKED, 0]);

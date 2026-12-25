@@ -350,7 +350,8 @@ export class Imports {
   private running: number = 0;
   private finished: number = 0;
 
-  // true once one was imported, if not all of it on the disk ('unsaved'); [live] false when the engine closed while the mark was written
+  // true once one was imported, if not all of it on the disk ('unsaved'); [live] false when the engine closed, or the request was
+  // dropped, while the mark was written
   async run(doors: FileDoors, mail: FileMail, files: MailFiles, live: () => boolean, put: MailPut): Promise<boolean> {
     const ask = importToDo(mail);
     if (ask === undefined || ask.id === this.running || ask.id === this.finished || !doors.keeps()) {
@@ -363,7 +364,7 @@ export class Imports {
         mail.importTried = ask.id;
         await put(IMPORT_TRIED, ask.id);
         if (!live()) {
-          throw new Error('the engine closed');
+          throw new Error('the engine closed, or it is not wanted any more');
         }
       } catch (e) {
         // not begun: for a later field

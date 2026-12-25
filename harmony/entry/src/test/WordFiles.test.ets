@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
-import { clearAsk, Settings } from '../main/ets/common/Settings';
+import { clearAsk, clearNotes, Settings } from '../main/ets/common/Settings';
 import {
   batchDetail, EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportAgain, exportAnswer, Exported, exportFor, exportFound, exportLet, exportName, ExportQuestion, exportQuestion, exportReady, exportRemakes, exportResult, ExportResult, exportSaid, exportStatus,
   exportToDo, exportUnsaved, FileDoors, FileMail, IMPORT_ASKED, LET_GO, MAKE, REMAKE, SAVE,
-  IMPORT_DONE, IMPORT_TRIED, ImportAsk, importAskedToo, importConfirm, ImportCounts, importResult, Imports, importsToDo, importStatus, importToDo, listDescribed, MailFiles,
+  IMPORT_DONE, IMPORT_TRIED, ImportAsk, importAskedToo, importConfirm, ImportCounts, importResult, Imports, importsAsked, importsToDo, importStatus, importToDo, listDescribed, MailFiles,
   nextId, PickedFile, PickedList, refusedSaid, strayFiles, sweepFiles
 } from '../main/ets/common/WordFiles';
 import { noSync } from '../main/ets/common/Files';
@@ -419,18 +419,37 @@ export default function wordFilesTest() {
       expect(d.calls.some((c: string) => c.includes('words') || c.includes('phrases'))).assertFalse();
     });
 
-    it('aClearDropsTheImportItWouldTake', 0, () => {
-      const asks = (words: number, all: boolean): boolean => {
+    it('aClearDropsTheImportsItWouldTakeAndNamesEach', 0, () => {
+      const list: ImportAsk = { id: 5, name: '表.txt', words: 2 };
+      const other: ImportAsk = { id: 7, name: '词.dict', words: 3 };
+      const backup: ImportAsk = { id: 6, name: '学.fxlb', words: -1 };
+      const cleared = (asked: string, all: boolean, done: string = ''): string => {
         const s = new Settings();
         s.appOk = true;
         s.imeOk = true;
         s.wordsGen = 1;
-        s.importAsked = mail(5, words).importAsked;
-        return clearAsk(s, all, 1, 0, false, false).some((w: [string, preferences.ValueType]) => w[0] === IMPORT_ASKED && w[1] === '');
+        s.importAsked = asked;
+        s.importDone = done;
+        const put = clearAsk(s, all, 1, 0, false, false).find((w: [string, preferences.ValueType]) => w[0] === IMPORT_ASKED);
+        const after = mail(0, 0);
+        after.importAsked = String(put?.[1] ?? '');
+        const left = put === undefined ? 'as it was' : put[1] === '' ? 'none' : importsAsked(after).map((x: ImportAsk) => x.name).join();
+        return `${left}; ${clearNotes(s, all).join('')}`;
       };
-      expect(asks(2, true)).assertTrue();
-      expect(asks(-1, false)).assertTrue();
-      expect(asks(2, false)).assertFalse();
+      const gone = (...names: string[]): string => names.map((n: string) => `${n} 还没导入，清空后不再导入。`).join('');
+      const asked = (...asks: ImportAsk[]): string => JSON.stringify(asks);
+      expect(cleared(asked(list, backup), false)).assertEqual(`表.txt; ${gone('学.fxlb')}`);
+      expect(cleared(asked(backup, list), false)).assertEqual(`表.txt; ${gone('学.fxlb')}`);
+      expect(cleared(asked(list, other), false)).assertEqual('as it was; ');
+      expect(cleared(asked(list, backup, other), false)).assertEqual(`表.txt,词.dict; ${gone('学.fxlb')}`);
+      expect(cleared(asked(list, backup), true)).assertEqual(`none; ${gone('表.txt', '学.fxlb')}`);
+      expect(cleared(asked(backup, list), true)).assertEqual(`none; ${gone('学.fxlb', '表.txt')}`);
+      // 0.8.0's, a single one
+      expect(cleared(JSON.stringify(backup), false)).assertEqual(`none; ${gone('学.fxlb')}`);
+      expect(cleared(JSON.stringify(list), false)).assertEqual('as it was; ');
+      expect(cleared(JSON.stringify(list), true)).assertEqual(`none; ${gone('表.txt')}`);
+      // one done already is none of its business
+      expect(cleared(asked(backup, list), false, '{"id":6}')).assertEqual('as it was; ');
     });
 
     it('aBatchIsListedAndDroppedThroughTheQueue', 0, () => {

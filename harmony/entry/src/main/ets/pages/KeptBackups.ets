@@ -5,7 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { dateText } from '../common/Dates';
 import {
-  answerOf, askedAgain, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus,
+  answerOf, askedOver, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus,
   DELETE, deleteQuestion, KeptRow, RESTORE, restoreQuestion, resultsSaid, REVERT, revertOffered, revertQuestion
 } from '../common/KeptBackups';
 import { BLUE, DANGER_FILL, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
@@ -18,13 +18,12 @@ const TAG = 'youmo';
 struct KeptBackupsPage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
-  // what was done since the page was last open: the user left it to type
+  // what was done that a request made here dropped from the queue
   @Local said: string[] = [];
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
-    this.said = resultsSaid(this.asked, this.answer);
     // the list as it is at the keyboard's next field
     this.ask(undefined);
   }
@@ -49,7 +48,9 @@ struct KeptBackupsPage {
     if (store === undefined || !this.s.appOk || !this.s.imeOk) {
       return;
     }
-    const flushed = store.put(BACKUP_ASK, askedAgain(this.asked, this.answer, op, Date.now()));
+    const next = askedOver(this.said, this.asked, this.answer, op, Date.now());
+    this.said = next[0];
+    const flushed = store.put(BACKUP_ASK, next[1]);
     this.s = store.read();
     flushed.catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'backups: %{public}s', e.message);

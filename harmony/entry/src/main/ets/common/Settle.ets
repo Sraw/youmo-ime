@@ -5,7 +5,9 @@ import { noFile } from './Files';
 import {
   CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
 } from './Settings';
-import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, importToDo, MailPut } from './WordFiles';
+import {
+  exportFailed, exportFor, exportToDo, FileDoors, ImportAsk, importResult, Imports, importsAsked, importToDo, MailPut
+} from './WordFiles';
 import { anyUnsaved, undoKept, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
 import { answerOf, BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
@@ -274,7 +276,10 @@ export class Settler {
     if (first === undefined) {
       return;
     }
-    this.imports.run(this.doors, s, store.mailFiles, this.host.live, put).then((changed: boolean) => {
+    // dropped by a clear while its mark is written, it is not to come in after that
+    const wanted = (): boolean => this.host.live() &&
+      importsAsked(this.host.settings()).some((a: ImportAsk) => a.id === first);
+    this.imports.run(this.doors, s, store.mailFiles, wanted, put).then((changed: boolean) => {
       if (!this.host.live()) {
         return;
       }
@@ -298,6 +303,11 @@ export class Settler {
       }
       if (changed) {
         this.words(now, mail, put);
+      }
+      // the app may have cleared meanwhile, which drops those it would undo: they are not to come in before it
+      const fresh = mail.store.read();
+      if (fresh.appOk) {
+        now.importAsked = fresh.importAsked;
       }
       // the same one still there is another call's, or for a later field; one not all on the disk waits for another engine
       if (!this.inMemory && importToDo(now) !== undefined && importToDo(now)?.id !== first) {

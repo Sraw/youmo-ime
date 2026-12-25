@@ -123,8 +123,12 @@ class Doors implements SettleDoors {
     return { install: '7', empty: false };
   }
 
+  // done while one is imported, as the app may
+  importing: () => void = () => {};
+
   importPrepared(from: string, name: string, words: number | undefined): ImportCounts {
-    this.did.push('import');
+    this.did.push(words === undefined ? 'import backup' : 'import');
+    this.importing();
     return { outcome: this.outcome, imported: 1, added: 0, blocked: 0, unread: 0 };
   }
 
@@ -278,6 +282,12 @@ class Phone {
 function importing(p: Phone, ...names: string[]): number {
   names.forEach((name: string, i: number) => p.app.put(IMPORT_ASKED, importAskedToo(p.app.read(), { id: 5 + i, name: name, words: 1 })));
   return names.length;
+}
+
+// a word list and a backup waiting
+function queueing(p: Phone, listFirst: boolean): void {
+  const asks: ImportAsk[] = [{ id: 5, name: '表.txt', words: 1 }, { id: 6, name: '学.fxlb', words: -1 }];
+  (listFirst ? asks : asks.reverse()).forEach((a: ImportAsk) => p.app.put(IMPORT_ASKED, importAskedToo(p.app.read(), a)));
 }
 
 // what a field's start writes once something else is written
@@ -919,6 +929,51 @@ export default function settleTest() {
       p.keyboard().field();
       await written();
       expect(p.did.filter((d: string) => d === 'import').length).assertEqual(2);
+    });
+
+    it('a_backup_waiting_behind_a_word_list_is_dropped_by_a_clear_and_the_list_imported', 0, async () => {
+      for (const listFirst of [true, false]) {
+        const p = new Phone();
+        p.keyboard().field();
+        await written();
+        queueing(p, listFirst);
+        p.clear(false);
+        const k = p.keyboard();
+        k.field();
+        await written();
+        k.field();
+        await written();
+        expect(p.did.join()).assertEqual('clear,symbols,import,typed dropped');
+      }
+    });
+
+    it('a_clear_asked_while_an_import_is_begun_or_done_lets_none_after_it_in_first', 0, async () => {
+      // begun, its mark still on its way to the disk as a field clears: it is let go
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      queueing(p, false);
+      k.field();
+      p.clear(true);
+      k.field();
+      await written();
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('clear all,symbols');
+      // the list being imported as the user clears: it is done, the backup behind it is not, and the clear comes after
+      const q = new Phone();
+      const later = q.keyboard();
+      later.field();
+      await written();
+      queueing(q, true);
+      later.doors.importing = () => q.clear(false);
+      later.field();
+      await written();
+      expect(q.did.join()).assertEqual('import,typed dropped');
+      later.field();
+      await written();
+      expect(q.did.join()).assertEqual('import,typed dropped,clear,symbols');
     });
 
     it('an_import_that_ended_the_keyboard_leaves_the_next_to_be_done', 0, async () => {

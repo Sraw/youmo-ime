@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  answerOf, askedAgain, askOf, BackupDoors, BackupOp, backupsAnswer, backupsStatus, DELETE, KeptList, KeptRestored, RESTORE,
+  answerOf, askedAgain, askedOver, askOf, BackupDoors, BackupOp, backupsAnswer, backupsStatus, DELETE, KeptList, KeptRestored, RESTORE,
   resultsSaid, REVERT, revertOffered, revertQuestion
 } from '../main/ets/common/KeptBackups';
 
@@ -94,6 +94,16 @@ export default function keptBackupsTest() {
     });
 
     // the restore takes the place of the copy the question names
+    it('what_was_done_stays_said_though_the_page_asks_again', 0, () => {
+      const answer = answerOf('{"asked":4,"done":5,"results":{"5":"restored:0"},"at":1,"backups":[],"canRevert":true}');
+      const ask = askOf('{"asked":4,"ops":[{"id":5,"op":"restore","name":"a"}]}');
+      const first = askedOver([], ask, answer, { id: 0, op: DELETE, name: 'b' }, 9);
+      expect(first[0].join()).assertEqual('已恢复');
+      expect(resultsSaid(askOf(first[1]), answer).length).assertEqual(0);
+      const second = askedOver(first[0], askOf(first[1]), answer, undefined, 10);
+      expect(second[0].join()).assertEqual('已恢复');
+    });
+
     it('a_revert_is_not_offered_while_a_restore_waits', 0, () => {
       const answer = answerOf('{"done":3,"canRevert":true,"revertTime":9}');
       const offered = (...ops: string[]): boolean =>
