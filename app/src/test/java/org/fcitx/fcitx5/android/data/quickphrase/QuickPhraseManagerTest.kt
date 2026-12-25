@@ -269,4 +269,14 @@ class QuickPhraseManagerTest {
         // our own export reimported: all there already
         assertEquals(QuickPhraseStore.Imported(0, 3, 0), QuickPhraseManager.import(QuickPhraseManager.export(dir).toByteArray(), dir = dir))
     }
+
+    // when each was last used only orders them: the phrase is saved, and says so
+    @Test
+    @Uat("QU-321")
+    fun aPhraseIsSavedThoughWhenItWasUsedIsNot() {
+        QuickPhraseManager.put(null, gh, now = 1, dir = dir)
+        File(dir, "${QuickPhraseBook.USED}.new/x").mkdirs()
+        assertEquals(QuickPhraseManager.Put.Saved, QuickPhraseManager.put(null, addr, now = 2, dir = dir))
+        assertEquals(setOf(gh, addr), QuickPhraseManager.load(dir).toSet())
+    }
 }

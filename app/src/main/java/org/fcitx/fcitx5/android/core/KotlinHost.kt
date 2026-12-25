@@ -518,7 +518,12 @@ class KotlinHost(
             }
         }
         // nothing written before the first unlock (the process restarts then) nor where the config is not settled
-        val sink = config.dir?.let { dir -> ConfigWriter.files(dir) { path, e -> Timber.w(e, "cannot write %s", path) } }
+        val sink = config.dir?.let { dir ->
+            ConfigWriter.files(dir) { path, e ->
+                Timber.w(e, "cannot write %s", path)
+                EngineNotices.failedOnce(R.string.config_not_written)
+            }
+        }
         writer = ConfigWriter(!directBoot && config.writable && sink != null, configThread, sink ?: { _, _ -> false })
         if (!directBoot && !config.writable) EngineNotices.failedUntilSeen(R.string.config_not_settled)
         if (!directBoot && !data.writable) dataUnreadable()
