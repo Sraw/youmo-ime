@@ -83,6 +83,8 @@ pub mod files {
     pub const PINYIN_DATA: &str = "engine/pinyin.data";
     pub const ENGLISH_DATA: &str = "engine/english.data";
     pub const STROKE_DATA: &str = "engine/stroke.data";
+    /// 笔画's words ready ranked ([`WordFile`](crate::stroke::word_file::WordFile)); older text packs have none.
+    pub const STROKE_WORDS: &str = "engine/table/stroke-words.data";
     pub const EMOJI_DATA: &str = "engine/emoji.data";
     pub const CHAIZI_DATA: &str = "engine/chaizi.data";
     pub const AUX_CODE_DATA: &str = crate::stroke::aux_code::BUILT_IN;
@@ -122,6 +124,11 @@ impl Blobs for MemoryBlobs {
 
 // a grouped keyboard's tag and its 双拼 scheme's name
 type PartsKey = (String, Vec<u16>, Option<*const ShuangpinScheme>);
+
+// two keyboards may group alike, each on codes of its own
+fn parts_key(letters: &NineKeyLetters, scheme: Option<&'static ShuangpinScheme>) -> PartsKey {
+    (letters.tag(), letters.codes.clone(), scheme.map(std::ptr::from_ref))
+}
 
 /// Told an optional file's failure, once.
 pub type OnError = Box<dyn Fn(io::Error)>;
@@ -168,6 +175,8 @@ enum Warm<'d> {
     Strokes(&'d Strokes<'d>),
     StrokeWords(Rc<crate::stroke::StrokeWords<'d, 'd>>),
     English(&'d EnglishData<'d>),
+    Chaizi,
+    KeyedParts(NineKeyLetters, Option<&'static ShuangpinScheme>),
 }
 
 type Readings<'d> = Rc<RefCell<Vec<std::rc::Weak<RefCell<crate::rerank::Reading<'d, 'd>>>>>>;
@@ -236,6 +245,8 @@ pub struct EngineAssets<'d> {
     emoji_shown: RefCell<HashMap<String, bool>>,
     drawn: RefCell<HashMap<String, bool>>,
     keyed_parts: RefCell<HashMap<PartsKey, Rc<KeyedParts<'static>>>>,
+    // the grouped keyboard typed on, whose 拆字 table is warmed
+    parts_wanted: RefCell<Option<(NineKeyLetters, Option<&'static ShuangpinScheme>)>>,
     reads_ahead: bool,
     merged_files: Option<&'d dyn MergedFiles>,
     // voice's copy of each character's readings, made at the first homophones
@@ -280,6 +291,7 @@ impl<'d> EngineAssets<'d> {
             emoji_shown: RefCell::default(),
             drawn: RefCell::default(),
             keyed_parts: RefCell::default(),
+            parts_wanted: RefCell::default(),
             reads_ahead: false,
             merged_files: None,
             voice_chars: OnceCell::new(),
@@ -397,15 +409,17 @@ impl<'d> EngineAssets<'d> {
 
     /// `warmUp`: one piece of what the next keys would otherwise make, as Kotlin's warm-ups after a field starts:
     /// the word index, the sentence models [level] runs, 笔画's order once it was in a field, English's keys and
-    /// index once its data was asked; whether some is left.
+    /// index once its data was asked, the grouped keyboard's 拆字 table; whether some is left.
     pub fn warm_up(&self, level: super::settings::ModelLevel) -> bool {
         match self.next_warm_up(level) {
             Some(Warm::Index) => self.index.warm_up(),
             Some(Warm::Small) => drop(self.models.get()),
             Some(Warm::Large) => drop(self.large.get()),
             Some(Warm::Strokes(s)) => s.warm_up(),
-            Some(Warm::StrokeWords(w)) => w.build(),
+            Some(Warm::StrokeWords(w)) => _ = w.warm_up_some(),
             Some(Warm::English(e)) => e.warm_up(),
+            Some(Warm::Chaizi) => _ = self.chaizi(),
+            Some(Warm::KeyedParts(letters, scheme)) => _ = self.keyed_parts(&letters, scheme),
             None => return false,
         }
         self.next_warm_up(level).is_some()
@@ -430,7 +444,14 @@ impl<'d> EngineAssets<'d> {
         {
             return Some(Warm::StrokeWords(w));
         }
-        self.english.opened().filter(|e| !e.is_warm()).map(Warm::English)
+        if let Some(e) = self.english.opened().filter(|e| !e.is_warm()) {
+            return Some(Warm::English(e));
+        }
+        let (letters, scheme) = self.parts_wanted.borrow().clone()?;
+        if self.keyed_parts.borrow().contains_key(&parts_key(&letters, scheme)) {
+            return None;
+        }
+        Some(if self.chaizi.get().is_none() { Warm::Chaizi } else { Warm::KeyedParts(letters, scheme) })
     }
 
     /// `charInfo`: `charinfo.data` opened by the owner at the first ask; None: no character cards.
@@ -575,14 +596,18 @@ impl<'d> EngineAssets<'d> {
         self.chaizi().spellings().flat_map(|(_, chars)| chars.map(str::to_string)).collect()
     }
 
+    /// A grouped keyboard's 拆字 is on: [warm_up](Self::warm_up) makes its table, tens of ms on a phone at the first U.
+    pub fn want_parts(&self, letters: &NineKeyLetters, scheme: Option<&'static ShuangpinScheme>) {
+        *self.parts_wanted.borrow_mut() = Some((letters.clone(), scheme));
+    }
+
     /// `keyedParts`: a grouped keyboard's 拆字 table, by its tag and 双拼 scheme, built at first need.
     pub fn keyed_parts(
         &self,
         letters: &NineKeyLetters,
         scheme: Option<&'static ShuangpinScheme>,
     ) -> Rc<KeyedParts<'static>> {
-        // two keyboards may group alike, each on codes of its own
-        let key = (letters.tag(), letters.codes.clone(), scheme.map(std::ptr::from_ref));
+        let key = parts_key(letters, scheme);
         if let Some(p) = self.keyed_parts.borrow().get(&key) {
             return p.clone();
         }
@@ -593,6 +618,11 @@ impl<'d> EngineAssets<'d> {
         tables.retain(|(_, _, s), _| s.is_none_or(|s| Some(s) == key.2 || ShuangpinScheme::is_built_in(s)));
         tables.insert(key, made.clone());
         made
+    }
+
+    #[cfg(test)]
+    pub(super) fn parts_made(&self) -> usize {
+        self.keyed_parts.borrow().len()
     }
 
     /// `shownParts`: [found] leaving out those the phone cannot draw, at most [KeyedParts::MAX], with their hints.
@@ -634,7 +664,11 @@ impl<'d> EngineAssets<'d> {
             let simplified = self.simplified.clone();
             let simplify =
                 Box::new(move |t: &str| crate::text::lossy(&simplified.get().simplify(&crate::text::u16s(t))));
-            CandidateReadings::new(data, index, &data.tones, simplify)
+            let readings = CandidateReadings::new(data, index, &data.tones, simplify);
+            match &self.shelf {
+                Some(shelf) => readings.with_char_readings(shelf.char_readings_held()),
+                None => readings,
+            }
         })
     }
 }

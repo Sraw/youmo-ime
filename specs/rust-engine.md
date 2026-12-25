@@ -538,7 +538,11 @@ per line.
   `engine-bg` thread whose close waits for this engine's writes only. After `closeEngine` every door answers `Closed`; an
   engine whose data did not open closes `Ok`, its failure answered and counted at the door that met it. The blobs it
   maps (emoji, 拆字, the tables) go with the engine's last hold and are mapped again at the next ask; the tables'
-  indexes (`merged.<im>.ymc`) are mapped as Kotlin maps them; a merged dictionary made again lets the earlier
+  indexes (`merged.<im>.ymc`) are mapped as Kotlin maps them, made by the keyboard's engine in the background on
+  Android, on iPhone and HarmonyOS by the app where it merges (`Dictionaries::typing`: for the input methods on, noted in
+  `.merged.indexed`, a line an index: its format, the CRC of the strokes or table it is made by, its size and time; one that
+  differs or is gone is owed. The lines are in the token the keyboard reads again by), the keyboard only opening one that fits
+  (`RsAdditions::indexes_made`: it may have neither the memory nor the right to write); a merged dictionary made again lets the earlier
   mapping's pages go, its disk space freed only at the close: the mappings only grow (the engine borrows from
   them), so each remake in one engine's life holds one more unlinked `merged.ymd` on disk, none resident, till the
   host restarts or the process ends (accepted; looked at again if a device shows it). `SettingsMemo`'s statics (up to 4 `SpellingIndex` and 4 T9 `Tables`, as Kotlin's companion memo) stay for the process, past every engine's close. Its start only maps the files: pinyin's data is read on an `engine-open` thread of its own and the

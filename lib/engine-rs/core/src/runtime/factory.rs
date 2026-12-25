@@ -46,8 +46,8 @@ use crate::session::{
 use crate::stroke::aux_code::{AuxKeys, AuxScheme, AuxTable};
 use crate::stroke::lookup::{self, StrokeLookup};
 use crate::stroke::{
-    AuxSource, FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
-    StrokeStarts,
+    AuxSource, FILTER_LOOK_AHEAD, MergedByStrokes, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts,
+    StrokeSession, StrokeStarts,
 };
 use crate::table::{
     Grouping, KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions,
@@ -747,7 +747,21 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         phrases,
     };
     drop(learner);
-    let session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    let mut session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    if let Some(strokes) = shelf.strokes() {
+        let p = parts.clone();
+        let merged: MergedByStrokes = Box::new(move |file| {
+            let lexicon = p.lexicon.borrow();
+            let (bytes, on_error) = (lexicon.merged_bytes(file), lexicon.on_error());
+            p.tables.merged_by_strokes(strokes, file, bytes, lexicon.indexes()?, &|e| on_error(e))
+        });
+        // asked for now, not at the first 分词
+        if let Some(file) = home.borrow().as_ref().and_then(|side| side.model.merged()) {
+            parts.tables.retry_by_strokes();
+            merged(file);
+        }
+        session = session.with_merged(merged);
+    }
     Some(Box::new(Lent::new(session, home)))
 }
 
@@ -1279,6 +1293,7 @@ fn keyed_chaizi<'d>(
     if !s.chaizi {
         return Box::new(NoParts);
     }
+    parts.assets.want_parts(letters, scheme);
     Box::new(KeyedChaizi { parts: parts.clone(), letters: letters.clone(), scheme, table: RefCell::new(None) })
 }
 

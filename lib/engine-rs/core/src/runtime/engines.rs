@@ -295,6 +295,10 @@ impl<'d> Engines<'d> {
 
     /// `reload`: the additions read anew (custom phrases, common words, 生僻字屏蔽's choice), every session remade.
     pub fn reload(&mut self, additions: Additions) {
+        // one the app has made since is there now
+        if additions.indexes_made {
+            self.parts.tables.let_go_indexes();
+        }
         self.parts.lexicon.borrow_mut().reload(additions);
         self.drop_sessions();
     }

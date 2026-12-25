@@ -711,6 +711,7 @@ fn merged_additions(path: &Path, stamp: &str) -> RsAdditions {
         indexes: None,
         dictionary_stale: false,
         unread: false,
+        indexes_made: false,
     }
 }
 

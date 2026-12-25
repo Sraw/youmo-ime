@@ -7,6 +7,7 @@
 
 use super::assets::EngineAssets;
 use super::learner::{Learner, prediction_off};
+use super::tables::Indexes;
 use super::{UserWord, UserWordKind};
 use crate::english::EnglishBlocks;
 use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
@@ -41,6 +42,8 @@ pub struct Additions {
     pub dictionary: Option<MergedRef>,
     /// Where tables keep their index of the merged file's words (`indexes`); None for none kept.
     pub indexes: Option<Arc<dyn UserFiles>>,
+    /// The app makes them: only opened here, none written there.
+    pub indexes_made: bool,
     /// `dictionaryStale`: compiled against another base, its words the base now has left to the base.
     pub dictionary_stale: bool,
     /// `dictionaryPending`: some enabled dictionaries not merged yet, so a removed word forgets no learning.
@@ -115,6 +118,13 @@ pub struct Lexicon<'d> {
     opened: Vec<(std::sync::Weak<DictionaryFile<'d>>, &'d crate::data::Bytes)>,
 }
 
+fn keep_stroke_words(assets: &EngineAssets, additions: Option<&Additions>) {
+    if let Some(shelf) = assets.shelf() {
+        let kept = additions.filter(|a| !a.indexes_made);
+        shelf.keep_stroke_words(kept.and_then(|a| a.indexes.as_deref()));
+    }
+}
+
 impl<'d> Lexicon<'d> {
     /// [on_error]: told an edit the additions' save refused, and a list not read or written.
     pub fn new(
@@ -123,6 +133,7 @@ impl<'d> Lexicon<'d> {
         additions: Option<Additions>,
         on_error: super::learner::OnError,
     ) -> Self {
+        keep_stroke_words(&assets, additions.as_ref());
         Lexicon {
             on_error: on_error.clone(),
             assets,
@@ -219,8 +230,9 @@ impl<'d> Lexicon<'d> {
     }
 
     /// `UserAdditions.indexes`.
-    pub fn indexes(&self) -> Option<Arc<dyn UserFiles>> {
-        self.additions.as_ref().and_then(|a| a.indexes.clone())
+    pub fn indexes(&self) -> Option<Indexes> {
+        let a = self.additions.as_ref()?;
+        Some(Indexes { dir: a.indexes.clone()?, made: a.indexes_made })
     }
 
     /// `englishBlocks`: English's blocked words, read at first need.
@@ -333,6 +345,7 @@ impl<'d> Lexicon<'d> {
     pub fn reload(&mut self, additions: Additions) {
         let before = self.additions.as_ref().map(|a| a.dictionaries.clone()).unwrap_or_default();
         let changed = additions.dictionaries != before;
+        keep_stroke_words(&self.assets, Some(&additions));
         self.additions = Some(additions);
         *self.phrases.borrow_mut() = None;
         *self.common_words.borrow_mut() = None;

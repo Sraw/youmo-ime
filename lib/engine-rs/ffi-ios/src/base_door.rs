@@ -177,7 +177,7 @@ pub fn base_dictionaries(dir: String) -> Result<Vec<BaseDictionaryRow>, TypingEr
 }
 
 /// [base_prepare]'s [lines], [words] of them, kept in [dir] as [name], on, and compiled in for the text pack at [pack]; refused as
-/// [base_prepare] says, and then nothing of it stays.
+/// [base_prepare] says, and then nothing of it stays. [ims]: as [base_make].
 #[uniffi::export]
 pub fn base_import(
     dir: String,
@@ -185,10 +185,11 @@ pub fn base_import(
     name: String,
     words: i32,
     pack: Option<String>,
+    ims: Vec<String>,
     work: Arc<ImportWork>,
 ) -> Option<BasePicked> {
     let base = base_of(pack.as_deref());
-    let dictionaries = Dictionaries::new(Path::new(&dir));
+    let dictionaries = Dictionaries::new(Path::new(&dir)).typing(ims);
     dictionaries.import_made(Path::new(&lines), &name, words, base.as_ref(), &work.0).err().map(refused)
 }
 
@@ -221,14 +222,22 @@ pub fn base_delete(dir: String, name: String) -> Result<bool, TypingError> {
 }
 
 /// The dictionaries on in [dir] compiled for the text pack at [pack], where they are not already (a new pack, an
-/// import, a turn); the file deleted where none is on.
+/// import, a turn), and indexed for the code tables and 笔画 among [ims], the input methods on; the files deleted where none
+/// is on.
 #[uniffi::export]
-pub fn base_make(dir: String, pack: Option<String>) -> Result<BaseMade, TypingError> {
+pub fn base_make(dir: String, pack: Option<String>, ims: Vec<String>) -> Result<BaseMade, TypingError> {
     let base = base_of(pack.as_deref());
-    Ok(match Dictionaries::new(Path::new(&dir)).make(base.as_ref()).map_err(failed)? {
+    Ok(match Dictionaries::new(Path::new(&dir)).typing(ims).make(base.as_ref()).map_err(failed)? {
         Some(m) => BaseMade { made: true, words: m.words, in_base: m.in_base, unread: m.unread },
         None => BaseMade { made: false, words: 0, in_base: 0, unread: 0 },
     })
+}
+
+/// Whether [base_make] has something to do that did not fail, or end the app twice, before.
+#[uniffi::export]
+pub fn base_owed(dir: String, pack: Option<String>, ims: Vec<String>) -> Result<bool, TypingError> {
+    let base = base_of(pack.as_deref());
+    Dictionaries::new(Path::new(&dir)).typing(ims).owed(base.as_ref(), true).map_err(|e| failed(e.to_string()))
 }
 
 #[cfg(test)]
@@ -269,20 +278,36 @@ mod tests {
         assert_eq!((p.words, p.reading.as_str(), p.charset), (3, "SPACES", None));
         let name = base_name("专业.txt".into()).unwrap();
         assert_eq!(
-            base_import(dicts.clone(), out.to_string_lossy().into(), name.clone(), p.words, None, Default::default()),
+            base_import(
+                dicts.clone(),
+                out.to_string_lossy().into(),
+                name.clone(),
+                p.words,
+                None,
+                vec![],
+                Default::default()
+            ),
             None
         );
-        let again =
-            base_import(dicts.clone(), out.to_string_lossy().into(), name.clone(), p.words, None, Default::default());
+        let again = base_import(
+            dicts.clone(),
+            out.to_string_lossy().into(),
+            name.clone(),
+            p.words,
+            None,
+            vec![],
+            Default::default(),
+        );
         assert_eq!(again.and_then(|a| a.refused).as_deref(), Some("TAKEN"));
-        assert!(!base_make(dicts.clone(), None).unwrap().made, "made by the import");
+        assert!(!base_owed(dicts.clone(), None, vec![]).unwrap());
+        assert!(!base_make(dicts.clone(), None, vec![]).unwrap().made, "made by the import");
         assert_eq!(
             base_dictionaries(dicts.clone()).unwrap(),
             vec![BaseDictionaryRow { name: name.clone(), on: true, words: 3, missing: None }]
         );
         assert_eq!(base_turn(dicts.clone(), name.clone(), false), None);
         assert!(!base_dictionaries(dicts.clone()).unwrap()[0].on);
-        base_make(dicts.clone(), None).unwrap();
+        base_make(dicts.clone(), None, vec![]).unwrap();
         assert!(base_delete(dicts.clone(), name.clone()).unwrap());
         assert!(base_dictionaries(dicts.clone()).unwrap().is_empty());
         assert_eq!(base_turn(dicts, name, true).and_then(|t| t.refused).as_deref(), Some("GONE"));
@@ -296,7 +321,15 @@ mod tests {
         let lines = home.path().join("lines");
         std::fs::write(&lines, "你好\tni'hao\t0\n").unwrap();
         assert_eq!(
-            base_import(dicts.clone(), lines.to_string_lossy().into(), "坏的".into(), 1, None, Default::default()),
+            base_import(
+                dicts.clone(),
+                lines.to_string_lossy().into(),
+                "坏的".into(),
+                1,
+                None,
+                vec![],
+                Default::default()
+            ),
             None
         );
         let mut files = std::fs::read_dir(&dicts).unwrap().map(|e| e.unwrap().path());
@@ -304,7 +337,7 @@ mod tests {
         std::fs::write(&kept, &std::fs::read(&kept).unwrap()[..5]).unwrap();
         for on in [false, true] {
             assert_eq!(base_turn(dicts.clone(), "坏的".into(), on), None);
-            base_make(dicts.clone(), None).unwrap();
+            base_make(dicts.clone(), None, vec![]).unwrap();
         }
         let listed = || base_dictionaries(dicts.clone()).unwrap().remove(0);
         assert_eq!((listed().on, listed().words, listed().missing), (true, 0, Some(BaseMissing::Unreadable)));

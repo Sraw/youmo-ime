@@ -117,7 +117,9 @@ export class Restores {
   static start(context: common.Context): void {
     const restores = new Restores(context);
     if (restores.shared) {
-      Restores.started = restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
+      Restores.started = restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message))
+        // what a new text pack or version leaves owed
+        .then(() => restores.compile());
     }
     sweepTemps(context.cacheDir);
   }
@@ -443,7 +445,7 @@ export class Restores {
     };
   }
 
-  // a failure is told by 基础词库, which compiles again as it opens; here it is not tried again, nor what ended the app twice
+  // a failure is told by 基础词库, which compiles again as it opens; after a restore or a start it is not tried again, nor what ended the app twice
   private compile(): void {
     new BaseShelf(this.context).updateOwed(true)
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base after a restore: %{public}s', e.message));

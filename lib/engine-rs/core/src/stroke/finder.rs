@@ -3,7 +3,7 @@
 
 use super::sentence::{CharSet, Spans};
 use super::words::{BUCKETED, MAX_LOOKED as MAX_LOOKED_WORDS, MIN_LENGTH};
-use super::{StrokeIndex, StrokeKeys, StrokeWords, java_compare};
+use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, java_compare};
 use crate::data::NO_WORD;
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
 use crate::learn::habit_ranker::IMPORTS_AFTER;
@@ -39,6 +39,18 @@ pub trait StrokeUser {
 
     /// The words of [n] characters the user imported that [matches] takes, in their files' order.
     fn imported(&self, _n: usize, _matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Vec<u16>> {
+        Vec::new()
+    }
+
+    /// The words of the dictionaries merged into the base whose characters start with [parts], [sets] theirs, likeliest
+    /// first.
+    fn merged(
+        &self,
+        _strokes: &Strokes,
+        _parts: &[Vec<u16>],
+        _sets: &[Rc<CharSet>],
+        _fits: &mut dyn FnMut(&[u16]) -> bool,
+    ) -> Vec<Vec<u16>> {
         Vec::new()
     }
 
@@ -323,6 +335,9 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             apart.for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
+            // after all the dictionary's, as a table has them
+            let merged = self.user.merged(self.words.strokes(), &parts, &sets, &mut |t| ok(t));
+            merged.iter().for_each(|t| texts.add(t));
             let of_part = |p: &Vec<u16>| self.index.whole(p, usize::MAX);
             let wholes: Vec<_> = if imported.is_empty() { Vec::new() } else { parts.iter().map(of_part).collect() };
             let written_out = |t: &[u16]| {
