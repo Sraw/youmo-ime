@@ -116,7 +116,7 @@ export default function panelHarnessTest() {
         const panel = new FakePanel();
         await typedOnHardware(h, panel);
         // focused by the app alone: nothing comes up
-        h.switchField(new FakeField());
+        h.switchField(new FakeField(), false);
         await later();
         const unasked = panel.up;
         ImeEvents.keyboardShow();
@@ -135,7 +135,7 @@ export default function panelHarnessTest() {
         const panel = new FakePanel();
         await typedOnHardware(h, panel);
         await h.put(HARD_WINDOW, WINDOW_OFF);
-        h.switchField(new FakeField());
+        h.switchField(new FakeField(), false);
         await later();
         const unasked = panel.up;
         ImeEvents.keyboardShow();

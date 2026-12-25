@@ -121,7 +121,8 @@ a change to `ink/`, the models or onnxruntime (`ink/check/record.sh` makes Andro
 
 The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm install`,
 `$D/tools/hvigor/bin/hvigorw test -p module=entry@default -p product=default --no-daemon`; the counts are in
-`entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`).
+`entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`). It exits 0 even when tests fail:
+read the count.
 
 The keyboard's test harness (`entry/src/ohosTest/ets/harness`, on an emulator): hypium drives the keyboard's own code
 (`Typing`, `KeyboardActs`, `Touches`) with no page on screen, a `FakeField` for the field, the real Rust engine and text
