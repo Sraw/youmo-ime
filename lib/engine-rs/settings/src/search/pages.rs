@@ -699,7 +699,7 @@ pub const OHOS: Platform = Platform {
             )],
         ),
         BACKUP,
-        page("Packs", "pack_text", "", &[]),
+        page("Packs", "pack_text", "", &[section("", &["pack_download_GitHub", "pack_download_Share123"])]),
         page(
             "About",
             "about",

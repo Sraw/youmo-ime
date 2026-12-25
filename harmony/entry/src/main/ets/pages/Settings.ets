@@ -708,9 +708,9 @@ struct SettingsPage {
   }
 
   @Builder
-  optionRow(r: OptionRow) {
+  optionRow(r: OptionRow, id: string = `settings-${storedAs(r.option)}`) {
     pickRow({
-      title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: '', id: `settings-${storedAs(r.option)}`, offered: true,
+      title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: '', id: id, offered: true,
       wide: this.long(r.choices), pick: (i: number) => this.pickOption(r.option, r.choices[i][0])
     })
   }
@@ -743,7 +743,7 @@ struct SettingsPage {
         this.optionRow({
           title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打', option: WUBI_VERSION, choices: this.wubiVersions(),
           value: optionIn(options, WUBI_VERSION)
-        })
+        }, t.im === WUBI ? 'settings-engine/WubiVersion' : 'settings-wubipinyin-version')
         if (t.labels !== undefined) {
           this.optionRow({
             title: '按键显示', summary: '显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图', option: t.labels, choices: KEY_LABELS,

@@ -148,18 +148,23 @@ export default function searchHarnessTest() {
           wrong.push(`${f.id}: no page`);
           continue;
         }
-        if (pageUrl(f) === FIRST_PAGE || f.row.length === 0 || seen.has(`${f.page}/${f.row}`)) {
+        const id = rowId(f.page, f.row, f.im);
+        if (f.row.length > 0 && id.length === 0) {
+          wrong.push(`${f.id}: no row named`);
           continue;
         }
-        seen.add(`${f.page}/${f.row}`);
+        // the first page is under the search: thePackIsOnTheFirstPage
+        if (pageUrl(f) === FIRST_PAGE || f.row.length === 0 || seen.has(`${f.page}/${id}`)) {
+          continue;
+        }
+        seen.add(`${f.page}/${id}`);
         const off = KEPT_OFF.includes(f.row);
         if (!shared && SHARED_ONLY.includes(f.row)) {
           continue;
         }
-        const ids = askOf(f, 0).aim;
         const at = await app.opened(f);
-        if (at.length === 0 || (at === ids[0]) === off) {
-          wrong.push(`${f.page}/${f.row}: ${at} lit of ${ids}`);
+        if (at.length === 0 || (at === id) === off) {
+          wrong.push(`${f.page}/${f.row}: ${at} lit of ${id}`);
           hilog.warn(0x5970, 'youmo', 'search: %{public}s', wrong[wrong.length - 1]);
         }
       }
@@ -217,6 +222,73 @@ export default function searchHarnessTest() {
       router.back({ url: pageUrl(f), params: askOf(f, Date.now()) });
       await reach('lit().length > 0', () => lit().length > 0, 8000);
       expect(`${lit()} ${router.getState().name} ${router.getLength()}`).assertEqual('pack-state Index 1');
+    }));
+
+    // brought up over the search by the keyboard, and left again
+    it('thePackIsFoundWithTheFirstPageGone', 0, async () => harnessCase('SearchHarness/thePackIsFoundWithTheFirstPageGone', async () => {
+      const app = await App.open([]);
+      const driver = Driver.create();
+      const router = app.ui.getRouter();
+      await router.pushUrl({ url: 'pages/SettingsSearch' });
+      await pause(800);
+      await router.pushUrl({ url: 'pages/Index' }, routing.RouterMode.Single);
+      await pause(800);
+      router.back();
+      await reach('the search', () => router.getState().name === 'SettingsSearch', 5000);
+      await pause(500);
+      await type(driver, '文字包');
+      await reach('the pack', () => app.there('found-page:Packs'), 5000);
+      AppStorage.setOrCreate(LIT_KEY, '');
+      await present(await driver.findComponent(ON.id('found-page:Packs')), 'the result').click();
+      await reach('the first page', () => router.getState().name === 'Index', 5000);
+      await reach('its row lit', () => lit() === 'pack-state', 8000);
+      for (const row of ['pack_download_GitHub', 'pack_download_Share123']) {
+        const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.row === row), row);
+        AppStorage.setOrCreate(LIT_KEY, '');
+        await router.pushUrl({ url: 'pages/SettingsSearch' });
+        await pause(600);
+        router.back({ url: pageUrl(f), params: askOf(f, Date.now()) });
+        await reach(row, () => lit() === rowId(f.page, row), 8000);
+      }
+    }));
+
+    it('aPageOverTheRowsEndsTheLook', 0, async () => harnessCase('SearchHarness/aPageOverTheRowsEndsTheLook', async () => {
+      const app = await App.open([]);
+      const router = app.ui.getRouter();
+      const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.row === 'address_email_suffixes'), 'the row');
+      AppStorage.setOrCreate(LIT_KEY, '');
+      await router.pushUrl({ url: pageUrl(f), params: askOf(f, Date.now()) });
+      await pause(100);
+      await router.pushUrl({ url: 'pages/About' });
+      await pause(2500);
+      expect(lit()).assertEqual('');
+      router.back();
+      await pause(600);
+      router.back();
+      await pause(600);
+      await router.pushUrl({ url: pageUrl(f), params: askOf(f, Date.now()) });
+      await reach('lit', () => lit().length > 0, 8000);
+      // the light is over every page
+      await router.pushUrl({ url: 'pages/About' });
+      await pause(150);
+      expect(app.ui.getFrameNodeById('search-lit') === null).assertTrue();
+    }));
+
+    it('theRowOfThePageOnTopIsLit', 0, async () => harnessCase('SearchHarness/theRowOfThePageOnTopIsLit', async () => {
+      const app = await App.open([]);
+      const router = app.ui.getRouter();
+      const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.row === 'address_email_suffixes'), 'the row');
+      await router.pushUrl({ url: pageUrl(f) });
+      await pause(800);
+      const under = ['addresses-email', 'row-addresses-email'].map((id: string) => app.ui.getFrameNodeById(id)?.getUniqueId() ?? -2);
+      expect(Math.max(...under) > 0).assertTrue();
+      await router.pushUrl({ url: 'pages/SettingsSearch' });
+      await pause(600);
+      AppStorage.setOrCreate(LIT_KEY, '');
+      await router.pushUrl({ url: pageUrl(f), params: askOf(f, Date.now()) });
+      await reach('lit', () => lit().length > 0, 8000);
+      expect(lit()).assertEqual('addresses-email');
+      expect(under.includes(SearchAim.litNode)).assertFalse();
     }));
 
     // @Uat("ST-157")

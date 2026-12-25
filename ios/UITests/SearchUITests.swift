@@ -12,7 +12,7 @@ extension TypingUITests {
 
     private func found(_ id: String) -> XCUIElement { app.buttons["found-\(id)"] }
 
-    // @Uat("ST-02", "ST-47")
+    // @Uat("ST-02")
     func testSettingsSearch() {
         start([])
         app.buttons["searchSettings"].tap()
@@ -54,6 +54,16 @@ extension TypingUITests {
         XCTAssertTrue(app.staticTexts["packStatus"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.staticTexts["packStatus"].isHittable)
         XCTAssertFalse(app.textFields["searchField"].exists)
+    }
+
+    /// A backup opened from elsewhere goes back to the first page: the search is not left open over it, empty.
+    func testABackupOpenedLeavesTheSearch() {
+        start([])
+        app.buttons["searchSettings"].tap()
+        search("粘贴后")
+        XCTAssertTrue(found("pref:clipboard_return_after_paste").waitForExistence(timeout: 5), app.debugDescription)
+        step("p82-open-backup")
+        XCTAssertTrue(app.textFields["searchField"].waitForNonExistence(timeout: 20), app.debugDescription)
     }
 
     /// A command is of no row: its page says how a key is given it, until told.

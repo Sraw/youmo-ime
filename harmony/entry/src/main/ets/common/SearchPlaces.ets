@@ -62,6 +62,8 @@ const ROWS: Map<string, string> = new Map([
   ['InputMethodConfig/shuangpin_schemes', 'settings-schemes'],
   ['InputMethodConfig/english_words', 'settings-english-words'],
   ['InputMethodList/quick_switch_input_methods', 'quick_switch_input_methods'],
+  // one setting on two input methods' cards
+  ['InputMethodConfig/WubiVersion/engine-wubipinyin', 'settings-wubipinyin-version'],
   ['SharedInput/key_drawing', 'settings-key-drawing'],
   ['SharedInput/stroke_lift', 'settings-stroke-lift'],
   ['SharedInput/addresses', 'settings-addresses'],
@@ -136,6 +138,8 @@ const ROWS: Map<string, string> = new Map([
   ['Backup/import_user_data', 'backup-import'],
   ['Backup/restore_undo', 'backup-undo'],
   ['Packs/', 'pack-state'],
+  ['Packs/pack_download_GitHub', 'pack-download-GitHub 下载'],
+  ['Packs/pack_download_Share123', 'pack-download-123 云盘下载'],
   ['About/help', 'about-help'],
   ['About/privacy_policy', 'about-privacy'],
   ['About/open_source_licenses', 'about-licenses'],
@@ -151,9 +155,9 @@ const ROWS: Map<string, string> = new Map([
 
 const PREFIXES: Map<string, string> = new Map([['SizeStyle', 'size-'], ['ClipboardHistory', 'clipboard-']]);
 
-/** The component of [row] on [page], '' for none: the page itself is the result. */
-export function rowId(page: string, row: string): string {
-  const named = ROWS.get(`${page}/${row}`);
+/** The component of [row] on [page], [im]'s where each has its own, '' for none: the page itself is the result. */
+export function rowId(page: string, row: string, im: string = ''): string {
+  const named = ROWS.get(`${page}/${row}/${im}`) ?? ROWS.get(`${page}/${row}`);
   if (named !== undefined || row.length === 0) {
     return named ?? '';
   }
@@ -172,7 +176,7 @@ export function pageUrl(f: FoundSetting): string {
 
 /** What [f]'s page is told: its row's component, then those that show it where it is hidden. */
 export function askOf(f: FoundSetting, now: number): FoundAsk {
-  const ids = [f.row].concat(f.via).map((r: string) => rowId(f.page, r)).filter((id: string) => id.length > 0);
+  const ids = [f.row].concat(f.via).map((r: string) => rowId(f.page, r, f.im)).filter((id: string) => id.length > 0);
   const ask: FoundAsk = { aim: ids, hint: f.hint, asked: now };
   const cat = PAGES.get(f.page)?.[1];
   if (cat !== undefined) {
@@ -183,5 +187,5 @@ export function askOf(f: FoundSetting, now: number): FoundAsk {
 
 /** A button or a tab lit by itself, not with all that is beside it. */
 export function standsAlone(id: string): boolean {
-  return id.startsWith('swipes-') || id === 'rare-reset' || id === 'quick-new-folder';
+  return id.startsWith('swipes-') || id.startsWith('pack-download-') || id === 'rare-reset' || id === 'quick-new-folder';
 }

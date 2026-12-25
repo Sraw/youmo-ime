@@ -6,8 +6,8 @@ final class SearchAim: ObservableObject {
     static let none = SearchAim()
 
     @Published private(set) var lit: String?
-    /// The row, then those that show it where it is hidden.
-    private(set) var rows: [String] = []
+    /// The row, then those that show it where it is hidden: the page reads them as it appears, whichever appears first.
+    private(set) var rows: [String]
     /// What a test waits for: the row lit last.
     private(set) var last: String?
     // a List makes its rows as they come into sight, a Section's many under one name
@@ -23,6 +23,8 @@ final class SearchAim: ObservableObject {
     private static let ownLooks = 4
     // Android's: past it the user has gone on
     private static let patience = 5.0
+
+    init(rows: [String] = []) { self.rows = rows.filter { !$0.isEmpty } }
 
     func point(at rows: [String], scroll: @escaping (String) -> Void) {
         (self.rows, self.scroll) = (rows.filter { !$0.isEmpty }, scroll)

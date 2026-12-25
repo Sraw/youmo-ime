@@ -5,7 +5,7 @@
 # picker); then, 完全访问 taken away, the test of the keyboard without it. At each step the tests stop for a
 # screenshot (simctl io) and the keyboard process's footprint; a step named `*-restart-keyboard` also kills the keyboard
 # process, `*-kill-keyboard` kills it with SIGKILL while it is up (as jetsam does), `*-open-words` opens a word list in Files, `*-open-pack` the pack
-# with the app (as 用其他应用打开 does: the system's copy in the app's Documents/Inbox, which the run fails on if it is
+# with the app (`*-open-backup`: a backup) (as 用其他应用打开 does: the system's copy in the app's Documents/Inbox, which the run fails on if it is
 # left; the test says yes to its question); `*-dark`, `*-light` first switch the system's appearance (it starts light), `*-text-huge`, `*-text-normal` the
 # text size (Dynamic Type's largest, and back). The unit and harness tests get a tiny full volume (YOUMO_FULL_VOLUME:
 # its root's `filler` fills it; a test shortens it to set up, then fills it again). Shuts the simulator down at the end.
@@ -254,6 +254,9 @@ run_tests() {
       case $step in *-open-words)
         printf '莫猴饼\tmo hou bing\t10\n' > "$FILES/$step.txt"
         xcrun simctl openurl "$UDID" "file://$FILES/$step.txt" ;; esac
+      case $step in *-open-backup)
+        cp "$IOS/../uat/fixtures/upgrade/v0.4.0/backup.zip" "$FILES/$step.zip"
+        xcrun simctl openurl "$UDID" "file://$FILES/$step.zip" ;; esac
       case $step in *-open-pack) xcrun simctl openurl "$UDID" "file://$FILES/text.youmopack" ;; esac
       touch "$STEPS/$step.done"
     done
@@ -276,7 +279,7 @@ touch "$STEPS/start"
 T=YoumoUITests/TypingUITests
 if [ "$TEST" = fresh ]; then
   SCHEME=YoumoFresh
-  rm -f "$FILES/text.youmopack" "$FILES"/*-open-words.txt
+  rm -f "$FILES/text.youmopack" "$FILES"/*-open-words.txt "$FILES"/*-open-backup.zip
   store=$GROUP/engine/learn.log
   # 开始使用 as on a new phone
   rm -f "$APPDATA/Library/Preferences/$BUNDLE.plist"

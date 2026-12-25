@@ -25,7 +25,7 @@ final class SettingsSearchTests: XCTestCase {
 
     /// The row lit on [f]'s page; nil for none.
     private func lit(_ f: FoundSetting) -> String? {
-        let aim = SearchAim()
+        let aim = SearchAim(rows: SearchOpened.rows(f))
         window.rootViewController = UIHostingController(rootView: Pages { SearchOpened(found: f, aim: aim) })
         wait(12) { aim.last != nil }
         aim.stop()
@@ -151,6 +151,12 @@ final class SettingsSearchTests: XCTestCase {
         }
         print("settings search: slowest query \(Int(slowest * 1000)) ms")
         XCTAssertLessThan(slowest, 0.1)
+    }
+
+    /// 滑动列 is a card of its own there: chosen as the page appears, before anything is pointed at.
+    func testThePageKnowsItsRowsFromTheStart() {
+        let f = SettingsFinder(english: false, tableLayouts: false).all().first { $0.row == "keys/board/scroll" }!
+        XCTAssertEqual(SearchAim(rows: SearchOpened.rows(f)).rows, ["keys/board/scroll"])
     }
 
     func testARowNotThereIsGivenUpAndStopped() {

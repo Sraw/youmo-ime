@@ -496,7 +496,7 @@
 - **操作**：点 🔍，输入「连按选字母」，点 **输入法 → 拼音** 下的那条结果；返回，搜「邮箱后缀」，点结果。
 - **预期**：第一条打开拼音页，闪一下 **键盘** 那一行（选成九键才有这一项）。第二条打开 **通用输入 → 网址和邮箱**，闪一下 **邮箱后缀**。
 - **JVM**：`SettingsIndexTest.aNineKeysSettingFoundAlsoNamesTheKeyboardRowThatShowsIt`（搜到的九键设置带着显示它的「键盘」一行）、`SearchHighlightTest.aHiddenSettingPointsAtTheRowThatShowsIt`（藏着的设置闪的是显示它的那一行）、`SettingsMenuUatTest.searchingFindsTheNineKeysAndTheAddressRows`（两次搜索点结果后打开的页和闪的行）；设备上不跑。
-- **iOS、鸿蒙**：iOS：`testSettingsSearch`；鸿蒙：`SearchHarness/aResultIsTappedLitAndBackAmongTheResults`（鸿蒙的键盘那一行叫 **拼音键盘**）。
+- **iOS、鸿蒙**：iOS：`SettingsSearchTests/testAHiddenRowIsShownByWhatShowsIt`；鸿蒙：`SearchHarness/aResultIsTappedLitAndBackAmongTheResults`（鸿蒙的键盘那一行叫 **拼音键盘**）。
 
 ### ST-156 [P0] 搜选项名：搜「笔画/声调筛选」第一条就是在键上划的那个选项，搜旧名「笔画筛选」也找得到
 - **前提**：B0-设置。

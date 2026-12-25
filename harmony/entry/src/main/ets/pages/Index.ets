@@ -183,7 +183,7 @@ struct Index {
     const ask = SearchAim.asked(this.getUIContext());
     if (ask !== undefined && ask.asked !== this.aimedAt) {
       this.aimedAt = ask.asked;
-      this.aim = new SearchAim(this.getUIContext(), this.scroller, false);
+      this.aim = new SearchAim(this.getUIContext(), this.getUniqueId(), this.scroller, false);
       this.aim.point(ask.aim);
     }
     // denied as the app started, there again since

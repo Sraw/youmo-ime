@@ -266,6 +266,7 @@ struct HomeView: View {
         }
         // a page open behind a backup's question would write what it read before the restore
         .id(backup.homes)
+        .changed(backup.homes) { _ in searching = nil }
         .modifier(ThemeNotices())
         .modifier(BackupNotices())
         .modifier(LayoutNotices())

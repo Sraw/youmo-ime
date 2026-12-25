@@ -141,9 +141,9 @@ struct SearchOpened: View {
     @State private var hint: String
     @Environment(\.dynamicTypeSize) private var type
 
-    init(found: FoundSetting, aim: @autoclosure @escaping () -> SearchAim = SearchAim()) {
+    init(found: FoundSetting, aim: SearchAim? = nil) {
         self.found = found
-        _aim = StateObject(wrappedValue: aim())
+        _aim = StateObject(wrappedValue: aim ?? SearchAim(rows: Self.rows(found)))
         _hint = State(initialValue: found.hint)
     }
 

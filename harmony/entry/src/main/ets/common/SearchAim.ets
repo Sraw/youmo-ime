@@ -1,7 +1,7 @@
 // Android's SearchHighlight: the row a result of settings search leads to, brought into sight on its page and lit for a
 // moment. PageBar.ets's bar starts it on each page, by what the search gave the page.
 import { accessibility } from '@kit.AccessibilityKit';
-import { ComponentContent, FrameNode, UIContext } from '@kit.ArkUI';
+import { ComponentContent, FrameNode, UIContext, uiObserver } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { FoundAsk, standsAlone } from './SearchPlaces';
 
@@ -48,15 +48,28 @@ function veil(v: Veil) {
 }
 
 export class SearchAim {
+  // the last one lit, for the tests: its page may be in the stack twice
+  static litNode: number = -1;
   private readonly ui: UIContext;
+  // a component of the page's own
+  private readonly host: number;
   private readonly scroller: Scroller | undefined;
   // the rows of a list are made as they come into sight: from its end
   private readonly atEnd: boolean;
   private timer: number = -1;
   private shown: ComponentContent<Veil> | undefined = undefined;
 
-  constructor(ui: UIContext, scroller: Scroller | undefined, atEnd: boolean) {
+  // where its page stands in the stack, and what tells of another over it
+  private at: string = '';
+  private readonly covered = (_: uiObserver.RouterPageInfo): void => {
+    if (this.top() !== this.at) {
+      this.stop();
+    }
+  };
+
+  constructor(ui: UIContext, host: number, scroller: Scroller | undefined, atEnd: boolean) {
     this.ui = ui;
+    this.host = host;
     this.scroller = scroller;
     this.atEnd = atEnd;
   }
@@ -70,12 +83,20 @@ export class SearchAim {
   point(ids: string[]): void {
     this.stop();
     if (ids.length > 0) {
+      this.at = this.top();
+      this.ui.getUIObserver().on('routerPageUpdate', this.covered);
       const until = Date.now() + SETTLE_MS + PATIENCE_MS;
       this.timer = setTimeout(() => this.look(ids, 0, OWN_LOOKS, until), SETTLE_MS);
     }
   }
 
+  private top(): string {
+    const s = this.ui.getRouter().getState();
+    return `${s.index} ${s.name}`;
+  }
+
   stop(): void {
+    this.ui.getUIObserver().off('routerPageUpdate', this.covered);
     clearTimeout(this.timer);
     this.clear();
   }
@@ -90,6 +111,7 @@ export class SearchAim {
         if (now === undefined) {
           this.look(ids, i, looks, until);
         } else {
+          SearchAim.litNode = now.getUniqueId();
           this.light(this.whole(now, ids[i]), now.getId() ?? ids[i], ids[i]);
         }
       }, 50);
@@ -109,11 +131,52 @@ export class SearchAim {
     }
   }
 
+  // the page's root: the last before the router's own
+  private root(): FrameNode | null {
+    let node = this.ui.getFrameNodeByUniqueId(this.host);
+    let up = node?.getParent() ?? null;
+    while (up !== null && !['page', 'stage', 'root'].includes(up.getNodeType().toLowerCase())) {
+      node = up;
+      up = up.getParent();
+    }
+    return node;
+  }
+
+  // the first named so may be on the same page further down the stack
+  private own(name: string): FrameNode | undefined {
+    const any = this.ui.getFrameNodeById(name);
+    const root = this.root();
+    if (any === null || root === null) {
+      return undefined;
+    }
+    let up: FrameNode | null = any;
+    while (up !== null) {
+      if (up.getUniqueId() === root.getUniqueId()) {
+        return any;
+      }
+      up = up.getParent();
+    }
+    return this.under(root, name);
+  }
+
+  private under(node: FrameNode, name: string): FrameNode | undefined {
+    if (node.getId() === name) {
+      return node;
+    }
+    for (let c = node.getFirstChild(); c !== null; c = c.getNextSibling()) {
+      const found = this.under(c, name);
+      if (found !== undefined) {
+        return found;
+      }
+    }
+    return undefined;
+  }
+
   // Look.ets's rows are `row-` and their control's id
   private there(id: string): FrameNode | undefined {
     for (const name of [`row-${id}`, id]) {
-      const node = this.ui.getFrameNodeById(name);
-      if (node !== null && node.isAttached() && node.getMeasuredSize().height > 0) {
+      const node = this.own(name);
+      if (node !== undefined && node.isAttached() && node.getMeasuredSize().height > 0) {
         return node;
       }
     }

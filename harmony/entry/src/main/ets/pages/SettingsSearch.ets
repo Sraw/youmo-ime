@@ -78,7 +78,8 @@ struct SettingsSearchPage {
     const url = pageUrl(f);
     const ask = askOf(f, Date.now());
     const router = this.getUIContext().getRouter();
-    if (url === FIRST_PAGE) {
+    // under the search but where the keyboard brought it up from there and it was left since
+    if (url === FIRST_PAGE && router.getStateByUrl(url).length > 0) {
       router.back({ url: url, params: ask });
       return;
     }

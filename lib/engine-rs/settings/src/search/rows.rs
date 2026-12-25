@@ -284,6 +284,8 @@ pub const ROWS: &[Row] = &[
     ),
     row("FuzzyEven", "im_fuzzy_even", "im_fuzzy_even_summary", &[]),
     // 网址和邮箱
+    row("pack_download_GitHub", "pack_download_github", "pack_download_summary", &[]),
+    row("pack_download_Share123", "pack_download_123", "pack_download_summary", &[]),
     row("address_email_suffixes", "email_suffixes", "", &[]),
     row("address_url_suffixes", "url_suffixes", "", &[]),
     row("address_remember", "remember_addresses", "remember_addresses_summary", &[]),

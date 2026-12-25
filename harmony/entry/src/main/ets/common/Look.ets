@@ -79,7 +79,7 @@ export struct PageBar {
   aboutToAppear(): void {
     const ask = SearchAim.asked(this.getUIContext());
     if (ask !== undefined) {
-      this.aim = new SearchAim(this.getUIContext(), this.scroller, this.atEnd);
+      this.aim = new SearchAim(this.getUIContext(), this.getUniqueId(), this.scroller, this.atEnd);
       this.aim.point(ask.aim);
     }
   }
