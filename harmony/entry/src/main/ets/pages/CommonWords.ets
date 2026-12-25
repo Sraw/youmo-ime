@@ -11,7 +11,7 @@ import {
 import { saveBytes, utf8 } from '../common/Files';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
-import { ListSaves } from '../common/Phrases';
+import { FormSave, ListSaves } from '../common/Phrases';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -39,6 +39,7 @@ struct CommonWordsPage {
   // the file as read, for its lines that are not words
   private file: string = '';
   private saves: ListSaves<CommonItem[]> = new ListSaves<CommonItem[]>();
+  private formSave: FormSave = new FormSave();
   // the texts of the words picked
   @Local picked: Set<string> = new Set();
   // what is said of the last deletion or import while it is offered back
@@ -169,8 +170,9 @@ struct CommonWordsPage {
       this.error = '这个词已经在列表里，点它编辑';
       return;
     }
-    this.save(list);
-    this.editing = false;
+    this.formSave.run(() => this.save(list), () => {
+      this.editing = false;
+    });
   }
 
   private remove(): void {

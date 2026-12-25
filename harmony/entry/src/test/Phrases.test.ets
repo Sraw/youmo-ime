@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  escapeValue, importSaid, keyTyped, ListSaves, phraseSwitched, MAX_PHRASES, phraseAt, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited, phrasesImported
+  escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, MAX_PHRASES, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited, phrasesImported
 } from '../main/ets/common/Phrases';
 import { Getter, Settings } from '../main/ets/common/Settings';
 import { preferences } from '@kit.ArkData';
@@ -21,6 +21,42 @@ export default function phrasesTest() {
       expect(phraseEntry(p('long', -2, 'abcdefghijklmnopqrstuvwxyz'))).assertEqual('long,2=abcdefghijklm…');
       expect(escapeValue('a "b"\\')).assertEqual('"a \\"b\\"\\\\"');
       expect(escapeValue('北京')).assertEqual('北京');
+    });
+
+    // @Uat("WD-136")
+    it('aPhraseTurnedOffStaysOffWhenEdited', 0, () => {
+      const list = [p('bjs', -2, '北京市'), p('dz', 1, '家')];
+      expect(texts(phrasesEdited(list, 0, phraseTyped(list[0], 'bjs', 2, '上海市')))).assertEqual('bjs,-2=上海市|dz,1=家');
+      expect(phraseTyped(list[1], 'dz', 3, '家').order).assertEqual(3);
+      expect(phraseTyped(undefined, 'xj', 1, '新').order).assertEqual(1);
+    });
+
+    it('aFormStaysUntilItIsSavedAndSavesOnceAtATime', 0, async () => {
+      const form = new FormSave();
+      let closed = 0;
+      let saves = 0;
+      let answer: (kept: boolean) => void = () => {};
+      const save = (): Promise<boolean> => {
+        saves++;
+        return new Promise<boolean>((done: (kept: boolean) => void) => {
+          answer = done;
+        });
+      };
+      const close = (): void => {
+        closed++;
+      };
+      const first = form.run(save, close);
+      await form.run(save, close);
+      expect(saves).assertEqual(1);
+      expect(closed).assertEqual(0);
+      answer(false);
+      await first;
+      expect(closed).assertEqual(0);
+      const again = form.run(save, close);
+      answer(true);
+      await again;
+      expect(saves).assertEqual(2);
+      expect(closed).assertEqual(1);
     });
 
     it('aPhraseIsSwitchedBySignAndOneOnOrOffIsImportedOnce', 0, () => {

@@ -7,7 +7,7 @@ import { pickedText, voiceWritingEdited, voiceWritingFormat, voiceWritingImporte
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
-import { ListSaves } from '../common/Phrases';
+import { FormSave, ListSaves } from '../common/Phrases';
 import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../common/Settings';
 import {
   linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, WritingRow, writingRowKey, writingRows, writingUnreadSaid
@@ -40,6 +40,7 @@ struct VoiceWritingPage {
   @Local saidError: string = '';
   @Local writtenError: string = '';
   private saves: ListSaves<WritingRow[]> = new ListSaves<WritingRow[]>();
+  private formSave: FormSave = new FormSave();
   // what the rules picked say
   @Local picked: Set<string> = new Set();
   // what is said of the last deletion or import while it is offered back
@@ -162,8 +163,10 @@ struct VoiceWritingPage {
       this.writtenError = made.field === 'written' ? made.problem : '';
       return;
     }
-    this.save(writingRows(made.rules, this.kept));
-    this.editing = false;
+    const rows = writingRows(made.rules, this.kept);
+    this.formSave.run(() => this.save(rows), () => {
+      this.editing = false;
+    });
   }
 
   private remove(): void {

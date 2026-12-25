@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { customPhrases, formatPhrases, pickedText } from 'libyoumo_ohos.so';
 import {
-  Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
+  FormSave, Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
   phrasesImported, phraseSwitched
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
@@ -36,6 +36,7 @@ struct CustomPhrasesPage {
   // the file is not there at all (removed from outside): nothing to read again, so it may be started anew
   @Local gone: boolean = false;
   private saves: ListSaves<PhraseItem[]> = new ListSaves<PhraseItem[]>();
+  private formSave: FormSave = new FormSave();
   // places in the list
   @Local picked: Set<number> = new Set();
   // what is said of the last deletion or import while it is offered back
@@ -144,12 +145,10 @@ struct CustomPhrasesPage {
       this.error = wrong;
       return;
     }
-    // an edit keeps the row's switch: one turned off stays off
-    const was: PhraseItem | undefined = this.at >= 0 ? this.list[this.at] : undefined;
-    const order = phraseOrder(this.order);
-    const item: PhraseItem = { key: this.code, order: was !== undefined && was.order < 0 ? -Math.abs(order) : order, value: this.value };
-    this.save(phrasesEdited(this.list, this.at, item));
-    this.editing = false;
+    const item = phraseTyped(this.at >= 0 ? this.list[this.at] : undefined, this.code, phraseOrder(this.order), this.value);
+    this.formSave.run(() => this.save(phrasesEdited(this.list, this.at, item)), () => {
+      this.editing = false;
+    });
   }
 
   private remove(): void {

@@ -71,6 +71,11 @@ export function phraseAt(list: PhraseItem[], open: PhraseItem | undefined): numb
   return open === undefined ? -1 : list.findIndex((p: PhraseItem) => p.key === open.key && p.order === open.order && p.value === open.value);
 }
 
+/** What the form holds, over [was] where it is an edit: one turned off stays off. */
+export function phraseTyped(was: PhraseItem | undefined, code: string, order: number, value: string): PhraseItem {
+  return { key: code, order: was !== undefined && was.order < 0 ? -Math.abs(order) : order, value: value };
+}
+
 export function phrasesEdited(list: PhraseItem[], index: number, item: PhraseItem): PhraseItem[] {
   const out = list.slice();
   if (index < 0 || index >= out.length) {
@@ -126,5 +131,24 @@ export class ListSaves<T> {
       }
       throw e;
     });
+  }
+}
+
+/** A form's 确定: the form goes only once [save] kept it, what was typed being nowhere else; a tap meanwhile saves nothing more. */
+export class FormSave {
+  private saving: boolean = false;
+
+  async run(save: () => Promise<boolean>, close: () => void): Promise<void> {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
+    try {
+      if (await save()) {
+        close();
+      }
+    } finally {
+      this.saving = false;
+    }
   }
 }
