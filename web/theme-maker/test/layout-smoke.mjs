@@ -835,6 +835,8 @@ async function main() {
     check(!/shortcut:/.test(await source()), '动作: nothing written until one is chosen');
     await put('点按的参数', 'paste');
     check(/send="shortcut:paste"/.test(await source()) && /粘贴/.test(await js(`document.querySelector('[aria-label="点按的参数"]').selectedOptions[0].textContent`)), '动作: 快捷操作 粘贴 chosen by name');
+    await js(`document.getElementById('undo').click()`); // no Q is a list of problems, which takes the editing's room below
+    await until(`!document.querySelector('#problems li')`, 'the key back: no problem left');
 
     // 新建's boards by their looks
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);

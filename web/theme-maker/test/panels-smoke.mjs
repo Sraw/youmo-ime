@@ -347,7 +347,7 @@ async function main() {
     for (let i = 0; i < 100 && !(bigLayout = await js(`document.getElementById('toast').textContent`)); i++) await wait(100);
     const readMost = await js(`(() => { Blob.prototype.arrayBuffer = window.__arrayBuffer; return window.__readMost; })()`);
     const layoutMax = await js(`globalThis['youmo-engine'].YoumoEngine.layoutFormat().limits.bytes`);
-    check(bigLayout === '打不开这个布局：文件 ' + ((64 << 20) + 1) + ' 字节，布局最大 64 KB' && readMost === layoutMax + 1, '打开 .layout… a video: refused by its size, not read whole: ' + bigLayout + ' ' + readMost);
+    check(bigLayout === '打不开这个布局：文件 ' + ((64 << 20) + 1) + ' 字节，布局最大 ' + layoutMax / 1024 + ' KB' && readMost === layoutMax + 1, '打开 .layout… a video: refused by its size, not read whole: ' + bigLayout + ' ' + readMost);
     const k17 = readFileSync(new URL('../examples/layouts/k17.layout', import.meta.url), 'utf8');
     await js(`(() => {
       for (const id of ['env-bar', 'env-show', 'env-sheet']) { const s = document.getElementById(id); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }

@@ -101,6 +101,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
 - **做主题的网页**：有浅色、深色两版的主题，切到深色时点 **加一个** 颜色不再报错，两版都会加上；阴影写错时提示的模糊上限改成对的 16dp。
 - **做主题的网页会提醒两件事**：字体文件读不出来；按键图片加起来太大，安卓上会缩小着画、可能发糊。只是提醒，照样能保存。
+- **做主题的网页**：预览换成仓颉、二笔、自然码时，有它们自己的 **拼**、`;`、`*` 键和仓颉字根；按键图片的文件名带空格也能打开和保存；浏览器中途关掉草稿库后，草稿会接着存。
+- **做主题的网页**：背景页调遮罩、模糊时，量字清不清楚不再让页面卡一下。
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - **语音：模型还在加载时连说两句，第二句不再丢**。
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
@@ -260,6 +262,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
 - **Theme maker page**: in a theme with a light and a dark version, adding a colour while the dark one is shown no longer gives an error (both get it); the hint for a wrong shadow gives the right blur limit, 16dp.
 - **The theme maker page warns of two more things**: a font file it cannot read, and key images so big together that Android draws them smaller and maybe blurred. You can still save.
+- **Theme maker page**: previewed with Cangjie, Erbi or Ziranma, the keyboard has their own **拼**, `;` and `*` keys and Cangjie's roots; key images with spaces in their file names open and save; drafts go on being kept after the browser closes their store.
+- **Theme maker page**: on the background tab, checking whether the letters are readable no longer makes the page stall after each change.
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
