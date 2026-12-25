@@ -387,6 +387,13 @@ impl RustEngine {
         self.learn.as_ref().is_none_or(|b| b.settle(timeout))
     }
 
+    /// The keyboard goes away, on the engine's own thread: what is learned and in memory alone goes on its way too, then
+    /// [settle_learned](Self::settle_learned) for a moment.
+    pub fn put_away(&self, time: &Time) {
+        let _ = self.call(Some(time), |e, _| e.put_away());
+        self.settle_learned(HIDE_WAIT);
+    }
+
     /// For after [close_engine](Self::close_engine), any thread: what was learned and no write has begun for is given
     /// up, told as unkept; true if none is under way either, so the record is written to no more.
     pub fn abandons_learned(&self) -> impl Fn() -> bool + Send + Sync + 'static {

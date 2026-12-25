@@ -840,6 +840,14 @@ impl<'d> Engines<'d> {
         }
     }
 
+    /// The keyboard goes away: [catch_up](crate::learn::LearnLog::catch_up).
+    pub fn put_away(&mut self) {
+        if self.parts.learner.borrow().is_open() {
+            let log = self.parts.learner.borrow_mut().log();
+            super::learner::locked(&log).catch_up();
+        }
+    }
+
     /// 「用我的输入习惯」.
     pub fn use_habits(&self) -> bool {
         self.parts.learner.borrow().use_habits

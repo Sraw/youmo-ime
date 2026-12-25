@@ -169,7 +169,7 @@ impl LearningControl {
             let shared = (self.log)();
             let mut log = locked(&shared);
             // else its undo would have to, which ends the undo of what came before
-            log.catch_up(SETTLE);
+            log.catch_up();
             log.rewrites()
         };
         {
@@ -323,7 +323,8 @@ impl LearningControl {
         };
         // one still to come was written with the clock ahead: what is typed since it was put right is before it
         let passed = |m: i32| if m <= minute { m } else { i32::MIN };
-        let cut = from.max(passed(log.state().cut)).max(passed(log.state().restored_minute));
+        log.settle(SETTLE);
+        let cut = from.max(passed(log.cut())).max(passed(log.state().restored_minute));
         // a rewrite sure to fail must not delete backups first
         log.check_rewrites()?;
         locked(&self.acts).last = None;

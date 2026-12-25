@@ -139,10 +139,14 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   one refused later is told (`unkept`) from that thread. **The file and what it lacks are the whole history**: what the
   disk refuses waits in its order (`Missed`), and no later record is written before it, else a replay would apply an act to
   a state it was not made on. It is written before the next write, at the next field (`LearnLog::retry`) and at a close. At
-  most 1 MB waits, typing's alone: past it what is typed is in the state alone, and written once all that waits is, by a
-  snapshot of the whole state (`LearnLog::catch_up`) as a field starts, before an act or a rewrite, and at a close. That
-  snapshot is cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at most. Till it
-  is written a rewrite but 清掉最近 fails, as it would lose them. An import, an export's learned words, and what is done
+  most 1 MB waits, typing's alone: past it what is typed is in the state alone (`Missed::lost`; `saving` is false), while
+  what is typed once there is room again is written as ever, but for the undo of such a commit, which the file would take
+  for another's. They are written by a snapshot of the whole state (`LearnLog::catch_up`) as the keyboard goes away, before an
+  act or a rewrite, and at a close; one that fails (it needs room for a second copy) is tried again after 5 minutes. The
+  state is copied where it is asked for, and encoded and written by the writer. It is
+  cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at most. Till it
+  is written a rewrite but 清掉最近 fails, as it would lose them. A file with records another store wrote since it was read
+  (`RecordStore::has_others`) gets none: the snapshot would not have them. An import, an export's learned words, and what is done
   only if kept (`only_kept`) never wait: refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and
   what waits, `Opened::history`) and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then go on in
   place; past it they fail as on a disk that refuses. A rewrite that leaves the file's own bytes as they are only changes what

@@ -35,7 +35,6 @@ use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine::user::word_lists;
-use youmo_engine_ffi::HIDE_WAIT;
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
     RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
@@ -1524,7 +1523,7 @@ impl Typist {
 
     /// The keyboard was put away: what was learned is given a moment to be written.
     pub fn hidden(&self) {
-        self.engine.settle_learned(HIDE_WAIT);
+        self.engine.put_away(&self.time());
     }
 
     /// Closes the engine, waiting up to [timeout_ms] for its writes; false if they outlast it, and then the user

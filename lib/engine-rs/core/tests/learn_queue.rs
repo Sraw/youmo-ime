@@ -118,7 +118,23 @@ fn log_of(records: &Records) -> Vec<u8> {
 }
 
 fn state_of(records: &Records) -> Vec<LearnRecord> {
-    replay(&log_of(records)).snapshot(0)
+    uncut(replay(&log_of(records)).snapshot(0))
+}
+
+// a snapshot says where it was cut, which the state it was made of does not
+fn uncut(mut rows: Vec<LearnRecord>) -> Vec<LearnRecord> {
+    for r in &mut rows {
+        if let LearnRecord::Head(h) = r {
+            h.cut = 0;
+        }
+    }
+    rows
+}
+
+// [some] of [all], in its order
+fn within(some: &Records, all: &Records) -> bool {
+    let mut left = all.iter();
+    some.iter().all(|r| left.any(|b| b == r))
 }
 
 fn rewritten(history: &Records, by: impl FnOnce(&[u8], &mut Vec<u8>) -> bool) -> Option<Records> {
@@ -154,6 +170,8 @@ struct Process {
     /// Whether it types what is long.
     long: bool,
     uncut: Cell<bool>,
+    // a snapshot is on its way
+    snapping: bool,
     seqs: Vec<i64>,
     last: Option<(i64, i64, Vec<LearnRecord>)>,
     removed: Option<(Vec<LearnRecord>, Vec<LearnRecord>)>,
@@ -192,8 +210,24 @@ impl Process {
             locked(&of).push(encode(r));
         }));
         let (clock, path) = (clock.clone(), path.to_path_buf());
-        let (uncut, seqs, last, removed) = Default::default();
-        Process { path, disk, clock, turn, opened, log, control, history, over, long, uncut, seqs, last, removed }
+        let (uncut, snapping, seqs, last, removed) = Default::default();
+        Process {
+            path,
+            disk,
+            clock,
+            turn,
+            opened,
+            log,
+            control,
+            history,
+            over,
+            long,
+            uncut,
+            snapping,
+            seqs,
+            last,
+            removed,
+        }
     }
 
     fn log(&self) -> MutexGuard<'_, LearnLog> {
@@ -201,7 +235,7 @@ impl Process {
     }
 
     fn state(&self) -> Vec<LearnRecord> {
-        self.log().state().snapshot(0)
+        uncut(self.log().state().snapshot(0))
     }
 
     fn history(&self) -> Records {
@@ -252,9 +286,9 @@ impl Process {
         if let Some(t) = &self.turn {
             t.hangs.store(r.one_in(8), SeqCst);
         }
-        // it takes no more, yet is rewritten: what would lose what is not waiting
+        // it takes no more, yet is rewritten; or takes more, but no copy of it
         let over = on(&self.over) && r.one_in(2);
-        match if over { 3 } else { r.below(8) } {
+        match if over { 3 + r.below(2) } else { r.below(8) } {
             0 | 1 => d.full.store(true, SeqCst),
             2 => {
                 d.room.store(1 + r.below(400), SeqCst);
@@ -276,30 +310,38 @@ impl Process {
         torn
     }
 
-    /// More was typed than waits: once the disk took it all, the file is a snapshot of the state.
+    /// More was typed than waits: once the disk took it all, the file is a snapshot of the state and what came since.
     fn catches_up(&mut self, why: &str) {
-        if !on(&self.over) {
+        let healthy = self.healthy();
+        // again past a write refused once, which the act's own try would be
+        for _ in 0..3 {
+            if on(&self.over) {
+                self.clock.0.fetch_add(5 * MINUTE, SeqCst);
+                self.log().catch_up();
+                self.snapping |= !self.rests();
+                self.caught_up(why);
+            }
+        }
+        assert!(!healthy || !on(&self.over), "{why}: not caught up though it can be");
+    }
+
+    fn caught_up(&mut self, why: &str) {
+        if self.log().unwritten() > 0 || self.waits() {
             return;
         }
-        let rows = |r: Vec<LearnRecord>| {
-            r.into_iter().filter(|r| !matches!(r, LearnRecord::Head(_) | LearnRecord::Cut)).collect::<Vec<_>>()
-        };
-        let (healthy, was) = (self.healthy(), rows(self.state()));
-        // again past a write refused once, which the act's own try would be
-        for _ in 0..2 {
-            self.rests();
-            self.log().retry();
-        }
-        assert!(!healthy || self.log().unwritten() == 0, "{why}: not caught up though it can be");
-        if self.log().unwritten() == 0 {
-            let now = self.filed();
-            assert!(rows(self.state()) == was && rows(state_of(&now)) == was, "{why}: not all caught up");
-            *locked(&self.history) = now;
-            CAUGHT_UP.fetch_add(1, SeqCst);
-            self.over.store(false, SeqCst);
-            self.last = None;
-            self.seqs.clear();
-        }
+        let now = self.filed();
+        assert!(state_of(&now) == self.state(), "{why}: not all caught up");
+        CAUGHT_UP.fetch_add(1, SeqCst);
+        *locked(&self.history) = now;
+        self.over.store(false, SeqCst);
+        (self.last, self.snapping) = (None, false);
+        self.seqs.clear();
+    }
+
+    /// Whether the disk takes a record, if not a copy of them all.
+    fn takes(&self) -> bool {
+        let d = &self.disk;
+        self.answers() && ![&d.full, &d.opens, &d.cuts, &d.next].into_iter().any(on) && d.room.load(SeqCst) == 0
     }
 
     // folded as in the background: the same state, the undone of a commit before it still to be taken
@@ -321,12 +363,22 @@ impl Process {
         *locked(&self.history) = both;
     }
 
-    fn check(&self, why: &str) {
+    fn check(&mut self, why: &str) {
+        if on(&self.over) {
+            self.caught_up(why);
+        }
         let history = self.history();
         assert!(self.state() == state_of(&history), "{why}: the state");
         let (filed, both) = (self.filed(), self.both());
         if on(&self.over) {
-            return assert!(self.log().unwritten() > 0, "{why}: said to be all written");
+            assert!(!self.log().saving(), "{why}: said to be saving");
+            // what was typed since is there too
+            let whole = self.snapping || self.torn() || within(&both, &history);
+            assert!(whole, "{why}: over, the file with what it lacks");
+            if !self.waits() && !self.snapping && !self.torn() {
+                assert_eq!(filed.len() + self.log().unwritten(), history.len(), "{why}: over, what is not there");
+            }
+            return;
         }
         assert!(self.torn() || history.starts_with(&filed), "{why}: the file is not how it began");
         assert!(history.starts_with(&both), "{why}: the file with what it lacks");
@@ -363,8 +415,7 @@ impl Process {
         let rests = self.rests();
         let held = self.log().unwritten() >= records.len();
         let got = self.control.take_back(token);
-        if self.log().rewrites() != rewrites {
-            assert_eq!(got, TakenBack::Done, "{why}");
+        if got == TakenBack::Done && self.log().rewrites() != rewrites {
             let from = history.len() - records.len();
             assert!(history[from..] == records.iter().map(encode).collect::<Vec<_>>(), "{why}: not the last");
             return self.became(&was, Some(history[..from].to_vec()), why);
@@ -415,9 +466,19 @@ impl Process {
         match act {
             19 => self.folds(r.one_in(2), why),
             0..=5 if !self.long || r.one_in(2) => {
+                let takes = self.takes();
                 let made = self.log().record(rows(word), &[], &[]);
                 self.last = None;
-                self.seqs.extend(made.map(|c| c.seq));
+                self.seqs.extend(made.iter().map(|c| c.seq));
+                if made.is_some() && self.rests() && takes && !self.snapping {
+                    if on(&self.over) {
+                        // the first may be past what waits, which it had written
+                        let made = self.log().record(rows(word), &[], &[]);
+                        self.seqs.extend(made.map(|c| c.seq));
+                        self.rests();
+                    }
+                    assert_eq!(self.filed().last(), self.history().last(), "{why}: not written though it can be");
+                }
             }
             // more than waits for the disk
             5 if self.long => {
@@ -638,12 +699,13 @@ fn what_was_typed_past_what_waits_is_saved_once_there_is_room() {
         let was = p.state();
         p.disk.full.store(false, SeqCst);
         p.disk.kill_in.store(kill, SeqCst);
-        let died = catch_unwind(AssertUnwindSafe(|| p.log().retry())).is_err();
+        let died = catch_unwind(AssertUnwindSafe(|| p.log().catch_up())).is_err();
         p.disk.kill_in.store(0, SeqCst);
         assert_eq!(p.has(&["先打"]), [true], "{kill}");
         if died {
             continue;
         }
+        assert!(p.log().saving());
         assert_eq!((p.log().unwritten(), p.has(&["占满", "后打"])), (0, vec![true; 2]), "{kill}");
         assert!(p.state().len() == was.len());
         assert!(p.log().saving());
@@ -662,19 +724,61 @@ fn what_was_typed_past_what_waits_is_saved_once_there_is_room() {
     }
 }
 
+// @Uat("WD-46")
+#[test]
+fn what_is_typed_is_saved_where_the_disk_has_no_room_for_a_copy() {
+    let p = alone("no-copy");
+    p.overflows();
+    p.disk.full.store(false, SeqCst);
+    p.disk.creates.store(true, SeqCst);
+    p.types("占满", &Text::new());
+    for field in ["一", "二", "三"] {
+        p.log().retry();
+        p.types(&format!("{field}先"), &Text::new());
+        p.types(&format!("{field}后"), &Text::new());
+        p.clock.0.fetch_add(5 * MINUTE, SeqCst);
+        p.log().catch_up();
+        assert!(!p.log().saving(), "what the state alone has is not saved");
+    }
+    // killed here
+    assert_eq!(p.has(&["一先", "一后", "二先", "二后", "三先", "三后"]), [true; 6]);
+    p.disk.creates.store(false, SeqCst);
+    p.log().catch_up();
+    assert!(!p.log().saving(), "tried again at once");
+    p.clock.0.fetch_add(5 * MINUTE, SeqCst);
+    p.log().catch_up();
+    assert!(p.log().saving() && p.log().unwritten() == 0);
+}
+
+#[test]
+fn a_snapshot_does_not_write_over_what_another_engine_wrote() {
+    use std::io::Write;
+    let p = alone("others");
+    p.types("我的", &Text::new());
+    let record = p.filed().pop().unwrap();
+    p.overflows();
+    p.disk.full.store(false, SeqCst);
+    // a given-up engine's last write, the disk having answered
+    std::fs::OpenOptions::new().append(true).open(&p.path).unwrap().write_all(&record).unwrap();
+    let theirs = p.filed().len();
+    p.log().catch_up();
+    assert!(p.filed().len() >= theirs && !p.log().saving());
+}
+
 #[test]
 fn an_undo_of_what_the_file_never_had_takes_nothing_else_out_of_it() {
     let p = alone("undone");
     p.types("老词", &Text::new());
     p.overflows();
-    let seq = p.types("老词", &Text::new());
+    // as long as the one there was no room for
+    let seq = p.types("老词", &u16s(&"长".repeat(20_000)));
     p.disk.full.store(false, SeqCst);
     // writes all that waits
     p.types("占满", &Text::new());
     assert!(p.log().undo(seq));
     p.types("占满", &Text::new());
     assert_eq!(p.has(&["老词"]), [true], "killed here");
-    p.log().retry();
+    p.log().catch_up();
     assert_eq!(p.has(&["老词"]), [true]);
     assert!(p.log().state().word_uses.contains_key(&u16s("老词")));
 }

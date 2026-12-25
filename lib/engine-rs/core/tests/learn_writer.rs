@@ -617,11 +617,13 @@ fn no_more_typed_waits_for_the_disk_than_a_buffer_holds() {
     b.disk.answer();
     b.settled();
     assert_eq!(replay(&b.bytes()).word_uses.len(), n - 1, "all before it");
-    // as a field starts
-    log.retry();
     log.record(word(n), &[], &[]);
     b.settled();
-    assert_eq!(replay(&b.bytes()).word_uses.len(), n + 1);
+    assert_eq!(replay(&b.bytes()).word_uses.len(), n);
+    // as the keyboard goes away
+    log.catch_up();
+    b.settled();
+    assert_eq!((replay(&b.bytes()).word_uses.len(), log.unwritten()), (n + 1, 0));
 }
 
 /// Fifty words of day 0, to be folded any day after.

@@ -17,7 +17,7 @@ use crate::text::{Text, code_point_count};
 use crate::util::LinkedMap;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::{self, BufWriter, Write};
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
@@ -35,6 +35,8 @@ pub const SETTLE: Duration = Duration::from_secs(5);
 const MAX_HELD: usize = 1 << 20;
 /// Of it, at most what goes in one write.
 const DRAINED: usize = 1 << 16;
+/// How many minutes after a [Snapshot] not written the next is tried, but for what needs it.
+const CATCH_UP_AGAIN: u32 = 5;
 // a waiting record's own keeping, on top of its bytes
 const HELD_EACH: usize = 128;
 
@@ -77,6 +79,8 @@ impl Default for LogOptions {
 struct Undoable {
     commit: LearnRecord,
     befores: Vec<Before>,
+    /// The state alone has it, and will its undo.
+    lost: bool,
     /// What a run ending learned of the words it wrote, taken back with it.
     of_run: Vec<Undoable>,
 }
@@ -106,8 +110,15 @@ fn size(item: &Item) -> usize {
 #[derive(Default)]
 struct Missed {
     items: VecDeque<Item>,
-    /// Records past [MAX_HELD], which the state alone has till [LearnLog::catch_up].
+    /// Records past [MAX_HELD], which the state alone has till a [Snapshot] of it is written; what is typed after them is
+    /// written without them.
     lost: usize,
+    /// Whether what was typed last is one of them.
+    left_out: bool,
+    /// Of them, those the one on its way has.
+    caught: usize,
+    /// The minute the last one was not written.
+    failed: Option<i32>,
 }
 
 /// The open file, with what it lacks: the two together are the whole history, and nothing learned later is written
@@ -120,6 +131,8 @@ struct Disk {
     missed: Mutex<Missed>,
     // the bytes [missed] and the writer have to write
     held: AtomicUsize,
+    /// The cut of the last [Snapshot] written.
+    cut: AtomicI32,
     told: Arc<Told>,
 }
 
@@ -131,6 +144,7 @@ impl Disk {
             takes_rewrites: AtomicBool::new(false),
             missed: Mutex::default(),
             held: AtomicUsize::new(0),
+            cut: AtomicI32::new(i32::MIN),
             told,
         };
         disk.with(|_| ());
@@ -199,9 +213,11 @@ impl Disk {
     // the file has all but [items]
     fn lacks_only(&self, items: VecDeque<Item>) {
         let now = items.iter().map(size).sum::<usize>();
-        let was = std::mem::replace(&mut *locked(&self.missed), Missed { items, lost: 0 });
+        let mut missed = locked(&self.missed);
+        let was = std::mem::replace(&mut missed.items, items);
+        missed.lost = 0;
         self.held.fetch_add(now, Ordering::SeqCst);
-        self.held.fetch_sub(was.items.iter().map(size).sum(), Ordering::SeqCst);
+        self.held.fetch_sub(was.iter().map(size).sum(), Ordering::SeqCst);
     }
 
     fn lacks(&self) -> Vec<u8> {
@@ -270,7 +286,7 @@ enum Rewrite {
     /// What it writes is all in the file after.
     Whole,
     Act,
-    /// 清掉最近: what the state alone has is the latest, and may go.
+    /// 清掉最近: what the state alone has may go with it.
     Forgetting,
 }
 
@@ -404,6 +420,51 @@ pub struct LearnLog {
     /// The words the user added by hand, which the record does not have: a [forget](Self::forget) deletes one.
     pub added: HashSet<Text>,
     kept: KeptStore,
+}
+
+/// The state as it was, on its way to the disk in place of a history the file does not have whole. What was typed since
+/// is written after it, written or not.
+struct Snapshot {
+    disk: Arc<Disk>,
+    state: LearnState,
+    cut: i32,
+    on_error: OnError,
+    written: bool,
+}
+
+impl Snapshot {
+    fn write(mut self) {
+        let disk = self.disk.clone();
+        let written = disk.with(|s| {
+            if !disk.drain(s) {
+                return Ok(false);
+            }
+            if s.has_others() {
+                return Err(io::Error::other("another engine wrote to the record: what is in memory alone stays so"));
+            }
+            let mut reader = Reader::new();
+            each(&s.read_whole()?, &mut reader, &mut |_, _, _| {});
+            let mut out = FORMAT.header().to_vec();
+            write_snapshot(&self.state, self.cut, &mut |b| out.extend(b), reader.kinds(), &|_| true);
+            Ok(s.replace(out)?.is_some())
+        });
+        self.written = written.unwrap_or_else(|e| {
+            (self.on_error)(e);
+            false
+        });
+    }
+}
+
+impl Drop for Snapshot {
+    fn drop(&mut self) {
+        let mut missed = locked(&self.disk.missed);
+        if self.written {
+            missed.lost -= missed.caught;
+            self.disk.cut.store(self.cut, Ordering::SeqCst);
+        }
+        missed.failed = (!self.written).then_some(self.cut);
+        missed.caught = 0;
+    }
 }
 
 impl LearnLog {
@@ -626,7 +687,8 @@ impl LearnLog {
 
     // one of the last few to take back; the first commit of a calendar day lets yesterday's records be folded
     fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool, by: Option<i64>) {
-        let made = Undoable { commit, befores, of_run: Vec::new() };
+        let lost = self.store.as_ref().is_some_and(|d| locked(&d.missed).left_out);
+        let made = Undoable { commit, befores, lost, of_run: Vec::new() };
         match by.filter(|by| self.undoable.contains_key(by)) {
             Some(by) => self.undoable.entry_or(by, || unreachable!()).of_run.push(made),
             None => drop(self.undoable.insert(seq, made)),
@@ -657,7 +719,7 @@ impl LearnLog {
 
     /// If one of the last few; whether it was.
     pub fn undo(&mut self, seq: i64) -> bool {
-        let of = |u: &Undoable| (u.commit.clone(), u.befores.clone());
+        let of = |u: &Undoable| (u.commit.clone(), u.befores.clone(), u.lost);
         while let Some(u) = self.undoable.get(&seq) {
             let Some(last) = u.of_run.last().map(of) else { break };
             if !self.undone(last) {
@@ -674,21 +736,30 @@ impl LearnLog {
         true
     }
 
-    fn undone(&mut self, (commit, befores): (LearnRecord, Vec<Before>)) -> bool {
+    fn undone(&mut self, (commit, befores, lost): (LearnRecord, Vec<Before>, bool)) -> bool {
         let seq = match &commit {
             LearnRecord::Commit(c) => c.seq,
             LearnRecord::EnCommit(c) => c.seq,
             _ => unreachable!("a commit"),
         };
         let stamp = self.stamp(false);
-        self.typed(LearnRecord::Undo {
+        let undo = LearnRecord::Undo {
             undone_seq: seq,
             minute: stamp.minute,
             day: stamp.day,
             local_day: self.state.local_day,
             undone: Box::new(commit),
             befores,
-        })
+        };
+        match self.store.as_ref().filter(|_| lost) {
+            // in the file it would take an older use for this one
+            Some(disk) => {
+                locked(&disk.missed).lost += 1;
+                self.apply(&undo, true);
+                true
+            }
+            None => self.typed(undo),
+        }
     }
 
     /// [undo](Self::undo) for a commit deleted right after writing: only one in the tail (the last hour or the same
@@ -1113,11 +1184,11 @@ impl LearnLog {
         self.in_turn(move || behind.write());
     }
 
-    // one left out, all typed is till [catch_up](Self::catch_up): one typed later is not to be written without it
     fn has_room(&self, disk: &Disk, item: &Item) -> bool {
         let held = disk.held.load(Ordering::SeqCst);
         let mut missed = locked(&disk.missed);
-        if missed.lost == 0 && (held == 0 || held + size(item) <= MAX_HELD) {
+        missed.left_out = held > 0 && held + size(item) > MAX_HELD;
+        if !missed.left_out {
             return true;
         }
         if missed.lost == 0 {
@@ -1140,33 +1211,42 @@ impl LearnLog {
     }
 
     /// Tries what the disk refused again, as a field starts.
-    pub fn retry(&mut self) {
-        if self.store.as_ref().is_some_and(|d| d.lost()) {
-            self.catch_up(Duration::ZERO);
-        } else {
-            self.drain_behind();
+    pub fn retry(&self) {
+        self.drain_behind();
+    }
+
+    /// Where the state alone has what was typed past [MAX_HELD], sends the writer the whole of it as a [Snapshot], once
+    /// no more is typed for now: here only the copy is made. Not soon after one was not written.
+    pub fn catch_up(&mut self) {
+        let failed = self.store.as_ref().and_then(|d| locked(&d.missed).failed);
+        if failed.is_none_or(|at| self.stamp(false).minute.abs_diff(at) >= CATCH_UP_AGAIN) {
+            self.catch_up_behind();
         }
     }
 
-    /// Where the state alone has what was typed past [MAX_HELD], the whole of it is written as a snapshot, once the disk
-    /// takes all that waits. As after a restore, no commit before is taken back, and a clear of a span starts here at
-    /// the earliest. Not on a key: what is typed first after it may be in a session that kept its commits.
-    pub(super) fn catch_up(&mut self, timeout: Duration) {
-        let Some(d) = self.store.clone().filter(|d| d.lost()) else { return };
-        if !self.settle(timeout) || !d.with(|s| d.drain(s)) {
-            return;
+    // as after a restore, no commit before is taken back, and a clear of a span starts here at the earliest
+    fn catch_up_behind(&mut self) {
+        let Some(disk) = self.store.clone() else { return };
+        {
+            let mut missed = locked(&disk.missed);
+            if missed.lost == 0 || missed.caught > 0 {
+                return;
+            }
+            missed.caught = missed.lost;
         }
-        let written = d.history().and_then(|log| {
-            let mut reader = Reader::new();
-            each(&log, &mut reader, &mut |_, _, _| {});
-            let mut out = FORMAT.header().to_vec();
-            let cut = self.stamp(false).minute;
-            write_snapshot(&self.state, cut, &mut |b| out.extend(b), reader.kinds(), &|_| true);
-            self.replace(out)
-        });
-        if let Err(e) = written {
-            (self.on_error)(e);
-        }
+        self.rewritten();
+        let (cut, on_error) = (self.stamp(false).minute, self.on_error.clone());
+        let snapshot = Snapshot { disk, state: self.state.clone(), cut, on_error, written: false };
+        self.in_turn(move || snapshot.write());
+    }
+
+    fn lost(&self) -> bool {
+        self.store.as_ref().is_some_and(|d| d.lost())
+    }
+
+    /// The minute the record is folded to: no clear of a span reaches before it.
+    pub(super) fn cut(&self) -> i32 {
+        self.store.as_ref().map_or(i32::MIN, |d| d.cut.load(Ordering::SeqCst)).max(self.state.cut)
     }
 
     fn write(&mut self, record: LearnRecord) -> bool {
@@ -1221,17 +1301,21 @@ impl LearnLog {
         if self.refuses(kept) {
             return Put::Refused;
         }
+        self.apply(&record, tell);
+        if kept { Put::OnDisk } else { Put::InMemory }
+    }
+
+    fn apply(&mut self, record: &LearnRecord, tell: bool) {
         if tell {
             self.changing();
         }
-        self.state.replay(&record);
+        self.state.replay(record);
         if let Some(a) = self.appended.as_mut() {
-            a(&record);
+            a(record);
         }
         if tell {
             self.changed();
         }
-        if kept { Put::OnDisk } else { Put::InMemory }
     }
 
     /// Records of the open file's history it lacks.
@@ -1316,7 +1400,10 @@ impl LearnLog {
             return Ok(false);
         }
         if how != Rewrite::Forgetting {
-            self.catch_up(SETTLE);
+            // one on its way first
+            if self.lost() && self.settle(SETTLE) {
+                self.catch_up_behind();
+            }
         }
         let bytes = match self.at_rest()? {
             Some(d) => d.rewrite(how, transform)?,
@@ -1373,7 +1460,7 @@ impl LearnLog {
     /// Whether learning reaches disk now: [on_disk](Self::on_disk), with writes not stopped by a failure, as last
     /// known while one is under way.
     pub fn saving(&self) -> bool {
-        self.store.as_ref().is_some_and(|d| d.writing.load(Ordering::SeqCst))
+        self.store.as_ref().is_some_and(|d| d.writing.load(Ordering::SeqCst) && !d.lost())
     }
 
     /// False once the file stopped taking writes or was found damaged this run, and for one that did not open; true
@@ -1418,7 +1505,7 @@ impl LearnLog {
     /// Closed here, or, while something is still to be written, on the writer's thread after it: its owner waits for
     /// that.
     pub fn close(&mut self) {
-        self.catch_up(Duration::ZERO);
+        self.catch_up_behind();
         let Some(d) = self.store.take() else { return };
         let rests = self.settle(Duration::ZERO) && d.unwritten() == 0;
         let work = move || {

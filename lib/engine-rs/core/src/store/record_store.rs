@@ -203,6 +203,8 @@ pub struct RecordStore {
     refused: bool,
     // found so since it was opened
     damaged: bool,
+    // another store wrote to it since this one's owner read it whole
+    others: bool,
     end: u64,
     // the counts alone may outgrow compact_at: then compact again only once the log doubles
     compacted: u64,
@@ -252,6 +254,7 @@ impl RecordStore {
             closed: false,
             refused: false,
             damaged: false,
+            others: false,
             end: 0,
             compacted: 0,
             counts: Box::new(|_| {}),
@@ -497,6 +500,12 @@ impl RecordStore {
         true
     }
 
+    /// Whether the log has records written by another store since this one read it whole.
+    pub fn has_others(&mut self) -> bool {
+        self.count_others();
+        self.others
+    }
+
     /// A store given up on in the midst of a write leaves its record in the log once the disk answers: counted in, so
     /// that a cut or a compaction keeps it, and a compaction begun without it is not put in place.
     fn count_others(&mut self) {
@@ -507,6 +516,7 @@ impl RecordStore {
         let length = self.file.length();
         if length > self.end {
             self.end = length;
+            self.others = true;
             if let Some(p) = self.pending.as_mut() {
                 p.behind = true;
             }
@@ -646,7 +656,7 @@ impl RecordStore {
         let claim = self.claim.clone();
         let Some(_held) = claim.held() else { return Err(self.stopped()) };
         replace_file(&*self.file, &*next, |f| crate::platform::write(f, &written))?;
-        self.damaged = false;
+        (self.damaged, self.others) = (false, false);
         let length = self.file.length();
         self.reopen(length, true);
         Ok(Some(written))
