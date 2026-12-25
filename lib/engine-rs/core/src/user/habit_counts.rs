@@ -953,22 +953,31 @@ mod tests {
                 r ^= r << 17;
                 (r >> 20) as usize % n
             };
-            let mut seqs: Vec<i64> = Vec::new();
+            let mut put: Vec<Commit> = Vec::new();
+            // the record a restore goes back to, and the rows a merge brings
+            let (mut saved, mut rows) = (Vec::new(), Vec::new());
             for step in 0..120 {
                 let (what, w, x, how) = (below(40), READINGS[below(11)], READINGS[below(11)], below(8));
                 let which = below(6);
-                let mut seq = None;
+                let mut one = None;
                 let was = both[0].counts.rebuilt;
-                let back = (what < 12 && !seqs.is_empty()).then(|| seqs.remove(seqs.len().saturating_sub(1 + which)));
+                let back = (what < 12 && !put.is_empty()).then(|| {
+                    let at = put.len().saturating_sub(1 + which);
+                    put.drain(at..(at + 1 + how / 6).min(put.len())).rev().collect::<Vec<_>>()
+                });
                 for (i, l) in both.iter_mut().enumerate() {
                     let at = || Code::new(u16s(kinds::FULL), u16s("a"));
                     l.clock.0.fetch_add(60_000, Ordering::SeqCst);
                     match what {
                         0..12 => {
-                            if let Some(seq) = back {
-                                l.log.undo(seq);
+                            if let Some(back) = &back {
+                                // one a restore or a rewrite put out of reach is not
+                                let done = match &back[..] {
+                                    [c] => l.log.undo(c.seq),
+                                    all => l.log.undo_all(all).contains(&true),
+                                };
                                 l.told();
-                                if i == 1 {
+                                if done && i == 1 {
                                     l.counts.rebuild(&mut l.model, l.log.state());
                                 }
                             }
@@ -989,6 +998,28 @@ mod tests {
                         18 => l.model.unlist_by_hand(&read(w.0, w.1)),
                         19 => drop(l.model.block(&read(w.0, w.1))),
                         20 if how == 0 => l.reads_again(10 * which as i32),
+                        22 if how < 2 => {
+                            let now = l.log.state();
+                            rows = now.snapshot(now.last_minute);
+                            rows.retain(|r| {
+                                use LearnRecord::*;
+                                matches!(r, WordUseRow { .. } | MineRow { .. } | PairRow { .. } | PhraseRow { .. })
+                            });
+                            let mut keep = |log: &[u8], _: &mut Vec<u8>| {
+                                saved = log.to_vec();
+                                false
+                            };
+                            l.log.rewrite(&mut keep).expect("read");
+                        }
+                        22 if how == 2 && !saved.is_empty() => drop(l.log.replace(saved.clone()).expect("restored")),
+                        22 if how == 3 => drop(l.log.absorb(&rows)),
+                        22 if how < 6 => {
+                            let mut same = |log: &[u8], to: &mut Vec<u8>| {
+                                to.extend_from_slice(log);
+                                true
+                            };
+                            l.log.rewrite(&mut same).expect("rewritten");
+                        }
                         21 => drop(l.log.record_english(&u16s("a"), &u16s("word"), &u16s("word"), 0)),
                         _ => {
                             let table = how == 0;
@@ -1003,12 +1034,12 @@ mod tests {
                                 prev: u16s(if which == 0 { "" } else { READINGS[which + 1].0 }),
                                 ..row(kind, w.0, w.1, "")
                             };
-                            seq = l.log.record(vec![row], &[], &[]).map(|c| c.seq);
+                            one = l.log.record(vec![row], &[], &[]);
                         }
                     }
                     l.told();
                 }
-                seqs.extend(seq);
+                put.extend(one);
                 if back.is_some() {
                     taken += 1;
                     rebuilt += both[0].counts.rebuilt - was;
