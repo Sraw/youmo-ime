@@ -1823,7 +1823,8 @@ place. Rules that keep old files and old users working:
   uncounted while its `UNDO` is still in the tail; replaying the undo takes its pairs and phrase off once
   more, at most 1 per key, floored at 0 and the entry removed
  . A clear that
-  fails on disk says so (`LearningResult.Failed`) and still saves a backup if they are on. An undo
+  fails on disk says so (`LearningResult.Failed`; 全部清空 too where a word list stays there, which the next one writes)
+  and still saves a backup if they are on. An undo
   (`LearningOps.undo`) whose rewrite of the record failed answers `Failed` too, saving no backup: the act on disk, the
   rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act's records are appended at once, all or none
   (`LearnLog.write_all`). An act the disk has not taken waits with all else it has not (rust-engine.md, `learn.log` off

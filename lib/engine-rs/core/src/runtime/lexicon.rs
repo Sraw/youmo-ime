@@ -615,12 +615,13 @@ impl<'d> Lexicon<'d> {
         self.lists.save() && english
     }
 
-    /// `clearLists`: 「全部清空」.
-    pub fn clear_lists(&mut self) {
-        self.lists.clear();
-        self.english_blocks().borrow_mut().clear();
+    /// `clearLists`: 「全部清空」. Whether none of the lists' words is left on the disk.
+    pub fn clear_lists(&mut self) -> bool {
+        let lists = self.lists.clear();
+        let english = self.english_blocks().borrow_mut().clear();
         self.blocked_texts = None;
         self.drop_user();
+        lists && english
     }
 
     /// `phraseBook`: the user's custom phrases over the built-ins, one book for every session, so a phrase

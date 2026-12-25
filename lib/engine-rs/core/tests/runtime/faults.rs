@@ -334,6 +334,21 @@ fn a_clear_of_everything_fails_where_learning_waiting_to_be_restored_is_not_dele
     });
 }
 
+#[test]
+fn a_clear_of_everything_whose_lists_stay_on_the_disk_is_not_done_till_they_go() {
+    let disk = Disk::new();
+    let w = World::new().on(disk.files());
+    w.run(|e| {
+        assert!(e.add_word("妮浩", "ni hao") && e.block_word("拟", "ni"));
+        let refused = disk.dir.join("words.added.new");
+        std::fs::create_dir_all(refused.join("x")).unwrap();
+        assert_eq!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Failed);
+        std::fs::remove_dir_all(refused).unwrap();
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Cleared(_)));
+    });
+    assert_eq!(w.run(|e| e.words(UserWordKind::Added)), Vec::<String>::new());
+}
+
 // @Uat("PR-76")
 #[test]
 fn a_clear_of_everything_takes_a_restored_backup_that_did_not_read_too() {
