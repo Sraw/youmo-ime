@@ -74,6 +74,10 @@ struct ThemesPage {
   private readonly trialCtx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
 
+  // a theme is being drawn on it, and back was pressed meanwhile
+  private trying: boolean = false;
+  private leaving: boolean = false;
+
   aboutToAppear(): void {
     const context = this.context();
     this.store = SettingsStore.of(context, Writer.APP);
@@ -97,6 +101,11 @@ struct ThemesPage {
   }
 
   onBackPress(): boolean {
+    // its canvas goes with the page, and one not shown draws nothing: the page goes once the theme is drawn
+    if (this.trying) {
+      this.leaving = true;
+      return true;
+    }
     if (this.sheet !== undefined) {
       this.close(false);
       return true;
@@ -364,11 +373,16 @@ struct ThemesPage {
     }
     this.busy = true;
     try {
+      this.trying = true;
       const draws = await themeDraws(this.getUIContext(), this.trialCtx, (path: string) => this.raw(path), this.icons, o.dir)
         .catch((e: Error) => {
           hilog.warn(DOMAIN, TAG, 'theme trial: %{public}s', e.message);
           return false;
         });
+      this.trying = false;
+      if (this.leaving) {
+        this.getUIContext().getRouter().back();
+      }
       if (!draws) {
         throw new Error('这个主题画不出来');
       }

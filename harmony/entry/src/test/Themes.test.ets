@@ -2,6 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import type { ThemePack, ThemePacks, ThemeShown, ThemeSlots, ThemeVersions } from 'libyoumo_ohos.so';
 import { DrawGuard, settleStopped, ThemeDisk, ThemeDoors, ThemeShelf } from '../main/ets/common/DrawnTheme';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, ThemeChoice } from '../main/ets/common/Settings';
+import { listsToDraw } from '../main/ets/common/TrialLists';
 import { cardsOf, ThemeCard, themeExportName } from '../main/ets/common/ThemeCards';
 
 const FALLBACK = new ThemeChoice('pixel', true);
@@ -96,6 +97,12 @@ function settings(light: string, dark: string, normal: string): Settings {
 
 export default function themesTest() {
   describe('Themes', () => {
+    it('a_trial_draws_each_long_press_list_once', 0, () => {
+      const lists = (caps: boolean, semicolon: boolean): string[][] =>
+        [[], ['1', '!'], caps ? ['A', 'À'] : ['a', 'à'], semicolon ? [';', ':'] : ['1', '!']];
+      expect(listsToDraw(lists).map((l: string[]) => l.join('')).join()).assertEqual('1!,aà,;:,AÀ');
+    });
+
     it('the_settings_are_told_to_youmo_themes_as_they_are_written', 0, () => {
       const doors = new Doors();
       doors.answer = { name: 'user:zhi', dark: true, dir: '/group/./themes/zhi', key: 'user:zhi@3' };
