@@ -325,10 +325,8 @@ case("AX-40", platforms="ios", needs="manual:旁白要在 iOS 真机上手工听
 case("AX-41", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testThePanelsKeysAreNotRead；旁白在真机上听")(lambda d: None)
 
 
-@case("AX-42", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的地址后缀页和文本编辑面板")
+@case("AX-42", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的地址后缀页")
 def ax42(d):
-    from harmony_reader import Reader
-    r = Reader(d)
     rows = lambda: [n["text"] for i in range(3) for n in [d._node(f"addresses-text-{i}")] if n]
     d.app_page("addresses")
     d._tap_node("addresses-email")
@@ -343,11 +341,5 @@ def ax42(d):
     time.sleep(1)
     left = rows()
     check(left[:2] == [was[0], was[2]], f"删除后 {left}")
-    d.back_to_field()
-    d.bar("cursor_move")
-    said = lambda: r.node("edit-select")["text"] + r.node("edit-select").get("description", "")
-    off = said()
-    d._tap_node("edit-select")
-    on = said()
-    check("已开" not in off and "已开" in on, f"选择没点时读「{off}」，点了读「{on}」")
-    return f"{was} 上移成 {up}，删成 {left}；选择读「{on}」（＋ 和输入法的读法手工听）"
+    # the layout does not say what a reader is told
+    return f"{was} 上移成 {up}，删成 {left}（＋、输入法和选择的读法手工听）"
