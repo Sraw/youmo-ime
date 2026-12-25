@@ -244,13 +244,15 @@ its learning still its own), and handwriting and the tables keep the text before
    picked over the keys pressed. Two keys swapped across two syllables are two edges, `SWAP_OUT` and then `SWAP_IN` in
    the same word. A word holds one fix at most: whatever walks the edges asks `flags::goes_on` (the lattice's `collect`
    and `collect_start`, `reading.rs`, `habit_order.rs`; `retype.rs` for the swap's two halves). Where only a `SWAP_OUT`
-   edge ends no word starts, so no other edge is made there. The last syllable is never read as short of a key while the
+   edge ends no word starts, so no other edge is made there; where nothing but a swap's halves starts, the key is kept
+   as typed too, as the other half may not follow. The last syllable is never read as short of a key while the
    end is being typed. 双拼 reads them an even number of keys into the run: past an odd one any two keys pair up.
    Costs (log10, `FULL`, `SHUANGPIN`, some keyboards' own): pressed twice −4 (−3 more where the second press is a
    syllable alone, jiao o), left out −4, swapped −4.5 (双拼 −6: any two keys the other way round are most often a
    syllable), 1 more for the last two where the keys spell as typed: the least by halves that turns no sentence of 2,090
    typed right (σ 0.15) wrong, but one with the sentence model on 拼音 14 keys. An arc over a fix is searched after the
-   others of its end (`Lattice::sort_by_end`), when the beam is most often full of better.
+   others of its end (`Lattice::sort_by_end`), when the beam is most often full of better;
+   readings of equal score may change places by it.
    The decoder adds the slip's cost in the arc's score where it scores the
    syllable (`step`,
    `startWords`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
