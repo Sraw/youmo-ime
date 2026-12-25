@@ -124,6 +124,17 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. Android only.
+- **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped, and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
+- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too. Android only.
+- The guide's page of Chinese input methods swiped past is saved, as with **Next**, and its last page says when no text pack is in. Android only.
+- An exported theme or 双拼 scheme that fails partway no longer empties the file it was to replace. Android only.
+- Input settings that could not be saved (storage full) are kept and saved later, and you are told once. Android only.
+- A backup is not restored while a resource pack is being imported: the restart ended the import. Android only.
+- After coming back from a panel, a sentence's first English letter is a capital again; the marks beside the nine keys on a wide screen follow Chinese or half-width punctuation. Android only.
+- A custom phrase turned off stays off when edited, and has no drag handle, as its place is its 候选位置. Android only.
+- The licences page has the Rust libraries, each with its licence's text. Android only.
+- Two hints said only once (注音's traditional output, how to have a word remembered) stay 8 seconds. Android only.
 - **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
 - **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
 - Importing custom phrases from a UTF-8 file with a byte order mark (an older Windows Notepad's) lost the first phrase without a word. On Android, HarmonyOS and iPhone.

@@ -124,3 +124,21 @@
 - **操作**：打开应用，点到选为默认页，点 **打开系统的输入法设置**；按返回。
 - **预期**：页上按钮下面有一行「打开系统的输入法设置」（启用页没有这一行），点了打开系统的输入法设置页（「屏幕键盘」/「管理键盘」一类，能设默认键盘、开关各个输入法）；返回回到引导的选为默认页。系统的选择框弹不出来或里面没有幽默时，从这里设。
 - **JVM**：`SetupPagesTest.theSelectPageOpensTheSystemsKeyboardSettings`（只有选为默认页有这一行，点了发出 `Settings.ACTION_INPUT_METHOD_SETTINGS`）；设备上照跑（不同系统的设置页不一样）。
+
+### GD-21 [P1] 输入法页滑过去也写下
+- **前提**：同 GD-02。
+- **操作**：勾 **双拼**，不点按钮，手指左滑到下一页；打开 **输入法** 页看。再来一次，点 **跳过**。
+- **预期**：滑过去的写下了双拼；写不进时自动回到这一页说明原因；跳过的不写。
+- **JVM**：`SetupActivityTest.theInputMethodPageSwipedPastIsWrittenToo`、`oneSwipedPastAndNotWrittenComesBackAndSaysWhy`、`oneSkippedIsNotWritten`；设备上不跑。
+
+### GD-22 [P1] 没导入文字包就走完：最后一页说明
+- **前提**：同 GD-01，没有文字包。
+- **操作**：一路 **下一步** 到最后一页。
+- **预期**：下面写着「还没有导入文字包，导入后才能打中文」。
+- **JVM**：`SetupPagesTest.theLastPageSaysNoTextPackIsIn`；设备上不跑。
+
+### GD-23 [P1] 引导里选「备份全部」的文件
+- **前提**：同 GD-01，手机上有一份 `.youmobackup`。
+- **操作**：在启用页点「以前用过？从备份恢复」，选它。
+- **预期**：打开 **备份与恢复** 的确认框，写着会换什么；确定后全部恢复。
+- **JVM**：`LearningRestoreTest.aWholeBackupGoesToTheBackupPage`；设备上不跑。

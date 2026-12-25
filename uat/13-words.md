@@ -745,3 +745,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**英文词库** 里点 teh 选 **忘掉**，点底部提示里的 **撤销**；**常用词** 导入只有「你好 → 您好」的文件，点 **撤销**，再导入一次后离开；**语音写法** 导入「微信 → Weixin」「克 → g」，点 **撤销**。
 - **预期**：忘掉后提示「已删掉 1 个」，撤销后 teh 回来，次数和「不再自动改」跟原来一样；常用词导入后提示「新增 1 个，更新 0 个」，撤销后只少这次导入的，原来两条都在；语音写法提示「新增 1 条，更新 1 条」，撤销后「微信」又写成 WeChat。
 - **JVM**：`WordsPagesUatTest.englishWordsForgottenAreTakenBack`、`EngineBackedHostApiTest`、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`、`VoiceWritingPageUatTest.aRuleAddedImportedExportedSavedAndAllDeleted`；设备上不跑。
+
+### WD-136 [P2] 自定义短语：停用的改了还是停用，没有拖动的把手
+- **前提**：一条自定义短语「北京市」，去掉它的勾。
+- **操作**：点它，把短语改成 上海市，确定。
+- **预期**：「上海市」还是没勾；每行没有拖动把手（先后由候选位置定）。
+- **JVM**：`WordsPagesUatTest.aCustomPhraseTurnedOffStaysOffWhenEdited`；设备上不跑。

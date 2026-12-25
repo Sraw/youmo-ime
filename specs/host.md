@@ -312,6 +312,8 @@ backup read as they are, and v0.3.x reads what the host writes.
   The drain is `synchronized`, so a flush waits for a write the background thread already took
   instead of returning while that write is still in flight (`ConfigWriterTest`). Before the user unlocks
   nothing is written, stop included.
+  One that cannot be written (a full disk) stays pending for the next write or flush, not retried in a loop, and the app says so
+  once a run (`KotlinHost`'s sink, `config_not_written`).
   A file `hold` names is never written this run (what was pending for it dropped): one that did not
   read.
 - **Where they are, and a read that fails (A4).** In the app's own files, `files/host-config`

@@ -2099,6 +2099,19 @@ Rules for settings, all decided:
   all folded at the start; the first bounded measure decides; one view tree that never changes, so a focused
   field keeps its input connection; a card folded over a focused field hides the keyboard and lets the focus go). A card's body and its strip are two nodes read one after the other.
 
+### Dialogs of a page, and what is typed on it
+
+- **A dialog goes with its page.** A page's dialogs are shown through `PageDialogs.own` and dismissed in `onDestroyView`: a plain
+  `AlertDialog` outlives the fragment, stays over the next page, and crashes or saves nothing once answered.
+- **Typing is asked about before another page takes its place.** The keyboard's ⋯, a file opened from another app and the
+  dictionary's own import go through `MainActivity.leavePage`, which asks 放弃这次的修改？ while the page shown `HoldsTyped.typed`: a
+  field of an owned dialog changed since it was shown, or the page's own answer (quick input's, custom phrases' and the suffixes'
+  editors). Anything new that navigates from outside the page goes through it too. Tests: `PageLeftWithTypingTest`.
+- **The clipboard entry's editor** (`ClipboardEditActivity`) closes only once `ClipboardManager.updateText` says `Saved`; with
+  something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back or another entry.
+- **A file export** is made whole in the cache first and then copied (`exportTo`), so one that fails does not empty the file it was
+  to replace.
+
 ### Adding a setting, the usual way
 
 1. Decide the default first; the setting exists only if a user will want both values.

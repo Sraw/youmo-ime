@@ -177,10 +177,10 @@ SETTING	pref:learned_pins	固定的词		词库与短语 › 用户词库
 SETTING	pref:learned_demoted	往后排的词		词库与短语 › 用户词库	
 SETTING	pref:english_words	英文词库		词库与短语 › 用户词库	
 SETTING	pref:learning_clear_learned	清空学到的	学到的顺序和次数；你的词、固定、屏蔽都留下	词库与短语 › 用户词库	
-SETTING	pref:learning_backups	学习备份	从备份恢复，或另存一份	词库与短语 › 用户词库	
+SETTING	pref:learning_backups	学习备份	恢复学到的词，或另存一份	词库与短语 › 用户词库	
 SETTING	pref:export_words	导出	整个用户词库存成一个文件：你的词、导入的词、固定、屏蔽、学到的顺序（和学习备份里另存的一样）；要导回或在别的手机上用，在「词库与短语 → 导入词库」里选它。	词库与短语 › 用户词库	
 PAGE	page:LearningBackups	学习备份		词库与短语 › 用户词库	
-SETTING	pref:learning_restore	从备份恢复	本输入法的备份或导出的词表，和手机上现有的合并	词库与短语 › 用户词库 › 学习备份	
+SETTING	pref:learning_restore	恢复学到的词	本输入法的备份或导出的词表，和手机上现有的合并	词库与短语 › 用户词库 › 学习备份	
 SETTING	pref:learning_save_copy	另存一份到看得见的文件夹	卸载输入法后也还在	词库与短语 › 用户词库 › 学习备份	
 SETTING	pref:learning_revert	退回恢复前	整份换回上次恢复前的样子	词库与短语 › 用户词库 › 学习备份	
 PAGE	page:PinyinCustomPhrase	自定义短语		词库与短语	快捷短语
