@@ -658,6 +658,7 @@ impl Typist {
             Some(d) => lock_user_dir(d, wait)?,
             None => None,
         });
+        let restores = user_dir.map(crate::word_files::restores_waiting).unwrap_or_default();
         let started = Instant::now();
         let start_time = Time { now: now_ms(), uptime: 0, offset: offset_ms };
         let start = RsStart {
@@ -715,6 +716,11 @@ impl Typist {
         typist.tell_habits(true).map_err(failed)?;
         for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
             typist.told([Ok(out)]).map_err(failed)?;
+        }
+        if let Some(dir) = user_dir.filter(|_| !restores.is_empty())
+            && let Err(e) = typist.note_restored(dir, &restores)
+        {
+            typist.listener.keep(Level::Warn, "a restore's imported words not noted", &e);
         }
         Ok(typist)
     }
