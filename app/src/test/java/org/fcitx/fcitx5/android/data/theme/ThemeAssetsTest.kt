@@ -260,10 +260,33 @@ class ThemeAssetsTest {
         asked(8, 400)
         assertEquals(2, decoder.decoded.size)
         assertEquals(2, ThemeAssets.pictureCount())
+        assertEquals("as fine as the first", listOf("p.png" to 1, "p.png" to 1), decoder.decoded)
         val sharp = asked(0, 1000)
         asked(8, 200)
         assertSame(sharp, asked(0, 1000))
         assertEquals(3, decoder.decoded.size)
+    }
+
+    // never another picture's, blur's or orientation's
+    @Test
+    fun aBlurOfAnotherWidthStandsInOnlyForItsOwn() {
+        use("p.png" to intArrayOf(1000, 800), "q.png" to intArrayOf(1000, 800))
+        val l = pictured(blur = 8)
+        assertNull(ThemeAssets.standIn(l, false, 8))
+        val wide = ThemeAssets.picture(l, false, 8, 1000, 2f)!!
+        assertSame(wide, ThemeAssets.standIn(l, false, 8))
+        assertNull("another blur", ThemeAssets.standIn(l, false, 4))
+        assertNull("sharp", ThemeAssets.standIn(l, false, 0))
+        assertNull("turned", ThemeAssets.standIn(l, true, 8))
+        val other = l.copy(picture = l.picture!!.copy(portrait = l.picture!!.portrait.copy(file = "q.png")))
+        assertNull("another picture, not in use", ThemeAssets.standIn(other, false, 8))
+        ThemeAssets.retain(other)
+        assertNull("another picture", ThemeAssets.standIn(other, false, 8))
+        assertNull("the one before", ThemeAssets.standIn(l, false, 8))
+        ThemeAssets.picture(l, false, 8, 1000, 2f)
+        // the files written anew
+        ThemeAssets.clear()
+        assertNull(ThemeAssets.standIn(l, false, 8))
     }
 
     @Test
@@ -448,8 +471,8 @@ class ThemeAssetsTest {
         val narrow = ThemeAssets.picture(l, false, 8, 500, 2f)!!
         assertTrue(wide !== narrow)
         assertEquals(2 * ThemeAssets.blurRadius(8, 1000, 1000, 2f), ThemeAssets.blurRadius(8, 500, 1000, 2f))
-        // drawn sharp nowhere, it is not kept for another width's: decoded again, no larger than that needs
-        assertEquals(listOf("p.png" to 1, "p.png" to 2), decoder.decoded)
+        // drawn sharp nowhere, it is not kept for another width's: decoded again, as fine
+        assertEquals(listOf("p.png" to 1, "p.png" to 1), decoder.decoded)
     }
 
     // two views drawing one blur at two widths at once once evicted each other's, neither ever getting one

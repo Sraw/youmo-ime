@@ -72,7 +72,7 @@ object ThemeAssets {
 
     private val lock = Any()
 
-    // another look of the same files (a colour, brightness or blur changed) decodes nothing again
+    // another look of the same files (a colour, brightness or blur changed) keeps what was decoded
     private var look: ThemeLook? = null
     private var files: List<String>? = null
 
@@ -99,6 +99,9 @@ object ThemeAssets {
     // the sharp one is drawn itself, not only what the blurs are made of
     private var sharpDrawn = false
 
+    // the orientation and width the sharp one was first decoded for: again as fine, though a narrower blur asks
+    private var sharpFor: Pair<Boolean, Int>? = null
+
     // prefetches still making their blurs
     private var ahead = 0
     private val boards = LinkedHashMap<String, BoardImages>(8, 0.75f, true)
@@ -116,6 +119,7 @@ object ThemeAssets {
         if (this.files == files) return
         this.files = files
         sharpDrawn = false
+        sharpFor = null
         pictures.clear()
         boards.clear()
         fonts.clear()
@@ -146,6 +150,12 @@ object ThemeAssets {
     fun pictureOrLater(look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float, then: () -> Unit): Got? {
         asked(look, blurDp)
         return pictureOf(look, landscape, blurDp, widthPx, density, then)
+    }
+
+    /** What is drawn till [pictureOrLater]'s is in: the same picture as much blurred, of the width drawn last. */
+    fun standIn(look: ThemeLook, landscape: Boolean, blurDp: Int): Bitmap? = synchronized(lock) {
+        if (blurDp == 0 || !current(look)) return null
+        pictures.entries.lastOrNull { (k, v) -> k.landscape == landscape && k.blurDp == blurDp && v.bitmap != null }?.value?.bitmap
     }
 
     private fun asked(look: ThemeLook, blurDp: Int) = synchronized(lock) {
@@ -236,10 +246,14 @@ object ThemeAssets {
     private fun decodePicture(look: ThemeLook, landscape: Boolean, blurDp: Int, widthPx: Int, density: Float): Bitmap? {
         val p = look.picture ?: return null
         return if (blurDp == 0) {
-            decodePicture(if (landscape) p.landscape?.file ?: p.portrait.file else p.portrait.file, widthPx)
+            decodePicture(if (landscape) p.landscape?.file ?: p.portrait.file else p.portrait.file, sharpWidth(landscape, widthPx))
         } else {
             pictureOf(look, landscape, 0, widthPx, density, null)?.bitmap?.let { blurred(it, blurDp, widthPx, density) }
         }
+    }
+
+    private fun sharpWidth(landscape: Boolean, widthPx: Int): Int = synchronized(lock) {
+        (sharpFor?.takeIf { it.first == landscape } ?: (landscape to widthPx).also { sharpFor = it }).second
     }
 
     // log base 1.1: steps of about a tenth

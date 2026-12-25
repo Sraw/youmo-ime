@@ -2318,9 +2318,10 @@ the picture once an orientation at the width it is drawn (halved while wider, an
 once a width it is drawn at within a tenth (the last three widths a blur is drawn at kept, never one still being made or waited for; a floating keyboard's blurred as much as the docked one),
 decoded ahead when the theme is picked and when the screen turns at every blur it shows (`prefetch`,
 `ThemeLook.pictureBlurs`; where nothing draws the picture sharp it is let go once no blur is still being made of it, up to
-16 MB, and decoded again for another width's blur; decoding and blurring outside the cache's lock, one decode a picture however
+16 MB, and decoded again, as fine, for another width's blur; decoding and blurring outside the cache's lock, one decode a picture however
 many ask; a prefetch run after another theme was picked decodes nothing and keeps nothing). A view
-drawing does not wait for a picture another thread decodes (`pictureOrLater`): it draws the colour and
+drawing does not wait for a picture another thread decodes (`pictureOrLater`): it draws the same picture as
+much blurred for another width where one is kept (`standIn`; a key drawn so is not kept recorded), else the colour, and
 is drawn again once it is in; a board's key
 images when the board is made (`boardImages`, the names it can reach: `KeyStyleResolver.imagesOn`; a
 keyboard of no board name, the number row or a search's keys, its kinds' and roles'), at the sample
