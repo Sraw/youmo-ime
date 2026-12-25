@@ -545,7 +545,7 @@ struct KeySwipesPage {
     this.scrollNewer = door.scrollNewer();
     this.scrollRows = door.scrollRows();
     this.pet = petActionsRead(this.s.petActions);
-    this.petMoved = petSpotsSet(this.s.petSpots);
+    this.petMoved = petSpotsSet(this.s.fx.petSpots);
     this.buildCaps();
   }
 
@@ -1154,7 +1154,7 @@ struct KeySwipesPage {
         .opacity(this.petMoved ? 1 : 0.4)
         .accessibilityText('宠物位置恢复默认，忘掉拖过的位置（竖屏、横屏、贴底、悬浮各记一个）')
         .onClick(() => {
-          this.putPet(PET_SPOTS, petSpotsCleared(this.s.petSpots));
+          this.putPet(PET_SPOTS, petSpotsCleared(this.s.fx.petSpots));
           this.getUIContext().getPromptAction().showToast({ message: '宠物回到主题定的位置了' });
         })
         .id('swipes-pet-spots-reset')
@@ -1180,7 +1180,7 @@ struct KeySwipesPage {
     if (key === PET_ACTIONS) {
       this.s.petActions = value;
     } else {
-      this.s.petSpots = value;
+      this.s.fx.petSpots = value;
     }
     this.store?.put(key, value).catch((e: Error) => {
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });

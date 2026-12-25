@@ -361,7 +361,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   keyLists: string | undefined = undefined;
   scrollLists: string = '';
   petActions: string = '';
-  petSpots: string = '';
   swipeUpAt: string = '';
   swipeDownAt: string = '';
   swipeLeftAt: string = '';
@@ -564,7 +563,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     const lists = app(KEY_LISTS, false);
     s.keyLists = typeof lists === 'string' ? lists : undefined;
     s.petActions = text(app, PET_ACTIONS);
-    s.petSpots = text(app, PET_SPOTS);
     s.swipeUpAt = text(app, SWIPE_UP_AT);
     s.swipeDownAt = text(app, SWIPE_DOWN_AT);
     s.swipeLeftAt = text(app, SWIPE_LEFT_AT);

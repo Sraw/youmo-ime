@@ -129,6 +129,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
 - 鸿蒙：在 **按键字符和快捷键** 里改了几个键，不离开这一页又设宠物手势，再改别的键时，前面改的键不再丢；**全部恢复默认** 撤销后再选手势，别的手势也还在。
+- 鸿蒙：键盘上拖过宠物的，设置里 **宠物位置恢复默认** 马上能点；以前常常是灰的。
+- 鸿蒙：**学习备份** 里的恢复、退回还没做时，**备份全部** 和 **从备份恢复** 会说先打开一次键盘；以前备份里少了那份学习，或者把刚恢复的又退掉。清空学到的，也不再被排着的恢复带回来。
 
 ### Main changes
 
@@ -243,6 +245,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: a clipboard suggestion that could not go in stays on the bar, to be tapped again.
 - HarmonyOS: a word list that could not be merged into the base dictionary, the phone being full, no longer leaves half of one behind.
 - HarmonyOS: keys changed on the key characters page are no longer lost when a pet gesture is set and another key changed without leaving the page; a gesture chosen after undoing 全部恢复默认 keeps the others.
+- HarmonyOS: a pet dragged on the keyboard can be put back at once in the settings; the entry was often greyed out.
+- HarmonyOS: with a learning backup's restore or revert still waiting, backing up or restoring everything asks you to open the keyboard first; it left that learning out of the backup, or undid the restore. A clear is no longer undone by a restore asked before it.
 
 ---
 
