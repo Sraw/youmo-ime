@@ -95,12 +95,15 @@ impl InputMethods {
         if self.current() == im::ENGLISH {
             self.chinese = self.quick.previous.clone();
         }
-        // the group's default, which Android's profile keeps: what the first goes back to
-        if let Some(p) = &self.quick.previous
-            && self.enabled().first().is_some_and(|f| *f == self.current())
-            && self.enabled().contains(p)
-        {
-            self.contexts.group = self.contexts.group.with_default(p);
+        // the group's default, which Android's profile keeps: what the first goes back to. Gone there and back, as the
+        // context's own (an email field's English) would come before it
+        let first = self.current();
+        if self.enabled().first() == Some(&first) {
+            let kept = self.quick.previous.clone().filter(|p| self.enabled().contains(p));
+            let to = kept.unwrap_or_else(|| self.contexts.group.default_input_method.clone());
+            for name in [to, first] {
+                self.contexts.set_current_input_method(Some(CONTEXT), &name, false, &mut Vec::new());
+            }
         }
     }
 
@@ -286,7 +289,19 @@ mod tests {
         assert_eq!(m.current(), im::PINYIN);
         assert!(m.switch_first());
         assert_eq!(m.current(), im::WUBI);
-        // where an email field gave back what was before it, the one typed with stays
+        // an email field's English over the first
+        let mut m = InputMethods::default();
+        m.set_listed(v(&[im::PINYIN, im::ENGLISH, im::WUBI]));
+        m.choose(im::WUBI);
+        m.choose(im::PINYIN);
+        let before = m.previous();
+        m.choose(im::ENGLISH);
+        m.choose(im::PINYIN);
+        m.restore_previous(before);
+        assert_eq!((m.current(), m.previous()), (im::PINYIN.into(), Some(im::WUBI.into())));
+        assert!(m.switch_first());
+        assert_eq!(m.current(), im::WUBI, "not the field's English");
+        // over another, the one typed with stays
         assert!(m.switch_next() && m.switch_next());
         m.restore_previous(Some(im::WUBI.into()));
         assert_eq!(m.current(), im::ENGLISH);

@@ -76,7 +76,8 @@ extension KeyboardViewController: GestureField {
         case let .method(im):
             choose(im)
             lettersForSwitch()
-        case .spaceHeld("Enumerate"): keyTapped("lang", nil)
+        // a number pad opened by hand stays, as Android's
+        case .spaceHeld("Enumerate"): if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
         case .spaceHeld("ToggleActivate"): switchMethod { Typing.shared.switchFirst() }
         case .spaceHeld("ShowPicker"): showPicker()
         case .spaceHeld: break

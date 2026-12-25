@@ -20,7 +20,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **光标左移、右移、上移、下移** 也能设成滑动，滑一次移一格。iPhone 只有左移、右移。
 - **又多了一批命令**：**选第二 / 第三个候选**、**中英切换**、**切到指定的输入法**（拼音、双拼、五笔……）、**换行**（只换行，不按回车）、**删除前一个词**、**颜文字**、**剪贴板收藏**、**单手模式**、**按键音**、**振动**，都能设在键的滑动、滚动列、两指手势、宠物上（[说明](docs/keyboard.md)）。安卓、鸿蒙、iPhone 都有。
 - iPhone：**长按回车** 松手换一行，聊天框里回车是「发送」时也不再发出去（以前和点回车一样会发送），剪贴板锁着时的「换行」也一样。自己盯着文字、一见换行就发送的 App 除外。
-- **鸿蒙、iPhone：长按空格能选做什么，地球键能关掉**：**按键 → 空格和语言键** 里和安卓一样有 **长按空格**（无、轮换输入法、在当前输入法和第一个输入法之间切换、显示输入法选择对话框、语音输入；iPhone 没有语音输入）和 **显示语言切换键**。带 Home 键的 iPhone 上地球键关掉也还在，没有它就换不走。鸿蒙的空格上长按能说话时画着麦克风角标。
+- **鸿蒙、iPhone：长按空格能选做什么，地球键能关掉**：**按键 → 空格和语言键** 里和安卓一样有 **长按空格**（无、轮换输入法、在当前输入法和第一个输入法之间切换、显示输入法选择对话框、语音输入；iPhone 没有语音输入）和 **显示语言切换键**。带 Home 键的 iPhone 上关掉也还在，系统要求那里有切换键。鸿蒙的空格上长按能说话时画着麦克风角标。
 - **鸿蒙：长按地球键能换到别的应用的键盘**：框里横线下面是系统里打开了的别的键盘，框下多了 **系统输入法设置**。滑动里的「更多…」也一样。
 - **鸿蒙：工具栏的按键音、振动按钮能用了**：以前点了没反应，设置没有改掉。
 
@@ -183,7 +183,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 按笔画或拆字查出的生僻字（比如 𠮨）也标读音了，按拆字查出的也能屏蔽。安卓、鸿蒙、iPhone 都有这个问题。
 - iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
-- iPhone：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
+- iPhone、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
 
 ### Main changes
 
@@ -345,7 +345,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
-- iPhone: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
+- iPhone, HarmonyOS: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 
 ---
 

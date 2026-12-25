@@ -9,6 +9,10 @@ import { FakeField } from './FakeField';
 import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
 import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { Handwriting } from 'libyoumo_ohos.so';
+import { Ink } from '../../../main/ets/ime/Ink';
+import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
+import { Clock } from '../../../main/ets/ime/Touches';
 import { VOICE } from '../../../main/ets/ime/Voice';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 
@@ -31,6 +35,21 @@ function boxes(h: KeyboardHarness): string[] {
     const b = k.hit.bounds;
     return `${k.id}=${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`;
   });
+}
+
+// writing not read yet: what waits behind it
+class UnreadInk extends Ink {
+  readonly waiting: (() => void)[] = [];
+
+  constructor() {
+    super((_: () => void) => new Object() as Handwriting, Clock.current, {
+      engine: () => undefined, now: () => 0, pauseMs: () => 0, deliver: () => {}, unloadable: () => {}
+    });
+  }
+
+  key(_: string, run: () => void): void {
+    this.waiting.push(run);
+  }
 }
 
 // typing, 长按空格 set to [behavior], with [methods] added
@@ -76,6 +95,73 @@ export default function keyboardActsTest() {
       expect(rows).assertEqual(0);
       expect(field.text).assertEqual('');
     }));
+    // @Uat("ST-17", "ST-660")
+    it('aHeldSpaceSwitchesAfterWhatIsWritten', 0, async () => harnessCase('KeyboardActs/aHeldSpaceSwitchesAfterWhatIsWritten', async () => {
+      const seen: string[] = [];
+      for (const behavior of ['Enumerate', 'ToggleActivate']) {
+        const h = await heldSpace(new FakeField(), behavior, [PINYIN, ENGLISH]);
+        const ink = new UnreadInk();
+        const was = Typing.ink;
+        Typing.ink = ink;
+        h.acts.heldLong(0, h.key('space'));
+        Typing.ink = was;
+        const before = Typing.shown.im;
+        ink.waiting.forEach((run: () => void) => run());
+        h.settle();
+        seen.push(`${ink.waiting.length} ${before} ${Typing.shown.im}`);
+        h.close();
+      }
+      expect(seen.join()).assertEqual(`1 ${PINYIN} ${ENGLISH},1 ${PINYIN} ${ENGLISH}`);
+    }));
+    // @Uat("KB-518")
+    it('goingAwayPutsTheFirstCandidateIn', 0, async () => harnessCase('KeyboardActs/goingAwayPutsTheFirstCandidateIn', async () => {
+      const seen: string[] = [];
+      for (const name of ['hide_keyboard', 'choose_keyboard']) {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        h.acts.command(name);
+        h.settle();
+        seen.push(`${field.text}|${h.preedit()}|${KEYBOARD_PICKER.rows.length > 0}`);
+        KEYBOARD_PICKER.close();
+        h.close();
+      }
+      expect(seen.join()).assertEqual('你好||false,你好||true');
+    }));
+    // @Uat("LC-68", "LC-14")
+    it('anotherKeyboardPickedLeavesNothingBehind', 0, async () => harnessCase('KeyboardActs/anotherKeyboardPickedLeavesNothingBehind',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const pick = (value: string): string => {
+          KEYBOARD_PICKER.open();
+          KEYBOARD_PICKER.pick(value);
+          h.settle();
+          return `${field.text}${field.preview}|${h.preedit()}|${Typing.shown.candidates.length > 0}`;
+        };
+        const seen: string[] = [];
+        h.type('ni');
+        seen.push(pick('Full'));
+        seen.push(pick('NineKeys'));
+        h.tap('6');
+        h.tap('4');
+        seen.push(pick('Keys18'));
+        h.tap('r3c4');
+        seen.push(pick('Keys14'));
+        h.tap('r3c3');
+        seen.push(pick('Full'));
+        h.type('nihao');
+        h.tap('space');
+        h.settle();
+        seen.push(field.text);
+        // English's word is the field's own
+        Typing.chooseMethod(ENGLISH);
+        h.settle();
+        h.type('hel');
+        seen.push(pick('NineKeys').split('|')[0]);
+        h.close();
+        expect(seen.join()).assertEqual('|ni|true,||false,||false,||false,||false,你好,你好hel');
+      }));
     // @Uat("ST-661")
     it('aHeldSpaceShowsThePicker', 0, async () => harnessCase('KeyboardActs/aHeldSpaceShowsThePicker', async () => {
       const field = new FakeField();

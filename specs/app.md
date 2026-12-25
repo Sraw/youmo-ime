@@ -147,7 +147,8 @@ app) is a field finished: what is typed is dropped, nothing of it written to dis
 控制中心 or an alert over the app (`hostLeaves` without the background's note) keeps it, a password's excepted. Another keyboard
 picked in ⋯ (`keyboardPicked`) drops it as `ViewRebuild::Setting` says, the one already ticked does not; the commands 切键盘 and
 收起键盘 put the first candidate in before they run (`typedIn`, Android's `afterPendingInput`). A new command that takes the keys
-away needs that call too. Held by `TypingHarnessTests`, `OverlayHarnessTests` and LC-03, LC-68, KB-518. 数字键盘's lock is in the
+away needs that call too. HarmonyOS does the same in `KeyboardActs.command` (`typedIn`) and `KeyboardPicker.pick`
+(`Typing.retype` before the setting is written; the ticked one writes nothing). Held by `TypingHarnessTests`, `OverlayHarnessTests`, `KeyboardActs.test.ets` and LC-03, LC-68, KB-518. 数字键盘's lock is in the
 process's memory on every platform and goes with it; on the iPhone, which names no app, `StickyPad` (ffi-ios `sticky_door`) lets
 it go once the host was left, no word came of its return and a field not seen before starts.
 
@@ -488,8 +489,8 @@ value kept for the phone it came from. The iPhone's page offers the other four. 
 The microphone on the space is the scene's `holdVoice`, true only where the hold would talk. 🌐 off is the scene's
 `langKey` false: the layouts mark the key `when="lang-key"` and the row's flexible keys take its room, a user's layout made
 from them alike; a key a user's layout holds without the condition stays. The iPhone keeps 🌐 whatever is set where the
-system draws no switch key of its own (`needsInputModeSwitchKey`, `SceneView.needsLangKey`): without it there would be no
-way off the keyboard. Elsewhere the ways that remain are the toolbar's 🌐, 长按空格, the swipes and the app's 输入法 page;
+system draws no switch key of its own (`needsInputModeSwitchKey`, `SceneView.needsLangKey`), as the system asks a keyboard
+there to always offer a switch; the bar's own switch key to the system's keyboards (`bar.switchKey`) shows there too. Elsewhere the ways that remain are the toolbar's 🌐, 长按空格, the swipes and the app's 输入法 page;
 nothing forces one, as on Android. 选择输入法 lists the other apps' keyboards under a line on Android
 (`InputMethodPickerDialog`) and HarmonyOS (`ime/OtherKeyboards.ets`: the system's default and those turned on, ours
 left out), with 系统输入法设置 at its foot (`common/SystemKeyboards.ets`, the app's page of steps opens the same); an iPhone

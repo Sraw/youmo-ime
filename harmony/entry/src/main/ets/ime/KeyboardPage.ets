@@ -1673,9 +1673,9 @@ struct KeyboardPage {
       } else {
         Text('您想添加更多输入法吗？').fontSize(15).fontColor(this.color('keyText')).padding(8).layoutWeight(1)
       }
-      Row({ space: 24 }) {
+      // on more rows in the system's largest letters
+      Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
         Text('取消').fontSize(16).fontColor(this.color('keyText')).padding(10).onClick(() => this.picker = []).id('pick-cancel')
-        Blank()
         Text(this.pickerAdds ? '添加' : '输入法')
           .fontSize(16)
           .fontColor(this.color('pageAction'))

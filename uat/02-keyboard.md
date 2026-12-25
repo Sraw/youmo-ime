@@ -1508,11 +1508,12 @@
 - **预期**：九键打出「。」「!」（半角）「https://」和复制的字；数字键盘打出 `%`、复制的字、`https://`，命令画成图标、旁白读命令名；⋯ 面板打开。密码框里 **剪切** 什么都不做。
 - **iOS**：`ColumnListsHarnessTests`；命令的图标看图、旁白手工。
 
-### KB-518 [P1] iOS：打着拼音时滑「收起键盘」「切键盘」，先上屏首选
-- **前提**：iPhone，拼音 26 键；w 的上滑设成 **收起键盘**，q 的上滑设成 **切键盘**，两指上滑设成 **收起键盘**。
+### KB-518 [P1] iOS、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，先上屏首选
+- **前提**：iPhone 或鸿蒙，拼音 26 键；w 的上滑设成 **收起键盘**，q 的上滑设成 **切键盘**，两指上滑设成 **收起键盘**。
 - **操作**：打 ni，上滑 w；点框，两指上滑；点框，打 ni，上滑 q，点 **九键**；换回 **全键盘**，打 ni，上滑 q，点 **取消**。
 - **预期**：上滑 w：「你」上屏，键盘收起，再打开时编码行是空的；没打字时两指上滑只收起键盘。上滑 q：先上屏「你」，再出键盘列表，选了、取消了都不多不少。
 - **iOS**：TypingHarnessTests.testHideKeyboardOverTypedText、testChooseKeyboardSwipeOverTypedText；XCUITest testTheWordIsInBeforeTheKeyboardGoes（字真的进了 App 的框）。
+- **鸿蒙**：`KeyboardActs/goingAwayPutsTheFirstCandidateIn`。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。

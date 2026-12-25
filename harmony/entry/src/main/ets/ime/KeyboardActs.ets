@@ -886,6 +886,7 @@ export class KeyboardActs {
     } else if (name === 'newline') {
       Typing.newline();
     } else if (name === 'hide_keyboard') {
+      this.typedIn();
       Typing.hideKeyboard();
     } else if (name === 'voice') {
       VOICE.tap();
@@ -912,6 +913,7 @@ export class KeyboardActs {
       this.typedIn();
       STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
+      this.typedIn();
       this.lettersForSwitch();
       KEYBOARD_PICKER.open();
     } else if (name === 'filter_kind') {
@@ -1058,9 +1060,9 @@ export class KeyboardActs {
       // the long press's own feel has buzzed already
       const held = this.spaceHeld();
       if (held === 'Enumerate') {
-        this.nextMethod();
+        this.inTurn('other', () => this.nextMethod());
       } else if (held === 'ToggleActivate') {
-        Typing.switchFirst();
+        this.inTurn('other', () => Typing.switchFirst());
       } else if (held === 'ShowPicker') {
         this.pickMethod();
       } else if (held === HOLD_TALKS && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {

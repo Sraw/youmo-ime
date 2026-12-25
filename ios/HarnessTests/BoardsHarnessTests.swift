@@ -327,6 +327,14 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["pick-keyboard-us"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["pick-cancel"].tap()
 
+        // a number pad opened by hand stays, as Android's
+        try launch(options: "space_long_press_behavior=Enumerate")
+        h.controller.gesture(.command("number_pad"))
+        h.settle()
+        holdSpace()
+        XCTAssertEqual(h.controller.keys.board, "Number")
+        XCTAssertEqual(Typing.shared.im, "keyboard-us")
+
         for none in ["None", "Voice", "Later"] {
             try launch(options: "space_long_press_behavior=\(none)")
             // a hold that does nothing is a tap: the space it types
