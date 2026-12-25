@@ -37,29 +37,6 @@
     const n = APP_BOARD_LABEL[board] || board;
     return (/^[0-9A-Za-z]/.test(n) ? ' ' : '') + n + (/[0-9A-Za-z]$/.test(n) ? ' ' : '');
   };
-  // as the app's LayoutTexts.lacks: [what, items], what the board does without it
-  const LACKS = {
-    backspace: '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）',
-    enter: '没有回车：换不了行，也按不了发送、搜索',
-    back: '没有返回键：回字母键盘要收起键盘再点输入框；数字输入框里一直是这块',
-    'panel-back': '没有返回键：回字母键盘要收起键盘再点输入框',
-    lang: '没有地球键：换输入法要把长按空格设成切换输入法',
-    'lang-no-space': '没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了',
-    space: '没有空格键：打不出空格',
-    shift: '没有 Shift：打不出大写',
-    'nine-side': '没有九键左列的位置：左列不显示',
-    'symbol-categories': '没有符号分类的位置：分类不显示',
-    'symbol-grid': '没有符号格子的位置：没有符号可选',
-  };
-  function lacks([what, items = '']) {
-    if (what === 'pad-digits') return '数字输入框里键盘直接是这块，打不出 ' + items;
-    return what === 'digits' ? '没有数字键 ' + items
-      : what === 'letters' ? '没有字母 ' + items + '（密码框里也用这块键盘）'
-        : what === 'zhuyin' ? '没有注音 ' + items + '：打不出来'
-        : what === 'luan17' ? '没有发 ' + items + ' 的键：这些键上的音打不出来'
-        : LACKS[what] || '少了键：' + [what, items].filter(Boolean).join(' ');
-  }
-
 
   // the attributes as the form names them; one with no field here is said as written
   const ATTR = {
@@ -219,7 +196,7 @@
     blank: ([key, where]) => '键' + q(key) + inPlace(where) + '什么都不显示：给它填「显示的字」，或选一个图标',
     'name-no-slash': ([name]) => '按键名' + q(name) + '不是 App 的：新键的名字写成「布局 id/键 id」',
     'name-prefix': ([name]) => '按键名' + q(name) + '用了 App 的前缀，App 却没有这个键',
-    lacks: (args) => lacks(args),
+    lacks: (args) => M.lacks(args),
     groups: ([why]) => '字母分组不对：' + said(why).message,
     'hidden-chars': ([field]) => field + '里有看不见的字符（控制字符、方向字符、零宽字符或换行）',
     command: ([key, action]) => '键' + q(key) + '的 ' + action + ' 是命令：字母键和空格只能用原来那块键盘同一个键上有的命令',
@@ -564,12 +541,11 @@
     shuangpin('shuangpin-sogou', '搜狗', 'Sogou', SEMICOLON),
     { id: 'zhuyin', label: '注音', input: { ime: 'pinyin' } },
     { id: 'english', label: '英文', input: { ime: 'english' } },
-    // as the app sets a table's keyboard up: 五笔 no key of its own, 仓颉 its roots and *, 二笔 its ;
-    { id: 'wubi', label: '五笔', input: { ime: 'table', table: 'table' } },
-    { id: 'wubipinyin', label: '五笔拼音', input: { ime: 'table', table: 'table' } },
-    { id: 'cangjie', label: '仓颉', input: { ime: 'table', table: 'table', tableLookUp: true, tableExtra: 'star', roots: true }, roots: '日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜' },
-    { id: 'erbi', label: '二笔', input: { ime: 'table', table: 'table', tableLookUp: true, tableExtra: 'semicolon' } },
-    { id: 'ziranma', label: '自然码（形码）', input: { ime: 'table', table: 'table', tableLookUp: true } },
+    { id: 'wubi', label: '五笔', input: M.TABLES.wubi },
+    { id: 'wubipinyin', label: '五笔拼音', input: M.TABLES.wubipinyin },
+    { id: 'cangjie', label: '仓颉', input: M.TABLES.cangjie },
+    { id: 'erbi', label: '二笔', input: M.TABLES.erbi },
+    { id: 'ziranma', label: '自然码（形码）', input: M.TABLES.ziranma },
   ];
   /** The fields a letters board is previewed in (LayoutCheck's and a number field's, a phone's and a date's alike); a number board's is the number field. */
   const FIELDS = [['text', '普通'], ['url', '网址'], ['email', '邮箱'], ['number', '数字（含电话、日期）']];
@@ -642,7 +618,7 @@
     const punctuation = ime.ime === 'english' ? null : M.ZH_PUNCTUATION;
     if (punctuation) out.texts = { punctuation };
     if (chosen.texts) out.texts.other = chosen.texts;
-    if (chosen.roots) out.texts.other = Object.fromEntries([...chosen.roots].map((r, n) => ['root:' + String.fromCharCode(97 + n), r]));
+    if (ime.roots) out.texts.other = M.CANGJIE_ROOTS;
     let marks = null;
     try {
       marks = layout ? E.defaultMarks(layout, punctuation) : null;

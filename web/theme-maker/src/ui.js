@@ -1586,7 +1586,7 @@
       showProblems(problems);
     }
     const d = history.current;
-    const said = PANELS.said.tidy([...wrong, ...warned, ...fontProblems(d), ...PANELS.find((p) => p.id === 'keys').ops.imageBudget(d, L, FORMAT.limits)], d.xml);
+    const said = PANELS.said.tidy([...wrong, ...warned, ...fontProblems(d)], d.xml);
     const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);

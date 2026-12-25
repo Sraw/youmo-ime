@@ -334,6 +334,10 @@ test('the environment is the engine\'s: every board and form builds, its size th
   // a table as the app's keyboard has it: the kind and the name
   assert.deepEqual(M.envJson(E, Object.assign({}, M.ENV, { ime: 'wubi' })).typed, ['im=table', 'im=wubi']);
   assert.deepEqual(M.envJson(E, Object.assign({}, M.ENV, { ime: 'erbi', field: 'password' })).typed, ['im=table', 'im=erbi', 'field=password']);
+  const shown = (ime) => M.check(E, M.fromBuiltin(E, 'material'), 'qwerty', M.envJson(E, Object.assign({}, M.ENV, { ime }))).scene.json().keys;
+  const ids = (ime) => shown(ime).map((k) => k.id).filter((id) => ['shift', 'lookup', 'semicolon', 'star'].includes(id));
+  assert.deepEqual(['wubi', 'cangjie', 'ziranma', 'erbi'].map(ids), [['shift'], ['star', 'lookup'], ['lookup'], ['semicolon', 'lookup']], 'the keys the app has for each table');
+  assert.equal(shown('cangjie').find((k) => k.id === 'a').label, '日');
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).width, 2340);
   // turned, 标准's four rows: 48 dp on a phone, 56 dp where the short side is 600 dp or more (061-landscape-height)
   assert.equal(M.envJson(E, Object.assign({}, M.ENV, { landscape: true })).height, Math.round(192 * 2.625));
@@ -582,6 +586,20 @@ test('the check before a save: an error of any board or version stops it, the ap
   assert.deepEqual(M.exportCheck(E, L, FORMAT, d, E.layouts(), M.envJson(E, M.ENV)), { errors: [], warnings: [], minApp: null });
   const missing = M.doc(F.setProp(d.xml, 'key', 'fill', 'image(nope.png, 0dp)'));
   assert.ok(M.exportCheck(E, L, FORMAT, missing, E.layouts(), M.envJson(E, M.ENV)).errors.some((p) => /nope\.png/.test(p.message)));
+  // a name with spaces is one file's; the pictures' sum is told with the rest
+  const png = new Uint8Array(33);
+  png.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]);
+  for (const at of [16, 20]) new DataView(png.buffer).setUint32(at, 1024);
+  let spaced = d.xml;
+  const files = {};
+  for (const k of ['q', 'w', 'e', 'r']) {
+    spaced = F.setProp(spaced, 'qwerty/' + k, 'fill', 'image(my ' + k + '.png, 1 1 1 1)');
+    files['my ' + k + '.png'] = png;
+  }
+  const big = M.exportCheck(E, L, FORMAT, M.doc(spaced, files), E.layouts(), M.envJson(E, M.ENV));
+  assert.deepEqual(big.errors, []);
+  assert.deepEqual(big.warnings.map((p) => p.message.split('：')[0]), ['按键的图片加起来太大']);
+  assert.deepEqual(M.decodableImages(L, FORMAT, M.doc(spaced, files)), Object.keys(files));
   const later = M.doc(F.setProp(d.xml, 'key', 'width', '10dp'));
   const w = M.exportCheck(E, L, FORMAT, later, E.layouts(), M.envJson(E, M.ENV));
   assert.deepEqual(w.errors, []);

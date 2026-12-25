@@ -335,11 +335,7 @@ function readability(d) {
 
 // ---- what the app tells a keyboard ----
 
-// each table's code keys beside the letters and its 拼 key: the 26 keys' when= ask for them
-const TABLES = {
-  wubi: {}, wubipinyin: {}, cangjie: { tableExtra: 'star', tableLookUp: true }, ziranma: { tableLookUp: true },
-  erbi: { tableExtra: 'semicolon', tableLookUp: true },
-};
+const { TABLES } = K.M;
 const IME_NAMES = { pinyin: '拼音', shuangpin: '双拼', english: 'English', wubi: '五笔', wubipinyin: '五笔拼音', cangjie: '仓颉', ziranma: '自然码', erbi: '二笔', stroke: '笔画' };
 const kindOf = (ime) => (TABLES[ime] ? 'table' : ime);
 
@@ -353,7 +349,6 @@ function envOf(shot, family) {
   }
   const ime = shot.ime || 'pinyin';
   e.input = Object.assign({ field: shot.field || 'text', ime }, e.input);
-  if (TABLES[ime]) Object.assign(e.input, { ime: 'table', table: 'table' }, TABLES[ime]);
   // 微软's asks the most of a layout: a ; key
   if (ime === 'shuangpin' && family !== 'luan17') e.input.schemeTypes = ['semicolon'];
   if (shot.composing) e.input.composing = true;

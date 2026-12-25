@@ -8,7 +8,8 @@
   // either quote, spaces around '=' (as XML allows and the app reads)
   const srcOf = (tag, attr) => new RegExp('<(' + tag + ')\\b[^<>]*?\\b(' + attr + ')\\s*=\\s*(?:"([^"]+)"|\'([^\']+)\')', 'g');
   const fileOf = (m) => unescape(m[3] ?? m[4]);
-  const IMAGE_FN = /(?<![\w-])(image|ripple-image|particles)\(\s*([^,)\s]+)/g;
+
+  const EFFECTS = 'ripple-image|particles';
 
   const THEME_XML = 'theme.xml';
   const LAYOUTS = 'layouts/';
@@ -105,6 +106,13 @@
     return decoded > lim.soundsDecoded ? '按键音加起来太长：解开后 ' + Math.ceil(decoded / (1 << 20) * 10) / 10 + ' MB，App 最多收 ' + mb(lim.soundsDecoded) + ' MB。剪短，或改成单声道' : null;
   }
 
+  /** A warning (a list of it, or of none) where Android draws the keys' images smaller: over lim.boardImageBytes decoded, all of the theme's together. */
+  function imageBudget(d, L, lim) {
+    const bytes = [...F.imagesIn(d.xml, 'image|' + EFFECTS)].map((n) => d.files[n] && L.imageSize(d.files[n])).reduce((sum, s) => sum + (s ? s[0] * s[1] * 4 : 0), 0);
+    const up = (n) => Math.ceil(n / (1 << 20) * 10) / 10;
+    return bytes > lim.boardImageBytes ? [{ level: 'warning', line: 0, tab: 'keys', message: '按键的图片加起来太大：解开后 ' + up(bytes) + ' MB，超过 ' + up(lim.boardImageBytes) + ' MB，安卓上会缩小着画，可能发糊。把图片改小一点' }] : [];
+  }
+
   /**
    * What the app refuses on import that the engine does not see (ThemePackFiles.check): the name, the files the
    * theme names and does not bring, images past their sides, entries past the zip's limits. `[{level: "error", line: 0, message}]`.
@@ -121,7 +129,8 @@
     const xml = uncommented(d.xml);
     const named = new Set();
     for (const m of xml.matchAll(srcOf('picture|cut|font|icon|sound|key', 'src|file'))) named.add(fileOf(m) + '|' + (m[1] === 'key' ? 'sound' : m[1]));
-    for (const m of xml.matchAll(IMAGE_FN)) named.add(m[2].replace(/^["']|["']$/g, '') + '|' + (m[1] === 'image' ? 'image' : 'effect'));
+    for (const file of F.imagesIn(xml, 'image')) named.add(file + '|image');
+    for (const file of F.imagesIn(xml, EFFECTS)) named.add(file + '|effect');
     for (const m of xml.matchAll(srcOf('meta', 'preview'))) named.add(fileOf(m) + '|preview');
     for (const file of F.stickers(xml)) named.add(file + '|sticker');
     const sounds = [];
@@ -212,7 +221,7 @@
     const name = (n, role) => { if (!roles.has(n)) roles.set(n, role); };
     for (const m of xml.matchAll(srcOf('picture', 'src'))) name(fileOf(m), 'source');
     for (const m of xml.matchAll(srcOf('cut', 'file'))) name(fileOf(m), 'picture');
-    for (const m of xml.matchAll(IMAGE_FN)) if (m[1] === 'image') name(m[2].replace(/^["']|["']$/g, ''), 'key');
+    for (const file of F.imagesIn(xml, 'image')) name(file, 'key');
     for (const m of xml.matchAll(srcOf('icon', 'src'))) if (RASTER_NAME.test(fileOf(m))) name(fileOf(m), 'icon');
     for (const file of F.stickers(xml)) name(file, 'sticker');
     let spent = 0;
@@ -459,11 +468,17 @@
     if (!idb) return null;
     let db = null;
     let live = null;
+    // gone where the browser closes it (its data cleared, a page long in the background) or it never opened: the next one opens anew
+    const lost = () => { live = db = null; };
     const opened = () => (db ??= new Promise((ok, fail) => {
       const r = idb.open(name, 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
-      r.onsuccess = () => { live = r.result; ok(live); };
-      r.onerror = () => fail(r.error);
+      r.onsuccess = () => {
+        const d = live = r.result;
+        d.onclose = () => { if (live === d) lost(); };
+        ok(d);
+      };
+      r.onerror = () => { lost(); fail(r.error); };
     }));
     const run = (d, mode, act, now) => new Promise((ok, fail) => {
       const tx = d.transaction('kv', mode);
@@ -478,7 +493,17 @@
       });
       if (now && tx.commit) tx.commit(); // by itself only once the page has the answers
     });
-    const start = async (...how) => run(live || await opened(), ...how);
+    const start = async (...how) => {
+      const d = live || await opened();
+      try {
+        return await run(d, ...how);
+      } catch (e) {
+        // only transaction() of a closed connection says it before anything is asked
+        if (!e || e.name !== 'InvalidStateError') throw e;
+        if (live === d) lost();
+        return run(await opened(), ...how);
+      }
+    };
     // [act] with the transaction's `{get, has, keys, put, remove}`, nothing else awaited in it; what it gives once all is in
     return {
       read: (act) => start('readonly', act),
@@ -551,8 +576,14 @@
   // a phone's and a date's field are number fields, as the app reads them
   const FIELDS = ['text', 'password', 'url', 'number', 'email'];
   const IMES = ['pinyin', 'shuangpin', 'english', 'wubi', 'wubipinyin', 'cangjie', 'ziranma', 'erbi', 'stroke'];
-  // the app's tables (scene_typing): their theme scenes are the kind and the name
-  const TABLES = ['wubi', 'wubipinyin', 'cangjie', 'ziranma', 'erbi'];
+  // the app's tables, each the engine's Input as the app sets its keyboard up: the code keys beside the letters, its 拼 key
+  const table = (own) => Object.assign({ ime: 'table', table: 'table' }, own);
+  const TABLES = {
+    wubi: table(), wubipinyin: table(), cangjie: table({ tableLookUp: true, tableExtra: 'star', roots: true }),
+    ziranma: table({ tableLookUp: true }), erbi: table({ tableLookUp: true, tableExtra: 'semicolon' }),
+  };
+  /** What {root:a}… show, by EnvJson's texts.other. */
+  const CANGJIE_ROOTS = Object.fromEntries([...'日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜'].map((r, n) => ['root:' + String.fromCharCode(97 + n), r]));
 
   /** As the app ships it (`punc.mb.zh_CN`): the test holds it to the app's file. */
   const ZH_PUNCTUATION = {
@@ -567,17 +598,18 @@
     if (s.landscape) out.landscape = true;
     if (e.dark) out.dark = true;
     if (e.shift && e.shift !== 'none') out.shift = e.shift;
-    if ((e.field && e.field !== 'text') || (e.ime && e.ime !== 'pinyin')) out.input = { field: e.field || 'text', ime: e.ime || 'pinyin' };
+    if ((e.field && e.field !== 'text') || (e.ime && e.ime !== 'pinyin')) out.input = Object.assign({ field: e.field || 'text', ime: e.ime || 'pinyin' }, TABLES[e.ime]);
     if (e.form === 'compact') out.compact = true;
     else if (e.form === 'floating') out.floating = 1;
     else if (e.form === 'left' || e.form === 'right') out.oneHanded = e.form;
     else if (e.form === 'split') out.split = true;
     else if (e.form === 'flat') out.flat = true;
     if ((e.ime || 'pinyin') !== 'english') out.texts = { punctuation: ZH_PUNCTUATION };
+    if (e.ime === 'cangjie') out.texts.other = CANGJIE_ROOTS;
     // what the field typed in makes of Return: send, search…
     if (e.returns) out.texts = Object.assign({}, out.texts, { returnIcon: e.returns });
     // as the app's keyboard: a table is @im=table and @im=<its name>
-    if (TABLES.includes(e.ime)) out.typed = ['im=table', 'im=' + e.ime].concat(FIELDS.includes(e.field) && e.field !== 'text' ? ['field=' + e.field] : []);
+    if (TABLES[e.ime]) out.typed = ['im=table', 'im=' + e.ime].concat(FIELDS.includes(e.field) && e.field !== 'text' ? ['field=' + e.field] : []);
     return out;
   }
 
@@ -914,6 +946,7 @@
     } catch (e) {
       add({ level: 'error', line: 0, message: '引擎出错：' + (e && e.message ? e.message : e) });
     }
+    for (const p of imageBudget(d, L, format.limits)) add(p);
     return { errors: all.filter((p) => p.level === 'error'), warnings: all.filter((p) => p.level !== 'error'), minApp };
   }
 
@@ -1016,7 +1049,7 @@
   };
   const SKIN_NOTES_HEAD = '从别的输入法的皮肤转换而来。以下没有转过来：';
 
-  // LayoutTexts.lacks, as the layout page's (a test holds the two alike): [what, items]
+  // as the app's LayoutTexts.lacks: [what, items], what a board does without it
   const LACKS = {
     backspace: '没有 ⌫：删不了字，打拼音时打错的字母去不掉（不在打字时可以用工具栏的文本编辑面板删）',
     enter: '没有回车：换不了行，也按不了发送、搜索',
@@ -1034,6 +1067,8 @@
     if (what === 'pad-digits') return '数字输入框里键盘直接是这块，打不出 ' + items;
     return what === 'digits' ? '没有数字键 ' + items
       : what === 'letters' ? '没有字母 ' + items + '（密码框里也用这块键盘）'
+        : what === 'zhuyin' ? '没有注音 ' + items + '：打不出来'
+        : what === 'luan17' ? '没有发 ' + items + ' 的键：这些键上的音打不出来'
         : LACKS[what] || '少了键：' + [what, items].filter(Boolean).join(' ');
   }
 
@@ -1221,8 +1256,8 @@
   }
 
   root.YoumoMaker = {
-    THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, NINE, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, TABLES, CANGJIE_ROOTS, NINE, ZH_PUNCTUATION,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, imageBudget, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
