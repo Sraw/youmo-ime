@@ -21,6 +21,7 @@ extension KeyboardViewController: GestureField {
         case .command("unicode"): unicodeInput()
         case .command("newline"): newline()
         case .command("choose_keyboard"):
+            typedIn()
             lettersForSwitch()
             panels.chooseKeyboard()
         case .command("trad_simp"): panels.act("trad_simp")
@@ -35,7 +36,9 @@ extension KeyboardViewController: GestureField {
         case .command("chaizi"): chaizi()
         case .command("toolbar"): panels.toggleToolbar()
         case .command("panel"): panels.togglePanel()
-        case .command("hide_keyboard"): hideKeyboard()
+        case .command("hide_keyboard"):
+            typedIn()
+            hideKeyboard()
         case .command("repeat_commit"): repeatCommit()
         case let .command(name) where name.hasPrefix("candidate_"): pickPlace(name)
         case .command("new_line"):

@@ -875,22 +875,17 @@ final class KeyboardViewController: UIInputViewController {
         drop()
     }
 
-    /// Another keyboard picked: the field goes on, what is typed left as it is; put in where the nine keys' engine takes over.
+    /// Another keyboard picked: what is typed ends as at leaving the field (board's `ViewRebuild::Setting`), none of it put
+    /// in, so no code of the last one's is read by the next's; the field goes on.
     private func keyboardPicked() {
         keys.letGo()
-        _ = reground(key: nil, wanted: true)
-        let left = Typing.shared.engineIm
+        drop()
         UserLayouts.shared.choose()
         Typing.shared.keyboardPicked()
-        let changes = Typing.shared.engineIm != left
-        // the engine takes over with nothing of 快速输入's keyword: as Return puts it in
-        if changes, bar.shown.quick, keys.composing { apply(Typing.shared.key("enter", touch: nil, learning: learning), key: nil) }
-        if let reply = Typing.shared.useMethod(learning: learning) {
-            apply(reply, key: nil)
-        } else if changes {
-            drop()
+        if let shown = Typing.shared.useMethod(learning: learning) {
+            apply(shown, key: nil)
+            tell(started: false)
         }
-        if changes { tell(started: false) }
         // the numbers stay, locked or not, as Android's
         keys.board = keys.beneath
         sizing?.read()

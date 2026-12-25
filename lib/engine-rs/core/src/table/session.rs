@@ -432,6 +432,8 @@ impl<'d> TableSession<'d> {
         let code = listed.unwrap_or(&full).to_vec();
         let kind = self.kind();
         let Some(l) = self.language.as_ref() else { return };
+        // what was learned before is counted first: written over, it would have the whole state copied for it
+        l.user.with(|_| ());
         if (l.blocked_under)(&Code::new(kind.clone(), self.filed(&code))).contains(typed) {
             return;
         }

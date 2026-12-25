@@ -768,7 +768,7 @@ class EngineDataPlugin : Plugin<Project> {
         }
     }
 
-    /** Each code table into `engine/table/<name>.data` and the strokes into `engine/stroke.data`. */
+    /** Each code table into `engine/table/<name>.data` and the strokes into `engine/stroke.data`, their words into `engine/table/stroke-words.data`. */
     @CacheableTask
     abstract class CompileTables : ToolDataTask() {
         @get:InputFiles
@@ -809,6 +809,9 @@ class EngineDataPlugin : Plugin<Project> {
                 )
             }
             runTool("stroke.data") { listOf("strokes", "-o", it, strokeOrders.get().asFile.path, strokeKinds.get().asFile.path) }
+            // 笔画's words ready ranked, which took seconds on a phone
+            val strokes = outputDir.get().asFile.resolve("engine/stroke.data").path
+            runTool("table/stroke-words.data") { listOf("stroke-words", "-o", it, "--pinyin", pinyin.get().asFile.path, strokes) }
         }
     }
 }

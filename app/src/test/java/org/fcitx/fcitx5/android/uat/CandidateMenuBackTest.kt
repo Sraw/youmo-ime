@@ -48,6 +48,7 @@ class CandidateMenuBackTest {
     @Test
     @Uat("PY-33")
     fun backClosesTheMenuAloneAndTheKeyboardHiddenTakesItAlong() {
+        h.start()
         h.api.learned = { LearningResult.Menu("是", WordKind.DICTIONARY, listOf(MenuItem.BLOCK), null, BlockScope.EVERYWHERE) }
         h.api.candidates = arrayOf(CandidateWord("", "是", ""))
         h.emit(HostEvent.Candidates(1, h.api.candidates.toList()))

@@ -34,17 +34,33 @@ fn compare(a: i32, b: i32, keys: &dyn Keys) -> Ordering {
     keys.length(a).cmp(&keys.length(b))
 }
 
-// the packed sort leaves equal entries by index, the plain one as they came
-fn sort(indices: &[i32], keys: &dyn Keys) -> Vec<i32> {
+/// [indices] by their syllables, one that starts another before it, equal ones by index.
+pub(super) fn sort(indices: &[i32], keys: &dyn Keys) -> Vec<i32> {
     let syllable_bits = 32 - (syllables().count() as u32).leading_zeros();
     debug_assert!(PACKED * syllable_bits + INDEX_BITS < 64);
-    let mut out = indices.to_vec();
     if indices.iter().any(|&i| i >= 1 << INDEX_BITS) {
-        out.sort_by(|&a, &b| compare(a, b, keys));
-    } else {
+        let mut out = indices.to_vec();
         out.sort_by(|&a, &b| compare(a, b, keys).then(a.cmp(&b)));
+        return out;
     }
-    out
+    let mut packed: Vec<u64> = indices
+        .iter()
+        .map(|&i| {
+            let n = keys.length(i);
+            // none is 0: the shorter first
+            let start = (0..PACKED as usize)
+                .fold(0u64, |p, at| p << syllable_bits | if at < n { keys.syllable(i, at) as u64 + 1 } else { 0 });
+            start << INDEX_BITS | i as u64
+        })
+        .collect();
+    packed.sort_unstable();
+    let index = |p: u64| (p & ((1 << INDEX_BITS) - 1)) as i32;
+    for alike in packed.chunk_by_mut(|a, b| a >> INDEX_BITS == b >> INDEX_BITS) {
+        if alike.len() > 1 {
+            alike.sort_by(|&a, &b| compare(index(a), index(b), keys));
+        }
+    }
+    packed.into_iter().map(index).collect()
 }
 
 /// Entries of [MIN] syllables or more, each by an index [Keys] reads, sorted by syllables (`LongWords`): the
@@ -230,6 +246,19 @@ mod tests {
         assert_eq!(all, (0..N).collect::<Vec<_>>());
         let whole = |i: i32| (0..keys.length(i)).map(|at| keys.syllable(i, at)).collect::<Vec<_>>();
         assert!(words.order.windows(2).all(|w| whole(w[0]) <= whole(w[1])));
+    }
+
+    #[test]
+    fn the_packed_sort_is_the_plain_one() {
+        let all = syllables().count() as i32;
+        // few syllables, so that starts are shared; the last syllable of all fills its bits
+        let keys = Made(|i| 1 + (i * 7) as usize % 9, |i, at| [0, 1, all - 1][((i >> (at % 5)) % 3) as usize]);
+        for n in [0, 1, 2, 5_000] {
+            let mut plain: Vec<i32> = (0..n).rev().collect();
+            let packed = sort(&plain, &keys);
+            plain.sort_by(|&a, &b| compare(a, b, &keys).then(a.cmp(&b)));
+            assert_eq!(packed, plain);
+        }
     }
 
     // d d d …: every initial reads every d syllable, so the walk branches at each key and the bound is reached deep in

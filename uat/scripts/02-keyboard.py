@@ -1919,6 +1919,7 @@ case("KB-493", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest.theCursorMo
 case("KB-495", needs="jvm:youmo-scene 的 a_letters_board_is_told_which_key_of_which_table_it_lacks；youmo-board 的 a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why")(lambda d: None)
 case("KB-496", needs="manual:先后装 0.8.0 和这一版，导出、恢复要手工")(lambda d: None)
 case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
+case("KB-518", platforms="ios", needs="ios,iosunit:TypingHarnessTests")(lambda d: None)
 
 
 def sideways(d, prefs):

@@ -3,9 +3,8 @@
 
 use crate::lattice::StartWords;
 use crate::learn::ImportedWords;
-use std::cmp::Ordering;
 
-/// The imported words (but those [skip] says) by syllables, packed for 100 000 (`ImportTrie`): places sorted by
+/// The imported words given by syllables, packed for 100 000 (`ImportTrie`): places sorted by
 /// syllables, nodes in arrays; rebuilt whole as words change, since they change in batches.
 pub struct ImportTrie {
     base: i32,
@@ -18,22 +17,9 @@ pub struct ImportTrie {
     word_counts: Vec<i32>,
 }
 
-fn compare(imports: &ImportedWords, a: i32, b: i32) -> Ordering {
-    let (sa, sb) = (imports.syllables(a as usize), imports.syllables(b as usize));
-    for i in 0..sa.len().min(sb.len()) {
-        let c = sa[i].cmp(&sb[i]);
-        if c != Ordering::Equal {
-            return c;
-        }
-    }
-    sa.len().cmp(&sb.len())
-}
-
 impl ImportTrie {
-    pub fn new(imports: &ImportedWords, base: i32, skip: &dyn Fn(i32) -> bool) -> Self {
-        let mut sorted: Vec<i32> = (0..imports.places() as i32).filter(|&p| imports.has(p) && !skip(p)).collect();
-        // stable, as Kotlin's sortedWith
-        sorted.sort_by(|&a, &b| compare(imports, a, b));
+    /// Of [sorted] places, by their syllables.
+    pub fn new(imports: &ImportedWords, base: i32, sorted: Vec<i32>) -> Self {
         let mut t = ImportTrie {
             base,
             sorted,

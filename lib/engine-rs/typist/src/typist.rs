@@ -756,6 +756,11 @@ impl Typist {
         }
     }
 
+    /// The engine under it, for the speed probes of youmo-eval's audit-2a.
+    pub fn engine_probed(&self) -> &Arc<RustEngine> {
+        &self.engine
+    }
+
     pub fn set_offset(&self, offset_ms: i32) {
         self.listener.offset_ms.store(offset_ms, Ordering::Relaxed);
     }

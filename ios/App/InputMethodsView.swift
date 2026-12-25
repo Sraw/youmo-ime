@@ -54,6 +54,7 @@ struct InputMethodsView: View {
         guard !next.isEmpty, let json = InputMethod.json(next + kept) else { return }
         list = next
         Shared.settings?.set(json, forKey: InputMethod.listKey)
+        BaseShelf.updateOwed()
     }
 }
 

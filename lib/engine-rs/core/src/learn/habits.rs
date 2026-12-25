@@ -144,6 +144,10 @@ pub trait Habits: Send + Sync {
     fn undo(&self, _commit: &Commit) -> bool {
         false
     }
+    /// [undo](Self::undo) of each of [commits] in turn: whether each was.
+    fn undo_all(&self, commits: &[Commit]) -> Vec<bool> {
+        commits.iter().map(|c| self.undo(c)).collect()
+    }
     /// Which writing of the record this is: on a change, commits a session kept are no longer the record's.
     fn rewrites(&self) -> i64 {
         0
@@ -647,6 +651,10 @@ impl Habits for LogHabits {
 
     fn undo(&self, commit: &Commit) -> bool {
         self.guarded(false, |log| log.undo_recent(commit.seq, Some(&LearnRecord::Commit(commit.clone()))))
+    }
+
+    fn undo_all(&self, commits: &[Commit]) -> Vec<bool> {
+        self.guarded(vec![false; commits.len()], |log| log.undo_all(commits))
     }
 
     fn failed(&self, why: &str) {

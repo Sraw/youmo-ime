@@ -142,6 +142,15 @@ tell follows the last end. Not a change of size alone (`Resized.only`: folded, u
 out of, from wherever; the service's own listener on the two style keys, against the shape and style the views
 were made for), the system's `onCreateInputView` and a language picked anew keep it.
 
+The iPhone keeps the same rules with its own calls, all in `KeyboardViewController`. The app left (the home screen, another
+app) is a field finished: what is typed is dropped, nothing of it written to disk, and the keyboard shown again starts empty;
+控制中心 or an alert over the app (`hostLeaves` without the background's note) keeps it, a password's excepted. Another keyboard
+picked in ⋯ (`keyboardPicked`) drops it as `ViewRebuild::Setting` says, the one already ticked does not; the commands 切键盘 and
+收起键盘 put the first candidate in before they run (`typedIn`, Android's `afterPendingInput`). A new command that takes the keys
+away needs that call too. Held by `TypingHarnessTests`, `OverlayHarnessTests` and LC-03, LC-68, KB-518. 数字键盘's lock is in the
+process's memory on every platform and goes with it; on the iPhone, which names no app, `StickyPad` (ffi-ios `sticky_door`) lets
+it go once the host was left, no word came of its return and a field not seen before starts.
+
 A setting only the keys read (`remakeKeyboardsPrefs`: each input method's keyboard, 九键's letters and
 symbols, the marks' places, the long presses, the letters' case) does not make the view anew: `InputView.remakeKeyboards` ends what was typed the same way, drops
 `KeyboardWindow`'s keyboards and the bar's number row (`IdleUi.remakeNumberRow`) and shows the letters as a new view does, folds the bar's toolbar, starts the

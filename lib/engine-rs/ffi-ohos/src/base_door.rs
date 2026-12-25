@@ -233,20 +233,22 @@ fn named(name: &str) -> bool {
 }
 
 /// The dictionaries on in [dir] compiled for the text pack in [packFd] as [prepareBase] takes it (the pack's fd the
-/// caller's to close once this returns), where they are not already.
+/// caller's to close once this returns), where they are not already, and indexed for the code tables and 笔画 among [ims],
+/// the input methods on.
 #[napi(catch_unwind)]
 pub fn make_base(
     dir: String,
     pack_fd: i32,
     pack_offset: i64,
     pack_length: i64,
+    ims: Vec<String>,
 ) -> Result<AsyncTask<BaseWork<BaseMade>>> {
     let pack = borrowed(pack_fd).map_err(|e| e.reason.clone());
     let dir = PathBuf::from(dir);
     Ok(task(move || {
         let pack = pack?;
         let base = base_of(&pack, pack_offset, pack_length)?;
-        let made = Dictionaries::new(&dir).make(base.as_ref())?;
+        let made = Dictionaries::new(&dir).typing(ims).make(base.as_ref())?;
         Ok(match made {
             Some(m) => BaseMade { made: true, words: m.words, in_base: m.in_base, unread: m.unread },
             None => BaseMade { made: false, words: 0, in_base: 0, unread: 0 },
@@ -262,12 +264,13 @@ pub fn base_owed(
     pack_fd: i32,
     pack_offset: i64,
     pack_length: i64,
+    ims: Vec<String>,
     unasked: bool,
 ) -> Result<AsyncTask<BaseWork<bool>>> {
     let pack = borrowed(pack_fd).map_err(|e| e.reason.clone());
     Ok(task(move || {
         let pack = pack?;
         let base = base_of(&pack, pack_offset, pack_length)?;
-        Dictionaries::new(Path::new(&dir)).owed(base.as_ref(), unasked).map_err(|e| e.to_string())
+        Dictionaries::new(Path::new(&dir)).typing(ims).owed(base.as_ref(), unasked).map_err(|e| e.to_string())
     }))
 }

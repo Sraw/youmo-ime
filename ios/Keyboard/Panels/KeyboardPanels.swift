@@ -723,7 +723,8 @@ final class KeyboardPanels {
             self?.closeKeyboardPicker()
             guard let value else { return }
             for put in page.choose(im: im, value: value) { SettingValues.put(put.key, .text(text: put.value)) }
-            self?.host.picked()
+            // the one ticked: what is typed goes on
+            if value != choices.now { self?.host.picked() }
         }
         keyboardPicker = p
         lay(p)

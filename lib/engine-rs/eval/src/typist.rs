@@ -157,6 +157,18 @@ impl World {
 
     /// A keyboard of [listed], its table's 98 version where [own] says so, with nothing learned.
     pub fn keyboard(&self, listed: &'static str, own: &'static str, as_set: &As) -> Keyboard {
+        self.keyboard_kept(listed, own, as_set, None, 20_000 * DAY)
+    }
+
+    /// [keyboard](Self::keyboard) with its record in [files], from the time [now].
+    pub fn keyboard_kept(
+        &self,
+        listed: &'static str,
+        own: &'static str,
+        as_set: &As,
+        files: Option<Arc<dyn youmo_engine::platform::UserFiles>>,
+        now: i64,
+    ) -> Keyboard {
         let data = self.data;
         let shelf = Shelf::new(data, self.index, self.blobs, self.strokes, self.shelf_words);
         let on_error = || Box::new(|e| eprintln!("{e}"));
@@ -167,9 +179,9 @@ impl World {
         if as_set.level > ModelLevel::Low {
             assets = assets.with_models(Lazy::of(self.small), Lazy::of(self.large));
         }
-        let clock = Arc::new(StepClock(AtomicI64::new(20_000 * DAY)));
+        let clock = Arc::new(StepClock(AtomicI64::new(now)));
         let mut engines =
-            Engines::new(Rc::new(assets), None, None, clock.clone(), Clock::shared(), silent(), Box::new(NoSeams));
+            Engines::new(Rc::new(assets), files, None, clock.clone(), Clock::shared(), silent(), Box::new(NoSeams));
         let group = TableSettings::default();
         engines.set_settings(EngineSettings {
             prediction: as_set.as_typed,
@@ -363,6 +375,10 @@ impl Keyboard {
     /// The day [n] days after the first.
     pub fn on_day(&self, n: usize) {
         self.clock.0.store((20_000 + n as i64) * DAY, Ordering::Relaxed);
+    }
+
+    pub fn at_time(&self, now: i64) {
+        self.clock.0.store(now, Ordering::Relaxed);
     }
 
     /// The words that are the user's, whichever way they became so.
