@@ -20,8 +20,7 @@ enum FieldInSight {
         }
         NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification, object: nil, queue: .main) { note in
             guard let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-            let now = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-                .lazy.compactMap(focused).first
+            let now = typedIn
             defer { typed = now }
             // just focused: SwiftUI's to scroll to
             guard let field = now, field === typed else { return }
@@ -30,6 +29,11 @@ enum FieldInSight {
                 if field.isFirstResponder { show(field, above: end) }
             }
         }
+    }
+
+    /// The field with the focus.
+    static var typedIn: UIView? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).lazy.compactMap(focused).first
     }
 
     private static func focused(_ v: UIView) -> UIView? {

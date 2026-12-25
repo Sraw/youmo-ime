@@ -62,6 +62,8 @@ pub enum KeyCopy {
 }
 
 impl KeyCopy {
+    pub const ALL: [Self; 3] = [Self::Luan17, Self::Stroke, Self::StrokeZero];
+
     fn mark(self) -> &'static str {
         match self {
             Self::Luan17 => "luan17",
@@ -102,6 +104,48 @@ impl KeyCopy {
     }
 }
 
+fn each(text: &str, copy: impl Fn(KeyCopy, &str) -> Option<String>) -> Option<String> {
+    KeyCopy::ALL.into_iter().fold(None, |now: Option<String>, c| copy(c, now.as_deref().unwrap_or(text)).or(now))
+}
+
+fn changed_lists(text: &str) -> Option<KeyLists> {
+    KeyLists::parse(text, true).filter(|l| !l.lists().is_empty())
+}
+
+fn changed_swipes(text: &str) -> Option<SwipeSlots> {
+    (!SwipeSlots::is_later(text)).then(|| SwipeSlots::parse(text)).filter(|s| !s.is_empty())
+}
+
+/// `key_lists` after every copy still to be done, as Android's start does them; None where none is, or no key is changed.
+pub fn lists_copied(text: &str) -> Option<String> {
+    changed_lists(text)?;
+    each(text, |c, t| c.lists(t))
+}
+
+/// `key_swipes`, as [lists_copied].
+pub fn swipes_copied(text: &str) -> Option<String> {
+    changed_swipes(text)?;
+    each(text, |c, t| c.swipes(t))
+}
+
+/// `key_lists` as a phone that copies no key's settings has it: marked as copied, or Android would copy them at its next
+/// start. None where it is marked, no key is changed, or the text is a later version's.
+pub fn lists_as_they_are(text: &str) -> Option<String> {
+    let mut out = changed_lists(text)?;
+    // two that differ in their marks alone are equal
+    let marked = KeyCopy::ALL.into_iter().all(|c| out.is_copied(c.mark()));
+    KeyCopy::ALL.into_iter().for_each(|c| out.mark_copied(c.mark()));
+    (!marked).then(|| out.serialize())
+}
+
+/// `key_swipes`, as [lists_as_they_are].
+pub fn swipes_as_they_are(text: &str) -> Option<String> {
+    let mut out = changed_swipes(text)?;
+    let marked = KeyCopy::ALL.into_iter().all(|c| out.is_copied(c.mark()));
+    KeyCopy::ALL.into_iter().for_each(|c| out.mark_copied(c.mark()));
+    (!marked).then(|| out.serialize())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -120,5 +164,26 @@ mod tests {
             None,
             "a later version's too"
         );
+    }
+
+    #[test]
+    fn only_changed_keys_are_marked_and_once() {
+        let marks = "#copied\tluan17\n#copied\tstroke\n#copied\tstroke0";
+        for (text, turns, body) in [
+            ("@2\nfull/h\tset\t*\tx", [lists_as_they_are as fn(&str) -> _, lists_copied], "@2\n"),
+            ("@1\tfirst-up\nfull/h.up\tcopy", [swipes_as_they_are, swipes_copied], "@1\tfirst-up\n"),
+        ] {
+            for turn in turns {
+                let out: String = turn(text).unwrap();
+                assert!(out.starts_with(&format!("{body}{marks}\nfull/h")), "{out}");
+                assert_eq!(turn(&out), None);
+            }
+        }
+        for text in ["", "@2", "@9\nfull/h\tset\t*\tx"] {
+            assert_eq!((lists_as_they_are(text), lists_copied(text)), (None, None), "{text}");
+        }
+        for text in ["", "@1\tfirst-up"] {
+            assert_eq!((swipes_as_they_are(text), swipes_copied(text)), (None, None), "{text}");
+        }
     }
 }
