@@ -77,7 +77,7 @@ class PacksFragment : PaddingPreferenceFragment() {
         screen.addPreference(importRow)
         if (!BuildConfig.PLAY) for (from in PackDownloads.entries) {
             screen.addPreference(Preference(ctx).apply {
-                key = "pack_download_${from.name}"
+                key = downloadKey(from)
                 setup(ctx.getString(from.label), ctx.getString(R.string.pack_download_summary)) { ctx.openUrl(from.url) }
             })
         }
@@ -190,8 +190,13 @@ class PacksFragment : PaddingPreferenceFragment() {
 
         private fun rowKey(kind: PackKind) = "pack_${kind.id}"
 
+        private fun downloadKey(from: PackDownloads) = "pack_download_${from.name}"
+
         override fun searchEntries(context: Context) = PackKind.entries.map {
             PageEntry(PackImports.name(context, it), SearchHighlight.PREF + rowKey(it))
-        } + PageEntry(context.getString(R.string.pack_import), SearchHighlight.PREF + IMPORT_KEY, summary = context.getString(R.string.pack_import_summary))
+        } + PageEntry(context.getString(R.string.pack_import), SearchHighlight.PREF + IMPORT_KEY, summary = context.getString(R.string.pack_import_summary)) +
+            if (BuildConfig.PLAY) emptyList() else PackDownloads.entries.map {
+                PageEntry(context.getString(it.label), SearchHighlight.PREF + downloadKey(it), summary = context.getString(R.string.pack_download_summary))
+            }
     }
 }
