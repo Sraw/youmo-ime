@@ -37,9 +37,9 @@ export class BaseShelf {
   private readonly context: common.Context;
   private readonly store: SettingsStore;
 
-  constructor(context: common.Context) {
+  constructor(context: common.Context, store: SettingsStore = SettingsStore.of(context, Writer.APP)) {
     this.context = context;
-    this.store = SettingsStore.of(context, Writer.APP);
+    this.store = store;
   }
 
   // the dictionaries' directory; undefined until the data directory is found
@@ -114,7 +114,8 @@ export class BaseShelf {
   updateOwed(unasked: boolean, starts: () => void = () => {}): Promise<boolean> {
     return inTurn(async () => {
       if (!await this.compileOwed(unasked)) {
-        return false;
+        // a file damaged in place, as long as it was, only shows as it is opened whole: the page's to do, as the iPhone's
+        return !unasked && (await this.make()).made;
       }
       starts();
       await this.compile();
@@ -134,11 +135,15 @@ export class BaseShelf {
     });
   }
 
-  private async compile(): Promise<BaseMade> {
+  private make(): Promise<BaseMade> {
     const dir = this.where();
+    return this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length, this.store.read().methods));
+  }
+
+  private async compile(): Promise<BaseMade> {
     BaseShelf.compiling = true;
     try {
-      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length, this.store.read().methods));
+      const made = await this.make();
       await this.store.put(BASE_MADE, Date.now());
       return made;
     } finally {
