@@ -774,8 +774,10 @@ fn voice(b: &mut Bench) -> Result<()> {
     for (rec, added) in [("0 words added", 0), ("1,000 words added", 1_000), ("5,000 words added", 5_000)] {
         let t = b.typist("rec5k", &[]);
         let e = t.engine_probed().clone();
-        for (text, spelled) in words.iter().filter(|w| youmo_engine::user::word_lists::entry(&w.0, "").is_some()).take(added) {
-            _ = (said(e.add_word(time(), text.clone(), String::new())), spelled);
+        for (text, _) in words.iter().take(added) {
+            if let Some(p) = said(e.pinyin_of(u16s(text).into())) {
+                said(e.add_word(time(), text.clone(), lossy(&p.0)));
+            }
         }
         println!("# {rec}: {} words of the user's", said(e.user_words(None)).len());
         for _ in 0..b.rounds.div_ceil(4) {
@@ -1004,10 +1006,12 @@ fn english(b: &mut Bench) -> Result<()> {
                 let shown = keys(&mut t, &w[..w.len() - 1]);
                 if let Some(i) = shown.iter().position(|c| c == w) {
                     let lines = said(t.menu(i as i32, w, false, true));
-                    let line = lines.iter().flat_map(|l| std::iter::once(l).chain(&l.then)).find(|l| l.label.contains("屏蔽"));
+                    let line = lines.iter().find(|l| l.label.contains("屏蔽"));
                     if let Some(line) = line {
-                        said(t.menu_act(line.id));
-                        done += 1;
+                        let out = said(t.menu_act(line.then.last().map_or(line.id, |sure| sure.id)));
+                        let again = keys(&mut t, &w[..w.len() - 1]);
+                        done += usize::from(!again.iter().any(|c| c == w));
+                        println!("# {w}: {}, said {:?}", line.label, out.said);
                     } else if done == 0 {
                         println!("# {w}: {:?}", lines.iter().map(|l| &l.label).collect::<Vec<_>>());
                     }
@@ -1139,6 +1143,15 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         level: o.one_of("level", &["LOW", "MEDIUM", "HIGH"])?.unwrap_or("HIGH").to_string(),
         sheet: Sheet::default(),
     };
+    // made-up words, as a dictionary `youmo-eval pinyin --merged` reads
+    if let Some(n) = operands[2].strip_prefix("words:") {
+        let files = Files::read(&b.data.to_string_lossy(), &[ModelLevel::Low])?;
+        let Ok(n) = n.parse() else { return usage(format!("audit-2a: words:<n>, not {n}")) };
+        for (text, pinyin) in World::new(&files)?.made_up(n, 7) {
+            println!("{}\t{}", lossy(&text), pinyin.replace(' ', "'"));
+        }
+        return Ok(0);
+    }
     if let Some(sets) = operands[2].strip_prefix("seed:") {
         seed(&mut b, sets)?;
         return Ok(0);
