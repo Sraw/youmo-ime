@@ -5,9 +5,9 @@ import { noFile } from './Files';
 import {
   CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
 } from './Settings';
-import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, MailPut } from './WordFiles';
+import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, importToDo, MailPut } from './WordFiles';
 import { anyUnsaved, undoKept, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
-import { BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
+import { answerOf, BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -35,7 +35,7 @@ export interface SettleHost {
   reopen: () => void;
 }
 
-// the last clear and word request done, in a file beside the learning they were done to: the keyboard's
+// the last clear, word request and backup request done, in a file beside the learning they were done to: the keyboard's
 // preferences are flushed later, and one lost or put back to an older copy would have them done again
 export class DoneNotes {
   private readonly files: DataFiles;
@@ -43,6 +43,8 @@ export class DoneNotes {
   clear: string = '';
   clearedAt: number = 0;
   words: number = 0;
+  // 学习备份's (BackupAnswer.done)
+  backups: number = 0;
   // Settings.wordsUndo: in the one write with the mark of its removal
   undo: string = '';
   // as the file has it
@@ -70,6 +72,7 @@ export class DoneNotes {
       this.clear = typeof read['clear'] === 'string' ? read['clear'] as string : '';
       this.clearedAt = typeof read['clearedAt'] === 'number' ? read['clearedAt'] as number : 0;
       this.words = typeof read['words'] === 'number' ? read['words'] as number : 0;
+      this.backups = typeof read['backups'] === 'number' ? read['backups'] as number : 0;
       this.undo = typeof read['undo'] === 'string' ? read['undo'] as string : '';
       this.undoWritten = this.undo;
     } catch (e) {
@@ -83,8 +86,9 @@ export class DoneNotes {
   save(s: Settings): void {
     const clear = s.clearDone.length > 0 ? s.clearDone : this.clear;
     const words = Math.max(s.wordsDone, this.words);
+    const backups = Math.max(answerOf(s.backupAnswer).done, this.backups);
     const undo = undoKept(s, Date.now());
-    if (!this.loaded || (clear === this.clear && words === this.words && undo === this.undoWritten)) {
+    if (!this.loaded || (clear === this.clear && words === this.words && backups === this.backups && undo === this.undoWritten)) {
       return;
     }
     // kept for this run where it is not written
@@ -92,12 +96,13 @@ export class DoneNotes {
     try {
       const clearedAt = Math.max(s.clearedAt, this.clearedAt);
       const done: Record<string, string | number> = {
-        'clear': clear, 'clearedAt': clearedAt, 'words': words, 'undo': this.undo
+        'clear': clear, 'clearedAt': clearedAt, 'words': words, 'backups': backups, 'undo': this.undo
       };
       this.files.write(DONE_FILE, JSON.stringify(done));
       this.clear = clear;
       this.clearedAt = clearedAt;
       this.words = words;
+      this.backups = backups;
       this.undoWritten = undo;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'requests done: %{public}s', (e as Error).message);
@@ -224,6 +229,12 @@ export class Settler {
       s.wordsDone = mail.notes.words;
       mail.store.put(WORDS_DONE, s.wordsDone).catch(failed('words'));
     }
+    const answer = answerOf(s.backupAnswer);
+    if (answer.done < mail.notes.backups) {
+      answer.done = mail.notes.backups;
+      s.backupAnswer = JSON.stringify(answer);
+      mail.store.put(BACKUP_ANSWER, s.backupAnswer).catch(failed('backups'));
+    }
     mail.notes.save(s);
   }
 
@@ -252,23 +263,47 @@ export class Settler {
     this.backups(s, mail);
     this.words(s, mail, put);
     if (store.dataReady) {
-      this.imports.run(this.doors, s, store.mailFiles, this.host.live, put).then((changed: boolean) => {
-        if (changed && this.host.live()) {
-          // what was typed while the mark was written went with the engine's sessions; the lists as it left them
-          this.host.dropTyped();
-          if (importResult(s)?.done.outcome === 'unsaved' && this.hasOnDiskAlone(mail)) {
-            return;
-          }
-          const now = this.host.settings();
-          now.wordsAnswered = '';
-          store.put(WORDS_ANSWERED, '').catch(failed('words'));
-          // a field begun meanwhile may not have read the marks of what was done
-          if (now.imeOk) {
-            this.words(now, mail, put);
-          }
-        }
-      }).catch(failed('word files'));
+      this.importNext(s, mail, put);
     }
+  }
+
+  // the first import waiting, then those after it, each with the engine and the lists as the one before left them
+  private importNext(s: Settings, mail: Mailbox, put: MailPut): void {
+    const store = mail.store;
+    const first = importToDo(s)?.id;
+    if (first === undefined) {
+      return;
+    }
+    this.imports.run(this.doors, s, store.mailFiles, this.host.live, put).then((changed: boolean) => {
+      if (!this.host.live()) {
+        return;
+      }
+      const now = this.host.settings();
+      if (changed) {
+        // what was typed while the mark was written went with the engine's sessions; the lists as it left them
+        this.host.dropTyped();
+        if (importResult(s)?.done.outcome === 'unsaved' && this.hasOnDiskAlone(mail)) {
+          return;
+        }
+        now.wordsAnswered = '';
+        store.put(WORDS_ANSWERED, '').catch(failed('words'));
+      }
+      // a field begun meanwhile may not have read the marks of what was done
+      if (importToDo(s)?.id !== first) {
+        now.importTried = s.importTried;
+        now.importDone = s.importDone;
+      }
+      if (!now.imeOk) {
+        return;
+      }
+      if (changed) {
+        this.words(now, mail, put);
+      }
+      // the same one still there is another call's, or for a later field; one not all on the disk waits for another engine
+      if (!this.inMemory && importToDo(now) !== undefined && importToDo(now)?.id !== first) {
+        this.importNext(now, mail, put);
+      }
+    }).catch(failed('word files'));
   }
 
   // another engine: this one has the word already, so asking for it again would not write it. The op stays marked done,
@@ -291,6 +326,7 @@ export class Settler {
       return;
     }
     s.backupAnswer = done.answer;
+    mail.notes.save(s);
     mail.store.put(BACKUP_ANSWER, done.answer).catch(failed('backups'));
     if (!done.changed) {
       return;

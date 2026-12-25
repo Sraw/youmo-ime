@@ -2527,6 +2527,27 @@ The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are file
 deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
 The pages share their rows, 全选 and 撤销 in `common/ListParts.ets`; tests: `ListUndo.test.ets`.
 
+**HarmonyOS: what a page asks of the keyboard.** The learning is in the keyboard's own sandbox, which the app cannot open, so a
+page writes a request into the app's settings file and the keyboard does it at its next field and writes back what it came to
+(`common/Settle.ets`; each side writes its own file alone). Android and iPhone do the same things on the spot, so what the
+user is told and what is kept must come out as there. At a field's start, in this order, each step waiting for the one before:
+an export, a clear, 学习备份's requests, the words' (`Words.ets`), the imports.
+
+- 学习备份 (`common/KeptBackups.ets`, `pages/KeptBackups.ets`). A request is *waiting* (its id past the keyboard's `done`), then
+  *done* (its result beside `done`), then *said* (its line shown on the page), then gone. The page takes the done ones off its
+  queue only as it opens or asks again, and keeps their lines for as long as it is open: the user has to leave it to type, so
+  a result would else be dropped before anyone saw it. A restore takes the place of the copy 退回恢复前 goes back to, so while
+  a restore or a revert waits 退回恢复前 is grey: it would undo the restore still waiting, not the one its question names, and
+  the older copy would be lost. `done` is also in `requests-done.json`, beside the learning: the keyboard's settings may be lost
+  or put back to an older copy, and a restore done again would take that copy's place, a revert undo a later restore.
+- Imports (`common/WordFiles.ets`, `pages/WordFiles.ets`). `words_import_asked` holds those asked, in order; each file waits in the
+  data directory as `import-<id>` until its own request is done. The keyboard does one after another: marked begun on the disk,
+  imported, its result written, its file removed, and only then the next. One that ended the keyboard is not begun again, and
+  those after it go on. After one the disk took only part of, the next waits for an engine opened anew. A new request keeps those
+  waiting and drops those done, and the results stay until then, a line each. 0.8.0 wrote a single request, not a list, and is read too.
+
+Tests: `KeptBackups.test.ets`, `WordFiles.test.ets`, `Settle.test.ets` (both processes on one pair of disks).
+
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.
 

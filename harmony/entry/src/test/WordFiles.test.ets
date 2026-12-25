@@ -4,7 +4,7 @@ import { clearAsk, Settings } from '../main/ets/common/Settings';
 import {
   batchDetail, EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportAgain, exportAnswer, Exported, exportFor, exportFound, exportLet, exportName, ExportQuestion, exportQuestion, exportReady, exportRemakes, exportResult, ExportResult, exportSaid, exportStatus,
   exportToDo, exportUnsaved, FileDoors, FileMail, IMPORT_ASKED, LET_GO, MAKE, REMAKE, SAVE,
-  IMPORT_DONE, IMPORT_TRIED, importConfirm, ImportCounts, importResult, Imports, importStatus, importToDo, listDescribed, MailFiles,
+  IMPORT_DONE, IMPORT_TRIED, ImportAsk, importAskedToo, importConfirm, ImportCounts, importResult, Imports, importsToDo, importStatus, importToDo, listDescribed, MailFiles,
   nextId, PickedFile, PickedList, refusedSaid, strayFiles, sweepFiles
 } from '../main/ets/common/WordFiles';
 import { noSync } from '../main/ets/common/Files';
@@ -362,6 +362,43 @@ export default function wordFilesTest() {
     it('onlyAnUnsupportedSyncIsLetPass', 0, () => {
       expect(noSync(13900020)).assertTrue();
       expect(noSync(13900005) || noSync(13900025)).assertFalse();
+    });
+
+    it('anImportAskedForWhileOthersWaitIsDoneAfterThem', 0, async () => {
+      const ask = (id: number, name: string): ImportAsk => ({ id: id, name: name, words: 2 });
+      const m = mail(0, 0);
+      m.importAsked = importAskedToo(m, ask(5, '甲.txt'));
+      m.importAsked = importAskedToo(m, ask(6, '乙.txt'));
+      expect(importStatus(m)).assertEqual('甲.txt：下次打开键盘时导入\n乙.txt：下次打开键盘时导入');
+      expect(strayFiles(['import-4', 'import-5', 'import-6'], m, []).join()).assertEqual('import-4');
+      const d = new Doors();
+      const p = new Puts();
+      const imports = new Imports();
+      await imports.run(d, m, d, YES, p.put);
+      expect(importToDo(m)?.id).assertEqual(6);
+      const said = '导入完成：导入 2 个词，添加 1 个，屏蔽 0 个，3 行没能读懂';
+      expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：下次打开键盘时导入`);
+      await imports.run(d, m, d, YES, p.put);
+      expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：${said}`);
+      expect(d.calls.join()).assertEqual('import /d/import-5 甲.txt 2,remove import-5,import /d/import-6 乙.txt 2,remove import-6');
+      // the next drops those done, and their results go with them
+      m.importAsked = importAskedToo(m, ask(7, '丙.txt'));
+      expect(importStatus(m)).assertEqual('丙.txt：下次打开键盘时导入');
+      await imports.run(d, m, d, YES, p.put);
+      expect(importResult(m)?.before?.length).assertEqual(0);
+    });
+
+    it('theOneRequestAnEarlierVersionLeftIsStillDone', 0, () => {
+      const m = mail(5, 2);
+      expect(importToDo(m)?.id).assertEqual(5);
+      m.importAsked = importAskedToo(m, { id: 6, name: '乙.txt', words: 2 });
+      expect(importsToDo(m).map((a: ImportAsk) => a.id).join()).assertEqual('5,6');
+      m.importDone = '{"id":5,"done":{"outcome":"words"}}';
+      expect(importsToDo(m).map((a: ImportAsk) => a.id).join()).assertEqual('6');
+      ['[', 'null', '[null,3,{"id":"x"}]'].forEach((broken: string) => {
+        m.importAsked = broken;
+        expect(importToDo(m)).assertUndefined();
+      });
     });
 
     it('onlyTheFilesOfNoRequestAreSwept', 0, () => {

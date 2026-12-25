@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  answerOf, askedAgain, askOf, BackupDoors, backupsAnswer, backupsStatus, DELETE, KeptList, KeptRestored, RESTORE,
-  resultsSaid, REVERT, revertQuestion
+  answerOf, askedAgain, askOf, BackupDoors, BackupOp, backupsAnswer, backupsStatus, DELETE, KeptList, KeptRestored, RESTORE,
+  resultsSaid, REVERT, revertOffered, revertQuestion
 } from '../main/ets/common/KeptBackups';
 
 class Doors implements BackupDoors {
@@ -91,6 +91,20 @@ export default function keptBackupsTest() {
       expect(askOf('{"asked":3,"ops":[null,{"id":"x"},{"id":4,"op":"delete","name":"a"}]}').ops.length).assertEqual(1);
       expect(answerOf('[').backups.length).assertEqual(0);
       expect(revertQuestion(0).startsWith('最近一次恢复以后')).assertTrue();
+    });
+
+    // the restore takes the place of the copy the question names
+    it('a_revert_is_not_offered_while_a_restore_waits', 0, () => {
+      const answer = answerOf('{"done":3,"canRevert":true,"revertTime":9}');
+      const offered = (...ops: string[]): boolean =>
+        revertOffered({ asked: 9, ops: ops.map((op: string, i: number): BackupOp => ({ id: 4 + i, op: op, name: 'a' })) }, answer);
+      expect(offered()).assertTrue();
+      expect(offered(DELETE)).assertTrue();
+      expect(offered(RESTORE)).assertFalse();
+      expect(offered(REVERT)).assertFalse();
+      // done already
+      expect(revertOffered({ asked: 9, ops: [{ id: 3, op: RESTORE, name: 'a' }] }, answer)).assertTrue();
+      expect(revertOffered(askOf(''), answerOf(''))).assertFalse();
     });
   });
 }

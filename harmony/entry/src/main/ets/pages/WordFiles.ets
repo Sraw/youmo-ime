@@ -12,7 +12,7 @@ import { OpenedFiles } from '../common/OpenedFiles';
 import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
-  exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId,
+  exportToDo, IMPORT_ASKED, ImportAsk, importAskedToo, importConfirm, importFile, importResult, importsAsked, importStatus, importToDo, LET_GO, MAKE, nextId,
   listDescribed, PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
 import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
@@ -157,7 +157,7 @@ struct WordFilesPage {
       return;
     }
     this.busy = true;
-    const last = Math.max(importAsked(this.s)?.id ?? 0, importResult(this.s)?.id ?? 0, this.s.importTried);
+    const last = Math.max(0, importResult(this.s)?.id ?? 0, this.s.importTried, ...importsAsked(this.s).map((a: ImportAsk) => a.id));
     const id = nextId(last, Date.now());
     working.push(id);
     let asked = false;
@@ -206,8 +206,12 @@ struct WordFilesPage {
         return;
       }
       const ask: ImportAsk = { id: id, name: name, words: backup ? -1 : found.words };
+      // as it is now: the keyboard may have done some while this one was read and asked about
+      if (this.usable() === undefined) {
+        return;
+      }
       asked = true;
-      await this.put(IMPORT_ASKED, JSON.stringify(ask));
+      await this.put(IMPORT_ASKED, importAskedToo(this.s, ask));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'words import: %{public}s', (e as Error).message);
       this.toast(`没能导入：${(e as Error).message}`);
