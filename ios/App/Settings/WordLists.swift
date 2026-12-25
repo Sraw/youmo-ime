@@ -1,9 +1,58 @@
 import SwiftUI
 
-/// The user's words of one kind, as Android's page of them: searched, sorted, added or blocked, changed, and deleted one
-/// by one or several, with 撤销. What is listed and what a row says are the engine's ([WordRows]).
+/// A word page's list: the user's words of one kind, or the English ones.
+enum WordSource: Equatable {
+    case words(UserWordKind)
+    case english
+
+    var title: String {
+        switch self {
+        case .words(.added): return "手动添加的词"
+        case .words(.learned): return "自动学到的词"
+        case .words(.blocked): return "屏蔽的词"
+        case .english: return "英文词库"
+        }
+    }
+
+    var removal: String {
+        switch self {
+        case .words(.blocked): return "恢复显示"
+        case .words: return "删除"
+        case .english: return "忘掉"
+        }
+    }
+
+    /// What its ＋ says; nil for no ＋.
+    var adding: String? {
+        switch self {
+        case .words(.learned): return nil
+        case .words(.blocked): return "屏蔽一个词"
+        default: return "添加词"
+        }
+    }
+
+    /// Sorted and filtered by the days its words were used.
+    var dated: Bool { self == .words(.added) || self == .words(.learned) }
+
+    fileprivate func rows(_ engine: Keyboard) throws -> WordRows {
+        switch self {
+        case .words(let kind): return try engine.wordRows(kind: kind)
+        case .english: return try engine.englishRows()
+        }
+    }
+
+    fileprivate func remove(_ words: [UserWord], _ engine: Keyboard) throws -> WordsRemoved {
+        switch self {
+        case .words(let kind): return try engine.removeWords(kind: kind, words: words)
+        case .english: return try engine.forgetEnglishWords(texts: words.map(\.text))
+        }
+    }
+}
+
+/// The user's words of one [source], as Android's page of them: searched, sorted, added or blocked, changed, and deleted
+/// one by one or several, with 撤销. What is listed and what a row says are the engine's ([WordRows]).
 struct WordListView: View {
-    let kind: UserWordKind
+    let source: WordSource
     @State private var rows: WordRows?
     /// How many times [rows] was listed.
     @State private var listed = 0
@@ -27,6 +76,7 @@ struct WordListView: View {
         let word: UserWord
         let held: [String]
         let editable: Bool
+        let neverCorrected: Bool
     }
 
     private struct Form: Identifiable {
@@ -34,15 +84,7 @@ struct WordListView: View {
         var id: String { word.map { $0.text + $0.pinyin } ?? "" }
     }
 
-    static func title(_ kind: UserWordKind) -> String {
-        switch kind {
-        case .added: return "手动添加的词"
-        case .learned: return "自动学到的词"
-        case .blocked: return "屏蔽的词"
-        }
-    }
-
-    private var removal: String { kind == .blocked ? "恢复显示" : "删除" }
+    private var removal: String { source.removal }
 
     /// What is shown of [rows], asked again as any of it changes.
     private struct Ask: Equatable {
@@ -55,9 +97,9 @@ struct WordListView: View {
             Text(said).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier(shown.isEmpty ? "wordsNote" : "wordsCount")
             ForEach(shown, id: \.self) { row($0) }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索词或拼音")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: source == .english ? "搜索单词" : "搜索词或拼音")
         .environment(\.editMode, $editing)
-        .navigationTitle(editing == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : Self.title(kind))
+        .navigationTitle(editing == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : source.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { bar }
         .confirmationDialog(acting.map { "\($0.word.text)  \($0.word.pinyin)" } ?? "",
@@ -67,6 +109,14 @@ struct WordListView: View {
                 Button(a.held.count == 1 ? "放行 \(a.held[0])" : "放行这几个字") { letThrough(a.held) }
             }
             if a.editable { Button("编辑") { form = Form(word: a.word) } }
+            if a.neverCorrected {
+                Button("恢复自动改") {
+                    run(failed: "没做成") { engine in
+                        try engine.restoreEnglishCorrection(texts: [a.word.text])
+                        return {}
+                    }
+                }
+            }
             Button(removal, role: .destructive) { remove([a.word]) }
         }
         .alert("\(removal)这 \(removing?.count ?? 0) 个词？",
@@ -87,7 +137,7 @@ struct WordListView: View {
                 said = found.said
             }
         }
-        .sheet(item: $form) { f in WordForm(kind: kind, word: f.word, rare: rare) { run() } }
+        .sheet(item: $form) { f in WordForm(source: source, word: f.word, rare: rare) { run() } }
         .offering($undo) { u in takeBack(u) }
         .telling($problem)
         .onAppear { run() }
@@ -105,7 +155,8 @@ struct WordListView: View {
                 label.accessibilityElement(children: .combine)
             } else {
                 Button {
-                    acting = Acting(word: w, held: held, editable: rows?.editable(place: place) ?? false)
+                    acting = Acting(word: w, held: held, editable: rows?.editable(place: place) ?? false,
+                                    neverCorrected: rows?.neverCorrected(place: place) ?? false)
                 } label: {
                     label.contentShape(Rectangle())
                 }
@@ -119,44 +170,30 @@ struct WordListView: View {
         }
     }
 
-    @ToolbarContentBuilder private var bar: some ToolbarContent {
-        ToolbarItemGroup(placement: .primaryAction) {
-            if editing == .active {
-                Button("全选") { picked.formUnion(shown) }.accessibilityIdentifier("selectAll")
-            } else {
-                if kind != .blocked {
-                    Menu {
-                        Toggle("最近学到的在前", isOn: $recent)
-                        Toggle("只看很久没用的", isOn: $unused)
-                    } label: {
-                        Label("排序和筛选", systemImage: "line.3.horizontal.decrease.circle")
-                    }
-                    .accessibilityIdentifier("arrangeWords")
+    private var bar: some ToolbarContent {
+        PickBar(editing: $editing, picked: $picked, all: shown, removal: removal) {
+            removing = rows?.picked(places: Array(picked))
+        } more: {
+            if source.dated {
+                Menu {
+                    Toggle("最近学到的在前", isOn: $recent)
+                    Toggle("只看很久没用的", isOn: $unused)
+                } label: {
+                    Label("排序和筛选", systemImage: "line.3.horizontal.decrease.circle")
                 }
-                if kind != .learned {
-                    Button(kind == .blocked ? "屏蔽一个词" : "添加词", systemImage: "plus") { form = Form(word: nil) }
-                        .accessibilityIdentifier("addWord")
-                }
+                .accessibilityIdentifier("arrangeWords")
             }
-            Button(editing == .active ? "完成" : "选择") {
-                picked = []
-                editing = editing == .active ? .inactive : .active
-            }
-            .accessibilityIdentifier("selectWords")
-        }
-        ToolbarItemGroup(placement: .bottomBar) {
-            if editing == .active {
-                Button(removal, role: .destructive) { removing = rows?.picked(places: Array(picked)) }
-                    .disabled(picked.isEmpty).accessibilityIdentifier("deleteSelected")
+            if let adding = source.adding {
+                Button(adding, systemImage: "plus") { form = Form(word: nil) }.accessibilityIdentifier("addWord")
             }
         }
     }
 
-    private func held(_ w: UserWord) -> [String] { kind == .blocked ? [] : (try? rare?.heldIn(text: w.text)) ?? [] }
+    private func held(_ w: UserWord) -> [String] { !source.dated ? [] : (try? rare?.heldIn(text: w.text)) ?? [] }
 
     private func remove(_ gone: [UserWord]) {
-        run(failed: "没做成") { [kind] engine in
-            let removed = try engine.removeWords(kind: kind, words: gone)
+        run(failed: "没做成") { [source] engine in
+            let removed = try source.remove(gone, engine)
             return {
                 editing = .inactive
                 picked = []
@@ -167,14 +204,8 @@ struct WordListView: View {
 
     private func takeBack(_ removal: Undo) {
         run(failed: "没撤销成", refused: { undo = removal.again($0) }) { engine in
-            let undone = try engine.undoRemoval(undo: removal.text)
-            return {
-                switch undone {
-                case .done: break
-                case .gone: problem = "已经撤销不了了"
-                case .failed: undo = removal.again("没撤销成：学到的词现在存不下")
-                }
-            }
+            let left = try removal.takeBack(engine, gone: "已经撤销不了了")
+            return { (undo, problem) = left }
         }
     }
 
@@ -186,12 +217,12 @@ struct WordListView: View {
     /// [change], what it gives run on the main thread; then the words as the store has them, and after them why some
     /// cannot be typed, which takes longer.
     private func run(failed: String = "读不了", refused: ((String) -> Void)? = nil, _ change: @escaping (Keyboard) throws -> () -> Void = { _ in {} }) {
-        LearnedWords.run({ [kind] engine -> RareChars? in
+        LearnedWords.run({ [source] engine -> RareChars? in
             // a list that then does not read takes no 撤销 with it
             DispatchQueue.main.async(execute: try change(engine))
-            let now = try engine.wordRows(kind: kind)
+            let now = try source.rows(engine)
             DispatchQueue.main.async { show(now) }
-            guard kind != .blocked else { return nil }
+            guard source.dated else { return nil }
             // the words are listed whether these read or not
             let file = (try? WordText.rareChars.read()) ?? ""
             try? engine.setAdditions(phrases: "", commonWords: "", rareChars: file)
@@ -219,6 +250,17 @@ struct WordListView: View {
     }
 }
 
+extension Undo {
+    /// The removal taken back: what is to be offered still and what to tell, [gone] where it can be back no more.
+    func takeBack(_ engine: Keyboard, gone: String) throws -> (undo: Undo?, problem: String?) {
+        switch try engine.undoRemoval(undo: text) {
+        case .done: return (nil, nil)
+        case .gone: return (nil, gone)
+        case .failed: return (again("没撤销成：学到的词现在存不下"), nil)
+        }
+    }
+}
+
 extension RareChars {
     /// 放行: [chars] let through, in the file too.
     func letThrough(_ chars: [String]) throws {
@@ -231,7 +273,7 @@ extension RareChars {
 
 /// Android's 添加词, 屏蔽一个词 and 编辑 dialog.
 private struct WordForm: View {
-    let kind: UserWordKind
+    let source: WordSource
     /// The word changed; nil: a new one.
     let word: UserWord?
     let rare: RareChars?
@@ -244,8 +286,8 @@ private struct WordForm: View {
     @State private var allowed = 0
     @Environment(\.dismiss) private var dismiss
 
-    init(kind: UserWordKind, word: UserWord?, rare: RareChars?, done: @escaping () -> Void) {
-        self.kind = kind
+    init(source: WordSource, word: UserWord?, rare: RareChars?, done: @escaping () -> Void) {
+        self.source = source
         self.word = word
         self.rare = rare
         self.done = done
@@ -253,12 +295,16 @@ private struct WordForm: View {
         _pinyin = State(initialValue: word?.pinyin ?? "")
     }
 
-    private var held: [String] { kind == .blocked ? [] : (try? rare?.heldIn(text: text)) ?? [] }
+    private var held: [String] { !source.dated ? [] : (try? rare?.heldIn(text: text)) ?? [] }
 
     var body: some View {
-        EditSheet(title: word != nil ? "编辑" : kind == .blocked ? "屏蔽一个词" : "添加词", busy: busy, problem: problem, done: save) {
+        EditSheet(title: word != nil ? "编辑" : source.adding ?? "", busy: busy, problem: problem, done: save) {
             Section {
-                TextField("词", text: $text).accessibilityIdentifier("wordText")
+                if source == .english {
+                    TextField("词", text: $text).plainTyping().accessibilityIdentifier("wordText")
+                } else {
+                    TextField("词", text: $text).accessibilityIdentifier("wordText")
+                }
                 let held = held
                 if !held.isEmpty {
                     Text(heldSaid(held: held)).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("wordHeld")
@@ -270,9 +316,11 @@ private struct WordForm: View {
                     }
                     .accessibilityIdentifier("wordAllow")
                 }
-                TextField("拼音，如 you mo（留空自动填）", text: $pinyin).plainTyping().accessibilityIdentifier("wordPinyin")
+                if source != .english {
+                    TextField("拼音，如 you mo（留空自动填）", text: $pinyin).plainTyping().accessibilityIdentifier("wordPinyin")
+                }
             } footer: {
-                Text("码表里也能打这个词，编码按组词规则自动算，不用填")
+                if source != .english { Text("码表里也能打这个词，编码按组词规则自动算，不用填") }
             }
             .id(allowed)
         }
@@ -284,6 +332,7 @@ private struct WordForm: View {
             return
         }
         busy = true
+        guard case .words(let kind) = source else { return addEnglish() }
         // filled in, not saved: a polyphone's word may read otherwise, for the user to check
         guard !pinyin.trimmingCharacters(in: .whitespaces).isEmpty else {
             LearnedWords.dictionary({ [text] in try $0.pinyinOf(text: text) }) { r in
@@ -307,6 +356,19 @@ private struct WordForm: View {
                 dismiss()
             case .success(.unknown): problem = "找不到读音，请填写拼音"
             case .success(.invalid): problem = "拼音和词对不上：每个字一个音节"
+            case .failure(let e): problem = LearnedWords.describe(e)
+            }
+        }
+    }
+
+    private func addEnglish() {
+        LearnedWords.run({ [text] in try $0.addEnglishWord(text: text) }) { r in
+            busy = false
+            switch r {
+            case .success(true):
+                done()
+                dismiss()
+            case .success(false): problem = "只能是字母，中间可以有撇号或连字符"
             case .failure(let e): problem = LearnedWords.describe(e)
             }
         }
@@ -387,9 +449,9 @@ struct LearnedItemsView: View {
         "table_keys18": "18 键", "table_keys14": "14 键", "table_nine": "九键", "table_keys_own": "自己的分组",
     ]
 
-    private func detail(_ i: LearnedItem) -> String {
+    static func detail(_ i: LearnedItem, in list: LearnedList) -> String {
         if list == .noPredict { return i.prev.isEmpty ? "整段：哪里都不再联想" : "不再跟在「\(i.prev)」后面联想" }
-        let named = Self.forms[i.form] ?? "码表"
+        let named = i.table.isEmpty ? forms[i.form] ?? "码表" : i.table
         // a table's keyboard comes with the table's name
         let table = i.form.hasPrefix("table_")
         let scheme = i.scheme.isEmpty || table ? "" : schemeName(userDir: Schemes.dir, stored: i.scheme)
@@ -406,7 +468,7 @@ struct LearnedItemsView: View {
             KeptAsideNote()
             if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
             ForEach(items, id: \.self) { i in
-                SettingLabel(title: i.text, summary: detail(i))
+                SettingLabel(title: i.text, summary: Self.detail(i, in: list))
                     .swipeActions(allowsFullSwipe: false) { Button(removal) { removing = i }.tint(.red) }
             }
         }
@@ -416,7 +478,7 @@ struct LearnedItemsView: View {
                presenting: removing) { i in
             Button("取消", role: .cancel) {}
             Button(removal) { run(failed: "没做成") { [list] in _ = try $0.removeItems(list: list, items: [i]) } }
-        } message: { Text(detail($0)) }
+        } message: { Text(Self.detail($0, in: list)) }
         .onAppear { run(failed: "读不了") { _ in } }
     }
 

@@ -30,13 +30,14 @@ struct TextPage {
 
 /// A file picked by the user, perhaps a provider's still to be downloaded.
 enum PickedFile {
-    /// [f] on [url] once it is there whole (coordinated, as iCloud and others need): not on the main thread.
-    static func with<T>(_ url: URL, _ f: (URL) throws -> T) throws -> T {
+    /// [f] on [url] once it is there whole (coordinated, as iCloud and others need; [by], for one that may be cancelled
+    /// meanwhile): not on the main thread.
+    static func with<T>(_ url: URL, by coordinator: NSFileCoordinator = NSFileCoordinator(), _ f: (URL) throws -> T) throws -> T {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         var coordination: NSError?
         var read: Result<T, Error>?
-        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordination) { at in
+        coordinator.coordinate(readingItemAt: url, options: [], error: &coordination) { at in
             read = Result { try f(at) }
         }
         guard let read else { throw coordination ?? CocoaError(.fileReadUnknown) }
@@ -59,6 +60,74 @@ enum PickedFile {
         DispatchQueue.global(qos: .userInitiated).async {
             let r = Result { try work() }
             DispatchQueue.main.async { done(r) }
+        }
+    }
+}
+
+/// An import under way: its 取消 ends the wait for its file too.
+final class ImportRun {
+    let work = ImportWork()
+    let file = NSFileCoordinator()
+    /// Words told to go in go in, the page left or not.
+    var outlivesPage = false
+    var cancelled: Bool { work.cancelled() }
+
+    func cancel() {
+        if work.cancel() { file.cancel() }
+    }
+}
+
+struct ImportProgress: View {
+    let run: ImportRun
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.2)) { _ in
+            let now = run.work.shown()
+            HStack {
+                VStack(alignment: .leading) {
+                    Text(now.said).accessibilityIdentifier("importSaid")
+                    if let percent = now.percent {
+                        ProgressView(value: Double(percent), total: 100)
+                    }
+                }
+                Spacer()
+                if now.percent == nil { ProgressView() }
+                if now.cancellable {
+                    Button("取消") { run.cancel() }.buttonStyle(.borderless).accessibilityIdentifier("importCancel")
+                }
+            }
+        }
+    }
+}
+
+/// The top and foot of a list its user picks from: 选择, then 全选, the removal of those picked and 完成; [more] before 选择.
+struct PickBar<Place: Hashable, More: View>: ToolbarContent {
+    @Binding var editing: EditMode
+    @Binding var picked: Set<Place>
+    let all: [Place]
+    let removal: String
+    let remove: () -> Void
+    @ViewBuilder let more: () -> More
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            if editing == .active {
+                Button("全选") { picked.formUnion(all) }.accessibilityIdentifier("selectAll")
+            } else {
+                more()
+            }
+            Button(editing == .active ? "完成" : "选择") {
+                picked = []
+                editing = editing == .active ? .inactive : .active
+            }
+            .disabled(editing != .active && all.isEmpty)
+            .accessibilityIdentifier("selectWords")
+        }
+        ToolbarItemGroup(placement: .bottomBar) {
+            if editing == .active {
+                Button(removal, role: .destructive, action: remove)
+                    .disabled(picked.isEmpty).accessibilityIdentifier("deleteSelected")
+            }
         }
     }
 }

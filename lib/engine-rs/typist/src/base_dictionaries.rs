@@ -3,8 +3,9 @@
 //! off, deleted, and the ones on compiled into one mapped `merged.ymd` the engine reads beside the base
 //! ([Dictionaries::make], the app's, off the main thread; [Dictionaries::seen] and [Typist::set_additions_merged], the
 //! keyboard's). Android's `PinyinDictManager` (its base half), `ImportedDictionaries`, `SourceNames` and
-//! `MergedDictionary`, without their threads and progress: the platform runs [Dictionaries::make] where it likes.
+//! `MergedDictionary`, without their threads: the platform runs [Dictionaries::make] where it likes.
 
+use crate::import_work::{ImportWork, Step};
 use crate::typist::{Typist, describe};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
@@ -19,9 +20,11 @@ use youmo_engine::pinyin::syllables;
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::store::crc32;
 pub use youmo_engine::user::dictionary_compiler::Made;
-use youmo_engine::user::dictionary_compiler::{self, Compiler, MAX_WORDS};
+use youmo_engine::user::dictionary_compiler::{self, CANCELLED, CompileError, Compiler, MAX_WORDS};
 use youmo_engine::user::dictionary_file::{self, DictionaryFile, KIND_USER_DICTIONARY, META};
-use youmo_engine::user::dictionary_format::{self, Analysis, Detected, MAX_KEPT_LINE, MAX_KEPT_TEXT, Options, Reason};
+use youmo_engine::user::dictionary_format::{
+    self, AnalyseError, Analysis, Cancelled, Detected, GuessFailure, MAX_KEPT_LINE, MAX_KEPT_TEXT, Options, Reason,
+};
 use youmo_engine::user::import_files::scel;
 use youmo_engine::user::imports::libime_files;
 use youmo_engine::user::word_list_files;
@@ -49,6 +52,8 @@ const FAILED: &str = ".merged.failed";
 const ONCE: &str = "\tonce";
 // the compiled file's stamp, then the names of its sources found damaged, one a line
 const UNREAD: &str = ".merged.damaged";
+// how much text is read between two looks at 取消
+const TOLD: u64 = 256 << 10;
 const FINGERPRINT_BYTES: usize = 64 << 10;
 const MAX_NAME: usize = 200;
 // DataFile's layout and caps: a header, then a 24-byte entry per section
@@ -101,6 +106,10 @@ pub enum Refusal {
     Taken,
     /// `exception_dict_no_words`.
     NoWords,
+    /// Kept, it did not compile in, and is gone again.
+    Unmade(String),
+    /// By its 取消: nothing of it stays.
+    Cancelled,
     Io(io::Error),
 }
 
@@ -342,6 +351,18 @@ pub fn prepare(
     base: Option<&Base>,
     guess: Option<&mut Guess>,
 ) -> Result<Detected, Refusal> {
+    prepare_told(input, file_name, out, base, guess, &ImportWork::default())
+}
+
+/// [prepare] for a page that shows [work] and may cancel it.
+pub fn prepare_told(
+    input: &mut dyn Read,
+    file_name: &str,
+    out: &Path,
+    base: Option<&Base>,
+    guess: Option<&mut Guess>,
+    work: &ImportWork,
+) -> Result<Detected, Refusal> {
     let lower = file_name.to_lowercase();
     let max = if lower.ends_with(".scel") {
         MAX_SCEL
@@ -354,6 +375,9 @@ pub fn prepare(
     input.take(max + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > max {
         return Err(Refusal::Format(Reason::TooLarge));
+    }
+    if (lower.ends_with(".scel") || lower.ends_with(".dict")) && !work.began(Step::Converting) {
+        return Err(Refusal::Cancelled);
     }
     let text = if lower.ends_with(".scel") {
         let mut text = String::new();
@@ -384,7 +408,16 @@ pub fn prepare(
         move |t: &str, path: &[i32]| has(&t.encode_utf16().collect::<Vec<_>>(), path)
     });
     let mut guessing = guess.map(|g| {
-        move |texts: &[String]| Ok(texts.iter().map(|t| (t.clone(), g(t))).collect::<std::collections::HashMap<_, _>>())
+        move |texts: &[String]| {
+            let mut read = std::collections::HashMap::new();
+            for t in texts {
+                if work.cancelled() {
+                    return Err(GuessFailure::Cancelled);
+                }
+                read.insert(t.clone(), g(t));
+            }
+            Ok(read)
+        }
     });
     let mut w = BufWriter::new(File::create(out)?);
     let mut failed: Option<io::Error> = None;
@@ -395,12 +428,13 @@ pub fn prepare(
             failed = Some(e);
         }
     };
+    let mut progress = |share| if work.went(Step::Analysing, share) { Ok(()) } else { Err(Cancelled) };
     let options = Options {
         size: text.len() as u64,
         write: Some(&mut write),
         knows: knows.as_mut().map(|k| k as &mut dictionary_format::Knows),
         guess: guessing.as_mut().map(|g| g as &mut dictionary_format::Guess),
-        progress: None,
+        progress: Some(&mut progress),
     };
     let analysed = dictionary_format::analyse(&mut || Ok(Box::new(&text[..])), options);
     drop(write);
@@ -414,6 +448,7 @@ pub fn prepare(
             None => Ok(d),
         },
         Ok(Analysis::Refused(r)) => Err(Refusal::Format(r)),
+        Err(AnalyseError::Cancelled) => Err(Refusal::Cancelled),
         Err(_) => Err(Refusal::Format(Reason::Unreadable)),
     }
 }
@@ -604,6 +639,35 @@ impl Dictionaries {
         }
     }
 
+    /// [import](Self::import) and its compile as one import, [work] told: cancelled or not compiled in, the dictionary
+    /// goes again and the base is as it was.
+    pub fn import_made(
+        &self,
+        lines: &Path,
+        name: &str,
+        words: i32,
+        base: Option<&Base>,
+        work: &ImportWork,
+    ) -> Result<(), Refusal> {
+        if !work.began(Step::Saving) {
+            return Err(Refusal::Cancelled);
+        }
+        self.import(lines, name, words)?;
+        let made = self.make_told(base, work);
+        if made.is_ok() && work.settle() {
+            return Ok(());
+        }
+        self.delete(name)?;
+        // the mark is of a list with the one just gone in it
+        if self.make(base).is_ok() {
+            let _ = fs::remove_file(self.path(FAILED));
+        }
+        Err(match made {
+            Err(e) if !work.cancelled() => Refusal::Unmade(e),
+            _ => Refusal::Cancelled,
+        })
+    }
+
     /// [name] turned [on] or off; false where it is not there. One past what the compiler takes is refused and left
     /// off: its compile would fail at every start.
     pub fn turn(&self, name: &str, on: bool) -> Result<bool, Refusal> {
@@ -723,6 +787,10 @@ impl Dictionaries {
     /// file then deleted). A damaged gzip's words up to the damage are kept. Slow for a large one: off the main thread,
     /// the keyboard's engine told after ([Typist::set_additions_merged]).
     pub fn make(&self, base: Option<&Base>) -> Result<Option<Made>, String> {
+        self.make_told(base, &ImportWork::default())
+    }
+
+    fn make_told(&self, base: Option<&Base>, work: &ImportWork) -> Result<Option<Made>, String> {
         let at = |e: io::Error| format!("{}: {e}", self.dir.display());
         self.settle().map_err(at)?;
         self.sweep();
@@ -743,7 +811,7 @@ impl Dictionaries {
             let _ = fs::remove_file(self.path(FAILED));
             return Ok(None);
         }
-        self.marking(base, || self.compile(&sources, &stamp, base)).map(Some)
+        self.marking(base, || self.compile(&sources, &stamp, base, work)).map(Some)
     }
 
     // a killed compile's files, as large as the words, which one not done again would leave
@@ -752,7 +820,7 @@ impl Dictionaries {
         let _ = fs::remove_file(self.path(&format!("{FILE}{TMP}")));
     }
 
-    fn compile(&self, sources: &[String], stamp: &str, base: Option<&Base>) -> Result<Made, String> {
+    fn compile(&self, sources: &[String], stamp: &str, base: Option<&Base>, work: &ImportWork) -> Result<Made, String> {
         let names: Vec<&str> = sources.iter().map(|f| name_of(f)).collect();
         let data = base.and_then(Base::data);
         let none = |_: &[u16], _: &[i32]| false;
@@ -765,15 +833,43 @@ impl Dictionaries {
         let failed = |e| format!("{FILE}: {e}");
         let mut compiler = Compiler::beside(&names, &self.path(FILE));
         let mut damaged = Vec::new();
+        let all: u64 = sources.iter().map(|f| self.unpacked(f)).sum::<u64>().max(1);
+        let (mut read, mut told) = (0u64, 0u64);
         for (i, f) in sources.iter().enumerate() {
             let source = map_file(&self.path(f)).map_err(|e| format!("{}: {e}", self.dir.display()))?;
-            if text_lines(&source, &mut |l| compiler.line(i, l)).map_err(failed)? {
+            let line = &mut |l: &str| {
+                read += l.len() as u64 + 1;
+                if read >= told {
+                    told = read + TOLD;
+                    if !work.went(Step::Compiling, read as f32 / all as f32) {
+                        return Err(CompileError(CANCELLED.into()));
+                    }
+                }
+                compiler.line(i, l)
+            };
+            if text_lines(&source, line).map_err(failed)? {
                 damaged.push(names[i].to_string());
             }
         }
-        let made = compiler.finish(stamp, fingerprint, in_base, &mut |_| true).map_err(failed)?;
+        let mut went = |share: f32| match share {
+            s if s < 1.0 => work.went(Step::Merging, s),
+            s => work.went(Step::Writing, s - 1.0),
+        };
+        let made = compiler.finish(stamp, fingerprint, in_base, &mut went).map_err(failed)?;
         self.note_damaged(stamp, &damaged);
         Ok(made)
+    }
+
+    // the text's length as [file], a gzip, ends with it: for a share alone, as one cut short ends with anything
+    fn unpacked(&self, file: &str) -> u64 {
+        let end = || {
+            let mut f = File::open(self.path(file)).ok()?;
+            f.seek(SeekFrom::End(-4)).ok()?;
+            let mut size = [0; 4];
+            f.read_exact(&mut size).ok()?;
+            Some(u64::from(u32::from_le_bytes(size)))
+        };
+        end().unwrap_or(0)
     }
 }
 

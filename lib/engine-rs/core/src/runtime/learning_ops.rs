@@ -362,6 +362,12 @@ impl<'d> Engines<'d> {
     /// learned since kept. The lists first, as the record's rewrite is what a later try looks for; not done, neither
     /// has them. Unpinned last, as a pin put on since cannot be put back with the lists.
     pub fn put_back(&mut self, r: &Removal) -> TakenBack {
+        if !r.imports.is_empty() {
+            let done = self.import_again(&r.imports);
+            self.drop_sessions();
+            self.forgotten();
+            return done;
+        }
         let always = self.parts.lexicon.borrow().voice_always();
         let back = self.relist(r);
         let listed = self.parts.lexicon.borrow_mut().save_lists();
@@ -445,7 +451,7 @@ impl<'d> Engines<'d> {
                 .map(|w| w.text.clone())
                 .collect();
             let blocked = super::queries::entries_of(words, Blocked);
-            Removal { records: Vec::new(), rows, added, always, blocked, english }
+            Removal { records: Vec::new(), imports: Vec::new(), rows, added, always, blocked, english }
         };
         self.removed(removal, |e| e.remove_words(words))
     }

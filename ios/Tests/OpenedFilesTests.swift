@@ -203,11 +203,15 @@ final class OpenedFilesTests: XCTestCase {
         try await pause(2)
         try tap("并入用户词库")
         try await until("going in") { presented == ["sheet"] }
-        try await pause(1)
-        var listed: Result<[WordBatch], Error>?
-        LearnedWords.run({ try $0.importBatches() }) { listed = $0 }
-        try await until("listed") { listed != nil }
-        let batches = try XCTUnwrap(listed).get()
+        // its file is read before it waits its turn at the store
+        var batches: [WordBatch] = []
+        for _ in 0..<20 where !batches.contains(where: { $0.file == "乙.txt" }) {
+            try await pause(0.5)
+            var listed: Result<[WordBatch], Error>?
+            LearnedWords.run({ try $0.importBatches() }) { listed = $0 }
+            try await until("listed") { listed != nil }
+            batches = try XCTUnwrap(listed).get()
+        }
         XCTAssertEqual(presented, ["sheet"], "nothing said to be wrong")
         XCTAssertEqual(Set(batches.map(\.file)).intersection(["甲.txt", "乙.txt"]), ["甲.txt", "乙.txt"])
         for b in batches { LearnedWords.run({ try $0.dropImport(batch: b) }) { _ in } }

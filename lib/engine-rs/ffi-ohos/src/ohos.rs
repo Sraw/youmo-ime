@@ -1831,6 +1831,7 @@ fn picked(found: std::result::Result<Prepared, Refusal>) -> PickedFile {
         }
         Err(Refusal::Backup) => p.reason = "BACKUP".into(),
         Err(Refusal::Words) => p.reason = "WORDS".into(),
+        Err(Refusal::Cancelled) => p.reason = "CANCELLED".into(),
         Err(Refusal::Format(r)) => p.reason = r.name().into(),
         Err(Refusal::Io(e)) => {
             p.reason = "IO".into();

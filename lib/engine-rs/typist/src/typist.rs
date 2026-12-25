@@ -1735,6 +1735,13 @@ impl ItemRow {
         }
     }
 
+    /// The input method whose table it is under, by name; none for one under no table.
+    pub fn table_name(&self) -> Option<&str> {
+        let table = lossy(&kinds::table_of(&u16s(&self.kind)));
+        let named = || crate::menu::TABLES.iter().find(|t| t.0 == table).map(|t| t.1);
+        (self.form == "table").then(named).flatten()
+    }
+
     fn same(&self, i: &RsListedItem) -> bool {
         let r = ItemRow::of(i);
         (&self.text, &self.reading, &self.prev, &self.kind, &self.keys)

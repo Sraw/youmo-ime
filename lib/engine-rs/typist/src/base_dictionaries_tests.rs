@@ -394,3 +394,58 @@ fn a_text_that_was_not_converted_is_listed_so_once_it_failed() {
     d.make(Some(&base())).unwrap();
     assert_eq!(d.list().unwrap()[0].missing, Missing::None);
 }
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut all: Vec<String> =
+        fs::read_dir(dir).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
+    all.sort();
+    all
+}
+
+#[test]
+fn an_import_cancelled_at_any_step_or_not_compiled_in_leaves_nothing_behind() {
+    let at = scratch("base-cancelled");
+    let d = Dictionaries::new(&at.join("dicts"));
+    imported(&d, &at, "先", "氪喵\tke miao\t5\n").unwrap();
+    d.make(Some(&base())).unwrap();
+    let before = names(&d.dir);
+    let compiled = fs::read(d.path(FILE)).unwrap();
+    let lines = at.join("后.lines");
+    let text = "灯港\tdeng gang\t5\n";
+    for step in [Step::Analysing, Step::Converting] {
+        let work = ImportWork::cancelled_at(step);
+        let name = if step == Step::Converting { "后.scel" } else { "后.txt" };
+        let read = prepare_told(&mut text.as_bytes(), name, &lines, Some(&base()), None, &work);
+        assert!(matches!(read, Err(Refusal::Cancelled)), "{step:?}: {read:?}");
+    }
+    let words = prepare(&mut text.as_bytes(), "后.txt", &lines, Some(&base()), None).unwrap().words;
+    let import = |work: &ImportWork| d.import_made(&lines, "后", words, Some(&base()), work);
+    for step in [Step::Saving, Step::Compiling, Step::Merging, Step::Writing] {
+        let done = import(&ImportWork::cancelled_at(step));
+        assert!(matches!(done, Err(Refusal::Cancelled)), "{step:?}: {done:?}");
+        assert_eq!(names(&d.dir), before, "{step:?}");
+        assert_eq!(fs::read(d.path(FILE)).unwrap(), compiled, "{step:?}");
+    }
+    // the compile has nowhere to write
+    let block = d.path(&format!("{FILE}{TMP}"));
+    fs::create_dir_all(block.join("x")).unwrap();
+    let done = import(&ImportWork::default());
+    assert!(matches!(done, Err(Refusal::Unmade(_))), "{done:?}");
+    fs::remove_dir_all(&block).unwrap();
+    assert_eq!(names(&d.dir), before);
+    let work = ImportWork::default();
+    import(&work).unwrap();
+    assert!(!work.cancellable());
+    assert_eq!(d.list().unwrap().len(), 2);
+}
+
+#[test]
+fn the_only_dictionary_cancelled_leaves_an_empty_base() {
+    let at = scratch("base-cancelled-alone");
+    let d = Dictionaries::new(&at.join("dicts"));
+    let lines = at.join("a.lines");
+    let words = prepare(&mut "灯港\tdeng gang\t5\n".as_bytes(), "a.txt", &lines, None, None).unwrap().words;
+    let done = d.import_made(&lines, "a", words, None, &ImportWork::cancelled_at(Step::Writing));
+    assert!(matches!(done, Err(Refusal::Cancelled)), "{done:?}");
+    assert_eq!(names(&d.dir), Vec::<String>::new());
+}

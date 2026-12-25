@@ -1601,3 +1601,6 @@ def wd132(d):
     check(not gone and deleted == "已删掉 2 个" and back == before, f"删后 {gone}「{deleted}」，撤销后 {back}")
     check(sorted(after) == sorted(before), f"键盘删掉后撤销，列着 {after}")
     return f"多选忘掉「{deleted}」，两次撤销后都是 {after}"
+
+
+case("WD-135", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPhrasesPickedDeletedAndTakenBack")(lambda d: None)

@@ -36,6 +36,33 @@ final class WordPagesTests: XCTestCase {
         }
     }
 
+    // @Uat("WD-14i")
+    func testAnImportCancelledLeavesNothing() throws {
+        let picked = dir.appendingPathComponent("专业.txt"), lines = dir.appendingPathComponent("lines")
+        let bases = dir.appendingPathComponent("bases")
+        try "你好\tni hao\n世界\tshi jie\n".write(to: picked, atomically: true, encoding: .utf8)
+        let words = basePrepare(path: picked.path, name: "专业.txt", out: lines.path, pack: nil, work: ImportWork()).words
+        let run = ImportRun()
+        run.cancel()
+        XCTAssertTrue(run.cancelled)
+        XCTAssertEqual(run.work.shown().said, "正在取消…")
+        XCTAssertFalse(run.work.shown().cancellable)
+        XCTAssertNil(try prepareWords(path: picked.path, name: "专业.txt", out: lines.path, work: run.work))
+        XCTAssertEqual(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, work: run.work)?.refused, "CANCELLED")
+        XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: bases.path)) ?? [], [])
+        XCTAssertNil(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, work: ImportWork()))
+    }
+
+    func testAPinnedWordSaysWhichTableItIsUnder() {
+        func said(_ form: String, _ table: String) -> String {
+            LearnedItemsView.detail(LearnedItem(text: "你", reading: "", prev: "", kind: "", keys: "", shown: "wq", form: form,
+                                                scheme: "", table: table, old: false), in: .pins)
+        }
+        XCTAssertEqual(said("table", "五笔"), "在 wq 下第一 · 五笔")
+        XCTAssertEqual(said("table", ""), "在 wq 下第一 · 码表")
+        XCTAssertEqual(said("full", ""), "在 wq 下第一 · 全拼")
+    }
+
     /// The keyboard reads a file again only when its stamp changed: unchanged, the same; any write, another, even one
     /// of the same size within the same second.
     func testAFileIsReadAgainOnlyOnceWritten() throws {

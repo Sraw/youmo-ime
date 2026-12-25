@@ -237,9 +237,10 @@ final class TypingUITests: XCTestCase {
     /// The page scrolled till [e] is there and on screen: a List makes rows below the screen only once scrolled to.
     func reveal(_ e: XCUIElement, up: Bool = false) {
         // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
-        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable) {
-            // one scrolled past is there above the screen
-            let up = e.exists ? e.frame.midY < app.frame.height * 0.15 : up
+        // one scrolled past is there above the screen, or under the page's bar, which takes its tap
+        let above = { e.frame.midY < self.app.frame.height * 0.12 }
+        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && !above()) {
+            let up = e.exists ? above() : up
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.6 : 0.2)))
         }

@@ -31,6 +31,9 @@ struct WordFilesView: View {
     @State private var note: String? = "读取中…"
     @State private var status = "支持 .txt、.dict 和搜狗 .scel 文件，和本输入法导出的 .fxlb"
     @State private var busy = false
+    /// The import under way, shown with its 取消.
+    @State private var importing: ImportRun?
+    @State private var undo: Undo?
     @State private var picking = false
     @State private var asked: Asked?
     @State private var targets: Targets?
@@ -45,6 +48,7 @@ struct WordFilesView: View {
             if opened != nil, queue.waiting {
                 Text("还有文件等着导入，关闭这页后继续").foregroundStyle(.secondary).accessibilityIdentifier("wordsWaiting")
             }
+            if let importing { Section { ImportProgress(run: importing) } }
             Section {
                 Button { picking = true } label: { SettingLabel(title: busy ? "请稍等…" : "导入词库", summary: status) }
                     .accessibilityIdentifier("importWords")
@@ -105,9 +109,11 @@ struct WordFilesView: View {
                       contentType: .data, defaultFilename: DataFile.name("words", "fxlb")) { r in
             if case .failure(let e) = r { problem = "没能导出：\(e.localizedDescription)" }
         }
+        .offering($undo) { u in takeBack(u) }
         .telling($problem)
         // closed over a question, by another file opened: its copy of the words
         .onDisappear {
+            if let importing, !importing.outlivesPage { importing.cancel() }
             for at in [targets?.at, asked?.at].compactMap({ $0 }) { try? FileManager.default.removeItem(at: at) }
             dropOpened()
         }
@@ -156,6 +162,7 @@ struct WordFilesView: View {
         case .undropped: return "已恢复；备份里导入的词太多，键盘的内存放不下，现在又存不下改动，没能撤掉：腾出空间后到「导入的词」里撤掉几批"
         case .full: return "没导入：用户词库里导入的词一共最多 10 万个，放不下这些词；请到「基础词库」里并入，或先撤掉以前导入的"
         case .gone: return "没导入：文件不见了，再导入一次"
+        case .cancelled: return ""
         }
     }
 
@@ -183,8 +190,12 @@ struct WordFilesView: View {
             }
             let out = OpenedFiles.readThrough()
             let pack = Shared.pack?.path
-            PickedFile.run({ try PickedFile.with(url) { basePrepare(path: $0.path, name: name, out: out.path, pack: pack) } }) { r in
+            let run = ImportRun()
+            importing = run
+            PickedFile.run({ try PickedFile.with(url, by: run.file) { basePrepare(path: $0.path, name: name, out: out.path, pack: pack, work: run.work) } }) { r in
+                importing = nil
                 switch r {
+                case _ where run.cancelled: cancelled(out)
                 case .success(let p) where p.refused == nil:
                     busy = false
                     targets = Targets(url: url, name: kept, at: out, picked: p)
@@ -202,12 +213,17 @@ struct WordFilesView: View {
         busy = true
         let out = OpenedFiles.readThrough()
         let name = url.lastPathComponent
-        PickedFile.run({ try PickedFile.with(url) { try prepareWords(path: $0.path, name: name, out: out.path) } }) { r in
+        let work = ImportRun()
+        importing = work
+        PickedFile.run({ try PickedFile.with(url, by: work.file) { try prepareWords(path: $0.path, name: name, out: out.path, work: work.work) } }) { r in
+            importing = nil
             busy = false
             switch r {
+            case _ where work.cancelled: cancelled(out)
+            case .success(nil): break
             // the target picked already: no second question, but a backup's restore is asked about
-            case .success(let f) where !asking && f.words != nil: run(Asked(name: name, at: out, file: f))
-            case .success(let f): asked = Asked(name: name, at: out, file: f)
+            case .success(let f?) where !asking && f.words != nil: run(Asked(name: name, at: out, file: f))
+            case .success(let f?): asked = Asked(name: name, at: out, file: f)
             case .failure(let e):
                 dropOpened()
                 problem = LearnedWords.describe(e)
@@ -215,21 +231,32 @@ struct WordFilesView: View {
         }
     }
 
+    /// Nothing of the file at [out], read through, stays.
+    private func cancelled(_ out: URL) {
+        busy = false
+        try? FileManager.default.removeItem(at: out)
+        dropOpened()
+    }
+
     /// 并入基础词库 from here, as the 基础词库 page does it.
     private func intoBase(_ t: Targets) {
         guard let dir = BaseDictionariesView.dir else { return problem = "App Group 不可用" }
         busy = true
         OpenedModel.shared.importing += 1
+        let run = ImportRun()
+        importing = run
         BaseShelf.change(in: dir, { dir in
             defer { try? FileManager.default.removeItem(at: t.at) }
-            if let refused = baseImport(dir: dir, lines: t.at.path, name: t.name, words: t.picked.words) {
+            if let refused = baseImport(dir: dir, lines: t.at.path, name: t.name, words: t.picked.words, pack: Shared.pack?.path, work: run.work) {
                 return BaseDictionariesView.refusal(refused, name: t.name)
             }
             return nil
         }) { told, _ in
             dropOpened()
             busy = false
+            importing = nil
             OpenedModel.shared.importing -= 1
+            if run.cancelled { return }
             if let told { problem = told } else { status = "已并入基础词库：\(t.name)，\(t.picked.words) 个词" }
         }
     }
@@ -241,12 +268,17 @@ struct WordFilesView: View {
     private func run(_ a: Asked) {
         busy = true
         OpenedModel.shared.importing += 1
-        LearnedWords.run({ try $0.importWords(path: a.at.path, name: a.name, words: a.file.words) }) { r in
+        let run = ImportRun()
+        run.outlivesPage = true
+        importing = run
+        LearnedWords.run({ try $0.importWords(path: a.at.path, name: a.name, words: a.file.words, work: run.work) }) { r in
+            importing = nil
             try? FileManager.default.removeItem(at: a.at)
             dropOpened()
             busy = false
             OpenedModel.shared.importing -= 1
             switch r {
+            case _ where run.cancelled: break
             case .success(let done): status = Self.said(done)
             case .failure(let e): status = "没导入完，可以再导入一次：\(LearnedWords.describe(e))"
             }
@@ -274,7 +306,22 @@ struct WordFilesView: View {
         busy = true
         LearnedWords.run({ try $0.dropImport(batch: b) }) { r in
             busy = false
-            if case .failure(let e) = r { problem = "没做成：\(LearnedWords.describe(e))" }
+            switch r {
+            case .success(let gone): undo = gone.undo.map { Undo(said: "撤掉了 \(gone.count) 个导入的词", text: $0) }
+            case .failure(let e): problem = "没做成：\(LearnedWords.describe(e))"
+            }
+            load()
+        }
+    }
+
+    private func takeBack(_ batch: Undo) {
+        busy = true
+        LearnedWords.run({ try batch.takeBack($0, gone: "没能撤销，这批词没有恢复") }) { r in
+            busy = false
+            switch r {
+            case .success(let left): (undo, problem) = left
+            case .failure(let e): undo = batch.again("没撤销成：\(LearnedWords.describe(e))")
+            }
             load()
         }
     }

@@ -1140,6 +1140,11 @@ impl RustEngine {
         self.call(Some(&time), |e, _| e.purge_import(batch))
     }
 
+    /// The core's `dropped_import`: the text [put_back](Self::put_back) takes to undo it.
+    pub fn dropped_import(&self, batch: i32) -> Result<Option<String>, EngineError> {
+        self.call(None, |e, _| e.dropped_import(batch).map(|r| r.text()))
+    }
+
     /// [rare_grid](Self::rare_grid) as the core has it, for Rust over this crate (the typist).
     pub fn rare_cells(&self) -> Result<Option<youmo_engine::user::RareGrid>, EngineError> {
         self.call(None, |e, _| e.rare_grid())

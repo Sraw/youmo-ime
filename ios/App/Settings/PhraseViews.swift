@@ -38,12 +38,15 @@ struct PhrasesView: View {
     @State private var busy = false
     @State private var undo: Undo?
     @State private var editing: Editing?
+    @State private var picking = EditMode.inactive
+    /// By place in [list].
+    @State private var picked: Set<Int> = []
     @State private var problem: String?
     @State private var importing = false
     @State private var exported: DataFile?
 
     var body: some View {
-        List {
+        List(selection: $picked) {
             Section {
                 ForEach(Array(list.enumerated()), id: \.offset) { at, p in
                     // beside the switch, not its label: VoiceOver reads a Toggle with its label as the switch alone
@@ -53,6 +56,8 @@ struct PhrasesView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        // a tap picks the row then
+                        .allowsHitTesting(picking != .active)
                         .accessibilityHint("编辑")
                         .accessibilityIdentifier("phrase-\(p.key)")
                         Toggle("启用「\(p.value)」", isOn: Binding(get: { p.order > 0 }, set: { on in
@@ -61,6 +66,7 @@ struct PhrasesView: View {
                             problem = save(next)
                         }))
                         .labelsHidden()
+                        .disabled(picking == .active)
                         .accessibilityIdentifier("phraseOn-\(p.key)")
                     }
                     .swipeActions {
@@ -74,10 +80,15 @@ struct PhrasesView: View {
                     "打拼音时打一个缩写出一段话，比如 dz 出你的地址。改动在下次打开键盘时生效。")
             }
         }
-        .navigationTitle("自定义短语")
+        .environment(\.editMode, $picking)
+        .navigationTitle(picking == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : "自定义短语")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            PickBar(editing: $picking, picked: $picked, all: Array(list.indices), removal: "删除") {
+                let left = list.enumerated().filter { !picked.contains($0.offset) }.map(\.element)
+                problem = save(left, said: "已移除 \(picked.count) 个项目")
+                (picking, picked) = (.inactive, [])
+            } more: {
                 Button("添加", systemImage: "plus") {
                     editing = Editing(isNew: true, phrase: CustomPhrase(key: "", order: 1, value: ""))
                 }
@@ -210,6 +221,9 @@ struct CommonWordsView: View {
     /// Why the list is neither shown nor saved over.
     @State private var closed: String?
     @State private var editing: Editing?
+    @State private var choosing = EditMode.inactive
+    /// By text.
+    @State private var picked: Set<String> = []
     @State private var problem: String?
     @State private var picking = false
     @State private var made: CommonWordsImport?
@@ -231,13 +245,15 @@ struct CommonWordsView: View {
     }
 
     var body: some View {
-        List {
+        List(selection: $picked) {
             Section {
                 ForEach(list, id: \.text) { w in
                     Button { editing = Editing(word: w) } label: {
                         SettingLabel(title: "\(w.text) → \(w.replacements.joined(separator: "、"))", summary: keys(w))
                             .foregroundStyle(Color.primary)
                     }
+                    // a tap picks the row then
+                    .allowsHitTesting(choosing != .active)
                     .accessibilityIdentifier("common-\(w.text)")
                     .swipeActions {
                         Button("删除", role: .destructive) {
@@ -249,10 +265,14 @@ struct CommonWordsView: View {
                 Text(closed ?? "打一个词的拼音或首字母，先出你定的替换项，比如 mzp 出「米」「糸」。改动在下次打开键盘时生效。")
             }
         }
-        .navigationTitle("常用词")
+        .environment(\.editMode, $choosing)
+        .navigationTitle(choosing == .active && !picked.isEmpty ? "已选 \(picked.count) 个" : "常用词")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            PickBar(editing: $choosing, picked: $picked, all: list.map(\.text), removal: "删除") {
+                problem = save(list.filter { !picked.contains($0.text) }, said: "已移除 \(picked.count) 个项目")
+                (choosing, picked) = (.inactive, [])
+            } more: {
                 Button("添加", systemImage: "plus") { editing = Editing(word: nil) }
                     .disabled(closed != nil)
                     .accessibilityIdentifier("addCommon")
