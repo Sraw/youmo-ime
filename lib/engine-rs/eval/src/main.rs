@@ -310,9 +310,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "aux-direct",
-        usage: "<pinyin.data> <set.tsv> <auxcode.data> [--scheme <name>] [--codes on] [--limit <n>] [--corrections <names>] [--tier low|medium|high] [--models <dir>] [--threads <n>]",
+        usage: "<pinyin.data> <set.tsv> <auxcode.data> [--scheme <name>] [--codes on] [--limit <n>] [--neighbours on] [--corrections twice,missed,swapped] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>]] [--tier low|medium|high] [--models <dir>] [--threads <n>]",
         operands: (3, 3),
-        options: "scheme codes limit corrections tier models threads",
+        options: "scheme codes limit neighbours corrections touch tier models threads",
         run: aux_direct::command,
     },
     Command {

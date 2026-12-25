@@ -24,11 +24,13 @@ use std::rc::Rc;
 const ONE_LETTER: f32 = -1.0;
 const TWO_LETTERS: f32 = 0.0;
 
-// how far down the list the aux reading goes: places 1 to 3 where it leads, else 2 and 3
-const LAST_PLACE: usize = 3;
+// how many of the aux reading are listed where it leads, and behind the plain first: with more, a word typed one key
+// short, which the same keys are, leaves the first places
+const LEADING: usize = 2;
+const SECOND: usize = 1;
 
-// a character without the code is no reading at all, not a poorer one
-const LACKING: f32 = -60.0;
+// the score of a reading there is none of
+const NONE_READ: f32 = -60.0;
 
 /// What [PinyinParts](super::pinyin_session::PinyinParts) gives for it: the table, asked as each input starts, and a
 /// picker of its own, as one keeps what it read from key to key.
@@ -48,6 +50,12 @@ pub(super) struct Direct {
     pub by_key: bool,
     // the plain reading alone is asked for
     plain: bool,
+}
+
+impl Direct {
+    pub fn reset_decoder(&mut self) {
+        self.decoder = None;
+    }
 }
 
 /// The aux reading among a [Read]'s candidates.
@@ -102,11 +110,11 @@ fn leads(plain: Option<&Plain>, letters: usize, text: &str, score: f32) -> bool 
     p.decoded && (stays || score + if letters == 1 { ONE_LETTER } else { TWO_LETTERS } >= p.score)
 }
 
-/// [plain] with [aux] before it or after its first, as far as [LAST_PLACE], each text once; and those put in.
+/// [plain] with [aux] before it or after its first, [LEADING] or [SECOND] of them, each text once; and those put in.
 fn merged(mut plain: Vec<Cand>, mut aux: Vec<Cand>, leads: bool) -> (Vec<Cand>, Vec<Cand>) {
     let at = usize::from(!leads).min(plain.len());
     aux.retain(|a| plain[..at].iter().all(|p| p.text != a.text));
-    aux.truncate(LAST_PLACE - at);
+    aux.truncate(if at == 0 { LEADING } else { SECOND });
     let mut out: Vec<Cand> = plain.drain(..at).collect();
     out.extend(aux.iter().cloned());
     out.extend(plain.into_iter().filter(|p| aux.iter().all(|a| a.text != p.text)));
@@ -135,7 +143,10 @@ impl PinyinSession<'_> {
         let (decoded, listed) = self.decode_direct(from, at, &table, &typed);
         let Some(score) = listed.first().map(|_| {
             let all = decoded.sentences.iter().chain(&decoded.words);
-            all.filter(|c| self.fits_code(&decoded.graph, c, &table, &typed)).map(|c| c.score).next().unwrap_or(LACKING)
+            all.filter(|c| self.fits_code(&decoded.graph, c, &table, &typed))
+                .map(|c| c.score)
+                .next()
+                .unwrap_or(NONE_READ)
         }) else {
             return;
         };
@@ -146,7 +157,7 @@ impl PinyinSession<'_> {
                 let own = d.is_some_and(|d| holds(&d.sentences, first) || holds(&d.words, first));
                 let used = read.ranks.get(&super::ById(first.clone())).is_some_and(|r| r.tier <= Tier::Used);
                 let latin = first.text.is_ascii();
-                let score = d.and_then(|d| d.sentences.first().or(d.words.first())).map_or(LACKING, |c| c.score);
+                let score = d.and_then(|d| d.sentences.first().or(d.words.first())).map_or(NONE_READ, |c| c.score);
                 Plain { first: &first.text, decoded: own && !used && !latin, score }
             });
             leads(plain.as_ref(), typed.len(), &listed[0].text, score)
@@ -175,14 +186,13 @@ impl PinyinSession<'_> {
         let by_hand = self.recorder.pressed.by_hand(from, at);
         let keys = Typed { touches: touches.as_deref(), by_hand: Some(&by_hand), goes_on: true, ..Typed::default() };
         let graph = self.p.segmenter.segment(&self.input[from..at], &keys);
-        let (mut graph, free) = self.held_graph(graph);
-        graph.mark_last();
+        let (graph, free) = self.held_graph(graph);
         let (prev2, prev) = self.prev_pair();
         let after = self.ranked_after();
         let d = self.direct.as_mut().expect("asked for");
         let mut state = d.decoder.take();
         let habit_order = d.habit_order.take();
-        let fits = |c: u32, _: i32, _: i32| table.fits(c, typed);
+        let fits = |c: u32| table.fits(c, typed);
         let p = &self.p;
         let user = self.user.as_ref().map(|u| &u.model);
         let cx = Ctx {
@@ -195,9 +205,7 @@ impl PinyinSession<'_> {
             initials: p.segmenter.initials_alone(),
         };
         let habits = RefCell::new(habit_order);
-        let (sentences, with, words, levels) = with_decoder_fitting(p, user, &mut state, Some((&fits, LACKING)), |d| {
-            // the code is no part of the graph, by which a decode goes on from the last
-            d.reset();
+        let (sentences, with, words, levels) = with_decoder_fitting(p, user, &mut state, Some(&fits), |d| {
             let decoding = d.decode(&graph, prev2, prev);
             let sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
             let words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
@@ -341,8 +349,6 @@ impl PinyinSession<'_> {
     pub(super) fn end_direct(&mut self) {
         if let Some(d) = self.direct.as_mut() {
             d.table = None;
-            // nothing learned since reaches the scores kept
-            d.decoder = None;
         }
     }
 }
@@ -398,13 +404,13 @@ mod tests {
     }
 
     #[test]
-    fn it_takes_three_places_where_it_leads_and_else_the_second_and_third() {
+    fn it_takes_two_places_where_it_leads_and_else_the_second_alone() {
         let list = |t: &str| t.split(' ').map(|t| cand(t.into(), 4, 0.0, vec![0], vec![4])).collect::<Vec<_>>();
         let texts = |l: &[Cand]| l.iter().map(|c| c.text.clone()).collect::<Vec<_>>().join(" ");
         let (all, put) = merged(list("双频发 双频 双拼 双"), list("双拼 霜拼 爽拼 孀拼"), true);
-        assert_eq!((texts(&all).as_str(), texts(&put).as_str()), ("双拼 霜拼 爽拼 双频发 双频 双", "双拼 霜拼 爽拼"));
+        assert_eq!((texts(&all).as_str(), texts(&put).as_str()), ("双拼 霜拼 双频发 双频 双", "双拼 霜拼"));
         let (all, put) = merged(list("双频发 双频 双拼 双"), list("双拼 霜拼 爽拼"), false);
-        assert_eq!((texts(&all).as_str(), texts(&put).as_str()), ("双频发 双拼 霜拼 双频 双", "双拼 霜拼"));
+        assert_eq!((texts(&all).as_str(), texts(&put).as_str()), ("双频发 双拼 双频 双", "双拼"));
         let (all, _) = merged(list("双拼 双"), list("双拼 霜拼"), false);
         assert_eq!(texts(&all), "双拼 霜拼 双", "the first shown is no aux reading's");
         let (all, _) = merged(Vec::new(), list("双拼"), false);

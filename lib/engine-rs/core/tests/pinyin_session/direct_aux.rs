@@ -5,10 +5,11 @@
 
 use crate::typist::{Learner, Lexicon, Typist, lexicon, shown, strings};
 use std::rc::Rc;
-use youmo_engine::pinyin::{ShuangpinScheme, ShuangpinSegmenter};
+use youmo_engine::lattice::{Candidate, Decoder, DecoderParts, DecoderState, ModelScores};
+use youmo_engine::pinyin::{Corrections, Segmenter, ShuangpinScheme, ShuangpinSegmenter, Typed};
 use youmo_engine::session::{Action, DirectParts, Keys, Session, Snapshot};
 use youmo_engine::stroke::aux_code::AuxTable;
-use youmo_engine::text::lossy;
+use youmo_engine::text::{lossy, u16s};
 
 fn words() -> Lexicon {
     lexicon(
@@ -193,5 +194,45 @@ fn a_character_chosen_for_a_syllable_tapped_holds_and_the_code_after_it_is_of_th
         s.act(Action::Cursor(i32::MAX));
         let page = s.key(key);
         assert_eq!((shown(&page)[0].as_str(), row(&page).contains('·')), (first, code), "{:?}", shown(&page));
+    }
+}
+
+// key to key the decoder keeps what the keys before read, and the code after them changes with none of them
+#[test]
+fn the_last_characters_asked_of_give_what_a_decode_from_nothing_does_key_after_key() {
+    let l = words();
+    let scorer = ModelScores(&l.data.model);
+    let tables = ["yfkdtb", "fk", "d", "", "yk", "kdf"].map(|codes| {
+        let of = |c: &char| CODES.lines().any(|l| l.starts_with(*c) && codes.contains(l.chars().nth(2).unwrap()));
+        "双霜拼频品法发分的".chars().filter(of).map(u32::from).collect::<Vec<u32>>()
+    });
+    let fixes = Corrections { twice: true, missed: true, swapped: true };
+    let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
+    let segmenter = ShuangpinSegmenter::new(scheme, &[], true, true).with_neighbours(true).with_corrections(fixes);
+    let typed = ["ulpb", "ulpb", "ulpbfa", "ulpb", "ulpbdt", "ulpbfafa", "ul", "ulpbfg", "ulpbfgde", "ulpbf", "ulpbfg"];
+    let mut kept: Option<DecoderState> = None;
+    for (step, keys) in typed.iter().cycle().take(tables.len() * typed.len()).enumerate() {
+        let may = &tables[step % tables.len()];
+        let fits = |c: u32| may.contains(&c);
+        let graph = segmenter.segment_typed(
+            &u16s(keys),
+            &Typed { goes_on: true, by_hand: Some(&[true; 8][..keys.len()]), ..Typed::default() },
+        );
+        let decode = |state: Option<DecoderState>| {
+            let mut parts = DecoderParts::new(&l.data.dictionary, &l.data.vocabulary, &scorer);
+            parts.last_fits = Some(&fits);
+            let mut decoder = match state {
+                Some(s) => Decoder::with_state(parts, s),
+                None => Decoder::new(parts),
+            };
+            let d = decoder.decode(&graph, -1, -1);
+            let said =
+                |c: &[Candidate]| c.iter().map(|c| format!("{} {} {}", c.text, c.end, c.score)).collect::<Vec<_>>();
+            ((said(&d.sentences), said(&d.words)), decoder.into_state())
+        };
+        let (anew, _) = decode(None);
+        let (on, state) = decode(kept.take());
+        assert_eq!(on, anew, "step {step}: {keys}");
+        kept = Some(state);
     }
 }

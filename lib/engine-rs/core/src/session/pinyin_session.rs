@@ -21,8 +21,8 @@ use super::{
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
     Candidate, CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, Extensions, ExtensionsSource,
-    LayerPrior, ModelScores, PackLayers, Penalties, Predictor, TextWords, ToneAllows, WordScorer, char_readings_of,
-    previous, spaces_as_commas,
+    LayerPrior, ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous,
+    spaces_as_commas,
 };
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
@@ -419,12 +419,12 @@ pub(super) fn with_decoder<'d, T>(
     with_decoder_fitting(p, user, state, None, f)
 }
 
-/// [with_decoder] with which characters fit the marked last syllable, and what one that does not costs.
+/// [with_decoder] with which characters a word over the last key may end in.
 pub(super) fn with_decoder_fitting<'d, T>(
     p: &PinyinParts<'d>,
     user: Option<&UserModel<'d>>,
     state: &mut Option<DecoderState>,
-    fits: Option<(ToneAllows, f32)>,
+    fits: Option<&dyn Fn(u32) -> bool>,
     f: impl FnOnce(&mut Decoder) -> T,
 ) -> T {
     let scorers = Scorers::new(&p.data.model, user, p.use_);
@@ -447,10 +447,7 @@ pub(super) fn with_decoder_fitting<'d, T>(
     parts.whole = p.use_.whole(user.is_some()).and(zero);
     parts.uncounted = p.use_.uncounted(user.is_some()).and(zero);
     parts.tone_allows = p.tone_allows.as_deref();
-    if let Some((fits, lacking)) = fits {
-        parts.tone_allows = Some(fits);
-        parts.penalties.tone = lacking;
-    }
+    parts.last_fits = fits;
     let asked = p.extensions.as_ref().map(|get| Asked { get, counts: user.map_or(0, |u| u.counts_version) });
     parts.extensions = asked.as_ref().map(|a| a as &dyn ExtensionsSource);
     let mut decoder = match state.take() {
@@ -1639,6 +1636,9 @@ impl<'d> PinyinSession<'d> {
         let p = &self.p;
         let user = self.user.as_ref().map(|u| &u.model);
         with_decoder(p, user, &mut self.decoder, |d| d.reset());
+        if let Some(d) = self.direct.as_mut() {
+            d.reset_decoder();
+        }
     }
 
     fn again(&mut self) -> Snapshot {

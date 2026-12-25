@@ -32,8 +32,6 @@ pub const SEPARATOR: u16 = b'\'' as u16;
 // ZhuyinKeys' tone codes, 1 to 5
 const FIRST_TONE: u16 = 0xF8B0;
 const TONES: u16 = 5;
-// [SyllableGraph::tone] of a syllable marked, no tone's number
-const MARKED: i32 = TONES as i32 + 1;
 
 /// The zhuyin tone of code [c] (`ZhuyinKeys.toneOf`), 1 to 5; 0 for no tone code.
 pub fn tone_of(c: u16) -> i32 {
@@ -87,8 +85,6 @@ pub struct SyllableGraph {
     slips_before: OnceCell<Vec<u32>>,
     // characters chosen for syllables in the middle: every word over one has it there
     chosen: Arc<[Chosen]>,
-    // an aux code follows the last syllable
-    last_marked: bool,
 }
 
 /// A syllable held as shown: [from]..[to] without the separators after it, read as [kind] and one of [syllables]
@@ -198,7 +194,6 @@ impl GraphEdges {
             abbreviations: OnceCell::new(),
             slips_before: OnceCell::new(),
             chosen: Arc::new([]),
-            last_marked: false,
         }
     }
 
@@ -364,16 +359,8 @@ impl SyllableGraph {
         &self.input[from..until]
     }
 
-    /// The last syllable's character is one the decoder is to be asked of, as if a tone followed it.
-    pub(crate) fn mark_last(&mut self) {
-        self.last_marked = true;
-    }
-
-    /// The zhuyin tone typed after [e], 1 to 5, or [MARKED]; 0 for none.
+    /// The zhuyin tone typed after [e], 1 to 5; 0 for none.
     pub fn tone(&self, e: usize) -> i32 {
-        if self.last_marked && self.to(e) == self.end() {
-            return MARKED;
-        }
         let mut at = self.to(e);
         while at > self.from(e) && is_separator(self.input[at - 1]) {
             let t = tone_of(self.input[at - 1]);
@@ -472,7 +459,6 @@ impl SyllableGraph {
             abbreviations: OnceCell::new(),
             slips_before: OnceCell::new(),
             chosen: self.chosen.clone(),
-            last_marked: self.last_marked,
         }
     }
 

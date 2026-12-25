@@ -73,6 +73,8 @@ pub struct DecoderParts<'d> {
     pub uncounted: Option<&'d dyn WordScorer>,
     /// Whether a character read as a syllable may have tone 1-5: (code point, syllable, tone).
     pub tone_allows: Option<ToneAllows<'d>>,
+    /// Whether a word over the last key may end in a character, none but those read there; None: any may.
+    pub last_fits: Option<&'d dyn Fn(u32) -> bool>,
     /// False: over keys alone each match is looked up as everywhere else (tests only).
     pub walks_typed: bool,
     /// Look-ahead shared with other decoders; None: the decoder's own.
@@ -99,6 +101,7 @@ impl<'d> DecoderParts<'d> {
             whole: None,
             uncounted: None,
             tone_allows: None,
+            last_fits: None,
             walks_typed: true,
             extensions: None,
         }

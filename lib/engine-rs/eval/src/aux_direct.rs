@@ -7,9 +7,11 @@
 use crate::args::Options;
 use crate::engine::{self, Data, Models};
 use crate::sets::{self, Sample};
+use crate::touch::TouchSim;
 use crate::{Result, ensure, fail, read, typed};
 use std::rc::Rc;
 use std::time::Instant;
+use youmo_engine::pinyin::Touch;
 use youmo_engine::rerank::SentencePicker;
 use youmo_engine::session::{Action, Context, DirectParts, PinyinSession, Session, Snapshot};
 use youmo_engine::stroke::aux_code::AuxTable;
@@ -44,7 +46,11 @@ impl<'m> Board<'m> {
     }
 
     fn key(&mut self, c: u16) -> Snapshot {
-        self.session.apply(&Action::key(c))
+        self.tap(c, None)
+    }
+
+    fn tap(&mut self, c: u16, touch: Option<Touch>) -> Snapshot {
+        self.session.apply(&Action::Key { char: c, glided: false, at: f32::NAN, touch, caps_lock: false })
     }
 
     fn typed(&mut self, context: &str, keys: &[u16], count: i32) -> Vec<Vec<char>> {
@@ -102,7 +108,7 @@ fn plain<'m>(off: &mut Board<'m>, on: &mut Board<'m>, s: &Sample, keys: &[u16]) 
         let mut last: Vec<char> = Vec::new();
         for (i, &c) in keys.iter().enumerate() {
             let start = Instant::now();
-            let shown = board.key(c);
+            let shown = board.tap(c, s.touches.as_ref().and_then(|t| t.get(i).cloned().flatten()));
             times[i].us[which] = start.elapsed().as_micros() as u32;
             let first: Vec<char> = shown.candidates.first().map(|c| lossy(c).chars().collect()).unwrap_or_default();
             let p = &mut out[which];
@@ -183,9 +189,15 @@ pub fn command(op: &[String], o: &Options) -> Result<i32> {
     let limit = o.count("limit", 400)?;
     let step = (all.len() / limit).max(1);
     let samples: Vec<Sample> = all.into_iter().step_by(step).take(limit).collect();
+    // one key of each wrong, as a hand taps it
+    let samples = match o.get("touch") {
+        Some(spec) => TouchSim::parse(spec)?.convert(&samples),
+        None => samples,
+    };
     let models = Models::new(o);
     models.check()?;
     let codes = o.get("codes") == Some("on");
+    ensure!(!codes || o.get("touch").is_none(), "--codes types each key as meant: no --touch");
     let got = engine::dealt(&samples, o.threads()?, |hand| {
         let data = engine::data(&op[0])?;
         let shared = Rc::new(AuxTable::clone(&table));
