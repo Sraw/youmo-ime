@@ -745,7 +745,7 @@ def pr143(d):
     d.backup_page()
     d.read_backup(ANDROID_COMMANDS)
     said = " ".join(d.restore_read())
-    want = "有 2 个命令这台手机用不了：撤销、长按空格轮换输入法。都留着，换回安卓照常。"
+    want = "有 1 个命令这台手机用不了：撤销。都留着，换回安卓照常。"
     d.shot("full", "恢复完的提示")
     check("已恢复，键盘下次打开时生效" in said and want in said, f"恢复完的提示「{said[:200]}」")
     _hm_tap_last(d, "确定")

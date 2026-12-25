@@ -1033,6 +1033,12 @@ impl InputMethods {
         self.inner.switch_language()
     }
 
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    #[napi(catch_unwind)]
+    pub fn switch_first(&mut self) -> bool {
+        self.inner.switch_first()
+    }
+
     /// The command `name`'s switch to an input method: whether it is in the user's list; null for another command.
     #[napi(catch_unwind)]
     pub fn switch_named(&mut self, name: String) -> Option<bool> {

@@ -483,9 +483,9 @@
 - **JVM**：没有：门在 hypium 外；收藏的并入同 PR-99 由 youmo-kept 查；设备上手工。
 
 ### PR-143 [P1] iOS、鸿蒙：恢复安卓的备份后，说清哪些命令这台手机用不了，都留着
-- **前提**：iPhone 或鸿蒙；安卓上做的备份：滑动里有 **选中至文首**、**选中至文尾**、**滑选**，滑动列里有 **撤销**，两指上滑是 **悬浮键盘**，点宠物是 **全选**，**长按空格** 是 **轮换输入法**（`uat/fixtures/backups/android-commands.youmobackup`）。
+- **前提**：iPhone 或鸿蒙；安卓上做的备份：滑动里有 **选中至文首**、**选中至文尾**、**滑选**，滑动列里有 **撤销**，两指上滑是 **悬浮键盘**，点宠物是 **全选**（`uat/fixtures/backups/android-commands.youmobackup`）。
 - **操作**：**从备份恢复** 它，看恢复完的提示；字体调到最大再恢复一次；开着旁白（屏幕朗读）再看一次。在这台手机上 **备份全部**，拿回安卓恢复，看这些命令。另外在这台手机上恢复一份它自己的、没动过这些设置的备份。
-- **预期**：iPhone 上弹窗写「已恢复，键盘下次打开时生效」和「有 7 个命令这台手机用不了：全选、撤销、选中至文首、……。都留着，换回安卓照常。」，每个只说一次，名字和设置里的一样；鸿蒙上只有「撤销、长按空格轮换输入法」（不是短提示，要点 **确定**）。只说自己改过的：安卓出厂就有的（A 键上的全选、栏上的撤销、重做、手写、麦克风）不说；选用的自己的布局里，键上的命令也算；什么都没改过的备份还是原来那句。备份来自鸿蒙、鸿蒙上都能用的，写「换回鸿蒙照常」。恢复没做完、同一次打开 App 里 **接着做上次恢复** 做完的，也说；App 重开以后才做完的不说。最大字体下能滑着看全，按钮点得到；读屏整句念。拿回安卓后每个命令都在原来的位置。安卓什么都做得到，不出。
+- **预期**：iPhone 上弹窗写「已恢复，键盘下次打开时生效」和「有 7 个命令这台手机用不了：全选、撤销、选中至文首、……。都留着，换回安卓照常。」，每个只说一次，名字和设置里的一样；鸿蒙上只有「撤销」（不是短提示，要点 **确定**）。只说自己改过的：安卓出厂就有的（A 键上的全选、栏上的撤销、重做、手写、麦克风）不说；选用的自己的布局里，键上的命令也算；什么都没改过的备份还是原来那句。备份来自鸿蒙、鸿蒙上都能用的，写「换回鸿蒙照常」。恢复没做完、同一次打开 App 里 **接着做上次恢复** 做完的，也说；App 重开以后才做完的不说。最大字体下能滑着看全，按钮点得到；读屏整句念。拿回安卓后每个命令都在原来的位置。安卓什么都做得到，不出。
 - **Rust**：youmo-backup `a_backup_nobody_set_anything_in_says_nothing`、`each_list_the_user_set_is_looked_into`、`the_keys_of_a_layout_chosen_are_looked_into`、`it_works_on_the_phone_it_is_from_or_on_android`；来回一趟都还在、在那边改了别的也在：ffi-ohos `androids_commands_come_back_from_the_phones_that_do_not_do_them`（两个平台各一遍）。
 - **iOS**：`BackupTests/testWhatThisKeyboardDoesNotDoIsSaidAndKept`、`BackupUITests` 的 `testRestoredFromAndroid`（两种字体各一张图）。
 - **鸿蒙**：设备脚本 PR-143；`Backup.test.ets` 的 `names what a restore brought that this keyboard does not do`。

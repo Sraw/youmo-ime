@@ -484,8 +484,7 @@ fn androids_commands_come_back_from_the_phones_that_do_not_do_them() {
         KeyCommand::ALL.iter().map(|c| c.0).filter(|c| !matches!(c, KeyCommand::Undo | KeyCommand::Redo)).collect();
     let everything: Vec<KeyCommand> = KeyCommand::ALL.iter().map(|c| c.0).collect();
     let all_buttons = buttons(&Button::ALL);
-    let spaces = ["Voice", "Enumerate", "ToggleActivate", "ShowPicker"];
-    let on_android = youmo_backup::Does { commands: &everything, buttons: &all_buttons, space: &spaces };
+    let on_android = youmo_backup::Does { commands: &everything, buttons: &all_buttons };
     let on_iphone = youmo_backup::Does {
         commands: &[
             KeyCommand::Copy,
@@ -497,17 +496,14 @@ fn androids_commands_come_back_from_the_phones_that_do_not_do_them() {
             KeyCommand::Panel,
         ],
         buttons: &here,
-        space: &[],
     };
-    let on_ohos = youmo_backup::Does { commands: &no_undo, buttons: &all_buttons, space: &spaces[..1] };
+    let on_ohos = youmo_backup::Does { commands: &no_undo, buttons: &all_buttons };
     for (to, does) in [(BackupPlatform::Ios, on_iphone), (BackupPlatform::Ohos, on_ohos)] {
         let dir = tempfile::TempDir::new().unwrap();
         let (there, undone) = handed(dir.path(), (BackupPlatform::Android, &android.to_string()), to, &does);
         let named: &[&str] = match to {
-            BackupPlatform::Ios => {
-                &["select_all", "undo", "redo", "select_to_end", "voice", "handwriting", "floating", "space:Enumerate"]
-            }
-            _ => &["undo", "redo", "space:Enumerate"],
+            BackupPlatform::Ios => &["select_all", "undo", "redo", "select_to_end", "voice", "handwriting", "floating"],
+            _ => &["undo", "redo"],
         };
         assert_eq!(undone.commands, named, "{to:?}");
         if to == BackupPlatform::Ohos {

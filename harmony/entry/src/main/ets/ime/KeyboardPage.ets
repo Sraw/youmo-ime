@@ -21,6 +21,8 @@ import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene } from './scene/Sce
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
 import { nameOf } from '../common/InputMethods';
+import { openSystemKeyboards } from '../common/SystemKeyboards';
+import { OtherKeyboard, otherKeyboards, switchKeyboard } from './OtherKeyboards';
 import { cellSaid } from './KeyRules';
 import { RECENT, RECENT_CATEGORY, SYMBOLS, SymbolCategory, SymbolPanel, SymbolStore, prefsOf } from './Symbols';
 import { SpokenAction, SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speech';
@@ -682,7 +684,9 @@ struct KeyboardPage {
     drawPops: () => this.drawPops(),
     clearPop: () => this.clearPop(),
     trail: (line: number[]) => this.trail(line),
-    pick: (rows: string[]) => {
+    pick: (rows: string[], adds: boolean) => {
+      this.otherKeyboards = adds || rows.length === 0 ? [] : otherKeyboards();
+      this.pickerAdds = adds;
       this.picker = rows;
     },
     openSymbols: () => this.openSymbols(),
@@ -1597,6 +1601,10 @@ struct KeyboardPage {
 
   // 选择输入法's rows, the enabled input methods; empty while it is not shown
   @Local picker: string[] = [];
+  // under them, the other apps' keyboards turned on
+  @Local otherKeyboards: OtherKeyboard[] = [];
+  // no input method to go to: how to add one, not the list
+  @Local pickerAdds: boolean = false;
   @Local keyboardPicker: KeyboardPickerState = KEYBOARD_PICKER;
   // the held candidate's menu and its text
   @Local menu: MenuLine[] = [];
@@ -1620,12 +1628,12 @@ struct KeyboardPage {
   @Builder
   methodPicker() {
     Column({ space: 4 }) {
-      Text(this.picker.length > 1 ? '选择输入法' : '没有输入法可供切换')
+      Text(this.pickerAdds ? '没有输入法可供切换' : '选择输入法')
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
         .fontColor(this.color('keyText'))
         .padding(8)
-      if (this.picker.length > 1) {
+      if (!this.pickerAdds) {
         List() {
           ForEach(this.picker, (im: string) => {
             ListItem() {
@@ -1643,16 +1651,32 @@ struct KeyboardPage {
             })
             .id(`pick-${im}`)
           }, (im: string) => im)
+          if (this.otherKeyboards.length > 0) {
+            ListItem() {
+              Divider().color(this.color('keyText')).opacity(0.2)
+            }
+            ForEach(this.otherKeyboards, (other: OtherKeyboard) => {
+              ListItem() {
+                Text(other.label).fontSize(18).fontColor(this.color('keyText')).width('100%').padding(10)
+              }
+              .accessibilityGroup(true)
+              .onClick(() => {
+                this.picker = [];
+                switchKeyboard(other);
+              })
+              .id(`pick-app-${other.property.name}`)
+            }, (other: OtherKeyboard) => other.property.name)
+          }
         }
         .layoutWeight(1)
         .scrollBar(BarState.Auto)
       } else {
         Text('您想添加更多输入法吗？').fontSize(15).fontColor(this.color('keyText')).padding(8).layoutWeight(1)
       }
-      Row({ space: 24 }) {
+      // on more rows in the system's largest letters
+      Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
         Text('取消').fontSize(16).fontColor(this.color('keyText')).padding(10).onClick(() => this.picker = []).id('pick-cancel')
-        Blank()
-        Text(this.picker.length > 1 ? '输入法' : '添加')
+        Text(this.pickerAdds ? '添加' : '输入法')
           .fontSize(16)
           .fontColor(this.color('pageAction'))
           .padding(10)
@@ -1661,6 +1685,17 @@ struct KeyboardPage {
             Typing.openMethods();
           })
           .id('pick-settings')
+        if (!this.pickerAdds) {
+          Text('系统输入法设置')
+            .fontSize(16)
+            .fontColor(this.color('pageAction'))
+            .padding(10)
+            .onClick(() => {
+              this.picker = [];
+              openSystemKeyboards(this.getUIContext().getHostContext(), () => Typing.tell('这台手机打不开系统输入法设置'));
+            })
+            .id('pick-system')
+        }
       }
       .width('100%')
     }

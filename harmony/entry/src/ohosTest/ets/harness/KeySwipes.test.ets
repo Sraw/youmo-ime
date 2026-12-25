@@ -864,7 +864,7 @@ export default function keySwipesHarnessTest() {
       act('keyboard', () => {});
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
-      if (typed() !== '你好你好|ni|false') {
+      if (typed() !== '你好你好||false') {
         left.push(`keyboard: ${typed()}`);
       }
       h.close();

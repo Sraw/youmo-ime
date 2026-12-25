@@ -25,6 +25,8 @@ enum KeyGesture {
     case tone(Int)
     /// An input method picked from the finger's menu.
     case method(String)
+    /// The space held long, where 长按空格 does something here: which of its choices.
+    case spaceHeld(String)
     case glide(path: [Float], centres: [GlideKey], shift: Bool, capsLock: Bool)
 }
 
@@ -66,7 +68,7 @@ final class SceneTouches {
         didSet {
             feedback.settings = settings
             if settings.keySwipes != oldValue.keySwipes { fingers?.rules.setSwipes(text: settings.keySwipes) }
-            let drawn = { (s: KeySettings) in [s.keySwipes, s.keyLists, s.scrollLists] }
+            let drawn = { (s: KeySettings) in [s.keySwipes, s.keyLists, s.scrollLists, s.spaceHold, "\(s.langKey)"] }
             if drawn(settings) != drawn(oldValue) { view.marksChanged() }
         }
     }
@@ -238,7 +240,7 @@ final class SceneTouches {
             // a path's box stands for the path: no layout here has one
             hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
             long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !KeyPopups.menu(k.menu).items.isEmpty
-                || locks(k),
+                || locks(k) || kind == .space && spaceHeld(stored: settings.spaceHold) != nil,
             picks: picks, doubleTap: k.actions["double-tap"] != nil,
             bubble: bubbleText(k) != nil, letters: letters, stroked: view.shownBoard == "Nine" && send == "1",
             disabled: k.states.contains(Self.disabled))
@@ -338,6 +340,8 @@ final class SceneTouches {
     private func long(_ n: UInt32, _ k: KeyNode) {
         if k.actions["send"] == "lang" {
             view.langHeld()
+        } else if k.actions["send"] == "sym:space" {
+            if let held = spaceHeld(stored: settings.spaceHold) { view.gesture(.spaceHeld(held)) }
         } else if locks(k) {
             view.toggleNumberLock()
         } else if let roots = roots(of: k) {

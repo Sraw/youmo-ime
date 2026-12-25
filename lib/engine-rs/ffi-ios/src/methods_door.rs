@@ -85,6 +85,11 @@ impl InputMethods {
         calm(|| false, || lock(&self.inner).switch_language())
     }
 
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    pub fn switch_first(&self) -> bool {
+        calm(|| false, || lock(&self.inner).switch_first())
+    }
+
     /// The command `name`'s switch to an input method: whether it is in the user's list; nil for another command.
     pub fn switch_named(&self, name: String) -> Option<bool> {
         let im = KeyCommand::of_key(&name)?.method()?;

@@ -4899,6 +4899,9 @@ def st655(d):
 
 
 case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
+case("ST-660", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceTakesTurnsWithTheFirst")(lambda d: None)
+case("ST-661", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceShowsThePicker")(lambda d: None)
+case("ST-662", platforms="harmony", needs="harmonyunit:KeyboardActs 的 theSpaceShowsItsMicrophoneWhereAHoldTalks")(lambda d: None)
 
 
 @case("ST-338", base="B0", platforms="harmony", needs="harmony:鸿蒙的设置页")

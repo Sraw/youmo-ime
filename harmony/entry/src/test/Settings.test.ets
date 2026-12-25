@@ -1184,11 +1184,13 @@ export default function settingsTest() {
 
     it('voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own', 0, () => {
       const s = settingsOf(new Map());
-      expect(s.holdTalks && s.voicePause && !s.voiceUnitSymbols).assertTrue();
+      expect(s.spaceHold === 'Voice' && s.langKey && s.voicePause && !s.voiceUnitSymbols).assertTrue();
       expect(s.voiceEndMark).assertEqual('Auto');
       const set = settingsOf(new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, 'Enumerate'], [VOICE_PAUSE, false],
         [VOICE_END_MARK, 'Drop'], [VOICE_UNIT_SYMBOLS, true]]));
-      expect(set.holdTalks || set.voicePause).assertFalse();
+      expect(set.spaceHold).assertEqual('Enumerate');
+      expect(set.voicePause).assertFalse();
+      expect(settingsOf(new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, 'Later']])).spaceHold).assertEqual('Voice');
       expect(set.voiceEndMark).assertEqual('Drop');
       expect(set.voiceUnitSymbols).assertTrue();
       expect(settingsOf(new Map<string, preferences.ValueType>([[VOICE_END_MARK, 'Later']])).voiceEndMark).assertEqual('Auto');

@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::a11y_words;
 use youmo_board::board_touch::Pointer;
 use youmo_board::finger_menu;
+use youmo_board::hold::SpaceHold;
 use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches, edit_cells};
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
@@ -568,6 +569,13 @@ pub struct MethodMenu {
     pub methods: Vec<String>,
     pub start: u32,
     pub current: Option<i32>,
+}
+
+/// What holding the space does now, of `space_long_press_behavior` as stored; nil where the hold is not taken. 语音输入
+/// never is: a keyboard extension has no microphone.
+#[uniffi::export]
+pub fn space_held(stored: String) -> Option<String> {
+    calm(|| None, || SpaceHold::of(&stored).taken(false).map(|h| h.key().into()))
 }
 
 /// Of the [enabled] input methods, at most [fit] cells with 更多…, the finger on [toward] (where 🌐 goes now).

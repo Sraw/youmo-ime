@@ -59,7 +59,12 @@ export class KeyboardPickerState {
     this.close();
     const puts = keyboardPicked(this.s, this.slot, this.current, value);
     if (puts.length > 0) {
-      Typing.pickKeyboard(puts);
+      // ViewRebuild::Setting: none of it goes in, nor is one keyboard's code read by the next's; after what is still
+      // being read of a character written
+      Typing.inTurn('other', () => {
+        Typing.retype();
+        Typing.pickKeyboard(puts);
+      });
     }
   }
 }

@@ -268,7 +268,7 @@ pub fn offered_here(commands: impl IntoIterator<Item = KeyCommand>, stored: Opti
 
 /// `youmo_backup::undone` by what this keyboard does; `buttons`: the bar's here.
 pub fn undone_here(settings: &str, from: &str, layouts: &std::path::Path, buttons: &[String]) -> youmo_backup::Undone {
-    youmo_backup::undone(settings, from, layouts, &youmo_backup::Does { commands: &DONE, buttons, space: &["Voice"] })
+    youmo_backup::undone(settings, from, layouts, &youmo_backup::Does { commands: &DONE, buttons })
 }
 
 /// `wire::popup`: the popup's scene or numbers, the problems that refused it, or the texts to be told first.

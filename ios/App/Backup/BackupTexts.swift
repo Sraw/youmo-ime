@@ -168,10 +168,9 @@ enum BackupTexts {
         return "有 \(u.commands.count) 个命令这台手机用不了：\(names)。都留着，\(back)\(u.worksOn == "ohos" ? "鸿蒙" : "安卓")照常。"
     }
 
-    /// The bar's buttons and the space's long presses Android alone has, by the names of its settings.
+    /// The bar's buttons Android alone has, by the names of its settings.
     private static let androids = [
-        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮", "space:Enumerate": "长按空格轮换输入法",
-        "space:ToggleActivate": "长按空格在两个输入法之间切换", "space:ShowPicker": "长按空格选输入法",
+        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮",
     ]
 
     private static func command(_ key: String) -> String { CommandNames.all[key] ?? androids[key] ?? ToolbarWorks.name(key) }
