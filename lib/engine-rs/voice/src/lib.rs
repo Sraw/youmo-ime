@@ -27,6 +27,7 @@ pub mod segments;
 pub mod session;
 pub mod sound;
 pub mod spaces;
+pub mod taken;
 pub mod talk;
 pub mod text;
 pub mod values;

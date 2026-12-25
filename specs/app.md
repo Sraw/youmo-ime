@@ -2799,7 +2799,8 @@ resets it and ends the engine's window.
   which offers it in the next field of the app if the framework had closed the connection first.
 - `VoiceListener.taken` (left as text, or sent): the Shows and Composes answered and not yet done are dropped and counted, the
   run takes them back (`TakenUnseen`) and starts a new utterance after what had shown. `leave` tells it before anything else. A
-  Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`); one whose field went before
+  Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`, by youmo-voice's `taken.rs`, HarmonyOS's too: marks and
+  spaces told apart from words once, so what is left never starts with the mark that stands in the field); one whose field went before
   fcitx's turn is offered, and goes into the same field restarted. HarmonyOS drops and counts them in `Voice::turn`.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
   `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;
