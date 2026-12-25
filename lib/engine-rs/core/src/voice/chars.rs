@@ -3,7 +3,7 @@
 
 // Written by tools/VoiceChars.java on Java 21.0.13.1: do not edit.
 
-/// `UnicodePunctuation`'s UTF-16 units, as inclusive ranges in order.
+/// Java's seven punctuation categories' UTF-16 units, as inclusive ranges in order.
 #[rustfmt::skip]
 pub(super) static PUNCTUATION: [(u16, u16); 133] = [
     (0x21, 0x23), (0x25, 0x2A), (0x2C, 0x2F), (0x3A, 0x3B), (0x3F, 0x40), (0x5B, 0x5D),
