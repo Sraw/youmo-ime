@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
 import android.net.Uri
+import android.os.Looper
+import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +34,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
@@ -139,12 +142,11 @@ class BackupFragmentTest {
                 st.open(SettingsRoute.Backup())
                 assertTrue(PackImports.start(st.activity, listOf(Uri.parse("file:///sdcard/a.youmopack"))))
                 (st.page as BackupFragment).picked(Uri.parse("content://files/x.youmobackup"))
-                st.idle()
                 assertEquals(st.s(R.string.pack_import_busy), ShadowToast.getTextOfLatestToast())
                 assertNull(ShadowDialog.getLatestDialog())
             } finally {
                 held.countDown()
-                until("import over", step = st::idle) { PackImports.running.value == null }
+                until("import over", step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10)) }) { PackImports.running.value == null }
                 PackImports.importer = importer
                 PackImports.reset()
             }

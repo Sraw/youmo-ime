@@ -11,6 +11,9 @@ import android.text.Spanned
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
@@ -87,8 +90,16 @@ class GridReadingWidthTest {
     // a wide font measured as the system's gave a word too narrow a cell
     @Test
     fun aWordIsMeasuredInTheFontItIsDrawnIn() {
-        val drawn = SceneBar.typeface(TestThemes.PixelLight, SceneBar.of(ctx, TestThemes.PixelLight).plain) ?: Typeface.DEFAULT
-        val field = GridPagingCandidateViewAdapter::class.java.getDeclaredField("labelPaint").apply { isAccessible = true }
-        assertEquals(drawn, (field.get(object : GridPagingCandidateViewAdapter(TestThemes.PixelLight) {}) as Paint).typeface ?: Typeface.DEFAULT)
+        mockkObject(SceneBar)
+        try {
+            every { SceneBar.typeface(any(), any()) } returns Typeface.MONOSPACE
+            val grid = object : GridPagingCandidateViewAdapter(TestThemes.PixelLight) {}
+            for (name in listOf("labelPaint", "readingPaint")) {
+                val paint = GridPagingCandidateViewAdapter::class.java.getDeclaredField(name).apply { isAccessible = true }.get(grid) as Paint
+                assertEquals(name, Typeface.MONOSPACE, paint.typeface)
+            }
+        } finally {
+            unmockkObject(SceneBar)
+        }
     }
 }
