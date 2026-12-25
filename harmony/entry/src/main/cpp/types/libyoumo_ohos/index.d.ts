@@ -501,8 +501,26 @@ export interface Asks {
 
 /** What the keyboard writes into the field and where that leaves the cursor (youmo-board's session). Each call gives the
  *  writes to make. */
+/** What 复制 or 剪切 takes. */
+export interface FieldTaken {
+  /** selected, empty, wait (asked again), unread (left alone) or all. */
+  kind: string;
+  /** The whole field's, for all. */
+  text: string;
+}
+
 export class Editing {
   constructor();
+  /** takeOut's kind before the whole field is read, by the text's end: read where it is to be. */
+  takes(near: string | null, cursor: number | null): string;
+  /** Each side read up to [asked] units, and the cursor. */
+  takeOut(before: string | null, after: string | null, cursor: number | null, asked: number): FieldTaken;
+  /** 剪切 of the whole field, its text on the pasteboard. */
+  cutAll(before: string, after: string): FieldEdit[];
+  /** Text read before the cursor, by which sameField tells the field. */
+  saw(before: string, cursor: number): void;
+  /** The app started input again in a field like the one before: whether its text and cursor are as the writes left them. */
+  sameField(before: string | null, cursor: number | null): boolean;
   /** Backspace's swipe begins, the cursor and the field as read: not sure where it is, the swipe does nothing. */
   beginSelect(at: number | null, before: string | null, selected: string, after: string | null): void;
   /** Something else acts on the field: neither swipe goes on. */
@@ -708,6 +726,10 @@ export class Handwriting {
   turn(): InkTurn | null;
   /** The reading turn gave; null where the input method writes on no keys, or the engine failed (logged). */
   deliver(engine: Engine, learning: boolean): KeyReply | null;
+  /** The same field's input restarting, before the engine's input ends: the ink goes on, its reading taken back from the
+   *  engine till toldAgain. */
+  goOn(engine: Engine, learning: boolean): KeyReply | null;
+  toldAgain(engine: Engine, learning: boolean): KeyReply | null;
   /** The strokes of the piece the engine ended, to fade; null too where it failed (logged). */
   followed(engine: Engine): number[][] | null;
   /** The keyboard is gone; a run going is not waited for. Must be called: notice keeps this one and its models alive. */
@@ -2798,6 +2820,9 @@ export function doubleSpaceSecond(composing: boolean, before: number): string;
 
 /** The text of the setting double_space's choice, half-width without chineseMarks (英文标点); '' for off. */
 export function doubleSpaceText(choice: string, chineseMarks: boolean): string;
+
+/** 回车键直接发送 in a field whose Return is a new line: the action Return runs instead (EnterKeyType), none to leave it. */
+export function returnSends(pattern: number, app: string, placeholder: string): number | null;
 
 /** Long-press Return's 换行 and the clipboard's ⏎ in a field of pattern whose Return is a new line, or sends: 'key'
  *  Return's key, 'text' '\n' typed (a chat's 发送 never run), each after what is typed is committed; 'return' Return's

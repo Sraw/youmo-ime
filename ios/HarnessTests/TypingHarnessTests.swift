@@ -856,7 +856,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// ⋯'s buttons over pinyin typed: 简繁 and its like and 用我的输入习惯 leave it typed and the panel open; another keyboard
-    /// picked there leaves it typed.
+    /// picked there ends it.
     // @Uat("KB-474")
     func testPanelButtonsOverTypedText() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
@@ -890,9 +890,8 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["keyboard-Keys18"].waitForExistence(timeout: 3))
         app.buttons["keyboard-Keys18"].tap()
         XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5))
-        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
-        app.buttons["key-space"].tap()
-        XCTAssertEqual(fieldText(), written + "你")
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), written, "another keyboard ends the word")
     }
 
     private func openPanel() {
@@ -977,34 +976,86 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 
-    /// 选键盘's swipe: pinyin stays typed on the 18 keys; the nine keys', another engine's, put it in as Return does.
-    // @Uat("KB-474")
+    /// 切键盘 swiped over pinyin typed: its first candidate goes in, then the list opens, cancelled or not.
+    // @Uat("KB-518")
     func testChooseKeyboardSwipeOverTypedText() throws {
-        for (keyboard, there, typed, inField) in [("Keys18", "key-r1c1", "ni", "在这里打字"), ("NineKeys", "key-4", "", "ni")] {
+        for (row, there) in [("keyboard-Keys18", "key-r1c1"), ("keyboard-NineKeys", "key-4"), ("keyboard-cancel", "key-n")] {
             try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
             type("ni")
-            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            let first = app.buttons["cand-0"]
+            XCTAssertTrue(first.waitForExistence(timeout: 5))
+            let word = first.label
             drag("w", 0, -60)
-            XCTAssertTrue(app.buttons["keyboard-\(keyboard)"].waitForExistence(timeout: 3))
-            app.buttons["keyboard-\(keyboard)"].tap()
-            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), keyboard)
-            XCTAssertEqual(preedit.filter(\.isLetter), typed, keyboard)
-            XCTAssertEqual(fieldText(), inField, keyboard)
+            XCTAssertTrue(app.buttons[row].waitForExistence(timeout: 3))
+            XCTAssertEqual(fieldText(), word, "in before the list opens")
+            app.buttons[row].tap()
+            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), row)
+            XCTAssertEqual(preedit, "", row)
+            XCTAssertEqual(fieldText(), word, row)
         }
     }
 
-    /// 九键 chosen with 快速输入's keyword half typed: put in as Return does.
-    // @Uat("KB-474")
-    func testNineKeysChosenOverQuickInput() throws {
-        try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
+    /// 收起键盘, by a key's swipe or two fingers: the first candidate goes in before the keyboard does; with nothing typed
+    /// nothing does.
+    // @Uat("KB-518")
+    func testHideKeyboardOverTypedText() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\thide_keyboard\ntwo_finger_gestures=on;up=hide_keyboard")
+        let away = h.system.dismissed
+        type("ni")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let word = first.label
+        drag("w", 0, -60)
+        h.settle()
+        XCTAssertEqual(h.system.dismissed, away + 1)
+        XCTAssertEqual(h.proxy.text, word)
+        h.show()
+        XCTAssertEqual(preedit, "")
+        drag("w", 0, -60)
+        h.settle()
+        XCTAssertEqual(h.system.dismissed, away + 2)
+        XCTAssertEqual(h.proxy.text, word, "nothing typed")
+    }
+
+    /// Another keyboard picked in ⋯ over a word half typed: the word is gone, none of it in the field, as Android's; the one
+    /// ticked leaves it. So for 快速输入's keyword.
+    // @Uat("LC-68")
+    func testAnotherKeyboardPickedOverTypedText() throws {
+        try launch()
+        func choose(_ keyboard: String, _ there: String) {
+            h.controller.panels.act("keyboard")
+            XCTAssertTrue(app.buttons["keyboard-\(keyboard)"].waitForExistence(timeout: 3), keyboard)
+            app.buttons["keyboard-\(keyboard)"].tap()
+            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), keyboard)
+        }
+        func nothingLeft(_ note: String) {
+            XCTAssertEqual(preedit, "", note)
+            XCTAssertFalse(app.buttons["cand-0"].exists, note)
+            XCTAssertEqual(h.proxy.text, "", note)
+        }
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        choose("Full", "key-n")
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni", "the one there is")
+        choose("NineKeys", "key-4")
+        nothingLeft("26 to nine")
+        for key in ["6", "4"] { app.buttons["key-\(key)"].tap() }
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        choose("Full", "key-n")
+        nothingLeft("nine to 26")
+        type("ni")
+        choose("Keys18", "key-r1c1")
+        nothingLeft("26 to 18")
+        choose("Full", "key-n")
         h.controller.panels.act("quick_input")
         h.advance(0.3)
         type("zq")
-        drag("w", 0, -60)
-        XCTAssertTrue(app.buttons["keyboard-NineKeys"].waitForExistence(timeout: 3))
-        app.buttons["keyboard-NineKeys"].tap()
-        XCTAssertTrue(app.buttons["key-4"].waitForExistence(timeout: 5))
-        XCTAssertEqual(fieldText(), "zq")
+        choose("NineKeys", "key-4")
+        nothingLeft("快速输入's keyword")
+        choose("Full", "key-n")
+        type("nihao")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(h.proxy.text, "你好", "typed on")
     }
 
     /// The command 全/单 is 展开候选's key: the folded bar lists lone characters, the page's key shows it, either turns it off.

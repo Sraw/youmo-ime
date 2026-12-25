@@ -6,9 +6,6 @@
 # 只在应用 <why> (the app alone obeys it, the keyboard has nothing to; none now);
 # 部分 <values> P<n>, or 部分 <values> 做不到 <why> (read, but these values do nothing); 经由 <file> <text> (read by a name put together or a shared rule: where, and the text that does it).
 
-ohos	缺口	P5	没选中时复制、剪切什么也不做；安卓对整个框做，空框说「没有内容可以复制」；复制完也不提示、不收选中
-ohos	缺口	P6	没有「回车键直接发送」
-ohos	缺口	P7	应用在同一个框里重启输入时，按着的键和墨迹被清掉
 ohos	缺口	P8	长按 🌐、「更多…」换不到别的应用的键盘；框下没有「系统输入法设置」
 ohos	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
 ohos	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
@@ -64,7 +61,6 @@ ohos	设置	symbol_panel_locked	缺 P87
 ohos	设置	last_picker_type	缺 P87
 ohos	设置	keyboard_button_x	缺 P87
 ohos	设置	keyboard_button_y	缺 P87
-ohos	设置	enter_sends	缺 P6
 ohos	设置	floating_portrait_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
 ohos	设置	floating_landscape_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
 ohos	设置	floating_portrait_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])

@@ -1,3 +1,5 @@
+use youmo_board::field::{EditorTraits, ReturnSend, newline_commits, return_sends};
+
 /// Long-press Return's 换行 and the clipboard's ⏎ in a field of IME Kit's inputPattern [pattern] whose Return is a new
 /// line, or sends: [newline_commits](youmo_board::field::newline_commits)'s line break, never the field's action, what is
 /// typed committed first. IME Kit tells no more than the pattern and Return (ArkUI's chat TextArea and one-line TextInput
@@ -10,10 +12,7 @@ pub fn by(pattern: i32, return_is_newline: bool, sends: bool) -> &'static str {
     let text = matches!(pattern, -1..=1);
     // MULTILINE says it takes lines whatever its Return, as Android's multi-line flag
     let lines = return_is_newline || pattern == 1 || sends && text;
-    let commits = youmo_board::field::newline_commits(&youmo_board::field::EditorTraits {
-        is_multi_line: lines,
-        ..Default::default()
-    });
+    let commits = newline_commits(&EditorTraits { is_multi_line: lines, ..Default::default() });
     match (commits, return_is_newline) {
         (false, _) => "return",
         (true, true) => "key",
@@ -21,9 +20,58 @@ pub fn by(pattern: i32, return_is_newline: bool, sends: bool) -> &'static str {
     }
 }
 
+/// 回车键直接发送 ([return_sends](youmo_board::field::return_sends)) in a field of IME Kit's inputPattern [pattern] whose
+/// Return is a new line, of [app]: the action it is to run, `None` to leave the new line. IME Kit tells neither a send
+/// kept off Return nor what Android's QQ and WeChat mark their chat boxes by, so theirs is a box of lines with no
+/// placeholder (a Moments post, a comment say what to write there).
+pub fn sends(pattern: i32, app: &str, placeholder: &str) -> Option<i32> {
+    let package = match app {
+        "com.tencent.wechat" => "com.tencent.mm",
+        "com.tencent.mqq" => "com.tencent.mobileqq",
+        _ => return None,
+    };
+    let chat = placeholder.is_empty();
+    let traits = EditorTraits {
+        is_multi_line: true,
+        is_plain_text: matches!(pattern, -1..=1),
+        // as Android's chat boxes declare themselves
+        no_enter_action: true,
+        ime_action: Some(DONE),
+        no_suggestions: chat,
+        takes_content: chat,
+        ..Default::default()
+    };
+    match return_sends(&traits, package) {
+        // IME Kit's ENTER_KEY_TYPE_SEND is Android's number too
+        Some(ReturnSend::Action(id)) => Some(id),
+        _ => None,
+    }
+}
+
+/// IME Kit's ENTER_KEY_TYPE_DONE, Android's IME_ACTION_DONE.
+const DONE: i32 = 6;
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // @Uat("KB-470")
+    #[test]
+    fn return_sends_only_in_a_known_chat_box() {
+        for app in ["com.tencent.wechat", "com.tencent.mqq"] {
+            for pattern in [-1, 0, 1] {
+                assert_eq!(Some(4), sends(pattern, app, ""), "{app} {pattern}");
+            }
+            assert_eq!(None, sends(1, app, "这一刻的想法…"), "{app}: a post");
+            // number, phone, email, URL, password, a one-time code
+            for pattern in [2, 3, 5, 6, 7, 8, 13] {
+                assert_eq!(None, sends(pattern, app, ""), "{app} {pattern}");
+            }
+        }
+        assert_eq!(None, sends(1, "com.example.notes", ""));
+        // Android's names are not HarmonyOS's
+        assert_eq!(None, sends(1, "com.tencent.mm", ""));
+    }
 
     // @Uat("KB-370")
     #[test]

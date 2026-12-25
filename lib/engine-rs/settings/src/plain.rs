@@ -289,7 +289,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("symbols_panel_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("english_auto_caps", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("auto_pairs", Store::App, Kind::Bool, Value::Bool(true), EVERY),
-        plain("enter_sends", Store::App, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
+        plain("enter_sends", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain(
             "double_space",
             Store::App,

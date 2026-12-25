@@ -73,6 +73,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙：输入法列表能拖动排序，删了能撤销**。
 - **鸿蒙：语音包一行写着这台手机是边说边出字，还是说完一段才出**（增强包，说过几次话以后）。
 - **鸿蒙：「关于」多了内置数据的版本、本机处理器、提交时间和开发者页**：开发者页里有能导出的日志（没有你打的字、词和剪贴板内容）、编辑器信息检查器、引擎出错次数。内置数据超过半年时首页提醒更新。
+- **鸿蒙：没选中文字也能复制、剪切**：滑动和编辑菜单的 **复制**、**剪切** 没选中时对整个输入框做，和安卓一样；输入框是空的会说「没有内容可以复制」。复制完提示「已复制」，光标留在原处，接着打的字不会盖掉它。剪切先确认文字已经复制好才删；应用不让读全部文字时不动，并说一声。
+- **鸿蒙：回车键直接发送**：**通用输入** 里打开后，QQ、微信的聊天框里点回车就发送，长按回车换行。默认关。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
 - **旧手机上打字更跟手**：笔画每次切过来后第一次按分词不再卡一下（文字包 v5 起；旧文字包头一次用时先整理一遍，之后就快），英文全键盘每个键快了一倍，九键和 14、18 键第一次按 U 拆字也不停顿。
 - **并入基础词库的词笔画也打得出了**：用 **分词** 打，排在词典自带的词后面。鸿蒙、iPhone 上，五笔这些码表以前也打不出这些词，现在和安卓一样能打；升级后打开一次 App，它会在后台整理好。
@@ -80,7 +82,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- 鸿蒙：五笔的 **按键显示** 选了全部字根时，**按键字符和快捷键** 里不再给没改过的键也各写一行「字根占了位置」，只说你自己设的。
 - **鸿蒙、iPhone 的备份恢复到安卓，不再把 26 键、九键改过的键抄到乱序17、笔画上**：0.8.0 做的旧备份也一样，恢复出来就是原来手机上的样子。
+- **鸿蒙：应用刷新同一个输入框时，按着的键和写了一半的字不再丢**：按住 ⌫ 会接着删，手写的笔画留在原处。换到别的框、密码框照旧重新开始。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
 - 手机存储满了的那段时间学到的词、固定和删掉的词，腾出空间后会补存下来，不再丢；这时导入的词表没存下就不导入，直接告诉你，以前要等键盘重启后才发现没了。安卓、鸿蒙、iPhone 都有这个问题。
@@ -184,6 +188,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 按笔画或拆字查出的生僻字（比如 𠮨）也标读音了，按拆字查出的也能屏蔽。安卓、鸿蒙、iPhone 都有这个问题。
 - iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
+- iPhone：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
 
 ### Main changes
 
@@ -198,6 +203,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **iPhone's page of key characters and shortcuts is as full as Android's**: 乱序17 (while 双拼 types with it) and 笔画 (once added) have cards of their own; **使用变量** has **插入变量**, a list of every variable with its value now, and a line of what the text types now, a wrong name said in red; a swipe's text the key has no room for is told with what the key shows instead.
+- **iPhone can import a skin's key places with it**: tick **一起导入** as you confirm, and they go to **设置 → 布局**; left alone, only the looks come, as on Android. A theme with layouts can come without them too.
 - **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,
   double taps and corners are set in the app, in **Key characters and shortcuts**; those a layout file writes no longer
   work, and the import says so. When you update, the long presses and swipes your layouts already had move into the
@@ -247,6 +254,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **A backup of HarmonyOS or iPhone restored on Android no longer copies the 26 and nine keys' changes to 乱序17 and 笔画**: one made by 0.8.0 too comes back as it was on that phone.
+- HarmonyOS: with Wubi's **按键显示** at every root, the page of key characters and shortcuts no longer has a line for each key you never changed.
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, on HarmonyOS and iPhone too; 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android).
@@ -345,6 +354,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
+- iPhone: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 
 ---
 

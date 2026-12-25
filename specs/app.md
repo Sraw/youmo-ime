@@ -142,6 +142,15 @@ tell follows the last end. Not a change of size alone (`Resized.only`: folded, u
 out of, from wherever; the service's own listener on the two style keys, against the shape and style the views
 were made for), the system's `onCreateInputView` and a language picked anew keep it.
 
+The iPhone keeps the same rules with its own calls, all in `KeyboardViewController`. The app left (the home screen, another
+app) is a field finished: what is typed is dropped, nothing of it written to disk, and the keyboard shown again starts empty;
+控制中心 or an alert over the app (`hostLeaves` without the background's note) keeps it, a password's excepted. Another keyboard
+picked in ⋯ (`keyboardPicked`) drops it as `ViewRebuild::Setting` says, the one already ticked does not; the commands 切键盘 and
+收起键盘 put the first candidate in before they run (`typedIn`, Android's `afterPendingInput`). A new command that takes the keys
+away needs that call too. Held by `TypingHarnessTests`, `OverlayHarnessTests` and LC-03, LC-68, KB-518. 数字键盘's lock is in the
+process's memory on every platform and goes with it; on the iPhone, which names no app, `StickyPad` (ffi-ios `sticky_door`) lets
+it go once the host was left, no word came of its return and a field not seen before starts.
+
 A setting only the keys read (`remakeKeyboardsPrefs`: each input method's keyboard, 九键's letters and
 symbols, the marks' places, the long presses, the letters' case) does not make the view anew: `InputView.remakeKeyboards` ends what was typed the same way, drops
 `KeyboardWindow`'s keyboards and the bar's number row (`IdleUi.remakeNumberRow`) and shows the letters as a new view does, folds the bar's toolbar, starts the
@@ -369,6 +378,7 @@ What the rules are, in Rust for all three:
 - 第 2 / 3 个候选: `shortcut::picks`, of what is typed alone. Predictions and English's words come and go unasked, so a swipe there would put in a word not looked at; fewer candidates do nothing.
 - 中英切换: `InputMethods::switch_language`, a hardware Shift's `hardware_keys::toggle` with its memory of the Chinese one left, after a start in English the one 切换输入法 goes back to (`last_other_input_method`). 切到…: `switch_named`; `KeyCommand::method`
   names each, and `a_command_goes_to_each_input_method_there_is` holds the two lists together. One not in the user's list is said, never added for them. What is typed is left to the switch, as 🌐's.
+- 回车键直接发送: `field::return_sends`, by the application's Android name; HarmonyOS's names are mapped to it in `ffi-ohos/src/newline.rs`, a chat told by its box having no hint. `Typing.tellAction` keeps the action for the key to show and do; 换行 and held Return go past it (`Typing.breaksLine`).
 - 换行: a break where `field::newline_commits` allows one, never the field's own Return, which may send: said otherwise. On HarmonyOS and iOS it is marked text let stand, not a "\n" typed or a key pressed: a page, and a one-line field on iOS, takes those for Enter however plain its Return. On iOS where Return is the default one or sends, in a field of text (no password, address or number, `takes_new_line`), for the command, held Return and the clipboard's 换行 alike; elsewhere the two last are Return's own. Seen on the simulator, not told by Apple's documents: marked text never comes to a `shouldChangeTextIn`, so a chat that sends on "\n" there does not send; one that looks for "\n" in its text after the change does, and nothing the keyboard can write avoids that. A one-line field tells the same traits as a chat: the break is a space there. In an emoji or clipboard search it does nothing. On Android it is Shift+Enter, so a page that sends on Enter with Shift too still sends.
 - 删除前一个词: `word_before.rs` over at most `READ` units before the cursor. A 汉字 run is split by the pinyin model (`asks` the run, then `word_before` with its bounds), a
   run of letters and digits is one word, as 切词 has it, with `_` between them (`user_name`), an address by its parts, spaces go with the word before them, a mark, an emoji or a line break is one. It is deleted as ⌫'s swipe selects and deletes, on HarmonyOS
@@ -935,7 +945,9 @@ down and 0.75 of a key's height; none under 低, whose 0.8 is past it) is held 1
 makes the held one its key's tap first; a stroke too sends the held one first; anything else down sends it first, a cancel
 or the field's end (`BoardTouch::forget`, from `Touches::cancel` and `GlideInput.forget`) drops it. An app may restart the field's input after
 every edit: with a finger or ink on the keys the keyboard is not attached anew then (`KeyboardWindow.keepsTouch`), which would cancel the touch and wipe the ink, and a held one
-stays held (`FieldRestartTouchUatTest`). Another finger down on a
+stays held (`FieldRestartTouchUatTest`). HarmonyOS gives a field no id: `Typing.goesOn` takes it for the same one only with the same
+declaration and window, no password's, not hidden since, and the cursor and the text before it as last read or written (`Editing::same_field`: a cursor in the same place alone tells nothing); then no new
+field is told to the keys (`shown.fieldStarts`), and the piece goes on through `InkKeys::go_on`, as below. In doubt, a selection too, it is another. Another finger down on a
 letter while it is still drawn makes it a tap at once. None is held from the split gap (no key to tap). A fast typist's finger slides toward the next key before it lifts (25–30dp on a nine-key row),
 the next key down within ~40ms; iOS and HarmonyOS get the same through `Touches::wake_at`.
 Past it, on the lift the path, in key widths both ways, is read by `StrokeShape` (ime-core) and
