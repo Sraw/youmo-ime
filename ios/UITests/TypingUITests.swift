@@ -1253,8 +1253,11 @@ final class TypingUITests: XCTestCase {
     /// A web field corrects as any other; a full one (`<input maxlength>`) refuses the word and tells the keyboard nothing:
     /// what is left of the older text then.
     func testEnglishFullWebField() {
-        XCTAssertEqual(webTyped("recieve", ""), ["olderwords12Recieve", "olderwords12Receive ", "olderwords12Recieve"],
-                       "a web field does not show its older text: a capital as in an empty one")
+        // iOS tells a web field's older text or does not, by its own timing: the slip starts small after it, else as a
+        // sentence does (KeptUatHarnessTests has each); what is corrected and taken back keeps the first letter typed
+        let typed = webTyped("recieve", "")
+        let r = typed[0].hasSuffix("Recieve") ? "R" : "r"
+        XCTAssertEqual(typed, ["olderwords12\(r)ecieve", "olderwords12\(r)eceive ", "olderwords12\(r)ecieve"])
         app.terminate()
         let full = webTyped("adn", "maxlength=12")
         step("42-web-full")

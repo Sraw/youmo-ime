@@ -48,6 +48,38 @@ final class PanelPagesTests: XCTestCase {
         XCTAssertEqual(try phrases.list().off, ["latex.mb"])
     }
 
+    /// The time it was used does not write (a folder is in its way): the phrase is in the list all the same.
+    // @Uat("QU-321")
+    func testAPhraseIsSavedThoughWhenItWasUsedIsNot() throws {
+        let host = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: host) }
+        let phrases = QuickPhrases(host: host.path)
+        XCTAssertTrue(try phrases.put(old: nil, phrase: phrase("a", "甲"), now: 1))
+        let used = host.appendingPathComponent("data/quickphrase.d/mine.used.new")
+        try? FileManager.default.removeItem(at: used)
+        try FileManager.default.createDirectory(at: used.appendingPathComponent("x"), withIntermediateDirectories: true)
+        XCTAssertTrue(try phrases.put(old: nil, phrase: phrase("b", "乙"), now: 2))
+        XCTAssertEqual(try phrases.list().entries.map(\.key), ["a", "b"])
+    }
+
+    /// Edited into what another says, one is left; one copied again after 清空 is there once when 清空 is taken back.
+    // @Uat("TB-448", "TB-449")
+    func testAClipIsThereOnce() throws {
+        try keepingClipboard()
+        ClipStore.keepHere(try XCTUnwrap(Shared.container?.appendingPathComponent("clipboard")))
+        let clips = try XCTUnwrap(ClipStore.clips)
+        try clips.clear(now: 0)
+        for (at, t) in ["甲", "乙"].enumerated() { XCTAssertTrue(try clips.add(text: t, now: Int64(at + 1), limit: 9)) }
+        let recent = { try clips.list(favorites: false).map(\.shown) }
+        let gone = try clips.deleteRecent(id: nil)
+        XCTAssertTrue(try clips.add(text: "甲", now: 5, limit: 9))
+        XCTAssertTrue(try clips.undo(undo: gone))
+        XCTAssertEqual(try recent().sorted(), ["乙", "甲"])
+        let id = try XCTUnwrap(try clips.list(favorites: false).first { $0.shown == "乙" }).id
+        XCTAssertEqual(try clips.setText(id: id, text: "甲"), "saved")
+        XCTAssertEqual(try recent(), ["甲"])
+    }
+
     /// A file of 0.5.x: Chinese after a keyword is its note; one all Chinese has none, is said and listed till given one.
     // @Uat("QU-27")
     func testOldKeywordsInChinese() throws {
