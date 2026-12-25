@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { SwipeCommandGroup, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
+import { Settings } from '../main/ets/common/Settings';
 
 function stored(): SwipeStored {
   return { swipes: '', lists: undefined, up: true, down: true, upAt: 'TopRight', downAt: 'TopLeft', scroll: '', pet: '' };
@@ -63,6 +64,18 @@ export default function keySwipesTest() {
       const back = swipeWrites(now, stored());
       expect(JSON.stringify(back.removes)).assertEqual('["key_lists"]');
       expect(swipeWrites(was, stored()).puts.length).assertEqual(0);
+    });
+
+    it('puts what its door holds back into the settings, but the sideways ways', 0, () => {
+      const now: SwipeStored = { swipes: '@1\tfirst-up', lists: '@2', up: false, down: true, upAt: 'TopLeft', downAt: 'TopRight',
+        scroll: '@1', pet: '@1;tap=copy', left: true, right: true };
+      const s = new Settings();
+      storedIn(s, now);
+      expect(JSON.stringify(swipeWrites(now, storedOf(s)))).assertEqual('{"puts":[],"removes":[]}');
+      expect(s.swipeLeft || s.swipeRight).assertFalse();
+      now.lists = undefined;
+      storedIn(s, now);
+      expect(s.keyLists).assertUndefined();
     });
 
     it('gives 乱序17 a tab while 双拼 types on it, 笔画 while added, and each drawn layout once', 0, () => {

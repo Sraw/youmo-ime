@@ -28,7 +28,7 @@ import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
-  capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
+  capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedIn, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
@@ -556,6 +556,7 @@ struct KeySwipesPage {
     const now = door.stored();
     const w = swipeWrites(this.written, now);
     this.written = now;
+    storedIn(this.s, now);
     if (w.puts.length === 0 && w.removes.length === 0) {
       return;
     }
@@ -651,11 +652,7 @@ struct KeySwipesPage {
         says === 'press' ? '将所有按键的长按字符恢复为内置默认值？滑动列是新版本的设置，保持不变。' :
           '将所有按键的长按字符和滑动列恢复为内置默认值？',
       primaryButton: { value: '取消', action: () => {} },
-      secondaryButton: { value: '确定', action: () => {
-        this.acted(this.door?.resetAll() ?? false);
-        this.s.petActions = this.door?.stored().pet ?? this.s.petActions;
-        this.pet = petActionsRead(this.s.petActions);
-      } }
+      secondaryButton: { value: '确定', action: () => this.acted(this.door?.resetAll() ?? false) }
     });
   }
 

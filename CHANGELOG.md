@@ -128,6 +128,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 关掉的自定义短语，编辑以后还是关着；它不再有拖动的把手，排在哪儿由 **候选位置** 定。安卓。
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
+- 鸿蒙：在 **按键字符和快捷键** 里改了几个键，不离开这一页又设宠物手势，再改别的键时，前面改的键不再丢；**全部恢复默认** 撤销后再选手势，别的手势也还在。
 
 ### Main changes
 
@@ -241,6 +242,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: with the screen reader on, a double tap on the arrows and ⌫ in text editing works. Key effects and the pet hold still when the system's animations are off.
 - HarmonyOS: a clipboard suggestion that could not go in stays on the bar, to be tapped again.
 - HarmonyOS: a word list that could not be merged into the base dictionary, the phone being full, no longer leaves half of one behind.
+- HarmonyOS: keys changed on the key characters page are no longer lost when a pet gesture is set and another key changed without leaving the page; a gesture chosen after undoing 全部恢复默认 keeps the others.
 
 ---
 

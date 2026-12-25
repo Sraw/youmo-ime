@@ -255,6 +255,19 @@ export function storedOf(s: Settings): SwipeStored {
   };
 }
 
+// what the page's door holds now put back into [s], so that all that reads the settings after an action reads its change.
+// 左滑 and 右滑 are not the door's to change, and storedOf gives them as they take effect
+export function storedIn(s: Settings, now: SwipeStored): void {
+  s.keySwipes = now.swipes;
+  s.keyLists = now.lists;
+  s.swipeUp = now.up;
+  s.swipeDown = now.down;
+  s.swipeUpAt = now.upAt;
+  s.swipeDownAt = now.downAt;
+  s.scrollLists = now.scroll;
+  s.petActions = now.pet;
+}
+
 export class SwipeWrites {
   puts: [string, preferences.ValueType][] = [];
   removes: string[] = [];
