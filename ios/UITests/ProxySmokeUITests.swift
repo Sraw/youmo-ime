@@ -281,6 +281,39 @@ extension TypingUITests {
         })
     }
 
+    /// 数字键盘 locked, 控制中心 pulled down and put away, the keyboard up and then put away: still locked in another field of
+    /// the app. The controller put away has to outlive the overlay: it alone hears that its own host is back.
+    // @Uat("PAN-42")
+    func testTheLockedNumbersThroughControlCentre() throws {
+        try proxyOn()
+        launch(["-nativeFields", "YES", "-fieldTests", "YES", "-sameKind", "YES"])
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func over() {
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.005))
+                .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6)))
+            sleep(5)
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+                .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+            sleep(2)
+        }
+        func numbers(_ field: String, _ note: String) {
+            reach(app.textFields[field])
+            app.textFields[field].tap()
+            XCTAssertTrue(app.buttons["key-back"].waitForExistence(timeout: 5), "\(note): \(app.debugDescription)")
+        }
+        app.buttons["key-numbers"].tap()
+        app.buttons["key-back"].press(forDuration: 0.8)
+        over()
+        XCTAssertTrue(app.buttons["key-back"].waitForExistence(timeout: 5), "the same field")
+        numbers("field2", "another field")
+        reach(app.buttons["hideKeyboard"])
+        app.buttons["hideKeyboard"].tap()
+        XCTAssertTrue(app.buttons["key-back"].waitForNonExistence(timeout: 5))
+        over()
+        numbers("nativeField", "put away meanwhile")
+        print("youmo: life \(proxyLife().calls.suffix(40))")
+    }
+
     /// The real proxy does each of ProxyCases as FakeProxy does; then each gesture the harness gives as values, once
     /// by a real finger and a real timer: the space slid, ⌫ held on pinyin, two thumbs at once, a glide, a candidate held.
     func testProxySmoke() throws {

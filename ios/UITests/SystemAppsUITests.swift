@@ -55,4 +55,17 @@ extension TypingUITests {
         app.buttons["key-space"].tap()
         wait("你（你）", "still in pairs, the cursor between")
     }
+
+    /// 收起键盘 swiped over a word half typed: the app has the word though the keyboard goes at once.
+    // @Uat("KB-518")
+    func testTheWordIsInBeforeTheKeyboardGoes() {
+        launch(options: "key_swipes=@1\\tfirst-up\\nfull/w.up\\thide_keyboard")
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let word = app.buttons["cand-0"].label
+        let w = app.buttons["key-w"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        w.press(forDuration: 0.05, thenDragTo: w.withOffset(CGVector(dx: 0, dy: -60)))
+        XCTAssertTrue(app.buttons["key-space"].waitForNonExistence(timeout: 5), "put away")
+        wait(word)
+    }
 }
