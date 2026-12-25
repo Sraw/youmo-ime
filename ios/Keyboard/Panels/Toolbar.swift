@@ -215,18 +215,20 @@ final class Toolbar: UIView {
     /// The menu key's tap, there or taken off: the 工具栏 command's.
     func menuTapped() {
         if over != nil { return goBack() }
-        fold.menuTapped()
+        fold.menuTapped(now: KeyClock.now())
         setNeedsLayout()
     }
 
     // to the toolbar, or the bar at rest where it has nothing to open
     private func goBack() {
         guard over != nil else {
-            fold.menuTapped()
+            fold.menuTapped(now: KeyClock.now())
             return setNeedsLayout()
         }
         backed()
-        if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped() }
+        // a copy offered under the sum
+        if over != nil { return setNeedsLayout() }
+        if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped(now: KeyClock.now()) }
         setNeedsLayout()
     }
 
@@ -247,7 +249,7 @@ final class Toolbar: UIView {
         guard g.state == .ended else { return }
         let t = g.translation(in: self)
         guard barSwipedAcross(x: t.x, y: t.y, threshold: max(Self.button, 40)) else { return }
-        if fold.swiped() { setNeedsLayout() }
+        if fold.swiped(now: KeyClock.now()) { setNeedsLayout() }
     }
 
     private let hold = ButtonHold()
@@ -268,7 +270,7 @@ final class Toolbar: UIView {
                 if key == Self.back {
                     self.goBack()
                 } else if key == Self.menu {
-                    self.fold.menuTapped()
+                    self.fold.menuTapped(now: KeyClock.now())
                     self.setNeedsLayout()
                 } else {
                     self.tapped(key)

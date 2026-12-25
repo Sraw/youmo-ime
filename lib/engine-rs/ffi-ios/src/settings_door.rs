@@ -143,7 +143,8 @@ mod tests {
         assert_eq!(rows["Prediction"].value, on(true));
         assert_eq!(rows["Prediction"].kind, SettingKind::Switch);
         assert!(!rows["ShuangpinUnpairedSlips"].enabled && !rows["stroke_lift"].shown);
-        assert!(!rows.contains_key("clipboard_suggestion"), "not a setting of iOS");
+        assert_eq!(rows["clipboard_clear_urls"].value, on(true));
+        assert!(!rows.contains_key("voice_key"), "not a setting of iOS");
         let stored = HashMap::from([
             ("Abbreviations".to_string(), on(false)),
             ("key_drawing".to_string(), text("StrokeFilter")),

@@ -27,6 +27,7 @@ use crate::unicode_door::*;
 use crate::zones_door::*;
 use std::collections::HashMap;
 use std::sync::Arc;
+use youmo_kept::clips::ClipCard;
 
 struct NoClock;
 
@@ -58,10 +59,11 @@ fn picks() -> RecentPicks {
 fn of_the_panels(home: &str) -> Vec<Door> {
     let pieces = ClipPieces::new(text("好的"), 9, None);
     let clips = Clips::new(format!("{home}/clips"));
-    let search = ClipSearch::new(clips.clone(), false, true, None).unwrap();
+    let search = ClipSearch::new(clips.clone(), false, true, true, None).unwrap();
     let book = EmojiBook::new(String::new());
     let query = EmojiQuery::new();
     let fold = BarFold::new();
+    let card = ClipCard { id: 1, shown: text("•"), time: 1, sensitive: true, masked: true };
     vec![
         ("ClipPieces::new", Box::new(|| assert!(ClipPieces::new(text("好"), 9, None).texts().is_empty()))),
         ("ClipPieces::texts", on(&pieces, |p| assert!(p.texts().is_empty()))),
@@ -71,7 +73,11 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("starts_sweep", Box::new(|| assert!(starts_sweep(99.0, 0.0, 1.0).is_none()))),
         ("sweep_scrolls", Box::new(|| assert_eq!(sweep_scrolls(99.0, 0.0, 99.0, 99, 9, 1.0), 0))),
         ("ClipSearch::find", on(&search, |s| assert!(s.find(text("h"), 9, 99).is_empty()))),
-        ("clip_actions", Box::new(|| assert!(clip_actions(false, false).is_empty()))),
+        ("clip_actions", Box::new(move || assert!(clip_actions(false, card.clone(), false).is_empty()))),
+        (
+            "clean_link",
+            Box::new(|| assert_eq!(clean_link(text("https://a.com/?utm_source=x")), "https://a.com/?utm_source=x")),
+        ),
         ("clip_page_shows", Box::new(|| assert_eq!(clip_page_shows(false, false, true), ""))),
         ("clip_shows_enter", Box::new(|| assert!(!clip_shows_enter(true, true)))),
         ("quick_list_opens", Box::new(|| assert!(!quick_list_opens(true, true, true)))),
@@ -111,9 +117,12 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("BarFold::evenly", on(&fold, |f| f.evenly(true))),
         ("BarFold::addresses", on(&fold, |f| f.addresses(true))),
         ("BarFold::addresses_shown", on(&fold, |f| assert!(!f.addresses_shown()))),
-        ("BarFold::menu_tapped", on(&fold, |f| f.menu_tapped())),
+        ("BarFold::menu_tapped", on(&fold, |f| f.menu_tapped(0))),
+        ("BarFold::copied", on(&fold, |f| assert!(!f.copied(0, 0)))),
+        ("BarFold::clip_wake_at", on(&fold, |f| assert_eq!(f.clip_wake_at(), None))),
+        ("BarFold::drop_clip", on(&fold, |f| f.drop_clip())),
         ("BarFold::field_started", on(&fold, |f| f.field_started(false))),
-        ("BarFold::swiped", on(&fold, |f| assert!(!f.swiped()))),
+        ("BarFold::swiped", on(&fold, |f| assert!(!f.swiped(0)))),
         ("panel_layout", Box::new(|| assert_eq!(panel_layout(text("Emoji"), text("<row>"), false, text("")), "<row>"))),
         ("bar_icon", Box::new(|| assert_eq!(bar_icon(text("word_hint"), true), ""))),
         ("feedback_flipped", Box::new(|| assert_eq!(feedback_flipped(text("Enabled"), None), "Enabled"))),

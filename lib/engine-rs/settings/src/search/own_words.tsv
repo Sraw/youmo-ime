@@ -16,6 +16,7 @@ own_quick_switch_summary	隔一会儿再按切换键，回到上一个用的输�
 own_look_summary	主题、键盘大小、按键样式	Themes, keyboard size, key style
 own_backup_summary	设置、词和主题存成一个文件	Settings, words and themes in one file
 own_quick_phrases_summary	存好的文字，在键盘上点「快速输入」，打关键词的开头来挑	Text you have saved: tap Quick input on the keyboard and type the start of its keyword
+own_clear_urls_summary	复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），没有安卓版去得全。不改动系统剪贴板。	Take common tracking parameters (utm_ and some big sites' own) off copied links before they enter clipboard history; fewer than on Android. The system clipboard is left unchanged.
 own_intro_voice_fun_body	更准的增强语音包，在首页导入。语音写法把单位写成符号（50毫克 → 50mg），也能自己定写法。	A more accurate voice pack: import it on the first page. Voice writing turns units into symbols (50毫克 → 50mg), and takes your own rules.
 own_level_auto_high	自动（本机：高档）	Auto (this device: high)
 own_look_summary_ohos	主题、布局、键盘大小，分体、悬浮	Themes, layouts, keyboard size, split, floating

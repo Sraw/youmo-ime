@@ -1,0 +1,17 @@
+{"providers":{
+"any":{"urlPattern":"^https?://","rules":["utm_\\w+","gclid","gclsrc","gbraid","wbraid","dclid","srsltid","fbclid","msclkid","ttclid","twclid","yclid","igshid","mc_cid","mc_eid","mkt_tok","_hsenc","_hsmi","__hstc","__hssc","__hsfp"]},
+"bilibili":{"urlPattern":"^https?://([^/?#]+\\.)?(bilibili\\.com|b23\\.tv)([/?#]|$)","rules":["spm_id_from","from_spmid","vd_source","share_\\w+","unique_k","bbid","buvid","is_story_h5","plat_id","up_id","timestamp"]},
+"taobao":{"urlPattern":"^https?://([^/?#]+\\.)?(taobao|tmall|1688|aliexpress|alibaba|fliggy)\\.(com|hk|ru)([/?#]|$)","rules":["spm","scm","ali_refid","ali_trackid","utparam","ut_sk","share_crt_v","suid","sp_tk"]},
+"weixin":{"urlPattern":"^https?://mp\\.weixin\\.qq\\.com([/?#]|$)","rules":["chksm","scene","subscene","sharer_\\w+","mpshare","srcid","clicktime","enterid","ascene","exportkey","pass_ticket"]},
+"weibo":{"urlPattern":"^https?://([^/?#]+\\.)?weibo\\.(com|cn)([/?#]|$)","rules":["wm","sourcetype","featurecode"]},
+"xiaohongshu":{"urlPattern":"^https?://([^/?#]+\\.)?xiaohongshu\\.com([/?#]|$)","rules":["xhsshare","share_from_user_hidden","shareRedId","share_id","appuid","apptime","app_platform","app_version","author_share"]},
+"baidu":{"urlPattern":"^https?://([^/?#]+\\.)?baidu\\.com([/?#]|$)","rules":["rsv_\\w+","inputT"]},
+"youtube":{"urlPattern":"^https?://(([^/?#]+\\.)?youtube\\.com|youtu\\.be)([/?#]|$)","rules":["si","pp","feature"]},
+"x":{"urlPattern":"^https?://([^/?#]+\\.)?(x|twitter)\\.com/[^/?#]+/status/","rules":["s","t","ref_src","ref_url"]},
+"instagram":{"urlPattern":"^https?://([^/?#]+\\.)?instagram\\.com([/?#]|$)","rules":["igsh"]},
+"facebook":{"urlPattern":"^https?://([^/?#]+\\.)?facebook\\.com([/?#]|$)","rules":["mibextid","__tn__","__cft__\\[\\d+\\]"]},
+"reddit":{"urlPattern":"^https?://([^/?#]+\\.)?reddit\\.com([/?#]|$)","rules":["share_id","rdt"]},
+"spotify":{"urlPattern":"^https?://open\\.spotify\\.com([/?#]|$)","rules":["si"]},
+"amazon":{"urlPattern":"^https?://([^/?#]+\\.)?amazon\\.[a-z.]+([/?#]|$)","rules":["pd_rd_\\w+","pf_rd_\\w+","qid","sr","crid","sprefix","dib","dib_tag","ref_?","content-id"]},
+"google":{"urlPattern":"^https?://www\\.google\\.[a-z.]+/search\\?","rules":["ei","ved","sca_esv","sca_upv","gs_lcp","gs_lcrp","sclient","aqs","rlz","sxsrf","iflsig","uact","sourceid"]}
+}}

@@ -44,6 +44,8 @@ final class KeyboardHarness {
         Shared.testContainer = home
         Shared.testSettings = settings
         Shared.testResources = Bundle(for: KeyboardHarness.self)
+        // an earlier test's copy is not offered on this one's bar
+        PasteMarks.seen = UIPasteboard.general.changeCount
         KeyClock.test = clock
         OffMain.test = offMain
         // an animation's completion waits for the real clock, which the tests do not move
@@ -256,6 +258,7 @@ final class KeyboardHarness {
         letGone()
         Typing.resetForTests()
         settle()
+        KeyFeedback.told = nil
         KeyClock.test = nil
         OffMain.test = nil
         UIView.setAnimationsEnabled(true)
@@ -385,6 +388,9 @@ final class KeyboardHarness {
             }
             if let control = o as? UIControl, !control.isEnabled { return XCTFail("\(o) is not enabled") }
         }
+        // the touch a gesture recognizer sees
+        let middle = frame(of: o)
+        controller?.tapFeel.began(on: window.hitTest(CGPoint(x: middle.midX, y: middle.midY), with: nil))
         if let cell = o as? UICollectionViewCell, let list = cell.superview(of: UICollectionView.self),
            let at = list.indexPath(for: cell) {
             if held != nil { return XCTFail("a cell's long press is a gesture recognizer's: a UI test's") }

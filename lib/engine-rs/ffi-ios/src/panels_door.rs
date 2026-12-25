@@ -6,6 +6,7 @@ use crate::panics::calm;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
+use youmo_board::posted::NEVER;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::toolbar::{self, Button, Moved, Own, Place, Room, Situation, ToolbarConfig};
 use youmo_board::{a11y_tree, a11y_words, bar_icons, emoji_tones};
@@ -512,14 +513,38 @@ impl BarFold {
         calm(|| false, || held(&self.0).shown() == Display::Addresses)
     }
 
-    /// The menu key's tap and the 工具栏 command's.
-    pub fn menu_tapped(&self) {
+    /// The menu key's tap and the 工具栏 command's, at `now` (uptime ms).
+    pub fn menu_tapped(&self, now: i64) {
         calm(
             || {},
             || {
-                held(&self.0).menu_tapped(0);
+                held(&self.0).menu_tapped(now);
             },
         )
+    }
+
+    /// Something was copied, first seen `ago` ms before `now` (uptime ms): whether it is offered still.
+    pub fn copied(&self, now: i64, ago: i64) -> bool {
+        let offered = |bar: &mut IdleBar| {
+            // a clock turned back tells nothing
+            let fresh = ago >= 0 && idle_bar::clip_recent(-ago, 0);
+            bar.drop_clip();
+            if fresh {
+                bar.copied(false, now - ago);
+            }
+            fresh
+        };
+        calm(|| false, || offered(&mut held(&self.0)))
+    }
+
+    /// Uptime ms it is to be dropped at, asked again after each change; nil for none.
+    pub fn clip_wake_at(&self) -> Option<i64> {
+        calm(|| None, || Some(held(&self.0).wake_at()).filter(|at| *at != NEVER))
+    }
+
+    /// Its time up, used, or put away.
+    pub fn drop_clip(&self) {
+        calm(|| {}, || held(&self.0).drop_clip())
     }
 
     pub fn field_started(&self, password: bool) {
@@ -533,8 +558,8 @@ impl BarFold {
 
     /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed
     /// anything.
-    pub fn swiped(&self) -> bool {
-        calm(|| false, || held(&self.0).swiped(0).is_some())
+    pub fn swiped(&self, now: i64) -> bool {
+        calm(|| false, || held(&self.0).swiped(now).is_some())
     }
 }
 

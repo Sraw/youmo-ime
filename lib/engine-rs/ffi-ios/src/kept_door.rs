@@ -14,6 +14,7 @@ use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
 use youmo_kept::panel::{self, GivenPhrases, page};
 use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
+use youmo_kept::trackers;
 
 // the texts' bytes at most: an opening holds the file, its texts and the search's copy at once, ~3 times it
 const ROOM: usize = 2 << 20;
@@ -24,6 +25,7 @@ pub struct Clip {
     pub text: String,
     pub favorite: bool,
     pub time: i64,
+    pub sensitive: bool,
 }
 
 #[uniffi::remote(Record)]
@@ -31,6 +33,8 @@ pub struct ClipCard {
     pub id: i64,
     pub shown: String,
     pub time: i64,
+    pub sensitive: bool,
+    pub masked: bool,
 }
 
 #[uniffi::remote(Record)]
@@ -310,16 +314,18 @@ pub struct ClipSearch(panel::ClipSearch);
 
 #[uniffi::export]
 impl ClipSearch {
-    /// Those of the page it is opened on first; 最近 only while the history is on. Latin letters alone with no [engine].
+    /// Those of the page it is opened on first; 最近 only while the history is on; none that [mask] (隐藏敏感信息) draws as
+    /// dots. Latin letters alone with no [engine].
     #[uniffi::constructor]
     pub fn new(
         clips: Arc<Clips>,
         favorites: bool,
         listening: bool,
+        mask: bool,
         engine: Option<Arc<Keyboard>>,
     ) -> Result<Arc<Self>, TypingError> {
         let mut search = panel::ClipSearch::of(engine.as_ref().map(|e| e.typist()).as_deref());
-        told(search.begin(&clips.0, favorites, listening))?;
+        told(search.begin(&clips.0, favorites, listening, mask))?;
         Ok(Arc::new(Self(search)))
     }
 
@@ -338,11 +344,10 @@ impl ClipSearch {
     }
 }
 
-/// A clip's long-press menu, Android's names for its lines (`Favorite`, `MoveFirst`, …); none is sensitive, as what is
-/// marked so is never kept.
+/// A card's long-press menu, Android's names for its lines (`Favorite`, `MoveFirst`, …).
 #[uniffi::export]
-pub fn clip_actions(favorites: bool, first: bool) -> Vec<String> {
-    calm(Vec::new, || names(pages::actions(page(favorites), false, false, first, false)))
+pub fn clip_actions(favorites: bool, card: ClipCard, first: bool) -> Vec<String> {
+    calm(Vec::new, || names(pages::actions(page(favorites), card.sensitive, card.masked, first, false)))
 }
 
 /// What the panel's page shows: `List`, `Empty` or `EnableListening`.
@@ -396,6 +401,13 @@ pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {
     calm(String::new, || format!("{:?}", pages::favorites_empty(listening, limit)))
 }
 
+/// 去除链接中的跟踪参数: [text] with its link's trackers off, else as it is. Off the main thread: a process's first link
+/// compiles the table.
+#[uniffi::export]
+pub fn clean_link(text: String) -> String {
+    calm(|| text.clone(), || trackers::clean(text.clone()))
+}
+
 /// The clipboard's history and favourites in the App Group's [dir].
 #[derive(uniffi::Object)]
 pub struct Clips(clips::Clips);
@@ -422,13 +434,14 @@ impl Clips {
         told(self.0.left_out())
     }
 
-    pub fn list(&self, favorites: bool) -> Result<Vec<ClipCard>, TypingError> {
-        told(self.0.cards(favorites))
+    /// [mask]: 隐藏敏感信息, the sensitive drawn as dots.
+    pub fn list(&self, favorites: bool, mask: bool) -> Result<Vec<ClipCard>, TypingError> {
+        told(self.0.cards(favorites, mask))
     }
 
     /// The kinds of a page's clips; off the main thread.
-    pub fn kinds(&self, favorites: bool) -> Result<ClipKinds, TypingError> {
-        told(self.0.kinds(favorites))
+    pub fn kinds(&self, favorites: bool, mask: bool) -> Result<ClipKinds, TypingError> {
+        told(self.0.kinds(favorites, mask))
     }
 
     /// The favourites whole, for a backup: 最近 never goes in one.
@@ -445,12 +458,17 @@ impl Clips {
         told(self.0.add(text, now, limit))
     }
 
+    /// A copy, [sensitive] as it was marked; the answer as [add](Self::add)'s.
+    pub fn take(&self, text: String, sensitive: bool, now: i64, limit: i32) -> Result<bool, TypingError> {
+        told(self.0.take(text, sensitive, now, limit)).map(|id| id.is_some())
+    }
+
     /// How many of 最近 a limit takes, now gone.
     pub fn trim(&self, limit: i32) -> Result<u32, TypingError> {
         told(self.0.trim(limit))
     }
 
-    /// `added`, `already`, `gone` or `full`.
+    /// `added`, `sensitive` (added, and in no backup), `already`, `gone` or `full`.
     pub fn favorite(&self, id: i64, now: i64) -> Result<String, TypingError> {
         told(self.0.favorite(id, now)).map(Into::into)
     }

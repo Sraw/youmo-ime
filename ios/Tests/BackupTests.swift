@@ -66,7 +66,7 @@ final class BackupTests: XCTestCase {
 
     private func favorite(_ text: String, on p: Phone) throws {
         XCTAssertTrue(try clips(p).add(text: text, now: 1, limit: 10))
-        _ = try clips(p).favorite(id: try XCTUnwrap(try clips(p).list(favorites: false).first).id, now: 2)
+        _ = try clips(p).favorite(id: try XCTUnwrap(try clips(p).list(favorites: false, mask: true).first).id, now: 2)
     }
 
     /// What [full] backed up of the quick phrases, in their order.
@@ -143,7 +143,7 @@ final class BackupTests: XCTestCase {
         XCTAssertTrue(clips(p).restored())
         try clips(p).takeIn()
         XCTAssertEqual(try clips(p).favorites().map(\.text), ["公园"])
-        XCTAssertEqual(try clips(p).list(favorites: false).map(\.shown), ["散步"], "最近 as it was")
+        XCTAssertEqual(try clips(p).list(favorites: false, mask: true).map(\.shown), ["散步"], "最近 as it was")
         XCTAssertEqual(p.settings.string(forKey: ThemeStore.lightKey), "user:mint#light")
         let mint = try XCTUnwrap(Themes(home: p.dir.path).list().first { $0.id == "mint" })
         XCTAssertTrue(mint.drawn, "ready for the keyboard as it is placed")

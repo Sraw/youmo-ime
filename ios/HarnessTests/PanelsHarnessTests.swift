@@ -13,27 +13,39 @@ final class PanelsHarnessTests: HarnessCase {
 
     private var notice: String { app.staticTexts["notice"].waitForExistence(timeout: 3) ? app.staticTexts["notice"].label : "" }
 
-    /// Nothing read or kept of a copy marked secret, or of a file's (the password's field: testClipboardPrivate's
+    /// A copy marked secret is kept as dots, said so to VoiceOver, and typed by a tap; nothing is kept of a file's (the password's field: testClipboardPrivate's
     /// XCUITest; what ours does in one: ClipTakeTests).
     // @From("testClipboardPrivate")
     func testClipboardPrivate() throws {
         try launch(["-testPanels", "YES", "-fillClips", "0"])
-        // what TestPanelFields' 复制保密的 and 复制文件 copy
-        let copies: [(String, [[String: Any]], String)] = [
-            ("copySecret", [["public.utf8-plain-text": "hush", "org.nspasteboard.ConcealedType": Data()]], "这段内容标了保密，键盘不读，请用系统的粘贴"),
-            ("copyFile", [["public.file-url": URL(fileURLWithPath: "/tmp/a.png")]], "剪贴板里没有文字"),
-        ]
-        for (copy, items, said) in copies {
-            UIPasteboard.general.items = items
-            panel("clipboard")
-            XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5))
-            app.buttons["clip-paste"].tap()
-            XCTAssertEqual(notice, said)
-            app.buttons["clip-back"].tap()
-            panel("clipboard")
-            XCTAssertFalse(cell("clip-0").waitForExistence(timeout: 2), "\(copy) kept")
-            app.buttons["clip-back"].tap()
-        }
+        // what TestPanelFields' 复制文件 and 复制保密的 copy
+        UIPasteboard.general.items = [["public.file-url": URL(fileURLWithPath: "/tmp/a.png")]]
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5))
+        app.buttons["clip-paste"].tap()
+        XCTAssertEqual(notice, "剪贴板里没有文字")
+        app.buttons["clip-back"].tap()
+        panel("clipboard")
+        XCTAssertFalse(cell("clip-0").waitForExistence(timeout: 2), "a file kept")
+        app.buttons["clip-back"].tap()
+
+        UIPasteboard.general.items = [["public.utf8-plain-text": "hush", "org.nspasteboard.ConcealedType": Data()]]
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        XCTAssertFalse(h.elements().contains { ($0.object as? UILabel)?.text?.contains("hush") == true }, "drawn")
+        let clips = try XCTUnwrap(ClipStore.clips)
+        XCTAssertEqual(try clips.list(favorites: false, mask: true).map(\.sensitive), [true])
+        cell("clip-0").tap()
+        until("hush typed") { self.fieldText() == "hush" }
+        h.settings.asTheApp { h.settings.set(false, forKey: ClipSettings.masksKey) }
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "hush", "隐藏敏感信息 off")
+    }
+
+    private func until(_ what: String, line: UInt = #line, _ done: () -> Bool) {
+        XCTAssertTrue(h.until(5, done), "\(what): \(app.debugDescription)", line: line)
     }
 
     /// The row over the cards: each kind its own, 全部 again with the last of one.
@@ -58,7 +70,7 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["clip-kind-2"].exists)
         XCTAssertFalse(cell("clip-1").exists, "all shown again")
         // the last link gone: all of them
-        let link = try XCTUnwrap(clips.list(favorites: false).first { $0.shown.hasPrefix("https") })
+        let link = try XCTUnwrap(clips.list(favorites: false, mask: true).first { $0.shown.hasPrefix("https") })
         _ = try clips.deleteRecent(id: link.id)
         app.buttons["clip-favorites"].tap()
         app.buttons["clip-recent"].tap()

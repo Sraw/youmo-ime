@@ -2343,6 +2343,8 @@ export interface Clip {
   text: string;
   favorite: boolean;
   time: number;
+  /** Never here: HarmonyOS marks no copy so. */
+  sensitive: boolean;
 }
 
 /** What an undo puts back. */
@@ -2362,6 +2364,8 @@ export interface ClipCard {
   id: number;
   shown: string;
   time: number;
+  sensitive: boolean;
+  masked: boolean;
 }
 
 /** `kinds`: a clip's by the filter's bits (1 号码, 2 链接, 4 地址), as `ids` go; `offered`: all there are. */
