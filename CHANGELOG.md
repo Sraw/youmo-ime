@@ -71,6 +71,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **有的主题选中的格子看不清字**：简蓝、素雅的深色版里，长按弹出的符号选中后是白底白字；现在换成和 **⋯** 面板亮起的按钮一样的颜色。清心、橙风、墨灰、奶油这些主题里太淡的选中格子、首选词、候选编号也加深了一点。安卓、鸿蒙、iPhone 一样。
+- **工具栏按钮开没开看得出来了**：简蓝、素雅、橙风、奶油、机械键帽、护眼·纸色里，开着的按钮有了底色；以前简蓝和素雅深色开关一个颜色。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
 - 导入「带 BOM 的 UTF-8」文本（旧版 Windows 记事本存的）时，自定义短语的第一条会丢，也不提示；现在读得到。安卓、鸿蒙、iPhone 都有这个问题。
@@ -172,6 +174,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **The chosen cell could not be read in some themes**: in the dark 简蓝 and 素雅 a long press's chosen character was white on white; it now has the colours of a lit button in ⋯. Chosen cells, first candidates and candidate numbers too faint in 清心, 橙风, 墨灰, 奶油 and a few more are a little darker. On Android, HarmonyOS and iPhone.
+- **A toolbar button that is on shows it**: in 简蓝, 素雅, 橙风, 奶油, 机械键帽 and 护眼·纸色 it has a ground of its own; in 简蓝 and the dark 素雅 on and off were one colour.
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too. Android only.
