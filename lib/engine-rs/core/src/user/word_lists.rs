@@ -174,15 +174,15 @@ impl WordLists {
     pub fn remove_all(&mut self, entries: &[Entry]) -> Vec<Entry> {
         let removed = self.take_off(ADDED, entries);
         // a word deleted is no longer always put in, nor is it again once added anew
-        let gone: HashSet<String> = removed
-            .iter()
-            .filter(|r| !self.added.keys().any(|e| e.text == r.text))
-            .map(|r| text_string(&r.text))
-            .collect();
-        let before = self.always.len();
-        self.always.retain(|t, _| !gone.contains(t));
-        if self.always.len() != before {
-            self.write_texts(ALWAYS);
+        let mut gone: HashSet<&[u16]> = removed.iter().map(|r| &r.text[..]).collect();
+        if !self.always.is_empty() {
+            self.added.keys().for_each(|e| _ = gone.remove(&e.text[..]));
+            let gone: HashSet<String> = gone.into_iter().map(text_string).collect();
+            let before = self.always.len();
+            self.always.retain(|t, _| !gone.contains(t));
+            if self.always.len() != before {
+                self.write_texts(ALWAYS);
+            }
         }
         removed
     }
