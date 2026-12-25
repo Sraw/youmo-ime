@@ -9,7 +9,11 @@
 ### 需要
 
 - Android SDK Platform 36 与 Build-Tools 36.1.0；
-- Android NDK 30.0.16248370 与 CMake 3.31.6（编手写识别和语音识别的原生库：onnxruntime 的 JNI、读处理器信息和自检 SDOT 的 youmo-cpu、sherpa-onnx）。
+- Android NDK 30.0.16248370 与 CMake 3.31.6（编手写识别和语音识别的原生库：onnxruntime 的 JNI、读处理器信息和自检 SDOT 的 youmo-cpu、sherpa-onnx）；
+- Rust：装 [rustup](https://rustup.rs)，版本由 [rust-toolchain.toml](lib/engine-rs/rust-toolchain.toml) 钉住，再 `rustup target add aarch64-linux-android`（在 `lib/engine-rs` 里跑）和 `cargo install cargo-ndk`（只跑单元测试不用这两样）；
+- python3（列出 Rust 库的许可，每次编应用和跑应用的单元测试都要）。
+
+第一次构建要联网：除了 Gradle 的依赖和下面的数据，cargo 还会取整个 Rust 工作区的库，包括安卓用不到的；取过之后不用。
 
 仓库没有子模块。
 
@@ -130,7 +134,11 @@ signKeyPwd=...
 ### Requirements
 
 - Android SDK Platform 36 and Build-Tools 36.1.0;
-- Android NDK 30.0.16248370 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, youmo-cpu for the CPU's facts and SDOT self-test, sherpa-onnx).
+- Android NDK 30.0.16248370 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, youmo-cpu for the CPU's facts and SDOT self-test, sherpa-onnx);
+- Rust: [rustup](https://rustup.rs), the version pinned by [rust-toolchain.toml](lib/engine-rs/rust-toolchain.toml), then `rustup target add aarch64-linux-android` (run in `lib/engine-rs`) and `cargo install cargo-ndk` (unit tests alone need neither of the two);
+- python3 (lists the Rust libraries' licences, in every build of the app and its unit tests).
+
+The first build needs the network: besides Gradle's dependencies and the data below, cargo fetches the crates of the whole Rust workspace, those Android does not use too; once fetched, it does not.
 
 The repository has no submodules.
 
