@@ -283,6 +283,11 @@ class VoiceInput {
     this.lost.leaving = false;
   }
 
+  /** The system is short of memory: the models kept for the next talk go now. */
+  memoryLow(): void {
+    this.voice?.letGo();
+  }
+
   /** The voice settings page asks for 测速 numbered [run], again and again while it waits; '' for none. */
   speed(run: string): void {
     const root = Typing.voiceRoot();

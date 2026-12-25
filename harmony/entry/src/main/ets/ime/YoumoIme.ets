@@ -66,6 +66,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         if (level !== AbilityConstant.MemoryLevel.MEMORY_LEVEL_MODERATE) {
           Typing.restInk();
           PET.memoryLow();
+          VOICE.memoryLow();
         }
       }
     });

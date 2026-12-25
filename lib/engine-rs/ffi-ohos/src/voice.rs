@@ -2806,6 +2806,23 @@ mod tests {
         assert_eq!(1, loader.loads.load(Ordering::SeqCst));
     }
 
+    #[test]
+    fn a_let_go_takes_the_kept_models_and_none_of_a_talk() {
+        for engine in [Engine::Base, Engine::Fun] {
+            let loader = Arc::new(FakeLoader::default());
+            let mut v = voice(loader.clone());
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.let_go();
+            v.press(Press::Interrupted);
+            till_end(&mut v, &mut none);
+            till_shelved(&v);
+            assert_eq!(1, loader.loads.load(Ordering::SeqCst), "{engine:?}");
+            v.let_go();
+            assert!(v.shelf.lock().unwrap().shelved.is_none(), "{engine:?}");
+        }
+    }
+
     // @Uat("VO-92")
     #[test]
     fn a_measurement_waits_for_the_kept_models_to_be_let_go() {
