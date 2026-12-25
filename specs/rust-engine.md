@@ -553,7 +553,8 @@ per line.
   `engine-model` thread from the start, which its first ask joins. English's key order is checked as its keys are
   first read, a broken one told through `onError` as Kotlin's data tells it. `warmUp`, between keys after the start and after each field's `context`, makes the engine,
   then the word index, the models the level runs, 笔画's order and word buckets once 笔画 was in a field (let go with
-  its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read.
+  its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read, the imported words' tree where the
+  field types pinyin.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the

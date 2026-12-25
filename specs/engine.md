@@ -638,7 +638,9 @@ short pieces a line, not every piece of it.
   import tells how many words are new; a file imported again as it is makes no batch. Builds before 0.8.1 read the first
   record of a word alone, so one that folds the log after the earlier batch was undone loses the word till it is imported again. U-86's 全部清空 drops the batches with the rest. Their ids are `UserModel`'s past `vocabulary.size + 2^28`, one per place; they are
   not in its trie but in `ImportTrie` (`UserWords.startWords`, packed arrays, made again when the
-  imports change), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
+  imports change: by the warm-up between keys where the field types pinyin, else at the first pinyin key; sorted as the long
+  ones are, `long_words::sort`, and the dictionary's words left out in one walk down its nodes, the sorted readings
+  sharing their starts), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
   flagged `START_ONLY`, which `BeamSearch.extend` skips, so such a word is never inside a sentence or after a
   word, nor in handwriting's sentences (C19), scored as the model's unknown word and
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
