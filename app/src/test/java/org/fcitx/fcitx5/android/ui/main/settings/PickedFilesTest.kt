@@ -15,6 +15,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.assertRows
 import org.junit.Assert.assertEquals
@@ -25,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 import java.io.ByteArrayOutputStream
@@ -186,5 +188,17 @@ class PickedFilesTest {
             assertTrue(runCatching { save.open() }.exceptionOrNull() is IOException)
             assertFalse(save.failed())
         })
+    }
+
+    // an export that fails as it is made: the file the user was to replace is not yet emptied
+    @Test
+    fun anExportNotMadeLeavesTheFileAsItWas() = runBlocking {
+        val out = ByteArrayOutputStream()
+        val into = Uri.parse("content://docs/2")
+        shadowOf(ctx.contentResolver).registerOutputStream(into, out)
+        assertTrue(runCatching { ctx.exportTo(into) { it.write(1); throw IOException("not made") } }.exceptionOrNull() is IOException)
+        assertEquals(0, out.size())
+        ctx.exportTo(into) { it.write("whole".toByteArray()) }
+        assertEquals("whole", out.toString())
     }
 }

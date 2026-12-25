@@ -28,6 +28,7 @@ import java.io.File
 import java.io.IOException
 import kotlin.math.absoluteValue
 import kotlin.math.min
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -39,7 +40,9 @@ import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import org.fcitx.fcitx5.android.ui.main.addEditDeleteMenu
@@ -59,7 +62,7 @@ import splitties.views.dsl.core.verticalLayout
 import splitties.views.setPaddingDp
 import timber.log.Timber
 
-class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCustomPhrase> {
+class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCustomPhrase>, HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
 
@@ -78,6 +81,12 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
 
     // the dustman, reset as the save began, no longer tells of what it was to save
     private var unsaved = false
+
+    private var saving: Deferred<Boolean>? = null
+
+    private val dialogs = PageDialogs(this)
+
+    override val typed get() = dialogs.typed
 
     private lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var exportLauncher: ActivityResultLauncher<String>
@@ -102,7 +111,8 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
             requireContext(),
             Mode.FreeAdd("", converter = { PinyinCustomPhrase("", 1, "") }),
             emptyList(),
-            enableOrder = true,
+            // a phrase's place among the candidates is its 候选位置, not the row's
+            enableOrder = false,
             initCheckBox = { entry ->
                 isChecked = entry.enabled
                 setOnCheckedChangeListener { _, checked ->
@@ -173,7 +183,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                     add(orderLayout, lParams(matchParent))
                     add(phraseLayout, lParams(matchParent))
                 }
-                AlertDialog.Builder(requireContext())
+                val dialog = AlertDialog.Builder(requireContext())
                     .setTitle(title)
                     .setView(layout)
                     .setPositiveButton(android.R.string.ok, null)
@@ -184,6 +194,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                         }
                     }
                     .show()
+                dialogs.own(dialog)
                     .onPositiveButtonClick onClick@{
                         val key = keyField.str
                         if (key.isBlank()) {
@@ -203,7 +214,9 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                         } else {
                             phraseField.error = null
                         }
-                        block(PinyinCustomPhrase(key, order, phrase))
+                        val edited = PinyinCustomPhrase(key, order, phrase)
+                        // one turned off stays off: the field shows no sign
+                        block(if (entry?.enabled == false) edited.copyEnabled(false) else edited)
                         return@onClick true
                     }
                     .setCanceledOnTouchOutside(false)
@@ -345,6 +358,7 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
                 false
             }
         }
+        saving = saved
         val fcitx = viewModel.fcitx
         // the connection checked now, in onStop, while the page has it
         fcitx.lifecycleScope.launch(Dispatchers.Main.immediate) {
@@ -354,6 +368,39 @@ class PinyinCustomPhraseFragment : Fragment(), OnItemChangedListener<PinyinCusto
 
     private fun resetDustman() {
         dustman.reset(ui.entries.associateBy { it.serialize() })
+    }
+
+    /** Shown only if the user changed nothing since: else the rows would restore what the keyboard deleted. */
+    private fun readAgain() {
+        // an open editor is of a row as it is now
+        fun busy() = !readable || dustman.dirty || unsaved || dialogs.open
+        if (busy()) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            saving?.await()
+            val now = try {
+                withContext(Dispatchers.IO) { load() }
+            } catch (e: IOException) {
+                Timber.w(e, "custom phrases: read again")
+                return@launch
+            }
+            if (busy()) return@launch
+            loaded = now
+            if (now != ui.entries) {
+                ui.showAll(now)
+                resetDustman()
+                viewModel.toolbarButton.value = if (now.isNotEmpty()) ButtonMode.EDIT else ButtonMode.NONE
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        readAgain()
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
     }
 
     override fun onStop() {

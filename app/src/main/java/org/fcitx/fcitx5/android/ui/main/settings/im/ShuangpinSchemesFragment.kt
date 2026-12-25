@@ -25,6 +25,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -34,11 +35,12 @@ import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustSchemes
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.KeyCapsPageFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.exportTo
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
-import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchAnchors
@@ -51,7 +53,7 @@ import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
 
 /** 我的双拼方案: every scheme with its keys; the user's own are added, renamed, edited, shared and deleted here. */
-class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
+class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors, HoldsTyped {
 
     private val viewModel: MainViewModel by activityViewModels()
     private val route by lazyRoute<SettingsRoute.ShuangpinSchemes>()
@@ -80,6 +82,8 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         private set
 
     private val dir get() = ShuangpinNames.dir(requireContext())
+
+    override val typed get() = asked?.let { it.typed.text.toString() != it.was } ?: false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -206,11 +210,14 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     /** A dialog the user types in, made again with the page; [of]: a scheme's id, or the name of the file of [bytes]. */
     private class Asked(val what: What, val typed: EditText, val of: String = "", val bytes: ByteArray = ByteArray(0)) {
+        /** What the box held before the user typed, before the page was made again too. */
+        var was = typed.text.toString()
+
         fun kept(): Bundle? {
             val text = typed.text.toString()
             // longer than any scheme, and than a saved state has room for
             if (text.length > MOST_BYTES) return null
-            return bundleOf(WHAT to what.name, OF to of, BYTES to bytes, TYPED to text)
+            return bundleOf(WHAT to what.name, OF to of, BYTES to bytes, TYPED to text, WAS to was)
         }
     }
 
@@ -224,6 +231,7 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
             What.IMPORT -> look(again.getByteArray(BYTES) ?: ByteArray(0), of, typed)
             null -> Unit
         }
+        again.getString(WAS)?.let { asked?.was = it }
     }
 
     private fun ask(dialog: AlertDialog.Builder, typing: Asked? = null) {
@@ -436,9 +444,9 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         val dir = dir
         lifecycleScope.launch {
             ctx.showingFileErrors("cannot save scheme $id") {
-                withContext(Dispatchers.IO) {
-                    val text = RustSchemes.text(dir, id) ?: return@withContext
-                    ctx.contentResolver.openOutputStreamOrThrow(uri).use { it.write(text.toByteArray()) }
+                ctx.exportTo(uri) {
+                    val text = RustSchemes.text(dir, id) ?: throw IOException(ctx.getString(R.string.scheme_export_gone))
+                    it.write(text.toByteArray())
                 }
             }
         }
@@ -469,6 +477,7 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         private const val OF = "of"
         private const val BYTES = "bytes"
         private const val TYPED = "typed"
+        private const val WAS = "was"
         private const val PASTE_LINES = 12
         private const val TOUCH_DP = 48
 

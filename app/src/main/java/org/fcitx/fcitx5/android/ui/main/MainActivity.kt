@@ -22,6 +22,7 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
@@ -45,6 +46,7 @@ import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.Intro
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.pack.OpenedFile
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -270,15 +272,32 @@ class MainActivity : AppCompatActivity() {
                     // the keyboard refuses a longer one before sending; another app's is refused here
                     if (route.content.length > QuickPhraseBook.MAX_CONTENT) return came
                     // quick input's page with its editor changed: it asks before that is dropped
-                    val page = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)?.childFragmentManager?.primaryNavigationFragment
-                    if ((page as? QuickPhraseFragment)?.takeRequest(route) == true) return came
+                    if ((shownPage() as? QuickPhraseFragment)?.takeRequest(route) == true) return came
                 }
-                navController.popBackStack(SettingsRoute.Index, false)
-                navController.navigateWithAnim(SettingsRoute.now(route))
+                // not a file's question: none to open again if this one goes with the activity
+                openedUri = null
+                leavePage {
+                    navController.popBackStack(SettingsRoute.Index, false)
+                    navController.navigateWithAnim(SettingsRoute.now(route))
+                }
                 return came
             }
         }
         return GuidePolicy.Entry.LAUNCHER
+    }
+
+    private fun shownPage(): Fragment? =
+        supportFragmentManager.findFragmentById(R.id.nav_host_fragment)?.childFragmentManager?.primaryNavigationFragment
+
+    /** [open] at once, or once the user drops what the page shown holds typed. */
+    private fun leavePage(open: () -> Unit) {
+        asked?.dismiss()
+        if ((shownPage() as? HoldsTyped)?.typed != true) return open()
+        asked = AlertDialog.Builder(this)
+            .setMessage(R.string.quick_phrase_discard_confirm)
+            .setNegativeButton(R.string.quick_phrase_keep_editing, null)
+            .setPositiveButton(R.string.quick_phrase_discard) { _, _ -> open() }
+            .show()
     }
 
     private fun openFile(uri: Uri): GuidePolicy.Entry {
@@ -320,8 +339,10 @@ class MainActivity : AppCompatActivity() {
             OpenedFile.PACK, OpenedFile.DICTIONARY, OpenedFile.OTHER -> null
         }
         if (page != null) {
-            navController.popBackStack(SettingsRoute.Index, false)
-            navController.navigateWithAnim(page)
+            leavePage {
+                navController.popBackStack(SettingsRoute.Index, false)
+                navController.navigateWithAnim(page)
+            }
             return
         }
         val pack = kind == OpenedFile.PACK
@@ -330,13 +351,15 @@ class MainActivity : AppCompatActivity() {
             .setMessage(if (pack) R.string.whether_import_pack else R.string.whether_import_dict)
             .setNegativeButton(android.R.string.cancel) { _, _ -> }
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                navController.popBackStack(SettingsRoute.Index, false)
-                if (pack) {
-                    // the packs page shows its progress and results
-                    if (!PackImports.start(this, listOf(uri))) toast(R.string.pack_import_busy)
-                    navController.navigateWithAnim(SettingsRoute.Packs)
-                } else {
-                    navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                leavePage {
+                    navController.popBackStack(SettingsRoute.Index, false)
+                    if (pack) {
+                        // the packs page shows its progress and results
+                        if (!PackImports.start(this, listOf(uri))) toast(R.string.pack_import_busy)
+                        navController.navigateWithAnim(SettingsRoute.Packs)
+                    } else {
+                        navController.navigateWithAnim(SettingsRoute.PinyinDict(uri))
+                    }
                 }
             }
             .show()

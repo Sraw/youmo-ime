@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.input.learning.clearAndTell
 import org.fcitx.fcitx5.android.input.learning.clearedAny
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
@@ -53,6 +54,10 @@ import splitties.views.setPaddingDp
 class UserWordsFragment : PaddingPreferenceFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
+
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     private val restore by lazy { LearningRestore(this, { viewModel.fcitx }) }
 
@@ -177,12 +182,18 @@ class UserWordsFragment : PaddingPreferenceFragment() {
         refreshCounts()
     }
 
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
+
     private fun refreshCounts() {
         lifecycleScope.launch {
             val counts = viewModel.fcitx.engineOrNull("user word counts") { userWordCounts() }
             if (counts == null) return@launch saidWhyNot()
             lists.forEach { (kind, pref) -> pref.summary = count(counts[kind] ?: 0) }
-            val overview = viewModel.fcitx.runOnReady { learning(LearningOp.Overview) } as? LearningResult.Overview ?: return@launch saidWhyNot()
+            val overview = viewModel.fcitx.engineOrNull("user words overview") { learning(LearningOp.Overview) } as? LearningResult.Overview
+                ?: return@launch saidWhyNot()
             notSaving.isVisible = !overview.saving
             listed[LearningOp.Listed.PINS]?.summary = count(overview.pinned)
             listed[LearningOp.Listed.NO_PREDICT]?.summary = count(overview.noPredict)
@@ -199,10 +210,13 @@ class UserWordsFragment : PaddingPreferenceFragment() {
     /** Says what goes and stays, and that unticked 「全部清空」 brings blocked words back: counted first, never a not-yet 0. */
     private fun confirmClear() {
         lifecycleScope.launch {
-            val counts = viewModel.fcitx.engineOrNull("user word counts") { userWordCounts() }
-                ?: return@launch requireContext().let { ctx -> ctx.toast(engineMissing(ctx) ?: R.string.learning_clear_failed) }
+            fun failed() {
+                context?.let { it.toast(engineMissing(it) ?: R.string.learning_clear_failed) }
+            }
+            val counts = viewModel.fcitx.engineOrNull("user word counts") { userWordCounts() } ?: return@launch failed()
             // the tables' blocks under a code go too: they come back as the blocked words do
-            val tableBlocks = viewModel.fcitx.runOnReady { learning(LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS)) }
+            val tableBlocks = viewModel.fcitx.engineOrNull("table blocks") { learning(LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS)) }
+                ?: return@launch failed()
             showClearDialog(blockedThatReturn(counts, tableBlocks))
         }
     }
@@ -223,7 +237,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             .setView(padded)
             .setPositiveButton(R.string.learning_clear_do) { _, _ -> clear(all.isChecked) }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
         // ticked, what stays goes too
         all.setOnCheckedChangeListener { _, ticked -> dialog.setMessage(getString(clearMessage(ticked))) }
     }
@@ -234,7 +248,7 @@ class UserWordsFragment : PaddingPreferenceFragment() {
             // works locked too (the record in memory then): only the disk can fail
             // not on disk (locked since boot) is not now, as ⋯'s 清掉最近 says it (PanelActions)
             val notNow = engineMissing(ctx) ?: R.string.learning_not_now
-            val said = viewModel.fcitx.runOnReady { clearAndTell(LearningOp.ClearLearned(all), notNow) }
+            val said = viewModel.fcitx.engineOrNull("clear learned") { clearAndTell(LearningOp.ClearLearned(all), notNow) } ?: R.string.learning_clear_failed
             ctx.toast(said)
             if (clearedAny(said)) Restores.dropUndo(ctx.applicationContext)
             refreshCounts()

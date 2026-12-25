@@ -46,6 +46,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.data.CharLevel
 import org.fcitx.fcitx5.android.ui.cards.CardColumns
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.settings.RareCharsViewModel.Page
 import org.fcitx.fcitx5.android.ui.main.settings.RareCharsViewModel.State
@@ -75,6 +76,10 @@ import com.google.android.material.R as MaterialR
 
 /** Changes stay on the page and are saved on [onStop]; a later version's file is shown, not changed. */
 class RareCharsFragment : Fragment(), SearchAnchors {
+
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     private val mainViewModel: MainViewModel by activityViewModels()
     private val viewModel: RareCharsViewModel by viewModels()
@@ -543,10 +548,11 @@ class RareCharsFragment : Fragment(), SearchAnchors {
                 changed(page, before, page.edits.reset())
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     override fun onDestroyView() {
+        dialogs.dismiss()
         keepScroll()
         viewModel.scroll = list.layoutManager?.onSaveInstanceState()
         snackbar = null

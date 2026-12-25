@@ -4,25 +4,52 @@
  */
 package org.fcitx.fcitx5.android.ui.common
 
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.children
 import androidx.fragment.app.Fragment
 
-/**
- * The dialogs [page] shows, taken down with its view: a plain one outlives it, and answered then crashes or stays over the
- * next page.
- */
-class PageDialogs(private val page: Fragment) {
-    private val shown = mutableListOf<AlertDialog>()
+/** A page that may hold what the user typed and has not saved: asked about before another page takes its place. */
+interface HoldsTyped {
+    val typed: Boolean
+}
 
-    fun own(dialog: AlertDialog) {
-        shown.removeAll { !it.isShowing }
+/**
+ * The dialogs [page] shows, taken down with its view: a plain one outlives it, and answered then crashes, saves nothing or
+ * stays over the next page.
+ */
+class PageDialogs(private val page: Fragment) : HoldsTyped {
+    private class Shown(val dialog: AlertDialog) {
+        private val filled = dialog.window?.decorView?.let(::fields).orEmpty().associateWith { it.text.toString() }
+
+        val typed get() = filled.any { (field, was) -> field.text.toString() != was }
+
+        private fun fields(view: View): List<EditText> = when (view) {
+            is EditText -> listOf(view)
+            is ViewGroup -> view.children.flatMap(::fields).toList()
+            else -> emptyList()
+        }
+    }
+
+    private val shown = mutableListOf<Shown>()
+
+    val open get() = shown.any { it.dialog.isShowing }
+
+    override val typed get() = shown.any { it.dialog.isShowing && it.typed }
+
+    /** [dialog], just shown: what its fields hold now is not the user's typing. */
+    fun own(dialog: AlertDialog): AlertDialog {
+        shown.removeAll { !it.dialog.isShowing }
         // shown by what was still loading as the page went
-        if (page.view == null) dialog.dismiss() else shown += dialog
+        if (page.view == null) dialog.dismiss() else shown += Shown(dialog)
+        return dialog
     }
 
     /** In `onDestroyView`. */
     fun dismiss() {
-        shown.toList().forEach { it.dismiss() }
+        shown.toList().forEach { it.dialog.dismiss() }
         shown.clear()
     }
 }
