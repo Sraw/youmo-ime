@@ -798,7 +798,8 @@ mod tests {
     #[test]
     fn a_restored_favourite_is_another_than_a_marked_one_of_its_text() {
         let dir = tempfile::TempDir::new().unwrap();
-        let c = of(&dir, &[]);
+        let mut c = of(&dir, &[]);
+        c.kept = c.kept.with_locked_reads(true);
         c.take("same".into(), true, 1, UNLIMITED).unwrap();
         c.favorite(id(&c, false, "same"), 2).unwrap();
         fs::write(dir.path().join(TO_MERGE), r#"{"v":1,"items":[{"text":"same","time":1}]}"#).unwrap();
