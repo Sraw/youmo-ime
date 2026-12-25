@@ -732,6 +732,9 @@ def pr90(d):
 ANDROID_COMMANDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fixtures/backups/android-commands.youmobackup")
 
 
+case("PR-147", platforms="ios", needs="iosunit:BackupTests 的 testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo")(lambda d: None)
+
+
 @case("PR-143", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
 def pr143(d):
     def commands(path):

@@ -496,6 +496,13 @@
 - **预期**：两样都提示先打开一次键盘，什么都没动；打开过键盘就能做，备份里有刚恢复的学习。只排着删除时不拦。
 - **单测**：`Settings.test.ets` 的 `a_restore_or_a_revert_not_done_yet_is_waited_for`。
 
+### PR-147 [P1] iPhone：备份里没有的那几样清空，太大没带上的不清
+- **前提**：iPhone，加了自定义短语和常用词；一份 iPhone 自己做的、没有常用词的备份。
+- **操作**：**从备份恢复** 它，看确认框；恢复后看 **常用词**；再 **撤销上次恢复**。另外恢复一份自定义短语超过 16 MB、没能带上的备份。
+- **预期**：确认框写着会清空常用词；恢复后常用词是空的，撤销后回来。没带上短语的那份不清手机上的短语。学到的词只合并，从不清。
+- **Rust**：youmo-backup 的 `export/tests.rs`（太大的不在 `owns` 里）、`inspect/tests.rs`。
+- **iOS**：`BackupTests/testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo`。
+
 ### PR-144 [P1] 资源包正在导入时不恢复备份
 - **前提**：**资源包** 里正在导入一个包。
 - **操作**：**备份与恢复 → 从备份恢复**，选一份备份。

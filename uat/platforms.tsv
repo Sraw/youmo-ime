@@ -34,7 +34,7 @@ ios	LC-18 LS-40 LS-45 LS-67 MN-03 MN-10 MN-11 MN-12 MN-13 TB-22 TB-23 TB-24 TB-3
 ios	LS-01 LS-03 LS-04 LS-05 LS-09 LS-10 LS-13 LS-14 LS-15 LS-16 LS-17 LS-18 LS-19 LS-20 LS-22 LS-23 LS-24a LS-25 LS-29 LS-33 LS-34 LS-35 LS-36 LS-37 LS-38 LS-39 LS-42 LS-43 LS-44 LS-46 LS-49 LS-54 LS-60 LS-61 LS-62 LS-63 LS-64 LS-65 LS-66 LS-69 LS-70 LS-71 LS-72 LS-78 ST-180	还没做（P111）：横屏分成两半和数字侧区；没有折叠屏和平板
 ios	MN-34 MN-37 MN-38 MN-39 MN-40	宠物不站到键盘上面，只在候选栏一头
 ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-33 LC-34 PY-122 PY-123 PY-132 SP-61 ST-48 ST-49 ST-50 ST-117 ST-118	键盘画不到自己上面，编码行没有「浮在上方」和「输入框里」
-ios	KB-69 KB-85 KB-116 KB-118 KB-395	输入法不能选文字
+ios	KB-69 KB-85 KB-116 KB-118 KB-395 TB-451	输入法不能选文字
 ios	KB-117	还没做（P26）：长按滑动列里的一项出菜单
 ios	KB-370 KB-470	没有「回车键直接发送」
 ios	KB-38 KB-113 ST-17 ST-20	还没做（P9、P10）：「长按空格」和「显示语言切换键」
@@ -60,3 +60,7 @@ android,harmony,ios	ST-56 ST-76 ST-80 ST-81 ST-92 ST-93 ST-116 ST-131 ST-189 ST-
 harmony,ios	KB-380	不涉及：键的滑动在共用的 Rust 里一次做好，没有安卓「用到才做键」的路子
 android,harmony	WD-135	iPhone 自己的用例；鸿蒙见 WD-129、WD-130
 harmony	PR-144	恢复备份后不重启 App，正在导入的资源包不会被打断
+ios	ST-653	键盘打不开 App 的页面，对话框不会被换掉
+ios	PR-144	导入资源包和恢复备份各做各的，都不重启 App，不用等
+android,harmony	PR-147	iPhone 自己的用例
+android,harmony	AX-43	iPhone 自己的用例
