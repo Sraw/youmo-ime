@@ -6,10 +6,13 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/05's status panel toggles, their effect on typing, tapped as the panel taps them ([HostReplay.toggle]). */
 class StatusPanelHostUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("TB-15")

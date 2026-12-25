@@ -13,10 +13,13 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** A user's grouped layouts (uat-k17-1.0, uat-k18-swapped-1.0) typed by their own codes on the app's data. */
 class CustomGroupsUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @After
     fun noneInUse() {

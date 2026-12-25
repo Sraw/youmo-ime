@@ -18,10 +18,13 @@ import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** The engine's half of uat/ cases whose keyboard half is the app's Robolectric tests: the 14 keys' gestures and the long-press menu. */
 class KeyboardHalvesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.menuRows(text: String): List<LearningMenu.Row> {
         val menu = learn(LearningOp.Menu(candidates.indexOf(text), text))

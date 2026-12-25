@@ -12,10 +12,13 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** Each key tapped in its very middle: the first candidate as with the slips not read; the place set after `touch`. */
 class NeighbourCentreTapTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun lines(file: String, n: Int) = File(file).readLines().filter { it.isNotBlank() && !it.startsWith("#") }
         .map { it.split('\t')[0] }.filter { it.length in 8..30 && it.all { c -> c in 'a'..'z' } }.take(n)

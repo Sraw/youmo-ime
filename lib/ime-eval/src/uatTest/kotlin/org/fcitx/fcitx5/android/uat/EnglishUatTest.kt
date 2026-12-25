@@ -11,10 +11,13 @@ import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/08-english.md: each case from B0-英文, in the field the case names. */
 class EnglishUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun english(field: EngineReplay.Field = EngineReplay.Field.TEXT, s: EngineSettings? = null) =
         EngineReplay(if (s == null) UatEngines.fresh() else settings(s), im = InputMethodCatalog.ENGLISH, field = field)

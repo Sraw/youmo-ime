@@ -17,11 +17,14 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.text.Normalizer
 
 /** 模糊音 in 双拼 and on keys that read a taken syllable, initial or symbol: uat/07-shuangpin.md SP-62 to SP-64, uat/06-pinyin.md PY-164, PY-165 and PY-435. */
 class FuzzyUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // 模糊音 costs a syllable alike in 双拼 and full pinyin: each scheme's jing keys list 金 where full pinyin's jing does
     @Test
