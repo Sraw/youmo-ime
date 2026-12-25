@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 
@@ -42,6 +43,15 @@ class LicensesTest(unittest.TestCase):
         self.assertIn("app/src/main/res/raw/clearurls_rules.json", script)
         self.assertNamed(rows, "ClearURLs/Rules:")
         self.assertIn("LongYinan", next(c["text"] for n, c in rows.items() if n.startswith("napi-sys-ohos:")))
+
+    def test_android(self):
+        rows = self.rows("android")
+        self.assertNamed(rows, "uniffi:", "ed25519-dalek:", "rust-lang/rust")
+        # its own list: every app's data is in it
+        page = licenses.read(licenses.REPO / "app/src/main/java/org/fcitx/fcitx5/android/ui/main/LicensesFragment.kt")
+        for c in json.loads(licenses.read(licenses.HERE / "credits.json")):
+            if "only" not in c:
+                self.assertRegex(page, f'"{re.escape(c["licence"])}[^\\n]*",\\s*"{re.escape(c["url"])}"', c["name"])
 
     def test_ios(self):
         rows = self.rows("ios")
