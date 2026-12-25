@@ -405,7 +405,7 @@ final class MorePanel: UIView {
                 c.imagePadding = cell.on ? 0 : 6
                 if cell.on { c.contentInsets.bottom += 6 }
                 var name = AttributedString(cell.name)
-                name.font = .systemFont(ofSize: 12)
+                name.font = .panel(12)
                 name.foregroundColor = look.text
                 c.attributedTitle = name
                 c.baseForegroundColor = look.quiet
@@ -420,20 +420,20 @@ final class MorePanel: UIView {
                     held(cell.key)
                     return true
                 }]
-                b.heightAnchor.constraint(equalToConstant: 72).isActive = true
+                b.heightAnchor.constraint(equalToConstant: 36 + UIFont.panel(36).pointSize).isActive = true
                 row.addArrangedSubview(b)
             }
             rows.addArrangedSubview(row)
         }
         let told = UILabel()
         told.text = "主题、输入法和其他设置在幽默输入法 App 里。"
-        told.font = .systemFont(ofSize: 13)
+        told.font = .panel(13)
         told.textColor = look.quiet
         told.textAlignment = .center
         told.numberOfLines = 0
         let close = UIButton(type: .system, primaryAction: UIAction { _ in closed() })
         close.setTitle("关闭", for: .normal)
-        close.titleLabel?.font = .systemFont(ofSize: 16)
+        close.titleLabel?.font = .panel(16)
         close.setTitleColor(look.text, for: .normal)
         close.accessibilityIdentifier = "more-close"
         close.heightAnchor.constraint(equalToConstant: 44).isActive = true
@@ -442,7 +442,7 @@ final class MorePanel: UIView {
             // Android's learning_not_saving
             let line = UILabel()
             line.text = "学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。"
-            line.font = .systemFont(ofSize: 12)
+            line.font = .panel(12)
             line.textColor = look.text
             line.numberOfLines = 0
             line.accessibilityIdentifier = "more-not-saved"
