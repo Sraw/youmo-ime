@@ -29,6 +29,9 @@ object! {
         pub favorite: bool,
         /// Its page's order, the latest first.
         pub time: i64,
+        /// Marked so by what it was copied in (a password manager): the same text not marked is another clip.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub sensitive: bool,
     }
 }
 
@@ -39,6 +42,9 @@ object! {
         pub id: i64,
         pub shown: String,
         pub time: i64,
+        pub sensitive: bool,
+        /// Drawn as dots.
+        pub masked: bool,
     }
 }
 
@@ -101,9 +107,15 @@ impl Default for All {
     }
 }
 
+impl Clip {
+    fn same(&self, other: &Clip) -> bool {
+        self.sensitive == other.sensitive && self.text == other.text
+    }
+}
+
 impl All {
-    fn find(&mut self, favorite: bool, text: &str) -> Option<&mut Clip> {
-        self.clips.iter_mut().find(|c| c.favorite == favorite && c.text == text)
+    fn find(&mut self, favorite: bool, text: &str, sensitive: bool) -> Option<&mut Clip> {
+        self.clips.iter_mut().find(|c| c.favorite == favorite && c.sensitive == sensitive && c.text == text)
     }
 
     // above the newest even when the clock went back
@@ -117,8 +129,8 @@ impl All {
         out
     }
 
-    fn insert(&mut self, text: String, favorite: bool, time: i64) {
-        self.clips.push(Clip { id: self.next, text, favorite, time });
+    fn insert(&mut self, text: String, favorite: bool, time: i64, sensitive: bool) {
+        self.clips.push(Clip { id: self.next, text, favorite, time, sensitive });
         self.next += 1;
     }
 
@@ -141,7 +153,9 @@ impl All {
     fn merge(&mut self, restored: &[u8], room: usize) {
         let Ok(Restored { v: 1, mut items }) = serde_json::from_slice(restored) else { return };
         items.sort_by_key(|i| Reverse(i.time));
-        let mut there: HashSet<String> = self.clips.iter().filter(|c| c.favorite).map(|c| c.text.clone()).collect();
+        // a backup has none marked, and a marked one of the same text is another clip
+        let mut there: HashSet<String> =
+            self.clips.iter().filter(|c| c.favorite && !c.sensitive).map(|c| c.text.clone()).collect();
         let mut bytes = self.bytes(true);
         let mut left_out = 0;
         items.retain(|i| {
@@ -160,7 +174,7 @@ impl All {
         self.left_out = left_out;
         let first = self.first(true, 0);
         for (i, item) in items.into_iter().rev().enumerate() {
-            self.insert(item.text, true, first + i as i64);
+            self.insert(item.text, true, first + i as i64, false);
         }
     }
 
@@ -259,22 +273,25 @@ impl Clips {
         Ok(all.into_iter().partition(|c| !c.favorite))
     }
 
-    pub fn cards(&self, favorite: bool) -> io::Result<Vec<ClipCard>> {
+    /// [mask]: 隐藏敏感信息, the sensitive drawn as dots.
+    pub fn cards(&self, favorite: bool, mask: bool) -> io::Result<Vec<ClipCard>> {
         let card = |c: &Clip| {
+            let masked = mask && c.sensitive;
             // as much as an excerpt looks at
             let text: Vec<u16> = c.text.encode_utf16().take(EXCERPT_LINES * (EXCERPT_CHARS + 1)).collect();
-            let shown = String::from_utf16_lossy(&excerpt(&text, false, EXCERPT_LINES, EXCERPT_CHARS));
-            ClipCard { id: c.id, shown, time: c.time }
+            let shown = String::from_utf16_lossy(&excerpt(&text, masked, EXCERPT_LINES, EXCERPT_CHARS));
+            ClipCard { id: c.id, shown, time: c.time, sensitive: c.sensitive, masked }
         };
         Ok(self.now()?.sorted(favorite).into_iter().map(card).collect())
     }
 
-    /// Told off the UI thread: a full clipboard is some 700,000 characters.
-    pub fn kinds(&self, favorite: bool) -> io::Result<ClipKinds> {
+    /// Told off the UI thread: a full clipboard is some 700,000 characters. A masked one is of no kind: the filter would
+    /// tell what the dots hide.
+    pub fn kinds(&self, favorite: bool, mask: bool) -> io::Result<ClipKinds> {
         let mut told = ClipKinds::default();
         for c in self.now()?.sorted(favorite) {
             let text: Vec<u16> = c.text.encode_utf16().take(clipboard_kinds::LOOKED_AT).collect();
-            let kinds = clipboard_kinds::kinds(&text).bits().into();
+            let kinds = if mask && c.sensitive { 0 } else { clipboard_kinds::kinds(&text).bits().into() };
             told.ids.push(c.id);
             told.kinds.push(kinds);
             told.offered |= kinds;
@@ -288,23 +305,23 @@ impl Clips {
 
     /// A copy taken: the first of 最近, once each text. False for one not kept: blank, too long or no room for any.
     pub fn add(&self, text: String, now: i64, limit: i32) -> io::Result<bool> {
-        self.take(text, now, limit).map(|id| id.is_some())
+        self.take(text, false, now, limit).map(|id| id.is_some())
     }
 
     /// [add], telling the clip's id: to look for it after is to read the whole file again.
-    pub fn take(&self, text: String, now: i64, limit: i32) -> io::Result<Option<i64>> {
+    pub fn take(&self, text: String, sensitive: bool, now: i64, limit: i32) -> io::Result<Option<i64>> {
         if text.trim().is_empty() || text.encode_utf16().count() > MAX_TEXT || limit <= 0 {
             return Ok(None);
         }
         self.change(|all| {
             let time = all.first(false, now);
-            let id = match all.find(false, &text) {
+            let id = match all.find(false, &text, sensitive) {
                 Some(there) => {
                     there.time = time;
                     there.id
                 }
                 None => {
-                    all.insert(text, false, time);
+                    all.insert(text, false, time, sensitive);
                     all.next - 1
                 }
             };
@@ -321,21 +338,22 @@ impl Clips {
         })
     }
 
-    /// A copy of it, first among the favourites: `added`, `already`, `gone` or `full`.
+    /// A copy of it, first among the favourites: `added`, `sensitive` (added, and in no backup), `already`, `gone` or
+    /// `full`.
     pub fn favorite(&self, id: i64, now: i64) -> io::Result<&'static str> {
         self.change(|all| {
-            let Some(text) = all.clips.iter().find(|c| c.id == id).map(|c| c.text.clone()) else {
+            let Some(Clip { text, sensitive, .. }) = all.clips.iter().find(|c| c.id == id).cloned() else {
                 return ("gone", false);
             };
-            if all.find(true, &text).is_some() {
+            if all.find(true, &text, sensitive).is_some() {
                 return ("already", false);
             }
             if !all.fits(text.len(), None, self.room) {
                 return ("full", false);
             }
             let time = all.first(true, now);
-            all.insert(text, true, time);
-            ("added", true)
+            all.insert(text, true, time, sensitive);
+            (if sensitive { "sensitive" } else { "added" }, true)
         })
     }
 
@@ -343,11 +361,12 @@ impl Clips {
     /// next copy: that would take what the undo puts back.
     pub fn unfavorite(&self, id: i64, now: i64, keeps: bool) -> io::Result<Option<UnfavoredClip>> {
         self.change(|all| {
-            let its = |c: &Clip, text: &str| c.favorite && c.text == text;
-            let text = all.clips.iter().find(|c| c.id == id).map(|c| c.text.clone());
-            let Some(at) = text.and_then(|t| all.clips.iter().position(|c| its(c, &t))) else { return (None, false) };
+            let of = all.clips.iter().find(|c| c.id == id);
+            let Some(at) = of.and_then(|o| all.clips.iter().position(|c| c.favorite && c.same(o))) else {
+                return (None, false);
+            };
             let was = all.clips.remove(at);
-            let there = all.find(false, &was.text).is_some();
+            let there = all.find(false, &was.text, was.sensitive).is_some();
             let moved_at = (keeps && !there).then(|| all.first(false, now));
             if let Some(time) = moved_at {
                 all.clips.push(Clip { favorite: false, time, ..was.clone() });
@@ -399,8 +418,9 @@ impl Clips {
             if favorite && !all.fits(text.len(), Some(id), self.room) {
                 return ("full", false);
             }
-            all.clips[at].text.clone_from(&text);
-            all.clips.retain(|c| c.id == id || c.favorite != favorite || c.text != text);
+            all.clips[at].text = text;
+            let edited = all.clips[at].clone();
+            all.clips.retain(|c| c.id == id || c.favorite != favorite || !c.same(&edited));
             let trimmed = all.trim(UNLIMITED, self.room) > 0;
             // older than those that fill the room, the one edited would be what goes
             match (all.clips.iter().any(|c| c.id == id), trimmed) {
@@ -427,7 +447,7 @@ impl Clips {
         self.change(|all| {
             let (mut any, mut room) = (false, true);
             for was in undo.clips {
-                if was.id < all.cleared || all.find(was.favorite, &was.text).is_some() {
+                if was.id < all.cleared || all.find(was.favorite, &was.text, was.sensitive).is_some() {
                     continue;
                 }
                 if was.favorite && !all.fits(was.text.len(), None, self.room) {
@@ -438,7 +458,7 @@ impl Clips {
                 all.clips.retain(|c| c.id != was.id || Some(c.time) != undo.moved_at || c.text != was.text);
                 let taken = all.clips.iter().any(|c| c.id == was.id);
                 if taken {
-                    all.insert(was.text, was.favorite, was.time);
+                    all.insert(was.text, was.favorite, was.time, was.sensitive);
                 } else {
                     all.clips.push(was);
                 }
@@ -488,12 +508,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let c = of(&dir, &["a", "b"]);
         let first = || c.list(false).unwrap()[0].id;
-        let new = c.take("c".into(), 9, 2).unwrap();
+        let new = c.take("c".into(), false, 9, 2).unwrap();
         assert_eq!(new, Some(first()));
-        let again = c.take("b".into(), 10, 2).unwrap();
+        let again = c.take("b".into(), false, 10, 2).unwrap();
         assert_eq!(again, Some(first()));
         assert_ne!(new, again);
-        assert_eq!(None, c.take(" ".into(), 11, 2).unwrap());
+        assert_eq!(None, c.take(" ".into(), false, 11, 2).unwrap());
     }
 
     #[test]
@@ -606,11 +626,11 @@ mod tests {
     fn the_kinds_are_the_pages_own() {
         let dir = tempfile::tempdir().unwrap();
         let c = of(&dir, &["https://example.com", "张三 13800000001 小熊路18号"]);
-        let told = c.kinds(false).unwrap();
+        let told = c.kinds(false, true).unwrap();
         assert_eq!((told.ids.len(), told.offered), (2, 7));
         let by = |text: &str| told.kinds[told.ids.iter().position(|i| *i == id(&c, false, text)).unwrap()];
         assert_eq!((by("https://example.com"), by("张三 13800000001 小熊路18号")), (2, 5));
-        assert_eq!(c.kinds(true).unwrap(), ClipKinds::default());
+        assert_eq!(c.kinds(true, true).unwrap(), ClipKinds::default());
     }
 
     #[test]
@@ -618,7 +638,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let long = "长".repeat(MAX_TEXT);
         let c = of(&dir, &["a", &long]);
-        let cards = c.cards(false).unwrap();
+        let cards = c.cards(false, true).unwrap();
         assert!(cards[0].shown.chars().count() <= EXCERPT_CHARS + 1, "{}", cards[0].shown.len());
         assert_eq!((cards[0].id, cards[1].shown.as_str()), (id(&c, false, &long), "a"));
         assert_eq!(c.get(cards[0].id).unwrap().unwrap().text, long);
@@ -754,7 +774,7 @@ mod tests {
         let put = |text: &str| fs::write(dir.path().join(TO_MERGE), text).unwrap();
         put(&restored);
         // as the panel reads them
-        let cards: Vec<String> = c.cards(true).unwrap().into_iter().map(|c| c.shown).collect();
+        let cards: Vec<String> = c.cards(true, true).unwrap().into_iter().map(|c| c.shown).collect();
         assert_eq!(cards, ["new", "old", "here"]);
         assert_eq!(texts(&c, false), ["here", "recent"]);
         put(&restored);
@@ -773,7 +793,20 @@ mod tests {
         assert!(c.list(true).is_err() && dir.path().join(TO_MERGE).exists());
     }
 
-    // @Uat("PR-99")
+    // @Uat("PR-99", "TB-401")
+    #[test]
+    fn a_restored_favourite_is_another_than_a_marked_one_of_its_text() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut c = of(&dir, &[]);
+        c.kept = c.kept.with_locked_reads(true);
+        c.take("same".into(), true, 1, UNLIMITED).unwrap();
+        c.favorite(id(&c, false, "same"), 2).unwrap();
+        fs::write(dir.path().join(TO_MERGE), r#"{"v":1,"items":[{"text":"same","time":1}]}"#).unwrap();
+        let marks: Vec<bool> = c.cards(true, false).unwrap().iter().map(|c| c.sensitive).collect();
+        assert_eq!(marks, [false, true]);
+        assert_eq!(c.left_out().unwrap(), 0);
+    }
+
     #[test]
     fn restored_favourites_past_the_room_are_left_out_the_oldest_first() {
         let dir = tempfile::tempdir().unwrap();
@@ -798,7 +831,8 @@ mod tests {
             c.kept = c.kept.with_locked_reads(locked_reads);
             fs::write(dir.path().join(TO_MERGE), r#"{"v":1,"items":[{"text":"back","time":1}]}"#).unwrap();
             // the other process is writing
-            let read = c.kept.locked(|_| Ok(c.cards(true).map(|cards| cards.len()).map_err(|e| e.kind()))).unwrap();
+            let read =
+                c.kept.locked(|_| Ok(c.cards(true, true).map(|cards| cards.len()).map_err(|e| e.kind()))).unwrap();
             assert_eq!(read, if locked_reads { Err(ErrorKind::WouldBlock) } else { Ok(0) });
             assert!(dir.path().join(TO_MERGE).exists());
             if !locked_reads {
@@ -816,5 +850,49 @@ mod tests {
             writer.join().unwrap();
             assert_eq!((texts(&c, true).len(), texts(&c, false).len()), (1, 21), "both processes' stay");
         }
+    }
+
+    // @Uat("TB-83")
+    #[test]
+    fn a_marked_copy_is_dots_of_no_kind_and_another_than_the_same_unmarked() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["13800138000"]);
+        let secret = c.take("13800138000".into(), true, 5, UNLIMITED).unwrap().unwrap();
+        let again = c.take("13800138000".into(), true, 6, UNLIMITED).unwrap().unwrap();
+        assert_eq!(secret, again, "once each");
+        let cards = c.cards(false, true).unwrap();
+        let shown: Vec<_> = cards.iter().map(|c| (c.shown.as_str(), c.sensitive, c.masked)).collect();
+        assert_eq!(shown, [("•".repeat(11).as_str(), true, true), ("13800138000", false, false)]);
+        assert_eq!(c.cards(false, false).unwrap()[0].shown, "13800138000", "隐藏敏感信息 off");
+        assert!(!c.cards(false, false).unwrap()[0].masked);
+        assert_eq!(c.kinds(false, true).unwrap().kinds, [0, 1]);
+        assert_eq!(c.kinds(false, false).unwrap().kinds, [1, 1]);
+        // the mark is in the file, and an unmarked clip's record is as it was
+        let kept = Clips::new(dir.path().to_str().unwrap());
+        assert!(kept.get(secret).unwrap().unwrap().sensitive);
+        assert_eq!(std::fs::read_to_string(dir.path().join(FILE)).unwrap().matches("sensitive").count(), 1);
+    }
+
+    // @Uat("TB-401")
+    #[test]
+    fn a_marked_ones_favourite_and_its_undo_stay_marked() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["a"]);
+        let plain = id(&c, false, "a");
+        let secret = c.take("a".into(), true, 5, UNLIMITED).unwrap().unwrap();
+        assert_eq!((c.favorite(secret, 6).unwrap(), c.favorite(secret, 6).unwrap()), ("sensitive", "already"));
+        assert_eq!(c.favorite(plain, 7).unwrap(), "added");
+        let marks = |favorite| c.list(favorite).unwrap().iter().map(|c| c.sensitive).collect::<Vec<_>>();
+        assert_eq!((marks(true), marks(false)), (vec![false, true], vec![true, false]));
+        let starred = c.list(true).unwrap()[1].id;
+        let undo = c.unfavorite(starred, 8, true).unwrap().unwrap().undo;
+        assert_eq!(marks(true), [false], "the unmarked one's star is its own");
+        assert!(c.undo(undo).unwrap());
+        assert_eq!(marks(true), [false, true]);
+        let gone = c.delete(None).unwrap();
+        c.undo(gone).unwrap();
+        assert_eq!(marks(false), [true, false]);
+        assert_eq!(c.set_text(secret, "b".into()).unwrap(), "saved");
+        assert!(c.get(secret).unwrap().unwrap().sensitive);
     }
 }

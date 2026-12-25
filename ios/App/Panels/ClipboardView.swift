@@ -49,11 +49,17 @@ struct ClipboardView: View {
                 .searched("clipboard_limit")
                 flag("点过的条目移到最前", "在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按复制的先后排", ClipSettings.usedFirstKey, settings.usedFirst)
                     .disabled(!settings.on)
+                flag("显示剪贴板提示", "刚复制的在候选栏上提示 30 秒，点一下就粘贴。点了才读内容，所以提示只说是号码、链接还是别的", ClipSettings.offersKey, settings.offers)
+                    .disabled(!settings.on)
                 flag("粘贴后回到键盘", "", ClipSettings.returnsKey, settings.returns)
+                flag("隐藏敏感信息（如密码）", "密码管理器标了保密的内容画成圆点", ClipSettings.masksKey, settings.masks)
+                flag("去除链接中的跟踪参数", "复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），没有安卓版去得全。不改动系统剪贴板。",
+                     ClipSettings.cleansKey, settings.cleans)
+                    .disabled(!settings.on)
             } footer: {
                 Text("""
-                    iOS 不让键盘自己盯着剪贴板：只在你打开键盘的剪贴板面板、或点面板上的「粘贴」时读。读别的 App 复制的内容时系统会问「允许粘贴」；\
-                    不想每次问，在系统设置里找到幽默输入法，把「从其他 App 粘贴」改成「允许」。密码框里不读也不记，标了保密的内容不读。\
+                    iOS 不让键盘自己盯着剪贴板：只在你打开键盘的剪贴板面板、点面板上的「粘贴」或栏上的提示时读。读别的 App 复制的内容时系统会问「允许粘贴」；\
+                    不想每次问，在系统设置里找到幽默输入法，把「从其他 App 粘贴」改成「允许」。密码框里不提示、不读也不记。\
                     内容只存在这台手机上，不进 iCloud 和电脑备份。一条最多 10 万字，一共最多约 70 万字，超过时先删「最近」里最旧的。
                     """)
             }
@@ -125,6 +131,8 @@ struct ClipboardView: View {
         Toggle(isOn: Binding(get: { on }, set: {
             if key == ClipSettings.onKey { ClipSettings.turn(on: $0) } else { Shared.settings?.set($0, forKey: key) }
             settings = ClipSettings()
+            // the dots
+            load()
         })) { PanelLabel(title: title, summary: summary) }
         .accessibilityIdentifier("setting-\(key)")
         .searched(key)
@@ -132,7 +140,7 @@ struct ClipboardView: View {
 
     private func row(_ i: Int, _ c: ClipCard) -> some View {
         Button { open(c.id) } label: {
-            Text(c.shown).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            Text(c.shown).lineLimit(4).accessibilityLabel(c.masked ? ClipWords.hidden : c.shown).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint("编辑")
@@ -145,7 +153,7 @@ struct ClipboardView: View {
             }
         }
         .contextMenu {
-            ForEach(clipActions(favorites: favorites, first: i == 0).filter { $0 != "Split" }, id: \.self) { a in
+            ForEach(clipActions(favorites: favorites, card: c, first: i == 0).filter { $0 != "Split" }, id: \.self) { a in
                 if a == "Share" {
                     ShareClip(id: c.id)
                 } else {
@@ -159,7 +167,7 @@ struct ClipboardView: View {
     private func load(favorites: Bool? = nil) {
         do {
             guard let clips = ClipStore.clips else { throw CocoaError(.fileReadNoPermission) }
-            cards = try clips.list(favorites: favorites ?? self.favorites)
+            cards = try clips.list(favorites: favorites ?? self.favorites, mask: ClipSettings().masks)
             unread = false
             if let n = try? ClipStore.change({ try clips.leftOut() }), n > 0 {
                 said = Said(text: "恢复的收藏里有 \(n) 条没放进来：放不下或太长")
@@ -230,7 +238,7 @@ struct ClipboardView: View {
         typingLimit = false
         let wanted = limit.isEmpty ? ClipSettings.unlimited : min(Int(limit) ?? settings.limit, ClipSettings.unlimited)
         do {
-            let over = try (ClipStore.clips?.list(favorites: false).count ?? 0) - wanted
+            let over = try (ClipStore.clips?.list(favorites: false, mask: true).count ?? 0) - wanted
             if over > 0 { trimming = (over, wanted) } else { keep(limit: wanted) }
         } catch {
             said = Said(text: "没能读出：\(panelError(error))")

@@ -532,6 +532,7 @@ pub const ROWS: &[Row] = &[
     row("clipboard_move_used_first", "clipboard_move_used_first", "clipboard_move_used_first_summary", &[]),
     row("clipboard_suggestion", "clipboard_suggestion", "", &[]),
     row("clipboard_return_after_paste", "clipboard_return_after_paste", "", &[]),
+    row("clipboard_mask_sensitive", "clipboard_mask_sensitive", "", &[]),
     row("clipboard_clear_urls", "clipboard_clear_urls", "clipboard_clear_urls_summary", &[]),
     row(
         "default_emoji_skin_tone",

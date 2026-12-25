@@ -14,7 +14,6 @@ harmony,ios	KB-53 TB-90	没有接系统的自动填充
 harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-406）
 harmony,ios	PR-07 PR-54	认不出无痕的框
 harmony	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
-ios	PR-08 TB-83 TB-401	还没做（P85）：带「敏感」标记的整条不收，安卓收下画成圆点
 ios	LS-58 LS-59	还没做（P111）：横屏时键盘铺到刘海下面
 harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-59 VO-67 WD-58 WD-59	还没做（P81）：改错后问要不要记住
@@ -36,8 +35,8 @@ ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-3
 ios	KB-69 KB-85 KB-116 KB-118 KB-395 TB-451	输入法不能选文字
 ios	KB-370 KB-470	没有「回车键直接发送」
 ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
-ios	TB-09 TB-09a TB-40 TB-52 TB-450	剪贴板不自动记录：键盘没有后台；刚复制的在栏上提示还没做（P84）
-ios	TB-13	还没做（P86）：去掉复制的链接里的跟踪参数，现在照原样存
+ios	TB-401	写的是安卓的时钟和编辑页；iPhone 的编辑页没有 复制
+ios	TB-09a TB-52 TB-450	剪贴板不自动记录：键盘没有后台；栏上的提示点了才读内容，长按没有切词
 ios	SET-01	还没做（P110）：引导；设置首页的「开始使用」见 SET-32
 harmony,ios	SET-17 ST-61	文字包在 App 里，不用先导入
 ios	ST-209	主题的背景图不显示
