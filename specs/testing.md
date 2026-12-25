@@ -522,14 +522,14 @@ input, so a change to the page reruns it. Nothing in those blocks is edited by h
 Two pages: `index.html`, the maker (060-render-p3 M1) (`src/`: `page.html` with slots for the rest,
 `style.css`, `maker.js`: the document, held to the engine by `test/maker.test.mjs`, `form.js` and
 `panels/*.js`: the editing's forms (M2: one file a tab, put in as one script in their names' order),
-held to the engine by `test/form.test.mjs`, `ui.js`: the page), and `examples/` (`examples.json` and a folder of each example, put in the
+held to the engine by `test/form.test.mjs`, `drawn.js`: the picture, toolbar and pop-ups as drawn, for the page and the skill, `ui.js`: the page), and `examples/` (`examples.json` and a folder of each example, put in the
 maker's `youmo-examples` block); and `layout/index.html`, the layout maker (061-custom-layout §12; `src/layout/`: its `page.html`, `style.css`, `layout-maker.js`, `layout-edit.js`, `ui.js`, with the maker's engine, `lib.js`, the theme file's format, `form.js` and `maker.js`: a `.theme` opened is read as the maker reads it), its examples `examples/layouts/` (`layouts.json` and a `.layout` each, put in its `youmo-layout-examples` block as they are, with `name=` as the label; `ExampleLayoutsTest` in keyboard-scene checks each clean and holds its scenes, upright, turned, compact and split, the number one in each of its pads, to `src/commonTest/data/example-layouts/` on the JVM and in node). The maker and the layout maker run `src/lib.js` (everything the tests hold to the app's
 3.0 file and zip). Neither page is in git (R25 B12): `node web/theme-maker/tools/assemble.mjs` makes
 them from their sources (`web/theme-maker/.gitignore` keeps them out): the sources put in, each page's
 generated blocks read from `generated/<id>.json` (each carries only the ones its `page.html` has a slot
 for: the maker `youmo-format`, `youmo-engine-icons`, `youmo-bar-icons` and `youmo-examples` (from `examples/`), the layout maker `youmo-layout-examples`, `youmo-format`,
 `youmo-engine-icons` and the engine), and the
-Content-Security-Policy's `script-src` set to each script's SHA-256 (eight on the maker, nine on the layout maker;
+Content-Security-Policy's `script-src` set to each script's SHA-256 (nine on the maker, nine on the layout maker;
 nothing else runs, a script not hashed is refused). The pages' tests (`maker.test.mjs`, `layout-maker.test.mjs` for the layout page) assemble them in memory and fails
 when a generated block is missing or the CSP's hashes are not its scripts'. Commit `src/` and
 `generated/`; CI, the tests and `dev/serve.mjs` assemble the pages.
@@ -575,10 +575,14 @@ the top parts to one place on both pages at five sizes. Headless Chromium loads 
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.
+`src/drawn.js` is what both the theme maker's preview and the skill's `preview` draw around the engine's scenes (the theme's
+picture blurred and dimmed, the toolbar's buttons, a sample pop-up): change it there, never in one of the two. The pet's place in
+the skill's picture is still its own, rougher sum.
 `test/skill.test.mjs` (node, needs the built engine; with the others) unpacks that zip and runs it as an agent does: every
 example passes its check, files the app refuses give an error and exit code 1, every element and attribute the readers in
 `lib/engine-rs/scene` read, and every action, `when=` switch and
-role, is named in the reference (so a new one goes in `docs/` first), and a picture is drawn where a browser is.
+role, is named in the reference (so a new one goes in `docs/` first), and a picture is drawn where a browser is (the toolbar's
+icons in the size the theme gives, a blurred picture whole to its edges).
 
 ### The engine in the page (060-render-p3 W1)
 
