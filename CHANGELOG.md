@@ -140,6 +140,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：正在写双拼方案时从别的应用打开文件，写了一半的不再丢；从键盘编辑关键词和内容都一样、只有注释不同的快速输入，打开的是点的那条。
 - 鸿蒙：主题里很大的按键图片，圆角和边不再画歪。
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
+- 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
 
 ### Main changes
 
@@ -265,6 +266,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: a double-pinyin scheme half written is kept when a file is opened from another app; of two quick inputs that differ by their notes alone, editing one from the keyboard opens that one.
 - HarmonyOS: the corners and edges of a theme's very large key pictures are drawn as they should be.
 - HarmonyOS: changing the input method while text that did not go in is offered keeps the offer; the line that the learned words could not be read no longer covers it either.
+- HarmonyOS: the tab, the input method chosen and 确定 on the keyboard's panels are readable in light themes too; a screen reader says which input method is chosen and whether 选择 in text editing is on.
 
 ---
 

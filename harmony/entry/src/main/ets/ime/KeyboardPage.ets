@@ -1631,11 +1631,12 @@ struct KeyboardPage {
             ListItem() {
               Text(nameOf(im))
                 .fontSize(18)
-                .fontColor(this.color(im === this.shown.im ? 'accentKey' : 'keyText'))
+                .fontColor(this.color(im === this.shown.im ? 'pageAction' : 'keyText'))
                 .width('100%')
                 .padding(10)
             }
             .accessibilityGroup(true)
+            .accessibilityText(im === this.shown.im ? `${nameOf(im)}，已选` : nameOf(im))
             .onClick(() => {
               this.picker = [];
               this.acts.inTurn('other', () => Typing.chooseMethod(im));
@@ -1653,7 +1654,7 @@ struct KeyboardPage {
         Blank()
         Text(this.picker.length > 1 ? '输入法' : '添加')
           .fontSize(16)
-          .fontColor(this.color('accentKey'))
+          .fontColor(this.color('pageAction'))
           .padding(10)
           .onClick(() => {
             this.picker = [];

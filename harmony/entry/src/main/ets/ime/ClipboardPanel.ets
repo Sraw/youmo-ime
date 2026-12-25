@@ -569,7 +569,7 @@ export struct ClipboardBar {
   button(label: string, id: string, on: () => boolean, act: () => void, can: () => boolean = () => true) {
     Text(label)
       .fontSize(15)
-      .fontColor(colorOf(this.colors, on() ? 'accentKey' : 'altKeyText'))
+      .fontColor(colorOf(this.colors, on() ? 'barAction' : 'altKeyText'))
       .textAlign(TextAlign.Center)
       .height('100%')
       .padding({ left: 7, right: 7 })
@@ -586,7 +586,7 @@ export struct ClipboardBar {
   tab(label: string, id: string, on: () => boolean, act: () => void) {
     Text(label)
       .fontSize(15)
-      .fontColor(this.look.tabs?.written !== true ? colorOf(this.colors, on() ? 'accentKey' : 'altKeyText') :
+      .fontColor(this.look.tabs?.written !== true ? colorOf(this.colors, on() ? 'barAction' : 'altKeyText') :
         css(on() ? this.look.tabs.shownText : this.look.tabs.text))
       .backgroundColor(on() && this.look.tabs?.written === true && this.look.tabs.shownSide !== undefined ? css(this.look.tabs.shownSide) : Color.Transparent)
       .textAlign(TextAlign.Center)
@@ -889,7 +889,7 @@ export struct ClipboardPanel {
         Text('取消').fontSize(16).fontColor(this.color('popupText')).padding(8).onClick(() => {
           this.s.asking = false;
         }).id('clip-clear-cancel')
-        Text('确定').fontSize(16).fontColor(this.color('accentKey')).padding(8).onClick(() => this.s.remove(null)).id('clip-clear-ok')
+        Text('确定').fontSize(16).fontColor(this.color('noticeAction')).padding(8).onClick(() => this.s.remove(null)).id('clip-clear-ok')
       }
     }
     .padding(20)
@@ -925,14 +925,14 @@ export struct ClipboardPanel {
           Text(this.s.typed.length === 0 ? '打拼音或字母' : `${this.s.typed}：没有找到`)
             .fontSize(15).fontColor(this.color('keyText')).opacity(0.7).padding({ left: 8 }).id('clip-search-none')
         } else {
-          Text(this.s.typed).fontSize(15).fontColor(this.color('accentKey')).padding({ left: 8, right: 8 }).id('clip-search-typed')
+          Text(this.s.typed).fontSize(15).fontColor(this.color('pageAction')).padding({ left: 8, right: 8 }).id('clip-search-typed')
           List({ space: 6 }) {
             ForEach(this.s.hits, (h: ClipHit, i: number) => {
               ListItem() {
                 Text() {
                   Span(typeof h.favorite === 'number' ? '★ ' : '')
                   Span(h.shown.substring(0, h.start))
-                  Span(h.shown.substring(h.start, h.end)).fontColor(this.color('accentKey'))
+                  Span(h.shown.substring(h.start, h.end)).fontColor(this.color('pageAction'))
                   Span(h.shown.substring(h.end))
                 }
                 .fontSize(14)

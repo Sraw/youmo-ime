@@ -104,7 +104,7 @@ export struct KeyboardPickerView {
           ListItem() {
             Text(k[1])
               .fontSize(18)
-              .fontColor(this.color(k[0] === this.state.current ? 'accentKey' : 'keyText'))
+              .fontColor(this.color(k[0] === this.state.current ? 'pageAction' : 'keyText'))
               .width('100%')
               .padding(10)
           }
