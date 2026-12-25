@@ -29,6 +29,7 @@ mod keys_door;
 mod last_commit_door;
 mod listener;
 mod mapped;
+mod mark_offers_door;
 mod notice_door;
 mod opened_file_door;
 mod owner;

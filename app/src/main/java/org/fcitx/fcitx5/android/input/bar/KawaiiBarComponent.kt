@@ -265,7 +265,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val addressStrip by lazy { AddressStrip(context, theme, service) }
 
-    private val idleUi: IdleUi by lazy {
+    val idleUi: IdleUi by lazy {
         IdleUi(context, theme, popup, commonKeyActionListener).apply {
             emptyBar.addView(addressStrip.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             menuButton.setOnClickListener {

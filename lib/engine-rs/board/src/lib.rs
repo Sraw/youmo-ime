@@ -83,6 +83,7 @@ pub mod layout_switch;
 pub mod layout_texts;
 pub mod letter_board;
 pub mod letter_keys;
+pub mod mark_offers;
 pub mod mark_text;
 pub mod menu_editor;
 pub mod motion;

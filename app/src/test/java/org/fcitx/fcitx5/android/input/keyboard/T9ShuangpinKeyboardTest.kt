@@ -50,7 +50,7 @@ class T9ShuangpinKeyboardTest {
     fun theDigitKeysShowTheStandardLetters() {
         fun keys(semicolon: Boolean) = T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = semicolon).laidOut().shownKeys()
         val digits = keys(true).filter { it.alt != null }
-        assertEquals(listOf(",.?!", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"), digits.map { it.label })
+        assertEquals(listOf(":;~^", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"), digits.map { it.label })
         assertEquals("1", digits.first().alt)
         assertEquals("1", keys(false).first { it.alt != null }.alt)
     }
@@ -78,13 +78,13 @@ class T9ShuangpinKeyboardTest {
         assertEquals(('2'..'9').toList(), T9Keyboard(context, TestThemes.PixelDark, semicolon = false).typingKeys().map { it.first })
     }
 
-    private val zh = mapOf("," to "，")
+    private val zh = listOf("，", "。")
 
     @Test
     fun oneIsTheSeparatorWhileTypingElsePunctuation() {
         val tap = RustMultiTap(0)
         assertEquals(KeyAction.HostKeyAction("'"), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("1"), keys, tap, 0L, composing = true, semicolon = false))
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("1"), keys, tap, 0L, composing = false, semicolon = false, marks = zh))
+        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("1"), keys, tap, 0L, composing = false, semicolon = false, ones = zh))
     }
 
     // 微软's: 1 while typing is ;'s code (ing or the separator); else punctuation as ever
@@ -93,7 +93,7 @@ class T9ShuangpinKeyboardTest {
         val tap = RustMultiTap(0)
         val one = KeyAction.HostKeyAction("1")
         assertEquals(code(NineKeyLetters.NINE_SP_SEMICOLON), T9Keyboard.resolveShuangpin(one, keys, tap, 0L, composing = true, semicolon = true))
-        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolveShuangpin(one, keys, tap, 0L, composing = false, semicolon = true, marks = zh))
+        assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.resolveShuangpin(one, keys, tap, 0L, composing = false, semicolon = true, ones = zh))
     }
 
     @Test

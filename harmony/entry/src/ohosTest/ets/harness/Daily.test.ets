@@ -472,7 +472,7 @@ export default function dailyHarnessTest() {
       h.close();
       expect(five).assertEqual('l j K 5 J L k');
       expect(['c', 'a', 'B', '2', 'A', 'C', 'b', '@', '！', '“'].every((c: string) => below.includes(c))).assertTrue();
-      expect(note.join(', ')).assertEqual('L|, true|, 8|, true|, true|, true|, 2 true, ，，, |, true|');
+      expect(note.join(', ')).assertEqual('L|, true|, 8|, true|, true|, true|, 2 true, ：：, |, true|');
     }));
     // @Uat("T9-31", "T9-32")
     it('englishsNineKeysShiftAndOne', 0, async () => harnessCase('DailyHarness/englishsNineKeysShiftAndOne', async () => {
@@ -502,7 +502,7 @@ export default function dailyHarnessTest() {
       expect(seen.join()).assertEqual('once GHI,Hello ,none ghi');
       expect(`${/^[A-Z]['a-z]+ $/.test(one)} ${/^[A-Z']+$/.test(two)}`).assertEqual('true true');
       expect(dont.toLowerCase()).assertEqual('don\'t ');
-      expect(next.text).assertEqual('.');
+      expect(next.text).assertEqual(';');
     }));
     // @Uat("T9-33", "T9-86")
     it('englishsNineKeysMultiTapAndTheHeldU', 0, async () => harnessCase('DailyHarness/englishsNineKeysMultiTapAndTheHeldU', async () => {
