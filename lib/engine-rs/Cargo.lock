@@ -1400,7 +1400,10 @@ dependencies = [
  "serde_json",
  "youmo-board",
  "youmo-engine",
+ "youmo-engine-ffi",
  "youmo-engine-kernel",
+ "youmo-host",
+ "youmo-typist",
  "youmo-voice",
  "youmo-zip",
 ]

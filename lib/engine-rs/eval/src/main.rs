@@ -6,6 +6,7 @@
 
 mod abbreviations;
 mod args;
+mod audit_2a;
 mod data_check;
 mod engine;
 mod english;
@@ -36,6 +37,9 @@ use args::{Command, Options};
 use metrics::{flips, flips_table, score as scores, table as scores_table};
 use sets::{RunResult, Sample};
 use std::io::Write;
+
+#[global_allocator]
+static COUNTED: audit_2a::Counted = audit_2a::Counted;
 
 /// What stopped a command, and the exit code: 1 a run that failed, 2 one asked wrongly.
 #[derive(Clone, Debug)]
@@ -449,6 +453,13 @@ const COMMANDS: &[Command] = &[
         operands: (2, 2),
         options: "preset pinyin tier models",
         run: table::command,
+    },
+    Command {
+        name: "audit-2a",
+        usage: "<text pack's directory> <work dir> <probe>,...|seed:<sets dir> [--rounds <n>] [--level LOW|MEDIUM|HIGH] [--seeds <user>,...]",
+        operands: (3, 3),
+        options: "rounds level seeds",
+        run: audit_2a::command,
     },
     Command {
         name: "table-grouped",
