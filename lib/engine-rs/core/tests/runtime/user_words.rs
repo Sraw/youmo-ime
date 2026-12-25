@@ -654,3 +654,17 @@ fn a_word_deleted_comes_back_to_its_place_in_the_list_by_its_undo() {
         assert!(offers(e, PINYIN, "nihao", "妮浩"));
     });
 }
+
+// @Uat("WD-46")
+#[test]
+fn an_export_the_disk_refuses_learns_only_what_it_says() {
+    let disk = Disk::new();
+    world().on(disk.files()).run(|e| {
+        assert_eq!(learned(e), []);
+        disk.refusing.full.store(true, SeqCst);
+        assert_eq!(import_export(e, &["~ 拟好 ni'hao 2.0"]).learned, 0);
+        assert_eq!(learned(e), []);
+        disk.refusing.full.store(false, SeqCst);
+        assert_eq!(import_export(e, &["~ 拟好 ni'hao 2.0"]).learned, 1);
+    });
+}

@@ -76,8 +76,9 @@ class PinyinDictionaryFragmentTest {
     @Test
     fun anImportNotWrittenSaysWhatBecameOfIt() {
         val refused = R.string.learning_change_refused
-        assertEquals(refused, unkeptImport(ImportLayer.Imported(0, 0, unread = 2)))
-        for (kept in listOf(ImportLayer.Imported(1, 0, 0), ImportLayer.Imported(0, 1, 0), ImportLayer.Imported(0, 0, 0, learned = 1)))
+        for (none in listOf(ImportLayer.Imported(0, 0, unread = 2), ImportLayer.Imported(0, 0, 0, learned = 1)))
+            assertEquals(refused, unkeptImport(none))
+        for (kept in listOf(ImportLayer.Imported(1, 0, 0), ImportLayer.Imported(0, 1, 0)))
             assertEquals(R.string.learning_unkept, unkeptImport(kept))
     }
 

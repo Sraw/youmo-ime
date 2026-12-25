@@ -33,6 +33,8 @@ pub const TAIL_MINUTES: i32 = 60;
 pub const SETTLE: Duration = Duration::from_secs(5);
 /// The most typing leaves to write, in bytes; what is typed past it is in memory alone. An act always waits its turn.
 const MAX_HELD: usize = 1 << 20;
+/// Of it, at most what goes in one write.
+const DRAINED: usize = 1 << 16;
 // a waiting record's own keeping, on top of its bytes
 const HELD_EACH: usize = 128;
 
@@ -104,7 +106,7 @@ fn size(item: &Item) -> usize {
 #[derive(Default)]
 struct Missed {
     items: VecDeque<Item>,
-    /// Records past [MAX_HELD], which the state alone has.
+    /// Records past [MAX_HELD], which the state alone has till [LearnLog::catch_up].
     lost: usize,
 }
 
@@ -160,14 +162,33 @@ impl Disk {
 
     /// Writes what the file lacks, till the disk refuses: whether it has it all.
     fn drain(&self, s: &mut RecordStore) -> bool {
-        loop {
-            let Some(item) = locked(&self.missed).items.front().cloned() else { return true };
-            if !s.append_all(&item) {
-                return false;
+        // many in one write, on a thread that may be the keyboard's; then one by one, for the room there is
+        for most in [DRAINED, 0] {
+            loop {
+                let mut held = 0;
+                let mut items: Vec<Item> = Vec::new();
+                for item in &locked(&self.missed).items {
+                    if !items.is_empty() && held + size(item) > most {
+                        break;
+                    }
+                    held += size(item);
+                    items.push(item.clone());
+                }
+                if items.is_empty() {
+                    return true;
+                }
+                let n = items.len();
+                if !s.append_all(&items.concat()) {
+                    if n == 1 {
+                        return false;
+                    }
+                    break;
+                }
+                locked(&self.missed).items.drain(..n);
+                self.held.fetch_sub(held, Ordering::SeqCst);
             }
-            locked(&self.missed).items.pop_front();
-            self.held.fetch_sub(size(&item), Ordering::SeqCst);
         }
+        false
     }
 
     fn miss(&self, item: Item) {
@@ -187,6 +208,10 @@ impl Disk {
         locked(&self.missed).items.iter().flatten().flatten().copied().collect()
     }
 
+    fn lost(&self) -> bool {
+        locked(&self.missed).lost > 0
+    }
+
     fn unwritten(&self) -> usize {
         let missed = locked(&self.missed);
         missed.items.iter().map(Vec::len).sum::<usize>() + missed.lost
@@ -204,7 +229,7 @@ impl Disk {
     /// The history rewritten; what is written, if anything. One that leaves the file's part as it is needs no disk.
     fn rewrite(&self, how: Rewrite, transform: &mut Transform<'_>) -> io::Result<Option<Vec<u8>>> {
         self.with(|s| {
-            let lost = locked(&self.missed).lost > 0;
+            let lost = self.lost();
             if lost && how != Rewrite::Forgetting {
                 return Err(io::Error::other("more was learned than waits for the disk: a rewrite would lose it"));
             }
@@ -231,7 +256,8 @@ impl Disk {
                 }
                 return Ok(written);
             };
-            self.lacks_only(records_of(&left));
+            let was = locked(&self.missed).items.clone();
+            self.lacks_only(items_of(&left, &was));
             self.drain(s);
             Ok(Some(log))
         })
@@ -250,11 +276,24 @@ enum Rewrite {
 
 type Transform<'a> = dyn FnMut(&[u8], &mut Vec<u8>) -> bool + 'a;
 
-// [bytes], records with no header, one by one
-fn records_of(bytes: &[u8]) -> VecDeque<Item> {
+// [bytes], records with no header, what one act of [was] is left of still one write
+fn items_of(bytes: &[u8], was: &VecDeque<Item>) -> VecDeque<Item> {
     let log = [&FORMAT.header()[..], bytes].concat();
-    let mut items = VecDeque::new();
-    FORMAT.spans(&log, &mut |from, to| items.push_back(vec![log[from..to].to_vec()]));
+    let mut old = was.iter().enumerate().flat_map(|(i, item)| item.iter().map(move |r| (i, r)));
+    let (mut items, mut last) = (VecDeque::<Item>::new(), None);
+    FORMAT.spans(&log, &mut |from, to| {
+        let record = &log[from..to];
+        let mut on = old.clone();
+        let of = on.find(|(_, r)| *r == record).map(|(i, _)| i);
+        if of.is_some() {
+            old = on;
+        }
+        match items.back_mut().filter(|_| of.is_some() && of == last) {
+            Some(item) => item.push(record.to_vec()),
+            None => items.push_back(vec![record.to_vec()]),
+        }
+        last = of;
+    });
     items
 }
 
@@ -735,30 +774,47 @@ impl LearnLog {
     /// Takes in [rows] the log lacks, stamped now: an export's words, a table's saved phrases. Whether all reached
     /// the disk.
     pub fn absorb(&mut self, rows: &[LearnRecord]) -> bool {
+        self.absorb_most(rows) == rows.len()
+    }
+
+    /// [absorb](Self::absorb): how many it took, none after the first the disk refuses: a list waiting for the disk would
+    /// keep what is typed after it off the disk too.
+    pub fn absorb_most(&mut self, rows: &[LearnRecord]) -> usize {
         if rows.is_empty() {
-            return true;
+            return 0;
         }
         let minute = self.stamp(false).minute;
-        let mut all = true;
+        let kept = std::mem::replace(&mut self.only_kept, true);
+        let mut taken = 0;
         // the listener told once, as imports: each chunk recounts, and a copy of the state per chunk ran out of memory
         self.changing();
         for chunk in rows.chunks(ABSORBED_ROWS) {
-            all &= self.absorbed(minute, chunk);
+            let done = self.absorbed(minute, chunk);
+            taken += done.unwrap_or_else(|n| n);
+            if done.is_err() {
+                break;
+            }
         }
         self.changed();
-        all
+        self.only_kept = kept;
+        taken
     }
 
-    // long rows can push a record past 64 KB: halved till they fit, not dropped whole
-    fn absorbed(&mut self, minute: i32, rows: &[LearnRecord]) -> bool {
+    // how many it took, an error once the disk refuses. Long rows can push a record past 64 KB: halved till they fit,
+    // not dropped whole
+    fn absorbed(&mut self, minute: i32, rows: &[LearnRecord]) -> Result<usize, usize> {
         let record = LearnRecord::Absorbed { minute, added: rows.to_vec(), removed: Vec::new(), remembered: false };
         // a row too long for any record is reported once, by writing it alone
         if rows.len() == 1 || encoded(&record).is_some() {
-            return self.put_quietly(record) == Put::OnDisk;
+            return match self.put_quietly(record) {
+                Put::Refused => Err(0),
+                Put::TooLong => Ok(0),
+                Put::InMemory | Put::OnDisk => Ok(rows.len()),
+            };
         }
         let half = rows.len() / 2;
-        let first = self.absorbed(minute, &rows[..half]);
-        self.absorbed(minute, &rows[half..]) && first
+        let first = self.absorbed(minute, &rows[..half])?;
+        self.absorbed(minute, &rows[half..]).map(|n| first + n).map_err(|n| first + n)
     }
 
     /// [text] read [reading] the user's word from now, as a pick of it; nothing if it is already.
@@ -976,11 +1032,16 @@ impl LearnLog {
         if records.is_empty() {
             return;
         }
+        let kept = std::mem::replace(&mut self.only_kept, true);
         self.changing();
         for r in records {
-            self.put_told(r, By::Act, false);
+            // as [absorb_most](Self::absorb_most): the rest at the next start
+            if self.put_quietly(r) == Put::Refused {
+                break;
+            }
         }
         self.changed();
+        self.only_kept = kept;
     }
 
     /// Appends and applies the record [make] builds for the current minute and typing day, for events no method
@@ -1052,11 +1113,11 @@ impl LearnLog {
         self.in_turn(move || behind.write());
     }
 
-    // one left out, all typed is till the disk has what waits: one typed later is not to be written without it
+    // one left out, all typed is till [catch_up](Self::catch_up): one typed later is not to be written without it
     fn has_room(&self, disk: &Disk, item: &Item) -> bool {
         let held = disk.held.load(Ordering::SeqCst);
         let mut missed = locked(&disk.missed);
-        if held == 0 || missed.lost == 0 && held + size(item) <= MAX_HELD {
+        if missed.lost == 0 && (held == 0 || held + size(item) <= MAX_HELD) {
             return true;
         }
         if missed.lost == 0 {
@@ -1065,17 +1126,46 @@ impl LearnLog {
         missed.lost += item.len();
         drop(missed);
         self.told.tell();
-        self.retry();
+        self.drain_behind();
         false
     }
 
-    /// Tries what the disk refused again, as a field starts.
-    pub fn retry(&self) {
+    fn drain_behind(&self) {
         let Some(disk) = self.store.clone() else { return };
         if self.unwritten() > 0 && self.settle(Duration::ZERO) {
             self.in_turn(move || {
                 disk.with(|s| disk.drain(s));
             });
+        }
+    }
+
+    /// Tries what the disk refused again, as a field starts.
+    pub fn retry(&mut self) {
+        if self.store.as_ref().is_some_and(|d| d.lost()) {
+            self.catch_up(Duration::ZERO);
+        } else {
+            self.drain_behind();
+        }
+    }
+
+    /// Where the state alone has what was typed past [MAX_HELD], the whole of it is written as a snapshot, once the disk
+    /// takes all that waits. As after a restore, no commit before is taken back, and a clear of a span starts here at
+    /// the earliest. Not on a key: what is typed first after it may be in a session that kept its commits.
+    pub(super) fn catch_up(&mut self, timeout: Duration) {
+        let Some(d) = self.store.clone().filter(|d| d.lost()) else { return };
+        if !self.settle(timeout) || !d.with(|s| d.drain(s)) {
+            return;
+        }
+        let written = d.history().and_then(|log| {
+            let mut reader = Reader::new();
+            each(&log, &mut reader, &mut |_, _, _| {});
+            let mut out = FORMAT.header().to_vec();
+            let cut = self.stamp(false).minute;
+            write_snapshot(&self.state, cut, &mut |b| out.extend(b), reader.kinds(), &|_| true);
+            self.replace(out)
+        });
+        if let Err(e) = written {
+            (self.on_error)(e);
         }
     }
 
@@ -1225,6 +1315,9 @@ impl LearnLog {
         if self.store.is_none() && self.file.is_some() {
             return Ok(false);
         }
+        if how != Rewrite::Forgetting {
+            self.catch_up(SETTLE);
+        }
         let bytes = match self.at_rest()? {
             Some(d) => d.rewrite(how, transform)?,
             None => self.in_memory(transform),
@@ -1325,6 +1418,7 @@ impl LearnLog {
     /// Closed here, or, while something is still to be written, on the writer's thread after it: its owner waits for
     /// that.
     pub fn close(&mut self) {
+        self.catch_up(Duration::ZERO);
         let Some(d) = self.store.take() else { return };
         let rests = self.settle(Duration::ZERO) && d.unwritten() == 0;
         let work = move || {

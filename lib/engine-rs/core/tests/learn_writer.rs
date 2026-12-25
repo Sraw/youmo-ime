@@ -506,7 +506,7 @@ fn a_removal_the_disk_is_slow_to_answer_for_is_taken_out_or_said_not_to_be() {
 // @Uat("WD-126")
 #[test]
 fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
-    for (name, refused, taken_back) in [("a-few", 20..22, true), ("too-many", 20..9000, false)] {
+    for (name, refused, over) in [("a-few", 20..22, false), ("too-many", 20..9000, true)] {
         let b = Bench::new(&format!("take-out-after-{name}"));
         let mut log = b.open();
         type_on(&mut log, 0..5);
@@ -519,11 +519,20 @@ fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
         // deleted since: the refused record of it goes before that, not after it
         log.delete(&u16s("词21"));
         assert!(log.unwritten() > 2);
+        if over {
+            let was = log.state().snapshot(0);
+            let same = &mut |bytes: &[u8], out: &mut Vec<u8>| {
+                out.extend_from_slice(bytes);
+                true
+            };
+            assert!(log.rewrite_whole(same).is_err(), "would lose what is not waiting");
+            assert_eq!(log.state().snapshot(0), was);
+        }
         b.disk.refuses.store(false, SeqCst);
         type_on(&mut log, 5..6);
         b.settled();
         type_on(&mut log, 6..9);
-        assert_eq!(log.unwritten() > 0, !taken_back, "{name}");
+        assert_eq!(log.unwritten() > 0, over, "{name}");
         let gone = u16s("词3");
         let log = Arc::new(Mutex::new(log));
         let l = log.clone();
@@ -533,26 +542,8 @@ fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
         let token = control.undoable(|| {}, || log.lock().unwrap().delete(&gone));
         let records = control.written(token).unwrap();
         type_on(&mut log.lock().unwrap(), 9..11);
-        let was = log.lock().unwrap().state().snapshot(0);
         let taken = control.take_out(&records, &rows);
-        let shared = log;
-        let mut log = shared.lock().unwrap();
-        if !taken_back {
-            // more than waits to be written: nothing is lost of it
-            assert_eq!((taken, log.state().snapshot(0)), (TakenBack::Failed, was), "{name}");
-            let same = &mut |bytes: &[u8], out: &mut Vec<u8>| {
-                out.extend_from_slice(bytes);
-                true
-            };
-            assert!(log.rewrite_whole(same).is_err(), "a restore");
-            drop(log);
-            assert!(control.clear_learned(true, &mut |_| {}).unwrap());
-            let mut log = shared.lock().unwrap();
-            type_on(&mut log, 10..11);
-            assert_eq!((log.unwritten(), log.saving()), (0, true));
-            assert!(log.rewrite_whole(same).unwrap() && log.state().word_uses.len() == 1);
-            continue;
-        }
+        let log = log.lock().unwrap();
         assert_eq!((taken, log.unwritten()), (TakenBack::Done, 0), "{name}");
         for s in [&replay(&b.bytes()), log.state()] {
             assert!(s.mine.contains_key(&gone) && !s.buried.contains(&gone));
@@ -599,9 +590,8 @@ fn a_backup_as_the_file_is_given_what_it_lacked_has_each_record_once() {
     let begun = b.disk.begun.load(SeqCst);
     b.disk.hang();
     log.retry();
-    // the first of them written, the next on its way
-    b.disk.let_one();
-    b.begun(begun + 2);
+    // all of them on their way in one write
+    b.begun(begun + 1);
     let backup = std::thread::spawn(move || opened.history().unwrap().unwrap());
     std::thread::sleep(Duration::from_millis(50));
     b.disk.answer();
@@ -627,9 +617,11 @@ fn no_more_typed_waits_for_the_disk_than_a_buffer_holds() {
     b.disk.answer();
     b.settled();
     assert_eq!(replay(&b.bytes()).word_uses.len(), n - 1, "all before it");
+    // as a field starts
+    log.retry();
     log.record(word(n), &[], &[]);
     b.settled();
-    assert_eq!(replay(&b.bytes()).word_uses.len(), n);
+    assert_eq!(replay(&b.bytes()).word_uses.len(), n + 1);
 }
 
 /// Fifty words of day 0, to be folded any day after.

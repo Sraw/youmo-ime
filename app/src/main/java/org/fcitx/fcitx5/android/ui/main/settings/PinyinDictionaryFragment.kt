@@ -693,7 +693,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
                     val app = view.context.applicationContext
                     fcitx.lifecycleScope.launch {
                         // the record was reread since (a fold, a clear): nothing to put back
-                        if (fcitx.engineOrNull("restore an import") { sayIfNotKept(R.string.learning_change_refused) { restoreImport(batch.id) } } != true) app.toast(R.string.import_restore_failed)
+                        if (fcitx.engineOrNull("restore an import") { putBackImport(batch.id) } != true) app.toast(R.string.import_restore_failed)
                     }
                 }
                 .show()
@@ -778,7 +778,7 @@ internal fun mergesIntoBase(fileName: String) =
     PinyinDictionary.Type.fromFileName(withLowercaseExtension(fileName)) != null || isRimeDictionary(fileName)
 
 internal fun unkeptImport(imported: ImportLayer.Imported): Int =
-    if (imported.added + imported.blocked + imported.learned > 0) R.string.learning_unkept else R.string.learning_change_refused
+    if (imported.added + imported.blocked > 0) R.string.learning_unkept else R.string.learning_change_refused
 
 internal suspend fun importWordsFrom(
     fileName: String,

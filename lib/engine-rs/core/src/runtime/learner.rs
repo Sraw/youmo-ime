@@ -422,8 +422,8 @@ impl Learner {
                 rows.push(LearnRecord::WordUseRow { text: e.text.clone(), reading, uses, last: 0 });
             }
         }
-        l.absorb(&rows);
-        owned
+        let taken = l.absorb_most(&rows);
+        rows[..taken].iter().filter(|r| matches!(r, LearnRecord::MineRow { .. })).count()
     }
 
     /// `close`: reopened at its next use.

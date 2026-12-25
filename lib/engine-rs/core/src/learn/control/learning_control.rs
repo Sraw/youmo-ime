@@ -10,6 +10,7 @@
 use super::log_rewrites;
 use crate::learn::LearnLog;
 use crate::learn::clock::{self, LearnClock, MINUTE};
+use crate::learn::log::SETTLE;
 use crate::learn::record::LearnRecord;
 use crate::learn::records::{FORMAT, SnapshotWriter};
 use crate::learn::state::{Gone, LearnState};
@@ -164,7 +165,13 @@ impl LearningControl {
     /// [inverse] for effects elsewhere; only the last act, while nothing was written after it. [act] must not hold
     /// the log locked past its own writes.
     pub fn undoable(&mut self, inverse: impl FnOnce() + Send + 'static, act: impl FnOnce()) -> i64 {
-        let rewrites = locked(&(self.log)()).rewrites();
+        let rewrites = {
+            let shared = (self.log)();
+            let mut log = locked(&shared);
+            // else its undo would have to, which ends the undo of what came before
+            log.catch_up(SETTLE);
+            log.rewrites()
+        };
         {
             let mut a = locked(&self.acts);
             a.recording = Some(Vec::new());

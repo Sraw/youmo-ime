@@ -139,9 +139,11 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   one refused later is told (`unkept`) from that thread. **The file and what it lacks are the whole history**: what the
   disk refuses waits in its order (`Missed`), and no later record is written before it, else a replay would apply an act to
   a state it was not made on. It is written before the next write, at the next field (`LearnLog::retry`) and at a close. At
-  most 1 MB waits, typing's alone: past it what is typed is in the state alone till all that waits is written, and a rewrite
-  but 清掉最近 fails till then, as it would lose it. An import, and what is done only if kept (`only_kept`), never waits:
-  refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and
+  most 1 MB waits, typing's alone: past it what is typed is in the state alone, and written once all that waits is, by a
+  snapshot of the whole state (`LearnLog::catch_up`) as a field starts, before an act or a rewrite, and at a close. That
+  snapshot is cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at most. Till it
+  is written a rewrite but 清掉最近 fails, as it would lose them. An import, an export's learned words, and what is done
+  only if kept (`only_kept`) never wait: refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and
   what waits, `Opened::history`) and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then go on in
   place; past it they fail as on a disk that refuses. A rewrite that leaves the file's own bytes as they are only changes what
   waits, so it needs no disk. The keyboard's going away waits 300 ms (`HIDE_WAIT`), a close

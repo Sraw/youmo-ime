@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! The learning record over a disk that refuses, tears or hangs at random, the process killed anywhere: what the file
-//! has and what it lacks are together the whole history, in its order.
+//! has and what it lacks are together the whole history, in its order. What a record means is the engine's own
+//! `replay` and `log_rewrites`, tested elsewhere: this holds which records there are.
 
 #[allow(dead_code)]
 #[path = "runtime/disk.rs"]
@@ -23,7 +24,7 @@ use youmo_engine::learn::imported::{Incoming, plan};
 use youmo_engine::learn::log::{Opened, replay};
 use youmo_engine::learn::record::{kinds, words};
 use youmo_engine::learn::records::{FORMAT, encode};
-use youmo_engine::learn::{Code, LearnLog, LearnRecord, LogOptions, Row};
+use youmo_engine::learn::{Code, DayCounts, LearnLog, LearnRecord, LogOptions, Row};
 use youmo_engine::platform::{LogFile, StdFile};
 use youmo_engine::store::{Background, EMPTIED, Executor, Writer};
 use youmo_engine::text::{Text, u16s};
@@ -236,16 +237,24 @@ impl Process {
         self.answers() && !refuses && d.room.load(SeqCst) == 0
     }
 
-    fn breaks(&self, r: &mut Random) {
+    fn heals(&self) {
         let d = &self.disk;
         for flag in [&d.full, &d.opens, &d.cuts, &d.creates, &d.next] {
             flag.store(false, SeqCst);
         }
         d.room.store(0, SeqCst);
+        self.turn.iter().for_each(|t| t.hangs.store(false, SeqCst));
+    }
+
+    fn breaks(&self, r: &mut Random) {
+        let d = &self.disk;
+        self.heals();
         if let Some(t) = &self.turn {
             t.hangs.store(r.one_in(8), SeqCst);
         }
-        match r.below(8) {
+        // it takes no more, yet is rewritten: what would lose what is not waiting
+        let over = on(&self.over) && r.one_in(2);
+        match if over { 3 } else { r.below(8) } {
             0 | 1 => d.full.store(true, SeqCst),
             2 => {
                 d.room.store(1 + r.below(400), SeqCst);
@@ -253,7 +262,7 @@ impl Process {
             }
             3 => {
                 d.next.store(true, SeqCst);
-                d.opens.store(r.one_in(2), SeqCst);
+                d.opens.store(over || r.one_in(2), SeqCst);
             }
             4 => d.creates.store(true, SeqCst),
             _ => {}
@@ -265,6 +274,51 @@ impl Process {
         let torn = !self.log().saving() && (self.uncut.get() || on(&self.disk.cuts));
         self.uncut.set(torn);
         torn
+    }
+
+    /// More was typed than waits: once the disk took it all, the file is a snapshot of the state.
+    fn catches_up(&mut self, why: &str) {
+        if !on(&self.over) {
+            return;
+        }
+        let rows = |r: Vec<LearnRecord>| {
+            r.into_iter().filter(|r| !matches!(r, LearnRecord::Head(_) | LearnRecord::Cut)).collect::<Vec<_>>()
+        };
+        let (healthy, was) = (self.healthy(), rows(self.state()));
+        // again past a write refused once, which the act's own try would be
+        for _ in 0..2 {
+            self.rests();
+            self.log().retry();
+        }
+        assert!(!healthy || self.log().unwritten() == 0, "{why}: not caught up though it can be");
+        if self.log().unwritten() == 0 {
+            let now = self.filed();
+            assert!(rows(self.state()) == was && rows(state_of(&now)) == was, "{why}: not all caught up");
+            *locked(&self.history) = now;
+            CAUGHT_UP.fetch_add(1, SeqCst);
+            self.over.store(false, SeqCst);
+            self.last = None;
+            self.seqs.clear();
+        }
+    }
+
+    // folded as in the background: the same state, the undone of a commit before it still to be taken
+    fn folds(&mut self, next_day: bool, why: &str) {
+        if self.waits() || on(&self.over) {
+            return;
+        }
+        if next_day {
+            self.clock.0.fetch_add(1500 * MINUTE, SeqCst);
+        }
+        let (was, waited) = (self.state(), self.log().unwritten());
+        self.log().fold();
+        let both = self.both();
+        assert!(state_of(&both) == state_of(&self.history()) && self.state() == was, "{why}: folded to another");
+        assert_eq!(self.log().unwritten(), waited, "{why}: folded away");
+        if both != self.history() {
+            (self.last, self.removed) = (None, None);
+        }
+        *locked(&self.history) = both;
     }
 
     fn check(&self, why: &str) {
@@ -350,7 +404,16 @@ impl Process {
     fn step(&mut self, r: &mut Random, why: &str) {
         let word = r.below(WORDS.len());
         let (text, reading) = (u16s(WORDS[word].0), u16s(WORDS[word].1));
-        match r.below(20) {
+        let act = r.below(21);
+        // all but typing would do it amid the act
+        if act > 6 && act != 14 {
+            if on(&self.over) && r.one_in(3) {
+                self.heals();
+            }
+            self.catches_up(why);
+        }
+        match act {
+            19 => self.folds(r.one_in(2), why),
             0..=5 if !self.long || r.one_in(2) => {
                 let made = self.log().record(rows(word), &[], &[]);
                 self.last = None;
@@ -359,7 +422,7 @@ impl Process {
             // more than waits for the disk
             5 if self.long => {
                 let long: Text = u16s(&"长".repeat(20_000));
-                for _ in 0..if r.one_in(3) { 20 } else { 2 } {
+                for _ in 0..if r.one_in(3) || on(&self.disk.full) { 20 } else { 2 } {
                     let made = self.log().record(rows(word), &[], &long);
                     self.seqs.extend(made.map(|c| c.seq));
                 }
@@ -436,11 +499,17 @@ impl Process {
                 self.became(&was, now, why);
             }
         }
+        if on(&self.over) && r.one_in(2) {
+            self.catches_up(why);
+            self.act(|l| l.delete(&u16s(WORDS[word].0)));
+            self.takes_back(why);
+        }
         self.clock.0.fetch_add(r.below(8) as i64 * MINUTE, SeqCst);
     }
 
     // killed at a change of a file in the midst of an undo or a clear, or between two acts
     fn killed(mut self, r: &mut Random, why: &str) {
+        self.catches_up(why);
         let (before, over) = (self.history(), on(&self.over));
         self.disk.kill_in.store(1 + r.below(3), SeqCst);
         let undoes = r.one_in(2);
@@ -483,7 +552,7 @@ fn round(seed: u64) {
     let mut r = Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
     let clock = Arc::new(Clock(AtomicI64::new(1_792_461_600_000)));
     for run in 0..3 {
-        let mut p = Process::start(&path, &clock, r.one_in(2), seed % 10 == 0);
+        let mut p = Process::start(&path, &clock, r.one_in(2), seed % 2 == 0);
         p.check("opened");
         for n in 0..5 + r.below(30) {
             let why = format!("seed {seed}, run {run}, act {n}");
@@ -502,6 +571,133 @@ fn round(seed: u64) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+static CAUGHT_UP: AtomicUsize = AtomicUsize::new(0);
+
+/// A process of its own that writes in place.
+fn alone(name: &str) -> Process {
+    let dir = std::env::temp_dir().join(format!("youmo-learn-queue-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    Process::start(&dir.join("learn.log"), &Arc::new(Clock(AtomicI64::new(1_792_461_600_000))), false, false)
+}
+
+impl Process {
+    fn types(&self, text: &str, shown: &Text) -> i64 {
+        let mut rows = rows(0);
+        rows[0].words = words(text, "zhi dao");
+        self.log().record(rows, &[], shown).unwrap().seq
+    }
+
+    /// Types more than waits for a full disk.
+    fn overflows(&self) {
+        self.disk.full.store(true, SeqCst);
+        let long: Text = u16s(&"长".repeat(20_000));
+        while !on(&self.over) {
+            self.types("占满", &long);
+        }
+    }
+
+    fn has(&self, texts: &[&str]) -> Vec<bool> {
+        let filed = replay(&std::fs::read(&self.path).unwrap());
+        texts.iter().map(|t| filed.word_uses.contains_key(&u16s(t))).collect()
+    }
+}
+
+// @Uat("WD-46")
+#[test]
+fn a_list_the_disk_has_no_room_for_does_not_keep_what_is_typed_after_it_off_the_disk() {
+    let p = alone("absorbed");
+    let used = |i| LearnRecord::WordUseRow {
+        text: u16s(&format!("词语{i}")),
+        reading: u16s("ci yu"),
+        uses: DayCounts::of(&[(1, 1)]),
+        last: 0,
+    };
+    p.disk.room.store(20_000, SeqCst);
+    let taken = p.log().absorb_most(&(0..20_000).map(used).collect::<Vec<_>>());
+    assert!((1..20_000).contains(&taken), "{taken}");
+    assert_eq!(p.log().state().word_uses.len(), taken, "what is told is what is there");
+    assert_eq!(p.log().unwritten(), 0);
+    p.disk.full.store(true, SeqCst);
+    assert_eq!(p.log().absorb_most(&[used(20_000)]), 0);
+    p.types("后打", &Text::new());
+    p.disk.full.store(false, SeqCst);
+    p.types("再打", &Text::new());
+    assert_eq!(p.has(&["词语0", "后打", "再打"]), [true; 3]);
+}
+
+// @Uat("WD-46")
+#[test]
+fn what_was_typed_past_what_waits_is_saved_once_there_is_room() {
+    // killed at each change of a file as it is
+    for kill in 0..5 {
+        let p = alone("caught-up");
+        p.types("先打", &Text::new());
+        p.overflows();
+        p.types("后打", &Text::new());
+        let was = p.state();
+        p.disk.full.store(false, SeqCst);
+        p.disk.kill_in.store(kill, SeqCst);
+        let died = catch_unwind(AssertUnwindSafe(|| p.log().retry())).is_err();
+        p.disk.kill_in.store(0, SeqCst);
+        assert_eq!(p.has(&["先打"]), [true], "{kill}");
+        if died {
+            continue;
+        }
+        assert_eq!((p.log().unwritten(), p.has(&["占满", "后打"])), (0, vec![true; 2]), "{kill}");
+        assert!(p.state().len() == was.len());
+        assert!(p.log().saving());
+        let gone = u16s("后打");
+        let log = p.log.clone();
+        let mut control = p.control;
+        let token = control.undoable(|| {}, || locked(&log).delete(&gone));
+        assert!(!locked(&log).state().word_uses.contains_key(&gone));
+        assert_eq!(control.take_back(token), TakenBack::Done);
+        assert!(locked(&log).state().word_uses.contains_key(&gone));
+        let same = &mut |bytes: &[u8], out: &mut Vec<u8>| {
+            out.extend_from_slice(bytes);
+            true
+        };
+        assert!(locked(&log).rewrite_whole(same).unwrap(), "a restore");
+    }
+}
+
+#[test]
+fn an_undo_of_what_the_file_never_had_takes_nothing_else_out_of_it() {
+    let p = alone("undone");
+    p.types("老词", &Text::new());
+    p.overflows();
+    let seq = p.types("老词", &Text::new());
+    p.disk.full.store(false, SeqCst);
+    // writes all that waits
+    p.types("占满", &Text::new());
+    assert!(p.log().undo(seq));
+    p.types("占满", &Text::new());
+    assert_eq!(p.has(&["老词"]), [true], "killed here");
+    p.log().retry();
+    assert_eq!(p.has(&["老词"]), [true]);
+    assert!(p.log().state().word_uses.contains_key(&u16s("老词")));
+}
+
+#[test]
+fn what_an_undo_leaves_waiting_is_still_written_an_act_at_a_time() {
+    let code = Code::new(u16s(kinds::FULL), u16s("zd"));
+    for room in (10..400).step_by(5) {
+        let mut p = alone("acts");
+        p.log().pin(&code, &u16s("指导"), &u16s("zhi dao"), true);
+        p.disk.full.store(true, SeqCst);
+        // in the first's place: off and on
+        p.log().pin(&code, &u16s("直到"), &u16s("zhi dao"), true);
+        p.act(|l| l.delete(&u16s("点了")));
+        let (token, ..) = p.last.take().unwrap();
+        assert_eq!(p.control.take_back(token), TakenBack::Done);
+        p.disk.full.store(false, SeqCst);
+        p.disk.room.store(room, SeqCst);
+        p.log().retry();
+        assert_eq!(replay(&std::fs::read(&p.path).unwrap()).pins.len(), 1, "{room} bytes more");
+    }
+}
+
 // more rounds: YOUMO_RANDOM_ROUNDS
 // @Uat("WD-46")
 #[test]
@@ -515,9 +711,10 @@ fn whatever_the_disk_does_the_file_and_what_it_lacks_are_the_history() {
             quiet(info);
         }
     }));
-    let rounds = std::env::var("YOUMO_RANDOM_ROUNDS").ok().and_then(|n| n.parse().ok()).unwrap_or(120);
+    let rounds = std::env::var("YOUMO_RANDOM_ROUNDS").ok().and_then(|n| n.parse().ok()).unwrap_or(100);
     for seed in 1..=rounds {
         round(seed);
     }
-    assert!(KILLED.load(SeqCst) > 0);
+    assert!(KILLED.load(SeqCst) > 0 && CAUGHT_UP.load(SeqCst) > 0);
+    println!("{KILLED:?} killed, {CAUGHT_UP:?} caught up");
 }
