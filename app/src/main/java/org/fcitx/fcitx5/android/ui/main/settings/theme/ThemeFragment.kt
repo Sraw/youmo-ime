@@ -127,6 +127,8 @@ class ThemeFragment : Fragment(), SearchAnchors {
         tabLayout = TabLayout(this)
 
         viewPager = ViewPager2(this).apply {
+            // with none it saves nothing: the page made anew would have its tabs' pages twice, the first with no view
+            id = R.id.theme_pages
             adapter = object : FragmentStateAdapter(this@ThemeFragment) {
                 override fun getItemCount() = 3
                 override fun createFragment(position: Int): Fragment = when (position) {
