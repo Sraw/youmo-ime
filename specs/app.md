@@ -2317,9 +2317,11 @@ the picture once an orientation at the width it is drawn (halved while wider, an
 2048² pixels and 4096 high, so a 4096 cut is not held whole), its blurs from that (`BoxBlur`), each
 once a width it is drawn at within a tenth (the last three widths a blur is drawn at kept, never one still being made or waited for; a floating keyboard's blurred as much as the docked one),
 decoded ahead when the theme is picked and when the screen turns at every blur it shows (`prefetch`,
-`ThemeLook.pictureBlurs`; decoding and blurring outside the cache's lock, one decode a picture however
+`ThemeLook.pictureBlurs`; where nothing draws the picture sharp it is let go once no blur is still being made of it, up to
+16 MB, and decoded again, as fine, for another width's blur; decoding and blurring outside the cache's lock, one decode a picture however
 many ask; a prefetch run after another theme was picked decodes nothing and keeps nothing). A view
-drawing does not wait for a picture another thread decodes (`pictureOrLater`): it draws the colour and
+drawing does not wait for a picture another thread decodes (`pictureOrLater`): it draws the same picture as
+much blurred for another width where one is kept (`standIn`; a key drawn so is not kept recorded), else the colour, and
 is drawn again once it is in; a board's key
 images when the board is made (`boardImages`, the names it can reach: `KeyStyleResolver.imagesOn`; a
 keyboard of no board name, the number row or a search's keys, its kinds' and roles'), at the sample
@@ -2550,7 +2552,9 @@ only then deletes the old; a failure deletes what it wrote and puts the old back
 leaves the old aside: the first listing of a process puts each `old-*/<name>` back where no `v4/<name>` took
 its place, then clears `v4/.saving`. A listing reads the newest `MAX_PACKS` folders and skips (logged, told
 once) a pack an import would refuse: one that does not read, whose name is not its folder's, a bad or a
-built-in's name, hiding the required keys' labels, or missing a file, leaving it as it is. Delete (either
+built-in's name, hiding the required keys' labels, or missing a file, leaving it as it is. One that passed is not read
+again in the process while `theme.xml`, `.checked` and `layouts/` keep their times and sizes and the system's colours stay
+(`ThemePackFiles.Passed`; that its other files are there is looked at each time); the parses of the newest 16 are kept. Delete (either
 version) removes the folder. Export writes `theme.xml`, its files by name, then `layouts/`; a 3.0 theme
 exports as `LookTheme.theme` of its look through `ThemeWriter` (`ThemePackFiles.of`, its files named by
 `LookTheme.fileNames`, its candidates' font and weight as T6a's `candidate` style), Monet's as its
@@ -2614,7 +2618,7 @@ table is still backed up but none is restored: after the copy `PunctuationMaps.d
 backups and upstream's alike), since 0.6.1 has no page to edit it and uses the built-in table.
 The imported 辅助码 table (`files/engine/auxcode.txt`) is a `.youmobackup` item of its own on every platform (`auxcode`,
 `engine/auxcode.txt`), so `picked` leaves it (and an import's `.part`) out of `android/engine/`, and Android's own restore takes it by the old rules as an engine file (`oldPath`): a backup with it replaces
-the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it), and the undo puts back
+the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it; `owns` names what the writer keeps, and leaves out a kind it had but could not take, too big: a restore clears the phone's of what it names and lacks), and the undo puts back
 what was there or takes the restored one away.
 双拼's schemes are items too (`shuangpin`, `engine/shuangpin/<id>.youmosp` and `engine/shuangpin/known.tsv`), left out of
 `android/engine/` alike. A restore merges: a scheme with the phone's id takes its place, the others stay, `known.tsv`'s rows
@@ -2651,6 +2655,10 @@ page writes a request into the app's settings file and the keyboard does it at i
 (`common/Settle.ets`; each side writes its own file alone). Android and iPhone do the same things on the spot, so what the
 user is told and what is kept must come out as there. At a field's start, in this order, each step waiting for the one before:
 an export, a clear, 学习备份's requests, the words' (`Words.ets`), the imports.
+The words' lists asked for with no change to make first are written after the keyboard shows (`listLater`): 20,000 words take some
+frames. They wait again while a word is being typed, and are left for the next field when an export or a clear waits. After a clear, a
+restore or an import they are written at once, those there being of before it. A page looks again every second while shown and
+not answered (`AnswerWatch`).
 
 - 学习备份 (`common/KeptBackups.ets`, `pages/KeptBackups.ets`). A request is *waiting* (its id past the keyboard's `done`), then
   *done* (its result beside `done`), then *said* (its line shown on the page), then gone. The page takes the done ones off its
@@ -2683,7 +2691,7 @@ user's words is one append, so it can be cancelled only while its file is read a
 is read: one confirmed goes on, into the user's words or the base (`ImportRun.confirmed`), and what goes wrong then is told over whatever is
 shown. A batch's undo that would pass the 100,000 imported words is refused (`TakenBack::Full`), and an import confirmed takes the offer away.
 撤掉这批 on iPhone (`Typist::remove_import`) purges the batch from the record at once, so its undo carries the batch's own log
-records (`Removal::imports`) and `import_again` appends them: a word there again since is left as it is, and a batch whose number
+records (`Removal::imports`) and `import_again` appends them, those the batch has already left out; a batch whose number
 another import has taken gets a new one. 自定义短语 and 常用词 are picked from through the same `PickBar` as the word pages; their
 undo writes the file as it was, refused where anything wrote it since (`TextPage.takeBack`), offered still where the write failed, and no
 longer offered after another edit.

@@ -5,8 +5,10 @@
 use crate::import_door::ImportWork;
 use crate::{Keyboard, TypingError, failed};
 use std::fs::File;
+use std::io::Read;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
+use youmo_engine::learn::backup::learn_backup;
 use youmo_typist::common_words::{self, CommonWord};
 use youmo_typist::import_work::Step;
 use youmo_typist::phrases;
@@ -59,6 +61,13 @@ impl From<UserWord> for WordRow {
 }
 
 /// [rows::Listing].
+#[derive(uniffi::Record)]
+pub struct RecentCleared {
+    /// The minute since the epoch cleared from.
+    pub from_minute: i32,
+    pub said: String,
+}
+
 #[derive(uniffi::Record)]
 pub struct WordListing {
     pub places: Vec<u32>,
@@ -461,9 +470,10 @@ impl Keyboard {
         if all { self.changed(|t| t.clear_learned(all)) } else { self.asked(|t| t.clear_learned(all)) }
     }
 
-    /// 清掉最近 ([span] `TenMinutes`, `Hour` or `Today`): false where there is no record to clear now.
-    pub fn clear_recent(&self, span: String) -> Result<bool, TypingError> {
-        self.asked(|t| t.clear_recent(&span))
+    /// 清掉最近 ([span] `TenMinutes`, `Hour` or `Today`): none where there is no record to clear now.
+    pub fn clear_recent(&self, span: String) -> Result<Option<RecentCleared>, TypingError> {
+        let done = self.asked(|t| t.clear_recent(&span))?;
+        Ok(done.map(|c| RecentCleared { from_minute: c.from_minute, said: c.said }))
     }
 
     /// The whole user library as a learning backup at [to]; false where there was nothing in it.
@@ -537,6 +547,14 @@ impl Keyboard {
         let page = self.asked(|t| t.rare_page(&file))?;
         Ok(page.map(|p| Arc::new(RareChars { page: Mutex::new(p) })))
     }
+}
+
+/// Whether [path] is a backup of the learned words, by its first bytes: not one of 备份全部's.
+#[uniffi::export]
+pub fn is_learning_backup(path: String) -> bool {
+    let mut head = Vec::new();
+    let read = File::open(&path).and_then(|f| f.take(64).read_to_end(&mut head));
+    read.is_ok() && learn_backup::is_backup(&head)
 }
 
 /// Reads the picked [path], named [name], through and writes [out] for [Keyboard::import_words]; throws Failed saying
@@ -989,7 +1007,7 @@ mod tests {
         let data = data("clear-recent");
         let k = opened(&data, &data.join("user")).unwrap();
         for span in ["TenMinutes", "Hour", "Today"] {
-            assert!(k.clear_recent(span.into()).unwrap(), "{span}");
+            assert_eq!(k.clear_recent(span.into()).unwrap().unwrap().said, "已清掉", "{span}");
         }
         assert!(k.clear_recent("Week".into()).is_err());
     }

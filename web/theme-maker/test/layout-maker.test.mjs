@@ -781,6 +781,43 @@ test("the draft is the theme maker's, in the layout maker's own database", async
   assert.deepEqual(opened, ['youmo-layout-maker', 'youmo-theme-maker']);
 });
 
+test('a draft is written again after the browser closed its database, or would not open it', async () => {
+  const kv = new Map();
+  const conns = [];
+  let refuse = false;
+  const later = (r, f) => { setTimeout(() => f(r)); return r; };
+  const idb = { open: () => later({}, (r) => {
+    if (refuse) { r.error = new Error('no'); r.onerror(); return; }
+    const c = { closed: false, transaction() {
+      if (c.closed) throw new DOMException('closing', 'InvalidStateError');
+      const tx = {};
+      const ask = (f) => later({}, (q) => { q.result = f(); q.onsuccess(); });
+      tx.objectStore = () => ({ get: (k) => ask(() => kv.get(k)), put: (v, k) => ask(() => kv.set(k, v)) });
+      setTimeout(() => tx.oncomplete(), 20);
+      return tx;
+    } };
+    conns.push(c);
+    r.result = c;
+    r.onsuccess();
+  }) };
+  const s = M.idbStore(idb);
+  const put = (v) => s.write((t) => t.put('k', v)).then(() => kv.get('k'), () => 'refused');
+  refuse = true;
+  assert.equal(await put(0), 'refused');
+  refuse = false;
+  assert.equal(await put(1), 1, 'asked for anew after an open that failed');
+  assert.equal(await put(2), 2);
+  assert.equal(conns.length, 1, 'one connection while it lasts');
+  conns[0].closed = true; // said by transaction() alone
+  assert.equal(await put(3), 3);
+  conns[1].closed = true;
+  conns[1].onclose();
+  assert.equal(await put(4), 4);
+  assert.equal(conns.length, 3);
+  await assert.rejects(s.write(async () => { throw new TypeError('x'); }), TypeError);
+  assert.equal(conns.length, 3, 'another error opens nothing');
+});
+
 
 const LE = globalThis.YoumoLayoutEdit;
 const ids = (xml) => LE.parse(xml).rows.map((r) => r.cells.map((c) => c.a.id || '(' + c.name + ')').join(' '));
@@ -886,6 +923,9 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   }
   assert.deepEqual(LE.actionParts('shortcut:press_u002a'), { type: 'press', arg: '*' });
   assert.deepEqual(LE.actionParts('lang'), { type: 'other', arg: 'lang' });
+  // released Android reads no space as a character
+  for (const space of ['\u3000', '\u00a0', ' ']) assert.equal(LE.actionText('char', space), 'commit:' + space);
+  assert.equal(LE.actionText('char', 'a'), 'a');
   assert.equal(LE.actionText('commit', ''), null, 'a kind without its parameter: nothing written');
   const P = FORMAT.prefixes;
   assert.deepEqual([{ shortcut: 'g18/we' }, { shortcut: 'backspace' }, {}, { shortcut: 'my-k17/hjk' }].map((a) => LE.appNamed(a, P)), [true, true, true, false]);

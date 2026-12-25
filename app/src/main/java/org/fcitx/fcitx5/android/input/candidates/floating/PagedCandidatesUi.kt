@@ -21,6 +21,7 @@ import com.google.android.flexbox.FlexboxLayoutManager
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.LayoutHint
+import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.recyclerview.recyclerView
@@ -123,6 +124,7 @@ class PagedCandidatesUi(
         layoutManager = candidatesLayoutManager
         overScrollMode = View.OVER_SCROLL_NEVER
         itemAnimator = null
+        recycledViewPool.setMaxRecycledViews(0, CandidateViewHolder.SPARE)
     }
 
     @SuppressLint("NotifyDataSetChanged")

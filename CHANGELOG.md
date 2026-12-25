@@ -74,11 +74,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
 - **旧手机上打字更跟手**：笔画每次切过来后第一次按分词不再卡一下（文字包 v5 起；旧文字包头一次用时先整理一遍，之后就快），英文全键盘每个键快了一倍，九键和 14、18 键第一次按 U 拆字也不停顿。
 - **并入基础词库的词笔画也打得出了**：用 **分词** 打，排在词典自带的词后面。鸿蒙、iPhone 上，五笔这些码表以前也打不出这些词，现在和安卓一样能打；升级后打开一次 App，它会在后台整理好。
+- **鸿蒙：条目多的页面打开快了**：几千条的英文词库、自定义短语、常用词、快速输入，打开时不再卡一下；导入主题时，页面也不再卡住。
 
 ### 修复
 
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
+- 手机存储满了的那段时间学到的词、固定和删掉的词，腾出空间后会补存下来，不再丢；这时导入的词表没存下就不导入，直接告诉你，以前要等键盘重启后才发现没了。安卓、鸿蒙、iPhone 都有这个问题。
+- **清空学到的** 勾上全部清空时，手动加的词和屏蔽的词因为存储满没清掉的，会说没清掉，腾出空间再清一次就行；以前说清掉了，重启后又回来。安卓、鸿蒙、iPhone 都有这个问题。
+- 两次导入都有的词，撤掉一次导入后还在，不再跟着一起没了。安卓、鸿蒙、iPhone 都有这个问题。
+- 学习记录的文件坏了一小处时，坏处后面学到的词不再跟着丢：以前坏的地方不巧，后面的就读不到了。安卓、鸿蒙、iPhone 都有这个问题。
 - 导入「带 BOM 的 UTF-8」文本（旧版 Windows 记事本存的）时，自定义短语的第一条会丢，也不提示；现在读得到。安卓、鸿蒙、iPhone 都有这个问题。
 - 鸿蒙：开着自定义短语、常用词或语音写法时，从文件管理器打开备份并恢复，回来再改一条，会把恢复出来的列表盖掉；现在回到这一页会重新读。
 - **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
@@ -103,12 +108,24 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
 - **做主题的网页**：有浅色、深色两版的主题，切到深色时点 **加一个** 颜色不再报错，两版都会加上；阴影写错时提示的模糊上限改成对的 16dp。
 - **做主题的网页会提醒两件事**：字体文件读不出来；按键图片加起来太大，安卓上会缩小着画、可能发糊。只是提醒，照样能保存。
+- **做主题的网页**：预览换成仓颉、二笔、自然码时，有它们自己的 **拼**、`;`、`*` 键和仓颉字根；按键图片的文件名带空格也能打开和保存；浏览器中途关掉草稿库后，草稿会接着存。
+- **做主题的网页**：背景页调遮罩、模糊时，量字清不清楚不再让页面卡一下。
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - **语音：模型还在加载时连说两句，第二句不再丢**。
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
-- 安卓、鸿蒙：长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- 长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- iPhone、鸿蒙：恢复备份时，备份里没有的自定义短语、常用词、生僻字屏蔽、快速输入和标点等配置会清空，鸿蒙还有语音写法，和安卓一样，确认框里写着，能 **撤销上次恢复**。备份时太大没带上的不清，安卓也是。以前的版本在 iPhone、鸿蒙上做的备份照旧不清。
+- iPhone：开着旁白，长按一个键会念出弹出的那一排，滑到哪一项念哪一项。
+- iPhone：恢复带来的导入词超过键盘放得下的，先合并的是键盘也会查；存不下改动时会说，下次打开 App 再试。
+- iPhone：关掉 **跟随系统深色模式** 时键盘留在当时的主题，不再跳到别的主题。
+- iPhone：加常用词时猜出的拼音先给你看，再点 **确定** 才存；存不了、导入没做完会说清楚，填的字都在。
+- iPhone：辅助码码表还在 iCloud 里没下载的，先下载再导入，不再说读不出来。
+- iPhone：从网页复制的文字里，引号、破折号、©、× 这些不再变成 `&ldquo;` 一类的代码。
+- iPhone、鸿蒙：导入主题中途断了再导一次，不再多出一个一样的布局。
+- iPhone：恢复 iPhone 或电脑做的备份，确认框里写对了是哪种设备；在 **备份与恢复** 里选了只有学到的词的备份，会说该去哪一页选。
+- iPhone：设置里 **中英混输**、**简拼**、**拆字** 的说明补上了双拼、14 键和 18 键的打法。
 - 皮肤和内置主题同名时能导入了，名字后面加「（皮肤）」；同文等皮肤的回车键颜色和功能键一致。
 - 快速输入和 Unicode 输入不会再同时开着抢按键。
 - 安卓：输入法删光时留下拼音和英文，不再变成「不可用」。
@@ -123,7 +140,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：手机空间不够、词库没能并入基础词库时，不再留下半个。
 - **设置里的对话框，打了一半的字不再丢**：对话框开着时从键盘的 ⋯ 打开别的页，先问要不要放弃；以前对话框留在新的一页上，点 **确定** 什么也没存。加自定义短语、地址后缀时转屏，打的字也还在。只有安卓有这个问题。
 - **编辑剪贴板内容时，转屏、切到别的应用都不丢**：改过了再按返回、点旁边或点 **取消**，先问要不要放弃；没存上会说。两条改成一样的内容会并成一条，撤销删除也不再多出一条。只有安卓有这个问题。
-- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件（安卓）。鸿蒙的确认框也改叫这个名字。
+- 学习备份页的 **从备份恢复** 改叫 **恢复学到的词**，鸿蒙和 iPhone 也改叫这个名字；引导里的「以前用过？从备份恢复」也认 **备份全部** 的文件，**备份与恢复** 的 **从备份恢复** 里选了学到的词的备份也照样合并（安卓）。
 - 引导里划过中文输入法那一页，和点 **下一步** 一样会保存；最后一页会说还没有文字包。安卓。
 - 导出主题、双拼方案写到一半失败，不再把要替换的那个文件清空。只有安卓有这个问题。
 - 手机存储满、输入设置存不下时，会提示一次，等有空间了再存。安卓。
@@ -157,6 +174,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：语音说到一半点了发送，后面说的接着打进去。以前前面的字最后识别成了别的写法时，后面的要自己点提示才进去。
 - 工具栏的 **隐藏键盘** 改叫 **收起键盘**，和别处一个名字（安卓）。语音时盖层上写「等字出齐，再点这里或麦克风结束」（安卓、鸿蒙）。
 - 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
+- 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的（恢复以前学到的分不开，清不掉），以前只说「已清掉」。
+- 拼音里按笔画或拆字查出字以后点声调，读这个声调的字留着，以前全都没了。安卓、鸿蒙、iPhone 都有这个问题。
+- 码表里用拼音反查时，删掉或撤销一个词以后，候选旁的编码还在。安卓、鸿蒙、iPhone 都有这个问题。
+- 长按一个词看字卡，每个字的笔画数和单看这个字时一样（籠 23 画）。安卓、鸿蒙、iPhone 都有这个问题。
+- 按笔画或拆字查出的生僻字（比如 𠮨）也标读音了，按拆字查出的也能屏蔽。安卓、鸿蒙、iPhone 都有这个问题。
+- iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
+- 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
 
 ### Main changes
 
@@ -186,6 +210,7 @@ Each release lists its **main changes** (new features, large improvements), its 
   needs an update for such a layout.
 - **Wubi, Cangjie and the other code tables filter by stroke and tone too**: drawing on the keys did so in pinyin and 双拼 alone, and a table had only the strokes of the expanded page's bar. Now 五笔 86/98, 五笔拼音, 仓颉, 自然码 and 二笔 do as pinyin does: draw a line on the keys after a code, or use a swipe's command, the expanded page's bar or its left part. With no pinyin typed, a tone goes by the character's common readings; nothing is typed by a line, and ⌫ takes it back first. 笔画 filters by tone too (the bar, the page's left part and swipe commands, not its keys). The setting **笔画筛选** is now **笔画/声调筛选** (Stroke/tone filter) and **笔画筛选灵敏度** **筛选灵敏度** (Filter sensitivity); what you chose stays, off is still the default, and where it is on, a swipe over a letter key while a code is typed now draws. On Android, HarmonyOS and iPhone.
 - **HarmonyOS: custom phrases, common words, spoken forms and English words are deleted several at a time, and it can be undone**: long-press one to pick several or all; a deletion or an import can be taken back at the foot of the page, that change alone. Phrases and spoken forms are read from GBK and UTF-16 files too, no longer garbled, and a photo is refused as no text.
+- **HarmonyOS: pages with thousands of entries open faster**: English words, custom phrases, common words and quick phrases no longer stall as they open, nor does the page while a theme is imported.
 - **Android: English words forgotten can be taken back, and so can an import of common words or spoken forms**: 撤销 at the foot of the page brings an English word back with its count and whether it is never corrected; after an import it says how many were added and updated, and takes that import back alone.
 - **The nine keys' 1 no longer types a comma**: ，。？！ are in the column on its left already, so with nothing typed 1 shows and types the first marks of its own long press, `：；～` by default (`:;~^` in English): a tap types `：`, and the rest are on the candidate bar to put in its place. The default order of that long press changed to match; a list you changed stays as it is, and the key shows what you put first. **To have the old key back**, tap 1 in **Key characters and shortcuts → Nine keys**, add `,` `.` `?` `!` and move them to the front. While typing it is 分词 as before, and where the column has no ，。？！ (URL and email fields) the key keeps them. On Android, HarmonyOS and iPhone.
 - **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
@@ -221,7 +246,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
-- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, and 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too (Android). HarmonyOS's question has the new name too.
+- **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, on HarmonyOS and iPhone too; 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android).
 - The guide's page of Chinese input methods swiped past is saved, as with **Next**, and its last page says when no text pack is in. Android only.
 - An exported theme or 双拼 scheme that fails partway no longer empties the file it was to replace. Android only.
 - Input settings that could not be saved (storage full) are kept and saved later, and you are told once. Android only.
@@ -264,12 +289,24 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
 - **Theme maker page**: in a theme with a light and a dark version, adding a colour while the dark one is shown no longer gives an error (both get it); the hint for a wrong shadow gives the right blur limit, 16dp.
 - **The theme maker page warns of two more things**: a font file it cannot read, and key images so big together that Android draws them smaller and maybe blurred. You can still save.
+- **Theme maker page**: previewed with Cangjie, Erbi or Ziranma, the keyboard has their own **拼**, `;` and `*` keys and Cangjie's roots; key images with spaces in their file names open and save; drafts go on being kept after the browser closes their store.
+- **Theme maker page**: on the background tab, checking whether the letters are readable no longer makes the page stall after each change.
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
 - Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
-- Android and HarmonyOS: a long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- A long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- iPhone and HarmonyOS: a restore clears the custom phrases, common words, rare characters, quick phrases and punctuation settings (标点等配置) the backup has none of, and on HarmonyOS the voice writing too, as Android does; the question says so, and **撤销上次恢复** brings them back. What the backup left out as too large stays, on Android too. A backup made on an iPhone or HarmonyOS by an earlier version clears nothing, as before.
+- iPhone: with VoiceOver on, the list a held key opens is read out, and each item as the finger slides to it.
+- iPhone: imported words a restore brought past what the keyboard holds are let go also where the keyboard merged it first; where the phone is too full for that it says so and tries again as the app next opens.
+- iPhone: turning off following the system's dark mode leaves the keyboard in the theme it shows.
+- iPhone: a common word's guessed pinyin is shown first and saved by the next tap; what could not be saved is said, with what you typed kept.
+- iPhone: an auxiliary-code table still in iCloud is downloaded and then imported.
+- iPhone: quotes, dashes, © and × in text copied from a web page no longer come out as codes such as `&ldquo;`.
+- iPhone and HarmonyOS: a theme imported again after a broken-off import no longer leaves a second, identical layout.
+- iPhone: the question about a backup made on an iPhone or a computer names the right device, and a backup of the learned words alone, picked under **备份与恢复**, says which page takes it.
+- iPhone: the settings of English words in pinyin, abbreviations and character parts now tell how to type them in 双拼 and on the 14 and 18 keys.
 - A skin named as a built-in theme can be imported, with 「（皮肤）」 after its name; the return key of Trime and other skins has the function keys' colour.
 - Quick input and Unicode input are no longer open at once.
 - Android: deleting every input method leaves Pinyin and English.
@@ -299,6 +336,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: when you tap send in the middle of a talk, what you say after it goes on into the field. Before, if the words already sent were written another way in the end, you had to tap a notice to put the rest in.
 - The toolbar's **Hide keyboard** is **收起键盘** in Chinese now, as elsewhere (Android). While you speak, the cover says to wait for all the text, then tap it or the microphone to stop (Android, HarmonyOS).
 - Android: a restore of a backup from 0.7.1 or before names the custom layouts it could not restore.
+- A tone tapped after characters were looked up by strokes or parts in pinyin keeps those read in it; it took them all away. On Android, HarmonyOS and iPhone.
+- In a table's look-up by pinyin, the codes beside the candidates stay after a word is deleted or that is undone. On Android, HarmonyOS and iPhone.
+- A held word's card counts each character's strokes as the character's own card does (籠 23). On Android, HarmonyOS and iPhone.
+- Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
+- iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
+- Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 
 ---
 

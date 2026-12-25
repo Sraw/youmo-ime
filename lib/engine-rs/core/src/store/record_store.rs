@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::claim::Claim;
-use super::{IoError, RecordFormat};
+use super::{IoError, RecordFormat, next_whole};
 use crate::platform::{LogFile, LogOutput};
 use std::fmt;
 use std::io::{self, BufWriter, Write};
@@ -203,6 +203,8 @@ pub struct RecordStore {
     refused: bool,
     // found so since it was opened
     damaged: bool,
+    // another store wrote to it since this one's owner read it whole
+    others: bool,
     end: u64,
     // the counts alone may outgrow compact_at: then compact again only once the log doubles
     compacted: u64,
@@ -252,6 +254,7 @@ impl RecordStore {
             closed: false,
             refused: false,
             damaged: false,
+            others: false,
             end: 0,
             compacted: 0,
             counts: Box::new(|_| {}),
@@ -418,10 +421,10 @@ impl RecordStore {
         self.out.is_some() && !self.refused
     }
 
-    /// Whether a [rewrite](Self::rewrite) may be tried again: false once the log could not be reopened, or was found
-    /// damaged, till the next open.
+    /// Whether a [rewrite](Self::rewrite) may be tried again: false once the log was found damaged or is another
+    /// store's, till the next open.
     pub fn takes_rewrites(&self) -> bool {
-        self.out.is_some() && !self.damaged
+        self.opened && !self.closed && !self.damaged && !self.claim.lost()
     }
 
     fn too_long(&self) -> bool {
@@ -481,13 +484,26 @@ impl RecordStore {
         lost
     }
 
-    // for a write: open and still its own
+    // for a write: open, again if it could not be after a refusal, and still its own
     fn ready(&mut self) -> bool {
-        if self.gave_way() || self.out.is_none() {
+        if self.gave_way() || !self.opened || self.closed {
+            return false;
+        }
+        // one shorter than what was written to it is not what this store left
+        if self.out.is_none() && self.file.length() >= self.end {
+            self.recover();
+        }
+        if self.out.is_none() {
             return false;
         }
         self.count_others();
         true
+    }
+
+    /// Whether the log has records written by another store since this one read it whole.
+    pub fn has_others(&mut self) -> bool {
+        self.count_others();
+        self.others
     }
 
     /// A store given up on in the midst of a write leaves its record in the log once the disk answers: counted in, so
@@ -500,6 +516,7 @@ impl RecordStore {
         let length = self.file.length();
         if length > self.end {
             self.end = length;
+            self.others = true;
             if let Some(p) = self.pending.as_mut() {
                 p.behind = true;
             }
@@ -613,12 +630,14 @@ impl RecordStore {
     /// Rewrites the log whole as the user asked: [transform] reads it and writes what is kept, header first; false
     /// leaves it. Returns the bytes written, None if nothing was.
     pub fn rewrite(&mut self, transform: &mut dyn FnMut(&[u8], &mut Vec<u8>) -> bool) -> io::Result<Option<Vec<u8>>> {
-        self.check_open()?;
+        // what [transform] leaves needs no writes
+        let open = self.check_open();
         let mut written = Vec::new();
         let log = self.read_whole()?;
         if !transform(&log, &mut written) {
             return Ok(None);
         }
+        open?;
         self.replace(written)
     }
 
@@ -637,7 +656,7 @@ impl RecordStore {
         let claim = self.claim.clone();
         let Some(_held) = claim.held() else { return Err(self.stopped()) };
         replace_file(&*self.file, &*next, |f| crate::platform::write(f, &written))?;
-        self.damaged = false;
+        (self.damaged, self.others) = (false, false);
         let length = self.file.length();
         self.reopen(length, true);
         Ok(Some(written))
@@ -649,12 +668,15 @@ impl RecordStore {
         self.read_whole().map(|_| ())
     }
 
-    /// The log as on disk; an error if it was damaged since it was opened.
+    /// The log as on disk, without what a torn write left; an error if it was damaged since it was opened.
     pub fn read_whole(&mut self) -> io::Result<Vec<u8>> {
-        let log = self.file.read()?;
+        let mut log = self.file.read()?;
         let whole = check_whole(&*self.file, self.format, &log);
         self.damaged = whole.is_err();
-        whole.map(|_| log)
+        let end = whole?;
+        // a write refused in part, not cut back yet, may have left whole records too
+        log.truncate(if self.out.is_none() { end.min(self.end as usize) } else { end });
+        Ok(log)
     }
 
     /// Fails for a log that takes no writes.
@@ -845,14 +867,14 @@ impl Drop for RecordStore {
 }
 
 /// Fails (InvalidData) for a [log] damaged since it was opened: written anew it would lose the records past the damage,
-/// which the next open reads, keeping the log aside. A torn last record goes as it would there.
-pub fn check_whole(file: &dyn LogFile, format: RecordFormat, log: &[u8]) -> io::Result<()> {
+/// which the next open reads, keeping the log aside. Where its records end: a torn last one goes as it would there.
+pub fn check_whole(file: &dyn LogFile, format: RecordFormat, log: &[u8]) -> io::Result<usize> {
     if !format.has_header(log) {
         return Err(damaged(format!("{} lost its header: not written anew", file.path())));
     }
     let end = format.spans(log, &mut |_, _| {});
     if end == log.len() || torn_append(log, end) {
-        return Ok(());
+        return Ok(end);
     }
     Err(damaged(format!("{} damaged at byte {end}: not written anew", file.path())))
 }
@@ -861,14 +883,17 @@ fn damaged(message: String) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-/// Whether the records stop at [end] as a torn append leaves them: a last record running past the end.
+/// Whether the records stop at [end] as a torn append leaves them: a last record running past the end, and none whole
+/// past where it starts, as where its length was garbled.
 fn torn_append(bytes: &[u8], end: usize) -> bool {
     let left = bytes.len() - end;
     if left < 4 {
         return true;
     }
     let length = i32::from_be_bytes(bytes[end..end + 4].try_into().unwrap());
-    (1..=RecordFormat::MAX_RECORD as i32).contains(&length) && left < 4 + length as usize + 4
+    (1..=RecordFormat::MAX_RECORD as i32).contains(&length)
+        && left < 4 + length as usize + 4
+        && next_whole(bytes, end).is_none()
 }
 
 fn append_since(next: &dyn LogFile, size: u64, compacting: &Pending) -> io::Result<()> {

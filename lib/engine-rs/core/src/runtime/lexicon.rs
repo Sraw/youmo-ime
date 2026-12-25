@@ -409,15 +409,16 @@ impl<'d> Lexicon<'d> {
     /// `addWord`: false if [text] does not read as [pinyin].
     pub fn add_word(&mut self, text: &str, pinyin: &str) -> bool {
         let Some(entry) = word_lists::entry(text, pinyin) else { return false };
-        // one reading left blocked would keep the word out of the tables and 笔画
-        self.unblock(&self.blocked_of(&entry.text));
         self.add(&[entry]);
         true
     }
 
     /// `add`: how many were new; unblocked first, as the user asks for them.
     pub fn add(&mut self, entries: &[Entry]) -> usize {
-        self.unblock(entries);
+        // one reading left blocked would keep the word out of the tables and 笔画
+        let texts: HashSet<&Text> = entries.iter().map(|e| &e.text).collect();
+        let blocked: Vec<Entry> = self.lists.blocked_words().into_iter().filter(|e| texts.contains(&e.text)).collect();
+        self.unblock(&blocked);
         let new = self.lists.add_all(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
             for e in &new {
@@ -628,12 +629,13 @@ impl<'d> Lexicon<'d> {
         self.lists.save() && english
     }
 
-    /// `clearLists`: 「全部清空」.
-    pub fn clear_lists(&mut self) {
-        self.lists.clear();
-        self.english_blocks().borrow_mut().clear();
+    /// `clearLists`: 「全部清空」. Whether none of the lists' words is left on the disk.
+    pub fn clear_lists(&mut self) -> bool {
+        let lists = self.lists.clear();
+        let english = self.english_blocks().borrow_mut().clear();
         self.blocked_texts = None;
         self.drop_user();
+        lists && english
     }
 
     /// `phraseBook`: the user's custom phrases over the built-ins, one book for every session, so a phrase

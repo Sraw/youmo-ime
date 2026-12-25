@@ -51,9 +51,13 @@ export const THEME_IN = 'theme-import.in';
 // how what a page puts beside itself begins: an import's has its own end, as another may begin while it is copied
 const TEMPS: string[] = [BACKUP_OUT, BACKUP_IN, KEPT_ZIP, THEME_IN, BASE_TEMP];
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
-const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
+export const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.QuickPhraseState, BackupKind.Dictionary, BackupKind.FcitxConfig,
   BackupKind.Theme, BackupKind.Layout, BackupKind.Favorites, BackupKind.VoiceWriting, BackupKind.AuxCode, BackupKind.Shuangpin];
+// what there is a page or a button for here, as Android's: a restore of a backup without one empties it. One too large
+// for the backup is left out by youmo-backup
+export const OWNS: BackupKind[] = [BackupKind.CustomPhrase, BackupKind.CommonWords, BackupKind.RareChars, BackupKind.VoiceWriting, BackupKind.QuickPhrase,
+  BackupKind.FcitxConfig];
 
 // a backup read, to be confirmed
 export interface ReadBackup {
@@ -176,7 +180,7 @@ export class Restores {
     }));
     const group = this.group;
     return {
-      platform: BackupPlatform.Ohos, appVersion: this.version().versionName, restores: RESTORES, owns: [], themes: themes,
+      platform: BackupPlatform.Ohos, appVersion: this.version().versionName, restores: RESTORES, owns: OWNS, themes: themes,
       inputMethods: INPUT_METHODS.map((m: string[]) => m[0]), free: [{ volume: group, free: statfs.getFreeSizeSync(group), disk: 0 }]
     };
   }

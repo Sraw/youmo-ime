@@ -8,7 +8,7 @@ use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::toolbar::{self, Button, Moved, Own, Place, Room, Situation, ToolbarConfig};
-use youmo_board::{a11y_tree, bar_icons, emoji_tones};
+use youmo_board::{a11y_tree, a11y_words, bar_icons, emoji_tones};
 use youmo_engine::phrase::EmojiData;
 use youmo_scene::layout::model::Face;
 use youmo_scene::scene::{KeyNode, KeyState};
@@ -643,49 +643,11 @@ pub struct KeyWords {
     pub enabled: bool,
 }
 
-// Android's strings (values-zh-rCN), by the names the layouts and the board crate ask for
-const WORDS: [(&str, &str); 34] = [
-    ("a11y_key_shift", "大小写"),
-    ("a11y_state_shift_once", "仅下一个字母大写"),
-    ("a11y_state_caps_lock", "大写锁定"),
-    ("a11y_state_locked", "已锁定"),
-    ("a11y_key_backspace", "退格"),
-    ("a11y_key_space", "空格"),
-    ("a11y_key_switch_language", "切换语言"),
-    ("a11y_key_separator", "分词"),
-    ("a11y_key_stroke_h", "横"),
-    ("a11y_key_stroke_s", "竖"),
-    ("a11y_key_stroke_p", "撇"),
-    ("a11y_key_stroke_n", "点"),
-    ("a11y_key_stroke_z", "折"),
-    ("a11y_key_stroke_any", "通配"),
-    ("a11y_key_stroke_star", "星号"),
-    ("a11y_key_stroke_split", "分词"),
-    ("a11y_key_stroke_comma", "顿号"),
-    ("a11y_key_stroke_clear", "重输"),
-    ("a11y_key_emoji", "表情"),
-    ("a11y_key_emoji_search", "按拼音搜索表情"),
-    ("a11y_key_panel_lock_on", "解锁"),
-    ("a11y_key_panel_lock_off", "锁定"),
-    ("a11y_candidates_prev_page", "上一页候选词"),
-    ("a11y_candidates_next_page", "更多候选词"),
-    ("a11y_filter_singles_off", "只列单字：关"),
-    ("a11y_filter_singles_on", "只列单字：开"),
-    ("a11y_filter_tones", "按声调筛选，点按改按笔画"),
-    ("a11y_filter_strokes", "按笔画筛选，点按改按声调"),
-    ("a11y_filter_tone_1", "一声"),
-    ("a11y_filter_tone_2", "二声"),
-    ("a11y_filter_tone_3", "三声"),
-    ("a11y_filter_tone_4", "四声"),
-    ("a11y_key_tone_5", "轻声"),
-    ("a11y_filter_clear", "清空声调和笔画"),
-];
-
-/// What a screen reader says of each key.
+/// What a screen reader says of each key, in Android's words; [number_pad]: they are the number pad's, whose lock is its own.
 #[uniffi::export]
-pub fn keys_speech(keys: Vec<KeySaid>) -> Vec<KeyWords> {
+pub fn keys_speech(keys: Vec<KeySaid>, number_pad: bool) -> Vec<KeyWords> {
     calm(Vec::new, || {
-        let string = |name: &str| WORDS.iter().find(|w| w.0 == name).map(|w| w.1.to_string());
+        let string = |name: &str| a11y_words::word(name, number_pad);
         keys.into_iter()
             .map(|k| {
                 let said = a11y_tree::speech(&node(k), None, string);

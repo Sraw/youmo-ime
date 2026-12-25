@@ -393,8 +393,7 @@ final class Typing {
     }
 
     private func open() {
-        // a panic in a door without `throws` is answered as nothing done there, and logged by [logPanics]
-        hookPanics()
+        EngineLog.start()
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -764,12 +763,7 @@ final class Typing {
         engine == nil ? nil : reset()
     }
 
-    /// Rust's panics since the last time, to the log: what they say may hold typed text.
-    func logPanics() {
-        for line in takePanics() {
-            Shared.log.error("rust panic \(panicCount(), privacy: .public): \(line, privacy: .private)")
-        }
-    }
+    func logPanics() { EngineLog.panics() }
 
     func footprintLine() -> String {
         let f = Shared.footprint()

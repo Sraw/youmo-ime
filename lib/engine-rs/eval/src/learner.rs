@@ -238,7 +238,7 @@ pub fn ksc(operands: &[String], o: &Options) -> Result<i32> {
     models.check()?;
     let with = o.has("user") || o.has("merged") || o.has("imports");
     let merged = o.get("merged").map(|source| compile(source, engine::data(&operands[0])?)).transpose()?;
-    let imports = o.get("imports").map(|path| read(path).map(|text| incoming(&text))).transpose()?;
+    let imports = o.get("imports").map(|path| read(path).and_then(|text| incoming(&text))).transpose()?;
     let outcomes = engine::dealt(&samples, o.threads()?, |hand| {
         let data = engine::data(&operands[0])?;
         let index = engine::index(data);
@@ -291,13 +291,14 @@ pub fn ksc(operands: &[String], o: &Options) -> Result<i32> {
 }
 
 /// A list's words: `text<TAB>reading[<TAB>frequency]` a line, the reading's syllables apart by spaces.
-fn incoming(text: &str) -> Vec<Incoming> {
+fn incoming(text: &str) -> Result<Vec<Incoming>> {
     let word = |line: &str| {
         let mut parts = line.split('\t');
         let (text, reading) = (u16s(parts.next()?), u16s(parts.next()?));
         Some(Incoming { text, reading, frequency: parts.next().and_then(|f| f.parse().ok()) })
     };
-    text.lines().filter_map(word).collect()
+    let words = text.lines().filter(|l| !l.is_empty() && !l.starts_with('#'));
+    words.map(|l| word(l).ok_or(()).or_else(|()| fail(format!("an import's line with no tab: {l}")))).collect()
 }
 
 /// A session that offers no 联想, which `type_out` reads none of.

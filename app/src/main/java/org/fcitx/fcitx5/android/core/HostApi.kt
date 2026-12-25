@@ -25,8 +25,11 @@ import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.voice.VoiceEdits
 import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 
-/** Every call is dispatched to the fcitx thread, so any coroutine may call. */
-interface HostApi : TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationApi, LexiconApi, LearningApi {
+/**
+ * What the host last said, kept by it: each is read where it lies, on any thread, with nothing dispatched or waited for
+ * ([HostConnection.cached][org.fcitx.fcitx5.android.daemon.HostConnection.cached]). Nothing that works or suspends goes here.
+ */
+interface HostCached {
 
     val eventFlow: SharedFlow<HostEvent>
 
@@ -56,6 +59,10 @@ interface HostApi : TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationAp
 
     /** For the hardware keyboard's window; EMPTY once a bulk list was sent since. */
     val pagedCached: HostEvent.Paged
+}
+
+/** Every call is dispatched to the fcitx thread, so any coroutine may call. */
+interface HostApi : HostCached, TypingApi, InputMethodsApi, EngineSettingsApi, PunctuationApi, LexiconApi, LearningApi {
 
     suspend fun save()
 

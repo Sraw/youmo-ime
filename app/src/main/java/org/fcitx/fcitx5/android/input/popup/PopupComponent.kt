@@ -414,7 +414,7 @@ class PopupComponent :
         val scenes = scenesFor(key) ?: return false
         // cells of words, as wide as the engine draws those (Popups.menuKeys)
         val width = floor(scenes.px(Popups.MENU_CELL_DP) * Popups.MENU_WORDS_WIDTH).toInt().coerceAtLeast(1)
-        val (all, current) = fcitx.runImmediately { enabledImeCached to inputMethodEntryCached.uniqueName }
+        val (all, current) = fcitx.cached { enabledImeCached to inputMethodEntryCached.uniqueName }
         val enabled = service.switchable(all.toTypedArray())
         val byName = enabled.associateBy { it.uniqueName }
         val names = enabled.map { it.uniqueName }

@@ -479,7 +479,6 @@ pub const IOS: Platform = Platform {
     said: &[
         ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
         ("WubiPinyin/KeyLabels=Roots", "own_key_labels_roots", ""),
-        ("section:shared_section_pinyin", "own_section_pinyin", ""),
         ("page:Theme", "", "own_look_summary"),
         ("page:Backup", "", "own_backup_summary"),
         ("page:QuickPhrase", "", "own_quick_phrases_summary"),

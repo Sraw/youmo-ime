@@ -7,7 +7,7 @@
 
 use crate::bound::ThreadBound;
 use crate::convert::{nine_keys, rs_settings};
-use crate::{EngineError, HIDE_WAIT, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf16};
+use crate::{EngineError, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf16};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -793,7 +793,7 @@ impl RustHost {
         let out = self.act(time, |c| c.focus(focus));
         // hidden, or another field come to
         if !focus && let Ok(s) = self.state() {
-            s.engine.settle_learned(HIDE_WAIT);
+            s.engine.put_away(&time);
         }
         out
     }

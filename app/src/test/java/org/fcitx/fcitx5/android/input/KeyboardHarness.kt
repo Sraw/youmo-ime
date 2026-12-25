@@ -53,6 +53,7 @@ import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.core.whenReady
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
@@ -941,7 +942,9 @@ class KeyboardHarness(
     }
 
     private class HarnessConnection(override val lifecycleScope: CoroutineScope, val host: HostApi, val ready: org.fcitx.fcitx5.android.core.KotlinHost?) : HostConnection {
-        override fun <T> runImmediately(block: suspend HostApi.() -> T): T = runBlocking { block(host) }
+        override fun <T> cached(read: HostCached.() -> T): T = host.read()
+        // the keyboard reads what is kept, never waiting on another thread
+        override fun <T> runImmediately(block: suspend HostApi.() -> T): T = error("the main thread would wait")
         // as the daemon's: a host not up yet does it once it is
         override suspend fun <T> runOnReady(block: suspend HostApi.() -> T): T {
             // only the wait is timed, with a plain error a cancelled job cannot swallow; on the paused main looper it is the

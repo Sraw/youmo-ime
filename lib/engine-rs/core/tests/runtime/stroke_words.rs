@@ -287,3 +287,17 @@ fn a_merged_word_blocked_is_listed_no_more() {
     });
     assert!(!has(&list(&w, "p'z"), "你妤"));
 }
+
+#[test]
+fn an_index_there_was_no_room_for_is_made_as_the_strokes_come_up_again() {
+    let disk = Disk::new();
+    let w = with_merged(&disk, "a", &MERGED, false);
+    w.run(|e| {
+        disk.refusing.full.store(true, SeqCst);
+        assert!(!types_merged(e) && !w.told().is_empty());
+        disk.refusing.full.store(false, SeqCst);
+        assert!(!types_merged(e), "not at each key");
+        assert!(e.block_word("你你", "ni'ni"));
+        assert!(types_merged(e));
+    });
+}

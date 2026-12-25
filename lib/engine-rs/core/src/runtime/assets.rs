@@ -63,7 +63,7 @@ impl<K> Mappings<K> {
         self.first.get().is_none()
     }
 }
-use crate::data::{CharInfo, PinyinData, PinyinDictionary, WordIndex};
+use crate::data::{CharInfo, PinyinData, PinyinDictionary, Vocabulary, WordIndex};
 use crate::english::EnglishData;
 use crate::phrase::{Chaizi, EmojiData, KeyedParts};
 use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
@@ -123,7 +123,12 @@ impl Blobs for MemoryBlobs {
 }
 
 // a grouped keyboard's tag and its 双拼 scheme's name
-type PartsKey = (String, Option<*const ShuangpinScheme>);
+type PartsKey = (String, Vec<u16>, Option<*const ShuangpinScheme>);
+
+// two keyboards may group alike, each on codes of its own
+fn parts_key(letters: &NineKeyLetters, scheme: Option<&'static ShuangpinScheme>) -> PartsKey {
+    (letters.tag(), letters.codes.clone(), scheme.map(std::ptr::from_ref))
+}
 
 /// Told an optional file's failure, once.
 pub type OnError = Box<dyn Fn(io::Error)>;
@@ -443,7 +448,7 @@ impl<'d> EngineAssets<'d> {
             return Some(Warm::English(e));
         }
         let (letters, scheme) = self.parts_wanted.borrow().clone()?;
-        if self.keyed_parts.borrow().contains_key(&(letters.tag(), scheme.map(std::ptr::from_ref))) {
+        if self.keyed_parts.borrow().contains_key(&parts_key(&letters, scheme)) {
             return None;
         }
         Some(if self.chaizi.get().is_none() { Warm::Chaizi } else { Warm::KeyedParts(letters, scheme) })
@@ -602,7 +607,7 @@ impl<'d> EngineAssets<'d> {
         letters: &NineKeyLetters,
         scheme: Option<&'static ShuangpinScheme>,
     ) -> Rc<KeyedParts<'static>> {
-        let key = (letters.tag(), scheme.map(std::ptr::from_ref));
+        let key = parts_key(letters, scheme);
         if let Some(p) = self.keyed_parts.borrow().get(&key) {
             return p.clone();
         }
@@ -610,7 +615,7 @@ impl<'d> EngineAssets<'d> {
         let made = Rc::new(KeyedParts::of(self.chaizi(), letters, scheme, &|c| weights.of(c)));
         // a user's scheme is remade at each edit: its last table goes
         let mut tables = self.keyed_parts.borrow_mut();
-        tables.retain(|(_, s), _| s.is_none_or(|s| Some(s) == key.1 || ShuangpinScheme::is_built_in(s)));
+        tables.retain(|(_, _, s), _| s.is_none_or(|s| Some(s) == key.2 || ShuangpinScheme::is_built_in(s)));
         tables.insert(key, made.clone());
         made
     }
@@ -669,7 +674,7 @@ impl<'d> EngineAssets<'d> {
 }
 
 /// `charReadings`: single characters' readings by weight, likeliest first (stable among equals), at most three. Flat
-/// arrays, as a map of strings over the 27,000 characters took several MB of an iOS keyboard's 77 (iPhone 11).
+/// arrays, as a map of strings over the 42,834 characters took several MB of an iOS keyboard's 77 (iPhone 11).
 struct PartReadings {
     // sorted code points and each one's syllables, NO_SYLLABLE past its last
     chars: Vec<u32>,
@@ -677,6 +682,19 @@ struct PartReadings {
 }
 
 const NO_SYLLABLE: u16 = u16::MAX;
+
+// [word] if it is one character, of one unit or two
+fn one_char(vocabulary: &Vocabulary, word: usize) -> Option<char> {
+    let units = vocabulary.length(word);
+    if units > 2 {
+        return None;
+    }
+    let mut chars = char::decode_utf16((0..units).map(|i| vocabulary.char_at(word, i)));
+    match (chars.next(), chars.next()) {
+        (Some(c), None) => Some(c.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        _ => None,
+    }
+}
 
 impl PartReadings {
     fn new(data: &PinyinData) -> Self {
@@ -687,16 +705,15 @@ impl PartReadings {
             nodes.clone().flat_map(|node| (0..dictionary.word_count(node)).map(move |i| (node, i))).filter_map(
                 |(node, i)| {
                     let word = dictionary.word(node, i) as usize;
-                    (vocabulary.length(word) == 1).then(|| (vocabulary.char_at(word, 0), node, i))
+                    one_char(vocabulary, word).map(|c| (c, node, i))
                 },
             )
         };
         // counted first: a list grown by doubling leaves its smaller copies' pages in the heap
         let mut all: Vec<(u32, f32, u16)> = Vec::with_capacity(singles().count());
-        all.extend(singles().map(|(c, node, i)| {
-            let c = char::from_u32(u32::from(c)).unwrap_or(char::REPLACEMENT_CHARACTER);
-            (c as u32, dictionary.weight(node, i), dictionary.syllable(node) as u16)
-        }));
+        all.extend(
+            singles().map(|(c, node, i)| (c as u32, dictionary.weight(node, i), dictionary.syllable(node) as u16)),
+        );
         all.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| crate::phrase::java_compare(b.1, a.1)));
         let runs = || all.chunk_by(|a, b| a.0 == b.0);
         let count = runs().count();
@@ -739,7 +756,7 @@ mod flat_tests {
         for node in first..first + dictionary.child_count(PinyinDictionary::ROOT) {
             for i in 0..dictionary.word_count(node) {
                 let word = dictionary.word(node, i);
-                if vocabulary.length(word as usize) != 1 {
+                if one_char(vocabulary, word as usize).is_none() {
                     continue;
                 }
                 readings

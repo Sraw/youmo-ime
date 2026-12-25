@@ -9,6 +9,10 @@ struct YoumoApp: App {
 
     init() {
         FieldInSight.watch()
+        EngineLog.start()
+        NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: nil) { _ in
+            EngineLog.panics()
+        }
         #if DEBUG
         // UI tests pick the sentence models the keyboard runs: `-modelLevel LOW|MEDIUM|HIGH`
         if let level = UserDefaults.standard.string(forKey: "modelLevel") {

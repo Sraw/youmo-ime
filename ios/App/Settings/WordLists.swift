@@ -235,6 +235,8 @@ struct WordListView: View {
                 listed += 1
             case .failure(let e):
                 let why = "\(failed)：\(LearnedWords.describe(e))"
+                // no longer waited for: what the list says of itself again
+                if let rows { said = rows.listed(query: query, recentFirst: recent, unusedOnly: unused).said }
                 if let refused { refused(why) } else if rows == nil { said = why } else { problem = why }
             }
         }
@@ -283,6 +285,8 @@ private struct WordForm: View {
     @State private var pinyin: String
     @State private var problem: String?
     @State private var busy = false
+    /// The keyboard has the store: 确定 waits for it.
+    @State private var waiting = false
     /// Counts what was let through, for the characters held to be asked again.
     @State private var allowed = 0
     @Environment(\.dismiss) private var dismiss
@@ -299,7 +303,7 @@ private struct WordForm: View {
     private var held: [String] { !source.dated ? [] : (try? rare?.heldIn(text: text)) ?? [] }
 
     var body: some View {
-        EditSheet(title: word != nil ? "编辑" : source.adding ?? "", busy: busy, problem: problem, done: save) {
+        EditSheet(title: word != nil ? "编辑" : source.adding ?? "", busy: busy, note: waiting ? LearnedWords.waiting : nil, problem: problem, done: save) {
             Section {
                 if source == .english {
                     TextField("词", text: $text).plainTyping().accessibilityIdentifier("wordText")
@@ -346,11 +350,10 @@ private struct WordForm: View {
             }
             return
         }
-        LearnedWords.run({ [text, pinyin, kind, word] engine in
+        write({ [text, pinyin, kind, word] engine in
             if let word { return try engine.editWord(kind: kind, word: word, text: text, pinyin: pinyin) }
             return try engine.putWord(text: text, pinyin: pinyin, block: kind == .blocked)
         }) { r in
-            busy = false
             switch r {
             case .success(.done):
                 done()
@@ -362,9 +365,15 @@ private struct WordForm: View {
         }
     }
 
+    private func write<T>(_ change: @escaping (Keyboard) throws -> T, _ done: @escaping (Result<T, Error>) -> Void) {
+        LearnedWords.run(change, waiting: { waiting = busy }) { r in
+            (busy, waiting) = (false, false)
+            done(r)
+        }
+    }
+
     private func addEnglish() {
-        LearnedWords.run({ [text] in try $0.addEnglishWord(text: text) }) { r in
-            busy = false
+        write({ [text] in try $0.addEnglishWord(text: text) }) { r in
             switch r {
             case .success(true):
                 done()
@@ -379,7 +388,10 @@ private struct WordForm: View {
 /// A dialog's fields with 取消 and 确定, and what is wrong with them.
 struct EditSheet<Fields: View>: View {
     let title: String
+    /// 确定 is being done: 取消 could no longer stop it.
     var busy = false
+    /// What it waits for.
+    var note: String?
     let problem: String?
     let done: () -> Void
     @ViewBuilder let fields: () -> Fields
@@ -389,12 +401,13 @@ struct EditSheet<Fields: View>: View {
         Pages {
             Form {
                 fields()
+                if let note { Text(note).foregroundStyle(.secondary).accessibilityIdentifier("editNote") }
                 if let problem { Text(problem).foregroundStyle(.red).accessibilityIdentifier("editProblem") }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("确定", action: done).disabled(busy).accessibilityIdentifier("editDone")
                 }

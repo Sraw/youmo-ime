@@ -714,9 +714,9 @@ impl<'d> TableSession<'d> {
                 self.wrote_text(&put, None);
                 self.snapshot(text, false)
             }
-            Looked::Typed(text) => {
+            Looked::Typed(text, record) => {
                 self.clear();
-                self.wrote(&text, None, None);
+                self.wrote(&text, None, record);
                 self.snapshot(text, true)
             }
             Looked::Left(action) => {
@@ -1686,7 +1686,8 @@ impl Session for TableSession<'_> {
 
     fn reread(&mut self) -> Option<Snapshot> {
         if self.looking_up() {
-            return self.look().reread();
+            let code_of = self.code_of_fn();
+            return self.look().reread(&code_of);
         }
         if self.input_empty() {
             let mut pager = self.pager.clone();

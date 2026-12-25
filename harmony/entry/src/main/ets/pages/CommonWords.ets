@@ -383,24 +383,27 @@ struct CommonWordsPage {
           EmptyState({ icon: $r('sys.symbol.character'), title: '还没有常用词', hint: '添加一条：打一个词的拼音或首字母，先出你定的字词，比如 mzp 出「米」' }).id('common-empty')
         }
         List() {
-          ForEach(this.list, (w: CommonItem, i: number) => {
-            ListItem() {
-              PickLine({ text: commonEntry(w), detail: commonKeys(w), selecting: this.picked.size > 0, picked: this.picked.has(w.text) })
-            }
-            .onClick(() => {
-              if (this.picked.size > 0) {
-                this.toggle(w);
-              } else if (!this.importing) {
-                this.edit(w);
+          Repeat<CommonItem>(this.list)
+            .each((r: RepeatItem<CommonItem>) => {
+              ListItem() {
+                PickLine({ text: commonEntry(r.item), detail: commonKeys(r.item), selecting: this.picked.size > 0, picked: this.picked.has(r.item.text) })
               }
+              .onClick(() => {
+                if (this.picked.size > 0) {
+                  this.toggle(r.item);
+                } else if (!this.importing) {
+                  this.edit(r.item);
+                }
+              })
+              .gesture(LongPressGesture({ repeat: false }).onAction(() => {
+                if (!this.importing) {
+                  this.toggle(r.item);
+                }
+              }))
+              .id(`common-${r.index}`)
             })
-            .gesture(LongPressGesture({ repeat: false }).onAction(() => {
-              if (!this.importing) {
-                this.toggle(w);
-              }
-            }))
-            .id(`common-${i}`)
-          }, (w: CommonItem) => `${w.pinyin} ${commonEntry(w)}`)
+            .key((w: CommonItem, i: number) => `${i}:${w.pinyin} ${commonEntry(w)}`)
+            .virtualScroll()
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)

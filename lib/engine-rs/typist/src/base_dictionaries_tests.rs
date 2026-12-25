@@ -3,6 +3,7 @@
 use super::*;
 use crate::tests::{NOW, ZONE, pack};
 use crate::typist::Key;
+use std::io::Cursor;
 use youmo_pack::testing::scratch;
 
 fn base() -> Base {
@@ -13,7 +14,7 @@ fn base() -> Base {
 // [text] prepared and imported as [name]: its words
 fn imported(d: &Dictionaries, at: &Path, name: &str, text: &str) -> Result<i32, Refusal> {
     let lines = at.join(format!("{name}.lines"));
-    let found = prepare(&mut text.as_bytes(), &format!("{name}.txt"), &lines, Some(&base()), None)?;
+    let found = prepare(&mut Cursor::new(text), &format!("{name}.txt"), &lines, Some(&base()), None)?;
     d.import(&lines, name, found.words)?;
     Ok(found.words)
 }
@@ -105,11 +106,15 @@ fn a_source_past_the_limit_is_counted_only_as_far_as_it() {
     assert!(n > 0 && n <= 1 << 15, "{n}");
 }
 
+// @Uat("WD-14e")
 #[test]
 fn names_are_the_files_without_their_extension() {
     assert_eq!(dictionary_name("网络流行新词.scel").as_deref(), Some("网络流行新词"));
     assert_eq!(dictionary_name("dir/a.b.txt").as_deref(), Some("a.b"));
     assert_eq!(dictionary_name(".txt"), None);
+    assert_eq!(dictionary_name("luna_pinyin.Dict.yaml").as_deref(), Some("luna_pinyin"));
+    assert_eq!(dictionary_name("词.dict.yaml").as_deref(), Some("词"));
+    assert_eq!(dictionary_name(".dict.yaml"), None);
     assert_eq!(name_of("a.txt.gz.disable"), "a");
     assert_eq!(name_of("a.txt"), "a");
 }
@@ -160,7 +165,7 @@ fn imports_are_refused_before_anything_is_kept() {
     assert!(matches!(d.import(&lines, "b", MAX_WORDS as i32), Err(Refusal::Format(Reason::TooMany))));
     assert!(matches!(d.import(&lines, "b", 0), Err(Refusal::NoWords)));
     assert!(matches!(d.import(&lines, "../b", 1), Err(Refusal::Name)));
-    let refused = prepare(&mut &b"\x00\x01binary"[..], "x.txt", &at.join("x"), None, None);
+    let refused = prepare(&mut Cursor::new(b"\x00\x01binary"), "x.txt", &at.join("x"), None, None);
     assert!(matches!(refused, Err(Refusal::Format(Reason::Binary))), "{refused:?}");
     assert_eq!(d.list().unwrap().len(), 1);
 }
@@ -415,10 +420,10 @@ fn an_import_cancelled_at_any_step_or_not_compiled_in_leaves_nothing_behind() {
     for step in [Step::Analysing, Step::Converting] {
         let work = ImportWork::cancelled_at(step);
         let name = if step == Step::Converting { "后.scel" } else { "后.txt" };
-        let read = prepare_told(&mut text.as_bytes(), name, &lines, Some(&base()), None, &work);
+        let read = prepare_told(&mut Cursor::new(text), name, &lines, Some(&base()), None, &work);
         assert!(matches!(read, Err(Refusal::Cancelled)), "{step:?}: {read:?}");
     }
-    let words = prepare(&mut text.as_bytes(), "后.txt", &lines, Some(&base()), None).unwrap().words;
+    let words = prepare(&mut Cursor::new(text), "后.txt", &lines, Some(&base()), None).unwrap().words;
     let import = |work: &ImportWork| d.import_made(&lines, "后", words, Some(&base()), work);
     for step in [Step::Saving, Step::Compiling, Step::Merging, Step::Writing] {
         let done = import(&ImportWork::cancelled_at(step));
@@ -458,7 +463,7 @@ fn the_only_dictionary_cancelled_leaves_an_empty_base() {
     let at = scratch("base-cancelled-alone");
     let d = Dictionaries::new(&at.join("dicts"));
     let lines = at.join("a.lines");
-    let words = prepare(&mut "灯港\tdeng gang\t5\n".as_bytes(), "a.txt", &lines, None, None).unwrap().words;
+    let words = prepare(&mut Cursor::new("灯港\tdeng gang\t5\n"), "a.txt", &lines, None, None).unwrap().words;
     let done = d.import_made(&lines, "a", words, None, &ImportWork::cancelled_at(Step::Writing));
     assert!(matches!(done, Err(Refusal::Cancelled)), "{done:?}");
     assert_eq!(names(&d.dir), Vec::<String>::new());

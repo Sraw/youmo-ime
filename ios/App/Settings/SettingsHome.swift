@@ -140,9 +140,9 @@ enum SettingTexts {
                 ("Fuzzy/KEY_MISSED", "漏按的键", "少按了一个键也猜得出：zhogguo → 中国"),
                 ("Fuzzy/KEYS_SWAPPED", "按反的键", "挨着的两个键按反了也读得出：zhidoa → 知道"),
             ])),
-            SettingItem(id: "LatinWords", title: "中英混输", summary: "全拼里直接打英文单词，比如 iphone 出 iPhone；九键上也能打"),
+            SettingItem(id: "LatinWords", title: "中英混输", summary: "全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打"),
             SettingItem(id: "Abbreviations", title: "简拼",
-                        summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
+                        summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样"),
             SettingItem(id: "AuxCode", title: "辅助码",
                         summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了",
                         look: .plain(names: auxCodes)),
@@ -160,10 +160,10 @@ enum SettingTexts {
         ]
         if EngineFiles.has("chaizi") {
             pinyin.insert(SettingItem(id: "Chaizi", title: "拆字",
-                                      summary: "不会读的字按它的几个部分打：先打 u，再打各部分的拼音：u niu niu niu 犇"), at: 2)
+                                      summary: "不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关"), at: 2)
         }
         return [SettingSection(title: "所有输入法", items: all), SettingSection(title: "中文输入法", items: chinese),
-                SettingSection(title: "拼音（全拼、九键）", items: pinyin)]
+                SettingSection(title: "拼音（全拼、双拼、九键）", items: pinyin)]
     }
 }
 

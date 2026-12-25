@@ -537,3 +537,82 @@ fn what_a_start_merges_and_what_is_typed_after_are_in_the_one_record() {
     texts.sort();
     assert_eq!(texts, [char_at(0, 0), char_at(1, 0)]);
 }
+
+fn copy_all(from: &std::path::Path, to: &std::path::Path) {
+    fs::create_dir_all(to).unwrap();
+    for f in fs::read_dir(from).unwrap().map(|f| f.unwrap()) {
+        let to = to.join(f.file_name());
+        if f.path().is_dir() { copy_all(&f.path(), &to) } else { fs::copy(f.path(), to).map(|_| ()).unwrap() }
+    }
+}
+
+#[test]
+fn what_a_merge_brought_of_imports_is_noted_though_it_was_killed_before_the_note() {
+    let import = |w: &mut World, file: &str, lines: &[&str]| {
+        w.engines.import_words(&lines.iter().map(|l| l.to_string()).collect::<Vec<_>>(), file);
+    };
+    let ids = |w: &mut World| {
+        w.engines.import_batches().iter().map(|b| (lossy(&b.file), b.id)).collect::<std::collections::HashMap<_, _>>()
+    };
+    let (theirs, both) = (["八你 ba'ni 5"], ["你八 ni'ba 5"]);
+    let other = Dir::new();
+    let address = || Some(AddressData { counts: u16s("theirs"), addresses: u16s("a.cn") });
+    let start =
+        Start { addresses: Some(Box::new(address)), put_addresses: Some(Box::new(|_, _| {})), ..Start::default() };
+    let bytes = run(&twenty(), With { start, ..With::dir(&other) }, |w| {
+        import(w, "theirs.txt", &theirs);
+        import(w, "both.txt", &both);
+        w.backup(BackupOp::Copy).bytes.unwrap()
+    });
+
+    let (dir, killed) = (Dir::new(), Dir::new());
+    run(&twenty(), With::dir(&dir), |w| import(w, "both.txt", &both));
+    fs::write(stash(&dir, 1000).join(BACKUP), &bytes).unwrap();
+    let (from, to) = (dir.path().to_path_buf(), killed.path().to_path_buf());
+    let put = move |_: &AddressData, merged: bool| {
+        if merged {
+            copy_all(&from, &to)
+        }
+    };
+    let noting = || Start { notes_restored: true, ..Start::default() };
+    let note = |dir: &Dir| fs::read_to_string(dir.path().join("learn.restored"));
+    run(
+        &twenty(),
+        With {
+            start: Start { addresses: Some(Box::new(address)), put_addresses: Some(Box::new(put)), ..noting() },
+            ..With::dir(&dir)
+        },
+        |w| {
+            let line = format!("{} ", ids(w)["theirs.txt"]);
+            assert!(note(&dir).unwrap().starts_with(&line) && note(&dir).unwrap().lines().count() == 1);
+            assert!(w.backup(BackupOp::Revert).ok);
+            assert!(note(&dir).is_err(), "its batches' ids are given anew");
+        },
+    );
+
+    assert!(note(&killed).is_err() && killed.path().join(STASHES).join("1000").exists());
+    let again = Dir::new();
+    copy_all(killed.path(), again.path());
+    let line = run(&twenty(), With { start: noting(), ..With::dir(&killed) }, |w| {
+        assert_eq!(w.engines.import_batches().len(), 2);
+        format!("{} ", ids(w)["theirs.txt"])
+    });
+    assert!(note(&killed).unwrap().starts_with(&line) && note(&killed).unwrap().lines().count() == 1);
+    assert!(!killed.path().join(STASHES).exists());
+
+    // a list of the user's that reads the same is there too: which was brought is not known
+    run(&twenty(), With::dir(&again), |w| {
+        let had = w.engines.import_batches().len();
+        import(w, "theirs.txt", &["八八 ba'ba 5"]);
+        assert_eq!(w.engines.import_batches().len(), had + 1);
+    });
+    fs::write(stash(&again, 1000).join(BACKUP), &bytes).unwrap();
+    let one = run(&twenty(), With::dir(&again), |w| {
+        let b = w.engines.import_batches().iter().find(|b| lossy(&b.file) == "theirs.txt").unwrap().clone();
+        format!("1000\n{} {} theirs.txt\n", b.count, b.local_day)
+    });
+    fs::write(again.path().join("learn.restoring"), one).unwrap();
+    fs::write(stash(&again, 1000).join(BACKUP), &bytes).unwrap();
+    run(&twenty(), With { start: noting(), ..With::dir(&again) }, |_| ());
+    assert!(note(&again).is_err());
+}

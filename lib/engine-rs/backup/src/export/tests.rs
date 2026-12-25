@@ -398,6 +398,9 @@ fn what_a_restore_will_lack_is_told() {
             (ItemKind::Android, Why::Name, "android/shared_prefs/a.xml"),
         ]
     );
+    let owns = opened(&zip).0.owns;
+    assert!(!owns.contains(&"customphrase".into()), "too big to back up is not emptied: {owns:?}");
+    assert!(owns.contains(&"rarechars".into()), "none here is: {owns:?}");
     let (_, files) = opened(&zip);
     assert!(files.contains_key("data/pinyin/customphrase"), "lacked, a restore would take it for emptied");
     assert!(files.contains_key("themes/later/pic.png"), "a later app's theme whole");

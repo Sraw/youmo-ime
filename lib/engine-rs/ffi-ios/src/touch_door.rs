@@ -671,6 +671,15 @@ impl PopupOpen {
     pub fn picked(&self) -> i32 {
         calm(|| -1, || lock(&self.0).picked().unwrap_or(-1))
     }
+
+    /// What to announce of it, [labels] its items'.
+    pub fn said(&self, labels: Vec<String>) -> String {
+        calm(String::new, || {
+            let popup = lock(&self.0);
+            let on = popup.selected.and_then(|i| labels.get(i as usize));
+            a11y_words::popup_said(on.map(String::as_str), popup.picked().is_some())
+        })
+    }
 }
 
 #[uniffi::export]

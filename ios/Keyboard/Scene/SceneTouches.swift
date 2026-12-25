@@ -285,6 +285,7 @@ final class SceneTouches {
             guard let p = popups[t.key], p.open.moved(x: x, y: y) else { return }
             if p.open.selected() >= 0 { feedback.buzz(longPress: false) }
             draw(p)
+            say(p)
         case let .popupUp(cancelled):
             if cancelled, moves(k) { view.gesture(.cancelled) }
             lifted(t.key, cancelled)
@@ -478,6 +479,9 @@ final class SceneTouches {
     }
 
     #if DEBUG
+    /// What was announced of the popups, the tests'.
+    var said: [String] = []
+
     /// The list a held key shows, as drawn, and the one the finger is on; the tests' (it is a layer, no element).
     var shownPopup: (labels: [String], picked: Int?)? {
         popups.values.first.map { p in (p.labels, p.labels.indices.contains(Int(p.open.picked())) ? Int(p.open.picked()) : nil) }
@@ -540,7 +544,16 @@ final class SceneTouches {
         // over another finger's bubble
         p.layer.zPosition = 1
         popups[n] = p
-        if !draw(p) { closePopup(n) }
+        if draw(p) { say(p) } else { closePopup(n) }
+    }
+
+    /// Its keys are no elements of VoiceOver's: the finger is held on the key that opened it, and it slides to them.
+    private func say(_ p: OpenPopup) {
+        let text = p.open.said(labels: p.labels)
+        #if DEBUG
+        said.append(text)
+        #endif
+        UIAccessibility.post(notification: .announcement, argument: text)
     }
 
     @discardableResult

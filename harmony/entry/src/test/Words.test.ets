@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
-  ADDED, anyUnsaved, BLOCKED, correctsAgain, DEMOTED, ENGLISH, englishWaiting, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
+  ADDED, AnswerWatch, anyUnsaved, BLOCKED, correctsAgain, DEMOTED, ENGLISH, englishWaiting, EnglishRead, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
   TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, undoRefused, WordLists, WordOp, WordRow,
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordsGone, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut
 } from '../main/ets/common/Words';
@@ -144,6 +144,23 @@ export default function wordsTest() {
     it('aRemovalAsksHowMany', 0, () => {
       expect(removalAsked(LEARNED, 1)).assertEqual('删除这 1 个词？');
       expect(removalAsked(BLOCKED, 2)).assertEqual('恢复显示这 2 个词？');
+    });
+
+    it('englishRowsAreMadeOnceForAsLongAsNothingChanged', 0, () => {
+      const read = new EnglishRead();
+      const listed = [w('hello', 3, false), w('youmo', 2, false)];
+      const ops = JSON.stringify([{ id: 5, op: 'forget_english', kind: '', text: '', pinyin: '', rows: [], english: [w('hello', 3, false)] } as WordOp]);
+      const waiting = read.waiting(listed, ops, 0);
+      expect(waiting.map((r: EnglishRow) => r.text).join()).assertEqual('youmo');
+      expect(read.waiting(listed, ops, 0) === waiting).assertTrue();
+      expect(read.waiting(listed, ops, 5).length).assertEqual(2);
+      expect(read.waiting(listed, '', 5).length).assertEqual(2);
+      const all = read.waiting(listed, '', 5);
+      const found = read.found(all, 'he');
+      expect(found.map((r: EnglishRow) => r.text).join()).assertEqual('hello');
+      expect(read.found(all, 'he') === found).assertTrue();
+      expect(read.found(all, 'yo').map((r: EnglishRow) => r.text).join()).assertEqual('youmo');
+      expect(read.found(waiting, 'yo').length + read.found([], 'yo').length).assertEqual(1);
     });
 
     // @Uat("WD-132")
@@ -480,6 +497,25 @@ export default function wordsTest() {
       const rows = [w('undo', 1, false), w("don't", 1, false), w('do', 1, false)];
       expect(englishFound(rows, 'do').map((r: EnglishRow) => r.text).join()).assertEqual("don't,do,undo");
       expect(englishFound(rows, ' ').length).assertEqual(3);
+    });
+
+    it('aShownPageLooksAgainUntilWhatItAskedForIsThere', 0, async () => {
+      let answered = false;
+      let looked = 0;
+      const watch = new AnswerWatch(() => !answered, () => {
+        looked++;
+        answered = looked === 3;
+      });
+      const passed = (ms: number): Promise<void> => new Promise<void>((done: () => void) => {
+        setTimeout(done, ms);
+      });
+      watch.shown(5);
+      await passed(200);
+      expect(looked).assertEqual(3);
+      answered = false;
+      watch.hidden();
+      await passed(50);
+      expect(looked).assertEqual(3);
     });
   });
 }

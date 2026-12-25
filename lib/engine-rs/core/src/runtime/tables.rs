@@ -208,6 +208,11 @@ impl<'d> TableRegistry<'d> {
         indexing.get(Arc::downgrade(file), Weak::ptr_eq, executor.as_deref(), work, on_error)
     }
 
+    /// 笔画's session is made: the index tried again if it could not be written.
+    pub(super) fn retry_by_strokes(&self) {
+        self.by_strokes.borrow_mut().retry();
+    }
+
     /// The words of [file] by [strokes], for 笔画: opened or made in [dir] as a table's index; None till then.
     pub(super) fn merged_by_strokes(
         &self,
@@ -351,6 +356,7 @@ impl<'d> Shared<'d> {
             self.coded();
             self.added();
         }
+        self.table.indexing.borrow_mut().retry();
         self.merged_now();
     }
 

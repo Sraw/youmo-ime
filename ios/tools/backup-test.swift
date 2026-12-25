@@ -34,15 +34,16 @@ func roots(_ phone: URL) throws -> BackupRoots {
 
 func caps(_ platform: BackupPlatform, _ phone: URL) -> BackupCaps {
     let android = platform == .android
-    let owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase, .fcitxConfig]
+    var owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .voiceWriting, .quickPhrase, .fcitxConfig]
     var restores = owns
+    if platform == .ios { owns.removeAll { $0 == .voiceWriting } }
     restores += [.settings, .inputMethods, .learning, .englishBlocked, .dictionary, .theme, .layout]
     if android { restores += [.favorites, .android] }
     func builtIn(_ id: String, light: Bool = true) -> BackupBuiltIn {
         BackupBuiltIn(id: id, here: id, light: light, dark: true)
     }
     let themes = [builtIn("pixel"), builtIn("material"), builtIn("amoled-black", light: false)]
-    return BackupCaps(platform: platform, appVersion: "0.7.2", restores: restores, owns: android ? owns : [],
+    return BackupCaps(platform: platform, appVersion: "0.7.2", restores: restores, owns: owns,
                       themes: android ? themes + [builtIn("monet")] : themes, inputMethods: ["pinyin", "en"],
                       free: [BackupRoom(volume: phone.path, free: 1 << 40, disk: 0)])
 }

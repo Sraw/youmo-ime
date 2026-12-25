@@ -31,6 +31,13 @@ internal suspend fun <T> HostApi.sayIfNotKept(@StringRes refused: Int = R.string
     return done
 }
 
+/** 撤销 of a batch taken back: false if there is none to put back, true too where the disk refused it, which is said here. */
+internal suspend fun HostApi.putBackImport(batch: Int): Boolean {
+    val (done, kept) = keeping { restoreImport(batch) }
+    if (!kept) EngineNotices.failed(refusedMessage(R.string.learning_change_refused))
+    return done || !kept
+}
+
 /**
  * A change not made ([R.string.learning_change_refused] and the like) where the record neither takes writes nor a
  * rewrite: freed storage does not help it, only a restart does. One kept in memory says so as it is.

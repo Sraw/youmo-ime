@@ -15,7 +15,10 @@ final class KeyboardViewController: UIInputViewController {
     private(set) lazy var gestures = FieldGestures(self)
     private(set) lazy var notices = Notices(bar, turn: turn)
     private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
-        type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
+        type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in
+            self?.lastSpace = nil
+            self?.apply(r, key: nil)
+        },
         mark: { [weak self] i in self?.pickMark(i) == true }, endMarks: { [weak self] in self?.endMarks() == true },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
@@ -770,6 +773,7 @@ final class KeyboardViewController: UIInputViewController {
     /// emoji or symbols stay open.
     private func startField(again: Bool = false) {
         fieldLeft = false
+        lastSpace = nil
         endMarks()
         if Shared.tellAccess(full: fullAccess) { Typing.shared.accessChanged() }
         // a key held in the last field is not acted on in this one
@@ -966,6 +970,8 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    /// The last space's time; nil once anything else came after it: a key, a candidate, or text past the engine, which
+    /// make no [keyTapped].
     private var lastSpace: Int64?
 
     /// 连按两下空格打出: a pair's second space types the chosen text, the first's space taken back where it typed one.
@@ -1037,6 +1043,7 @@ final class KeyboardViewController: UIInputViewController {
     /// A press of a letter keyboard past the full one: its code through the engine, or text past it in place of the run's
     /// last letter.
     private func typeSent(_ sent: BoardSent, _ touch: KeyTouch?) {
+        lastSpace = nil
         boardTyping = true
         defer { boardTyping = false }
         guard sent.key.isEmpty else {
@@ -1132,12 +1139,14 @@ final class KeyboardViewController: UIInputViewController {
 
     /// Text in at the cursor, what is typed left on the bar.
     func putIn(_ text: String, paste: Bool) {
+        lastSpace = nil
         write(paste ? fieldPaste(text: text, seen: around) : fieldType(text: text, seen: around))
         // the engine is not to take it for its own last word
         if reground(key: text) == .go, !keys.composing { tell(started: false) }
     }
 
     private func pick(_ index: Int, _ text: String) {
+        lastSpace = nil
         if pickMark(index) { return }
         guard reground(key: nil, picked: text, wanted: true) == .go else { return }
         if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }

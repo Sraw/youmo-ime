@@ -366,6 +366,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("PopupOpen::moved", p(|p| assert!(!p.moved(0.0, 0.0)))),
         ("PopupOpen::selected", p(|p| assert_eq!(p.selected(), -1))),
         ("PopupOpen::picked", p(|p| assert_eq!(p.picked(), -1))),
+        ("PopupOpen::said", p(|p| assert!(p.said(Vec::new()).is_empty()))),
         ("clears_start", Box::new(clears_start)),
         ("clears_deleting", Box::new(|| clears_deleting(seen()))),
         ("clears_edited", Box::new(clears_edited)),

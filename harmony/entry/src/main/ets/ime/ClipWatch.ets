@@ -64,12 +64,11 @@ function keep(text: string): number | undefined {
   const kept = s.clipboardClearUrls ? cleaned(text) : text;
   try {
     const clips = Typing.clips();
-    if (clips === undefined || !clips.add(kept, Date.now(), s.clipboardLimit)) {
-      return undefined;
+    const id = clips?.add(kept, Date.now(), s.clipboardLimit) ?? undefined;
+    if (id !== undefined) {
+      clipsChanged();
     }
-    clipsChanged();
-    // kept or found there, it is first in 最近 now
-    return clips.list(false)[0]?.id;
+    return id;
   } catch (e) {
     hilog.error(DOMAIN, TAG, 'clipboard: %{public}s', (e as Error).message);
     return undefined;

@@ -212,17 +212,8 @@ pub fn pinyin(operands: &[String], o: &Options) -> Result<i32> {
     if in_session && (!nine || o.has("shuangpin") || o.has("table")) {
         return usage("--fuzzy types pinyin into the nine keys' session: with --keys nine alone".into());
     }
-    let (wobble, weights) = (o.float("wobble", WOBBLE)?, weights(o, WEIGHTS)?);
-    let data = engine::data(&operands[0])?;
-    let index = engine::index(data);
-    let layout = if nine { GlideLayout::nine_keys(NineKeyLetters::standard()) } else { GlideLayout::qwerty() };
-    let mut glide = PinyinGlide::new(data, index, weights, Penalties::default());
-    if let Some(word) = o.get("word") {
-        let path: Vec<f32> = u16s(word).iter().flat_map(|&c| [layout.centre(c).0, layout.centre(c).1]).collect();
-        for g in glide.decode(&path, &layout, 10, &Spelling::full(), &GlideUser::none()) {
-            println!("{:<16} {:<8} {:>7.2}", lossy(&g.keys), lossy(&g.word), g.score);
-        }
-        return Ok(0);
+    if o.has("table") && (o.has("shuangpin") || o.has("word")) {
+        return usage("--table glides a table's codes: not with --shuangpin or --word".into());
     }
     let spelling = match o.get("shuangpin") {
         None => Spelling::full(),
@@ -231,6 +222,18 @@ pub fn pinyin(operands: &[String], o: &Options) -> Result<i32> {
             None => return usage(format!("no scheme {name}")),
         },
     };
+    let (wobble, weights) = (o.float("wobble", WOBBLE)?, weights(o, WEIGHTS)?);
+    let data = engine::data(&operands[0])?;
+    let index = engine::index(data);
+    let layout = if nine { GlideLayout::nine_keys(NineKeyLetters::standard()) } else { GlideLayout::qwerty() };
+    let mut glide = PinyinGlide::new(data, index, weights, Penalties::default());
+    if let Some(word) = o.get("word") {
+        let path: Vec<f32> = u16s(word).iter().flat_map(|&c| [layout.centre(c).0, layout.centre(c).1]).collect();
+        for g in glide.decode(&path, &layout, 10, &spelling, &GlideUser::none()) {
+            println!("{:<16} {:<8} {:>7.2}", lossy(&g.keys), lossy(&g.word), g.score);
+        }
+        return Ok(0);
+    }
     let table = match o.get("table") {
         None => None,
         Some(path) => {

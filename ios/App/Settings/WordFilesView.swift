@@ -78,7 +78,7 @@ struct WordFilesView: View {
         .fileImporter(isPresented: $picking, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r { read(url) }
         }
-        .alert(asked?.file.words == nil ? "从备份恢复" : "并入用户词库",
+        .alert(asked?.file.words == nil ? "恢复学到的词" : "并入用户词库",
                isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { a in
             Button("取消", role: .cancel) { try? FileManager.default.removeItem(at: a.at) }
             Button(a.file.words == nil ? "恢复" : "导入词库") { run(a) }

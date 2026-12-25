@@ -136,10 +136,25 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
 - **`learn.log` is written off the keys** (`LogOptions::writer`, a `store::Writer`; none: in place, as the dumps and golden
   files do). What typing learns (commits, runs, words made the user's, Backspace's undo) goes in its order to `engine-learn`,
   which does all of `RecordStore::append`, a finished fold's putting in place and its fsync too. The key takes it as written;
-  one refused later is counted unwritten and told (`unkept`) from that thread. At most 128 KB waits: past it a record is in
-  memory alone and told so. Nothing is held back to be written later. An act of the user's, a rewrite (clear, restore, an act
-  taken back), a backup's read of the file and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then
-  go on in place; past it they fail as on a disk that refuses. The keyboard's going away waits 300 ms (`HIDE_WAIT`), a close
+  one refused later is told (`unkept`) from that thread. **The file and what it lacks are the whole history**: what the
+  disk refuses waits in its order (`Missed`), and no later record is written before it, else a replay would apply an act to
+  a state it was not made on. It is written before the next write, at the next field (`LearnLog::retry`) and at a close. At
+  most 1 MB waits, typing's alone: past it what is typed is in the state alone (`Missed::lost`; `saving` is false), while
+  what is typed once there is room again is written as ever, but for the undo of such a commit, which the file would take
+  for another's. They are written by a snapshot of the whole state (`LearnLog::catch_up`) as the keyboard goes away, before an
+  act or a rewrite, and at a close, where one is made for what was typed since though another is on its way (each counts only
+  what it has, `Snapshot::caught`); one that fails (it needs room for a second copy) is tried again after 5 minutes. The
+  state is copied where it is asked for, and encoded and written by the writer. It is
+  cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at
+  most, saying from when (`learning_cleared_from`, `RecentCleared`). Till it
+  is written a rewrite but 清掉最近 fails, as it would lose them. A file with records another store wrote since it was read
+  (`RecordStore::has_others`) gets none, till the engine starts anew: the
+  snapshot would not have them. What is in the state alone is lost then, and the log says so; what is typed after is
+  written as ever. An import, an export's learned words, and what is done
+  only if kept (`only_kept`) never wait: refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and
+  what waits, `Opened::history`) and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then go on in
+  place; past it they fail as on a disk that refuses. A rewrite that leaves the file's own bytes as they are only changes what
+  waits, so it needs no disk. The keyboard's going away waits 300 ms (`HIDE_WAIT`), a close
   goes behind what waits, if anything does, and `awaitWrites` waits for it. A killed process loses what was typed since a write the disk has
   not answered; before, the key waited for that write. On iOS `StoreLock::let_go` first gives up what no write
   has begun, so nothing goes to the file once the lock is gone; a write under way keeps the lock, as an engine not closed does.
@@ -619,6 +634,12 @@ per line.
   leaves the phone as it is and moves what it took the place of to `.youmo-kept/`, which only the user deletes
   (`drop_kept`). What a restore took the place of is the undo's snapshot
   (`.youmo-undo/`), one, seven days. A dictionary is one under any of its file names (`.txt`, `.txt.gz`, `.disable`).
+- **What a restore merged at a start brought of imports** is noted by the engine where the host holds only so many
+  (`Start::notes_restored`, the typist's; not Android), for `Typist::trim_restored`: `learn.restored`, a line of id, day and
+  file each, written before the stash is deleted. `learn.restoring` is written before the merge, with what the phone has not
+  of the backup's, so that a merge killed after the record was written is told from a list the user had. Two batches that
+  read alike are neither noted: no list of the user's is ever trimmed. Going back and a clear of everything, which give ids
+  anew, delete both.
 - `typist` (`youmo-typist`): a keyboard's typing for the platforms past Android, shared by HarmonyOS and iOS. `Typist`
   is every input method over `ffi`'s `RustEngine` and the host (keys in; what to delete, commit and show out; the Chinese marks for keys
   the engine leaves, as the host's punctuation's default table, after a digit too), over a `DataSource`. Its user
@@ -628,7 +649,7 @@ per line.
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
   engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a
   refusal, `refused` counted around one act (a menu's act says it was not saved, an app's word op ends `unsaved`), and
-  `take_kept_aside` a record set aside unread, which the keyboard or the iPhone app's word pages say. Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
+  `take_kept_aside` a record set aside unread, which the keyboard or the iPhone app's word pages say. Messages go to the platform's `Sink` as they come and are kept for `take_logs`. On iPhone the sink is `log_to` (`log_door.rs`), given by `EngineLog.start()` as the keyboard and the app start: what happened is public in the system log, the message private, since it may quote typed text; the app logs the panics too, as it goes to the background.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`); the store's build: specs/data-and-build.md, Resource packs. Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
@@ -650,7 +671,7 @@ per line.
   the sentences said. The simulator's sandbox does not enforce this; the tests make the directory read-only.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
-  typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:
+  typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
   `panel_layout` gives the shared layout a slot for its view.
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's

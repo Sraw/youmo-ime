@@ -159,6 +159,7 @@ pub(crate) fn start(user_dir: Option<String>) -> RsStart {
         simplifier: false,
         kernel: None,
         kernel_tested: false,
+        notes_restored: false,
         time: time(),
     }
 }

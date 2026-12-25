@@ -260,7 +260,7 @@ final class TypingHarnessTests: HarnessCase {
         let emoji = app.buttons["bar-emoji"], hide = app.buttons["bar-hide"], more = app.buttons["bar-more"]
         XCTAssertTrue(emoji.exists, app.debugDescription)
         let at = [emoji.frame, hide.frame]
-        XCTAssertEqual([emoji.label, hide.label], ["表情", "隐藏键盘"])
+        XCTAssertEqual([emoji.label, hide.label], ["表情", "收起键盘"])
         XCTAssertEqual(app.buttons["bar-clipboard"].label, "剪贴板", "the toolbar opened by ›")
         XCTAssertEqual(app.buttons["key-shift"].label, "大小写")
         XCTAssertEqual(app.buttons["key-backspace"].label, "退格")
@@ -294,7 +294,7 @@ final class TypingHarnessTests: HarnessCase {
         waitFor(app.buttons["key-n"], "exists == false", "hidden")
     }
 
-    /// ⌄ is in 隐藏键盘's place at every phone's width, not only the simulator's: what stays does not move by a point.
+    /// ⌄ is in 收起键盘's place at every phone's width, not only the simulator's: what stays does not move by a point.
     // @Uat("TB-110")
     func testExpandKeyStaysAtEveryWidth() throws {
         try harness()
@@ -313,7 +313,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// The room changed with words up, when the toolbar is not laid out (turned, or iOS's 下一个键盘 key come): ⌄ is already
-    /// where 隐藏键盘 is once they are gone.
+    /// where 收起键盘 is once they are gone.
     func testExpandKeyFollowsTheRoomWhileTyping() throws {
         try launch()
         let window = h.window, whole = window.frame
@@ -1076,6 +1076,27 @@ final class TypingHarnessTests: HarnessCase {
         waitFirst("你好")
         spaces(2)
         wait("你好。")
+    }
+
+    /// A mark of the nine keys' column, or a candidate, between two spaces makes them no pair.
+    // @Uat("KB-371")
+    func testDoubleSpaceWithAMarkOrACandidateBetween() throws {
+        try launch(options: "double_space=FullStop")
+        app.buttons["key-space"].tap()
+        h.controller.typeText("，")
+        app.buttons["key-space"].tap()
+        wait(" ， ")
+        app.buttons["key-backspace"].tap()
+        wait(" ，")
+        type("nihao")
+        waitFirst("你好")
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(h.until { app.buttons["cand-0"].exists && app.buttons["cand-0"].label != "你好" }, "what may follow")
+        let next = app.buttons["cand-0"].label
+        app.buttons["cand-0"].tap()
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(h.until { fieldText().hasPrefix(" ，你好\(next)") }, fieldText())
+        XCTAssertFalse(fieldText().contains("。"), fieldText())
     }
 
     /// Too far apart: two spaces.

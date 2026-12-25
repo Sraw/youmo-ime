@@ -7412,8 +7412,8 @@ y	ang	an	a	s	A	S
 ys	ang	an	a	s	字母 A	字母 S
 @uptime	437827
 >key	
-=		乡ang jian ai ma jian ma	0	0	1	1	0	22	0	1		80	0	-1	0	0	-1	0	0
-c	丐乓丅下乑下	丑乑丅下乑下	丐乓丅下乓下	丑乑丅下乓下	丑乓丅下乑下
+=		乡ang jian ai ma jian ma	0	0	1	1	0	21	0	1		80	0	-1	0	0	-1	0	0
+c	丐乓丅下乓下	丑乑丅下乓下	丑乓丅下乓下	丐乑丅下乓下	丐乓丅下乑下
 y	ang	an	a	s	A	S
 ys	ang	an	a	s	字母 A	字母 S
 @mark	0
@@ -7859,8 +7859,8 @@ y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	456358
 >key	
-=		ai ma jian m	0	0	1	1	0	13	0	1		7	0	-1	0	0	-1	0	0
-c	丅下乓乨	万下乓下	万下乓乨	丅下乑下	丅
+=		ai ma jian m	0	0	1	1	0	12	0	1		7	0	-1	0	0	-1	0	0
+c	丅下乓乨	万下乓下	万下乓乨	丅	丈
 y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 >key	
@@ -7931,8 +7931,8 @@ c	丅下乓	万下乓	丅下乑	丈下乓	万下乑
 y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 >key	
-=		ai ma jian m	0	0	1	1	0	13	0	1		10	0	-1	0	0	-1	0	0
-c	丅下乓乨	万下乓下	万下乓乨	丅下乑下	丅
+=		ai ma jian m	0	0	1	1	0	12	0	1		10	0	-1	0	0	-1	0	0
+c	丅下乓乨	万下乓下	万下乓乨	丅	万
 y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	461410
@@ -8626,26 +8626,26 @@ c	乸丅下乓下	乸丅下乓乨	乸丅下乑下	乸丅下乑乨	乸丈下乓�
 y	ou	pi	pu	o	p	O	P
 ys	ou	pi	pu	o	p	字母 O	字母 P
 >key	
-=		ou ai ma jian ma	0	0	1	1	0	12	0	1		52	0	-1	0	0	-1	0	0
-c	乸丅下乑下	乷丅下乑下	乸丅下乓下	乸丈下乓下	乷丅下乓下
+=		ou ai ma jian ma	0	0	1	1	0	11	0	1		52	0	-1	0	0	-1	0	0
+c	乸丅下乓下	乸丅下乑下	乸丈下乓下	乷丅下乓下	乸丈下乑下
 y	ou	pi	pu	o	p	O	P
 ys	ou	pi	pu	o	p	字母 O	字母 P
 @unimport	47
 ?reread
-=		ou ai ma jian ma	0	0	1	1	0	12	0	1		52	0	-1	0	0	-1	0	0
-c	乸丅下乑下	乷丅下乑下	乸丅下乓下	乸丈下乓下	乷丅下乓下
+=		ou ai ma jian ma	0	0	1	1	0	11	0	1		52	0	-1	0	0	-1	0	0
+c	乸丅下乓下	乸丅下乑下	乸丈下乓下	乷丅下乓下	乸丈下乑下
 y	ou	pi	pu	o	p	O	P
 ys	ou	pi	pu	o	p	字母 O	字母 P
 @uptime	495315
 ?cand	0	8
-Q	乸丅下乑下		
-Q	乷丅下乑下		
 Q	乸丅下乓下		
+Q	乸丅下乑下		
 Q	乸丈下乓下		
 Q	乷丅下乓下		
 Q	乸丈下乑下		
 Q	乸		
 Q	乷		
+Q	乹		
 >raw
 =	ouaimajianma		0	0	0	1	0	0	0	0		53	0	-1	0	0	-1	0	0
 @uptime	495513

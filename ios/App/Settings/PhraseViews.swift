@@ -425,9 +425,8 @@ private struct CommonWordEditor: View {
             LearnedWords.dictionary({ try $0.pinyinOf(text: text) }) { r in
                 busy = false
                 switch r {
-                case .success(let found?):
-                    pinyin = found
-                    put(text)
+                // filled in, not saved: a polyphone's word may read otherwise, for the user to check
+                case .success(let found?): (pinyin, problem) = (found, nil)
                 case .success(nil): problem = Self.unknown
                 case .failure(let e): problem = LearnedWords.describe(e)
                 }

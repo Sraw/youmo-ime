@@ -214,7 +214,7 @@ const VOICE_FILE: TextFile = { key: VOICE_WRITING, gen: VOICE_WRITING_GEN, file:
 // where a test build before the backups had them, and a layout as `layout-<id>.xml`
 const MOVED: string[][] = [['custom_phrases.txt', PHRASES_FILE.file], ['commonwords.txt', COMMON_FILE.file], ['rarechars.txt', RARE_FILE.file]];
 
-class TextRead {
+export class TextRead {
   gen: number;
   text: string;
 
@@ -1188,7 +1188,9 @@ export class SettingsStore {
   // this process's copy of its own file was taken while that could be empty for want of the first unlock
   private early: boolean = false;
   // each TextFile's text as last read or written here, by its generation: an unchanged one is not read again
-  private readonly texts: Map<string, TextRead> = new Map();
+  private readonly texts: Map<string, TextRead>;
+  // the files of [texts] this store found there: one gone since another store read it is said so
+  private readonly found: Set<string> = new Set();
   // whether the group's files open, undefined until known
   private grouped: boolean | undefined = undefined;
   // every install of this build has the group
@@ -1196,7 +1198,9 @@ export class SettingsStore {
   // the last answer was "no data group" where there is one
   private missing: boolean = false;
 
-  constructor(files: PrefsFiles, writer: Writer, data: DataFiles, seen: SeenFiles, always: boolean = false) {
+  constructor(files: PrefsFiles, writer: Writer, data: DataFiles, seen: SeenFiles, always: boolean = false,
+    texts: Map<string, TextRead> = new Map()) {
+    this.texts = texts;
     this.always = always;
     this.files = files;
     this.writer = writer;
@@ -1204,9 +1208,11 @@ export class SettingsStore {
     this.seen = seen;
   }
 
-  // one data directory for the process: found once, not again for each page's store
+  // one data directory for the process: found once, not again for each page's store; nor are its texts read again, the
+  // learned words' megabytes among them
   private static systemData: SystemData | undefined = undefined;
   private static systemSeen: SeenFiles | undefined = undefined;
+  private static readonly systemTexts: Map<string, TextRead> = new Map();
 
   static of(context: common.Context, writer: Writer): SettingsStore {
     if (SettingsStore.systemData === undefined) {
@@ -1218,7 +1224,7 @@ export class SettingsStore {
       SettingsStore.systemSeen = new SeenFiles(own);
     }
     return new SettingsStore(new SystemPrefs(context), writer, SettingsStore.systemData, SettingsStore.systemSeen,
-      !BuildProfile.DEBUG);
+      !BuildProfile.DEBUG, SettingsStore.systemTexts);
   }
 
   // for the files that are neither process's settings (WordFiles.ets); theirs to throw while [dataReady] is false
@@ -1376,17 +1382,24 @@ export class SettingsStore {
       return old;
     }
     const last = this.texts.get(file.file);
-    if (last !== undefined && last.gen === gen) {
-      return last.text;
-    }
     try {
+      if (last !== undefined && last.gen === gen && (this.found.has(file.file) || this.there(file.file))) {
+        this.found.add(file.file);
+        return last.text;
+      }
       const text = this.data.read(file.file);
+      this.found.add(file.file);
       this.texts.set(file.file, new TextRead(gen, text));
       return text;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'settings: %{public}s: %{public}s', file.file, (e as Error).message);
       return undefined;
     }
+  }
+
+  private there(name: string): boolean {
+    const cut = name.lastIndexOf('/');
+    return (cut < 0 ? this.data.list() : this.data.list(name.substring(0, cut))).includes(name.substring(cut + 1));
   }
 
   // whether [file] is not there at all, rather than not readable for now

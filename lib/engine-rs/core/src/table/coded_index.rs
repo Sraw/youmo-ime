@@ -385,16 +385,18 @@ impl Iterator for Longer<'_> {
     }
 }
 
-/// `InBackground<CodedIndex>` for one table, or another index [T] of a merged file: the index of the merged file asked last, made in place or on an
-/// executor; a later ask stops an earlier make, whose result is then dropped.
+/// `InBackground<CodedIndex>` for one table, or another index [T] of a merged file: the index of the merged file asked
+/// last, made in place or on an executor; a later ask stops an earlier make, whose result is then dropped.
 pub struct Indexing<K, T = CodedIndex> {
     asked: Option<K>,
     slot: Arc<Mutex<Slot<T>>>,
+    // the last make failed, told
+    fell: bool,
 }
 
 impl<K, T> Default for Indexing<K, T> {
     fn default() -> Self {
-        Indexing { asked: None, slot: Arc::new(Mutex::new(Slot { asks: 0, made: None, failed: None })) }
+        Indexing { asked: None, slot: Arc::new(Mutex::new(Slot { asks: 0, made: None, failed: None })), fell: false }
     }
 }
 
@@ -436,6 +438,7 @@ impl<K, T: Send + Sync + 'static> Indexing<K, T> {
             return self.made(on_error);
         }
         self.asked = Some(key);
+        self.fell = false;
         let ask = {
             let mut s = slot(&self.slot);
             s.asks += 1;
@@ -477,15 +480,23 @@ impl<K, T: Send + Sync + 'static> Indexing<K, T> {
         self.made(on_error)
     }
 
-    fn made(&self, on_error: &dyn Fn(io::Error)) -> Option<Arc<T>> {
+    fn made(&mut self, on_error: &dyn Fn(io::Error)) -> Option<Arc<T>> {
         let (made, failed) = {
             let mut s = slot(&self.slot);
             (s.made.clone(), s.failed.take())
         };
         if let Some(e) = failed {
+            self.fell = true;
             on_error(io::Error::new(e.kind(), format!("coding the merged dictionaries for a table: {e}")));
         }
         made
+    }
+
+    /// The next [get](Self::get) makes again what the last could not (a full disk).
+    pub fn retry(&mut self) {
+        if std::mem::take(&mut self.fell) {
+            self.asked = None;
+        }
     }
 
     /// Stops a make under way, as the engines close: it writes nothing more.

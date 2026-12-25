@@ -20,7 +20,7 @@ use crate::learn::backup::restore_stash;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::control::learning_control::Files;
-use crate::learn::log;
+use crate::learn::log::{self, Opened};
 use crate::learn::records::FORMAT;
 use crate::platform::{LogFile, UserFiles};
 use crate::store::{Executor, Writer, check_whole};
@@ -54,6 +54,8 @@ pub struct Start {
     pub legacy_files: Files,
     /// Where compactions and due backups run; in place without.
     pub background: Option<Arc<dyn Executor>>,
+    /// Whether [restore_stash::BROUGHT] is kept, for a host that holds only so many imported words.
+    pub notes_restored: bool,
     /// Where what typing learns is written, so no key waits for the disk; in place without.
     pub writer: Option<Arc<dyn Writer>>,
     /// Where a table's index of the merged dictionaries is built (`warmUps`); in place without. Not waited for at
@@ -67,8 +69,8 @@ pub struct Upkeep<'d> {
     backups: Option<BackupControl<'d>>,
     // a restore rewrote the record or the lists: every session remade once the act is done
     drop_asked: Rc<Cell<bool>>,
-    // [Engines::brought]
-    brought: Vec<ImportBatch>,
+    // [Start::notes_restored]
+    notes_restored: bool,
     pub(super) latin: super::latin_sync::LatinSync,
 }
 
@@ -84,13 +86,14 @@ impl<'d> Engines<'d> {
             l.unkept = start.unkept;
             (l.files().cloned(), l.on_error().clone(), l.clock().clone())
         };
+        self.upkeep.notes_restored = start.notes_restored;
         let dir = files.as_ref().map(|d| d.dir(backups::DIR));
         let id = backups::install_id(start.install_file.as_deref(), &|e| on_error(e));
         let made = Backups::new(dir, id, on_error.clone(), start.background, clock.clone());
         let drop = self.upkeep.drop_asked.clone();
         let mut control = control(made, clock, &start.app_version, learner.clone(), lexicon, files.clone(), drop);
         if let Some(dir) = files.clone() {
-            control = control.log_bytes(log_bytes(dir, start.writer));
+            control = control.log_bytes(log_bytes(dir, start.writer, learner.borrow().opened.clone()));
         }
         if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
             control = control.addresses(get, put);
@@ -139,6 +142,13 @@ impl<'d> Engines<'d> {
         let Some(control) = &self.upkeep.backups else { return BackupResult { ok: false, ..BackupResult::default() } };
         let result = control.run(op);
         self.dropped_if_asked();
+        // the batches' ids given anew
+        if matches!(op, BackupOp::Revert)
+            && result.ok
+            && let Some(files) = self.parts.learner.borrow().files()
+        {
+            restore_stash::forget_brought(&**files);
+        }
         result
     }
 
@@ -173,11 +183,6 @@ impl<'d> Engines<'d> {
             self.drop_sessions();
         }
         self.forgotten();
-    }
-
-    /// The imports the stashes merged as this opened brought, those there before (a stash merged twice) left out.
-    pub fn brought(&self) -> &[ImportBatch] {
-        &self.upkeep.brought
     }
 
     // `StashIntake.takeAll`: each merged as of the time it was left and removed; an unreadable one set aside
@@ -215,7 +220,17 @@ impl<'d> Engines<'d> {
             Ok(b) => b,
             Err(e) => return unreadable(e),
         };
-        let had: Vec<i32> = self.import_batches().iter().map(|b| b.id).collect();
+        let had = self.import_batches();
+        let line = |b: &ImportBatch| restore_stash::brings(b.local_day, b.count, &b.file);
+        let killed = self.upkeep.notes_restored.then(|| {
+            let lines = backup.state.imports.batches();
+            let lines = lines.iter().map(|b| restore_stash::brings(b.local_day, b.count, &b.file));
+            let had: Vec<String> = had.iter().map(line).collect();
+            restore_stash::begin(user_dir, time, lines.filter(|l| !had.contains(l))).unwrap_or_else(|e| {
+                on_error(e);
+                Vec::new()
+            })
+        });
         let Some(control) = &self.upkeep.backups else { return false };
         // a 退回恢复前 copy from an earlier killed try is kept: it is the phone's prior state
         let merged = control.restore(backup, Some(time)).and_then(|_| match control.backups.unsaved_restore() {
@@ -223,9 +238,17 @@ impl<'d> Engines<'d> {
             None => Ok(()),
         });
         self.dropped_if_asked();
-        // merged but not saved too: it is the phone's as it is typed with
-        let brought = self.import_batches().into_iter().filter(|b| !had.contains(&b.id));
-        self.upkeep.brought.extend(brought);
+        if let Some(killed) = killed {
+            let now = self.import_batches();
+            // the user's own may read the same: then neither
+            let alone = |b: &ImportBatch| now.iter().filter(|o| line(o) == line(b)).count() == 1;
+            let brought = |b: &&ImportBatch| !had.iter().any(|h| h.id == b.id) || killed.contains(&line(b)) && alone(b);
+            // merged but not saved too: it is the phone's as it is typed with
+            let rows = now.iter().filter(brought).map(|b| restore_stash::noted(b.id, b.local_day, &lossy(&b.file)));
+            if let Err(e) = restore_stash::note(user_dir, rows.collect()) {
+                on_error(e);
+            }
+        }
         if let Err(e) = merged {
             on_error(io::Error::new(e.kind(), format!("a restored backup's learning not merged yet: {e}")));
             return false;
@@ -332,14 +355,18 @@ fn control<'d>(
     )
 }
 
-// the record's file for a backup, once [writer] wrote what was learned before it
+// the record for a backup, once [writer] wrote what was learned before it, with what the disk refused
 fn log_bytes(
     dir: Arc<dyn UserFiles>,
     writer: Option<Arc<dyn Writer>>,
+    opened: Arc<Opened>,
 ) -> impl Fn() -> io::Result<Option<Vec<u8>>> + Send + Sync + 'static {
     move || {
         if writer.as_ref().is_some_and(|w| !w.settle(log::SETTLE)) {
             return Err(log::unanswered());
+        }
+        if let Some(log) = opened.history() {
+            return log.map(Some);
         }
         let file = dir.file(log::FILE);
         if !file.exists() {
@@ -369,7 +396,7 @@ fn rewrite(
 ) -> io::Result<bool> {
     let log = learner.borrow_mut().log();
     let mut wrote: Option<Vec<u8>> = None;
-    let done = locked(&log).rewrite(&mut |old: &[u8], out: &mut Vec<u8>| {
+    let done = locked(&log).rewrite_whole(&mut |old: &[u8], out: &mut Vec<u8>| {
         let mut bytes = Vec::new();
         let ok = transform(old, &mut bytes);
         if ok {
