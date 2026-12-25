@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.pack.PackImports
+import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
@@ -38,6 +39,7 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.pack.Shelf
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.junit.After
@@ -217,6 +219,29 @@ class SetupPagesTest {
             assertTrue(a.shows(a.getString(R.string.guide_no_text_pack)))
         } finally {
             unmockkObject(InputMethodUtil)
+        }
+    }
+
+    // a pack that is there and not usable is not one never imported
+    @Test
+    @Uat("GD-22")
+    fun theLastPageSaysWhatIsWrongWithTheTextPack() {
+        val whole = TestShelves.shelf(PackKind.TEXT)
+        val manifest = (whole.status(PackKind.TEXT) as PackStatus.Ready).manifest
+        PackStore.useShelf(object : Shelf by whole {
+            override fun status(kind: PackKind) = PackStatus.Damaged(manifest)
+        })
+        mockkObject(InputMethodUtil)
+        try {
+            every { InputMethodUtil.isEnabled() } returns true
+            every { InputMethodUtil.isSelected() } returns true
+            val a = open(GuidePolicy.PACK)
+            a.findViewById<ViewPager2>(R.id.viewpager).setCurrentItem(a.pages.lastIndex, false)
+            settle(a)
+            assertTrue(a.shows(a.getString(R.string.pack_text_status, a.getString(R.string.pack_status_damaged, manifest.version))))
+        } finally {
+            unmockkObject(InputMethodUtil)
+            TestShelves.use()
         }
     }
 }

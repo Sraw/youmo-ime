@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackImports
@@ -227,6 +228,8 @@ class SetupActivity : AppCompatActivity() {
         imsSkipped = false
         if (skipped || mode != Mode.GUIDE) return
         lifecycleScope.launch {
+            // the list still being read, or a write under way: back at once it would say nothing
+            combine(model.read, model.writing) { read, writing -> !writing && read !is GuideModel.Read.Reading }.first { it }
             if (!model.write()) binding.viewpager.setCurrentItem(pages.indexOf(IMS), false)
         }
     }
@@ -277,13 +280,14 @@ class SetupActivity : AppCompatActivity() {
         // a guide ended with the keyboard not yet usable says so on its last page
         val notReady = when {
             mode != Mode.GUIDE || !last -> null
-            !InputMethodUtil.isEnabled() -> R.string.guide_not_enabled
-            !InputMethodUtil.isSelected() -> R.string.guide_not_selected
-            PackImports.running.value == null && PackStore.status(PackKind.TEXT) !is PackStatus.Ready -> R.string.guide_no_text_pack
-            else -> null
+            !InputMethodUtil.isEnabled() -> getString(R.string.guide_not_enabled)
+            !InputMethodUtil.isSelected() -> getString(R.string.guide_not_selected)
+            PackImports.running.value != null -> null
+            PackStore.status(PackKind.TEXT) is PackStatus.Missing -> getString(R.string.guide_no_text_pack)
+            else -> PackImports.textNeeded(this)
         }
         binding.warningText.isVisible = notReady != null
-        notReady?.let(binding.warningText::setText)
+        binding.warningText.text = notReady
     }
 
     private fun skip() {
