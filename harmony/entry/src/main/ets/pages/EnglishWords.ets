@@ -227,7 +227,8 @@ struct EnglishWordsPage {
               PickLine({
                 text: w.text, detail: englishDetail(w), textSize: 18, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(w.text)
               }) {
-                if (w.neverCorrected) {
+                // of one added, not typed, it would leave nothing
+                if (w.neverCorrected && !w.added) {
                   Text('恢复自动改').fontSize(14).fontColor(BLUE).onClick(() => this.ask({
                     id: 0, op: 'restore_english', kind: '', text: w.text, pinyin: '', rows: []
                   })).id(`english-restore-${i}`)
