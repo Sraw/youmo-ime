@@ -792,6 +792,13 @@ fn a_skipped_item_is_never_taken_for_an_emptied_one() {
     // another module's config, a later app's
     let x = "config/conf/x.conf";
     assert_eq!(with(vec![it("fcitx-config", x)], &[(x, b"")]), all[..3]);
+    // read whole at each opening of the keyboard: a page of options, no more
+    let conf = |bytes: usize| {
+        let c = "config/conf/chttrans.conf";
+        previewed(&written("ohos", &[], vec![it("fcitx-config", c)], &[(c, &big[..bytes])]), &phone()).skip
+    };
+    assert!(conf(64 << 10).is_empty());
+    assert_eq!(conf(1 + (64 << 10)), [skip(Some(ItemKind::FcitxConfig), SkipReason::BadItem, 1, &[])]);
 }
 
 #[test]

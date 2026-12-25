@@ -91,6 +91,8 @@ enum BackupTexts {
         let lines = lacks.filter { $0.kind != .settings || $0.why == .badValue }.map { l -> String in
             if l.kind == .settings { return "设置 (\(lists[l.what] ?? l.what))：取值太长或认不出，没有带上" }
             let what = "\(name(l.kind)) (\(l.what.split(separator: "/").last ?? ""))"
+            // not in the file at all
+            if l.kind == .learning { return "\(what)：太大，没有备份" }
             return l.why == .tooBig ? "\(what)：这一项太大，恢复时会跳过" : "\(what)：名字不能用，或和另一个只差大小写，没有带上"
         }
         return ((learning ? [] : ["学到的词没有带上：还没有文字包，或它现在打不开"])

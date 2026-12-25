@@ -81,19 +81,30 @@ pub fn hook_panics() {
         let before = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
             let trace = std::backtrace::Backtrace::force_capture();
-            let _ = LAST.try_with(|l| *l.borrow_mut() = Some(format!("{info}\n{trace}")));
+            let at = info.location().map(|l| l.to_string()).unwrap_or_default();
+            let told = told(info.payload());
+            let _ = LAST.try_with(|l| *l.borrow_mut() = Some(format!("panicked at {at}:\n{told}\n{trace}")));
             before(info);
         }));
     });
 }
 
+/// A panic's message for the log, which people put in public issues: up to the first value it quotes, for that may be
+/// what was typed (「…is not a char boundary; it is inside '中' (bytes 0..3) of `…`」).
+fn told(payload: &(dyn std::any::Any + Send)) -> String {
+    if let Some(fixed) = payload.downcast_ref::<&'static str>() {
+        return fixed.to_string();
+    }
+    let Some(made) = payload.downcast_ref::<String>() else { return "a panic".to_string() };
+    match made.find(['"', '\'', '`', '[', '{', '\n']) {
+        Some(from) => format!("{}…", &made[..from]),
+        None => made.clone(),
+    }
+}
+
 /// The panic caught on this thread: its message, and where with the backtrace.
 pub fn caught(payload: &(dyn std::any::Any + Send)) -> (String, String) {
-    let message = payload
-        .downcast_ref::<&str>()
-        .map(|s| s.to_string())
-        .or_else(|| payload.downcast_ref::<String>().cloned())
-        .unwrap_or_else(|| "a panic".to_string());
+    let message = told(payload);
     let trace = LAST.try_with(|l| l.borrow_mut().take()).ok().flatten().unwrap_or_else(|| message.clone());
     (message, trace)
 }
@@ -101,4 +112,28 @@ pub fn caught(payload: &(dyn std::any::Any + Send)) -> (String, String) {
 /// Drops a panic's trace no door took (one caught inside a part that went on): whether there was one.
 pub fn forget_last() -> bool {
     LAST.try_with(|l| l.borrow_mut().take()).ok().flatten().is_some()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_panics_log_has_nothing_typed() {
+        hook_panics();
+        let log = |f: fn()| caught(&*std::panic::catch_unwind(f).unwrap_err());
+        let cut = || drop(std::hint::black_box("我的地址")[1..].to_string());
+        let (message, trace) = log(cut);
+        assert!(message.contains("char boundary") && trace.contains("error.rs"), "{message}");
+        let read = || std::hint::black_box(Err::<u8, _>("我的地址")).map(drop).expect("a word");
+        let equal = || assert_eq!(std::hint::black_box("我的地址"), "");
+        for (m, t) in [(message, trace), log(read), log(equal)] {
+            assert!(!m.contains('我') && !t.contains('我') && !t.contains("地址"), "{m}\n{t}");
+        }
+        let (at, len) = std::hint::black_box((5, 3));
+        assert!(log(|| panic!("out of room")).0 == "out of room");
+        let (m, _) =
+            caught(&*std::panic::catch_unwind(|| panic!("the len is {len} but the index is {at}")).unwrap_err());
+        assert_eq!(m, "the len is 3 but the index is 5");
+    }
 }

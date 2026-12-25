@@ -1022,9 +1022,10 @@ fn english_character_info_and_the_models_are_read_at_their_first_ask() {
 }
 
 #[test]
-fn english_or_a_model_that_does_not_read_is_told_once_and_the_rest_types_on() {
+fn english_a_model_or_the_strokes_that_do_not_read_are_told_once_and_the_rest_types_on() {
     let _one = MODELS_READ.lock().unwrap_or_else(|e| e.into_inner());
-    for damaged in [&[files::ENGLISH_DATA][..], &[files::SENTENCE_MODEL], &[files::LARGE_MODEL]] {
+    for damaged in [&[files::ENGLISH_DATA][..], &[files::SENTENCE_MODEL], &[files::LARGE_MODEL], &[files::STROKE_DATA]]
+    {
         let files = Arc::new(Files { models: true, damaged, ..Files::default() });
         let e = RustEngine::open(files.clone(), start(None));
         let mut high = rs_settings(&dump_settings());

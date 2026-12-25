@@ -192,7 +192,10 @@ compactions and backups run where a test can run them in place.
 ## Temp modes: quick input and Unicode
 
 Both are `TempMode`s asked in this order (`ChineseModules::temp_modes`; fcitx loads quickphrase
-before unicode). They answer with `TempEvent`s: a commit goes through the pipeline's
+before unicode). One is on at a time: the button of either ends the other first (`HostCore::trigger_quick_phrase`,
+`trigger_unicode`; the Unicode one only once its data starts it), else the later shows and the earlier takes the keys
+(`quick_input_and_unicode_end_each_other`). Unicode's box takes `Delete` as backspace and types no control character
+(U+0000–U+001F, U+007F), given by a key or by its code. They answer with `TempEvent`s: a commit goes through the pipeline's
 commit filters, a `TempPanel` hands over the mode's whole panel (preedit or client
 preedit, aux, `TempCandidateList`), `TempPanel.EMPTY` when the mode leaves — fcitx resets the input
 panel then, and the engine's panel only comes back with the engine's next event. A tapped candidate
@@ -295,6 +298,10 @@ backup read as they are, and v0.3.x reads what the host writes.
   key `a `, which no option has), values unquoted/escaped as `stringutils.cpp:390-425`. Written without
   fcitx's description comments (translated text fcitx never reads). A node is implicit if it or a node
   above it is (`RawConfig::isImplicit`). `ConfigTree` is fcitx's `RawConfig`.
+  A line whose path goes past 16 levels is skipped and nothing read past 4096 lines: a restored backup may hold a
+  file made to harm, and the tree is freed a level a stack frame (`ini.rs`, whose overflow no `catch_unwind` stops) and
+  a name found among its siblings one by one. fcitx's own go five levels deep. Both sides change together, held to
+  `host/tests/data/ini_deep.tsv` (`ini.rs`'s tests, `IniFileTest`).
 - `EngineOptions` is `androidengine.h`'s option table with `Configuration`'s rules: a value that does
   not read falls back to its default, never clamped; a key it has no option for is dropped at the next
   save; a table group missing from the file is the table's defaults (`engineTable(hint)`: 仓颉 and 二笔

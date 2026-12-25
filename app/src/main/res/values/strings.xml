@@ -311,6 +311,7 @@
     <string name="export_user_data_too_big">Not backed up: more than 2 GB or 50,000 files</string>
     <string name="export_user_data_failed">Not backed up, try again</string>
     <string name="backup_lacks_too_big">%1$s: too large, a restore will skip it</string>
+    <string name="backup_lacks_learning_too_big">%1$s: too large, not backed up</string>
     <string name="backup_lacks_setting">An iPhone or a HarmonyOS phone restored from this will not have this setting: %1$s (its value is too long or unknown)</string>
     <string name="backup_lacks_name">%1$s: a name that cannot be used, or another\'s but for its case; not in the backup</string>
     <string name="backup_lacks_favorites">Too many clipboard favorites: the oldest %1$s are not in the backup</string>
@@ -534,6 +535,7 @@
     <string name="a11y_filter_tone_2">Second tone</string>
     <string name="a11y_filter_tone_3">Third tone</string>
     <string name="a11y_filter_tone_4">Fourth tone</string>
+    <string name="a11y_key_tone_5">Neutral tone</string>
     <string name="a11y_filter_clear">Clear tones and strokes</string>
     <string name="expanded_nothing_left">No candidate fits</string>
     <string name="a11y_add_item">Add</string>
@@ -1032,6 +1034,7 @@
     <string name="im_shuangpin_keys18">Shuangpin (18 keys)</string>
     <string name="im_shuangpin_nine">Shuangpin (9 keys)</string>
     <string name="popup_overrides_code_rejected">%1$s is a key code of a keyboard and cannot be a key\'s character.</string>
+    <string name="popup_overrides_too_long">Each item is up to %1$d characters. For longer text use a swipe\'s text.</string>
     <string name="t9_english_typing">9-key English typing</string>
     <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields and terminals are always multi-tap</string>
     <string name="t9_english_predictive">Predictive</string>
@@ -1266,6 +1269,7 @@
     <string name="long_press_none">Holding this key offers nothing.</string>
     <string name="long_press_off">Holding this key offers nothing: its long press is turned off. Adding a character turns it on again.</string>
     <string name="long_press_newer">These long presses were set by a newer version of the app: they are kept as they are and cannot be edited here.</string>
+    <string name="swipes_newer">These swipes were set by a newer version of the app: they are kept as they are and cannot be edited here.</string>
     <string name="scroll_list_remove">Remove “%1$s”</string>
     <string name="scroll_list_removed">Removed “%1$s”</string>
     <string name="scroll_list_moved_to_front">Moved to the front</string>
@@ -1614,7 +1618,7 @@
     <string name="host_tip_simplified">Switch to Simplified Chinese: Simplified Chinese is enabled.</string>
     <string name="host_quick_phrase_aux">"Quick Phrase: "</string>
     <string name="host_unicode_aux">"Unicode: "</string>
-    <string name="host_unicode_hint">(Type to search unicode by code or description)</string>
+    <string name="host_unicode_hint">Type a name (arrow) or a code (2192)</string>
     <string name="host_cjk_ideograph" formatted="false">CJK UNIFIED IDEOGRAPH-%X</string>
     <string name="host_hangul_syllable" formatted="false">HANGUL SYLLABLE %s</string>
     <string name="host_non_private_high_surrogate">&lt;Non Private Use High Surrogate></string>

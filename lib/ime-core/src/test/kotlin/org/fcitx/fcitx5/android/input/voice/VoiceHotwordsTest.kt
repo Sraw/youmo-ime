@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.voice
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.runtime.UserWord.Kind
+import org.fcitx.fcitx5.android.Uat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -45,14 +46,27 @@ class VoiceHotwordsTest {
             UserWord("内卷", "nei juan", Kind.BLOCKED),
             UserWord("X", "", Kind.BLOCKED),
         )
-        assertEquals(VoiceHotwords.Words("幽 默 :5.0/佛 系", "尬 聊/内 卷"), VoiceHotwords.ofUser(words))
+        assertEquals(VoiceHotwords.Words("幽 默 :5.0/佛 系", "尬 聊/内 卷", blockedWords = listOf("尬聊", "内卷")), VoiceHotwords.ofUser(words))
         assertEquals(VoiceHotwords.Words.NONE, VoiceHotwords.ofUser(emptyList()))
         // habits off: nothing of theirs listened for, the blocked never heard; so too words read before it went off
-        assertEquals(VoiceHotwords.Words("", "尬 聊/内 卷"), VoiceHotwords.ofUser(words).withHabits(false))
+        assertEquals(VoiceHotwords.Words("", "尬 聊/内 卷", blockedWords = listOf("尬聊", "内卷")), VoiceHotwords.ofUser(words).withHabits(false))
         assertEquals(VoiceHotwords.ofUser(words), VoiceHotwords.ofUser(words).withHabits(true))
         // learned listed first: the added one's score still, as the Rust twin
         val learnedFirst = listOf(UserWord("幽默", "you mo", Kind.LEARNED), UserWord("佛系", "fo xi", Kind.LEARNED), UserWord("幽默", "you mo", Kind.ADDED))
         assertEquals("幽 默 :5.0/佛 系", VoiceHotwords.ofUser(learnedFirst).hotwords)
+    }
+
+    // what the search cannot spell is looked for in what was recognized; one character by its code alone
+    @Test
+    @Uat("VO-10")
+    fun aBlockedWordWithLettersOrLongIsBlockedAsWritten() {
+        val long = "一二三四五六七八九十一二三"
+        val words = listOf("A股", long, "\uD842\uDFB6仔", "佛", "\uD842\uDFB6", "A股", "ass", "hell", "sex").map { UserWord(it, "", Kind.BLOCKED) }
+        val got = VoiceHotwords.ofUser(words)
+        assertEquals("", got.blocked)
+        assertEquals(listOf("A股", long, "\uD842\uDFB6仔"), got.blockedWords)
+        assertEquals(got.blockedWords, got.withHabits(false).blockedWords)
+        assertEquals(VoiceHotwords.MAX_USER + 5, VoiceHotwords.ofUser(List(VoiceHotwords.MAX_USER + 5) { UserWord("甲$it", "", Kind.BLOCKED) }).blockedWords.size)
     }
 
     // 记住 in a table keeps the word to the table: the code is no reading, and voice uses none of them

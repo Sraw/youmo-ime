@@ -11,13 +11,13 @@ package org.fcitx.fcitx5.android.scene.skin
  * alike: the reader takes them as it needs them); a mapping a [Map] in its order, a sequence a [List]; `~` and `null`
  * null. No tags are acted on, no other file is read. Lenient: a line it cannot place is skipped, never an error; held
  * to [MAX_DEPTH], aliases' values too (deeper is dropped). An alias is the anchored value itself, never a copy, so a chain of aliases costs
- * nothing; a `<<` merge does copy its keys, so a document's merges are held to [MAX_MERGED] keys in all (past it, merged
+ * nothing; a `<<` merge does copy its keys, so a document's merges are held to [MAX_MERGED] keys looked at in all (past it, merged
  * no more): a large anchor merged into many mappings is no way past the text's size to memory.
  */
 object SkinYaml {
     const val MAX_DEPTH = 64
 
-    /** The keys a document's `<<` merges copy in all; a real Trime theme merges some hundreds. */
+    /** The keys a document's `<<` merges look at in all; a real Trime theme merges some hundreds. */
     const val MAX_MERGED = 100_000
 
     fun parse(text: String): Any? = Parser(text).document()
@@ -164,12 +164,12 @@ object SkinYaml {
             var open = 0
             var quote = ' '
             var escaped = false
-            for (c in s) {
+            for ((n, c) in s.withIndex()) {
                 when {
                     escaped -> escaped = false
                     quote == '"' && c == '\\' -> escaped = true
                     quote != ' ' -> if (c == quote) quote = ' '
-                    c == '"' || c == '\'' -> quote = c
+                    opensQuote(s, n) -> quote = c
                     c == '{' || c == '[' -> open++
                     c == '}' || c == ']' -> open--
                 }
@@ -207,7 +207,7 @@ object SkinYaml {
         }
     }
 
-    // what a document's merges have copied, held to MAX_MERGED
+    // the keys a document's merges have looked at, held to MAX_MERGED: one merged again and again copies none, yet costs all
     private class Merges {
         private var left = MAX_MERGED
 
@@ -217,10 +217,8 @@ object SkinYaml {
             for (m in maps) {
                 for ((k, x) in (m as? Map<*, *>) ?: continue) {
                     if (left <= 0) return
-                    if (k is String && k !in into) {
-                        into[k] = x
-                        left--
-                    }
+                    left--
+                    if (k is String && k !in into) into[k] = x
                 }
             }
         }
@@ -382,6 +380,9 @@ object SkinYaml {
         return t.substring(0, at).trim() to t.substring(at + 1).trim()
     }
 
+    // elsewhere it is a character (`don't`)
+    private fun opensQuote(s: CharSequence, n: Int) = s[n] in QUOTES && (n == 0 || s[n - 1] in " :{[,")
+
     // [s] up to a comment: `#` at its start or after a space, outside quotes
     private fun stripComment(s: String): String {
         var quote = ' '
@@ -391,7 +392,7 @@ object SkinYaml {
                 escaped -> escaped = false
                 quote == '"' && c == '\\' -> escaped = true
                 quote != ' ' -> if (c == quote) quote = ' '
-                c in QUOTES && (n == 0 || s[n - 1] in " :{[,") -> quote = c
+                opensQuote(s, n) -> quote = c
                 c == '#' && (n == 0 || s[n - 1] == ' ') -> return s.substring(0, n)
             }
         }

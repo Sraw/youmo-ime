@@ -92,6 +92,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **做主题的网页**：有浅色、深色两版的主题，切到深色时点 **加一个** 颜色不再报错，两版都会加上；阴影写错时提示的模糊上限改成对的 16dp。
 - **做主题的网页会提醒两件事**：字体文件读不出来；按键图片加起来太大，安卓上会缩小着画、可能发糊。只是提醒，照样能保存。
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
+- **语音：模型还在加载时连说两句，第二句不再丢**。
+- **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
+- **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
+- 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
+- 安卓：长按字符超过 16 个字的不再悄悄截短，会说明加不进去。
+- 皮肤和内置主题同名时能导入了，名字后面加「（皮肤）」；同文等皮肤的回车键颜色和功能键一致。
+- 快速输入和 Unicode 输入不会再同时开着抢按键。
+- 安卓：输入法删光时留下拼音和英文，不再变成「不可用」。
+- 读屏：注音键盘的声调键读「一声」到「轻声」。
+- 长按候选菜单里的「自定义词组」改叫「自定义短语」，和设置里一样。
 
 ### Main changes
 
@@ -158,6 +168,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Theme maker page**: in a theme with a light and a dark version, adding a colour while the dark one is shown no longer gives an error (both get it); the hint for a wrong shadow gives the right blur limit, 16dp.
 - **The theme maker page warns of two more things**: a font file it cannot read, and key images so big together that Android draws them smaller and maybe blurred. You can still save.
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
+- **Voice: two sentences said while the model still loads are both typed.**
+- **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
+- **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
+- Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
+- Android: a long-press text over 16 characters is no longer cut silently: it is not added, and the page says so.
+- A skin named as a built-in theme can be imported, with 「（皮肤）」 after its name; the return key of Trime and other skins has the function keys' colour.
+- Quick input and Unicode input are no longer open at once.
+- Android: deleting every input method leaves Pinyin and English.
+- Screen readers name the tone keys of the Zhuyin keyboard.
+- "自定义词组" in a candidate's long-press menu is now "自定义短语", as in Settings.
 
 ---
 

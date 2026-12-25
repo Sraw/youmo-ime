@@ -2,7 +2,7 @@ scene 2340x504 board 1358.25,0,2340,504
 base
   fill rect(0,0,2340,504) #ffeceff1
 slot side-buttons 0,0,1358.25,504
-key r1c1 kind=function a11y="ˉ"
+key r1c1 kind=function a11y="a11y_filter_tone_1"
   bounds 1358.25,0,1496,101
   shape rect(1366.13,10.5,1488.13,90.5 r=10.5,10.5,10.5,10.5)
   hit rect(1358.25,0,1496,101)
@@ -78,7 +78,7 @@ key backspace kind=function role=backspace a11y="a11y_key_backspace"
     icon restore 2211.07,15.75,2240.07,44.75 #ff7a858a
   pressed
     +2 fill rect(2210.88,10.5,2332.13,90.5 r=10.5,10.5,10.5,10.5) #1f000000
-key r2c1 kind=function a11y="ˊ"
+key r2c1 kind=function a11y="a11y_filter_tone_2"
   bounds 1358.25,101,1496,202
   shape rect(1366.13,111.5,1488.13,191.5 r=10.5,10.5,10.5,10.5)
   hit rect(1358.25,101,1496,202)
@@ -151,7 +151,7 @@ key r2c5 kind=function a11y="？"
     text "？" 2241.31,174.14 system 400 60.38 #ff7a858a
   pressed
     +2 fill rect(2210.88,111.5,2332.13,191.5 r=10.5,10.5,10.5,10.5) #1f000000
-key r3c1 kind=function a11y="ˇ"
+key r3c1 kind=function a11y="a11y_filter_tone_3"
   bounds 1358.25,202,1496,302
   shape rect(1366.13,212.5,1488.13,291.5 r=10.5,10.5,10.5,10.5)
   hit rect(1358.25,202,1496,302)
@@ -224,7 +224,7 @@ key r3c5 kind=function a11y="！"
     text "！" 2241.31,274.64 system 400 60.38 #ff7a858a
   pressed
     +2 fill rect(2210.88,212.5,2332.13,291.5 r=10.5,10.5,10.5,10.5) #1f000000
-key r4c1 kind=function a11y="ˋ"
+key r4c1 kind=function a11y="a11y_filter_tone_4"
   bounds 1358.25,302,1496,403
   shape rect(1366.13,312.5,1488.13,392.5 r=10.5,10.5,10.5,10.5)
   hit rect(1358.25,302,1496,403)

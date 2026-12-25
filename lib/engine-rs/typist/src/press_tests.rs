@@ -6,7 +6,8 @@ use crate::touch::{KeyBox, Tap};
 use crate::typist::{ItemList, Key, Reply, Typist};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use youmo_engine::runtime::keyboard::AGAIN;
+use youmo_engine::runtime::im;
+use youmo_engine::runtime::keyboard::{AGAIN, event};
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_pack::testing::{scratch, stored_zip};
 
@@ -123,6 +124,10 @@ fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
     let why = line(&lines, "为什么排在这").then;
     assert_eq!((why[0].enabled, why[1].label.as_str()), (false, "复制给开发者"));
     assert!(t.menu_act(why[1].id).unwrap().copy.is_some_and(|c| c.contains(&first)));
+    // the engine's word gone from under the menu: said, not left with nothing copied
+    t.engine.on_event(t.time(), im::PINYIN.into(), event::RESET, event::RESET_DROP, true, None).unwrap();
+    let done = t.menu_act(why[1].id).unwrap();
+    assert_eq!((done.said.as_str(), done.copy), ("候选已经变了，没做", None));
 }
 
 // the app's page deletes them: the phrases reach this keyboard as text it only reads

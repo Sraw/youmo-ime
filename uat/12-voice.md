@@ -70,8 +70,8 @@
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
 - **操作**：按住空格说"今天天气很好"，松开。
-- **预期**：结果里没有「天气」这个词。
-- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。
+- **预期**：结果里没有「天气」这个词。（仅 JVM）屏蔽的词带字母（「A股」）、或是一整句，识别的别的读法里没有它就写那一个，都有就照听到的写，不留空；没屏蔽的更长的词（「A股票」）照常，在英文键盘上屏蔽的词不影响语音。
+- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。屏蔽的词带字母或是一整句：`a_blocked_word_the_search_cannot_block_gives_way_to_another_reading`、`a_blocked_word_with_letters_is_changed_only_where_it_stands_and_leaves_no_gap`、`VoiceHotwordsTest.aBlockedWordWithLettersOrLongIsBlockedAsWritten`。
 
 ### VO-11 [P0] 密码框里不能语音输入
 - **前提**：B0-语音，点「密码」框。
@@ -657,3 +657,9 @@
 - **前提**：鸿蒙，B0，没导入语音包。
 - **操作**：点工具栏的麦克风；再打 nihao 空格。
 - **预期**：键盘上方提示要先导入语音包；字照常打得出。
+
+### VO-160 [P1] [共用] 语音模型还在加载时连说两句，两句都出来
+- **前提**：B0，基础语音；刚装好语音包，或者先在最近任务里划掉 App（模型要重新加载）。
+- **操作**：点麦克风马上说「今天天气不错」，停一秒多，再说「我们出去走走」，说完等字出齐，点麦克风结束。
+- **预期**：两句都在。以前加载时停顿过的，只剩第一句或第二句开头少字。
+- **JVM**：`cargo test`：`voice/tests/run.rs` 的 `two_sentences_said_while_the_models_load_are_both_typed`。

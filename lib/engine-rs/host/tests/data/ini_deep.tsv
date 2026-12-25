@@ -1,0 +1,5 @@
+# a config's text (\n a line's end), then its leaves as path=value, ; between: a path past 16 levels is skipped. Read by host/src/ini.rs and IniFileTest.
+a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p=x\na/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q=y\nz=1	a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p=x;z=1
+[a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q]\nr=1\n[b]\nc=2	b/c=2
+[a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p]\nq=1	a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p=
+////////////////=x\nz=1	z=1

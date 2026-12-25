@@ -156,6 +156,8 @@ impl IdleBar {
             Display::Calculation => self.calculation = None,
             Display::InlineSuggestion => self.logins_away = true,
             Display::Addresses => self.has.addresses = false,
+            // its menu key is hidden: only the command gets here
+            Display::NumberRow => self.has.number_row_asked = false,
             _ => {}
         }
         if over && self.more_only {
@@ -430,6 +432,17 @@ mod tests {
         // a button ticked since: still folded, as the user left it
         assert_eq!(bar.decide(false), None);
         assert_eq!(bar.swiped(0), Some(Display::Toolbar));
+    }
+
+    // the command: the number row hides the menu key
+    #[test]
+    fn the_toolbar_opened_over_the_number_row_folds_again() {
+        let mut bar = IdleBar::default();
+        bar.ask_number_row(true);
+        assert_eq!(bar.decide(false), Some(Display::NumberRow));
+        assert_eq!(bar.menu_tapped(0), Some(Display::Toolbar));
+        assert_eq!(bar.decide(false), None, "it stays");
+        assert_eq!(bar.menu_tapped(0), Some(Display::Empty));
     }
 
     #[test]

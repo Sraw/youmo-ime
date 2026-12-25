@@ -39,6 +39,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyMarkPosition
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.keys.First
+import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
@@ -82,6 +83,9 @@ class PopupOverridesFragmentTest {
     @Test
     fun aKeyCodeIsFoundInWhatIsTyped() {
         val bn = g14("bn")
+        assertEquals("zhangsan1990@gmail.com", tooLongIn("a zhangsan1990@gmail.com", null))
+        assertNull(tooLongIn("a zhangsan1990@gmail.com", ItemMark.Variables))
+        assertNull(tooLongIn("一二三四五六七八九十一二三四五六 a", null))
         assertEquals(bn, keyCodeIn("x $bn y"))
         // these older codes are text now
         assertNull(keyCodeIn("① b ⑴ ⒝ ⒉"))
@@ -753,6 +757,21 @@ class PopupOverridesFragmentTest {
             }
             undo()
             assertEquals(newer, AppPrefs.getInstance().internal.keyLists.getValue())
+        }
+
+        @Test
+        @Uat("ST-97")
+        fun aNewerVersionsSwipesAreNeverWritten() {
+            val newer = "@2\tfirst-up\nfull/q.up\tsomething"
+            open()
+            prefs.set(AppPrefs.getInstance().internal.keySwipes, newer)
+            st.open(SettingsRoute.PopupOverrides)
+            assertTrue(KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_newer) })
+            dialogOf("q").apply {
+                emptyUp()
+                ok()
+            }
+            assertEquals(newer, AppPrefs.getInstance().internal.keySwipes.getValue())
         }
 
         // the number keyboard's long press reads it

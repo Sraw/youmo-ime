@@ -217,9 +217,6 @@ impl Mods {
     fn new() -> Self {
         let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n, ，\n"));
         inputs.punctuation_config = PunctuationConfig { half_width_after_latin_or_number: false, ..Default::default() };
-        let dir = Mem(vec![("data/QuickPhrase.mb", "dz 北京市\ndzz 海淀区\n")]);
-        let book = Arc::new(QuickPhraseBook::new(QuickPhraseTable::load(&[&dir]), Vec::new(), HashMap::new()));
-        inputs.quick_phrases = Box::new(move || book.clone());
         Self::with(inputs)
     }
 
@@ -238,7 +235,10 @@ impl Mods {
         Self::with(inputs)
     }
 
-    fn with(inputs: ModuleInputs) -> Self {
+    fn with(mut inputs: ModuleInputs) -> Self {
+        let dir = Mem(vec![("data/QuickPhrase.mb", "dz 北京市\ndzz 海淀区\n")]);
+        let book = Arc::new(QuickPhraseBook::new(QuickPhraseTable::load(&[&dir]), Vec::new(), HashMap::new()));
+        inputs.quick_phrases = Box::new(move || book.clone());
         let mut strings = HostStrings::english();
         strings.tips = ["PunctuationEnabled", "PunctuationDisabled", "TraditionalEnabled", "SimplifiedEnabled"]
             .map(|t| format!("tip:{t}"));
@@ -616,6 +616,31 @@ fn the_unicode_button_with_the_data_searches_by_name_and_a_tap_commits() {
     assert!(m.core.select(degree as i32, "°"));
     m.pull();
     assert_eq!(vec!["°"], m.commits());
+}
+
+// two open at once would show the one and send the keys to the other
+// @Uat("QU-58")
+#[test]
+fn quick_input_and_unicode_end_each_other() {
+    let mut m = Mods::unicode();
+    m.open(Capability::PREEDIT | Capability::CLIENT_UNFOCUS_COMMIT);
+    m.core.trigger_quick_phrase();
+    m.core.trigger_unicode();
+    m.pull();
+    assert!(m.last_panel().1.starts_with("Unicode"), "{}", m.last_panel().1);
+    m.type_virtual("degree");
+    assert!(m.last_list().contains(&"°".to_string()));
+    m.core.trigger_quick_phrase();
+    m.pull();
+    assert!(m.last_panel().1.starts_with("快速输入"), "{}", m.last_panel().1);
+    m.type_virtual("dz");
+    assert_eq!(vec!["北京市", "海淀区"], m.last_list());
+    assert!(m.core.select(1, "海淀区"));
+    m.pull();
+    assert!(m.core.is_empty(), "neither is left open behind the other");
+    m.engine.0.lock().unwrap().1.clear();
+    m.type_virtual("d");
+    assert!(!m.engine.0.lock().unwrap().1.is_empty(), "the keys are the engine's again");
 }
 
 #[test]

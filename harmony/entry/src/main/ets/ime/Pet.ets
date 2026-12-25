@@ -480,9 +480,15 @@ export class PetHost {
         if (to.tick) {
           this.buzz();
         }
+      } else {
+        this.waited();
       }
     } else if (type === TouchType.Up) {
       clearTimeout(this.holdTimer);
+      if (!this.lifted) {
+        pet.moved(x, y);
+        this.waited();
+      }
       const up = pet.up(now, x, y, this.double());
       if (up.act === 'double') {
         clearTimeout(this.waitTimer);
@@ -506,7 +512,12 @@ export class PetHost {
   // [due]: a timer can run 1 ms before the wall clock says so, which asked once would miss the long press
   private held(due: number): void {
     const pet = this.pet;
-    if (pet !== undefined && pet.held(Math.max(nowMs(), due))) {
+    if (pet === undefined) {
+      return;
+    }
+    const lifts = pet.held(Math.max(nowMs(), due));
+    this.waited();
+    if (lifts) {
       clearTimeout(this.waitTimer);
       this.buzz();
       this.lifted = true;
@@ -526,6 +537,11 @@ export class PetHost {
       const due = nowMs() + DOUBLE_TAP_MS;
       this.waitTimer = setTimeout(() => this.act(this.pet?.timeout(Math.max(nowMs(), due)) ?? 'none'), DOUBLE_TAP_MS);
     }
+  }
+
+  // a tap whose wait is over, once the touch after it is no second one: before what that touch does
+  private waited(): void {
+    this.act(this.pet?.timeout(nowMs()) ?? 'none');
   }
 
   // a key typed means no second tap is coming: the waiting one runs before it
