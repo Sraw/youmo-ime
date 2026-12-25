@@ -43,11 +43,22 @@ pub struct PetTouchGate {
     down_at: i64,
     at: (f32, f32),
     tap_at: Option<i64>,
+    // this touch came down in time to make a tap before it a double one, however long it stays down
+    second: bool,
 }
 
 impl PetTouchGate {
     pub fn new(slop: f32, long_press_ms: i64, double_ms: i64) -> Self {
-        Self { slop, long_press_ms, double_ms, touch: Touch::Idle, down_at: 0, at: (0.0, 0.0), tap_at: None }
+        Self {
+            slop,
+            long_press_ms,
+            double_ms,
+            touch: Touch::Idle,
+            down_at: 0,
+            at: (0.0, 0.0),
+            tap_at: None,
+            second: false,
+        }
     }
 
     pub fn lifted(&self) -> bool {
@@ -65,6 +76,7 @@ impl PetTouchGate {
         self.at = at;
         let brushed = others_down || last_key_ms.is_some_and(|last| now_ms - last < QUIET_MS);
         self.touch = if brushed { Touch::Ignored } else { Touch::Down };
+        self.second = !brushed && self.tap_at.is_some_and(|tap| now_ms - tap <= self.double_ms);
         !brushed
     }
 
@@ -97,7 +109,7 @@ impl PetTouchGate {
             Touch::Lifted => Act::Drop,
             Touch::Moved => Act::Swipe,
             Touch::Down => {
-                if self.tap_at.is_some_and(|tap| now_ms - tap <= self.double_ms) {
+                if self.second {
                     self.tap_at = None;
                     Act::Double
                 } else if double {
@@ -116,7 +128,8 @@ impl PetTouchGate {
             return Act::None;
         }
         self.tap_at = None;
-        Act::Tap
+        // the second still down: its lift says; as a swipe or a hold it is that alone
+        if self.second && self.touch == Touch::Down { Act::None } else { Act::Tap }
     }
 
     /// Cancelled (the view hidden): nothing pending.
