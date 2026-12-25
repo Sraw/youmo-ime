@@ -6,7 +6,7 @@ import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@ki
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
-import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
+import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, handwritingWritable, tempMode, InputMethods, KeyReply, KeyTap, LearnedItem,
   FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
@@ -146,13 +146,15 @@ interface Waited {
 
 // the app's field_cleared and nothing_to_restore
 const CLEARED = '已清除';
-const ZHUYIN_TRADITIONAL = '注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。';
+const ZHUYIN_TRADITIONAL = '注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。';
 // EngineNotices.ONCE_MS
 const ONCE_MS = 8000;
 const NOTHING_TO_RESTORE = '没有可恢复的内容';
 // 撤销's token of a clear, none of the engine's
 const RESTORES = -1;
 const NOT_WRITTEN_HERE = '这里不能手写：英文和密码框里没有手写';
+const NOT_WRITTEN_ON = '这里不能手写：数字、符号、表情、快速输入、Unicode 和反查里没有手写';
+const NOT_WRITTEN_READ = '读屏开着时不能手写';
 // Android's engine_unloadable
 const UNLOADABLE = '输入法数据无法加载，请重新安装应用；如果是导入的码表，请重新导入。';
 // the learning directory is another engine's for now
@@ -266,6 +268,10 @@ export class Shown {
   // the toolbar's 手写 is on; it works here; the letters are written on now
   @Trace handwriting: boolean = false;
   @Trace handwritingHere: boolean = false;
+  // ... and the keys shown now are written on
+  @Trace handwritable: boolean = false;
+  // the letters, which handwriting writes on, are the board shown (KeyRules' writtenOn)
+  letterBoard: boolean = true;
   @Trace writing: boolean = false;
   // the engine's toggles offered here (简繁, 全角, 中英文标点), none in English or with no engine
   @Trace toggles: BarToggle[] = [];
@@ -629,6 +635,9 @@ export class Typing {
     Typing.setSystemDark(Typing.systemDark);
   }
 
+  // quick input or Unicode, as last told
+  private static temp: boolean = false;
+
   // KeyWriting.update
   static tellWriting(): void {
     // the engine's toggles too, which the same changes change
@@ -637,13 +646,14 @@ export class Typing {
     const s = Typing.shown;
     s.handwriting = Typing.settings.handwriting;
     s.handwritingHere = handwritingOffered(im, Typing.passwordField);
+    s.handwritable = handwritingWritable(im, Typing.passwordField, Typing.temp, s.letterBoard, TouchGuide.on());
     const engine = Typing.engine;
     if (!s.handwriting || !s.handwritingHere || engine === undefined) {
       s.writing = false;
       return;
     }
     const ink = Typing.ink ?? Typing.makeInk(engine);
-    s.writing = ink.pad.writes(true, im, Typing.passwordField, s.quick, TouchGuide.on());
+    s.writing = ink.pad.writes(true, im, Typing.passwordField, Typing.temp, TouchGuide.on());
     // the first stroke does not wait for it
     ink.pad.warmUp();
   }
@@ -706,10 +716,18 @@ export class Typing {
 
   /** The toolbar's 手写 tapped. */
   static flipHandwriting(): void {
-    if (Typing.shown.handwritingHere) {
+    if (Typing.shown.handwritable) {
       Typing.setHandwriting(!Typing.settings.handwriting);
     } else {
-      Typing.say(NOT_WRITTEN_HERE, 0);
+      Typing.say(!Typing.shown.handwritingHere ? NOT_WRITTEN_HERE : TouchGuide.on() ? NOT_WRITTEN_READ : NOT_WRITTEN_ON, 0);
+    }
+  }
+
+  /** Another board shown, the letters or not. */
+  static boardShown(letters: boolean): void {
+    if (letters !== Typing.shown.letterBoard) {
+      Typing.shown.letterBoard = letters;
+      Typing.tellWriting();
     }
   }
 
@@ -2441,6 +2459,7 @@ export class Typing {
     Typing.ink?.followed();
     const quick = reply !== undefined && reply.quickPhrase;
     const typedEmpty = (reply?.preedit ?? '') === '';
+    const temp = tempMode(Typing.shown.aux, typedEmpty, quick);
     if (Typing.shown.quickList) {
       Typing.shown.quickList = !quickListCloses(quick, typedEmpty);
     } else if (!Typing.shown.clipboard && quick && !Typing.shown.quick &&
@@ -2448,8 +2467,9 @@ export class Typing {
       // only on the way in: Rust asked once, not on every key
       Typing.shown.quickList = true;
     }
-    if (quick !== Typing.shown.quick) {
+    if (quick !== Typing.shown.quick || temp !== Typing.temp) {
       Typing.shown.quick = quick;
+      Typing.temp = temp;
       Typing.tellWriting();
     }
   }

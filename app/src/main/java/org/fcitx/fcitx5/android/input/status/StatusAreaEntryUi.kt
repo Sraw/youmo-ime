@@ -14,6 +14,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
@@ -35,11 +37,10 @@ import splitties.views.dsl.core.frameLayout
 import splitties.views.dsl.core.imageView
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.textView
 import splitties.views.dsl.core.view
 import splitties.views.dsl.core.wrapContent
-import splitties.views.gravityCenter
 import splitties.views.imageDrawable
+import kotlin.math.ceil
 
 class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : Ui {
 
@@ -60,9 +61,10 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
         typeface = Typeface.create(typeface, 600, false)
     }
 
-    val label = textView {
-        textSize = 12f
-        gravity = gravityCenter
+    // one line, a long name smaller: the second line of one was cut by the next row
+    val label = view(::AutoScaleTextView) {
+        scaleMode = AutoScaleTextView.Mode.Proportional
+        textSize = LABEL_SP
         setTextColor(theme.keyTextColor)
     }
 
@@ -78,9 +80,24 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
             }
         }
 
+        // a row made lower to fit (StatusAreaGrid): a smaller circle, nearer its name
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val low = MeasureSpec.getSize(heightMeasureSpec) < roomy(ctx)
+            val side = dp(if (low) LOW_CIRCLE_DP else CIRCLE_DP)
+            if (bkg.layoutParams.height != side) {
+                bkg.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                    width = side
+                    height = side
+                    topMargin = dp(if (low) LOW_GAP_DP else TOP_DP)
+                }
+                label.updateLayoutParams<ConstraintLayout.LayoutParams> { topMargin = dp(if (low) LOW_GAP_DP else GAP_DP) }
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+
         val content = constraintLayout {
-            add(bkg, lParams(dp(48), dp(48)) {
-                topOfParent(dp(4))
+            add(bkg, lParams(dp(CIRCLE_DP), dp(CIRCLE_DP)) {
+                topOfParent(dp(TOP_DP))
                 centerHorizontally()
                 above(label)
             })
@@ -91,14 +108,15 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
                 centerOn(bkg)
             })
             add(label, lParams(wrapContent, wrapContent) {
-                below(bkg, dp(6))
-                centerHorizontally()
+                below(bkg, dp(GAP_DP))
+                centerHorizontally(dp(LABEL_SIDE_DP))
+                constrainedWidth = true
             })
         }
 
         init {
             add(content, lParams(matchParent, matchParent))
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(96))
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height(ctx))
         }
     }
 
@@ -143,7 +161,24 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
         return s.substring(iterator.first(), iterator.next())
     }
 
-    private companion object {
-        const val ICON_DP = 24
+    companion object {
+        private const val ICON_DP = 24
+        private const val CIRCLE_DP = 48
+        private const val TOP_DP = 4
+        private const val GAP_DP = 6
+        private const val LOW_CIRCLE_DP = 40
+        private const val LOW_GAP_DP = 2
+        private const val LABEL_SP = 12f
+        private const val LABEL_SIDE_DP = 2
+
+        fun height(ctx: Context) = ctx.dp(96)
+
+        private fun line(ctx: Context) =
+            ceil(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP * 1.4f, ctx.resources.displayMetrics)).toInt()
+
+        /** One line of its name under the smaller circle, clear of the next row. */
+        fun minHeight(ctx: Context) = ctx.dp(LOW_CIRCLE_DP + 3 * LOW_GAP_DP) + line(ctx)
+
+        private fun roomy(ctx: Context) = ctx.dp(CIRCLE_DP + 2 * TOP_DP + GAP_DP) + line(ctx)
     }
 }

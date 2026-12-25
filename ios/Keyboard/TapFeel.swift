@@ -40,7 +40,7 @@ final class TapFeel: UIGestureRecognizer {
     private static let deletes: Set = ["edit-backspace", "clip-key-back"]
     // questions and lists asked for, dialogs on Android: silent there too
     private static func quiet(_ v: UIView) -> Bool {
-        v is CandidateMenu || v is ToolbarMenuPanel || v is ClearRecentPanel || v is KeyboardPicker || v is MethodPicker
+        v is CandidateMenu || v is ColumnMenuView || v is ToolbarMenuPanel || v is ClearRecentPanel || v is KeyboardPicker || v is MethodPicker
             || v is FieldInfoPanel || v is GateView || v.accessibilityIdentifier == "clip-sheet"
     }
 

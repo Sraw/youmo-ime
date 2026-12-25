@@ -35,7 +35,7 @@ final class CandidateCard: UIStackView {
             let t = NSMutableAttributedString(string: "‹ ", attributes: [.foregroundColor: look.text])
             t.append(NSAttributedString(string: back, attributes: [.foregroundColor: accent]))
             t.append(NSAttributedString(string: "　" + head.backLine, attributes: [.foregroundColor: look.text]))
-            t.addAttribute(.font, value: UIFont.systemFont(ofSize: Self.text), range: NSRange(location: 0, length: t.length))
+            t.addAttribute(.font, value: UIFont.panel(Self.text), range: NSRange(location: 0, length: t.length))
             b.setAttributedTitle(t, for: .normal)
             b.accessibilityLabel = "返回 \(back)"
             addArrangedSubview(b)
@@ -64,7 +64,7 @@ final class CandidateCard: UIStackView {
     private func label(_ text: String, _ color: UIColor, size: CGFloat = CandidateCard.text) -> UILabel {
         let l = UILabel()
         l.text = text
-        l.font = .systemFont(ofSize: size)
+        l.font = size == Self.text ? .panel(size) : .systemFont(ofSize: size)
         l.textColor = color
         return l
     }
@@ -82,7 +82,7 @@ final class CandidateCard: UIStackView {
         b.contentHorizontalAlignment = .center
         b.setTitle(title, for: .normal)
         b.setTitleColor(accent, for: .normal)
-        b.titleLabel?.font = .systemFont(ofSize: Self.text)
+        b.titleLabel?.font = .panel(Self.text)
         return b
     }
 

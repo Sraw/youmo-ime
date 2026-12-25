@@ -23,13 +23,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.PackDownloads
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.databinding.GuideHeadingBinding
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
+import org.fcitx.fcitx5.android.utils.openUrl
 import org.fcitx.fcitx5.android.utils.styledColor
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
@@ -72,6 +75,13 @@ class PackPageFragment : Fragment() {
                 PackImports.busy()?.let(ctx::toast) ?: picker.launch(arrayOf("*/*"))
             }
         }
+        val downloads = if (BuildConfig.PLAY) emptyList() else PackDownloads.entries.map { from ->
+            MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                setText(from.label)
+                minHeight = ctx.dp(48)
+                setOnClickListener { ctx.openUrl(from.url) }
+            }
+        }
         progress = ctx.guideText()
         results = ctx.guideText()
         note = ctx.guideText(R.string.guide_pack_skip_note, 14f)
@@ -79,7 +89,7 @@ class PackPageFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(ctx.dp(24), ctx.dp(24), ctx.dp(24), ctx.dp(24))
-            listOf(title, body, status, pick, progress, results, note).forEach { addView(it) }
+            (listOf(title, body, status) + downloads + listOf(pick, progress, results, note)).forEach { addView(it) }
         }
         return ScrollView(ctx).apply { addView(column) }
     }

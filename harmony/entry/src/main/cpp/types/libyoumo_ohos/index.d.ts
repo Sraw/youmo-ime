@@ -680,6 +680,10 @@ export interface InkTurn {
 
 /** The toolbar's 手写 works with the input method and the field. */
 export function handwritingOffered(method: string, password: boolean): boolean;
+/** What is typed goes to quick input, Unicode or a lookup; the input method's label alone is none. */
+export function tempMode(aux: string, codeEmpty: boolean, quickInput: boolean): boolean;
+/** ... and the keys shown now are written on: tempMode quick input or Unicode, letters shown. */
+export function handwritingWritable(method: string, password: boolean, tempMode: boolean, letters: boolean, touchExploring: boolean): boolean;
 
 /** Handwriting on the keys. After up, press, took, deliver and each notice, take turn's steps until it gives null, but
  *  never from within a step (a flag round the loop, cleared in a finally). Each step in a try of its own, what it throws
@@ -2413,6 +2417,9 @@ export class ClipPieces {
 
 /** A finger moved dx, dy from where it went down over the pieces: null under slop, true sideways (a sweep), false a scroll. */
 export function sweepStarts(dx: number, dy: number, slop: number): boolean | null;
+/** Which way a sweep at y scrolls pieces height high: -1 up, 1 down, 0 not; minY, maxY: the farthest it was, band an edge's
+ *  height. */
+export function sweepScrolls(y: number, minY: number, maxY: number, height: number, band: number, slop: number): number;
 
 /** text with its link cleaned by rules (clearurls_rules.json), for 最近; as it is where it is no link. */
 export function clearUrls(text: string, rules: string): string;

@@ -178,7 +178,7 @@ export default function keyboardActsTest() {
       on.clock.advance(1);
       seen.push(said());
       on.close();
-      const hint = '注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。';
+      const hint = '注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。';
       expect(seen.join('|')).assertEqual(`||${hint}||${hint}`);
     }));
     // @Uat("KB-518")

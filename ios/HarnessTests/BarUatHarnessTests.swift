@@ -56,7 +56,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertTrue(app.buttons["key-n"].exists)
     }
 
-    /// ⋯ → 键盘 lists the input method's own keyboards, the one in use ticked, a pick drawn at once and kept for it alone.
+    /// ⋯ → 切键盘 lists the input method's own keyboards, the one in use ticked, a pick drawn at once and kept for it alone.
     // @Uat("TB-47")
     func testEachInputMethodsKeyboards() throws {
         try launch(methods: "engine-pinyin,keyboard-us,engine-shuangpin,engine-wubi", options: "ShuangpinProfile=MS")
@@ -158,7 +158,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertFalse(app.staticTexts["notice"].exists)
     }
 
-    private static let zhuyin = "注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。"
+    private static let zhuyin = "注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。"
 
     // where what an engine could not read of its record waits to be told
     private static let aside = "kept_aside_unsaid", lost = "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复"
@@ -358,7 +358,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         more()
         app.buttons["more-trad_simp"].tap()
         app.buttons["more-punctuation"].tap()
-        XCTAssertEqual([app.buttons["more-trad_simp"].label, app.buttons["more-punctuation"].label], ["繁体", "英文标点"])
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已开", "已关"])
         app.buttons["more-close"].tap()
         try h.killed()
         h.show()
@@ -368,7 +368,54 @@ final class BarUatHarnessTests: UatHarnessCase {
         app.buttons["key-comma"].tap()
         wait("國家,")
         more()
-        XCTAssertEqual([app.buttons["more-trad_simp"].label, app.buttons["more-punctuation"].label], ["繁体", "英文标点"])
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已开", "已关"])
+    }
+
+    // @Uat("TB-452")
+    func testOneHandedIsSaidOnAndOff() throws {
+        try launch()
+        more()
+        XCTAssertEqual(app.buttons["more-one_handed"].value as? String, "已关")
+        app.buttons["more-one_handed"].tap()
+        h.settle()
+        more()
+        XCTAssertEqual(app.buttons["more-one_handed"].value as? String, "已开")
+        app.buttons["more-one_handed"].tap()
+        h.settle()
+        h.settings.set("undo,|,one_handed,hide", forKey: "toolbar_buttons")
+        h.otherField()
+        XCTAssertEqual(app.buttons["bar-one_handed"].value as? String, "已关")
+        app.buttons["bar-one_handed"].tap()
+        h.settle()
+        XCTAssertEqual(app.buttons["bar-one_handed"].value as? String, "已开")
+    }
+
+    /// 繁体 and the others on: lit in ⋯, on the bar in the colours they have off.
+    // @Uat("TB-452")
+    func testTheBarDoesNotLightTheEnginesToggles() throws {
+        try launch()
+        h.settings.set("trad_simp,full_width,punctuation,|,hide", forKey: "toolbar_buttons")
+        h.otherField()
+        app.buttons["bar-menu"].tap()
+        h.settle()
+        func looks(_ key: String) throws -> (value: String?, tint: UIColor?, ground: ToolButton.Ground) {
+            let b = try XCTUnwrap(h.find("bar-\(key)") as? ToolButton, key)
+            return (b.accessibilityValue, b.tintColor, b.ground)
+        }
+        for key in ["trad_simp", "full_width", "punctuation"] {
+            if try looks(key).value == "已开" {
+                app.buttons["bar-\(key)"].tap()
+                h.settle()
+            }
+            let off = try looks(key)
+            XCTAssertEqual(off.value, "已关", key)
+            app.buttons["bar-\(key)"].tap()
+            h.settle()
+            let on = try looks(key)
+            XCTAssertEqual(on.value, "已开", key)
+            XCTAssertEqual(on.tint, off.tint, key)
+            XCTAssertEqual(on.ground, off.ground, key)
+        }
     }
 
     /// Killed and shown again: the settings and what was learned are there, and it types.

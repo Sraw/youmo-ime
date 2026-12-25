@@ -68,8 +68,8 @@ const CURSOR_WAYS: Map<string, number> = new Map([
   ['cursor_left', inputMethodEngine.CURSOR_LEFT], ['cursor_right', inputMethodEngine.CURSOR_RIGHT],
   ['cursor_up', inputMethodEngine.CURSOR_UP], ['cursor_down', inputMethodEngine.CURSOR_DOWN]
 ]);
-// what a function key's long press runs here (123's and 符's)
-const HELD_RUNS: string[] = ['unicode', 'quickphrase'];
+// what a function key's long press runs here (123's, 符's and ⇧'s)
+const HELD_RUNS: string[] = ['unicode', 'quickphrase', 'caps:lock'];
 // pinyin's and 双拼's nine keys; the 14 and 18 keys; where 笔画筛选 draws (Android: not English's nine keys nor zhuyin's)
 const NINES: string[] = ['Nine', 'ShuangpinNine'];
 const GROUPED: string[] = ['Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18'];
@@ -185,6 +185,7 @@ export class KeyboardActs {
     this.view = view;
     // 🌐 pinned on the bar, held: the list of input methods, as the command's
     TOOLBAR.command = (name: string) => this.command(name);
+    CLIPBOARD.keys = this;
   }
 
   /** The fingers on the keys, at the screen's [density] (vp2px(1)). */
@@ -446,6 +447,7 @@ export class KeyboardActs {
 
   // the canvas in px, as Android's: the scene's sizes and the theme's dp are the engine's to work out from density
   rebuild(): void {
+    Typing.boardShown(writtenOn(this.shownBoard()));
     const theme = this.theme;
     const own = this.userLayout();
     const layout = own === undefined ? this.layouts.get(this.shownBoard()) : this.userLayouts.get(own);
@@ -1007,12 +1009,22 @@ export class KeyboardActs {
   }
 
   fieldNow(): string {
-    return `${this.shown.fieldStarts}:${this.shown.fieldStops}`;
+    // a panel's search takes the keys as a field of its own
+    return `${this.shown.fieldStarts}:${this.shown.fieldStops}:${EMOJI_PANEL.board === 'EmojiSearch'}:${CLIPBOARD.takesKeys()}`;
   }
 
+  // a swipe that selects began in the App's field, not over a panel's search
+  private swipesField: boolean = false;
+
   selectAct(act: TouchAct): void {
+    if (act.kind === 'delete-begin' || act.kind === 'select-begin') {
+      this.swipesField = EMOJI_PANEL.board !== 'EmojiSearch' && !CLIPBOARD.takesKeys();
+    }
+    if (!this.swipesField && (act.kind.startsWith('delete-') || act.kind.startsWith('select'))) {
+      return;
+    }
     if (act.kind === 'repeat') {
-      if (!EMOJI_PANEL.key('sym:BackSpace', true)) {
+      if (!EMOJI_PANEL.key('sym:BackSpace', true) && !CLIPBOARD.key('sym:BackSpace', true)) {
         this.inTurn('backspace', () => Typing.key('backspace'));
       }
     } else if (act.kind === 'delete-begin') {
@@ -1093,6 +1105,10 @@ export class KeyboardActs {
       return;
     }
     const held = functionLongPress(key.id);
+    if (held === 'caps:lock') {
+      this.act(key, held);
+      return;
+    }
     if (held === 'unicode') {
       Typing.unicode();
       return;
@@ -1405,7 +1421,7 @@ export class KeyboardActs {
       this.openPanel(panel);
       return;
     }
-    if (EMOJI_PANEL.key(send, false)) {
+    if (EMOJI_PANEL.key(send, false) || CLIPBOARD.key(send, false)) {
       return;
     }
     if (send === 'panel-lock') {

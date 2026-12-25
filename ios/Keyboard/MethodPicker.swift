@@ -14,11 +14,11 @@ final class MethodPicker: UIView {
         accessibilityViewIsModal = true
         let title = UILabel()
         title.text = methods.count > 1 ? "选择输入法" : "没有输入法可供切换"
-        title.font = .boldSystemFont(ofSize: 16)
+        title.font = .panel(16, .bold)
         title.textColor = color("keyText", .label)
         func style(_ b: UIButton, _ text: String, _ id: String, accent: Bool = false) {
             b.setTitle(text, for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 18)
+            b.titleLabel?.font = .panel(18)
             b.setTitleColor(accent ? color("accentKey", .tintColor) : color("keyText", .label), for: .normal)
             b.accessibilityIdentifier = id
             b.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
@@ -36,7 +36,7 @@ final class MethodPicker: UIView {
         } else {
             let hint = UILabel()
             hint.text = "在幽默输入法 App 的「输入法」里添加。"
-            hint.font = .systemFont(ofSize: 15)
+            hint.font = .panel(15)
             hint.textColor = color("keyText", .label)
             list.addArrangedSubview(hint)
         }

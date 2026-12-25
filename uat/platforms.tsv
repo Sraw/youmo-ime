@@ -32,7 +32,6 @@ ios	LS-01 LS-03 LS-04 LS-05 LS-09 LS-10 LS-13 LS-14 LS-15 LS-16 LS-17 LS-18 LS-1
 ios	MN-34 MN-37 MN-38 MN-39 MN-40	宠物不站到键盘上面，只在候选栏一头
 ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-33 LC-34 PY-122 PY-123 PY-132 SP-61 ST-48 ST-49 ST-50 ST-117 ST-118	键盘画不到自己上面，编码行没有「浮在上方」和「输入框里」
 ios	KB-69 KB-85 KB-116 KB-118 KB-395 TB-451	输入法不能选文字
-ios	KB-117	还没做（P26）：长按滑动列里的一项出菜单
 ios	KB-370 KB-470	没有「回车键直接发送」
 ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
 ios	TB-401	写的是安卓的时钟和编辑页；iPhone 的编辑页没有 复制
@@ -44,6 +43,7 @@ ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
 harmony,ios	KB-378	键的滑动在 Rust 里一次接好，没有安卓「用到才做键」这一步（用例里自己写的）
 ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
 android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
+android	ST-680	「输入法」页那一行不写键盘，在齿轮里看
 android,ios	SET-42 SET-43 SET-48 ST-590 ST-591 KB-519	鸿蒙自己的用例
 android,harmony	ST-574	iPhone 自己的用例；安卓、鸿蒙的开关见 ST-570
 harmony,ios	TB-443	安卓自己的用例；鸿蒙见 TB-444，iPhone 见 TB-445
@@ -60,7 +60,7 @@ ios	ST-653	键盘打不开 App 的页面，对话框不会被换掉
 ios	PR-144	导入资源包和恢复备份各做各的，都不重启 App，不用等
 android	PR-147	iPhone、鸿蒙自己的用例，安卓一直这样
 android,harmony	AX-43	iPhone 自己的用例
-android,harmony	TB-480 TB-481 TB-483	iPhone 自己的用例；安卓、鸿蒙的候选栏和提示见 PY-175 一类用例
+android,harmony	TB-480 TB-481 TB-483 TB-485	iPhone 自己的用例；安卓、鸿蒙的候选栏和提示见 PY-175 一类用例
 android	TB-482	鸿蒙、iPhone 自己的用例：安卓的引擎列候选时就问字体
 android,ios	TB-484	鸿蒙自己的用例；安卓、iPhone 的「编辑菜单」见各自的键盘用例
 android,ios	AX-44	鸿蒙自己的用例；安卓见 MN-42，iPhone 见 MN-74

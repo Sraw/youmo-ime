@@ -103,7 +103,7 @@ class PageNotOpenedUatTest {
     @Test
     @Uat("LC-52")
     fun theKeysPageRefusedIsSaidAndAgainTheNextTime() {
-        refused(R.string.virtual_keyboard)
+        refused(R.string.toolbar_key_settings)
         h.after(7000)
         assertNull("gone by itself", h.notice())
         AppUtil.launchMainToKeyboard(h.service)

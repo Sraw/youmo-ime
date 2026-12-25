@@ -16,13 +16,13 @@ final class FieldInfoPanel: UIView {
             (l.text, l.font, l.textColor, l.numberOfLines) = (text, font, ink, 0)
             return l
         }
-        let title = label("编辑器信息检查器", .boldSystemFont(ofSize: 16), look.text)
+        let title = label("编辑器信息检查器", .panel(16, .bold), look.text)
         title.accessibilityTraits = .header
         let rows = FieldTraits.lines(t).map { l -> UIView in
-            let value = label(l.value, .systemFont(ofSize: 13), look.text)
+            let value = label(l.value, .panel(13), look.text)
             value.accessibilityIdentifier = "field-\(l.name)"
             value.accessibilityLabel = "\(l.name)：\(l.value)"
-            let name = label(l.name, .systemFont(ofSize: 13), look.quiet)
+            let name = label(l.name, .panel(13), look.quiet)
             name.isAccessibilityElement = false
             let row = UIStackView(arrangedSubviews: [name, value])
             row.distribution = .fillEqually

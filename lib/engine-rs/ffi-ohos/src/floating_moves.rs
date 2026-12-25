@@ -250,15 +250,20 @@ mod tests {
     #[test]
     fn the_system_s_row_goes_by_what_is_under_it() {
         let row = |styles: &str| {
-            let pixel = youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &format!("{styles}</theme>"));
+            let pixel =
+                youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &format!("{styles}</theme>"));
             let theme = ThemeText::new(pixel, false, Default::default(), None);
             let look = system_row_look(&theme, vec![], 0xffee_eff3).expect("the theme reads");
             (look.ground, look.under_keys, look.dark_buttons)
         };
         let fill = |c: &str| format!("<style select=\"keyboard\" fill=\"{c}\"/>");
-        assert_eq!(row(&fill("transparent")), (0xffee_eff3, 0xffee_eff3, true), "nothing laid: the keyboard's own ground");
+        assert_eq!(
+            row(&fill("transparent")),
+            (0xffee_eff3, 0xffee_eff3, true),
+            "nothing laid: the keyboard's own ground"
+        );
         assert_eq!(row(&fill("#202124")), (0xff20_2124, 0xff20_2124, false), "what the keys end on");
-        assert_eq!(row(&fill("#808080")).2, true, "a mid grey's black buttons stand out more");
+        assert!(row(&fill("#808080")).2, "a mid grey's black buttons stand out more");
         let own = format!("{}<style select=\"navbar\" color=\"#112233\"/>", fill("#eeeeee"));
         assert_eq!(row(&own), (0xff11_2233, 0xffee_eeee, false), "the theme's own first, over the row alone");
         let clear = |c: &str| format!("{}<style select=\"navbar\" color=\"{c}\"/>", fill("#eeeeee"));

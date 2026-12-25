@@ -565,6 +565,16 @@ pub struct ColumnItem {
     pub reads_field: bool,
 }
 
+/// The list of `scroll_lists` a column of [list] shows in [field]: an address's or an email's own there.
+#[uniffi::export]
+pub fn column_list(list: Option<String>, field: String) -> String {
+    calm(String::new, || {
+        let own = [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str());
+        let list = if own { Some(field) } else { list }.unwrap_or_else(|| scroll_defaults::NINE.into());
+        if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER.into() } else { list }
+    })
+}
+
 /// A scroll column's items as the user's `scroll_lists` ([lists]) has them, else the built-in ones; an address's or an
 /// email's field's own. [marks]: the punctuation keys as the input method types them, but where an item is kept as it is.
 #[uniffi::export]
@@ -575,9 +585,7 @@ pub fn scroll_items(
     english: bool,
     marks: HashMap<String, String>,
 ) -> Vec<ColumnItem> {
-    let of = if [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str()) { Some(field) } else { list };
-    let list = of.unwrap_or_else(|| scroll_defaults::NINE.into());
-    let list = if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER } else { &list };
+    let list = &column_list(list, field);
     let (ime, marks) = (english.then_some("english"), marks.into_iter().collect());
     let shown = |i: ScrollItem| {
         let label = scroll_lists::label(list, &i, ime, &marks).unwrap_or_default();

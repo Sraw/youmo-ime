@@ -51,7 +51,7 @@ final class KeyboardHarness {
         // an animation's completion waits for the real clock, which the tests do not move
         UIView.setAnimationsEnabled(false)
         // the keyboard's keys in the process's own defaults, not in the settings' suite
-        for key in ["expanded_filter_kind", "kept_aside_unsaid"] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in ["expanded_filter_kind", "kept_aside_unsaid", "zhuyin_traditional_told"] { UserDefaults.standard.removeObject(forKey: key) }
         resetProcess()
     }
 
@@ -411,8 +411,12 @@ final class KeyboardHarness {
             return
         }
         if let control = o as? UIControl {
+            // a scroll column's recognizer has the touch before its button, as UIKit gives it
+            let column = control.superview as? SlotList, finger = ObjectIdentifier(control)
+            column?.fingers?.began(finger, at: control.center)
             control.sendActions(for: .touchDown)
             advance(held ?? 0.06)
+            column?.fingers?.ended(finger)
             // one of the two: a UIAction answers both, and the menu's button opened and shut again
             control.sendActions(for: control.allControlEvents.contains(.primaryActionTriggered) ? .primaryActionTriggered : .touchUpInside)
             settle()

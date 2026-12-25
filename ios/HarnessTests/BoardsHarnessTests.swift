@@ -110,22 +110,22 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertEqual(seen, ["Full Text", "Keys18 Pinyin18", "Keys14 Pinyin14", "NineKeys Nine", "ZhuyinNine ZhuyinNine", "ZhuyinFull ZhuyinFull"])
     }
 
-    /// 简繁, 全角 and 中英文标点 on ⋯, each named as it is; 繁体 types 中國, and is kept off again.
+    /// 简繁, 全角 and 中英文标点 on ⋯, each named by what it turns on and said on or off; 繁体 types 中國, and is kept off again.
     // @From("testToggles")
     // @Uat("TB-15", "TB-16", "TB-129")
     func testToggles() throws {
         try launch()
         more()
         // a run before that failed may have left it on
-        if app.buttons["more-trad_simp"].label == "繁体" {
+        if app.buttons["more-trad_simp"].value as? String == "已开" {
             app.buttons["more-trad_simp"].tap()
-            until(app.buttons["more-trad_simp"], "label == '简体'")
+            until(app.buttons["more-trad_simp"], "value == '已关'")
         }
-        XCTAssertEqual(app.buttons["more-full_width"].label, "半角")
-        XCTAssertEqual(app.buttons["more-punctuation"].label, "中文标点")
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-full_width"], app.buttons["more-punctuation"]].map(\.label), ["繁体", "全角", "中文标点"])
+        XCTAssertEqual([app.buttons["more-trad_simp"], app.buttons["more-full_width"], app.buttons["more-punctuation"]].map { $0.value as? String }, ["已关", "已关", "已开"])
         step("b5-toggles")
         app.buttons["more-trad_simp"].tap()
-        until(app.buttons["more-trad_simp"], "label == '繁体'")
+        until(app.buttons["more-trad_simp"], "value == '已开'")
         app.buttons["more-close"].tap()
         type("zhongguo")
         // the first, not only among them: 简体 lists 中國 too
@@ -134,17 +134,17 @@ final class BoardsHarnessTests: HarnessCase {
         until(field, "value == '中國'")
         more()
         app.buttons["more-trad_simp"].tap()
-        until(app.buttons["more-trad_simp"], "label == '简体'")
+        until(app.buttons["more-trad_simp"], "value == '已关'")
         // the comma key's face follows the toggle, each way, and types what it shows
         app.buttons["more-punctuation"].tap()
-        until(app.buttons["more-punctuation"], "label == '英文标点'")
+        until(app.buttons["more-punctuation"], "value == '已关'")
         app.buttons["more-close"].tap()
         until(app.buttons["key-comma"], "label == ','")
         app.buttons["key-comma"].tap()
         until(field, "value ENDSWITH ','")
         more()
         app.buttons["more-punctuation"].tap()
-        until(app.buttons["more-punctuation"], "label == '中文标点'")
+        until(app.buttons["more-punctuation"], "value == '已开'")
         app.buttons["more-close"].tap()
         until(app.buttons["key-comma"], "label == '，'")
         app.buttons["key-comma"].tap()
@@ -157,7 +157,7 @@ final class BoardsHarnessTests: HarnessCase {
         try launch()
         more()
         app.buttons["more-full_width"].tap()
-        until(app.buttons["more-full_width"], "label == '全角'")
+        until(app.buttons["more-full_width"], "value == '已开'")
         app.buttons["more-close"].tap()
         app.buttons["key-symbols"].tap()
         XCTAssertTrue(app.buttons["category-url"].waitForExistence(timeout: 5))
@@ -221,7 +221,7 @@ final class BoardsHarnessTests: HarnessCase {
             + "\\nfull/g.up\thandwriting\\nfull/h.up\tfull_width")
         swipe("h")
         more()
-        until(app.buttons["more-full_width"], "label == '全角'")
+        until(app.buttons["more-full_width"], "value == '已开'")
         app.buttons["more-close"].tap()
         swipe("h")
         type("hao")
