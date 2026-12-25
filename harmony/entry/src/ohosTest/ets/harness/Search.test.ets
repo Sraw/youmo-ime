@@ -143,6 +143,7 @@ export default function searchHarnessTest() {
       expect(all.length > 150).assertTrue();
       const seen: Set<string> = new Set();
       const wrong: string[] = [];
+      const cards: Map<string, string> = new Map();
       for (const f of all) {
         if (pageUrl(f).length === 0) {
           wrong.push(`${f.id}: no page`);
@@ -152,6 +153,14 @@ export default function searchHarnessTest() {
         if (f.row.length > 0 && id.length === 0) {
           wrong.push(`${f.id}: no row named`);
           continue;
+        }
+        // one setting on two input methods' cards is two rows
+        if (id.length > 0 && f.im.length > 0) {
+          const other = cards.get(id);
+          if (other !== undefined && other !== f.im) {
+            wrong.push(`${f.im}: ${id} is ${other}'s`);
+          }
+          cards.set(id, f.im);
         }
         // the first page is under the search: thePackIsOnTheFirstPage
         if (pageUrl(f) === FIRST_PAGE || f.row.length === 0 || seen.has(`${f.page}/${id}`)) {
@@ -272,6 +281,10 @@ export default function searchHarnessTest() {
       await router.pushUrl({ url: 'pages/About' });
       await pause(150);
       expect(app.ui.getFrameNodeById('search-lit') === null).assertTrue();
+      // the search left before its field has the focus: thrown there, it would end the app
+      await router.pushUrl({ url: 'pages/SettingsSearch' });
+      router.back();
+      await pause(800);
     }));
 
     it('theRowOfThePageOnTopIsLit', 0, async () => harnessCase('SearchHarness/theRowOfThePageOnTopIsLit', async () => {

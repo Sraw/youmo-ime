@@ -24,6 +24,7 @@ struct SettingsSearchPage {
   // to say 未添加 of the others
   private added: string[] = [];
   private shown: boolean = false;
+  private typing: number = -1;
   private readonly list: Scroller = new Scroller();
 
   private read(): Settings {
@@ -61,10 +62,18 @@ struct SettingsSearchPage {
       this.failed = true;
     }
     // the keyboard this first time only: back from a result, the list is wanted
-    setTimeout(() => this.getUIContext().getFocusController().requestFocus(FIELD), 300);
+    this.typing = setTimeout(() => {
+      try {
+        this.getUIContext().getFocusController().requestFocus(FIELD);
+      } catch (e) {
+        hilog.warn(DOMAIN, TAG, 'settings search: %{public}s', (e as Error).message);
+      }
+    }, 300);
   }
 
   onPageHide(): void {
+    // left before the field was there to focus, it would throw
+    clearTimeout(this.typing);
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
   }
 
