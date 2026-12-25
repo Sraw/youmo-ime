@@ -1398,7 +1398,7 @@ struct KeySwipesPage {
     Column({ space: 4 }) {
       if (!this.wayOn(way)) {
         this.small(this.s.drawing === DRAWS_GLIDE && (way === 'left' || way === 'right') ? '在键上划选了滑行输入时不能左右滑' :
-          '这个方向现在关着，在键盘设置里打开。')
+          '这个方向现在关着，先到 按键 → 滑动方向 里打开。')
       }
       this.radio(w, 'first', () => this.firstNow() === undefined ? '长按首选' : `长按首选 ${this.firstNow()}`, `swipes-${way}`)
       Row() {
