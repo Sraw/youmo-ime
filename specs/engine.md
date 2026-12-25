@@ -364,7 +364,25 @@ its learning still its own), and handwriting and the tables keep the text before
    syllable there: its characters, and on keys of several letters its other readings. What is chosen is a `Fixed`
    (its span of the input, the reading, the character), and the graph is read narrowed by them (`Hold`: no edge across
    the syllable, its own cut to the reading and its fuzzy partners; a word over a chosen character must have it there).
-   With none fixed the graph is the one of before, so nothing typed without a tap reads otherwise. Backspace takes a
+   With none fixed the graph is the one of before, so nothing typed without a tap reads otherwise.
+   On keys of several letters (`Segmenter::bar`) a syllable typed whole lists the characters of every reading its keys have
+   over the same span, as those keys typed alone do (`Mark::mixes`, `read_any`: its own reading may come of a key
+   corrected, the others only of the keys as typed); one typed by its start, and 26 keys, list its own. The order is one rule for
+   all of them: the character shown, then by what stands on both sides. The decoder's first 64 are weighed anew
+   (`Sides::order`: the n-gram over the text with three characters each side, on top of what the keys cost the word,
+   where the finger fell and a fuzzy sound among it) and the small model picks among the first five with the same
+   three after (`read_after`: with more it takes longer and picks no better); the rest follow as the decoder has them.
+   What habits put first and pins are placed after that where the syllable is the input's first, as nothing is filed
+   after a syllable not committed (`ranked_after`). With no small model (低档) the decoder's order stands: it looks before only, and is the
+   better of the two there. No places are kept for the shown reading, since the wrong character is of another reading
+   as often as not: its own characters alone are the first reading at the left, which tapped keeps the syllable
+   listed and changes nothing (`Mark::own`; under a fuzzy sound the first is the reading typed, `own_reading`).
+   Another reading taken there is what its keys read from then on. A character chosen keeps the reading shown if that
+   has it, else brings the first of its own (`read_of`), which is what is learned.
+   Measured by `youmo-eval mark-readings` (where the character meant is listed, each keyboard; run it before and
+   after a change to the order). Shells draw what they are given and know nothing of this. Tests: core
+   `pinyin_typing::mixed`, `pinyin_typing::marked`.
+   Backspace takes a
    change back whole while nothing was typed since (`fix_log`); a key or a Backspace within a fixed syllable lets it go.
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
    What it commits is recorded as corrected against what stood first before the first correction of the input, by
@@ -658,7 +676,8 @@ short pieces a line, not every piece of it.
 - **Coarse words** (`CoarseWords`, list `coarse.txt` beside it): never predicted, `PENALTY` lower in
   the decoder, a candidate with one goes past the first page, English never corrects to one. Once
   the user typed one (committed it once) it is theirs and none of this applies: it is ranked and
-  predicted as any word. What goes on the list, and what stays off (words typed on purpose, plain
+  predicted as any word. One with a character chosen for its syllable was asked for too, and is not held back
+  (`CoarseCandidates::held`): every sentence has it then, and the code line reads by the first not held. What goes on the list, and what stays off (words typed on purpose, plain
   anatomy, words common in another sense), is the file's header; single characters are on it too (a vulgar
   character the web made common, such as 肏 or 艹 for `cao`). An `a b + c d` line spells out every pair (操 草 艹 日 with
   逼 美女 妹妹 …): the engine puts such spellings together from single words, so a run of a candidate's words that

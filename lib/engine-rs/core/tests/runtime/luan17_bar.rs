@@ -169,7 +169,10 @@ fn an_aux_code_filters_the_syllable_listed_and_the_pick_is_its_own() {
         let typed = e.keys(SHUANGPIN, "hhhh");
         assert_eq!(text(&typed.preedit), "hua hua");
         let tapped = e.press(SHUANGPIN, event::TAP, 1);
-        assert_eq!((listed(&tapped), tapped.syllable_listed), (vec!["花".to_string(), "话".into()], 0));
+        assert_eq!(
+            (listed(&tapped), tapped.syllable_listed),
+            (vec!["花".to_string(), "话".into(), "怕".into(), "爬".into()], 0)
+        );
         assert!(tapped.aux_code_offered);
         // the key 话's code starts on
         let found = ('a'..='z').any(|c| {

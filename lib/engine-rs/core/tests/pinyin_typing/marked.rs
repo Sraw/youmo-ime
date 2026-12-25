@@ -82,12 +82,13 @@ fn a_tap_lists_the_syllable_it_falls_in_and_puts_the_cursor_there() {
     let typed = s.keys("6442662");
     assert_eq!((code(&typed), first(&typed), typed.syllable_listed), ("ni hao ma".into(), "你好吗".into(), -1));
     let tapped = s.mark(4);
-    assert_eq!(listed(&tapped), ("hao".into(), strings(&["好", "号"]), strings(&["hao", "gao", "gan", "han"])));
+    let each = strings(&["好", "高", "号", "感", "干"]);
+    assert_eq!(listed(&tapped), ("hao".into(), each, strings(&["hao", "gao", "gan", "han"])));
     assert_eq!((code(&tapped), tapped.cursor), (code(&typed), 4));
     // each of the others too, the last at its end
-    assert_eq!(listed(&s.mark(0)).1, ["你", "泥"]);
+    assert_eq!(listed(&s.mark(0)).1, ["你", "米", "泥"]);
     let last = s.mark(9);
-    assert_eq!((listed(&last), last.cursor), (("ma".into(), strings(&["吗", "妈"]), strings(&["ma", "na"])), 9));
+    assert_eq!((listed(&last), last.cursor), (("ma".into(), strings(&["吗", "妈", "那"]), strings(&["ma", "na"])), 9));
 }
 
 // @Uat("PY-420")
@@ -249,7 +250,8 @@ fn every_grouped_keyboard_changes_one_syllable() {
         let row = s.keys(&typed);
         assert_eq!(code(&row), "ni hao ma", "{name}");
         let tapped = s.mark(4);
-        assert_eq!(listed(&tapped).1, ["好", "号"], "{name}");
+        assert_eq!(listed(&tapped).1[0], "好", "{name}");
+        assert!(shown(&tapped).contains(&"号".into()), "{name}: {:?}", shown(&tapped));
         let other = bar(&tapped).into_iter().nth(1).unwrap_or_else(|| panic!("{name}: one reading"));
         let taken = s.bar(&tapped, &other);
         assert_eq!(code(&taken), format!("ni {other}'ma"), "{name}");
@@ -446,6 +448,16 @@ fn a_change_is_one_syllables_and_one_backspace_takes_it_back_on_every_keyboard()
                     s.act(Action::Pick(next(tapped.candidates.len()) as i32))
                 };
                 assert!(after.commit.is_empty(), "{name} {seed}");
+                // its own reading, listed alone
+                if after.syllable_listed >= 0 {
+                    assert_eq!(
+                        (code(&after), after.syllable_listed),
+                        (code(&tapped), tapped.syllable_listed),
+                        "{name}"
+                    );
+                    s.end();
+                    continue;
+                }
                 // what it was already
                 if at(&after) == at(&before) {
                     continue;
@@ -743,6 +755,7 @@ fn what_is_chosen_or_taken_already_costs_no_backspace_again() {
         let tapped = s.mark(4);
         assert_eq!(code(&s.bar(&tapped, "gao")), "ni gao'ma");
     }
+    s.end();
     assert_eq!(code(&s.backspace()), "ni hao ma");
     for _ in 0..2 {
         s.mark(4);

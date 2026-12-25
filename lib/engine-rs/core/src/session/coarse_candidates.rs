@@ -4,6 +4,7 @@
 use super::{Cand, holds};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CoarseWords, UserWords};
+use crate::pinyin::SyllableGraph;
 use crate::text::{Text, u16s};
 use crate::user::UserModel;
 use std::collections::HashMap;
@@ -17,8 +18,15 @@ pub struct CoarseCandidates<'a, 'd> {
 }
 
 impl CoarseCandidates<'_, '_> {
-    /// `held`: those a first page of [page_size] would show with an untyped coarse word, except [kept].
-    pub fn held(&self, listed: &[Cand], page_size: usize, kept: &dyn Fn(&Cand) -> bool) -> Vec<Cand> {
+    /// `held`: those a first page of [page_size] would show with an untyped coarse word, except [kept]. A character
+    /// chosen in [graph] was asked for, and so was a word with it.
+    pub fn held(
+        &self,
+        graph: Option<&SyllableGraph>,
+        listed: &[Cand],
+        page_size: usize,
+        kept: &dyn Fn(&Cand) -> bool,
+    ) -> Vec<Cand> {
         let mut typed_once = HashMap::new();
         let mut held = Vec::new();
         let mut shown = 0;
@@ -26,7 +34,7 @@ impl CoarseCandidates<'_, '_> {
             if shown == page_size {
                 break;
             }
-            if !kept(c) && self.is_coarse(c, &mut typed_once) {
+            if !kept(c) && self.is_coarse(graph, c, &mut typed_once) {
                 held.push(c.clone());
             } else {
                 shown += 1;
@@ -49,18 +57,21 @@ impl CoarseCandidates<'_, '_> {
     }
 
     // one word coarse, or consecutive words spelling one the user never typed (射 then 精)
-    fn is_coarse(&self, c: &Cand, typed_once: &mut HashMap<Text, bool>) -> bool {
+    fn is_coarse(&self, graph: Option<&SyllableGraph>, c: &Cand, typed_once: &mut HashMap<Text, bool>) -> bool {
         let words = &c.words;
+        let chosen = |i: usize, k: usize| {
+            graph.is_some_and(|g| g.over_chosen(if i == 0 { g.start } else { c.ends[i - 1] }, c.ends[k]))
+        };
         // a phrase the user wrote has no word
         if self.coarse.any_alone() && !words.contains(&NO_WORD) {
             let text = u16s(&c.text);
-            if self.coarse.is_alone(&text) && !self.typed(&text) {
+            if self.coarse.is_alone(&text) && !chosen(0, words.len() - 1) && !self.typed(&text) {
                 return true;
             }
         }
         let user = self.user.map(|u| u as &dyn UserWords);
         for i in 0..words.len() {
-            if self.coarse.unasked(words[i], user, self.data.vocabulary.size()) {
+            if self.coarse.unasked(words[i], user, self.data.vocabulary.size()) && !chosen(i, i) {
                 return true;
             }
             // a run of one word is that word, asked above
@@ -68,7 +79,7 @@ impl CoarseCandidates<'_, '_> {
                 continue;
             }
             let mut run = self.text(words[i]);
-            for &w in &words[i + 1..] {
+            for (k, &w) in words.iter().enumerate().skip(i + 1) {
                 if w == NO_WORD || run.len() >= self.coarse.longest() {
                     break;
                 }
@@ -82,7 +93,7 @@ impl CoarseCandidates<'_, '_> {
                             t
                         }
                     };
-                    if !typed {
+                    if !typed && !chosen(i, k) {
                         return true;
                     }
                 }

@@ -33,6 +33,7 @@ mod habit;
 mod kept;
 mod keys_shown;
 mod marked;
+mod mixed;
 mod reads_along;
 mod touches;
 #[allow(dead_code)]

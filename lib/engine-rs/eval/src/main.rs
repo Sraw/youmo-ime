@@ -14,6 +14,7 @@ mod key_times;
 mod key_work;
 mod learn_ux;
 mod learner;
+mod mark_readings;
 mod metrics;
 mod pinyin;
 mod random;
@@ -294,6 +295,13 @@ const COMMANDS: &[Command] = &[
         operands: (3, 3),
         options: "",
         run: learner::history_log,
+    },
+    Command {
+        name: "mark-readings",
+        usage: "<pinyin.data> <stroke.data> <out.tsv> <set.tsv>... [--keys t9,g14,g18,luan17,zy9,sp9] [--half tune|held-out] [--limit <n>] [--tier low|medium|high] [--models <dir>] [--threads <n>]",
+        operands: (4, usize::MAX),
+        options: "keys half limit tier models threads",
+        run: mark_readings::command,
     },
     Command {
         name: "predict-set",

@@ -6,8 +6,8 @@
 use crate::small::*;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
-use youmo_engine::runtime::im::{CANGJIE, ERBI, STROKE, WUBI_PINYIN, ZIRANMA};
-use youmo_engine::runtime::keyboard::{LOOKUP, event, filter_key, stroke_key};
+use youmo_engine::runtime::im::{CANGJIE, ERBI, PINYIN, STROKE, WUBI_PINYIN, ZIRANMA};
+use youmo_engine::runtime::keyboard::{LOOKUP, event, filter_key, pinyin_nine_key, stroke_key};
 use youmo_engine::runtime::settings::TableSettings;
 use youmo_engine::session::Snapshot;
 use youmo_engine::stroke::{FilterAct, StrokeMode};
@@ -284,5 +284,36 @@ fn what_is_picked_under_a_filter_is_learned_as_ever() {
             assert_eq!(e.pick(WUBI, "员"), "员");
         }
         assert_eq!(e.afresh(WUBI, "mmmm"), ["员", "叫"]);
+    });
+}
+
+// @Uat("PY-437")
+#[test]
+fn a_syllable_tapped_on_the_nine_keys_is_filtered_over_every_reading_of_its_keys() {
+    let (words, tones) =
+        ([("高", "gao"), ("搞", "gao"), ("吗", "ma")], [('高', "gao", 1), ('搞', "gao", 3), ('吗', "ma", 5)]);
+    let data = words.iter().fold(pinyin(), |d, (w, r)| d.word(w, -3.0, r));
+    let mut w = World::of(tones.iter().fold(data, |d, &(c, s, t)| d.tone(c, s, t)));
+    w.put(files::STROKE_DATA, strokes(&[("你", "ps"), ("好", "zp"), ("高", "nh"), ("搞", "hz"), ("吗", "sz")]));
+    w.run(|e| {
+        for c in "6442662".bytes() {
+            e.press(PINYIN, event::CHAR, pinyin_nine_key(u16::from(c)));
+        }
+        let tapped = e.press(PINYIN, event::TAP, 4);
+        assert_eq!((text(&tapped.preedit).as_str(), tapped.syllable_listed), ("ni hao ma", 1));
+        let mut all = e.listed(PINYIN);
+        all.sort();
+        assert_eq!(all, ["好", "搞", "高"]);
+        stroke(e, PINYIN, 'n');
+        assert_eq!(e.listed(PINYIN), ["高"]);
+        e.press(PINYIN, event::BACKSPACE, 0);
+        tone(e, PINYIN, 3);
+        let mut third = e.listed(PINYIN);
+        third.sort();
+        assert_eq!(third, ["好", "搞"]);
+        stroke(e, PINYIN, 'h');
+        let picked = e.press(PINYIN, event::PICK, 0);
+        assert_eq!((text(&picked.preedit).as_str(), picked.syllable_listed), ("ni 搞 ma", -1));
+        assert_eq!(text(&e.press(PINYIN, event::BACKSPACE, 0).preedit), "ni hao ma");
     });
 }

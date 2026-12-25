@@ -252,7 +252,7 @@ impl PinyinRun<'_> {
         by_keys_read(&mut listed);
         // as the app lists them: a coarse word the user never typed waits past the first page
         let page = youmo_engine::runtime::settings::DEFAULT_PAGE_SIZE as usize;
-        let held = self.listed.held(&listed, page, &|_| false);
+        let held = self.listed.held(None, &listed, page, &|_| false);
         let mut shown = self.listed.order(&listed, page, &held);
         shown.truncate(CANDIDATES);
         shown

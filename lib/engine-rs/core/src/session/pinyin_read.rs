@@ -14,7 +14,7 @@ use super::preedit_places::{PlacesBuilder, PreeditPlaces};
 use super::reading::{Reading, reading};
 use super::{ById, Cand, aside_blocks, cand, holds};
 use crate::data::{NO_WORD, PinyinData};
-use crate::lattice::{Candidate, DEFAULT_WORDS, UserWords};
+use crate::lattice::{Candidate, DEFAULT_SENTENCES, DEFAULT_WORDS, UserWords};
 use crate::learn::habit_ranker::Tier;
 use crate::phrase::PartsLookup;
 use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase, with_taken};
@@ -246,11 +246,18 @@ impl<'d> PinyinSession<'d> {
             let graph = decoded.graph.clone();
             let p = &self.p;
             let user = self.user.as_ref().map(|u| &u.model);
-            let words: Vec<Cand> = with_decoder(p, user, &mut self.decoder, |d| d.words(&graph, prev2, prev, asked))
-                .into_iter()
-                .map(Rc::new)
-                .collect();
+            let mut words: Vec<Cand> =
+                with_decoder(p, user, &mut self.decoder, |d| d.words(&graph, prev2, prev, asked))
+                    .into_iter()
+                    .map(Rc::new)
+                    .collect();
             let more = words.len() >= asked;
+            if self.sides().is_some() {
+                // those weighed stay where that put them
+                let weighed: HashSet<i32> = decoded.words.iter().map(|c| c.words[0]).collect();
+                let rest = words.into_iter().filter(|c| !weighed.contains(&c.words[0]));
+                words = decoded.words.iter().cloned().chain(rest).collect();
+            }
             let next = Decoded {
                 graph: decoded.graph.clone(),
                 free: decoded.free.clone(),
@@ -310,10 +317,16 @@ impl<'d> PinyinSession<'d> {
         let user = self.user.as_ref().map(|u| &u.model);
         let recorder = &self.recorder;
         let ho = &self.habit_order;
+        let sides = self.sides();
+        let texts = &self.words;
         let (sentences, with, words, levels) = with_decoder(p, user, &mut self.decoder, |d| {
             let decoding = d.decode(&graph, prev2, prev);
-            let sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
-            let words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
+            let mut sentences: Vec<Cand> = decoding.sentences.into_iter().map(Rc::new).collect();
+            let mut words: Vec<Cand> = decoding.words.into_iter().map(Rc::new).collect();
+            if let Some(s) = &sides {
+                words = s.order(d, texts, words);
+                sentences = words.iter().filter(|c| !s.is_now(c)).take(DEFAULT_SENTENCES).cloned().collect();
+            }
             let cx = Ctx {
                 data: p.data,
                 index: p.index,
@@ -478,7 +491,7 @@ impl<'d> PinyinSession<'d> {
         let coarse = CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user };
         let page = self.p.page_size;
         let read_placed = with_phrases(&read);
-        let read_held = coarse.held(&read_placed, page, &kept);
+        let read_held = coarse.held(Some(&graph), &read_placed, page, &kept);
         // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the
         // input is not their key
         let now = || time.unwrap_or_else(|| self.now());
@@ -524,7 +537,7 @@ impl<'d> PinyinSession<'d> {
         );
         let same = with_aside.aside.is_empty();
         let listed = if same { read_placed } else { with_phrases(&with_aside.candidates) };
-        let held = if same { read_held } else { coarse.held(&listed, page, &kept) };
+        let held = if same { read_held } else { coarse.held(Some(&graph), &listed, page, &kept) };
         let mut aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
         // the common words' replacements first, a pin after them
         let ordered_list = coarse.order(&listed, page, &held);
@@ -927,7 +940,7 @@ impl<'d> PinyinSession<'d> {
         r
     }
 
-    fn walk(&self, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
+    pub(super) fn walk(&self, graph: &SyllableGraph, from: usize, to: usize, word: i32) -> Option<Reading> {
         self.shows.borrow_mut().walked += 1;
         let own = self.model().filter(|_| word >= self.p.data.vocabulary.size() as i32).map(|u| u as &dyn UserWords);
         reading(graph, from, to, word, &self.p.data.dictionary, own, &mut |e, s| self.shown(graph, e, s))
