@@ -328,7 +328,7 @@ layout_tab	布局	Layouts
 learning_auto_backup	自动备份	Back up automatically
 learning_auto_backup_summary	每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了	Every 7 typing days, the newest 2 kept, in the keyboard's own folder: no other app can read them, and uninstalling the keyboard deletes them
 learning_backups	学习备份	Learning backups
-learning_backups_summary	从备份恢复，或另存一份	Restore one, or save a copy where you can see it
+learning_backups_summary	恢复学到的词，或另存一份	Restore one, or save a copy where you can see it
 learning_clear_learned	清空学到的	Clear what was learned
 learning_clear_learned_summary	学到的顺序和次数；你的词、固定、屏蔽都留下	The orders and counts learned as you typed; your words, pins and blocks stay
 learning_kind_handwriting	手写	Handwriting

@@ -60,6 +60,16 @@ object KeyboardArea {
         return RustKeyboardSizes(sizes)
     }
 
+    /** The keyboard preference [key] is one [sizes] reads. */
+    fun sizedBy(key: String): Boolean = AppPrefs.getInstance().keyboard.run {
+        listOf(
+            keyboardHeightFollowTheme, keyboardHeightPercent, keyboardHeightPercentLandscape,
+            keyboardSidePaddingFollowTheme, keyboardSidePadding, keyboardSidePaddingLandscape,
+            keyboardBottomPaddingFollowTheme, keyboardBottomPadding, keyboardBottomPaddingLandscape,
+            keyboardBottomFlush, keyboardBottomOver, keyboardBottomOverLandscape,
+        )
+    }.any { it.key == key }
+
     /**
      * [realHeightPx] is the whole height; never [heightPx], which below API 35 already left out the navigation
      * bar. [shortSideDp] includes the bars: a 601 dp tablet whose bar left 553 is no phone.

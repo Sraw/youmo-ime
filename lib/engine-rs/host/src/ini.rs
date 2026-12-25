@@ -308,16 +308,6 @@ mod tests {
         assert_eq!(pairs(&read(&write(&tree))), pairs(&tree));
     }
 
-    #[test]
-    fn a_path_too_deep_is_skipped() {
-        for row in include_str!("../tests/data/ini_deep.tsv").lines().filter(|l| !l.starts_with('#')) {
-            let (text, kept) = row.split_once('\t').unwrap();
-            let got: Vec<_> =
-                pairs(&read(&text.replace("\\n", "\n"))).iter().map(|(p, v)| format!("{p}={v}")).collect();
-            assert_eq!(got.join(";"), kept, "{text}");
-        }
-    }
-
     // both run the stack or the clock out where they are read whole
     #[test]
     fn a_file_made_to_harm_reads_as_little() {

@@ -196,15 +196,23 @@ function unseen(): SeenFiles {
 export default function settingsTest() {
   describe('Settings', () => {
     it('the_bars_word_hint_and_habits_are_the_keyboards_picks_over_the_apps', 0, () => {
-      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING)]));
-      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true]]);
+      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING), SOUND, HAPTIC]));
+      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true], [SOUND, DISABLED], [HAPTIC, ENABLED]]);
       const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false],
-        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [KEYBOARDS_SEEN, 0]]);
-      const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f, (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [SOUND, ENABLED], [HAPTIC, DISABLED], [KEYBOARDS_SEEN, 0]]);
+      const read = (): Settings => Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f,
+        (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+      const s = read();
       expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
       expect(s.useHabits).assertFalse();
       expect(optionIn(s.options, CANDIDATE_READING)).assertEqual('Zhuyin');
       expect(s.readingLast).assertEqual('Pinyin');
+      expect(s.sound).assertEqual(ENABLED);
+      expect(s.haptic).assertEqual(DISABLED);
+      // the app's page wrote one of them since
+      app.set(KEYBOARDS_GEN, 1);
+      expect(read().sound).assertEqual(DISABLED);
+      expect(read().haptic).assertEqual(ENABLED);
     });
     it('the_column_menus_scroll_lists_is_the_keyboards_pick_while_it_stands', 0, () => {
       const app = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'app']]);
