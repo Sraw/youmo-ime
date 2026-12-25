@@ -79,6 +79,8 @@ const OFFERED_MS = 8000;
 const CHECK_READ = 16;
 // a paste the field took has told its new cursor by then
 const PASTE_HEARD_MS = 500;
+// a field that takes selectByRange has told its selection gone by then
+const LET_GO_MS = 100;
 // how much before the cursor a sum is looked for in, as the engine reads it
 const SUM_READ = sumRead();
 // AddressStrip.READ: more is a text that is no address, learned from not at all
@@ -767,6 +769,7 @@ export class Typing {
     const inField = Typing.client !== undefined;
     Typing.client = client;
     Typing.taking = undefined;
+    Typing.selects = false;
     Typing.shown.clipboard = false;
     Typing.controller = controller;
     Typing.hush(true);
@@ -1452,6 +1455,7 @@ export class Typing {
   // the cursor or selection moved: what is typed is dropped unless the keyboard's own commit put it there
   static selectionChanged(newBegin: number, newEnd: number): void {
     Typing.heard++;
+    Typing.selects = newBegin !== newEnd;
     if (BAR_FOLD.sumCursor(newBegin, newEnd)) {
       SUMS.turns++;
     }
@@ -3256,12 +3260,18 @@ export class Typing {
       Typing.editing.changedPast();
     });
     const taking: Taking = { back: plan.back };
+    const action = cut ? inputMethodEngine.ExtendAction.CUT : inputMethodEngine.ExtendAction.COPY;
+    // a web page takes no selectByRange, only the action; one after the other, as each is sent by itself
+    const ready = plan.all ? client.sendExtendAction(inputMethodEngine.ExtendAction.SELECT_ALL) : Promise.resolve();
     if (plan.all) {
-      // at once, and before the action: IME Kit sends the actions by themselves
-      Typing.edit(() => client.selectByRangeSync({ start: 0, end: FAR }));
       Typing.taking = taking;
     }
-    client.sendExtendAction(cut ? inputMethodEngine.ExtendAction.CUT : inputMethodEngine.ExtendAction.COPY).then(() => {
+    ready.then(async () => {
+      // written since, over nothing: the cursor was put back first
+      if (client !== Typing.client || plan.all && taking !== Typing.taking) {
+        return;
+      }
+      await client.sendExtendAction(action);
       if (client === Typing.client && !cut && says) {
         Typing.tell('已复制');
       }
@@ -3288,13 +3298,26 @@ export class Typing {
     Typing.taking = undefined;
     const back = taking.back;
     if (back !== undefined) {
-      Typing.edit(() => client.selectByRangeSync({ start: back, end: back }));
+      Typing.unselect(client, back);
       // as it will tell: what is typed next is not over the whole field
       Typing.edit(() => {
         const at = client.getTextIndexAtCursorSync();
         Typing.editing.moved(at, at);
       });
     }
+  }
+
+  // the selection as last told, for unselect
+  private static selects: boolean = false;
+
+  // nothing selected, the cursor at [at]; in a web page, which takes no selectByRange, at the selection's end, by an arrow
+  private static unselect(client: Field, at: number): void {
+    Typing.edit(() => client.selectByRangeSync({ start: at, end: at }));
+    Clock.later(() => {
+      if (client === Typing.client && Typing.selects) {
+        Typing.edit(() => client.moveCursorSync(inputMethodEngine.CURSOR_RIGHT));
+      }
+    }, LET_GO_MS);
   }
 
   /** A KeyCommand of a swipe or the editing menu. */
@@ -3602,7 +3625,7 @@ export class Typing {
     const at = Typing.editing.selected();
     if (client !== undefined && at !== null) {
       const end = Math.max(at[0], at[1]);
-      Typing.edit(() => client.selectByRangeSync({ start: end, end: end }));
+      Typing.unselect(client, end);
     }
   }
 

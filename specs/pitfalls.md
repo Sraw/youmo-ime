@@ -239,9 +239,11 @@ only where the text is not known. And a field's end is often not told, so what i
 
 On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types
 over what was copied. `Typing.takeOut` puts the cursor at its end where it still stands. With nothing selected it selects
-all itself (`selectByRangeSync`, as an extend action is answered late and in no order with the calls), and the cursor goes
+all by the action first, waited for, as IME Kit sends each by itself, and the cursor goes
 back once the copy is answered, or before the next write, whichever comes first (`Typing.taking`); not where another field
-has started meanwhile. In a password's field neither is asked for: not every app refuses it.
+has started meanwhile. A web page (ArkWeb) takes no `selectByRangeSync` (seen in an emulator's log): only the action selects there, and
+`unselect` ends the selection by an arrow, at its end, where the field still tells one 100 ms later.
+In a password's field neither is asked for: not every app refuses it.
 What is taken, and what of a field that reads empty past its start, is `Editing::take_out` over `edit_plan`.
 
 ### `EditorInfo` decides a lot

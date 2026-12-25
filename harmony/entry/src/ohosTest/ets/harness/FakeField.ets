@@ -17,6 +17,8 @@ export class FakeField implements Field {
   readable: boolean = true;
   // true: the app says '' for its text, though its cursor is past the start
   untold: boolean = false;
+  // a web page's: it takes no selectByRange, and an arrow lets go of what is selected at its end
+  web: boolean = false;
   // the pasteboard: what 复制 or 剪切 put there; a password's field refuses both
   copied: string = '';
   // when an extend action asked for is answered
@@ -148,7 +150,7 @@ export class FakeField implements Field {
 
   moveCursorSync(direction: number): void {
     this.calls.push(`moveCursor ${direction}`);
-    const at = direction === inputMethodEngine.Direction.CURSOR_LEFT ? Math.max(0, this.start - 1) :
+    const at = this.web && this.start !== this.end ? this.end : direction === inputMethodEngine.Direction.CURSOR_LEFT ? Math.max(0, this.start - 1) :
       direction === inputMethodEngine.Direction.CURSOR_RIGHT ? Math.min(this.text.length, this.end + 1) :
         direction === inputMethodEngine.Direction.CURSOR_UP ? this.line(this.start, false) :
           direction === inputMethodEngine.Direction.CURSOR_DOWN ? this.line(this.end, true) : this.start;
@@ -170,6 +172,9 @@ export class FakeField implements Field {
 
   selectByRangeSync(range: inputMethodEngine.Range): void {
     this.calls.push(`selectByRange ${range.start} ${range.end}`);
+    if (this.web) {
+      return;
+    }
     const a = Math.max(0, Math.min(this.text.length, Math.min(range.start, range.end)));
     const b = Math.max(0, Math.min(this.text.length, Math.max(range.start, range.end)));
     this.moved(a, b);
@@ -199,6 +204,7 @@ export class FakeField implements Field {
     this.calls.push(`extend ${action}`);
     if (action === inputMethodEngine.ExtendAction.SELECT_ALL) {
       this.moved(0, this.text.length);
+      return Promise.resolve();
     }
     const takes = this.attribute.inputPattern !== inputMethodEngine.PATTERN_PASSWORD && this.start !== this.end;
     if (takes && action === inputMethodEngine.ExtendAction.COPY) {

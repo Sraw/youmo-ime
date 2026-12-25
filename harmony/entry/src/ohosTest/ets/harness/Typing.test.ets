@@ -852,9 +852,12 @@ export default function typingHarnessTest() {
           ImeEvents.selectionChanged(start, end);
           Typing.shown.said = '';
           Typing.command(name);
-          await h.until(() => field.start === field.end, 1000);
+          await h.wait(50);
+          h.clock.advance(200);
           h.settle();
-          return `${field.text}|${field.start}|${field.copied}|${Typing.shown.said}`;
+          const said = Typing.shown.said;
+          Typing.text('，');
+          return `${field.text}|${field.start}|${field.copied}|${said}`;
         };
         const password = inputMethodEngine.PATTERN_PASSWORD;
         const rows = [
@@ -863,7 +866,7 @@ export default function typingHarnessTest() {
           await does('copy', new FakeField(), '', 0),
           await does('cut', new FakeField(), '今天开会', 1),
           await does('cut', new FakeField(), '', 0),
-          // refused, and nothing left selected for the next key to take
+          // neither asked for
           await does('copy', new FakeField(password), 'abcd', 2),
           await does('cut', new FakeField(password), 'abcd', 2)
         ];
@@ -871,32 +874,40 @@ export default function typingHarnessTest() {
         const untold = new FakeField();
         untold.untold = true;
         rows.push(await does('copy', untold, '今天', 2));
+        const page = (): FakeField => {
+          const field = new FakeField();
+          field.web = true;
+          return field;
+        };
+        rows.push(await does('copy', page(), '今天开会', 1), await does('copy', page(), '今天开会', 0, 2),
+          await does('cut', page(), '今天开会', 1));
         h.close();
-        expect(rows.join()).assertEqual(['今天开会|1|今天开会|已复制', '今天开会|2|今天|已复制', '|0||没有内容可以复制', '|0|今天开会|',
-          '|0||没有内容可以剪切', 'abcd|2||', 'abcd|2||', '今天|2|今天|已复制'].join());
+        expect(rows.join('\n')).assertEqual(['今，天开会|2|今天开会|已复制', '今天，开会|3|今天|已复制', '，|1||没有内容可以复制',
+          '，|1|今天开会|', '，|1||没有内容可以剪切', 'ab，cd|3||', 'ab，cd|3||', '今天，|3|今天|已复制',
+          '今天开会，|5|今天开会|已复制', '今天，开会|3|今天|已复制', '，|1|今天开会|'].join('\n'));
       }));
     // @Uat("KB-519")
     it('aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField', 0, async () => harnessCase('TypingHarness/aCopyAnsweredLateReplacesNothingAndTouchesNoOtherField',
       async () => {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
-        const late = (f: FakeField): (() => void) => {
+        const late = async (f: FakeField): Promise<() => void> => {
           let answer = (): void => {};
           f.extended = new Promise<void>((done: () => void) => answer = done);
           f.insertTextSync('今天开会');
           h.settle();
           Typing.command('copy');
-          h.settle();
-          return answer;
+          await h.until(() => f.copied.length > 0, 1000);
+          return (): void => answer();
         };
         // typed before the answer: not over what is selected to be copied
-        const typedIn = late(field);
+        const typedIn = await late(field);
         Typing.text('，');
         h.settle();
         typedIn();
         const next = new FakeField();
         h.switchField(next);
-        const other = late(next);
+        const other = await late(next);
         const last = new FakeField();
         last.text = '别的框';
         last.start = 0;
