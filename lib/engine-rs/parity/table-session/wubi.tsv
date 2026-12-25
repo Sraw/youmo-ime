@@ -2619,8 +2619,9 @@ c	i
 h	
 @uptime	464240
 ?reread
-=		乗i	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+=		乗i	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	i
+h	
 @uptime	464490
 @at	1766741827677
 >raw
@@ -3259,8 +3260,9 @@ c	于	二	些	亚	五
 h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	541200
 ?reread
-=		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	0	0	-1	0	0
+=		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	1	0	-1	0	0
 c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	541320
 >pin	4
 =		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	1	0	-1	0	0
@@ -7397,8 +7399,9 @@ c	丘于	两于	严于	丘二	两二
 h	yhoj	nyoj	vboj	yhoi	nyoi
 @uptime	1253650
 ?reread
-=		da shi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+=		da shi	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
 c	丘于	两于	严于	丘二	两二
+h	yhoj	nyoj	vboj	yhoi	nyoi
 @uptime	1253690
 >key	i
 =		da shi i	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
@@ -8226,8 +8229,9 @@ c	乽	亁	乿	业	三
 h	yjdf	naoh	ojva	ojko	jvyw
 @uptime	1427530
 ?reread
-=		r	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		r	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乽	亁	乿	业	三
+h	yjdf	naoh	ojva	ojko	jvyw
 @uptime	1428730
 >key	g
 =		r g	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
@@ -11005,8 +11009,9 @@ h	krdk	jimc	ynpg	ycgd	kmrr
 Q	乴	krdk	
 @uptime	1901180
 ?reread
-=		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+=		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
 c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 @uptime	1901530
 >key	u
 =		n u	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -11758,8 +11763,9 @@ c	仇乴p乧	仇乴p下	仇乴p乨	仈乴p乧	仈乴p下
 h					
 @uptime	2006610
 ?reread
-=		z n p m	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
+=		z n p m	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
 c	仇乴p乧	仇乴p下	仇乴p乨	仈乴p乧	仈乴p下
+h					
 @uptime	2006960
 >key	e
 =		z n p me	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
@@ -11873,8 +11879,9 @@ h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2023650
 @at	1772412570676
 ?reread
-=		j x g t n n	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
+=		j x g t n n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓亸乀亦乴乴	乑亸乀亦乴乴	乓亸乀亦乴乭	乓亸丿亦乴乴	乓亸乀亦乴乲
+h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2027650
 @at	1772421041328
 >key	e
@@ -12271,8 +12278,9 @@ c	vvvi
 h	
 @uptime	2091300
 ?reread
-=		vvvi	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+=		vvvi	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	vvvi
+h	
 @uptime	2092500
 ?handback
 Q		zvvvi	-

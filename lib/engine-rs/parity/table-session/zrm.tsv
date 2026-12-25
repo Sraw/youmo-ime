@@ -1493,8 +1493,9 @@ Q	丸	bhqj
 Q	为	pbcp	
 @uptime	203690
 ?reread
-=		e a	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
+=		e a	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
 c	丼万	丼丑	丼一	丼丅	丼下
+h	dnpg	dnpr	dngh	dndd	dnpc
 @uptime	204590
 >block	1
 =		e a	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
@@ -1986,8 +1987,9 @@ c	于	二	些	亚	五
 h	pn'c	bwwf	pvmb	gupm	ucat
 @uptime	276810
 ?reread
-=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
 c	于	二	些	亚	五
+h	pn'c	bwwf	pvmb	gupm	ucat
 @uptime	278010
 @at	1766077620235
 >step	-1
@@ -2955,8 +2957,9 @@ c	pup世	pup丒	pup丘	pup专	pup丙
 h					
 @uptime	447100
 ?reread
-=		pup b	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		pup b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	pup世	pup丒	pup丘	pup专	pup丙
+h					
 @uptime	447140
 >unpin	0
 =		pup b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -3242,8 +3245,9 @@ c	丯ce	丰ce	丫ce	临ce	丶ce
 h					
 @uptime	513300
 ?reread
-=		d ce	0	0	1	1	0	27	0	1		0	0	-1	0	0	-1	0	0
+=		d ce	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
 c	丯ce	丰ce	丫ce	临ce	丶ce
+h					
 @uptime	513340
 >forget	4
 =		d ce	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
@@ -3584,8 +3588,9 @@ c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
 h					
 @uptime	557650
 ?reread
-=		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
+h					
 @uptime	558850
 ?why	2
 Q	-
@@ -3607,8 +3612,9 @@ c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
 h					
 @uptime	561650
 ?reread
-=		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+=		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
+h					
 @uptime	562000
 >prev
 =		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
@@ -3650,8 +3656,9 @@ h
 @uptime	567100
 @at	1767165529017
 ?reread
-=		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	p乓乀	p乑乀	p乌乀	p乓丿	p乑丿
+h					
 @uptime	568300
 >select	2
 =	p乌乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4157,8 +4164,9 @@ c	guu世乀世p乀乂	guu世乀世p乀乀	guu世乀世p乀丿	guu世丿世p乀�
 h					
 @uptime	647330
 ?reread
-=		guu l g b p ge g	0	0	0	1	0	5	0	1		0	0	7	0	0	-1	0	0
+=		guu l g b p ge g	0	0	0	1	0	5	0	1		0	0	7	1	0	-1	0	0
 c	guu世乀世p乀乂	guu世乀世p乀乀	guu世乀世p乀丿	guu世丿世p乀乂	guu世乀丒p乀乂
+h					
 @uptime	647450
 >context	両乏亠k'亠 𠜎𠜎;dbpbugvbpa主up丞乼qpdbiv p乓丿zi丞, 乱乧亠丗乽乙之乱亹c亓f 乃乤京亦乫予乭三乎仂uqpq乲仆pu下tu2	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4302,8 +4310,9 @@ h
 @uptime	670830
 @at	1767828303323
 ?reread
-=		pcu s	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		pcu s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	pcu于	pcu亃	pcu予	pcu二	pcu丅
+h					
 ?saved
 Q	
 ?state
@@ -5780,8 +5789,9 @@ c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
 h					
 @uptime	909450
 ?reread
-=		g r m v	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
+=		g r m v	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
+h					
 @uptime	909700
 >lookup
 =		grmv	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -6838,8 +6848,9 @@ h	gnbg	bsvb	gvfj	bnz'	pdqa
 Q	DICTIONARY	0	qp	b		0	0
 @uptime	1098160
 ?reread
-=		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+=		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
 c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 @uptime	1099060
 @at	1769092053061
 ?offers	4
@@ -7068,8 +7079,9 @@ h
 @uptime	1126140
 @at	1769238517365
 ?reread
-=		u r d t	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		u r d t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	u亁严亦	u乿丰亦	u亁严交	u乿丬亦	u乿临亦
+h					
 @uptime	1126390
 ?offers	1
 Q	
@@ -8173,8 +8185,9 @@ c	p丰乼一	p丬乼一	p临乼一	p丯乼一	p丶乼一
 h					
 @uptime	1312310
 ?reread
-=		p d q a	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		p d q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	p丰乼一	p丬乼一	p临乼一	p丯乼一	p丶乼一
+h					
 @uptime	1316310
 >lookup
 =		pdqa	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -8594,8 +8607,9 @@ c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
 h					
 @uptime	1388870
 ?reread
-=		p q d g	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+=		p q d g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
+h					
 @uptime	1390070
 >key	'
 =		p q d g'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -12609,8 +12623,9 @@ c	义	之	乇	与	么
 h	uspi	pcxs	buqw	ulzd	qdga
 @uptime	2084500
 ?reread
-=		h	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		h	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	义	之	乇	与	么
+h	uspi	pcxs	buqw	ulzd	qdga
 @uptime	2085400
 >select	1
 =	之		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12622,8 +12637,9 @@ h
 @uptime	2090600
 @uptime	2090640
 ?reread
-=		p	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+=		p	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	p
+h	
 @uptime	2090990
 @at	1772307893872
 >key	n
