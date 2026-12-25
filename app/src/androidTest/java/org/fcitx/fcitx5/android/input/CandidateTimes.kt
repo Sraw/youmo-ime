@@ -41,7 +41,7 @@ internal class CandidateTimes : AutoCloseable {
     private val at = ConcurrentLinkedQueue<Long>()
 
     init {
-        val flow = HostDaemon.connect(NAME).runImmediately { eventFlow }
+        val flow = HostDaemon.connect(NAME).cached { eventFlow }
         scope.launch { flow.collect { if (it is HostEvent.Candidates || it is HostEvent.Paged) at += System.nanoTime() } }
     }
 

@@ -347,7 +347,7 @@ object PlayTextPack {
     }
 
     private fun composing(): Boolean = try {
-        HostDaemon.getFirstConnectionOrNull()?.runImmediately { composingCached } == true
+        HostDaemon.getFirstConnectionOrNull()?.cached { composingCached } == true
     } catch (@Suppress("SwallowedException") e: IllegalStateException) {
         // disconnected or stopped meanwhile
         false

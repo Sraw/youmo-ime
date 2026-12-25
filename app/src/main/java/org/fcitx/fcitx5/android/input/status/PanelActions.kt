@@ -76,7 +76,7 @@ class PanelActions(
     internal val shownMenu: ListPopupWindow? get() = menu.shown
 
     // as the keyboard last heard of it (asking fcitx would block)
-    private val keyboardPicker by lazy { KeyboardPicker(context) { fcitx.runImmediately { inputMethodEntryCached }.uniqueName } }
+    private val keyboardPicker by lazy { KeyboardPicker(context) { fcitx.cached { inputMethodEntryCached }.uniqueName } }
 
     val keyboardsOffered get() = keyboardPicker.offers()
 
@@ -84,7 +84,7 @@ class PanelActions(
         fcitx.launchOnReady { it.activateAction(action.id) }
     }
 
-    fun inputMethodSettings() = fcitx.runImmediately { inputMethodEntryCached }.let {
+    fun inputMethodSettings() = fcitx.cached { inputMethodEntryCached }.let {
         AppUtil.launchMainToInputMethodConfig(context, it.uniqueName, InputMethodNames.of(context, it))
     }
 

@@ -73,8 +73,8 @@ object ThemePackFiles {
     private const val GONE = "gone-"
     private const val MACOS = "__MACOSX"
 
-    // about a screen of cards plus the one in use
-    private val LISTED_KEPT = 16 + BuiltinPacks.FILES.size
+    // about a screen of cards plus the one in use; the built-in ones beside them
+    private const val LISTED_KEPT = 16
     private val VERSIONS = listOf("#light", "#dark")
 
     @Volatile
@@ -99,7 +99,7 @@ object ThemePackFiles {
             fallback(dark)
         }
 
-    // the IME's process lives long: only the newest few parses are held
+    // the IME's process lives long: only the newest few parses of a folder are held
     private class Listed(val stamp: Long, val colors: SystemColors, val theme: SceneTheme)
 
     private val lastListed = ConcurrentHashMap<String, Listed>()
@@ -160,10 +160,12 @@ object ThemePackFiles {
     }
 
     /** Light first; a reimport (another `theme.xml` time) is another theme. */
-    fun versions(scene: SceneTheme, file: String, dir: File): List<Theme.Pack> {
-        val paired = scene.variants.size > 1
+    fun versions(scene: SceneTheme, file: String, dir: File): List<Theme.Pack> = versions(scene.variants, file, dir)
+
+    private fun versions(variants: Set<Boolean>, file: String, dir: File): List<Theme.Pack> {
+        val paired = variants.size > 1
         val stamp = File(dir, THEME_XML).lastModified()
-        return listOf(false, true).filter { it in scene.variants }
+        return listOf(false, true).filter { it in variants }
             .map { dark -> Theme.Pack(BuiltinThemeFiles.ref(file, dark, paired), dark, file, dir.path, stamp) }
     }
 
@@ -192,13 +194,35 @@ object ThemePackFiles {
     }
 
     /** Newest first by `theme.xml`'s time; a pack an import would refuse is left out and told. Kill leftovers swept first. */
-    fun list(themes: File, builtins: List<Theme.Builtin>, fresh: Boolean = true): List<Theme.Pack> {
+    fun list(themes: File, builtins: List<Theme.Builtin>): List<Theme.Pack> {
         val root = folder(themes)
-        // [fresh] false: a second folder (the built-in packs), whose parses are kept
-        if (fresh) lastListed.clear()
-        val dirs = root.listFiles(FileFilter { it.isDirectory && !it.name.startsWith(".") }) ?: return emptyList()
+        val dirs = root.listFiles(FileFilter { it.isDirectory && !it.name.startsWith(".") }).orEmpty()
+            .sortedByDescending { File(it, THEME_XML).lastModified() }.take(ThemeAssetLimits.MAX_PACKS)
+        val shown = dirs.mapTo(HashSet()) { it.path }
+        passed.keys.removeAll { File(it).parentFile == root && it !in shown }
+        val drawn = dirs.take(LISTED_KEPT).mapTo(HashSet()) { it.path }
+        lastListed.keys.removeAll { File(it).parentFile == root && it !in drawn }
         val builtIn = lazy { builtInBoards() }
-        return dirs.sortedByDescending { File(it, THEME_XML).lastModified() }.take(ThemeAssetLimits.MAX_PACKS).flatMap { listed(it, builtins, builtIn) }
+        return dirs.flatMap { listed(it, builtins, builtIn, keep = it.path in drawn) }
+    }
+
+    /** What a listing found of a pack that passed: while none of its files read for it changed, it is not read again. */
+    private class Passed(val files: List<Any>, val variants: Set<Boolean>, val required: Set<String>)
+
+    private val passed = ConcurrentHashMap<String, Passed>()
+
+    @VisibleForTesting
+    internal var packsRead = 0
+
+    // each file by name, time and size, `.checked` too (gone for a restored backup, [dropStamps]), and what else a check depends on
+    private fun filesOf(dir: File): List<Any> = buildList {
+        add(systemColors)
+        add(builtInHash())
+        for (f in listOf(File(dir, THEME_XML), File(dir, CHECKED)) + File(dir, LAYOUTS).listFiles().orEmpty().sorted()) {
+            add(f.name)
+            add(f.lastModified())
+            add(f.length())
+        }
     }
 
     fun sweepPacks(themes: File) = sweep(folder(themes))
@@ -215,7 +239,14 @@ object ThemePackFiles {
         sync(root)
     }
 
-    private fun listed(dir: File, builtins: List<Theme.Builtin>, builtIn: Lazy<List<SceneLayout>>): List<Theme.Pack> {
+    private fun listed(dir: File, builtins: List<Theme.Builtin>, builtIn: Lazy<List<SceneLayout>>, keep: Boolean): List<Theme.Pack> {
+        val files = filesOf(dir)
+        passed[dir.path]?.takeIf { it.files == files }?.let { p ->
+            // its pictures and fonts are not read here, only that they are there
+            if (!builtinClash(dir.name, p.variants, builtins) && p.required.all { inside(dir, it) }) return versions(p.variants, dir.name, dir)
+        }
+        passed.remove(dir.path)
+        packsRead++
         val xml = File(dir, THEME_XML)
         val source = xml.takeIf { it.isFile && it.length() <= ThemeAssetLimits.MAX_THEME_XML_BYTES }?.readText()
         val theme = when (val t = source?.let { parse(it) }) {
@@ -227,11 +258,15 @@ object ThemePackFiles {
         when {
             name != dir.name -> return skipped(dir, "is named $name", R.string.user_data_unreadable)
             badName(name) || builtinClash(name, theme.variants, builtins) -> return skipped(dir, "has a built-in's name", R.string.user_data_unreadable)
-            refusedByRecheck(dir, theme, source, builtIn) -> return skipped(dir, "leaves keys blank", R.string.user_data_unreadable)
         }
-        val missing = ThemePackCheck.files(theme).required.firstOrNull { !inside(dir, it) }
+        val refused = refusedByRecheck(dir, theme, source, builtIn)
+        if (refused == true) return skipped(dir, "leaves keys blank", R.string.user_data_unreadable)
+        val required = ThemePackCheck.files(theme).required
+        val missing = required.firstOrNull { !inside(dir, it) }
         if (missing != null) return skipped(dir, "misses its file $missing", R.string.theme_file_missing)
-        if (lastListed.size < LISTED_KEPT) lastListed[dir.path] = Listed(File(dir, THEME_XML).lastModified(), systemColors, theme)
+        if (keep) lastListed[dir.path] = Listed(File(dir, THEME_XML).lastModified(), systemColors, theme)
+        // one still waiting for its check is read again
+        if (refused == false) passed[dir.path] = Passed(files, theme.variants, required)
         return versions(theme, dir.name, dir)
     }
 
@@ -422,8 +457,8 @@ object ThemePackFiles {
         return found
     }
 
-    /** A stale stamp is rechecked off the main thread, the pack listed meanwhile; [onRefused] reloads the list. */
-    private fun refusedByRecheck(dir: File, theme: SceneTheme, source: String, builtIn: Lazy<List<SceneLayout>>): Boolean {
+    /** A stale stamp is rechecked off the main thread, the pack listed meanwhile (null); [onRefused] reloads the list. */
+    private fun refusedByRecheck(dir: File, theme: SceneTheme, source: String, builtIn: Lazy<List<SceneLayout>>): Boolean? {
         val want = stampOf(dir, source)
         val stamp = File(dir, CHECKED)
         if (stamp.isFile && runCatching { stamp.readText() }.getOrNull() == want) return false
@@ -438,7 +473,7 @@ object ThemePackFiles {
                 if (Thread.currentThread() !== listing) onRefused()
             })
         }
-        return refused[key] == want
+        return if (refused[key] == want) true else null
     }
 
     // by folder: the stamp each was asked for, and the refused ones
@@ -449,6 +484,7 @@ object ThemePackFiles {
         asked.clear()
         refused.clear()
         lastListed.clear()
+        passed.clear()
     }
 
     private val checker by lazy { Executors.newSingleThreadExecutor() }
@@ -523,6 +559,7 @@ object ThemePackFiles {
             beforeInPlace?.invoke()
             need(temp.renameTo(target), "cannot put ${target.name} in place")
             sync(root)
+            passed.remove(target.path)
             done = true
         } finally {
             if (!done) {

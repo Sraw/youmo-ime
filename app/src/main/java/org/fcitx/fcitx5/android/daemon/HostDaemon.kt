@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.HostCached
 import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.HostLifecycle
 import org.fcitx.fcitx5.android.core.KotlinHost
@@ -52,6 +53,8 @@ object HostDaemon {
             if (name in clients)
                 block()
             else throw IllegalStateException("$name is disconnected")
+
+        override fun <T> cached(read: HostCached.() -> T): T = ensureConnected { fcitxImpl.read() }
 
         override fun <T> runImmediately(block: suspend HostApi.() -> T): T = ensureConnected {
             runBlocking(realFcitx.lifeCycleScope.coroutineContext) {

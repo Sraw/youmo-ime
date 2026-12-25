@@ -504,7 +504,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         handwritingOpen.registerOnChangeListener(onHandwritingUpdateListener)
         prefs.internal.expandedFilterKind.registerOnChangeListener(onFilterKindUpdateListener)
         prefs.keyboard.keyDrawing.registerOnChangeListener(onFilterKindUpdateListener)
-        statusEntries = fcitx.runImmediately { statusAreaCached }
+        statusEntries = fcitx.cached { statusAreaCached }
         arrangeButtons()
     }
 
@@ -678,7 +678,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     // English types its keys and a password's are never written (HandwritingMode.offered)
     private fun handwritingOffered() = HandwritingMode.offered(im(), service.inPasswordField)
 
-    private fun im() = imName ?: fcitx.runImmediately { inputMethodEntryCached }.uniqueName
+    private fun im() = imName ?: fcitx.cached { inputMethodEntryCached }.uniqueName
 
     private fun showTonesSaid() = candidateUi.tonesSaid.setVisibility(if (tonesDrawn(prefs, im())) View.VISIBLE else View.GONE)
 

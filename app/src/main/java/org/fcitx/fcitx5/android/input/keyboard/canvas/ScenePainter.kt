@@ -262,11 +262,9 @@ class ScenePainter(
             return
         }
         val paint = host.paint(view, blur, brightness, picture)
-        if (paint == null) {
-            // none that reads, nothing
-            if (host.decoding(blur)) missed = true
-            return
-        }
+        // another width's drawn meanwhile is not kept either; none that reads, nothing
+        if (host.decoding(blur)) missed = true
+        if (paint == null) return
         canvas.drawPath(pathOf(op.shape), paint)
     }
 

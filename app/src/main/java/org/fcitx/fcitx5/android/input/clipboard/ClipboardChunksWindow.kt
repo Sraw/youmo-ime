@@ -14,6 +14,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -157,6 +158,9 @@ class ClipboardChunksUi(
 
     val picked = ArrayList<Chunk>()
 
+    @VisibleForTesting
+    internal var bound = 0
+
     private val radius = ScenePanels.clipboardRadius(ctx, look)
 
     private fun barButton(label: Int, onClick: () -> Unit) = TextView(ctx).apply {
@@ -221,6 +225,7 @@ class ClipboardChunksUi(
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
+            bound++
             if (position >= pieces.size) {
                 // what was not split: nothing to tap
                 holder.label.text = ctx.getString(R.string.clipboard_split_cut, ClipboardChunksWindow.MAX_CHARS)
@@ -360,8 +365,17 @@ class ClipboardChunksUi(
         addOnItemTouchListener(sweep)
     }
 
-    @SuppressLint("NotifyDataSetChanged")
+    // a sweep picks at each piece it passes: only those whose colour or number changed are bound again
     private fun pick(now: List<Chunk>) {
+        val was = orders()
+        choose(now)
+        val order = orders()
+        pieces.forEachIndexed { i, piece -> if (was[piece] != order[piece]) adapter.notifyItemChanged(i) }
+    }
+
+    private fun orders(): Map<Chunk, Int> = picked.withIndex().associate { (i, piece) -> piece to i }
+
+    private fun choose(now: List<Chunk>) {
         val keep = now.toList()
         picked.clear()
         picked += keep
@@ -369,14 +383,15 @@ class ClipboardChunksUi(
             button.isEnabled = picked.isNotEmpty()
             button.alpha = if (button.isEnabled) 1f else DISABLED_ALPHA
         }
-        adapter.notifyDataSetChanged()
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     fun show(pieces: List<Chunk>) {
         // a sweep's anchor and range index the pieces replaced: it ends, its picks remapped like any
         sweep.end()
         this.pieces = pieces
-        pick(ClipboardChunksWindow.remap(picked, pieces))
+        choose(ClipboardChunksWindow.remap(picked, pieces))
+        adapter.notifyDataSetChanged()
     }
 
     private companion object {

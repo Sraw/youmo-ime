@@ -14,7 +14,12 @@ import org.fcitx.fcitx5.android.scene.look.Crop
 import org.fcitx.fcitx5.android.scene.look.Picture
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,6 +87,33 @@ class PictureHostTest {
         assertEquals(listOf<Int?>(RED), told)
         assertNotNull(host.paint(base, 0, 100, paint))
         assertEquals("told once", listOf<Int?>(RED), told)
+    }
+
+    // the floating keyboard over a docked one's blur: no frame of the plain colour, and its own once it is in
+    @Test
+    fun anotherWidthDrawsTheBlurOfTheFirstTillItsOwnIsIn() {
+        val look = TestThemes.PixelLight.look.copy(picture = Picture("src.png", Crop(FILE, null, 0), null, 100, 8), base = BoardBase.Picture)
+        val ctx = RuntimeEnvironment.getApplication()
+        fun host(w: Int) = View(ctx).apply { layout(0, 0, w, H) }.let { it to PictureHost(look, it, false) {} }
+        val paint = PicturePaint()
+        val (docked, wide) = host(W)
+        assertNull("none yet", wide.paint(docked, 8, 100, paint))
+        ThemeAssets.prefetch(look, false, W, ctx.resources.displayMetrics.density)
+        runQueued()
+        assertNotNull(wide.paint(docked, 8, 100, paint))
+        assertFalse(wide.decoding(8))
+        val first = ThemeAssets.standIn(look, false, 8)!!
+        val (floating, narrow) = host(W / 2)
+        // each frame till then: the decode and the blur are two steps on the decode thread
+        var frames = 0
+        do {
+            assertNotNull("frame $frames", narrow.paint(floating, 8, 100, paint))
+            if (!narrow.decoding(8)) break
+            assertSame(first, ThemeAssets.standIn(look, false, 8))
+            queued.removeAt(0).run()
+        } while (++frames < 10)
+        assertTrue("$frames frames", frames in 1..9)
+        assertNotSame(first, ThemeAssets.standIn(look, false, 8))
     }
 
     private companion object {

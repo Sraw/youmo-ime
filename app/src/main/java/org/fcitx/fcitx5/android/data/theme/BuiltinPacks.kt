@@ -100,7 +100,7 @@ object BuiltinPacks {
     fun list(root: File, builtins: List<Theme.Builtin>, taken: Set<String> = emptySet()): List<Theme.Pack> {
         if (!File(root, STAMP).isFile) return emptyList()
         val order = File(root, ORDER).takeIf { it.isFile }?.readLines().orEmpty()
-        return ThemePackFiles.list(root, builtins, fresh = false).filter { it.file !in taken }.map { it.copy(builtin = true) }
+        return ThemePackFiles.list(root, builtins).filter { it.file !in taken }.map { it.copy(builtin = true) }
             .sortedBy { p -> order.indexOf(p.file).let { if (it < 0) Int.MAX_VALUE else it } }
     }
 
