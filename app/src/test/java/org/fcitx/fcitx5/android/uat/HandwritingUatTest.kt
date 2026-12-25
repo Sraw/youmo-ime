@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.BaseInputConnection
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -46,6 +47,8 @@ import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.handwriting.LoadingReader
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
+import org.fcitx.fcitx5.android.input.keyboard.NumberKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
@@ -429,6 +432,53 @@ class HandwritingUatTest {
         } finally {
             pause.setValue(pause.defaultValue)
         }
+    }
+
+    // lit or greyed, in its place: only its look changes
+    @Test
+    @Uat("HW-54")
+    fun theButtonIsGreyedWhereTheKeysAreNotWrittenOn() {
+        start()
+        val open = AppPrefs.getInstance().internal.handwritingOpen
+        val button = h.toolbarHandwriting()!!
+        val left = button.left
+        val window = h.inputView.windowManager.currentWindow as KeyboardWindow
+        fun panel(auxUp: String, quick: Boolean = false) = h.emit(HostEvent.InputPanel(
+            FormattedText.Empty, FormattedText(arrayOf(auxUp), intArrayOf(0), auxUp.length), FormattedText.Empty, quickPhrase = quick,
+        ))
+        fun lit(where: String) {
+            h.idle()
+            assertEquals(where, button, h.toolbarHandwriting())
+            assertTrue(where, button.checked())
+            assertEquals(where, left, button.left)
+        }
+        fun greyed(where: String) {
+            h.idle()
+            h.assertHandwritingGreyed(where)
+            assertFalse(where, button.checked())
+            assertEquals(where, left, button.left)
+        }
+        window.switchLayout(NumberKeyboard.Name)
+        greyed("on the numbers")
+        button.performClick()
+        h.idle()
+        assertTrue("its tap turns nothing off", open.getValue())
+        assertEquals(listOf(h.service.getString(R.string.handwriting_not_on_these)), h.noticeTexts())
+        window.switchLayout(TextKeyboard.Name)
+        lit("back on the letters")
+        panel("快速输入: ", quick = true)
+        greyed("in quick input")
+        h.emit(HostEvent.InputPanel.EMPTY)
+        lit("after quick input")
+        panel("Unicode: ")
+        greyed("in Unicode")
+        h.emit(HostEvent.InputPanel.EMPTY)
+        lit("after Unicode")
+        val reader = shadowOf(h.service.getSystemService(AccessibilityManager::class.java))
+        reader.setTouchExplorationEnabled(true)
+        greyed("with a screen reader")
+        reader.setTouchExplorationEnabled(false)
+        lit("without it")
     }
 
     @Test

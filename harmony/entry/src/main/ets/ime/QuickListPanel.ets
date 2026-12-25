@@ -2,6 +2,7 @@
 // lists its entries; a tap commits one, 返回 gives the keys back for a keyword. Where they are in more than one folder, a
 // row of tabs over them shows one folder's at a time (全部 all of them), as the engine tells them.
 import { QuickRow, rowsAt, rowsUpTo } from './QuickRows';
+import { holdMs } from './CandidateBar';
 import { Shown, Typing } from './Typing';
 import { pressFeel } from './KeyFeedback';
 
@@ -156,7 +157,7 @@ export struct QuickListPanel {
             .backgroundColor(colorOf(this.colors, 'clipboardEntry'))
             .onTouch(pressFeel)
             .onClick(() => Typing.pick(row.index, row.text))
-            .gesture(LongPressGesture().onAction(() => this.held(row.index, row.text)))
+            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.held(row.index, row.text)))
             .id(`quick-list-${row.index}`)
           }
         }, (row: QuickRow) => `${row.index}:${row.hint}:${row.text}`)

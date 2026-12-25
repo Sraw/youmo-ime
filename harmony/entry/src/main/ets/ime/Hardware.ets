@@ -10,6 +10,7 @@ import { WINDOW_OFF } from '../common/HardwareSettings';
 import { FORWARD_DELETE, hardRoute, HardRoute, KeyFacts, typedHere, typesCharacter } from './HardwareRoutes';
 import { nameOf } from '../common/InputMethods';
 import { PANEL_ROOM } from './PanelRoom';
+import { READING_LINE } from './Readings';
 import { STYLE } from './KeyboardStyle';
 import { Typing } from './Typing';
 
@@ -34,10 +35,30 @@ const BESIDE = 4;
 const EDGE = 8;
 const WIDE = 420;
 const NARROW = 200;
+// a held candidate's menu, its lines scrolled past it
+const MENU_HIGH = 260;
+const MENU_WIDE = 320;
 // the code row's font in fp, the window's padding in vp; how long a switch's name shows
 const CODE_FONT = 15;
 const PADDING = 8;
 const SAID_MS = 1000;
+
+// a candidate's line, of the text size
+const LINE = 1.5;
+// vp over it where only hints' readings show (Readings' HINT_FLOOR at its line height), kept for every candidate so that
+// the window keeps one height
+const HINT_ROOM = 9.4;
+
+/** 候选词注音, as the settings hold it. */
+export function readingStyle(): string {
+  return PANEL_ROOM.text.reading;
+}
+
+/** px of a candidate's line, its text [px] high: room above for pinyin, or for a rare character's reading. */
+export function candidateHigh(px: number, density: number): number {
+  const style = readingStyle();
+  return style === 'Pinyin' ? px * (LINE + READING_LINE) : style === 'Off' ? Math.max(px * LINE, 1.06 * px + 2 * HINT_ROOM * density) : px * LINE;
+}
 
 @ObservedV2
 export class HardShown {
@@ -45,6 +66,8 @@ export class HardShown {
   @Trace on: boolean = false;
   // the input method just switched to, said for a moment
   @Trace said: string = '';
+  // a held candidate's menu is open in it
+  @Trace menu: boolean = false;
 }
 
 export class Hardware {
@@ -323,15 +346,19 @@ export class Hardware {
       .catch((e: Object) => hilog.error(DOMAIN, TAG, 'hardware window move: %{public}s', JSON.stringify(e)));
   }
 
+  /** px of the longest candidate with its hint, told by the page: 竖排's width. */
+  widest: number = 0;
+
   // the window's size in px for what it shows: a row of the page, or a line a candidate
   private windowSize(width: number): number[] {
     const hard = Typing.hardSettings();
-    const line = fp2px(hard.fontSize) * 1.5;
-    const top = fp2px(CODE_FONT) * 1.5 + vp2px(PADDING);
+    const line = candidateHigh(fp2px(hard.fontSize), vp2px(1));
+    const top = fp2px(CODE_FONT) * 1.5 + vp2px(PADDING) + (this.shown.menu ? vp2px(MENU_HIGH) : 0);
     const room = width - 2 * vp2px(EDGE);
+    const narrow = vp2px(this.shown.menu ? MENU_WIDE : NARROW);
     if (hard.vertical(Typing.shown.vertical)) {
       const lines = Math.max(1, Typing.shown.candidates.length);
-      return [Math.min(room, Math.max(vp2px(NARROW), fp2px(hard.fontSize) * 8)), top + lines * line];
+      return [Math.min(room, Math.max(narrow, fp2px(hard.fontSize) * 8, this.widest + vp2px(BUTTON + 2 * PADDING))), top + lines * line];
     }
     return [Math.min(room, Math.max(vp2px(WIDE), fp2px(hard.fontSize) * 14)), top + line];
   }

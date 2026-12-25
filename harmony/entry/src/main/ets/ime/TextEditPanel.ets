@@ -1,10 +1,12 @@
 // 文本编辑 over the keys, as Android's TextEditingWindow: arrows that select while 选择 is on or text is selected, the field's
 // start and end, 全选, 剪切, 复制, 粘贴 and ⌫.
 import { inputMethodEngine } from '@kit.IMEKit';
-import { BAR_ICON, BarIcon, CANDIDATES, CandidateState, cornersOf } from './CandidateBar';
+import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, cornersOf, ToolGround } from './CandidateBar';
+import { TitleRow } from './OverApp';
+import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { css, IconData } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
-import { KeyFeedback } from './KeyFeedback';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { Clock } from './Touches';
 
 // a held arrow or ⌫ goes on as a held key does
@@ -29,6 +31,12 @@ export class EditingState {
   close(): void {
     this.open = false;
     this.selecting = false;
+  }
+
+  /** The bar's 剪贴板: its panel in this one's place. */
+  toClipboard(): void {
+    this.close();
+    Typing.inTurn('other', () => Typing.openClipboard());
   }
 
   /** A finger on an arrow or ⌫ ([down]), or gone from it: after the click this touch makes, if any. */
@@ -104,6 +112,48 @@ function act(key: string): void {
     Typing.inTurn('backspace', () => Typing.key('backspace'));
   }
   s.turns++;
+}
+
+/** Over the panel in the bar's place: the way back, its name and the clipboard, as Android's title bar. */
+@ComponentV2
+export struct EditTitle {
+  @Param colors: Record<string, number> = {};
+  @Param clipboard: IconData | undefined = undefined;
+  @Local bar: CandidateState = CANDIDATES;
+  @Local room: PanelRoom = PANEL_ROOM;
+  @Local down: boolean = false;
+
+  private cell(): number {
+    return Math.max(this.room.bar / this.room.density, 40);
+  }
+
+  build() {
+    Row() {
+      Row() {
+        TitleRow({ title: '文本编辑', colors: this.colors, back: () => EDITING.close() })
+      }
+      .layoutWeight(1)
+      .height('100%')
+      Stack() {
+        ToolGround({ on: false, down: this.down, wide: this.cell() })
+        BarIcon({ icon: this.clipboard, color: css(this.bar.look?.icon ?? 0), side: barIconVp(this.bar.look, 'clipboard', this.cell() * this.room.density) })
+      }
+      .width(this.cell())
+      .height('100%')
+      .accessibilityGroup(true)
+      .accessibilityText('剪贴板')
+      .onTouch((e: TouchEvent) => {
+        pressFeel(e);
+        if (e.type !== TouchType.Move) {
+          this.down = e.type === TouchType.Down;
+        }
+      })
+      .onClick(() => EDITING.toClipboard())
+      .id('edit-clipboard')
+    }
+    .width('100%')
+    .height('100%')
+  }
 }
 
 @ComponentV2

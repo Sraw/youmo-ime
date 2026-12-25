@@ -2159,3 +2159,20 @@ def kb385(d):
     d.press("enter")
     time.sleep(0.8)
     check(any(e.get("event") == "action" for e in d.testbed_log("terminal")), "回车没到 sendFunctionKey")
+
+
+@case("KB-530", base="B0", mutates=True, platforms="harmony")
+def kb530(d):
+    seen = {}
+    for ms in (200, 450):
+        d.settings(keyboard_long_press_delay=ms)
+        d.type("ni")
+        node = d._node("cand-0")
+        x, y = uat._middle(node["bounds"])
+        d.hdc.sh(f"uinput -T -d {x} {y} -i 350 -u {x} {y}")
+        time.sleep(0.8)
+        seen[ms] = bool(d.menu_lines()), d.field_text()
+        d.clear()
+    check(seen[200] == (True, "") and not seen[450][0] and seen[450][1], f"按住 0.35 秒（有没有菜单，框里）：{seen}")
+    return f"{seen}"
+

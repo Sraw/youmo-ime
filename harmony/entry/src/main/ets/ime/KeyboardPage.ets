@@ -32,10 +32,10 @@ import { isPanel } from './EmojiData';
 import { Choices, EMOJI_PANEL, EmojiPanel, EmojiState, EmojiTabs } from './EmojiPanel';
 import { QuickListPanel } from './QuickListPanel';
 import { Shown, Typing } from './Typing';
-import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
+import { CANDIDATE_TEXT, CANDIDATES, CandidateBar, holdMs } from './CandidateBar';
 import { ExpandedGrid, GRID, GridZones } from './ExpandedGrid';
 import { codeLine, codeSyllables, OverApp, TitleRow, stripGround } from './OverApp';
-import { EDITING, EditingState, TextEditPanel } from './TextEditPanel';
+import { EDITING, EditingState, EditTitle, TextEditPanel } from './TextEditPanel';
 import { VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost, PetLayer } from './Pet';
@@ -1571,7 +1571,7 @@ struct KeyboardPage {
             })
             .accessibilityText(cellSaid(cell.how, cell.label, this.shown.syllablesSaid, i))
             .onClick(() => this.nineSidePicked(i, cell))
-            .gesture(LongPressGesture().onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
+            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(NINE_COLUMN, i, cell)))
             .id(`nine-side-${i}`)
         }
       }, (cell: ScrollCell, i: number) => `${this.shown.syllablesId}:${i}:${cell.label}:${cell.how}`)
@@ -1797,7 +1797,7 @@ struct KeyboardPage {
         })
       ClipboardBar({ colors: this.colors })
       if (this.editing.open) {
-        TitleRow({ title: '文本编辑', colors: this.colors, back: () => EDITING.close() })
+        EditTitle({ colors: this.colors, clipboard: this.barIcons.get('clipboard') })
       } else if (this.barState.moreTitled && this.moreShown()) {
         TitleRow({ title: '', colors: this.colors, back: () => togglePanel() })
       } else if (this.idle()) {
@@ -1895,7 +1895,7 @@ struct KeyboardPage {
               normal: { .backgroundColor(Color.Transparent) }
             })
             .onClick(() => this.columnPicked(cell))
-            .gesture(LongPressGesture().onAction(() => this.columnHeld(at, i, cell)))
+            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(at, i, cell)))
             .id(`side-${cell.label}`)
         }
       }, (cell: ScrollCell, i: number) => `${i}:${cell.label}:${cell.how}`)
@@ -2340,7 +2340,7 @@ struct KeyboardPage {
               normal: { .backgroundColor(Color.Transparent) }
             })
             .onClick(() => this.columnPicked(cell))
-            .gesture(LongPressGesture().onAction(() => this.columnHeld(WIDE_COLUMN + at, i, cell)))
+            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.columnHeld(WIDE_COLUMN + at, i, cell)))
             .id(`wide-${cell.label}`)
         }
       }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.label}:${cell.how}`)

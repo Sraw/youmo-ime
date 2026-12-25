@@ -20,7 +20,7 @@ import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } fr
 import {
   ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
-  CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
+  CategoryAsk, CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, isTable, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
@@ -61,10 +61,6 @@ interface Category {
   icon: Resource;
   tint: ResourceColor;
   url?: string;
-}
-
-interface CategoryAsk {
-  cat: string;
 }
 
 const CATEGORIES: Category[] = [

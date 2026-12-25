@@ -21,12 +21,19 @@ export const PHRASES_PAGE = 'pages/QuickPhrases';
 export const CLIPBOARD_PAGE = 'pages/Clipboard';
 export const THEMES_PAGE = 'pages/Themes';
 export const SETTINGS_PAGE = 'pages/Settings';
+// its 按键 page: a page and, after the ?, which of its categories
+export const KEYS_PAGE = 'pages/Settings?keys';
 export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 export const VOICE_PAGE = 'pages/VoiceSettings';
 export const VOICE_WRITING_PAGE = 'pages/VoiceWriting';
 export const TOOLBAR_PAGE = 'pages/ToolbarButtons';
+/** SETTINGS_PAGE's params: a category's own page. */
+export interface CategoryAsk {
+  cat: string;
+}
+
 // those the keyboard opens the app on
-export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE,
+export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE, KEYS_PAGE,
   KEY_SWIPES_PAGE, VOICE_PAGE, VOICE_WRITING_PAGE, TOOLBAR_PAGE];
 
 // what a page is opened with: VOICE_PAGE for its diagnostics alone (关于 → 诊断)

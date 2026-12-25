@@ -16,6 +16,18 @@ pub fn offered(im: &str, password: bool) -> bool {
     !password && im::writes_on_keys(im)
 }
 
+/// What is typed goes to quick input, Unicode or a lookup, told by the line `aux` above the code: a prompt (its colon, a
+/// hint after it at first), or anything with a code. The input method's label, shown alone for a second as it is switched to, is none.
+pub fn temp_mode(aux: &str, code_empty: bool, quick_input: bool) -> bool {
+    quick_input || !aux.is_empty() && (!code_empty || aux.contains([':', '：']))
+}
+
+/// [offered], and the keys shown now are written on: not under a `temp_mode` (quick input, Unicode), on `letters` alone
+/// (no numbers, symbols or emoji), nor with touch exploration, whose taps find keys.
+pub fn writable(im: &str, password: bool, temp_mode: bool, letters: bool, touch_exploring: bool) -> bool {
+    offered(im, password) && !temp_mode && letters && !touch_exploring
+}
+
 /// What the letters are written on by.
 #[derive(Clone, Debug, Default)]
 pub struct Writes<'a> {
@@ -32,10 +44,8 @@ pub struct Writes<'a> {
 impl Writes<'_> {
     pub fn on(&self) -> bool {
         self.open
-            && offered(self.im, self.password)
-            && !self.temp_mode
+            && writable(self.im, self.password, self.temp_mode, true, self.touch_exploring)
             && self.recognizer_loadable
-            && !self.touch_exploring
     }
 }
 
@@ -202,5 +212,30 @@ impl InkPad {
     fn read(&mut self) -> Read {
         self.reads += 1;
         Read { strokes: self.done.clone(), piece: self.piece, id: self.reads }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_label_alone_is_no_temp_mode() {
+        assert!(!temp_mode("", true, false));
+        assert!(!temp_mode("拼", true, false), "switched to");
+        assert!(temp_mode("拼", false, false), "looking up");
+        assert!(temp_mode("Unicode：（输入编码或名字）", true, false));
+        assert!(temp_mode("", true, true));
+    }
+
+    #[test]
+    fn writable_on_letters_alone() {
+        let pinyin = "pinyin";
+        assert!(writable(pinyin, false, false, true, false));
+        assert!(!writable(pinyin, true, false, true, false), "a password");
+        assert!(!writable("keyboard-us", false, false, true, false), "English");
+        assert!(!writable(pinyin, false, true, true, false), "quick input");
+        assert!(!writable(pinyin, false, false, false, false), "numbers");
+        assert!(!writable(pinyin, false, false, true, true), "a screen reader");
     }
 }

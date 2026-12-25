@@ -799,6 +799,24 @@ pub fn handwriting_offered(method: String, password: bool) -> bool {
     youmo_board::handwriting::offered(&method, password)
 }
 
+/// What is typed goes to quick input, Unicode or a lookup; the input method's label alone is none.
+#[napi(catch_unwind)]
+pub fn temp_mode(aux: String, code_empty: bool, quick_input: bool) -> bool {
+    youmo_board::handwriting::temp_mode(&aux, code_empty, quick_input)
+}
+
+/// ... and the keys shown now are written on: [temp_mode] quick input or Unicode, [letters] shown.
+#[napi(catch_unwind)]
+pub fn handwriting_writable(
+    method: String,
+    password: bool,
+    temp_mode: bool,
+    letters: bool,
+    touch_exploring: bool,
+) -> bool {
+    youmo_board::handwriting::writable(&method, password, temp_mode, letters, touch_exploring)
+}
+
 /// The test library's alone: the reading turn gave, each `<text><score>` as ink/check's golden.tsv has it.
 #[cfg(feature = "replay")]
 #[napi]

@@ -158,8 +158,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private var composing = false
 
-    // its panel is the only one with a line above a preedit (a TempPanel's auxUp), and what is typed in it is
-    // not the input method's
+    // what is typed in it is not the input method's
     private var tempMode = false
 
     // one for every keyboard: a switch of keyboards keeps what is typed
@@ -187,7 +186,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         if (entered && windowManager.isAttached(this) && RustQuickList.opens(AppPrefs.getInstance().internal.quickPhraseList.getValue(), true, !composing)) {
             windowManager.attachWindow(QuickPhraseListWindow())
         }
-        tempMode = data.auxUp.isNotEmpty()
+        tempMode = HandwritingMode.tempMode(data.auxUp.toString(), data.preedit.isEmpty(), data.quickPhrase)
         keyboards[currentKeyboardName]?.imTyping = composing && !tempMode
         typingClock.typed(composing && !tempMode)
         keyboards[currentKeyboardName]?.tempMode = tempMode
@@ -300,7 +299,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private fun attachLayout(target: String) {
         currentKeyboardName = target
         currentKeyboard?.let {
-            it.writesChanged = { writesChanged?.invoke() }
+            it.writesChanged = ::tellWrites
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
             it.say = { message, undo -> service.say(message, undo) }
@@ -324,6 +323,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
                 it.onPunctuationUpdate(punctuation.mapping)
             }
         }
+        tellWrites()
+    }
+
+    private fun tellWrites() {
+        bar.keysWritable(currentKeyboard?.writable == true)
         writesChanged?.invoke()
     }
 

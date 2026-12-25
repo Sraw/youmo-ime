@@ -35,6 +35,16 @@ class HandwritingModeTest {
         assertFalse(HandwritingMode.offered("", password = false))
     }
 
+    @Test
+    @Uat("HW-54")
+    fun theInputMethodsLabelAloneIsNoTempMode() {
+        assertFalse("switched to", HandwritingMode.tempMode("拼", codeEmpty = true, quickInput = false))
+        assertTrue("looking up", HandwritingMode.tempMode("拼", codeEmpty = false, quickInput = false))
+        assertTrue(HandwritingMode.tempMode("Unicode：（输入编码或名字）", codeEmpty = true, quickInput = false))
+        assertTrue(HandwritingMode.tempMode("", codeEmpty = true, quickInput = true))
+        assertFalse(HandwritingMode.tempMode("", codeEmpty = false, quickInput = false))
+    }
+
     private data class Row(
         val what: String,
         val open: Boolean = true,

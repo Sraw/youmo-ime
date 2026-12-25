@@ -32,11 +32,15 @@ internal class KeyWriting(
     private val im: () -> String,
     private val password: () -> Boolean,
     private val tempMode: () -> Boolean,
-    /** Told as [now] changes. */
+    /** Told as [now] or [ready] changes. */
     private val changed: () -> Unit = {},
 ) {
 
     var now = false
+        private set
+
+    /** The letters could be written on, whatever the input method and the field: the toolbar's 手写. */
+    var ready = true
         private set
 
     private val accessibility = view.context.getSystemService(AccessibilityManager::class.java)
@@ -85,12 +89,14 @@ internal class KeyWriting(
 
     fun update() {
         val was = now
+        val wasReady = ready
+        ready = !tempMode() && !exploring
         val would = open.getValue() &&
             HandwritingMode.writes(true, im(), password(), tempMode(), recognizerLoadable = true, touchExploring = exploring)
         now = would && PackStore.ready(PackKind.TEXT) && ink.loadable
         // the recognizer given up: the switch off, what failed told where it did
         if (would && !now && PackStore.ready(PackKind.TEXT)) open.setValue(false)
         area.fade(now, canvas())
-        if (now != was) changed()
+        if (now != was || ready != wasReady) changed()
     }
 }

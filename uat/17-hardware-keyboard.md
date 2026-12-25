@@ -416,3 +416,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：打开幽默输入法的设置页（不要关），用实体键盘打 ni；在系统里换到另一个输入法，再换回幽默输入法；到测试页点「普通文本」框，点屏幕键盘的 n i。
 - **预期**：候选栏有「你」，点了上屏。以前编码行有 `ni`，候选栏一直是工具栏，英文也没有候选，要重启应用。
 - **JVM**：`CandidatesAfterServiceRemadeTest.afterHardwareKeysANewServiceOnTheSameHostShowsCandidatesInTheBar`；另一头 `HostRestartRefocusTest.aHostRestartedUnderHardwareKeysIsToldToSendTheWindowsCandidates`（实体键盘打着字时引擎重启，光标旁的小窗还有候选）。设备上不跑。
+
+### HK-73 [P1] 鸿蒙：光标旁的小窗里有注音、编码提示和长按菜单
+- **前提**：B0，鸿蒙，**候选词注音** 选注音。
+- **操作**：按实体键 n i h a o，看小窗；长按第一个候选；再按一个字母。
+- **预期**：候选右边有注音；长按后小窗变高，候选下面是读音和菜单（和屏幕键盘上长按一样）；接着按字母菜单收起，小窗变回原来的高度。五笔开着编码提示时，候选后面有编码。

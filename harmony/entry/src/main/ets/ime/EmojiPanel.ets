@@ -10,7 +10,8 @@ import { EmojiBook, EmojiGroup, emojiInTone, EmojiQuery, emojiTones, QueryOutcom
 import { choiceUnder, EMOJI_CATEGORIES, EmojiCategory, EMOTICONS, PanelRow, rowsOf, startOf } from './EmojiData';
 import { css } from './scene/ScenePainter';
 import { EMOJI_TYPE, EMOTICON_TYPE, prefsOf, SymbolStore } from './Symbols';
-import { Typing } from './Typing';
+import { holdMs } from './CandidateBar';
+import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 const ASSET = 'engine/emoji.data';
@@ -347,6 +348,7 @@ export struct EmojiPanel {
   @Param high: number = 0;
   @Param wide: number = 0;
   @Local s: EmojiState = EMOJI_PANEL;
+  @Local shown: Shown = Typing.shown;
   private downX: number = 0;
   private slid: boolean = false;
 
@@ -388,7 +390,7 @@ export struct EmojiPanel {
         normal: { .backgroundColor(Color.Transparent) }
       })
       .onClick(() => this.s.pick(text))
-      .gesture(LongPressGesture({ duration: 300 }).onAction(() => this.s.hold(text, category)))
+      .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => this.s.hold(text, category)))
       // held, then slid along the choices and let go on one, or let go and one tapped
       .onTouch((e: TouchEvent) => this.slide(e))
   }
