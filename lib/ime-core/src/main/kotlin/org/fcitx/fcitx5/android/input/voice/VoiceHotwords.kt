@@ -28,10 +28,9 @@ object VoiceHotwords {
         val homophones: VoiceHomophones = VoiceHomophones.NONE,
         /** 生僻字屏蔽's held characters: none completed in the search nor typed. Not in [blockedWords], which match whole words. */
         val held: Set<String> = emptySet(),
+        /** The blocked as written, for what was recognized: also those the search cannot spell (A股, a sentence). */
+        val blockedWords: List<String> = emptyList(),
     ) {
-        /** As written, not spelled. */
-        val blockedWords: List<String> get() = blocked.split('/').filter { it.isNotEmpty() }.map { it.replace(" ", "") }
-
         /** The blocked words, then each held character as a token of its own. */
         val searchBlocked: String get() = (listOf(blocked).filter { it.isNotEmpty() } + held.sorted()).joinToString("/")
 
@@ -99,8 +98,16 @@ object VoiceHotwords {
             hotwords = spell { it in MINE },
             blocked = spell { it == UserWord.Kind.BLOCKED },
             held = chars.filterTo(HashSet()) { it in held },
+            blockedWords = blockedAsWritten(words),
         )
     }
+
+    // one character is blocked by its code alone, as in typing
+    private fun blockedAsWritten(words: List<UserWord>): List<String> = words
+        .filter { it.kind == UserWord.Kind.BLOCKED && it.table.isEmpty() }
+        .map { it.text.replace(" ", "") }
+        .filter { it.codePointCount(0, it.length) > 1 }
+        .distinct()
 
     private val MINE = setOf(UserWord.Kind.ADDED, UserWord.Kind.LEARNED)
 }

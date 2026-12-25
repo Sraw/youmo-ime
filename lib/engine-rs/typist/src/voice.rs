@@ -25,6 +25,8 @@ pub struct VoiceWords {
     pub homophones: VoiceHomophones,
     /// 生僻字屏蔽's held characters among the recognizer's tokens.
     pub held: BTreeSet<Text>,
+    /// The blocked as written, for what was recognized: also those the search cannot spell (A股, a sentence).
+    pub blocked_as_written: Vec<Text>,
 }
 
 impl VoiceWords {
@@ -34,12 +36,12 @@ impl VoiceWords {
             blocked: String::new(),
             homophones: VoiceHomophones::none(),
             held: BTreeSet::new(),
+            blocked_as_written: Vec::new(),
         }
     }
 
-    /// As written, not spelled.
     pub fn blocked_words(&self) -> Vec<Text> {
-        self.blocked.split('/').filter(|w| !w.is_empty()).map(|w| w.replace(' ', "").encode_utf16().collect()).collect()
+        self.blocked_as_written.clone()
     }
 
     /// The blocked words, then each held character as a token of its own.
@@ -70,6 +72,17 @@ pub fn unheld(words: Vec<RsUserWord>, held: &HashSet<Text>) -> Vec<RsUserWord> {
     words.into_iter().filter(|w| w.kind == RsUserWordKind::Blocked || !held.contains(&w.text.0)).collect()
 }
 
+// one character is blocked by its code alone, as in typing
+fn blocked_as_written(words: &[RsUserWord]) -> Vec<Text> {
+    let mut seen = HashSet::new();
+    words
+        .iter()
+        .filter(|w| w.kind == RsUserWordKind::Blocked && w.table.0.is_empty())
+        .map(|w| w.text.0.iter().copied().filter(|&c| c != u16::from(b' ')).collect::<Text>())
+        .filter(|w| char::decode_utf16(w.iter().copied()).nth(1).is_some() && seen.insert(w.clone()))
+        .collect()
+}
+
 /// `VoiceHotwords.ofUser`: added then learned as hotwords, blocked as blocked; [held] keeps only [chars]'.
 pub fn of_user(words: &[RsUserWord], held: &HashSet<Text>, chars: &[Text]) -> VoiceWords {
     let spell = |mine: bool| {
@@ -94,6 +107,7 @@ pub fn of_user(words: &[RsUserWord], held: &HashSet<Text>, chars: &[Text]) -> Vo
         blocked: spell(false),
         homophones: VoiceHomophones::none(),
         held: chars.iter().filter(|c| held.contains(*c)).cloned().collect(),
+        blocked_as_written: blocked_as_written(words),
     }
 }
 
@@ -217,6 +231,14 @@ mod tests {
         assert_eq!("幽 默 :5.0/佛 系", got.hotwords);
         assert_eq!("尬 聊/内 卷", got.blocked);
         assert_eq!(vec![t("尬聊"), t("内卷")], got.blocked_words());
+        // what the search cannot spell is looked for in what was recognized; one character by its code alone
+        let long = "一二三四五六七八九十一二三";
+        let words = ["A股", long, "\u{20BB6}仔", "佛", "\u{20BB6}", "A股"].map(|w| word(w, Blocked, ""));
+        let odd = of_user(&words, &HashSet::new(), &[]);
+        assert_eq!("", odd.blocked);
+        assert_eq!(vec![t("A股"), t(long), t("\u{20BB6}仔")], odd.blocked_words());
+        let many: Vec<_> = (0..MAX_USER + 5).map(|i| word(&format!("甲{i}"), Blocked, "")).collect();
+        assert_eq!(MAX_USER + 5, of_user(&many, &HashSet::new(), &[]).blocked_words().len());
         let off = got.with_habits(false);
         assert_eq!(("", "尬 聊/内 卷"), (off.hotwords.as_str(), off.blocked.as_str()));
         let learned_first = [word("幽默", Learned, ""), word("佛系", Learned, ""), word("幽默", Added, "")];

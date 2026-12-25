@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use youmo_voice::blocking::Fix;
-use youmo_voice::choice::Language;
+use youmo_voice::choice::{self, Heard, Language};
 use youmo_voice::fun::blocking::FunBlocking;
 use youmo_voice::fun::hints::{FAST_TARGET_NS, FunHints, HintFailed, HintSession, HintSystem};
 use youmo_voice::fun::talk::FunPace;
@@ -75,17 +75,11 @@ fn how_a_talk_starts() {
 #[test]
 fn the_talk_lines_read_as_the_kotlin_ones() {
     let quiet = youmo_voice::quiet::VoiceQuiet::new().summary();
-    let cpu = "hwcaps=asimddp variant=x";
-    let line = talk_line(
-        "closed",
-        &talk_line_enhanced(7, 2, 1, 0, Some(cpu)),
-        &talk_line_capture(Some(12.25), 3.0, 40),
-        &quiet,
-        true,
-    );
+    let line =
+        talk_line("closed", &talk_line_enhanced(7, 2, 1, 0), &talk_line_capture(Some(12.25), 3.0, 40), &quiet, true);
     assert_eq!(
         format!(
-            "voice talk: end=closed engine=fun oddsSpeech=7 blocks=2 wholes=1 partEnds=0 cpu=[{cpu}] envPeak=12.3 peakGainDb=3.0 vadWindows=40 {quiet} typed=1"
+            "voice talk: end=closed engine=fun oddsSpeech=7 blocks=2 wholes=1 partEnds=0 envPeak=12.3 peakGainDb=3.0 vadWindows=40 {quiet} typed=1"
         ),
         line
     );
@@ -95,7 +89,6 @@ fn the_talk_lines_read_as_the_kotlin_ones() {
         ),
         talk_line("done", &talk_line_base(3, 1), &talk_line_capture(None, 0.0, 0), &quiet, false)
     );
-    assert!(talk_line_enhanced(-1, -1, -1, -1, None).ends_with("cpu=[null]"));
 }
 
 // the likeliest is the text with 再见; no boundaries: a blocked word anywhere in the text stands
@@ -444,4 +437,19 @@ fn dropped_without_a_close_both_go_all_the_same() {
     drop(h);
     assert_eq!("close", log(&p, 0).last().unwrap());
     assert_eq!("close", log(&p, 1).last().unwrap());
+}
+
+// the search blocks a word spelled in its own tokens: one with letters, or a sentence, it cannot
+// @Uat("VO-10")
+#[test]
+fn a_blocked_word_the_search_cannot_block_is_taken_out_of_what_the_base_voice_hears() {
+    let sentence = "这一句话说得很长一共不止十二个字";
+    let choose = |blocked: &[&str], text: &str| {
+        let heard = Heard { nbest: vec![t(text)], scores: vec![0.0], text: t(text) };
+        let blocked: Vec<Text> = blocked.iter().map(|b| t(b)).collect();
+        choice::choose(&heard, &blocked, &mut standard(), &|_| false, || heard.clone())
+    };
+    assert_eq!(t("我买了 。"), choose(&["A股"], "我买了 A 股。"));
+    assert_eq!(Text::new(), choose(&[sentence], sentence));
+    assert_eq!(t("A股票"), choose(&["B股"], "A股票"));
 }

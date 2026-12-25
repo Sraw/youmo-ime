@@ -21,8 +21,8 @@ pub enum Fix {
     Redecode(Vec<Text>, Text),
 }
 
-// VoiceText takes out the spaces X-ASR puts by Chinese, and a blocked word is all Chinese
-fn typed(text: &[u16]) -> Text {
+// a blocked word has no space in it: VoiceText takes out those X-ASR puts by Chinese, not those by letters
+pub(crate) fn typed(text: &[u16]) -> Text {
     text.iter().copied().filter(|&c| !is_ws(c)).collect()
 }
 
