@@ -95,6 +95,15 @@ fn is_fcitx_space(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{0B}' | '\u{0C}')
 }
 
+// A file from someone's backup may be made to harm: the tree is freed a level a stack frame, a name found among its
+// siblings one by one. fcitx's own files go five levels deep and a few hundred lines.
+const MOST_LEVELS: usize = 16;
+const MOST_LINES: usize = 4096;
+
+fn too_deep(path: &str) -> bool {
+    path.split('/').nth(MOST_LEVELS).is_some()
+}
+
 /// `IniFile.read`, as `readFromIni`: lines trimmed, `#` lines skipped (a `# Key=Value` default is absent), split at
 /// the first `=`, nothing trimmed around it, the value unquoted, a line whose quote closes early skipped.
 pub fn read(text: &str) -> ConfigTree {
@@ -106,21 +115,30 @@ pub fn read(text: &str) -> ConfigTree {
 /// `IniFile.read(text, into)`.
 pub fn read_into(text: &str, into: &mut ConfigTree) {
     let mut group = String::new();
+    let mut lines = 0;
     // std::getline splits at \n alone; a \r before it goes with the trim
     for raw in text.split('\n') {
         let line = raw.trim_matches(is_fcitx_space);
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
+        lines += 1;
+        if lines > MOST_LINES {
+            return;
+        }
         if line.starts_with('[') && line.ends_with(']') {
             group = line[1..line.len() - 1].to_string();
-            into.at(&group);
+            if !too_deep(&group) {
+                into.at(&group);
+            }
         } else if let Some(eq) = line.find('=')
             && let Some(value) = unescape_for_value(&line[eq + 1..])
         {
             let name = &line[..eq];
             let path = if group.is_empty() { name.to_string() } else { format!("{group}/{name}") };
-            into.at(&path).value = value;
+            if !too_deep(&path) {
+                into.at(&path).value = value;
+            }
         }
     }
 }
@@ -288,6 +306,26 @@ mod tests {
         tree.at("Tab").value = "a\tb\\c".into();
         tree.at("G/Sub/K").value = "v".into();
         assert_eq!(pairs(&read(&write(&tree))), pairs(&tree));
+    }
+
+    #[test]
+    fn a_path_too_deep_is_skipped() {
+        for row in include_str!("../tests/data/ini_deep.tsv").lines().filter(|l| !l.starts_with('#')) {
+            let (text, kept) = row.split_once('\t').unwrap();
+            let got: Vec<_> =
+                pairs(&read(&text.replace("\\n", "\n"))).iter().map(|(p, v)| format!("{p}={v}")).collect();
+            assert_eq!(got.join(";"), kept, "{text}");
+        }
+    }
+
+    // both run the stack or the clock out where they are read whole
+    #[test]
+    fn a_file_made_to_harm_reads_as_little() {
+        let deep = "/".repeat(200_000);
+        assert!(pairs(&read(&format!("{deep}=x\n[{deep}]\na=1\n"))).is_empty());
+        let many: String = (0..1_000_000).map(|i| format!("k{i}=x\n")).collect();
+        let kept = pairs(&read(&many));
+        assert_eq!((kept.len(), kept[4095].0.as_str()), (4096, "k4095"));
     }
 
     #[test]

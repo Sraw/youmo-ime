@@ -164,6 +164,12 @@ impl Engine {
         ClipPieces(panel::ClipPieces::of(&text, most as usize, Some(&self.typist)))
     }
 
+    /// 删除前一个词: how many units of `before` go.
+    #[napi(catch_unwind)]
+    pub fn word_before(&self, before: Utf16String) -> u32 {
+        panel::word_before(&before, Some(&self.typist)).units as u32
+    }
+
     /// The readings a search matches by; none, and Latin letters still match.
     #[napi(catch_unwind)]
     pub fn clip_search(&self) -> ClipSearch {
@@ -175,6 +181,19 @@ impl Engine {
 #[napi(catch_unwind)]
 pub fn plain_clip_pieces(text: Utf16String, most: u32) -> ClipPieces {
     ClipPieces(panel::ClipPieces::of(&text, most as usize, None))
+}
+
+/// The candidate the command `name` picks of what is typed (`typing`), and not of English's words; null: none.
+#[napi(catch_unwind)]
+pub fn command_picks(name: String, typing: bool, english: bool) -> Option<i32> {
+    use youmo_board::shortcut::{KeyCommand, picks};
+    picks(KeyCommand::of_key(&name)?, typing, english)
+}
+
+/// [Engine::word_before] with no engine: a 汉字 at a time.
+#[napi(catch_unwind)]
+pub fn plain_word_before(before: Utf16String) -> u32 {
+    panel::word_before(&before, None).units as u32
 }
 
 /// [Engine::clip_search] with no engine: by letters, no pinyin.

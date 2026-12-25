@@ -19,7 +19,7 @@ import {
 import { PHRASES } from './Phrases';
 import { RARE_CHARS } from './RareChars';
 import {
-  EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportFailed, exportFound, exportToDo, exportUnsaved, FileMail, IMPORT_ASKED, IMPORT_DONE, IMPORT_TRIED, ImportAsk, importToDo,
+  EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportFailed, exportFound, exportToDo, exportUnsaved, FileMail, IMPORT_ASKED, IMPORT_DONE, IMPORT_TRIED, ImportAsk, importsToDo,
   MailFiles
 } from './WordFiles';
 import { WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
@@ -77,6 +77,9 @@ export const SWIPE_DOWN = 'swipe_down';
 export const SWIPE_LEFT = 'swipe_left';
 export const SWIPE_RIGHT = 'swipe_right';
 export const SPACE_MOVES = 'space_swipe_move_cursor';
+// 开发者's, not in a backup
+export const VERBOSE_LOG = 'verbose_log';
+export const FIELD_INSPECTOR = 'editor_info_inspector';
 export const QUICK_SWITCH = 'quick_switch_input_methods';
 // the keyboard's: the input method in use before the current one, for 🌐 to go back to after a restart
 export const LAST_OTHER_METHOD = 'last_other_input_method';
@@ -396,6 +399,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   methods: string[] = methodsOf('');
   /** 🌐 after a pause back to the one used before. */
   quickSwitch: boolean = true;
+  verboseLog: boolean = false;
+  fieldInspector: boolean = false;
   lastOtherMethod: string = '';
   // ZONES_HINT's hint since ZONES_HINT_AGAIN
   zonesHint: string = '';
@@ -501,8 +506,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // [app]: the app's file, [ime]: the keyboard's
   static from(app: Getter, ime: Getter): Settings {
     const s = new Settings();
+    // the bar's buttons and the commands flip both too
     const mode = (key: string): string => {
-      const v = app(key, FOLLOWING_SYSTEM);
+      const v = chosen(app, ime)(key, FOLLOWING_SYSTEM);
       return v === ENABLED || v === DISABLED ? v : FOLLOWING_SYSTEM;
     };
     const text = (get: Getter, key: string): string => {
@@ -593,6 +599,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.options = optionsOf(keys);
     s.methods = methodsOf(text(app, ENABLED_METHODS));
     s.quickSwitch = app(QUICK_SWITCH, true) !== false;
+    s.verboseLog = app(VERBOSE_LOG, false) === true;
+    s.fieldInspector = app(FIELD_INSPECTOR, false) === true;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
     s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
     s.systemRows = SYSTEM_ROWS.map((key: string) => {
@@ -715,10 +723,9 @@ export function clearsAll(request: string): boolean {
   return request.endsWith('-all');
 }
 
-// the import still waiting that a clear drops, as it would take what it brings: a plain one leaves imported words
-function importDropped(s: Settings, all: boolean): ImportAsk | undefined {
-  const waiting = importToDo(s);
-  return waiting !== undefined && (all || waiting.words < 0) ? waiting : undefined;
+// the imports still waiting that a clear drops, as it would take what they bring: a plain one leaves imported words
+function importsDropped(s: Settings, all: boolean): ImportAsk[] {
+  return importsToDo(s).filter((a: ImportAsk) => all || a.words < 0);
 }
 
 // what a clear does to the files still waiting, for its dialog
@@ -731,10 +738,10 @@ export function clearNotes(s: Settings, all: boolean): string[] {
     out.push(exportUnsaved(s) === undefined ? '上次导出没成，没有存下来：现在清掉就找不回来了。' :
       '重新导出没成，没存走的还是以前那份：那以后的词现在清掉就找不回来了。');
   }
-  const dropped = importDropped(s, all);
-  if (dropped !== undefined) {
-    out.push(`${dropped.name} 还没导入，清空后不再导入。`);
-  }
+  importsDropped(s, all).forEach((a: ImportAsk) => {
+    out.push(!all && a.id === s.importTried ? `${a.name} 可能正在导入：导完再清，里面的词、固定、屏蔽会留下。` :
+      `${a.name} 还没导入，清空后不再导入。`);
+  });
   return out;
 }
 
@@ -748,8 +755,10 @@ export function clearAsk(s: Settings, all: boolean, now: number, salt: number, d
     return [];
   }
   const out: [string, preferences.ValueType][] = all ? [[WORD_OPS, '']] : [];
-  if (importDropped(s, all) !== undefined) {
-    out.push([IMPORT_ASKED, '']);
+  const dropped = importsDropped(s, all);
+  if (dropped.length > 0) {
+    const left = importsToDo(s).filter((a: ImportAsk) => !dropped.some((d: ImportAsk) => d.id === a.id));
+    out.push([IMPORT_ASKED, left.length === 0 ? '' : JSON.stringify(left)]);
   }
   if (dropExport) {
     out.push([EXPORT_ASKED, 0]);

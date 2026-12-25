@@ -61,6 +61,14 @@ class ZhuyinKeyboard(
         const val NameNine = "ZhuyinNine"
         const val NameFull = "ZhuyinFull"
 
+        private val SAID = mapOf(
+            "a11y_filter_tone_1" to R.string.a11y_filter_tone_1,
+            "a11y_filter_tone_2" to R.string.a11y_filter_tone_2,
+            "a11y_filter_tone_3" to R.string.a11y_filter_tone_3,
+            "a11y_filter_tone_4" to R.string.a11y_filter_tone_4,
+            "a11y_key_tone_5" to R.string.a11y_key_tone_5,
+        )
+
         private fun sym(code: Int) = KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual)
 
         /** Null for anything but a zhuyin symbol or a tone mark of [ZhuyinKeys.MARKS]. */
@@ -192,6 +200,8 @@ class ZhuyinKeyboard(
         }
         code?.let(Keyboard::keyedChar)?.let { it to KeyRef(node.id, node.copy == 1) }
     }
+
+    override fun sceneString(name: String): String? = SAID[name]?.let(context::getString) ?: super.sceneString(name)
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val state = TextBoardState(address = address, langKey = showLangSwitchKey.getValue(), holdVoice = holdsToTalk)

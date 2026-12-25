@@ -11,6 +11,7 @@ use std::sync::Arc;
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
 use youmo_board::clipboard_pages::{self as pages, ClipboardAction, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
+use youmo_board::word_before::{self, WordBefore};
 use youmo_typist::typist::{Reply, Typist};
 
 /// The quick phrases as one engine was given them.
@@ -94,6 +95,13 @@ impl UsedPhrases {
     pub fn write(&self) -> io::Result<()> {
         self.files.keep(&self.changed)
     }
+}
+
+/// 删除前一个词's, by the engine's words; with none a 汉字.
+pub fn word_before(before: &[u16], engine: Option<&Typist>) -> WordBefore {
+    let runs = word_before::asks(before).into_iter().collect::<Vec<_>>();
+    let words = engine.filter(|_| !runs.is_empty()).and_then(|e| e.word_boundaries(runs).ok()).unwrap_or_default();
+    word_before::word_before(before, &words)
 }
 
 pub struct ClipPieces {

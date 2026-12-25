@@ -75,6 +75,7 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("EmojiBook::groups", on(&book, |b| assert!(b.groups().is_empty()))),
         ("EmojiBook::search", on(&book, |b| assert!(b.search(text("xiao")).is_empty()))),
         ("EmojiQuery::text", on(&query, |q| assert_eq!(q.text(), ""))),
+        ("EmojiQuery::command", on(&query, |q| assert!(matches!(q.command("clear".into()), QueryOutcome::Swallowed)))),
         ("EmojiQuery::clear", on(&query, |q| q.clear())),
         ("EmojiQuery::letters", on(&query, |q| assert_eq!(q.letters(text("x")), QueryOutcome::Swallowed))),
         ("EmojiQuery::backspace", on(&query, |q| assert_eq!(q.backspace(false), QueryOutcome::Swallowed))),

@@ -1285,6 +1285,32 @@ final class TypingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
+    /// 换行 on a page that sends on Enter, the keyboard's Return saying nothing of it: a line in its box of lines, nothing
+    /// in its one-line field, and not sent. (The page is a form: its scripts have not run on the simulator so far.)
+    // @Uat("KB-512")
+    func testNewLineOnAPageThatSends() {
+        func typed(_ html: String, lines: Bool) -> String {
+            launch(["-webField", "page <form>\(html)</form>"], methods: "keyboard-us,engine-pinyin", options: "key_swipes=@1\\nfull/q.down\tnew_line")
+            let field = (lines ? app.webViews.textViews : app.webViews.textFields).firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), app.debugDescription)
+            type("x")
+            let q = app.buttons["key-q"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            q.press(forDuration: 0.05, thenDragTo: q.withOffset(CGVector(dx: 0, dy: 50)), withVelocity: .default, thenHoldForDuration: 0.1)
+            type("a")
+            usleep(700_000)
+            return "\(field.value ?? "")".lowercased()
+        }
+        XCTAssertEqual(typed("<textarea rows=2 cols=8></textarea>", lines: true), "x\na")
+        XCTAssertEqual(typed("<input size=8>", lines: false), "xa")
+        // the key itself does send: the page goes
+        app.buttons["key-enter"].tap()
+        let line = app.webViews.textFields.firstMatch
+        let sent = NSPredicate { _, _ in !line.exists || "\(line.value ?? "")".lowercased() != "xa" }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: sent, object: nil)], timeout: 5), .completed)
+    }
+
     /// A chat page whose script clears its field after a word, telling the keyboard nothing: the next word as typed,
     /// not joined to the last. What the page did is printed (on the simulator its scripts have not run so far).
     func testEnglishWebSent() throws {

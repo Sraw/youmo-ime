@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.HostApi
@@ -151,5 +152,18 @@ class EnglishCapsUatTest {
         val h = english(text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, autoCaps = false)
         h.tap(h.letter('a'))
         assertEquals("句首自动大写 off", "a", h.typed())
+    }
+
+    // the panel's own ground covered the letters, which came back with no case
+    @Test
+    @Uat("EN-61")
+    fun backFromAPanelASentenceStillStartsWithACapital() {
+        val h = english(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
+        h.after(500)
+        h.tap(h.described(h.service.getString(R.string.text_editing)))
+        h.tap(h.described(h.service.getString(R.string.back_to_keyboard)))
+        h.tap(h.letter('h'))
+        assertEquals("H", h.typed())
     }
 }

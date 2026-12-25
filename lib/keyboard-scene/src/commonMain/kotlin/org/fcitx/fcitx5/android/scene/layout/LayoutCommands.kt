@@ -16,8 +16,13 @@ internal object LayoutCommands {
         "shortcut:tone_2", "shortcut:tone_3", "shortcut:tone_4", "shortcut:toolbar", "shortcut:panel", "shortcut:singles",
     )
 
-    private val COMMANDS_081 =
-        setOf("shortcut:repeat_commit", "shortcut:cursor_left", "shortcut:cursor_right", "shortcut:cursor_up", "shortcut:cursor_down")
+    private val COMMANDS_081 = setOf(
+        "shortcut:repeat_commit", "shortcut:cursor_left", "shortcut:cursor_right", "shortcut:cursor_up", "shortcut:cursor_down",
+        "shortcut:candidate_2", "shortcut:candidate_3", "shortcut:new_line", "shortcut:delete_word", "shortcut:kaomoji",
+        "shortcut:clipboard_favorites", "shortcut:switch_language", "shortcut:im_pinyin", "shortcut:im_shuangpin", "shortcut:im_wubi",
+        "shortcut:im_cangjie", "shortcut:im_ziranma", "shortcut:im_erbi", "shortcut:im_wubi_pinyin", "shortcut:im_stroke",
+        "shortcut:im_english", "shortcut:one_handed", "shortcut:key_sound", "shortcut:vibration",
+    )
 
     /** 按键: another key's tap. */
     const val PRESS = "shortcut:press_"

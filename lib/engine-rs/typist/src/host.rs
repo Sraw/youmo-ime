@@ -42,10 +42,10 @@ pub(crate) fn strings() -> RsHostStrings {
         half: "（半角）".into(),
         offers: of(&[
             "忘记词汇",
-            "以自定义词组的方式置顶",
-            "从自定义词组中删除",
+            "以自定义短语的方式置顶",
+            "从自定义短语中删除",
             "不再显示这个词",
-            "从自定义词组中删除",
+            "从自定义短语中删除",
             "从常用词中删除",
             "往后排",
             "取消往后排",
@@ -60,7 +60,7 @@ pub(crate) fn strings() -> RsHostStrings {
         quick_phrase_add: "＋添加".into(),
         quick_phrase_hint: "打关键词，或点＋添加自己的".into(),
         unicode_aux: "Unicode：".into(),
-        unicode_hint: "(输入编码或者描述来搜索 Unicode 字符)".into(),
+        unicode_hint: "打英文名（arrow）或编码（2192）找字符".into(),
         char_names: of(&[
             "中日韩统一表意文字-%X",
             "韩文音节 %s",

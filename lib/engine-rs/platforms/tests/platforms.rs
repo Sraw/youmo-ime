@@ -657,6 +657,30 @@ fn a_setting_search_leaves_out_is_on_no_page() {
     );
 }
 
+/// What a page notes of itself, or was told, and shows as no row.
+const NOTES: [&str; 4] =
+    ["symbol_panel_category", "clipboard_page", "expanded_zones_hint_seen", "zhuyin_traditional_told"];
+
+/// A switch of this device alone (`local`), which youmo-settings' test passes over, that a page offers is found there.
+#[test]
+fn a_local_switch_a_page_offers_is_found_by_search() {
+    use youmo_settings::search::{index, pages, words::Language};
+    let mut problems = Vec::new();
+    for (p, code) in platforms() {
+        let table = pages::PLATFORMS.into_iter().find(|t| t.id == p.name).unwrap();
+        let level = youmo_settings::device::Level::High;
+        let now = index::Now { language: Language::Chinese, level, table_layouts: true, commands: &[] };
+        let entries = index::entries(table, &now);
+        for d in schema().iter().filter(|d| d.local && d.platforms.contains(&p.name) && !NOTES.contains(&d.key)) {
+            let offered = code.offering(d.key);
+            if !offered.is_empty() && !entries.iter().any(|e| e.id == format!("pref:{}", d.key)) {
+                problems.push(format!("{}: {offered} offers {}, which search does not find", p.name, d.key));
+            }
+        }
+    }
+    none(problems);
+}
+
 /// A command a platform does is found there: its title is in `search/rows.rs`, the strokes' and tones' in one.
 #[test]
 fn every_command_done_is_found() {

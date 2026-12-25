@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.utils
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
@@ -90,6 +91,11 @@ object AppUtil {
         )
         return true
     }
+
+    /** 备份全部's file [uri], opened as one from another app is, in place of the guide. */
+    fun launchRestore(context: Context, uri: Uri) = context.startActivity(
+        Intent(Intent.ACTION_VIEW, uri, context, MainActivity::class.java).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    )
 
     fun launchClipboardEdit(context: Context, id: Int) = KeyboardPages.open {
         context.startActivity<ClipboardEditActivity> {

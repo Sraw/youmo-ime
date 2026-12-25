@@ -14,9 +14,9 @@ import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.data.pack.DeviceEngineSupport
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.input.InputView
 import org.fcitx.fcitx5.android.input.fieldIdentity
-import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.manifest
@@ -174,15 +174,9 @@ object VoiceFeature {
         if (manifest.engine != VoiceEngine.FUN) return context.getString(R.string.voice_engine_xasr)
         if (!funLoads()) return context.getString(R.string.voice_fun_unavailable)
         val current = context.getString(R.string.voice_engine_fun)
-        val streams = streams(VoiceFunCalibration.of(context).load(manifest.version)) ?: return current
+        val streams = RustVoiceRun.streams(VoiceFunCalibration.of(context).load(manifest.version)) ?: return current
         return context.getString(R.string.voice_engine_estimate, current, context.getString(if (streams) R.string.voice_estimate_stream else R.string.voice_estimate_parts))
     }
 
-    /** Text while speaking if a tick of an 8 s part, the longest, takes a second at most; null: nothing learnt yet. */
-    internal fun streams(state: FunCalibration.State): Boolean? =
-        if (state.samples <= 0) null else state.tickMs0 + LONGEST_PART_S * state.tickMsPerS <= STREAM_TICK_MS
-
     private const val PASSWORD = "a password field"
-    private const val LONGEST_PART_S = 8
-    private const val STREAM_TICK_MS = 1000
 }

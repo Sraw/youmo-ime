@@ -30,6 +30,9 @@ pub const SAMPLE_RATE: i32 = 16_000;
 pub const WINDOW: usize = 512;
 /// The base recognizer's last word needs this much silence after it to come out.
 pub const TAIL_PADDING: usize = (SAMPLE_RATE * 242 / 100) as usize;
+/// Windows the base recognizer is fed before its answers are waited for, a read's worth: an endpoint is told without
+/// where it was, so the sound held back while the models loaded, fed at once, would put the next segment's start at its end.
+const FED_AT_ONCE: usize = 4;
 const FINISH_MS: i64 = 15_000;
 // what measures ends within seconds of a talk's begin; a load of its own stuck would hold the room for good
 const ROOM_MS: i64 = 120_000;
@@ -244,6 +247,7 @@ pub struct VadAsk {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum VoiceOp {
+    /// Answered whatever it asks; with nothing to ask, only to be told once the ops before it are answered.
     RunVad(Vec<VadAsk>),
     FeedStream(Vec<f32>),
     /// The padding fed as zeroes, the input finished and decoded: told as [VoiceEvent::Final].
@@ -366,6 +370,8 @@ pub struct VoiceRun {
     capturing: bool,
     mic_open: bool,
     fed: VecDeque<Fed>,
+    // the base recognizer's answers to what it was just fed still to come, then an empty Vad
+    feeding: bool,
     // recognizing
     models: Option<Models>,
     // told before the models came in
@@ -435,6 +441,7 @@ impl VoiceRun {
             capturing: true,
             mic_open: true,
             fed: VecDeque::new(),
+            feeding: false,
             models: None,
             heat: None,
             steps: VecDeque::new(),
@@ -526,6 +533,7 @@ impl VoiceRun {
                 self.now = now;
                 self.pcm(&samples, now, at);
             }
+            VoiceEvent::Vad(answers) if answers.is_empty() => self.feeding = false,
             VoiceEvent::Vad(answers) => self.vad(&answers),
             VoiceEvent::Partial(text) => self.partial(&text),
             VoiceEvent::Endpoint { result, heard } => self.endpoint(&result, &heard, false),
@@ -734,10 +742,18 @@ impl VoiceRun {
 
     // what the capture heard, to the recognizer once it is in
     fn feed(&mut self) {
-        if self.models.is_none() {
+        let Some(m) = &self.models else { return };
+        if self.feeding {
             return;
         }
+        let mut most = if m.engine == Engine::Base { FED_AT_ONCE } else { usize::MAX };
         while let Some(f) = self.fed.pop_front() {
+            if most == 0 {
+                self.fed.push_front(f);
+                self.feeding = true;
+                return self.op(VoiceOp::RunVad(Vec::new()));
+            }
+            most -= 1;
             match f {
                 Fed::Window(samples, odds, now) => {
                     let m = self.models.as_mut().expect("loaded");
@@ -1003,7 +1019,7 @@ impl VoiceRun {
             None => session::talk_line_base(m.segments.kept, m.segments.dropped),
             Some(f) => {
                 let (blocks, wholes, part_ends) = self.fun_counts.unwrap_or((f.blocks_so_far() as i32, -1, -1));
-                session::talk_line_enhanced(self.odds.speech, blocks, wholes, part_ends, None)
+                session::talk_line_enhanced(self.odds.speech, blocks, wholes, part_ends)
             }
         };
         let gain = &self.read.gain;

@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.transition.Slide
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.CapabilityFlags
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
@@ -335,12 +336,16 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the wide screen's side area goes beside it. */
     val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
 
+    private var side: BaseKeyboard? = null
+
     /** A wide screen's side area: its keys type as this window's keyboards do. */
     fun attachSide(keyboard: BaseKeyboard) {
+        side = keyboard
         keyboard.keyActionListener = keyActionListener
         keyboard.popupActionListener = popupActionListener
         keyboard.say = { message, undo -> service.say(message, undo) }
         keyboard.typingTouches.clock = typingClock
+        keyboard.onPunctuationUpdate(punctuation.mapping)
     }
 
     var onLayoutShown: (() -> Unit)? = null
@@ -356,7 +361,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         keyboardView.post {
             if (told.getValue()) return@post
             told.setValue(true)
-            service.say(R.string.zhuyin_traditional_hint)
+            service.say(service.getString(R.string.zhuyin_traditional_hint), ms = EngineNotices.ONCE_MS)
         }
     }
 
@@ -408,11 +413,13 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     fun inputFinished(): Boolean {
         keyboards.values.forEach { it.forgetStroke() }
         typingClock.reset()
-        return keyboards[currentKeyboardName]?.columns?.dismissMenu() == true
+        // both: a menu may be up on either
+        return listOfNotNull(keyboards[currentKeyboardName], side).count { it.columns.dismissMenu() } > 0
     }
 
     /** A scroll column's menu. */
-    override fun menuTakes(downTime: Long): Boolean = keyboards[currentKeyboardName]?.columns?.takes(downTime) == true
+    override fun menuTakes(downTime: Long): Boolean =
+        listOfNotNull(keyboards[currentKeyboardName], side).any { it.columns.takes(downTime) }
 
     fun switchLayout(to: String, remember: Boolean = true) {
         val lastSymbol = lastSymbolType
@@ -494,7 +501,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         val traits = info.toEditorTraits()
         service.stickyInfo = info
         // those kept for later too: a number keyboard shown next must not open where another field's was left
-        if (!sameField) keyboards.values.forEach { it.columns.toStart() }
+        if (!sameField) (keyboards.values + listOfNotNull(side)).forEach { it.columns.toStart() }
         val was = sticky.mode
         val kept = sticky.fieldStarted(traits.isPlainText, traits.number, info.fieldIdentity(), identical, service.restartingInput)
         if (kept) Timber.d("number keyboard kept: %s", was) else if (sticky.mode != was) Timber.d("number keyboard let go: %s", was)
@@ -589,6 +596,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     override fun onPunctuationUpdate(mapping: Map<String, String>) {
         currentKeyboard?.onPunctuationUpdate(mapping)
+        side?.onPunctuationUpdate(mapping)
     }
 
     override fun onReturnKeyDrawableUpdate(appearance: ReturnKeyAppearance) {
@@ -601,6 +609,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.popupActionListener = popupActionListener
             it.onAttach()
         }
+        // back from a panel: the letters came back with no case
+        updateAutoCaps()
         notifyBarLayoutChanged()
     }
 

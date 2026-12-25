@@ -41,7 +41,8 @@ class PacksFragment : PaddingPreferenceFragment() {
         super.onCreate(savedInstanceState)
         picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isEmpty()) return@registerForActivityResult
-            if (!PackImports.start(requireContext(), uris)) requireContext().toast(R.string.pack_import_busy)
+            PackImports.busy()?.let { return@registerForActivityResult requireContext().toast(it) }
+            PackImports.start(requireContext(), uris)
         }
     }
 
@@ -61,8 +62,9 @@ class PacksFragment : PaddingPreferenceFragment() {
         importRow = Preference(ctx).apply {
             key = IMPORT_KEY
             setup(ctx.getString(R.string.pack_import), ctx.getString(R.string.pack_import_summary)) {
-                if (PackImports.running.value != null) {
-                    ctx.toast(R.string.pack_import_busy)
+                val busy = PackImports.busy()
+                if (busy != null) {
+                    ctx.toast(busy)
                 } else {
                     // a .youmopack has no MIME type: any file, refused by content if no pack
                     picker.launch(arrayOf("*/*"))

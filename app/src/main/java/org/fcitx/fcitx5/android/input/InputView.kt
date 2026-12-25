@@ -747,6 +747,8 @@ class InputView(
     fun finishInput(finishingInput: Boolean) {
         hold?.inputEnded(if (finishingInput) Hold.InputEnd.LEFT else Hold.InputEnd.HIDDEN)
         if (!finishingInput) keyboardWindow.keyboardHidden()
+        // not left to the engine's emptied list: a slow one's menu would take the app's next Back
+        dismissCandidateMenu()
         keyboardWindow.inputFinished()
         ClipboardWindow.inputFinished()
         floatingController.inputEnded()

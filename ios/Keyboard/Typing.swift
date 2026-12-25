@@ -323,6 +323,31 @@ final class Typing {
         keepPrevious()
     }
 
+    /// 中英切换; false with nothing to go to.
+    func switchLanguage() -> Bool {
+        if password {
+            password = false
+            // English shown there over a Chinese one: back to that
+            guard english else { return true }
+        }
+        let moved = methods.switchLanguage()
+        keepPrevious()
+        return moved
+    }
+
+    /// The command's switch to an input method: whether it is in the user's list; nil for another command.
+    func switchNamed(_ command: String) -> Bool? {
+        let added = methods.switchNamed(name: command)
+        if added == true { password = false }
+        keepPrevious()
+        return added
+    }
+
+    /// 删除前一个词: how many characters of [before] ⌫'s swipe takes; word_before.rs's READ.
+    func wordLength(before: String) -> Int {
+        Int(wordBefore(before: String(before.suffix(256)), engine: engine))
+    }
+
     private var quickOn: Bool { Shared.settings?.object(forKey: InputMethod.quickSwitchKey) as? Bool ?? true }
 
     private static var nowMs: Int64 { KeyClock.now() }

@@ -1,0 +1,10 @@
+<!-- ^_^: the kaomoji command -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M3,12L7,7 11,12H8.7L7,9.9 5.3,12ZM13,12L17,7 21,12H18.7L17,9.9 15.3,12ZM8,15H16V17H8Z" />
+</vector>

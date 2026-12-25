@@ -33,7 +33,7 @@ bytes	sound-space.wav	96044	9ed165c4944c2d43
 image	l-key-p.png	98	148	2097152	false	14185e7502f13da5
 image	l-key-function-p.png	98	148	2097152	false	14185e7502f13da5
 image	l-key-space-p.png	98	148	2097152	false	14185e7502f13da5
-xml	4123
+xml	4278
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Lake" variants="light" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.0" preview="preview.png"/>
@@ -79,6 +79,8 @@ xml	4123
   <style select="key.function:pressed" fill="image(l-key-function-p.png, 0 0 0 0, 3x)" overlay="transparent"/>
   <style select="key.space" fill="#00000000" color="transparent" icon-color="transparent"/>
   <style select="key.space:pressed" fill="image(l-key-space-p.png, 0 0 0 0, 3x)" overlay="transparent"/>
+  <style select="key.enter" fill="#00000000"/>
+  <style select="key.enter:pressed" fill="image(l-key-function-p.png, 0 0 0 0, 3x)" overlay="transparent"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="candidate" color="@candidateText"/>
   <style select="candidate:first" color="@first"/>

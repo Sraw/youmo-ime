@@ -304,11 +304,13 @@
     <string name="export_user_data_too_big">沒有備份：內容超過 2 GB 或 5 萬個檔案</string>
     <string name="export_user_data_failed">沒有備份成，再試一次</string>
     <string name="backup_lacks_too_big">%1$s：這一項太大，還原時會跳過</string>
+    <string name="backup_lacks_learning_too_big">%1$s：太大，沒有備份</string>
     <string name="backup_lacks_setting">還原到 iPhone 或鴻蒙手機時沒有這項設定：%1$s（取值太長或認不出）</string>
     <string name="backup_lacks_name">%1$s：名稱不能用，或和另一個只差大小寫，沒有帶上</string>
     <string name="backup_lacks_favorites">剪貼簿收藏太多：較早的 %1$s 條沒有帶上</string>
     <string name="backup_not_checked">沒能核對備份有沒有寫完整：在「從備份還原」裡選它，確認框裡寫著是 %1$s 做的備份，就是好的，看完點取消</string>
     <string name="backup_left_damaged">選的那個檔案可能已經不完整，別當備份用</string>
+    <string name="export_left_damaged">沒有寫完，選的那個檔案可能已經壞了</string>
     <string name="backup_lacks_favorites_unread">剪貼簿收藏沒有帶上：現在讀不了，重新啟動手機後再備份一次</string>
     <string name="confirm_import_user_data">匯入使用者資料會覆寫設定、自訂短語、常用詞、語音寫法、快速輸入和剪貼簿的最近條目（剪貼簿收藏和手機上的合併，手機上的收藏都留著），標點用內建的（備份裡沒有的，手機上的也刪掉：0.5.1 以前的備份沒有快速輸入，自己加的條目會沒了，關掉的內建表會重新打開；0.6.0 以前的備份沒有常用詞，0.7.0 以前的沒有語音寫法，手機上的會沒了；備份裡沒有生僻字屏蔽的（0.6.1 以前的，或做備份時沒開過它），還原後它是關的），學到的和詞庫與手機上現有的合併；重新啟動後生效。是否繼續？</string>
     <string name="confirm_import_android_backup">這是幽默輸入法 %1$s 在 %2$s 做的備份。還原會覆寫設定、自訂短語、常用詞、生僻字屏蔽、語音寫法和快速輸入，標點用內建的（備份裡沒有的配置，手機上的也刪掉）；學到的詞、匯入的詞庫和剪貼簿收藏與手機上現有的合併，剪貼簿最近記錄不動；同名的主題和版面換成備份裡的。%3$s%4$s重啟應用後生效。繼續嗎？</string>
@@ -522,6 +524,7 @@
     <string name="a11y_filter_tone_2">二聲</string>
     <string name="a11y_filter_tone_3">三聲</string>
     <string name="a11y_filter_tone_4">四聲</string>
+    <string name="a11y_key_tone_5">輕聲</string>
     <string name="a11y_filter_clear">清空聲調和筆畫</string>
     <string name="expanded_nothing_left">沒有符合的候選</string>
     <string name="a11y_add_item">新增</string>
@@ -636,7 +639,7 @@
     <string name="learning_unpin">取消固定</string>
     <string name="learning_demote">往後排</string>
     <string name="learning_undemote">取消往後排</string>
-    <string name="learning_delete_phrase">從自訂詞組中刪除</string>
+    <string name="learning_delete_phrase">從自訂短語中刪除</string>
     <string name="learning_no_predict">不再聯想</string>
     <string name="learning_why">為什麼排在這</string>
     <string name="learning_block_everywhere">以後打字、手寫、語音、聯想都不再出現「%1$s」。</string>
@@ -666,7 +669,7 @@
     <string name="learning_done_unpin">已取消固定「%1$s」</string>
     <string name="learning_done_demote">已把「%1$s」往後排</string>
     <string name="learning_done_undemote">已取消往後排「%1$s」</string>
-    <string name="learning_done_delete_phrase">已從自訂詞組中刪除「%1$s」</string>
+    <string name="learning_done_delete_phrase">已從自訂短語中刪除「%1$s」</string>
     <string name="learning_done_no_predict">不再聯想「%1$s」</string>
     <string name="learning_undo_gone">已經復原不了了</string>
     <string name="learning_undo_failed">沒撤銷成：學到的詞現在存不下</string>
@@ -801,7 +804,7 @@
     <string name="words_section_manage">詞</string>
     <string name="words_section_files">檔案</string>
     <string name="learning_backups">學習備份</string>
-    <string name="learning_backups_summary">從備份還原，或另存一份</string>
+    <string name="learning_backups_summary">還原學到的詞，或另存一份</string>
     <string name="learning_auto_backup">自動備份</string>
     <string name="learning_auto_backup_summary">每 7 個打字日存一份，只留最近 2 份；存在輸入法自己的目錄，別的 App 拿不到，解除安裝輸入法就沒了</string>
     <string name="learning_voice_ask">改錯後問要不要記住</string>
@@ -822,7 +825,7 @@
     <string name="engine_failed_to_load">輸入引擎載入失敗，現在打不了中文。請重新安裝應用。</string>
     <string name="engine_pack_first">先匯入文字包，詞庫才打得開：設定 → 資源包</string>
     <string name="engine_unavailable_here">輸入引擎沒能載入，這裡現在用不了</string>
-    <string name="learning_restore">從備份還原</string>
+    <string name="learning_restore">還原學到的詞</string>
     <string name="learning_restore_summary">本輸入法的備份或匯出的詞表，和手機上現有的合併</string>
     <string name="learning_restore_confirm">把 %1$s 的備份（%2$s）和手機上學到的合併？次數取兩邊較大的；固定、封鎖、首選衝突時以手機上的為準。還原前會先另存一份現在的，後悔了可以退回。</string>
     <string name="learning_restore_confirm_undated">把這份備份（%1$s）和手機上學到的合併？次數取兩邊較大的；固定、封鎖、首選衝突時以手機上的為準。還原前會先另存一份現在的，後悔了可以退回。</string>
@@ -922,6 +925,7 @@
     <string name="scheme_import_title">匯入這個方案？</string>
     <string name="scheme_import_failed">沒有匯入</string>
     <string name="scheme_save_failed">沒能儲存</string>
+    <string name="scheme_export_gone">這個方案已經不在了，沒有存成檔案</string>
     <string name="scheme_saved">已儲存</string>
     <string name="scheme_same_as">和內建的%1$s一樣</string>
     <string name="scheme_twin_same">已經有鍵位一樣的「%1$s」。取代後它學到的順序都在</string>
@@ -1006,6 +1010,7 @@
     <string name="im_shuangpin_keys18">雙拼 · 18 鍵</string>
     <string name="im_shuangpin_nine">雙拼 · 九鍵</string>
     <string name="popup_overrides_code_rejected">%1$s 是鍵盤內部用的按鍵碼，不能設成按鍵字元。</string>
+    <string name="popup_overrides_too_long">每項最多 %1$d 個字，沒有加上；長的請用滑動的文字。</string>
     <string name="t9_english_typing">九鍵英文打法</string>
     <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱框和終端機裡總是連按</string>
     <string name="t9_english_predictive">預測</string>
@@ -1120,6 +1125,8 @@
     <string name="engine_data_aux_hexing">鶴形輔助碼表：小鶴音形（何海峰的方案，https://flypy.cc）的雙形，qqj-jj/yehe 拆字。取自萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「野鹤」一欄，轉成了 字=碼 的格式；萬象拼音按 CC BY 4.0 散布這個檔案，碼的原作者沒有另外說明授權，作者要求就移除</string>
     <string name="engine_data_aux_huma">虎碼首末輔助碼表：虎碼（https://www.tiger-code.com）首、末兩個字根的碼。取自萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「虎码首末」一欄，轉成了 字=碼 的格式；萬象拼音按 CC BY 4.0 散布這個檔案，碼的原作者沒有另外說明授權，作者要求就移除</string>
     <string name="engine_data_stroke_order">筆畫輸入、筆畫篩選和字卡的筆順（大陸規範筆順）：最初取自 cnchar（theajack/cnchar），之後由本專案維護校正</string>
+    <string name="engine_data_icons">鍵盤圖示：Material Icons</string>
+    <string name="license_website">開啟網站</string>
     <string name="im_auto_select">打滿碼只有一個字時直接上屏</string>
     <string name="im_auto_select_summary">關掉後不自動上屏，等打下一碼時再上屏</string>
     <string name="im_top_on_next">再按接不上的鍵時頂第一個上屏</string>
@@ -1237,6 +1244,7 @@
     <string name="long_press_none">長按這個鍵不彈出字元。</string>
     <string name="long_press_off">這個鍵的長按已關。新增字元就重新開啟。</string>
     <string name="long_press_newer">長按字元是新版本的應用程式設定的：原樣保留，這裡不能改。</string>
+    <string name="swipes_newer">上下左右滑是新版本的應用程式設定的：原樣保留，這裡不能改。</string>
     <string name="scroll_list_remove">刪除「%1$s」</string>
     <string name="scroll_list_removed">已刪除「%1$s」</string>
     <string name="scroll_list_moved_to_front">已移到最前</string>
@@ -1409,6 +1417,7 @@
     <string name="engine_unloadable">輸入法資料無法載入，請重新安裝應用程式；如果是匯入的碼表，請重新匯入。</string>
     <string name="config_unreadable">部分輸入設定讀取失敗。這些設定原樣保留：這次先按預設值打字，變更在重新啟動手機前不會儲存。</string>
     <string name="config_not_settled">輸入設定暫時無法就位。這次打字可能用的是預設設定，變更在重新啟動手機前不會儲存。</string>
+    <string name="config_not_written">輸入設定沒存下，重新啟動後會變回原來的。儲存空間可能滿了，騰出一些再改一次</string>
     <string name="theme_file_missing">你的某個主題缺了圖片或字型檔案（被刪掉，或還原的備份裡沒有），這個主題不再列出。重新匯入它就能再用。</string>
     <string name="user_data_unreadable">部分你新增的內容（自訂短語、快速輸入、主題）讀取失敗或無法就位。它們原樣保留、不會被覆蓋：這次暫時缺少或改用內建的。重新啟動手機後再試。</string>
     <string name="user_data_not_settled">你新增的內容和設定這次無法就位，暫時不能修改、備份或還原。重新啟動手機後再試。</string>
@@ -1568,8 +1577,8 @@
     <string name="host_default_group">預設</string>
     <string name="host_half">（半形）</string>
     <string name="host_offer_forget">忽略字詞</string>
-    <string name="host_offer_pin">作為自訂字詞置頂</string>
-    <string name="host_offer_delete_phrase">從自訂字詞中刪除</string>
+    <string name="host_offer_pin">作為自訂短語置頂</string>
+    <string name="host_offer_delete_phrase">從自訂短語中刪除</string>
     <string name="host_offer_block">不再顯示這個詞</string>
     <string name="host_offer_demote">往後排</string>
     <string name="host_offer_undemote">取消往後排</string>
@@ -1579,7 +1588,7 @@
     <string name="host_tip_simplified">切換至簡體中文: 已啟用簡體中文。</string>
     <string name="host_quick_phrase_aux">快速輸入：</string>
     <string name="host_unicode_aux">Unicode：</string>
-    <string name="host_unicode_hint">(輸入編碼或者描述來搜尋 Unicode 字元)</string>
+    <string name="host_unicode_hint">打英文名（arrow）或編碼（2192）找字元</string>
     <string name="host_cjk_ideograph" formatted="false">中日韓統一表意文字-%X</string>
     <string name="host_hangul_syllable" formatted="false">韓文音節 %s</string>
     <string name="host_non_private_high_surrogate">&lt;非專用高半代理區></string>
@@ -1637,6 +1646,7 @@
     <string name="favorites_empty_long_press">在「最近」裡長按一條，選「收藏」</string>
     <string name="favorites_empty_history_off">打開「監聽剪貼簿」，複製後在「最近」裡長按收藏</string>
     <string name="favorites_empty_limit_zero">剪貼簿歷史上限是 0，複製的內容不會留下。調大上限後，在「最近」裡長按收藏</string>
+    <string name="recent_empty_limit_zero">剪貼簿歷史上限是 0，複製的內容不會留下</string>
     <string name="delete_all_recent">要刪除全部最近條目嗎？收藏不受影響。</string>
     <string name="delete_all_recent_filtered">要刪除全部最近條目嗎？包括沒顯示出來的。收藏不受影響。</string>
     <string name="delete_all_recent_description">刪除全部最近條目</string>
@@ -1724,6 +1734,22 @@
     <string name="shortcut_tone_3">三聲</string>
     <string name="shortcut_tone_4">四聲</string>
     <string name="shortcut_toolbar">展開/收起工具列</string>
+    <string name="shortcut_candidate_2">選第二個候選</string>
+    <string name="shortcut_candidate_3">選第三個候選</string>
+    <string name="shortcut_new_line">換行</string>
+    <string name="shortcut_delete_word">刪除前一個詞</string>
+    <string name="shortcut_kaomoji">顏文字</string>
+    <string name="shortcut_clipboard_favorites">剪貼簿收藏</string>
+    <string name="shortcut_switch_language">中英切換</string>
+    <string name="shortcut_im_pinyin">切到拼音</string>
+    <string name="shortcut_im_shuangpin">切到雙拼</string>
+    <string name="shortcut_im_wubi">切到五筆</string>
+    <string name="shortcut_im_cangjie">切到倉頡</string>
+    <string name="shortcut_im_ziranma">切到自然碼</string>
+    <string name="shortcut_im_erbi">切到二筆</string>
+    <string name="shortcut_im_wubi_pinyin">切到五筆拼音</string>
+    <string name="shortcut_im_stroke">切到筆畫</string>
+    <string name="shortcut_im_english">切到英文</string>
     <string name="shortcut_mark_select_all">全選</string>
     <string name="shortcut_mark_copy">複製</string>
     <string name="shortcut_mark_cut">剪下</string>
@@ -1773,6 +1799,25 @@
     <string name="shortcut_mark_tone_3">ˇ</string>
     <string name="shortcut_mark_tone_4">ˋ</string>
     <string name="shortcut_mark_toolbar">工具</string>
+    <string name="shortcut_mark_candidate_2">第二</string>
+    <string name="shortcut_mark_candidate_3">第三</string>
+    <string name="shortcut_mark_new_line">換行</string>
+    <string name="shortcut_mark_delete_word">刪詞</string>
+    <string name="shortcut_mark_kaomoji">顏文</string>
+    <string name="shortcut_mark_clipboard_favorites">收藏</string>
+    <string name="shortcut_mark_switch_language">中英</string>
+    <string name="shortcut_mark_im_pinyin">拼音</string>
+    <string name="shortcut_mark_im_shuangpin">雙拼</string>
+    <string name="shortcut_mark_im_wubi">五筆</string>
+    <string name="shortcut_mark_im_cangjie">倉頡</string>
+    <string name="shortcut_mark_im_ziranma">自然</string>
+    <string name="shortcut_mark_im_erbi">二筆</string>
+    <string name="shortcut_mark_im_wubi_pinyin">五拼</string>
+    <string name="shortcut_mark_im_stroke">筆畫</string>
+    <string name="shortcut_mark_im_english">英文</string>
+    <string name="shortcut_mark_one_handed">單手</string>
+    <string name="shortcut_mark_key_sound">按鍵音</string>
+    <string name="shortcut_mark_key_vibration">振動</string>
     <string name="shortcut_as_text">顯示成文字</string>
     <string name="shortcut_summary_as_text">%1$s（顯示成文字）</string>
     <string name="shortcut_label">顯示為</string>
@@ -1787,6 +1832,11 @@
     <string name="nothing_to_copy">沒有內容可以複製</string>
     <string name="cannot_select_here">這個輸入框不能選取文字</string>
     <string name="cannot_undo_here">這個輸入框不能復原</string>
+    <string name="new_line_not_here">這個框不能換行</string>
+    <string name="no_english_added">沒有新增英文，不能切換</string>
+    <string name="no_chinese_added">沒有新增中文輸入法，不能切換</string>
+    <string name="input_method_not_added">還沒新增%1$s，在設定的「輸入法」裡新增</string>
+    <string name="one_handed_not_floating">懸浮鍵盤沒有單手模式</string>
     <string name="paste_lines_in_terminal">多行內容請用終端機自己的貼上（長按）</string>
     <string name="nothing_to_cut">沒有內容可以剪下</string>
     <string name="shortcut_group_edit">編輯</string>
@@ -1954,6 +2004,7 @@
     <string name="pack_import_summary">選 .youmopack 檔案，可以一次選多個</string>
     <string name="pack_importing">正在匯入 %1$s… %2$d%%</string>
     <string name="pack_import_busy">正在匯入，請稍候</string>
+    <string name="backup_restoring">正在還原備份，請稍候</string>
     <string name="pack_import_results">匯入</string>
     <string name="pack_imported">%1$s：已匯入 v%2$d</string>
     <string name="pack_imported_older">%1$s：已用 v%2$d 取代了更新的 v%3$d</string>
@@ -1974,6 +2025,7 @@
     <string name="pack_unchanged_hint">原來的資源包沒有變化。</string>
     <string name="pack_about">資源包和安裝包放在同一個下載頁，單獨下載：文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
     <string name="pack_text_needed">需要匯入文字包才能打字</string>
+    <string name="pack_text_status">文字包：%1$s</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是給更新版應用程式的：請更新幽默輸入法</string>
     <string name="pack_text_damaged">文字包已損壞，請重新匯入</string>
@@ -2283,6 +2335,7 @@
     <string name="guide_luan17_note">用它自己的 17 鍵鍵盤</string>
     <string name="guide_not_enabled">還沒啟用，現在還用不了</string>
     <string name="guide_not_selected">沒選為預設，現在還用不了</string>
+    <string name="guide_no_text_pack">還沒有匯入文字包，匯入後才能打中文</string>
     <string name="guide_page_of">第 %1$d 頁，共 %2$d 頁，%3$s</string>
     <string name="intro_never">以後不再顯示</string>
     <string name="intro_version_new">%1$s 新功能</string>

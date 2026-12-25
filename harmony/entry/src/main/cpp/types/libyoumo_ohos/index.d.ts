@@ -545,6 +545,8 @@ export class Editing {
   deletingReads(): boolean;
   /** Backspace is about to delete in the field. */
   deleting(before: string | null, after: string | null): void;
+  /** 删除前一个词: the last units (Engine.wordBefore's) of before go, kept for 恢复. */
+  deleteWord(units: number, before: string | null, after: string | null): FieldEdit[];
   /** The keyboard itself moves the cursor, left or up negative. */
   sliding(way: number): void;
   /** The last moved was that slide, told: what is typed since stays. */
@@ -723,6 +725,10 @@ export class InputMethods {
   choose(name: string): void;
   /** 🌐 at nowMs, quick the setting: after a pause back to the one used before, pressed again soon the next; false with no other. */
   switchQuick(nowMs: number, quick: boolean): boolean;
+  /** 中英切换; false with nothing to go to. */
+  switchLanguage(): boolean;
+  /** The command [name]'s switch to an input method: whether it is in the user's list; null for another command. */
+  switchNamed(name: string): boolean | null;
   /** Where 🌐 would go now, nothing changed. */
   quickTarget(nowMs: number, quick: boolean): string | null;
   /** The one in use before the current, kept across restarts. */
@@ -931,6 +937,8 @@ export class Engine {
   forgetHighlighted(learning: boolean): MenuDone | null;
   /** 切词 of a clip: its first most units, at the model's words. */
   clipPieces(text: string, most: number): ClipPieces;
+  /** 删除前一个词: how many units of [before] go. */
+  wordBefore(before: string): number;
   /** A search over clips, by the engine's readings. */
   clipSearch(): ClipSearch;
   /** Closes the engine, waiting up to timeoutMs for its writes; false if they outlast it. */
@@ -1134,10 +1142,12 @@ export interface PickedFile {
  *  there is nothing at out. fd stays open until it settles, the caller's to close. */
 export function prepareImport(fd: number, name: string, out: string): Promise<PickedFile>;
 
-/** outcome: imported, cancelled or refused (said: why, for the user). */
+/** outcome: imported, cancelled or refused (said: why, for the user); newer: the version of the newer pack it took the place
+ *  of, 0 for none. */
 export interface PackImported {
   outcome: string;
   version: number;
+  newer: number;
   said: string;
 }
 
@@ -1153,6 +1163,20 @@ export class PackImport {
   progress(): number;
   cancel(): void;
 }
+
+/** The newer text pack in the data group's dir the one in fd (the caller's to close) would replace, to be asked about before
+ *  its import: the version there, then fd's; empty for nothing to ask, or one the import refuses. own as run's. */
+export function packReplacing(fd: number, dir: string, own: number): number[];
+
+/** Which pack fd (the caller's to close) has, by its signed manifest: 'text', 'voice', or '' for no pack of ours. */
+export function packKind(fd: number, root: string): string;
+
+/** Both packs in the data group's dir read through off this thread where that is due, once after an import, then every 30
+ *  days while charging: whether either turned out damaged, which its state says from then on. */
+export function verifyPacks(dir: string, charging: boolean): Promise<boolean>;
+
+/** Whether verifyPacks found the text pack at path damaged. */
+export function packDamaged(path: string): boolean;
 
 /** gate: empty for a pack this build opens, else unsigned, needsUpdate, needsNewerApp (version: the one the gate names),
  *  damaged or later (it does not read now), and said why. standing: an imported one's beside the app's own, newer (used),
@@ -2354,6 +2378,10 @@ export class ClipSearch {
 
 /** With no engine: 汉字 one by one. */
 export function plainClipPieces(text: string, most: number): ClipPieces;
+/** [Engine.wordBefore] with no engine: a 汉字 at a time. */
+export function plainWordBefore(before: string): number;
+/** The candidate the command [name] picks of what is typed, and not of English's words; null: none. */
+export function commandPicks(name: string, typing: boolean, english: boolean): number | null;
 /** With no engine: by letters, no pinyin. */
 export function plainClipSearch(): ClipSearch;
 /** A clip's long-press menu by Android's names ('Favorite', 'MoveFirst', …). */
@@ -2527,9 +2555,8 @@ export class EmojiQuery {
   clear(): void;
   letters(letters: string): QueryOutcome;
   backspace(repeat: boolean): QueryOutcome;
-  // 清空, and 恢复 of what it cleared
-  clearAll(): QueryOutcome;
-  restore(): QueryOutcome;
+  // a key's: 清空, 删除前一个词 and 恢复 are the query's, any other the field's
+  command(name: string): QueryOutcome;
 }
 
 // tone: 默认 0, then the five
@@ -2764,6 +2791,27 @@ export function functionLongPress(id: string): string;
 
 /** 性能档位 自动: 'LOW', 'MEDIUM' or 'HIGH', as Android's DeviceProfile decides from the CPU's facts (read once). */
 export function autoModelLevel(): string;
+
+/** 本机处理器: 「中档 · 8 核（4 大）· 有 dotprod · 内核 SDOT」, as Android's. */
+export function deviceSummary(): string;
+
+/** Whether the data of releases, their tags, is over half a year old at now; builtAt, the commit's time, stands in where no
+ *  tag has a day. Epoch ms. */
+export function dataStale(releases: string[], builtAt: number, now: number): boolean;
+
+/** The log the user can share, kept in the data group's dir from now on, a file for each process: what happened, when, and
+ *  numbers, never text of the user's. verbose: the debug lines too. Called again where that changed. */
+export function journalOpen(dir: string, keyboard: boolean, verbose: boolean): void;
+
+/** A line: event a fixed name, never anything typed, a word or a clip; numbers sizes, counts, codes and versions alone. */
+export function journalNote(event: string, numbers: string): void;
+
+/** Both processes' lines, oldest first. */
+export function journalRead(dir: string): string;
+export function journalClear(dir: string): void;
+
+/** The engine's panics on this phone so far, both processes' together, since the log was last cleared. */
+export function enginePanics(dir: string): number;
 
 /** A toggle the input method offers now, by its bar key. */
 export interface BarToggle {
@@ -3025,9 +3073,10 @@ export interface SwipeEditorState {
   max: number;
 }
 
-/** code: the key code refused, nothing added; full: some did not fit. */
+/** code: the key code refused, long: the item over 16 characters, nothing added for either; full: some did not fit. */
 export interface SwipeAdded {
   code: string;
+  long: string;
   full: boolean;
 }
 
@@ -3071,6 +3120,8 @@ export class SwipePageDoor {
   /** marks with slotKey's ways as the key dialog holds them, not yet saved; null also where one is no slot yet. */
   marksTrying(board: string, clock: number, slotKey: string, up: SwipeSlotData, down: SwipeSlotData): string | null;
   listsNewer(): boolean;
+  /** The swipes are a later version's: kept, not changed. */
+  swipesNewer(): boolean;
   openKey(slotKey: string, longPress: string, board: string): SwipeKeyOpen;
   openScroll(id: string): boolean;
   closeEditor(): void;
@@ -3672,8 +3723,9 @@ export function voiceRestOf(text: string, shown: string): string;
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 
-/** Whether the pack in fd is a voice pack; fd the caller's to close. */
-export function voiceIsPack(fd: number, root: string): boolean;
+/** 「估计：…」: whether the enhanced pack under root writes while one speaks here, by device's calibration kept at the path
+ *  calibration; empty for another pack, or before a talk taught it. */
+export function voiceEstimate(root: string, calibration: string, device: string): string;
 
 /** The generations an import replaced, once no keyboard is to open them again. */
 export function voiceSweep(root: string): void;
@@ -3833,8 +3885,8 @@ export class VoiceProbe {
 /** One keyboard's voice input, every call on the engine's thread. */
 export class Voice {
   /** silero: the HAP's VAD model; notice: turn may have something, on this thread; Fun-ASR's calibration kept at the
-   *  path calibration for device. */
-  constructor(silero: ArrayBuffer, notice: () => void, calibration?: string, device?: string);
+   *  path calibration for device, taken over from the path before, an earlier version's place. */
+  constructor(silero: ArrayBuffer, notice: () => void, calibration?: string, device?: string, before?: string);
   /** A talk with the pack under root, the microphone the caller's to open; false: no voice pack. composes: the field
    *  takes a preview. */
   begin(engine: Engine | null, root: string, field: VoiceField, composes: boolean, talk: VoiceTalk): boolean;

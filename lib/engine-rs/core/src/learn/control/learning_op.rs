@@ -21,7 +21,7 @@ pub enum CandidateAct {
     Block,
     /// 固定首位 under the typed keys, replacing any pin.
     Pin,
-    /// 取消固定, also 从自定义词组中删除: the candidate's kind tells the engine which.
+    /// 取消固定, also 从自定义短语中删除: the candidate's kind tells the engine which.
     Unpin,
     /// 往后排 under the typed keys (`LearningOp.Demote`).
     Demote,

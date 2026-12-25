@@ -195,7 +195,11 @@ class KeyLists private constructor(
             val items = list.items.asSequence()
                 .map { t -> list.marks[t].let { m -> clip(t, m).also { c -> if (m != null) marks.putIfAbsent(c, m) } } }
                 .filter { it.isNotBlank() && !PopupOverrides.rejects(it) }.distinct().take(MAX_ITEMS).toList()
-            val first = (list.first as? First.Literal)?.let { First.Literal(clip(it.text, ItemMark.Variables)) } ?: list.first
+            // cut as its item was; 0.8.0 stored it whole beside an item it had cut
+            val first = (list.first as? First.Literal)?.let { f ->
+                val (whole, cut) = clip(f.text, ItemMark.Variables) to clip(f.text)
+                First.Literal(if (whole !in items && cut in items) cut else whole)
+            } ?: list.first
             return list.copy(items = items, first = first, marks = items.mapNotNull { t -> marks[t]?.takeIf { it != ItemMark.Press || canPress(t) }?.let { t to it } }.toMap())
         }
 

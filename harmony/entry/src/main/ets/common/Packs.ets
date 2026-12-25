@@ -199,7 +199,8 @@ export function packLine(look: PackLook): string {
     case 'newer':
       return `导入的 v${look.beside.version} 打不开，正在用自带的 v${s.version}（${size}），可以删掉导入的`;
     case 'spare':
-      return `${own}。以前导入的用不上了，键盘下次打开时自动删掉`;
+      return look.beside.gate === 'damaged' ? `${own}。导入的那份已损坏，要用请重新导入` :
+        `${own}。以前导入的用不上了，键盘下次打开时自动删掉`;
     case 'kept':
       return look.beside.gate === 'needsNewerApp' ? `${own}。导入的 v${look.beside.version} 是给更新版应用的，先留着` :
         `${own}。导入的那份现在读不了，先留着`;

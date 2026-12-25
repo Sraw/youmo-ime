@@ -5,8 +5,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { dateText } from '../common/Dates';
 import {
-  answerOf, askedAgain, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus,
-  DELETE, deleteQuestion, KeptRow, opsLeft, RESTORE, restoreQuestion, resultsSaid, REVERT, revertQuestion
+  answerOf, askedOver, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus,
+  DELETE, deleteQuestion, KeptRow, RESTORE, restoreQuestion, resultsSaid, REVERT, revertOffered, revertQuestion
 } from '../common/KeptBackups';
 import { BLUE, DANGER_FILL, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
 
@@ -18,6 +18,8 @@ const TAG = 'youmo';
 struct KeptBackupsPage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
+  // what was done that a request made here dropped from the queue
+  @Local said: string[] = [];
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
@@ -46,7 +48,9 @@ struct KeptBackupsPage {
     if (store === undefined || !this.s.appOk || !this.s.imeOk) {
       return;
     }
-    const flushed = store.put(BACKUP_ASK, askedAgain(this.asked, this.answer, op, Date.now()));
+    const next = askedOver(this.said, this.asked, this.answer, op, Date.now());
+    this.said = next[0];
+    const flushed = store.put(BACKUP_ASK, next[1]);
     this.s = store.read();
     flushed.catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'backups: %{public}s', e.message);
@@ -85,11 +89,6 @@ struct KeptBackupsPage {
     }
   }
 
-  // greyed while nothing was restored, or a revert waits
-  private canRevert(): boolean {
-    return this.answer.canRevert && !opsLeft(this.asked, this.answer).some((o: BackupOp) => o.op === REVERT);
-  }
-
   build() {
     Column() {
       PageBar({ title: '学习备份' })
@@ -99,7 +98,7 @@ struct KeptBackupsPage {
           .fontColor(GREY)
           .margin({ top: 4, bottom: 8 })
           .id('backups-status')
-        ForEach(resultsSaid(this.asked, this.answer), (line: string) => {
+        ForEach(this.said.concat(resultsSaid(this.asked, this.answer)), (line: string) => {
           Text(line).fontSize(13).fontColor(BLUE).margin({ bottom: 4 })
         }, (line: string, i: number) => `${i}:${line}`)
         if (!this.s.appOk || !this.s.imeOk) {
@@ -112,13 +111,13 @@ struct KeptBackupsPage {
             .id('backups-unreadable')
         }
         Column({ space: 2 }) {
-          Text('退回恢复前').fontSize(16).fontColor(this.canRevert() ? TEXT : GREY)
+          Text('退回恢复前').fontSize(16).fontColor(revertOffered(this.asked, this.answer) ? TEXT : GREY)
           Text('整份换回上次恢复前的样子').fontSize(13).fontColor(GREY)
         }
         .alignItems(HorizontalAlign.Start)
         .width('100%')
         .padding({ top: 10, bottom: 10 })
-        .enabled(this.canRevert())
+        .enabled(revertOffered(this.asked, this.answer))
         .onClick(() => {
           const revert: BackupOp = { id: 0, op: REVERT, name: '' };
           this.confirm('退回恢复前', revertQuestion(this.answer.revertTime), revert);

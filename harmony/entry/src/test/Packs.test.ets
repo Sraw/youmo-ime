@@ -342,6 +342,8 @@ export default function packsTest() {
       expect(packLine(look(d))).assertEqual('正在用导入的 v5（311 MB），应用自带 v4');
       d.standing = 'spare';
       expect(packLine(look(d))).assertEqual('随应用自带，v4（328 MB）。以前导入的用不上了，键盘下次打开时自动删掉');
+      d.gate = 'damaged';
+      expect(packLine(look(d))).assertEqual('随应用自带，v4（328 MB）。导入的那份已损坏，要用请重新导入');
       d.standing = 'kept';
       d.gate = 'needsNewerApp';
       expect(packLine(look(d))).assertEqual('随应用自带，v4（328 MB）。导入的 v5 是给更新版应用的，先留着');
@@ -363,6 +365,7 @@ export default function packsTest() {
       expect(PackGate.refused('later', 0)).assertUndefined();
     });
 
+    // @Uat("SET-48")
     it('one_import_runs_at_a_time_and_nothing_touches_its_files_meanwhile', 0, async (done: Function) => {
       const imports = new PackImports();
       const run = new Run();
@@ -382,7 +385,7 @@ export default function packsTest() {
       expect(dropped.length).assertEqual(0);
       imports.cancel();
       expect(run.cancelled).assertTrue();
-      run.end({ outcome: 'cancelled', version: 0, said: '' });
+      run.end({ outcome: 'cancelled', version: 0, newer: 0, said: '' });
       await first;
       expect(imports.running).assertFalse();
       expect(imports.packs).assertEqual(0);
@@ -393,9 +396,11 @@ export default function packsTest() {
         throw new Error('not closed');
       }, '/group', 1, 0);
       expect(imports.running).assertTrue();
-      next.end({ outcome: 'imported', version: 2, said: '' });
+      next.end({ outcome: 'imported', version: 2, newer: 3, said: '' });
       await second;
-      expect(imports.said).assertEqual('已导入文字包 v2');
+      expect(imports.said).assertEqual('文字包：已用 v2 替换了更新的 v3');
+      imports.kept(3, 2);
+      expect(imports.said).assertEqual('文字包：保留了更新的 v3，没有导入 v2');
       expect(imports.packs).assertEqual(1);
       done();
     });

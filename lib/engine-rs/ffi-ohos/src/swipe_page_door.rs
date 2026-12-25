@@ -111,6 +111,11 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
+    pub fn swipes_newer(&self) -> bool {
+        self.0.swipes_newer()
+    }
+
+    #[napi(catch_unwind)]
     pub fn open_key(&mut self, slot_key: String, long_press: String, board: String) -> SwipeKeyOpen {
         self.0.open_key(&slot_key, &long_press, &board)
     }

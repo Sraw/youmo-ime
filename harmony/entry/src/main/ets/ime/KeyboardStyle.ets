@@ -578,6 +578,8 @@ export class KeyboardStyle {
    * the system took, or a second finger, never docks: the zone is just over the gesture bar.
    */
   dragEnd(lifted: boolean): void {
+    // let go before the panel floats: place() is not to go on with a drag nothing ends
+    this.grabHeld = false;
     if (this.dragFrom.length === 0) {
       return;
     }

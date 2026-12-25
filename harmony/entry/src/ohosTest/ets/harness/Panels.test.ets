@@ -492,7 +492,7 @@ export default function panelsHarnessTest() {
         }
         h.close();
         // a password's keyboard is the system's; ours, brought up there all the same, opens and lists nothing
-        expect(seen.join()).assertEqual(['Unicode：(输入编码或者描述来搜索 Unicode 字符)|', '', '|', ''].join());
+        expect(seen.join()).assertEqual(['Unicode：打英文名（arrow）或编码（2192）找字符|', '', '|', ''].join());
       }));
   });
 }

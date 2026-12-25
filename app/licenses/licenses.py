@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The licences page of the iOS and HarmonyOS apps, with each licence's text: licenses.py <ios|ohos> <out.json>, a list
-of {title, credits: [{name, licence, url, text}]}. The data's rows are credits.json's, LicensesFragment.kt's engineData
+"""The licences page of the iOS and HarmonyOS apps, with each licence's text: licenses.py <ios|ohos|android> <out.json>, a list
+of {title, credits: [{name, licence, url, text}]}. Android's page has the crates from here, the rest its own. The data's rows are credits.json's, LicensesFragment.kt's engineData
 in Chinese; the libraries' are libraries/ and, on HarmonyOS, harmony/ink/licenses and harmony/voice/licenses; the crates' are cargo's (CARGO: which).
 
 A licence's text: the .txt beside a library's .json, the crate's own files, else texts/."""
@@ -13,6 +13,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 APPS = {
+    "android": ("youmo-engine-ffi", "aarch64-linux-android", []),
     "ios": ("youmo-engine-ios", "aarch64-apple-ios", []),
     "ohos": ("youmo-engine-ohos", "aarch64-unknown-linux-ohos", [REPO / "harmony/ink/licenses", REPO / "harmony/voice/licenses"]),
 }
@@ -84,10 +85,12 @@ def crates(app):
     if not found:
         sys.exit("no crates found")
     return sorted(found, key=lambda c: c["name"]) + [
-        credit("Rust 标准库", "MIT OR Apache-2.0", "https://github.com/rust-lang/rust/blob/main/COPYRIGHT", standard("rust"))]
+        credit("Rust 标准库" if app != "android" else "rust-lang/rust", "MIT OR Apache-2.0", "https://github.com/rust-lang/rust/blob/main/COPYRIGHT", standard("rust"))]
 
 
 def page(app):
+    if app == "android":
+        return [{"title": "Rust 库", "credits": crates(app)}]
     own = credit("幽默输入法", "LGPL-2.1-or-later", "https://github.com/Sraw/youmo-ime", standard("LGPL-2.1"))
     return [
         {"title": "", "credits": [own]},

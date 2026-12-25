@@ -11,6 +11,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -78,6 +79,11 @@ class SkinPartsTest {
         // a flat band stays flat stretched and shrunk; transparent pixels do not darken the edge
         val r = Pixels.filled(3, 3, 0xFF336699.toInt()).resized(7, 2)
         assertTrue(r.argb.all { it == 0xFF336699.toInt() })
+        // a tall strip stretched wide: down first, across first being 82 million pixels on the way; past both, refused
+        val strip = Pixels(1, 20_000, IntArray(20_000) { if (it < 10_000) 0xFF102030.toInt() else 0xFFF0E0D0.toInt() })
+        val wide = strip.resized(4096, 4)
+        assertEquals(listOf(0xFF102030.toInt(), 0xFF102030.toInt(), 0xFFF0E0D0.toInt(), 0xFFF0E0D0.toInt()), (0 until 4).map { wide[4095, it] })
+        assertFailsWith<IllegalArgumentException> { Pixels(1, 1).resized(20_000, 20_000) }
         val half = Pixels(2, 1, intArrayOf(0xFFFFFFFF.toInt(), 0)).resized(1, 1)
         assertEquals(0x80FFFFFF.toInt(), half[0, 0])
         // a nine-patch: corners kept

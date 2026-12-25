@@ -6,6 +6,7 @@ use crate::panics::calm;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
+use youmo_board::shortcut::KeyCommand;
 use youmo_board::toolbar::{self, Button, Moved, Own, Place, Room, Situation, ToolbarConfig};
 use youmo_board::{a11y_tree, bar_icons, emoji_tones};
 use youmo_engine::phrase::EmojiData;
@@ -92,6 +93,14 @@ impl EmojiQuery {
     /// [repeat]: one of a held key's.
     pub fn backspace(&self, repeat: bool) -> QueryOutcome {
         calm(|| QueryOutcome::Swallowed, || held(&self.0).backspace(repeat).into())
+    }
+
+    /// A key's: 清空, 删除前一个词 and 恢复 are the query's, any other the field's.
+    pub fn command(&self, name: String) -> QueryOutcome {
+        calm(
+            || QueryOutcome::Swallowed,
+            || KeyCommand::of_key(&name).map_or(Outcome::Passed, |c| held(&self.0).command(c)).into(),
+        )
     }
 }
 
@@ -635,7 +644,7 @@ pub struct KeyWords {
 }
 
 // Android's strings (values-zh-rCN), by the names the layouts and the board crate ask for
-const WORDS: [(&str, &str); 33] = [
+const WORDS: [(&str, &str); 34] = [
     ("a11y_key_shift", "大小写"),
     ("a11y_state_shift_once", "仅下一个字母大写"),
     ("a11y_state_caps_lock", "大写锁定"),
@@ -668,6 +677,7 @@ const WORDS: [(&str, &str); 33] = [
     ("a11y_filter_tone_2", "二声"),
     ("a11y_filter_tone_3", "三声"),
     ("a11y_filter_tone_4", "四声"),
+    ("a11y_key_tone_5", "轻声"),
     ("a11y_filter_clear", "清空声调和笔画"),
 ];
 

@@ -14,6 +14,7 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.SavedStateHandle
+import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -44,7 +45,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Duration
 
 /** The guide, the intros and the two system steps, on a [FakeHostApi]; which opens when is GuidePolicyTest's. */
 @RunWith(RobolectricTestRunner::class)
@@ -604,5 +604,60 @@ class SetupActivityTest : SetupActivityFixture() {
         a.click(R.id.skip_button)
         assertTrue(a.isFinishing)
         assertTrue(SetupActivity.skipped)
+    }
+
+    // a finger's swipe, which no button sees
+    @Test
+    @Uat("GD-21")
+    fun theInputMethodPageSwipedPastIsWrittenToo() {
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        a.pager().setCurrentItem(a.pager().currentItem + 1, false)
+        until(a, "written") { writes().isNotEmpty() }
+        assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH), api.enabledIme.map { it.uniqueName })
+        assertTrue(a.at().startsWith(GuidePolicy.FEATURE))
+    }
+
+    @Test
+    @Uat("GD-21")
+    fun oneSwipedPastAndNotWrittenComesBackAndSaysWhy() {
+        GuideModel.configWritable = { false }
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        a.pager().setCurrentItem(a.pager().currentItem + 1, false)
+        until(a, "back from ${a.at()}") { a.at() == GuidePolicy.IMS }
+        until(a, "said") { a.shows(a.getString(R.string.guide_ims_unwritable)) }
+        assertEquals(emptyList<String>(), writes())
+    }
+
+    @Test
+    @Uat("GD-21")
+    fun oneSkippedIsNotWritten() {
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        a.click(R.id.skip_button)
+        settle(a)
+        assertTrue(a.at().startsWith(GuidePolicy.FEATURE))
+        assertFalse(a.findViewById<Button>(R.id.prev_button).let { !it.isEnabled })
+        assertEquals(emptyList<String>(), writes())
+    }
+
+    // it came back at once, with nothing said
+    @Test
+    @Uat("GD-21")
+    fun oneSwipedPastWhileItsListIsReadWaitsForIt() {
+        val gate = CompletableDeferred<Unit>()
+        held = gate
+        val a = guide(GuidePolicy.IMS).get()
+        a.pager().setCurrentItem(a.pager().currentItem + 1, false)
+        settle(a)
+        assertTrue(a.at().startsWith(GuidePolicy.FEATURE))
+        gate.complete(Unit)
+        held = null
+        settle(a)
+        assertTrue(a.at().startsWith(GuidePolicy.FEATURE))
     }
 }

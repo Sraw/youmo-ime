@@ -80,6 +80,8 @@ mod hardware_door;
 pub mod ink;
 #[cfg(test)]
 mod ink_tests;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub mod journal;
 #[cfg(target_env = "ohos")]
 mod kept_door;
 #[cfg(any(target_env = "ohos", test))]
@@ -182,6 +184,12 @@ mod word_rows_door;
 #[cfg(any(target_env = "ohos", test))]
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod zones_door;
+
+/// What the sink keeps of a line for the user to share ([journal]): [class] alone, as hilog has it in public.
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+pub(crate) fn logged(level: youmo_typist::typist::Level, class: &str, _message: &str) {
+    journal::note(level, class, "");
+}
 
 /// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {

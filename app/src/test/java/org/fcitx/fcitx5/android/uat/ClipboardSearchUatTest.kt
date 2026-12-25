@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.syllable
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.menuTitles
@@ -31,6 +32,10 @@ import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,6 +110,25 @@ class ClipboardSearchUatTest {
         h.idle()
         h.menuPick(s(R.string.clipboard_favorite))
         h.waitFor("$text a favourite") { ClipboardManager.favoriteCount > 0 }
+    }
+
+    @Test
+    @Uat("KB-511")
+    fun theWordBeforeInTheSearchIsItsQuery() {
+        val slots = SwipeSlots.Default.with("fn/backspace", up = true, SwipeSlot.Command(KeyCommand.DeleteWord))
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, slots.serialize())
+        prefs.setWays(up = true, down = true)
+        readings()
+        h.start(prefill = { it.setText("two words"); it.setSelection(9) })
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("gy")
+        found("gy", listOf("公园"))
+        val backspace = h.keys(search()!!.keyboard).filterIsInstance<SceneShownKey>().single { k -> k.node.shortcut?.let { KeyId.of(it).name } == "fn/backspace" }
+        h.swipe(backspace, 0f, -backspace.height * 1.3f)
+        found("nothing searched for", emptyList())
+        assertEquals("two words", h.field.text.toString())
     }
 
     @Test

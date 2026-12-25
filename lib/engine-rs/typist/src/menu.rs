@@ -75,7 +75,7 @@ pub(crate) const WORDS: [(&str, &str); 47] = [
     ("learning_unpin", "取消固定"),
     ("learning_demote", "往后排"),
     ("learning_undemote", "取消往后排"),
-    ("learning_delete_phrase", "从自定义词组中删除"),
+    ("learning_delete_phrase", "从自定义短语中删除"),
     ("learning_delete_common_word", "从常用词中删除"),
     ("learning_no_predict", "不再联想"),
     ("learning_why", "为什么排在这"),
@@ -108,7 +108,7 @@ pub(crate) const WORDS: [(&str, &str); 47] = [
     ("learning_done_unpin", "已取消固定「%1$s」"),
     ("learning_done_demote", "已把「%1$s」往后排"),
     ("learning_done_undemote", "已取消往后排「%1$s」"),
-    ("learning_done_delete_phrase", "已从自定义词组中删除「%1$s」"),
+    ("learning_done_delete_phrase", "已从自定义短语中删除「%1$s」"),
     ("learning_done_delete_common_word", "已从常用词中删除「%1$s」"),
     ("learning_done_no_predict", "不再联想「%1$s」"),
     ("learning_not_done", "候选已经变了，没做"),
@@ -330,7 +330,6 @@ impl Typist {
             RsLearningResult::Text { text } if reports => {
                 MenuDone { reply, said: say(done), undo: NO_UNDO, copy: Some(text.lossy()) }
             }
-            _ if reports => MenuDone { reply, ..none },
             _ => MenuDone { reply, said: not_done(), ..none },
         })
     }
@@ -367,5 +366,39 @@ impl Typist {
             reply = self.press(KeySyms::from_unicode(AGAIN), None)?;
         }
         Ok((result, reply))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // a new one stops the build here: a line the engine offers was once lost on the way, and nothing said so
+    #[test]
+    fn every_line_the_engine_offers_comes_through() {
+        let next = |m: MenuItem| match m {
+            MenuItem::Delete => Some(MenuItem::Block),
+            MenuItem::Block => Some(MenuItem::Pin),
+            MenuItem::Pin => Some(MenuItem::Unpin),
+            MenuItem::Unpin => Some(MenuItem::Demote),
+            MenuItem::Demote => Some(MenuItem::Undemote),
+            MenuItem::Undemote => Some(MenuItem::DeletePhrase),
+            MenuItem::DeletePhrase => Some(MenuItem::DeleteCommonWord),
+            MenuItem::DeleteCommonWord => Some(MenuItem::NoPredict),
+            MenuItem::NoPredict => Some(MenuItem::Why),
+            MenuItem::Why => None,
+        };
+        let items: Vec<_> = std::iter::successors(Some(MenuItem::Delete), |m| next(*m)).collect();
+        let menu = Menu {
+            text: u16s("字"),
+            kind: WordKind::Mine,
+            items: items.clone(),
+            why: None,
+            scope: BlockScope::Everywhere,
+        };
+        // in the app's files, which this keyboard only reads
+        let kept = items.into_iter().filter(|m| !matches!(m, MenuItem::DeletePhrase | MenuItem::DeleteCommonWord));
+        let RsLearningResult::Menu { menu } = LearningResult::Menu(menu).into() else { panic!("a menu") };
+        assert_eq!(menu_of(menu).items, kept.collect::<Vec<_>>());
     }
 }

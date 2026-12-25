@@ -128,6 +128,11 @@ export function askedAgain(ask: BackupAsk, answer: BackupAnswer, op: BackupOp | 
   return JSON.stringify(next);
 }
 
+// askedAgain, and what the page is to go on showing: [said] with what the ops that drops came to
+export function askedOver(said: string[], ask: BackupAsk, answer: BackupAnswer, op: BackupOp | undefined, now: number): [string[], string] {
+  return [said.concat(resultsSaid(ask, answer)), askedAgain(ask, answer, op, now)];
+}
+
 function opDone(doors: BackupDoors, op: BackupOp): string {
   try {
     if (op.op === DELETE) {
@@ -214,6 +219,11 @@ export function revertQuestion(made: number): string {
   return `${said}\n\n下次打开键盘时退回。`;
 }
 
+// not while a restore waits, which takes the place of the copy the question names, nor while a revert does
+export function revertOffered(ask: BackupAsk, answer: BackupAnswer): boolean {
+  return answer.canRevert && !opsLeft(ask, answer).some((o: BackupOp) => o.op === RESTORE || o.op === REVERT);
+}
+
 // what an op done came to, as Android's toasts; '' where it says nothing (a delete)
 export function resultSaid(op: BackupOp, result: string): string {
   if (result === 'failed') {
@@ -243,8 +253,8 @@ export function backupsStatus(ask: BackupAsk, answer: BackupAnswer): string {
   return `${at}；${left.map(what).join('、')}下次打开键盘时做`;
 }
 
-// what the keyboard's last batch came to, in the order asked, while the page that asked is open: the next one opened
-// drops the ops done
+// what the keyboard's last batch came to, in the order asked. The next request drops the ops done, so a page opened
+// takes these before it asks
 export function resultsSaid(ask: BackupAsk, answer: BackupAnswer): string[] {
   const out: string[] = [];
   Object.keys(answer.results).map((k: string) => Number(k)).sort((a: number, b: number) => a - b).forEach((id: number) => {

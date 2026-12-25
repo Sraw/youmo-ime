@@ -278,15 +278,15 @@ run [272]	 人   			engine-stroke	1 +700
 -	 人   			engine-stroke	2 +643
 -	 人   			engine-stroke	3 never
 -	 人   			engine-stroke	3 +700
-engine-shuangpin	 人   中			engine-shuangpin	0 never
--	 人   中			engine-shuangpin	0 +700
--	 人   中			engine-shuangpin	0 +700
--	 人   中			engine-shuangpin	0 +700
--	 人   中			engine-shuangpin	0 +700
--	 人   中			engine-shuangpin	0 +700
--	 人   中			engine-shuangpin	0 +700
--	 人   中			engine-shuangpin	0 +623
--	 人   中			engine-shuangpin	0 +623
+run [272,274]	 人   	中	中	engine-stroke	3 +700
+-	 人   	中	中	engine-stroke	3 +700
+-	 人   	中	中	engine-stroke	3 +700
+engine-shuangpin	 人   人			engine-shuangpin	0 never
+-	 人   人			engine-shuangpin	0 +700
+-	 人   人			engine-shuangpin	0 +700
+-	 人   人			engine-shuangpin	0 +700
+-	 人   人			engine-shuangpin	0 +623
+-	 人   人			engine-shuangpin	0 +623
 backspace	 人   			engine-shuangpin	0 +550
 backspace	 人  			engine-shuangpin	0 +474
 -	 人  			engine-shuangpin	1 never
@@ -944,42 +944,42 @@ run [920]	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	
 -	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	0 +-228
 -	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	1 never
 -	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	1 never
-h; other; backspace; run [920,926,932]	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	1 never
+run [920,926]	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	1 never
 -	\n国	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	1 never
-space; backspace; backspace; other; backspace	\n国			engine-shuangpin	1 never
-space	\n国 			engine-shuangpin	1 never
-run [947]	\n国 			engine-shuangpin	1 +700
--	\n国 			engine-shuangpin	1 +700
--	\n国 			engine-shuangpin	1 +700
--	\n国 			engine-shuangpin	1 +700
--	\n国 			engine-shuangpin	2 never
--	\n国 			engine-shuangpin	2 never
--	\n国 			engine-shuangpin	2 never
--	\n国 			engine-shuangpin	2 never
--	\n国 			engine-shuangpin	2 never
-h; backspace	\n国 你			engine-shuangpin	0 never
-backspace	\n国 			engine-shuangpin	0 never
--	\n国 			engine-shuangpin	0 never
--	\n国 			engine-shuangpin	1 never
-space	\n国  			engine-shuangpin	1 never
-a	\n国  	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
--	\n国  	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
-engine-stroke	\n国  a			engine-stroke	1 never
-run [962]	\n国  a			engine-stroke	1 +700
--	\n国  a	好	好	engine-stroke	1 +700
--	\n国  a	好	好	engine-stroke	1 +700
--	\n国  a	好	好	engine-stroke	1 +700
-a stroke back	\n国  a			engine-stroke	0 never
--	\n国  a			engine-stroke	1 never
-run [972]	\n国  a			engine-stroke	1 +700
--	\n国  a			engine-stroke	1 +700
--	\n国  a			engine-stroke	2 never
--	\n国  a			engine-stroke	2 never
--	\n国  a			engine-stroke	2 never
--	\n国  a			engine-stroke	2 never
-o	\n国  a你o			engine-stroke	0 never
-o	\n国  a你oo			engine-stroke	0 never
-engine-stroke	\n国  a你oo			engine-stroke	0 never
+h; other; backspace; space; backspace; backspace; other; backspace	\n国义			engine-shuangpin	1 never
+space	\n国义 			engine-shuangpin	1 never
+run [947]	\n国义 			engine-shuangpin	1 +700
+-	\n国义 			engine-shuangpin	1 +700
+-	\n国义 			engine-shuangpin	1 +700
+-	\n国义 			engine-shuangpin	1 +700
+-	\n国义 			engine-shuangpin	2 never
+-	\n国义 			engine-shuangpin	2 never
+-	\n国义 			engine-shuangpin	2 never
+-	\n国义 			engine-shuangpin	2 never
+-	\n国义 			engine-shuangpin	2 never
+h; backspace	\n国义 你			engine-shuangpin	0 never
+backspace	\n国义 			engine-shuangpin	0 never
+-	\n国义 			engine-shuangpin	0 never
+-	\n国义 			engine-shuangpin	1 never
+space	\n国义  			engine-shuangpin	1 never
+a	\n国义  	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-	\n国义  	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+engine-stroke	\n国义  a			engine-stroke	1 never
+run [962]	\n国义  a			engine-stroke	1 +700
+-	\n国义  a	好	好	engine-stroke	1 +700
+-	\n国义  a	好	好	engine-stroke	1 +700
+-	\n国义  a	好	好	engine-stroke	1 +700
+a stroke back	\n国义  a			engine-stroke	0 never
+-	\n国义  a			engine-stroke	1 never
+run [972]	\n国义  a			engine-stroke	1 +700
+-	\n国义  a			engine-stroke	1 +700
+-	\n国义  a			engine-stroke	2 never
+-	\n国义  a			engine-stroke	2 never
+-	\n国义  a			engine-stroke	2 never
+-	\n国义  a			engine-stroke	2 never
+o	\n国义  a你o			engine-stroke	0 never
+o	\n国义  a你oo			engine-stroke	0 never
+engine-stroke	\n国义  a你oo			engine-stroke	0 never
 -				engine-stroke	0 never
 -				engine-stroke	0 +700
 -				engine-stroke	0 never
@@ -999,272 +999,272 @@ run [985]	 			engine-stroke	1 +700
 -	 			engine-stroke	4 +700
 -	 			engine-stroke	4 +675
 -	 			engine-stroke	4 +700
-a stroke back; a stroke back; run [985,989,993,997]	 			engine-stroke	4 +700
+a stroke back; run [985,989]	 			engine-stroke	4 +700
 -	 			engine-stroke	5 never
-enter	 中			engine-stroke	0 never
-backspace	 			engine-stroke	0 never
--	 			engine-stroke	1 never
-space	  			engine-stroke	1 never
-run [1005]	  			engine-stroke	1 +700
--	  			engine-stroke	1 +700
--	  			engine-stroke	2 never
--	  			engine-stroke	2 +700
--	  			engine-stroke	2 +-100
-run [1005,1009]	  	中	中	engine-stroke	2 +-100
--	  	中	中	engine-stroke	2 +-136
--	  	中	中	engine-stroke	2 +700
--	  	中	中	engine-stroke	2 +700
--	  	中	中	engine-stroke	2 +678
--	  	中	中	engine-stroke	2 +616
-a stroke back; enter; space; backspace	  一			engine-stroke	0 never
-backspace	  			engine-stroke	0 never
--	  			engine-stroke	0 +700
--	  			engine-stroke	0 +700
-space	   			engine-stroke	0 +-100
-engine-stroke	   			engine-stroke	0 +-157
--	   			engine-stroke	0 +-157
-engine-shuangpin	   			engine-shuangpin	0 +-228
-backspace	  			engine-shuangpin	0 +-260
--	  			engine-shuangpin	1 never
--	  			engine-shuangpin	1 never
-run [1027]	  			engine-shuangpin	1 +700
--	  			engine-shuangpin	2 never
--	  			engine-shuangpin	2 never
-other	  	一	一	engine-shuangpin	2 never
--	  	一	一	engine-shuangpin	2 never
-run [1027,1030]	  	一	一	engine-shuangpin	2 +700
--	  	一	一	engine-shuangpin	3 never
--	  	一	一	engine-shuangpin	3 never
--	  	一	一	engine-shuangpin	3 never
--	  	一	一	engine-shuangpin	3 never
--	  	一	一	engine-shuangpin	3 never
--	  	一	一	engine-shuangpin	3 +700
--	  	一	一	engine-shuangpin	4 never
--	  	一	一	engine-shuangpin	4 never
--	  	一	一	engine-shuangpin	4 never
--	  	一	一	engine-shuangpin	4 never
--	  	一	一	engine-shuangpin	4 never
--	  	一	一	engine-shuangpin	4 +700
--	  	一	一	engine-shuangpin	4 +-100
--	  	一	一	engine-shuangpin	4 +-900
-space; engine-shuangpin; space; i; o; backspace	  中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	0 never
--	  中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	1 never
--	  中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	1 never
-run [1050]	  中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	1 +700
--	  中 东	人	人	engine-shuangpin	1 +700
--	  中 东	人	人	engine-shuangpin	1 +659
-a stroke back	  中 东			engine-shuangpin	0 never
--	  中 东			engine-shuangpin	0 +700
-backspace	  中 			engine-shuangpin	0 +667
-backspace	  中			engine-shuangpin	0 +-133
--	  中			engine-shuangpin	0 never
--	  中			engine-shuangpin	0 never
--	  中			engine-shuangpin	1 never
--	  中			engine-shuangpin	1 never
-run [1061]	  中			engine-shuangpin	1 +700
--	  中			engine-shuangpin	1 +619
--	  中			engine-shuangpin	1 +588
--	  中			engine-shuangpin	2 never
--	  中			engine-shuangpin	2 never
--	  中			engine-shuangpin	2 never
--	  中			engine-shuangpin	2 +700
--	  中			engine-shuangpin	2 +658
--	  中			engine-shuangpin	2 +700
--	  中			engine-shuangpin	2 +700
--	  中			engine-shuangpin	2 +-100
--	  中			engine-shuangpin	2 +-185
--	  中			engine-shuangpin	2 +-270
--	  中			engine-shuangpin	3 never
--	  中			engine-shuangpin	3 never
--	  中			engine-shuangpin	3 +700
--	  中			engine-shuangpin	3 +665
--	  中			engine-shuangpin	3 +650
-a stroke back; a stroke back; engine-pinyin; backspace; space; backspace; engine-pinyin	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	1 never
-other	  中			engine-pinyin	1 never
--	  中			engine-pinyin	1 never
-run [1083]	  中			engine-pinyin	1 +700
--	  中			engine-pinyin	2 never
--	  中			engine-pinyin	2 never
--	  中			engine-pinyin	2 never
-backspace	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 never
--	  中			engine-pinyin	0 +700
--	  中			engine-pinyin	1 never
--	  中			engine-pinyin	1 never
--	  中			engine-pinyin	1 never
-backspace	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
--	  			engine-pinyin	1 never
+a stroke back; run [985,989,993,997]	 	中	中	engine-stroke	5 never
+-	 	中	中	engine-stroke	5 never
+-	 	中	中	engine-stroke	5 never
+-	 	中	中	engine-stroke	5 never
+-	 	中	中	engine-stroke	5 +700
+-	 	中	中	engine-stroke	5 +700
+-	 	中	中	engine-stroke	6 never
+-	 	中	中	engine-stroke	6 +700
+-	 	中	中	engine-stroke	6 +-100
+enter; backspace; space; backspace	 			engine-stroke	0 never
+enter	 \n			engine-stroke	0 never
+-	 \n			engine-stroke	0 +700
+-	 \n			engine-stroke	0 +700
+space	 \n 			engine-stroke	0 +678
+backspace	 \n			engine-stroke	0 +616
+-	 \n			engine-stroke	0 +616
+backspace	 			engine-stroke	0 +600
+-	 			engine-stroke	0 +700
+-	 			engine-stroke	0 +700
+space	  			engine-stroke	0 +-100
+engine-stroke	  			engine-stroke	0 +-157
+-	  			engine-stroke	0 +-157
+engine-shuangpin	  			engine-shuangpin	0 +-228
+backspace	 			engine-shuangpin	0 +-260
+-	 			engine-shuangpin	1 never
+-	 			engine-shuangpin	1 never
+run [1027]	 			engine-shuangpin	1 +700
+-	 			engine-shuangpin	2 never
+-	 			engine-shuangpin	2 never
+other	 	一	一	engine-shuangpin	2 never
+-	 	一	一	engine-shuangpin	2 never
+run [1027,1030]	 	一	一	engine-shuangpin	2 +700
+-	 	一	一	engine-shuangpin	3 never
+-	 	一	一	engine-shuangpin	3 never
+-	 	一	一	engine-shuangpin	3 never
+-	 	一	一	engine-shuangpin	3 never
+-	 	一	一	engine-shuangpin	3 never
+-	 	一	一	engine-shuangpin	3 +700
+-	 	一	一	engine-shuangpin	4 never
+-	 	一	一	engine-shuangpin	4 never
+-	 	一	一	engine-shuangpin	4 never
+-	 	一	一	engine-shuangpin	4 never
+-	 	一	一	engine-shuangpin	4 never
+-	 	一	一	engine-shuangpin	4 +700
+-	 	一	一	engine-shuangpin	4 +-100
+-	 	一	一	engine-shuangpin	4 +-900
+space; engine-shuangpin; space; i; o; backspace	 中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	0 never
+-	 中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	1 never
+-	 中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	1 never
+run [1050]	 中 	i	东 丢 专 业 丞 丝 丛	engine-shuangpin	1 +700
+-	 中 东	人	人	engine-shuangpin	1 +700
+-	 中 东	人	人	engine-shuangpin	1 +659
+a stroke back	 中 东			engine-shuangpin	0 never
+-	 中 东			engine-shuangpin	0 +700
+backspace	 中 			engine-shuangpin	0 +667
+backspace	 中			engine-shuangpin	0 +-133
+-	 中			engine-shuangpin	0 never
+-	 中			engine-shuangpin	0 never
+-	 中			engine-shuangpin	1 never
+-	 中			engine-shuangpin	1 never
+run [1061]	 中			engine-shuangpin	1 +700
+-	 中			engine-shuangpin	1 +619
+-	 中			engine-shuangpin	1 +588
+-	 中			engine-shuangpin	2 never
+-	 中			engine-shuangpin	2 never
+-	 中			engine-shuangpin	2 never
+-	 中			engine-shuangpin	2 +700
+-	 中			engine-shuangpin	2 +658
+-	 中			engine-shuangpin	2 +700
+-	 中			engine-shuangpin	2 +700
+-	 中			engine-shuangpin	2 +-100
+-	 中			engine-shuangpin	2 +-185
+-	 中			engine-shuangpin	2 +-270
+-	 中			engine-shuangpin	3 never
+-	 中			engine-shuangpin	3 never
+-	 中			engine-shuangpin	3 +700
+-	 中			engine-shuangpin	3 +665
+-	 中			engine-shuangpin	3 +650
+a stroke back; run [1061,1067]	 中	一	一	engine-shuangpin	3 +650
+a stroke back; engine-pinyin; backspace; space; backspace; engine-pinyin	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	1 never
+other	 中			engine-pinyin	1 never
+-	 中			engine-pinyin	1 never
+run [1083]	 中			engine-pinyin	1 +700
+-	 中			engine-pinyin	2 never
+-	 中			engine-pinyin	2 never
+-	 中			engine-pinyin	2 never
+backspace	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 never
+-	 中			engine-pinyin	0 +700
+-	 中			engine-pinyin	1 never
+-	 中			engine-pinyin	1 never
+-	 中			engine-pinyin	1 never
 backspace	 			engine-pinyin	1 never
-enter	 \n			engine-pinyin	1 never
--	 \n			engine-pinyin	1 never
-run [1111]	 \n			engine-pinyin	1 +700
--	 \n			engine-pinyin	1 +660
--	 \n			engine-pinyin	1 +642
--	 \n			engine-pinyin	1 +593
--	 \n			engine-pinyin	1 +527
--	 \n			engine-pinyin	1 +527
--	 \n			engine-pinyin	1 +527
--	 \n			engine-pinyin	1 +700
-space; space; backspace; engine-shuangpin	 \n 			engine-shuangpin	0 never
--	 \n 			engine-shuangpin	1 never
-run [1124]	 \n 			engine-shuangpin	1 +700
--	 \n 			engine-shuangpin	2 never
--	 \n 			engine-shuangpin	2 never
--	 \n 			engine-shuangpin	2 never
--	 \n 			engine-shuangpin	2 +700
--	 \n 			engine-shuangpin	2 +697
--	 \n 			engine-shuangpin	3 never
--	 \n 			engine-shuangpin	3 +700
--	 \n 			engine-shuangpin	3 +653
--	 \n 			engine-shuangpin	3 +700
--	 \n 			engine-shuangpin	3 +680
--	 \n 			engine-shuangpin	3 +652
--	 \n 			engine-shuangpin	3 +700
--	 \n 			engine-shuangpin	3 +700
--	 \n 			engine-shuangpin	3 +-100
--	 \n 			engine-shuangpin	0 never
--	 \n 			engine-shuangpin	0 +700
--	 \n 			engine-shuangpin	1 never
--	 \n 			engine-shuangpin	1 never
--	 \n 			engine-shuangpin	1 never
--	 \n 			engine-shuangpin	1 +700
--	 \n 			engine-shuangpin	1 +700
--	 \n 			engine-shuangpin	2 never
--	 \n 			engine-shuangpin	2 +700
--	 \n 			engine-shuangpin	2 +700
--	 \n 			engine-shuangpin	3 never
--	 \n 			engine-shuangpin	3 never
--	 \n 			engine-shuangpin	3 +700
-space; space; run [1124,1128,1131]	 \n   			engine-shuangpin	3 +700
-n; other; space; space; a stroke back; run [1144,1147,1150]	 \n   一乴 			engine-shuangpin	3 +700
--	 \n   一乴 	中	中	engine-shuangpin	3 +700
--	 \n   一乴 	中	中	engine-shuangpin	3 +700
--	 \n   一乴 	中	中	engine-shuangpin	3 +700
--	 \n   一乴 	中	中	engine-shuangpin	4 never
-engine-stroke	 \n   一乴 中			engine-stroke	0 never
--	 \n   一乴 中			engine-stroke	0 never
--	 \n   一乴 中			engine-stroke	1 never
-a	 \n   一乴 中a			engine-stroke	1 never
--	 \n   一乴 中a			engine-stroke	1 never
--	 \n   一乴 中a			engine-stroke	1 never
--	 \n   一乴 中a			engine-stroke	0 never
-engine-pinyin	 \n   一乴 中a			engine-pinyin	0 never
--	 \n   一乴 中a			engine-pinyin	0 never
--	 \n   一乴 中a			engine-pinyin	0 never
--	 \n   一乴 中a			engine-pinyin	0 +700
--	 \n   一乴 中a			engine-pinyin	1 never
-run [1170]	 \n   一乴 中a			engine-pinyin	1 +700
--	 \n   一乴 中a			engine-pinyin	1 +614
--	 \n   一乴 中a			engine-pinyin	1 +700
--	 \n   一乴 中a			engine-pinyin	1 +675
--	 \n   一乴 中a			engine-pinyin	2 never
--	 \n   一乴 中a			engine-pinyin	2 never
--	 \n   一乴 中a			engine-pinyin	2 never
--	 \n   一乴 中a			engine-pinyin	2 +700
--	 \n   一乴 中a			engine-pinyin	3 never
--	 \n   一乴 中a			engine-pinyin	3 +700
--	 \n   一乴 中a			engine-pinyin	3 +700
--	 \n   一乴 中a			engine-pinyin	3 +700
--	 \n   一乴 中a			engine-pinyin	3 +700
--	 \n   一乴 中a			engine-pinyin	3 +700
--	 \n   一乴 中a			engine-pinyin	3 +697
--	 \n   一乴 中a			engine-pinyin	3 +700
-space; backspace; h; enter	 \n   一乴 中ah			engine-pinyin	0 never
--	 \n   一乴 中ah			engine-pinyin	0 +700
--	 \n   一乴 中ah			engine-pinyin	0 +700
--	 \n   一乴 中ah			engine-pinyin	0 +700
-backspace	 \n   一乴 中a			engine-pinyin	0 +684
-engine-pinyin	 \n   一乴 中a			engine-pinyin	0 +677
--	 \n   一乴 中a			engine-pinyin	0 +700
-backspace	 \n   一乴 中			engine-pinyin	0 +-100
-other	 \n   一乴 中			engine-pinyin	0 +-116
-backspace	 \n   一乴 			engine-pinyin	0 +-916
--	 \n   一乴 			engine-pinyin	1 never
-engine-stroke	 \n   一乴 			engine-stroke	1 never
--	 \n   一乴 			engine-stroke	1 never
-run [1197]	 \n   一乴 			engine-stroke	1 +700
--	 \n   一乴 			engine-stroke	1 +700
--	 \n   一乴 			engine-stroke	1 +700
--	 \n   一乴 			engine-stroke	1 +617
--	 \n   一乴 			engine-stroke	1 +538
--	 \n   一乴 			engine-stroke	1 +700
--	 \n   一乴 			engine-stroke	1 +700
--	 \n   一乴 			engine-stroke	1 +-100
--	 \n   一乴 			engine-stroke	1 +-900
--	 \n   一乴 			engine-stroke	1 +700
--	 \n   一乴 			engine-stroke	2 never
--	 \n   一乴 			engine-stroke	2 never
--	 \n   一乴 			engine-stroke	2 never
-space; space; space; o; backspace	 \n   一乴 中  			engine-stroke	0 never
-backspace	 \n   一乴 中 			engine-stroke	0 never
--	 \n   一乴 中 			engine-stroke	0 +700
-backspace	 \n   一乴 中			engine-stroke	0 +690
-backspace	 \n   一乴 			engine-stroke	0 +689
--	 \n   一乴 			engine-stroke	0 +700
--	 \n   一乴 			engine-stroke	0 +700
-keyboard-us	 \n   一乴 			keyboard-us	0 +634
--	 \n   一乴 			keyboard-us	0 +634
--	 \n   一乴 			keyboard-us	0 +700
--	 \n   一乴 			keyboard-us	0 +700
-o	 \n   一乴 	o	o	keyboard-us	0 +660
-space	 \n   一乴 o 			keyboard-us	0 +577
--	 \n   一乴 o 			keyboard-us	0 +577
--	 \n   一乴 o 			keyboard-us	0 +577
--	 \n   一乴 o 			keyboard-us	0 +577
--	 \n   一乴 o 			keyboard-us	0 +577
--	 \n   一乴 o 			keyboard-us	0 +577
--	 \n   一乴 o 			keyboard-us	0 +700
--	 \n   一乴 o 			keyboard-us	0 +700
--	 \n   一乴 o 			keyboard-us	0 +700
--	 \n   一乴 o 			keyboard-us	0 +700
-backspace	 \n   一乴 o			keyboard-us	0 +656
--	 \n   一乴 o			keyboard-us	0 +700
--	 \n   一乴 o			keyboard-us	0 +700
--	 \n   一乴 o			keyboard-us	0 +700
--	 \n   一乴 o			keyboard-us	0 +700
-backspace	 \n   一乴 			keyboard-us	0 +636
--	 \n   一乴 			keyboard-us	0 +636
-space	 \n   一乴  			keyboard-us	0 +-164
--	 \n   一乴  			keyboard-us	0 +-164
--	 \n   一乴  			keyboard-us	0 +700
-backspace	 \n   一乴 			keyboard-us	0 +687
--	 \n   一乴 			keyboard-us	0 +700
-i	 \n   一乴 	i	I	keyboard-us	0 +613
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
--	 \n   一乴 	i	I	keyboard-us	0 +700
-backspace	 \n   一乴 			keyboard-us	0 +-100
-backspace	 \n   一乴			keyboard-us	0 +-900
--	 \n   一乴			keyboard-us	0 +-900
--	 \n   一乴			keyboard-us	0 +700
-backspace	 \n   一			keyboard-us	0 +-100
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+-	 			engine-pinyin	1 never
+backspace				engine-pinyin	1 never
+enter	\n			engine-pinyin	1 never
+-	\n			engine-pinyin	1 never
+run [1111]	\n			engine-pinyin	1 +700
+-	\n			engine-pinyin	1 +660
+-	\n			engine-pinyin	1 +642
+-	\n			engine-pinyin	1 +593
+-	\n			engine-pinyin	1 +527
+-	\n			engine-pinyin	1 +527
+-	\n			engine-pinyin	1 +527
+-	\n			engine-pinyin	1 +700
+space; space; backspace; engine-shuangpin	\n 			engine-shuangpin	0 never
+-	\n 			engine-shuangpin	1 never
+run [1124]	\n 			engine-shuangpin	1 +700
+-	\n 			engine-shuangpin	2 never
+-	\n 			engine-shuangpin	2 never
+-	\n 			engine-shuangpin	2 never
+-	\n 			engine-shuangpin	2 +700
+-	\n 			engine-shuangpin	2 +697
+-	\n 			engine-shuangpin	3 never
+-	\n 			engine-shuangpin	3 +700
+-	\n 			engine-shuangpin	3 +653
+-	\n 			engine-shuangpin	3 +700
+-	\n 			engine-shuangpin	3 +680
+-	\n 			engine-shuangpin	3 +652
+-	\n 			engine-shuangpin	3 +700
+-	\n 			engine-shuangpin	3 +700
+-	\n 			engine-shuangpin	3 +-100
+-	\n 			engine-shuangpin	0 never
+-	\n 			engine-shuangpin	0 +700
+-	\n 			engine-shuangpin	1 never
+-	\n 			engine-shuangpin	1 never
+-	\n 			engine-shuangpin	1 never
+-	\n 			engine-shuangpin	1 +700
+-	\n 			engine-shuangpin	1 +700
+-	\n 			engine-shuangpin	2 never
+-	\n 			engine-shuangpin	2 +700
+-	\n 			engine-shuangpin	2 +700
+-	\n 			engine-shuangpin	3 never
+-	\n 			engine-shuangpin	3 never
+-	\n 			engine-shuangpin	3 +700
+space; run [1124,1128]	\n  			engine-shuangpin	3 +700
+space; n; other; space; space; run [1144,1147]	\n  一乴 			engine-shuangpin	3 +700
+a stroke back; run [1144,1147,1150]	\n  一乴 	中	中	engine-shuangpin	3 +700
+-	\n  一乴 	中	中	engine-shuangpin	3 +700
+-	\n  一乴 	中	中	engine-shuangpin	3 +700
+-	\n  一乴 	中	中	engine-shuangpin	4 never
+-	\n  一乴 	中	中	engine-shuangpin	4 never
+-	\n  一乴 	中	中	engine-shuangpin	4 never
+-	\n  一乴 	中	中	engine-shuangpin	4 never
+-	\n  一乴 	中	中	engine-shuangpin	4 never
+-	\n  一乴 	中	中	engine-shuangpin	4 never
+engine-stroke; a	\n  一乴 中a			engine-stroke	0 never
+-	\n  一乴 中a			engine-stroke	0 never
+engine-pinyin	\n  一乴 中a			engine-pinyin	0 never
+-	\n  一乴 中a			engine-pinyin	0 never
+-	\n  一乴 中a			engine-pinyin	0 never
+-	\n  一乴 中a			engine-pinyin	0 +700
+-	\n  一乴 中a			engine-pinyin	1 never
+run [1170]	\n  一乴 中a			engine-pinyin	1 +700
+-	\n  一乴 中a			engine-pinyin	1 +614
+-	\n  一乴 中a			engine-pinyin	1 +700
+-	\n  一乴 中a			engine-pinyin	1 +675
+-	\n  一乴 中a			engine-pinyin	2 never
+-	\n  一乴 中a			engine-pinyin	2 never
+-	\n  一乴 中a			engine-pinyin	2 never
+-	\n  一乴 中a			engine-pinyin	2 +700
+-	\n  一乴 中a			engine-pinyin	3 never
+-	\n  一乴 中a			engine-pinyin	3 +700
+-	\n  一乴 中a			engine-pinyin	3 +700
+-	\n  一乴 中a			engine-pinyin	3 +700
+-	\n  一乴 中a			engine-pinyin	3 +700
+-	\n  一乴 中a			engine-pinyin	3 +700
+-	\n  一乴 中a			engine-pinyin	3 +697
+-	\n  一乴 中a			engine-pinyin	3 +700
+space; backspace; h; enter	\n  一乴 中ah			engine-pinyin	0 never
+-	\n  一乴 中ah			engine-pinyin	0 +700
+-	\n  一乴 中ah			engine-pinyin	0 +700
+-	\n  一乴 中ah			engine-pinyin	0 +700
+backspace	\n  一乴 中a			engine-pinyin	0 +684
+engine-pinyin	\n  一乴 中a			engine-pinyin	0 +677
+-	\n  一乴 中a			engine-pinyin	0 +700
+backspace	\n  一乴 中			engine-pinyin	0 +-100
+other	\n  一乴 中			engine-pinyin	0 +-116
+backspace	\n  一乴 			engine-pinyin	0 +-916
+-	\n  一乴 			engine-pinyin	1 never
+engine-stroke	\n  一乴 			engine-stroke	1 never
+-	\n  一乴 			engine-stroke	1 never
+run [1197]	\n  一乴 			engine-stroke	1 +700
+-	\n  一乴 			engine-stroke	1 +700
+-	\n  一乴 			engine-stroke	1 +700
+-	\n  一乴 			engine-stroke	1 +617
+-	\n  一乴 			engine-stroke	1 +538
+-	\n  一乴 			engine-stroke	1 +700
+-	\n  一乴 			engine-stroke	1 +700
+-	\n  一乴 			engine-stroke	1 +-100
+-	\n  一乴 			engine-stroke	1 +-900
+-	\n  一乴 			engine-stroke	1 +700
+-	\n  一乴 			engine-stroke	2 never
+-	\n  一乴 			engine-stroke	2 never
+-	\n  一乴 			engine-stroke	2 never
+space; space; space; o; backspace	\n  一乴 中  			engine-stroke	0 never
+backspace	\n  一乴 中 			engine-stroke	0 never
+-	\n  一乴 中 			engine-stroke	0 +700
+backspace	\n  一乴 中			engine-stroke	0 +690
+backspace	\n  一乴 			engine-stroke	0 +689
+-	\n  一乴 			engine-stroke	0 +700
+-	\n  一乴 			engine-stroke	0 +700
+keyboard-us	\n  一乴 			keyboard-us	0 +634
+-	\n  一乴 			keyboard-us	0 +634
+-	\n  一乴 			keyboard-us	0 +700
+-	\n  一乴 			keyboard-us	0 +700
+o	\n  一乴 	o	o	keyboard-us	0 +660
+space	\n  一乴 o 			keyboard-us	0 +577
+-	\n  一乴 o 			keyboard-us	0 +577
+-	\n  一乴 o 			keyboard-us	0 +577
+-	\n  一乴 o 			keyboard-us	0 +577
+-	\n  一乴 o 			keyboard-us	0 +577
+-	\n  一乴 o 			keyboard-us	0 +577
+-	\n  一乴 o 			keyboard-us	0 +700
+-	\n  一乴 o 			keyboard-us	0 +700
+-	\n  一乴 o 			keyboard-us	0 +700
+-	\n  一乴 o 			keyboard-us	0 +700
+backspace	\n  一乴 o			keyboard-us	0 +656
+-	\n  一乴 o			keyboard-us	0 +700
+-	\n  一乴 o			keyboard-us	0 +700
+-	\n  一乴 o			keyboard-us	0 +700
+-	\n  一乴 o			keyboard-us	0 +700
+backspace	\n  一乴 			keyboard-us	0 +636
+-	\n  一乴 			keyboard-us	0 +636
+space	\n  一乴  			keyboard-us	0 +-164
+-	\n  一乴  			keyboard-us	0 +-164
+-	\n  一乴  			keyboard-us	0 +700
+backspace	\n  一乴 			keyboard-us	0 +687
+-	\n  一乴 			keyboard-us	0 +700
+i	\n  一乴 	i	I	keyboard-us	0 +613
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+-	\n  一乴 	i	I	keyboard-us	0 +700
+backspace	\n  一乴 			keyboard-us	0 +-100
+backspace	\n  一乴			keyboard-us	0 +-900
+-	\n  一乴			keyboard-us	0 +-900
+-	\n  一乴			keyboard-us	0 +700
+backspace	\n  一			keyboard-us	0 +-100
 -				keyboard-us	0 never
 -				keyboard-us	0 never
 -				keyboard-us	0 never
@@ -1384,14 +1384,14 @@ run [1363]	a  一	一	义 亃 乭 乺 丯 丑 世	engine-stroke	1 +700
 -	a  一	一	义 亃 乭 乺 丯 丑 世	engine-stroke	4 never
 -	a  一	一	义 亃 乭 乺 丯 丑 世	engine-stroke	4 +700
 -	a  一	一	义 亃 乭 乺 丯 丑 世	engine-stroke	4 +700
-n; engine-pinyin; backspace	a  一义你			engine-pinyin	0 never
--	a  一义你			engine-pinyin	0 +700
--	a  一义你			engine-pinyin	0 +700
--	a  一义你			engine-pinyin	0 +700
--	a  一义你			engine-pinyin	0 +700
-keyboard-us	a  一义你			keyboard-us	0 +620
--	a  一义你			keyboard-us	0 +700
--	a  一义你			keyboard-us	0 +700
+run [1363,1369]	a  一义	你	你	engine-stroke	4 +700
+-	a  一义	你	你	engine-stroke	4 +700
+-	a  一义	你	你	engine-stroke	4 +700
+n; engine-pinyin; backspace	a  一义人			engine-pinyin	0 never
+-	a  一义人			engine-pinyin	0 +700
+keyboard-us	a  一义人			keyboard-us	0 +620
+-	a  一义人			keyboard-us	0 +700
+-	a  一义人			keyboard-us	0 +700
 -				keyboard-us	0 never
 -				keyboard-us	0 never
 -				keyboard-us	0 never
@@ -1510,61 +1510,61 @@ run [1476]	乴 	h	义 之 乇 与 么 乊	engine-shuangpin	1 +700
 -				engine-shuangpin	5 +695
 -				engine-shuangpin	5 +622
 -				engine-shuangpin	5 +593
-space; a stroke back; space; a; space; engine-stroke; run [1484,1486,1490,1496,1504]	  丑			engine-stroke	0 never
--	  丑			engine-stroke	0 never
-enter; enter; backspace; keyboard-us; space; a	  丑中 	a	a	keyboard-us	0 never
-backspace	  丑中 			keyboard-us	0 never
-space	  丑中  			keyboard-us	0 never
--	  丑中  			keyboard-us	0 never
-space	  丑中   			keyboard-us	0 never
--	  丑中   			keyboard-us	0 never
-backspace	  丑中  			keyboard-us	0 never
--	  丑中  			keyboard-us	0 +700
-backspace	  丑中 			keyboard-us	0 +660
--	  丑中 			keyboard-us	0 +660
-backspace	  丑中			keyboard-us	0 +-140
--	  丑中			keyboard-us	0 +700
--	  丑中			keyboard-us	0 +700
--	  丑中			keyboard-us	0 +700
--	  丑中			keyboard-us	0 +700
--	  丑中			keyboard-us	0 +700
-h	  丑中	h	h	keyboard-us	0 +-100
-other	  丑中	h	h	keyboard-us	0 +-151
-backspace	  丑中			keyboard-us	0 +-221
--	  丑中			keyboard-us	0 +700
--	  丑中			keyboard-us	0 +700
-space	  丑中 			keyboard-us	0 +621
--	  丑中 			keyboard-us	0 +700
--	  丑中 			keyboard-us	0 +700
--	  丑中 			keyboard-us	0 +700
--	  丑中 			keyboard-us	0 +622
-i	  丑中 	i	I	keyboard-us	0 +559
-enter	  丑中 I\n			keyboard-us	0 +511
-backspace	  丑中 I			keyboard-us	0 +422
--	  丑中 I			keyboard-us	0 +422
-space	  丑中 I 			keyboard-us	0 +404
--	  丑中 I 			keyboard-us	0 +404
--	  丑中 I 			keyboard-us	0 +404
-backspace	  丑中 I			keyboard-us	0 +369
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
-other	  丑中 I			keyboard-us	0 +661
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
--	  丑中 I			keyboard-us	0 +700
-n	  丑中 I	n	n	keyboard-us	0 +695
--	  丑中 I	n	n	keyboard-us	0 +700
--	  丑中 I	n	n	keyboard-us	0 +700
--	  丑中 I	n	n	keyboard-us	0 +700
--	  丑中 I	n	n	keyboard-us	0 +700
--	  丑中 I	n	n	keyboard-us	0 +700
-backspace	  丑中 I			keyboard-us	0 +614
--	  丑中 I			keyboard-us	0 +614
--	  丑中 I			keyboard-us	0 +614
+space; run [1484,1486,1490]	 			engine-shuangpin	5 +593
+-	 			engine-shuangpin	5 +547
+a stroke back; space; a; space; engine-stroke; enter; enter; backspace; keyboard-us; space; a	 中丑\n 	a	a	keyboard-us	0 never
+backspace	 中丑\n 			keyboard-us	0 never
+space	 中丑\n  			keyboard-us	0 never
+-	 中丑\n  			keyboard-us	0 never
+space	 中丑\n   			keyboard-us	0 never
+-	 中丑\n   			keyboard-us	0 never
+backspace	 中丑\n  			keyboard-us	0 never
+-	 中丑\n  			keyboard-us	0 +700
+backspace	 中丑\n 			keyboard-us	0 +660
+-	 中丑\n 			keyboard-us	0 +660
+backspace	 中丑\n			keyboard-us	0 +-140
+-	 中丑\n			keyboard-us	0 +700
+-	 中丑\n			keyboard-us	0 +700
+-	 中丑\n			keyboard-us	0 +700
+-	 中丑\n			keyboard-us	0 +700
+-	 中丑\n			keyboard-us	0 +700
+h	 中丑\n	h	h	keyboard-us	0 +-100
+other	 中丑\n	h	h	keyboard-us	0 +-151
+backspace	 中丑\n			keyboard-us	0 +-221
+-	 中丑\n			keyboard-us	0 +700
+-	 中丑\n			keyboard-us	0 +700
+space	 中丑\n 			keyboard-us	0 +621
+-	 中丑\n 			keyboard-us	0 +700
+-	 中丑\n 			keyboard-us	0 +700
+-	 中丑\n 			keyboard-us	0 +700
+-	 中丑\n 			keyboard-us	0 +622
+i	 中丑\n 	i	I	keyboard-us	0 +559
+enter	 中丑\n I\n			keyboard-us	0 +511
+backspace	 中丑\n I			keyboard-us	0 +422
+-	 中丑\n I			keyboard-us	0 +422
+space	 中丑\n I 			keyboard-us	0 +404
+-	 中丑\n I 			keyboard-us	0 +404
+-	 中丑\n I 			keyboard-us	0 +404
+backspace	 中丑\n I			keyboard-us	0 +369
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+other	 中丑\n I			keyboard-us	0 +661
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+-	 中丑\n I			keyboard-us	0 +700
+n	 中丑\n I	n	n	keyboard-us	0 +695
+-	 中丑\n I	n	n	keyboard-us	0 +700
+-	 中丑\n I	n	n	keyboard-us	0 +700
+-	 中丑\n I	n	n	keyboard-us	0 +700
+-	 中丑\n I	n	n	keyboard-us	0 +700
+-	 中丑\n I	n	n	keyboard-us	0 +700
+backspace	 中丑\n I			keyboard-us	0 +614
+-	 中丑\n I			keyboard-us	0 +614
+-	 中丑\n I			keyboard-us	0 +614
 -				keyboard-us	0 never
 -				keyboard-us	0 +700
 space	 			keyboard-us	0 +695
@@ -2754,13 +2754,13 @@ run [2740,2743]	i中\n			engine-stroke	3 never
 -	i中\n			engine-stroke	4 never
 -	i中\n			engine-stroke	4 never
 -	i中\n			engine-stroke	4 +700
-keyboard-us; h; run [2740,2743,2749,2751]	i中\n国	h	h	keyboard-us	0 never
--	i中\n国	h	h	keyboard-us	0 +700
--	i中\n国	h	h	keyboard-us	0 +700
-h	i中\n国	hh	hh	keyboard-us	0 +651
--	i中\n国	hh	hh	keyboard-us	0 +651
-other	i中\n国	hh	hh	keyboard-us	0 +-149
-backspace	i中\n国	h	h	keyboard-us	0 +-226
+keyboard-us; run [2740,2743,2749]	i中\n国			keyboard-us	4 +700
+-	i中\n国			keyboard-us	4 +700
+-	i中\n国			keyboard-us	4 +700
+h	i中\n国	h	h	keyboard-us	4 +651
+h; run [2740,2743,2749,2751]	i中\n国	hh	hh	keyboard-us	0 never
+other	i中\n国	hh	hh	keyboard-us	0 never
+backspace	i中\n国	h	h	keyboard-us	0 never
 -	i中\n国	h	h	keyboard-us	0 +700
 backspace	i中\n国			keyboard-us	0 +694
 -	i中\n国			keyboard-us	0 +694
@@ -2957,13 +2957,13 @@ run [2949]	  乴		乌乿丞丅	engine-pinyin	1 +700
 -	  乴		乌乿丞丅	engine-pinyin	2 +677
 -	  乴		乌乿丞丅	engine-pinyin	3 never
 -	  乴		乌乿丞丅	engine-pinyin	3 +700
-a	  乴你	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
-o	  乴你	a o	一乵 七乵 一乸 一乷 七乸 一 七	engine-pinyin	0 never
-engine-stroke	  乴你ao			engine-stroke	0 never
--	  乴你ao			engine-stroke	0 never
--	  乴你ao			engine-stroke	0 never
-space	  乴你ao 			engine-stroke	0 never
--	  乴你ao 			engine-stroke	0 never
+run [2949,2954]	  乴	你	你	engine-pinyin	3 +700
+-	  乴	你	你	engine-pinyin	3 +699
+-	  乴	你	你	engine-pinyin	3 +683
+-	  乴	你	你	engine-pinyin	3 +654
+-	  乴	你	你	engine-pinyin	0 never
+-	  乴	你	你	engine-pinyin	0 never
+a; o; engine-stroke; space	  乴你ao 			engine-stroke	0 never
 backspace	  乴你ao			engine-stroke	0 never
 backspace	  乴你a			engine-stroke	0 never
 backspace	  乴你			engine-stroke	0 never
@@ -3505,173 +3505,173 @@ run [3493,3496]	 	人	人	engine-shuangpin	2 +700
 -	 	人	人	engine-shuangpin	4 never
 -	 	人	人	engine-shuangpin	4 +700
 -	 	人	人	engine-shuangpin	4 +688
-engine-stroke	 人			engine-stroke	0 never
--	 人			engine-stroke	1 never
-backspace	 			engine-stroke	1 never
-run [3508]	 			engine-stroke	1 +700
--	 			engine-stroke	1 +683
--	 			engine-stroke	1 +606
--	 			engine-stroke	1 +577
--	 			engine-stroke	1 +700
--	 			engine-stroke	1 +623
--	 			engine-stroke	2 never
--	 			engine-stroke	2 never
--	 			engine-stroke	2 never
--	 			engine-stroke	2 never
--	 			engine-stroke	2 never
--	 			engine-stroke	2 never
--	 			engine-stroke	2 +700
--	 			engine-stroke	2 +700
--	 			engine-stroke	2 +700
--	 			engine-stroke	2 +700
--	 			engine-stroke	3 never
--	 			engine-stroke	3 +700
--	 			engine-stroke	3 +700
-n; backspace; engine-stroke; i; other; space; h	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 never
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
-other	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
-run [3540]	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 +700
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	2 never
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	2 never
--	 好i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	2 never
-space	 好i 亃国			engine-stroke	0 never
--	 好i 亃国			engine-stroke	0 +700
-backspace	 好i 亃			engine-stroke	0 +633
--	 好i 亃			engine-stroke	1 never
-run [3549]	 好i 亃			engine-stroke	1 +700
--	 好i 亃			engine-stroke	1 +700
--	 好i 亃	一	一	engine-stroke	1 +700
--	 好i 亃	一	一	engine-stroke	2 never
--	 好i 亃	一	一	engine-stroke	2 never
--	 好i 亃	一	一	engine-stroke	2 never
-space	 好i 亃一			engine-stroke	0 never
--	 好i 亃一			engine-stroke	0 never
--	 好i 亃一			engine-stroke	0 never
--	 好i 亃一			engine-stroke	1 never
--	 好i 亃一			engine-stroke	1 never
--	 好i 亃一			engine-stroke	1 never
-other	 好i 亃一			engine-stroke	1 never
--	 好i 亃一			engine-stroke	1 never
-run [3560]	 好i 亃一			engine-stroke	1 +700
--	 好i 亃一			engine-stroke	1 +672
--	 好i 亃一			engine-stroke	2 never
--	 好i 亃一			engine-stroke	2 +700
--	 好i 亃一			engine-stroke	2 +643
--	 好i 亃一			engine-stroke	2 +609
--	 好i 亃一			engine-stroke	3 never
--	 好i 亃一			engine-stroke	3 never
--	 好i 亃一			engine-stroke	3 never
--	 好i 亃一			engine-stroke	3 +700
-a stroke back; space; engine-pinyin	 好i 亃一国			engine-pinyin	0 never
--	 好i 亃一国			engine-pinyin	1 never
-run [3575]	 好i 亃一国			engine-pinyin	1 +700
--	 好i 亃一国			engine-pinyin	1 +700
--	 好i 亃一国			engine-pinyin	1 +700
--	 好i 亃一国			engine-pinyin	1 +700
--	 好i 亃一国			engine-pinyin	1 +700
--	 好i 亃一国			engine-pinyin	2 never
--	 好i 亃一国			engine-pinyin	2 +700
-run [3575,3581]	 好i 亃一国	国	国	engine-pinyin	2 +700
--	 好i 亃一国	国	国	engine-pinyin	3 never
--	 好i 亃一国	国	国	engine-pinyin	3 never
--	 好i 亃一国	国	国	engine-pinyin	3 never
--	 好i 亃一国	国	国	engine-pinyin	3 +700
--	 好i 亃一国	国	国	engine-pinyin	3 +700
--	 好i 亃一国	国	国	engine-pinyin	3 +695
--	 好i 亃一国	国	国	engine-pinyin	3 +700
--	 好i 亃一国	国	国	engine-pinyin	3 +696
--	 好i 亃一国	国	国	engine-pinyin	3 +700
--	 好i 亃一国	国	国	engine-pinyin	3 +700
--	 好i 亃一国	国	国	engine-pinyin	3 +651
--	 好i 亃一国	国	国	engine-pinyin	3 +585
--	 好i 亃一国	国	国	engine-pinyin	4 never
-space; other; backspace; backspace; backspace	 好i 亃			engine-pinyin	0 never
--	 好i 亃			engine-pinyin	0 never
--	 好i 亃			engine-pinyin	0 never
--	 好i 亃			engine-pinyin	1 never
-run [3600]	 好i 亃			engine-pinyin	1 +700
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
-other	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
--	 好i 亃	你	你	engine-pinyin	2 never
-run [3600,3612]	 好i 亃	你	你	engine-pinyin	2 +700
--	 好i 亃	你	你	engine-pinyin	2 +620
--	 好i 亃	你	你	engine-pinyin	2 +547
-a stroke back; a stroke back	 好i 亃			engine-pinyin	0 never
-space	 好i 亃 			engine-pinyin	0 never
-backspace	 好i 亃			engine-pinyin	0 never
--	 好i 亃			engine-pinyin	1 never
-a	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
--	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
--	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
-a	 好i 亃	a a	一丑 一一 一万 一丅 丑一 下丈 丑	engine-pinyin	1 never
--	 好i 亃	a a	一丑 一一 一万 一丅 丑一 下丈 丑	engine-pinyin	1 never
-backspace	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
-backspace	 好i 亃			engine-pinyin	1 never
-run [3625]	 好i 亃			engine-pinyin	1 +700
--	 好i 亃			engine-pinyin	1 +700
--	 好i 亃			engine-pinyin	1 +700
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +681
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
-run [3625,3631]	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	3 never
-run [3625,3631,3640]	 好i 亃			engine-pinyin	3 +700
--	 好i 亃			engine-pinyin	0 never
--	 好i 亃			engine-pinyin	0 never
--	 好i 亃			engine-pinyin	1 never
--	 好i 亃			engine-pinyin	1 +700
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃			engine-pinyin	2 never
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +-100
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +700
--	 好i 亃			engine-pinyin	2 +620
--	 好i 亃			engine-pinyin	2 +560
--	 好i 亃			engine-pinyin	2 +-240
+run [3493,3496,3498]	 	人	人	engine-shuangpin	4 +688
+-	 	人	人	engine-shuangpin	5 never
+-	 	人	人	engine-shuangpin	5 never
+-	 	人	人	engine-shuangpin	5 +700
+-	 	人	人	engine-shuangpin	5 +683
+-	 	人	人	engine-shuangpin	5 +606
+-	 	人	人	engine-shuangpin	5 +577
+-	 	人	人	engine-shuangpin	5 +700
+-	 	人	人	engine-shuangpin	5 +623
+-	 	人	人	engine-shuangpin	6 never
+-	 	人	人	engine-shuangpin	6 never
+-	 	人	人	engine-shuangpin	6 never
+-	 	人	人	engine-shuangpin	6 never
+-	 	人	人	engine-shuangpin	6 never
+-	 	人	人	engine-shuangpin	6 never
+-	 	人	人	engine-shuangpin	6 +700
+-	 	人	人	engine-shuangpin	6 +700
+-	 	人	人	engine-shuangpin	6 +700
+-	 	人	人	engine-shuangpin	6 +700
+-	 	人	人	engine-shuangpin	7 never
+-	 	人	人	engine-shuangpin	7 +700
+-	 	人	人	engine-shuangpin	7 +700
+engine-stroke; backspace; n; backspace; engine-stroke; i; other; space; h	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 never
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
+other	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
+run [3540]	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 +700
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	2 never
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	2 never
+-	 i 	一	亃 义 乭 乺 丯 世 丑	engine-stroke	2 never
+space	 i 亃国			engine-stroke	0 never
+-	 i 亃国			engine-stroke	0 +700
+backspace	 i 亃			engine-stroke	0 +633
+-	 i 亃			engine-stroke	1 never
+run [3549]	 i 亃			engine-stroke	1 +700
+-	 i 亃			engine-stroke	1 +700
+-	 i 亃	一	一	engine-stroke	1 +700
+-	 i 亃	一	一	engine-stroke	2 never
+-	 i 亃	一	一	engine-stroke	2 never
+-	 i 亃	一	一	engine-stroke	2 never
+space	 i 亃一			engine-stroke	0 never
+-	 i 亃一			engine-stroke	0 never
+-	 i 亃一			engine-stroke	0 never
+-	 i 亃一			engine-stroke	1 never
+-	 i 亃一			engine-stroke	1 never
+-	 i 亃一			engine-stroke	1 never
+other	 i 亃一			engine-stroke	1 never
+-	 i 亃一			engine-stroke	1 never
+run [3560]	 i 亃一			engine-stroke	1 +700
+-	 i 亃一			engine-stroke	1 +672
+-	 i 亃一			engine-stroke	2 never
+-	 i 亃一			engine-stroke	2 +700
+-	 i 亃一			engine-stroke	2 +643
+-	 i 亃一			engine-stroke	2 +609
+-	 i 亃一			engine-stroke	3 never
+-	 i 亃一			engine-stroke	3 never
+-	 i 亃一			engine-stroke	3 never
+-	 i 亃一			engine-stroke	3 +700
+a stroke back; run [3560,3566]	 i 亃一	国	国	engine-stroke	3 +700
+-	 i 亃一	国	国	engine-stroke	4 never
+-	 i 亃一	国	国	engine-stroke	4 +700
+-	 i 亃一	国	国	engine-stroke	4 +700
+-	 i 亃一	国	国	engine-stroke	4 +700
+-	 i 亃一	国	国	engine-stroke	4 +700
+-	 i 亃一	国	国	engine-stroke	4 +700
+-	 i 亃一	国	国	engine-stroke	5 never
+-	 i 亃一	国	国	engine-stroke	5 +700
+space; engine-pinyin	 i 亃一国			engine-pinyin	0 never
+-	 i 亃一国			engine-pinyin	1 never
+-	 i 亃一国			engine-pinyin	1 never
+space	 i 亃一国 			engine-pinyin	1 never
+run [3584]	 i 亃一国 			engine-pinyin	1 +700
+-	 i 亃一国 			engine-pinyin	1 +700
+-	 i 亃一国 			engine-pinyin	1 +695
+-	 i 亃一国 			engine-pinyin	1 +700
+-	 i 亃一国 			engine-pinyin	1 +696
+-	 i 亃一国 			engine-pinyin	1 +700
+-	 i 亃一国 			engine-pinyin	1 +700
+-	 i 亃一国 			engine-pinyin	1 +651
+-	 i 亃一国 			engine-pinyin	1 +585
+-	 i 亃一国 			engine-pinyin	2 never
+other; backspace; backspace; backspace	 i 亃一			engine-pinyin	0 never
+-	 i 亃一			engine-pinyin	0 never
+-	 i 亃一			engine-pinyin	0 never
+-	 i 亃一			engine-pinyin	1 never
+run [3600]	 i 亃一			engine-pinyin	1 +700
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+other	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+-	 i 亃一	你	你	engine-pinyin	2 never
+run [3600,3612]	 i 亃一	你	你	engine-pinyin	2 +700
+-	 i 亃一	你	你	engine-pinyin	2 +620
+-	 i 亃一	你	你	engine-pinyin	2 +547
+a stroke back; a stroke back	 i 亃一			engine-pinyin	0 never
+space	 i 亃一 			engine-pinyin	0 never
+backspace	 i 亃一			engine-pinyin	0 never
+-	 i 亃一			engine-pinyin	1 never
+a	 i 亃一	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+-	 i 亃一	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+-	 i 亃一	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+a	 i 亃一	a a	一丑 一一 一万 一丅 丑一 下丈 丑	engine-pinyin	1 never
+-	 i 亃一	a a	一丑 一一 一万 一丅 丑一 下丈 丑	engine-pinyin	1 never
+backspace	 i 亃一	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+backspace	 i 亃一			engine-pinyin	1 never
+run [3625]	 i 亃一			engine-pinyin	1 +700
+-	 i 亃一			engine-pinyin	1 +700
+-	 i 亃一			engine-pinyin	1 +700
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +681
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+run [3625,3631]	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	3 never
+run [3625,3631,3640]	 i 亃一			engine-pinyin	3 +700
+-	 i 亃一			engine-pinyin	0 never
+-	 i 亃一			engine-pinyin	0 never
+-	 i 亃一			engine-pinyin	1 never
+-	 i 亃一			engine-pinyin	1 +700
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一			engine-pinyin	2 never
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +-100
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +700
+-	 i 亃一			engine-pinyin	2 +620
+-	 i 亃一			engine-pinyin	2 +560
+-	 i 亃一			engine-pinyin	2 +-240
 -				engine-pinyin	0 never
 -				engine-pinyin	0 never
 -				engine-pinyin	0 +700
 -				engine-pinyin	1 never
 -				engine-pinyin	1 +700
 -				engine-pinyin	1 +700
+run [3644]				engine-pinyin	1 +700
 run [3644,3650]				engine-pinyin	1 +700
+-				engine-pinyin	1 +670
+-				engine-pinyin	1 +700
 space; run [3663]	 			engine-pinyin	1 +700
--	 			engine-pinyin	1 +670
+-	 			engine-pinyin	1 +700
 -	 			engine-pinyin	1 +700
 space	 国			engine-pinyin	0 never
--	 国			engine-pinyin	0 never
--	 国			engine-pinyin	0 never
--	 国			engine-pinyin	0 never
 enter	 国\n			engine-pinyin	0 never
 -	 国\n			engine-pinyin	0 +700
 -	 国\n			engine-pinyin	0 +700
@@ -3719,17 +3719,17 @@ run [3681]	 			engine-shuangpin	1 +700
 -	 			engine-shuangpin	7 +700
 -	 			engine-shuangpin	7 +700
 -	 			engine-shuangpin	7 +672
-engine-pinyin; space; backspace; space; n; backspace; backspace; engine-stroke; backspace; n	 	丶	临 乺 丷 亭 丢 买 亵	engine-stroke	0 never
-other	 	丶	临 乺 丷 亭 丢 买 亵	engine-stroke	0 never
-backspace	 			engine-stroke	0 never
--	 			engine-stroke	0 +700
-i	 i			engine-stroke	0 +615
--	 i			engine-stroke	0 +526
--	 i			engine-stroke	1 never
-run [3727]	 i			engine-stroke	1 +700
--	 i			engine-stroke	2 never
--	 i			engine-stroke	2 never
-h	 i	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 never
+run [3681,3684]	 	中	中	engine-shuangpin	7 +672
+-	 	中	中	engine-shuangpin	7 +-128
+-	 	中	中	engine-shuangpin	7 +-195
+-	 	中	中	engine-shuangpin	7 +700
+-	 	中	中	engine-shuangpin	7 +615
+-	 	中	中	engine-shuangpin	7 +526
+-	 	中	中	engine-shuangpin	8 never
+-	 	中	中	engine-shuangpin	8 +700
+-	 	中	中	engine-shuangpin	9 never
+-	 	中	中	engine-shuangpin	9 never
+engine-pinyin; space; backspace; space; n; backspace; backspace; engine-stroke; backspace; n; other; backspace; i; h	 i	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 never
 -	 i	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
 -	 i	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
 -	 i	一	亃 义 乭 乺 丯 世 丑	engine-stroke	1 never
@@ -4674,10 +4674,10 @@ run [4633,4648]	一好	人	人	engine-pinyin	2 +700
 -	一好	人	人	engine-pinyin	5 +602
 -	一好	人	人	engine-pinyin	6 never
 -	一好	人	人	engine-pinyin	6 never
-a stroke back; a stroke back; a stroke back; a; backspace; backspace; other; space; space; backspace	一好 			engine-pinyin	0 never
-backspace	一好			engine-pinyin	0 never
-enter	一好\n			engine-pinyin	0 never
-backspace	一好			engine-pinyin	0 never
+run [4633,4648,4653]	一好	国	国	engine-pinyin	6 never
+-	一好	国	国	engine-pinyin	6 never
+-	一好	国	国	engine-pinyin	6 never
+-	一好	国	国	engine-pinyin	6 never
 -				engine-pinyin	0 never
 -				engine-pinyin	0 never
 -				engine-pinyin	0 +700
@@ -4721,52 +4721,52 @@ run [4707]	 好a			engine-stroke	1 +700
 -	 好a			engine-stroke	1 +700
 -	 好a			engine-stroke	2 never
 -	 好a			engine-stroke	2 +700
-other; other; backspace; engine-pinyin; a; run [4714,4721]	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
--	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
--	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
--	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
--	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +668
--				engine-pinyin	0 never
--				engine-pinyin	0 +700
--				engine-pinyin	0 +700
-run [4724]				engine-pinyin	0 +700
--				engine-pinyin	0 +700
--				engine-pinyin	0 +700
--				engine-pinyin	0 never
--				engine-pinyin	0 never
--				engine-pinyin	1 never
--				engine-pinyin	1 never
--				engine-pinyin	1 never
-other				engine-pinyin	1 never
--				engine-pinyin	1 never
-space	 			engine-pinyin	1 never
-run [4740]	 			engine-pinyin	1 +700
--	 			engine-pinyin	1 +700
--	 			engine-pinyin	1 +700
--	 			engine-pinyin	1 +700
--	 			engine-pinyin	2 never
--	 			engine-pinyin	2 +700
--	 			engine-pinyin	2 +700
--	 			engine-pinyin	2 +634
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 never
--	 			engine-pinyin	3 +700
--	 			engine-pinyin	3 +700
--	 			engine-pinyin	3 +-100
--	 			engine-pinyin	4 never
--	 			engine-pinyin	4 never
--	 			engine-pinyin	4 never
--	 			engine-pinyin	3 +700
--	 			engine-pinyin	3 +700
-a stroke back; a stroke back; h; n; backspace; space	 一义		什	engine-pinyin	0 never
--	 一义		什	engine-pinyin	0 never
--	 一义		什	engine-pinyin	1 never
-engine-pinyin	 一义		什	engine-pinyin	1 never
+other; other; backspace; run [4714]	 好a			engine-stroke	2 +700
+-	 好a			engine-stroke	3 never
+-	 好a			engine-stroke	3 +700
+-	 好a			engine-stroke	3 +700
+-	 好a			engine-stroke	3 +668
+-				engine-stroke	0 never
+-				engine-stroke	0 +700
+-				engine-stroke	0 +700
+run [4714,4721,4724]				engine-stroke	0 +700
+-				engine-stroke	0 +700
+-				engine-stroke	0 +700
+-				engine-stroke	0 never
+-				engine-stroke	0 never
+-				engine-stroke	1 never
+-				engine-stroke	1 never
+-				engine-stroke	1 never
+other				engine-stroke	1 never
+-				engine-stroke	1 never
+space	 			engine-stroke	1 never
+run [4740]	 			engine-stroke	1 +700
+-	 			engine-stroke	1 +700
+-	 			engine-stroke	1 +700
+-	 			engine-stroke	1 +700
+-	 			engine-stroke	2 never
+-	 			engine-stroke	2 +700
+-	 			engine-stroke	2 +700
+-	 			engine-stroke	2 +634
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 never
+-	 			engine-stroke	3 +700
+-	 			engine-stroke	3 +700
+-	 			engine-stroke	3 +-100
+-	 			engine-stroke	4 never
+-	 			engine-stroke	4 never
+-	 			engine-stroke	4 never
+-	 			engine-stroke	3 +700
+-	 			engine-stroke	3 +700
+run [4740,4746]	 	一	一	engine-stroke	3 +700
+a stroke back; a stroke back; h; n; backspace; space	 一义		什	engine-stroke	0 never
+-	 一义		什	engine-stroke	1 never
+engine-pinyin	 一义			engine-pinyin	1 never
 engine-stroke	 一义			engine-stroke	1 never
 -	 一义			engine-stroke	1 never
 -	 一义			engine-stroke	1 never
@@ -4839,36 +4839,36 @@ run [4809,4812]				engine-pinyin	1 +700
 -				engine-pinyin	3 never
 -				engine-pinyin	3 never
 -				engine-pinyin	3 +700
-backspace; space; a stroke back; other; other; run [4824,4832,4839]	 			engine-pinyin	3 +700
+backspace; space; run [4824]	 			engine-pinyin	3 +700
+a stroke back; run [4824,4832]	 	好	好	engine-pinyin	3 +700
 -	 	好	好	engine-pinyin	3 +700
--	 	好	好	engine-pinyin	3 +700
-a stroke back; run [4824,4832]	 	好	好	engine-pinyin	2 +700
--	 	好	好	engine-pinyin	3 never
--	 	好	好	engine-pinyin	3 never
--	 	好	好	engine-pinyin	3 +700
--	 	好	好	engine-pinyin	4 never
--	 	好	好	engine-pinyin	4 never
+-	 	好	好	engine-pinyin	3 +697
 -	 	好	好	engine-pinyin	4 never
 -	 	好	好	engine-pinyin	4 never
 -	 	好	好	engine-pinyin	4 +700
--	 	好	好	engine-pinyin	4 +700
--	 	好	好	engine-pinyin	4 +700
--	 	好	好	engine-pinyin	4 +700
--	 	好	好	engine-pinyin	4 +700
--	 	好	好	engine-pinyin	4 +632
--	 	好	好	engine-pinyin	4 +700
+-	 	好	好	engine-pinyin	5 never
+-	 	好	好	engine-pinyin	5 never
+-	 	好	好	engine-pinyin	5 never
 -	 	好	好	engine-pinyin	5 never
 -	 	好	好	engine-pinyin	5 +700
 -	 	好	好	engine-pinyin	5 +700
+-	 	好	好	engine-pinyin	5 +700
+-	 	好	好	engine-pinyin	5 +700
+-	 	好	好	engine-pinyin	5 +700
+-	 	好	好	engine-pinyin	5 +632
+-	 	好	好	engine-pinyin	5 +700
 -	 	好	好	engine-pinyin	6 never
-a stroke back; a stroke back; a stroke back; run [4824,4832,4846,4848,4859]	 	中	中	engine-pinyin	6 never
--	 	中	中	engine-pinyin	6 +700
-run [4824,4832,4846,4848,4859,4862]	 	国	国	engine-pinyin	6 +700
--	 	国	国	engine-pinyin	6 +621
--	 	国	国	engine-pinyin	6 +544
--	 	国	国	engine-pinyin	6 +468
--	 	国	国	engine-pinyin	7 never
--	 	国	国	engine-pinyin	7 never
+-	 	好	好	engine-pinyin	6 +700
+-	 	好	好	engine-pinyin	6 +700
+-	 	好	好	engine-pinyin	7 never
+other; other; run [4824,4832,4839]	 	中	中	engine-pinyin	7 never
+-	 	中	中	engine-pinyin	7 +700
+a stroke back; run [4824,4832,4839,4846]	 	国	国	engine-pinyin	7 +700
+-	 	国	国	engine-pinyin	7 +621
+-	 	国	国	engine-pinyin	7 +544
+-	 	国	国	engine-pinyin	7 +468
+-	 	国	国	engine-pinyin	8 never
+-	 	国	国	engine-pinyin	8 never
 -				engine-pinyin	0 never
 -				engine-pinyin	0 never
 -				engine-pinyin	1 never
@@ -5095,18 +5095,18 @@ run [5072]				engine-shuangpin	1 +700
 -				engine-shuangpin	1 never
 -				engine-shuangpin	1 never
 -				engine-shuangpin	1 +700
-run [5072,5076,5085]				engine-shuangpin	1 +700
+run [5072,5076]				engine-shuangpin	1 +700
 -				engine-shuangpin	1 +700
 -				engine-shuangpin	1 +661
 -				engine-shuangpin	1 +658
 -				engine-shuangpin	1 +589
 -				engine-shuangpin	1 +700
+run [5072,5076,5085]				engine-shuangpin	1 +700
 other; backspace; run [5095]				engine-shuangpin	1 +700
-a stroke back; space	中		乫乙丌仂	engine-shuangpin	0 never
 -				engine-shuangpin	0 never
 -				engine-shuangpin	0 +700
 -				engine-shuangpin	1 never
-run [5107]				engine-shuangpin	1 +700
+-				engine-shuangpin	1 +700
 -				engine-shuangpin	1 +700
 -				engine-shuangpin	1 +700
 -				engine-shuangpin	2 never
@@ -5118,14 +5118,14 @@ run [5107]				engine-shuangpin	1 +700
 -				engine-shuangpin	3 never
 -				engine-shuangpin	3 never
 -				engine-shuangpin	3 +700
-n	好	n	乴 乲 乳	engine-shuangpin	0 never
--	好	n	乴 乲 乳	engine-shuangpin	0 never
--	好	n	乴 乲 乳	engine-shuangpin	0 never
--	好	n	乴 乲 乳	engine-shuangpin	0 +700
-space	好乴		乌乿丞丅	engine-shuangpin	0 +640
--	好乴		乌乿丞丅	engine-shuangpin	0 +640
--	好乴		乌乿丞丅	engine-shuangpin	0 +640
-backspace	好			engine-shuangpin	0 +635
+run [5107,5113]				engine-shuangpin	3 +700
+-				engine-shuangpin	3 +700
+n	一	n	乴 乲 乳	engine-shuangpin	0 never
+-	一	n	乴 乲 乳	engine-shuangpin	0 +700
+space	一乴		乌乿丞丅	engine-shuangpin	0 +640
+-	一乴		乌乿丞丅	engine-shuangpin	0 +640
+-	一乴		乌乿丞丅	engine-shuangpin	0 +640
+backspace	一			engine-shuangpin	0 +635
 backspace				engine-shuangpin	0 +547
 -				engine-shuangpin	0 +547
 -				engine-shuangpin	0 +547
@@ -5450,79 +5450,79 @@ run [5395]	   I. I  亃好			engine-shuangpin	1 +700
 -				engine-shuangpin	4 never
 -				engine-shuangpin	4 never
 -				engine-shuangpin	4 +700
-run [5395,5402,5412]				engine-shuangpin	4 +700
+run [5395,5402]				engine-shuangpin	4 +700
 -				engine-shuangpin	4 +617
 -				engine-shuangpin	4 +617
 -				engine-shuangpin	5 never
-space; enter; a stroke back; space; backspace; h; other; space; space; backspace; backspace; engine-stroke; backspace; backspace; backspace; engine-stroke; run [5421,5438,5447,5449]				engine-stroke	0 never
--				engine-stroke	0 +700
--				engine-stroke	1 never
--				engine-stroke	1 never
--				engine-stroke	1 never
--				engine-stroke	1 never
--				engine-stroke	1 +700
-keyboard-us; a; engine-pinyin; run [5461]	你a			engine-pinyin	1 +700
--	你a			engine-pinyin	1 +690
--	你a			engine-pinyin	1 +700
--	你a			engine-pinyin	2 never
-o	你a好	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
--	你a好	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
--	你a好	o	乵 乸 乷 乹 乶 乺	engine-pinyin	1 never
-backspace	你a好			engine-pinyin	1 never
--	你a好			engine-pinyin	1 never
--	你a好			engine-pinyin	1 never
-run [5471]	你a好			engine-pinyin	1 +700
--	你a好			engine-pinyin	1 +700
--	你a好			engine-pinyin	1 +-100
--	你a好			engine-pinyin	2 never
-backspace	你a好			engine-pinyin	0 never
-space	你a好 			engine-pinyin	0 never
--	你a好 			engine-pinyin	0 never
--	你a好 			engine-pinyin	0 never
-enter	你a好 \n			engine-pinyin	0 never
-other	你a好 \n			engine-pinyin	0 never
--	你a好 \n			engine-pinyin	0 +700
-backspace	你a好 			engine-pinyin	0 +626
--	你a好 			engine-pinyin	0 +613
-space	你a好  			engine-pinyin	0 +568
--	你a好  			engine-pinyin	0 +505
--	你a好  			engine-pinyin	0 +505
--	你a好  			engine-pinyin	0 never
--	你a好  			engine-pinyin	1 never
-engine-pinyin	你a好  			engine-pinyin	1 never
-run [5490]	你a好  			engine-pinyin	1 +700
--	你a好  	中	中	engine-pinyin	1 +700
--	你a好  	中	中	engine-pinyin	2 never
-n	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
--	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
--	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
--	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
-enter	你a好  中n			engine-pinyin	0 +686
-a	你a好  中n	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +-114
-backspace	你a好  中n			engine-pinyin	0 +-184
--	你a好  中n			engine-pinyin	1 never
-engine-stroke	你a好  中n			engine-stroke	1 never
-space	你a好  中n 			engine-stroke	1 never
-run [5502]	你a好  中n 			engine-stroke	1 +700
--	你a好  中n 			engine-stroke	2 never
--	你a好  中n 			engine-stroke	2 never
--	你a好  中n 			engine-stroke	2 never
--	你a好  中n 			engine-stroke	2 never
--	你a好  中n 			engine-stroke	2 never
--	你a好  中n 			engine-stroke	2 never
--	你a好  中n 			engine-stroke	2 +700
--	你a好  中n 			engine-stroke	2 +700
--	你a好  中n 			engine-stroke	2 +700
--	你a好  中n 			engine-stroke	2 +700
--	你a好  中n 			engine-stroke	2 +700
-a stroke back; a stroke back; space	你a好  中n 一		义	engine-stroke	0 never
--	你a好  中n 一		义	engine-stroke	0 +700
--	你a好  中n 一		义	engine-stroke	0 +700
-space	你a好  中n 一 			engine-stroke	0 +672
-space	你a好  中n 一  			engine-stroke	0 +616
-space	你a好  中n 一   			engine-stroke	0 +561
--	你a好  中n 一   			engine-stroke	0 +700
--	你a好  中n 一   			engine-stroke	0 +700
+run [5395,5402,5412]				engine-shuangpin	5 never
+-				engine-shuangpin	5 +700
+-				engine-shuangpin	6 never
+-				engine-shuangpin	6 never
+-				engine-shuangpin	6 never
+-				engine-shuangpin	6 never
+-				engine-shuangpin	6 +700
+space; enter; run [5421]	 \n			engine-shuangpin	6 +700
+-	 \n			engine-shuangpin	6 +690
+-	 \n			engine-shuangpin	6 +700
+-	 \n			engine-shuangpin	7 never
+a stroke back; space; backspace; h; other; space; space; backspace; backspace; engine-stroke; backspace; backspace; backspace; engine-stroke; keyboard-us; a; engine-pinyin; o	a	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
+-	a	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
+-	a	o	乵 乸 乷 乹 乶 乺	engine-pinyin	1 never
+backspace	a			engine-pinyin	1 never
+-	a			engine-pinyin	1 never
+-	a			engine-pinyin	1 never
+run [5471]	a			engine-pinyin	1 +700
+-	a			engine-pinyin	1 +700
+-	a			engine-pinyin	1 +-100
+-	a			engine-pinyin	2 never
+backspace	a			engine-pinyin	0 never
+space	a 			engine-pinyin	0 never
+-	a 			engine-pinyin	0 never
+-	a 			engine-pinyin	0 never
+enter	a \n			engine-pinyin	0 never
+other	a \n			engine-pinyin	0 never
+-	a \n			engine-pinyin	0 +700
+backspace	a 			engine-pinyin	0 +626
+-	a 			engine-pinyin	0 +613
+space	a  			engine-pinyin	0 +568
+-	a  			engine-pinyin	0 +505
+-	a  			engine-pinyin	0 +505
+-	a  			engine-pinyin	0 never
+-	a  			engine-pinyin	1 never
+engine-pinyin	a  			engine-pinyin	1 never
+run [5490]	a  			engine-pinyin	1 +700
+-	a  	中	中	engine-pinyin	1 +700
+-	a  	中	中	engine-pinyin	2 never
+n	a  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	a  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	a  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	a  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+enter	a  中n			engine-pinyin	0 +686
+a	a  中n	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +-114
+backspace	a  中n			engine-pinyin	0 +-184
+-	a  中n			engine-pinyin	1 never
+engine-stroke	a  中n			engine-stroke	1 never
+space	a  中n 			engine-stroke	1 never
+run [5502]	a  中n 			engine-stroke	1 +700
+-	a  中n 			engine-stroke	2 never
+-	a  中n 			engine-stroke	2 never
+-	a  中n 			engine-stroke	2 never
+-	a  中n 			engine-stroke	2 never
+-	a  中n 			engine-stroke	2 never
+-	a  中n 			engine-stroke	2 never
+-	a  中n 			engine-stroke	2 +700
+-	a  中n 			engine-stroke	2 +700
+-	a  中n 			engine-stroke	2 +700
+-	a  中n 			engine-stroke	2 +700
+-	a  中n 			engine-stroke	2 +700
+a stroke back; a stroke back; space	a  中n 一		义	engine-stroke	0 never
+-	a  中n 一		义	engine-stroke	0 +700
+-	a  中n 一		义	engine-stroke	0 +700
+space	a  中n 一 			engine-stroke	0 +672
+space	a  中n 一  			engine-stroke	0 +616
+space	a  中n 一   			engine-stroke	0 +561
+-	a  中n 一   			engine-stroke	0 +700
+-	a  中n 一   			engine-stroke	0 +700
 -				engine-stroke	0 never
 -				engine-stroke	0 never
 -				engine-stroke	1 never
@@ -5703,90 +5703,90 @@ run [5689]	人乵丌人义 人 			engine-stroke	1 +700
 -	人乵丌人义 人 			engine-stroke	4 never
 -	人乵丌人义 人 			engine-stroke	4 +700
 -	人乵丌人义 人 			engine-stroke	4 +649
-h; backspace; space; a; run [5689,5692,5698,5700]	人乵丌人义 人  a			engine-stroke	0 never
--	人乵丌人义 人  a			engine-stroke	1 never
--	人乵丌人义 人  a			engine-stroke	1 never
--	人乵丌人义 人  a			engine-stroke	1 +700
--	人乵丌人义 人  a			engine-stroke	2 never
--	人乵丌人义 人  a			engine-stroke	2 never
--	人乵丌人义 人  a			engine-stroke	2 +700
--	人乵丌人义 人  a			engine-stroke	2 +624
--	人乵丌人义 人  a			engine-stroke	2 +700
--	人乵丌人义 人  a			engine-stroke	2 +700
--	人乵丌人义 人  a			engine-stroke	3 never
--	人乵丌人义 人  a			engine-stroke	3 +700
--	人乵丌人义 人  a			engine-stroke	3 +622
--	人乵丌人义 人  a			engine-stroke	3 +700
--	人乵丌人义 人  a			engine-stroke	3 +700
--	人乵丌人义 人  a			engine-stroke	4 never
--	人乵丌人义 人  a			engine-stroke	4 never
-i; other; o; run [5706,5709,5715]	人乵丌人义 人  a你io			engine-stroke	0 never
--	人乵丌人义 人  a你io			engine-stroke	0 never
--	人乵丌人义 人  a你io			engine-stroke	1 never
--	人乵丌人义 人  a你io			engine-stroke	1 never
--	人乵丌人义 人  a你io			engine-stroke	1 +700
-backspace; other; engine-pinyin; run [5724]	人乵丌人义 人  a你io			engine-pinyin	1 +700
--	人乵丌人义 人  a你io			engine-pinyin	2 never
--	人乵丌人义 人  a你io			engine-pinyin	2 +700
-run [5724,5728]	人乵丌人义 人  a你io	你	你	engine-pinyin	2 +700
--	人乵丌人义 人  a你io	你	你	engine-pinyin	2 +700
--	人乵丌人义 人  a你io	好	好	engine-pinyin	2 +700
--	人乵丌人义 人  a你io	好	好	engine-pinyin	2 +700
--	人乵丌人义 人  a你io	好	好	engine-pinyin	2 +700
-engine-stroke	人乵丌人义 人  a你io好			engine-stroke	0 never
--	人乵丌人义 人  a你io好			engine-stroke	0 never
--	人乵丌人义 人  a你io好			engine-stroke	0 never
--	人乵丌人义 人  a你io好			engine-stroke	0 +700
--	人乵丌人义 人  a你io好			engine-stroke	0 +700
--	人乵丌人义 人  a你io好			engine-stroke	0 +700
--	人乵丌人义 人  a你io好			engine-stroke	0 +700
--	人乵丌人义 人  a你io好			engine-stroke	1 never
-space	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
--	人乵丌人义 人  a你io好 			engine-stroke	1 never
-run [5748]	人乵丌人义 人  a你io好 			engine-stroke	1 +700
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	1 +700
-o	人乵丌人义 人  a你io好 一o			engine-stroke	0 never
-backspace	人乵丌人义 人  a你io好 一			engine-stroke	0 never
--	人乵丌人义 人  a你io好 一			engine-stroke	1 never
-backspace	人乵丌人义 人  a你io好 			engine-stroke	1 never
-enter	人乵丌人义 人  a你io好 \n			engine-stroke	1 never
-other	人乵丌人义 人  a你io好 \n			engine-stroke	1 never
-backspace	人乵丌人义 人  a你io好 			engine-stroke	1 never
-run [5757]	人乵丌人义 人  a你io好 			engine-stroke	1 +700
--	人乵丌人义 人  a你io好 			engine-stroke	2 never
--	人乵丌人义 人  a你io好 			engine-stroke	2 +700
--	人乵丌人义 人  a你io好 			engine-stroke	2 +644
--	人乵丌人义 人  a你io好 			engine-stroke	2 +700
-run [5757,5763]	人乵丌人义 人  a你io好 	一	一	engine-stroke	2 +700
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	2 +700
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	2 +621
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	2 +579
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	2 +579
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	3 never
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	3 +700
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	3 +700
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	3 +700
--	人乵丌人义 人  a你io好 	一	一	engine-stroke	0 never
-backspace; backspace; backspace	人乵丌人义 人  a你io			engine-stroke	0 never
-backspace	人乵丌人义 人  a你i			engine-stroke	0 never
--	人乵丌人义 人  a你i			engine-stroke	0 +700
--	人乵丌人义 人  a你i			engine-stroke	0 +700
--	人乵丌人义 人  a你i			engine-stroke	0 +700
--	人乵丌人义 人  a你i			engine-stroke	1 never
-run [5782]	人乵丌人义 人  a你i			engine-stroke	1 +700
--	人乵丌人义 人  a你i			engine-stroke	1 +-100
--	人乵丌人义 人  a你i			engine-stroke	2 never
--	人乵丌人义 人  a你i			engine-stroke	2 never
--	人乵丌人义 人  a你i			engine-stroke	2 never
-backspace; backspace	人乵丌人义 人  a你			engine-stroke	0 never
+h; backspace; run [5689,5692,5698]	人乵丌人义 人 			engine-stroke	0 never
+-	人乵丌人义 人 			engine-stroke	1 never
+-	人乵丌人义 人 			engine-stroke	1 never
+-	人乵丌人义 人 			engine-stroke	1 +700
+-	人乵丌人义 人 			engine-stroke	2 never
+-	人乵丌人义 人 			engine-stroke	2 never
+-	人乵丌人义 人 			engine-stroke	2 +700
+-	人乵丌人义 人 			engine-stroke	2 +624
+-	人乵丌人义 人 			engine-stroke	2 +700
+-	人乵丌人义 人 			engine-stroke	2 +700
+-	人乵丌人义 人 			engine-stroke	3 never
+-	人乵丌人义 人 			engine-stroke	3 +700
+-	人乵丌人义 人 			engine-stroke	3 +622
+-	人乵丌人义 人 			engine-stroke	3 +700
+-	人乵丌人义 人 			engine-stroke	3 +700
+-	人乵丌人义 人 			engine-stroke	4 never
+-	人乵丌人义 人 			engine-stroke	4 never
+space; a; i; run [5706]	人乵丌人义 人 你ai			engine-stroke	4 never
+-	人乵丌人义 人 你ai			engine-stroke	4 never
+-	人乵丌人义 人 你ai			engine-stroke	4 never
+-	人乵丌人义 人 你ai			engine-stroke	4 never
+-	人乵丌人义 人 你ai			engine-stroke	4 +700
+other; run [5706,5709]	人乵丌人义 人 你ai	中	中	engine-stroke	4 +700
+-	人乵丌人义 人 你ai	中	中	engine-stroke	5 never
+-	人乵丌人义 人 你ai	中	中	engine-stroke	5 +700
+o; backspace; other; engine-pinyin	人乵丌人义 人 你ai你			engine-pinyin	0 never
+-	人乵丌人义 人 你ai你			engine-pinyin	0 +700
+-	人乵丌人义 人 你ai你			engine-pinyin	0 +700
+-	人乵丌人义 人 你ai你			engine-pinyin	0 +700
+-	人乵丌人义 人 你ai你			engine-pinyin	0 +700
+engine-stroke	人乵丌人义 人 你ai你			engine-stroke	0 +655
+-	人乵丌人义 人 你ai你			engine-stroke	0 +655
+-	人乵丌人义 人 你ai你			engine-stroke	0 +655
+-	人乵丌人义 人 你ai你			engine-stroke	0 +700
+-	人乵丌人义 人 你ai你			engine-stroke	0 +700
+-	人乵丌人义 人 你ai你			engine-stroke	0 +700
+-	人乵丌人义 人 你ai你			engine-stroke	0 +700
+-	人乵丌人义 人 你ai你			engine-stroke	1 never
+space	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+-	人乵丌人义 人 你ai你 			engine-stroke	1 never
+run [5748]	人乵丌人义 人 你ai你 			engine-stroke	1 +700
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	1 +700
+o	人乵丌人义 人 你ai你 一o			engine-stroke	0 never
+backspace	人乵丌人义 人 你ai你 一			engine-stroke	0 never
+-	人乵丌人义 人 你ai你 一			engine-stroke	1 never
+backspace	人乵丌人义 人 你ai你 			engine-stroke	1 never
+enter	人乵丌人义 人 你ai你 \n			engine-stroke	1 never
+other	人乵丌人义 人 你ai你 \n			engine-stroke	1 never
+backspace	人乵丌人义 人 你ai你 			engine-stroke	1 never
+run [5757]	人乵丌人义 人 你ai你 			engine-stroke	1 +700
+-	人乵丌人义 人 你ai你 			engine-stroke	2 never
+-	人乵丌人义 人 你ai你 			engine-stroke	2 +700
+-	人乵丌人义 人 你ai你 			engine-stroke	2 +644
+-	人乵丌人义 人 你ai你 			engine-stroke	2 +700
+run [5757,5763]	人乵丌人义 人 你ai你 	一	一	engine-stroke	2 +700
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	2 +700
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	2 +621
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	2 +579
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	2 +579
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	3 never
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	3 +700
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	3 +700
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	3 +700
+-	人乵丌人义 人 你ai你 	一	一	engine-stroke	0 never
+backspace; backspace; backspace	人乵丌人义 人 你ai			engine-stroke	0 never
+backspace	人乵丌人义 人 你a			engine-stroke	0 never
+-	人乵丌人义 人 你a			engine-stroke	0 +700
+-	人乵丌人义 人 你a			engine-stroke	0 +700
+-	人乵丌人义 人 你a			engine-stroke	0 +700
+-	人乵丌人义 人 你a			engine-stroke	1 never
+run [5782]	人乵丌人义 人 你a			engine-stroke	1 +700
+-	人乵丌人义 人 你a			engine-stroke	1 +-100
+-	人乵丌人义 人 你a			engine-stroke	2 never
+-	人乵丌人义 人 你a			engine-stroke	2 never
+-	人乵丌人义 人 你a			engine-stroke	2 never
+backspace; backspace	人乵丌人义 人 你			engine-stroke	0 never
 -				engine-stroke	0 never
 space	 			engine-stroke	0 never
 engine-stroke	 			engine-stroke	0 never

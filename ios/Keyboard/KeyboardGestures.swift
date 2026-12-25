@@ -3,6 +3,7 @@ import UIKit
 /// The keys' gestures on the field shown ([FieldGestures]), by the engine, the editing session and the document proxy.
 extension KeyboardViewController: GestureField {
     func gesture(_ g: KeyGesture) {
+        if case let .command(name) = g, panels.command(name) { return }
         switch g {
         case let .held(down): gestures.held(down)
         case .cancelled: gestures.cancel()
@@ -36,6 +37,24 @@ extension KeyboardViewController: GestureField {
         case .command("panel"): panels.togglePanel()
         case .command("hide_keyboard"): hideKeyboard()
         case .command("repeat_commit"): repeatCommit()
+        case let .command(name) where name.hasPrefix("candidate_"): pickPlace(name)
+        case .command("new_line"):
+            // where Return searches or sends the field may be one line, a break in it a space
+            if takesNewLine(plainReturn: FieldTraits(proxy).returnKey == .default) { lineBreak() } else { notices.say("这个框不能换行") }
+        case .command("delete_word"): deleteWord()
+        case .command("kaomoji"): panels.openKaomoji()
+        case .command("clipboard_favorites"): panels.act("clipboard_favorites")
+        case .command("switch_language"):
+            switchLanguage()
+            lettersForSwitch()
+        case let .command(name) where name.hasPrefix("im_"):
+            switchNamed(name)
+            lettersForSwitch()
+        case .command("one_handed"):
+            typedIn()
+            panels.act("one_handed")
+        case .command("key_sound"): panels.act("key_sound")
+        case .command("vibration"): panels.act("vibration")
         case let .command(name) where ["cursor_left", "cursor_right"].contains(name):
             typedIn()
             gestures.moveCursor(name == "cursor_left" ? -1 : 1)
@@ -94,6 +113,19 @@ extension KeyboardViewController: GestureField {
         guard let reply = Typing.shared.unicode(learning: learning) else { return }
         keys.board = "Text"
         apply(reply, key: nil)
+    }
+
+    /// 删除前一个词, as ⌫'s swipe over it, for 恢复 to put back; what is typed goes alone, a selection and a password as ⌫.
+    private func deleteWord() {
+        if typing, !english || inTempMode { return reset() }
+        guard !keys.touches.password, selected?.isEmpty ?? true, let before else {
+            return press(KeyPress(name: "backspace"))
+        }
+        let count = Typing.shared.wordLength(before: before)
+        guard count > 0 else { return }
+        gestures.deleteBegin()
+        gestures.deleteMove(-count)
+        gestures.deleteEnd()
     }
 
     private func typedIn() { if typing { commitTyped() } }

@@ -1,13 +1,30 @@
 //! What this build trusts and reads, as the Android build's `BuildConfig.PACK_*` says it (AssetPacksPlugin).
 
 use crate::manifest::{PackKind, Requirement};
-use crate::shelf::Checker;
+use crate::shelf::{Checker, Reason};
 use std::collections::BTreeMap;
 
 include!(concat!(env!("OUT_DIR"), "/built.rs"));
 
 /// The voice slot's second engine (`EngineSupport.FUN`).
 pub const FUN: &str = "fun";
+
+/// A 6 GB phone reports 5.5 to 5.8 GiB.
+pub const FUN_MEMORY: u64 = 5 << 30;
+
+/// Why this phone cannot run a pack's [engine], none if it can: [cpu_missing] are fa.h's FA_CPU_* bits, none where the
+/// engine's library is not in this build or does not load, whose fault is not the CPU's; [memory] the phone's bytes.
+pub fn engine_refusal(engine: &str, cpu_missing: Option<u32>, memory: u64) -> Option<Reason> {
+    if engine != FUN {
+        return None;
+    }
+    match cpu_missing {
+        None => Some(Reason::Runtime),
+        Some(0) if memory < FUN_MEMORY => Some(Reason::Memory),
+        Some(0) => None,
+        Some(_) => Some(Reason::Cpu),
+    }
+}
 
 /// Each slot's requirement (`PackStore.requirements`): the voice slot takes two engines, each its own format.
 pub fn requirements() -> BTreeMap<PackKind, Requirement> {

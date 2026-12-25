@@ -119,3 +119,22 @@ export function importTargets(fileName: string, baseNames: string[]): string {
   }
   return baseNames.includes(keptName(fileName)) ? 'clash' : 'ask';
 }
+
+/** The change is on the disk, but the dictionaries did not compile: typing goes on with the ones compiled before. */
+export class NotCompiled extends Error {
+}
+
+/** [keep] a dictionary's words, then [compile]; where that fails they are [drop]ped, as on Android: no half of one is left. */
+export async function wholeImport(keep: () => Promise<PickedForBase>, compile: () => Promise<Object>,
+  drop: () => Promise<boolean>): Promise<PickedForBase> {
+  const kept = await keep();
+  if (kept.outcome === 'words') {
+    try {
+      await compile();
+    } catch (e) {
+      await drop().catch(() => false);
+      throw e as Error;
+    }
+  }
+  return kept;
+}

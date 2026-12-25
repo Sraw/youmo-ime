@@ -182,13 +182,16 @@ export function clipWatchHidden(): void {
 
 /** The hint tapped: its text goes in, as a paste from 最近 would. */
 export function takeClipHint(): void {
-  const hint: ClipHint = { text: CLIP_HINT.text, id: CLIP_HINT.id, masked: CLIP_HINT.masked };
-  dropClipHint();
-  const wrote = Typing.text(hint.text, '', false, hint.masked);
+  const id = CLIP_HINT.id;
+  const wrote = Typing.text(CLIP_HINT.text, '', false, CLIP_HINT.masked);
+  // none of it in, the hint stays to be tapped again; part of it, another tap would put that in twice
+  if (wrote !== 'none') {
+    dropClipHint();
+  }
   if (wrote !== 'all') {
     Typing.tell(notWhole(wrote));
+    return;
   }
-  const id = hint.id;
   if (Typing.settingsNow().clipboardUsedFirst && id !== undefined) {
     try {
       Typing.clips()?.used([id], Date.now());

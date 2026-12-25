@@ -4,6 +4,13 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.behavior
 
+import android.net.Uri
+import android.os.Looper
+import java.io.File
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import javax.xml.parsers.DocumentBuilderFactory
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -15,15 +22,32 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.data.pack.PackImports
+import org.fcitx.fcitx5.android.pack.ImportResult
+import org.fcitx.fcitx5.android.pack.Refusal
+import org.fcitx.fcitx5.android.uat.SettingsHarness
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.until
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 import org.w3c.dom.Element
 import timber.log.Timber
-import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(application = FcitxApplication::class)
 class BackupFragmentTest {
 
     // a reopen that still throws (SQLiteFullException, a stub off the device)
@@ -104,6 +128,51 @@ class BackupFragmentTest {
             val row = texts.getValue("restore_again")
             for (busy in listOf("restore_busy", "restore_busy_unavailable", "restore_busy_no_room", "restore_abandon_busy", "restore_abandon_busy_no_room")) {
                 assertTrue("$values: $busy", row in texts.getValue(busy))
+            }
+        }
+    }
+
+    // the restart after a restore ended the import half done, unsaid
+    @Test
+    @Uat("PR-144")
+    fun aBackupPickedWhileAPackIsImportedWaits() {
+        val held = CountDownLatch(1)
+        val importer = PackImports.importer
+        PackImports.importer = { _, _, _, _ -> held.await(); ImportResult.Refused(Refusal.NotAPack("")) }
+        SettingsHarness().use { st ->
+            try {
+                st.open(SettingsRoute.Backup())
+                assertTrue(PackImports.start(st.activity, listOf(Uri.parse("file:///sdcard/a.youmopack"))))
+                (st.page as BackupFragment).picked(Uri.parse("content://files/x.youmobackup"))
+                assertEquals(st.s(R.string.pack_import_busy), ShadowToast.getTextOfLatestToast())
+                assertNull(ShadowDialog.getLatestDialog())
+            } finally {
+                held.countDown()
+                until("import over", step = { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10)) }) { PackImports.running.value == null }
+                PackImports.importer = importer
+                PackImports.reset()
+            }
+        }
+    }
+
+    // the restart ends whichever was begun meanwhile
+    @Test
+    @Uat("PR-144")
+    fun nothingIsImportedOrRestoredWhileARestoreRuns() {
+        SettingsHarness().use { st ->
+            try {
+                st.open(SettingsRoute.Backup())
+                val held = CompletableDeferred<Unit>()
+                val restore = FcitxApplication.getInstance().coroutineScope.launch(Dispatchers.Main) { outliving(reopen = {}) { held.await() } }
+                st.idle()
+                (st.page as BackupFragment).picked(Uri.parse("content://files/x.youmobackup"))
+                assertEquals(st.s(R.string.backup_restoring), ShadowToast.getTextOfLatestToast())
+                assertFalse(PackImports.start(st.activity, listOf(Uri.parse("file:///sdcard/a.youmopack"))))
+                held.complete(Unit)
+                until("restore over", step = st::idle) { restore.isCompleted }
+                assertNull(PackImports.busy())
+            } finally {
+                PackImports.reset()
             }
         }
     }

@@ -635,7 +635,10 @@ impl<'e> HostCore<'e> {
             let ic = h.contexts.get_mut(uid).expect("active");
             ic.preedit_enabled = false;
             let mut out = Vec::new();
-            h.s.modules.as_mut().expect("checked").quick_phrase.start(ic, &mut out);
+            let m = h.s.modules.as_mut().expect("checked");
+            // the keys go to the first one open, whichever shows
+            temp_mode_manager::reset(&mut m.temp_modes(), ic, &mut out);
+            m.quick_phrase.start(ic, &mut out);
             h.temp_told(uid, out);
         })
     }
@@ -696,8 +699,13 @@ impl<'e> HostCore<'e> {
         self.event(|h| {
             let Some(uid) = h.contexts.active() else { return };
             let Some(m) = h.s.modules.as_mut() else { return };
-            let mut out = Vec::new();
-            m.unicode.start(h.contexts.get_mut(uid).expect("active"), &mut out);
+            let ic = h.contexts.get_mut(uid).expect("active");
+            let (mut out, mut shown) = (Vec::new(), Vec::new());
+            // quick input ended only where this one opens: its table may be missing
+            if m.unicode.start(ic, &mut shown) && m.quick_phrase.is_active(ic) {
+                m.quick_phrase.reset(ic, &mut out);
+            }
+            out.extend(shown);
             h.temp_told(uid, out);
         })
     }

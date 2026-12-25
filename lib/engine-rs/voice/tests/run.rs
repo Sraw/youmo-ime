@@ -6,7 +6,7 @@
 mod common;
 
 use common::Fake;
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use youmo_engine::voice::homophones::VoiceHomophones;
 use youmo_voice::choice::{Heard, Language};
@@ -117,6 +117,8 @@ struct Executor {
     vad_silent: bool,
     // silero's odds while speaking
     odds: f32,
+    // the base stream's endpoints: once this much was fed, the sentence closed
+    endpoints: VecDeque<(usize, Text)>,
 }
 
 impl Executor {
@@ -137,7 +139,15 @@ impl Executor {
                                 .collect(),
                         ),
                     ),
-                    VoiceOp::FeedStream(s) => self.fed += s.len(),
+                    VoiceOp::FeedStream(s) => {
+                        self.fed += s.len();
+                        if self.endpoints.front().is_some_and(|(at, _)| *at <= self.fed) {
+                            let (_, text) = self.endpoints.pop_front().expect("one");
+                            let result = SegmentResult { text: text.clone(), first_time: Some(0.1) };
+                            let heard = Heard { nbest: vec![text.clone()], scores: vec![0.0], text };
+                            queue.insert(0, VoiceEvent::Endpoint { result, heard });
+                        }
+                    }
                     VoiceOp::RunTagger(_) if self.tagger_silent => {}
                     VoiceOp::DecodeFun(_) if self.fun_silent => {}
                     VoiceOp::RunTagger(text) => {
@@ -237,6 +247,7 @@ fn executor(field: Field) -> Executor {
         tagger_silent: false,
         vad_silent: false,
         odds: 0.9,
+        endpoints: VecDeque::new(),
     }
 }
 
@@ -478,6 +489,39 @@ fn leaving_before_the_models_with_nothing_said_says_nothing_of_it() {
         x.push(VoiceEvent::FieldInfo { same_field, password: false, owns_composing: false });
         x.push(VoiceEvent::Leaving);
         assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
+    }
+}
+
+// a noisy room and a pause between them: the second one's own sound is judged, not the noise it all ends with
+// @Uat("VO-160")
+#[test]
+fn two_sentences_said_while_the_models_load_are_both_typed() {
+    let mut x = executor(Field::Other);
+    x.push(VoiceEvent::Loading);
+    x.speaking = true;
+    x.talk(20);
+    noise(&mut x, 15);
+    x.speaking = true;
+    x.talk(20);
+    noise(&mut x, 7);
+    // told 1.2 s into the pause
+    x.endpoints.push_back((SAMPLE_RATE as usize * 32 / 10, t("你好世界")));
+    x.finish_with = t("今天下雨");
+    x.push(loaded(Engine::Base));
+    x.push(VoiceEvent::UserStop { now: x.now });
+    x.till_over();
+    assert_eq!(vec![t("你好世界今天下雨")], x.committed());
+    // the first sentence's start is its own, 0.1 s in
+    assert!(x.log.contains(&VoiceOp::Log("voice segments: speechStart=1600 segments=2 dropped=0".into())));
+}
+
+// louder than a quiet room, nobody speaking
+fn noise(x: &mut Executor, blocks: usize) {
+    x.speaking = false;
+    for _ in 0..blocks {
+        x.now += 100;
+        let samples = block(true).iter().map(|s| s * 0.1).collect();
+        x.push(VoiceEvent::Pcm { samples, now: x.now, at: None });
     }
 }
 

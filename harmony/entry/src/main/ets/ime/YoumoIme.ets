@@ -73,6 +73,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     ability.on('inputStart', (keyboard: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => ImeEvents.inputStart(new RealField(client), keyboard));
     ability.on('inputStop', () => ImeEvents.inputStop());
+    ability.on('keyboardShow', () => ImeEvents.keyboardShow());
     HARDWARE.listen();
     const delegate = inputMethodEngine.getKeyboardDelegate();
     delegate.on('editorAttributeChanged',
@@ -137,6 +138,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         Typing.shown.showing = false;
         Typing.shown.hides++;
         Typing.hidden();
+        HARDWARE.hidden();
         clipWatchHidden();
       });
       panel.on('show', () => {

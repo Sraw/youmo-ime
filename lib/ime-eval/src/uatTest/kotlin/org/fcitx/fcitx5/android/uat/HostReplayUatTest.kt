@@ -230,7 +230,7 @@ class HostReplayUatTest {
         assertEquals("快速输入: 打关键词，或点＋添加自己的", row)
         backspace()
         unicode()
-        assertEquals("Unicode：(输入编码或者描述来搜索 Unicode 字符)", row)
+        assertEquals("Unicode：打英文名（arrow）或编码（2192）找字符", row)
     }
 
     @Test

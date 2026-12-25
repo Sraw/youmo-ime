@@ -325,8 +325,9 @@ impl KeyGesture {
         // a swipe whose slot is nothing clicks the key at its Up: where it came down
         self.click_at = at;
         self.fell_at = at;
-        self.dispatch(key, Event { last_finger: alone, ..self.event(GestureType::Up, x, y) });
+        // first: the event's steps are this finger's, not those of the one that moved last
         self.recognizer.lift_at(x, y, pointer_id);
+        self.dispatch(key, Event { last_finger: alone, ..self.event(GestureType::Up, x, y) });
         let outcome =
             self.recognizer.on_up(event_time, self.long_press_triggered, self.clock.repeat_started(), pointer_id);
         // if it stayed a tap, past no threshold: where it came down, though it rolled off the key (14 键's half-key
