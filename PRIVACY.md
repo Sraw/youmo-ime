@@ -71,10 +71,10 @@
 
 ### 各个版本都一样
 
-- 词典和模型在你自己导入的资源包（文字包）里；iPhone 版和鸿蒙版（0.8.0 起）的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
+- 词典和模型在你自己导入的资源包（文字包）里；iPhone 版和鸿蒙版（0.8.0 起）的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的、或从别的应用里用幽默打开的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
 - 拼音解码、句子模型以及其他输入方式的识别都在你的设备上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在你的设备上这个应用自己的存储空间里。
-- 为了按前文给出更准的候选，引擎会读输入框里光标前后的文字（Windows 版只读光标前的），和你打的字一样只在你的设备上处理。密码框等敏感输入框里的字不拿来选词，也不学。复制、清除这类命令会读选中的字；安卓上移动光标时，会读光标旁边的字来判断是不是到头了，密码框里也一样，只用来判断，不存、不写进日志。在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
+- 为了按前文给出更准的候选，引擎会读输入框里光标前后的文字（Windows 版只读光标前的），和你打的字一样只在你的设备上处理。密码框等敏感输入框里的字不拿来选词，也不学。复制、剪切、清除这类命令会读选中的字，没选中时读整个输入框；安卓上移动光标时，会读光标旁边的字来判断是不是到头了，密码框里也一样，只用来判断，不存、不写进日志。在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
 - 在邮箱框里打过的完整邮箱地址会记在你的设备上（Windows 版没有），下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 通用输入 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储，鸿蒙还有日志），这些数据才会写成文件，存到你选的位置。
 - 卸载应用会删除它的全部数据；Windows 版卸载时默认留下，勾选「同时删除……」才删。
@@ -172,10 +172,10 @@ The program does not go online. Installing it needs an administrator; typing and
 
 ### On every version
 
-- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
+- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, or open with it from another app, checks its signature and copies it into its own directory, never deleting or changing yours.
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on your device.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on your device.
-- To suggest better candidates from what comes before, the engine reads the text before and after the cursor in the input field (on Windows only before it). Like what you type, it is handled on your device only. The text in password and other sensitive fields is not used to choose candidates, nor learned from. Commands such as copy and clear read the selected text; on Android, moving the cursor reads the text beside it to tell whether it is at the end, in password fields too, for that alone: it is not kept or written to logs. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
+- To suggest better candidates from what comes before, the engine reads the text before and after the cursor in the input field (on Windows only before it). Like what you type, it is handled on your device only. The text in password and other sensitive fields is not used to choose candidates, nor learned from. Commands such as copy, cut and clear read the selected text, or the whole field when nothing is selected; on Android, moving the cursor reads the text beside it to tell whether it is at the end, in password fields too, for that alone: it is not kept or written to logs. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
 - Full email addresses you type in email fields are remembered on your device (not on Windows), to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Shared typing → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump, on HarmonyOS the log), to a place you choose.
 - Uninstalling the app deletes all of its data; on Windows it is kept unless you tick 「同时删除……」 (also delete) as you uninstall.
