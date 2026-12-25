@@ -563,10 +563,14 @@ struct ThemeImportSheet: View {
         Pages {
             Form {
                 Section { ThemePicture(source: looks.first { $0.dark == (scheme == .dark) } ?? looks.first) }
-                Section { Text(opened.said).accessibilityIdentifier("themeSaid") }
+                Section {
+                    // here whole: a title is one line
+                    Text("导入主题 \(opened.name)？").font(.headline)
+                    Text(opened.said).accessibilityIdentifier("themeSaid")
+                }
                 if opened.layouts { Section { Toggle("一起导入", isOn: $layouts).accessibilityIdentifier("themeLayouts") } }
             }
-            .navigationTitle("导入主题 \(opened.name)？")
+            .navigationTitle("导入主题")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { ThemeModel.shared.giveUp(opened) } }

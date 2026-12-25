@@ -447,9 +447,9 @@ final class TypingUITests: XCTestCase {
     func testTwoThemes() throws {
         let dir = try XCTUnwrap(ProcessInfo.processInfo.environment["THEMES_DIR"])
         start(["-importTheme", "\(dir)/picture.theme,\(dir)/heavy.theme"])
-        XCTAssertTrue(app.navigationBars["导入主题 夜湖？"].waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["导入主题 夜湖？"].waitForExistence(timeout: 60), app.debugDescription)
         app.buttons["取消"].tap()
-        XCTAssertTrue(app.navigationBars["导入主题 heavy？"].waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["导入主题 heavy？"].waitForExistence(timeout: 60), app.debugDescription)
         app.buttons["取消"].tap()
         openThemes()
         XCTAssertTrue(app.buttons["theme-pixel"].waitForExistence(timeout: 10))

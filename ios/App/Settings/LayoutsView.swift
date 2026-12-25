@@ -203,9 +203,13 @@ private struct LayoutImportSheet: View {
                         .accessibilityLabel("键盘预览")
                         .accessibilityIdentifier("layoutPicture")
                 }
-                if !opened.said.said.isEmpty { Section { Text(opened.said.said).accessibilityIdentifier("layoutSaid") } }
+                Section {
+                    // here whole: a title is one line
+                    Text(opened.said.title).font(.headline)
+                    if !opened.said.said.isEmpty { Text(opened.said.said).accessibilityIdentifier("layoutSaid") }
+                }
             }
-            .navigationTitle(opened.said.title)
+            .navigationTitle("导入布局")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { LayoutModel.shared.opened = nil } }

@@ -484,7 +484,9 @@ struct KeySwipesPage {
       if (k.elsewhere) {
         return;
       }
-      [true, false].filter((up: boolean) => this.wayShown(up)).forEach((up: boolean) => {
+      // the user's alone: a table's roots are over every key
+      const told = (up: boolean): boolean => this.wayShown(up) && this.door?.isSet(k.slotKey, up) === true;
+      [true, false].filter(told).forEach((up: boolean) => {
         const note = fateNote(this.fates, this.shortcutOf(t, k), up);
         if (note !== undefined) {
           const label = t.form === FUNCTION_FORM ? functionLabel(k.label) : k.label;
@@ -767,8 +769,9 @@ struct KeySwipesPage {
     const down = this.down.data();
     const seen = this.imeFates((b: string) => door.marksTrying(b, clockOf(new Date()), k.slotKey, up, down));
     const name = this.shortcutOf(t, k);
-    this.upNote = this.wayShown(true) ? fateNote(seen, name, true) ?? '' : '';
-    this.downNote = this.wayShown(false) ? fateNote(seen, name, false) ?? '' : '';
+    const set = door.wouldSet(k.slotKey, up, down);
+    this.upNote = this.wayShown(true) && set[0] ? fateNote(seen, name, true) ?? '' : '';
+    this.downNote = this.wayShown(false) && set[1] ? fateNote(seen, name, false) ?? '' : '';
     // 只从没有下滑命令的键起笔
     if (this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys && this.s.swipeDown &&
       ['text', 'command', 'press'].includes(down.kind)) {

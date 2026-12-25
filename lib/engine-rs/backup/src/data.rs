@@ -157,16 +157,17 @@ pub(crate) fn settings(
 
 /// The changed keys of 乱序17 and 笔画, as the backup of `from` means them: Android's of before those had keys of their own
 /// typed with the 26 and the nine keys' and has them copied; no other platform ever copied them, so theirs is marked and
-/// Android's next start copies nothing.
-pub(crate) fn settle_keys(values: &mut BTreeMap<&'static str, Value>, from: &str) {
+/// Android's next start copies nothing. [to]: the platform that stores them, the writer of a backup at an export.
+pub(crate) fn settle_keys(values: &mut BTreeMap<&'static str, Value>, from: &str, to: Platform) {
     type Turn = fn(&str) -> Option<String>;
     let android = from == Platform::Android.name();
     let lists: Turn = if android { renamed_keys::lists_copied } else { renamed_keys::lists_as_they_are };
     let swipes: Turn = if android { renamed_keys::swipes_copied } else { renamed_keys::swipes_as_they_are };
     for (key, turn) in [("key_lists", lists), ("key_swipes", swipes)] {
         if let Some(Value::Text(t)) = values.get_mut(key)
-            // past it no phone reads the setting at all
-            && let Some(new) = turn(t).filter(|n| n.len() <= LONG_TEXT_MAX)
+            // past it a backup's reader takes no setting; Android's store has no such limit, and its start would copy a
+            // text left without the marks, which is longer still
+            && let Some(new) = turn(t).filter(|n| to == Platform::Android || n.len() <= LONG_TEXT_MAX)
         {
             *t = new;
         }

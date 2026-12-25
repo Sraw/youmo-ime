@@ -9,7 +9,8 @@ final class SwipeFatesTests: XCTestCase {
     private var was: [String: Any?] = [:]
 
     override func setUp() {
-        for key in [InputMethod.listKey, "keyboard_height_percent", "keyboard_height_follow_theme", "Wubi/KeyLabels"] {
+        for key in [InputMethod.listKey, "keyboard_height_percent", "keyboard_height_follow_theme", "Wubi/KeyLabels",
+                    "keyboard_style_portrait"] {
             was[key] = Shared.settings?.object(forKey: key)
         }
     }
@@ -42,6 +43,29 @@ final class SwipeFatesTests: XCTestCase {
         let seen = try seen("@1\tfirst-up\nfull/j.down\ttext:好", methods: [InputMethod.wubi, InputMethod.pinyin])
         let note = try XCTUnwrap(seen.note(name: "full/j", up: false))
         XCTAssertEqual(SwipeFates.said(note), "全键盘（五笔）：字根占了位置，键上不显示（滑动照常有效）")
+    }
+
+    // @Uat("ST-106")
+    func testOnlyAWayTheUserSetIsToldOf() {
+        let settings = SwipeSettings(swipes: "@1\tfirst-up\nfull/j.down\ttext:好", lists: nil, up: true, down: true,
+                                     upAt: "TopRight", downAt: "TopLeft", scroll: "", pet: "")
+        let editor = SwipeEditor(now: settings, undo: nil, boards: [], layouts: [])
+        let set = editor.tabs().flatMap(\.keys).flatMap { k in [true, false].filter { editor.isSet(slotKey: k, up: $0) }.map { "\(k) \($0)" } }
+        XCTAssertEqual(set, ["full/j false"])
+        let way = { (t: String) in SwipeWay(kind: "text", text: t, variables: false, command: "", key: "a", asText: false, label: nil) }
+        XCTAssertEqual(editor.wouldSet(slotKey: "full/k", up: way("好"), down: first), [true, true])
+    }
+
+    // @Uat("ST-106")
+    func testOneHandsNarrowerKeysAreTheOnesTold() throws {
+        let note = { (n: Int) in
+            let text = String(repeating: "好", count: n)
+            return try self.seen("@1\tfirst-up\nfull/j.down\ttext:\(text)", methods: [InputMethod.pinyin]).note(name: "full/j", up: false)?.upright
+        }
+        Shared.settings?.set("NORMAL", forKey: "keyboard_style_portrait")
+        let whole = try (1...5).map(note)
+        Shared.settings?.set("ONE_HANDED", forKey: "keyboard_style_portrait")
+        XCTAssertNotEqual(try (1...5).map(note), whole)
     }
 
     func testEachWayOfHavingNoRoomIsSaidAsOnAndroid() {

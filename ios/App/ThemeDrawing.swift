@@ -125,6 +125,7 @@ final class ThemeDrawing {
         env["height"] = room.keys * Self.density
         env["compact"] = room.compact
         env["landscape"] = screen.width > screen.height
+        env["oneHanded"] = SizeStyle.hand(Shared.settings, landscape: screen.width > screen.height, width: width).map { $0.left ? "left" : "right" } ?? "full"
         env["keyStyle"] = try style.keyStyleJson.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) }
         env["typed"] = sceneTyped(uniqueName: m.im, field: "")
         var input: [String: Any] = ["langKey": true, "ime": asked.ime]

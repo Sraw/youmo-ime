@@ -402,7 +402,7 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     // for an Android of 0.8.0, which reads the text alone
     if caps.platform != Platform::Android {
-        data::settle_keys(&mut values, caps.platform.name());
+        data::settle_keys(&mut values, caps.platform.name(), caps.platform);
     }
     let json = data::settings_json(&values).into_bytes();
     w.bytes(ItemKind::Settings, "settings.json", Some(values.len() as u64), json)?;

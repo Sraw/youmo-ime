@@ -436,6 +436,20 @@ impl SwipeDoor {
         self.marks_of(board, clock, slots)
     }
 
+    /// Whether the key's up or down is the user's, not the preset's: what is told of how it is drawn is of those alone.
+    pub fn is_set(&self, slot_key: &str, up: bool) -> bool {
+        self.page.slots().is_set(slot_key, up)
+    }
+
+    /// [Self::is_set] of each, up first, with the two as the key dialog holds them; none set where one is no slot yet.
+    pub fn would_set(&self, slot_key: &str, up: &SwipeSlotData, down: &SwipeSlotData) -> Vec<bool> {
+        let (Some(up), Some(down)) = (up.slot(), down.slot()) else { return vec![false, false] };
+        let mut slots = self.page.slots();
+        slots.set(slot_key, true, up);
+        slots.set(slot_key, false, down);
+        vec![slots.is_set(slot_key, true), slots.is_set(slot_key, false)]
+    }
+
     fn marks_of(&self, board: &str, clock: i64, slots: SwipeSlots) -> Option<String> {
         let mut r = self.resolver_at(board, Box::new(move || now_of(clock)), slots)?;
         let s = self.page.stored();

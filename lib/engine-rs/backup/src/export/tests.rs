@@ -681,6 +681,24 @@ fn keys_changed_on_a_phone_that_copies_none_are_not_copied_after_a_restore() {
 
 // @Uat("ST-610")
 #[test]
+fn keys_with_no_room_for_the_mark_in_a_backup_are_marked_on_android() {
+    use youmo_settings::schema::LONG_TEXT_MAX;
+    let line = |i: usize| format!("\nfull/key{i:05}\tset\t*\tx");
+    let mut lists = "@2\nfull/h\tset\t*\tx".to_string();
+    for i in 0.. {
+        if lists.len() + line(i).len() > LONG_TEXT_MAX {
+            break;
+        }
+        lists += &line(i);
+    }
+    assert!(KeyCopy::Luan17.lists(&lists).unwrap().len() > LONG_TEXT_MAX, "{}", lists.len());
+    let [stored, _] = keys_restored(Platform::Android, &with_keys(Platform::Ios, &lists, SWIPES));
+    assert!(stored.len() > lists.len() && !stored.contains("luan17/"));
+    assert!(KeyCopy::ALL.into_iter().all(|c| c.lists(&stored).is_none()));
+}
+
+// @Uat("ST-610")
+#[test]
 fn an_old_androids_keys_are_copied_wherever_its_backup_is_restored() {
     let zip = with_keys(Platform::Android, LISTS, SWIPES);
     // Android's own restore takes its preferences, which its start copies

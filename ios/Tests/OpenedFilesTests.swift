@@ -53,7 +53,7 @@ final class OpenedFilesTests: XCTestCase {
     /// An import's question by its title; "sheet" for any other.
     private func sheet(_ v: UIViewController) -> String {
         let title = (v as? UINavigationController)?.topViewController?.navigationItem.title
-        if let title, title.hasPrefix("导入布局") { return title }
+        if title == "导入布局" { return LayoutModel.shared.opened?.said.title ?? "sheet" }
         return v.children.lazy.map(sheet).first { $0 != "sheet" } ?? "sheet"
     }
 
