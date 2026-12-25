@@ -39,8 +39,7 @@ extension KeyboardViewController: GestureField {
         case .command("repeat_commit"): repeatCommit()
         case let .command(name) where name.hasPrefix("candidate_"): pickPlace(name)
         case .command("new_line"):
-            // where Return searches or sends the field may be one line, a break in it a space
-            if takesNewLine(plainReturn: FieldTraits(proxy).returnKey == .default) { lineBreak() } else { notices.say("这个框不能换行") }
+            if FieldTraits(proxy).breaksLines { lineBreak() } else { notices.say("这个框不能换行") }
         case .command("delete_word"): deleteWord()
         case .command("kaomoji"): panels.openKaomoji()
         case .command("clipboard_favorites"): panels.act("clipboard_favorites")
@@ -278,4 +277,9 @@ extension KeyboardViewController: GestureField {
     }
 
     func hold(_ text: String) { notices.say(text, undo: nil, holds: true) }
+}
+
+extension FieldTraits {
+    /// 换行 breaks a line here rather than doing as Return.
+    var breaksLines: Bool { takesNewLine(plainReturn: returnKey == .default, sends: returnKey == .send, plainText: !code && !number) }
 }
