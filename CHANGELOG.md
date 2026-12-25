@@ -130,7 +130,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 关掉的自定义短语，编辑以后还是关着；它不再有拖动的把手，排在哪儿由 **候选位置** 定。安卓。
 - **开源软件许可** 页列出了用到的 Rust 库和各自的许可全文。安卓。
 - 只说一次的两条提示（注音怎么打出繁体、怎么让它记住一个词）停 8 秒。安卓。
-- 18 键、14 键上一个手指在一个键上滑动时，另一个手指点这个键不再没反应。安卓、鸿蒙、iPhone 都有。
+- 一个手指在 18 键、14 键的一个键上，或在空格、退格上滑动时，另一个手指点这个键不再没反应。安卓、鸿蒙、iPhone 都有。
 - 自己分组的布局给双拼用时，**用在…** 里双拼打着勾，也能取消了。只有安卓有这个问题。
 - 接实体键盘打字时转屏，候选窗不再跑到左上角盖住内容。只有安卓有这个问题。
 - 在密码框、无痕框里粘贴，不再为了「重复上屏」多读一次剪贴板。只有安卓有这个问题。
@@ -152,6 +152,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
 - 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
 - 鸿蒙：**关于 → 使用说明** 打开的是这一版的说明。
+- 安卓：语音说到一半点了发送，后面说的接着打进去。以前前面的字最后识别成了别的写法时，后面的要自己点提示才进去。
+- 工具栏的 **隐藏键盘** 改叫 **收起键盘**，和别处一个名字（安卓）。语音时盖层上写「等字出齐，再点这里或麦克风结束」（安卓、鸿蒙）。
+- 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 
 ### Main changes
 
@@ -223,7 +226,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A custom phrase turned off stays off when edited, and has no drag handle, as its place is its 候选位置. Android only.
 - The licences page has the Rust libraries, each with its licence's text. Android only.
 - Two hints said only once (注音's traditional output, how to have a word remembered) stay 8 seconds. Android only.
-- On the 18- and 14-key boards, a tap on a key another finger is swiping on is no longer lost. On Android, HarmonyOS and iPhone.
+- A tap on a key another finger is swiping on is no longer lost, on the 18- and 14-key boards, space and backspace. On Android, HarmonyOS and iPhone.
 - A layout with groups of its own that 双拼 uses is ticked for it in **用在…**, and can be turned off there. Android only.
 - Turning the phone while typing on a hardware keyboard no longer moves the candidate window to the top left, over the app. Android only.
 - Pasting into a password or incognito field no longer reads the clipboard a second time for **重复上屏**. Android only.
@@ -289,6 +292,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: changing the input method while text that did not go in is offered keeps the offer; the line that the learned words could not be read no longer covers it either.
 - HarmonyOS: the tab, the input method chosen and 确定 on the keyboard's panels are readable in light themes too; a screen reader says which input method is chosen and whether 选择 in text editing is on.
 - HarmonyOS: **关于 → 使用说明** opens the manual of the version installed.
+- Android: when you tap send in the middle of a talk, what you say after it goes on into the field. Before, if the words already sent were written another way in the end, you had to tap a notice to put the rest in.
+- The toolbar's **Hide keyboard** is **收起键盘** in Chinese now, as elsewhere (Android). While you speak, the cover says to wait for all the text, then tap it or the microphone to stop (Android, HarmonyOS).
+- Android: a restore of a backup from 0.7.1 or before names the custom layouts it could not restore.
 
 ---
 

@@ -352,6 +352,7 @@
     <string name="skip_newer">%1$s：要更新的版本才能恢复</string>
     <string name="skip_bad_item">%1$s：读不出来或不完整，没有恢复</string>
     <string name="skip_too_many">%1$s：手机上已有 100 个，没有恢复</string>
+    <string name="restore_layouts_left">没有恢复的布局：%1$s</string>
     <string name="skip_theme_missing">%1$d 项主题设置：那个主题没恢复成，留手机上的</string>
     <string name="exception_portable_newer">这个备份来自更新的版本，请先升级应用</string>
     <string name="exception_portable_corrupt">备份不完整：什么都没有恢复</string>

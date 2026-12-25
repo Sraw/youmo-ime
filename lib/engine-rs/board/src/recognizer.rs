@@ -103,6 +103,8 @@ struct Finger {
     held: bool,
     // a listener took its gesture: no tap
     consumed: bool,
+    // its swipe went a step on a key whose swipe repeats: no tap
+    swipe_repeated: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -115,7 +117,6 @@ pub struct KeyGestureRecognizer {
     fingers: [Finger; POINTER_IDS],
     // the finger of the last event
     pointer: usize,
-    swipe_repeat_triggered: bool,
     locked_axis: Option<Axis>,
     maybe_double_tap: bool,
     last_click_time: i64,
@@ -275,7 +276,7 @@ impl KeyGestureRecognizer {
             }
             out.count_cross_y = self.finger().cross_y.step(y, out.count_x, settings.cross_step_y);
             if out.count_x != 0 || out.count_y != 0 {
-                self.swipe_repeat_triggered |= settings.swipe_repeat;
+                self.finger().swipe_repeated |= settings.swipe_repeat;
                 out.cancel_long_press |= settings.long_press;
                 out.cancel_repeat |= settings.repeat;
             }
@@ -364,8 +365,8 @@ impl KeyGestureRecognizer {
         if self.slid_off()
             || long_press_triggered
             || repeat_started
-            || self.swipe_repeat_triggered
-            || self.fingers[self.pointer].consumed
+            || self.finger().swipe_repeated
+            || self.finger().consumed
         {
             // a touch that was no click ends a pending double tap: tap, slide off, tap does not lock caps
             self.maybe_double_tap = false;
@@ -384,16 +385,12 @@ impl KeyGestureRecognizer {
     /// The lifted finger's own state; the touch's shared state only once no other finger is down on the key.
     /// Double-tap state survives: that is what lets the next touch complete one.
     pub fn reset_for_next_touch(&mut self) {
-        let settings = self.settings();
         *self.finger() = Finger::default();
         if self.any_held() {
             return;
         }
         self.frozen = None;
         self.locked_axis = None;
-        if settings.swipe && settings.swipe_repeat {
-            self.swipe_repeat_triggered = false;
-        }
     }
 
     pub fn cancel(&mut self) {
@@ -422,4 +419,24 @@ pub fn distance(dx: f32, dy: f32) -> f32 {
 
 fn slot(pointer_id: i32) -> usize {
     usize::try_from(pointer_id).ok().filter(|&i| i < POINTER_IDS).unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_id_down_again_forgets_the_touch_whose_lift_never_came() {
+        let mut r = KeyGestureRecognizer::new(8.0);
+        (r.view_width, r.view_height) = (100, 100);
+        r.on_down(50.0, 50.0, 0);
+        r.on_down(60.0, 50.0, 1);
+        r.mark_gesture_consumed(1, false);
+        // both lifts lost: 0's next touch is another, and 1's after it
+        r.on_down(50.0, 50.0, 0);
+        r.under_popup(1);
+        r.on_down(60.0, 50.0, 1);
+        assert_eq!(r.on_up(10, false, false, 1), UpOutcome::Click);
+        assert_eq!(r.on_up(20, false, false, 0), UpOutcome::Click);
+    }
 }

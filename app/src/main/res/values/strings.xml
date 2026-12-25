@@ -359,6 +359,7 @@
     <string name="skip_newer">%1$s: needs a newer version</string>
     <string name="skip_bad_item">%1$s: unreadable or incomplete, not restored</string>
     <string name="skip_too_many">%1$s: the phone has 100 already, not restored</string>
+    <string name="restore_layouts_left">Layouts not restored: %1$s</string>
     <string name="skip_theme_missing">%1$d theme settings: the theme was not restored, the phone\'s kept</string>
     <string name="exception_portable_newer">This backup is from a newer version: update the app first</string>
     <string name="exception_portable_corrupt">The backup is damaged: nothing was restored</string>
