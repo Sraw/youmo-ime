@@ -291,6 +291,12 @@ mod tests {
             assert_eq!(held(e), [false, true], "reset");
             assert!(!e.on_event(im::WUBI, event::ESCAPE, 0, true, None).handled);
             assert_eq!(held(e), [false, true], "Escape with nothing shown");
+            for (event, mark) in
+                [event::CHAR, event::HARD_CHAR].into_iter().flat_map(|e| [(e, ','), (e, '.'), (e, '*')])
+            {
+                assert!(!e.on_event(im::WUBI, event, mark as i32, true, None).handled, "{mark} is the app's");
+                assert_eq!((held(e), e.shown_session(im::WUBI).as_str()), ([false, true], nine), "{mark}");
+            }
             e.on_event(im::WUBI, event::CHAR, tap, true, None);
             e.on_event(im::WUBI, event::RESET, event::RESET_LEAVE, true, None);
             assert_eq!(held(e), [false, false], "left");

@@ -24,6 +24,10 @@ pub trait Boards {
     fn showing(&self, name: &str) -> Option<&Snapshot>;
     /// `Keyboard.context` on [name]'s keyboard, made if not yet.
     fn context(&mut self, name: &str, c: &Context, learning: bool) -> bool;
+    /// Whether [name]'s session, if made, reads [c] now.
+    fn reads(&self, name: &str, c: u16) -> bool;
+    /// `Session.written_after` on [name]'s session, if made.
+    fn written_after(&mut self, name: &str, wrote: &[u16]);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -206,23 +210,29 @@ impl KeyboardPair {
             Some(Action::Glide { glide: Some(g), .. }) if glide => self.glided_by(shares_keys(g)),
             _ => None,
         };
+        let starts = if char && keyed.is_none() && !to_full { self.starts_on_full(b, arg) } else { None };
         let target: Option<String> = match keyed.or(glided) {
             Some(k) => Some(k.to_string()),
-            None if to_full || letter || char && self.starts_on_full(b, arg) => None,
+            None if to_full || letter || starts.is_some() => None,
             None => self.active.clone(),
         };
         let out = self.to(b, target, event, arg, learning, payload);
+        if let Some((left, mark)) = starts {
+            // what was typed a character at a time before it is whole, as before any mark
+            b.written_after(&left, &[mark]);
+        }
         if !out.commit.is_empty() {
             self.last_context = None;
         }
         out
     }
 
-    // a mark that may start a table's code or lookup, where its grouped keys, which send theirs as codes, type nothing
-    fn starts_on_full(&self, b: &dyn Boards, arg: i32) -> bool {
-        self.of == Of::Table
-            && u8::try_from(arg).is_ok_and(|c| c.is_ascii_punctuation())
-            && !self.active.as_ref().and_then(|k| b.showing(k)).is_some_and(composing)
+    // a mark that starts a table's code or lookup, and the session of its grouped keys, which send theirs as codes, where
+    // they type nothing; any other mark stays theirs, ending what they typed
+    fn starts_on_full(&self, b: &dyn Boards, arg: i32) -> Option<(String, u16)> {
+        let mark = u8::try_from(arg).ok().filter(|c| self.of == Of::Table && c.is_ascii_punctuation())?;
+        let keyed = self.active.as_ref().filter(|k| !b.showing(k).is_some_and(composing))?;
+        b.reads(keyed, mark.into()).then(|| (keyed.clone(), mark.into()))
     }
 
     fn reset(&mut self, b: &mut dyn Boards, arg: i32, learning: bool) -> Snapshot {

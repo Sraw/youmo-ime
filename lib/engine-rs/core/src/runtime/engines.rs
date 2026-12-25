@@ -112,6 +112,16 @@ impl Boards for Board<'_, '_> {
             None => k.context(s, c, learning),
         }
     }
+
+    fn reads(&self, name: &str, c: u16) -> bool {
+        self.desk.sessions.get(name).is_some_and(|s| s.reads(c))
+    }
+
+    fn written_after(&mut self, name: &str, wrote: &[u16]) {
+        if let Some(s) = self.desk.sessions.get_mut(name) {
+            s.written_after(wrote);
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]

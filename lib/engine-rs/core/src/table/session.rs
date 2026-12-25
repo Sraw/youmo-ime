@@ -1577,6 +1577,7 @@ impl Session for TableSession<'_> {
 
     fn written_after(&mut self, wrote: &[u16]) {
         self.words.written_after(wrote);
+        self.learn_runs();
     }
 
     fn set_learning(&mut self, on: bool) {

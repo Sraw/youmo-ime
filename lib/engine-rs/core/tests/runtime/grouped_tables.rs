@@ -513,3 +513,44 @@ fn no_glide_is_read_over_keys_of_several_letters() {
         assert!(e.glide(WUBI, &g).is_none());
     });
 }
+
+#[test]
+fn a_run_typed_on_a_tables_grouped_keys_is_learned_whole_before_any_mark() {
+    for (im, file) in [(WUBI, "wbx.data"), (ERBI, "erbi.data"), (CANGJIE, "cj.data")] {
+        let mut w = sweet_king();
+        let rules = [("e2", "p11+p12+p21+p22"), ("e3", "p11+p21+p31+p32"), ("a4", "p11+p21+p31+n11")];
+        let keys = if im == ERBI { "abcdefghijklmnopqrstuvwxy;" } else { "abcdefghijklmnopqrstuvwxy" };
+        let more = if im == ERBI { ";a" } else { "aa" };
+        w.put_table(file, table(keys, 4, &rules, &[(more, "日"), HOME, KING, SWEET]));
+        for board in TableBoard::ALL {
+            for (mark, starts) in [(',', false), ('.', false), (';', im == ERBI), ('[', im == ERBI), ('*', im != WUBI)]
+            {
+                for event in [event::CHAR, event::HARD_CHAR] {
+                    w.settings = owned(&OWN);
+                    w.run(|e| {
+                        let on = (im, board, mark, event);
+                        e.context(
+                            im,
+                            &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) },
+                            true,
+                        );
+                        let letters = board_letters(board, e.settings());
+                        let k = &mut On { e, im, board, letters };
+                        for (code, word) in [HOME, HOME, SWEET, KING] {
+                            k.type_(code);
+                            assert_eq!(k.e.pick(im, word), word, "{on:?}");
+                        }
+                        let s = k.e.press(im, event, mark as i32);
+                        assert_eq!((s.handled, s.commit.len()), (starts, 0), "{on:?}");
+                        let shown = if starts { im } else { im::table_on(im, board).unwrap() };
+                        assert_eq!(k.e.shown_session(im), shown, "{on:?}");
+                        let words = k.e.words(UserWordKind::Learned);
+                        for word in ["甜王", "家家甜王"] {
+                            assert!(words.contains(&word.to_string()), "{on:?} {word} {words:?}");
+                        }
+                    });
+                }
+            }
+        }
+    }
+}
