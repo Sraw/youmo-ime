@@ -18,10 +18,14 @@ import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.engine.rs.RustOpenedFile
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.input.learning.failedMessage
+import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.formatDateTime
+import org.fcitx.fcitx5.android.utils.queryFileName
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 
@@ -100,6 +104,12 @@ internal class LearningRestore(
         val ctx = ctx
         fragment.lifecycleScope.withLoadingDialog(ctx) {
             ctx.showingFileErrors("learning restore") {
+                // 备份全部's file: its own page asks and restores it
+                val whole = withContext(Dispatchers.IO) {
+                    val name = ctx.contentResolver.queryFileName(uri)
+                    ctx.contentResolver.openInputStreamOrThrow(uri).use { withEngineLibrary { RustOpenedFile.of(it, name) } } == OpenedFile.BACKUP
+                }
+                if (whole) return@showingFileErrors AppUtil.launchRestore(ctx, uri)
                 // the picker takes any file: a wrong one (a video) is told from its head, never read whole, a backup read with a bound
                 val bytes = withContext(Dispatchers.IO) {
                     ctx.contentResolver.openInputStreamOrThrow(uri).use { input ->

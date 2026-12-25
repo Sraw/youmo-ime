@@ -33,6 +33,7 @@ import org.fcitx.fcitx5.android.data.RestoreAtStart
 import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.UserDataManager
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLearningUndo
@@ -177,6 +178,8 @@ class BackupFragment : PaddingPreferenceFragment() {
     // the kind told by its content, not its name, which a provider may give otherwise; asked about once it is read
     internal fun picked(uri: Uri) {
         val ctx = requireContext()
+        // the restart after a restore would end an import half done, unsaid
+        if (PackImports.running.value != null) return ctx.toast(R.string.pack_import_busy)
         val open = { ctx.contentResolver.openInputStreamOrThrow(uri) }
         lifecycleScope.withLoadingDialog(ctx) {
             try {
@@ -268,6 +271,8 @@ class BackupFragment : PaddingPreferenceFragment() {
 
     /** [block], which replaces the phone's files, then what it says and a restart; where it throws, all is as it was. */
     private fun replace(ctx: Context, block: () -> String) {
+        // begun while it was asked
+        if (PackImports.running.value != null) return ctx.toast(R.string.pack_import_busy)
         lifecycleScope.withLoadingDialog(ctx) {
             outliving {
                 ctx.toast(closed(block))

@@ -605,4 +605,43 @@ class SetupActivityTest : SetupActivityFixture() {
         assertTrue(a.isFinishing)
         assertTrue(SetupActivity.skipped)
     }
+
+    // a finger's swipe, which no button sees
+    @Test
+    @Uat("GD-21")
+    fun theInputMethodPageSwipedPastIsWrittenToo() {
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        a.pager().setCurrentItem(a.pager().currentItem + 1, false)
+        until(a, "written") { writes().isNotEmpty() }
+        assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH), api.enabledIme.map { it.uniqueName })
+        assertTrue(a.at().startsWith(GuidePolicy.FEATURE))
+    }
+
+    @Test
+    @Uat("GD-21")
+    fun oneSwipedPastAndNotWrittenComesBackAndSaysWhy() {
+        GuideModel.configWritable = { false }
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        a.pager().setCurrentItem(a.pager().currentItem + 1, false)
+        until(a, "back from ${a.at()}") { a.at() == GuidePolicy.IMS }
+        until(a, "said") { a.shows(a.getString(R.string.guide_ims_unwritable)) }
+        assertEquals(emptyList<String>(), writes())
+    }
+
+    @Test
+    @Uat("GD-21")
+    fun oneSkippedIsNotWritten() {
+        val a = onIms()
+        a.box(InputMethodCatalog.SHUANGPIN).performClick()
+        settle(a)
+        a.click(R.id.skip_button)
+        settle(a)
+        assertTrue(a.at().startsWith(GuidePolicy.FEATURE))
+        assertFalse(a.findViewById<Button>(R.id.prev_button).let { !it.isEnabled })
+        assertEquals(emptyList<String>(), writes())
+    }
 }

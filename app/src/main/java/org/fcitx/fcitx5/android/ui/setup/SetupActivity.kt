@@ -70,6 +70,11 @@ class SetupActivity : AppCompatActivity() {
     // a feature page to resume on, which the input methods not yet read may not show: landed on once they are
     private var landing: String? = null
 
+    // left by 跳过: what is ticked is not written
+    private var imsSkipped = false
+
+    private var shown: String? = null
+
     private val internal get() = AppPrefs.getInstance().internal
 
     // read once: the pages are worked out again at each read and tick, on the main thread
@@ -202,6 +207,9 @@ class SetupActivity : AppCompatActivity() {
 
     private fun selected(position: Int) {
         val id = pages.getOrNull(position) ?: return
+        val left = shown
+        shown = id
+        if (left == IMS && position > pages.indexOf(IMS)) keepPicks()
         when (mode) {
             // not before landing: the step resumed on is kept
             Mode.GUIDE -> if (landing == null) internal.guideStep.setValue(id)
@@ -211,6 +219,16 @@ class SetupActivity : AppCompatActivity() {
         }
         ViewCompat.setAccessibilityPaneTitle(binding.viewpager, getString(R.string.guide_page_of, position + 1, pages.size, titleOf(id)))
         updateBar()
+    }
+
+    /** The input method page swiped past, as with 下一步 (which has written them already); not written, back to it, which says why. */
+    private fun keepPicks() {
+        val skipped = imsSkipped
+        imsSkipped = false
+        if (skipped || mode != Mode.GUIDE) return
+        lifecycleScope.launch {
+            if (!model.write()) binding.viewpager.currentItem = pages.indexOf(IMS)
+        }
     }
 
     internal fun titleOf(id: String): String = when (id) {
@@ -237,7 +255,7 @@ class SetupActivity : AppCompatActivity() {
         val last = current == pages.lastIndex
         binding.prevButton.visibility = if (current == 0) View.INVISIBLE else View.VISIBLE
         // the list being written: nothing else meanwhile; 下一步 waits for it to be read too
-        val writing = id == IMS && model.writing.value
+        val writing = mode == Mode.GUIDE && model.writing.value
         binding.prevButton.isEnabled = !writing
         binding.skipButton.isEnabled = !writing
         val skip = skippable(id)
@@ -261,6 +279,7 @@ class SetupActivity : AppCompatActivity() {
             mode != Mode.GUIDE || !last -> null
             !InputMethodUtil.isEnabled() -> R.string.guide_not_enabled
             !InputMethodUtil.isSelected() -> R.string.guide_not_selected
+            PackImports.running.value == null && PackStore.status(PackKind.TEXT) !is PackStatus.Ready -> R.string.guide_no_text_pack
             else -> null
         }
         binding.warningText.isVisible = notReady != null
@@ -273,7 +292,10 @@ class SetupActivity : AppCompatActivity() {
             id == WELCOME || id.startsWith(FEATURE) -> end()
             // the two steps alone: skipped as before, asked again in the next process
             mode == Mode.SYSTEM -> leave()
-            else -> forward()
+            else -> {
+                imsSkipped = id == IMS
+                forward()
+            }
         }
     }
 
