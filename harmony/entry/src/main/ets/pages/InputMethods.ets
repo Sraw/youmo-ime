@@ -14,6 +14,7 @@ const SNACK_MS = 5000;
 @Entry
 @ComponentV2
 struct InputMethodsPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local adding: boolean = false;
@@ -88,8 +89,8 @@ struct InputMethodsPage {
 
   build() {
     Column() {
-      PageBar({ title: '输入法' })
-      Scroll() {
+      PageBar({ title: '输入法', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column({ space: 8 }) {
           SwitchLine({ title: '在常用的两个之间切换', on: this.s.quickSwitch, name: QUICK_SWITCH, put: (on: boolean) => this.putQuick(on) })
           Text('隔一会儿再按 🌐，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样')

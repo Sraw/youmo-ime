@@ -277,6 +277,8 @@ struct KeyboardChoice: ViewModifier {
     struct Row: View {
         let im: String
         @Binding var state: Choices
+        private static let searched = [InputMethod.pinyin: "pinyin_keyboard", InputMethod.shuangpin: "shuangpin_keyboard",
+                                       InputMethod.english: "english_keyboard"]
 
         var body: some View {
             switch state {
@@ -291,6 +293,7 @@ struct KeyboardChoice: ViewModifier {
                     }
                     .pickedOnItsPage()
                     .accessibilityIdentifier(im == InputMethod.pinyin ? "setting-\(Shared.pinyinKeyboardKey)" : "keyboard-\(im)")
+                    .searched(Self.searched[im] ?? "table_keyboard_layout")
                 }
             }
         }

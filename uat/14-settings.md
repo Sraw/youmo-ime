@@ -16,6 +16,7 @@
 - **操作**：点 🔍，输入「模糊音」，点结果。
 - **预期**：结果里有"模糊音"（在"通用输入"下）；点了直接打开通用输入并定位到模糊音那一项。
 - **JVM**：`SettingsMenuUatTest.searchingFindsFuzzyPinyinAndGoesThere`（搜「模糊音」结果在通用输入下，点了打开通用输入）；设备上不跑。
+- **iOS、鸿蒙**：🔍 在 iPhone App 首页、鸿蒙 **设置** 页的右上角；返回后搜的字和结果都在，不弹键盘。iOS：`testSettingsSearch`；鸿蒙：`SearchHarness/aResultIsTappedLitAndBackAmongTheResults`。
 
 ### ST-03 [P1] 使用说明
 - **前提**：B0-设置，手机能上网。
@@ -495,24 +496,28 @@
 - **操作**：点 🔍，输入「连按选字母」，点 **输入法 → 拼音** 下的那条结果；返回，搜「邮箱后缀」，点结果。
 - **预期**：第一条打开拼音页，闪一下 **键盘** 那一行（选成九键才有这一项）。第二条打开 **通用输入 → 网址和邮箱**，闪一下 **邮箱后缀**。
 - **JVM**：`SettingsIndexTest.aNineKeysSettingFoundAlsoNamesTheKeyboardRowThatShowsIt`（搜到的九键设置带着显示它的「键盘」一行）、`SearchHighlightTest.aHiddenSettingPointsAtTheRowThatShowsIt`（藏着的设置闪的是显示它的那一行）、`SettingsMenuUatTest.searchingFindsTheNineKeysAndTheAddressRows`（两次搜索点结果后打开的页和闪的行）；设备上不跑。
+- **iOS、鸿蒙**：iOS：`testSettingsSearch`；鸿蒙：`SearchHarness/aResultIsTappedLitAndBackAmongTheResults`（鸿蒙的键盘那一行叫 **拼音键盘**）。
 
 ### ST-156 [P0] 搜选项名：搜「笔画/声调筛选」第一条就是在键上划的那个选项，搜旧名「笔画筛选」也找得到
 - **前提**：B0-设置。
 - **操作**：点 🔍，输入「笔画筛选」，看结果；改成「笔画/声调筛选」，点第一条。
 - **预期**：搜「笔画筛选」（0.8.1 前的名字）依次是「笔画筛选方式」、「笔画/声调筛选」（下面写「通用输入 › 所有输入法 › 在键上划 · 选项 · 也叫 笔画筛选」）、「首页至少几个单字」（写「也叫 笔画筛选」）、「笔画：横、竖、撇、点、折」（写「上滑或下滑的命令 · 也叫 笔画筛选」）、「筛选灵敏度」（写「也叫 笔画筛选灵敏度」），共五条。搜「笔画/声调筛选」第一条是在键上划的那个选项；点它打开通用输入，「在键上划」那一行闪一下；没有自动弹出选择框。
 - **JVM**：`SettingsMenuUatTest.searchingAChoiceOpensItsSetting`（五条的标题、顺序和第二行；点第一条打开通用输入、指着在键上划、没有对话框）、`SettingsIndexTest.strokeFilterIsFoundByItsFormerNameInEachLanguage`（简、繁、英三种语言下的 id 和别名）、`SettingsMenuUatTest.theLanguageRowGoesBackToTheHomePage`（搜「界面语言」点了回到已有的首页，不多一层）；设备上不单跑：闪由 `SearchHighlightTest` 管，搜索二期合入后的设备轮次里顺带看一次。
+- **iOS、鸿蒙**：选项找到它的行由共用的 Rust 索引管（`youmo-settings`）；搜 **文字包** 回到已有的首页，那一栏闪一下。iOS：`testSearchFindsThePack`；鸿蒙：`SearchHarness/thePackIsOnTheFirstPage`。
 
 ### ST-157 [P1] 搜按键命令：打开按键字符和快捷键，提示怎么选
 - **前提**：B0-设置。
 - **操作**：点 🔍，输入「横竖撇点折」，点「笔画：横、竖、撇、点、折」；返回，再搜「复制」，点「复制」那条命令；等 30 秒，点「知道了」；返回，再点一次「复制」，按返回回到搜索页。
 - **预期**：两次都打开「按键字符和快捷键」，底部提示分别是「点一个键，展开「上滑」或「下滑」，点「换」，选 五个笔画命令（笔画：横…笔画：折）之一」和「…选 复制」；提示一直留着（过 30 秒还在），点「知道了」收起；再打开一次后按返回回到搜索页，提示也不在了。
 - **JVM**：`SettingsMenuUatTest.searchingAKeyCommandOpensTheKeysPageWithAHint`（两次打开的页和底部提示的字；过 30 秒提示还在、点「知道了」收起、再打开后按返回回到搜索页提示不在）、`SettingsIndexTest.everyCommandIsFoundOnThePageOfTheKeysSwipes`（20 条命令，五个笔画一条）；设备上不跑。
+- **iOS、鸿蒙**：同样，提示在页底。iOS：`testSearchSaysHowACommandIsSet`；鸿蒙：`SearchHarness/aCommandSaysHowAKeyIsGivenIt`。
 
 ### ST-158 [P1] 搜别称：用户的叫法也找得到
 - **前提**：B0-设置。
 - **操作**：点 🔍，依次输入「震动」「罕见字」「夜间模式」「键盘高度」，每次看结果。
 - **预期**：「震动」第一条是「按键时振动」，下面带「也叫 震动」；「罕见字」第一条是「生僻字屏蔽」；「夜间模式」第一条是「跟随系统深色模式」；「键盘高度」第一条是「键盘高度」，结果里没有「紧凑」「标准」这些选项。
 - **JVM**：`SettingsMenuUatTest.searchingBySynonym`（四次搜索的第一条和「也叫」；键盘高度不带它的选项）、`SettingsIndexTest.everyIdWithOtherNamesIsIndexed`（别称表的每个 id 三种语言都在索引里，三份 xml 的组一样）；设备上不跑。
+- **iOS、鸿蒙**：iOS：`SettingsSearchTests.testOtherNames`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
 
 ### ST-159 [P2] 繁体、英文界面也搜得到选项
 - **前提**：B0-设置，界面语言先后改成繁体中文、English。
@@ -537,12 +542,14 @@
 - **操作**：点 🔍，输入「全部恢复默认」，看结果，点按键字符和快捷键下面那条；返回，搜「撤销」。
 - **预期**：「全部恢复默认」有几条（按键字符和快捷键、生僻字屏蔽、工具栏按钮……），各自下面写所在页和「· 右上角 ⋮ 里」；点按键字符和快捷键那条打开那一页，不闪、不弹 ⋮、什么都没恢复。「撤销」的结果下面写「· 标题栏右上的 ↶」。
 - **JVM**：`SettingsMenuUatTest.anActionOfThePagesMenuSaysWhereItIs`；设备上不跑。
+- **iOS、鸿蒙**：没有「撤销」的结果。iPhone 的「全部恢复默认」写「右上角 ⋯ 里」；鸿蒙的在页面上，打开后闪一下，只有工具栏按钮的「恢复默认」写「右上角」。iOS：`SettingsSearchTests.testWhatIsInATitleBarSaysWhere`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
 
 ### ST-168 [P2] 手画的页上的一行：词库与短语、开发者、关于这些页的行也搜得到
 - **前提**：B0-设置。
 - **操作**：点 🔍，输入「实时日志」，点结果；返回，搜「导入的词」，点结果。
 - **预期**：第一条在结果里排得靠后（开发者的都比别处的低一档），打开开发者页，「实时日志」那一行闪一下。第二条打开词库与短语，「导入的词」那一行闪一下。
 - **JVM**：`SettingsMenuUatTest.aRowOfAPageDrawnByHandIsPointedAt`（打开的页和指着的行）、`SettingsPagesTest.everyTappableTextOnAHandPageIsSearched`（这些页的每一行都有 key、都搜得到）；设备上不跑。
+- **iOS、鸿蒙**：每个能搜到的结果都打开一次，看它那一行亮没亮。iOS：`SettingsSearchTests.testEveryResultHasAPageAndARow`；鸿蒙：`SearchHarness/everyResultHasAPageAndARow`。
 
 ### ST-169 [P2] 搜内置主题的名字：打开外观的主题页，那张主题闪一下
 - **前提**：B0-设置。
@@ -573,6 +580,7 @@
 - **操作**：点 🔍，输入「键盘」，看结果里有没有码表的；**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`（改自 26 键，带码表要的 `;`、`*` 键），「现在就用在」先都不勾、点 **先不用**，再搜「键盘」；点它的卡片 → **用在…** 勾 **码表**，再搜「键盘」，点五笔下面那条；返回，删掉这个布局，再搜。
 - **预期**：没有导入布局时结果里没有码表页的「键盘」（那一行这时不显示）；导入了但没给码表打开时也没有；给码表打开后五个码表页各有一条「键盘」，点五笔那条打开五笔的设置页，**键盘** 那一行显示着；删掉布局后又搜不到。
 - **JVM**：`SettingsIndexTest.theTablesKeyboardIsFoundWhileALayoutOfTheUsersOnForThemHasItsKeys`（没有用户布局时搜不到；有带码表键的布局、没给码表打开时也搜不到；打开后五个码表页各一条，每页上这一行都显示；删掉后又没有）；设备上不跑。
+- **iOS、鸿蒙**：iPhone 五个码表页各一条；鸿蒙只有一条 **码表键盘**。iOS：`SettingsSearchTests.testTheTablesKeyboardWithALayoutForItAlone`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
 
 ### ST-48 [P0] 编码行浮在键盘上方：打字时出现，点得到，浮条外点到应用
 - **前提**：B0（新装，**外观 → 大小与样式 → 编码行** 是默认的「浮在键盘上方」）。

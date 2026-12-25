@@ -34,6 +34,8 @@ pub struct Platform {
     /// Where a row or a page says otherwise here: `<row>`, `<row>=<value>`, `page:<id>` or
     /// `section:<its title>`, the title and the summary, "" for the row's own.
     pub said: &'static [(&'static str, &'static str, &'static str)],
+    /// Rows in the page's title bar, where none is pointed at: the row's id and where it is, said of the result.
+    pub in_bar: &'static [(&'static str, &'static str)],
     /// How a command is given to a key, said once its result opened the page.
     pub hint: &'static str,
     /// The row to point at where an input method's rows are hidden until it is added; "" where each has its own page.
@@ -517,6 +519,12 @@ pub const IOS: Platform = Platform {
         ("code_row_style=Floating", "own_code_row_thinner", ""),
         ("pet_above", "own_pet_side", "own_pet_side_summary"),
     ],
+    in_bar: &[
+        ("keys/reset_all", "own_where_menu"),
+        ("quick/new_folder", "own_where_menu"),
+        ("rare/reset", "search_where_corner"),
+        ("toolbar/reset", "search_where_corner"),
+    ],
     hint: "own_command_hint",
     hidden_by: "",
 };
@@ -743,6 +751,7 @@ pub const OHOS: Platform = Platform {
         ("table_keyboard_layout", "own_table_keyboard", ""),
         ("editor_info_inspector", "own_editor_info_inspector", ""),
     ],
+    in_bar: &[("toolbar/reset", "search_where_corner")],
     hint: "search_command_hint",
     hidden_by: "methods",
 };

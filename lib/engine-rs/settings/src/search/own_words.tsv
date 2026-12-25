@@ -34,3 +34,4 @@ own_tone_5	🏾 中等深肤色	🏾 Medium-dark skin tone
 own_tone_6	🏿 深肤色	🏿 Dark skin tone
 own_enter_sends_summary	聊天时点回车直接发送。支持 QQ 和微信。长按回车换行	Return sends your message in a chat. Works in QQ and WeChat. Hold Return for a new line
 own_page_size_summary	长按候选的「往后排」把词排到第一页后面，这里定第一页算几个；候选栏左右滑，不分页	Which candidates count as the first page: a word sent back goes after them. The bar itself scrolls and has no pages
+own_where_menu	右上角 ⋯ 里	in ⋯ at the top right

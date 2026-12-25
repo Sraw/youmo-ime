@@ -20,6 +20,7 @@ const EMAIL_MARK = '@';
 @Entry
 @ComponentV2
 struct AddressesPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local email: string[] = [];
@@ -185,7 +186,7 @@ struct AddressesPage {
 
   @Builder
   page() {
-    Scroll() {
+    Scroll(this.scroller) {
       Column() {
         Text('按列表的顺序显示在候选栏，用得多的排前面。在列表里点「上移」「删除」，也可以拖动、向左滑').fontSize(13).fontColor(GREY)
           .margin({ top: 8, bottom: 8 })
@@ -310,7 +311,7 @@ struct AddressesPage {
 
   build() {
     Column() {
-      PageBar({ title: '网址和邮箱', onBack: () => this.onBackPress() })
+      PageBar({ title: '网址和邮箱', onBack: () => this.onBackPress(), scroller: this.scroller })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.editing.length > 0) {

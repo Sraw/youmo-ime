@@ -27,6 +27,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **鸿蒙、iPhone 的设置能搜索了**：点右上角的 **🔍**（鸿蒙在 App 的 **设置** 页，iPhone 在 App 首页），打设置的名字、选项、快捷命令或常见的别的叫法，点结果就打开那一页、滚到那一行闪一下；返回时搜的字和结果都还在。和安卓一样。
 - **鸿蒙：横屏时按键让开刘海、挖孔，也能铺过去**：**外观 → 大小与样式** 里多了 **横屏时铺到刘海下面**，和安卓一样，默认关。
 - **鸿蒙：键盘下面系统那一排跟着主题的颜色**：底色接着键盘，按钮在深色底上是白的、浅色底上是黑的（要鸿蒙 6.0.2 以上）。
 - **鸿蒙：读屏时能挪宠物**：读屏的操作菜单里有往左、往右、往上、往下挪和放回主题定的位置，挪完念出它在哪（要鸿蒙 6.1 以上）。
@@ -223,6 +224,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.
 - **iPhone's page of key characters and shortcuts is as full as Android's**: 乱序17 (while 双拼 types with it) and 笔画 (once added) have cards of their own; **使用变量** has **插入变量**, a list of every variable with its value now, and a line of what the text types now, a wrong name said in red; a swipe's text the key has no room for is told with what the key shows instead.
 - **iPhone can import a skin's key places with it**: tick **一起导入** as you confirm, and they go to **设置 → 布局**; left alone, only the looks come, as on Android. A theme with layouts can come without them too.
 - **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,

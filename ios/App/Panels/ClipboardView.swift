@@ -46,6 +46,7 @@ struct ClipboardView: View {
                     if typingLimit { Button("设定") { setLimit() }.accessibilityIdentifier("clipLimitSet") }
                 }
                 .disabled(!settings.on)
+                .searched("clipboard_limit")
                 flag("点过的条目移到最前", "在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按复制的先后排", ClipSettings.usedFirstKey, settings.usedFirst)
                     .disabled(!settings.on)
                 flag("粘贴后回到键盘", "", ClipSettings.returnsKey, settings.returns)
@@ -126,6 +127,7 @@ struct ClipboardView: View {
             settings = ClipSettings()
         })) { PanelLabel(title: title, summary: summary) }
         .accessibilityIdentifier("setting-\(key)")
+        .searched(key)
     }
 
     private func row(_ i: Int, _ c: ClipCard) -> some View {

@@ -31,7 +31,7 @@ extension SettingTexts {
                     ("swipe_up", "上滑"), ("swipe_down", "下滑"), ("swipe_left", "左滑"), ("swipe_right", "右滑"),
                 ]), held: (["swipe_left", "swipe_right"], "key_drawing", "Glide", "在键上划选了滑行输入时不能左右滑")),
                 SettingItem(id: "swipe_places", title: "滑动图标位置", summary: "每个方向的小图标画在键的哪里",
-                            look: .link { AnyView(SwipePlacesView()) }),
+                            look: .link { AnyView(SwipePlacesView()) }, searchedAs: "swipe_mark_places"),
                 SettingItem(id: "swipe_guard_typing", title: "打字时不触发编辑类滑动",
                             summary: "打着字时（编码还没上屏），字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常"),
             ]),

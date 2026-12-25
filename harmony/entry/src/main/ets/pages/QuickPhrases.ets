@@ -19,6 +19,7 @@ const MAX_FILE = 32 * 1024 * 1024;
 @Entry
 @ComponentV2
 struct QuickPhrasesPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   private files: QuickPhrases | undefined = undefined;
   @Local list: QuickPhraseList = { entries: [], folders: [], off: [] };
@@ -416,7 +417,7 @@ struct QuickPhrasesPage {
 
   build() {
     Column() {
-      PageBar({ title: '快速输入', onBack: () => this.onBackPress() })
+      PageBar({ title: '快速输入', onBack: () => this.onBackPress(), scroller: this.scroller, atEnd: true })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.editing) {
@@ -487,7 +488,7 @@ struct QuickPhrasesPage {
             this.query = s;
           }).id('quick-search')
         }
-        List() {
+        List({ scroller: this.scroller }) {
           // its own group: a list makes the rows of one Repeat alone as they are scrolled to; none when empty, for its line
           if (phrasesOn(this.list, this.shelf, this.query).length > 0) {
             ListItemGroup() {

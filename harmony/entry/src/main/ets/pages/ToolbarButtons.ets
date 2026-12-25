@@ -870,7 +870,7 @@ struct ToolbarButtons {
     Stack({ alignContent: Alignment.TopStart }) {
       Column() {
         PageBar({
-          title: '工具栏按钮', onBack: () => this.closeMenu(), end: () => {
+          title: '工具栏按钮', onBack: () => this.closeMenu(), scroller: this.scroller, end: () => {
             this.resetButton()
           }
         })

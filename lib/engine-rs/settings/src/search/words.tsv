@@ -414,6 +414,7 @@ search_is_command	上滑或下滑的命令	a swipe up or down command
 search_not_added	未添加	not added
 search_stroke_commands	笔画：横、竖、撇、点、折	Strokes: horizontal, vertical, left-falling, dot, turning
 search_strokes_one	五个笔画命令（笔画：横…笔画：折）之一	one of the five stroke commands (Stroke: horizontal … Stroke: turning)
+search_where_corner	右上角	at the top right
 section_animation	动画	Animation
 section_emoji	表情	Emoji
 section_key_face	键面	Key faces
