@@ -746,6 +746,11 @@ impl SwipeDoor {
         saved
     }
 
+    /// The scroll lists as `stored` now; the editor open keeps its own.
+    pub fn take_scroll(&mut self, stored: &str) {
+        self.page.take_scroll(stored);
+    }
+
     /// The scroll list editor's OK: false where the list is empty (OK is not offered) or a later version's.
     pub fn save_scroll(&mut self) -> bool {
         let Some(Editing { editor, scroll: Some(id), .. }) = self.editing.take() else { return false };

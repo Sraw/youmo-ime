@@ -702,6 +702,18 @@ struct KeySwipesPage {
     this.door?.closeEditor();
     this.ed = undefined;
     this.mode = 'page';
+    this.takeScroll();
+    this.refresh();
+  }
+
+  // the keyboard's column menu moves items while an editor is open here: what it stored is what a save changes
+  private takeScroll(): void {
+    const now = this.store?.read();
+    if (this.door === undefined || this.written === undefined || now === undefined || !now.appOk || !now.imeOk) {
+      return;
+    }
+    this.door.takeScroll(now.scrollLists);
+    this.written.scroll = now.scrollLists;
   }
 
   private stepped(toward: string): void {
@@ -814,6 +826,7 @@ struct KeySwipesPage {
     if (door === undefined) {
       return;
     }
+    this.takeScroll();
     if (!door.openScroll(id)) {
       this.getUIContext().showAlertDialog({
         title: SCROLL_NAMES.get(id) ?? id, message: '这是新版本的设置', confirm: { value: '确定', action: () => {} }
@@ -831,6 +844,7 @@ struct KeySwipesPage {
     if (door === undefined || !this.addTyped() || (this.ed?.items.length ?? 0) === 0) {
       return;
     }
+    this.takeScroll();
     const changed = door.saveScroll();
     this.ed = undefined;
     this.mode = 'page';
@@ -838,6 +852,7 @@ struct KeySwipesPage {
   }
 
   private resetScroll(): void {
+    this.takeScroll();
     const changed = this.door?.resetScroll(this.scrollId) ?? false;
     this.ed = undefined;
     this.mode = 'page';

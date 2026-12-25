@@ -133,6 +133,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**学习备份** 里的恢复、退回还没做时，**备份全部** 和 **从备份恢复** 会说先打开一次键盘；以前备份里少了那份学习，或者把刚恢复的又退掉。清空学到的，也不再被排着的恢复带回来。
 - 鸿蒙：恢复的备份里导入的词太多、键盘放不下时，放不下的不恢复，并说有几个；以前全留着，之后别的词库都导入不了。
 - 鸿蒙：恢复时选错了文件（学到的词的备份、**备份全部** 的文件），会说该到哪一页恢复它。
+- 鸿蒙：设置里开着一条滑动列的编辑框时，在键盘上挪了别的滑动列，保存后不再退回去。
 
 ### Main changes
 
@@ -251,6 +252,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: with a learning backup's restore or revert still waiting, backing up or restoring everything asks you to open the keyboard first; it left that learning out of the backup, or undid the restore. A clear is no longer undone by a restore asked before it.
 - HarmonyOS: a restored backup with more imported words than the keyboard holds leaves out those past it and says how many; they all stayed before, and no other word list could be imported after.
 - HarmonyOS: picking the wrong kind of backup (of the learned words, or of everything) says which page restores it.
+- HarmonyOS: items moved in a scrolling column on the keyboard while another column's editor is open in the settings are no longer put back by its save.
 
 ---
 

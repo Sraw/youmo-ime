@@ -3155,6 +3155,8 @@ export class SwipePageDoor {
   editorAddCommand(command: string): boolean;
   /** left, right: none where the dialog does not show them. */
   saveKey(slotKey: string, up: SwipeSlotData, down: SwipeSlotData, left?: SwipeSlotData | null, right?: SwipeSlotData | null): boolean;
+  /** The scroll lists as stored now, before one is edited over them; the editor open keeps its own. */
+  takeScroll(stored: string): void;
   saveScroll(): boolean;
   resetScroll(id: string): boolean;
   scrollNewer(): boolean;
