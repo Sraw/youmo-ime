@@ -52,7 +52,7 @@ final class CandidateMenu: UIView {
         } else {
             let t = UILabel()
             t.text = text
-            t.font = .systemFont(ofSize: 16, weight: .medium)
+            t.font = .panel(16, .medium)
             t.textColor = look.text
             t.accessibilityTraits = .header
             title = t
@@ -113,7 +113,7 @@ final class CandidateMenu: UIView {
             guard item.enabled else {
                 let said = UILabel()
                 said.text = item.label
-                said.font = .systemFont(ofSize: 15)
+                said.font = .panel(15)
                 said.textColor = look.color("candidateComment", .secondaryLabel)
                 said.numberOfLines = 0
                 said.accessibilityIdentifier = "menu-said"
@@ -126,7 +126,7 @@ final class CandidateMenu: UIView {
                 self.act(item.id)
             })
             b.setTitle(item.label, for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 16)
+            b.titleLabel?.font = .panel(16)
             b.setTitleColor(look.text, for: .normal)
             b.contentHorizontalAlignment = .leading
             b.accessibilityIdentifier = "menu-\(item.label)"
