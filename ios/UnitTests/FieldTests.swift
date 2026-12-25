@@ -156,4 +156,19 @@ final class FieldTests: XCTestCase {
         wait(for: [done], timeout: 2)
         XCTAssertEqual(order, ["looked", "key"])
     }
+
+    // @Uat("ST-29")
+    func testTheInspectorNamesWhatAFieldSays() {
+        let f = UITextField()
+        f.keyboardType = .URL
+        f.returnKeyType = .search
+        f.isSecureTextEntry = true
+        f.text = "typed"
+        let lines = FieldTraits.lines(f)
+        func value(_ n: String) -> String? { lines.first { $0.name == n }?.value }
+        XCTAssertEqual(value("keyboardType"), "URL (3)")
+        XCTAssertEqual(value("returnKeyType"), "search (6)")
+        XCTAssertEqual(value("isSecureTextEntry"), "true")
+        XCTAssertFalse(lines.contains { $0.value.contains("typed") })
+    }
 }

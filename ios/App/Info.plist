@@ -100,6 +100,8 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
@@ -229,6 +231,12 @@
 	</array>
 	<key>YoumoAppGroup</key>
 	<string>$(YOUMO_APP_GROUP)</string>
+	<key>YoumoCommit</key>
+	<string>$(YOUMO_COMMIT)</string>
+	<key>YoumoCommitTime</key>
+	<string>$(YOUMO_COMMIT_TIME)</string>
+	<key>YoumoData</key>
+	<string>$(YOUMO_DATA)</string>
 	<key>YoumoICPNumber</key>
 	<string></string>
 	<key>YoumoPrivacyPolicyURL</key>

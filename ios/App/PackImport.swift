@@ -165,6 +165,7 @@ enum PackImport {
         } catch {
             try? fm.removeItem(at: part)
             Shared.log.error("import failed: \(String(describing: error), privacy: .private)")
+            Journal.error("pack not imported", error)
             return "导入失败：\(said(error))"
         }
     }

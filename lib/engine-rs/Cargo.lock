@@ -1435,6 +1435,7 @@ dependencies = [
  "youmo-board",
  "youmo-host",
  "youmo-pack",
+ "youmo-settings",
  "youmo-typist",
 ]
 

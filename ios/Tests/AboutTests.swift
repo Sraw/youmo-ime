@@ -12,6 +12,22 @@ final class AboutTests: XCTestCase {
         XCTAssertEqual(AboutView.filingSite.absoluteString, "https://beian.miit.gov.cn/")
     }
 
+    /// What version.sh put in is the data's releases and the commit; a build made without git has no page to open.
+    func testTheBuildSaysWhatItIsMadeOf() {
+        XCTAssertGreaterThanOrEqual(AboutView.data.components(separatedBy: ", ").count, 3, AboutView.data)
+        XCTAssertGreaterThan(AboutView.committed.timeIntervalSince1970, 1_700_000_000)
+        XCTAssertEqual(AboutView.commitPage("0a1b2c")?.absoluteString, "https://github.com/Sraw/youmo-ime/commit/0a1b2c")
+        for none in ["", "N/A", "$(YOUMO_COMMIT)"] { XCTAssertNil(AboutView.commitPage(none), none) }
+    }
+
+    /// Told of once the words and the model are over half a year old, not for the English list's age.
+    func testOldDataIsToldOf() {
+        func at(_ day: String) -> Date { ISO8601DateFormatter().date(from: "\(day)T00:00:00Z")! }
+        let data = "engine-data-20261005-3, words-202612, sentence-models-20261001, english-data-20250315"
+        XCTAssertFalse(AboutView.outdated(data, committed: at("2026-12-20"), now: at("2027-05-20")))
+        XCTAssertTrue(AboutView.outdated(data, committed: at("2026-12-20"), now: at("2027-07-20")))
+    }
+
     // @Uat("ST-407")
     func testTheSourceIsTheTagsOfThisBuild() {
         let tagged = AboutView.source("ios-v0.8.0-712.0")

@@ -360,6 +360,7 @@ final class MorePanel: UIView {
     struct Cell {
         var key: String
         var name: String
+        /// empty: ⓘ, which no theme draws
         var icon: String
         var on = false
         var act: () -> Void
@@ -399,7 +400,7 @@ final class MorePanel: UIView {
                 }
                 let cell = cells[i]
                 var c = UIButton.Configuration.plain()
-                c.image = cell.on ? Self.lit(cell.icon, look) : look.theme.icon(cell.icon, tint: look.quiet)
+                c.image = cell.on ? Self.lit(cell.icon, look) : cell.icon.isEmpty ? UIImage(systemName: "info.circle") : look.theme.icon(cell.icon, tint: look.quiet)
                 c.imagePlacement = .top
                 // the ground's edge takes the gap's room
                 c.imagePadding = cell.on ? 0 : 6

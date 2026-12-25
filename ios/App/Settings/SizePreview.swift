@@ -3,12 +3,19 @@ import UIKit
 
 /// The system's room under the keyboard, for the pages that size one: under it upright, then turned.
 enum ScreenRoom {
-    // the home indicator's, turned
-    private static let turned = 21.0
+    // the home indicator's
+    private static let upright = 34.0, turned = 21.0
 
     static var below: [Double] {
-        let upright = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first?.safeAreaInsets.bottom }.max() ?? 0
-        return [Double(upright), upright > 0 ? turned : 0]
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return below(now: scenes.compactMap { $0.windows.first?.safeAreaInsets.bottom }.max() ?? 0,
+                     landscape: scenes.first?.interfaceOrientation.isLandscape ?? false)
+    }
+
+    /// [now] is the room as the app is held: the other way's is an iPhone's.
+    static func below(now: CGFloat, landscape: Bool) -> [Double] {
+        guard now > 0 else { return [0, 0] }
+        return landscape ? [upright, Double(now)] : [Double(now), turned]
     }
 
     /// The upright screen.

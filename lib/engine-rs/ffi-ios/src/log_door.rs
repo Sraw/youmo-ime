@@ -26,6 +26,8 @@ pub fn log_to(logs: Arc<dyn EngineLogs>) {
 }
 
 fn told(level: Level, class: &str, message: &str) {
+    // 开发者's log goes out of the phone: what happened, never the message
+    youmo_kept::journal::note(level, class, "");
     if let (Some(logs), true) = (LOGS.get(), level != Level::Debug) {
         logs.log(matches!(level, Level::Warn | Level::Error), class.into(), message.into());
     }
