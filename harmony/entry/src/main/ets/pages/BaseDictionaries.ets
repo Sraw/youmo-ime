@@ -60,9 +60,14 @@ struct BaseDictionariesPage {
     if (shelf === undefined || this.working.length > 0 || shelf.dir() === undefined) {
       return;
     }
+    // an import may begin while nothing is said of the look
+    let mine = false;
     try {
       const updated = await shelf.updateOwed(false, () => {
-        this.working = UPDATING;
+        if (this.working.length === 0) {
+          this.working = UPDATING;
+          mine = true;
+        }
       });
       if (!updated) {
         return;
@@ -71,7 +76,9 @@ struct BaseDictionariesPage {
       hilog.error(DOMAIN, TAG, 'base update: %{public}s', (e as Error).message);
       await this.ask('词库', UPDATE_FAILED, '确定');
     } finally {
-      this.working = '';
+      if (mine) {
+        this.working = '';
+      }
     }
     await this.reread();
   }

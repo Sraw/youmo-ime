@@ -288,8 +288,9 @@ fn the_keyboard_reads_only_the_compiled_files_header() {
     let d = Dictionaries::new(&at.join("dicts"));
     imported(&d, &at, "mine", "好你 ni hao 1\n").unwrap();
     d.make(Some(&base())).unwrap().unwrap();
-    let whole = d.seen(Some(&base())).unwrap();
     let path = at.join("dicts").join(FILE);
+    set_time(&path, 1_000_000);
+    let whole = d.seen(Some(&base())).unwrap();
     let bytes = fs::read(&path).unwrap();
     let file = DataFile::open(&bytes, KIND_USER_DICTIONARY, dictionary_file::VERSION, false).unwrap();
     let count = u32::from_le_bytes(bytes[16..20].try_into().unwrap()) as usize;
@@ -299,6 +300,8 @@ fn the_keyboard_reads_only_the_compiled_files_header() {
         (0..bytes.len()).map(|i| if i < head || meta.contains(&i) { bytes[i] } else { 0xa5 }).collect();
     garbled.resize(bytes.len() + (8 << 20), 0x5a);
     fs::write(&path, &garbled).unwrap();
+    // its time is in the token
+    set_time(&path, 1_000_000);
     assert!(DictionaryFile::open(&garbled, false).is_err(), "the sections are garbage");
     let seen = d.seen(Some(&base())).unwrap();
     assert_eq!((seen.token, seen.stale, seen.pending), (whole.token, false, false));
@@ -542,6 +545,30 @@ fn the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_ty
     }
     strokes.make(Some(&base)).unwrap();
     assert!(there().is_empty() && !dir.join(INDEXED).exists());
+}
+
+#[test]
+fn a_damaged_compiled_file_made_again_is_read_by_the_keyboard_running() {
+    let (pack, base) = with_tables("base-damaged-pack");
+    let at = scratch("base-damaged");
+    let d = Dictionaries::new(&at.join("dicts"));
+    imported(&d, &at, "mine", "乲义 ni hao 1\n").unwrap();
+    d.make(Some(&base)).unwrap().unwrap();
+    let mut wrong = fs::read(d.path(FILE)).unwrap();
+    // in its middle: the header, by which it is seen, is whole
+    let at = wrong.len() - 1;
+    wrong[at] ^= 1;
+    fs::write(d.path(FILE), &wrong).unwrap();
+    set_time(&d.path(FILE), 1_000_000);
+    let damaged = d.seen(Some(&base)).unwrap();
+    let mut t = Typist::open(&pack, None, ZONE, NOW).unwrap();
+    let _ = t.set_additions_merged("", "", "", &damaged);
+    assert!(d.make(Some(&base)).unwrap().is_some());
+    let mended = d.seen(Some(&base)).unwrap();
+    assert_ne!(mended.token, damaged.token);
+    t.set_additions_merged("", "", "", &mended).unwrap();
+    "nihao".chars().for_each(|c| _ = t.key(Key::Char(c), true).unwrap());
+    assert!(t.candidates(0, 100).unwrap().contains(&"乲义".to_string()));
 }
 
 #[test]

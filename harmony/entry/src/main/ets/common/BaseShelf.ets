@@ -115,7 +115,11 @@ export class BaseShelf {
     return inTurn(async () => {
       if (!await this.compileOwed(unasked)) {
         // a file damaged in place, as long as it was, only shows as it is opened whole: the page's to do, as the iPhone's
-        return !unasked && (await this.make()).made;
+        const mended = !unasked && (await this.make()).made;
+        if (mended) {
+          await this.store.put(BASE_MADE, Date.now());
+        }
+        return mended;
       }
       starts();
       await this.compile();
