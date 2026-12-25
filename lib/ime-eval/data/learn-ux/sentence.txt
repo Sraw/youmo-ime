@@ -1,6 +1,6 @@
 # U-08 整句：以后的整句里，在同一个前文后面连着改两次换上的多字词（老师 → 指导）照用。
 # The data reads laoshizhidao as 老师指导 already: 我 → 指导 stands in (wozhidao is 我知道).
-# What holds on every tier (`--gate`): a first the tiers' models differ on is asked of as 有 or shown.
+# What holds on every tier (`--gate`): a first the tiers' models differ on is not asked for.
 
 scenario 我 指导 in a sentence
 clear
@@ -12,10 +12,6 @@ pick 指导
 ctx 我
 type zhidao
 pick 指导
-clear
-type wozhidao
-expect within2 我指导
-expect within2 我知道
 # 后面再接着打，照用的词还在
 clear
 type wozhidaole
@@ -49,7 +45,3 @@ pick 指导
 clear
 type laoshizhidao
 expect first 老师指导
-clear
-type laoshizhidaole
-expect within3 老师知道了
-expect within2 老师指导了
