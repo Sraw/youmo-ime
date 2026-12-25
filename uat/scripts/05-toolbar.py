@@ -865,8 +865,14 @@ def tb93(d):
     d.expect_field("hello world" * 2)
     check(not d._node("clip-0"), "点了一条，面板没收起")
     d.bar("clipboard")
-    harmony_clip_act(d, "Favorite")
-    said = (d._node("said") or {}).get("text")
+    # the line goes 3 s after: read from the tap on, as 删除's below
+    d.hold_node("clip-0")
+    favorite = d._node("clip-act-Favorite")
+    check(favorite, "长按菜单里没有「收藏」")
+    d._click(*_middle(favorite["bounds"]))
+    tapped, said = time.time(), None
+    while not said and time.time() - tapped < 2.5:
+        said = (d._node("said") or {}).get("text")
     check(said == "已收藏", f"收藏后说「{said}」")
     d._tap_node("clip-search")
     for k in "wo":
@@ -874,6 +880,10 @@ def tb93(d):
     hit = (d._node("clip-hit-0") or {}).get("text", "")
     d.shot("kb", "搜索 wo")
     check("hello world" in hit and "★" in hit, f"搜索出的是「{hit}」")
+    field = d.field_text()
+    d.hold_node("clip-key-back")
+    gone = (d._node("clip-search-typed") or {}).get("text", "")
+    check("wo" not in gone and "w" not in gone and d.field_text() == field, f"按住 ⌫ 后搜索框「{gone}」，框里「{d.field_text()}」")
     d._tap_node("clip-search")
     harmony_clip_act(d, "Split")
     d._tap_node("clip-piece-1")
@@ -2033,3 +2043,42 @@ case("TB-482", platforms="harmony,ios", needs="iosunit,harmonyunit,manual:BarUat
 case("TB-483", platforms="ios", needs="iosunit:OrderNoticeHarnessTests 的 testHowLongANoticeStays")(lambda d: None)
 case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenuWithNoKeyOpensThePage")(lambda d: None)
 case("TB-485", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar")(lambda d: None)
+
+
+@case("TB-460", base="B0", mutates=True, platforms="harmony")
+def tb460(d):
+    d.settings(toolbar_buttons="cursor_move,clipboard,|,key_settings,emoji,handwriting,hide")
+    d.shot("kb", "栏上的「按键」")
+    d._tap_node("bar-key_settings")
+    time.sleep(1.5)
+    check(d._node("settings-key-swipes"), "没打开设置的「按键」页")
+    d.shot("full", "设置 → 按键")
+    d.restart("text")
+    return "打开了 设置 → 按键"
+
+
+@case("TB-461", base="B0", platforms="harmony")
+def tb461(d):
+    d.bar("cursor_move")
+    d.shot("kb", "编辑面板")
+    d._tap_node("edit-clipboard")
+    check(d._node("clip-search"), "没打开剪贴板面板")
+    d._tap_node("title-back") if d._node("title-back") else d._tap_node("clip-back")
+    check(not d._node("edit-clipboard"), "返回后还是编辑面板")
+    return "编辑面板换成了剪贴板"
+
+
+@case("TB-462", base="B0", platforms="harmony")
+def tb462(d):
+    left, top, right, bottom = _bounds(d, "bar-hide")
+    x, y, high = (left + right) // 2, (top + bottom) // 2, bottom - top
+    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x - 3 * high} {y} 600")
+    time.sleep(1)
+    check(d._node("bar-hide") or d._node("bar-back"), "横着划，键盘收起了")
+    if not d._node("bar-hide"):
+        raise Blocked("横划后栏上没有 ⌄")
+    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y + 2 * high} 600")
+    time.sleep(1.5)
+    check(not d._node("bar-hide"), "往下滑，键盘没收起")
+    return "往下滑收起，横划不收"
+

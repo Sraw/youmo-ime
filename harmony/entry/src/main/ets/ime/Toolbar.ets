@@ -7,8 +7,8 @@ import {
 } from 'libyoumo_ohos.so';
 import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
-import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
-import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, ToolGround } from './CandidateBar';
+import { ENGLISH, KEYS_PAGE, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
+import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, hidesKeyboard, holdMs, ToolGround, UNAVAILABLE } from './CandidateBar';
 import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
@@ -164,12 +164,10 @@ const SWIPE_START_VP = 16;
 
 // Android's learning_not_saving
 const NOT_SAVED = '学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。';
-// ToolButton.UNAVAILABLE_ALPHA
-const UNAVAILABLE = 0.38;
 
 // habits off is lit: the keyboard is not as the user left it
 function isOn(key: string, shown: Shown): boolean {
-  return key === 'handwriting' && shown.handwriting && shown.handwritingHere || key === 'habits' && !Typing.habits() ||
+  return key === 'handwriting' && shown.handwriting && shown.handwritable || key === 'habits' && !Typing.habits() ||
     key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
 }
 
@@ -181,7 +179,7 @@ function lit(key: string, shown: Shown, colors: Record<string, number>, look?: S
 
 // where it does nothing
 function faint(key: string, shown: Shown): number {
-  return key === 'handwriting' && !shown.handwritingHere ? UNAVAILABLE : 1;
+  return key === 'handwriting' && !shown.handwritable ? UNAVAILABLE : 1;
 }
 
 // the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
@@ -217,7 +215,7 @@ function said(key: string, shown: Shown): string | undefined {
     return STATES.get(key)?.[toggle.on ? 0 : 1];
   }
   const name = BAR_NAMES.get(key);
-  return key !== 'handwriting' ? name : !shown.handwritingHere ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
+  return key !== 'handwriting' ? name : !shown.handwritable ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
 }
 
 // a button's picture in its state
@@ -298,6 +296,8 @@ export function act(key: string, openPanel: (send: string) => void): void {
     Typing.openApp(THEMES_PAGE);
   } else if (key === 'input_method_settings') {
     Typing.openMethods();
+  } else if (key === 'key_settings') {
+    Typing.openApp(KEYS_PAGE);
   } else if (key === 'settings') {
     Typing.openApp(SETTINGS_PAGE);
   } else if (key === 'cursor_move') {
@@ -405,6 +405,11 @@ export struct Toolbar {
     } else if (key === 'globe') {
       this.state.command('choose_input_method');
     }
+  }
+
+  // vp: a swipe on ⌄ is as long, as on the candidates' own
+  private high(): number {
+    return PANEL_ROOM.bar / PANEL_ROOM.density;
   }
 
   private swiped(x: number, y: number): void {
@@ -549,7 +554,7 @@ export struct Toolbar {
     .accessibilityText(CLIP_HINT.masked ? '剪贴板：已隐藏' : `剪贴板：${shown}`)
     .onTouch(pressFeel)
     .onClick(() => Typing.inTurn('other', () => takeClipHint()))
-    .gesture(LongPressGesture().onAction(() => {
+    .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
       KeyFeedback.buzz(true);
       Typing.inTurn('other', () => splitClipHint());
     }))
@@ -656,12 +661,20 @@ export struct Toolbar {
             b.key === BACK ? (this.state.moreOnly ? '返回工具栏' : '展开工具栏') : b.key === MORE ? '更多' : said(b.key, this.shown) ?? '')
           .onClick(() => this.tap(b))
           .onTouch((e: TouchEvent) => this.held(b.key, e))
-          .gesture(LongPressGesture().onAction(() => {
-            if (b.key !== 'menu' && b.key !== BACK) {
-              KeyFeedback.buzz(true);
-              this.pressed(b.key);
-            }
-          }))
+          .gesture(GestureGroup(GestureMode.Exclusive,
+            // ⌄'s alone; the others' fingers go on to the bar's own swipe
+            PanGesture({ direction: b.key === 'hide' ? PanDirection.Down : PanDirection.None, distance: this.high() })
+              .onActionEnd((e: GestureEvent) => {
+                if (hidesKeyboard(e.offsetX, e.offsetY, this.high())) {
+                  act('hide', this.openPanel);
+                }
+              }),
+            LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
+              if (b.key !== 'menu' && b.key !== BACK) {
+                KeyFeedback.buzz(true);
+                this.pressed(b.key);
+              }
+            })))
           .onDisAppear(() => this.arrowGone(b.key))
           .id(`bar-${b.key === BACK ? 'menu' : b.key}`)
         }
@@ -847,7 +860,7 @@ export struct MorePanel {
         .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
         .onTouch(pressFeel)
         .onClick(() => act(b.key, this.openPanel))
-        .gesture(LongPressGesture().onAction(() => {
+        .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
           KeyFeedback.buzz(true);
           if (b.key === 'settings') {
             openToolbarPage();

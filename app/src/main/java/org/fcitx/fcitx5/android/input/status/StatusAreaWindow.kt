@@ -218,6 +218,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     override fun onCreateBarExtension() = barExtension
 
     override fun onAttached() {
+        bar.handwriting.alsoChanged = { show(hostEntries) }
         val told = statusesTold
         fcitx.launchOnReady {
             val data = it.statusArea()
@@ -244,6 +245,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     }
 
     override fun onDetached() {
+        bar.handwriting.alsoChanged = null
         actions.dismiss()
     }
 

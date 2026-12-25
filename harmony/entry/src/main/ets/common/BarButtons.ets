@@ -6,7 +6,7 @@ import type { BarPlace } from 'libyoumo_ohos.so';
 export const BAR_BUTTON = 40;
 
 export const BAR_NAMES: Map<string, string> = new Map([
-  ['emoji', '表情'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['handwriting', '手写'], ['hide', '收起键盘'], ['theme', '主题'], ['input_method_settings', '输入法设置'],
+  ['emoji', '表情'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['handwriting', '手写'], ['hide', '收起键盘'], ['theme', '主题'], ['input_method_settings', '输入法设置'], ['key_settings', '按键'],
   ['trad_simp', '简繁切换'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['keyboard', '键盘'], ['word_hint', '单词提示'],
   ['cursor_move', '文本编辑'], ['habits', '不用我的输入习惯'], ['clear_recent', '清掉最近'],
   ['floating', '悬浮键盘'], ['one_handed', '单手模式'], ['cursor_left', '向左移动光标'], ['cursor_right', '向右移动光标'], ['key_sound', '按键音'],

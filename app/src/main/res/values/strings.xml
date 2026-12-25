@@ -1027,6 +1027,8 @@
     <string name="table_keyboard_summary">The on-screen keyboard every table input method is typed on: the full keyboard, or a layout of your own that has the ; and * keys.</string>
     <string name="handwriting">Handwriting</string>
     <string name="handwriting_not_here">Handwriting isn\'t available here: not in English nor a password field</string>
+    <string name="handwriting_not_on_these">Handwriting isn\'t available here: not on numbers, symbols or emoji, nor in quick input, Unicode or a pinyin lookup</string>
+    <string name="handwriting_not_exploring">Handwriting isn\'t available while a screen reader is on</string>
     <string name="handwriting_unavailable">%1$s, not available here</string>
     <string name="toolbar_more">More</string>
     <string name="handwriting_retired">Handwriting is on the toolbar now: tap its handwriting button to write on the keyboard, tap again to stop%1$s</string>

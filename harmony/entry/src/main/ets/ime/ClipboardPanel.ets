@@ -6,7 +6,7 @@ import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, ClipHit, clipKindKept, ClipKinds, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
-  EmojiQuery, plainClipPieces, plainClipSearch, QueryOutcome, sweepStarts, UnfavoredClip
+  EmojiQuery, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
@@ -14,11 +14,13 @@ import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
 import { CLIP_KINDS, CLIP_LINES, ClipKindName, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, recentEmpty, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
-import { CANDIDATES, CandidateState, cornersOf } from './CandidateBar';
+import { CANDIDATES, CandidateState, cornersOf, holdMs } from './CandidateBar';
 import { clipsDeleted } from './ClipWatch';
 import { css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
+import { Clock, KeyFingers } from './Touches';
+import { KeyNode, Scene } from './scene/SceneBytes';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -46,6 +48,15 @@ interface ClipMenu {
   favorite?: number | null;
   actions: string[];
 }
+
+/** The keys' own touch rules (KeyboardActs), which the search's ⌫ runs by. */
+interface KeysUnder {
+  scene: Scene | undefined;
+  fingers: KeyFingers<KeyNode> | undefined;
+}
+
+// no finger of the keys' own
+const BACKSPACE_FINGER = 900;
 
 @ObservedV2
 class ClipboardState {
@@ -360,6 +371,7 @@ class ClipboardState {
   }
 
   private dropSearch(): void {
+    this.letBackspaceGo();
     this.menu = undefined;
     this.searching = false;
     this.search = undefined;
@@ -367,9 +379,77 @@ class ClipboardState {
     this.type('');
   }
 
+  keys: KeysUnder | undefined = undefined;
+  // where on the keys the finger on the search's ⌫ is taken to have come down
+  private backspaceAt: number[] = [];
+  private backspaceTouched: boolean = false;
+
+  /**
+   * A finger on the search's ⌫, [dx], [dy] px from where it came down: to the rules as one on the keys' own ⌫ beneath,
+   * so that it repeats, clears and restores as set for that key.
+   */
+  backspaceTouch(type: TouchType, dx: number, dy: number): void {
+    const fingers = this.keys?.fingers;
+    const now = Clock.now();
+    if (type === TouchType.Down) {
+      const at = this.keys?.scene?.keys.find((k: KeyNode) => k.id === 'backspace')?.hit.bounds;
+      this.backspaceAt = at === undefined ? [] : [(at.left + at.right) / 2, (at.top + at.bottom) / 2];
+      this.backspaceTouched = this.backspaceAt.length > 0;
+      if (!this.backspaceTouched) {
+        KeyFeedback.press('delete');
+      }
+    }
+    if (this.backspaceAt.length === 0) {
+      return;
+    }
+    const point: TouchPoint = { id: BACKSPACE_FINGER, x: this.backspaceAt[0] + dx, y: this.backspaceAt[1] + dy };
+    if (type === TouchType.Down) {
+      fingers?.down(point, now, [BACKSPACE_FINGER]);
+    } else if (type === TouchType.Move) {
+      fingers?.moved([point], [], now);
+    } else {
+      this.backspaceAt = [];
+      if (type === TouchType.Up) {
+        fingers?.up(point, now);
+      } else {
+        fingers?.cancel();
+      }
+      // after the click this touch makes, if any
+      Clock.later(() => {
+        this.backspaceTouched = false;
+      }, 0);
+    }
+  }
+
+  /** The search or its ⌫ gone under the finger, which may get no touch's end: its repeats would delete in the field. */
+  letBackspaceGo(): void {
+    if (this.backspaceAt.length > 0) {
+      this.backspaceAt = [];
+      this.backspaceTouched = false;
+      this.keys?.fingers?.cancel();
+    }
+  }
+
+  /** ⌫ clicked: a screen reader's, or one with no ⌫ beneath; else its touch did it. */
+  backspaceClick(): void {
+    if (!this.backspaceTouched) {
+      this.asked(this.query.backspace(true));
+    }
+  }
+
+  /** Whether the search has the keys. */
+  takesKeys(): boolean {
+    return Typing.shown.clipboard && this.searching;
+  }
+
+  /** A key's ⌫ while searching; false where it is the field's. */
+  key(send: string, repeat: boolean): boolean {
+    return this.takesKeys() && send === 'sym:BackSpace' && this.asked(this.query.backspace(repeat));
+  }
+
   /** A command (the pet's) while searching; false where it is the field's. */
   command(name: string): boolean {
-    return Typing.shown.clipboard && this.searching && this.asked(this.query.command(name));
+    return this.takesKeys() && this.asked(this.query.command(name));
   }
 
   asked(outcome: QueryOutcome): boolean {
@@ -545,6 +625,61 @@ const SWEEP_SLOP = 8;
 // about half a card, as ItemTouchHelper's threshold
 const SWIPE_GONE = 80;
 
+// past it 粘贴 would be higher than the bar
+const PASTE_SCALE = 1.3;
+
+// vp of the pieces' edges a sweep scrolls at, and how far each frame, as Android's
+const SWEEP_EDGE = 32;
+const SWEEP_STEP = 8;
+const FRAME_MS = 16;
+
+/** A sweep held at an edge of the pieces scrolls them on under it. */
+export class SweepScroll {
+  // false where they go no further
+  private readonly by: (dy: number) => boolean;
+  private y: number = 0;
+  // toward an edge is measured from the far side
+  private top: number = 0;
+  private bottom: number = 0;
+  private timer: number = -1;
+
+  constructor(by: (dy: number) => boolean) {
+    this.by = by;
+  }
+
+  down(y: number): void {
+    this.end();
+    this.y = y;
+    this.top = y;
+    this.bottom = y;
+  }
+
+  moved(y: number, sweeping: boolean, high: number): void {
+    this.y = y;
+    this.top = Math.min(this.top, y);
+    this.bottom = Math.max(this.bottom, y);
+    this.end();
+    if (sweeping && this.way(high) !== 0) {
+      this.timer = Clock.later(() => this.step(high), FRAME_MS);
+    }
+  }
+
+  end(): void {
+    if (this.timer !== -1) {
+      Clock.stop(this.timer);
+      this.timer = -1;
+    }
+  }
+
+  private way(high: number): number {
+    return sweepScrolls(this.y, this.top, this.bottom, high, SWEEP_EDGE, SWEEP_SLOP);
+  }
+
+  private step(high: number): void {
+    this.timer = this.by(this.way(high) * SWEEP_STEP) ? Clock.later(() => this.step(high), FRAME_MS) : -1;
+  }
+}
+
 interface SweepFrom {
   anchor: number;
   before: number[];
@@ -601,42 +736,63 @@ export struct ClipboardBar {
   build() {
     if (this.shown.clipboard) {
       Row() {
-        if (this.s.pieces.length > 0) {
-          this.button('返回剪贴板', 'clip-split-back', () => false, () => this.s.endSplit())
-          Blank()
-          this.button('重选', 'clip-split-reset', () => false, () => {
-            this.s.picked = [];
-          })
-          this.button('复制', 'clip-split-copy', () => false, () => this.s.copyPieces(), () => this.s.picked.length > 0)
-          this.button('上屏', 'clip-split-commit', () => this.s.picked.length > 0, () => this.s.commitPieces(), () => this.s.picked.length > 0)
-        } else {
-          this.button('返回', 'clip-back', () => false, () => {
-            Typing.shown.clipboard = false;
-          })
-          this.tab('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
-          this.tab('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
-          Blank()
-          // in the room Blank leaves, the buttons after it kept
-          if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn)) {
-            // long-press Return's 换行: a chat's line break, never its send; Return's own in a field of one line
-            this.button('换行', 'clip-enter', () => false, () => this.s.newLine())
-          }
-          this.button('搜索', 'clip-search', () => this.s.searching, () => this.s.searching ? this.s.endSearch() : this.s.startSearch())
-          this.button('清空', 'clip-clear', () => this.s.asking, () => {
-            if (!this.s.favorites && this.s.page.length > 0) {
-              this.s.asking = true;
+        // scrolled where a large text size or a narrow keyboard leaves no room, 粘贴 always whole
+        Scroll() {
+          Row() {
+            if (this.s.pieces.length > 0) {
+              Row() {
+                this.button('返回剪贴板', 'clip-split-back', () => false, () => this.s.endSplit())
+              }
+              Row() {
+                this.button('重选', 'clip-split-reset', () => false, () => {
+                  this.s.picked = [];
+                })
+                this.button('复制', 'clip-split-copy', () => false, () => this.s.copyPieces(), () => this.s.picked.length > 0)
+                this.button('上屏', 'clip-split-commit', () => this.s.picked.length > 0, () => this.s.commitPieces(), () => this.s.picked.length > 0)
+              }
+            } else {
+              Row() {
+                this.button('返回', 'clip-back', () => false, () => {
+                  Typing.shown.clipboard = false;
+                })
+                this.tab('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
+                this.tab('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
+              }
+              Row() {
+                if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn)) {
+                  // long-press Return's 换行: a chat's line break, never its send; Return's own in a field of one line
+                  this.button('换行', 'clip-enter', () => false, () => this.s.newLine())
+                }
+                this.button('搜索', 'clip-search', () => this.s.searching, () => this.s.searching ? this.s.endSearch() : this.s.startSearch())
+                this.button('清空', 'clip-clear', () => this.s.asking, () => {
+                  if (!this.s.favorites && this.s.page.length > 0) {
+                    this.s.asking = true;
+                  }
+                })
+                // with 粘贴后回到键盘 off a paste stays anyway
+                if (Typing.settingsNow().clipboardReturn) {
+                  this.button('停留', 'clip-lock', () => this.s.locked, () => {
+                    this.s.locked = !this.s.locked;
+                    Typing.tell(this.s.locked ? '粘贴后停留' : '粘贴后回到键盘');
+                  })
+                }
+              }
             }
-          })
-          // with 粘贴后回到键盘 off a paste stays anyway
-          if (Typing.settingsNow().clipboardReturn) {
-            this.button('停留', 'clip-lock', () => this.s.locked, () => {
-              this.s.locked = !this.s.locked;
-              Typing.tell(this.s.locked ? '粘贴后停留' : '粘贴后回到键盘');
-            })
           }
-          // the system draws it and reads nothing where its look is not plain to see: no opacity, nothing over it
+          .constraintSize({ minWidth: '100%' })
+          .height('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+        }
+        .scrollable(ScrollDirection.Horizontal)
+        .scrollBar(BarState.Off)
+        .layoutWeight(1)
+        .height('100%')
+        if (this.s.pieces.length === 0) {
+          // the system draws it and reads nothing where its look is not plain to see, or part of it is off the screen: no
+          // opacity, nothing over it
           PasteButton({ text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
             .fontSize(14)
+            .maxFontScale(PASTE_SCALE)
             .fontColor(colorOf(this.colors, 'accentKeyText'))
             .backgroundColor(colorOf(this.colors, 'accentKey'))
             .padding({ left: 12, right: 12, top: 5, bottom: 5 })
@@ -661,6 +817,7 @@ export struct ClipboardBar {
 export struct ClipboardPanel {
   @Param colors: Record<string, number> = {};
   @Local s: ClipboardState = CLIPBOARD;
+  @Local shown: Shown = Typing.shown;
   @Local look: CandidateState = CANDIDATES;
   @Local room: number = 0;
   @Local rows: number[][] = [];
@@ -674,7 +831,20 @@ export struct ClipboardPanel {
   @Local kindsHeight: number = clipFilterRow(0).height;
   @Local scrolled: number = 0;
   private down: number[] = [];
+  private backspaceDown: number[] = [0, 0];
   private swept: SweepFrom | undefined = undefined;
+  // the finger is the sweep's: the list does not follow it too
+  @Local sweeping: boolean = false;
+  private sweptAt: number[] = [0, 0];
+  private readonly edge: SweepScroll = new SweepScroll((dy: number) => {
+    const before = this.scroller.currentOffset().yOffset;
+    if (this.swept === undefined || dy > 0 && this.scroller.isAtEnd() || dy < 0 && before <= 0) {
+      return false;
+    }
+    this.scroller.scrollBy(0, dy);
+    this.follow();
+    return true;
+  });
   // a card of 最近 swiped sideways, and how far
   @Local swiping: number = -1;
   @Local swipedBy: number = 0;
@@ -808,7 +978,7 @@ export struct ClipboardPanel {
             .backgroundColor(this.card())
             .onTouch(pressFeel)
             .onClick(() => this.s.paste(c.item.id))
-            .gesture(LongPressGesture().onAction(() => {
+            .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
               KeyFeedback.buzz(true);
               this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.page[0]?.id === c.item.id) };
             }))
@@ -907,14 +1077,37 @@ export struct ClipboardPanel {
       .height('100%')
       .borderRadius(6)
       .backgroundColor(this.color('key'))
-      .accessibilityText(label === '⌫' ? '退格' : label)
       .onTouch((e: TouchEvent) => {
         if (e.type === TouchType.Down) {
-          KeyFeedback.press(label === '⌫' ? 'delete' : '');
+          KeyFeedback.press();
         }
       })
       .onClick(act)
       .id(id)
+  }
+
+  @Builder
+  backspaceKey() {
+    Text('⌫')
+      .fontSize(19)
+      .fontColor(this.color('keyText'))
+      .textAlign(TextAlign.Center)
+      .layoutWeight(1)
+      .height('100%')
+      .borderRadius(6)
+      .backgroundColor(this.color('key'))
+      .accessibilityText('退格')
+      .onTouch((e: TouchEvent) => {
+        const t = e.changedTouches[0];
+        if (e.type === TouchType.Down) {
+          this.backspaceDown = [t.windowX, t.windowY];
+        }
+        const ui = this.getUIContext();
+        this.s.backspaceTouch(e.type, ui.vp2px(t.windowX - this.backspaceDown[0]), ui.vp2px(t.windowY - this.backspaceDown[1]));
+      })
+      .onClick(() => this.s.backspaceClick())
+      .onDisAppear(() => this.s.letBackspaceGo())
+      .id('clip-key-back')
   }
 
   @Builder
@@ -946,7 +1139,7 @@ export struct ClipboardPanel {
                 .backgroundColor(this.card())
                 .onTouch(pressFeel)
                 .onClick(() => this.s.paste(h.id))
-                .gesture(LongPressGesture().onAction(() => {
+                .gesture(LongPressGesture({ duration: holdMs(this.shown.fieldStarts) }).onAction(() => {
                   KeyFeedback.buzz(true);
                   this.s.menu = { id: h.id, favorite: h.favorite, actions: h.actions };
                 }))
@@ -968,7 +1161,7 @@ export struct ClipboardPanel {
             this.letter(c, `clip-key-${c}`, () => this.s.asked(this.s.query.letters(c)))
           }, (c: string) => c)
           if (r === LETTERS.length - 1) {
-            this.letter('⌫', 'clip-key-back', () => this.s.asked(this.s.query.backspace(true)))
+            this.backspaceKey()
           }
         }
         .width(r === 1 ? '92%' : '100%')
@@ -1036,18 +1229,34 @@ export struct ClipboardPanel {
     if (e.type === TouchType.Down) {
       this.down = [t.x, t.y];
       this.swept = undefined;
+      this.edge.down(t.y);
     } else if (e.type === TouchType.Move && this.down.length === 2) {
       const at = this.pieceAt(t.x, t.y);
       if (this.swept === undefined && at !== undefined && sweepStarts(t.x - this.down[0], t.y - this.down[1], SWEEP_SLOP) === true) {
         const anchor = this.pieceAt(this.down[0], this.down[1]) ?? at;
         this.swept = { anchor: anchor, before: Array.from(this.s.picked) };
+        this.sweeping = true;
       }
-      if (this.swept !== undefined && at !== undefined) {
-        this.s.sweep(this.swept.before, this.swept.anchor, at);
-      }
+      this.sweptAt = [t.x, t.y];
+      this.follow();
+      this.edge.moved(t.y, this.swept !== undefined, this.panelHeight);
     } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-      this.down = [];
-      this.swept = undefined;
+      this.endSweep();
+    }
+  }
+
+  private endSweep(): void {
+    this.down = [];
+    this.swept = undefined;
+    this.sweeping = false;
+    this.edge.end();
+  }
+
+  // a finger past the pieces' edge is over the row at that edge
+  private follow(): void {
+    const at = this.pieceAt(this.sweptAt[0], Math.max(SPLIT_PADDING, Math.min(this.panelHeight - SPLIT_PADDING - 1, this.sweptAt[1])));
+    if (this.swept !== undefined && at !== undefined) {
+      this.s.sweep(this.swept.before, this.swept.anchor, at);
     }
   }
 
@@ -1085,6 +1294,8 @@ export struct ClipboardPanel {
     .onAreaChange((_old: Area, now: Area) => {
       this.room = (now.width as number) - 2 * SPLIT_PADDING;
     })
+    .enableScrollInteraction(!this.sweeping)
+    .onDisAppear(() => this.endSweep())
     .onTouch((e: TouchEvent) => this.sweepTouch(e))
   }
 

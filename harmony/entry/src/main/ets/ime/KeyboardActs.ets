@@ -185,6 +185,7 @@ export class KeyboardActs {
     this.view = view;
     // 🌐 pinned on the bar, held: the list of input methods, as the command's
     TOOLBAR.command = (name: string) => this.command(name);
+    CLIPBOARD.keys = this;
   }
 
   /** The fingers on the keys, at the screen's [density] (vp2px(1)). */
@@ -446,6 +447,7 @@ export class KeyboardActs {
 
   // the canvas in px, as Android's: the scene's sizes and the theme's dp are the engine's to work out from density
   rebuild(): void {
+    Typing.boardShown(writtenOn(this.shownBoard()));
     const theme = this.theme;
     const own = this.userLayout();
     const layout = own === undefined ? this.layouts.get(this.shownBoard()) : this.userLayouts.get(own);
@@ -1007,12 +1009,13 @@ export class KeyboardActs {
   }
 
   fieldNow(): string {
-    return `${this.shown.fieldStarts}:${this.shown.fieldStops}`;
+    // a panel's search takes the keys as a field of its own
+    return `${this.shown.fieldStarts}:${this.shown.fieldStops}:${EMOJI_PANEL.board === 'EmojiSearch'}:${CLIPBOARD.takesKeys()}`;
   }
 
   selectAct(act: TouchAct): void {
     if (act.kind === 'repeat') {
-      if (!EMOJI_PANEL.key('sym:BackSpace', true)) {
+      if (!EMOJI_PANEL.key('sym:BackSpace', true) && !CLIPBOARD.key('sym:BackSpace', true)) {
         this.inTurn('backspace', () => Typing.key('backspace'));
       }
     } else if (act.kind === 'delete-begin') {
@@ -1405,7 +1408,7 @@ export class KeyboardActs {
       this.openPanel(panel);
       return;
     }
-    if (EMOJI_PANEL.key(send, false)) {
+    if (EMOJI_PANEL.key(send, false) || CLIPBOARD.key(send, false)) {
       return;
     }
     if (send === 'panel-lock') {

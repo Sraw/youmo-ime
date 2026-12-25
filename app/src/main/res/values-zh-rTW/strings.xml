@@ -1001,6 +1001,8 @@
     <string name="table_keyboard_summary">螢幕上打所有碼表輸入法用的鍵盤：全鍵盤，或帶 ; 和 * 鍵的自訂佈局。</string>
     <string name="handwriting">手寫</string>
     <string name="handwriting_not_here">這裡不能手寫：英文和密碼框裡沒有手寫</string>
+    <string name="handwriting_not_on_these">這裡不能手寫：數字、符號、表情、快速輸入、Unicode 和反查裡沒有手寫</string>
+    <string name="handwriting_not_exploring">讀屏開著時不能手寫</string>
     <string name="handwriting_unavailable">%1$s，這裡用不了</string>
     <string name="toolbar_more">更多</string>
     <string name="handwriting_retired">手寫已併入工具列：點工具列上的手寫按鈕在鍵盤上寫字，再點一下關掉%1$s</string>

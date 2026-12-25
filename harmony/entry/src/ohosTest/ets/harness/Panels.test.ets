@@ -5,15 +5,20 @@ import { ClipCard, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
-import { harnessCase, present } from './Strict';
+import { Want } from '@kit.AbilityKit';
+import { afterCase, harnessCase, present } from './Strict';
+import { BAR_NAMES, BAR_WORKS } from '../../../main/ets/common/BarButtons';
+import { LONG_PRESS_DELAY } from '../../../main/ets/common/Settings';
+import { EDITING } from '../../../main/ets/ime/TextEditPanel';
+import { act } from '../../../main/ets/ime/Toolbar';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { ENABLED_METHODS, ENGLISH, PINYIN } from '../../../main/ets/common/InputMethods';
+import { ENABLED_METHODS, ENGLISH, KEYBOARD_PAGES, KEYS_PAGE, PINYIN } from '../../../main/ets/common/InputMethods';
 import { CODE_ROW, CODE_ROW_IN_FIELD } from '../../../main/ets/common/SizeStyle';
-import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
+import { CLIPBOARD, SweepScroll } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { EmojiCategory, PanelRow } from '../../../main/ets/ime/EmojiData';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
-import { CandidateState, cornersOf, pressedOver } from '../../../main/ets/ime/CandidateBar';
+import { CandidateState, cornersOf, hidesKeyboard, holdMs, pressedOver } from '../../../main/ets/ime/CandidateBar';
 import { CodePiece, codePieces } from '../../../main/ets/ime/OverApp';
 import { Shown } from '../../../main/ets/ime/Typing';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
@@ -513,5 +518,216 @@ export default function panelsHarnessTest() {
         expect(first).assertEqual('先说的');
         expect(then).assertContain('恢复的备份里学到的读不出来');
       }));
+    // the bars, the panels and the columns take it at the next field, as the keys do
+    // @Uat("KB-530")
+    it('theLongPressDelayIsEveryonesAtTheNextField', 0,
+      async () => harnessCase('PanelsHarness/theLongPressDelayIsEveryonesAtTheNextField', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([LONG_PRESS_DELAY, 200]));
+        const first = holdMs(Typing.shown.fieldStarts);
+        const starts = Typing.shown.fieldStarts;
+        await h.put(LONG_PRESS_DELAY, 450);
+        h.switchField(new FakeField());
+        const then = holdMs(Typing.shown.fieldStarts);
+        const told = Typing.shown.fieldStarts !== starts;
+        h.close();
+        expect(first).assertEqual(200);
+        expect(told).assertTrue();
+        expect(then).assertEqual(450);
+      }));
+    // @Uat("TB-460")
+    it('theKeySettingsButtonOpensTheirPage', 0, async () => harnessCase('PanelsHarness/theKeySettingsButtonOpensTheirPage', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const pages: string[] = [];
+      afterCase(() => {
+        Typing.pageStarter = undefined;
+      });
+      Typing.pageStarter = async (want: Want) => {
+        pages.push(`${want.parameters?.['page']}`);
+      };
+      act('key_settings', () => {});
+      h.close();
+      expect(BAR_WORKS.includes('key_settings')).assertTrue();
+      expect(BAR_NAMES.get('key_settings')).assertEqual('按键');
+      expect(pages.join()).assertEqual(KEYS_PAGE);
+      expect(KEYBOARD_PAGES.includes(KEYS_PAGE)).assertTrue();
+    }));
+    // held it repeats and stops at the search's end; its swipes clear and put back the search's, never the field's
+    // @Uat("TB-93")
+    it('theClipboardSearchsBackspaceIsAKeysBackspace', 0,
+      async () => harnessCase('PanelsHarness/theClipboardSearchsBackspaceIsAKeysBackspace', async () => {
+        const field = fieldWith('框里的');
+        const h = await KeyboardHarness.typing(field);
+        clip('公园', Date.now());
+        Typing.openClipboard();
+        CLIPBOARD.open();
+        CLIPBOARD.searching = true;
+        h.settle();
+        const far = h.scene().height;
+        const seen: string[] = [];
+        const type = (): void => {
+          CLIPBOARD.asked(CLIPBOARD.query.letters('gongyuan'));
+        };
+        const touch = (dy: number, ms: number): void => {
+          CLIPBOARD.backspaceTouch(TouchType.Down, 0, 0);
+          h.clock.advance(20);
+          if (dy !== 0) {
+            CLIPBOARD.backspaceTouch(TouchType.Move, 0, dy / 2);
+            CLIPBOARD.backspaceTouch(TouchType.Move, 0, dy);
+          }
+          h.clock.advance(ms);
+          CLIPBOARD.backspaceTouch(TouchType.Up, 0, dy);
+          CLIPBOARD.backspaceClick();
+          h.settle();
+          seen.push(CLIPBOARD.query.text());
+        };
+        type();
+        touch(0, 20);
+        touch(0, 3000);
+        type();
+        touch(-far / 4, 20);
+        touch(far / 4, 20);
+        // a screen reader's click has no touch
+        h.clock.advance(100);
+        CLIPBOARD.backspaceClick();
+        seen.push(CLIPBOARD.query.text());
+        CLIPBOARD.close();
+        Typing.shown.clipboard = false;
+        h.close();
+        expect(seen.join('|')).assertEqual('gongyua|||gongyuan|gongyua');
+        expect(field.text).assertEqual('框里的');
+      }));
+    // another finger's tap ends the search, whose ⌫ may get no touch's end
+    // @Uat("TB-93")
+    it('aBackspaceHeldEndsWithTheSearch', 0, async () => harnessCase('PanelsHarness/aBackspaceHeldEndsWithTheSearch', async () => {
+      const seen: string[] = [];
+      const ends: [string, () => void][] = [
+        ['搜索', () => CLIPBOARD.endSearch()],
+        ['收藏', () => CLIPBOARD.show(true)],
+        ['返回', () => {
+          Typing.shown.clipboard = false;
+        }],
+        ['its key gone', () => {
+          CLIPBOARD.letBackspaceGo();
+          CLIPBOARD.searching = false;
+        }]
+      ];
+      for (const end of ends) {
+        const field = fieldWith('框里的字还在');
+        const h = await KeyboardHarness.typing(field);
+        clip('公园', Date.now());
+        Typing.openClipboard();
+        CLIPBOARD.open();
+        CLIPBOARD.searching = true;
+        h.settle();
+        CLIPBOARD.asked(CLIPBOARD.query.letters('gongyuan'));
+        CLIPBOARD.backspaceTouch(TouchType.Down, 0, 0);
+        h.clock.advance(600);
+        const held = CLIPBOARD.query.text().length < 'gongyuan'.length;
+        end[1]();
+        h.clock.advance(3000);
+        h.settle();
+        seen.push(`${end[0]} ${held} ${field.text}`);
+        CLIPBOARD.close();
+        Typing.shown.clipboard = false;
+        h.close();
+      }
+      expect(seen.join('|')).assertEqual(ends.map((e: [string, () => void]) => `${e[0]} true 框里的字还在`).join('|'));
+    }));
+    // held at an edge of the pieces: on and on to their end, and no further once let go
+    // @Uat("TB-93")
+    it('aSweepAtTheEdgeScrollsThePieces', 0, async () => harnessCase('PanelsHarness/aSweepAtTheEdgeScrollsThePieces', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const high = 200;
+      let at = 0;
+      const edge = new SweepScroll((dy: number) => {
+        at = Math.max(0, Math.min(400, at + dy));
+        return at > 0 && at < 400;
+      });
+      edge.down(100);
+      edge.moved(150, true, high);
+      h.clock.advance(200);
+      const inside = at;
+      edge.moved(190, false, high);
+      h.clock.advance(200);
+      const unswept = at;
+      edge.moved(190, true, high);
+      h.clock.advance(100);
+      const some = at;
+      h.clock.advance(5000);
+      const end = at;
+      edge.moved(10, true, high);
+      h.clock.advance(100);
+      const back = at;
+      edge.end();
+      h.clock.advance(1000);
+      const left = at;
+      h.close();
+      expect(inside).assertEqual(0);
+      expect(unswept).assertEqual(0);
+      expect(some > 0 && some < 400).assertTrue();
+      expect(end).assertEqual(400);
+      expect(back < 400 && back > 0).assertTrue();
+      expect(left).assertEqual(back);
+    }));
+    // @Uat("TB-461")
+    it('theEditPanelsClipboardButton', 0, async () => harnessCase('PanelsHarness/theEditPanelsClipboardButton', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      EDITING.show();
+      const edits = EDITING.open;
+      EDITING.toClipboard();
+      h.settle();
+      const after = `${EDITING.open} ${Typing.shown.clipboard}`;
+      CLIPBOARD.close();
+      Typing.shown.clipboard = false;
+      h.close();
+      expect(edits).assertTrue();
+      expect(after).assertEqual('false true');
+    }));
+    // @Uat("TB-462")
+    it('aSwipeDownOnTheArrowIsTheBarsHeight', 0, async () => harnessCase('PanelsHarness/aSwipeDownOnTheArrowIsTheBarsHeight', async () => {
+      expect([[0, 40], [10, 60], [0, 39], [50, 45], [0, -60]].map((d: number[]) => hidesKeyboard(d[0], d[1], 40)).join())
+        .assertEqual('true,true,false,false,false');
+    }));
+    // on, 手写 is lit where the keys are written on and greyed in its place elsewhere, its tap saying why
+    // @Uat("HW-54")
+    it('handwritingIsLitOnlyWhereItWrites', 0, async () => harnessCase('PanelsHarness/handwritingIsLitOnlyWhereItWrites', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      Typing.flipHandwriting();
+      h.settle();
+      const seen: string[] = [];
+      const look = (where: string): void => {
+        h.settle();
+        seen.push(`${where} ${Typing.shown.handwriting} ${Typing.shown.handwritingHere} ${Typing.shown.handwritable}`);
+      };
+      look('letters');
+      h.tap('numbers');
+      look('numbers');
+      Typing.flipHandwriting();
+      const said = Typing.shown.said;
+      look('tapped');
+      h.tap('back');
+      look('letters');
+      h.acts.showLayout('Symbol');
+      look('symbols');
+      h.acts.closeSymbols();
+      h.acts.openPanel('Emoji');
+      look('emoji');
+      h.acts.closeSymbols();
+      look('letters');
+      Typing.quickPhrase();
+      look('quick');
+      Typing.drop();
+      look('letters');
+      Typing.unicode();
+      look('unicode');
+      Typing.drop();
+      look('letters');
+      Typing.flipHandwriting();
+      h.close();
+      expect(seen.join()).assertEqual('letters true true true,numbers true true false,tapped true true false,letters true true true,' +
+        'symbols true true false,emoji true true false,letters true true true,quick true true false,letters true true true,' +
+        'unicode true true false,letters true true true');
+      expect(said).assertEqual('这里不能手写：数字、符号、表情、快速输入、Unicode 和反查里没有手写');
+    }));
   });
 }

@@ -22,7 +22,18 @@ object HandwritingMode {
     /** Not in a [password] field (shown as read), nor English, whose keys are typed. */
     fun offered(im: String, password: Boolean) = !password && InputMethodCatalog.writesOnKeys(im)
 
-    /** Not under [tempMode], with no recognizer, nor with touch exploration (its taps find keys). */
+    /**
+     * What is typed goes to quick input, Unicode or a lookup, told by the line [aux] above the code: a prompt (its colon, a hint after
+     * it at first), or anything with a code. The input method's label, shown alone for a second as it is switched to, is none.
+     */
+    fun tempMode(aux: String, codeEmpty: Boolean, quickInput: Boolean) =
+        quickInput || aux.isNotEmpty() && (!codeEmpty || aux.any { it == ':' || it == '：' })
+
+    /** [offered], and the keys shown now are written on: [letters], not under [tempMode] nor with touch exploration (its taps find keys). */
+    fun writable(im: String, password: Boolean, tempMode: Boolean, letters: Boolean, touchExploring: Boolean) =
+        offered(im, password) && !tempMode && letters && !touchExploring
+
+    /** [open], [writable] and with a recognizer. */
     fun writes(
         open: Boolean,
         im: String,
@@ -30,7 +41,7 @@ object HandwritingMode {
         tempMode: Boolean,
         recognizerLoadable: Boolean,
         touchExploring: Boolean,
-    ) = open && offered(im, password) && !tempMode && recognizerLoadable && !touchExploring
+    ) = open && writable(im, password, tempMode, letters = true, touchExploring) && recognizerLoadable
 
     /** The theme's ink where it stands out from [letterFill], else [keyText] (a white pad ink is lost on a light key). */
     fun inkColor(themeInk: Int?, keyText: Int, letterFill: Int): Int =
