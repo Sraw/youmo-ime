@@ -8,6 +8,8 @@ import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustMarkOffers
 import org.fcitx.fcitx5.android.host.HostEvent
+import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
+import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 
 /**
  * [RustMarkOffers] on the candidate bar, drawn as 联想 are. The engine knows nothing of them: no key picks one, and its own
@@ -55,4 +57,11 @@ class MarkOffers(private val show: () -> Unit, private val put: (text: String, r
         offers.end()
         return told
     }
+}
+
+/** A sum's result, the cursor still at its end [at], or what was just copied is on the bar. */
+internal fun KawaiiBarComponent.suggests(at: Int): Boolean {
+    // a sum typed on past goes before its report
+    onSelectionUpdate(at, at)
+    return idleUi.currentState == Display.Calculation || idleUi.currentState == Display.Clipboard
 }

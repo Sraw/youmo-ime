@@ -6,9 +6,12 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
+import { barNow } from '../../../main/ets/ime/ClipWatch';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { OpenPopup } from '../../../main/ets/ime/KeyboardActs';
-import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
+import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 
 const UP = -1.5;
 // held past the long press's 按多久才算长按
@@ -388,6 +391,68 @@ export default function keysHarnessTest() {
       const picked = field.text;
       h.close();
       expect(`${typed} ${picked}`).assertEqual('（） ～');
+    }));
+    // @Uat("KB-498")
+    it('aQuickSecondTapReplacesAPairWhole', 0, async () => harnessCase('KeysHarness/aQuickSecondTapReplacesAPairWhole', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'], ['t9_multi_tap', 'Slow'],
+        ['key_lists', '@2\nt9/1\tset\t*\t（）\t~']));
+      taps(h, ['1', '1']);
+      const typed = field.text;
+      h.close();
+      expect(typed).assertEqual('～');
+    }));
+    // drawn, then looked for in the pixels: one-handed, 1's （） ran over the key's right edge
+    // @Uat("KB-497")
+    it('aTextsInkIsWhereItIsDrawn', 0, async () => harnessCase('KeysHarness/aTextsInkIsWhereItIsDrawn', async () => {
+      const ctx = new OffscreenCanvasRenderingContext2D(400, 100, new RenderingContextSettings(true));
+      const wrong: string[] = [];
+      for (const text of ['（', '（）', '【】', '，', '……']) {
+        const asked = new Lacking(text, '', 400, 40, 0);
+        const said = measured(ctx, asked, FAMILY);
+        ctx.clearRect(0, 0, 400, 100);
+        ctx.fillText(text, 100, 60);
+        const pixels = ctx.getImageData(0, 0, 400, 100);
+        let left = pixels.width;
+        let right = -1;
+        for (let i = 3; i < pixels.data.length; i += 4) {
+          if (pixels.data[i] > 60) {
+            const x = ((i - 3) / 4) % pixels.width;
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+          }
+        }
+        const scale = pixels.width / 400;
+        if (Math.abs(left / scale - 100 - said.inkLeft) > 3 || Math.abs((right + 1) / scale - 100 - said.inkRight) > 3) {
+          wrong.push(`${text} drawn ${left / scale - 100}..${right / scale - 100}, said ${said.inkLeft}..${said.inkRight}`);
+        }
+      }
+      expect(wrong.join('; ')).assertEqual('');
+    }));
+    // a notice shown and gone; a sum's result, and what was just copied, in their place
+    // @Uat("KB-498")
+    it('aNoticeKeepsOnesMarksASumOrAClipDoesNot', 0, async () => harnessCase('KeysHarness/aNoticeKeepsOnesMarksASumOrAClipDoesNot', async () => {
+      const field = fieldWith('3+3');
+      const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'], ['key_lists', '@2\nt9/1\tset\t*\t~\t=']));
+      taps(h, ['1']);
+      Typing.tell('已复制');
+      const told = Typing.shown.candidates[0];
+      Typing.noticeTapped();
+      const gone = Typing.shown.candidates[0];
+      taps(h, ['backspace', '1']);
+      Typing.pick(0, '=');
+      h.settle();
+      const sum = `${field.text} ${Typing.shown.candidates.length}`;
+      h.switchField(new FakeField());
+      BAR_FOLD.copied(false, barNow());
+      // decided as the bar is drawn, which the harness does not
+      BAR_FOLD.open(false);
+      const copied = BAR_FOLD.clipShown();
+      taps(h, ['1']);
+      const clip = `${copied} ${Typing.shown.candidates.length}`;
+      BAR_FOLD.copied(true, barNow());
+      h.close();
+      expect(`${told} ${gone} ${sum} ${clip}`).assertEqual('= = 3+3= 0 true 0');
     }));
     // @Uat("KB-497")
     it('theNinesOneKeepsTheFourInAnAddress', 0, async () => harnessCase('KeysHarness/theNinesOneKeepsTheFourInAnAddress',

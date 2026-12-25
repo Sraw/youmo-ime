@@ -1028,8 +1028,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func offerMarks(_ mark: String, punctuation: [String: String]) {
-        // in a password no bar offers anything
-        guard !traits.password, !seenSecret else { return }
+        // in a password no bar offers anything; a sum's result stays on it
+        guard !traits.password, !seenSecret, !panels.offersSum else { return }
         Self.barMarks.typed(mark, lists: keys.touches.settings.keyLists, punctuation: punctuation)
         bar.show(Self.barMarks.over(Typing.Shown.empty))
     }

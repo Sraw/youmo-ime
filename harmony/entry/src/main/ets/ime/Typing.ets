@@ -1069,13 +1069,13 @@ export class Typing {
   }
 
   private static say(said: string, undo: number, ms: number = UNDO_MS): void {
-    Typing.hush();
+    Typing.unsaid();
     Typing.undoToken = undo;
     Typing.shown.undoable = undo !== 0;
     Typing.shown.act = '撤销';
     Typing.shown.said = said;
     Typing.offering = false;
-    Typing.saying = Clock.later(() => Typing.hush(), TouchGuide.stays(ms));
+    Typing.saying = Clock.later(() => Typing.unsaid(), TouchGuide.stays(ms));
     TouchGuide.announce(said);
   }
 
@@ -1258,11 +1258,16 @@ export class Typing {
 
   // [keeps]: what it offers is offered again; else it goes with it, as at a key typed
   private static hush(keeps: boolean = false): void {
-    if (Typing.offering && !keeps) {
-      Typing.dropOffered(Typing.offered);
-    }
     if (!keeps) {
       Typing.endMarks();
+    }
+    Typing.unsaid(keeps);
+  }
+
+  // the notice alone: 1's marks stay
+  private static unsaid(keeps: boolean = false): void {
+    if (Typing.offering && !keeps) {
+      Typing.dropOffered(Typing.offered);
     }
     Clock.stop(Typing.saying);
     Typing.undoes = undefined;
@@ -1272,7 +1277,7 @@ export class Typing {
 
   /** The notice tapped off its button: gone with what it offers, as Android's. */
   static noticeTapped(): void {
-    Typing.hush();
+    Typing.unsaid();
   }
 
   // what the table's keyboard shows, where it changed
@@ -2020,7 +2025,8 @@ export class Typing {
    * knows nothing of them, so no key picks one.
    */
   static offerMarks(mark: string, punctuation: Record<string, string>): void {
-    if (Typing.client === undefined || Typing.passwordField) {
+    // what was just copied stays on the bar, as a sum's result does (offerSum)
+    if (Typing.client === undefined || Typing.passwordField || BAR_FOLD.clipShown()) {
       return;
     }
     Typing.marksWith = punctuation;
@@ -3146,6 +3152,7 @@ export class Typing {
       }
     });
     if (offered) {
+      Typing.endMarks();
       SUMS.turns++;
     }
   }
@@ -3829,8 +3836,8 @@ export class Typing {
   // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field
   // after; [step]: the cursor put into the pair just typed, 1's too
   private static write(client: Field, made: () => FieldEdit[], types: boolean = false, step: boolean = false): Wrote {
-    Typing.changes++;
     if (!step) {
+      Typing.changes++;
       Typing.endMarks();
     }
     Typing.edit(() => {

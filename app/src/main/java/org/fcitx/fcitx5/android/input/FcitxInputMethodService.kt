@@ -991,6 +991,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private fun fieldRuns(sensitive: Boolean, nowhere: Boolean, sameField: Boolean) {
+        if (!sameField) markOffers.end()
         if (!sameField || fieldRun.sensitive != sensitive || fieldRun.nowhere != nowhere) {
             fieldRun = FieldRun(sensitive, nowhere).also { fieldRun.next = it }
         }
@@ -1396,7 +1397,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     }
                     // the reset above dropped what was before the cursor, and the app's report is the one expected
                     if (!postedField.terminal) tellContextLater()
-                    if (marks != null && !inPasswordField) markOffers.typed(text, marks)
+                    if (marks != null) offerMarks(text, marks)
                     return@launch
                 }
                 if (postedVoice === posted) postedVoice = null
@@ -1405,6 +1406,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 voiceAsk.landed(talk, inField = true)?.let(voiceAsking::tell)
             }
         }
+    }
+
+    private fun offerMarks(typed: String, marks: Map<String, String>) {
+        if (inPasswordField || inputView?.kawaiiBar?.suggests(selection.latest.start) == true) return
+        markOffers.typed(typed, marks)
     }
 
     // the last talk's text posted behind fcitx, till it is in
@@ -2318,6 +2324,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         decorLocationUpdated = false
         inputViewStarted = false
         inputDeviceMgr.onFinishInputView()
+        markOffers.end()
         inputView?.finishInput(finishingInput)
         currentInputConnection?.apply {
             // voice's tail is taken away, not left as text: its talk types or drops it. The field's own

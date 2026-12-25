@@ -222,6 +222,8 @@ final class KeyboardPanels {
         update()
     }
 
+    var offersSum: Bool { !offers.isEmpty }
+
     /// The field of [proxy] told of a change.
     func fieldMoved(in proxy: UITextDocumentProxy) {
         offers.moved(before: proxy.documentContextBeforeInput)

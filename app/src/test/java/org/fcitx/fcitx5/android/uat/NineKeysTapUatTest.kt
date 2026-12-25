@@ -4,10 +4,13 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -35,6 +38,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.input.keys.UserList
+import org.fcitx.fcitx5.android.input.suggests
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
@@ -182,6 +186,8 @@ class NineKeysTapUatTest {
             "the cursor moved" to { h -> h.field.setSelection(0) },
             "written by something else" to { h -> h.service.commitOverEngine("好") },
             "×" to { h -> h.tap(h.described(h.service.getString(R.string.drop_predictions))) },
+            "another field, input only restarted" to { h -> h.service.onStartInput(passwordOf(h), true) },
+            "the keyboard gone" to { h -> h.service.onFinishInputView(true) },
         )
         assertRows(ends, { it.first }) { (_, act) ->
             val h = harness().chinese()
@@ -197,6 +203,33 @@ class NineKeysTapUatTest {
         }
         val password = harness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         assertEquals("a password", emptyList<String>(), password.apply { service.commitOverEngine("：", marks = emptyMap()); idle() }.offered())
+    }
+
+    private fun passwordOf(h: KeyboardHarness) = EditorInfo().apply {
+        packageName = h.info.packageName
+        fieldId = h.info.fieldId + 1
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+    }
+
+    @Test
+    fun aSumOrWhatWasJustCopiedStaysOnTheBarAfterOne() {
+        AppPrefs.getInstance().internal.keyLists.setValue("@2\nt9/1\tset\t*\t=\t~")
+        val sum = harness().chinese()
+        sum.field.setText("3+3")
+        sum.field.setSelection(3)
+        sum.idle()
+        sum.presses("1", SLOW)
+        assertEquals("3+3=", sum.text)
+        assertEquals(emptyList<String>(), sum.offered())
+        // typed on past, it goes
+        sum.presses("1", SLOW)
+        assertEquals("～", sum.offered().first())
+        sum.close()
+        val copied = harness().chinese()
+        copied.service.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, "贴"))
+        until("the clip on the bar", step = { copied.idle() }) { copied.inputView.kawaiiBar.suggests(0) }
+        copied.presses("1", SLOW)
+        assertEquals(emptyList<String>(), copied.offered())
     }
 
     @Test
