@@ -712,7 +712,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.WordHint,
             ToolbarButton.KeySound, ToolbarButton.Vibration -> {
                 val on = lit(button)
-                view.setOn(on, BarIcons.of(button, on), checkable = false)
+                view.setOn(on, BarIcons.of(button, on), checkable = ToolbarButtonLooks.toggle(button) != null)
                 view.contentDescription = context.getString(ToolbarButtonLooks.said(button, on))
             }
             else -> {}

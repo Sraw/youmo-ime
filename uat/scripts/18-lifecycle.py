@@ -202,7 +202,7 @@ def lc11(d):
 @case("LC-13", mutates=True)
 def lc13(d):
     tb = script("05-toolbar")
-    trad = tb.status_toggle(d, "简体")
+    trad = tb.status_toggle(d, "繁体")
     punc = tb.status_toggle(d, "中文标点")
     # killed at once: the settings must already be on disk, not waiting for a later save
     pid = d.sh(f"pidof {PKG}").strip()
@@ -222,8 +222,8 @@ def lc13(d):
     t = d.field_text()
     check(t == "國家,", f"切到「{trad}」「{punc}」后杀掉，打出「{t}」")
     tb.status_panel(d)
-    check(tb.status_find(d, "繁體", "繁体"), "⋯ 里不是繁體")
-    check(tb.status_find(d, "英文标点"), "⋯ 里不是英文标点")
+    check(tb.status_on(d, "繁体"), "⋯ 里不是繁體")
+    check(not tb.status_on(d, "中文标点"), "⋯ 里不是英文标点")
     tb.back_to_keys(d)
     return f"「{t}」"
 
@@ -972,7 +972,7 @@ def lc51(d):
 @case("LC-52", mutates=True)
 def lc52(d):
     note = "页面没有打开"
-    entries = ("主题", "输入法设置", "按键")
+    entries = ("主题", "输入法设置", "按键设置")
 
     def panel(title):
         d.expand_toolbar()
@@ -1141,5 +1141,5 @@ def lc81(d):
     said = [(d._node(f"more-{k}") or {}).get("text", "") for k in ("trad_simp", "punctuation")]
     d.shot("kb", "杀掉后 ⋯ 里还是繁体、英文标点")
     check(learned.index(word) < c.index(word) if word in learned else False, f"学到的「{word}」没了：{c[:3]} → {learned}")
-    check("繁" in said[0] and "英文" in said[1], f"⋯ 里是 {said}")
+    check("已开" in said[0] and "已关" in said[1], f"⋯ 里是 {said}")
     return f"「{word}」学到的还在 {learned}；改的 {said} 马上杀掉也还在"

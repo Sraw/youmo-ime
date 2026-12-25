@@ -498,8 +498,8 @@
 
 ### SP-78 [P1] 乱序17 没有「键盘」选项，换回别的方案还是原来的键盘
 - **前提**：B0-双拼（键盘是全键盘）。
-- **操作**：打开 **输入法 → 双拼**，**方案** 改成"乱序17"，看有没有 **键盘** 一行；回测试页换到双拼，点工具栏 **⋯**，看有没有「键盘」；回设置把 **方案** 改回"小鹤"，看 **键盘**，回测试页看键盘。
-- **预期**：乱序17 下设置里没有 **键盘** 一行（没有从乱序17 改的导入布局时；有时见 ST-360），⋯ 里没有「键盘」，键盘是 17 键；改回小鹤后 **键盘** 一行回来，是"全键盘"，键盘是 26 键。
+- **操作**：打开 **输入法 → 双拼**，**方案** 改成"乱序17"，看有没有 **键盘** 一行；回测试页换到双拼，点工具栏 **⋯**，看有没有「切键盘」；回设置把 **方案** 改回"小鹤"，看 **键盘**，回测试页看键盘。
+- **预期**：乱序17 下设置里没有 **键盘** 一行（没有从乱序17 改的导入布局时；有时见 ST-360），⋯ 里没有「切键盘」，键盘是 17 键；改回小鹤后 **键盘** 一行回来，是"全键盘"，键盘是 26 键。
 - **JVM**：app `InputMethodSettingsScreenTest.noKeyboardRowUnderLuan17AndTheChosenOneBackAfter`；设备上跑。
 - **iOS**：BoardsUatHarnessTests.testLuan17。
 
@@ -598,7 +598,7 @@
 
 ### SP-94 [P2] 乱序17 下，别的方案选的导入布局等着：键盘里不列它，选「乱序17」不换掉它，三个平台一样
 - **前提**：无（JVM）。双拼在小鹤下选着导入的 26 键布局「我的」，另外导入了一个从乱序17 改的布局并 **用在…** 双拼；**方案** 改成"乱序17"。
-- **操作**：看 **输入法 → 双拼 → 键盘** 和 **⋯ → 键盘**；选「乱序17」；把 **方案** 改回"小鹤"，看 **键盘**。
+- **操作**：看 **输入法 → 双拼 → 键盘** 和 **⋯ → 切键盘**；选「乱序17」；把 **方案** 改回"小鹤"，看 **键盘**。
 - **预期**：乱序17 下 **键盘** 的选项只有「乱序17」和从乱序17 改的那个，「我的」不列，当前是「乱序17」；⋯ 里也是这两项，勾着「乱序17」。选「乱序17」不改设置。改回小鹤后 **键盘** 还是「我的」。选着从乱序17 改的那个时再选「乱序17」，就换成「乱序17」（小鹤下是全键盘）。
 - **JVM**：App `InputMethodSettingsScreenTest.aLayoutWaitingForAnotherSchemeIsNotListedUnderLuan17AndLuan17PickedKeepsIt`、`CustomKeyboardTest.underLuan17ALayoutWaitingForAnotherSchemeIsKeptWhenLuan17IsPicked`（⋯）；Rust `layout_page::under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it`（iOS 用它）；鸿蒙 `Layouts.test.ets` 的 `under乱序17ALayoutWaitingForAnotherSchemeIsNotListedAnd乱序17PickedKeepsIt`。设备上不跑。
 

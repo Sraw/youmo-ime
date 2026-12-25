@@ -423,7 +423,7 @@ def py116(d):
     # the keyboard up, the bar showing its tools: nothing typed
     d.type("a")
     d.clear()
-    trad = tb.status_toggle(d, "简体")
+    trad = tb.status_toggle(d, "繁体")
     try:
         d.type("guojia")
         c = d.cands(timeout=30)

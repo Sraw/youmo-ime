@@ -70,6 +70,7 @@ sealed class StatusAreaEntry(
     class Host(val action: StatusEntry, label: String, icon: Int, active: Boolean) :
         StatusAreaEntry(label, icon, active, BarIcons.engine(action.icon)) {
         override val button = ToolbarButton.entries.firstOrNull { PanelActions.action(it) == action.name }
+        override val checked = active.takeIf { button != null }
     }
 
     companion object {
@@ -101,15 +102,11 @@ sealed class StatusAreaEntry(
         }
 
         fun fromEntry(context: Context, it: StatusEntry): Host {
-            return Host(it, label(context, it.name, it.active) ?: it.shortText, drawableFromIconName(it.icon), it.active)
+            return Host(it, label(context, it.name) ?: it.shortText, drawableFromIconName(it.icon), it.active)
         }
 
         // fcitx names its actions in its own language, not the app's
-        private fun label(context: Context, action: String, active: Boolean) = when (action) {
-            "punctuation" -> if (active) R.string.status_punctuation_chinese else R.string.status_punctuation_english
-            "fullwidth" -> if (active) R.string.status_full_width else R.string.status_half_width
-            "chttrans" -> if (active) R.string.status_traditional else R.string.status_simplified
-            else -> null
-        }?.let(context::getString)
+        private fun label(context: Context, action: String) =
+            ToolbarButton.entries.firstOrNull { PanelActions.action(it) == action }?.let(ToolbarButtonLooks::toggle)?.let(context::getString)
     }
 }

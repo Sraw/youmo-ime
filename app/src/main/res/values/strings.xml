@@ -1004,7 +1004,7 @@
     <string name="keyboard_zhuyin_full">Zhuyin (Dachen)</string>
     <string name="im_zhuyin_nine">Pinyin (Zhuyin 9 keys)</string>
     <string name="im_zhuyin">Pinyin (Zhuyin Dachen)</string>
-    <string name="zhuyin_traditional_hint">Zhuyin is usually written in Traditional Chinese: tap Simplified in ⋯ to switch.</string>
+    <string name="zhuyin_traditional_hint">Zhuyin is usually written in Traditional Chinese: tap Traditional in ⋯.</string>
     <string name="keyboard_nine">9 keys</string>
     <string name="keyboard_custom">Your own layout</string>
     <string name="keyboard_custom_named">%1$s (your own)</string>
@@ -1030,7 +1030,7 @@
     <string name="handwriting_retired_traditional">. What you write now follows the simplified/traditional setting of the input method you write in</string>
     <string name="key_handwriting_retired">Handwriting on keys is now the toolbar\'s handwriting button; drawing on keys is set to off</string>
     <string name="order_changed">Candidates now follow the words before and your picks. To keep one first, hold it and choose “Pin first”.</string>
-    <string name="status_keyboard">Keyboard</string>
+    <string name="toolbar_key_settings">Key settings</string>
     <string name="learning_kind_shuangpin_keys18">Shuangpin, 18 keys</string>
     <string name="learning_kind_shuangpin_nine">Shuangpin, 9 keys</string>
     <string name="im_shuangpin_keys18">Shuangpin (18 keys)</string>
@@ -1235,11 +1235,8 @@
     <string name="filter_kind_tones">Tone filter</string>
     <string name="filter_kind_strokes">Stroke filter</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>
-    <string name="status_punctuation_english">English punctuation</string>
     <string name="status_full_width">Full-width</string>
-    <string name="status_half_width">Half-width</string>
     <string name="status_traditional">Traditional</string>
-    <string name="status_simplified">Simplified</string>
     <string name="custom_phrase_key">Typed as</string>
     <string name="custom_phrase_order">Position</string>
     <string name="custom_phrase_phrase">Phrase</string>

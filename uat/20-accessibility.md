@@ -107,8 +107,8 @@
 ### AX-18 [P1] 手写、单手、悬浮按钮读出是开关和开、关
 - **前提**：B0-手写，打开 TalkBack。
 - **操作**：摸工具栏的手写按钮；写一个字后摸候选栏上的手写按钮；打开单手、悬浮再摸它们的按钮；切到拼音，展开工具栏，摸输入习惯、简繁按钮（默认不固定在工具栏上，要展开才有；简繁只在拼音下出现）。
-- **预期**：读成开关（「手写，开关，已开」这类，各机型读法略有不同），关掉后读「未开」。工具栏的输入习惯、简繁按钮读名字，不读成开关。手写开着时摸字母区照旧读键、不写字（用户定：TalkBack 触摸浏览时不写，见 AX-13）。
-- **JVM**：`HandwritingUatTest.theCandidateBarsButtonIsLitWhileHandwritingIsOnAndTurnsItOff`（候选栏的手写按钮可勾选、已勾选；不是开关的按钮不读成开关）、`ToolButtonNodeTest.aButtonNamedForItsStateIsNoCheckableNode`（工具栏的输入习惯、简繁按钮不读成开关）；真机上再听一遍读法。
+- **预期**：读成开关（「手写，开关，已开」这类，各机型读法略有不同），关掉后读「未开」。工具栏的简繁按钮读「繁体」和开、关；输入习惯按钮读名字，不读成开关。手写开着时摸字母区照旧读键、不写字（用户定：TalkBack 触摸浏览时不写，见 AX-13）。
+- **JVM**：`HandwritingUatTest.theCandidateBarsButtonIsLitWhileHandwritingIsOnAndTurnsItOff`（候选栏的手写按钮可勾选、已勾选；不是开关的按钮不读成开关）、`ToolButtonNodeTest.aButtonNamedForItsStateIsNoCheckableNode`（输入习惯按钮不读成开关，简繁按钮读开、关）；真机上再听一遍读法。
 
 ### AX-19 [P1] 读屏：键盘样式两项、单手和悬浮按当时的方向读开关
 - **前提**：真机，打开 TalkBack；横屏样式没设过（横拿分体）。

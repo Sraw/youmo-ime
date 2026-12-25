@@ -978,7 +978,7 @@
     <string name="keyboard_zhuyin_full">注音全键盘</string>
     <string name="im_zhuyin_nine">拼音 · 注音九键</string>
     <string name="im_zhuyin">拼音 · 注音全键盘</string>
-    <string name="zhuyin_traditional_hint">注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。</string>
+    <string name="zhuyin_traditional_hint">注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。</string>
     <string name="keyboard_nine">九键</string>
     <string name="keyboard_custom">自定义布局</string>
     <string name="keyboard_custom_named">%1$s（自定义）</string>
@@ -1004,7 +1004,7 @@
     <string name="handwriting_retired_traditional">。手写的字现在跟所在输入法的简繁走</string>
     <string name="key_handwriting_retired">键盘手写已并入工具栏的手写按钮，在键上划已改为关</string>
     <string name="order_changed">候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。</string>
-    <string name="status_keyboard">键盘</string>
+    <string name="toolbar_key_settings">按键设置</string>
     <string name="learning_kind_shuangpin_keys18">双拼 18 键</string>
     <string name="learning_kind_shuangpin_nine">双拼九键</string>
     <string name="im_shuangpin_keys18">双拼 · 18 键</string>
@@ -1206,11 +1206,8 @@
     <string name="filter_kind_tones">声调筛选</string>
     <string name="filter_kind_strokes">笔画筛选</string>
     <string name="status_punctuation_chinese">中文标点</string>
-    <string name="status_punctuation_english">英文标点</string>
     <string name="status_full_width">全角</string>
-    <string name="status_half_width">半角</string>
     <string name="status_traditional">繁体</string>
-    <string name="status_simplified">简体</string>
     <string name="custom_phrase_key">输入码</string>
     <string name="custom_phrase_order">候选位置</string>
     <string name="custom_phrase_phrase">短语</string>
