@@ -2020,7 +2020,7 @@
     <string name="pack_unreadable">%1$s 沒能讀完（%2$s）。原來的資源包沒有變化。</string>
     <string name="pack_import_done_hint">匯入完成。選的 .youmopack 檔案已經用不到了，可以刪掉。</string>
     <string name="pack_unchanged_hint">原來的資源包沒有變化。</string>
-    <string name="pack_about">資源包和安裝包放在同一個下載頁，單獨下載：文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
+    <string name="pack_about">文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
     <string name="pack_text_needed">需要匯入文字包才能打字</string>
     <string name="pack_text_status">文字包：%1$s</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
@@ -2305,7 +2305,9 @@
     <string name="guide_enable_go">去啟用</string>
     <string name="guide_select_title">選為預設輸入法</string>
     <string name="guide_pack_title">匯入文字包</string>
-    <string name="guide_pack_body">%1$s\n下載位址見發行說明（應用程式不連網）。有語音包的話可以一起選。</string>
+    <string name="guide_pack_body">%1$s\n先用瀏覽器下載（應用程式不連網），再回來選擇檔案。有語音包的話可以一起選。</string>
+    <string name="pack_download">去下載</string>
+    <string name="pack_download_summary">用瀏覽器開啟下載頁（應用程式不連網）</string>
     <string name="guide_pack_pick">選擇檔案</string>
     <string name="guide_pack_ready">已匯入文字包 v%1$d</string>
     <string name="guide_pack_skip_note">不匯入的話鍵盤不能打字，以後在 設定 → 資源包 匯入</string>

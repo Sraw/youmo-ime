@@ -2020,7 +2020,7 @@
     <string name="pack_unreadable">%1$s 没能读完（%2$s）。原来的资源包没有变化。</string>
     <string name="pack_import_done_hint">导入完成。选的 .youmopack 文件已经用不到了，可以删掉。</string>
     <string name="pack_unchanged_hint">原来的资源包没有变化。</string>
-    <string name="pack_about">资源包和安装包放在同一个下载页，单独下载：文字包必须有，语音包可选。升级应用时资源包会保留；资源包有新版本时，发布说明会写明。</string>
+    <string name="pack_about">文字包必须有，语音包可选。升级应用时资源包会保留；资源包有新版本时，发布说明会写明。</string>
     <string name="pack_text_needed">需要导入文字包才能打字</string>
     <string name="pack_text_status">文字包：%1$s</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
@@ -2305,7 +2305,9 @@
     <string name="guide_enable_go">去启用</string>
     <string name="guide_select_title">选为默认输入法</string>
     <string name="guide_pack_title">导入文字包</string>
-    <string name="guide_pack_body">%1$s\n下载地址见发布说明（应用不联网）。有语音包的话可以一起选。</string>
+    <string name="guide_pack_body">%1$s\n先用浏览器下载（应用不联网），再回来选择文件。有语音包的话可以一起选。</string>
+    <string name="pack_download">去下载</string>
+    <string name="pack_download_summary">用浏览器打开下载页（应用不联网）</string>
     <string name="guide_pack_pick">选择文件</string>
     <string name="guide_pack_ready">已导入文字包 v%1$d</string>
     <string name="guide_pack_skip_note">不导入的话键盘不能打字，以后在 设置 → 资源包 导入</string>

@@ -2057,7 +2057,7 @@
     <string name="pack_unreadable">%1$s could not be read through (%2$s). The pack you had is unchanged.</string>
     <string name="pack_import_done_hint">Imported. The .youmopack files you picked are no longer needed: you may delete them.</string>
     <string name="pack_unchanged_hint">The packs you had are unchanged.</string>
-    <string name="pack_about">The resource packs are files of their own on the page the app is downloaded from: the text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
+    <string name="pack_about">The text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
     <string name="pack_text_needed">Import the text pack to type</string>
     <!-- %1$s: one of pack_status_* -->
     <string name="pack_text_status">Text pack: %1$s</string>
@@ -2345,7 +2345,9 @@
     <string name="guide_enable_go">Turn it on</string>
     <string name="guide_select_title">Set as default</string>
     <string name="guide_pack_title">Import the text pack</string>
-    <string name="guide_pack_body">%1$s\nWhere to download it is in the release notes (the app never goes online). Pick the voice pack along with it if you have one.</string>
+    <string name="guide_pack_body">%1$s\nDownload it in the browser (the app itself never goes online), then choose the file here. Pick the voice pack along with it if you have one.</string>
+    <string name="pack_download">Download</string>
+    <string name="pack_download_summary">Opens the download page in the browser</string>
     <string name="guide_pack_pick">Choose files</string>
     <string name="guide_pack_ready">Text pack v%1$d imported</string>
     <string name="guide_pack_skip_note">Without it the keyboard cannot type; import it later in Settings → Resource packs</string>
