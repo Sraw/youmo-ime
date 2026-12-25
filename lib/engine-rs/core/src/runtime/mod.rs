@@ -81,6 +81,55 @@ pub mod im {
         SHUANGPIN_KEYS_OWN,
         SHUANGPIN_NINE,
     ];
+
+    /// A keyboard of several letters a key that a table is typed on.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum TableBoard {
+        Keys18,
+        Keys14,
+        Nine,
+        /// A layout's own groups.
+        Own,
+    }
+
+    impl TableBoard {
+        /// In the order of [TABLE_KEYED]'s names and of the boards' codes.
+        pub const ALL: [Self; 4] = [Self::Keys18, Self::Keys14, Self::Nine, Self::Own];
+    }
+
+    macro_rules! on_boards {
+        ($im:literal) => {
+            [concat!($im, "#keys18"), concat!($im, "#keys14"), concat!($im, "#keys9"), concat!($im, "#keysOwn")]
+        };
+    }
+
+    /// [TABLES]' sessions on keys of several letters, a [TableBoard] each.
+    pub const TABLE_KEYED: [[&str; 4]; 5] = [
+        on_boards!("engine-wubi"),
+        on_boards!("engine-cangjie"),
+        on_boards!("engine-ziranma"),
+        on_boards!("engine-erbi"),
+        on_boards!("engine-wubipinyin"),
+    ];
+
+    /// Table [im]'s session on [board]; None for an input method that is no table.
+    pub fn table_on(im: &str, board: TableBoard) -> Option<&'static str> {
+        TABLES.iter().position(|t| *t == im).map(|t| TABLE_KEYED[t][board as usize])
+    }
+
+    /// The table and the board [name] is the session of; None for any other session.
+    pub fn table_board(name: &str) -> Option<(&'static str, TableBoard)> {
+        TABLES
+            .iter()
+            .zip(&TABLE_KEYED)
+            .find_map(|(&t, on)| on.iter().zip(TableBoard::ALL).find(|(n, _)| **n == name).map(|(_, board)| (t, board)))
+    }
+
+    /// Whether [name] is a table's session, on whatever keyboard.
+    pub fn types_table(name: &str) -> bool {
+        is_table(name) || table_board(name).is_some()
+    }
+
     /// `FieldContext.LATIN_IMS`: typing 中英混输's Latin words.
     pub const LATIN_IMS: [&str; 2] = [PINYIN, SHUANGPIN];
 
@@ -101,7 +150,7 @@ pub mod im {
     }
 
     pub fn keyed(name: &str) -> bool {
-        KEYED.contains(&name)
+        KEYED.contains(&name) || table_board(name).is_some()
     }
 
     /// `glides`.

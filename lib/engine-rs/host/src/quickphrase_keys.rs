@@ -71,6 +71,7 @@ fn digit_of(code_point: i32) -> Option<u16> {
     let d = match code_point {
         _ if PINYIN_NINE.has(code_point) => code_point - PINYIN_NINE.0,
         STROKE_ZERO => 0,
+        _ if kb::TABLE_TAPS_NINE.has(code_point) => return kb::tapped_code(code_point),
         _ if NINE_DIGITS.has(code_point) => (code_point - NINE_DIGITS.0) % DIGITS,
         _ => return None,
     };
