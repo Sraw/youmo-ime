@@ -11,7 +11,7 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
 /** What the turned keyboard keeps clear of left and right, px: how far in the cutouts [rects] reach, each of the edge it is
- *  nearest, a corner's of the top; nothing where the keys go [under] them. */
+ *  nearest; a top corner's is the top's, a bottom one's the side's. Nothing where the keys go [under] them. */
 export function cutoutsBeside(under: boolean, rects: display.Rect[], wide: number, high: number): number[] {
   if (under || wide <= high) {
     return [0, 0];
@@ -20,7 +20,7 @@ export function cutoutsBeside(under: boolean, rects: display.Rect[], wide: numbe
   let right = 0;
   for (const r of rects) {
     const end = wide - r.left - r.width;
-    if (Math.min(r.left, end) < Math.min(r.top, high - r.top - r.height)) {
+    if (Math.min(r.left, end) < Math.min(r.top, high - r.top)) {
       if (r.left <= end) {
         left = Math.max(left, r.left + r.width);
       } else {
@@ -126,11 +126,13 @@ export class PanelRoom {
 
   /** The theme's look of the system's row; floating, the row is the system's over the app. */
   rowLook(look: SystemRowLook | undefined): void {
-    this.row = look;
+    // before API 22 the buttons keep the system's colours, made for a keyboard's ground, not for navbar's
+    this.row = look === undefined || deviceInfo.sdkApiVersion >= 22 ? look :
+      { ground: look.underKeys, underKeys: look.underKeys, darkButtons: look.darkButtons };
     this.colorRow();
   }
 
-  private colorRow(): void {
+  private async colorRow(): Promise<void> {
     const look = this.afloat ? undefined : this.row;
     const fill = look === undefined ? undefined : look.darkButtons ? '#ff000000' : '#ffffffff';
     const ground = look === undefined ? undefined : argb(look.ground);
@@ -139,12 +141,13 @@ export class PanelRoom {
       return;
     }
     this.rowDrawn = drawn;
-    this.panel.setSystemPanelButtonColor(fill, ground).then(() => {
+    try {
+      await this.panel.setSystemPanelButtonColor(fill, ground);
       hilog.info(DOMAIN, TAG, 'system row drawn: %{public}s', drawn);
-    }).catch((e: Object) => {
+    } catch (e) {
       this.rowDrawn = '';
       hilog.warn(DOMAIN, TAG, 'system row: %{public}s', JSON.stringify(e));
-    });
+    }
   }
 
   private room(wide: number, high: number): KeyboardRoom {
@@ -253,6 +256,7 @@ export class PanelRoom {
   /** The panel was sized by another (the hardware keyboard's window): the next fit sizes it again. */
   forget(): void {
     this.fitted = '';
+    this.rowDrawn = '';
   }
 
   /** Floating or docked again: the next fit sizes it anew. */

@@ -918,11 +918,16 @@ export class Typing {
     Typing.schemeSaid = unread;
   }
 
-  /** 注音's keys shown: once ever, that it usually goes with 繁体, while pinyin types 简体 (KeyboardWindow.tellZhuyinOnce). */
-  static tellZhuyin(): void {
+  /** 注音's keys come up: once ever, that it usually goes with 繁体, while pinyin types 简体 (KeyboardWindow.tellZhuyinOnce).
+   *  False while that cannot be known yet. */
+  static tellZhuyin(): boolean {
     const s = Typing.settings;
-    if (s.zhuyinTold || !s.imeOk || !Typing.shown.toggles.some((b: BarToggle) => b.key === 'trad_simp' && !b.on)) {
-      return;
+    const traditional = Typing.shown.toggles.find((b: BarToggle) => b.key === 'trad_simp')?.on;
+    if (!s.imeOk || traditional === undefined) {
+      return false;
+    }
+    if (s.zhuyinTold || traditional) {
+      return true;
     }
     // the ⋯ panel closing or the field starting as the keys show would take a notice said now with it
     Clock.later(() => {
@@ -933,6 +938,7 @@ export class Typing {
       Typing.store?.put(ZHUYIN_TOLD, true).catch((e: Error) => hilog.error(DOMAIN, TAG, 'zhuyin told: %{public}s', e.message));
       Typing.say(ZHUYIN_TRADITIONAL, 0, ONCE_MS);
     }, 0);
+    return true;
   }
 
   // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now

@@ -3451,7 +3451,6 @@ export function zonesHintShown(stored: string, goneMs?: number): string;
 /** Left fill, left text, right fill, right text, ARGB, from the theme's accent, key and the page's under. */
 export function zonesHintColors(accent: number, key: number, under: number): number[];
 
-/** pet_actions read: each gesture's command key (tap, double, swipe in turn), '' for none; newer: a later version's. */
 /** The system's row under a docked keyboard: the ground drawn there, its buttons black or white, and what the bottom
  *  padding over it goes on in from the keys. */
 export interface SystemRowLook {
@@ -3460,6 +3459,7 @@ export interface SystemRowLook {
   darkButtons: boolean;
 }
 
+/** pet_actions read: each gesture's command key (tap, double, swipe in turn), '' for none; newer: a later version's. */
 export interface PetActionsRead {
   commands: string[];
   newer: boolean;

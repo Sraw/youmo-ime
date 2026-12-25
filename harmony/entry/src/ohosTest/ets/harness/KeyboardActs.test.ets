@@ -135,12 +135,16 @@ export default function keyboardActsTest() {
         TOOLBAR.more = true;
         run(() => h.acts.command('edit_menu'));
         seen.push(TOOLBAR.more);
+        Typing.shown.quickList = true;
+        run(() => h.acts.command('edit_menu'));
+        seen.push(Typing.shown.quickList);
       } finally {
         EDITING.close();
         TOOLBAR.more = false;
+        Typing.shown.quickList = false;
       }
       h.close();
-      expect(seen.join()).assertEqual('true,true,true,false');
+      expect(seen.join()).assertEqual('true,true,true,false,true,false');
       expect(field.text).assertEqual('');
     }));
     // @Uat("TB-47")
@@ -161,13 +165,21 @@ export default function keyboardActsTest() {
       const h = await KeyboardHarness.typing(new FakeField());
       Typing.flipToggle('trad_simp');
       h.settle();
-      // back to 简体 with no 注音 keys shown, which would say it by themselves
-      const seen: string[] = [pick(h, 'ZhuyinNine'), pick(h, 'Full')];
+      const seen: string[] = [pick(h, 'ZhuyinNine')];
+      // 简体 turned on under 注音's keys does not say it
       Typing.flipToggle('trad_simp');
       h.settle();
-      seen.push(pick(h, 'ZhuyinFull'), pick(h, 'ZhuyinNine'));
+      h.acts.rebuild();
+      h.clock.advance(1);
+      seen.push(said(), pick(h, 'ZhuyinFull'), pick(h, 'ZhuyinNine'));
       h.close();
-      expect(seen.join('|')).assertEqual('||注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。|');
+      // the keyboard opened on them
+      const on = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([['pinyin_keyboard', 'ZhuyinFull']]));
+      on.clock.advance(1);
+      seen.push(said());
+      on.close();
+      const hint = '注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。';
+      expect(seen.join('|')).assertEqual(`||${hint}||${hint}`);
     }));
     // @Uat("KB-518")
     it('goingAwayPutsTheFirstCandidateIn', 0, async () => harnessCase('KeyboardActs/goingAwayPutsTheFirstCandidateIn', async () => {

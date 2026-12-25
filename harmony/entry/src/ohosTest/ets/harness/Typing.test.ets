@@ -1298,16 +1298,20 @@ export default function typingHarnessTest() {
           new Map<string, preferences.ValueType>([['input_methods', '["engine-stroke"]']]));
         // the words are read off the main thread: strokes typed before them list characters alone, not listed again
         for (let tries = 0; tries < 50 && !Typing.shown.candidates.includes('晚上'); tries++) {
-          while (Typing.shown.code !== '') {
+          for (let left = 40; Typing.shown.code !== ''; left--) {
+            if (left === 0) {
+              throw new Error(`40 backspaces leave ${Typing.shown.code}`);
+            }
             h.tap('backspace');
-            h.settle();
+            // lets the main thread go too, as below
+            await h.wait(1);
           }
           await new Promise<void>((done: () => void) => {
             setTimeout(done, 100);
           });
           for (const c of "sz'sh'sz'nn'sz'pz") {
             Typing.key(c);
-            h.settle();
+            await h.wait(1);
           }
         }
         Typing.codeCursorTo(1);

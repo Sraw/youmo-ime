@@ -67,8 +67,14 @@ class FakePanel {
   updateRegion(_region: Object): void {
   }
 
-  async setSystemPanelButtonColor(fill: string | undefined, ground: string | undefined): Promise<void> {
+  rowThrows: boolean = false;
+
+  setSystemPanelButtonColor(fill: string | undefined, ground: string | undefined): Promise<void> {
     this.calls.push(`row ${fill} ${ground}`);
+    if (this.rowThrows) {
+      throw new Error('refused');
+    }
+    return Promise.resolve();
   }
 
   async getSystemPanelCurrentInsets(_display: number): Promise<inputMethodEngine.SystemPanelInsets> {
@@ -272,6 +278,9 @@ export default function panelHarnessTest() {
       expect(cutoutsBeside(false, [at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('130,0');
       expect(cutoutsBeside(false, [at(2570, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,130');
       expect(cutoutsBeside(false, [at(2090, 40, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
+      expect(cutoutsBeside(false, [at(40, 1970, 90, 90)], 2220, 2100).join()).assertEqual('130,0');
+      expect(cutoutsBeside(false, [at(2090, 1980, 90, 90)], 2220, 2100).join()).assertEqual('0,130');
+      expect(cutoutsBeside(false, [at(1065, 1970, 90, 90)], 2220, 2100).join()).assertEqual('0,0');
       expect(cutoutsBeside(false, [at(580, 40, 90, 90)], 1250, 2700).join()).assertEqual('0,0');
       expect(cutoutsBeside(true, [at(40, 580, 90, 90)], 2700, 1250).join()).assertEqual('0,0');
       expect(cutoutsBeside(false, [], 2700, 1250).join()).assertEqual('0,0');
@@ -292,10 +301,19 @@ export default function panelHarnessTest() {
       await later();
       PANEL_ROOM.rowLook({ ground: 0xFFEEEEEE, underKeys: 0xFFEEEEEE, darkButtons: true });
       await later();
+      // the panel's content set anew (Hardware): sent again though the same
+      PANEL_ROOM.forget();
+      PANEL_ROOM.rowLook({ ground: 0xFFEEEEEE, underKeys: 0xFFEEEEEE, darkButtons: true });
+      await later();
       PANEL_ROOM.float(true);
       await later();
+      // a refusal thrown at once goes no further than the row
+      panel.rowThrows = true;
+      PANEL_ROOM.float(false);
+      await later();
       h.close();
-      expect(panel.calls.join()).assertEqual('row #ffffffff #ff112233,row #ff000000 #ffeeeeee,row undefined undefined');
+      expect(panel.calls.join()).assertEqual(
+        'row #ffffffff #ff112233,row #ff000000 #ffeeeeee,row #ff000000 #ffeeeeee,row undefined undefined,row #ff000000 #ffeeeeee');
     }));
     it('theSystemsAnimationsOffPlayNoKeyEffects', 0,
       async () => harnessCase('PanelHarness/theSystemsAnimationsOffPlayNoKeyEffects', () => {

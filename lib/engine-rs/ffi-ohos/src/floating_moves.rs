@@ -12,6 +12,8 @@ use youmo_board::floating_drag::FloatingDrag;
 use youmo_board::floating_drag::GripPress;
 use youmo_scene::engine::window_looks::{Frame, Handle, WindowLooks, dark_buttons_on};
 use youmo_scene::theme::cascade::Cascades;
+use youmo_scene::theme::colors::Argb;
+use youmo_scene::theme::pack_check::over;
 use youmo_scene::theme::selector::Set;
 use youmo_scene::wire::{self, ThemeText};
 
@@ -199,8 +201,9 @@ object! {
 pub fn system_row_look(theme: &ThemeText, scenes: Vec<String>, base: u32) -> Option<SystemRowLook> {
     let looks = WindowLooks::new(Cascades::new(wire::theme_of(theme)?));
     let scenes: Set = scenes.into_iter().collect();
-    let under_keys = looks.under_keys(&scenes, youmo_scene::theme::colors::Argb(base as i32));
-    let ground = looks.navbar(&scenes).unwrap_or(under_keys);
+    let under_keys = looks.under_keys(&scenes, Argb(base as i32));
+    // laid over it: the system takes no colour that is clear through
+    let ground = looks.navbar(&scenes).map_or(under_keys, |c| Argb(over(c.0, under_keys.0)));
     Some(SystemRowLook {
         ground: ground.0 as u32,
         under_keys: under_keys.0 as u32,
@@ -258,6 +261,9 @@ mod tests {
         assert_eq!(row(&fill("#808080")).2, true, "a mid grey's black buttons stand out more");
         let own = format!("{}<style select=\"navbar\" color=\"#112233\"/>", fill("#eeeeee"));
         assert_eq!(row(&own), (0xff11_2233, 0xffee_eeee, false), "the theme's own first, over the row alone");
+        let clear = |c: &str| format!("{}<style select=\"navbar\" color=\"{c}\"/>", fill("#eeeeee"));
+        assert_eq!(row(&clear("#00112233")).0, 0xffee_eeee, "a clear one shows what is under it");
+        assert_eq!(row(&clear("#80000000")).0, 0xff76_7676, "a half clear one over it");
     }
 
     #[test]

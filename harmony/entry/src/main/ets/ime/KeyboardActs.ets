@@ -156,6 +156,8 @@ export class KeyboardActs {
   inkStale: boolean = false;
   // the board and width written on
   private inkOn: string = '';
+  // the 注音 keys the hint was asked for as they came up: 简体 turned on under them asks no more
+  private zhuyinAsked: string = '';
   // Typing.strokeLift as it came down
   strokeLift: string | undefined = undefined;
   // by TouchAct.key, as popups
@@ -560,8 +562,9 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
-    if (this.shownBoard().startsWith('Zhuyin')) {
-      Typing.tellZhuyin();
+    const shown = this.shownBoard();
+    if (shown !== this.zhuyinAsked) {
+      this.zhuyinAsked = shown.startsWith('Zhuyin') && Typing.tellZhuyin() ? shown : '';
     }
     // a release's log does not say which board came up, a password's or a number's
     if (BuildProfile.DEBUG) {
@@ -900,6 +903,7 @@ export class KeyboardActs {
     } else if (name === 'edit_menu') {
       // a key's swipe opens its cells over the key (fingerMenu); what has no key to open them over, the page
       TOOLBAR.more = false;
+      Typing.shown.quickList = false;
       EDITING.show();
     } else if (name === 'chaizi') {
       this.chaizi();
