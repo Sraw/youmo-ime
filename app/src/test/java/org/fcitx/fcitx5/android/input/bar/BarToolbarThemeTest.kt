@@ -30,7 +30,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.CandidateUi
-import org.fcitx.fcitx5.android.input.bar.ui.IdleUi
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
@@ -146,7 +145,7 @@ class BarToolbarThemeTest {
         fun bar(): Bar = KeyboardHarness().use { h ->
             h.start()
             h.after(1000)
-            val idle = KawaiiBarComponent::class.java.getDeclaredMethod("getIdleUi").apply { isAccessible = true }.invoke(h.inputView.kawaiiBar) as IdleUi
+            val idle = h.inputView.kawaiiBar.idleUi
             fun b(x: ToolbarButton) = idle.button(x)
             val all = mapOf("menu" to idle.menuButton, "emoji" to b(ToolbarButton.Emoji), "voice" to b(ToolbarButton.Voice), "undo" to b(ToolbarButton.Undo))
             Bar(all.mapValues { icon(it.value) }, all.values.map { listOf(it.left, it.width, it.height) }, h.inputView.kawaiiBar.view.height)

@@ -1,7 +1,7 @@
 //! Kotlin `Content`, `KeyContent`, `MarkDrawn`, `Looks` and `Measured`: what a key shows, measured and placed.
 use super::drawn::{Drawn, Part, PlacedIcon, PlacedText};
 use super::env::Env;
-use super::expand::ExpandedKey;
+use super::expand::{ExpandedKey, shows_nine_ones_marks};
 use super::faces::FaceGeometry;
 use super::mark_content::MarkContent;
 use super::measure::{IconSizes, TextMeasurer, TextMetrics};
@@ -94,6 +94,8 @@ impl<'a> Looks<'a> {
 
 pub const DEFAULT_TEXT_DP: f64 = 23.0;
 
+// between two marks' inks, of the text's size: `:;~^` in their own boxes run together
+const LEAST_GAP: f64 = 0.3;
 const SIDE_ELLIPSIS: &str = "…";
 
 /// Unicode's Spacing Modifier Letters, the tone marks among them.
@@ -293,6 +295,35 @@ pub fn measure(measurer: &dyn TextMeasurer, text: &str, look: &TextLook<'_>, wei
     )
 }
 
+/// Marks in a row with one gap between their inks, the mean of those they would have as a text: a full-width mark sits
+/// left in its box.
+fn evenly(measurer: &dyn TextMeasurer, marks: &[String], look: &TextLook<'_>, weight: i32, size: f64) -> Measured {
+    let each: Vec<Measured> = marks.iter().map(|m| measure(measurer, m, look, weight, size)).collect();
+    // one the font shows nothing of keeps its box
+    let ink = |x: &Measured| {
+        let i = x.m.ink;
+        if i.right > i.left { i } else { Rect::new(0.0, x.m.top, x.m.advance, x.m.bottom) }
+    };
+    let (first, last) = (each.first().expect("a mark"), each.last().expect("a mark"));
+    let boxes: f64 = each.iter().map(|x| x.m.advance).sum();
+    let inks: f64 = each.iter().map(|x| ink(x).width()).sum();
+    let gaps = boxes - ink(first).left - (last.m.advance - ink(last).right) - inks;
+    let gap = kmax(gaps / kmax(1.0, each.len() as f64 - 1.0), size * LEAST_GAP);
+    let (mut pen, mut runs) = (0.0, Vec::new());
+    let mut whole: Option<Rect> = None;
+    for x in &each {
+        let i = ink(x);
+        let at = pen - i.left;
+        runs.extend(x.runs.iter().map(|r| Run { offset: at + r.offset, ..r.clone() }));
+        whole = Some(whole.map_or(i.moved(at, 0.0), |w| w.union(&i.moved(at, 0.0))));
+        pen += i.width() + gap;
+    }
+    let top = each.iter().map(|x| x.m.top).fold(0.0, kmin);
+    let bottom = each.iter().map(|x| x.m.bottom).fold(0.0, kmax);
+    let m = TextMetrics { advance: pen - gap, ink: whole.expect("a mark"), top, bottom };
+    Measured::new(&marks.concat(), m, size, &look.font(), weight, 1.0, look.letter_spacing(), Some(runs))
+}
+
 struct Shows {
     label: Option<String>,
     icon: Option<String>,
@@ -386,7 +417,12 @@ impl<'a> Content<'a> {
         let measured = shows.label.as_ref().filter(|t| !t.is_empty()).map(|text| {
             let size =
                 shows.text_size.unwrap_or(DEFAULT_TEXT_DP) * d * self.text_scale * compact_scale * label_look.scale();
-            self.measure(text, &label_look, if key.attrs.bold == Some(true) { BOLD } else { label_look.weight() }, size)
+            let weight = if key.attrs.bold == Some(true) { BOLD } else { label_look.weight() };
+            let marks = &self.env.marks.nine_one;
+            if shows_nine_ones_marks(&key.attrs) && *text == marks.concat() {
+                return evenly(self.measurer, marks, &label_look, weight, size);
+            }
+            self.measure(text, &label_look, weight, size)
         });
         let label = measured.clone().filter(|_| !hidden);
         let roots = matches!(&key.attrs.label, Some(Text::Binding { name, .. }) if name == "root");

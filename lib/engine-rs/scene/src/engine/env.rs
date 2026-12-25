@@ -329,6 +329,8 @@ pub struct MarkSettings {
     pub right_at: At,
     pub left_on: bool,
     pub right_on: bool,
+    /// What the nine keys' 1 shows and types beside a column that has ，。？！ (`keys::nine_one`); empty: those.
+    pub nine_one: Vec<String>,
 }
 
 impl Default for MarkSettings {
@@ -347,6 +349,7 @@ impl Default for MarkSettings {
             right_at: At::Right,
             left_on: false,
             right_on: false,
+            nine_one: Vec::new(),
         }
     }
 }

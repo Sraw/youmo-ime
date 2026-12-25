@@ -198,8 +198,8 @@ impl Field {
     }
 
     fn again(&mut self, text: &str, replacing: &str) {
-        let (before, cursor, _) = self.read(Asks { before: true, after: false });
-        let made = self.e.replace(text, replacing, Read { before: before.as_deref(), cursor });
+        let (before, cursor, after) = self.read(self.e.erase_asks(true));
+        let made = self.e.replace(text, replacing, true, Read { before: before.as_deref(), cursor }, after.as_deref());
         self.make(made);
     }
 }
@@ -365,6 +365,31 @@ fn a_run_takes_back_only_its_own_letter() {
         f.type_all("a", 700);
         f.again("b", "a");
         assert_eq!(f.shown(), "x|", "{tells:?}");
+    }
+}
+
+#[test]
+fn a_run_starting_with_a_bracket_takes_its_closer_back_too() {
+    for tells in TELLS {
+        for every in [0, 100, 700] {
+            let mut f = Field::new("x|", Takes::All, tells);
+            f.type_all("(", every);
+            f.again("~", "(");
+            f.wait(700);
+            assert_eq!(f.shown(), "x~|", "{tells:?} {every}");
+            // a pair typed whole
+            let mut f = Field::new("x|", Takes::All, tells);
+            f.text("()");
+            f.wait(every);
+            f.again("~", "()");
+            f.wait(700);
+            assert_eq!(f.shown(), "x~|", "{tells:?} {every}: whole");
+            // a closer of the user's own stays
+            let mut f = Field::new("(|)", Takes::All, tells);
+            f.again("~", "(");
+            f.wait(700);
+            assert_eq!(f.shown(), "~|)", "{tells:?} {every}");
+        }
     }
 }
 

@@ -403,13 +403,13 @@ final class TypingHarnessTests: HarnessCase {
         app.buttons["key-space"].tap()
         XCTAssertEqual(fieldText(), "你好")
         app.buttons["key-1"].tap()
-        XCTAssertEqual(fieldText(), "你好，")
+        XCTAssertEqual(fieldText(), "你好：")
         app.buttons["nine-side-0"].tap()
-        XCTAssertEqual(fieldText(), "你好，，")
+        XCTAssertEqual(fieldText(), "你好：，")
         type("64")
         app.buttons["key-reset"].tap()
         XCTAssertEqual(preedit, "")
-        XCTAssertEqual(fieldText(), "你好，，")
+        XCTAssertEqual(fieldText(), "你好：，")
         // while typing 1 parts syllables, and 0 commits the first before itself
         let xian = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'nine-side-' AND label == 'xian'")).firstMatch
         type("9426")
@@ -418,12 +418,12 @@ final class TypingHarnessTests: HarnessCase {
         type("94126")
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         XCTAssertFalse(xian.exists, "1 did not part 94 from 26")
-        XCTAssertEqual(fieldText(), "你好，，")
+        XCTAssertEqual(fieldText(), "你好：，")
         app.buttons["key-reset"].tap()
         type("64426")
         XCTAssertEqual(first.label, "你好")
         app.buttons["key-0"].tap()
-        XCTAssertEqual(fieldText(), "你好，，你好0")
+        XCTAssertEqual(fieldText(), "你好：，你好0")
     }
 
     /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing after

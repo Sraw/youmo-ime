@@ -94,6 +94,7 @@ fn state(f: &[i32]) -> KeyState {
         side_spots: (At::Left, At::Right),
         minute: f[7].into(),
         command_texts: if f[9] == 1 { Arc::new(texts.map(|(c, t)| (c, t.into())).into()) } else { Arc::default() },
+        beside_one: Default::default(),
     }
 }
 

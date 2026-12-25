@@ -4,9 +4,13 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -33,6 +37,9 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
+import org.fcitx.fcitx5.android.input.keys.UserList
+import org.fcitx.fcitx5.android.input.suggests
+import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -103,16 +110,126 @@ class NineKeysTapUatTest {
         api.calls.clear()
     }
 
-    // what 1 types goes in as typed, a bracket paired; no shipped table puts one on 1. A multi-tap run's later taps
-    // replace what the first typed and are never paired, so a run starting with an opening bracket would leave its
-    // closer behind
+    // what 1 types goes in as typed, a bracket paired; a multi-tap run's later taps replace both and are never paired
     @Test
     fun onesMarkGoesInAsTypedABracketPaired() {
         val h = harness()
-        h.chinesePunctuation(marks = ChinesePunctuation.map + ("," to "「"))
+        h.chinesePunctuation(marks = ChinesePunctuation.map + (":" to "「"))
         h.tap(h.nineKey("1"))
         assertEquals("「」", h.text)
         assertEquals(1, h.field.selectionStart)
+        h.close()
+        prefs.set(AppPrefs.getInstance().keyboard.t9MultiTap, T9MultiTap.Medium)
+        for ((presses, typed) in listOf("11" to "；", "111" to "～")) {
+            val run = harness()
+            run.chinesePunctuation(marks = ChinesePunctuation.map + (":" to "「"))
+            run.presses(presses, QUICK)
+            assertEquals(typed, run.text)
+            run.close()
+        }
+        // a pair typed whole
+        AppPrefs.getInstance().internal.keyLists.setValue("@2\nt9/1\tset\t*\t（）\t~")
+        val run = harness().chinese()
+        run.presses("11", QUICK)
+        assertEquals("～", run.text)
+        run.close()
+    }
+
+    // nothing to go round to: a quick second tap types it again
+    @Test
+    fun aMarkAloneOnOneIsTypedAtEachTap() {
+        prefs.set(AppPrefs.getInstance().keyboard.t9MultiTap, T9MultiTap.Medium)
+        AppPrefs.getInstance().internal.keyLists.setValue("@2\nt9/1\tset\t*\t~")
+        val h = harness().chinese()
+        h.presses("11", QUICK)
+        assertEquals("～～", h.text)
+        h.close()
+    }
+
+    // drawn as 联想 are, with their ×
+    private fun KeyboardHarness.offered(): List<String> {
+        val drop = service.getString(R.string.drop_predictions)
+        if (KeyboardHarness.all(inputView).none { it.contentDescription == drop && it.isShown }) return emptyList()
+        return texts(inputView.findViewById<ViewGroup>(R.id.candidate_view)).filter { it.isNotEmpty() }
+    }
+
+    private fun KeyboardHarness.pick(mark: String) {
+        val bar = inputView.findViewById<ViewGroup>(R.id.candidate_view)
+        tap((0 until bar.childCount).map(bar::getChildAt).first { mark in texts(it) })
+        idle()
+    }
+
+    @Test
+    @Uat("KB-498")
+    fun afterOnesMarkTheBarOffersTheRestAndAPickTakesItsPlace() {
+        val h = harness().chinese()
+        h.presses("1", SLOW)
+        assertEquals(listOf("；", "～", "……"), h.offered().take(3))
+        h.api.calls.clear()
+        h.pick("～")
+        assertEquals("～", h.text)
+        assertEquals("replaced again", listOf("：", "；", "……"), h.offered().take(3))
+        h.pick("；")
+        assertEquals("；", h.text)
+        assertTrue("the engine picks nothing: ${h.api.calls}", h.api.calls.none { it.startsWith("select") })
+        h.presses("1", SLOW)
+        assertEquals("another of its own", "；：", h.text)
+        h.presses("6", SLOW)
+        assertEquals("any other key", emptyList<String>(), h.offered())
+    }
+
+    @Test
+    @Uat("KB-498")
+    fun whatEndsTheMarksOffered() {
+        val ends = listOf<Pair<String, (KeyboardHarness) -> Unit>>(
+            "⌫" to { h -> h.tap(h.keyWithId(R.id.button_backspace)!!) },
+            "the cursor moved" to { h -> h.field.setSelection(0) },
+            "written by something else" to { h -> h.service.commitOverEngine("好") },
+            "×" to { h -> h.tap(h.described(h.service.getString(R.string.drop_predictions))) },
+            "another field, input only restarted" to { h -> h.service.onStartInput(passwordOf(h), true) },
+            "the keyboard gone" to { h -> h.service.onFinishInputView(true) },
+        )
+        assertRows(ends, { it.first }) { (_, act) ->
+            val h = harness().chinese()
+            h.field.setText("ab")
+            h.field.setSelection(2)
+            h.idle()
+            h.presses("1", SLOW)
+            assertTrue(h.offered().isNotEmpty())
+            act(h)
+            h.idle()
+            assertEquals(emptyList<String>(), h.offered())
+            h.close()
+        }
+        val password = harness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        assertEquals("a password", emptyList<String>(), password.apply { service.commitOverEngine("：", marks = emptyMap()); idle() }.offered())
+    }
+
+    private fun passwordOf(h: KeyboardHarness) = EditorInfo().apply {
+        packageName = h.info.packageName
+        fieldId = h.info.fieldId + 1
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+    }
+
+    @Test
+    fun aSumOrWhatWasJustCopiedStaysOnTheBarAfterOne() {
+        AppPrefs.getInstance().internal.keyLists.setValue("@2\nt9/1\tset\t*\t=\t~")
+        val sum = harness().chinese()
+        sum.field.setText("3+3")
+        sum.field.setSelection(3)
+        sum.idle()
+        sum.presses("1", SLOW)
+        assertEquals("3+3=", sum.text)
+        assertEquals(emptyList<String>(), sum.offered())
+        // typed on past, it goes
+        sum.presses("1", SLOW)
+        assertEquals("～", sum.offered().first())
+        sum.close()
+        val copied = harness().chinese()
+        copied.service.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, "贴"))
+        until("the clip on the bar", step = { copied.idle() }) { copied.inputView.kawaiiBar.suggests(0) }
+        copied.presses("1", SLOW)
+        assertEquals(emptyList<String>(), copied.offered())
     }
 
     @Test
@@ -121,7 +238,7 @@ class NineKeysTapUatTest {
         prefs.set(AppPrefs.getInstance().keyboard.t9MultiTap, T9MultiTap.Medium)
         val h = harness().chinese()
         h.presses("11", QUICK)
-        assertEquals("。", h.text)
+        assertEquals("；", h.text)
         h.clear()
         h.presses("44", SLOW)
         assertEquals(nine("44"), h.sentKeys())
@@ -139,8 +256,10 @@ class NineKeysTapUatTest {
     // first committed
     @Test
     @Uat("T9-19b")
-    fun afterADigitWithHalfWidthOnOnesSecondTapReplacesTheCommaTyped() {
+    fun afterADigitWithHalfWidthOnOnesSecondTapReplacesTheMarkTyped() {
         prefs.set(AppPrefs.getInstance().keyboard.t9MultiTap, T9MultiTap.Medium)
+        // only , and . turn half width there: put first in 1's own list
+        prefs.set(AppPrefs.getInstance().internal.keyLists, keyLists(mapOf(KeyId("t9/1") to UserList(false, listOf(",", ".", "1")))).serialize())
         val home = File(appContext.filesDir, "kotlin-host").apply { deleteRecursively() }
         File(home, "config/" + ModuleConfigs.PUNCTUATION).apply { parentFile!!.mkdirs() }.writeText("HalfWidthPuncAfterLetterOrNumber=True\n")
         val fcitx = startedHost(TinyEngine(home))
@@ -185,11 +304,11 @@ class NineKeysTapUatTest {
 
     @Test
     @Uat("T9-24")
-    fun multiTapOffByDefaultOneIsACommaEachPress() {
+    fun multiTapOffByDefaultOneIsItsFirstMarkEachPress() {
         assertEquals(T9MultiTap.Off, AppPrefs.getInstance().keyboard.t9MultiTap.getValue())
         val h = harness().chinese()
         h.presses("11", FAST)
-        assertEquals("，，", h.text)
+        assertEquals("：：", h.text)
         h.clear()
         h.presses("44", FAST)
         assertEquals(nine("44"), h.sentKeys())
@@ -201,7 +320,7 @@ class NineKeysTapUatTest {
         val h = harness()
         h.english()
         h.presses("11", FAST)
-        assertEquals(".", h.text)
+        assertEquals(";", h.text)
         assertTrue(h.sentKeys().toString(), h.sentKeys().isEmpty())
     }
 

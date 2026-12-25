@@ -4,8 +4,6 @@
 //! 连按 on the nine keys (ime-core's `MultiTap`): a key pressed again in time is its next letter, round again (4 4 is
 //! h); the engine takes it as typed, not as keys (a learned 广告 overrode the h).
 
-use youmo_scene::kt::OMap;
-
 #[derive(Default)]
 pub struct MultiTap {
     // ms; 0 is off
@@ -16,8 +14,8 @@ pub struct MultiTap {
     /// Set by whoever commits it: the next press takes back this, not the letter mapped anew (1's marks remap after a
     /// commit).
     pub typed: String,
-    /// The map the run's first press typed with, kept for the run (半角 after a digit would make 1's run , then 。).
-    pub marks: OMap<String, String>,
+    /// 1's marks as the run's first press had them, kept for the run (半角 after a digit would make it , then 。).
+    pub marks: Vec<String>,
 }
 
 impl MultiTap {

@@ -5,6 +5,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::im_keyboards::{self, ImKeyboard, Layout, spells_words};
+use youmo_board::key_resolver::BesideOne;
+use youmo_board::key_slots;
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
 use youmo_board::letter_keys::semicolon_key;
 use youmo_board::scheme_page;
@@ -68,6 +70,8 @@ pub struct BoardNow {
     pub time: i64,
     pub composing: bool,
     pub marks: HashMap<String, String>,
+    /// [nine_one] as the scene was drawn with it.
+    pub nine_one: Vec<String>,
     pub upper: bool,
     pub spells: bool,
 }
@@ -128,8 +132,14 @@ impl LetterKeys {
     /// Nil: not a key of these, the keyboard's own to act on. [x], [y]: where on the key, 0 to 1.
     pub fn press(&self, key: BoardKey, x: f64, y: f64, now: BoardNow) -> Option<BoardSent> {
         let marks: Vec<(String, String)> = now.marks.into_iter().collect();
-        let told =
-            Now { time: now.time, composing: now.composing, marks: &marks, upper: now.upper, spells: now.spells };
+        let told = Now {
+            time: now.time,
+            composing: now.composing,
+            marks: &marks,
+            nine_one: &now.nine_one,
+            upper: now.upper,
+            spells: now.spells,
+        };
         // a user's nine key may be labelled "2 ABC": its letters are what it types
         let letters = if key.letters.is_empty() { &key.label } else { &key.letters };
         let mut sent = self.calm(None, |board| {
@@ -222,6 +232,22 @@ pub fn nine_spells(english_typing: String, suggests: bool, password: bool, addre
     crate::panics::calm(|| false, || spells_words(english_typing != "MultiTap", suggests, password || address))
 }
 
+/// What the nine keys' 1 shows and types with nothing typed, the env's marks' `nineOne`, with the user's `key_lists`
+/// ([lists]) and `scroll_lists` ([scroll]); [field]: `url`, `email` or another. Empty: ，。？！.
+#[uniffi::export]
+pub fn nine_one(
+    punctuation: HashMap<String, String>,
+    lists: String,
+    scroll: String,
+    english: bool,
+    field: String,
+) -> Vec<String> {
+    crate::panics::calm(Vec::new, || {
+        let beside = BesideOne { lists: scroll.into(), english, field: Some(field) };
+        key_slots::nine_one(&lists, punctuation.into_iter().collect(), beside)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,7 +257,7 @@ mod tests {
     }
 
     fn now(time: i64, spells: bool) -> BoardNow {
-        BoardNow { time, composing: false, marks: HashMap::new(), upper: false, spells }
+        BoardNow { time, composing: false, marks: HashMap::new(), nine_one: Vec::new(), upper: false, spells }
     }
 
     // @Uat("T9-99")

@@ -132,6 +132,7 @@ internal object SceneEnvJson {
             bool("leftOn", m.leftOn)
             bool("rightOn", m.rightOn)
         }
+        if (m.nineOne.isNotEmpty()) member("nineOne") { strings(m.nineOne) }
         member("shortcuts") {
             obj {
                 m.shortcuts.forEach { (name, c) ->

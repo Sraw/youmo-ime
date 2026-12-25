@@ -613,7 +613,7 @@ final class FlowsUatHarnessTests: UatHarnessCase {
         wait("don't ")
         h.otherField()
         taps(["1", "1"])
-        wait(".")
+        wait(";")
         /// What ends the word, the candidate it takes and what goes in after it.
         let ends: [(String, Int, String, () -> Void)] = [
             ("Return", 0, "\n", { self.app.buttons["key-enter"].tap() }),
@@ -653,6 +653,7 @@ final class FlowsUatHarnessTests: UatHarnessCase {
         try launch(["-fieldCaps", "never"], nine: true, options: "english_keyboard=NineKeys")
         h.otherField { $0.keyboardType = .URL; $0.autocapitalizationType = .none }
         XCTAssertEqual(Array(column.prefix(4)), ["/", ".", ".com", ":"])
+        XCTAssertTrue(["，。？！", ",.?!"].contains(h.controller.keys.scene?.keys.first { $0.id == "1" }?.label), "the column has none of them")
         XCTAssertTrue(app.buttons["key-lang"].exists && app.buttons["key-space"].exists)
         app.buttons["nine-side-0"].tap()
         app.buttons["nine-side-2"].tap()

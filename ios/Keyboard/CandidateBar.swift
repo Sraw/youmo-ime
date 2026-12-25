@@ -820,8 +820,9 @@ final class CandidateBar: UIView {
         auxChip.textColor = shown.auxCodeOn ? color("accentKeyText") ?? .white : color("altKeyText") ?? .label
         auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
         expandKey.isHidden = shown.candidates.isEmpty
-        // its place kept with one page, so × and it do not move
-        expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded ? 1 : 0
+        // its place kept with one page, so × and it do not move; the marks 1 offers are one page, maybe wider than the bar
+        let marksPast = shown.predicting && !KeyboardViewController.barMarks.words.isEmpty && firstOutOfView < shown.candidates.count
+        expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded || marksPast ? 1 : 0
     }
 
     /// Again as 筛选方式 changes, nothing else on the bar changed.

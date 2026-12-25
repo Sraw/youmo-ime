@@ -65,9 +65,12 @@ sealed class KeyAction {
 
     /**
      * In place of [replacing] if that is what is before the cursor. [punctuation]: held back as the punctuation
-     * keys are while the mapping is not known. [voice]: a talk's text (语音先问再记 follows it).
+     * keys are while the mapping is not known. [voice]: a talk's text (语音先问再记 follows it). [marks]: the nine keys' 1's,
+     * the punctuation the bar offers the rest of its list with (`RustMarkOffers`).
      */
-    data class CommitAction(val text: String, val replacing: String = "", val punctuation: Boolean = false, val voice: Boolean = false) : KeyAction()
+    data class CommitAction(
+        val text: String, val replacing: String = "", val punctuation: Boolean = false, val voice: Boolean = false, val marks: Map<String, String>? = null,
+    ) : KeyAction()
 
     data class CapsAction(val lock: Boolean) : KeyAction()
 

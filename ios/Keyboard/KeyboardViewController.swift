@@ -16,6 +16,7 @@ final class KeyboardViewController: UIInputViewController {
     private(set) lazy var notices = Notices(bar, turn: turn)
     private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
+        mark: { [weak self] i in self?.pickMark(i) == true }, endMarks: { [weak self] in self?.endMarks() == true },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
@@ -33,6 +34,7 @@ final class KeyboardViewController: UIInputViewController {
     private(set) var seenSecret = false
     /// 重复上屏's, one for the controllers the system makes anew from field to field.
     static let lastCommit = LastCommit()
+    static let barMarks = BarMarks()
     /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
     var learning: Bool {
         // each read asks the field five things
@@ -159,6 +161,11 @@ final class KeyboardViewController: UIInputViewController {
         keys.typed = { [weak self] text in
             self?.pet?.key("text:" + text)
             self?.turn.run(.key) { self?.typeLetter(text) }
+        }
+        keys.otherKey = { [weak self] in self?.endMarks() }
+        keys.oneSent = { [weak self] sent in
+            self?.pet?.key("text:")
+            self?.turn.run(.key) { self?.typeOne(sent) }
         }
         keys.boardSent = { [weak self] sent, touch in
             self?.pet?.key("text:" + sent.plain)
@@ -501,6 +508,7 @@ final class KeyboardViewController: UIInputViewController {
     func drop() {
         // a letter keyboard's own write may be judged unseen (the field not showing it yet): its run goes on over it
         if !boardTyping { keys.letterKeys?.reset() }
+        endMarks()
         fieldDrop()
         apply(Typing.shared.moved(), key: nil)
         tell(started: false)
@@ -689,6 +697,7 @@ final class KeyboardViewController: UIInputViewController {
         if !deleting, !edits.isEmpty { clearsEdited() }
         // a run on one nine key goes on only over its own last letter
         if !boardTyping { keys.letterKeys?.reset() }
+        if !edits.isEmpty { endMarks() }
         writing = true
         defer { writing = false }
         for e in edits {
@@ -729,6 +738,7 @@ final class KeyboardViewController: UIInputViewController {
     /// emoji or symbols stay open.
     private func startField(again: Bool = false) {
         fieldLeft = false
+        endMarks()
         if Shared.tellAccess(full: fullAccess) { Typing.shared.accessChanged() }
         // a key held in the last field is not acted on in this one
         keys.letGo()
@@ -946,6 +956,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     func press(_ key: KeyPress, _ touch: KeyTouch? = nil) {
+        endMarks()
         if let text = asIs(key) { return typeText(text) }
         // asked first: with the bar dropped no key would be for it
         let forBar = isForBar(key)
@@ -1010,6 +1021,37 @@ final class KeyboardViewController: UIInputViewController {
         if reground(key: sent.text) == .go, !keys.composing { tell(started: false) }
     }
 
+    /// The nine keys' 1: its mark, the rest of its list then offered.
+    private func typeOne(_ sent: BoardSent) {
+        typeSent(sent, nil)
+        offerMarks(sent.text, punctuation: keys.punctuation)
+    }
+
+    private func offerMarks(_ mark: String, punctuation: [String: String]) {
+        // in a password no bar offers anything; a sum's result stays on it
+        guard !traits.password, !seenSecret, !panels.offersSum else { return }
+        Self.barMarks.typed(mark, lists: keys.touches.settings.keyLists, punctuation: punctuation)
+        bar.show(Self.barMarks.over(Typing.Shown.empty))
+    }
+
+    /// False: none were offered.
+    @discardableResult
+    func endMarks() -> Bool {
+        guard Self.barMarks.end() else { return false }
+        bar.show(Typing.Shown.empty)
+        return true
+    }
+
+    /// One of the bar's marks in the place of the one typed; false where the bar's are the engine's.
+    private func pickMark(_ index: Int) -> Bool {
+        let marks = Self.barMarks
+        guard let picked = marks.pick(index) else { return false }
+        typeSent(BoardSent(key: "", plain: "", text: picked.text, replacing: picked.replacing, started: false), nil)
+        keys.letterKeys?.reset()
+        offerMarks(picked.text, punctuation: marks.punctuation)
+        return true
+    }
+
     /// What is typed goes in before text put in after it (board's `pending_input`): its first candidate, in an address's
     /// field its letters (baidu@, not 百度@); dropped where the cursor left it. English's word is in the field already.
     func commitPending() {
@@ -1050,6 +1092,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func pick(_ index: Int, _ text: String) {
+        if pickMark(index) { return }
         guard reground(key: nil, picked: text, wanted: true) == .go else { return }
         if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }
     }
@@ -1103,7 +1146,7 @@ final class KeyboardViewController: UIInputViewController {
             if key == "enter" { write(fieldEnter(text: "\n", seen: around)) }
         }
         bar.holdsSyllables = keys.rowSyllables
-        bar.show(r)
+        bar.show(Self.barMarks.over(r))
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty

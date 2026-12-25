@@ -616,13 +616,52 @@
   4. 回拼音九键，在 **按键字符和快捷键 → 九键** 页把 1 的符号改成只剩 `.` 和 `@`；切英文九键长按 1。
   5. 连按：把「连按选字母」设为"中"，拼音九键不打字时快速连按 1 五下；关掉中文标点再按五下；切英文九键再按五下。
 - **预期**：
-  1. 弹窗是 `1 …… ： ； ～ 。 - @ 、 “`，上屏 `。`（按中英文标点转换）。
+  1. 弹窗是 `1 ： ； ～ …… 、 “ @ - 。`，上屏 `。`（按中英文标点转换）。
   2. 第 1 个候选上屏，后面跟着 `1`。
-  3. 弹窗是同一组的英文形式 `1 ^ : ; ~ . - @ \ "`，上屏 `.`。
+  3. 弹窗是同一组的英文形式 `1 : ; ~ ^ \ " @ - .`，上屏 `.`。
   4. 英文九键的 1 也只剩 `1 . @`（行里的 `1` 还在）。
-  5. 中文标点下键面 `，。？！`，依次打出 `，` `。` `？` `！` `，`；中文标点关和英文下键面 `,.?!`，依次是 `,` `.` `?` `!` `,`（英文不再有 `'` `-`，它们在长按里）。
+  5. （1 的列表恢复默认后）中文标点下键面 `：；～`，依次打出 `：` `；` `～` `：` `；`；中文标点关和英文下键面 `:;~^`，依次是 `:` `;` `~` `^` `:`（英文不再有 `'` `-`，它们在长按里）。
 - **JVM**：app `KeysEverywhereUatTest.nineKeysOneThroughThePunctuationEverywhereAndSharedOnceEdited`、`.nineKeysOnesTapCyclesThePunctuationAsItMapsInBothLanguages`。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneByTheMarksInBothLanguages`（第 1–3 步的弹窗，上滑的首选和 `1`）。改 1 的符号、连按那两步没有测试，手工看。
+
+### KB-497 [P0] 九键 1 显示并打出自己长按列表的前几个；没有标点列的地方还是 ，。？！
+- **前提**：B0，拼音和英文的键盘都选九键；九键 1 的长按没改过；中文标点开。
+- **操作**：
+  1. 拼音九键不打字，看 1 键，点一下；点 6，看 1 键；切到英文九键看 1 键。
+  2. 在 **按键 → 按键字符和快捷键 → 九键** 里点 1，把列表改成 `~ @ \ 1`，回测试页看 1 键（键角有上滑、左右滑的图标时也看得清），点一下；切英文九键再看、再点。
+  3. 把列表改成 `, . ? ! 1`，看 1 键，点一下。
+  4. 恢复此键默认；点网址框，用英文九键看 1 键；回普通框。
+  5. 在 **滑动列** 的「九键」里删掉 `?`，看 1 键；恢复默认再看。
+- **预期**：
+  1. 键上是 `：；～`，点出 `：`；打字时是 `分词`；英文是 `:;~^`。读屏念的是键上的字。
+  2. 键上是 `～@、`，点出 `～`；英文是 `~@\`，点出 `~`。
+  3. 键上是 `，。？！`，点出 `，`。
+  4. 网址框里是 `,.?!`（左列是 `/ . .com :`），点出 `,`；回普通框是 `：；～`。
+  5. 删掉后键上立刻是 `，。？！`，恢复后立刻回到 `：；～`。
+- **JVM**：app `KeysEverywhereUatTest.nineKeysOneShowsAndTypesTheFirstOfTheUsersListAndTheOldFourWithNoColumnOfThem`；规则本身在 board `keys_everywhere.rs`、scene `nine_one.rs`（装不下、命令、长文字、主题藏字、布局没有标点列）。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneShowsAndTypesTheFirstOfItsLongPress`、`.theNinesOneKeepsTheFourInAnAddress`。
+- **iOS**：KeysUatHarnessTests.testTheNineKeysOneShowsTheUsersList。
+
+### KB-498 [P0] 九键 1 打出标点后，其余的在候选栏里换
+- **前提**：B0，拼音键盘选九键；九键 1 的长按没改过；中文标点开。
+- **操作**：
+  1. 点 1，看候选栏；点 `～`；再点 `；`。
+  2. 再点 1，点 6。
+  3. 分别在点 1 之后：退格；点一下前面的字移开光标；点 **×**；从剪贴板贴一条。
+  4. 点 1，按空格。
+  5. 把 1 的长按改成 `（） ~`，点 1，在候选栏点 `～`；打开 **连按选字母**，快速点 1 两下。
+  6. 把 1 的长按只留 `~`，连按选字母开着，快速点 1 三下。
+  7. 密码框里点 1（九键英文）。
+- **预期**：
+  1. 打出 `：`，候选栏是 `； ～ …… 、 “ @ - 。 ， ？ ！`；点了变成 `～`，再变成 `；`，框里一直只有一个标点，候选栏里是另外那些。
+  2. 又打出一个 `：`，不换掉前面的；点 6 后栏上是拼音的候选。
+  3. 每次候选栏都收起来，回到工具栏。
+  4. 打出空格，不选栏上的标点。
+  5. 两次都只剩 `～`，没有剩下的括号。
+  6. 打出三个 `～`。
+  7. 候选栏里没有标点。
+- **JVM**：app `NineKeysTapUatTest.afterOnesMarkTheBarOffersTheRestAndAPickTakesItsPlace`、`whatEndsTheMarksOffered`、`onesMarkGoesInAsTypedABracketPaired`；规则在 board `mark_offers.rs`、`letter_board.rs`。
+- **鸿蒙**：`KeysHarness/theNinesOneOffersTheRestOfItsList`、`KeysHarness/aPairOnOneIsReplacedWhole`。**iOS**：`KeysUatHarnessTests.testTheNineKeysOneOffersTheRestOfItsList`。
 
 ### KB-77 [P1] 九键 5：符号共享，英文与拼音的长按相同
 - **前提**：拼音、英文、双拼（小鹤）的键盘都选九键。
@@ -672,7 +711,7 @@
   3. 英文下全是半角，和打出的一致。
   - 例外：符号面板格子自己的长按（如 `$` 的 `¥ € £`）原样显示、原样上屏，不随标点变。设置里的编辑器显示存的形式（`.`），不按当前标点转换。
     `"` 显示 “，打出由引擎交替 “/”，第二次可能是 ”：允许的例外（KB-81）。
-  - 另外：九键 1 键面中文标点时 `，。？！`，切到英文标点后立刻变成 `,.?!`；点按打出的和键面一致（KB-76）。九键左列切英文标点时不用收键盘，立刻从 `，。？！…、：～@` 变成 `, . ? ! … 、 : ~ @`，点 ？ 打出 `?`；切回中文标点又变回全角。
+  - 另外：九键 1 键面中文标点时 `：；～`，切到英文标点后立刻变成 `:;~^`；点按打出的和键面一致（KB-76）。九键左列切英文标点时不用收键盘，立刻从 `，。？！…、：～@` 变成 `, . ? ! … 、 : ~ @`，点 ？ 打出 `?`；切回中文标点又变回全角。
 - **JVM**：app `DisplayIsTypedUatTest.everyKeyShowsWhatItTypes`、`.toggledWithTheKeyboardUp`；九键左列 `NineSceneGesturesTest.pinyinsOneAndColumnTypeAsThePunctuationMapsThem`。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.whatAHeldOrSwipedMarkShowsIsWhatItTypes`（全键盘、九键 1、注音九键：不收键盘切标点，焦点项、键角和打出的字一致）。14、18 键、注音全键盘、颜文字、表情、九键左列和英文下没有测试，手工看。
 

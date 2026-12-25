@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.InputMethodEntry
@@ -54,12 +55,12 @@ class KeysEverywhereUatTest {
 
     private val internal get() = AppPrefs.getInstance().internal
 
-    private fun harness(im: InputMethodEntry, chosen: ImKeyboards.Chosen? = null, punctuation: Map<String, String>? = null): KeyboardHarness {
+    private fun harness(im: InputMethodEntry, chosen: ImKeyboards.Chosen? = null, punctuation: Map<String, String>? = null, inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardHarness {
         made?.close()
         return KeyboardHarness(TestThemes.PixelLight, im, keyboards = chosen).apply {
             api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
             api.enabledIme = api.availableIme
-        }.start().also { h ->
+        }.start(inputType).also { h ->
             made = h
             // cached too: an input view made anew replays it
             if (punctuation != null) h.chinesePunctuation(im, punctuation)
@@ -238,14 +239,44 @@ class KeysEverywhereUatTest {
             field.text.toString()
         }
         var h = harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh)
-        assertEquals("，。？！", h.nineKey("1").label)
-        assertEquals(listOf("，", "。", "？", "！", "，"), h.cycle())
+        assertEquals("：；～", h.nineKey("1").label)
+        assertEquals(listOf("：", "；", "～", "：", "；"), h.cycle())
         h = harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = emptyMap())
-        assertEquals(",.?!", h.nineKey("1").label)
-        assertEquals(listOf(",", ".", "?", "!", ","), h.cycle())
+        assertEquals(":;~^", h.nineKey("1").label)
+        assertEquals(listOf(":", ";", "~", "^", ":"), h.cycle())
         h = harness(KeyboardHarness.ENGLISH, ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS))
-        assertEquals(",.?!", h.nineKey("1").label)
-        assertEquals(listOf(",", ".", "?", "!", ","), h.cycle())
+        assertEquals(":;~^", h.nineKey("1").label)
+        assertEquals(listOf(":", ";", "~", "^", ":"), h.cycle())
+    }
+
+    @Test
+    @Uat("KB-497")
+    fun nineKeysOneShowsAndTypesTheFirstOfTheUsersListAndTheOldFourWithNoColumnOfThem() {
+        fun list(vararg items: String) = prefs.set(internal.keyLists, keyLists(mapOf(KeyId("t9/1") to UserList(false, items.toList()))).serialize())
+        list("~", "@", "\\", "1")
+        val english = ImKeyboards.Chosen(english = ImKeyboard.NINE_KEYS)
+        fun shownAndTyped(h: KeyboardHarness, face: String) {
+            assertEquals(face, h.nineKey("1").label)
+            assertTrue(h.nineKey("1").description.toString(), face in h.nineKey("1").description.toString())
+            h.tap(h.nineKey("1"))
+            assertEquals(face.take(1), h.field.text.toString())
+        }
+        shownAndTyped(harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh), "～@、")
+        shownAndTyped(harness(KeyboardHarness.ENGLISH, english), "~@\\")
+        // an address's column is its own endings
+        shownAndTyped(harness(KeyboardHarness.ENGLISH, english, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI), ",.?!")
+        list(",", ".", "?", "!", "1")
+        shownAndTyped(harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh), "，。？！")
+        list("~", "1")
+        // edited with the keyboard up: one of the four gone from the column leaves them to the key, and back
+        val h = harness(KeyboardHarness.PINYIN, KeyboardHarness.NINE_KEYS, punctuation = zh)
+        assertEquals("～", h.nineKey("1").label)
+        prefs.set(internal.scrollLists, "@1\nnine\tt|,\tt|.")
+        h.idle()
+        assertEquals("，。？！", h.nineKey("1").label)
+        prefs.set(internal.scrollLists, "@1")
+        h.idle()
+        assertEquals("～", h.nineKey("1").label)
     }
 
     @Test

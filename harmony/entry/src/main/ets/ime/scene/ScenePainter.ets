@@ -63,7 +63,8 @@ function together(c: CanvasRenderer, text: string, size: number): number[] | und
   });
 }
 
-// an opening bracket's ink is measured as if closed up to the line's start, and drawn where it is: its closing one's, mirrored
+// the ink of a text an opening bracket starts is measured as if closed up to the line's start, and drawn where it is:
+// the bracket's, its closing one's mirrored
 const OPENING = '（〔［｛《〈「『【';
 const CLOSING = '）〕］｝》〉」』】';
 
@@ -75,8 +76,11 @@ export function measured(c: CanvasRenderer, t: Lacking, family: string): SceneSi
   const marks = together(c, t.text, t.size);
   const n = marks === undefined ? 0 : marks.length;
   const last = n === 0 ? undefined : c.measureText(t.text.substring(n - 1));
-  const closing = t.text.length === 1 ? CLOSING.charAt(OPENING.indexOf(t.text)) : '';
-  const shift = closing.length === 0 ? 0 : m.width + c.measureText(closing).actualBoundingBoxLeft - m.actualBoundingBoxRight;
+  const first = t.text.charAt(0);
+  const opens = OPENING.indexOf(first);
+  const own = opens < 0 ? undefined : c.measureText(first);
+  const shift = own === undefined ? 0 :
+    own.width + c.measureText(CLOSING.charAt(opens)).actualBoundingBoxLeft - own.actualBoundingBoxRight;
   const size: SceneSize = {
     text: t.text,
     font: t.font,

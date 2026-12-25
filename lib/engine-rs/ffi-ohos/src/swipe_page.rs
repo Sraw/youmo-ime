@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::{self, ItemMark};
-use youmo_board::key_resolver::{KeyEdit, KeyResolver, KeyState};
+use youmo_board::key_resolver::{BesideOne, KeyEdit, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, now_of};
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::popup_editor::{self, PopupEditor};
@@ -451,14 +451,15 @@ impl SwipeDoor {
                 at_of(sides.right_at.as_deref().unwrap_or_default(), At::Right),
             ),
             command_texts: std::sync::Arc::new(key_slots::NAMES.map(|(c, name)| (c, name.into())).into()),
+            beside_one: BesideOne { lists: s.scroll.as_str().into(), ..BesideOne::default() },
             ..KeyState::default()
         };
         let m = r.marks(&state);
         let at = |a: At| AT.iter().find(|p| p.1 == a).map_or("none", |p| p.0);
         let shortcuts = default_marks::json(&m.shortcuts);
-        let user: Vec<String> = m.user.iter().map(|n| default_marks::quote(n)).collect();
+        let quoted = |t: &[String]| t.iter().map(|n| default_marks::quote(n)).collect::<Vec<_>>().join(", ");
         Some(format!(
-            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}]}}",
+            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}], \"nineOne\": [{}]}}",
             shortcuts.trim_end().strip_suffix('}')?,
             at(m.up_at),
             at(m.down_at),
@@ -470,7 +471,8 @@ impl SwipeDoor {
             m.right_on,
             m.first_up,
             m.char_shortcuts,
-            user.join(", ")
+            quoted(&m.user),
+            quoted(&m.nine_one)
         ))
     }
 

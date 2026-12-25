@@ -1130,10 +1130,14 @@ impl Editing {
         &mut self,
         text: String,
         replacing: String,
+        pairing: bool,
         before: Option<Utf16String>,
         cursor: Option<i32>,
+        after: Option<Utf16String>,
     ) -> Vec<FieldEdit> {
-        self.inner.replace(&text, &replacing, editing::Read { before: lossy(before).as_deref(), cursor })
+        let (before, after) = (lossy(before), lossy(after));
+        let read = editing::Read { before: before.as_deref(), cursor };
+        self.inner.replace(&text, &replacing, pairing, read, after.as_deref())
     }
 
     #[napi(catch_unwind)]
@@ -2496,14 +2500,16 @@ impl SceneLayout {
         down: Option<bool>,
     ) -> Option<String> {
         let swipes = swipes.unwrap_or_default();
-        youmo_board::key_slots::marks(
+        let map = punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        let marks = youmo_board::key_slots::marks(
             &self.0,
             punctuation,
             &swipes,
             clock.unwrap_or_default() as i64,
             (up.unwrap_or(true), down.unwrap_or(true)),
             &crate::scene::DONE,
-        )
+        )?;
+        Some(youmo_scene::keys::nine_one::in_preview(marks, &map))
     }
 
     /// What its keys are read with, as the env's `alts` (`speech::readings`).

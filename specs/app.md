@@ -1562,7 +1562,18 @@ letters, 1's the rest of 搜狗's column. `KeyDef.Popup.Keyboard.Explicit.symbol
 as Chinese punctuation maps them and typed as keys to the engine (`Commit.AsKey`), as the full keyboard's long
 press is (the first candidate, then the mark: quotes in turn, brackets paired; `'` while typing is the syllable
 separator, as there); 1's too (owner decision: the nine keys' 1 and left column follow the punctuation mode, what
-shows is what is typed). A digit or a lone letter is never a symbol: the
+shows is what is typed). With nothing typed 1 shows and types the first of that list (`MarkSettings.nineOne`, `keys/nine_one.rs`'
+`face`: at most four marks in four full-width marks' room, `……` two, no `1`, command, variable or text over two characters; of the
+defaults not `.`), its `KeyResolver` leaving it empty where the column's list (`BesideOne`) lacks any of ，。？！ (an address's, the
+user's own), and the scene drawing it only over `{punct:,.?!}` on a `t9/1` beside a nine keys' column whose label no theme
+hides; else ，。？！. What the key is drawn with is what it types: `T9Keyboard.ones` and `letter_board.rs` `ones_marks` go by the drawn
+label. After such a tap the candidate bar offers the rest of the long press, ，。？！ after it (`board/mark_offers.rs`; the glues
+`MarkOffers.kt`, `Typing.offerMarks` in HarmonyOS's `Typing.ets`, `BarMarks.swift`), drawn as 联想 are with their ×: one picked
+goes in place of the mark just typed, through 连按's `replacing`, and may be replaced in its turn; where that is no longer
+before the cursor it is only typed. A replaced opener, or a pair typed whole and still empty (`EditingSession::before_cursor`),
+takes its closer. Any other key, a write, a cursor moved by the user, ×, another field and the keyboard going end them; a
+notice does not. None in a password, nor over a sum's result or what was just copied. The engine is not told, so space and
+hardware digits pick none, nothing is learned, and its own candidates end them. A digit or a lone letter is never a symbol: the
 long press has those already. In an address field the column offers what addresses are made of
 (the `url` or `email` scroll list: `/` or `@`, `.`, `.com` …) in place of punctuation, pinyin's syllables still
 while typing, from the same `address` both boards take from `KeyboardWindow`; the bottom row is as

@@ -177,10 +177,10 @@ class ShuangpinKeysUatTest {
     fun theNineKeysOneIsPunctuationWithNothingTypedTheSeparatorWhileTyping() {
         val h = harness(ShuangpinKeyboard.NineKeys)
         h.tap(h.nineKey("1"))
-        assertEquals(",", h.field.text.toString())
+        assertEquals(":", h.field.text.toString())
         h.typedWo()
         h.tap(h.nineKey("1"))
-        assertEquals(",", h.field.text.toString())
+        assertEquals(":", h.field.text.toString())
         assertTrue(h.api.calls.toString(), h.api.calls.last().startsWith("sendKey(key=', "))
     }
 }

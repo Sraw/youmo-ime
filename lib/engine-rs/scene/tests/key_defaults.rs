@@ -57,7 +57,7 @@ fn nine_ones_marks_go_through_the_punctuation() {
     assert_eq!(Some(item("1", Commit::Keypad('1'))), one.first);
     // as the punctuation maps them from (… 、 “ as Chinese punctuation has them), typed as keys, as ，'s are
     assert_eq!(
-        vec!["^", ":", ";", "~", ".", "-", "@", "\\", "\""],
+        vec![":", ";", "~", "^", "\\", "\"", "@", "-", "."],
         one.symbols.iter().map(|i| i.text.as_str()).collect::<Vec<_>>()
     );
     assert!(one.symbols.iter().all(|i| i.commit == Commit::AsKey));
