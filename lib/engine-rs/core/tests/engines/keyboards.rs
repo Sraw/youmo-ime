@@ -278,15 +278,18 @@ fn where_a_shuangpin_tap_fell_on_a_layouts_own_key_picks_the_letter() {
 // @Uat("SP-126")
 #[test]
 fn where_a_shuangpin_tap_fell_on_the_apps_grouped_keys_picks_the_letter() {
-    let words = Files::with_words(&[("你", -2.0, "ni"), ("比", -2.0, "bi"), ("屋", -2.0, "wu"), ("租", -2.0, "zu")]);
+    let words = [("你", "ni"), ("比", "bi"), ("不", "bu"), ("诺", "nuo"), ("屋", "wu"), ("租", "zu")];
+    let words = Files::with_words(&words.map(|(word, syllable)| (word, -2.0, syllable)));
     let (left, middle, right) = (0, TAP_STEPS / 2, TAP_STEPS - 1);
-    let ni = (['n', 'i'], [([left, left], "比"), ([right, right], "你")]);
+    // UI's left is u, IO's is i
+    let ni14 = (['n', 'i'], [([left, left], "不"), ([right, right], "你")]);
+    let ni18 = (['n', 'i'], [([left, left], "比"), ([right, right], "诺")]);
     // WXYZ, TUV
     let wu = (['w', 'u'], [([left, middle], "屋"), ([right, middle], "租")]);
     run(&words, With::default(), |w| {
         for (keys, taps, alone, first, (typed, sides)) in [
-            (NineKeyLetters::g14(), SHUANGPIN_TAPS, SHUANGPIN_14.0, G14_FIRST, ni),
-            (NineKeyLetters::g18(), SHUANGPIN_TAPS_18, G18_FIRST, G18_FIRST, ni),
+            (NineKeyLetters::g14(), SHUANGPIN_TAPS, SHUANGPIN_14.0, G14_FIRST, ni14),
+            (NineKeyLetters::g18(), SHUANGPIN_TAPS_18, G18_FIRST, G18_FIRST, ni18),
             (NineKeyLetters::nine_sp(), SHUANGPIN_TAPS_NINE, NINE_SP_FIRST, NINE_SP_FIRST, wu),
         ] {
             let key = typed.map(|c| i32::from(keys.key(c as u16)) - first);

@@ -71,6 +71,18 @@ impl RsSettingsSearch {
     }
 }
 
+/// [youmo_settings::data_age::stale].
+#[uniffi::export]
+pub fn data_stale(releases: Vec<String>, built_at: i64, now: i64) -> bool {
+    youmo_settings::data_age::stale(releases.iter().map(String::as_str), built_at, now)
+}
+
+/// [youmo_settings::data_age::made_at].
+#[uniffi::export]
+pub fn data_made_at(releases: Vec<String>) -> Option<i64> {
+    youmo_settings::data_age::made_at(releases.iter().map(String::as_str))
+}
+
 #[uniffi::export]
 pub fn settings_worth_a_value(label: String) -> bool {
     search::is_worth_a_value(&label)

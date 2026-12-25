@@ -545,6 +545,12 @@ pub const ROWS: &[Row] = &[
     row("source_code", "source_code", "", &[]),
     row("own_feedback", "own_feedback", "", &[]),
     row("own_diagnostics", "own_diagnostics", "", &[]),
+    row("engine_data", "engine_data", "", &[]),
+    row("device_processor", "device_processor", "", &[]),
+    row("developer", "developer", "", &[]),
+    row("real_time_logs", "real_time_logs", "", &[]),
+    row("verbose_log", "verbose_log", "", &[]),
+    row("editor_info_inspector", "editor_info_inspector", "", &[]),
 ];
 
 /// The commands a key's swipe can run (board's `KeyCommand`, by key) but the strokes, which are one result ([STROKES]).

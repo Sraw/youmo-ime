@@ -47,11 +47,13 @@ import voiceTest from './Voice.test';
 import readingLineTest from './ReadingLine.test';
 import privacyLinkTest from './PrivacyLink.test';
 import askedPageTest from './AskedPage.test';
+import fieldInfoTest from './FieldInfo.test';
 import openedFilesTest from './OpenedFiles.test';
 
 export default function testsuite() {
   settingsTest();
   askedPageTest();
+  fieldInfoTest();
   openedFilesTest();
   voiceTest();
   settleTest();

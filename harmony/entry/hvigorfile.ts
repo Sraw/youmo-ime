@@ -2,9 +2,29 @@ import { hapTasks, OhosHapContext, OhosPluginId } from '@ohos/hvigor-ohos-plugin
 import { getNode, HvigorNode } from '@ohos/hvigor';
 import * as fs from 'fs';
 import * as path from 'path';
+import { execFileSync } from 'child_process';
 
 // YOUMO_OHOS_UAT=1 (build-hap.sh's UAT=1): uat.py's build, whose data a command from outside clears; never a release
 const uat = process.env.YOUMO_OHOS_UAT === '1';
+
+// 关于's: the commit, not the clock, as Android's BuildConfig, so an unchanged tree builds the same; and the data releases
+// the Android build pins (EngineDataPlugin), the ones the text pack is made of
+const repo = path.join(__dirname, '..', '..');
+function git(...args: string[]): string {
+  try {
+    return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch (e) {
+    return '';
+  }
+}
+const pins = fs.readFileSync(path.join(repo, 'build-logic', 'convention', 'src', 'main', 'kotlin', 'EngineDataPlugin.kt'), 'utf8');
+const releases = ['LM_RELEASE', 'WORDS_RELEASE', 'MODELS_RELEASE', 'ENGLISH_RELEASE'].map((name) => {
+  const tag = pins.match(new RegExp(`const val ${name} = "([^"]+)"`))?.[1];
+  if (!tag) {
+    throw new Error(`EngineDataPlugin.kt has no ${name}`);
+  }
+  return tag;
+});
 
 const node: HvigorNode = getNode(__filename);
 node.afterNodeEvaluate((n: HvigorNode) => {
@@ -24,6 +44,11 @@ node.afterNodeEvaluate((n: HvigorNode) => {
   }
   const profile = hap.getBuildProfileOpt();
   profile.buildOption.arkOptions.buildProfileFields.UAT = uat;
+  profile.buildOption.arkOptions.buildProfileFields.GIT_HASH = git('rev-parse', 'HEAD') || 'N/A';
+  profile.buildOption.arkOptions.buildProfileFields.COMMIT_TIME = (Number(git('log', '-1', '--format=%ct')) || Math.floor(Date.now() / 1000)) * 1000;
+  profile.buildOption.arkOptions.buildProfileFields.DATA_RELEASES = releases.join(', ');
+  // whose age the home page goes by, as Android's: the models and the English list are not made anew each month
+  profile.buildOption.arkOptions.buildProfileFields.WORDS_RELEASES = releases.slice(0, 2).join(', ');
   if (!pasteboard) {
     const module = hap.getModuleJsonOpt();
     module.module.requestPermissions = (module.module.requestPermissions ?? [])

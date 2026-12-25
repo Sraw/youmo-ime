@@ -61,6 +61,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **键上能写双拼的声母和韵母**：导入的布局可以在键的字母下面显示现在的双拼方案在这个键上的声母、韵母，换了方案跟着换。网页的布局编辑器里在「显示的字」选它，示例里多了一块 **小鹤 17 键**。
 - **模糊音能和精确的一起排**：**通用输入 → 模糊音** 勾了音以后，下面多一个开关 **模糊音和精确的一起排**，默认关。打开后按另一个音读出的字词不再排在后面：开着 in ↔ ing 打 `jing`，「金」从第 15 个左右到第 4 个。代价是音打得准时首选错得多一些（[数字](docs/pinyin.md#模糊音)）。安卓、鸿蒙、iPhone 都有。
+- **鸿蒙：导入资源包更省心**：文字包和语音包能一次选两个；比手机上旧的文字包先问要不要换，不再直接拒收；空间不够时说要多少；导入后在后台核对，之后打开 App 时满了 30 天、又在充电就再核对，坏了首页会说。手机跑不动增强语音包时，导入前就说为什么，不用等 588 MB 导完。
+- **鸿蒙：输入法列表能拖动排序，删了能撤销**。
+- **鸿蒙：语音包一行写着这台手机是边说边出字，还是说完一段才出**（增强包，说过几次话以后）。
+- **鸿蒙：「关于」多了内置数据的版本、本机处理器、提交时间和开发者页**：开发者页里有能导出的日志（没有你打的字、词和剪贴板内容）、编辑器信息检查器、引擎出错次数。内置数据超过半年时首页提醒更新。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
 
 ### 修复
@@ -138,6 +142,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **z, c and s taken off the left column stand for zh, ch and sh too**: on nine keys 9, `z`, then 4 gives 中国, as `zg` does on the full keyboard; so on the syllable bar of full pinyin on 14 and 18 keys and of 乱序17. In other 双拼 schemes z and zh are keys of their own, and nothing changes. The code line still shows the letter you took.
 - **Voice no longer writes 「一会儿见」 as 「1会儿见」, and 十点半, 十分钟 and 三四公里 stay in Chinese**: a 一 before its counter (一会儿, 一点都不好, 一栋房子), an approximate number (三四公里, 七八个人, 两三百块; 「34公里」 before), first to tenth, an hour without minutes (十点半, 七点整), a length of ten or less (十分钟, 两天, 三个小时), 三成, 三分之一, 一季度, 三室两厅, and nearly a thousand fixed phrases (二手, 两边, 三国, 朝九晚五). 10:25 and 15分钟 stay in digits, and dates, money, percentages and phone numbers are as before. Digits the recognizer writes itself (10点半, 1会儿) are put in Chinese the same way, with either voice pack; no new pack needed. To have one written otherwise, add it under **语音写法**. On Android and HarmonyOS ([help](docs/other-input-methods.md)).
 - **Fuzzy readings can rank with the exact ones**: with a pair ticked in **Shared input → 模糊音**, a switch below it, **模糊音和精确的一起排** (off), stops putting the words read the other way last: with in ↔ ing, `jing` has 金 4th rather than about 15th. Typed exactly, the first candidate is then wrong more often ([numbers](docs/pinyin.md#模糊音), in Chinese). On Android, HarmonyOS and iPhone.
+
+- **HarmonyOS: importing packs is easier**: the text pack and the voice pack can be picked together; a text pack older than the one on the phone is asked about instead of refused; too little room says how much is needed; a pack is checked in the background after its import, then again when the app is opened while charging and 30 days have passed, and the home page says if it is damaged. A phone that cannot run the enhanced voice pack is told why before the 588 MB are copied.
+- **HarmonyOS: the input methods can be dragged into order, and one removed can be put back**.
+- **HarmonyOS: the voice pack's line says whether this phone writes while you speak or a part at a time** (the enhanced pack, once you have spoken a few times).
+- **HarmonyOS: 关于 has the version of the built-in data, this phone's processor, the commit's time and a 开发者 page**, with a log that can be exported (nothing you typed, no words, no clipboard), an inspector of what a field says it is, and the count of engine errors. The home page says so when the built-in data is over half a year old.
 
 ### Fixes
 

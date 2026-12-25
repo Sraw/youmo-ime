@@ -65,6 +65,17 @@ impl Status {
     }
 }
 
+/// When a pack last read through whole at [verified_at], none for never, is to be read through again.
+pub fn verify_due(verified_at: Option<i64>, now: i64) -> VerifyDue {
+    let Some(at) = verified_at else { return VerifyDue::Unverified };
+    // a time the clock has not reached: the clock was set back; saturating, [at] a file's and maybe any value
+    if now.saturating_sub(at) > VERIFY_EVERY_MS || at > now.saturating_add(CLOCK_SLACK_MS) {
+        VerifyDue::Stale
+    } else {
+        VerifyDue::None
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VerifyDue {
     None,
@@ -227,8 +238,7 @@ impl Checker {
     }
 
     /// A pack file read through as an import reads it, nothing written.
-    #[cfg(test)]
-    pub(crate) fn check_file(&self, path: &Path) -> Result<Manifest, Refusal> {
+    pub fn check_file(&self, path: &Path) -> Result<Manifest, Refusal> {
         let mut c = self.begin(path)?;
         copy_files(&mut c.zip, &c.m, Out::None, &mut |_, _| true)?;
         Ok(c.m)
@@ -291,7 +301,6 @@ pub fn shown(s: &str) -> String {
 
 // where an import's files go: nowhere (a check), a staging directory, or a pack rewritten STORED
 enum Out<'a> {
-    #[cfg(test)]
     None,
     Dir(&'a Path),
     Zip(&'a mut StoredWriter),
@@ -459,7 +468,6 @@ fn copy_files<R: Read>(
                 w.begin(&file.path, file.size).map_err(io)?;
                 None
             }
-            #[cfg(test)]
             Out::None => None,
         };
         let mut digest = Sha256::new();
@@ -594,14 +602,7 @@ impl Shelf {
         if !matches!(held.status, Status::Ready(_)) {
             return VerifyDue::None;
         }
-        let Some(at) = held.verified_at else { return VerifyDue::Unverified };
-        let now = self.ports.now_ms();
-        // a time the clock has not reached: the clock was set back; saturating, [at] a file's and maybe any value
-        if now.saturating_sub(at) > VERIFY_EVERY_MS || at > now.saturating_add(CLOCK_SLACK_MS) {
-            VerifyDue::Stale
-        } else {
-            VerifyDue::None
-        }
+        verify_due(held.verified_at, self.ports.now_ms())
     }
 
     /// Reads which packs are there; manifests checked against the keys, files by size only ([Shelf::verify] reads

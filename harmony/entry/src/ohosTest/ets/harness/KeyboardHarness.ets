@@ -165,9 +165,14 @@ function ownPack(context: common.Context): boolean {
 }
 
 // the case's directory for the data group's, which the test process has none of
+const LATE_MS = 50;
+
 class CaseData extends SystemData {
+  // found a moment after it is asked for, as the system answers of a data group
+  late: boolean = false;
+
   find(_grouped: boolean | undefined): Promise<void> {
-    return super.find(false);
+    return this.late ? realWait(LATE_MS).then(() => super.find(false)) : super.find(false);
   }
 }
 
@@ -240,9 +245,9 @@ export class KeyboardHarness {
   }
 
   /** The keyboard with the real engine and the app's own text pack, typing into [field] once the engine is open; with
-   *  [files], by name, in a data group's directory. */
+   *  [files], by name, in a data group's directory; [late], [field] starts before that directory is found. */
   static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map(),
-    files?: Map<string, string>): Promise<KeyboardHarness> {
+    files?: Map<string, string>, late: boolean = false): Promise<KeyboardHarness> {
     const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
     need(ownPack(context), 'the text pack (build-hap.sh TEXT_PACK, its HSP installed)');
     // the event loop turns between cases: run on in one task, they are a main thread stuck, which the system kills
@@ -273,7 +278,9 @@ export class KeyboardHarness {
     for (const e of settings.entries()) {
       await app.put(e[0], e[1]);
     }
-    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new CaseData(context, dir), new SeenFiles(own)));
+    const keyboards = new CaseData(context, dir);
+    keyboards.late = late;
+    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, keyboards, new SeenFiles(own)));
     h.app = app;
     h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
@@ -285,6 +292,11 @@ export class KeyboardHarness {
 
   field: FakeField | undefined = undefined;
   private app: SettingsStore | undefined = undefined;
+
+  /** The app's own, as its pages hold it. */
+  store(): SettingsStore {
+    return present(this.app, 'the app');
+  }
 
   /** A setting changed on the app's pages, which the keyboard reads at its next field. */
   put(key: string, value: preferences.ValueType): Promise<void> {

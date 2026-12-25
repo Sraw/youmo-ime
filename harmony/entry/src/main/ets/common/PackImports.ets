@@ -56,8 +56,8 @@ export class PackImports {
       if (made.outcome === 'imported') {
         this.packs++;
       }
-      this.said = made.outcome === 'imported' ? `已导入文字包 v${made.version}` :
-        made.outcome === 'cancelled' ? '已取消，原来的文字包没动' : `导入失败：${made.said}`;
+      this.said = made.outcome === 'imported' ? (made.newer > 0 ? `文字包：已用 v${made.version} 替换了更新的 v${made.newer}` :
+        `已导入文字包 v${made.version}`) : made.outcome === 'cancelled' ? '已取消，原来的文字包没动' : `导入失败：${made.said}`;
     } catch (e) {
       this.said = `导入失败：${(e as Error).message}`;
     } finally {
@@ -70,6 +70,11 @@ export class PackImports {
 
   cancel(): void {
     this.now?.cancel();
+  }
+
+  // an older one not taken, as asked
+  kept(there: number, picked: number): void {
+    this.said = `文字包：保留了更新的 v${there}，没有导入 v${picked}`;
   }
 
   // what an import killed with the app left

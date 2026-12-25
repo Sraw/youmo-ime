@@ -23,7 +23,8 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackStore
-import org.fcitx.fcitx5.android.engine.data.DataAge
+import org.fcitx.fcitx5.android.engine.rs.RustDataAge
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -36,10 +37,7 @@ import org.fcitx.fcitx5.android.utils.navigateWithAnim
 import org.fcitx.fcitx5.android.utils.openUrl
 import org.fcitx.fcitx5.android.utils.setup
 import org.fcitx.fcitx5.android.utils.styledColor
-import java.text.ParsePosition
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
+import timber.log.Timber
 
 class MainFragment : PaddingPreferenceFragment() {
 
@@ -78,8 +76,7 @@ class MainFragment : PaddingPreferenceFragment() {
         // grouped by what the user adjusts, not by owner (fcitx or Android); fcitx's global options are not shown
         preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
             // the offline build fetches nothing itself
-            val dataMade = dataDay(BuildConfig.ENGINE_DATA, BuildConfig.ENGINE_WORDS) ?: BuildConfig.BUILD_TIME
-            if (DataAge.isStale(dataMade, System.currentTimeMillis())) {
+            if (dataOutdated { RustDataAge.isStale(DATA_RELEASES, BuildConfig.BUILD_TIME, System.currentTimeMillis()) }) {
                 addPreference(R.string.data_outdated, R.string.data_outdated_summary) {
                     requireContext().openUrl(BuildConfig.UPDATES_URL)
                 }
@@ -134,6 +131,20 @@ class MainFragment : PaddingPreferenceFragment() {
     )
 
     companion object {
+        /** [stale] as the engine library answers; not loaded or failed, no: the settings open without the card. */
+        internal fun dataOutdated(stale: () -> Boolean): Boolean = try {
+            stale()
+        } catch (e: LinkageError) {
+            Timber.w(e, "The data's age is not known")
+            false
+        } catch (e: InternalException) {
+            Timber.w(e, "The data's age is not known")
+            false
+        }
+
+        // an old tree built today is warned of too: by the releases' days, not the build's
+        internal val DATA_RELEASES = listOf(BuildConfig.ENGINE_DATA, BuildConfig.ENGINE_WORDS)
+
         const val LANGUAGE_KEY = "app_language"
         const val VOICE_KEY = "voice_settings"
 
@@ -152,19 +163,4 @@ class MainFragment : PaddingPreferenceFragment() {
             Row(R.string.packs, R.string.home_packs_summary, R.drawable.ic_baseline_library_books_24, SettingsRoute.Packs),
         )
     }
-}
-
-// engine-data-20261005-3, or a month, words-202610
-private val RELEASE_DAY = Regex("""-(\d{8}|\d{6})(?:-|$)""")
-
-/** The newest data release's day in epoch ms, not the build's: an old tree built today has old data. */
-internal fun dataDay(vararg releases: String): Long? = releases.mapNotNull(::releaseDay).maxOrNull()
-
-// a month's tag from its first day, the earliest it may have been made
-private fun releaseDay(release: String): Long? {
-    val day = RELEASE_DAY.find(release)?.groupValues?.get(1) ?: return null
-    return SimpleDateFormat(if (day.length == 8) "yyyyMMdd" else "yyyyMM", Locale.ROOT).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-        isLenient = false
-    }.parse(day, ParsePosition(0))?.time
 }

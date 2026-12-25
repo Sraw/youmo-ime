@@ -4,6 +4,8 @@
     "pages/Settings",
     "pages/About",
     "pages/Licenses",
+    "pages/Developer",
+    "pages/Logs",
     "pages/CustomPhrases",
     "pages/QuickPhrases",
     "pages/Clipboard",

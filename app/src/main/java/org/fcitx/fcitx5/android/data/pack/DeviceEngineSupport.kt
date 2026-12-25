@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.data.pack
 
 import android.app.ActivityManager
 import android.content.Context
+import org.fcitx.fcitx5.android.engine.rs.RustPackShelf
 import org.fcitx.fcitx5.android.funasr.FunAsr
 import org.fcitx.fcitx5.android.pack.EngineSupport
 import org.fcitx.fcitx5.android.pack.Refusal
@@ -19,18 +20,10 @@ internal class DeviceEngineSupport(private val cpuMissing: () -> Int?, private v
 
     override fun refusal(engine: String): Refusal.Unsupported.Reason? {
         if (engine != EngineSupport.FUN) return null
-        val missing = cpuMissing() ?: return Refusal.Unsupported.Reason.RUNTIME
-        return when {
-            missing != 0 -> Refusal.Unsupported.Reason.CPU
-            totalMemory() < MIN_MEMORY -> Refusal.Unsupported.Reason.MEMORY
-            else -> null
-        }
+        return RustPackShelf.engineRefusal(engine, cpuMissing(), totalMemory())
     }
 
     companion object {
-        // a 6 GB phone reports 5.5–5.8 GiB of it
-        const val MIN_MEMORY = 5L shl 30
-
         fun of(context: Context) = DeviceEngineSupport(::funCpuMissing) {
             val info = ActivityManager.MemoryInfo()
             (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(info)

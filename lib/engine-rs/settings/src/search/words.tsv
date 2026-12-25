@@ -60,9 +60,11 @@ custom_phrases	自定义短语	Custom phrases
 custom_phrases_summary	打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」	A short code for a longer text as you type pinyin, such as dz for your address; long, many-line or now-and-then text goes in Quick input
 dark_mode_theme	深色模式主题	Dark mode theme
 default_emoji_skin_tone	默认表情肤色	Default emoji skin tone modifier
+developer	开发者	Developer
 device_level_high	高	high
 device_level_low	低	low
 device_level_medium	中	medium
+device_processor	本机处理器	This device's processor
 disable_animation	禁用动画	Disable animation
 disabled	禁用	Disabled
 double_space	连按两下空格打出	Double-tap space types
@@ -73,6 +75,7 @@ double_space_off	关	Off
 double_space_pause	、	、
 double_space_question	？	？
 double_space_summary	中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）	In the Chinese input methods, a second tap of the space right after the first types this instead (English always types a full stop)
+editor_info_inspector	编辑器信息 (EditorInfo) 检查器	EditorInfo Inspector
 email_suffixes	邮箱后缀	Email endings
 emoji_skin_tone_none	无	No modifier
 emoji_skin_tone_type_1_2	🏻 浅肤色 (Type-1-2)	🏻 Type-1-2
@@ -81,6 +84,7 @@ emoji_skin_tone_type_4	🏽 中等肤色 (Type-4)	🏽 Type-4
 emoji_skin_tone_type_5	🏾 中等深肤色 (Type-5)	🏾 Type-5
 emoji_skin_tone_type_6	🏿 深肤色 (Type-6)	🏿 Type-6
 enabled	启用	Enabled
+engine_data	基础数据	Engine data
 english_keyboard	键盘	Keyboard
 english_keyboard_summary	屏幕上打英文用的键盘。实体键盘仍按字母打。	The on-screen keyboard English is typed on. A hardware keyboard still types letters.
 english_words	英文词库	English words
@@ -390,6 +394,7 @@ quick_switch_input_methods_summary	隔一会儿再按地球键，回到上一个
 rare_chars	生僻字屏蔽	Rare characters
 rare_chars_reset	恢复默认	Restore defaults
 rare_chars_switch	屏蔽生僻字	Hold back rare characters
+real_time_logs	实时日志	Real-time logs
 remember_addresses	记住打过的邮箱地址	Remember email addresses typed
 remember_addresses_summary	在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记	Offered again in email fields by what is typed, before the endings. Turned off, none is offered or remembered; those kept stay, and come back when it is on again. Forget all deletes them. Nothing is remembered in incognito fields
 reset_all	全部恢复默认	Reset all
@@ -537,6 +542,7 @@ two_finger_right	两指右滑	Two fingers right
 two_finger_up	两指上滑	Two fingers up
 url_suffixes	网址后缀	Web address endings
 user_data	备份与恢复	Backup and restore
+verbose_log	详细记录日志	Verbose logging
 vertical	纵向	Vertical
 vibration_strength	振动强度	Vibration strength
 virtual_keyboard	按键	Keys
