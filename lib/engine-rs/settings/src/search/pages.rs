@@ -134,6 +134,20 @@ const SHARED_ALL: Section = section(
         "addresses",
     ],
 );
+const SHARED_ALL_OHOS: Section = section(
+    "shared_section_all",
+    &[
+        "key_drawing",
+        "stroke_lift",
+        "stroke_plain_keys",
+        "StrokeSingles",
+        "StrokeMode",
+        "ToneMode",
+        "auto_pairs",
+        "enter_sends",
+        "addresses",
+    ],
+);
 const SHARED_CHINESE: Section = section(
     "shared_section_chinese",
     &[
@@ -545,7 +559,12 @@ pub const OHOS: Platform = Platform {
             "SharedInput",
             "shared_input",
             "home_shared_input_summary",
-            &[SHARED_ALL, section("learning_kind_handwriting", &["handwriting_pause"]), SHARED_CHINESE, SHARED_PINYIN],
+            &[
+                SHARED_ALL_OHOS,
+                section("learning_kind_handwriting", &["handwriting_pause"]),
+                SHARED_CHINESE,
+                SHARED_PINYIN,
+            ],
         ),
         ADDRESSES,
         page(

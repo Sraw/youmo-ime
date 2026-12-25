@@ -1524,7 +1524,7 @@
 - **JVM**：`TwoFingerUatTest.aKeysSwipeFiltersByAToneOrFlipsTheFilter`。
 
 ### KB-470 [P1] 回车键直接发送：回车本来换行的聊天框里点回车发送，长按换行
-- **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
+- **前提**：B0，安卓或鸿蒙；设置 → 通用输入 → **回车键直接发送** 打开；鸿蒙的测试页没有报成微信、QQ 的框，看下面的自动测试和真机。安卓用测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
 - **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。
 - **预期**：`chat_lines_send` 的回车键显示发送图标（读屏读「发送」）；`chat_lines_key` 的回车键还是回车箭头（发的是实体键盘的回车，应用认不认看不出来）。两个框点回车都发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
 - **真机才能测**：QQ（设置 → 通用 → 聊天 →「回车键发送消息」关着）的聊天框：回车键是「发送」，点回车发出一次、框清空，长按换行，接着点回车两行一起发出；QQ 里别的多行框（空间说说、收藏笔记）回车键是回车箭头。QQ 那项开着时，点回车也只发一次。微信、Telegram（没开它们自己的回车发送）的聊天框：和 QQ 的一样，回车键是「发送」，点回车发出一次，长按换行，接着点回车两行一起发出；框空着时点回车什么也不发生。微信的朋友圈、朋友圈评论、收藏笔记，Telegram 选图片时的说明、个人简介、频道简介：回车键是回车箭头，点回车换行、不发出任何东西。TIM、QQ HD、别的 Telegram 客户端没试过，不在名单里。
@@ -1532,6 +1532,8 @@
   - 2026-12-21 真机（Android 11，QQ 9.3.75，0.7.3-423-g46371d8c2 的调试包，全键盘，QQ 的「我的电脑」）：QQ 的「回车键发送消息」关着时，回车键是「发送」；打着 shurufaceshi 没选字时键是回车箭头，回车只上屏字母、不发送；长按换行，接着点回车两行一次发出、框清空。QQ 那项开着时点回车只发一次。空间说说的框回车键是回车箭头（没打字、没点回车）；收藏笔记的框只读了它的声明（不带「不要建议」），没看键。评论框没试。
   - 2026-12-21 真机（三星，Android 17，微信 8.0.80、Telegram 13.4.6；探测用的包，直接执行发送这个动作，不是带这条规则的包，所以回车键显示什么、长按换行没在这两个应用里看）：两个聊天框里，回车键（KEYCODE_ENTER）只换行，发送动作（IME_ACTION_SEND）把一行、两行的字都发出去，框空着时什么也不做，框自己的动作（完成）什么也不做。别的框只读了声明，没打字、没发出任何东西。读到的 inputType / imeOptions / contentMimeTypes 个数：微信聊天 0x224001 / 0x40000006 / 3，发朋友圈、朋友圈评论 0x224001 / 0x40000006 / 0，收藏笔记 0x2c001 / 0x2000001；Telegram 聊天 0x224001 / 0x50000006 / 5，选图片时的说明 0x224001 / 0x50000006 / 0，打开图片以后的另一个框（没认出是哪个；按规则也当聊天框，回车键会是「发送」）0x224001 / 0x54000006 / 5，个人简介 0x2ac001 / 0x44000006 / 0，新频道的简介 0x22c001 / 0x44000006 / 0。没试：Telegram 自己的回车发送开着时，群和频道的框，别的 Telegram 客户端。
 - **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ChatReturnUatTest`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、`enterSendsShowsSendInWeChatsAndTelegramsBoxesThatTakeContent`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`、`return_sends_by_action_in_qqs_chat_box_alone`、`return_sends_by_action_in_wechats_and_telegrams_boxes_that_take_content`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。
+- **鸿蒙自动**：`harness/Typing.test.ets` 的 `returnSendsInAKnownChatAndHeldBreaksTheLine`、Rust `newline::tests::return_sends_only_in_a_known_chat_box`。
+- **鸿蒙真机才能测**：微信、QQ 的聊天框：回车键是「发送」，点回车发出一次、框清空，长按换行、不发送；朋友圈、空间说说、收藏笔记里是回车箭头，点了换行。聊天框怎么认（应用名，框没有提示文字）是按推测写的，没在真机上读过：不发送时，先看编辑器信息检查器里这个框的包名、提示文字和回车键类型。
 
 ### KB-388 [P1] 鸿蒙：浏览器地址栏、网址框、邮箱框里拼音和双拼照样打中文
 - **前提**：B0，鸿蒙；输入法里加上双拼。
@@ -1571,6 +1573,13 @@
 - **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。清空邮箱框，双拼（小鹤）打 nihc，点 `;`；方案改成微软，清空邮箱框，打 x，点 `;`。清空网址框，切到五笔打 gg，再打 -；清空，切到笔画打 一丨，再打 -；清空，再打 一丨，点 *。再到 **设置 → 输入法** 里加上二笔和仓颉，在网址框切到二笔打 s，点 ;；清空切到仓颉打 a，点 *；清空切到五笔打 gg，再打 1。切回二笔，到设置里把五笔版本换成另一版，回到网址框（不切输入法）打 s，点 ;。
 - **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 RustKeyRules.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）五笔框里是「gg-」，笔画是「一丨-」（码表只认它自己的键）；笔画的 * 还是通配，框里没字、候选照出。二笔的 ; 和仓颉的 * 是它们自己的键：框里没字、编码接着打；五笔框里是「gg1」。改过设置后二笔的 ; 照样接着打，框里不是「s;」。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes、addressFieldsTablesMarks、addressFieldsTablesMarksAfterASettingChanged。
+
+### KB-519 [P1] 鸿蒙：没选中时复制、剪切对整个输入框做
+- **前提**：B0，鸿蒙；**按键字符和快捷键** 里 c 下滑是 **复制**、x 下滑是 **剪切**（默认）；测试页的多行框、网页里的多行框各做一遍。
+- **操作**：打「今天开会」，光标挪到「今」后面，在 c 上往下划，马上打一个「，」；选中「开会」再在 c 上往下划；在 x 上往下划；框空了再在 c、x 上各往下划一次。密码框里打 abcd，在 c、x 上各往下划一次，再打 e。
+- **预期**：第一次复制了整框，提示「已复制」，「，」写在「今」后面，别的字都在；选中时只复制「开会」，之后没有选区；剪切后框空了，不提示。空框里提示「没有内容可以复制」「没有内容可以剪切」，剪贴板不变。密码框里不提示，框里的字都在，剪贴板和剪贴板面板里没有 abcd。
+- **读不到的框**：不把框里的文字给输入法的应用，网页的框里有图片，或光标一边的字太多（模拟器上三万字行，十万字不行）：提示「没有复制上」「没有剪切，字都还在」，框里不变。
+- **自动**：`harness/Typing.test.ets` 的 `withNothingSelectedTheWholeFieldIsCopiedOrCut`、`whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard`、`aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll`；Rust `clears::tests::a_whole_field_is_taken_only_as_it_is_known`。
 
 ### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏
 - **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后」的都放回面板。

@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.NoHandle
 import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsAdditions
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCharSyllables
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsImported
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLearningOp
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLearningResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsSettings
@@ -503,6 +504,37 @@ class RustEnginesTest {
         engines.settings = SETTINGS.copy(pageSize = 7)
         engines.context("stroke", "", learning = true)
         assertEquals("other settings, other models to warm", 2, queued.size)
+    }
+
+    @Test
+    fun anImportOrOneTakenBackOrPutBackIsWarmedAgain() {
+        val queued = ArrayList<Runnable>()
+        val fake = Fake(
+            mutableMapOf(
+                "context" to { _ -> false }, "readAhead" to { _ -> false }, "restoreImport" to { _ -> true },
+                "importWords" to { _ -> RsImported(1uL, 0uL, 0uL, 0uL, 1uL) },
+            ),
+        )
+        val engines = RustEngines(parts(between = { queued += it }), fake.open)
+        fun warmedByAField(): Int {
+            val before = fake.calls.count { it == "warmUp" }
+            engines.context("pinyin", "", learning = true)
+            while (queued.isNotEmpty()) queued.removeAt(0).run()
+            return fake.calls.count { it == "warmUp" } - before
+        }
+        while (queued.isNotEmpty()) queued.removeAt(0).run()
+        assertEquals("the first field", 1, warmedByAField())
+        assertEquals(0, warmedByAField())
+        val acts = listOf<Pair<String, () -> Unit>>(
+            "imported" to { engines.importWords(sequenceOf("你好 ni'hao"), "a.txt") },
+            "taken back" to { engines.dropImport(1) },
+            "put back" to { engines.restoreImport(1) },
+        )
+        for ((what, act) in acts) {
+            act()
+            assertEquals(what, 1, warmedByAField())
+            assertEquals(what, 0, warmedByAField())
+        }
     }
 
     // the main thread's close lets the handle go while slices are still queued on the engine's thread

@@ -12,6 +12,7 @@
 //!   field's end, its cursor already there. Elsewhere it goes after the pair;
 //! - where this leaves a key nothing else to do, it is typed as it is; a word that changes waits for the field first
 //!   (`owed.rs`), and what ⌫ takes of such a word is no deletion 恢复 puts back.
+use crate::clears::units16;
 use youmo_board::cleared_text::ClearedText;
 use youmo_board::commit_check::CommitCheck;
 use youmo_board::editor::Editor;
@@ -158,6 +159,8 @@ pub struct Editing {
     /// What was written here just before the cursor, nothing between: the field read right after a write gives the
     /// text from before it.
     pub(crate) own: String,
+    /// The text before the cursor as last read, with what was written and deleted since, and the place it ends at.
+    near: Option<(i32, String)>,
     /// English's word being typed, the text just before the cursor.
     word: String,
     /// [Editing::word] is still what the field has, this to take its place.
@@ -201,6 +204,7 @@ impl Default for Editing {
             deleted: i64::MIN / 2,
             peak: -1,
             own: String::new(),
+            near: None,
             word: String::new(),
             owed: None,
             selects: false,
@@ -233,13 +237,41 @@ impl Editing {
         self.session.selection.latest().end
     }
 
+    /// Text read before the cursor, by which `same_field` tells the field.
+    pub fn saw(&mut self, before: &str, cursor: i32) {
+        if self.settled() {
+            self.near = Some((cursor, before.into()));
+        }
+    }
+
     /// Another field, the cursor not known: the first it tells is no edit's, at 0 too.
     pub fn start(&mut self) {
         self.stop_swipes();
+        self.near = None;
         self.session.selection.reset_to(-1, -1);
         self.unheard = false;
         self.lost_place();
         self.unwritten.started();
+    }
+
+    /// The app started input again in a field that says it is the one before: true where its cursor and the text before
+    /// it, as read, are where the writes made here left them, which another field like it (a form's) rarely has. An
+    /// empty field, or one held up, is another: in doubt nothing goes on. Its clears are never put back after it, as
+    /// Android's.
+    pub fn same_field(&mut self, read: Read) -> bool {
+        self.expire();
+        let at = self.session.selection.latest();
+        let Some(before) = read.before.filter(|b| !b.is_empty()) else { return false };
+        // where nothing is known to be there, a cursor in the same place tells nothing
+        let read_there = self.near.as_ref().filter(|n| n.0 == at.start).map(|n| &n.1);
+        let known = read_there.filter(|n| !n.is_empty()).unwrap_or(&self.own);
+        let ours = !known.is_empty() && known.chars().rev().zip(before.chars().rev()).all(|(a, b)| a == b);
+        let same = at.is_empty() && at.start > 0 && read.cursor == Some(at.start) && ours;
+        if same {
+            self.cleared.forget();
+            self.forget_pairs();
+        }
+        same
     }
 
     fn lost_place(&mut self) {
@@ -362,7 +394,7 @@ impl Editing {
     }
 
     // [before] ends in [word] and in what was written here of its last [n]; a field may write in capitals what is typed
-    fn ends(&self, before: &str, word: &str, n: i32) -> bool {
+    pub(crate) fn ends(&self, before: &str, word: &str, n: i32) -> bool {
         let before = before.to_lowercase();
         let from = self.own.char_indices().rev().take(n as usize).last().map_or(self.own.len(), |(i, _)| i);
         before.ends_with(&word.to_lowercase()) && before.ends_with(&self.own[from..].to_lowercase())
@@ -406,6 +438,10 @@ impl Editing {
 
     /// The selection, or the one character before the cursor.
     pub fn backspace(&mut self, before: Option<&str>) -> Vec<FieldEdit> {
+        let at = self.session.selection.latest();
+        if let Some(before) = before.filter(|b| !b.is_empty() && at.is_empty()) {
+            self.saw(before, at.start);
+        }
         self.begin();
         if self.session.selection.latest().is_empty() {
             self.delete_one(before);
@@ -614,6 +650,18 @@ impl Editing {
         self.back_there = false;
         let mut made = std::mem::take(&mut self.session.editor.made);
         self.code_ends(&mut made);
+        if let Some((at, near)) = &mut self.near {
+            for e in &made {
+                match e.kind.as_str() {
+                    "insert" => {
+                        near.push_str(&e.text);
+                        *at += units16(&e.text);
+                    }
+                    "delete" => (0..e.count).for_each(|_| *at -= near.pop().map_or(1, |c| c.len_utf16() as i32)),
+                    _ => {}
+                }
+            }
+        }
         made
     }
 }
@@ -710,6 +758,59 @@ mod tests {
 
     fn said(edits: Vec<FieldEdit>) -> String {
         edits.iter().map(|e| format!("{} {}{}", e.kind, e.text, e.count)).collect::<Vec<_>>().join(", ")
+    }
+
+    // @Uat("LC-54")
+    #[test]
+    fn a_field_started_again_is_the_same_only_where_its_text_and_cursor_are_as_left() {
+        let typed = || {
+            let mut e = at(2);
+            e.write("你好");
+            assert!(!e.moved(4, 4));
+            e
+        };
+        let goes = |mut e: Editing, before: Option<&str>, cursor: Option<i32>| e.same_field(Read { before, cursor });
+        assert!(goes(typed(), Some("ab你好"), Some(4)));
+        // told nothing yet of the last write
+        let mut e = at(2);
+        e.write("你好");
+        assert!(goes(e, Some("ab你好"), Some(4)));
+        // another box: empty, its cursor elsewhere, other text as long, one that tells nothing
+        assert!(!goes(typed(), Some(""), Some(0)));
+        assert!(!goes(typed(), Some("ab你"), Some(3)));
+        assert!(!goes(typed(), Some("张三李四"), Some(4)));
+        assert!(!goes(typed(), None, Some(4)));
+        assert!(!goes(typed(), Some("ab你好"), None));
+        // nothing of its cursor known, or something selected
+        assert!(!goes(Editing::default(), Some("你"), Some(1)));
+        let mut e = typed();
+        e.moved(0, 4);
+        assert!(!goes(e, Some("ab你好"), Some(4)));
+        // more was written than is read
+        let mut e = at(0);
+        e.write("一二三四五六七八");
+        assert!(goes(e, Some("七八"), Some(8)));
+        // nothing written here: told by what was read, at the place it was read
+        let read = |places: &[(i32, &str)]| {
+            let mut e = at(4);
+            places.iter().for_each(|(at, text)| e.saw(text, *at));
+            e
+        };
+        assert!(goes(read(&[(4, "今天开会")]), Some("今天开会"), Some(4)));
+        assert!(!goes(read(&[(4, "今天开会")]), Some("张三李四"), Some(4)));
+        assert!(!goes(read(&[]), Some("今天开会"), Some(4)));
+        assert!(!goes(read(&[(3, "天开会")]), Some("今天开会"), Some(4)));
+        // ⌫, which reads before it
+        let erased = || {
+            let mut e = at(4);
+            e.backspace(Some("今天开会"));
+            e
+        };
+        assert!(goes(erased(), Some("今天开"), Some(3)));
+        assert!(!goes(erased(), Some("张三李"), Some(3)));
+        // it tells its cursor at the start: no move of the user's
+        let mut e = typed();
+        assert!(e.same_field(Read { before: Some("ab你好"), cursor: Some(4) }) && !e.moved(4, 4));
     }
 
     #[test]

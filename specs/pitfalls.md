@@ -238,7 +238,21 @@ throws `input method client error`, with the talk's preview left in the box as t
 only where the text is not known. And a field's end is often not told, so what is kept goes with `attach` to a field of another kind or application.
 
 On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types
-over what was copied. `Typing.copyOut` puts the cursor at its end where it still stands.
+over what was copied. `Typing.takeSelected` puts the cursor at its end where it still stands; a web page (ArkWeb) takes
+no `selectByRangeSync` and keeps it. A selection of the user's own goes through the app's COPY and CUT, whose order
+against a key typed right after IME Kit does not promise: the key may replace what is selected before it is copied.
+
+With nothing selected the whole field is never selected for 复制 or 剪切: IME Kit sends the actions by themselves, not in
+turn with a key's text, so a key could replace it all before it was copied, or after the app refused. `Typing.takeAll`
+reads it, puts the text on the pasteboard itself and, for 剪切, only then deletes it, all in one turn, so after any order
+of events the field has its text or the pasteboard does (its change count tells a refusal that throws nothing).
+`Editing::take_out` decides: a field that has not told what was just typed is asked again (a write meanwhile ends it),
+one not known whole (a side not given, one shorter than its cursor says, a picture's U+FFFC, as a web page gives it) is
+left as it is, and said. So is one with a side past what IME Kit gives (30,000 characters came in 2 ms on an emulator,
+100,000 were refused). The text is plain: styles are not copied.
+A picture in ArkUI's RichEditor shows in neither the text nor the lengths: it is read as a space and counted as one (seen
+on an emulator), so 剪切 of the whole field takes it and the pasteboard has a space there.
+In a password's field neither is done: not every app refuses it.
 
 ### `EditorInfo` decides a lot
 

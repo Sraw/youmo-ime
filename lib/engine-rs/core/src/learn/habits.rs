@@ -654,7 +654,10 @@ impl Habits for LogHabits {
     }
 
     fn undo_all(&self, commits: &[Commit]) -> Vec<bool> {
-        self.guarded(vec![false; commits.len()], |log| log.undo_all(commits))
+        let mut undone = Vec::with_capacity(commits.len());
+        self.guarded((), |log| log.undo_all(commits, &mut |u| undone.push(u)));
+        undone.resize(commits.len(), false);
+        undone
     }
 
     fn failed(&self, why: &str) {

@@ -774,15 +774,16 @@ impl<'d> Lexicon<'d> {
         let Some(side) = home.as_mut() else { return };
         let was = if self.latin_in == Some(self.made) { std::mem::take(&mut self.latin) } else { Vec::new() };
         let entries: Vec<Entry> = texts.iter().map(|t| latin_entry(t)).collect();
-        for e in &was {
-            if !entries.contains(e) {
-                side.model.unlist(e);
-            }
+        let given: HashSet<&Entry> = entries.iter().collect();
+        for e in was.iter().filter(|e| !given.contains(e)) {
+            side.model.unlist(e);
         }
+        let was: HashSet<Entry> = was.into_iter().collect();
         let mut latin = Vec::new();
         for e in entries {
-            if was.contains(&e) || !side.model.knows(&e) || side.model.pinned_alone(&e) {
-                if !was.contains(&e) {
+            let listed = was.contains(&e);
+            if listed || !side.model.knows(&e) || side.model.pinned_alone(&e) {
+                if !listed {
                     side.model.list_latin(&e);
                 }
                 latin.push(e);

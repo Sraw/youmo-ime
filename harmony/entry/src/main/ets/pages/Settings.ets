@@ -32,7 +32,7 @@ import {
   clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_GLIDE, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
   FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
   Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_GUARD_TYPING, SWIPE_WAYS, USE_HABITS,
-  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, DOUBLE_SPACE, DOUBLE_SPACES,
+  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, ENTER_SENDS, DOUBLE_SPACE, DOUBLE_SPACES,
   LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
   NO_SHARED_DATA, Writer, DISABLED
 } from '../common/Settings';
@@ -1055,6 +1055,7 @@ struct SettingsPage {
         value: optionIn(this.s.options, TONE_MODE)
       })
       this.switchRow({ title: '括号和引号成对输入，光标停在中间', summary: '', key: AUTO_PAIRS, on: this.s.autoPairs, yes: true, no: false })
+      this.switchRow({ title: '回车键直接发送', summary: '聊天时点回车直接发送。支持 QQ 和微信。长按回车换行', key: ENTER_SENDS, on: this.s.enterSends, yes: true, no: false })
       this.link({ title: '网址和邮箱', summary: '网址框、邮箱框里候选栏给的建议', id: 'settings-addresses', go: () => this.open('pages/Addresses') })
     }
     .attributeModifier(CARD)

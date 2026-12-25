@@ -94,11 +94,12 @@ pub struct Changes {
 }
 
 impl Changes {
+    /// An English commit taken back is none: the user model counts no English.
     pub fn is_empty(&self) -> bool {
         self.formed.is_empty()
             && self.removed.is_empty()
             && self.forgotten.is_empty()
-            && !self.recount
+            && (!self.recount || self.only_undone().is_some_and(<[Commit]>::is_empty))
             && !self.window
             && self.commits.is_empty()
             && !self.imports
