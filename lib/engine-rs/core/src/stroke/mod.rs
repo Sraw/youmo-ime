@@ -37,7 +37,9 @@ pub use finder::{Found, NoUser, StrokeFinder, StrokeUser};
 pub use index::StrokeIndex;
 pub use lookup::StrokeLookup;
 pub use sentence::Spans;
-pub use session::{BlockWith, CodeBlocks, IDLE_SPLIT, SHOWN_WILDCARD, StrokeOptions, StrokeParts, StrokeSession};
+pub use session::{
+    BlockWith, CodeBlocks, IDLE_SPLIT, MergedByStrokes, SHOWN_WILDCARD, StrokeOptions, StrokeParts, StrokeSession,
+};
 pub use shape::StrokeShape;
 pub use strokes::{CharScore, Strokes, char_score, lookup_found};
 pub use words::{StrokeWords, WordFiles, rank_words};

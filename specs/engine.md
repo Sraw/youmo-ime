@@ -1412,7 +1412,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - Imported words (`StrokeUser::imported`, the places of each length kept, not the texts) are whole words of the parts alone, never
   in a sentence nor a first part's, as pinyin has them start only: right after the dictionary's first where every
   part writes its character out, else after its first `IMPORTS_AFTER`. Put in it is `Row::IMPORTED`, so the user's at the second time. The words of
-  a dictionary merged into the base one are not typed by strokes.
+  a dictionary merged into the base one (`StrokeUser::merged`) are typed by parts alone too, right after the dictionary's
+  own, as 五笔 lists them: found in `merged.strokes.ymc`, `stroke-words.data`'s format over that dictionary's places.
 - Emoji, symbols and the built-in phrases' dates (`place_asides`) by the tables' settings and closures (`factory::asides`),
   placed by `EmojiCandidates::placed`: the names are the first five that take all the strokes, and the characters written in
   just those strokes count as lifted, so that they stay before them. One put in is text: no row, and no word with it in it.

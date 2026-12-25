@@ -4,8 +4,9 @@
 //! `StrokeSession`: 笔画 as an input method, keys to snapshots.
 
 use super::finder::{Found, MAX_FOUND, StrokeFinder, StrokeUser};
-use super::sentence::Spans;
-use super::words::MAX_LENGTH;
+use super::sentence::{CharSet, Spans};
+use super::word_file::WordFile;
+use super::words::{MAX_LENGTH, MAX_LOOKED, find_ids};
 use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, TextSink, TextTo, java_compare};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, UserWords, char_readings_of};
@@ -25,6 +26,7 @@ use crate::session::{
 };
 use crate::table::OfWord;
 use crate::text::{Text, code_point_count, lossy, u16s};
+use crate::user::dictionary_file::DictionaryFile;
 use crate::user::scorer::DEFAULT_WEIGHT;
 use crate::user::{Entry, UserModel, UserScorer, habit_counts};
 use std::cell::{OnceCell, RefCell};
@@ -94,6 +96,9 @@ pub struct StrokeParts<'d> {
     pub symbols: OfWord<'d>,
     pub phrases: OfWord<'d>,
 }
+
+/// The file by strokes of a merged dictionary's words, once made.
+pub type MergedByStrokes<'d> = Box<dyn Fn(&Arc<DictionaryFile<'d>>) -> Option<Arc<WordFile>> + 'd>;
 
 type ByLength<T> = [Vec<T>; MAX_LENGTH + 1];
 
@@ -218,6 +223,7 @@ pub struct StrokeSession<'d> {
     p: StrokeParts<'d>,
     pub user: Option<UserSide<'d>>,
     char_readings: OnceCell<Rc<CharReadings>>,
+    merged: Option<MergedByStrokes<'d>>,
     predictor_after: Text,
     pattern: Text,
     // where in it the next key goes
@@ -259,6 +265,7 @@ impl<'d> StrokeSession<'d> {
             p,
             user,
             char_readings: OnceCell::new(),
+            merged: None,
             predictor_after: Text::new(),
             pattern: Text::new(),
             cursor: 0,
@@ -286,6 +293,12 @@ impl<'d> StrokeSession<'d> {
     /// Over the engine's table of each character's readings (Kotlin's `charSyllables`), not one of its own.
     pub fn with_char_readings(self, readings: Rc<CharReadings>) -> Self {
         let _ = self.char_readings.set(readings);
+        self
+    }
+
+    /// The words of the user's merged dictionaries typed too, [merged] their files by strokes.
+    pub fn with_merged(mut self, merged: MergedByStrokes<'d>) -> Self {
+        self.merged = Some(merged);
         self
     }
 
@@ -575,7 +588,9 @@ impl<'d> StrokeSession<'d> {
         code_point_count(text) <= MAX_FORMED
             || self.p.words.id(text) != NO_WORD
             || self.own.borrow().has(text)
-            || self.model().is_some_and(|u| u.imported_entry_of(text, None).is_some())
+            || self.model().is_some_and(|u| {
+                u.imported_entry_of(text, None).is_some() || u.merged().is_some_and(|m| m.has_text(text))
+            })
     }
 
     fn learned(&mut self, rows: Vec<Row>) -> Option<Commit> {
@@ -758,6 +773,7 @@ impl<'d> StrokeSession<'d> {
             held: &*self.p.held,
             user: self.user.as_ref().map(|u| &u.model),
             own: &self.own,
+            merged: self.merged.as_ref(),
             added_texts: &*self.p.added_texts,
             added_changes: &*self.p.added_changes,
             blocked: RefCell::new(None),
@@ -1533,6 +1549,7 @@ struct Learned<'a, 'd> {
     held: &'a dyn Fn(&[u16]) -> bool,
     user: Option<&'a UserModel<'d>>,
     own: &'a RefCell<OwnWords>,
+    merged: Option<&'a MergedByStrokes<'d>>,
     added_texts: &'a dyn Fn() -> Vec<Text>,
     added_changes: &'a dyn Fn() -> i32,
     // the pattern's blocks, read once a list
@@ -1607,6 +1624,19 @@ impl StrokeUser for Learned<'_, '_> {
         let texts = places.into_iter().map(|p| words.text(p));
         // one the user has made theirs, or the dictionary's, has its place already
         texts.filter(|t| user.imported_entry_of(t, None).is_some()).take(MAX_FOUND).map(<[u16]>::to_vec).collect()
+    }
+
+    fn merged(
+        &self,
+        strokes: &Strokes,
+        parts: &[Vec<u16>],
+        sets: &[Rc<CharSet>],
+        fits: &mut dyn FnMut(&[u16]) -> bool,
+    ) -> Vec<Text> {
+        let Some(words) = self.user.and_then(UserModel::merged) else { return Vec::new() };
+        let Some(file) = self.merged.and_then(|by_strokes| by_strokes(words)) else { return Vec::new() };
+        let found = find_ids(&file, &**words, strokes, parts, sets, MAX_LOOKED);
+        found.map(|place| words.text(place as i32)).filter(|t| fits(t)).take(MAX_FOUND).collect()
     }
 
     fn unasked(&self, word: i32) -> bool {

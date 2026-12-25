@@ -10,8 +10,10 @@ use super::factory::Parts;
 use super::learner::Learner;
 use super::lexicon::Lexicon;
 use super::shelf::Shelf;
-use crate::data::{Bytes, CodeTable};
+use crate::data::{Bytes, CodeTable, DataError};
 use crate::platform::UserFiles;
+use crate::stroke::Strokes;
+use crate::stroke::word_file::{Making, WordFile};
 use crate::table::Coded;
 use crate::table::coded_index::{CodedIndex, Indexing, Make};
 use crate::table::{CodedWords, SavedPhrases, SharedWords, TableDictionary, TableOptions};
@@ -85,6 +87,8 @@ pub struct TableRegistry<'d> {
     tables: RefCell<BTreeMap<String, Rc<Table<'d>>>>,
     look_ups: RefCell<HashMap<String, Rc<Cell<bool>>>>,
     warm_ups: RefCell<Option<Arc<dyn crate::store::Executor>>>,
+    // the merged file's words by their characters' strokes, for 笔画; None where there is no file to open
+    by_strokes: RefCell<Indexing<Weak<DictionaryFile<'d>>, Option<Arc<WordFile>>>>,
     // the record's id and table words' version each table's old words were last converted at
     converted: RefCell<HashMap<String, (u64, i64)>>,
 }
@@ -156,10 +160,16 @@ impl<'d> TableRegistry<'d> {
 
     /// `closed`: each table loads again; an index being built is let go, writing nothing more.
     pub fn closed(&self) {
+        self.let_go_indexes();
+        self.tables.borrow_mut().clear();
+    }
+
+    /// Each merged file's index is asked for again at its next use.
+    pub fn let_go_indexes(&self) {
         for t in self.tables.borrow().values() {
             t.indexing.borrow_mut().stop();
         }
-        self.tables.borrow_mut().clear();
+        self.by_strokes.borrow_mut().stop();
     }
 
     /// Where a merged dictionary's index is built; in place for None.
@@ -173,10 +183,10 @@ impl<'d> TableRegistry<'d> {
         table: &Table<'d>,
         file: &Arc<DictionaryFile<'d>>,
         bytes: Option<&'d Bytes>,
-        dir: Arc<dyn UserFiles>,
+        dir: Indexes,
         on_error: &dyn Fn(std::io::Error),
     ) -> Option<Arc<CodedIndex>> {
-        let name = format!("merged.{}.ymc", table.im);
+        let name = index_name(&table.im);
         let executor = self.warm_ups.borrow().clone();
         let mut indexing = table.indexing.borrow_mut();
         let work = || match (&executor, table.dictionary.table().kept(), bytes) {
@@ -184,36 +194,128 @@ impl<'d> TableRegistry<'d> {
             (Some(_), Some(data), Some(merged)) => {
                 let (data, merged) = (data.clone(), merged.clone());
                 Make::Sent(Box::new(move |still: &dyn Fn() -> bool| {
-                    let invalid = |e: crate::data::DataError| std::io::Error::new(std::io::ErrorKind::InvalidData, e.0);
                     let table =
                         CodeTable::owning(data.clone(), false).and_then(TableDictionary::new).map_err(invalid)?;
                     let file = DictionaryFile::open(&merged, false).map_err(invalid)?;
-                    open_or_build(&table, &data, &file, &*dir, &name, still)
+                    open_or_build(&table, &data, &file, &dir, &name, still)
                 }))
             }
             _ => Make::Here(Box::new(move |still: &dyn Fn() -> bool| {
                 let data = table.dictionary.table().bytes();
-                open_or_build(&table.dictionary, data, file, &*dir, &name, still)
+                open_or_build(&table.dictionary, data, file, &dir, &name, still)
             })),
         };
         indexing.get(Arc::downgrade(file), Weak::ptr_eq, executor.as_deref(), work, on_error)
     }
+
+    /// The words of [file] by [strokes], for 笔画: opened or made in [dir] as a table's index; None till then.
+    pub(super) fn merged_by_strokes(
+        &self,
+        strokes: &Strokes,
+        file: &Arc<DictionaryFile<'d>>,
+        bytes: Option<&'d Bytes>,
+        dir: Indexes,
+        on_error: &dyn Fn(std::io::Error),
+    ) -> Option<Arc<WordFile>> {
+        let executor = self.warm_ups.borrow().clone();
+        let work = || {
+            let (key, making) = (strokes_key(strokes, file), Making::new(strokes, file.size as usize));
+            match (&executor, bytes) {
+                (Some(_), Some(merged)) => {
+                    let merged = merged.clone();
+                    Make::Sent(Box::new(move |still: &dyn Fn() -> bool| {
+                        let file = DictionaryFile::open(&merged, false).map_err(invalid)?;
+                        by_strokes(making, &key, &file, &dir, still)
+                    }))
+                }
+                _ => Make::Here(Box::new(move |still: &dyn Fn() -> bool| by_strokes(making, &key, file, &dir, still))),
+            }
+        };
+        let mut indexing = self.by_strokes.borrow_mut();
+        let made = indexing.get(Arc::downgrade(file), Weak::ptr_eq, executor.as_deref(), work, on_error)?;
+        Option::clone(&made)
+    }
 }
 
-// the index if built for this table data and file, else built; stopped, none
+/// Where the merged dictionaries' indexes are kept: files of [dir], [made] by the app where the keyboard has not the
+/// memory for it, nor may write there (iPhone): it then opens those that fit and goes without the others.
+#[derive(Clone)]
+pub struct Indexes {
+    pub dir: Arc<dyn UserFiles>,
+    pub made: bool,
+}
+
+/// 笔画's index of the merged file, beside the tables' ([index_name]).
+pub const STROKES_INDEX: &str = "merged.strokes.ymc";
+
+/// Table [im]'s index of the merged file.
+pub fn index_name(im: &str) -> String {
+    format!("merged.{im}.ymc")
+}
+
+fn invalid(e: DataError) -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::InvalidData, e.0)
+}
+
+/// [im]'s index of [file] in [dir], opened or built from the table's data.
+pub fn make_index(im: &str, table: &[u8], file: &DictionaryFile, dir: Arc<dyn UserFiles>) -> std::io::Result<()> {
+    let read = CodeTable::open(table, false).and_then(TableDictionary::new).map_err(invalid)?;
+    open_or_build(&read, table, file, &Indexes { dir, made: false }, &index_name(im), &|| true).map(|_| ())
+}
+
+/// 笔画's index of [file] in [dir], opened or made.
+pub fn make_strokes_index(strokes: &Strokes, file: &DictionaryFile, dir: Arc<dyn UserFiles>) -> std::io::Result<()> {
+    let making = Making::new(strokes, file.size as usize);
+    by_strokes(making, &strokes_key(strokes, file), file, &Indexes { dir, made: false }, &|| true).map(|_| ())
+}
+
+fn strokes_key(strokes: &Strokes, file: &DictionaryFile) -> String {
+    format!("{:08x}/{}/{}", strokes.table.identity(), file.size, file.stamp)
+}
+
+// words scored between two looks at whether the file is still wanted
+const SCORED_AT_ONCE: usize = 1 << 16;
+
+fn by_strokes(
+    mut making: Making,
+    key: &str,
+    file: &DictionaryFile,
+    dir: &Indexes,
+    still: &dyn Fn() -> bool,
+) -> std::io::Result<Option<Arc<WordFile>>> {
+    let (dest, words) = (dir.dir.file(STROKES_INDEX), file.size as usize);
+    if let Some(ready) = WordFile::cached(&*dest, key, words) {
+        return Ok(Some(Arc::new(ready)));
+    }
+    if dir.made {
+        return Ok(None);
+    }
+    while !making.is_done() {
+        if !still() {
+            return Ok(None);
+        }
+        making.work(file, SCORED_AT_ONCE, |place| file.score(place as i32));
+    }
+    WordFile::keep(&*dest, key, words, &making.file(file, key)).map(|made| Some(Arc::new(made)))
+}
+
+// the index if built for this table data and file, else built; stopped or not to be built here, none
 fn open_or_build(
     table: &TableDictionary,
     data: &[u8],
     file: &DictionaryFile,
-    dir: &dyn UserFiles,
+    dir: &Indexes,
     name: &str,
     still: &dyn Fn() -> bool,
 ) -> std::io::Result<CodedIndex> {
     let key = format!("{}/{}/{}", crate::data::crc32(data), file.size, file.stamp);
-    if let Some(index) = CodedIndex::open(&*dir.file(name), &key) {
+    if let Some(index) = CodedIndex::open(&*dir.dir.file(name), &key) {
         return Ok(index);
     }
-    Ok(CodedIndex::build(table, file, dir, name, &key, still)?.unwrap_or_else(CodedIndex::none))
+    if dir.made {
+        return Ok(CodedIndex::none());
+    }
+    Ok(CodedIndex::build(table, file, &*dir.dir, name, &key, still)?.unwrap_or_else(CodedIndex::none))
 }
 
 /// `shared(table, im)` and, while habits are off, `dictionariesOnly`: blocks and forgets as the user's lexicon has

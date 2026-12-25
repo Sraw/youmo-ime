@@ -29,6 +29,7 @@ use youmo_engine::stroke::StrokeWords;
 use youmo_engine::text::{Text, lossy, u16s};
 use youmo_engine::user::{BitSet, Entry, WordLists};
 use youmo_engine_ffi::{RsUserWord, Time, Utf16};
+use youmo_typist::base_dictionaries::{Base, Dictionaries, Merged, prepare};
 use youmo_typist::typist::{Key, Typist, nine_key, stroke_key};
 
 thread_local! {
@@ -587,7 +588,9 @@ fn grouped(b: &mut Bench) -> Result<()> {
     use youmo_engine::runtime::keyboard::{CHAIZI_U, PINYIN_18, PINYIN_NINE};
     for (name, first, u) in [("9 keys", PINYIN_NINE.0 + 5, CHAIZI_U.0), ("18 keys", PINYIN_18.0 + 3, CHAIZI_U.0 + 2)] {
         let nine = first == PINYIN_NINE.0 + 5;
-        for _ in 0..b.rounds.div_ceil(4) {
+        for round in 0..b.rounds.div_ceil(4) * 2 {
+            // the keyboard idle between its last key and the first U, or not
+            let idle = round % 2 == 1;
             let mut t = b.typist("rec5k", &[]);
             warm(&t);
             if nine {
@@ -606,7 +609,11 @@ fn grouped(b: &mut Bench) -> Result<()> {
             said(t.reset());
             b.sheet.of(format!("{name}: key 1 again"), || said(t.key(c(first), true)));
             said(t.reset());
-            b.sheet.of(format!("{name}: U"), || said(t.key(c(u), true)));
+            let after = if idle { ", idle before it" } else { "" };
+            if idle {
+                warm(&t);
+            }
+            b.sheet.of(format!("{name}: U{after}"), || said(t.key(c(u), true)));
             b.sheet.of(format!("{name}: the first key after U"), || said(t.key(c(first), true)));
             b.sheet.of(format!("{name}: the second after U"), || said(t.key(c(first), true)));
             said(t.reset());
@@ -686,6 +693,53 @@ fn table(b: &mut Bench) -> Result<()> {
             let d = crate::table::dictionary(&file.to_string_lossy())?;
             b.sheet
                 .of(format!("{}: codes by character, of {} entries", table.name, d.size()), || d.encode(&u16s("我们")));
+        }
+    }
+    Ok(())
+}
+
+/// The indexes of a dictionary merged into the base, made by the app, and 笔画 typed with one: of WORK/merged.txt
+/// (`words:<n>`'s) and the text pack WORK/text.youmopack.
+fn merged(b: &mut Bench) -> Result<()> {
+    let at = b.work.join("merged");
+    let _ = std::fs::remove_dir_all(&at);
+    let base = said(Base::of_pack(&b.work.join("text.youmopack")));
+    let on = |ims: &[&str]| Dictionaries::new(&at).typing(ims.iter().map(|s| s.to_string()).collect());
+    let lines = b.work.join("merged.lines");
+    let mut from = said(std::fs::File::open(b.work.join("merged.txt")));
+    let words = said(prepare(&mut from, "merged.txt", &lines, Some(&base), None)).words;
+    said(on(&[]).import(&lines, "merged", words));
+    b.sheet.of(format!("{words} words compiled"), || said(on(&[]).make(Some(&base))));
+    let mut sizes = String::new();
+    for (name, im) in [("五笔 86 and 98", im::WUBI), ("笔画", im::STROKE)] {
+        for _ in 0..3 {
+            b.sheet.of(format!("their index for {name}"), || said(on(&[im]).make(Some(&base))));
+            for file in said(std::fs::read_dir(&at)).flatten().filter(|f| {
+                let name = f.file_name().to_string_lossy().into_owned();
+                name.ends_with(".ymc") || name == ".merged.indexed"
+            }) {
+                sizes = format!("{sizes} {}={}", file.file_name().to_string_lossy(), said(file.metadata()).len());
+                said(std::fs::remove_file(file.path()));
+            }
+        }
+    }
+    println!("#{sizes}");
+    said(on(&[im::STROKE]).make(Some(&base)));
+    let k = |n: &str| Key::Char(stroke_key(n).expect("a stroke key"));
+    for with in [false, true] {
+        let mut t = b.typist("rec5k", &[]);
+        let seen = said(on(&[]).seen(Some(&base)));
+        let none = Merged { dictionary: None, token: String::new(), stale: false, pending: false, unindexed: false };
+        said(t.set_additions_merged("", "", "", if with { &seen } else { &none }));
+        said(t.set_method(im::STROKE, true));
+        said(t.field("", true, true));
+        warm(&t);
+        for round in 0..b.rounds {
+            for (i, key) in ["h", "s", "split", "p", "n", "split", "s"].into_iter().enumerate() {
+                let first = if round == 0 { ", the first time" } else { "" };
+                b.sheet.of(format!("merged {with}: key {}{first}", i + 1), || said(t.key(k(key), true)));
+            }
+            said(t.reset());
         }
     }
     Ok(())
@@ -1194,7 +1248,7 @@ fn whose(b: &mut Bench) -> Result<()> {
     Ok(())
 }
 
-const PROBES: &str = "undo run latin open grouped stroke table table-keys state unicode voice glide phrases small english filter snapshot rubbing whose";
+const PROBES: &str = "undo run latin open grouped stroke table merged table-keys state unicode voice glide phrases small english filter snapshot rubbing whose";
 
 /// `audit-2a <text pack's directory> <work dir> <probe>[,<probe>...]`: `seed:<sets dir>` first, once.
 pub fn command(operands: &[String], o: &Options) -> Result<i32> {
@@ -1232,6 +1286,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
             "grouped" => grouped(&mut b)?,
             "stroke" => stroke(&mut b)?,
             "table" => table(&mut b)?,
+            "merged" => merged(&mut b)?,
             "table-keys" => table_keys(&mut b)?,
             "state" => state(&mut b)?,
             "unicode" => unicode(&mut b)?,

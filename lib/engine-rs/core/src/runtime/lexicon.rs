@@ -7,6 +7,7 @@
 
 use super::assets::EngineAssets;
 use super::learner::{Learner, prediction_off};
+use super::tables::Indexes;
 use super::{UserWord, UserWordKind};
 use crate::english::EnglishBlocks;
 use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
@@ -41,6 +42,8 @@ pub struct Additions {
     pub dictionary: Option<MergedRef>,
     /// Where tables keep their index of the merged file's words (`indexes`); None for none kept.
     pub indexes: Option<Arc<dyn UserFiles>>,
+    /// The app makes them: only opened here, none written there.
+    pub indexes_made: bool,
     /// `dictionaryStale`: compiled against another base, its words the base now has left to the base.
     pub dictionary_stale: bool,
     /// `dictionaryPending`: some enabled dictionaries not merged yet, so a removed word forgets no learning.
@@ -117,7 +120,8 @@ pub struct Lexicon<'d> {
 
 fn keep_stroke_words(assets: &EngineAssets, additions: Option<&Additions>) {
     if let Some(shelf) = assets.shelf() {
-        shelf.keep_stroke_words(additions.and_then(|a| a.indexes.as_deref()));
+        let kept = additions.filter(|a| !a.indexes_made);
+        shelf.keep_stroke_words(kept.and_then(|a| a.indexes.as_deref()));
     }
 }
 
@@ -226,8 +230,9 @@ impl<'d> Lexicon<'d> {
     }
 
     /// `UserAdditions.indexes`.
-    pub fn indexes(&self) -> Option<Arc<dyn UserFiles>> {
-        self.additions.as_ref().and_then(|a| a.indexes.clone())
+    pub fn indexes(&self) -> Option<Indexes> {
+        let a = self.additions.as_ref()?;
+        Some(Indexes { dir: a.indexes.clone()?, made: a.indexes_made })
     }
 
     /// `englishBlocks`: English's blocked words, read at first need.

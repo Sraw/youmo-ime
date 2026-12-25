@@ -2925,12 +2925,14 @@ export function turnBase(dir: string, name: string, on: boolean): Promise<BasePi
 /** false where one of its files stays. */
 export function deleteBase(dir: string, name: string): Promise<boolean>;
 
-/** The dictionaries on compiled for the text pack in packFd into merged.ymd, which the keyboard reads at its next field. */
-export function makeBase(dir: string, packFd: number, packOffset: number, packLength: number): Promise<BaseMade>;
+/** The dictionaries on compiled for the text pack in packFd into merged.ymd, which the keyboard reads at its next field,
+ *  and indexed for the code tables and 笔画 among ims, the input methods on. */
+export function makeBase(dir: string, packFd: number, packOffset: number, packLength: number, ims: string[]): Promise<BaseMade>;
 
 /** The compiled file behind its sources or for another pack: makeBase owed. unasked (not the user's own look at the
  *  dictionaries): not where it failed on them, or ended the app twice. */
-export function baseOwed(dir: string, packFd: number, packOffset: number, packLength: number, unasked: boolean): Promise<boolean>;
+export function baseOwed(dir: string, packFd: number, packOffset: number, packLength: number, ims: string[], unasked: boolean):
+  Promise<boolean>;
 
 /** Tapped: deleteBefore/deleteAfter UTF-16 units go, text in their place, the cursor cursor units into it. */
 export interface AddressOffer {

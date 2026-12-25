@@ -73,6 +73,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **鸿蒙：「关于」多了内置数据的版本、本机处理器、提交时间和开发者页**：开发者页里有能导出的日志（没有你打的字、词和剪贴板内容）、编辑器信息检查器、引擎出错次数。内置数据超过半年时首页提醒更新。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
 - **旧手机上打字更跟手**：笔画每次切过来后第一次按分词不再卡一下（文字包 v5 起；旧文字包头一次用时先整理一遍，之后就快），英文全键盘每个键快了一倍，九键和 14、18 键第一次按 U 拆字也不停顿。
+- **并入基础词库的词笔画也打得出了**：用 **分词** 打，排在词典自带的词后面。鸿蒙、iPhone 上，五笔这些码表以前也打不出这些词，现在和安卓一样能打；升级后打开一次 App，它会在后台整理好。
 
 ### 修复
 
@@ -213,6 +214,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **HarmonyOS: the input methods can be dragged into order, and one removed can be put back**.
 - **HarmonyOS: the voice pack's line says whether this phone writes while you speak or a part at a time** (the enhanced pack, once you have spoken a few times).
 - **HarmonyOS: 关于 has the version of the built-in data, this phone's processor, the commit's time and a 开发者 page**, with a log that can be exported (nothing you typed, no words, no clipboard), an inspector of what a field says it is, and the count of engine errors. The home page says so when the built-in data is over half a year old.
+- **Typing keeps up better on old phones**: the first 分词 after switching to strokes no longer stalls (from text pack v5 on; with an older one the words are sorted once, at first use), an English key takes half the time, and the first U on nine, 14 and 18 keys does not pause.
+- **Words merged into the base dictionary can be typed by strokes**, with **分词**, after the dictionary's own. On HarmonyOS and iPhone, Wubi and the other tables with rules for words could not type them either and now do, as on Android; after the update open the app once and it prepares them in the background.
 
 ### Fixes
 

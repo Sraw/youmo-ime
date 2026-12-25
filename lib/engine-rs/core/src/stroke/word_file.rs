@@ -9,6 +9,7 @@ use super::{Strokes, float_to_int_bits};
 use crate::data::write::{BitWriter, Container, Sink, meta_bytes, packed, width_for};
 use crate::data::{BitPacked, Bytes, DataError, DataFile, Result, Vocabulary, java_max};
 use crate::platform::LogFile;
+use crate::user::dictionary_file::DictionaryFile;
 use std::io::{self, Write};
 use std::ops::Range;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -46,6 +47,21 @@ impl Texts for Vocabulary<'_> {
 
     fn char_at(&self, id: usize, at: usize) -> u16 {
         Vocabulary::char_at(self, id, at)
+    }
+}
+
+/// A merged dictionary's, by place.
+impl Texts for DictionaryFile<'_> {
+    fn size(&self) -> usize {
+        self.size as usize
+    }
+
+    fn length(&self, place: usize) -> usize {
+        self.units(place as i32)
+    }
+
+    fn char_at(&self, place: usize, at: usize) -> u16 {
+        self.unit(place as i32, at)
     }
 }
 
@@ -390,6 +406,18 @@ mod tests {
     use crate::data::CodeTable;
     use crate::data::code_table::tests::table_of_units;
     use std::collections::BTreeMap;
+
+    #[test]
+    fn a_merged_dictionarys_texts_are_read_a_unit_at_a_time() {
+        let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/user/merged.ymd")).unwrap();
+        let file = DictionaryFile::open(&bytes, true).unwrap();
+        assert!(file.size > 0);
+        for place in 0..file.size {
+            let text: Vec<u16> =
+                (0..Texts::length(&file, place as usize)).map(|i| Texts::char_at(&file, place as usize, i)).collect();
+            assert_eq!(text, file.text(place));
+        }
+    }
 
     struct Words(Vec<Vec<u16>>);
 

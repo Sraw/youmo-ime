@@ -113,6 +113,10 @@ impl<'d> Shelf<'d> {
         read.map(Some).map_err(|error| LoadError::Format { file, error })
     }
 
+    pub fn strokes(&self) -> Option<&'d Strokes<'d>> {
+        self.strokes
+    }
+
     /// `strokeIndex()`: None without the strokes.
     pub fn stroke_index(&self) -> Option<Rc<StrokeIndex<'d, 'd>>> {
         let strokes = self.strokes?;

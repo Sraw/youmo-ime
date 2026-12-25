@@ -62,6 +62,7 @@ struct YoumoApp: App {
         AddressesView.seed(UserDefaults.standard.string(forKey: "testAddresses"))
         #endif
         if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
+        BaseShelf.updateOwed()
     }
 
     var body: some SwiftUI.Scene {

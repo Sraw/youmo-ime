@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::sentence::CharSet;
-use super::word_file::{BASE, Listed, Making, WordFile};
+use super::word_file::{BASE, Listed, Making, Texts, WordFile};
 use super::{ModelWords, StrokeKeys, Strokes, java_compare};
 use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
@@ -151,91 +151,8 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
     }
 
     /// [find](Self::find)'s words by id, [sets] the characters each part starts.
-    pub fn find_ids(&self, parts: &[Vec<u16>], sets: &[Rc<CharSet>], most: usize) -> Found<'_, 's, 'a> {
-        let n = parts.len();
-        let mut found = Found {
-            words: self,
-            sets: sets.to_vec(),
-            on_first: false,
-            long: None,
-            queue: JavaHeap::default(),
-            seen: HashSet::new(),
-            looked: 0,
-            looks: 0,
-        };
-        if !(MIN_LENGTH..=MAX_LENGTH).contains(&n) {
-            return found;
-        }
-        // few enough to walk whole, likeliest first
-        if n > BUCKETED {
-            found.long = Some(0);
-            found.looks = most;
-            return found;
-        }
-        let few = self.few_first(&parts[0]);
-        let ranges = match &few {
-            Some(chars) => chars.iter().map(|&c| self.first_range(n, c)).collect(),
-            None => match self.bucket_ranges(parts) {
-                Some(r) => r,
-                None => return found,
-            },
-        };
-        found.on_first = few.is_some();
-        let any = parts.iter().any(|p| p.first().is_none_or(|&f| f == StrokeKeys::WILDCARD));
-        found.looks = most.min(if few.is_none() && any { MAX_LOOKED_ANY } else { MAX_LOOKED });
-        let b = self.file();
-        let ids = if found.on_first { b.by_first() } else { b.ids() };
-        for r in ranges {
-            if r.start < r.end {
-                found.queue.offer([r.start, r.end - 1, b.score(ids.get(r.start)).to_bits() as usize]);
-            }
-        }
-        found
-    }
-
-    // the characters [part] starts where few: each a run of its words, walked alone
-    fn few_first(&self, part: &[u16]) -> Option<Vec<u16>> {
-        if part.is_empty() || part.contains(&StrokeKeys::WILDCARD) {
-            return None;
-        }
-        let t = &self.strokes.table;
-        let range = t.prefix_range(part);
-        if range.is_empty() || range.len() > FEW_ENTRIES {
-            return None;
-        }
-        let mut seen = HashSet::new();
-        Some(
-            range
-                .filter(|&e| self.strokes.code_point(e) <= 0xFFFF)
-                .map(|e| t.text_char(e, 0))
-                .filter(|&c| seen.insert(c))
-                .collect(),
-        )
-    }
-
-    // the words of [n] characters, the first [c]: by_first sorts by length, then first character
-    fn first_range(&self, n: usize, c: u16) -> Range<usize> {
-        let v = self.vocabulary;
-        let before = |id: usize| v.length(id) < n || v.length(id) == n && v.char_at(id, 0) < c;
-        let at_or_before = |id: usize| v.length(id) < n || v.length(id) == n && v.char_at(id, 0) <= c;
-        let by_first = self.file().by_first();
-        lowest(by_first, |id| !before(id))..lowest(by_first, |id| !at_or_before(id))
-    }
-
-    fn bucket_ranges(&self, parts: &[Vec<u16>]) -> Option<Vec<Range<usize>>> {
-        let mut bucket_ids = vec![BASE[parts.len()]];
-        let mut unit = 1;
-        for p in parts {
-            let strokes: Vec<usize> = match p.first() {
-                None => (0..Strokes::KEYS.len()).collect(),
-                Some(&f) if f == StrokeKeys::WILDCARD => (0..Strokes::KEYS.len()).collect(),
-                Some(&f) => vec![Strokes::KEYS.iter().position(|&k| k == f)?],
-            };
-            bucket_ids = bucket_ids.iter().flat_map(|&id| strokes.iter().map(move |&s| id + s * unit)).collect();
-            unit *= Strokes::KEYS.len();
-        }
-        let file = self.file();
-        Some(bucket_ids.into_iter().map(|b| file.bucket(b)).collect())
+    pub fn find_ids(&self, parts: &[Vec<u16>], sets: &[Rc<CharSet>], most: usize) -> Found<'_, Vocabulary<'a>> {
+        find_ids(self.file(), self.vocabulary, self.strokes, parts, sets, most)
     }
 
     // what an empty part starts
@@ -263,6 +180,98 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
                 .zip(parts)
                 .all(|(c, p)| p.is_empty() || self.strokes.matches(c as i32, p, StrokeKeys::WILDCARD, false))
     }
+}
+
+/// [`StrokeWords::find_ids`] among [file]'s words, whose texts [texts] has.
+pub fn find_ids<'w, T: Texts>(
+    file: &'w WordFile,
+    texts: &'w T,
+    strokes: &Strokes,
+    parts: &[Vec<u16>],
+    sets: &[Rc<CharSet>],
+    most: usize,
+) -> Found<'w, T> {
+    let n = parts.len();
+    let mut found = Found {
+        file,
+        texts,
+        sets: sets.to_vec(),
+        on_first: false,
+        long: None,
+        queue: JavaHeap::default(),
+        seen: HashSet::new(),
+        looked: 0,
+        looks: 0,
+    };
+    if !(MIN_LENGTH..=MAX_LENGTH).contains(&n) {
+        return found;
+    }
+    // few enough to walk whole, likeliest first
+    if n > BUCKETED {
+        found.long = Some(0);
+        found.looks = most;
+        return found;
+    }
+    let few = few_first(strokes, &parts[0]);
+    let ranges = match &few {
+        Some(chars) => chars.iter().map(|&c| first_range(file, texts, n, c)).collect(),
+        None => match bucket_ranges(file, parts) {
+            Some(r) => r,
+            None => return found,
+        },
+    };
+    found.on_first = few.is_some();
+    let any = parts.iter().any(|p| p.first().is_none_or(|&f| f == StrokeKeys::WILDCARD));
+    found.looks = most.min(if few.is_none() && any { MAX_LOOKED_ANY } else { MAX_LOOKED });
+    let ids = if found.on_first { file.by_first() } else { file.ids() };
+    for r in ranges {
+        if r.start < r.end {
+            found.queue.offer([r.start, r.end - 1, file.score(ids.get(r.start)).to_bits() as usize]);
+        }
+    }
+    found
+}
+
+// the characters [part] starts where few: each a run of its words, walked alone
+fn few_first(strokes: &Strokes, part: &[u16]) -> Option<Vec<u16>> {
+    if part.is_empty() || part.contains(&StrokeKeys::WILDCARD) {
+        return None;
+    }
+    let t = &strokes.table;
+    let range = t.prefix_range(part);
+    if range.is_empty() || range.len() > FEW_ENTRIES {
+        return None;
+    }
+    let mut seen = HashSet::new();
+    Some(
+        range
+            .filter(|&e| strokes.code_point(e) <= 0xFFFF)
+            .map(|e| t.text_char(e, 0))
+            .filter(|&c| seen.insert(c))
+            .collect(),
+    )
+}
+
+// the words of [n] characters, the first [c]: by_first sorts by length, then first character
+fn first_range(file: &WordFile, texts: &impl Texts, n: usize, c: u16) -> Range<usize> {
+    let before = |id: usize| texts.length(id) < n || texts.length(id) == n && texts.char_at(id, 0) < c;
+    let at_or_before = |id: usize| texts.length(id) < n || texts.length(id) == n && texts.char_at(id, 0) <= c;
+    lowest(file.by_first(), |id| !before(id))..lowest(file.by_first(), |id| !at_or_before(id))
+}
+
+fn bucket_ranges(file: &WordFile, parts: &[Vec<u16>]) -> Option<Vec<Range<usize>>> {
+    let mut bucket_ids = vec![BASE[parts.len()]];
+    let mut unit = 1;
+    for p in parts {
+        let strokes: Vec<usize> = match p.first() {
+            None => (0..Strokes::KEYS.len()).collect(),
+            Some(&f) if f == StrokeKeys::WILDCARD => (0..Strokes::KEYS.len()).collect(),
+            Some(&f) => vec![Strokes::KEYS.iter().position(|&k| k == f)?],
+        };
+        bucket_ids = bucket_ids.iter().flat_map(|&id| strokes.iter().map(move |&s| id + s * unit)).collect();
+        unit *= Strokes::KEYS.len();
+    }
+    Some(bucket_ids.into_iter().map(|b| file.bucket(b)).collect())
 }
 
 /// What a [`WordFile`] of [data]'s words is told apart by: the pack's two files it is made of.
@@ -301,9 +310,10 @@ fn lowest(ids: Listed, past: impl Fn(usize) -> bool) -> usize {
     lo
 }
 
-/// [`StrokeWords::find`]'s words by id, as the Kotlin sequence yields them.
-pub struct Found<'w, 's, 'a> {
-    words: &'w StrokeWords<'s, 'a>,
+/// [`find_ids`]' words, as the Kotlin sequence yields them.
+pub struct Found<'w, T> {
+    file: &'w WordFile,
+    texts: &'w T,
     // the characters each part starts
     sets: Vec<Rc<CharSet>>,
     on_first: bool,
@@ -315,14 +325,12 @@ pub struct Found<'w, 's, 'a> {
     looks: usize,
 }
 
-impl Iterator for Found<'_, '_, '_> {
+impl<T: Texts> Iterator for Found<'_, T> {
     type Item = usize;
 
     fn next(&mut self) -> Option<usize> {
-        let v = self.words.vocabulary;
-        let sets = &self.sets;
+        let (v, b, sets) = (self.texts, self.file, &self.sets);
         let fits = |id: usize| v.length(id) == sets.len() && (0..).zip(sets).all(|(i, s)| s.has(v.char_at(id, i)));
-        let b = self.words.file();
         if let Some(at) = self.long.as_mut() {
             while *at < b.long().len() && self.looked < self.looks {
                 let word = b.long().get(*at);

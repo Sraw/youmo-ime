@@ -51,6 +51,7 @@ impl Keyboard {
             token: merged.token,
             stale: merged.stale,
             pending: false,
+            unindexed: false,
         };
         self.typist().set_additions_merged(&phrases, &common_words, &rare_chars, &merged).map_err(failed)
     }

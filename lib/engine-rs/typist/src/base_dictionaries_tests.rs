@@ -463,3 +463,100 @@ fn the_only_dictionary_cancelled_leaves_an_empty_base() {
     assert!(matches!(done, Err(Refusal::Cancelled)), "{done:?}");
     assert_eq!(names(&d.dir), Vec::<String>::new());
 }
+
+const KEPT: &str = "merged.engine-wubi.ymc";
+
+// the text pack of the engine's goldens, its base with their tables
+fn with_tables(name: &str) -> (PathBuf, Base) {
+    let files = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/engine/files");
+    let read = |f: &str| fs::read(files.join(f)).unwrap();
+    let data = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/fixture.data")).unwrap();
+    let names = ["engine/stroke.data", "engine/table/wbx.data", "engine/table/wbx98.data", "engine/table/cj.data"];
+    let mut entries = vec![("manifest.json", b"{}".to_vec()), (PINYIN_DATA, data)];
+    entries.extend(names.map(|f| (f, read(f))));
+    let entries: Vec<(&str, &[u8])> = entries.iter().map(|(n, b)| (*n, &b[..])).collect();
+    let pack = scratch(name).join("text.youmopack");
+    fs::write(&pack, youmo_pack::testing::stored_zip(&entries)).unwrap();
+    let base = Base::of_pack(&pack).unwrap();
+    (pack, base)
+}
+
+// the first two strokes of each of [word]'s characters, split
+fn split_strokes(base: &Base, word: &str) -> String {
+    let data = &base.tables.iter().find(|t| t.0 == im::STROKE).unwrap().1;
+    let table = CodeTable::open(data, false).unwrap();
+    let of = |c: char| {
+        let at = (0..table.size()).find(|&i| String::from_utf16_lossy(&table.text(i)) == c.to_string()).unwrap();
+        String::from_utf16_lossy(&table.code(at)).chars().take(2).collect::<String>()
+    };
+    word.chars().map(of).collect::<Vec<_>>().join("'")
+}
+
+#[test]
+fn the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them() {
+    let (pack, base) = with_tables("base-indexed-pack");
+    let at = scratch("base-indexed");
+    let dir = at.join("dicts");
+    let typing = |ims: &[&str]| Dictionaries::new(&dir).typing(ims.iter().map(|s| s.to_string()).collect());
+    let there = || names(&dir).into_iter().filter(|f| is_index(f)).collect::<Vec<_>>();
+    // the keyboard's own, which makes nothing and owes nothing
+    let keyboard = Dictionaries::new(&dir);
+    let word = "乲义么义乲";
+    let keys = split_strokes(&base, word);
+    let types = || {
+        let mut t = Typist::open(&pack, None, ZONE, NOW).unwrap();
+        t.set_method(im::STROKE, true).unwrap();
+        t.set_additions_merged("", "", "", &keyboard.seen(Some(&base)).unwrap()).unwrap();
+        keys.chars().for_each(|c| _ = t.key(Key::Char(c), true).unwrap());
+        t.candidates(0, 100).unwrap().contains(&word.to_string())
+    };
+    imported(&typing(&[]), &at, "mine", &format!("{word} ni hao ni hao ni 1\n")).unwrap();
+    // as 0.8.0 left it: compiled, no index
+    typing(&[im::PINYIN]).make(Some(&base)).unwrap().unwrap();
+    assert!(there().is_empty() && !types());
+    let before = keyboard.seen(Some(&base)).unwrap().token;
+    let both = typing(&[im::PINYIN, im::WUBI, im::STROKE]);
+    assert!(both.owed(Some(&base), true).unwrap() && !keyboard.owed(Some(&base), true).unwrap());
+    assert_eq!(both.make(Some(&base)).unwrap(), None, "no word compiled again");
+    assert_eq!(there(), [KEPT, "merged.engine-wubi98.ymc", tables::STROKES_INDEX]);
+    assert!(!both.owed(Some(&base), false).unwrap() && both.marked().is_none());
+    assert_ne!(keyboard.seen(Some(&base)).unwrap().token, before, "the keyboard reads them");
+    assert!(types());
+    // another import is theirs too; an input method taken off leaves no file
+    imported(&both, &at, "more", "乲义 ni hao 1\n").unwrap();
+    both.make(Some(&base)).unwrap().unwrap();
+    assert!(!both.owed(Some(&base), false).unwrap() && types());
+    let strokes = typing(&[im::STROKE]);
+    imported(&strokes, &at, "last", "么义 ni hao 1\n").unwrap();
+    strokes.make(Some(&base)).unwrap().unwrap();
+    assert_eq!(there(), [tables::STROKES_INDEX]);
+    // they go with the words
+    for name in ["mine", "more", "last"] {
+        assert!(strokes.delete(name).unwrap());
+    }
+    strokes.make(Some(&base)).unwrap();
+    assert!(there().is_empty() && !dir.join(INDEXED).exists());
+}
+
+#[test]
+fn an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_asked() {
+    let (_, base) = with_tables("base-unindexed-pack");
+    let at = scratch("base-unindexed");
+    let d = Dictionaries::new(&at.join("dicts")).typing(vec![im::WUBI.into(), im::STROKE.into()]);
+    imported(&d, &at, "mine", "乲义 ni hao 1\n").unwrap();
+    let in_its_way = d.path(tables::STROKES_INDEX);
+    fs::create_dir_all(in_its_way.join("full")).unwrap();
+    assert_eq!(d.make(Some(&base)).unwrap().unwrap().words, 1);
+    let seen = d.seen(Some(&base)).unwrap();
+    assert!(seen.dictionary.is_some() && !seen.pending && seen.unindexed);
+    assert!(d.path(KEPT).exists());
+    assert!(!d.owed(Some(&base), true).unwrap() && d.owed(Some(&base), false).unwrap());
+    fs::remove_dir_all(&in_its_way).unwrap();
+    d.make(Some(&base)).unwrap();
+    assert!(in_its_way.is_file() && !d.owed(Some(&base), false).unwrap());
+    // killed twice at it: the page's alone
+    fs::remove_file(d.path(INDEXED)).unwrap();
+    assert!(d.owed(Some(&base), true).unwrap());
+    fs::write(d.path(FAILED), d.work_stamp(Some(&base)).unwrap()).unwrap();
+    assert!(!d.owed(Some(&base), true).unwrap() && d.owed(Some(&base), false).unwrap());
+}

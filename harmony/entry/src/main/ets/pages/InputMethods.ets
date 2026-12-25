@@ -1,6 +1,7 @@
 // 输入法: the input methods 🌐 goes round, in order; adding, moving and removing them, as Android's page of that name.
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { BaseShelf } from '../common/BaseShelf';
 import { aboutOf, addable, ENABLED_METHODS, movedTo, movedUp, nameOf, putBack, removed } from '../common/InputMethods';
 import { QUICK_SWITCH, Settings, SettingsStore, Writer } from '../common/Settings';
 import { TouchGuide } from '../ime/Speech';
@@ -57,7 +58,7 @@ struct InputMethodsPage {
       this.getUIContext().getPromptAction().showToast({ message: '没能读出设置，这次没保存，稍后再试' });
       return;
     }
-    store.put(ENABLED_METHODS, JSON.stringify(change(now.methods))).catch((e: Error) => {
+    store.put(ENABLED_METHODS, JSON.stringify(change(now.methods))).then(() => this.index(), (e: Error) => {
       hilog.error(DOMAIN, TAG, 'input methods: %{public}s', e.message);
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     });
@@ -65,6 +66,12 @@ struct InputMethodsPage {
     if (this.s.methods.includes(this.gone)) {
       this.gone = '';
     }
+  }
+
+  // the words merged into the base, for a code table or 笔画 put on just now
+  private index(): void {
+    new BaseShelf(this.getUIContext().getHostContext() as common.UIAbilityContext).updateOwed(true)
+      .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base for the input methods: %{public}s', e.message));
   }
 
   private putQuick(on: boolean): void {

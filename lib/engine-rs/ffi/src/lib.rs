@@ -109,6 +109,9 @@ pub struct RsAdditions {
     pub dictionary_stale: bool,
     /// The additions did not read: which dictionaries the user has is unknown.
     pub unread: bool,
+    /// The app makes [indexes], the keyboard only opens them.
+    #[uniffi(default = false)]
+    pub indexes_made: bool,
 }
 
 #[derive(Clone, Debug, uniffi::Record)]
@@ -278,6 +281,7 @@ fn additions(a: RsAdditions, listener: &Arc<dyn EngineListener>) -> Additions {
         rare_chars: a.rare_chars,
         dictionary: a.dictionary.map(|d| MergedRef { path: d.path, stamp: d.stamp }),
         indexes: a.indexes.map(|p| Arc::new(mapped::MappedFiles(Arc::new(StdFiles::new(p)))) as Arc<dyn UserFiles>),
+        indexes_made: a.indexes_made,
         dictionary_stale: a.dictionary_stale,
         dictionary_pending: Some(Rc::new(move || l3.dictionary_pending())),
         merged_unreadable: Some(Rc::new(move || l4.merged_unreadable())),

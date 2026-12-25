@@ -48,7 +48,7 @@ struct BaseDictionariesView: View {
             } header: {
                 Text("导入")
             } footer: {
-                Text("适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。")
+                Text("适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。")
             }
         }
         .navigationTitle("基础词库")
@@ -59,7 +59,7 @@ struct BaseDictionariesView: View {
         .alert("并入基础词库", isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { a in
             Button("取消", role: .cancel) { try? FileManager.default.removeItem(at: a.at) }
             Button("导入词库") { importing(a) }
-        } message: { Text(Self.describe($0.picked) + "\n\n适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。") }
+        } message: { Text(Self.describe($0.picked) + "\n\n适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。") }
         .confirmationDialog(acting?.name ?? "", isPresented: Binding(get: { acting != nil }, set: { if !$0 { acting = nil } }),
                             titleVisibility: .visible, presenting: acting) { r in
             Button(r.on ? "关闭" : "开启") { turn(r) }
@@ -175,7 +175,8 @@ struct BaseDictionariesView: View {
         self.run = run
         change("正在导入…") { dir in
             defer { try? FileManager.default.removeItem(at: a.at) }
-            if let refused = baseImport(dir: dir, lines: a.at.path, name: a.name, words: a.picked.words, pack: Shared.pack?.path, work: run.work) {
+            if let refused = baseImport(dir: dir, lines: a.at.path, name: a.name, words: a.picked.words, pack: Shared.pack?.path, ims: Shared.inputMethods,
+                                        work: run.work) {
                 return Self.notImported(refused, name: a.name)
             }
             DispatchQueue.main.async { status = "导入完成：\(a.name)，\(a.picked.words) 个词" }
@@ -243,6 +244,16 @@ enum BaseShelf {
         }
     }
 
+    /// What a new pack or an input method put on leaves to compile or index, done unasked; not where it failed, or ended
+    /// the app twice: the page's then.
+    static func updateOwed() {
+        guard let dir = Shared.dictionariesDir else { return }
+        queue.async {
+            guard (try? baseOwed(dir: dir.path, pack: Shared.pack?.path, ims: Shared.inputMethods)) == true else { return }
+            DispatchQueue.main.async { change(in: dir, nil) { _, _ in } }
+        }
+    }
+
     /// [work] on the dictionaries in [dir], then their compile with the text pack at [pack], on the queue and kept running
     /// in the background; [done] with what to tell and the list, on the main thread.
     static func change(in dir: URL, pack: String? = Shared.pack?.path, _ work: ((String) throws -> String?)?,
@@ -258,7 +269,7 @@ enum BaseShelf {
             do {
                 told = try work?(dir.path)
                 making = true
-                _ = try baseMake(dir: dir.path, pack: pack)
+                _ = try baseMake(dir: dir.path, pack: pack, ims: Shared.inputMethods)
             } catch {
                 // the change's own failure (a lock, a file it could not remove) is not one of room
                 told = told ?? (making ? "词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。" : LearnedWords.describe(error))
