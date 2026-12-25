@@ -327,7 +327,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     // one queued at a time
     private var warming = false
 
-    // the input method the last context named, and those whose warm up has ended since the settings (run out, or
+    // the input method the last context named, and those whose warm up has ended since the settings or imports (run out, or
     // failed: made at first need instead): no door crossed for them again at each context (a JNA call a time)
     private var warmIm: String? = null
     private val warmed = HashSet<String>()
@@ -633,13 +633,13 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     // read whole, as WordImport reads them: in several calls each would be a batch of its own
     override fun importWords(lines: Sequence<String>, file: String): ImportLayer.Imported =
-        importedOf(door { rust.importWords(time(), lines.toList(), file) })
+        importedOf(door { rust.importWords(time(), lines.toList(), file) }).also { warmed.clear() }
 
     override fun importBatches(): List<ImportLayer.Batch> = door { rust.importBatches() }.map(::batchOf)
 
-    override fun dropImport(batch: Int): Int? = door { rust.dropImport(time(), batch) }?.toInt()
+    override fun dropImport(batch: Int): Int? = door { rust.dropImport(time(), batch) }?.toInt().also { warmed.clear() }
 
-    override fun restoreImport(batch: Int): Boolean = door { rust.restoreImport(time(), batch) }
+    override fun restoreImport(batch: Int): Boolean = door { rust.restoreImport(time(), batch) }.also { warmed.clear() }
 
     override fun importedWords(batch: Int?): List<ImportLayer.Word> = door { rust.importedWords(batch) }.map { ImportLayer.Word(it.text, it.pinyin, it.batch) }
 

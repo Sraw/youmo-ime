@@ -47,6 +47,28 @@ impl LearnClock for Clock {
     }
 }
 
+// what the panic left untold would be taken back again
+#[test]
+fn commits_taken_back_before_a_failure_are_told_so() {
+    let (mut log, _) = in_memory(&Clock::new());
+    log.open();
+    let commits: Vec<Commit> = ["ni", "hao", "le"]
+        .iter()
+        .map(|k| log.record(vec![row(k, "\u{4f60}", k)], &[], &[]).expect("recorded"))
+        .collect();
+    let mut left = 1;
+    log.appended = Some(Box::new(move |_| {
+        assert!(left > 0, "the second fails");
+        left -= 1;
+    }));
+    let failures = Arc::new(AtomicUsize::new(0));
+    let told = failures.clone();
+    let on_error = Arc::new(move |_| _ = told.fetch_add(1, Ordering::SeqCst));
+    let habits = LogHabits::new(Arc::new(Mutex::new(log)), on_error);
+    assert_eq!(habits.undo_all(&commits), [true, false, false]);
+    assert_eq!(failures.load(Ordering::SeqCst), 1);
+}
+
 /// A record in memory, and what it told.
 fn in_memory(clock: &Arc<Clock>) -> (LearnLog, Arc<AtomicUsize>) {
     let told = Arc::new(AtomicUsize::new(0));
