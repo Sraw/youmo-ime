@@ -7,7 +7,7 @@ use crate::small::*;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{CANGJIE, ERBI, PINYIN, STROKE, WUBI_PINYIN, ZIRANMA};
-use youmo_engine::runtime::keyboard::{LOOKUP, event, filter_key, pinyin_nine_key, stroke_key};
+use youmo_engine::runtime::keyboard::{LOOKUP, event, filter_key, pinyin_nine_key, stroke_key, syllable_key};
 use youmo_engine::runtime::settings::TableSettings;
 use youmo_engine::session::Snapshot;
 use youmo_engine::stroke::{FilterAct, StrokeMode};
@@ -307,10 +307,17 @@ fn a_syllable_tapped_on_the_nine_keys_is_filtered_over_every_reading_of_its_keys
         stroke(e, PINYIN, 'n');
         assert_eq!(e.listed(PINYIN), ["高"]);
         e.press(PINYIN, event::BACKSPACE, 0);
-        tone(e, PINYIN, 3);
+        let filtered = tone(e, PINYIN, 3);
         let mut third = e.listed(PINYIN);
         third.sort();
         assert_eq!(third, ["好", "搞"]);
+        // its own reading at the left: still those of the third tone
+        let own = e.press(PINYIN, event::CHAR, syllable_key(0, filtered.syllables_id) as i32);
+        assert_eq!((e.listed(PINYIN), own.syllable_listed), (vec!["好".to_string()], 1));
+        assert!(text(&own.preedit).starts_with("ni hao ma "), "{}", text(&own.preedit));
+        e.press(PINYIN, event::BACKSPACE, 0);
+        e.press(PINYIN, event::CURSOR, 9);
+        e.press(PINYIN, event::TAP, 4);
         stroke(e, PINYIN, 'h');
         let picked = e.press(PINYIN, event::PICK, 0);
         assert_eq!((text(&picked.preedit).as_str(), picked.syllable_listed), ("ni 搞 ma", -1));

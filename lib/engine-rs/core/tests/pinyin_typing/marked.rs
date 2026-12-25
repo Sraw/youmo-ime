@@ -272,9 +272,9 @@ fn read_whole(s: &Snapshot) -> bool {
     s.preedit.iter().enumerate().all(read)
 }
 
-type Board = (&'static str, fn() -> Keys<'static>, Option<&'static NineKeyLetters>, String);
+pub type Board = (&'static str, fn() -> Keys<'static>, Option<&'static NineKeyLetters>, String);
 
-fn boards() -> [Board; 9] {
+pub fn boards() -> [Board; 9] {
     // 注音's groups, and its third tone; more of the groups than of the tone
     let groups: Vec<u16> = (0..9).chain(0..9).map(ZhuyinKeys::group_code).chain([ZhuyinKeys::tone_code(3)]).collect();
     let groups = lossy(&groups);
@@ -306,10 +306,10 @@ fn boards() -> [Board; 9] {
     ]
 }
 
-struct Random(u64);
+pub struct Random(pub u64);
 
 impl Random {
-    fn below(&mut self, n: usize) -> usize {
+    pub fn below(&mut self, n: usize) -> usize {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;

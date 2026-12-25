@@ -491,7 +491,8 @@ impl<'d> PinyinSession<'d> {
         let coarse = CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user };
         let page = self.p.page_size;
         let read_placed = with_phrases(&read);
-        let read_held = coarse.held(Some(&graph), &read_placed, page, &kept);
+        let asked = coarse.asked(&graph, &read_placed, &kept);
+        let read_held = coarse.held(asked, &read_placed, page, &kept);
         // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the
         // input is not their key
         let now = || time.unwrap_or_else(|| self.now());
@@ -537,14 +538,14 @@ impl<'d> PinyinSession<'d> {
         );
         let same = with_aside.aside.is_empty();
         let listed = if same { read_placed } else { with_phrases(&with_aside.candidates) };
-        let held = if same { read_held } else { coarse.held(Some(&graph), &listed, page, &kept) };
+        let held = if same { read_held } else { coarse.held(asked, &listed, page, &kept) };
         let mut aside: HashMap<String, String> = with_aside.aside.into_iter().collect();
         // the common words' replacements first, a pin after them
         let ordered_list = coarse.order(&listed, page, &held);
         let (mut common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
         // a demotion, the user's word on this very candidate, moves it after
         in_blocks(&mut common);
-        let (mut placed_order, demoted, low) = self.place_demoted(common, &held, &kept, &graph, &placed);
+        let (mut placed_order, demoted, low) = self.place_demoted(common, &held, &kept, asked, &graph, &placed);
         // an import is never first for the first being put back or held: the dictionary's next is
         let dictionary_next = match placed_order.first() {
             Some(f) if ordered.tier(f) == Some(Tier::Imported) => placed_order.iter().position(|c| {
@@ -575,6 +576,11 @@ impl<'d> PinyinSession<'d> {
             let now = lossy(m.now());
             if let Some(i) = shown_order.iter().position(|c| c.text == now) {
                 shown_order[..=i].rotate_right(1);
+            } else if !now.is_empty() {
+                // rarer than what is read yet
+                let word = Some(self.p.index.find(m.now()))
+                    .filter(|&w| w >= 0 && self.reading(&graph, graph.start, graph.end(), w).is_some());
+                shown_order.insert(0, cand(now, rest, 0.0, vec![word.unwrap_or(NO_WORD)], vec![rest]));
             }
         } else if let Some(h) = &self.held {
             let now = lossy(&h.pieces[0].text);
@@ -594,6 +600,8 @@ impl<'d> PinyinSession<'d> {
             .chain(&ordered.list)
             .find(|c| fits(c) && !demoted.contains(&ById((*c).clone())))
             .or_else(|| ordered.list.iter().find(fits))
+            // held back or not, else what is around a character chosen shows as keys
+            .or_else(|| ordered.list.iter().find(|c| graph.has_chosen() && c.end == rest))
             .cloned()
             .or_else(|| {
                 placed_order

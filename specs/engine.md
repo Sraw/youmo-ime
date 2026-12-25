@@ -372,11 +372,13 @@ its learning still its own), and handwriting and the tables keep the text before
    (`Sides::order`: the n-gram over the text with three characters each side, on top of what the keys cost the word,
    where the finger fell and a fuzzy sound among it) and the small model picks among the first five with the same
    three after (`read_after`: with more it takes longer and picks no better); the rest follow as the decoder has them.
-   What habits put first and pins are placed after that where the syllable is the input's first, as nothing is filed
+   The character shown is put first though it is rarer than all that is read yet: Space picks the first, and must
+   change nothing. What habits put first and pins are placed after that where the syllable is the input's first, as nothing is filed
    after a syllable not committed (`ranked_after`). With no small model (低档) the decoder's order stands: it looks before only, and is the
    better of the two there. No places are kept for the shown reading, since the wrong character is of another reading
    as often as not: its own characters alone are the first reading at the left, which tapped keeps the syllable
-   listed and changes nothing (`Mark::own`; under a fuzzy sound the first is the reading typed, `own_reading`).
+   listed and changes nothing (`Mark::own`, kept as the cursor moves in it, and by the strokes and tones drawn; a zhuyin syllable of one key
+   stands there in place of the initial that shows alike; under a fuzzy sound the first is the reading typed, `own_reading`).
    Another reading taken there is what its keys read from then on. A character chosen keeps the reading shown if that
    has it, else brings the first of its own (`read_of`), which is what is learned.
    Measured by `youmo-eval mark-readings` (where the character meant is listed, each keyboard; run it before and
@@ -681,8 +683,9 @@ short pieces a line, not every piece of it.
 - **Coarse words** (`CoarseWords`, list `coarse.txt` beside it): never predicted, `PENALTY` lower in
   the decoder, a candidate with one goes past the first page, English never corrects to one. Once
   the user typed one (committed it once) it is theirs and none of this applies: it is ranked and
-  predicted as any word. One with a character chosen for its syllable was asked for too, and is not held back
-  (`CoarseCandidates::held`): every sentence has it then, and the code line reads by the first not held. What goes on the list, and what stays off (words typed on purpose, plain
+  predicted as any word. A coarse character chosen for its syllable was asked for too, and is not held back; a coarse word with a
+  character chosen is not only where nothing else reads all the input (`CoarseCandidates::asked`), so that choosing 你
+  brings no such sentence first, and the code line, which reads by the first not held, shows no raw keys. What goes on the list, and what stays off (words typed on purpose, plain
   anatomy, words common in another sense), is the file's header; single characters are on it too (a vulgar
   character the web made common, such as 肏 or 艹 for `cao`). An `a b + c d` line spells out every pair (操 草 艹 日 with
   逼 美女 妹妹 …): the engine puts such spellings together from single words, so a run of a candidate's words that

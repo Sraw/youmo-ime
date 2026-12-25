@@ -5,10 +5,13 @@
 //! reading chosen.
 
 use crate::boards::{code, codes, first, nine, nine_on, on, plain, scheme, shuangpin};
+use crate::marked::{Random, boards};
 use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
 use std::collections::BTreeSet;
 use youmo_engine::lattice::CoarseWords;
-use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter};
+use youmo_engine::pinyin::{
+    Fuzzy, GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, T9Segmenter, ZhuyinKeys,
+};
 use youmo_engine::rerank::reranker::SentencePicker;
 use youmo_engine::session::{Action, Keys, PinyinParts, Session, Snapshot};
 use youmo_engine::text::{Text, lossy, u16s};
@@ -128,10 +131,13 @@ fn the_reading_shown_tapped_at_the_left_lists_its_characters_and_changes_nothing
             (code(&tapped), bar(&tapped), vec!["好".into(), "号".into()]),
             "{name}"
         );
-        // again, the same
+        // again, the same, and with the cursor moved in it
         assert_eq!(shown(&s.bar(&own, "hao")), ["好", "号"], "{name}");
+        // (one key's letters are one place)
+        let moved = if name == "xiaohe 9" { own } else { s.mark(at + 1) };
+        assert_eq!((shown(&moved), moved.syllable_listed), (vec!["好".into(), "号".into()], 1), "{name}");
         // another as ever
-        let gao = s.bar(&own, "gao");
+        let gao = s.bar(&moved, "gao");
         assert_eq!((code(&gao), gao.syllable_listed), ("ni gao'ma".into(), -1), "{name}");
         assert_eq!(shown(&s.mark(at)), ["搞", "高"], "{name}: a reading taken is what its keys read");
         s.end();
@@ -336,6 +342,18 @@ fn what_is_learned_is_the_reading_of_the_character_chosen() {
 // @Uat("PY-438")
 #[test]
 fn a_character_held_off_the_first_page_chosen_leaves_the_rest_as_it_reads() {
+    // one that only makes a coarse word with those beside it, whatever they are
+    let l = lexicon(&[("你", -2.0, "ni"), ("好", -2.5, "hao"), ("号", -3.0, "hao"), ("吗", -3.0, "ma")], &[]);
+    let mut s = on(l, nine(), |p| {
+        p.spell = true;
+        p.prediction = false;
+        p.coarse = CoarseWords::of(&["号吗".into()], |w| l.index.find(&u16s(w)));
+    });
+    s.keys("6442662");
+    s.mark(4);
+    s.take("号");
+    let chosen = s.end();
+    assert_eq!((code(&chosen), first(&chosen)), ("ni 号 ma".into(), "你号吗".into()));
     for (keys, typed) in [(nine as fn() -> Keys<'static>, "6442662"), (|| plain(PinyinSegmenter::new()), "nihaoma")] {
         let l = words();
         let mut s = on(l, keys(), |p| {
@@ -348,7 +366,142 @@ fn a_character_held_off_the_first_page_chosen_leaves_the_rest_as_it_reads() {
         s.mark(4);
         s.take("号");
         let chosen = s.end();
-        assert_eq!((code(&chosen), first(&chosen)), ("ni 号 ma".into(), "你号吗".into()));
+        assert_eq!((code(&chosen), first(&chosen)), ("ni 号 ma".into(), "你号妈".into()));
         assert_eq!(chosen.preedit_syllables.len(), 3);
     }
+}
+
+#[test]
+fn an_innocent_character_chosen_brings_no_coarse_word_forward() {
+    let l = lexicon(
+        &[("操", -2.0, "cao"), ("曹", -3.5, "cao"), ("你", -2.0, "ni"), ("妈", -2.5, "ma"), ("吗", -3.5, "ma")],
+        &[("操", "你", -0.1), ("你", "妈", -0.1)],
+    );
+    for (keys, typed) in [(nine as fn() -> Keys<'static>, "2266462"), (|| plain(PinyinSegmenter::new()), "caonima")] {
+        for (at, picked) in [(4, "你"), (7, "妈")] {
+            let mut s = on(l, keys(), |p| {
+                p.spell = true;
+                p.prediction = false;
+                p.coarse = CoarseWords::of(&["操你妈".into()], |w| l.index.find(&u16s(w)));
+            });
+            let before = s.keys(typed);
+            assert_ne!(first(&before), "操你妈");
+            s.mark(at);
+            s.take(picked);
+            let chosen = s.end();
+            assert_ne!(first(&chosen), "操你妈");
+            assert!(first(&chosen).contains(picked), "{:?}", shown(&chosen));
+        }
+    }
+}
+
+// the character shown is the first listed however rare, and what is around it stays, on every keyboard
+// @Uat("PY-437")
+#[test]
+fn what_is_shown_is_listed_first_and_a_space_changes_nothing() {
+    let mut all = WORDS.to_vec();
+    let rare: Vec<String> = (0..700).map(|i| char::from_u32(0x5200 + i).unwrap().to_string()).collect();
+    let readings = ["gao", "han", "ni", "ma", "hao", "an", "fang"];
+    let add = |(i, c): (usize, &'static String)| (c.as_str(), -4.0 - i as f32 / 100.0, readings[i % 7]);
+    let rare: &'static [String] = Vec::leak(rare);
+    all.extend(rare.iter().enumerate().map(add).filter(|(c, ..)| WORDS.iter().all(|w| w.0 != *c)));
+    let l = lexicon(&all, &[]);
+    const GROUPS: [&str; 10] = ["qw", "er", "tyu", "iop", "as", "dfg", "hjkl", "zxc", "vb", "nm"];
+    static OWN: std::sync::OnceLock<NineKeyLetters> = std::sync::OnceLock::new();
+    let own = OWN.get_or_init(|| NineKeyLetters::custom(&GROUPS));
+    let mut far = 0;
+    let own_board = ("own", (|| nine_on(OWN.get().unwrap())) as fn() -> Keys<'static>, Some(own), "nihaomgfzy".into());
+    for (name, keys, letters, alphabet) in boards().into_iter().chain([own_board]) {
+        for small in [false, true] {
+            for seed in 1..12u64 {
+                let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+                let mut s = on(l, keys(), |p| {
+                    p.spell = true;
+                    p.prediction = false;
+                    p.page_size = 9;
+                    if small {
+                        p.reranker = Some(Box::new(First(std::rc::Rc::default())));
+                    }
+                });
+                let count = alphabet.chars().count();
+                let typed: String = (0..9).map(|_| alphabet.chars().nth(random.below(count)).unwrap()).collect();
+                s.keys(&codes(letters, &typed));
+                for _ in 0..6 {
+                    let before = s.end();
+                    let syllables = s.s.syllables_shown();
+                    if syllables.is_empty() {
+                        break;
+                    }
+                    let at = random.below(syllables.len());
+                    let tapped = s.mark(syllables[at].place as i32);
+                    if tapped.syllable_listed < 0 || syllables[at].text.is_empty() {
+                        continue;
+                    }
+                    let now = lossy(&syllables[at].text);
+                    assert_eq!(first(&tapped), now, "{name} {seed}: {}", code(&before));
+                    assert_eq!(code(&tapped), code(&before), "{name} {seed}");
+                    s.act(Action::Pick(0));
+                    let same = s.end();
+                    if same.preedit.is_empty() || syllables.len() == 1 {
+                        break;
+                    }
+                    let kept = s.s.syllables_shown().iter().any(|x| x.at == syllables[at].at && lossy(&x.text) == now);
+                    assert!(kept || lossy(&same.preedit).contains(&now), "{name} {seed}: {}", code(&same));
+                    s.mark(syllables[at].place as i32);
+                    let listed = s.s.candidates(0, 400);
+                    let n = random.below(listed.len());
+                    let text = lossy(&listed[n].text);
+                    far += usize::from(n > 64);
+                    s.act(Action::Pick(n as i32));
+                    assert!(code(&s.end()).contains(&text), "{name} {seed}: {text}");
+                }
+            }
+        }
+    }
+    assert!(far > 100, "{far}");
+}
+
+#[test]
+fn a_syllable_of_one_zhuyin_key_is_the_first_at_the_left_and_stays_when_tapped() {
+    let l = lexicon(
+        &[("你", -2.0, "ni"), ("是", -2.0, "shi"), ("时", -2.5, "shi"), ("四", -3.0, "si"), ("谁", -3.0, "shei")],
+        &[],
+    );
+    let mut s = on(l, nine_on(ZhuyinKeys::nine()), |p| {
+        p.spell = true;
+        p.prediction = false;
+    });
+    let group = |c: char| GROUP_SYMBOLS.iter().position(|g| g.contains(c)).unwrap();
+    for c in "ㄋㄧㄕㄕㄟ".chars() {
+        s.act(Action::key(ZhuyinKeys::group_code(group(c))));
+    }
+    let shi = s.s.syllables_shown()[1].clone();
+    assert_eq!(lossy(&shi.text), "是");
+    let tapped = s.mark(shi.place as i32 + 1);
+    assert_eq!(bar(&tapped)[0], "ㄕ", "{:?}", bar(&tapped));
+    assert_eq!(bar(&tapped).iter().filter(|b| *b == "ㄕ").count(), 1);
+    assert!(all(&tapped).contains("四"), "{:?}", shown(&tapped));
+    let own = s.bar(&tapped, "ㄕ");
+    assert_eq!((shown(&own), own.syllable_listed), (vec!["是".into(), "时".into()], 1));
+    assert_eq!(code(&own), code(&tapped));
+}
+
+#[test]
+fn a_word_blocked_is_not_listed_of_another_reading_either() {
+    let l = Learner::new(words());
+    let mut p = PinyinParts::new(l.lexicon.data, l.lexicon.index, nine());
+    p.spell = true;
+    p.prediction = false;
+    p.learn_to = l.learn_to("qp");
+    p.block = Some(Box::new(|m, e| {
+        m.block(e);
+    }));
+    let mut s = l.typist(p);
+    s.keys("426");
+    let i = s.find("高");
+    s.act(Action::Block(i));
+    s.act(Action::Reset);
+    s.keys("6442662");
+    let listed = all(&s.mark(4));
+    assert!(!listed.contains("高") && listed.contains("搞"), "{listed:?}");
 }

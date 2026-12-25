@@ -1499,6 +1499,7 @@ impl<'d> PinyinSession<'d> {
         list: Vec<Cand>,
         held: &[Cand],
         kept: &dyn Fn(&Cand) -> bool,
+        asked: super::coarse_candidates::Asked,
         graph: &SyllableGraph,
         placed: &HashMap<String, crate::phrase::Phrase>,
     ) -> (Vec<Cand>, std::collections::HashSet<ById>, usize) {
@@ -1525,8 +1526,7 @@ impl<'d> PinyinSession<'d> {
         let on_page = &list[..self.p.page_size.min(list.len().saturating_sub(held.len()))];
         let low = Cell::new(0);
         let stays_past = |c: &Cand| {
-            let is =
-                !super::holds(on_page, c) && !coarse.held(Some(graph), std::slice::from_ref(c), 1, kept).is_empty();
+            let is = !super::holds(on_page, c) && !coarse.held(asked, std::slice::from_ref(c), 1, kept).is_empty();
             low.set(low.get() + usize::from(is));
             is
         };

@@ -146,6 +146,7 @@ impl PinyinSession<'_> {
     /// A tap at [at] in the preedit: the cursor goes there, and the syllable it falls in is the one listed; a tap
     /// where the cursor of the one listed is lets it go.
     pub(super) fn tap(&mut self, at: i32) -> Snapshot {
+        let own = self.mark().is_some_and(|m| m.own);
         let was = self.unmark();
         let place = at.max(0) as usize;
         let places = &self.last_read.places;
@@ -178,7 +179,8 @@ impl PinyinSession<'_> {
         let input = self.input.split_off(to);
         let pressed = self.recorder.pressed.split_off(to);
         self.cursor = to;
-        let mark = Mark { row, now, stands, index, syllable, current: -1, own: false, cursor, lead, swapped };
+        let mark =
+            Mark { row, now, stands, index, syllable, current: -1, own: own && was == hit, cursor, lead, swapped };
         self.held = Some(Held { pieces: Vec::new(), input, pressed, preedit, places, marks, mark: Some(mark) });
         self.read();
         self.snapshot(Text::new(), true)
@@ -503,9 +505,10 @@ impl PinyinSession<'_> {
         };
         let data = self.p.data;
         let own = m.row[m.index].read.as_ref().map_or(&[][..], |r| &r.1);
+        let whole = m.whole();
         let first = nine_keys::own_reading(&graph, keys.len(), m.syllable, own);
         if let Some(n) = self.nine_keys.as_mut() {
-            n.offer_for(at, end - at, &keys, &meant, &graph, first, &taken, k, data);
+            n.offer_for(at, end - at, &keys, &meant, &graph, (first, whole), &taken, k, data);
         }
         if let Some(m) = self.held.as_mut().and_then(|h| h.mark.as_mut()) {
             m.current = first;
