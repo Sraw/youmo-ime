@@ -1677,7 +1677,7 @@ class Device(Driver):
             self.tap_text("展开工具栏", where="ime", scroll=False)
 
     def hide_keyboard(self):
-        n = self.screen().find(desc="隐藏键盘", where="ime")
+        n = self.screen().find(desc="收起键盘", where="ime")
         if n:
             self.tap(n.c)
             self._kb_at = None   # gone: the next one up slides in again

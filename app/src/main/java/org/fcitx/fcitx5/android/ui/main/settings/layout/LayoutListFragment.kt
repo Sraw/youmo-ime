@@ -65,8 +65,8 @@ import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.ui.main.settings.exportTo
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
-import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.showingFileErrors
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeNames
@@ -139,7 +139,7 @@ class LayoutListFragment : Fragment() {
             val ctx = requireContext()
             lifecycleScope.withLoadingDialog(ctx) {
                 ctx.showingFileErrors("cannot export layout $id") {
-                    withContext(Dispatchers.IO) { ctx.contentResolver.openOutputStreamOrThrow(uri).use { CustomLayouts.export(id, it) } }
+                    ctx.exportTo(uri) { CustomLayouts.export(id, it) }
                 }
             }
         }

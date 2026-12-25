@@ -4,6 +4,11 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.layout
 
+import java.io.ByteArrayOutputStream
+import androidx.activity.result.ActivityResultLauncher
+import android.net.Uri
+import android.content.Intent
+import android.app.Activity
 import android.content.DialogInterface
 import android.os.Looper
 import android.view.View
@@ -111,6 +116,28 @@ class LayoutListFragmentTest {
     private fun press(st: SettingsHarness, dialog: AlertDialog, button: Int) {
         dialog.getButton(button).performClick()
         st.idle()
+    }
+
+    // a file of the user's chosen to be written over was emptied first
+    @Test
+    fun anExportThatFailsLeavesTheChosenFileAlone() {
+        val st = SettingsHarness()
+        try {
+            val page = page(st)
+            LayoutListFragment::class.java.getDeclaredField("beingExported").apply { isAccessible = true }.set(page, "gone")
+            val launcher = LayoutListFragment::class.java.getDeclaredField("exportLauncher").apply { isAccessible = true }.get(page)
+            @Suppress("UNCHECKED_CAST")
+            (launcher as ActivityResultLauncher<String>).launch("mine.layout")
+            val asked = shadowOf(st.activity).nextStartedActivityForResult
+            val uri = Uri.parse("content://saver/mine.layout")
+            var opened = 0
+            shadowOf(appContext.contentResolver).registerOutputStreamSupplier(uri) { opened++; ByteArrayOutputStream() }
+            st.activity.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, Intent().setData(uri))
+            until("said", step = st::idle) { ShadowToast.getLatestToast() != null }
+            assertEquals(0, opened)
+        } finally {
+            st.close()
+        }
     }
 
     // it holds back the others' long presses and swipes: said while they wait, and deleting it moves them

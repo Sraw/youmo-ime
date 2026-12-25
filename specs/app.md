@@ -2198,8 +2198,14 @@ Rules for settings, all decided:
   dictionary's own import go through `MainActivity.leavePage`, which asks 放弃这次的修改？ while the page shown `HoldsTyped.typed`: a
   field of an owned dialog changed since it was shown, or the page's own answer (quick input's, custom phrases' and the suffixes'
   editors). Anything new that navigates from outside the page goes through it too. Tests: `PageLeftWithTypingTest`.
-- **A page made again** (a rotation) shows the dialog again with its typing: `PageDialogs.kept` in `onSaveInstanceState`, `type` once
-  shown (custom phrases, the suffixes).
+- **A page made again** (a rotation) shows the dialog again with its typing: `PageDialogs.save` in `onSaveInstanceState`, `askAgain` once
+  the page's list is read (custom phrases, the suffixes, common words, 语音写法, the user words, the nine keys' letters). What is searched for and the
+  lists' filters are kept too.
+- **A list kept in the engine's own file** (custom phrases, common words) reads, saves, imports and exports by `KeptList`: one at a
+  time, what was read taken as the base of the save, a save that failed made again at the next leave, nothing written over a
+  file that did not read. A new such page goes by it.
+- **A row told to a screen reader**: a list's buttons name their row (`a11y_edit_x`, `a11y_settings_of_x`), and moving, a drag by hand,
+  is also two actions on the row (上移, 下移). A move ends the undo offered before it, whose places it changes.
 - **The clipboard entry's editor** (`ClipboardEditActivity`) closes only once `ClipboardManager.updateText` says `Saved`; with
   something typed it stays when left (back in the recent apps, a password's excepted) and asks before 取消, back, a tap beside it or
   another entry. Back goes by `onBackPressedDispatcher`: targeting 36, Android 16 never calls an activity's `onBackPressed`. Each entry

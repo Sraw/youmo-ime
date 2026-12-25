@@ -540,6 +540,8 @@
     <string name="a11y_filter_clear">Clear tones and strokes</string>
     <string name="expanded_nothing_left">No candidate fits</string>
     <string name="a11y_add_item">Add</string>
+    <string name="a11y_edit_x">Edit %1$s</string>
+    <string name="a11y_settings_of_x">Settings of %1$s</string>
     <string name="a11y_copy">Copy</string>
     <string name="long_press_characters">Key characters and shortcuts</string>
     <string name="section_sound_and_vibration">Sound &amp; vibration</string>
@@ -1979,7 +1981,7 @@
     <string name="voice_hold_cancel">Release to cancel</string>
     <string name="voice_hold_hint">Release to type · slide up to cancel</string>
     <string name="voice_hold_nothing">Didn\'t catch that</string>
-    <string name="voice_tap_hint">Tap here or the microphone to stop</string>
+    <string name="voice_tap_hint">Once all the text shows, tap here or the microphone to stop</string>
     <string name="voice_tap_cut_short">The last words may be missing</string>
     <string name="voice_field_left">You left the field: what you said last was not typed</string>
     <string name="voice_not_typed">What you said last was not typed</string>
@@ -2138,7 +2140,7 @@
     <string name="settings_card_collapsed">Collapsed</string>
     <string name="settings_card_info">About</string>
     <string name="slot_card_off">%1$s (off)</string>
-    <string name="slot_card_off_note">This way is off now: turn it on in the keyboard settings.</string>
+    <string name="slot_card_off_note">This way is off now: turn it on in Keys → Swipe directions first.</string>
     <string name="swipe_changed">Changed</string>
     <string name="swipes_too_long">All keys\' swipes or long-press characters together are too long to come back from a backup, so this was not saved. Shorten some and try again.</string>
     <string name="swipe_preset_confirm">Every key on every keyboard goes back to this preset. You can undo it afterwards.</string>
