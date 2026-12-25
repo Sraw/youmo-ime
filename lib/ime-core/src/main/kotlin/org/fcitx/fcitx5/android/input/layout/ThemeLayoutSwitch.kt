@@ -4,10 +4,13 @@
  */
 package org.fcitx.fcitx5.android.input.layout
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
+import org.fcitx.fcitx5.android.input.scene.SceneGroups
 
 /** Which layouts made of theme packs' boards take the place of the boards they stood for: only at an upgrade from 0.6.0 or a restore of an older backup. */
 object ThemeLayoutSwitch {
@@ -27,10 +30,10 @@ object ThemeLayoutSwitch {
     )
 
     /** Null for a board no pack's file ever stood for (注音's, 乱序17's, the user's own). */
-    fun boardOf(im: String, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme): String? {
+    fun boardOf(im: String, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme, rules: ImKeyboards.Rules): String? {
         val choice = chosen.of(im)
-        if (choice == ImKeyboard.CUSTOM || ImKeyboards.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.SHUANGPIN17) return null
-        return when (ImKeyboards.effective(im, choice, scheme)) {
+        if (choice == ImKeyboard.CUSTOM || rules.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.SHUANGPIN17) return null
+        return when (rules.effective(im, choice, scheme)) {
             ImKeyboard.FULL -> "qwerty"
             ImKeyboard.KEYS18 -> "k18"
             ImKeyboard.KEYS14 -> "k14"
@@ -39,7 +42,11 @@ object ThemeLayoutSwitch {
         }
     }
 
-    /** The shown pack's board where it has one, else the other slot's; switched only where [ImKeyboards.usable]. A pack in neither slot changes nothing. */
+    // 双拼 was typed on the 14 and 18 keys' groups alone then, the app's drawn for others: what was not seen is not switched to
+    private fun drawnBy060(im: String, layout: CustomChoice): Boolean = im != InputMethodCatalog.SHUANGPIN || layout.family != "grouped" ||
+        SceneGroups.letters(layout.groups).let { it == NineKeyLetters.G14 || it == NineKeyLetters.G18 }
+
+    /** The shown pack's board where it has one, else the other slot's; switched only where [ImKeyboards.Rules.usable]. A pack in neither slot changes nothing. */
     fun plan(
         chosen: ImKeyboards.Chosen,
         scheme: ShuangpinScheme,
@@ -47,6 +54,7 @@ object ThemeLayoutSwitch {
         shown: String?,
         other: String?,
         made: List<Made>,
+        rules: ImKeyboards.Rules,
     ): Plan {
         val byBoard = LinkedHashMap<String, Made>()
         val aside = ArrayList<Made>()
@@ -60,7 +68,7 @@ object ThemeLayoutSwitch {
         val slots = LinkedHashMap<String, String>()
         for (slot in ImKeyboards.SLOTS) {
             val im = ImKeyboards.imOf(slot)
-            val m = boardOf(im, chosen, scheme)?.let(byBoard::get)?.takeIf { ImKeyboards.usable(im, it.choice, scheme) } ?: continue
+            val m = boardOf(im, chosen, scheme, rules)?.let(byBoard::get)?.takeIf { rules.usable(im, it.choice, scheme) && drawnBy060(im, it.choice) } ?: continue
             slots[slot] = m.choice.id
             uses.getOrPut(m) { ArrayList() } += slot
         }

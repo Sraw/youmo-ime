@@ -861,61 +861,49 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             }
         }
 
-    // the keyboard's long press menu changes them with no settings page stopping after to sync
-    @Keep
-    private val scrollListsFollowed = ManagedPreference.OnChangeListener<String> { _, value ->
-        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(SCROLL_LISTS, value) }
+    // what a direct boot reads, but the keys' long press lists ([syncToDeviceEncryptedStorage])
+    private val readLocked by lazy {
+        val internals = listOf(
+            internal.verboseLog,
+            internal.editorInfoInspector,
+            // every key's swipe: a password may be typed with it before the first unlock (its long press apart)
+            internal.keySwipes,
+            internal.twoFingerGestures,
+            // the bar is there before the first unlock too
+            internal.toolbarButtons,
+            internal.toolbarExpandButton,
+            internal.toolbarEvenSpacing,
+            // the nine keys' and the number pad's column, there before the first unlock too
+            internal.scrollLists,
+            // the pet stands there before the first unlock too
+            internal.petActions,
+            internal.petSpots,
+            advanced.disableAnimation,
+            advanced.keyboardMotion,
+        )
+        internals.associateBy { it.key } + listOf(keyboard, candidates, clipboard).flatMap { it.managedPreferences.entries }.associate { it.key to it.value }
     }
 
-    // a pet dragged on the keyboard, likewise
     @Keep
-    private val petSpotsFollowed = ManagedPreference.OnChangeListener<String> { _, value ->
-        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { putString(PET_SPOTS, value) }
+    private val changedUnlocked = ManagedPreferenceProvider.OnChangeListener { key ->
+        val changed = readLocked[key] ?: return@OnChangeListener
+        PreferenceManager.getDefaultSharedPreferences(appContext.createDeviceProtectedStorageContext()).edit { changed.putValueTo(this) }
     }
 
     /**
-     * Unlocked: the device-protected copies of [Internal.scrollLists] and [Internal.petSpots] kept as they are changed on
-     * the keyboard, for a restart before the next unlock. [Internal.petActions] needs none: only its settings card
-     * writes it, synced as that page stops or its undo runs.
+     * Unlocked: the device-protected copies kept as the settings change, for a restart before the next unlock: the
+     * keyboard changes some (its own choice, the bar's buttons, a column's list, a pet's place) with no settings page
+     * stopping after to sync.
      */
     fun followKeyboardEditsInDeviceEncryptedStorage() {
-        internal.scrollLists.registerOnChangeListener(scrollListsFollowed)
-        internal.petSpots.registerOnChangeListener(petSpotsFollowed)
+        listOf(internal, advanced, keyboard, candidates, clipboard).forEach { it.registerOnChangeListener(changedUnlocked) }
     }
 
     fun syncToDeviceEncryptedStorage() {
         val ctx = appContext.createDeviceProtectedStorageContext()
         val sp = PreferenceManager.getDefaultSharedPreferences(ctx)
         sp.edit {
-            listOf(
-                internal.verboseLog,
-                internal.editorInfoInspector,
-                // every key's swipe: a password may be typed with it before the first unlock (its long press below)
-                internal.keySwipes,
-                internal.twoFingerGestures,
-                // the bar is there before the first unlock too
-                internal.toolbarButtons,
-                internal.toolbarExpandButton,
-                internal.toolbarEvenSpacing,
-                // the nine keys' and the number pad's column, there before the first unlock too
-                internal.scrollLists,
-                // the pet stands there before the first unlock too
-                internal.petActions,
-                internal.petSpots,
-                advanced.disableAnimation,
-                advanced.keyboardMotion,
-            ).forEach {
-                it.putValueTo(this@edit)
-            }
-            listOf(
-                keyboard,
-                candidates,
-                clipboard
-            ).forEach { category ->
-                category.managedPreferences.forEach {
-                    it.value.putValueTo(this@edit)
-                }
-            }
+            readLocked.values.forEach { it.putValueTo(this@edit) }
             // every key's long press as stored, never the `@2` the setting reads where none is, which would hide the old
             // ones there for good. None stored (a 0.5 or beta backup imported, or 撤销 putting that back, not migrated till
             // the next start): the three old ones copied as they are, so a direct boot migrates them in memory

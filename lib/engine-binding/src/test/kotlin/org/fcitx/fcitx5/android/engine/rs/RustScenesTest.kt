@@ -127,6 +127,15 @@ class RustScenesTest {
         (envs + rich).forEach { assertEquals(Parsed.Ok(it), EnvJson.read(SceneEnvJson.write(it))) }
     }
 
+    // a chat app's own label for its return key, cut inside an emoji
+    @Test
+    fun halfACharacterInAnAppsTextDrawsAll() {
+        val l = layout("qwerty")
+        val env = envs.first().let { it.copy(texts = it.texts.copy(returnLabel = "发\uD83D")) }
+        fun drawn(s: Parsed<Scene>) = whole((s as Parsed.Ok).value)
+        assertEquals(drawn(kotlin(themes.first(), l, env.copy(texts = env.texts.copy(returnLabel = "发?")))), drawn(rust(themes.first(), l, env)))
+    }
+
     @Test
     fun everyBuiltInScene() {
         var compared = 0

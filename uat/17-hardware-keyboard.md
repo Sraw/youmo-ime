@@ -192,9 +192,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-26 [P1] 候选窗是竖排
 - **前提**：B0-设置，**候选词列表方向** 选"纵向"。
-- **操作**：接实体键盘，回测试页按 s h i。
-- **预期**：候选窗里的候选竖着排。
-- **JVM**：`HardwareKeyUatTest.theCandidatesWindowStandsUp`（纵向时候选窗里的候选一个在另一个下面）；设备上不跑。
+- **操作**：接实体键盘，回测试页按 s h i。打着字时转一次屏。
+- **预期**：候选窗里的候选竖着排。转屏以后候选窗还在屏幕里。
+- **JVM**：`HardwareKeyUatTest.theCandidatesWindowStandsUp`（纵向时候选窗里的候选一个在另一个下面）；设备上不跑。；`.turnedMidTypingTheCandidatesStayInTheWindow`（转屏后没有再收到光标位置，候选窗在窗口左下角，不在左上角）
 
 ### HK-27 [P1] 拔掉实体键盘，屏幕键盘自己回来
 - **前提**：B0-实体，按过 n i 空格。
@@ -305,7 +305,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0，接实体键盘，「普通文本」框。
 - **操作**：按 y i n h a n g，长按悬浮候选窗里的「银行」，点读音行，点「行」，按返回；横屏再做一遍。
 - **预期**：候选窗的菜单最上面是读音行，词卡、字卡都是一列，横屏也是；按返回只关菜单，候选窗还在。
-- **JVM**：app `HardwareKeyUatTest.theFloatingWindowsCardsAreOneColumn`；设备上不跑。
+- **JVM**：app `HardwareKeyUatTest.theFloatingWindowsCardsAreOneColumn`；设备上不跑。；同一个测试：菜单开着时键盘收起，菜单也关
 
 ### HK-48 [P1] 手写开着写了字，按实体键：先上屏写好的再打
 - **前提**：B0-实体，点「普通文本」框，叫出屏幕键盘，打开手写；在字母区写「中」，停笔（没上屏）。

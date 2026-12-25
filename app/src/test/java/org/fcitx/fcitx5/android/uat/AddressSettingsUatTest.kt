@@ -149,4 +149,43 @@ class AddressSettingsUatTest {
         assertFalse(d.isShowing)
         assertEquals(AddressLists.DEFAULT_EMAIL, list())
     }
+
+    private fun rowOf(text: String) = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().single()
+        .let { list -> (0 until list.childCount).map(list::getChildAt) }
+        .single { row -> KeyboardHarness.all(row).any { it.isShown && it is TextView && it.text.toString() == text } }
+
+    // its undo put a row back by where it was, over the order dragged since
+    @Test
+    fun aDragTakesTheUndoOfWhatWasDoneBeforeIt() {
+        st.open(SettingsRoute.AddressSuffixes(AddressSuffixesFragment.EMAIL))
+        val ui = (st.page as AddressSuffixesFragment).ui
+        ui.removeItem(1)
+        st.idle()
+        assertTrue(shown().toString(), st.s(R.string.undo) in shown())
+        ui.drag(0, 2)
+        st.idle()
+        assertFalse(shown().toString(), st.s(R.string.undo) in shown())
+    }
+
+    @Test
+    @Uat("SET-05")
+    fun aScreenReaderIsToldWhichRowAndMovesIt() {
+        st.open(SettingsRoute.AddressSuffixes(AddressSuffixesFragment.EMAIL))
+        st.idle()
+        val before = list().toList()
+        val (first, second) = before.map { AddressLists.EMAIL_MARK + it }
+        assertTrue(KeyboardHarness.all(rowOf(first)).filterIsInstance<ImageButton>().any { it.isShown && it.contentDescription == st.s(R.string.a11y_edit_x, first) })
+        fun actions(row: String): Map<String, () -> Boolean> {
+            val name = KeyboardHarness.all(rowOf(row)).single { it is TextView && it.isShown && it.text.toString() == row }
+            return name.createAccessibilityNodeInfo().actionList.filter { it.label != null }
+                .associate { a -> a.label.toString() to { name.performAccessibilityAction(a.id, null) } }
+        }
+        val (up, down) = st.s(R.string.long_press_move_up) to st.s(R.string.long_press_move_down)
+        assertEquals("the first goes down alone", setOf(down), actions(first).keys)
+        assertEquals(setOf(up, down), actions(second).keys)
+        assertTrue(actions(second).getValue(up)())
+        st.idle()
+        assertEquals(listOf(before[1], before[0]) + before.drop(2), AddressStore.lists().email)
+        assertEquals(setOf(up, down), actions(first).keys)
+    }
 }

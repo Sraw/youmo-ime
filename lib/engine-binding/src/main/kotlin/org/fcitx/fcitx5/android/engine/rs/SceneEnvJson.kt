@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 
 /** An [Env] as the JSON [EnvJson] reads back as the same env: how the Rust scene is told what to draw in. */
 internal object SceneEnvJson {
+    // an app's own texts are in it (the return key's label), which may hold half a character
     fun write(env: Env): String = buildString(1024) {
         obj {
             num("width", env.width)
@@ -71,7 +72,7 @@ internal object SceneEnvJson {
                 }
             }
         }
-    }
+    }.wellFormed()
 
     private fun StringBuilder.input(env: Env) = obj {
         val i = env.input

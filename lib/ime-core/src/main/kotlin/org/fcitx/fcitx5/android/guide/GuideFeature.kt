@@ -24,16 +24,16 @@ enum class GuideFeature {
     /** 双拼拆字: every keyboard of 双拼's, 乱序17's too. */
     SHUANGPIN_CHAIZI;
 
-    fun availableTo(im: String, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme): Boolean = when (this) {
+    fun availableTo(im: String, chosen: ImKeyboards.Chosen, scheme: ShuangpinScheme, rules: ImKeyboards.Rules): Boolean = when (this) {
         EVERYONE -> true
         STROKE_FILTER -> InputMethodCatalog.filtersByStrokes(im)
-        PINYIN_CHAIZI -> im == InputMethodCatalog.PINYIN && ImKeyboards.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.TEXT
-        PINYIN_CHAIZI_KEYS -> im == InputMethodCatalog.PINYIN && ImKeyboards.layoutOf(im, chosen, scheme) in GROUPED
+        PINYIN_CHAIZI -> im == InputMethodCatalog.PINYIN && rules.layoutOf(im, chosen, scheme) == ImKeyboards.Layout.TEXT
+        PINYIN_CHAIZI_KEYS -> im == InputMethodCatalog.PINYIN && rules.layoutOf(im, chosen, scheme) in GROUPED
         SHUANGPIN_CHAIZI -> im == InputMethodCatalog.SHUANGPIN
     }
 
     /** One input method in [uses] that has it is enough. */
-    fun availableTo(uses: Uses): Boolean = this == EVERYONE || uses.ims.any { availableTo(it, uses.chosen, uses.scheme) }
+    fun availableTo(uses: Uses, rules: ImKeyboards.Rules): Boolean = this == EVERYONE || uses.ims.any { availableTo(it, uses.chosen, uses.scheme, rules) }
 
     private companion object {
         val GROUPED = setOf(ImKeyboards.Layout.PINYIN_NINE, ImKeyboards.Layout.PINYIN14, ImKeyboards.Layout.PINYIN18)

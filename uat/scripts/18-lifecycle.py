@@ -296,7 +296,7 @@ def lc21(d):
     t1 = d.field_text()
     d.type("ni")
     d.cands()
-    # the system's back (the toolbar's 隐藏键盘 is under the candidates while a code is typed)
+    # the system's back (the toolbar's 收起键盘 is under the candidates while a code is typed)
     d.back(1.0)
     up = keyboard_up(d)
     t2 = fields(d)[0].text if fields(d) else None

@@ -193,7 +193,7 @@ pub fn voice_field_left(partly: bool) -> String {
 /// What of a talk's text is not in a field left with the preview shown.
 #[napi(catch_unwind)]
 pub fn voice_rest_of(text: String, shown: String) -> String {
-    crate::voice::rest_of(&text, &shown)
+    youmo_voice::taken::rest_of(&text, &shown)
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.

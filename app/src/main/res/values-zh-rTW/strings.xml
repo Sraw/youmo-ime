@@ -436,7 +436,7 @@
     <string name="expand_candidates_list">展開選字列表</string>
     <string name="hide_candidates_list">隱藏選字列表</string>
     <string name="drop_predictions">收起聯想</string>
-    <string name="hide_keyboard">隱藏鍵盤</string>
+    <string name="hide_keyboard">收起鍵盤</string>
     <string name="hide_toolbar">隱藏工具列</string>
     <string name="expand_toolbar">展開工具列</string>
     <string name="back_to_keyboard">返回鍵盤</string>
@@ -528,6 +528,8 @@
     <string name="a11y_filter_clear">清空聲調和筆畫</string>
     <string name="expanded_nothing_left">沒有符合的候選</string>
     <string name="a11y_add_item">新增</string>
+    <string name="a11y_edit_x">編輯 %1$s</string>
+    <string name="a11y_settings_of_x">%1$s 的設定</string>
     <string name="a11y_copy">複製</string>
     <string name="user_data">備份與還原</string>
     <string name="long_press_characters">按鍵字元和快捷鍵</string>
@@ -1949,7 +1951,7 @@
     <string name="voice_hold_cancel">鬆開手指，取消輸入</string>
     <string name="voice_hold_hint">鬆開 上屏 · 上滑 取消</string>
     <string name="voice_hold_nothing">沒有聽清</string>
-    <string name="voice_tap_hint">點這裡或麥克風 結束</string>
+    <string name="voice_tap_hint">等字出齊，再點這裡或麥克風結束</string>
     <string name="voice_tap_cut_short">最後幾個字可能沒辨識完</string>
     <string name="voice_field_left">離開了輸入框，上次說的沒有上屏</string>
     <string name="voice_not_typed">上次說的沒有上屏</string>
@@ -2107,7 +2109,7 @@
     <string name="settings_card_collapsed">已收起</string>
     <string name="settings_card_info">說明</string>
     <string name="slot_card_off">%1$s（已關閉）</string>
-    <string name="slot_card_off_note">這個方向現在關著，在鍵盤設定裡開啟。</string>
+    <string name="slot_card_off_note">這個方向現在關著，先到 按鍵 → 滑動方向 裡打開。</string>
     <string name="swipe_changed">已修改</string>
     <string name="swipes_too_long">所有鍵設的滑動或長按字元加起來太長，備份後恢復不了，這次沒有儲存。刪短一些再試。</string>
     <string name="swipe_preset_confirm">所有鍵盤的所有鍵都回到這個預設。之後可以還原。</string>

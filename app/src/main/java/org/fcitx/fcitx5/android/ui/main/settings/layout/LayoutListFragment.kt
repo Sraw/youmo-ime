@@ -65,8 +65,8 @@ import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
+import org.fcitx.fcitx5.android.ui.main.settings.exportTo
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
-import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.showingFileErrors
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeNames
@@ -139,7 +139,7 @@ class LayoutListFragment : Fragment() {
             val ctx = requireContext()
             lifecycleScope.withLoadingDialog(ctx) {
                 ctx.showingFileErrors("cannot export layout $id") {
-                    withContext(Dispatchers.IO) { ctx.contentResolver.openOutputStreamOrThrow(uri).use { CustomLayouts.export(id, it) } }
+                    ctx.exportTo(uri) { CustomLayouts.export(id, it) }
                 }
             }
         }
@@ -220,7 +220,7 @@ class LayoutListFragment : Fragment() {
             val panel = PanelLayouts.listedUnder(e.family, e.id, panels)
             val used = panel != null && panels[panel] == e.id
             val unread = panel != null && used && PanelLayouts.unread(panel, e.id, CustomKeyboards.choice(e.id))
-            val usedBy = offered.usedBy(chosen, e.id, e.layout?.let { CustomKeyboards.choice(e.id) }, scheme)
+            val usedBy = offered.usedBy(chosen, e.id, e.layout?.let { CustomKeyboards.choice(e.id) }, scheme, RustImKeyboards)
             Item.Card(e.id, e.name, e, scene, e.cells, usedBy, panel, used, unread)
         }
         // the app's: where none is chosen, or the chosen one is no card of it (file gone, another family now): said so
@@ -440,7 +440,7 @@ class LayoutListFragment : Fragment() {
         }
         val scheme = EngineState.shuangpinScheme
         val prefs = AppPrefs.getInstance().keyboard
-        val on = prefs.imKeyboards().let { prefs.offeredLayouts(it).usedBy(it, layout.id, layout, scheme) }
+        val on = prefs.imKeyboards().let { prefs.offeredLayouts(it).usedBy(it, layout.id, layout, scheme, RustImKeyboards) }
         val usable = RustImKeyboards.usableBy(layout, scheme)
         val slots = if (ask) usable - on.toSet() else usable
         if (slots.isEmpty()) {
@@ -452,7 +452,7 @@ class LayoutListFragment : Fragment() {
         val names = slots.map { imName(ctx, it) }
         fun done(ticked: List<String>) {
             val chosen = prefs.imKeyboards()
-            val after = prefs.offeredLayouts(chosen).afterTicks(chosen, layout, scheme, slots, ticked, ask)
+            val after = prefs.offeredLayouts(chosen).afterTicks(chosen, layout, scheme, slots, ticked, ask, RustImKeyboards)
             prefs.setOfferedLayouts(after.offered)
             after.keyboards.forEach { (slot, k) -> prefs.setImKeyboard(ImKeyboards.imOf(slot), k, layout.id) }
             reload()
