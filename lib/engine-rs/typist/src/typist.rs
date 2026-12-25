@@ -617,6 +617,35 @@ fn writable(dir: &Path) -> bool {
     ok
 }
 
+/// What [Typist::clear_recent] did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecentCleared {
+    /// The minute since the epoch cleared from: what the panels' 最近 is cleared from too.
+    pub from_minute: i32,
+    /// Android's learning_cleared, or its learning_cleared_from.
+    pub said: String,
+}
+
+impl RecentCleared {
+    // [span] asked of just before [now]: what a restore, or a record written whole, folded in cannot be told apart
+    pub(crate) fn from(from_minute: i32, span: RsSpan, now: Time) -> Self {
+        let local = |ms: i64| ms.div_euclid(60_000) + i64::from(now.offset).div_euclid(60_000);
+        let (from, now) = (local(i64::from(from_minute) * 60_000), local(now.now));
+        let asked = match span {
+            RsSpan::TenMinutes => now - 10,
+            RsSpan::Hour => now - 60,
+            RsSpan::Today => now - now.rem_euclid(24 * 60),
+        };
+        let at = from.rem_euclid(24 * 60);
+        let said = if from <= asked {
+            "已清掉".to_string()
+        } else {
+            format!("已清掉 {:02}:{:02} 以后学到的，再早的清不掉", at / 60, at % 60)
+        };
+        RecentCleared { from_minute, said }
+    }
+}
+
 impl Typist {
     /// The engine over [data] (a `.youmopack` or a directory of its files), learning into [user_dir] (memory alone
     /// if None, or if it cannot be written now: see [Typist::user_dir_ready]); [offset_ms] the time zone's offset now.
@@ -1477,9 +1506,9 @@ impl Typist {
         }
     }
 
-    /// 清掉最近: what was learned in the last ten minutes, hour or today ([span] `TenMinutes`, `Hour`, `Today`) forgotten,
-    /// as [clear_learned] answers; the user's own doings stay.
-    pub fn clear_recent(&self, span: &str) -> Result<bool, String> {
+    /// 清掉最近: what was learned in the last ten minutes, hour or today ([span] `TenMinutes`, `Hour`, `Today`) forgotten;
+    /// the user's own doings stay. None and an error as [clear_learned]'s false and error.
+    pub fn clear_recent(&self, span: &str) -> Result<Option<RecentCleared>, String> {
         let span = match span {
             "TenMinutes" => RsSpan::TenMinutes,
             "Hour" => RsSpan::Hour,
@@ -1491,9 +1520,9 @@ impl Typist {
             .learning(self.time(), None, RsLearningOp::ClearRecent { span }, None, None)
             .map_err(|e| describe(&e))?;
         match done {
-            RsLearningResult::Cleared { .. } => Ok(true),
+            RsLearningResult::Cleared { count } => Ok(Some(RecentCleared::from(count, span, self.time()))),
             RsLearningResult::Failed => Err("not cleared: the record could not be written".to_string()),
-            _ => Ok(false),
+            _ => Ok(None),
         }
     }
 

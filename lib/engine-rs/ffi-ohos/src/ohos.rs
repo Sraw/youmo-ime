@@ -125,6 +125,12 @@ pub struct KeyReply {
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types (`typingChars`), [boxes] four numbers apiece
 /// (left, top, right, bottom), [hit] the one pressed.
 #[napi(object)]
+pub struct RecentCleared {
+    pub from_minute: i32,
+    pub said: String,
+}
+
+#[napi(object)]
 pub struct KeyTap {
     pub chars: String,
     pub boxes: Vec<f64>,
@@ -576,10 +582,11 @@ impl Engine {
         self.typist.clear_learned(all).map_err(failed)
     }
 
-    /// 清掉最近 ([span] `TenMinutes`, `Hour`, `Today`), as [clear_learned] answers.
+    /// 清掉最近 ([span] `TenMinutes`, `Hour`, `Today`): none where [clear_learned] answers false.
     #[napi(catch_unwind)]
-    pub fn clear_recent(&self, span: String) -> Result<bool> {
-        self.typist.clear_recent(&span).map_err(failed)
+    pub fn clear_recent(&self, span: String) -> Result<Option<RecentCleared>> {
+        let done = self.typist.clear_recent(&span).map_err(failed)?;
+        Ok(done.map(|c| RecentCleared { from_minute: c.from_minute, said: c.said }))
     }
 
     /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone), 常用词 as

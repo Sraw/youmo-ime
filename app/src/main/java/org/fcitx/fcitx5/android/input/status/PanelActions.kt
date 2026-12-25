@@ -41,8 +41,11 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.learning.clearAndTell
 import org.fcitx.fcitx5.android.input.learning.clearedAny
+import org.fcitx.fcitx5.android.input.learning.clearedFrom
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.AppUtil
+import java.time.LocalTime
+import java.time.ZonedDateTime
 
 /** The panel and the bar's buttons call the same, so a button and its entry never differ. */
 class PanelActions(
@@ -205,12 +208,13 @@ class PanelActions(
                     // a restart first while learning is not saving
                     val notNow = engineMissing(context) ?: R.string.learning_not_now
                     val address = service.inAddressField
+                    var from: LocalTime? = null
                     val said = fcitx.runOnReady {
                         // the sessions are made anew: what is half typed goes in first, and is cleared with the rest
                         with(service) { commitAndReset(address) }
-                        clearAndTell(LearningOp.ClearRecent(span), notNow)
+                        clearAndTell(LearningOp.ClearRecent(span), notNow) { from = it.clearedFrom(span, ZonedDateTime.now()) }
                     }
-                    service.say(said)
+                    service.say(from?.let { context.getString(R.string.learning_cleared_from, "%02d:%02d".format(it.hour, it.minute)) } ?: context.getString(said))
                     if (clearedAny(said)) Restores.dropUndo(context)
                 }
             }

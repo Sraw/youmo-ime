@@ -144,7 +144,8 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   for another's. They are written by a snapshot of the whole state (`LearnLog::catch_up`) as the keyboard goes away, before an
   act or a rewrite, and at a close; one that fails (it needs room for a second copy) is tried again after 5 minutes. The
   state is copied where it is asked for, and encoded and written by the writer. It is
-  cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at most. Till it
+  cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at
+  most, saying from when (`learning_cleared_from`, `RecentCleared`). Till it
   is written a rewrite but 清掉最近 fails, as it would lose them. A file with records another store wrote since it was read
   (`RecordStore::has_others`) gets none: the snapshot would not have them. An import, an export's learned words, and what is done
   only if kept (`only_kept`) never wait: refused, it is not done. An act of the user's, a rewrite (clear, restore, an act taken back), a backup's read (the file and

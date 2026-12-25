@@ -685,6 +685,7 @@
     <string name="learning_clear_recent_message">这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。这段时间里存的自动备份一并作废，马上重存一份；清掉以后不能再「退回恢复前」。</string>
     <string name="learning_clear">清掉</string>
     <string name="learning_cleared">已清掉</string>
+    <string name="learning_cleared_from">已清掉 %1$s 以后学到的，再早的清不掉</string>
     <string name="learning_not_done">候选已经变了，没做</string>
     <string name="learning_clear_failed">没清掉，再试一次</string>
     <string name="learning_clear_failed_not_saving">没清掉：学习记录现在改不了，重启键盘后再清</string>

@@ -696,6 +696,7 @@
     <string name="learning_clear_recent_message">Everything learned in this time is forgotten, as if you had not typed then. What you did yourself stays: quick input, pins, words moved down, blocks, suggestions turned off, deletes, imports, words added, English words no longer corrected; files you exported are not touched. Auto backups saved in this time are dropped and a new one saved; you can no longer go back to before a restore.</string>
     <string name="learning_clear">Clear</string>
     <string name="learning_cleared">Cleared</string>
+    <string name="learning_cleared_from">Cleared what was learned since %1$s; what is earlier cannot be</string>
     <string name="learning_not_done">The candidates changed: nothing done</string>
     <string name="learning_clear_failed">Not cleared: try again</string>
     <string name="learning_clear_failed_not_saving">Not cleared: the learning record cannot be changed now; restart the keyboard, then clear again</string>
