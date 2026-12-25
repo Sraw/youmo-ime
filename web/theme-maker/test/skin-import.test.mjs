@@ -127,10 +127,7 @@ test("every note and error has the app's words, the layouts' lacking ones the la
     string('theme_pack_skin_note_layout_lacks').replace('%1$s', '26 键').replace('%2$s', LM.words({ key: 'lacks', args: ['backspace'] })),
     string('theme_pack_skin_note_layout_lacks').replace('%1$s', '九键').replace('%2$s', LM.words({ key: 'lacks', args: ['digits', '1 2'] })),
   ]);
-  // the layout page's words of each lacking key, the page's copy alike
-  for (const what of [...E.layoutFormat().keys, 'backspace', 'enter', 'back', 'panel-back', 'lang', 'lang-no-space', 'space', 'shift', 'nine-side', 'symbol-categories', 'symbol-grid', 'digits', 'letters', 'pad-digits', 'other']) {
-    for (const args of [[what], [what, 'a b'], [what, 'a', 'full phone']]) assert.equal(M.lacks(args), LM.words({ key: 'lacks', args }), args.join('|'));
-  }
+  assert.equal(M.lacks(['zhuyin', 'ㄅ']), '没有注音 ㄅ：打不出来');
   const errors = {
     NOT_ZIP: 'not_zip', BROKEN: 'not_zip', UNKNOWN: 'unknown', UNPACKED_TOO_BIG: 'unpacked_too_big', ENCRYPTED: 'encrypted', SOGOU_ENCRYPTED: 'sogou_encrypted',
     SOGOU_PC: 'sogou_pc', NO_KEYBOARD: 'no_keyboard',

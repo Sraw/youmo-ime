@@ -863,7 +863,8 @@ test('what a shadow may be, as the problems list says it, is what the engine tak
 });
 
 test('按键: an image whose name has spaces is one of the theme\'s; too many big ones are said before the save', () => {
-  const { keyImages, imageBudget } = P.keys.ops;
+  const { keyImages } = P.keys.ops;
+  const { imageBudget } = globalThis.YoumoMaker;
   const png = (w, h) => { const b = new Uint8Array(33); b.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
   const fill = (xml, key, file) => F.setProp(xml, 'qwerty/' + key, 'fill', 'image(' + file + ', 1 1 1 1)');
   const d = { xml: fill(fill(nord, 'q', 'my key.png'), 'w', 'a & b.png'), files: { 'my key.png': png(1024, 1024), 'a & b.png': png(1024, 1024), 'other.png': png(1024, 1024) }, layouts: {} };
