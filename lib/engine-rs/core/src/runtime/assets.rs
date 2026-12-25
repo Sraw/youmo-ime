@@ -640,7 +640,7 @@ impl<'d> EngineAssets<'d> {
 }
 
 /// `charReadings`: single characters' readings by weight, likeliest first (stable among equals), at most three. Flat
-/// arrays, as a map of strings over the 27,000 characters took several MB of an iOS keyboard's 77 (iPhone 11).
+/// arrays, as a map of strings over the 42,834 characters took several MB of an iOS keyboard's 77 (iPhone 11).
 struct PartReadings {
     // sorted code points and each one's syllables, NO_SYLLABLE past its last
     chars: Vec<u32>,

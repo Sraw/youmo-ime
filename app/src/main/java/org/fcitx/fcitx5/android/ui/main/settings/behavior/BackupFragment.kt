@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.PortableBackup
 import org.fcitx.fcitx5.android.data.RestoreAtStart
@@ -191,7 +192,7 @@ class BackupFragment : PaddingPreferenceFragment() {
             try {
                 if (!settled(ctx)) return@withLoadingDialog
                 // 学习备份's file: asked and merged as its own page does
-                val learned = withContext(Dispatchers.IO) { open().use { input -> runCatching { ImportedText.isLearningBackup(input.readAtMost(LearningRestore.HEAD)) }.getOrDefault(false) } }
+                val learned = withContext(Dispatchers.IO) { open().use { withEngineLibrary { ImportedText.isLearningBackup(it.readAtMost(LearningRestore.HEAD)) } } }
                 if (learned) return@withLoadingDialog LearningRestore(this@BackupFragment, dialogs, { viewModel.fcitx }).from(uri)
                 val read = withContext(Dispatchers.IO) { if (UserDataManager.isPortable(open())) UserDataManager.read(open()) else null }
                 if (read == null) {

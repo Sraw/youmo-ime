@@ -67,6 +67,12 @@ object VoiceFeature {
 
     private fun packReady(context: Context, open: Boolean): Boolean {
         val status = PackStore.status(PackKind.VOICE)
+        // one may well be there, unread: no page to import it
+        if (PackStore.unloaded) {
+            refused("the engine library not loaded")
+            EngineNotices.tip(context.getString(R.string.engine_unavailable_here))
+            return false
+        }
         val tip = when (status) {
             is PackStatus.Ready -> return true
             is PackStatus.NeedsUpdate -> context.getString(R.string.pack_voice_needed_update, status.needed.oldest(status.manifest))

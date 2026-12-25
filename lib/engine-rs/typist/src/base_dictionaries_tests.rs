@@ -106,6 +106,7 @@ fn a_source_past_the_limit_is_counted_only_as_far_as_it() {
     assert!(n > 0 && n <= 1 << 15, "{n}");
 }
 
+// @Uat("WD-14e")
 #[test]
 fn names_are_the_files_without_their_extension() {
     assert_eq!(dictionary_name("网络流行新词.scel").as_deref(), Some("网络流行新词"));

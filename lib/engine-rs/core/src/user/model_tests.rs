@@ -406,6 +406,7 @@ fn a_word_blocked_before_its_import_is_blocked_as_it_comes_and_counted_once() {
     assert!(m.block(&word) && blocked(&m));
 }
 
+// @Uat("WD-137")
 #[test]
 fn a_block_made_or_lifted_while_its_import_is_taken_back_holds_once_it_is_imported_again() {
     let word = entry("我爱", "wo ai");

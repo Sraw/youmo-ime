@@ -467,6 +467,7 @@ fn the_strokes_drawn_for_a_syllable_listed_are_all_its_character() {
     });
 }
 
+// @Uat("PY-436")
 #[test]
 fn a_tone_keeps_what_a_look_up_by_strokes_found_that_is_read_in_it() {
     let data = Pinyin::new().word("段", -2.5, "duan").word("使", -2.6, "shi");

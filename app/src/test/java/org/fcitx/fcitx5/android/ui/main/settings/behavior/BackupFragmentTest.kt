@@ -8,6 +8,9 @@ import android.net.Uri
 import android.os.Looper
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
@@ -30,6 +33,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.pack.ImportResult
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.uat.SettingsHarness
@@ -202,6 +206,26 @@ class BackupFragmentTest {
             )
             yes()!!.performClick()
             until("merged", step = st::idle) { api.calls.any { "Restore" in it } }
+        }
+    }
+
+    @Test
+    @Uat("PR-144")
+    fun aLearningBackupPickedWithTheEngineNotLoadedSaysSo() {
+        val uri = Uri.parse("content://files/youmo-words.fxlb")
+        mockkObject(ImportedText)
+        try {
+            every { ImportedText.isLearningBackup(any()) } throws UnsatisfiedLinkError("no libyoumo_engine_ffi.so")
+            SettingsHarness().use { st ->
+                shadowOf(st.activity.contentResolver).registerInputStreamSupplier(uri) { "FXLB".byteInputStream() }
+                st.open(SettingsRoute.Backup())
+                (st.page as BackupFragment).picked(uri)
+                until("said", step = st::idle) {
+                    ShadowDialog.getLatestDialog()?.findViewById<TextView>(android.R.id.message)?.text?.toString() == st.s(R.string.engine_unavailable_here)
+                }
+            }
+        } finally {
+            unmockkObject(ImportedText)
         }
     }
 }

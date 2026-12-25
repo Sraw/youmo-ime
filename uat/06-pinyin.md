@@ -1359,3 +1359,9 @@
 - **操作**：打 nihaoma，点编码行里的 `hao` 选「号」，空格上屏「你号码」；再打 nihaoma，看第一个候选；照样再选一次、上屏，再打 nihaoma。
 - **预期**：选过一次第一个仍是「你好吗」，两次以后是「你号码」。双拼一样。
 - **JVM**：core `pinyin_typing::marked` 的 `a_character_chosen_on_letter_keys_is_recorded_against_what_stood_first`；九键见 T9-119。
+
+### PY-436 [P2] [共用] 按笔画查出的字也能按声调筛
+- **前提**：B0；**在键上划** 选 **笔画/声调筛选**。
+- **操作**：点 u p s h，看候选；⌄ 展开，底栏点 ˋ；⌫，点 ˇ。拆字（u 后打各部分的拼音）再做一遍。
+- **预期**：点了声调只留读这个声调的字（ˋ 留「段」，ˇ 留「使」），不会一个都不剩；⌫ 撤掉声调，字都回来。
+- **JVM**：Rust `a_tone_keeps_what_a_look_up_by_strokes_found_that_is_read_in_it`；设备上不跑。

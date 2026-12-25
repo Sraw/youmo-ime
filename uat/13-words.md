@@ -139,8 +139,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-14e [P1] Rime 词库（.dict.yaml）认出格式，并入基础词库
 - **前提**：B0-设置，`rime-words.dict.yaml`（Rime 的表头，三个词，拼音用空格分开，带词频）已放到"下载"目录。
 - **操作**：**导入词库**，选 `rime-words.dict.yaml`，看标题和一开始选的；选"基础词库（推荐）"导入；回测试页打 k e m i a o x i n g g a n g。
-- **预期**：一开始选的是"基础词库（推荐）"；标题下面写着"Rime 词库 · 拼音用空格分开 · 第三列是词频 · 3 个词"；词库页列出 rime-words；候选里有「氪喵星港」。
-- **JVM**：`DictionaryUatTest.aRimeDictionaryKnownAndImported`（认出 Rime、空格分开、词频、3 个词（标题的各项）；列出 rime-words，有氪喵星港）；设备上不跑。
+- **预期**：一开始选的是"基础词库（推荐）"；标题下面写着"Rime 词库 · 拼音用空格分开 · 第三列是词频 · 3 个词"；词库页列出 rime-words（没有 `.dict.yaml`，也不剩 `.dict`）；候选里有「氪喵星港」。
+- **JVM**：`DictionaryUatTest.aRimeDictionaryKnownAndImported`（认出 Rime、空格分开、词频、3 个词（标题的各项）；列出 rime-words，有氪喵星港）；鸿蒙、iPhone 的名字：Rust `names_are_the_files_without_their_extension`；设备上不跑。
 
 ### WD-14f [P1] 格式拿不准的文件不导入，说明原因
 - **前提**：B0-设置，`mixed-words.txt`（一半行词在前、一半拼音在前）、`initials-words.txt`（拼音只写声母）、`gbk-words.txt`（GBK 编码的两个词）已放到"下载"目录。
@@ -762,3 +762,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：「上海市」还是没勾；每行没有拖动把手（先后由候选位置定）。
 - **JVM**：`WordsPagesUatTest.aCustomPhraseTurnedOffStaysOffWhenEdited`；设备上不跑。
 - **鸿蒙**：harness `CommonHarness/aPhraseTurnedOffStaysOffWhenItIsEdited`。
+
+### WD-137 [P1] [共用] 导入的词撤掉以后再屏蔽、恢复，重新导入照最后说的
+- **前提**：B0，`userwords.txt` 里有一个词库没有的词，比如「汪晓明」。
+- **操作**：导入它，屏蔽「汪晓明」；删掉这次导入，在 **屏蔽的词** 里恢复它，撤销删除（或再导入一次），打 wangxiaoming。反过来：撤掉导入时把它加进屏蔽，再撤销。手动加同一个词、删掉它，再各做一遍。
+- **预期**：恢复了的打得出，屏蔽着的打不出；不管手动加过、导入过几次，屏蔽着的都不出现。
+- **JVM**：Rust `a_block_made_or_lifted_while_its_import_is_taken_back_holds_once_it_is_imported_again`、`a_word_added_imported_blocked_and_taken_off_in_any_order_is_offered_as_the_lists_say`（加、导入、屏蔽、恢复、删掉、撤销的随机顺序，每步和重开后都对照名单）；设备上不跑。

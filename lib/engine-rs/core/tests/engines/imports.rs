@@ -359,3 +359,104 @@ fn an_import_is_not_first_where_the_first_is_put_back_or_blocked() {
         });
     }
 }
+
+const ROUNDS: u64 = 40;
+
+struct Random(u64);
+
+impl Random {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 11) as usize % n
+    }
+}
+
+// @Uat("WD-137")
+#[test]
+fn a_word_added_imported_blocked_and_taken_off_in_any_order_is_offered_as_the_lists_say() {
+    // one no dictionary has, one that is a sentence, the dictionary's own
+    const WORDS: [(&str, &str); 3] =
+        [("汪晓明", "wang xiao ming"), ("汪小明", "wang xiao ming"), ("小明", "xiao ming")];
+    for seed in 1..=ROUNDS {
+        let mut random = Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let dir = Dir::new();
+        let mut done: Vec<String> = Vec::new();
+        let check = |w: &mut World<'_, '_>, done: &[String]| {
+            let blocked = w.words(UserWordKind::Blocked);
+            let mut listed = w.words(UserWordKind::Added);
+            listed.extend(w.imported());
+            for (text, reading) in WORDS {
+                let offered = w.every(&reading.replace(' ', "")).iter().any(|t| t == text);
+                let held = blocked.iter().any(|t| t == text);
+                assert!(!(held && offered), "{seed}: blocked {text} offered after {done:?}");
+                let wanted = listed.iter().any(|t| t == text) && !held;
+                assert!(offered || !wanted, "{seed}: {text} not offered after {done:?}");
+            }
+        };
+        run(&files(), With::dir(&dir), |w| {
+            let (mut batches, mut tokens) = (Vec::new(), Vec::new());
+            for _ in 0..30 {
+                let (text, reading) = WORDS[random.below(WORDS.len())];
+                let gone = |w: &mut World<'_, '_>, kind: UserWordKind| {
+                    let words: Vec<_> =
+                        w.engines.user_words(kind).into_iter().filter(|u| lossy(&u.text) == text).collect();
+                    w.learning(PINYIN, &LearningOp::RemoveWords(words))
+                };
+                let act = |w: &mut World<'_, '_>, act: CandidateAct| {
+                    w.reset(PINYIN);
+                    w.keys(PINYIN, &reading.replace(' ', ""));
+                    let shown = w.all(PINYIN).iter().any(|t| t == text);
+                    shown.then(|| w.press(PINYIN, act, text))
+                };
+                let op = random.below(11);
+                done.push(format!("{op} {text}"));
+                let result = match op {
+                    0 => {
+                        w.engines.add_word(text, reading);
+                        None
+                    }
+                    1 | 2 => {
+                        w.import(&[&format!("{text} {}", reading.replace(' ', "'"))]);
+                        batches = w.engines.import_batches().iter().map(|b| b.id).chain(batches).collect();
+                        None
+                    }
+                    3 => {
+                        w.engines.block_word(text, reading);
+                        None
+                    }
+                    4 => act(w, CandidateAct::Block),
+                    5 => Some(gone(w, UserWordKind::Added)),
+                    6 => Some(gone(w, UserWordKind::Blocked)),
+                    7 => act(w, CandidateAct::Delete),
+                    8 if !batches.is_empty() => {
+                        let id = batches[random.below(batches.len())];
+                        if w.engines.drop_import(id).is_none() {
+                            w.engines.restore_import(id);
+                        }
+                        None
+                    }
+                    9 => {
+                        if act(w, CandidateAct::Menu).is_some() {
+                            w.picked(PINYIN, &reading.replace(' ', ""), text);
+                        }
+                        None
+                    }
+                    _ => {
+                        if let Some(token) = tokens.pop() {
+                            w.learning(PINYIN, &LearningOp::Undo(token));
+                        }
+                        None
+                    }
+                };
+                if let Some(LearningResult::Done(token)) = result {
+                    tokens.push(token);
+                }
+                check(w, &done);
+            }
+        });
+        // read anew
+        run(&files(), With::dir(&dir), |w| check(w, &done));
+    }
+}

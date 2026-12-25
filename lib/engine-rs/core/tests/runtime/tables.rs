@@ -1702,6 +1702,7 @@ fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {
     });
 }
 
+// @Uat("TBL-461")
 #[test]
 fn a_look_up_read_again_still_shows_the_codes() {
     world(false).run(|e| {

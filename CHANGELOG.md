@@ -165,7 +165,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 拼音里按笔画或拆字查出字以后点声调，读这个声调的字留着，以前全都没了。安卓、鸿蒙、iPhone 都有这个问题。
 - 码表里用拼音反查时，删掉或撤销一个词以后，候选旁的编码还在。安卓、鸿蒙、iPhone 都有这个问题。
 - 长按一个词看字卡，每个字的笔画数和单看这个字时一样（籠 23 画）。安卓、鸿蒙、iPhone 都有这个问题。
-- 鸿蒙、iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
+- 按笔画或拆字查出的生僻字（比如 𠮨）也标读音了，按拆字查出的也能屏蔽。安卓、鸿蒙、iPhone 都有这个问题。
+- iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
 
 ### Main changes
@@ -312,7 +313,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A tone tapped after characters were looked up by strokes or parts in pinyin keeps those read in it; it took them all away. On Android, HarmonyOS and iPhone.
 - In a table's look-up by pinyin, the codes beside the candidates stay after a word is deleted or that is undone. On Android, HarmonyOS and iPhone.
 - A held word's card counts each character's strokes as the character's own card does (籠 23). On Android, HarmonyOS and iPhone.
-- HarmonyOS, iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
+- Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
+- iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 
 ---
