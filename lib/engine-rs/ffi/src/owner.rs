@@ -570,13 +570,18 @@ pub fn open(files: Files, pinyin: PinyinFile, made: Made) -> L3 {
             latin: LatinWords::of(&data.dictionary),
         }
     });
+    let unread = made.on_error.clone();
     let l2b = L2b::new(l2, |o| {
         let (data, index) = (o.borrow_owner().pinyin.borrow_dependent(), &o.borrow_dependent().index);
         let stroke = o.borrow_owner().stroke.as_deref();
+        let read = |b| {
+            let table = CodeTable::open(b, false).map_err(|e| e.to_string())?;
+            Strokes::new(table, char_score(data, index))
+        };
         Scored {
-            strokes: stroke
-                .and_then(|b| CodeTable::open(b, false).ok())
-                .and_then(|t| Strokes::new(t, char_score(data, index)).ok()),
+            strokes: stroke.and_then(|b| {
+                read(b).inspect_err(|e| unread(std::io::Error::other(format!("{}: {e}", files::STROKE_DATA)))).ok()
+            }),
             words: Shelf::words_of(data, index),
         }
     });
