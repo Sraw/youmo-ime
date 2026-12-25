@@ -16,6 +16,11 @@ final class SceneView: UIView {
     var gesture: (KeyGesture) -> Void = { _ in }
     /// The input methods' key held.
     var langHeld: () -> Void = {}
+    /// The phone has no switch key of its own under the keyboard (`needsInputModeSwitchKey`): 🌐 stays, set off or not.
+    var needsLangKey = false {
+        didSet { if needsLangKey != oldValue { rebuild() } }
+    }
+    private var langKey: Bool { needsLangKey || touches.settings.langKey }
     /// The letters' board is back after another, its Shift off.
     var lettersBack: () -> Void = {}
     /// A finger is on the keys, or none now.
@@ -152,7 +157,7 @@ final class SceneView: UIView {
     var nineKeyText: String?
     var sceneTheme: (dark: Bool, theme: SceneTheme)? { themes.shown.map { ($0.dark, $0.theme) } }
     private var built: (size: CGSize, dark: Bool, shift: String, returnKey: UIReturnKeyType, board: String, locked: Bool,
-                        composing: Bool, landscape: Bool)?
+                        composing: Bool, landscape: Bool, langKey: Bool)?
     private(set) var scene: Scene?
     /// The fingers on the keys.
     private(set) lazy var touches = SceneTouches(self)
@@ -364,11 +369,11 @@ final class SceneView: UIView {
         let landscape = landscape
         if !force, let b = built, b.size == bounds.size, b.dark == dark, b.shift == shift, b.returnKey == returnKey,
            b.board == drawnAs, b.locked == locked, b.composing == composing,
-           b.landscape == landscape, !board.hasSuffix("Nine") || nineKeyText == Shared.nineLetters { return }
+           b.landscape == landscape, b.langKey == langKey, !board.hasSuffix("Nine") || nineKeyText == Shared.nineLetters { return }
         // the fingers' places are the last size's
         if let b = built, b.size != bounds.size { letGo() }
         if built?.size != bounds.size || built?.board != drawnAs { painter.files?.letGoOfTinted() }
-        built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape)
+        built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape, langKey)
         let firstOfLayout = UserLayouts.shared.begin(own)
         let first = source.key.map { drawGuard?.begin(key: $0, landscape: landscape) ?? false } ?? false
         if source.key == nil, marked { _ = drawGuard?.hidden() }
@@ -384,7 +389,7 @@ final class SceneView: UIView {
         for l in layout.userKeyLists(caps: caps, lists: keys.keyLists, punctuation: punctuation, clock: clockNow()) { lists[l.name] = l }
         let table = board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
-        var input: [String: Any] = ["langKey": true, "ime": look.ime, "composing": look.composing, "field": method.field]
+        var input: [String: Any] = ["langKey": langKey, "ime": look.ime, "composing": look.composing, "field": method.field]
         let on = [keys.up, keys.down, keys.left && !keys.glide, keys.right && !keys.glide]
         // a key set to press `;` or `*` stands for the key of it
         let pressed = board == "Text" && (look.semicolon || look.ime == "table")
@@ -940,7 +945,7 @@ final class SceneView: UIView {
         let s = scale
         let words = keysSpeech(keys: scene.keys.map {
             KeySaid(id: $0.id, role: $0.role, label: $0.label, a11y: $0.a11y, states: Data($0.states), longPress: $0.actions["long-press"])
-        })
+        }, numberPad: board == "Number")
         accessibilityElements = zip(scene.keys, words).enumerated().map { i, pair in
             let (k, said) = pair
             let e = KeyElement(accessibilityContainer: self)

@@ -183,7 +183,8 @@ internal fun rsNineKeys(k: NineKeyLetters): RsNineKeys {
 
 internal fun rsSettings(s: EngineSettings) = RsSettings(
     shuangpin = s.shuangpin, shuangpinKeysShown = s.shuangpinKeysShown, shuangpinUnpairedSlips = s.shuangpinUnpairedSlips,
-    fuzzy = s.fuzzy.map { it.name }, fuzzyEven = s.fuzzyEven, typos = s.typos, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
+    fuzzy = s.fuzzy.map { it.name }, fuzzyEven = s.fuzzyEven, typos = s.typos,
+    keyTwice = s.keyTwice, keyMissed = s.keyMissed, keysSwapped = s.keysSwapped, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
     emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
     latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext) },
@@ -212,7 +213,8 @@ internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
 /** The settings the Rust host sent the engine, as the app keeps them. */
 internal fun settingsOf(s: RsSettings) = EngineSettings(
     shuangpin = s.shuangpin, shuangpinKeysShown = s.shuangpinKeysShown, shuangpinUnpairedSlips = s.shuangpinUnpairedSlips,
-    fuzzy = s.fuzzy.map(Fuzzy::valueOf).toSet(), fuzzyEven = s.fuzzyEven, typos = s.typos, prediction = s.prediction,
+    fuzzy = s.fuzzy.map(Fuzzy::valueOf).toSet(), fuzzyEven = s.fuzzyEven, typos = s.typos,
+    keyTwice = s.keyTwice, keyMissed = s.keyMissed, keysSwapped = s.keysSwapped, prediction = s.prediction,
     spacePicksPrediction = s.spacePicksPrediction, emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases,
     pageSize = s.pageSize, modelLevel = ModelLevel.valueOf(s.modelLevel), latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) ->

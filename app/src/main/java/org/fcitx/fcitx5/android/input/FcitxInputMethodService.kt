@@ -191,7 +191,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (isVirtualKeyboard) {
             hideStatusIcon()
         } else {
-            showStatusIcon(StatusIconMapping.fromEntry(fcitx.runImmediately { inputMethodEntryCached }))
+            showStatusIcon(StatusIconMapping.fromEntry(fcitx.cached { inputMethodEntryCached }))
         }
         window.window?.let {
             navbarMgr.evaluate(it, isVirtualKeyboard)
@@ -235,7 +235,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun passwordStarts(flags: CapabilityFlags, goesOn: Boolean): CapabilityFlags {
         // on its English, with nothing chosen, one shown is on what other fields are, as one never hidden
         passwordShown = goesOn && !flags.choosesInPassword &&
-            (passwordShown || fcitx.runImmediately { inputMethodEntryCached }.uniqueName != InputMethodCatalog.ENGLISH)
+            (passwordShown || fcitx.cached { inputMethodEntryCached }.uniqueName != InputMethodCatalog.ENGLISH)
         if (goesOn && (flags.choosesInPassword || passwordShown)) {
             return CapabilityFlags(flags.flags + CapabilityFlag.Password + CapabilityFlag.SameField)
         }
@@ -410,7 +410,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** The bar's marks after the nine keys' 1; anything written ends them, so each is offered after its commit. */
     val markOffers = MarkOffers(
-        show = { inputView?.handleFcitxEvent(fcitx.runImmediately { candidatesCached }) },
+        show = { inputView?.handleFcitxEvent(fcitx.cached { candidatesCached }) },
         put = { text, replacing, marks ->
             inputView?.cursorMoved()
             commitOverEngine(text, replacing, typed = true, marks = marks)
@@ -548,6 +548,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         contentView.addView(newCandidatesView)
         inputDeviceMgr.setCandidatesView(newCandidatesView)
         candidatesView = newCandidatesView
+        placeCandidates()
         newCandidatesView
     }
 
@@ -717,7 +718,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         tellWhichCandidates(inputDeviceMgr.isVirtualKeyboard)
         lifecycleScope.launch {
-            fcitx.runImmediately { eventFlow }.collect {
+            fcitx.cached { eventFlow }.collect {
                 handleFcitxEvent(it)
             }
         }
@@ -769,6 +770,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         decorView = window.window!!.decorView
         contentView = decorView.findViewById(android.R.id.content)
+        contentView.addOnLayoutChangeListener { v, left, top, right, bottom, wasLeft, wasTop, wasRight, wasBottom ->
+            // turned, folded or split mid-typing: after the pass, which may show a window of its own
+            if (right - left != wasRight - wasLeft || bottom - top != wasBottom - wasTop) v.post(::placeCandidates)
+        }
         // the system's configuration, as onConfigurationChanged gets it, not the app-language one
         lastKnownConfig = Configuration(super.getResources().configuration)
         placeByCutout(lastKnownConfig)
@@ -1118,8 +1123,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // a cut's selection may be 全选's, not reported yet
         if (id == android.R.id.cut || id == android.R.id.paste && selection.latest.isNotEmpty()) fieldWritten.cut()
         currentInputConnection?.performContextMenuAction(id)
-        // the editor's own paste: told by the clipboard alone
-        if (id == android.R.id.paste) clipNow()?.let { clip -> clip.getItemAt(0).text?.let { wentIn(it.toString(), clip.isDotted()) } }
+        // the editor's own paste: told by the clipboard alone, read only where it would be kept
+        if (id == android.R.id.paste && !keepsNothing) clipNow()?.let { clip -> clip.getItemAt(0).text?.let { wentIn(it.toString(), clip.isDotted()) } }
     }
 
     private fun clipNow(): ClipData? =
@@ -1329,8 +1334,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // a clip shown as dots goes in now
     private var dotted = false
 
+    // what goes in here is not repeated
+    private val keepsNothing get() = fieldPolicy.sensitive || currentInputEditorInfo?.isClassNull() == true
+
     private fun wentIn(text: String, hidden: Boolean = dotted) {
-        lastCommit.told(text, voiceAsk.putting, hidden || fieldPolicy.sensitive || currentInputEditorInfo?.isClassNull() == true)
+        lastCommit.told(text, voiceAsk.putting, hidden || keepsNothing)
     }
 
     /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. */
@@ -1659,7 +1667,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
         // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
         if (inputView != null && !editingSession.hasComposingText && Resized.only(diff, RESIZE_CHANGES, IGNORED_CHANGES or CONFIG_WINDOW_CONFIGURATION)) {
-            val composing = fcitx.runImmediately { composingCached }
+            val composing = fcitx.cached { composingCached }
             Timber.d("onConfigurationChanged diff=$diff: resized, composing=$composing")
             resizeKept.resized(startedWith?.let(::resizedField), composing, SystemClock.uptimeMillis())
             rebuilding(ViewRebuild.RESIZED)
@@ -2044,7 +2052,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             // a WebView restarted after an edit keeps its cursor and drag
             if (!restarting) forgetCursor()
             if (currentInputConnection?.monitorCursorAnchor() != true) anchorToCorner()
-            showStatusIcon(StatusIconMapping.fromEntry(fcitx.runImmediately { inputMethodEntryCached }))
+            showStatusIcon(StatusIconMapping.fromEntry(fcitx.cached { inputMethodEntryCached }))
         }
         // shown again in the field it was hidden in, no onStartInput between to tell it anew
         if (contextDropped) {
@@ -2081,9 +2089,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }
     }
 
-    // only while recording (debug); the host's cached values, read on its thread as the status icon reads them
+    // only while recording (debug); the host's cached values, as the status icon reads them
     private fun boardStarted(sink: BoardLog.Sink, info: EditorInfo, restarting: Boolean, open: InputConnection? = null) =
-        sink.started(info, restarting, fcitx.runImmediately { inputMethodEntryCached }.uniqueName, fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }, open)
+        sink.started(info, restarting, fcitx.cached { inputMethodEntryCached }.uniqueName, fcitx.cached { enabledImeCached }.map { it.uniqueName }, open)
 
     override fun getCurrentInputConnection(): InputConnection? = super.getCurrentInputConnection()?.let { BoardLog.sink?.connection(it) ?: it }
 
@@ -2157,6 +2165,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             updateDecorLocation()
         }
         candidatesView?.updateCursorAnchor(contentSize)
+    }
+
+    // beside a hardware keyboard, where a new window knows no place or the screen changed size
+    private fun placeCandidates() {
+        decorLocationUpdated = false
+        if (!inputViewStarted || inputDeviceMgr.isVirtualKeyboard) return
+        // till the field tells its cursor, or for good where it never does
+        anchorToCorner()
+        currentInputConnection?.monitorCursorAnchor()
     }
 
     override fun onUpdateCursorAnchorInfo(info: CursorAnchorInfo) {
@@ -2442,7 +2459,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             it.setDimAmount(styledFloat(android.R.attr.backgroundDimAmount))
         }
         dialog.setOnDismissListener {
-            showingDialog = null
+            // told after the next one is shown, where that took its place
+            if (showingDialog === dialog) showingDialog = null
         }
         dialog.show()
         showingDialog = dialog

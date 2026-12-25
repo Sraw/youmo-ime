@@ -176,7 +176,7 @@ impl<'d> Runner<'d> {
             "unblock" => {
                 self.blocks.borrow_mut().unblock(&list(arg));
             }
-            "clearblocks" => self.blocks.borrow_mut().clear(),
+            "clearblocks" => _ = self.blocks.borrow_mut().clear(),
             _ => self.config.set(name, arg),
         }
     }

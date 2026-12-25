@@ -444,12 +444,16 @@ impl NineKeyLetters {
 
     /// Each way [spelling] is typed, at most 64; none if a letter is on no key.
     pub fn typings(&self, spelling: &[u16]) -> Vec<Vec<u16>> {
-        let mut out: Vec<Vec<u16>> = vec![Vec::new()];
+        let mut out: Vec<Vec<u16>> = vec![Vec::with_capacity(spelling.len())];
         for &c in spelling {
-            let on = self.keys_of(c);
-            if on.is_empty() {
-                return Vec::new();
-            }
+            let mut keys = self.keys.iter().zip(&self.codes).filter(|(k, _)| k.contains(&c)).map(|(_, &code)| code);
+            let Some(first) = keys.next() else { return Vec::new() };
+            let Some(second) = keys.next() else {
+                // the usual keyboards have a letter on one key: in place, as every part's spelling is typed
+                out.iter_mut().for_each(|t| t.push(first));
+                continue;
+            };
+            let on: Vec<u16> = [first, second].into_iter().chain(keys).collect();
             let mut next = Vec::new();
             'all: for typed in &out {
                 for &k in &on {

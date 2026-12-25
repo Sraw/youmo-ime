@@ -7,6 +7,7 @@
 
 use super::assets::EngineAssets;
 use super::learner::{Learner, prediction_off};
+use super::tables::Indexes;
 use super::{UserWord, UserWordKind};
 use crate::english::EnglishBlocks;
 use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
@@ -41,6 +42,8 @@ pub struct Additions {
     pub dictionary: Option<MergedRef>,
     /// Where tables keep their index of the merged file's words (`indexes`); None for none kept.
     pub indexes: Option<Arc<dyn UserFiles>>,
+    /// The app makes them: only opened here, none written there.
+    pub indexes_made: bool,
     /// `dictionaryStale`: compiled against another base, its words the base now has left to the base.
     pub dictionary_stale: bool,
     /// `dictionaryPending`: some enabled dictionaries not merged yet, so a removed word forgets no learning.
@@ -115,6 +118,13 @@ pub struct Lexicon<'d> {
     opened: Vec<(std::sync::Weak<DictionaryFile<'d>>, &'d crate::data::Bytes)>,
 }
 
+fn keep_stroke_words(assets: &EngineAssets, additions: Option<&Additions>) {
+    if let Some(shelf) = assets.shelf() {
+        let kept = additions.filter(|a| !a.indexes_made);
+        shelf.keep_stroke_words(kept.and_then(|a| a.indexes.as_deref()));
+    }
+}
+
 impl<'d> Lexicon<'d> {
     /// [on_error]: told an edit the additions' save refused, and a list not read or written.
     pub fn new(
@@ -123,6 +133,7 @@ impl<'d> Lexicon<'d> {
         additions: Option<Additions>,
         on_error: super::learner::OnError,
     ) -> Self {
+        keep_stroke_words(&assets, additions.as_ref());
         Lexicon {
             on_error: on_error.clone(),
             assets,
@@ -219,8 +230,9 @@ impl<'d> Lexicon<'d> {
     }
 
     /// `UserAdditions.indexes`.
-    pub fn indexes(&self) -> Option<Arc<dyn UserFiles>> {
-        self.additions.as_ref().and_then(|a| a.indexes.clone())
+    pub fn indexes(&self) -> Option<Indexes> {
+        let a = self.additions.as_ref()?;
+        Some(Indexes { dir: a.indexes.clone()?, made: a.indexes_made })
     }
 
     /// `englishBlocks`: English's blocked words, read at first need.
@@ -333,6 +345,7 @@ impl<'d> Lexicon<'d> {
     pub fn reload(&mut self, additions: Additions) {
         let before = self.additions.as_ref().map(|a| a.dictionaries.clone()).unwrap_or_default();
         let changed = additions.dictionaries != before;
+        keep_stroke_words(&self.assets, Some(&additions));
         self.additions = Some(additions);
         *self.phrases.borrow_mut() = None;
         *self.common_words.borrow_mut() = None;
@@ -396,15 +409,16 @@ impl<'d> Lexicon<'d> {
     /// `addWord`: false if [text] does not read as [pinyin].
     pub fn add_word(&mut self, text: &str, pinyin: &str) -> bool {
         let Some(entry) = word_lists::entry(text, pinyin) else { return false };
-        // one reading left blocked would keep the word out of the tables and 笔画
-        self.unblock(&self.blocked_of(&entry.text));
         self.add(&[entry]);
         true
     }
 
     /// `add`: how many were new; unblocked first, as the user asks for them.
     pub fn add(&mut self, entries: &[Entry]) -> usize {
-        self.unblock(entries);
+        // one reading left blocked would keep the word out of the tables and 笔画
+        let texts: HashSet<&Text> = entries.iter().map(|e| &e.text).collect();
+        let blocked: Vec<Entry> = self.lists.blocked_words().into_iter().filter(|e| texts.contains(&e.text)).collect();
+        self.unblock(&blocked);
         let new = self.lists.add_all(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
             for e in &new {
@@ -615,12 +629,13 @@ impl<'d> Lexicon<'d> {
         self.lists.save() && english
     }
 
-    /// `clearLists`: 「全部清空」.
-    pub fn clear_lists(&mut self) {
-        self.lists.clear();
-        self.english_blocks().borrow_mut().clear();
+    /// `clearLists`: 「全部清空」. Whether none of the lists' words is left on the disk.
+    pub fn clear_lists(&mut self) -> bool {
+        let lists = self.lists.clear();
+        let english = self.english_blocks().borrow_mut().clear();
         self.blocked_texts = None;
         self.drop_user();
+        lists && english
     }
 
     /// `phraseBook`: the user's custom phrases over the built-ins, one book for every session, so a phrase
@@ -759,15 +774,16 @@ impl<'d> Lexicon<'d> {
         let Some(side) = home.as_mut() else { return };
         let was = if self.latin_in == Some(self.made) { std::mem::take(&mut self.latin) } else { Vec::new() };
         let entries: Vec<Entry> = texts.iter().map(|t| latin_entry(t)).collect();
-        for e in &was {
-            if !entries.contains(e) {
-                side.model.unlist(e);
-            }
+        let given: HashSet<&Entry> = entries.iter().collect();
+        for e in was.iter().filter(|e| !given.contains(e)) {
+            side.model.unlist(e);
         }
+        let was: HashSet<Entry> = was.into_iter().collect();
         let mut latin = Vec::new();
         for e in entries {
-            if was.contains(&e) || !side.model.knows(&e) || side.model.pinned_alone(&e) {
-                if !was.contains(&e) {
+            let listed = was.contains(&e);
+            if listed || !side.model.knows(&e) || side.model.pinned_alone(&e) {
+                if !listed {
                     side.model.list_latin(&e);
                 }
                 latin.push(e);

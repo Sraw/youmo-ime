@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::corrections::{Corrections, FULL, Reads, corrected};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
-use super::keys::{SlipCost, Slips, Touch, key_neighbours};
+use super::keys::{Slip, SlipCost, Slips, Touch, key_neighbours};
 use super::latin::{LatinSource, letter_matches, marked};
 use super::settings_memo::{SettingsMemo, fuzzy_set};
 use super::spelling_index::{SpellingIndex, SyllableMatches};
-use super::{Fuzzy, Segmenter, syllables};
+use super::{Fuzzy, Segmenter, Typed, syllables};
 use std::sync::Arc;
 
 const VOWELS: &[u16] = &[b'a' as u16, b'e' as u16, b'i' as u16, b'o' as u16, b'u' as u16, b'v' as u16];
@@ -22,6 +23,7 @@ pub struct PinyinSegmenter<'l> {
     index: Arc<SpellingIndex>,
     latin: Vec<&'l dyn LatinSource>,
     slip_cost: SlipCost,
+    corrections: Corrections,
     initials_alone: bool,
 }
 
@@ -48,6 +50,7 @@ impl<'l> PinyinSegmenter<'l> {
             index: MADE.get(key, || SpellingIndex::new(fuzzy, typos, neighbours)),
             latin: Vec::new(),
             slip_cost: SLIP,
+            corrections: Corrections::default(),
             initials_alone: true,
         }
     }
@@ -69,17 +72,46 @@ impl<'l> PinyinSegmenter<'l> {
         self
     }
 
+    /// Keys pressed twice, left out or swapped read too.
+    pub fn with_corrections(mut self, corrections: Corrections) -> Self {
+        self.corrections = corrections;
+        self
+    }
+
     pub fn index(&self) -> &SpellingIndex {
         &self.index
     }
 
-    /// [touches]: each place's tapped key and neighbours, for reading slips.
-    pub fn segment_utf16(&self, input: &[u16], touches: Option<&[Option<Touch>]>) -> SyllableGraph {
+    fn corrected(&self, input: &[u16], at: usize, typed: &Typed, edges: &mut GraphEdges) {
+        let index = &self.index;
+        let exact = |keys: &[u16]| {
+            let step = |node, c: &u16| Some(index.child(node, u8::try_from(*c).ok()?)).filter(|&n| n >= 0);
+            let m = index.of(index.matches(keys.iter().try_fold(SpellingIndex::ROOT, step)?));
+            m.any_whole().then_some(m)
+        };
+        let letter = |c: u16| (b'a' as u16..=b'z' as u16).contains(&c);
+        let alone = |c: u16| b"aeo".iter().any(|&v| u16::from(v) == c);
+        let reads = Reads {
+            on: self.corrections,
+            costs: FULL,
+            key: &letter,
+            exact: &exact,
+            short: &|keys| index.short().get(keys),
+            alone: &alone,
+            pairs: false,
+        };
+        corrected(input, at, typed, &reads, edges);
+    }
+
+    fn read(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
         // read as slips, 简拼 turns into anything: 我喜欢你 into 网讯
         let slips = input.iter().any(|c| VOWELS.contains(c));
         let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
         GraphEdges::build(input, &self.index.arena, true, self.initials_alone, |at, edges| {
-            self.walk(input, at, edges, slips, touches);
+            self.walk(input, at, edges, slips, typed.touches);
+            if slips {
+                self.corrected(input, at, typed, edges);
+            }
             if let Some(l) = &letters
                 && l[at]
             {
@@ -203,7 +235,7 @@ impl<'l> PinyinSegmenter<'l> {
             }
         }
         if !best.is_nan() {
-            slips.add(best, best_at, best_meant);
+            slips.add(best, best_at, Slip::Key(best_meant));
         }
         !best.is_nan()
     }
@@ -223,13 +255,8 @@ impl<'l> PinyinSegmenter<'l> {
 }
 
 impl Segmenter for PinyinSegmenter<'_> {
-    fn segment_touched(
-        &self,
-        input: &[u16],
-        _taps: Option<&[f32]>,
-        touches: Option<&[Option<Touch>]>,
-    ) -> SyllableGraph {
-        self.segment_utf16(input, touches)
+    fn segment_typed(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
+        self.read(input, typed)
     }
 
     fn initials_alone(&self) -> bool {

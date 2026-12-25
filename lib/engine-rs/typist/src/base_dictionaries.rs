@@ -10,15 +10,21 @@ use crate::typist::{Typist, describe};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
 use sha2::{Digest, Sha256};
+use std::cell::RefCell;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 use youmo_engine::PinyinData;
-use youmo_engine::data::{Bytes, DataFile, crc32_on};
+use youmo_engine::data::{Bytes, CodeTable, DataFile, crc32_on};
 use youmo_engine::pinyin::syllables;
-use youmo_engine::runtime::assets::files::PINYIN_DATA;
+use youmo_engine::platform::{StdFiles, UserFiles};
+use youmo_engine::runtime::assets::files::{PINYIN_DATA, STROKE_DATA};
+use youmo_engine::runtime::shelf::{TABLE_DIR, TABLES};
+use youmo_engine::runtime::{im, tables};
 use youmo_engine::store::crc32;
+use youmo_engine::stroke::Strokes;
 pub use youmo_engine::user::dictionary_compiler::Made;
 use youmo_engine::user::dictionary_compiler::{self, CANCELLED, CompileError, Compiler, MAX_WORDS};
 use youmo_engine::user::dictionary_file::{self, DictionaryFile, KIND_USER_DICTIONARY, META};
@@ -50,12 +56,16 @@ const REVISION: i32 = 2;
 // Android's marks (MergedDictionary.FAILED, ONCE): a stamp whose work failed, or with ONCE after it is begun and not ended
 const FAILED: &str = ".merged.failed";
 const ONCE: &str = "\tonce";
+// the compiled file's stamp, then each index of its words made ([Dictionaries::typing]), one a line
+const INDEXED: &str = ".merged.indexed";
 // the compiled file's stamp, then the names of its sources found damaged, one a line
 const UNREAD: &str = ".merged.damaged";
 // how much text is read between two looks at 取消
 const TOLD: u64 = 256 << 10;
 const FINGERPRINT_BYTES: usize = 64 << 10;
 const MAX_NAME: usize = 200;
+const INDEX: &str = ".ymc";
+const INDEX_TMP: &str = ".ymc.tmp";
 // DataFile's layout and caps: a header, then a 24-byte entry per section
 const HEAD: usize = 24;
 const ENTRY: usize = 24;
@@ -67,6 +77,8 @@ pub struct Base {
     /// Its length and a CRC of its ends (`MergedDictionary.textPackBase`).
     pub fingerprint: String,
     bytes: Bytes,
+    // the pack's tables and strokes by input method, for the indexes of the merged words
+    tables: Vec<(&'static str, Bytes)>,
 }
 
 impl Base {
@@ -77,15 +89,23 @@ impl Base {
 
     /// The pinyin data of the text pack [source] opens (a HAP's rawfile), mapped.
     pub fn of_source(source: &DataSource) -> io::Result<Base> {
-        let (file, region) = source.open_region(PINYIN_DATA)?;
-        Ok(Self::of(map_region(file, region.offset, region.length, PINYIN_DATA)?))
+        let map = |name: &str| {
+            let (file, region) = source.open_region(name)?;
+            map_region(file, region.offset, region.length, name)
+        };
+        let mut base = Self::of(map(PINYIN_DATA)?);
+        // an older pack lacks some: no index of theirs
+        let tables = TABLES.iter().map(|t| (t.im, format!("{TABLE_DIR}/{}", t.file)));
+        let all = tables.chain([(im::STROKE, STROKE_DATA.to_string())]);
+        base.tables = all.filter_map(|(im, name)| Some((im, map(&name).ok()?))).collect();
+        Ok(base)
     }
 
     pub fn of(bytes: Bytes) -> Base {
         let n = bytes.len();
         let mut ends = bytes[..n.min(FINGERPRINT_BYTES)].to_vec();
         ends.extend_from_slice(&bytes[n.saturating_sub(FINGERPRINT_BYTES)..]);
-        Base { fingerprint: format!("{PINYIN_DATA} {n} {}", crc32(&ends)), bytes }
+        Base { fingerprint: format!("{PINYIN_DATA} {n} {}", crc32(&ends)), bytes, tables: Vec::new() }
     }
 
     fn data(&self) -> Option<PinyinData<'_>> {
@@ -148,6 +168,8 @@ pub struct Merged {
     pub token: String,
     pub stale: bool,
     pub pending: bool,
+    /// An index of its words is not made ([Dictionaries::typing]), owed too.
+    pub unindexed: bool,
 }
 
 fn now_name(name: &str, on: bool) -> String {
@@ -177,12 +199,37 @@ fn is_on(file: &str) -> bool {
     !file.ends_with(OFF)
 }
 
+const RIME: &str = ".dict.yaml";
+
 /// A name a dictionary can be kept under: the picked file's own, its extension off (`PinyinDictManager.dictionaryName`).
 pub fn dictionary_name(file_name: &str) -> Option<String> {
     let base = file_name.rsplit('/').next().unwrap_or(file_name);
-    let name = base.rfind('.').map_or(base, |i| &base[..i]).trim();
+    // a Rime dictionary's whole extension, as on Android
+    let rime = base
+        .len()
+        .checked_sub(RIME.len())
+        .filter(|&i| base.is_char_boundary(i) && base[i..].eq_ignore_ascii_case(RIME));
+    let name = rime.or_else(|| base.rfind('.')).map_or(base, |i| &base[..i]).trim();
     let fits = !name.is_empty() && !name.starts_with('.') && name.len() <= MAX_NAME && !name.contains(['/', '\0']);
     fits.then(|| name.to_string())
+}
+
+fn is_index(file: &str) -> bool {
+    file.starts_with("merged.") && file.ends_with(INDEX)
+}
+
+fn index_of(im: &str, table: &[u8], file: &DictionaryFile, dir: Arc<dyn UserFiles>) -> io::Result<()> {
+    if im != im::STROKE {
+        return tables::make_index(im, table, file, dir);
+    }
+    let table = CodeTable::open(table, false).map_err(|e| e.0);
+    let strokes = table.and_then(|t| Strokes::new(t, Box::new(|_| 0.0)));
+    tables::make_strokes_index(&strokes.map_err(io::Error::other)?, file, dir)
+}
+
+// [im]'s index of the merged words
+fn index_file(im: &str) -> String {
+    if im == im::STROKE { tables::STROKES_INDEX.to_string() } else { tables::index_name(im) }
 }
 
 fn modified_ms(m: &fs::Metadata) -> i64 {
@@ -345,7 +392,7 @@ fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// [out] as the base keeps them; [guess] gives a word without pinyin its reading (the engine's `pinyin_of`). The
 /// detection says what it is, for the confirming dialog; refused before anything is kept.
 pub fn prepare(
-    input: &mut dyn Read,
+    input: &mut dyn Picked,
     file_name: &str,
     out: &Path,
     base: Option<&Base>,
@@ -354,9 +401,23 @@ pub fn prepare(
     prepare_told(input, file_name, out, base, guess, &ImportWork::default())
 }
 
+/// A picked file, or what was converted of it.
+pub trait Picked: Read + Seek {}
+
+impl<T: Read + Seek> Picked for T {}
+
+// one reading of the file, from where it was wound back to
+struct Again<'a, 'f>(&'a RefCell<&'f mut dyn Picked>);
+
+impl Read for Again<'_, '_> {
+    fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+        self.0.borrow_mut().read(out)
+    }
+}
+
 /// [prepare] for a page that shows [work] and may cancel it.
 pub fn prepare_told(
-    input: &mut dyn Read,
+    input: &mut dyn Picked,
     file_name: &str,
     out: &Path,
     base: Option<&Base>,
@@ -371,35 +432,45 @@ pub fn prepare_told(
     } else {
         MAX_TEXT
     };
-    let mut bytes = Vec::new();
-    input.take(max + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > max {
+    let size = input.seek(SeekFrom::End(0))?;
+    if size > max {
         return Err(Refusal::Format(Reason::TooLarge));
     }
+    input.rewind()?;
     if (lower.ends_with(".scel") || lower.ends_with(".dict")) && !work.began(Step::Converting) {
         return Err(Refusal::Cancelled);
     }
     let text = if lower.ends_with(".scel") {
-        let mut text = String::new();
+        let (mut text, mut bytes) = (String::new(), Vec::new());
+        input.read_to_end(&mut bytes)?;
         scel::read(&bytes, &mut |w| {
             text.push_str(&w.line());
             text.push('\n');
             Ok(())
         })
         .map_err(|e| Refusal::Format(scel::refusal(&e)))?;
-        text.into_bytes()
+        Some(text)
     } else if lower.ends_with(".dict") {
-        let mut text = String::new();
+        let (mut text, mut bytes) = (String::new(), Vec::new());
+        input.read_to_end(&mut bytes)?;
         libime_files::pinyin_lines(&bytes, &mut |l| {
             text.push_str(&l);
             text.push('\n');
         })
         .map_err(|_| Refusal::Format(Reason::Unreadable))?;
-        text.into_bytes()
+        Some(text)
     } else {
-        bytes
+        None
     };
-    if word_list_files::is_own_export(&text[..text.len().min(64 << 10)]) {
+    // a text as large as [MAX_TEXT] is read where it is, over again, never held
+    let mut converted = text.map(io::Cursor::new);
+    let (size, input): (u64, &mut dyn Picked) = match converted.as_mut() {
+        Some(t) => (t.get_ref().len() as u64, t),
+        None => (size, input),
+    };
+    let mut head = Vec::new();
+    input.take(64 << 10).read_to_end(&mut head)?;
+    if word_list_files::is_own_export(&head) {
         return Err(Refusal::OwnExport);
     }
     let data = base.and_then(Base::data);
@@ -430,13 +501,18 @@ pub fn prepare_told(
     };
     let mut progress = |share| if work.went(Step::Analysing, share) { Ok(()) } else { Err(Cancelled) };
     let options = Options {
-        size: text.len() as u64,
+        size,
         write: Some(&mut write),
         knows: knows.as_mut().map(|k| k as &mut dictionary_format::Knows),
         guess: guessing.as_mut().map(|g| g as &mut dictionary_format::Guess),
         progress: Some(&mut progress),
     };
-    let analysed = dictionary_format::analyse(&mut || Ok(Box::new(&text[..])), options);
+    let input = RefCell::new(input);
+    let mut open = || {
+        input.borrow_mut().rewind()?;
+        Ok(Box::new(Again(&input)) as Box<dyn Read>)
+    };
+    let analysed = dictionary_format::analyse(&mut open, options);
     drop(write);
     if let Some(e) = failed {
         return Err(e.into());
@@ -456,11 +532,83 @@ pub fn prepare_told(
 /// The base's dictionaries in [dir] (the host data's `pinyin/dictionaries`, Android's `pinyinDicDir`).
 pub struct Dictionaries {
     dir: PathBuf,
+    // the input methods whose indexes of the merged words are made
+    typing: Vec<String>,
 }
 
 impl Dictionaries {
     pub fn new(dir: &Path) -> Self {
-        Self { dir: dir.to_path_buf() }
+        Self { dir: dir.to_path_buf(), typing: Vec::new() }
+    }
+
+    /// The merged words are typed in [ims] too, the input methods the user has on: the code tables' and 笔画's need an
+    /// index of them, which the app makes as the keyboard may have neither the memory nor the right to write it.
+    pub fn typing(mut self, ims: Vec<String>) -> Self {
+        self.typing = ims;
+        self
+    }
+
+    // the input methods among [Self::typing], 98's tables with 86's, that [base]'s pack has a table for
+    fn indexed_ims(&self, base: Option<&Base>) -> Vec<&'static str> {
+        let on = |im: &str| self.typing.iter().any(|t| t == im);
+        let wanted = |im: &str| match im {
+            im::WUBI98 => on(im::WUBI),
+            im::WUBI_PINYIN98 => on(im::WUBI_PINYIN),
+            _ => on(im),
+        };
+        base.map_or(&[][..], |b| &b.tables).iter().map(|t| t.0).filter(|im| wanted(im)).collect()
+    }
+
+    // the note's lines on the compiled file [stamp]'s indexes ([Self::index_line])
+    fn indexed(&self, stamp: &str) -> Vec<String> {
+        let note = fs::read_to_string(self.path(INDEXED)).unwrap_or_default();
+        let mut lines = note.lines();
+        if lines.next() == Some(stamp) { lines.map(str::to_string).collect() } else { Vec::new() }
+    }
+
+    // [im]'s index as the note has it: what it is made by, and the file there now, its size and time; None for no file
+    fn index_line(&self, im: &str, table: &[u8]) -> Option<String> {
+        let m = fs::metadata(self.path(&index_file(im))).ok().filter(fs::Metadata::is_file)?;
+        Some(format!("{im} {} {} {}", tables::index_mark(im, table).ok()?, m.len(), modified_ms(&m)))
+    }
+
+    // whether the compiled file [stamp] lacks an index, or has one of another table's data, of another format or cut short
+    fn index_owed(&self, stamp: &str, base: Option<&Base>) -> bool {
+        let (made, ims) = (self.indexed(stamp), self.indexed_ims(base));
+        base.map_or(&[][..], |b| &b.tables)
+            .iter()
+            .filter(|t| ims.contains(&t.0))
+            .any(|(im, table)| self.index_line(im, table).is_none_or(|line| !made.contains(&line)))
+    }
+
+    // the indexes of the compiled file [stamp]'s words: each there checked whole, or made, then noted. One that fails (no
+    // room) costs its input method these words alone
+    fn index(&self, stamp: &str, base: Option<&Base>) -> Result<(), String> {
+        let ims = self.indexed_ims(base);
+        let kept: Vec<String> = ims.iter().map(|im| index_file(im)).collect();
+        let left = self.files(|f| f.ends_with(INDEX_TMP) || is_index(f) && !kept.iter().any(|k| k == f));
+        let left = left.unwrap_or_default();
+        if left.iter().any(|f| is_index(f)) {
+            // first: killed between, it would name what is gone
+            let _ = fs::remove_file(self.path(INDEXED));
+        }
+        left.iter().for_each(|f| _ = fs::remove_file(self.path(f)));
+        let Some((base, bytes)) = base.zip(self.compiled()) else { return Ok(()) };
+        let file = DictionaryFile::open(&bytes, false).map_err(|e| format!("{FILE}: {e}"))?;
+        let dir: Arc<dyn UserFiles> = Arc::new(StdFiles::new(&self.dir));
+        let mut note = vec![stamp.to_string()];
+        let mut failed = Ok(());
+        for (im, table) in base.tables.iter().filter(|t| ims.contains(&t.0)) {
+            match index_of(im, table, &file, dir.clone()) {
+                Ok(()) => note.extend(self.index_line(im, table)),
+                Err(e) => failed = Err(format!("{}: {e}", index_file(im))),
+            }
+        }
+        let note = note.join("\n");
+        if fs::read_to_string(self.path(INDEXED)).ok().as_ref() != Some(&note) {
+            write_synced(&self.path(INDEXED), note.as_bytes()).map_err(|e| format!("{INDEXED}: {e}"))?;
+        }
+        failed
     }
 
     fn files(&self, keep: impl Fn(&str) -> bool) -> io::Result<Vec<String>> {
@@ -743,13 +891,21 @@ impl Dictionaries {
         Ok(match compiled_header(&path) {
             Some((compiled, of)) => Merged {
                 dictionary: Some(RsMergedRef { path: path.to_string_lossy().into_owned(), stamp: compiled.clone() }),
-                token: format!("{FILE} {compiled}"),
+                // told again once an index is made
+                token: [&format!("{FILE} {compiled}")]
+                    .into_iter()
+                    .chain(&self.indexed(&compiled))
+                    .map(String::as_str)
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                unindexed: self.index_owed(&compiled, base),
                 stale: of != base.map_or("", |b| b.fingerprint.as_str()),
                 pending: texts || stamp.as_deref() != Some(compiled.as_str()),
             },
             None => Merged {
                 dictionary: None,
                 token: sources.join(" "),
+                unindexed: false,
                 stale: false,
                 pending: texts || !sources.is_empty(),
             },
@@ -761,7 +917,7 @@ impl Dictionaries {
     /// that left goes then, so never asked while [Dictionaries::make] runs.
     pub fn owed(&self, base: Option<&Base>, unasked: bool) -> io::Result<bool> {
         let seen = self.seen(base)?;
-        if !(seen.pending || seen.stale) {
+        if !(seen.pending || seen.stale || seen.unindexed) {
             return Ok(false);
         }
         let given_up = unasked && self.marked() == Some(self.work_stamp(base)?);
@@ -810,6 +966,9 @@ impl Dictionaries {
         let sources = self.sources().map_err(at)?;
         let dest = self.path(FILE);
         if sources.is_empty() {
+            for of_it in self.files(|f| f == INDEXED || is_index(f)).map_err(at)? {
+                let _ = fs::remove_file(self.path(&of_it));
+            }
             match fs::remove_file(&dest) {
                 Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(at(e)),
                 _ => return Ok(None),
@@ -817,11 +976,19 @@ impl Dictionaries {
         }
         let stamp = self.stamp_of(&sources, base).map_err(at)?;
         if self.compiled().is_some_and(|b| DictionaryFile::open(&b, true).is_ok_and(|f| f.stamp == stamp)) {
-            // a kill may have come between the file and its mark's end
-            let _ = fs::remove_file(self.path(FAILED));
+            // those there opened too: one damaged is as long as it was
+            if !self.indexed_ims(base).is_empty() || self.path(INDEXED).exists() {
+                let _ = self.marking(base, || self.index(&stamp, base));
+            } else {
+                // a kill may have come between the file and its mark's end
+                let _ = fs::remove_file(self.path(FAILED));
+            }
             return Ok(None);
         }
-        self.marking(base, || self.compile(&sources, &stamp, base, work)).map(Some)
+        let made = self.marking(base, || self.compile(&sources, &stamp, base, work))?;
+        // the import stands without them
+        let _ = self.marking(base, || self.index(&stamp, base));
+        Ok(Some(made))
     }
 
     // a killed compile's files, as large as the words, which one not done again would leave
@@ -972,6 +1139,8 @@ impl Typist {
             dictionaries: merged.token.clone(),
             dictionary: merged.dictionary.clone(),
             dictionary_stale: merged.stale,
+            indexes: merged.dictionary.as_ref().and_then(|d| Some(Path::new(&d.path).parent()?.to_str()?.to_string())),
+            indexes_made: true,
             ..Default::default()
         };
         self.engine.reload(self.time(), Some(additions)).map_err(|e| describe(&e))

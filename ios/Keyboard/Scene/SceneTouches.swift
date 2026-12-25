@@ -25,6 +25,8 @@ enum KeyGesture {
     case tone(Int)
     /// An input method picked from the finger's menu.
     case method(String)
+    /// The space held long, where 长按空格 does something here: which of its choices.
+    case spaceHeld(String)
     case glide(path: [Float], centres: [GlideKey], shift: Bool, capsLock: Bool)
 }
 
@@ -66,7 +68,7 @@ final class SceneTouches {
         didSet {
             feedback.settings = settings
             if settings.keySwipes != oldValue.keySwipes { fingers?.rules.setSwipes(text: settings.keySwipes) }
-            let drawn = { (s: KeySettings) in [s.keySwipes, s.keyLists, s.scrollLists] }
+            let drawn = { (s: KeySettings) in [s.keySwipes, s.keyLists, s.scrollLists, s.spaceHold, "\(s.langKey)"] }
             if drawn(settings) != drawn(oldValue) { view.marksChanged() }
         }
     }
@@ -238,7 +240,7 @@ final class SceneTouches {
             // a path's box stands for the path: no layout here has one
             hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
             long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !KeyPopups.menu(k.menu).items.isEmpty
-                || locks(k),
+                || locks(k) || kind == .space && spaceHeld(stored: settings.spaceHold) != nil,
             picks: picks, doubleTap: k.actions["double-tap"] != nil,
             bubble: bubbleText(k) != nil, letters: letters, stroked: view.shownBoard == "Nine" && send == "1",
             disabled: k.states.contains(Self.disabled))
@@ -285,6 +287,7 @@ final class SceneTouches {
             guard let p = popups[t.key], p.open.moved(x: x, y: y) else { return }
             if p.open.selected() >= 0 { feedback.buzz(longPress: false) }
             draw(p)
+            say(p)
         case let .popupUp(cancelled):
             if cancelled, moves(k) { view.gesture(.cancelled) }
             lifted(t.key, cancelled)
@@ -337,6 +340,8 @@ final class SceneTouches {
     private func long(_ n: UInt32, _ k: KeyNode) {
         if k.actions["send"] == "lang" {
             view.langHeld()
+        } else if k.actions["send"] == "sym:space" {
+            if let held = spaceHeld(stored: settings.spaceHold) { view.gesture(.spaceHeld(held)) }
         } else if locks(k) {
             view.toggleNumberLock()
         } else if let roots = roots(of: k) {
@@ -432,19 +437,13 @@ final class SceneTouches {
                        focus: 0)
     }
 
-    // what a swipe toward it types: a named key's first, else its layout's swipe-up=
+    // what a swipe toward it types: a named key's first
     private func first(of k: KeyNode) -> (text: String, commit: String)? {
         if let name = k.shortcut {
             guard let l = view.lists[name], l.first >= 0, Int(l.first) < l.items.count else { return nil }
             return (l.items[Int(l.first)], l.commits[Int(l.first)])
         }
-        guard let up = k.actions["swipe-up"] else { return nil }
-        if up.hasPrefix("commit:") {
-            let text = String(up.dropFirst("commit:".count))
-            return (text, text.count == 1 ? "key" : "text")
-        }
-        // a command this keyboard has not is no text to type
-        return up.count == 1 ? (up, "key") : nil
+        return nil
     }
 
     // SceneBehavior.content: a letter's face, another typing key's character
@@ -484,6 +483,9 @@ final class SceneTouches {
     }
 
     #if DEBUG
+    /// What was announced of the popups, the tests'.
+    var said: [String] = []
+
     /// The list a held key shows, as drawn, and the one the finger is on; the tests' (it is a layer, no element).
     var shownPopup: (labels: [String], picked: Int?)? {
         popups.values.first.map { p in (p.labels, p.labels.indices.contains(Int(p.open.picked())) ? Int(p.open.picked()) : nil) }
@@ -546,7 +548,16 @@ final class SceneTouches {
         // over another finger's bubble
         p.layer.zPosition = 1
         popups[n] = p
-        if !draw(p) { closePopup(n) }
+        if draw(p) { say(p) } else { closePopup(n) }
+    }
+
+    /// Its keys are no elements of VoiceOver's: the finger is held on the key that opened it, and it slides to them.
+    private func say(_ p: OpenPopup) {
+        let text = p.open.said(labels: p.labels)
+        #if DEBUG
+        said.append(text)
+        #endif
+        UIAccessibility.post(notification: .announcement, argument: text)
     }
 
     @discardableResult

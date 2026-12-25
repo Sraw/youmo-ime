@@ -49,11 +49,13 @@ impl EmojiSearchQuery {
         Outcome::Changed
     }
 
-    /// A key's command: 清空, 删除前一个词 (the letters are one word) and 恢复 are the query's; any other the field's.
+    /// A key's command: 清空, 删除前一个词 (the letters are one word) and 恢复 are the query's; 换行 is
+    /// nobody's (a query has no lines, and the field is not what is typed in); any other the field's.
     pub fn command(&mut self, command: KeyCommand) -> Outcome {
         match command {
             KeyCommand::Clear | KeyCommand::DeleteWord => self.clear_all(),
             KeyCommand::Restore => self.restore(),
+            KeyCommand::NewLine => Outcome::Swallowed,
             _ => Outcome::Passed,
         }
     }

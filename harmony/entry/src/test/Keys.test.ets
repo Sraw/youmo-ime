@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { acts, cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { acts, cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
 
@@ -96,12 +96,8 @@ export default function keysTest() {
       expect(keypadBy('sym:KP_7')).assertEqual('7');
       expect(keypadBy('sym:KP_Decimal')).assertEqual('.');
       expect(keypadBy('sym:KP_Enter')).assertUndefined();
-      // a command's name is no text
-      expect(swipedBy('shortcut:paste')).assertUndefined();
-      expect(swipedBy('sym:Return')).assertUndefined();
-      expect(swipedBy('commit:ok')?.plain).assertEqual('ok');
-      expect(acts('send', 'layout:Symbol') && acts('swipe-up', '1') && acts('double-tap', 'caps:lock')).assertTrue();
-      expect(acts('send', 'shortcut:paste') || acts('long-press', 'a') || acts('swipe-up', 'lang')).assertFalse();
+      expect(acts('layout:Symbol') && acts('1') && acts('caps:lock')).assertTrue();
+      expect(acts('shortcut:paste')).assertFalse();
       expect(listShown(new Array<string>(4000).fill('a')).length).assertEqual(64);
     });
 

@@ -12,8 +12,8 @@ use std::sync::LazyLock;
 use youmo_engine::data::{CodeTable, PinyinData, WordIndex};
 use youmo_engine::lattice::{CoarseWords, ModelScores, TextWords};
 use youmo_engine::pinyin::{
-    Fuzzy, GroupedShuangpinSegmenter, LatinSource, LatinWords, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter,
-    T9Segmenter,
+    Corrections, Fuzzy, GroupedShuangpinSegmenter, LatinSource, LatinWords, NineKeyLetters, PinyinSegmenter,
+    ShuangpinSegmenter, T9Segmenter,
 };
 use youmo_engine::reading::ReadingTable;
 use youmo_engine::rerank::reranker::{LIMIT, WEIGHT};
@@ -122,6 +122,20 @@ pub fn fuzzy_pairs(names: &str) -> Option<Vec<Fuzzy>> {
     }
 }
 
+/// `twice`, `missed` and `swapped`, any of them, by commas; None where another is named.
+pub fn corrections(names: &str) -> Option<Corrections> {
+    let mut on = Corrections::default();
+    for name in names.split(',') {
+        match name {
+            "twice" => on.twice = true,
+            "missed" => on.missed = true,
+            "swapped" => on.swapped = true,
+            _ => return None,
+        }
+    }
+    Some(on)
+}
+
 /// The keys [o] types with, reading [data]'s Latin words as the app does, on every keyboard, unless the scheme is
 /// [NO_LATIN] or `--latin off`.
 pub fn segmenter(o: &Options, data: Data) -> Keys<'static> {
@@ -129,6 +143,7 @@ pub fn segmenter(o: &Options, data: Data) -> Keys<'static> {
     let fuzzy = o.get("fuzzy").and_then(fuzzy_pairs).unwrap_or_default();
     let neighbours = o.get("neighbours") == Some("on");
     let typos = o.get("typos") != Some("off");
+    let fixes = o.get("corrections").and_then(corrections).unwrap_or_default();
     let abbreviations = o.get("sp-abbrev") != Some("off");
     let latin = || -> Vec<&'static dyn LatinSource> {
         if o.get("latin") == Some("off") {
@@ -139,25 +154,29 @@ pub fn segmenter(o: &Options, data: Data) -> Keys<'static> {
     };
     let name = scheme.unwrap_or_default();
     match family(scheme).expect("a scheme checked already") {
-        Family::Pinyin => Keys::Plain(Box::new(PinyinSegmenter::with(&fuzzy, typos, neighbours).with_latin(latin()))),
-        Family::NoLatin => Keys::Plain(Box::new(PinyinSegmenter::with(&fuzzy, typos, neighbours))),
+        Family::Pinyin => Keys::Plain(Box::new(
+            PinyinSegmenter::with(&fuzzy, typos, neighbours).with_corrections(fixes).with_latin(latin()),
+        )),
+        Family::NoLatin => {
+            Keys::Plain(Box::new(PinyinSegmenter::with(&fuzzy, typos, neighbours).with_corrections(fixes)))
+        }
         Family::Zhuyin => {
             let keys = zhuyin_keys(name).expect("zhuyin's keys");
-            Keys::Keyed(Box::new(T9Segmenter::new(&fuzzy, false, keys, neighbours)))
+            Keys::Keyed(Box::new(T9Segmenter::new(&fuzzy, false, keys, neighbours).with_corrections(fixes)))
         }
         Family::Keys => {
             let keys = t9_letters(name).expect("keys");
             let seg = T9Segmenter::new(&fuzzy, !name.ends_with("-strict"), keys, neighbours);
-            Keys::Keyed(Box::new(seg.with_latin(latin())))
+            Keys::Keyed(Box::new(seg.with_corrections(fixes).with_latin(latin())))
         }
         Family::Grouped => {
             let (scheme, keys) = grouped_scheme(name).expect("a grouped scheme");
             let seg = GroupedShuangpinSegmenter::new(scheme, keys, &fuzzy, abbreviations).with_neighbours(neighbours);
-            Keys::Keyed(Box::new(seg.with_latin(latin())))
+            Keys::Keyed(Box::new(seg.with_corrections(fixes).with_latin(latin())))
         }
         Family::Shuangpin => {
             let seg = ShuangpinSegmenter::new(shuangpin(name).expect("a scheme"), &fuzzy, typos, abbreviations);
-            Keys::Plain(Box::new(seg.with_neighbours(neighbours).with_latin(latin())))
+            Keys::Plain(Box::new(seg.with_neighbours(neighbours).with_corrections(fixes).with_latin(latin())))
         }
     }
 }

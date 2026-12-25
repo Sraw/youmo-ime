@@ -179,7 +179,7 @@ impl Themes {
 
     /// The theme or skin at [path], named [name] by who gave it.
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
-        let l = crate::layouts_door::theme_layouts(&self.home);
+        let l = crate::layouts_door::theme_layouts(&self.home).map_err(io)?;
         // a skin's boards are the user's to take or leave, and there is nothing here to say so with: left, and said to be
         let how = t::Import { layouts: t::names::is_theme(&name).then_some(&l), built_in: false };
         let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
@@ -197,7 +197,7 @@ impl Themes {
     /// What [open] left in [dir] made one of the user's, in the place of one of its name; with [layouts], its boards
     /// made the user's layouts too (the ids written; those past the list's room left out).
     pub fn place(&self, dir: String, layouts: bool) -> Result<Vec<String>, TypingError> {
-        let l = layouts.then(|| crate::layouts_door::theme_layouts(&self.home));
+        let l = layouts.then(|| crate::layouts_door::theme_layouts(&self.home)).transpose().map_err(io)?;
         let (_, made) = t::place(&self.themes, Path::new(&dir), None, l.as_ref()).map_err(io)?;
         match l {
             Some(l) => crate::layouts_door::keep_theme_layouts(&self.home, l, made).map_err(io),

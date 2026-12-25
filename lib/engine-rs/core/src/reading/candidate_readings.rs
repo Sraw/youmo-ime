@@ -7,6 +7,7 @@ use crate::lattice::{CharReadings, char_readings_of};
 use crate::pinyin::syllables;
 use crate::text::{is_ideographic, is_letter};
 use std::cell::OnceCell;
+use std::rc::Rc;
 
 /// What 候选词注音 shows per candidate character: nothing, toned pinyin, or zhuyin (`ReadingStyle`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -131,7 +132,7 @@ pub struct CandidateReadings<'d> {
     table: &'d dyn ReadingTable,
     // traditional to simplified per character, the dictionary's (說 as 说)
     simplify: Box<dyn Fn(&str) -> String + 'd>,
-    char_readings: OnceCell<CharReadings>,
+    char_readings: Rc<OnceCell<Rc<CharReadings>>>,
 }
 
 impl<'d> CandidateReadings<'d> {
@@ -141,11 +142,17 @@ impl<'d> CandidateReadings<'d> {
         table: &'d dyn ReadingTable,
         simplify: Box<dyn Fn(&str) -> String + 'd>,
     ) -> Self {
-        CandidateReadings { data, index, table, simplify, char_readings: OnceCell::new() }
+        CandidateReadings { data, index, table, simplify, char_readings: Rc::default() }
+    }
+
+    /// The characters' readings kept in [held], which others of the same data read by too, not in a copy of its own.
+    pub fn with_char_readings(mut self, held: Rc<OnceCell<Rc<CharReadings>>>) -> Self {
+        self.char_readings = held;
+        self
     }
 
     fn char_readings(&self) -> &CharReadings {
-        self.char_readings.get_or_init(|| char_readings_of(&self.data.dictionary, &self.data.vocabulary))
+        self.char_readings.get_or_init(|| Rc::new(char_readings_of(&self.data.dictionary, &self.data.vocabulary)))
     }
 
     fn unread() -> i32 {

@@ -40,7 +40,7 @@ const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
 // the voice's own side did not start (silero, the native library): not the microphone's fault
 const NO_ENGINE = '语音模型载入失败';
-const HINT = '点这里或麦克风 结束';
+const HINT = '等字出齐，再点这里或麦克风结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
 // past the frame that takes the layer away: the power service and the data group may be slow to answer
@@ -73,7 +73,7 @@ class VoiceInput {
   private opening: number = 0;
   // the voice pack's stamp as last looked at, and whether it was ready then
   private stamp: string | undefined = undefined;
-  private ready: boolean = false;
+  ready: boolean = false;
   // 语音写法's generation whose failure to read was told
   private unreadTold: number = -1;
   private held: VoiceHeld = new VoiceHeld();
@@ -143,9 +143,9 @@ class VoiceInput {
     }
   }
 
-  /** SpaceLongPressBehavior.talks: the long press is the talk's only with a pack to talk with, outside a password. */
-  spaceTalks(): boolean {
-    return Typing.voiceSettings().holdTalks && this.ready && !Typing.inPassword();
+  /** SpaceLongPressBehavior.talks: a held space may be a talk only with a pack to talk with, outside a password. */
+  talks(): boolean {
+    return this.ready && !Typing.inPassword();
   }
 
   /** The space held long: a talk till it is let go, [cancelPx] up from where it went down dropping it. */
@@ -281,6 +281,11 @@ class VoiceInput {
       this.ended('');
     }
     this.lost.leaving = false;
+  }
+
+  /** The system is short of memory: the models kept for the next talk go now. */
+  memoryLow(): void {
+    this.voice?.letGo();
   }
 
   /** The voice settings page asks for 测速 numbered [run], again and again while it waits; '' for none. */

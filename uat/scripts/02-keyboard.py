@@ -1915,9 +1915,10 @@ case("KB-490", needs="jvm:youmo-typist 的 what_a_swipe_or_a_long_press_picks_is
 case("KB-491", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest.aSwipeAsAnothersTapGoesOnWithWhatIsTyped、aSwipeAsZLooksUpByPinyinInWubi，iOS harness 的 BoardsUatHarnessTests.testASwipeAsAnothersTapAndOneOfADigit，鸿蒙 harness 的 KeySwipesHarness 的 aSwipeAsAnothersTapAndOneOfADigit")(lambda d: None)
 case("KB-492", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest 的 theLastWordIsTypedAgainAndNothingWhileTyping、whatIsHiddenIsNotRepeatedAndPuttingAwayForgets、aPasteIsRepeatedButNotAClipShownAsDots、aTalkIsRepeatedWhole，iOS harness 的 BoardsUatHarnessTests.testTheLastWordAgain，鸿蒙 harness 的 KeySwipesHarness 的 theLastWordAgain")(lambda d: None)
 case("KB-493", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest.theCursorMovesOneStepAndTheFirstCandidateGoesInBeforeItUnguarded，iOS harness 的 BoardsUatHarnessTests.testTheCursorAStepASwipe，鸿蒙 harness 的 KeySwipesHarness 的 theCursorAStepASwipe")(lambda d: None)
-case("KB-495", needs="jvm:youmo-scene 的 a_letters_board_without_semicolon_or_star_is_told_and_no_tables；youmo-board 的 a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why")(lambda d: None)
+case("KB-495", needs="jvm:youmo-scene 的 a_letters_board_is_told_which_key_of_which_table_it_lacks；youmo-board 的 a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why")(lambda d: None)
 case("KB-496", needs="manual:先后装 0.8.0 和这一版，导出、恢复要手工")(lambda d: None)
 case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
+case("KB-518", platforms="ios,harmony", needs="ios,iosunit,harmonyunit,manual:TypingHarnessTests；KeyboardActs 的 goingAwayPutsTheFirstCandidateIn；字进了别的 App 的框，鸿蒙手工看")(lambda d: None)
 
 
 def sideways(d, prefs):
@@ -2068,6 +2069,10 @@ def kb379(d):
 case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)
 
 
+case("KB-519", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 withNothingSelectedTheWholeFieldIsCopiedOrCut、"
+     "whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard、"
+     "aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll")(lambda d: None)
 case("KB-471", needs="manual:工具栏按钮一个都不勾，横扫看栏变不变；规则由 idle_bar.rs 的测试断言")(lambda d: None)
 case("KB-473", needs="manual:设了字母密码的锁屏，重启后第一次解锁前两指上滑")(lambda d: None)
 case("KB-381", platforms="harmony", needs="manual:鸿蒙设置页的排版，窄屏和大字体看一眼")(lambda d: None)

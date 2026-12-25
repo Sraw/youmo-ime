@@ -335,6 +335,18 @@ final class Typing {
         return moved
     }
 
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    func switchFirst() -> Bool {
+        if password {
+            password = false
+            // English shown there over a Chinese one: back to that
+            guard english else { return true }
+        }
+        let moved = methods.switchFirst()
+        keepPrevious()
+        return moved
+    }
+
     /// The command's switch to an input method: whether it is in the user's list; nil for another command.
     func switchNamed(_ command: String) -> Bool? {
         let added = methods.switchNamed(name: command)
@@ -393,8 +405,7 @@ final class Typing {
     }
 
     private func open() {
-        // a panic in a door without `throws` is answered as nothing done there, and logged by [logPanics]
-        hookPanics()
+        EngineLog.start()
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -764,12 +775,7 @@ final class Typing {
         engine == nil ? nil : reset()
     }
 
-    /// Rust's panics since the last time, to the log: what they say may hold typed text.
-    func logPanics() {
-        for line in takePanics() {
-            Shared.log.error("rust panic \(panicCount(), privacy: .public): \(line, privacy: .private)")
-        }
-    }
+    func logPanics() { EngineLog.panics() }
 
     func footprintLine() -> String {
         let f = Shared.footprint()

@@ -16,11 +16,12 @@ import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_CODE, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
-import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
+import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -118,8 +119,49 @@ async function nineSlowRun(field: FakeField, asked: boolean): Promise<string> {
   }
 }
 
+// the bottom row's keys and the space's width, 🌐 shown and not; the two rows as wide as each other
+async function globeGone(h: KeyboardHarness): Promise<string> {
+  const row = (): KeyNode[] => {
+    const bottom = h.key('space').bounds.bottom;
+    return h.scene().keys.filter((k: KeyNode) => Math.abs(k.bounds.bottom - bottom) < 2);
+  };
+  const right = (): number => Math.round(Math.max(...row().map((k: KeyNode) => k.hit.bounds.right)));
+  const wide = (): number => h.key('space').bounds.right - h.key('space').bounds.left;
+  const had = row().some((k: KeyNode) => k.id === 'lang');
+  const before = [wide(), right()];
+  await h.put(LANG_KEY, false);
+  h.switchField(new FakeField());
+  const has = h.scene().keys.some((k: KeyNode) => k.id === 'lang');
+  const after = [wide(), right()];
+  await h.put(LANG_KEY, true);
+  return `${had} ${has} ${after[0] > before[0]} ${after[1] === before[1]}`;
+}
+
 export default function boardsHarnessTest() {
   describe('BoardsHarness', () => {
+    // @Uat("ST-20", "KB-113")
+    it('noLanguageKeyAWiderSpaceOnEveryKeyboard', 0, async () => harnessCase('BoardsHarness/noLanguageKeyAWiderSpaceOnEveryKeyboard',
+      async () => {
+        const said: string[] = [];
+        for (const k of ['Full', 'NineKeys', 'Keys14', 'Keys18', 'ZhuyinNine', 'ZhuyinFull']) {
+          const h = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', k]));
+          said.push(`${k} ${await globeGone(h)}`);
+          h.close();
+        }
+        for (const im of [STROKE, WUBI, ENGLISH]) {
+          const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([im])]));
+          said.push(`${im} ${await globeGone(h)}`);
+          h.close();
+        }
+        // a layout of the user's
+        const own = await KeyboardHarness.typing(new FakeField(), settings());
+        await ownSwapped(own, 'qwerty', /<key id="q"[\s\S]*?<\/key>/, /<key id="w"[\s\S]*?<\/key>/, 1);
+        const mine = own.acts.userLayout() !== undefined;
+        said.push(`own ${await globeGone(own)}`);
+        own.close();
+        expect(mine).assertTrue();
+        expect(said.filter((s: string) => !s.endsWith(' true false true true')).join('; ')).assertEqual('');
+      }));
     // @Uat("KB-169")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb169
     it('pinyinOnFourteenEighteenAndZhuyinNine', 0, async () => harnessCase('BoardsHarness/pinyinOnFourteenEighteenAndZhuyinNine',
@@ -546,6 +588,21 @@ export default function boardsHarnessTest() {
         expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
           'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
       }));
+    // @Uat("QU-321")
+    it('aPhraseIsSavedThoughWhenItWasUsedIsNot', 0, async () => harnessCase('BoardsHarness/aPhraseIsSavedThoughWhenItWasUsedIsNot', () => {
+      const host = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness-host`;
+      const dir = `${host}/data/quickphrase.d`;
+      afterCase(() => {
+        fileIo.rmdirSync(host);
+      });
+      // in the way of the file that takes the times' place
+      fileIo.mkdirSync(`${dir}/mine.used.new`, true);
+      const files = new QuickPhrases(host);
+      const put = files.put(null, { key: 'dz', content: '北京', note: '', folder: '' }, 1);
+      expect(put).assertTrue();
+      expect(files.list().entries.map((e: QuickPhrase) => e.content).join()).assertEqual('北京');
+      expect(fileIo.accessSync(`${dir}/mine.used`)).assertFalse();
+    }));
     // @Uat("QU-310")
     it('quickInputsMenuDeletesAnEntryAndUndoesIt', 0, async () => harnessCase('BoardsHarness/quickInputsMenuDeletesAnEntryAndUndoesIt',
       async () => {

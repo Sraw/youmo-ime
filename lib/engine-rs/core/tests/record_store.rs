@@ -92,6 +92,13 @@ fn garbled(word: &str) -> Vec<u8> {
     r
 }
 
+// a record whose length is [length], its bytes otherwise sound
+fn of_length(word: &str, length: i32) -> Vec<u8> {
+    let mut r = added(word);
+    r[..4].copy_from_slice(&length.to_be_bytes());
+    r
+}
+
 fn cat(parts: &[&[u8]]) -> Vec<u8> {
     parts.concat()
 }
@@ -339,6 +346,17 @@ fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
         ("a run", cat(&[&added("a"), &garbled("b"), &garbled("c"), &added("d")]), vec!["a", "d"], false),
         ("a torn append after", cat(&[&added("a"), &garbled("b"), &added("c"), &torn]), vec!["a", "c"], false),
         ("a garbled last after", cat(&[&added("a"), &garbled("b"), &added("c"), &garbled("d")]), vec!["a", "c"], true),
+        // near the end, where a torn append has such a length too
+        ("a length past the end", cat(&[&added("a"), &of_length("b", 60_000), &added("d")]), vec!["a", "d"], false),
+        (
+            "one past any",
+            cat(&[&added("a"), &of_length("b", -5), &added("c"), &added("d")]),
+            vec!["a", "c", "d"],
+            false,
+        ),
+        ("none", cat(&[&added("a"), &of_length("b", 0), &added("d"), &torn]), vec!["a", "d"], false),
+        ("one after a garbled one", cat(&[&garbled("a"), &of_length("b", 60_000), &added("d")]), vec!["d"], false),
+        ("one into the next", cat(&[&added("a"), &of_length("b", 9), &added("d")]), vec!["a", "d"], false),
     ];
     for (why, records, words, stops) in rows {
         let tmp = Tmp::new("garbled-mid");
@@ -364,6 +382,24 @@ fn records_garbled_mid_log_are_dropped_and_the_rest_read_on() {
         assert!(again.lock().unwrap().is_empty(), "{why}");
         assert!(!exists(&tmp.beside(".unreadable.1")), "{why}");
     }
+}
+
+#[test]
+fn a_record_that_is_a_field_of_another_is_never_read_as_one_of_its_own() {
+    // as an undo has the commit it takes back
+    let nested = added("b");
+    let whole = FORMAT.record(PADDING, &cat(&[&(nested.len() as u32).to_be_bytes(), &nested, &[0, 0]]));
+    let before = cat(&[&header(), &added("a")]);
+    for end in 0..whole.len() {
+        let tmp = Tmp::new("nested-torn");
+        fs::write(tmp.file(), cat(&[&before, &whole[..end]])).unwrap();
+        let e = errors();
+        assert_eq!(map(&[("a", 1)]), read(&tmp, &e), "torn at {end}");
+        assert_eq!((messages(&e), tmp.bytes()), (vec![], before.clone()), "torn at {end}: no damage");
+    }
+    let tmp = Tmp::new("nested-garbled");
+    fs::write(tmp.file(), cat(&[&before, &[0; 4], &whole[4..], &added("c")])).unwrap();
+    assert_eq!(map(&[("a", 1), ("c", 1)]), read(&tmp, &errors()));
 }
 
 #[test]
@@ -449,6 +485,22 @@ fn a_torn_append_is_cut_without_a_word_but_a_length_past_what_append_writes_is_d
     assert_eq!(map(&[("a", 1)]), read(&tmp, &e));
     assert_eq!(1, e.lock().unwrap().len());
     assert!(exists(&tmp.beside(".unreadable")));
+}
+
+#[test]
+fn a_length_garbled_since_the_log_was_opened_is_damage_with_records_after_it_whole() {
+    let tmp = Tmp::new("garbled-length-open");
+    let (kept, e) = (kept(), errors());
+    let mut s = store(&tmp, &kept, &e, Opts::default());
+    for word in ["a", "b", "c"] {
+        learn(&mut s, &kept, word);
+    }
+    let log = cat(&[&header(), &added("a"), &of_length("b", 60_000), &added("c")]);
+    fs::write(tmp.file(), &log).unwrap();
+    assert!(s.rewrite(&mut |log, to| to.write_all(log).is_ok()).is_err(), "written anew it would lose c");
+    assert_eq!(log, tmp.bytes());
+    s.close();
+    assert_eq!(map(&[("a", 1), ("c", 1)]), read(&tmp, &e));
 }
 
 #[test]
@@ -747,7 +799,7 @@ fn a_store_that_stopped_taking_writes_after_a_failed_one_does_not_compact_nor_th
     assert!(!s.writing());
     s.compact();
     s.close();
-    assert_eq!(vec!["disk full", "cannot open"], messages(&e));
+    assert_eq!(vec!["disk full", "cannot open", "cannot open"], messages(&e), "tried again as it is asked to write");
     assert_eq!(header(), tmp.bytes());
 }
 
@@ -1032,10 +1084,8 @@ fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_n
     later.run();
     assert!(s.writing(), "taking writes till the compaction is put in place");
     refuse.store(true, Ordering::SeqCst);
-    let mut asked = false;
-    let mut rewrite = |s: &mut RecordStore| {
+    let rewrite = |s: &mut RecordStore| {
         s.rewrite(&mut |_, out| {
-            asked = true;
             out.extend(header());
             true
         })
@@ -1046,10 +1096,13 @@ fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_n
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
     assert!(rewrite(&mut s).is_err());
     assert!(s.check_rewrites().is_err());
-    assert!(!asked, "the log was not read to be rewritten");
-    s.close();
-    assert_eq!(vec!["not opened"], messages(&e));
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
+    assert!(messages(&e).iter().all(|m| m == "not opened"));
+    refuse.store(false, Ordering::SeqCst);
+    learn(&mut s, &k, "a");
+    assert!(s.writing(), "opened again");
+    s.close();
+    assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
 }
 
 /// A thread of its own for each compaction, as Engines' default is.

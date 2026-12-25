@@ -45,12 +45,30 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"), "what the keyboard cannot take")
     }
 
+    // @Uat("ST-599")
+    func testEachCorrectionIsASwitchOfItsOwn() {
+        guard case .noted(_, let flags)? = SettingTexts.shared.flatMap(\.items).first(where: { $0.id == "Corrections" })?.look else {
+            return XCTFail("no 纠错")
+        }
+        XCTAssertEqual(flags.map(\.key), ["Fuzzy/NG_GN", "Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"])
+        func on(_ stored: [String: SettingValue]) -> [Bool] {
+            let rows = settingRows(stored: stored, facts: [])
+            return flags.map { rows[$0.key]?.value == .bool(on: true) }
+        }
+        XCTAssertEqual(on([:]), [true, false, false, false])
+        for (i, f) in flags.enumerated().dropFirst() {
+            XCTAssertEqual(on([f.key: .bool(on: true)]), flags.indices.map { $0 == 0 || $0 == i })
+        }
+    }
+
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
         let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look
         for item in pages.flatMap(\.items) {
             switch item.look {
             case .flags(_, let flags):
+                for f in flags { XCTAssertEqual(rows[f.key]?.kind, .switch, f.key) }
+            case .noted(_, let flags):
                 for f in flags { XCTAssertEqual(rows[f.key]?.kind, .switch, f.key) }
             case .levels(let levels):
                 XCTAssertTrue(levels.contains { .int(number: $0.number) == rows[item.id]?.value }, item.id)
@@ -59,7 +77,9 @@ final class SettingValuesTests: XCTestCase {
                 case .switch, .number: XCTAssertTrue(names.isEmpty, item.id)
                 case .choice(let values):
                     XCTAssertTrue(names.allSatisfy { values.contains($0.value) }, item.id)
-                    XCTAssertTrue(names.contains { .text(text: $0.value) == rows[item.id]?.value }, item.id)
+                    // 长按空格's default, 语音输入, is none of this phone's: 无 is shown, as it does
+                    XCTAssertEqual(names.contains { .text(text: $0.value) == rows[item.id]?.value },
+                                   item.id != "space_long_press_behavior", item.id)
                 default: XCTFail("\(item.id) is no row")
                 }
             case .level(let names):

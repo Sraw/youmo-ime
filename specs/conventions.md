@@ -71,7 +71,7 @@ The code's comments are a large part of its documentation and are written with c
 
 ## Strings
 
-User-facing text says what the user gets, in their words, not how it works ("纠正错拼和按偏的键", not
+User-facing text says what the user gets, in their words, not how it works ("错拼和按偏的键", not
 "enable typo model"). Chinese is the first language: write `values-zh-rCN` with care, then
 `values-zh-rTW` and English `values`. Keep the three in step; other locales may lag.
 

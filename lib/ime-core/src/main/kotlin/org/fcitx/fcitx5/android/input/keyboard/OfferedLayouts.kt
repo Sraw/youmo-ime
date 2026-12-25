@@ -30,7 +30,7 @@ class OfferedLayouts private constructor(
 
     private fun put(slot: String, ids: List<String>) = OfferedLayouts(slots + (slot to ids), unknown)
 
-    /** Those of [all] (in its order) [im]'s keyboard choice lists: on for it, or its current one. Not held to [ImKeyboards.usable]. */
+    /** Those of [all] (in its order) [im]'s keyboard choice lists: on for it, or its current one. Not held to [ImKeyboards.Rules.usable]. */
     fun listed(im: String, chosen: ImKeyboards.Chosen, all: List<CustomChoice>): List<CustomChoice> {
         val on = of(ImKeyboards.slot(im))
         val current = chosen.layoutOf(im)
@@ -38,9 +38,9 @@ class OfferedLayouts private constructor(
     }
 
     /** 用在：… under [id]'s card, and 用在…'s ticks: the slots listing it now ([layout] null: one that does not read). */
-    fun usedBy(chosen: ImKeyboards.Chosen, id: String, layout: CustomChoice?, scheme: ShuangpinScheme): List<String> =
+    fun usedBy(chosen: ImKeyboards.Chosen, id: String, layout: CustomChoice?, scheme: ShuangpinScheme, rules: ImKeyboards.Rules): List<String> =
         ImKeyboards.SLOTS.filter { slot ->
-            chosen.layoutOf(ImKeyboards.imOf(slot)) == id || (id in of(slot) && layout != null && ImKeyboards.usable(ImKeyboards.imOf(slot), layout, scheme))
+            chosen.layoutOf(ImKeyboards.imOf(slot)) == id || (id in of(slot) && layout != null && rules.usable(ImKeyboards.imOf(slot), layout, scheme))
         }
 
     /** What to store, and each slot's keyboard to set ([ImKeyboard.CUSTOM]: [layout]). */
@@ -57,8 +57,9 @@ class OfferedLayouts private constructor(
         asked: List<String>,
         ticked: Collection<String>,
         ask: Boolean,
+        rules: ImKeyboards.Rules,
     ): Ticked {
-        val before = usedBy(chosen, layout.id, layout, scheme)
+        val before = usedBy(chosen, layout.id, layout, scheme, rules)
         var offered = this
         val keyboards = LinkedHashMap<String, ImKeyboard>()
         for (slot in asked) {
@@ -73,7 +74,8 @@ class OfferedLayouts private constructor(
                 on -> offered = offered.with(slot, layout.id)
                 was -> {
                     offered = offered.without(slot, layout.id)
-                    ImKeyboards.ticked(chosen, slot, layout, on = false, scheme)?.let { keyboards[slot] = it }
+                    val im = ImKeyboards.imOf(slot)
+                    if (chosen.layoutOf(im) == layout.id) keyboards[slot] = rules.effective(im, ImKeyboards.baseOf(layout), scheme)
                 }
             }
         }

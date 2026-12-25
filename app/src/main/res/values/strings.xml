@@ -359,6 +359,7 @@
     <string name="skip_newer">%1$s: needs a newer version</string>
     <string name="skip_bad_item">%1$s: unreadable or incomplete, not restored</string>
     <string name="skip_too_many">%1$s: the phone has 100 already, not restored</string>
+    <string name="restore_layouts_left">Layouts not restored: %1$s</string>
     <string name="skip_theme_missing">%1$d theme settings: the theme was not restored, the phone\'s kept</string>
     <string name="exception_portable_newer">This backup is from a newer version: update the app first</string>
     <string name="exception_portable_corrupt">The backup is damaged: nothing was restored</string>
@@ -540,6 +541,8 @@
     <string name="a11y_filter_clear">Clear tones and strokes</string>
     <string name="expanded_nothing_left">No candidate fits</string>
     <string name="a11y_add_item">Add</string>
+    <string name="a11y_edit_x">Edit %1$s</string>
+    <string name="a11y_settings_of_x">Settings of %1$s</string>
     <string name="a11y_copy">Copy</string>
     <string name="long_press_characters">Key characters and shortcuts</string>
     <string name="section_sound_and_vibration">Sound &amp; vibration</string>
@@ -693,6 +696,7 @@
     <string name="learning_clear_recent_message">Everything learned in this time is forgotten, as if you had not typed then. What you did yourself stays: quick input, pins, words moved down, blocks, suggestions turned off, deletes, imports, words added, English words no longer corrected; files you exported are not touched. Auto backups saved in this time are dropped and a new one saved; you can no longer go back to before a restore.</string>
     <string name="learning_clear">Clear</string>
     <string name="learning_cleared">Cleared</string>
+    <string name="learning_cleared_from">Cleared what was learned since %1$s; what is earlier cannot be</string>
     <string name="learning_not_done">The candidates changed: nothing done</string>
     <string name="learning_clear_failed">Not cleared: try again</string>
     <string name="learning_clear_failed_not_saving">Not cleared: the learning record cannot be changed now; restart the keyboard, then clear again</string>
@@ -1124,14 +1128,21 @@
     <string name="device_reason_unread">the processor could not be read</string>
     <string name="device_dotprod">dotprod</string>
     <string name="device_no_dotprod">no dotprod</string>
-    <string name="im_typos">Fix typos and slipped keys</string>
-    <string name="im_typos_summary">A key tapped at its edge, by the key next to it, is read as that key too (a tap in its middle is left alone); full pinyin also reads slips such as gn for ng, Shuangpin on the full keyboard the u after j, q, x, y typed with ü\'s key</string>
+    <string name="im_corrections">Corrections</string>
+    <string name="im_typos">Misspellings and slipped keys</string>
+    <string name="im_typos_summary">A key tapped at its edge, by the key next to it, is read as that key too; full pinyin also reads slips such as gn for ng</string>
+    <string name="im_key_twice">A key pressed twice</string>
+    <string name="im_key_twice_summary">The press too many is left out: nnihao for 你好</string>
+    <string name="im_key_missed">A key left out</string>
+    <string name="im_key_missed_summary">Read with the key it lacks: zhogguo for 中国</string>
+    <string name="im_keys_swapped">Two keys swapped</string>
+    <string name="im_keys_swapped_summary">Two neighbouring keys pressed the other way round are read in order: zhidoa for 知道</string>
     <string name="im_latin_words">Type English words</string>
     <string name="im_latin_words_summary">In full pinyin and Shuangpin, as iphone for iPhone or app for APP; on the 9, 14 and 18 keys too</string>
     <string name="im_shuangpin_keys_shown">Show the keys in the code row</string>
     <string name="im_shuangpin_keys_shown_summary">The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as</string>
     <string name="im_shuangpin_unpaired_slips">Correct slips mid-key</string>
-    <string name="im_shuangpin_unpaired_slips_summary">Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Fix typos and slipped keys (Shared typing) is on</string>
+    <string name="im_shuangpin_unpaired_slips_summary">Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Misspellings and slipped keys (Shared typing, Corrections) is on</string>
     <string name="im_shuangpin_unpaired_slips_off">Turn off Initials alone first (Shared typing, Pinyin): with it on, two such keys are read as two initials</string>
     <string name="engine_data_libime">Pinyin dictionary and language model: libime</string>
     <string name="engine_data_fineweb">Web text the language model, the English words and handwriting\'s character frequencies are counted from, and the voice polish\'s speech-like text made of: FineWeb-2</string>
@@ -1400,7 +1411,7 @@
         <item quantity="other">%1$d words without pinyin (user dictionary only)</item>
     </plurals>
     <string name="import_into_title">Merge it into which dictionary?</string>
-    <string name="import_into_base">For big, mixed dictionaries, such as a specialist one: its words can be typed, ranked by how common they are, without pushing everyday ones aside. Strokes cannot type them.</string>
+    <string name="import_into_base">For big, mixed dictionaries, such as a specialist one: its words can be typed, ranked by how common they are, without pushing everyday ones aside.</string>
     <string name="import_into_user">Another input method\'s list is imported: its words come after yours and before the dictionary\'s of the same pinyin, never inside sentences, and one becomes yours once you pick it twice. A list can be undone whole under Imported lists. A file the user dictionary exported comes back in here as it was.</string>
     <string name="words_page_hint">To stop a word showing, block it in User dictionary, or long-press it on the keyboard</string>
     <string name="dict_change_failed">Could not change it</string>
@@ -1976,7 +1987,7 @@
     <string name="voice_hold_cancel">Release to cancel</string>
     <string name="voice_hold_hint">Release to type · slide up to cancel</string>
     <string name="voice_hold_nothing">Didn\'t catch that</string>
-    <string name="voice_tap_hint">Tap here or the microphone to stop</string>
+    <string name="voice_tap_hint">Once all the text shows, tap here or the microphone to stop</string>
     <string name="voice_tap_cut_short">The last words may be missing</string>
     <string name="voice_field_left">You left the field: what you said last was not typed</string>
     <string name="voice_not_typed">What you said last was not typed</string>
@@ -2038,6 +2049,7 @@
     <string name="pack_import_summary">Pick the .youmopack files (several at once if you like)</string>
     <string name="pack_importing">Importing %1$s… %2$d%%</string>
     <string name="pack_import_busy">An import is under way</string>
+    <string name="pack_import_asking">The Resource packs page is asking whether to replace a pack: answer it first</string>
     <string name="backup_restoring">A restore is under way</string>
     <string name="pack_import_results">Import</string>
     <string name="pack_imported">%1$s: imported v%2$d</string>
@@ -2135,7 +2147,7 @@
     <string name="settings_card_collapsed">Collapsed</string>
     <string name="settings_card_info">About</string>
     <string name="slot_card_off">%1$s (off)</string>
-    <string name="slot_card_off_note">This way is off now: turn it on in the keyboard settings.</string>
+    <string name="slot_card_off_note">This way is off now: turn it on in Keys → Swipe directions first.</string>
     <string name="swipe_changed">Changed</string>
     <string name="swipes_too_long">All keys\' swipes or long-press characters together are too long to come back from a backup, so this was not saved. Shorten some and try again.</string>
     <string name="swipe_preset_confirm">Every key on every keyboard goes back to this preset. You can undo it afterwards.</string>
@@ -2215,7 +2227,7 @@
     <string name="layout_import_refused">This layout cannot be imported</string>
     <string name="layout_import_more">… and %1$d more</string>
     <string name="layout_import_line">Line %1$d: %2$s</string>
-    <string name="layout_import_too_big">The file is over 64 KB: no layout is that big</string>
+    <string name="layout_import_too_big">The file is over 128 KB: no layout is that big</string>
     <string name="layout_import_not_text">This file is no layout (not UTF-8 text)</string>
     <string name="layout_import_too_many">You have %1$d layouts of your own already: delete one first</string>
     <string name="layout_import_commits">Keys of this layout typing text written into it (%1$d): %2$s</string>
@@ -2236,6 +2248,7 @@
     <string name="layout_quoted">“%1$s”</string>
     <string name="layout_not_deleted">%1$s was not deleted</string>
     <string name="layout_info_unreadable">This layout’s file cannot be read: it can only be deleted.</string>
+    <string name="layout_info_unreadable_holds">This layout’s file cannot be read: it can only be deleted. While it is there, the long presses and swipes your other layouts have cannot move into the app’s settings; deleting it lets them.</string>
     <string name="delete_layout">Delete layout</string>
     <string name="delete_layout_msg">Delete %1$s? What you set for its keys’ long press and swipes stays, and comes back if you import it again.</string>
     <string name="layout_use">Use for…</string>
@@ -2311,7 +2324,7 @@
     <string name="layout_finding_commits">Keys typing text written into the layout: %1$s</string>
     <string name="layout_finding_theme_blank">With the theme in use, this key shows nothing: %1$s</string>
     <string name="layout_finding_unnamed">Key %1$s has no key name (shortcut=): its long press and swipes cannot be changed in the app</string>
-    <string name="layout_finding_held">%1$s is a key of the app’s %2$s: the long press, corner and swipes written here are not used</string>
+    <string name="layout_finding_gestures">Set long presses and swipes in the app: those written on %1$s keys here are not used</string>
     <string name="layout_finding_held_letters">%1$s is a key of the app’s %2$s: its long press is that key’s, not the letters written here; for these letters, give it a name of its own</string>
     <string name="layout_finding_held_popups">popups= written here is not used: as on the app’s %1$s</string>
     <string name="layout_board_emoji">Emoji</string>
@@ -2323,7 +2336,11 @@
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
     <string name="layout_finding_expanded_bottom">filter-… flags and action:filter-… work only on the expanded candidates\' bar: on this board they do nothing</string>
-    <string name="layout_finding_table_extras">no ; or * key: code tables can\'t use it; pinyin, double pinyin and English can</string>
+    <string name="layout_finding_table_none">no %1$s key: code tables can\'t use it; pinyin, double pinyin and English can</string>
+    <string name="layout_finding_table_some">no %2$s key: %1$s can\'t use it and keeps the full keyboard</string>
+    <string name="layout_use_tables_part">%1$s (%2$s: full keyboard kept)</string>
+    <string name="layout_use_table_lacks">%1$s: no %2$s</string>
+    <string name="layout_finding_row_wide">The keys of this row are wider together than the row: narrowed to fit</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>

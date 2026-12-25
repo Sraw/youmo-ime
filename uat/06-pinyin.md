@@ -142,7 +142,7 @@
 ### PY-138 [P1] [共用] 一串声母点在正中，不读成按偏
 - **前提**：B0。
 - **操作**：每个键都点在正中，点 n i k w l（你看完了：首字全码，后面声母）。
-- **预期**：首选和关掉 **纠正错拼和按偏的键** 时一样（「你看完了」）；候选里没有把 `kw` 读成 `ke` 这类按偏读法。
+- **预期**：首选和关掉 **纠错** 里的 **错拼和按偏的键** 时一样（「你看完了」）；候选里没有把 `kw` 读成 `ke` 这类按偏读法。
 - **JVM**：Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`、`NeighbourCentreTapTest.fullPinyinTappedInTheMiddleReadsAsWithSlipsOff`（点在正中时首选和不带落点一样）；设备上不跑。
 
 ### PY-139 [P1] [共用] 实体键盘全拼：拼不成的照旧纠，一串声母不纠
@@ -163,14 +163,14 @@
 - **预期**：前两次候选栏和展开后的第一页里都没有「亚麻」「鸭毛」这类 ya ma 的词（tama 按原样拼得成，全拼不把 `t` 改读成 `y`：0.6.1 起全拼的地板 −1.75，用户 2026-11-16 定的「点在键中间一带打的句子一句也不改错」）；第三次首选「你好」（nihso 按原样拼不成，`s` 靠边照样读成 `a`）。
 
 ### PY-150 [P1] 注音全键盘（大千）：点在键边上读成旁边的键
-- **前提**：B0-注音全键盘，**通用输入** 的 **纠正错拼和按偏的键** 开着。
-- **操作**：点 ㄒ 靠左边缘（靠 ㄏ），再点 ㄠ，看候选，删光；两个键都点在正中再打一遍；再点 ㄒ 靠左边缘、ㄠ，选「好」，删光，ㄏ ㄠ 都点在正中打一遍；点 ㄇ 靠右边缘（靠 ㄋ），再点 ㄚ，看候选，删光；点 ㄉ 靠右边缘（靠 ˇ）再点 ㄜ；到 **通用输入** 关掉 **纠正错拼和按偏的键**，照第一次打。
+- **前提**：B0-注音全键盘，**通用输入** 的 **纠错** 里的 **错拼和按偏的键** 开着。
+- **操作**：点 ㄒ 靠左边缘（靠 ㄏ），再点 ㄠ，看候选，删光；两个键都点在正中再打一遍；再点 ㄒ 靠左边缘、ㄠ，选「好」，删光，ㄏ ㄠ 都点在正中打一遍；点 ㄇ 靠右边缘（靠 ㄋ），再点 ㄚ，看候选，删光；点 ㄉ 靠右边缘（靠 ˇ）再点 ㄜ；到 **通用输入** 关掉 **纠错** 里的 **错拼和按偏的键**，照第一次打。
 - **预期**：第一次候选里有「好」（xao 拼不成，ㄒ 读成 ㄏ）；点在正中、关掉以后都没有。选的「好」学在 ㄏㄠ 下。ㄇ 靠 ㄋ 点时不读成 ㄋㄚ（按原样拼得成 ma 的，大千不纠）。ㄉ 靠 ˇ 点时不读成声调（声调键不算邻键）。注音九键见 PY-151。
 - **JVM**：Rust `dachen_reads_a_symbol_as_the_one_next_to_it`、`NeighbourTouchTest.dachensSymbolKeysGoWithTheSymbolKeysAround`（大千的落点和邻键）；设备上不跑。
 
 ### PY-151 [P1] 注音九键：点在组键边上读成旁边的组键
-- **前提**：B0-注音九键，**通用输入** 的 **纠正错拼和按偏的键** 开着。
-- **操作**：点 ㄅㄉㄚ 最靠右的边上（靠 ㄍㄐㄞ），再点 ㄖㄥㄩ、ㄈㄌㄝ，看候选，删光；三个键都点在正中再打一遍；点 ㄆㄊㄛ 靠右边缘（靠 ㄎㄑㄟ）后再点声调键 ˉ 靠右边缘；到 **通用输入** 关掉 **纠正错拼和按偏的键**，照第一次打。
+- **前提**：B0-注音九键，**通用输入** 的 **纠错** 里的 **错拼和按偏的键** 开着。
+- **操作**：点 ㄅㄉㄚ 最靠右的边上（靠 ㄍㄐㄞ），再点 ㄖㄥㄩ、ㄈㄌㄝ，看候选，删光；三个键都点在正中再打一遍；点 ㄆㄊㄛ 靠右边缘（靠 ㄎㄑㄟ）后再点声调键 ˉ 靠右边缘；到 **通用输入** 关掉 **纠错** 里的 **错拼和按偏的键**，照第一次打。
 - **预期**：第一次候选里有读 jue 的字（「觉」「决」等；ㄅㄉㄚ 读成 ㄍㄐㄞ 的 ㄐ，按原样 ㄅㄖㄈ 拼不成）；点在正中、关掉以后都没有。声调键点在边上不读成旁边的键。（0.6.1 起注音九键也纠，用户 2026-11-16 定；地板 −2：按原样拼得成的不改读，所以点在键中间打的句子不会被改错。）
 - **JVM**：Rust `zhuyins_nine_keys_read_a_group_as_the_one_next_to_it`、`NeighbourTouchTest.zhuyinsNineGroupKeysGoWithTheGroupKeysAround`（组键带落点和旁边的组键，声调键不带）；设备上不跑。
 
@@ -190,7 +190,7 @@
 ### PY-19 [P1] 开关关掉生效：纠错、中英混输、联想、表情候选、拆字
 - **前提**：B0-设置。
 - **操作**：每一步先到设置里关掉一个开关，再回测试页「普通文本」框打字看，删光后做下一步：
-  1. **通用输入** 里关掉 **纠正错拼和按偏的键**；点 z h a g n。
+  1. **通用输入** 的 **纠错** 里关掉 **错拼和按偏的键**；点 z h a g n。
   2. **通用输入** 里关掉 **中英混输**；点 i p h o n e。
   3. **通用输入** 里关掉 **联想下一个词**；打 j i n t i a n 空格。
   4. **通用输入** 里关掉 **表情候选**；点 h a h a。
@@ -402,9 +402,9 @@
 ### PY-33 [P1] 长按候选的菜单只列适用的项
 <!-- learning: U-82 -->
 - **前提**：B0。
-- **操作**：点 s h i，长按一个从没选过的字，看菜单；点空白处关菜单，点这个字上屏；再点 s h i，长按同一个字。
-- **预期**：第一次菜单里有 **屏蔽**、**固定首位**、**往后排**（它在第一页）、**为什么排在这**，没有 **忘掉学到的**（还没学到什么）、**删除**（只对你的词、导入的词）和 **取消固定**；第二次多了 **忘掉学到的**。
-- **JVM**：`KeyboardHalvesUatTest.theMenuListsOnlyWhatApplies`（uatTest，真数据：没选过的字菜单有屏蔽、固定首位、往后排、为什么排在这，没有忘掉学到的、删除、取消固定；选过一次后多了忘掉学到的）、`CandidateMenuUatTest.theMenuShowsTheRowsTheEngineGivesAndForgetOnceLearned`（菜单按引擎给的项写成这些字）；设备上不跑。
+- **操作**：点 s h i，长按一个从没选过的字，看菜单；点空白处关菜单，点这个字上屏；再点 s h i，长按同一个字；按返回；再长按它，按返回关菜单后再按一次返回，最后再按一次。
+- **预期**：第一次菜单里有 **屏蔽**、**固定首位**、**往后排**（它在第一页）、**为什么排在这**，没有 **忘掉学到的**（还没学到什么）、**删除**（只对你的词、导入的词）和 **取消固定**；第二次多了 **忘掉学到的**。第一次返回只关菜单，第二次收起键盘，第三次是 App 自己的返回。
+- **JVM**：`CandidateMenuBackTest.backClosesTheMenuAloneAndTheKeyboardHiddenTakesItAlong`（返回关菜单、键盘收起时菜单一起关）、`KeyboardHalvesUatTest.theMenuListsOnlyWhatApplies`（uatTest，真数据：没选过的字菜单有屏蔽、固定首位、往后排、为什么排在这，没有忘掉学到的、删除、取消固定；选过一次后多了忘掉学到的）、`CandidateMenuUatTest.theMenuShowsTheRowsTheEngineGivesAndForgetOnceLearned`（菜单按引擎给的项写成这些字）；设备上不跑。
 
 ### PY-180 [P1] [共用] 往后排：第一页的词排到第 8 个以后，展开能点到，点了恢复
 - **前提**：B0。
@@ -427,7 +427,7 @@
 ## 学词
 
 ### PY-183 [P1] 编码行上纠过的音节颜色淡一些
-- **前提**：B0；**纠正错拼和按偏的键** 开着（默认）。
+- **前提**：B0；**纠错** 里的 **错拼和按偏的键** 开着（默认）。
 - **操作**：全拼点 n、i、h、s（点在 s 的左边上，靠着 a）、o，看编码行；选「你」，看剩下的；清空，打 `zhonguo`；清空，打开模糊音 l↔n，打 `la`；清空，关掉模糊音，在 **通用输入** 的 **在键上划** 里选 **笔画/声调筛选**，再点 n、i、h、s（同样点偏）、o，在键上划一道横（一）。
 - **预期**：`ni hao` 里的 hao 颜色比 ni 淡（主题里候选注释的颜色）；选了「你」后编码行 `你hao` 的 hao 仍是淡的；`zhonguo` 的 zhon 是淡的；模糊音读出的 `la`（那）不变淡；笔画筛选时划了「一」以后，编码行的 hao 仍是淡的。编码行放在输入框里时不变色。
 - **JVM**：App `PreeditCorrectedTest.aCorrectedPieceIsInTheHintColour`、`CodeCorrectedUatTest.aCorrectedPieceIsGreyOnTheStripAndNotInTheField`（编码在输入框里时框里的编码不标色，栏上纠过的 hao 仍是提示色）（Robolectric）；设备上看一眼颜色。
@@ -607,14 +607,14 @@
 - **预期**：键按导入的布局画（WE 在 Q 左边）；每个键打的是它那组字母，跟 App 的 18 键上同一组的键一样；换回 App 的 18 键后，刚才选过的词照样排在前面（学的词记在同一处）。
 - **JVM**：ime-core `NineKeyLettersCustomTest.theBuiltInGroupsInAnotherOrderAreThatKeyboardAndItsRecord`（同样的码、同样的记录）；app `GroupedKeyboardOwnGroupsTest.theEighteenKeysRearrangedAreDrawnAsWrittenAndTypedAsTheEighteenKeys`；设备上不跑（换位的样子由 SP-51 在设备上看）。
 
-### PY-155 [P1] 打字时换成另一种分组的键盘：退格还改刚才打的，点新键盘的字母键时先上屏
+### PY-155 [P1] 打字时换成另一种分组的键盘：没选的拼音清掉，用新键盘从头打
 - **前提**：B0；导入了两个自己分组的布局（比如 17 键和另一种 17 键），两个都在 **外观 → 布局** 点它 → **用在…** 勾了 **拼音**（这样都在拼音的 ⋯ → 切键盘 里），拼音用其中一个。
 - **操作**：在第一个键盘上打 nih（不选候选）；打字时从工具栏 **⋯ → 切键盘** 换成另一个；先点一下退格，再点新键盘上的一个字母键。
-- **预期**：退格删的是刚才打的最后一个键（还在编码里，没有上屏）；点新键盘的字母键时，刚才打的先照回车的样子上屏，再从新键盘的这个键开始打。不会丢掉打了一半的拼音，也不会退格删掉已经上屏的字。
-- **JVM**：ime-core `OwnKeysTurnTest`（什么键等、什么键换）；app `OwnKeysTurnChainTest.anotherGroupingShownWhileTypingTakesOverAtItsFirstKey`（两个自己分组的键盘各自显示、点键，经真的 KotlinHost 到真引擎：退格、上屏、新键盘接着打）、`KotlinHostOwnKeysTest.otherGroupsWhileTypingCommitTheCodeAtTheirFirstCode`、`aBackspaceAfterOtherGroupsAreToldTakesFromTheCodeTyped`、`otherGroupsLeaveTheFieldsComposingTextAlone`、`EngineBridgeTest.theConfigReadAgainKeepsTheGroupsTypedOnTillTheOthersFirstCode`（换了还没打时改设置也不丢）；设备上不跑：要导入两个自己分组的布局再在 ⋯ → 切键盘 里换，脚本没在 0.6.1 写，留到 0.6.1 之后。
+- **预期**：换的时候没选的拼音直接清掉，不上屏，拼音栏和候选栏都空（同 LC-14）；退格删的是框里的字；字母键从新键盘的分组开始打。
+- **JVM**：清掉见 LC-14 的 `StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`。下面这些守着引擎：键盘的分组在编码还没清时变了，也不按新的分组去读旧的编码：ime-core `OwnKeysTurnTest`（什么键等、什么键换）；app `OwnKeysTurnChainTest.anotherGroupingShownWhileTypingTakesOverAtItsFirstKey`（两个自己分组的键盘各自显示、点键，经真的 KotlinHost 到真引擎：退格、上屏、新键盘接着打）、`KotlinHostOwnKeysTest.otherGroupsWhileTypingCommitTheCodeAtTheirFirstCode`、`aBackspaceAfterOtherGroupsAreToldTakesFromTheCodeTyped`、`otherGroupsLeaveTheFieldsComposingTextAlone`、`EngineBridgeTest.theConfigReadAgainKeepsTheGroupsTypedOnTillTheOthersFirstCode`（换了还没打时改设置也不丢）；设备上不跑：要导入两个自己分组的布局再在 ⋯ → 切键盘 里换，脚本没在 0.6.1 写，留到 0.6.1 之后。
 
 ### PY-156 [P2] 跨两行的字母键：上下两半都和旁边的键算挨着，点在边上纠，点在正中不改
-- **前提**：B0；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-tall-1.0.layout`（UAT 17 键的 HJK 往下跨两行（`rows="2"`），在第 2、3 行中间：上半在第 2 行挨着 FG，下半在第 3 行挨着 BN 和 M）；导入它并用在拼音上（同 PY-153）。**纠正错拼和按偏的键** 开着（默认）。
+- **前提**：B0；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-tall-1.0.layout`（UAT 17 键的 HJK 往下跨两行（`rows="2"`），在第 2、3 行中间：上半在第 2 行挨着 FG，下半在第 3 行挨着 BN 和 M）；导入它并用在拼音上（同 PY-153）。**纠错** 里的 **错拼和按偏的键** 开着（默认）。
 - **操作**：在「普通文本」框点 FG 键靠右边缘（离 HJK 近的那一侧，从左边量键宽的 90% 处），再点 A，看候选，删光；FG 点在正中再点 A，看候选，删光；第 3 行的 BN 键靠右边缘（贴着 HJK 的下半）点，再点 A，看候选，删光；BN 点在正中再点 A，看候选。
 - **预期**：FG 点在靠 HJK 的边上时候选里有 ha 的字（如「哈」），FG 正中点时没有，只有 fa、ga 的字（如「发」「嘎」）。BN 点在靠 HJK 下半的边上时候选里也有「哈」：HJK 跨到第 3 行，和 BN 左右挨着（以前只按键的中心算，它只算第 2 行的键，BN 点到它边上也不读成 h）；BN 正中点时只有 ba、na 的字。
 - **JVM**：ime-core `KeyBoxesTest.theKeysAroundAKeyAreThoseBesideItAndThoseAboveAndBelowOverlappingIt`（跨两行的键在两行里都和旁边的键挨着；只查几何，不查候选）；候选在设备上手工看（`manual:`）。
@@ -840,7 +840,7 @@
 - **前提**：B0-14键。
 - **操作**：用两个手指打 dui：点 DF，然后一个手指按住 UI 的左半边不放，另一个手指点 UI 的右半边，再先抬起第一个手指、后抬起第二个；看编码行和候选。
 - **预期**：编码行读 dui，首选是「对」；两次按 UI 各算一个字母，第一下按它自己的落点（左半边 u），不按第二个手指的。
-- **左右滑开着**：打开 **左滑**、**右滑** 再做一遍，两下也都在；以前第一下会被当成滑动或没有字。Rust：`key_touches/tests.rs` 的 `two_thumbs_on_one_wide_key_both_type_with_the_swipes_across_on`、`a_thumb_that_swipes_leaves_the_others_tap_on_that_key`。
+- **左右滑开着**：打开 **左滑**、**右滑** 再做一遍，两下也都在；以前第一下会被当成滑动或没有字。Rust：`key_touches/tests.rs` 的 `two_thumbs_on_one_wide_key_both_type_with_the_swipes_across_on`、`a_thumb_that_swipes_leaves_the_others_tap_on_that_key`、`a_swipe_that_lifts_first_leaves_the_others_tap_on_that_key`。一个手指滑动打出字，另一个手指的点按照样算（后两个测试：滑动的手指后抬、先抬）；在空格、退格上滑动时也一样（`a_slide_on_space_or_backspace_leaves_the_others_tap_on_that_key`）。
 - **注**：0.6.0 beta1 里第一个手指抬起时用的是第二个手指的落点，两下都偏向 i（060-fast-typing）。`adb shell input` 不能两指叠按，设备上手动。
 - **JVM**：`FastTypingTest.fourteenKeysTwoFingersOnOneKeyTypeEachItsHalf`（两下各发一个码，落点各是各的）；不同键叠按、三指滚按、同键快点两下见同一个类。
 
@@ -1359,3 +1359,9 @@
 - **操作**：打 nihaoma，点编码行里的 `hao` 选「号」，空格上屏「你号码」；再打 nihaoma，看第一个候选；照样再选一次、上屏，再打 nihaoma。
 - **预期**：选过一次第一个仍是「你好吗」，两次以后是「你号码」。双拼一样。
 - **JVM**：core `pinyin_typing::marked` 的 `a_character_chosen_on_letter_keys_is_recorded_against_what_stood_first`；九键见 T9-119。
+
+### PY-436 [P2] [共用] 按笔画查出的字也能按声调筛
+- **前提**：B0；**在键上划** 选 **笔画/声调筛选**。
+- **操作**：点 u p s h，看候选；⌄ 展开，底栏点 ˋ；⌫，点 ˇ。拆字（u 后打各部分的拼音）再做一遍。
+- **预期**：点了声调只留读这个声调的字（ˋ 留「段」，ˇ 留「使」），不会一个都不剩；⌫ 撤掉声调，字都回来。
+- **JVM**：Rust `a_tone_keeps_what_a_look_up_by_strokes_found_that_is_read_in_it`；设备上不跑。

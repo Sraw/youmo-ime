@@ -1,12 +1,13 @@
 // The keyboard's keys without their drawing: the scene built for the board shown, the fingers on it and what each key
 // does. KeyboardPage draws what it builds and hands it the touches; the test harness drives it with no page at all.
+import BuildProfile from 'BuildProfile';
 import { util } from '@kit.ArkTS';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
-  scenePopupKeys, scenePreview, pressOf, pressTaps, strokeKey, tableExtra } from 'libyoumo_ohos.so';
+  scenePopupKeys, scenePreview, pressOf, pressTaps, spaceHeld, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
@@ -20,7 +21,7 @@ import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene 
 import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends,
   writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
@@ -34,7 +35,7 @@ import { EMOJI_PANEL } from './EmojiPanel';
 import { LetterKeys } from './LetterKeys';
 import { Ink } from './Ink';
 import { Shown, Typing } from './Typing';
-import { DRAWS_GLIDE, Settings } from '../common/Settings';
+import { DRAWS_GLIDE, HOLD_TALKS, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
@@ -95,8 +96,8 @@ export interface ActsView {
   clearPop: () => void;
   /** A glide's trail, cleared where [line] is empty. */
   trail: (line: number[]) => void;
-  /** 选择输入法's rows; none closes it. */
-  pick: (rows: string[]) => void;
+  /** 选择输入法, the input methods and the other apps' keyboards; [adds]: with no other to go to, that is said instead. */
+  pick: (rows: string[], adds: boolean) => void;
   openSymbols: () => void;
   /** The bar's height in px, over the keys. */
   barHeight: () => number;
@@ -410,7 +411,7 @@ export class KeyboardActs {
   userLayout(): LayoutEntry | undefined {
     const board = this.shownBoard();
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
-    const own = Typing.layouts.drawn(board, slot);
+    const own = Typing.layouts.drawn(board, slot, this.shown.im);
     if (own === undefined || this.refused.has(own)) {
       return undefined;
     }
@@ -509,6 +510,9 @@ export class KeyboardActs {
       envOf.input.composing = typing;
     }
     envOf.input.field = this.shown.field;
+    envOf.input.langKey = settings.langKey;
+    // a microphone on every space, or no one would know
+    envOf.input.holdVoice = this.spaceHeld() === HOLD_TALKS;
     // the theme's @im= by the input method itself, as on Android: a table's name, every 双拼 scheme
     envOf.typed = sceneTyped(this.shown.im, this.shown.field);
     envOf.input.pad = this.shownBoard() === 'Number' ? 'full' : undefined;
@@ -555,8 +559,11 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
-    hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
-      built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    // a release's log does not say which board came up, a password's or a number's
+    if (BuildProfile.DEBUG) {
+      hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
+        built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    }
   }
 
   px(dp: number): number {
@@ -618,12 +625,17 @@ export class KeyboardActs {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || this.locksHeld(key) || send === 'sym:space' && VOICE.spaceTalks() || keyMenu(key.menu).items.length > 0;
+      k.picks || this.locksHeld(key) || send === 'sym:space' && this.spaceHeld() !== null || keyMenu(key.menu).items.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
     k.stroked = NINES.includes(this.shownBoard()) && send === '1';
     return k;
+  }
+
+  // 长按空格 as it does something now
+  private spaceHeld(): string | null {
+    return spaceHeld(Typing.keySettings().spaceHold, VOICE.talks());
   }
 
   // the number keyboard's alone: a letter layout's panel-lock locks nothing
@@ -846,8 +858,12 @@ export class KeyboardActs {
   // 🌐, its command and the toolbar's: with no other input method, the picker says so and offers to add one
   private nextMethod(): void {
     if (!Typing.nextMethod()) {
-      this.view.pick(Typing.enabledMethods());
+      this.view.pick(Typing.enabledMethods(), true);
     }
+  }
+
+  private pickMethod(): void {
+    this.view.pick(Typing.enabledMethods(), false);
   }
 
   command(name: string): void {
@@ -860,7 +876,7 @@ export class KeyboardActs {
       this.lettersForSwitch();
     } else if (name === 'choose_input_method') {
       this.lettersForSwitch();
-      this.view.pick(Typing.enabledMethods());
+      this.pickMethod();
     } else if (name === 'clipboard') {
       Typing.openClipboard();
     } else if (name === 'quick_input') {
@@ -870,6 +886,7 @@ export class KeyboardActs {
     } else if (name === 'newline') {
       Typing.newline();
     } else if (name === 'hide_keyboard') {
+      this.typedIn();
       Typing.hideKeyboard();
     } else if (name === 'voice') {
       VOICE.tap();
@@ -896,6 +913,7 @@ export class KeyboardActs {
       this.typedIn();
       STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
+      this.typedIn();
       this.lettersForSwitch();
       KEYBOARD_PICKER.open();
     } else if (name === 'filter_kind') {
@@ -1040,7 +1058,14 @@ export class KeyboardActs {
   heldLong(at: number, key: KeyNode): void {
     if (key.actions.get('send') === 'sym:space') {
       // the long press's own feel has buzzed already
-      if (VOICE.spaceTalks() && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
+      const held = this.spaceHeld();
+      if (held === 'Enumerate') {
+        this.inTurn('other', () => this.nextMethod());
+      } else if (held === 'ToggleActivate') {
+        this.inTurn('other', () => Typing.switchFirst());
+      } else if (held === 'ShowPicker') {
+        this.pickMethod();
+      } else if (held === HOLD_TALKS && VOICE.hold(this.pxHeight * CANCEL_SHARE)) {
         this.holdAt = at;
         this.holdY = undefined;
       }
@@ -1048,7 +1073,7 @@ export class KeyboardActs {
     }
     if (key.actions.get('send') === 'lang') {
       this.lettersForSwitch();
-      this.view.pick(Typing.enabledMethods());
+      this.pickMethod();
       return;
     }
     if (this.locksHeld(key)) {
@@ -1136,15 +1161,14 @@ export class KeyboardActs {
     return undefined;
   }
 
-  // what a swipe up types: a named key's first, else its layout's swipe-up=
+  // what a swipe up types: a named key's first
   firstOf(key: KeyNode): Item | undefined {
     if (key.shortcut !== undefined) {
       const got = this.lists.get(key.shortcut);
       const l = got === undefined ? undefined : filledIn(got);
       return l === undefined || l.first < 0 ? undefined : new Item(l.items[l.first], l.commits[l.first]);
     }
-    const up = swipedBy(key.actions.get('swipe-up') ?? '');
-    return up === undefined ? undefined : new Item(up.plain, up.key === undefined ? 'as-is' : up.key === up.plain ? 'key' : up.key);
+    return undefined;
   }
 
   // SceneBehavior.content: a letter's face, another typing key's character
@@ -1323,16 +1347,22 @@ export class KeyboardActs {
       Typing.numbers.switched(board === 'Number');
     }
     this.board = board;
-    this.shift = 'none';
+    this.shift = this.shiftOn(board);
     if (board === 'Symbol') {
       this.view.openSymbols();
     }
     this.rebuild();
   }
 
+  // back on the letters a sentence still starts with a capital; in a word what the field wants is as it began
+  private shiftOn(board: string): string {
+    return board === 'Text' && !Typing.composing() ? this.autoCaps.next('none', this.shown.wantsCaps) : 'none';
+  }
+
   /** The symbols put away: the keys they were opened over. */
   closeSymbols(): void {
     this.board = this.under;
+    this.shift = this.shiftOn(this.board);
     this.rebuild();
   }
 
@@ -1386,7 +1416,7 @@ export class KeyboardActs {
     }
     if (send === 'lang') {
       // a long press taken back as a tap (its lift waited behind a stalled main thread) had opened it
-      this.view.pick([]);
+      this.view.pick([], false);
       this.nextMethod();
       this.lettersForSwitch();
       return;
@@ -1576,9 +1606,9 @@ export class Env {
   }
 }
 
-// Android's show_lang_switch_key defaults on
 export class EnvInput {
   langKey: boolean = true;
+  holdVoice: boolean = false;
   ime: string = 'pinyin';
   schemeTypes: string[] = [];
   table: string | undefined = undefined;

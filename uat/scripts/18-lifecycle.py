@@ -296,7 +296,7 @@ def lc21(d):
     t1 = d.field_text()
     d.type("ni")
     d.cands()
-    # the system's back (the toolbar's 隐藏键盘 is under the candidates while a code is typed)
+    # the system's back (the toolbar's 收起键盘 is under the candidates while a code is typed)
     d.back(1.0)
     up = keyboard_up(d)
     t2 = fields(d)[0].text if fields(d) else None
@@ -742,6 +742,7 @@ def lc38_steps(d):
 case("LC-39", needs="release:0.7.1 的「备份全部」恢复到这一版；发版时手动跑")(lambda d: None)
 case("LC-40", needs="manual:要去掉 libyoumo_engine_ffi.so 后用 debug 密钥重签的 APK（check<Variant>EngineLibs 不让 Gradle 打出），手工装上照 .md 跑")(lambda d: None)
 case("LC-42", platforms="ios", needs="manual:iOS 拉下控制中心再回来，打括号、看网址框的后缀")(lambda d: None)
+case("LC-68", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:TypingHarnessTests；KeyboardActs 的 anotherKeyboardPickedLeavesNothingBehind；从 ⋯ 里点，鸿蒙手工看")(lambda d: None)
 
 
 @case("LC-43", base="B0", mutates=True, platforms="harmony", needs="harmony:数据组包；hdc 停 App、读 faultlog")

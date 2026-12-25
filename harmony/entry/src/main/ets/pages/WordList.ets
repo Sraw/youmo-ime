@@ -13,7 +13,7 @@ import { goneSaid, UndoOffer } from '../common/ListUndo';
 import { RARE_CHARS } from '../common/RareChars';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
-  ADDED, BLOCKED, LEARNED, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, resultSaid, undoRefused, WORD_KINDS, WORD_OPS, WordOp, WordRow, WORDS_ASKED
+  ADDED, AnswerWatch, BLOCKED, LEARNED, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, resultSaid, undoRefused, WORD_KINDS, WORD_OPS, WordOp, WordRow, WORDS_ASKED
 } from '../common/Words';
 import { DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
 
@@ -59,6 +59,8 @@ struct WordListPage {
   @Local held: string = '';
   private rare: RareChars | undefined = undefined;
 
+  private readonly watch: AnswerWatch = new AnswerWatch(() => this.s.wordsAsked !== this.s.wordsAnswered, () => this.reread());
+
   aboutToAppear(): void {
     const params = this.getUIContext().getRouter().getParams() as WordListParams | undefined;
     this.kind = params?.kind ?? ADDED;
@@ -72,12 +74,18 @@ struct WordListPage {
   }
 
   aboutToDisappear(): void {
+    this.watch.hidden();
     this.offer.drop();
     clearTimeout(this.searchTimer);
   }
 
   onPageShow(): void {
     this.reread();
+    this.watch.shown();
+  }
+
+  onPageHide(): void {
+    this.watch.hidden();
   }
 
   private reread(): void {
@@ -485,7 +493,7 @@ struct WordListPage {
 
       // adding while choosing what to delete would be a muddle, nor over 撤销
       if (this.kind !== LEARNED && this.s.appOk && this.s.imeOk && this.picked.size === 0 && this.gone.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('words-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加词').onClick(() => this.edit(undefined)).id('words-add')
       }
     }
     .width('100%')

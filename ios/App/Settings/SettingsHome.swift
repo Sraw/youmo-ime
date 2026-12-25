@@ -51,6 +51,8 @@ struct SettingItem: Identifiable {
         case levels([(number: Int64, name: String)])
         /// Switches under one row, opened to choose.
         case flags(none: String, [(key: String, name: String)])
+        /// The same, each switch with a note under its name.
+        case noted(none: String, [(key: String, name: String, note: String)])
         /// A row stored nowhere that writes several settings at once, its levels named in order (the door's).
         case level([String])
         /// A page of its own.
@@ -132,11 +134,15 @@ enum SettingTexts {
             chinese.insert(SettingItem(id: "Emoji", title: "表情候选", summary: "打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍"), at: 2)
         }
         var pinyin = [
-            SettingItem(id: "Fuzzy/NG_GN", title: "纠正错拼和按偏的键",
-                        summary: "按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键"),
-            SettingItem(id: "LatinWords", title: "中英混输", summary: "全拼里直接打英文单词，比如 iphone 出 iPhone；九键上也能打"),
+            SettingItem(id: "Corrections", title: "纠错", look: .noted(none: "未开启", [
+                ("Fuzzy/NG_GN", "错拼和按偏的键", "按在键的边上、靠着旁边哪个键，也按那个键读；全拼还认 gn 当成 ng 这类错拼"),
+                ("Fuzzy/KEY_TWICE", "连按了两下的键", "多出来的一下当没按：nnihao → 你好"),
+                ("Fuzzy/KEY_MISSED", "漏按的键", "少按了一个键也猜得出：zhogguo → 中国"),
+                ("Fuzzy/KEYS_SWAPPED", "按反的键", "挨着的两个键按反了也读得出：zhidoa → 知道"),
+            ])),
+            SettingItem(id: "LatinWords", title: "中英混输", summary: "全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打"),
             SettingItem(id: "Abbreviations", title: "简拼",
-                        summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
+                        summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样"),
             SettingItem(id: "AuxCode", title: "辅助码",
                         summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了",
                         look: .plain(names: auxCodes)),
@@ -154,10 +160,10 @@ enum SettingTexts {
         ]
         if EngineFiles.has("chaizi") {
             pinyin.insert(SettingItem(id: "Chaizi", title: "拆字",
-                                      summary: "不会读的字按它的几个部分打：先打 u，再打各部分的拼音：u niu niu niu 犇"), at: 2)
+                                      summary: "不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关"), at: 2)
         }
         return [SettingSection(title: "所有输入法", items: all), SettingSection(title: "中文输入法", items: chinese),
-                SettingSection(title: "拼音（全拼、九键）", items: pinyin)]
+                SettingSection(title: "拼音（全拼、双拼、九键）", items: pinyin)]
     }
 }
 
@@ -277,6 +283,8 @@ struct SettingsPage: View {
     @ViewBuilder
     private func row(_ item: SettingItem) -> some View {
         if case .flags(let none, let flags) = item.look {
+            flagRows(item, none, flags.map { ($0.key, $0.name, "") })
+        } else if case .noted(let none, let flags) = item.look {
             flagRows(item, none, flags)
         } else if case .bottom = item.look {
             // its sliders have ids of their own
@@ -287,12 +295,13 @@ struct SettingsPage: View {
         }
     }
 
-    private func flagRows(_ item: SettingItem, _ none: String, _ flags: [(key: String, name: String)]) -> some View {
+    private func flagRows(_ item: SettingItem, _ none: String, _ flags: [(key: String, name: String, note: String)]) -> some View {
         let on = flags.filter { rows[$0.key]?.value == .bool(on: true) }.map(\.name)
         let held = item.held.flatMap { h in text(h.key) == h.value ? h : nil }
         return DisclosureGroup {
             ForEach(flags, id: \.key) { f in
-                Toggle(f.name, isOn: flag(f.key)).accessibilityIdentifier("setting-\(f.key)")
+                Toggle(isOn: flag(f.key)) { SettingLabel(title: f.name, summary: f.note) }
+                    .accessibilityIdentifier("setting-\(f.key)")
                     .disabled(held?.flags.contains(f.key) == true)
             }
             if let held { Text(held.note).font(.footnote).foregroundStyle(.secondary) }
@@ -307,7 +316,7 @@ struct SettingsPage: View {
     private func valueRow(_ item: SettingItem) -> some View {
         let label = SettingLabel(title: item.title, summary: item.summary)
         switch item.look {
-        case .flags: EmptyView()
+        case .flags, .noted: EmptyView()
         case .link(let page):
             NavigationLink { page() } label: { label }
         case .bottom:

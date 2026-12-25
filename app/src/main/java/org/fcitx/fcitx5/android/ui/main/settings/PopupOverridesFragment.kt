@@ -299,7 +299,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val scheme = EngineState.shuangpinScheme
         // 乱序17's board is the app's but its keys its own (luan17/h): a tab while 双拼 is on with it; none known yet (fcitx starting) is no 双拼 off
         val own = RustImKeyboards.ownKeyboard(scheme)
-        val on = viewModel.fcitx.runImmediately { enabledImeCached }.map { it.uniqueName }
+        val on = viewModel.fcitx.cached { enabledImeCached }.map { it.uniqueName }
         val luan17 = (TextKeyboard.LUAN17 to getString(R.string.shuangpin_luan17))
             .takeIf { own && (on.isEmpty() || InputMethodCatalog.SHUANGPIN in on) }
         // 笔画's keys are its own too (stroke/1), a tab only while it is added
@@ -1456,7 +1456,7 @@ private class EditorCards(
 }
 
 /** What a backup restores of `key_swipes` and `key_lists` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
-internal const val KEY_TEXT_MAX = 16384
+internal const val KEY_TEXT_MAX = 131_072
 
 /** Grown past [KEY_TEXT_MAX]: a key's 确定 is refused, the dialog left open. */
 internal fun tooLong(was: String, next: String): Boolean {

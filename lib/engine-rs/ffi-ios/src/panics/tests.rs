@@ -5,6 +5,7 @@ use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
 use crate::fx_door::*;
+use crate::layouts_door::layout_gestures;
 use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::offers_door::*;
@@ -298,6 +299,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
     let mut all: Vec<Door> = vec![
         ("field_start", Box::new(|| field_start(seen()))),
         ("field_pairs", Box::new(|| field_pairs(true))),
+        (
+            "layout_gestures",
+            Box::new(|| {
+                assert!(layout_gestures("/nowhere".into(), Vec::new(), String::new(), String::new()).is_none())
+            }),
+        ),
         ("field_quote_open", Box::new(|| assert!(!field_quote_open()))),
         ("field_quote_left_open", Box::new(|| assert!(!field_quote_left_open()))),
         ("field_end", Box::new(field_end)),
@@ -359,6 +366,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("PopupOpen::moved", p(|p| assert!(!p.moved(0.0, 0.0)))),
         ("PopupOpen::selected", p(|p| assert_eq!(p.selected(), -1))),
         ("PopupOpen::picked", p(|p| assert_eq!(p.picked(), -1))),
+        ("PopupOpen::said", p(|p| assert!(p.said(Vec::new()).is_empty()))),
         ("clears_start", Box::new(clears_start)),
         ("clears_deleting", Box::new(|| clears_deleting(seen()))),
         ("clears_edited", Box::new(clears_edited)),
@@ -407,6 +415,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("KeyboardPet::step", with_pet(|p| assert_eq!(p.step("left".into()), PetStep::default()))),
         ("InputMethods::switch_next", m(|m| assert!(!m.switch_next()))),
         ("InputMethods::choose", m(|m| m.choose("engine-pinyin".into()))),
+        ("InputMethods::switch_first", m(|m| assert!(!m.switch_first()))),
         ("InputMethods::switch_quick", m(|m| assert!(!m.switch_quick(0, true)))),
         ("InputMethods::switch_language", m(|m| assert!(!m.switch_language()))),
         ("InputMethods::switch_named", m(|m| assert!(m.switch_named("im_wubi".into()).is_none()))),
@@ -440,6 +449,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ),
         ("press_of", Box::new(|| assert!(press_of("press_z".into()).is_none()))),
         ("press_taps", Box::new(|| assert!(!press_taps("full".into())))),
+        ("space_held", Box::new(|| assert!(space_held("Enumerate".into()).is_none()))),
         ("picked_as_is", Box::new(|| assert!(!picked_as_is("3".into())))),
         ("table_extra", Box::new(|| assert!(table_extra(";".into(), String::new()).is_none()))),
         ("field_capitals", Box::new(|| assert!(field_capitals(false, Capitals::All) == Capitals::Never))),
@@ -467,7 +477,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             "command_picks",
             Box::new(|| assert!(crate::kept_door::command_picks("candidate_2".into(), true, false).is_none())),
         ),
-        ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true)))),
+        ("takes_new_line", Box::new(|| assert!(!crate::kept_door::takes_new_line(true, false, true)))),
         ("word_before", Box::new(|| assert_eq!(crate::kept_door::word_before("a b".into(), None), 1))),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),

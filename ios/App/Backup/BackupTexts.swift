@@ -44,7 +44,7 @@ enum BackupTexts {
     }
 
     static func confirm(_ p: BackupPreview) -> String {
-        let from = p.platform == "ios" ? "iPhone" : "其他手机"
+        let from = ["ios": "iPhone", "windows": "电脑", "macos": "Mac", "linux": "Linux 电脑"][p.platform] ?? "其他手机"
         let lists: [(BackupHow, String)] = [(.replace, "会换成备份里的："), (.clear, "备份里没有、iPhone 上的会清空："), (.merge, "与 iPhone 上现有的合并：")]
         let items = lists.map { how, title -> String in
             // the settings it has are written over the phone's, the others of which stay
@@ -103,6 +103,7 @@ enum BackupTexts {
         switch e {
         case .keyboardBusy: return "键盘还在用学到的词，没等到它放手：什么都没有动。收起键盘，稍后再试"
         case .wordsUnread: return "学到的词现在读不出来：什么都没有动。腾出一些空间，再试一次"
+        case .learningBackup: return "这是学到的词的备份，不是「备份全部」的：到「词库与短语 → 导入和导出词库」里选它。什么都没有恢复"
         case .noPack: return "学到的词要用文字包才能换回去：先导入文字包，再撤销。什么都没有动"
         case .clipboardUnread:
             return "上次恢复的剪贴板收藏还没放进剪贴板，剪贴板现在读不出：什么都没有恢复。稍后再试；一直这样的话，在「剪贴板」里全部清空（收藏也会删掉），再恢复"
@@ -151,9 +152,15 @@ enum BackupTexts {
     }
 
     /// [undone]: Restores.undone's.
-    static func restored(tooMany words: UInt64, undone: (RestoredUndone, from: String)? = nil) -> String {
-        "已恢复，键盘下次打开时生效" + (words > 0 ? "\n导入的词超过键盘放得下的，有 \(words) 个没有恢复" : "")
+    static func restored(tooMany words: UInt64?, undone: (RestoredUndone, from: String)? = nil) -> String {
+        "已恢复，键盘下次打开时生效" + (words == 0 ? "" : "\n" + tooMany(words))
             + (undone.map { "\n" + kept($0.0, $0.from) } ?? "")
+    }
+
+    /// [words] of a restore's imported ones let go for the keyboard's memory; nil: they could not be.
+    static func tooMany(_ words: UInt64?) -> String {
+        words.map { "导入的词超过键盘放得下的，有 \($0) 个没有恢复" }
+            ?? "导入的词超过键盘放得下的，现在又存不下改动，没能撤掉：腾出空间后到「导入和导出词库」里撤掉几批"
     }
 
     private static func kept(_ u: RestoredUndone, _ from: String) -> String {
@@ -161,10 +168,9 @@ enum BackupTexts {
         return "有 \(u.commands.count) 个命令这台手机用不了：\(names)。都留着，\(back)\(u.worksOn == "ohos" ? "鸿蒙" : "安卓")照常。"
     }
 
-    /// The bar's buttons and the space's long presses Android alone has, by the names of its settings.
+    /// The bar's buttons Android alone has, by the names of its settings.
     private static let androids = [
-        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮", "space:Enumerate": "长按空格轮换输入法",
-        "space:ToggleActivate": "长按空格在两个输入法之间切换", "space:ShowPicker": "长按空格选输入法",
+        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮",
     ]
 
     private static func command(_ key: String) -> String { CommandNames.all[key] ?? androids[key] ?? ToolbarWorks.name(key) }

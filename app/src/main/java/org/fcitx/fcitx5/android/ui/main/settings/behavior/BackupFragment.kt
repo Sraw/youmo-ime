@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.PortableBackup
 import org.fcitx.fcitx5.android.data.RestoreAtStart
@@ -39,13 +40,16 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLearningUndo
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupUndoInfo
+import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
+import org.fcitx.fcitx5.android.ui.main.settings.LearningRestore
 import org.fcitx.fcitx5.android.ui.main.settings.PickedSave
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
+import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
@@ -187,10 +191,13 @@ class BackupFragment : PaddingPreferenceFragment() {
         lifecycleScope.withLoadingDialog(ctx) {
             try {
                 if (!settled(ctx)) return@withLoadingDialog
+                // 学习备份's file: asked and merged as its own page does
+                val learned = withContext(Dispatchers.IO) { open().use { withEngineLibrary { ImportedText.isLearningBackup(it.readAtMost(LearningRestore.HEAD)) } } }
+                if (learned) return@withLoadingDialog LearningRestore(this@BackupFragment, dialogs, { viewModel.fcitx }).from(uri)
                 val read = withContext(Dispatchers.IO) { if (UserDataManager.isPortable(open())) UserDataManager.read(open()) else null }
                 if (read == null) {
                     confirm(ctx, R.string.import_user_data, ctx.getString(R.string.confirm_import_user_data)) {
-                        replace(ctx) { open().use { UserDataManager.import(it).getOrThrow() }.let { imported(ctx, it.exportTime) } }
+                        replace(ctx) { open().use { UserDataManager.import(it).getOrThrow() }.let { RestoreTexts.layoutsLeft(ctx, it.layoutsLeft) + imported(ctx, it.exportTime) } }
                     }
                 } else {
                     confirmRead(ctx, read)
@@ -284,7 +291,7 @@ class BackupFragment : PaddingPreferenceFragment() {
         }
         lifecycleScope.withLoadingDialog(ctx) {
             outliving {
-                ctx.toast(closed(block))
+                ctx.toast(closed(block), Toast.LENGTH_LONG)
                 // the toast made before the process ends
                 delay(400L)
                 AppUtil.restart(ctx.applicationContext)

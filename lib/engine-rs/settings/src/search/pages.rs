@@ -48,8 +48,6 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
         &[
             "app_language",
             "intro_never",
-            "show_lang_switch_key",
-            "space_long_press_behavior",
             "split_dock",
             "show_candidates_window",
             "hardware_switch_shortcuts",
@@ -60,16 +58,7 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
             "PageSize",
         ],
     ),
-    (
-        "ohos",
-        &[
-            "app_language",
-            "intro_never",
-            "show_lang_switch_key",
-            "learning.voice_ask_remember",
-            "clipboard_mask_sensitive",
-        ],
-    ),
+    ("ohos", &["app_language", "intro_never", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
 ];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
@@ -134,6 +123,20 @@ const SHARED_ALL: Section = section(
         "addresses",
     ],
 );
+const SHARED_ALL_OHOS: Section = section(
+    "shared_section_all",
+    &[
+        "key_drawing",
+        "stroke_lift",
+        "stroke_plain_keys",
+        "StrokeSingles",
+        "StrokeMode",
+        "ToneMode",
+        "auto_pairs",
+        "enter_sends",
+        "addresses",
+    ],
+);
 const SHARED_CHINESE: Section = section(
     "shared_section_chinese",
     &[
@@ -150,7 +153,7 @@ const SHARED_CHINESE: Section = section(
 const SHARED_PINYIN: Section = section(
     "shared_section_pinyin",
     &[
-        "Fuzzy/NG_GN",
+        "Corrections",
         "LatinWords",
         "Chaizi",
         "Abbreviations",
@@ -238,7 +241,7 @@ const KEYS: Page = page(
             "section_long_press_swipe",
             &["keyboard_long_press_delay_level", "swipe_ways", "swipe_mark_places", "swipe_guard_typing"],
         ),
-        section("section_space", &["space_swipe_move_cursor"]),
+        section("section_space", &["space_long_press_behavior", "space_swipe_move_cursor", "show_lang_switch_key"]),
     ],
 );
 /// 按键字符和快捷键: the commands' results lead here.
@@ -471,6 +474,7 @@ pub const IOS: Platform = Platform {
         // no navigation bar's room under an iPhone's keyboard to give back
         ("keyboard_bottom_padding_level", "flush"),
         ("code_row_style", "InField"),
+        ("space_long_press_behavior", "Voice"),
         ("keyboard_style_portrait_list", "1"),
         ("keyboard_style_portrait_list", "2"),
         ("keyboard_style_landscape_list", "1"),
@@ -479,7 +483,6 @@ pub const IOS: Platform = Platform {
     said: &[
         ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
         ("WubiPinyin/KeyLabels=Roots", "own_key_labels_roots", ""),
-        ("section:shared_section_pinyin", "own_section_pinyin", ""),
         ("page:Theme", "", "own_look_summary"),
         ("page:Backup", "", "own_backup_summary"),
         ("page:QuickPhrase", "", "own_quick_phrases_summary"),
@@ -546,7 +549,12 @@ pub const OHOS: Platform = Platform {
             "SharedInput",
             "shared_input",
             "home_shared_input_summary",
-            &[SHARED_ALL, section("learning_kind_handwriting", &["handwriting_pause"]), SHARED_CHINESE, SHARED_PINYIN],
+            &[
+                SHARED_ALL_OHOS,
+                section("learning_kind_handwriting", &["handwriting_pause"]),
+                SHARED_CHINESE,
+                SHARED_PINYIN,
+            ],
         ),
         ADDRESSES,
         page(

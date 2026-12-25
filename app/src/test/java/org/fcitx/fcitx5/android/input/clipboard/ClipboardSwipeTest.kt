@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewGroup
+import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.theme.TestThemes
@@ -101,6 +102,36 @@ class ClipboardSwipeTest {
         } finally {
             ui.finger(MotionEvent.ACTION_UP, at.first, at.second)
         }
+    }
+
+    // not all on the screen again for each piece a sweep passes
+    @Test
+    fun aPieceSweptOverIsBoundWithoutTheOthers() {
+        val ui = grid(long)
+        assertTrue("${ui.root.childCount} shown", ui.root.childCount > 20)
+        fun order(position: Int) = (ui.root.findViewHolderForAdapterPosition(position)!!.itemView as ViewGroup).let { (it.getChildAt(1) as TextView).text.toString().takeIf { _ -> it.getChildAt(1).isShown } }
+        val (x, y) = ui.over(1)
+        ui.finger(MotionEvent.ACTION_DOWN, x, y)
+        ui.over(2).let { (tx, ty) -> ui.moveTo(tx, ty) }
+        idle(16)
+        val before = ui.bound
+        ui.over(3).let { (tx, ty) -> ui.moveTo(tx, ty) }
+        ui.finger(MotionEvent.ACTION_UP, at.first, at.second)
+        idle(16)
+        val swept = ui.bound - before
+        ui.show(RustClipboardChunks.chunks(long))
+        idle(16)
+        val all = ui.bound - before - swept
+        // the piece, and the line the grid measures past the bottom
+        assertTrue("$swept bound of $all", swept * 2 < all)
+        assertEquals(listOf(null, "1", "2", "3", null), (0..4).map(::order))
+        // the first let go: the others' numbers follow
+        ui.root.findViewHolderForAdapterPosition(1)!!.itemView.performClick()
+        idle(16)
+        assertEquals(listOf(null, null, "1", "2", null), (0..4).map(::order))
+        ui.resetButton.performClick()
+        idle(16)
+        assertEquals(List(5) { null }, (0..4).map(::order))
     }
 
     @Test

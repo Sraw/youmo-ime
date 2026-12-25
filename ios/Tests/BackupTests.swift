@@ -57,7 +57,7 @@ final class BackupTests: XCTestCase {
         try "你好\tni hao\n世界\tshi jie\n测试\tce shi\n".write(to: picked, atomically: true, encoding: .utf8)
         let read = basePrepare(path: picked.path, name: "专业.txt", out: lines.path, pack: nil, work: ImportWork())
         XCTAssertNil(read.refused, read.message)
-        XCTAssertNil(baseImport(dir: dictionaries(p).path, lines: lines.path, name: "专业", words: read.words, pack: nil, work: ImportWork()))
+        XCTAssertNil(baseImport(dir: dictionaries(p).path, lines: lines.path, name: "专业", words: read.words, pack: nil, ims: [], work: ImportWork()))
     }
 
     private func quickPhrases(_ p: Phone) -> QuickPhrases { QuickPhrases(host: p.dir.appendingPathComponent("host").path) }
@@ -160,13 +160,38 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undoInfo())
     }
 
+    // @Uat("PR-147")
+    func testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo() throws {
+        let a = try phone("bare")
+        a.settings.set(false, forKey: "Prediction")
+        let file = home.appendingPathComponent("bare.youmobackup")
+        _ = try a.restores().export(to: file)
+        let p = try phone("other")
+        try WordText.phrases.write("mine,1=我的\n", in: p.dir)
+        try WordText.commonWords.write("公司=幽默公司\n", in: p.dir)
+        let writing = p.dir.appendingPathComponent("\(WordText.home)/voice/writing.txt")
+        try FileManager.default.createDirectory(at: writing.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "幽默=莫猴\n".write(to: writing, atomically: true, encoding: .utf8)
+        let r = try p.restores()
+        let read = try r.inspect(file)
+        let asked = BackupTexts.confirm(read.preview)
+        XCTAssertTrue(asked.contains("备份里没有、iPhone 上的会清空：自定义短语、常用词"), asked)
+        _ = try r.restore(read.id)
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "")
+        XCTAssertEqual(try WordText.commonWords.read(in: p.dir), "")
+        XCTAssertEqual(try String(contentsOf: writing, encoding: .utf8), "幽默=莫猴\n", "no page here: only carried")
+        try r.undo()
+        XCTAssertEqual(try WordText.phrases.read(in: p.dir), "mine,1=我的\n")
+        XCTAssertEqual(try WordText.commonWords.read(in: p.dir), "公司=幽默公司\n")
+    }
+
     // @Uat("PR-143")
     func testWhatThisKeyboardDoesNotDoIsSaidAndKept() throws {
         let kept = [
             "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
             "scroll_lists": "@1\nnine\tt|，\tc|undo", "two_finger_gestures": "on;up=floating;down=panel;left=none;right=none",
             "pet_actions": "@1\ntap\tselect_all", "toolbar_buttons": "undo,redo,globe,theme,|,emoji,handwriting,voice,hide",
-            "space_long_press_behavior": "Enumerate",
+            "space_long_press_behavior": "Voice",
         ]
         let android = home.appendingPathComponent("android", isDirectory: true), file = home.appendingPathComponent("android.youmobackup")
         try FileManager.default.createDirectory(at: android, withIntermediateDirectories: true)
@@ -185,9 +210,12 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undone(), "said once")
         XCTAssertEqual(BackupTexts.restored(tooMany: 0, undone: undone), """
             已恢复，键盘下次打开时生效
-            有 8 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮、长按空格轮换输入法。都留着，换回安卓照常。
+            有 7 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮。都留着，换回安卓照常。
             """)
-        for (key, value) in kept { XCTAssertEqual(p.settings.string(forKey: key), value, key) }
+        // and that what 0.8.0's layouts wrote was looked for: SettingsMigration.moveLayoutGestures
+        for (key, value) in kept {
+            XCTAssertEqual(p.settings.string(forKey: key)?.replacingOccurrences(of: "#copied\tlayouts\n", with: ""), value, key)
+        }
 
         // nothing set by the user: nothing is said, whatever stands at its default
         let own2 = home.appendingPathComponent("iphone.youmobackup")
@@ -266,10 +294,46 @@ final class BackupTests: XCTestCase {
             let there = try learned(b)
             XCTAssertTrue(there.isSuperset(of: ["莫猴键", "莫猴"]), "\(there)")
 
+            // the keyboard merged it first: its note is looked at once; one that cannot be (a disk that refuses) is said
+            let note = b.dir.appendingPathComponent("engine/learn.restored")
+            try "9\n".write(to: note, atomically: true, encoding: .utf8)
+            KeptAside.shared.found = true
+            XCTAssertEqual(to.merge(), 0)
+            let kept = expectation(description: "after what the look tells the pages")
+            DispatchQueue.main.async { kept.fulfill() }
+            wait(for: [kept], timeout: 5)
+            XCTAssertTrue(KeptAside.shared.found, "the keyboard's merge is not this one's to end the notice")
+            KeptAside.shared.found = false
+            XCTAssertFalse(FileManager.default.fileExists(atPath: note.path))
+            try FileManager.default.createDirectory(at: note, withIntermediateDirectories: false)
+            XCTAssertNil(to.merge())
+            XCTAssertTrue(BackupTexts.restored(tooMany: nil).contains("没能撤掉"))
+            try FileManager.default.removeItem(at: note)
+
             XCTAssertNotNil(to.undoInfo())
             try to.undo()
             XCTAssertNil(to.pending)
             XCTAssertTrue(try learned(b).isDisjoint(with: ["莫猴键", "莫猴"]))
+
+            // its settings not written: not over, so nothing is merged or told of till it is
+            let c = try phone("c\(broken)")
+            _ = try on(c)
+            if broken { try TestPack.make(version: 99_999).write(to: c.dir.appendingPathComponent("text.youmopack")) }
+            let settings = try XCTUnwrap(StuckSettings(suiteName: "backup-test-c\(broken)"))
+            let stuck = try Restores(dir: c.dir, settings: settings, wait: 2000, wantStore: {})
+            XCTAssertEqual(try stuck.restore(try stuck.inspect(file).id), 0)
+            XCTAssertNotNil(stuck.pending)
+            let before = c.dir.appendingPathComponent("engine/learn.restored")
+            try FileManager.default.createDirectory(at: before.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try "9\n".write(to: before, atomically: true, encoding: .utf8)
+            XCTAssertEqual(stuck.merge(), 0)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: before.path), "looked at before the restore was over")
+            settings.stuck = false
+            stuck.recover()
+            XCTAssertNil(stuck.pending)
+            XCTAssertEqual(stuck.merge(), 0)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: before.path))
+            XCTAssertTrue(try learned(c).isSuperset(of: ["莫猴键", "莫猴"]))
         }
     }
 
@@ -365,6 +429,13 @@ final class BackupTests: XCTestCase {
         XCTAssertThrowsError(try phone("none").restores().inspect(file)) {
             XCTAssertTrue(BackupTexts.failed($0).contains("其他手机上 0.7.1 及以前"), "\($0)")
         }
+        // the learned words' own backup is sent to its page
+        for magic in ["FXLB", "FXLR"] {
+            try (Data(magic.utf8) + Data([0, 0, 0, 1, 9])).write(to: file)
+            XCTAssertThrowsError(try phone("none").restores().inspect(file)) {
+                XCTAssertTrue(BackupTexts.failed($0).contains("导入和导出词库"), "\($0)")
+            }
+        }
     }
 
     // its way out told, not the generic one: else only clearing the clipboard ends it
@@ -384,6 +455,11 @@ final class BackupTests: XCTestCase {
             XCTAssertTrue(said.contains(part), "\(part): \(said)")
         }
         XCTAssertEqual(BackupTexts.skipped(skip), "剪贴板收藏：这个平台没有")
+        for (platform, name) in [("ios", "iPhone"), ("windows", "电脑"), ("macos", "Mac"), ("linux", "Linux 电脑")] {
+            var other = p
+            other.platform = platform
+            XCTAssertTrue(BackupTexts.confirm(other).contains("\(name)上的幽默输入法 0.7.2"), BackupTexts.confirm(other))
+        }
         XCTAssertEqual(BackupTexts.fileName(Date(timeIntervalSince1970: 0)), "youmo_1970-01-01T00-00-00Z.youmobackup")
     }
 }

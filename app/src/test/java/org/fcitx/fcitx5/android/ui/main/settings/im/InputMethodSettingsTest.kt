@@ -32,7 +32,7 @@ internal fun List<Item>.flat(): List<Item> = flatMap { if (it is Section) it.ite
 internal fun keys(page: String): List<String> = InputMethodSettings.of(page)!!.flat().map {
     when (it) {
         is Toggle -> it.key
-        is Flags -> it.path
+        is Flags -> it.key
         is InputMethodSettings.Titled -> it.key
         is Section -> error("$it")
     }
@@ -93,7 +93,7 @@ class InputMethodSettingsTest {
     private fun sharedKeys(): List<String> = InputMethodSettings.SHARED.flat().map {
         when (it) {
             is Toggle -> it.key
-            is Flags -> it.path
+            is Flags -> it.key
             is InputMethodSettings.Titled -> it.key
             is Section -> error("$it")
         }
@@ -105,7 +105,7 @@ class InputMethodSettingsTest {
         val shared = listOf(
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, EngineSettings.TONE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.ENTER_SENDS, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.SYMBOLS, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_MODE, AUX_CODE_IMPORT,
+            InputMethodSettings.CORRECTIONS, EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_MODE, AUX_CODE_IMPORT,
             EngineSettings.FUZZY, EngineSettings.FUZZY_EVEN,
         )
         assertEquals(shared, sharedKeys())
@@ -160,13 +160,13 @@ class InputMethodSettingsTest {
         assertEquals(emptyList<String>(), notFor(EngineSettings.SYMBOLS))
         assertEquals(emptyList<String>(), notFor(EngineSettings.BUILT_IN_PHRASES))
         assertEquals(emptyList<String>(), notFor(EngineSettings.MODEL_LEVEL))
-        assertEquals(emptyList<String>(), notFor("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}"))
         // 注音's keys have no letters to type a code by
         val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
         assertEquals(zhuyin, notFor(EngineSettings.AUX_CODE))
         assertEquals(zhuyin, notFor(EngineSettings.AUX_MODE))
         // u and v are both on 8: only that pair is no use to the nine keys
-        val fuzzy = rows.filterIsInstance<Flags>().single()
+        val (corrections, fuzzy) = rows.filterIsInstance<Flags>()
+        assertEquals(emptyMap<String, List<String>>(), corrections.notFor)
         assertEquals(mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE)), fuzzy.notFor)
         // an unknown one would be said by its id
         val named = appInputMethods.toSet() + InputMethodCatalog.T9 + InputMethodCatalog.PINYIN_KEYS18 + InputMethodCatalog.PINYIN_KEYS +
@@ -186,9 +186,14 @@ class InputMethodSettingsTest {
     // one the engine adds gets a row
     @Test
     fun everyFuzzyPairAndTableOptionOfTheEngineHasARow() {
-        val fuzzy = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>().single()
+        val (corrections, fuzzy) = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>()
         assertEquals(EngineSettings.FUZZY, fuzzy.path)
-        assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.first }.sorted())
+        assertEquals(EngineSettings.FUZZY, corrections.path)
+        assertEquals(
+            listOf(EngineSettings.TYPOS, EngineSettings.KEY_TWICE, EngineSettings.KEY_MISSED, EngineSettings.KEYS_SWAPPED),
+            corrections.flags.map { it.name },
+        )
+        assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.name }.sorted())
         assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
     }
 

@@ -93,6 +93,22 @@ final class StickyPadHarnessTests: HarnessCase {
         XCTAssertFalse(numbers, "another app's")
     }
 
+    /// The controller let go of behind 控制中心, no word of the host's return coming to it: the same field's next one still has
+    /// the lock, and so has another field after it.
+    // @Uat("PAN-42")
+    func testTheLockOutlivesItsController() throws {
+        try launch()
+        lock()
+        h.covered()
+        let root = h.hostEnded()
+        h.show()
+        h.uncovered()
+        root?.removeFromSuperview()
+        XCTAssertTrue(numbers, "the same field")
+        h.otherField()
+        XCTAssertTrue(numbers, "another field")
+    }
+
     /// Another app active before its keyboard is up, the controller put away told so too.
     // @Uat("PAN-42")
     func testAnotherAppActiveBeforeItsField() throws {

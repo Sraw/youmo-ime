@@ -92,7 +92,7 @@ function act(key: string): void {
       return;
     }
     s.selecting = false;
-    key === 'copy' ? Typing.copyOut() : Typing.command(key);
+    Typing.takeOut(key === 'cut', false);
     if (!Typing.inPassword()) {
       Typing.tell(key === 'cut' ? '已剪切' : '已复制');
     }
@@ -161,7 +161,7 @@ export struct TextEditPanel {
       .backgroundColor(this.lit(key, this.s.turns) ? this.color('genericActiveBackground') :
         this.bar.shell?.editingFill !== undefined ? css(this.bar.shell.editingFill) : this.color(alt ? 'altKey' : 'key'))
       .overlay(this.own(key, alt), { align: Alignment.Center })
-      .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')
+      .accessibilityText(`${SAID.get(key) ?? LABELS.get(key) ?? ''}${this.lit(key, this.s.turns) ? '，已开' : ''}`)
       .id(`edit-${key}`)
       .onTouch((e: TouchEvent) => {
         if (e.type === TouchType.Down) {

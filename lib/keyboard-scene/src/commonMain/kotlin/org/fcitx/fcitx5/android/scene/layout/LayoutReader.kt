@@ -463,14 +463,17 @@ object LayoutReader {
     private const val MAX_META = 64
     private const val MAX_DESCRIPTION = 200
     private val APP_VERSION = Regex("[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}")
-    private val KEY_ID = Regex("(?!view:)\\S{1,32}")
+
+    // ASCII's six written out: Android's `\s` has the full-width space too, the JVM's and the page's Rust not
+    private const val SPACES = " \\t\\n\\r\\f\\x0B"
+    private val KEY_ID = Regex("(?!view:)[^$SPACES]{1,32}")
     private val CLASSES = Regex("[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*")
     private const val LETTERS_MAX = 5
     private val LETTERS = Regex("[a-z;]+( [a-z;]+)*")
-    private val SHORTCUT = Regex("([a-z0-9-]+/)?\\S{1,32}")
+    private val SHORTCUT = Regex("([a-z0-9-]+/)?[^$SPACES]{1,32}")
     private val BINDING = Regex("\\{([a-z-]+)(?::([^{}]*))?\\}")
     private val LETTER_ARG = Regex("[a-z;,./'?!~-]")
-    private val PUNCT_ARG = Regex("[^\\s{}]{1,4}")
+    private val PUNCT_ARG = Regex("[^$SPACES{}]{1,4}")
     private val ON_OFF = listOf("on", "off")
     private val POPUP_FROM = listOf("preset", "list", "none", "nine", "group")
     private val NUMBER_ARG = Regex("[0-9]{1,2}")
@@ -484,8 +487,8 @@ object LayoutReader {
     /** The kinds a board lacks when its app board has them: a scroll slot is the layout's own choice. */
     internal val NEEDED_SLOTS = SLOT_KINDS - SCROLL
     val SCROLL_FAMILIES = listOf("letters", "grouped", "nine", "number", "wide")
-    const val MAX_SCROLLS = 2
-    const val MAX_SHOW = 8
+    const val MAX_SCROLLS = 10
+    const val MAX_SHOW = 20
 
     // a column is drawn on the function keys' block, as the nine keys' side column always was
     const val SCROLL_LOOK = "function"
@@ -499,7 +502,7 @@ object LayoutReader {
     )
     private val ACTION_PATTERNS = listOf(
         // `:` too (the 18 keys' M swipes it, HostKeyAction(":"))
-        Regex("\\S"),
+        Regex("[^$SPACES]"),
         Regex("(sym|picker|shortcut):[A-Za-z0-9_.-]*"),
         Regex("layout:[A-Za-z0-9_.-]+"),
         Regex("emoji-search:(on|off)"),

@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use crate::pinyin::flags::{ABBREV, NEIGHBOUR};
+use crate::pinyin::flags::{ABBREV, FIXED, NEIGHBOUR, SWAP_OUT};
 
 // counts: lone-key count above this bit
 const ALONE_SHIFT: u32 = 15;
+// and [fixed]'s two flags on top
+const FIXED_SHIFT: u32 = 30;
+const _: () = assert!(FIXED | SWAP_OUT == 3 * FIXED);
 
 /// The path collecting is on (`Path`): syllables and the tones typed after them, and how many a lone 双拼 key
-/// read as an initial or a key read as its neighbour; [alone] counts the first kind only.
+/// read as an initial or a key read as its neighbour; [alone] counts the first kind only. [fixed]: its
+/// [`goes_on`](crate::pinyin::flags::goes_on).
 #[derive(Default)]
 pub(super) struct Path {
     pub syllables: Vec<i32>,
@@ -15,6 +19,7 @@ pub(super) struct Path {
     pub toned: i32,
     pub abbreviated: i32,
     pub alone: i32,
+    pub fixed: i32,
 }
 
 impl Path {
@@ -25,14 +30,16 @@ impl Path {
         self.counted(0);
     }
 
-    /// Both counts as one number, for [counted] to restore.
+    /// The counts and [fixed] as one number, for [counted] to restore.
     pub fn counts(&self) -> i32 {
-        self.abbreviated | (self.alone << ALONE_SHIFT)
+        self.abbreviated | (self.alone << ALONE_SHIFT) | (self.fixed / FIXED) << FIXED_SHIFT
     }
 
     pub fn counted(&mut self, counts: i32) {
         self.abbreviated = counts & ((1 << ALONE_SHIFT) - 1);
-        self.alone = ((counts as u32) >> ALONE_SHIFT) as i32;
+        let counts = counts as u32;
+        self.alone = ((counts & ((1 << FIXED_SHIFT) - 1)) >> ALONE_SHIFT) as i32;
+        self.fixed = (counts >> FIXED_SHIFT) as i32 * FIXED;
     }
 
     pub fn enter(&mut self, syllable: i32, tone: i32, flags: i32) {

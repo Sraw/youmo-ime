@@ -231,8 +231,8 @@ struct Scoring<'d> {
     user: Rc<EnglishUser>,
     // sorted, so a search finds an id at once
     user_ids: RefCell<Vec<i32>>,
-    // the user's words the data lacks, sorted, so equal scores rank alike in both engines
-    user_only: RefCell<Rc<Vec<Text>>>,
+    // the user's words the data lacks, each with its keys, sorted, so equal scores rank alike in both engines
+    user_only: RefCell<Rc<Vec<(Text, Text)>>>,
     user_seen: Cell<i32>,
     scored_prev: RefCell<Option<Text>>,
     // within a search: the user's words were checked at its start, and the log does not change during one
@@ -262,11 +262,12 @@ impl Scoring<'_> {
         let mut ids: Vec<i32> = ids.into_iter().collect();
         ids.sort_unstable();
         only.sort();
+        let only = only.into_iter().map(|w: Text| (w.clone(), key(&w))).collect();
         *self.user_ids.borrow_mut() = ids;
         *self.user_only.borrow_mut() = Rc::new(only);
     }
 
-    fn user_only(&self) -> Rc<Vec<Text>> {
+    fn user_only(&self) -> Rc<Vec<(Text, Text)>> {
         self.refresh_user();
         self.user_only.borrow().clone()
     }
@@ -715,11 +716,9 @@ impl<'d> EnglishSession<'d> {
             return Vec::new();
         }
         only.iter()
-            .filter(|w| !self.blocked(w))
-            .filter_map(|word| {
-                let key = key(word);
+            .filter_map(|(word, key)| {
                 let fits = (1..=MAX_KEYS).contains(&key.len()) && key.iter().enumerate().all(|(i, &k)| path.step(i, k));
-                let cost = if fits { path.cost(key.len()) } else { None };
+                let cost = if fits && !self.blocked(word) { path.cost(key.len()) } else { None };
                 cost.map(|c| (word.clone(), self.user.score(f32::NEG_INFINITY, prev, word) - c))
             })
             .collect()
@@ -1288,11 +1287,7 @@ impl<'d> EnglishSession<'d> {
         let _search = self.scoring.as_ref().map(|s| Searching::new(s, prev));
         let touches = self.input.key_touches();
         let found = match &self.decoder {
-            Some(d) => offered_of(
-                SUGGESTED + 1,
-                |w| self.offered(w),
-                |n| d.suggest(&keys, context, n, false, touches.as_deref()),
-            ),
+            Some(d) => d.suggest_of(&keys, context, SUGGESTED + 1, false, touches.as_deref(), &|w| self.offered(w)),
             None => Vec::new(),
         };
         // a capital the sentence start does not explain is the user's: a name, not a slip
@@ -1342,17 +1337,16 @@ impl<'d> EnglishSession<'d> {
         let prev = self.previous(&before);
         let _search = Searching::new(self.scoring.as_ref().expect("data"), prev.clone());
         let touches = self.input.key_touches();
-        let mut found: Vec<NineFound> = offered_of(
-            SUGGESTED + 1,
-            |w| self.offered(w),
-            |n| nine.decoder.suggest(&keys, context, n, true, touches.as_deref()),
-        )
-        .into_iter()
-        .map(|s| NineFound { text: data.word_utf16(s.word), score: s.score(), completes: s.completes })
-        .collect();
+        let offered =
+            nine.decoder.suggest_of(&keys, context, SUGGESTED + 1, true, touches.as_deref(), &|w| self.offered(w));
+        let mut found: Vec<NineFound> = offered
+            .into_iter()
+            .map(|s| NineFound { text: data.word_utf16(s.word), score: s.score(), completes: s.completes })
+            .collect();
         let only = self.scoring().user_only();
-        for w in only.iter().filter(|w| !self.blocked(w)) {
-            found.extend(nine.own(w, &keys, self.user.score(f32::NEG_INFINITY, prev.as_deref(), w)));
+        for (w, key) in only.iter().filter(|(w, key)| nine.spells(key, &keys) && !self.blocked(w)) {
+            let score = self.user.score(f32::NEG_INFINITY, prev.as_deref(), w);
+            found.push(NineFound { text: w.clone(), score, completes: key.len() > keys.len() });
         }
         let shifted: Vec<bool> = (0..self.input.len()).map(|i| self.input.upper(i)).collect();
         let input = self.input.keys();
@@ -1417,12 +1411,9 @@ impl<'d> EnglishSession<'d> {
         let only = self.scoring().user_only();
         let prev = self.previous(before);
         only.iter()
-            .filter(|w| !self.blocked(w))
-            .filter_map(|word| {
-                let key = key(word);
-                let spelt = key == keys || keys.len() >= self.costs.complete_from && key.starts_with(keys);
-                spelt.then(|| (word.clone(), self.user.score(f32::NEG_INFINITY, prev.as_deref(), word)))
-            })
+            .filter(|(_, key)| key == keys || keys.len() >= self.costs.complete_from && key.starts_with(keys))
+            .filter(|(word, _)| !self.blocked(word))
+            .map(|(word, _)| (word.clone(), self.user.score(f32::NEG_INFINITY, prev.as_deref(), word)))
             .collect()
     }
 
@@ -1649,10 +1640,11 @@ impl Session for EnglishSession<'_> {
         }
         offer_rules::offers(
             true,
-            || get(&self.candidates, index).and_then(|w| self.learned_as(w)).is_some(),
+            // [recalled]'s is the word typed, there to go back to
+            || self.recalled.is_none() && get(&self.candidates, index).and_then(|w| self.learned_as(w)).is_some(),
             || false,
             || false,
-            || self.blockable(index),
+            || self.recalled.is_none() && self.blockable(index),
             false,
         )
     }

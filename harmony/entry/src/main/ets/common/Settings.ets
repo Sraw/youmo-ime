@@ -22,8 +22,8 @@ import {
   EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportFailed, exportFound, exportToDo, exportUnsaved, FileMail, IMPORT_ASKED, IMPORT_DONE, IMPORT_TRIED, ImportAsk, importsToDo,
   MailFiles
 } from './WordFiles';
-import { WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
-import { AUTO_BACKUP, BACKUP_ANSWER, BACKUP_ASK } from './KeptBackups';
+import { opsOf, opsToDo, WORD_OPS, WORD_RESULTS, WordMail, WORDS, WORDS_ANSWERED, WORDS_ASKED, WORDS_DONE } from './Words';
+import { answerOf, askOf, AUTO_BACKUP, BACKUP_ANSWER, BACKUP_ASK, BackupAsk, BackupOp, restoresLeft } from './KeptBackups';
 
 import { FxSettings, PET_ACTIONS, PET_SPOTS } from './FxSettings';
 import { SizeStyle } from './SizeStyle';
@@ -143,6 +143,7 @@ export const MULTI_TAPS: string[][] = [['Off', '关', '0'], ['Fast', '快（0.4 
 export const T9_ENGLISH = 't9_english_typing';
 export const T9_ENGLISH_TYPINGS: string[][] = [['Predictive', '预测'], ['MultiTap', '连按']];
 export const AUTO_PAIRS = 'auto_pairs';
+export const ENTER_SENDS = 'enter_sends';
 export const DOUBLE_SPACE = 'double_space';
 export const DOUBLE_SPACES: [string, string][] = [['Off', '关'], ['FullStop', '。'], ['Comma', '，'], ['Pause', '、'],
   ['Exclamation', '！'], ['Question', '？']];
@@ -162,9 +163,13 @@ export const CLIPBOARD_UNLIMITED = 2147483647;
 const CLIPBOARD_LIMIT_DEFAULT = 10;
 // 用我的输入习惯
 export const USE_HABITS = 'learning.use_habits';
-// 语音输入's, by AppPrefs' keys: the space's long press (SpaceLongPressBehavior, of which only Voice does anything here)
+// 长按空格 (AppPrefs' SpaceLongPressBehavior), its choices in Android's order
 export const SPACE_LONG_PRESS = 'space_long_press_behavior';
 export const HOLD_TALKS = 'Voice';
+export const SPACE_HOLDS: string[][] = [['None', '无'], ['Enumerate', '轮换输入法'], ['ToggleActivate', '在当前输入法和第一个输入法之间切换'],
+  ['ShowPicker', '显示输入法选择对话框'], [HOLD_TALKS, '语音输入']];
+export const LANG_KEY = 'show_lang_switch_key';
+// 语音输入's, by AppPrefs' keys
 export const VOICE_PAUSE = 'voice_pause_playback';
 export const VOICE_END_MARK = 'voice_end_mark';
 export const VOICE_END_MARKS: string[][] = [['Auto', '按输入框', '按输入框：聊天、搜索框和单行输入框里不加'],
@@ -214,7 +219,7 @@ const VOICE_FILE: TextFile = { key: VOICE_WRITING, gen: VOICE_WRITING_GEN, file:
 // where a test build before the backups had them, and a layout as `layout-<id>.xml`
 const MOVED: string[][] = [['custom_phrases.txt', PHRASES_FILE.file], ['commonwords.txt', COMMON_FILE.file], ['rarechars.txt', RARE_FILE.file]];
 
-class TextRead {
+export class TextRead {
   gen: number;
   text: string;
 
@@ -361,7 +366,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   keyLists: string | undefined = undefined;
   scrollLists: string = '';
   petActions: string = '';
-  petSpots: string = '';
   swipeUpAt: string = '';
   swipeDownAt: string = '';
   swipeLeftAt: string = '';
@@ -377,6 +381,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   multiTap: string = MULTI_TAPS[0][0];
   ninePredicts: boolean = true;
   autoPairs: boolean = true;
+  enterSends: boolean = false;
   // 连按两下空格打出 (Android's double_space): Off or the punctuation's name
   doubleSpace: string = 'Off';
   englishLayout: string = '';
@@ -431,7 +436,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   rareChars: string = '';
   rareCharsGen: number = 0;
   // 语音输入's
-  holdTalks: boolean = true;
+  spaceHold: string = HOLD_TALKS;
+  langKey: boolean = true;
   voicePause: boolean = true;
   voiceEndMark: string = 'Auto';
   voiceUnitSymbols: boolean = false;
@@ -564,7 +570,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     const lists = app(KEY_LISTS, false);
     s.keyLists = typeof lists === 'string' ? lists : undefined;
     s.petActions = text(app, PET_ACTIONS);
-    s.petSpots = text(app, PET_SPOTS);
     s.swipeUpAt = text(app, SWIPE_UP_AT);
     s.swipeDownAt = text(app, SWIPE_DOWN_AT);
     s.swipeLeftAt = text(app, SWIPE_LEFT_AT);
@@ -584,6 +589,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.multiTap = (MULTI_TAPS.find((m: string[]) => m[0] === text(app, T9_MULTI_TAP)) ?? MULTI_TAPS[0])[0];
     s.ninePredicts = text(app, T9_ENGLISH) !== 'MultiTap';
     s.autoPairs = app(AUTO_PAIRS, true) !== false;
+    s.enterSends = app(ENTER_SENDS, false) === true;
     s.doubleSpace = text(app, DOUBLE_SPACE) || 'Off';
     s.englishLayout = text(keys, ENGLISH_LAYOUT);
     s.tableLayout = text(keys, TABLE_LAYOUT);
@@ -625,7 +631,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.phrasesGen = time(app, PHRASES_GEN);
     s.commonWordsGen = time(app, COMMON_WORDS_GEN);
     s.rareCharsGen = time(app, RARE_CHARS_GEN);
-    s.holdTalks = app(SPACE_LONG_PRESS, HOLD_TALKS) === HOLD_TALKS;
+    s.spaceHold = SPACE_HOLDS.find((c: string[]) => c[0] === text(app, SPACE_LONG_PRESS))?.[0] ?? HOLD_TALKS;
+    s.langKey = app(LANG_KEY, true) !== false;
     s.voicePause = app(VOICE_PAUSE, true) !== false;
     s.voiceEndMark = VOICE_END_MARKS.find((m: string[]) => m[0] === text(app, VOICE_END_MARK))?.[0] ?? 'Auto';
     s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;
@@ -742,6 +749,9 @@ export function clearNotes(s: Settings, all: boolean): string[] {
     out.push(!all && a.id === s.importTried ? `${a.name} 可能正在导入：导完再清，里面的词、固定、屏蔽会留下。` :
       `${a.name} 还没导入，清空后不再导入。`);
   });
+  if (restoresLeft(askOf(s.backupAsk), answerOf(s.backupAnswer)).length > 0) {
+    out.push('学习备份里点的恢复或退回还没做，清空后不再做。');
+  }
   return out;
 }
 
@@ -760,6 +770,13 @@ export function clearAsk(s: Settings, all: boolean, now: number, salt: number, d
     const left = importsToDo(s).filter((a: ImportAsk) => !dropped.some((d: ImportAsk) => d.id === a.id));
     out.push([IMPORT_ASKED, left.length === 0 ? '' : JSON.stringify(left)]);
   }
+  const backups = askOf(s.backupAsk);
+  if (restoresLeft(backups, answerOf(s.backupAnswer)).length > 0) {
+    // those done stay: the page says what they came to by them
+    const kept: BackupAsk = { asked: backups.asked, ops: backups.ops.filter((o: BackupOp) =>
+      !restoresLeft(backups, answerOf(s.backupAnswer)).some((l: BackupOp) => l.id === o.id)) };
+    out.push([BACKUP_ASK, JSON.stringify(kept)]);
+  }
   if (dropExport) {
     out.push([EXPORT_ASKED, 0]);
   }
@@ -773,6 +790,13 @@ export function clearAsk(s: Settings, all: boolean, now: number, salt: number, d
 // the request a field's start clears for, '' for none: one not yet done
 export function clearToDo(s: Settings): string {
   return s.clearAsked.length > 0 && s.clearAsked !== s.clearDone ? s.clearAsked : '';
+}
+
+// whether the keyboard still has something of the app's to do that a backup made now would miss, or that would undo a
+// restore: it does what was asked only after it took a restore's files in
+export function mailWaits(s: Settings): boolean {
+  return clearToDo(s).length > 0 || importsToDo(s).length > 0 || opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0 ||
+    restoresLeft(askOf(s.backupAsk), answerOf(s.backupAnswer)).length > 0;
 }
 
 // the request not done and not to be tried again: the user is told [why] and can ask again
@@ -1173,7 +1197,9 @@ export class SettingsStore {
   // this process's copy of its own file was taken while that could be empty for want of the first unlock
   private early: boolean = false;
   // each TextFile's text as last read or written here, by its generation: an unchanged one is not read again
-  private readonly texts: Map<string, TextRead> = new Map();
+  private readonly texts: Map<string, TextRead>;
+  // the files of [texts] this store found there: one gone since another store read it is said so
+  private readonly found: Set<string> = new Set();
   // whether the group's files open, undefined until known
   private grouped: boolean | undefined = undefined;
   // every install of this build has the group
@@ -1181,7 +1207,9 @@ export class SettingsStore {
   // the last answer was "no data group" where there is one
   private missing: boolean = false;
 
-  constructor(files: PrefsFiles, writer: Writer, data: DataFiles, seen: SeenFiles, always: boolean = false) {
+  constructor(files: PrefsFiles, writer: Writer, data: DataFiles, seen: SeenFiles, always: boolean = false,
+    texts: Map<string, TextRead> = new Map()) {
+    this.texts = texts;
     this.always = always;
     this.files = files;
     this.writer = writer;
@@ -1189,9 +1217,11 @@ export class SettingsStore {
     this.seen = seen;
   }
 
-  // one data directory for the process: found once, not again for each page's store
+  // one data directory for the process: found once, not again for each page's store; nor are its texts read again, the
+  // learned words' megabytes among them
   private static systemData: SystemData | undefined = undefined;
   private static systemSeen: SeenFiles | undefined = undefined;
+  private static readonly systemTexts: Map<string, TextRead> = new Map();
 
   static of(context: common.Context, writer: Writer): SettingsStore {
     if (SettingsStore.systemData === undefined) {
@@ -1203,7 +1233,7 @@ export class SettingsStore {
       SettingsStore.systemSeen = new SeenFiles(own);
     }
     return new SettingsStore(new SystemPrefs(context), writer, SettingsStore.systemData, SettingsStore.systemSeen,
-      !BuildProfile.DEBUG);
+      !BuildProfile.DEBUG, SettingsStore.systemTexts);
   }
 
   // for the files that are neither process's settings (WordFiles.ets); theirs to throw while [dataReady] is false
@@ -1361,17 +1391,24 @@ export class SettingsStore {
       return old;
     }
     const last = this.texts.get(file.file);
-    if (last !== undefined && last.gen === gen) {
-      return last.text;
-    }
     try {
+      if (last !== undefined && last.gen === gen && (this.found.has(file.file) || this.there(file.file))) {
+        this.found.add(file.file);
+        return last.text;
+      }
       const text = this.data.read(file.file);
+      this.found.add(file.file);
       this.texts.set(file.file, new TextRead(gen, text));
       return text;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'settings: %{public}s: %{public}s', file.file, (e as Error).message);
       return undefined;
     }
+  }
+
+  private there(name: string): boolean {
+    const cut = name.lastIndexOf('/');
+    return (cut < 0 ? this.data.list() : this.data.list(name.substring(0, cut))).includes(name.substring(cut + 1));
   }
 
   // whether [file] is not there at all, rather than not readable for now

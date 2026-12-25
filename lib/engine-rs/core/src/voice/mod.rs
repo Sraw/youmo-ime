@@ -25,7 +25,7 @@ fn in_ranges<T: Ord + Copy>(ranges: &[(T, T)], c: T) -> bool {
         .is_ok()
 }
 
-/// `UnicodePunctuation.contains`.
+/// Of Java's seven punctuation categories.
 pub fn is_punctuation(c: u16) -> bool {
     in_ranges(&chars::PUNCTUATION, c)
 }

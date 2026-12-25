@@ -380,7 +380,7 @@ pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_settings::schema::{IOS, OHOS, Store, schema};
+    use youmo_settings::schema::{IOS, LONG_TEXT_MAX, OHOS, Store, schema};
 
     fn take(json: &str, platform: &str) -> Result<(String, Vec<(SkipReason, String)>), SkipReason> {
         let theme = |_: &str, t: &str| (t != "gone").then(|| t.to_owned());
@@ -430,7 +430,9 @@ mod tests {
                 }
                 Kind::Float { min, max } => bad.extend([(min - 1.0).to_string(), (max + 1.0).to_string()]),
                 Kind::Text(TextRule::Free) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(4097))]),
-                Kind::Text(TextRule::Long) => bad.extend(["1".into(), format!("\"{}\"", "x".repeat(16385))]),
+                Kind::Text(TextRule::Long) => {
+                    bad.extend(["1".into(), format!("\"{}\"", "x".repeat(LONG_TEXT_MAX + 1))])
+                }
                 Kind::Text(_) | Kind::Choice(_) => bad.extend(["1".into(), "\"No Such\"".into()]),
             }
             for b in bad {
@@ -459,6 +461,32 @@ mod tests {
             assert!(left.is_empty(), "{platform}: {left:?}");
             assert!(!values.contains("OfferWords"), "{values}");
         }
+    }
+
+    // @Uat("ST-599")
+    #[test]
+    fn a_backup_of_an_older_version_leaves_the_new_corrections_off() {
+        let new = ["Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"];
+        let on = r#"{"v":1,"values":{"Fuzzy/NG_GN":false,"Fuzzy/KEY_TWICE":true,"Fuzzy/KEYS_SWAPPED":true}}"#;
+        for platform in ["android", IOS, OHOS] {
+            let (values, left) = take(r#"{"v":1,"values":{"Fuzzy/NG_GN":false}}"#, platform).unwrap();
+            assert!(left.is_empty() && values.contains(r#""Fuzzy/NG_GN":false"#), "{platform}: {values}");
+            assert!(!new.iter().any(|k| values.contains(k)), "{values}");
+            let (values, left) = take(on, platform).unwrap();
+            assert!(left.is_empty(), "{platform}: {left:?}");
+            assert!(
+                values.contains(r#""Fuzzy/KEYS_SWAPPED":true,"Fuzzy/KEY_TWICE":true,"Fuzzy/NG_GN":false"#),
+                "{values}"
+            );
+        }
+        // 0.8.0's own table lacks them
+        let was: Vec<SettingDef> = schema().iter().filter(|d| !new.contains(&d.key)).cloned().collect();
+        let (values, left) = read_settings(on.as_bytes(), &was, "android", false, &|_, _| None).unwrap();
+        assert_eq!(values.into_iter().collect::<Vec<_>>(), [("Fuzzy/NG_GN", Value::Bool(false))]);
+        assert_eq!(
+            left,
+            [(SkipReason::UnknownSetting, new[0].to_owned()), (SkipReason::UnknownSetting, new[2].to_owned())]
+        );
     }
 
     // the phone moves the old firsts by it, restored before the learning (Learner::old_order)

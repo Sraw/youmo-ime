@@ -88,6 +88,7 @@
 - **预期**：改设置时还没选的拼音直接清掉、不上屏：框里是空的，拼音栏和候选栏都空着；之后打 h a o，拼音栏是「hao」，候选跟着出来，没有「ni」的残留。
 - **JVM**：`StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`；设备上不跑。
 - **iOS**：BoardsUatHarnessTests.testAnotherKeyboardUnderPinyin。
+- **鸿蒙**：`KeyboardActs/anotherKeyboardPickedLeavesNothingBehind`。
 
 ### LC-15 [P1] 打拼音时换主题
 - **前提**：B0，点 n i（还没上屏）。
@@ -324,12 +325,26 @@
   3. 回到 `restart_target` 框打二十来个字母，按住 ⌫，删着的时候另一只手点 `restartInput`，再等一下松手。
 - **预期**：1：q 打出一次，不丢也不重。2：两个框里都没有多出 q。3：点了按钮以后还接着删，松手才停。
 - **JVM**：`FieldRestartTouchUatTest.aKeyHeldIsTypedAfterItsFieldsRestartAndNotInAnotherField`（1、2）、`FieldRestartTouchUatTest.aBackspaceHeldGoesOnDeletingAfterItsFieldsRestartAndStopsOnItsLift`（3）；笔画筛选、九键上等着的点按见 KB-101、T9-101。
+- **鸿蒙**：`harness/Field.test.ets` 的 `aKeyHeldGoesOnInItsFieldStartedAgainAndInNoOther`、`aLetterHeldIsTypedOnceItsFieldStartedAgain`、`whatIsHalfWrittenStaysInItsFieldStartedAgain`；鸿蒙不给框的编号，同一个框按应用、窗口、声明和框里的字、光标认，拿不准就当成别的框。
 
 ### LC-60 [P1] 鸿蒙：输入框收了字却没写进去，字留在键盘上，点一下写进去
 - **前提**：B0，鸿蒙；一个收下写入却不照办的框（系统浏览器里转屏时的网页框最容易碰到，造不出记为阻塞）。
 - **操作**：打两个词上屏，看键盘上方；点一下框，再点键盘上方那一行。另在普通框、微信、备忘录、浏览器里连着快打几句，发送几次。
 - **预期**：框里没有字时，编码行写着「没写进去：……，点一下输入框」（两个词按顺序都在）；框恢复后点它，写在光标处，只写一次，这一行消失；还没恢复时点它，字照旧留着。框只是慢：字晚到了，这一行自己消失，不会多一份。候选、手写、剪贴板、快速输入、符号、表情上屏的都一样。换到别的框、收起键盘后不再留；密码框里不检查（鸿蒙认不出无痕的框，那里照样检查）。照常收字的框、发送后清空的框里不出现这一行；快打的字全进去了、转眼又发送（键盘的发送键、应用自己的发送按钮、实体键盘的回车都试）、挪光标或删字的也不出现，之后点什么都不会多出一份。应用卡住读不出时点那一行，不写也不排队，等它能读了再点才写一次。
 - **自动**：`harness/Typing.test.ets` 的 `whatAFieldDoesNotTakeIsKeptAndPutInOnce`、`aThrowThatWentInIsNotOfferedAfterMoreIsTyped`、`aBoxSentByItsOwnButtonOffersNothing`、`twoPiecesTakenLateGoOneAtATime`、`aFieldThatCannotBeReadIsGivenNoCopies`、`aFieldHeldUpThatTakesItLateHasItOnce`、`whatIsKeptGoesWithItsFieldAndIsNoneInAPassword`（`harmony/tools/harness.sh`）；规则见 Rust `unwritten::tests`。
+
+### LC-68 [P1] iOS、鸿蒙：打着拼音时从 ⋯ 换键盘，拼音清掉、不进输入框
+- **前提**：iPhone 或鸿蒙，拼音 26 键，光标在空的框里。
+- **操作**：
+  1. 打 ni，点 **⋯ → 切键盘**，点打着勾的 **全键盘**；
+  2. 再点 **⋯ → 切键盘 → 九键**；
+  3. 在九键上点 6、4，再换回 **全键盘**；
+  4. 打 ni，换成 **18 键**，再换回来；
+  5. 打开快速输入打 zq，换成 **九键**；
+  6. 换回 **全键盘**，打 nihao，点空格。
+- **预期**：第 1 步 ni 还在编码行。第 2–5 步每次换完，编码行、候选栏都空着，框里没有字母（安卓是同一条规矩，见 LC-14）。最后框里是「你好」。
+- **iOS**：TypingHarnessTests.testAnotherKeyboardPickedOverTypedText、testPanelButtonsOverTypedText。
+- **鸿蒙**：`KeyboardActs/anotherKeyboardPickedLeavesNothingBehind`（英文打了一半的词留在框里）。
 
 ### LC-80 [P0] 鸿蒙：打拼音时转屏
 - **前提**：鸿蒙，B0；点 n i h a o，还没上屏。

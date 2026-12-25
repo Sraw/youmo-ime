@@ -162,7 +162,8 @@ fn a_later_versions_swipes_are_told_and_kept() {
 fn a_key_refused_as_too_long_keeps_its_long_press_edits_for_the_next_ok() {
     let mut door = SwipeDoor::open(&stored(), None, layouts(), Vec::new());
     let long = text(&"长".repeat(youmo_board::shortcut::MAX_TEXT));
-    let refused = ('a'..='z').map(|c| format!("full/{c}")).find(|k| {
+    let mut keys = ["full", "luan17", "own"].into_iter().flat_map(|b| ('a'..='z').map(move |c| format!("{b}/{c}")));
+    let refused = keys.find(|k| {
         door.open_key(k, k, "qwerty");
         door.editor_add("★", "");
         !door.save_key(k, &long, &long, Some(&long), Some(&long))
@@ -263,6 +264,22 @@ fn a_scroll_list_is_edited_without_an_undo_step_and_reset_all_takes_it_back_in_o
     let scroll = flat(SwipeDoor::command_groups(true, None));
     assert_eq!(scroll, sorted(SwipeDoor::scroll_commands()));
     assert!(!scroll.contains(&"stroke_h".to_string()) && !scroll.contains(&"undo".to_string()));
+}
+
+#[test]
+fn a_scroll_list_saved_leaves_what_the_keyboard_changed_of_the_others_meanwhile() {
+    let items = |d: &SwipeDoor, id: &str| d.scroll_rows().into_iter().find(|r| r.id == id).unwrap().items;
+    let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    let mut keyboard = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    keyboard.open_scroll("nine");
+    keyboard.editor_drop(0, 2);
+    assert!(keyboard.save_scroll());
+    door.open_scroll("number");
+    door.editor_add("§", "");
+    door.take_scroll(&keyboard.stored().scroll);
+    assert!(door.save_scroll());
+    assert_eq!(items(&door, "nine"), items(&keyboard, "nine"));
+    assert!(items(&door, "number").iter().any(|i| i.text == "§"));
 }
 
 #[test]

@@ -174,15 +174,15 @@ impl WordLists {
     pub fn remove_all(&mut self, entries: &[Entry]) -> Vec<Entry> {
         let removed = self.take_off(ADDED, entries);
         // a word deleted is no longer always put in, nor is it again once added anew
-        let gone: HashSet<String> = removed
-            .iter()
-            .filter(|r| !self.added.keys().any(|e| e.text == r.text))
-            .map(|r| text_string(&r.text))
-            .collect();
-        let before = self.always.len();
-        self.always.retain(|t, _| !gone.contains(t));
-        if self.always.len() != before {
-            self.write_texts(ALWAYS);
+        let mut gone: HashSet<&[u16]> = removed.iter().map(|r| &r.text[..]).collect();
+        if !self.always.is_empty() {
+            self.added.keys().for_each(|e| _ = gone.remove(&e.text[..]));
+            let gone: HashSet<String> = gone.into_iter().map(text_string).collect();
+            let before = self.always.len();
+            self.always.retain(|t, _| !gone.contains(t));
+            if self.always.len() != before {
+                self.write_texts(ALWAYS);
+            }
         }
         removed
     }
@@ -250,15 +250,15 @@ impl WordLists {
     }
 
     /// `clear` (「全部清空」): the lists emptied, unknown lines too, or a later build's block would come back; a list
-    /// whose file did not read is deleted unread, or its words return at the next start.
-    pub fn clear(&mut self) {
+    /// whose file did not read is deleted unread, or its words return at the next start. Whether none is left on the disk.
+    pub fn clear(&mut self) -> bool {
         self.added_changes += 1;
         for name in [ADDED, BLOCKED] {
             let empty = if name == ADDED { self.added.is_empty() } else { self.blocked.is_empty() };
             if self.unread.contains(name) {
                 self.list(name).clear();
                 self.delete_unread(name);
-            } else if !empty || self.unknown.contains_key(name) {
+            } else if !empty || self.unknown.contains_key(name) || self.unwritten.contains(name) {
                 self.list(name).clear();
                 self.unknown.remove(name);
                 self.write(name);
@@ -268,9 +268,10 @@ impl WordLists {
         self.always.clear();
         if self.unread.contains(ALWAYS) {
             self.delete_unread(ALWAYS);
-        } else if !empty {
+        } else if !empty || self.unwritten.contains(ALWAYS) {
             self.write_texts(ALWAYS);
         }
+        let mut cleared = self.unread.is_empty() && self.unwritten.is_empty();
         // what a write killed halfway left has the words too
         for name in [ADDED, BLOCKED, ALWAYS] {
             if let Some(half) = self.dir.as_ref().map(|d| d.file(&format!("{name}.new")))
@@ -278,8 +279,10 @@ impl WordLists {
                 && !half.delete()
             {
                 (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+                cleared = false;
             }
         }
+        cleared
     }
 
     // a file that did not read goes unread; one that stays is said, and is still not written over
@@ -934,6 +937,24 @@ mod tests {
         lists.clear();
         assert_eq!(lists.added_words(), []);
         assert_eq!((disk.text(ADDED), disk.text(BLOCKED)), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn a_clear_the_disk_refused_is_done_by_the_next() {
+        for (name, line) in [(ADDED, "你好 ni'hao\n"), (BLOCKED, "你好 ni'hao\n"), (ALWAYS, "你好\n")] {
+            let disk = Disk::new("clear-refused");
+            // voice has always only what is added
+            fs::write(disk.at(ADDED), "你好 ni'hao\n").unwrap();
+            fs::write(disk.at(name), line).unwrap();
+            let (mut lists, _) = disk.lists();
+            let refused = disk.at(&format!("{name}.new")).join("x");
+            fs::create_dir_all(&refused).unwrap();
+            assert!(!lists.clear() && lists.added_words().is_empty() && lists.blocked_words().is_empty());
+            assert_eq!(disk.text(name), line, "{name}");
+            fs::remove_dir_all(refused.parent().unwrap()).unwrap();
+            assert!(lists.clear());
+            assert_eq!(disk.text(name), "", "{name}");
+        }
     }
 
     #[test]

@@ -155,7 +155,8 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   buttons stacked or not. Robolectric has no status or navigation bar: a window is given as the screen's
   qualifiers. A change to a card's size or a page's top keeps it green.
 - No `@Ignore`, `.only`, skipped or placeholder tests left behind.
-- Kover: 77% lines overall in ime-core. New logic needs its tests.
+- Kover: 77% lines overall in ime-core. New logic needs its tests. Only ime-core's own tests count: one moved to engine-binding
+  for the Rust rules it asks takes along only the cases that ask them.
 
 Keeping the suite lean. In 2026-10 a one-off PIT mutation run found 22 tests that killed no
 mutant: 3 were deleted, 1 merged and 18 kept with a reason. It also found about 150 tests that
@@ -564,6 +565,10 @@ when a tab is pressed is in the draft or asked about, and what opens on coming b
 - A new keyboard nothing was changed in goes in the draft over the one before, kept with it (`under`): 撤销 gives that one back, 丢弃 asks about it.
 - That a tab was pressed is in the note too (`to`, `when`), read once as the next page's head runs and taken away, good for a minute: a reload, a bookmark, another window or
   a tab opened with the middle button is none, and asks. With no `sessionStorage` every page asks.
+- The drafts' database is opened again where the browser closed it (its `close`, or `InvalidStateError`) or did not open it (`maker.js` `idbStore`).
+- A draft that could not be read as the page opened is not taken for none: the read is tried twice more (`firstDraft`), then the page says so and
+  writes no draft until it is loaded again, so the one there stays (`tabs-lost.mjs`).
+- What a table's keyboard is told (`TABLES`: `tableExtra`, `tableLookUp`, `roots`) and the words for what a board lacks (`lacks`) are in `maker.js` alone; the layout page and the skill read them there.
 - A draft is written in one IndexedDB transaction (`maker.js` `keepDraft`): two windows' writes one after another, a page closed half way through leaving the one before. A page being
   closed asks for all of it at once, first the words alone over the files already there (`draft-late`): a file of some 2 MB does not get there before the page is gone. What opens is the newest whose files are there.
   It asks on `beforeunload`: Chromium may say `pagehide` seconds late, with the page open anew by then.
@@ -689,8 +694,8 @@ The `.layout` format and its check are keyboard-scene's, held alike on the JVM a
 page's table), `LayoutCheckThreadsTest`, `ScaledRowsTest` (`split-scaled`), `PackConvertTest` (a theme pack's board made
 a layout of the user's), `ExampleLayoutsTest` (the page's examples). ime-core holds what the app decides with them:
 `LayoutImportTest` (an import, its warnings and refusals), `LayoutCheckHeightsTest`,
-`CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `ImKeyboardsTest`, `PanelLayoutsTest`, `KeyShortcutPagesTest`,
-`RenamedKeysTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
+`CustomLayoutFilesTest`, `CustomLayoutChoicesTest`, `OfferedLayoutsTest` (what is stored and listed), `PanelLayoutsTest`, `KeyShortcutPagesTest`,
+`RenamedKeysTest`; engine-binding's, on the Rust rules: `ImKeyboardsTest`, `OfferedLayoutsUseTest`, `ThemeLayoutSwitchTest`. The app's: `CustomLayoutsTest`, `CustomKeyboardTest`, `BackupLayoutsTest`,
 `PopupOverridesLayoutTabTest`, `SceneLayoutsTest`, `ThemeLayoutsToListTest`, `LayoutTextsTest`, `LayoutAddMenuTest`
 (and At29). The layout page: `test/layout-maker.test.mjs` (node: its edits, the page assembled and its budget), with
 `test/layout-smoke.mjs` driving it in a browser. Devices: uat ST-150–188, PY-153–155, SP-51.

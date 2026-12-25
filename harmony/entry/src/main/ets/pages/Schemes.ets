@@ -14,7 +14,8 @@ import {
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { SHUANGPIN_SCHEME, storedAs } from '../common/InputMethods';
 import { layoutsIn, LayoutWrite } from '../common/Layouts';
-import { OpenedFiles } from '../common/OpenedFiles';
+import { OpenedFiles, SCHEMES_PAGE } from '../common/OpenedFiles';
+import { TopPage } from '../common/QuickPhrases';
 import { schemeCalled, schemeChosen, schemeRemoved, schemesOf } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, CARD, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
@@ -98,11 +99,13 @@ struct SchemesPage {
   @Local sheet: Sheet | undefined = undefined;
   @Local wrong: string = '';
   @Local box: string = '';
+  // what the box was filled with
+  private filled: string = '';
   private busy: boolean = false;
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.context(), Writer.APP);
-    const opened = OpenedFiles.take('pages/Schemes');
+    const opened = OpenedFiles.take(SCHEMES_PAGE);
     if (opened !== undefined) {
       // the data moved first; one that did not move, the import says
       this.store.migrate().catch(() => {}).then(() => this.importFile(opened));
@@ -110,6 +113,7 @@ struct SchemesPage {
   }
 
   onPageShow(): void {
+    TopPage.changed = () => this.sheet?.typed !== undefined && this.box !== this.filled;
     this.load();
   }
 
@@ -237,7 +241,7 @@ struct SchemesPage {
   }
 
   private show(sheet: Sheet, typed: string): void {
-    this.box = typed;
+    this.box = this.filled = typed;
     this.wrong = '';
     this.sheet = sheet;
   }

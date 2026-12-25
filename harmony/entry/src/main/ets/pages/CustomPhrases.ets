@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { customPhrases, formatPhrases, pickedText } from 'libyoumo_ohos.so';
 import {
-  Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
+  FormSave, Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
   phrasesImported, phraseSwitched
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
@@ -36,6 +36,7 @@ struct CustomPhrasesPage {
   // the file is not there at all (removed from outside): nothing to read again, so it may be started anew
   @Local gone: boolean = false;
   private saves: ListSaves<PhraseItem[]> = new ListSaves<PhraseItem[]>();
+  private formSave: FormSave = new FormSave();
   // places in the list
   @Local picked: Set<number> = new Set();
   // what is said of the last deletion or import while it is offered back
@@ -135,6 +136,7 @@ struct CustomPhrasesPage {
     this.order = p === undefined ? '' : String(Math.abs(p.order));
     this.value = p?.value ?? '';
     this.error = '';
+    this.formSave.opened();
     this.editing = true;
   }
 
@@ -144,12 +146,10 @@ struct CustomPhrasesPage {
       this.error = wrong;
       return;
     }
-    // an edit keeps the row's switch: one turned off stays off
-    const was: PhraseItem | undefined = this.at >= 0 ? this.list[this.at] : undefined;
-    const order = phraseOrder(this.order);
-    const item: PhraseItem = { key: this.code, order: was !== undefined && was.order < 0 ? -Math.abs(order) : order, value: this.value };
-    this.save(phrasesEdited(this.list, this.at, item));
-    this.editing = false;
+    const item = phraseTyped(this.at >= 0 ? this.list[this.at] : undefined, this.code, phraseOrder(this.order), this.value);
+    this.formSave.run(() => this.save(phrasesEdited(this.list, this.at, item)), () => {
+      this.editing = false;
+    });
   }
 
   private remove(): void {
@@ -352,30 +352,33 @@ struct CustomPhrasesPage {
           EmptyState({ icon: $r('sys.symbol.text_and_plus'), title: '还没有自定义短语', hint: '添加一条：打一个缩写，出一段话，比如 dz 出你的地址' }).id('phrases-empty')
         }
         List() {
-          ForEach(this.list, (p: PhraseItem, i: number) => {
-            ListItem() {
-              PickLine({ text: phraseEntry(p), faint: p.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(i) }) {
-                // Android's per-row check box: on or off by the order's sign
-                Toggle({ type: ToggleType.Checkbox, isOn: p.order > 0 })
-                  .accessibilityText(phraseEntry(p))
-                  .onChange((on: boolean) => {
-                    if (on !== p.order > 0) {
-                      this.save(phrasesEdited(this.list, i, phraseSwitched(p, on)));
-                    }
-                  })
-                  .id(`phrase-on-${i}`)
+          Repeat<PhraseItem>(this.list)
+            .each((r: RepeatItem<PhraseItem>) => {
+              ListItem() {
+                PickLine({ text: phraseEntry(r.item), faint: r.item.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(r.index) }) {
+                  // Android's per-row check box: on or off by the order's sign
+                  Toggle({ type: ToggleType.Checkbox, isOn: r.item.order > 0 })
+                    .accessibilityText(phraseEntry(r.item))
+                    .onChange((on: boolean) => {
+                      if (on !== r.item.order > 0) {
+                        this.save(phrasesEdited(this.list, r.index, phraseSwitched(r.item, on)));
+                      }
+                    })
+                    .id(`phrase-on-${r.index}`)
+                }
               }
-            }
-            .onClick(() => {
-              if (this.picked.size > 0) {
-                this.toggle(i);
-              } else {
-                this.edit(i);
-              }
+              .onClick(() => {
+                if (this.picked.size > 0) {
+                  this.toggle(r.index);
+                } else {
+                  this.edit(r.index);
+                }
+              })
+              .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(r.index)))
+              .id(`phrase-${r.index}`)
             })
-            .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(i)))
-            .id(`phrase-${i}`)
-          }, (p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
+            .key((p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
+            .virtualScroll()
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
@@ -390,7 +393,7 @@ struct CustomPhrasesPage {
       .height('100%')
 
       if (this.readable && this.picked.size === 0 && this.undoSaid.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(-1)).id('phrases-add')
+        Button('＋').fontSize(28).width(56).height(56).margin(24).accessibilityText('添加自定义短语').onClick(() => this.edit(-1)).id('phrases-add')
       }
     }
     .width('100%')

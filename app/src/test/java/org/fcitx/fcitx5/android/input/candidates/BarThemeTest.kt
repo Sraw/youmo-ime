@@ -377,9 +377,16 @@ class BarThemeTest {
         // the same candidate, now second: its number and the plain look
         holder.update(1, word)
         assertEquals(listOf("2 " to BLUE, "你" to INK), runs(text(holder.ui.root as ViewGroup)))
+        assertEquals("你", text(holder.ui.root as ViewGroup).contentDescription.toString())
+        // let go of, then bound to nothing and to the first: nothing left of the second, drawn or read out
         holder.clear()
-        assertEquals("", text(holder.ui.root as ViewGroup).text.toString())
-        assertNull(text(holder.ui.root as ViewGroup).contentDescription)
+        holder.update(1, CandidateWord.Empty)
+        assertEquals("2 ", text(holder.ui.root as ViewGroup).text.toString())
+        assertEquals("", text(holder.ui.root as ViewGroup).contentDescription.toString())
+        holder.clear()
+        holder.update(0, word)
+        assertEquals(listOf("1 " to BLUE, "你" to WHITE), runs(text(holder.ui.root as ViewGroup)))
+        assertEquals("你", text(holder.ui.root as ViewGroup).contentDescription.toString())
         // with no labels, third to fourth is no change: not drawn again
         themes.styled("<style select=\"candidate\" color=\"#263238\"/>")
         val plain = CandidateViewHolder(CandidateItemUi(ctx, ThemeManager.activeTheme))

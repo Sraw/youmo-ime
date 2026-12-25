@@ -22,9 +22,9 @@
 
 ### SET-05 [P1] 拖动调整顺序，地球键按新顺序切换
 - **前提**：B0-设置，在 **输入法** 里添加"五笔"（列表：拼音、英文、五笔）。
-- **操作**：按住"五笔"左边的 **═** 拖到最上面；回到测试页点「普通文本」框；连续快速点地球键三次（每两下之间不到 1 秒：停久了再点是回到上一个用的输入法，见 SET-26），每次看空格键上的名字。
-- **预期**：列表顺序变成五笔、拼音、英文；键盘先是当前输入法，地球键依次切到列表里的下一个，到最后一个再回到第一个，空格键上的名字跟着变。
-- **JVM**：`ImeSwitchUatTest.draggedFirstTheGlobeKeyGoesInTheNewOrder`（长按 ═ 拖到最上：列表和存下的顺序是五笔、拼音、英文；键盘上地球键从当前的拼音依次切到英文、五笔、再回拼音，空格键上的名字跟着变；宿主的轮换本身见 Rust `the_globe_key_enumerates_the_group_round_english_then_back_to_pinyin`）；设备上不跑。
+- **操作**：按住"五笔"左边的 **═** 拖到最上面；回到测试页点「普通文本」框；连续快速点地球键三次（每两下之间不到 1 秒：停久了再点是回到上一个用的输入法，见 SET-26），每次看空格键上的名字。开着读屏时在"五笔"那一行选 **上移**。
+- **预期**：列表顺序变成五笔、拼音、英文；键盘先是当前输入法，地球键依次切到列表里的下一个，到最后一个再回到第一个，空格键上的名字跟着变。读屏的 **上移**、**下移** 和拖动一样。
+- **JVM**：`ImeSwitchUatTest.draggedFirstTheGlobeKeyGoesInTheNewOrder`（长按 ═ 拖到最上：列表和存下的顺序是五笔、拼音、英文；键盘上地球键从当前的拼音依次切到英文、五笔、再回拼音，空格键上的名字跟着变；宿主的轮换本身见 Rust `the_globe_key_enumerates_the_group_round_english_then_back_to_pinyin`）；设备上不跑。；`AddressSettingsUatTest.aScreenReaderIsToldWhichRowAndMovesIt`（邮箱后缀：每行的按钮带着名字，上移、下移换位置）、`.aDragTakesTheUndoOfWhatWasDoneBeforeIt`
 
 ### SET-06 [P1] 删除输入法
 - **前提**：B0-设置，在 **输入法** 里添加"双拼"。

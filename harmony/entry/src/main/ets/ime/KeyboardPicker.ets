@@ -59,7 +59,12 @@ export class KeyboardPickerState {
     this.close();
     const puts = keyboardPicked(this.s, this.slot, this.current, value);
     if (puts.length > 0) {
-      Typing.pickKeyboard(puts);
+      // ViewRebuild::Setting: none of it goes in, nor is one keyboard's code read by the next's; after what is still
+      // being read of a character written
+      Typing.inTurn('other', () => {
+        Typing.retype();
+        Typing.pickKeyboard(puts);
+      });
     }
   }
 }
@@ -104,7 +109,7 @@ export struct KeyboardPickerView {
           ListItem() {
             Text(k[1])
               .fontSize(18)
-              .fontColor(this.color(k[0] === this.state.current ? 'accentKey' : 'keyText'))
+              .fontColor(this.color(k[0] === this.state.current ? 'pageAction' : 'keyText'))
               .width('100%')
               .padding(10)
           }

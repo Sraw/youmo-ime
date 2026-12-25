@@ -27,6 +27,9 @@ object Place {
     private const val ODD_HALVES = 9
     private const val HALF = 0.5
 
+    /** How the warning of a row squeezed into the board's columns starts. */
+    const val WIDE = "the row is "
+
     // [at], [to]: the edges before they were put on whole pixels, what the rows' units are counted in
     private class Kept(val left: Double, val right: Double, val last: Int, val at: Double, val to: Double)
 
@@ -54,12 +57,19 @@ object Place {
             val spans = kept.sortedBy { it.at }
             val from = past(spans, board.left)
             val room = (board.width - taken(spans)) / unit
-            val laid = if (sizes == null) Laid(row.items.map { Triple(it, 0, it.width) }, row.indent, row.endIndent) else split(row, sizes, columns, warnings)
+            var laid = if (sizes == null) Laid(row.items.map { Triple(it, 0, it.width) }, row.indent, row.endIndent) else split(row, sizes, columns, warnings)
+            if (laid.fixed > room + EPSILON) {
+                val wide = "$WIDE${SceneText.n(laid.fixed)} units wide here, over the ${SceneText.n(room)} it has"
+                if (room > EPSILON) {
+                    warnings.add(row.line, wide)
+                    laid = laid.squeezed(room)
+                } else {
+                    p.add(row.line, wide)
+                }
+            }
+            val fixed = laid.fixed
             val widths = laid.items
-            val fixed = widths.sumOf { (it.third as? Width.Units)?.units ?: 0.0 } + laid.indent + laid.endIndent
             val fills = widths.count { it.third == Width.Fill }
-            val over = fixed > room + EPSILON
-            if (over) p.add(row.line, "the row is ${SceneText.n(fixed)} units wide here, over the ${SceneText.n(room)} it has")
             val fillUnits = if (fills > 0) maxOf(0.0, room - fixed) / fills else 0.0
             val used = fixed + fillUnits * fills
             var x = from + ((room - used) / 2 + laid.indent) * unit
@@ -69,7 +79,7 @@ object Place {
                 val at = past(spans, x)
                 starts[i] = i == 0 || at > x + EPSILON
                 x = at
-                if (!over && reaches(spans, x, w)) p.add(row.line, "an item reaches into the room an item across rows above takes")
+                if (room > EPSILON && reaches(spans, x, w)) p.add(row.line, "an item reaches into the room an item across rows above takes")
                 val n = item.rows
                 if (n > 1 && width !is Width.Units) p.add(row.line, "an item across rows needs a width in units, not fill")
                 val cell = Box(side(x), top, side(x + w), span(n, r, bottoms, row.line, p))
@@ -151,7 +161,17 @@ object Place {
         return n.takeIf { it != 2 * SplitKeyboard.HALF_KEYS && it != ODD_HALVES }
     }
 
-    private class Laid(val items: List<Triple<Item, Int, Width>>, val indent: Double, val endIndent: Double)
+    private class Laid(val items: List<Triple<Item, Int, Width>>, val indent: Double, val endIndent: Double) {
+        val fixed = items.sumOf { (it.third as? Width.Units)?.units ?: 0.0 } + indent + endIndent
+
+        /** Each narrower by as much; a filling item, which no room is left for, counts as wide as the others are on average. */
+        fun squeezed(room: Double): Laid {
+            val fills = items.count { it.third == Width.Fill }
+            val one = fixed / maxOf(1, items.size - fills)
+            val by = room / (fixed + one * fills)
+            return Laid(items.map { (i, copy, w) -> Triple(i, copy, Width.Units(by * ((w as? Width.Units)?.units ?: one))) }, indent * by, endIndent * by)
+        }
+    }
 
     private fun split(row: ExpandedRow, sizes: SplitKeyboard.Sizes, columns: Double, warnings: Problems): Laid {
         val letter = sizes.letter * columns

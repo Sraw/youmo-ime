@@ -46,8 +46,8 @@ use crate::session::{
 use crate::stroke::aux_code::{AuxKeys, AuxScheme, AuxTable};
 use crate::stroke::lookup::{self, StrokeLookup};
 use crate::stroke::{
-    AuxSource, FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
-    StrokeStarts,
+    AuxSource, FILTER_LOOK_AHEAD, MergedByStrokes, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts,
+    StrokeSession, StrokeStarts,
 };
 use crate::table::{
     Grouping, KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions,
@@ -260,7 +260,7 @@ fn made<'d>(
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
     let made: Box<dyn EngineSession + 'd> = if im::filters_candidates(im) {
-        let filter = stroke_filter(made, s, parts, im == im::STROKE || im::types_table(im));
+        let filter = stroke_filter(made, s, parts);
         // 笔画's strokes are what it types
         let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
         Box::new(match aux_source(im, s, parts) {
@@ -747,7 +747,21 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         phrases,
     };
     drop(learner);
-    let session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    let mut session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
+    if let Some(strokes) = shelf.strokes() {
+        let p = parts.clone();
+        let merged: MergedByStrokes = Box::new(move |file| {
+            let lexicon = p.lexicon.borrow();
+            let (bytes, on_error) = (lexicon.merged_bytes(file), lexicon.on_error());
+            p.tables.merged_by_strokes(strokes, file, bytes, lexicon.indexes()?, &|e| on_error(e))
+        });
+        // asked for now, not at the first 分词
+        if let Some(file) = home.borrow().as_ref().and_then(|side| side.model.merged()) {
+            parts.tables.retry_by_strokes();
+            merged(file);
+        }
+        session = session.with_merged(merged);
+    }
     Some(Box::new(Lent::new(session, home)))
 }
 
@@ -789,8 +803,6 @@ fn stroke_filter<'d>(
     made: Box<dyn EngineSession + 'd>,
     s: &EngineSettings,
     parts: &Parts<'d>,
-    // typed by no reading: a candidate's tones are its characters' own
-    by_character: bool,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
     let singles = s.stroke_singles.max(0) as usize;
@@ -798,12 +810,8 @@ fn stroke_filter<'d>(
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
     let filter =
         StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones, s.tone_mode);
-    let filter = if by_character {
-        let a = assets.clone();
-        filter.with_char_tones(Box::new(move |c| a.candidate_readings().tones_of(c)))
-    } else {
-        filter
-    };
+    let a = assets.clone();
+    let filter = filter.with_char_tones(Box::new(move |c| a.candidate_readings().tones_of(c)));
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 
@@ -1034,13 +1042,17 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
     let latin = if s.latin_words { with_latin(assets) } else { latin };
     let keys = |letters: &NineKeyLetters, latin: Vec<&'d dyn LatinSource>| {
         Keys::Keyed(Box::new(
-            T9Segmenter::new(&s.fuzzy, false, letters, s.typos).with_latin(latin).with_initials_alone(s.abbreviations),
+            T9Segmenter::new(&s.fuzzy, false, letters, s.typos)
+                .with_corrections(s.corrections)
+                .with_latin(latin)
+                .with_initials_alone(s.abbreviations),
         ))
     };
     let full = u16s(kinds::FULL);
     let typing = match im {
         im::PINYIN => {
             let seg = PinyinSegmenter::with(&s.fuzzy, s.typos, s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin)
                 .with_initials_alone(s.abbreviations);
             let chaizi = chaizi(parts, s.chaizi);
@@ -1072,6 +1084,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             let seg = GroupedShuangpinSegmenter::new(s.scheme(), letters, &s.fuzzy, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin);
             let chaizi = keyed_chaizi(parts, s, letters, Some(s.scheme()));
             let mut spec = Spec::new(Keys::Keyed(Box::new(seg)), true, chaizi, kinds::shuangpin(&u16s(&s.shuangpin)));
@@ -1085,6 +1098,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             let seg = ShuangpinSegmenter::new(s.scheme(), &s.fuzzy, s.typos, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin)
                 .with_capital_u(capital_u);
             let chaizi: Box<dyn PartsLookup + 'd> = if capital_u {
@@ -1279,6 +1293,7 @@ fn keyed_chaizi<'d>(
     if !s.chaizi {
         return Box::new(NoParts);
     }
+    parts.assets.want_parts(letters, scheme);
     Box::new(KeyedChaizi { parts: parts.clone(), letters: letters.clone(), scheme, table: RefCell::new(None) })
 }
 

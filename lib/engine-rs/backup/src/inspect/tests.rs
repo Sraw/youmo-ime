@@ -347,12 +347,19 @@ fn another_platform_skips_what_it_has_none_of_and_clears_by_the_writers_owns() {
     assert!(p.restore.contains(&clear), "the writer's owns, whoever reads");
     assert!(!staged(&ph, 0, "android").exists() && !staged(&ph, 0, "clipboard").exists());
 
-    // an iOS backup owns nothing: an Android reader keeps its phrases
+    // one of iOS up to 0.8.0 owns nothing: an Android reader keeps its phrases
     let ph = phone();
     let zip = written("ios", &[], vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
     let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
     assert_eq!(p.restore, [Restore { kind: ItemKind::Settings, count: 1, how: How::Merge }]);
     assert_eq!(p.rules, Rules::Portable);
+    // one since does, but not 语音写法, which it has no page for
+    let ph = phone();
+    let owns = ["customphrase", "commonwords", "rarechars", "quickphrase", "fcitx-config"];
+    let zip = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    let cleared: Vec<_> = p.restore.iter().filter(|r| r.how == How::Clear).map(|r| r.kind).collect();
+    assert!(cleared.contains(&ItemKind::CustomPhrase) && !cleared.contains(&ItemKind::VoiceWriting), "{cleared:?}");
 }
 
 #[test]
@@ -586,7 +593,7 @@ fn a_bad_item_is_skipped_and_the_rest_restored() {
         ("not text", vec![("themes/mine/theme.xml", b"\xff\xfe")]),
         ("theme.xml past 1 MB", vec![("themes/mine/theme.xml", &big)]),
         ("a layout that is none", vec![good, ("themes/mine/layouts/a.png", b"x")]),
-        ("a layout past 64 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..65 << 10])]),
+        ("a layout past 128 KB", vec![good, ("themes/mine/layouts/qwerty.xml", &big[..129 << 10])]),
         ("past 300 files", many),
         ("past 16 layouts", boards),
     ];
@@ -598,7 +605,7 @@ fn a_bad_item_is_skipped_and_the_rest_restored() {
     let (own, other) = (layout_xml("mine"), layout_xml("other"));
     let mine = |b: &[u8]| with_phrases(&ph, "layout", "layouts/mine.xml", &[("layouts/mine.xml", b)]);
     assert_eq!(mine(own.as_bytes()), []);
-    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..65 << 10], b"\xff"] {
+    for no in [&b"<layout/>"[..], other.as_bytes(), &big[..129 << 10], b"\xff"] {
         assert_eq!(mine(no), bad(ItemKind::Layout));
     }
     let later = own.replacen("label=\"", "label=\"{later:x}", 1);
@@ -686,8 +693,8 @@ fn a_themes_layouts_are_the_ones_the_app_draws() {
     assert_eq!(skipped("zhuyin/backspace", "zhuyin", b"<layout/>"), 1, "or its own");
     assert_eq!(skipped("qwerty/backspace", "qwerty", qwerty.as_bytes()), 1, "one the user picks is never the pack's");
     assert_eq!(skipped("zhuyin/backspace", "zhuyin.xml", zhuyin.as_bytes()), 1);
-    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 64 KB
-    for bad in [1, 20 << 10] {
+    // a byte that is no UTF-8, read as the app reads it; as many as put the text past 128 KB
+    for bad in [1, 43 << 10] {
         let text = [zhuyin.as_bytes(), b"<!--", &vec![0xFF; bad], b"-->"].concat();
         assert_eq!(skipped("zhuyin/gone", "zhuyin", &text), 1, "{bad}");
     }

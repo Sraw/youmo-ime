@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::UNIX_EPOCH;
 use youmo_board::custom_layouts::valid_id;
+use youmo_board::file_gestures;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts, Settings};
 use youmo_board::number_pad::NumberPad;
@@ -23,7 +24,7 @@ use youmo_engine::runtime::im;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists::{self, Typed};
 use youmo_scene::keys::slot_defaults::icon;
-use youmo_scene::layout::{pack_layouts, user};
+use youmo_scene::layout::{pack_layouts, table_keys, user};
 use youmo_scene::wire::{self, LayoutText};
 use youmo_themes::APP_VERSION;
 use youmo_themes::guard::{self, Guard};
@@ -38,25 +39,18 @@ const HERE: Here = Here {
     acts,
     lacks: &[
         ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉"),
-        ("lang", "没有地球键：换不了输入法"),
-        ("lang-no-space", "没有地球键：换不了输入法；也没有空格"),
+        ("lang", "没有地球键：换输入法要把长按空格设成切换输入法"),
+        ("lang-no-space", "没有地球键：换输入法要把长按空格设成切换输入法；也没有空格，空格长按也用不了"),
     ],
 };
 
 /// What SceneView does of a key it has no name for.
-fn acts(gesture: &str, action: &str) -> bool {
+fn acts(action: &str) -> bool {
     let text = action.starts_with("commit:") || action.chars().count() == 1;
-    match gesture {
-        "send" => {
-            text || action.starts_with("layout:")
-                || action.starts_with("sym:KP_")
-                || ["lang", "caps", "caps:lock", "panel-lock", "panel-back", "sym:BackSpace", "sym:space", "sym:Return"]
-                    .contains(&action)
-        }
-        "swipe-up" => text,
-        "double-tap" => action == "caps:lock",
-        _ => false,
-    }
+    text || action.starts_with("layout:")
+        || action.starts_with("sym:KP_")
+        || ["lang", "caps", "caps:lock", "panel-lock", "panel-back", "sym:BackSpace", "sym:space", "sym:Return"]
+            .contains(&action)
 }
 
 fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, String) {
@@ -64,7 +58,7 @@ fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, String) {
         Some(SettingValue::Text { text }) => Some(text.clone()),
         _ => None,
     };
-    let set = page::KEYS.iter().filter_map(|k| Some((k.to_string(), text(k)?))).collect();
+    let set = page::KEYS.iter().chain(&page::READ).filter_map(|k| Some((k.to_string(), text(k)?))).collect();
     let scheme = scheme_name(&text("ShuangpinProfile").unwrap_or_default()).to_string();
     (set, scheme)
 }
@@ -113,6 +107,28 @@ fn ids(home: &Path) -> io::Result<Vec<String>> {
         out.extend(name.strip_suffix(".xml").filter(|id| valid_id(id)).map(String::from));
     }
     Ok(out)
+}
+
+#[derive(Debug, PartialEq, uniffi::Record)]
+pub struct LayoutGestures {
+    pub lists: String,
+    pub swipes: String,
+}
+
+/// `key_lists` and `key_swipes` with what 0.8.0 took from the user's layouts in [home] moved in, those of [used] first;
+/// None where there is nothing to do, or a file does not read for now.
+fn gestures(home: &Path, used: &[String], lists: &str, swipes: &str) -> Option<LayoutGestures> {
+    if file_gestures::done(lists, swipes) {
+        return None;
+    }
+    let mut ids = ids(home).ok()?;
+    ids.sort_by_key(|id| (!used.contains(id), id.clone()));
+    let texts = ids
+        .iter()
+        .filter_map(|id| entry(home, id))
+        .map(|e| (!e.waits).then_some(e.text))
+        .collect::<Option<Vec<_>>>()?;
+    file_gestures::moved(lists, swipes, &texts).map(|(lists, swipes)| LayoutGestures { lists, swipes })
 }
 
 // whole or not at all: the keyboard reads it
@@ -285,7 +301,7 @@ impl LayoutPage {
     pub fn open(&self, bytes: Vec<u8>, theme: Option<Arc<SceneTheme>>) -> LayoutOpened {
         let refused = |said: &str| LayoutOpened { id: String::new(), title: "导入错误".into(), said: said.into() };
         if bytes.len() > pack_layouts::MAX_BYTES {
-            return refused("文件超过 64 KB，布局不会这么大");
+            return refused("文件超过 128 KB，布局不会这么大");
         }
         let Ok(text) = String::from_utf8(bytes) else {
             return refused("这个文件不是布局（不是 UTF-8 文本）");
@@ -321,7 +337,7 @@ impl LayoutPage {
             Ask::Panel { panel, said } => ask(said, vec![], panel.family(), false),
             Ask::One { slot: s, said } => ask(said, vec![slot(s, "", false, "")], "", true),
             Ask::Many { title, slots } => {
-                ask(title, slots.into_iter().map(|s| slot(s.id, s.name, s.on, s.refused)).collect(), "", false)
+                ask(title, slots.into_iter().map(|s| slot(s.id, &s.name, s.on, &s.refused)).collect(), "", false)
             }
         }
     }
@@ -412,6 +428,31 @@ pub struct LayoutsEnded {
 #[uniffi::export]
 pub fn layouts_stopped(home: String) -> bool {
     !guard::stopped(Path::new(&home), GUARD).is_empty()
+}
+
+/// `key_lists` ([lists], "" where not stored) and `key_swipes` with what 0.8.0 took from the user's layouts in [home]
+/// moved in, those of [used] first; nil where there is nothing to store.
+#[uniffi::export]
+pub fn layout_gestures(home: String, used: Vec<String>, lists: String, swipes: String) -> Option<LayoutGestures> {
+    calm(|| None, || gestures(Path::new(&home), &used, &lists, &swipes))
+}
+
+/// The texts of the user's layouts the input methods type on, 按键字符和快捷键's tabs.
+#[uniffi::export]
+pub fn layouts_typed_on(home: String, stored: HashMap<String, SettingValue>) -> Vec<String> {
+    calm(Vec::new, || {
+        let (set, scheme) = set_of(&stored);
+        let ids = page::chosen(&set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
+        let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(&home), &id)).collect();
+        let chosen = page::chosen(&set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+        let ims = [im::PINYIN, im::SHUANGPIN, im::ENGLISH].into_iter().chain(table_keys::TABLES.map(|(im, _)| im));
+        let mut out: Vec<String> = Vec::new();
+        for c in ims.filter_map(|im| im_keyboards::shown(im, &chosen, &scheme, false).custom) {
+            let text = entries.iter().find(|e| e.id == c.id).map(|e| e.text.clone());
+            out.extend(text.filter(|t| !out.contains(t)));
+        }
+        out
+    })
 }
 
 /// After [LayoutPage::settle]'s are stored.
@@ -700,33 +741,38 @@ impl ChosenLayouts {
 const THEME_MADE: &str = "theme-layouts.json";
 
 /// The user's layouts in [home] for a theme's boards to join: each one's text, and those made of themes before.
-pub(crate) fn theme_layouts(home: &Path) -> youmo_themes::Layouts {
-    let text = |id: &str| -> Option<String> {
+pub(crate) fn theme_layouts(home: &Path) -> io::Result<youmo_themes::Layouts> {
+    // one that does not read, or too big for the keyboard to, is still the user's: there, never matching a theme's hash
+    let text = |id: &str| -> String {
         let mut bytes = Vec::new();
-        fs::File::open(file(home, id)).ok()?.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes).ok()?;
-        // one too big for the keyboard to read is still the user's: there, never matching a theme's hash
-        if bytes.len() > pack_layouts::MAX_BYTES {
+        let read = fs::File::open(file(home, id))
+            .and_then(|f| f.take(pack_layouts::MAX_BYTES as u64 + 1).read_to_end(&mut bytes));
+        if read.is_err() || bytes.len() > pack_layouts::MAX_BYTES {
             bytes.clear();
         }
-        String::from_utf8(bytes).ok()
+        String::from_utf8(bytes).unwrap_or_default()
     };
-    let texts = ids(home).unwrap_or_default().into_iter().filter_map(|id| Some((id.clone(), text(&id)?))).collect();
+    let texts = ids(home)?.into_iter().map(|id| (id.clone(), text(&id))).collect();
     let made = fs::read(home.join(THEME_MADE))
         .ok()
         .and_then(|b| serde_json::from_slice::<std::collections::BTreeMap<String, String>>(&b).ok())
         .unwrap_or_default();
-    youmo_themes::Layouts { texts, made }
+    Ok(youmo_themes::Layouts { texts, made })
 }
 
-/// A theme's boards written as the user's layouts, and their hashes kept; the ids written.
+/// A theme's boards written as the user's layouts, and the hashes kept of those written, all or not; the ids written.
 pub(crate) fn keep_theme_layouts(
     home: &Path,
     mut was: youmo_themes::Layouts,
     made: Vec<youmo_themes::Made>,
 ) -> io::Result<Vec<String>> {
     let mut ids = Vec::new();
+    let mut all = Ok(());
     for m in made {
-        write(home, &m.id, &m.text)?;
+        all = write(home, &m.id, &m.text);
+        if all.is_err() {
+            break;
+        }
         was.made.insert(m.id.clone(), m.hash);
         ids.push(m.id);
     }
@@ -739,7 +785,7 @@ pub(crate) fn keep_theme_layouts(
         f.sync_all()?;
         fs::rename(new, home.join(THEME_MADE))?;
     }
-    Ok(ids)
+    all.map(|()| ids)
 }
 
 #[cfg(test)]
@@ -749,6 +795,38 @@ mod tests {
     fn example(id: &str) -> Vec<u8> {
         fs::read(format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR")))
             .unwrap()
+    }
+
+    #[test]
+    fn a_layout_that_does_not_read_is_never_a_themes_own() {
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir(d.path())).unwrap();
+        fs::write(file(d.path(), "bytes"), b"\xff\xfe").unwrap();
+        fs::create_dir(file(d.path(), "unread")).unwrap();
+        let texts = theme_layouts(d.path()).unwrap().texts;
+        assert_eq!(texts, [("bytes".into(), String::new()), ("unread".into(), String::new())].into());
+        fs::remove_dir_all(dir(d.path())).unwrap();
+        fs::write(dir(d.path()), "").unwrap();
+        assert!(theme_layouts(d.path()).is_err(), "not told what is there, nothing is written over");
+    }
+
+    #[test]
+    fn a_themes_boards_written_before_one_that_was_not_keep_their_hashes() {
+        let d = tempfile::tempdir().unwrap();
+        let made = |id: &str| youmo_themes::Made {
+            id: id.into(),
+            name: id.into(),
+            text: "<keyboard/>".into(),
+            hash: "h".into(),
+            replaces: false,
+            commits: 0,
+            lacks: 0,
+        };
+        let was = theme_layouts(d.path()).unwrap();
+        assert!(keep_theme_layouts(d.path(), was, vec![made("one"), made("not/an/id"), made("two")]).is_err());
+        let now = theme_layouts(d.path()).unwrap();
+        assert_eq!(now.made, [("one".into(), "h".into())].into());
+        assert_eq!(now.texts.len(), 1);
     }
 
     type Stored = HashMap<String, SettingValue>;
@@ -813,11 +891,11 @@ mod tests {
 
     // @Uat("KB-495")
     #[test]
-    fn the_tables_are_told_greyed_for_a_layout_without_semicolon() {
+    fn the_tables_are_told_greyed_for_a_layout_without_a_letter() {
         let d = tempfile::tempdir().unwrap();
         let page = || LayoutPage::new(d.path().to_string_lossy().into_owned(), Stored::new()).unwrap();
         let text = String::from_utf8(example("azerty")).unwrap();
-        let text: String = text.lines().filter(|l| !l.contains("id=\"semicolon\"")).collect();
+        let text: String = text.replace("send=\"c\"", "send=\"commit:c\"");
         page().save(text.into_bytes()).unwrap();
         let slots = page().ask("azerty".into(), false).slots;
         let greyed: Vec<bool> = slots.iter().map(|s| !s.refused.is_empty()).collect();
@@ -832,7 +910,7 @@ mod tests {
         let page = |s: &Stored| LayoutPage::new(home(), s.clone()).unwrap();
         assert_eq!(page(&stored).open(example("azerty"), None).id, "azerty");
         assert_eq!(page(&stored).open(vec![0xff; 9], None).said, "这个文件不是布局（不是 UTF-8 文本）");
-        assert_eq!(page(&stored).open(vec![b' '; 65537], None).said, "文件超过 64 KB，布局不会这么大");
+        assert_eq!(page(&stored).open(vec![b' '; (128 << 10) + 1], None).said, "文件超过 128 KB，布局不会这么大");
         for (id, panel) in [("azerty", false), ("big-number", true)] {
             let saved = page(&stored).save(example(id)).unwrap().puts;
             put(&mut stored, saved);

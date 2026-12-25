@@ -301,7 +301,7 @@ backup read as they are, and v0.3.x reads what the host writes.
   A line whose path goes past 16 levels is skipped and nothing read past 4096 lines: a restored backup may hold a
   file made to harm, and the tree is freed a level a stack frame (`ini.rs`, whose overflow no `catch_unwind` stops) and
   a name found among its siblings one by one. fcitx's own go five levels deep. Both sides change together, held to
-  `host/tests/data/ini_deep.tsv` (`ini.rs`'s tests, `IniFileTest`).
+  `host/tests/data/ini_deep.tsv` (`tests/ini.rs`, `IniFileTest`).
 - `EngineOptions` is `androidengine.h`'s option table with `Configuration`'s rules: a value that does
   not read falls back to its default, never clamped; a key it has no option for is dropped at the next
   save; a table group missing from the file is the table's defaults (`engineTable(hint)`: 仓颉 and 二笔

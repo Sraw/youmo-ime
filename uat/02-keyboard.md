@@ -251,6 +251,8 @@
 - **操作**：点 a b；按住空格约 1 秒不动，再松开。
 - **预期**：框里是「ab 」；没有弹出任何东西（长按空格是语音输入时，在密码框里也是这样）。
 - **JVM**：`KeyboardUatTest.holdingTheSpaceSetToNothingIsOneSpace`（空格长按设为无时按住不弹东西，松手只打一个空格）；设备上不跑。
+- **鸿蒙**：`DailyHarness/noGlideAndNoHeldSpaceUnlessAsked`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`（「无」、安卓备份带来的「语音输入」都是一个空格）。
 
 ### KB-39 [P1] 键上的字母跟着 Shift 变大小写，三排都是
 - **前提**：B0（全拼；L 右边的 ; 键这时藏着，但一样会碰到这个问题）。
@@ -491,6 +493,7 @@
 - **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。鸿蒙上再把 **输入法** 里只留拼音，q 上滑。再把空格的上滑也设成 **切输入法**：点 123，在数字键盘上空格上滑；再点 123、长按 **返回** 锁住，空格上滑，长按 **返回** 解开；再到数字框里空格上滑。
 - **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。只有一个输入法时（鸿蒙）弹出输入法列表，说没有输入法可供切换，带 **添加**，不是没反应。点 123 打开的数字键盘上切输入法，换到的字母键盘露出来；锁住的、数字框自带的数字键盘不动（选输入法、切键盘也是这样）。
 - **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`、`aSwipeOfSwitchInputMethodOnTheNumberKeyboardShowsTheLetters`、`aPickOfChooseInputMethodOnTheNumberKeyboardShowsTheLetters`、`aSwipeOfChooseKeyboardOnTheNumberKeyboardShowsTheLetters`、`aNumberFieldKeepsItsNumbersThroughTheSwitches`（鸿蒙 `KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`）；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
+- **鸿蒙、iOS**：每块字母键盘和自己的布局上没有地球键、空格变宽：`BoardsHarness/noLanguageKeyAWiderSpaceOnEveryKeyboard`、`BoardsHarnessTests/testNoLanguageKeyAWiderSpaceOnEveryKeyboard`。
 
 ### KB-114 [P1] 选输入法：滑出一排输入法选
 - **前提**：B0，输入法里再添加双拼（列表是拼音、英文、双拼），现在是拼音；q 的上滑设成 **选输入法**。
@@ -509,6 +512,7 @@
 - **操作**：长按地球键；看框下面的按钮；点 **系统输入法设置**；按返回。
 - **预期**：框的标题是「选择输入法」，下面左边是 **输入法**，右边是 **系统输入法设置**（深色、浅色系统下都和 **输入法** 同一个样子；读屏念「系统输入法设置」）。点它框收起，打开系统的输入法设置页（屏幕键盘 / 管理键盘那一页，各家手机叫法不同）；按返回回到原来的 App，键盘照常能弹。没有这个设置页的手机（有的 ROM、工作资料）上点它出提示「这台手机打不开系统输入法设置」，键盘照常（手工：模拟器都有这一页，这一半只在这样的手机上看）。
 - **JVM**：`InputMethodCommandsHostTest.theGlobesPickerOpensTheSystemsKeyboardSettings`（按钮在、点了发出 `Settings.ACTION_INPUT_METHOD_SETTINGS`，带 NEW_TASK，框收起）。设备截图见报告。
+- **鸿蒙**：框里横线下面是系统里打开了的别的键盘，点哪个换到哪个；只有一个输入法时长按也是这个框，不是「没有输入法可供切换」。`KeyboardActs/theGlobesHoldIsTheListNotThePrompt`；别的键盘和系统设置页在模拟器上看（装一个别的键盘并打开）。
 
 ### KB-116 [P1] 快捷键「选中至文首」「选中至文尾」：从光标选到整个框的开头、结尾
 - **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**；**按键 → 长按和滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
@@ -1214,12 +1218,14 @@
 ### KB-370 [P1] 长按回车换行，不发送
 - **前提**：B0；用调试包的测试宿主 `TypingHostActivity` 的多行「聊天」框（回车是「发送」），或测试页的「聊天」框；还有测试台 `ime` 页的「回车是 send」框 `ime_send`（只报一行、回车是发送，和开着「回车发送」的 QQ 聊天框报的一样）。鸿蒙用 UAT 包 `aa start … --ps uat fields` 打开的页（「聊天：回车发送」`uat-chat`、「一行：回车发送」`uat-send-line`、「搜索：回车搜索」`uat-search`、多行框 `uat-lines`、邮箱框 `uat-email`，发送和搜索记在 hilog）。
 - **操作**：打几个字，长按回车键，看弹出的格子，不挪手指松开；再长按回车，滑到左边一格松开；在 `ime_send` 框打几个字，长按回车不挪松开，再点一下回车；回到 B0 点「搜索」框，长按回车不挪松开；打 ni 不上屏，长按回车不挪松开。浏览器（Chrome）打开一个有多行文本框（textarea）的网页和一个回车发送、Shift+回车换行的网页聊天框，各打一个字后长按回车不挪松开，再打 ni 不上屏长按回车不挪松开。
-- **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；`ime_send` 框里长按也多一个换行、没有发送（事件记录里没有 send），点回车照样发送；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索；打着 ni 时在多行框里先上屏「你」再换行，在「搜索」框里和点回车一样把 ni 原样上屏。网页的多行框里多一个换行；网页聊天框里也只换行、不发送（安卓发的是 Shift+回车；打着 ni 时先上屏「你」再换行）。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车会发送的框里也会发送；鸿蒙上回车是「发送」的框插入 `\n`、不发送，一行的发送框也一样（鸿蒙分不出一行和几行，框里留着换行符），打着 ni 时先上屏「你」再换行；报多行（MULTILINE）的框里回车是完成、前往时也换行（见 KB-377）；「搜索」框和回车是完成、前往这类的别的框（邮箱、网址、数字）里和点回车一样，打着 ni 时 ni 原样上屏；回车本来就换行的框照回车换行；网页里回车是「发送」的多行框收不到插入的换行）。
+- **预期**：弹出两格，换行（回车箭头）在手指上面，表情在它左边；第一次松开框里多一个换行，没有发送；第二次打开表情面板；`ime_send` 框里长按也多一个换行、没有发送（事件记录里没有 send），点回车照样发送；「搜索」框（只能写一行）里长按松开和点回车一样，执行了搜索；打着 ni 时在多行框里先上屏「你」再换行，在「搜索」框里和点回车一样把 ni 原样上屏。网页的多行框里多一个换行；网页聊天框里也只换行、不发送（安卓发的是 Shift+回车；打着 ni 时先上屏「你」再换行）。鸿蒙版、iPhone 版弹出「换行」「表情」两格文字，松开换行（iPhone 上回车是「发送」的聊天框、回车就发送的网页里也只换行、不发送，打着 ni 时先上屏「你」再换行；回车是搜索、前往、下一项、完成的框和邮箱、网址、数字、密码框里和点回车一样；鸿蒙上回车是「发送」的框插入 `\n`、不发送，一行的发送框也一样（鸿蒙分不出一行和几行，框里留着换行符），打着 ni 时先上屏「你」再换行；报多行（MULTILINE）的框里回车是完成、前往时也换行（见 KB-377）；「搜索」框和回车是完成、前往这类的别的框（邮箱、网址、数字）里和点回车一样，打着 ni 时 ni 原样上屏；回车本来就换行的框照回车换行；网页里回车是「发送」的多行框收不到插入的换行）。
 - **真机才能测**：微信、QQ、Telegram 的聊天框（模拟器上没装，也装不上它们的账号）：长按回车松开只换行、不发送。2026-12-13 在模拟器（Android 16）上测过：Chrome 的 textarea、contenteditable、回车发送的网页聊天框，Google 信息的输入框，原生多行框，都只换行；这三个应用还没测。
   - 2026-12-13 6T（a57144e22 arm64 调试包，全新数据、导入文字包 v2；截图 dev/uat-out/20261213-keys-6t/，不入库）：Chrome 本地测试页（回车发送、Shift+回车换行）的 textarea 和 contenteditable：空框长按回车、打着拼音长按回车（先上屏首选再换行）、剪贴板锁定后点 ⏎ 两下，都只换行、没有发送（页面收到的都是 Shift+Enter，发送计数 0）。微信、QQ 已退出登录（要用户重新登录），Telegram 没装，三个仍没测。之前记的「Chrome 里长按回车只有表情一格」不是这个包的问题：当时默认输入法是正式版 0.6.3（io.github.sraw.youmo），调试包没启用过（数据目录是空的）。
   - 2026-12-15 6T（fix/073-enter-newline 的 arm64 调试包；QQ 开着「回车发送」）：QQ 聊天框报 inputType=0x80001（没有多行标志）、imeOptions=0x4000004（发送），修之前（0.7.2-83 调试包）长按回车松开走了回车自己的「发送」，打的字直接发出去了。修好后：长按回车松开框里是「测试换行\n」、没有发送；接着打「第二行」点一下回车，发出一条两行的消息；打 ni 不上屏长按松开是「你\n」。另试过 Shift+回车和直接上屏 `\n` 在这个框里都只换行。
   - 2026-12-15 模拟器（youmo29，Android 10，同一个调试包，测试台）：`ime_send`、`short_message` 长按松开是「啊\n」、没有动作，点回车是发送（actionId 4）；`multiline` 长按、点回车都换行；`ime_search` 长按和点回车一样搜索（actionId 3）、没有换行；`text`（回车是下一项）长按和点回车一样。
 - **JVM**：`KeyboardUatTest.holdingReturnBreaksTheLineWithoutSending`、`KeyboardUatTest.holdingReturnInAFieldOfOneLine`（只报一行的框：回车是发送的换行，搜索、完成这些照回车）、youmo-board `field::tests::newline_is_text_only_where_the_field_takes_lines`；设备上看一遍弹窗（冒烟）。
+- **iOS**：`BoardsUatHarnessTests.testHoldingReturnNeverSends`，应用里 `TypingUITests.testHeldReturnInAChat`。
+  - 2026-12-24 iPhone 模拟器（探测用的包）：回车是「发送」的 UITextView（`shouldChangeTextIn` 里见 `\n` 就发）、SwiftUI 的 `TextField(axis: .vertical)`（`onSubmit`）和 `TextEditor`、网页里回车就发的 textarea 和 contenteditable：都只多一个换行、没有发送。在 `textViewDidChange`、`onChange` 里找 `\n` 的照样发送。一行的 UITextField、SwiftUI `TextField` 多一个空格，网页的 input 没有反应。
   - 2026-12-13 鸿蒙模拟器（Pura 90，dev/0.7.3 @ 2497432ec 的 UAT 调试 HAP；截图 dev/uat-out/20261213-hm-emu/，不入库）：多行框（回车换行）空框长按 ⏎ 弹「换行」「表情」，松开框里是 `\n`；打 ni 长按松开是「你\n」：通过。**ArkUI 的发送框（TextArea，enterKeyType Send，测试页临时加的）不通过**：空框长按选「换行」直接发送了（onSubmit 触发）；打着 ni 长按选「换行」框里是「ni」，没有换行、没上屏「你」。原因：TextArea 报的 inputPattern 是 -1（不是 MULTILINE），回车类型是发送时 `Typing.multiLine()` 也是假，`newline()` 走了 `Typing.key('enter')`。浏览器里的网页聊天框没测成：模拟器的浏览器页面一片白（页面取到了，没画出来）。
   - 2026-12-13 鸿蒙模拟器（Pura 90，feat/073-hm-fix 的 UAT 调试 HAP，首页的「聊天：回车发送」框 `uat-chat`、「一行：回车发送」框 `uat-send-line` 和「UAT 清空」按钮只在 UAT 调试 HAP 里有；截图 dev/uat-out/20261213-hm-fix/，不入库）：修好后再跑：发送框（TextArea，回车是发送）空框长按松开框里是 `\n`、没有发送（`uat chat SENT` 没出现）；打 ni 长按松开是「你\n」；多行框照旧 `\n`、「你\n」。鸿蒙给键盘的输入属性分不出一行和几行（TextArea 和 TextInput 都报 inputPattern -1），所以一行的发送框（TextInput）里长按「换行」也插 `\n`、不发送（框里留着换行符）；邮箱、网址、数字框照点回车。回车是搜索的框（`uat-search`，TextInput，enterKeyType Search）长按松开和点回车一样执行搜索（`uat search SEARCHED`），框里没有换行；打着 ni 时 ni 原样上屏。只在回车是「发送」的框插换行（12-13 用户定），搜索、完成、前往这类框照回车自己的动作。**自动**：youmo-engine-ohos `newline::tests::a_chat_box_breaks_the_line_and_never_sends`。
 
@@ -1361,7 +1367,7 @@
 - **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，点返回。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
 - **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；点宠物也打开面板，返回后回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
 - **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelWhateverTheBarShows`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`、`ToolbarPinUatTest.clearingRecentPutsWhatIsTypedInFirst`；备份在 0.7.3 上手工照做。
-- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯，每次接着打完上屏「你好」，⌫ 不删框里的字；换 18 键后 ni 还在）、`testClearAndWordHintOverTypedText`、`testChooseKeyboardSwipeOverTypedText`、`testNineKeysChosenOverQuickInput`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`clearingPutsInWhatIsTyped`、`thePanelPutsTheQuickListAway`；打着字切换习惯（选了一半、九键、笔画、快速输入）在 youmo-typist 的 `flipped_habits`；画出来的看 KB-485。
+- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯，每次接着打完上屏「你好」，⌫ 不删框里的字）、`testClearAndWordHintOverTypedText`；换键盘见 LC-68。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`clearingPutsInWhatIsTyped`、`thePanelPutsTheQuickListAway`；打着字切换习惯（选了一半、九键、笔画、快速输入）在 youmo-typist 的 `flipped_habits`；画出来的看 KB-485。
 
 ### KB-485 [P1] 鸿蒙：⋯ 面板盖在打着的字上，栏上是返回那一行
 - **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**。
@@ -1412,7 +1418,7 @@
 - **前提**：B0；在 **按键字符和快捷键** 里把 Q 的下滑设成 **重复上屏**。
 - **操作**：打 `womenquchifan` 分两段选完，点空格，Q 下滑。点一个表情，Q 下滑。用剪贴板贴一条，Q 下滑。用语音说一句，Q 下滑。打 `ni` 不选，Q 下滑。到密码框打 `abc`，再到普通框 Q 下滑。收起键盘再打开，Q 下滑。复制两行 `cd /`、`ls` 贴进普通框，不收键盘切到终端框，Q 下滑。
 - **预期**：分两段选的整句一起重复，点的空格不算；表情、贴的（鸿蒙要先给剪贴板权限）、说的都重复一遍。打着 `ni` 时没有反应，编码还在。密码框里打的不记，普通框里重复的还是之前那一条。收起过键盘以后提示没有可以重复的内容。终端框、无痕时也不记。两行的到了终端什么都没打，键盘上方说「多行内容请用终端自己的粘贴（长按）」（鸿蒙、iPhone 认不出终端，照贴的办法打）。
-- **JVM**：`PressAndRepeatHostTest.theLastWordIsTypedAgainAndNothingWhileTyping`、`PressAndRepeatHostTest.whatIsHiddenIsNotRepeatedAndPuttingAwayForgets`、`PressAndRepeatHostTest.aPasteIsRepeatedButNotAClipShownAsDots`、`PressAndRepeatHostTest.aTalkIsRepeatedWhole`、`PressAndRepeatHostTest.linesAreNotRepeatedIntoATerminal`；设备上不跑。
+- **JVM**：`PressAndRepeatHostTest.theLastWordIsTypedAgainAndNothingWhileTyping`、`PressAndRepeatHostTest.whatIsHiddenIsNotRepeatedAndPuttingAwayForgets`、`PressAndRepeatHostTest.aPasteIsRepeatedButNotAClipShownAsDots`、`PressAndRepeatHostTest.aTalkIsRepeatedWhole`、`PressAndRepeatHostTest.linesAreNotRepeatedIntoATerminal`；设备上不跑。；`.aPasteReadsTheClipboardOnlyWhereItIsKept`（密码框、无痕框里粘贴不另读剪贴板）
 - **iOS**：`BoardsUatHarnessTests.testTheLastWordAgain`。**鸿蒙**：`KeySwipesHarness/theLastWordAgain`。
 
 ### KB-493 [P1] 光标上移、下移、左移、右移
@@ -1422,11 +1428,11 @@
 - **JVM**：`PressAndRepeatHostTest.theCursorMovesOneStepAndTheFirstCandidateGoesInBeforeItUnguarded`、`PressAndRepeatHostTest.atTheFieldsEdgeTheCursorsKeyIsNotSent`；设备上不跑。
 - **iOS**：`BoardsUatHarnessTests.testTheCursorAStepASwipe`。**鸿蒙**：`KeySwipesHarness/theCursorAStepASwipe`。
 
-### KB-495 [P1] [共用] 缺 `;`、`*` 键的布局：检查和「用在…」说原因
-- **前提**：B0，添加五笔。
-- **操作**：把 `uat/fixtures/layouts/uat-wubi3.layout` 的 `;`、`*` 两个键删掉再导入；导入后点它 → **用在…**。再给 Q 写上 `swipe-up="shortcut:press_u003b" swipe-down="shortcut:press_u002a"` 重新导入；再加两个键，点按（`send=`）是 `;` 和 `shortcut:press_u002a`，重新导入。
-- **预期**：导入的确认框写着「能用在：拼音、双拼、英文」和「缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用」。「用在…」里「五笔等码表」那一行是灰的，写着同一句，勾不上。写在滑动上的不算，还是这样；加了两个键以后没有这句，能勾。
-- **JVM**：youmo-scene 的 `a_letters_board_without_semicolon_or_star_is_told_and_no_tables`、youmo-board 的 `a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why`；iPhone、鸿蒙的页面读同一份，由两边的 Rust 单元测试断言；设备上不跑。
+### KB-495 [P1] [共用] 布局缺码表要的键：检查和「用在…」说缺哪个键
+- **前提**：B0，添加五笔、仓颉、二笔。
+- **操作**：把 `uat/fixtures/layouts/uat-wubi3.layout` 的 `;`、`*` 两个键删掉再导入；点它 → **用在…** 勾 **五笔等码表**；用五笔、仓颉、二笔各打几个字。再把 C 键也删掉重新导入，看确认框和「用在…」。再给 Q 写上 `swipe-up="shortcut:press_u003b"` 重新导入一次原来那份。
+- **预期**：第一次的确认框写着「缺 * 键，仓颉不能用，还用全键盘」「缺 ;、* 键，二笔不能用，还用全键盘」；五笔画这块布局、能打字，仓颉、二笔画全键盘。删了 C 的写着「缺 C 键，码表不能用；拼音、双拼、英文能用」，「用在…」里「五笔等码表」那一行是灰的，写着同一句，勾不上。写在滑动上的不算有键。
+- **JVM**：youmo-scene 的 `a_letters_board_is_told_which_key_of_which_table_it_lacks`、youmo-board 的 `a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why`、`CustomLayoutChoicesTest.aTableIsTypedOnALayoutWithEveryKeyOfItsCodes`；iPhone、鸿蒙的页面读同一份，由两边的 Rust 单元测试断言；设备上不跑。
 
 ### KB-496 [P1] [共用] 新的设置恢复到 0.8.0 再回来还在
 - **前提**：0.8.0 和这一版各一台（或先后装）。
@@ -1464,10 +1470,10 @@
 
 ### KB-512 [P0] 换行：从不发送
 - **前提**：B0；Q 下滑设成 **换行**。
-- **操作**：多行框里 Q 下滑；打 `ni` 不选再滑（关掉 **打字时不触发编辑类滑动**）。到回车是发送的聊天框、单行的搜索框各滑一次。浏览器里开一个按回车就发送的网页聊天框（回车键上不写「发送」），打几个字，Q 下滑，再点回车；网页里单行的输入框、应用里单行的框也各滑一次。
-- **预期**：多行框换一行；打着字时先上屏第一个候选再换行。聊天框里换行、不发送（iPhone 上回车键写着「发送」的不换，出提示）；单行框里不换、不搜索，提示「这个框不能换行」。网页聊天框里也只换行，点回车才发送；网页的单行框里最多没有反应，不提交。安卓上发的是 Shift+回车：不分 Shift 的网页仍会发送，这是已知的。
-- **JVM**：`ShortcutCommandsHostTest.aNewLineIsNeverTheFieldsReturn`；设备上不跑。
-- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`，网页里 `TypingUITests.testNewLineOnAPageThatSends`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`。
+- **操作**：多行框里 Q 下滑；打 `ni` 不选再滑（关掉 **打字时不触发编辑类滑动**）。到回车是发送的聊天框、单行的搜索框、邮箱框各滑一次。表情搜索和剪贴板搜索里打几个字母，用宠物或 ⌫ 的滑动各换行一次。浏览器里开一个按回车就发送的网页聊天框（回车键上不写「发送」），打几个字，Q 下滑，再点回车；网页里单行的输入框、应用里单行的框也各滑一次。
+- **预期**：多行框换一行；打着字时先上屏第一个候选再换行。聊天框里换行、不发送；单行框、邮箱框里不换、不搜索，提示「这个框不能换行」。两种搜索里什么也不发生：搜索的字母还在，输入框没有变。网页聊天框里也只换行，点回车才发送；网页的单行框里最多没有反应，不提交。安卓上发的是 Shift+回车：不分 Shift 的网页仍会发送，这是已知的。iPhone 上文字改变以后再找换行符来发送的 App 仍会发送，只写一行的发送框里多一个空格，也是已知的。
+- **JVM**：`ShortcutCommandsHostTest.aNewLineIsNeverTheFieldsReturn`、`PanelKeysUatTest.aNewLineInTheSearchIsNobodys`、`ClipboardSearchUatTest.aNewLineInTheSearchIsNobodys`；设备上不跑。
+- **iOS**：`BoardsUatHarnessTests.testNewLineAndTheWordBefore`、`testHoldingReturnNeverSends`、`testTheWordBeforeInASearch`，网页里 `TypingUITests.testNewLineOnAPageThatSends`，应用里 `TypingUITests.testHeldReturnInAChat`。**鸿蒙**：`KeySwipesHarness/newLineAndTheWordBefore`、`KeySwipesHarness/theWordBeforeInASearch`。
 
 ### KB-513 [P1] 颜文字、剪贴板收藏
 - **前提**：B0；Q、W 下滑设成 **颜文字**、**剪贴板收藏**。
@@ -1502,6 +1508,13 @@
 - **预期**：九键打出「。」「!」（半角）「https://」和复制的字；数字键盘打出 `%`、复制的字、`https://`，命令画成图标、旁白读命令名；⋯ 面板打开。密码框里 **剪切** 什么都不做。
 - **iOS**：`ColumnListsHarnessTests`；命令的图标看图、旁白手工。
 
+### KB-518 [P1] iOS、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，先上屏首选
+- **前提**：iPhone 或鸿蒙，拼音 26 键；w 的上滑设成 **收起键盘**，q 的上滑设成 **切键盘**，两指上滑设成 **收起键盘**。
+- **操作**：打 ni，上滑 w；点框，两指上滑；点框，打 ni，上滑 q，点 **九键**；换回 **全键盘**，打 ni，上滑 q，点 **取消**。
+- **预期**：上滑 w：「你」上屏，键盘收起，再打开时编码行是空的；没打字时两指上滑只收起键盘。上滑 q：先上屏「你」，再出键盘列表，选了、取消了都不多不少。
+- **iOS**：TypingHarnessTests.testHideKeyboardOverTypedText、testChooseKeyboardSwipeOverTypedText；XCUITest testTheWordIsInBeforeTheKeyboardGoes（字真的进了 App 的框）。
+- **鸿蒙**：`KeyboardActs/goingAwayPutsTheFirstCandidateIn`。
+
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
 - **操作**：两个拇指交替快打（前一个还没抬，后一个已经落下），打一段英文和一段拼音。
@@ -1516,7 +1529,7 @@
 - **JVM**：`TwoFingerUatTest.aKeysSwipeFiltersByAToneOrFlipsTheFilter`。
 
 ### KB-470 [P1] 回车键直接发送：回车本来换行的聊天框里点回车发送，长按换行
-- **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
+- **前提**：B0，安卓或鸿蒙；设置 → 通用输入 → **回车键直接发送** 打开；鸿蒙的测试页没有报成微信、QQ 的框，看下面的自动测试和真机。安卓用测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
 - **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。
 - **预期**：`chat_lines_send` 的回车键显示发送图标（读屏读「发送」）；`chat_lines_key` 的回车键还是回车箭头（发的是实体键盘的回车，应用认不认看不出来）。两个框点回车都发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
 - **真机才能测**：QQ（设置 → 通用 → 聊天 →「回车键发送消息」关着）的聊天框：回车键是「发送」，点回车发出一次、框清空，长按换行，接着点回车两行一起发出；QQ 里别的多行框（空间说说、收藏笔记）回车键是回车箭头。QQ 那项开着时，点回车也只发一次。微信、Telegram（没开它们自己的回车发送）的聊天框：和 QQ 的一样，回车键是「发送」，点回车发出一次，长按换行，接着点回车两行一起发出；框空着时点回车什么也不发生。微信的朋友圈、朋友圈评论、收藏笔记，Telegram 选图片时的说明、个人简介、频道简介：回车键是回车箭头，点回车换行、不发出任何东西。TIM、QQ HD、别的 Telegram 客户端没试过，不在名单里。
@@ -1524,6 +1537,8 @@
   - 2026-12-21 真机（Android 11，QQ 9.3.75，0.7.3-423-g46371d8c2 的调试包，全键盘，QQ 的「我的电脑」）：QQ 的「回车键发送消息」关着时，回车键是「发送」；打着 shurufaceshi 没选字时键是回车箭头，回车只上屏字母、不发送；长按换行，接着点回车两行一次发出、框清空。QQ 那项开着时点回车只发一次。空间说说的框回车键是回车箭头（没打字、没点回车）；收藏笔记的框只读了它的声明（不带「不要建议」），没看键。评论框没试。
   - 2026-12-21 真机（三星，Android 17，微信 8.0.80、Telegram 13.4.6；探测用的包，直接执行发送这个动作，不是带这条规则的包，所以回车键显示什么、长按换行没在这两个应用里看）：两个聊天框里，回车键（KEYCODE_ENTER）只换行，发送动作（IME_ACTION_SEND）把一行、两行的字都发出去，框空着时什么也不做，框自己的动作（完成）什么也不做。别的框只读了声明，没打字、没发出任何东西。读到的 inputType / imeOptions / contentMimeTypes 个数：微信聊天 0x224001 / 0x40000006 / 3，发朋友圈、朋友圈评论 0x224001 / 0x40000006 / 0，收藏笔记 0x2c001 / 0x2000001；Telegram 聊天 0x224001 / 0x50000006 / 5，选图片时的说明 0x224001 / 0x50000006 / 0，打开图片以后的另一个框（没认出是哪个；按规则也当聊天框，回车键会是「发送」）0x224001 / 0x54000006 / 5，个人简介 0x2ac001 / 0x44000006 / 0，新频道的简介 0x22c001 / 0x44000006 / 0。没试：Telegram 自己的回车发送开着时，群和频道的框，别的 Telegram 客户端。
 - **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ChatReturnUatTest`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、`enterSendsShowsSendInWeChatsAndTelegramsBoxesThatTakeContent`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`、`return_sends_by_action_in_qqs_chat_box_alone`、`return_sends_by_action_in_wechats_and_telegrams_boxes_that_take_content`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。
+- **鸿蒙自动**：`harness/Typing.test.ets` 的 `returnSendsInAKnownChatAndHeldBreaksTheLine`、Rust `newline::tests::return_sends_only_in_a_known_chat_box`。
+- **鸿蒙真机才能测**：微信、QQ 的聊天框：回车键是「发送」，点回车发出一次、框清空，长按换行、不发送；朋友圈、空间说说、收藏笔记里是回车箭头，点了换行。聊天框怎么认（应用名，框没有提示文字）是按推测写的，没在真机上读过：不发送时，先看编辑器信息检查器里这个框的包名、提示文字和回车键类型。
 
 ### KB-388 [P1] 鸿蒙：浏览器地址栏、网址框、邮箱框里拼音和双拼照样打中文
 - **前提**：B0，鸿蒙；输入法里加上双拼。
@@ -1563,6 +1578,13 @@
 - **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。清空邮箱框，双拼（小鹤）打 nihc，点 `;`；方案改成微软，清空邮箱框，打 x，点 `;`。清空网址框，切到五笔打 gg，再打 -；清空，切到笔画打 一丨，再打 -；清空，再打 一丨，点 *。再到 **设置 → 输入法** 里加上二笔和仓颉，在网址框切到二笔打 s，点 ;；清空切到仓颉打 a，点 *；清空切到五笔打 gg，再打 1。切回二笔，到设置里把五笔版本换成另一版，回到网址框（不切输入法）打 s，点 ;。
 - **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 RustKeyRules.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）五笔框里是「gg-」，笔画是「一丨-」（码表只认它自己的键）；笔画的 * 还是通配，框里没字、候选照出。二笔的 ; 和仓颉的 * 是它们自己的键：框里没字、编码接着打；五笔框里是「gg1」。改过设置后二笔的 ; 照样接着打，框里不是「s;」。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes、addressFieldsTablesMarks、addressFieldsTablesMarksAfterASettingChanged。
+
+### KB-519 [P1] 鸿蒙：没选中时复制、剪切对整个输入框做
+- **前提**：B0，鸿蒙；**按键字符和快捷键** 里 c 下滑是 **复制**、x 下滑是 **剪切**（默认）；测试页的多行框、网页里的多行框各做一遍。
+- **操作**：打「今天开会」，光标挪到「今」后面，在 c 上往下划，马上打一个「，」；选中「开会」再在 c 上往下划；在 x 上往下划；框空了再在 c、x 上各往下划一次。密码框里打 abcd，在 c、x 上各往下划一次，再打 e。
+- **预期**：第一次复制了整框，提示「已复制」，「，」写在「今」后面，别的字都在；选中时只复制「开会」，之后没有选区；剪切后框空了，不提示。空框里提示「没有内容可以复制」「没有内容可以剪切」，剪贴板不变。密码框里不提示，框里的字都在，剪贴板和剪贴板面板里没有 abcd。
+- **读不到的框**：不把框里的文字给输入法的应用，网页的框里有图片，或光标一边的字太多（模拟器上三万字行，十万字不行）：提示「没有复制上」「没有剪切，字都还在」，框里不变。
+- **自动**：`harness/Typing.test.ets` 的 `withNothingSelectedTheWholeFieldIsCopiedOrCut`、`whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard`、`aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll`；Rust `clears::tests::a_whole_field_is_taken_only_as_it_is_known`。
 
 ### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏
 - **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后」的都放回面板。

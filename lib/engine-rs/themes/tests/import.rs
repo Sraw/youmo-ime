@@ -418,6 +418,11 @@ fn a_themes_boards_become_the_users_layouts_and_never_write_over_a_changed_one()
     let again = take(&l).remove(0);
     assert!(again.replaces && again.id == first.id);
 
+    // written by an import cut short, or brought by a backup: no hash of it here
+    l.made.clear();
+    let same = take(&l).remove(0);
+    assert!(same.replaces && same.id == first.id);
+
     l.texts.insert(first.id.clone(), first.text.replace("</keyboard>", "\n</keyboard>"));
     let beside = take(&l).remove(0);
     assert_eq!((beside.replaces, beside.id), (false, format!("{}-2", first.id)));

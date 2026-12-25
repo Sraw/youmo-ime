@@ -101,6 +101,10 @@ struct Finger {
     swiped_y: bool,
     // down and not yet reset: the touch's shared state (axis, settings) lasts till the last of them lifts
     held: bool,
+    // a listener took its gesture: no tap
+    consumed: bool,
+    // its swipe went a step on a key whose swipe repeats: no tap
+    swipe_repeated: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -113,8 +117,6 @@ pub struct KeyGestureRecognizer {
     fingers: [Finger; POINTER_IDS],
     // the finger of the last event
     pointer: usize,
-    gesture_consumed: bool,
-    swipe_repeat_triggered: bool,
     locked_axis: Option<Axis>,
     maybe_double_tap: bool,
     last_click_time: i64,
@@ -155,13 +157,13 @@ impl KeyGestureRecognizer {
         let settings = self.settings();
         settings.cancel_distance_keys > 0.0
             && self.went_far()
-            && !self.gesture_consumed
+            && !self.fingers[self.pointer].consumed
             && (settings.swipes_off
                 || self.swipe_total_y() == 0 && (!settings.across_types || self.swipe_total_x() == 0))
     }
 
-    pub fn gesture_consumed(&self) -> bool {
-        self.gesture_consumed
+    pub fn gesture_consumed(&self, pointer_id: i32) -> bool {
+        self.fingers[slot(pointer_id)].consumed
     }
 
     /// The finger of the last call's, as those below.
@@ -189,24 +191,40 @@ impl KeyGestureRecognizer {
         -slop <= x && -slop <= y && x < self.view_width as f32 + slop && y < self.view_height as f32 + slop
     }
 
+    /// Down while a long press's popup may be up: no tap where a finger of it was taken, told or not.
+    pub fn under_popup(&mut self, pointer_id: i32) {
+        if self.fingers.iter().any(|f| f.held && f.consumed) {
+            self.fingers[slot(pointer_id)].consumed = true;
+        }
+    }
+
     pub fn on_down(&mut self, x: f32, y: f32, pointer_id: i32) {
         self.pointer = slot(pointer_id);
         // the same id down again: its lift never came, so no finger of that touch is still down
         if self.finger().held {
-            self.fingers.iter_mut().for_each(|f| f.held = false);
+            let own = self.pointer;
+            for (i, f) in self.fingers.iter_mut().enumerate() {
+                f.held = false;
+                f.consumed &= i == own;
+            }
         }
         if !self.any_held() {
             self.frozen = Some(self.live);
         }
-        let mut finger = Finger { x, y, last_x: x, held: true, ..Finger::default() };
+        // a listener may take the press itself, told of it before this
+        let consumed = self.finger().consumed;
+        let mut finger = Finger { x, y, last_x: x, held: true, consumed, ..Finger::default() };
         finger.swipe_x.start(x);
         finger.swipe_y.start(y);
         *self.finger() = finger;
     }
 
-    /// A consumed gesture keeps the tap from being a click.
-    pub fn mark_gesture_consumed(&mut self) {
-        self.gesture_consumed = true;
+    /// A consumed gesture keeps its finger's tap from being a click. With `all`, that of every finger down on the key.
+    pub fn mark_gesture_consumed(&mut self, pointer_id: i32, all: bool) {
+        self.fingers[slot(pointer_id)].consumed = true;
+        if all {
+            self.fingers.iter_mut().filter(|f| f.held).for_each(|f| f.consumed = true);
+        }
     }
 
     fn any_held(&self) -> bool {
@@ -258,7 +276,7 @@ impl KeyGestureRecognizer {
             }
             out.count_cross_y = self.finger().cross_y.step(y, out.count_x, settings.cross_step_y);
             if out.count_x != 0 || out.count_y != 0 {
-                self.swipe_repeat_triggered |= settings.swipe_repeat;
+                self.finger().swipe_repeated |= settings.swipe_repeat;
                 out.cancel_long_press |= settings.long_press;
                 out.cancel_repeat |= settings.repeat;
             }
@@ -347,8 +365,8 @@ impl KeyGestureRecognizer {
         if self.slid_off()
             || long_press_triggered
             || repeat_started
-            || self.swipe_repeat_triggered
-            || self.gesture_consumed
+            || self.finger().swipe_repeated
+            || self.finger().consumed
         {
             // a touch that was no click ends a pending double tap: tap, slide off, tap does not lock caps
             self.maybe_double_tap = false;
@@ -364,22 +382,15 @@ impl KeyGestureRecognizer {
         if double { UpOutcome::DoubleTap } else { UpOutcome::Click }
     }
 
-    /// The lifted finger's own state; the touch's shared state only once no other finger is down on the key, so a
-    /// lifted finger's consumed gesture also counts for the one still down (rare; accepted).
+    /// The lifted finger's own state; the touch's shared state only once no other finger is down on the key.
     /// Double-tap state survives: that is what lets the next touch complete one.
     pub fn reset_for_next_touch(&mut self) {
-        let settings = self.settings();
         *self.finger() = Finger::default();
         if self.any_held() {
             return;
         }
         self.frozen = None;
         self.locked_axis = None;
-        if settings.swipe && settings.swipe_repeat {
-            self.swipe_repeat_triggered = false;
-        }
-        // on any key: a listener may consume a gesture on one that does not swipe
-        self.gesture_consumed = false;
     }
 
     pub fn cancel(&mut self) {
@@ -408,4 +419,24 @@ pub fn distance(dx: f32, dy: f32) -> f32 {
 
 fn slot(pointer_id: i32) -> usize {
     usize::try_from(pointer_id).ok().filter(|&i| i < POINTER_IDS).unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_id_down_again_forgets_the_touch_whose_lift_never_came() {
+        let mut r = KeyGestureRecognizer::new(8.0);
+        (r.view_width, r.view_height) = (100, 100);
+        r.on_down(50.0, 50.0, 0);
+        r.on_down(60.0, 50.0, 1);
+        r.mark_gesture_consumed(1, false);
+        // both lifts lost: 0's next touch is another, and 1's after it
+        r.on_down(50.0, 50.0, 0);
+        r.under_popup(1);
+        r.on_down(60.0, 50.0, 1);
+        assert_eq!(r.on_up(10, false, false, 1), UpOutcome::Click);
+        assert_eq!(r.on_up(20, false, false, 0), UpOutcome::Click);
+    }
 }

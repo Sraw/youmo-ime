@@ -48,9 +48,9 @@ final class WordPagesTests: XCTestCase {
         XCTAssertEqual(run.work.shown().said, "正在取消…")
         XCTAssertFalse(run.work.shown().cancellable)
         XCTAssertNil(try prepareWords(path: picked.path, name: "专业.txt", out: lines.path, work: run.work))
-        XCTAssertEqual(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, work: run.work)?.refused, "CANCELLED")
+        XCTAssertEqual(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, ims: [], work: run.work)?.refused, "CANCELLED")
         XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: bases.path)) ?? [], [])
-        XCTAssertNil(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, work: ImportWork()))
+        XCTAssertNil(baseImport(dir: bases.path, lines: lines.path, name: "专业", words: words, pack: nil, ims: [], work: ImportWork()))
     }
 
     func testAPinnedWordSaysWhichTableItIsUnder() {

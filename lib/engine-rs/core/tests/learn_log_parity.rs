@@ -191,7 +191,6 @@ impl Runner {
                 })
                 .unwrap()
                 .to_string(),
-            "drop_unwritten" => self.log.drop_unwritten().unwrap().to_string(),
             "forget_long" => {
                 self.log.delete(&u16s(&"长".repeat(21_843)));
                 "-".into()

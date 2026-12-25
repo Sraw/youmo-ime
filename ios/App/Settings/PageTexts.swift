@@ -36,7 +36,13 @@ extension SettingTexts {
                             summary: "打着字时（编码还没上屏），字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常"),
             ]),
             SettingSection(title: "空格和语言键", items: [
+                // no 语音输入: a keyboard extension has no microphone
+                SettingItem(id: "space_long_press_behavior", title: "长按空格", look: .plain(names: [
+                    ("None", "无"), ("Enumerate", "轮换输入法"), ("ToggleActivate", "在当前输入法和第一个输入法之间切换"),
+                    ("ShowPicker", "显示输入法选择对话框"),
+                ])),
                 SettingItem(id: "space_swipe_move_cursor", title: "滑动空格移动光标"),
+                SettingItem(id: "show_lang_switch_key", title: "显示语言切换键"),
             ]),
         ]
     }

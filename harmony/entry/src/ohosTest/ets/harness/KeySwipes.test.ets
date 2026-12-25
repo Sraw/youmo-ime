@@ -11,8 +11,10 @@ import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
-import { BarToggle } from 'libyoumo_ohos.so';
+import { BarToggle, petActionsRead, petActionsSet, SwipePageDoor, SwipeSlotData } from 'libyoumo_ohos.so';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { storedIn, storedOf } from '../../../main/ets/common/KeySwipes';
+import { Settings } from '../../../main/ets/common/Settings';
 import { CANDIDATE_READING, optionIn, storedAs } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
@@ -31,8 +33,41 @@ function settings(...pairs: [string, preferences.ValueType][]): Map<string, pref
   return new Map<string, preferences.ValueType>(pairs);
 }
 
+function saysText(text: string): SwipeSlotData {
+  return { kind: 'text', text: text, variables: false, label: '', command: '', asText: false, key: '' };
+}
+
 export default function keySwipesHarnessTest() {
   describe('KeySwipesHarness', () => {
+    // the page opens a door again on its settings for the pet's gestures: a key changed before is still in them, an undo too
+    // @Uat("ST-655")
+    it('theSwipePagesSettingsFollowItsDoor', 0, async () => harnessCase('KeySwipesHarness/theSwipePagesSettingsFollowItsDoor', () => {
+      const s = new Settings();
+      const none: SwipeSlotData = { kind: 'empty', text: '', variables: false, label: '', command: '', asText: false, key: '' };
+      const change = (door: SwipePageDoor, key: string): void => {
+        door.openKey(`full/${key}`, `full/${key}`, 'qwerty');
+        door.saveKey(`full/${key}`, saysText(`the ${key}`), none);
+        storedIn(s, door.stored());
+      };
+      const first = new SwipePageDoor(storedOf(s), {}, {});
+      change(first, 'q');
+      s.petActions = petActionsSet(s.petActions, 0, 'copy');
+      const second = new SwipePageDoor(storedOf(s), {}, {});
+      change(second, 'w');
+      expect(s.keySwipes.includes('the q') && s.keySwipes.includes('the w')).assertTrue();
+      expect(petActionsRead(s.petActions).commands[0]).assertEqual('copy');
+      second.resetAll();
+      storedIn(s, second.stored());
+      expect(petActionsRead(s.petActions).commands[0]).assertEqual('');
+      second.undo();
+      storedIn(s, second.stored());
+      s.petActions = petActionsSet(s.petActions, 1, 'paste');
+      expect(petActionsRead(s.petActions).commands.join()).assertEqual('copy,paste,');
+      // 上下滑 turned round is the page's to say at once
+      second.flipAll();
+      storedIn(s, second.stored());
+      expect(`${s.swipeUpAt} ${s.swipeDownAt}`).assertEqual(`${second.stored().upAt} ${second.stored().downAt}`);
+    }));
     // 展开候选's 全/单: the folded bar lists lone characters, one switch with the page's key; English keeps its word
     // @Uat("KB-486")
     it('singlesIsTheExpandedBarsKey', 0, async () => harnessCase('KeySwipesHarness/singlesIsTheExpandedBarsKey', async () => {
@@ -461,6 +496,22 @@ export default function keySwipesHarnessTest() {
       h.settle();
       const broken = page.text;
       const pressed = page.calls.filter((c: string) => c.startsWith('key') || c === 'insert \n');
+      // an app that says '' past its start: ⌫, and at its start nothing
+      const untold = new FakeField();
+      untold.untold = true;
+      untold.text = 'two words';
+      untold.start = 9;
+      untold.end = 9;
+      h.switchField(untold);
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const oneLess = `${untold.text}|${untold.calls.filter((c: string) => c.startsWith('deleteForward')).join()}`;
+      untold.start = 0;
+      untold.end = 0;
+      untold.calls.length = 0;
+      h.swipe('q', 0, DOWN);
+      h.settle();
+      const atStart = untold.calls.filter((c: string) => c.startsWith('delete')).join();
       const word = new FakeField();
       h.switchField(word);
       Typing.chooseMethod('keyboard-us');
@@ -474,6 +525,8 @@ export default function keySwipesHarnessTest() {
       h.settle();
       const itsBack = word.text;
       h.close();
+      expect(oneLess).assertEqual('two word|deleteForward 1');
+      expect(atStart).assertEqual('');
       expect(broken).assertEqual('\n');
       expect(pressed.join()).assertEqual('');
       expect(field.calls.filter((c: string) => c.startsWith('key')).join()).assertEqual('');
@@ -499,12 +552,17 @@ export default function keySwipesHarnessTest() {
       h.swipe('backspace', 0, UP);
       h.swipe('backspace', 0, DOWN);
       const back = EMOJI_PANEL.typed;
+      h.acts.command('new_line');
+      h.settle();
+      const lines = `${EMOJI_PANEL.typed}|${field.text}`;
       h.acts.openPanel('Text');
       EMOJI_PANEL.close();
       CLIPBOARD.open();
       Typing.shown.clipboard = true;
       CLIPBOARD.startSearch();
       CLIPBOARD.asked(CLIPBOARD.query.letters('gy'));
+      h.acts.command('new_line');
+      const line = `${CLIPBOARD.typed}|${field.text}`;
       h.acts.command('delete_word');
       const clips = CLIPBOARD.typed;
       h.acts.command('restore');
@@ -515,6 +573,7 @@ export default function keySwipesHarnessTest() {
       h.close();
       expect(`${asked}|${none}|${back}`).assertEqual('xiao||xiao');
       expect(`${clips}|${clipsBack}`).assertEqual('|gy');
+      expect(`${lines}|${line}`).assertEqual('xiao|我们|gy|我们');
       expect(field.text).assertEqual('我们');
     }));
     // @Uat("KB-513", "KB-514")
@@ -541,6 +600,7 @@ export default function keySwipesHarnessTest() {
       h.swipe('e', 0, DOWN);
       CLIPBOARD.open();
       const favorites = Typing.shown.clipboard && CLIPBOARD.favorites;
+      CLIPBOARD.show(false);
       Typing.shown.clipboard = false;
       h.swipe('r', 0, DOWN);
       const board = h.acts.board;
@@ -804,7 +864,7 @@ export default function keySwipesHarnessTest() {
       act('keyboard', () => {});
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
-      if (typed() !== '你好你好|ni|false') {
+      if (typed() !== '你好你好||false') {
         left.push(`keyboard: ${typed()}`);
       }
       h.close();

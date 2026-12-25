@@ -109,6 +109,9 @@ pub struct RsAdditions {
     pub dictionary_stale: bool,
     /// The additions did not read: which dictionaries the user has is unknown.
     pub unread: bool,
+    /// The app makes [indexes], the keyboard only opens them.
+    #[uniffi(default = false)]
+    pub indexes_made: bool,
 }
 
 #[derive(Clone, Debug, uniffi::Record)]
@@ -141,6 +144,10 @@ pub struct RsStart {
     /// does not report it, as Kotlin's `useKernel(kind, tested)`.
     #[uniffi(default = false)]
     pub kernel_tested: bool,
+    /// What a restore merged at a start brought of imports noted in the user's directory, where the host holds only so
+    /// many.
+    #[uniffi(default = false)]
+    pub notes_restored: bool,
     pub time: Time,
 }
 
@@ -208,7 +215,7 @@ enum Held {
 
 /// The most the keyboard's going away waits for a disk that does not answer: on the host's thread, whose next key may
 /// come at once in another field.
-pub const HIDE_WAIT: Duration = Duration::from_millis(300);
+const HIDE_WAIT: Duration = Duration::from_millis(300);
 
 #[derive(uniffi::Object)]
 pub struct RustEngine {
@@ -278,6 +285,7 @@ fn additions(a: RsAdditions, listener: &Arc<dyn EngineListener>) -> Additions {
         rare_chars: a.rare_chars,
         dictionary: a.dictionary.map(|d| MergedRef { path: d.path, stamp: d.stamp }),
         indexes: a.indexes.map(|p| Arc::new(mapped::MappedFiles(Arc::new(StdFiles::new(p)))) as Arc<dyn UserFiles>),
+        indexes_made: a.indexes_made,
         dictionary_stale: a.dictionary_stale,
         dictionary_pending: Some(Rc::new(move || l3.dictionary_pending())),
         merged_unreadable: Some(Rc::new(move || l4.merged_unreadable())),
@@ -385,6 +393,13 @@ impl RustEngine {
     /// The keyboard goes away: waits up to [timeout] for what typing learned to be written. Any thread.
     pub fn settle_learned(&self, timeout: Duration) -> bool {
         self.learn.as_ref().is_none_or(|b| b.settle(timeout))
+    }
+
+    /// The keyboard goes away, on the engine's own thread: what is learned and in memory alone goes on its way too, then
+    /// [settle_learned](Self::settle_learned) for a moment.
+    pub fn put_away(&self, time: &Time) {
+        let _ = self.call(Some(time), |e, _| e.put_away());
+        self.settle_learned(HIDE_WAIT);
     }
 
     /// For after [close_engine](Self::close_engine), any thread: what was learned and no write has begun for is given
@@ -559,6 +574,7 @@ impl RustEngine {
                     .map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>)
                     .collect(),
                 background: bg.clone().map(|b| b as Arc<dyn Executor>),
+                notes_restored: start.notes_restored,
                 writer: learn.clone().map(|b| b as Arc<dyn Writer>),
                 warm_ups: warm.clone().map(|b| b as Arc<dyn Executor>),
             };

@@ -103,6 +103,8 @@ export interface Picture {
   image: image.PixelMap;
   width: number;
   height: number;
+  // its size over the file's, where it was decoded smaller
+  shrunk: number;
 }
 
 /** A theme's files as the painter needs them: web CanvasPainter's PaintAssets. */
@@ -189,13 +191,15 @@ function hasSize(b: Box): boolean {
   return b.right > b.left && b.bottom > b.top;
 }
 
-// web/theme-maker's nineSliceCut (canvas.js)
-function nineSliceCut(srcW: number, srcH: number, insets: number[], pxPerDp: number, target: Box,
+// web/theme-maker's nineSliceCut (canvas.js); insets and pxPerDp are in the file's own pixels, srcW and srcH [shrunk] of
+// them
+export function nineSliceCut(srcW: number, srcH: number, shrunk: number, insets: number[], filePerDp: number, target: Box,
   density: number): Piece[] {
-  const left = insets[0];
-  const top = insets[1];
-  const right = insets[2];
-  const bottom = insets[3];
+  const left = insets[0] * shrunk;
+  const top = insets[1] * shrunk;
+  const right = insets[2] * shrunk;
+  const bottom = insets[3] * shrunk;
+  const pxPerDp = filePerDp * shrunk;
   if (left === 0 && top === 0 && right === 0 && bottom === 0) {
     return [new Piece(new Box(0, 0, srcW, srcH), target)];
   }
@@ -481,7 +485,8 @@ export class ScenePainter {
     c.save();
     this.trace(op.shape);
     c.clip();
-    for (const p of nineSliceCut(picture.width, picture.height, op.insets, op.pxPerDp, op.shape.bounds, this.density)) {
+    for (const p of nineSliceCut(picture.width, picture.height, picture.shrunk, op.insets, op.pxPerDp, op.shape.bounds,
+      this.density)) {
       const sl = Math.trunc(p.src.left);
       const st = Math.trunc(p.src.top);
       const sw = Math.trunc(p.src.right) - sl;

@@ -249,3 +249,4 @@
 - **操作**：点开 **文本编辑**，返回键盘，点 h。
 - **预期**：上屏 H。
 - **JVM**：`EnglishCapsUatTest.backFromAPanelASentenceStillStartsWithACapital`；设备上不跑。
+- **鸿蒙**：harness `MethodsHarness/backFromAPanelASentenceStillStartsWithACapital`。

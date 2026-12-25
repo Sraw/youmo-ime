@@ -13,24 +13,23 @@ import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSet
 import { BackupTasks, Exported } from './BackupTasks';
 import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
 import { BAR_WORKS } from './BarButtons';
-import { undoneText } from './BackupTexts';
+import { tooManyText, undoneText } from './BackupTexts';
+import { keepLayoutGestures } from './LayoutGestures';
 import { LAYOUTS_DIR } from './Layouts';
-import { BaseShelf } from './BaseShelf';
+import { BASE_TEMP, BaseShelf } from './BaseShelf';
 import { unpackBuiltIns } from './BuiltInThemes';
 import { BUILT_IN_DIR } from './DrawnTheme';
 import { INPUT_METHODS } from './InputMethods';
 import { LearningEngine } from './LearningEngine';
 import { APP_ASSETS, OpenPack } from './Packs';
 import { SystemPacks } from './SystemPacks';
-import { BuiltinTheme, clearToDo, SettingsStore, THEMES, Writer } from './Settings';
+import { BuiltinTheme, mailWaits, SettingsStore, THEMES, Writer } from './Settings';
 import { anyLeft, committed, ENGINE_DIR, KEPT_DIR, listed, RESTORE_DIR, rootsOf, UNDO_DIR, CLIPBOARD_DIR } from './RestoreFiles';
-import { recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
+import { mergeLeft, recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
 import { holdStore, storeFree } from './StoreCalls';
 import { BUILT_IN } from './ThemeCards';
 import { ThemeTasks } from './ThemeImports';
 import { inTurn } from './Turns';
-import { importToDo } from './WordFiles';
-import { opsOf, opsToDo } from './Words';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -40,17 +39,25 @@ const RESTORING = 'restoring';
 const NO_ROOM = 1 << 20;
 // in a restore's directory, and where the clipboard takes them in (clips.rs's TO_MERGE)
 const FAVORITES = 'staging/clipboard/favorites.json';
+// where the engine's directory holds a restored learning until an engine merges it
+const RESTORED_LEARNING = 'learn.restore';
+// the engine's note of one merged, there till the app has looked at how much it brought
+const MERGED_LEARNING = 'learn.restored';
 const FAVORITES_TO_MERGE = 'favorites-to-merge.json';
 export const BACKUP_OUT = 'backup.out';
 export const BACKUP_IN = 'backup.in';
 export const KEPT_ZIP = 'kept.zip';
 export const THEME_IN = 'theme-import.in';
 // how what a page puts beside itself begins: an import's has its own end, as another may begin while it is copied
-const TEMPS: string[] = [BACKUP_OUT, BACKUP_IN, KEPT_ZIP, THEME_IN];
+const TEMPS: string[] = [BACKUP_OUT, BACKUP_IN, KEPT_ZIP, THEME_IN, BASE_TEMP];
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
-const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
+export const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.QuickPhraseState, BackupKind.Dictionary, BackupKind.FcitxConfig,
   BackupKind.Theme, BackupKind.Layout, BackupKind.Favorites, BackupKind.VoiceWriting, BackupKind.AuxCode, BackupKind.Shuangpin];
+// what there is a page or a button for here, as Android's: a restore of a backup without one empties it. One too large
+// for the backup is left out by youmo-backup
+export const OWNS: BackupKind[] = [BackupKind.CustomPhrase, BackupKind.CommonWords, BackupKind.RareChars, BackupKind.VoiceWriting, BackupKind.QuickPhrase,
+  BackupKind.FcitxConfig];
 
 // a backup read, to be confirmed
 export interface ReadBackup {
@@ -69,14 +76,25 @@ export function importTemp(dir: string, name: string): string {
 
 /** What the last process left in [dir]. */
 export function sweepTemps(dir: string): void {
+  let names: string[] = [];
   try {
-    fs.listFileSync(dir).filter((n: string) => TEMPS.some((t: string) => n.startsWith(t))).forEach((n: string) => fs.unlinkSync(`${dir}/${n}`));
+    names = fs.listFileSync(dir);
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'temps left: %{public}s', (e as Error).message);
   }
+  names.filter((n: string) => TEMPS.some((t: string) => n.startsWith(t))).forEach((n: string) => {
+    // one that stays does not keep the rest
+    try {
+      fs.unlinkSync(`${dir}/${n}`);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'temp left: %{public}s', (e as Error).message);
+    }
+  });
 }
 
 export class Restores {
+  // [start]'s recovery, over: what it left untold ([tooMany]) is the home page's to say
+  static started: Promise<void> = Promise.resolve();
   // this process's, another each start
   private static readonly launch: string = random();
   // not over: neither a backup nor a restore can be made
@@ -87,6 +105,8 @@ export class Restores {
   // with later in this run told too. A start after it knows neither.
   private static brought: string | undefined = undefined;
   private static from: string | undefined = undefined;
+  // of its imported words, those let go for the keyboard's memory (undefined: not done), till told
+  private static dropped: number | undefined = 0;
 
   constructor(context: common.Context) {
     this.context = context;
@@ -97,7 +117,9 @@ export class Restores {
   static start(context: common.Context): void {
     const restores = new Restores(context);
     if (restores.shared) {
-      restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
+      Restores.started = restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message))
+        // what a new text pack or version leaves owed
+        .then(() => restores.compile());
     }
     sweepTemps(context.cacheDir);
   }
@@ -135,14 +157,13 @@ export class Restores {
     return localOf(this.values(), carriedSettings());
   }
 
-  // words asked for and not yet done would be missing from a backup, and a clear would take what a restore brings
   private async settled(): Promise<void> {
     await this.store.migrate();
     const s = this.store.read();
     if (!s.appOk || !s.imeOk || !s.phrasesOk || !s.commonWordsOk || !s.rareCharsOk || !s.voiceWritingOk) {
       throw new Error(SETTINGS_UNREAD);
     }
-    if (clearToDo(s).length > 0 || importToDo(s) !== undefined || opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0) {
+    if (mailWaits(s)) {
       throw new Error(MAIL_WAITS);
     }
   }
@@ -159,7 +180,7 @@ export class Restores {
     }));
     const group = this.group;
     return {
-      platform: BackupPlatform.Ohos, appVersion: this.version().versionName, restores: RESTORES, owns: [], themes: themes,
+      platform: BackupPlatform.Ohos, appVersion: this.version().versionName, restores: RESTORES, owns: OWNS, themes: themes,
       inputMethods: INPUT_METHODS.map((m: string[]) => m[0]), free: [{ volume: group, free: statfs.getFreeSizeSync(group), disk: 0 }]
     };
   }
@@ -320,7 +341,31 @@ export class Restores {
       Restores.brought = undefined;
       Restores.from = from;
       return tasks.commit(owner, this.local(), extra);
+    }).then(() => Restores.inTurn(() => this.merge()));
+  }
+
+  // the restored learning merged here, as the engine opens: one that fails waits for the keyboard's, and is looked at
+  // at the app's next start
+  private async merge(): Promise<void> {
+    if (Restores.pending !== undefined) {
+      return;
+    }
+    const engines = this.path(ENGINE_DIR);
+    const dropped = await mergeLeft({
+      waits: () => listed(`${engines}/${RESTORED_LEARNING}`).length > 0 || fs.accessSync(`${engines}/${MERGED_LEARNING}`),
+      merge: () => this.onStore((engine: LearningEngine | undefined) => engine === undefined ? Promise.resolve<number | undefined>(0) : BackupTasks.merge(engine)),
+      warn: (e: Error) => hilog.warn(DOMAIN, TAG, 'restore: the learning waits: %{public}s', e.message)
     });
+    if (dropped !== 0) {
+      Restores.dropped = dropped;
+    }
+  }
+
+  // [dropped], once: '' for none
+  static tooMany(): string {
+    const dropped = Restores.dropped;
+    Restores.dropped = 0;
+    return tooManyText(dropped);
   }
 
   // what a restore now over brought that this keyboard does not do, once: '' for nothing
@@ -342,6 +387,7 @@ export class Restores {
   undo(): Promise<void> {
     return this.change((tasks: BackupTasks) => {
       Restores.forget();
+      Restores.dropped = 0;
       return tasks.undo(random(), this.local());
     });
   }
@@ -399,7 +445,7 @@ export class Restores {
     };
   }
 
-  // a failure is told by 基础词库, which compiles again as it opens; here it is not tried again, nor what ended the app twice
+  // a failure is told by 基础词库, which compiles again as it opens; after a restore or a start it is not tried again, nor what ended the app twice
   private compile(): void {
     new BaseShelf(this.context).updateOwed(true)
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base after a restore: %{public}s', e.message));
@@ -407,7 +453,7 @@ export class Restores {
 
   // the files may be others now
   private over(): Promise<void> {
-    return this.store.reread([[RESTORING, committed(this.group)]]);
+    return this.store.reread([[RESTORING, committed(this.group)]]).then(() => keepLayoutGestures(this.store));
   }
 
   // at the app's start, and before anything else is done: what was committed is gone on with
@@ -425,6 +471,7 @@ export class Restores {
         },
         restoring: () => this.values().get(RESTORING) === true,
         over: () => this.over(),
+        merge: () => this.merge(),
         compile: () => this.compile()
       });
     });

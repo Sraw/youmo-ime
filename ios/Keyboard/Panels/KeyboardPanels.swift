@@ -603,12 +603,12 @@ final class KeyboardPanels {
         }
         host.clears()
         do {
-            guard try engine.clearRecent(span: span) else {
+            guard let cleared = try engine.clearRecent(span: span) else {
                 // a keyboard on memory alone has no record: the app has the store
                 host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：App 正在用词库", nil)
                 return
             }
-            host.say("已清掉", nil)
+            host.say(cleared.said, nil)
         } catch {
             host.say("没清掉，再试一次", nil)
             return
@@ -726,7 +726,8 @@ final class KeyboardPanels {
             self?.closeKeyboardPicker()
             guard let value else { return }
             for put in page.choose(im: im, value: value) { SettingValues.put(put.key, .text(text: put.value)) }
-            self?.host.picked()
+            // the one ticked: what is typed goes on
+            if value != choices.now { self?.host.picked() }
         }
         keyboardPicker = p
         lay(p)

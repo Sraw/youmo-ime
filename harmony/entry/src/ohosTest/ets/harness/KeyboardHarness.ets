@@ -143,8 +143,10 @@ class PageRecord implements ActsView {
   drawPops: () => void = () => {};
   clearPop: () => void = () => {};
   trail: (line: number[]) => void = () => {};
-  pick: (rows: string[]) => void = (rows: string[]) => {
+  pickerAdds: boolean = false;
+  pick: (rows: string[], adds: boolean) => void = (rows: string[], adds: boolean) => {
     this.picker = rows;
+    this.pickerAdds = adds;
   };
   openSymbols: () => void = () => {};
   barHeight: () => number = () => 0;
@@ -360,6 +362,12 @@ export class KeyboardHarness {
       this.clock.advance(REAL_STEP_MS);
       this.settle();
     }
+  }
+
+  /** [realMs] of the real clock, for what is answered in a task of its own. */
+  async wait(realMs: number): Promise<void> {
+    await realWait(realMs);
+    this.settle();
   }
 
   /**

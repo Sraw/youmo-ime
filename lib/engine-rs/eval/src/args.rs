@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use crate::engine::{Family, TIERS, family, fuzzy_pairs, keys_of};
+use crate::engine::{Family, TIERS, corrections, family, fuzzy_pairs, keys_of};
 use crate::sets::HALVES;
 use crate::touch::{Hand, Taps, TouchSim};
 use crate::typed::{SHUANGPIN, SHUANGPIN_KEYS};
@@ -105,6 +105,9 @@ impl Options {
             }
         }
         self.on("neighbours", false)?;
+        if self.get("corrections").is_some_and(|c| corrections(c).is_none()) {
+            return usage(format!("no correction: {}", self.get("corrections").unwrap_or_default()));
+        }
         self.on("typos", true)?;
         needs("typos", matches!(family, Family::Pinyin | Family::NoLatin | Family::Shuangpin))?;
         // 中英混输 on keys and in 双拼; full pinyin's full keyboard's off is the scheme no-latin
@@ -154,7 +157,8 @@ pub fn run(commands: &[Command], args: &[String]) -> Result<i32> {
             continue;
         };
         let value = if FLAGS.contains(&name) { Some(String::new()) } else { args.next().cloned() };
-        let Some(value) = value else { return usage(format!("--{name}: no value")) };
+        // the next option is no value
+        let Some(value) = value.filter(|v| !v.starts_with("--")) else { return usage(format!("--{name}: no value")) };
         if options.0.insert(name.into(), value).is_some() {
             return usage(format!("--{name} given twice"));
         }
@@ -190,4 +194,16 @@ fn help(commands: &[Command]) -> String {
         HALVES.join(" "),
         crate::table::PRESETS.map(|p| p.0).join(" "),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_option_is_no_value_of_the_one_before() {
+        let args = ["x", "--misses", "--threads", "4"].map(String::from);
+        let Err(Fail(told, _)) = run(&[], &args) else { panic!("run") };
+        assert!(told.contains("--misses: no value"), "{told}");
+    }
 }

@@ -12,6 +12,8 @@ import { withPack } from './SystemPacks';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+// how a picked file read into the cache begins, to be swept where the app ended before its question was answered
+export const BASE_TEMP = 'base-';
 
 function said(p: BasePicked): PickedForBase {
   return {
@@ -65,7 +67,7 @@ export class BaseShelf {
 
   // the picked file in fd read for the base into the cache; its lines' path with what was found
   prepare(fd: number, name: string): Promise<[string, PickedForBase]> {
-    const out = `${this.context.cacheDir}/base-${Date.now()}.txt`;
+    const out = `${this.context.cacheDir}/${BASE_TEMP}${Date.now()}.txt`;
     return this.pack<Promise<BasePicked>>((p: OpenPack) => prepareBase(fd, name, out, p.fd, p.offset, p.length))
       .then((found: BasePicked): [string, PickedForBase] => {
         if (found.outcome !== 'words') {
@@ -122,7 +124,7 @@ export class BaseShelf {
 
   private compileOwed(unasked: boolean): Promise<boolean> {
     const dir = this.where();
-    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
+    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, this.store.read().methods, unasked));
   }
 
   // after a change that is on the disk whether or not this ends well
@@ -136,7 +138,7 @@ export class BaseShelf {
     const dir = this.where();
     BaseShelf.compiling = true;
     try {
-      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length));
+      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length, this.store.read().methods));
       await this.store.put(BASE_MADE, Date.now());
       return made;
     } finally {

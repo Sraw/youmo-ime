@@ -732,6 +732,9 @@ def pr90(d):
 ANDROID_COMMANDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fixtures/backups/android-commands.youmobackup")
 
 
+case("PR-147", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:BackupTests 的 testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo；鸿蒙 harness 的 RestoresHarness 的 whatTheBackupHasNoneOfIsClearedAndBackWithUndo；鸿蒙的确认框手工看")(lambda d: None)
+
+
 @case("PR-143", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
 def pr143(d):
     def commands(path):
@@ -742,7 +745,7 @@ def pr143(d):
     d.backup_page()
     d.read_backup(ANDROID_COMMANDS)
     said = " ".join(d.restore_read())
-    want = "有 2 个命令这台手机用不了：撤销、长按空格轮换输入法。都留着，换回安卓照常。"
+    want = "有 1 个命令这台手机用不了：撤销。都留着，换回安卓照常。"
     d.shot("full", "恢复完的提示")
     check("已恢复，键盘下次打开时生效" in said and want in said, f"恢复完的提示「{said[:200]}」")
     _hm_tap_last(d, "确定")
@@ -956,6 +959,7 @@ case("PR-102", platforms="harmony", needs="manual:鸿蒙用 hdc aa start 带参�
 case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 clipboard/clips.json 写坏，看拒绝的提示，全部清空后再恢复")(lambda d: None)
 case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)
 case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)
+case("PR-145", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aBackupWaitsForALearningRestoreNotDone")(lambda d: None)
 case("PR-118", needs="manual:恢复、退回以后看学到的、导入的词还在；规则由 Rust 的测试断言")(lambda d: None)
 case("PR-119", platforms="ios", needs="iosunit:FullAccessHarnessTests 的 testASensitiveFieldIsNotReadWithFullAccess、testASensitiveFieldIsNotReadWithoutFullAccess")(lambda d: None)
 

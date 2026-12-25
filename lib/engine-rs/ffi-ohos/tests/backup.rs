@@ -44,8 +44,9 @@ fn roots(phone: &Path) -> BackupRoots {
 fn caps(platform: BackupPlatform, phone: &Path) -> BackupCaps {
     use BackupKind::*;
     let android = platform == BackupPlatform::Android;
-    let owns = vec![CustomPhrase, CommonWords, RareChars, VoiceWriting, QuickPhrase, FcitxConfig];
+    let mut owns = vec![CustomPhrase, CommonWords, RareChars, VoiceWriting, QuickPhrase, FcitxConfig];
     let mut restores = owns.clone();
+    owns.retain(|k| platform != BackupPlatform::Ios || *k != VoiceWriting);
     restores.extend([Settings, InputMethods, Learning, EnglishBlocked, Dictionary, Theme, Layout]);
     if android {
         restores.extend([Favorites, Android]);
@@ -59,7 +60,7 @@ fn caps(platform: BackupPlatform, phone: &Path) -> BackupCaps {
         platform,
         app_version: "0.7.2".into(),
         restores,
-        owns: if android { owns } else { vec![] },
+        owns,
         themes,
         input_methods: vec!["pinyin".into(), "en".into()],
         free: vec![BackupRoom { volume: text(phone), free: 1 << 40, disk: 0 }],
@@ -135,6 +136,50 @@ fn killed_before_the_platforms_steps_a_restore_is_done_at_the_next_start_and_wri
         assert_eq!(finish(&door, pending, now).settings_json, EMPTY);
         assert!(door.undo_info().is_none() && !phone.join("host-data/pinyin/customphrase").exists());
     }
+}
+
+/// A backup HarmonyOS made with none of what it has pages for empties the phone's, 语音写法 too; undone, all are back.
+// @Uat("PR-147")
+#[test]
+fn what_this_platforms_backup_has_none_of_is_cleared_and_back_with_an_undo() {
+    let ohos = BackupPlatform::Ohos;
+    // the app gives what this turn does
+    let app = include_str!("../../../../harmony/entry/src/main/ets/common/Restores.ets");
+    let said = app.split("const OWNS: BackupKind[] = [").nth(1).unwrap().split(']').next().unwrap();
+    let said: Vec<_> = said.split(',').map(|k| k.trim().trim_start_matches("BackupKind.").to_owned()).collect();
+    let dir = tempfile::TempDir::new().unwrap();
+    let [bare, phone, zip] = ["bare", "phone", "bare.zip"].map(|n| dir.path().join(n));
+    assert_eq!(said, caps(ohos, &bare).owns.iter().map(|k| format!("{k:?}")).collect::<Vec<_>>());
+
+    let own = BackupOwn {
+        build: 1,
+        package: None,
+        created: 7,
+        settings_json: EMPTY.into(),
+        input_methods_json: IMS.into(),
+        favorites: vec![],
+        custom_themes: vec![],
+        android: vec![],
+    };
+    Door::new(roots(&bare), Some("a".into())).unwrap().export(caps(ohos, &bare), own, None, &text(&zip)).unwrap();
+    let door = Door::new(roots(&phone), Some("b".into())).unwrap();
+    let files = [("pinyin/customphrase", "mine,1=我的\n"), ("voice/writing.txt", "幽默=莫猴\n")];
+    let files = files.map(|(name, was)| (phone.join("host-data").join(name), was));
+    for (file, was) in &files {
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, was).unwrap();
+    }
+    let preview = door.inspect(&text(&zip), caps(ohos, &phone), "owner").unwrap();
+    let cleared: Vec<_> = preview.restore.iter().filter(|r| r.how == BackupHow::Clear).map(|r| r.kind).collect();
+    assert_eq!(cleared, caps(ohos, &phone).owns, "{preview:?}");
+    let before = BackupLocal { settings_json: EMPTY.into(), input_methods_json: IMS.into() };
+    door.prepare("owner", before.clone(), vec![]).unwrap();
+    let pending = door.commit("owner").unwrap();
+    let now = finish(&door, pending, before);
+    assert!(files.iter().all(|(file, _)| !file.exists()));
+    let pending = door.undo("undo", now.clone()).unwrap();
+    finish(&door, pending, now);
+    assert!(files.iter().all(|(file, was)| fs::read_to_string(file).unwrap() == *was));
 }
 
 #[test]
@@ -439,8 +484,7 @@ fn androids_commands_come_back_from_the_phones_that_do_not_do_them() {
         KeyCommand::ALL.iter().map(|c| c.0).filter(|c| !matches!(c, KeyCommand::Undo | KeyCommand::Redo)).collect();
     let everything: Vec<KeyCommand> = KeyCommand::ALL.iter().map(|c| c.0).collect();
     let all_buttons = buttons(&Button::ALL);
-    let spaces = ["Voice", "Enumerate", "ToggleActivate", "ShowPicker"];
-    let on_android = youmo_backup::Does { commands: &everything, buttons: &all_buttons, space: &spaces };
+    let on_android = youmo_backup::Does { commands: &everything, buttons: &all_buttons };
     let on_iphone = youmo_backup::Does {
         commands: &[
             KeyCommand::Copy,
@@ -452,17 +496,14 @@ fn androids_commands_come_back_from_the_phones_that_do_not_do_them() {
             KeyCommand::Panel,
         ],
         buttons: &here,
-        space: &[],
     };
-    let on_ohos = youmo_backup::Does { commands: &no_undo, buttons: &all_buttons, space: &spaces[..1] };
+    let on_ohos = youmo_backup::Does { commands: &no_undo, buttons: &all_buttons };
     for (to, does) in [(BackupPlatform::Ios, on_iphone), (BackupPlatform::Ohos, on_ohos)] {
         let dir = tempfile::TempDir::new().unwrap();
         let (there, undone) = handed(dir.path(), (BackupPlatform::Android, &android.to_string()), to, &does);
         let named: &[&str] = match to {
-            BackupPlatform::Ios => {
-                &["select_all", "undo", "redo", "select_to_end", "voice", "handwriting", "floating", "space:Enumerate"]
-            }
-            _ => &["undo", "redo", "space:Enumerate"],
+            BackupPlatform::Ios => &["select_all", "undo", "redo", "select_to_end", "voice", "handwriting", "floating"],
+            _ => &["undo", "redo"],
         };
         assert_eq!(undone.commands, named, "{to:?}");
         if to == BackupPlatform::Ohos {

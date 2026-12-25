@@ -1,6 +1,6 @@
 import {
-  ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
-  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, ENGLISH_SUGGEST, methodsOf, movedTo, movedUp, putBack, optionIn, removed, storedAs, STROKE_ORDER,
+  ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, correctionsSaid, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, ENGLISH_SUGGEST, methodsOf, movedTo, movedUp, putBack, optionIn, removed, storedAs, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -9,9 +9,9 @@ import { preferences } from '@kit.ArkData';
 import { NO_FILE } from '../main/ets/common/Files';
 import { FULL, NINE_KEYS, PINYIN_KEYBOARD } from '../main/ets/common/Layouts';
 import {
-  CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
-  clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
-  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
+  CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearNotes, clearRequest, clearsAll, clearStatus,
+  clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME, mailWaits,
+  NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, TextRead, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
@@ -19,6 +19,7 @@ import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
 import { WORD_OPS, WORDS, WORDS_ANSWERED, WORDS_ASKED } from '../main/ets/common/Words';
 import { EXPORT_ASKED } from '../main/ets/common/WordFiles';
+import { BACKUP_ASK, BackupAsk, BackupOp, DELETE, RESTORE, REVERT } from '../main/ets/common/KeptBackups';
 import { BAR_KEYS, KEYBOARDS_GEN, KEYBOARDS_SEEN } from '../main/ets/common/KeyboardPicks';
 
 function settingsOf(values: Map<string, preferences.ValueType>): Settings {
@@ -196,15 +197,23 @@ function unseen(): SeenFiles {
 export default function settingsTest() {
   describe('Settings', () => {
     it('the_bars_word_hint_and_habits_are_the_keyboards_picks_over_the_apps', 0, () => {
-      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING)]));
-      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true]]);
+      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING), SOUND, HAPTIC]));
+      const app = new Map<string, preferences.ValueType>([[USE_HABITS, true], [SOUND, DISABLED], [HAPTIC, ENABLED]]);
       const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false],
-        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [KEYBOARDS_SEEN, 0]]);
-      const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f, (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [SOUND, ENABLED], [HAPTIC, DISABLED], [KEYBOARDS_SEEN, 0]]);
+      const read = (): Settings => Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f,
+        (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
+      const s = read();
       expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
       expect(s.useHabits).assertFalse();
       expect(optionIn(s.options, CANDIDATE_READING)).assertEqual('Zhuyin');
       expect(s.readingLast).assertEqual('Pinyin');
+      expect(s.sound).assertEqual(ENABLED);
+      expect(s.haptic).assertEqual(DISABLED);
+      // the app's page wrote one of them since
+      app.set(KEYBOARDS_GEN, 1);
+      expect(read().sound).assertEqual(DISABLED);
+      expect(read().haptic).assertEqual(ENABLED);
     });
     it('the_column_menus_scroll_lists_is_the_keyboards_pick_while_it_stands', 0, () => {
       const app = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'app']]);
@@ -291,11 +300,15 @@ export default function settingsTest() {
     });
 
     it('通用输入 goes to the engine by the schema\'s keys, each default as docs/settings.md says', 0, () => {
-      const defaults = [PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
+      const defaults = [PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, LATIN_WORDS,
         CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, FUZZY_EVEN].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
       expect(defaults).assertEqual('Prediction=True SpacePicksPrediction=False Emoji=True Symbols=False BuiltInPhrases=True ModelLevel=Auto ' +
-        'CandidateReading=Off Fuzzy/NG_GN=True LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False ' +
+        'CandidateReading=Off Fuzzy/NG_GN=True Fuzzy/KEY_TWICE=False Fuzzy/KEY_MISSED=False Fuzzy/KEYS_SWAPPED=False LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False ' +
         'StrokeMode=Head ToneMode=PerChar AuxCode=Off AuxCodeMode=Head FuzzyEven=False');
+      expect(correctionsSaid([])).assertEqual('错拼和按偏的键');
+      expect(correctionsSaid([[KEYS_SWAPPED.key, 'True'], [KEY_TWICE.key, 'True']])).assertEqual('错拼和按偏的键，连按了两下的键，按反的键');
+      expect(correctionsSaid([[TYPOS.key, 'False'], [KEY_MISSED.key, 'True']])).assertEqual('漏按的键');
+      expect(correctionsSaid([[TYPOS.key, 'False']])).assertEqual('未开启');
       const set: Map<string, preferences.ValueType> = new Map([[storedAs(TYPOS), 'False'], [storedAs(MODEL_LEVEL), 'Low'],
         [storedAs(STROKE_SINGLES), '0'], [storedAs(PREDICTION), 'True'], [FUZZY, '["L_N"]'], [storedAs(AUX_CODE), 'Ziranma'], [storedAs(TONE_MODE), 'Any'],
         [storedAs(AUX_MODE), 'Tail'], [storedAs(FUZZY_EVEN), 'True']]);
@@ -449,6 +462,32 @@ export default function settingsTest() {
       expect(s.fuzzy.join(',')).assertEqual('L_N');
       expect(clearToDo(s)).assertEqual('');
       expect(clearStatus(app.read(), true).startsWith('已清空')).assertTrue();
+    });
+
+    // the words' may be 2 MB: SettingsStore.of gives every page's store the same texts
+    it('a_page_opened_after_another_reads_no_text_again', 0, () => {
+      const disk = new Disk();
+      const side = new Process(disk);
+      const texts = new Map<string, TextRead>();
+      const page = (): SettingsStore => new SettingsStore(side, Writer.APP, side, unseen(), false, texts);
+      page().put(PHRASES, 'dz,1=北京');
+      side.flush();
+      page().read();
+      const before = side.reads;
+      expect(page().read().phrases).assertEqual('dz,1=北京');
+      expect(side.reads).assertEqual(before);
+      page().put(PHRASES, 'dz,1=上海');
+      expect(page().read().phrases).assertEqual('dz,1=上海');
+      expect(new SettingsStore(side, Writer.APP, side, unseen()).read().phrases).assertEqual('dz,1=上海');
+      expect(side.reads).assertEqual(before + 1);
+      // gone meanwhile: said so on a page newly opened, not read as it was
+      page().put(PHRASES, 'dz,1=南京');
+      side.flush();
+      const shown = page();
+      expect(shown.read().phrasesOk).assertTrue();
+      disk.folder.delete('host/pinyin/customphrase');
+      expect(page().read().phrasesOk).assertFalse();
+      expect(shown.read().phrases).assertEqual('dz,1=南京');
     });
 
     it('a_file_that_does_not_read_is_told_from_an_empty_one', 0, () => {
@@ -951,6 +990,45 @@ export default function settingsTest() {
       }
     });
 
+    // @Uat("WD-25")
+    it('a_clear_drops_the_restores_and_reverts_not_done_yet_and_says_so', 0, () => {
+      const s = new Settings();
+      s.appOk = s.imeOk = true;
+      s.wordsGen = 7;
+      const done: BackupOp = { id: 3, op: RESTORE, name: 'a' };
+      const ops: BackupOp[] = [done, { id: 4, op: DELETE, name: 'b' }, { id: 5, op: RESTORE, name: 'c' }, { id: 6, op: REVERT, name: '' }];
+      const ask: BackupAsk = { asked: 6, ops: ops };
+      s.backupAsk = JSON.stringify(ask);
+      s.backupAnswer = '{"asked":3,"done":3,"results":{"3":"restored:0"}}';
+      for (const all of [true, false]) {
+        expect(clearNotes(s, all).join()).assertEqual('学习备份里点的恢复或退回还没做，清空后不再做。');
+        const kept = clearAsk(s, all, 7, 0.5, false, false).find((w: [string, preferences.ValueType]) => w[0] === BACKUP_ASK);
+        expect(kept?.[1] as string).assertEqual(JSON.stringify({ asked: 6, ops: ops.slice(0, 2) } as BackupAsk));
+      }
+      s.backupAsk = JSON.stringify({ asked: 6, ops: ops.slice(0, 2) } as BackupAsk);
+      expect(clearNotes(s, true).length).assertEqual(0);
+      expect(clearAsk(s, true, 7, 0.5, false, false).some((w: [string, preferences.ValueType]) => w[0] === BACKUP_ASK)).assertFalse();
+    });
+
+    // a backup made then would be without it, and a revert would take back what a restore brought
+    // @Uat("PR-145")
+    it('a_restore_or_a_revert_not_done_yet_is_waited_for', 0, () => {
+      const waits = (ops: BackupOp[], answer: string = ''): boolean => {
+        const s = new Settings();
+        s.backupAsk = JSON.stringify({ asked: 9, ops: ops } as BackupAsk);
+        s.backupAnswer = answer;
+        return mailWaits(s);
+      };
+      expect(waits([])).assertFalse();
+      expect(waits([{ id: 9, op: RESTORE, name: 'a' }])).assertTrue();
+      expect(waits([{ id: 9, op: REVERT, name: '' }])).assertTrue();
+      expect(waits([{ id: 9, op: DELETE, name: 'a' }])).assertFalse();
+      expect(waits([{ id: 9, op: REVERT, name: '' }], '{"done":9}')).assertFalse();
+      const s = new Settings();
+      s.clearAsked = '5';
+      expect(mailWaits(s)).assertTrue();
+    });
+
     it('a_clear_lands_in_one_change_with_the_export_it_gives_up_and_the_queue_it_drops_or_not_at_all', 0, async () => {
       const disk = new Disk();
       const appSide = new Process(disk);
@@ -1106,11 +1184,13 @@ export default function settingsTest() {
 
     it('voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own', 0, () => {
       const s = settingsOf(new Map());
-      expect(s.holdTalks && s.voicePause && !s.voiceUnitSymbols).assertTrue();
+      expect(s.spaceHold === 'Voice' && s.langKey && s.voicePause && !s.voiceUnitSymbols).assertTrue();
       expect(s.voiceEndMark).assertEqual('Auto');
       const set = settingsOf(new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, 'Enumerate'], [VOICE_PAUSE, false],
         [VOICE_END_MARK, 'Drop'], [VOICE_UNIT_SYMBOLS, true]]));
-      expect(set.holdTalks || set.voicePause).assertFalse();
+      expect(set.spaceHold).assertEqual('Enumerate');
+      expect(set.voicePause).assertFalse();
+      expect(settingsOf(new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, 'Later']])).spaceHold).assertEqual('Voice');
       expect(set.voiceEndMark).assertEqual('Drop');
       expect(set.voiceUnitSymbols).assertTrue();
       expect(settingsOf(new Map<string, preferences.ValueType>([[VOICE_END_MARK, 'Later']])).voiceEndMark).assertEqual('Auto');

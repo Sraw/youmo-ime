@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.STROKE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.guide.GuideFeature.EVERYONE
 import org.fcitx.fcitx5.android.guide.GuideFeature.PINYIN_CHAIZI
 import org.fcitx.fcitx5.android.guide.GuideFeature.PINYIN_CHAIZI_KEYS
@@ -37,7 +38,7 @@ class GuideFeatureTest {
             layouts = custom?.let { mapOf(ImKeyboards.slot(im) to it.id) }.orEmpty(),
             customs = custom?.let { mapOf(it.id to it) }.orEmpty(),
         )
-        return availableTo(im, chosen, scheme)
+        return availableTo(im, chosen, scheme, RustImKeyboards)
     }
 
     @Test
@@ -113,12 +114,12 @@ class GuideFeatureTest {
     @Test
     fun oneInputMethodInUseThatHasItIsEnough() {
         val wubiOnly = Uses(listOf(WUBI, ENGLISH))
-        assertTrue(EVERYONE.availableTo(wubiOnly))
-        assertTrue(EVERYONE.availableTo(Uses(emptyList())))
-        assertFalse(SHUANGPIN_CHAIZI.availableTo(wubiOnly))
-        assertTrue(SHUANGPIN_CHAIZI.availableTo(Uses(listOf(WUBI, SHUANGPIN))))
-        assertTrue(SHUANGPIN_CHAIZI.availableTo(Uses(listOf(SHUANGPIN), scheme = ShuangpinScheme.LUAN17)))
-        assertFalse(PINYIN_CHAIZI.availableTo(Uses(listOf(PINYIN, CANGJIE), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS))))
-        assertTrue(PINYIN_CHAIZI_KEYS.availableTo(Uses(listOf(PINYIN, CANGJIE), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS))))
+        assertTrue(EVERYONE.availableTo(wubiOnly, RustImKeyboards))
+        assertTrue(EVERYONE.availableTo(Uses(emptyList()), RustImKeyboards))
+        assertFalse(SHUANGPIN_CHAIZI.availableTo(wubiOnly, RustImKeyboards))
+        assertTrue(SHUANGPIN_CHAIZI.availableTo(Uses(listOf(WUBI, SHUANGPIN)), RustImKeyboards))
+        assertTrue(SHUANGPIN_CHAIZI.availableTo(Uses(listOf(SHUANGPIN), scheme = ShuangpinScheme.LUAN17), RustImKeyboards))
+        assertFalse(PINYIN_CHAIZI.availableTo(Uses(listOf(PINYIN, CANGJIE), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)), RustImKeyboards))
+        assertTrue(PINYIN_CHAIZI_KEYS.availableTo(Uses(listOf(PINYIN, CANGJIE), ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS)), RustImKeyboards))
     }
 }

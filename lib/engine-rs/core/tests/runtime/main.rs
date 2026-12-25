@@ -49,6 +49,7 @@ mod rare;
 mod readings;
 mod shared;
 mod shuangpin;
+mod stroke_words;
 mod strokes;
 mod tables;
 mod typing;

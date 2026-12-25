@@ -280,6 +280,11 @@ impl SwipePage {
         })
     }
 
+    /// The scroll lists as `stored` now, before one is edited over them: a keyboard may have moved an item meanwhile.
+    pub fn take_scroll(&mut self, stored: &str) {
+        self.now.scroll = stored.into();
+    }
+
     /// A scroll list's editor, opened on `scroll_list_store::editing(&self.scroll_lists().get(id))` with
     /// `scroll_list_store::MAX_ITEMS`: its OK, no undo step. False where the list is a later version's or the editor
     /// is empty (OK is not offered then).

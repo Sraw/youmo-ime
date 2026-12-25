@@ -93,7 +93,7 @@ impl Shared {
             }
         }
         Shared {
-            coded: CodedWords::new(table, texts.iter().map(Vec::as_slice)),
+            coded: CodedWords::new(table, |put| texts.iter().for_each(|t| put(t))),
             mine: shared.iter().filter_map(|t| strip(t, b'*')).collect(),
             blocked: Rc::new(RefCell::new(shared.iter().filter_map(|t| strip(t, b'!')).collect())),
             merged: coded_merged,

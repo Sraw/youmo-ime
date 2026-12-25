@@ -9,19 +9,18 @@ import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed,
 import { BaseShelf } from '../common/BaseShelf';
 import { saveCopy } from '../common/Files';
 import { OpenedFiles } from '../common/OpenedFiles';
+import { kindOf } from '../common/OpenedKind';
 import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
   exportToDo, IMPORT_ASKED, ImportAsk, importAskedToo, importConfirm, importFile, importResult, importsAsked, importStatus, importToDo, LET_GO, MAKE, nextId,
   listDescribed, PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
-import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
+import { AnswerWatch, ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
 import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// how often what the keyboard wrote is read while it is waited for
-const WAITING_MS = 1000;
 
 @Entry
 @ComponentV2
@@ -32,7 +31,8 @@ struct WordFilesPage {
   @Local reading: boolean = false;
   @Local field: string = '';
   private readonly read: ListsRead = new ListsRead();
-  private timer: number = -1;
+  private readonly watch: AnswerWatch = new AnswerWatch(
+    () => this.waiting() || this.s.wordsAsked !== this.s.wordsAnswered, () => this.reread());
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.context(), Writer.APP);
@@ -50,20 +50,15 @@ struct WordFilesPage {
   onPageShow(): void {
     this.reread();
     this.sweep();
-    // the keyboard opened on this page's field answers while the page stays shown
-    this.timer = setInterval(() => {
-      if (this.waiting() || this.s.wordsAsked !== this.s.wordsAnswered) {
-        this.reread();
-      }
-    }, WAITING_MS);
+    this.watch.shown();
   }
 
   onPageHide(): void {
-    clearInterval(this.timer);
+    this.watch.hidden();
   }
 
   aboutToDisappear(): void {
-    clearInterval(this.timer);
+    this.watch.hidden();
   }
 
   private waiting(): boolean {
@@ -186,7 +181,7 @@ struct WordFilesPage {
         fileIo.closeSync(file);
       }
       if (found.outcome === 'refused') {
-        await this.ask('导入错误', refusedSaid(found), '确定');
+        await this.ask('导入错误', refusedSaid(found, kindOf(uris[0]) === 'backup'), '确定');
         return;
       }
       const backup = found.outcome === 'backup';
@@ -202,7 +197,7 @@ struct WordFilesPage {
         if (into !== 1) {
           return;
         }
-      } else if (!await this.ask(backup ? '从备份恢复' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
+      } else if (!await this.ask(backup ? '恢复学到的词' : '并入用户词库', importConfirm(found, this.s), backup ? '确定' : '导入词库')) {
         return;
       }
       const ask: ImportAsk = { id: id, name: name, words: backup ? -1 : found.words };

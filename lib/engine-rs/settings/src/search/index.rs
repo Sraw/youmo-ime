@@ -337,7 +337,6 @@ mod tests {
             ],
         ),
         ("ohos", "kept by the keyboard itself as it is used", &["handwriting_open"]),
-        ("ohos", "its row is 怎么开始说话", &["space_long_press_behavior"]),
         ("ohos", "chosen on the page 主题 itself", &["light_mode_theme", "dark_mode_theme"]),
     ];
 
@@ -349,10 +348,14 @@ mod tests {
     // a setting added is to be found: a title in rows.rs and a place in pages.rs, or why it has none
     #[test]
     fn every_setting_a_platform_has_is_found_there() {
+        let corrections = ["Fuzzy/NG_GN", "Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"];
         for p in PLATFORMS {
             let entries = entries(p, &now(Language::Chinese));
             let found = |key: &str| {
-                let (row, choice) = (format!("pref:{key}"), key.replacen('/', "=", 1));
+                // 纠错's row keeps its switches beside 模糊音's pairs
+                let under =
+                    if corrections.contains(&key) { key.replacen("Fuzzy", "Corrections", 1) } else { key.into() };
+                let (row, choice) = (format!("pref:{key}"), under.replacen('/', "=", 1));
                 entries.iter().any(|e| {
                     let id = e.id.split('@').next().unwrap();
                     id == row || (id == format!("value:{choice}"))
@@ -525,7 +528,7 @@ mod tests {
     #[test]
     fn other_names_lead_somewhere() {
         // Android's own, of rows neither platform has
-        let androids = ["kw_app_language", "kw_version_intros", "kw_old_space_long_press", "kw_old_voice_ask"];
+        let androids = ["kw_app_language", "kw_version_intros", "kw_old_voice_ask"];
         let ids: HashSet<String> = PLATFORMS
             .iter()
             .flat_map(|p| entries(p, &now(Language::Chinese)))

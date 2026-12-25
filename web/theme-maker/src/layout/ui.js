@@ -27,7 +27,7 @@
   let measurer = null; // {key: its fonts, m}
   let opened = null; // a .theme opened: {name, theme, images, fonts}, its bitmaps and font faces let go when another is
   const themes = new Map(); // a built-in theme read, by id
-  const store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
+  let store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
 
   const OLD_GROUPS = (keys) => (keys ? '；' + keys + ' 个分组键显示的字改成了大写字母（旧版页面写的 {group:…} 超过两个字母，App 读不了）' : '');
 
@@ -247,8 +247,8 @@
 
   // the field a problem's attribute is on, by the name the form gives it
   const KEY_FIELD = {
-    width: '宽度', rows: '跨几行', label: '显示的字', icon: '图标', a11y: '读屏念什么', kind: '种类', letters: '分组字母', lean: 'lean', send: '点按的参数', 'long-press': '长按的参数',
-    'swipe-up': '上滑的参数', 'swipe-down': '下滑的参数', 'double-tap': '双击的参数', popup: '长按列表', list: '滑动列类别', direction: '滑动方向', show: '显示几项',
+    width: '宽度', rows: '跨几行', label: '显示的字', icon: '图标', a11y: '读屏念什么', kind: '种类', letters: '分组字母', lean: 'lean', send: '点按的参数',
+    list: '滑动列类别', direction: '滑动方向', show: '显示几项',
   };
   const ROW_FIELD = { height: '行高', indent: '缩进' };
   const BOARD_FIELD = { id: 'id', name: '名字', family: 'family', 'based-on': '从哪块键盘改来', columns: '列数', 'on-split': '分体方式' };
@@ -299,7 +299,7 @@
       paintShown();
       return field('key', p.add === 'letters' ? '字母' : /digits/.test(p.add) ? '字符键打出的文字' : '加功能键');
     }
-    if (p.at && LE.cellAt(parsed(), p.at) && (KEY_FIELD[p.attr] || (!p.attr && ['unnamed', 'held', 'held-popups', 'command', 'gap-look', 'commit-long'].includes(p.key)))) {
+    if (p.at && LE.cellAt(parsed(), p.at) && (KEY_FIELD[p.attr] || (!p.attr && ['unnamed', 'command', 'gap-look', 'commit-long'].includes(p.key)))) {
       selectCell(p.at);
       if (p.attr) field('key', KEY_FIELD[p.attr]);
       else $('preview').focus();
@@ -883,7 +883,6 @@
 
   const KINDS = [['', '默认'], ['letter', '字母键'], ['function', '功能键'], ['space', '空格'], ['enter', '回车']];
   const LABELS = [['none', '不显示字'], ['text', '文字'], ['case', '随 Shift 大小写'], ['punct', '按标点转换'], ['other', '绑定（照写）']];
-  const POPUP_FROM = { preset: '原来那块键盘上同 id 的键', nine: '九键的数字（from="nine"）', group: '键上的分组字母（from="group"）', none: '没有：长按不弹（from="none"）' };
 
   function keyTab(p) {
     const out = [];
@@ -956,9 +955,9 @@
       button('上一行', () => go(LE.step(xmlNow(), at, 0, -1))),
       button('下一行', () => go(LE.step(xmlNow(), at, 0, 1))),
       c.name !== 'slot' && button('复制', () => {
-        const own = !!c.a.shortcut && !LE.sharedName(c.a, FORMAT.prefixes);
+        const own = !!c.a.shortcut && !LE.appNamed(c.a, FORMAT.prefixes);
         go(LE.duplicate(xmlNow(), at, source));
-        toast('复制了一个，在右边' + (c.name === 'key' && !own && /\//.test(c.a.shortcut || '') ? '。它的长按、上下滑不跟原来那个键，要用就自己填' : ''));
+        toast('复制了一个，在右边' + (c.name === 'key' && !own && /\//.test(c.a.shortcut || '') ? '。它的长按、上下滑在 App 里另设' : ''));
         fitAfter(at.row);
       }),
       button('删除', () => edit(LE.remove(xmlNow(), at), null)));
@@ -972,14 +971,14 @@
     const widths = line('宽度', field(a.width === 'fill' ? '' : a.width, (v) => set1({ width: v.trim() }), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: units || '默认', disabled: fill, 'aria-label': '宽度' }),
       h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => (e.target.checked ? set1({ width: 'fill' }) : edit(LE.unfill(xmlNow(), at, drawnUnits(at)))) }), '占满'), slider);
     const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (keyName(c) || '')), moves, widths];
-    const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: 4, step: 1, placeholder: '1', 'aria-label': '跨几行' }));
+    const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: Math.max(1, p.rows.length - at.row), step: 1, placeholder: '1', 'aria-label': '跨几行' }));
     if (a.when) {
       out.push(h('p', { className: 'when' }, '这个' + (c.name === 'key' ? '键' : c.name === 'gap' ? '空位' : '位置') + '只在这时出现：' + LM.whenWords(a.when, (LM.info(xml) || {}).family) + '。' + (isShown(c) ? '' : '按现在的预览选项它不出现。')));
     }
     if (c.name === 'slot') out.push(span);
     if (c.name === 'slot' && a.kind === 'scroll') out.push(...scrollOptions(at, a));
     if (c.name !== 'key') return out;
-    const shared = LE.sharedName(a, FORMAT.prefixes);
+    const shared = LE.appNamed(a, FORMAT.prefixes);
     const label = LE.labelParts(a.label);
     const writeLabel = (type, arg) => {
       const why = LE.labelProblem(type, arg);
@@ -1043,45 +1042,26 @@
         mark.how === 'follows' ? null : button('跟着中英文变', () => set1(LE.FOLLOWS(mark.mark)))));
     }
     out.push(h('h3', {}, '动作'));
-    if (!shared) out.push(h('p', { className: 'muted' }, '这里写的是默认值：用户在 App 里改过的以用户的为准。'));
-    // the app's to say for a key of the app's name: one sentence, not rows that cannot be changed
-    for (const [name, what] of shared ? LE.ACTIONS.slice(0, 1) : LE.ACTIONS) {
-      const ap = LE.actionParts(a[name]);
-      // chosen by name where the app has a list, typed in else
-      const argOf = (type, value) => {
-        const write = (v) => { if (v) set1({ [name]: LE.actionText(kind.value, v) }); };
-        const names = LE.ACTION_ARGS[type];
-        if (!names) return field(value, (v) => set1({ [name]: LE.actionText(kind.value, v) }), { disabled: !type, 'aria-label': what + '的参数' });
-        const known = !value || names.some(([v]) => v === value);
-        return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { 'aria-label': what + '的参数' });
-      };
-      let arg = argOf(ap.type, ap.arg);
-      const kind = choice(LE.ACTION_TYPES, ap.type, (v) => {
-        const typed = arg.tagName === 'INPUT' && !LE.ACTION_ARGS[v] ? arg.value : '';
-        if (!v || typed) return set1({ [name]: v ? LE.actionText(v, typed) : null });
-        const next = argOf(v, '');
-        arg.replaceWith(next);
-        arg = next;
-        arg.focus();
-      }, { 'aria-label': what });
-      out.push(line(what, kind, arg));
-    }
-    if (shared) {
-      out.push(h('p', { className: 'muted' }, shared));
-      const also = [...LE.ACTIONS.slice(1), ['alt', '角标'], ['repeat', '按住连发']].filter(([n]) => a[n]).map(([n, what]) => what + '（' + n + '）');
-      if (LE.popupOf(xml, at)) also.push('长按列表（popup）');
-      if (also.length) out.push(h('p', { className: 'muted' }, '源码里给它另写了：' + also.join('、') + '。要改就到「源码」里改。'));
-      return out;
-    }
-    out.push(line('角标', field(a.alt, (v) => set1({ alt: v.trim() || null }), { 'aria-label': '角标', maxlength: 16, placeholder: '键角上的小字' })),
-      line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
-    const pop = LE.popupOf(xml, at);
-    const list = pop && pop.from === 'list';
-    if (pop && !list) {
-      out.push(h('p', { className: 'muted' }, '这个键的长按来自' + (pop.from === 'preset' && pop.preset ? '键 ' + pop.preset : POPUP_FROM[pop.from] || pop.from) + '；在下面写列表会换成自己的。'));
-    }
-    out.push(line('长按列表', field(list ? LE.listText(pop.items.map((x) => x.text)) : '', (v) => edit(LE.setPopup(xmlNow(), at, LE.listItems(v))),
-      { placeholder: list || !pop ? '空格分开；自己带空格的加引号，如 ， 。 "Hi there"' : '写了就换掉上面说的', 'aria-label': '长按列表' })));
+    const ap = LE.actionParts(a.send);
+    // chosen by name where the app has a list, typed in else
+    const argOf = (type, value) => {
+      const write = (v) => { if (v) set1({ send: LE.actionText(kind.value, v) }); };
+      const names = LE.ACTION_ARGS[type];
+      if (!names) return field(value, (v) => set1({ send: LE.actionText(kind.value, v) }), { disabled: !type, 'aria-label': '点按的参数' });
+      const known = !value || names.some(([v]) => v === value);
+      return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { 'aria-label': '点按的参数' });
+    };
+    let arg = argOf(ap.type, ap.arg);
+    const kind = choice(LE.ACTION_TYPES, ap.type, (v) => {
+      const typed = arg.tagName === 'INPUT' && !LE.ACTION_ARGS[v] ? arg.value : '';
+      if (!v || typed) return set1({ send: v ? LE.actionText(v, typed) : null });
+      const next = argOf(v, '');
+      arg.replaceWith(next);
+      arg = next;
+      arg.focus();
+    }, { 'aria-label': '点按' });
+    out.push(line('点按', kind, arg));
+    if (!shared) out.push(line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
     return out;
   }
 
@@ -1255,7 +1235,8 @@
       // a file far past the limit is not read whole to be refused
       const bytes = new Uint8Array(await f.slice(0, FORMAT.limits.bytes + 1).arrayBuffer());
       const read = M.oldGroupFaces(LM.openText(bytes, FORMAT.limits.bytes, f.size));
-      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + begin(read.xml));
+      const clean = LM.withoutGestures(read.xml);
+      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + (clean === read.xml ? '' : '。长按和滑动请在 App 里设，文件里写的去掉了') + begin(clean));
       return true;
     } catch (e) {
       toast('打不开 ' + f.name + '：' + (e.message || e));
@@ -1295,7 +1276,7 @@
         const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: '从「' + b.name + '」开始' });
         btn.addEventListener('click', () => {
           $('theme-panel').close();
-          toast('已打开「' + theme.name + '」带的 ' + (LM.BASE_LABEL[b.board] || b.board) + '（id ' + b.id + '）' + begin(b.text));
+          toast('已打开「' + theme.name + '」带的 ' + (LM.BASE_LABEL[b.board] || b.board) + '（id ' + b.id + '）' + begin(LM.withoutGestures(b.text)));
         });
         li.append(btn);
       } else li.textContent = (LM.BASE_LABEL[b.board] || b.board) + '：转不出来（' + b.why + '）';
@@ -1622,7 +1603,14 @@
       await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
     } catch (e) {
     }
-    let kept = store ? await M.draft(store) : null;
+    let kept = null;
+    let unread = false;
+    try {
+      kept = store && await M.firstDraft(store);
+    } catch (e) {
+      store = null; // one may be there: nothing written over it until the page is loaded again
+      unread = true;
+    }
     const restore = (from) => {
       env = LM.restoreEnv(from, [...E.themes()]);
       fillEnv();
@@ -1701,6 +1689,7 @@
     }
     fillEnv();
     showNew();
+    if (unread) toast(M.UNREAD_DRAFT, 10000);
   }
 
   start();

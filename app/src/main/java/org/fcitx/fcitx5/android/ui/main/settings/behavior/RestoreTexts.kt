@@ -62,6 +62,10 @@ internal object RestoreTexts {
         if (skip.examples.isEmpty()) line else "$line (${skip.examples.joinToString(", ")}${if (skip.count > skip.examples.size) "…" else ""})"
     }
 
+    /** Before the rest: a toast shows two lines. */
+    fun layoutsLeft(ctx: Context, names: List<String>): String =
+        if (names.isEmpty()) "" else ctx.getString(R.string.restore_layouts_left, names.joinToString(ctx.getString(R.string.portable_item_separator))) + "\n"
+
     /** What a restore of the backup just made will lack, a line each; a setting only on another platform: Android has its file whole. */
     fun lacks(ctx: Context, lacks: List<BackupLacks>): String = lacks.filter { it.kind != BackupKind.SETTINGS || it.why == BackupWhy.BAD_VALUE }.joinToString("\n") {
         val what = "${ctx.getString(name(it.kind))} (${it.what.trimEnd('/').substringAfterLast('/')})"

@@ -352,6 +352,7 @@
     <string name="skip_newer">%1$s：要更新的版本才能恢复</string>
     <string name="skip_bad_item">%1$s：读不出来或不完整，没有恢复</string>
     <string name="skip_too_many">%1$s：手机上已有 100 个，没有恢复</string>
+    <string name="restore_layouts_left">没有恢复的布局：%1$s</string>
     <string name="skip_theme_missing">%1$d 项主题设置：那个主题没恢复成，留手机上的</string>
     <string name="exception_portable_newer">这个备份来自更新的版本，请先升级应用</string>
     <string name="exception_portable_corrupt">备份不完整：什么都没有恢复</string>
@@ -437,7 +438,7 @@
     <string name="expand_candidates_list">展开候选词列表</string>
     <string name="hide_candidates_list">隐藏候选词列表</string>
     <string name="drop_predictions">收起联想</string>
-    <string name="hide_keyboard">隐藏键盘</string>
+    <string name="hide_keyboard">收起键盘</string>
     <string name="hide_toolbar">隐藏工具栏</string>
     <string name="expand_toolbar">展开工具栏</string>
     <string name="back_to_keyboard">返回键盘</string>
@@ -529,6 +530,8 @@
     <string name="a11y_filter_clear">清空声调和笔画</string>
     <string name="expanded_nothing_left">没有符合的候选</string>
     <string name="a11y_add_item">添加</string>
+    <string name="a11y_edit_x">编辑 %1$s</string>
+    <string name="a11y_settings_of_x">%1$s 的设置</string>
     <string name="a11y_copy">复制</string>
     <string name="long_press_characters">按键字符和快捷键</string>
     <string name="section_sound_and_vibration">声音与振动</string>
@@ -682,6 +685,7 @@
     <string name="learning_clear_recent_message">这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。这段时间里存的自动备份一并作废，马上重存一份；清掉以后不能再「退回恢复前」。</string>
     <string name="learning_clear">清掉</string>
     <string name="learning_cleared">已清掉</string>
+    <string name="learning_cleared_from">已清掉 %1$s 以后学到的，再早的清不掉</string>
     <string name="learning_not_done">候选已经变了，没做</string>
     <string name="learning_clear_failed">没清掉，再试一次</string>
     <string name="learning_clear_failed_not_saving">没清掉：学习记录现在改不了，重启键盘后再清</string>
@@ -1096,14 +1100,21 @@
     <string name="device_reason_unread">读不到处理器信息</string>
     <string name="device_dotprod">有 dotprod</string>
     <string name="device_no_dotprod">无 dotprod</string>
-    <string name="im_typos">纠正错拼和按偏的键</string>
-    <string name="im_typos_summary">按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键</string>
+    <string name="im_corrections">纠错</string>
+    <string name="im_typos">错拼和按偏的键</string>
+    <string name="im_typos_summary">按在键的边上、靠着旁边哪个键，也按那个键读；全拼还认 gn 当成 ng 这类错拼</string>
+    <string name="im_key_twice">连按了两下的键</string>
+    <string name="im_key_twice_summary">多出来的一下当没按：nnihao → 你好</string>
+    <string name="im_key_missed">漏按的键</string>
+    <string name="im_key_missed_summary">少按了一个键也猜得出：zhogguo → 中国</string>
+    <string name="im_keys_swapped">按反的键</string>
+    <string name="im_keys_swapped_summary">挨着的两个键按反了也读得出：zhidoa → 知道</string>
     <string name="im_latin_words">中英混输</string>
     <string name="im_latin_words_summary">全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打</string>
     <string name="im_shuangpin_keys_shown">编码行显示双拼按键</string>
     <string name="im_shuangpin_keys_shown_summary">编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母</string>
     <string name="im_shuangpin_unpaired_slips">按偏到键中间也纠</string>
-    <string name="im_shuangpin_unpaired_slips_summary">两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用</string>
+    <string name="im_shuangpin_unpaired_slips_summary">两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用</string>
     <string name="im_shuangpin_unpaired_slips_off">先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读</string>
     <string name="engine_data_libime">拼音词典和语言模型：libime</string>
     <string name="engine_data_fineweb">语言模型、英文词表、手写的字频统计和语音整理的合成口语用的网页文本：FineWeb-2</string>
@@ -1367,7 +1378,7 @@
         <item quantity="other">%1$d 个词没有拼音（只能并入用户词库）</item>
     </plurals>
     <string name="import_into_title">并入哪个词库？</string>
-    <string name="import_into_base">适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。</string>
+    <string name="import_into_base">适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。</string>
     <string name="import_into_user">别的输入法的词表作为导入的词：排在你的词后面、词库自带的同音词前面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。</string>
     <string name="words_page_hint">不想看到某个词，可以在「用户词库」里屏蔽，或在键盘上长按它</string>
     <string name="dict_change_failed">修改失败</string>
@@ -1939,7 +1950,7 @@
     <string name="voice_hold_cancel">松开手指，取消输入</string>
     <string name="voice_hold_hint">松开 上屏 · 上滑 取消</string>
     <string name="voice_hold_nothing">没有听清</string>
-    <string name="voice_tap_hint">点这里或麦克风 结束</string>
+    <string name="voice_tap_hint">等字出齐，再点这里或麦克风结束</string>
     <string name="voice_tap_cut_short">最后几个字可能没识别完</string>
     <string name="voice_field_left">离开了输入框，上次说的没有上屏</string>
     <string name="voice_not_typed">上次说的没有上屏</string>
@@ -2001,6 +2012,7 @@
     <string name="pack_import_summary">选 .youmopack 文件，可以一次选多个</string>
     <string name="pack_importing">正在导入 %1$s… %2$d%%</string>
     <string name="pack_import_busy">正在导入，请稍候</string>
+    <string name="pack_import_asking">「资源包」页在问要不要替换，请先去那里选</string>
     <string name="backup_restoring">正在恢复备份，请稍候</string>
     <string name="pack_import_results">导入</string>
     <string name="pack_imported">%1$s：已导入 v%2$d</string>
@@ -2097,7 +2109,7 @@
     <string name="settings_card_collapsed">已收起</string>
     <string name="settings_card_info">说明</string>
     <string name="slot_card_off">%1$s（已关闭）</string>
-    <string name="slot_card_off_note">这个方向现在关着，在键盘设置里打开。</string>
+    <string name="slot_card_off_note">这个方向现在关着，先到 按键 → 滑动方向 里打开。</string>
     <string name="swipe_changed">已修改</string>
     <string name="swipes_too_long">所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。</string>
     <string name="swipe_preset_confirm">所有键盘的所有键都回到这个预设。之后可以撤销。</string>
@@ -2177,7 +2189,7 @@
     <string name="layout_import_refused">这个布局导入不了</string>
     <string name="layout_import_more">……还有 %1$d 条</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
-    <string name="layout_import_too_big">文件超过 64 KB，布局不会这么大</string>
+    <string name="layout_import_too_big">文件超过 128 KB，布局不会这么大</string>
     <string name="layout_import_not_text">这个文件不是布局（不是 UTF-8 文本）</string>
     <string name="layout_import_too_many">已经有 %1$d 个自己的布局，先删掉一个再导入</string>
     <string name="layout_import_commits">这个布局里有 %1$d 个键会直接打出写好的文字：%2$s</string>
@@ -2198,6 +2210,7 @@
     <string name="layout_quoted">「%1$s」</string>
     <string name="layout_not_deleted">%1$s 没有删掉</string>
     <string name="layout_info_unreadable">这个布局的文件读不出，只能删除。</string>
+    <string name="layout_info_unreadable_holds">这个布局的文件读不出，只能删除。它在的时候，别的布局里写的长按和滑动存不进 App 的设置；删掉它就能存。</string>
     <string name="delete_layout">删除布局</string>
     <string name="delete_layout_msg">删除「%1$s」吗？给它的键设的长按、上下滑留着，再导入同一个布局就回来。</string>
     <string name="layout_use">用在…</string>
@@ -2272,7 +2285,7 @@
     <string name="layout_finding_commits">%1$s 个键点按打出写死的文字</string>
     <string name="layout_finding_theme_blank">当前主题下这个键什么都不显示：%1$s</string>
     <string name="layout_finding_unnamed">键「%1$s」没有按键名（shortcut=）：在 App 里改不了它的长按、上下滑</string>
-    <string name="layout_finding_held">%1$s 是%2$s的键，这里写的长按、角标、滑动不起作用</string>
+    <string name="layout_finding_gestures">长按和滑动请在 App 里设：%1$s 个键上写的不起作用</string>
     <string name="layout_finding_held_letters">%1$s 是%2$s的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名</string>
     <string name="layout_finding_held_popups">这里写的 popups= 不起作用，跟%1$s一样</string>
     <string name="layout_board_emoji">表情</string>
@@ -2284,7 +2297,11 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用</string>
-    <string name="layout_finding_table_extras">缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用</string>
+    <string name="layout_finding_table_none">缺 %1$s 键，码表不能用；拼音、双拼、英文能用</string>
+    <string name="layout_finding_table_some">缺 %2$s 键，%1$s不能用，还用全键盘</string>
+    <string name="layout_use_tables_part">%1$s（%2$s，还用全键盘）</string>
+    <string name="layout_use_table_lacks">%1$s缺 %2$s</string>
+    <string name="layout_finding_row_wide">这一行的键加起来比整行宽，按比例压窄到放得下</string>
     <string name="layout_finding_full_lacks">数字键盘缺 %1$s：数字框里打不出来（比如金额的负号、小数点）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>

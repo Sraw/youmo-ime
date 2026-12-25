@@ -2,6 +2,8 @@ import Foundation
 
 /// A failure of the app's own, beside the backup crate's: thrown, nothing was changed.
 enum RestoreFailure: Error {
+    /// picked was a backup of the learned words alone
+    case learningBackup
     /// the keyboard, or a word page, did not let go of the learning
     case keyboardBusy
     /// the learning is there and does not read: a backup without it would pass for a whole one
@@ -53,6 +55,8 @@ final class Restores {
         .shuangpin,
         .quickPhrase, .quickPhraseState, .dictionary, .fcitxConfig, .theme, .layout, .favorites,
     ]
+    /// What there is a page or a button for here: a restore of a backup without one empties it. Not 语音写法, which is only carried.
+    private static let owns: [BackupKind] = [.customPhrase, .commonWords, .rareChars, .quickPhrase, .fcitxConfig]
     // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)
     private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"
 
@@ -89,7 +93,7 @@ final class Restores {
     }
 
     func caps() -> BackupCaps {
-        BackupCaps(platform: .ios, appVersion: readsAppVersion(), restores: Self.restores, owns: [],
+        BackupCaps(platform: .ios, appVersion: readsAppVersion(), restores: Self.restores, owns: Self.owns,
                    themes: builtInThemes().map { BackupBuiltIn(id: $0.id, here: $0.id, light: $0.light, dark: $0.dark) },
                    inputMethods: InputMethod.all.map(\.id), free: [BackupRoom(volume: dir.path, free: free, disk: 0)])
     }
@@ -139,15 +143,24 @@ final class Restores {
         }
     }
 
-    /// The restored learning merged here, where there is memory for it, not in the keyboard: how many of its imported
-    /// words there was no room for. Without a pack it waits for one.
-    @discardableResult
-    func merge() -> UInt64 {
-        guard !listed(engine.appendingPathComponent("learn.restore")).isEmpty else { return 0 }
+    /// The restored learning merged here, where there is memory for it, not in the keyboard; one the keyboard merged
+    /// first is looked at too (the engine's note of it, learn.restored). How many of its imported words were let go for
+    /// the keyboard's memory; nil: the disk refused that, tried again at the app's next start. Without a pack it waits
+    /// for one. One not over waits for its [recover]: what it is told then says how many.
+    func merge() -> UInt64? {
+        guard pending == nil else { return 0 }
+        let note = engine.appendingPathComponent("learn.restored").path
+        let waits = !listed(engine.appendingPathComponent("learn.restore")).isEmpty
+        guard waits || FileManager.default.fileExists(atPath: note) else { return 0 }
         do {
-            guard let left = try onStore({ try $0.trimRestored(userDir: engine.path) }) else { return 0 }
-            KeptAside.shared.over()
-            return left
+            let left = try onStore { e in Result { try e.trimRestored(userDir: engine.path) } }
+            guard let left else { return 0 }
+            // one the keyboard merged is no news of what this engine found
+            if waits { KeptAside.shared.over() }
+            do { return try left.get() } catch {
+                Shared.log.error("restore: imported words past the limit stay: \(String(describing: error), privacy: .private)")
+                return nil
+            }
         } catch {
             Shared.log.error("restore: the learning waits: \(String(describing: error), privacy: .private)")
             return 0
@@ -197,7 +210,10 @@ final class Restores {
     func inspect(_ file: URL) throws -> Read {
         try refuseWhilePending()
         let owner = Self.random()
-        var read = Read(id: owner, preview: try backups.inspect(file: file.path, caps: caps(), owner: owner))
+        let preview: BackupPreview
+        do { preview = try backups.inspect(file: file.path, caps: caps(), owner: owner) } catch BackupFailure.NotABackup
+            where isLearningBackup(path: file.path) { throw RestoreFailure.learningBackup }
+        var read = Read(id: owner, preview: preview)
         do { try prepareThemes(&read) } catch {
             discard(owner)
             throw error
@@ -228,7 +244,7 @@ final class Restores {
 
     /// Thrown, nothing was changed; else it is done, or [pending] says what is left. How many imported words there was no
     /// room for.
-    func restore(_ owner: String, from: String? = nil) throws -> UInt64 {
+    func restore(_ owner: String, from: String? = nil) throws -> UInt64? {
         do {
             try refuseWhilePending()
             let staged = (try backups.tokenDirs(owner: owner).first ?? nil).map {
@@ -293,6 +309,7 @@ final class Restores {
         pending = p.stillPending ? p : nil
         if p.abandoning { (brought, from) = (nil, nil) }
         changed = true
+        if pending == nil { SettingsMigration.moveLayoutGestures(settings, home: dir, restored: true) }
         // a backup has the base's dictionaries without their compiled file: the keyboard has them once compiled here
         let dictionaries = dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true)
         if FileManager.default.fileExists(atPath: dictionaries.path) {

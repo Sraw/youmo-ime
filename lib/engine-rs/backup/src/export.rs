@@ -433,7 +433,9 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     w.add(ItemKind::Android, Item { path: "android/".into(), ..Item::default() }, files)?;
 
-    let owns = |k: &ItemKind| k.how() == How::Replace && *k != ItemKind::Android && caps.owns.contains(k);
+    // one here that is not in the backup is not empty: a restore keeps what the phone it is on has
+    let lacks = |k: &ItemKind| w.summary.lacks.iter().any(|l| l.kind == *k);
+    let owns = |k: &ItemKind| k.how() == How::Replace && *k != ItemKind::Android && caps.owns.contains(k) && !lacks(k);
     let manifest = Manifest {
         format: FORMAT,
         app: AppInfo {

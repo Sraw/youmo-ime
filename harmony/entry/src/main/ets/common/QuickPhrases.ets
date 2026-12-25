@@ -2,6 +2,7 @@
 // files are the Rust library's to read and write (QuickPhrases, Clips).
 import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, PHRASES_PAGE } from './InputMethods';
+import { SCHEMES_PAGE } from './OpenedFiles';
 import { Settings } from './Settings';
 
 // QuickPhraseBook's and QuickPhraseStore's
@@ -22,16 +23,28 @@ export class PanelAsk {
   // the phrase to edit, from its menu on the keyboard
   readonly phrase: string | undefined;
   readonly key: string;
+  readonly note: string;
 
   constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object, folder?: Object,
-    phrase?: Object, key?: Object) {
+    phrase?: Object, key?: Object, note?: Object) {
     this.clip = typeof clip === 'number' ? clip : undefined;
     this.add = add === true;
     this.scroll = typeof scroll === 'string' ? scroll : undefined;
     this.folder = typeof folder === 'string' ? folder : undefined;
     this.phrase = typeof phrase === 'string' ? phrase : undefined;
     this.key = typeof key === 'string' ? key : '';
+    this.note = typeof note === 'string' ? note : '';
   }
+}
+
+/** The phrase the keyboard asks to edit; two may differ by their notes alone. */
+export function askedPhrase(entries: QuickPhrase[], ask: PanelAsk): QuickPhrase | undefined {
+  return entries.find((e: QuickPhrase) => e.key === ask.key && e.content === ask.phrase && e.note === ask.note);
+}
+
+/** Whether [found], what [askedPhrase] gave, says the phrase is deleted: of a list that did not read nothing is known. */
+export function phraseGone(readable: boolean, found: QuickPhrase | undefined): boolean {
+  return readable && found === undefined;
 }
 
 // asked of the app's page on top before another takes its place: whether something typed there would be lost
@@ -39,10 +52,11 @@ export class TopPage {
   static changed: () => boolean = () => false;
 }
 
-/** Whether a page the keyboard asks for takes the place of the one on top: each on top of the last, they would reach the
- *  router's limit, 32, and no more open. */
-export function takesPlace(top: string, changed: boolean): boolean {
-  return [PHRASES_PAGE, CLIPBOARD_PAGE].includes(top) && !changed;
+/** Whether a page the keyboard asks for, or [opens] a file on, takes the place of the one on top: each on top of the last,
+ *  they would reach the router's limit, 32, and no more open. [changed] is the last such page's that takes text to tell. */
+export function takesPlace(top: string, changed: boolean, opens: boolean = false): boolean {
+  const panels = [PHRASES_PAGE, CLIPBOARD_PAGE].includes(top);
+  return (panels || opens) && !(changed && (panels || top === SCHEMES_PAGE));
 }
 
 /** What 最近 keeps by the settings as they are now; undefined for none, or where they did not read. */
@@ -131,6 +145,15 @@ export const FAVORITES_EMPTY: Record<string, string> = {
   'TurnOnHistory': '打开「记录剪贴板历史」，粘贴后在「最近」里长按收藏',
   'LimitIsZero': '剪贴板历史上限是 0，粘贴的内容不会留下。调大上限后，在「最近」里长按收藏'
 };
+
+/** What 最近 says with nothing in it; [reads]: the keyboard may read the clipboard. */
+export function recentEmpty(limit: number, reads: boolean): string {
+  if (limit === 0) {
+    return '剪贴板历史上限是 0，复制的内容不会留下';
+  }
+  return reads ? '键盘弹出时，复制的文字会记在这里' :
+    '复制后点右上角的「粘贴」：文字上屏，也记在这里。没在设置的「剪贴板」里允许读取剪贴板，键盘自己读不了';
+}
 
 export const UNFAVORITED: Record<string, string> = {
   'dropped': '已取消收藏并删除：「最近」不保留', 'moved': '已取消收藏，放回「最近」', 'merged': '已取消收藏'

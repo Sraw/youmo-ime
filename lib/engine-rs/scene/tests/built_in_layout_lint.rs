@@ -191,3 +191,35 @@ fn every_name_is_one_key_id_knows() {
     }
     assert_eq!(Vec::<String>::new(), wrong);
 }
+
+// a user's layout of a new built-in's id is drawn no more and its backup not restored: a user's id has no `_`
+#[test]
+fn a_new_built_in_layout_is_named_as_no_users_may_be() {
+    const SHIPPED: [&str; 19] = [
+        "emoji",
+        "emoji-search",
+        "emoticon",
+        "expanded-bottom",
+        "expanded-side",
+        "grouped-bottom",
+        "k14",
+        "k18",
+        "luan17",
+        "nine",
+        "number",
+        "number-row",
+        "qwerty",
+        "stroke",
+        "symbols",
+        "wide-columns",
+        "wide-pad",
+        "zhuyin",
+        "zhuyin-nine",
+    ];
+    let taken: Vec<_> = files()
+        .into_iter()
+        .map(|f| f.trim_end_matches(".xml").to_string())
+        .filter(|id| !id.contains('_') && !SHIPPED.contains(&id.as_str()))
+        .collect();
+    assert_eq!(taken, Vec::<String>::new(), "write its id with a `_`");
+}

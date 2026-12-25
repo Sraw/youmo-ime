@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
+import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
 import android.view.View
@@ -25,6 +26,8 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.input.keyboard.T9Keyboard
 import org.fcitx.fcitx5.android.scene.engine.LetterCaseRule
 import org.fcitx.fcitx5.android.scene.engine.Shift
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.utils.styledColor
@@ -36,9 +39,33 @@ import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.verticalLayout
 
 /** 九键's letters per digit key, drawn as the keyboard has them, those differing from a phone's outlined. */
-class NineKeyLettersFragment : KeyCapsPageFragment() {
+class NineKeyLettersFragment : KeyCapsPageFragment(), HoldsTyped {
 
     private val pref get() = AppPrefs.getInstance().keyboard.t9Letters
+
+    private val dialogs = PageDialogs(this)
+
+    override val typed get() = dialogs.typed
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        dialogs.restore(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        dialogs.save(outState)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        dialogs.askAgain { of -> of?.let { edit(it.single()) } }
+    }
+
+    override fun onDestroyView() {
+        dialogs.dismiss()
+        super.onDestroyView()
+    }
 
     private val letters: NineKeyLetters get() = NineKeyLetters.parse(pref.getValue())
 
@@ -132,13 +159,13 @@ class NineKeyLettersFragment : KeyCapsPageFragment() {
                 rebuild()
             }
         }
-        builder.show()
+        dialogs.own(builder.show(), of = digit.toString())
         // after the dialog focused it, which put the cursor at the start
         field.post { field.setSelection(field.text.length) }
     }
 
     private fun confirmResetAll() {
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.reset_all)
             .setMessage(R.string.t9_letters_reset_all_message)
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -147,6 +174,7 @@ class NineKeyLettersFragment : KeyCapsPageFragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialogs.own(dialog)
     }
 
     private fun text(ctx: Context, s: String, body: Boolean) = TextView(ctx).apply {

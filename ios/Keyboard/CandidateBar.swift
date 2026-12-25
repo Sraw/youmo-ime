@@ -387,12 +387,12 @@ final class CandidateBar: UIView {
         ])
         auxKey.addAction(UIAction { [weak self] _ in self?.auxCode?() }, for: .touchUpInside)
         expandKey.accessibilityIdentifier = "expand"
-        // the idle bar's 隐藏键盘, in the same place
+        // the idle bar's 收起键盘, in the same place
         endWidth.isActive = true
         showExpandKey()
         expandKey.addAction(UIAction { [weak self] _ in self?.expand?() }, for: .touchUpInside)
         expandKey.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldExpand(_:))))
-        expandKey.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "隐藏键盘") { [weak self] _ in
+        expandKey.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "收起键盘") { [weak self] _ in
             self?.expandHeld?()
             return true
         }]

@@ -6,6 +6,7 @@
 
 mod abbreviations;
 mod args;
+mod audit_2a;
 mod data_check;
 mod engine;
 mod english;
@@ -36,6 +37,9 @@ use args::{Command, Options};
 use metrics::{flips, flips_table, score as scores, table as scores_table};
 use sets::{RunResult, Sample};
 use std::io::Write;
+
+#[global_allocator]
+static COUNTED: audit_2a::Counted = audit_2a::Counted;
 
 /// What stopped a command, and the exit code: 1 a run that failed, 2 one asked wrongly.
 #[derive(Clone, Debug)]
@@ -220,9 +224,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "pinyin",
-        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,... [--fuzzy-cost <log10>]] [--half <half>] [--neighbours on|off] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
+        usage: "<pinyin.data> <set.tsv> <result.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,... [--fuzzy-cost <log10>]] [--half <half>] [--neighbours on|off] [--corrections twice,missed,swapped] [--typos on|off] [--latin on|off] [--tier low|medium|high --models <dir>] [--beam <n>] [--sentences <n>] [--layers <name>=<log10>,...] [--pack <file.words>] [--merged <dictionary.txt> [--stale]] [--threads <n>] [--taps <hand>:<α>[:<seed>]] [--sp-abbrev off|<extra penalty>] [--history <words.txt>] [--touch <keyboard>:<hand>:<clean|slip|miss|twice|swap>[:<seed>] [--places on|off] [--touched <set.tsv>]]",
         operands: (3, 3),
-        options: "scheme fuzzy fuzzy-cost half neighbours typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
+        options: "scheme fuzzy fuzzy-cost half neighbours corrections typos latin tier models beam sentences layers pack merged stale threads taps sp-abbrev history touch touched places",
         run: pinyin::command,
     },
     Command {
@@ -449,6 +453,13 @@ const COMMANDS: &[Command] = &[
         operands: (2, 2),
         options: "preset pinyin tier models",
         run: table::command,
+    },
+    Command {
+        name: "audit-2a",
+        usage: "<text pack's directory> <work dir> <probe>,...|seed:<sets dir> [--rounds <n>] [--level LOW|MEDIUM|HIGH] [--seeds <user>,...]",
+        operands: (3, 3),
+        options: "rounds level seeds",
+        run: audit_2a::command,
     },
     Command {
         name: "table-grouped",

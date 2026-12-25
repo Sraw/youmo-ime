@@ -251,25 +251,25 @@
 - **JVM**：`WordCardUatTest.theExamplesReadAsTheDesignHasThem`（五笔 长大，真数据）；设备上不跑。
 
 ### TBL-54 [P1] [共用] 仓颉按偏成空码时按旁边的键读
-- **前提**：B0-仓颉，**纠正错拼和按偏的键** 开（默认）。
+- **前提**：B0-仓颉，**纠错** 里的 **错拼和按偏的键** 开（默认）。
 - **操作**：打 h d（禾），再按 `e`，手指落在 `e` 靠 `r` 的右边上；按空格。再打 y y m，同样按偏 `e`；再按 `x`。
 - **预期**：`hde` 是空码，按偏读成 `hdr`：编码栏是 竹木口，第一个候选「和」，空格上屏「和」。`yyme` 也是空码，读成 `yymr`：只有一个候选「这」，按原样它会自己上屏，这时先不上屏；按 `x`（接不上 `yymr`）时「这」上屏，`x`（難）开始新的编码。点在 `e` 的中间时照旧是空码，空格丢掉。
 - **JVM**：`TableSlipUatTest.cangjiesEmptyCodeIsReadAsTheKeyTheTapLeansTo`、`cangjiesLoneCodeReadFromASlipWaitsForTheNextKey`（:lib:ime-eval:uatTest，真数据）；设备上不跑（点在键边上的落点要模拟）。
 
 ### TBL-55 [P1] [共用] 顶字的键只在键边上才读成邻键；读过的码先不上屏
-- **前提**：B0-五笔，**纠正错拼和按偏的键** 开（默认）。
+- **前提**：B0-五笔，**纠错** 里的 **错拼和按偏的键** 开（默认）。
 - **操作**：打 e t n（「乃」的整码），再按 `j`，手指落在 `j` 靠 `h` 那边、离边至少五分之一键宽（比边更靠近键的正中）；再来一次，手指落在 `j` 最靠 `h` 的边上，然后按空格；第三次同第二次，然后按 `w`。
 - **预期**：`etnj` 没有编码。离边五分之一键宽以上时照旧顶字：「乃」上屏，`j` 开始新的编码。落在边上时读成 `etnh`（首选「用」不是「乃」、也不比它少见）：什么也不上屏，第一个候选「用」，打满且只有这一个字也不马上上屏，空格上屏「用」；或者按下一个编码的 `w`，「用」上屏一次，`w` 开始新的编码。打到想要的字排第一（编码没打完）再按下一个字的键，也一样只在键边上才改读，而且邻键打出的首选是同一个字时不改读。按原样有字的编码、编码第一个键、打满后的键、万能键 `z` 都不改。
 - **JVM**：`TableSlipUatTest.wubisToppingKeyIsReadOnlyAtTheEdge`（真数据）；设备上不跑（点在键边上的落点要模拟）。
 
 ### TBL-56 [P2] [共用] 关掉纠错时码表不纠按偏
-- **前提**：B0-仓颉；**通用输入** 里关掉 **纠正错拼和按偏的键**。
+- **前提**：B0-仓颉；**通用输入** 里关掉 **纠错** 里的 **错拼和按偏的键**。
 - **操作**：打 h d，再按 `e`，落点同 TBL-54；按空格。
 - **预期**：`hde` 照原样是空码，没有候选，空格丢掉，什么也不上屏。
 - **JVM**：`TableSlipUatTest.slipsOffLeaveTheEmptyCodeToBeDropped`（真数据）；设备上不跑。
 
 ### TBL-88 [P1] 编码栏上按偏改读的键颜色淡一些
-- **前提**：B0-仓颉，**纠正错拼和按偏的键** 开（默认）；编码行嵌在键盘里或浮在键盘上方（默认）。
+- **前提**：B0-仓颉，**纠错** 里的 **错拼和按偏的键** 开（默认）；编码行嵌在键盘里或浮在键盘上方（默认）。
 - **操作**：同 TBL-54 打 h d，再按 `e`，手指落在 `e` 靠 `r` 的右边上，看编码栏；按 ⌫；再按 `r`（点在中间）；清空，切到五笔，同 TBL-55 打 e t n 再按 `j` 落在最靠 `h` 的边上，看编码栏。
 - **预期**：`hdr` 显示 竹木口，「口」的颜色比 竹木 淡（主题里候选注释的颜色，和拼音编码行上纠过的音节一样）；⌫ 后再按对的 `r`，「口」不再变淡；五笔 `etnh` 的最后一个键变淡，前面三个不变。编码行放在输入框里时不变色。
 - **JVM**：Rust `a_tap_into_an_empty_code_is_read_as_the_key_beside_it_and_marked_unless_slips_are_off`（改读的键有标记）；画法同 PY-183（App `PreeditCorrectedTest`）；设备上看一眼颜色。
@@ -643,6 +643,13 @@
 - **预期**：只打开头几笔时，它在词典的词（最多前 16 个）后面、拼出来的句子前面；打全时排第二。长按写着是导入的词，能 **删除**、**屏蔽**。上屏一次不进「自动学到的词」，第二次进，以后排在前面。屏蔽的不再出现。
 - **JVM**：Rust `an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice`、`an_imported_word_its_strokes_only_begin_waits_for_sixteen_of_the_dictionarys`；设备上不跑。
 
+### TBL-144 [P1] [共用] 并入基础词库的词用笔画分词打得出
+- **前提**：B0-笔画。把一个词库文件并入基础词库，里面有词典没有的词。空框。
+- **操作**：用分词打其中一个词，每个字打开头两笔；不用分词打它第一个字的笔画。切到五笔打这个词的编码。到基础词库里关掉这个词库，再用分词打一次。
+- **预期**：用分词打得出，排在词典自带的词后面；不用分词不出现。五笔也打得出。关掉词库以后两边都没有了。
+- **iOS、鸿蒙**：词库由 App 合并时一起整理好，键盘只读：先并入词库，再在 **输入法** 页打开笔画（或五笔），回到键盘就打得出；升级到这一版后打开一次 App 也就有了。
+- **JVM**：Rust `a_merged_dictionarys_words_come_after_the_dictionarys_with_a_split_alone`、`a_merged_dictionary_made_again_or_its_index_damaged_is_indexed_again`、`a_keyboard_whose_app_makes_the_indexes_only_opens_a_whole_one_that_fits`、`the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them`、`an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_asked`；设备上不跑。
+
 ### TBL-129 [P2] [共用] 笔画：按分词，原来排第一的不被自己的三字词挤开
 - **前提**：B0-笔画。词库里手动加「晚上喵」（读音 wan'shang'miao）。空框。
 - **操作**：打「晚上」每个字的头两笔（中间按 **分词**），记下第一个候选；再按一次 **分词**。
@@ -694,3 +701,9 @@
 - **操作**：14 键上打一串键，选靠后的一个，两次；再打同样的键；换 26 键打它的编码；换 18 键打。逐字打一个表里没有的词，换 26 键按组词规则打它。打满四码不选，接着打下一个字的键，顶上去的是错的，退格删掉。
 - **预期**：14 键上它排第一，26 键和 18 键的顺序不变；九键和自己做的同样分组（abc def …）学的是同一份。逐字打过的词两种键盘都打得出。顶错马上删掉的不算用过，下次不往前排。
 - **JVM**：Rust `what_is_picked_is_learned_under_the_keys_and_goes_first_there_alone`、`what_is_learned_on_one_keyboard_is_of_its_groups_alone`、`the_nine_keys_and_the_same_groups_of_a_layouts_own_read_one_record`、`a_word_typed_a_character_at_a_time_on_the_keys_is_typed_on_every_keyboard`、`a_word_the_table_has_typed_so_is_used_under_the_keys_against_what_they_list_first`、`a_wrong_word_a_next_key_topped_in_deleted_at_once_is_not_learned`；还没有选这种键盘的设置，设备上不跑。
+
+### TBL-461 [P2] [共用] 拼音反查里删掉、撤销一个词以后，候选旁的编码还在
+- **前提**：B0-五笔；全拼里打过「你好」以外的一个自己的词，比如「拟好」。
+- **操作**：点 z，打 nihao，长按「拟好」选 **删除**，看候选；点提示条的 **撤销**，再看。
+- **预期**：删掉后、撤销后，候选旁边都还写着五笔编码，编码栏还是反查的样子；不用重打。
+- **JVM**：Rust `a_look_up_read_again_still_shows_the_codes`；设备上不跑。

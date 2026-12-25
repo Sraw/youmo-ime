@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::Path;
 use std::sync::atomic::Ordering;
-use youmo_engine::learn::backup::{backups, learn_backup};
+use youmo_engine::learn::backup::{learn_backup, restore_stash};
 use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_format::{self, AnalyseError, Analysis, Cancelled, MAX_LINE, Options};
 pub use youmo_engine::user::dictionary_format::{Detected, Order, Reason, Source};
@@ -239,7 +239,7 @@ pub enum ImportDone {
         unread: u64,
     },
     Restored,
-    /// Some of it is in memory alone. Importing again writes it only on an engine opened anew: this one has the words.
+    /// The disk did not take all of it: importing again once there is room does the rest.
     Unsaved,
     /// A restore all saved, but of its imported words past the keyboard's memory the disk let none go: 导入的词 takes
     /// them back once there is room. Not one to try again, which would no longer go back to before it.
@@ -259,14 +259,23 @@ pub struct BatchRow {
     pub left: i32,
 }
 
-/// The batches to take back so that [now] holds [max] words at most: those a restore brought before those in [had],
-/// the largest first.
-fn past(max: usize, had: &[BatchRow], mut now: Vec<BatchRow>) -> Vec<BatchRow> {
+fn read_if_there(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    match std::fs::read(path) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// The batches to take back so that [now] holds [max] words at most, the largest first: only those a restore
+/// [brought], even where that is not enough.
+fn past(max: usize, now: Vec<BatchRow>, brought: impl Fn(&BatchRow) -> bool) -> Vec<BatchRow> {
     let words = |b: &BatchRow| usize::try_from(b.left).unwrap_or(0);
     let mut left: usize = now.iter().map(words).sum();
-    let mine = |b: &BatchRow| had.iter().any(|h| (&h.file, h.day) == (&b.file, b.day));
-    now.sort_by_key(|b| (mine(b), std::cmp::Reverse(b.left)));
-    now.into_iter()
+    let mut brought: Vec<BatchRow> = now.into_iter().filter(brought).collect();
+    brought.sort_by_key(|b| std::cmp::Reverse(b.left));
+    brought
+        .into_iter()
         .take_while(|b| {
             let over = left > max;
             left = left.saturating_sub(words(b));
@@ -369,8 +378,8 @@ impl Typist {
         if !matches!(done, ImportDone::Restored | ImportDone::Unsaved) {
             return Ok((done, 0));
         }
-        let over = past(most, &had, self.import_batches()?);
-        let dropped = self.kept(|t| t.purge_imports(&over))?;
+        let mine = |b: &BatchRow| had.iter().any(|h| (&h.file, h.day) == (&b.file, b.day));
+        let dropped = self.kept(|t| t.purge_past(most, |b| !mine(b)))?;
         Ok(match (dropped, done) {
             (Some(n), done) => (done, n),
             (None, ImportDone::Restored) => (ImportDone::Undropped, 0),
@@ -378,20 +387,29 @@ impl Typist {
         })
     }
 
-    /// [Typist::import_within]'s end for a restore this engine merged as it opened on [user_dir]: what the phone had
-    /// before is in the copy kept for a revert.
+    // [past]'s, and again while the words another batch had too leave more
+    fn purge_past(&self, most: usize, brought: impl Fn(&BatchRow) -> bool) -> Result<u64, String> {
+        let mut gone = 0;
+        loop {
+            let now = self.import_batches()?;
+            let over = past(most, now.clone(), &brought);
+            gone += self.purge_imports(&over)?;
+            if over.is_empty() || self.import_batches()? == now {
+                return Ok(gone);
+            }
+        }
+    }
+
+    /// [Typist::import_within]'s end for the restores merged as engines opened on [user_dir], once. An error where the
+    /// disk refused, to be tried again.
     pub fn trim_restored(&self, user_dir: &Path, most: usize) -> Result<u64, String> {
-        let before = match std::fs::read(user_dir.join(backups::DIR).join(backups::BEFORE_RESTORE)) {
-            Ok(bytes) => learn_backup::read(&bytes).map_err(|e| e.to_string())?.state.imports.batches(),
-            Err(e) if e.kind() == ErrorKind::NotFound => Vec::new(),
-            Err(e) => return Err(e.to_string()),
-        };
-        let had: Vec<BatchRow> = before
-            .into_iter()
-            .map(|b| BatchRow { id: b.id, file: String::from_utf16_lossy(&b.file), day: b.local_day, left: b.count })
-            .collect();
-        let over = past(most, &had, self.import_batches()?);
-        self.kept(|t| t.purge_imports(&over))?.ok_or_else(|| "not all of it saved".to_string())
+        let note = user_dir.join(restore_stash::BROUGHT);
+        let Some(lines) = read_if_there(&note)? else { return Ok(0) };
+        let lines = String::from_utf8_lossy(&lines);
+        let brought = |b: &BatchRow| lines.lines().any(|l| l == restore_stash::noted(b.id, b.day, &b.file));
+        let dropped = self.kept(|t| t.purge_past(most, brought))?.ok_or("not all of it saved")?;
+        std::fs::remove_file(&note).map_err(|e| e.to_string())?;
+        Ok(dropped)
     }
 
     /// Restored, or Unsaved where the engine left the restore to be tried again: what decides that try, not the page.
@@ -419,9 +437,9 @@ impl Typist {
         let text = String::from_utf8(bytes).map_err(|_| "not UTF-8")?;
         let lines: Vec<String> = text.split('\n').map(str::to_string).collect();
         let name = name.chars().take(MAX_NAME).collect();
+        let refused = self.refused();
         let done = self.engine.import_words(self.time(), lines, name).map_err(|e| describe(&e))?;
-        // nothing new too: its words may be those an import before left in memory
-        if !lists_saved() || !self.record_saved()? {
+        if !lists_saved() || !self.record_saved()? || self.refused() > refused {
             return Ok(ImportDone::Unsaved);
         }
         Ok(ImportDone::Words {
@@ -443,14 +461,14 @@ impl Typist {
         Ok(rows)
     }
 
-    /// 撤掉这批: [batch] as listed (a clear starts the ids anew), the user's own words staying. How many went; 0 for
-    /// no such batch.
-    pub fn drop_import(&self, batch: &BatchRow) -> Result<u64, String> {
+    /// 撤掉这批: [batch] as listed (a clear starts the ids anew), the user's own words and another batch's staying. How
+    /// many went; None for no such batch, or where the disk refused it.
+    pub fn drop_import(&self, batch: &BatchRow) -> Result<Option<u64>, String> {
         let same = |b: &BatchRow| (b.id, &b.file, b.day) == (batch.id, &batch.file, batch.day);
         if !self.import_batches()?.iter().any(same) {
-            return Ok(0);
+            return Ok(None);
         }
-        Ok(self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))?.unwrap_or(0))
+        self.engine.drop_import(self.time(), batch.id).map_err(|e| describe(&e))
     }
 
     /// [drop_import](Self::drop_import), and out of the record's file: for a keyboard short of memory, which would hold
@@ -461,26 +479,20 @@ impl Typist {
 
     /// [purge_import](Self::purge_import), undone by [Typist::undo_removal].
     pub fn remove_import(&self, batch: &BatchRow) -> Result<Removed, String> {
-        let count = self.drop_import(batch)?;
-        let undo = match count {
-            0 => None,
-            // before the purge, after which the record holds none of it
-            _ => self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?,
-        };
-        if count > 0 {
-            self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
-        }
+        let Some(count) = self.drop_import(batch)? else { return Ok(Removed { count: 0, undo: None }) };
+        // before the purge, after which the record holds none of it
+        let undo = self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?;
+        self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
         Ok(Removed { count: usize::try_from(count).unwrap_or(usize::MAX), undo })
     }
 
-    /// [purge_import](Self::purge_import) of each, all dropped first: one sharing a word with another still there stays
-    /// in the file.
+    /// [purge_import](Self::purge_import) of each, all dropped first.
     pub fn purge_imports(&self, batches: &[BatchRow]) -> Result<u64, String> {
         let mut dropped = Vec::new();
         for b in batches {
-            dropped.push((b.id, self.drop_import(b)?));
+            dropped.extend(self.drop_import(b)?.map(|n| (b.id, n)));
         }
-        for (id, _) in dropped.iter().filter(|(_, n)| *n > 0) {
+        for (id, _) in &dropped {
             self.engine.purge_import(self.time(), *id).map_err(|e| describe(&e))?;
         }
         Ok(dropped.iter().map(|(_, n)| n).sum())
@@ -492,15 +504,14 @@ mod past_tests {
     use super::*;
 
     #[test]
-    fn a_restore_past_the_keyboards_memory_leaves_out_what_it_brought_first() {
+    fn a_restore_past_the_keyboards_memory_leaves_out_only_what_it_brought() {
         let batch = |id, file: &str, left| BatchRow { id, file: file.into(), day: 1, left };
-        let had = [batch(1, "mine", 8)];
         // a restore may number them anew
         let now = || vec![batch(1, "small", 2), batch(2, "mine", 8), batch(3, "large", 50)];
-        let files = |max| past(max, &had, now()).into_iter().map(|b| b.file).collect::<Vec<_>>();
+        let files = |max| past(max, now(), |b| b.file != "mine").into_iter().map(|b| b.file).collect::<Vec<_>>();
         assert_eq!(files(60), Vec::<String>::new());
         assert_eq!(files(10), ["large"]);
         assert_eq!(files(9), ["large", "small"]);
-        assert_eq!(files(7), ["large", "small", "mine"]);
+        assert_eq!(files(7), ["large", "small"], "the phone's own stays, past it alone or not");
     }
 }

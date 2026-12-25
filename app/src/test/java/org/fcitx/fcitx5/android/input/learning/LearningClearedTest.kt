@@ -13,9 +13,13 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /**
  * A clear that failed on a record taking no rewrite says restart first: every retry would fail till the process
@@ -74,6 +78,21 @@ class LearningClearedTest {
             "Unavailable says the caller's why" to {
                 assertEquals(R.string.engine_pack_first to listOf(op), told(LearningResult.Unavailable, stopped, R.string.engine_pack_first))
             },
+        )
+    }
+
+    @Test
+    fun aClearThatDoesNotReachAsFarAsAskedSaysFromWhen() {
+        val now = ZonedDateTime.of(2026, 12, 25, 0, 20, 30, 0, ZoneId.of("Asia/Shanghai"))
+        fun from(ago: Int, span: LearningOp.Span) =
+            LearningResult.Cleared((now.toEpochSecond() / 60).toInt() - ago).clearedFrom(span, now)
+        assertRows(
+            "ten minutes" to { assertNull(from(10, LearningOp.Span.TEN_MINUTES)) },
+            "an hour" to { assertNull(from(60, LearningOp.Span.HOUR)) },
+            "today" to { assertNull(from(20, LearningOp.Span.TODAY)) },
+            "a restore since" to { assertEquals(LocalTime.of(23, 55), from(25, LearningOp.Span.HOUR)) },
+            "a restore today" to { assertEquals(LocalTime.of(0, 1), from(19, LearningOp.Span.TODAY)) },
+            "not cleared" to { assertNull(LearningResult.Failed.clearedFrom(LearningOp.Span.HOUR, now)) },
         )
     }
 

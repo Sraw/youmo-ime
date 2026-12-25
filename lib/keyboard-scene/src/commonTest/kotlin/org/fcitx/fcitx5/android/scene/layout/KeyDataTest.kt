@@ -105,16 +105,16 @@ class KeyDataTest {
     }
 
     @Test
-    fun aListedBoardsOwnNameKeepsWhatItWritesTheAppsTakeTheApps() {
+    fun aListedBoardsKeysTakeNothingTheyWriteOfAnyName() {
         val text = testData("qwerty.xml")
             .replace("shortcut=\"full/e\"", "shortcut=\"mine/e\" swipe-up=\"commit:ee\" alt=\"E\"")
             .replace("send=\"r\"", "send=\"r\" swipe-up=\"commit:rr\"")
         val r = pack("qwerty", text)
         val k = keys(r.layout)
-        assertEquals("commit:ee", k.getValue("e").attrs.actions["swipe-up"])
-        assertEquals(Text.Literal("E"), k.getValue("e").attrs.alt)
+        assertNull(k.getValue("e").attrs.actions["swipe-up"])
+        assertNull(k.getValue("e").attrs.alt)
         assertNull(k.getValue("r").attrs.actions["swipe-up"])
-        assertEquals(listOf("swipe-up"), r.ignored.map { it.what })
+        assertEquals(listOf("alt", "swipe-up", "swipe-up"), r.ignored.map { it.what })
     }
 
     @Test
@@ -127,8 +127,8 @@ class KeyDataTest {
         val extra = testData("zhuyin.xml").replace("<key id=\"1\"", "<key id=\"mine\" label=\"x\" send=\"x\" swipe-up=\"commit:xx\"/><key id=\"1\"")
         assertNull(keys(pack("zhuyin", extra).layout).getValue("mine").attrs.actions["swipe-up"])
         val own = KeyData.of("zhuyin", read(extra), emptyMap(), KeyData.Mode.Own)
-        assertEquals("commit:xx", keys(own.layout).getValue("mine").attrs.actions["swipe-up"])
-        assertTrue(own.ignored.isEmpty())
+        assertNull(keys(own.layout).getValue("mine").attrs.actions["swipe-up"])
+        assertEquals(listOf("swipe-up"), own.ignored.map { it.what })
     }
 
     @Test
@@ -156,7 +156,7 @@ class KeyDataTest {
             .replace(Regex("<key id=\"q\"[^>]*><popup from=\"none\"/></key>")) { "<key id=\"k1\" label=\"1\" shortcut=\"n/1\"/><key id=\"k2\" label=\"2\" shortcut=\"n/2\"/><key id=\"k3\" label=\"3\" shortcut=\"n/3\"/><key id=\"k4\" label=\"4\" shortcut=\"n/4\"/><key id=\"kk\" label=\"k\" swipe-up=\"commit:mine\"/><key id=\"k5\" label=\"5\" shortcut=\"n/5\" swipe-up=\"commit:own\"/>" }
         val l = read(text)
         val own = keys(KeyData.of("x", l, emptyMap(), KeyData.Mode.Own, basedOn = "b", app = app).layout)
-        assertEquals(listOf("b", "b", "q", "z", "b-k", "commit:own"), listOf("k1", "k2", "k3", "k4", "kk", "k5").map { own.getValue(it).attrs.actions["swipe-up"] })
+        assertEquals(listOf("b", "b", "q", "z", "b-k", null), listOf("k1", "k2", "k3", "k4", "kk", "k5").map { own.getValue(it).attrs.actions["swipe-up"] })
         val onA = keys(KeyData.of("a", l, emptyMap(), KeyData.Mode.Own, basedOn = "b", app = app).layout)
         assertEquals("a", onA.getValue("k1").attrs.actions["swipe-up"])
         assertEquals(false, KeyData.of("x", l, emptyMap(), KeyData.Mode.Own, basedOn = "b", app = app).layout.popups)
@@ -222,10 +222,8 @@ class KeyDataTest {
     @Test
     fun aGroupKeyOfANameOfItsOwnHasNoCornerOfTheApps() {
         val text = k17.replace("shortcut=\"g18/h\"", "shortcut=\"k17/hjk\"")
-        val own = KeyData.of("x", read(text), Forms.fragments.filterKeys { it == "grouped-bottom" }, KeyData.Mode.Own, basedOn = "k18")
-        val marks = DefaultMarks.shortcuts(own.layout, own.fragments, DefaultMarks.variantOf(own.layout, "k18"))
-        assertEquals(MarkContent.Symbol("("), marks.getValue("k17/hjk:up"))
-        val bare = KeyData.of("x", read(text.replace("alt=\"{punct:(}\" letters=\"hjk\" swipe-up=\"(\"", "letters=\"hjk\"")), Forms.fragments.filterKeys { it == "grouped-bottom" }, KeyData.Mode.Own, basedOn = "k18")
+        // whatever it writes
+        val bare = KeyData.of("x", read(text), Forms.fragments.filterKeys { it == "grouped-bottom" }, KeyData.Mode.Own, basedOn = "k18")
         assertEquals(-1, keys(bare.layout).getValue("r2c4").place)
         assertEquals(MarkContent.Empty, DefaultMarks.shortcuts(bare.layout, bare.fragments, DefaultMarks.variantOf(bare.layout, "k18")).getValue("k17/hjk:up"))
     }
@@ -250,37 +248,39 @@ class KeyDataTest {
     }
 
     @Test
-    fun aKeyOfItsOwnNameKeepsWhatItsDefaultsGiveIt() {
-        // the defaults are cleared, so what they give a key keeping its own is put on the key
+    fun defaultsWrittenReachNoKeyOfItsOwnNameEither() {
         val text = testData("qwerty.xml")
             .replace("<defaults kind=\"letter\"", "<defaults kind=\"letter\" swipe-up=\"commit:zz\" alt=\"Z\"")
             .replace("shortcut=\"full/e\"", "shortcut=\"mine/e\"")
         assertNotEquals(testData("qwerty.xml"), text.replace("shortcut=\"mine/e\"", "shortcut=\"full/e\""))
         val r = pack("qwerty", text)
         val e = keys(r.layout).getValue("e")
-        assertEquals("commit:zz", e.attrs.over(r.layout.defaults).actions["swipe-up"])
-        assertEquals(Text.Literal("Z"), e.attrs.over(r.layout.defaults).alt)
+        assertNull(e.attrs.over(r.layout.defaults).actions["swipe-up"])
+        assertNull(e.attrs.over(r.layout.defaults).alt)
         assertNull(keys(r.layout).getValue("r").attrs.over(r.layout.defaults).actions["swipe-up"])
     }
 
     @Test
-    fun aUsersNewNamesDefaultsAreWhatItsLayoutWrites() {
+    fun aUsersNewNamesDefaultsAreTheAppsNotWhatItsLayoutWrites() {
         val text = testData("qwerty.xml").replaceFirst("id=\"qwerty\"", "id=\"mine\" based-on=\"qwerty\"").replace(
             "</keyboard>",
             "<row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"mine/ha\" swipe-up=\"commit:哈哈\" swipe-down=\"commit:呵\">" +
                 "<popup from=\"list\"><item text=\"嘿\"/><item text=\"嗨\"/></popup></key>" +
                 "<key id=\"lit\" label=\"L\" send=\"commit:l\" shortcut=\"mine/lit\" alt=\"\$year\"/>" +
+                "<key id=\"q2\" label=\"q\" send=\"q\" shortcut=\"mine/q\"/>" +
                 "<key id=\"xy\" label=\"{group:xy}\" letters=\"xy\" shortcut=\"mine/xy\"/></row>\n</keyboard>",
         )
         val r = KeyData.of("mine", read(text), emptyMap(), KeyData.Mode.Own, basedOn = "qwerty")
-        assertEquals(emptyList(), r.ignored, "a new name's own: nothing told")
+        assertEquals(4, r.ignored.size, r.ignored.toString())
         val variant = DefaultMarks.variantOf(r.layout, "qwerty")
         val nodes = DefaultMarks.nodes(r.layout, r.fragments).toMap()
-        val ha = KeyDefaults.of(KeyId("mine/ha"), variant, nodes.getValue("mine/ha"))!!
-        assertEquals("哈哈", ha.first?.text)
-        assertEquals(listOf("哈哈", "嘿", "嗨"), ha.symbols.map { it.text }, "the first, then the <popup>'s")
-        assertEquals("commit:呵", keys(r.layout).getValue("ha").attrs.over(r.layout.defaults).actions["swipe-down"])
-        assertEquals("\$year", KeyDefaults.of(KeyId("mine/lit"), variant, nodes.getValue("mine/lit"))!!.first?.text)
+        assertNull(keys(r.layout).getValue("ha").attrs.over(r.layout.defaults).actions["swipe-down"])
+        for (name in listOf("mine/ha", "mine/lit")) {
+            val list = KeyDefaults.of(KeyId(name), variant, nodes.getValue(name))
+            assertEquals(emptyList(), listOfNotNull(list?.first) + list?.symbols.orEmpty(), name)
+        }
+        // one letter: the app's key's of it
+        assertEquals(KeyDefaults.of(KeyId("full/q"), variant, nodes.getValue("full/q")), KeyDefaults.of(KeyId("mine/q"), variant, nodes.getValue("mine/q")))
         val xy = KeyDefaults.of(KeyId("mine/xy"), variant, nodes.getValue("mine/xy"))!!
         assertEquals(listOf("X", "Y", "x", "y"), xy.row.map { it.text })
         assertNull(xy.first)
@@ -297,8 +297,8 @@ class KeyDataTest {
         assertNotEquals(testData("qwerty.xml"), text)
         val r = pack("qwerty", text)
         val v = keys(r.layout).getValue("q").variants
-        assertEquals(listOf(null, "commit:qq", "commit:u"), v.map { it.attrs.actions["swipe-up"] })
-        assertEquals(listOf("swipe-up"), r.ignored.map { it.what })
+        assertEquals(listOf(null, null, null), v.map { it.attrs.actions["swipe-up"] })
+        assertEquals(List(3) { "swipe-up" }, r.ignored.map { it.what })
     }
 
     private fun laid(l: Layout, fragments: Map<String, Fragment>): Map<String, Pair<Key, KeyAttrs>> =
@@ -361,7 +361,7 @@ class KeyDataTest {
     }
 
     @Test
-    fun aKeyOfItsOwnNameKeepsWhatAnIncludedFragmentsDefaultsGiveIt() {
+    fun anIncludedFragmentsDefaultsReachNoKeyOfItsOwnName() {
         val bottom = testData("grouped-bottom.xml").replaceFirst(Regex("(<fragment [^>]*>)"), "$1<defaults swipe-up=\"commit:zz\"/>")
             .replace("shortcut=\"symbols\"", "shortcut=\"mine/sym\"")
         val f = LayoutReader.fragment(bottom).ok()
@@ -369,7 +369,7 @@ class KeyDataTest {
         val r = pack("k18", testData("k18.xml"), mapOf("grouped-bottom" to f))
         val g = r.fragments.getValue("grouped-bottom")
         val laid = g.rows.flatMap { it.cells }.filterIsInstance<Key>().associateBy { it.id }
-        assertEquals("commit:zz", laid.getValue("symbols").attrs.over(g.defaults).over(r.layout.defaults).actions["swipe-up"])
+        assertNull(laid.getValue("symbols").attrs.over(g.defaults).over(r.layout.defaults).actions["swipe-up"])
         assertNull(laid.getValue("numbers").attrs.over(g.defaults).over(r.layout.defaults).actions["swipe-up"])
     }
 

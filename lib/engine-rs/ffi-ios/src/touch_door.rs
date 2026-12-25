@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::a11y_words;
 use youmo_board::board_touch::Pointer;
 use youmo_board::finger_menu;
+use youmo_board::hold::SpaceHold;
 use youmo_board::key_touches::{Act, KeySpec, Kind, Live, Touches, edit_cells};
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
@@ -570,6 +571,13 @@ pub struct MethodMenu {
     pub current: Option<i32>,
 }
 
+/// What holding the space does now, of `space_long_press_behavior` as stored; nil where the hold is not taken. 语音输入
+/// never is: a keyboard extension has no microphone.
+#[uniffi::export]
+pub fn space_held(stored: String) -> Option<String> {
+    calm(|| None, || SpaceHold::of(&stored).taken(false).map(|h| h.key().into()))
+}
+
 /// Of the [enabled] input methods, at most [fit] cells with 更多…, the finger on [toward] (where 🌐 goes now).
 #[uniffi::export]
 pub fn method_menu(enabled: Vec<String>, current: String, fit: u32, toward: Option<String>) -> MethodMenu {
@@ -670,6 +678,15 @@ impl PopupOpen {
     /// What a lift here picks, -1 for nothing.
     pub fn picked(&self) -> i32 {
         calm(|| -1, || lock(&self.0).picked().unwrap_or(-1))
+    }
+
+    /// What to announce of it, [labels] its items'.
+    pub fn said(&self, labels: Vec<String>) -> String {
+        calm(String::new, || {
+            let popup = lock(&self.0);
+            let on = popup.selected.and_then(|i| labels.get(i as usize));
+            a11y_words::popup_said(on.map(String::as_str), popup.picked().is_some())
+        })
     }
 }
 

@@ -10,6 +10,11 @@ export interface CandidatePage {
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
  *  and candidates. handedBack: the engine left the key; after that the keyboard does what it does in the field
  *  (Enter: the field's action; Backspace: delete the character before the cursor). */
+export interface RecentCleared {
+  fromMinute: number;
+  said: string;
+}
+
 export interface KeyReply {
   commit: string;
   deleteBefore: number;
@@ -435,6 +440,9 @@ export interface MethodMenu {
   current?: number;
 }
 
+/** What holding the space does now, of space_long_press_behavior as [stored]; null where the hold is not taken. */
+export function spaceHeld(stored: string, talks: boolean): string | null;
+
 export function methodMenu(enabled: string[], current: string, fit: number, toward: string | null): MethodMenu;
 
 /** Shift (none, once, lock) as a field's capitals turn it on and off. */
@@ -496,8 +504,26 @@ export interface Asks {
 
 /** What the keyboard writes into the field and where that leaves the cursor (youmo-board's session). Each call gives the
  *  writes to make. */
+/** What 复制 or 剪切 takes. */
+export interface FieldTaken {
+  /** selected, empty, wait (asked again), unread (left alone) or all. */
+  kind: string;
+  /** The whole field's, for all. */
+  text: string;
+}
+
 export class Editing {
   constructor();
+  /** takeOut's kind before the whole field is read, by the text's end: read where it is to be. */
+  takes(near: string | null, cursor: number | null): string;
+  /** Each side read up to [asked] units, and the cursor. */
+  takeOut(before: string | null, after: string | null, cursor: number | null, asked: number): FieldTaken;
+  /** 剪切 of the whole field, its text on the pasteboard. */
+  cutAll(before: string, after: string): FieldEdit[];
+  /** Text read before the cursor, by which sameField tells the field. */
+  saw(before: string, cursor: number): void;
+  /** The app started input again in a field like the one before: whether its text and cursor are as the writes left them. */
+  sameField(before: string | null, cursor: number | null): boolean;
   /** Backspace's swipe begins, the cursor and the field as read: not sure where it is, the swipe does nothing. */
   beginSelect(at: number | null, before: string | null, selected: string, after: string | null): void;
   /** Something else acts on the field: neither swipe goes on. */
@@ -703,6 +729,10 @@ export class Handwriting {
   turn(): InkTurn | null;
   /** The reading turn gave; null where the input method writes on no keys, or the engine failed (logged). */
   deliver(engine: Engine, learning: boolean): KeyReply | null;
+  /** The same field's input restarting, before the engine's input ends: the ink goes on, its reading taken back from the
+   *  engine till toldAgain. */
+  goOn(engine: Engine, learning: boolean): KeyReply | null;
+  toldAgain(engine: Engine, learning: boolean): KeyReply | null;
   /** The strokes of the piece the engine ended, to fade; null too where it failed (logged). */
   followed(engine: Engine): number[][] | null;
   /** The keyboard is gone; a run going is not waited for. Must be called: notice keeps this one and its models alive. */
@@ -727,6 +757,8 @@ export class InputMethods {
   switchQuick(nowMs: number, quick: boolean): boolean;
   /** 中英切换; false with nothing to go to. */
   switchLanguage(): boolean;
+  /** 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to. */
+  switchFirst(): boolean;
   /** The command [name]'s switch to an input method: whether it is in the user's list; null for another command. */
   switchNamed(name: string): boolean | null;
   /** Where 🌐 would go now, nothing changed. */
@@ -840,8 +872,9 @@ export class Engine {
    *  (back to as installed). False if there is nothing to clear yet (the learning not there before the first
    *  unlock); throws if the record could not be written. */
   clearLearned(all: boolean): boolean;
-  /** 清掉最近: span TenMinutes, Hour or Today; as clearLearned answers. */
-  clearRecent(span: string): boolean;
+  /** 清掉最近: span TenMinutes, Hour or Today. The minute since the epoch cleared from and what to say; null where
+   *  clearLearned answers false. */
+  clearRecent(span: string): RecentCleared | null;
   /** The user's custom phrases as formatPhrases wrote them (empty: none, the built-in ones alone), 常用词 as
    *  formatCommonWords did, and 生僻字屏蔽 as RareChars.updated did (empty: off). */
   setAdditions(phrases: string, commonWords: string, rareChars: string): void;
@@ -867,6 +900,9 @@ export class Engine {
   exportWords(to: string): Exported;
   /** Android's 退回恢复前: the learning as it was before the last restore was merged in. */
   revertWords(): void;
+  /** Once a restore was merged as an engine opened on dir: its imported words past the keyboard's memory taken back, how
+   *  many. */
+  trimRestored(dir: string): number;
   /** Imports from, which prepareImport wrote of the file named name and said holds words (undefined: a backup). One
    *  that throws may have done part of it; importing it again does the rest. */
   importPrepared(from: string, name: string, words: number | undefined): ImportDone;
@@ -1102,15 +1138,17 @@ export interface Exported {
   empty: boolean;
 }
 
-/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in), 'unsaved' (some
- *  of it in memory alone: open another engine before importing it again), 'full' (no room with those imported before)
- *  or 'gone' (no such file). */
+/** What Engine.importPrepared did: outcome 'words' with the counts, 'restored' (a backup merged in, dropped of its
+ *  imported words past the keyboard's memory), 'undropped' (those past it not let go), 'unsaved' (some of it in memory
+ *  alone: open another engine before importing it again), 'full' (no room with those imported before) or 'gone' (no
+ *  such file). */
 export interface ImportDone {
   outcome: string;
   imported: number;
   added: number;
   blocked: number;
   unread: number;
+  dropped: number;
 }
 
 /** A word list's layout by DictionaryFormat.Detected's names; charset empty for UTF-8. */
@@ -2089,6 +2127,8 @@ export interface UserLayout {
   description?: string | null;
   cells: LayoutCell[];
   uses: LayoutUse[];
+  /** The 码表 with every key of theirs on it. */
+  tables: string[];
   /** The app's keyboard it is typed as. */
   typedAs: string;
   /** Its letters' groups where they are no keyboard's of the app's. */
@@ -2104,16 +2144,22 @@ export interface LayoutReport {
   actions: LayoutAction[];
 }
 
-/** What a key (its label, else its id) does that its base's of its id does not; gesture send, swipe-up, swipe-down, long-press,
- *  double-tap, item (of a long press's list) or menu. */
+/** What a key (its label, else its id) does tapped that its base's of its id does not. */
 export interface LayoutAction {
   key: string;
-  gesture: string;
   action: string;
 }
 
 /** The app's board id as its file's text, null for none. */
 export function builtInLayout(id: string): string | null;
+/** key_lists and key_swipes as they are to be stored. */
+export interface LayoutGestures {
+  lists: string;
+  swipes: string;
+}
+/** key_lists (lists, '' where not stored) and key_swipes with what 0.8.0 took from the user's layouts in home moved in,
+ *  those of used first; null where there is nothing to store. */
+export function layoutGestures(home: string, used: string[], lists: string, swipes: string): LayoutGestures | null;
 /** The layout of the user's file's text; null where it does not read. */
 export function readLayout(text: string): UserLayout | null;
 /** text checked off the calling thread, every scene of it built: as an import (strict), or as one already taken. theme a
@@ -2322,8 +2368,8 @@ export class Clips {
   /** The kinds of a page's clips, told on libuv's thread. */
   kindsLater(favorites: boolean): Promise<ClipKinds>;
   get(id: number): Clip | null;
-  /** False for one not kept: blank, too long or no room for any. */
-  add(text: string, now: number, limit: number): boolean;
+  /** Its id, the first of 最近; null for one not kept: blank, too long or no room for any. */
+  add(text: string, now: number, limit: number): number | null;
   trim(limit: number): number;
   /** 'added', 'already' or 'gone'. */
   favorite(id: number, now: number): string;
@@ -2780,6 +2826,9 @@ export function doubleSpaceSecond(composing: boolean, before: number): string;
 /** The text of the setting double_space's choice, half-width without chineseMarks (英文标点); '' for off. */
 export function doubleSpaceText(choice: string, chineseMarks: boolean): string;
 
+/** 回车键直接发送 in a field whose Return is a new line: the action Return runs instead (EnterKeyType), none to leave it. */
+export function returnSends(pattern: number, app: string, placeholder: string): number | null;
+
 /** Long-press Return's 换行 and the clipboard's ⏎ in a field of pattern whose Return is a new line, or sends: 'key'
  *  Return's key, 'text' '\n' typed (a chat's 发送 never run), each after what is typed is committed; 'return' Return's
  *  own (search, done, go, a field of code). */
@@ -2912,12 +2961,14 @@ export function turnBase(dir: string, name: string, on: boolean): Promise<BasePi
 /** false where one of its files stays. */
 export function deleteBase(dir: string, name: string): Promise<boolean>;
 
-/** The dictionaries on compiled for the text pack in packFd into merged.ymd, which the keyboard reads at its next field. */
-export function makeBase(dir: string, packFd: number, packOffset: number, packLength: number): Promise<BaseMade>;
+/** The dictionaries on compiled for the text pack in packFd into merged.ymd, which the keyboard reads at its next field,
+ *  and indexed for the code tables and 笔画 among ims, the input methods on. */
+export function makeBase(dir: string, packFd: number, packOffset: number, packLength: number, ims: string[]): Promise<BaseMade>;
 
 /** The compiled file behind its sources or for another pack: makeBase owed. unasked (not the user's own look at the
  *  dictionaries): not where it failed on them, or ended the app twice. */
-export function baseOwed(dir: string, packFd: number, packOffset: number, packLength: number, unasked: boolean): Promise<boolean>;
+export function baseOwed(dir: string, packFd: number, packOffset: number, packLength: number, ims: string[], unasked: boolean):
+  Promise<boolean>;
 
 /** Tapped: deleteBefore/deleteAfter UTF-16 units go, text in their place, the cursor cursor units into it. */
 export interface AddressOffer {
@@ -3143,6 +3194,8 @@ export class SwipePageDoor {
   editorAddCommand(command: string): boolean;
   /** left, right: none where the dialog does not show them. */
   saveKey(slotKey: string, up: SwipeSlotData, down: SwipeSlotData, left?: SwipeSlotData | null, right?: SwipeSlotData | null): boolean;
+  /** The scroll lists as stored now, before one is edited over them; the editor open keeps its own. */
+  takeScroll(stored: string): void;
   saveScroll(): boolean;
   resetScroll(id: string): boolean;
   scrollNewer(): boolean;

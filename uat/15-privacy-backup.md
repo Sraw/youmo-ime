@@ -483,18 +483,32 @@
 - **JVM**：没有：门在 hypium 外；收藏的并入同 PR-99 由 youmo-kept 查；设备上手工。
 
 ### PR-143 [P1] iOS、鸿蒙：恢复安卓的备份后，说清哪些命令这台手机用不了，都留着
-- **前提**：iPhone 或鸿蒙；安卓上做的备份：滑动里有 **选中至文首**、**选中至文尾**、**滑选**，滑动列里有 **撤销**，两指上滑是 **悬浮键盘**，点宠物是 **全选**，**长按空格** 是 **轮换输入法**（`uat/fixtures/backups/android-commands.youmobackup`）。
+- **前提**：iPhone 或鸿蒙；安卓上做的备份：滑动里有 **选中至文首**、**选中至文尾**、**滑选**，滑动列里有 **撤销**，两指上滑是 **悬浮键盘**，点宠物是 **全选**（`uat/fixtures/backups/android-commands.youmobackup`）。
 - **操作**：**从备份恢复** 它，看恢复完的提示；字体调到最大再恢复一次；开着旁白（屏幕朗读）再看一次。在这台手机上 **备份全部**，拿回安卓恢复，看这些命令。另外在这台手机上恢复一份它自己的、没动过这些设置的备份。
-- **预期**：iPhone 上弹窗写「已恢复，键盘下次打开时生效」和「有 7 个命令这台手机用不了：全选、撤销、选中至文首、……。都留着，换回安卓照常。」，每个只说一次，名字和设置里的一样；鸿蒙上只有「撤销、长按空格轮换输入法」（不是短提示，要点 **确定**）。只说自己改过的：安卓出厂就有的（A 键上的全选、栏上的撤销、重做、手写、麦克风）不说；选用的自己的布局里，键上的命令也算；什么都没改过的备份还是原来那句。备份来自鸿蒙、鸿蒙上都能用的，写「换回鸿蒙照常」。恢复没做完、同一次打开 App 里 **接着做上次恢复** 做完的，也说；App 重开以后才做完的不说。最大字体下能滑着看全，按钮点得到；读屏整句念。拿回安卓后每个命令都在原来的位置。安卓什么都做得到，不出。
+- **预期**：iPhone 上弹窗写「已恢复，键盘下次打开时生效」和「有 7 个命令这台手机用不了：全选、撤销、选中至文首、……。都留着，换回安卓照常。」，每个只说一次，名字和设置里的一样；鸿蒙上只有「撤销」（不是短提示，要点 **确定**）。只说自己改过的：安卓出厂就有的（A 键上的全选、栏上的撤销、重做、手写、麦克风）不说；选用的自己的布局里，键上的命令也算；什么都没改过的备份还是原来那句。备份来自鸿蒙、鸿蒙上都能用的，写「换回鸿蒙照常」。恢复没做完、同一次打开 App 里 **接着做上次恢复** 做完的，也说；App 重开以后才做完的不说。最大字体下能滑着看全，按钮点得到；读屏整句念。拿回安卓后每个命令都在原来的位置。安卓什么都做得到，不出。
 - **Rust**：youmo-backup `a_backup_nobody_set_anything_in_says_nothing`、`each_list_the_user_set_is_looked_into`、`the_keys_of_a_layout_chosen_are_looked_into`、`it_works_on_the_phone_it_is_from_or_on_android`；来回一趟都还在、在那边改了别的也在：ffi-ohos `androids_commands_come_back_from_the_phones_that_do_not_do_them`（两个平台各一遍）。
 - **iOS**：`BackupTests/testWhatThisKeyboardDoesNotDoIsSaidAndKept`、`BackupUITests` 的 `testRestoredFromAndroid`（两种字体各一张图）。
 - **鸿蒙**：设备脚本 PR-143；`Backup.test.ets` 的 `names what a restore brought that this keyboard does not do`。
 
+### PR-145 [P1] 鸿蒙：学习备份的恢复、退回还没做时，不备份也不恢复
+- **前提**：鸿蒙；**学习备份** 里有备份，也恢复过一次。
+- **操作**：点一份备份的恢复（或 **退回恢复前**），不打开键盘，去 **备份与恢复** 点 **备份全部**，再选 **从备份恢复**。打开一次键盘，回来再做。
+- **预期**：两样都提示先打开一次键盘，什么都没动；打开过键盘就能做，备份里有刚恢复的学习。只排着删除时不拦。
+- **单测**：`Settings.test.ets` 的 `a_restore_or_a_revert_not_done_yet_is_waited_for`。
+
+### PR-147 [P1] iPhone、鸿蒙：备份里没有的那几样清空，太大没带上的不清
+- **前提**：iPhone 或鸿蒙，加了自定义短语和常用词；一份同一平台做的、没有常用词的备份。
+- **操作**：**从备份恢复** 它，看确认框；恢复后看 **常用词**；再 **撤销上次恢复**。另外恢复一份自定义短语超过 16 MB、没能带上的备份。
+- **预期**：确认框写着会清空常用词，这个平台有页面、备份里没有的都列出来，手机上本来就没有的也列：生僻字屏蔽、快速输入、标点等配置，鸿蒙还有语音写法（iPhone 只带着它，不列也不清）；恢复后常用词是空的，撤销后回来。没带上短语的那份不清手机上的短语。学到的词只合并，从不清。
+- **Rust**：youmo-backup 的 `export/tests.rs`（太大的不在 `owns` 里）、`inspect/tests.rs`；ffi-ohos 的 `tests/backup.rs` 的 `what_this_platforms_backup_has_none_of_is_cleared_and_back_with_an_undo`。
+- **iOS**：`BackupTests/testWhatTheBackupHasNoneOfIsClearedAndSaidAndBackWithUndo`。
+- **鸿蒙**：harness 的 `RestoresHarness/whatTheBackupHasNoneOfIsClearedAndBackWithUndo`；确认框的字见 `Backup.test.ets`。
+
 ### PR-144 [P1] 资源包正在导入时不恢复备份
 - **前提**：**资源包** 里正在导入一个包。
 - **操作**：**备份与恢复 → 从备份恢复**，选一份备份。
-- **预期**：提示正在导入，不出确认框；导入完再选就行。反过来，恢复正在做时不开始导入，提示正在恢复备份。
-- **JVM**：`BackupFragmentTest.aBackupPickedWhileAPackIsImportedWaits`、`nothingIsImportedOrRestoredWhileARestoreRuns`；设备上不跑。
+- **预期**：提示正在导入，不出确认框；导入完再选就行；资源包页在问要不要替换时，提示先去那里选。反过来，恢复正在做时不开始导入，提示正在恢复备份。选的是学到的词的备份（`.fxlb`）时，和学习备份页的 **恢复学到的词** 一样问要不要合并，确定后合并。
+- **JVM**：`BackupFragmentTest.aBackupPickedWhileAPackIsImportedWaits`、`nothingIsImportedOrRestoredWhileARestoreRuns`、`aLearningBackupPickedAsksToBeMerged`、`aLearningBackupPickedWithTheEngineNotLoadedSaysSo`（引擎没加载时照说，不说成不是本应用的备份），`PackImportsTest.theReplaceQuestionWaitsForThePagesAnswerOneFileAtATime`（问着要不要替换时的那句）；设备上不跑。
 
 ### PR-101 [P1] 上次恢复留下的旧文件导出成 zip；写到一半失败时说清楚
 - **前提**：B0；留下一次中断的恢复（恢复中 `am force-stop`），备份页出现「上次恢复留下的旧文件」。

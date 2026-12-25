@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::SyllableMatches;
-use super::flags::ABBREV;
-use super::keys::{Slips, same_bits};
+use super::flags::{ABBREV, FIXED, SWAP_IN, SWAP_OUT};
+use super::keys::{Meant, Slip, Slips, same_bits};
 use crate::data::NO_WORD;
 use std::cell::OnceCell;
 use std::sync::Arc;
@@ -122,7 +122,13 @@ pub(crate) struct GraphEdges {
     against: Vec<Option<Box<[f32]>>>,
     slips: Vec<Option<Slips>>,
     initials_alone: bool,
+    // per position, how edges lead there: WHOLE, SWAPPED or both
+    reached: Vec<u8>,
 }
+
+// a syllable ends there; one whose last key is the next one's first
+const WHOLE: u8 = 1;
+const SWAPPED: u8 = 2;
 
 fn next_id() -> u64 {
     static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -152,22 +158,20 @@ impl GraphEdges {
             against: Vec::new(),
             slips: Vec::new(),
             initials_alone,
+            reached: vec![0; n + 1],
         };
         let start = skip_separators(input, 0);
-        let mut reachable = vec![false; n + 1];
-        reachable[start] = true;
+        edges.reached[start] = WHOLE;
         for at in 0..=n {
             edges.first_edge[at] = edges.to.len() as u32;
-            if at == n || !reachable[at] {
+            if at == n || edges.reached[at] == 0 {
                 continue;
             }
             let before = edges.to.len();
             walk(at, &mut edges);
-            if edges.to.len() == before {
+            let starts = (before..edges.to.len()).any(|e| edges.fixing(e) & (SWAP_IN | SWAP_OUT) == 0);
+            if !starts && edges.reached[at] & WHOLE != 0 {
                 edges.add(at, 1, Kind::Raw, Matches::Shared(0));
-            }
-            for e in before..edges.to.len() {
-                reachable[edges.to[e] as usize] = true;
             }
         }
         edges.first_edge[n + 1] = edges.to.len() as u32;
@@ -193,6 +197,16 @@ impl GraphEdges {
         }
     }
 
+    // the shared matches are fixed by none
+    fn fixing(&self, e: usize) -> i32 {
+        (self.matches[e] as usize).checked_sub(self.arena.len()).map_or(0, |own| self.own[own].fixing())
+    }
+
+    /// Whether a syllable whose last key is the next one's first ends at [at].
+    pub fn swapped_to(&self, at: usize) -> bool {
+        self.reached[at] & SWAPPED != 0
+    }
+
     /// An edge over [length] units at [at], past any following separators.
     pub fn add(&mut self, at: usize, length: usize, kind: Kind, m: Matches) {
         self.add_with(at, length, kind, m, None, None);
@@ -213,6 +227,12 @@ impl GraphEdges {
         if !self.initials_alone && kind == Kind::Initial && end < self.input.len() {
             return;
         }
+        let fixing = if let Matches::Own(m) = &m { m.fixing() } else { 0 };
+        // no syllable ends at [at]: only the second of two with keys swapped starts there
+        if self.reached[at] == SWAPPED && fixing & SWAP_IN == 0 {
+            return;
+        }
+        self.reached[end] |= if fixing & SWAP_OUT != 0 { SWAPPED } else { WHOLE };
         self.from.push(at as u32);
         self.to.push(end as u32);
         self.kind.push(kind);
@@ -276,6 +296,11 @@ impl SyllableGraph {
         if i < self.arena.len() { &self.arena[i] } else { &self.own[i - self.arena.len()] }
     }
 
+    /// Whether a word may start at [at]: not where only a syllable whose last key is the next one's first ends.
+    pub fn starts_word(&self, at: usize) -> bool {
+        self.edges(at).any(|e| self.matches(e).fixing() & SWAP_IN == 0)
+    }
+
     /// Summed over the edge's two-letter keys: 0 tapped on the letter's side, up to 1 at the far edge.
     #[inline]
     pub fn against(&self, e: usize, i: usize) -> f32 {
@@ -293,6 +318,26 @@ impl SyllableGraph {
     #[inline]
     pub fn is_slip(&self, e: usize) -> bool {
         self.slips(e).is_some()
+    }
+
+    /// The keys [edge] reads as [syllable] means at each place of the input it reads otherwise.
+    pub fn meant(&self, edge: usize, syllable: i32) -> Meant {
+        let i = self.matches(edge).syllables.iter().position(|&s| s == syllable);
+        let Some((slips, i)) = self.slips(edge).zip(i) else { return Meant::new() };
+        slips.meant(i, self.edge_text(edge)).into_iter().map(|(at, k)| (self.from(edge) + at, k)).collect()
+    }
+
+    /// Where in [edge], and how, a key is read as [syllable] other than as typed.
+    pub fn slip(&self, edge: usize, syllable: i32) -> Option<(usize, Slip)> {
+        let i = self.matches(edge).syllables.iter().position(|&s| s == syllable)?;
+        self.slips(edge).map(|s| s.slip(i))
+    }
+
+    /// How [edge] reads [syllable] through a key pressed twice, left out or swapped (flags), and None if not so.
+    pub fn fix(&self, edge: usize, syllable: i32) -> Option<i32> {
+        let m = self.matches(edge);
+        let i = m.syllables.iter().position(|&s| s == syllable)?;
+        Some(m.flags[i]).filter(|f| f & FIXED != 0)
     }
 
     /// Log10; 0 for none.
@@ -376,21 +421,23 @@ impl SyllableGraph {
 
     fn drop_edges(&self, drop: impl Fn(&Self, usize) -> bool) -> SyllableGraph {
         let end = self.end();
-        let mut reached = vec![false; end + 1];
-        reached[self.start] = true;
+        let mut reached = vec![0; end + 1];
+        reached[self.start] = WHOLE;
         let mut kept = Vec::with_capacity(self.edge_count());
         let mut first = vec![0u32; end + 2];
         for at in 0..=end {
             first[at] = kept.len() as u32;
-            if !reached[at] {
+            if reached[at] == 0 {
                 continue;
             }
             for e in self.edges(at) {
-                if drop(self, e) {
+                let fixing = self.matches(e).fixing();
+                let after = if fixing & SWAP_IN != 0 { SWAPPED } else { WHOLE };
+                if reached[at] & after == 0 || drop(self, e) {
                     continue;
                 }
                 kept.push(e);
-                reached[self.to(e)] = true;
+                reached[self.to(e)] |= if fixing & SWAP_OUT != 0 { SWAPPED } else { WHOLE };
             }
         }
         first[end + 1] = kept.len() as u32;
@@ -471,7 +518,10 @@ impl SyllableGraph {
             };
             slips.push(old_slips.map(|s| {
                 let mut out = Slips::default();
-                kept.iter().for_each(|&i| out.add(s.cost(i), s.at(i), s.meant(i)));
+                kept.iter().for_each(|&i| {
+                    let (at, slip) = s.slip(i);
+                    out.add(s.cost(i), at, slip);
+                });
                 out
             }));
             if let Some(Some(a)) = self.edge_against.as_mut().map(|a| &mut a[e]) {

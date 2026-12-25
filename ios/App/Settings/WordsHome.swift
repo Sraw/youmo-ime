@@ -44,7 +44,7 @@ struct WordsHome: View {
                 }
                 .accessibilityIdentifier("baseDictionaries")
                 NavigationLink { KeptBackupsView() } label: {
-                    SettingLabel(title: "学习备份", summary: "从备份恢复，或退回恢复前")
+                    SettingLabel(title: "学习备份", summary: "恢复学到的词，或退回恢复前")
                 }
                 .accessibilityIdentifier("learningBackups")
             }

@@ -493,7 +493,7 @@ class CustomKeyboardTest {
     fun anInputStartAsksTheLayoutsAsLastListed() {
         val wubi = InputMethodCatalog.TABLES.keys.first { InputMethodCatalog.hasTableKeys(it) }
         val picker = KeyboardPicker(context) { wubi }
-        assertTrue(own("my-qwerty")!!.tableExtras)
+        assertEquals("abcdefghijklmnopqrstuvwxyz;*", own("my-qwerty")!!.tableKeys)
         // listed off the main thread; an earlier test's listing drained first, so none lands late
         CustomKeyboards.awaitListed()
         CustomKeyboards.relist()

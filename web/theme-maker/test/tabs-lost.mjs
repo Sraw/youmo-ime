@@ -348,6 +348,34 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
       await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
     }
   });
+  // ---- the browser would not open the store as the page came: tried again, and where it lasts nothing goes over the draft there ----
+  for (const which of [THEME, LAYOUT]) await part('a draft that could not be read, ' + which, async () => {
+    const failing = async (times) => {
+      const { identifier } = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__fails = ${times}; { const open = IDBFactory.prototype.open; IDBFactory.prototype.open = function (...x) {
+        if (window.__fails-- <= 0) return open.apply(this, x);
+        const r = { error: new DOMException('no', 'UnknownError') }; setTimeout(() => r.onerror()); return r; }; }` });
+      try { return await a.from(which); } finally { await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
+    };
+    await make(which, '旧稿');
+    const whole = JSON.stringify(await a.draft(which));
+    check(await failing(1) === 'ask' && /「旧稿」/.test(await question()), which + ': the store opened at the second try: the draft asked about as ever');
+    check(await failing(1e9) === 'new', which + ': the store never opened: 新建');
+    const said = await a.js(`document.getElementById('toast').classList.contains('on') && document.getElementById('toast').textContent`);
+    check(/^这次读不到草稿，也不会存草稿/.test(said), 'and it is said: ' + said);
+    await a.js('window.__fails = 0'); // it would open now: still not written
+    await a.start();
+    await a.call('新做的');
+    await wait(900);
+    await a.call('又改了');
+    await wait(900);
+    check(JSON.stringify(await a.draft(which)) === whole, 'edited twice: the draft as it was');
+    await press(other(which));
+    check(/「又改了」没能存进草稿/.test(await asked('the question before the other tab')), 'the other tab pressed: said that it is not kept');
+    await stay();
+    check(await a.from(which) === 'ask' && /「旧稿」/.test(await question()), 'loaded again: the draft asked about');
+    await restore();
+    check(await a.name() === '旧稿' && JSON.stringify(await a.draft(which)) === whole, 'and whole');
+  });
   await a.from(THEME);
   await a.wipe();
 }

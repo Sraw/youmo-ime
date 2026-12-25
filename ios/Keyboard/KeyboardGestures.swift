@@ -21,6 +21,7 @@ extension KeyboardViewController: GestureField {
         case .command("unicode"): unicodeInput()
         case .command("newline"): newline()
         case .command("choose_keyboard"):
+            typedIn()
             lettersForSwitch()
             panels.chooseKeyboard()
         case .command("trad_simp"): panels.act("trad_simp")
@@ -35,12 +36,13 @@ extension KeyboardViewController: GestureField {
         case .command("chaizi"): chaizi()
         case .command("toolbar"): panels.toggleToolbar()
         case .command("panel"): panels.togglePanel()
-        case .command("hide_keyboard"): hideKeyboard()
+        case .command("hide_keyboard"):
+            typedIn()
+            hideKeyboard()
         case .command("repeat_commit"): repeatCommit()
         case let .command(name) where name.hasPrefix("candidate_"): pickPlace(name)
         case .command("new_line"):
-            // where Return searches or sends the field may be one line, a break in it a space
-            if takesNewLine(plainReturn: FieldTraits(proxy).returnKey == .default) { lineBreak() } else { notices.say("这个框不能换行") }
+            if FieldTraits(proxy).breaksLines { lineBreak() } else { notices.say("这个框不能换行") }
         case .command("delete_word"): deleteWord()
         case .command("kaomoji"): panels.openKaomoji()
         case .command("clipboard_favorites"): panels.act("clipboard_favorites")
@@ -74,6 +76,11 @@ extension KeyboardViewController: GestureField {
         case let .method(im):
             choose(im)
             lettersForSwitch()
+        // a number pad opened by hand stays, as Android's
+        case .spaceHeld("Enumerate"): if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
+        case .spaceHeld("ToggleActivate"): switchMethod { Typing.shared.switchFirst() }
+        case .spaceHeld("ShowPicker"): showPicker()
+        case .spaceHeld: break
         case let .stroke(s): stroke(s)
         case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):
@@ -173,6 +180,7 @@ extension KeyboardViewController: GestureField {
         gestures.cancel()
         gestures.stop()
         clearsStart()
+        if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
         keys.touches.settings = KeySettings(Shared.settings)
         keys.touches.feedback.fx = FxSettings(Shared.settings)
         keys.touches.password = t.password
@@ -277,4 +285,9 @@ extension KeyboardViewController: GestureField {
     }
 
     func hold(_ text: String) { notices.say(text, undo: nil, holds: true) }
+}
+
+extension FieldTraits {
+    /// 换行 breaks a line here rather than doing as Return.
+    var breaksLines: Bool { takesNewLine(plainReturn: returnKey == .default, sends: returnKey == .send, plainText: !code && !number) }
 }

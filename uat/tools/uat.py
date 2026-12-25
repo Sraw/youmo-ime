@@ -1677,7 +1677,7 @@ class Device(Driver):
             self.tap_text("展开工具栏", where="ime", scroll=False)
 
     def hide_keyboard(self):
-        n = self.screen().find(desc="隐藏键盘", where="ime")
+        n = self.screen().find(desc="收起键盘", where="ime")
         if n:
             self.tap(n.c)
             self._kb_at = None   # gone: the next one up slides in again
@@ -2223,7 +2223,7 @@ HARMONY_SETTING_PAGES = {
                 "engine/ShuangpinKeysShown", "engine/ShuangpinUnpairedSlips", "engine/WubiVersion", "engine/Stroke/",
                 "engine/EnglishSuggest", "engine/EnglishAutoSpace"],
     "typing": ["key-drawing", "stroke-lift", "stroke_plain_keys", "auto_pairs", "addresses", "pause", "double-space", "aux-import",
-               "fuzzy", "fuzzy-", "engine/StrokeSingles", "engine/StrokeMode", "engine/ToneMode", "engine/Prediction", "engine/SpacePicksPrediction",
+               "fuzzy", "fuzzy-", "corrections", "engine/StrokeSingles", "engine/StrokeMode", "engine/ToneMode", "engine/Prediction", "engine/SpacePicksPrediction",
                "engine/Emoji", "engine/Symbols", "engine/BuiltInPhrases", "engine/ModelLevel", "engine/CandidateReading",
                "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode", "engine/FuzzyEven"],
     "words": ["words-", "items-", "custom-phrases", "quick-phrases", "common-words", "rare-chars", "base-dictionaries",
@@ -5968,7 +5968,7 @@ REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
 # each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
-UNSHOWN = {"android": 221, "harmony": 1038, "ios": 662}
+UNSHOWN = {"android": 221, "harmony": 1022, "ios": 650}
 
 
 def crate_problems(root):

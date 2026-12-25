@@ -58,7 +58,7 @@ class RustBackupsTest {
     private fun caps(platform: BackupPlatform, phone: File): BackupCaps {
         val android = platform == BackupPlatform.ANDROID
         val owns = listOf(BackupKind.CUSTOM_PHRASE, BackupKind.COMMON_WORDS, BackupKind.RARE_CHARS, BackupKind.VOICE_WRITING,
-            BackupKind.QUICK_PHRASE, BackupKind.FCITX_CONFIG)
+            BackupKind.QUICK_PHRASE, BackupKind.FCITX_CONFIG).filter { it != BackupKind.VOICE_WRITING || platform != BackupPlatform.IOS }
         val restores = BackupKind.entries.filter {
             when (it) {
                 BackupKind.FAVORITES, BackupKind.ANDROID -> android
@@ -68,7 +68,7 @@ class RustBackupsTest {
         fun builtIn(id: String, light: Boolean = true) = BackupBuiltIn(id, id, light, true)
         val themes = listOf(builtIn("pixel"), builtIn("material"), builtIn("amoled-black", false)) +
             if (android) listOf(builtIn("monet")) else emptyList()
-        return BackupCaps(platform, "0.7.2", restores, if (android) owns else emptyList(), themes, listOf("pinyin", "en"),
+        return BackupCaps(platform, "0.7.2", restores, owns, themes, listOf("pinyin", "en"),
             listOf(BackupRoom(phone.path, 1L shl 40, 0u)))
     }
 

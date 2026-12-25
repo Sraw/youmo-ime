@@ -4,7 +4,7 @@
 //! How a [TableSession] ranks a code (`TableSession.rank` and its helpers).
 
 use super::lookup::{java_compare, own_first};
-use super::merged::{Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
+use super::merged::{Coded, Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
 use super::saved::{ByCode, is_saved};
@@ -90,11 +90,14 @@ impl<'d> TableSession<'d> {
         // one blocked everywhere keeps nothing from outside out; [Ranking::only] still lets nothing commit itself there
         let lone = self.alone(&coded, &hidden).filter(|_| spelt.is_empty());
         let alone = lone.is_some_and(|t| !shared.blocked(&t));
-        let others: Vec<Item> = (if alone { shared.mine(code) } else { shared.words(code) })
-            .into_iter()
-            .filter(|(c, t)| !is_saved(saved, c, t))
-            .map(Item::outside)
-            .collect();
+        let (others, longer) = if alone {
+            (shared.mine(code), Box::new(std::iter::empty()) as Box<dyn Iterator<Item = Coded> + 'd>)
+        } else if o.sort_by_code_length {
+            shared.by_length(code)
+        } else {
+            (shared.words(code), shared.longer(code, false))
+        };
+        let others: Vec<Item> = others.into_iter().filter(|(c, t)| !is_saved(saved, c, t)).map(Item::outside).collect();
         let coded_count = coded.len();
         let mut entries = coded;
         entries.extend_from_slice(&spelt);
@@ -111,17 +114,8 @@ impl<'d> TableSession<'d> {
             })
             .collect();
         keys.sort();
-        let tail: Box<dyn Iterator<Item = Item> + 'd> = if alone {
-            Box::new(std::iter::empty())
-        } else {
-            let saved = saved.clone();
-            Box::new(
-                shared
-                    .longer(code, o.sort_by_code_length)
-                    .filter(move |(c, t)| !is_saved(&saved, c, t))
-                    .map(Item::outside),
-            )
-        };
+        let saved = saved.clone();
+        let tail = Box::new(longer.filter(move |(c, t)| !is_saved(&saved, c, t)).map(Item::outside));
         let mut order = MergedOrder::new(keys.clone(), tail, o.sort_by_code_length);
         // the 重码: whole-code candidates past those kept in order; none after the first longer code
         let longer = keys.iter().position(|&k| ((k >> LENGTH_SHIFT) & MAX_LENGTH) > code.len() as i64);

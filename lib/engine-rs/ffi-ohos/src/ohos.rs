@@ -2,10 +2,11 @@
 //! [scene_build] over youmo-scene, every call on the thread that made it (the extension's ArkTS thread). Conversions
 //! only; the logic is the typist's and the scene's.
 
-use crate::clears::{FieldCleared, FieldRestored, Sides};
+use crate::clears::{FieldCleared, FieldRestored, FieldTaken, Sides};
 use crate::dictionaries_door::{Merging, PackAt, merging};
 use crate::editing::{self, FieldEdit};
 use crate::ink;
+use crate::layout_page;
 use crate::layouts;
 use crate::packs;
 use crate::scene::{self, SceneSize};
@@ -124,6 +125,12 @@ pub struct KeyReply {
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types (`typingChars`), [boxes] four numbers apiece
 /// (left, top, right, bottom), [hit] the one pressed.
 #[napi(object)]
+pub struct RecentCleared {
+    pub from_minute: i32,
+    pub said: String,
+}
+
+#[napi(object)]
 pub struct KeyTap {
     pub chars: String,
     pub boxes: Vec<f64>,
@@ -223,6 +230,13 @@ impl From<Reply> for KeyReply {
 
 pub(crate) fn failed(e: String) -> Error {
     Error::new(Status::GenericFailure, e)
+}
+
+/// [typist]'s, opened for one task: what it found is found all the same, so a close that failed is the log's.
+pub(crate) fn close_after(mut typist: Typist) {
+    if let Err(e) = typist.close(0) {
+        hilog(Level::Warn, "a task's engine", &e);
+    }
 }
 
 /// A file the text pack lacks, lying in [fd] as `getRawFdSync` gives a HAP's rawfile: the app's own assets.
@@ -568,10 +582,11 @@ impl Engine {
         self.typist.clear_learned(all).map_err(failed)
     }
 
-    /// 清掉最近 ([span] `TenMinutes`, `Hour`, `Today`), as [clear_learned] answers.
+    /// 清掉最近 ([span] `TenMinutes`, `Hour`, `Today`): none where [clear_learned] answers false.
     #[napi(catch_unwind)]
-    pub fn clear_recent(&self, span: String) -> Result<bool> {
-        self.typist.clear_recent(&span).map_err(failed)
+    pub fn clear_recent(&self, span: String) -> Result<Option<RecentCleared>> {
+        let done = self.typist.clear_recent(&span).map_err(failed)?;
+        Ok(done.map(|c| RecentCleared { from_minute: c.from_minute, said: c.said }))
     }
 
     /// The user's custom phrases as [formatPhrases] wrote them (empty: none, the built-in ones alone), 常用词 as
@@ -657,13 +672,30 @@ impl Engine {
         self.typist.revert_words().map_err(failed)
     }
 
+    /// Once a restore was merged as an engine opened on [dir]: its imported words past what the keyboard's memory holds
+    /// taken back, how many.
+    #[napi(catch_unwind)]
+    pub fn trim_restored(&self, dir: String) -> Result<u32> {
+        let n = self.typist.trim_restored(Path::new(&dir), word_files::MAX_WORDS).map_err(failed)?;
+        Ok(u32::try_from(n).unwrap_or(u32::MAX))
+    }
+
     /// Imports [from], which [prepareImport] wrote of the file named [name] and said holds [words] (null: a backup).
     /// One that throws may have done part of it; importing it again does the rest.
     #[napi(catch_unwind)]
     pub fn import_prepared(&self, from: String, name: String, words: Option<u32>) -> Result<ImportDone> {
-        let none = |outcome: &str| ImportDone { outcome: outcome.into(), imported: 0, added: 0, blocked: 0, unread: 0 };
         let n = |n: u64| u32::try_from(n).unwrap_or(u32::MAX);
-        let done = self.typist.import_prepared(Path::new(&from), &name, words.map(|w| w as usize)).map_err(failed)?;
+        let words = words.map(|w| w as usize);
+        let (done, dropped) =
+            self.typist.import_within(Path::new(&from), &name, words, word_files::MAX_WORDS).map_err(failed)?;
+        let none = |outcome: &str| ImportDone {
+            outcome: outcome.into(),
+            imported: 0,
+            added: 0,
+            blocked: 0,
+            unread: 0,
+            dropped: n(dropped),
+        };
         Ok(match done {
             word_files::ImportDone::Words { imported, added, blocked, unread } => ImportDone {
                 outcome: "words".into(),
@@ -671,9 +703,10 @@ impl Engine {
                 added: n(added),
                 blocked: n(blocked),
                 unread: n(unread),
+                dropped: 0,
             },
-            // Undropped: only import_within takes a restore's batches back, which this door does not
-            word_files::ImportDone::Restored | word_files::ImportDone::Undropped => none("restored"),
+            word_files::ImportDone::Restored => none("restored"),
+            word_files::ImportDone::Undropped => none("undropped"),
             word_files::ImportDone::Unsaved => none("unsaved"),
             word_files::ImportDone::Full => none("full"),
             word_files::ImportDone::Gone => none("gone"),
@@ -687,11 +720,11 @@ impl Engine {
         Ok(rows.into_iter().map(|b| ImportBatch { id: b.id, file: b.file, day: b.day, left: b.left }).collect())
     }
 
-    /// 撤掉这批: [batch] as listed, the user's own words staying. How many went.
+    /// 撤掉这批: [batch] as listed, the user's own words and another batch's staying. How many went.
     #[napi(catch_unwind)]
     pub fn drop_import(&self, batch: ImportBatch) -> Result<u32> {
         let ImportBatch { id, file, day, left } = batch;
-        let n = self.typist.drop_import(&BatchRow { id, file, day, left }).map_err(failed)?;
+        let n = self.typist.drop_import(&BatchRow { id, file, day, left }).map_err(failed)?.unwrap_or(0);
         Ok(u32::try_from(n).unwrap_or(u32::MAX))
     }
 
@@ -919,6 +952,16 @@ impl Handwriting {
     }
 
     #[napi(catch_unwind)]
+    pub fn go_on(&mut self, engine: &mut Engine, learning: bool) -> Option<KeyReply> {
+        self.inner.go_on(&mut engine.typist, learning).map(Into::into)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn told_again(&mut self, engine: &mut Engine, learning: bool) -> Option<KeyReply> {
+        self.inner.told_again(&mut engine.typist, learning).map(Into::into)
+    }
+
+    #[napi(catch_unwind)]
     pub fn followed(&mut self, engine: &Engine) -> Option<Vec<Vec<f64>>> {
         self.inner.followed(&engine.typist).map(points)
     }
@@ -990,6 +1033,12 @@ impl InputMethods {
         self.inner.switch_language()
     }
 
+    /// 长按空格's 在当前输入法和第一个输入法之间切换; false with no other to go to.
+    #[napi(catch_unwind)]
+    pub fn switch_first(&mut self) -> bool {
+        self.inner.switch_first()
+    }
+
     /// The command `name`'s switch to an input method: whether it is in the user's list; null for another command.
     #[napi(catch_unwind)]
     pub fn switch_named(&mut self, name: String) -> Option<bool> {
@@ -1047,6 +1096,11 @@ impl Editing {
     #[napi(catch_unwind)]
     pub fn start(&mut self) {
         self.inner.start();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn same_field(&mut self, before: Option<Utf16String>, cursor: Option<i32>) -> bool {
+        self.inner.same_field(editing::Read { before: lossy(before).as_deref(), cursor })
     }
 
     #[napi(catch_unwind)]
@@ -1312,6 +1366,35 @@ impl Editing {
         let (before, after) = (lossy(before), lossy(after));
         let selected = lossy(Some(selected)).unwrap_or_default();
         self.inner.clear(Sides { before: before.as_deref(), selected: &selected, after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn take_out(
+        &mut self,
+        before: Option<Utf16String>,
+        after: Option<Utf16String>,
+        cursor: Option<i32>,
+        asked: i32,
+    ) -> FieldTaken {
+        let (before, after) = (lossy(before), lossy(after));
+        let sides = Sides { before: before.as_deref(), selected: "", after: after.as_deref() };
+        self.inner.take_out(sides, cursor, asked)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn takes(&mut self, near: Option<Utf16String>, cursor: Option<i32>) -> String {
+        self.inner.takes(lossy(near).as_deref(), cursor).into()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn cut_all(&mut self, before: Utf16String, after: Utf16String) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(Some(before)), lossy(Some(after)));
+        self.inner.cut_all(Sides { before: before.as_deref(), selected: "", after: after.as_deref() })
+    }
+
+    #[napi(catch_unwind)]
+    pub fn saw(&mut self, before: Utf16String, cursor: i32) {
+        self.inner.saw(&lossy(Some(before)).unwrap_or_default(), cursor);
     }
 
     #[napi(catch_unwind)]
@@ -1788,9 +1871,9 @@ pub struct Exported {
     pub empty: bool,
 }
 
-/// What [Engine::import_prepared] did: `words` with the counts, `restored` (a backup merged in), `unsaved` (some of it
-/// in memory alone: open another engine before importing it again), `full` (no room with those imported before) or
-/// `gone` (no such file).
+/// What [Engine::import_prepared] did: `words` with the counts, `restored` (a backup merged in, [dropped] of its imported
+/// words past the keyboard's memory), `undropped` (those past it not let go), `unsaved` (some of it in memory alone: open
+/// another engine before importing it again), `full` (no room with those imported before) or `gone` (no such file).
 #[napi(object)]
 pub struct ImportDone {
     pub outcome: String,
@@ -1798,6 +1881,7 @@ pub struct ImportDone {
     pub added: u32,
     pub blocked: u32,
     pub unread: u32,
+    pub dropped: u32,
 }
 
 /// What [prepare_import] found: `backup` (made at that time by that install, 0 and empty for an older build's), `words`
@@ -1922,9 +2006,9 @@ impl Task for CommonImporting {
             }
             let opened =
                 Policy::new().open_within(pack, self.offset, self.length, PACK_NAME, lent, None, 0, Duration::ZERO)?;
-            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let Some(typist) = opened else { return Err("the text pack did not open".to_string()) };
             let made = typist.import_common_words(&self.list, &bytes);
-            typist.close(0)?;
+            close_after(typist);
             made
         };
         catch_unwind(AssertUnwindSafe(import)).unwrap_or_else(|_| Err("the engine panicked".into())).map_err(failed)
@@ -1977,9 +2061,9 @@ impl Task for RareOpening {
         let open = || {
             let opened =
                 Policy::new().open_within(pack, self.offset, self.length, PACK_NAME, lent, None, 0, Duration::ZERO)?;
-            let Some(mut typist) = opened else { return Err("the text pack did not open".to_string()) };
+            let Some(typist) = opened else { return Err("the text pack did not open".to_string()) };
             let page = typist.rare_page(&self.text);
-            typist.close(0)?;
+            close_after(typist);
             page
         };
         catch_unwind(AssertUnwindSafe(open)).unwrap_or_else(|_| Err("the engine panicked".into())).map_err(failed)
@@ -2418,7 +2502,9 @@ impl Task for Sweeping {
     type JsValue = PacksSwept;
 
     fn compute(&mut self) -> Result<PacksSwept> {
-        let swept = packs::sweep(&youmo_pack::built::checker(), Path::new(&self.dir), self.own);
+        let sweep = || packs::sweep(&youmo_pack::built::checker(), Path::new(&self.dir), self.own);
+        let swept =
+            catch_unwind(AssertUnwindSafe(sweep)).map_err(|_| failed("the packs were not swept".to_string()))?;
         swept.map(|s| PacksSwept { pack: s.pack, part: s.part, held: s.held }).map_err(|e| failed(e.to_string()))
     }
 
@@ -2621,6 +2707,18 @@ pub fn built_in_layout(id: String) -> Option<String> {
 #[napi(catch_unwind)]
 pub fn read_layout(text: String) -> Option<layouts::UserLayout> {
     layouts::read(&text)
+}
+
+/// `key_lists` ([lists], '' where not stored) and `key_swipes` with what 0.8.0 took from the user's layouts in [home]
+/// moved in, those of [used] first; null where there is nothing to store.
+#[napi(catch_unwind)]
+pub fn layout_gestures(
+    home: String,
+    used: Vec<String>,
+    lists: String,
+    swipes: String,
+) -> Option<layout_page::LayoutGestures> {
+    layout_page::gestures(home.as_ref(), &used, &lists, &swipes)
 }
 
 pub struct LayoutChecking {

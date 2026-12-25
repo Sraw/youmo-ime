@@ -9,7 +9,7 @@ struct SwipeKeysView: View {
     /// A key's 确定 refused ([SwipeEditor.tooLong]), as Android and HarmonyOS say it.
     static let tooLongSaid = "所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。"
 
-    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept)
+    @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept, layouts: Self.layouts())
     @State private var tabs: [SwipeTab] = []
     @State private var scrolls: [ScrollRow] = []
     /// 宠物's gestures set.
@@ -100,6 +100,13 @@ struct SwipeKeysView: View {
 
     // MARK: settings
 
+    /// The user's layouts typed on now, a tab each.
+    static func layouts() -> [String] {
+        guard let home = Shared.container else { return [] }
+        Schemes.read()
+        return layoutsTypedOn(home: home.path, stored: SettingValues.stored())
+    }
+
     static func read() -> SwipeSettings {
         let s = Shared.settings
         let on = { (k: String) in s?.object(forKey: k) as? Bool ?? true }
@@ -143,7 +150,8 @@ struct SwipeKeysView: View {
     private func reload() {
         let now = Self.read()
         // another page changed what is stored: the page opened anew on it, a step that would undo that too dropped
-        if now != editor.settings() { editor = SwipeEditor(now: now, undo: Self.kept) }
+        let layouts = Self.layouts()
+        if now != editor.settings() || layouts != editor.layouts() { editor = SwipeEditor(now: now, undo: Self.kept, layouts: layouts) }
         tabs = editor.tabs()
         scrolls = editor.scrollRows()
         pets = PetActionsCard.edited(editor)
@@ -177,9 +185,9 @@ struct SwipeKeysView: View {
 
     // MARK: tabs
 
-    static func title(_ form: String) -> String {
-        ["full": "全键盘", "t9": "九键", "g14": "14 键", "g18": "18 键", "zy9": "注音九键", "zyfull": "注音全键盘",
-         "num": "数字键盘", "fn": "功能键"][form] ?? form
+    static func title(_ t: SwipeTab) -> String {
+        t.title.isEmpty ? ["full": "全键盘", "t9": "九键", "g14": "14 键", "g18": "18 键", "zy9": "注音九键", "zyfull": "注音全键盘",
+         "num": "数字键盘", "fn": "功能键"][t.form] ?? t.form : t.title
     }
 
     private var tabStrip: some View {
@@ -187,7 +195,7 @@ struct SwipeKeysView: View {
             HStack {
                 ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
                     let picked = selecting ? t.keys.filter(selected.contains).count : 0
-                    chip(Self.title(t.form) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
+                    chip(Self.title(t) + (selecting ? " \(picked)/\(t.keys.count)" : t.edited > 0 ? " · 已改 \(t.edited)" : ""),
                          on: i == tab, id: "swipeTab-\(t.form)") { tab = i }
                 }
                 let set = scrolls.filter(\.set).count
@@ -218,6 +226,9 @@ struct SwipeKeysView: View {
                 t.form == "fn" ? "点一个键，改它\(named)做什么。" : "点一个键，改它\(named)做什么，和长按弹出的字符。")
                 .font(.footnote)
             if editor.listsNewer() { Text("长按字符是新版本的应用设置的：原样保留，这里不能改。").font(.footnote) }
+            if editor.swipesNewer() {
+                Text("上下左右滑是新版本的应用设置的：原样保留，这里不能改。").font(.footnote).accessibilityIdentifier("swipesNewer")
+            }
             VStack(spacing: 6) {
                 ForEach(Array(t.rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 4) {
@@ -231,7 +242,7 @@ struct SwipeKeysView: View {
             ForEach(Array(Set(t.rows.flatMap { $0 }.filter(\.elsewhere).map(\.label))).sorted(), id: \.self) { l in
                 Text("这一页的 \(l) 是功能键：长按照常可用，在功能键页改。").font(.caption).foregroundStyle(.secondary)
             }
-        } header: { Text(Self.title(t.form)) }
+        } header: { Text(Self.title(t)) }
     }
 
     private static let functionNames = [
@@ -350,7 +361,8 @@ private struct ItemsEditor: View {
     /// Its key is on no board as it stands: the items in their own order then.
     @State private var drawn = true
     @State private var adding = ""
-    @State private var full = false
+    /// What the last add left out, and why.
+    @State private var left: String?
     @State private var refused = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var textSize
@@ -383,7 +395,7 @@ private struct ItemsEditor: View {
         if let slotKey, drawn {
             MenuStage(editor: editor, slotKey: slotKey, dark: scheme == .dark, version: version) { act {} } refused: { refused = true } placed: { version += 1 }
                 .listRowSeparator(.hidden)
-                .onAppear { drawn = MenuStageView.drawn(slotKey, dark: scheme == .dark) }
+                .onAppear { drawn = MenuStageView.drawn(slotKey, in: editor.layout(), dark: scheme == .dark) }
             // the longest words hold its height, so nothing under it moves
             ZStack(alignment: .topLeading) {
                 Text("选中了「国国国国国国…」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)
@@ -433,14 +445,29 @@ private struct ItemsEditor: View {
         HStack {
             // large text has no room for it all
             TextField(textSize > .xxLarge ? "添加字符" : "添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
-            Button("添加") {
-                act { full = !editor.add(text: adding, mark: nil) }
-                adding = ""
-            }
+            Button("添加", action: add)
             .disabled(adding.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityIdentifier("itemAddButton")
         }
-        if full { Text(long ? "一个键最多 16 个字符，多出的没有加上。" : "一列最多 24 项，多出的没有加上。").font(.footnote) }
+        if let left { Text(left).font(.footnote).accessibilityIdentifier("itemLeft") }
+    }
+
+    private func add() {
+        act {
+            let added = editor.add(text: adding, mark: nil)
+            left = Self.said(added, long: long)
+            // what was refused stays, to be made shorter
+            if added == .added || added == .full { adding = "" }
+        }
+    }
+
+    private static func said(_ added: ListAdded, long: Bool) -> String? {
+        switch added {
+        case .added: return nil
+        case .full: return long ? "一个键最多 16 个字符，多出的没有加上。" : "一列最多 24 项，多出的没有加上。"
+        case .tooLong: return "每项最多 16 个字，没有加上；长的请用滑动的文字。"
+        case .keyCode(let code): return "\(code) 是键盘内部用的按键码，不能设成按键字符。"
+        }
     }
 
     private func mark(_ m: String) -> Binding<Bool> {
@@ -585,7 +612,7 @@ private struct KeyDialog: View {
             Text(on ? name : "\(name)（已关闭）")
         } footer: {
             if !on {
-                Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，在键盘设置里打开。")
+                Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，先到 按键 → 滑动方向 里打开。")
             }
             // 只从没有下滑命令的键起笔: left and right count too, shown only while on
             else if id != "up", ["text", "command", "press"].contains(w.wrappedValue.kind), Self.plainKeys() {

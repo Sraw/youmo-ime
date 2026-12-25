@@ -93,6 +93,7 @@ import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.picker.emojiPicker
 import org.fcitx.fcitx5.android.input.picker.emoticonPicker
 import org.fcitx.fcitx5.android.input.picker.symbolPicker
+import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.FloatingCodeStrip
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
@@ -209,7 +210,7 @@ class InputView(
     private val preeditEmptyState = PreeditEmptyStateComponent()
     private val preedit = PreeditComponent(codeFloats)
 
-    private var codeRowDp = KawaiiBarComponent.preeditHeight(fcitx.runImmediately { inputMethodEntryCached }.uniqueName)
+    private var codeRowDp = KawaiiBarComponent.preeditHeight(fcitx.cached { inputMethodEntryCached }.uniqueName)
     private val commonKeyActionListener = CommonKeyActionListener()
     @VisibleForTesting internal val windowManager = InputWindowManager()
     @VisibleForTesting
@@ -321,38 +322,11 @@ class InputView(
 
     private val keyboardPrefs = AppPrefs.getInstance().keyboard
 
-
-    private val keyboardHeightPercent = keyboardPrefs.keyboardHeightPercent
-    private val keyboardHeightPercentLandscape = keyboardPrefs.keyboardHeightPercentLandscape
-    private val keyboardSidePadding = keyboardPrefs.keyboardSidePadding
-    private val keyboardSidePaddingLandscape = keyboardPrefs.keyboardSidePaddingLandscape
-    private val keyboardBottomPadding = keyboardPrefs.keyboardBottomPadding
-    private val keyboardBottomPaddingLandscape = keyboardPrefs.keyboardBottomPaddingLandscape
-    private val keyboardBottomFlush = keyboardPrefs.keyboardBottomFlush
-    private val keyboardHeightFollowTheme = keyboardPrefs.keyboardHeightFollowTheme
-    private val keyboardSidePaddingFollowTheme = keyboardPrefs.keyboardSidePaddingFollowTheme
-    private val keyboardBottomPaddingFollowTheme = keyboardPrefs.keyboardBottomPaddingFollowTheme
-
-    private val keyboardSizePrefs = listOf(
-        keyboardHeightPercent,
-        keyboardHeightPercentLandscape,
-        keyboardSidePadding,
-        keyboardSidePaddingLandscape,
-        keyboardBottomPadding,
-        keyboardBottomPaddingLandscape,
-        keyboardBottomFlush,
-        keyboardPrefs.keyboardBottomOver,
-        keyboardPrefs.keyboardBottomOverLandscape,
-        keyboardHeightFollowTheme,
-        keyboardSidePaddingFollowTheme,
-        keyboardBottomPaddingFollowTheme,
-    )
-
     private val keyboardSidePaddingPx: Int get() = KeyboardArea.sidePadding(context)
 
     @Keep
     private val onKeyboardSizeChangeListener = ManagedPreferenceProvider.OnChangeListener { key ->
-        if (keyboardSizePrefs.any { it.key == key }) {
+        if (KeyboardArea.sizedBy(key)) {
             SceneTrace.section("keyboard resized") { updateKeyboardSize() }
         }
     }
@@ -402,11 +376,11 @@ class InputView(
         windowManager.addEssentialWindow(symbolPicker)
         windowManager.addEssentialWindow(emojiPicker)
         windowManager.addEssentialWindow(emoticonPicker)
-        // emoji.data parsed off the main thread; the lazy holds the panel back if it opens first
-        viewScope.launch(Dispatchers.IO) { PickerData.Emoji }
+        // emoji.data parsed and the font asked off the main thread; the panel opened first waits for the one and asks what is left of the other
+        viewScope.launch(Dispatchers.IO) { EmojiModifier.askAhead(PickerData.Emoji.flatMap { it.second.asList() }) }
         windowManager.attachWindow(KeyboardWindow)
 
-        broadcaster.onImeUpdate(keyboardWindow.standIn(fcitx.runImmediately { inputMethodEntryCached }))
+        broadcaster.onImeUpdate(keyboardWindow.standIn(fcitx.cached { inputMethodEntryCached }))
 
         val look = ThemeManager.shownLook(theme)
         customBackground.background = ThemePictureDrawable.board(look)
@@ -505,13 +479,13 @@ class InputView(
         abovePet?.let { add(it.view, lParams(wrapContent, wrapContent)) }
         if (codeFloats) preedit.onShown = ::showCodeStrip else toolbarOverRow?.attach()
         codeStrip = if (!codeFloats) null else FloatingCodeStrip(context, theme, preedit.ui.root).also {
-            add(it, lParams(wrapContent, dp(KawaiiBarComponent.stripHeight(fcitx.runImmediately { inputMethodEntryCached }.uniqueName))) {
+            add(it, lParams(wrapContent, dp(KawaiiBarComponent.stripHeight(fcitx.cached { inputMethodEntryCached }.uniqueName))) {
                 topOfParent()
                 leftToLeft = LayoutParams.PARENT_ID
             })
         }
         // over the app above the code row, or over the bar with no room there; at the top left, moved by its translation
-        add(CodeMagnifier(context, theme).also { it.follow(preedit.ui, { roomInset }) { updateCodeRow(fcitx.runImmediately { inputMethodEntryCached }.uniqueName) } }, lParams(wrapContent, wrapContent))
+        add(CodeMagnifier(context, theme).also { it.follow(preedit.ui, { roomInset }) { updateCodeRow(fcitx.cached { inputMethodEntryCached }.uniqueName) } }, lParams(wrapContent, wrapContent))
         add(popup.root, lParams(matchParent, matchParent) {
             centerVertically()
             centerHorizontally()
@@ -771,7 +745,7 @@ class InputView(
 
     // the candidates too: a remade view mid-typing showed the code row over an empty bar till the next key
     override fun onStartHandleFcitxEvent() {
-        fcitx.runImmediately {
+        fcitx.cached {
             val entry = inputMethodEntryCached
             listOf(
                 inputPanelCached,
@@ -804,7 +778,7 @@ class InputView(
             is HostEvent.PunctuationAsTyped -> punctuation.updateAsTyped(it.marks)
             is HostEvent.Ready -> {
                 punctuation.updateAsTyped(emptySet())
-                fcitx.runImmediately { punctuationCached to fullWidthCached }.let { (keys, full) -> punctuation.update(keys, full) }
+                fcitx.cached { punctuationCached to fullWidthCached }.let { (keys, full) -> punctuation.update(keys, full) }
             }
             is HostEvent.StatusArea -> {
                 punctuation.update(it.punctuation, it.fullWidth)

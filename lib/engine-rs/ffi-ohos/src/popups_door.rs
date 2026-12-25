@@ -2,6 +2,7 @@
 
 use napi_derive_ohos::napi;
 use youmo_board::auto_caps::{AutoCaps, Caps};
+use youmo_board::hold::SpaceHold;
 use youmo_board::notice_place::Frame;
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::popup_open::{KeysLayout, Listed, Popup, fixed};
@@ -170,6 +171,12 @@ pub fn caps_wanted(mode: i32, before: String) -> bool {
     crate::caps::wanted_at(mode, &before)
 }
 
+/// [crate::newline::sends].
+#[napi(catch_unwind)]
+pub fn return_sends(pattern: i32, app: String, placeholder: String) -> Option<i32> {
+    crate::newline::sends(pattern, &app, &placeholder)
+}
+
 /// Long-press Return's 换行 and the clipboard's ⏎: [crate::newline::by].
 #[napi(catch_unwind)]
 pub fn newline_by(pattern: i32, return_is_newline: bool, sends: bool) -> String {
@@ -181,6 +188,12 @@ pub struct MethodMenu {
     pub methods: Vec<String>,
     pub start: i32,
     pub current: Option<i32>,
+}
+
+/// What holding the space does now, of `space_long_press_behavior` as stored; null where the hold is not taken.
+#[napi(catch_unwind)]
+pub fn space_held(stored: String, talks: bool) -> Option<String> {
+    SpaceHold::of(&stored).taken(talks).map(|h| h.key().into())
 }
 
 /// 选输入法's cells, at most `fit` with 更多… after them, the finger on `toward` (where 🌐 goes now).

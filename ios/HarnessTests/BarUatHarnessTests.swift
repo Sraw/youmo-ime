@@ -56,7 +56,7 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertTrue(app.buttons["key-n"].exists)
     }
 
-    /// ⋯ → 键盘 lists the input method's own keyboards, the one in use ticked, a pick drawn at once and kept for it alone.
+    /// ⋯ → 切键盘 lists the input method's own keyboards, the one in use ticked, a pick drawn at once and kept for it alone.
     // @Uat("TB-47")
     func testEachInputMethodsKeyboards() throws {
         try launch(methods: "engine-pinyin,keyboard-us,engine-shuangpin,engine-wubi", options: "ShuangpinProfile=MS")
@@ -196,7 +196,8 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertEqual(said, Self.zhuyin, "by 🌐")
     }
 
-    /// It waits for another field where it would cover the code of what is typed, or what is said of the words.
+    /// Said at once where the pick ends what is typed; it waits for another field where it would cover what is said of the
+    /// words.
     // @Uat("TB-47")
     func testZhuyinIsToldOfOverNothingElse() throws {
         let told = "zhuyin_traditional_told"
@@ -205,19 +206,14 @@ final class BarUatHarnessTests: UatHarnessCase {
         type("ni")
         h.controller.panels.act("keyboard")
         app.buttons["keyboard-ZhuyinFull"].tap()
-        XCTAssertFalse(preedit.isEmpty)
-        XCTAssertEqual(said, "", "over the code")
-        XCTAssertFalse(UserDefaults.standard.bool(forKey: told))
-        h.otherField()
-        XCTAssertEqual(said, Self.zhuyin)
+        XCTAssertEqual(h.proxy.text, "")
+        XCTAssertEqual(said, Self.zhuyin, "no code left to cover")
 
         UserDefaults.standard.removeObject(forKey: told)
-        try launch(nine: true)
-        taps(["6", "4"])
+        try launch(methods: "keyboard-us,engine-pinyin", options: "pinyin_keyboard=ZhuyinFull")
         // as an engine that could not read its record leaves it
         UserDefaults.standard.set(true, forKey: Self.aside)
-        h.controller.panels.act("keyboard")
-        app.buttons["keyboard-ZhuyinFull"].tap()
+        app.buttons["key-lang"].tap()
         XCTAssertEqual(said, Self.lost)
         h.otherField()
         XCTAssertEqual(said, Self.zhuyin)

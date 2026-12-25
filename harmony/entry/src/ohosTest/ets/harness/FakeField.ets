@@ -15,6 +15,14 @@ export class FakeField implements Field {
   inserts: 'made' | 'deaf' | 'throws' | 'throws-in' | 'late' = 'made';
   // false: held up, its text cannot be read
   readable: boolean = true;
+  // true: the app says '' for its text, though its cursor is past the start
+  untold: boolean = false;
+  // a web page's: it takes no selectByRange
+  web: boolean = false;
+  // an app held up: it answers with what it had, the text before its cursor
+  stale: string | undefined = undefined;
+  // what the app's own 复制 or 剪切 put on the pasteboard; a password's field refuses both
+  copied: string = '';
   // when an extend action asked for is answered
   extended: Promise<void> = Promise.resolve();
   private readonly held: string[] = [];
@@ -28,9 +36,9 @@ export class FakeField implements Field {
   // ability: the page's ability, as an ArkUI field tells it (a web page's tells none)
   constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
     enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '', app: string = '',
-    previews: boolean = false) {
+    previews: boolean = false, placeholder: string = '', windowId: number = 1) {
     this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: previews, abilityName: ability,
-      bundleName: app };
+      bundleName: app, placeholder: placeholder, windowId: windowId };
   }
 
   private moved(start: number, end: number): void {
@@ -108,15 +116,16 @@ export class FakeField implements Field {
     if (!this.readable) {
       throw new Error('input method client error');
     }
-    return this.text.substring(Math.max(0, this.start - length), this.start);
+    const before = this.stale ?? this.text.substring(0, this.start);
+    return this.untold ? '' : before.substring(Math.max(0, before.length - length));
   }
 
   getBackwardSync(length: number): string {
-    return this.text.substring(this.end, this.end + length);
+    return this.untold ? '' : this.text.substring(this.end, this.end + length);
   }
 
   getTextIndexAtCursorSync(): number {
-    return this.start;
+    return this.stale?.length ?? this.start;
   }
 
   getEditorAttributeSync(): inputMethodEngine.EditorAttribute {
@@ -166,6 +175,9 @@ export class FakeField implements Field {
 
   selectByRangeSync(range: inputMethodEngine.Range): void {
     this.calls.push(`selectByRange ${range.start} ${range.end}`);
+    if (this.web) {
+      return;
+    }
     const a = Math.max(0, Math.min(this.text.length, Math.min(range.start, range.end)));
     const b = Math.max(0, Math.min(this.text.length, Math.max(range.start, range.end)));
     this.moved(a, b);
@@ -195,6 +207,13 @@ export class FakeField implements Field {
     this.calls.push(`extend ${action}`);
     if (action === inputMethodEngine.ExtendAction.SELECT_ALL) {
       this.moved(0, this.text.length);
+    }
+    const takes = this.attribute.inputPattern !== inputMethodEngine.PATTERN_PASSWORD && this.start !== this.end;
+    if (takes && action === inputMethodEngine.ExtendAction.COPY) {
+      this.copied = this.text.substring(this.start, this.end);
+    } else if (takes && action === inputMethodEngine.ExtendAction.CUT) {
+      this.copied = this.text.substring(this.start, this.end);
+      this.replace('');
     }
     return this.extended;
   }

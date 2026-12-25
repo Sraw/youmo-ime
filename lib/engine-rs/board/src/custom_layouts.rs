@@ -9,6 +9,7 @@ use youmo_scene::kt::is_whitespace;
 use youmo_scene::layout::check::{self, Finding, MAX_ID, Report, Sources, base_fragments};
 use youmo_scene::layout::model::{Cell, Key, Layout, Part};
 use youmo_scene::layout::reader;
+use youmo_scene::layout::table_keys;
 use youmo_scene::pat;
 
 use crate::im_keyboards::CustomChoice;
@@ -58,7 +59,7 @@ pub fn read(layout: &Layout, sources: &Sources, app_version: &str, stamp: &str) 
         based_on: check::base_id(layout, sources),
         groups: keys.iter().filter_map(|k| k.letters.as_ref()).map(|l| l.group()).collect(),
         drawn: problems.is_empty(),
-        table_extras: check::table_extras(layout, &fragments),
+        table_keys: table_keys::typed(layout, &fragments),
         stamp: stamp.into(),
         pads: panel_layouts::pads(layout),
     };

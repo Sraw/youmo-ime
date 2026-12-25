@@ -18,9 +18,9 @@ import { APP_IMPORTS } from '../common/PackImports';
 import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
 import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
 import {
-  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
-  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE, TYPOS,
-  CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
+  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
+  CategoryAsk, CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, isTable, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
@@ -32,7 +32,8 @@ import {
   clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_GLIDE, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
   FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
   Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_GUARD_TYPING, SWIPE_WAYS, USE_HABITS,
-  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, DOUBLE_SPACE, DOUBLE_SPACES,
+  LANG_KEY, SPACE_HOLDS, SPACE_LONG_PRESS,
+  MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, ENTER_SENDS, DOUBLE_SPACE, DOUBLE_SPACES,
   LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
   NO_SHARED_DATA, Writer, DISABLED
 } from '../common/Settings';
@@ -61,10 +62,6 @@ interface Category {
   icon: Resource;
   tint: ResourceColor;
   url?: string;
-}
-
-interface CategoryAsk {
-  cat: string;
 }
 
 const CATEGORIES: Category[] = [
@@ -174,6 +171,7 @@ struct SettingsPage {
   @Local rare: string = '';
   private rareCounted: string | undefined = undefined;
   @Local fuzzyOpen: boolean = false;
+  @Local correctionsOpen: boolean = false;
   // 辅助码's imported table: how many characters
   @Local auxChars: number = 0;
   @Local auxOnLuan17: boolean = false;
@@ -186,6 +184,8 @@ struct SettingsPage {
   // 辅助码's schemes the text pack has no table for
   @Local auxLacking: string[] = [];
   @Local refused: number = 0;
+  private readonly scroller: Scroller = new Scroller();
+  private toEnd: boolean = false;
   @Local clearing: boolean = false;
   @Local clearAll: boolean = false;
   // the export not saved yet goes too
@@ -196,6 +196,7 @@ struct SettingsPage {
     this.s = this.store.read();
     const asked = this.getUIContext().getRouter().getParams() as CategoryAsk | undefined;
     this.cat = asked?.cat ?? '';
+    this.toEnd = asked?.toEnd === true;
   }
 
   // the data directory is found after the ability starts: a page shown before that counts at its next showing
@@ -774,7 +775,7 @@ struct SettingsPage {
     SwitchLine({
       title: '按偏到键中间也纠',
       summary: optionIn(this.s.options, ABBREVIATIONS) === 'True' ? '先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读' :
-        '两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用',
+        '两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用',
       on: optionIn(this.s.options, ABBREVIATIONS) !== 'True' && optionIn(this.s.options, SHUANGPIN_UNPAIRED_SLIPS) === 'True',
       offered: optionIn(this.s.options, ABBREVIATIONS) !== 'True', name: `settings-${storedAs(SHUANGPIN_UNPAIRED_SLIPS)}`,
       put: (now: boolean) => this.put(storedAs(SHUANGPIN_UNPAIRED_SLIPS), now ? 'True' : 'False')
@@ -820,10 +821,16 @@ struct SettingsPage {
     Stack() {
       Column() {
         PageBar({ title: this.titleOf(), onBack: () => this.onBackPress() })
-        Scroll() {
+        Scroll(this.scroller) {
           Column() {
             this.page()
           }
+          .onAppear(() => {
+            if (this.toEnd) {
+              // laid out by then
+              setTimeout((): void => this.scroller.scrollEdge(Edge.Bottom), 0);
+            }
+          })
           .alignItems(HorizontalAlign.Start)
           .padding({ left: 16, right: 16, bottom: 24 + INSETS.bottom })
           .width('100%')
@@ -1054,6 +1061,7 @@ struct SettingsPage {
         value: optionIn(this.s.options, TONE_MODE)
       })
       this.switchRow({ title: '括号和引号成对输入，光标停在中间', summary: '', key: AUTO_PAIRS, on: this.s.autoPairs, yes: true, no: false })
+      this.switchRow({ title: '回车键直接发送', summary: '聊天时点回车直接发送。支持 QQ 和微信。长按回车换行', key: ENTER_SENDS, on: this.s.enterSends, yes: true, no: false })
       this.link({ title: '网址和邮箱', summary: '网址框、邮箱框里候选栏给的建议', id: 'settings-addresses', go: () => this.open('pages/Addresses') })
     }
     .attributeModifier(CARD)
@@ -1106,10 +1114,22 @@ struct SettingsPage {
 
     this.section('拼音（全拼、双拼、九键）')
     Column() {
-      this.optionSwitch({
-        title: '纠正错拼和按偏的键', summary: '按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键', option: TYPOS,
-        value: optionIn(this.s.options, TYPOS)
-      })
+      Row() {
+        this.row({ title: '纠错', summary: correctionsSaid(this.s.options) })
+        Text(this.correctionsOpen ? '收起' : '选择').fontSize(14).fontColor(BLUE)
+      }
+      .width('100%')
+      .padding({ top: 8, bottom: 8 })
+      .onClick(() => this.correctionsOpen = !this.correctionsOpen)
+      .id('settings-corrections')
+      if (this.correctionsOpen) {
+        ForEach(CORRECTIONS, (c: Correction) => {
+          Column() {
+            this.optionSwitch({ title: c.title, summary: c.summary, option: c.option, value: optionIn(this.s.options, c.option) })
+          }
+          .padding({ left: 8 })
+        }, (c: Correction) => c.option.key)
+      }
       this.optionSwitch({
         title: '中英混输', summary: `全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打${NOT_ZHUYIN}`, option: LATIN_WORDS,
         value: optionIn(this.s.options, LATIN_WORDS)
@@ -1256,7 +1276,7 @@ struct SettingsPage {
         on: this.s.autoBackup, name: 'settings-auto-backup', put: (on: boolean) => this.put(AUTO_BACKUP, on)
       })
       if (this.store?.shared ?? true) {
-        this.link({ title: '学习备份', summary: '从备份恢复，或退回恢复前', id: 'settings-kept-backups', go: () => this.open('pages/KeptBackups') })
+        this.link({ title: '学习备份', summary: '恢复学到的词，或退回恢复前', id: 'settings-kept-backups', go: () => this.open('pages/KeptBackups') })
       }
     }
     .attributeModifier(CARD)
@@ -1338,9 +1358,11 @@ struct SettingsPage {
     }
     .attributeModifier(CARD)
 
-    this.section('空格')
+    this.section('空格和语言键')
     Column() {
+      this.choiceRow({ title: '长按空格', summary: '', key: SPACE_LONG_PRESS, choices: SPACE_HOLDS, value: this.s.spaceHold, offered: true })
       this.switchRow({ title: '滑动空格移动光标', summary: '', key: SPACE_MOVES, on: this.s.spaceMoves, yes: true, no: false })
+      this.switchRow({ title: '显示语言切换键', summary: '', key: LANG_KEY, on: this.s.langKey, yes: true, no: false })
     }
     .attributeModifier(CARD)
   }
