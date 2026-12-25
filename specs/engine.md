@@ -1279,6 +1279,12 @@ user lexicon of a word a table cannot type, a shorter code of it lone (blocked t
 (「二笔：打不出，前面几码就上屏了 工」 for 八国联军).
 The dictionaries' words are coded in the background (`InBackground`, on `warmUps`) at the first key
 after a user model is made or reloaded; till then a table offers the rest.
+The user's words are held flat for a table (`CodedWords`, some 25 bytes a word), changed in step with the model, and stay
+with `TableRegistry` when the table is let go (iPhone, HarmonyOS), so coming back to it codes
+only what changed meanwhile, the dictionaries' and imports' all anew where one was added (its place among them is by id);
+an import's under codes longer than typed are read as the list is (`SharedWords::by_length`), not for every key. Tests:
+`the_users_words_stay_coded_for_a_table_left_and_follow_every_change_made_meanwhile` (random changes against all coded anew),
+`words_read_lazily_are_all_of_them_sorted_by_length`.
 Options per table are in the host's `EngineOptions` (`engineTable(...)`) and `TableOptions`; prediction and 性能档位
 are the shared settings on the 通用输入 page (`InputMethodSettings.SHARED`, `SharedInputFragment`), page size
 on the hardware keyboard page (`HARDWARE_KEYBOARD`); each table's group in `androidengine.conf` still carries them.

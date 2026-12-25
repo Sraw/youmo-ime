@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::grouped::Packed;
-use super::rules::{PhraseRules, code_point_count};
+use super::rules::{Keyed, PhraseRules, code_point_count};
 use crate::data::{CodeTable, DataError};
 use std::cell::OnceCell;
 use std::ops::Range;
@@ -292,19 +292,36 @@ impl<'a> TableDictionary<'a> {
         Self::entry_of(&self.reverse().codes, text).map(|i| self.code(i)).or_else(|| self.encode(text))
     }
 
-    fn char_code(&self, char: &[u16]) -> Option<Vec<u16>> {
+    fn char_code(&self, char: &[u16]) -> Option<CharCode<'_>> {
         let r = self.reverse();
         if self.construct.is_some() {
             // past the marker
-            Self::entry_of(&r.construct, char).map(|i| self.code(i).split_off(1))
+            Self::entry_of(&r.construct, char).map(|entry| CharCode { of: self, entry, from: 1 })
         } else {
-            Self::entry_of(&r.codes, char).map(|i| self.code(i))
+            Self::entry_of(&r.codes, char).map(|entry| CharCode { of: self, entry, from: 0 })
         }
     }
 
     /// `encode`: [text]'s code by the 组词规则.
     pub fn encode(&self, text: &[u16]) -> Option<Vec<u16>> {
         self.rules.encode(text, &|c| self.char_code(c))
+    }
+}
+
+// the entry's code past its first [from] keys
+struct CharCode<'t> {
+    of: &'t TableDictionary<'t>,
+    entry: usize,
+    from: usize,
+}
+
+impl Keyed for CharCode<'_> {
+    fn length(&self) -> usize {
+        self.of.code_length(self.entry) - self.from
+    }
+
+    fn key(&self, at: usize) -> u16 {
+        self.of.code_key(self.entry, at + self.from)
     }
 }
 
@@ -369,7 +386,8 @@ mod tests {
             for t in texts {
                 assert_eq!(d.code_of(t), codes.get(t).cloned().or_else(|| d.encode(t)), "{t:x?} of {entries:?}");
                 let of = if d.construct.is_some() { &construct } else { &codes };
-                assert_eq!(d.char_code(t), of.get(t).cloned(), "{t:x?} of {entries:?}");
+                let read = |c: CharCode| (0..c.length()).map(|i| c.key(i)).collect::<Vec<_>>();
+                assert_eq!(d.char_code(t).map(read), of.get(t).cloned(), "{t:x?} of {entries:?}");
             }
         }
     }

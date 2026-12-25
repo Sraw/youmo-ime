@@ -66,7 +66,7 @@ impl Shared {
             }
             texts.push(t);
         }
-        let coded = CodedWords::new(table, texts.iter().map(Vec::as_slice));
+        let coded = CodedWords::new(table, |put| texts.iter().for_each(|t| put(t)));
         let mut coded_merged: Vec<(Vec<u16>, Vec<u16>)> = Vec::new();
         for m in merged {
             let t = utf16(m);

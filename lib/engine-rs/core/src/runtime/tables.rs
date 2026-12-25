@@ -16,7 +16,7 @@ use crate::stroke::Strokes;
 use crate::stroke::word_file::{Making, WordFile};
 use crate::table::Coded;
 use crate::table::coded_index::{self, CodedIndex, Indexing, Make};
-use crate::table::{CodedWords, SavedPhrases, SharedWords, TableDictionary, TableOptions};
+use crate::table::{CodedWords, SavedPhrases, SharedWords, TableDictionary, TableOptions, coded_words};
 use crate::text::{Text, code_point_count};
 use crate::user::UserModel;
 use crate::user::dictionary_file::DictionaryFile;
@@ -30,7 +30,7 @@ use std::sync::{Arc, Weak};
 pub struct Table<'d> {
     pub dictionary: Rc<TableDictionary<'d>>,
     pub saved: Rc<SavedPhrases<'d>>,
-    coded: RefCell<Coding>,
+    coded: Rc<RefCell<Coding>>,
     im: String,
     // the merged file's words coded for this table
     indexing: RefCell<Indexing<Weak<DictionaryFile<'d>>>>,
@@ -52,6 +52,8 @@ struct Coding {
     listed_from: usize,
     later_to: Option<usize>,
     own_at: i32,
+    // kept over the table being let go, and not asked since
+    back: bool,
 }
 
 impl Default for Coding {
@@ -69,6 +71,7 @@ impl Default for Coding {
             listed_from: 0,
             later_to: None,
             own_at: -1,
+            back: false,
         }
     }
 }
@@ -85,6 +88,8 @@ struct Listed {
 #[derive(Default)]
 pub struct TableRegistry<'d> {
     tables: RefCell<BTreeMap<String, Rc<Table<'d>>>>,
+    // the user's words as a table let go had them coded: 100 000 are 2.5 MB, and 100 ms to code again
+    coded: RefCell<HashMap<String, Rc<RefCell<Coding>>>>,
     look_ups: RefCell<HashMap<String, Rc<Cell<bool>>>>,
     warm_ups: RefCell<Option<Arc<dyn crate::store::Executor>>>,
     // the merged file's words by their characters' strokes, for 笔画; None where there is no file to open
@@ -124,7 +129,7 @@ impl<'d> TableRegistry<'d> {
         let log = learner.log();
         convert(&log, &dictionary);
         let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(log)));
-        let coded = RefCell::new(Coding::default());
+        let coded = self.coded.borrow_mut().remove(im).unwrap_or_default();
         let t = Rc::new(Table { dictionary, saved, coded, im: im.to_string(), indexing: RefCell::default() });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());
         Ok(Some(t))
@@ -141,11 +146,15 @@ impl<'d> TableRegistry<'d> {
         let typed: std::collections::HashSet<&str> =
             super::im::TABLES.iter().map(|t| super::im::table_of(t, wubi98)).collect();
         self.tables.borrow_mut().retain(|k, _| typed.contains(k.as_str()));
+        self.coded.borrow_mut().retain(|k, _| typed.contains(k.as_str()));
     }
 
-    /// Lets go of [im]'s table, read anew at its next key.
+    /// Lets go of [im]'s table, read anew at its next key; the user's words stay coded for it.
     pub fn let_go(&self, im: &str) {
-        self.tables.borrow_mut().remove(im);
+        if let Some(t) = self.tables.borrow_mut().remove(im) {
+            t.coded.borrow_mut().back = true;
+            self.coded.borrow_mut().insert(im.to_string(), t.coded.clone());
+        }
     }
 
     /// `lookUpMode(im)`: the 拼 key's state, kept across remade sessions.
@@ -162,6 +171,7 @@ impl<'d> TableRegistry<'d> {
     pub fn closed(&self) {
         self.let_go_indexes();
         self.tables.borrow_mut().clear();
+        self.coded.borrow_mut().clear();
     }
 
     /// Each merged file's index is asked for again at its next use.
@@ -403,8 +413,8 @@ impl<'d> Shared<'d> {
             }
             (Some(_), Some(_)) => {}
             _ => {
-                let texts = model.own_texts();
-                c.own = Some(Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice))));
+                let own = CodedWords::new(&self.table.dictionary, |put| model.own_texts().iter().for_each(|t| put(t)));
+                c.own = Some(Rc::new(own));
             }
         }
         c.own_at = at;
@@ -412,7 +422,7 @@ impl<'d> Shared<'d> {
     }
 
     fn none(&self) -> Rc<CodedWords> {
-        Rc::new(CodedWords::new(&self.table.dictionary, []))
+        Rc::default()
     }
 
     // own, listed and later, as the registry codes them for the model now
@@ -434,6 +444,10 @@ impl<'d> Shared<'d> {
         let since = lexicon.listed_since();
         let dictionary = &*self.table.dictionary;
         let own = self.own_in(model, c);
+        // a table read anew has the words added since among the others by place, not after them
+        if std::mem::take(&mut c.back) && c.made.as_ref().is_some_and(|l| l.from != since.len()) {
+            (c.made, c.listed) = (None, None);
+        }
         // recoded only once words were listed other than by add()
         let unchanged = model.listings - c.listed_at == since.len() as i32 - c.listed_from as i32;
         let listed = match &c.listed {
@@ -443,8 +457,7 @@ impl<'d> Shared<'d> {
                 let (words, at, from) = match &c.made {
                     Some(l) if l.key == key => (l.words.clone(), l.at, l.from),
                     _ => {
-                        let texts = model.listed_texts();
-                        let w = Rc::new(CodedWords::new(dictionary, texts.iter().map(Vec::as_slice)));
+                        let w = Rc::new(CodedWords::new(dictionary, |put| model.for_each_listed(put)));
                         c.made = Some(Listed { key, words: w.clone(), at: model.listings, from: since.len() });
                         (w, model.listings, since.len())
                     }
@@ -461,16 +474,15 @@ impl<'d> Shared<'d> {
         let later = match &c.later {
             Some(l) if c.later_to == Some(since.len()) => l.clone(),
             _ => {
-                let texts: Vec<&[u16]> = since[c.listed_from.min(since.len())..]
-                    .iter()
-                    .map(Vec::as_slice)
-                    .filter(|t| {
-                        !dictionary.encode(t).is_some_and(|code| {
-                            has(&listed, &code, t) || index.is_some_and(|(i, file)| i.has(&code, t, file))
-                        })
+                let elsewhere = |t: &[u16]| {
+                    dictionary.encode(t).is_some_and(|code| {
+                        listed.has(&code, t) || index.is_some_and(|(i, file)| i.has(&code, t, file))
                     })
-                    .collect();
-                let l = Rc::new(CodedWords::new(dictionary, texts));
+                };
+                let texts = &since[c.listed_from.min(since.len())..];
+                let l = Rc::new(CodedWords::new(dictionary, |put| {
+                    texts.iter().filter(|t| !elsewhere(t)).for_each(|t| put(t))
+                }));
                 c.later = Some(l.clone());
                 c.later_to = Some(since.len());
                 l
@@ -490,31 +502,16 @@ impl<'d> Shared<'d> {
             return a.clone();
         }
         let texts = lexicon.added_texts();
-        let a = Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice)));
+        let a = Rc::new(CodedWords::new(&self.table.dictionary, |put| texts.iter().for_each(|t| put(t))));
         c.added_places = texts.into_iter().enumerate().map(|(i, t)| (t, i)).collect();
         c.added = Some(a.clone());
         c.added_at = at;
         a
     }
 
-    fn own(&self) -> Rc<CodedWords> {
-        self.with_model(|model, _, c| self.own_in(model, c)).unwrap_or_else(|| self.none())
-    }
-}
-
-fn has(words: &CodedWords, code: &[u16], text: &[u16]) -> bool {
-    words.words(code).iter().any(|(c, t)| c == code && t == text)
-}
-
-impl SharedWords for Shared<'_> {
-    // an added word also in the file comes from both: offered once
-    fn words(&self, prefix: &[u16]) -> Vec<Coded> {
-        let mut words: Vec<Coded> = if self.dictionaries_only {
-            Vec::new()
-        } else {
-            self.coded().iter().flat_map(|c| c.words(prefix)).collect()
-        };
-        let merged = self.merged_now().map(|(i, file)| i.exact(prefix, &file)).unwrap_or_default();
+    // [words] under [code] or longer ones, and the merged file's under [code] itself
+    fn with_exact(&self, code: &[u16], mut words: Vec<Coded>) -> Vec<Coded> {
+        let merged = self.merged_now().map(|(i, file)| i.exact(code, &file)).unwrap_or_default();
         if !merged.is_empty() {
             words.extend(merged);
             let mut seen = std::collections::HashSet::new();
@@ -523,15 +520,44 @@ impl SharedWords for Shared<'_> {
         words
     }
 
+    fn own(&self) -> Rc<CodedWords> {
+        self.with_model(|model, _, c| self.own_in(model, c)).unwrap_or_else(|| self.none())
+    }
+}
+
+impl SharedWords for Shared<'_> {
+    // an added word also in the file comes from both: offered once
+    fn words(&self, prefix: &[u16]) -> Vec<Coded> {
+        let words = if self.dictionaries_only {
+            Vec::new()
+        } else {
+            self.coded().iter().flat_map(|c| c.words(prefix)).collect()
+        };
+        self.with_exact(prefix, words)
+    }
+
+    // the user's own copied, as a ranking that held them would have them all copied for a word learned
+    fn by_length<'a>(&self, prefix: &[u16]) -> (Vec<Coded>, Box<dyn Iterator<Item = Coded> + 'a>)
+    where
+        Self: 'a,
+    {
+        let longer = self.longer(prefix, true);
+        if self.dictionaries_only {
+            return (self.words(prefix), longer);
+        }
+        let (words, listed) = coded_words::by_length(self.coded(), prefix);
+        (self.with_exact(prefix, words), coded_words::merged(listed, longer))
+    }
+
     // never a dictionary's or an import's
     fn mine(&self, code: &[u16]) -> Vec<Coded> {
         if self.dictionaries_only {
             return Vec::new();
         }
-        let mut out = self.own().under(code).to_vec();
+        let mut out: Vec<Text> = self.own().under(code).map(<[u16]>::to_vec).collect();
         for t in self.added().under(code) {
-            if !out.contains(t) {
-                out.push(t.clone());
+            if !out.iter().any(|o| o == t) {
+                out.push(t.to_vec());
             }
         }
         out.into_iter().map(|t| (code.to_vec(), t)).collect()
@@ -582,7 +608,7 @@ impl SharedWords for Shared<'_> {
         let merged = self.merged_now();
         let mut seen = std::collections::HashSet::new();
         let of = |code: &Text| -> Vec<Coded> {
-            let own = coded.iter().flatten().flat_map(|c| c.under(code)).map(|t| (code.clone(), t.clone()));
+            let own = coded.iter().flatten().flat_map(|c| c.under(code)).map(|t| (code.clone(), t.to_vec()));
             own.chain(merged.iter().flat_map(|(i, file)| i.exact(code, file))).collect()
         };
         codes.iter().flat_map(of).filter(|w| seen.insert(w.clone())).collect()
@@ -594,9 +620,8 @@ impl SharedWords for Shared<'_> {
         }
         let (own, added) = (self.own(), self.added());
         let of = |code: &Text| -> Vec<Coded> {
-            let own = own.under(code);
-            let added = added.under(code).iter().filter(|t| !own.contains(t));
-            own.iter().chain(added).map(|t| (code.clone(), t.clone())).collect()
+            let added = added.under(code).filter(|t| !own.has(code, t));
+            own.under(code).chain(added).map(|t| (code.clone(), t.to_vec())).collect()
         };
         codes.iter().flat_map(of).collect()
     }

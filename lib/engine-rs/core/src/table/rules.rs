@@ -22,6 +22,13 @@ pub struct PhraseRules {
     rules: Vec<Rule>,
 }
 
+/// A character's code, read where it is.
+pub trait Keyed {
+    fn length(&self) -> usize;
+
+    fn key(&self, at: usize) -> u16;
+}
+
 impl PhraseRules {
     /// [rules] in the table's order; a malformed one is the Kotlin parser's IllegalArgumentException.
     pub fn new(rules: &[(String, String)]) -> Result<Self, DataError> {
@@ -33,7 +40,7 @@ impl PhraseRules {
     }
 
     /// `encode`: the code of [text] from its characters' [code_of]; None if no rule applies or a character has none.
-    pub fn encode(&self, text: &[u16], code_of: &dyn Fn(&[u16]) -> Option<Vec<u16>>) -> Option<Vec<u16>> {
+    pub fn encode<C: Keyed>(&self, text: &[u16], code_of: &dyn Fn(&[u16]) -> Option<C>) -> Option<Vec<u16>> {
         let chars = code_points(text);
         self.rules.iter().find_map(|rule| {
             let applies = if rule.exact { chars.len() == rule.length } else { chars.len() >= rule.length };
@@ -42,7 +49,7 @@ impl PhraseRules {
     }
 }
 
-fn apply(rule: &Rule, chars: &[&[u16]], code_of: &dyn Fn(&[u16]) -> Option<Vec<u16>>) -> Option<Vec<u16>> {
+fn apply<C: Keyed>(rule: &Rule, chars: &[&[u16]], code_of: &dyn Fn(&[u16]) -> Option<C>) -> Option<Vec<u16>> {
     let mut out = Vec::new();
     let mut taken: Vec<(usize, i64, bool)> = Vec::new();
     // p00: a placeholder some tables pad their rules with
@@ -52,11 +59,11 @@ fn apply(rule: &Rule, chars: &[&[u16]], code_of: &dyn Fn(&[u16]) -> Option<Vec<u
         }
         let index = if part.from_end { chars.len() - part.char } else { part.char - 1 };
         let code = code_of(chars[index])?;
-        let at = if part.key > 0 { part.key as i64 - 1 } else { code.len() as i64 + part.key as i64 };
+        let at = if part.key > 0 { part.key as i64 - 1 } else { code.length() as i64 + part.key as i64 };
         let key_from_end = part.key < 0;
         // a key named from both ends is taken once, checked as the Kotlin rule checks it
-        if (0..code.len() as i64).contains(&at) && !taken.contains(&(index, at, !key_from_end)) {
-            out.push(code[at as usize]);
+        if (0..code.length() as i64).contains(&at) && !taken.contains(&(index, at, !key_from_end)) {
+            out.push(code.key(at as usize));
             taken.push((index, at, key_from_end));
         }
     }
@@ -128,6 +135,16 @@ fn is_low(c: u16) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    impl Keyed for Vec<u16> {
+        fn length(&self) -> usize {
+            self.len()
+        }
+
+        fn key(&self, at: usize) -> u16 {
+            self[at]
+        }
+    }
 
     fn u(s: &str) -> Vec<u16> {
         s.encode_utf16().collect()
