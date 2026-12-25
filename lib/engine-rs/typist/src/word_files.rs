@@ -259,11 +259,6 @@ pub struct BatchRow {
     pub left: i32,
 }
 
-// a batch's line in the note [Typist::trim_restored] goes by
-fn noted(b: &BatchRow) -> String {
-    format!("{} {} {}", b.id, b.day, b.file.replace('\n', " "))
-}
-
 fn read_if_there(path: &Path) -> Result<Option<Vec<u8>>, String> {
     match std::fs::read(path) {
         Ok(bytes) => Ok(Some(bytes)),
@@ -349,12 +344,7 @@ impl Typist {
 
     /// Android's 退回恢复前 (`BackupOp.Revert`).
     pub fn revert_words(&self) -> Result<(), String> {
-        self.backup(RsBackupOp::Revert)?;
-        if let Some(dir) = &self.listener.user_dir {
-            // what it noted is gone, its ids given anew
-            let _ = std::fs::remove_file(dir.join(restore_stash::BROUGHT));
-        }
-        Ok(())
+        self.backup(RsBackupOp::Revert).map(|_| ())
     }
 
     /// Imports [from], which [prepare] wrote of the file named [name] and said holds [words] (none for a backup). An
@@ -410,29 +400,13 @@ impl Typist {
         }
     }
 
-    /// What this engine merged as it opened on [user_dir] brought of imports, added to the note for
-    /// [Typist::trim_restored]: the keyboard may be the one that merges, more than once before the app opens.
-    pub(crate) fn note_restored(&self, user_dir: &Path) -> Result<(), String> {
-        let brought = self.engine.brought().map_err(|e| describe(&e))?;
-        if brought.is_empty() {
-            return Ok(());
-        }
-        let note = user_dir.join(restore_stash::BROUGHT);
-        let mut lines = read_if_there(&note)?.unwrap_or_default();
-        for b in brought {
-            let row = BatchRow { id: b.id, file: b.file.lossy(), day: b.local_day, left: b.left };
-            lines.extend_from_slice(format!("{}\n", noted(&row)).as_bytes());
-        }
-        std::fs::write(note, lines).map_err(|e| e.to_string())
-    }
-
     /// [Typist::import_within]'s end for the restores merged as engines opened on [user_dir], once. An error where the
     /// disk refused, to be tried again.
     pub fn trim_restored(&self, user_dir: &Path, most: usize) -> Result<u64, String> {
         let note = user_dir.join(restore_stash::BROUGHT);
         let Some(lines) = read_if_there(&note)? else { return Ok(0) };
         let lines = String::from_utf8_lossy(&lines);
-        let brought = |b: &BatchRow| lines.lines().any(|l| l == noted(b));
+        let brought = |b: &BatchRow| lines.lines().any(|l| l == restore_stash::noted(b.id, b.day, &b.file));
         let dropped = self.kept(|t| t.purge_past(most, brought))?.ok_or("not all of it saved")?;
         std::fs::remove_file(&note).map_err(|e| e.to_string())?;
         Ok(dropped)

@@ -626,6 +626,12 @@ per line.
   leaves the phone as it is and moves what it took the place of to `.youmo-kept/`, which only the user deletes
   (`drop_kept`). What a restore took the place of is the undo's snapshot
   (`.youmo-undo/`), one, seven days. A dictionary is one under any of its file names (`.txt`, `.txt.gz`, `.disable`).
+- **What a restore merged at a start brought of imports** is noted by the engine where the host holds only so many
+  (`Start::notes_restored`, the typist's; not Android), for `Typist::trim_restored`: `learn.restored`, a line of id, day and
+  file each, written before the stash is deleted. `learn.restoring` is written before the merge, with what the phone has not
+  of the backup's, so that a merge killed after the record was written is told from a list the user had. Two batches that
+  read alike are neither noted: no list of the user's is ever trimmed. Going back and a clear of everything, which give ids
+  anew, delete both.
 - `typist` (`youmo-typist`): a keyboard's typing for the platforms past Android, shared by HarmonyOS and iOS. `Typist`
   is every input method over `ffi`'s `RustEngine` and the host (keys in; what to delete, commit and show out; the Chinese marks for keys
   the engine leaves, as the host's punctuation's default table, after a digit too), over a `DataSource`. Its user

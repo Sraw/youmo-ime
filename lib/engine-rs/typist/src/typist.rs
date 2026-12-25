@@ -670,6 +670,7 @@ impl Typist {
             simplifier: false,
             kernel: None,
             kernel_tested: false,
+            notes_restored: true,
             time: start_time,
         };
         let engine = RustEngine::open(listener.clone(), start);
@@ -714,11 +715,6 @@ impl Typist {
         typist.tell_habits(true).map_err(failed)?;
         for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
             typist.told([Ok(out)]).map_err(failed)?;
-        }
-        if let Some(dir) = user_dir
-            && let Err(e) = typist.note_restored(dir)
-        {
-            typist.listener.keep(Level::Warn, "a restore's imported words not noted", &e);
         }
         Ok(typist)
     }
