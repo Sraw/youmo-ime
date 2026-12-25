@@ -26,6 +26,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **iPhone：长按滑动列里的一项有菜单了**：九键、数字键盘左边那一列，和安卓、鸿蒙一样，长按一项选 **移到最前** 或 **删除**，3 秒内能撤销（[说明](docs/keyboard.md)）。
+- **iPhone：长按 ⇧ 锁定大写**，和双击一样。
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
 - **九键的 1 不再打逗号**：`，。？！` 左边那一列已经有了，1 键没打字时改成显示、打出它自己长按列表的前几个，默认 `：；～`（英文 `:;~^`），点一下是 `：`，其余的在候选栏里点一下就换。长按 1 的默认顺序也跟着换了，你改过的列表不动，键上就写你排在最前面的。**想要回以前的**：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去放到最前面。打字时照旧是分词；网址、邮箱框这些左边没有 `，。？！` 的地方，1 键还是 `，。？！`。安卓、鸿蒙、iPhone 都有。
 - **鸿蒙、iPhone 的用户词库能排序、多选、撤销和改词了**：和安卓版一样，**手动添加的词**、**自动学到的词** 能勾 **最近学到的在前**、**只看很久没用的**，每个词写着最近一次用的日子；能选几个或全选一起删，删完点 **撤销** 就回来，次数和日子跟原来一样；点一个词能 **编辑**。码表里的词写着编码，打不出的写着为什么，含屏蔽的生僻字的能就地 **放行**。
@@ -82,6 +84,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- iPhone：14 键、18 键和双拼九键上也能画笔画、声调了，以前画了没反应。
+- iPhone：乱序17 点偏了也按落点纠错，和全键盘一样。
+- iPhone：滑动列滑下去以后，键盘重画（比如回车键换了字）不再跳回最上面；两根手指同时按在一列上什么也不打，以前会各打一项。
+- iPhone：导入的布局里写明上屏「,」的键，打中文时不再变成「，」；数字键盘布局里只在完整数字键盘出现的键不再缺。
 - **鸿蒙：应用刷新同一个输入框时，按着的键和写了一半的字不再丢**：按住 ⌫ 会接着删，手写的笔画留在原处。换到别的框、密码框照旧重新开始。
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
@@ -201,6 +207,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **iPhone: a held item of the sliding column has its menu**: in the column beside the nine keys and the number pad, as on Android and HarmonyOS, hold an item to move it to the front or remove it, undone within 3 seconds.
+- **iPhone: holding ⇧ locks capitals**, as a double tap does.
 - **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,
   double taps and corners are set in the app, in **Key characters and shortcuts**; those a layout file writes no longer
   work, and the import says so. When you update, the long presses and swipes your layouts already had move into the
@@ -250,6 +258,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- iPhone: strokes and tones can be drawn on the 14 and 18 keys and Shuangpin's nine keys, where a line did nothing.
+- iPhone: 乱序17's taps are corrected by where they land, as the full keyboard's.
+- iPhone: the sliding column stays where it was when the keys are drawn again (a return key's new label), and two fingers on it type nothing, where each typed an item.
+- iPhone: an imported layout's key that commits "," types that in Chinese too, not "，"; a number pad layout's keys for the full pad are there.
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, on HarmonyOS and iPhone too; 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android).

@@ -3,7 +3,7 @@ import UIKit
 /// What the scene leaves a slot empty for and the host fills (Android's PickerLayout, ScrollColumn): items in lanes of
 /// one height, scrolled up and down, a tap telling [picked] the item's index.
 final class SlotList: UIScrollView {
-    struct Item {
+    struct Item: Equatable {
         var text: String
         var id: String
         var size: CGFloat
@@ -21,6 +21,19 @@ final class SlotList: UIScrollView {
     }
 
     var picked: (Int) -> Void = { _ in }
+    /// A scroll column's fingers; nil: a list whose items are only tapped.
+    var fingers: ColumnFingers? {
+        didSet { if let fingers { addGestureRecognizer(fingers) } }
+    }
+    /// The item whose menu is open: drawn pressed, though its finger lifted.
+    var held: Int? {
+        didSet {
+            guard held != oldValue else { return }
+            for i in [oldValue, held] { i.flatMap { shown[$0] }?.menuOpen = i == held }
+        }
+    }
+    /// What a screen reader may do with an item besides a tap.
+    var actions: (Int) -> [UIAccessibilityCustomAction] = { _ in [] }
     /// An item's ground while pressed (none: unchanged).
     var pressed: UIColor?
     private let lanes: Int
@@ -35,12 +48,14 @@ final class SlotList: UIScrollView {
 
     // how far past its frame its slot goes: the keys' gap around the face it shows its items in, still its to touch
     private let reach: UIEdgeInsets
+    private let places: [CGRect]
 
     /// [frame]: where it shows its items; [slot]: where a touch is its (none: the frame).
     init(frame: CGRect, lanes: Int, rowHeight: CGFloat, slot: CGRect? = nil) {
         self.lanes = lanes
         self.rowHeight = rowHeight
         let o = slot ?? frame
+        places = [frame, o]
         reach = UIEdgeInsets(top: o.minY - frame.minY, left: o.minX - frame.minX, bottom: frame.maxY - o.maxY,
                              right: frame.maxX - o.maxX)
         super.init(frame: frame)
@@ -54,6 +69,9 @@ final class SlotList: UIScrollView {
             for edge in [topEdgeEffect, bottomEdgeEffect, leftEdgeEffect, rightEdgeEffect] { edge.isHidden = true }
         }
     }
+
+    /// It is where one made of these would be.
+    func sits(_ frame: CGRect, slot: CGRect) -> Bool { places == [frame, slot] }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.inset(by: reach).contains(point)
@@ -93,6 +111,8 @@ final class SlotList: UIScrollView {
     }
 
     func show(_ items: [Item], keepOffset: Bool = false) {
+        // the same items keep a finger's press
+        if keepOffset, items == self.items { return }
         let offset = contentOffset
         self.items = items
         (laneOf, rowStarts) = ([], [])
@@ -171,19 +191,56 @@ final class SlotList: UIScrollView {
         b.normal = item.background
         b.pressed = pressed ?? item.background
         b.isHighlighted = false
+        b.menuOpen = i == held
+        b.actions = { [weak self] in self?.actions(i) ?? [] }
         b.tag = i
         b.accessibilityIdentifier = item.id
         b.accessibilityLabel = item.said
         b.accessibilityTraits = item.selected ? [.button, .selected] : .button
     }
 
-    @objc private func tap(_ b: UIButton) { picked(b.tag) }
+    @objc private func tap(_ b: UIButton) {
+        if fingers?.muted != true { picked(b.tag) }
+    }
+
+    /// The item at [p] in sight, as a touch there takes it; nil: past the last.
+    func item(at p: CGPoint) -> Int? {
+        let y = min(max(p.y, bounds.minY + 1), bounds.maxY - 1)
+        let i = rowHeight > 0 ? Int(y / rowHeight) : -1
+        return items.indices.contains(i) ? i : nil
+    }
+
+    func frame(item i: Int) -> CGRect {
+        CGRect(x: 0, y: CGFloat(i) * rowHeight, width: bounds.width, height: rowHeight)
+    }
+
+    /// The press on an item gone, and a drag not begun: nothing is picked by it.
+    func cancelPress() {
+        for b in shown.values {
+            b.cancelTracking(with: nil)
+            b.isHighlighted = false
+        }
+        panGestureRecognizer.isEnabled = false
+        panGestureRecognizer.isEnabled = true
+    }
 
     private final class ItemButton: UIButton {
         var normal: UIColor = .clear
         var pressed: UIColor = .clear
+        var menuOpen = false {
+            didSet { colour() }
+        }
+        var actions: () -> [UIAccessibilityCustomAction] = { [] }
         override var isHighlighted: Bool {
-            didSet { backgroundColor = isHighlighted ? pressed : normal }
+            didSet { colour() }
+        }
+
+        private func colour() { backgroundColor = isHighlighted || menuOpen ? pressed : normal }
+
+        // read as the screen reader asks, not at each refresh
+        override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+            get { actions() }
+            set {}
         }
     }
 }
@@ -196,5 +253,113 @@ extension SlotList: UIScrollViewDelegate {
         let item = scrollRestItem(scrolled: Float(targetContentOffset.pointee.y), itemSize: Float(rowHeight),
                                   count: UInt32(rowStarts.count), show: UInt32(shown))
         targetContentOffset.pointee.y = min(CGFloat(item) * rowHeight, max(0, contentSize.height - bounds.height))
+    }
+}
+
+/// The fingers on a scroll column by the board crate's rule: held still, an item's menu; two on it pick nothing. It only
+/// watches: the scroll view and its buttons have the touches still.
+final class ColumnFingers: UIGestureRecognizer {
+    private var rule: ColumnTouch
+    private let longPressMs: () -> Int64
+    // the items as the lists have them, none where they are not to be held (syllables)
+    private let items: () -> [String]
+    // whether it did
+    private let open: (Int) -> Bool
+    private var down: [ObjectIdentifier] = []
+    private var stop: (() -> Void)?
+    /// The touches there now pick nothing.
+    private(set) var muted = false
+    // Android's touch slop
+    private static let slop: Int32 = 8
+
+    init(longPressMs: @escaping () -> Int64, items: @escaping () -> [String], open: @escaping (Int) -> Bool) {
+        rule = ColumnTouch(slop: Self.slop)
+        self.longPressMs = longPressMs
+        self.items = items
+        self.open = open
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesEnded = false
+    }
+
+    private var list: SlotList? { view as? SlotList }
+    private var scrolled: Int32 { Int32(list?.contentOffset.y ?? 0) }
+
+    func began(_ id: ObjectIdentifier, at p: CGPoint) {
+        guard let list else { return }
+        down.append(id)
+        if down.count > 1 {
+            muted = true
+            if rule.crowded(scrolled: scrolled) { list.cancelPress() }
+            wait(nil)
+            return
+        }
+        muted = false
+        rule = ColumnTouch(slop: Self.slop)
+        let i = list.item(at: p), now = KeyClock.now(), items = items()
+        let item = i.flatMap { items.indices.contains($0) ? items[$0] : nil }
+        let at = place(p, list)
+        let due = rule.down(now: now, x: at.x, y: at.y, scrolled: scrolled, index: UInt32(i ?? 0), item: item, longPressMs: longPressMs())
+        wait(due < 0 ? nil : max(0, due - now))
+    }
+
+    func moved(_ id: ObjectIdentifier, at p: CGPoint) {
+        guard let list, stop != nil, id == down.first else { return }
+        let at = place(p, list)
+        if !rule.moved(x: at.x, y: at.y, scrolled: scrolled) { wait(nil) }
+    }
+
+    func ended(_ id: ObjectIdentifier) {
+        if id == down.first { rule.up() }
+        down.removeAll { $0 == id }
+        wait(nil)
+    }
+
+    // where the finger is on the column, whatever is scrolled under it
+    private func place(_ p: CGPoint, _ list: SlotList) -> (x: Float, y: Float) {
+        (Float(p.x - list.bounds.minX), Float(p.y - list.bounds.minY))
+    }
+
+    private func wait(_ ms: Int64?) {
+        stop?()
+        stop = ms.map { ms in
+            let t = KeyClock.after(Double(ms) / 1000, common: true) { [weak self] in self?.due() }
+            return { t.invalidate() }
+        }
+    }
+
+    private func due() {
+        stop = nil
+        guard let list, let i = rule.wake(now: KeyClock.now(), items: items()), open(Int(i)) else { return }
+        muted = true
+        list.cancelPress()
+        rule.menuOpened()
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        for t in touches { began(ObjectIdentifier(t), at: t.location(in: view)) }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        for t in touches { moved(ObjectIdentifier(t), at: t.location(in: view)) }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { gone(touches) }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { gone(touches) }
+
+    private func gone(_ touches: Set<UITouch>) {
+        for t in touches { ended(ObjectIdentifier(t)) }
+        // done with these, and never recognized
+        if down.isEmpty { state = .failed }
+    }
+
+    // the column's drag goes on beside it
+    override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+    override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+
+    override func reset() {
+        down = []
+        wait(nil)
     }
 }

@@ -46,4 +46,147 @@ final class ColumnListsHarnessTests: HarnessCase {
         app.buttons["scroll-cut"].tap()
         XCTAssertEqual(fieldText(), "abc")
     }
+
+    private func column() throws -> SlotList {
+        func find(_ v: UIView) -> SlotList? {
+            if let l = v as? SlotList, l.fingers != nil { return l }
+            return v.subviews.lazy.compactMap(find).first
+        }
+        return try XCTUnwrap(find(h.controller.keys))
+    }
+
+    private func labels() -> [String] {
+        (0..<40).map { app.buttons["nine-side-\($0)"] }.prefix { $0.exists }.map(\.label)
+    }
+
+    private var stored: String { Shared.settings?.string(forKey: "scroll_lists") ?? "" }
+
+    private static let own = "scroll_lists=@1\\nnine\tt|，\tt|。\tt|？\tt|！\tt|、\tt|：\tt|～\tc|copy"
+
+    /// Held, lifted, picked: to the front, taken back; a tap beside the menu types nothing; 编辑 says where.
+    // @Uat("KB-117")
+    func testAHeldItemsMenu() throws {
+        try launch(nine: true, options: Self.own)
+        let was = labels()
+        app.buttons["nine-side-2"].press(forDuration: 0.6)
+        XCTAssertEqual(["front", "edit", "remove"].map { app.buttons["column-menu-\($0)"].label }, ["移到最前", "编辑这一列…", "删除「？」"])
+        XCTAssertEqual(try column().held, 2, "drawn pressed")
+        XCTAssertEqual(fieldText(), h.proxy.placeholder, "the hold types nothing")
+        app.buttons["column-menu-front"].tap()
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+        XCTAssertEqual(labels(), ["？", "，", "。"] + was[3...])
+        XCTAssertEqual(app.staticTexts["notice"].label, "已移到最前")
+        app.buttons["undo-act"].tap()
+        XCTAssertEqual(labels(), was)
+
+        app.buttons["nine-side-0"].press(forDuration: 0.6)
+        XCTAssertFalse(app.buttons["column-menu-front"].exists, "the first already")
+        app.buttons["menu-outside"].tap()
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+        XCTAssertNil(try column().held)
+
+        app.buttons["nine-side-1"].press(forDuration: 0.6)
+        app.buttons["column-menu-edit"].tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, "在幽默输入法 App 的「按键字符和快捷键」里编辑")
+        XCTAssertEqual(fieldText(), h.proxy.placeholder)
+    }
+
+    /// 删除 by its name, a command's too; its undo gone after 3 s, and not over a list changed since.
+    // @Uat("KB-117")
+    func testAnItemRemoved() throws {
+        try launch(nine: true, options: Self.own)
+        let was = labels()
+        app.buttons["nine-side-6"].press(forDuration: 0.6)
+        app.buttons["column-menu-remove"].tap()
+        XCTAssertEqual(labels(), was.filter { $0 != "～" })
+        XCTAssertEqual(app.staticTexts["notice"].label, "已删除「～」")
+        app.buttons["undo-act"].tap()
+        XCTAssertEqual(labels(), was)
+        app.buttons["nine-side-7"].press(forDuration: 0.6)
+        XCTAssertEqual(app.buttons["column-menu-remove"].label, "删除「复制」")
+        app.buttons["column-menu-remove"].tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, "已删除「复制」")
+        sleep(4)
+        XCTAssertFalse(app.buttons["undo-act"].exists)
+        XCTAssertEqual(labels(), was.dropLast())
+    }
+
+    /// An address's own list is the one changed; another field puts the menu away.
+    // @Uat("KB-117")
+    func testAnAddressColumnsMenu() throws {
+        try launch(nine: true)
+        let plain = labels()
+        h.otherField { $0.keyboardType = .URL }
+        let at = try XCTUnwrap(labels().firstIndex(of: ".com"))
+        app.buttons["nine-side-\(at)"].press(forDuration: 0.6)
+        app.buttons["column-menu-remove"].tap()
+        XCTAssertFalse(labels().contains(".com"))
+        XCTAssertTrue(stored.contains("url"), stored)
+        app.buttons["nine-side-1"].press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["column-menu-edit"].exists)
+        h.otherField()
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+        XCTAssertEqual(labels(), plain)
+    }
+
+    /// Syllables are the typing's: no menu. The only item of a list has no 删除.
+    // @Uat("KB-117")
+    func testWhatHasNoMenu() throws {
+        try launch(nine: true, options: "scroll_lists=@1\\nnine\tt|。")
+        app.buttons["nine-side-0"].press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["column-menu-edit"].exists)
+        XCTAssertFalse(app.buttons["column-menu-remove"].exists)
+        app.buttons["menu-outside"].tap()
+        for k in ["6", "4"] { app.buttons["key-\(k)"].tap() }
+        XCTAssertTrue(h.until { labels().contains("ni") }, "\(labels())")
+        app.buttons["nine-side-0"].press(forDuration: 0.6)
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+    }
+
+    /// The column drawn again stays where it was, at 123 and back too; from its top in another field, and once the
+    /// syllables were in its place.
+    // @Uat("KB-117")
+    func testTheColumnStaysWhereItWas() throws {
+        try launch(nine: true, options: Self.own)
+        try column().row = 3
+        h.controller.keys.marksChanged()
+        XCTAssertEqual(try column().row, 3, accuracy: 0.05)
+        let kept = try column()
+        h.controller.keys.returnKey = .search
+        XCTAssertTrue(try column() === kept, "a finger dragging it goes on")
+        app.buttons["key-numbers"].tap()
+        XCTAssertEqual(try column().row, 0, accuracy: 0.05)
+        app.buttons["key-back"].tap()
+        XCTAssertEqual(try column().row, 3, accuracy: 0.05)
+        app.buttons["nine-side-5"].press(forDuration: 0.6)
+        app.buttons["column-menu-remove"].tap()
+        XCTAssertEqual(try column().row, 3, accuracy: 0.05, "edited where it was")
+        h.otherField()
+        XCTAssertEqual(try column().row, 0, accuracy: 0.05)
+        try column().row = 2
+        app.buttons["key-6"].tap()
+        XCTAssertTrue(h.until { !labels().contains("，") })
+        app.buttons["key-backspace"].tap()
+        XCTAssertTrue(h.until { labels().contains("，") })
+        XCTAssertEqual(try column().row, 0, accuracy: 0.05)
+    }
+
+    /// Two fingers on the column pick nothing; the next one alone does.
+    // @Uat("KB-117")
+    func testTwoFingersOnTheColumn() throws {
+        try launch(nine: true, options: Self.own)
+        let list = try column(), fingers = try XCTUnwrap(list.fingers)
+        let ids = [NSObject(), NSObject()].map(ObjectIdentifier.init)
+        let buttons = list.subviews.compactMap { $0 as? UIButton }.sorted { $0.tag < $1.tag }
+        for i in 0...1 { fingers.began(ids[i], at: buttons[i].center) }
+        for i in 0...1 {
+            fingers.ended(ids[i])
+            buttons[i].sendActions(for: .touchUpInside)
+        }
+        h.advance(1)
+        XCTAssertEqual(fieldText(), h.proxy.placeholder)
+        XCTAssertFalse(app.buttons["column-menu-edit"].exists)
+        app.buttons["nine-side-0"].tap()
+        XCTAssertEqual(fieldText(), "，")
+    }
 }

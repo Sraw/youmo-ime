@@ -48,6 +48,7 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "BarFold::new",
             "ChosenLayouts::new",
             "Clips::new",
+            "ColumnTouch::new",
             "EmojiBook::new",
             "EmojiQuery::new",
             "InputMethods::new",
@@ -74,6 +75,8 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
     (
         "constants, or a copy of a field: nothing in it can panic, though a key asks it",
         &[
+            "ColumnChange::lists",
+            "ColumnMenu::entries",
             "InputMethods::current",
             "InputMethods::enabled",
             "Keyboard::keeps",

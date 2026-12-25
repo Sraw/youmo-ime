@@ -79,7 +79,7 @@ final class SceneView: UIView {
     }
     /// The nine keys' syllables for what is typed and their list's id: their side column, the marks when none.
     var syllables: (items: [String], id: Int32, said: [String]) = ([], 0, []) {
-        didSet { if syllables != oldValue { showNineSide() } }
+        didSet { if syllables != oldValue { columns.filter(\.nine).forEach(fill) } }
     }
     /// The board by Android's KeyboardWindow names: `Text` (the letters), `Symbol`, `Number`.
     var board = "Text" {
@@ -112,6 +112,7 @@ final class SceneView: UIView {
         ownPad = own
         let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document, kind: kind)
         beneath = own || kept ? "Number" : "Text"
+        columnsToStart()
         board = beneath
         touches.feedback.themeSounds.fieldStarted()
     }
@@ -168,7 +169,12 @@ final class SceneView: UIView {
     private var keyLayers: [CALayer] = []
     // the views the scene leaves its slots empty for: the symbol panel's two, the number board's side column
     private var slotViews: [UIView] = []
-    private var symbolSide: SlotList?, symbolGrid: SlotList?, nineSide: SlotList?
+    private var symbolSide: SlotList?, symbolGrid: SlotList?
+    private var columns: [Column] = []
+    // what each column showed and how far down, past its keyboard's going
+    private var columnPlaces: [String: (shows: String, row: CGFloat)] = [:]
+    private var columnMenuView: ColumnMenuView?
+    private var columnMenuOn: Column?
     private let symbols = SymbolPanel(store: Shared.settings) { Shared.useHabits }
     /// What is used in this field may be among the recently used.
     var keepsRecent: () -> Bool = { true }
@@ -256,6 +262,7 @@ final class SceneView: UIView {
     func themeChanged() {
         brokenTheme = false
         dropTheme()
+        columnsToStart()
         rebuild(force: true)
     }
 
@@ -284,6 +291,7 @@ final class SceneView: UIView {
     /// not the doing of a theme not yet on the screen.
     func leaves() {
         letGo()
+        closeColumnMenu()
         // begun anew when shown again
         let layout = UserLayouts.shared.hidden()
         let unmarked = marked && drawGuard?.hidden() == true
@@ -372,6 +380,8 @@ final class SceneView: UIView {
            b.landscape == landscape, b.langKey == langKey, !board.hasSuffix("Nine") || nineKeyText == Shared.nineLetters { return }
         // the fingers' places are the last size's
         if let b = built, b.size != bounds.size { letGo() }
+        // turned, or in the other colours: as Android's keys made anew
+        if let b = built, b.size.width != bounds.width || b.dark != dark { columnsToStart() }
         if built?.size != bounds.size || built?.board != drawnAs { painter.files?.letGoOfTinted() }
         built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape, langKey)
         let firstOfLayout = UserLayouts.shared.begin(own)
@@ -390,6 +400,7 @@ final class SceneView: UIView {
         let table = board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
         var input: [String: Any] = ["langKey": langKey, "ime": look.ime, "composing": look.composing, "field": method.field]
+        if board == "Number" { input["pad"] = "full" }
         let on = [keys.up, keys.down, keys.left && !keys.glide, keys.right && !keys.glide]
         // a key set to press `;` or `*` stands for the key of it
         let pressed = board == "Text" && (look.semicolon || look.ime == "table")
@@ -722,10 +733,12 @@ final class SceneView: UIView {
             }
             return
         }
+        if let text = Self.committed(send) {
+            typed(text)
+            return
+        }
         guard let name = Self.name(k) else {
-            if send.hasPrefix("commit:") {
-                typed(String(send.dropFirst("commit:".count)))
-            } else if !send.isEmpty {
+            if !send.isEmpty {
                 // a layout's command without a colon (undo) would be pressed as a key's name
                 tapped(send == "lang" || send.contains(":") ? send : "\(send):", nil)
             }
@@ -764,6 +777,11 @@ final class SceneView: UIView {
         if let c = pressOf(name: name) { press(c) } else { gesture(.command(name)) }
     }
 
+    /// What a layout's `commit:` types, as it is.
+    static func committed(_ send: String) -> String? {
+        send.hasPrefix("commit:") ? String(send.dropFirst("commit:".count)) : nil
+    }
+
     /// The typing name of a key that types: a letter or mark, Backspace, Space, Enter.
     static func name(_ k: KeyNode) -> String? {
         if let role = k.role, ["backspace", "space", "enter"].contains(role) { return role }
@@ -775,7 +793,7 @@ final class SceneView: UIView {
         case "sym:Return": return "enter"
         default: break
         }
-        let sent = send.hasPrefix("commit:") ? String(send.dropFirst("commit:".count)) : send
+        let sent = committed(send) ?? send
         return sent.count == 1 ? sent : nil
     }
 
@@ -787,7 +805,10 @@ final class SceneView: UIView {
         let lastSymbols = shownSymbols
         let lastViews = slotViews
         slotViews = []
-        (symbolSide, symbolGrid, nineSide) = (nil, nil, nil)
+        (symbolSide, symbolGrid) = (nil, nil)
+        let lastColumns = columns
+        for c in lastColumns { if let shows = c.shows { columnPlaces[c.key] = (shows, c.view.row) } }
+        columns = []
         slotColors = sceneTheme?.theme.colors() ?? [:]
         let s = scale
         func frame(_ slot: SlotNode?) -> CGRect? {
@@ -829,27 +850,15 @@ final class SceneView: UIView {
             }
         }
         for slot in scene.slots where slot.kind == "scroll" {
-            let items = columnItems(slot.list)
-            guard let at = frame(slot), !items.isEmpty else { continue }
-            let inside = face(slot)
-            let column = SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(max(1, slot.show)), slot: at)
-            column.resting = Int(max(1, slot.show))
-            column.pressed = color("keyPressHighlight")
-            column.show(items.map { shown($0, id: "scroll-\($0.sent)", color: color("altKeyText")) })
-            column.picked = { [weak self] j in self?.columnPicked(items[j]) }
-            slotViews.append(column)
+            guard let at = frame(slot), !columnItems(slot.list).isEmpty else { continue }
+            place(column: slot.list, nine: false, show: Int(max(1, slot.show)), in: face(slot), slot: at, was: lastColumns)
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
-            let inside = face(slot)
-            let column = SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(Self.nineShow), slot: at)
-            column.resting = Int(Self.nineShow)
-            column.pressed = color("keyPressHighlight")
-            column.picked = { [weak self] j in self?.nineSidePicked(j) }
-            slotViews.append(column)
-            nineSide = column
-            showNineSide()
+            place(column: shownBoard == "EnglishNine" ? "nine-english" : nil, nine: true, show: Self.nineShow, in: face(slot),
+                  slot: at, was: lastColumns)
         }
         if let panel { slotViews = [panel] }
+        if let on = columnMenuOn, !columns.contains(where: { $0 === on }) { closeColumnMenu() }
         // a panel's own view stays: taken out, it would let go of the finger in it
         for v in lastViews where !slotViews.contains(v) { v.removeFromSuperview() }
         for v in slotViews where v.superview !== self { addSubview(v) }
@@ -878,28 +887,140 @@ final class SceneView: UIView {
     // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
     private var offersSyllables: Bool { composing && !syllables.items.isEmpty }
 
-    private var nineSideItems: [ColumnItem] { columnItems(shownBoard == "EnglishNine" ? "nine-english" : nil) }
+    // MARK: the scroll columns
 
-    private func showNineSide() {
-        guard let list = nineSide else { return }
-        let color = color("keyText")
-        if offersSyllables {
-            list.show(syllables.items.enumerated().map { i, t in
-                SlotList.Item(text: t, id: "nine-side-\(i)", size: Self.scrollSize, color: color,
-                              said: syllables.said.indices.contains(i) ? syllables.said[i] : nil)
-            })
-        } else {
-            list.show(nineSideItems.enumerated().map { i, item in shown(item, id: "nine-side-\(i)", color: color) })
+    private final class Column {
+        let key: String, list: String?, nine: Bool, view: SlotList
+        /// Its list of `scroll_lists`, or the syllables themselves; another one starts at its top.
+        var shows: String?
+        var items: [ColumnItem] = []
+
+        init(_ key: String, _ list: String?, nine: Bool, _ view: SlotList) {
+            (self.key, self.list, self.nine, self.view) = (key, list, nine, view)
         }
     }
 
-    private func nineSidePicked(_ j: Int) {
-        if offersSyllables {
-            if syllables.items.indices.contains(j) { syllablePicked(j, syllables.id) }
-        } else {
-            let items = nineSideItems
-            if items.indices.contains(j) { columnPicked(items[j]) }
+    // the same column drawn again is kept, a finger dragging it too
+    private func place(column list: String?, nine: Bool, show: Int, in inside: CGRect, slot: CGRect, was: [Column]) {
+        let key = "\(shownBoard) \(columns.count)"
+        let c = was.first { $0.key == key && $0.list == list && $0.view.sits(inside, slot: slot) }
+            ?? made(Column(key, list, nine: nine, SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(show), slot: slot)), show)
+        columns.append(c)
+        slotViews.append(c.view)
+        fill(c)
+    }
+
+    private func made(_ c: Column, _ show: Int) -> Column {
+        c.view.resting = show
+        c.view.pressed = color("keyPressHighlight")
+        c.view.picked = { [weak self, weak c] j in
+            guard let self, let c else { return }
+            if c.items.isEmpty {
+                if syllables.items.indices.contains(j) { syllablePicked(j, syllables.id) }
+            } else if c.items.indices.contains(j) {
+                columnPicked(c.items[j])
+            }
         }
+        c.view.fingers = ColumnFingers(longPressMs: { [weak self] in self?.touches.settings.longPressMs ?? 300 },
+                                       items: { [weak c] in c.map { c in c.items.map { "\(c.shows ?? "") \($0.sent)" } } ?? [] },
+                                       open: { [weak self, weak c] i in c.flatMap { self?.openMenu($0, i) } ?? false })
+        c.view.actions = { [weak self, weak c] i in
+            guard let self, let c, let menu = menu(c, i) else { return [] }
+            return menu.entries().filter(\.enabled).map { e in
+                UIAccessibilityCustomAction(name: e.op == "front" ? "移到最前" : e.op == "edit" ? "编辑这一列" : "删除这一项") {
+                    [weak self, weak c] _ in
+                    guard let self, let c, c.items.indices.contains(i) else { return false }
+                    run(menu, e.op, c, named: name(c.items[i]))
+                    return true
+                }
+            }
+        }
+        return c
+    }
+
+    // another list from its top, the same one, edited or drawn again, where it was
+    private func fill(_ c: Column) {
+        let typing = c.nine && offersSyllables
+        let shows = typing ? "syllables " + syllables.items.joined(separator: " ") : columnList(list: c.list, field: method.field)
+        let items = typing ? [] : columnItems(c.list)
+        if columnMenuOn === c, c.shows != shows || c.items != items { closeColumnMenu() }
+        let same = c.shows == shows
+        let kept = c.shows == nil ? columnPlaces[c.key].flatMap { $0.shows == shows ? $0.row : nil } : nil
+        (c.shows, c.items) = (shows, items)
+        let color = color(c.nine ? "keyText" : "altKeyText")
+        c.view.show(typing ? syllables.items.enumerated().map { i, t in
+            SlotList.Item(text: t, id: "nine-side-\(i)", size: Self.scrollSize, color: color,
+                          said: syllables.said.indices.contains(i) ? syllables.said[i] : nil)
+        } : items.enumerated().map { i, item in shown(item, id: c.nine ? "nine-side-\(i)" : "scroll-\(item.sent)", color: color) },
+            keepOffset: same)
+        if let kept {
+            c.view.row = CGFloat(scrollRestItem(scrolled: Float(kept), itemSize: 1, count: UInt32(items.count),
+                                                show: UInt32(c.view.resting ?? 1)))
+        }
+    }
+
+    /// Another field, or keys made anew: every column at its top, a menu open put away.
+    private func columnsToStart() {
+        closeColumnMenu()
+        columnPlaces = [:]
+        for c in columns { c.view.row = 0 }
+    }
+
+    private static let scrollLists = "scroll_lists"
+    private var storedLists: String { Shared.settings?.string(forKey: Self.scrollLists) ?? "" }
+
+    private func menu(_ c: Column, _ i: Int) -> ColumnMenu? {
+        c.items.isEmpty ? nil : c.shows.flatMap { columnMenu(lists: storedLists, list: $0, index: UInt32(i)) }
+    }
+
+    // a command by its name
+    private func name(_ item: ColumnItem) -> String { item.icon == nil ? item.label : CommandNames.all[item.sent] ?? item.sent }
+
+    private func openMenu(_ c: Column, _ i: Int) -> Bool {
+        guard let panels, c.items.indices.contains(i), let menu = menu(c, i) else { return false }
+        let entries = menu.entries(), name = name(c.items[i])
+        guard !entries.isEmpty else { return false }
+        closeColumnMenu()
+        touches.feedback.buzz(longPress: true)
+        let lines = entries.map { e in
+            ColumnMenuView.Line(op: e.op, text: e.op == "front" ? "移到最前" : e.op == "edit" ? "编辑这一列…" : "删除「\(name)」",
+                                enabled: e.enabled)
+        }
+        let v = ColumnMenuView(lines, item: convert(c.view.frame(item: i), from: c.view), look: panels.look, act: { [weak self] op in
+            self?.closeColumnMenu()
+            self?.run(menu, op, c, named: name)
+        }, closed: { [weak self] in self?.closeColumnMenu() })
+        columnMenuView = v
+        columnMenuOn = c
+        panels.lay(v)
+        c.view.held = i
+        return true
+    }
+
+    private func closeColumnMenu() {
+        columnMenuView?.removeFromSuperview()
+        columnMenuView = nil
+        columnMenuOn?.view.held = nil
+        columnMenuOn = nil
+    }
+
+    private func run(_ menu: ColumnMenu, _ op: String, _ c: Column, named name: String) {
+        if op == "edit" {
+            // a keyboard may not open its app: the page is told
+            panels?.say("在幽默输入法 App 的「按键字符和快捷键」里编辑", nil)
+            return
+        }
+        guard let change = menu.change(now: storedLists, shows: c.shows ?? "", op: op) else { return }
+        store(lists: change.lists())
+        panels?.say(op == "remove" ? "已删除「\(name)」" : "已移到最前") { [weak self] in
+            guard let self, let back = change.undone(now: storedLists) else { return }
+            store(lists: back)
+        }
+    }
+
+    private func store(lists: String) {
+        Shared.settings?.set(lists, forKey: Self.scrollLists)
+        touches.settings = KeySettings(Shared.settings)
     }
 
     private func color(_ name: String, _ alpha: CGFloat? = nil) -> UIColor {
