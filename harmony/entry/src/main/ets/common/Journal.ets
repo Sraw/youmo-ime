@@ -25,7 +25,7 @@ export function openJournal(store: SettingsStore, keyboard: boolean, s: Settings
 
 /** A field starts: noted by its numbers alone, and described for the inspector where that is on. */
 export function noteField(store: SettingsStore | undefined, s: Settings, a: inputMethodEngine.EditorAttribute | undefined): void {
-  if (store === undefined || a === undefined) {
+  if (store === undefined || a === undefined || store.foundPath('.') === undefined) {
     return;
   }
   openJournal(store, true, s);
@@ -36,7 +36,7 @@ export function noteField(store: SettingsStore | undefined, s: Settings, a: inpu
   }
   noted = numbers;
   notedAt = now;
-  if (!s.fieldInspector || store.foundPath('.') === undefined) {
+  if (!s.fieldInspector) {
     return;
   }
   try {

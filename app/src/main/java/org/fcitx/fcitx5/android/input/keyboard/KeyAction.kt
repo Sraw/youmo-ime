@@ -20,12 +20,16 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 
 sealed class KeyAction {
 
-    /** [touch]: where a typing key's tap fell and the keys around it, the engine's to read. */
+    /**
+     * [touch]: where a typing key's tap fell and the keys around it, the engine's to read. [whileTyping]: nothing once what
+     * is typed is gone (分词 lifted after another finger's space).
+     */
     data class HostKeyAction(
         val act: String,
         val code: Int = ScancodeMapping.charToScancode(act[0]),
         val states: KeyStates = KeyStates.Virtual,
         val touch: Touch? = null,
+        val whileTyping: Boolean = false,
     ) : KeyAction() {
         // as before touches: a key's wiring (TextSceneWiringTest's snapshots) declares none
         override fun toString() = "HostKeyAction(act=$act, code=$code, states=$states${touch?.let { ", touch=$it" }.orEmpty()})"
@@ -61,9 +65,12 @@ sealed class KeyAction {
 
     /**
      * In place of [replacing] if that is what is before the cursor. [punctuation]: held back as the punctuation
-     * keys are while the mapping is not known. [voice]: a talk's text (语音先问再记 follows it).
+     * keys are while the mapping is not known. [voice]: a talk's text (语音先问再记 follows it). [marks]: the nine keys' 1's,
+     * the punctuation the bar offers the rest of its list with (`RustMarkOffers`).
      */
-    data class CommitAction(val text: String, val replacing: String = "", val punctuation: Boolean = false, val voice: Boolean = false) : KeyAction()
+    data class CommitAction(
+        val text: String, val replacing: String = "", val punctuation: Boolean = false, val voice: Boolean = false, val marks: Map<String, String>? = null,
+    ) : KeyAction()
 
     data class CapsAction(val lock: Boolean) : KeyAction()
 

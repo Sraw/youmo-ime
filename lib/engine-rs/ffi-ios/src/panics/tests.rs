@@ -1,6 +1,6 @@
 use super::*;
 use crate::addresses_door::*;
-use crate::boards_door::{BoardKey, BoardNow, letter_keys};
+use crate::boards_door::{BoardKey, BoardNow, letter_keys, nine_one};
 use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
@@ -9,6 +9,7 @@ use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::offers_door::*;
 use crate::pet_door::*;
+use crate::swipe_door::{press_of, press_taps};
 use crate::touch_door::*;
 use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -58,6 +59,8 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "SceneMeasurer::new",
             "SceneTheme::new",
             "SentenceShift::new",
+            "LastCommit::new",
+            "MarkOffers::new",
             "StickyPad::new",
             "ThemeGuard::keyboard",
             "Themes::keyboard",
@@ -212,7 +215,7 @@ fn live() -> TouchLive {
 }
 
 fn board_now() -> BoardNow {
-    BoardNow { time: 0, composing: false, marks: HashMap::new(), upper: false, spells: false }
+    BoardNow { time: 0, composing: false, marks: HashMap::new(), nine_one: Vec::new(), upper: false, spells: false }
 }
 
 fn board_key() -> BoardKey {
@@ -275,7 +278,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         Box::new(move || f(&strip)) as Box<dyn Fn()>
     };
     let pet = pet();
-    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false).unwrap();
+    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false, None).unwrap();
     let shown = shown::calls(user, &keyboard, &pet);
     let with_pet = move |f: fn(&KeyboardPet)| {
         let pet = pet.clone();
@@ -413,6 +416,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("Keyboard::lists", k(|k| assert_eq!(k.lists(), 0))),
         ("Keyboard::take_kept_aside", k(|k| assert!(!k.take_kept_aside()))),
         ("Keyboard::take_unkept", k(|k| assert!(!k.take_unkept()))),
+        ("Keyboard::learning_saved", k(|k| assert!(k.learning_saved()))),
         ("stroke_key", Box::new(|| assert!(stroke_key("h".into()).is_none()))),
         ("is_table", Box::new(|| assert!(!is_table("wbx".into())))),
         ("method_glides", Box::new(|| assert!(!method_glides("engine-pinyin".into())))),
@@ -432,7 +436,10 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
                 assert!(!types_as_is("_".into(), "engine-pinyin".into(), String::new(), false, String::new()));
             }),
         ),
-        ("table_extra", Box::new(|| assert!(table_extra(";".into(), Vec::new(), true).is_none()))),
+        ("press_of", Box::new(|| assert!(press_of("press_z".into()).is_none()))),
+        ("press_taps", Box::new(|| assert!(!press_taps("full".into())))),
+        ("picked_as_is", Box::new(|| assert!(!picked_as_is("3".into())))),
+        ("table_extra", Box::new(|| assert!(table_extra(";".into(), String::new()).is_none()))),
         ("field_capitals", Box::new(|| assert!(field_capitals(false, Capitals::All) == Capitals::Never))),
         ("caps_wanted", Box::new(|| assert!(!caps_wanted(Capitals::All, String::new())))),
         ("SentenceShift::next", Box::new(move || assert_eq!(shift.next("lock".into(), false), "lock"))),
@@ -445,6 +452,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("particle_ends", Box::new(|| assert!(particle_ends(3, 1.0, 1).is_empty()))),
+        (
+            "nine_one",
+            Box::new(|| {
+                assert!(nine_one(HashMap::new(), String::new(), String::new(), false, String::new()).is_empty())
+            }),
+        ),
         ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
         ("clip_kind_kept", Box::new(|| assert_eq!(crate::kept_door::clip_kind_kept(1, 1), 0))),
         ("clip_filter_row", Box::new(|| assert!(crate::kept_door::clip_filter_row(0.0).stays))),

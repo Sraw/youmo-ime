@@ -26,17 +26,6 @@ export function semicolonKey(im: string, typed: boolean): boolean {
   return im === SHUANGPIN && typed;
 }
 
-// TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names
-const EXTRA_KEYS: string[][] = [[';', 'semicolon'], ['*', 'star']];
-
-/**
- * TableKeyboard.extraKey: the key beside the letters for one of a table's [keys] the face has nowhere else ([corners]:
- * the letters' swipes, which roots on the keys hide), by the layout's name; undefined for none.
- */
-export function extraKey(keys: string, corners: string[], labelled: boolean): string | undefined {
-  return EXTRA_KEYS.find((k: string[]) => keys.includes(k[0]) && (labelled || !corners.includes(k[0])))?.[1];
-}
-
 /** The env's marks as KeyResolving makes them (env_json's names). */
 export interface Marks {
   shortcuts: Record<string, Record<string, string>>;
@@ -47,6 +36,8 @@ export interface Marks {
   downOn?: boolean;
   firstUp?: boolean;
   user?: string[];
+  /** What the nine keys' 1 shows and types; empty: ，。？！. */
+  nineOne?: string[];
 }
 
 /** yyyyMMddHHmmss, a text's variables' time. */

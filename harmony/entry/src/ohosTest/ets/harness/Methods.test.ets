@@ -193,24 +193,24 @@ export default function methodsHarnessTest() {
       expect(text).assertEqual('我们今天去吃饭');
       expect(ownCodes(text)).assertFalse();
     }));
-    // 自然码's BN and IO by their left edges, their middles and their right edges
+    // 自然码's BN and IO by their left edges and by their right ones
     // @Uat("PY-152")
     it('shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped', 0, async () => harnessCase('MethodsHarness/shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped', async () => {
-      const listed: string[][] = [];
-      for (const across of [0.02, 0.5, 0.98]) {
+      const ranks: number[][] = [];
+      for (const across of [0.02, 0.98]) {
         const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
           [SHUANGPIN_KEYBOARD, 'Keys18'], [storedAs(SHUANGPIN_SCHEME), 'Ziranma']));
         // BN, IO
         ['r3c4', 'r1c6'].forEach((id: string) => h.tap(id, 40, across));
         h.settle();
-        listed.push(Typing.candidatesFrom(0, 200).words);
+        const words = Typing.candidatesFrom(0, 500).words;
+        // one not listed ranks after all that are
+        ranks.push(['比', '诺'].map((word: string) => words.includes(word) ? words.indexOf(word) : words.length));
         h.close();
       }
-      // 你 and 不 are common enough to stay first: where the tap fell moves the letters' own words up
-      const before = (word: string, a: number, b: number): boolean => listed[a].includes(word) &&
-        (!listed[b].includes(word) || listed[a].indexOf(word) < listed[b].indexOf(word));
-      const said = ['比', '诺'].map((word: string) => `${word} ${listed.map((l: string[]) => l.indexOf(word)).join(' ')}`).join('; ');
-      expect(before('比', 0, 1) && before('诺', 2, 1) ? '' : said).assertEqual('');
+      // [比, 诺] by the left edges, then by the right ones
+      const told = JSON.stringify(ranks);
+      expect(`${told} ${ranks[0][0] < ranks[1][0] && ranks[1][1] < ranks[0][1]}`).assertEqual(`${told} true`);
     }));
     // @Uat("SP-15")
     it('shuangpinOnNineKeysASentence', 0, async () => harnessCase('MethodsHarness/shuangpinOnNineKeysASentence', async () => {

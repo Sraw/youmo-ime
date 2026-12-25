@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
@@ -17,8 +18,7 @@ import org.fcitx.fcitx5.android.host.Capability
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.editing.FieldWritten
+import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -187,7 +187,7 @@ class EngineReplay(
 
     private var sending = false
 
-    private val policy = FieldPolicy(FieldWritten())
+    private val policy = RustEditing(FakeEditor()).policy
 
     /** A long press's [op] on a candidate (KotlinHost.learning), sent only if the menu offers it on the candidate still shown. */
     fun learn(op: LearningOp): LearningResult =
@@ -295,8 +295,9 @@ class EngineReplay(
     }
 
     /** A key as the service hands it to the host: [sym] an X keysym, [virtual] the screen's; one no one took is the app's. */
-    fun key(sym: Int, virtual: Boolean = true, payload: Action? = null) {
-        core.sendKey(sym, if (virtual) HostKeyStates.VIRTUAL else 0, virtual = virtual, payload = payload)
+    fun key(sym: Int, virtual: Boolean = true, payload: Action? = null, picked: Boolean = false) {
+        val states = (if (virtual) HostKeyStates.VIRTUAL else 0) or (if (picked) HostKeyStates.PICKED else 0)
+        core.sendKey(sym, states, virtual = virtual, payload = payload)
         flush()
     }
 

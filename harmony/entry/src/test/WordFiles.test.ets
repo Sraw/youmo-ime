@@ -8,7 +8,7 @@ import {
   nextId, PickedFile, PickedList, refusedSaid, strayFiles, sweepFiles
 } from '../main/ets/common/WordFiles';
 import { noSync } from '../main/ets/common/Files';
-import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordRow, ItemRow, ImportBatch, EnglishRow, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
+import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordsGone, WordRow, ItemRow, ImportBatch, EnglishRow, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
 
 class Doors implements FileDoors, MailFiles, WordDoors {
   kept: boolean = true;
@@ -49,8 +49,14 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   putWord(text: string, pinyin: string, block: boolean): WordPut {
     return { outcome: 'put' };
   }
-  removeWords(kind: string, rows: WordRow[]): number {
-    return 0;
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
+    return { count: 0 };
+  }
+  undoRemoval(undo: string): string {
+    return 'gone';
+  }
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    return { outcome: 'invalid' };
   }
   userWords(kind: string): WordRow[] {
     return [];
@@ -75,8 +81,9 @@ class Doors implements FileDoors, MailFiles, WordDoors {
     this.calls.push(`add_english:${text}`);
     return text !== '你';
   }
-  forgetEnglishWords(texts: string[]): void {
+  forgetEnglishWords(texts: string[]): WordsGone {
     this.calls.push(`forget_english:${texts.join()}`);
+    return { count: texts.length, undo: `english ${texts.join()}` };
   }
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);
@@ -393,7 +400,7 @@ export default function wordFilesTest() {
       const d = new Doors();
       const batch: ImportBatch = { id: 3, file: '表.txt', day: 1, left: 2 };
       const op: WordOp = { id: 1, op: 'drop_import', kind: BLOCKED, text: '表.txt', pinyin: '', rows: [], batch: batch };
-      const m: WordMail = { wordOps: JSON.stringify([op]), wordsDone: 0, wordsAsked: '', wordsAnswered: '' };
+      const m: WordMail = { wordOps: JSON.stringify([op]), wordsDone: 0, wordsAsked: '', wordsAnswered: '', words: '', wordsUndo: '', clearedAt: 0 };
       const lists = wordsAnswer(d, m, 4).find((w: [string, string | number]) => w[0] === WORDS);
       expect(d.calls.join()).assertEqual('drop 3 表.txt');
       expect(listsOf(String(lists?.[1])).imports[0].file).assertEqual('表.txt');

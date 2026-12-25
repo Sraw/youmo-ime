@@ -24,6 +24,10 @@ final class SceneView: UIView {
     var typed: (String) -> Void = { _ in }
     /// A press of a letter keyboard past the full one ([letterKeys]).
     var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
+    /// The nine keys' 1's mark, in place of [boardSent].
+    var oneSent: (_ sent: BoardSent) -> Void = { _ in }
+    /// A key other than 1 acts.
+    var otherKey: () -> Void = {}
     /// The keys of the letters' keyboard where it is one past the full one; nil where its keys type themselves.
     var letterKeys: LetterKeys? {
         didSet { typingChars = scene.flatMap(chars) }
@@ -176,6 +180,8 @@ final class SceneView: UIView {
     // the long presses of the board as shifted now, by name; the env the last scene was built in, the popups' too
     private(set) var lists: [String: KeyList] = [:]
     private(set) var envJson = ""
+    // the nine keys' 1 as last drawn
+    private var nineOneMarks: [String] = []
     /// The bubbles, the long press's keys and a glide's line, over the keys and the bar.
     let popLayer = CALayer()
     /// The theme's ripples and particles, over the keys.
@@ -379,14 +385,17 @@ final class SceneView: UIView {
         let table = board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
         var input: [String: Any] = ["langKey": true, "ime": look.ime, "composing": look.composing, "field": method.field]
-        if look.semicolon { input["schemeTypes"] = ["semicolon"] }
+        let on = [keys.up, keys.down, keys.left && !keys.glide, keys.right && !keys.glide]
+        // a key set to press `;` or `*` stands for the key of it
+        let pressed = board == "Text" && (look.semicolon || look.ime == "table")
+            ? layout.pressed(swipes: keys.keySwipes, lists: keys.keyLists, on: on) : ""
+        if look.semicolon, !pressed.contains(";") { input["schemeTypes"] = ["semicolon"] }
         if look.ime == "table" {
             input["table"] = "table"
             input["roots"] = labelled
             input["tableLookUp"] = table?.lookUpKey ?? false
             input["lookingUp"] = table?.lookingUp ?? false
-            let firsts = "abcdefghijklmnopqrstuvwxyz".compactMap { lists["full/\($0)"].flatMap(Self.first) }
-            input["tableExtra"] = tableExtra(keys: table?.keys ?? "", corners: firsts, labelled: labelled)
+            input["tableExtra"] = tableExtra(keys: table?.keys ?? "", pressed: pressed)
         }
         input.merge(panels?.input ?? [:]) { _, panel in panel }
         let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) }).merging(method.hints) { a, _ in a }
@@ -406,10 +415,14 @@ final class SceneView: UIView {
                       "comma": punctuation[","] ?? ",", "period": punctuation["."] ?? ".", "punctuation": punctuation],
         ]
         if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clockNow(),
-                                on: [keys.up, keys.down, keys.left && !keys.glide, keys.right && !keys.glide],
-                                positions: keys.places)?.data(using: .utf8) {
+                                on: on, positions: keys.places)?.data(using: .utf8) {
             let marks = try? JSONSerialization.jsonObject(with: text)
             env["marks"] = labelled ? Self.labelled(marks, all: table?.roots.isEmpty == false) : marks
+        }
+        nineOneMarks = nineOne(punctuation: punctuation, lists: keys.keyLists, scroll: keys.scrollLists,
+                               english: method.im == InputMethod.english, field: method.field)
+        if !nineOneMarks.isEmpty {
+            env["marks"] = (env["marks"] as? [String: Any] ?? [:]).merging(["nineOne": nineOneMarks]) { _, one in one }
         }
         if let k = keyStyleJson?.data(using: .utf8), let style = try? JSONSerialization.jsonObject(with: k) {
             env["keyStyle"] = style
@@ -475,10 +488,6 @@ final class SceneView: UIView {
         marks["shortcuts"] = shortcuts
         marks["charShortcuts"] = !all
         return marks
-    }
-
-    private static func first(_ l: KeyList) -> String? {
-        l.first >= 0 && Int(l.first) < l.items.count ? l.items[Int(l.first)] : nil
     }
 
     // the field's return key kinds by Android's ReturnKeyAppearance (an icon of the scene's, HarmonyOS's labels)
@@ -640,13 +649,14 @@ final class SceneView: UIView {
 
     /// What Android's TextKeyboard does with a key's send, for what this board has.
     func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
+        if send != "1" { otherKey() }
         if board == "Text", let letterKeys {
             let s = Double(scale), b = k.bounds
             let at = touch.map { (x: (Double($0.x) * s - b.left) / max(1, b.width), y: (Double($0.y) * s - b.top) / max(1, b.height)) }
             let now = BoardNow(time: KeyClock.now(), composing: composing,
-                               marks: send == "1" ? punctuation : [:], upper: shift != "none", spells: spells)
+                               marks: send == "1" ? punctuation : [:], nineOne: nineOneMarks, upper: shift != "none", spells: spells)
             if let sent = letterKeys.press(key: Self.boardKey(k, send: send), x: at?.x ?? 0.5, y: at?.y ?? 0.5, now: now) {
-                boardSent(sent, touch)
+                if send == "1", sent.key.isEmpty { oneSent(sent) } else { boardSent(sent, touch) }
                 if sent.started, shift == "once" {
                     sentence.changed()
                     shift = "none"
@@ -672,6 +682,10 @@ final class SceneView: UIView {
         }
         if k.role == "reset" {
             tapped("retype", nil)
+            return
+        }
+        if send.hasPrefix("shortcut:") {
+            shortcut(String(send.dropFirst("shortcut:".count)))
             return
         }
         if send == "panel-lock" {
@@ -714,6 +728,10 @@ final class SceneView: UIView {
         }
         // 分词 in ⇧'s place, drawn before the typing ended, would type the engine's ‘; the 14 and 18 keys' own always does
         if k.role == "apostrophe", name == "'", !composing, scene?.keys.contains(where: { $0.id == "q" }) == true { return }
+        tap(name, touch)
+    }
+
+    private func tap(_ name: String, _ touch: KeyTouch?) {
         if name.count == 1, name >= "a", name <= "z", shift != "none" {
             // used up first, as what it types may start a sentence; drawn after, with what it changes
             if shift == "once" {
@@ -725,6 +743,20 @@ final class SceneView: UIView {
             return
         }
         tapped(name, touch)
+    }
+
+    /// 按键: the key of [c] tapped on a letters' keyboard, on another typed as a swipe's character is.
+    func press(_ c: String) {
+        if pressTaps(form: ["Text": "full", "Luan17": "luan17"][shownBoard] ?? "") {
+            tap(c, nil)
+        } else {
+            touches.type(c, commit: "key")
+        }
+    }
+
+    /// A layout's `shortcut:<name>`.
+    func shortcut(_ name: String) {
+        if let c = pressOf(name: name) { press(c) } else { gesture(.command(name)) }
     }
 
     /// The typing name of a key that types: a letter or mark, Backspace, Space, Enter.

@@ -555,6 +555,8 @@ fn the_features_table_is_the_readers() {
         ("expanded-bottom action", with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &q)),
         ("commands-080", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:chaizi\" label")),
         ("sp-keys", with_row("<key id=\"sp\" kind=\"letter\" label=\"{sp-keys:qw;}\" send=\"q\"/>", &q)),
+        ("commands-081", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:press_z\" label")),
+        ("commands-081 repeat", with_row("<key id=\"rp\" kind=\"function\" label=\"重\" send=\"shortcut:repeat_commit\"/>", &q)),
     ];
     let mut named: Vec<&str> = samples.iter().map(|(s, _)| s.split(' ').next().unwrap()).collect();
     named.dedup();
@@ -604,6 +606,48 @@ fn the_bars_flags_and_actions_on_another_board_are_told() {
     let pressed = with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &own("nine"));
     assert!(check_with(&pressed, true, "0.6.3").warnings.iter().any(|w| w.key == "expanded-bottom"));
     assert!(check_with(&own("nine"), true, "0.6.3").warnings.iter().all(|w| w.key != "expanded-bottom"));
+}
+
+// @Uat("KB-495")
+#[test]
+fn a_letters_board_without_semicolon_or_star_is_told_and_no_tables() {
+    let q = qwerty();
+    let lacks = |t: &str| {
+        let r = check(t);
+        assert!(r.errors.is_empty(), "{:?}", r.errors);
+        let told = r.warnings.iter().any(|w| w.key == "table-extras");
+        assert_eq!(told, !r.ims.contains(&"table".into()), "{:?}", r.ims);
+        assert!(["pinyin", "shuangpin", "english"].iter().all(|im| r.ims.contains(&im.to_string())));
+        told
+    };
+    assert!(!lacks(&q));
+    let neither = replace_key(&replace_key(&q, "semicolon", ""), "star", "");
+    assert!(lacks(&neither) && lacks(&replace_key(&q, "semicolon", "")) && lacks(&replace_key(&q, "star", "")));
+    let with = |keys: &str| replace_key(&replace_key(&q, "semicolon", keys), "star", "");
+    let key = |id: &str, send: &str, more: &str| {
+        format!("<key id=\"{id}\" label=\"1\" send=\"{send}\" width=\"0.5\" split=\"after\" {more}/>")
+    };
+    // tapped, the mark's key or 按键 as its tap, always there: not 微软's alone, nor in a row that is not
+    let star = key("x2", "shortcut:press_u002a", "");
+    assert!(!lacks(&with(&(key("x1", ";", "") + &star))) && lacks(&with(&star)));
+    let some = "when=\"ime=shuangpin scheme-types=semicolon\"";
+    assert!(lacks(&with(&(key("x1", ";", some) + &star))));
+    let row = format!("<row {some}>{}</row>\n</keyboard>", key("x1", ";", ""));
+    assert!(lacks(&with(&star).replace("</keyboard>", &row)));
+    // no swipe or long press of the file's counts, on a key of any name
+    let both = "swipe-up=\"shortcut:press_u003b\" swipe-down=\"shortcut:press_u002a\"";
+    let held = "long-press=\"shortcut:press_u003b\" swipe-up=\"shortcut:press_u002a\"";
+    for ways in [both, held] {
+        assert!(lacks(&with(&key("x1", "1", ways))));
+        assert!(lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
+        assert!(lacks(&neither.replace("shortcut=\"full/g\"", &format!("shortcut=\"full/g\" {ways}"))));
+    }
+    let items = "<item text=\"a\" send=\"shortcut:press_u003b\"/><item text=\"b\" send=\"shortcut:press_u002a\"/>";
+    let list = format!(
+        "<key id=\"x1\" label=\"1\" send=\"1\" split=\"after\" shortcut=\"mine/x\"><popup from=\"list\">{items}</popup></key>"
+    );
+    assert!(lacks(&with(&list)));
+    assert!(!check(&own("nine")).warnings.iter().any(|w| w.key == "table-extras"));
 }
 
 #[test]

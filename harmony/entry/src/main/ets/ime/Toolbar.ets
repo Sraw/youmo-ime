@@ -8,7 +8,7 @@ import {
 import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
-import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState } from './CandidateBar';
+import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, ToolGround } from './CandidateBar';
 import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
@@ -16,7 +16,7 @@ import { Shown, Typing } from './Typing';
 import { BAR_FOLD, SUMS, SumState } from './SumOffer';
 import { ADDRESSES, AddressOffers } from './AddressOffers';
 import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
-import { PANEL_ROOM } from './PanelRoom';
+import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost } from './Pet';
 import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './ClipWatch';
 import { VOICE } from './Voice';
@@ -162,18 +162,24 @@ export function choose(key: string, place: string): void {
 // a sideways move this far is a swipe across the bar, not a tap that wobbled
 const SWIPE_START_VP = 16;
 
+// Android's learning_not_saving
+const NOT_SAVED = '学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。';
 // ToolButton.UNAVAILABLE_ALPHA
 const UNAVAILABLE = 0.38;
 
-// a button lit while what it turns on is on, and faint where it does nothing
-function lit(key: string, shown: Shown, colors: Record<string, number>, look?: SceneBarLook): string {
-  // habits off is lit: the keyboard is not as the user left it
-  const on = key === 'handwriting' && shown.handwriting && shown.handwritingHere || key === 'habits' && !Typing.habits() ||
+// habits off is lit: the keyboard is not as the user left it
+function isOn(key: string, shown: Shown): boolean {
+  return key === 'handwriting' && shown.handwriting && shown.handwritingHere || key === 'habits' && !Typing.habits() ||
     key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
-  return on ? colorOf(colors, 'accentKey') :
+}
+
+// a button lit while what it turns on is on
+function lit(key: string, shown: Shown, colors: Record<string, number>, look?: SceneBarLook): string {
+  return isOn(key, shown) ? (look === undefined || CANDIDATES.shell === undefined ? colorOf(colors, 'accentKey') : css(CANDIDATES.shell.toolOnIcon)) :
     look !== undefined ? css(look.icon) : colorOf(colors, 'altKeyText');
 }
 
+// where it does nothing
 function faint(key: string, shown: Shown): number {
   return key === 'handwriting' && !shown.handwritingHere ? UNAVAILABLE : 1;
 }
@@ -315,6 +321,8 @@ export struct Toolbar {
   @Local addresses: AddressOffers = ADDRESSES;
   @Local wide: number = 0;
   @Local sumRoom: number = 0;
+  // the button under the finger
+  @Local down: string = '';
   @Local pet: PetHost = PET;
   // cells a pet sunk into the bar's start and end takes
   private petRoom: number[] = [0, 0];
@@ -331,6 +339,9 @@ export struct Toolbar {
 
   private held(key: string, e: TouchEvent): void {
     pressFeel(e);
+    if (e.type !== TouchType.Move) {
+      this.down = e.type === TouchType.Down ? key : '';
+    }
     if (!ARROWS.has(key)) {
       return;
     }
@@ -633,6 +644,7 @@ export struct Toolbar {
           this.addressRow()
         } else {
           Stack() {
+            ToolGround({ on: isOn(b.key, this.shown), down: this.down === b.key, wide: this.cell })
             BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look), side: this.side(b.icon, this.cell) })
           }
           .opacity(faint(b.key, this.shown))
@@ -666,6 +678,9 @@ export struct Toolbar {
   }
 }
 
+// a button on in ⋯, on a ground as Android's
+const LIT = 36;
+
 /** ⋯'s panel: the buttons the bar has no room for or does not show, and the app's settings. */
 @ComponentV2
 export struct MorePanel {
@@ -674,6 +689,11 @@ export struct MorePanel {
   @Param openPanel: (board: string) => void = () => {};
   @Local shown: Shown = Typing.shown;
   @Local state: ToolbarState = TOOLBAR;
+  @Local saved: boolean = true;
+
+  aboutToAppear(): void {
+    this.saved = Typing.learningSaved();
+  }
 
   private cells(_turns: number): BarButton[] {
     const s = slotsNow();
@@ -781,10 +801,40 @@ export struct MorePanel {
 
   @Builder
   cellsShown() {
+    if (this.saved) {
+      this.grid()
+    } else {
+      Scroll() {
+        Column() {
+          Text(NOT_SAVED).fontSize(12).fontColor(colorOf(this.colors, 'keyText')).width('100%')
+            .padding({ left: 16, right: 16, top: 8, bottom: 8 }).id('more-not-saved')
+          this.grid()
+        }
+      }
+      .align(Alignment.Top)
+      .scrollBar(BarState.Off)
+      .width('100%')
+      .height('100%')
+      .backgroundColor(colorOf(this.colors, 'background'))
+    }
+  }
+
+  @Builder
+  grid() {
     Flex({ wrap: FlexWrap.Wrap }) {
       ForEach(this.cells(this.state.turns), (b: BarButton) => {
-        Column({ space: 6 }) {
-          BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors), side: BAR_ICON })
+        Column({ space: 2 }) {
+          Stack() {
+            if (isOn(b.key, this.shown)) {
+              Circle().width(LIT).height(LIT).fill(colorOf(this.colors, 'genericActiveBackground'))
+            }
+            BarIcon({
+              icon: this.icons.get(b.icon), side: BAR_ICON,
+              color: isOn(b.key, this.shown) ? colorOf(this.colors, 'genericActiveForeground') : lit(b.key, this.shown, this.colors)
+            })
+          }
+          .width(LIT)
+          .height(LIT)
           Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
             .fontSize(12)
             .fontColor(colorOf(this.colors, 'keyText'))
@@ -810,7 +860,7 @@ export struct MorePanel {
       }, (b: BarButton) => `${b.key}:${b.icon}:${said(b.key, this.shown)}`)
     }
     .width('100%')
-    .height('100%')
+    .height(this.saved ? '100%' : 'auto')
     .backgroundColor(colorOf(this.colors, 'background'))
     .id('more-panel')
   }

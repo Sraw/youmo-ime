@@ -24,11 +24,11 @@ fn nine(digits: &str) -> Vec<i32> {
     digits.encode_utf16().map(pinyin_nine_key).collect()
 }
 
-fn eighteen(letters: &str) -> Vec<i32> {
+pub(super) fn eighteen(letters: &str) -> Vec<i32> {
     letters.encode_utf16().map(|c| PINYIN_18.0 + i32::from(NineKeyLetters::g18().key(c)) - G18_FIRST).collect()
 }
 
-fn shuangpin14(keys: &str) -> Vec<i32> {
+pub(super) fn shuangpin14(keys: &str) -> Vec<i32> {
     keys.encode_utf16().map(|c| SHUANGPIN_14.0 + i32::from(NineKeyLetters::g14().key(c)) - G14_FIRST).collect()
 }
 
@@ -38,7 +38,7 @@ impl World<'_, '_> {
     }
 
     /// The candidates [codes] show after nothing.
-    fn coded(&mut self, im: &str, codes: &[i32]) -> Vec<String> {
+    pub(super) fn coded(&mut self, im: &str, codes: &[i32]) -> Vec<String> {
         self.afresh(im);
         strings(&self.codes(im, codes).candidates)
     }

@@ -296,6 +296,11 @@ impl Typist {
         Ok(self.saving()?.0)
     }
 
+    /// Whether what is learned now reaches the disk, for the line on top of ⋯; one that cannot be asked says nothing.
+    pub fn learning_saved(&self) -> bool {
+        self.saving().map_or(true, |s| s.0)
+    }
+
     /// [change], for a page that says it is done; none where the disk did not take all of it.
     pub fn kept<T>(&self, change: impl FnOnce(&Typist) -> Result<T, String>) -> Result<Option<T>, String> {
         let unsaved = self.listener.unsaved.load(Ordering::Relaxed);

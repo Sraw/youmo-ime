@@ -17,11 +17,14 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.text.Normalizer
 
-/** 模糊音 in 双拼 and on keys that read a taken syllable, initial or symbol: uat/07-shuangpin.md SP-62 to SP-64, uat/06-pinyin.md PY-164 and PY-165. */
+/** 模糊音 in 双拼 and on keys that read a taken syllable, initial or symbol: uat/07-shuangpin.md SP-62 to SP-64, uat/06-pinyin.md PY-164, PY-165 and PY-435. */
 class FuzzyUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // 模糊音 costs a syllable alike in 双拼 and full pinyin: each scheme's jing keys list 金 where full pinyin's jing does
     @Test
@@ -144,6 +147,28 @@ class FuzzyUatTest {
                 typeOn(letters, "o")
                 assertTrue("$letters co: $candidates", "错" in candidates.take(FIRST))
                 assertEquals("$letters co ${s.fuzzy}: $candidates", fuzzy, "戳" in candidates)
+            }
+        }
+    }
+
+    // 模糊音和精确的一起排: 金 comes up to the first page and 香 to the second, none twice; with no pair on it changes nothing
+    @Test
+    @Uat("PY-435")
+    fun fuzzyReadingsRankWithTheExactWhenAsked() {
+        val pairs = setOf(Fuzzy.IAN_IANG, Fuzzy.IN_ING)
+        fun shown(s: EngineSettings, im: String, keys: String) = with(EngineReplay(settings(s), im = im)) {
+            type(keys)
+            assertEquals("$keys: $candidates", candidates.distinct(), candidates)
+            candidates
+        }
+        for ((codes, char, within) in listOf(Triple("xian" to "xm", "香", 14), Triple("jing" to "jk", "金", 7))) {
+            val (keys, xiaohe) = codes
+            for ((im, typed) in listOf(InputMethodCatalog.PINYIN to keys, InputMethodCatalog.SHUANGPIN to xiaohe)) {
+                fun s(fuzzy: Set<Fuzzy>, even: Boolean) = EngineSettings(shuangpin = EngineSettings.XIAOHE, fuzzy = fuzzy, fuzzyEven = even)
+                assertFalse("$im $typed", char in shown(s(pairs, false), im, typed).take(within))
+                val even = shown(s(pairs, true), im, typed)
+                assertTrue("$im $typed: ${even.take(FIRST)}", char in even.take(within))
+                assertEquals("$im $typed", shown(s(emptySet(), false), im, typed), shown(s(emptySet(), true), im, typed))
             }
         }
     }

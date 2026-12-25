@@ -10,7 +10,7 @@ use crate::layouts;
 use crate::packs;
 use crate::scene::{self, SceneSize};
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function, Utf16String};
+use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function, Uint8Array, Utf16String};
 use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnValue};
 use napi_ohos::{Env, Error, Result, Status, Task};
 use std::collections::{BTreeMap, HashMap};
@@ -25,6 +25,7 @@ use std::time::Duration;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
+use youmo_engine::user::word_lists;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
 use youmo_typist::menu;
@@ -33,7 +34,7 @@ use youmo_typist::opener::Opener as Policy;
 use youmo_typist::rare_chars::{Level as RareLevel, RarePage, Row, Search};
 use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::typist::{
-    self, ItemList, ItemRow, Key, Level, PhraseLine, Reply, Typist, WordKind, WordPut, WordRow,
+    self, ItemList, ItemRow, Key, Level, PhraseLine, Removed, Reply, TakenBack, Typist, WordKind, WordPut, WordRow,
 };
 use youmo_typist::word_files::{self, BatchRow, Order, Prepared, Refusal, Source};
 
@@ -90,6 +91,8 @@ pub struct KeyReply {
     /// for none.
     pub code_syllables: Vec<i32>,
     pub syllable_listed: i32,
+    /// The places of [preedit] read as other keys than typed, as [code_syllables].
+    pub corrected: Vec<i32>,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub total: i32,
@@ -192,6 +195,7 @@ impl From<Reply> for KeyReply {
             preedit_cursor: r.preedit_cursor,
             code_syllables: r.code_syllables,
             syllable_listed: r.syllable_listed,
+            corrected: r.corrected,
             candidates: r.candidates,
             predicting: r.predicting,
             total: r.total,
@@ -300,10 +304,10 @@ impl Opener {
 pub(crate) const PACK_NAME: &str = "text.youmopack";
 
 // files lent beside a pack, as the typist takes them
-type Lent = Vec<(String, File, u64, u64)>;
+pub(crate) type Lent = Vec<(String, File, u64, u64)>;
 
 // the pack's file and the [lent] ones of this call's own, their regions checked
-fn regions(fd: i32, offset: i64, length: i64, lent: Vec<LentFile>) -> Result<(File, Lent)> {
+pub(crate) fn regions(fd: i32, offset: i64, length: i64, lent: Vec<LentFile>) -> Result<(File, Lent)> {
     let bad = |fd: i32, offset: i64, length: i64| fd < 0 || offset < 0 || length < 0;
     if bad(fd, offset, length) || lent.iter().any(|l| bad(l.fd, l.offset, l.length)) {
         return Err(failed("no such region".to_string()));
@@ -594,20 +598,32 @@ impl Engine {
     /// (no reading found) or `invalid` (the pinyin does not read it).
     #[napi(catch_unwind)]
     pub fn put_word(&self, text: String, pinyin: String, block: bool) -> Result<WordPutting> {
-        Ok(match self.typist.put_word(&text, &pinyin, block).map_err(failed)? {
-            WordPut::Put(p) => WordPutting { outcome: "put".into(), pinyin: Some(p) },
-            WordPut::Unknown => WordPutting { outcome: "unknown".into(), pinyin: None },
-            WordPut::Invalid => WordPutting { outcome: "invalid".into(), pinyin: None },
-        })
+        self.typist.put_word(&text, &pinyin, block).map(Into::into).map_err(failed)
     }
 
     /// Deletes [words] as listed of [kind]: added ones untypeable, learned forgotten, blocked shown again. How many
-    /// were there.
+    /// were there, and the text [undo_removal] takes; none where the disk refused it, nothing deleted.
     #[napi(catch_unwind)]
-    pub fn remove_words(&self, kind: String, words: Vec<UserWord>) -> Result<u32> {
+    pub fn remove_words(&self, kind: String, words: Vec<UserWord>) -> Result<WordsRemoved> {
         let rows: Vec<WordRow> = words.into_iter().map(WordRow::from).collect();
-        let n = self.typist.remove_words(word_kind(&kind)?, &rows).map_err(failed)?;
-        Ok(u32::try_from(n).unwrap_or(u32::MAX))
+        self.typist.remove_words(word_kind(&kind)?, &rows).map(Into::into).map_err(failed)
+    }
+
+    /// The words [undo] removed, back as they were: `done`, `gone` (too long ago, or cleared since) or `failed` (the disk).
+    #[napi(catch_unwind)]
+    pub fn undo_removal(&self, undo: String) -> Result<String> {
+        Ok(match self.typist.undo_removal(&undo).map_err(failed)? {
+            TakenBack::Done => "done",
+            TakenBack::Gone => "gone",
+            TakenBack::Failed => "failed",
+        }
+        .to_string())
+    }
+
+    /// 编辑: [word], listed of [kind], made the added word [text] [pinyin]; the old one as it was unless `put`.
+    #[napi(catch_unwind)]
+    pub fn edit_word(&self, kind: String, word: UserWord, text: String, pinyin: String) -> Result<WordPutting> {
+        self.typist.edit_word(word_kind(&kind)?, &word.into(), &text, &pinyin).map(Into::into).map_err(failed)
     }
 
     /// What the user set on words, of [list] (`pins`, `no_predict`, `demoted`, `table_blocks`), as Android lists it.
@@ -1116,10 +1132,14 @@ impl Editing {
         &mut self,
         text: String,
         replacing: String,
+        pairing: bool,
         before: Option<Utf16String>,
         cursor: Option<i32>,
+        after: Option<Utf16String>,
     ) -> Vec<FieldEdit> {
-        self.inner.replace(&text, &replacing, editing::Read { before: lossy(before).as_deref(), cursor })
+        let (before, after) = (lossy(before), lossy(after));
+        let read = editing::Read { before: before.as_deref(), cursor };
+        self.inner.replace(&text, &replacing, pairing, read, after.as_deref())
     }
 
     #[napi(catch_unwind)]
@@ -1582,6 +1602,13 @@ pub fn format_common_words(list: Vec<CommonWord>, file: String) -> Result<String
     common_words::common_words_text(&rows(list), &file).map_err(failed)
 }
 
+/// The text of a file the user picked, whichever charset it is in: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that
+/// is no text.
+#[napi(catch_unwind)]
+pub fn picked_text(bytes: Uint8Array) -> Result<String> {
+    word_lists::picked_text(&bytes).map_err(failed)
+}
+
 /// [phrases] as the phrase file, for [custom_phrases] and `Engine.setAdditions`.
 #[napi(catch_unwind)]
 pub fn format_phrases(phrases: Vec<CustomPhrase>) -> String {
@@ -1637,6 +1664,29 @@ impl From<UserWord> for WordRow {
     }
 }
 
+impl From<WordPut> for WordPutting {
+    fn from(p: WordPut) -> Self {
+        let (outcome, pinyin) = match p {
+            WordPut::Put(p) => ("put", Some(p)),
+            WordPut::Unknown => ("unknown", None),
+            WordPut::Invalid => ("invalid", None),
+        };
+        WordPutting { outcome: outcome.into(), pinyin }
+    }
+}
+
+#[napi(object)]
+pub struct WordsRemoved {
+    pub count: u32,
+    pub undo: Option<String>,
+}
+
+impl From<Removed> for WordsRemoved {
+    fn from(r: Removed) -> Self {
+        WordsRemoved { count: u32::try_from(r.count).unwrap_or(u32::MAX), undo: r.undo }
+    }
+}
+
 /// A word the user pinned, put back (往后排) or blocked under keys, or a prediction off after prev (empty: a whole
 /// phrase, off everywhere); form and scheme name the keyboard the keys (shown as the user reads them) are typed on, old
 /// one no longer read.
@@ -1678,7 +1728,7 @@ fn item_list(name: &str) -> Result<ItemList> {
     ItemList::named(name).ok_or_else(|| failed(format!("no such list: {name}")))
 }
 
-fn word_kind(name: &str) -> Result<WordKind> {
+pub(crate) fn word_kind(name: &str) -> Result<WordKind> {
     WordKind::named(name).ok_or_else(|| failed(format!("no such word list: {name}")))
 }
 
@@ -2066,6 +2116,12 @@ impl RareChars {
         self.page.held_in(&text).map_err(failed)
     }
 
+    /// 放行 on a word page: [chars] let through.
+    #[napi(catch_unwind)]
+    pub fn allow(&mut self, chars: Vec<String>) -> Result<()> {
+        self.page.allow(&chars).map_err(failed)
+    }
+
     /// Not a step [undo](Self::undo) takes back; as every change, throws for a later version's file.
     #[napi(catch_unwind)]
     pub fn set_on(&mut self, on: bool) -> Result<()> {
@@ -2438,6 +2494,12 @@ impl SceneTheme {
         crate::floating_moves::window_look(&self.0, scenes, top)
     }
 
+    /// What else the theme writes for the bar and the panels, [scenes] as barLook's; null where it does not read.
+    #[napi(catch_unwind)]
+    pub fn shell_look(&self, scenes: Vec<String>) -> Option<crate::bar::SceneShellLook> {
+        crate::bar::shell_look(&self.0, scenes)
+    }
+
     #[napi(catch_unwind)]
     pub fn picker_look(&self, side: bool, scenes: Option<Vec<String>>) -> Option<crate::bar::ScenePickerLook> {
         crate::bar::picker_look(&self.0, side, scenes.unwrap_or_default())
@@ -2486,14 +2548,16 @@ impl SceneLayout {
         down: Option<bool>,
     ) -> Option<String> {
         let swipes = swipes.unwrap_or_default();
-        youmo_board::key_slots::marks(
+        let map = punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        let marks = youmo_board::key_slots::marks(
             &self.0,
             punctuation,
             &swipes,
             clock.unwrap_or_default() as i64,
             (up.unwrap_or(true), down.unwrap_or(true)),
             &crate::scene::DONE,
-        )
+        )?;
+        Some(youmo_scene::keys::nine_one::in_preview(marks, &map))
     }
 
     /// What its keys are read with, as the env's `alts` (`speech::readings`).

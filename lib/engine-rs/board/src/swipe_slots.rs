@@ -9,12 +9,13 @@ use std::collections::{HashMap, HashSet};
 use youmo_engine::phrase::TextVariables;
 use youmo_scene::keys::FUNCTION;
 use youmo_scene::kt::{OBuild, OMap, is_whitespace, oget, oput};
+use youmo_scene::layout::check::NAME_PREFIXES;
 use youmo_scene::rules::key_marks::{At, settled};
 use youmo_scene::skin::text::lines;
 
 use crate::shortcut::{
     KeyCommand, KeyShortcut, KeyShortcuts, MAX_TEXT, NONE, TEXT, UP, before_dot, clip, escape, form_of, preset,
-    text_of, unescape,
+    press_key, press_of, text_of, unescape,
 };
 
 /// What one way of a key's swipe reaches: every key has an up and a down slot.
@@ -26,6 +27,8 @@ pub enum SwipeSlot {
     Text { text: String, variables: bool, label: Option<String> },
     /// `as_text`: drawn as text, the user's `label` if any, else the command's short name, not its icon.
     Command { command: KeyCommand, as_text: bool, label: Option<String> },
+    /// 按键: the key of this character tapped.
+    Press(char),
     /// A character key's swipe this way is its tap; a function key's does nothing.
     Empty,
 }
@@ -42,7 +45,7 @@ impl SwipeSlot {
     pub fn label(&self) -> Option<&str> {
         match self {
             Self::Text { label, .. } | Self::Command { label, .. } => label.as_deref(),
-            Self::First | Self::Empty => None,
+            Self::First | Self::Press(_) | Self::Empty => None,
         }
     }
 
@@ -50,6 +53,7 @@ impl SwipeSlot {
         match self {
             Self::Text { text, variables, .. } => KeyShortcut::Text { text: text.clone(), variables: *variables },
             Self::Command { command, .. } => KeyShortcut::Command(*command),
+            Self::Press(c) => KeyShortcut::Press(*c),
             Self::First | Self::Empty => KeyShortcut::None,
         }
     }
@@ -60,6 +64,7 @@ impl From<KeyShortcut> for SwipeSlot {
         match shortcut {
             KeyShortcut::Text { text, variables } => Self::Text { text, variables, label: None },
             KeyShortcut::Command(command) => Self::Command { command, as_text: false, label: None },
+            KeyShortcut::Press(c) => Self::Press(c),
             KeyShortcut::None => Self::Empty,
         }
     }
@@ -488,7 +493,9 @@ impl SwipeSlots {
         // a line at its preset (a backup edited by hand) is no setting, nor a function key's left or right: it has none
         table.retain(|(name, slot)| {
             Way::of_name(name).is_some_and(|way| {
-                *slot != preset_of(before_dot(name), way, orientation)
+                // 空 on a key of a layout's own name is kept as the user's, though it is the default there
+                let own = *slot == SwipeSlot::Empty && way.vertical() && !NAME_PREFIXES.contains(&form_of(name));
+                (own || *slot != preset_of(before_dot(name), way, orientation))
                     && (way.vertical() || !is_function(before_dot(name)))
             })
         });
@@ -504,6 +511,7 @@ fn value_of(slot: &SwipeSlot) -> String {
             format!("{}{}", if *variables { VARIABLES_TEXT } else { TEXT }, escape(text))
         }
         SwipeSlot::Command { command, .. } => command.key().into(),
+        SwipeSlot::Press(c) => press_key(*c),
     }
 }
 
@@ -522,6 +530,8 @@ fn parse_value(value: &str) -> Option<SwipeSlot> {
         text(stored, false)
     } else if let Some(stored) = value.strip_prefix(VARIABLES_TEXT) {
         text(stored, true)
+    } else if let Some(c) = press_of(value) {
+        Some(SwipeSlot::Press(c))
     } else {
         Some(KeyShortcut::Command(KeyCommand::of_key(value)?).into())
     }

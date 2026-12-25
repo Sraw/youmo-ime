@@ -47,8 +47,10 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.core.withEngineLibrary
+import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -366,17 +368,21 @@ class UserWordListFragment : Fragment() {
 
     private suspend fun words() = viewModel.fcitx.runOnReady { source.words(this) }
 
-    // back together while nothing else was learned since
+    // back together, what was learned since kept; offered again where the disk refused it. The engine holds what was
+    // removed till the offer is gone
     private fun offerUndo(n: Int, token: Long) {
         val root = view ?: return
+        val fcitx = viewModel.fcitx
+        // a tap as the bar times out is still dismissed as timed out
+        var asked = false
         Snackbar.make(root, resources.getQuantityString(R.plurals.learning_removed, n, n), Snackbar.LENGTH_LONG)
             .setAction(R.string.learning_undo) {
-                val fcitx = viewModel.fcitx
+                asked = true
                 val app = root.context.applicationContext
                 // on the connection's scope: the page may be left as it is tapped
                 fcitx.lifecycleScope.launch {
                     val undone = try {
-                        fcitx.runOnReady { sayIfNotKept { learning(LearningOp.Undo(token)) } }
+                        fcitx.runOnReady { EngineNotices.saidByPage(R.string.learning_unkept) { learning(LearningOp.Undo(token)) } }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -389,10 +395,29 @@ class UserWordListFragment : Fragment() {
                         LearningResult.Failed -> app.toast(R.string.learning_undo_failed)
                         else -> {}
                     }
-                    if (isAdded) load()
+                    if (!isAdded) return@launch
+                    load()
+                    if (undone == LearningResult.Failed) offerUndo(n, token)
                 }
             }
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                    if (!asked) undoGone(fcitx, token)
+                }
+            })
             .show()
+    }
+
+    private fun undoGone(fcitx: HostConnection, token: Long) {
+        fcitx.lifecycleScope.launch {
+            try {
+                fcitx.runOnReady { learning(LearningOp.UndoGone(token)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "Letting a removal go failed")
+            }
+        }
     }
 
     private fun restoreCorrection(word: UserWord) {
@@ -726,10 +751,8 @@ internal object EnglishWords : WordSource(
 ) {
     override suspend fun words(fcitx: HostApi) = fcitx.englishWords()
 
-    override suspend fun remove(fcitx: HostApi, words: List<UserWord>): Long {
-        fcitx.forgetEnglishWords(words.map { it.text })
-        return LearningResult.NO_UNDO
-    }
+    override suspend fun remove(fcitx: HostApi, words: List<UserWord>): Long =
+        (fcitx.learning(LearningOp.ForgetEnglish(words.map { it.text })) as? LearningResult.Done)?.undo ?: LearningResult.NO_UNDO
 
     // whether it is still corrected first: an added word may never have been typed
     override fun detail(res: Resources, word: UserWord): String {

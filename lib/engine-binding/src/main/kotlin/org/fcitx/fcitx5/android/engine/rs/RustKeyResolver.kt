@@ -106,6 +106,7 @@ class RustKeyResolver(
             number(now.spots.symbol.ordinal).number(now.spots.shortcut.ordinal).number(now.leftAt.ordinal).number(now.rightAt.ordinal)
             number(now.minute)
             pairs(now.commandTexts.mapKeys { it.key.key })
+            text(now.besideOne.lists).flag(now.besideOne.english).text(now.besideOne.field)
         }
     }
 
@@ -155,6 +156,12 @@ class RustKeyResolver(
         return readings ?: call(READINGS)?.all { text()!! to text()!! }.orEmpty().toMap().also { readings = it }
     }
 
+    /** The characters the keys are set to press, by a swipe on or a long press. */
+    fun pressed(state: KeyState): String {
+        tell(state)
+        return call(PRESSED)?.text().orEmpty()
+    }
+
     fun marks(state: KeyState): MarkSettings {
         tell(state)
         return marks ?: call(MARKS).let { r ->
@@ -170,6 +177,7 @@ class RustKeyResolver(
                 rightOn = state.ways.right,
                 firstUp = r?.flag() != false,
                 user = r?.run { List(number()) { text()!! } }.orEmpty().toSet(),
+                nineOne = r?.run { List(number()) { text()!! } }.orEmpty(),
                 shortcuts = r?.all { text()!! to mark() }.orEmpty().toMap(),
             )
         }.also { marks = it }
@@ -186,5 +194,6 @@ class RustKeyResolver(
         const val DEFAULT_OF = 5
         const val OUTPUT = 6
         const val FILLS_IN = 7
+        const val PRESSED = 8
     }
 }

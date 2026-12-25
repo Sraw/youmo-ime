@@ -51,7 +51,9 @@ export default function fieldHarnessTest() {
       const h = await KeyboardHarness.typing(field);
       const root = Typing.voiceRoot() ?? '';
       journalClear(root);
-      const next = new FakeField();
+      const next = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_SEARCH);
+      // twice within a moment, as the system starts a field
+      h.switchField(next);
       h.switchField(next);
       h.type('nihao');
       h.tap('space');
@@ -60,7 +62,7 @@ export default function fieldHarnessTest() {
       const text = next.text;
       h.close();
       expect(text).assertEqual('你好');
-      expect(log).assertContain('field: pattern=');
+      expect(log.split('field: pattern=').length).assertEqual(2);
       expect(/你好|nihao|bundle/.test(log)).assertFalse();
     }));
     // ⌫ back to a sum offers it again, as a digit typed would; with the cursor mid-number (10*2|5) the sum before it is

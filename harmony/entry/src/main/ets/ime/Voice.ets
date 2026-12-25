@@ -21,6 +21,8 @@ import { VoiceWait } from './VoiceWait';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
 import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
+import { CANDIDATES, CandidateState } from './CandidateBar';
+import { css } from './scene/ScenePainter';
 import { Typing, VoiceHooks } from './Typing';
 import { KeyFeedback } from './KeyFeedback';
 
@@ -709,6 +711,7 @@ export const VOICE: VoiceInput = new VoiceInput();
 export struct VoiceLayer {
   @Param colors: Record<string, number> = {};
   @Local shown: VoiceShown = VOICE_SHOWN;
+  @Local bar: CandidateState = CANDIDATES;
   private scroller: Scroller = new Scroller();
 
   private color(name: string): string {
@@ -737,10 +740,13 @@ export struct VoiceLayer {
             .width(6)
             .height(8 + 40 * k * Math.min(1, this.shown.level))
             .borderRadius(3)
-            .backgroundColor(this.color('accentKey'))
+            .backgroundColor(this.bar.shell?.wave === undefined ? this.color('accentKey') : css(this.bar.shell.wave))
         }, (k: number, i: number) => `${i}`)
       }
       .height(48)
+      .padding({ left: 24, right: 24 })
+      .borderRadius(24)
+      .backgroundColor(css(this.bar.shell?.waveFill ?? 0))
       .justifyContent(FlexAlign.Center)
       Text(this.shown.status)
         .fontSize(16)
@@ -755,7 +761,10 @@ export struct VoiceLayer {
     .width('100%')
     .height('100%')
     .padding(16)
-    .backgroundColor(this.color('keyboard'))
+    // the keys behind a see-through ground are blurred, 16 px where the theme does not say (Android's VoiceGlass)
+    .backdropBlur(this.bar.shell?.voiceFill === undefined ? 0 :
+      this.bar.shell.voiceBlurDp === undefined ? 16 : this.getUIContext().vp2px(this.bar.shell.voiceBlurDp))
+    .backgroundColor(this.bar.shell?.voiceFill === undefined ? this.color('keyboard') : css(this.bar.shell.voiceFill))
     .onClick(() => VOICE.mask())
     .id('voice-layer')
   }

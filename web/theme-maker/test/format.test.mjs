@@ -318,9 +318,9 @@ test("the page made without --engine holds no engine; the page built holds the b
   const engine = blockOf(built(), 'youmo-engine');
   assert.equal(engine, engineText(), 'the page built has another engine');
   // no minifier without npm here: held some 10 KB above its size (zlibs differ by a few) so that it grows only on purpose
-  // (with 0.8.0's toolbar, gestures, commands and single keys' sounds, before the last of which: the skin converter's Kotlin/JS 1,770 KB, the wasm 601 KB in base64,
+  // (with 0.8.0's toolbar, gestures, commands and single keys' sounds, 0.8.1's 按键 and commands, before the last two of which: the skin converter's Kotlin/JS 1,770 KB, the wasm 601 KB in base64,
   // the page's side of it 39 KB)
-  assert.ok(Buffer.byteLength(engine) <= 2_466_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
+  assert.ok(Buffer.byteLength(engine) <= 2_477_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
   assert.match(engine, /globalThis\['youmo-engine'\] = engine;/);
   const rest = (page) => page.replace(/<script id="youmo-engine">[\s\S]*?<\/script>/, '').replace(/script-src [^;]*;/, '');
   assert.equal(rest(built()), rest(html));
@@ -399,7 +399,7 @@ test('an image is decoded only within what it may be: the source a photo, a cut 
 });
 
 test('each page runs only its own scripts, by their hashes, without the engine and as built', () => {
-  for (const [what, page, count] of [['the page', html, 8], ['the page built', built(), 8]]) {
+  for (const [what, page, count] of [['the page', html, 9], ['the page built', built(), 9]]) {
     const m = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page);
     assert.ok(m, 'no CSP meta in ' + what);
     const csp = m[1];

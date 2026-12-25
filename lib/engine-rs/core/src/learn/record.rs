@@ -155,12 +155,12 @@ pub mod kinds {
         if starts(kind, SHUANGPIN_KEYS) { kind[SHUANGPIN_KEYS.len()..].to_vec() } else { tag.to_vec() }
     }
 
-    /// For a [keys] or [shuangpin_keys] kind; None for others.
+    /// For a [keys], [shuangpin_keys] or [table_keys] kind; None for others.
     pub fn keys_tag(kind: &[u16]) -> Option<Text> {
         if starts(kind, KEYS) {
             return Some(kind[KEYS.len()..].to_vec());
         }
-        if !starts(kind, SHUANGPIN_KEYS) {
+        if !starts(kind, SHUANGPIN_KEYS) && !starts(kind, TABLE) {
             return None;
         }
         // substringAfter(':').substringAfter(':', "")
@@ -175,8 +175,19 @@ pub mod kinds {
         prefixed(TABLE, im)
     }
 
+    /// [kind], a [table]'s, typed on keys of several letters, [tag] theirs: a table's to a version that knows of none.
+    pub fn table_keys(kind: &[u16], tag: &[u16]) -> Text {
+        [kind, &[b':' as u16], tag].concat()
+    }
+
+    /// What [table] makes [kind] of: the input method, and the keys' tag where they have several letters.
     pub fn table_of(kind: &[u16]) -> Text {
         if starts(kind, TABLE) { kind[TABLE.len()..].to_vec() } else { kind.to_vec() }
+    }
+
+    /// The input method alone.
+    pub fn table_im(kind: &[u16]) -> Text {
+        table_of(kind).into_iter().take_while(|&c| c != b':' as u16).collect()
     }
 
     /// The keyboard [kind] is typed on: nine-key 连按 is the nine keys.

@@ -13,11 +13,14 @@ import org.fcitx.fcitx5.android.engine.reading.WordCard
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 /** uat/06-pinyin.md: a held candidate's word card reads it as the bar does, whatever was typed to get it. */
 class WordCardUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.cardOf(text: String): CandidateCard? = engines.card(im, candidates.indexOf(text).also { assertTrue("$text not in ${candidates.take(SHOWN)}", it >= 0) }, text)
 

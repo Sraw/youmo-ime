@@ -831,8 +831,53 @@ test('从背景图取色: each version by its own picture, a light one and a bla
   assert.equal(F.colors(xml, 'light').keyText, ops.fromPicture(white, false).keyText);
   assert.equal(F.colors(xml, 'dark').keyText, ops.fromPicture(black, true).keyText);
   assert.notEqual(F.colors(xml, 'light').keyText, F.colors(xml, 'dark').keyText);
-  // a version with no picture of its own nor a light one's: its colours left alone
-  assert.deepEqual(F.colors(ops.fromPictureAll({ xml: nord, files: {}, layouts: {} }, [], null, black).xml, 'light'), {});
+  // a version with no picture of its own nor a light one's: the colours it has left alone, and a theme the app takes
+  const theme = E.themeSource('nord');
+  const dark = ops.fromPictureAll({ xml: theme, files: {}, layouts: {} }, [], null, black).xml;
+  const [had, has] = [theme, dark].map((x) => F.colors(x, 'light'));
+  for (const n of Object.keys(had)) assert.equal(has[n], had[n], n);
+  assert.equal(F.colors(dark, 'dark').keyText, ops.fromPicture(black, true).keyText);
+  read(dark);
+});
+
+test('a colour of a theme with both versions: one added in the dark one is in the light one too, one taken out of the light one leaves both', () => {
+  const { set } = P.colors.ops;
+  const of = (d) => ['light', 'dark'].map((v) => F.colors(d.xml, v).mine);
+  const added = set({ xml: nord, files: {}, layouts: {} }, 'mine', '#808080', true);
+  assert.deepEqual(of(added), ['#808080', '#808080']);
+  read(added.xml);
+  const darker = set(added, 'mine', '#111111', true);
+  assert.deepEqual(of(darker), ['#808080', '#111111'], 'the light one\'s own stays');
+  assert.deepEqual(of(set(darker, 'mine', null, true)), ['#808080', undefined]);
+  const gone = set(darker, 'mine', null, false);
+  assert.deepEqual(of(gone), [undefined, undefined]);
+  read(gone.xml);
+});
+
+test('what a shadow may be, as the problems list says it, is what the engine takes', () => {
+  const at = (blur) => E.readTheme(F.setProp(nord, 'key', 'shadow', '0dp 2dp ' + blur + 'dp #33000000'), null, null);
+  const wrong = at(99);
+  const { message } = globalThis.YoumoPanels.said.tidy(wrong.problems.map((p) => ({ level: 'error', line: 0, ...p })), F.setProp(nord, 'key', 'shadow', '0dp 2dp 99dp #33000000'))[0];
+  const most = +/模糊也不超过 (\d+)dp/.exec(message)[1];
+  assert.ok(at(most).ok && !at(most + 1).ok, message);
+});
+
+test('按键: an image whose name has spaces is one of the theme\'s; too many big ones are said before the save', () => {
+  const { keyImages, imageBudget } = P.keys.ops;
+  const png = (w, h) => { const b = new Uint8Array(33); b.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
+  const fill = (xml, key, file) => F.setProp(xml, 'qwerty/' + key, 'fill', 'image(' + file + ', 1 1 1 1)');
+  const d = { xml: fill(fill(nord, 'q', 'my key.png'), 'w', 'a & b.png'), files: { 'my key.png': png(1024, 1024), 'a & b.png': png(1024, 1024), 'other.png': png(1024, 1024) }, layouts: {} };
+  read(d.xml);
+  assert.deepEqual(keyImages(d), ['a & b.png', 'my key.png']);
+  const lim = { boardImageBytes: 12 << 20 };
+  assert.deepEqual(imageBudget(d, L, lim), [], '8 MB');
+  const three = { ...d, xml: fill(fill(d.xml, 'e', 'other.png'), 'r', 'other.png') };
+  assert.deepEqual(imageBudget(three, L, lim), [], '12 MB, one used twice counted once');
+  const four = { ...three, xml: F.setProp(three.xml, 'key', 'effect', 'particles(p.png, 6, 420ms, 40dp)'), files: { ...d.files, 'p.png': png(200, 200) } };
+  const said = imageBudget(four, L, lim);
+  assert.equal(said.length, 1);
+  assert.match(said[0].message, /12\.2 MB，超过 12 MB/);
+  assert.deepEqual(globalThis.YoumoPanels.said.tidy(said, four.xml), said, 'as it is in the problems list');
 });
 
 test('a broken file of one opening repeated is read in no time, an unclosed tag ending at the next', () => {

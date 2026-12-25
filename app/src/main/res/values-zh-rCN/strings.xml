@@ -831,7 +831,6 @@
     <string name="learning_try_again_not_saving">没做成：学习记录现在改不了，重启键盘后再试</string>
     <string name="learning_change_refused">没改成：现在存不下，清出一些存储空间后再试</string>
     <string name="learning_change_refused_not_saving">没改成：学习记录现在改不了，重启键盘后再试</string>
-    <string name="learning_edit_refused">没改成：现在存不下，新旧两个词都还在；清出一些存储空间后删掉不要的那个</string>
     <string name="learning_not_all_saved">没全存下：清出一些存储空间后再试一次</string>
     <string name="learning_reverted">已退回恢复前</string>
     <string name="learning_backup_this_install">这次安装存的</string>
@@ -984,6 +983,7 @@
     <string name="im_pinyin_keys18">拼音 · 18 键</string>
     <string name="im_shuangpin_keys14">双拼 · 14 键</string>
     <string name="learning_kind_keys18">拼音 18 键</string>
+    <string name="learning_kind_own_groups">自己的分组</string>
     <string name="learning_kind_keys_own">拼音 自己的分组</string>
     <string name="learning_kind_shuangpin_keys14">双拼 14 键</string>
     <string name="learning_kind_shuangpin_keys_own">双拼 自己的分组</string>
@@ -1209,6 +1209,8 @@
     <string name="custom_phrase_phrase">短语</string>
     <string name="im_fuzzy">模糊音</string>
     <string name="im_fuzzy_none">未开启</string>
+    <string name="im_fuzzy_even">模糊音和精确的一起排</string>
+    <string name="im_fuzzy_even_summary">模糊读出的字词不再排在后面</string>
     <string name="picker_recent">最近使用</string>
     <string name="picker_common">常用</string>
     <string name="picker_ascii">英文符号</string>
@@ -1264,6 +1266,8 @@
     <string name="text_variables_use">使用变量</string>
     <string name="text_as_is">不转中文标点</string>
     <string name="text_as_is_hint">只对有中文写法的英文标点有效</string>
+    <string name="text_press">按键</string>
+    <string name="text_press_hint">只对一个小写字母或 ; \' * / 有效：等于点这个键，接着打字</string>
     <string name="text_variables_insert">插入变量</string>
     <string name="text_variables_now">现在打出：%1$s</string>
     <string name="text_variables_nothing">现在什么也打不出</string>
@@ -1497,6 +1501,7 @@
     <string name="common_word_listed">这个词已经在列表里，点它编辑</string>
     <string name="common_words_delete_all">删除全部 %1$d 个常用词？</string>
     <string name="common_words_import_counts">新增 %1$d 个，更新 %2$d 个，跳过 %3$d 行</string>
+    <string name="common_words_import_done">新增 %1$d 个，更新 %2$d 个</string>
     <string name="common_words_import_line">第 %1$d 行「%2$s」：%3$s</string>
     <string name="common_words_import_full">「%1$s」：常用词已满 2000 个</string>
     <string name="common_word_keys_full_pinyin_only">%1$s（只在全拼 26 键）</string>
@@ -1524,6 +1529,7 @@
     <string name="voice_writing_delete_all">删除全部 %1$d 条语音写法？</string>
     <string name="voice_writing_delete_all_unread">删除全部 %1$d 条语音写法，连同读不懂的 %2$d 行？</string>
     <string name="voice_writing_import_counts">新增 %1$d 条，更新 %2$d 条，跳过 %3$d 行</string>
+    <string name="voice_writing_import_done">新增 %1$d 条，更新 %2$d 条</string>
     <string name="voice_writing_import_full">「%1$s」：语音写法已满 500 条</string>
     <string name="voice_writing_newer">语音写法是新版本的输入法存的，这个版本读不了，也不会改动它</string>
     <string name="voice_writing_unread">语音写法里有 %1$d 行读不懂，没有用上，其余照常：到 设置 → 语音输入 → 语音写法 看看</string>
@@ -1684,6 +1690,11 @@
     <string name="shortcut_redo">重做</string>
     <string name="shortcut_clear">清除</string>
     <string name="shortcut_restore">恢复刚删除的</string>
+    <string name="shortcut_repeat_commit">重复上屏</string>
+    <string name="shortcut_cursor_left">光标左移</string>
+    <string name="shortcut_cursor_right">光标右移</string>
+    <string name="shortcut_cursor_up">光标上移</string>
+    <string name="shortcut_cursor_down">光标下移</string>
     <string name="shortcut_field_start">光标到开头</string>
     <string name="shortcut_field_end">光标到结尾</string>
     <string name="shortcut_select_to_start">选中至文首</string>
@@ -1721,6 +1732,11 @@
     <string name="shortcut_mark_redo">重做</string>
     <string name="shortcut_mark_clear">清除</string>
     <string name="shortcut_mark_restore">恢复</string>
+    <string name="shortcut_mark_repeat_commit">重复</string>
+    <string name="shortcut_mark_cursor_left">左移</string>
+    <string name="shortcut_mark_cursor_right">右移</string>
+    <string name="shortcut_mark_cursor_up">上移</string>
+    <string name="shortcut_mark_cursor_down">下移</string>
     <string name="shortcut_mark_field_start">开头</string>
     <string name="shortcut_mark_field_end">结尾</string>
     <string name="shortcut_mark_select_to_start">选首</string>
@@ -1766,6 +1782,7 @@
     <string name="candidate_reading_pinyin_said">候选词注音：拼音</string>
     <string name="candidate_reading_zhuyin_said">候选词注音：注音符号</string>
     <string name="chaizi_not_here">这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着</string>
+    <string name="nothing_to_repeat">还没有可以重复的内容</string>
     <string name="nothing_to_restore">没有可恢复的内容</string>
     <string name="nothing_to_copy">没有内容可以复制</string>
     <string name="cannot_select_here">这个输入框不能选中文字</string>
@@ -1782,6 +1799,8 @@
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>
+    <string name="shortcut_press">按键</string>
+    <string name="shortcut_press_said">按键 %1$s</string>
     <string name="shortcut_change">换</string>
     <string name="shortcut_page_full">全键盘</string>
     <string name="shortcut_page_nine">九键</string>
@@ -2216,6 +2235,7 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用</string>
+    <string name="layout_finding_table_extras">缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用</string>
     <string name="layout_finding_full_lacks">数字键盘缺 %1$s：数字框里打不出来（比如金额的负号、小数点）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>

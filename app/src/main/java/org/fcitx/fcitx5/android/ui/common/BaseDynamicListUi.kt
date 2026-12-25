@@ -104,6 +104,8 @@ abstract class BaseDynamicListUi<T>(
     // to prevent undo undo
     private var suspendUndo = false
 
+    private var snackbar: Snackbar? = null
+
     /** Replaces 已添加 N 个项目 on the bar while a batch [addItems] with a message adds. */
     private var addedMessage: String? = null
 
@@ -178,6 +180,23 @@ abstract class BaseDynamicListUi<T>(
         }
     }
 
+    /** The user's change of the whole list, an import: [changed] told of it and of its undo, the bar says [message]. */
+    fun changeAll(items: List<T>, message: String, changed: () -> Unit) {
+        val before = entries.toList()
+        showAll(items)
+        changed()
+        showSnackbar(message, long = true) {
+            showAll(before)
+            changed()
+        }
+    }
+
+    // an undo of a list no longer shown would take away what came since
+    override fun showAll(items: List<T>) {
+        super.showAll(items)
+        snackbar?.dismiss()
+    }
+
     /** [long]: a sentence or two, given time and lines to be read. */
     private fun showSnackbar(text: String, long: Boolean = false, action: () -> Unit) {
         if (suspendUndo) return
@@ -191,6 +210,7 @@ abstract class BaseDynamicListUi<T>(
             }
         }
         snackbar.show()
+        this.snackbar = snackbar
     }
 
     open fun updateFAB() {

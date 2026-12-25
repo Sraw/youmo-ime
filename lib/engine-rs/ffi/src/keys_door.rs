@@ -10,14 +10,15 @@ use youmo_board::auto_caps::CapsMode;
 use youmo_board::double_space;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
+use youmo_board::letter_keys::table_extra;
 use youmo_board::quick_switch::QuickSwitch;
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
 use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::{self, KeyCommand, KeyShortcuts};
 use youmo_board::space_cursor::{self, Line, LineRush};
 use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
-use youmo_board::{english_field, key_lists_migration, renamed_keys};
+use youmo_board::{english_field, key_lists_migration, pending_input, renamed_keys};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::NodeFacts;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
@@ -77,6 +78,7 @@ impl In<'_> {
                     .filter_map(|(c, text)| Some((c?, text)))
                     .collect(),
             ),
+            beside_one: BesideOne { lists: self.text().into(), english: self.flag(), field: self.maybe() },
         }
     }
 
@@ -201,6 +203,9 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (code, asked) = (english_field::is_code(i.number()), i.number() as i32);
             o.number(caps_bits(english_field::caps_mode(code, caps_of(asked))))
         }
+        35 => o.flag(pending_input::picked_as_is(&i.text())),
+        36 => o.flag(shortcut::offers_press(&i.text(), i.flag())),
+        34 => o.all(table_extra(&i.text(), &i.text()), Out::text),
         // 滑动图标位置: the four ways on and their places in; each of the nine places and its way, or -1, out
         32 => {
             let on: [bool; 4] = std::array::from_fn(|_| i.flag());
@@ -278,6 +283,7 @@ impl Resolver {
             2 => {
                 let marks = self.keys.marks(&self.state);
                 let o = o.flag(marks.first_up).number(marks.user.len() as i32).all(&marks.user, |o, u| o.text(u));
+                let o = o.number(marks.nine_one.len() as i32).all(&marks.nine_one, |o, m| o.text(m));
                 o.all(&marks.shortcuts, |o, (name, mark)| o.text(name).mark(mark))
             }
             3 => o.all(&*self.keys.readings(&self.state), |o, (name, corner)| o.text(name).text(corner)),
@@ -290,6 +296,7 @@ impl Resolver {
                 None => o.flag(false),
             },
             6 => o.text(&self.keys.output(&Item::new(String::new()), Some(&i.text()))),
+            8 => o.text(&self.keys.pressed(&self.state)),
             _ => o.flag(self.keys.fills_in()),
         }
     }
@@ -372,8 +379,8 @@ mod tests {
     #[test]
     fn a_command_key_rust_does_not_know_is_left_out_not_the_whole_state() {
         let known = KeyCommand::ALL[0];
-        // caps, no roots, no punctuation, corners, four ways, the two spots and the two sides', the minute, then two
-        // command keys
+        // caps, no roots, no punctuation, corners, four ways, the two spots and the two sides', the minute, two command
+        // keys, then the nine keys' column: the lists, English's, no field's own
         let units = [
             "1",
             "0",
@@ -393,10 +400,13 @@ mod tests {
             "?",
             known.1,
             "shown",
+            "@1",
+            "1",
         ];
-        let state = In(&packed(&units)).state();
+        let state = In(&[packed(&units), vec![0xffff; 2]].concat()).state();
         assert!(state.caps);
         assert_eq!((state.ways.right, state.ways.left, state.side_spots), (true, false, (At::Right, At::Left)));
+        assert_eq!((&*state.beside_one.lists, state.beside_one.english), ("@1", true));
         assert_eq!(*state.command_texts, vec![(known.0, "shown".to_string())]);
     }
 }

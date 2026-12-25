@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 use youmo_board::key_lists::{First, ItemMark, KeyLists, UserList};
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState, ResolvedKey};
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState, ResolvedKey};
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots};
 use youmo_engine::phrase::Now;
 use youmo_scene::built_in;
@@ -175,6 +175,41 @@ fn the_nine_keys_one_is_one_list_as_the_punctuation_maps_it() {
     // edited, for pinyin and English alike: one key, one list
     let mut on = Settings::default().list("t9/1", &["1", ".", "@"], First::Default).on(NINE);
     assert_eq!(vec!["1", ".", "@"], held(&key(&mut on, "t9/1", false)).0);
+}
+
+/// What 1 shows and types with nothing typed, beside the column of `lists` in `field`.
+fn one(settings: Settings, chinese: bool, lists: &str, field: Option<&str>) -> Vec<String> {
+    let beside_one = BesideOne { lists: lists.into(), english: !chinese, field: field.map(String::from) };
+    settings.on(NINE).nine_one(&KeyState { beside_one, ..state(chinese) })
+}
+
+#[test]
+fn one_shows_the_first_of_its_long_press_where_the_column_has_the_four() {
+    let user = |items: &[&str]| Settings::default().list("t9/1", items, First::Default);
+    assert_eq!(one(Settings::default(), true, "", None), ["：", "；", "～"]);
+    assert_eq!(one(Settings::default(), false, "", None), [":", ";", "~", "^"]);
+    assert_eq!(one(user(&["~", "@", "\\"]), true, "", None), ["～", "@", "、"]);
+    assert_eq!(one(user(&[",", ".", "?", "!"]), true, "", None), ["，", "。", "？", "！"], "the old key back");
+    let day = UserList {
+        marks: [("$day".to_string(), ItemMark::Variables)].into(),
+        ..UserList::set(vec!["$day".into(), "~".into()], First::Default)
+    };
+    let filled = Settings { lists: vec![(KeyId::of("t9/1"), day)], ..Settings::default() };
+    assert_eq!(one(filled, true, "", None), ["～"], "a variable is no mark");
+    // the default's own order kept by whoever stored it before
+    assert_eq!(one(user(&["1", "^", ":", ";", "~"]), true, "", None), ["……", "：", "；"]);
+    // no column of the four: an address's, one the user took a mark from, a board without the key
+    let none: Vec<String> = Vec::new();
+    for field in ["url", "email"] {
+        assert_eq!(one(Settings::default(), true, "", Some(field)), none, "{field}");
+    }
+    assert_eq!(one(Settings::default(), true, "", Some("password")), ["：", "；", "～"]);
+    assert_eq!(one(Settings::default(), true, "@1\nnine\tt|,\tt|.\tt|!", None), none);
+    assert_eq!(one(Settings::default(), true, "@1\nnine\tt|？\tt|,\tt|.\tt|!", None), ["：", "；", "～"]);
+    let mut full = Settings::default().on(FULL);
+    assert_eq!(full.nine_one(&state(true)), none);
+    let marks = Settings::default().on(NINE).marks(&state(true));
+    assert_eq!(marks.nine_one, ["：", "；", "～"]);
 }
 
 // @Uat("KB-83")

@@ -162,7 +162,7 @@ class HostRestartWritesStressTest {
     private suspend fun HostApi.putBack(f: Found): String {
         start()
         importBatches().filter { it.id !in f.batches }.forEach { dropImport(it.id) }
-        forgetEnglishWords(englishWords().map { it.text }.filter { it !in f.english })
+        learning(LearningOp.ForgetEnglish(englishWords().map { it.text }.filter { it !in f.english }))
         learning(LearningOp.ClearLearned(all = true))
         val restored = learning(BackupOp.Restore(f.bytes)) as BackupResult
         check(restored.ok) { "the learning not restored (${restored.error}): it is in ${f.copy}" }

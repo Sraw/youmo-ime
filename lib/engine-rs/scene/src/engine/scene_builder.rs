@@ -669,7 +669,24 @@ impl<'a> SceneBuilder<'a> {
             Dock::Left => "left",
             Dock::Full => "full",
         });
+        let rows = expand::rows(layout, fragments, &expanding, side);
+        if self.env.marks.nine_one.is_empty() || !self.pictures_nine_ones_marks(layout, &rows) {
+            return rows;
+        }
+        let mut expanding = expanding;
+        expanding.marks.nine_one.clear();
         expand::rows(layout, fragments, &expanding, side)
+    }
+
+    // a theme that hides the label drew ，。？！ in its place, so that is what the key is to type
+    fn pictures_nine_ones_marks(&self, layout: &Layout, rows: &Parsed<Vec<ExpandedRow>>) -> bool {
+        let Parsed::Ok { value, .. } = rows else { return false };
+        value.iter().flat_map(|r| &r.items).any(|i| match i {
+            expand::Item::Key(k) if expand::shows_nine_ones_marks(&k.attrs) => {
+                self.styled(&layout.id, k).sets.first().is_some_and(|rest| self.looks(rest).label().hidden())
+            }
+            _ => false,
+        })
     }
 
     fn shaped(&self, placed: &Placed, key: &ExpandedKey, styled: &Styled) -> Vec<(States, FaceGeometry)> {

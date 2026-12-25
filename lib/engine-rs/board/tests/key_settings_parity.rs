@@ -8,7 +8,7 @@ use youmo_board::key_lists_migration::{migrate, upgrade};
 use youmo_board::mark_text;
 use youmo_board::renamed_keys::{self, KeyCopy};
 use youmo_board::scroll_list_store::ScrollListStore;
-use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, typed};
+use youmo_board::shortcut::{KeyCommand, KeyShortcuts, clip, press_key, typed};
 use youmo_board::swipe_slots::{
     Layer, Migrated, SwipeLayers, SwipeOrientation, SwipeSlot, SwipeSlots, Way, label_of, types_a_char,
 };
@@ -26,6 +26,7 @@ fn said_slot(slot: &SwipeSlot) -> String {
             let (label, stroke) = (or_null(label.as_ref()), or_null(c.stroke()));
             format!("command {as_text} {label} {} {:?} {stroke} {}", c.key(), c.group(), c.reads_field())
         }
+        SwipeSlot::Press(c) => press_key(*c),
     }
 }
 

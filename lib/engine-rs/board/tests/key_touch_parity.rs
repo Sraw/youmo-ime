@@ -15,7 +15,7 @@ use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
 use youmo_board::key_swipe::{self, Lift, Outcome, Preview, SwipedKey};
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu};
 use youmo_board::scroll_list_store::ScrollListStore;
-use youmo_board::shortcut::{KeyCommand, KeyShortcut};
+use youmo_board::shortcut::{KeyCommand, KeyShortcut, press_key};
 use youmo_board::space_cursor::{Line, LineRush, sendable, to_edge, vertical};
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, types_a_char};
 use youmo_engine::phrase::Now;
@@ -94,6 +94,7 @@ fn state(f: &[i32]) -> KeyState {
         side_spots: (At::Left, At::Right),
         minute: f[7].into(),
         command_texts: if f[9] == 1 { Arc::new(texts.map(|(c, t)| (c, t.into())).into()) } else { Arc::default() },
+        beside_one: Default::default(),
     }
 }
 
@@ -234,6 +235,7 @@ fn slot(s: &SwipeSlot) -> String {
         SwipeSlot::Empty => "none".into(),
         SwipeSlot::Text { text, variables, .. } => format!("text {variables} {label} {text}"),
         SwipeSlot::Command { command, as_text, .. } => format!("command {as_text} {label} {}", command.key()),
+        SwipeSlot::Press(c) => press_key(*c),
     }
 }
 
@@ -241,6 +243,7 @@ fn shortcut(s: &KeyShortcut) -> String {
     match s {
         KeyShortcut::Command(command) => command.key().into(),
         KeyShortcut::Text { text, variables } => format!("text {variables} {text}"),
+        KeyShortcut::Press(c) => press_key(*c),
         KeyShortcut::None => "none".into(),
     }
 }

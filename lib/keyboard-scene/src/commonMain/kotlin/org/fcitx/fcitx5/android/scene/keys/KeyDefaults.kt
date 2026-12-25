@@ -25,7 +25,7 @@ object KeyDefaults {
 
     /** Written as the punctuation maps them from, as ，'s are: shown and typed as Chinese punctuation has them. */
     val NINE_SYMBOLS: Map<Char, List<String>> = mapOf(
-        '1' to listOf("^", ":", ";", "~", ".", "-", "@", "\\", "\""),
+        '1' to listOf(":", ";", "~", "^", "\\", "\"", "@", "-", "."),
         '2' to listOf("@", "!", "\""),
         '3' to listOf("+", "-"),
         '4' to listOf("=", "/"),

@@ -113,6 +113,37 @@ mod tests {
         assert_eq!(popup.picked(), None);
     }
 
+    // 九键's 1 at the left edge, its digit with it: upright, one-handed, landscape
+    #[test]
+    fn every_one_of_eight_marks_is_on_the_keyboard_and_reached() {
+        for (width, high, cell, height) in [(1080, 130, 216, 130), (800, 130, 160, 130), (2340, 90, 468, 90)] {
+            let outer = Frame { left: 0, top: 0, right: width, bottom: 900 };
+            let trigger = Frame { left: width / 6, top: 300, right: width / 6 + width / 5, bottom: 300 + high };
+            for (count, row, first) in [(8, 0, -1), (9, 1, 0)] {
+                let list = Listed { count, row, first, focus: 0 };
+                let keys = KeysLayout::new(list, PopupKeysSize { key_height: height, lift: 10 }, outer, trigger);
+                let mut popup = keys.open(cell.min(width / keys.columns() as i32), trigger);
+                let (wide, rows) = (cell.min(width / keys.columns() as i32), popup.placed.rows.clone());
+                assert!(popup.left >= 0 && popup.left + wide * keys.columns() as i32 <= width && popup.top >= 0);
+                // by how far the finger goes from where it pressed, a key a little less than its size
+                let (x0, y0, column) = (trigger.left + 10, 310, popup.placed.start.1 as i32);
+                popup.moved(x0 as f32, y0 as f32);
+                let mut reached: Vec<i32> = Vec::new();
+                for (r, row) in rows.iter().enumerate() {
+                    for (c, slot) in row.iter().enumerate().filter(|(_, s)| **s >= 0) {
+                        let (x, y) = (x0 + wide * 6 / 10 * (c as i32 - column), y0 - height * 6 / 10 * r as i32);
+                        assert!(x >= 0 && x < width && y >= 0);
+                        popup.moved(x as f32, y as f32);
+                        assert_eq!(popup.picked(), Some(*slot));
+                        reached.push(*slot);
+                    }
+                }
+                reached.sort_unstable();
+                assert_eq!(reached, (0..count as i32).collect::<Vec<_>>());
+            }
+        }
+    }
+
     #[test]
     fn places_as_the_key_resolver_has_them() {
         let places = |count, row, first, focus| Listed { count, row, first, focus }.places();

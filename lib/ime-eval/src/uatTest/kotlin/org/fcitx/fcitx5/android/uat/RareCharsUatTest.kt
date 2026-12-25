@@ -16,10 +16,13 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/13-words.md WD-50–WD-54: 生僻字屏蔽 over the app's data, [UatEngines.rareChars] standing for the page's file. */
 class RareCharsUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private val levels: CharLevels by lazy { CharLevels.load(UatEngines.opened(InputMethodCatalog.CHAR_LEVELS_DATA)) }
 

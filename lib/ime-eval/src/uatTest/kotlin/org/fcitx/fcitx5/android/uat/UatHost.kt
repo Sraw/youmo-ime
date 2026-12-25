@@ -34,8 +34,7 @@ class UatHost(modules: RsModuleInputs? = null, strings: HostStrings = HostString
     private var crash: Throwable? = null
 
     init {
-        val setup = RsHostSetup("", firstRun = true, showInputMethodInformation = false, autoLevel = ModelLevel.HIGH.name, strings = RustHostDoor.strings(strings))
-        val (opened, made) = RustHostDoor.open(engines, setup, modules)
+        val (opened, made) = RustHostDoor.open(engines, setup(strings), modules)
         door = opened
         UatEngines.hosted(opened)
         told(HostOut(false, made, null))
@@ -138,4 +137,10 @@ class UatHost(modules: RsModuleInputs? = null, strings: HostStrings = HostString
     fun candidates(offset: Int, limit: Int) = door.candidates(offset, limit)
 
     fun shownText(text: String): String = door.shownText(text)
+
+    companion object {
+        internal fun setup(strings: HostStrings) = RsHostSetup(
+            "", firstRun = true, showInputMethodInformation = false, autoLevel = ModelLevel.HIGH.name, strings = RustHostDoor.strings(strings),
+        )
+    }
 }

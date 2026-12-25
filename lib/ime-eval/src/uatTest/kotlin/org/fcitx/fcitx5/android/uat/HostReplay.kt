@@ -4,9 +4,10 @@
  */
 package org.fcitx.fcitx5.android.uat
 
-import java.io.File
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRow
+import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
@@ -20,13 +21,11 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.HostStrings
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.editing.FieldWritten
 import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
-import org.fcitx.fcitx5.android.input.preedit.CodeRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import java.io.File
 
 /** A uat/ case's 操作 replayed through the host ([UatHost]) with its modules and a [FakeEditor] field. */
 class HostReplay(
@@ -152,8 +151,10 @@ class HostReplay(
         core.setCandidatePagingMode(1)
     }
 
-    private val written = FieldWritten()
-    private val policy = FieldPolicy(written)
+    // the app's own; [editor] is written by itself, this one's not at all
+    private val editing = RustEditing(FakeEditor())
+    private val written = editing.written
+    private val policy = editing.policy
 
     // the service's commitText: field and what is kept of it, nothing told (the engine knows its own commits)
     private fun commit(text: String) {
@@ -252,7 +253,7 @@ class HostReplay(
 
     /** The code row tapped at [offset] into [row] (the `|` counts): the cursor placed as CodeRow.tapAt finds it, sent via the host. */
     fun tapRow(offset: Int) {
-        core.moveCursor(CodeRow.tapAt(offset, rowCursor, rowAux, preedit))
+        core.moveCursor(RustCodeRow.tapAt(offset, rowCursor, rowAux, preedit))
         recalled()
         pause()
     }
@@ -366,7 +367,7 @@ class HostReplay(
     /** Text the keyboard commits over the engine (a long press's letter, .com, @), as FcitxInputMethodService.commitOverEngine. */
     fun commitOverEngine(text: String): PendingInputPolicy.Resolution {
         val resolution = commitAndReset()
-        editor.commitText(text, 1)
+        commit(text)
         pause()
         return resolution
     }

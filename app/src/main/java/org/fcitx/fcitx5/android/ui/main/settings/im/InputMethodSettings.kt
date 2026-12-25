@@ -169,6 +169,9 @@ object InputMethodSettings {
         val write: (Boolean) -> String = { if (it) "True" else "False" },
         val notFor: List<String> = emptyList(),
         val unless: Unless? = null,
+        val shown: (Map<String, String>) -> Boolean = { true },
+        /** As [Titled.via]. */
+        val via: String? = null,
     ) : Item
 
     /** A toggle greyed and shown off, its value kept, while the schema's condition for [setting] fails; [key] (another page's) is watched for it, [why] said under it then. */
@@ -368,6 +371,10 @@ object InputMethodSettings {
                 auxCodeImport,
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),
+                Toggle(
+                    EngineSettings.FUZZY_EVEN, text(R.string.im_fuzzy_even), R.string.im_fuzzy_even_summary,
+                    shown = SettingConditions.shown(EngineSettings.FUZZY_EVEN), via = EngineSettings.FUZZY,
+                ),
             )
         ),
     )
@@ -664,6 +671,10 @@ object InputMethodSettings {
         fun slotOf(path: String) = Slot(options, path)
         val refreshers = mutableListOf<() -> Unit>()
         fun changed() = refreshers.forEach { it() }
+        val saved = {
+            save()
+            changed()
+        }
         fun add(item: Item, into: (Preference) -> Unit) {
             when (item) {
                 is Section -> {
@@ -672,31 +683,9 @@ object InputMethodSettings {
                     into(category)
                     item.items.forEach { add(it, category::addPreference) }
                 }
-                is Toggle -> into(toggle(context, item, slotOf(item.key), options, save))
-                is Choice -> {
-                    val slot = slotOf(item.key)
-                    into(ListPreference(context).apply {
-                        refreshers += shownBy(this, item.shown, options)
-                        // its dialog finds it by key; never stored
-                        key = item.key
-                        isPersistent = false
-                        isIconSpaceReserved = false
-                        isSingleLineTitle = false
-                        setTitle(item.title)
-                        dialogTitle = title
-                        val offered = item.offered?.invoke(context, slot.value) ?: item.values
-                        entries = offered.map { item.label(context, it) }.toTypedArray()
-                        entryValues = offered.toTypedArray()
-                        value = item.nearest(slot.value)
-                        // a dialog message would replace the list of choices
-                        summaryProvider = choiceSummary(context, item)
-                        onPreferenceChangeListener = choiceChange(context, item, slot) {
-                            save()
-                            changed()
-                        }
-                    })
-                }
-                is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.first}") }, save))
+                is Toggle -> into(toggle(context, item, slotOf(item.key), options, save).also { refreshers += shownBy(it, item.shown, options) })
+                is Choice -> into(choice(context, item, slotOf(item.key), saved).also { refreshers += shownBy(it, item.shown, options) })
+                is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.first}") }, saved))
                 is AppChoice<*> -> into(appChoice(context, item, options, refreshers, ::changed))
                 is TableKeyboard -> into(tableKeyboard(context, item, refreshers))
                 is Page -> into(page(context, item, open).also { refreshers += shownBy(it, item.shown, options) })
@@ -705,6 +694,23 @@ object InputMethodSettings {
             }
         }
         items.forEach { add(it, group::addPreference) }
+    }
+
+    private fun choice(context: Context, item: Choice, slot: Slot, saved: () -> Unit) = ListPreference(context).apply {
+        // its dialog finds it by key; never stored
+        key = item.key
+        isPersistent = false
+        isIconSpaceReserved = false
+        isSingleLineTitle = false
+        setTitle(item.title)
+        dialogTitle = title
+        val offered = item.offered?.invoke(context, slot.value) ?: item.values
+        entries = offered.map { item.label(context, it) }.toTypedArray()
+        entryValues = offered.toTypedArray()
+        value = item.nearest(slot.value)
+        // a dialog message would replace the list of choices
+        summaryProvider = choiceSummary(context, item)
+        onPreferenceChangeListener = choiceChange(context, item, slot, saved)
     }
 
     private fun toggle(context: Context, item: Toggle, slot: Slot, options: Map<String, String>, save: () -> Unit) = SwitchPreferenceCompat(context).apply {

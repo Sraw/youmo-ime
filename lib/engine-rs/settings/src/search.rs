@@ -1,6 +1,11 @@
 //! Settings search (Kotlin: ime-core `ui.search.SettingsSearch`): every query word in a setting's title, other names,
 //! summary or page path; ranked exact title, title prefix, all words in the title, in another name, the rest.
 
+pub mod index;
+pub mod pages;
+pub mod rows;
+pub mod words;
+
 use std::collections::{HashMap, HashSet};
 
 /// A page, a setting on it, one choice of a list, a command a key's swipe can run (`SettingsSearch.Kind`).

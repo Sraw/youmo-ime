@@ -443,10 +443,10 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         XCTAssertTrue(["哈哈", "广告", "个个", "刚刚", "哥哥"].contains { candidate($0).exists }, app.debugDescription)
         h.otherField()
         twice("1")
-        wait("，，")
+        wait("：：")
         try launch(nine: true, options: "t9_multi_tap=Medium")
         twice("1")
-        wait("。")
+        wait("；")
         h.otherField()
         twice("4")
         XCTAssertEqual(preedit, "h")
@@ -500,6 +500,58 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         let typed = fieldText(), after = clock()
         XCTAssertTrue([before, after].contains(typed), "\(typed), not \(before)")
         XCTAssertTrue(corner.contains(before) || corner.contains(after), "\(corner)")
+    }
+
+    /// 按键 n on a swipe is n tapped: it goes on with the code. A corner's digit goes in after the first candidate.
+    // @Uat("KB-489", "KB-491")
+    func testASwipeAsAnothersTapAndOneOfADigit() throws {
+        try launch(options: "key_swipes=@1\\nfull/x.down\tpress_n\\nfull/w.down\tpress_u0027")
+        swipe("x", 0, 50)
+        type("ihao")
+        XCTAssertTrue(h.until { preedit.replacingOccurrences(of: " ", with: "") == "nihao" }, preedit)
+        swipe("e", 0, -50)
+        wait("你好3")
+        type("ni")
+        swipe("w", 0, 50)
+        XCTAssertTrue(h.until { preedit.contains("'") }, preedit)
+        XCTAssertEqual(fieldText(), "你好3")
+    }
+
+    /// 重复上屏: the word, not the space after it; nothing while typing nor in a password; forgotten once put away.
+    // @Uat("KB-492")
+    func testTheLastWordAgain() throws {
+        try launch(options: "swipe_guard_typing=false,key_swipes=@1\\nfull/w.down\trepeat_commit")
+        type("nihao")
+        candidate("你好").tap()
+        app.buttons["key-space"].tap()
+        swipe("w", 0, 50)
+        wait("你好 你好")
+        type("ni")
+        swipe("w", 0, 50)
+        XCTAssertEqual(preedit, "ni")
+        XCTAssertEqual(fieldText(), "你好 你好")
+        h.otherField()
+        swipe("w", 0, 50)
+        wait("你好", "in another field")
+        h.hide()
+        h.show()
+        swipe("w", 0, 50)
+        XCTAssertEqual(fieldText(), "你好")
+        XCTAssertEqual(label("notice", in: h.window)?.text, "还没有可以重复的内容")
+    }
+
+    /// 光标左移 and 右移, a step a swipe.
+    // @Uat("KB-493")
+    func testTheCursorAStepASwipe() throws {
+        try launch(options: "key_swipes=@1\\nfull/q.down\tcursor_left\\nfull/w.down\tcursor_right\\nfull/e.down\ttext:x")
+        type("nihao")
+        candidate("你好").tap()
+        swipe("q", 0, 50)
+        swipe("e", 0, 50)
+        wait("你x好")
+        swipe("w", 0, 50)
+        swipe("e", 0, 50)
+        wait("你x好x")
     }
 
     /// 笔画筛选: what q's own down swipe is set to goes before the line drawn; w's is the line; up is none.

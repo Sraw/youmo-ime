@@ -211,7 +211,7 @@ class RustEngineConversionsTest {
     @Test
     fun settingsTheRustHostSentComeBackAsTheAppSetsThem() {
         val base = EngineSettings(
-            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), modelLevel = ModelLevel.LOW, pageSize = 7,
+            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), fuzzyEven = true, modelLevel = ModelLevel.LOW, pageSize = 7,
             tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS), "zhengma" to TableSettings(hint = false)),
             ownKeys = listOf("qw", "er"), candidateReading = ReadingStyle.PINYIN, strokeSingles = 2, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true, typos = false,
             auxCode = EngineSettings.AUX_IMPORTED,
@@ -254,6 +254,7 @@ class RustEngineConversionsTest {
             LearningOp.Report(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.REPORT, 1, "a")),
             LearningOp.OnPage(LearningOp.Pin(2, "b")) to RsLearningOp.OnPage(RsOnCandidate(RsCandidateAct.PIN, 2, "b")),
             LearningOp.Undo(9) to RsLearningOp.Undo(9),
+            LearningOp.UndoGone(9) to RsLearningOp.UndoGone(9),
             LearningOp.UseHabits(false) to RsLearningOp.UseHabits(false),
             LearningOp.ClearRecent(LearningOp.Span.TEN_MINUTES) to RsLearningOp.ClearRecent(RsSpan.TEN_MINUTES),
             LearningOp.ClearRecent(LearningOp.Span.HOUR) to RsLearningOp.ClearRecent(RsSpan.HOUR),
@@ -266,6 +267,8 @@ class RustEngineConversionsTest {
             LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS) to RsLearningOp.ListItems(RsListed.TABLE_BLOCKS),
             LearningOp.ListItems(LearningOp.Listed.DEMOTED) to RsLearningOp.ListItems(RsListed.DEMOTED),
             LearningOp.RemoveWords(listOf(word)) to RsLearningOp.RemoveWords(listOf(rsWord)),
+            LearningOp.ForgetEnglish(listOf("teh")) to RsLearningOp.ForgetEnglish(listOf("teh")),
+            LearningOp.EditWord(word, "你号", "ni hao") to RsLearningOp.EditWord(rsWord, "你号", "ni hao"),
             LearningOp.RestoreCorrection(listOf("x")) to RsLearningOp.RestoreCorrection(listOf("x")),
             LearningOp.VoiceAlways("x", true) to RsLearningOp.VoiceAlways("x", true),
             LearningOp.RemoveItems(listOf(item)) to RsLearningOp.RemoveItems(listOf(rsItem)),

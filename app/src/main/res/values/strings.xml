@@ -853,7 +853,6 @@
     <string name="learning_try_again_not_saving">Not done: the learning record cannot be changed now; restart the keyboard, then try again</string>
     <string name="learning_change_refused">Not changed: it cannot be saved now; free some storage, then try again</string>
     <string name="learning_change_refused_not_saving">Not changed: the learning record cannot be changed now; restart the keyboard, then try again</string>
-    <string name="learning_edit_refused">Not changed: it cannot be saved now, and both words stay; free some storage, then delete the one you do not want</string>
     <string name="learning_not_all_saved">Not all saved: free some storage, then try again</string>
     <string name="learning_reverted">Back to before the restore</string>
     <string name="learning_backup_this_install">made by this install</string>
@@ -1010,6 +1009,7 @@
     <string name="im_pinyin_keys18">Pinyin (18 keys)</string>
     <string name="im_shuangpin_keys14">Shuangpin (14 keys)</string>
     <string name="learning_kind_keys18">Pinyin, 18 keys</string>
+    <string name="learning_kind_own_groups">Own grouped keys</string>
     <string name="learning_kind_keys_own">Pinyin, own grouped keys</string>
     <string name="learning_kind_shuangpin_keys14">Shuangpin, 14 keys</string>
     <string name="learning_kind_shuangpin_keys_own">Shuangpin, own grouped keys</string>
@@ -1238,6 +1238,8 @@
     <string name="custom_phrase_phrase">Phrase</string>
     <string name="im_fuzzy">Fuzzy pinyin</string>
     <string name="im_fuzzy_none">Off</string>
+    <string name="im_fuzzy_even">Rank fuzzy readings with exact ones</string>
+    <string name="im_fuzzy_even_summary">Words read through a fuzzy pair no longer come after the exact ones</string>
     <string name="picker_recent">Recent</string>
     <string name="picker_common">Common</string>
     <string name="picker_ascii">ASCII symbols</string>
@@ -1293,6 +1295,8 @@
     <string name="text_variables_use">Use variables</string>
     <string name="text_as_is">Keep English punctuation</string>
     <string name="text_as_is_hint">Only for English punctuation that has a Chinese form</string>
+    <string name="text_press">As a key</string>
+    <string name="text_press_hint">Only a letter or one of ; \' * /. It goes on with what you are typing, like tapping that key.</string>
     <string name="text_variables_insert">Insert a variable</string>
     <string name="text_variables_now">Types now: %1$s</string>
     <string name="text_variables_nothing">Types nothing now</string>
@@ -1530,6 +1534,7 @@
     <string name="common_word_listed">This word is listed already: tap it to edit</string>
     <string name="common_words_delete_all">Delete all %1$d common words?</string>
     <string name="common_words_import_counts">%1$d to add, %2$d to update, %3$d skipped</string>
+    <string name="common_words_import_done">Added %1$d, updated %2$d</string>
     <string name="common_words_import_line">Line %1$d “%2$s”: %3$s</string>
     <string name="common_words_import_full">“%1$s”: the list is full (2000)</string>
     <string name="common_word_keys_full_pinyin_only">%1$s (full pinyin\'s 26 keys only)</string>
@@ -1557,6 +1562,7 @@
     <string name="voice_writing_delete_all">Delete all voice writings (%1$d)?</string>
     <string name="voice_writing_delete_all_unread">Delete all voice writings (%1$d) and the lines that do not read (%2$d)?</string>
     <string name="voice_writing_import_counts">%1$d to add, %2$d to update, %3$d skipped</string>
+    <string name="voice_writing_import_done">Added %1$d, updated %2$d</string>
     <string name="voice_writing_import_full">“%1$s”: the list is full (500)</string>
     <string name="voice_writing_newer">The voice writings were saved by a newer version of the keyboard: this one cannot read them, and leaves them as they are</string>
     <string name="voice_writing_unread">Lines of the voice writings that do not read: %1$d. They were left out, the rest work: see Settings → Voice input → Voice writing</string>
@@ -1720,6 +1726,11 @@
     <string name="shortcut_redo">Redo</string>
     <string name="shortcut_clear">Clear</string>
     <string name="shortcut_restore">Restore what was deleted</string>
+    <string name="shortcut_repeat_commit">Repeat the last text</string>
+    <string name="shortcut_cursor_left">Cursor left</string>
+    <string name="shortcut_cursor_right">Cursor right</string>
+    <string name="shortcut_cursor_up">Cursor up</string>
+    <string name="shortcut_cursor_down">Cursor down</string>
     <string name="shortcut_field_start">To the start</string>
     <string name="shortcut_field_end">To the end</string>
     <string name="shortcut_select_to_start">Select to start</string>
@@ -1757,6 +1768,11 @@
     <string name="shortcut_mark_redo">Redo</string>
     <string name="shortcut_mark_clear">Clear</string>
     <string name="shortcut_mark_restore">Undel</string>
+    <string name="shortcut_mark_repeat_commit">Again</string>
+    <string name="shortcut_mark_cursor_left">Left</string>
+    <string name="shortcut_mark_cursor_right">Right</string>
+    <string name="shortcut_mark_cursor_up">Up</string>
+    <string name="shortcut_mark_cursor_down">Down</string>
     <string name="shortcut_mark_field_start">Home</string>
     <string name="shortcut_mark_field_end">End</string>
     <string name="shortcut_mark_select_to_start">Sel←</string>
@@ -1803,6 +1819,7 @@
     <string name="candidate_reading_pinyin_said">Candidate readings: pinyin</string>
     <string name="candidate_reading_zhuyin_said">Candidate readings: zhuyin</string>
     <string name="chaizi_not_here">Look-up by parts isn\'t available here: it is pinyin\'s and shuangpin\'s, and can be turned off in the settings</string>
+    <string name="nothing_to_repeat">Nothing to repeat yet</string>
     <string name="nothing_to_restore">Nothing to restore</string>
     <string name="nothing_to_copy">Nothing to copy</string>
     <string name="cannot_select_here">This field can\'t select text</string>
@@ -1819,6 +1836,8 @@
     <string name="shortcut_command">Command</string>
     <string name="shortcut_command_is">%1$s: %2$s</string>
     <string name="shortcut_text">Text</string>
+    <string name="shortcut_press">Key</string>
+    <string name="shortcut_press_said">key %1$s</string>
     <string name="shortcut_change">Change</string>
     <string name="shortcut_page_full">Full</string>
     <string name="shortcut_page_nine">9 keys</string>
@@ -2170,6 +2189,7 @@
     <string name="delete_layout">Delete layout</string>
     <string name="delete_layout_msg">Delete %1$s? What you set for its keys’ long press and swipes stays, and comes back if you import it again.</string>
     <string name="layout_use">Use for…</string>
+    <string name="layout_use_greyed" translatable="false">%1$s\n%2$s</string>
     <string name="layout_use_title">Use %1$s for</string>
     <string name="layout_use_now">Use it for %1$s now?</string>
     <string name="layout_use_now_many">Use it now for</string>
@@ -2253,6 +2273,7 @@
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
     <string name="layout_finding_expanded_bottom">filter-… flags and action:filter-… work only on the expanded candidates\' bar: on this board they do nothing</string>
+    <string name="layout_finding_table_extras">no ; or * key: code tables can\'t use it; pinyin, double pinyin and English can</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>

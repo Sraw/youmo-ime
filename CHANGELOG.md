@@ -14,10 +14,18 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **能导入自己的双拼方案了**：双拼设置里多了 **我的双拼方案**，可以选文件（fcitx5、百度、搜狗的双拼文件都认）、粘贴「拼音=键」的文字，或者一点就加上智能ABC、拼音加加、紫光、国标、中文之星、搜狗。加好的方案画出每个键的声母和韵母，能改名、修改、分享给别人；全键盘、18 键、14 键、九键和自己分组的键盘都能用，候选顺序单独学，跟着备份走。0.4 时用紫光这些的，升级后自动回来。安卓、鸿蒙、iPhone 都有。
 - **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码** 和 **五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，不用自己找码表导入。乱序17 上除了虎码首末和五笔都能用。码表在新的文字包（v5）里，文字包还是旧的时这几种写着「需要文字包 v5」。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#内置的码表)），只有魔然 iPhone 不带，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除。
+- **滑动、长按打出什么就是什么，只有点按才是打编码**：打中文时，长按选的、滑出的字母、数字、`'`、`*`、`;` 都直接上屏，正在打字先上屏第一个候选（`woyou` 滑 3 是「我有3」）。以前全键盘和乱序17 上有的会进编码行，滑数字会选候选，上滑 z 会分词。现在分词用分词键，选候选用点候选、空格或数字键盘。长按 U 照旧进拆字；注音九键长按选的注音符号、轻声 ˙ 照旧是编码。英文、实体键盘、点按都不变。安卓、鸿蒙、iPhone 一样。
+- **滑动、长按能当成点别的键**：**按键字符和快捷键** 里多了 **按键**，挑一个字母或 `;` `'` `*` `/`：X 上滑设成「按键 z」，五笔里就能用它打拼音反查。安卓、鸿蒙、iPhone 都有。
+- **重复上屏**：给一个键的滑动（或滚动列、两指手势、宠物）设上它，就把上一次打的词、句子、符号、表情或粘贴的内容再打一遍。密码框、无痕框里打的不记，键盘收起就忘。安卓、鸿蒙、iPhone 都有。
+- **光标左移、右移、上移、下移** 也能设成滑动，滑一次移一格。iPhone 只有左移、右移。
 
 ### 小改动
 
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
+- **九键的 1 不再打逗号**：`，。？！` 左边那一列已经有了，1 键没打字时改成显示、打出它自己长按列表的前几个，默认 `：；～`（英文 `:;~^`），点一下是 `：`，其余的在候选栏里点一下就换。长按 1 的默认顺序也跟着换了，你改过的列表不动，键上就写你排在最前面的。**想要回以前的**：**按键字符和快捷键 → 九键** 里点 1，把 `,` `.` `?` `!` 加进去放到最前面。打字时照旧是分词；网址、邮箱框这些左边没有 `，。？！` 的地方，1 键还是 `，。？！`。安卓、鸿蒙、iPhone 都有。
+- **鸿蒙、iPhone 的用户词库能排序、多选、撤销和改词了**：和安卓版一样，**手动添加的词**、**自动学到的词** 能勾 **最近学到的在前**、**只看很久没用的**，每个词写着最近一次用的日子；能选几个或全选一起删，删完点 **撤销** 就回来，次数和日子跟原来一样；点一个词能 **编辑**。码表里的词写着编码，打不出的写着为什么，含屏蔽的生僻字的能就地 **放行**。
+- **鸿蒙的自定义短语、常用词、语音写法、英文词库能多选删除和撤销**：长按一条就能选几条或全选一起删；删除和导入以后，页底都能点 **撤销**，只退掉这一次的。导入短语和语音写法认得 GBK 和 UTF-16 文件，中文不再变成乱码；选了照片这类不是文本的，会说「这不是文本文件」。
+- **安卓的英文词库忘掉的词能撤销，常用词、语音写法的导入也能**：忘掉英文词后点底部的 **撤销**，次数和「不再自动改」一起回来；导入后底部写着新增、更新了几条，点 **撤销** 只退掉这一次的。
 - **剪贴板能按号码、链接、地址筛**：剪贴板面板的卡片上面多了一行 **全部**、**号码**、**链接**、**地址**，点一个只看那一类，最近和收藏都行；没有哪类内容就没有哪个按钮。只是筛，「全部」里都在，一条收货信息在「号码」和「地址」里都有，点了粘贴的还是整条。号码是 5 位以上的数字，电话、验证码、快递单号、订单号、QQ 号都算，日期、时间、金额不算；光写 `example.com` 的也算链接；拿不准的也放进来，免得要在「全部」里找。只在本机按规则认，不联网；显示成圆点的敏感内容不归类。英文地址认不出。安卓、鸿蒙、iPhone 都有。
 - **切词里能复制了**：剪贴板的 **切词** 里，**上屏** 左边多了 **复制**：选中的几块按点的顺序拼好放到剪贴板，不输入，所选清空，留在切词里接着选。安卓、鸿蒙、iPhone 都有。
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
@@ -28,6 +36,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：没有用九键的键盘时，**输入法** 页不再列 **九键** 那一栏；折叠屏和平板上，底部边距写明了用哪条滑块。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
 - **主题能调工具栏图标的大小**：每个按钮的图标单独设，也能一起设，原来大小的 80%–140%；按钮的位置、点按范围和栏高不变，放不下时自动缩小。主题制作页在 **更多 → 候选栏 → 工具栏按钮** 里拖（[写法](docs/theme-format.md#属性)）。旧版 App 照常导入这样的主题，图标是原来的大小。安卓、鸿蒙、iPhone 都有；iPhone 上要打开 **工具栏占满编码行** 才放得大，调小不用。大小和颜色都能按横屏、紧凑、无边框、深色另写；iPhone 工具栏图标（连同 ⌄ 和 ×）的颜色从此也按主题的 `toolbar` `icon-color`，鸿蒙的候选栏也认横屏、紧凑、无边框的样式。
+- **布局缺 `;` 或 `*` 键时说清楚**：这种布局码表不能用，导入时和做布局的网页都会说；**用在…** 里码表那一行是灰的，写着原因。滑动、长按打出的不算有。
+- **主题写给候选栏、编码行和面板的样子，鸿蒙和 iPhone 也照着画**：候选的底色、圆角、字体、序号，编码的颜色和光标，工具栏按钮的底和亮着的颜色，剪贴板的卡片和「最近」「收藏」、文本编辑、单手模式旁边的按钮，都和安卓一样；鸿蒙的语音面板也是。以前 iPhone 只换颜色，鸿蒙用墨灰、清心、素雅时几乎看不出哪个工具栏按钮开着。主题换的图标，iPhone 的工具栏和面板、鸿蒙的文本编辑也用上了。
+- **iPhone 的第一个候选和别的候选一个颜色**：以前总用强调色；现在和安卓一样，主题写了才不同，想看出空格上屏哪个就打开 **首选加底色**。
+- **编码行上纠过的音节变淡**（鸿蒙、iPhone）：按偏的、错拼认出来的，在编码行里颜色淡一些，一眼看出哪里被纠了，和安卓一样。
+- **「撤销」看得清了**（鸿蒙、iPhone）：提示后面的「撤销」「去导入」在墨灰、清心、素雅里几乎和底色一样，现在和安卓一样按底色调到看得清。
+- **素雅、简蓝的深色版里，⋯ 面板开着的按钮看得见图标了**：以前是白图标画在浅灰的圆上。
+- **学到的词存不下时，⋯ 面板最上面会说**（鸿蒙、iPhone）：手机存储满了、学到的词只留在内存里的时候，和安卓一样写一行，存得下以后不再显示。
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），键多键少自己定，一个键上的字母越多，重码越多。两个字母以上的键也看点在哪一边，靠近的字母往前排；点偏到旁边的键上也能纠回来。安卓、鸿蒙、iPhone 都有。
 - **双拼的 18 键、14 键、九键也看点在键的哪一边**：和拼音的 14/18 键一样，靠近的字母往前排，点在键中间不变，九键瞄着字母点时差得最明显；点偏到旁边的键上比以前更常纠回来。安卓、鸿蒙、iPhone 都有。
@@ -43,6 +58,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **语音里「一会儿见」不再写成「1会儿见」，十点半、十分钟、三四公里写汉字**：量词前的「一」（一会儿、一点都不好、一栋房子）、大约的数（三四公里、七八个人、两三百块，以前会写成「34公里」）、第一到第十、不带几分的钟点（十点半、七点整）、十以内的时长（十分钟、两天、三个小时）、三成、三分之一、一季度、三室两厅，还有近千个固定搭配（二手、两边、三国、朝九晚五）都写汉字。十点二十五、十五分钟还是数字，日期、钱、百分比、电话不变。识别自己写成数字的（10点半、1会儿）一样换过来，两种语音包都管用，不用换语音包。想写成别的，在 **语音写法** 里加一条。安卓、鸿蒙都有（[帮助](docs/other-input-methods.md)）。
 
 - **键上能写双拼的声母和韵母**：导入的布局可以在键的字母下面显示现在的双拼方案在这个键上的声母、韵母，换了方案跟着换。网页的布局编辑器里在「显示的字」选它，示例里多了一块 **小鹤 17 键**。
+- **模糊音能和精确的一起排**：**通用输入 → 模糊音** 勾了音以后，下面多一个开关 **模糊音和精确的一起排**，默认关。打开后按另一个音读出的字词不再排在后面：开着 in ↔ ing 打 `jing`，「金」从第 15 个左右到第 4 个。代价是音打得准时首选错得多一些（[数字](docs/pinyin.md#模糊音)）。安卓、鸿蒙、iPhone 都有。
 - **鸿蒙：导入资源包更省心**：文字包和语音包能一次选两个；比手机上旧的文字包先问要不要换，不再直接拒收；空间不够时说要多少；导入后在后台核对，之后打开 App 时满了 30 天、又在充电就再核对，坏了首页会说。手机跑不动增强语音包时，导入前就说为什么，不用等 588 MB 导完。
 - **鸿蒙：输入法列表能拖动排序，删了能撤销**。
 - **鸿蒙：语音包一行写着这台手机是边说边出字，还是说完一段才出**（增强包，说过几次话以后）。
@@ -51,8 +67,15 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
+- **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
+- 导入「带 BOM 的 UTF-8」文本（旧版 Windows 记事本存的）时，自定义短语的第一条会丢，也不提示；现在读得到。安卓、鸿蒙、iPhone 都有这个问题。
+- 鸿蒙：开着自定义短语、常用词或语音写法时，从文件管理器打开备份并恢复，回来再改一条，会把恢复出来的列表盖掉；现在回到这一页会重新读。
 - **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
 - **码表里没打完的词不会因为接着进密码框被记住**：五笔打了「家家甜王」，换拼音接着打「王」，再点进密码框，以前「家家甜王」会当成一个词记下来。
+- 安卓上按住 **分词** 时，另一个手指点空格把词上屏了，松手不再多打一个「‘’」。
+- 工具栏、编辑面板的方向键在输入框最前、最后再点，不会跳到别的输入框去了。只有安卓有这个问题。
+- 二笔的 `;` 键、仓颉的 `*` 键一直在，不再因为某个键的滑动能打出它就不显示。
 - **单字的读音清理了一遍**：词库里 2,200 多条古音、台湾读音和查不到出处的单字读音去掉了，打 `pi` 不再出「被」，打 `xuan` 不再出「县」；少见的读音排到常用字后面，`zhuo` 先出「桌」再出「着」，`chong` 先出「冲、虫」再出「种」。词不受影响。「唔、帧、骰、豉、鳜、嘞」按常见的错音（`en`、`zheng`、`shai`、`shi`、`jue`、`le`）照样能打，字的上方标出正确读音。要用新的文字包。
 - 鸿蒙：导入的字母键盘布局给五笔等码表用，选了没有变化。现在五笔、五笔拼音、仓颉、自然码、二笔都用选的那块打字，**⋯ → 键盘** 和 **输入法 → 码表键盘** 里也能换；在安卓上选好的跟着备份过来。
 - iPhone 上拼音用分组和 18 键、14 键不一样的导入布局时，按键没有反应，已修。
@@ -67,14 +90,26 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 长按候选的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
 - 双拼编码行里移光标，光标停在声母和韵母之间：`shang` 是 `sh|ang`、`hao` 是 `h|ao`，以前落在 `sha|ng`、`ha|o`；点这一行、滑空格、按方向键都一样。微软双拼的 `o` 这类只占位、不显示字母的键，光标停在它后面时在音节前面。安卓、鸿蒙、iPhone 都有。
 - 开着幽默输入法的设置页、用过实体键盘后换到别的输入法再换回来，候选栏不再一直空着（编码照常显示，中英文都没有候选，要重启应用才好）。只有安卓有这个问题。
+- 鸿蒙：**清空学到的** 的确认框写全了：表情的「最近」也清，快速输入留着，这次安装存的自动备份一起删、之后不能「退回恢复前」。**快速输入** 页写明为什么有的条目没有关键词。
+- **做主题的网页**：有浅色、深色两版的主题，切到深色时点 **加一个** 颜色不再报错，两版都会加上；阴影写错时提示的模糊上限改成对的 16dp。
+- **做主题的网页会提醒两件事**：字体文件读不出来；按键图片加起来太大，安卓上会缩小着画、可能发糊。只是提醒，照样能保存。
+- 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 
 ### Main changes
 
 - **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, chosen in **Shared input → Pinyin → 辅助码** with no table to find and import. All but 虎码首末 and 五笔 work on 乱序17 too. The tables are in the new text pack (v5); with an older one the six say they need it. On Android, HarmonyOS and iPhone ([help](docs/pinyin.md#内置的码表)), but for 魔然, which the iPhone does not carry and can [import](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音's file and are removed if their authors ask.
+- **What a swipe or a long press shows is what it types; only a tap is code**: while Chinese is typed, a letter, digit, `'`, `*` or `;` swiped or picked from a long press goes in as itself, after the first candidate (`woyou`, then 3 swiped, is 我有3). Before, some went into the code, digits picked a candidate and z swiped up split the syllable. U held still opens 拆字, and 注音's nine keys still take the symbols and ˙ held as code. English, hardware keyboards and taps are unchanged.
+- **A swipe or a long press can be another key's tap**: **Key** in **Key characters and shortcuts** takes a letter or `;` `'` `*` `/`. X swiped up as **Key** z looks a word up by pinyin in 五笔.
+- **Repeat the last text** types what last went in again: a word, a sentence, a symbol, an emoji or a paste. Nothing from a password or private field is kept, and it is forgotten as the keyboard is put away.
+- **The cursor one step left, right, up or down** can be a swipe too (left and right alone on iPhone).
 
 ### Smaller changes
 
+- A layout without `;` or `*` says why the code tables cannot use it, at the import, in the web layout maker and in **Use for…**.
 - **Wubi, Cangjie and the other code tables filter by stroke and tone too**: drawing on the keys did so in pinyin and 双拼 alone, and a table had only the strokes of the expanded page's bar. Now 五笔 86/98, 五笔拼音, 仓颉, 自然码 and 二笔 do as pinyin does: draw a line on the keys after a code, or use a swipe's command, the expanded page's bar or its left part. With no pinyin typed, a tone goes by the character's common readings; nothing is typed by a line, and ⌫ takes it back first. 笔画 filters by tone too (the bar, the page's left part and swipe commands, not its keys). The setting **笔画筛选** is now **笔画/声调筛选** (Stroke/tone filter) and **笔画筛选灵敏度** **筛选灵敏度** (Filter sensitivity); what you chose stays, off is still the default, and where it is on, a swipe over a letter key while a code is typed now draws. On Android, HarmonyOS and iPhone.
+- **HarmonyOS: custom phrases, common words, spoken forms and English words are deleted several at a time, and it can be undone**: long-press one to pick several or all; a deletion or an import can be taken back at the foot of the page, that change alone. Phrases and spoken forms are read from GBK and UTF-16 files too, no longer garbled, and a photo is refused as no text.
+- **Android: English words forgotten can be taken back, and so can an import of common words or spoken forms**: 撤销 at the foot of the page brings an English word back with its count and whether it is never corrected; after an import it says how many were added and updated, and takes that import back alone.
+- **The nine keys' 1 no longer types a comma**: ，。？！ are in the column on its left already, so with nothing typed 1 shows and types the first marks of its own long press, `：；～` by default (`:;~^` in English): a tap types `：`, and the rest are on the candidate bar to put in its place. The default order of that long press changed to match; a list you changed stays as it is, and the key shows what you put first. **To have the old key back**, tap 1 in **Key characters and shortcuts → Nine keys**, add `,` `.` `?` `!` and move them to the front. While typing it is 分词 as before, and where the column has no ，。？！ (URL and email fields) the key keeps them. On Android, HarmonyOS and iPhone.
 - **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
 - **切词 can copy**: **复制** beside **上屏** puts the pieces picked on the clipboard, in the order tapped, without typing them. On Android, HarmonyOS and iPhone.
 - **A theme or layout file opens with a tap** (Android): `.theme` and `.layout` files in a file manager, a browser's downloads, QQ or WeChat can be opened with Youmo, which asks before it imports.
@@ -92,6 +127,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **A space used for a comma ranks as one**: after 「昨天晚上下了一场 」, `daxue` gives what it gives after a comma (大学), no longer what an unbroken sentence would (大雪). So after a space, a comma or another mark typed on the keyboard, which used to leave the words before it out, and after what the symbol and emoji panels, phrases and pastes put in. Only the order of candidates changes, not the space typed; spaces beside English or digits and line breaks do not count.
 - **z, c and s taken off the left column stand for zh, ch and sh too**: on nine keys 9, `z`, then 4 gives 中国, as `zg` does on the full keyboard; so on the syllable bar of full pinyin on 14 and 18 keys and of 乱序17. In other 双拼 schemes z and zh are keys of their own, and nothing changes. The code line still shows the letter you took.
 - **Voice no longer writes 「一会儿见」 as 「1会儿见」, and 十点半, 十分钟 and 三四公里 stay in Chinese**: a 一 before its counter (一会儿, 一点都不好, 一栋房子), an approximate number (三四公里, 七八个人, 两三百块; 「34公里」 before), first to tenth, an hour without minutes (十点半, 七点整), a length of ten or less (十分钟, 两天, 三个小时), 三成, 三分之一, 一季度, 三室两厅, and nearly a thousand fixed phrases (二手, 两边, 三国, 朝九晚五). 10:25 and 15分钟 stay in digits, and dates, money, percentages and phone numbers are as before. Digits the recognizer writes itself (10点半, 1会儿) are put in Chinese the same way, with either voice pack; no new pack needed. To have one written otherwise, add it under **语音写法**. On Android and HarmonyOS ([help](docs/other-input-methods.md)).
+- **Fuzzy readings can rank with the exact ones**: with a pair ticked in **Shared input → 模糊音**, a switch below it, **模糊音和精确的一起排** (off), stops putting the words read the other way last: with in ↔ ing, `jing` has 金 4th rather than about 15th. Typed exactly, the first candidate is then wrong more often ([numbers](docs/pinyin.md#模糊音), in Chinese). On Android, HarmonyOS and iPhone.
 
 - **HarmonyOS: importing packs is easier**: the text pack and the voice pack can be picked together; a text pack older than the one on the phone is asked about instead of refused; too little room says how much is needed; a pack is checked in the background after its import, then again when the app is opened while charging and 30 days have passed, and the home page says if it is damaged. A phone that cannot run the enhanced voice pack is told why before the 588 MB are copied.
 - **HarmonyOS: the input methods can be dragged into order, and one removed can be put back**.
@@ -100,8 +136,15 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
+- **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
+- Importing custom phrases from a UTF-8 file with a byte order mark (an older Windows Notepad's) lost the first phrase without a word. On Android, HarmonyOS and iPhone.
+- HarmonyOS: with custom phrases, common words or spoken forms open, restoring a backup opened from the file manager and then changing an entry wrote the old list over the restored one. The page reads its list again when you are back on it.
 - **A slow disk no longer slows a key**: what you type is remembered in a file, and a key used to wait for it; when the storage took a second or two, so did the key. It is now written in the background, and a write that fails is still told.
 - **A code table no longer learns an unfinished word because a password field came next**: 家家甜王 typed in 五笔 and 王 after it in pinyin was learned as a word once a password field was tapped.
+- The arrows of the toolbar and the editing panel no longer jump to another field from the start or the end of the one typed in (Android only).
+- Android: 分词 held while another finger's space puts the word in no longer types 「‘’」 when lifted.
+- 二笔's `;` key and 仓颉's `*` key are always there, whatever a swipe types.
 - **Characters' readings cleaned up**: over 2,200 archaic, Taiwanese or unsourced readings of single characters are gone, and rare ones come after the common characters. Words are as they were. Needs the new text pack.
 - HarmonyOS: an imported letters layout chosen for the code tables (五笔 and the others) changed nothing. All five now type on it; **⋯ → 键盘** and **输入法 → 码表键盘** switch it too, and a choice made on Android comes over in a backup.
 - iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.
@@ -116,6 +159,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Back with a held candidate's menu open closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
 - In 双拼's code row the cursor stops between the initial and the final: `sh|ang`, `h|ao`, where it was `sha|ng`, `ha|o`; the same by a tap, a swipe on space or the arrow keys. After a key that only stands for no initial (微软's `o`), which shows no letter, it is before the syllable. On Android, HarmonyOS and iPhone.
 - With the app's settings open, typing on a hardware keyboard, then switching to another input method and back no longer leaves the candidate bar empty until the app restarts. Android only.
+- HarmonyOS: the question of **清空学到的** (clear what was learned) says all it does: the recent emoji go too, quick phrases stay, and this install's automatic backups are deleted, so the last restore can no longer be reverted. The quick phrase page says why some entries have no keyword.
+- **Theme maker page**: in a theme with a light and a dark version, adding a colour while the dark one is shown no longer gives an error (both get it); the hint for a wrong shadow gives the right blur limit, 16dp.
+- **The theme maker page warns of two more things**: a font file it cannot read, and key images so big together that Android draws them smaller and maybe blurred. You can still save.
+- The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 
 ---
 

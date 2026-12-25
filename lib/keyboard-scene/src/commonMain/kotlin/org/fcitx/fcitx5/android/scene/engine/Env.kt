@@ -224,6 +224,8 @@ data class MarkSettings(
     val rightAt: KeyMarks.At = KeyMarks.At.Right,
     val leftOn: Boolean = false,
     val rightOn: Boolean = false,
+    /** What the nine keys' 1 shows and types beside a column that has ，。？！; empty: those. Drawn by the Rust scene alone. */
+    val nineOne: List<String> = emptyList(),
 ) {
     fun isUser(name: String?, up: Boolean): Boolean = name != null && "$name:${if (up) "up" else "down"}" in user
 

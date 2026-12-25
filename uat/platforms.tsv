@@ -21,7 +21,7 @@ harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 
 ios	WD-58 WD-59	没有语音输入，也就没有「改错后问要不要记住」
 harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版：文字包由 Play 送
 harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本
-harmony,ios	EN-36 HK-17 HK-30 HK-72 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LS-55 LS-80 LS-81 MN-26 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65	安卓系统或安卓版自己的做法
+harmony,ios	EN-36 HK-17 HK-30 HK-72 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LS-55 LS-80 LS-81 MN-26 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65 WD-133	安卓系统或安卓版自己的做法
 ios	KB-145 LC-52	安卓系统或安卓版自己的做法
 harmony	KB-145	还没做（P8）：选择输入法框里的「系统输入法设置」
 harmony	ST-78	还没做（P90）：主题的「动态取色」
@@ -46,14 +46,14 @@ harmony,ios	SET-17 ST-61	文字包在 App 里，不用先导入
 ios	ST-209	主题的背景图不显示
 ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
 harmony,ios	KB-378	键的滑动在 Rust 里一次接好，没有安卓「用到才做键」这一步（用例里自己写的）
-harmony,ios	PY-183	还没做（P20）：纠过的音节在编码行里变淡
 ios	EN-12	还没做（P45）：英文词库页
-harmony	WD-21 WD-30	还没做（P11）：「你的词」的排序、多选
 ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
 android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
 android,ios	SET-42 SET-43 SET-48 ST-590 ST-591	鸿蒙自己的用例
 android,harmony	ST-574	iPhone 自己的用例；安卓、鸿蒙的开关见 ST-570
 harmony,ios	TB-443	安卓自己的用例；鸿蒙见 TB-444，iPhone 见 TB-445
+android,ios	TB-446	鸿蒙自己的用例；安卓见 TB-56，iPhone 见 TB-447
+android,harmony	TB-447	iPhone 自己的用例；安卓见 TB-56，鸿蒙见 TB-446
 android,ios	TB-444	鸿蒙自己的用例；安卓见 TB-443，iPhone 见 TB-445
 android,harmony	TB-445	iPhone 自己的用例；安卓见 TB-443，鸿蒙见 TB-444
 android	SET-23 SET-23b SET-28 SP-108 WD-84	鸿蒙、iPhone 自己的用例（脚本里没写 platforms=）

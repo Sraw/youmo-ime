@@ -2,6 +2,8 @@
 //! and the letters on no key, by the engine's `NineKeyLetters`.
 //! As ffi-ios's door of the same name.
 
+use youmo_board::key_resolver::BesideOne;
+use youmo_board::key_slots;
 use youmo_engine::pinyin::NineKeyLetters;
 
 // 2–9, Android's `serialize`: as many keys, comma-separated
@@ -25,6 +27,12 @@ fn kept(l: &NineKeyLetters) -> String {
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn nine_letters_standard() -> Vec<String> {
     keys(NineKeyLetters::standard())
+}
+
+/// What 1 shows with nothing typed, with `key_lists` and `scroll_lists` as stored; empty: ,.?!.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn nine_one(lists: String, scroll: String) -> Vec<String> {
+    key_slots::nine_one(&lists, Vec::new(), BesideOne { lists: scroll.into(), ..BesideOne::default() })
 }
 
 /// `t9_letters` [text] with key [digit]'s (the digit's character code) letters [typed]: a–z, each once, at most five; none typed, a phone's (the
@@ -54,6 +62,13 @@ mod tests {
 
     fn nine_letters(text: String) -> Vec<String> {
         crate::boards::nine_letters(&text)
+    }
+
+    #[test]
+    fn one_is_drawn_with_the_first_of_its_long_press() {
+        assert_eq!(nine_one(String::new(), String::new()).concat(), ":;~^");
+        assert_eq!(nine_one("@2\nt9/1\tset\t*\t@\t~".into(), String::new()).concat(), "@~");
+        assert!(nine_one(String::new(), "@1\nnine\tt|~".into()).is_empty());
     }
 
     #[test]

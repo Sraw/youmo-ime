@@ -1,11 +1,12 @@
 // The keyboard's keys without their drawing: the scene built for the board shown, the fingers on it and what each key
 // does. KeyboardPage draws what it builds and hands it the touches; the test harness drives it with no page at all.
 import { util } from '@kit.ArkTS';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
-  scenePopupKeys, scenePreview, strokeKey } from 'libyoumo_ohos.so';
+  scenePopupKeys, scenePreview, pressOf, pressTaps, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
@@ -17,7 +18,7 @@ import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
 import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
-  clockOf, extraKey, keypadBy, Marks, listShown, returnFace, semicolonKey,
+  clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
   separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
   writtenOn
 } from './KeyRules';
@@ -59,6 +60,11 @@ const FRAGMENTS: string[] = ['grouped-bottom'];
 const ADDRESS_ROLES = ['slash', 'at', 'dot', 'domain', 'semicolon', 'star'];
 // KeyState::ALL's index of Disabled: a faded key takes no touch
 const DISABLED = 4;
+// the cursor's commands, as the toolbar's 左移 and 右移
+const CURSOR_WAYS: Map<string, number> = new Map([
+  ['cursor_left', inputMethodEngine.CURSOR_LEFT], ['cursor_right', inputMethodEngine.CURSOR_RIGHT],
+  ['cursor_up', inputMethodEngine.CURSOR_UP], ['cursor_down', inputMethodEngine.CURSOR_DOWN]
+]);
 // what a function key's long press runs here (123's and 符's)
 const HELD_RUNS: string[] = ['unicode', 'quickphrase'];
 // pinyin's and 双拼's nine keys; the 14 and 18 keys; where 笔画筛选 draws (Android: not English's nine keys nor zhuyin's)
@@ -124,6 +130,8 @@ export class KeyboardActs {
   shift: string = 'none';
   // the keys' marks as typed now (BaseKeyboard.keysPunctuation): what labels, bubbles and long presses show
   punctuation: Record<string, string> = {};
+  // the nine keys' 1 as last drawn
+  private nineOne: string[] = [];
   private readonly autoCaps: ShiftRules = new ShiftRules();
   // the sizes told stay known to it: a later build measures only new texts
   measurer: SceneMeasurer = new SceneMeasurer();
@@ -453,11 +461,13 @@ export class KeyboardActs {
     const labelled = table !== undefined && Object.keys(table.labels).length > 0;
     const roots = labelled && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
     const keys = this.resolvings.of(layout, settings, semicolon);
-    keys?.setState(keysState(settings, caps, punctuation, labelled, roots));
+    keys?.setState(keysState(settings, caps, punctuation, labelled, roots,
+      this.english() || this.shownBoard() === 'EnglishNine', this.shown.field));
     this.builtMinute = keys?.fillsIn() ? minuteNow() : 0;
     this.lists = new Map();
     keys?.lists().forEach((l: KeyList) => this.lists.set(l.name, l));
     const corners = keys === null ? undefined : JSON.parse(keys.marks()) as Marks;
+    this.nineOne = corners?.nineOne ?? [];
     const envOf = new Env(this.pxWidth, this.pxHeight, this.density, this.shown.dark, this.shift,
       nameOf(this.shown.im), this.board === 'Number' ? Typing.numbers.locked() : this.locked, corners);
     envOf.texts.shows(punctuation);
@@ -469,7 +479,9 @@ export class KeyboardActs {
     envOf.split = STYLE.splits && !STYLE.floating && this.lettersShown();
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
-    envOf.input.schemeTypes = semicolon ? ['semicolon'] : [];
+    // a key set to press `;` or `*` stands for the key of it
+    const pressed = this.shownBoard() === 'Text' && (semicolon || table !== undefined) ? keys?.pressed() ?? '' : '';
+    envOf.input.schemeTypes = semicolon && !pressed.includes(';') ? ['semicolon'] : [];
     if (this.shown.im === SHUANGPIN && !this.shown.plain) {
       Object.keys(this.shown.schemeHints).forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
     }
@@ -486,7 +498,7 @@ export class KeyboardActs {
       envOf.input.roots = labelled;
       envOf.input.tableLookUp = table?.lookUpKey ?? false;
       envOf.input.lookingUp = table?.lookingUp ?? false;
-      envOf.input.tableExtra = extraKey(table?.keys ?? '', this.letterFirsts(), labelled);
+      envOf.input.tableExtra = tableExtra(table?.keys ?? '', pressed) ?? undefined;
       if (table !== undefined) {
         Object.keys(table.labels).forEach((c: string) => envOf.texts.other[`root:${c}`] = table.labels[c]);
       }
@@ -658,7 +670,8 @@ export class KeyboardActs {
   }
 
   itemInTurn(text: string, commit: string): void {
-    this.inTurn(commit === 'key' ? 'engine' : 'other', () => this.typeItem(text, commit));
+    const engine = commit === 'key' || commit.startsWith('action:shortcut:press_');
+    this.inTurn(engine ? 'engine' : 'other', () => this.typeItem(text, commit, true));
   }
 
   inkAct(ink: Ink, act: TouchAct): void {
@@ -797,6 +810,9 @@ export class KeyboardActs {
       case 'command':
         this.inTurn('other', () => this.command(act.text));
         break;
+      case 'press':
+        this.inTurn('engine', () => this.press(act.text));
+        break;
       case 'text':
         this.itemInTurn(act.text, 'as-is');
         break;
@@ -906,6 +922,11 @@ export class KeyboardActs {
       if (Typing.filtersByStrokes()) {
         Typing.key(`stroke:${name.substring('stroke_'.length)}`, '');
       }
+    } else if (name === 'repeat_commit') {
+      Typing.repeatCommit();
+    } else if (CURSOR_WAYS.has(name)) {
+      this.typedIn();
+      Typing.editArrow(CURSOR_WAYS.get(name) as number, false);
     } else {
       Typing.command(name);
     }
@@ -1117,9 +1138,14 @@ export class KeyboardActs {
     return text.length !== 1 || ADDRESS_ROLES.includes(key.role ?? '') ? text : this.punctuation[text] ?? text;
   }
 
-  typeItem(text: string, commit: string): void {
+  /** [picked]: by a swipe or a long press, not a tap of a panel's cell. */
+  typeItem(text: string, commit: string, picked: boolean = false): void {
     const board = this.board === 'Text';
     if (board && commit === 'key' && this.typeSent(this.letterKeys.picked(this.shown.letters, text))) {
+      return;
+    }
+    if (commit.startsWith('action:shortcut:')) {
+      this.shortcut(commit.substring('action:shortcut:'.length));
       return;
     }
     if (commit.startsWith('action:')) {
@@ -1141,7 +1167,7 @@ export class KeyboardActs {
     }
     const typed = typedOf(text, commit, this.shownBoard() === 'Stroke');
     if (typed.key !== undefined) {
-      Typing.key(typed.key, typed.plain);
+      Typing.key(typed.key, typed.plain, undefined, picked);
     } else {
       Typing.text(typed.plain);
     }
@@ -1282,8 +1308,11 @@ export class KeyboardActs {
 
   // what Android's TextKeyboard and KeyboardWindow do with a key's send, for what this board has
   act(key: KeyNode, send: string): void {
+    if (send !== '1') {
+      Typing.endMarks();
+    }
     if (this.board === 'Text' && this.typeSent(this.letterKeys.press(this.shown.letters, key, send, this.downX, this.downY, this.downAt.get(key.id) ?? nowMs(),
-      this.shift !== 'none', this.punctuation), key)) {
+      this.shift !== 'none', this.punctuation, this.nineOne), key, send === '1')) {
       return;
     }
     if (send === 'caps' || send === 'caps:lock') {
@@ -1293,6 +1322,10 @@ export class KeyboardActs {
         return;
       }
       this.caps(send === 'caps:lock');
+      return;
+    }
+    if (send.startsWith('shortcut:')) {
+      this.shortcut(send.substring('shortcut:'.length));
       return;
     }
     const panel = panelBoard(send);
@@ -1356,14 +1389,38 @@ export class KeyboardActs {
     if (key.role === 'apostrophe' && name === "'" && !Typing.composing() && this.scene?.keys.some((k: KeyNode) => k.id === 'q')) {
       return;
     }
+    this.tapped(name, typed.plain, this.tapOf(key));
+  }
+
+  private tapped(name: string, plain: string, tap: KeyTap | undefined): void {
     if (name.length === 1 && name >= 'a' && name <= 'z' && this.shift !== 'none') {
-      Typing.key(name.toUpperCase(), name.toUpperCase(), this.tapOf(key));
+      Typing.key(name.toUpperCase(), name.toUpperCase(), tap);
       if (this.shift === 'once') {
         this.setShift('none');
       }
       return;
     }
-    Typing.key(name, typed.plain, this.tapOf(key));
+    Typing.key(name, plain, tap);
+  }
+
+  /** 按键: the key of [c] tapped on a letters' keyboard, on another typed as a swipe's character is. */
+  press(c: string): void {
+    const board = this.shownBoard();
+    if (pressTaps(board === 'Text' ? 'full' : board === 'Luan17' ? 'luan17' : '')) {
+      this.tapped(c, c, undefined);
+    } else {
+      this.typeItem(c, 'key', true);
+    }
+  }
+
+  // a layout's `shortcut:<name>`
+  private shortcut(name: string): void {
+    const c = pressOf(name);
+    if (c === null) {
+      this.command(name);
+    } else {
+      this.press(c);
+    }
   }
 
   private separatorTook(shift: KeyNode): boolean {
@@ -1391,32 +1448,24 @@ export class KeyboardActs {
   // LetterKeys.chars of the scene drawn
   typingChars: string[] | undefined = undefined;
 
-  // a letter keyboard's press; false for none
-  typeSent(sent: BoardSent | null, key?: KeyNode): boolean {
+  // a letter keyboard's press; false for none. [one]: the nine keys' 1
+  typeSent(sent: BoardSent | null, key?: KeyNode, one: boolean = false): boolean {
     if (sent === null) {
       return false;
     }
     if (sent.key.length > 0) {
       Typing.key(sent.key, sent.plain, key === undefined ? undefined : this.tapOf(key));
     } else {
-      Typing.text(sent.text, sent.replacing);
+      const wrote = Typing.text(sent.text, sent.replacing);
+      if (one && wrote !== 'none') {
+        Typing.offerMarks(sent.text, this.punctuation);
+      }
     }
     this.letterKeys.typed();
     if (sent.started && this.shift === 'once') {
       this.setShift('none');
     }
     return true;
-  }
-
-  // what the letters' swipes type
-  letterFirsts(): string[] {
-    const firsts: string[] = [];
-    this.lists.forEach((l: KeyList, name: string) => {
-      if (/^full\/[a-z]$/.test(name) && l.first >= 0) {
-        firsts.push(l.items[l.first]);
-      }
-    });
-    return firsts;
   }
 
   // the roots of a table's key, where the keys show them all

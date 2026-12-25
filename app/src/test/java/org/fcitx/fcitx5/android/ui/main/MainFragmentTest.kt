@@ -46,8 +46,8 @@ class MainFragmentTest {
     @Test
     fun theHomePageHasNoOldDataCardWhereTheEngineLibraryFails() {
         assertTrue(MainFragment.dataOutdated { true })
-        assertFalse(MainFragment.dataOutdated { throw UnsatisfiedLinkError() })
-        assertFalse(MainFragment.dataOutdated { throw NoClassDefFoundError() })
-        assertFalse(MainFragment.dataOutdated { throw InternalException("panic") })
+        listOf(UnsatisfiedLinkError(), NoClassDefFoundError(), InternalException("panic")).forEach {
+            assertFalse("$it", MainFragment.dataOutdated { throw it })
+        }
     }
 }

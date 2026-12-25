@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 
 use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::runtime::engines::EngineHost;
+use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offers, Snapshot};
@@ -800,4 +801,49 @@ fn a_reload_reads_a_converter_that_failed_again() {
     m.log.clear();
     m.type_virtual(".");
     assert_eq!(vec!["☆"], m.commits());
+}
+
+/// What a swipe or a long press picks while something is typed: what is typed goes in first, then it, as with nothing
+/// typed; the session never reads it as a code of its own.
+// @Uat("KB-489", "KB-490")
+#[test]
+fn a_picked_character_goes_in_after_what_is_typed_and_is_no_code() {
+    let picked = |im: &str, c: char| {
+        let mut m = Mods::new();
+        m.core.set_input_methods(&[im.to_string()]);
+        m.open(Capability::CLIENT_UNFOCUS_COMMIT);
+        m.engine.0.lock().unwrap().0 = "ni".into();
+        m.type_virtual("n");
+        m.engine.0.lock().unwrap().1.clear();
+        let took = m.core.send_key(Key::new(c as i32, KeyStates::VIRTUAL | KeyStates::PICKED), false, true, -1, None);
+        m.pull();
+        let events = m.engine.0.lock().unwrap().1.clone();
+        (took, events, m.commits())
+    };
+    let past = vec![event::COMMIT_FIRST, event::TYPED];
+    for (im, c) in [
+        (im::PINYIN, 'i'),
+        (im::SHUANGPIN, 'I'),
+        (im::SHUANGPIN, 'n'),
+        (im::WUBI, 'z'),
+        (im::PINYIN, '3'),
+        (im::PINYIN, '\''),
+    ] {
+        assert_eq!((false, past.clone(), vec![]), picked(im, c), "{im} {c}: the app types it itself");
+    }
+    for (im, c) in [(im::CANGJIE, '*'), (im::ERBI, ';'), (im::STROKE, '*'), (im::WUBI, 'U')] {
+        assert_eq!((false, past.clone(), vec![]), picked(im, c), "{im} {c}");
+    }
+    assert_eq!((true, past, vec!["，".into()]), picked(im::PINYIN, ','));
+    // 拆字 begins on U, and 二笔's `/` is on no key of its keyboard
+    for (im, c) in [(im::PINYIN, 'U'), (im::SHUANGPIN, 'U'), (im::ERBI, '/')] {
+        assert_eq!(
+            (true, vec![event::CHAR]),
+            {
+                let (a, b, _) = picked(im, c);
+                (a, b)
+            },
+            "{im} {c}"
+        );
+    }
 }

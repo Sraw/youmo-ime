@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::{self, ItemMark};
-use youmo_board::key_resolver::{KeyEdit, KeyResolver, KeyState};
+use youmo_board::key_resolver::{BesideOne, KeyEdit, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, now_of};
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::popup_editor::{self, PopupEditor};
@@ -45,7 +45,8 @@ pub struct SwipeStored {
     pub right_at: Option<String>,
 }
 
-/// One way's slot: `kind` first, text, command or empty; `label` blank for none; `command` a `KeyCommand` key.
+/// One way's slot: `kind` first, text, command, press or empty; `label` blank for none; `command` a `KeyCommand` key;
+/// `key` the character 按键 taps the key of.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SwipeSlotData {
@@ -55,6 +56,7 @@ pub struct SwipeSlotData {
     pub label: String,
     pub command: String,
     pub as_text: bool,
+    pub key: String,
 }
 
 /// A key on a tab: `slot_key` its swipes' name, `long_press` its list's key (blank for none) on `board`; `elsewhere`
@@ -91,6 +93,8 @@ pub struct SwipeTab {
     pub rows: Vec<Vec<SwipeKey>>,
     pub left_aligned: bool,
     pub edited: u32,
+    /// A letters layout of the user's.
+    pub letters: bool,
 }
 
 /// A key's dialog as it opens: `list` blank where the key has no long press here, `newer` where a later version's
@@ -146,6 +150,7 @@ pub struct SwipeEditorState {
     pub can_delete: bool,
     pub can_variables: bool,
     pub can_as_is: bool,
+    pub can_press: bool,
     pub max: u32,
 }
 
@@ -269,6 +274,7 @@ impl SwipeSlotData {
                 label: label.clone().unwrap_or_default(),
                 ..kind("text")
             },
+            SwipeSlot::Press(c) => SwipeSlotData { key: c.to_string(), ..kind("press") },
             SwipeSlot::Command { command, as_text, label } => SwipeSlotData {
                 command: command.key().into(),
                 as_text: *as_text,
@@ -286,6 +292,7 @@ impl SwipeSlotData {
             "text" if !self.text.is_empty() => {
                 Some(SwipeSlot::text(clip(&self.text, MAX_TEXT).into(), self.variables, label_of(&self.label)))
             }
+            "press" if key_lists::can_press(&self.key) => self.key.chars().next().map(SwipeSlot::Press),
             "command" => KeyCommand::of_key(&self.command).map(|command| SwipeSlot::Command {
                 command,
                 as_text: self.as_text,
@@ -444,14 +451,15 @@ impl SwipeDoor {
                 at_of(sides.right_at.as_deref().unwrap_or_default(), At::Right),
             ),
             command_texts: std::sync::Arc::new(key_slots::NAMES.map(|(c, name)| (c, name.into())).into()),
+            beside_one: BesideOne { lists: s.scroll.as_str().into(), ..BesideOne::default() },
             ..KeyState::default()
         };
         let m = r.marks(&state);
         let at = |a: At| AT.iter().find(|p| p.1 == a).map_or("none", |p| p.0);
         let shortcuts = default_marks::json(&m.shortcuts);
-        let user: Vec<String> = m.user.iter().map(|n| default_marks::quote(n)).collect();
+        let quoted = |t: &[String]| t.iter().map(|n| default_marks::quote(n)).collect::<Vec<_>>().join(", ");
         Some(format!(
-            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}]}}",
+            "{}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"charShortcuts\": {}, \"user\": [{}], \"nineOne\": [{}]}}",
             shortcuts.trim_end().strip_suffix('}')?,
             at(m.up_at),
             at(m.down_at),
@@ -463,7 +471,8 @@ impl SwipeDoor {
             m.right_on,
             m.first_up,
             m.char_shortcuts,
-            user.join(", ")
+            quoted(&m.user),
+            quoted(&m.nine_one)
         ))
     }
 
@@ -490,6 +499,7 @@ impl SwipeDoor {
                     rows,
                     left_aligned: page.left_aligned,
                     edited: shortcut_pages::edited(page, &slots, &lists) as u32,
+                    letters: page.letters,
                 }
             })
             .collect()
@@ -618,6 +628,7 @@ impl SwipeDoor {
             can_delete: ed.selected().is_some(),
             can_variables: scroll.is_none() && ed.can_mark(ItemMark::Variables, &CONVERTIBLE),
             can_as_is: scroll.is_none_or(scroll_list_store::keeps_as_is) && ed.can_mark(ItemMark::AsIs, &CONVERTIBLE),
+            can_press: scroll.is_none() && ed.can_mark(ItemMark::Press, &CONVERTIBLE),
             max: if scroll.is_some() { scroll_list_store::MAX_ITEMS } else { key_lists::MAX_ITEMS } as u32,
         })
     }
@@ -871,11 +882,7 @@ fn toward_of(name: &str) -> Option<Toward> {
 }
 
 fn mark_of(mark: &str) -> Option<ItemMark> {
-    match mark {
-        "v" => Some(ItemMark::Variables),
-        "r" => Some(ItemMark::AsIs),
-        _ => None,
-    }
+    ItemMark::ALL.into_iter().find(|m| m.letter().to_string() == mark)
 }
 
 fn item_of_editor(text: &str, mark: Option<ItemMark>) -> SwipeItem {
@@ -883,12 +890,7 @@ fn item_of_editor(text: &str, mark: Option<ItemMark>) -> SwipeItem {
     SwipeItem {
         text: if command.is_some() { String::new() } else { text.into() },
         command: command.unwrap_or_default().into(),
-        mark: match mark {
-            Some(ItemMark::Variables) => "v",
-            Some(ItemMark::AsIs) => "r",
-            None => "",
-        }
-        .into(),
+        mark: mark.map(|m| m.letter().to_string()).unwrap_or_default(),
     }
 }
 

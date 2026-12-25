@@ -27,6 +27,7 @@ import rareCharsTest from './RareChars.test';
 import restoreTurnTest from './RestoreTurn.test';
 import sceneBytesTest from './SceneBytes.test';
 import settingsTest from './Settings.test';
+import listUndoTest from './ListUndo.test';
 import settleTest from './Settle.test';
 import fxSettingsTest from './FxSettings.test';
 import keyPressMotionTest from './KeyPressMotion.test';
@@ -56,6 +57,7 @@ export default function testsuite() {
   openedFilesTest();
   voiceTest();
   settleTest();
+  listUndoTest();
   keptBackupsTest();
   baseDictionariesTest();
   fxSettingsTest();

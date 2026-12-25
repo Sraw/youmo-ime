@@ -258,6 +258,16 @@ impl<E: Editor> EditingSession<E> {
         true
     }
 
+    /// What of `typed`, put in last, is before the cursor: of a pair typed whole and still empty, its opener.
+    pub fn before_cursor<'a>(&self, typed: &'a str) -> &'a str {
+        let pair: Vec<u16> = typed.encode_utf16().collect();
+        if is_pair(&pair) && self.pairs.opened_at(self.selection.latest().start) {
+            &typed[..typed.chars().next().map_or(0, char::len_utf8)]
+        } else {
+            typed
+        }
+    }
+
     /// Before the caller's Backspace: an empty pair's closer is deleted first.
     pub fn backspace_pair(&mut self) {
         let Some(top) = self.pairs.pairs.last().copied() else { return };

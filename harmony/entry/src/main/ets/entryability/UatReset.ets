@@ -11,6 +11,7 @@ import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { window } from '@kit.ArkUI';
 import { learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
 import { PACK_NAME } from '../common/Packs';
+import { WORDS } from '../common/Words';
 import { GROUP, IME_FILE, SettingsStore, Writer, WRITTEN } from '../common/Settings';
 
 const WAIT_MS = 5000;
@@ -76,7 +77,9 @@ export async function uatDo(context: common.Context, want: Want): Promise<string
   // a switch or a number is stored as one, as the settings page writes it
   const type = want.parameters?.['type'] as string | undefined;
   const value: boolean | number | string = type === 'bool' ? text === 'true' : type === 'int' ? Number.parseInt(text) : text;
-  await store.put(want.parameters?.['key'] as string, value);
+  const key = want.parameters?.['key'] as string;
+  // the words' lists are the keyboard's to write
+  await (key === WORDS ? SettingsStore.of(context, Writer.KEYBOARD) : store).put(key, value);
   return 'set';
 }
 

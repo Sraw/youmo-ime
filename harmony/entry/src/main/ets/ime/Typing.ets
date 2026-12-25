@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -34,7 +34,7 @@ import { onStoreWanted } from '../common/StoreCalls';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/Settle';
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
-import { EnglishRow, ImportBatch, ItemRow, WordPut, WordRow } from '../common/Words';
+import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
 import { Field } from './Field';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
@@ -203,6 +203,8 @@ export class Shown {
   // the syllables of preedit a tap lists (each one's first and last place), and which is listed, -1 for none
   @Trace codeSyllables: number[] = [];
   @Trace syllableListed: number = -1;
+  // the pieces of preedit read other than as typed, each one's first and last place
+  @Trace corrected: number[] = [];
   // the engine opened (its count): the keys' marks are the engine's from then on
   @Trace opens: number = 0;
   // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
@@ -347,6 +349,12 @@ export class Typing {
   // a fold's finish and start again of the same field keep its code (board::resized::Kept, shared with Android); made at the first resize
   private static kept: ResizeKept | undefined = undefined;
   static numbers: NumbersKept = new NumbersKept();
+  // 重复上屏's (board's last_commit)
+  private static last: LastCommit = new LastCommit();
+  private static marks: MarkOffers = new MarkOffers();
+  private static marksWith: Record<string, string> = {};
+  // which voice talk, its stretches repeated as one
+  private static talk: number = 0;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
   // a URL's or an email's: English suggests, corrects, capitalises and glides nothing there (the board's english_field)
@@ -456,6 +464,8 @@ export class Typing {
     // the layouts and themes are files of the data directory, which is found only now
     Typing.storeWork = Typing.store.migrate().then(() => {
       openJournal(store, true);
+      // the field that started the keyboard came before the data directory was found
+      noteField(store, Typing.settings, Typing.attribute);
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
       const dir = Typing.store?.foundPath('');
@@ -847,6 +857,17 @@ export class Typing {
     }
   }
 
+  /** Whether what is learned reaches the disk: for ⋯'s line. Before the first unlock nothing is kept, and nothing is wrong. */
+  static learningSaved(): boolean {
+    let saved = true;
+    if (Typing.engine !== undefined && Typing.keeps()) {
+      Typing.edit(() => {
+        saved = Typing.engine?.learningSaved() ?? true;
+      });
+    }
+    return saved;
+  }
+
   // what is said now goes first, and it waits. Before the first unlock nothing is kept, and nothing is wrong
   private static tellUnkept(): void {
     const engine = Typing.client === undefined || Typing.unkeptTold ? undefined : Typing.engine;
@@ -1054,13 +1075,13 @@ export class Typing {
   }
 
   private static say(said: string, undo: number, ms: number = UNDO_MS): void {
-    Typing.hush();
+    Typing.unsaid();
     Typing.undoToken = undo;
     Typing.shown.undoable = undo !== 0;
     Typing.shown.act = '撤销';
     Typing.shown.said = said;
     Typing.offering = false;
-    Typing.saying = Clock.later(() => Typing.hush(), TouchGuide.stays(ms));
+    Typing.saying = Clock.later(() => Typing.unsaid(), TouchGuide.stays(ms));
     TouchGuide.announce(said);
   }
 
@@ -1217,6 +1238,7 @@ export class Typing {
     if (Typing.hidAt !== undefined) {
       Typing.hidAt = undefined;
       Typing.numbers.hidden();
+      Typing.last.forget();
     }
   }
 
@@ -1242,6 +1264,14 @@ export class Typing {
 
   // [keeps]: what it offers is offered again; else it goes with it, as at a key typed
   private static hush(keeps: boolean = false): void {
+    if (!keeps) {
+      Typing.endMarks();
+    }
+    Typing.unsaid(keeps);
+  }
+
+  // the notice alone: 1's marks stay
+  private static unsaid(keeps: boolean = false): void {
     if (Typing.offering && !keeps) {
       Typing.dropOffered(Typing.offered);
     }
@@ -1253,7 +1283,7 @@ export class Typing {
 
   /** The notice tapped off its button: gone with what it offers, as Android's. */
   static noticeTapped(): void {
-    Typing.hush();
+    Typing.unsaid();
   }
 
   // what the table's keyboard shows, where it changed
@@ -1323,6 +1353,7 @@ export class Typing {
       Typing.shown.numberField, same);
     Typing.shown.action = actionOf(Typing.enterKeyType);
     Typing.shown.fieldStarts++;
+    Typing.endMarks();
     hilog.debug(DOMAIN, TAG, 'field: pattern %{public}d, enter %{public}d', attribute?.inputPattern ?? -1,
       Typing.enterKeyType);
   }
@@ -1373,6 +1404,9 @@ export class Typing {
     Typing.quoteFell(Typing.editing.quoteLeftOpen());
     if (moved || slid) {
       Typing.changes++;
+    }
+    if (moved) {
+      Typing.endMarks();
     }
     if (moved || (slid && !Typing.composing())) {
       Typing.endInput(moved && newBegin === newEnd && Typing.writtenFor.moved());
@@ -1502,6 +1536,7 @@ export class Typing {
       }
       return edits;
     }, true);
+    Typing.wentIn(o.text);
   }
 
   // KeyboardWindow.updateAutoCaps
@@ -1811,7 +1846,8 @@ export class Typing {
   }
 
   /** name as the engine takes it; plain what it types without one; tap where the finger touched it. */
-  static key(name: string, plain: string = name, tap?: KeyTap): void {
+  /** [picked]: a swipe's or a long press's, which Chinese types as it is, no key of its code. */
+  static key(name: string, plain: string = name, tap?: KeyTap, picked: boolean = false): void {
     // between fields: the engine would learn what no field takes
     if (Typing.client === undefined) {
       return;
@@ -1830,7 +1866,7 @@ export class Typing {
       return;
     }
     // PendingInputPolicy.typesAsIs: in an address's field a digit would pick, `_` be ——
-    if (Typing.addressField && !Typing.english() && Typing.typedAsIs(name, plain)) {
+    if (Typing.addressField && !Typing.english() && (picked ? pickedAsIs(plain) : Typing.typedAsIs(name, plain))) {
       Typing.text(plain);
       return;
     }
@@ -1843,7 +1879,7 @@ export class Typing {
       return;
     }
     // a plain field never reaches the engine
-    if (!Typing.run(name, () => engine.key(name, Typing.learns(), tap), plain, read)) {
+    if (!Typing.run(name, () => engine.key(picked ? `picked:${name}` : name, Typing.learns(), tap), plain, read)) {
       Typing.plain(plain);
     }
     if (name === LOOK_UP) {
@@ -1976,11 +2012,64 @@ export class Typing {
 
   /** The index-th candidate, if it still is text. */
   static pick(index: number, text: string): void {
+    const mark = Typing.marks.pick(index);
+    if (mark !== null) {
+      const marks = Typing.marksWith;
+      if (Typing.text(mark.text, mark.replacing) !== 'none') {
+        Typing.offerMarks(mark.text, marks);
+      }
+      return;
+    }
     Typing.hush();
     const engine = Typing.shownBy();
     if (engine !== undefined && Typing.client !== undefined) {
       Typing.run('', () => engine.pick(index, text, Typing.learns()));
     }
+  }
+
+  /**
+   * 1 typed [mark], [punctuation] as its keyboard had it: the rest of its list on the bar, drawn as 联想 are. The engine
+   * knows nothing of them, so no key picks one.
+   */
+  static offerMarks(mark: string, punctuation: Record<string, string>): void {
+    // what was just copied stays on the bar, as a sum's result does (offerSum)
+    if (Typing.client === undefined || Typing.passwordField || BAR_FOLD.clipShown()) {
+      return;
+    }
+    Typing.marksWith = punctuation;
+    Typing.marks.typed(mark, Typing.settings.keyLists ?? '', punctuation);
+    Typing.showMarks();
+  }
+
+  /** Anything else pressed or written, or the cursor moved. False: none were offered. */
+  static endMarks(): boolean {
+    if (!Typing.marks.end()) {
+      return false;
+    }
+    Typing.shown.candidates = [];
+    Typing.shown.predicting = false;
+    Typing.shown.total = 0;
+    return true;
+  }
+
+  /** Whether the bar's are 1's marks, not the engine's: nothing to forget, pin or read the card of. */
+  static marking(): boolean {
+    return Typing.marks.shown().length > 0;
+  }
+
+  private static showMarks(): void {
+    const marks = Typing.marks.shown();
+    if (marks.length === 0) {
+      return;
+    }
+    Typing.shown.candidates = marks;
+    Typing.shown.hints = [];
+    Typing.shown.readings = [];
+    Typing.shown.predicting = true;
+    Typing.shown.total = marks.length;
+    Typing.shown.pageCursor = -1;
+    Clock.stop(Typing.leading);
+    Typing.shown.lead = -1;
   }
 
   /** The folder 快速输入's open list shows (undefined 全部): its ＋添加 adds there, as the settings page's ＋ does. */
@@ -2008,6 +2097,9 @@ export class Typing {
 
   /** The whole list's candidates from the from-th (the expanded grid); none without an engine. */
   static candidatesFrom(from: number, count: number): CandidatePage {
+    if (Typing.marking()) {
+      return { words: Typing.marks.shown().slice(from, from + count), readings: [], hints: [] };
+    }
     const engine = Typing.shownBy();
     if (engine === undefined) {
       return { words: [], readings: [], hints: [] };
@@ -2062,6 +2154,9 @@ export class Typing {
       Typing.askAgain();
       if (!held) {
         return true;
+      }
+      if (reply.commit.length > 0) {
+        Typing.wentIn(reply.commit);
       }
       if (reply.handedBack) {
         Typing.plain(plain, deletes === 0 && reply.commit.length === 0 ? read : undefined);
@@ -2122,6 +2217,7 @@ export class Typing {
     Typing.shown.codeCursor = reply === undefined || reply.preeditCursor >= reply.preedit.length ? -1 : reply.preeditCursor;
     Typing.shown.codeSyllables = reply === undefined ? [] : reply.codeSyllables;
     Typing.shown.syllableListed = reply === undefined ? -1 : reply.syllableListed;
+    Typing.shown.corrected = reply === undefined ? [] : reply.corrected;
     Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;
@@ -2142,6 +2238,10 @@ export class Typing {
     if (leadIn > 0) {
       Typing.leading = Clock.later(() => Typing.shown.lead = lead, leadIn);
     }
+    if (Typing.shown.candidates.length > 0) {
+      Typing.marks.end();
+    }
+    Typing.showMarks();
     Typing.shown.syllables = reply === undefined ? [] : reply.syllables;
     Typing.shown.syllablesId = reply === undefined ? 0 : reply.syllablesId;
     Typing.shown.syllablesSaid = reply === undefined ? [] : reply.syllablesSaid;
@@ -2341,6 +2441,9 @@ export class Typing {
 
   /** 联想's ×. */
   static dropPredictions(): void {
+    if (Typing.endMarks()) {
+      return;
+    }
     const engine = Typing.plainField ? undefined : Typing.engine;
     if (engine !== undefined && Typing.client !== undefined && Typing.shown.predicting) {
       Typing.run('', () => engine.dropPredictions());
@@ -2447,6 +2550,7 @@ export class Typing {
   static voiceBegan(hooks: VoiceHooks): void {
     hooks.field = Typing.fieldIdentity();
     Typing.voiceTalk = hooks;
+    Typing.talk++;
     Typing.voiceSelected = false;
     Typing.voiceReturn = Typing.enterKeyType;
     Typing.voiceApart = false;
@@ -2464,7 +2568,7 @@ export class Typing {
       const owns = Typing.voiceOwns();
       Typing.voicePreview(client, '');
       if (types && owns) {
-        Typing.text(text, '', false);
+        Typing.text(text, '', false, false, Typing.talk);
       }
     }
     Typing.voiceTalk = undefined;
@@ -2617,7 +2721,7 @@ export class Typing {
   // what the field takes nothing of, the talk itself offers
   private static saidText(text: string): Wrote {
     Typing.aside = undefined;
-    const wrote = Typing.text(text, '', false);
+    const wrote = Typing.text(text, '', false, false, Typing.talk);
     return wrote === 'none' && !Typing.turnedAway(text) ? 'all' : wrote;
   }
 
@@ -3004,6 +3108,11 @@ export class Typing {
     client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
+      Typing.pastedText().then((text: string | undefined) => {
+        if (text !== undefined && Typing.client === client) {
+          Typing.wentIn(text);
+        }
+      }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'pasted: %{public}s', e.message));
     }
   }
 
@@ -3050,6 +3159,7 @@ export class Typing {
       }
     });
     if (offered) {
+      Typing.endMarks();
       SUMS.turns++;
     }
   }
@@ -3423,9 +3533,29 @@ export class Typing {
       });
       Typing.quoteFell(open && !Typing.editing.quoteOpen());
     } else {
-      Typing.typeText(client, name === 'space' ? ' ' : name);
+      const text = name === 'space' ? ' ' : name;
+      if (Typing.typeText(client, text) !== 'none') {
+        Typing.wentIn(text);
+      }
     }
   }
+
+  // told to 重复上屏; [hidden]: a clip shown as dots
+  private static wentIn(text: string, hidden: boolean = false, talk?: number): void {
+    Typing.last.told(text, talk, hidden || Typing.passwordField || Typing.ownField());
+  }
+
+  /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. English's word is the field's: it ends there. */
+  static repeatCommit(): void {
+    const text = Typing.last.repeat(Typing.passwordField, Typing.composing() && !Typing.wordInField());
+    if (text === null) {
+      return;
+    }
+    text === '' ? Typing.tell('还没有可以重复的内容') : Typing.text(text);
+  }
+
+  /** What the paste just made puts in, once read: the system's own tells nothing. */
+  static pastedText: () => Promise<string | undefined> = async () => undefined;
 
   // the number board's key: as it is, but in 快速输入 the keyword's, and with a word half typed the engine says
   // whether a digit picks, as on Android
@@ -3468,7 +3598,7 @@ export class Typing {
     const client = Typing.client;
     if (client !== undefined && Typing.editing.steps()) {
       const read = Typing.read(client);
-      Typing.write(client, () => Typing.editing.step(read.before, read.cursor, typing));
+      Typing.write(client, () => Typing.editing.step(read.before, read.cursor, typing), false, true);
     }
     Typing.askAgain();
   }
@@ -3491,8 +3621,8 @@ export class Typing {
 
   // typed as it is: a symbol picked on the panel, a clip, the number board's marks;
   // [replacing]: the last press's of a run on one nine key, taken back; [paired] false for a paste, no bracket closed
-  // nor stepped over (照原样上屏)
-  static text(text: string, replacing: string = '', paired: boolean = true): Wrote {
+  // nor stepped over (照原样上屏); [hidden]: a clip shown as dots; [talk]: the voice talk that said it
+  static text(text: string, replacing: string = '', paired: boolean = true, hidden: boolean = false, talk?: number): Wrote {
     const client = Typing.client;
     if (client === undefined) {
       return 'none';
@@ -3505,10 +3635,15 @@ export class Typing {
     }
     let written: Wrote;
     if (replacing.length > 0) {
-      const read = Typing.read(client);
-      written = Typing.write(client, () => Typing.editing.replace(text, replacing, read.before, read.cursor), true);
+      written = Typing.write(client, () => {
+        const field = Typing.asked(client, Typing.editing.eraseAsks(Typing.pairing()));
+        return Typing.editing.replace(text, replacing, Typing.pairing(), field.before, field.cursor, field.after);
+      }, true);
     } else {
       written = Typing.typeText(client, text, paired);
+    }
+    if (written !== 'none') {
+      Typing.wentIn(text, hidden, talk);
     }
     // what the engine last put in is no longer before the cursor: English's next mark would take this for its space
     if (engine !== undefined) {
@@ -3705,9 +3840,13 @@ export class Typing {
   private static wrote: Wrote = 'none';
   private static judging: number = -1;
 
-  // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field after
-  private static write(client: Field, made: () => FieldEdit[], types: boolean = false): Wrote {
-    Typing.changes++;
+  // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field
+  // after; [step]: the cursor put into the pair just typed, 1's too
+  private static write(client: Field, made: () => FieldEdit[], types: boolean = false, step: boolean = false): Wrote {
+    if (!step) {
+      Typing.changes++;
+      Typing.endMarks();
+    }
     Typing.edit(() => {
       if (!Typing.editing.placed()) {
         Typing.editing.place(Typing.editing.placeWithoutCode(client.getTextIndexAtCursorSync()));
@@ -3937,8 +4076,17 @@ class EngineDoors implements SettleDoors {
     return out;
   }
 
-  removeWords(kind: string, rows: WordRow[]): number {
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
     return this.engine.removeWords(kind, rows as UserWord[]);
+  }
+
+  undoRemoval(undo: string): string {
+    return this.engine.undoRemoval(undo);
+  }
+
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    const put = this.engine.editWord(kind, word as UserWord, text, pinyin);
+    return { outcome: put.outcome, pinyin: put.pinyin };
   }
 
   userWords(kind: string): WordRow[] {
@@ -3997,8 +4145,8 @@ class EngineDoors implements SettleDoors {
     return this.engine.addEnglishWord(text);
   }
 
-  forgetEnglishWords(texts: string[]): void {
-    this.engine.forgetEnglishWords(texts);
+  forgetEnglishWords(texts: string[]): WordsGone {
+    return this.engine.forgetEnglishWords(texts);
   }
 
   restoreEnglishCorrection(texts: string[]): void {

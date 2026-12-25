@@ -66,6 +66,11 @@ export function phraseError(key: string, value: string): string | undefined {
 }
 
 // [item] in place of the index-th, or after the rest for -1
+/** Where the phrase being edited is in a list read anew: -1, a new one, where it is gone. */
+export function phraseAt(list: PhraseItem[], open: PhraseItem | undefined): number {
+  return open === undefined ? -1 : list.findIndex((p: PhraseItem) => p.key === open.key && p.order === open.order && p.value === open.value);
+}
+
 export function phrasesEdited(list: PhraseItem[], index: number, item: PhraseItem): PhraseItem[] {
   const out = list.slice();
   if (index < 0 || index >= out.length) {
@@ -74,10 +79,6 @@ export function phrasesEdited(list: PhraseItem[], index: number, item: PhraseIte
     out[index] = item;
   }
   return out;
-}
-
-export function phrasesWithout(list: PhraseItem[], index: number): PhraseItem[] {
-  return list.filter((_: PhraseItem, i: number) => i !== index);
 }
 
 export class Imported {

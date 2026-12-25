@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.View
 import androidx.annotation.CallSuper
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
@@ -48,6 +49,7 @@ import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.scene.KeyRef
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.input.theme.KeyStyleResolver
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
@@ -99,16 +101,10 @@ abstract class BaseKeyboard(
 
     @Keep
     private val spaceSwipeChangeListener = ManagedPreference.OnChangeListener<Boolean> { _, v ->
-        spaceKeys.forEach { spaceSwipesCursor(it, v) }
+        spaceKeys.forEach { it.swipesCursor(v, sidewaysStep(v)) }
     }
 
-    // a space swipes up and down to its slots either way, a panel's too: only its sideways steps go
-    private fun spaceSwipesCursor(key: KeyHandle, on: Boolean) {
-        val g = key.keyGesture
-        g.swipeEnabled = true
-        g.swipeRepeatEnabled = on
-        g.swipeThresholdX = if (on) selectionSwipeThreshold else disabledSwipeThreshold
-    }
+    private fun sidewaysStep(on: Boolean) = if (on) selectionSwipeThreshold else disabledSwipeThreshold
 
     private val spaceLongPress = prefs.keyboard.spaceKeyLongPressBehavior
 
@@ -404,7 +400,7 @@ abstract class BaseKeyboard(
         g.swipeThresholdX = selectionSwipeThreshold
         g.swipeThresholdY = disabledSwipeThreshold
         g.crossStepY = spaceLineStep
-        spaceSwipesCursor(key, spaceSwipeMoveCursor.getValue())
+        spaceSwipeMoveCursor.getValue().let { key.swipesCursor(it, sidewaysStep(it)) }
         key.gestureListener = { _, event ->
             when (event.type) {
                 GestureType.Move -> {
@@ -738,8 +734,15 @@ abstract class BaseKeyboard(
         return super.onTouchEvent(event)
     }
 
+    // 按键's character: a keyboard with that key taps it, any other types it as a swipe's
+    protected open fun onPress(c: Char) = onAction(KeyAction.HostKeyAction("$c"), KeyActionListener.Source.Popup)
+
     @CallSuper
-    protected open fun onAction(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard) = typingTouches.tapped(action).let { listened(action, source) }
+    protected open fun onAction(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard) {
+        ((action as? KeyAction.ShortcutAction)?.shortcut as? KeyShortcut.Press)?.let { return onPress(it.c) }
+        typingTouches.tapped(action)
+        listened(action, source)
+    }
 
     private fun listened(action: KeyAction, source: KeyActionListener.Source = KeyActionListener.Source.Keyboard) {
         val ink = keyInk
@@ -794,12 +797,6 @@ abstract class BaseKeyboard(
         if (shownImeName != null && shownImeName != shown) announce(shown)
         shownImeName = shown
         canvas?.invalidateScene()
-    }
-
-    /** Deprecated from API 36, but a live region on the Space would speak at every rebuild. */
-    @Suppress("DEPRECATION")
-    private fun announce(text: CharSequence?) {
-        if (!text.isNullOrEmpty()) announceForAccessibility(text)
     }
 
     open fun onAttach() {
@@ -934,6 +931,19 @@ private fun keyImages(theme: Theme, board: String?, layout: SceneLayout?): Board
     (theme as? Theme.Pack)?.let { return ThemeAssets.boardImages(look, null, ThemePackFiles.images(it.drawn)) }
     val names = (layout?.keyIds().orEmpty() + board?.let { KeyNames.POSITIONS[it] }.orEmpty()).distinct()
     return ThemeAssets.boardImages(look, board, KeyStyleResolver.imagesOn(look.keys, board, names))
+}
+
+/** Deprecated from API 36, but a live region on the Space would speak at every rebuild. */
+@Suppress("DEPRECATION")
+private fun View.announce(text: CharSequence?) {
+    if (!text.isNullOrEmpty()) announceForAccessibility(text)
+}
+
+// a space swipes up and down to its slots either way, a panel's too: only its sideways steps go
+private fun KeyHandle.swipesCursor(on: Boolean, step: Float) {
+    keyGesture.swipeEnabled = true
+    keyGesture.swipeRepeatEnabled = on
+    keyGesture.swipeThresholdX = step
 }
 
 private fun SceneLayout.keyIds(): List<String> =

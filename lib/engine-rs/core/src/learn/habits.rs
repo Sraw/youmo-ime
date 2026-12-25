@@ -248,6 +248,7 @@ pub struct RankView<'a> {
     mine: bool,
     imports: bool,
     added: &'a [Text],
+    alone: bool,
 }
 
 impl<'a> RankView<'a> {
@@ -255,10 +256,15 @@ impl<'a> RankView<'a> {
     pub fn with_added(self, added: &'a [Text]) -> Self {
         RankView { added, ..self }
     }
+
+    /// With [words] alone the user's own, though the record has others.
+    pub fn with_alone(self, words: &'a [Text]) -> Self {
+        RankView { added: words, alone: true, ..self }
+    }
 }
 
 pub fn rank_view(habits: &dyn Habits, pins: bool, mine: bool, imports: bool) -> RankView<'_> {
-    RankView { habits, pins, mine, imports, added: &[] }
+    RankView { habits, pins, mine, imports, added: &[], alone: false }
 }
 
 impl View for RankView<'_> {
@@ -281,7 +287,7 @@ impl View for RankView<'_> {
         if !self.mine {
             return -1;
         }
-        let m = self.habits.mine_order(text);
+        let m = if self.alone && !self.added.iter().any(|t| t == text) { -1 } else { self.habits.mine_order(text) };
         if m >= 0 { m } else { self.added.iter().position(|t| t == text).map_or(-1, |i| HAND + i as i64) }
     }
     fn import_order(&self, text: &[u16]) -> i64 {

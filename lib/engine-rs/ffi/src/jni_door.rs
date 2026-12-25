@@ -435,6 +435,8 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
             || !crate::board_touch_door::register(env)
             || !crate::swipe_door::register(env)
             || !crate::edit_door::register(env)
+            || !crate::last_commit_door::register(env)
+            || !crate::mark_offers_door::register(env)
             || !crate::hardware_door::register(env)
             || !crate::policy_door::register(env)
             || !crate::bar_door::register(env)

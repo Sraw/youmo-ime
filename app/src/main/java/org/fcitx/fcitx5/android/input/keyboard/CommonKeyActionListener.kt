@@ -19,9 +19,11 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
+import org.fcitx.fcitx5.android.core.plus
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -408,20 +410,27 @@ class CommonKeyActionListener :
                 is EndSwipeSelectAction -> if (!backHeld) endSwipeSelect(lifted = true)
                 else -> endSwipeSelect()
             }
+            if ((action as? CommitAction)?.marks == null) service.markOffers.end()
             if (secondSpace(action)) return@KeyActionListener
             when (action) {
                 // through the engine a digit would pick a candidate, _ be ——
                 is HostKeyAction -> {
                     val address = service.inAddressField
-                    typeOrSend(keyAsIs(action.act, address, EngineState::shuangpinScheme)) {
-                        sendKey(action.act, action.states.states, action.code, touch = action.touch)
+                    val picked = source == KeyActionListener.Source.Popup
+                    if (picked && address && RustKeyRules.pickedAsIs(action.act)) {
+                        service.commitOverEngine(action.act, typed = true)
+                    } else {
+                        val states = if (picked) action.states.states + KeyState.Picked else action.states.states
+                        typeOrSend(keyAsIs(action.act, address, EngineState::shuangpinScheme)) {
+                            if (!action.whileTyping || composingCached) sendKey(action.act, states, action.code, touch = action.touch)
+                        }
                     }
                 }
                 // a keypad's too: through the engine KP_1 is 1, which picks a candidate
-                is SymAction -> sym(action)
+                is SymAction -> sym(if (source == KeyActionListener.Source.Popup) action.copy(states = KeyStates(action.states.states + KeyState.Picked)) else action)
                 // a hold stops once what is typed now is deleted (BackspaceHold)
                 is BackspaceDownAction -> service.postFcitxJob { action.hold.press(composingCached) }
-                is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true)
+                is CommitAction -> service.commitOverEngine(action.text, action.replacing, voice = action.voice, typed = true, marks = action.marks)
                 // Chrome takes a committed "\n" for Return, which sends a web chat; a field of one line gets Return's own
                 is NewlineAction -> if (service.newlineCommits()) {
                     service.newLineOverEngine()
@@ -442,6 +451,11 @@ class CommonKeyActionListener :
                         }
                     }
                     KeyCommand.Restore -> shortcutRunner.restore()
+                    // asked on fcitx's thread, after the keys before it. English's word is the field's: it ends there
+                    KeyCommand.RepeatCommit -> service.postFcitxJob {
+                        val typing = composingCached && inputMethodEntryCached.uniqueName != InputMethodCatalog.ENGLISH
+                        ContextCompat.getMainExecutor(context).execute { service.repeatCommit(typing) }
+                    }
                     // as 符's long press: on the host's thread straight after, no key let in between
                     KeyCommand.QuickInput -> afterPendingInput { triggerQuickPhrase() }
                     KeyCommand.Chaizi -> chaizi()

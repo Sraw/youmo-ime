@@ -6,20 +6,23 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::glide::Ways;
 use crate::key_lists::KeyLists;
-use crate::key_resolver::{KeyResolver, KeyState, ResolvedKey};
+use crate::key_resolver::{BesideOne, KeyResolver, KeyState, ResolvedKey};
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way as SlotWay};
 use youmo_engine::phrase::Now;
 use youmo_scene::engine::mark_content::MarkContent;
-use youmo_scene::keys::KeyId;
 use youmo_scene::keys::default_marks::{self, Way};
+use youmo_scene::keys::key_defaults::NodeFacts;
+use youmo_scene::keys::{Form, KeyId, KeyboardVariant, nine_one};
 use youmo_scene::kt::OMap;
+use youmo_scene::layout::model::Popup;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 44] = [
+pub const NAMES: [(KeyCommand, &str); 49] = [
     (KeyCommand::SelectAll, "全选"),
     (KeyCommand::Copy, "复制"),
     (KeyCommand::Cut, "剪切"),
@@ -28,6 +31,11 @@ pub const NAMES: [(KeyCommand, &str); 44] = [
     (KeyCommand::Redo, "重做"),
     (KeyCommand::Clear, "清除"),
     (KeyCommand::Restore, "恢复"),
+    (KeyCommand::RepeatCommit, "重复"),
+    (KeyCommand::CursorLeft, "左移"),
+    (KeyCommand::CursorRight, "右移"),
+    (KeyCommand::CursorUp, "上移"),
+    (KeyCommand::CursorDown, "下移"),
     (KeyCommand::FieldStart, "开头"),
     (KeyCommand::FieldEnd, "结尾"),
     (KeyCommand::SelectToStart, "选首"),
@@ -117,6 +125,36 @@ pub fn marks(
     done: &[KeyCommand],
 ) -> Option<String> {
     marks_listed(layout, punctuation, swipes, "", clock, ways, done)
+}
+
+/// What the keys of `layout` are set to press ([KeyResolver::pressed]), `on` the ways up, down, left and right.
+pub fn pressed(layout: &LayoutText, swipes: &str, lists: &str, on: [bool; 4]) -> String {
+    let Some((variant, nodes)) = wire::layout_nodes(layout) else { return String::new() };
+    let lists = KeyLists::parse(lists, true).unwrap_or_default();
+    // what a text of variables shows is no key: any time does
+    let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(swipes), nodes, Box::new(|| now_of(0)));
+    let [up, down, left, right] = on;
+    keys.pressed(&KeyState { ways: Ways { up, down, left, right }, ..KeyState::default() })
+}
+
+/// What the nine keys' 1 shows and types ([KeyResolver::nine_one]) with the user's `lists`, for a keyboard that keeps no
+/// resolver.
+pub fn nine_one(lists: &str, punctuation: OMap<String, String>, beside_one: BesideOne) -> Vec<String> {
+    let state = KeyState { punctuation: Arc::new(punctuation), beside_one, ..KeyState::default() };
+    nine_ones_key(lists).nine_one(&state)
+}
+
+/// [KeyResolver::ones_offers] with the user's `lists`.
+pub fn ones_offers(lists: &str, punctuation: OMap<String, String>) -> Vec<String> {
+    nine_ones_key(lists).ones_offers(&KeyState { punctuation: Arc::new(punctuation), ..KeyState::default() })
+}
+
+fn nine_ones_key(lists: &str) -> KeyResolver {
+    let popup = Popup { from: "nine".into(), preset: None, items: Vec::new(), options: Vec::new() };
+    let node = (nine_one::NAME.to_string(), NodeFacts { popup: Some(popup), place: -1, ..Default::default() });
+    let lists = KeyLists::parse(lists, true).unwrap_or_default();
+    let clock = Box::new(|| now_of(0));
+    KeyResolver::new(KeyboardVariant::new(Form::Nine), lists, SwipeSlots::default(), vec![node], clock)
 }
 
 /// As [marks], a key's first as the user's `lists` has it where they set one.

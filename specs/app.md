@@ -402,7 +402,7 @@ may reorder them. A scroll list keeps its own order in a column (`ListEditing::S
 The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followKeyboardEditsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
 (060-swipe-slots; `SwipeSlots` in ime-core, `KeyDef.shortcut` naming the key, `fn/<name>` a function
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
-each the long press's first, a command, a text or nothing (left and right empty in every preset); 滑动方向 (`SwipeWaysRow`, one multi-select over `swipe_up`, `swipe_down`, `swipe_left`, `swipe_right`, the last two off by default)
+each the long press's first, a command, 按键 (`press_<letter>`, `press_u003b` and the like: another key's tap, code and all, `SwipeSlot.Press`; no key shared with the nine keys offers it), a text or nothing (left and right empty in every preset). A character a swipe or a long press picks is sent with `KeyState.Picked` (iOS and HarmonyOS name it `picked:`): while typing, letters, digits and marks go in after the first candidate, no code and no pick, but 注音's symbols and tones (`Typist`'s rule; English as before); 滑动方向 (`SwipeWaysRow`, one multi-select over `swipe_up`, `swipe_down`, `swipe_left`, `swipe_right`, the last two off by default)
 switches a way on or off; 滑行输入 picked in 在键上划 takes left and right (`KeySwipe.Ways.effective`, by the setting, not the keyboard shown). 0.5's 滑动 (`SwipeLayers`), `key_shortcuts` and the two places are migrated
 once (`SwipeMigration`, from `AppPrefs.dropRetired`; an upgrade keeps 0.5's default, shortcuts up; where the Rust library does not load
 they wait for a start that does, nothing stored over them meanwhile).
@@ -470,7 +470,7 @@ shortcut named in the key's bubble (`PopupAction.PreviewUpdateAction.words`) is 
 `PreviewLabel`: a function key's size scaled as the keys' text (a letter's too, `engine/Popups.SYMBOL_DP`),
 characters counted and cut as seen (`BreakIterator` graphemes: a flag, a family, an accent are one), a bubble five of them wide, smaller
 to a least, then cut with an ellipsis; `KeyShortcutRunner` runs a shortcut after what is
-typed is in, the field's edits as `EditPlan` steps. 选中至文首 / 选中至文尾 (`KeyCommand.SelectToStart`, `SelectToEnd`) send |< >|'s key with Ctrl and Shift, so the editor finds the edge and no length is read; a selection is first collapsed onto its end farther from that edge (`SelectToEdge`), as Shift extends from the anchor. A raw-key field is sent nothing and told `cannot_select_here` on the notice bar: a terminal reads Shift+Home as `ESC[1;2H`, selecting nothing. 清除 (`EditPlan.clear`: what is typed, else the
+typed is in, the field's edits as `EditPlan` steps. 重复上屏 (`KeyCommand.RepeatCommit`) types what last went into a field again: every commit is told to the board crate's `LastCommit` with its voice talk and whether it is hidden (a password's, a private field's, a terminal's, a clip's shown as dots), kept in memory till the keyboard is put away, and typed as a key's text, so a pair has the cursor inside; several lines are not repeated into a terminal, as they are not pasted there (`runsLines`). 光标左移…下移 (`CursorLeft`…`CursorDown`) are the toolbar's and the editing panel's arrows: outside a terminal none is sent at the field's edge, where the app would move the focus (`moveCharacter`, `moveLine`). 选中至文首 / 选中至文尾 (`KeyCommand.SelectToStart`, `SelectToEnd`) send |< >|'s key with Ctrl and Shift, so the editor finds the edge and no length is read; a selection is first collapsed onto its end farther from that edge (`SelectToEdge`), as Shift extends from the anchor. A raw-key field is sent nothing and told `cannot_select_here` on the notice bar: a terminal reads Shift+Home as `ESC[1;2H`, selecting nothing. 清除 (`EditPlan.clear`: what is typed, else the
 selection, else all before the cursor, else all after) is kept in memory (`ClearedText`, under the EditorInfo input started with, by identity, forgotten as
 input starts in another field or finishes; at most 16) with the runs of deletions (`ClearedText.deleting`:
 Backspace pressed, held, the panel's, or the backspace swipe's selection deleted, one after another,
@@ -528,8 +528,8 @@ nearest key, a little hysteresis, only down off the key cancelling). Every layou
 and `;` comes from l's long press. A table's letters keyboard is told by the engine
 (`EngineState.tableKeyboard`, ime-core's `TableKeyboard`, set in `EngineBridge.followed` after each
 answer and context, not for an input method latched unloadable; its code keys once its session is made,
-the roots and 拼 key from the settings alone): a code key its face has nowhere else (`extraKey`: 二笔's `;` in that slot, 仓颉's `*` in the
-`*` one next to it while its corners show letters; split, the same slots after L in the right half, the
+the roots and 拼 key from the settings alone): a code key of its own that no letter types (`RustKeyRules.tableExtra`: 二笔's `;` in that slot, 仓颉's `*` in the
+`*` one next to it; a corner or swipe that types the mark is no code and hides nothing, a key set to 按键 `;`/`*` does; split, the same slots after L in the right half, the
 gap between the halves filling what is left, so that half is six keys while one shows), its roots over the letters (`label`, the letter in
 the corner; 仓颉's by default, 五笔's 键名 or all its roots as its page says) and on a long press, in
 the key's bubble kept inside the keyboard (`rootsOf`), and its 拼 key (shown dark while `lookingUp`) in Shift's place, sending `Keyboard.LOOKUP`. While a code is typed
@@ -538,8 +538,8 @@ While pinyin or 双拼 is typed (the board crate's `shift_separates`, `letter_ke
 `EngineState.syllables`, as the nine keys' 1) 分词 stands in Shift's place: qwerty.xml's `apostrophe` key (the 14 keys'
 label, reading and `separator` swipes, sending `'`), `TextBoardState.separating`; `TextKeyboard.showSeparator` asks a
 scene only when that flips. 分词's own `'` (`TextKeyboard.pressed`: the `apostrophe` key's tap, told from then on by identity; a theme's plain `'` key types as any key, Shift once used up) is sent untouched, Shift's
-state neither used nor changed, even when its press lands after typing ended (a finger keeps the key it went down on,
-SceneTouch's Pointer), so typing done Shift is back as it was left. A tap that went down on Shift before the swap and is
+state neither used nor changed, and nothing is sent once nothing is typed any more (`HostKeyAction.whileTyping`: a finger keeps the key it went down on,
+SceneTouch's Pointer, and another's space may have ended the typing), so typing done Shift is back as it was left. A tap that went down on Shift before the swap and is
 lifted on 分词 is 分词's too, only where the scene shows the `apostrophe` key: a theme's or user's qwerty without it keeps
 its Shift Shift (drawn, read, tapped, locked and swiped as ever). 快速输入 run from a shortcut or menu
 (`KeyShortcutRunner`) commits what is typed first, as 符's long press does, so its keyword never starts on pinyin.
@@ -1562,7 +1562,18 @@ letters, 1's the rest of 搜狗's column. `KeyDef.Popup.Keyboard.Explicit.symbol
 as Chinese punctuation maps them and typed as keys to the engine (`Commit.AsKey`), as the full keyboard's long
 press is (the first candidate, then the mark: quotes in turn, brackets paired; `'` while typing is the syllable
 separator, as there); 1's too (owner decision: the nine keys' 1 and left column follow the punctuation mode, what
-shows is what is typed). A digit or a lone letter is never a symbol: the
+shows is what is typed). With nothing typed 1 shows and types the first of that list (`MarkSettings.nineOne`, `keys/nine_one.rs`'
+`face`: at most four marks in four full-width marks' room, `……` two, no `1`, command, variable or text over two characters; of the
+defaults not `.`), its `KeyResolver` leaving it empty where the column's list (`BesideOne`) lacks any of ，。？！ (an address's, the
+user's own), and the scene drawing it only over `{punct:,.?!}` on a `t9/1` beside a nine keys' column whose label no theme
+hides; else ，。？！. What the key is drawn with is what it types: `T9Keyboard.ones` and `letter_board.rs` `ones_marks` go by the drawn
+label. After such a tap the candidate bar offers the rest of the long press, ，。？！ after it (`board/mark_offers.rs`; the glues
+`MarkOffers.kt`, `Typing.offerMarks` in HarmonyOS's `Typing.ets`, `BarMarks.swift`), drawn as 联想 are with their ×: one picked
+goes in place of the mark just typed, through 连按's `replacing`, and may be replaced in its turn; where that is no longer
+before the cursor it is only typed. A replaced opener, or a pair typed whole and still empty (`EditingSession::before_cursor`),
+takes its closer. Any other key, a write, a cursor moved by the user, ×, another field and the keyboard going end them; a
+notice does not. None in a password, nor over a sum's result or what was just copied. The engine is not told, so space and
+hardware digits pick none, nothing is learned, and its own candidates end them. A digit or a lone letter is never a symbol: the
 long press has those already. In an address field the column offers what addresses are made of
 (the `url` or `email` scroll list: `/` or `@`, `.`, `.com` …) in place of punctuation, pinyin's syllables still
 while typing, from the same `address` both boards take from `KeyboardWindow`; the bottom row is as
@@ -1605,8 +1616,7 @@ ime-core's `CustomLayoutChoices.of`, which holds it again to `LayoutCheck.loaded
 identity, limits, includes, targets, its base board exists, names, the groups' shape, `hidden-chars`, `command`; a
 board lacking keys is drawn as it is, a grouped one lacking letters on its own groups, `Groups.shape` alone asked by
 `NineKeyLetters.problem` and `SceneGroups.letters`); one that fails is
-`drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where the layout has `table-extra=semicolon` and
-`=star` keys, `tableExtras`); `effective(…, custom)` draws a layout not usable, not read or refused as its base
+`drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where the layout has `;` and `*`: `table-extra=` keys, keys always there sending them, `tableExtras`; no swipe or long press counts, the file's or the user's; else `LayoutCheck` warns `table-extras` and 用在… shows the tables greyed with it); `effective(…, custom)` draws a layout not usable, not read or refused as its base
 (`baseOf`: `based-on` k18/k14/nine, else the full keyboard), the pref left as it is; `shown` gives the built-in
 `Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14 or SHUANGPIN14) and the
 `CustomChoice`. `KeyboardWindow` names such a keyboard `<built-in name>|<id>@<stamp>` (`KeyboardNames`), its maker
@@ -1855,7 +1865,9 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
 
 What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided is `youmo-settings`' guide and
 `youmo-pack`'s `guide_page`, through engine-binding's `RustGuide`/`RustGuideOpening`; who a feature is for (`GuideFeature.availableTo`)
-and the input method page's picks (`ImPicks`) are still ime-core's. The app reads prefs and the engine, passes values in, and
+and the input method page's picks (`ImPicks`) are still ime-core's on Android; the board crate's `guide_picks` is the same
+rule for HarmonyOS and iPhone, whose pages come from `youmo-settings`' `guide::intros` (a page added to `IntroPages.kt` is
+added there: its test compares the two). The app reads prefs and the engine, passes values in, and
 shows what comes back. Without the engine's library there is no guide: nothing is judged (judged at a start that has it) and
 the launcher opens the settings' home, which says the engine failed.
 
@@ -1876,7 +1888,7 @@ the launcher opens the settings' home, which says the engine failed.
   and asks, a 3.0 theme too: `Opened.Unasked`), anything else to the dictionary's question when its name is a dictionary's
   (`namedAsDictionary`: the base's extensions, Rime's, `.fxlb`), else 「不是能导入的文件」 (octet-stream offers the app for every
   file of no known type). The import pickers ask for `*/*`
-  and read the content (a text one refuses a NUL, `WordLists.decodeText`). The entry is decided at an opening and at
+  and read the content (a text one refuses a NUL, Rust's `picked_text`). The entry is decided at an opening and at
   a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
   keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (`RustGuideOpening`,
   `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle). The intros wait for the engine's read of the input methods in use without a
@@ -2498,6 +2510,26 @@ built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops th
 name in it; it skips this one and says so. Only another platform's restore reads it: Android's own has the files under
 `android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
 (`<name>.disable`), which 0.7.3 skips and says so.
+
+The word pages of iPhone and HarmonyOS (`WordListView`, `pages/WordList.ets`) list through `typist::word_rows::WordRows`: search,
+sort, the long-unused filter and what each row says are its, Android's own `LexiconView` the measure. A removal
+(`Typist::remove_words`) gives a text that undoes it (`runtime/removal.rs`): the log records it wrote, the words' rows as they
+were, and the places of what it took off the word lists. `undo_removal` rewrites the log without those records wherever they
+lie, so what was learned since stays; once the hourly fold has taken them in, the rows are put back beside the deletion; after
+a clear it says it cannot. A 撤销 the disk refuses stays offered, with why. An edit puts the new word in first and takes the old
+off once that is kept (`Engines::edit_word`). The iPhone app does all this on the shared store. On
+HarmonyOS the store is the keyboard's: the page queues `remove`, `edit` and `undo` (`common/Words.ets`), shows them as if done,
+and the keyboard does them at its next field, keeping the last removal's text in the lists it writes, for a 撤销 tapped within the hour whenever it comes to it; a removal and its undo
+both still queued cancel out. 英文词库 goes the same way (`forget_english`, `Engines::forget_english_kept`), but English leaves
+no mark of a word forgotten: after a fold the rows go back for the words the snapshot has not (`remember_english`), and a clear since is
+known by `clearedAt` alone.
+
+The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are files the app alone writes, each saved whole. `common/ListUndo.ets` offers a
+deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
+The pages share their rows, 全选 and 撤销 in `common/ListParts.ets`; tests: `ListUndo.test.ets`.
+
+A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
+where a NUL shows it is no text.
 
 ## Permissions and privacy
 

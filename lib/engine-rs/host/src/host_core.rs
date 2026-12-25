@@ -576,7 +576,16 @@ impl<'e> HostCore<'e> {
             self.s.hand_back(key, release, timestamp);
             return false;
         }
+        let picked = key.states & KeyStates::PICKED != 0 && !release;
+        let key = Key::new(key.sym, key.states & !KeyStates::PICKED);
+        // a temp mode reads it as any other key
+        let picked = picked && !self.in_temp_mode(uid) && self.with_router(uid, |r, _, im, _| r.types_picked(im, key));
+        // a prediction is not what is typed
+        if picked && !self.with_router(uid, |_, ic, _, _| KeyRouter::predicting(ic)) {
+            self.commit_first();
+        }
         let mut e = KeyEvent::new(key, release, is_virtual, timestamp, payload);
+        e.picked = picked;
         self.dispatch(uid, &mut e);
         e.accepted()
     }
@@ -714,8 +723,11 @@ impl<'e> HostCore<'e> {
 
     /// `AndroidEngine::reloadConfig`/`setConfigForInputMethod`.
     pub fn configure(&mut self, options: &EngineOptions) {
-        self.router.options =
-            RouterOptions { page_size: options.page_size_value(), english_suggest: options.suggests_english() };
+        self.router.options = RouterOptions {
+            page_size: options.page_size_value(),
+            english_suggest: options.suggests_english(),
+            chaizi: options.chaizi(),
+        };
         let mut settings = options.to_settings(self.auto_level);
         settings.own_keys = self.own_keys.clone();
         settings.english_sentence_caps = self.sentence_caps;

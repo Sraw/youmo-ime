@@ -108,6 +108,7 @@ object LayoutCheck {
         "commands-080" to "0.8.0",
         // an older app does not read the layout
         Text.SP_KEYS to "0.8.1",
+        "commands-081" to "0.8.1",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -118,7 +119,7 @@ object LayoutCheck {
         "name-no-slash", "name-prefix", "groups", "hidden-chars", "command",
         // warnings
         "lacks", "blank", "pad-letters", "no-way", "narrow", "commits", "theme-blank", "unnamed", "held", "held-letters", "held-popups", "gap-look", "pad-lacks", "bottom-left",
-        "split-scaled", "scroll-tight", "backspace-top", "expanded-bottom",
+        "split-scaled", "scroll-tight", "backspace-top", "expanded-bottom", "table-extras",
     )
 
     const val MAX_ID = 32
@@ -149,7 +150,7 @@ object LayoutCheck {
         groupShape(layout, fragments).forEach(newRule)
         typedHidden(layout).forEach(newRule)
         base?.let { b -> commands(layout, b, baseFragments(b, sources), sources).forEach(newRule) }
-        val ims = Ims.of(layout, sources)
+        val ims = Ims.of(layout, fragments, sources)
         val shown = scenes(layout, fragments, ims, pads)
         shown.errors.forEach(newRule)
         base?.let { b -> warnings += LayoutLacks.lacks(layout, fragments, b, baseFragments(b, sources), shown.padNeeds) }
@@ -164,6 +165,7 @@ object LayoutCheck {
         warnings += shown.tight
         warnings += ScaledRows.find(layout, fragments, scenes(layout, ims, pads))
         warnings += BoardOnly.findings(layout, ::usesFlag, actions(layout).map { it.second })
+        if (layout.family == "letters" && !TableExtras.on(layout, fragments)) warnings += Finding(0, "table-extras")
         if (strict) {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
@@ -244,9 +246,8 @@ object LayoutCheck {
         // an older app fails the whole board on a flag it does not know, whichever board it is
         listOf("table-lookup", BoardOnly.BACKSPACE_TOP).filterTo(this) { usesFlag(layout, it) }
         // an older app reads the name as nothing: a dead key, no refusal
-        if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
-        if (actions(layout).any { it.second in COMMANDS_080 }) add("commands-080")
         setOf(Text.SP_KEYS).filterTo(this) { labelled(layout, it) }
+        addAll(LayoutCommands.features(actions(layout).map { it.second }))
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
         // a user's (a .theme's own stand in for the app's, which any app reads)
@@ -258,18 +259,7 @@ object LayoutCheck {
     private fun labelled(layout: Layout, binding: String) =
         ownCells(layout).filterIsInstance<Key>().any { k -> states(k, k.attrs).any { (it.label as? Text.Binding)?.name == binding } }
 
-    private val COMMANDS_063 = setOf(
-        "shortcut:switch_input_method", "shortcut:choose_input_method", "shortcut:select_to_start", "shortcut:select_to_end",
-    )
-
-    private val COMMANDS_080 = setOf(
-        "shortcut:symbols", "shortcut:number_pad", "shortcut:chaizi", "shortcut:full_width", "shortcut:punctuation",
-        "shortcut:candidate_reading", "shortcut:handwriting", "shortcut:floating", "shortcut:filter_kind", "shortcut:tone_1",
-        "shortcut:tone_2", "shortcut:tone_3", "shortcut:tone_4", "shortcut:toolbar", "shortcut:panel", "shortcut:singles",
-    )
-
     private fun usesFlag(layout: Layout, flag: String): Boolean = conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }
-
 
     private fun conditions(layout: Layout): List<Condition> = layout.parts.flatMap { p ->
         when (p) {
@@ -522,8 +512,9 @@ object LayoutCheck {
         typed(send)?.isNotEmpty() == true || send?.startsWith("code:") == true || send?.startsWith("action:zhuyin") == true ||
             send?.startsWith("action:stroke-") == true
 
+    // 按键 types one character, as text would
     private fun isCommand(a: String): Boolean =
-        a.startsWith("shortcut:") || a in COMMANDS || (a.startsWith("sym:") && !types(a))
+        a.startsWith("shortcut:") && !a.startsWith(LayoutCommands.PRESS) || a in COMMANDS || (a.startsWith("sym:") && !types(a))
 
     // every bare word of LayoutReader's vocabulary but Shift, so a word added there is a command here too
     private val COMMANDS = LayoutReader.WORDS.toSet()
@@ -564,8 +555,8 @@ object LayoutCheck {
     // the input methods a family types (an object of its own, for the check's size)
     private object Ims {
         // 双拼 on a grouped board of every letter, as the engine's types_all takes it
-        fun of(layout: Layout, sources: Sources): List<String> = when (layout.family) {
-            "letters" -> listOf("pinyin", "shuangpin", "english", "table")
+        fun of(layout: Layout, fragments: Map<String, Fragment>, sources: Sources): List<String> = when (layout.family) {
+            "letters" -> listOf("pinyin", "shuangpin", "english") + listOfNotNull("table".takeIf { TableExtras.on(layout, fragments) })
             "nine" -> listOf("pinyin", "shuangpin", "english")
             "grouped" -> {
                 val groups = groups(layout, baseFragments(layout, sources))

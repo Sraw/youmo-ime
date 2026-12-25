@@ -223,11 +223,6 @@ class FakeHostApi : HostApi {
         return true
     }
 
-    override suspend fun forgetEnglishWords(texts: List<String>) {
-        calls += "forgetEnglishWords(${texts.joinToString(",")})"
-        englishWords.removeAll { it.text in texts }
-    }
-
     override suspend fun importUserWords(lines: Sequence<String>, fileName: String): ImportLayer.Imported {
         // a file's lines may be read only once
         val count = lines.count()

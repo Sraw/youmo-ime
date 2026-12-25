@@ -108,7 +108,9 @@ $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p module=entry@default -p
 # → entry/build/default/outputs/default/entry-default-unsigned.hap
 ```
 
-The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The typist on
+The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The types ArkTS
+compiles against (`entry/src/main/cpp/types/*/index.d.ts`) are written by hand; `tools/test_doors.py` (in CI) holds their
+names, members and fields to what the Rust exports, not the arguments. The typist on
 a real pack: `cargo run --release -p youmo-engine-ohos --example type -- <text.youmopack> nihao zhongguo`.
 youmo-replay's cases through the N-API binding (every layer's answers byte for byte as `cargo test`, and the
 keyboard's own doors as Android's)

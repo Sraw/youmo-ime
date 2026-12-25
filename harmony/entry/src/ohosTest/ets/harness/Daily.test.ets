@@ -390,9 +390,9 @@ export default function dailyHarnessTest() {
         const corners = field.text;
         empty(h, field);
         taps(h, ['r3c3', 'r1c4']);
-        const second = Typing.shown.candidates[1];
+        const best = Typing.shown.candidates[0];
         up(h, 'r1c2');
-        const swiped = field.text === second;
+        const swiped = field.text === `${best}2`;
         empty(h, field);
         taps(h, ['r3c3', 'r1c4']);
         const you = Typing.shown.candidates[0];
@@ -446,17 +446,17 @@ export default function dailyHarnessTest() {
       empty(h, field);
       taps(h, ['6', '4']);
       up(h, '2');
-      note.push(`${field.text === you[1]}|${h.preedit()}`);
+      note.push(`${field.text === `${you[0]}2`}|${h.preedit()}`);
       empty(h, field);
       taps(h, ['6', '4']);
-      let then = Typing.shown.candidates[1];
+      let then = Typing.shown.candidates[0];
       held(h, '2', 0, 0, '2');
-      note.push(`${field.text === then}|${h.preedit()}`);
+      note.push(`${field.text === `${then}2`}|${h.preedit()}`);
       empty(h, field);
       taps(h, ['9', '4']);
       const nine = Typing.shown.candidates[0];
       up(h, '1');
-      note.push(`${field.text === nine}|${h.preedit()}`);
+      note.push(`${field.text === `${nine}1`}|${h.preedit()}`);
       empty(h, field);
       taps(h, ['4', '4'], 20);
       note.push(`${h.preedit().replace(/[| ']/g, '').length} ${Typing.candidatesFrom(0, 30).words.some((w: string) => ['哈哈', '广告', '个个'].includes(w))}`);
@@ -472,7 +472,7 @@ export default function dailyHarnessTest() {
       h.close();
       expect(five).assertEqual('l j K 5 J L k');
       expect(['c', 'a', 'B', '2', 'A', 'C', 'b', '@', '！', '“'].every((c: string) => below.includes(c))).assertTrue();
-      expect(note.join(', ')).assertEqual('L|, true|, 8|, true|, true|, true|, 2 true, ，，, |, true|');
+      expect(note.join(', ')).assertEqual('L|, true|, 8|, true|, true|, true|, 2 true, ：：, |, true|');
     }));
     // @Uat("T9-31", "T9-32")
     it('englishsNineKeysShiftAndOne', 0, async () => harnessCase('DailyHarness/englishsNineKeysShiftAndOne', async () => {
@@ -502,7 +502,7 @@ export default function dailyHarnessTest() {
       expect(seen.join()).assertEqual('once GHI,Hello ,none ghi');
       expect(`${/^[A-Z]['a-z]+ $/.test(one)} ${/^[A-Z']+$/.test(two)}`).assertEqual('true true');
       expect(dont.toLowerCase()).assertEqual('don\'t ');
-      expect(next.text).assertEqual('.');
+      expect(next.text).assertEqual(';');
     }));
     // @Uat("T9-33", "T9-86")
     it('englishsNineKeysMultiTapAndTheHeldU', 0, async () => harnessCase('DailyHarness/englishsNineKeysMultiTapAndTheHeldU', async () => {

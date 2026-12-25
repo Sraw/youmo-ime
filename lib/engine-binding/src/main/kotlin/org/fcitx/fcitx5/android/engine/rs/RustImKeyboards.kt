@@ -141,6 +141,16 @@ object RustKeyRules {
     /** Whether the letters show a `;` key. */
     fun semicolonKey(ime: String, scheme: ShuangpinScheme): Boolean = KeyPolicyDoor.ask(SEMICOLON) { text(ime).scheme(scheme) }?.flag() == true
 
+    /** An address takes a swipe's or a long press's [key] as it is. */
+    fun pickedAsIs(key: String): Boolean = KeyPolicyDoor.ask(PICKED_AS_IS) { text(key) }?.flag() == true
+
+    /** Whether the settings page offers 按键 on the key of [slotKey]; [letters]: its tab is of a letters layout of the user's. */
+    fun offersPress(slotKey: String, letters: Boolean): Boolean = KeyPolicyDoor.ask(OFFERS_PRESS) { text(slotKey).flag(letters) }?.flag() == true
+
+    /** The layouts' name of the key shown beside the letters for one of a table's [keys], none where a key is set to press it. */
+    fun tableExtra(keys: Set<Char>, pressed: String): String? =
+        KeyPolicyDoor.ask(TABLE_EXTRA) { text(keys.joinToString("")).text(pressed) }?.all { text() }?.firstOrNull()
+
     fun addressKeys(traits: EditorTraits): AddressKeys =
         KeyPolicyDoor.ask(ADDRESS) { flag(traits.isUri).flag(traits.isEmail) }?.let { AddressKeys.entries[it.number()] } ?: AddressKeys.NONE
 
@@ -156,6 +166,9 @@ object RustKeyRules {
     fun capsModes(capabilities: Long, asked: Int): Int = KeyPolicyDoor.ask(CAPS_MODES) { number(capabilities).number(asked) }?.number() ?: 0
 
     private const val CAPS_MODES = 31
+    private const val TABLE_EXTRA = 34
+    private const val PICKED_AS_IS = 35
+    private const val OFFERS_PRESS = 36
     private const val RESOLVE = 14
     private const val TYPES_AS_IS = 15
     private const val SHIFT_SEPARATES = 16

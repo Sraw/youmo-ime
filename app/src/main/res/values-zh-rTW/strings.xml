@@ -831,7 +831,6 @@
     <string name="learning_try_again_not_saving">沒做成：學習記錄現在改不了，重新啟動鍵盤後再試</string>
     <string name="learning_change_refused">沒改成：現在存不下，清出一些儲存空間後再試</string>
     <string name="learning_change_refused_not_saving">沒改成：學習記錄現在改不了，重新啟動鍵盤後再試</string>
-    <string name="learning_edit_refused">沒改成：現在存不下，新舊兩個詞都還在；清出一些儲存空間後刪掉不要的那個</string>
     <string name="learning_not_all_saved">沒全存下：清出一些儲存空間後再試一次</string>
     <string name="learning_reverted">已退回還原前</string>
     <string name="learning_backup_this_install">這次安裝存的</string>
@@ -984,6 +983,7 @@
     <string name="im_pinyin_keys18">拼音 · 18 鍵</string>
     <string name="im_shuangpin_keys14">雙拼 · 14 鍵</string>
     <string name="learning_kind_keys18">拼音 18 鍵</string>
+    <string name="learning_kind_own_groups">自己的分組</string>
     <string name="learning_kind_keys_own">拼音 自己的分組</string>
     <string name="learning_kind_shuangpin_keys14">雙拼 14 鍵</string>
     <string name="learning_kind_shuangpin_keys_own">雙拼 自己的分組</string>
@@ -1209,6 +1209,8 @@
     <string name="custom_phrase_phrase">短語</string>
     <string name="im_fuzzy">模糊音</string>
     <string name="im_fuzzy_none">未開啟</string>
+    <string name="im_fuzzy_even">模糊音和精確的一起排</string>
+    <string name="im_fuzzy_even_summary">模糊讀出的字詞不再排在後面</string>
     <string name="picker_recent">最近使用</string>
     <string name="picker_common">常用</string>
     <string name="picker_ascii">英文符號</string>
@@ -1264,6 +1266,8 @@
     <string name="text_variables_use">使用變數</string>
     <string name="text_as_is">不轉中文標點</string>
     <string name="text_as_is_hint">只對有中文寫法的英文標點有效</string>
+    <string name="text_press">按鍵</string>
+    <string name="text_press_hint">只對一個小寫字母或 ; \' * / 有效：等於點這個鍵，接著打字</string>
     <string name="text_variables_insert">插入變數</string>
     <string name="text_variables_now">現在打出：%1$s</string>
     <string name="text_variables_nothing">現在什麼也打不出</string>
@@ -1497,6 +1501,7 @@
     <string name="common_word_listed">這個詞已經在清單裡，點它編輯</string>
     <string name="common_words_delete_all">刪除全部 %1$d 個常用詞？</string>
     <string name="common_words_import_counts">新增 %1$d 個，更新 %2$d 個，略過 %3$d 行</string>
+    <string name="common_words_import_done">新增 %1$d 個，更新 %2$d 個</string>
     <string name="common_words_import_line">第 %1$d 行「%2$s」：%3$s</string>
     <string name="common_words_import_full">「%1$s」：常用詞已滿 2000 個</string>
     <string name="common_word_keys_full_pinyin_only">%1$s（只在全拼 26 鍵）</string>
@@ -1524,6 +1529,7 @@
     <string name="voice_writing_delete_all">刪除全部 %1$d 條語音寫法？</string>
     <string name="voice_writing_delete_all_unread">刪除全部 %1$d 條語音寫法，連同讀不懂的 %2$d 行？</string>
     <string name="voice_writing_import_counts">新增 %1$d 條，更新 %2$d 條，略過 %3$d 行</string>
+    <string name="voice_writing_import_done">新增 %1$d 條，更新 %2$d 條</string>
     <string name="voice_writing_import_full">「%1$s」：語音寫法已滿 500 條</string>
     <string name="voice_writing_newer">語音寫法是新版本的輸入法存的，這個版本讀不了，也不會改動它</string>
     <string name="voice_writing_unread">語音寫法裡有 %1$d 行讀不懂，沒有用上，其餘照常：到 設定 → 語音輸入 → 語音寫法 看看</string>
@@ -1684,6 +1690,11 @@
     <string name="shortcut_redo">重做</string>
     <string name="shortcut_clear">清除</string>
     <string name="shortcut_restore">恢復剛刪除的</string>
+    <string name="shortcut_repeat_commit">重複上屏</string>
+    <string name="shortcut_cursor_left">游標左移</string>
+    <string name="shortcut_cursor_right">游標右移</string>
+    <string name="shortcut_cursor_up">游標上移</string>
+    <string name="shortcut_cursor_down">游標下移</string>
     <string name="shortcut_field_start">游標到開頭</string>
     <string name="shortcut_field_end">游標到結尾</string>
     <string name="shortcut_select_to_start">選取至文首</string>
@@ -1721,6 +1732,11 @@
     <string name="shortcut_mark_redo">重做</string>
     <string name="shortcut_mark_clear">清除</string>
     <string name="shortcut_mark_restore">恢復</string>
+    <string name="shortcut_mark_repeat_commit">重複</string>
+    <string name="shortcut_mark_cursor_left">左移</string>
+    <string name="shortcut_mark_cursor_right">右移</string>
+    <string name="shortcut_mark_cursor_up">上移</string>
+    <string name="shortcut_mark_cursor_down">下移</string>
     <string name="shortcut_mark_field_start">開頭</string>
     <string name="shortcut_mark_field_end">結尾</string>
     <string name="shortcut_mark_select_to_start">選首</string>
@@ -1766,6 +1782,7 @@
     <string name="candidate_reading_pinyin_said">候選詞注音：拼音</string>
     <string name="candidate_reading_zhuyin_said">候選詞注音：注音符號</string>
     <string name="chaizi_not_here">這裡不能拆字：只有拼音和雙拼能拆，設定裡的「拆字」也要開著</string>
+    <string name="nothing_to_repeat">還沒有可以重複的內容</string>
     <string name="nothing_to_restore">沒有可恢復的內容</string>
     <string name="nothing_to_copy">沒有內容可以複製</string>
     <string name="cannot_select_here">這個輸入框不能選取文字</string>
@@ -1782,6 +1799,8 @@
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>
+    <string name="shortcut_press">按鍵</string>
+    <string name="shortcut_press_said">按鍵 %1$s</string>
     <string name="shortcut_change">換</string>
     <string name="shortcut_page_full">全鍵盤</string>
     <string name="shortcut_page_nine">九鍵</string>
@@ -2216,6 +2235,7 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展開候選右邊那一列成立，這塊鍵盤上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 開關和 action:filter-… 只在展開候選底欄起作用，這塊鍵盤上沒用</string>
+    <string name="layout_finding_table_extras">缺 ; 或 * 鍵，碼表不能用；拼音、雙拼、英文能用</string>
     <string name="layout_finding_full_lacks">數字鍵盤缺 %1$s：數字框裡打不出來（比如金額的負號、小數點）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>
     <string name="layout_finding_split_scaled">分體時這一行在「%2$s」有 %1$s 個鍵，不是 9 或 10 個，分不成左右兩半，只能整行縮小</string>

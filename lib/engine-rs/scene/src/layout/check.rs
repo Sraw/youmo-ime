@@ -155,7 +155,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 16] = [
+pub const FEATURES: [(&str, &str); 17] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -177,10 +177,11 @@ pub const FEATURES: [(&str, &str); 16] = [
     ("commands-080", "0.8.0"),
     // an older app does not read the layout
     (text::SP_KEYS, "0.8.1"),
+    ("commands-081", "0.8.1"),
 ];
 
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
-pub const KEYS: [&str; 40] = [
+pub const KEYS: [&str; 41] = [
     // errors
     "read",
     "newer",
@@ -223,6 +224,7 @@ pub const KEYS: [&str; 40] = [
     "scroll-tight",
     "backspace-top",
     "expanded-bottom",
+    "table-extras",
 ];
 
 pub const MAX_ID: usize = 32;
@@ -298,7 +300,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     for f in ruled {
         new_rule(f, &mut errors, &mut warnings);
     }
-    let ims = ims(layout, sources);
+    let ims = ims(layout, &fragments, sources);
     let all = scenes(layout, &ims, &pads);
     let shown = shown(layout, &fragments, &all);
     for f in shown.errors {
@@ -326,6 +328,9 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     }
     if layout.family != EXPANDED_BOTTOM && uses_bar(layout) {
         warnings.push(found(0, "expanded-bottom", &[]));
+    }
+    if layout.family == "letters" && !table_extras(layout, &fragments) {
+        warnings.push(found(0, "table-extras", &[]));
     }
     if strict {
         warnings.extend(gap_looks(source));
@@ -534,6 +539,9 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     if own_keys(layout).iter().any(|k| states(k, &k.attrs).iter().any(sp_keys)) {
         out.push(text::SP_KEYS);
     }
+    if acts.iter().any(|(_, a)| COMMANDS_081.contains(&a.as_str()) || a.starts_with(PRESS)) {
+        out.push("commands-081");
+    }
     if own_cells(layout).any(|c| matches!(c, Cell::Slot(s) if s.kind == reader::SCROLL)) {
         out.push("scroll");
     }
@@ -587,6 +595,17 @@ const COMMANDS_080: [&str; 16] = [
     "shortcut:toolbar",
     "shortcut:panel",
 ];
+
+const COMMANDS_081: [&str; 5] = [
+    "shortcut:repeat_commit",
+    "shortcut:cursor_left",
+    "shortcut:cursor_right",
+    "shortcut:cursor_up",
+    "shortcut:cursor_down",
+];
+
+/// 按键: another key's tap.
+const PRESS: &str = "shortcut:press_";
 
 fn uses_flag(layout: &Layout, flag: &str) -> bool {
     conditions(layout).iter().any(|c| c.any_of.iter().any(|g| g.iter().any(|t| t.name == flag)))
@@ -1153,8 +1172,11 @@ fn types(send: Option<&str>) -> bool {
         })
 }
 
+// 按键 types one character, as text would
 fn is_command(a: &str) -> bool {
-    a.starts_with("shortcut:") || reader::WORDS.contains(&a) || (a.starts_with("sym:") && !types(Some(a)))
+    a.starts_with("shortcut:") && !a.starts_with(PRESS)
+        || reader::WORDS.contains(&a)
+        || (a.starts_with("sym:") && !types(Some(a)))
 }
 
 // the rest is told once the app can read, build or look through it
@@ -1197,11 +1219,31 @@ pub(crate) fn groups_of(layout: &Layout, fragments: &OMap<String, Fragment>) -> 
     keys_in(&cells(layout, fragments)).filter_map(|k| k.letters.as_ref().map(|l| l.rows.join(" "))).collect()
 }
 
+/// Whether a table's codes beside the letters, `;` and `*`, can be tapped on it: by a key shown for them (table-extra=)
+/// or one always there that types it. Its file's swipes and long presses are no way to them.
+pub fn table_extras(layout: &Layout, fragments: &OMap<String, Fragment>) -> bool {
+    let rows = layout.parts.iter().flat_map(|part| match part {
+        Part::Row(row) => std::slice::from_ref(row),
+        Part::Include(inc) => oget(fragments, inc.src.as_str()).map_or(&[][..], |f| &f.rows),
+    });
+    let keys: Vec<(&Row, &Key)> = rows.flat_map(|r| r.cells.iter().filter_map(as_key).map(move |k| (r, k))).collect();
+    let types = |(row, k): &(&Row, &Key), extra: &str, sends: &[&str]| {
+        let own = [&row.condition, &k.condition].into_iter().flatten();
+        own.clone().chain(k.variants.iter().map(|v| &v.condition)).flat_map(|c| &c.any_of).flatten().any(|t| {
+            t.name == "table-extra" && !t.negated && t.values.as_ref().is_none_or(|v| v.iter().any(|v| v == extra))
+        }) || own.count() == 0 && oget(&k.attrs.actions, "send").is_some_and(|s| sends.contains(&s.as_str()))
+    };
+    [("semicolon", [";", "shortcut:press_u003b"]), ("star", ["*", "shortcut:press_u002a"])]
+        .iter()
+        .all(|(extra, sends)| keys.iter().any(|k| types(k, extra, sends)))
+}
+
 // 双拼 on a grouped board of every letter, as the engine's types_all takes it
-fn ims(layout: &Layout, sources: &Sources) -> Vec<String> {
+fn ims(layout: &Layout, fragments: &OMap<String, Fragment>, sources: &Sources) -> Vec<String> {
     let list = |l: &[&str]| l.iter().map(|s| s.to_string()).collect();
     match layout.family.as_str() {
-        "letters" => list(&["pinyin", "shuangpin", "english", "table"]),
+        "letters" if table_extras(layout, fragments) => list(&["pinyin", "shuangpin", "english", "table"]),
+        "letters" => list(&["pinyin", "shuangpin", "english"]),
         "nine" => list(&["pinyin", "shuangpin", "english"]),
         "grouped" => {
             let groups = groups_of(layout, &base_fragments(layout, sources));

@@ -57,7 +57,7 @@ pub fn own_ways(slots: &SwipeSlots, key: &str, ways: Ways) -> Ways {
     let own = |way| {
         ways.on(way)
             && slots.is_set_way(key, way)
-            && matches!(slots.resolve_way(key, way), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
+            && !matches!(slots.resolve_way(key, way), SwipeSlot::First | SwipeSlot::Empty)
     };
     Ways { up: own(Way::Up), down: own(Way::Down), left: own(Way::Left), right: own(Way::Right) }
 }
@@ -142,7 +142,7 @@ pub fn decide(key: &SwipedKey, ways: Ways, lift: Lift, password: bool, now: &dyn
         SwipeSlot::First | SwipeSlot::Empty => nothing,
         SwipeSlot::Text { text, variables: true, .. } if TextVariables::expand(text, &now()).is_empty() => nothing,
         SwipeSlot::Command { command, .. } if password && command.reads_field() => Outcome::Cancel,
-        SwipeSlot::Text { .. } | SwipeSlot::Command { .. } => Outcome::Shortcut(slot.shortcut()),
+        SwipeSlot::Text { .. } | SwipeSlot::Command { .. } | SwipeSlot::Press(_) => Outcome::Shortcut(slot.shortcut()),
     }
 }
 
@@ -200,7 +200,7 @@ pub fn unguarded_ways(slots: &SwipeSlots, key: &str, ways: Ways) -> Ways {
 /// (a/c/x/v/z/y's): with 只从没有下滑命令的键起笔 no stroke starts on it, 横 being a swipe across. 长按首选 and an empty
 /// slot are none.
 pub fn has_stroke_command(slots: &SwipeSlots, key: &str, ways: Ways) -> bool {
-    [Way::Down, Way::Left, Way::Right].into_iter().any(|way| {
-        ways.on(way) && matches!(slots.resolve_way(key, way), SwipeSlot::Text { .. } | SwipeSlot::Command { .. })
-    })
+    [Way::Down, Way::Left, Way::Right]
+        .into_iter()
+        .any(|way| ways.on(way) && !matches!(slots.resolve_way(key, way), SwipeSlot::First | SwipeSlot::Empty))
 }

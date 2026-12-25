@@ -142,6 +142,8 @@ pub struct Engines<'d> {
     scheme_seen: Option<(u64, i64)>,
     /// The undo of the last act the management door made undoable, run when the record takes it back.
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
+    /// The added words an edit leaves, the one it made among them, spared where the record forgets their text.
+    pub(super) edited: Vec<crate::user::Entry>,
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
     // what the last answer left shown, and whether the habits changed over it: [Engines::set_use_habits]
@@ -201,6 +203,7 @@ impl<'d> Engines<'d> {
             scheme_asked: String::new(),
             scheme_seen: None,
             undo: None,
+            edited: Vec::new(),
             ink_ended_before: NO_PIECE,
             left: Left::Nothing,
             habits_due: false,
@@ -542,7 +545,7 @@ impl<'d> Engines<'d> {
         if !texts.is_empty() {
             let mut lexicon = self.parts.lexicon.borrow_mut();
             let added: HashSet<Text> = lexicon.added_texts().into_iter().collect();
-            texts.iter().filter(|t| added.contains(*t)).for_each(|t| lexicon.un_add(t));
+            texts.iter().filter(|t| added.contains(*t)).for_each(|t| lexicon.un_add(t, &self.edited));
         }
         self.backup_if_due();
     }

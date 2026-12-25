@@ -47,7 +47,7 @@
 | 26 键（`qwerty.xml`）的 ⇧ 和分词 | 0.6.1 起内置的在打拼音、双拼时把 ⇧（`when="!table !composing"`）换成分词键（`id="apostrophe" role="apostrophe" label="分词" send="'" shortcut="separator" when="composing !table"`），`composing` 在 26 键上只在码表和这时为真。升级到 0.6.1 时，已经装好的主题包自带的 `qwerty.xml` 改写一次：⇧ 的 `when=` 加上打拼音、双拼时让位的条件，紧跟着插一个同宽、同样子（照抄 ⇧ 写了的 `kind`、`width`、`rows`、`split`、`margin`、`face`、`class`）的分词键，其余一字不动；已经有分词键（或打字时发 `'` 的键、`id="apostrophe"` 的键）、App 本来就不用、不是 UTF-8、⇧ 在包自己的片段（`<include>` 的文件）里、或两个 ⇧ 会同时出现的不改。恢复 0.6.1 之前做的备份带进来的主题包也改一次。之后导入的、恢复 0.6.1 及以后做的备份带进来的照包里写的：主题、自定义布局自带的 `qwerty.xml` 没写分词键的，⇧ 一直是 ⇧：打拼音、双拼时也画 ⇧、念「Shift」，点、双击、长按锁定大写和别的键上滑出的大写都照旧是 Shift，不打 `'`；要分词就照内置的加这一键。写了 `when="… composing"` 的键注意：0.6.1 起 26 键的 `composing` 在打拼音、双拼时也为真（以前只在码表打字时）。 |
 | 主题自带的分组键（如 `g18/we`） | 长按一行是这个键自己的字母（`letters=`，合并了键就是合并后的字母），角标是内置 14/18 键上同名键的那个（按名字，不按排在第几：17 键把 H 和 JK 并成一键，后面 L 的角标照旧是 `-`），符号是内置的；用户可以在设置里改整份列表（行也能改）。 |
 
-布局里按标点转换显示的 `{punct:x}`：`label=` 里最多写四个字符（如九键 1 的 `{punct:,.?!}`，每个都按标点转换显示），`alt=`、`a11y=` 里只能写一个，写多个时这个属性读不进来（报错）。0.6.0 测试版只认一个字符，要给它们用的包别写多个。
+布局里按标点转换显示的 `{punct:x}`：`label=` 里最多写四个字符（如九键 1 的 `{punct:,.?!}`，每个都按标点转换显示；0.8.1 起 `shortcut="t9/1"` 的键旁边有九键的标点列时，这一处写的是它长按列表的前几个，见[布局格式](layout-format.md)；主题用 `hidden="true"` 藏起这个键的字、自己画了图的，仍是 `，。？！`），`alt=`、`a11y=` 里只能写一个，写多个时这个属性读不进来（报错）。0.6.0 测试版只认一个字符，要给它们用的包别写多个。
 
 内置布局不再写 `swipe-up`、`alt`，功能键也不写 `<popup>`、`long-press`、`swipe-up`；0.6.0 网页主题制作的示例「薄荷 17 键」的 `layouts/k18.xml` 保留 0.6.0 的写法（每个分组键写着它的角标），现在留作测试数据（`lib/keyboard-scene/src/commonTest/data/mint-k17`），是旧主题包能照常导入的样例：写的和按名字取的内置角标逐个相同，不提醒；0.6.1 导入它时这块 17 键放进 **外观 → 布局**（下一节）。
 
@@ -167,20 +167,21 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 <icon name="backspace-pressed" src="icon-backspace-p.webp" tint="true"/>
 ```
 
-- **PNG、WebP 图标**（0.6.3 起，要写 `min-app="0.6.3"`）：和 SVG 画在同一个框里，保持比例、缩放到放进框里并居中，但不会放大到超过原图的 3 倍（框更大时按 3 倍居中）。`tint` 只能写在 PNG、WebP 上（写在 SVG 上是错误）：`false`（默认）保留图片自己的颜色，只把 `icon-color` 的透明度乘上去，`icon-color` 是 `transparent` 时不画；`true` 把图片当蒙版，只用它的透明度，颜色用 `icon-color`（单色图标这样写，按下时还能换颜色）。
+- **PNG、WebP 图标**（0.6.3 起，要写 `min-app="0.6.3"`）：和 SVG 画在同一个框里，保持比例、缩放到放进框里并居中（鸿蒙的工具栏、候选栏和编辑面板上只换 SVG 的，PNG、WebP 的还不换），但不会放大到超过原图的 3 倍（框更大时按 3 倍居中）。`tint` 只能写在 PNG、WebP 上（写在 SVG 上是错误）：`false`（默认）保留图片自己的颜色，只把 `icon-color` 的透明度乘上去，`icon-color` 是 `transparent` 时不画；`true` 把图片当蒙版，只用它的透明度，颜色用 `icon-color`（单色图标这样写，按下时还能换颜色）。
 - **按下、锁定时换一张**：在键的 `icon` 部位上写 `content="icon(名字)"`（见属性表），比如 `key[role=backspace]:pressed icon`、`key[role=shift]:locked icon`。
 
-- **替换自带图标**：名字和输入法自带的图标相同时，键盘里凡是画这个图标的地方都换成主题的：键上的图标、角标、Shift 的三种状态、回车随动作变的图标、按键气泡、长按弹出和键盘里画的菜单弹出层，还有候选栏、工具栏、剪贴板条、悬浮键盘的条、单手模式旁边空白里的按钮、接实体键盘时的浮动候选窗、状态面板（工具栏的 ⋯）和编辑面板里的按钮。只有设置页面、系统样式的长按菜单不换。鸿蒙版的编辑面板、iPhone 版的工具栏和各面板还不换。**一个名字一个意思**：做同一件事的地方用同一个名字，换一次处处都换，比如 `undo` 既是快捷键的撤销、也是工具栏的撤销，`clipboard` 是快捷键的、工具栏的、剪贴板条和编辑面板的剪贴板。每个状态、每种动作是一个名字，只换写了的那个：`shift` 只换没按下时的 Shift，单次和锁定是 `shift-once`、`shift-locked`；`enter` 只换换行时的回车；工具栏收着时的菜单键是 `toolbar-expand`，展开时是 `toolbar-collapse`。没写的名字各处画自己自带的图，所以同一个名字在不同地方自带的图可以不一样（`hide-keyboard` 在栏上是 ▾，在键上是带 ⌄ 的键盘；`choose-keyboard` 在栏上是九个点，在键上是键盘），主题写了就是同一张。键上的图标和角标互相让开时，自带的图标按画出来的线条算（比如 `short-text` 只算两条横线，`backspace` 只算 24 格方块里中间 18 格高的那一块），主题换掉的图标、某个状态用 `content` 换成另一个图标的（比如 `:pressed` 时画别的），按整个方块算。自带图标的名字：
+- **替换自带图标**：名字和输入法自带的图标相同时，键盘里凡是画这个图标的地方都换成主题的：键上的图标、角标、Shift 的三种状态、回车随动作变的图标、按键气泡、长按弹出和键盘里画的菜单弹出层，还有候选栏、工具栏、剪贴板条、悬浮键盘的条、单手模式旁边空白里的按钮、接实体键盘时的浮动候选窗、状态面板（工具栏的 ⋯）和编辑面板里的按钮。只有设置页面、系统样式的长按菜单不换。**一个名字一个意思**：做同一件事的地方用同一个名字，换一次处处都换，比如 `undo` 既是快捷键的撤销、也是工具栏的撤销，`clipboard` 是快捷键的、工具栏的、剪贴板条和编辑面板的剪贴板。每个状态、每种动作是一个名字，只换写了的那个：`shift` 只换没按下时的 Shift，单次和锁定是 `shift-once`、`shift-locked`；`enter` 只换换行时的回车；工具栏收着时的菜单键是 `toolbar-expand`，展开时是 `toolbar-collapse`。没写的名字各处画自己自带的图，所以同一个名字在不同地方自带的图可以不一样（`hide-keyboard` 在栏上是 ▾，在键上是带 ⌄ 的键盘；`choose-keyboard` 在栏上是九个点，在键上是键盘），主题写了就是同一张。键上的图标和角标互相让开时，自带的图标按画出来的线条算（比如 `short-text` 只算两条横线，`backspace` 只算 24 格方块里中间 18 格高的那一块），主题换掉的图标、某个状态用 `content` 换成另一个图标的（比如 `:pressed` 时画别的），按整个方块算。自带图标的名字：
 
   | 用在 | 名字 |
   |---|---|
   | 回车（随输入框要的动作） | `enter`（换行）、`go`、`search`、`send`、`next`、`done`、`previous` |
   | 键 | `backspace`、`language`、`space`、`shift`、`shift-once`、`shift-locked`、`number-pad`、`lock`、`lock-open`（符号面板的锁；剪贴板条右边的锁也是这两个：锁着是 `lock`，没锁是 `lock-open`）、`emoji`、`voice`、`arrow-upward`、`arrow-downward`；自己设的下滑文字放不下时画的 `short-text`（两条横线，放不下就不画） |
-  | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`symbols`（符号面板）、`number-pad`（数字键盘）、`chaizi`（拆字）、`trad-simp`（繁体开着）、`full-width`（全角）、`punctuation`（中英文标点）、`candidate-reading`（候选词注音）、`handwriting`（手写）、`floating`（悬浮键盘）、`toolbar`（展开/收起工具栏）、`choose-keyboard`、`language`（切输入法，和地球键、工具栏的切换输入法同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`、`more`（打开 ⋯ 面板，和工具栏的 **⋯** 同一个）；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`；`filter-kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone-1`、`tone-2`、`tone-3`、`tone-4`（一声…四声） |
-  | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`word-hint`（单词提示开着）、`word-hint-off`（关着）、`number-row`（密码框里工具栏的 **数字行**）、`cursor-left`、`cursor-right`（**向左移动光标**、**向右移动光标**）、`key-sound`（工具栏的 **按键音** 开着）、`key-sound-off`（关着）、`vibration`（**振动** 开着）、`vibration-off`（关着）；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
+  | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`repeat-commit`（重复上屏）、`cursor-left`、`cursor-right`、`cursor-up`、`cursor-down`（光标移一格；工具栏的 **向左移动光标**、**向右移动光标** 也是前两个）、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`symbols`（符号面板）、`number-pad`（数字键盘）、`chaizi`（拆字）、`trad-simp`（繁体开着）、`full-width`（全角）、`punctuation`（中英文标点）、`candidate-reading`（候选词注音）、`handwriting`（手写）、`floating`（悬浮键盘）、`toolbar`（展开/收起工具栏）、`choose-keyboard`、`language`（切输入法，和地球键、工具栏的切换输入法同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`、`more`（打开 ⋯ 面板，和工具栏的 **⋯** 同一个）；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`；`filter-kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone-1`、`tone-2`、`tone-3`、`tone-4`（一声…四声） |
+  | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`word-hint`（单词提示开着）、`word-hint-off`（关着）、`number-row`（密码框里工具栏的 **数字行**）、`key-sound`（工具栏的 **按键音** 开着）、`key-sound-off`（关着）、`vibration`（**振动** 开着）、`vibration-off`（关着）；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
   | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态（前一个是开着）：`punctuation`（同上）、`punctuation-off`（中文标点）、`full-width`（同上）、`full-width-off`（全角）、`prediction`、`prediction-off`（联想）；中文标点、全角放到工具栏上时栏上的按钮也用这两对名字 |
 
   菜单键：主题两个都没写时，自带的 ⌄ 像以前一样转着变；写了其中一个，就不转，两个状态之间淡入淡出（150 ms，「禁用动画」开着时直接换），没写的那个状态画自带的 ⌄（收着时朝右，展开时朝左；从右往左排的语言反过来）。图标画在各处自带图标的位置和大小上，着色用那里的颜色：工具栏按钮开着时用 `toolbar:selected` 的 `icon-color`。没有意义名字的不换：状态面板里别的输入法自带的开关（比如 unikey 的）、编辑面板的方向键和单手、分体时旁边空白里左右挪键盘的箭头（指方向，不是一件事的图标）、标题栏的返回、剪贴板的全部删除。栏和状态面板的名字在键上也能用（主题自带布局的 `icon=`、`icon(名字)`），没换时画的是它在栏上自带的图。
+- `repeat-commit`、`cursor-up`、`cursor-down` 是 0.8.1 加的名字，更早的版本导入时警告「不会画」。
 - `symbols`、`chaizi`、`candidate-reading`、`filter-kind`、`singles`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`toolbar` 是 0.8.0 加的名字，更早的版本导入时警告「不会画」。
 - `cursor-left`、`cursor-right`、`key-sound`、`key-sound-off`、`vibration`、`vibration-off` 是 0.7.3 加的名字，更早的版本导入时警告「不会画」（那时工具栏没有这几个按钮）。
 - `number-row` 是 0.7.1 加的名字，更早的版本导入时警告「不会画」（那时密码框里没有这个按钮）。
@@ -261,9 +262,9 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 | `popup`、`preview`、`menu` | 长按弹出的候选、按下时的气泡、菜单（回车长按、空格上滑的编辑菜单；`menu:selected` 是手指所在的那一格） |
 | `panel` | 剪贴板、符号等原生面板的底 |
 | `bar`、`candidate`、`candidates-divider`、`candidates-panel` | 候选栏的底、一个候选、候选间的分隔线、展开的候选面板 |
-| `preedit`、`toolbar` | 正在输入的编码、工具栏按钮（`:selected` 是开着的开关）；iPhone 版还只用它的颜色，鸿蒙版还不画亮着的工具栏按钮 |
-| `frame`、`handle`、`side-button`、`split-gap`、`navbar` | 窗口外框、悬浮键盘的拖动条、单手模式侧边按钮、分体键盘中缝、导航栏；iPhone 版、鸿蒙版的单手模式侧边按钮还不照它画 |
-| `clipboard`、`picker`、`editing`、`voice` | 剪贴板、符号表情、文本编辑、语音面板；iPhone 版还只用它的颜色，鸿蒙版的剪贴板卡片、编辑和语音面板还不照它画 |
+| `preedit`、`toolbar` | 正在输入的编码、工具栏按钮（`:selected` 是开着的开关） |
+| `frame`、`handle`、`side-button`、`split-gap`、`navbar` | 窗口外框、悬浮键盘的拖动条、单手模式侧边按钮、分体键盘中缝、导航栏 |
+| `clipboard`、`picker`、`editing`、`voice` | 剪贴板、符号表情、文本编辑、语音面板（iPhone 版没有语音面板） |
 
 每个部件只认一部分属性；设了它不认的属性会有提醒，不生效。
 
@@ -390,7 +391,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 | 整个包 | 300 个文件，单个文件 32 MB，解压后合计 64 MB |
 | `theme.xml` | 1 MB；样式 4100 个，所有 `select` 里的选择器一共 20000 个，一个元素的属性 256 个，颜色 200 个，字体 4 个，图标 200 个（SVG 和 PNG、WebP 一起算），贴纸用到的文件 120 个 |
 | 背景图（原图和裁剪图） | 边长 4096 像素 |
-| 键面图片（`image()`） | 边长 1024 像素，单张 2 MB |
+| 键面图片（`image()`） | 边长 1024 像素，单张 2 MB；一个主题的键面图片和特效图片解开后（宽 × 高 × 4 字节）合起来超过 12 MB 照样能导入，但安卓上全部缩小一半或更多来画，可能发糊 |
 | 特效图片（`effect` 里的文件） | `.png` 或 `.webp`，128 KB，边长 256 像素 |
 | 预览图 | `.png` 或 `.webp`，512 KB，边长 2048 像素 |
 | 按键音 | `.ogg`（Vorbis）、`.wav`（8/16 位 PCM）或 `.mp3`，单个 100 KB、1 秒、1–2 声道、8000–48000 Hz；`<sound>` 最多 16 个；所有声音文件合起来 64 个、解码后 8 MB；单个按键的 `<key>` 256 个（见 `<sounds>`） |

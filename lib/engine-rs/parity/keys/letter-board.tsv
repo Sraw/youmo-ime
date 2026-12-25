@@ -586,6 +586,16 @@ run	PinyinNine+400	9@0 9@100 9@200 9@300 9@400	U+F0409?X U+F0031?Y U+F0032?Z U+F
 run	PinyinNine+400	5@0c 5@700c 5@1300c	U+F0405?K U+F0405?K U+F0405?K
 run	PinyinNine+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	U+F0402?B R U+F0402?B U+F001B?C b< U+F0402?B U+F001B?C
 run	PinyinNine+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	U+F0403?E e< U+F0403?E U+F001E?F - U+F0403?E R U+F0403?E
+run	PinyinNine~+400	2@0 2@300 2@900 2@1000 3@1100 0@1200 1@1300	U+F0402?B U+F001B?C U+F0402?B U+F001B?C U+F0403?E U+0030 ～<
+run	PinyinNine~+400	2@0c 2@300c 1@350c 7@500c 7@600c 7@700c 7@800c 7@900c 0@1000c	U+F0402?B U+F001B?C U+F0401 U+F0407?Q U+F002A?R U+F002B?S U+F002C?P U+F0029?Q U+F0400
+run	PinyinNine~+400	1@0 1@100 1@200 1@300 1@400 1@1200 2@1300 1@1400	～< @<～ ……<@ ～<…… @<～ ～< U+F0402?B ～<
+run	PinyinNine~+400	2@0u 2@100 2@200 2@300 3@400u 3@500u 3@2000	U+F0402?B U+F001B?C U+F001C?A U+F001A?B U+F0403?E U+F001E?F U+F0403?E
+run	PinyinNine~+400	4@0s 6@10cs 6@20cs 3@30csu 1@40cs 0@50cs	U+F0404?H U+F0406?N U+F0027?O U+F0403?E U+F0401 U+F0400
+run	PinyinNine~+400	1@0 2@100c 1@200c 1@300	～< U+F0402?B U+F0401 ～<
+run	PinyinNine~+400	9@0 9@100 9@200 9@300 9@400	U+F0409?X U+F0031?Y U+F0032?Z U+F0033?W U+F0030?X
+run	PinyinNine~+400	5@0c 5@700c 5@1300c	U+F0405?K U+F0405?K U+F0405?K
+run	PinyinNine~+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	U+F0402?B R U+F0402?B U+F001B?C b< U+F0402?B U+F001B?C
+run	PinyinNine~+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	U+F0403?E e< U+F0403?E U+F001E?F - U+F0403?E R U+F0403?E
 run	ShuangpinNine	2@0 2@300 2@900 2@1000 3@1100 0@1200 1@1300	U+F8F4 U+F8F4 U+F8F4 U+F8F4 U+F8F5 U+0030 ，<
 run	ShuangpinNine	2@0c 2@300c 1@350c 7@500c 7@600c 7@700c 7@800c 7@900c 0@1000c	U+F8F4 U+F8F4 U+0027 U+F8F9 U+F8F9 U+F8F9 U+F8F9 U+F8F9 U+0030
 run	ShuangpinNine	1@0 1@100 1@200 1@300 1@400 1@1200 2@1300 1@1400	，< ，< ，< ，< ，< ，< U+F8F4 ，<
@@ -626,6 +636,16 @@ run	EnglishNine+400	9@0 9@100 9@200 9@300 9@400	w<*?x x<w?y y<x?z z<y?w w<z?x
 run	EnglishNine+400	5@0c 5@700c 5@1300c	j<*?k j<*?k j<*?k
 run	EnglishNine+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	a<*?b R a<*?b b<a?c b<* a<*?b b<a?c
 run	EnglishNine+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	D<*?E e<* D<*?E E<D?F - d<*?e R d<*?e
+run	EnglishNine~+400	2@0 2@300 2@900 2@1000 3@1100 0@1200 1@1300	a<*?b b<a?c a<*?b b<a?c d<*?e U+0030 ～<
+run	EnglishNine~+400	2@0c 2@300c 1@350c 7@500c 7@600c 7@700c 7@800c 7@900c 0@1000c	a<*?b b<a?c U+0027 p<*?q q<p?r r<q?s s<r?p p<s?q U+0030
+run	EnglishNine~+400	1@0 1@100 1@200 1@300 1@400 1@1200 2@1300 1@1400	～< @<～ ……<@ ～<…… @<～ ～< a<*?b ～<
+run	EnglishNine~+400	2@0u 2@100 2@200 2@300 3@400u 3@500u 3@2000	A<*?B B<A?C C<B?A A<C?B D<*?E E<D?F d<*?e
+run	EnglishNine~+400	4@0s 6@10cs 6@20cs 3@30csu 1@40cs 0@50cs	U+F0044* U+F0046* U+F0046* U+F004D* U+0027 U+0030
+run	EnglishNine~+400	1@0 2@100c 1@200c 1@300	～< a<*?b U+0027 ～<
+run	EnglishNine~+400	9@0 9@100 9@200 9@300 9@400	w<*?x x<w?y y<x?z z<y?w w<z?x
+run	EnglishNine~+400	5@0c 5@700c 5@1300c	j<*?k j<*?k j<*?k
+run	EnglishNine~+400	2@0 R@100 2@200 2@300 =b@400 2@500 2@600	a<*?b R a<*?b b<a?c b<* a<*?b b<a?c
+run	EnglishNine~+400	3@0u =e@100 3@200u 3@300 =!@400 3@500 R@550 3@600	D<*?E e<* D<*?E E<D?F - d<*?e R d<*?e
 pick	Pinyin14	a	-	a<
 pick	Pinyin14	U	-	U+F04D1
 pick	Pinyin14	u	-	u<
@@ -698,20 +718,20 @@ pick	EnglishNine	ㄦ	-	-
 pick	EnglishNine	ㄦ	s	-
 pick	EnglishNine	˙	-	-
 pick	EnglishNine	˙	s	-
-pick	ZhuyinNine	a	-	-
-pick	ZhuyinNine	U	-	-
-pick	ZhuyinNine	u	-	-
-pick	ZhuyinNine	Z	-	-
-pick	ZhuyinNine	3	-	-
+pick	ZhuyinNine	a	-	a<
+pick	ZhuyinNine	U	-	U<
+pick	ZhuyinNine	u	-	u<
+pick	ZhuyinNine	Z	-	Z<
+pick	ZhuyinNine	3	-	3<
 pick	ZhuyinNine	!	-	-
 pick	ZhuyinNine	ㄉ	-	U+F0465
 pick	ZhuyinNine	ㄦ	-	U+F0482
 pick	ZhuyinNine	˙	-	U+F0460
-pick	ZhuyinFull	a	-	-
-pick	ZhuyinFull	U	-	-
-pick	ZhuyinFull	u	-	-
-pick	ZhuyinFull	Z	-	-
-pick	ZhuyinFull	3	-	-
+pick	ZhuyinFull	a	-	a<
+pick	ZhuyinFull	U	-	U<
+pick	ZhuyinFull	u	-	u<
+pick	ZhuyinFull	Z	-	Z<
+pick	ZhuyinFull	3	-	3<
 pick	ZhuyinFull	!	-	-
 pick	ZhuyinFull	ㄉ	-	U+F0494
 pick	ZhuyinFull	ㄦ	-	U+F04B1

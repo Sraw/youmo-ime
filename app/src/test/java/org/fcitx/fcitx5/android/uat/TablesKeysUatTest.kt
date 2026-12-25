@@ -23,6 +23,8 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,7 +103,8 @@ class TablesKeysUatTest {
         h.capture("TablesKeysUatTest/cangjie_roots", h.inputView)
         h.told(cangjie.copy(labels = KeyLabels.NONE))
         assertTrue(h.texts().toString(), "a" in h.texts() && "日" !in h.texts())
-        assertNull(h.keyWithId(R.id.button_star))
+        // l's corner has a * too, but types it as it is: the wildcard keeps its key
+        assertNotNull(h.keyWithId(R.id.button_star))
     }
 
     @Test
@@ -259,6 +262,22 @@ class TablesKeysUatTest {
         h.switchTo(entry(InputMethodCatalog.WUBI, "五笔"))
         h.told(wubi())
         assertNull(h.keyWithId(R.id.button_semicolon))
+    }
+
+    // a swipe that types the mark is no code: the key stays, but where one is set to press it
+    @Test
+    @Uat("TBL-131")
+    fun aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes() {
+        val erbi = TableKeyboard(InputMethodCatalog.ERBI, setOf(';', '\'', ',', '.', '/'), false, KeyLabels.NONE, null)
+        fun shown(im: String, name: String, table: TableKeyboard, slot: SwipeSlot): List<Boolean> {
+            prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/m", up = true, slot).serialize())
+            val h = harness(im, name, table)
+            return listOf(R.id.button_semicolon, R.id.button_star).map { h.keyWithId(it) != null }.also { h.close() }
+        }
+        assertEquals(listOf(true, false), shown(InputMethodCatalog.ERBI, "二笔", erbi, SwipeSlot.Text(";")))
+        assertEquals(listOf(false, true), shown(InputMethodCatalog.CANGJIE, "仓颉", cangjie, SwipeSlot.Text("*")))
+        assertEquals(listOf(false, false), shown(InputMethodCatalog.ERBI, "二笔", erbi, SwipeSlot.Press(';')))
+        h = null
     }
 
     // the key after L in the right half, the room between the halves giving way, the keyboard no wider

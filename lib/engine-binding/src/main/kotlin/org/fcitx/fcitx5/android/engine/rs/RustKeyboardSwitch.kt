@@ -114,11 +114,11 @@ class RustMultiTap(timeout: Long) {
     var typed: String = ""
 
     /** [MultiTap.marks]. */
-    var marks: Map<String, String> = emptyMap()
+    var marks: List<String> = emptyList()
 
     private fun afresh() {
         typed = ""
-        marks = emptyMap()
+        marks = emptyList()
     }
 
     /** [MultiTap.press]. */

@@ -56,7 +56,7 @@
   // what a value may be, said after what is wrong with it
   const SHOULD = {
     radius: () => '写 0 到 ' + L().lengthDp + 'dp，比如 8dp', inset: () => '写 0 到 ' + L().lengthDp + 'dp，比如 3dp', border: () => '写「粗细 颜色」，粗细不超过 ' + L().borderDp + 'dp，比如 1dp #cccccc',
-    shadow: () => '写「横移 竖移 模糊 颜色」，移动不超过 ' + L().offsetDp + 'dp、模糊不超过 ' + L().blurDp + 'dp，比如 0dp 1dp 2dp #33000000', depth: () => '写「厚度 颜色」，厚度不超过 ' + L().depthDp + 'dp，比如 2dp #888888',
+    shadow: () => '写「横移 竖移 模糊 颜色」，移动不超过 ' + L().offsetDp + 'dp、模糊也不超过 ' + L().offsetDp + 'dp，比如 0dp 1dp 2dp #33000000', depth: () => '写「厚度 颜色」，厚度不超过 ' + L().depthDp + 'dp，比如 2dp #888888',
     size: () => '写 ' + L().scale[0] + '% 到 ' + L().scale[1] + '%，比如 110%', transition: () => '写时间和快慢，比如 160ms ease-out', weight: () => '写 300、400 或 700',
   };
   SHOULD['inner-shadow'] = SHOULD.shadow;

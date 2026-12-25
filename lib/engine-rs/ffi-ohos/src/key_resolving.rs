@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
-use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
+use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, NAMES};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::KeyCommand;
@@ -46,6 +46,10 @@ pub struct KeysState {
     /// As `up_at`; none: `Left`, `Right`.
     pub left_at: Option<String>,
     pub right_at: Option<String>,
+    /// The nine keys' column, which 1 goes by: `scroll_lists` as stored, English's, the field (`url`, `email` or another).
+    pub scroll_lists: Option<String>,
+    pub english: Option<bool>,
+    pub field: Option<String>,
 }
 
 /// One key's resolver over a layout, its state the last one told.
@@ -119,6 +123,11 @@ impl Keys {
             } else {
                 self.state.command_texts.clone()
             },
+            beside_one: BesideOne {
+                lists: s.scroll_lists.unwrap_or_default().into(),
+                english: s.english.unwrap_or(false),
+                field: s.field,
+            },
         };
         // the same state kept, so the resolver's are kept with it
         if state != self.state {
@@ -171,6 +180,11 @@ impl Keys {
         marks_json(&self.keys.marks(&self.state))
     }
 
+    /// The characters its keys are set to press, for `tableExtra` and 微软's `;`.
+    pub fn pressed(&mut self) -> String {
+        self.keys.pressed(&self.state)
+    }
+
     /// The env's `alts`: what a swipe or a long press types first, by key name.
     pub fn readings(&mut self) -> HashMap<String, String> {
         self.keys.readings(&self.state).iter().cloned().collect()
@@ -190,9 +204,9 @@ fn at_name(at: At) -> &'static str {
 fn marks_json(m: &MarkSettings) -> String {
     let shortcuts = default_marks::json(&m.shortcuts);
     let shortcuts = shortcuts.trim_end().strip_suffix('}').unwrap_or("{");
-    let user: Vec<String> = m.user.iter().map(|u| default_marks::quote(u)).collect();
+    let quoted = |texts: &[String]| texts.iter().map(|t| default_marks::quote(t)).collect::<Vec<_>>().join(", ");
     format!(
-        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}]}}",
+        "{shortcuts}, \"upAt\": \"{}\", \"downAt\": \"{}\", \"leftAt\": \"{}\", \"rightAt\": \"{}\", \"charShortcuts\": {}, \"upOn\": {}, \"downOn\": {}, \"leftOn\": {}, \"rightOn\": {}, \"firstUp\": {}, \"user\": [{}], \"nineOne\": [{}]}}",
         at_name(m.up_at),
         at_name(m.down_at),
         at_name(m.left_at),
@@ -203,7 +217,8 @@ fn marks_json(m: &MarkSettings) -> String {
         m.left_on,
         m.right_on,
         m.first_up,
-        user.join(", ")
+        quoted(&m.user),
+        quoted(&m.nine_one)
     )
 }
 
@@ -307,6 +322,16 @@ mod tests {
         assert_eq!(list(&lists, "full/w").items[list(&lists, "full/w").first as usize], "2");
         assert!(keys.marks().contains(r#""full/q:up": {"symbol": "8"}"#), "{}", keys.marks());
         assert_eq!(keys.readings().get("full/q").map(String::as_str), Some("8"));
+    }
+
+    #[test]
+    fn a_key_set_to_press_another_draws_it_and_is_told() {
+        let mut keys =
+            Keys::new(&layout("qwerty"), None, "@1\tfirst-up\nfull/m.up\tpress_u003b", false, &crate::scene::DONE)
+                .unwrap();
+        keys.set_state(state());
+        assert_eq!(keys.pressed(), ";");
+        assert!(keys.marks().contains(r#""full/m:up": {"symbol": ";"}"#), "{}", keys.marks());
     }
 
     #[test]

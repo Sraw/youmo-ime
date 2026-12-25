@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
-import { ClipCard, syllableKey } from 'libyoumo_ohos.so';
+import { ClipCard, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
@@ -13,6 +13,11 @@ import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { EmojiCategory, PanelRow } from '../../../main/ets/ime/EmojiData';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { CandidateState, cornersOf, pressedOver } from '../../../main/ets/ime/CandidateBar';
+import { CodePiece, codePieces } from '../../../main/ets/ime/OverApp';
+import { Shown } from '../../../main/ets/ime/Typing';
+import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 
 const WUBI = 'engine-wubi';
@@ -138,7 +143,7 @@ export default function panelsHarnessTest() {
       const words = Typing.shown.candidates.slice(0, 5);
       h.close();
       expect(keys.join(' / ')).assertEqual('1 2 3 backspace / 4 5 6 reset / 7 8 9 0 / symbols numbers space lang enter');
-      expect(one).assertEqual('，。？！');
+      expect(one).assertEqual('：；～');
       expect((two ?? '').toUpperCase()).assertEqual('ABC');
       expect(idle).assertEqual(0);
       expect(column.includes('ni') && at >= 0 && column.includes('o')).assertTrue();
@@ -429,6 +434,48 @@ export default function panelsHarnessTest() {
       expect(code).assertEqual('ni');
       expect(cleared).assertEqual('');
       expect(seen.join()).assertEqual(['前面选中的后面 2 4', '前面选中的后面 2 4', '前面选中的后面 2 4'].join());
+    }));
+    // the page asks at each layout of the bar whether the scenes moved, and for the looks again where they did
+    // @Uat("TB-446")
+    it('theThemesLooksComeAgainAsTheWindowTurns', 0, async () => harnessCase('PanelsHarness/theThemesLooksComeAgainAsTheWindowTurns', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const res = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager;
+      const themed = (styles: string): SceneTheme =>
+        new SceneTheme(textOf(res, 'scene/pixel.xml').replace('</theme>', `${styles}</theme>`), false, {}, {}, undefined);
+      const bar = new CandidateState();
+      const plain = themed('');
+      bar.scened(plain, false);
+      expect(bar.shell?.toolOnIcon).assertEqual(plain.colors()['accentKey']);
+      expect(bar.shell?.cursor === undefined && bar.shell?.editingFill === undefined && bar.shell?.sideFill === undefined).assertTrue();
+      const theme = themed('<style select="picker:selected categories" fill="#0a0b0c"/><style select="toolbar:selected" icon-color="#4aa3ff"/><style select="clipboard" fill="#112233" radius="3dp"/>' +
+        '<style select="@landscape toolbar:selected" icon-color="#ff0000"/><style select="@landscape candidate" color="#00ff00"/>');
+      bar.scened(theme, false);
+      expect(bar.scenesMoved(false)).assertFalse();
+      expect(bar.tabs?.shownSide).assertEqual(0xff0a0b0c);
+      expect(`${bar.shell?.toolOnIcon} ${bar.shell?.clipboardFill}`).assertEqual(`${0xff4aa3ff} ${0xff112233}`);
+      expect(cornersOf(bar.shell?.clipboardRadius, 8).topLeft).assertEqual(3);
+      expect(bar.scenesMoved(true)).assertTrue();
+      bar.scened(theme, true);
+      expect(`${bar.shell?.toolOnIcon} ${bar.look?.plain.color}`).assertEqual(`${0xffff0000} ${0xff00ff00}`);
+      expect(pressedOver(0x80ffffff, 0xff000000)).assertEqual(0xff808080);
+      h.close();
+    }));
+    // @Uat("PY-183")
+    it('aPieceReadOtherThanAsTypedIsToldApart', 0, async () => harnessCase('PanelsHarness/aPieceReadOtherThanAsTypedIsToldApart', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      h.type('zhonguo');
+      const read = Typing.shown.corrected.length;
+      h.close();
+      expect(read).assertEqual(2);
+      const s = new Shown();
+      s.aux = '拼';
+      s.code = 'ni| hoa';
+      s.preedit = 'ni hoa';
+      s.codeCursor = 2;
+      s.corrected = [3, 5];
+      const told = (from: number): string => codePieces(s, `拼${s.code}`, from).map((p: CodePiece) => `${p.text}:${p.kind}`).join();
+      expect(told(0)).assertEqual('拼ni:plain,|:cursor, :plain,hoa:corrected');
+      expect(told(5)).assertEqual('…:plain,hoa:corrected');
     }));
     // @Uat("QU-32")
     it('unicodeOpenListsNothingOfTheClipboard', 0, async () => harnessCase('PanelsHarness/unicodeOpenListsNothingOfTheClipboard',

@@ -6,7 +6,7 @@ import {
   CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
 } from './Settings';
 import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, MailPut } from './WordFiles';
-import { anyUnsaved, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
+import { anyUnsaved, undoKept, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
 import { BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
 const DOMAIN = 0x5970;
@@ -43,6 +43,10 @@ export class DoneNotes {
   clear: string = '';
   clearedAt: number = 0;
   words: number = 0;
+  // Settings.wordsUndo: in the one write with the mark of its removal
+  undo: string = '';
+  // as the file has it
+  private undoWritten: string = '';
 
   constructor(files: DataFiles) {
     this.files = files;
@@ -66,26 +70,35 @@ export class DoneNotes {
       this.clear = typeof read['clear'] === 'string' ? read['clear'] as string : '';
       this.clearedAt = typeof read['clearedAt'] === 'number' ? read['clearedAt'] as number : 0;
       this.words = typeof read['words'] === 'number' ? read['words'] as number : 0;
+      this.undo = typeof read['undo'] === 'string' ? read['undo'] as string : '';
+      this.undoWritten = this.undo;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'requests done: %{public}s', (e as Error).message);
     }
     this.loaded = true;
   }
 
-  // what [s] holds as done; one not written is tried again at the next field
+  // what [s] holds as done; one not written is tried again at the next field. The words of an undo that can no longer be
+  // asked for are not kept on the disk; one the disk refused may be asked for till the next removal or a clear
   save(s: Settings): void {
     const clear = s.clearDone.length > 0 ? s.clearDone : this.clear;
     const words = Math.max(s.wordsDone, this.words);
-    if (!this.loaded || (clear === this.clear && words === this.words)) {
+    const undo = undoKept(s, Date.now());
+    if (!this.loaded || (clear === this.clear && words === this.words && undo === this.undoWritten)) {
       return;
     }
+    // kept for this run where it is not written
+    this.undo = undo;
     try {
       const clearedAt = Math.max(s.clearedAt, this.clearedAt);
-      const done: Record<string, string | number> = { 'clear': clear, 'clearedAt': clearedAt, 'words': words };
+      const done: Record<string, string | number> = {
+        'clear': clear, 'clearedAt': clearedAt, 'words': words, 'undo': this.undo
+      };
       this.files.write(DONE_FILE, JSON.stringify(done));
       this.clear = clear;
       this.clearedAt = clearedAt;
       this.words = words;
+      this.undoWritten = undo;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'requests done: %{public}s', (e as Error).message);
     }
@@ -198,6 +211,7 @@ export class Settler {
       return;
     }
     mail.notes.load();
+    s.wordsUndo = mail.notes.undo;
     if (mail.notes.clear.length > 0 && clearToDo(s) === mail.notes.clear) {
       s.clearDone = mail.notes.clear;
       mail.store.put(CLEAR_DONE, s.clearDone).catch(failed('cleared'));
@@ -303,12 +317,12 @@ export class Settler {
       return put(key, value);
     };
     tried('words', () => {
-      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, noting).catch(failed('words')).then(() => {
+      const noted = () => mail.notes.save(s);
+      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, noting, noted).catch(failed('words')).then(() => {
         if (unsaved && this.host.live()) {
           this.hasOnDiskAlone(mail);
         }
       });
     });
-    mail.notes.save(s);
   }
 }

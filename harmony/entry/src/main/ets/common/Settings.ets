@@ -446,6 +446,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   wordResults: string = '';
   wordsAnswered: string = '';
   words: string = '';
+  // the keyboard's, from its own notes (DoneNotes)
+  wordsUndo: string = '';
   wordsGen: number = 0;
   // the word library's files (WordFiles.ets)
   importAsked: string = '';
@@ -827,10 +829,11 @@ export function clearLearnedFor(s: Settings, keeps: () => boolean, clear: (all: 
 // Android's learning_clear_learned_message and learning_clear_all_message, of what the HarmonyOS keyboard has
 export function clearMessage(all: boolean): string {
   const when = '学到的东西由键盘来清，下次打开键盘时清。';
-  return all ? '回到刚装好，清掉：\n· 各处学到的顺序（码表的也清）、改选和次数，前后搭配和学到的联想\n· 英文的次数和排序，符号面板的「最近」\n' +
-    '· 你的词、手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想\n\n留下：\n· 自定义短语（到「自定义短语」里删）\n· 常用词（到「常用词」里删）\n\n' + when :
-    '清掉：\n· 各处学到的顺序（码表的也清）、改选和使用次数，只上屏过一次的记录\n· 前后搭配和学到的联想\n· 英文的次数和排序\n· 符号面板的「最近」\n\n' +
-      '留下：\n· 手动加的词、固定、往后排、屏蔽、不再联想\n· 你的词（次数清零，仍是你的词）\n· 导入的词（回到没用过的样子）\n\n' + when;
+  const backups = '这次安装存的自动备份一并删掉，清空以后不能再「退回恢复前」；以前装的、拷来的备份不动，恢复它们会带回清掉的。\n\n';
+  return all ? '回到刚装好，清掉：\n· 各处学到的顺序（码表的也清）、改选和次数，前后搭配和学到的联想\n· 英文的次数和排序，表情和符号面板的「最近」\n' +
+    '· 你的词、手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想、英文里不再自动改的词\n\n留下：\n· 自定义短语（到「自定义短语」里删）\n· 常用词（到「常用词」里删）\n· 快速输入的条目和顺序（到「快速输入」里删）\n\n' + backups + when :
+    '清掉：\n· 各处学到的顺序（码表的也清）、改选和使用次数，只上屏过一次的记录\n· 前后搭配和学到的联想\n· 英文的次数和排序\n· 表情和符号面板的「最近」\n\n' +
+      '留下：\n· 手动加的词、固定、往后排、屏蔽、不再联想、英文里不再自动改的词\n· 你的词（次数清零，仍是你的词）\n· 导入的词（回到没用过的样子）\n\n自定义短语、常用词、快速输入不在这里清，到它们自己的页里删。\n\n' + backups + when;
 }
 
 // 清空学到的's summary on the settings page

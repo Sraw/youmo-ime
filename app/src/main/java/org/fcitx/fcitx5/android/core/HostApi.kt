@@ -263,8 +263,6 @@ interface LexiconApi {
 
     suspend fun addEnglishWord(text: String): Boolean
 
-    suspend fun forgetEnglishWords(texts: List<String>)
-
     /** [lines] are read on fcitx's thread: give a local file, not a provider's stream, whose slowness would hold up the keyboard. */
     suspend fun importUserWords(lines: Sequence<String>, fileName: String): ImportLayer.Imported
 

@@ -152,6 +152,7 @@ object EnvJson {
             // a function key's bare name (`space:up`, before 060-keys-unify) read as its one name, `fn/space:up`
             shortcuts = m.obj("shortcuts")?.let { s -> s.all { name, v -> markName(name) to mark(Members(v)) } } ?: d.shortcuts,
             user = m.nullableStrings("user", null)?.toSet() ?: d.user,
+            nineOne = m.nullableStrings("nineOne", null) ?: d.nineOne,
         ).also { m.done() }
     }
 

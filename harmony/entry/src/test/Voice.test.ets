@@ -9,8 +9,11 @@ import {
 } from '../main/ets/common/VoiceSpeed';
 import { Clock, KeyClock } from '../main/ets/ime/Touches';
 import { Aside, Piece, VoiceLost } from '../main/ets/ime/VoiceLost';
+import { turnedBack } from '../main/ets/common/ListUndo';
 import { VoiceWait } from '../main/ets/ime/VoiceWait';
-import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
+import {
+  linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, writingRowKey, writingRows, WritingRule, writingUnreadSaid
+} from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
   cancelled: boolean = false;
@@ -382,6 +385,16 @@ export default function voiceTest() {
       expect(writingDeleteAllSaid(3, 0)).assertEqual('删除全部 3 条语音写法？');
       expect(writingDeleteAllSaid(3, 2)).assertEqual('删除全部 3 条语音写法，连同读不懂的 2 行？');
       expect(writingExportName(new Date(2026, 0, 5))).assertEqual('youmo-voice-writing-2026-01-05.txt');
+    });
+
+    // @Uat("WD-131")
+    it('rulesAllDeletedComeBackWithTheLinesNotRead', 0, () => {
+      const rule = (said: string): WritingRule => ({ said: said, written: 'x', afterNumber: false });
+      const before = writingRows([rule('甲'), rule('乙')], ['乱行', '乙']);
+      // one added since stays
+      const back = turnedBack(before, [], writingRows([rule('丙')], []), writingRowKey);
+      expect(rulesOf(back).map((r: WritingRule) => r.said).sort().join()).assertEqual('丙,乙,甲');
+      expect(linesOf(back).join()).assertEqual('乱行,乙');
     });
 
     // when the end of a talk tells that the field left took something said with it

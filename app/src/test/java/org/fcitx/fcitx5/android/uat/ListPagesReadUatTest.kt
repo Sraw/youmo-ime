@@ -78,6 +78,9 @@ class ListPagesReadUatTest {
 
     private fun undoOffered() = shown().any { it == s(R.string.undo) }
 
+    private fun undo() =
+        KeyboardHarness.all(activity.window.decorView).first { it.isShown && it is TextView && it.text.toString() == s(R.string.undo) }.performClick()
+
     // the page left: it saves then, and the engine reads it again
     private fun <T> savedAs(read: () -> T): T {
         st.open(SettingsRoute.About)
@@ -111,7 +114,7 @@ class ListPagesReadUatTest {
 
     @Test
     @Uat("WD-65")
-    fun openingOrImportingTheCommonWordsOffersNoUndoThatDeletesThem() {
+    fun anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo() {
         CommonWordsManager.write(CommonWords.parse("米字旁[mi'zi'pang] 米 糸\n木字旁[mu'zi'pang] 木\n").words)
         try {
             st.open(SettingsRoute.CommonWords)
@@ -124,7 +127,14 @@ class ListPagesReadUatTest {
             dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             until("imported") { shown().any { it.startsWith("你好 → 您好") } }
             idle()
-            assertTrue(shown().toString(), !undoOffered())
+            assertTrue(shown().toString(), s(R.string.common_words_import_done, 1, 0) in shown())
+            undo()
+            until("undone") { shown().none { it.startsWith("你好 → 您好") } }
+            assertTrue(shown().toString(), shown().any { it.startsWith("木字旁") })
+            shadowOf(activity.contentResolver).registerInputStream(file, ByteArrayInputStream("你好[ni'hao] 您好\n".toByteArray()))
+            (st.page as CommonWordsFragment).importWords(file)
+            dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            until("imported again") { shown().any { it.startsWith("你好 → 您好") } }
             assertEquals(
                 listOf("米字旁[mi'zi'pang] 米 糸", "木字旁[mu'zi'pang] 木", "你好[ni'hao] 您好"),
                 savedAs { CommonWordsManager.load().words.map { it.toString() } },

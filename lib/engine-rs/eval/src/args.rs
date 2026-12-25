@@ -11,7 +11,7 @@ use std::str::FromStr;
 use youmo_engine::pinyin::NineKeyLetters;
 
 /// Options that take no value.
-const FLAGS: [&str; 6] = ["user", "gate", "stale", "first-char", "typed", "split"];
+const FLAGS: [&str; 7] = ["user", "gate", "stale", "first-char", "typed", "split", "learned"];
 
 /// The `--name value` options given.
 #[derive(Default)]
@@ -97,6 +97,12 @@ impl Options {
         }
         if self.get("fuzzy").is_some_and(|f| fuzzy_pairs(f).is_none()) {
             return usage(format!("no fuzzy pair: {}", self.get("fuzzy").unwrap_or_default()));
+        }
+        if self.has("fuzzy-cost") {
+            self.of("fuzzy-cost", |v: &f32| v.is_finite() && *v <= 0.0)?;
+            if !self.has("fuzzy") {
+                return usage("--fuzzy-cost with --fuzzy".into());
+            }
         }
         self.on("neighbours", false)?;
         self.on("typos", true)?;

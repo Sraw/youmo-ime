@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 use youmo_scene::kt::trim;
 
-use crate::key_lists::{First, ItemMark, clip, rejects};
+use crate::key_lists::{First, ItemMark, can_press, clip, rejects};
 
 #[derive(Clone, Debug)]
 pub struct PopupEditor {
@@ -79,7 +79,11 @@ impl PopupEditor {
         if has.is_some_and(|m| m != mark) || has == Some(ItemMark::Variables) && clip(item, None).len() < item.len() {
             return false;
         }
-        mark != ItemMark::AsIs || can_keep_as_is(item, keys)
+        match mark {
+            ItemMark::Variables => true,
+            ItemMark::AsIs => can_keep_as_is(item, keys),
+            ItemMark::Press => can_press(item),
+        }
     }
 
     /// Or off where it has it.
@@ -134,7 +138,7 @@ impl PopupEditor {
 
     /// Adds `text`'s items not there yet, up to the most; false when some did not fit. [ItemMark::Variables]: one item
     /// ([template]), marked whether it holds a variable or not (the user's mark, drawn as 「变量」); [ItemMark::AsIs]: those
-    /// [can_keep_as_is]. An unmarked item already there takes `mark`.
+    /// [can_keep_as_is]; [ItemMark::Press]: those [can_press]. An unmarked item already there takes `mark`.
     pub fn add(&mut self, text: &str, mark: Option<ItemMark>, keys: &HashSet<String>) -> bool {
         let template = template(text);
         let typed = match mark {
@@ -151,7 +155,11 @@ impl PopupEditor {
         self.items.extend(added);
         if let Some(mark) = mark {
             for item in typed {
-                let marks = mark == ItemMark::Variables || can_keep_as_is(&item, keys);
+                let marks = match mark {
+                    ItemMark::Variables => true,
+                    ItemMark::AsIs => can_keep_as_is(&item, keys),
+                    ItemMark::Press => can_press(&item),
+                };
                 if marks && self.items.contains(&item) {
                     self.marks.entry(item).or_insert(mark);
                 }

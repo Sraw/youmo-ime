@@ -26,7 +26,7 @@ export class KeyResolvings {
 
 /** TextKeyboard.keyState: [roots] where the keys show a table's roots, [labelled] where they show its names or roots. */
 export function keysState(s: Settings, caps: boolean, punctuation: Record<string, string>, labelled: boolean,
-  roots: Record<string, string> | undefined): KeysState {
+  roots: Record<string, string> | undefined, english: boolean = false, field: string = ''): KeysState {
   return {
     caps: caps,
     punctuation: punctuation,
@@ -41,6 +41,9 @@ export function keysState(s: Settings, caps: boolean, punctuation: Record<string
     right: s.swipeRight && s.drawing !== DRAWS_GLIDE,
     leftAt: s.swipeLeftAt,
     rightAt: s.swipeRightAt,
+    scrollLists: s.scrollLists,
+    english: english,
+    field: field,
     clock: clockOf(new Date())
   };
 }
