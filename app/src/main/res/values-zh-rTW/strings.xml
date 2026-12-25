@@ -304,6 +304,7 @@
     <string name="export_user_data_too_big">沒有備份：內容超過 2 GB 或 5 萬個檔案</string>
     <string name="export_user_data_failed">沒有備份成，再試一次</string>
     <string name="backup_lacks_too_big">%1$s：這一項太大，還原時會跳過</string>
+    <string name="backup_lacks_learning_too_big">%1$s：太大，沒有備份</string>
     <string name="backup_lacks_setting">還原到 iPhone 或鴻蒙手機時沒有這項設定：%1$s（取值太長或認不出）</string>
     <string name="backup_lacks_name">%1$s：名稱不能用，或和另一個只差大小寫，沒有帶上</string>
     <string name="backup_lacks_favorites">剪貼簿收藏太多：較早的 %1$s 條沒有帶上</string>

@@ -311,6 +311,7 @@
     <string name="export_user_data_too_big">Not backed up: more than 2 GB or 50,000 files</string>
     <string name="export_user_data_failed">Not backed up, try again</string>
     <string name="backup_lacks_too_big">%1$s: too large, a restore will skip it</string>
+    <string name="backup_lacks_learning_too_big">%1$s: too large, not backed up</string>
     <string name="backup_lacks_setting">An iPhone or a HarmonyOS phone restored from this will not have this setting: %1$s (its value is too long or unknown)</string>
     <string name="backup_lacks_name">%1$s: a name that cannot be used, or another\'s but for its case; not in the backup</string>
     <string name="backup_lacks_favorites">Too many clipboard favorites: the oldest %1$s are not in the backup</string>
