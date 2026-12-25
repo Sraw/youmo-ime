@@ -19,7 +19,7 @@ object PackLayouts {
     /** A board the user picks among their own layouts ([KeyData.LISTED]) is not stood for: its file becomes a user layout. */
     fun replaces(id: String): Boolean = (id in BuiltInKeyData.BOARDS && id !in KeyData.LISTED) || id in FRAGMENTS
 
-    const val MAX_BYTES = 64L * 1024
+    const val MAX_BYTES = 128L * 1024
 
     /** Any other is not the pack's: the app's own is drawn in its place. */
     fun readable(files: Map<String, String>, has: (String) -> Boolean): Map<String, String> =

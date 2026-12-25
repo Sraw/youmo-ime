@@ -3,6 +3,7 @@ import UIKit
 /// The keys' gestures on the field shown ([FieldGestures]), by the engine, the editing session and the document proxy.
 extension KeyboardViewController: GestureField {
     func gesture(_ g: KeyGesture) {
+        if case let .command(name) = g, panels.command(name) { return }
         switch g {
         case let .held(down): gestures.held(down)
         case .cancelled: gestures.cancel()
@@ -36,6 +37,23 @@ extension KeyboardViewController: GestureField {
         case .command("panel"): panels.togglePanel()
         case .command("hide_keyboard"): hideKeyboard()
         case .command("repeat_commit"): repeatCommit()
+        case let .command(name) where name.hasPrefix("candidate_"): pickPlace(name)
+        case .command("new_line"):
+            if FieldTraits(proxy).breaksLines { lineBreak() } else { notices.say("这个框不能换行") }
+        case .command("delete_word"): deleteWord()
+        case .command("kaomoji"): panels.openKaomoji()
+        case .command("clipboard_favorites"): panels.act("clipboard_favorites")
+        case .command("switch_language"):
+            switchLanguage()
+            lettersForSwitch()
+        case let .command(name) where name.hasPrefix("im_"):
+            switchNamed(name)
+            lettersForSwitch()
+        case .command("one_handed"):
+            typedIn()
+            panels.act("one_handed")
+        case .command("key_sound"): panels.act("key_sound")
+        case .command("vibration"): panels.act("vibration")
         case let .command(name) where ["cursor_left", "cursor_right"].contains(name):
             typedIn()
             gestures.moveCursor(name == "cursor_left" ? -1 : 1)
@@ -96,6 +114,19 @@ extension KeyboardViewController: GestureField {
         apply(reply, key: nil)
     }
 
+    /// 删除前一个词, as ⌫'s swipe over it, for 恢复 to put back; what is typed goes alone, a selection and a password as ⌫.
+    private func deleteWord() {
+        if typing, !english || inTempMode { return reset() }
+        guard !keys.touches.password, selected?.isEmpty ?? true, let before else {
+            return press(KeyPress(name: "backspace"))
+        }
+        let count = Typing.shared.wordLength(before: before)
+        guard count > 0 else { return }
+        gestures.deleteBegin()
+        gestures.deleteMove(-count)
+        gestures.deleteEnd()
+    }
+
     private func typedIn() { if typing { commitTyped() } }
 
     /// KeyboardWindow.lettersForSwitch: 切键盘, 切输入法 or 选输入法 (a key's, 🌐 on the toolbar or a layout's pad) run over the number board opened by
@@ -141,6 +172,7 @@ extension KeyboardViewController: GestureField {
         gestures.cancel()
         gestures.stop()
         clearsStart()
+        if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
         keys.touches.settings = KeySettings(Shared.settings)
         keys.touches.feedback.fx = FxSettings(Shared.settings)
         keys.touches.password = t.password
@@ -245,4 +277,9 @@ extension KeyboardViewController: GestureField {
     }
 
     func hold(_ text: String) { notices.say(text, undo: nil, holds: true) }
+}
+
+extension FieldTraits {
+    /// 换行 breaks a line here rather than doing as Return.
+    var breaksLines: Bool { takesNewLine(plainReturn: returnKey == .default, sends: returnKey == .send, plainText: !code && !number) }
 }

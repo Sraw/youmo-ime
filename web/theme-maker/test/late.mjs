@@ -392,7 +392,7 @@ export async function lateLayout({ b, js, check, url }) {
     'the field not left': (e) => js(`${e}.click()`),
   };
   const byId = (id) => `document.getElementById('${id}')`;
-  const narrow = `[...document.querySelectorAll('#problems button')].find((x) => /压窄/.test(x.textContent))`;
+  const narrow = `[...document.querySelectorAll('#problems button')].find((x) => /^把这一行压窄/.test(x.textContent))`;
 
   await open();
   if (await js(`document.getElementById('restore-panel').open`)) await js(`document.querySelector('#restore-panel button[value=discard]').click()`);

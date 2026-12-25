@@ -2,14 +2,15 @@
 //! picked file is one, or a word list (text, Rime, libime's `.dict`, Sogou's `.scel`). The app reads a picked file
 //! through ([prepare]: bounded, refused before anything changes) and hands the keyboard what came of it.
 
-use crate::typist::{Typist, describe};
+use crate::import_work::{ImportWork, Step};
+use crate::typist::{Removed, Typist, describe};
 use std::fs::File;
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::Path;
 use std::sync::atomic::Ordering;
 use youmo_engine::learn::backup::{backups, learn_backup};
 use youmo_engine::text::charset::Charset;
-use youmo_engine::user::dictionary_format::{self, Analysis, MAX_LINE, Options};
+use youmo_engine::user::dictionary_format::{self, AnalyseError, Analysis, Cancelled, MAX_LINE, Options};
 pub use youmo_engine::user::dictionary_format::{Detected, Order, Reason, Source};
 use youmo_engine::user::import_files::scel;
 use youmo_engine::user::imports::libime_files;
@@ -44,6 +45,8 @@ pub enum Refusal {
     Format(Reason),
     /// `dict_too_large_for_user`: over [MAX_WORDS].
     Words,
+    /// By its 取消.
+    Cancelled,
     /// Not read, or what came of it not written.
     Io(io::Error),
 }
@@ -81,6 +84,11 @@ fn read_whole(input: &mut dyn Read, head: Vec<u8>, max: usize) -> Result<Vec<u8>
 /// Reads [input], a picked file named [name], through and writes [out] for [Typist::import_prepared]: a backup as it
 /// is, a list as UTF-8 lines. On a refusal [out] is not to be used.
 pub fn prepare(input: &mut dyn Read, name: &str, out: &Path) -> Result<Prepared, Refusal> {
+    prepare_told(input, name, out, &ImportWork::default())
+}
+
+/// [prepare] for a page that shows [work] and may cancel it.
+pub fn prepare_told(input: &mut dyn Read, name: &str, out: &Path, work: &ImportWork) -> Result<Prepared, Refusal> {
     let mut head = Vec::new();
     input.take(HEAD as u64).read_to_end(&mut head)?;
     let name = name.to_lowercase();
@@ -96,6 +104,9 @@ pub fn prepare(input: &mut dyn Read, name: &str, out: &Path) -> Result<Prepared,
     }
     if name.ends_with(learn_backup::EXTENSION) {
         return Err(Refusal::Backup);
+    }
+    if (name.ends_with(".scel") || name.ends_with(".dict")) && !work.began(Step::Converting) {
+        return Err(Refusal::Cancelled);
     }
     let text = if name.ends_with(".scel") {
         let bytes = read_whole(input, head, MAX_SCEL)?;
@@ -113,11 +124,11 @@ pub fn prepare(input: &mut dyn Read, name: &str, out: &Path) -> Result<Prepared,
         lines.text()?
     } else {
         let bytes = read_whole(input, head, MAX_TEXT)?;
-        let (found, text) = list(&bytes)?;
+        let (found, text) = list(&bytes, work)?;
         write(out, text.as_bytes())?;
         return Ok(found);
     };
-    let (found, text) = list(text.as_bytes())?;
+    let (found, text) = list(text.as_bytes(), work)?;
     write(out, text.as_bytes())?;
     Ok(found)
 }
@@ -149,8 +160,10 @@ impl Lines {
 
 // what the list [bytes] is, by Android's rules for the user dictionary: only what is no text with words is refused
 // outright, the rest read line by line; and the lines the keyboard is to read
-fn list(bytes: &[u8]) -> Result<(Prepared, String), Refusal> {
-    let analysed = dictionary_format::analyse(&mut || Ok(Box::new(bytes)), Options::default());
+fn list(bytes: &[u8], work: &ImportWork) -> Result<(Prepared, String), Refusal> {
+    let mut progress = |share| if work.went(Step::Analysing, share) { Ok(()) } else { Err(Cancelled) };
+    let options = Options { size: bytes.len() as u64, progress: Some(&mut progress), ..Options::default() };
+    let analysed = dictionary_format::analyse(&mut || Ok(Box::new(bytes)), options);
     let (mut text, mut lines, mut learned, mut own) = (String::new(), 0, 0, None);
     for line in word_lists::decode(bytes).split(['\n', '\r']) {
         let long = line.len() > MAX_LINE && line.encode_utf16().nth(MAX_LINE).is_some();
@@ -180,6 +193,7 @@ fn list(bytes: &[u8]) -> Result<(Prepared, String), Refusal> {
         }
         Ok(Analysis::Refused(_)) => (lines, None),
         Ok(Analysis::Detected(d)) => (usize::try_from(d.words.saturating_add(d.text_only)).unwrap_or(0), Some(d)),
+        Err(AnalyseError::Cancelled) => return Err(Refusal::Cancelled),
         Err(_) => return Err(Refusal::Format(Reason::Unreadable)),
     };
     if words > MAX_WORDS { Err(Refusal::Words) } else { Ok((Prepared::Words { words, detected }, text)) }
@@ -443,6 +457,20 @@ impl Typist {
     /// the dropped words till a fold. Reads the whole record, so not for the keyboard's own process.
     pub fn purge_import(&self, batch: &BatchRow) -> Result<u64, String> {
         self.purge_imports(std::slice::from_ref(batch))
+    }
+
+    /// [purge_import](Self::purge_import), undone by [Typist::undo_removal].
+    pub fn remove_import(&self, batch: &BatchRow) -> Result<Removed, String> {
+        let count = self.drop_import(batch)?;
+        let undo = match count {
+            0 => None,
+            // before the purge, after which the record holds none of it
+            _ => self.engine.dropped_import(batch.id).map_err(|e| describe(&e))?,
+        };
+        if count > 0 {
+            self.engine.purge_import(self.time(), batch.id).map_err(|e| describe(&e))?;
+        }
+        Ok(Removed { count: usize::try_from(count).unwrap_or(usize::MAX), undo })
     }
 
     /// [purge_import](Self::purge_import) of each, all dropped first: one sharing a word with another still there stays

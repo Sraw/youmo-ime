@@ -7,7 +7,7 @@ use crate::key_slots::NAMES;
 use crate::swipe_slots::{SwipeSlot, Way};
 
 /// By the name a layout gives (`a11y_…`), with the app's string of the same words (values-zh-rCN).
-const WORDS: [(&str, &str, &str); 33] = [
+const WORDS: [(&str, &str, &str); 34] = [
     ("a11y_key_shift", "a11y_key_shift", "大小写"),
     ("a11y_key_backspace", "a11y_key_backspace", "退格"),
     ("a11y_candidates_prev_page", "a11y_candidates_prev_page", "上一页候选词"),
@@ -40,6 +40,7 @@ const WORDS: [(&str, &str, &str); 33] = [
     ("a11y_filter_tone_2", "a11y_filter_tone_2", "二声"),
     ("a11y_filter_tone_3", "a11y_filter_tone_3", "三声"),
     ("a11y_filter_tone_4", "a11y_filter_tone_4", "四声"),
+    ("a11y_key_tone_5", "a11y_key_tone_5", "轻声"),
     ("a11y_filter_clear", "a11y_filter_clear", "清空声调和笔画"),
 ];
 

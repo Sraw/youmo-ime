@@ -16,11 +16,6 @@ LEAVE = {'fragment', 'phrase', 'typo', 'junk', 'obscure', 'case', 'variant'}
 SYLLABLES = common.syllables()
 
 
-def length(word):
-    """In UTF-16 units, as the engine counts a word's characters: one of CJK Extension B is two."""
-    return len(word.encode('utf-16-le')) // 2
-
-
 def words(path):
     return [r[0].strip() for r in common.rows(path)]
 
@@ -58,7 +53,7 @@ def parse_decisions(out, seen):
                 if kind not in TAKE:
                     errors.append(f'{where}: kind {kind!r}, not one of {sorted(TAKE)}')
                 note = fields[4] if len(fields) > 4 else ''
-                if len(syllables) != length(word) or not all(s in SYLLABLES for s in syllables):
+                if len(syllables) != len(word) or not all(s in SYLLABLES for s in syllables):
                     errors.append(f'{where}: reading {reading!r}')
                 elif word in suggestion and not note:
                     # a curator that slipped a line gives each word the next one's reading

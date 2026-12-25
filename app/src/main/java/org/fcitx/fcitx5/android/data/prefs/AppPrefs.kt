@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesOrie
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingPause
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
+import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.DoubleSpaceText
@@ -961,6 +962,24 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         copyOnce(RenamedKeys::stroke)
         copyOnce(RenamedKeys::strokeZero)
         keyboard.migrateOfferedLayouts()
+        moveLayoutGestures()
+    }
+
+    /** `key_lists` and `key_swipes` where [moveLayoutGestures] is still to do, else null. */
+    fun unmovedGestures(): Pair<String, String>? {
+        val lists = storedKeyLists() ?: return null
+        val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, "") }.getOrNull() ?: return null
+        return (lists to swipes).takeIf { RustKeySettings.layoutGesturesDone(lists, swipes) == false }
+    }
+
+    /** What 0.8.0 took from the user's layouts' files held and swiped, made the user's settings once; both texts in one write, so a kill loses none. */
+    fun moveLayoutGestures() {
+        val (lists, swipes) = unmovedGestures() ?: return
+        val used = keyboard.imKeyboards().layouts.values + PanelLayouts.Panel.entries.map { keyboard.panelLayout(it).getValue() }
+        // one not read for now: tried again at the next start
+        val texts = CustomLayouts.texts(used.toSet()) ?: return
+        val (movedLists, movedSwipes) = RustKeySettings.layoutGestures(lists, swipes, texts) ?: return
+        sharedPreferences.edit { putString(KEY_LISTS, movedLists).putString(KEY_SWIPES, movedSwipes) }
     }
 
     /** `key_lists` as stored, null where it is not (or is another type): read so, nothing written back. */

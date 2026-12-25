@@ -16,6 +16,7 @@ use youmo_board::popup_editor::PopupEditor;
 use youmo_board::popup_focus::PopupFocus;
 use youmo_board::popup_layout::{self as popup, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
 use youmo_board::preview_label;
+use youmo_board::shortcut::KeyCommand;
 use youmo_scene::keys::{Commit, DefaultList, Item};
 
 use crate::jni_door::method;
@@ -260,8 +261,7 @@ impl Kept {
                 let outcome = match op {
                     0 => q.type_letters(&i.text()),
                     1 => q.backspace(i.flag()),
-                    2 => q.clear_all(),
-                    3 => q.restore(),
+                    2 => KeyCommand::of_key(&i.text()).map_or(Outcome::Passed, |c| q.command(c)),
                     _ => {
                         q.clear();
                         Outcome::Changed

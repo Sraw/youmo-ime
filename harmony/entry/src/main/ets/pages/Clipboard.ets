@@ -4,7 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
 import { Clips } from 'libyoumo_ohos.so';
-import { CLIP_ON_AT } from '../common/ClipRead';
+import { CLIP_ON_AT, limitClips } from '../common/ClipRead';
 import { PanelAsk, recentKeeps, TopPage } from '../common/QuickPhrases';
 import { CLIPBOARD_DIR } from '../common/RestoreFiles';
 import { Restores } from '../common/Restores';
@@ -162,12 +162,11 @@ struct ClipboardPage {
       this.toast('没能设定：剪贴板还没读出');
       return;
     }
+    const store = this.store;
     const set = (): void => {
-      try {
-        clips.trim(limit);
-        this.put(CLIPBOARD_LIMIT, limit);
-      } catch (e) {
-        this.failed(e as Error);
+      if (store !== undefined) {
+        limitClips(() => store.put(CLIPBOARD_LIMIT, limit), () => clips.trim(limit)).catch((e: Error) => this.failed(e))
+          .finally(() => this.load());
       }
     };
     let over = 0;

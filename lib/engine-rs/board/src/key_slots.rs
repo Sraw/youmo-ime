@@ -22,7 +22,7 @@ use youmo_scene::layout::model::Popup;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 49] = [
+pub const NAMES: [(KeyCommand, &str); 68] = [
     (KeyCommand::SelectAll, "全选"),
     (KeyCommand::Copy, "复制"),
     (KeyCommand::Cut, "剪切"),
@@ -72,6 +72,25 @@ pub const NAMES: [(KeyCommand, &str); 49] = [
     (KeyCommand::Tone3, "ˇ"),
     (KeyCommand::Tone4, "ˋ"),
     (KeyCommand::Toolbar, "工具栏"),
+    (KeyCommand::Candidate2, "第二"),
+    (KeyCommand::Candidate3, "第三"),
+    (KeyCommand::NewLine, "换行"),
+    (KeyCommand::DeleteWord, "删词"),
+    (KeyCommand::Kaomoji, "颜文"),
+    (KeyCommand::ClipboardFavorites, "收藏"),
+    (KeyCommand::SwitchLanguage, "中英"),
+    (KeyCommand::ImPinyin, "拼音"),
+    (KeyCommand::ImShuangpin, "双拼"),
+    (KeyCommand::ImWubi, "五笔"),
+    (KeyCommand::ImCangjie, "仓颉"),
+    (KeyCommand::ImZiranma, "自然"),
+    (KeyCommand::ImErbi, "二笔"),
+    (KeyCommand::ImWubiPinyin, "五拼"),
+    (KeyCommand::ImStroke, "笔画"),
+    (KeyCommand::ImEnglish, "英文"),
+    (KeyCommand::OneHanded, "单手"),
+    (KeyCommand::KeySound, "按键音"),
+    (KeyCommand::KeyVibration, "振动"),
 ];
 
 /// yyyyMMddHHmmss, the local time.

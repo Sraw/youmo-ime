@@ -224,7 +224,16 @@
     return out;
   }
 
+  /**
+   * [xml] with colour [name] [value] (null: taken out) in [variant]. The app refuses a colour only the dark version
+   * has: one the light version lacks goes in there too, and one taken out of the light version leaves both.
+   */
   function setColor(xml, name, value, variant = bareVariant(xml)) {
+    const other = variant === 'dark' ? 'light' : 'dark';
+    if (variants(xml).includes(other) && (value == null ? other === 'dark' : other === 'light' && !Object.hasOwn(colors(xml, 'light'), name))) xml = putColor(xml, name, value, other);
+    return putColor(xml, name, value, variant);
+  }
+  function putColor(xml, name, value, variant) {
     let b = colorsBlock(xml, variant);
     if (b && /\/>$/.test(b.tag)) {
       if (value == null) return xml;

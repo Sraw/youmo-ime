@@ -9,7 +9,7 @@ use crate::text::{Text, lossy, u16s};
 use crate::user::{Entry, word_lists};
 
 /// What the record wrote, and what left the lists: added words with their places, voice's 总是换, blocked words and
-/// English's.
+/// English's; or an import.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Removal {
     pub(super) records: Vec<LearnRecord>,
@@ -19,6 +19,8 @@ pub struct Removal {
     pub(super) always: Vec<String>,
     pub(super) blocked: Vec<Entry>,
     pub(super) english: Vec<Text>,
+    /// An import taken back: its batch and words, as they were written.
+    pub(super) imports: Vec<LearnRecord>,
 }
 
 impl Removal {
@@ -36,6 +38,9 @@ impl Removal {
         }
         self.always.iter().for_each(|t| out += &format!("\nalways\t{}", field(t)));
         self.english.iter().for_each(|t| out += &format!("\nenglish\t{}", field(&lossy(t))));
+        if !self.imports.is_empty() {
+            out += &format!("\nimports\t{}", hex(&self.imports));
+        }
         out
     }
 
@@ -46,6 +51,7 @@ impl Removal {
         for line in lines {
             match line.split('\t').collect::<Vec<_>>()[..] {
                 ["rows", rows] => out.rows = unhex(rows)?,
+                ["imports", records] => out.imports = unhex(records)?,
                 ["added", place, text, pinyin] => {
                     out.added.push((place.parse().ok()?, word_lists::entry(&unfield(text), pinyin)?));
                 }

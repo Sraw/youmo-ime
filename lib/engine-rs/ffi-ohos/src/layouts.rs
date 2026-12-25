@@ -5,7 +5,7 @@ use youmo_board::im_keyboards::{self, CustomChoice};
 use youmo_board::{custom_layouts, scene_groups};
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
-use youmo_scene::layout::{check, user};
+use youmo_scene::layout::{check, table_keys, user};
 use youmo_scene::wire::{self, ThemeText};
 
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
@@ -57,6 +57,8 @@ pub struct UserLayout {
     pub description: Option<String>,
     pub cells: Vec<LayoutCell>,
     pub uses: Vec<LayoutUse>,
+    /// The 码表 with every key of theirs on it.
+    pub tables: Vec<String>,
     /// The keyboard it is typed as.
     pub typed_as: String,
     /// Its letters' groups where they are no keyboard's of the app's, for the engine.
@@ -73,12 +75,11 @@ pub struct LayoutReport {
     pub actions: Vec<LayoutAction>,
 }
 
-/// What a key does that its base's does not (`user::KeyAct`): the page says which of them this keyboard has not.
+/// What a key does tapped that its base's does not (`user::KeyAct`): the page says which of them this keyboard has not.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Debug, PartialEq)]
 pub struct LayoutAction {
     pub key: String,
-    pub gesture: String,
     pub action: String,
 }
 
@@ -129,6 +130,12 @@ pub fn read(text: &str) -> Option<UserLayout> {
         based_on: user::base(&l),
         problems: findings(problems),
         uses: uses(&choice),
+        tables: table_keys::TABLES
+            .iter()
+            .map(|(im, _)| *im)
+            .filter(|im| im_keyboards::usable(im, &choice, ""))
+            .map(String::from)
+            .collect(),
         typed_as: boards::name(im_keyboards::typed_as(&choice)),
         own_keys: if choice.drawn && l.family == "grouped" { own_keys(&l) } else { Vec::new() },
         author: meta.and_then(|m| shown(&m.author)),
@@ -163,7 +170,7 @@ pub fn report(text: &str, theme: Option<&ThemeText>, strict: bool) -> LayoutRepo
             .map(|l| user::new_acts(&l))
             .unwrap_or_default()
             .into_iter()
-            .map(|a| LayoutAction { key: a.key, gesture: a.gesture, action: a.action })
+            .map(|a| LayoutAction { key: a.key, action: a.action })
             .collect(),
     }
 }

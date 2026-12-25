@@ -6,6 +6,7 @@ use crate::clears::{FieldCleared, FieldRestored, Sides};
 use crate::dictionaries_door::{Merging, PackAt, merging};
 use crate::editing::{self, FieldEdit};
 use crate::ink;
+use crate::layout_page;
 use crate::layouts;
 use crate::packs;
 use crate::scene::{self, SceneSize};
@@ -25,11 +26,12 @@ use std::time::Duration;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
+use youmo_board::shortcut::KeyCommand;
 use youmo_engine::user::word_lists;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
 use youmo_typist::menu;
-use youmo_typist::methods;
+use youmo_typist::methods::{self, Named};
 use youmo_typist::opener::Opener as Policy;
 use youmo_typist::rare_chars::{Level as RareLevel, RarePage, Row, Search};
 use youmo_typist::touch::{KeyBox, Tap};
@@ -49,12 +51,14 @@ const LOG_APP: c_int = 0;
 
 // the class is public; the message private, since an engine's message can quote what was typed
 pub(crate) fn hilog(level: Level, class: &str, message: &str) {
+    crate::logged(level, class, message);
     print(level, class, message, c"%{public}s: %{private}s");
 }
 
 /// A line of numbers alone (a talk's timings, the cores it ran on): public, so a phone's log shows it, as Android's
 /// `voice talk:` is in every build's.
 pub(crate) fn hilog_numbers(class: &str, message: &str) {
+    crate::journal::note(Level::Info, class, message);
     print(Level::Info, class, message, c"%{public}s: %{public}s");
 }
 
@@ -607,13 +611,15 @@ impl Engine {
         self.typist.remove_words(word_kind(&kind)?, &rows).map(Into::into).map_err(failed)
     }
 
-    /// The words [undo] removed, back as they were: `done`, `gone` (too long ago, or cleared since) or `failed` (the disk).
+    /// The words [undo] removed, back as they were: `done`, `gone` (too long ago, or cleared since), `failed` (the disk)
+    /// or `full` (an import the user's words have no room for).
     #[napi(catch_unwind)]
     pub fn undo_removal(&self, undo: String) -> Result<String> {
         Ok(match self.typist.undo_removal(&undo).map_err(failed)? {
             TakenBack::Done => "done",
             TakenBack::Gone => "gone",
             TakenBack::Failed => "failed",
+            TakenBack::Full => "full",
         }
         .to_string())
     }
@@ -979,6 +985,19 @@ impl InputMethods {
         self.inner.switch_quick(now_ms as i64, quick)
     }
 
+    /// 中英切换; false with nothing to go to.
+    #[napi(catch_unwind)]
+    pub fn switch_language(&mut self) -> bool {
+        self.inner.switch_language()
+    }
+
+    /// The command `name`'s switch to an input method: whether it is in the user's list; null for another command.
+    #[napi(catch_unwind)]
+    pub fn switch_named(&mut self, name: String) -> Option<bool> {
+        let im = KeyCommand::of_key(&name)?.method()?;
+        Some(self.inner.switch_named(im) != Named::NotAdded)
+    }
+
     /// Where 🌐 would go now, for 选输入法's finger.
     #[napi(catch_unwind)]
     pub fn quick_target(&self, now_ms: f64, quick: bool) -> Option<String> {
@@ -1322,6 +1341,18 @@ impl Editing {
     pub fn deleting(&mut self, before: Option<Utf16String>, after: Option<Utf16String>) {
         let (before, after) = (lossy(before), lossy(after));
         self.inner.deleting(Sides { before: before.as_deref(), selected: "", after: after.as_deref() });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn delete_word(
+        &mut self,
+        units: u32,
+        before: Option<Utf16String>,
+        after: Option<Utf16String>,
+    ) -> Vec<FieldEdit> {
+        let (before, after) = (lossy(before), lossy(after));
+        let sides = Sides { before: before.as_deref(), selected: "", after: after.as_deref() };
+        self.inner.delete_word(units as usize, sides)
     }
 
     #[napi(catch_unwind)]
@@ -1831,6 +1862,7 @@ fn picked(found: std::result::Result<Prepared, Refusal>) -> PickedFile {
         }
         Err(Refusal::Backup) => p.reason = "BACKUP".into(),
         Err(Refusal::Words) => p.reason = "WORDS".into(),
+        Err(Refusal::Cancelled) => p.reason = "CANCELLED".into(),
         Err(Refusal::Format(r)) => p.reason = r.name().into(),
         Err(Refusal::Io(e)) => {
             p.reason = "IO".into();
@@ -2189,11 +2221,13 @@ pub fn replay_check(root: String) -> String {
     }
 }
 
-/// The text pack imported, as [PackImport::run] answers; `outcome`: imported, cancelled or refused ([said]: why).
+/// The text pack imported, as [PackImport::run] answers; `outcome`: imported, cancelled or refused ([said]: why);
+/// [newer]: the version of the newer pack it took the place of, 0 for none.
 #[napi(object)]
 pub struct PackImported {
     pub outcome: String,
     pub version: i32,
+    pub newer: i32,
     pub said: String,
 }
 
@@ -2226,12 +2260,12 @@ impl Task for PackImporting {
             packs::import(&checker, file, Path::new(&self.dir), self.free, self.own, &self.watch, probe)
         }))
         .map_err(|_| failed("the engine panicked".into()))?;
-        let (outcome, version, said) = match made {
-            Ok(m) => ("imported", m.version, String::new()),
-            Err(packs::Stopped::Cancelled) => ("cancelled", 0, String::new()),
-            Err(packs::Stopped::Refused(said)) => ("refused", 0, said),
+        let (outcome, version, newer, said) = match made {
+            Ok(m) => ("imported", m.version, m.newer.unwrap_or(0), String::new()),
+            Err(packs::Stopped::Cancelled) => ("cancelled", 0, 0, String::new()),
+            Err(packs::Stopped::Refused(said)) => ("refused", 0, 0, said),
         };
-        Ok(PackImported { outcome: outcome.into(), version, said })
+        Ok(PackImported { outcome: outcome.into(), version, newer, said })
     }
 
     fn resolve(&mut self, _env: Env, made: PackImported) -> Result<PackImported> {
@@ -2265,6 +2299,50 @@ impl PackImport {
     pub fn cancel(&self) {
         self.watch.cancel();
     }
+}
+
+/// The newer text pack in the data group's [dir] the one in [fd] would replace, to be asked about before its import: the
+/// version there, then [fd]'s; empty for nothing to ask. [own]: the version of the app's own pack, 0 for none.
+#[napi(catch_unwind)]
+pub fn pack_replacing(fd: i32, dir: String, own: i32) -> Result<Vec<i32>> {
+    let asked = packs::replacing(&youmo_pack::built::checker(), borrowed(fd)?, Path::new(&dir), own);
+    Ok(asked.map(|(there, new)| vec![there, new]).unwrap_or_default())
+}
+
+pub struct Verifying {
+    dir: String,
+    charging: bool,
+}
+
+#[napi]
+impl Task for Verifying {
+    type Output = bool;
+    type JsValue = bool;
+
+    fn compute(&mut self) -> Result<bool> {
+        let dir = Path::new(&self.dir);
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
+        let text = packs::verify(&youmo_pack::built::checker(), dir, now as i64, self.charging);
+        let voice = crate::voice::pack::verify(youmo_pack::built::checker(), dir, self.charging);
+        Ok(text || voice)
+    }
+
+    fn resolve(&mut self, _env: Env, damaged: bool) -> Result<bool> {
+        Ok(damaged)
+    }
+}
+
+/// The packs in the data group's [dir] read through off the caller's thread where they are due ([packs::verify]): whether
+/// either turned out damaged, which its state says from then on.
+#[napi(catch_unwind)]
+pub fn verify_packs(dir: String, charging: bool) -> AsyncTask<Verifying> {
+    AsyncTask::new(Verifying { dir, charging })
+}
+
+/// Whether [verify_packs] found the pack at [path] damaged: [pack_state] is asked again then.
+#[napi(catch_unwind)]
+pub fn pack_damaged(path: String) -> bool {
+    packs::damaged(Path::new(&path))
 }
 
 /// A pack as this build takes it; `gate`: empty for one it opens, else unsigned, needsUpdate, needsNewerApp (with the
@@ -2544,6 +2622,18 @@ pub fn built_in_layout(id: String) -> Option<String> {
 #[napi(catch_unwind)]
 pub fn read_layout(text: String) -> Option<layouts::UserLayout> {
     layouts::read(&text)
+}
+
+/// `key_lists` ([lists], '' where not stored) and `key_swipes` with what 0.8.0 took from the user's layouts in [home]
+/// moved in, those of [used] first; null where there is nothing to store.
+#[napi(catch_unwind)]
+pub fn layout_gestures(
+    home: String,
+    used: Vec<String>,
+    lists: String,
+    swipes: String,
+) -> Option<layout_page::LayoutGestures> {
+    layout_page::gestures(home.as_ref(), &used, &lists, &swipes)
 }
 
 pub struct LayoutChecking {

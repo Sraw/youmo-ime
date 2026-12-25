@@ -605,6 +605,35 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    /// The second or third of what is typed, as it is on the bar.
+    func pickPlace(_ name: String) {
+        guard let at = commandPicks(name: name, typing: typing, english: english && !inTempMode).map(Int.init),
+              at < bar.shown.candidates.count else { return }
+        pick(at, bar.shown.candidates[at])
+    }
+
+    /// 中英切换; with nothing to go to, that is said.
+    func switchLanguage() {
+        let wasEnglish = Typing.shared.english
+        if !switchMethod({ Typing.shared.switchLanguage() }) {
+            notices.say(wasEnglish ? "没有添加中文输入法，不能切换" : "没有添加英文，不能切换")
+        }
+    }
+
+    /// A command's switch to the input method it names (`im_wubi`); one not in the user's list is said.
+    func switchNamed(_ command: String) {
+        var added: Bool? = true
+        switchMethod {
+            let was = Typing.shared.im
+            added = Typing.shared.switchNamed(command)
+            return added == true && Typing.shared.im != was
+        }
+        if added == false {
+            let name = (CommandNames.all[command] ?? command).replacingOccurrences(of: "切到", with: "")
+            notices.say("还没添加\(name)，在设置的「输入法」里添加")
+        }
+    }
+
     /// What is typed goes in as its first candidate, English's word as it is, and the bar is emptied.
     private func finish() {
         hidePicker()
@@ -702,6 +731,9 @@ final class KeyboardViewController: UIInputViewController {
         defer { writing = false }
         for e in edits {
             switch e {
+            case .insert("\n") where breaking:
+                proxy.setMarkedText("\n", selectedRange: NSRange(location: 1, length: 0))
+                proxy.unmarkText()
             case .insert(let text): proxy.insertText(text)
             case .delete: proxy.deleteBackward()
             case .move(let units): proxy.adjustTextPosition(byCharacterOffset: Int(units))
@@ -1070,8 +1102,22 @@ final class KeyboardViewController: UIInputViewController {
         typeText(text)
     }
 
-    /// Long-press Return's 换行. iOS has one Return: a field that sends on it sends here too.
-    func newline() { typeText("\n") }
+    /// Long-press Return's 换行 and the clipboard's: a line break, never a chat's send; as a tap on Return where the field
+    /// takes none (search, done).
+    func newline() {
+        if traits.breaksLines { lineBreak() } else { press(KeyPress(name: "enter")) }
+    }
+
+    /// 换行 as text. Marked text let stand: a "\n" typed is Return to a one-line field and to a page (its Enter key),
+    /// however plain the Return they show, and either may send on it, as a chat does when asked whether to let it in; marked
+    /// text it is not asked of.
+    func lineBreak() {
+        breaking = true
+        defer { breaking = false }
+        typeText("\n")
+    }
+
+    private var breaking = false
 
     /// Text put in past the engine (a symbol, an emoji, a clip): after what is typed, as Android's commitOverEngine.
     /// [paste]: no bracket paired (照原样上屏); [hidden]: a password manager's copy.

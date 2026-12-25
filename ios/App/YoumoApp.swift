@@ -61,6 +61,7 @@ struct YoumoApp: App {
         Shared.settings?.set(UserDefaults.standard.double(forKey: "testUndoSeconds"), forKey: Shared.testUndoSecondsKey)
         AddressesView.seed(UserDefaults.standard.string(forKey: "testAddresses"))
         #endif
+        if let settings = Shared.settings, let home = Shared.container { SettingsMigration.moveLayoutGestures(settings, home: home) }
     }
 
     var body: some SwiftUI.Scene {
@@ -151,6 +152,7 @@ struct HomeView: View {
                         #endif
                     #if DEBUG
                     if UserDefaults.standard.bool(forKey: "nativeFields") { TestNativeFields() }
+                    if UserDefaults.standard.bool(forKey: "chatField") { TestChatField().frame(height: 90) }
                     if UserDefaults.standard.bool(forKey: "testPanels") { TestPanelFields() }
                     if let html = UserDefaults.standard.string(forKey: "webField") { TestWebField(html: html).frame(height: 90) }
                     // the tests' stand-in for the word page beside the keyboard (iPad split view): the store taken

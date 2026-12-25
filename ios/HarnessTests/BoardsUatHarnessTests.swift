@@ -540,6 +540,174 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         XCTAssertEqual(label("notice", in: h.window)?.text, "还没有可以重复的内容")
     }
 
+    /// The bar's second and third, English and back, and an input method by name or not in the list.
+    // @Uat("KB-508", "KB-509", "KB-510")
+    func testCandidatesAndMethodsByCommand() throws {
+        try launch(methods: "engine-pinyin,engine-wubi,keyboard-us", options: "swipe_guard_typing=false,key_swipes=@1\\nfull/q.down\tcandidate_2"
+            + "\\nfull/w.down\tcandidate_3\\nfull/e.down\tswitch_language\\nfull/r.down\tim_wubi\\nfull/t.down\tim_erbi")
+        swipe("q", 0, 50)
+        XCTAssertEqual(fieldText(), empty)
+        var picked = ""
+        for (key, at) in [("q", 1), ("w", 2)] {
+            type("ni")
+            picked += Typing.shared.candidates(from: at, count: 1)[0].text
+            swipe(key, 0, 50)
+            wait(picked)
+        }
+        swipe("t", 0, 50)
+        XCTAssertEqual(label("notice", in: h.window)?.text, "还没添加二笔，在设置的「输入法」里添加")
+        XCTAssertEqual(Typing.shared.im, InputMethod.pinyin)
+        swipe("r", 0, 50)
+        XCTAssertEqual(Typing.shared.im, InputMethod.wubi)
+        swipe("e", 0, 50)
+        XCTAssertTrue(Typing.shared.english)
+        swipe("e", 0, 50)
+        XCTAssertEqual(Typing.shared.im, InputMethod.wubi)
+    }
+
+    /// The word before goes and comes back; a break, and none where Return searches.
+    // @Uat("KB-511", "KB-512")
+    func testNewLineAndTheWordBefore() throws {
+        try launch(options: "swipe_guard_typing=false,key_swipes=@1\\nfull/q.down\tdelete_word\\nfull/w.down\tnew_line\\nfull/e.down\trestore")
+        type("women")
+        candidate("我们").tap()
+        type("nihao")
+        swipe("q", 0, 50)
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(fieldText(), "我们")
+        swipe("q", 0, 50)
+        wait(empty)
+        swipe("e", 0, 50)
+        wait("我们")
+        swipe("w", 0, 50)
+        wait("我们\n")
+        XCTAssertFalse(h.proxy.calls.contains("insert \n"), "a page's Enter key, a one-line field's Return")
+        h.otherField { $0.returnKeyType = .search }
+        swipe("w", 0, 50)
+        XCTAssertEqual(fieldText(), empty)
+        XCTAssertEqual(label("notice", in: h.window)?.text, "这个框不能换行")
+        // an English word is the field's as it is typed
+        h.otherField()
+        app.buttons["key-lang"].tap()
+        XCTAssertTrue(Typing.shared.english)
+        type("hel")
+        wait("Hel")
+        swipe("q", 0, 50)
+        wait(empty)
+        swipe("e", 0, 50)
+        wait("Hel")
+    }
+
+    /// Held Return let go: a line, never a chat's send; in a field that takes none, Return itself.
+    // @Uat("KB-370", "KB-512")
+    func testHoldingReturnNeverSends() throws {
+        try launch(options: "swipe_guard_typing=false,key_swipes=@1\\nfull/w.down\tnew_line")
+        func held(_ set: (FakeProxy) -> Void) -> (text: String, pressed: Bool) {
+            h.otherField(set)
+            type("women")
+            let calls = h.proxy.calls.count
+            app.buttons["key-enter"].press(forDuration: 1)
+            return (h.proxy.text, h.proxy.calls.dropFirst(calls).contains("insert \n"))
+        }
+        for key in [UIReturnKeyType.default, .send] {
+            let r = held { $0.returnKeyType = key }
+            XCTAssertEqual(r.text, "我们\n", "\(key.rawValue)")
+            XCTAssertFalse(r.pressed, "\(key.rawValue)")
+        }
+        swipe("w", 0, 50)
+        XCTAssertEqual(h.proxy.text, "我们\n\n")
+        h.proxy.select(NSRange(location: 1, length: 2))
+        h.controller.newline()
+        XCTAssertEqual(h.proxy.text, "我\n\n", "in the place of what is selected")
+        // told by nothing from a chat's: a space, and not sent
+        let line = held { $0.returnKeyType = .send; $0.oneLine = true }
+        h.proxy.oneLine = false
+        XCTAssertEqual(line.text, "我们 ")
+        XCTAssertFalse(line.pressed)
+        // as a tap: the letters go in, then Return itself
+        let taps: [(FakeProxy) -> Void] = [UIReturnKeyType.search, .go, .next, .done].map { key in { $0.returnKeyType = key } }
+            + [UIKeyboardType.emailAddress, .URL].map { board in { $0.keyboardType = board; $0.returnKeyType = .send } }
+        for (i, tap) in taps.enumerated() {
+            let r = held(tap)
+            XCTAssertEqual(r.text, "women", "\(i)")
+            XCTAssertFalse(r.pressed, "\(i)")
+            app.buttons["key-enter"].press(forDuration: 1)
+            XCTAssertTrue(h.proxy.calls.contains("insert \n"), "\(i)")
+        }
+        for board in [UIKeyboardType.emailAddress, .URL] {
+            h.otherField { $0.keyboardType = board; $0.returnKeyType = .send }
+            swipe("w", 0, 50)
+            XCTAssertEqual(h.proxy.text, "")
+            XCTAssertEqual(label("notice", in: h.window)?.text, "这个框不能换行")
+        }
+        h.otherField { $0.keyboardType = .numberPad; $0.returnKeyType = .send }
+        h.controller.newline()
+        XCTAssertTrue(h.proxy.calls.contains("insert \n"), "digits: Return's own")
+    }
+
+    /// In the emoji and the clipboard search what takes away or puts back does it to the letters searched for.
+    // @Uat("KB-511")
+    func testTheWordBeforeInASearch() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "2"], options: "key_swipes=@1\\nfn/backspace.up\tdelete_word\\nfn/backspace.down\trestore")
+        type("women")
+        candidate("我们").tap()
+        toolbar()
+        app.buttons["bar-emoji"].tap()
+        app.buttons["key-search"].tap()
+        type("xiao")
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
+        swipe("backspace", 0, -50)
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "打拼音找表情")
+        swipe("backspace", 0, -50)
+        swipe("backspace", 0, 50)
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
+        h.controller.gesture(.command("new_line"))
+        XCTAssertEqual(app.staticTexts["emoji-query"].label, "xiao")
+        XCTAssertEqual(fieldText(), "我们")
+        while app.buttons["key-back"].exists { app.buttons["key-back"].tap() }
+        toolbar()
+        app.buttons["bar-clipboard"].tap()
+        app.buttons["clip-search"].tap()
+        for c in ["g", "y"] { app.buttons["clip-key-\(c)"].tap() }
+        h.controller.gesture(.command("new_line"))
+        XCTAssertEqual(fieldText(), "我们")
+        h.controller.gesture(.command("delete_word"))
+        XCTAssertEqual(app.staticTexts["clip-search-typed"].label, "打拼音或字母")
+        h.controller.gesture(.command("restore"))
+        XCTAssertEqual(app.staticTexts["clip-search-typed"].label, "gy")
+        XCTAssertEqual(fieldText(), "我们")
+    }
+
+    // @Uat("KB-513", "KB-514")
+    func testPanelsAndSwitchesByCommand() throws {
+        try launch(options: "key_swipes=@1\\nfull/q.down\tone_handed\\nfull/w.down\tkey_sound\\nfull/e.down\tclipboard_favorites\\nfull/r.down\tkaomoji"
+            + "\\nfull/t.down\tvibration")
+        let wide = app.buttons["key-g"].frame.width
+        swipe("q", 0, 50)
+        XCTAssertLessThan(app.buttons["key-g"].frame.width, wide)
+        swipe("q", 0, 50)
+        XCTAssertEqual(app.buttons["key-g"].frame.width, wide, accuracy: 0.5)
+        for (key, names) in [("w", ["按键音：关", "按键音：开"]), ("t", ["振动：关", "振动：开"])] {
+            var said = Set<String>()
+            for _ in 0..<2 {
+                swipe(key, 0, 50)
+                said.insert(label("notice", in: h.window)?.text ?? "")
+            }
+            XCTAssertEqual(said, Set(names))
+        }
+        swipe("r", 0, 50)
+        XCTAssertFalse(app.buttons["key-g"].exists)
+    }
+
+    // @Uat("KB-513")
+    func testFavoritesByCommand() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "2"], options: "key_swipes=@1\\nfull/e.down\tclipboard_favorites")
+        swipe("e", 0, 50)
+        XCTAssertTrue(app.buttons["clip-favorites"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["clip-favorites"].isSelected, "on 收藏, not the clips of 最近")
+        XCTAssertFalse(app.cells.matching(NSPredicate(format: "label BEGINSWITH '第 1 条'")).firstMatch.exists)
+    }
+
     /// 光标左移 and 右移, a step a swipe.
     // @Uat("KB-493")
     func testTheCursorAStepASwipe() throws {

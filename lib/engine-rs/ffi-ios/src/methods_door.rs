@@ -12,7 +12,9 @@ use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_board::marked;
 use youmo_board::letter_keys::{self, semicolon_key, shift_separates};
 use youmo_board::pending_input;
+use youmo_board::shortcut::KeyCommand;
 use youmo_engine::runtime::im;
+use youmo_typist::methods::Named;
 use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::{methods, typist};
 
@@ -76,6 +78,17 @@ impl InputMethods {
     /// 🌐 at `now_ms`, `quick` the setting: after a pause back to the one used before. False with no other to go to.
     pub fn switch_quick(&self, now_ms: i64, quick: bool) -> bool {
         calm(|| false, || lock(&self.inner).switch_quick(now_ms, quick))
+    }
+
+    /// 中英切换; false with nothing to go to.
+    pub fn switch_language(&self) -> bool {
+        calm(|| false, || lock(&self.inner).switch_language())
+    }
+
+    /// The command `name`'s switch to an input method: whether it is in the user's list; nil for another command.
+    pub fn switch_named(&self, name: String) -> Option<bool> {
+        let im = KeyCommand::of_key(&name)?.method()?;
+        calm(|| None, || Some(lock(&self.inner).switch_named(im) != Named::NotAdded))
     }
 
     /// Where 🌐 would go now, for 选输入法's finger.

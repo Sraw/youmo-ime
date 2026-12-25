@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards.Shown
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards.TypedWith
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy.Resolution
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 
 private fun Packed.scheme(scheme: ShuangpinScheme) = text(scheme.name)
 
@@ -24,7 +25,7 @@ private fun Packed.scheme(scheme: ShuangpinScheme) = text(scheme.name)
 internal fun Packed.custom(custom: CustomChoice?) {
     text(custom?.id)
     if (custom == null) return
-    text(custom.family).text(custom.basedOn).texts(custom.groups).flag(custom.drawn).flag(custom.tableExtras).text(custom.stamp).texts(custom.pads)
+    text(custom.family).text(custom.basedOn).texts(custom.groups).flag(custom.drawn).text(custom.tableKeys).text(custom.stamp).texts(custom.pads)
 }
 
 private fun Packed.customs(customs: Collection<CustomChoice>) {
@@ -147,6 +148,10 @@ object RustKeyRules {
     /** Whether the settings page offers 按键 on the key of [slotKey]; [letters]: its tab is of a letters layout of the user's. */
     fun offersPress(slotKey: String, letters: Boolean): Boolean = KeyPolicyDoor.ask(OFFERS_PRESS) { text(slotKey).flag(letters) }?.flag() == true
 
+    /** The place on the bar [command] picks of what is typed; null: none, as of English's words. */
+    fun picks(command: KeyCommand, typing: Boolean, english: Boolean): Int? =
+        KeyPolicyDoor.ask(PICKS) { text(command.key).flag(typing).flag(english) }?.number()?.takeIf { it >= 0 }
+
     /** The layouts' name of the key shown beside the letters for one of a table's [keys], none where a key is set to press it. */
     fun tableExtra(keys: Set<Char>, pressed: String): String? =
         KeyPolicyDoor.ask(TABLE_EXTRA) { text(keys.joinToString("")).text(pressed) }?.all { text() }?.firstOrNull()
@@ -169,6 +174,7 @@ object RustKeyRules {
     private const val TABLE_EXTRA = 34
     private const val PICKED_AS_IS = 35
     private const val OFFERS_PRESS = 36
+    private const val PICKS = 37
     private const val RESOLVE = 14
     private const val TYPES_AS_IS = 15
     private const val SHIFT_SEPARATES = 16

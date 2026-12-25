@@ -8,6 +8,8 @@ use std::sync::{Arc, MutexGuard};
 use youmo_board::clipboard_chunks as chunks;
 use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages as pages;
+use youmo_board::field::{EditorTraits, newline_commits};
+use youmo_board::shortcut::{self, KeyCommand};
 use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
 use youmo_kept::panel::{self, GivenPhrases, page};
@@ -201,6 +203,37 @@ impl Keyboard {
     pub(crate) fn phrases(&self) -> MutexGuard<'_, Option<GivenPhrases>> {
         self.phrases.lock().unwrap_or_else(|p| p.into_inner())
     }
+}
+
+/// 删除前一个词: how many characters of [before] ⌫'s swipe takes; a 汉字 at a time with no [engine].
+#[uniffi::export]
+pub fn word_before(before: String, engine: Option<Arc<Keyboard>>) -> u32 {
+    let before: Vec<u16> = before.encode_utf16().collect();
+    let of = |e: Option<&Keyboard>| {
+        let typist = e.map(|e| e.typist());
+        panel::word_before(&before, typist.as_deref()).characters as u32
+    };
+    calm(|| 1, || of(engine.as_deref()))
+}
+
+/// Whether 换行 types a line break here: where Return is one ([plain_return]: the field's key says nothing else) or
+/// [sends], in a field of text ([plain_text]: no password, address or number). One that searches or goes on to the next is
+/// of one line, as a rule.
+#[uniffi::export]
+pub fn takes_new_line(plain_return: bool, sends: bool, plain_text: bool) -> bool {
+    let traits = EditorTraits {
+        is_multi_line: plain_return && plain_text,
+        sends,
+        is_plain_text: plain_text,
+        ..Default::default()
+    };
+    calm(|| false, || newline_commits(&traits))
+}
+
+/// The candidate the command [name] picks of what is typed ([typing]), and not of English's words; nil: none.
+#[uniffi::export]
+pub fn command_picks(name: String, typing: bool, english: bool) -> Option<i32> {
+    calm(|| None, || KeyCommand::of_key(&name).and_then(|c| shortcut::picks(c, typing, english)))
 }
 
 /// 切词 of a clip.

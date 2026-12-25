@@ -55,7 +55,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchQuery
 import org.fcitx.fcitx5.android.input.picker.EmojiSearchUi
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
-import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -92,7 +91,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
     @Keep
     private val clipboardEnabledListener = ManagedPreference.OnChangeListener<Boolean> { _, _ -> showPage() }
 
-    // the empty favourites' hint names a limit of 0
+    // the empty pages' hints name a limit of 0
     private val clipboardLimitListener = ManagedPreference.OnChangeListener<Int> { _, _ -> showPage() }
 
     private var page = ClipboardPage.Recent
@@ -213,7 +212,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
 
             override fun onDelete(id: Int) {
                 ifKept(id) {
-                    ClipboardManager.delete(id)
+                    if (!ClipboardManager.delete(id)) return@ifKept service.say(R.string.clipboard_not_written)
                     searchAgain()
                     sayDeleted(id)
                 }
@@ -279,12 +278,9 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         }
     }
 
-    // ⌫'s slots' 清空 and 恢复 on the query, not the field
-    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome = when ((shortcut as? KeyShortcut.Command)?.command) {
-        KeyCommand.Clear -> query.clearAll()
-        KeyCommand.Restore -> query.restore()
-        else -> EmojiSearchQuery.Outcome.PASSED
-    }
+    // what takes away or puts back does it to the query, not the field
+    private fun queryCommand(shortcut: KeyShortcut): EmojiSearchQuery.Outcome =
+        (shortcut as? KeyShortcut.Command)?.command?.let(query::command) ?: EmojiSearchQuery.Outcome.PASSED
 
     private fun search(on: Boolean) {
         if (!on && !searching) return
@@ -411,8 +407,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
                     val position = viewHolder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION } ?: return
                     val entry = lists.getValue(ClipboardPage.Recent).adapter.getEntryAt(position) ?: return
                     service.lifecycleScope.launch {
-                        ClipboardManager.delete(entry.id)
-                        sayDeleted(entry.id)
+                        if (ClipboardManager.delete(entry.id)) return@launch sayDeleted(entry.id)
+                        // swiped away, though it stays
+                        lists.getValue(ClipboardPage.Recent).adapter.run { notifyItemRangeChanged(0, itemCount) }
+                        service.say(R.string.clipboard_not_written)
                     }
                 }
             }).attachToRecyclerView(recentList)
@@ -455,7 +453,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         )
         promptMenu.show(IconMenu(ui.deleteAllButton, rows) { picked ->
             if (picked == rows.lastIndex) service.lifecycleScope.launch {
-                val ids = ClipboardManager.deleteAllRecent()
+                val ids = ClipboardManager.deleteAllRecent() ?: return@launch service.say(R.string.clipboard_not_written)
                 sayDeleted(*ids)
             }
         })
@@ -537,8 +535,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
 
     private fun showPage() {
         val listening = clipboardEnabledPref.getValue()
-        if (page == ClipboardPage.Favorites) {
-            ui.favoritesEmptyUi.setHint(RustClipboardPages.favoritesEmpty(listening, prefs.clipboardHistoryLimit.getValue()))
+        val limit = prefs.clipboardHistoryLimit.getValue()
+        when (page) {
+            ClipboardPage.Recent -> ui.emptyUi.setHint(limit)
+            ClipboardPage.Favorites -> ui.favoritesEmptyUi.setHint(RustClipboardPages.favoritesEmpty(listening, limit))
         }
         val shows = RustClipboardPages.shows(page, listening, empty.getValue(page))
         ui.show(page, shows, searching)

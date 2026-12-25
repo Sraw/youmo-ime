@@ -101,7 +101,7 @@ class SceneCellFallBackTest {
             object : LayoutSource {
                 override val key = "refused-qwerty"
 
-                override fun text(id: String) = if (id == "qwerty") TOO_WIDE.replace("ID", id) else app.text(id)
+                override fun text(id: String) = if (id == "qwerty") REFUSED.replace("ID", id) else app.text(id)
             }
         }
         fun board(id: String, refused: Boolean = false): SceneBoard {
@@ -188,8 +188,8 @@ class SceneCellFallBackTest {
 
     private companion object {
         // read, but the engine places none of it (Parsed.Failed)
-        const val TOO_WIDE = """<keyboard xmlns="https://youmo-ime/layout/1" id="ID" name="x" family="number-row" columns="1">
-  <row><key id="a" label="a" send="sym:a" width="2"/></row>
+        const val REFUSED = """<keyboard xmlns="https://youmo-ime/layout/1" id="ID" name="x" family="number-row" columns="1">
+  <row><key id="a" label="a" send="sym:a" when="lang-key !lang-key"/></row>
 </keyboard>"""
     }
 }

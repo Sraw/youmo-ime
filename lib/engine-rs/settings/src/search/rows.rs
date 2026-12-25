@@ -555,6 +555,12 @@ pub const ROWS: &[Row] = &[
     row("source_code", "source_code", "", &[]),
     row("own_feedback", "own_feedback", "", &[]),
     row("own_diagnostics", "own_diagnostics", "", &[]),
+    row("engine_data", "engine_data", "", &[]),
+    row("device_processor", "device_processor", "", &[]),
+    row("developer", "developer", "", &[]),
+    row("real_time_logs", "real_time_logs", "", &[]),
+    row("verbose_log", "verbose_log", "", &[]),
+    row("editor_info_inspector", "editor_info_inspector", "", &[]),
 ];
 
 /// The commands a key's swipe can run (board's `KeyCommand`, by key) but the strokes, which are one result ([STROKES]).
@@ -597,6 +603,25 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("choose_input_method", "shortcut_choose_input_method"),
     ("hide_keyboard", "shortcut_hide_keyboard"),
     ("toolbar", "shortcut_toolbar"),
+    ("candidate_2", "shortcut_candidate_2"),
+    ("candidate_3", "shortcut_candidate_3"),
+    ("new_line", "shortcut_new_line"),
+    ("delete_word", "shortcut_delete_word"),
+    ("kaomoji", "shortcut_kaomoji"),
+    ("clipboard_favorites", "shortcut_clipboard_favorites"),
+    ("switch_language", "shortcut_switch_language"),
+    ("im_pinyin", "shortcut_im_pinyin"),
+    ("im_shuangpin", "shortcut_im_shuangpin"),
+    ("im_wubi", "shortcut_im_wubi"),
+    ("im_cangjie", "shortcut_im_cangjie"),
+    ("im_ziranma", "shortcut_im_ziranma"),
+    ("im_erbi", "shortcut_im_erbi"),
+    ("im_wubi_pinyin", "shortcut_im_wubi_pinyin"),
+    ("im_stroke", "shortcut_im_stroke"),
+    ("im_english", "shortcut_im_english"),
+    ("one_handed", "one_handed"),
+    ("key_sound", "toolbar_key_sound"),
+    ("vibration", "toolbar_vibration"),
 ];
 
 /// Five alike would fill the list.

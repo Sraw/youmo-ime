@@ -4,6 +4,8 @@
 //! What `pinyin`, `table`, `table-slips` and `pinyin-glide` count, over the same words.
 
 use super::Data;
+use super::pinyin::PinyinBuilder;
+use youmo_engine::pinyin::syllables;
 
 const WORDS: &str = "words/engine/pinyin.data";
 const WUBI: &str = "tables/engine/table/wbx.data";
@@ -131,20 +133,21 @@ fn a_slip_into_an_empty_code_read_back_is_counted_recovered() {
 #[test]
 fn glides_count_the_words_they_could_type() {
     let d = Data::new();
-    // two samples whose syllables are not one a character
+    // two samples no words read so
     let left = "le\t了去\tt\nni1\t了\tt\n";
     let words = d.write("words.tsv", format!("wangyun\t王云\tt\nriqi\t日期\tt\n{left}"));
     let ming = d.write("ming.tsv", "ming\t明\tt\nle\t了\tt\n");
     let (data, table) = (d.path(WORDS), d.path(WUBI));
-    let glided = |set: &str, more: &[&str]| -> Vec<String> {
-        let args = [&["pinyin-glide", &data, set, "--wobble", "0"], more].concat();
+    let glided_on = |data: &str, set: &str, more: &[&str]| -> Vec<String> {
+        let args = [&["pinyin-glide", data, set, "--wobble", "0"], more].concat();
         lines(&d.run(&args).unwrap()).into_iter().skip(1).collect()
     };
+    let glided = |set: &str, more: &[&str]| glided_on(&data, set, more);
     let right = |got: &[String], n: usize, share: &str| {
         assert!(got[0].starts_with(&format!("wobble  {n}  {share}  {share}  ")), "{got:?}");
     };
-    const SAMPLES: &str = "2 samples left out: their syllables are not one a character";
-    const WORD: &str = "1 words left out: a key the layout lacks, or all on one key";
+    const SAMPLES: &str = "2 samples left out: no words of the dictionary read them so";
+    let left_out = |n| format!("{n} words left out: no code for them, a key the layout lacks, or all on one key");
 
     let got = glided(&words, &[]);
     right(&got, 2, "100.0%");
@@ -155,11 +158,35 @@ fn glides_count_the_words_they_could_type() {
     right(&got, 2, "100.0%");
     assert_eq!(got[1], "first in a nine-key session, fuzzy off: 100.00% (2)");
     // 微软 types ing with ;, no key a glide crosses
-    let got = glided(&ming, &["--syllables", "1", "--shuangpin", "MS"]);
+    let bright = d.write("ming.data", pinyin_of(&[("明", "ming"), ("了", "le")]));
+    let got = glided_on(&bright, &ming, &["--syllables", "1", "--shuangpin", "MS"]);
     right(&got, 1, "100.0%");
-    assert_eq!(got[1], WORD);
-    // a table's codes: 日 and 期 by theirs or none, 王's gggg on one key
+    assert_eq!(got[1], left_out(1));
+    // a table's codes: 期 by its own, 日 has none, 王's gggg is on one key
     let got = glided(&words, &["--syllables", "1", "--table", &table]);
     right(&got, 2, "100.0%");
-    assert_eq!(got[1..3], [WORD, SAMPLES]);
+    assert_eq!(got[1..3], [left_out(2), SAMPLES.to_string()]);
+}
+
+fn pinyin_of(words: &[(&str, &str)]) -> Vec<u8> {
+    let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
+    b.model.unigram("<unk>", -7.0, 0.0).unwrap();
+    for (word, reading) in words {
+        b.model.unigram(word, -3.0, 0.0).unwrap();
+        b.entry(word, reading.split(' ').map(|s| syllables().id(s)).collect(), 0.0, 0).unwrap();
+    }
+    b.build(&[]).unwrap()
+}
+
+#[test]
+fn a_glided_sample_is_cut_into_the_syllables_its_words_have() {
+    let d = Data::new();
+    // keneng is ken eng by the longest syllable first, xiane xian e; 先 before 西安 too, by which 恶 cannot be reached
+    let words = [("可能", "ke neng"), ("肯", "ken"), ("西安", "xi an"), ("恶", "e"), ("先", "xian"), ("很", "hen")];
+    let data = d.write("cuts.data", pinyin_of(&words));
+    let set = d.write("set.tsv", "henkeneng\t很可能\tt\nxiane\t西安恶\tt\n");
+    let got = lines(&d.run(&["pinyin-glide", &data, &set, "--wobble", "0", "--misses", &d.path("missed")]).unwrap());
+    // 很, 可能 and 西安 (恶's one key is no glide)
+    assert!(got[1].starts_with("wobble  3  100.0%"), "{got:?}");
+    assert_eq!(got[2], "1 words left out: no code for them, a key the layout lacks, or all on one key");
 }

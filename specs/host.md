@@ -31,7 +31,7 @@ phase's row says. The first that **filters** ends the key; a key nobody **accept
 | 1 | — | `KeyEvent` normalizes `origKey` into `key` (`Key.normalize`, `fcitx-utils/key.cpp:493-533`); handlers match on `key` | — |
 | 2 | ReservedFirst | e.g. hide the input method name overlay on a press | `pre_key` |
 | 3 | PreInputMethod | an active temp mode takes every key; the engine never sees it. A grouped keyboard's code (`NineKeyLetters.CODES`: 18 键's U+F8C0–F8D9, 14 键's U+F8DA–F8F3, 九键双拼's U+F8F4–F8FC) or a tap (`Keyboard.TAPS`, a layout's own keyboard's `Keyboard.PLACES` and codes `NineKeyLetters.CUSTOM_BLOCK`) reaches the mode as its letter (`Keyboard.typedLetter`: the half tapped, the first at the centre; on its own keyboard the letter tapped nearest), and the modes type no private use character | `temp_key_event` (`temp_mode_manager`, over the `TempMode`s) |
-| 4 | InputMethod | the engine's `keyEvent`; a grouped keyboard's code goes only to the input method that reads it (`InputMethodCatalog.readsCode`: pinyin G14's U+F8DA–F8F3, 双拼 G18's U+F8C0–F8D9 and NINE_SP's U+F8F4–F8FC, its own keyboard's `Keyboard.SHUANGPIN_OWN` and `Keyboard.SHUANGPIN_PLACES`, its taps' `Keyboard.SHUANGPIN_TAPS`, `Keyboard.SHUANGPIN_TAPS_18` and `Keyboard.SHUANGPIN_TAPS_NINE`; see engine.md *Codes*), and a tap (`Keyboard.TAPS`, `Keyboard.PLACES`) and a layout's own keyboard's code (`NineKeyLetters.CUSTOM_BLOCK`) are pinyin's alone; `KeyRouter` swallows them for any other input method | `engine_key_event` (`KeyRouter`) |
+| 4 | InputMethod | the engine's `keyEvent`; a grouped keyboard's code goes only to the input method that reads it (`InputMethodCatalog.readsCode`: pinyin G14's U+F8DA–F8F3, 双拼 G18's U+F8C0–F8D9 and NINE_SP's U+F8F4–F8FC, its own keyboard's `Keyboard.SHUANGPIN_OWN` and `Keyboard.SHUANGPIN_PLACES`, its taps' `Keyboard.SHUANGPIN_TAPS`, `Keyboard.SHUANGPIN_TAPS_18` and `Keyboard.SHUANGPIN_TAPS_NINE`; the tables' `TABLE_*`, which every table reads and nothing else; see engine.md *Codes*), and a tap (`Keyboard.TAPS`, `Keyboard.PLACES`) and a layout's own keyboard's code (`NineKeyLetters.CUSTOM_BLOCK`) are pinyin's alone; `KeyRouter` swallows them for any other input method | `engine_key_event` (`KeyRouter`) |
 | 5 | PostInputMethod | temp mode triggers first, then the hooks: fullwidth's conversion, Ctrl+. (punctuation), Ctrl+Shift+F (chttrans) | `temp_trigger`, then `post_key` |
 | 6 | ReservedLast | the engine's `filterKey`, then punctuation's last letter or digit | `engine_filter_key`, then `key_result` |
 | 7 | — | not accepted: the key as it came is handed back, **press and release alike** | `out_hand_back` |
@@ -192,7 +192,10 @@ compactions and backups run where a test can run them in place.
 ## Temp modes: quick input and Unicode
 
 Both are `TempMode`s asked in this order (`ChineseModules::temp_modes`; fcitx loads quickphrase
-before unicode). They answer with `TempEvent`s: a commit goes through the pipeline's
+before unicode). One is on at a time: the button of either ends the other first (`HostCore::trigger_quick_phrase`,
+`trigger_unicode`; the Unicode one only once its data starts it), else the later shows and the earlier takes the keys
+(`quick_input_and_unicode_end_each_other`). Unicode's box takes `Delete` as backspace and types no control character
+(U+0000–U+001F, U+007F), given by a key or by its code. They answer with `TempEvent`s: a commit goes through the pipeline's
 commit filters, a `TempPanel` hands over the mode's whole panel (preedit or client
 preedit, aux, `TempCandidateList`), `TempPanel.EMPTY` when the mode leaves — fcitx resets the input
 panel then, and the engine's panel only comes back with the engine's next event. A tapped candidate
@@ -295,6 +298,10 @@ backup read as they are, and v0.3.x reads what the host writes.
   key `a `, which no option has), values unquoted/escaped as `stringutils.cpp:390-425`. Written without
   fcitx's description comments (translated text fcitx never reads). A node is implicit if it or a node
   above it is (`RawConfig::isImplicit`). `ConfigTree` is fcitx's `RawConfig`.
+  A line whose path goes past 16 levels is skipped and nothing read past 4096 lines: a restored backup may hold a
+  file made to harm, and the tree is freed a level a stack frame (`ini.rs`, whose overflow no `catch_unwind` stops) and
+  a name found among its siblings one by one. fcitx's own go five levels deep. Both sides change together, held to
+  `host/tests/data/ini_deep.tsv` (`tests/ini.rs`, `IniFileTest`).
 - `EngineOptions` is `androidengine.h`'s option table with `Configuration`'s rules: a value that does
   not read falls back to its default, never clamped; a key it has no option for is dropped at the next
   save; a table group missing from the file is the table's defaults (`engineTable(hint)`: 仓颉 and 二笔
@@ -312,6 +319,8 @@ backup read as they are, and v0.3.x reads what the host writes.
   The drain is `synchronized`, so a flush waits for a write the background thread already took
   instead of returning while that write is still in flight (`ConfigWriterTest`). Before the user unlocks
   nothing is written, stop included.
+  One that cannot be written (a full disk) stays pending for the next write or flush, not retried in a loop, and the app says so
+  once a run (`KotlinHost`'s sink, `config_not_written`).
   A file `hold` names is never written this run (what was pending for it dropped): one that did not
   read.
 - **Where they are, and a read that fails (A4).** In the app's own files, `files/host-config`

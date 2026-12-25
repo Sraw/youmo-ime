@@ -34,16 +34,7 @@ val hostLib = engineRs.file(
     "target/android-dev/" + System.mapLibraryName("youmo_engine_ffi"),
 )
 
-val cargoSources = files(
-    fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
-        "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**") },
-    // what core reads with include_str!
-    fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") },
-    // what youmo-pack's build.rs reads: the trusted keys and the formats
-    fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "pack-keys/*.pem", "packs.properties") },
-    // the built-in layouts and themes scene reads with include_str!
-    fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") },
-)
+val cargoSources = engineSources()
 
 // the binding built for this machine: the JVM tests load it, and UniFFI reads the API from it
 val cargoHostFfi = tasks.register<Exec>("cargoHostFfi") {

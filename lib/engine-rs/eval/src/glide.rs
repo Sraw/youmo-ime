@@ -10,9 +10,10 @@ use crate::metrics::percent;
 use crate::random::XorWow;
 use crate::sets;
 use crate::{Result, fail, read, usage, write_lines};
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::time::Instant;
-use youmo_engine::english::{EnglishData, EnglishDecoder, GlideDecoder, text::START};
+use youmo_engine::english::{EnglishData, EnglishDecoder, GlideDecoder, text::context};
 use youmo_engine::glide::pinyin_glide::{SEPARATOR, WEIGHTS};
 use youmo_engine::glide::{GlideLayout, GlideUser, PinyinGlide, Spelling, TableGlide, TableGlideUser, Weights};
 use youmo_engine::lattice::Penalties;
@@ -67,10 +68,10 @@ impl Tally {
             println!("first in a nine-key session, fuzzy {fuzzy}: {share} ({})", self.in_session);
         }
         if self.skipped > 0 {
-            println!("{} words left out: a key the layout lacks, or all on one key", self.skipped);
+            println!("{} words left out: no code for them, a key the layout lacks, or all on one key", self.skipped);
         }
         if self.samples_skipped > 0 {
-            println!("{} samples left out: their syllables are not one a character", self.samples_skipped);
+            println!("{} samples left out: no words of the dictionary read them so", self.samples_skipped);
         }
         self.steps.sort_unstable();
         let p99 = self.steps.get((self.steps.len().saturating_sub(1) as f64 * 0.99) as usize).unwrap_or(&0);
@@ -145,6 +146,16 @@ pub fn english(operands: &[String], o: &Options) -> Result<i32> {
     Ok(0)
 }
 
+/// [sentence]'s words, each with those the model reads it after, as the app reads the field: a comma ends no sentence.
+fn words_after(sentence: &str) -> impl Iterator<Item = (&str, Vec<String>)> {
+    let mut at = 0;
+    sentence.split(' ').map(move |token| {
+        let before = context(&u16s(&sentence[..at]), true);
+        at += token.len() + 1;
+        (word_of(token).0, before)
+    })
+}
+
 fn english_sentence(
     data: &'static EnglishData<'static>,
     weights: &Weights,
@@ -156,9 +167,7 @@ fn english_sentence(
     let layout = GlideLayout::qwerty();
     let mut decoder = GlideDecoder::new(data, &data.model, *weights);
     let context = EnglishDecoder::plain(data);
-    let mut before = vec![START.to_string()];
-    for token in sentence.split(' ') {
-        let (word, _) = word_of(token);
+    for (word, before) in words_after(sentence) {
         let keys = u16s(&lossy(&youmo_engine::english::key(&u16s(word))).to_lowercase());
         if keys.len() >= 2 && keys.iter().all(|&c| layout.contains(c)) && keys.iter().any(|&c| c != keys[0]) {
             let path = path(&keys, wobble, &mut random, &layout);
@@ -182,10 +191,6 @@ fn english_sentence(
             tally.top3 += got.iter().any(|w| same(w)) as usize;
         } else if !word.is_empty() {
             tally.skipped += 1;
-        }
-        before.push(word.into());
-        if token != word {
-            before.push(START.into());
         }
     }
 }
@@ -240,13 +245,12 @@ pub fn pinyin(operands: &[String], o: &Options) -> Result<i32> {
     for (i, sample) in sets::parse(&read(&operands[1])?)?.iter().enumerate() {
         let mut random = XorWow::new(SEED + i as i64);
         let expected = u16s(&sample.expected);
-        // a syllable a character, or the text looked up for a chunk is another's
-        let Some(split) = split(&sample.input).filter(|s| s.len() == expected.len()) else {
+        let Some((split, words)) = read_as(data, &sample.input, &expected) else {
             tally.samples_skipped += 1;
             continue;
         };
         let chunks = match syllable_count {
-            0 => words(data, &split, &expected).unwrap_or_default(),
+            0 => words,
             n => split.chunks(n).map(<[i32]>::len).collect(),
         };
         let mut at = 0;
@@ -262,7 +266,10 @@ pub fn pinyin(operands: &[String], o: &Options) -> Result<i32> {
                     each.map(|e| e.join(between))
                 }
             };
-            let Some(reading) = reading else { continue };
+            let Some(reading) = reading else {
+                tally.skipped += 1;
+                continue;
+            };
             // a table's code is its keys as they are: 二笔's ' is a key, not a syllable mark
             let keys: Vec<u16> = reading.iter().copied().filter(|&c| table.is_some() || c != SEPARATOR).collect();
             let centres: Vec<_> = keys.iter().filter(|&&c| layout.contains(c)).map(|&c| layout.centre(c)).collect();
@@ -315,36 +322,86 @@ fn first_in(session: &mut PinyinSession, got: &[GlideReading], text: &[u16]) -> 
     shown.is_some_and(|s| s.candidates.first().is_some_and(|c| c == text))
 }
 
-// how many of [split]'s syllables each dictionary word that [text] is takes, the longest first; None where none fits
-fn words(data: Data, split: &[i32], text: &[u16]) -> Option<Vec<usize>> {
-    let d = &data.dictionary;
-    let is = |at: usize, k: usize| {
-        let node = split[at..at + k]
-            .iter()
-            .try_fold(youmo_engine::data::PinyinDictionary::ROOT, |n, &s| Some(d.child(n, s)).filter(|&n| n >= 0));
-        node.is_some_and(|node| {
-            (0..d.word_count(node)).any(|i| data.vocabulary.utf16(d.word(node, i) as usize) == text[at..at + k])
-        })
-    };
-    let mut out = Vec::new();
-    let mut at = 0;
-    while at < split.len() {
-        let k = (1..=(split.len() - at).min(6)).rev().find(|&k| is(at, k))?;
-        out.push(k);
-        at += k;
+/// [input] cut into the syllables of the dictionary's words [text] is in turn, the longest first, and how many of them each
+/// word takes: 可能 is ke neng, though keneng also spells ken eng. None where no cut reads [text].
+fn read_as(data: Data, input: &str, text: &[u16]) -> Option<(Vec<i32>, Vec<usize>)> {
+    fn from(data: Data, input: &str, text: &[u16], cut: &mut Cut) -> bool {
+        if input.is_empty() || text.is_empty() {
+            return input.is_empty() && text.is_empty();
+        }
+        // where no word goes on, met again by another cut of what is before it
+        if cut.dead.contains(&(input.len(), text.len())) {
+            return false;
+        }
+        let d = &data.dictionary;
+        for k in (1..=text.len().min(6)).rev() {
+            for (end, ids, node) in spelled(data, input, k) {
+                let word =
+                    (0..d.word_count(node)).any(|i| data.vocabulary.utf16(d.word(node, i) as usize) == text[..k]);
+                if !word {
+                    continue;
+                }
+                let held = cut.split.len();
+                cut.split.extend(ids);
+                cut.words.push(k);
+                if from(data, &input[end..], &text[k..], cut) {
+                    return true;
+                }
+                cut.split.truncate(held);
+                cut.words.pop();
+            }
+        }
+        cut.dead.insert((input.len(), text.len()));
+        false
     }
-    Some(out)
+    let mut cut = Cut::default();
+    from(data, input, text, &mut cut).then_some((cut.split, cut.words))
 }
 
-// [input]'s syllables, the longest that spells on first; None if it is not all pinyin
-fn split(input: &str) -> Option<Vec<i32>> {
-    let mut out = Vec::new();
-    let mut at = 0;
-    while at < input.len() {
-        let ends = (at + 1..=input.len().min(at + 6)).rev();
-        let (end, id) = ends.filter_map(|e| Some((e, syllables().id(input.get(at..e)?)))).find(|s| s.1 >= 0)?;
-        out.push(id);
-        at = end;
+#[derive(Default)]
+struct Cut {
+    split: Vec<i32>,
+    words: Vec<usize>,
+    dead: HashSet<(usize, usize)>,
+}
+
+// the ways [input] starts with [k] syllables the dictionary goes on with: where each ends, its syllables and its node
+fn spelled(data: Data, input: &str, k: usize) -> Vec<(usize, Vec<i32>, i32)> {
+    let mut ways = vec![(0, Vec::new(), youmo_engine::data::PinyinDictionary::ROOT)];
+    for _ in 0..k {
+        let mut on = Vec::new();
+        for (at, ids, node) in ways {
+            for end in (at + 1..=input.len().min(at + 6)).rev() {
+                let id = input.get(at..end).map_or(-1, |s| syllables().id(s));
+                let next = if id < 0 { -1 } else { data.dictionary.child(node, id) };
+                if next >= 0 {
+                    on.push((end, [&ids[..], &[id]].concat(), next));
+                }
+            }
+        }
+        ways = on;
     }
-    Some(out)
+    ways
+}
+
+#[cfg(test)]
+mod tests {
+    use super::words_after;
+
+    #[test]
+    fn a_comma_ends_no_sentence_for_a_glided_word() {
+        let told: Vec<_> =
+            words_after("Well, I met Mr. Smith today. We talked").map(|(w, b)| (w, b.join(" "))).collect();
+        let want = [
+            ("Well", "<s>"),
+            ("I", "<s> Well"),
+            ("met", "Well I"),
+            ("Mr", "I met"),
+            ("Smith", "met Mr"),
+            ("today", "Mr Smith"),
+            ("We", "<s>"),
+            ("talked", "<s> We"),
+        ];
+        assert_eq!(told, want.map(|(w, b)| (w, b.to_string())));
+    }
 }

@@ -154,11 +154,13 @@ pub struct SwipeEditorState {
     pub max: u32,
 }
 
-/// What 添加 did: `code` the key code refused (nothing added then), `full` some did not fit.
+/// What 添加 did: `code` the key code refused, `long` the item longer than one may be (nothing added for either), `full`
+/// some did not fit.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct SwipeAdded {
     pub code: String,
+    pub long: String,
     pub full: bool,
 }
 
@@ -694,13 +696,16 @@ impl SwipeDoor {
     /// What was typed in the field, `mark` as the check boxes by it say (blank for none).
     pub fn editor_add(&mut self, text: &str, mark: &str) -> SwipeAdded {
         if let Some(code) = popup_editor::key_code_in(text) {
-            return SwipeAdded { code: shown_code(code), full: false };
+            return SwipeAdded { code: shown_code(code), long: String::new(), full: false };
+        }
+        if let Some(long) = popup_editor::too_long_in(text, mark_of(mark)) {
+            return SwipeAdded { code: String::new(), long: long.into(), full: false };
         }
         let fits = match self.editor() {
             Some(e) => e.add(text, mark_of(mark), &CONVERTIBLE),
             None => true,
         };
-        SwipeAdded { code: String::new(), full: !fits }
+        SwipeAdded { code: String::new(), long: String::new(), full: !fits }
     }
 
     /// 加命令…'s pick, in a scroll list; false where the list is full.
@@ -800,6 +805,10 @@ impl SwipeDoor {
 
     pub fn lists_newer(&self) -> bool {
         self.page.lists_newer()
+    }
+
+    pub fn swipes_newer(&self) -> bool {
+        self.page.swipes_newer()
     }
 
     pub fn can_undo(&self) -> bool {

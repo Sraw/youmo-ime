@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
 import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.candidates.ReadingSpan
+import org.fcitx.fcitx5.android.utils.appContext
 import splitties.dimensions.dp
 import splitties.views.dsl.core.matchParent
 
@@ -41,8 +42,14 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     private val textSp = ThemeManager.prefs.candidateTextSize.getValue()
     private val textScale = textSp / CandidateBarHeight.DEFAULT_TEXT_SP.toFloat()
 
+    // the words' own: a wide font measured as the system's is squeezed into its cell
+    private val drawnTypeface = SceneBar.typeface(theme, SceneBar.of(appContext, theme).plain)
+
     private val measuredWidths = object : LruCache<String, Float>(200) {
-        private val cachedPaint = Paint().apply { textSize = TEXT_SIZE }
+        private val cachedPaint = Paint().apply {
+            textSize = TEXT_SIZE
+            typeface = drawnTypeface
+        }
         private val cachedRect = Rect()
         override fun create(key: String): Float {
             cachedPaint.getTextBounds(key, 0, key.length, cachedRect)
@@ -50,7 +57,10 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
         }
     }
 
-    private val labelPaint = Paint().apply { textSize = TEXT_SIZE }
+    private val labelPaint = Paint().apply {
+        textSize = TEXT_SIZE
+        typeface = drawnTypeface
+    }
 
     fun measureWidth(position: Int): Float {
         // the span lookup reads ahead of what is shown: getItem would have Paging load for it
@@ -67,7 +77,7 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
     // measured once each as the grid lays out again and again
     private val annotatedWidths = LruCache<String, Float>(200)
 
-    private val readingPaint = TextPaint()
+    private val readingPaint = TextPaint().apply { typeface = drawnTypeface }
 
     // with no bar yet, the window's own [context]'s scenes where there is one, the app's where none (measuring)
     private fun barPercent(context: Context? = null): Double = bar?.heightPercent ?: context?.let(SceneBar::heightPercent) ?: SceneBar.heightPercent()

@@ -202,6 +202,9 @@ export function resultSaid(result: string | undefined): string {
   if (result === 'gone') {
     return '已经撤销不了了';
   }
+  if (result === 'full') {
+    return '没撤销：导入的词一共最多 10 万个，这批放不下了';
+  }
   if (result === UNDO_FAILED) {
     return '没撤销成：学到的词现在存不下';
   }
@@ -358,7 +361,7 @@ export interface WordDoors {
   // its outcome: 'put' (with the pinyin put), 'unknown' or 'invalid'
   putWord(text: string, pinyin: string, block: boolean): WordPut;
   removeWords(kind: string, rows: WordRow[]): WordsGone;
-  // 'done', 'gone' or 'failed'
+  // 'done', 'gone', 'failed' or 'full'
   undoRemoval(undo: string): string;
   editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut;
   userWords(kind: string): WordRow[];

@@ -37,6 +37,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -110,6 +111,44 @@ class LayoutListFragmentTest {
     private fun press(st: SettingsHarness, dialog: AlertDialog, button: Int) {
         dialog.getButton(button).performClick()
         st.idle()
+    }
+
+    // it holds back the others' long presses and swipes: said while they wait, and deleting it moves them
+    @Test
+    @Uat("ST-600")
+    fun oneNotReadSaysItHoldsTheOthersBackTillDeleted() {
+        val texts = AppPrefs.getInstance().internal.run { listOf(keyLists, keySwipes) }
+        val was = texts.map { it.getValue() }
+        val marked = { texts.all { "#copied\tlayouts" in it.getValue() } }
+        val stuck = File(CustomLayouts.dir().apply { mkdirs() }, "stuck.xml").apply { writeText("x") }
+        assumeTrue("root reads it all the same", stuck.setReadable(false) && !stuck.canRead())
+        try {
+            texts.forEach { it.setValue("") }
+            SettingsHarness().use { st ->
+                val page = page(st)
+                val entry = CustomLayouts.list().single { it.id == "stuck" }
+                fun said(text: Int): Boolean {
+                    page.info(entry)
+                    val dialog = shownDialog(st)
+                    val views = ArrayList<View>()
+                    dialog.window!!.decorView.findViewsWithText(views, st.s(text), View.FIND_VIEWS_WITH_TEXT)
+                    dialog.dismiss()
+                    return views.isNotEmpty()
+                }
+                assertTrue(said(R.string.layout_info_unreadable_holds))
+                AppPrefs.getInstance().moveLayoutGestures()
+                assertFalse("held back", marked())
+                page.delete(entry)
+                until("asked") { st.idle(); ShadowDialog.getLatestDialog().isShowing }
+                press(st, shownDialog(st), DialogInterface.BUTTON_POSITIVE)
+                until("moved") { st.idle(); marked() }
+                assertFalse(stuck.exists())
+                assertFalse("no more waits", said(R.string.layout_info_unreadable_holds))
+            }
+        } finally {
+            stuck.delete()
+            texts.zip(was).forEach { (pref, v) -> pref.setValue(v) }
+        }
     }
 
     // ticked: on and used; unticked: off, back on its base; the other left as it was

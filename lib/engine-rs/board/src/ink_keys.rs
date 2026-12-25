@@ -169,7 +169,9 @@ impl<K> InkKeys<K> {
     }
 
     fn stale(&self, read: &Read) -> bool {
-        read.piece <= self.ended || self.jobs.iter().any(|j| matches!(j, Job::Read(r) if r.piece == read.piece))
+        // a stroke drawn after a key pressed meanwhile is not of what that key commits: read for the key without it
+        let mut till_key = self.jobs.iter().take_while(|j| !matches!(j, Job::Key { .. }));
+        read.piece <= self.ended || till_key.any(|j| matches!(j, Job::Read(r) if r.piece == read.piece))
     }
 
     /// Whether the pad took it, the engine then not told. Asked as a key is done, not as it is pressed: behind a held

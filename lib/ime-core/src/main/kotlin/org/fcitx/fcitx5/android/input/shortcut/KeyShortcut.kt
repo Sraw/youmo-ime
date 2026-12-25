@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.shortcut
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import java.util.Calendar
 
@@ -54,7 +55,13 @@ sealed interface KeyShortcut {
 }
 
 /** By the stored [key], never renamed (0.7.3 skips a line with an unknown key and drops it on its next save); offered in this order. */
-enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = null) {
+enum class KeyCommand(
+    val key: String,
+    val group: Group,
+    val stroke: Char? = null,
+    /** The input method it switches to. */
+    val method: String? = null,
+) {
     SelectAll("select_all", Group.Cursor),
     Copy("copy", Group.Edit),
     Cut("cut", Group.Edit),
@@ -133,7 +140,38 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     Tone4("tone_4", Group.Stroke),
 
     /** The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar. */
-    Toolbar("toolbar", Group.Keyboard);
+    Toolbar("toolbar", Group.Keyboard),
+
+    /** The second of the candidates of what is typed, and the third (`RustKeyRules.picks`). */
+    Candidate2("candidate_2", Group.Edit),
+    Candidate3("candidate_3", Group.Edit),
+
+    /** A line break, never the field's own Return: where it takes none, said. */
+    NewLine("new_line", Group.Edit),
+
+    /** The word before the cursor, or the selection; what is typed, while something is. */
+    DeleteWord("delete_word", Group.Edit),
+    Kaomoji("kaomoji", Group.Panel),
+    ClipboardFavorites("clipboard_favorites", Group.Panel),
+
+    /** Chinese to English, and back to the Chinese one last used. */
+    SwitchLanguage("switch_language", Group.Keyboard),
+
+    /* To the input method named ([method]), the user's list having it; else that is said. */
+    ImPinyin("im_pinyin", Group.Keyboard, method = InputMethodCatalog.PINYIN),
+    ImShuangpin("im_shuangpin", Group.Keyboard, method = InputMethodCatalog.SHUANGPIN),
+    ImWubi("im_wubi", Group.Keyboard, method = InputMethodCatalog.WUBI),
+    ImCangjie("im_cangjie", Group.Keyboard, method = InputMethodCatalog.CANGJIE),
+    ImZiranma("im_ziranma", Group.Keyboard, method = InputMethodCatalog.ZIRANMA),
+    ImErbi("im_erbi", Group.Keyboard, method = InputMethodCatalog.ERBI),
+    ImWubiPinyin("im_wubi_pinyin", Group.Keyboard, method = InputMethodCatalog.WUBI_PINYIN),
+    ImStroke("im_stroke", Group.Keyboard, method = InputMethodCatalog.STROKE),
+    ImEnglish("im_english", Group.Keyboard, method = InputMethodCatalog.ENGLISH),
+
+    /* This and the two after it are the toolbar's. */
+    OneHanded("one_handed", Group.Keyboard),
+    KeySound("key_sound", Group.Switch),
+    KeyVibration("vibration", Group.Switch);
 
     /** The board crate's `shortcut::Group`: what a command is, listed under it in this order; [key] its door's. */
     enum class Group(val key: String) { Edit("edit"), Cursor("cursor"), Panel("panel"), Keyboard("keyboard"), Switch("switch"), Stroke("stroke") }

@@ -35,8 +35,8 @@
 
 | 写法 | 怎么处理 |
 |---|---|
-| `shortcut="名字"` | 键的名字，长按、角标、滑动都按它取输入法自带的同名键（先找同一块键盘，再按 26 键、18 键、14 键、九键、数字、符号、注音、注音九键……的次序找），设置里也按它存用户的改动。字符键写 `布局/键`（`g18/we`），功能键写 `fn/名字`；只写 `comma`、`backspace` 这类不带 `/` 的名字时当作 `fn/comma`、`fn/backspace`。输入法自带的键里没有这个名字的，这个键没有长按、角标和滑动（26 键、14 键、18 键、九键、数字键盘、符号面板这几块除外：它们转成 **外观 → 布局** 里的布局，这样的键改名成 `<新 id>/<键 id>`，照布局里写的，见[主题带的键盘布局](#主题带的键盘布局)）。换了主题后，旧主题里有、新主题里没有的名字，设置照样留着，只是不显示、不起作用，换回来又有。 |
-| 没有 `shortcut=` 的键 | 用输入法自带的同一块键盘上同 `id`、也没名字的键的（比如网址键的 `.com` 列表）。对不上的，写的不起作用（26 键、14 键、18 键、九键、数字键盘、符号面板这几块除外：照布局里写的）：键角、滑动都没有，长按是输入法按这个键打的字给的默认列表（写的 `<popup from="none"/>` 也不认）。 |
+| `shortcut="名字"` | 键的名字，长按、角标、滑动都按它取输入法自带的同名键（先找同一块键盘，再按 26 键、18 键、14 键、九键、数字、符号、注音、注音九键……的次序找），设置里也按它存用户的改动。字符键写 `布局/键`（`g18/we`），功能键写 `fn/名字`；只写 `comma`、`backspace` 这类不带 `/` 的名字时当作 `fn/comma`、`fn/backspace`。输入法自带的键里没有这个名字的，这个键没有长按、角标和滑动（26 键、14 键、18 键、九键、数字键盘、符号面板这几块除外：它们转成 **外观 → 布局** 里的布局，这样的键改名成 `<新 id>/<键 id>`，长按、滑动照样在 App 里设，见[主题带的键盘布局](#主题带的键盘布局)）。换了主题后，旧主题里有、新主题里没有的名字，设置照样留着，只是不显示、不起作用，换回来又有。 |
+| 没有 `shortcut=` 的键 | 用输入法自带的同一块键盘上同 `id`、也没名字的键的（比如网址键的 `.com` 列表）。对不上的，写的不起作用（26 键、14 键、18 键、九键、数字键盘、符号面板这几块转成的布局也一样）：键角、滑动都没有，长按是输入法按这个键打的字给的默认列表（写的 `<popup from="none"/>` 也不认）。 |
 | `<popup>`、`long-press`、`swipe-up`、`swipe-down`、`double-tap`、`alt`、`<menu>`（键上、`<variant>` 上、`<defaults>` 和行的 `<defaults>` 上） | 不起作用，用输入法自带的同名键的。`<variant>` 写了自己的名字时按这个名字取，没写的跟着它的键。 |
 | `alt="{alt:q}"` | `label=` 里照旧显示 `full/q` 现在的长按首选；`alt=` 里不起作用。 |
 | 九键、注音九键里没写 `shortcut=` 的键 | 0.6.0 以前的主题包这样写：九键里 `<popup from="nine"/>` 的 1–9 当作 `t9/1`…`t9/9`，注音九键里 `<popup from="group"/>` 的组键按出现顺序当作 `zy9/1`、`zy9/2`…，和内置的一样有长按、键角和上滑，用户的改动也对它们生效。注音九键键上写的注音（`label=`）照认，长按列表跟着它。 |
@@ -176,7 +176,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
   |---|---|
   | 回车（随输入框要的动作） | `enter`（换行）、`go`、`search`、`send`、`next`、`done`、`previous` |
   | 键 | `backspace`、`language`、`space`、`shift`、`shift-once`、`shift-locked`、`number-pad`、`lock`、`lock-open`（符号面板的锁；剪贴板条右边的锁也是这两个：锁着是 `lock`，没锁是 `lock-open`）、`emoji`、`voice`、`arrow-upward`、`arrow-downward`；自己设的下滑文字放不下时画的 `short-text`（两条横线，放不下就不画） |
-  | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`repeat-commit`（重复上屏）、`cursor-left`、`cursor-right`、`cursor-up`、`cursor-down`（光标移一格；工具栏的 **向左移动光标**、**向右移动光标** 也是前两个）、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`symbols`（符号面板）、`number-pad`（数字键盘）、`chaizi`（拆字）、`trad-simp`（繁体开着）、`full-width`（全角）、`punctuation`（中英文标点）、`candidate-reading`（候选词注音）、`handwriting`（手写）、`floating`（悬浮键盘）、`toolbar`（展开/收起工具栏）、`choose-keyboard`、`language`（切输入法，和地球键、工具栏的切换输入法同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`、`more`（打开 ⋯ 面板，和工具栏的 **⋯** 同一个）；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`；`filter-kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone-1`、`tone-2`、`tone-3`、`tone-4`（一声…四声） |
+  | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`repeat-commit`（重复上屏）、`cursor-left`、`cursor-right`、`cursor-up`、`cursor-down`（光标移一格；工具栏的 **向左移动光标**、**向右移动光标** 也是前两个）、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`symbols`（符号面板）、`number-pad`（数字键盘）、`chaizi`（拆字）、`trad-simp`（繁体开着）、`full-width`（全角）、`punctuation`（中英文标点）、`candidate-reading`（候选词注音）、`handwriting`（手写）、`floating`（悬浮键盘）、`toolbar`（展开/收起工具栏）、`choose-keyboard`、`language`（切输入法，和地球键、工具栏的切换输入法同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`、`more`（打开 ⋯ 面板，和工具栏的 **⋯** 同一个）；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`；`filter-kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone-1`、`tone-2`、`tone-3`、`tone-4`（一声…四声）；0.8.1 起还有 `candidate-2`、`candidate-3`（第 2、3 个候选）、`new-line`（换行）、`delete-word`（删除前一个词）、`kaomoji`（颜文字）、`clipboard-favorites`（剪贴板收藏）、`switch-language`（中英切换）、`switch-to-method`（切到指定的输入法，九个共用），单手模式、按键音、按键振动用工具栏的 `one-handed`、`key-sound`、`vibration` |
   | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`word-hint`（单词提示开着）、`word-hint-off`（关着）、`number-row`（密码框里工具栏的 **数字行**）、`key-sound`（工具栏的 **按键音** 开着）、`key-sound-off`（关着）、`vibration`（**振动** 开着）、`vibration-off`（关着）；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
   | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态（前一个是开着）：`punctuation`（同上）、`punctuation-off`（中文标点）、`full-width`（同上）、`full-width-off`（全角）、`prediction`、`prediction-off`（联想）；中文标点、全角放到工具栏上时栏上的按钮也用这两对名字 |
 
@@ -391,7 +391,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 | 整个包 | 300 个文件，单个文件 32 MB，解压后合计 64 MB |
 | `theme.xml` | 1 MB；样式 4100 个，所有 `select` 里的选择器一共 20000 个，一个元素的属性 256 个，颜色 200 个，字体 4 个，图标 200 个（SVG 和 PNG、WebP 一起算），贴纸用到的文件 120 个 |
 | 背景图（原图和裁剪图） | 边长 4096 像素 |
-| 键面图片（`image()`） | 边长 1024 像素，单张 2 MB |
+| 键面图片（`image()`） | 边长 1024 像素，单张 2 MB；一个主题的键面图片和特效图片解开后（宽 × 高 × 4 字节）合起来超过 12 MB 照样能导入，但安卓上全部缩小一半或更多来画，可能发糊 |
 | 特效图片（`effect` 里的文件） | `.png` 或 `.webp`，128 KB，边长 256 像素 |
 | 预览图 | `.png` 或 `.webp`，512 KB，边长 2048 像素 |
 | 按键音 | `.ogg`（Vorbis）、`.wav`（8/16 位 PCM）或 `.mp3`，单个 100 KB、1 秒、1–2 声道、8000–48000 Hz；`<sound>` 最多 16 个；所有声音文件合起来 64 个、解码后 8 MB；单个按键的 `<key>` 256 个（见 `<sounds>`） |
@@ -399,7 +399,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 | 贴纸（`sticker`） | `.png`（带动画的只画第一帧）或静态 `.webp`，256 KB，边长 512 像素 |
 | PNG、WebP 图标 | 128 KB，边长 256 像素，WebP 不能是动态的 |
 | SVG 图标 | 64 KB，只能有 `<svg>`、`<g>`、`<path>` 和纯色填充（`fill`、`fill-rule`、`fill-opacity`、`opacity`）；`fill` 只能是 `#` 颜色（CSS 顺序，透明度在最后）、`none` 或 `currentColor`；最多 256 条路径、路径里合计 20000 个数（弧标志各算一个）；至少一条路径会画出东西。脚本、链接、`style`、渐变、描边、文字、变换都会被拒 |
-| `layouts/` | 16 个布局，每个 64 KB |
+| `layouts/` | 16 个布局，每个 128 KB（0.8.0 及以前 64 KB） |
 | 手机上保存的主题包 | 100 个 |
 | 场景组合 | 设了 `fill`/`hidden`/`sticker` 的键样式里用到的场景（或状态）组合超过 512 种，或和选择器个数乘起来超过 100 万时拒绝导入（见上） |
 
@@ -416,11 +416,11 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 
 App 的 **导入主题文件**（网页制作页的 **导入** 也一样）也收别的输入法的皮肤和主题（初步支持：有的皮肤可能显示得不对或导入不了，遇到请反馈）：百度输入法的皮肤（安卓的 `.bds`、iOS 的 `.bdi`，经典引擎的那种；新引擎的 `.bda`，初步）、搜狗输入法手机版的皮肤（`.ssf`，加密的、没加密的都行；加密的是初步支持，鸿蒙版和 iPhone 版的 App 还不能导入加密的，先在网页制作页转成 `.theme`）、讯飞输入法的 `.it`、同文输入法（Trime）的主题（`.trime.yaml` 或 `.yaml`，单个文件，或连同 `backgrounds/`、`fonts/` 打成的 `.zip`，从 GitHub 下载的整个仓库也行）、FlorisBoard 的主题扩展（`.flex`，或装着一个 `.flex` 的 `.zip`）。导入时先在手机上把皮肤转成一个 4.0 主题包，再按上面的规则检查，和导入 `.theme` 一样先显示预览、名字和作者，点 **导入** 才装上。转出来的主题：
 
-- 名字和作者用皮肤自己写的（皮肤没写名字就用文件名），不加后缀；同名的主题会被替换，和导入 `.theme` 一样。
+- 名字和作者用皮肤自己写的（皮肤没写名字就用文件名），不加后缀；同名的主题会被替换，和导入 `.theme` 一样。和内置主题同名的（比如「奶油」），在 App 里导入时后面加「（皮肤）」。
 - 版本：用到了 0.6.3 新加的写法（PNG 图标、`content`、贴纸、深色版背景图，或一起导入的键位）才写 `min-app="0.6.3"`，否则照旧写 `0.6.0`，转出来的包在 0.6.0–0.6.2 上也能导入。
 - 键盘和候选栏的背景合成一张主题图（`<picture>`），候选栏在上面那一条；半透明的背景铺在它自己的平均色上。
 - 包里的文件：主题图 `board.png`（深色版的背景图 `board-dark.png`），按键图片 `l-…png`、`d-…png`（浅色版、深色版各一套，如 `l-key-n.png` 常态、`l-key-p.png` 按下），图标 `icon-<名字>.png`（按下换的那张 `icon-<名字>-p.png`），贴纸 `st-<字母>.png`（按下的 `st-<字母>-p.png`），按键音 `sound-…`，预览 `preview.png`，字体 `skin-<皮肤里的文件名>`（只留小写字母、数字和点）。
-- 字母键、功能键、空格、回车、退格、Shift 的底图转成按键图片（`image(…)`，九宫格拉伸，四周透明的边裁掉，按下的图有就用，没有就按主题的按下效果），字和图标的颜色用皮肤的，按下时的图标颜色也转（皮肤没写按下的图标色就用按下的字色）；只写了某个字母的（搜狗的 `Key_Q`）按键名选中（`qwerty/q`）。按键之间的缝从皮肤的按键位置和图片算出，写成 `key` 的 `inset`。
+- 字母键、功能键、空格、回车、退格、Shift 的底图转成按键图片（`image(…)`，九宫格拉伸，四周透明的边裁掉，按下的图有就用，没有就按主题的按下效果），字和图标的颜色用皮肤的，按下时的图标颜色也转（皮肤没写按下的图标色就用按下的字色）；皮肤没有单独给回车键样子的，回车键和功能键一样；只写了某个字母的（搜狗的 `Key_Q`）按键名选中（`qwerty/q`）。按键之间的缝从皮肤的按键位置和图片算出，写成 `key` 的 `inset`。
 - 按键图标：退格、Shift（三种状态）、回车（各个动作）、切换语言、数字、表情键的图标转成主题的 PNG 图标（缩到边长 256 像素、128 KB 以内）；单色的写成 `tint="true"`，颜色写成那个键的 `icon-color`。按下的图和正常的不一样时：只是颜色不同的，写按下的 `icon-color`；其它的多写一个 `<名字>-pressed` 图标，用 `content`（回车用 `return-icon-*`）在按下时换上。
 - 工具栏、候选栏的图标：百度 `.bdi` 的工具栏图按文件名里的关键词对到 `emoji`、`choose-keyboard`、`cursor-move`、`clipboard`、`input-method-settings`、`theme`、`floating`（只转常态的图，工具栏上按下不换图）；候选栏「展开候选」的图转成 `candidates-expand`。
 - 画成图片的字母：百度的字母图、搜狗 `Key_<字母>` 上的图转成 26 键（`qwerty/<字母>`）的贴纸（`sticker`，边长 256 像素以内），同时把那个键的字藏起来（`label` 的 `hidden="true"`）；九键、18 键上的不转。

@@ -128,12 +128,20 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         tell(.keyboardMove)
     }
 
+    private var marked = ""
+    /// A field of one line has marked text's line break as a space, as the simulator's UITextField.
+    var oneLine = false
+
+    /// Only as 换行 does it: at once let stand as text, the app told of no key.
     func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
-        preconditionFailure("the keyboard sets no marked text")
+        calls.append("mark \(markedText ?? "")")
+        marked = markedText ?? ""
     }
 
     func unmarkText() {
-        preconditionFailure("the keyboard sets no marked text")
+        replace(selection, with: oneLine ? marked.replacingOccurrences(of: "\n", with: " ") : marked)
+        marked = ""
+        tell(.keyboardInsert)
     }
 
     private func replace(_ r: NSRange, with s: String) {

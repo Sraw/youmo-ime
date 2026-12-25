@@ -311,11 +311,13 @@
     <string name="export_user_data_too_big">Not backed up: more than 2 GB or 50,000 files</string>
     <string name="export_user_data_failed">Not backed up, try again</string>
     <string name="backup_lacks_too_big">%1$s: too large, a restore will skip it</string>
+    <string name="backup_lacks_learning_too_big">%1$s: too large, not backed up</string>
     <string name="backup_lacks_setting">An iPhone or a HarmonyOS phone restored from this will not have this setting: %1$s (its value is too long or unknown)</string>
     <string name="backup_lacks_name">%1$s: a name that cannot be used, or another\'s but for its case; not in the backup</string>
     <string name="backup_lacks_favorites">Too many clipboard favorites: the oldest %1$s are not in the backup</string>
     <string name="backup_not_checked">Could not check that the backup was written whole. Pick it in Restore from backup: if you are then asked to confirm a backup made %1$s, it is good (cancel there)</string>
     <string name="backup_left_damaged">The file you picked may be damaged: do not count on it as a backup</string>
+    <string name="export_left_damaged">Not written to the end: the file you picked may be damaged</string>
     <string name="backup_lacks_favorites_unread">Clipboard favorites are not in the backup: they cannot be read now. Restart the phone and back up again</string>
     <string name="confirm_import_user_data">Importing user data overrides the settings, custom phrases, common words, voice writings, quick input and the clipboard\'s recent entries (its favorites are merged with this phone\'s, every one here kept), uses the built-in punctuation (what the backup lacks is deleted here too: a backup from before 0.5.1 has no quick input, so your own entries go and the built-in tables you turned off come back on; one from before 0.6.0 has no common words, one from before 0.7.0 no voice writings, so this phone\'s go; with no rare characters\' choice in it (one from before 0.6.1, or made before it was ever turned on), they are left off), and merges the words and what was learned with this phone\'s; the app restarts for it to take effect. Proceed?</string>
     <string name="confirm_import_android_backup">This backup was made by Youmo %1$s on %2$s. Restoring overrides the settings, custom phrases, common words, hidden rare characters, voice writings and quick input, with built-in punctuation (configs the backup lacks are deleted from the phone too); learned words, imported dictionaries and clipboard favorites are merged with the phone\'s, the recent clipboard is left alone; themes and layouts of the same name become the backup\'s. %3$s%4$sTakes effect after the app restarts. Continue?</string>
@@ -534,6 +536,7 @@
     <string name="a11y_filter_tone_2">Second tone</string>
     <string name="a11y_filter_tone_3">Third tone</string>
     <string name="a11y_filter_tone_4">Fourth tone</string>
+    <string name="a11y_key_tone_5">Neutral tone</string>
     <string name="a11y_filter_clear">Clear tones and strokes</string>
     <string name="expanded_nothing_left">No candidate fits</string>
     <string name="a11y_add_item">Add</string>
@@ -844,7 +847,7 @@
     <string name="engine_failed_to_load">The input engine failed to load: Chinese can\'t be typed now. Reinstall the app.</string>
     <string name="engine_pack_first">Import the text pack first to open your words: Settings → Resource packs</string>
     <string name="engine_unavailable_here">The input engine did not load: this can\'t be used now</string>
-    <string name="learning_restore">Restore from a backup</string>
+    <string name="learning_restore">Restore learned words</string>
     <string name="learning_restore_summary">A backup or a word list exported from this keyboard, merged with what this phone has</string>
     <string name="learning_restore_confirm">Merge the backup of %1$s (%2$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>
     <string name="learning_restore_confirm_undated">Merge this backup (%1$s) with what this phone has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this phone\'s stay. What is here now is saved first, to go back to.</string>
@@ -948,6 +951,7 @@
     <string name="scheme_import_title">Import this scheme?</string>
     <string name="scheme_import_failed">Not imported</string>
     <string name="scheme_save_failed">Not saved</string>
+    <string name="scheme_export_gone">That scheme is no longer there: no file was saved</string>
     <string name="scheme_saved">Saved</string>
     <string name="scheme_same_as">The same as the built-in %1$s</string>
     <string name="scheme_twin_same">“%1$s” already has the same keys. Replaced, it keeps the order it learned</string>
@@ -1032,6 +1036,7 @@
     <string name="im_shuangpin_keys18">Shuangpin (18 keys)</string>
     <string name="im_shuangpin_nine">Shuangpin (9 keys)</string>
     <string name="popup_overrides_code_rejected">%1$s is a key code of a keyboard and cannot be a key\'s character.</string>
+    <string name="popup_overrides_too_long">Each item is up to %1$d characters. For longer text use a swipe\'s text.</string>
     <string name="t9_english_typing">9-key English typing</string>
     <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields and terminals are always multi-tap</string>
     <string name="t9_english_predictive">Predictive</string>
@@ -1155,6 +1160,8 @@
     <string name="engine_data_aux_hexing">鹤形 auxiliary codes: the shape half of 小鹤音形 (何海峰\'s scheme, https://flypy.cc), characters divided by qqj-jj/yehe. From the 野鹤 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang, converted to 字=码 lines. 万象拼音 gives the file out under CC BY 4.0; the codes\' own authors state no licence. Removed if they ask</string>
     <string name="engine_data_aux_huma">虎码首末 auxiliary codes: the first and last parts of 虎码 (https://www.tiger-code.com). From the 虎码首末 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang, converted to 字=码 lines. 万象拼音 gives the file out under CC BY 4.0; the codes\' own authors state no licence. Removed if they ask</string>
     <string name="engine_data_stroke_order">Stroke orders for stroke input, the stroke filter and a character\'s card (the mainland\'s standard): first taken from cnchar (theajack/cnchar), kept and corrected by this project since</string>
+    <string name="engine_data_icons">Keyboard icons: Material Icons</string>
+    <string name="license_website">Open website</string>
     <string name="im_auto_select">Commit a lone full code at once</string>
     <string name="im_auto_select_summary">Off, it waits for the next code\'s first key</string>
     <string name="im_top_on_next">Commit the first when a key cannot go on</string>
@@ -1273,6 +1280,7 @@
     <string name="long_press_none">Holding this key offers nothing.</string>
     <string name="long_press_off">Holding this key offers nothing: its long press is turned off. Adding a character turns it on again.</string>
     <string name="long_press_newer">These long presses were set by a newer version of the app: they are kept as they are and cannot be edited here.</string>
+    <string name="swipes_newer">These swipes were set by a newer version of the app: they are kept as they are and cannot be edited here.</string>
     <string name="scroll_list_remove">Remove “%1$s”</string>
     <string name="scroll_list_removed">Removed “%1$s”</string>
     <string name="scroll_list_moved_to_front">Moved to the front</string>
@@ -1449,6 +1457,7 @@
     <string name="engine_unloadable">Input method data could not be loaded. Reinstall the app; for an imported table, import it again.</string>
     <string name="config_unreadable">Some of your input settings could not be read. They are left as they were: typing uses their defaults for now, and changes to them are not saved until the phone is restarted.</string>
     <string name="config_not_settled">Your input settings could not be put in place. Typing may use their defaults this time, and changes are not saved until the phone is restarted.</string>
+    <string name="config_not_written">Input settings were not saved and will go back after a restart. Storage may be full: free some, then change them again</string>
     <string name="theme_file_missing">A picture or font of one of your themes is gone (deleted, or not in a backup restored): that theme is not listed. Import it again to use it.</string>
     <string name="user_data_unreadable">Some of what you added (custom phrases, quick input, themes) could not be read or put in place. It is left as it was and not saved over: for now it is missing or the built-in one is used. Restart the phone to try again.</string>
     <string name="user_data_not_settled">What you added and your settings could not be put in place this time, so they cannot be changed, backed up or restored now. Restart the phone to try again.</string>
@@ -1621,7 +1630,7 @@
     <string name="host_tip_simplified">Switch to Simplified Chinese: Simplified Chinese is enabled.</string>
     <string name="host_quick_phrase_aux">"Quick Phrase: "</string>
     <string name="host_unicode_aux">"Unicode: "</string>
-    <string name="host_unicode_hint">(Type to search unicode by code or description)</string>
+    <string name="host_unicode_hint">Type a name (arrow) or a code (2192)</string>
     <string name="host_cjk_ideograph" formatted="false">CJK UNIFIED IDEOGRAPH-%X</string>
     <string name="host_hangul_syllable" formatted="false">HANGUL SYLLABLE %s</string>
     <string name="host_non_private_high_surrogate">&lt;Non Private Use High Surrogate></string>
@@ -1679,6 +1688,7 @@
     <string name="favorites_empty_long_press">Long-press an entry in Recent and choose Favorite</string>
     <string name="favorites_empty_history_off">Turn on “Clipboard listening”, then long-press a copy in Recent to add it</string>
     <string name="favorites_empty_limit_zero">The clipboard history limit is 0, so nothing copied is kept. Raise it, then long-press an entry in Recent</string>
+    <string name="recent_empty_limit_zero">The clipboard history limit is 0, so nothing copied is kept</string>
     <string name="delete_all_recent">Delete all recent entries? Favorites are not affected.</string>
     <string name="delete_all_recent_filtered">Delete all recent entries, those not shown too? Favorites are not affected.</string>
     <string name="delete_all_recent_description">Delete all recent entries</string>
@@ -1767,6 +1777,22 @@
     <string name="shortcut_tone_3">Tone 3</string>
     <string name="shortcut_tone_4">Tone 4</string>
     <string name="shortcut_toolbar">Open or fold the toolbar</string>
+    <string name="shortcut_candidate_2">Pick the second candidate</string>
+    <string name="shortcut_candidate_3">Pick the third candidate</string>
+    <string name="shortcut_new_line">New line</string>
+    <string name="shortcut_delete_word">Delete the word before</string>
+    <string name="shortcut_kaomoji">Kaomoji</string>
+    <string name="shortcut_clipboard_favorites">Clipboard favorites</string>
+    <string name="shortcut_switch_language">Switch Chinese/English</string>
+    <string name="shortcut_im_pinyin">Switch to Pinyin</string>
+    <string name="shortcut_im_shuangpin">Switch to Shuangpin</string>
+    <string name="shortcut_im_wubi">Switch to Wubi</string>
+    <string name="shortcut_im_cangjie">Switch to Cangjie</string>
+    <string name="shortcut_im_ziranma">Switch to Ziranma</string>
+    <string name="shortcut_im_erbi">Switch to Erbi</string>
+    <string name="shortcut_im_wubi_pinyin">Switch to Wubi + Pinyin</string>
+    <string name="shortcut_im_stroke">Switch to Stroke</string>
+    <string name="shortcut_im_english">Switch to English</string>
     <string name="shortcut_mark_select_all">SelAll</string>
     <string name="shortcut_mark_copy">Copy</string>
     <string name="shortcut_mark_cut">Cut</string>
@@ -1817,6 +1843,25 @@
     <string name="shortcut_mark_tone_3"></string>
     <string name="shortcut_mark_tone_4"></string>
     <string name="shortcut_mark_toolbar">Bar</string>
+    <string name="shortcut_mark_candidate_2">2nd</string>
+    <string name="shortcut_mark_candidate_3">3rd</string>
+    <string name="shortcut_mark_new_line">Line</string>
+    <string name="shortcut_mark_delete_word">Del word</string>
+    <string name="shortcut_mark_kaomoji">Kaomoji</string>
+    <string name="shortcut_mark_clipboard_favorites">Favs</string>
+    <string name="shortcut_mark_switch_language">中/En</string>
+    <string name="shortcut_mark_im_pinyin">Pinyin</string>
+    <string name="shortcut_mark_im_shuangpin">Shuang</string>
+    <string name="shortcut_mark_im_wubi">Wubi</string>
+    <string name="shortcut_mark_im_cangjie">Cangjie</string>
+    <string name="shortcut_mark_im_ziranma">Ziran</string>
+    <string name="shortcut_mark_im_erbi">Erbi</string>
+    <string name="shortcut_mark_im_wubi_pinyin">Wubi+Py</string>
+    <string name="shortcut_mark_im_stroke">Stroke</string>
+    <string name="shortcut_mark_im_english">English</string>
+    <string name="shortcut_mark_one_handed">1 hand</string>
+    <string name="shortcut_mark_key_sound">Sound</string>
+    <string name="shortcut_mark_key_vibration">Vibrate</string>
     <string name="shortcut_as_text">Draw as text</string>
     <string name="shortcut_summary_as_text">%1$s (as text)</string>
     <string name="shortcut_label">Shown as</string>
@@ -1831,6 +1876,11 @@
     <string name="nothing_to_copy">Nothing to copy</string>
     <string name="cannot_select_here">This field can\'t select text</string>
     <string name="cannot_undo_here">Can\'t undo in this field</string>
+    <string name="new_line_not_here">This field takes no new line</string>
+    <string name="no_english_added">English isn\'t added, so there is nothing to switch to</string>
+    <string name="no_chinese_added">No Chinese input method is added</string>
+    <string name="input_method_not_added">%1$s isn\'t added; add it in the settings, under Input methods</string>
+    <string name="one_handed_not_floating">A floating keyboard has no one-handed mode</string>
     <string name="paste_lines_in_terminal">Paste lines with the terminal\'s own paste (long press)</string>
     <string name="nothing_to_cut">Nothing to cut</string>
     <string name="shortcut_group_edit">Edit</string>
@@ -1998,6 +2048,7 @@
     <string name="pack_import_summary">Pick the .youmopack files (several at once if you like)</string>
     <string name="pack_importing">Importing %1$s… %2$d%%</string>
     <string name="pack_import_busy">An import is under way</string>
+    <string name="backup_restoring">A restore is under way</string>
     <string name="pack_import_results">Import</string>
     <string name="pack_imported">%1$s: imported v%2$d</string>
     <string name="pack_imported_older">%1$s: v%2$d imported in place of the newer v%3$d</string>
@@ -2018,6 +2069,8 @@
     <string name="pack_unchanged_hint">The packs you had are unchanged.</string>
     <string name="pack_about">The resource packs are files of their own on the page the app is downloaded from: the text pack is needed, a voice pack is optional. Upgrading the app keeps the packs; the release notes say when a pack has a new version.</string>
     <string name="pack_text_needed">Import the text pack to type</string>
+    <!-- %1$s: one of pack_status_* -->
+    <string name="pack_text_status">Text pack: %1$s</string>
     <string name="pack_text_needed_update">The text pack needs updating to v%1$d</string>
     <string name="pack_text_needed_app">The text pack v%1$d is for a newer app: update Youmo IME</string>
     <string name="pack_text_damaged">The text pack is damaged: import it again</string>
@@ -2172,7 +2225,7 @@
     <string name="layout_import_refused">This layout cannot be imported</string>
     <string name="layout_import_more">… and %1$d more</string>
     <string name="layout_import_line">Line %1$d: %2$s</string>
-    <string name="layout_import_too_big">The file is over 64 KB: no layout is that big</string>
+    <string name="layout_import_too_big">The file is over 128 KB: no layout is that big</string>
     <string name="layout_import_not_text">This file is no layout (not UTF-8 text)</string>
     <string name="layout_import_too_many">You have %1$d layouts of your own already: delete one first</string>
     <string name="layout_import_commits">Keys of this layout typing text written into it (%1$d): %2$s</string>
@@ -2193,6 +2246,7 @@
     <string name="layout_quoted">“%1$s”</string>
     <string name="layout_not_deleted">%1$s was not deleted</string>
     <string name="layout_info_unreadable">This layout’s file cannot be read: it can only be deleted.</string>
+    <string name="layout_info_unreadable_holds">This layout’s file cannot be read: it can only be deleted. While it is there, the long presses and swipes your other layouts have cannot move into the app’s settings; deleting it lets them.</string>
     <string name="delete_layout">Delete layout</string>
     <string name="delete_layout_msg">Delete %1$s? What you set for its keys’ long press and swipes stays, and comes back if you import it again.</string>
     <string name="layout_use">Use for…</string>
@@ -2268,7 +2322,7 @@
     <string name="layout_finding_commits">Keys typing text written into the layout: %1$s</string>
     <string name="layout_finding_theme_blank">With the theme in use, this key shows nothing: %1$s</string>
     <string name="layout_finding_unnamed">Key %1$s has no key name (shortcut=): its long press and swipes cannot be changed in the app</string>
-    <string name="layout_finding_held">%1$s is a key of the app’s %2$s: the long press, corner and swipes written here are not used</string>
+    <string name="layout_finding_gestures">Set long presses and swipes in the app: those written on %1$s keys here are not used</string>
     <string name="layout_finding_held_letters">%1$s is a key of the app’s %2$s: its long press is that key’s, not the letters written here; for these letters, give it a name of its own</string>
     <string name="layout_finding_held_popups">popups= written here is not used: as on the app’s %1$s</string>
     <string name="layout_board_emoji">Emoji</string>
@@ -2280,7 +2334,11 @@
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
     <string name="layout_finding_expanded_bottom">filter-… flags and action:filter-… work only on the expanded candidates\' bar: on this board they do nothing</string>
-    <string name="layout_finding_table_extras">no ; or * key: code tables can\'t use it; pinyin, double pinyin and English can</string>
+    <string name="layout_finding_table_none">no %1$s key: code tables can\'t use it; pinyin, double pinyin and English can</string>
+    <string name="layout_finding_table_some">no %2$s key: %1$s can\'t use it and keeps the full keyboard</string>
+    <string name="layout_use_tables_part">%1$s (%2$s: full keyboard kept)</string>
+    <string name="layout_use_table_lacks">%1$s: no %2$s</string>
+    <string name="layout_finding_row_wide">The keys of this row are wider together than the row: narrowed to fit</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>
     <string name="layout_finding_split_scaled">Split, this row has %1$s keys in %2$s, not 9 or 10: it cannot be halved and is scaled instead</string>
@@ -2329,6 +2387,7 @@
     <string name="guide_luan17_note">It uses its own 17-key keyboard</string>
     <string name="guide_not_enabled">Not enabled yet: it cannot be used for now</string>
     <string name="guide_not_selected">Not selected as the default yet: it cannot be used for now</string>
+    <string name="guide_no_text_pack">No text pack yet: import it to type Chinese</string>
     <string name="guide_page_of">Page %1$d of %2$d, %3$s</string>
     <string name="intro_never">Don\'t show again</string>
     <string name="intro_version_new">New in %1$s</string>

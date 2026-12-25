@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use crate::learn::Commit;
+use crate::pinyin::NineKeyLetters;
 use crate::reading::WordReading;
 use crate::session::{Action, BlockScope, Choice, Context, HandedBack, Offer, Offers, Session, Snapshot, Why};
 use crate::text::Text;
@@ -29,6 +30,8 @@ pub enum Looked {
 pub struct PinyinLookUp<'d> {
     pinyin: Box<dyn Session + 'd>,
     labels: Text,
+    // the keys of several letters it is typed on
+    letters: Option<NineKeyLetters>,
     pub on: bool,
     /// The key that started it, None where the 拼 key's letters did.
     pub key: Option<u16>,
@@ -41,8 +44,8 @@ fn is_letter(c: u16) -> bool {
 }
 
 impl<'d> PinyinLookUp<'d> {
-    pub fn new(pinyin: Box<dyn Session + 'd>, labels: Text) -> Self {
-        PinyinLookUp { pinyin, labels, on: false, key: None, keys: Text::new(), looked_up: None }
+    pub fn new(pinyin: Box<dyn Session + 'd>, labels: Text, letters: Option<NineKeyLetters>) -> Self {
+        PinyinLookUp { pinyin, labels, letters, on: false, key: None, keys: Text::new(), looked_up: None }
     }
 
     /// `start`: a lookup after [commit], learned after [context]; by [key], or with [first] looked up at once.
@@ -51,7 +54,7 @@ impl<'d> PinyinLookUp<'d> {
         context: Context,
         commit: &[u16],
         key: Option<u16>,
-        first: Option<u16>,
+        first: Option<Action>,
         code_of: &dyn Fn(&[u16]) -> Text,
     ) -> (Text, Looked) {
         self.on = true;
@@ -59,7 +62,7 @@ impl<'d> PinyinLookUp<'d> {
         self.pinyin.apply(&Action::Context(context));
         match first {
             None => (Text::new(), Looked::Shown(self.idle(commit))),
-            Some(f) => (commit.to_vec(), self.type_key(&Action::key(f), code_of)),
+            Some(f) => (commit.to_vec(), self.type_key(&f, code_of)),
         }
     }
 
@@ -84,7 +87,8 @@ impl<'d> PinyinLookUp<'d> {
 
     /// `reads`.
     pub fn reads(&self, c: u16) -> bool {
-        is_letter(c) || c == b'\'' as u16
+        let on = |l: &NineKeyLetters| l.is_code(c) || l.separator == Some(c);
+        is_letter(c) || c == b'\'' as u16 || self.letters.as_ref().is_some_and(on)
     }
 
     /// `apply`.
@@ -132,8 +136,19 @@ impl<'d> PinyinLookUp<'d> {
         }
     }
 
+    // [action] as the pinyin reads it: a letter on keys of several is one told, and nine keys part syllables by 1
+    fn read(&self, action: &Action) -> Action {
+        match (action, &self.letters) {
+            (Action::Key { char, glided, .. }, Some(_)) if is_letter(*char) => {
+                Action::Letter { letter: *char, again: false, glided: *glided }
+            }
+            (Action::Key { char, .. }, Some(l)) if *char == b'\'' as u16 => Action::key(l.separator.unwrap_or(*char)),
+            _ => action.clone(),
+        }
+    }
+
     fn type_key(&mut self, action: &Action, code_of: &dyn Fn(&[u16]) -> Text) -> Looked {
-        let s = self.pinyin.apply(action);
+        let s = self.pinyin.apply(&self.read(action));
         // a key it would not take (' first) is swallowed: the app must not get what the preedit does not show
         if !s.handled {
             return Looked::Shown(self.shown_or_idle());
@@ -175,7 +190,7 @@ impl<'d> PinyinLookUp<'d> {
     // what was typed, raw: the key too, unless a word was picked
     fn typed(&mut self) -> Text {
         let raw = if self.keys.is_empty() { Text::new() } else { self.pinyin.apply(&Action::CommitRaw).commit };
-        let keys_alone = raw.len() == self.keys.len() && raw.iter().all(|&c| self.reads(c));
+        let keys_alone = raw.len() == self.keys.len() && raw.iter().all(|&c| is_letter(c) || c == b'\'' as u16);
         match self.key {
             Some(k) if keys_alone => {
                 let mut t = vec![k];

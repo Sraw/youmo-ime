@@ -8,10 +8,13 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md PY-115: what pinyin lists beside its readings, blocked from the keyboard. */
 class AsideBlockUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // through the host's long-press actions, as the keyboard acts: an act the list is not actionable for is dropped
     private fun EngineReplay.blocked(keys: String, text: String): Boolean {

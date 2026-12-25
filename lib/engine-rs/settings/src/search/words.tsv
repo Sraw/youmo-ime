@@ -60,9 +60,11 @@ custom_phrases	自定义短语	Custom phrases
 custom_phrases_summary	打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」	A short code for a longer text as you type pinyin, such as dz for your address; long, many-line or now-and-then text goes in Quick input
 dark_mode_theme	深色模式主题	Dark mode theme
 default_emoji_skin_tone	默认表情肤色	Default emoji skin tone modifier
+developer	开发者	Developer
 device_level_high	高	high
 device_level_low	低	low
 device_level_medium	中	medium
+device_processor	本机处理器	This device's processor
 disable_animation	禁用动画	Disable animation
 disabled	禁用	Disabled
 double_space	连按两下空格打出	Double-tap space types
@@ -73,6 +75,7 @@ double_space_off	关	Off
 double_space_pause	、	、
 double_space_question	？	？
 double_space_summary	中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）	In the Chinese input methods, a second tap of the space right after the first types this instead (English always types a full stop)
+editor_info_inspector	编辑器信息 (EditorInfo) 检查器	EditorInfo Inspector
 email_suffixes	邮箱后缀	Email endings
 emoji_skin_tone_none	无	No modifier
 emoji_skin_tone_type_1_2	🏻 浅肤色 (Type-1-2)	🏻 Type-1-2
@@ -81,6 +84,7 @@ emoji_skin_tone_type_4	🏽 中等肤色 (Type-4)	🏽 Type-4
 emoji_skin_tone_type_5	🏾 中等深肤色 (Type-5)	🏾 Type-5
 emoji_skin_tone_type_6	🏿 深肤色 (Type-6)	🏿 Type-6
 enabled	启用	Enabled
+engine_data	基础数据	Engine data
 english_keyboard	键盘	Keyboard
 english_keyboard_summary	屏幕上打英文用的键盘。实体键盘仍按字母打。	The on-screen keyboard English is typed on. A hardware keyboard still types letters.
 english_words	英文词库	English words
@@ -173,6 +177,7 @@ im_page_size_summary	只用于实体键盘的候选窗，所有输入法都用�
 im_pinyin	拼音	Pinyin
 im_prediction	联想下一个词	Suggest the next word
 im_prediction_summary	打完一个词，接着给出可能要打的下一个词	After a word is typed, offer the words likely to follow it
+im_section_words	词库	Words
 im_shuangpin	双拼	Shuangpin
 im_shuangpin_keys_shown	编码行显示双拼按键	Show the keys in the code row
 im_shuangpin_keys_shown_summary	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as
@@ -326,7 +331,7 @@ layout_tab	布局	Layouts
 learning_auto_backup	自动备份	Back up automatically
 learning_auto_backup_summary	每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了	Every 7 typing days, the newest 2 kept, in the keyboard's own folder: no other app can read them, and uninstalling the keyboard deletes them
 learning_backups	学习备份	Learning backups
-learning_backups_summary	从备份恢复，或另存一份	Restore one, or save a copy where you can see it
+learning_backups_summary	恢复学到的词，或另存一份	Restore one, or save a copy where you can see it
 learning_clear_learned	清空学到的	Clear what was learned
 learning_clear_learned_summary	学到的顺序和次数；你的词、固定、屏蔽都留下	The orders and counts learned as you typed; your words, pins and blocks stay
 learning_kind_handwriting	手写	Handwriting
@@ -369,6 +374,7 @@ my_words_learned	自动学到的词	Words learned as you type
 my_words_no_predict	不再联想的搭配	Suggestions turned off
 my_words_pinned	固定的词	Pinned words
 my_words_table_blocked	码表里按码屏蔽的	Blocked under a table code
+one_handed	单手模式	One-handed mode
 open_source_licenses	开源软件许可	Open source licenses
 pack_text	文字包	Text pack
 pet_above	宠物可以站到键盘上面	Let the pet stand on the keyboard
@@ -392,6 +398,7 @@ quick_switch_input_methods_summary	隔一会儿再按地球键，回到上一个
 rare_chars	生僻字屏蔽	Rare characters
 rare_chars_reset	恢复默认	Restore defaults
 rare_chars_switch	屏蔽生僻字	Hold back rare characters
+real_time_logs	实时日志	Real-time logs
 remember_addresses	记住打过的邮箱地址	Remember email addresses typed
 remember_addresses_summary	在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记	Offered again in email fields by what is typed, before the endings. Turned off, none is offered or remembered; those kept stay, and come back when it is on again. Forget all deletes them. Nothing is remembered in incognito fields
 reset_all	全部恢复默认	Reset all
@@ -418,21 +425,36 @@ shared_input	通用输入	Shared typing
 shared_section_all	所有输入法	Every input method
 shared_section_chinese	中文输入法	Chinese input methods
 shared_section_pinyin	拼音（全拼、双拼、九键）	Pinyin (full, shuangpin, 9 keys)
+shortcut_candidate_2	选第二个候选	Pick the second candidate
+shortcut_candidate_3	选第三个候选	Pick the third candidate
 shortcut_choose_input_method	选输入法	Choose input method
 shortcut_choose_keyboard	切键盘	Choose keyboard
 shortcut_clear	清除	Clear
 shortcut_clipboard	剪贴板	Clipboard
+shortcut_clipboard_favorites	剪贴板收藏	Clipboard favorites
 shortcut_copy	复制	Copy
 shortcut_cursor_down	光标下移	Cursor down
 shortcut_cursor_left	光标左移	Cursor left
 shortcut_cursor_right	光标右移	Cursor right
 shortcut_cursor_up	光标上移	Cursor up
 shortcut_cut	剪切	Cut
+shortcut_delete_word	删除前一个词	Delete the word before
 shortcut_edit_menu	编辑菜单	Edit menu
 shortcut_emoji	表情	Emoji
 shortcut_field_end	光标到结尾	To the end
 shortcut_field_start	光标到开头	To the start
 shortcut_hide_keyboard	收起键盘	Hide keyboard
+shortcut_im_cangjie	切到仓颉	Switch to Cangjie
+shortcut_im_english	切到英文	Switch to English
+shortcut_im_erbi	切到二笔	Switch to Erbi
+shortcut_im_pinyin	切到拼音	Switch to Pinyin
+shortcut_im_shuangpin	切到双拼	Switch to Shuangpin
+shortcut_im_stroke	切到笔画	Switch to Stroke
+shortcut_im_wubi	切到五笔	Switch to Wubi
+shortcut_im_wubi_pinyin	切到五笔拼音	Switch to Wubi + Pinyin
+shortcut_im_ziranma	切到自然码	Switch to Ziranma
+shortcut_kaomoji	颜文字	Kaomoji
+shortcut_new_line	换行	New line
 shortcut_panel	打开 ⋯ 面板	Open the ⋯ panel
 shortcut_paste	粘贴	Paste
 shortcut_redo	重做	Redo
@@ -443,6 +465,7 @@ shortcut_select_to_end	选中至文尾	Select to end
 shortcut_select_to_start	选中至文首	Select to start
 shortcut_swipe_select	滑选	Swipe to select
 shortcut_switch_input_method	切输入法	Switch input method
+shortcut_switch_language	中英切换	Switch Chinese/English
 shortcut_symbols	符号面板	Symbol panel
 shortcut_toolbar	展开/收起工具栏	Open or fold the toolbar
 shortcut_trad_simp	切简繁	Traditional / Simplified
@@ -512,8 +535,10 @@ toolbar_even_spacing_summary	平时栏上的按钮排满一行，间隔一样宽
 toolbar_expand_button	显示展开按钮	Show the expand button
 toolbar_fills_code_row	工具栏占满编码行	Toolbar fills the code row
 toolbar_fills_code_row_summary	不打字时，工具栏用上编码行空着的地方，图标上下居中	While you are not typing, the toolbar uses the code row's empty space too, its icons centred
+toolbar_key_sound	按键音	Key sound
 toolbar_punctuation	中英文标点	Chinese / English punctuation
 toolbar_reset	恢复默认	Reset to default
+toolbar_vibration	振动	Vibration
 two_finger_down	两指下滑	Two fingers down
 two_finger_gestures	两指手势	Two-finger gestures
 two_finger_left	两指左滑	Two fingers left
@@ -521,6 +546,7 @@ two_finger_right	两指右滑	Two fingers right
 two_finger_up	两指上滑	Two fingers up
 url_suffixes	网址后缀	Web address endings
 user_data	备份与恢复	Backup and restore
+verbose_log	详细记录日志	Verbose logging
 vertical	纵向	Vertical
 vibration_strength	振动强度	Vibration strength
 virtual_keyboard	按键	Keys

@@ -60,6 +60,7 @@ import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseMine
 import org.fcitx.fcitx5.android.host.QuickPhraseStore
+import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import org.fcitx.fcitx5.android.ui.main.addOverflowMenu
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
@@ -84,7 +85,7 @@ import splitties.views.dsl.core.wrapContent
 import timber.log.Timber
 
 /** Each change is saved at once and the keyboard rereads. */
-class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
+class QuickPhraseFragment : ProgressFragment(), SearchAnchors, HoldsTyped {
 
     private val args by lazyRoute<SettingsRoute.QuickPhrase>()
 
@@ -484,16 +485,16 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             .show()
     }
 
+    override val typed get() = editor?.let { it.typed != it.filled } ?: editorWas?.let { it.entry(TYPED) != it.entry(FILLED) } ?: false
+
     /** Taken here if the editor has changes, which are not dropped unasked; false: the page is opened anew as usual. */
     fun takeRequest(request: SettingsRoute.QuickPhrase): Boolean {
+        if (!typed) return false
         val ed = editor ?: run {
             // restored while the page still reads its files: asked once it is shown again
-            val was = editorWas ?: return false
-            if (was.entry(TYPED) == was.entry(FILLED)) return false
             pending = request
             return true
         }
-        if (ed.typed == ed.filled) return false
         if (request.edit) {
             confirmDiscard(ed.dialog) {
                 val entry = request.entry

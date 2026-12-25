@@ -87,7 +87,8 @@ pub fn choose(
     let again = search_blocked();
     let nbest = unheld(if again.nbest.is_empty() { vec![again.text.clone()] } else { again.nbest.clone() }, held);
     let first = if held(&again.text) { nbest[0].clone() } else { again.text.clone() };
-    // the search blocks a word as the model spells it: written in other tokens it can still win
+    // the search blocks a word as the model spells it: written in other tokens, or one it cannot spell (A股), it can
+    // still win
     first_unblocked(&nbest, blocked, language, Some(&first), true).unwrap_or(first)
 }
 

@@ -5,9 +5,11 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.TwoStatePreference
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -131,5 +133,20 @@ class AddressSettingsUatTest {
         (st.page as AddressSuffixesFragment).ui.removeItem(0)
         st.idle()
         assertEquals(AddressLists.DEFAULT_URL.drop(1) + ".io", AddressStore.lists().url)
+    }
+
+    // 确定 on one as it was: closed, not refused as a second of the same
+    @Test
+    @Uat("ST-44")
+    fun anEntryLeftAsItWasIsNoDuplicate() {
+        st.open(SettingsRoute.AddressSuffixes(AddressSuffixesFragment.EMAIL))
+        val rows = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().single()
+        KeyboardHarness.all(rows).first { it.isShown && it is ImageButton && it.hasOnClickListeners() }.performClick()
+        st.idle()
+        val d = dialog()
+        d.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        st.idle()
+        assertFalse(d.isShowing)
+        assertEquals(AddressLists.DEFAULT_EMAIL, list())
     }
 }

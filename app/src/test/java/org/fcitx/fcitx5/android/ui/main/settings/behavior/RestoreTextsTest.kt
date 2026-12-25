@@ -69,6 +69,19 @@ class RestoreTextsTest {
         ),
     )
 
+    // the learning is not in the file; what else is too large is, for a restore to skip
+    @Test
+    fun whatIsTooLargeIsToldAsLeftOutOrSkipped() = assertEquals(
+        "学到的词 (learning.fxlb)：太大，没有备份\n自定义短语 (custom-phrases.txt)：这一项太大，恢复时会跳过",
+        RestoreTexts.lacks(
+            ctx,
+            listOf(
+                BackupLacks(BackupKind.LEARNING, BackupWhy.TOO_BIG, "words/learning.fxlb"),
+                BackupLacks(BackupKind.CUSTOM_PHRASE, BackupWhy.TOO_BIG, "words/custom-phrases.txt"),
+            ),
+        ),
+    )
+
     @Test
     fun aFailureIsToldInItsOwnWords() = assertRows(
         "the .youmobackup reader's limit, not the old zip's 100,000" to {

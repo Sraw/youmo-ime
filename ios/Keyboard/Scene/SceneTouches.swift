@@ -432,19 +432,13 @@ final class SceneTouches {
                        focus: 0)
     }
 
-    // what a swipe toward it types: a named key's first, else its layout's swipe-up=
+    // what a swipe toward it types: a named key's first
     private func first(of k: KeyNode) -> (text: String, commit: String)? {
         if let name = k.shortcut {
             guard let l = view.lists[name], l.first >= 0, Int(l.first) < l.items.count else { return nil }
             return (l.items[Int(l.first)], l.commits[Int(l.first)])
         }
-        guard let up = k.actions["swipe-up"] else { return nil }
-        if up.hasPrefix("commit:") {
-            let text = String(up.dropFirst("commit:".count))
-            return (text, text.count == 1 ? "key" : "text")
-        }
-        // a command this keyboard has not is no text to type
-        return up.count == 1 ? (up, "key") : nil
+        return nil
     }
 
     // SceneBehavior.content: a letter's face, another typing key's character

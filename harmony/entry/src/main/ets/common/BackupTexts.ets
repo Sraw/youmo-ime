@@ -94,6 +94,10 @@ export function lacksText(lacks: BackupLacks[], learning: boolean, favorites: bo
       return `设置 (${LISTS[l.what] ?? l.what})：取值太长或认不出，没有带上`;
     }
     const what = `${nameOfKind(l.kind)} (${l.what.replace(/\/+$/, '').split('/').pop()})`;
+    // not in the file at all
+    if (String(l.kind) === 'Learning') {
+      return `${what}：太大，没有备份`;
+    }
     return String(l.why) === 'TooBig' ? `${what}：这一项太大，恢复时会跳过` : `${what}：名字不能用，或和另一个只差大小写，没有带上`;
   });
   return (learning ? [] : ['学到的词没有带上：还没有文字包，或它现在打不开'])

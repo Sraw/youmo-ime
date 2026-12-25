@@ -3,8 +3,10 @@
 
 //! The emoji and symbol panels (ime-core's `picker/`): what is recent, which category shows, the emoji search's pinyin.
 
+use crate::shortcut::KeyCommand;
+
 /// The emoji search's pinyin: letters build it; backspace takes a letter, or with none deletes in the field, but not as a
-/// repeat of the query's held key. 清空 and 恢复 act on the query.
+/// repeat of the query's held key. The commands that take away or put back act on the query ([EmojiSearchQuery::command]).
 #[derive(Clone, Debug, Default)]
 pub struct EmojiSearchQuery {
     typed: String,
@@ -45,6 +47,17 @@ impl EmojiSearchQuery {
         let Some(back) = self.cleared.take() else { return Outcome::Swallowed };
         self.typed = back;
         Outcome::Changed
+    }
+
+    /// A key's command: 清空, 删除前一个词 (the letters are one word) and 恢复 are the query's; 换行 is
+    /// nobody's (a query has no lines, and the field is not what is typed in); any other the field's.
+    pub fn command(&mut self, command: KeyCommand) -> Outcome {
+        match command {
+            KeyCommand::Clear | KeyCommand::DeleteWord => self.clear_all(),
+            KeyCommand::Restore => self.restore(),
+            KeyCommand::NewLine => Outcome::Swallowed,
+            _ => Outcome::Passed,
+        }
     }
 
     pub fn type_letters(&mut self, letters: &str) -> Outcome {

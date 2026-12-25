@@ -13,10 +13,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.fcitx.fcitx5.android.Uat
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/ cases on the host ([HostReplay]): what fcitx did and [EngineReplay] cannot reach (punctuation, paging, activation, the field). */
 class HostReplayUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("PY-01")
@@ -227,7 +230,7 @@ class HostReplayUatTest {
         assertEquals("快速输入: 打关键词，或点＋添加自己的", row)
         backspace()
         unicode()
-        assertEquals("Unicode：(输入编码或者描述来搜索 Unicode 字符)", row)
+        assertEquals("Unicode：打英文名（arrow）或编码（2192）找字符", row)
     }
 
     @Test

@@ -1916,7 +1916,7 @@ case("KB-490", needs="jvm:youmo-typist 的 what_a_swipe_or_a_long_press_picks_is
 case("KB-491", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest.aSwipeAsAnothersTapGoesOnWithWhatIsTyped、aSwipeAsZLooksUpByPinyinInWubi，iOS harness 的 BoardsUatHarnessTests.testASwipeAsAnothersTapAndOneOfADigit，鸿蒙 harness 的 KeySwipesHarness 的 aSwipeAsAnothersTapAndOneOfADigit")(lambda d: None)
 case("KB-492", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest 的 theLastWordIsTypedAgainAndNothingWhileTyping、whatIsHiddenIsNotRepeatedAndPuttingAwayForgets、aPasteIsRepeatedButNotAClipShownAsDots、aTalkIsRepeatedWhole，iOS harness 的 BoardsUatHarnessTests.testTheLastWordAgain，鸿蒙 harness 的 KeySwipesHarness 的 theLastWordAgain")(lambda d: None)
 case("KB-493", needs="jvm,iosunit,harmonyunit:PressAndRepeatHostTest.theCursorMovesOneStepAndTheFirstCandidateGoesInBeforeItUnguarded，iOS harness 的 BoardsUatHarnessTests.testTheCursorAStepASwipe，鸿蒙 harness 的 KeySwipesHarness 的 theCursorAStepASwipe")(lambda d: None)
-case("KB-495", needs="jvm:youmo-scene 的 a_letters_board_without_semicolon_or_star_is_told_and_no_tables；youmo-board 的 a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why")(lambda d: None)
+case("KB-495", needs="jvm:youmo-scene 的 a_letters_board_is_told_which_key_of_which_table_it_lacks；youmo-board 的 a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why")(lambda d: None)
 case("KB-496", needs="manual:先后装 0.8.0 和这一版，导出、恢复要手工")(lambda d: None)
 case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
 

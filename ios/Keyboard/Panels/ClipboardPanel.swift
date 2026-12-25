@@ -64,6 +64,7 @@ final class ClipboardPanel: UIView {
     private var unread = false
     private var search: ClipSearch?
     private var typed = ""
+    private let query = EmojiQuery()
     private var hits: [ClipHit] = []
     private var foundFor = ""
     // one at a time, off the main thread: a full clipboard is some 700,000 characters to match
@@ -242,9 +243,18 @@ final class ClipboardPanel: UIView {
         reload()
     }
 
+    // 收藏 asked for by its command: a copy read as the panel opens does not turn it to 最近
+    private var favoritesAsked = false
+
+    /// The 剪贴板收藏 command's.
+    func showFavorites() {
+        favoritesAsked = true
+        choose(favorites: true)
+    }
+
     /// The copy just made is wanted under the finger.
     private func copied() {
-        guard search == nil, split == nil, sheet == nil else {
+        guard search == nil, split == nil, sheet == nil, !favoritesAsked else {
             load()
             // the cards shown are the list's: a tap after the sheet is on the one it shows
             list?.reloadData()
@@ -361,7 +371,7 @@ final class ClipboardPanel: UIView {
                    tab("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room]
             // in the room's place, the buttons after it kept
             if clipShowsEnter(locked: Self.locked, returns: settings.returns) {
-                // long-press Return's 换行, whatever the field makes of it (iOS has one Return)
+                // long-press Return's 换行
                 all.append(button("换行", "clip-enter") { [weak self] in self?.host.newline() })
             }
             all.append(button("搜索", "clip-search", on: search != nil) { [weak self] in self?.toggleSearch() })
@@ -700,6 +710,7 @@ final class ClipboardPanel: UIView {
             }
         }
         typed = ""
+        query.clear()
         hits = []
         show()
     }
@@ -707,6 +718,14 @@ final class ClipboardPanel: UIView {
     private func newSearch() throws -> ClipSearch {
         guard let clips else { throw CocoaError(.fileReadNoPermission) }
         return try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, engine: host.engine())
+    }
+
+    /// A command while searching: true where it was the query's.
+    func command(_ name: String) -> Bool { search != nil && asked(query.command(name: name)) }
+
+    private func asked(_ outcome: QueryOutcome) -> Bool {
+        if outcome == .changed { find(query.text()) }
+        return outcome != .passed
     }
 
     private func find(_ typed: String) {
@@ -761,7 +780,7 @@ final class ClipboardPanel: UIView {
             let r = UIStackView(arrangedSubviews: line.map { c in
                 let b = button(String(c), c == "⌫" ? "clip-key-back" : "clip-key-\(c)") { [weak self] in
                     guard let self else { return }
-                    self.find(c == "⌫" ? String(self.typed.dropLast()) : self.typed + String(c))
+                    _ = self.asked(c == "⌫" ? self.query.backspace(repeat: true) : self.query.letters(letters: String(c)))
                 }
                 b.constraints.forEach { $0.isActive = false }
                 b.titleLabel?.font = .systemFont(ofSize: 19)

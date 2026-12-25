@@ -7,7 +7,7 @@ use crate::inspect::{Caps, Platform, Roots, SkipReason};
 use crate::items::{
     AUX_CODE, Dst, How, ItemKind, QUICK_PHRASE_STATE, RootId, SCHEMES, classify, entry_fits, never_restored, replaced,
 };
-use crate::limits::{LEARNING, item_cap};
+use crate::limits::{LEARNING, LEARNING_BYTES, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
 use crate::paths::{ID_BYTES, Names, to_id, to_nfc, valid_id};
 use crate::slot::committed;
@@ -294,7 +294,12 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
         if !FXLB.has_header(&l) {
             return Err(BackupError::Invalid("the learning".into()));
         }
-        w.bytes(ItemKind::Learning, LEARNING, None, l)?;
+        // a reader takes no more: left out, not the whole backup refused
+        if l.len() as u64 > LEARNING_BYTES {
+            w.lacks(ItemKind::Learning, Why::TooBig, LEARNING);
+        } else {
+            w.bytes(ItemKind::Learning, LEARNING, None, l)?;
+        }
         let blocked = roots.root(RootId::Engine).path.join(blocks::FILE);
         w.file(ItemKind::EnglishBlocked, &format!("words/{}", blocks::FILE), blocked)?;
     }

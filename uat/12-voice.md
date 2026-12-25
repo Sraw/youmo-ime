@@ -70,8 +70,8 @@
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
 - **前提**：B0-语音，在 **词库与短语 → 用户词库 → 屏蔽的词** 里加「天气」。
 - **操作**：按住空格说"今天天气很好"，松开。
-- **预期**：结果里没有「天气」这个词。
-- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。
+- **预期**：结果里没有「天气」这个词。（仅 JVM）屏蔽的词带字母（「A股」）、或是一整句，识别的别的读法里没有它就写那一个，都有就照听到的写，不留空；没屏蔽的更长的词（「A股票」）照常，在英文键盘上屏蔽的词不影响语音。
+- **JVM**：`cargo test` 的 `a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again`；模拟器上（导入了语音包）也跑一遍，看真的识别流（热词/屏蔽词）改了听出的结果。屏蔽的词带字母或是一整句：`a_blocked_word_the_search_cannot_block_gives_way_to_another_reading`、`a_blocked_word_with_letters_is_changed_only_where_it_stands_and_leaves_no_gap`、`VoiceHotwordsTest.aBlockedWordWithLettersOrLongIsBlockedAsWritten`。
 
 ### VO-11 [P0] 密码框里不能语音输入
 - **前提**：B0-语音，点「密码」框。
@@ -421,6 +421,7 @@
 - **操作**：在「普通文本」框长按空格，出现"正在听…"后说"今天天气很好"，松开。再到 **语音输入** 页看 **语音包** 那一行。
 - **预期**：同 VO-02：说的时候框里先出带下划线的待定文字，松开后框里是「今天天气很好」，没有重复；标点是增强包自己写的；增强包没写句末标点时，语音整理按 **句末句号** 补（见 VO-69）。**语音包** 那一行写「当前：增强语音（Fun-ASR-Nano）」；说过几次以后后面加「估计：这台手机说话时就出字」或「说完一段出一段」。打开详细日志（或 debug 包）时 logcat 有一行 `voice timing: engine=fun tier=stream …`，只有数字。
 - **JVM**：`VoiceEngineSwitchTest`（按装的包选 X-ASR 或 Fun、format 1 的包当基础包、按键页那一行和估计）。模拟器上 `uat.py run --voice-fun` 跑（手机上手工跑，资源包页导入增强包）；debug 包可以 `content call --uri content://<包名>.voiceclip --method marks --arg strip` 改成去掉增强包的标点、由语音整理加（对比用，正式版总是保留）。
+- **鸿蒙**：估计写在 **设置 → 语音输入** 的 **语音包** 一行后面，没说过话时没有，基础包也没有；由 youmo-engine-ohos 的 `the_settings_row_says_whether_the_enhanced_pack_writes_while_one_speaks` 断言。
 
 ### VO-61 [P1] 增强语音包：点麦克风说一分钟，中间多次停顿
 - **前提**：同 VO-60。
@@ -657,3 +658,9 @@
 - **前提**：鸿蒙，B0，没导入语音包。
 - **操作**：点工具栏的麦克风；再打 nihao 空格。
 - **预期**：键盘上方提示要先导入语音包；字照常打得出。
+
+### VO-160 [P1] [共用] 语音模型还在加载时连说两句，两句都出来
+- **前提**：B0，基础语音；刚装好语音包，或者先在最近任务里划掉 App（模型要重新加载）。
+- **操作**：点麦克风马上说「今天天气不错」，停一秒多，再说「我们出去走走」，说完等字出齐，点麦克风结束。
+- **预期**：两句都在。以前加载时停顿过的，只剩第一句或第二句开头少字。
+- **JVM**：`cargo test`：`voice/tests/run.rs` 的 `two_sentences_said_while_the_models_load_are_both_typed`。

@@ -107,6 +107,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**词库与短语 → 导入词库**，选 `extra.dict`，**并入哪个词库？** 选"用户词库"，导入；打开 **导入的词**；回测试页打 c o n g j i n g 看候选，点「琮璟」；再打 c o n g j i n g 看候选，点「琮璟」；再打一次 c o n g j i n g；打开 **用户词库 → 自动学到的词**。然后 **词库与短语 → 导入的词**，点 `extra.dict` 那一行，看提示，点 **撤掉这批**；回测试页打 x i a o q i n、c o n g j i n g。再把 `extra.dict` 导入用户词库一次，再撤掉这一批，这回在页底的提示条上点 **撤销**，看 **导入的词**，回测试页打 x i a o q i n。
 - **预期**：对话框一开始选的是"基础词库（推荐）"；导入完成提示导入 2 个词；**导入的词** 里有 `extra.dict` 这一批，2 个词还不是你的；第一次打时「从警」第一、「琮璟」紧跟在它后面，在词库自带的其余同拼音词前面；点过一次后它仍排第二；点过两次后它排第一，成了你的词：在"自动学到的词"里（没有"我的词"这一页）。撤掉时那一行写着"1 个词还不是你的"，确认框问"撤掉 extra.dict 里还不是你的 1 个词？"；撤掉后提示"撤掉了 1 个导入的词"，**导入的词** 里没有这一批，xiaoqin 里没有「骁骎」，congjing 里「琮璟」照旧（它已经是你的词）；再导入时提示导入 1 个词（撤掉的「骁骎」照样导得进来，「琮璟」已是你的词）；点撤销后这一批回到 **导入的词**，「骁骎」又打得出来。
 - **JVM**：`LexiconUatTest.aDictFileIntoTheUserDictionaryRanksBecomesYoursDroppedAndUndone`（:lib:ime-eval:uatTest，真数据）（extra.dict 经 LibimeFiles 读成两行导入；琮璟先在从警后、点一次第二、两次第一成学到的词；撤掉 1 个、xiaoqin 没有骁骎；再导入 1 个，撤销后回来（确认框文字是界面））；设备上不跑。
+- **iOS**：撤掉一批、撤销、再撤掉：`ios/tools/sim-test.sh` 的 testWordFiles；隔了重开的引擎、又导入过别的：Rust `a_batch_taken_back_is_put_back_by_an_engine_opened_since_but_for_words_there_again`。
 
 ### WD-14z [P1] 搜狗细胞词库（.scel）并入用户词库，成为导入的词
 <!-- learning: U-101 -->
@@ -164,6 +165,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**词库与短语 → 导入词库** 选 frost，看读文件时的对话框；选「基础词库」点 **导入词库**，对话框显示「正在整理词条… N%」时点 **取消**；再导入一次，点 **导入词库** 后等「正在导入」对话框出现马上点它的 **取消**（还在保存词库时，记下这时对话框写的什么）；看词库页、词库目录和应用的缓存目录（先 `adb root` 再 `adb shell ls -a /data/data/<包名>/cache`；列不出来就记为阻塞）；打 k e m i a o x i n g g a n g。
 - **预期**：读文件和导入时都有进度条和百分比（正在分析格式，再到正在整理词条），一路往前走；取消后对话框关掉，不报错；词库页和词库目录跟导入前一样（没有 frost，没有 `.tmp` 或 `.build` 文件），缓存目录里没有 `import*` 文件；候选里仍有「氪喵星港」。
 - **JVM**：`DictionaryUatTest.aCancelledImportChangesNothing`（导入时取消：目录、词库页、缓存都和之前一样，仍有氪喵星港。用 big-words.txt 代替 frost）；设备上不跑。
+- **iOS**：进度和 **取消** 在页顶一行；取消后列表和词库目录里都没有它：`ios/tools/sim-test.sh` 的 testABaseImportCancelled；点了导入以后离开这一页，照样导入完：OpenedFilesTests 的 testAConfirmedImportIntoTheBaseGoesOnOncePagesClose；每一步取消、合并失败都不留文件：Rust `an_import_cancelled_at_any_step_or_not_compiled_in_leaves_nothing_behind`。
 
 ### WD-14j [P1] 停用、启用、删除词库：合好之前页面说正在更新
 - **前提**：B0-设置，已按 WD-14e 把 `rime-words.dict.yaml` 并入基础词库。
@@ -427,7 +429,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打 mzp，长按候选「糸」，选 **从常用词中删除**；清掉再打 mzp；到 **词库与短语 → 常用词** 看「米字旁」那行，点开它把替换项「米」改成「米 粒」再存（只是随便改一下），回测试页打 mzp。
 - **预期**：「糸」的长按菜单里有 **从常用词中删除**，选后提示「已从常用词中删除「糸」」；再打 mzp 时前面只有「米」，没有「糸」；常用词页那行是「米字旁 → 米」；页上改过、存过以后「糸」也没有回来。
 - **JVM**：`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删掉的替换项页上照删、页上再改不放回）、ime-core `LearningMenuTest.theDeleteIsNamedByWhatTheWordIs`（菜单项「从常用词中删除」）；长按菜单和提示在设备上手工看。
-- **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义词组中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
+- **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义短语中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
 
 ### WD-44 [P1] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉
 - **前提**：B0-设置；在 **词库与短语 → 常用词** 页加两行「木字旁 → 木、米」「米字旁 → 米、糸」（都打 mzp），常用词只有这两行。
@@ -745,3 +747,15 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**英文词库** 里点 teh 选 **忘掉**，点底部提示里的 **撤销**；**常用词** 导入只有「你好 → 您好」的文件，点 **撤销**，再导入一次后离开；**语音写法** 导入「微信 → Weixin」「克 → g」，点 **撤销**。
 - **预期**：忘掉后提示「已删掉 1 个」，撤销后 teh 回来，次数和「不再自动改」跟原来一样；常用词导入后提示「新增 1 个，更新 0 个」，撤销后只少这次导入的，原来两条都在；语音写法提示「新增 1 条，更新 1 条」，撤销后「微信」又写成 WeChat。
 - **JVM**：`WordsPagesUatTest.englishWordsForgottenAreTakenBack`、`EngineBackedHostApiTest`、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`、`VoiceWritingPageUatTest.aRuleAddedImportedExportedSavedAndAllDeleted`；设备上不跑。
+
+### WD-135 [P1] iPhone：自定义短语、常用词选几个一起删，能撤销
+- **前提**：iPhone；**自定义短语** 里加了 qzx「一段话」、qzy「另一段」，**常用词** 里加了「猴王」→「石」。
+- **操作**：**自定义短语** 右上角点 **选择**，点这两条，点底下的 **删除**，再点 **撤销**；**常用词** 里点 **选择**、**全选**、**删除**，再点 **撤销**。
+- **预期**：选中时标题写「已选 2 个」，点一行是选它，不是打开它；删后底下写「已移除 2 个项目 · 撤销」；撤销后都回来，次序不变。选的时候点了上一次删除的 **撤销**，选中的还是原来那几条；手机没空间、撤销没写成时，「撤销」还在，能再点。
+- **iOS**：`ios/tools/sim-test.sh` 的 testPhrasesPickedDeletedAndTakenBack、testPhrasePicksFollowTheList；没写成的撤销：WordPagesTests 的 testAnUndoNotWrittenIsOfferedStill。
+
+### WD-136 [P2] 自定义短语：停用的改了还是停用，没有拖动的把手
+- **前提**：一条自定义短语「北京市」，去掉它的勾。
+- **操作**：点它，把短语改成 上海市，确定。
+- **预期**：「上海市」还是没勾；每行没有拖动把手（先后由候选位置定）。
+- **JVM**：`WordsPagesUatTest.aCustomPhraseTurnedOffStaysOffWhenEdited`；设备上不跑。

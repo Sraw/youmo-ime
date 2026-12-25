@@ -10,6 +10,9 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.system.Os
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.toast
@@ -77,6 +80,23 @@ internal class PickedSave(private val files: ContentResolver, private val uri: U
 
     private companion object {
         const val LATE_MS = 1000L
+    }
+}
+
+/**
+ * What [make] writes, copied to [uri] once whole: a [make] that fails touches no file the user was to replace. A copy cut
+ * short is deleted, or said to be left where a file was there before.
+ */
+internal suspend fun Context.exportTo(uri: Uri, make: (OutputStream) -> Unit) = withContext(Dispatchers.IO) {
+    val save = PickedSave(contentResolver, uri)
+    val copy = File.createTempFile("export", null, cacheDir)
+    try {
+        copy.outputStream().use(make)
+        copy.inputStream().use { from -> save.open().use { from.copyTo(it) } }
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        throw if (save.failed()) IOException(getString(R.string.export_left_damaged), e) else e
+    } finally {
+        copy.delete()
     }
 }
 

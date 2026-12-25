@@ -237,9 +237,10 @@ final class TypingUITests: XCTestCase {
     /// The page scrolled till [e] is there and on screen: a List makes rows below the screen only once scrolled to.
     func reveal(_ e: XCUIElement, up: Bool = false) {
         // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
-        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable) {
-            // one scrolled past is there above the screen
-            let up = e.exists ? e.frame.midY < app.frame.height * 0.15 : up
+        // one scrolled past is there above the screen, or under the page's bar, which takes its tap
+        let above = { e.frame.midY < self.app.frame.height * 0.12 }
+        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && !above()) {
+            let up = e.exists ? above() : up
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.6 : 0.2)))
         }
@@ -1282,6 +1283,53 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(web.value as? String, "5")
         app.buttons["key-back"].tap()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
+    }
+
+    /// 换行 on a page that sends on Enter, the keyboard's Return saying nothing of it: a line in its box of lines, nothing
+    /// in its one-line field, and not sent. (The page is a form: its scripts have not run on the simulator so far.)
+    // @Uat("KB-512")
+    func testNewLineOnAPageThatSends() {
+        func typed(_ html: String, lines: Bool) -> String {
+            launch(["-webField", "page <form>\(html)</form>"], methods: "keyboard-us,engine-pinyin", options: "key_swipes=@1\\nfull/q.down\tnew_line")
+            let field = (lines ? app.webViews.textViews : app.webViews.textFields).firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            XCTAssertTrue(app.buttons["key-q"].waitForExistence(timeout: 5), app.debugDescription)
+            type("x")
+            let q = app.buttons["key-q"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            q.press(forDuration: 0.05, thenDragTo: q.withOffset(CGVector(dx: 0, dy: 50)), withVelocity: .default, thenHoldForDuration: 0.1)
+            type("a")
+            usleep(700_000)
+            return "\(field.value ?? "")".lowercased()
+        }
+        XCTAssertEqual(typed("<textarea rows=2 cols=8></textarea>", lines: true), "x\na")
+        XCTAssertEqual(typed("<input size=8>", lines: false), "xa")
+        // the key itself does send: the page goes
+        app.buttons["key-enter"].tap()
+        let line = app.webViews.textFields.firstMatch
+        let sent = NSPredicate { _, _ in !line.exists || "\(line.value ?? "")".lowercased() != "xa" }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: sent, object: nil)], timeout: 5), .completed)
+    }
+
+    /// Return held in an app's chat whose Return sends: a line, and only a tap sends.
+    // @Uat("KB-370", "KB-512")
+    func testHeldReturnInAChat() {
+        launch(["-chatField", "YES"], methods: "keyboard-us,engine-pinyin", options: "key_swipes=@1\\nfull/q.down\tnew_line")
+        let chat = app.textViews["chatView"]
+        XCTAssertTrue(chat.waitForExistence(timeout: 10))
+        chat.tap()
+        XCTAssertTrue(app.buttons["key-x"].waitForExistence(timeout: 5), app.debugDescription)
+        type("x")
+        app.buttons["key-enter"].press(forDuration: 1)
+        type("a")
+        let q = app.buttons["key-q"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        q.press(forDuration: 0.05, thenDragTo: q.withOffset(CGVector(dx: 0, dy: 50)), withVelocity: .default, thenHoldForDuration: 0.1)
+        type("b")
+        usleep(700_000)
+        XCTAssertEqual("\(chat.value ?? "")".lowercased(), "x\na\nb")
+        app.buttons["key-enter"].tap()
+        let sent = NSPredicate { _, _ in "\(chat.value ?? "")".isEmpty }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: sent, object: nil)], timeout: 5), .completed)
     }
 
     /// A chat page whose script clears its field after a word, telling the keyboard nothing: the next word as typed,

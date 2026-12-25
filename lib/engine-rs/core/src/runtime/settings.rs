@@ -249,8 +249,10 @@ impl EngineSettings {
         super::im::table_of(im, self.wubi98)
     }
 
-    /// `tableMethodOf`: listed table [im]'s [table_of] and its method; None for an input method that is no table.
+    /// `tableMethodOf`: listed table [im]'s [table_of] and its method, whichever keyboard's session it names; None for an
+    /// input method that is no table.
     pub fn table_method_of(&self, im: &str) -> Option<(&'static str, &'static super::shelf::TableMethod)> {
+        let im = super::im::table_board(im).map_or(im, |(table, _)| table);
         if !super::im::is_table(im) {
             return None;
         }

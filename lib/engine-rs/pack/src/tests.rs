@@ -211,6 +211,26 @@ fn a_pack_file_is_checked_in_place_as_an_import_would() {
 }
 
 #[test]
+fn only_the_enhanced_engine_asks_for_the_cpu_and_memory() {
+    const GIB: u64 = 1 << 30;
+    for (why, missing, memory, want) in [
+        ("8 GiB, every CPU feature", Some(0), 8 * GIB, None),
+        ("a 6 GB phone as it reports itself", Some(0), 5 * GIB + GIB / 2, None),
+        ("just 5 GiB", Some(0), 5 * GIB, None),
+        ("a byte under 5 GiB", Some(0), 5 * GIB - 1, Some(Reason::Memory)),
+        ("a CPU feature missing", Some(1), 8 * GIB, Some(Reason::Cpu)),
+        ("a CPU feature missing before the memory low", Some(4), 3 * GIB, Some(Reason::Cpu)),
+        ("the library not loading, whatever the CPU lacks", None, 8 * GIB, Some(Reason::Runtime)),
+        ("the library missing before the memory low", None, 3 * GIB, Some(Reason::Runtime)),
+    ] {
+        assert_eq!(built::engine_refusal(built::FUN, missing, memory), want, "{why}");
+    }
+    for engine in [PackKind::Voice.engine(), PackKind::Text.engine()] {
+        assert_eq!(built::engine_refusal(engine, None, 0), None);
+    }
+}
+
+#[test]
 fn manifests_are_read_as_kotlins_reads_them() {
     let m = Manifest::parse(&manifest_json("text", 2, 1, FILES)).unwrap();
     assert_eq!((m.kind, m.engine.as_str(), m.size()), (PackKind::Text, "text", (PINYIN.len() + 3) as u64));

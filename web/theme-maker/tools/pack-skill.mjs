@@ -48,7 +48,7 @@ export function skillFiles(engine = ENGINE) {
   for (const d of REFERENCE) put('references/' + d, reference(d));
   for (const f of walk(EXAMPLES)) put('assets/examples/' + f, readFileSync(join(EXAMPLES, f)));
   put('scripts/lib/engine.cjs', engineText(engine) + '\n');
-  for (const f of ['lib.js', 'form.js', 'maker.js']) put('scripts/lib/' + f, src(f));
+  for (const f of ['lib.js', 'form.js', 'maker.js', 'drawn.js']) put('scripts/lib/' + f, src(f));
   put('scripts/lib/widgets.js', src('panels', '00-widgets.js'));
   put('scripts/lib/pet.js', src('panels', '93-pet.js'));
   put('scripts/lib/layout-maker.js', src('layout', 'layout-maker.js'));

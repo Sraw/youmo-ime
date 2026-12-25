@@ -22,12 +22,10 @@ struct WordsHome: View {
                 .accessibilityIdentifier("setting-\(Shared.autoBackupKey)")
             }
             Section("用户词库") {
-                NavigationLink(WordListView.title(.added)) { WordListView(kind: .added) }
-                    .accessibilityIdentifier("addedWords")
-                NavigationLink(WordListView.title(.learned)) { WordListView(kind: .learned) }
-                    .accessibilityIdentifier("learnedWords")
-                NavigationLink(WordListView.title(.blocked)) { WordListView(kind: .blocked) }
-                    .accessibilityIdentifier("blockedWords")
+                words(.words(.added), "addedWords")
+                words(.words(.learned), "learnedWords")
+                words(.english, "englishWords")
+                words(.words(.blocked), "blockedWords")
                 ForEach([LearnedList.noPredict, .pins, .demoted, .tableBlocks], id: \.self) { l in
                     NavigationLink(LearnedItemsView.title(l)) { LearnedItemsView(list: l) }
                 }
@@ -74,6 +72,10 @@ struct WordsHome: View {
         .onAppear { habits = Shared.useHabits; backups = Shared.autoBackup }
         .sheet(isPresented: $clearing) { ClearLearned { cleared = $0 } }
     }
+
+    private func words(_ source: WordSource, _ id: String) -> some View {
+        NavigationLink(source.title) { WordListView(source: source) }.accessibilityIdentifier(id)
+    }
 }
 
 /// Android's 清空学到的 dialog: what goes and what stays, and 全部清空.
@@ -91,7 +93,7 @@ private struct ClearLearned: View {
         · 符号面板的「最近」
 
         留下：
-        · 手动加的词、固定、往后排、屏蔽、不再联想
+        · 手动加的词、固定、往后排、屏蔽、不再联想、英文里不再自动改的词
         · 你的词（次数清零，仍是你的词）
         · 导入的词（回到没用过的样子）
         """
@@ -100,7 +102,7 @@ private struct ClearLearned: View {
         · 各处学到的顺序（码表的也清）、改选和次数，前后搭配和学到的联想
         · 英文的次数和排序，符号面板的「最近」
         · 你的词、手动加的词、导入的词
-        · 固定、往后排、屏蔽、不再联想：屏蔽的词会重新出现
+        · 固定、往后排、屏蔽、不再联想、英文里不再自动改的词：屏蔽的词会重新出现
 
         留下：
         · 自定义短语（到「自定义短语」里删）

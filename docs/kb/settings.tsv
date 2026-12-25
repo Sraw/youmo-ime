@@ -181,10 +181,10 @@ SETTING	pref:learned_pins	固定的词		词库与短语 › 用户词库
 SETTING	pref:learned_demoted	往后排的词		词库与短语 › 用户词库	
 SETTING	pref:english_words	英文词库		词库与短语 › 用户词库	
 SETTING	pref:learning_clear_learned	清空学到的	学到的顺序和次数；你的词、固定、屏蔽都留下	词库与短语 › 用户词库	
-SETTING	pref:learning_backups	学习备份	从备份恢复，或另存一份	词库与短语 › 用户词库	
+SETTING	pref:learning_backups	学习备份	恢复学到的词，或另存一份	词库与短语 › 用户词库	
 SETTING	pref:export_words	导出	整个用户词库存成一个文件：你的词、导入的词、固定、屏蔽、学到的顺序（和学习备份里另存的一样）；要导回或在别的手机上用，在「词库与短语 → 导入词库」里选它。	词库与短语 › 用户词库	
 PAGE	page:LearningBackups	学习备份		词库与短语 › 用户词库	
-SETTING	pref:learning_restore	从备份恢复	本输入法的备份或导出的词表，和手机上现有的合并	词库与短语 › 用户词库 › 学习备份	
+SETTING	pref:learning_restore	恢复学到的词	本输入法的备份或导出的词表，和手机上现有的合并	词库与短语 › 用户词库 › 学习备份	
 SETTING	pref:learning_save_copy	另存一份到看得见的文件夹	卸载输入法后也还在	词库与短语 › 用户词库 › 学习备份	
 SETTING	pref:learning_revert	退回恢复前	整份换回上次恢复前的样子	词库与短语 › 用户词库 › 学习备份	
 PAGE	page:PinyinCustomPhrase	自定义短语		词库与短语	快捷短语
@@ -371,6 +371,25 @@ COMMAND	cmd:switch_input_method	切输入法		按键 › 按键字符和快捷�
 COMMAND	cmd:choose_input_method	选输入法		按键 › 按键字符和快捷键	地球|切换输入法|语言
 COMMAND	cmd:hide_keyboard	收起键盘		按键 › 按键字符和快捷键	
 COMMAND	cmd:toolbar	展开/收起工具栏		按键 › 按键字符和快捷键	
+COMMAND	cmd:candidate_2	选第二个候选		按键 › 按键字符和快捷键	
+COMMAND	cmd:candidate_3	选第三个候选		按键 › 按键字符和快捷键	
+COMMAND	cmd:new_line	换行		按键 › 按键字符和快捷键	
+COMMAND	cmd:delete_word	删除前一个词		按键 › 按键字符和快捷键	
+COMMAND	cmd:kaomoji	颜文字		按键 › 按键字符和快捷键	
+COMMAND	cmd:clipboard_favorites	剪贴板收藏		按键 › 按键字符和快捷键	
+COMMAND	cmd:switch_language	中英切换		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_pinyin	切到拼音		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_shuangpin	切到双拼		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_wubi	切到五笔		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_cangjie	切到仓颉		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_ziranma	切到自然码		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_erbi	切到二笔		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_wubi_pinyin	切到五笔拼音		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_stroke	切到笔画		按键 › 按键字符和快捷键	
+COMMAND	cmd:im_english	切到英文		按键 › 按键字符和快捷键	
+COMMAND	cmd:one_handed	单手模式		按键 › 按键字符和快捷键	
+COMMAND	cmd:key_sound	按键音		按键 › 按键字符和快捷键	
+COMMAND	cmd:vibration	振动		按键 › 按键字符和快捷键	
 COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符和快捷键	笔画筛选|笔顺|横竖撇点折
 PAGE	page:ToolbarButtons	工具栏按钮	直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来	按键	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮
 SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	

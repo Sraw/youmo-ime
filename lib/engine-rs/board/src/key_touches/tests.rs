@@ -242,6 +242,42 @@ fn a_down_after_a_gesture_no_lift_ended_types_as_ever() {
     assert!(b.typed.contains(&"e".to_string()), "{:?}", b.typed);
 }
 
+// 14 键's UI for "ui", 左滑 and 右滑 on: each finger's steps are its own, not the way from one thumb to the other
+// @Uat("PY-119")
+#[test]
+fn two_thumbs_on_one_wide_key_both_type_with_the_swipes_across_on() {
+    // Android and HarmonyOS tell every finger at each move, the iPhone those that moved
+    for told in [&[(0, 0.27, 75.0), (1, 0.75, 75.0)][..], &[(0, 0.27, 75.0)]] {
+        let mut b = Board::at_density(&["u"], 1.0);
+        b.live = Live { left: true, right: true, up: true, down: true, long_press_ms: 300, ..b.live };
+        b.down(0, 0.25, &[0]);
+        b.pass(40);
+        b.down(1, 0.75, &[0, 1]);
+        b.event(told, &[]);
+        b.pass(20);
+        b.event(told, &[]);
+        b.up(0, 0.27, 75.0);
+        b.pass(30);
+        b.up(1, 0.75, 75.0);
+        assert_eq!("u; u", b.took());
+    }
+}
+
+#[test]
+fn a_thumb_that_swipes_leaves_the_others_tap_on_that_key() {
+    let mut b = Board::at_density(&["u"], 1.0);
+    b.live = Live { left: true, right: true, long_press_ms: 300, ..b.live };
+    b.touches.set_swipes("@1\tfirst-up\nfull/u.left\tcopy");
+    b.down(0, 0.25, &[0]);
+    b.down(1, 0.75, &[0, 1]);
+    b.event(&[(0, 0.25, 75.0), (1, 0.3, 75.0)], &[]);
+    assert_eq!("u BubbleCommand(\"copy\")", b.took());
+    b.up(0, 0.25, 75.0);
+    assert_eq!("u", b.took());
+    b.up(1, 0.3, 75.0);
+    assert!(b.took().contains("copy"));
+}
+
 #[test]
 fn a_key_redrawn_under_the_finger_still_types() {
     let mut b = Board::new(&["a", "shift"]);

@@ -2,7 +2,8 @@
 """sim-test-par.sh's reading of its shards' logs (ios/build/par/<k>/ and retry/).
   par-results.py retry <out> <n>                        the tests to run again: over XCTest's time allowance, or never
                                                         finished (an assertion's failure is never retried)
-  par-results.py summary <out> <n> <durations> <wall>   the counts, the failures, the retried; exit 1 on any failure
+  par-results.py summary <out> <n> <durations> <wall>   the counts, the failures, the retried; exit 1 on any failure,
+                                                        a shard that ended with one or unit tests that never ran among them
 """
 import os
 import re
@@ -26,7 +27,18 @@ def shard(d):
         why = re.search(rf"error: -\[{m[1]}\.{m[2]} {m[3]}\] : (.*)", log) if m[4] == "failed" else None
         cases.append((m[1], m[2], m[3], m[4], float(m[5]), why[1][:200] if why else ""))
     listed = read(f"{d}/tests.txt").split()
-    troubles = [l for l in read(f"{d}/run.log").splitlines() if TROUBLE.search(l) and "Test Case" not in l]
+    troubles = [l for l in read(f"{d}/run.log").splitlines() if TROUBLE.search(l) and "Test Case" not in l][-8:]
+    # the unit bundles are not run again: not started, or a crash in them, shows in how they ended alone
+    if "unit" in listed and (ended := read(f"{d}/unit.status").strip()) != "0":
+        troubles.append(f"the unit tests {f'ended with {ended}' if ended else 'did not run to their end'}, "
+                        f"{sum(c[1] != 'TypingUITests' for c in cases)} of them with a result")
+    status = read(f"{d}/status").strip() or "no status"
+    # its last checks not reached: a crash of the keyboard or a file left behind would go unsaid, whatever the tests did
+    if not os.path.exists(f"{d}/finished"):
+        troubles.append(f"sim-test.sh ended with {status} before its checks after the tests (run.log)")
+    # an end no test nor trouble tells of
+    elif status != "0" and not troubles and all(c[3] != "failed" for c in cases) and not to_retry(cases, set(OVERTIME.findall(log)), listed):
+        troubles.append(f"sim-test.sh ended with {status} (run.log)")
     return cases, set(OVERTIME.findall(log)), listed, troubles
 
 
@@ -66,7 +78,7 @@ def main():
         if "unit" in listed:
             times["unit"] = unit
         again += [(t, k, t in overtime) for t in sorted(retried)]
-        troubles += [f"shard {k}: {l[:200]}" for l in said[-8:]]
+        troubles += [f"shard {k}: {l[:200]}" for l in said]
     retry = shard(f"{out}/retry")
     if os.path.isdir(f"{out}/retry"):
         results = {c[2]: c for c in retry[0] if c[1] == "TypingUITests"}
@@ -82,7 +94,7 @@ def main():
             lines.append(f"  retried: {t} ({where}) -> {result}" + (f": {c[5]}" if c and c[5] else ""))
             if result not in ("passed", "skipped"):
                 failed.append(f"YoumoUITests.TypingUITests/{t} (retry): {result}" + (f": {c[5]}" if c and c[5] else ""))
-        troubles += [f"retry: {l[:200]}" for l in retry[3][-8:]]
+        troubles += [f"retry: {l[:200]}" for l in retry[3]]
     else:
         lines = []
         for t, k, over in again:

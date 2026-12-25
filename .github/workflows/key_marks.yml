@@ -26,6 +26,9 @@ on:
       # the yield rules (scene.rules.KeyMarks) and the scene layout the test checks
       - "lib/keyboard-scene/src/commonMain/**"
       - "lib/keyboard-scene/build.gradle.kts"
+      # what the app draws with: the same rules and layout in Rust, and its binding
+      - "lib/engine-rs/scene/src/**"
+      - "lib/engine-binding/src/main/**"
       - "app/src/test/java/org/fcitx/fcitx5/android/uat/KeyMarksEverywhereUatTest.kt"
       - "app/src/test/java/org/fcitx/fcitx5/android/input/KeyboardHarness.kt"
       - "app/src/test/resources/robolectric.properties"

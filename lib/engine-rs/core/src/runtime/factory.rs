@@ -50,8 +50,8 @@ use crate::stroke::{
     StrokeStarts,
 };
 use crate::table::{
-    KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
-    TablePredictor, TableSession, TableUser,
+    Grouping, KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions,
+    TableParts, TablePredictor, TableSession, TableUser,
 };
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
@@ -251,7 +251,7 @@ fn made<'d>(
     let made: Option<Box<dyn EngineSession + 'd>> = match im {
         im::STROKE => stroke(s, parts).or_else(|| seams.stroke(s, parts)),
         im::ENGLISH => Some(Box::new(english(s, parts))),
-        _ if im::is_table(im) => {
+        _ if im::types_table(im) => {
             let read = table(im, s, parts);
             let t = if checked { read? } else { read.unwrap_or(None) };
             t.or_else(|| seams.table(im, s, parts))
@@ -260,7 +260,7 @@ fn made<'d>(
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
     let made: Box<dyn EngineSession + 'd> = if im::filters_candidates(im) {
-        let filter = stroke_filter(made, s, parts, im == im::STROKE || im::is_table(im));
+        let filter = stroke_filter(made, s, parts, im == im::STROKE || im::types_table(im));
         // 笔画's strokes are what it types
         let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
         Box::new(match aux_source(im, s, parts) {
@@ -292,6 +292,26 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     o
 }
 
+/// What placing a table's guesses is told a character is worth (log10), measured with the sentence model.
+const PICKED_CHAR: f32 = 0.4;
+
+/// The keys of table board [board].
+pub fn board_letters(board: im::TableBoard, s: &EngineSettings) -> NineKeyLetters {
+    match board {
+        im::TableBoard::Keys18 => NineKeyLetters::g18().clone(),
+        im::TableBoard::Keys14 => NineKeyLetters::g14().clone(),
+        im::TableBoard::Nine => s.nine_keys.clone(),
+        im::TableBoard::Own => s.own_keyboard().unwrap_or_else(|| NineKeyLetters::g14().clone()),
+    }
+}
+
+/// [o], a table's on 26 keys, on keys of several [letters]. Each has a 拼 key, as 五笔's z may share one with another
+/// letter; 五笔拼音, which reads pinyin as codes, none.
+pub fn on_keys(o: TableOptions, letters: &NineKeyLetters) -> TableOptions {
+    let grouping = Grouping { letters: letters.for_table(), by_place: true, picked_char: Some(PICKED_CHAR) };
+    TableOptions { look_up_key: o.look_up_key || o.pinyin_key.is_some(), grouping: Some(Arc::new(grouping)), ..o }
+}
+
 // `table(im, s)`: the table's session over its shared words, its lookup made on first use, glided as codes; None
 // without the owner's shelf or the table, Err for one that cannot be read. Over the table [listed] types with now,
 // whose id files what it learns
@@ -306,6 +326,10 @@ fn table<'d>(
     let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut(), &reading_of)? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
     let mut options = table_options(method, s);
+    let letters = im::table_board(listed).map(|(_, board)| board_letters(board, s));
+    if let Some(l) = &letters {
+        options = on_keys(options, l);
+    }
     let look_up_key = options.look_up_key;
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
@@ -313,8 +337,9 @@ fn table<'d>(
     let look_up: Option<Box<dyn Session + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
         None
     } else {
-        let p = parts.clone();
-        Some(Box::new(MadeOnUse::new(Box::new(move || Box::new(look_up(&p)) as Box<dyn Session + 'd>))))
+        let (p, letters) = (parts.clone(), letters.clone());
+        let make = move || Box::new(look_up(&p, letters.as_ref())) as Box<dyn Session + 'd>;
+        Some(Box::new(MadeOnUse::new(Box::new(make))))
     };
     let home = parts.session_user();
     let language = table_language(im, s, parts, home.clone(), shelf);
@@ -335,14 +360,18 @@ fn table<'d>(
         slips: s.typos.then_some(TABLE_SLIPS),
     };
     let session = TableSession::new(t.dictionary.clone(), p);
-    let kind = kinds::table(&u16s(im));
+    let kind = session.kind();
     let mut read_code = table_read(im, s, parts, home.clone(), shelf, t.dictionary.clone(), kind.clone());
     // with 拼 on what is glided is looked up as pinyin, as what is typed is
     let mut read_pinyin = pinyin_read(parts, home, GlideSpelling::full());
     let mode = parts.tables.look_up_mode(im);
     let looks_up = move || look_up_key && mode.get();
     let looked_up = looks_up.clone();
-    let read: Read<'d> = Box::new(move |g, n| if looks_up() { read_pinyin(g, n) } else { read_code(g, n) });
+    let read: Read<'d> = match letters {
+        // no key of several letters is glided over
+        Some(_) => Box::new(|_, _| Vec::new()),
+        None => Box::new(move |g, n| if looks_up() { read_pinyin(g, n) } else { read_code(g, n) }),
+    };
     let (lexicon, learner, assets) = (parts.lexicon.clone(), parts.learner.clone(), parts.assets.clone());
     // a word everywhere, a character under its code, as the table blocks its own
     let block_other: BlockOther<'d> = Box::new(move |r: &GlideReading, act| {
@@ -514,11 +543,17 @@ fn asides<'d>(s: &EngineSettings, parts: &Parts<'d>, habits: bool) -> (OfWord<'d
 
 // a table's lookup: learning as full pinyin does, leaving codes alone; no phrases, emoji or 联想 (the result is to be
 // typed by code); habits off as pinyin's own
-fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
+// typed on the table's own keys, [letters] where of several
+fn look_up<'d>(parts: &Parts<'d>, letters: Option<&NineKeyLetters>) -> Typing<'d> {
     let home = parts.session_user();
     let coarse = parts.coarse();
     let assets = &parts.assets;
-    let mut p = PinyinParts::new(assets.pinyin, assets.index, Keys::Plain(Box::new(PinyinSegmenter::new())));
+    let keys = match letters {
+        None => Keys::Plain(Box::new(PinyinSegmenter::new())),
+        Some(l) => Keys::Keyed(Box::new(T9Segmenter::new(&[], false, l, false))),
+    };
+    let mut p = PinyinParts::new(assets.pinyin, assets.index, keys);
+    p.spell = letters.is_some();
     p.prediction = false;
     p.built_in_phrases = false;
     p.long_phrases = false;

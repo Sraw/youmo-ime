@@ -12,7 +12,7 @@ and date fields the number pad. 🌐 goes round the input methods the app's 输�
 from the picked file onto youmo-pack's shelf in the data group (`voice/`, a generation per import, the old one swept at the
 app's next start or once the keyboard let go of it); the microphone is granted in the app (the home page's voice row, 设置 →
 语音输入). 设置 → 语音输入 and 语音写法 are Android's pages; the writing's file is `host/voice/writing.txt`, in backups.
-Fun-ASR's calibration is kept in the keyboard's own files (`voice-calibration.txt`).
+Fun-ASR's calibration is kept in the data group (`voice-calibration.txt`).
 
 ## Layout
 
@@ -32,6 +32,7 @@ Fun-ASR's calibration is kept in the keyboard's own files (`voice-calibration.tx
 | `textpack/` | the module (HSP) that carries the text pack, installed with the app: `rawfile/text.youmopack`, stored, not committed, put there by `tools/build-hap.sh` (`TEXT_PACK`). Both processes map it where it lies in the .hsp: one copy on the phone. A release without it does not build |
 | `entry/src/main/ets/common/Packs.ets`, `SystemPacks.ets` | which text pack is used: `textpack`'s, or `text.youmopack` in the data group, beside the learning (`engine/`), where one imported is newer; one no newer is deleted by the keyboard once its engine has opened on the app's own; the keyboard compares the file at each field (`PackWatch`) and shows its gate where there is none, or one that fails its checks; a good one that does not open leaves the letters typing and is tried at the next field (`ime/PackSession.ets`, which also reads the settings again before an engine opens, and opens it again once a busy learning directory is free). Before the first unlock the group's directory does not read: letters type as they are, and the pack is looked for again at each field and key |
 | `entry/src/main/ets/pages/Settings.ets`, `About.ets`, `Licenses.ets` | the settings a test build has, 关于, and 开源软件许可 with each licence's text (`rawfile/licenses.json`, which `tools/build-hap.sh` has `app/licenses/licenses.py` write; not committed) |
+| `entry/src/main/ets/pages/Developer.ets`, `Logs.ets`, `common/Journal.ets`, `common/FieldInfo.ets` | 开发者: the log both processes keep (`ffi-ohos/src/journal.rs`: event names and numbers, no text), its export, 编辑器信息检查器, the engine's panics |
 | `entry/src/main/ets/pages/CustomPhrases.ets`, `common/Phrases.ets` | 自定义短语: the user's phrase file (read and written by the engine's `customPhrases`/`formatPhrases`) in `host/pinyin/customphrase`, where a backup finds it; the keyboard hands it to its engine (`setAdditions`) at the next field |
 | `entry/src/main/ets/pages/QuickPhrases.ets`, `common/QuickPhrases.ets` | 快速输入: Android's `data/quickphrase.d/*.mb` and use order, kept by the engine's `QuickPhrases`; the keyboard and the app both write them, each under the directory's `.lock`, and the keyboard reads them anew when quick input opens |
 | `entry/src/main/ets/ime/ClipboardPanel.ets`, `pages/Clipboard.ets` | 剪贴板: the keyboard's panel and the settings page over the engine's `Clips` (`clips.json` in the data group, under its `.lock`). Without `READ_PASTEBOARD` granted the pasteboard is read only at a tap on the system's `PasteButton`, which nothing may cover; `common/ClipTake.ets` says what of it is text (a picture's or a file's address is none) and whether it is typed and kept |
@@ -107,7 +108,9 @@ $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p module=entry@default -p
 # → entry/build/default/outputs/default/entry-default-unsigned.hap
 ```
 
-The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The typist on
+The engine's own tests run on this machine: `cd lib/engine-rs && cargo test -p youmo-engine-ohos`. The types ArkTS
+compiles against (`entry/src/main/cpp/types/*/index.d.ts`) are written by hand; `tools/test_doors.py` (in CI) holds their
+names, members and fields to what the Rust exports, not the arguments. The typist on
 a real pack: `cargo run --release -p youmo-engine-ohos --example type -- <text.youmopack> nihao zhongguo`.
 youmo-replay's cases through the N-API binding (every layer's answers byte for byte as `cargo test`, and the
 keyboard's own doors as Android's)
@@ -119,7 +122,8 @@ a change to `ink/`, the models or onnxruntime (`ink/check/record.sh` makes Andro
 
 The ArkTS unit tests (`entry/src/test`, on this machine, no device): after `ohpm install`,
 `$D/tools/hvigor/bin/hvigorw test -p module=entry@default -p product=default --no-daemon`; the counts are in
-`entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`).
+`entry/.test/default/intermediates/test/coverage_data/test_result.txt` (`Tests run: …`). It exits 0 even when tests fail:
+read the count.
 
 The keyboard's test harness (`entry/src/ohosTest/ets/harness`, on an emulator): hypium drives the keyboard's own code
 (`Typing`, `KeyboardActs`, `Touches`) with no page on screen, a `FakeField` for the field, the real Rust engine and text

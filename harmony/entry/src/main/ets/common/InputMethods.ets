@@ -82,6 +82,26 @@ export function movedUp(enabled: string[], im: string): string[] {
   return list;
 }
 
+/** [enabled] with [im] dragged to [to]; as it was where [im] is no more. */
+export function movedTo(enabled: string[], im: string, to: number): string[] {
+  if (!enabled.includes(im)) {
+    return enabled;
+  }
+  const list = enabled.filter((m: string) => m !== im);
+  list.splice(to, 0, im);
+  return list;
+}
+
+/** [enabled] with [im], just removed from [at], there again. */
+export function putBack(enabled: string[], im: string, at: number): string[] {
+  if (enabled.includes(im)) {
+    return enabled;
+  }
+  const list = enabled.slice();
+  list.splice(at, 0, im);
+  return list;
+}
+
 /** [enabled] without [im]; the last one stays, as a keyboard types with something. */
 export function removed(enabled: string[], im: string): string[] {
   return enabled.length > 1 ? enabled.filter((m: string) => m !== im) : enabled;

@@ -14,10 +14,13 @@ import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/09-handwriting.md, what the engine makes of what was written; readings given as the recognizer hands them. */
 class HandwritingEngineUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private val da = arrayOf("大", "太", "犬")
     private val ren = arrayOf("人", "入", "八")

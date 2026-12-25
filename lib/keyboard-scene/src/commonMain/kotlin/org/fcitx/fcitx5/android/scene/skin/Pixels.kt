@@ -101,11 +101,17 @@ class Pixels(val width: Int, val height: Int, val argb: IntArray = IntArray(widt
         }
     }
 
-    /** Alpha-weighted, so a transparent pixel's colour does not bleed. */
+    /**
+     * Alpha-weighted, so a transparent pixel's colour does not bleed. Across first; down first only where that half-way
+     * image would be past [SkinLimits.MAX_KEPT_PIXELS] (a skin's thin strip stretched wide), and past it both ways refused.
+     */
     fun resized(w: Int, h: Int): Pixels {
         if (w == width && h == height) return this
-        val rows = resample(argb, width, height, w, horizontal = true)
-        return Pixels(w, h, resample(rows, w, height, h, horizontal = false))
+        fun fits(w: Int, h: Int) = w > 0 && h > 0 && w.toLong() * h <= SkinLimits.MAX_KEPT_PIXELS
+        require(fits(w, h)) { "resized to $w×$h" }
+        if (fits(w, height)) return Pixels(w, h, resample(resample(argb, width, height, w, horizontal = true), w, height, h, horizontal = false))
+        require(fits(width, h)) { "resized from $width×$height to $w×$h" }
+        return Pixels(w, h, resample(resample(argb, width, height, h, horizontal = false), width, h, w, horizontal = true))
     }
 
     /** Insets that leave no middle along an axis (a skin's inner rect outside its source) are none along it, so nothing is left undrawn. */

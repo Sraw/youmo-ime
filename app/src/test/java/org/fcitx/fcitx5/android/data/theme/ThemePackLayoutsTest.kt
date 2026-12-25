@@ -258,11 +258,10 @@ class ThemePackLayoutsTest {
         assertEquals(listOf("nine"), report.unused.map { it.first })
         val text = ThemePackDialogs.confirmText(appContext, pack)
         assertTrue(text, text.contains(appContext.resources.getQuantityString(R.plurals.theme_pack_layouts_listed, 2, 2, report.listed.joinToString(appContext.getString(R.string.list_separator)))))
-        // the app-named q's and w's are the app keys', held by the layout check, not counted
-        assertEquals(1, report.listedCommits)
-        assertTrue(text, text.contains(appContext.getString(R.string.theme_pack_layouts_listed_commits, 1)))
+        // what its keys write for a swipe is not typed, nor counted
+        assertEquals(0, report.listedCommits)
         val made = PackLayouts.convert("薄荷", null, "qwerty", qwerty, emptyMap(), CustomLayouts.sources, "0.6.1") as PackLayouts.Converted.Done
-        assertEquals(listOf("full/q", "full/w"), made.problems.filter { it.key == "held" }.map { it.args.first() })
+        assertEquals(listOf(LayoutCheck.Finding(0, "gestures", listOf("3"))), made.problems.filter { it.key == "gestures" })
         assertTrue(opened("none", mapOf("zhuyin.xml" to zhuyin())).staged.layoutReport.listed.isEmpty())
         // one lacking keys: listed as a user's own would be, what it lacks said
         val lacking = opened("缺", mapOf("k18.xml" to k18.replace(Regex("<key id=\"backspace\"[^>]*/>"), "")))

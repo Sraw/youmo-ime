@@ -127,13 +127,13 @@ class LayoutImportTest {
         assertEquals(listOf(LayoutCheck.Finding(0, "pad-lacks", listOf("full", "-"))), ok.report.warnings)
     }
 
-    // the UAT's uat-names.layout: taken, its WE's 下滑 told (the 18 keys' is used) and not among what it types
+    // the UAT's uat-names.layout: taken, what its WE and 哈 write held or swiped told and not among what it types
     @Test
     @Uat("ST-188")
     fun theUatsLayoutOfNamesIsTakenItsHeldKeyTold() {
         val ok = judge(File("../../uat/fixtures/layouts/uat-names.layout").readText()) as Verdict.Ok
-        assertEquals(listOf(LayoutCheck.Finding(14, "held", listOf("g18/we", "k18"))), ok.report.warnings.filter { it.key == "held" })
-        assertEquals(listOf("哈", "哈哈", "嘿"), ok.commits)
+        assertEquals(listOf(LayoutCheck.Finding(0, "gestures", listOf("2"))), ok.report.warnings.filter { it.key == "gestures" })
+        assertEquals(listOf("哈"), ok.commits)
     }
 
     // a split row with 8 keys to halve, taken with that one warning

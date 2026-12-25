@@ -234,12 +234,9 @@ export class EmojiState {
     return this.asked(outcome);
   }
 
-  // 清空 or 恢复; false where it is the field's
+  // a key's or the pet's; false where it is the field's
   command(name: string): boolean {
-    if (this.board !== 'EmojiSearch' || (name !== 'clear' && name !== 'restore')) {
-      return false;
-    }
-    return this.asked(name === 'clear' ? this.query.clearAll() : this.query.restore());
+    return this.board === 'EmojiSearch' && this.asked(this.query.command(name));
   }
 
   private asked(outcome: QueryOutcome): boolean {

@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** fcitx's INI rules, each as `iniparser.cpp` has it. */
 class IniFileTest {
@@ -48,6 +49,22 @@ class IniFileTest {
     @Test
     fun `a key may hold a path`() {
         assertEquals("False", IniFile.read("Cangjie/AutoSelect=False\n").find("Cangjie/AutoSelect")?.value)
+    }
+
+    @Test
+    fun `a path too deep is skipped`() {
+        for (row in File("../engine-rs/host/tests/data/ini_deep.tsv").readLines().filterNot { it.startsWith("#") }) {
+            val (text, kept) = row.split('\t')
+            assertEquals(text, kept, IniFile.read(text.replace("\\n", "\n")).leaves().entries.joinToString(";") { "${it.key}=${it.value}" })
+        }
+    }
+
+    @Test
+    fun `a file made to harm reads as little`() {
+        val deep = "/".repeat(200_000)
+        val tree = IniFile.read("$deep=x\n[$deep]\na=1\n")
+        assertEquals("", IniFile.write(tree))
+        assertEquals(4096, IniFile.read((0 until 100_000).joinToString("\n") { "k$it=x" }).leaves().size)
     }
 
     @Test

@@ -122,8 +122,10 @@ class PlaceTest {
             "<keyboard xmlns=\"${LayoutReader.NAMESPACE}\" id=\"t\" name=\"t\" family=\"symbols\" columns=\"10\">" +
                 "<row><key id=\"a\" label=\"a\" width=\"6\"/><key id=\"b\" label=\"b\" width=\"6\"/></row></keyboard>",
         ).ok()
-        val p = org.fcitx.fcitx5.android.scene.engine.SceneBuilder(Fixtures.materialLight, env, FakeMeasurer).build(over).problems()
-        assertTrue(p.single().message.contains("12 units wide"), "$p")
+        val squeezed = Fixtures.scene(env, over)
+        near(540.0, squeezed.key("a").bounds.width, "squeezed to the board")
+        assertEquals(1080.0, squeezed.key("b").bounds.right)
+        assertTrue(squeezed.warnings.single().message.contains("12 units wide"), "${squeezed.warnings}")
     }
 
     @Test

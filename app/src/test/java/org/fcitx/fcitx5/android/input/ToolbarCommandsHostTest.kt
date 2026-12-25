@@ -100,6 +100,8 @@ class ToolbarCommandsHostTest {
         val buttons = mapOf(
             KeyCommand.FullWidth to ToolbarButton.FullWidth, KeyCommand.Punctuation to ToolbarButton.Punctuation,
             KeyCommand.Handwriting to ToolbarButton.Handwriting, KeyCommand.Floating to ToolbarButton.Floating,
+            KeyCommand.OneHanded to ToolbarButton.OneHanded, KeyCommand.KeySound to ToolbarButton.KeySound,
+            KeyCommand.KeyVibration to ToolbarButton.Vibration,
         )
         for ((command, button) in buttons) {
             val looks = KeyShortcutLooks.of(command)

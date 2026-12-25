@@ -215,12 +215,14 @@ class TextBoardSceneTest {
 
     @Test
     fun everyCommandHasAnIconName() {
-        val names = KeyCommand.entries.map(SceneMarks::icon)
-        assertEquals(names.size, names.toSet().size)
+        // 切到… one for them all
+        val (methods, others) = KeyCommand.entries.partition { it.method != null }
+        assertEquals(setOf("switch-to-method"), methods.map(SceneMarks::icon).toSet())
+        assertEquals(others.size, others.map(SceneMarks::icon).toSet().size)
         assertEquals("hide-keyboard", SceneMarks.icon(KeyCommand.HideKeyboard))
         assertEquals("undo", SceneMarks.icon(KeyCommand.Undo))
         assertEquals("stroke-p", SceneMarks.icon(KeyCommand.StrokePie))
         // each one a theme may name, which the app draws (its SceneIcons test)
-        assertEquals(Icons.COMMANDS.toSet(), names.toSet())
+        assertEquals(Icons.COMMANDS.toSet(), KeyCommand.entries.map(SceneMarks::icon).toSet())
     }
 }

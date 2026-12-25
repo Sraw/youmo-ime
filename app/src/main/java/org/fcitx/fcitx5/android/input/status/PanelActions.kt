@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.ListPopupWindow
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,7 +49,7 @@ class PanelActions(
     private val context: Context,
     private val service: FcitxInputMethodService,
     private val fcitx: HostConnection,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val windowManager: InputWindowManager,
 ) {
 
@@ -199,7 +200,8 @@ class PanelActions(
             .setTitle(context.getString(R.string.learning_clear_recent_title, context.getString(label)))
             .setMessage(R.string.learning_clear_recent_message)
             .setPositiveButton(R.string.learning_clear) { _, _ ->
-                scope.launch {
+                // the service's scope: the view this was asked over may be made anew under the question (turned, folded, the system's dark mode)
+                service.lifecycleScope.launch {
                     // a restart first while learning is not saving
                     val notNow = engineMissing(context) ?: R.string.learning_not_now
                     val address = service.inAddressField

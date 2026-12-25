@@ -4,10 +4,11 @@ import { util } from '@kit.ArkTS';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BoardSent, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
+import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
   scenePopupKeys, scenePreview, pressOf, pressTaps, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
+import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
 import { filledIn, KeyResolvings, keysState } from './KeyResolvings';
@@ -19,7 +20,7 @@ import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene 
 import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends,
   writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
@@ -38,7 +39,7 @@ import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { TOOLBAR, togglePanel, toggleToolbar } from './Toolbar';
-import { FLOATING, STYLE } from './KeyboardStyle';
+import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -409,7 +410,7 @@ export class KeyboardActs {
   userLayout(): LayoutEntry | undefined {
     const board = this.shownBoard();
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
-    const own = Typing.layouts.drawn(board, slot);
+    const own = Typing.layouts.drawn(board, slot, this.shown.im);
     if (own === undefined || this.refused.has(own)) {
       return undefined;
     }
@@ -850,8 +851,8 @@ export class KeyboardActs {
   }
 
   command(name: string): void {
-    // in the emoji search 清空 and 恢复 are the query's, as Android's PickerWindow
-    if (EMOJI_PANEL.command(name)) {
+    // in a search what takes away or puts back does it to the query, as Android's PickerWindow
+    if (EMOJI_PANEL.command(name) || CLIPBOARD.command(name)) {
       return;
     }
     if (name === 'switch_input_method') {
@@ -922,6 +923,35 @@ export class KeyboardActs {
       if (Typing.filtersByStrokes()) {
         Typing.key(`stroke:${name.substring('stroke_'.length)}`, '');
       }
+    } else if (name === 'candidate_2' || name === 'candidate_3') {
+      const at = commandPicks(name, Typing.composing(), Typing.wordInField());
+      const text = at === null ? undefined : Typing.shown.candidates[at];
+      if (at !== null && text !== undefined) {
+        Typing.pick(at, text);
+      }
+    } else if (name === 'new_line') {
+      Typing.newLine();
+    } else if (name === 'delete_word') {
+      Typing.deleteWord();
+    } else if (name === 'kaomoji') {
+      this.openPanel('Emoticon');
+    } else if (name === 'clipboard_favorites') {
+      openFavorites();
+    } else if (name === 'switch_language') {
+      Typing.switchLanguage();
+      this.lettersForSwitch();
+    } else if (name.startsWith('im_')) {
+      Typing.switchNamed(name);
+      this.lettersForSwitch();
+    } else if (name === 'one_handed') {
+      if (STYLE.floating) {
+        Typing.tell('悬浮键盘没有单手模式');
+        return;
+      }
+      this.typedIn();
+      STYLE.toggle(ONE_HANDED);
+    } else if (name === 'key_sound' || name === 'vibration') {
+      Typing.flipFeedback(name === 'key_sound', () => TOOLBAR.turns++);
     } else if (name === 'repeat_commit') {
       Typing.repeatCommit();
     } else if (CURSOR_WAYS.has(name)) {
@@ -1106,15 +1136,14 @@ export class KeyboardActs {
     return undefined;
   }
 
-  // what a swipe up types: a named key's first, else its layout's swipe-up=
+  // what a swipe up types: a named key's first
   firstOf(key: KeyNode): Item | undefined {
     if (key.shortcut !== undefined) {
       const got = this.lists.get(key.shortcut);
       const l = got === undefined ? undefined : filledIn(got);
       return l === undefined || l.first < 0 ? undefined : new Item(l.items[l.first], l.commits[l.first]);
     }
-    const up = swipedBy(key.actions.get('swipe-up') ?? '');
-    return up === undefined ? undefined : new Item(up.plain, up.key === undefined ? 'as-is' : up.key === up.plain ? 'key' : up.key);
+    return undefined;
   }
 
   // SceneBehavior.content: a letter's face, another typing key's character
