@@ -38,6 +38,9 @@
   const FACE = ['fill', 'color', 'icon-color', 'radius', 'border', 'shadow', 'inner-shadow', 'depth', 'depth-color', 'shape'];
   const NONE = { border: 'none', shadow: 'none', 'inner-shadow': 'none', depth: '0dp', shape: 'rect' };
 
+  /** The files the functions [names] take in [xml]: up to the comma, as the app reads one (it may have spaces). */
+  const imagesIn = (xml, names) => new Set([...F.uncommented(xml).matchAll(new RegExp('(?<![\\w-])(?:' + names + ')\\(([^,()<>"]+)', 'g'))].map((m) => F.unescape(m[1]).trim()));
+
   const ops = {
     /** Whether [d] sets anything on key [key] of [board] alone. */
     hasOwn: (d, board, key) => F.styles(d.xml).some((s) => items(s).some((i) => oneKey(i, board, key))),
@@ -119,8 +122,14 @@
     },
     /** The theme's key images (files named `key-…`, what addKeyImage makes, and any an image() fill names; not an effect's). */
     keyImages: (d) => {
-      const named = new Set([...F.uncommented(d.xml).matchAll(/(?<![\w-])image\(\s*["']?([^,)\s"']+)/g)].map((m) => m[1]));
+      const named = imagesIn(d.xml, 'image');
       return Object.keys(d.files).filter((n) => /^key-/.test(n) || named.has(n)).sort();
+    },
+    /** A warning (a list of it, or of none) where Android draws the keys' images smaller: over lim.boardImageBytes decoded, all of the theme's together. */
+    imageBudget(d, L, lim) {
+      const bytes = [...imagesIn(d.xml, 'image|ripple-image|particles')].map((n) => d.files[n] && L.imageSize(d.files[n])).reduce((sum, s) => sum + (s ? s[0] * s[1] * 4 : 0), 0);
+      const mb = (n) => Math.ceil(n / (1 << 20) * 10) / 10;
+      return bytes > lim.boardImageBytes ? [{ level: 'warning', line: 0, tab: 'keys', message: '按键的图片加起来太大：解开后 ' + mb(bytes) + ' MB，超过 ' + mb(lim.boardImageBytes) + ' MB，安卓上会缩小着画，可能发糊。把图片改小一点' }] : [];
     },
     /**
      * [d] with [bytes] ([name]) a key's image, `key-<name>`: refused (throws) where the app would (a PNG, JPEG or WebP,
