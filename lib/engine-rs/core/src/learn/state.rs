@@ -12,6 +12,7 @@ use super::spelled_form::SpelledForm;
 use crate::text::{Text, all_han, code_point_count};
 use crate::util::LinkedMap;
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// 最近: in typing days.
@@ -157,11 +158,11 @@ pub struct LearnState {
     pub local_day: i32,
     pub next_seq: i64,
     pub restored_minute: i32,
-    stat_map: HashMap<StatKey, Stat>,
-    // in insertion order, as Kotlin's LinkedHashMaps: their order reaches what sessions inject
-    stats_by_code: HashMap<Code, LinkedMap<StatKey, ()>>,
-    stats_by_word: HashMap<(Text, Text), LinkedMap<StatKey, ()>>,
-    spelled_by_first: HashMap<(Text, u16), LinkedMap<StatKey, ()>>,
+    stat_map: HashMap<Arc<StatKey>, Stat>,
+    // the map's keys, in insertion order, as Kotlin's LinkedHashMaps: their order reaches what sessions inject
+    stats_by_code: HashMap<Code, Vec<Arc<StatKey>>>,
+    stats_by_word: HashMap<(Text, Text), Vec<Arc<StatKey>>>,
+    spelled_by_first: HashMap<(Text, u16), Vec<Arc<StatKey>>>,
     pub word_uses: HashMap<Text, HashMap<Text, DayCounts>>,
     /// Words of characters 笔画 typed one at a time, for its 分词 alone.
     pub runs: HashMap<Text, DayCounts>,
@@ -263,7 +264,7 @@ impl LearnState {
         }
     }
 
-    pub fn stats(&self) -> &HashMap<StatKey, Stat> {
+    pub fn stats(&self) -> &HashMap<Arc<StatKey>, Stat> {
         &self.stat_map
     }
 
@@ -282,8 +283,8 @@ impl LearnState {
         self.indexed(self.spelled_by_first.get(&(keyboard.to_vec(), first)))
     }
 
-    fn indexed(&self, keys: Option<&LinkedMap<StatKey, ()>>) -> Vec<(&StatKey, &Stat)> {
-        keys.map(|ks| ks.keys().map(|k| self.stat_map.get_key_value(k).unwrap()).collect()).unwrap_or_default()
+    fn indexed(&self, keys: Option<&Vec<Arc<StatKey>>>) -> Vec<(&StatKey, &Stat)> {
+        keys.into_iter().flatten().map(|k| self.stat_map.get_key_value(k).map(|(k, s)| (&**k, s)).unwrap()).collect()
     }
 
     /// Makes [was]'s imported words this state's, keeping their places.
@@ -830,17 +831,20 @@ impl LearnState {
     }
 
     fn put_stat(&mut self, key: StatKey, stat: Stat) {
-        self.stat_map.insert(key.clone(), stat);
-        self.stats_by_code.entry(key.code.clone()).or_default().insert(key.clone(), ());
+        // one key for the map and its three indexes: codes and texts are most of the record's memory
+        let key = Arc::new(key);
+        if self.stat_map.insert(key.clone(), stat).is_some() {
+            return;
+        }
+        self.stats_by_code.entry(key.code.clone()).or_default().push(key.clone());
         let Some(spelled) = spelled_key(&key) else { return };
-        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().insert(key.clone(), ());
-        self.spelled_by_first.entry(spelled).or_default().insert(key, ());
+        self.stats_by_word.entry((key.text.clone(), key.reading.clone())).or_default().push(key.clone());
+        self.spelled_by_first.entry(spelled).or_default().push(key);
     }
 
     fn remove_stat(&mut self, key: &StatKey) {
-        if self.stat_map.remove(key).is_none() {
-            return;
-        }
+        let Some((key, _)) = self.stat_map.remove_entry(key) else { return };
+        let key = &key;
         drop_from(&mut self.stats_by_code, &key.code, key);
         let Some(spelled) = spelled_key(key) else { return };
         drop_from(&mut self.stats_by_word, &(key.text.clone(), key.reading.clone()), key);
@@ -848,7 +852,8 @@ impl LearnState {
     }
 
     fn remove_stats_if(&mut self, drop: impl Fn(&StatKey, &Stat) -> bool) {
-        let gone: Vec<StatKey> = self.stat_map.iter().filter(|(k, s)| drop(k, s)).map(|(k, _)| k.clone()).collect();
+        let gone: Vec<Arc<StatKey>> =
+            self.stat_map.iter().filter(|(k, s)| drop(k, s)).map(|(k, _)| k.clone()).collect();
         for k in &gone {
             self.remove_stat(k);
         }
@@ -1339,10 +1344,11 @@ fn sorted<'m, K: Ord + 'm, V: 'm>(m: impl IntoIterator<Item = (&'m K, &'m V)>) -
     v
 }
 
-fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, LinkedMap<StatKey, ()>>, at: &K, key: &StatKey) {
-    let Some(of) = index.get_mut(at) else { return };
-    of.remove(key);
-    if of.is_empty() {
+fn drop_from<K: std::hash::Hash + Eq>(index: &mut HashMap<K, Vec<Arc<StatKey>>>, at: &K, key: &Arc<StatKey>) {
+    let Some(keys) = index.get_mut(at) else { return };
+    // the key itself, not one like it: an initial's list has thousands
+    keys.retain(|k| !Arc::ptr_eq(k, key));
+    if keys.is_empty() {
         index.remove(at);
     }
 }
@@ -1487,6 +1493,52 @@ mod tests {
 
     fn code() -> Code {
         Code::new(u16s("qp"), u16s("shi"))
+    }
+
+    #[test]
+    fn the_stats_indexes_are_the_rows_in_the_order_they_came() {
+        let (mut state, mut rows) = (LearnState::new(), Vec::<StatKey>::new());
+        let mut seed = 7u64;
+        let mut any = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n
+        };
+        for _ in 0..3000 {
+            let kind = ["qp", "sp:ZIRANMA", "t9", "wbx"][any(4)];
+            let keys = ["shi", "s", "ta", "sh", "t"][any(5)];
+            let (text, reading) = [("是", "shi"), ("时", "shi"), ("他", "ta"), ("是", "")][any(4)];
+            let key = StatKey { code: Code::new(u16s(kind), u16s(keys)), text: u16s(text), reading: u16s(reading) };
+            if any(5) < 3 {
+                let stat = Stat {
+                    words: words(text, reading),
+                    uses: DayCounts::default(),
+                    corrections: DayCounts::default(),
+                    older: 0,
+                    first_seq: 0,
+                };
+                state.put_stat(key.clone(), stat);
+                if !rows.contains(&key) {
+                    rows.push(key);
+                }
+            } else {
+                state.remove_stat(&key);
+                rows.retain(|k| *k != key);
+            }
+            let like = |of: &dyn Fn(&StatKey) -> bool| rows.iter().filter(|k| of(k)).collect::<Vec<_>>();
+            let at = |found: Vec<(&StatKey, &Stat)>| found.into_iter().map(|(k, _)| k.clone()).collect::<Vec<_>>();
+            assert_eq!(state.stats().len(), rows.len());
+            for k in &rows {
+                assert_eq!(at(state.stats_of(&k.code)).iter().collect::<Vec<_>>(), like(&|o| o.code == k.code));
+                let Some((kind, first)) = spelled_key(k) else { continue };
+                let word = like(&|o| (&o.text, &o.reading) == (&k.text, &k.reading) && spelled_key(o).is_some());
+                assert_eq!(at(state.stats_of_word(&k.text, &k.reading)).iter().collect::<Vec<_>>(), word);
+                let from = like(&|o| spelled_key(o) == Some((kind.clone(), first)));
+                assert_eq!(at(state.spelled_from(&kind, first)).iter().collect::<Vec<_>>(), from);
+            }
+        }
+        rows.iter().for_each(|k| state.remove_stat(k));
+        let left = (state.stats_by_code.len(), state.stats_by_word.len(), state.spelled_by_first.len());
+        assert_eq!(left, (0, 0, 0));
     }
 
     fn demote(on: bool) -> LearnRecord {

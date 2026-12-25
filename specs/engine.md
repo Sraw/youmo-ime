@@ -564,7 +564,8 @@ short pieces a line, not every piece of it.
   in a sentence's first page). Counted from the STAT rows as they are: `LearnState` keeps them by word
   and, for full and 简拼 codes, by keyboard and first key (`SpelledForm.filedUnder`: the nine keys by
   the reading's first letter, so 连按's letters and digits meet), so nothing is rebuilt after a commit;
-  no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
+  the map of the rows and the three indexes share one `Arc<StatKey>` a row (each its own copy was most of the record's
+  memory); no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
   `SpelledForm.spells` says the keys start each syllable in turn.
   Measured (2026-10-24, on the JVM, the Kotlin engine's `ime-eval learn-log-bench`, in v0.7.3 and not ported, 200,000 commits over 365
   days): a key typed with the record 0.81 ms before and after (v0.3.2: 0.81); the words of one first
