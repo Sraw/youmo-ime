@@ -209,6 +209,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone：导入的 Rime 词库（`.dict.yaml`），名字后面不再带着 `.dict`。
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
 - iPhone、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
+- iPhone：键盘说提示时（如没开「允许完全访问」的那句，停 8 秒），下面的工具栏还在、能点，⋯ 也打得开；以前整条工具栏会不见，要等提示收起。
 
 ### Main changes
 
@@ -387,6 +388,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Theme and layout maker pages**: a file dropped in while the page is still reading its draft is no longer replaced by the draft or a new one.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 - iPhone, HarmonyOS: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
+- iPhone: while the keyboard says a notice (that Allow Full Access is off, for one, 8 seconds), the toolbar under it stays and is tapped, ⋯ too; it used to go till the notice did.
 
 ---
 

@@ -142,9 +142,9 @@ final class Toolbar: UIView {
         let cell = CGFloat(s.cell)
         if bounds.width > 0 { celled(cell) }
         let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
-        // shown only while the code row is empty (KeyboardPanels.barIdle)
+        // no code while it is shown (KeyboardPanels.barIdle), but a notice there may be
         let bar = superview as? CandidateBar
-        let fills = toolbarFills(on: bar?.style.toolbarFills ?? false, rowInKeyboard: true, rowEmpty: true, toolbarShown: !covered)
+        let fills = toolbarFills(on: bar?.style.toolbarFills ?? false, rowInKeyboard: true, rowEmpty: bar?.notice == nil, toolbarShown: !covered)
         bar?.rowFilled = fills
         top = fills ? 0 : bar?.codeHeight ?? 0
         let high = max(0, bounds.height - top)

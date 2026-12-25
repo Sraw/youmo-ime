@@ -2032,3 +2032,4 @@ case("TB-481", platforms="ios", needs="iosunit:BarUatHarnessTests 的 testALongC
 case("TB-482", platforms="harmony,ios", needs="iosunit,harmonyunit,manual:BarUatHarnessTests 的 testWhatNoFontDrawsIsNoCandidate；鸿蒙 harness 的 TypingHarness 的 whatNoFontDrawsIsNoCandidate；老系统的真机上看一眼")(lambda d: None)
 case("TB-483", platforms="ios", needs="iosunit:OrderNoticeHarnessTests 的 testHowLongANoticeStays")(lambda d: None)
 case("TB-484", platforms="harmony", needs="harmonyunit:KeyboardActs 的 editMenuWithNoKeyOpensThePage")(lambda d: None)
+case("TB-485", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 testTheToolbarIsUsedWhileANoticeIsSaid、testANoticesOwnTapsOverTheToolbar")(lambda d: None)
