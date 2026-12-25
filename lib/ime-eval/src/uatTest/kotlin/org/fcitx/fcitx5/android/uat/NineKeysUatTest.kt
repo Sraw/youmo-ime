@@ -9,19 +9,22 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
-import org.fcitx.fcitx5.android.input.keyboard.MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
-import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /** uat/03-t9.md, each case from B0-九键; English fed the nine keys' characters as T9Keyboard sends them. */
 class NineKeysUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.nine(digits: String) {
         digits.forEach { key(EngineReplay.symOf(Keyboard.nineKey(it, upper = false))) }
@@ -224,7 +227,7 @@ class NineKeysUatTest {
 
     /** The digit keys under 连按 at [timeout] ms, read as T9Keyboard.resolve does on the replay's [HostReplay.uptimeMillis]. */
     private class Presses(val replay: HostReplay, timeout: Long = 600) {
-        private val tap = MultiTap(timeout)
+        private val tap = RustMultiTap(timeout)
 
         private fun press(digit: Char) {
             val letter = tap.press(digit, NineKeyLetters.STANDARD.letters(digit), replay.uptimeMillis())

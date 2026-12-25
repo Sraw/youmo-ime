@@ -10,10 +10,13 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/03-t9.md and 07-shuangpin.md: the bar's capitals, a key's letters, typed one by one into a letter string. */
 class ColumnLettersUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.letters(vararg letters: String) = letters.forEach { syllable(it) }
 

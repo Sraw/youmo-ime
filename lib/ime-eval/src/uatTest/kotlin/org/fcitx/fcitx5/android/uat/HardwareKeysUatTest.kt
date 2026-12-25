@@ -9,10 +9,13 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/17-hardware-keyboard.md, what the engine makes of a hardware keyboard's keys (isVirtual false). */
 class HardwareKeysUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("HK-02")

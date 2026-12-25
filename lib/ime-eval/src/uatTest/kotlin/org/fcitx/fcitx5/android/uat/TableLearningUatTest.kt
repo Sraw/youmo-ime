@@ -12,10 +12,14 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** What a table learns as it is typed, and where it learns nothing. */
 class TableLearningUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
+
     @Test
     @Uat("TBL-98")
     fun theFirstGoesByTheWordBeforeAndMovesAfterItAlone() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {

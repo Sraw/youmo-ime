@@ -1516,7 +1516,7 @@ letter goes on only where the path passes near its key in order (first and last 
 a word is scored by the model less SHARK²'s location channel (the mean distance between the path
 and the word's keys joined, each resampled) and how near its keys come. `youmo-eval english-glide`
 measures it on simulated paths (key centres off by a Gaussian of 0.3 key widths, a touch point
-every 0.05): 94.6% first, 97.6% in the first three, 0.7 ms a word on one desktop core. Besides
+every 0.05): 94.6% first, 97.5% in the first three, 0.7 ms a word on one desktop core. Besides
 the shape and the keys, `GlidePath` costs where the path starts and lifts away from a word's ends,
 and each turn of the path (by how far it turns) that none of the word's keys is at: a finger turns
 on the keys it means. Words the user committed that the data lacks glide too: `EnglishSession` holds each to the same `GlidePath` and scores it by the user's counts less the cost. Whether a glided word needs a space before it is read off the
@@ -1607,9 +1607,9 @@ types the best reading's keys (the nine keys' as `Action.Letter`, so 426 is not 
 table's first candidate picked), and a glide that starts the input puts the next two readings'
 words after the first candidate, a pick of one typing its reading and picking it there, so it is
 learned and followed as any word. `youmo-eval pinyin-glide` measures it per dictionary word of a
-pinyin set (`--shuangpin`, `--keys nine`, `--table`): on pinyin-chat (readings compared with their separators, xi'an ≠ xian) full pinyin 85.3% first,
-96.5% in the first three, 0.4 ms; 双拼 (自然码) 82.1% / 94.2%; the nine keys 53.5% / 76.7% (a key three or four letters, the path reads far more; the weights moved it under a point); 五笔 70.6% / 90.0%,
-仓颉 94.5% / 99.3% (the characters it has). These times are with no user model: with one, a glide works out again only the words the user has counts of, at the nodes (pinyin) or entries (a table) it reaches, the rest kept till a word gets its first count, is forgotten or blocked; unmeasured. A table entry with no count of its own keeps its score meanwhile, though a counted word is in its likeliest split (你们 as 你 + 们). The setting is off by default: a sloppy fast tap may glide.
+pinyin set (`--shuangpin`, `--keys nine`, `--table`): on pinyin-chat (each sample cut into the syllables of the words it is, 可能 not as ken eng; readings compared with their separators, xi'an ≠ xian) full pinyin 85.4% first,
+96.5% in the first three, 0.4 ms; 双拼 (自然码) 82.4% / 94.2%; the nine keys 54.2% / 77.0% (a key three or four letters, the path reads far more; the weights moved it under a point); 五笔 70.3% / 90.0%,
+仓颉 94.6% / 99.3% (the characters it has). These times are with no user model: with one, a glide works out again only the words the user has counts of, at the nodes (pinyin) or entries (a table) it reaches, the rest kept till a word gets its first count, is forgotten or blocked; unmeasured. A table entry with no count of its own keeps its score meanwhile, though a counted word is in its likeliest split (你们 as 你 + 们). The setting is off by default: a sloppy fast tap may glide.
 
 Writing on the keys (the toolbar's 手写, designs 060-kbd-handwriting and 061-handwriting-toolbar; 0.6.0's
 handwriting input method and 键盘手写 merged into it): `InkOver` (`engine/handwriting`) wraps,

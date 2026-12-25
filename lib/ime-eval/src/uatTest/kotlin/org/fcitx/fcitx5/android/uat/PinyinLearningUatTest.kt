@@ -11,10 +11,13 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md: what full pinyin learns from a user's picks, and its pins and forgetting; each case from B0. */
 class PinyinLearningUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.wxm(): List<String> {
         focus("")

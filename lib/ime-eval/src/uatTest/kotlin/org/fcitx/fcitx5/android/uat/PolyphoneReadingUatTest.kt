@@ -8,10 +8,13 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** 候选词注音 of polyphones, with the app's data (A5): one reading above each, toned, as its word has it. */
 class PolyphoneReadingUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // a polyphone found by strokes or parts: one toned reading above it, by context or else its commonest
     @Test
