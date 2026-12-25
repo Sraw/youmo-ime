@@ -5,14 +5,17 @@ import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { display, LengthMetricsUnit, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petOf, petSaid, petSpotIn, petSpotSet } from 'libyoumo_ohos.so';
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petActionsRead, petOf, petSaid, petSpotIn, petSpotSet } from 'libyoumo_ohos.so';
 import { FxSettings, PET_SPOTS } from '../common/FxSettings';
+import { commandName } from '../common/KeySwipes';
 import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KeyFeedback } from './KeyFeedback';
 import { KeyboardStyle, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { drawnPart, drawnRegion, hitCell } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
+import { SpokenAction, TouchGuide } from './Speech';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -45,6 +48,29 @@ export function placeSaid(spot: PetSpot): string {
   return `${across}，${height}`;
 }
 
+// PetAccessibility's GESTURES, in petActionsRead's order, and Move (pet_move_*), each with what the engine calls it
+const GESTURES: string[][] = [['tap', '轻点'], ['double', '双击'], ['swipe', '划一下']];
+const MOVES: string[][] = [['left', '宠物往左挪'], ['right', '宠物往右挪'], ['up', '宠物往上挪'], ['down', '宠物往下挪']];
+const MOVE_BACK = '宠物回到主题定的位置';
+
+// the reader's custom actions, HarmonyOS 6.1's (API 26), as the keys' (Speech's KeyActions)
+class PetActions implements AttributeModifier<CanvasAttribute> {
+  private readonly actions: SpokenAction[];
+
+  constructor(actions: SpokenAction[]) {
+    this.actions = actions;
+  }
+
+  applyNormalAttribute(instance: CanvasAttribute): void {
+    if (deviceInfo.sdkApiVersion >= 26) {
+      instance.accessibilityCustomActions(this.actions.map((a: SpokenAction) => {
+        const action: AccessibilityCustomAction = { name: a.words, onAction: a.run };
+        return action;
+      }));
+    }
+  }
+}
+
 @ObservedV2
 export class PetHost {
   @Trace on: boolean = false;
@@ -56,6 +82,8 @@ export class PetHost {
   @Trace lifted: boolean = false;
   @Trace takes: boolean = false;
   @Trace said: string = '';
+  // what a screen reader can have it do, while it is there for one
+  @Trace offers: SpokenAction[] = [];
   // at the bar's end over the keys: its box and gap, inside the end slot (⌄ stays where it is)
   private barRoom: number = 0;
   // sunk into the bar's end, or at it over the keys: how far from the bar's start or end the words stop
@@ -447,6 +475,39 @@ export class PetHost {
     const rect: window.Rect | undefined = box === undefined ? undefined :
       drawnRegion(this.painted, box.left, box.top, box.right - box.left, box.bottom - box.top);
     PANEL_ROOM.petTakes(rect);
+    this.offers = this.takes ? this.offered() : [];
+  }
+
+  private offered(): SpokenAction[] {
+    const commands = petActionsRead(this.actions()).commands;
+    const out: SpokenAction[] = [];
+    GESTURES.forEach((g: string[], i: number) => {
+      const command = commands[i] ?? '';
+      if (command.length > 0) {
+        out.push({ words: `${g[1]}：${commandName(command)}`, run: () => this.perform(g[0]) });
+      }
+    });
+    if (this.pet?.above() === true) {
+      MOVES.forEach((m: string[]) => out.push({ words: m[1], run: () => this.nudge(m[0]) }));
+      out.push({ words: MOVE_BACK, run: () => this.nudge('') });
+    }
+    return out;
+  }
+
+  /** A screen reader's move: a tenth of the way [step], or back where the theme puts it (''), and where it is now said. */
+  nudge(step: string): void {
+    const pet = this.pet;
+    const from = pet?.spotNow(this.spot());
+    if (pet === undefined || from === undefined || from === null) {
+      return;
+    }
+    const to = step === '' ? undefined : pet.nudged(from, step) ?? undefined;
+    if (step !== '' && to === undefined) {
+      this.said = `已到边上：${placeSaid(from)}`;
+    } else {
+      this.save(to);
+    }
+    TouchGuide.announce(this.said);
   }
 
   /** Whether a touch at [x], [y] of its box (vp) is its own. */
@@ -708,6 +769,7 @@ export struct PetLayer {
         .accessibilityLevel(this.pet.takes ? 'yes' : 'no-hide-descendants')
         .accessibilityText('宠物')
         .accessibilityDescription(this.pet.said)
+        .attributeModifier(new PetActions(this.pet.offers))
         .onClick(() => this.pet.clicked())
         .id('pet')
         .onReady(() => this.pet.redraw())

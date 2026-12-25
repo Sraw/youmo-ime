@@ -438,7 +438,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("floating_handle", Store::Theme, Kind::Choice(vec!["Bottom", "Top"]), text("Bottom"), EVERY),
         plain("always_show_floating_handle", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),
         plain("pet_above", Store::Theme, Kind::Bool, Value::Bool(true), EVERY),
-        plain("landscape_under_cutout", Store::Theme, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
+        plain("landscape_under_cutout", Store::Theme, Kind::Bool, Value::Bool(false), &["android", "ohos"]),
         plain(
             "key_border_choice",
             Store::Theme,

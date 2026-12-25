@@ -39,6 +39,7 @@ import { DRAWS_GLIDE, HOLD_TALKS, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
+import { EDITING } from './TextEditPanel';
 import { TOOLBAR, togglePanel, toggleToolbar } from './Toolbar';
 import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
@@ -155,6 +156,8 @@ export class KeyboardActs {
   inkStale: boolean = false;
   // the board and width written on
   private inkOn: string = '';
+  // the 注音 keys the hint was asked for as they came up: 简体 turned on under them asks no more
+  private zhuyinAsked: string = '';
   // Typing.strokeLift as it came down
   strokeLift: string | undefined = undefined;
   // by TouchAct.key, as popups
@@ -559,6 +562,10 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
+    const shown = this.shownBoard();
+    if (shown !== this.zhuyinAsked) {
+      this.zhuyinAsked = shown.startsWith('Zhuyin') && Typing.tellZhuyin() ? shown : '';
+    }
     // a release's log does not say which board came up, a password's or a number's
     if (BuildProfile.DEBUG) {
       hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
@@ -893,6 +900,11 @@ export class KeyboardActs {
     } else if (name === 'symbols' || name === 'number_pad') {
       this.typedIn();
       this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
+    } else if (name === 'edit_menu') {
+      // a key's swipe opens its cells over the key (fingerMenu); what has no key to open them over, the page
+      TOOLBAR.more = false;
+      Typing.shown.quickList = false;
+      EDITING.show();
     } else if (name === 'chaizi') {
       this.chaizi();
     } else if (name === 'toolbar') {

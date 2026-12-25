@@ -325,6 +325,8 @@ export default function keySwipesHarnessTest() {
         for (const pattern of [inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_TEXT]) {
           for (const way of ways) {
             const field = new FakeField(pattern, inputMethodEngine.ENTER_KEY_TYPE_GO);
+            // the main thread let go between rounds: held for seconds on a busy machine, the system kills the app
+            await h.wait(1);
             h.switchField(field);
             h.acts.showLayout('Text');
             h.settle();

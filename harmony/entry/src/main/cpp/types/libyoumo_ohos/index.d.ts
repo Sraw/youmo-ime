@@ -1303,6 +1303,8 @@ export class SceneTheme {
   /** What else it writes for the bar and the panels; scenes as barLook's. */
   shellLook(scenes: string[]): SceneShellLook | null;
   windowLook(scenes: string[], top: boolean): WindowLook | null;
+  /** The system's row under the docked keyboard, whose ground is base; null where the theme does not read. */
+  systemRowLook(scenes: string[], base: number): SystemRowLook | null;
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
   written(scenes: string[]): SceneWritten | null;
@@ -3458,6 +3460,14 @@ export function zonesHintShown(stored: string, goneMs?: number): string;
 
 /** Left fill, left text, right fill, right text, ARGB, from the theme's accent, key and the page's under. */
 export function zonesHintColors(accent: number, key: number, under: number): number[];
+
+/** The system's row under a docked keyboard: the ground drawn there, its buttons black or white, and what the bottom
+ *  padding over it goes on in from the keys. */
+export interface SystemRowLook {
+  ground: number;
+  underKeys: number;
+  darkButtons: boolean;
+}
 
 /** pet_actions read: each gesture's command key (tap, double, swipe in turn), '' for none; newer: a later version's. */
 export interface PetActionsRead {

@@ -27,6 +27,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **鸿蒙：横屏时按键让开刘海、挖孔，也能铺过去**：**外观 → 大小与样式** 里多了 **横屏时铺到刘海下面**，和安卓一样，默认关。
+- **鸿蒙：键盘下面系统那一排跟着主题的颜色**：底色接着键盘，按钮在深色底上是白的、浅色底上是黑的（要鸿蒙 6.0.2 以上）。
+- **鸿蒙：读屏时能挪宠物**：读屏的操作菜单里有往左、往右、往上、往下挪和放回主题定的位置，挪完念出它在哪（要鸿蒙 6.1 以上）。
+- **鸿蒙：第一次用注音键盘时提示注音一般配繁体字**：和安卓、iPhone 一样，只提示一次。
 - **iPhone 的按键字符和快捷键和安卓一样全了**：双拼用着乱序17、加了笔画时，各有一张自己的卡片；勾上 **使用变量** 后多了 **插入变量**（列出每个变量、说明和现在的值）、**现在打出：…** 的预览，写错的名字用红字指出来，不合适的 `$` 也会说；上滑、下滑设的字在键上画不下时，写明键上实际显示成什么。
 - **iPhone 导入皮肤能连键位一起导入**：确认时勾上 **一起导入**，皮肤里的键位就放进 **设置 → 布局**；不勾只要样子，和安卓一样。带布局的主题也能不勾、只要主题了。
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
@@ -87,6 +91,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- 鸿蒙：**编辑菜单** 放在滑动列、宠物、两指手势里点了没反应，现在打开 **文本编辑**，和安卓一样。
 - 鸿蒙：五笔的 **按键显示** 选了全部字根时，**按键字符和快捷键** 里不再给没改过的键也各写一行「字根占了位置」，只说你自己设的。
 - **鸿蒙、iPhone 的备份恢复到安卓，不再把 26 键、九键改过的键抄到乱序17、笔画上**：0.8.0 做的旧备份也一样，恢复出来就是原来手机上的样子。
 - **鸿蒙、iPhone：系统字体画不出的表情和符号不再当候选**：旧系统上，新出的表情、少见的符号和拆字打出的生僻字以前显示成方框，现在不列出来，和安卓一样。
@@ -268,6 +273,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **A backup of HarmonyOS or iPhone restored on Android no longer copies the 26 and nine keys' changes to 乱序17 and 笔画**: one made by 0.8.0 too comes back as it was on that phone.
 - HarmonyOS: with Wubi's **按键显示** at every root, the page of key characters and shortcuts no longer has a line for each key you never changed.
+- **HarmonyOS: turned sideways, the keys keep clear of a notch or camera hole, or go under it**: **外观 → 大小与样式** has **横屏时铺到刘海下面**, off by default, as on Android.
+- **HarmonyOS: the system's row under the keyboard takes the theme's colours**: its ground goes on from the keyboard's, its buttons white on a dark one and black on a light one (HarmonyOS 6.0.2 and later).
+- **HarmonyOS: a screen reader can move the pet**: its actions have left, right, up, down and back where the theme puts it, and where it now is is read out (HarmonyOS 6.1 and later).
+- **HarmonyOS: 注音 says once, as you first use it, that it usually goes with traditional characters**, as on Android and iPhone.
+- HarmonyOS: **编辑菜单** on a sliding column, the pet or a two-finger swipe did nothing; it opens **文本编辑**, as on Android.
 - **What you typed in a settings dialog is no longer lost to the keyboard's ⋯**: opening another page from the keyboard asks first; before, the dialog stayed over the new page and OK saved nothing. A custom phrase or an address suffix being typed outlives turning the phone too. Android only.
 - **An edit of a clipboard entry survives turning the phone or leaving for another app**, asks before it is dropped (Back, a tap beside it, **Cancel**), and says so when it could not be saved. Two entries edited into the same text are one, and undoing a deletion no longer brings back a second copy. Android only.
 - **Restore learned words** (恢复学到的词) is the new name of **从备份恢复** on the learning backups page, on HarmonyOS and iPhone too; 「以前用过？从备份恢复」 in the guide takes a **备份全部** file too, and **从备份恢复** on the backup page takes a learning backup (Android).

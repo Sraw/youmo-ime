@@ -344,3 +344,4 @@ def ax42(d):
     check(left[:2] == [was[0], was[2]], f"删除后 {left}")
     # the layout does not say what a reader is told
     return f"{was} 上移成 {up}，删成 {left}（＋、输入法和选择的读法手工听）"
+case("AX-44", platforms="harmony", needs="harmonyunit:PanelHarness 的 aScreenReaderMovesThePet")(lambda d: None)

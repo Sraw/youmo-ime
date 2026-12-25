@@ -744,6 +744,15 @@ starts at the screen's top with the cutout as its top inset. Below API 35 the sy
 colour over such an inset, by default the input method theme's light one (a strip over a dark app), so `onCreate` also makes that
 colour transparent and takes its contrast scrim off; from API 35 edge to edge makes it transparent itself.
 
+HarmonyOS (`ime/PanelRoom.ets`): the panel is the screen's width either way up, so the strip at a cutout is the page's own
+padding. `cutoutsBeside` works its width out of `display.getCutoutInfo`, each cutout being of the edge it is nearest (a top corner's
+camera is of the top, a bottom corner's of the side), turned only and with 横屏时铺到刘海下面 off; the system's insets beside the keys
+(`getSystemPanelCurrentInsets`) are kept clear of whatever the setting says, the wider of the two winning. The system's row
+under the keys is the system's, but its colours are given (`setSystemPanelButtonColor`, API 22): the same rule as above in Rust
+(`window_looks.rs` `under_keys`, `navbar`, `dark_buttons_on`, through `systemRowLook`), the page drawing the same ground in the
+row's room and the keys' own over it in the bottom padding; floating, both are handed back to the system; before API 22 the ground is the keys' own. Tests:
+`Panel.test.ets`, `floating_moves.rs`; LS-58, LS-59, LS-82.
+
 The candidate bar, the expanded candidates and the hardware keyboard's window are drawn by their views
 as the theme's `candidate`, `candidates-divider`, `bar` and `candidates-panel` say (060-render-p3 T6a):
 the engine works out a `BarLook` (keyboard-scene `engine/BarLook`: per candidate plain, `:first`,

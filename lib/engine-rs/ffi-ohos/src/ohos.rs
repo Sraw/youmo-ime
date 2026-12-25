@@ -2630,6 +2630,12 @@ impl SceneTheme {
         crate::floating_moves::window_look(&self.0, scenes, top)
     }
 
+    /// The system's row under the docked keyboard, whose ground is [base]; null where the theme does not read.
+    #[napi(catch_unwind)]
+    pub fn system_row_look(&self, scenes: Vec<String>, base: u32) -> Option<crate::floating_moves::SystemRowLook> {
+        crate::floating_moves::system_row_look(&self.0, scenes, base)
+    }
+
     /// What else the theme writes for the bar and the panels, [scenes] as barLook's; null where it does not read.
     #[napi(catch_unwind)]
     pub fn shell_look(&self, scenes: Vec<String>) -> Option<crate::bar::SceneShellLook> {

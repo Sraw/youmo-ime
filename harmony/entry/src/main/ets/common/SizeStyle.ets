@@ -20,6 +20,7 @@ export const CANDIDATE_TEXT_SIZE = 'candidate_text_size';
 export const CANDIDATE_FIRST_BLOCK = 'candidate_first_block';
 export const TOOLBAR_FILLS = 'toolbar_fills_code_row';
 export const CANDIDATE_BAR_COUNT = 'candidate_bar_count';
+export const UNDER_CUTOUT = 'landscape_under_cutout';
 export const KEY_BORDER = 'key_border_choice';
 export const KEY_H_SPACING = 'key_h_spacing_choice';
 export const KEY_V_SPACING = 'key_v_spacing_choice';
@@ -166,6 +167,7 @@ export class SizeStyle {
   candidateTextSp: number = CANDIDATE_SP;
   candidateFirstBlock: boolean = false;
   candidateBarCount: string = 'Auto';
+  underCutout: boolean = false;
   keyBorder: string = FOLLOW_THEME;
   keyHSpacing: string = FOLLOW_THEME;
   keyVSpacing: string = FOLLOW_THEME;
@@ -194,6 +196,7 @@ export class SizeStyle {
     s.candidateTextSp = Math.min(MAX_CANDIDATE_SP, Math.max(MIN_CANDIDATE_SP, int(CANDIDATE_TEXT_SIZE, CANDIDATE_SP)));
     s.candidateFirstBlock = get(CANDIDATE_FIRST_BLOCK, false) === true;
     s.candidateBarCount = choice(CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, 'Auto');
+    s.underCutout = get(UNDER_CUTOUT, false) === true;
     s.keyBorder = choice(KEY_BORDER, KEY_BORDERS, FOLLOW_THEME);
     s.keyHSpacing = choice(KEY_H_SPACING, KEY_H_SPACINGS, FOLLOW_THEME);
     s.keyVSpacing = choice(KEY_V_SPACING, KEY_V_SPACINGS, FOLLOW_THEME);

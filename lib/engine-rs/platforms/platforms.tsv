@@ -8,11 +8,6 @@
 
 ohos	缺口	P17	五笔「全部字根」在紧凑高度时照样画字根，安卓换成键名
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
-ohos	缺口	P32	「编辑菜单」放在滑动列、宠物、两指手势里点了没反应
-ohos	缺口	P33	第一次用注音不说「注音一般配繁体字」
-ohos	缺口	P34	横屏不铺到刘海、挖孔下面
-ohos	缺口	P35	读屏时挪不了宠物
-ohos	缺口	P36	系统那一排的按钮不跟主题颜色
 ohos	缺口	P37	终端和普通框一样：标点不默认半角、照样学词、粘贴多行不拦
 ohos	缺口	P38	发热时增强语音不换省力的做法
 ohos	缺口	P39	数字、电话、验证码框里切到英文没有单词提示
@@ -69,13 +64,11 @@ ohos	设置	guide_pending	缺 P110
 ohos	设置	guide_step	缺 P110
 ohos	设置	intro_never	缺 P110
 ohos	设置	intro_seen	缺 P110
-ohos	设置	landscape_under_cutout	缺 P34
 ohos	设置	learning.voice_ask_remember	缺 P81
 ohos	设置	learning.voice_ask_shown	缺 P81
 ohos	设置	learning.voice_ask_taken	缺 P81
 ohos	设置	learning.voice_ask_hint_shown	缺 P81
 ohos	设置	theme_layouts_unseen	缺 P105
-ohos	设置	zhuyin_traditional_told	缺 P33
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
 ohos	命令	redo	做不到 系统不让输入法叫应用撤销
 ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
