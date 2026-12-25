@@ -1905,7 +1905,16 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** Asked while [startedWith] and the cursor are still the start's before. */
     private fun staysInField(attribute: EditorInfo, restarting: Boolean, codeKept: Boolean) = codeKept || restarting &&
-        FieldRestart.same(startedWith?.let(::start), start(attribute), selection.latest.start, identical = attribute === startedWith)
+        FieldRestart.same(startedWith?.let(::start), start(attribute), selection.latest.start, identical = attribute === startedWith) {
+            contextReads.otherText(selection.latest.start) { startText(attribute, again = false) }
+        }
+
+    // an editor without initial text may still answer; after a turn ([again]) the initial text is the first start's, so ask
+    private fun startText(of: EditorInfo, again: Boolean): CharSequence? =
+        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !again) of.getInitialTextBeforeCursor(ContextChars, 0) else null)
+            ?: currentInputConnection?.getTextBeforeCursor(ContextChars, 0)
+
+    private fun noted(before: CharSequence?) = before.also { contextReads.read(it, selection.latest.start) }
 
     /** A “ left open is the field's before, or of text gone from this one. */
     private fun quotesStartAnew(attribute: EditorInfo, restarting: Boolean, codeKept: Boolean) =
@@ -1998,13 +2007,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         contextDropped = false
         if (!isNullType) {
-            // an editor without initial text may still answer; after a turn the initial text is the first start's, so ask
             val initial = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !again
             tellContext(
-                before = {
-                    (if (initial) attribute.getInitialTextBeforeCursor(ContextChars, 0) else null)
-                        ?: currentInputConnection?.getTextBeforeCursor(ContextChars, 0)
-                },
+                before = { noted(startText(attribute, again)) },
                 after = {
                     (if (initial) attribute.getInitialTextAfterCursor(Action.Context.HOST_CHARS, 0) else null)
                         ?: currentInputConnection?.getTextAfterCursor(Action.Context.HOST_CHARS, 0)
@@ -2238,7 +2243,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
-    private val textBeforeCursor = { editingSession.beforeCode(currentInputConnection?.getTextBeforeCursor(ContextChars, 0)) }
+    private val textBeforeCursor = { editingSession.beforeCode(noted(currentInputConnection?.getTextBeforeCursor(ContextChars, 0))) }
     private val textAfterCursor = { editingSession.afterCode(currentInputConnection?.getTextAfterCursor(Action.Context.HOST_CHARS, 0)) }
 
     // a read queued behind a newer one, or from a field since left, is not made

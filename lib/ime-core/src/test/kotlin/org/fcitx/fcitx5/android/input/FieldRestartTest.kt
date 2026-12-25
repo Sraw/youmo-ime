@@ -13,8 +13,8 @@ class FieldRestartTest {
     private val shared = PasswordField.Start(VoiceCommit.Field("org.example.chat", -1, 0x1), 6, 0)
     private val own = shared.copy(field = shared.field.copy(fieldId = 0x7f0a0012))
 
-    private fun same(was: PasswordField.Start?, now: PasswordField.Start, cursor: Int, identical: Boolean = false) =
-        FieldRestart.same(was, now, cursor, identical)
+    private fun same(was: PasswordField.Start?, now: PasswordField.Start, cursor: Int, identical: Boolean = false, other: Boolean = false) =
+        FieldRestart.same(was, now, cursor, identical) { other }
 
     @Test
     fun aViewOfItsOwnIsTheSameWhereverItsCursorIs() {
@@ -29,6 +29,8 @@ class FieldRestartTest {
     @Test
     fun ofAViewOfManyOnlyTheSameTextGoesOn() {
         assertTrue(same(shared, shared.copy(cursor = 3), 3))
+        assertFalse("as long, but another", same(shared, shared.copy(cursor = 3), 3, other = true))
+        assertTrue("its app wrote in a view of its own", same(own, own.copy(cursor = 3), 3, other = true))
         assertFalse("elsewhere", same(shared, shared.copy(cursor = 2), 3))
         assertFalse("both empty", same(shared, shared, 0))
         val hinted = shared.copy(field = shared.field.copy(hintText = "city"), cursor = 3)

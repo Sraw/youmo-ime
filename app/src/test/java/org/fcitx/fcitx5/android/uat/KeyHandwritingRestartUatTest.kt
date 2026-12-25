@@ -136,6 +136,30 @@ class KeyHandwritingRestartUatTest {
         assertEquals("given to the engine again", emptyList<String>(), inks().filter { it.endsWith("人)") })
     }
 
+    // the cursor alone tells no box: the next one's text may end where the first one's did
+    @Uat("HW-09")
+    @Test
+    fun aCharacterHalfWrittenDoesNotGoOnInABoxWhoseCursorStandsWhereTheFirstOnesDid() {
+        prefs.set(AppPrefs.getInstance().keyboard.handwritingPause, HandwritingPause.Slowest)
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+        fun finishedAfter(next: String): Int {
+            open?.close()
+            open = KeyboardHarness(im = KeyboardHarness.PINYIN)
+            h.start(fieldId = -1) { it.setText("abc"); it.setSelection(3) }
+            draw(h.key("t"))
+            until("read") { inks().isNotEmpty() }
+            val pad = board().keyInkForTest!!.pad
+            h.field.setText(next)
+            h.field.setSelection(3)
+            h.restart()
+            return pad.finished.size
+        }
+        assertRows(
+            "the same text: its own restart" to { assertEquals(1, finishedAfter("abc")) },
+            "another text as long" to { assertEquals(0, finishedAfter("xyz")) },
+        )
+    }
+
     // the engine's focus out puts in what it was given: what it read of the piece going on is taken back first, and given
     // again under the new number once the field is focused, so the character goes in once (HostCasesUatTest has the
     // engine's half). Restarted before a reading came, the read waiting, of the number the focus out ended, goes in under
