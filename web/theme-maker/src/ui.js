@@ -18,6 +18,7 @@
   const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const L = window.YoumoLib;
   const M = window.YoumoMaker;
+  const D = window.YoumoDrawn;
   const T = window.YoumoTabs;
   const F = window.YoumoForm;
   const PANELS = window.YoumoPanels || [];
@@ -64,7 +65,7 @@
   const boardName = () => (env.board === OWN && own ? own.id : env.board);
   let theme = null;
   let tab = PANELS.length ? PANELS[0].id : 'source';
-  let assets = { key: null, asked: new Set(), images: {}, fonts: {}, cuts: {} };
+  let assets = { key: null, asked: new Set(), images: {}, fonts: {}, cuts: {}, unread: [] };
   let loading = 0; // which loadAssets is the latest: an older one finishing late is dropped
   let edited = false;
   let keeping = null;
@@ -133,7 +134,7 @@
       if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
-      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      if (!ok && store && !keepFailed) toast('草稿存不下了：关掉页面前记得保存');
       keepFailed = !ok;
       return ok;
     });
@@ -366,6 +367,7 @@
     const fonts = {};
     const cuts = {};
     const added = new Set();
+    const unread = [];
     for (const [name, bytes] of Object.entries(d.files)) {
       try {
         if (IMAGE.test(name)) {
@@ -388,6 +390,7 @@
         }
       } catch (e) {
         // undecodable: the engine draws without it, as the app would refuse it on import
+        if (FONT.test(name)) unread.push(name);
       }
     }
     if (mine !== loading) {
@@ -406,10 +409,16 @@
     for (const [family, face] of faces) {
       if (!families.has(family)) { document.fonts.delete(face); faces.delete(family); } else if (!document.fonts.has(face)) document.fonts.add(face);
     }
-    assets = { key: d.files, asked: safe, images, fonts, cuts };
+    assets = { key: d.files, asked: safe, images, fonts, cuts, unread };
     return true;
   }
   const faces = new Map();
+  /** The fonts [d] names that this browser cannot read: a warning, as a phone may read one it cannot. */
+  function fontProblems(d) {
+    const named = new Set(F.elements(d.xml, 'font').map((f) => Object.fromEntries(f.attrs).src));
+    return assets.unread.filter((n) => named.has(n) && d.files[n] === assets.key[n])
+      .map((n) => ({ level: 'warning', line: 0, tab: 'text', message: '字体「' + n + '」读不出来，预览用的是默认字体，App 可能不收这个主题：换一个字体文件' }));
+  }
 
   function fontFamilies(xml) {
     const out = {};
@@ -426,74 +435,13 @@
     const loaded = at.cuts || assets.cuts;
     const p = theme && theme.info(env.dark).picture;
     if (!p) return null;
-    const cuts = p.cuts || {};
     // by the window's landscape (a tablet upright is), as the app picks the cut
-    const file = cuts[M.shape(E, env).landscape ? 'landscape' : 'portrait'] || cuts.portrait || cuts.landscape;
-    const bmp = file && loaded[file];
+    const bmp = loaded[D.cutOf(p, M.shape(E, env).landscape)];
     if (!bmp || !scene) return null;
-    const h = scene.height + above;
     if (!pictures.has(bmp)) pictures.set(bmp, new Map());
-    const made = pictures.get(bmp);
-    return (blurDp, brightness) => {
-      const b = blurDp == null ? p.blurDp : blurDp;
-      const l = brightness == null ? p.brightness : brightness;
-      const key = [b, l, scene.width, h, env.density].join('/');
-      if (made.has(key)) return made.get(key);
-      if (made.size > 8) made.clear(); // each a canvas of the keyboard's size
-      const c = document.createElement('canvas');
-      c.width = scene.width;
-      c.height = h;
-      const g = c.getContext('2d');
-      const px = b * env.density;
-      // where the browser has no filter, unblurred
-      const m = 'filter' in g && px > 0 ? Math.ceil(px * 3) : 0;
-      const s = Math.max(c.width / bmp.width, c.height / bmp.height);
-      const dw = bmp.width * s;
-      const dh = bmp.height * s;
-      const dx = (c.width - dw) / 2;
-      const dy = (c.height - dh) / 2;
-      if (!m) {
-        g.drawImage(bmp, dx, dy, dw, dh);
-      } else {
-        // the edges stretched over a margin before blurring, as the app's box blur clamps there
-        const big = document.createElement('canvas');
-        big.width = c.width + 2 * m;
-        big.height = c.height + 2 * m;
-        const k = big.getContext('2d');
-        k.drawImage(bmp, m + dx, m + dy, dw, dh);
-        const [W, H] = [c.width, c.height];
-        k.drawImage(big, m, m, W, 1, m, 0, W, m); // top
-        k.drawImage(big, m, m + H - 1, W, 1, m, m + H, W, m); // bottom
-        k.drawImage(big, m, 0, 1, H + 2 * m, 0, 0, m, H + 2 * m); // left, corners with it
-        k.drawImage(big, m + W - 1, 0, 1, H + 2 * m, m + W, 0, m, H + 2 * m); // right
-        g.filter = 'blur(' + px + 'px)';
-        g.drawImage(big, -m, -m);
-        g.filter = 'none';
-      }
-      if (l < 100) {
-        g.fillStyle = 'rgba(0, 0, 0, ' + (1 - l / 100) + ')';
-        g.fillRect(0, 0, c.width, c.height);
-      }
-      made.set(key, c);
-      return c;
-    };
+    return D.picture(p, bmp, scene.width, scene.height + above, env.density, pictures.get(bmp));
   }
   const pictures = new WeakMap(); // a picture's bitmap -> it as drawn, by blur, brightness and size
-
-  function pictureAt(picture, x, y, w, h) {
-    if (!picture) return null;
-    const cut = new Map(); // every key see-through to it asks
-    return (blurDp, brightness) => {
-      const whole = picture(blurDp, brightness);
-      if (cut.has(whole)) return cut.get(whole);
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(w));
-      c.height = Math.max(1, Math.round(h));
-      c.getContext('2d').drawImage(whole, -x, -y);
-      cut.set(whole, c);
-      return c;
-    };
-  }
 
   const barAbove = () => PANELS.find((p) => p.id === 'background').ops.barHeight(E, M.envJson(E, env));
 
@@ -530,7 +478,7 @@
       canvas.width = r.scene.width;
       canvas.height = r.scene.height;
       const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
-      const picture = pictureAt(pictureOf(above, { theme: r.theme, scene: r.scene, env: SMALL, cuts }), 0, above, canvas.width, canvas.height);
+      const picture = D.pictureAt(pictureOf(above, { theme: r.theme, scene: r.scene, env: SMALL, cuts }), 0, above, canvas.width, canvas.height);
       E.paint(r.scene, g, Object.assign({ pressed: null, icons: M.iconsOf(E, ICONS, d, new Map(), images, FORMAT.limits.iconBytes), images, fonts }, picture && { picture }));
     }
     for (const b of Object.values(cuts)) b.close();
@@ -620,29 +568,11 @@
     if (env.bar === 'typing') E.paint(bar.scene, ctx, state);
     else {
       // the menu key's ⌄ turned where it is the app's
-      const size = Math.min(h - 8 * dp, 36 * dp);
-      const step = bar.scene.width / 6;
       const icons = barIconsNow();
-      const sample = ['toolbar-expand', 'undo', 'clipboard', 'emoji', 'voice'];
-      const names = tab === 'bar' ? PANELS.find((p) => p.id === 'bar').drawn(sample) : sample;
-      for (let i = 0; i < 5; i++) {
-        const cx = step * (i + 0.5) + step / 2;
-        const on = i === 2;
-        const fill = on ? lk.toolbar.onFill : lk.toolbar.fill;
-        const r = lk.toolbar.radiusDp == null ? size / 2 : Math.min(size / 2, lk.toolbar.radiusDp * dp);
-        if (fill) {
-          ctx.fillStyle = css(fill);
-          M.roundBox(ctx, cx - size / 2, (h - size) / 2, size, size, r);
-          ctx.fill();
-        }
-        const name = names[i];
-        // as the app's icon_side: a slot and a row it does not fill
-        const icon = Math.max(1, Math.min(20 * dp * (lk.toolbar.iconPercents[name] ?? lk.toolbar.iconPercent) / 100, Math.min(step, h) - 6 * dp));
-        const at = ctx.getTransform();
-        toolBoxes.push({ name, left: at.e + cx - step / 2, top: at.f, width: step, height: h });
-        const turned = icons[name] === BAR_BASE[name] ? BAR_ICONS.turned[name] || 0 : 0;
-        E.paintIcon(ctx, { icons }, name, cx - icon / 2, (h - icon) / 2, icon, on ? lk.toolbar.onIcon : lk.toolbar.icon, turned, theme);
-      }
+      toolBoxes = D.tools(E, ctx, lk.toolbar, {
+        names: tab === 'bar' ? PANELS.find((p) => p.id === 'bar').drawn(D.TOOLS) : D.TOOLS, icons, w: bar.scene.width, h, dp, theme,
+        turned: (name) => (icons[name] === BAR_BASE[name] ? BAR_ICONS.turned[name] || 0 : 0),
+      });
     }
     ctx.restore();
   }
@@ -696,19 +626,7 @@
     const keys = scene.json().keys;
     const k = (picked && picked.board === boardName() && keys.find((x) => x.id === picked.key)) || keys[Math.floor(keys.length / 3)];
     if (!k) return null;
-    const [l, t, r] = k.bounds;
-    const label = k.label || 'a';
-    let req;
-    if (env.show === 'preview') req = { kind: 'preview', text: label, keyWidth: r - l };
-    else if (env.show === 'keys') req = { kind: 'keys', labels: ['à', 'á', 'â', 'ä', 'ā'], rows: [[0, 1, 2, 3, 4]], columns: 5, selected: 1 };
-    else req = { kind: 'menu', cells: [{ label: '剪贴板' }, { label: '表情' }, { label: '编辑' }, { label: '设置' }], order: [0, 1, 2, 3], selected: 0 };
-    const got = E.buildPopup(theme, M.envJson(E, env), req, m);
-    if (!got.ok) return null;
-    const p = got.scene;
-    const cx = (l + r) / 2;
-    const x = env.show === 'menu' ? (scene.width - p.width) / 2 : Math.max(0, Math.min(scene.width - p.width, cx - p.width / 2));
-    const y = env.show === 'menu' ? (scene.height - p.height) / 2 : t - p.height;
-    return { scene: p, x, y };
+    return D.popup(E, theme, M.envJson(E, env), env.show, k, scene, m);
   }
 
   let measured = { key: null, canvas: null, fonts: null, m: null };
@@ -795,7 +713,7 @@
     scene = r.scene;
     theme = r.theme;
     if (theme) lastTheme = { theme, of: themeNow() };
-    showProblems(PANELS.said.tidy(r.problems, d.xml));
+    showProblems(PANELS.said.tidy([...r.problems, ...fontProblems(d)], d.xml));
     // a theme that cannot be drawn keeps its own last drawing, said to be that; never another theme's
     const drawn = drawnOf === themeNow();
     canvas.classList.toggle('stale', !scene && drawn);
@@ -828,10 +746,10 @@
     const state = { pressed, icons: iconsNow(), images: assets.images, fonts };
     const whole = pictureOf(above);
     toolBoxes = [];
-    const picture = pictureAt(whole, 0, above, scene.width, scene.height);
+    const picture = D.pictureAt(whole, 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     if (bar) {
-      const under = pictureAt(whole, 0, 0, scene.width, bar.scene.height);
+      const under = D.pictureAt(whole, 0, 0, scene.width, bar.scene.height);
       ctx.save();
       ctx.translate(0, head);
       drawGround(ctx, under, scene.width, bar.scene.height);
@@ -888,7 +806,7 @@
     }
     if (popup) {
       ctx.translate(popup.x, popup.y);
-      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(whole, popup.x, above + popup.y, popup.scene.width, popup.scene.height) }));
+      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: D.pictureAt(whole, popup.x, above + popup.y, popup.scene.width, popup.scene.height) }));
     }
     ctx.restore();
   }
@@ -940,7 +858,7 @@
     measurerFor($('preview'), history.current.xml);
     const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
     const above = barAbove();
-    const picture = pictureAt(pictureOf(above), 0, above, scene.width, scene.height);
+    const picture = D.pictureAt(pictureOf(above), 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     const layer = (pressedKey) => {
       const o = document.createElement('canvas');
@@ -1034,7 +952,7 @@
           const g = c.getContext('2d', { willReadFrequently: true });
           const whole = pictureOf(above, { theme: t, scene: keys.scene, env: e });
           const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
-          const at = (y, h) => { const p = pictureAt(whole, 0, y, c.width, h); return p ? { picture: p } : {}; };
+          const at = (y, h) => { const p = D.pictureAt(whole, 0, y, c.width, h); return p ? { picture: p } : {}; };
           if (whole) g.drawImage(whole(), 0, 0);
           E.paint(bar.scene, g, Object.assign({}, state, at(0, above)));
           g.translate(0, above);
@@ -1668,7 +1586,7 @@
       showProblems(problems);
     }
     const d = history.current;
-    const said = PANELS.said.tidy([...wrong, ...warned], d.xml);
+    const said = PANELS.said.tidy([...wrong, ...warned, ...fontProblems(d), ...PANELS.find((p) => p.id === 'keys').ops.imageBudget(d, L, FORMAT.limits)], d.xml);
     const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);

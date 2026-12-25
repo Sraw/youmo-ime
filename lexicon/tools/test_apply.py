@@ -68,6 +68,15 @@ class ApplyTest(unittest.TestCase):
         self.assertEqual(f'{LIST}作为一\tfragment\t{today}\t\n', self.read('reject.tsv'))
         self.assertEqual('长效运\n', self.read('batch-001.unsure.txt'))
 
+    # youmo-dict's `pack` reads the list so too: one of Extension B is one character, though two UTF-16 units
+    def test_a_character_past_the_basic_plane_has_one_syllable(self):
+        self.write('batch-001.tsv', "𠮷野\tji'ye\t60\t吉野\n")
+        self.assertEqual((0, ''), self.apply_decisions("𠮷野\tadd\tname\tji'ye\n"))
+        self.assertIn("𠮷野\tji'ye\tname", self.read('add.tsv'))
+        self.write('add.tsv', LIST)
+        self.assertEqual(1, self.apply_decisions("𠮷野\tadd\tname\tji'ye'ye\n")[0])
+        self.assertNothingWritten()
+
     def test_a_reading_slipped_from_the_next_line_needs_a_note(self):
         code, err = self.apply_decisions("内卷\tadd\tword\tguan'guan\n"
                                          "婠婠\tadd\tname\tzuo'wei\n"

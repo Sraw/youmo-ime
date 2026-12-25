@@ -108,7 +108,7 @@
       if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
-      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      if (!ok && store && !keepFailed) toast('草稿存不下了：关掉页面前记得保存');
       keepFailed = !ok;
       return ok;
     });

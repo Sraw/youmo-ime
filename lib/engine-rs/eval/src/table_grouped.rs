@@ -462,14 +462,15 @@ impl<'s> Typist<'s> {
         Ok(firsts)
     }
 
-    // the first key of several letters told to be the one meant
+    // the first key that may be several letters told as the one meant; none open leaves the order as it is
     fn first_once_fixed(&self, unit: &Unit, keys: &[Action], before: &[u16]) -> bool {
-        let Some(g) = &self.setup.options.grouping else { return false };
-        let Some(&letter) = unit.code.iter().find(|&&c| g.letters.weighs(g.letters.key(c))) else { return false };
         let mut session = self.session(None);
         session.apply(&Action::Context(Context::of(before.to_vec())));
         keys.iter().for_each(|k| drop(session.apply(k)));
-        session.fix_letter(letter) && session.candidates(0, 1).first().is_some_and(|c| c.text == unit.word)
+        if let Some((at, _)) = session.open_key() {
+            assert!(session.fix_letter(unit.code[at]), "{}: its letter {at} not offered", lossy(&unit.word));
+        }
+        session.candidates(0, 1).first().is_some_and(|c| c.text == unit.word)
     }
 
     fn sentence(&self, s: &Sample, run: &mut TableRun, known: &mut HashMap<Text, Text>) -> Result<Went> {
@@ -529,8 +530,11 @@ impl<'s> Typist<'s> {
         // keys leading nowhere list nothing, where topping would commit those before
         let options = TableOptions { top_on_next: false, ..options.clone() };
         let mut session = session(&self.dictionary, &options, None, None, Rc::new(NoShared));
-        // a key no code starts is the app's
-        let typed = keys.iter().all(|&k| session.apply(&Action::key(k)).handled);
+        // a key no code starts is the app's, or does nothing where it is several letters
+        let typed = keys.iter().all(|&k| {
+            let s = session.apply(&Action::key(k));
+            s.handled && !s.preedit.is_empty()
+        });
         let listed = if typed { session.candidates(0, t.size() as i32 + 1) } else { Vec::new() };
         let listed: HashSet<Text> = listed.into_iter().map(|c| c.text).collect();
         if wild && scanned.len() > MAX_MATCHES {

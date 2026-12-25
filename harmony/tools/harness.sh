@@ -39,22 +39,8 @@ if [ "${HARNESS_NO_BUILD:-}" != 1 ]; then
   (cd "$here/.." && "$deveco/tools/hvigor/bin/hvigorw" --mode module -p module=entry@ohosTest -p isOhosTest=true \
     -p product=default -p buildMode=test assembleHap --no-daemon)
 fi
-out="$here/../entry/build/default/outputs"
-# the text pack, installed with the app
-pack_hsp="$here/../textpack/build/default/outputs/default/textpack-default-signed.hsp"
-[ -f "$pack_hsp" ] || { echo "no text pack beside the HAP: build with TEXT_PACK" >&2; exit 1; }
-put_all() {
-  $hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap"
-  # after them: hdc sends one at a time, in its own order, and a module does not go on an app of another version
-  $hdc install -r "$pack_hsp"
-}
-installed="$(put_all)"
-# a HAP signed otherwise (another build's, uat.py's) is in the way: taken off, its data with it
-if echo "$installed" | grep -q 'sign info inconsistent'; then
-  $hdc uninstall $bundle >/dev/null
-  installed="$(put_all)"
-fi
-echo "$installed" | grep -q 'failed to install' && { echo "$installed" >&2; exit 1; }
+. "$here/install-tests.sh"
+install_tests
 # our own crashes and freezes: the system brings the keyboard back by itself, so a case after one may still pass
 faults() {
   # hdc's status says nothing of the shell's: the last word does

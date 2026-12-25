@@ -5,10 +5,13 @@
 package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/06-pinyin.md's 分词 cases, from B0. */
 class PinyinSeparatorUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     @Test
     @Uat("PY-310")

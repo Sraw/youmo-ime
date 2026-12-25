@@ -16,11 +16,14 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.nio.file.Files
 
 /** uat/15-privacy-backup.md, the engine's half, through HostApi's `learning(op)` as the pages' buttons. */
 class PrivacyUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.backups(op: BackupOp) = engines.learning(null, op) as BackupResult
 

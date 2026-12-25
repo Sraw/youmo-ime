@@ -16,10 +16,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/13-words.md and 15-privacy-backup.md: what the user's words, phrases and habits do to typing, set as the pages set them. */
 class WordsUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.added() = engines.userWords(UserWord.Kind.ADDED).map { it.text }
 

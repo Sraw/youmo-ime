@@ -33,7 +33,7 @@
 #   manifest.txt    what went in, the SHA-256 of what came out
 # Each step leaves done/<step> and is skipped when run again, so a run stopped halfway goes on where
 # it was; data and every step after it are made again when the corrections or LATIN change, and clean
-# and mix too when TOOL does (crawl keeps the shards it fetched, and the manifest names the jars
+# and mix too when TOOL does; when EVAL or SETS change, what they measured (crawl keeps the shards it fetched, and the manifest names the jars
 # that fetched them).
 # done/ is beside out/, not in it, as most steps' work is too, so out/ copied onto another
 # machine does not pass for the work there. Needs java 21, cargo, curl, zstd, sha256sum.
@@ -114,6 +114,15 @@ if [ "$(cat data.stamp 2> /dev/null)" != "$data_stamp" ]; then
   [ ! -f done/data ] || echo "$(now) DICT, the corrections or LATIN are not the ones data.stamp records: data and every step after it again"
   redo_data
   echo "$data_stamp" > data.stamp
+fi
+# another measuring tool, or other sets: what they said again
+if [ -n "$EVAL" ]; then
+  eval_stamp="eval $(sha256sum < "$EVAL" | cut -c1-16) sets $(cat "$SETS"/{pinyin-new,pinyin,pinyin-context,pinyin-chat,pinyin-dialog,small}.tsv | sha256sum | cut -c1-16)"
+  if [ "$(cat eval.stamp 2> /dev/null)" != "$eval_stamp" ]; then
+    [ ! -f done/report ] || echo "$(now) EVAL or SETS are not the ones eval.stamp records: probe, report and the weights again"
+    rm -f done/probe done/compress done/report done/weight-* done/manifest out/weights.txt
+    echo "$eval_stamp" > eval.stamp
+  fi
 fi
 step() {
   local name=$1; shift

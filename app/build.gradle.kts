@@ -688,13 +688,7 @@ run {
             seams.set(buildType != "release" && buildType != "play")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
-            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "ffi/build.rs", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
-                "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**") })
-            // what core reads with include_str!
-            sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") })
-            // what youmo-pack's build.rs reads: the trusted keys and the formats
-            sources.from(fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "packs.properties") })
-            sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") })
+            sources.from(engineSources())
             workspace.set(engineRs)
             pathNames.set(builtPathNames)
             outputDir.set(layout.buildDirectory.dir("rust/$buildType/jniLibs"))

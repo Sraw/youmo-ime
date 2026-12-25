@@ -10,10 +10,14 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** 联想 going on with a whole phrase the user put in whole (U-73), through the engines with the app's data (uat/06-pinyin.md, from B0). */
 class PhraseUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
+
     @Test
     @Uat("PY-106")
     fun aWholeSentenceTypedThreeTimesGoesOnAfterItsStart() = with(EngineReplay()) {

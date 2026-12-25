@@ -37,6 +37,8 @@ OUT=${1:?usage: release-report.sh <out dir>}
 : "${EVAL:?EVAL: youmo-eval (cargo build --release -p youmo-eval)}" "${DATA:?DATA: the pinyin data}" "${MODELS:?MODELS: the sentence models dir}"
 SETS=$(cd "$(dirname "$0")/data" && pwd)
 mkdir -p "$OUT" || exit 1
+# compared with itself, no set can lose, and what BASE had is written over
+if [ -n "$BASE" ] && [ "$BASE" -ef "$OUT" ]; then echo "BASE is the <out dir>: give this run another"; exit 2; fi
 REPORT=$OUT/report.txt
 : > "$REPORT"
 

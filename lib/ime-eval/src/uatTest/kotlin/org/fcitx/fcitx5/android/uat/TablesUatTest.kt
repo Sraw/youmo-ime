@@ -17,10 +17,13 @@ import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** uat/10-tables.md: what the tables type, each case from its B0, settings set as the table's page writes them. */
 class TablesUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     // the hint the bar shows beside [text] on the page, null when it is not there
     private fun EngineReplay.barHintOf(text: String): String? {

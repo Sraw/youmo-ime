@@ -8,13 +8,15 @@
 use super::assets::EngineAssets;
 use super::factory::{self, Parts, Seams};
 use super::keyboard::{
-    AGAIN, CUSTOM_BLOCK, Keyboard, LOOKUP, PLACES, RECALL, SHUANGPIN_OWN, SHUANGPIN_PLACES, event, filter_act,
+    AGAIN, CUSTOM_BLOCK, Keyboard, LOOKUP, PLACES, RECALL, SHUANGPIN_OWN, SHUANGPIN_PLACES, TABLE_LOOKUP, event,
+    filter_act, table_board_of,
 };
-use super::keyboard_pair::{Boards, KeyboardPair};
+use super::keyboard_pair::{Boards, KeyboardPair, table_keyed};
 use super::learner::{Learner, OnError};
 use super::lexicon::{Additions, Lexicon};
 use super::settings::EngineSettings;
 use super::{EngineSession, UserWord, UserWordKind, im};
+use crate::glide::GlideLayout;
 use crate::handwriting::session::NO_PIECE;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_op::{LearningOp, LearningResult};
@@ -89,6 +91,8 @@ impl<'d> Desk<'d> {
 struct Board<'a, 'd> {
     desk: &'a mut Desk<'d>,
     maker: Maker<'a, 'd>,
+    // the last commit and the session it is of, where a field is told: a table's others are told it as written
+    wrote: Option<&'a (String, Text)>,
 }
 
 impl Boards for Board<'_, '_> {
@@ -103,7 +107,20 @@ impl Boards for Board<'_, '_> {
 
     fn context(&mut self, name: &str, c: &Context, learning: bool) -> bool {
         let (k, s) = self.desk.keyboard(name, &self.maker);
-        k.context(s, c, learning)
+        match self.wrote.filter(|w| im::types_table(name) && w.0 != name) {
+            Some(w) => k.context(s, &Context { wrote: w.1.clone(), ..c.clone() }, learning),
+            None => k.context(s, c, learning),
+        }
+    }
+
+    fn reads(&self, name: &str, c: u16) -> bool {
+        self.desk.sessions.get(name).is_some_and(|s| s.reads(c))
+    }
+
+    fn written_after(&mut self, name: &str, wrote: &[u16]) {
+        if let Some(s) = self.desk.sessions.get_mut(name) {
+            s.written_after(wrote);
+        }
     }
 }
 
@@ -137,6 +154,8 @@ pub struct Engines<'d> {
     pub(super) desk: Desk<'d>,
     pinyin: KeyboardPair,
     shuangpin: KeyboardPair,
+    // a table's from its first key of several letters on
+    tables: BTreeMap<&'static str, KeyboardPair>,
     // 双拼's scheme as last asked for, and a user's file's stat as it was read
     scheme_asked: String,
     scheme_seen: Option<(u64, i64)>,
@@ -200,6 +219,7 @@ impl<'d> Engines<'d> {
             desk: Desk::default(),
             pinyin: KeyboardPair::pinyin(),
             shuangpin: KeyboardPair::shuangpin(),
+            tables: BTreeMap::new(),
             scheme_asked: String::new(),
             scheme_seen: None,
             undo: None,
@@ -289,6 +309,7 @@ impl<'d> Engines<'d> {
         self.desk.keyboards.clear();
         self.pinyin.drop_all();
         self.shuangpin.drop_all();
+        self.tables.clear();
         self.desk.sessions.clear();
     }
 
@@ -298,7 +319,9 @@ impl<'d> Engines<'d> {
         self.ink_ended_before = self.latest_piece();
         self.pinyin.drop_keyed(im::PINYIN_KEYS_OWN);
         self.shuangpin.drop_keyed(im::SHUANGPIN_KEYS_OWN);
-        for keyed in [im::PINYIN_KEYS_OWN, im::SHUANGPIN_KEYS_OWN] {
+        let tables = im::TABLES.iter().filter_map(|t| im::table_on(t, im::TableBoard::Own));
+        for keyed in [im::PINYIN_KEYS_OWN, im::SHUANGPIN_KEYS_OWN].into_iter().chain(tables) {
+            self.tables.values_mut().for_each(|p| p.drop_keyed(keyed));
             self.desk.keyboards.remove(keyed);
             self.desk.sessions.remove(keyed);
         }
@@ -308,8 +331,19 @@ impl<'d> Engines<'d> {
         match im {
             im::PINYIN => Some(&self.pinyin),
             im::SHUANGPIN => Some(&self.shuangpin),
-            _ => None,
+            _ => self.tables.get(im),
         }
+    }
+
+    // [im]'s table pair, made at the first of its keys of several letters
+    fn paired(&mut self, im: &str, event: i32, arg: i32) {
+        if event != event::CHAR || table_keyed(im, arg).is_none() {
+            return;
+        }
+        let Some(&table) = im::TABLES.iter().find(|t| **t == im && !self.tables.contains_key(*t)) else { return };
+        let told = self.told.clone().map(|(c, learning)| (Context { offers: false, ..c }, learning));
+        let full_made = self.desk.keyboards.contains_key(im);
+        self.tables.insert(table, KeyboardPair::table(table, full_made, told));
     }
 
     /// `pairs.shownSession`: a pair's keyed session where it took the last key.
@@ -319,13 +353,19 @@ impl<'d> Engines<'d> {
 
     // [im]'s pair if any and the desk to route on
     fn split(&mut self, im: &str) -> (Option<&mut KeyboardPair>, Board<'_, 'd>) {
+        let (pair, board) = self.split_told(im);
+        (pair, Board { wrote: None, ..board })
+    }
+
+    // [split] for a field told of
+    fn split_told(&mut self, im: &str) -> (Option<&mut KeyboardPair>, Board<'_, 'd>) {
         let pair = match im {
             im::PINYIN => Some(&mut self.pinyin),
             im::SHUANGPIN => Some(&mut self.shuangpin),
-            _ => None,
+            _ => self.tables.get_mut(im),
         };
         let maker = Maker { settings: &self.settings, parts: &self.parts, seams: self.seams.as_ref() };
-        (pair, Board { desk: &mut self.desk, maker })
+        (pair, Board { desk: &mut self.desk, maker, wrote: Some(&self.wrote_last) })
     }
 
     // 联想 of the habits before a flip give way to what is typed next
@@ -386,10 +426,11 @@ impl<'d> Engines<'d> {
             return s;
         }
         // the bar's own keys leave what it shows
-        let bars = matches!(arg, RECALL | AGAIN | LOOKUP) || filter_act(arg).is_some();
+        let bars = matches!(arg, RECALL | AGAIN | LOOKUP) || TABLE_LOOKUP.has(arg) || filter_act(arg).is_some();
         if event == event::HARD_CHAR || event == event::CHAR && !bars {
             self.predicted_go();
         }
+        self.paired(im, event, arg);
         if event != event::RESET {
             self.pay(im);
         }
@@ -421,7 +462,7 @@ impl<'d> Engines<'d> {
         self.left = Left::by(&s);
         self.wrote(&s);
         if !s.commit.is_empty() {
-            self.wrote_last = (im.to_string(), s.commit.clone());
+            self.wrote_last = (self.shown_session(im), s.commit.clone());
         }
         if self.habits_due && self.left == Left::Nothing {
             self.habits_done();
@@ -441,12 +482,13 @@ impl<'d> Engines<'d> {
             .desk
             .keyboards
             .keys()
-            .filter(|n| *n == im || im == im::SHUANGPIN && self.shuangpin.holds(n))
+            .filter(|n| *n == im || im != im::PINYIN && self.pair(im).is_some_and(|p| p.holds(n)))
             .cloned()
             .collect();
         if im == im::SHUANGPIN {
             self.shuangpin.drop_all();
         }
+        self.tables.remove(im);
         // its handwriting pieces end with it, as in [remake_sessions]
         self.ink_ended_before = self.latest_piece();
         for name in held.iter().map(String::as_str).chain([im]) {
@@ -516,6 +558,10 @@ impl<'d> Engines<'d> {
     /// over them. None if it does not glide.
     pub fn glide(&mut self, im: &str, g: &GlidePath) -> Option<Action> {
         if !im::glides(im) {
+            return None;
+        }
+        // a table reads no glide over keys of several letters
+        if im::is_table(im) && GlideLayout::new(&g.keys).shares_keys {
             return None;
         }
         self.predicted_go();
@@ -607,7 +653,7 @@ impl<'d> Engines<'d> {
         let Some(s) = self.desk.sessions.get_mut(&name) else { return Vec::new() };
         let choices = s.candidates(from, count);
         let off = self.settings.candidate_reading == ReadingStyle::Off;
-        if off && self.pair(im).is_none() {
+        if off && !hints_reading(im) {
             return choices;
         }
         let session = !off;
@@ -647,7 +693,7 @@ impl<'d> Engines<'d> {
     /// `annotated`: [s] with each candidate's reading and hint; unchanged if none to show.
     fn annotated(&mut self, im: &str, s: Snapshot) -> Snapshot {
         let off = self.settings.candidate_reading == ReadingStyle::Off;
-        if off && (self.pair(im).is_none() || s.hints.iter().all(Vec::is_empty)) {
+        if off && (!hints_reading(im) || s.hints.iter().all(Vec::is_empty)) {
             return s;
         }
         let session = !off;
@@ -694,7 +740,7 @@ impl<'d> Engines<'d> {
 
     // `above`: a pinyin hint that is a reading, drawn above the candidate
     pub(super) fn above(&mut self, im: &str, index: i32, text: &[u16], hint: &[u16], style: ReadingStyle) -> Vec<Text> {
-        if self.pair(im).is_none() || hint.is_empty() {
+        if !hints_reading(im) || hint.is_empty() {
             return Vec::new();
         }
         let name = self.shown_session(im);
@@ -746,15 +792,13 @@ impl<'d> Engines<'d> {
             self.parts.assets.english();
         }
         let mut offers = false;
-        let alone: Vec<String> =
-            self.desk.keyboards.keys().filter(|n| !self.pinyin.holds(n) && !self.shuangpin.holds(n)).cloned().collect();
+        let held =
+            |n: &str| [&self.pinyin, &self.shuangpin].into_iter().chain(self.tables.values()).any(|p| p.holds(n));
+        let alone: Vec<String> = self.desk.keyboards.keys().filter(|n| !held(n)).cloned().collect();
         for name in alone {
             let mut kc = c.clone();
             kc.offers = name == im;
-            if im::is_table(&name) && self.wrote_last.0 != name {
-                kc.wrote = self.wrote_last.1.clone();
-            }
-            let (_, mut board) = self.split(&name);
+            let (_, mut board) = self.split_told(&name);
             let shows = board.context(&name, &kc, learning);
             if name == im && shows && self.desk.sessions.get(&name).is_some_and(|s| s.is_english()) {
                 offers = true;
@@ -762,10 +806,13 @@ impl<'d> Engines<'d> {
         }
         // a table's or 笔画's, made at its first key, has what is typed first beside this too
         self.owed |= (im::is_table(im) || im == im::STROKE) && !self.desk.keyboards.contains_key(im);
-        for pair in [im::PINYIN, im::SHUANGPIN] {
+        for pair in [im::PINYIN, im::SHUANGPIN].into_iter().chain(im::TABLES) {
+            if self.pair(pair).is_none() {
+                continue;
+            }
             let mut pc = c.clone();
             pc.offers = im == pair;
-            let (p, mut board) = self.split(pair);
+            let (p, mut board) = self.split_told(pair);
             p.expect("a pair").context(&mut board, &pc, learning);
         }
         self.forgotten();
@@ -897,6 +944,12 @@ impl EngineHost for Engines<'_> {
 /// `OwnKeysTurn.isCode`: a layout's own keyboard's code, or a tap of one with its place.
 pub fn is_own_keys_code(c: i32) -> bool {
     [CUSTOM_BLOCK, PLACES, SHUANGPIN_OWN, SHUANGPIN_PLACES].iter().any(|b| b.has(c))
+        || table_board_of(c) == Some(im::TableBoard::Own)
+}
+
+// whether a hint of [im]'s may be a reading, which is drawn above the candidate; a table's is a code
+fn hints_reading(im: &str) -> bool {
+    matches!(im, im::PINYIN | im::SHUANGPIN)
 }
 
 // a user's scheme's file as it is now; None for the app's own
