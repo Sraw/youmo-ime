@@ -843,7 +843,7 @@ final class KeyboardViewController: UIInputViewController {
             notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: 8)
         } else if !unkeptSaid, let unread = Typing.shared.takeSchemeUnread() {
             unkeptSaid = true
-            notices.say(unread)
+            notices.say(unread, steady: true)
         } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
             accessSaid = true
             notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)
@@ -931,7 +931,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         guard learning, !Typing.shared.keeps else { return }
         unkeptSaid = true
-        notices.say("这次学的词不保存：词库暂时打不开")
+        notices.say("这次学的词不保存：词库暂时打不开", steady: true)
     }
 
     // a table's 拼: its characters looked up by pinyin

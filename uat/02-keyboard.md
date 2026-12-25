@@ -910,6 +910,7 @@
 - **操作**：点 n i h a o，点空格，看联想（截图）。到 **通用输入** 打开 **空格上屏联想词**，回到空框再打 `nihao` 点空格，等 1 秒看联想（截图）。
 - **预期**：关着时联想词都没有底色（这时空格打空格）；开着时第一个联想词有底色（这时空格上屏它），联想刚出来的 0.3 秒里还没有（这一下空格还是空格）。快速输入这类临时模式里还没打字时也不画（空格打空格，JVM）。
 - **JVM**：app `BarThemeTest.theBarDrawsAsFirstTheOneItIsToldLeads`（含等 0.3 秒才画）；设备上跑。
+- **iOS**：BarUatHarnessTests.testThePredictionSpaceCommitsIsMarked。
 
 ### KB-129 [P2] 「首选加底色」默认关着，新装时不画；打开才画；主题自己给第一个候选设的底色照画
 - **前提**：B0（新装，没动过这个开关）。

@@ -9,16 +9,18 @@ final class Notices {
     private var said = false
     // a notice said to stay until another is said
     private var holding = false
+    // a failure the engine reports: not put away by typing, its time alone
+    private var steady = false
     // a change that is not kept, to be told with what is said of it; once a showing
     private var unkept: Unkept?
     private enum Unkept { case toSay, told }
-    // Android's notice with 撤销; VoiceOver's user has it read out and then its button to reach
-    private static var undoFor: TimeInterval {
+    // Android's times; VoiceOver's user has it read out and then its button to reach
+    private static func time(undo: Bool, steady: Bool) -> TimeInterval {
         if UIAccessibility.isVoiceOverRunning { return 30 }
         #if DEBUG
         if let s = Shared.settings?.double(forKey: Shared.testUndoSecondsKey), s > 0 { return s }
         #endif
-        return 3
+        return TimeInterval(noticeMs(undo: undo, steady: steady)) / 1000
     }
 
     init(_ bar: CandidateBar, turn: ProxyTurn) {
@@ -32,24 +34,27 @@ final class Notices {
 
     /// The engine replied: a notice said goes, one that holds stays.
     func told() {
-        if said, !holding { clear() }
+        if said, !holding, !steady { clear() }
     }
 
     /// What is shown goes, a panel's tabs coming over it.
     func hush() { clear() }
 
     /// [text] said a while, or till another is said where it [holds], [undo] beside it; nil: gone. [lasts]: seconds, for
-    /// what takes longer to read.
+    /// what takes longer to read. [steady]: a failure the engine reports, read though typing goes on.
     func say(_ text: String?, undo: (title: String, id: String, act: () -> Void)? = nil, holds: Bool = false,
-             lasts: TimeInterval? = nil) {
+             lasts: TimeInterval? = nil, steady: Bool = false) {
         clear()
-        var text = text
+        var text = text, lasts = lasts
         if unkept == .toSay {
             unkept = .told
+            // two sentences to read, said once
+            lasts = max(lasts ?? 0, Self.time(undo: true, steady: false))
             text = text.map { "\($0)（\(FullAccess.unkept)）" } ?? FullAccess.unkept
         }
         guard let text else { return }
         holding = holds
+        self.steady = steady
         bar.notice = (text, undo.map { u in
             [(u.title, u.id, nil, { [weak self] in
                 self?.clear()
@@ -58,7 +63,7 @@ final class Notices {
         } ?? [])
         said = true
         if undo == nil { UIAccessibility.post(notification: .announcement, argument: text) } else { bar.focusUndo() }
-        if !holds { leaveAfter(max(lasts ?? 0, Self.undoFor)) { [weak self] in self?.clear() } }
+        if !holds { leaveAfter(max(lasts ?? 0, Self.time(undo: undo != nil, steady: steady))) { [weak self] in self?.clear() } }
     }
 
     /// A setting was changed without 允许完全访问: said with the change's own notice, or alone where it has none.
@@ -77,6 +82,7 @@ final class Notices {
 
     private func clear() {
         holding = false
+        steady = false
         leave?.invalidate()
         said = false
         if bar.notice != nil { bar.notice = nil }

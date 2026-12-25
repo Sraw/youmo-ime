@@ -285,13 +285,18 @@ pub struct Cell {
     pub cut: Option<usize>,
 }
 
+/// The most a word but the first takes of the `bar`, its label and comment `aside`: a wider one is cut.
+pub fn room_of(bar: i32, aside: f32) -> f32 {
+    bar as f32 * BAR_SHARE - aside
+}
+
 /// Wider than its share of the bar, label and comment counted, it would push the rest off the bar unseen. At a
 /// character's end (an emoji of several code points whole), never to fewer than [BAR_LEAST].
 pub fn cut_at(i: usize, word: &[u16], bar: i32, widths: &impl WordWidths) -> Option<usize> {
     if bar <= 0 || code_points(word).count() <= BAR_LEAST {
         return None;
     }
-    let room = bar as f32 * BAR_SHARE - widths.aside(i);
+    let room = room_of(bar, widths.aside(i));
     if widths.start(i, word.len()) <= room {
         return None;
     }

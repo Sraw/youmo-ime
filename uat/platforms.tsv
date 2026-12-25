@@ -64,3 +64,5 @@ ios	ST-653	键盘打不开 App 的页面，对话框不会被换掉
 ios	PR-144	导入资源包和恢复备份各做各的，都不重启 App，不用等
 android	PR-147	iPhone、鸿蒙自己的用例，安卓一直这样
 android,harmony	AX-43	iPhone 自己的用例
+android,harmony	TB-480 TB-481 TB-483	iPhone 自己的用例；安卓、鸿蒙的候选栏和提示见 PY-175 一类用例
+android	TB-482	鸿蒙、iPhone 自己的用例：安卓的引擎列候选时就问字体

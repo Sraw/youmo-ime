@@ -664,6 +664,11 @@ impl RustEngine {
         self.settings(EngineSettings::from(&settings))
     }
 
+    /// The listener's [shows](EngineListener::shows) answers otherwise from now on: what was asked is asked again.
+    pub fn fonts_told(&self) -> Result<(), EngineError> {
+        self.call(None, |e, _| e.fonts_told())
+    }
+
     pub fn use_habits(&self) -> Result<bool, EngineError> {
         self.call(None, |e, _| e.use_habits())
     }

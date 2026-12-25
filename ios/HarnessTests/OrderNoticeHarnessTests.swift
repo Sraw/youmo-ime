@@ -13,4 +13,32 @@ final class OrderNoticeHarnessTests: HarnessCase {
         XCTAssertEqual(notice.label, "候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。")
         assertNoticeWhole()
     }
+
+    /// A line said goes after a second or as one types; one with 撤销 stays three; the engine's own failure two, though one
+    /// types on.
+    // @Uat("TB-483")
+    func testHowLongANoticeStays() throws {
+        try launch()
+        let bar = try XCTUnwrap(sequence(first: h.find("preedit") as? UIView, next: { $0?.superview }).lazy.compactMap { $0 as? CandidateBar }.first)
+        let turn = ProxyTurn()
+        let notices = Notices(bar, turn: turn)
+        func stays(_ say: () -> Void) -> (Bool, Bool, Bool, Bool) {
+            say()
+            let at = [0.9, 0.2, 1.0, 1.0].map { s -> Bool in
+                h.advance(s)
+                return bar.notice != nil
+            }
+            return (at[0], at[1], at[2], at[3])
+        }
+        XCTAssertTrue(stays { notices.say("复制了") } == (true, false, false, false))
+        XCTAssertTrue(stays { notices.say("读不出", steady: true) } == (true, true, false, false))
+        XCTAssertTrue(stays { notices.say("删了", undo: ("撤销", "undo", {})) } == (true, true, true, false))
+        notices.say("复制了")
+        notices.told()
+        XCTAssertNil(bar.notice)
+        notices.say("读不出", steady: true)
+        notices.told()
+        XCTAssertNotNil(bar.notice)
+        notices.forget()
+    }
 }

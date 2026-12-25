@@ -262,11 +262,11 @@ impl Reply {
                     self.aux = text(&aux_up);
                     self.quick_phrase = quick_phrase;
                 }
-                RsHostEvent::Paged { candidates, cursor_index, has_prev, has_next, layout_hint } => {
+                RsHostEvent::Paged { candidates, cursor_index, lead_in, has_prev, has_next, layout_hint } => {
                     self.list(&candidates);
                     self.has_previous_page = has_prev;
                     self.has_next_page = has_next;
-                    (self.total, self.lead, self.lead_in) = (0, 0, 0);
+                    (self.total, self.lead, self.lead_in) = (0, cursor_index, lead_in);
                     self.page_cursor = cursor_index;
                     self.vertical = layout_hint == RsLayoutHint::Vertical;
                 }

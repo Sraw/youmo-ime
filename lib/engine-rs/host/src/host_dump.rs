@@ -307,7 +307,7 @@ pub fn event(e: &HostEvent, out: &mut String) {
             candidates(list, out);
             return;
         }
-        HostEvent::Paged { candidates: list, cursor_index, has_prev, has_next, layout_hint } => {
+        HostEvent::Paged { candidates: list, cursor_index, has_prev, has_next, layout_hint, .. } => {
             let hint = match layout_hint {
                 LayoutHint::NotSet => "NotSet",
                 LayoutHint::Vertical => "Vertical",

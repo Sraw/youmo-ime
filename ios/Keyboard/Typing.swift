@@ -66,6 +66,9 @@ final class Typing {
         /// The bar's 形: shown, and lit while an aux code is typed.
         var auxCodeOffered = false
         var auxCodeOn = false
+        /// The candidate space commits, drawn as the first, after [leadIn] seconds; -1 for none.
+        var lead = -1
+        var leadIn: TimeInterval = 0
 
         static let empty = Shown()
 
@@ -99,6 +102,8 @@ final class Typing {
             syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
+            lead = Int(r.lead)
+            leadIn = TimeInterval(r.leadIn) / 1000
             cursorBack = r.cursorBack
             aux = r.aux
             quick = r.quickPhrase
@@ -420,6 +425,7 @@ final class Typing {
             self.copy = copy
             marks = nil
             lastToggles = []
+            FontGaps.tell(opened) { [weak self] in self?.engine }
             keeps = !Shared.readOnly && opened.keeps()
             noteStore(opened, keeps)
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time

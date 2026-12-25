@@ -75,6 +75,7 @@ final class KeyboardPanels {
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
+        bar.inEnglish = { Typing.shared.english }
         bar.dropPredictions = { turn.run { if !host.endMarks() { host.reply(Typing.shared.dropPredictions()) } } }
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
         bar.syllableTapped = { at in turn.run { host.reply(Typing.shared.tapCode(at)) } }
@@ -107,7 +108,7 @@ final class KeyboardPanels {
         emoji.open = { board in keys.board = board }
         expanded.fetch = { from, count in
             let marks = KeyboardViewController.barMarks.words
-            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: []) } }
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "") } }
             return Typing.shared.candidates(from: from, count: count)
         }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }

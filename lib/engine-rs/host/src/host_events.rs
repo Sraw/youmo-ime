@@ -58,6 +58,8 @@ pub enum HostEvent {
     Paged {
         candidates: Vec<CandidateEntry>,
         cursor_index: i32,
+        /// As [Candidates](Self::Candidates)'s, of [cursor_index].
+        lead_in: i64,
         has_prev: bool,
         has_next: bool,
         layout_hint: LayoutHint,

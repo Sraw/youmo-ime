@@ -224,6 +224,7 @@
 - **操作**：打 `ni`（候选栏出现，右边是展开候选的 ⌄）；长按这个 ⌄。再点框调出键盘，打 `ni` 选「你」上屏，联想出现时点一下 ⌄；收起表格后再长按 ⌄。
 - **预期**：两次长按都让键盘收起，没有展开候选表格；联想时点一下 ⌄ 照常展开联想表格。（点一下 ⌄ 仍是展开候选，见 TB-05 一类用例；docs/keyboard.md 写的在 ⌄ 上往下滑也收起，由人顺手试一下。）
 - **JVM**：`ToolbarUatTest.holdingTheCandidatesExpandButtonHides`（有候选时长按 ⌄ 请求收起、不开表格；联想时点 ⌄ 展开、收起后再长按又收起）；设备上不跑。
+- **iOS**：BarUatHarnessTests.testASwipeDownOnTheListsButtonHides（往下滑也收起）。
 
 ### TB-30 [P2] 复制、剪切后有提示
 - **前提**：B0，点「长文本」框。
@@ -1151,3 +1152,28 @@
 - **前提**：B0，鸿蒙，剪贴板「最近」里有「park」。
 - **操作**：长按它点 **编辑**，直接返回；再点 **编辑**，加上 walk，返回，点 **继续编辑**；点 **取消**，点 **放弃**。
 - **预期**：没改过的直接关；改过的先问，继续编辑时字都在，放弃后这一条没变。
+
+### TB-480 [P1] iOS：太长的候选截短，英文三个词一样宽
+- **前提**：B0，iOS，用户词库里手动加一句十几个字的话。
+- **操作**：打这句话开头两个字的拼音，看候选栏；点截短的那个。换到英文，打 th；再打 inter。
+- **预期**：第一个候选整个写着，栏太窄时缩小；后面的候选最多占半条栏，写不下的末尾是「…」，再后面的候选还看得见；点了上屏的是整句，读屏也念整句。英文候选三个一排、一样宽，占满这一行；有很长的词时它多占一些。
+- **iOS**：BarUatHarnessTests.testALongCandidateIsCutButTheFirst、testEnglishHasThreeEqualPlaces。
+
+### TB-481 [P1] iOS：长拼音跟着光标滚，能拖着看
+- **前提**：B0，iOS。
+- **操作**：打 womenmingtianyiqiqugongyuanchifanranhouhuijiashuijiao；在编码行上往右拖；再打一个字母；长按编码行拖到最左边。
+- **预期**：编码行一直看得见末尾；拖着能看前面的拼音，松手停在那里，光标不动；再打字回到末尾；光标移到开头时开头看得见。
+- **iOS**：BarUatHarnessTests.testALongCodeFollowsTheCursorAndIsDragged。
+
+### TB-482 [P1] 鸿蒙、iOS：系统字体画不出的表情、符号不当候选
+- **前提**：B0，鸿蒙或 iOS，系统比最新的表情旧；刚更新系统或 App 的，先打开键盘等几秒。
+- **操作**：打表情的名字（如 xiao），打开符号候选后打 sheshidu，看候选栏和展开的候选。
+- **预期**：没有显示成方框或拆成两个的表情、符号；画得出的照常出。安卓早就这样。
+- **iOS**：BarUatHarnessTests.testWhatNoFontDrawsIsNoCandidate。
+- **鸿蒙**：harness 的 TypingHarness/whatNoFontDrawsIsNoCandidate；只测一次、记下来见单元测试 FontGaps.test.ets。
+
+### TB-483 [P1] iOS：只说一句的提示停 1 秒，能撤销的停 3 秒
+- **前提**：B0，iOS，没开读屏。
+- **操作**：没选中文字时点文本编辑里的 **复制**；在剪贴板面板删一条。
+- **预期**：前一句约 1 秒后收起，接着打字也收起；带 **撤销** 的停 3 秒。输入法自己报的「没做成」停 2 秒，打字不收。
+- **iOS**：OrderNoticeHarnessTests.testHowLongANoticeStays。
