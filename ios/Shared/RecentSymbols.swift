@@ -1,7 +1,7 @@
 import Foundation
 
-/// The symbol panel's 「最近」 in the App Group, for the app to clear with what was learned: the last used last. Read
-/// anew each time, as the other process may have cleared it.
+/// The symbol panel's 「最近」 in the App Group, for the app to clear with what was learned: the last used last, each with
+/// its time (epoch ms). Read anew each time, as the other process may have cleared it.
 enum RecentSymbols {
     static let limit = 12
     private static let key = "picker_recently_used.symbol"
@@ -10,29 +10,41 @@ enum RecentSymbols {
     private static let clearings = "picker_recently_used.symbol.clearings"
 
     // one value: never seen half written
-    private static func kept(_ settings: UserDefaults?) -> (texts: [String], under: Int) {
+    private static func kept(_ settings: UserDefaults?) -> (picks: [(text: String, at: Int64)], under: Int) {
         let under = settings?.integer(forKey: clearings) ?? 0
         let value = settings?.object(forKey: key)
-        if let d = value as? [String: Any], d["clearings"] as? Int == under { return (d["texts"] as? [String] ?? [], under) }
-        // as kept before the count, never cleared since
-        if under == 0, let old = value as? [String] { return (old, under) }
-        return ([], under)
+        var (texts, times) = ([String](), [Int64]())
+        if let d = value as? [String: Any], d["clearings"] as? Int == under {
+            (texts, times) = (d["texts"] as? [String] ?? [], d["times"] as? [Int64] ?? [])
+        } else if under == 0, let old = value as? [String] {
+            // as kept before the count, never cleared since
+            texts = old
+        }
+        // an older build's have none: as of long ago
+        if times.count != texts.count { times = texts.map { _ in 0 } }
+        return (Array(zip(texts, times).suffix(limit)), under)
+    }
+
+    private static func put(_ picks: [(text: String, at: Int64)], under: Int, _ settings: UserDefaults?) {
+        settings?.set(["texts": picks.map(\.text), "times": picks.map(\.at), "clearings": under], forKey: key)
     }
 
     /// None while [habits] (用我的输入习惯) is off.
     static func list(in settings: UserDefaults?, habits: Bool) -> [String] {
-        habits ? Array(kept(settings).texts.suffix(limit)) : []
+        habits ? kept(settings).picks.map(\.text) : []
     }
 
-    static func use(_ symbol: String, in settings: UserDefaults?, habits: Bool) {
+    static func use(_ symbol: String, at: Date = KeyClock.date(), in settings: UserDefaults?, habits: Bool) {
         guard habits else { return }
-        let (texts, under) = kept(settings)
-        let next = texts.suffix(limit).filter { $0 != symbol } + [symbol]
-        settings?.set(["texts": Array(next.suffix(limit)), "clearings": under], forKey: key)
+        let (picks, under) = kept(settings)
+        let next = picks.filter { $0.text != symbol } + [(symbol, Int64(at.timeIntervalSince1970 * 1000))]
+        put(next.suffix(limit), under: under, settings)
     }
 
-    static func clear(in settings: UserDefaults?) {
-        settings?.set((settings?.integer(forKey: clearings) ?? 0) + 1, forKey: clearings)
-        settings?.removeObject(forKey: key)
+    /// What was used at [from] (epoch ms) or later forgotten; 0: all.
+    static func clear(from: Int64 = 0, in settings: UserDefaults?) {
+        let (picks, under) = kept(settings)
+        settings?.set(under + 1, forKey: clearings)
+        put(picks.filter { $0.at < from }, under: under + 1, settings)
     }
 }
