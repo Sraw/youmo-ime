@@ -307,6 +307,10 @@ export class Settler {
       // the app may have cleared meanwhile, which drops those it would undo: they are not to come in before it
       const fresh = mail.store.read();
       if (fresh.appOk) {
+        // those left are for after it
+        if (clearToDo(fresh).length > 0) {
+          return;
+        }
         now.importAsked = fresh.importAsked;
       }
       // the same one still there is another call's, or for a later field; one not all on the disk waits for another engine

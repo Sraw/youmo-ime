@@ -367,10 +367,12 @@ export class Imports {
           throw new Error('the engine closed, or it is not wanted any more');
         }
       } catch (e) {
-        // not begun: for a later field
-        mail.importTried = 0;
-        this.running = 0;
-        await put(IMPORT_TRIED, 0);
+        // not begun: for a later field. Dropped by a clear, another may have begun since, whose mark this is not to take
+        if (this.running === ask.id) {
+          mail.importTried = 0;
+          this.running = 0;
+          await put(IMPORT_TRIED, 0);
+        }
         throw e as Error;
       }
       try {

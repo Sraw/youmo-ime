@@ -423,13 +423,14 @@ export default function wordFilesTest() {
       const list: ImportAsk = { id: 5, name: '表.txt', words: 2 };
       const other: ImportAsk = { id: 7, name: '词.dict', words: 3 };
       const backup: ImportAsk = { id: 6, name: '学.fxlb', words: -1 };
-      const cleared = (asked: string, all: boolean, done: string = ''): string => {
+      const cleared = (asked: string, all: boolean, done: string = '', tried: number = 0): string => {
         const s = new Settings();
         s.appOk = true;
         s.imeOk = true;
         s.wordsGen = 1;
         s.importAsked = asked;
         s.importDone = done;
+        s.importTried = tried;
         const put = clearAsk(s, all, 1, 0, false, false).find((w: [string, preferences.ValueType]) => w[0] === IMPORT_ASKED);
         const after = mail(0, 0);
         after.importAsked = String(put?.[1] ?? '');
@@ -448,6 +449,9 @@ export default function wordFilesTest() {
       expect(cleared(JSON.stringify(backup), false)).assertEqual(`none; ${gone('学.fxlb')}`);
       expect(cleared(JSON.stringify(list), false)).assertEqual('as it was; ');
       expect(cleared(JSON.stringify(list), true)).assertEqual(`none; ${gone('表.txt')}`);
+      // begun, it may be on its way in: what it brings is then left by a plain clear, and gone with 全部清空
+      expect(cleared(asked(backup, list), false, '', 6)).assertEqual('表.txt; 学.fxlb 可能正在导入：导完再清，里面的词、固定、屏蔽会留下。');
+      expect(cleared(asked(backup, list), true, '', 6)).assertEqual(`none; ${gone('学.fxlb', '表.txt')}`);
       // one done already is none of its business
       expect(cleared(asked(backup, list), false, '{"id":6}')).assertEqual('as it was; ');
     });

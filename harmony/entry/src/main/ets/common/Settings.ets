@@ -731,7 +731,8 @@ export function clearNotes(s: Settings, all: boolean): string[] {
       '重新导出没成，没存走的还是以前那份：那以后的词现在清掉就找不回来了。');
   }
   importsDropped(s, all).forEach((a: ImportAsk) => {
-    out.push(`${a.name} 还没导入，清空后不再导入。`);
+    out.push(!all && a.id === s.importTried ? `${a.name} 可能正在导入：导完再清，里面的词、固定、屏蔽会留下。` :
+      `${a.name} 还没导入，清空后不再导入。`);
   });
   return out;
 }

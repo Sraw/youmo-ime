@@ -976,6 +976,39 @@ export default function settleTest() {
       expect(q.did.join()).assertEqual('import,typed dropped,clear,symbols');
     });
 
+    it('a_word_list_asked_for_after_a_clear_is_there_at_the_end', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.doors.importing = () => {
+        k.doors.importing = () => {};
+        p.clear(true);
+        p.app.put(IMPORT_ASKED, importAskedToo(p.app.read(), { id: 9, name: '乙.txt', words: 1 }));
+      };
+      k.field();
+      await written();
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped,clear all,symbols,import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('乙.txt：导入完成')).assertTrue();
+    });
+
+    it('a_backup_let_go_by_a_plain_clear_leaves_the_mark_of_the_list_begun_after_it', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      queueing(p, false);
+      k.field();
+      p.clear(false);
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('clear,symbols,import,typed dropped');
+      expect(p.app.read().importTried).assertEqual(5);
+    });
+
     it('an_import_that_ended_the_keyboard_leaves_the_next_to_be_done', 0, async () => {
       const p = new Phone();
       importing(p, '甲.txt', '乙.txt');
