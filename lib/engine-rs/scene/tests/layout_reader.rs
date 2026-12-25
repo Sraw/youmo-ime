@@ -235,7 +235,7 @@ fn a_scroll_slot_written_wrong_does_not_read() {
             "direction= is a scroll slot's",
         ),
         (scroll_board("<slot kind=\"scroll\" list=\"nine\" show=\"0\"/>", "number", "<row>"), "show=\"0\" is not"),
-        (scroll_board("<slot kind=\"scroll\" list=\"nine\" show=\"9\"/>", "number", "<row>"), "show=\"9\" is not"),
+        (scroll_board("<slot kind=\"scroll\" list=\"nine\" show=\"21\"/>", "number", "<row>"), "show=\"21\" is not"),
         (
             scroll_board("<slot kind=\"scroll\" list=\"nine\" direction=\"diagonal\"/>", "number", "<row>"),
             "direction=\"diagonal\" is not",
@@ -244,7 +244,7 @@ fn a_scroll_slot_written_wrong_does_not_read() {
             scroll_board("<slot kind=\"scroll\" list=\"nine\"><item text=\"a\"/></slot>", "number", "<row>"),
             "<item> is not allowed in <slot>",
         ),
-        (scroll_board(&slot.repeat(3), "number", "<row>"), "more than 2 scroll slots"),
+        (scroll_board(&slot.repeat(11), "number", "<row>"), "more than 10 scroll slots"),
         (scroll_board(slot, "symbols", "<row>"), "not symbols"),
         (scroll_board(slot, "emoji-search", "<row>"), "not emoji-search"),
         (scroll_board(slot, "letters", "<row split=\"halves\">"), "split in halves"),

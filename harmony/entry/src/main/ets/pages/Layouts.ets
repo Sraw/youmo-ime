@@ -12,6 +12,7 @@ import {
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { LAYOUTS_GEN, layoutFile, layoutSettings, sweepLayouts } from '../common/Layouts';
+import { keepLayoutGestures } from '../common/LayoutGestures';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { schemeRead } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
@@ -25,7 +26,7 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/layout/';
 // pack_layouts::MAX_BYTES: one byte more read tells the engine's page a bigger one
-const MAX_BYTES = 64 * 1024;
+const MAX_BYTES = 128 * 1024;
 // the app's boards this keyboard has that the engine's page does not list (iOS has none of them)
 const MORE_BUILT_IN: string[] = ['k18', 'k14'];
 
@@ -171,6 +172,7 @@ struct LayoutsPage {
     if (store === undefined) {
       return false;
     }
+    keepLayoutGestures(store);
     this.s = store.read();
     try {
       // a save of this page's own may be writing its file now

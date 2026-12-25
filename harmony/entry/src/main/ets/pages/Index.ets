@@ -17,6 +17,7 @@ import { openWeb } from '../common/WebLinks';
 import { HOME_PAGE } from '../common/InputMethods';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { lookForPack, PACK_NAME, PackFound, packLine } from '../common/Packs';
+import { keepLayoutGestures } from '../common/LayoutGestures';
 import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { SystemPacks } from '../common/SystemPacks';
 import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
@@ -122,6 +123,7 @@ struct Index {
         this.finding = false;
         this.look();
         if (store.dataReady) {
+          keepLayoutGestures(store);
           this.sweepVoice();
           this.themeCrashed(store);
         }

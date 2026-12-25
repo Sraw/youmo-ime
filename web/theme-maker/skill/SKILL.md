@@ -144,14 +144,16 @@ metadata:
   <defaults kind="letter" text-size="20" width="fill"/>
   <row>
     <key id="r1c1" label="{group:q}" letters="q" shortcut="g18/q"/>              <!-- App 自带的键：名字照旧 -->
-    <key id="hjk" label="HJK" letters="hjk" swipe-up="(" shortcut="my-k17/hjk"/>  <!-- 自己的键：布局 id/键 id -->
+    <key id="hjk" label="HJK" letters="hjk" shortcut="my-k17/hjk"/>  <!-- 自己的键：布局 id/键 id -->
   </row>
   <include src="grouped-bottom"/>                                                 <!-- App 的底行 -->
 </keyboard>
 ```
 
 - 从 `new layout` 生成的文件改，不要默写：留下的键保留原来的 `shortcut=`、`send=`、`when=`，用户改过的长按和滑动才跟得上。
-- 新键的 `shortcut=` 写「布局 id/键 id」。用了 App 的键名，又在键上写长按、角标、滑动，是不起作用的。
+- 新键的 `shortcut=` 写「布局 id/键 id」。长按、上下滑、双击、长按列表、角标一律不写：布局只管键的位置、样子和点按打什么，这些写了不起作用，由用户在 App 的 按键 → 按键字符和快捷键 里设。
+- 最多 300 个键、300 个点按打出文字的动作。一行键加起来超过整行宽时，App 按比例压窄；超得多时键会太窄，不如分成两行。
+- 码表能不能用看它要的键齐不齐：五笔要 A–Y，自然码要 A–Z，仓颉还要 `*`，二笔还要 `;` 和 `*`。缺了键的码表还用全键盘，`check` 会说缺哪个。
 - 一行的宽度加起来不能超过 `columns=`，用 `width="fill"` 让键平分剩下的。
 - `when="…"` 是条件（哪种输入法、什么输入框时才有这个键），删它之前先看懂它管什么：`references/layout-format.md` 的「条件」。26 键里有几个位置是几个键轮流出现的，挪的时候整组一起挪：`shift`、`apostrophe`、`lookup`、`lookup-on`；`enter`、`confirm`；`comma`、`slash`、`at`；`period`、`dot`。
 - 四个不能少的键：⌫、回车、空格、地球键（切换输入法）。缺了只是警告，但用户会被困住。
@@ -178,7 +180,7 @@ metadata:
 - 主题带了按键音：要在 设置 → 声音与振动 里把 **按键音** 启用（默认跟随系统，系统的触摸音关着就不响），**按键音音色** 保持默认的「跟随主题」。
 - iPhone 版不画主题的背景图，只用颜色和按键样子：带图的主题也把 `background` 等颜色配好。
 
-**旧版 App**：用了新写法的文件，`pack` 会写上最低版本 `min-app`，更旧的 App 会说要更新、不导入。主题只用老写法时 0.6.0 起都能用；用到贴纸、PNG 或 WebP 图标、按状态换图标（`content`）、深色版背景图、宠物要 0.6.3，站在键盘上面的宠物要 0.7.0，写在部位后面的状态（`picker categories:selected`）要 0.7.1。布局最低 0.6.1；从 26 键改的、缺了键的、有滑动列的要 0.6.3；注音、乱序17 的要 0.7.3。用了 0.8.0 加的快捷操作的（`shortcut:symbols`、`shortcut:floating`、`shortcut:tone_1` 这些，见 `references/layout-format.md`）要 0.8.0。用户的 App 比 {{app}} 新时，这份说明仍然能用，新加的写法这里没有：到 https://sraw.github.io/youmo-ime/theme-maker/ 重新下载。
+**旧版 App**：用了新写法的文件，`pack` 会写上最低版本 `min-app`，更旧的 App 会说要更新、不导入。主题只用老写法时 0.6.0 起都能用；用到贴纸、PNG 或 WebP 图标、按状态换图标（`content`）、深色版背景图、宠物要 0.6.3，站在键盘上面的宠物要 0.7.0，写在部位后面的状态（`picker categories:selected`）要 0.7.1。布局最低 0.6.1；从 26 键改的、缺了键的、有滑动列的要 0.6.3；注音、乱序17 的要 0.7.3；超过 150 个键或 100 个打出文字的动作、一行超宽、滑动列多于 2 条或一条显示多于 8 项、文件超过 64 KB 的要 0.8.1。用了 0.8.0 加的快捷操作的（`shortcut:symbols`、`shortcut:floating`、`shortcut:tone_1` 这些，见 `references/layout-format.md`）要 0.8.0。用户的 App 比 {{app}} 新时，这份说明仍然能用，新加的写法这里没有：到 https://sraw.github.io/youmo-ime/theme-maker/ 重新下载。
 
 ## 查什么看哪里
 

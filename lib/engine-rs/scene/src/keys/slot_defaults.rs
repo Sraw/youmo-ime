@@ -36,7 +36,8 @@ pub fn command(id: &KeyId) -> Option<String> {
             let d = c.next().filter(|_| c.next().is_none())?;
             STANDARD_NINE.iter().find(|(k, _)| *k == d).and_then(|(_, l)| of_letters(l))
         }
-        _ => None,
+        // a letter of a user's layout's own name, as the full keyboard's
+        _ => id.own_letter().and_then(|c| of_letters(&c.to_string())),
     }
 }
 

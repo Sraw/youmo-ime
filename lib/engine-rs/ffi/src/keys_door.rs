@@ -18,7 +18,7 @@ use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::{self, KeyCommand, KeyShortcuts};
 use youmo_board::space_cursor::{self, Line, LineRush};
 use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
-use youmo_board::{english_field, key_lists_migration, pending_input, renamed_keys};
+use youmo_board::{english_field, file_gestures, key_lists_migration, pending_input, renamed_keys};
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::key_defaults::NodeFacts;
 use youmo_scene::keys::scroll_defaults::ScrollItem;
@@ -220,6 +220,12 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 o.text(g.key()).number(commands.len() as i32).all(commands, |o, c| o.text(c.key()))
             })
         }
+        // a user's layouts' long presses and swipes made the user's: whether done, then the two texts to store
+        37 => o.flag(file_gestures::done(&i.text(), &i.text())),
+        38 => match file_gestures::moved(&i.text(), &i.text(), &i.texts()) {
+            Some((lists, swipes)) => o.flag(true).text(&lists).text(&swipes),
+            None => o.flag(false),
+        },
         _ => unreachable!("KeyPolicyDoor's op {op}"),
     }
 }

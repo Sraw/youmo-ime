@@ -34,6 +34,17 @@ pub const ORDER: [&str; 17] = [
 const NUMBER: &str = "number";
 const LOOK_UP: &str = "code:U+F0104";
 const TABLE_LOOKUP: &str = "table-lookup";
+// a function key's role, its tap, and the app's key of it; 返回's is the number pad's, which has no name
+const FUNCTION_TAPS: [(&str, &str, &str); 8] = [
+    ("shift", "caps", "fn/shift"),
+    ("enter", "sym:Return", "fn/return"),
+    ("confirm", "sym:Return", "fn/return"),
+    ("lang", "lang", "fn/lang"),
+    ("space", "sym:space", "fn/space"),
+    ("symbols", "layout:Symbol", "fn/symbols"),
+    ("numbers", "layout:Number", "fn/numbers"),
+    ("back", "layout:Text", "back"),
+];
 const CORNER_PREFIXES: [&str; 4] = ["", "keypad:", "commit:", "key:"];
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -56,6 +67,9 @@ pub struct Board {
 pub enum Mode {
     Pack,
     Own,
+    /// As 0.8.0 took a user's layout, a key of a name of its own holding what the file writes: read once more to move
+    /// that into the user's settings.
+    Written,
 }
 
 /// key: the name it was written under, else the key's id.
@@ -129,7 +143,7 @@ fn with_legacy(b: &Board) -> Board {
     for (k, v) in &b.unnamed {
         crate::kt::oput(&mut unnamed, k.clone(), v.clone());
     }
-    Board { popups: b.popups, named: b.named.clone(), unnamed, places: b.places.clone() }
+    Board { unnamed, ..b.clone() }
 }
 
 enum Taken {
@@ -192,7 +206,7 @@ pub fn of_in(
     let mut r = Reading {
         own,
         all,
-        keep_own: mode == Mode::Own || LISTED.contains(&id),
+        mode: if mode == Mode::Pack && LISTED.contains(&id) { Mode::Own } else { mode },
         form: default_marks::variant_of(layout, Some(shape)).form,
         looks_up,
         ignored: Vec::new(),
@@ -209,7 +223,7 @@ pub fn of_in(
             (src.clone(), Fragment { id: f.id.clone(), defaults: holding(&f.defaults, &Held::default()), rows })
         })
         .collect();
-    let popups = r.own.first().map_or(if r.keep_own { layout.popups } else { true }, |b| b.popups);
+    let popups = r.own.first().map_or(if r.mode == Mode::Pack { true } else { layout.popups }, |b| b.popups);
     if !layout.popups && popups {
         r.ignore(Ignored { file: id.into(), line: 0, what: "popups".into(), key: String::new() });
     }
@@ -223,7 +237,7 @@ pub fn of_in(
 struct Reading {
     own: Vec<Board>,
     all: Vec<Board>,
-    keep_own: bool,
+    mode: Mode,
     form: Form,
     looks_up: bool,
     ignored: Vec<Ignored>,
@@ -236,7 +250,24 @@ impl Reading {
         }
     }
 
-    fn take(&self, name: Option<&str>, key_id: Option<&str>, group: bool) -> Taken {
+    // what the app's function key of its role does held, where its tap is that key's
+    fn by_role(&self, a: &KeyAttrs) -> Held {
+        let corner = a.alt.clone().filter(shows);
+        let send = oget(&a.actions, "send").map(String::as_str);
+        let taps = |(role, tap, _): &&(&str, &str, &str)| a.role.as_deref() == Some(*role) && send == Some(*tap);
+        let Some((role, _, name)) = FUNCTION_TAPS.iter().find(taps) else {
+            return Held { alt: corner, ..Held::default() };
+        };
+        let app = |b: &Board| oget(&b.named, *name).or_else(|| oget(&b.unnamed, *name)).cloned();
+        let mut held = Held { alt: corner, ..self.all.iter().find_map(app).unwrap_or_default() };
+        if let Some((_, does)) = key_defaults::FUNCTION_ACTIONS.iter().find(|(r, _)| r == role) {
+            crate::kt::oput(&mut held.actions, "long-press".into(), (*does).into());
+        }
+        held
+    }
+
+    fn take(&self, a: &KeyAttrs, key_id: Option<&str>, group: bool) -> Taken {
+        let name = a.shortcut.as_deref();
         if let Some(name) = name {
             for b in &self.all {
                 if let Some(h) = oget(&b.named, name) {
@@ -251,7 +282,11 @@ impl Reading {
             }
         }
         let place = group.then_some(-1);
-        if self.keep_own { Taken::Written(place) } else { Taken::App(Held::default(), place) }
+        match self.mode {
+            Mode::Pack => Taken::App(Held::default(), place),
+            Mode::Own => Taken::App(self.by_role(a), place),
+            Mode::Written => Taken::Written(place),
+        }
     }
 
     fn note(&mut self, file: &str, line: i32, key: &str, written: &Held, taken: &Held) {
@@ -283,12 +318,12 @@ impl Reading {
         let a = written.attrs.over(under);
         let k = look_up_moved(written, &a, self.looks_up);
         let key_name = a.shortcut.clone().unwrap_or_else(|| k.id.clone());
-        match self.take(a.shortcut.as_deref(), Some(&k.id), k.letters.is_some()) {
+        match self.take(&a, Some(&k.id), k.letters.is_some()) {
             Taken::Written(place) => {
                 let variants = k
                     .variants
                     .iter()
-                    .map(|v| if v.attrs.shortcut.is_some() { self.variant(file, v, &key_name) } else { v.clone() })
+                    .map(|v| if v.attrs.shortcut.is_some() { self.variant(file, v, &a, &key_name) } else { v.clone() })
                     .collect();
                 let h = Held { alt: a.alt.clone(), actions: held(&a.actions), ..Held::default() };
                 with(&k, holding(&k.attrs, &h), k.popup.clone(), k.menu.clone(), variants, place)
@@ -305,16 +340,16 @@ impl Reading {
                 };
                 let w = corner.map_or(w.clone(), |c| besides(&w, c));
                 self.note(file, k.line, &key_name, &w, &taken);
-                let variants = k.variants.iter().map(|v| self.variant(file, v, &key_name)).collect();
+                let variants = k.variants.iter().map(|v| self.variant(file, v, &a, &key_name)).collect();
                 with(&k, holding(&k.attrs, &taken), taken.popup.clone(), taken.menu.clone(), variants, place)
             }
         }
     }
 
-    fn variant(&mut self, file: &str, v: &Variant, key: &str) -> Variant {
+    fn variant(&mut self, file: &str, v: &Variant, under: &KeyAttrs, key: &str) -> Variant {
         let t = match &v.attrs.shortcut {
-            Some(s) => self.take(Some(s), None, false),
-            None => Taken::App(Held::default(), None),
+            Some(_) => self.take(&v.attrs.over(under), None, false),
+            None => Taken::App(Held { alt: v.attrs.alt.clone().filter(shows), ..Held::default() }, None),
         };
         let Taken::App(taken, _) = t else { return v.clone() };
         let w = Held { alt: v.attrs.alt.clone(), actions: held(&v.attrs.actions), ..Held::default() };
@@ -370,6 +405,11 @@ pub fn board(layout: &Layout, fragments: &OMap<String, Fragment>) -> Board {
         .map(|(n, f)| (n, f.place))
         .collect();
     Board { popups: layout.popups, named, unnamed, places }
+}
+
+// a corner that types nothing: 双拼's finals
+fn shows(corner: &Text) -> bool {
+    matches!(corner, Text::Binding { name, .. } if name == "sp-hint")
 }
 
 fn held(actions: &OMap<String, String>) -> OMap<String, String> {

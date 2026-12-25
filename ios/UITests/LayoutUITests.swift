@@ -7,8 +7,8 @@ extension TypingUITests {
         launch(methods: methods)
         // the page's rows without the keyboard over them
         app.terminate()
+        // asked about on the first page, as another app's file is
         start(["-importLayout", "\(dir)/\(file).layout"] + more)
-        open("layouts")
     }
 
     private func key(_ name: String) -> CGRect { app.buttons["key-\(name)"].frame }
@@ -33,6 +33,7 @@ extension TypingUITests {
         XCTAssertTrue(app.switches["layout-slot-engine-pinyin"].waitForExistence(timeout: 10), app.debugDescription)
         for im in ["pinyin", "shuangpin"] { app.switches["layout-slot-engine-\(im)"].switches.firstMatch.tap() }
         app.buttons["layout-slots-done"].tap()
+        open("layouts")
         XCTAssertTrue(app.staticTexts["用在：拼音、双拼"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["layout-azerty"].tap()
         XCTAssertTrue(app.otherElements["layoutPreview"].waitForExistence(timeout: 5), app.debugDescription)
@@ -78,7 +79,6 @@ extension TypingUITests {
         XCTAssertTrue(app.alerts.buttons["用"].waitForExistence(timeout: 10), app.debugDescription)
         app.alerts.buttons["用"].tap()
         app.alerts.buttons["好"].tap()
-        back()
         // each time the board is drawn the keyboard ends, until the app's is
         for _ in 0..<4 {
             typeAgain("key-lang")

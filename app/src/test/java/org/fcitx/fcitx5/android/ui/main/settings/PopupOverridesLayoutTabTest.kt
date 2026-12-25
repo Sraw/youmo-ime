@@ -85,8 +85,8 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(CustomKeyboards.choice("my-k17")!!.drawn)
     }
 
-    private fun openPage() {
-        prefs.set(AppPrefs.getInstance().internal.keyLists, KeyLists.HEADER)
+    private fun openPage(lists: String = KeyLists.HEADER) {
+        prefs.set(AppPrefs.getInstance().internal.keyLists, lists)
         st.activity
         st.open(SettingsRoute.PopupOverrides)
     }
@@ -119,14 +119,14 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(KeyboardHarness.all(we.window!!.decorView).filterIsInstance<TextView>().any { it.text.startsWith(st.s(R.string.shortcut_shared_with, st.s(R.string.shortcut_page_g18))) })
         we.dismiss()
         st.idle()
-        // as the layout writes it: 哈哈 first, then 嘿
+        // what the layout writes held or swiped is not the key's: it is set here alone
         val ha = dialogOf("哈")
         assertTrue(ha.isShowing)
         ha.dismiss()
         st.idle()
         val list = KeyCaps.resolver(st.activity, "my-k17")!!.edit(KeyId("my-k17/ha"))
-        assertEquals(listOf("哈哈", "嘿"), list.items.take(2))
-        assertEquals("哈哈", list.first)
+        assertEquals(emptyList<String>(), list.items)
+        assertNull(list.first)
     }
 
     @Test
@@ -158,7 +158,7 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         k17 { it.replace("<key id=\"ha\"", "<key id=\"ha\" when=\"ime=english\"") }
         assertTrue("ha\" when=\"ime=english\"" in File(dir, "my-k17.xml").readText())
         keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-k17")
-        openPage()
+        openPage("@2\nmy-k17/ha\tset\t*\t哈哈\t嘿")
         clickName("我的 17 键")
         val d = dialogOf("哈")
         fun views() = KeyboardHarness.all(d.window!!.decorView)
@@ -195,12 +195,12 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertTrue(full.isSelected)
     }
 
-    // a key name two layouts share is 共用, edited on its layout with its own default (嘿), not on the app board, which lacks it
+    // a key name two layouts share is 共用, edited on its layout with what the user set (嘿), not on the app board, which lacks it
     @Test
     fun aKeyOfItsOwnNameTwoLayoutsShareIsEditedOnItsLayout() {
         k17()
         val qwerty = BuiltInLayouts(st.activity).text("qwerty")!!.replaceFirst("id=\"qwerty\" name=\"26 键\"", "id=\"my-qw\" name=\"我的 26 键\" based-on=\"qwerty\"")
-            .replaceFirst("  <row>\n    <key id=\"symbols\"", "  <row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"my-k17/ha\"><popup from=\"list\"><item text=\"嘿\"/></popup></key></row>\n  <row>\n    <key id=\"symbols\"")
+            .replaceFirst("  <row>\n    <key id=\"symbols\"", "  <row><key id=\"ha\" label=\"哈\" send=\"commit:哈\" shortcut=\"my-k17/ha\"/></row>\n  <row>\n    <key id=\"symbols\"")
         assertTrue("my-k17/ha" in qwerty)
         File(dir, "my-qw.xml").writeText(qwerty)
         CustomKeyboards.forget("my-qw")
@@ -212,7 +212,7 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         prefs.set(keyboard.englishKeyboardLayout, "")
         keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-k17")
         keyboard.setImKeyboard(InputMethodCatalog.ENGLISH, ImKeyboard.CUSTOM, "my-qw")
-        openPage()
+        openPage("@2\nmy-k17/ha\tset\t*\t嘿")
         clickName("我的 17 键")
         val shared = st.s(R.string.shortcut_shared_tag)
         assertTrue(keyCalled("哈").contentDescription.toString(), keyCalled("哈").contentDescription.endsWith(", $shared"))

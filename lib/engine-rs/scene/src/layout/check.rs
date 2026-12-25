@@ -7,14 +7,16 @@ use super::model::*;
 use super::pack_layouts;
 use super::reader;
 use super::scaled_rows;
+use super::table_keys;
 use crate::categories::{self, Cat};
 use crate::engine::env::{Env, Input, Texts};
 use crate::engine::expand::{self, ExpandedKey, Item};
 use crate::engine::measure::{FixedMeasurer, Material};
+use crate::engine::place;
 use crate::engine::scene_builder::{SceneBuilder, scroll_category};
-use crate::keys::key_defaults::{self, NodeFacts};
+use crate::keys::key_defaults::NodeFacts;
 use crate::keys::scroll_defaults::{self, ScrollItem};
-use crate::keys::{Commit, KeyId, default_marks};
+use crate::keys::{KeyId, default_marks};
 use crate::kt::{OMap, len16, oget, oput};
 use crate::rules::screen_shape;
 use crate::theme::blank_keys;
@@ -155,7 +157,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 17] = [
+pub const FEATURES: [(&str, &str); 19] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -178,10 +180,15 @@ pub const FEATURES: [(&str, &str); 17] = [
     // an older app does not read the layout
     (text::SP_KEYS, "0.8.1"),
     ("commands-081", "0.8.1"),
+    // an older app refuses it: not read but checked, as `lacks`
+    (ROW_WIDE, "0.8.1"),
+    ("limits-081", "0.8.1"),
 ];
 
+const ROW_WIDE: &str = "row-wide";
+
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
-pub const KEYS: [&str; 41] = [
+pub const KEYS: [&str; 43] = [
     // errors
     "read",
     "newer",
@@ -214,7 +221,7 @@ pub const KEYS: [&str; 41] = [
     "commits",
     "theme-blank",
     "unnamed",
-    "held",
+    "gestures",
     "held-letters",
     "held-popups",
     "gap-look",
@@ -224,14 +231,21 @@ pub const KEYS: [&str; 41] = [
     "scroll-tight",
     "backspace-top",
     "expanded-bottom",
-    "table-extras",
+    "table-none",
+    "table-some",
+    ROW_WIDE,
 ];
 
 pub const MAX_ID: usize = 32;
 pub const MAX_NAME: usize = 24;
-pub const MAX_KEYS: usize = 150;
+pub const MAX_KEYS: usize = 300;
 pub const MAX_COMMIT: usize = 64;
-pub const MAX_COMMITS: usize = 100;
+pub const MAX_COMMITS: usize = 300;
+// before 0.8.1
+const OLD_KEYS: usize = 150;
+const OLD_COMMITS: usize = 100;
+const OLD_SCROLLS: usize = 2;
+const OLD_SHOW: i32 = 8;
 pub const MAX_LABEL: usize = 16;
 
 fn family_base(family: &str) -> Option<&'static str> {
@@ -312,7 +326,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     warnings.extend(shown.blank);
     warnings.extend(lacks::pad_letters(layout, &fragments));
     let empty = Vec::new();
-    let commits = new_commits(layout, base, base_frags.as_ref().unwrap_or(&empty), sources.names());
+    let commits = new_commits(layout, base, base_frags.as_ref().unwrap_or(&empty));
     warnings.extend(told(layout, &fragments, &commits, theme));
     if let (Some(b), Some(bf)) = (base, &base_frags) {
         warnings.extend(unnamed(layout, b, bf));
@@ -322,6 +336,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     warnings.extend(held_data(layout, &fragments, sources, held_base.as_deref()));
     warnings.extend(shown.pad_lacks);
     warnings.extend(shown.tight);
+    warnings.extend(shown.wide);
     warnings.extend(scaled_rows::find(layout, &fragments, &all));
     if layout.family != EXPANDED_SIDE && uses_flag(layout, BACKSPACE_TOP) {
         warnings.push(found(0, "backspace-top", &[]));
@@ -329,21 +344,38 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     if layout.family != EXPANDED_BOTTOM && uses_bar(layout) {
         warnings.push(found(0, "expanded-bottom", &[]));
     }
-    if layout.family == "letters" && !table_extras(layout, &fragments) {
-        warnings.push(found(0, "table-extras", &[]));
+    if layout.family == "letters" {
+        warnings.extend(tables_lacking(&table_keys::typed(layout, &fragments)));
     }
     if strict {
         warnings.extend(gap_looks(source));
         warnings.extend(shown.bottom_left);
     }
-    let min_app = min_app_with_warnings(min_app, &warnings);
+    let min_app = min_app_with_warnings(min_app, &warnings, layout.based_on.is_some());
     Report { errors, warnings, family: Some(layout.family.clone()), ims, pads, commits, min_app }
 }
 
-// a board lacking keys, or one blank somewhere, an older app refuses: the file says so
-fn min_app_with_warnings(min_app: String, warnings: &[Finding]) -> String {
-    let v = feature("lacks").unwrap_or(BASE_VERSION);
-    if warnings.iter().any(|w| w.key == "lacks" || w.key == "blank") && newer(v, &min_app) { v.into() } else { min_app }
+// a board lacking keys, one blank somewhere or with a row too wide, an older app refuses: the file says so. A theme's own
+// board with such a row (no `based-on`) it takes, drawing the app's in its place
+fn min_app_with_warnings(min_app: String, warnings: &[Finding], users: bool) -> String {
+    warnings
+        .iter()
+        .filter_map(|w| match w.key.as_str() {
+            "lacks" | "blank" => feature("lacks"),
+            ROW_WIDE if users => feature(ROW_WIDE),
+            _ => None,
+        })
+        .fold(min_app, |v, f| if newer(f, &v) { f.into() } else { v })
+}
+
+// one line where not even the first table can be typed, else one for each that cannot
+fn tables_lacking(typed: &str) -> Vec<Finding> {
+    let missing = |im: &str| Some(table_keys::missing(im, typed)).filter(|m| !m.is_empty());
+    if let Some(m) = missing(table_keys::TABLES[0].0) {
+        return vec![found(0, "table-none", &[&m])];
+    }
+    let lacking = table_keys::TABLES.iter().filter_map(|(im, _)| Some((im, missing(im)?)));
+    lacking.map(|(im, m)| found(0, "table-some", &[im, &m])).collect()
 }
 
 fn includes(layout: &Layout, sources: &Sources, errors: &mut Vec<Finding>) -> OMap<String, Fragment> {
@@ -545,6 +577,9 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     if own_cells(layout).any(|c| matches!(c, Cell::Slot(s) if s.kind == reader::SCROLL)) {
         out.push("scroll");
     }
+    if beyond_080(layout, &acts) {
+        out.push("limits-081");
+    }
     if layout.family == "number" && acts.iter().any(|(_, a)| a == "panel-lock") {
         out.push("number-lock");
     }
@@ -559,6 +594,16 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
         out.push(EXPANDED_BOTTOM);
     }
     out
+}
+
+fn beyond_080(layout: &Layout, acts: &[(i32, String)]) -> bool {
+    let scrolls: Vec<&Slot> = own_cells(layout)
+        .filter_map(|c| if let Cell::Slot(s) = c { (s.kind == reader::SCROLL).then_some(s) } else { None })
+        .collect();
+    own_keys(layout).len() > OLD_KEYS
+        || acts.iter().filter(|(_, a)| a.starts_with("commit:")).count() > OLD_COMMITS
+        || scrolls.len() > OLD_SCROLLS
+        || scrolls.iter().any(|s| s.show > OLD_SHOW)
 }
 
 /// The bar's flags and actions, which do nothing on another board.
@@ -605,7 +650,7 @@ const COMMANDS_081: [&str; 5] = [
 ];
 
 /// 按键: another key's tap.
-const PRESS: &str = "shortcut:press_";
+pub(crate) const PRESS: &str = "shortcut:press_";
 
 fn uses_flag(layout: &Layout, flag: &str) -> bool {
     conditions(layout).iter().any(|c| c.any_of.iter().any(|g| g.iter().any(|t| t.name == flag)))
@@ -718,11 +763,6 @@ fn limits(layout: &Layout) -> Vec<Finding> {
             out.push(found(*line, "commit-long", &[&max]));
         }
     }
-    for (line, alt) in alts(layout) {
-        if first_typed(&alt).map_or(0, |t| len16(&t)) > MAX_COMMIT {
-            out.push(found(line, "commit-long", &[&max]));
-        }
-    }
     if commits.len() > MAX_COMMITS {
         out.push(found(0, "too-many-commits", &[&commits.len().to_string(), &MAX_COMMITS.to_string()]));
     }
@@ -743,133 +783,50 @@ fn all_attrs(k: &Key) -> impl Iterator<Item = &KeyAttrs> {
 
 // <defaults>' and rows' actions counted once however many keys take them
 fn actions(layout: &Layout) -> Vec<(i32, String)> {
+    // what a file writes for a long press or a swipe does nothing, so it is held to nothing
     let mut out: Vec<(i32, String)> =
-        own_keys(layout).into_iter().flat_map(|k| key_actions(k).into_iter().map(move |a| (k.line, a))).collect();
+        own_keys(layout).into_iter().flat_map(|k| taps(k).into_iter().map(move |a| (k.line, a))).collect();
     out.extend(defaults_actions(layout).into_iter().map(|(a, line)| (line, a)));
     out
 }
 
-// a list item without its own send= types its text (SceneBehavior's Listed): checked as a commit:
-fn key_actions(k: &Key) -> Vec<String> {
-    let mut out: Vec<String> = all_attrs(k).flat_map(written).cloned().collect();
-    out.extend(listed(k));
-    out
+fn taps(k: &Key) -> Vec<String> {
+    all_attrs(k).filter_map(tap).cloned().collect()
 }
 
-fn listed(k: &Key) -> Vec<String> {
-    let mut out = Vec::new();
-    for (text, send) in k.popup.iter().flat_map(|p| &p.items) {
-        out.push(format!("commit:{text}"));
-        out.extend(send.clone());
-    }
-    out.extend(k.menu.iter().map(|m| m.action.clone()));
-    out
+fn tap(a: &KeyAttrs) -> Option<&String> {
+    oget(&a.actions, "send")
 }
 
 fn defaults_actions(layout: &Layout) -> Vec<(String, i32)> {
-    let mut out: Vec<(String, i32)> = written(&layout.defaults).map(|a| (a.clone(), 0)).collect();
+    let mut out: Vec<(String, i32)> = tap(&layout.defaults).into_iter().map(|a| (a.clone(), 0)).collect();
     for r in own_rows(layout) {
-        out.extend(written(&r.defaults).map(|a| (a.clone(), r.line)));
+        out.extend(tap(&r.defaults).into_iter().map(|a| (a.clone(), r.line)));
     }
     out
 }
 
-// a key of a base key's id typing that key's text is the base's; a literal alt= with no swipe-up= types as a first, so counts
-fn new_commits(
-    layout: &Layout,
-    base: Option<&Layout>,
-    base_fragments: &OMap<String, Fragment>,
-    app: &HashSet<String>,
-) -> Vec<String> {
-    fn texts(actions: Vec<String>) -> Vec<String> {
-        actions.into_iter().filter_map(|a| a.strip_prefix("commit:").map(str::to_string)).collect()
-    }
-    let typed = |k: &Key, under: &KeyAttrs| -> Vec<String> {
-        let a = k.attrs.over(under);
-        let in_app = |s: Option<&String>| s.is_some_and(|s| app.contains(s));
-        let mut each: Vec<String> = Vec::new();
-        for v in all_attrs(k) {
-            if in_app(v.shortcut.as_ref().or(a.shortcut.as_ref())) {
-                each.extend(oget(&v.actions, "send").cloned());
-            } else {
-                each.extend(written(v).cloned());
-            }
-        }
-        if in_app(a.shortcut.as_ref()) {
-            return each;
-        }
-        each.extend(listed(k));
-        if let Some(Text::Literal(alt)) = &a.alt
-            && oget(&a.actions, "swipe-up").is_none()
-            && let Some(t) = first_typed(alt)
-        {
-            each.push(format!("commit:{t}"));
-        }
-        each
-    };
+// a key of a base key's id typing that key's text is the base's
+fn new_commits(layout: &Layout, base: Option<&Layout>, base_fragments: &OMap<String, Fragment>) -> Vec<String> {
+    let text = |a: String| a.strip_prefix("commit:").map(str::to_string);
     let mut theirs: HashSet<(String, String)> = HashSet::new();
     if let Some(b) = base {
         for k in keys_in(&cells(b, base_fragments)) {
-            for t in texts(key_actions(k)).into_iter().chain(alts_of(k).iter().filter_map(|a| first_typed(a))) {
-                theirs.insert((k.id.clone(), t));
-            }
+            theirs.extend(taps(k).into_iter().filter_map(text).map(|t| (k.id.clone(), t)));
         }
         if b.family == "number" {
             for (id, send) in LEGACY_NUMBER_SENDS {
-                if let Some(t) = send.strip_prefix("commit:") {
-                    theirs.insert((id.to_string(), t.to_string()));
-                }
+                theirs.extend(text(send.to_string()).map(|t| (id.to_string(), t)));
             }
         }
     }
     let mut out = Vec::new();
-    for r in own_rows(layout) {
-        let under = r.defaults.over(&layout.defaults);
-        for k in r.cells.iter().filter_map(as_key) {
-            out.extend(texts(typed(k, &under)).into_iter().filter(|t| !theirs.contains(&(k.id.clone(), t.clone()))));
-        }
+    for k in own_keys(layout) {
+        out.extend(taps(k).into_iter().filter_map(text).filter(|t| !theirs.contains(&(k.id.clone(), t.clone()))));
     }
-    out.extend(texts(defaults_actions(layout).into_iter().map(|(a, _)| a).collect()));
+    out.extend(defaults_actions(layout).into_iter().filter_map(|(a, _)| text(a)));
     out
 }
-
-fn first_typed(alt: &str) -> Option<String> {
-    let item = key_defaults::item_of(alt);
-    (!matches!(item.commit, Commit::Action(_)) && !item.text.is_empty()).then_some(item.text)
-}
-
-fn alts_of(k: &Key) -> Vec<String> {
-    all_attrs(k)
-        .filter_map(|a| match &a.alt {
-            Some(Text::Literal(t)) => Some(t.clone()),
-            _ => None,
-        })
-        .collect()
-}
-
-fn alts(layout: &Layout) -> Vec<(i32, String)> {
-    let mut out: Vec<(i32, String)> =
-        own_keys(layout).into_iter().flat_map(|k| alts_of(k).into_iter().map(move |a| (k.line, a))).collect();
-    out.extend(defaults_alts(layout).into_iter().map(|(a, line)| (line, a)));
-    out
-}
-
-fn defaults_alts(layout: &Layout) -> Vec<(String, i32)> {
-    std::iter::once((&layout.defaults, 0))
-        .chain(own_rows(layout).map(|r| (&r.defaults, r.line)))
-        .filter_map(|(d, line)| match &d.alt {
-            Some(Text::Literal(t)) => Some((t.clone(), line)),
-            _ => None,
-        })
-        .collect()
-}
-
-fn written(a: &KeyAttrs) -> impl Iterator<Item = &String> {
-    a.actions.iter().filter(|(k, _)| ACTION_ATTRS.contains(&k.as_str())).map(|(_, v)| v)
-}
-
-// the rest of KeyAttrs.actions are a key's ways (swipe-axis, repeat, preview), not actions
-pub(crate) const ACTION_ATTRS: [&str; 5] = ["send", "swipe-up", "swipe-down", "long-press", "double-tap"];
 
 // (line, name) of every name a <defaults>, a row's or a key's state gives
 fn given_names(layout: &Layout, with_ids: bool) -> Vec<(i32, String)> {
@@ -980,22 +937,22 @@ fn typed_hidden(layout: &Layout) -> Vec<Finding> {
         };
         text.chars().any(|c| hidden(c) || (u32::from(c) >= SUPPLEMENTARY && hidden_code(u32::from(c))))
     }
-    // KeyDefaults.itemOf decodes a `code:U+202E`, so judge what it types as a commit:
-    let typed = |alt: &str| first_typed(alt).map(|t| format!("commit:{t}"));
     let mut out = Vec::new();
     for k in own_keys(layout) {
         let mut each: Vec<String> = Vec::new();
-        for a in key_actions(k).into_iter().chain(alts_of(k).iter().filter_map(|a| typed(a))) {
+        for a in taps(k) {
             if hides(&a) && !each.contains(&a) {
                 each.push(a);
             }
         }
         out.extend(each.iter().map(|_| found(k.line, "hidden-chars", &[&plain(&k.id)])));
     }
-    let defaults = defaults_actions(layout)
-        .into_iter()
-        .chain(defaults_alts(layout).into_iter().filter_map(|(alt, line)| typed(&alt).map(|t| (t, line))));
-    out.extend(defaults.filter(|(a, _)| hides(a)).map(|(_, line)| found(line, "hidden-chars", &["defaults"])));
+    out.extend(
+        defaults_actions(layout)
+            .into_iter()
+            .filter(|(a, _)| hides(a))
+            .map(|(_, line)| found(line, "hidden-chars", &["defaults"])),
+    );
     out
 }
 
@@ -1037,7 +994,7 @@ fn commands(
     let mut theirs: HashMap<&str, HashSet<String>> = HashMap::new();
     let mut their_names: HashMap<&str, HashSet<KeyId>> = HashMap::new();
     for (k, a) in &base_keys {
-        theirs.entry(&k.id).or_default().extend(key_actions(k));
+        theirs.entry(&k.id).or_default().extend(taps(k));
         their_names
             .entry(&k.id)
             .or_default()
@@ -1079,7 +1036,7 @@ fn commands(
         let kept = if letters.contains(k.id.as_str()) { theirs.get(k.id.as_str()).unwrap_or(&empty) } else { &empty };
         let mut cmds: Vec<String> = Vec::new();
         if held {
-            for c in key_actions(&k) {
+            for c in all_attrs(&k).filter_map(tap).cloned() {
                 if is_command(&c) && !kept.contains(&c) && !taps.contains(&c) {
                     push_new(&mut cmds, c);
                 }
@@ -1219,30 +1176,13 @@ pub(crate) fn groups_of(layout: &Layout, fragments: &OMap<String, Fragment>) -> 
     keys_in(&cells(layout, fragments)).filter_map(|k| k.letters.as_ref().map(|l| l.rows.join(" "))).collect()
 }
 
-/// Whether a table's codes beside the letters, `;` and `*`, can be tapped on it: by a key shown for them (table-extra=)
-/// or one always there that types it. Its file's swipes and long presses are no way to them.
-pub fn table_extras(layout: &Layout, fragments: &OMap<String, Fragment>) -> bool {
-    let rows = layout.parts.iter().flat_map(|part| match part {
-        Part::Row(row) => std::slice::from_ref(row),
-        Part::Include(inc) => oget(fragments, inc.src.as_str()).map_or(&[][..], |f| &f.rows),
-    });
-    let keys: Vec<(&Row, &Key)> = rows.flat_map(|r| r.cells.iter().filter_map(as_key).map(move |k| (r, k))).collect();
-    let types = |(row, k): &(&Row, &Key), extra: &str, sends: &[&str]| {
-        let own = [&row.condition, &k.condition].into_iter().flatten();
-        own.clone().chain(k.variants.iter().map(|v| &v.condition)).flat_map(|c| &c.any_of).flatten().any(|t| {
-            t.name == "table-extra" && !t.negated && t.values.as_ref().is_none_or(|v| v.iter().any(|v| v == extra))
-        }) || own.count() == 0 && oget(&k.attrs.actions, "send").is_some_and(|s| sends.contains(&s.as_str()))
-    };
-    [("semicolon", [";", "shortcut:press_u003b"]), ("star", ["*", "shortcut:press_u002a"])]
-        .iter()
-        .all(|(extra, sends)| keys.iter().any(|k| types(k, extra, sends)))
-}
-
 // 双拼 on a grouped board of every letter, as the engine's types_all takes it
 fn ims(layout: &Layout, fragments: &OMap<String, Fragment>, sources: &Sources) -> Vec<String> {
     let list = |l: &[&str]| l.iter().map(|s| s.to_string()).collect();
     match layout.family.as_str() {
-        "letters" if table_extras(layout, fragments) => list(&["pinyin", "shuangpin", "english", "table"]),
+        "letters" if table_keys::missing(table_keys::TABLES[0].0, &table_keys::typed(layout, fragments)).is_empty() => {
+            list(&["pinyin", "shuangpin", "english", "table"])
+        }
         "letters" => list(&["pinyin", "shuangpin", "english"]),
         "nine" => list(&["pinyin", "shuangpin", "english"]),
         "grouped" => {
@@ -1263,6 +1203,7 @@ struct Shown {
     blank: Vec<Finding>,
     bottom_left: Option<Finding>,
     tight: Vec<Finding>,
+    wide: Vec<Finding>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1449,6 +1390,18 @@ fn im_inputs(ims: &[String]) -> Vec<(String, Input)> {
     out
 }
 
+/// A phone's upright board with a table on: as it is, and with either key a table's codes may need beside the letters.
+pub(crate) fn table_envs() -> Vec<Env> {
+    let input = |extra: Option<&str>| Input {
+        ime: Some("table".into()),
+        table: Some("wbx".into()),
+        table_extra: extra.map(str::to_string),
+        ..Input::default()
+    };
+    let s = &SCREENS[0];
+    [None, Some("semicolon"), Some("star")].map(|e| env(s, false, false, input(e), keys_dp(s, false))).into()
+}
+
 fn env(s: &Screen, compact: bool, split: bool, input: Input, height_dp: i32) -> Env {
     let mut e = Env::new(f64::from(s.width_dp) * DENSITY, f64::from(height_dp) * DENSITY, DENSITY);
     e.landscape = screen_shape::landscape(s.turned, s.width_dp);
@@ -1489,6 +1442,7 @@ fn shown(layout: &Layout, fragments: &OMap<String, Fragment>, scenes: &[Scene]) 
     let mut pad_lacks = Vec::new();
     let mut bottom_left: Option<Finding> = None;
     let mut tight: OMap<i32, Finding> = Vec::new();
+    let mut wide: OMap<i32, Finding> = Vec::new();
     let theme = plain_theme();
     for scene in scenes {
         let built =
@@ -1497,6 +1451,12 @@ fn shown(layout: &Layout, fragments: &OMap<String, Fragment>, scenes: &[Scene]) 
             let k = (p.line, p.message.clone());
             if oget(&errors, &k).is_none() {
                 errors.push((k, found(p.line, "scene", &[&scene.name, &p.message])));
+            }
+        }
+        for w in built.value().iter().flat_map(|s| &s.warnings).filter(|w| w.message.starts_with(place::WIDE)) {
+            if oget(&wide, &w.line).is_none() {
+                let units: Vec<&str> = w.message.split(' ').filter(|t| t.parse::<f64>().is_ok()).collect();
+                wide.push((w.line, found(w.line, ROW_WIDE, &units)));
             }
         }
         let Some(rows) = expand::rows(layout, fragments, &scene.env, None).or_null() else { continue };
@@ -1564,6 +1524,7 @@ fn shown(layout: &Layout, fragments: &OMap<String, Fragment>, scenes: &[Scene]) 
         blank: blank.into_iter().map(|(_, f)| f).collect(),
         bottom_left,
         tight: tight.into_iter().map(|(_, f)| f).collect(),
+        wide: wide.into_iter().map(|(_, f)| f).collect(),
     }
 }
 
@@ -1871,7 +1832,8 @@ mod sight {
     ];
 }
 
-/// A key of an app name writing a long press, corner, swipe or letters other than the app key's: ignored, so the file is told.
+/// What the file writes that does nothing: long presses, swipes and corners (told once, for all its keys), another
+/// letters than the app's key of the name has.
 fn held_data(
     layout: &Layout,
     fragments: &OMap<String, Fragment>,
@@ -1885,9 +1847,6 @@ fn held_data(
         .filter(|i| i.file == layout.id)
         .collect();
     let mut told: Vec<(i32, &str, String)> = Vec::new();
-    for i in ignored.iter().filter(|i| i.line > 0) {
-        push_new(&mut told, (i.line, "held", i.key.clone()));
-    }
     let app = AppKeys::new(sources, base);
     // letters of its own on an app-named key are told apart (giving it its own name is the way)
     for row in own_rows(layout) {
@@ -1910,6 +1869,13 @@ fn held_data(
             Finding::new(line, what, vec![key, board])
         })
         .collect();
+    let mut keys: Vec<(i32, &str)> = Vec::new();
+    for i in ignored.iter().filter(|i| i.line > 0) {
+        push_new(&mut keys, (i.line, &i.key));
+    }
+    if !keys.is_empty() {
+        out.insert(0, found(0, "gestures", &[&keys.len().to_string()]));
+    }
     if let Some(b) = base
         && ignored.iter().any(|i| i.what == "popups")
     {

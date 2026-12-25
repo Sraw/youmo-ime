@@ -460,10 +460,10 @@ fn its_new_commits_are_counted() {
     let own = done(convert(
         &k17().replace("swipe-up=\"keypad:1\"\nshortcut=\"g18/q\"", "swipe-up=\"commit:hello\"\nshortcut=\"fn/mine\""),
     ));
-    assert_eq!(vec!["hello"], own.commits);
+    assert!(own.commits.is_empty());
     let held = done(convert(&k17().replace("swipe-up=\"keypad:1\"", "swipe-up=\"commit:hello\"")));
     assert!(held.commits.is_empty());
-    assert!(held.problems.iter().any(|p| p.key == "held" && p.args[0] == "g18/q"), "{:?}", held.problems);
+    assert!(held.problems.iter().any(|p| p.key == "gestures"), "{:?}", held.problems);
 }
 
 #[test]

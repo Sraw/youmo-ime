@@ -484,8 +484,8 @@ object LayoutReader {
     /** The kinds a board lacks when its app board has them: a scroll slot is the layout's own choice. */
     internal val NEEDED_SLOTS = SLOT_KINDS - SCROLL
     val SCROLL_FAMILIES = listOf("letters", "grouped", "nine", "number", "wide")
-    const val MAX_SCROLLS = 2
-    const val MAX_SHOW = 8
+    const val MAX_SCROLLS = 10
+    const val MAX_SHOW = 20
 
     // a column is drawn on the function keys' block, as the nine keys' side column always was
     const val SCROLL_LOOK = "function"

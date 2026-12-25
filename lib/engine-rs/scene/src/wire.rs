@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -92,6 +92,9 @@ pub type SizeKey = (String, String, i32, u64, u64);
 #[derive(Default)]
 pub struct Sizes {
     known: Mutex<HashMap<SizeKey, TextMetrics>>,
+    // the most kept after a scene: a keyboard that needs more than the cap by itself (300 keys) would else measure
+    // every text again each build. 0: emptied, the next scene made says what it needs
+    room: AtomicUsize,
 }
 
 impl Sizes {
@@ -477,8 +480,12 @@ fn answered<T>(
             return out.0;
         }
         let mut known = measurer.known.lock().unwrap_or_else(|e| e.into_inner());
-        if known.len() > KEPT_SIZES {
+        let room = measurer.room.load(Ordering::Relaxed);
+        if room == 0 {
+            measurer.room.store(KEPT_SIZES.max(2 * known.len()), Ordering::Relaxed);
+        } else if known.len() > room {
             known.clear();
+            measurer.room.store(0, Ordering::Relaxed);
         }
         drop(known);
         match built {
@@ -983,16 +990,15 @@ mod tests {
         }
     }
 
-    #[test]
-    fn sizes_past_the_cap_are_dropped_only_once_a_scene_is_made() {
-        let (t, l) = qwerty();
-        let m = Sizes::default();
-        let many = (0..=KEPT_SIZES).map(|i| (format!("x{i}"), String::new(), 400, 1f64.to_bits(), 0f64.to_bits()));
-        tell_fixed(&m, many.collect());
-        let mut rounds = 0;
-        let mut out = scene_build(&t, &l, ENV, &m);
-        while out[1] == 2 {
-            assert!(m.known.lock().unwrap().len() > KEPT_SIZES, "kept between the builds of one scene");
+    // the sizes a build's answer asks for told, until it has them: how many were asked
+    fn told(t: &ThemeText, l: &LayoutText, m: &Sizes) -> usize {
+        let mut asked = 0;
+        for _ in 0..32 {
+            let out = scene_build(t, l, ENV, m);
+            if out[1] != 2 {
+                assert_eq!(out[..2], [FORMAT, 0]);
+                return asked;
+            }
             let mut b = &out[2..];
             let n = i32::from_le_bytes(b[..4].try_into().unwrap()) as usize;
             b = &b[4..];
@@ -1011,13 +1017,41 @@ mod tests {
                 b = &b[20..];
                 lacking.push((text, font, w, size, ls));
             }
-            tell_fixed(&m, lacking);
-            out = scene_build(&t, &l, ENV, &m);
-            rounds += 1;
-            assert!(rounds < 8);
+            asked += lacking.len();
+            tell_fixed(m, lacking);
         }
-        assert_eq!(out[..2], [FORMAT, 0]);
+        panic!("asked for ever");
+    }
+
+    #[test]
+    fn sizes_past_the_cap_are_dropped_only_once_a_scene_is_made() {
+        let (t, l) = qwerty();
+        let m = Sizes::default();
+        let whole = told(&t, &l, &m);
+        assert_eq!(0, told(&t, &l, &m), "kept across scenes");
+        m.known.lock().unwrap().clear();
+        let many = (0..=KEPT_SIZES).map(|i| (format!("x{i}"), String::new(), 400, 1f64.to_bits(), 0f64.to_bits()));
+        tell_fixed(&m, many.collect());
+        assert_eq!(whole, told(&t, &l, &m), "kept between the builds of one scene");
         assert!(m.known.lock().unwrap().is_empty(), "emptied once made");
+    }
+
+    #[test]
+    fn a_keyboard_of_more_sizes_than_the_cap_is_measured_once() {
+        let (t, _) = qwerty();
+        let keys: String = (0..300u32)
+            .map(|i| {
+                let c = char::from_u32(0x4E00 + i).unwrap();
+                let (open, close) = (if i % 30 == 0 { "<row>" } else { "" }, if i % 30 == 29 { "</row>" } else { "" });
+                format!(r#"{open}<key id="m{i}" label="{c}" send="commit:{c}" width="fill"/>{close}"#)
+            })
+            .collect();
+        let l = LayoutText::user(format!(
+            r#"<keyboard xmlns="https://youmo-ime/layout/1" id="many" based-on="qwerty" name="many" family="letters" columns="10">{keys}</keyboard>"#
+        ));
+        let m = Sizes::default();
+        assert!(told(&t, &l, &m) > KEPT_SIZES);
+        assert_eq!(0, told(&t, &l, &m));
     }
 
     // asked dark, a theme with only a light variant draws it, so its `@dark` rules do not apply; one with both does

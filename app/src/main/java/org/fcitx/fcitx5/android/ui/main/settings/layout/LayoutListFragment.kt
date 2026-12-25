@@ -465,10 +465,11 @@ class LayoutListFragment : Fragment() {
                 .owned()
             return
         }
+        val rows = slots.map { rowName(ctx, it, layout) }
         val checked = BooleanArray(slots.size) { !ask && slots[it] in on }
         AlertDialog.Builder(ctx)
             .setTitle(if (ask) ctx.getString(R.string.layout_use_now_many) else ctx.getString(R.string.layout_use_title, layout.name))
-            .setMultiChoiceItems(names.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setMultiChoiceItems(rows.toTypedArray(), checked) { _, i, on -> checked[i] = on }
             .setPositiveButton(android.R.string.ok) { _, _ -> done(slots.filterIndexed { i, _ -> checked[i] }) }
             .setNegativeButton(if (ask) R.string.layout_use_no else android.R.string.cancel, null)
             .show()
@@ -476,15 +477,19 @@ class LayoutListFragment : Fragment() {
             .apply { sayTableRefused(listView, layout) }
     }
 
+    private fun rowName(ctx: Context, slot: String, layout: CustomChoice): String =
+        if (slot == ImKeyboards.TABLE) LayoutTexts.tablesName(ctx, imName(ctx, slot), layout) else imName(ctx, slot)
+
     private fun sayTableRefused(list: ListView, layout: CustomChoice) {
-        if (ImKeyboards.tableRefused(layout)) list.addFooterView(refusedRow(list), null, false)
+        val lacks = ImKeyboards.tableLacks(ImKeyboards.imOf(ImKeyboards.TABLE), layout)
+        if (lacks.isNotEmpty()) list.addFooterView(refusedRow(list, lacks), null, false)
     }
 
     // a row that cannot be ticked, with why
-    private fun refusedRow(list: ListView): View =
+    private fun refusedRow(list: ListView, lacks: String): View =
         (layoutInflater.inflate(android.R.layout.simple_list_item_multiple_choice, list, false) as TextView).apply {
             val ctx = list.context
-            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, ImKeyboards.TABLE), ctx.getString(R.string.layout_finding_table_extras))
+            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, ImKeyboards.TABLE), LayoutTexts.tableNone(ctx, lacks))
             isEnabled = false
         }
 

@@ -12,12 +12,11 @@ import org.fcitx.fcitx5.android.scene.engine.ExpandedSlot
 import org.fcitx.fcitx5.android.scene.engine.FixedMeasurer
 import org.fcitx.fcitx5.android.scene.engine.Input
 import org.fcitx.fcitx5.android.scene.engine.Item
+import org.fcitx.fcitx5.android.scene.engine.Place
 import org.fcitx.fcitx5.android.scene.engine.SceneBuilder
 import org.fcitx.fcitx5.android.scene.engine.Texts
 import org.fcitx.fcitx5.android.scene.engine.scrollCategory
-import org.fcitx.fcitx5.android.scene.keys.Commit
 import org.fcitx.fcitx5.android.scene.keys.DefaultMarks
-import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.NodeFacts
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
@@ -109,6 +108,9 @@ object LayoutCheck {
         // an older app does not read the layout
         Text.SP_KEYS to "0.8.1",
         "commands-081" to "0.8.1",
+        // an older app refuses it: not read but checked, as `lacks`
+        "row-wide" to "0.8.1",
+        "limits-081" to "0.8.1",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -118,15 +120,15 @@ object LayoutCheck {
         "too-many-keys", "commit-long", "too-many-commits", "label-long", "include", "layout-target", "base", "scene",
         "name-no-slash", "name-prefix", "groups", "hidden-chars", "command",
         // warnings
-        "lacks", "blank", "pad-letters", "no-way", "narrow", "commits", "theme-blank", "unnamed", "held", "held-letters", "held-popups", "gap-look", "pad-lacks", "bottom-left",
-        "split-scaled", "scroll-tight", "backspace-top", "expanded-bottom", "table-extras",
+        "lacks", "blank", "pad-letters", "no-way", "narrow", "commits", "theme-blank", "unnamed", "gestures", "held-letters", "held-popups", "gap-look", "pad-lacks", "bottom-left",
+        "split-scaled", "scroll-tight", "backspace-top", "expanded-bottom", "table-none", "table-some", "row-wide",
     )
 
     const val MAX_ID = 32
     const val MAX_NAME = 24
-    const val MAX_KEYS = 150
+    const val MAX_KEYS = 300
     const val MAX_COMMIT = 64
-    const val MAX_COMMITS = 100
+    const val MAX_COMMITS = 300
     const val MAX_LABEL = 16
 
     /** Builds every scene the layout is shown in (tens of ms on a phone): call it off the main thread. */
@@ -156,26 +158,33 @@ object LayoutCheck {
         base?.let { b -> warnings += LayoutLacks.lacks(layout, fragments, b, baseFragments(b, sources), shown.padNeeds) }
         warnings += shown.blank
         warnings += LayoutLacks.padLetters(layout, fragments)
-        val commits = newCommits(layout, base, base?.let { baseFragments(it, sources) }.orEmpty(), sources.names)
+        val commits = newCommits(layout, base, base?.let { baseFragments(it, sources) }.orEmpty())
         warnings += told(layout, fragments, commits, theme)
         base?.let { b -> unnamed(layout, b, baseFragments(b, sources)).forEach { warnings += it } }
         // names are looked up by the layout's own based-on, as its styles are
         warnings += heldData(layout, fragments, sources, layout.basedOn ?: baseId(layout, sources))
         shown.padLacks.forEach { warnings += it }
         warnings += shown.tight
+        warnings += shown.wide
         warnings += ScaledRows.find(layout, fragments, scenes(layout, ims, pads))
         warnings += BoardOnly.findings(layout, ::usesFlag, actions(layout).map { it.second })
-        if (layout.family == "letters" && !TableExtras.on(layout, fragments)) warnings += Finding(0, "table-extras")
+        if (layout.family == "letters") warnings += TableKeys.findings(TableKeys.typed(layout, fragments))
         if (strict) {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
         }
-        return Report(errors, warnings, layout.family, ims, pads, commits, minAppWithWarnings(minApp, warnings))
+        return Report(errors, warnings, layout.family, ims, pads, commits, minAppWithWarnings(minApp, warnings, layout.basedOn != null))
     }
 
-    // a board lacking keys, or one blank somewhere, an older app refuses: the file says so
-    private fun minAppWithWarnings(minApp: String, warnings: List<Finding>): String =
-        FEATURES.getValue("lacks").takeIf { v -> warnings.any { it.key == "lacks" || it.key == "blank" } && ThemeReader.newer(v, minApp) } ?: minApp
+    // a board lacking keys, one blank somewhere or with a row too wide, an older app refuses: the file says so. A theme's
+    // own board with such a row (no `based-on`) it takes, drawing the app's in its place
+    private fun minAppWithWarnings(minApp: String, warnings: List<Finding>, users: Boolean): String =
+        warnings.filter { users || it.key != "row-wide" }.mapNotNull { FEATURES[WARNED[it.key]] }.fold(minApp, ::newest)
+
+    // by the finding, the feature it is
+    private val WARNED = mapOf("lacks" to "lacks", "blank" to "lacks", "row-wide" to "row-wide")
+
+    private fun newest(a: String, b: String) = if (ThemeReader.newer(b, a)) b else a
 
     private fun includes(layout: Layout, sources: Sources, errors: MutableList<Finding>): Map<String, Fragment> {
         val fragments = HashMap<String, Fragment>()
@@ -230,7 +239,7 @@ object LayoutCheck {
     }
 
     fun minApp(layout: Layout): String =
-        features(layout).mapNotNull { FEATURES[it] }.fold(BASE_VERSION) { v, f -> if (ThemeReader.newer(f, v)) f else v }
+        features(layout).mapNotNull { FEATURES[it] }.fold(BASE_VERSION, ::newest)
 
     fun features(layout: Layout): Set<String> = buildSet {
         if (layout.meta != null) add("meta")
@@ -248,7 +257,9 @@ object LayoutCheck {
         // an older app reads the name as nothing: a dead key, no refusal
         setOf(Text.SP_KEYS).filterTo(this) { labelled(layout, it) }
         addAll(LayoutCommands.features(actions(layout).map { it.second }))
-        if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
+        val scrolls = ownCells(layout).filterIsInstance<Slot>().filter { it.kind == LayoutReader.SCROLL }
+        if (scrolls.isNotEmpty()) add("scroll")
+        if (Limits080.passed(ownCells(layout).count { it is Key }, actions(layout).count { it.second.startsWith("commit:") }, scrolls)) add("limits-081")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
         // a user's (a .theme's own stand in for the app's, which any app reads)
         if (layout.family in ZHUYIN_FAMILIES && layout.basedOn != null) add("zhuyin")
@@ -314,7 +325,6 @@ object LayoutCheck {
         if (keys.size > MAX_KEYS) add(Finding(0, "too-many-keys", listOf(keys.size.toString(), MAX_KEYS.toString())))
         val commits = actions(layout).filter { it.second.startsWith("commit:") }
         commits.filter { it.second.length - "commit:".length > MAX_COMMIT }.forEach { add(Finding(it.first, "commit-long", listOf(MAX_COMMIT.toString()))) }
-        alts(layout).filter { (firstTyped(it.second)?.length ?: 0) > MAX_COMMIT }.forEach { add(Finding(it.first, "commit-long", listOf(MAX_COMMIT.toString()))) }
         if (commits.size > MAX_COMMITS) add(Finding(0, "too-many-commits", listOf(commits.size.toString(), MAX_COMMITS.toString())))
         for (k in keys) {
             for (a in listOf(k.attrs) + k.variants.map { it.attrs }) {
@@ -325,48 +335,24 @@ object LayoutCheck {
     }
 
     // <defaults>' and rows' actions counted once however many keys take them
+    // what a file writes for a long press or a swipe does nothing, so it is held to nothing
     private fun actions(layout: Layout): List<Pair<Int, String>> = ownCells(layout).filterIsInstance<Key>().flatMap { k ->
-        actions(k).map { k.line to it }
+        taps(k).map { k.line to it }
     } + defaultsActions(layout).map { it.second to it.first }
 
-    // a list item without its own send= types its text (SceneBehavior's Listed): checked as a commit:
-    private fun actions(k: Key): List<String> =
-        (listOf(k.attrs) + k.variants.map { it.attrs }).flatMap { written(it) } + listed(k)
-
-    private fun listed(k: Key): List<String> = k.popup?.items.orEmpty().flatMap { listOfNotNull("commit:" + it.first, it.second) } + k.menu.map { it.action }
+    private fun taps(k: Key): List<String> = (listOf(k.attrs) + k.variants.map { it.attrs }).mapNotNull { it.actions["send"] }
 
     private fun defaultsActions(layout: Layout): List<Pair<String, Int>> =
-        written(layout.defaults).map { it to 0 } + layout.parts.filterIsInstance<Row>().flatMap { r -> written(r.defaults).map { it to r.line } }
+        listOfNotNull(layout.defaults.actions["send"]?.let { it to 0 }) +
+            layout.parts.filterIsInstance<Row>().mapNotNull { r -> r.defaults.actions["send"]?.let { it to r.line } }
 
-    // a key of a base key's id typing that key's text is the base's; a literal alt= with no swipe-up= types as a first, so counts
-    private fun newCommits(layout: Layout, base: Layout?, baseFragments: Map<String, Fragment>, app: Set<String>): List<String> {
+    // a key of a base key's id typing that key's text is the base's
+    private fun newCommits(layout: Layout, base: Layout?, baseFragments: Map<String, Fragment>): List<String> {
         fun texts(actions: List<String>) = actions.filter { it.startsWith("commit:") }.map { it.removePrefix("commit:") }
-        fun typed(k: Key, under: KeyAttrs): List<String> {
-            val a = k.attrs.over(under)
-            val each = (listOf(k.attrs) + k.variants.map { it.attrs }).flatMap { v -> if ((v.shortcut ?: a.shortcut) in app) listOfNotNull(v.actions["send"]) else written(v) }
-            if (a.shortcut in app) return each
-            return each + listed(k) + listOfNotNull((a.alt as? Text.Literal)?.text?.takeIf { a.actions["swipe-up"] == null }?.let(::firstTyped)?.let { "commit:$it" })
-        }
-        val legacy = if (base?.family == "number") LegacyNumberKeys.SENDS.filterValues { it.startsWith("commit:") }.map { (id, send) -> id to send.removePrefix("commit:") } else emptyList()
-        val theirs = base?.let { b -> cells(b, baseFragments).filterIsInstance<Key>().flatMap { k -> (texts(actions(k)) + alts(k).mapNotNull(::firstTyped)).map { k.id to it } } }.orEmpty().toSet() + legacy
-        return layout.parts.filterIsInstance<Row>().flatMap { r -> r.cells.filterIsInstance<Key>().flatMap { k -> texts(typed(k, r.defaults.over(layout.defaults))).filter { (k.id to it) !in theirs } } } +
-            texts(defaultsActions(layout).map { it.first })
+        val legacy = if (base?.family == "number") LegacyNumberKeys.SENDS.flatMap { (id, send) -> texts(listOf(send)).map { id to it } } else emptyList()
+        val theirs = base?.let { b -> cells(b, baseFragments).filterIsInstance<Key>().flatMap { k -> texts(taps(k)).map { k.id to it } } }.orEmpty().toSet() + legacy
+        return ownCells(layout).filterIsInstance<Key>().flatMap { k -> texts(taps(k)).filter { (k.id to it) !in theirs } } + texts(defaultsActions(layout).map { it.first })
     }
-
-    private fun firstTyped(alt: String): String? = KeyDefaults.itemOf(alt).takeIf { it.commit !is Commit.Action }?.text?.ifEmpty { null }
-
-    private fun alts(k: Key): List<String> = (listOf(k.attrs) + k.variants.map { it.attrs }).mapNotNull { (it.alt as? Text.Literal)?.text }
-
-    private fun alts(layout: Layout): List<Pair<Int, String>> =
-        ownCells(layout).filterIsInstance<Key>().flatMap { k -> alts(k).map { k.line to it } } + defaultsAlts(layout).map { it.second to it.first }
-
-    private fun defaultsAlts(layout: Layout): List<Pair<String, Int>> = (listOf(layout.defaults to 0) + layout.parts.filterIsInstance<Row>().map { it.defaults to it.line })
-        .mapNotNull { (d, line) -> (d.alt as? Text.Literal)?.let { it.text to line } }
-
-    private fun written(a: KeyAttrs): Collection<String> = a.actions.filterKeys { it in ACTION_ATTRS }.values
-
-    // the rest of KeyAttrs.actions are a key's ways (swipe-axis, repeat, preview), not actions
-    private val ACTION_ATTRS = setOf("send", "swipe-up", "swipe-down", "long-press", "double-tap")
 
     // covers names a <defaults> gives every key under it too (a pack's row named so slipped by once)
     private fun names(layout: Layout, sources: Sources): List<Finding> {
@@ -421,12 +407,10 @@ object LayoutCheck {
             }
             return text.any(::hidden) || supplementary(text).any(::hiddenCode)
         }
-        // KeyDefaults.itemOf decodes a `code:U+202E`, so judge what it types as a commit:
-        fun typed(alt: String) = firstTyped(alt)?.let { "commit:$it" }
         val keys = ownCells(layout).filterIsInstance<Key>().flatMap { k ->
-            (actions(k) + alts(k).mapNotNull(::typed)).filter(::hides).distinct().map { Finding(k.line, "hidden-chars", listOf(plain(k.id))) }
+            taps(k).filter(::hides).distinct().map { Finding(k.line, "hidden-chars", listOf(plain(k.id))) }
         }
-        return keys + (defaultsActions(layout) + defaultsAlts(layout).mapNotNull { (alt, line) -> typed(alt)?.let { it to line } }).filter { hides(it.first) }
+        return keys + defaultsActions(layout).filter { hides(it.first) }
             .map { Finding(it.second, "hidden-chars", listOf("defaults")) }
     }
 
@@ -455,7 +439,7 @@ object LayoutCheck {
     private fun commands(layout: Layout, base: Layout, baseFragments: Map<String, Fragment>, sources: Sources): List<Finding> {
         val appNames = sources.names
         val baseKeys = keysOf(base, baseFragments)
-        val theirs = baseKeys.groupBy({ it.first.id }, { actions(it.first) }).mapValues { (_, a) -> a.flatten().toSet() }
+        val theirs = baseKeys.groupBy({ it.first.id }, { taps(it.first) }).mapValues { (_, a) -> a.flatten().toSet() }
         val theirNames = baseKeys.groupBy({ it.first.id }, { states(it.first, it.second).mapNotNull { s -> s.shortcut?.let(KeyId::of) } })
             .mapValues { (_, n) -> n.flatten().toSet() }
         val named = sources.taps
@@ -474,7 +458,7 @@ object LayoutCheck {
             val taps = if (copied.isEmpty()) emptySet() else states(k, a).mapNotNull { it.actions["send"] }.toSet()
             // a base function key's id made a letter keeps none of its commands (the base's 回车 shown as e)
             val kept = if (k.id in letters) theirs[k.id].orEmpty() else emptySet()
-            val commands = if (!held) emptyList() else actions(k).filter(::isCommand).filter { it !in kept && it !in taps }.distinct()
+            val commands = if (!held) emptyList() else taps(k).filter(::isCommand).filter { it !in kept && it !in taps }.distinct()
             val names = taken.filter { !(KeyId.of(it) in theirNames[k.id].orEmpty() && (k.id in letters || !held)) && it !in copied }
             commands.map { Finding(k.line, "command", listOf(k.id, it)) } + names.map { Finding(k.line, "command", listOf(k.id, "shortcut=$it")) }
         } + defaultsActions(layout).filter { isCommand(it.first) }.map { Finding(it.second, "command", listOf("defaults", it.first)) }
@@ -556,7 +540,7 @@ object LayoutCheck {
     private object Ims {
         // 双拼 on a grouped board of every letter, as the engine's types_all takes it
         fun of(layout: Layout, fragments: Map<String, Fragment>, sources: Sources): List<String> = when (layout.family) {
-            "letters" -> listOf("pinyin", "shuangpin", "english") + listOfNotNull("table".takeIf { TableExtras.on(layout, fragments) })
+            "letters" -> listOf("pinyin", "shuangpin", "english") + listOfNotNull("table".takeIf { TableKeys.missing(TableKeys.TABLES.keys.first(), TableKeys.typed(layout, fragments)).isEmpty() })
             "nine" -> listOf("pinyin", "shuangpin", "english")
             "grouped" -> {
                 val groups = groups(layout, baseFragments(layout, sources))
@@ -576,6 +560,7 @@ object LayoutCheck {
         val blank: List<Finding>,
         val bottomLeft: Finding?,
         val tight: List<Finding>,
+        val wide: List<Finding>,
     )
 
     data class Screen(val widthDp: Int, val turned: Boolean, val tallDp: Int) {
@@ -661,6 +646,10 @@ object LayoutCheck {
         }
     }.ifEmpty { listOf("" to Input()) }
 
+    /** A phone's upright board with a table on: as it is, and with either key a table's codes may need beside the letters. */
+    internal fun tableEnvs(): List<Env> =
+        listOf(null, "semicolon", "star").map { env(SCREENS.first(), compact = false, split = false, Input(ime = "table", table = "wbx", tableExtra = it)) }
+
     private fun env(s: Screen, compact: Boolean, split: Boolean, input: Input, heightDp: Int = keysDp(s, compact)): Env {
         val landscape = ScreenShape.landscape(s.turned, s.widthDp)
         return Env(
@@ -686,9 +675,11 @@ object LayoutCheck {
         val padLacks = ArrayList<Finding>()
         var bottomLeft: Finding? = null
         val tight = LinkedHashMap<Int, Finding>()
+        val wide = LinkedHashMap<Int, Finding>()
         for (scene in scenes(layout, ims, pads)) {
             val built = SceneBuilder(PLAIN, scene.env, FixedMeasurer).build(layout, fragments)
             built.problems().forEach { errors.getOrPut(it.line to it.message) { Finding(it.line, "scene", listOf(scene.name, it.message)) } }
+            built.orNull()?.warnings.orEmpty().filter { it.message.startsWith(Place.WIDE) }.forEach { wide.getOrPut(it.line) { Finding(it.line, "row-wide", it.message.split(' ').filter { t -> t.toDoubleOrNull() != null }) } }
             val rows = Expand.rows(layout, fragments, scene.env).orNull() ?: continue
             val keys = rows.flatMap { it.items }.filterIsInstance<ExpandedKey>()
             val scrolls = rows.flatMap { it.items }.filterIsInstance<ExpandedSlot>().map { it.slot }.filter { it.kind == LayoutReader.SCROLL }
@@ -708,7 +699,7 @@ object LayoutCheck {
             }
             if (bottomLeft == null && (layout.family == "number" || layout.family == "symbols")) bottomLeft = bottomLeft(layout.family, rows.lastOrNull()?.items.orEmpty())
         }
-        return Shown(errors.values.toList(), padNeeds, padLacks, blank.values.toList(), bottomLeft, tight.values.toList())
+        return Shown(errors.values.toList(), padNeeds, padLacks, blank.values.toList(), bottomLeft, tight.values.toList(), wide.values.toList())
     }
 
     // what every number field needs of its pad: the digits by what they type, ⌫, Return, 返回
@@ -809,6 +800,17 @@ object LayoutCheck {
     private fun ownCells(layout: Layout): List<Cell> = layout.parts.filterIsInstance<Row>().flatMap { it.cells }
 }
 
+// what 0.8.0 takes no more than
+private object Limits080 {
+    private const val KEYS = 150
+    private const val COMMITS = 100
+    private const val SCROLLS = 2
+    private const val SHOW = 8
+
+    fun passed(keys: Int, commits: Int, scrolls: List<Slot>): Boolean =
+        keys > KEYS || commits > COMMITS || scrolls.size > SCROLLS || scrolls.any { (it.show ?: 0) > SHOW }
+}
+
 private object Sight {
     // one letter or digit, or 1 to 4 letters, as [seen] reads them: e, ｅ, е, é, qw; not 123, .com, Emoji, nor DEL
     fun readsAsLetters(text: String): Boolean {
@@ -907,12 +909,12 @@ private fun readAsTheApp(text: String, appVersion: String, errors: MutableList<L
     return (parsed as? Parsed.Ok)?.value
 }
 
-/** A key of an app name writing a long press, corner, swipe or letters other than the app key's: ignored, so the file is told. */
+/** What the file writes that does nothing: long presses, swipes and corners (told once, for all its keys), another letters than the app's key of the name has. */
 // outside LayoutCheck for detekt's LargeClass
 private fun heldData(layout: Layout, fragments: Map<String, Fragment>, sources: LayoutCheck.Sources, base: String?): List<LayoutCheck.Finding> {
     val shape = LayoutCheck.baseId(layout, sources) ?: base ?: layout.id
     val ignored = KeyData.of(layout.id, layout, fragments, KeyData.Mode.Own, base, shape = shape).ignored.filter { it.file == layout.id }
-    val told = ignored.filter { it.line > 0 }.map { Triple(it.line, "held", it.key) }.toMutableSet()
+    val told = LinkedHashSet<Triple<Int, String, String>>()
     val app = appKeys(sources, base)
     // letters of its own on an app-named key are told apart (giving it its own name is the way)
     for (row in layout.parts.filterIsInstance<Row>()) for (k in row.cells.filterIsInstance<Key>()) {
@@ -921,7 +923,8 @@ private fun heldData(layout: Layout, fragments: Map<String, Fragment>, sources: 
         if (k.letters != null && letters != null && k.letters.group != letters) told += Triple(k.line, "held-letters", name)
     }
     val held = told.sortedWith(compareBy({ it.first }, { it.second })).map { (line, what, key) -> LayoutCheck.Finding(line, what, listOf(key, (DefaultMarks.appBoard(key, base) ?: base).orEmpty())) }
-    return held + listOfNotNull(base?.takeIf { ignored.any { it.what == "popups" } }?.let { LayoutCheck.Finding(0, "held-popups", listOf(it)) })
+    val gestures = ignored.filter { it.line > 0 }.map { it.line to it.key }.distinct().size
+    return listOfNotNull(gestures.takeIf { it > 0 }?.let { LayoutCheck.Finding(0, "gestures", listOf("$it")) }) + held + listOfNotNull(base?.takeIf { ignored.any { it.what == "popups" } }?.let { LayoutCheck.Finding(0, "held-popups", listOf(it)) })
 }
 
 /** The import's findings print ids and the key page shows names, so the layout name's rule applies; not asked by `loaded`. */

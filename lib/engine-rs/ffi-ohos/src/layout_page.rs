@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::UNIX_EPOCH;
 use youmo_board::custom_layouts::valid_id;
+use youmo_board::file_gestures;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
 use youmo_board::panel_layouts::Panel;
 use youmo_scene::layout::{pack_layouts, user};
@@ -69,13 +70,8 @@ fn keypad(action: &str) -> bool {
 }
 
 /// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts`.
-fn acts(gesture: &str, action: &str) -> bool {
-    match gesture {
-        "send" => COMMANDS.contains(&action) || typed(action) || keypad(action),
-        "swipe-up" => !SYMS.contains(&action) && typed(action),
-        "double-tap" => action == "caps:lock",
-        _ => false,
-    }
+fn acts(action: &str) -> bool {
+    COMMANDS.contains(&action) || typed(action) || keypad(action)
 }
 
 fn dir(home: &Path) -> PathBuf {
@@ -122,6 +118,29 @@ fn ids(home: &Path) -> io::Result<Vec<String>> {
         out.extend(name.strip_suffix(".xml").filter(|id| valid_id(id)).map(String::from));
     }
     Ok(out)
+}
+
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct LayoutGestures {
+    pub lists: String,
+    pub swipes: String,
+}
+
+/// `key_lists` and `key_swipes` with what 0.8.0 took from the user's layouts in [home] moved in, those of [used] first;
+/// None where there is nothing to do, or a file does not read for now.
+pub fn gestures(home: &Path, used: &[String], lists: &str, swipes: &str) -> Option<LayoutGestures> {
+    if file_gestures::done(lists, swipes) {
+        return None;
+    }
+    let mut ids = ids(home).ok()?;
+    ids.sort_by_key(|id| (!used.contains(id), id.clone()));
+    let texts = ids
+        .iter()
+        .filter_map(|id| entry(home, id))
+        .map(|e| (!e.waits).then_some(e.text))
+        .collect::<Option<Vec<_>>>()?;
+    file_gestures::moved(lists, swipes, &texts).map(|(lists, swipes)| LayoutGestures { lists, swipes })
 }
 
 // whole or not at all, through `<id>.xml.tmp` as Settings.ets's DataFiles writes: the keyboard reads it
@@ -287,7 +306,7 @@ impl LayoutPage {
     pub fn open(&self, bytes: &[u8], theme: Option<&ThemeText>) -> LayoutOpened {
         let refused = |said: &str| LayoutOpened { id: String::new(), title: "导入错误".into(), said: said.into() };
         if bytes.len() > pack_layouts::MAX_BYTES {
-            return refused("文件超过 64 KB，布局不会这么大");
+            return refused("文件超过 128 KB，布局不会这么大");
         }
         let Ok(text) = std::str::from_utf8(bytes) else {
             return refused("这个文件不是布局（不是 UTF-8 文本）");
@@ -323,7 +342,7 @@ impl LayoutPage {
             Ask::Panel { panel, said } => ask(said, vec![], panel.family(), false),
             Ask::One { slot: s, said } => ask(said, vec![slot(s, "", false, "")], "", true),
             Ask::Many { title, slots } => {
-                ask(title, slots.into_iter().map(|s| slot(s.id, s.name, s.on, s.refused)).collect(), "", false)
+                ask(title, slots.into_iter().map(|s| slot(s.id, &s.name, s.on, &s.refused)).collect(), "", false)
             }
         }
     }
@@ -435,11 +454,33 @@ mod tests {
         assert!(p.delete("../x").is_err());
     }
 
+    // @Uat("ST-600", "ST-601")
+    #[test]
+    fn what_a_layout_wrote_held_or_swiped_is_moved_once_and_never_from_one_unread() {
+        let home = tempfile::tempdir().unwrap();
+        let key = |id: &str, up: &str| {
+            let head = r#"<keyboard xmlns="https://youmo-ime/layout/1" name="x" family="letters" based-on="qwerty""#;
+            format!(
+                r#"{head} id="{id}"><row><key id="q" label="q" send="q" shortcut="same/q" long-press="{up}"/></row></keyboard>"#
+            )
+        };
+        let put = |id: &str, text: &str| {
+            fs::create_dir_all(dir(home.path())).unwrap();
+            fs::write(file(home.path(), id), text).unwrap();
+        };
+        put("aa", &key("aa", "A"));
+        put("bb", &key("bb", "B"));
+        let moved = gestures(home.path(), &["bb".into()], "", "").unwrap();
+        assert!(moved.lists.contains("same/q\tset") && moved.lists.contains('B'), "{moved:?}");
+        assert!(!moved.lists.contains('A'), "the one in use first: {moved:?}");
+        assert_eq!(gestures(home.path(), &[], &moved.lists, &moved.swipes), None);
+    }
+
     // @Uat("KB-495")
     #[test]
-    fn the_tables_are_told_greyed_for_a_layout_without_semicolon() {
+    fn the_tables_are_told_greyed_for_a_layout_without_a_letter() {
         let home = tempfile::tempdir().unwrap();
-        let text: String = example("azerty").lines().filter(|l| !l.contains("id=\"semicolon\"")).collect();
+        let text: String = example("azerty").replace("send=\"c\"", "send=\"commit:c\"");
         page(home.path(), &[]).save(text.as_bytes()).unwrap();
         let slots = page(home.path(), &[]).ask("azerty", false).slots;
         let greyed: Vec<bool> = slots.iter().map(|s| !s.refused.is_empty()).collect();
@@ -462,24 +503,18 @@ mod tests {
     #[test]
     fn the_keys_harmony_types_are_those_key_rules_names() {
         let rows = [
-            ("send", "sym:BackSpace", true, "the engine's sym: keys the keyboard sends"),
-            ("send", "commit:hi", true, "commit: types its text as it is"),
-            ("send", "code:U+62FC", true, "a table's screen key, by its code"),
-            ("send", "keypad:1", true, "a keypad's digit"),
-            ("send", "sym:KP_Add", true, "the number board's keypad keys"),
-            ("send", "😀", true, "one character, a surrogate pair too, types itself"),
-            ("send", "layout:Symbol", true, "a command the keyboard has"),
-            ("swipe-up", "a", true, "a swipe up types what a tap would"),
-            ("double-tap", "caps:lock", true, "the only double tap the keyboard has"),
-            ("send", "sym:Tab", false, "a sym: key the engine has no use for here"),
-            ("send", "ab", false, "more than one character is no key's text"),
-            ("send", "code:U+62fc", false, "KeyRules.ets's code: takes upper-case hex alone"),
-            ("swipe-up", "sym:space", false, "a swipe up types text, not the engine's keys"),
-            ("swipe-up", "lang", false, "nor does it run a command"),
-            ("long-press", "a", false, "a long press is the keyboard's own, never a layout's"),
-            ("double-tap", "caps", false, "a double tap locks caps or does nothing"),
+            ("sym:BackSpace", true, "the engine's sym: keys the keyboard sends"),
+            ("commit:hi", true, "commit: types its text as it is"),
+            ("code:U+62FC", true, "a table's screen key, by its code"),
+            ("keypad:1", true, "a keypad's digit"),
+            ("sym:KP_Add", true, "the number board's keypad keys"),
+            ("😀", true, "one character, a surrogate pair too, types itself"),
+            ("layout:Symbol", true, "a command the keyboard has"),
+            ("sym:Tab", false, "a sym: key the engine has no use for here"),
+            ("ab", false, "more than one character is no key's text"),
+            ("code:U+62fc", false, "KeyRules.ets's code: takes upper-case hex alone"),
         ];
-        let wrong: Vec<_> = rows.iter().filter(|(g, a, yes, _)| acts(g, a) != *yes).collect();
+        let wrong: Vec<_> = rows.iter().filter(|(a, yes, _)| acts(a) != *yes).collect();
         assert!(wrong.is_empty(), "{wrong:?}");
     }
 
@@ -526,11 +561,7 @@ mod tests {
         assert_eq!(keys("SYMS"), SYMS);
         assert_eq!(keys("KEYPAD"), KEYPAD);
         assert_eq!(quoted("COMMANDS"), COMMANDS);
-        for pattern in [
-            r"/^code:U\+([0-9A-F]{4,6})$/",
-            r"/^(keypad|sym):(\d)$/",
-            "case 'double-tap': return action === 'caps:lock';",
-        ] {
+        for pattern in [r"/^code:U\+([0-9A-F]{4,6})$/", r"/^(keypad|sym):(\d)$/"] {
             assert!(ets.contains(pattern), "{pattern}");
         }
     }

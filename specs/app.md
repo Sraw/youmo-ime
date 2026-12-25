@@ -363,7 +363,7 @@ stored: the nine keys' and grouped keys' letters and digits, `;`) and a symbols 
 (`AsKey` through the keyboard's own resolve as `Source.Popup`, `AsIs`, `Keypad(n)` the number pad's meaning, `Action`
 from a layout's `<item send=…>`), and a first; `KeyDefaults.function` (`COMMA`, `PERIOD`) the one comma and period list and `KeyDefaults.FUNCTION_ACTIONS` the
 action long presses (符 quick phrase, 123 Unicode, opening with nothing listed, never the clipboard; 🌐 the picker, ⇧ caps lock, space), the same on every keyboard and panel;
-`SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
+`SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`) in the app's own boards alone: a theme pack's and a custom layout's never reach it (KeyData, "What a layout says of a key" below); a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
 16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
@@ -1231,7 +1231,7 @@ takes a theme's (主题只管外观, 061-custom-layout §19; `LayoutSource.keyDa
 (`BuiltInKeyData`, generated from the layouts and held to them by `BuiltInKeyDataTest`; a key of no name the app's of its
 id on that board), a group key's corner place the app's key's of its name; what is written of them is not taken. Its
 place, look, tap, group letters, role, name, `repeat=` and `swipe-axis=` stay the pack's. The boards 0.6.1 moves to
-custom layouts (`KeyData.LISTED`) keep what they write on a name the app has not. `SceneLayouts.of` drops what was
+custom layouts (`KeyData.LISTED`) are read as those are, `Mode.Own`. `SceneLayouts.of` drops what was
 read of other sources once the source's key changes. The keyboard choices (the input method pages, ⋯'s 键盘) name
 the theme's layout a keyboard is drawn with (`KeyboardLabels`, `keyboard_themed`, `注音（主题：大字注音）`, the name cut
 at 24 characters; since 0.6.1 only 注音's two boards can be a pack's, the others' being layouts of the user's, `PackLayouts.replaces`); ids stay as the theme format names the boards (`k14/r1c1`,
@@ -1605,7 +1605,7 @@ ime-core's `CustomLayoutChoices.of`, which holds it again to `LayoutCheck.loaded
 identity, limits, includes, targets, its base board exists, names, the groups' shape, `hidden-chars`, `command`; a
 board lacking keys is drawn as it is, a grouped one lacking letters on its own groups, `Groups.shape` alone asked by
 `NineKeyLetters.problem` and `SceneGroups.letters`); one that fails is
-`drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where the layout has `;` and `*`: `table-extra=` keys, keys always there sending them, `tableExtras`; no swipe or long press counts, the file's or the user's; else `LayoutCheck` warns `table-extras` and 用在… shows the tables greyed with it); `effective(…, custom)` draws a layout not usable, not read or refused as its base
+`drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where a tap types every key of that table's codes: `TableKeys`, below); `effective(…, custom)` draws a layout not usable, not read or refused as its base
 (`baseOf`: `based-on` k18/k14/nine, else the full keyboard), the pref left as it is; `shown` gives the built-in
 `Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14 or SHUANGPIN14) and the
 `CustomChoice`. `KeyboardWindow` names such a keyboard `<built-in name>|<id>@<stamp>` (`KeyboardNames`), its maker
@@ -1657,7 +1657,7 @@ is made and at each `onAttached`, `PickerLayout.drawKeys(id@stamp)` putting a ne
 it changed (its `symbol-categories` and `symbol-grid` slots placed as the app's; slots, the nine keys' `nine-side`
 too, are found by `kind=`, the id the layout's own, and a view whose slot the board has not is hidden). The layout's own pad checks (`pads=`, each pad's
 scene, `pad-lacks`, `bottom-left`) are `LayoutCheck`'s at import (L1), as is `split-scaled` (L8: an `on-split="split"`
-board's `split="halves"` row with other than 9 or 10 keys to halve in a scene, scaled when split, `ScaledRows`) and the held warnings (`held`, `held-letters`, `held-popups`, below); the layout page shows the same findings, LayoutCheck run in JS (its 分组字母 box naming a key whose letters leave the app key's `<layout id>/<letters>`, `layout-edit.js`'s `setLetters`, as `merge` and `PackLayouts` do); as it is read only `LayoutCheck.loaded`. 外观 →
+board's `split="halves"` row with other than 9 or 10 keys to halve in a scene, scaled when split, `ScaledRows`) and the held ones (`gestures`, `held-letters`, `held-popups`, below); the layout page shows the same findings, LayoutCheck run in JS (its 分组字母 box naming a key whose letters leave the app key's `<layout id>/<letters>`, `layout-edit.js`'s `setLetters`, as `merge` and `PackLayouts` do); as it is read only `LayoutCheck.loaded`. 外观 →
 布局: a number or symbols card, the app's too, tapped offers 数字键盘用这个 / 符号面板用这个 (one refused under this
 version's rules: why, not set), the one in use says 用在：数字键盘 (the app's where none is chosen; `layout_used_by_unread`
 where it does not read, a file that does not read at all listed under the panel that chose it,
@@ -1676,15 +1676,52 @@ started and defaulted on the app's board of the name (`KeyCaps.defaultBoard`). S
 layout itself (`SceneLayouts.board`: built-in, else `custom(id, stamp)` where drawn), sized by its base. A key of one of
 the app's names is the app's key: a user's layout's `SceneLayout.nodes` are `DefaultMarks.ownNodes`, those names'
 nodes the app's board's (`DefaultMarks.appBoard` from the base KeyData took, `CustomKeyboards.baseOf`), so its long press and corner never follow its
-`letters=` or `alt=` (the layout maker's `defaultMarks` alike). An own name's defaults are what the layout writes
-(`KeyData.keepOwn`); one with a first written and no list has that first as its list (`KeyDefaults.of`), a bare word
-of the vocabulary (`ime-picker`) being an action, none. `LayoutCheck`'s `held` warning tells, by line and key, a key or
-variant of one of the app's names writing data unlike the app's (KeyData's `ignored`, keyed by name), `held-letters` a
-group key writing letters unlike its key's (a key writing none has the app's), `held-popups` a `popups=` not taken. A
-literal `alt=` is held to a commit's rules (`hidden-chars`, `commit-long`) by what it types (`KeyDefaults.itemOf`: a
-`code:U+…` decoded) and, on a key of its own without `swipe-up=`, counted in `commits`; `commits` counts a key of the app's
-name's tap alone (its name as its row's and `<defaults>`' make it). SwipeFates names a custom keyboard by the layout's
+`letters=` or `alt=` (the layout maker's `defaultMarks` alike). An own name's defaults are the app's
+key's of the same letter where its name ends in one (`wubi3/q`, `KeyId::own_letter`), its letters' list for a group key, else none.
+`LayoutCheck`'s `gestures` warning says how many keys of the file write any long press, swipe, double tap or corner (one
+line for the board), `held-letters` a group key writing letters unlike its key's (a key writing none has the app's),
+`held-popups` a `popups=` not taken. Only taps are judged as texts typed (`hidden-chars`, `commit-long`, `commits`). SwipeFates names a custom keyboard by the layout's
 name (`Made.custom`).
+
+### What a layout says of a key, and what it may hold
+
+A layout file says where keys are, how they look and what a tap types (`send=`); what a key does held, swiped or tapped
+twice is the app's settings alone, on every platform, so that one page says what a key does and a layout shared with others
+brings none of its maker's habits. `key_data::of` (keyboard-scene's `KeyData.of`) reads a file's
+`long-press=`, `swipe-up=`, `swipe-down=`, `double-tap=`, `alt=`, `<popup>`, `<menu>` and `popups=` and drops them in
+`Mode::Own` (a custom layout) as in `Mode::Pack` (a theme's); `alt="{sp-hint:…}"`, a 双拼 key's finals, is a label and stays.
+What follows a key's role stays (`by_role`): 🌐's picker, ⇧'s double tap for caps, 返回's lock on the number board, the space
+bar's. The app's built-in boards keep what they write: those are the app's defaults. No platform's touch code reads a layout's
+gesture past this (Android `RustKeyResolver`, iPhone `SceneTouches`, HarmonyOS `KeyboardActs`/`KeyRules`), and the web layout maker
+neither writes nor shows any: `withoutGestures` (`layout-maker.js`) takes them out of a file it opens.
+
+0.8.0 used those of a key with a name of the layout's own. `Mode::Written` reads them once more (`layout::user::written`), and the
+board crate's `file_gestures::moved` puts each the user has not set into `key_lists` and `key_swipes`; the layouts in use
+first, as two may hold one name. The mark `#copied\tlayouts` in both texts says it is done (`done`): a second run, and a
+start after a kill between two writes, changes nothing the user set since. A 0.8.0 backup's texts come without the mark,
+so a restore moves again, never over what the backup set. An unread layout stops it without the mark, to be tried again. Run by Android
+`AppPrefs.moveLayoutGestures` (each start and restore, both texts in one edit), iPhone `SettingsMigration.moveLayoutGestures`
+(the app's start, a restore's end; swipes stored first, then lists; the keyboard only reads, computing the same in memory
+till the app has run), HarmonyOS `LayoutGestures.ets` (the keyboard's settings read, the pages, `Restores.over`). A gesture
+the settings cannot hold (a command on a long press or in a `<menu>`, a double tap) is not kept.
+
+A table may be typed on a `letters` layout with a tap for every key its codes use: `table_keys::TABLES` (Kotlin `TableKeys`):
+五笔 and 五笔拼音 a–y, 自然码 a–z, 仓颉 `*` as well, 二笔 `;` and `*`; held to the tables' own data by a test. The first's
+are in all the others', so one line, `table-none`, says a layout is no table's, else `table-some` names each table it is not
+for. `im_keyboards::table_lacks` is what 用在… greys and says; a table chosen on a layout lacking its key draws the
+full keyboard (`effective`).
+
+Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
+300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board
+is narrowed to it, indents and keys alike (`place.rs` `squeeze`, `Place.kt`), and told (`row-wide`). A file using what 0.8.0 refuses gets
+`min-app` 0.8.1 (`FEATURES`: `limits-081`, `row-wide`), so 0.8.0 answers with 需要幽默输入法 0.8.1 或更新; changing a limit
+means both `check` files, the reader, the feature, docs/layout-format.md and `web/theme-maker/skill/SKILL.md`.
+On an arm64 emulator (benchmark build, medians, layouts of `uat/fixtures/layouts/many.py`, whose texts all shrink to fit; the
+Mac busy) at 100, 200 and 300 keys: the import's check 332, 737, 740 ms; first drawn 75, 88, 96 ms, or 501, 718, 867 ms where no
+text was measured yet; a scene made again 8, 9, 17 ms (4 at 40 keys); a key's press drawn after 50, 74, 49 ms.
+`wire.rs`'s `Sizes` keeps a measurer's text sizes up to twice what one scene needed, not only `KEPT_SIZES`: 300 keys of
+different texts that shrink to fit ask for some 12,000, and with a fixed cap every build measured them again (815 ms, not 17).
+Tests: `layout_check.rs`, `key_data_of.rs`, `file_gestures.rs` and the first two's Kotlin twins, `AppPrefsTest`, iPhone `SettingsMigrationTests`, uat KB-495, ST-600 to ST-602.
 
 The 14 keys (`GroupedKeyboard`, `GroupedKeyboard.Name14`) are 拼音's touch keyboard when
 `pinyinKeyboard` is `Keys14`.
@@ -2373,7 +2410,7 @@ the packs listed) is replaced, as it could not be deleted otherwise. A new pack 
 (`exception_theme_packs`). Every file it names inside its folder (never `theme.xml`) and present; pictures
 (the source photo too) and key images as a 3.0 theme's, a preview `.png`/`.webp` of 512 KB and 2048 px a side, fonts that load, icons of 64 KB in
 `SvgSubset` (paths and plain fills only, numbers within ±1e6 and viewBox sides from 1e-3; no script, link, style or entity: `Xml.parse` takes no DTD); at most
-16 layouts, `.xml`, 64 KB each. Warnings (not refusals): what the reader skips (a later version's names), and
+16 layouts, `.xml`, 128 KB each. Warnings (not refusals): what the reader skips (a later version's names), and
 key text under 3:1 on its keys in a version (`ThemePackCheck`'s contrast). The confirmation
 (`ThemePackDialogs`) shows the preview, author, version, license, the format, that it replaces a pack or a
 3.0 theme of the name, the layouts of the user's its boards would make (`Report.listed`, `ThemeLayoutsToList.convert`;

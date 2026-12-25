@@ -20,6 +20,7 @@ import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate } from '../common/Packs';
 import { SystemPacks } from '../common/SystemPacks';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
+import { withLayoutGestures } from '../common/LayoutGestures';
 import { schemeRead } from '../common/Schemes';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
@@ -548,7 +549,7 @@ export class Typing {
   // what the app's settings page wrote since the last field
   private static readSettings(): void {
     if (Typing.store !== undefined) {
-      Typing.settings = settingsAfter(Typing.settings, Typing.store.read());
+      Typing.settings = withLayoutGestures(Typing.store, settingsAfter(Typing.settings, Typing.store.read()));
       Typing.settings.handwriting = Typing.inkSwitch.after(Typing.settings.handwriting);
     }
     KeyFeedback.set(Typing.settings.haptic, Typing.settings.sound);

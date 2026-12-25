@@ -667,9 +667,6 @@
       ['filter_kind', '切换笔画/声调筛选'], ['singles', '全/单（只列单字）'], ['tone_1', '一声'], ['tone_2', '二声'], ['tone_3', '三声'], ['tone_4', '四声'], ['toolbar', '展开/收起工具栏'],
     ],
   };
-  /** The attributes of a key's actions, in the panel's order, with their names. */
-  const ACTIONS = [['send', '点按'], ['long-press', '长按'], ['swipe-up', '上滑'], ['swipe-down', '下滑'], ['double-tap', '双击']];
-
   const PRESS = 'shortcut:press_';
   const pressText = (c) => PRESS + (/[a-z]/.test(c) ? c : 'u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
@@ -688,76 +685,10 @@
     return type === 'char' || type === 'other' ? arg : type + ':' + arg;
   }
 
-  const BOARD_OF = { full: '26 键', g14: '14 键', g18: '18 键', t9: '九键', zy9: '注音九键', zyfull: '注音全键盘', num: '数字键盘', fn: '功能键' };
-
-  /**
-   * Why a key's actions but its tap are not the layout's to say (§9, §19.2): it shares a name with the app's
-   * keys (or has none: its base's key's), what the user sets in the app goes for both. Null: its own name, all of them
-   * its layout's defaults. [prefixes]: the app's name prefixes (layoutFormat's).
-   */
-  function sharedName(a, prefixes) {
-    const s = a.shortcut;
-    if (!s) return '长按、上下滑和双击跟原来那块键盘上同 id 的键一样，在 App 的「按键 → 按键字符和快捷键」里设';
-    const at = s.indexOf('/');
-    const form = at < 0 ? 'fn' : s.slice(0, at);
-    if (at >= 0 && !prefixes.includes(form)) return null;
-    const key = at < 0 ? s : s.slice(at + 1);
-    return '长按、上下滑和双击跟 App 自带的「' + (BOARD_OF[form] || form) + ' ' + (form === 'fn' ? key : key.toUpperCase()) + '」一样，在 App 的「按键 → 按键字符和快捷键」里设';
-  }
-
-  /**
-   * The cell's long press as written: null where it has no <popup> (its character's built-in list), else
-   * `{from, preset, items: [{text, send}]}` (`from` preset where it says none, as the reader takes it).
-   */
-  function popupOf(xml, at) {
-    const c = cellAt(parse(xml), at);
-    if (!c) return null;
-    const text = xml.slice(c.start, c.end);
-    const pop = F.elements(text, 'popup')[0];
-    if (!pop) return null;
-    const a = attrs(pop);
-    const items = F.elements(text.slice(pop.start, pop.end), 'item').map((x) => ({ text: attrs(x).text || '', send: attrs(x).send ?? null }));
-    return { from: a.from || 'preset', preset: a.preset ?? null, items };
-  }
-
-  /**
-   * [xml] with the cell's long-press list [items] (texts), what the app shows unless the user set one: a <popup> of
-   * its own changed in place (its tag's other attributes, as-is= and the rest, kept; only its items new), else one
-   * from="list" put in, an item whose text stays keeping its send=; no items: the <popup> gone (a list of none is no list).
-   */
-  function setPopup(xml, at, items) {
-    const c = cellAt(parse(xml), at);
-    if (!c || c.name !== 'key') return xml;
-    const ind = indentAt(xml, c.start);
-    let text = xml.slice(c.start, c.end);
-    const pop = F.elements(text, 'popup')[0];
-    // an item kept (its text still there) keeps what it sends
-    const sends = new Map(pop ? F.elements(text.slice(pop.start, pop.end), 'item').map((x) => [attrs(x).text, attrs(x).send]) : []);
-    const inner = items.map((t) => el('item', { text: t, send: sends.get(t) })).join('');
-    if (pop && !items.length) text = cut(text, pop.start, pop.end);
-    else if (pop) {
-      const tag = LM.withAttr(LM.withAttr(pop.tag, 'from', 'list'), 'preset', null).replace(/\s*\/>$/, '>');
-      text = put(text, pop.start, pop.end, tag + inner + '</popup>');
-    } else if (items.length) {
-      const list = '<popup from="list">' + inner + '</popup>';
-      if (c.tag.endsWith('/>')) text = c.tag.replace(/\s*\/>$/, '>') + '\n' + ind + '  ' + list + '\n' + ind + '</key>';
-      else text = put(text, c.tag.length, c.tag.length, '\n' + ind + '  ' + list);
-    }
-    // a key left with nothing inside closes itself
-    const open = F.elements(text, 'key')[0].tag;
-    if (!open.endsWith('/>') && !text.slice(open.length, -'</key>'.length).trim()) text = open.replace(/>$/, '/>');
-    return put(xml, c.start, c.end, text);
-  }
-
-  /** A long-press list as the form writes it: spaces between, an item with a space in it in quotes (`"` in one doubled). */
-  function listText(items) {
-    const quoted = (t) => '"' + t.replace(/"/g, '""') + '"';
-    const plain = items.map((t) => (/\s/.test(t) ? quoted(t) : t)).join(' ');
-    return listItems(plain).join('\0') === items.join('\0') ? plain : items.map((t) => (/[\s"]/.test(t) ? quoted(t) : t)).join(' ');
-  }
-  /** What [listText] wrote, or a person typed, item by item; a quote with no other end is itself. */
-  function listItems(text) {
-    return [...text.matchAll(/"((?:[^"]|"")+)"(?=\s|$)|(\S+)/g)].map((m) => (m[1] != null ? m[1].replace(/""/g, '"') : m[2]));
+  /** Whether the key is one of the app's by its name (or has none: its base's key's). [prefixes]: the app's name prefixes (layoutFormat's). */
+  function appNamed(a, prefixes) {
+    const at = (a.shortcut || '').indexOf('/');
+    return at < 0 || prefixes.includes(a.shortcut.slice(0, at));
   }
 
   /** [units] snapped as a width is dragged (§12.3): to 0.5, to 1 (1 %) on a board of [columns] 100; 0.5 to 100. */
@@ -804,10 +735,10 @@
   }
 
   root.YoumoLayoutEdit = {
-    PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
+    PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow, spans,
     freeId, letterKey, groupLabel, spLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
-    labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
+    labelParts, labelProblem, labelText, actionParts, actionText, appNamed, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

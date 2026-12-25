@@ -14,6 +14,7 @@ import { BackupTasks, Exported } from './BackupTasks';
 import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
 import { BAR_WORKS } from './BarButtons';
 import { undoneText } from './BackupTexts';
+import { keepLayoutGestures } from './LayoutGestures';
 import { LAYOUTS_DIR } from './Layouts';
 import { BaseShelf } from './BaseShelf';
 import { unpackBuiltIns } from './BuiltInThemes';
@@ -407,7 +408,7 @@ export class Restores {
 
   // the files may be others now
   private over(): Promise<void> {
-    return this.store.reread([[RESTORING, committed(this.group)]]);
+    return this.store.reread([[RESTORING, committed(this.group)]]).then(() => keepLayoutGestures(this.store));
   }
 
   // at the app's start, and before anything else is done: what was committed is gone on with

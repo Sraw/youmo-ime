@@ -150,8 +150,14 @@ fn indents_gaps_heights_and_overflow() {
     near(360.0, key(&s, "c").bounds.width(), "three fills share the row");
     assert_eq!(None, at(&s, 900.0, 600.0), "the gap at the row's end is not a key's");
     let over = layout(&board("10", r#"<row><key id="a" label="a" width="6"/><key id="b" label="b" width="6"/></row>"#));
-    let p = built(&env, &over).problems().to_vec();
-    assert!(p.len() == 1 && p[0].message.contains("12 units wide"), "{p:?}");
+    let s = scene_of(&env, &over, &material_light());
+    near(540.0, key(&s, "a").bounds.width(), "squeezed to the board");
+    assert_eq!(1080.0, key(&s, "b").bounds.right);
+    assert!(s.warnings.len() == 1 && s.warnings[0].message.contains("12 units wide"), "{:?}", s.warnings);
+    let inset = layout(&board("10", r#"<row indent="4" end-indent="1"><key id="a" label="a" width="15"/></row>"#));
+    let s = scene_of(&env, &inset, &material_light());
+    let a = key(&s, "a").bounds;
+    assert_eq!((216.0, 1026.0), (a.left, a.right), "indents as well");
 }
 
 #[test]

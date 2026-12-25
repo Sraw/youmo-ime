@@ -22,7 +22,7 @@ pub fn named<T: Copy + std::fmt::Debug>(all: &[T], name: &str) -> Option<T> {
     all.iter().copied().find(|t| constant(t) == name)
 }
 
-/// id|family|base|groups|drawn|extras|stamp|pads.
+/// id|family|base|groups|drawn|every table's keys|stamp|pads.
 pub fn choice(s: &str) -> CustomChoice {
     let p: Vec<&str> = s.split('|').collect();
     CustomChoice {
@@ -32,7 +32,7 @@ pub fn choice(s: &str) -> CustomChoice {
         based_on: Some(p[2].to_owned()).filter(|b| !b.is_empty()),
         groups: list(p[3], ','),
         drawn: p[4] == "1",
-        table_extras: p[5] == "1",
+        table_keys: if p[5] == "1" { "abcdefghijklmnopqrstuvwxyz;*".into() } else { String::new() },
         stamp: p[6].into(),
         pads: list(p[7], ','),
     }

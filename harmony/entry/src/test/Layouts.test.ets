@@ -31,7 +31,7 @@ function read(id: string, text: string): UserLayout | null {
   return {
     id: id, name: `名${id}`, family: family, basedOn: family === 'nine' ? 'nine' : family === 'grouped' ? 'k14' : family === 'luan17' ? 'luan17' : 'qwerty',
     problems: text.endsWith('!') ? [{ line: 3, key: 'newer', args: ['9.9'] }] : [], cells: [], version: '1.0',
-    uses: uses, typedAs: back, ownKeys: family === 'grouped' ? ['ab', 'c'] : []
+    uses: uses, typedAs: back, ownKeys: family === 'grouped' ? ['ab', 'c'] : [], tables: drawn && family === 'letters' ? ['engine-wubi'] : []
   };
 }
 
@@ -117,6 +117,18 @@ export default function layoutsTest() {
       f.broken = 13900005;
       expect(layoutsIn(f, reader).every((e: LayoutEntry) => e.waits)).assertTrue();
       expect(all.some((e: LayoutEntry) => e.waits)).assertFalse();
+    });
+
+    // @Uat("KB-495")
+    it('aTableWhoseKeysTheLayoutLacksIsTypedOnTheFullKeyboard', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('a'), 'a:letters');
+      const s = new Settings();
+      put(s, keyboardPicked(s, TABLE, FULL, `${CUSTOM} a`));
+      const k = new ChosenLayouts(reader);
+      expect(k.choose(s, 0, f)).assertTrue();
+      expect(k.drawn('Text', TABLE, 'engine-wubi')?.id).assertEqual('a');
+      expect(k.drawn('Text', TABLE, 'engine-erbi')).assertUndefined();
     });
 
     it('theKeyboardDrawsTheOneChosenAndReadsItOnceWhileItsFileIsAsItWas', 0, () => {

@@ -37,6 +37,7 @@ import java.util.zip.ZipOutputStream
 
 /** `key_lists` made once from 0.5.2's and the betas' long presses, those kept for a downgrade, a backup's migrated after import, direct boot's migrated in memory. */
 @RunWith(RobolectricTestRunner::class)
+@Config(application = FcitxApplication::class)
 class KeyListsUpgradeTest {
 
     private val app = RuntimeEnvironment.getApplication()
@@ -61,8 +62,8 @@ class KeyListsUpgradeTest {
         started()
         // marked copied: the full and nine keyboards' later settings are never taken for old ones of 乱序17 and 笔画
         // contract: the stored key_lists text a start writes (`@2` then the `#copied` marks), as 0.7.0 and later read it
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
-        assertEquals(setOf("luan17", "stroke", "stroke0"), SwipeSlots.parse(sp.getString(AppPrefs.KEY_SWIPES, null)!!).copied)
+        assertEquals("@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
+        assertEquals(setOf("layouts", "luan17", "stroke", "stroke0"), SwipeSlots.parse(sp.getString(AppPrefs.KEY_SWIPES, null)!!).copied)
     }
 
     @Test
@@ -90,7 +91,7 @@ class KeyListsUpgradeTest {
         // 全部恢复默认 writes the empty lists: the old ones, still stored, never come back
         sp.edit { putString(AppPrefs.KEY_LISTS, KeyLists.HEADER) }
         started()
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
+        assertEquals("@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
     }
 
     @Test
@@ -108,7 +109,7 @@ class KeyListsUpgradeTest {
     fun aWrongTypeIsMigratedNeverACrash() {
         sp.edit { putInt(AppPrefs.KEY_LISTS, 3); putInt(AppPrefs.POPUP_OVERRIDES, 1) }
         started()
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
+        assertEquals("@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0", stored())
         sp.edit { putString(AppPrefs.KEY_LISTS, " "); v052() }
         started()
         assertEquals(UserList(false, listOf("!", "1", "Q")), KeyLists.parse(stored())!![KeyId("full/q")])
@@ -160,7 +161,6 @@ class KeyListsUpgradeTest {
     }
 
     @Test
-    @Config(application = FcitxApplication::class)
     @Uat("ST-108", "KB-143")
     fun aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept() {
         val old = imported("key-lists-052", mapOf(AppPrefs.POPUP_OVERRIDES to "q ! 1 Q\nw", AppPrefs.T9_SYMBOLS to "1 . ,"))
@@ -170,15 +170,14 @@ class KeyListsUpgradeTest {
         assertEquals(listOf("1", ".", ","), lists[KeyId("t9/1")]?.items)
         val new = imported("key-lists-060", mapOf(AppPrefs.KEY_LISTS to "@2\nfull/w\toff", AppPrefs.POPUP_OVERRIDES to "w 2"))
         // 0.6's kept, its 乱序17 (and 笔画) keys copied once
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
+        assertEquals("@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
         assertEquals(UserList.Off, cache(new).current[KeyId("full/w")])
         started(new)
-        assertEquals("@2\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
+        assertEquals("@2\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0\nfull/w\toff\nluan17/w\toff", new.storedKeyLists())
     }
 
     // a backup from before 笔画's keys were its own copies the nine keys' once; one after keeps 笔画's as they were
     @Test
-    @Config(application = FcitxApplication::class)
     @Uat("TBL-70")
     fun aBackupCopiesTheNineKeysToStrokesOnceOrKeepsStrokesOwn() {
         val before = imported("key-lists-063", mapOf(AppPrefs.KEY_LISTS to "@2\n#copied\tluan17\nt9/2\toff"))
@@ -191,12 +190,12 @@ class KeyListsUpgradeTest {
         val after = imported("key-lists-070", mapOf(AppPrefs.KEY_LISTS to own, AppPrefs.KEY_SWIPES to swipes))
         val kept = KeyLists.parse(after.storedKeyLists())!!
         assertEquals(KeyLists.parse(own)!!.lists, kept.lists)
-        assertEquals(setOf("luan17", "stroke", "stroke0"), kept.copied)
+        assertEquals(setOf("layouts", "luan17", "stroke", "stroke0"), kept.copied)
         assertEquals(null, kept[KeyId("stroke/2")])
         assertEquals(UserList(false, listOf("x")), cache(after).current[KeyId("stroke/3")])
         val slots = SwipeSlots.parse(app.getSharedPreferences("key-lists-070", Context.MODE_PRIVATE).getString(AppPrefs.KEY_SWIPES, null)!!)
         assertEquals(SwipeSlot.Text("w"), slots.resolve("stroke/0", false))
-        assertEquals(setOf("luan17", "stroke", "stroke0"), slots.copied)
+        assertEquals(setOf("layouts", "luan17", "stroke", "stroke0"), slots.copied)
     }
 
     // the device-protected copy is 0.5.2's, never migrated (dropRetired runs unlocked only): read migrated, nothing written
@@ -221,7 +220,6 @@ class KeyListsUpgradeTest {
 
     // unlocked, the lists go to the device-protected copy and the old ones are removed there
     @Test
-    @Config(application = FcitxApplication::class)
     fun theListsAreCopiedForBeforeTheFirstUnlock() {
         sp.edit { v052() }
         val prefs = started()
@@ -240,7 +238,6 @@ class KeyListsUpgradeTest {
 
     // not migrated yet: the copy's own old ones migrated in memory, never a `@1` that would hide them for good, and kept
     @Test
-    @Config(application = FcitxApplication::class)
     fun noListsStoredNoneCopied() {
         val prefs = AppPrefs(sp)
         val de = PreferenceManager.getDefaultSharedPreferences(app.createDeviceProtectedStorageContext())
@@ -252,7 +249,6 @@ class KeyListsUpgradeTest {
 
     // key_lists not stored after a sync that dropped the old ones there: copied again, direct boot never left with neither
     @Test
-    @Config(application = FcitxApplication::class)
     fun noListsStoredTheOldOnesCopied() {
         sp.edit { clear(); putString(AppPrefs.POPUP_OVERRIDES, "q ?") }
         val prefs = AppPrefs(sp)

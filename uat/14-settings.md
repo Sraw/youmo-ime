@@ -847,7 +847,7 @@
 - **JVM**：`PopupOverridesFragmentTest$Row.anEmptiedListIsOffItsRowGoneToo`（删光后没有那一行）；点按设备上跑。
 
 ### ST-115 [P1] 主题包的布局读得出、摆不下：画 App 自带的那个键盘，照常打字
-- **前提**：B0-设置；**输入法 → 拼音** 的 **键盘** 选「14 键」。导入一个主题包，`layouts/k14.xml` 读得出、键也齐，但有一行的键宽加起来超过 100（比如自带 14 键里键最多的那一行，每个键的宽都改成 30）。0.6.1 起这块放进 外观 → 布局（ST-72），要在 外观 → 布局 点「主题名 · 14 键」→ **用在…** 勾 **拼音** 才用它；注音的两块照旧由主题顶替，同样摆不下时也画 App 自带的。
+- **前提**：B0-设置；**输入法 → 拼音** 的 **键盘** 选「14 键」。导入一个主题包，`layouts/k14.xml` 读得出、键也齐，但多一行，里面只有一个写着 `when="lang-key !lang-key"` 的键（什么时候都不出现，这一行是空的）。0.6.1 起这块放进 外观 → 布局（ST-72），要在 外观 → 布局 点「主题名 · 14 键」→ **用在…** 勾 **拼音** 才用它；注音的两块照旧由主题顶替，同样摆不下时也画 App 自带的。
 - **操作**：在主题列表里点这个主题；回测试页看键盘，点 b n 所在的键（打 ni）看候选。
 - **预期**：键盘不是空白：画的是 App 自带的 14 键（不是包里那个），点按照自带的分组打，ni 出「你」一类候选，和内置主题一样。
 - **JVM**：`PackLayoutRefusedTest.aLayoutTheEngineRefusesDrawsTheAppsOwnOfItsId`（引擎摆放时拒绝的布局换成自带的同名布局画出来）、`PackLayoutRefusedTest.theAppsOwnLayoutDrawnInsteadIsTypedAsTheBuiltInGroups`（换上的自带 14 键按内置分组打字，被拒布局的分组不告诉引擎）、`PackLayoutRefusedTest.aLayoutRefusedIsNotMadeAgainAsWhatTheKeysShowChanges`（拒过的布局按布局和摆放它的环境记住：尺寸、输入框、输入法、Shift 这些，键上显示的东西变了也不再摆一次、不再记日志）、`PackLayoutRefusedTest.aRefusalInUseIsKeptThroughManyOthersAndLoggedOnce`（拒过的按最近用到的留 64 条，别的环境再多，在用的那个也不被挤掉：不再摆一次、不再记日志）、`PackLayoutRefusedTest.aLayoutRefusedInOneStateIsDrawnInAnotherAtTheSameSize`（在一种状态下拒过，同样尺寸的另一种状态照样画包里的布局）、`PackLayoutRefusedTest.theKeysTypedOnBeforeTheLayoutDrawnChangedSendTheDrawnLayoutsCodes`（打过字以后换成自带的布局画，或反过来，每个键都发画出来的那个布局的码，不留着上一个布局的）、`PackLayoutRefusedTest.aZhuyinKeyWhoseFaceChangedSendsTheSymbolItShows`（同一个根因在注音键上：包里的 `<variant>` 改了键面的注音键，发出的是键上显示的那个符号，不是上一个键面的）；导入时就读不出的布局见 ST-72；设备上不跑。
@@ -977,7 +977,7 @@
 - **前提**：B0-设置，没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-qwerty-bad.layout`，再放一个不是文字的文件，改名 `uat-not-text.layout`。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选 `uat-qwerty-bad.layout`；再选 `uat-not-text.layout`。
 - **预期**：第一个对话框说布局不能导入，列出「第 N 行：键「…」显示的字太长：最多 16 个字符」一条；第二个提示「这个文件不是布局（不是 UTF-8 文本）」。两次之后列表不变，手机上没有留下布局文件。
-- **JVM**：`LayoutImportTest.theUatsLayoutsAreJudgedAsItSays`、`CustomLayoutsTest.aFileTooBigOrNotTextOrWrongIsRefusedAndNothingKept`（超过 64 KB、不是文字、读不了、DOCTYPE、id 带 `../` 都拒且不留文件）、`LayoutTextsTest`（每种问题都有说法）。
+- **JVM**：`LayoutImportTest.theUatsLayoutsAreJudgedAsItSays`、`CustomLayoutsTest.aFileTooBigOrNotTextOrWrongIsRefusedAndNothingKept`（超过 128 KB、不是文字、读不了、DOCTYPE、id 带 `../` 都拒且不留文件）、`LayoutTextsTest`（每种问题都有说法）。
 
 ### ST-150 [P1] 导入的布局：信息、导出、删除
 - **前提**：B0-设置；导入了 `uat-qwerty-1.1.layout`（UAT 26 键 1.1）。
@@ -1153,10 +1153,10 @@
 
 ### ST-185 [P1] 按键字符和快捷键：正在用的布局多一张卡片，同名键写「共用」
 <!-- 061-custom-layout §9 (L6) -->
-- **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：上滑写「哈哈」，长按写「嘿」）。
+- **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：文件里上滑写「哈哈」，长按写「嘿」，都不起作用）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；**按键 → 按键字符和快捷键**，看顶上的卡片；点「UAT 键名」；看 `WE`、`HJK`、`哈` 三个键；点 `WE`，看对话框顶上，取消；点 `哈`，看长按菜单和上滑。
-- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（手指下亮着的，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
-- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest.aUsersNewNamesDefaultsAreWhatItsLayoutWrites`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
+- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单是空的，上滑没有内容；`HJK` 的长按菜单是 h、j、k。
+- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
 
 ### ST-186 [P2] 按键字符和快捷键：导入了没用的布局没有卡片
 - **前提**：B0-设置；「下载」里有 `uat-names.layout`。
@@ -1170,11 +1170,11 @@
 - **预期**：画不全时说的键盘名是「UAT 键名」（如「UAT 键名：画不下，键上显示为……」，或几块键盘画得一样时不带键盘名），不是「18 键」也不是「自定义」。
 - **JVM**：`SwipeFatesTest.aLayoutOfTheUsersIsNamedByItsName`。
 
-### ST-188 [P1] 导入时提醒：用了自带键的名字又写了滑动，写的不起作用
-- **前提**：B0-设置；「下载」里有 `uat-names.layout`（它的 `WE` 用 18 键的名字 `g18/we`，又写了下滑「我们」）。
+### ST-188 [P1] 导入时提醒：布局里写的长按、滑动不起作用
+- **前提**：B0-设置；「下载」里有 `uat-names.layout`（它的 `WE` 用 18 键的名字 `g18/we`，又写了下滑「我们」；`哈` 写了上滑「哈哈」和长按「嘿」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它；看确认框；点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；到测试页用拼音在 `WE` 上下滑。
-- **预期**：确认框能导入，要注意的地方里写「第 14 行：g18/we 是 18 键的键，这里写的长按、角标、滑动不起作用」，会直接打出的文字里有「哈」。导入后 `WE` 下滑做的是 18 键 `WE` 的下滑（默认是快捷键），不打出「我们」。
-- **JVM**：`LayoutImportTest.theUatsLayoutOfNamesIsTakenItsHeldKeyTold`、`LayoutCheckTest.aKeyOfTheAppsNameWritingWhatItDoesHeldIsTold`、`LayoutTextsTest`；用了自带键名又写了不同分组字母的另提醒「……长按跟它走，不按这里写的字母……」：`LayoutCheckTest.aKeyOfTheAppsNameIsTheAppsKeyEachToldAndPopupsToo`。
+- **预期**：确认框能导入，要注意的地方里写「长按和滑动请在 App 里设：2 个键上写的不起作用」，会直接打出的文字只有「哈」。导入后 `WE` 下滑做的是 18 键 `WE` 的下滑（默认是快捷键），不打出「我们」；`哈` 上滑、长按都不打出别的。
+- **JVM**：`LayoutImportTest.theUatsLayoutOfNamesIsTakenItsHeldKeyTold`、`LayoutCheckTest.whatAFileWritesHeldOrSwipedIsToldOnce`、`LayoutTextsTest`；用了自带键名又写了不同分组字母的另提醒「……长按跟它走，不按这里写的字母……」：`LayoutCheckTest.aKeyOfTheAppsNameIsTheAppsKeyEachToldAndPopupsToo`。
 
 ### ST-189 [P1] 键盘布局网页：从 18 键新建，合并 H 和 JK，导入 App 后能打
 - **前提**：电脑浏览器打开键盘布局页（Pages 站点的 https://sraw.github.io/youmo-ime/theme-maker/layout/，或照 ST-56 组装后的 `web/theme-maker/build/layout/index.html`）；手机上 B0-设置。
@@ -1590,7 +1590,7 @@
   3. 主题制作页提示「打不开这个布局：这是主题包（.theme），不是 .layout 布局文件」；布局制作页打开主题，弹出用哪块键盘的选择。
   4. 字体提示「不是 TrueType 或 OpenType 字体（App 只收 .ttf、.otf）」，按键音提示「<文件名> 用不了：只能用 .ogg、.wav 或 .mp3」；选图片的按钮（键面图片、贴纸、图标、预览图）的文件选择只列图片。
   5. 马上提示「打不开这个文件：文件太大或文件太多，超过了 App 的限制」（不先把视频读进来，页面不卡），原来的主题不动。
-  6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 64 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
+  6. 主题制作页马上提示「打不开这个布局：文件 <字节数> 字节，布局最大 128 KB」，键盘还是原来那块；布局制作页马上提示「打不开 <文件名>：文件太大或文件太多，超过了 App 的限制」，原来的布局不动；两页都不卡。
 - **JVM**：没有；由 `node --test` 查：`skin-import.test.mjs` 的 `no picker filters by a suffix Android has no type for`、`a file picked that is neither a theme nor a skin is refused in words the toast shows`；`panels-smoke.mjs` 在无头 Chromium 里经 **打开文件…** 打开导出的 `.theme`、照片得提示，超过 64 MB 的视频和超过 32 MB 的字体不读就拒，**打开 .layout…** 选的大文件只读开头 64 KB 多一个字节就按大小拒；`layout-smoke.mjs` 在布局制作页 **打开文件…** 一个超过 64 MB 的 zip，不读就按大小拒；安卓的文件选择本身只能在手机上看，这一条在手机上手工跑。
 
 ### ST-260 [P2] 主题按组给注音键上色：声母、介音、韵母、声调
@@ -2462,3 +2462,21 @@
 - **操作**：点 5；点 K；按住 K 拖到 l 上松手；按住 K 拖到 `#` 上松手；开着旁白再点开，逐个听，用操作里的 **左移**、**下移**、**设为首选**。字号调到最大、换深色再看一遍。
 - **预期**：和 ST-542 到 ST-544、ST-538 一样；拖着的时候表单不跟着滚。
 - **iOS**：`ffi-ios` 的 `swipe_door::tests::a_long_press_is_edited_where_it_pops_up` 断言排法和换位；看得见的部分和旁白在真机上看。
+
+### ST-600 [P1] [共用] 从 0.8.0 升级：布局里写的长按、滑动存进 App 的设置，只存一次
+- **前提**：装着 0.8.0，B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`。
+- **操作**：在 0.8.0 导入它并给拼音用上，看 `哈` 上滑打出「哈哈」、长按有「嘿」；升级到这一版，在测试页对 `哈` 上滑、长按；**按键 → 按键字符和快捷键 → UAT 键名** 点 `哈`，看上滑和长按菜单，把上滑改成「无」；杀掉应用再开，看 `哈` 的上滑。
+- **预期**：升级后 `哈` 的上滑、长按和 0.8.0 一样，设置里是「改过」的样子；改成「无」以后重开还是「无」，不再变回「哈哈」。和 App 同名的 `WE` 不变。
+- **JVM**：`AppPrefsTest`（只存一次、不盖用户设过的、没存过设置的手机）、youmo-board 的 `a_files_long_press_and_swipes_are_the_users_once`；iPhone `SettingsMigrationTests`；鸿蒙 youmo-engine-ohos 的 `what_a_layout_wrote_held_or_swiped_is_moved_once_and_never_from_one_unread`。
+
+### ST-601 [P1] [共用] 恢复 0.8.0 的备份：布局里写的长按、滑动照旧能用
+- **前提**：0.8.0 上按 ST-600 用着 `uat-names.layout`，**备份全部** 存一份；另一台是这一版。
+- **操作**：在这一版 **从备份恢复** 选它；重开后对 `哈` 上滑、长按；再恢复一次同一份备份，再看。
+- **预期**：两次都打得出「哈哈」「嘿」；备份里用户给别的键设的长按、滑动照备份。
+- **JVM**：youmo-board 的 `nothing_of_the_users_is_written_over`、`AppPrefsTest`、iPhone `SettingsMigrationTests`。
+
+### ST-602 [P1] [共用] 300 个键的布局：能导入、能打字，0.8.0 说需要更新
+- **前提**：B0-设置；`python3 uat/fixtures/layouts/many.py 300 > many-300.layout` 做一份 300 个键的布局放进「下载」。
+- **操作**：**外观 → 布局 → + → 导入布局文件** 选它，给拼音用上，打几个字；在 0.8.0 上导入同一个文件。
+- **预期**：这一版导入、画出来、打字都正常。0.8.0 不导入，写着「需要幽默输入法 0.8.1 或更新（min-app）」，不闪退。
+- **JVM**：youmo-scene 的 `a_row_wider_than_the_board_is_squeezed_told_and_asks_for_081`；画出来的时间见 specs/app.md。

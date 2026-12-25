@@ -63,7 +63,7 @@ test("the engine says what the page offers: the app's version, families, bases, 
   assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.pads], ['full']);
   assert.deepEqual([...FORMAT.prefixes], ['full', 'luan17', 'g14', 'g18', 't9', 'zy9', 'zyfull', 'num', 'stroke', 'fn']);
-  assert.deepEqual({ ...FORMAT.limits }, { bytes: 65536, id: 32, name: 24 });
+  assert.deepEqual({ ...FORMAT.limits }, { bytes: 131072, id: 32, name: 24 });
   // the ids the checker's id-built-in refuses: the app's boards and the fragments they include
   for (const id of [...E.layouts(), 'grouped-bottom', 'number-row']) assert.ok(FORMAT.builtIn.includes(id), id);
   // the page's words cover the checker's every finding, and no more (a finding added to LayoutCheck.KEYS fails here)
@@ -84,8 +84,9 @@ test('each finding is said in Chinese with what it names; one the table lacks as
   assert.equal(LM.words({ key: 'gap-look', args: [] }), '空位（gap）的 look=、class= 不起作用');
   // the full pad is every number field's: said as no kind of field, as the app says it
   assert.equal(LM.words({ key: 'pad-lacks', args: ['full', '- .'] }), '数字键盘缺 - .：数字框里打不出来（比如金额的负号、小数点）');
-  assert.equal(LM.words({ key: 'held', args: ['g18/h', 'k18'] }), 'g18/h 是 18 键的键，这里写的长按、角标、滑动不起作用');
-  assert.equal(LM.words({ key: 'held', args: ['fn/x', 'number-row'] }), 'fn/x 是数字行的键，这里写的长按、角标、滑动不起作用');
+  assert.equal(LM.words({ key: 'gestures', args: ['2'] }), '长按和滑动请在 App 里设：2 个键上写的不起作用');
+  assert.equal(LM.words({ key: 'table-none', args: ['c'] }), '缺 C 键，码表不能用；拼音、双拼、英文能用');
+  assert.equal(LM.words({ key: 'table-some', args: ['engine-erbi', ';*'] }), '缺 ;、* 键，二笔不能用，还用全键盘');
   assert.equal(LM.words({ key: 'held-letters', args: ['g18/h', 'k18'] }), 'g18/h 是 18 键的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名');
   assert.equal(LM.words({ key: 'held-popups', args: ['k18'] }), '这里写的 popups= 不起作用，跟 18 键一样');
   // a name of Latin letters at both ends spaced on both sides; a Chinese one on neither (R26 F8374, as the app's)
@@ -123,7 +124,7 @@ test('保存 a key sending 切输入法 or 选输入法: min-app 0.6.3', () => {
   const base = FORMAT.bases.find((b) => LM.info(LM.saveCheck(E, fresh(b), FORMAT.version, material).xml).meta['min-app'] !== '0.6.3');
   for (const name of ['switch_input_method', 'choose_input_method']) {
     // a function key: one that types (letters, space, 分词) takes only its base key's commands
-    const xml = fresh(base).replace('<key id="backspace" ', `<key id="backspace" swipe-up="shortcut:${name}" `);
+    const xml = fresh(base).replace(/(<key id="backspace"[^>]*?) send="[^"]*"/, `$1 send="shortcut:${name}"`);
     assert.ok(xml.includes(name), base);
     const r = LM.saveCheck(E, xml, FORMAT.version, material);
     assert.deepEqual(r.errors, [], name);
@@ -219,13 +220,13 @@ test("an attribute is found by its name, never inside another's value; a value w
   assert.deepEqual(LM.info(LM.setMeta(minApp, 'min-app', null)).meta, { description: "needs min-app='0.1' x=1" });
 });
 
-test('a file is opened as the app imports one: UTF-8 with or without BOM, within 64 KB, a layout; else said why', () => {
+test('a file is opened as the app imports one: UTF-8 with or without BOM, within 128 KB, a layout; else said why', () => {
   const xml = fresh('nine');
   assert.equal(LM.openText(enc(xml), FORMAT.limits.bytes), xml);
   assert.equal(LM.openText(enc('﻿' + xml), FORMAT.limits.bytes), xml);
   assert.throws(() => LM.openText(new Uint8Array([0x50, 0x4b, 3, 4]), FORMAT.limits.bytes), /主题包/);
-  assert.throws(() => LM.openText(enc(xml), FORMAT.limits.bytes, 70000), /70000 字节/);
-  assert.throws(() => LM.openText(enc(xml + ' '.repeat(FORMAT.limits.bytes)), FORMAT.limits.bytes), /64 KB/);
+  assert.throws(() => LM.openText(enc(xml), FORMAT.limits.bytes, 140000), /140000 字节/);
+  assert.throws(() => LM.openText(enc(xml + ' '.repeat(FORMAT.limits.bytes)), FORMAT.limits.bytes), /128 KB/);
   assert.throws(() => LM.openText(new Uint8Array([0xff, 0xfe, 0x3c]), FORMAT.limits.bytes), /UTF-8/);
   assert.throws(() => LM.openText(enc('<theme/>'), FORMAT.limits.bytes), /<keyboard>/);
   const crlf = LM.openText(enc(xml.replace(/\n/g, '\r\n')), FORMAT.limits.bytes);
@@ -311,26 +312,28 @@ test('what is wrong is said in Chinese, with where it is and one mistake once', 
   }
   // too wide: said once, at its widest key, by the row's own number; narrowed so that it fits, a filling key left room
   const wide = key('width="4"');
-  const [w, ...more] = errors(wide);
-  assert.deepEqual(more, []);
-  assert.deepEqual([w.where, w.row, w.at, w.attr], ['第 1 行', 0, { row: 0, index: 0 }, 'width']);
-  assert.match(w.message, /宽 13，这一行只有 10/);
-  assert.deepEqual(errors(LE.fitRow(wide, 0, w.over)), []);
+  const wides = (x) => LE.located(x, LM.check(E, x, LM.ENV, material, fixed, FORMAT.version).problems).filter((p) => p.kind === 'wide');
+  assert.deepEqual(errors(wide), [], 'squeezed by the app: no error');
+  const [w, ...more] = wides(wide);
+  assert.deepEqual([more, w.level], [[], 'warning']);
+  assert.deepEqual([w.where, w.row, w.at], ['第 1 行', 0, { row: 0, index: 0 }]);
+  assert.match(w.message, /宽 13，整行只有 10/);
+  assert.deepEqual(wides(LE.fitRow(wide, 0, w.over)), []);
   const bottom = LE.parse(q).rows.length - 1;
   const crowded = LE.setAttrs(q, { row: bottom, index: 0 }, { width: '12' });
-  const c = errors(crowded).find((p) => p.kind === 'wide');
-  assert.deepEqual(errors(LE.fitRow(crowded, c.row, c.over)), []);
+  const c = wides(crowded)[0];
+  assert.deepEqual(wides(LE.fitRow(crowded, c.row, c.over)), []);
   // the row's indents take room too: kept while the keys can give it, narrowed with them where they alone are too much
   for (const indent of ['1', '5']) {
     const inset = LE.setRow(q, 0, { indent, 'end-indent': '1', split: null });
-    const over = errors(inset).find((p) => p.kind === 'wide');
+    const over = wides(inset)[0];
     const fit = LE.fitRow(inset, 0, over.over);
-    assert.deepEqual(errors(fit).filter((p) => p.kind === 'wide'), [], indent);
+    assert.deepEqual(wides(fit), [], indent);
     assert.equal(LE.parse(fit).rows[0].a.indent, indent);
   }
   const none = LE.setRow(q, 0, { indent: '9', 'end-indent': '4', split: null });
-  const squeezed = LE.fitRow(none, 0, errors(none).find((p) => p.kind === 'wide').over);
-  assert.deepEqual(errors(squeezed).filter((p) => p.kind === 'wide'), []);
+  const squeezed = LE.fitRow(none, 0, wides(none)[0].over);
+  assert.deepEqual(wides(squeezed), []);
   assert.ok(parseFloat(LE.parse(squeezed).rows[0].a.indent) < 9);
   // a save refused lists what the check does: a row too wide by an error above it is not told, on any number of columns
   const nine = fresh('nine');
@@ -417,17 +420,6 @@ test('a merged key taken apart: the letters as they were, the board a letters bo
   assert.equal(LE.takeApart(q, { row: 0, index: 0 }, source).error, '只有两个以上字母的分组键能拆开');
 });
 
-test('a long-press list keeps an item with a space in it, and quotes', () => {
-  for (const items of [['，', '。'], ['Hi there', '好 的'], ['"'], ['"', 'a', '"'], ['say "hi"', '"a b"'], ['“', '\'']]) {
-    assert.deepEqual(LE.listItems(LE.listText(items)), items);
-  }
-  assert.equal(LE.listText(['，', '"', '。']), '， " 。');
-  assert.deepEqual(LE.listItems('， "Hi there"  。 "半'), ['，', 'Hi there', '。', '"半']);
-  const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" label="x" send="x"/>');
-  const with2 = LE.setPopup(q, { row: 0, index: 0 }, LE.listItems('"Hi there" 。'));
-  assert.deepEqual(LE.popupOf(with2, { row: 0, index: 0 }).items.map((x) => x.text), ['Hi there', '。']);
-});
-
 test('from blank: an empty letters board the app takes, the first key in the gap\'s place', () => {
   const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的键盘');
   assert.deepEqual([LM.info(xml).id, LM.info(xml).name, LM.info(xml).family, LM.info(xml).basedOn], ['mine', '我的键盘', 'letters', 'qwerty']);
@@ -499,7 +491,7 @@ test('the preview tells a board of the input method as the app does', () => {
 test('a line with more than one key or row on it names none', () => {
   const q = fresh('qwerty');
   const one = q.replace(/(<key id="e"[^]*?<\/key>)\s*/, '<key id="e" label="e" send="e"/>').replace('<key id="r"', '<key id="r" width="0dp"');
-  const at = (xml) => LE.located(xml, LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error'));
+  const at = (xml) => LE.located(xml, LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error' || p.kind === 'wide'));
   const [p] = at(one);
   assert.ok(p.line && !p.at && !p.where, JSON.stringify(p));
   const rows = LE.parse(q).rows;
@@ -575,17 +567,14 @@ test('the keys to add have names of their own, none of them an id', () => {
 });
 
 test('a mistake is one line, another mistake another', () => {
-  const list = (xml) => LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error');
+  const list = (xml) => LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error' || p.kind === 'wide');
   const q = fresh('qwerty');
   // two attributes missing from one tag
   const bare = LM.setKeyboard(LM.setKeyboard(q, 'name', null), 'family', null);
   assert.deepEqual(list(bare).map((p) => p.attr).sort(), ['family', 'name']);
-  // an empty row far under another mistake, a row too wide by itself under a key reaching past the end
+  // an empty row far under another mistake
   const far = q.replace('<key id="q"', '<key id="q" colour="1"').replace('</keyboard>', '<row/></keyboard>');
   assert.equal(list(far).length, 2, JSON.stringify(list(far)));
-  const reach = q.replace('<key id="q"', '<key id="z1" label="x" send="x" rows="9" width="0.1"/><key id="q"').replace('<key id="z"', '<key id="z" width="5"');
-  const r = list(reach);
-  assert.ok(r.some((p) => p.kind === 'rows') && r.some((p) => p.kind === 'wide' && p.over[0] > 12), JSON.stringify(r));
   assert.match(LM.said('<popup>: from="zz" is not preset|list|none|nine|group').message, /^from= 写成了「zz」：只能是 preset、/);
   // what only this page can do is the page's to add
   for (const [raw] of [['no root element'], ['<keyboard> has no rows'], ['icon="x" is not an icon name']]) assert.doesNotMatch(LM.said(raw).message, /点|「行」页|「图标」里/);
@@ -609,10 +598,6 @@ test('the problems: the checker\'s with their lines, the preview environment\'s 
   const unnamed = LM.check(E, xml.replace(/(<key id="q"[^>]*?) shortcut="[^"]*"/, '$1'), LM.ENV, material, fixed, FORMAT.version);
   const u = unnamed.problems.find((p) => /没有按键名/.test(p.message));
   assert.ok(u && u.line === lineOfKey(xml, 'q'), JSON.stringify(unnamed.problems));
-  // a key of the app's name writing a swipe of its own: told by its line (the app's is taken)
-  const held = LM.check(E, xml.replace(/(<key id="q"[^>]*?) shortcut="full\/q"/, '$1 shortcut="full/q" swipe-down="x"'), LM.ENV, material, fixed, FORMAT.version);
-  const h = held.problems.find((p) => p.message === 'full/q 是全键盘的键，这里写的长按、角标、滑动不起作用');
-  assert.ok(h && h.level === 'warning' && h.line === lineOfKey(xml, 'q'), JSON.stringify(held.problems));
   // an engine that throws is a problem, not a page that stops
   const thrown = LM.check({ checkLayout: () => { throw new Error('boom'); } }, xml, LM.ENV, material, fixed, FORMAT.version);
   assert.deepEqual(thrown.problems, [{ level: 'error', line: 0, message: '引擎出错：boom' }]);
@@ -630,7 +615,7 @@ test('the problems: the checker\'s with their lines, the preview environment\'s 
   // past the app's size: that one error, nothing read or drawn
   const big = xml.replace('</keyboard>', '<!--' + 'x'.repeat(FORMAT.limits.bytes) + '--></keyboard>');
   const b = LM.check(E, big, LM.ENV, material, fixed, FORMAT.version);
-  assert.deepEqual(b.problems.map((p) => p.message), ['文件 ' + enc(big).length + ' 字节，超过 64 KB']);
+  assert.deepEqual(b.problems.map((p) => p.message), ['文件 ' + enc(big).length + ' 字节，超过 128 KB']);
   assert.equal(b.layout, null);
   assert.equal(b.scene, null);
 });
@@ -890,36 +875,27 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   assert.deepEqual(LE.actionParts('lang'), { type: 'other', arg: 'lang' });
   assert.equal(LE.actionText('commit', ''), null, 'a kind without its parameter: nothing written');
   const P = FORMAT.prefixes;
-  assert.equal(LE.sharedName({ shortcut: 'g18/we' }, P), '长按、上下滑和双击跟 App 自带的「18 键 WE」一样，在 App 的「按键 → 按键字符和快捷键」里设');
-  assert.match(LE.sharedName({ shortcut: 'backspace' }, P), /自带的「功能键 backspace」/);
-  assert.match(LE.sharedName({}, P), /同 id 的键一样/);
-  assert.equal(LE.sharedName({ shortcut: 'my-k17/hjk' }, P), null);
+  assert.deepEqual([{ shortcut: 'g18/we' }, { shortcut: 'backspace' }, {}, { shortcut: 'my-k17/hjk' }].map((a) => LE.appNamed(a, P)), [true, true, true, false]);
 });
 
-test('a key\'s long-press list: written, changed, taken out, the key closing itself again', () => {
-  const xml = fresh('qwerty');
+test('a file\'s long presses, swipes, double taps and corners are taken out as it opens; what a tap sends and 双拼\'s finals stay', () => {
   const at = { row: 0, index: 0 };
-  const plain = LE.insert(xml, at, '<key id="k9" label="k" send="k"/>');
-  let out = LE.setPopup(plain, at, ['甲', '"乙"']);
-  assert.match(out, /<key id="k9" label="k" send="k">\n {6}<popup from="list"><item text="甲"\/><item text="&quot;乙&quot;"\/><\/popup>\n {4}<\/key>/);
-  assert.deepEqual(LE.popupOf(out, at), { from: 'list', preset: null, items: [{ text: '甲', send: null }, { text: '"乙"', send: null }] });
-  assert.ok(E.readOwnLayout(out).ok);
-  out = LE.setPopup(out, at, ['丙']);
-  assert.deepEqual(LE.popupOf(out, at).items.map((x) => x.text), ['丙']);
-  assert.equal(LE.setPopup(out, at, []), plain);
-  assert.equal(LE.popupOf(plain, at), null, 'no <popup>: its character\'s own');
-  const own = LE.addRow(xml, 0, '<key id="k9" label="k" send="k"><popup from="list" as-is="true" in-row="3" transform-punctuation="false" preview="k"><item text="甲" send="commit:甲乙"/><item text="丙"/></popup></key>');
-  out = LE.setPopup(own, at, ['甲', '丁']);
-  assert.match(out, /<popup from="list" as-is="true" in-row="3" transform-punctuation="false" preview="k"><item text="甲" send="commit:甲乙"\/><item text="丁"\/><\/popup>/);
-  assert.deepEqual(errorsOf(out), []);
-  const nine = LE.addRow(xml, 0, '<key id="k9" label="k" send="k"><popup from="preset" preset="q" in-row="2"/></key>');
-  assert.deepEqual(LE.popupOf(nine, at), { from: 'preset', preset: 'q', items: [] });
-  out = LE.setPopup(nine, at, ['甲']);
-  assert.match(out, /<popup from="list" in-row="2"><item text="甲"\/><\/popup>/);
-  assert.deepEqual(errorsOf(out), []);
-  const q = LE.setPopup(xml, { row: 0, index: 0 }, ['1']);
-  assert.match(q, /<key id="q"[^>]*>\n {6}<popup from="list"><item text="1"\/><\/popup>\n {6}<variant when="roots"/);
-  assert.equal(LE.setPopup(q, { row: 0, index: 0 }, []), xml);
+  const plain = LE.insert(fresh('qwerty'), at, '<key id="k9" label="k" send="k" shortcut="my-qwerty/k9"/>');
+  const written = LE.insert(fresh('qwerty'), at, '<key id="k9" label="k" send="k" long-press="commit:K" swipe-up="1" swipe-down="2" double-tap="caps:lock" alt="1" shortcut="my-qwerty/k9">\n'
+    + '      <popup from="list" as-is="true"><item text="甲" send="commit:甲乙"/></popup>\n      <menu><item label="x" do="lang"/></menu>\n    </key>');
+  assert.deepEqual(errorsOf(written), []);
+  const told = LM.check(E, written, LM.ENV, material, fixed, FORMAT.version).problems.map((p) => p.message);
+  assert.ok(told.includes('长按和滑动请在 App 里设：1 个键上写的不起作用'), JSON.stringify(told));
+  assert.equal(LM.withoutGestures(written), plain);
+  assert.equal(LM.withoutGestures(plain), plain);
+  const finals = LE.setAttrs(plain, at, { alt: '{sp-hint:k}' });
+  assert.equal(LM.withoutGestures(finals), finals);
+  // the app's boards as they are begun from: nothing of theirs to be told not used
+  for (const base of FORMAT.bases) {
+    const xml = fresh(base);
+    assert.equal(LM.withoutGestures(xml), xml, base);
+    assert.ok(!LM.findings(E.checkLayout(xml, FORMAT.version, null)).some((p) => p.key === 'gestures'), base);
+  }
 });
 
 test('letter keys merged into a group key: the board grouped, every letter a group, checked clean', () => {
@@ -971,7 +947,7 @@ test('a key put into a full row: the row narrowed by fitRow fits, and a split ro
   const xml = fresh('qwerty');
   const added = LE.insert(xml, { row: 0, index: 0 }, LE.charKey(xml, '?'));
   const wide = LE.located(added, LM.check(E, added, LM.ENV, material, fixed, FORMAT.version).problems).find((p) => p.kind === 'wide');
-  assert.ok(wide && wide.row === 0 && wide.level === 'error', JSON.stringify(wide));
+  assert.ok(wide && wide.row === 0 && wide.level === 'warning', JSON.stringify(wide));
   const fit = LE.fitRow(added, 0, wide.over);
   const after = LM.check(E, fit, LM.ENV, material, fixed, FORMAT.version).problems;
   assert.deepEqual(after.filter((p) => p.level === 'error'), []);
@@ -1173,14 +1149,14 @@ test('the examples: 17 键, 小鹤 17 键, AZERTY, 大按键数字键盘, each i
   }
 });
 
-test('17 键: 18 键 with H and JK one key of its own name, its own corner; the rest the app\'s 18 键 keys', () => {
+test('17 键: 18 键 with H and JK one key of its own name, no corner; the rest the app\'s 18 键 keys', () => {
   const x = example('k17').xml;
   const keys = drawn(E.readOwnLayout(x).layout, { ime: 'pinyin' });
   const letters = keys.filter((k) => k.letters);
   assert.equal(letters.length, 17);
   const hjk = keys.find((k) => k.id === 'hjk');
   assert.equal(hjk.label, 'HJK');
-  assert.equal(hjk.alt, '(');
+  assert.equal(hjk.alt, null);
   assert.equal(hjk.shortcut, 'k17/hjk');
   for (const k of letters.filter((k) => k.id !== 'hjk')) assert.match(k.shortcut, /^g18\//, k.id);
   assert.equal(letters.map((k) => k.letters || '').join('').replace(/;/g, '').split('').sort().join(''), 'abcdefghijklmnopqrstuvwxyz');
@@ -1256,10 +1232,11 @@ test('滑动列: added where it can go, its options written, saved with min-app 
   const saved = LM.saveCheck(E, out, FORMAT.version, material);
   assert.deepEqual(saved.errors, []);
   assert.equal(LM.info(saved.xml).meta['min-app'], '0.6.3');
-  // a second, then no third
+  // a second, and more
   out = LE.addScroll(out, { row: 3, index: 0 }, 'letters', FORMAT).xml;
   assert.equal(LE.scrolls(LE.parse(out)).length, 2);
-  assert.match(LE.scrollProblem(out, 'letters', at, FORMAT), /最多 2/);
+  assert.equal(LE.scrollProblem(out, 'letters', at, FORMAT), null, 'as many as fit');
+  assert.match(LE.scrollProblem(out, 'letters', at, { ...FORMAT, scroll: { ...FORMAT.scroll, most: 2 } }), /最多 2/);
   // the families the reader refuses one on, and a row split in halves
   for (const family of ['symbols', 'emoji-search']) assert.ok(LE.addScroll(xml, at, family, FORMAT).error, family);
   assert.match(LE.scrollProblem(xml, 'letters', { row: 0, index: 0 }, FORMAT), /两半/);

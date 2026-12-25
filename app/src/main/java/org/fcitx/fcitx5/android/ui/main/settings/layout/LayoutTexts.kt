@@ -6,9 +6,13 @@ package org.fcitx.fcitx5.android.ui.main.settings.layout
 
 import android.content.Context
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
+import org.fcitx.fcitx5.android.scene.layout.TableKeys
 
 /** A check's findings in words (every [LayoutCheck.KEYS], as the web maker has them), uses, 信息, import confirm and refusal. */
 object LayoutTexts {
@@ -52,13 +56,15 @@ object LayoutTexts {
         "commits" to R.string.layout_finding_commits,
         "theme-blank" to R.string.layout_finding_theme_blank,
         "unnamed" to R.string.layout_finding_unnamed,
-        "held" to R.string.layout_finding_held,
+        "gestures" to R.string.layout_finding_gestures,
         "held-letters" to R.string.layout_finding_held_letters,
         "held-popups" to R.string.layout_finding_held_popups,
         "gap-look" to R.string.layout_finding_gap_look,
         "backspace-top" to R.string.layout_finding_backspace_top,
         "expanded-bottom" to R.string.layout_finding_expanded_bottom,
-        "table-extras" to R.string.layout_finding_table_extras,
+        "table-none" to R.string.layout_finding_table_none,
+        "table-some" to R.string.layout_finding_table_some,
+        "row-wide" to R.string.layout_finding_row_wide,
         "pad-lacks" to R.string.layout_finding_full_lacks,
         "pad-letters" to R.string.layout_finding_pad_letters,
         "bottom-left" to R.string.layout_finding_bottom_left,
@@ -74,8 +80,10 @@ object LayoutTexts {
             "too-big" -> ctx.getString(R.string.layout_finding_too_big, a.getOrElse(0) { "" }, ((a.getOrNull(1)?.toLongOrNull() ?: 0L) / KB).toString())
             "no-way" -> ctx.getString(R.string.layout_finding_no_way, a.joinToString(sep) { board(ctx, it) })
             // an app key and its board by the name its key page has
-            "held", "held-letters" -> ctx.getString(STRINGS.getValue(f.key), a.getOrElse(0) { "" }, a.getOrNull(1)?.let { spaced(ctx, appBoard(ctx, it)) } ?: "")
-            "held-popups" -> ctx.getString(R.string.layout_finding_held_popups, a.getOrNull(0)?.let { spaced(ctx, appBoard(ctx, it)) } ?: "")
+            "held-letters" -> ctx.getString(R.string.layout_finding_held_letters, a.getOrElse(0) { "" }, spaced(ctx, appBoard(ctx, a.getOrElse(1) { "" })))
+            "held-popups" -> ctx.getString(R.string.layout_finding_held_popups, spaced(ctx, appBoard(ctx, a.getOrElse(0) { "" })))
+            "table-none" -> tableNone(ctx, a.getOrElse(0) { "" })
+            "table-some" -> ctx.getString(R.string.layout_finding_table_some, InputMethodNames.of(ctx, a.getOrElse(0) { "" }, a.getOrElse(0) { "" }), TableKeys.said(a.getOrElse(1) { "" }))
             // [pad, items]: the one pad, every number field's
             "pad-lacks" -> ctx.getString(R.string.layout_finding_full_lacks, a.getOrElse(1) { "" })
             "lacks" -> lacks(ctx, a)
@@ -84,6 +92,19 @@ object LayoutTexts {
             else -> string(f.key)?.let { ctx.getString(it, *Array(ARGS) { i -> a.getOrElse(i) { "" } }) }
                 ?: (f.key + a.joinToString("") { " $it" })
         }
+    }
+
+    /** Said of the tables' greyed row in 用在… too. */
+    fun tableNone(ctx: Context, lacks: String): String = ctx.getString(R.string.layout_finding_table_none, TableKeys.said(lacks))
+
+    /** The tables' row in 用在… ([name]), naming those that keep the full keyboard and what they lack. */
+    fun tablesName(ctx: Context, name: String, layout: CustomChoice): String {
+        val lacking = TableKeys.TABLES.keys.map { it to ImKeyboards.tableLacks(it, layout) }.filter { it.second.isNotEmpty() }
+        if (lacking.isEmpty()) return name
+        val each = lacking.joinToString(ctx.getString(R.string.list_separator)) { (im, lacks) ->
+            ctx.getString(R.string.layout_use_table_lacks, InputMethodNames.of(ctx, im, im), TableKeys.said(lacks))
+        }
+        return ctx.getString(R.string.layout_use_tables_part, name, each)
     }
 
     // [what, items]: what the board does without it; one number pad left, so no pad is named

@@ -156,7 +156,7 @@ impl KeyResolver {
     /// With no user setting (the editor's start, [KeyLists::set]'s).
     pub fn default_of(&self, id: &KeyId, caps: bool) -> Option<DefaultList> {
         let none = NodeFacts { place: -1, ..Default::default() };
-        key_defaults::of(Some(id), &self.variant, self.facts.get(id).unwrap_or(&none), caps && id.form() == FULL)
+        key_defaults::of(Some(id), &self.variant, self.facts.get(id).unwrap_or(&none), caps && of_a_letter(id))
     }
 
     /// As the key pops up with no Shift, the user's own where set, items of variables as their text.
@@ -197,7 +197,7 @@ impl KeyResolver {
             self.made.retain(|(key, _), _| !lists.get(key).is_some_and(of_variables));
             self.made_minute = state.minute;
         }
-        let m = self.made(id, state.caps && id.form() == FULL);
+        let m = self.made(id, state.caps && of_a_letter(id));
         let letter = single(id.key());
         let roots = (state.roots.as_ref().filter(|_| id.form() == FULL))
             .and_then(|r| oget(r, &letter?))
@@ -479,6 +479,11 @@ fn press_send(text: &str) -> String {
 }
 
 const FULL: &str = "full";
+
+// whose list Shift makes capitals
+fn of_a_letter(id: &KeyId) -> bool {
+    id.form() == FULL || id.own_letter().is_some()
+}
 const LUAN17: &str = "luan17";
 
 fn of_variables(list: &UserList) -> bool {

@@ -30,7 +30,7 @@ class RustKeyPoliciesTest {
     private fun one() = random.nextBoolean()
 
     private fun custom(id: String) = CustomChoice(
-        id, "名 $id", FAMILIES.random(random), BASES.random(random), GROUPS.random(random), random.nextInt(5) > 0, one(),
+        id, "名 $id", FAMILIES.random(random), BASES.random(random), GROUPS.random(random), random.nextInt(5) > 0, TYPED.random(random),
         "${random.nextInt(3)}", listOf(emptyList(), listOf("full")).random(random),
     )
 
@@ -157,6 +157,7 @@ class RustKeyPoliciesTest {
         val IMS = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH, InputMethodCatalog.STROKE, "") + InputMethodCatalog.TABLES.keys.take(2)
         val IDS = listOf("a", "b", "c")
         val FAMILIES = listOf("letters", "nine", "grouped", "grouped", "number")
+        val TYPED = listOf("", "abdefghijklmnopqrstuvwxyz;*", "abcdefghijklmnopqrstuvwxy", "abcdefghijklmnopqrstuvwxyz", "abcdefghijklmnopqrstuvwxyz;*")
         val BASES = listOf(null, "k18", "k14", "nine", "qwerty")
         val GROUPS = listOf(
             emptyList(), listOf("qw", "er"),

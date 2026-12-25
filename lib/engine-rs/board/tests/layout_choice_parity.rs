@@ -129,7 +129,7 @@ fn custom_layouts_as_kotlin() {
             or_null(c.based_on),
             c.groups.join(", "),
             c.drawn,
-            c.table_extras,
+            c.table_keys,
             c.stamp,
             c.pads.join(", "),
             findings(&read.problems),

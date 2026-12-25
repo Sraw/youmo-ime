@@ -90,12 +90,17 @@ final class ThemeDrawing {
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
     }
 
-    /// The board [slotKey]'s key is on (`t9/5`), upright and [width] points wide.
-    func keyboard(of slotKey: String, width: CGFloat) throws -> (scene: Scene, env: String) {
-        guard let board = longPressBoard(slotKey: slotKey), let text = builtInLayoutText(id: board)
-        else { throw SceneFailure.problems(["no board for \(slotKey)"]) }
+    /// The board [slotKey]'s key is on (`t9/5`), or [own], a user's layout's text, upright and [width] points wide.
+    func keyboard(of slotKey: String, in own: String? = nil, width: CGFloat) throws -> (scene: Scene, env: String) {
         let env = try env(shift: "none", width: width)
-        let layout = SceneLayout(layout: text, fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])
+        let layout: SceneLayout
+        if let own {
+            layout = userSceneLayout(text: own)
+        } else {
+            guard let board = longPressBoard(slotKey: slotKey), let text = builtInLayoutText(id: board)
+            else { throw SceneFailure.problems(["no board for \(slotKey)"]) }
+            layout = SceneLayout(layout: text, fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])
+        }
         let scene = try SceneRounds.scene {
             try SceneBytes.read(sceneBuild(theme: theme, layout: layout, env: env, measurer: measurer))
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }

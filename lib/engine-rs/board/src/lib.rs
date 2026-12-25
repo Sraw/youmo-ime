@@ -44,6 +44,7 @@ pub mod fake;
 pub mod field;
 pub mod field_code;
 pub mod field_track;
+pub mod file_gestures;
 pub mod filter_kind;
 pub mod finger_menu;
 pub mod floating;

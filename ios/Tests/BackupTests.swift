@@ -187,7 +187,10 @@ final class BackupTests: XCTestCase {
             已恢复，键盘下次打开时生效
             有 8 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮、长按空格轮换输入法。都留着，换回安卓照常。
             """)
-        for (key, value) in kept { XCTAssertEqual(p.settings.string(forKey: key), value, key) }
+        // and that what 0.8.0's layouts wrote was looked for: SettingsMigration.moveLayoutGestures
+        for (key, value) in kept {
+            XCTAssertEqual(p.settings.string(forKey: key)?.replacingOccurrences(of: "#copied\tlayouts\n", with: ""), value, key)
+        }
 
         // nothing set by the user: nothing is said, whatever stands at its default
         let own2 = home.appendingPathComponent("iphone.youmobackup")

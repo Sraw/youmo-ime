@@ -3413,10 +3413,10 @@ def st185(d):
     dialog_card(d, "长按菜单")
     s = d.screen()
     items = sorted(menu_items(s))
-    check(items == sorted(["哈哈", "嘿"]), f"哈 的长按菜单不是 哈哈、嘿：{items}")
+    check("哈哈" not in items and "嘿" not in items, f"哈 的长按菜单里有文件写的 哈哈、嘿：{items}")
     up = next((h.desc or h.text for h in dialog_heads(s) if head_name(h) == "上滑"), "")
-    check("哈哈" in up, f"哈 的上滑不是长按首选 哈哈：{up!r}")
-    d.shot("full", "哈 的对话框：长按菜单 哈哈（首选）、嘿")
+    check("哈哈" not in up, f"哈 的上滑是文件写的 哈哈：{up!r}")
+    d.shot("full", "哈 的对话框：没有文件里写的 哈哈、嘿")
     d.tap_text("取消", where="all", scroll=False, after=1.0)
     return f"卡片 {tabs}；WE 共用、对话框说和 18 键共用；哈 的长按 {items}，上滑「{up}」"
 
@@ -3449,8 +3449,8 @@ def st186(d):
 @case("ST-188", base="B0-设置", mutates=True)
 def st188(d):
     told = import_uat_names(d)
-    warn = "第 14 行：g18/we 是 18 键的键，这里写的长按、角标、滑动不起作用"
-    check(any(warn in t for t in told), f"确认框没提醒 WE 写的不起作用：{told[:12]}")
+    warn = "长按和滑动请在 App 里设：2 个键上写的不起作用"
+    check(any(warn in t for t in told), f"确认框没提醒写的长按、滑动不起作用：{told[:12]}")
     check(any("哈" in t and "直接打出" in t for t in told) or any(t == "哈" for t in told), f"确认框没列出直接打出的「哈」：{told[:12]}")
     d.open_page("text")
     d.clear()

@@ -185,22 +185,15 @@ fn a_byte_order_mark_is_taken_as_the_app_takes_it() {
 }
 
 #[test]
-fn a_rows_defaults_actions_are_held_as_a_keys_own() {
-    let long = "x".repeat(check::MAX_COMMIT + 1);
-    let row = qwerty().replacen(
-        "<row split=\"halves\">",
-        &format!("<row split=\"halves\">\n    <defaults long-press=\"commit:{long}\" swipe-up=\"layout:Emoji\"/>"),
-        1,
-    );
-    let r = check(&row);
-    assert!(r.errors.iter().any(|e| e.key == "commit-long" && e.line > 0), "{:?}", r.errors);
-    assert!(r.errors.iter().any(|e| e.key == "layout-target" && e.line > 0), "{:?}", r.errors);
-    let listed = qwerty().replacen(
-        "<row split=\"halves\">",
-        "<row split=\"halves\">\n    <defaults long-press=\"commit:hi\"/>",
-        1,
-    );
-    assert_eq!(vec!["hi"], check(&listed).commits);
+fn a_rows_defaults_are_told_from_what_it_writes_held() {
+    let row = |defaults: &str| {
+        let row = format!("<row split=\"halves\">\n    <defaults {defaults}/>");
+        qwerty().replacen("<row split=\"halves\">", &row, 1)
+    };
+    let held = format!("long-press=\"commit:{}\" swipe-up=\"layout:Emoji\"", "x".repeat(check::MAX_COMMIT + 1));
+    let r = check(&row(&held));
+    assert!(r.errors.is_empty() && r.commits.is_empty(), "{:?} {:?}", r.errors, r.commits);
+    assert_eq!(vec!["command"], errors(&row("send=\"shortcut:clear\"")));
 }
 
 #[test]
@@ -316,13 +309,21 @@ fn its_size_is_within_the_limits() {
     );
     let long = "x".repeat(check::MAX_COMMIT + 1);
     assert_eq!(vec!["commit-long"], errors(&q.replace("send=\"commit:/\"", &format!("send=\"commit:{long}\""))));
-    let items: String =
-        (1..=check::MAX_COMMITS + 1).map(|i| format!("<item text=\"{i}\" send=\"commit:{i}\"/>")).collect();
-    let popup = q.replace(
-        "<popup from=\"none\"/>\n    </key>\n    <key id=\"at\"",
-        &format!("<popup from=\"list\">{items}</popup>\n    </key>\n    <key id=\"at\""),
-    );
-    assert_eq!(vec!["too-many-commits"], errors(&popup));
+    // a tap each, and one more on the same keys while the board types English
+    let texts = |more: &str| -> String {
+        (1..=250)
+            .map(|i| {
+                format!(
+                    "<key id=\"x{i}\" label=\"x\" send=\"commit:a{i}\" width=\"0.03\">{}</key>",
+                    more.replace('#', &i.to_string())
+                )
+            })
+            .collect()
+    };
+    let row = |keys: String| q.replace("</keyboard>", &format!("<row>{keys}</row>\n</keyboard>"));
+    assert!(errors(&row(texts(""))).is_empty(), "{:?}", errors(&row(texts(""))));
+    let two = "<variant when=\"ime=english\" send=\"commit:b#\"/>";
+    assert_eq!(vec!["too-many-commits"], distinct(errors(&row(texts(two)))));
     let keys: String = (1..=check::MAX_KEYS)
         .map(|i| format!("<key id=\"x{i}\" label=\"x\" send=\"x\" shortcut=\"my-qwerty/x{i}\" width=\"0.06\"/>"))
         .collect();
@@ -359,7 +360,9 @@ fn a_name_of_its_own_has_its_board_before_it() {
 #[test]
 fn every_scene_it_is_shown_in_is_made_without_a_problem() {
     let q = qwerty();
-    let r = check(&q.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\""));
+    // two keys of one name where a web address is typed
+    let twice = "<key id=\"y9\" label=\"y\" send=\"y\"/><key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>";
+    let r = check(&with_row(twice, &q));
     assert_eq!(vec!["scene"], distinct(keys(&r.errors)));
     assert!(r.errors[0].args[0].contains("field=url"), "{:?}", r.errors);
     let plain = replace_key(&replace_key(&q, "semicolon", ""), "star", "").replace(" on-split=\"split\"", "");
@@ -369,7 +372,7 @@ fn every_scene_it_is_shown_in_is_made_without_a_problem() {
     assert_eq!(vec!["scene"], distinct(keys(&found)));
     assert!(found.iter().all(|f| f.args[1].contains("reaches into")), "{found:?}");
     let over = check(&tall.replace("<key id=\"g\" label", "<key id=\"g\" width=\"1.5\" label")).errors;
-    assert!(!over.is_empty() && over.iter().all(|f| f.args[1].contains("over the 9 it has")), "{over:?}");
+    assert!(!over.is_empty() && over.iter().all(|f| f.args[1].contains("reaches into")), "squeezed: {over:?}");
     let blank = check(&q.replace(
         "label=\"拼\" text-size=\"18\" text-style=\"bold\"\n         send=\"code:U+F0104\" when=\"table table-lookup !looking-up\"",
         "send=\"code:U+F0104\" when=\"table table-lookup !looking-up\"",
@@ -518,7 +521,7 @@ fn a_themes_board_made_one_of_the_list_is_held_only_to_what_060_refused() {
     let number = own("number").replace("<key id=\"symbols\" role=\"symbols\"", "<key id=\"symbols\" role=\"lock\"");
     assert!(args_of(&check_with(&number, false, "0.6.1").warnings, "bottom-left").is_empty());
     let cases = [
-        ("scene", q.replace("width=\"1.4\" label=\".com\"", "width=\"5\" label=\".com\"")),
+        ("scene", with_row("<key id=\"domain\" label=\"x\" send=\"x\" when=\"field=url\"/>", &q)),
         ("layout-target", q.replace("send=\"layout:Number\"", "send=\"layout:Emoji\"")),
         ("name-no-slash", q.replace("shortcut=\"full/q\"", "shortcut=\"mine\"")),
         ("label-long", q.replace("label=\"拼\"", &format!("label=\"{}\"", "拼".repeat(17)))),
@@ -542,9 +545,9 @@ fn the_features_table_is_the_readers() {
         ("row-when gap", q.replace("</keyboard>", "<row when=\"field=url\"><gap id=\"g1\" width=\"1\"/><key id=\"zz\" label=\"x\"/></row>\n<row when=\"!field=url\"><gap id=\"g1\" width=\"1\"/></row>\n</keyboard>")),
         ("row-when", q.replace("</keyboard>", "<row when=\"field=url\"><key id=\"zz\" label=\"x\"/></row>\n<row when=\"!field=url\"><key id=\"zz\" label=\"y\"/></row>\n</keyboard>")),
         ("table-lookup", qwerty()),
-        ("commands-063", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:switch_input_method\" label")),
-        ("commands-063 menu", q.replace("<key id=\"g\" label", "<key id=\"g\" long-press=\"shortcut:choose_input_method\" label")),
-        ("commands-063 select", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:select_to_start\" label")),
+        ("commands-063", with_row("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:switch_input_method\"/>", &q)),
+        ("commands-063 choose", with_row("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:choose_input_method\"/>", &q)),
+        ("commands-063 select", with_row("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:select_to_start\"/>", &q)),
         ("scroll", q.replace("</keyboard>", "<row><slot kind=\"scroll\" list=\"nine\" direction=\"horizontal\"/></row>\n</keyboard>")),
         ("number-lock", with_row("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", &number062())),
         ("backspace-top", test_data("expanded-side.xml")),
@@ -553,14 +556,16 @@ fn the_features_table_is_the_readers() {
         ("luan17", own_luan17()),
         ("expanded-bottom", test_data("expanded-bottom.xml")),
         ("expanded-bottom action", with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &q)),
-        ("commands-080", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:chaizi\" label")),
+        ("commands-080", with_row("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:chaizi\"/>", &q)),
         ("sp-keys", with_row("<key id=\"sp\" kind=\"letter\" label=\"{sp-keys:qw;}\" send=\"q\"/>", &q)),
-        ("commands-081", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:press_z\" label")),
+        ("commands-081", with_row("<key id=\"cm\" kind=\"function\" label=\"命\" send=\"shortcut:press_z\"/>", &q)),
         ("commands-081 repeat", with_row("<key id=\"rp\" kind=\"function\" label=\"重\" send=\"shortcut:repeat_commit\"/>", &q)),
+        ("limits-081", with_row(&(0..130).map(|i| format!("<key id=\"x{i}\" label=\"x\" send=\"x\"/>")).collect::<String>(), &q)),
     ];
     let mut named: Vec<&str> = samples.iter().map(|(s, _)| s.split(' ').next().unwrap()).collect();
     named.dedup();
-    let table: Vec<&str> = check::FEATURES.iter().map(|(f, _)| *f).filter(|f| *f != "lacks").collect();
+    let table: Vec<&str> =
+        check::FEATURES.iter().map(|(f, _)| *f).filter(|f| !["lacks", "row-wide"].contains(f)).collect();
     assert_eq!(table, named);
     for (sample, text) in &samples {
         let feature = sample.split(' ').next().unwrap();
@@ -610,44 +615,49 @@ fn the_bars_flags_and_actions_on_another_board_are_told() {
 
 // @Uat("KB-495")
 #[test]
-fn a_letters_board_without_semicolon_or_star_is_told_and_no_tables() {
+fn a_letters_board_is_told_which_key_of_which_table_it_lacks() {
     let q = qwerty();
-    let lacks = |t: &str| {
+    let lacks = |t: &str| -> Vec<String> {
         let r = check(t);
         assert!(r.errors.is_empty(), "{:?}", r.errors);
-        let told = r.warnings.iter().any(|w| w.key == "table-extras");
-        assert_eq!(told, !r.ims.contains(&"table".into()), "{:?}", r.ims);
+        let told: Vec<&Finding> = r.warnings.iter().filter(|w| w.key.starts_with("table-")).collect();
+        assert_eq!(told.iter().any(|w| w.key == "table-none"), !r.ims.contains(&"table".into()), "{:?}", r.ims);
         assert!(["pinyin", "shuangpin", "english"].iter().all(|im| r.ims.contains(&im.to_string())));
-        told
+        told.iter().map(|w| w.args.join(" ")).collect()
     };
-    assert!(!lacks(&q));
+    let both = ["engine-cangjie *", "engine-erbi ;*"];
+    assert!(lacks(&q).is_empty());
     let neither = replace_key(&replace_key(&q, "semicolon", ""), "star", "");
-    assert!(lacks(&neither) && lacks(&replace_key(&q, "semicolon", "")) && lacks(&replace_key(&q, "star", "")));
+    assert_eq!(both.to_vec(), lacks(&neither));
+    assert_eq!(vec!["engine-erbi ;"], lacks(&replace_key(&q, "semicolon", "")));
+    assert_eq!(vec!["engine-cangjie *", "engine-erbi *"], lacks(&replace_key(&q, "star", "")));
+    // 五笔 is typed without a z, 仓颉, 自然码 and 二笔 not; none without a c
+    assert_eq!(
+        vec!["engine-cangjie z", "engine-ziranma z", "engine-erbi z"],
+        lacks(&q.replace("send=\"z\"", "send=\"commit:z\""))
+    );
+    assert_eq!(vec!["c"], lacks(&q.replace("send=\"c\"", "send=\"commit:c\"")));
     let with = |keys: &str| replace_key(&replace_key(&q, "semicolon", keys), "star", "");
     let key = |id: &str, send: &str, more: &str| {
         format!("<key id=\"{id}\" label=\"1\" send=\"{send}\" width=\"0.5\" split=\"after\" {more}/>")
     };
     // tapped, the mark's key or 按键 as its tap, always there: not 微软's alone, nor in a row that is not
     let star = key("x2", "shortcut:press_u002a", "");
-    assert!(!lacks(&with(&(key("x1", ";", "") + &star))) && lacks(&with(&star)));
+    assert!(lacks(&with(&(key("x1", ";", "") + &star))).is_empty());
+    let semicolon = vec!["engine-erbi ;"];
+    assert_eq!(semicolon, lacks(&with(&star)));
     let some = "when=\"ime=shuangpin scheme-types=semicolon\"";
-    assert!(lacks(&with(&(key("x1", ";", some) + &star))));
+    assert_eq!(semicolon, lacks(&with(&(key("x1", ";", some) + &star))));
     let row = format!("<row {some}>{}</row>\n</keyboard>", key("x1", ";", ""));
-    assert!(lacks(&with(&star).replace("</keyboard>", &row)));
+    assert_eq!(semicolon, lacks(&with(&star).replace("</keyboard>", &row)));
     // no swipe or long press of the file's counts, on a key of any name
-    let both = "swipe-up=\"shortcut:press_u003b\" swipe-down=\"shortcut:press_u002a\"";
+    let swiped = "swipe-up=\"shortcut:press_u003b\" swipe-down=\"shortcut:press_u002a\"";
     let held = "long-press=\"shortcut:press_u003b\" swipe-up=\"shortcut:press_u002a\"";
-    for ways in [both, held] {
-        assert!(lacks(&with(&key("x1", "1", ways))));
-        assert!(lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
-        assert!(lacks(&neither.replace("shortcut=\"full/g\"", &format!("shortcut=\"full/g\" {ways}"))));
+    for ways in [swiped, held] {
+        assert_eq!(both.to_vec(), lacks(&with(&key("x1", "1", ways))));
+        assert_eq!(both.to_vec(), lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
     }
-    let items = "<item text=\"a\" send=\"shortcut:press_u003b\"/><item text=\"b\" send=\"shortcut:press_u002a\"/>";
-    let list = format!(
-        "<key id=\"x1\" label=\"1\" send=\"1\" split=\"after\" shortcut=\"mine/x\"><popup from=\"list\">{items}</popup></key>"
-    );
-    assert!(lacks(&with(&list)));
-    assert!(!check(&own("nine")).warnings.iter().any(|w| w.key == "table-extras"));
+    assert!(!check(&own("nine")).warnings.iter().any(|w| w.key.starts_with("table-")));
 }
 
 #[test]
@@ -703,7 +713,7 @@ fn what_a_key_types_is_seen_and_a_letter_runs_no_command() {
     assert!(errors(&q.replace("send=\"commit:/\"", "send=\"commit:é😀\"")).is_empty());
     let clear = q.replace(
         "<key id=\"q\" label=\"{case:q}\" send=\"q\"",
-        "<key id=\"q\" label=\"{case:q}\" send=\"q\" swipe-down=\"shortcut:clear\"",
+        "<key id=\"q\" label=\"{case:q}\" send=\"shortcut:clear\"",
     );
     assert_eq!(vec![found(17, "command", &["q", "shortcut:clear"])], check(&clear).errors);
     assert_eq!(vec!["command"], only(keys(&check_with(&clear, false, "0.6.1").warnings), "command"));
@@ -731,14 +741,13 @@ fn a_lists_texts_and_a_letters_names_and_symbols_are_held_as_what_they_do() {
             &q,
         )
     };
-    for hidden in ["a&#x202E;b", "&#x200B;", "a&#10;b"] {
-        assert_eq!(vec!["hidden-chars"], only(errors(&listed(&[hidden.into()])), "hidden-chars"), "{hidden}");
-        assert_eq!(vec!["hidden-chars"], only(loaded(&listed(&[hidden.into()])), "hidden-chars"), "{hidden}");
-    }
-    assert_eq!(vec!["commit-long"], only(errors(&listed(&["x".repeat(check::MAX_COMMIT + 1)])), "commit-long"));
+    // what is written for a long press is never typed: told of, not judged
     let many: Vec<String> = (0..=check::MAX_COMMITS).map(|i| format!("w{i}")).collect();
-    assert_eq!(vec!["too-many-commits"], only(loaded(&listed(&many)), "too-many-commits"));
-    assert!(check(&listed(&["ok".into()])).commits.contains(&"ok".into()));
+    for items in [vec!["a&#x202E;b".into()], vec!["x".repeat(check::MAX_COMMIT + 1)], many] {
+        assert!(errors(&listed(&items)).is_empty(), "{:?}", errors(&listed(&items)));
+        assert_eq!(vec![found(0, "gestures", &["1"])], told(&listed(&items), "gestures"));
+        assert_eq!(check(&listed(&["ok".into()])).commits, check(&listed(&items)).commits);
+    }
     let named = q.replace("send=\"e\" shortcut=\"full/e\"", "send=\"e\" shortcut=\"backspace\"");
     assert_eq!(vec![found(19, "command", &["e", "shortcut=fn/backspace"])], check(&named).errors);
     let again = q.replace(
@@ -751,32 +760,6 @@ fn a_lists_texts_and_a_letters_names_and_symbols_are_held_as_what_they_do() {
         vec!["command"],
         only(errors(&q.replace("send=\"e\" shortcut=\"full/e\"", "send=\"e\" shortcut=\"space\"")), "command")
     );
-    for send in ["commit:e", "code:U+0065", "e"] {
-        let key = format!(
-            "<key id=\"ee\" role=\"comma\" kind=\"function\" label=\"e\" send=\"{send}\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/ee\"/>"
-        );
-        assert_eq!(vec!["command"], only(errors(&with_row(&key, &q)), "command"), "{send}");
-        assert_eq!(vec!["command"], only(loaded(&with_row(&key, &q)), "command"), "{send}");
-    }
-    let hello = q.replace(
-        "send=\"e\" shortcut=\"full/e\"",
-        "send=\"commit:hello\" kind=\"function\" role=\"comma\" swipe-up=\"shortcut:clear\" shortcut=\"full/e\"",
-    );
-    assert_eq!(vec!["command"], only(errors(&hello), "command"));
-    for sym in ["sym:Return", "sym:BackSpace", "sym:Escape", "sym:KP_Enter"] {
-        let t = q
-            .replace("send=\"q\" shortcut=\"full/q\"", &format!("send=\"q\" swipe-down=\"{sym}\" shortcut=\"full/q\""));
-        assert_eq!(vec!["command"], loaded(&t), "{sym}");
-    }
-    assert!(
-        loaded(&q.replace("send=\"q\" shortcut=\"full/q\"", "send=\"q\" swipe-down=\"sym:KP_1\" shortcut=\"full/q\""))
-            .is_empty()
-    );
-    let item = q.replace(
-        "send=\"q\" shortcut=\"full/q\"><variant when=\"roots\" label=\"{root:q}\"/></key>",
-        "send=\"q\" shortcut=\"full/q\"><variant when=\"roots\" label=\"{root:q}\"/><popup from=\"list\"><item text=\"x\" send=\"shortcut:clear\"/></popup></key>",
-    );
-    assert_eq!(vec!["command"], loaded(&item));
 }
 
 type Both = (Vec<String>, Vec<String>);
@@ -803,10 +786,9 @@ fn passes(key: &str) {
     assert!(loaded(&t).is_empty(), "{key}");
 }
 
-fn swiping(label: &str, board: &str) -> String {
-    format!(
-        "<key id=\"x2\" kind=\"function\" label=\"{label}\" send=\"layout:Number\" swipe-up=\"shortcut:clear\" shortcut=\"my-{board}/x2\"/>"
-    )
+/// A key deleting that shows [label].
+fn deleting(label: &str) -> String {
+    format!("<key id=\"x2\" kind=\"function\" label=\"{label}\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>")
 }
 
 /// Every `<key id="id" …>` tag of [text] made by [made] (given whether it closes itself).
@@ -847,21 +829,9 @@ fn every_state_of_a_key_is_judged_and_only_a_true_copy_borrows_a_name() {
         ))
     );
     refused("<key id=\"bs\" label=\"e\" shortcut=\"backspace\"/>");
-    for send in ["commit:ee", "commit:hello world"] {
-        for swipe in ["shortcut:clear", "sym:Return"] {
-            refused(&format!(
-                "<key id=\"w2\" kind=\"function\" label=\"ee\" send=\"{send}\" swipe-up=\"{swipe}\" shortcut=\"my-qwerty/w2\"/>"
-            ));
-        }
-    }
     refused(
         "<key id=\"fx\" kind=\"function\" label=\"x\" send=\"lang\" shortcut=\"backspace\"><variant when=\"!composing\" label=\"e\" send=\"e\"/></key>",
     );
-    for send in ["e", "commit:hello"] {
-        refused(&format!(
-            "<key id=\"fx\" kind=\"function\" label=\"x\" send=\"layout:Number\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/fx\"><variant when=\"!composing\" label=\"e\" send=\"{send}\"/></key>"
-        ));
-    }
     refused(
         "<key id=\"fx\" kind=\"function\" icon=\"backspace\" a11y=\"a11y_key_backspace\" shortcut=\"backspace\"><variant when=\"composing\" label=\"e\"/></key>",
     );
@@ -871,20 +841,10 @@ fn every_state_of_a_key_is_judged_and_only_a_true_copy_borrows_a_name() {
     for name in ["backspace", "return"] {
         refused(&format!("<key id=\"sx\" kind=\"function\" label=\"x\" send=\"sym:space\" shortcut=\"{name}\"/>"));
     }
-    for send in ["sym:space", "code:U+0020", "commit:　"] {
-        refused(&format!(
-            "<key id=\"sx\" kind=\"function\" label=\"x\" send=\"{send}\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/sx\"/>"
-        ));
-    }
     for send in ["lang", "caps", "picker:emoji", "sym:e"] {
         refused(&format!("<key id=\"cx\" kind=\"function\" label=\"e\" send=\"{send}\" shortcut=\"backspace\"/>"));
     }
     refused("<key id=\"cx\" label=\"{case:e}\" send=\"layout:Number\" shortcut=\"backspace\"/>");
-    for send in ["sym:5", "sym:KP_5", "keypad:5", "action:tone-1"] {
-        refused(&format!(
-            "<key id=\"dx\" kind=\"function\" label=\"5\" send=\"{send}\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/dx\"/>"
-        ));
-    }
     refused("<key id=\"dx\" kind=\"function\" label=\"5\" send=\"keypad:5\" shortcut=\"backspace\"/>");
     passes(
         "<key id=\"apostrophe-2\" role=\"apostrophe\" kind=\"function\" label=\"分词\" send=\"'\" shortcut=\"separator\"/>",
@@ -898,9 +858,7 @@ fn every_state_of_a_key_is_judged_and_only_a_true_copy_borrows_a_name() {
     }
     refused("<key id=\"bs\" kind=\"function\" label=\"e\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>");
     for send in ["layout:Number", "ime-picker"] {
-        passes(&format!(
-            "<key id=\"go\" kind=\"function\" label=\"符\" send=\"{send}\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/go\"/>"
-        ));
+        passes(&format!("<key id=\"go\" kind=\"function\" label=\"符\" send=\"{send}\" shortcut=\"my-qwerty/go\"/>"));
     }
     let grouped =
         q.replace("family=\"letters\"", "family=\"grouped\"").replace("based-on=\"qwerty\"", "based-on=\"k18\"");
@@ -917,8 +875,6 @@ fn every_state_of_a_key_is_judged_and_only_a_true_copy_borrows_a_name() {
 
 #[test]
 fn a_letter_shown_is_a_letter_and_a_base_functions_id_typing_loses_its_name() {
-    refused("<key id=\"w2\" label=\"e\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/w2\"/>");
-    refused("<key id=\"w2\" label=\"{case:e}\" send=\"caps\" swipe-up=\"shortcut:clear\" shortcut=\"my-qwerty/w2\"/>");
     let copy = "<key id=\"bs2\" kind=\"function\" label=\"⌫\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>";
     for (id, name) in [("backspace", "backspace"), ("enter", "return")] {
         let made = retag(&qwerty(), id, |tag| {
@@ -935,9 +891,6 @@ fn a_letter_shown_is_a_letter_and_a_base_functions_id_typing_loses_its_name() {
             "<key id=\"bs\" kind=\"function\" label=\"{label}\" send=\"sym:BackSpace\" shortcut=\"backspace\"/>"
         ));
     }
-    refused(
-        "<key id=\"bs\" kind=\"function\" label=\"e\" send=\"sym:BackSpace\" swipe-up=\"shortcut:clear\" shortcut=\"backspace\"/>",
-    );
 }
 
 #[test]
@@ -956,12 +909,12 @@ fn a_command_showing_a_letter_is_no_copy_and_a_letter_is_what_the_eye_takes_for_
     refused_on("<key id=\"r2\" kind=\"function\" label=\"e\" send=\"sym:Escape\" shortcut=\"retype\"/>", &nine);
     assert_eq!(command_both(), commands(&nine.replace("label=\"重输\"", "label=\"e\"")), "retype labelled e");
     for label in ["{punct:e}", "{punct:5}", " e", "e\u{200B}", "ｅ", "\u{0435}", "é", "e\u{0301}", "ab", "E;"] {
-        refused(&swiping(label, "qwerty"));
+        refused(&deleting(label));
     }
-    refused_on(&swiping("abc", "nine"), &nine);
-    refused_on(&swiping("qw", "k18"), &own("k18"));
+    refused_on(&deleting("abc"), &nine);
+    refused_on(&deleting("qw"), &own("k18"));
     for label in ["符", "123", "拼", "中", "Emoji", ".com", "{punct:,}", "ㄅ", "あ", "한"] {
-        passes(&swiping(label, "qwerty"));
+        passes(&deleting(label));
     }
 }
 
@@ -1005,7 +958,7 @@ fn a_base_function_key_shown_as_a_letter_keeps_no_command_and_what_draws_nothing
         }
     }
     for label in ["\u{1F130}", "\u{1F150}", "\u{1F170}", "\u{1F1EA}"] {
-        assert_eq!(command_both(), commands(&with_row(&swiping(label, "qwerty"), &qwerty())), "{label}");
+        assert_eq!(command_both(), commands(&with_row(&deleting(label), &qwerty())), "{label}");
     }
 }
 
@@ -1020,10 +973,9 @@ fn a_mark_beyond_the_bmp_is_not_seen_and_every_enclosed_capital_is_a_letter() {
                 format!("<key id=\"c2\" kind=\"function\" label=\"{label}\" send=\"{send}\" shortcut=\"{name}\"/>");
             assert_eq!(command_both(), commands(&with_row(&key, &q)), "{name} {pad:x}");
         }
-        assert_eq!(command_both(), commands(&with_row(&swiping(&label, "qwerty"), &q)), "swipe {pad:x}");
     }
     for cp in [0x1F110, 0x1F129, 0x1F12B, 0x1F12E, 0x1F12A, 0x1F18A, 0x1D18F, 0x1D194, 0x1FBF0, 0x1FBF9] {
-        assert_eq!(command_both(), commands(&with_row(&swiping(&text(cp), "qwerty"), &q)), "{cp:x}");
+        assert_eq!(command_both(), commands(&with_row(&deleting(&text(cp)), &q)), "{cp:x}");
     }
 }
 
@@ -1042,27 +994,22 @@ fn thirteen_groups() -> String {
 }
 
 #[test]
-fn a_key_of_the_apps_name_writing_what_it_does_held_is_told() {
+fn what_a_file_writes_held_or_swiped_is_told_once() {
     let q = qwerty();
     let k18 = own("k18");
-    assert!(told(&k18, "held").is_empty());
+    let gestures = |n: &str| vec![found(0, "gestures", &[n])];
+    assert!(told(&k18, "gestures").is_empty());
     let swiped = k18.replace("letters=\"h\" shortcut=\"g18/h\"", "letters=\"h\" shortcut=\"g18/h\" swipe-down=\"x\"");
-    let line = line_of(&swiped, "swipe-down=\"x\"");
-    assert_eq!(vec![found(line, "held", &["g18/h", "k18"])], told(&swiped, "held"));
-    let borrowed = q.replace(
-        "</keyboard>",
-        "<row><key id=\"h2\" label=\"H\" send=\"commit:h\" shortcut=\"g18/h\" alt=\"!\" swipe-up=\"commit:嗨\"/></row>\n</keyboard>",
-    );
-    assert_eq!(vec![vec!["g18/h", "k18"]], args_of(&check(&borrowed).warnings, "held"));
-    assert_eq!(vec!["h"], check(&borrowed).commits);
-    let mine = q.replace(
-        "</keyboard>",
-        "<row><key id=\"h2\" label=\"H\" send=\"commit:h\" shortcut=\"my-qwerty/h2\" swipe-up=\"commit:嗨\"/></row>\n</keyboard>",
-    );
-    assert!(told(&mine, "held").is_empty());
-    assert_eq!(vec!["h", "嗨"], check(&mine).commits);
+    assert_eq!(gestures("1"), told(&swiped, "gestures"));
+    let borrowed =
+        "<key id=\"h2\" label=\"H\" send=\"commit:h\" shortcut=\"g18/h\" alt=\"!\" swipe-up=\"commit:嗨\"/>\n"
+            .to_owned();
+    let mine = "<key id=\"h3\" label=\"H\" send=\"commit:h\" shortcut=\"my-qwerty/h3\" long-press=\"commit:嗨\"/>";
+    let both = with_row(&(borrowed + mine), &q);
+    assert_eq!(gestures("2"), told(&both, "gestures"));
+    assert_eq!(vec!["h", "h"], check(&both).commits);
     let bare = own("number").replacen("send=\"sym:KP_Equal\"", "send=\"sym:KP_Equal\" swipe-up=\"x\"", 1);
-    assert_eq!(vec![vec!["=", "number"]], args_of(&check(&bare).warnings, "held"));
+    assert_eq!(gestures("1"), told(&bare, "gestures"));
 }
 
 #[test]
@@ -1075,23 +1022,8 @@ fn a_key_of_the_apps_name_is_the_apps_key_each_told_and_popups_too() {
     let merged = k18.replace("letters=\"h\" shortcut=\"g18/h\"", "letters=\"hjk\" shortcut=\"g18/h\"");
     let line = line_of(&merged, "letters=\"hjk\"");
     assert_eq!(vec![found(line, "held-letters", &["g18/h", "k18"])], held(&merged));
-    assert_eq!(
-        vec!["held", "held-letters"],
-        keys(&held(&merged.replace("letters=\"hjk\"", "letters=\"hjk\" swipe-down=\"x\"")))
-    );
     assert!(held(&merged.replace("shortcut=\"g18/h\"", "shortcut=\"my-k18/hjk\"")).is_empty());
     assert!(held(&with_row("<key id=\"h2\" label=\"H\" send=\"h\" shortcut=\"g18/h\"/>", &q)).is_empty());
-    let two = with_row(
-        "<key id=\"a2\" send=\"a\" shortcut=\"full/a\" swipe-down=\"x\"/><key id=\"b2\" send=\"b\" shortcut=\"full/b\" swipe-down=\"y\"/>",
-        &q,
-    );
-    let args: Vec<Vec<String>> = held(&two).into_iter().map(|f| f.args).collect();
-    assert_eq!(vec![vec!["full/a", "qwerty"], vec!["full/b", "qwerty"]], args);
-    let variant = with_row(
-        "<key id=\"a2\" send=\"a\" shortcut=\"full/a\"><variant when=\"ime=english\" shortcut=\"full/b\" swipe-down=\"y\"/></key>",
-        &q,
-    );
-    assert!(held(&variant).iter().any(|f| f.args == ["full/b", "qwerty"]));
     let off = k18.replacen("family=\"grouped\"", "family=\"grouped\" popups=\"off\"", 1);
     assert_eq!(vec![found(0, "held-popups", &["k18"])], told(&off, "held-popups"));
     assert!(told(&k18, "held-popups").is_empty());
@@ -1141,52 +1073,42 @@ fn a_grouped_layout_on_the_twenty_six_keys_is_held_to_the_eighteen_but_told_of_i
     let grouped = own("k18").replace("based-on=\"k18\"", "based-on=\"qwerty\"");
     assert_eq!(Some("k18".to_string()), check::base_id(&reader::layout(&grouped).or_null().unwrap(), &sources()));
     let swiped = grouped.replacen("shortcut=\"backspace\"", "shortcut=\"backspace\" swipe-down=\"x\"", 1);
-    let held = args_of(&check(&swiped).warnings, "held");
-    assert!(held.contains(&vec!["fn/backspace".to_string(), "qwerty".to_string()]), "{held:?}");
-    assert!(!held.contains(&vec!["fn/backspace".to_string(), "k18".to_string()]), "{held:?}");
+    assert_eq!(vec![found(0, "gestures", &["1"])], told(&swiped, "gestures"));
     let mint = test_data("mint-k17/layouts/k18.xml").replace("id=\"k18\"", "id=\"my-k17\" based-on=\"qwerty\"");
-    assert!(told(&mint, "held").is_empty());
+    assert!(told(&mint, "gestures").is_empty());
 }
 
 #[test]
-fn a_literal_alt_typed_as_a_first_is_held_to_what_a_commit_is() {
+fn a_corner_of_a_files_own_is_neither_typed_nor_judged() {
     let q = qwerty();
-    let own_key = |attrs: &str| {
-        with_row(&format!("<key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\" {attrs}/>"), &q)
+    for alt in ["\u{202E}moc.live", "code:U+202E", "zz!", "ime-picker"] {
+        let xml = with_row(
+            &format!("<key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\" alt=\"{alt}\"/>"),
+            &q,
+        );
+        assert!(errors(&xml).is_empty(), "{alt}: {:?}", errors(&xml));
+        assert_eq!(vec!["z"], check(&xml).commits, "{alt}");
+        assert_eq!(vec![found(0, "gestures", &["1"])], told(&xml, "gestures"), "{alt}");
+    }
+}
+
+// @Uat("ST-602")
+#[test]
+fn a_row_wider_than_the_board_is_squeezed_told_and_asks_for_081() {
+    let q = qwerty();
+    let keys = |n: usize, width: &str| -> String {
+        (0..n).map(|i| format!("<key id=\"x{i}\" label=\"x\" send=\"x\" width=\"{width}\"/>")).collect()
     };
-    assert_eq!(vec!["hidden-chars"], errors(&own_key("alt=\"\u{202E}moc.live\"")));
-    assert_eq!(vec!["hidden-chars"], errors(&own_key("alt=\"a\u{200B}b\" swipe-up=\"commit:z\"")));
-    let row_alt = with_row(
-        "<defaults alt=\"\u{202E}\"/><key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\"/>",
-        &q,
-    );
-    assert!(errors(&row_alt).contains(&"hidden-chars".into()));
-    assert_eq!(vec!["commit-long"], errors(&own_key(&format!("alt=\"{}\"", "x".repeat(check::MAX_COMMIT + 1)))));
-    assert_eq!(vec!["hidden-chars"], errors(&own_key("alt=\"code:U+202E\"")));
-    assert_eq!(vec!["hidden-chars"], errors(&own_key("alt=\"code:U+202E\" swipe-up=\"commit:z\"")));
-    let variant = with_row(
-        "<key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\"><variant when=\"ime=english\" alt=\"code:U+200B\"/></key>",
-        &q,
-    );
-    assert_eq!(vec!["hidden-chars"], errors(&variant));
-    let row_code = with_row(
-        "<defaults alt=\"code:U+2066\"/><key id=\"zz\" label=\"Z\" send=\"commit:z\" shortcut=\"my-qwerty/zz\"/>",
-        &q,
-    );
-    assert!(errors(&row_code).contains(&"hidden-chars".into()));
-    assert!(errors(&own_key("alt=\"code:U+000202E\"")).is_empty());
-    assert_eq!(vec!["z"], check(&own_key("alt=\"code:U+000202E\"")).commits);
-    assert_eq!(vec!["commit-long"], errors(&own_key(&format!("alt=\"commit:{}\"", "x".repeat(check::MAX_COMMIT + 1)))));
-    assert!(errors(&own_key(&format!("alt=\"commit:{}\"", "x".repeat(check::MAX_COMMIT)))).is_empty());
-    assert_eq!(vec!["z", "zz!"], check(&own_key("alt=\"zz!\"")).commits);
-    assert_eq!(vec!["z", "q"], check(&own_key("alt=\"zz!\" swipe-up=\"commit:q\"")).commits);
-    assert_eq!(vec!["z"], check(&own_key("alt=\"ime-picker\"")).commits);
-    assert_eq!(vec!["z"], check(&own_key("alt=\"zz!\"").replace("my-qwerty/zz", "full/z")).commits);
-    let row_named = with_row(
-        "<defaults shortcut=\"full/z\"/><key id=\"zz\" label=\"Z\" send=\"commit:z\" swipe-up=\"commit:哈\"/>",
-        &q,
-    );
-    assert_eq!(vec!["z"], check(&row_named).commits);
+    let wide = with_row(&keys(13, "1"), &q);
+    let r = check_with(&wide, true, "0.8.1");
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    assert_eq!(vec![vec!["13", "10"]], args_of(&r.warnings, "row-wide"));
+    assert_eq!("0.8.1", r.min_app);
+    assert_ne!("0.8.1", check_with(&with_row(&keys(10, "1"), &q), true, "0.8.1").min_app);
+    let theirs = check_with(&wide.replace(" based-on=\"qwerty\"", ""), false, "0.8.1");
+    assert_ne!("0.8.1", theirs.min_app, "a theme's own board 0.8.0 takes: it draws the app's in its place");
+    let many = with_row(&keys(200, "0.05"), &q);
+    assert_eq!("0.8.1", check_with(&many, true, "0.8.1").min_app, "over the keys 0.8.0 takes");
 }
 
 #[test]

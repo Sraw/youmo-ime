@@ -32,6 +32,13 @@ object RustKeySettings {
     fun renamedSwipes(text: String?, renames: Map<String, String>): String? =
         KeyPolicyDoor.ask(RENAMED_SWIPES) { text(text.orEmpty()).pairs(renames) }?.text()
 
+    /** Whether the long presses and swipes of the user's layouts were made settings already ([layoutGestures]); null without the library. */
+    fun layoutGesturesDone(lists: String, swipes: String): Boolean? = KeyPolicyDoor.ask(GESTURES_DONE) { text(lists).text(swipes) }?.flag()
+
+    /** `key_lists` and `key_swipes` with what 0.8.0 took from the user's [layouts] (their files' texts, those in use first): the board's `file_gestures`. */
+    fun layoutGestures(lists: String, swipes: String, layouts: List<String>): Pair<String, String>? =
+        KeyPolicyDoor.ask(GESTURES) { text(lists).text(swipes).texts(layouts) }?.run { if (flag()) text()!! to text()!! else null }
+
     /** Its slots as stored. */
     data class Swipes(val slots: String, val up: Boolean, val down: Boolean, val upAt: KeyMarks.At, val downAt: KeyMarks.At)
 
@@ -56,6 +63,8 @@ object RustKeySettings {
     private const val RENAMED_SWIPES = 22
     private const val SWIPES = 23
     private const val MARK_PLACES = 32
+    private const val GESTURES_DONE = 37
+    private const val GESTURES = 38
 }
 
 private fun Packed.item(item: ScrollItem) = when (item) {

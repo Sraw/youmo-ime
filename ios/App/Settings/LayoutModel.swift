@@ -63,7 +63,7 @@ final class LayoutModel: ObservableObject {
     }
 
     // a byte past what a layout may have tells it is none
-    static func read(_ url: URL, most: Int = 64 * 1024 + 1) throws -> Data {
+    static func read(_ url: URL, most: Int = 128 * 1024 + 1) throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         var coordination: NSError?, read: Result<Data, Error>?

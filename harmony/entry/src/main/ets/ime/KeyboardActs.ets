@@ -19,7 +19,7 @@ import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene 
 import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends,
   writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
@@ -407,7 +407,7 @@ export class KeyboardActs {
   userLayout(): LayoutEntry | undefined {
     const board = this.shownBoard();
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
-    const own = Typing.layouts.drawn(board, slot);
+    const own = Typing.layouts.drawn(board, slot, this.shown.im);
     if (own === undefined || this.refused.has(own)) {
       return undefined;
     }
@@ -1102,15 +1102,14 @@ export class KeyboardActs {
     return undefined;
   }
 
-  // what a swipe up types: a named key's first, else its layout's swipe-up=
+  // what a swipe up types: a named key's first
   firstOf(key: KeyNode): Item | undefined {
     if (key.shortcut !== undefined) {
       const got = this.lists.get(key.shortcut);
       const l = got === undefined ? undefined : filledIn(got);
       return l === undefined || l.first < 0 ? undefined : new Item(l.items[l.first], l.commits[l.first]);
     }
-    const up = swipedBy(key.actions.get('swipe-up') ?? '');
-    return up === undefined ? undefined : new Item(up.plain, up.key === undefined ? 'as-is' : up.key === up.plain ? 'key' : up.key);
+    return undefined;
   }
 
   // SceneBehavior.content: a letter's face, another typing key's character

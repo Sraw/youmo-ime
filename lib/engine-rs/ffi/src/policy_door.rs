@@ -86,7 +86,7 @@ impl In<'_> {
             based_on: self.maybe(),
             groups: self.texts(),
             drawn: self.flag(),
-            table_extras: self.flag(),
+            table_keys: self.text(),
             stamp: self.text(),
             pads: self.texts(),
         })

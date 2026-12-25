@@ -9,7 +9,7 @@ use youmo_engine::runtime::im;
 const HERE: Here = Here {
     keyboard: "这个键盘",
     has: |slot, k| k == ImKeyboard::Full || (k == ImKeyboard::NineKeys && slot == im::PINYIN),
-    acts: |gesture, _| gesture != "menu",
+    acts: |_| true,
     lacks: &[],
 };
 
@@ -201,7 +201,7 @@ fn a_file_is_named_by_what_a_name_may_hold() {
 #[test]
 fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
     use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout};
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     for (id, typed, layout) in [
         ("zhuyin", ImKeyboard::ZhuyinFull, Layout::ZhuyinFull),
         ("zhuyin-nine", ImKeyboard::ZhuyinNine, Layout::ZhuyinNine),
@@ -243,7 +243,7 @@ fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
 
 // @Uat("KB-495")
 #[test]
-fn a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why() {
+fn a_layout_without_a_letter_of_every_table_lists_the_tables_greyed_with_why() {
     const WITH_TABLES: Here = Here { has: |_, k| k == ImKeyboard::Full, ..HERE };
     let whole = example("azerty");
     let cut = |t: &str, id: &str| {
@@ -256,13 +256,17 @@ fn a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why() {
         let set = Settings::new();
         let p = Page::new(vec![entry("azerty", text)], set, "XIAOHE", "0.7.2", &WITH_TABLES);
         let Ask::Many { slots, .. } = p.ask("azerty", false) else { panic!("not asked") };
-        let rows: Vec<_> = slots.iter().filter(|s| s.name.contains("码表")).map(|s| (s.on, s.refused)).collect();
-        assert_eq!(1, rows.len(), "{:?}", slots.iter().map(|s| s.name).collect::<Vec<_>>());
-        rows[0]
+        let rows: Vec<_> =
+            slots.iter().filter(|s| s.name.contains("码表")).map(|s| (s.on, s.refused.clone())).collect();
+        assert_eq!(1, rows.len(), "{:?}", slots.iter().map(|s| &s.name).collect::<Vec<_>>());
+        rows[0].clone()
     };
-    assert_eq!((false, ""), table(&whole));
-    let (on, why) = table(&cut(&cut(&whole, "semicolon"), "star"));
-    assert!(!on && why.contains("码表不能用"), "{why}");
+    let takes = (false, String::new());
+    assert_eq!(takes, table(&whole));
+    // 五笔 has codes with neither, so the tables may be typed on it: 二笔 and 仓颉 alone keep the full keyboard
+    assert_eq!(takes, table(&cut(&cut(&whole, "semicolon"), "star")));
+    let (on, why) = table(&cut(&whole, "c"));
+    assert!(!on && why.contains("缺 C 键"), "{why}");
 }
 
 // @Uat("SP-110")
@@ -277,7 +281,7 @@ fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_
         based_on: Some("k18".into()),
         groups: groups.split(' ').map(String::from).collect(),
         drawn: true,
-        table_extras: false,
+        table_keys: String::new(),
         stamp: String::new(),
         pads: vec![],
     };
@@ -314,7 +318,7 @@ fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_
 #[test]
 fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
     use youmo_board::im_keyboards::{self, Chosen, Layout};
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(app)
         .unwrap()
@@ -388,7 +392,7 @@ fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
 // @Uat("SP-94")
 #[test]
 fn under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it() {
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(app)
         .unwrap()
@@ -440,7 +444,7 @@ fn the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored() {
 // @Uat("TBL-135")
 #[test]
 fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
-    const ALL: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    const ALL: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     for (id, text) in [("azerty", example("azerty")), ("k17", example("k17"))] {
         let page = |set: &Settings| Page::new(vec![entry(id, &text)], set.clone(), "XIAOHE", "0.8.1", &ALL);
         let choice = entry(id, &text).choice.unwrap();

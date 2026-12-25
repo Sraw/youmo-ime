@@ -106,7 +106,7 @@ class LegacyBackupGoldenTest {
         val set = """<string name="swipe_layers">SymbolDownOnly</string><string name="key_shortcuts">full/q&#9;text:你好&#10;fn/space.up&#9;none</string>""" +
             """<string name="punctuation_position">BottomRight</string><string name="shortcut_mark_position">TopLeft</string>"""
         // 乱序17, newer, starts with the 26 keys' swipes
-        val copied = "\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
+        val copied = "\n#copied\tlayouts\n#copied\tluan17\n#copied\tstroke\n#copied\tstroke0"
         // the symbol down, its mark at the top right still
         val default = mapOf("key_swipes" to "@1\tfirst-down$copied", "swipe_up_position" to "TopLeft", "swipe_down_position" to "TopRight")
         for ((backup, want) in listOf(

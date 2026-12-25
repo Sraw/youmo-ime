@@ -22,6 +22,9 @@ internal object LayoutCommands {
     /** 按键: another key's tap. */
     const val PRESS = "shortcut:press_"
 
+    /** 按键 of [c]: a letter by itself, a mark by its code point. */
+    fun press(c: Char): String = PRESS + if (c in 'a'..'z') "$c" else "u" + c.code.toString(16).padStart(4, '0')
+
     fun features(actions: List<String>): List<String> = listOfNotNull(
         "commands-063".takeIf { actions.any { it in COMMANDS_063 } },
         "commands-080".takeIf { actions.any { it in COMMANDS_080 } },

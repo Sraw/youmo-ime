@@ -2124,7 +2124,7 @@
     <string name="layout_import_refused">这个布局导入不了</string>
     <string name="layout_import_more">……还有 %1$d 条</string>
     <string name="layout_import_line">第 %1$d 行：%2$s</string>
-    <string name="layout_import_too_big">文件超过 64 KB，布局不会这么大</string>
+    <string name="layout_import_too_big">文件超过 128 KB，布局不会这么大</string>
     <string name="layout_import_not_text">这个文件不是布局（不是 UTF-8 文本）</string>
     <string name="layout_import_too_many">已经有 %1$d 个自己的布局，先删掉一个再导入</string>
     <string name="layout_import_commits">这个布局里有 %1$d 个键会直接打出写好的文字：%2$s</string>
@@ -2219,7 +2219,7 @@
     <string name="layout_finding_commits">%1$s 个键点按打出写死的文字</string>
     <string name="layout_finding_theme_blank">当前主题下这个键什么都不显示：%1$s</string>
     <string name="layout_finding_unnamed">键「%1$s」没有按键名（shortcut=）：在 App 里改不了它的长按、上下滑</string>
-    <string name="layout_finding_held">%1$s 是%2$s的键，这里写的长按、角标、滑动不起作用</string>
+    <string name="layout_finding_gestures">长按和滑动请在 App 里设：%1$s 个键上写的不起作用</string>
     <string name="layout_finding_held_letters">%1$s 是%2$s的键，长按跟它走，不按这里写的字母；要用这些字母，给它起个自己的键名</string>
     <string name="layout_finding_held_popups">这里写的 popups= 不起作用，跟%1$s一样</string>
     <string name="layout_board_emoji">表情</string>
@@ -2231,7 +2231,11 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用</string>
-    <string name="layout_finding_table_extras">缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用</string>
+    <string name="layout_finding_table_none">缺 %1$s 键，码表不能用；拼音、双拼、英文能用</string>
+    <string name="layout_finding_table_some">缺 %2$s 键，%1$s不能用，还用全键盘</string>
+    <string name="layout_use_tables_part">%1$s（%2$s，还用全键盘）</string>
+    <string name="layout_use_table_lacks">%1$s缺 %2$s</string>
+    <string name="layout_finding_row_wide">这一行的键加起来比整行宽，按比例压窄到放得下</string>
     <string name="layout_finding_full_lacks">数字键盘缺 %1$s：数字框里打不出来（比如金额的负号、小数点）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 自带的一样）</string>
     <string name="layout_finding_split_scaled">分体时这一行在「%2$s」有 %1$s 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小</string>

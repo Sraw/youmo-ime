@@ -32,7 +32,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：没有用九键的键盘时，**输入法** 页不再列 **九键** 那一栏；折叠屏和平板上，底部边距写明了用哪条滑块。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
 - **主题能调工具栏图标的大小**：每个按钮的图标单独设，也能一起设，原来大小的 80%–140%；按钮的位置、点按范围和栏高不变，放不下时自动缩小。主题制作页在 **更多 → 候选栏 → 工具栏按钮** 里拖（[写法](docs/theme-format.md#属性)）。旧版 App 照常导入这样的主题，图标是原来的大小。安卓、鸿蒙、iPhone 都有；iPhone 上要打开 **工具栏占满编码行** 才放得大，调小不用。大小和颜色都能按横屏、紧凑、无边框、深色另写；iPhone 工具栏图标（连同 ⌄ 和 ×）的颜色从此也按主题的 `toolbar` `icon-color`，鸿蒙的候选栏也认横屏、紧凑、无边框的样式。
-- **布局缺 `;` 或 `*` 键时说清楚**：这种布局码表不能用，导入时和做布局的网页都会说；**用在…** 里码表那一行是灰的，写着原因。滑动、长按打出的不算有。
+- **导入的布局只管键在哪、什么样、点一下打什么**：长按、滑动、双击和角标都在 App 的 **按键字符和快捷键** 里设，布局文件里写的不再起作用，导入时说一句。升级时，你手机上布局里写好的长按、滑动自动存进 App 的设置，键照旧能用；恢复 0.8.0 的备份也一样。自己起名的字母键，长按、滑动、角标默认和 App 里同一个字母的键一样。做布局的网页也去掉了这些项。安卓、鸿蒙、iPhone 一样。
+- **缺几个键的布局也能给码表用了**：按每个码表自己要的键算：五笔只要 a–y，自然码 a–z，仓颉再加 `*`，二笔再加 `;` 和 `*`。以前缺 `;` 或 `*` 的，所有码表都不能用。缺哪个键、哪个码表不能用，导入时、**用在…** 里和做布局的网页都写着。
+- **布局能放更多键**：一块最多 300 个键、300 个直接打出文字的键（以前 150、100），文件最大 128 KB；滑动列能放多条、每条显示更多项；一行的键加起来太宽时自动压窄，不再拒绝导入。用到这些的布局旧版 App 会说需要更新。
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），键多键少自己定，一个键上的字母越多，重码越多。两个字母以上的键也看点在哪一边，靠近的字母往前排；点偏到旁边的键上也能纠回来。安卓、鸿蒙、iPhone 都有。
 - **双拼的 18 键、14 键、九键也看点在键的哪一边**：和拼音的 14/18 键一样，靠近的字母往前排，点在键中间不变，九键瞄着字母点时差得最明显；点偏到旁边的键上比以前更常纠回来。安卓、鸿蒙、iPhone 都有。
@@ -82,7 +84,17 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
-- A layout without `;` or `*` says why the code tables cannot use it, at the import, in the web layout maker and in **Use for…**.
+- **An imported layout says only where keys are, how they look and what a tap types.** Long presses, swipes,
+  double taps and corners are set in the app, in **Key characters and shortcuts**; those a layout file writes no longer
+  work, and the import says so. When you update, the ones your layouts already had move into the app's own settings, so
+  the keys keep working; the same when a 0.8.0 backup is restored. A letter key with a name of its own starts with what
+  the app's key of that letter does. The web layout maker no longer has these fields. On Android, HarmonyOS and iPhone.
+- **A layout lacking a few keys can be used for a code table.** Each table asks for its own keys: a–y for Wubi, a–z for
+  Ziranma, `*` as well for Cangjie, `;` and `*` for Erbi. One without `;` or `*` used to be no table's. The import,
+  **Use for…** and the web layout maker name the missing key and the table.
+- **Layouts can hold more keys**: up to 300, and 300 that type a text (150 and 100 before), in files up to 128 KB; more
+  scrolling columns, with more rows in each; a row too wide is narrowed to fit instead of refused. An older app says it
+  needs an update for such a layout.
 - **Wubi, Cangjie and the other code tables filter by stroke and tone too**: drawing on the keys did so in pinyin and 双拼 alone, and a table had only the strokes of the expanded page's bar. Now 五笔 86/98, 五笔拼音, 仓颉, 自然码 and 二笔 do as pinyin does: draw a line on the keys after a code, or use a swipe's command, the expanded page's bar or its left part. With no pinyin typed, a tone goes by the character's common readings; nothing is typed by a line, and ⌫ takes it back first. 笔画 filters by tone too (the bar, the page's left part and swipe commands, not its keys). The setting **笔画筛选** is now **笔画/声调筛选** (Stroke/tone filter) and **笔画筛选灵敏度** **筛选灵敏度** (Filter sensitivity); what you chose stays, off is still the default, and where it is on, a swipe over a letter key while a code is typed now draws. On Android, HarmonyOS and iPhone.
 - **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
 - **切词 can copy**: **复制** beside **上屏** puts the pieces picked on the clipboard, in the order tapped, without typing them. On Android, HarmonyOS and iPhone.
