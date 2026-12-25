@@ -197,6 +197,10 @@ batch is curated. A word in either list is never put before a curator again.
 Decided by the owner for 0.6.0 (dev/design/060-asset-packs.md): the APK carries no dictionary or
 model. They are two packs the user imports on the 资源包 page (`PacksFragment`), from files picked
 with the system's picker (several at once); the app keeps no network permission.
+That page and the guide's (`PackPageFragment`) open the two download pages in the browser, one button each: GitHub's
+releases and the 123pan share (`PackDownloads`, addresses in `Const`; HarmonyOS's home page: `PACK_PAGES` in
+`common/Packs.ets`), so a user whom one does not reach has the other. Google Play's build offers neither: Play brings
+its text pack. Change an address on both platforms (`PackDownloadScreenshotTest`, `Packs.test.ets` hold it).
 
 | Pack | Holds (asset paths, `PackKind`) | Without it |
 |---|---|---|

@@ -70,6 +70,19 @@ final class LooksHarnessTests: HarnessCase {
         XCTAssertEqual(size(.accessibilityExtraExtraExtraLarge), 16 * 1.45, accuracy: 0.01)
     }
 
+    /// ⋯'s cells and the line under them are whole in the largest text, nothing half under 关闭.
+    func testTheMorePanelIsWholeInTheLargestText() throws {
+        UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        defer { UIFont.panelTraits = nil }
+        try launch()
+        app.buttons["bar-menu"].tap()
+        app.buttons["bar-more"].tap()
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 5), app.debugDescription)
+        h.settle()
+        let scroll = try XCTUnwrap(view("more-panel")?.subviews.compactMap { $0 as? UIScrollView }.first)
+        XCTAssertLessThanOrEqual(scroll.contentSize.height, scroll.bounds.height + 0.5)
+    }
+
     /// A held bar button's menu shows all its lines, 取消 whole under them.
     func testAHeldBarButtonsLinesAllShow() throws {
         try launch(["-testPanels", "YES"])

@@ -107,6 +107,9 @@ else `Unavailable`, `learning_undo_gone`) says `learning_undo_failed`, the chip
 then with no 撤销, no retry nor restart told (`CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo`). Whether a toggle entry is on is the
 host's `StatusEntry.active` (each toggle's `ActionLook::active`, worked out as its icon is), never read from the icon name's suffix.
 繁体, 全角 and 中文标点 keep one name in both states (`ToolbarButtonLooks.toggle`; HarmonyOS's `TOGGLE_NAMES`, iPhone's `Toolbar.toggles`), lit while on: a cell that said 简体 read as what a tap would do.
+A switch whose name does not change is said on or off by a screen reader, alike on the bar and in ⋯ (`StatusAreaEntry.checked`, `ToolButton.setOn`; HarmonyOS's `barStateSaid`, iPhone's `Toolbar.onSaid`), one-handed mode and the floating keyboard among them.
+iPhone's panels take the system's text size up to 1.45 times (`UIFont.panel`): more would not fit over the keys. ⋯'s cells, its line and 关闭 are whole at the largest (`testTheMorePanelIsWholeInTheLargestText`).
+Its 输入法 page reads each setting through `SettingValues.now`, so a default is the table's, as the keyboard has it.
 The grid (`StatusAreaGrid`) makes its rows lower, to `StatusAreaEntryUi.minHeight` at the least, where that shows all of them, and else keeps 96 dp and scrolls; a name is one line, smaller where it is long (`LooksScreenshotTest`).
 Where `IdleUiPolicy` shows nothing (`IdleUi.emptyBar`), an email's or a
 URL's field gets its address suggestions (`input/address/AddressStrip`, the choice the board's `address_suggestions`:

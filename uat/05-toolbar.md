@@ -845,10 +845,10 @@
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheCommaKeyFollowsThePunctuationToggle（ManualCasesHarnessTests：键面和打出的跟着开关变；气泡和长按仍手工看）。
 
 ### TB-380 [P1] iOS：小屏上 ⋯ 面板的「关闭」、长按候选的菜单都看得全
-- **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍。
+- **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍；系统字号调到最大再看一遍。
 - **操作**：点 ⋯；往上滑面板；点 **关闭**；打 s h i，长按第三个候选，看菜单；点菜单外面。
 - **预期**：**关闭** 一直在键盘最下面、整个看得见，按钮放不下时上面那些能滑；菜单是一张圆角、带阴影的卡片，四边离开键盘边，后面的键变暗，最后一行是整行；点外面关上。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPanelsFitLowKeys；testCandidateMenu；样子看截图。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPanelsFitLowKeys、testPanelsFitLowKeysInTheLargestText、testTheMorePanelIsWholeInTheLargestText；testCandidateMenu；样子看截图。
 
 ### TB-130 [P1] iOS：文本编辑面板（只有能做的那几个键）
 - **前提**：B0，iOS，「普通文本」框里打出「你好」。
@@ -1138,7 +1138,9 @@
 - **前提**：系统读屏开着，按键音开。
 - **操作**：打开 **⋯**，摸 **按键音**、**单手模式**、**悬浮键盘**（iPhone 没有）、**主题**；打开单手模式，再摸一次。
 - **预期**：按键音念出开着，单手模式、悬浮键盘念出关着（安卓「未选中」，鸿蒙、iPhone「已关」），主题不念状态；单手打开后念开着；和放在工具栏上时念的一样。
-- **JVM**：`ToolbarUatTest.thePanelSaysOnAndOffAsTheBarDoes`；鸿蒙单测 `a_switch_is_said_with_its_state`；iPhone harness `testOneHandedIsSaidOnAndOff`；设备上不跑。
+- **JVM**：`ToolbarUatTest.thePanelSaysOnAndOffAsTheBarDoes`；设备上不跑。
+- **鸿蒙**：单测 `BarButtons.test.ets` 的 `a_switch_is_said_with_its_state`（念法）；⋯ 面板里念的在读屏开着时手工听。
+- **iOS**：harness 测试 testOneHandedIsSaidOnAndOff（面板里和工具栏上）。
 
 ### TB-453 [P1] 剪贴板：编辑到一半转屏、切走、关掉都不丢
 - **前提**：「最近」里有「公园」「散步」。

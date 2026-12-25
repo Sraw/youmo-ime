@@ -407,7 +407,8 @@ final class MorePanel: UIView {
                 c.imagePlacement = .top
                 // the ground's edge takes the gap's room
                 c.imagePadding = cell.on ? 0 : 6
-                if cell.on { c.contentInsets.bottom += 6 }
+                c.contentInsets.top = 0
+                c.contentInsets.bottom = cell.on ? 6 : 0
                 var name = AttributedString(cell.name)
                 name.font = .panel(12)
                 name.foregroundColor = look.text
@@ -424,7 +425,8 @@ final class MorePanel: UIView {
                     held(cell.key)
                     return true
                 }]
-                b.heightAnchor.constraint(equalToConstant: 36 + UIFont.panel(36).pointSize).isActive = true
+                // a name in two lines under a lit button's ground
+                b.heightAnchor.constraint(equalToConstant: max(72, 42 + 2 * UIFont.panel(12).lineHeight)).isActive = true
                 row.addArrangedSubview(b)
             }
             rows.addArrangedSubview(row)
@@ -434,7 +436,9 @@ final class MorePanel: UIView {
         told.font = .panel(13)
         told.textColor = look.quiet
         told.textAlignment = .center
-        told.numberOfLines = 0
+        // in larger words two lines were cut by 关闭
+        told.adjustsFontSizeToFitWidth = true
+        told.minimumScaleFactor = 0.6
         let close = UIButton(type: .system, primaryAction: UIAction { _ in closed() })
         close.setTitle("关闭", for: .normal)
         close.titleLabel?.font = .panel(16)
@@ -453,7 +457,7 @@ final class MorePanel: UIView {
             all.insertArrangedSubview(line, at: 0)
         }
         all.axis = .vertical
-        all.spacing = 12
+        all.spacing = 8
         lay(all, over: close, insets: UIEdgeInsets(top: 12, left: 8, bottom: 0, right: 8), spacing: 4)
     }
 

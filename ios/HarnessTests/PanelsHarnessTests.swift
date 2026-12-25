@@ -178,7 +178,16 @@ final class PanelsHarnessTests: HarnessCase {
 
     /// On keys as low as an iPhone SE's, ⋯'s 关闭 is in sight and a held candidate's lines are whole.
     // @Uat("TB-380")
-    func testPanelsFitLowKeys() {
+    func testPanelsFitLowKeys() { panelsFitLowKeys() }
+
+    // @Uat("TB-380")
+    func testPanelsFitLowKeysInTheLargestText() {
+        UIFont.panelTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        defer { UIFont.panelTraits = nil }
+        panelsFitLowKeys()
+    }
+
+    private func panelsFitLowKeys() {
         let look = PanelLook()
         let room = CGRect(x: 0, y: 0, width: 375, height: 216)
         func lay(_ v: UIView) -> UIView {

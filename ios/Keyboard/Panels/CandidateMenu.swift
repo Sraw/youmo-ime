@@ -81,7 +81,7 @@ final class CandidateMenu: UIView {
             outside.bottomAnchor.constraint(equalTo: bottomAnchor),
             card.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
             card.topAnchor.constraint(equalTo: topAnchor, constant: 2),
-            card.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -6),
+            card.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -2),
             scroll.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
             scroll.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
             scroll.topAnchor.constraint(equalTo: card.topAnchor, constant: 6),
@@ -131,6 +131,8 @@ final class CandidateMenu: UIView {
             b.contentHorizontalAlignment = .leading
             b.accessibilityIdentifier = "menu-\(item.label)"
             b.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+            // larger words take of their own margin first
+            b.setContentCompressionResistancePriority(Self.fits - 10, for: .vertical)
             let high = b.heightAnchor.constraint(equalToConstant: 40)
             high.priority = Self.fits - 10
             high.isActive = true
