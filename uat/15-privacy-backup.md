@@ -490,6 +490,12 @@
 - **iOS**：`BackupTests/testWhatThisKeyboardDoesNotDoIsSaidAndKept`、`BackupUITests` 的 `testRestoredFromAndroid`（两种字体各一张图）。
 - **鸿蒙**：设备脚本 PR-143；`Backup.test.ets` 的 `names what a restore brought that this keyboard does not do`。
 
+### PR-145 [P1] 鸿蒙：学习备份的恢复、退回还没做时，不备份也不恢复
+- **前提**：鸿蒙；**学习备份** 里有备份，也恢复过一次。
+- **操作**：点一份备份的恢复（或 **退回恢复前**），不打开键盘，去 **备份与恢复** 点 **备份全部**，再选 **从备份恢复**。打开一次键盘，回来再做。
+- **预期**：两样都提示先打开一次键盘，什么都没动；打开过键盘就能做，备份里有刚恢复的学习。只排着删除时不拦。
+- **单测**：`Settings.test.ets` 的 `a_restore_or_a_revert_not_done_yet_is_waited_for`。
+
 ### PR-144 [P1] 资源包正在导入时不恢复备份
 - **前提**：**资源包** 里正在导入一个包。
 - **操作**：**备份与恢复 → 从备份恢复**，选一份备份。

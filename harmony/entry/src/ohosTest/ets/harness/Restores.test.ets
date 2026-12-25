@@ -38,7 +38,7 @@ export default function restoresHarnessTest() {
       afterCase(() => fileIo.rmdirSync(dir));
       const copies = [THEME_IN, THEME_IN, BACKUP_IN, BACKUP_IN].map((n: string) => importTemp(dir, n));
       expect(new Set<string>(copies).size).assertEqual(4);
-      copies.concat([`${dir}/${THEME_IN}`, `${dir}/${BACKUP_OUT}.words`, `${dir}/mine`]).forEach((p: string) => {
+      copies.concat([`${dir}/${THEME_IN}`, `${dir}/${BACKUP_OUT}.words`, `${dir}/base-1766600000000.txt`, `${dir}/mine`]).forEach((p: string) => {
         fileIo.closeSync(fileIo.openSync(p, fileIo.OpenMode.CREATE));
       });
       sweepTemps(dir);

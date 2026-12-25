@@ -12,6 +12,8 @@ import { withPack } from './SystemPacks';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+// how a picked file read into the cache begins, to be swept where the app ended before its question was answered
+export const BASE_TEMP = 'base-';
 
 function said(p: BasePicked): PickedForBase {
   return {
@@ -65,7 +67,7 @@ export class BaseShelf {
 
   // the picked file in fd read for the base into the cache; its lines' path with what was found
   prepare(fd: number, name: string): Promise<[string, PickedForBase]> {
-    const out = `${this.context.cacheDir}/base-${Date.now()}.txt`;
+    const out = `${this.context.cacheDir}/${BASE_TEMP}${Date.now()}.txt`;
     return this.pack<Promise<BasePicked>>((p: OpenPack) => prepareBase(fd, name, out, p.fd, p.offset, p.length))
       .then((found: BasePicked): [string, PickedForBase] => {
         if (found.outcome !== 'words') {

@@ -16,22 +16,20 @@ import { BAR_WORKS } from './BarButtons';
 import { undoneText } from './BackupTexts';
 import { keepLayoutGestures } from './LayoutGestures';
 import { LAYOUTS_DIR } from './Layouts';
-import { BaseShelf } from './BaseShelf';
+import { BASE_TEMP, BaseShelf } from './BaseShelf';
 import { unpackBuiltIns } from './BuiltInThemes';
 import { BUILT_IN_DIR } from './DrawnTheme';
 import { INPUT_METHODS } from './InputMethods';
 import { LearningEngine } from './LearningEngine';
 import { APP_ASSETS, OpenPack } from './Packs';
 import { SystemPacks } from './SystemPacks';
-import { BuiltinTheme, clearToDo, SettingsStore, THEMES, Writer } from './Settings';
+import { BuiltinTheme, mailWaits, SettingsStore, THEMES, Writer } from './Settings';
 import { anyLeft, committed, ENGINE_DIR, KEPT_DIR, listed, RESTORE_DIR, rootsOf, UNDO_DIR, CLIPBOARD_DIR } from './RestoreFiles';
 import { recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
 import { holdStore, storeFree } from './StoreCalls';
 import { BUILT_IN } from './ThemeCards';
 import { ThemeTasks } from './ThemeImports';
 import { inTurn } from './Turns';
-import { importToDo } from './WordFiles';
-import { opsOf, opsToDo } from './Words';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -47,7 +45,7 @@ export const BACKUP_IN = 'backup.in';
 export const KEPT_ZIP = 'kept.zip';
 export const THEME_IN = 'theme-import.in';
 // how what a page puts beside itself begins: an import's has its own end, as another may begin while it is copied
-const TEMPS: string[] = [BACKUP_OUT, BACKUP_IN, KEPT_ZIP, THEME_IN];
+const TEMPS: string[] = [BACKUP_OUT, BACKUP_IN, KEPT_ZIP, THEME_IN, BASE_TEMP];
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
 const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.QuickPhraseState, BackupKind.Dictionary, BackupKind.FcitxConfig,
@@ -70,11 +68,20 @@ export function importTemp(dir: string, name: string): string {
 
 /** What the last process left in [dir]. */
 export function sweepTemps(dir: string): void {
+  let names: string[] = [];
   try {
-    fs.listFileSync(dir).filter((n: string) => TEMPS.some((t: string) => n.startsWith(t))).forEach((n: string) => fs.unlinkSync(`${dir}/${n}`));
+    names = fs.listFileSync(dir);
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'temps left: %{public}s', (e as Error).message);
   }
+  names.filter((n: string) => TEMPS.some((t: string) => n.startsWith(t))).forEach((n: string) => {
+    // one that stays does not keep the rest
+    try {
+      fs.unlinkSync(`${dir}/${n}`);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'temp left: %{public}s', (e as Error).message);
+    }
+  });
 }
 
 export class Restores {
@@ -136,14 +143,13 @@ export class Restores {
     return localOf(this.values(), carriedSettings());
   }
 
-  // words asked for and not yet done would be missing from a backup, and a clear would take what a restore brings
   private async settled(): Promise<void> {
     await this.store.migrate();
     const s = this.store.read();
     if (!s.appOk || !s.imeOk || !s.phrasesOk || !s.commonWordsOk || !s.rareCharsOk || !s.voiceWritingOk) {
       throw new Error(SETTINGS_UNREAD);
     }
-    if (clearToDo(s).length > 0 || importToDo(s) !== undefined || opsToDo(opsOf(s.wordOps), s.wordsDone).length > 0) {
+    if (mailWaits(s)) {
       throw new Error(MAIL_WAITS);
     }
   }
