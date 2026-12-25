@@ -251,6 +251,8 @@
 - **操作**：点 a b；按住空格约 1 秒不动，再松开。
 - **预期**：框里是「ab 」；没有弹出任何东西（长按空格是语音输入时，在密码框里也是这样）。
 - **JVM**：`KeyboardUatTest.holdingTheSpaceSetToNothingIsOneSpace`（空格长按设为无时按住不弹东西，松手只打一个空格）；设备上不跑。
+- **鸿蒙**：`DailyHarness/noGlideAndNoHeldSpaceUnlessAsked`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`（「无」、安卓备份带来的「语音输入」都是一个空格）。
 
 ### KB-39 [P1] 键上的字母跟着 Shift 变大小写，三排都是
 - **前提**：B0（全拼；L 右边的 ; 键这时藏着，但一样会碰到这个问题）。
@@ -491,6 +493,7 @@
 - **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。鸿蒙上再把 **输入法** 里只留拼音，q 上滑。再把空格的上滑也设成 **切输入法**：点 123，在数字键盘上空格上滑；再点 123、长按 **返回** 锁住，空格上滑，长按 **返回** 解开；再到数字框里空格上滑。
 - **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。只有一个输入法时（鸿蒙）弹出输入法列表，说没有输入法可供切换，带 **添加**，不是没反应。点 123 打开的数字键盘上切输入法，换到的字母键盘露出来；锁住的、数字框自带的数字键盘不动（选输入法、切键盘也是这样）。
 - **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`、`aSwipeOfSwitchInputMethodOnTheNumberKeyboardShowsTheLetters`、`aPickOfChooseInputMethodOnTheNumberKeyboardShowsTheLetters`、`aSwipeOfChooseKeyboardOnTheNumberKeyboardShowsTheLetters`、`aNumberFieldKeepsItsNumbersThroughTheSwitches`（鸿蒙 `KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`）；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
+- **鸿蒙、iOS**：每块字母键盘和自己的布局上没有地球键、空格变宽：`BoardsHarness/noLanguageKeyAWiderSpaceOnEveryKeyboard`、`BoardsHarnessTests/testNoLanguageKeyAWiderSpaceOnEveryKeyboard`。
 
 ### KB-114 [P1] 选输入法：滑出一排输入法选
 - **前提**：B0，输入法里再添加双拼（列表是拼音、英文、双拼），现在是拼音；q 的上滑设成 **选输入法**。
@@ -509,6 +512,7 @@
 - **操作**：长按地球键；看框下面的按钮；点 **系统输入法设置**；按返回。
 - **预期**：框的标题是「选择输入法」，下面左边是 **输入法**，右边是 **系统输入法设置**（深色、浅色系统下都和 **输入法** 同一个样子；读屏念「系统输入法设置」）。点它框收起，打开系统的输入法设置页（屏幕键盘 / 管理键盘那一页，各家手机叫法不同）；按返回回到原来的 App，键盘照常能弹。没有这个设置页的手机（有的 ROM、工作资料）上点它出提示「这台手机打不开系统输入法设置」，键盘照常（手工：模拟器都有这一页，这一半只在这样的手机上看）。
 - **JVM**：`InputMethodCommandsHostTest.theGlobesPickerOpensTheSystemsKeyboardSettings`（按钮在、点了发出 `Settings.ACTION_INPUT_METHOD_SETTINGS`，带 NEW_TASK，框收起）。设备截图见报告。
+- **鸿蒙**：框里横线下面是系统里打开了的别的键盘，点哪个换到哪个；只有一个输入法时长按也是这个框，不是「没有输入法可供切换」。`KeyboardActs/theGlobesHoldIsTheListNotThePrompt`；别的键盘和系统设置页在模拟器上看（装一个别的键盘并打开）。
 
 ### KB-116 [P1] 快捷键「选中至文首」「选中至文尾」：从光标选到整个框的开头、结尾
 - **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**；**按键 → 长按和滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
@@ -1504,11 +1508,12 @@
 - **预期**：九键打出「。」「!」（半角）「https://」和复制的字；数字键盘打出 `%`、复制的字、`https://`，命令画成图标、旁白读命令名；⋯ 面板打开。密码框里 **剪切** 什么都不做。
 - **iOS**：`ColumnListsHarnessTests`；命令的图标看图、旁白手工。
 
-### KB-518 [P1] iOS：打着拼音时滑「收起键盘」「切键盘」，先上屏首选
-- **前提**：iPhone，拼音 26 键；w 的上滑设成 **收起键盘**，q 的上滑设成 **切键盘**，两指上滑设成 **收起键盘**。
+### KB-518 [P1] iOS、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，先上屏首选
+- **前提**：iPhone 或鸿蒙，拼音 26 键；w 的上滑设成 **收起键盘**，q 的上滑设成 **切键盘**，两指上滑设成 **收起键盘**。
 - **操作**：打 ni，上滑 w；点框，两指上滑；点框，打 ni，上滑 q，点 **九键**；换回 **全键盘**，打 ni，上滑 q，点 **取消**。
 - **预期**：上滑 w：「你」上屏，键盘收起，再打开时编码行是空的；没打字时两指上滑只收起键盘。上滑 q：先上屏「你」，再出键盘列表，选了、取消了都不多不少。
 - **iOS**：TypingHarnessTests.testHideKeyboardOverTypedText、testChooseKeyboardSwipeOverTypedText；XCUITest testTheWordIsInBeforeTheKeyboardGoes（字真的进了 App 的框）。
+- **鸿蒙**：`KeyboardActs/goingAwayPutsTheFirstCandidateIn`。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。

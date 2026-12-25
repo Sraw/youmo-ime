@@ -112,8 +112,8 @@ export default function backupTest() {
       const said = (commands: string[], from: string) => undoneText({ commands: commands, worksOn: 'android' }, from);
       expect(said([], 'android')).assertEqual('');
       expect(said(['undo', 'redo'], 'android')).assertEqual('有 2 个命令这台手机用不了：撤销、重做。都留着，换回安卓照常。');
-      expect(said(['undo', 'key_settings', 'space:Enumerate', 'space:ToggleActivate', 'space:ShowPicker'], 'ios'))
-        .assertEqual('有 5 个命令这台手机用不了：撤销、按键设置按钮、长按空格轮换输入法、长按空格在两个输入法之间切换、长按空格选输入法。都留着，换到安卓照常。');
+      expect(said(['undo', 'key_settings'], 'ios'))
+        .assertEqual('有 2 个命令这台手机用不了：撤销、按键设置按钮。都留着，换到安卓照常。');
       expect(undoneText({ commands: ['voice'], worksOn: 'ohos' }, 'ohos')).assertContain('都留着，换回鸿蒙照常。');
     });
 

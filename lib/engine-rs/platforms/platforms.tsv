@@ -6,9 +6,6 @@
 # 只在应用 <why> (the app alone obeys it, the keyboard has nothing to; none now);
 # 部分 <values> P<n>, or 部分 <values> 做不到 <why> (read, but these values do nothing); 经由 <file> <text> (read by a name put together or a shared rule: where, and the text that does it).
 
-ohos	缺口	P8	长按 🌐、「更多…」换不到别的应用的键盘；框下没有「系统输入法设置」
-ohos	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
-ohos	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
 ohos	缺口	P17	五笔「全部字根」在紧凑高度时照样画字根，安卓换成键名
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ohos	缺口	P32	「编辑菜单」放在滑动列、宠物、两指手势里点了没反应
@@ -78,8 +75,6 @@ ohos	设置	learning.voice_ask_remember	缺 P81
 ohos	设置	learning.voice_ask_shown	缺 P81
 ohos	设置	learning.voice_ask_taken	缺 P81
 ohos	设置	learning.voice_ask_hint_shown	缺 P81
-ohos	设置	show_lang_switch_key	缺 P10
-ohos	设置	space_long_press_behavior	部分 Enumerate,ToggleActivate,ShowPicker P9
 ohos	设置	theme_layouts_unseen	缺 P105
 ohos	设置	zhuyin_traditional_told	缺 P33
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
@@ -89,12 +84,6 @@ ohos	按钮	redo	做不到 系统不让输入法叫应用撤销
 ohos	按钮	key_settings	缺 P69
 ohos	按钮	number_row	做不到 只在密码框里有，密码框由系统换成它自己的键盘
 
-ios	缺口	P1	打着拼音回桌面、切应用再回来，拼音没了
-ios	缺口	P2	打着字在 26 键和九键之间换，字母直接进输入框
-ios	缺口	P3	打着拼音滑「收起键盘」「选择键盘」，拼音没了；安卓先上屏首选
-ios	缺口	P4	锁住的数字键盘经过控制中心可能解开（没见过真的发生）
-ios	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
-ios	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
 ios	缺口	P17	五笔「全部字根」在紧凑高度时照样画字根，安卓换成键名
 ios	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ios	缺口	P23	14 键、18 键、双拼九键上不能画笔画、声调
@@ -194,8 +183,6 @@ ios	设置	voice_marks_as_spaces	做不到 键盘扩展用不了麦克风，没�
 ios	设置	voice_pause_playback	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_sensitivity	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_unit_symbols	做不到 键盘扩展用不了麦克风，没有语音输入
-ios	设置	show_lang_switch_key	缺 P10
-ios	设置	space_long_press_behavior	缺 P9
 ios	设置	keyboard_height_percent_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_height_percent"
 ios	设置	keyboard_side_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_side_padding"
 ios	设置	keyboard_bottom_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_padding"

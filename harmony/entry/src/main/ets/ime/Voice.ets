@@ -73,7 +73,7 @@ class VoiceInput {
   private opening: number = 0;
   // the voice pack's stamp as last looked at, and whether it was ready then
   private stamp: string | undefined = undefined;
-  private ready: boolean = false;
+  ready: boolean = false;
   // 语音写法's generation whose failure to read was told
   private unreadTold: number = -1;
   private held: VoiceHeld = new VoiceHeld();
@@ -143,9 +143,9 @@ class VoiceInput {
     }
   }
 
-  /** SpaceLongPressBehavior.talks: the long press is the talk's only with a pack to talk with, outside a password. */
-  spaceTalks(): boolean {
-    return Typing.voiceSettings().holdTalks && this.ready && !Typing.inPassword();
+  /** SpaceLongPressBehavior.talks: a held space may be a talk only with a pack to talk with, outside a password. */
+  talks(): boolean {
+    return this.ready && !Typing.inPassword();
   }
 
   /** The space held long: a talk till it is let go, [cancelPx] up from where it went down dropping it. */

@@ -969,6 +969,10 @@ export default function typingHarnessTest() {
                     lost.push(`${name} ${app} ${refused} ${then} ${ms}: ${field.text}|${board}`);
                   }
                 }
+                // 440 in one go hold the main thread past the 6 s the system calls a freeze
+                await new Promise<void>((done: () => void) => {
+                  setTimeout(done, 20);
+                });
               }
             }
           }

@@ -317,6 +317,8 @@
 - **操作**：回测试页长按空格。再到 **输入法** 里只留英文一个，回测试页长按空格。
 - **预期**：切到英文（空格键上的名字变了）。只启用了一个输入法时不切换，弹出「您想添加更多输入法吗？」，和点语言键一样。
 - **JVM**：`SettingsEffectUatTest.holdingTheSpaceGoesToTheNextInputMethod`（轮换输入法时长按空格让引擎换到下一个输入法）、`SpaceLongPressNextImTest.holdingTheSpaceWithOneInputMethodAsksToAddMore`（只启用英文时长按空格弹出添加输入法的对话框，不调 `enumerateIme`）；设备上不跑。
+- **鸿蒙**：`KeyboardActs/aHeldSpaceGoesToTheNextInputMethod`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`；只有一个输入法时弹出「没有输入法可供切换」的框，和点地球键一样。
 
 ### ST-18 [P1] 关掉空格滑动移光标
 - **前提**：B0-设置，关掉 **滑动空格移动光标**；点「长文本」框，光标在末尾。
@@ -330,11 +332,36 @@
 - **预期**：框里只有「（」。
 - **JVM**：`SettingsEffectUatTest.bracketsUnpairedWhenOff`（关掉成对后长按 k 选括号只有一个括号）；设备上不跑。
 
+### ST-660 [P1] 长按空格：在当前输入法和第一个输入法之间切换
+- **前提**：B0-设置，输入法按顺序启用拼音、英文、五笔，**长按空格** 选"在当前输入法和第一个输入法之间切换"。
+- **操作**：切到五笔，长按空格三次。再到 **输入法** 里只留一个，长按空格。
+- **预期**：依次是拼音、五笔、拼音，不经过英文，不打出空格。只有一个时什么都不发生，也不弹东西。
+- **JVM**：`SpaceLongPressNextImTest.holdingTheSpaceTakesTurnsWithTheFirst`；设备上不跑。
+- **Rust**：youmo-typist `the_first_and_the_one_left_for_it_take_turns`。
+- **鸿蒙**：`KeyboardActs/aHeldSpaceTakesTurnsWithTheFirst`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`。
+
+### ST-661 [P1] 长按空格：显示输入法选择对话框
+- **前提**：B0-设置，**长按空格** 选"显示输入法选择对话框"。
+- **操作**：长按空格；点一个别的输入法。
+- **预期**：弹出和长按地球键一样的「选择输入法」框；点了换过去，不打出空格。
+- **JVM**：`SpaceLongPressNextImTest.holdingTheSpaceShowsThePicker`；设备上不跑。
+- **鸿蒙**：`KeyboardActs/aHeldSpaceShowsThePicker`。
+- **iOS**：`BoardsHarnessTests/testAHeldSpaceDoesWhatIsChosen`。
+
+### ST-662 [P1] 鸿蒙：空格上的麦克风角标
+- **前提**：鸿蒙，导入了语音包，**长按空格** 是"语音输入"（默认）。
+- **操作**：看空格；点密码框再看；**长按空格** 改成别的再看；**设置 → 语音输入 → 怎么开始说话** 点进去。
+- **预期**：空格上有麦克风角标；密码框里、没有语音包时、长按空格是别的时没有。怎么开始说话打开 **按键**，滚到最下面的 **长按空格**。
+- **鸿蒙**：`KeyboardActs/theSpaceShowsItsMicrophoneWhereAHoldTalks`。
+
 ### ST-20 [P1] 隐藏地球键
 - **前提**：B0-设置，关掉 **显示语言切换键**。
 - **操作**：回测试页看底排。
 - **预期**：底排没有地球键，空格变宽。
 - **JVM**：`SettingsEffectUatTest.noLanguageKeyAWiderSpace`（关掉后底排没有地球键，空格变宽）；设备上不跑。
+- **鸿蒙**：`BoardsHarness/noLanguageKeyAWiderSpaceOnEveryKeyboard`。
+- **iOS**：`BoardsHarnessTests/testNoLanguageKeyAWiderSpaceOnEveryKeyboard`；键盘下面没有系统那一排的机型（带 Home 键）上关掉也还在：`testTheLanguageKeyStaysWhereThePhoneHasNoOther`。
 
 ### ST-21 [P1] 按键字符：设为首选
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。

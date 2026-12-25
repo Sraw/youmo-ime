@@ -1,6 +1,6 @@
 // The app's home page: whether the keyboard is on and in use, the way to the system's settings, the two packs, a field to
 // try it in, and the way to 设置.
-import { common, Want } from '@kit.AbilityKit';
+import { common } from '@kit.AbilityKit';
 import { KeyboardAvoidMode, promptAction } from '@kit.ArkUI';
 import { inputMethod } from '@kit.IMEKit';
 import BuildProfile from 'BuildProfile';
@@ -11,6 +11,7 @@ import {
   dataStale, journalNote, PackImport, PackImported, packKind, packReplacing, verifyPacks, voiceDelete, VoiceImport, VoiceImportDone,
   voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
+import { SYSTEM_KEYBOARDS } from '../common/SystemKeyboards';
 import { dropFieldInfo } from '../common/Journal';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
@@ -30,8 +31,6 @@ import { BLUE, CARD, Chevron, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, OK,
 const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
 // the system's 设置 app on its 输入法 page (seen on emulators only); a uri it does not know opens an empty page and no
 // error, so what is told holds for either
-const SYSTEM_SETTINGS = 'com.huawei.hmos.settings';
-const SYSTEM_PAGE = 'set_input';
 // the picker opens here: the browser puts the packs it downloads in Download
 const DOWNLOADS = 'file://docs/storage/Users/currentUser/Download';
 
@@ -200,8 +199,7 @@ struct Index {
   }
 
   private openSystemSettings(): void {
-    const want: Want = { bundleName: SYSTEM_SETTINGS, abilityName: 'com.huawei.hmos.settings.MainAbility', uri: SYSTEM_PAGE };
-    this.context().startAbility(want).then(() => {
+    this.context().startAbility(SYSTEM_KEYBOARDS).then(() => {
       this.getUIContext().getPromptAction().showToast({
         message: '打开幽默输入法；页面是空的就返回，到「设置 → 系统 → 输入法」', showMode: promptAction.ToastShowMode.TOP_MOST
       });

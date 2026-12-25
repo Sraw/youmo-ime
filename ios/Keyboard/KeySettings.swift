@@ -16,6 +16,10 @@ struct KeySettings: Equatable {
     /// its way's default.
     var places = ["TopRight", "TopLeft", "Left", "Right"]
     var spaceMoves = true
+    /// 长按空格 as stored: `spaceHeld` says what it does here.
+    var spaceHold = "Voice"
+    /// 显示语言切换键: 🌐 on the keys.
+    var langKey = true
     var glide = false
     /// 筛选灵敏度 as stored (High, Medium, Low) while 笔画筛选 is chosen; nil: not on.
     var strokeLift: String?
@@ -57,6 +61,8 @@ struct KeySettings: Equatable {
         right = store?.object(forKey: "swipe_right") as? Bool ?? false
         places = zip(["up", "down", "left", "right"], places).map { way, none in store?.string(forKey: "swipe_\(way)_position") ?? none }
         spaceMoves = on("space_swipe_move_cursor")
+        spaceHold = store?.string(forKey: "space_long_press_behavior") ?? "Voice"
+        langKey = on("show_lang_switch_key")
         let drawing = store?.string(forKey: "key_drawing")
         glide = drawing == "Glide"
         // youmo-board's StrokeLift makes it pixels of the pressed key's height

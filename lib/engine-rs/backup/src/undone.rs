@@ -22,17 +22,12 @@ pub struct Does<'a> {
     pub commands: &'a [KeyCommand],
     /// The bar's, by their keys.
     pub buttons: &'a [String],
-    /// Of `space_long_press_behavior`'s values, but for None.
-    pub space: &'a [&'a str],
 }
-
-const SPACE: &str = "space_long_press_behavior";
 
 /// The commands a restore brought that this keyboard does not do.
 #[derive(Debug, Default, PartialEq)]
 pub struct Undone {
-    /// Each once: a command's or a bar button's key, or `space:` and the long press's value; in the commands' order,
-    /// then the bar's.
+    /// Each once: a command's or a bar button's key; in the commands' order, then the bar's.
     pub commands: Vec<String>,
     /// Whose keyboard does them all: the backup's own, else Android's.
     pub works_on: &'static str,
@@ -40,7 +35,7 @@ pub struct Undone {
 
 /// What Android's keyboard alone does: the others' `DONE` and bar lack it.
 pub fn android_alone(key: &str) -> bool {
-    matches!(key, "undo" | "redo" | "key_settings") || key.strip_prefix("space:").is_some_and(|v| v != "Voice")
+    matches!(key, "undo" | "redo" | "key_settings")
 }
 
 fn on_bar(place: Place) -> bool {
@@ -107,9 +102,6 @@ pub fn undone(settings_json: &str, from: &str, layouts: &Path, does: &Does) -> U
             commands.push(key.into());
         }
     }
-    // Voice is what it does unset
-    let space = text(SPACE).filter(|v| !v.is_empty() && !["None", "Voice"].contains(v) && !does.space.contains(v));
-    commands.extend(space.map(|v| format!("space:{v}")));
     let theirs = from == Platform::Ohos.name() && !commands.iter().any(|c| android_alone(c));
     Undone { commands, works_on: if theirs { Platform::Ohos.name() } else { Platform::Android.name() } }
 }
@@ -166,7 +158,7 @@ mod tests {
 
     fn told_in(layouts: &Path, set: &[(&str, serde_json::Value)]) -> Vec<String> {
         let buttons = ["emoji", "hide", "globe", "cursor_move", "clipboard"].map(String::from);
-        undone(&settings(set), "android", layouts, &Does { commands: IOS, buttons: &buttons, space: &[] }).commands
+        undone(&settings(set), "android", layouts, &Does { commands: IOS, buttons: &buttons }).commands
     }
 
     fn told(key: &str, value: &str) -> Vec<String> {
@@ -178,7 +170,7 @@ mod tests {
     #[test]
     fn a_backup_nobody_set_anything_in_says_nothing() {
         assert!(told_in(Path::new("none"), &[]).is_empty());
-        let does = Does { commands: &[], buttons: &[], space: &[] };
+        let does = Does { commands: &[], buttons: &[] };
         for none in [r#"{"v":1,"values":{}}"#, "", "[]"] {
             assert!(undone(none, "android", Path::new("none"), &does).commands.is_empty(), "{none}");
         }
@@ -192,7 +184,10 @@ mod tests {
             }
             assert!(told("key_swipes", &slots.serialize()).is_empty(), "{orientation:?}");
         }
-        assert!(told(SPACE, "Voice").is_empty(), "as it does unset");
+        assert!(
+            told("space_long_press_behavior", "Voice").is_empty(),
+            "no command: kept, and a plain space without speech"
+        );
         assert!(told("toolbar_buttons", "redo,undo,globe,|,handwriting,voice,emoji,hide").is_empty(), "only moved");
     }
 
@@ -213,7 +208,6 @@ mod tests {
         assert_eq!(told("pet_actions", "@1\ntap\tselect_all\nswipe\tcopy"), ["select_all"]);
         assert_eq!(told("toolbar_buttons", "undo,redo,theme,|,emoji"), ["theme"]);
         assert_eq!(told("toolbar_buttons", "-undo,-redo,|,emoji,+,+voice"), ["voice"], "put in the panel");
-        assert_eq!(told(SPACE, "Enumerate"), ["space:Enumerate"]);
         let off = [("key_swipes", json!("@1\tfirst-up\nfull/q.up\tselect_to_end")), ("swipe_up", json!(false))];
         assert!(told_in(Path::new("none"), &off).is_empty(), "a way turned off");
         // each once, in the commands' order
@@ -246,7 +240,7 @@ mod tests {
     // @Uat("PR-143")
     #[test]
     fn it_works_on_the_phone_it_is_from_or_on_android() {
-        let does = Does { commands: IOS, buttons: &[], space: &[] };
+        let does = Does { commands: IOS, buttons: &[] };
         let on = |from: &str, pet: &str| {
             undone(&settings(&[("pet_actions", json!(pet))]), from, Path::new("none"), &does).works_on
         };

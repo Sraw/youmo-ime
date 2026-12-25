@@ -381,6 +381,7 @@ final class KeyboardViewController: UIInputViewController {
         needs = needs || Shared.settings?.bool(forKey: Shared.testSwitchKey) == true
         #endif
         // asked each time: UIKit may know it only once the keyboard is up
+        keys.needsLangKey = needs
         if bar.switchKey.isHidden == needs {
             bar.switchKey.isHidden = !needs
             bar.setNeedsLayout()
@@ -580,7 +581,7 @@ final class KeyboardViewController: UIInputViewController {
     /// To the input method [change] chooses, false where it chooses none: what was typed in the last goes in, unless the
     /// cursor left it. [goesOn]: past those that do not open.
     @discardableResult
-    private func switchMethod(goesOn: Bool = false, _ change: () -> Bool) -> Bool {
+    func switchMethod(goesOn: Bool = false, _ change: () -> Bool) -> Bool {
         keys.letGo()
         // before the change: it is the one left that typed
         _ = reground(key: nil, wanted: true)

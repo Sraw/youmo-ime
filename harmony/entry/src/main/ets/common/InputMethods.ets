@@ -21,6 +21,13 @@ export const PHRASES_PAGE = 'pages/QuickPhrases';
 export const CLIPBOARD_PAGE = 'pages/Clipboard';
 export const THEMES_PAGE = 'pages/Themes';
 export const SETTINGS_PAGE = 'pages/Settings';
+
+/** The group SETTINGS_PAGE opens on, scrolled to its end: 按键's 空格和语言键 is the last there. */
+export interface CategoryAsk {
+  cat: string;
+  toEnd?: boolean;
+}
+
 export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 export const VOICE_PAGE = 'pages/VoiceSettings';
 export const VOICE_WRITING_PAGE = 'pages/VoiceWriting';

@@ -68,7 +68,9 @@ final class SettingValuesTests: XCTestCase {
                 case .switch, .number: XCTAssertTrue(names.isEmpty, item.id)
                 case .choice(let values):
                     XCTAssertTrue(names.allSatisfy { values.contains($0.value) }, item.id)
-                    XCTAssertTrue(names.contains { .text(text: $0.value) == rows[item.id]?.value }, item.id)
+                    // 长按空格's default, 语音输入, is none of this phone's: 无 is shown, as it does
+                    XCTAssertEqual(names.contains { .text(text: $0.value) == rows[item.id]?.value },
+                                   item.id != "space_long_press_behavior", item.id)
                 default: XCTFail("\(item.id) is no row")
                 }
             case .level(let names):
