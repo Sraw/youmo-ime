@@ -428,6 +428,10 @@ impl Words {
     /// [path] again in [out], each stretch's `app` text with the user's words put in: for voice-eval's tag_segs.py to tag
     /// what the polish now sees.
     fn write_picked(&mut self, path: &str, out: &str) -> Result<()> {
+        let to = format!("{out}/{}", name_of(path));
+        if Path::new(&to).exists() {
+            return fail(format!("{to}: is there already"));
+        }
         std::fs::create_dir_all(out).or_else(|e| fail(format!("{out}: {e}")))?;
         let mut clips = lines(path, |l| serde_json::from_str::<Value>(l).map_err(|e| e.to_string()))?;
         for clip in &mut clips {
@@ -439,7 +443,7 @@ impl Words {
             let (picked, _) = self.picked(&texts.or_else(|e| fail(format!("voice-post: {}: {e}", name_of(path))))?);
             stretches.iter_mut().zip(picked).for_each(|(s, p)| s["app"] = lossy(&p).into());
         }
-        crate::write_lines(&format!("{out}/{}", name_of(path)), clips.iter().map(Value::to_string))
+        crate::write_lines(&to, clips.iter().map(Value::to_string))
     }
 }
 

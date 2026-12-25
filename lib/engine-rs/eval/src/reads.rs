@@ -137,8 +137,11 @@ fn written(path: &str) -> Result<Vec<Written>> {
     let mut out = Vec::new();
     for line in read(path)?.lines() {
         let f: Vec<&str> = line.split('\t').collect();
-        if f.len() < 4 {
+        if line.is_empty() || line.starts_with('#') {
             continue;
+        }
+        if f.len() < 4 {
+            return fail(format!("{path}: fewer than 4 columns: {line}"));
         }
         let position = |cell: &&str| {
             let pair = |p: &str| p.rsplit_once(':').and_then(|(t, s)| Some((u16s(t), s.parse::<f64>().ok()?)));
@@ -153,9 +156,10 @@ fn written(path: &str) -> Result<Vec<Written>> {
         let positions: Option<Vec<_>> = f[3..].iter().map(position).collect();
         let Some(positions) = positions else { return fail(format!("{path}: no character:score pairs: {line}")) };
         let characters = characters(f[2]);
-        if characters.len() == positions.len() {
-            out.push(Written { before: u16s(f[1]), characters, positions });
+        if characters.len() != positions.len() {
+            return fail(format!("{path}: {} characters, {} written: {line}", characters.len(), positions.len()));
         }
+        out.push(Written { before: u16s(f[1]), characters, positions });
     }
     Ok(out)
 }
