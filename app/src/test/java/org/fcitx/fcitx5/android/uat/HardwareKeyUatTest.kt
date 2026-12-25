@@ -504,6 +504,8 @@ class HardwareKeyUatTest {
             val at = h.candidatesView
             assertTrue("shown", at.isShown)
             assertTrue("${at.x},${at.y} ${at.height} in ${decor.width}x${decor.height}", at.y >= 0 && at.y + at.height <= decor.height && at.x + at.width <= decor.width)
+            // the bottom left, as where a field tells no cursor; not the top left over the app
+            assertTrue("${at.y} at the bottom of ${decor.height}", at.y + at.height > decor.height / 2)
         }
     }
 

@@ -194,7 +194,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0-设置，**候选词列表方向** 选"纵向"。
 - **操作**：接实体键盘，回测试页按 s h i。打着字时转一次屏。
 - **预期**：候选窗里的候选竖着排。转屏以后候选窗还在屏幕里。
-- **JVM**：`HardwareKeyUatTest.theCandidatesWindowStandsUp`（纵向时候选窗里的候选一个在另一个下面）；设备上不跑。；`.turnedMidTypingTheCandidatesStayInTheWindow`（转屏后没有再收到光标位置，候选窗也在窗口里）
+- **JVM**：`HardwareKeyUatTest.theCandidatesWindowStandsUp`（纵向时候选窗里的候选一个在另一个下面）；设备上不跑。；`.turnedMidTypingTheCandidatesStayInTheWindow`（转屏后没有再收到光标位置，候选窗在窗口左下角，不在左上角）
 
 ### HK-27 [P1] 拔掉实体键盘，屏幕键盘自己回来
 - **前提**：B0-实体，按过 n i 空格。
