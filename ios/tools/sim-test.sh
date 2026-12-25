@@ -21,7 +21,7 @@
 # SIM_NAME: the simulator, made if missing (default youmo-ios-test); another name for a run beside another worktree's.
 # UNIT=1: the unit tests too, in the same boot (always with all).
 # CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).
-# SHOTS: where the screenshots and footprint.txt go (default dev/design/port-ios-shots).
+# SHOTS: where the screenshots and footprint.txt go (default ios/build/shots).
 # LEVEL_LIMIT_MB: the test5Levels… tests, testShowings and the clipboard's (its search and a long paste too) fail the run when the
 # keyboard's dirty + swapped memory at a level's end passes it (default 60: the 77 MB an iPhone 11 on iOS 26.4 allows, less a margin). Not the footprint, whose peak
 # was 32 to 45 MB for the same code by how much of the process the Mac had swapped out. XCTest's accessibility is in it:
@@ -48,7 +48,7 @@ case $TEST in
 esac
 if [ "$TEST" = all ] && [ -z "${SERIAL:-}" ]; then exec "$IOS/tools/sim-test-par.sh" "$PACK"; fi
 IMPORT=${IMPORT:-picker}
-SHOTS=${SHOTS:-$IOS/../dev/design/port-ios-shots}
+SHOTS=${SHOTS:-$IOS/build/shots}
 LEVEL_LIMIT_MB=${LEVEL_LIMIT_MB:-60}
 OUT_DIR=${OUT_DIR:-$IOS/build}
 STEPS=$OUT_DIR/steps
@@ -123,8 +123,8 @@ sim defaults write com.apple.keyboard.preferences KeyboardLastUsed "$BUNDLE.keyb
 # the App Group the build was given (project.yml's YOUMO_APP_GROUP), as the app reads it
 APP_GROUP=$(plutil -extract YoumoAppGroup raw "$APP/Info.plist")
 GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" "$APP_GROUP")
-# testStoreShut cut short leaves it read-only
-chmod u+w "$GROUP/engine" 2>/dev/null || true
+# testStoreShut or `fresh` cut short leaves it read-only
+chmod -R u+w "$GROUP" 2>/dev/null || true
 # a first run: no pack, nothing learned, the settings' defaults
 rm -rf "${GROUP:?}/text.youmopack" "$GROUP/engine" "$GROUP/engine.lock" "$GROUP/Library/Preferences/$APP_GROUP.plist" \
   "$GROUP/host" "$GROUP/config" "$GROUP/.youmo-"* "$GROUP/words" "$GROUP/theme" "$GROUP/test-themes" "$GROUP/themes" "$GROUP/theme-drawing" "$GROUP/theme-stopped" \

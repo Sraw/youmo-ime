@@ -29,7 +29,7 @@ if [ "${2:-}" = --retry ]; then RETRY=${3:?usage: sim-test-par.sh <text.youmopac
 CONFIGURATION=${CONFIGURATION:-Debug}
 APP=$IOS/build/dd/Build/Products/$CONFIGURATION-iphonesimulator/Youmo.app
 [ -d "$APP" ] || { echo "build first: ios/tools/build.sh" >&2; exit 1; }
-SHOTS=${SHOTS:-$IOS/../dev/design/port-ios-shots}
+SHOTS=${SHOTS:-$IOS/build/shots}
 OUT=$IOS/build/par
 DURATIONS=$IOS/build/test-durations.txt
 began=$(date +%s)
