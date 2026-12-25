@@ -708,6 +708,8 @@ class InputView(
         undoStripMoved()
     }
 
+    val inkDrawn: Boolean get() = keyboardWindow.inkDrawn
+
     /** [KeyboardWindow.inputStarting]. */
     fun inputStarting(info: EditorInfo, restarting: Boolean, sameField: Boolean) = keyboardWindow.inputStarting(info, restarting, sameField)
 

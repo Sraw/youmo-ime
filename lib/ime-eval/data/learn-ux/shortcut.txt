@@ -16,7 +16,7 @@ expect first 带来
 scenario 全拼 picks do not move 简拼
 clear
 type sy
-expect first 所以
+expect notfirst 试验
 repeat 2 {
 clear
 type shiyan
@@ -27,4 +27,4 @@ type shiyan
 expect first 试验
 clear
 type sy
-expect first 所以
+expect notfirst 试验

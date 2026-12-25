@@ -20,4 +20,4 @@ expect before 呆 戴
 # 全拼的 dl 不跟着变
 ctx 你
 type dl
-expect first 带来
+expect lacks3 呆

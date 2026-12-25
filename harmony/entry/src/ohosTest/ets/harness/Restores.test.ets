@@ -9,7 +9,11 @@ import { BACKUP_IN, BACKUP_OUT, importTemp, OWNS, RESTORES, sweepTemps, THEME_IN
 import { BackupAsk, RESTORE as LEARNING_RESTORE, REVERT } from '../../../main/ets/common/KeptBackups';
 import { mailWaits, SeenFiles, Settings, SettingsStore, SystemData, Writer } from '../../../main/ets/common/Settings';
 import { MemoryPrefs } from './MemoryPrefs';
-import { afterCase, harnessCase } from './Strict';
+import { BaseShelf } from '../../../main/ets/common/BaseShelf';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { FakeField } from './FakeField';
+import { KeyboardHarness } from './KeyboardHarness';
+import { afterCase, harnessCase, present } from './Strict';
 
 const RESTORE = '3f0c1a52-7d1e-4b7c-9a53-0c8f6f1d2e4b';
 
@@ -34,6 +38,41 @@ function groupOf(dirs: Record<string, string[]>): string {
 
 export default function restoresHarnessTest() {
   describe('RestoresHarness', () => {
+    // nothing owed by the files' names, sizes and times: the page looks at them whole, a start of the app does not
+    // @Uat("TBL-144")
+    it('theBasesPageMakesADamagedFileAgain', 0, async () => harnessCase('RestoresHarness/theBasesPageMakesADamagedFileAgain', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const context = present(Typing.contextOf(), 'the context');
+      const shelf = new BaseShelf(context, h.store());
+      const picked = `${context.cacheDir}/mine.txt`;
+      fileIo.writeSync(fileIo.openSync(picked, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.READ_WRITE).fd, '乲义\tni hao\t1\n');
+      const file = fileIo.openSync(picked);
+      const read = await shelf.prepare(file.fd, 'mine.txt');
+      fileIo.closeSync(file);
+      expect((await shelf.import(read[0], 'mine', read[1].words)).outcome).assertEqual('words');
+      const merged = `${present(shelf.dir(), 'the data')}/merged.ymd`;
+      const bytes = (): Uint8Array => {
+        const f = fileIo.openSync(merged);
+        const b = new ArrayBuffer(fileIo.statSync(f.fd).size);
+        fileIo.readSync(f.fd, b);
+        fileIo.closeSync(f);
+        return new Uint8Array(b);
+      };
+      const whole = bytes().join();
+      const wrong = bytes();
+      wrong[wrong.length - 1] ^= 1;
+      const f = fileIo.openSync(merged, fileIo.OpenMode.WRITE_ONLY);
+      fileIo.writeSync(f.fd, wrong.buffer);
+      fileIo.closeSync(f);
+      const start = await shelf.updateOwed(true);
+      const left = bytes().join() === whole;
+      const page = await shelf.updateOwed(false);
+      const again = bytes().join() === whole;
+      const more = await shelf.updateOwed(false);
+      h.close();
+      expect(`${start} ${left} ${page} ${again} ${more}`).assertEqual('false false true true false');
+    }));
+
     // a backup of this app's with none of what it has pages for; the steps that are the settings' are only said done
     // @Uat("PR-147")
     it('whatTheBackupHasNoneOfIsClearedAndBackWithUndo', 0, async () => harnessCase('RestoresHarness/whatTheBackupHasNoneOfIsClearedAndBackWithUndo', async () => {

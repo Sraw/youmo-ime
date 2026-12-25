@@ -610,6 +610,9 @@ final class KeyboardPanels {
                 host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：App 正在用词库", nil)
                 return
             }
+            let from = max(0, Int64(cleared.fromMinute) * 60_000)
+            RecentStore.clear(from: from)
+            RecentSymbols.clear(from: from, in: Shared.settings)
             host.say(cleared.said, nil)
         } catch {
             host.say("没清掉，再试一次", nil)

@@ -190,6 +190,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 工具栏的 **隐藏键盘** 改叫 **收起键盘**，和别处一个名字（安卓）。语音时盖层上写「等字出齐，再点这里或麦克风结束」（安卓、鸿蒙）。
 - 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的（恢复以前学到的分不开，清不掉），以前只说「已清掉」。
+- 鸿蒙、iPhone：点 **清掉最近**，表情、颜文字、符号面板的「最近」里这段时间用过的也清掉，和安卓一样；以前还留着。
+- 鸿蒙：并入基础词库的词因为文件坏了打不出时，打开 **基础词库** 页就会修好；以前有的坏法看不出来。
+- 网页里手写到一半，点到另一个字数一样的输入框，写了一半的字不再跟过去。只有安卓有这个问题。
+- **做主题、做布局的网页**：刚打开、还在读草稿时拖进来的文件，不会再被草稿或新建的盖掉。
 - 拼音里按笔画或拆字查出字以后点声调，读这个声调的字留着，以前全都没了。安卓、鸿蒙、iPhone 都有这个问题。
 - 码表里用拼音反查时，删掉或撤销一个词以后，候选旁的编码还在。安卓、鸿蒙、iPhone 都有这个问题。
 - 长按一个词看字卡，每个字的笔画数和单看这个字时一样（籠 23 画）。安卓、鸿蒙、iPhone 都有这个问题。
@@ -361,6 +365,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A held word's card counts each character's strokes as the character's own card does (籠 23). On Android, HarmonyOS and iPhone.
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
+- HarmonyOS, iPhone: **清掉最近** also takes what was used in that time out of 最近 in the emoji, emoticon and symbol panels, as on Android; it stayed before.
+- HarmonyOS: opening the **基础词库** page mends a damaged file of the merged dictionaries whose words could not be typed; some damage went unseen before.
+- A character half written by hand in a box of a web page no longer goes on in another box whose text is as long. Android only.
+- **Theme and layout maker pages**: a file dropped in while the page is still reading its draft is no longer replaced by the draft or a new one.
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 - iPhone, HarmonyOS: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 

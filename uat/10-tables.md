@@ -649,7 +649,7 @@
 - **操作**：用分词打其中一个词，每个字打开头两笔；不用分词打它第一个字的笔画。切到五笔打这个词的编码。到基础词库里关掉这个词库，再用分词打一次。
 - **预期**：用分词打得出，排在词典自带的词后面；不用分词不出现。五笔也打得出。关掉词库以后两边都没有了。
 - **iOS、鸿蒙**：词库由 App 合并时一起整理好，键盘只读：先并入词库，再在 **输入法** 页打开笔画（或五笔），回到键盘就打得出；升级到这一版后打开一次 App 也就有了。
-- **JVM**：Rust `a_merged_dictionarys_words_come_after_the_dictionarys_with_a_split_alone`、`a_merged_dictionary_made_again_or_its_index_damaged_is_indexed_again`、`a_keyboard_whose_app_makes_the_indexes_only_opens_a_whole_one_that_fits`、`the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them`、`an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_asked`；设备上不跑。
+- **JVM**：Rust `a_merged_dictionarys_words_come_after_the_dictionarys_with_a_split_alone`、`a_merged_dictionary_made_again_or_its_index_damaged_is_indexed_again`、`a_keyboard_whose_app_makes_the_indexes_only_opens_a_whole_one_that_fits`、`the_app_indexes_the_merged_words_for_the_input_methods_on_and_the_keyboard_types_them`、鸿蒙的页 `RestoresHarness/theBasesPageMakesADamagedFileAgain`、`an_index_that_cannot_be_made_costs_its_words_alone_and_is_tried_again_as_asked`；设备上不跑。
 
 ### TBL-129 [P2] [共用] 笔画：按分词，原来排第一的不被自己的三字词挤开
 - **前提**：B0-笔画。词库里手动加「晚上喵」（读音 wan'shang'miao）。空框。

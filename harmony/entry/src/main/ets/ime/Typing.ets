@@ -753,11 +753,7 @@ export class Typing {
         Typing.close();
         Typing.opened(true);
       },
-      clearSymbols: () => {
-        if (Typing.context !== undefined) {
-          SymbolStore.clear(prefsOf(Typing.context));
-        }
-      }
+      clearSymbols: () => Typing.clearPicked(0)
     };
     return new Settler(new EngineDoors(engine), host, Typing.imports);
   }
@@ -3772,6 +3768,13 @@ export class Typing {
     Typing.flip(USE_HABITS, on, on ? '已恢复用我的输入习惯' : '已不用我的输入习惯，在 ⋯ 里恢复', done);
   }
 
+  // the panels' 最近 from [from] (epoch ms) on
+  private static clearPicked(from: number): void {
+    if (Typing.context !== undefined) {
+      SymbolStore.clear(prefsOf(Typing.context), from);
+    }
+  }
+
   /** 清掉最近 ([span] TenMinutes, Hour or Today), said as Android's learning_cleared and its kin. */
   static clearRecent(span: string): void {
     // none yet in a plain field, or since the app borrowed the learning: opened as 快速输入 opens it
@@ -3791,6 +3794,7 @@ export class Typing {
       // the pack read, so the phone is unlocked: the app has the learning
       Typing.tell(cleared !== null ? cleared.said : 'App 正在用词库，过一会儿再试');
       if (cleared !== null) {
+        Typing.clearPicked(Math.max(0, cleared.fromMinute * 60000));
         dropUndoAtKeyboard(Typing.store?.foundPath('') ?? '').then((kept: boolean) => {
           if (kept) {
             Typing.tell('上次恢复留下的旧文件里可能还有清掉的内容，可以在「备份与恢复」里删除');

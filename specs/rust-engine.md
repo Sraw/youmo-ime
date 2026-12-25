@@ -146,7 +146,9 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   what it has, `Snapshot::caught`); one that fails (it needs room for a second copy) is tried again after 5 minutes. The
   state is copied where it is asked for, and encoded and written by the writer. It is
   cut then, as a restore's: no commit before it is taken back, and 清掉最近 reaches back to it at
-  most, saying from when (`learning_cleared_from`, `RecentCleared`). Till it
+  most, saying from when (`learning_cleared_from`, `RecentCleared`). The panels' 最近 are kept by each shell, which takes
+  from them what was used since the same minute (`from_minute`: Android's `recentsSince`, HarmonyOS's `SymbolStore.clear`,
+  the iPhone's `RecentStore.clear` and `RecentSymbols.clear`; one kept without a time stays). Till it
   is written a rewrite but 清掉最近 fails, as it would lose them. A file with records another store wrote since it was read
   (`RecordStore::has_others`) gets none, till the engine starts anew: the
   snapshot would not have them. What is in the state alone is lost then, and the log says so; what is typed after is

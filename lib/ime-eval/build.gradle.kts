@@ -102,7 +102,25 @@ val shuangpinAbbreviations = tasks.register<Exec>("shuangpinAbbreviations") {
     }
 }
 
-uatTest.configure { dependsOn(dataCheck, keyWork, shuangpinAbbreviations) }
+val learnUx = tasks.register<Exec>("learnUx") {
+    description = "The scripted behaviour of learning (data/learn-ux) as the learning spec has it (youmo-eval learn-ux --gate)."
+    group = "verification"
+    val eval = engineRs.file("target/android-dev/youmo-eval").asFile
+    val data = appData.get()
+    inputs.files(data).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("data")
+    val scripts = layout.projectDirectory.dir("data/learn-ux")
+    dependsOn(cargoEval)
+    doFirst {
+        val has = { name: String -> data.files.map { File(it, "engine/$name") }.first { it.isFile } }
+        // the tier a phone starts on
+        commandLine(
+            eval.absolutePath, "learn-ux", has("pinyin.data").path, scripts.asFile.path, "--gate",
+            "--tier", "medium", "--models", has("sentence-model.safetensors").parent,
+        )
+    }
+}
+
+uatTest.configure { dependsOn(dataCheck, keyWork, shuangpinAbbreviations, learnUx) }
 
 dependencies {
     "uatTestImplementation"(project(":lib:ime-core"))
