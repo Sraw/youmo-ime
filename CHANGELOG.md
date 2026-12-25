@@ -133,7 +133,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：在 **按键字符和快捷键** 里改了几个键，不离开这一页又设宠物手势，再改别的键时，前面改的键不再丢；**全部恢复默认** 撤销后再选手势，别的手势也还在。
 - 鸿蒙：键盘上拖过宠物的，设置里 **宠物位置恢复默认** 马上能点；以前常常是灰的。
 - 鸿蒙：**学习备份** 里的恢复、退回还没做时，**备份全部** 和 **从备份恢复** 会说先打开一次键盘；以前备份里少了那份学习，或者把刚恢复的又退掉。清空学到的，也不再被排着的恢复带回来。
-- 鸿蒙：恢复的备份里导入的词太多、键盘放不下时，放不下的不恢复，并说有几个；以前全留着，之后别的词库都导入不了。
+- 鸿蒙：恢复的备份里导入的词太多、键盘放不下时，放不下的不恢复，并说有几个，手机上原来导入的都留着；以前备份里的也全留着，之后别的词库都导入不了。
 - 鸿蒙：恢复时选错了文件（学到的词的备份、**备份全部** 的文件），会说该到哪一页恢复它。
 - 鸿蒙：设置里开着一条滑动列的编辑框时，在键盘上挪了别的滑动列，保存后不再退回去。
 - 鸿蒙：读屏念得出各页右下角 ＋ 是加什么；**地址后缀** 每行有 **上移**、**删除**，开着读屏也能排序、删除。
@@ -262,7 +262,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: keys changed on the key characters page are no longer lost when a pet gesture is set and another key changed without leaving the page; a gesture chosen after undoing 全部恢复默认 keeps the others.
 - HarmonyOS: a pet dragged on the keyboard can be put back at once in the settings; the entry was often greyed out.
 - HarmonyOS: with a learning backup's restore or revert still waiting, backing up or restoring everything asks you to open the keyboard first; it left that learning out of the backup, or undid the restore. A clear is no longer undone by a restore asked before it.
-- HarmonyOS: a restored backup with more imported words than the keyboard holds leaves out those past it and says how many; they all stayed before, and no other word list could be imported after.
+- HarmonyOS: a restored backup with more imported words than the keyboard holds leaves out those past it and says how many, and the phone's own stay; all of the backup's stayed before, and no other word list could be imported after.
 - HarmonyOS: picking the wrong kind of backup (of the learned words, or of everything) says which page restores it.
 - HarmonyOS: items moved in a scrolling column on the keyboard while another column's editor is open in the settings are no longer put back by its save.
 - HarmonyOS: a screen reader says what the ＋ at the foot of a page adds, and each row of the address endings has 上移 and 删除, so they can be put in order and removed with it on.

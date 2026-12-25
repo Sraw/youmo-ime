@@ -208,7 +208,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**导入词库** 选 `big-words.txt`，选"用户词库"导入；再导入 `user-99k.txt`，选"用户词库"；打开 **导入的词**，把 `big-words.txt` 那一批撤掉；再把 `user-99k.txt` 导入用户词库。
 - **预期**：`big-words.txt` 导入 1001 个词；第一次导入 `user-99k.txt` 提示"用户词库里导入的词已近上限，放不下这些词；请并入基础词库，或先删掉以前导入的词"（单看它不到 10 万，加上已导入的 1001 个就超了），**导入的词** 里没有这一批；撤掉 `big-words.txt` 后再导入成功，提示导入 99500 个词。
 - **JVM**：`DictionaryUatTest.theUsersCapCountsWhatWasImportedBefore`（已导入 1001 个时 99,500 个放不下、提示已近上限；撤掉后放得下）；设备上不跑。
-- **鸿蒙**：恢复带来的导入的词也算在内，多出来的不并进来，说有几个：youmo-engine-ohos 的 Rust 测试和 entry/src/test `WordFiles.test.ets`。
+- **鸿蒙**：恢复带来的导入的词也算在内，备份带来的里放不下的整批不并进来，说有几个，手机上原来的不动：youmo-typist 的 Rust 测试和 entry/src/test `WordFiles.test.ets`。
 
 ### WD-14p [P1] UTF-8 的繁体词库能并入基础词库；Big5 的不行
 - **前提**：B0-设置，`trad-words.txt`（UTF-8，12 个繁体词，如「氪喵燈塔」ke miao deng ta）和同样内容存成 Big5 的 `trad-big5.txt` 已放到"下载"目录。
