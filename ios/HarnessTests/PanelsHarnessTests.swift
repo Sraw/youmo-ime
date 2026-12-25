@@ -224,6 +224,8 @@ final class PanelsHarnessTests: HarnessCase {
             let need = (name as NSString).boundingRect(with: CGSize(width: l.bounds.width + 0.5, height: .greatestFiniteMagnitude),
                                                        options: .usesLineFragmentOrigin, attributes: [.font: UIFont.panel(12)], context: nil).height
             XCTAssertLessThanOrEqual(need, l.bounds.height + 1, "\(name) cut")
+            // more would be over the icon
+            XCTAssertLessThanOrEqual(l.bounds.height, 2 * UIFont.panel(12).lineHeight + 1, "\(name) in over two lines")
             XCTAssertTrue(b.bounds.insetBy(dx: -0.5, dy: -0.5).contains(l.convert(l.bounds, to: b)), "\(name) at \(l.frame) out of \(b.bounds)")
         }
         let scroll = all(more).compactMap { $0 as? UIScrollView }.first

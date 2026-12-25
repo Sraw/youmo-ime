@@ -5697,6 +5697,9 @@ def st581(d):
     d.settings(pinyin_keyboard="NineKeys", english_keyboard="NineKeys")
     d.settings_page("methods")
     d._scroll_to("settings-t9-letters")
+    # the section's title may have gone over the top
+    d.hdc.sh("uitest uiInput swipe 600 900 600 1400 1500")
+    time.sleep(1)
     # what the section shows, by its place on the screen: a node may be anywhere in the dump
     found, stack = [], [d.hdc.layout()]
     while stack:
