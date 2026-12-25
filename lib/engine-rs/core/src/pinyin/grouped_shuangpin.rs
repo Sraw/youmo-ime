@@ -3,17 +3,18 @@
 
 //! 双拼 on grouped keys (`GroupedShuangpinSegmenter.kt`): the 18 keys and 双拼 on nine keys.
 
+use super::corrections::{Corrections, Reads, SHUANGPIN, Shorts, corrected, one_short};
 use super::flags::{ABBREV, COMPLETION, FUZZY, NEIGHBOUR};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keyed::Keyed;
-use super::keys::{SlipCost, Slips, Touch};
+use super::keys::{Slip as Read, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_syllable, marked_on_keys};
 use super::nine_keys::{KEY_DP, NineKeyLetters};
 use super::spelling_index::{SyllableMatches, finals_after, keep_best, split, variants};
 use super::t9::{added_chaizi, place_on};
-use super::{Fuzzy, Segmenter, ShuangpinScheme, syllables};
+use super::{Fuzzy, Segmenter, ShuangpinScheme, Typed, syllables};
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 fn utf16(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
@@ -67,6 +68,8 @@ pub struct GroupedShuangpinSegmenter<'l> {
     letters: NineKeyLetters,
     neighbours: bool,
     slip_cost: SlipCost,
+    corrections: Corrections,
+    short: OnceLock<Shorts>,
     latin: Vec<&'l dyn LatinSource>,
     arena: Arc<[SyllableMatches]>,
     pairs: HashMap<[u16; 2], u32>,
@@ -263,6 +266,8 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
             letters: letters.clone(),
             neighbours: false,
             slip_cost: SlipCost { floor, legal: LEGAL, ..SlipCost::default() },
+            corrections: Corrections::default(),
+            short: OnceLock::new(),
             latin: Vec::new(),
             arena: arena.into(),
             pairs,
@@ -294,6 +299,12 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
     /// Pairs also read with one key slipped onto a tapped neighbouring group.
     pub fn with_neighbours(mut self, neighbours: bool) -> Self {
         self.neighbours = neighbours;
+        self
+    }
+
+    /// Keys pressed twice, left out or swapped read too.
+    pub fn with_corrections(mut self, corrections: Corrections) -> Self {
+        self.corrections = corrections;
         self
     }
 
@@ -367,14 +378,29 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         out.iter().any(|&a| a > 0.0).then_some(out)
     }
 
-    fn walk(
-        &self,
-        input: &[u16],
-        at: usize,
-        edges: &mut GraphEdges,
-        taps: Option<&[f32]>,
-        touches: Option<&[Option<Touch>]>,
-    ) {
+    fn corrected(&self, input: &[u16], at: usize, typed: &Typed, edges: &mut GraphEdges) {
+        let exact = |keys: &[u16]| match keys {
+            &[a, b] => self.pairs.get(&[a, b]).map(|&m| &self.arena[m as usize]),
+            _ => None,
+        };
+        let short = |keys: &[u16]| {
+            let all = || one_short(self.pairs.iter().map(|(k, &m)| (k.to_vec(), &self.arena[m as usize])));
+            self.short.get_or_init(all).get(keys)
+        };
+        let reads = Reads {
+            on: self.corrections,
+            costs: SHUANGPIN,
+            key: &|c| self.letters.is_code(c),
+            exact: &exact,
+            short: &short,
+            alone: &|_| false,
+            pairs: true,
+        };
+        corrected(input, at, typed, &reads, edges);
+    }
+
+    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, typed: &Typed) {
+        let (taps, touches) = (typed.taps, typed.touches);
         let key = input[at];
         if !self.letters.is_code(key) {
             return;
@@ -395,6 +421,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         if let (Some(t), Some(_)) = (touches.filter(|_| self.neighbours), next) {
             self.slipped(input, at, pair, [tap(at), tap(at + 1)], [&first, &second], t, edges);
         }
+        self.corrected(input, at, typed, edges);
         if let Some(p) = pair {
             let against = self.all_against(p, &first, &second);
             edges.add_with(at, 2, Kind::Syllable, Matches::Shared(p), against, None);
@@ -473,7 +500,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let mut slips = Slips::default();
         let mut m = SyllableMatches::default();
         for (&s, slip) in &best {
-            slips.add(slip.cost, slip.at, slip.meant);
+            slips.add(slip.cost, slip.at, Read::Key(slip.meant));
             m.syllables.push(s);
             m.flags.push(slip.flags);
         }
@@ -484,7 +511,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
 }
 
 impl Segmenter for GroupedShuangpinSegmenter<'_> {
-    fn segment_touched(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph {
+    fn segment_typed(&self, input: &[u16], typed: &Typed) -> SyllableGraph {
         // a bar-chosen syllable (lower case) is no key, so never a word's
         let words = if self.latin.is_empty() { None } else { marked_on_keys(input, &self.letters, &self.latin) };
         GraphEdges::build(input, &self.arena, false, true, |at, edges| {
@@ -494,7 +521,7 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
             if is_lower(input[at]) {
                 self.chosen(input, at, edges);
             } else {
-                self.walk(input, at, edges, taps, touches);
+                self.walk(input, at, edges, typed);
                 if words.as_ref().is_some_and(|w| w[at]) {
                     if let Some(&m) = self.key_letters.get(&input[at]) {
                         edges.add(at, 1, Kind::Letter, Matches::Shared(m));

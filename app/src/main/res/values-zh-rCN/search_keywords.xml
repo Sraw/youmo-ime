@@ -178,10 +178,15 @@
         <item>第一个候选</item>
         <item>首选颜色</item>
     </string-array>
-    <string-array name="kw_typos">
+    <string-array name="kw_corrections">
+        <item>纠正错拼和按偏的键</item>
         <item>按错</item>
         <item>拼错</item>
-        <item>纠错</item>
+        <item>临键</item>
+        <item>按重</item>
+        <item>多按</item>
+        <item>少按</item>
+        <item>颠倒</item>
     </string-array>
     <string-array name="kw_model_level">
         <item>卡顿</item>

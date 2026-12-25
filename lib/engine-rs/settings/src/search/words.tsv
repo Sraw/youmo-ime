@@ -151,6 +151,7 @@ im_cangjie_roots	字根键盘	Roots on the keys
 im_cangjie_roots_summary	字母键和输入的码显示字根（日月金…），字母在角上	日月金… on the letters and in what is typed, the letter in the corner
 im_chaizi	拆字	Characters by their parts
 im_chaizi_summary	不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关	A long press of a key with U, then U (on the full keyboard: u in full pinyin, ⇧U in Shuangpin), then the pinyin of a character's parts: U niu niu niu 犇. Off, Shuangpin's strokes after U are off too
+im_corrections	纠错	Corrections
 im_emoji	表情候选	Emoji among the candidates
 im_emoji_summary	打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有	A word that stands for an emoji offers it too: haha 😄, dianzan 👍; none for what is handwritten
 im_english	英文	English
@@ -160,6 +161,9 @@ im_fuzzy_even	模糊音和精确的一起排	Rank fuzzy readings with exact ones
 im_fuzzy_even_summary	模糊读出的字词不再排在后面	Words read through a fuzzy pair no longer come after the exact ones
 im_hint	显示编码提示	Show the keys left
 im_hint_summary	在每个候选旁显示还要按的键	Next to each candidate, the rest of its code
+im_key_missed	漏按的键	A key left out
+im_key_twice	连按了两下的键	A key pressed twice
+im_keys_swapped	按反的键	Two keys swapped
 im_latin_words	中英混输	Type English words
 im_latin_words_summary	全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打	In full pinyin and Shuangpin, as iphone for iPhone or app for APP; on the 9, 14 and 18 keys too
 im_model_level	性能档位	Performance level
@@ -179,7 +183,7 @@ im_shuangpin_keys_shown	编码行显示双拼按键	Show the keys in the code ro
 im_shuangpin_keys_shown_summary	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as
 im_shuangpin_scheme	双拼方案	Shuangpin scheme
 im_shuangpin_unpaired_slips	按偏到键中间也纠	Correct slips mid-key
-im_shuangpin_unpaired_slips_summary	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用	Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Fix typos and slipped keys (Shared typing) is on
+im_shuangpin_unpaired_slips_summary	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用	Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Misspellings and slipped keys (Shared typing, Corrections) is on
 im_space_picks_prediction	空格上屏联想词	Space types the suggestion
 im_space_picks_prediction_summary	联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格	While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space
 im_stroke	笔画	Stroke
@@ -187,8 +191,7 @@ im_symbols	符号候选	Symbols among the candidates
 im_symbols_summary	打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈；手写写的字没有	A word that names a symbol offers it too: jiahao (加号) +, sheshidu (摄氏度) ℃, pingfang (平方) ²; none for what is handwritten
 im_top_on_next	再按接不上的键时顶第一个上屏	Commit the first when a key cannot go on
 im_top_on_next_summary	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	A key past a full code or leading nowhere commits the first candidate
-im_typos	纠正错拼和按偏的键	Fix typos and slipped keys
-im_typos_summary	按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键	A key tapped at its edge, by the key next to it, is read as that key too (a tap in its middle is left alone); full pinyin also reads slips such as gn for ng, Shuangpin on the full keyboard the u after j, q, x, y typed with ü's key
+im_typos	错拼和按偏的键	Misspellings and slipped keys
 im_word_hint	单词提示	Word suggestions
 im_word_hint_summary	显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏	Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves
 im_wubi	五笔	Wubi
@@ -274,6 +277,7 @@ kw_chaizi	拆字|部件|偏旁|生僻字|双拼拆字|U 键	characters by their 
 kw_clipboard	收藏|粘贴板|复制历史	favorites|copy history
 kw_clipboard_limit	无上限	unlimited
 kw_code_row	拼音显示在哪|拼音在输入框	composing|preedit
+kw_corrections	纠正错拼和按偏的键|按错|拼错|临键|按重|多按|少按|颠倒	typos|autocorrect|double press|missing key|transposed
 kw_custom_phrases	快捷短语	shortcuts|text expansion
 kw_dark_mode	夜间模式|暗黑模式	dark mode|night mode
 kw_dictionaries	细胞词库|搜狗词库|词典|并入基础词库|基础词库	dictionary|dictionaries|base dictionary
@@ -318,7 +322,6 @@ kw_theme	皮肤|配色|背景图	skin|colors|background
 kw_toolbar	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮	toolbar|word suggestions|hide button|more panel|drag
 kw_toolbar_fills	图标偏低|工具栏居中	toolbar height|centre icons
 kw_trad_simp	繁体|简繁|繁简	traditional|simplified
-kw_typos	按错|拼错|纠错	typos|autocorrect
 kw_user_words	自造词|我的词	my words|learned words
 kw_version_intros	新功能|更新内容	new features|what's new|release notes
 kw_voice	说话|麦克风|语音识别	voice|speech|microphone|dictation

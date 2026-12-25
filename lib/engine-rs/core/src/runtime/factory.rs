@@ -1034,13 +1034,17 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
     let latin = if s.latin_words { with_latin(assets) } else { latin };
     let keys = |letters: &NineKeyLetters, latin: Vec<&'d dyn LatinSource>| {
         Keys::Keyed(Box::new(
-            T9Segmenter::new(&s.fuzzy, false, letters, s.typos).with_latin(latin).with_initials_alone(s.abbreviations),
+            T9Segmenter::new(&s.fuzzy, false, letters, s.typos)
+                .with_corrections(s.corrections)
+                .with_latin(latin)
+                .with_initials_alone(s.abbreviations),
         ))
     };
     let full = u16s(kinds::FULL);
     let typing = match im {
         im::PINYIN => {
             let seg = PinyinSegmenter::with(&s.fuzzy, s.typos, s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin)
                 .with_initials_alone(s.abbreviations);
             let chaizi = chaizi(parts, s.chaizi);
@@ -1072,6 +1076,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             let seg = GroupedShuangpinSegmenter::new(s.scheme(), letters, &s.fuzzy, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin);
             let chaizi = keyed_chaizi(parts, s, letters, Some(s.scheme()));
             let mut spec = Spec::new(Keys::Keyed(Box::new(seg)), true, chaizi, kinds::shuangpin(&u16s(&s.shuangpin)));
@@ -1085,6 +1090,7 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             let seg = ShuangpinSegmenter::new(s.scheme(), &s.fuzzy, s.typos, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)
+                .with_corrections(s.corrections)
                 .with_latin(latin)
                 .with_capital_u(capital_u);
             let chaizi: Box<dyn PartsLookup + 'd> = if capital_u {

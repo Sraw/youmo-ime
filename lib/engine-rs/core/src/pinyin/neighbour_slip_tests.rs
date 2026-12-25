@@ -344,6 +344,78 @@ fn shuangpins_nine_keys_read_a_digit_as_the_one_it_was_tapped_towards() {
     assert!(!any_slip(&s.segment_touched(&typed, None, None)));
 }
 
+const ALL: Corrections = Corrections { twice: true, missed: true, swapped: true };
+
+fn by_hand(s: &dyn Segmenter, typed: &[u16], by_hand: &[bool]) -> SyllableGraph {
+    s.segment_typed(typed, &Typed { by_hand: Some(by_hand), ..Typed::default() })
+}
+
+// @Uat("SP-127")
+#[test]
+fn shuangpin_keys_pressed_twice_left_out_and_swapped_are_read_as_meant() {
+    let xiaohe = scheme("XIAOHE");
+    let own = seventeen();
+    type Reading<'a> = Box<dyn Fn(Corrections) -> Box<dyn Segmenter + 'a> + 'a>;
+    type Keys<'a> = Box<dyn Fn(&str) -> Vec<u16> + 'a>;
+    let mut boards: Vec<(Reading, Keys)> = vec![(
+        Box::new(move |c| Box::new(ShuangpinSegmenter::new(xiaohe, &[], true, true).with_corrections(c))),
+        Box::new(u),
+    )];
+    for l in [NineKeyLetters::g18(), NineKeyLetters::g14(), NineKeyLetters::nine_sp(), &own.letters] {
+        boards.push((
+            Box::new(move |c| Box::new(GroupedShuangpinSegmenter::new(xiaohe, l, &[], true).with_corrections(c))),
+            Box::new(move |t| on(l, t)),
+        ));
+    }
+    for (segmenter, keys) in &boards {
+        let hao = syllables().id("hao");
+        let twice = Corrections { twice: true, ..Corrections::default() };
+        let missed = Corrections { missed: true, ..Corrections::default() };
+        let swapped = Corrections { swapped: true, ..Corrections::default() };
+        // hao after ni, its keys other than as meant
+        for (typed, to, one, meant) in [
+            ("nihhcni", 5, twice, vec![(3, "")]),
+            ("nihccni", 5, twice, vec![(4, "")]),
+            ("nihni", 3, missed, vec![(2, "hc")]),
+            ("nicni", 3, missed, vec![(2, "hc")]),
+            ("nichni", 4, swapped, vec![(2, "h"), (3, "c")]),
+        ] {
+            let typed = keys(typed);
+            let hand = vec![true; typed.len()];
+            let read = |c: Corrections, hand: &[bool]| {
+                let g = by_hand(&*segmenter(c), &typed, hand);
+                let e = g.edges(2).find(|&e| g.to(e) == to && g.fix(e, hao).is_some());
+                e.map(|e| g.meant(e, hao))
+            };
+            let meant = meant.into_iter().map(|(at, k)| (at, keys(k))).collect();
+            for on in [one, ALL] {
+                assert_eq!(read(on, &hand).as_ref(), Some(&meant), "{typed:x?}");
+                // a key not typed by hand
+                for i in 2..to {
+                    let glided: Vec<bool> = (0..typed.len()).map(|k| k != i).collect();
+                    assert_eq!(read(on, &glided), None, "{typed:x?} {i}");
+                }
+            }
+            let off = Corrections { twice: !one.twice, missed: !one.missed, swapped: !one.swapped };
+            assert_eq!(read(off, &hand), None, "{typed:x?}");
+            assert!(!any_slip(&segmenter(ALL).segment_touched(&typed, None, None)));
+        }
+        // only after whole pairs, and the syllable still being typed is not one short
+        for (typed, from) in [("nhihcc", 3), ("nih", 2)] {
+            let typed = keys(typed);
+            let g = by_hand(&*segmenter(ALL), &typed, &vec![true; typed.len()]);
+            assert!(g.edges(from).all(|e| g.fix(e, hao).is_none()), "{typed:x?}");
+        }
+        // a syllable of one key twice, and two alike, are read as typed too
+        for typed in ["aa", "dada", "uuuu"] {
+            let typed = keys(typed);
+            let g = by_hand(&*segmenter(ALL), &typed, &vec![true; typed.len()]);
+            let whole = |at: usize| g.edges(at).any(|e| g.to(e) == at + 2 && !g.is_slip(e));
+            assert!((0..typed.len()).step_by(2).all(whole), "{typed:x?}");
+        }
+    }
+}
+
 // @Uat("PY-150")
 #[test]
 fn dachen_reads_a_symbol_as_the_one_next_to_it() {

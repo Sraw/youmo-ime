@@ -463,6 +463,32 @@ mod tests {
         }
     }
 
+    // @Uat("ST-599")
+    #[test]
+    fn a_backup_of_an_older_version_leaves_the_new_corrections_off() {
+        let new = ["Fuzzy/KEY_TWICE", "Fuzzy/KEY_MISSED", "Fuzzy/KEYS_SWAPPED"];
+        let on = r#"{"v":1,"values":{"Fuzzy/NG_GN":false,"Fuzzy/KEY_TWICE":true,"Fuzzy/KEYS_SWAPPED":true}}"#;
+        for platform in ["android", IOS, OHOS] {
+            let (values, left) = take(r#"{"v":1,"values":{"Fuzzy/NG_GN":false}}"#, platform).unwrap();
+            assert!(left.is_empty() && values.contains(r#""Fuzzy/NG_GN":false"#), "{platform}: {values}");
+            assert!(!new.iter().any(|k| values.contains(k)), "{values}");
+            let (values, left) = take(on, platform).unwrap();
+            assert!(left.is_empty(), "{platform}: {left:?}");
+            assert!(
+                values.contains(r#""Fuzzy/KEYS_SWAPPED":true,"Fuzzy/KEY_TWICE":true,"Fuzzy/NG_GN":false"#),
+                "{values}"
+            );
+        }
+        // 0.8.0's own table lacks them
+        let was: Vec<SettingDef> = schema().iter().filter(|d| !new.contains(&d.key)).cloned().collect();
+        let (values, left) = read_settings(on.as_bytes(), &was, "android", false, &|_, _| None).unwrap();
+        assert_eq!(values.into_iter().collect::<Vec<_>>(), [("Fuzzy/NG_GN", Value::Bool(false))]);
+        assert_eq!(
+            left,
+            [(SkipReason::UnknownSetting, new[0].to_owned()), (SkipReason::UnknownSetting, new[2].to_owned())]
+        );
+    }
+
     // the phone moves the old firsts by it, restored before the learning (Learner::old_order)
     // @Uat("TBL-103")
     #[test]

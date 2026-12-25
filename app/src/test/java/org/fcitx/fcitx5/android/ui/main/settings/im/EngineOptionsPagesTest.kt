@@ -18,7 +18,7 @@ class EngineOptionsPagesTest {
         when (it) {
             is Toggle -> listOf(it.key)
             is Choice -> listOf(it.key)
-            is Flags -> it.flags.map { (key, _) -> "${it.path}/$key" }
+            is Flags -> it.flags.map { f -> "${it.path}/${f.name}" }
             else -> emptyList()
         }
     }

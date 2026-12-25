@@ -10,10 +10,9 @@ use crate::learn::commit_rows::{self, Pick, Shown};
 use crate::learn::habits::Simplify;
 use crate::learn::record::kinds;
 use crate::learn::{Code, Commit, Habits, LastWord, LearnTo, Row, Word, Words};
-use crate::pinyin::{NineKeyLetters, PinyinSegmenter, Segmenter, SyllableGraph, syllables};
+use crate::pinyin::{Meant, NineKeyLetters, PinyinSegmenter, Segmenter, SyllableGraph, syllables};
 use crate::text::{Text, u16s};
 use crate::user::{Entry, UserModel};
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// [Env::segment]'s type.
@@ -148,7 +147,7 @@ impl CommitRecorder {
     }
 
     /// `code`: a glide's words as full pinyin; 连按 letters under their kind; else the keys pressed.
-    pub fn code(&self, from: usize, to: usize, words: &[Word], slips: &BTreeMap<usize, u16>) -> Code {
+    pub fn code(&self, from: usize, to: usize, words: &[Word], slips: &Meant) -> Code {
         if self.pressed.glided(from, to) {
             let keys = words.iter().flat_map(|w| w.reading.iter().copied()).filter(|&c| c != b' ' as u16).collect();
             return Code::new(u16s(kinds::FULL), keys);
@@ -213,9 +212,9 @@ impl CommitRecorder {
         };
         let prev = self.prev(env);
         // a slipped key is learned as the key meant, so the code stays as it reads
-        let mut slips = BTreeMap::new();
+        let mut slips = Meant::new();
         for p in picks {
-            slips.extend(p.slips.iter().map(|(&k, &v)| (k, v)));
+            slips.extend(p.slips.clone());
         }
         let origin = |w: &Words| origin(env, w);
         let rows = commit_rows::build(&prev, picks, &|from, to, words| self.code(from, to, words, &slips), &origin);
@@ -302,11 +301,12 @@ impl CommitRecorder {
         self.with_record(|j, r| j.own(r, &word.text, record));
     }
 
-    /// `pick`: [c] picked from [candidates] as learning takes it; [stood]: one's words as they stood before a syllable
+    /// `pick`: [c] picked from [candidates], its words over the keys to [ends], as learning takes it; [stood]: one's words as they stood before a syllable
     /// was changed alone or its reading taken, None with none so.
     pub fn pick(
         &self,
         c: &Cand,
+        ends: &[usize],
         from: usize,
         rest: usize,
         words: Option<Vec<Word>>,
@@ -316,17 +316,18 @@ impl CommitRecorder {
         stood: &dyn Fn(&Cand) -> Option<Vec<Text>>,
         taken: bool,
         own: bool,
-        slips: BTreeMap<usize, u16>,
+        slips: Meant,
         in_parts: bool,
     ) -> Option<Pick> {
         if !self.learns() {
             return None;
         }
-        let ends = if words.is_some() { c.ends.iter().map(|e| from + e).collect() } else { vec![from + c.end] };
+        let end = *ends.last().expect("a word");
+        let ends = if words.is_some() { ends.iter().map(|e| from + e).collect() } else { vec![from + end] };
         let first = first_shown(candidates, rest, aside);
         let how = if taken {
             b'H'
-        } else if c.end < rest {
+        } else if end < rest {
             b'C'
         } else if first.is_some_and(|f| std::rc::Rc::ptr_eq(f, c)) {
             // the first of the words shown: a pinned phrase or emoji before it is none
