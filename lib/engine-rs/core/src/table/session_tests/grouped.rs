@@ -447,9 +447,11 @@ fn a_z_alone_on_its_key_starts_pinyin_too() {
 #[test]
 fn a_z_is_told_to_no_key_where_it_would_be_the_wildcard() {
     let typist = Typist::new();
-    let table = dictionary(&["xqqq 你", "aqqq 事"]);
-    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
-    press(&mut t, &FOURTEEN, "xq");
+    let table = dictionary(&["xqqq 你", "cqqq 事"]);
+    let groups = ["zxc", "qw"];
+    let mut t = typist.session(&table, on(&groups, kept()));
+    press(&mut t, &groups, "xq");
+    assert_eq!(t.session.open_key(), Some((0, u16s("xc"))));
     assert!(!t.session.fix_letter(u16::from(b'z')));
     assert!(t.session.fix_letter(u16::from(b'x')));
     assert_eq!(listed(&mut t), ["你"]);
@@ -585,7 +587,7 @@ fn a_word_the_table_has_typed_so_is_used_under_the_keys_against_what_they_list_f
     t.act(Action::Reset);
     typed_apart(&mut t, &FOURTEEN, &[("wa", "乵"), ("cb", "亵")]);
     assert_eq!((uses_on(&typist, &FOURTEEN, "wacb", "乵亵"), typist.uses("wacb", "乵亵")), (1, 0));
-    assert_eq!(t.session.grouped_own_first(&pressed(&FOURTEEN, "wavb")), Some(u16s(&first)));
+    assert_eq!(t.session.grouped_own_first(&pressed(&FOURTEEN, "wavb"), &[]), Some(u16s(&first)));
 }
 
 // @Uat("TBL-460")
@@ -615,7 +617,8 @@ fn a_letter_told_that_leaves_one_is_no_choice_made_against_the_first() {
     let mut t = typist.session(&table, on(&FOURTEEN, kept()));
     press(&mut t, &FOURTEEN, "wavb");
     assert!(t.session.fix_letter(u16::from(b'w')));
-    assert!(t.session.fix_letter(u16::from(b'a')));
+    // the next key may be a alone
+    assert!(!t.session.fix_letter(u16::from(b'a')));
     assert!(t.session.fix_letter(u16::from(b'v')));
     assert_eq!(listed(&mut t), ["乵交"]);
     t.act(Action::Select(0));
@@ -634,4 +637,139 @@ fn a_version_that_knows_no_grouped_table_keeps_what_was_learned_on_one() {
     assert_eq!((first(&table, "事"), first(&grouped, "是")), (Some(true), Some(true)));
     assert!(state.table_blocks[&(kinds::table_of(&grouped), u16s("qyuh"))].contains(&u16s("坏")));
     assert_eq!((kinds::table_im(&grouped), kinds::by_text(&grouped)), (u16s("wubi"), true));
+}
+
+fn strip(s: &Snapshot) -> Vec<String> {
+    s.syllables.iter().map(|l| lossy(l)).collect()
+}
+
+fn told(t: &mut Typing, s: &Snapshot, letter: &str) -> Snapshot {
+    let index = strip(s).iter().position(|l| l == letter).expect("on the strip") as i32;
+    t.act(Action::Syllable { index, of: s.syllables_id })
+}
+
+#[test]
+fn the_strip_has_the_letters_the_first_open_key_may_be_and_skips_a_key_of_one() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qqiy 事", "wqut 是", "wsiy 天"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    let s = press(&mut t, &FOURTEEN, "wqiy");
+    assert_eq!(strip(&s), ["q", "w"]);
+    // 你 and 是 are left: the second key is q in both, so the third is next
+    let after = told(&mut t, &s, "w");
+    assert_eq!(strip(&after), ["u", "i"]);
+    // two taps on the first list: the second is not one on what is shown now
+    assert_eq!(strip(&told(&mut t, &s, "q")), ["u", "i"]);
+    let done = told(&mut t, &after, "i");
+    assert_eq!((strip(&done), listed(&mut t)), (Vec::new(), vec!["你".to_string()]));
+    // the last told is the first given back, then keys go
+    assert_eq!(strip(&t.act(Action::Backspace)), ["u", "i"]);
+    assert_eq!(strip(&t.act(Action::Backspace)), ["q", "w"]);
+    assert_eq!(t.act(Action::Backspace).preedit.len(), 3);
+    // the same letters of the same key stay the same list as keys follow, so a tap made meanwhile counts
+    let three = t.act(Action::key(pressed(&FOURTEEN, "y")[0]));
+    assert_eq!((strip(&three), three.syllables_id), (strip(&s), t.act(Action::Cursor(1)).syllables_id));
+}
+
+#[test]
+fn a_letter_a_custom_phrase_alone_has_is_on_the_strip() {
+    let typist = Typist::new();
+    let table = dictionary(&["qqiy 事"]);
+    let phrases = |own: &str| PhraseBook::new(CustomPhrases::parse(own), CustomPhrases::empty(), Box::new(|_| Ok(())));
+    for (own, letters) in [("", vec![]), ("wq,1=谢谢\n", vec!["q", "w"])] {
+        let parts = TableParts { phrases: phrases(own), ..typist.parts(&table, on(&FOURTEEN, kept())) };
+        let mut t = typist.with(&table, parts);
+        assert_eq!(strip(&press(&mut t, &FOURTEEN, "wq")), letters);
+    }
+}
+
+#[test]
+fn past_a_wildcard_the_strip_has_what_the_keys_after_it_leave() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qaiy 事", "wqty 是"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, TableOptions { pinyin_key: None, ..TableOptions::wubi() }));
+    press(&mut t, &FOURTEEN, "w");
+    t.act(Action::key(u16::from(b'z')));
+    // 是's third key is another
+    let s = press(&mut t, &FOURTEEN, "iy");
+    let mut both = listed(&mut t);
+    both.sort();
+    assert_eq!((strip(&s), both), (vec!["q".to_string(), "w".into()], vec!["事".to_string(), "你".into()]));
+    assert!(told(&mut t, &s, "w").syllables.is_empty());
+    assert_eq!(listed(&mut t), ["你"]);
+}
+
+#[test]
+fn amid_the_code_backspace_deletes_the_key_and_the_letters_told_stay_with_theirs() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qqiy 事", "wiy 是", "qiy 天", "wiyy 人"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    press(&mut t, &FOURTEEN, "wqiy");
+    assert!(t.session.fix_letter(u16::from(b'w')));
+    t.act(Action::Cursor(2));
+    t.act(Action::Backspace);
+    assert_eq!(listed(&mut t), ["是", "人"], "w still, a key shorter");
+    t.act(Action::Cursor(1));
+    t.act(Action::Backspace);
+    // its letter went with its key: nothing to give back
+    t.act(Action::Cursor(2));
+    assert_eq!(t.act(Action::Backspace).preedit.len(), 1);
+}
+
+#[test]
+fn a_letter_on_two_keys_is_learned_under_the_one_pressed() {
+    let typist = Typist::new();
+    let table = dictionary(&["eqiy 你", "rqiy 事", "eqiy 是", "wqiy 天"]);
+    let groups = ["we", "er", "q", "i", "y"];
+    let mut t = typist.session(&table, on(&groups, kept()));
+    let keys: Text = [1, 2, 3, 4].map(|k| grouping(&groups).letters.codes[k]).to_vec();
+    keys.iter().for_each(|&k| drop(t.act(Action::key(k))));
+    assert!(t.session.fix_letter(u16::from(b'e')));
+    let at = listed(&mut t).iter().position(|w| w == "是").expect("listed");
+    t.act(Action::Pick(at as i32));
+    let kind = kinds::table_keys(&kinds::table(&u16s("wubi")), &u16s(&grouping(&groups).letters.tag()));
+    let filed = [vec![keys[0]], u16s("qiy")].concat();
+    let one_of = |keys: Text| typist.habits.uses(&Code::new(kind.clone(), keys), &Words::of(u16s("是"), Text::new()));
+    let codes = grouping(&groups).filed(&filed, None);
+    assert_eq!(one_of(codes), 1);
+}
+
+#[test]
+fn what_a_runs_keys_list_first_is_told_by_the_word_before_the_run_not_by_the_text_now() {
+    let typist = Typist::new();
+    let table = dictionary(&["abcd 丨", "abcd 亇"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    let keys = pressed(&FOURTEEN, "abcd");
+    let mut first = |before: &str, prev: &str| {
+        t.act(Action::Context(Context::of(u16s(before))));
+        t.session.grouped_own_first(&keys, &u16s(prev)).map(|t| lossy(&t))
+    };
+    // the model weighs 亇 after 事
+    let (alone, after) = (first("天", ""), first("天", "事"));
+    assert_eq!(after.as_deref(), Some("亇"));
+    assert_eq!((alone.as_deref(), first("事", "")), (Some("丨"), alone.clone()));
+}
+
+#[test]
+fn eighteen_keys_are_one_record_whichever_way_the_layout_writes_l() {
+    let typist = Typist::new();
+    let table = dictionary(&["wlio 你", "elio 事", "wliy 是"]);
+    let built_in = NineKeyLetters::g18().for_table();
+    assert!(built_in.letters(built_in.key(u16::from(b'l'))) == u16s("l") && built_in.key(u16::from(b';')) == 0x3b);
+    let mut reordered = EIGHTEEN.to_vec();
+    reordered.reverse();
+    let own = NineKeyLetters::custom(&reordered).for_table();
+    let on = |letters: &NineKeyLetters| {
+        let grouping = Grouping { letters: letters.clone(), by_place: false, picked_char: None };
+        TableOptions { grouping: Some(Arc::new(grouping)), ..kept() }
+    };
+    assert_eq!((own.tag(), built_in.tag()), (NineKeyLetters::g18().tag(), NineKeyLetters::g18().tag()));
+    let type_on = |t: &mut Typing, letters: &NineKeyLetters| {
+        u16s("wlio").into_iter().for_each(|c| drop(t.act(Action::key(letters.key(c)))));
+        listed(t)
+    };
+    let mut t = typist.session(&table, on(&own));
+    let second = type_on(&mut t, &own)[1].clone();
+    t.act(Action::Pin(1));
+    assert_eq!(type_on(&mut typist.session(&table, on(&built_in)), &built_in)[0], second);
 }
