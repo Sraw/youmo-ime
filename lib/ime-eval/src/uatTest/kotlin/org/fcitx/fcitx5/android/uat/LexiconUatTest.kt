@@ -22,11 +22,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 /** uat/13-words.md, the user lexicon's half, through the HostApi calls the pages make; an import's file read as the page reads it. */
 class LexiconUatTest {
+    @get:Rule
+    val fileErrors = UserFileErrors()
 
     private fun EngineReplay.listed(kind: UserWord.Kind) = engines.userWords(kind).map { it.text }
 

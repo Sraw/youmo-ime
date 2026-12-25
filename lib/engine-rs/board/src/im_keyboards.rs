@@ -4,8 +4,10 @@
 //! Which keyboards each input method offers and which layout the screen shows for it (ime-core's `ImKeyboards`); the
 //! platform passes the settings in. A 双拼 `scheme` goes by its name (`MICROSOFT`, the engine settings' `scheme_name`).
 
+use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::{NineKeyLetters, ShuangpinScheme};
 use youmo_engine::runtime::im;
+use youmo_engine::text::u16s;
 use youmo_scene::kt::{OMap, oget};
 use youmo_scene::layout::table_keys;
 
@@ -107,6 +109,17 @@ impl Chosen {
     pub fn custom_of(&self, im: &str) -> Option<&CustomChoice> {
         oget(&self.customs, self.layout_of(im)?)
     }
+}
+
+/// The layout of [customs] with the groups that what is filed under [kind] was typed on, by name; None where none has
+/// them now, or [kind] is of no keyboard of several letters.
+pub fn typed_on<'c>(kind: &str, customs: &'c OMap<String, CustomChoice>) -> Option<&'c str> {
+    let tag = kinds::keys_tag(&u16s(kind))?;
+    let of = |c: &CustomChoice| {
+        let groups: Vec<&str> = c.groups.iter().map(String::as_str).collect();
+        !groups.is_empty() && u16s(&NineKeyLetters::custom(&groups).tag()) == tag
+    };
+    customs.iter().map(|(_, c)| c).find(|c| of(c)).map(|c| c.name.as_str())
 }
 
 pub const TABLE: &str = "table";
@@ -392,4 +405,29 @@ fn built_in(im: &str, keyboard: ImKeyboard, password: bool) -> Layout {
 /// the host leaves the keys as they are and a nine-key code types nothing.
 pub fn spells_words(predictive: bool, suggests: bool, code: bool) -> bool {
     predictive && suggests && !code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_was_typed_on_a_layouts_own_groups_goes_by_its_name_while_it_has_them() {
+        let layout = |id: &str, groups: &[&str]| CustomChoice {
+            id: id.into(),
+            name: format!("我的{id}"),
+            family: "grouped".into(),
+            based_on: None,
+            groups: groups.iter().map(|g| (*g).to_string()).collect(),
+            drawn: true,
+            table_keys: String::new(),
+            stamp: String::new(),
+            pads: Vec::new(),
+        };
+        let customs = vec![("a".to_string(), layout("a", &[])), ("b".into(), layout("b", &["ab cd", "ef"]))];
+        assert_eq!(typed_on("tb:engine-wubi:abcd,ef", &customs), Some("我的b"));
+        assert_eq!(typed_on("spk:Xiaohe:abcd,ef", &customs), Some("我的b"));
+        assert_eq!(typed_on("tb:engine-wubi:abcd,efg", &customs), None);
+        assert_eq!(typed_on("tb:engine-wubi", &customs), None);
+    }
 }

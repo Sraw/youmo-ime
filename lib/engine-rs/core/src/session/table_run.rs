@@ -194,9 +194,13 @@ impl TableRun {
         }
     }
 
-    /// [text] was written after the run by another input method: what is not open with it is no word by itself.
+    /// [text] was written after the run by another session: what is not open with it is no word by itself, what a mark
+    /// follows is.
     pub fn written_after(&mut self, text: &[u16]) {
         self.unsure = self.unsure.take().filter(|_| starts_open(text));
+        if !text.is_empty() && self.unsure.is_some() {
+            self.alone = self.unsure.take();
+        }
     }
 
     /// The field is left: nothing more is written after the run.

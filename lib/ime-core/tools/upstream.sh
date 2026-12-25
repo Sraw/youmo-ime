@@ -33,11 +33,14 @@ if [ ! -f "$dir/.ok" ]; then
     mkdir "$tmp/tree"
     tar xzf "$tmp/tree.tar.gz" -C "$tmp/tree" --strip-components=1
     touch "$tmp/tree/.ok"
-    # a run that got there first has won (mv onto its tree fails); a tree still without .ok after
+    # rename(2) alone: mv would move the tree into one that is there, and only GNU's has -T against that
+    move() { python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$1" "$2" 2>/dev/null; }
+    # a run that got there first has won (the move onto its tree fails); a tree still without .ok after
     # that is an older script's unfinished one, moved aside into $tmp (not rm -rf in place: two runs doing
     # that could delete the tree the other just put there), then replaced
     # (the move aside may fail, under set -e too: a run beside this one moved it first, or finished it)
-    mv -T "$tmp/tree" "$dir" 2>/dev/null || [ -f "$dir/.ok" ] ||
-        { [ -f "$dir/.ok" ] || mv -T "$dir" "$tmp/stale" 2>/dev/null || :; mv -T "$tmp/tree" "$dir" 2>/dev/null || [ -f "$dir/.ok" ]; }
+    move "$tmp/tree" "$dir" || [ -f "$dir/.ok" ] ||
+        { move "$dir" "$tmp/stale" || :; move "$tmp/tree" "$dir" || [ -f "$dir/.ok" ]; } ||
+        { echo "$1: the unpacked tree could not be moved to $dir" >&2; exit 1; }
 fi
 echo "$dir"
