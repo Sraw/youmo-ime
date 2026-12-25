@@ -44,14 +44,9 @@ struct AuxCodeView: View {
 
     /// What the import says, and the table kept where it was done.
     private nonisolated static func read(_ url: URL) -> (String, AuxKept?) {
-        let opened = url.startAccessingSecurityScopedResource()
-        defer { if opened { url.stopAccessingSecurityScopedResource() } }
         guard let dir = Shared.learningDir() else { return ("没有导入：App Group 不可用", nil) }
         // a byte past the engine's most (8 MB), so a big file picked by mistake is not read whole: Rust says too_large
-        guard let head = try? FileHandle(forReadingFrom: url) else { return ("没有导入：读不出这个文件", nil) }
-        defer { try? head.close() }
-        let bytes: Data
-        do { bytes = try head.read(upToCount: (8 << 20) + 1) ?? Data() } catch { return ("没有导入：读不出这个文件", nil) }
+        guard let bytes = try? LayoutModel.read(url, most: (8 << 20) + 1) else { return ("没有导入：读不出这个文件", nil) }
         let done = auxCodeImport(userDir: dir.path, bytes: bytes)
         switch done.failure {
         case nil: return ("导入了 \(done.chars) 个字（\(done.codes) 个码），\(done.skipped) 行读不懂跳过了",
