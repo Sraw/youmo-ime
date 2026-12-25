@@ -187,7 +187,7 @@ class ToolbarPinUatTest {
         val sides = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_show)
         val inPanel = (sides + R.string.toolbar_hide + R.string.toolbar_settings).map(::s)
         assertEquals("the toolbar's, with no slot", (sides + R.string.toolbar_remove + R.string.toolbar_hide + R.string.toolbar_settings).map(::s), holdCell(R.string.toolbar_globe))
-        for (own in listOf(R.string.input_method_options, R.string.virtual_keyboard, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent, R.string.theme)) {
+        for (own in listOf(R.string.input_method_options, R.string.toolbar_key_settings, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent, R.string.theme)) {
             assertEquals(s(own), inPanel, holdCell(own))
         }
 
@@ -238,7 +238,7 @@ class ToolbarPinUatTest {
     @Uat("TB-392")
     fun afterTheUpdateThePanelIsAsItWas() {
         val own = listOf(
-            R.string.theme, R.string.input_method_options, R.string.virtual_keyboard, R.string.status_keyboard, R.string.one_handed,
+            R.string.theme, R.string.input_method_options, R.string.toolbar_key_settings, R.string.shortcut_choose_keyboard, R.string.one_handed,
             R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent,
         ).map(::s)
         val lists = mapOf(

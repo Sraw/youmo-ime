@@ -335,14 +335,14 @@ class BarIconsThemeTest {
 
     @Test
     @Uat("TB-64")
-    fun tradSimpsTwoStatesAreTwoNames() {
+    fun tradSimpsTwoStatesAreTwoIcons() {
         prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "trad_simp,|,hide")
         val h = shown(pack("trad-simp-off"))
         val simplified = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-inactive", "", false))
         h.api.statusAreaCached = simplified
         h.emit(HostEvent.StatusArea(simplified, KeyboardHarness.PINYIN))
         h.expand()
-        assertTrue(h.button(R.string.status_simplified).iconDrawable.themed)
+        assertTrue(h.button(R.string.status_traditional).iconDrawable.themed)
         val traditional = listOf(StatusEntry(7, "chttrans", "fcitx-chttrans-active", "", true))
         h.emit(HostEvent.StatusArea(traditional, KeyboardHarness.PINYIN))
         h.relayout()
@@ -383,7 +383,7 @@ class BarIconsThemeTest {
         assertFalse(undo.iconDrawable.themed)
     }
 
-    // an engine toggle's two states are two names; unikey's and the fallback never the theme's
+    // an engine toggle's two states are two icons; unikey's and the fallback never the theme's
     @Test
     @Uat("ST-132")
     fun theStatusPanelsCellsAndGearAreTheThemes() {
@@ -404,11 +404,11 @@ class BarIconsThemeTest {
             return KeyboardHarness.all(root).filterIsInstance<ImageView>().single { it.visibility == View.VISIBLE }.drawable
         }
         assertTrue(cell(s(R.string.theme)).themed)
-        assertTrue(cell(s(R.string.virtual_keyboard)).themed)
-        assertTrue(cell(s(R.string.status_simplified)).themed)
+        assertTrue(cell(s(R.string.toolbar_key_settings)).themed)
+        assertTrue(cell(s(R.string.status_traditional)).themed)
         assertTrue(cell(s(R.string.status_punctuation_chinese)).themed)
         assertFalse(cell(s(R.string.input_method_options)).themed)
-        assertFalse(cell(s(R.string.status_half_width)).themed)
+        assertFalse(cell(s(R.string.status_full_width)).themed)
         assertTrue(h.button(R.string.open_input_method_settings).iconDrawable.themed)
         // unikey's is no name of ours, though the theme has an icon so named
         val unikey = StatusAreaEntryUi(ctx, mine).apply { setEntry(StatusAreaEntry.fromEntry(ctx, StatusEntry(4, "unikey", "document-edit", "U", false))) }

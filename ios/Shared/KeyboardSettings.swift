@@ -11,6 +11,11 @@ enum SettingValues {
         return out
     }
 
+    /// [key]'s value as the keyboard has it: what is stored, else the table's default.
+    static func now(_ key: String, in settings: UserDefaults? = Shared.settings) -> SettingValue? {
+        settingRows(stored: stored(in: settings), facts: [])[key]?.value
+    }
+
     static func put(_ key: String, _ value: SettingValue, in settings: UserDefaults? = Shared.settings) {
         switch value {
         case .bool(let on): settings?.set(on, forKey: key)

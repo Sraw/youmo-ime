@@ -94,6 +94,7 @@ final class KeyboardPanels {
         bar.endSlotIn = { [weak toolbar] in toolbar?.cell(in: $0) ?? Toolbar.button }
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
+        toolbar.oneHanded = { [weak self] in self?.keys.hands.dock != "full" }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         toolbar.backed = { [weak self] in
             self?.offers.drop()
@@ -711,6 +712,7 @@ final class KeyboardPanels {
         switch b.key {
         case "one_handed":
             c.on = keys.hands.dock != "full"
+            c.toggles = true
             c.act = { [weak self] in
                 self?.closeMore()
                 self?.act("one_handed")
@@ -728,9 +730,10 @@ final class KeyboardPanels {
             c.icon = barIcon(key: b.key, on: c.on)
         default:
             guard let t = Typing.shared.toggles.first(where: { $0.key == b.key }) else { break }
-            c.name = Toolbar.said(t)
+            c.name = Toolbar.toggles[b.key] ?? c.name
             c.icon = t.icon
             c.on = t.on
+            c.toggles = true
         }
         return c
     }

@@ -5,15 +5,9 @@ import UIKit
 final class Toolbar: UIView {
     /// Android's key of a bar button this keyboard has and its words (ToolbarWorks, which 工具栏按钮 offers).
     static let names = Dictionary(uniqueKeysWithValues: ToolbarWorks.names.map { ($0.key, $0.name) })
-    /// The engine's toggles' names in a state (ToolbarButtonLooks.said), for ⋯'s cells and VoiceOver.
-    static func said(_ t: BarToggle) -> String {
-        switch t.key {
-        case "trad_simp": return t.on ? "繁体" : "简体"
-        case "full_width": return t.on ? "全角" : "半角"
-        case "punctuation": return t.on ? "中文标点" : "英文标点"
-        default: return names[t.key] ?? ""
-        }
-    }
+    /// The engine's toggles by what each turns on (ToolbarButtonLooks.toggle), for ⋯'s cells and VoiceOver: lit while it is.
+    static let toggles = ["trad_simp": "繁体", "full_width": "全角", "punctuation": "中文标点"]
+    static func onSaid(_ on: Bool) -> String { on ? "已开" : "已关" }
     static let more = "more", menu = "menu"
     private static let back = "back"
     static func feedbackSaid(_ key: String, on: Bool) -> String {
@@ -103,6 +97,8 @@ final class Toolbar: UIView {
         }
     }
 
+    /// Whether the keyboard is one-handed.
+    var oneHanded: () -> Bool = { false }
     /// The width of its buttons, told at each layout.
     var celled: (CGFloat) -> Void = { _ in }
 
@@ -127,7 +123,8 @@ final class Toolbar: UIView {
         let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
         let habits = Shared.useHabits
         let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
-        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
+        let oneHanded = oneHanded()
+        let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits),one_handed=\(oneHanded)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
         // s.menu is off too while there is nothing to open, which a button moved there brings back
         let everything = barSlots(stored: stored, works: Self.names.keys.sorted(), row: Int32(bounds.width), preferred: Int32(Self.button), menuHidden: !menuShown)
@@ -181,11 +178,16 @@ final class Toolbar: UIView {
             let toggle = toggles.first { $0.key == b.key }
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
-            // habits off is lit, as Android's: the keyboard is not as the user left it
+            // habits off is lit, as Android's: the keyboard is not as the user left it. A toggle is told by its icon alone
+            // here, and lit in ⋯
             let lit = b.key == "habits" && !habits
             v.setImage(theme.icon(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side, tint: tint(lit: lit)), for: .normal)
             v.ground = .init(theme.shell, lit: lit, most: bar?.lineHeight ?? high)
-            if let toggle { v.accessibilityLabel = Self.said(toggle) }
+            if let toggle {
+                v.accessibilityLabel = Self.toggles[b.key]
+                v.accessibilityValue = Self.onSaid(toggle.on)
+            }
+            if b.key == "one_handed" { v.accessibilityValue = Self.onSaid(oneHanded) }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
             if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
@@ -363,6 +365,8 @@ final class MorePanel: UIView {
         /// empty: ⓘ, which no theme draws
         var icon: String
         var on = false
+        /// Whether it is on, said by VoiceOver beside a name that does not change.
+        var toggles = false
         var act: () -> Void
     }
 
@@ -404,9 +408,13 @@ final class MorePanel: UIView {
                 c.imagePlacement = .top
                 // the ground's edge takes the gap's room
                 c.imagePadding = cell.on ? 0 : 6
-                if cell.on { c.contentInsets.bottom += 6 }
+                c.contentInsets.top = 0
+                // 不用我的输入习惯 in two lines on a 375 pt screen, in the largest text
+                c.contentInsets.leading = 1
+                c.contentInsets.trailing = 1
+                c.contentInsets.bottom = cell.on ? 6 : 0
                 var name = AttributedString(cell.name)
-                name.font = .systemFont(ofSize: 12)
+                name.font = .panel(12)
                 name.foregroundColor = look.text
                 c.attributedTitle = name
                 c.baseForegroundColor = look.quiet
@@ -416,24 +424,28 @@ final class MorePanel: UIView {
                 hold.on(b) { held(cell.key) }
                 b.accessibilityIdentifier = "more-\(cell.key)"
                 b.accessibilityLabel = cell.name
+                if cell.toggles { b.accessibilityValue = Toolbar.onSaid(cell.on) }
                 b.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "改按钮位置") { _ in
                     held(cell.key)
                     return true
                 }]
-                b.heightAnchor.constraint(equalToConstant: 72).isActive = true
+                // a name in two lines under a lit button's ground
+                b.heightAnchor.constraint(equalToConstant: max(72, 42 + 2 * UIFont.panel(12).lineHeight)).isActive = true
                 row.addArrangedSubview(b)
             }
             rows.addArrangedSubview(row)
         }
         let told = UILabel()
         told.text = "主题、输入法和其他设置在幽默输入法 App 里。"
-        told.font = .systemFont(ofSize: 13)
+        told.font = .panel(13)
         told.textColor = look.quiet
         told.textAlignment = .center
-        told.numberOfLines = 0
+        // in larger words two lines were cut by 关闭
+        told.adjustsFontSizeToFitWidth = true
+        told.minimumScaleFactor = 0.6
         let close = UIButton(type: .system, primaryAction: UIAction { _ in closed() })
         close.setTitle("关闭", for: .normal)
-        close.titleLabel?.font = .systemFont(ofSize: 16)
+        close.titleLabel?.font = .panel(16)
         close.setTitleColor(look.text, for: .normal)
         close.accessibilityIdentifier = "more-close"
         close.heightAnchor.constraint(equalToConstant: 44).isActive = true
@@ -442,14 +454,14 @@ final class MorePanel: UIView {
             // Android's learning_not_saving
             let line = UILabel()
             line.text = "学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。"
-            line.font = .systemFont(ofSize: 12)
+            line.font = .panel(12)
             line.textColor = look.text
             line.numberOfLines = 0
             line.accessibilityIdentifier = "more-not-saved"
             all.insertArrangedSubview(line, at: 0)
         }
         all.axis = .vertical
-        all.spacing = 12
+        all.spacing = 8
         lay(all, over: close, insets: UIEdgeInsets(top: 12, left: 8, bottom: 0, right: 8), spacing: 4)
     }
 

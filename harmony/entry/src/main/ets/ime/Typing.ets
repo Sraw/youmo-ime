@@ -146,7 +146,7 @@ interface Waited {
 
 // the app's field_cleared and nothing_to_restore
 const CLEARED = '已清除';
-const ZHUYIN_TRADITIONAL = '注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。';
+const ZHUYIN_TRADITIONAL = '注音一般配繁体字：要繁体，在 ⋯ 里点「繁体」。';
 // EngineNotices.ONCE_MS
 const ONCE_MS = 8000;
 const NOTHING_TO_RESTORE = '没有可恢复的内容';

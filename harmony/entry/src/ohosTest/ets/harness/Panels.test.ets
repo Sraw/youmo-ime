@@ -547,7 +547,7 @@ export default function panelsHarnessTest() {
       act('key_settings', () => {});
       h.close();
       expect(BAR_WORKS.includes('key_settings')).assertTrue();
-      expect(BAR_NAMES.get('key_settings')).assertEqual('按键');
+      expect(BAR_NAMES.get('key_settings')).assertEqual('按键设置');
       expect(pages.join()).assertEqual(KEYS_PAGE);
       expect(KEYBOARD_PAGES.includes(KEYS_PAGE)).assertTrue();
     }));

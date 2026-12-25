@@ -85,6 +85,21 @@ enum Corners {
     }
 }
 
+extension UIFont {
+    /// Words to read in a panel, as large as the system's text size asks, up to where a panel over the keys still holds them.
+    /// The keys, the code row and the candidates have their own sizes.
+    static func panel(_ size: CGFloat, _ weight: Weight = .regular, _ traits: UITraitCollection? = panelTraits) -> UIFont {
+        .systemFont(ofSize: min(max(UIFontMetrics.default.scaledValue(for: size, compatibleWith: traits), size), size * 1.45), weight: weight)
+    }
+
+    #if DEBUG
+    /// A test's text size; none: the system's.
+    static var panelTraits: UITraitCollection?
+    #else
+    static let panelTraits: UITraitCollection? = nil
+    #endif
+}
+
 /// A button of the bar or beside the keys, on the ground a theme gives it: over its room with corners, else a circle in the
 /// middle (Android's ToolButton).
 final class ToolButton: UIButton {
@@ -181,9 +196,9 @@ extension UIView {
         addSubview(scroll)
         addSubview(foot)
         for v in [scroll, content, foot] { v.translatesAutoresizingMaskIntoConstraints = false }
-        // no higher than it needs, the foot right under it
+        // no higher than it needs, the foot right under it; gives way before the foot's own height does
         let whole = scroll.heightAnchor.constraint(equalTo: content.heightAnchor)
-        whole.priority = .defaultHigh
+        whole.priority = .defaultHigh - 1
         NSLayoutConstraint.activate([
             scroll.leadingAnchor.constraint(equalTo: leadingAnchor, constant: insets.left),
             scroll.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -insets.right),

@@ -982,7 +982,7 @@
     <string name="keyboard_zhuyin_full">注音全鍵盤</string>
     <string name="im_zhuyin_nine">拼音 · 注音九鍵</string>
     <string name="im_zhuyin">拼音 · 注音全鍵盤</string>
-    <string name="zhuyin_traditional_hint">注音一般配繁體字：要繁體，在 ⋯ 裡點「簡體」切換。</string>
+    <string name="zhuyin_traditional_hint">注音一般配繁體字：要繁體，在 ⋯ 裡點「繁體」。</string>
     <string name="keyboard_nine">九鍵</string>
     <string name="keyboard_custom">自訂佈局</string>
     <string name="keyboard_custom_named">%1$s（自訂）</string>
@@ -1010,7 +1010,7 @@
     <string name="handwriting_retired_traditional">。手寫的字現在跟所在輸入法的簡繁走</string>
     <string name="key_handwriting_retired">鍵盤手寫已併入工具列的手寫按鈕，在鍵上劃已改為關</string>
     <string name="order_changed">候選現在會按前文和你的選擇排。要某個字一直第一，長按它選固定首位。</string>
-    <string name="status_keyboard">鍵盤</string>
+    <string name="toolbar_key_settings">按鍵設定</string>
     <string name="learning_kind_shuangpin_keys18">雙拼 18 鍵</string>
     <string name="learning_kind_shuangpin_nine">雙拼九鍵</string>
     <string name="im_shuangpin_keys18">雙拼 · 18 鍵</string>
@@ -1219,11 +1219,8 @@
     <string name="filter_kind_tones">聲調篩選</string>
     <string name="filter_kind_strokes">筆畫篩選</string>
     <string name="status_punctuation_chinese">中文標點</string>
-    <string name="status_punctuation_english">英文標點</string>
     <string name="status_full_width">全形</string>
-    <string name="status_half_width">半形</string>
     <string name="status_traditional">繁體</string>
-    <string name="status_simplified">簡體</string>
     <string name="custom_phrase_key">輸入碼</string>
     <string name="custom_phrase_order">候選位置</string>
     <string name="custom_phrase_phrase">短語</string>
@@ -2037,7 +2034,7 @@
     <string name="pack_unreadable">%1$s 沒能讀完（%2$s）。原來的資源包沒有變化。</string>
     <string name="pack_import_done_hint">匯入完成。選的 .youmopack 檔案已經用不到了，可以刪掉。</string>
     <string name="pack_unchanged_hint">原來的資源包沒有變化。</string>
-    <string name="pack_about">資源包和安裝包放在同一個下載頁，單獨下載：文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
+    <string name="pack_about">文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
     <string name="pack_text_needed">需要匯入文字包才能打字</string>
     <string name="pack_text_status">文字包：%1$s</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
@@ -2327,7 +2324,10 @@
     <string name="guide_enable_go">去啟用</string>
     <string name="guide_select_title">選為預設輸入法</string>
     <string name="guide_pack_title">匯入文字包</string>
-    <string name="guide_pack_body">%1$s\n下載位址見發行說明（應用程式不連網）。有語音包的話可以一起選。</string>
+    <string name="guide_pack_body">%1$s\n先用瀏覽器下載（應用程式不連網），再回來選擇檔案。有語音包的話可以一起選。</string>
+    <string name="pack_download_github">GitHub 下載</string>
+    <string name="pack_download_123">123 雲端硬碟下載</string>
+    <string name="pack_download_summary">用瀏覽器開啟下載頁（應用程式不連網）</string>
     <string name="guide_pack_pick">選擇檔案</string>
     <string name="guide_pack_ready">已匯入文字包 v%1$d</string>
     <string name="guide_pack_skip_note">不匯入的話鍵盤不能打字，以後在 設定 → 資源包 匯入</string>

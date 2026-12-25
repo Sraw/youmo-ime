@@ -15,7 +15,7 @@ habits	不用我的输入习惯
 clear_recent	清掉最近
 theme	主题
 input_method_settings	输入法设置
-keyboard	键盘
+keyboard	切键盘
 quick_input	快速输入
 handwriting	手写
 word_hint	单词提示
@@ -24,4 +24,4 @@ cursor_right	向右移动光标
 key_sound	按键音
 vibration	振动
 globe	切换输入法
-key_settings	按键
+key_settings	按键设置

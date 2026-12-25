@@ -5,7 +5,9 @@ import {
   AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, BarSpot, barSpread, barSwipedAcross, BarToggle,
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
+import {
+  BAR_BUTTON, BAR_NAMES, BAR_TOGGLES, BAR_WORKS, barChoice, barDropRefused, barLit, barMovedSaid, barName, barStateSaid, barWithPins
+} from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, KEYS_PAGE, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState, hidesKeyboard, holdMs, ToolGround, UNAVAILABLE } from './CandidateBar';
@@ -167,13 +169,13 @@ const NOT_SAVED = '学到的词现在没在保存：只记在内存里，输入�
 
 // habits off is lit: the keyboard is not as the user left it
 function isOn(key: string, shown: Shown): boolean {
-  return key === 'handwriting' && shown.handwriting && shown.handwritable || key === 'habits' && !Typing.habits() ||
-    key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
+  return toggleOf(key, shown)?.on === true || key === 'handwriting' && shown.handwriting && shown.handwritable ||
+    key === 'habits' && !Typing.habits() || key === 'floating' && STYLE.floating || key === 'one_handed' && STYLE.dock !== 'full';
 }
 
-// a button lit while what it turns on is on
+// a button's colour on the bar, or in ⋯ while it is off
 function lit(key: string, shown: Shown, colors: Record<string, number>, look?: SceneBarLook): string {
-  return isOn(key, shown) ? (look === undefined || CANDIDATES.shell === undefined ? colorOf(colors, 'accentKey') : css(CANDIDATES.shell.toolOnIcon)) :
+  return barLit(key, isOn(key, shown)) ? (look === undefined || CANDIDATES.shell === undefined ? colorOf(colors, 'accentKey') : css(CANDIDATES.shell.toolOnIcon)) :
     look !== undefined ? css(look.icon) : colorOf(colors, 'altKeyText');
 }
 
@@ -182,24 +184,27 @@ function faint(key: string, shown: Shown): number {
   return key === 'handwriting' && !shown.handwritable ? UNAVAILABLE : 1;
 }
 
-// the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
-const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
+// on or off beside a name that does not change
+const SWITCHES: string[] = ['handwriting', 'floating', 'one_handed'];
 // 按键音 and 振动: the settings page's switches, drawn on or off
 const FEEDBACK: string[] = ['key_sound', 'vibration'];
 // 清掉最近's spans, as Android's LearningOp.Span
 const SPANS: string[][] = [['TenMinutes', '最近 10 分钟'], ['Hour', '最近 1 小时'], ['Today', '今天']];
 const CLEAR_MESSAGE = '这段时间里学到的一切都忘掉，就像没打过字。你自己做的不撤：快速输入、固定、往后排、屏蔽、不再联想、删除、导入、加的词、英文里不再自动改的词；你导出的文件也不动。';
-// a toggle's state's name, on and off, as Android's ToolbarButtonLooks.said
-const STATES: Map<string, string[]> = new Map([
-  ['trad_simp', ['繁体', '简体']], ['full_width', ['全角', '半角']], ['punctuation', ['中文标点', '英文标点']]
-]);
+// a toggle by what it turns on, as Android's ToolbarButtonLooks.toggle: lit while it is
+const TOGGLE_NAMES: Map<string, string> = new Map([['trad_simp', '繁体'], ['full_width', '全角'], ['punctuation', '中文标点']]);
 
 // the toggle of key offered here, and whether it is on
 function toggleOf(key: string, shown: Shown): BarToggle | undefined {
   return shown.toggles.find((t: BarToggle) => t.key === key);
 }
 
-// a toggle by its state, as Android's ToolbarButtonLooks.said
+// a cell's name in ⋯
+function named(key: string, shown: Shown): string {
+  return TOGGLE_NAMES.get(key) ?? (key === 'habits' ? said(key, shown) : BAR_NAMES.get(key)) ?? '设置';
+}
+
+// what a screen reader says: a toggle with whether it is on
 function said(key: string, shown: Shown): string | undefined {
   if (key === 'word_hint') {
     return Typing.wordHintOn() ? '单词提示：开' : '单词提示：关';
@@ -210,12 +215,11 @@ function said(key: string, shown: Shown): string | undefined {
   if (FEEDBACK.includes(key)) {
     return `${BAR_NAMES.get(key)}：${Typing.feedbackOn(key === 'key_sound') ? '开' : '关'}`;
   }
-  const toggle = toggleOf(key, shown);
-  if (toggle !== undefined) {
-    return STATES.get(key)?.[toggle.on ? 0 : 1];
+  const name = TOGGLE_NAMES.get(key) ?? BAR_NAMES.get(key);
+  if (name === undefined || !SWITCHES.includes(key) && toggleOf(key, shown) === undefined) {
+    return name;
   }
-  const name = BAR_NAMES.get(key);
-  return key !== 'handwriting' ? name : !shown.handwritable ? `${name}，这里用不了` : shown.handwriting ? `${name}，已开` : name;
+  return key === 'handwriting' && !shown.handwritable ? `${name}，这里用不了` : barStateSaid(name, isOn(key, shown));
 }
 
 // a button's picture in its state
@@ -232,7 +236,7 @@ function iconOf(b: BarButton, shown: Shown): string {
 
 // the buttons that do something here now
 function works(shown: Shown): string[] {
-  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
+  return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(BAR_TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
     !(k === 'one_handed' && STYLE.floating) && !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain || shown.field !== 'text')));
 }
 
@@ -251,7 +255,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   }
   VOICE.outside();
   // ⋯ stays open over a toggle of the engine's, as Android's status area
-  if (TOGGLES.includes(key)) {
+  if (BAR_TOGGLES.includes(key)) {
     Typing.inTurn('other', () => Typing.flipToggle(key));
     return;
   }
@@ -649,7 +653,7 @@ export struct Toolbar {
           this.addressRow()
         } else {
           Stack() {
-            ToolGround({ on: isOn(b.key, this.shown), down: this.down === b.key, wide: this.cell })
+            ToolGround({ on: barLit(b.key, isOn(b.key, this.shown)), down: this.down === b.key, wide: this.cell })
             BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look), side: this.side(b.icon, this.cell) })
           }
           .opacity(faint(b.key, this.shown))
@@ -716,7 +720,7 @@ export struct MorePanel {
     // the app's settings before the engine's toggles, as Android's (not one the toolbar has no slot for, first here); no
     // button of the bar's, so always here
     const first = here.findIndex((b: BarButton) => !s.overflow.some((o: BarButton) => o.key === b.key));
-    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && TOGGLES.includes(b.key));
+    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && BAR_TOGGLES.includes(b.key));
     here.splice(toggles < 0 ? here.length : toggles, 0, { key: 'settings', icon: 'app-settings' });
     return here;
   }
@@ -848,7 +852,7 @@ export struct MorePanel {
           }
           .width(LIT)
           .height(LIT)
-          Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
+          Text(named(b.key, this.shown))
             .fontSize(12)
             .fontColor(colorOf(this.colors, 'keyText'))
         }
@@ -856,6 +860,7 @@ export struct MorePanel {
         .width('25%')
         .height(72)
         .accessibilityGroup(true)
+        .accessibilityText(said(b.key, this.shown) ?? named(b.key, this.shown))
         .opacity(faint(b.key, this.shown))
         .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
         .onTouch(pressFeel)

@@ -386,6 +386,13 @@ def status_find(d, *texts):
     return n
 
 
+def status_on(d, label):
+    """whether the open panel's toggle of that name is on"""
+    n = status_find(d, label)
+    check(n, f"状态面板没有「{label}」")
+    return any(m.checked and m.b[0] <= n.c[0] <= m.b[2] and m.b[1] <= n.c[1] <= m.b[3] for m in d.screen().ime())
+
+
 def status_toggle(d, frm):
     status_panel(d)
     n = status_find(d, frm)
@@ -723,7 +730,7 @@ def tb60(d):
 case("TB-61", needs="jvm:FloatingUatTest.itsSizeIsKeptShownAgainAndDockedAndFloatingAgain、FloatingStoreTest.neverKeptEitherWayItIsWhere060LeftIt")(lambda d: None)
 
 
-case("TB-64", needs="jvm:BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedColour、BarIconsThemeTest.tradSimpsTwoStatesAreTwoNames、"
+case("TB-64", needs="jvm:BarIconsThemeTest.aToggleOnDrawsItsIconInTheSelectedColour、BarIconsThemeTest.tradSimpsTwoStatesAreTwoIcons、"
                "BarIconsThemeTest.aThemesIconNotReadYetIsNothingTillItIsNeverTheAppsFirst")(lambda d: None)
 
 
@@ -1334,11 +1341,11 @@ def _first(d, typed):
       covers="TB-15")
 def tb124(d):
     cell = _more_cell(d, "trad_simp")
-    check("简体" in cell, f"⋯ 里那一格是「{cell}」")
+    check("已关" in cell, f"⋯ 里那一格是「{cell}」")
     d._tap_node("more-trad_simp")
     time.sleep(0.6)
     after = _more_cell(d, "trad_simp")
-    check("繁体" in after, f"点后那一格是「{after}」")
+    check("已开" in after, f"点后那一格是「{after}」")
     d.shot("kb", "⋯ 里点成繁体")
     d._tap_node("bar-more")
     first = _first(d, "zhongguo")
@@ -1346,7 +1353,7 @@ def tb124(d):
     d.restart("text")
     first2 = _first(d, "zhongguo")
     kept = _more_cell(d, "trad_simp")
-    check(first2 == "中國" and "繁体" in kept, f"重开后首选「{first2}」，那一格「{kept}」")
+    check(first2 == "中國" and "已开" in kept, f"重开后首选「{first2}」，那一格「{kept}」")
     d._tap_node("more-trad_simp")
     time.sleep(0.6)
     d._tap_node("bar-more")
@@ -1434,18 +1441,18 @@ case("TB-110", platforms="ios", needs="iosunit:TypingHarnessTests 的 testToolba
 @case("TB-301", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
 def tb301(d):
     punct, width = _more_cell(d, "punctuation"), _more_cell(d, "full_width")
-    check("中文标点" in punct and "半角" in width, f"⋯ 里两格是「{punct}」「{width}」")
+    check("已开" in punct and "已关" in width, f"⋯ 里两格是「{punct}」「{width}」")
     d._tap_node("more-punctuation")
     time.sleep(0.6)
     after = _more_cell(d, "punctuation")
-    check("英文标点" in after, f"点后那一格是「{after}」")
+    check("已关" in after, f"点后那一格是「{after}」")
     d._tap_node("bar-more")
     d.type(",")
     typed = d.field_text()
     d.restart("text")
     d.type(",")
     kept, cell = d.field_text(), _more_cell(d, "punctuation")
-    check(typed == "," and kept == "," and "英文标点" in cell, f"英文标点打出「{typed}」，重开后「{kept}」，那一格「{cell}」")
+    check(typed == "," and kept == "," and "已关" in cell, f"英文标点打出「{typed}」，重开后「{kept}」，那一格「{cell}」")
     d._tap_node("more-full_width")
     time.sleep(0.6)
     wide = _more_cell(d, "full_width")
@@ -1456,7 +1463,7 @@ def tb301(d):
     d._tap_node("more-full_width")
     time.sleep(0.6)
     d._tap_node("more-punctuation")
-    check("全角" in wide and dot == ",．", f"那一格「{wide}」，句号键后框里「{dot}」")
+    check("已开" in wide and dot == ",．", f"那一格「{wide}」，句号键后框里「{dot}」")
     return f"「{typed}」→ 重开「{kept}」，全角「{dot}」"
 
 
@@ -2048,7 +2055,7 @@ case("TB-485", platforms="ios", needs="iosunit:ToolbarExtrasHarnessTests 的 tes
 @case("TB-460", base="B0", mutates=True, platforms="harmony")
 def tb460(d):
     d.settings(toolbar_buttons="cursor_move,clipboard,|,key_settings,emoji,handwriting,hide")
-    d.shot("kb", "栏上的「按键」")
+    d.shot("kb", "栏上的「按键设置」")
     d._tap_node("bar-key_settings")
     time.sleep(1.5)
     check(d._node("settings-key-swipes"), "没打开设置的「按键」页")
