@@ -44,11 +44,11 @@ ios	TB-13	还没做（P86）：去掉复制的链接里的跟踪参数，现在�
 ios	SET-01	还没做（P110）：引导；设置首页的「开始使用」见 SET-32
 harmony,ios	SET-17 ST-61	文字包在 App 里，不用先导入
 ios	ST-209	主题的背景图不显示
-ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
 harmony,ios	KB-378	键的滑动在 Rust 里一次接好，没有安卓「用到才做键」这一步（用例里自己写的）
 ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
 android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
 android,ios	SET-42 SET-43 SET-48 ST-590 ST-591 KB-519	鸿蒙自己的用例
+android,harmony	KB-520	iPhone 自己的用例；鸿蒙见 KB-519
 android,harmony	ST-574	iPhone 自己的用例；安卓、鸿蒙的开关见 ST-570
 harmony,ios	TB-443	安卓自己的用例；鸿蒙见 TB-444，iPhone 见 TB-445
 android,ios	TB-446	鸿蒙自己的用例；安卓见 TB-56，iPhone 见 TB-447

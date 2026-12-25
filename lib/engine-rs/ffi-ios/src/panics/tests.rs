@@ -4,6 +4,7 @@ use crate::boards_door::{BoardKey, BoardNow, letter_keys, nine_one};
 use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
+use crate::field_walk::{FieldWalk, WalkFound, WalkStep, swipe_lines};
 use crate::fx_door::*;
 use crate::layouts_door::layout_gestures;
 use crate::menu_door::*;
@@ -50,6 +51,10 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "Clips::new",
             "EmojiBook::new",
             "EmojiQuery::new",
+            "FieldWalk::after",
+            "FieldWalk::edge",
+            "FieldWalk::lines",
+            "FieldWalk::whole",
             "InputMethods::new",
             "KeyTouches::new",
             "Opener::new",
@@ -211,6 +216,8 @@ fn live() -> TouchLive {
         nine: false,
         composing: false,
         password: false,
+        multi_line: false,
+        in_field: false,
         gestures: None,
     }
 }
@@ -374,6 +381,16 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         (
             "clears_clear",
             Box::new(|| assert_eq!(clears_clear(seen(), false), ClearsCleared { presses: 0, kept: false })),
+        ),
+        ("clears_after", Box::new(|| assert!(!clears_after("字".into(), false)))),
+        ("selection_known", Box::new(|| assert!(!selection_known("字".into())))),
+        ("swipe_lines", Box::new(|| assert_eq!(swipe_lines("字".into(), 1, 1), 1))),
+        (
+            "FieldWalk::next",
+            Box::new(|| {
+                let found = WalkFound { column: -1, ..WalkFound::default() };
+                assert_eq!(FieldWalk::edge(seen(), 0, true).next(seen(), 0), WalkStep::Done { found });
+            }),
         ),
         ("clears_swiped", Box::new(|| assert!(!clears_swiped(seen(), 1, false)))),
         ("clears_typed", Box::new(|| assert!(!clears_typed(seen(), true)))),

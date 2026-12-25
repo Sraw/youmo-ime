@@ -244,6 +244,50 @@ extension TypingUITests {
         XCTAssertEqual(LifecycleTable.shape(homeAndBack), LifecycleTable.homeAndBack)
     }
 
+    /// 复制 and 剪切 of a whole field, and a line up, as the harness has them on FakeProxy.cut: several paragraphs, of
+    /// which the real proxy shows a few sentences, in the kinds of field that answer it differently.
+    // @Uat("KB-520", "TB-28")
+    func testWholeField() throws {
+        try proxyOn()
+        let text = "第一句。第二句😀？\n第二段👨‍👩‍👧长\n\n末段。末句"
+        launch()
+        for (name, page) in [("textview", ["-nativeFields", "YES"]),
+                             ("textarea", ["-webField", "page <textarea id=w rows=3 cols=20></textarea>"])] {
+            // the page's extra fields push the pack's status off the screen, where launch would look for it
+            start(["-focusField", "-fieldTests", "YES", "-pinyinKeyboard", "Full", "-inputMethods", "engine-pinyin,keyboard-us",
+                   "-engineOptions", "key_swipes=@1\\nfull/q.down\tcursor_up\\nfull/e.down\ttext:x"] + page)
+            show(app.buttons["key-lang"])
+            let f = name == "textview" ? app.textViews["nativeView"] : app.webViews.textViews.firstMatch
+            for _ in 0..<4 where !f.waitForExistence(timeout: 2) { app.swipeUp() }
+            f.tap()
+            sleep(1)
+            func swipe(_ key: String) {
+                let k = app.buttons["key-\(key)"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                k.press(forDuration: 0.05, thenDragTo: k.withOffset(CGVector(dx: 0, dy: 60)))
+            }
+            func has(_ text: String, _ what: String) {
+                let there = expectation(for: NSPredicate { _, _ in (f.value as? String ?? "") == text }, evaluatedWith: nil)
+                XCTAssertEqual(XCTWaiter().wait(for: [there], timeout: 5), .completed, "\(name) \(what): \(f.value ?? "")")
+            }
+            proxyClear()
+            has("", "cleared")
+            proxy(["op": "insert", "text": text])
+            proxy(["op": "move", "by": -3])
+            swipe("c")
+            XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 5), name)
+            XCTAssertEqual(app.staticTexts["notice"].label, "已复制", name)
+            has(text, "copied")
+            swipe("x")
+            has("", "cut")
+            swipe("v")
+            has(text, "pasted")
+            swipe("q")
+            sleep(1)
+            swipe("e")
+            has(text.replacingOccurrences(of: "\n\n", with: "\nx\n"), "a line up")
+        }
+    }
+
     /// 控制中心 and an alert of the system's over the keyboard and gone: LifecycleTable.overAndBack, what is typed still there.
     // @Uat("LC-42")
     func testOverlayLife() throws {

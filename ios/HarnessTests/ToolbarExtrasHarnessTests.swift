@@ -228,7 +228,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         app.buttons["bar-cursor_move"].tap()
         XCTAssertTrue(app.buttons["edit-left"].waitForExistence(timeout: 5), app.debugDescription)
         step("45-text-editing")
-        for gone in ["edit-up", "edit-down", "edit-select", "edit-select_all"] { XCTAssertFalse(app.buttons[gone].exists, gone) }
+        for gone in ["edit-select", "edit-select_all"] { XCTAssertFalse(app.buttons[gone].exists, gone) }
         XCTAssertFalse(app.buttons["key-n"].isHittable, "the panel over the keys")
         app.buttons["edit-left"].tap()
         app.buttons["edit-backspace"].tap()
@@ -238,7 +238,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         // an empty field's value is its placeholder
         wait(field.placeholderValue ?? "", "⇥ then ⌫ deletes 好")
         app.buttons["edit-copy"].tap()
-        XCTAssertEqual(said, "先选中文字")
+        XCTAssertEqual(said, "没有内容可以复制")
         app.buttons["edit-back"].tap()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["edit-left"].exists)

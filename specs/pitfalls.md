@@ -271,6 +271,33 @@ it is (a paste lost on a restart is rare and harmless); mind it when one of them
 The host holds the config and the engine holds its logs open; replacing them under a running process
 leaves it writing to the old files. A restore stops the host, replaces, then restarts the process.
 
+### An iPhone's proxy shows a few sentences and does not say so
+
+`UITextDocumentProxy` gives the sentence the cursor is in and a few before it (after it, nothing at a line's end though
+more lines follow), at most some 500 units; Apple promises only "the text near the insertion point". So no single read
+proves a field whole, and 剪切 of what is shown would lose the rest. What was seen on the simulator:
+
+- After `adjustTextPosition` the proxy shows its own guess, made of the text shown before; the app's answer is there at
+  `textDidChange`, 6 to 20 ms later, a web page telling the old state once more first.
+- A move past either end is not made at all, though it is told. Moves of one turn are added up to one.
+- A web page counts characters, the other fields UTF-16 units.
+- A web page's text that is cut at a line break has a space after it that the field does not have: `FieldGestures.sure`
+  leaves that start out, for all that reads the text before the cursor.
+- `selectedText` of a long selection is its first and last 250 or so units joined, with no sign of what is left out, and
+  one ⌫ takes all of it. `clears.rs`' `selection_known` holds for one surely whole: no other is cut, copied or kept for 恢复.
+
+`ffi-ios/src/field_walk.rs` (`FieldWalk`) therefore walks: one move, then wait for the answer (`FieldGestures.go`, by
+`ProxyTurn.next`, the keys pressed meanwhile behind it), a state taken only where it is as expected and not as before the
+move. An edge is known by a step past it that did nothing and one back that did. 复制 and 剪切 of the whole field, 清除 after a
+cursor at the start, ⇤ ⇥ and the lines (↑ ↓, the space's slide) all go through it; a new one belongs there too, never on
+one read of `documentContext…`. The order for 剪切 (`FieldGestures.takeOut`): both edges known, the pasteboard written and
+read back, only then the Backspaces, in the turn the last answer came in. Whatever else happens (a tap, another field, an
+app that tells nothing, two seconds over, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
+text and says so. Lines are to the next line break: where the app wraps one is told to no keyboard.
+
+Held by `field_walk/tests.rs` (20,000 random orders on a field behaving as above), `EditingHarnessTests` on `FakeProxy.cut`,
+and on real fields `ProxySmokeUITests.testWholeField`: a change of how the proxy answers goes into all three.
+
 ### Android 10 lacks what lint does not see
 
 minSdk is 29 and the tests ran at 35 alone till 0.5.1, which crashed on Android 10-12 twice: Kotlin's

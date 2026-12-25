@@ -69,6 +69,8 @@ final class KeyboardViewController: UIInputViewController {
     private var field: Field?
     // when a change that may be an edit's told late is to be looked at again
     private var askingAt: Int64?
+    /// How often the app told of the field: FieldGestures' walks tell its answers by it.
+    private(set) var news: UInt32 = 0
     // a change told during a write is the proxy's own guess at it
     var writing = false
     // the writes are the user's deletions, or 恢复's, which 恢复 goes on from
@@ -438,6 +440,7 @@ final class KeyboardViewController: UIInputViewController {
         life("textDidChange")
         newsProbe.count(.did)
         turn.didChange()
+        news &+= 1
         textChanged()
         turn.goOn()
     }
@@ -706,7 +709,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The field around its cursor, as far as it shows it.
     var around: Around {
         let proxy = self.proxy
-        return Around(before: proxy.documentContextBeforeInput ?? "", selected: proxy.selectedText ?? "",
+        return Around(before: before ?? "", selected: proxy.selectedText ?? "",
                       after: proxy.documentContextAfterInput ?? "")
     }
 

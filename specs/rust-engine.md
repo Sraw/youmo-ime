@@ -696,7 +696,7 @@ per line.
   A platform names the commands it does (`DONE`): a swipe of any other does nothing, and `key_slots` draws no mark for
   it. iOS's `KeyFingers` hands UIKit's fingers to it, `SceneTouches` shows and does the answers, `FieldGestures` is what
   the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/clears.rs` keeps 清除's text for
-  恢复. Rust's own time windows on iOS (the field's `editing.rs` windows) read the clock the keyboard gives
+  恢复, `ffi-ios/field_walk.rs` finds by moving the cursor what the proxy does not show (specs/pitfalls.md). Rust's own time windows on iOS (the field's `editing.rs` windows) read the clock the keyboard gives
   `clock_door::key_clock` (`KeyClock.now`, a test's virtual one in the harness), through board's `ForwardClock` so a
   test's clock starting again never stops them. HarmonyOS's field (`ffi-ohos` `Editing`) reads its own
   `clock_door::now_ms`, the same way through `ForwardClock`: the process's clock, or the time ArkTS gives through

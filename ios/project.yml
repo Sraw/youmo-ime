@@ -281,11 +281,7 @@ targets:
         group: UnitTests
       - path: Keyboard/KeySettings.swift
         group: UnitTests
-      - path: Keyboard/FieldGestures.swift
-        group: UnitTests
       - path: Shared/FullAccess.swift
-        group: UnitTests
-      - path: Keyboard/BackspaceRun.swift
         group: UnitTests
       - path: Keyboard/FieldTraits.swift
         group: UnitTests

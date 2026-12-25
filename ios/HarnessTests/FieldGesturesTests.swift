@@ -37,8 +37,17 @@ final class FieldGesturesTests: XCTestCase {
             let a = String(decoding: units[cursor...], as: UTF16.self)
             return late?.1 ?? window.map { String(a.prefix($0)) } ?? a
         }
+        var around: Around { Around(before: before ?? "", selected: selected ?? "", after: after ?? "") }
+        var hasText: Bool { !units.isEmpty }
+        var password = false
+        var copies: Bool { access }
+        private(set) var news: UInt32 = 0
+        private var moved = false
         func step(right: Bool) { did.append(right ? "right" : "left") }
-        func move(by n: Int) { cursor = min(max(cursor + n, 0), units.count) }
+        func move(by n: Int) {
+            cursor = min(max(cursor + n, 0), units.count)
+            moved = true
+        }
         func drop() { did.append("drop") }
         func tell(before: String?) { did.append("tell" + (before.map { " " + $0 } ?? "")) }
         func reset() { did.append("reset") }
@@ -91,6 +100,10 @@ final class FieldGesturesTests: XCTestCase {
         }
         /// What waited for the app's answer, its time over.
         func tick() {
+            if moved, late == nil {
+                news += 1
+                moved = false
+            }
             let w = waiting
             waiting = []
             w.forEach { $0() }
@@ -117,12 +130,17 @@ final class FieldGesturesTests: XCTestCase {
             retypes = false
             return !unkept
         }
-        func restored() -> (text: String?, retype: Bool) {
-            defer { (kept, retypes) = (nil, false) }
-            return (kept, retypes)
+        private var back = 0
+        func clearedAfter(_ text: String) -> Bool {
+            (kept, back) = (text, -text.utf16.count)
+            return true
+        }
+        func restored() -> ClearsBack {
+            defer { (kept, retypes, back) = (nil, false, 0) }
+            return ClearsBack(text: kept, retype: retypes, back: Int32(back))
         }
         func putBack(_ text: String) { insert(text) }
-        func say(_ text: String?, restore: Bool) { did.append("say " + (text ?? "-") + (restore ? " 恢复" : "")) }
+        func say(_ text: String?, restore: Bool) { did.append("say " + (text ?? "-") + (restore ? " 撤销" : "")) }
         func hold(_ text: String) { did.append("hold " + text) }
         func took() -> String {
             defer { did = [] }
@@ -322,7 +340,7 @@ final class FieldGesturesTests: XCTestCase {
             gestures(f).command("clear")
             f.answerAll()
             XCTAssertEqual(f.before, "", text)
-            XCTAssertEqual(f.took(), "drop; tell ; say 已清除 恢复", text)
+            XCTAssertEqual(f.took(), "drop; tell ; say 已清除 撤销", text)
         }
     }
 
@@ -335,7 +353,7 @@ final class FieldGesturesTests: XCTestCase {
             gestures(f).command("clear")
             f.answerAll()
             XCTAssertEqual(f.real, "上一段\n")
-            XCTAssertEqual(f.took(), "drop; tell ; say 已清除 恢复")
+            XCTAssertEqual(f.took(), "drop; tell ; say 已清除 撤销")
         }
     }
 
@@ -352,7 +370,7 @@ final class FieldGesturesTests: XCTestCase {
         gestures(g).command("clear")
         g.answerAll()
         XCTAssertEqual(g.real, "上一段\n")
-        XCTAssertEqual(g.took(), "drop; tell ; say 已清除 恢复")
+        XCTAssertEqual(g.took(), "drop; tell ; say 已清除 撤销")
         // far from the @: together, up to the names' length from it
         let far = Field("@张三 " + String(repeating: "好", count: 40))
         far.app = Self.chat
@@ -369,7 +387,7 @@ final class FieldGesturesTests: XCTestCase {
         gestures(card).command("clear")
         card.answerSlowly()
         XCTAssertEqual(card.before, "")
-        XCTAssertTrue(card.took().hasSuffix("say 已清除 恢复"))
+        XCTAssertTrue(card.took().hasSuffix("say 已清除 撤销"))
         let names = (1...8).map { "@友\($0) 明天见 " }.joined()
         let chat = Field(names)
         chat.app = Self.chat
@@ -377,7 +395,7 @@ final class FieldGesturesTests: XCTestCase {
         gestures(chat).command("clear")
         chat.answerSlowly()
         XCTAssertEqual(chat.before, "")
-        XCTAssertTrue(chat.took().hasSuffix("say 已清除 恢复"))
+        XCTAssertTrue(chat.took().hasSuffix("say 已清除 撤销"))
     }
 
     func testAClearStoppedByAMoveSaysSo() {
@@ -459,7 +477,7 @@ final class FieldGesturesTests: XCTestCase {
                 f.answer()
             }
             XCTAssertEqual(f.before, "", text)
-            XCTAssertTrue(f.took().hasSuffix("say 已清除 恢复"), text)
+            XCTAssertTrue(f.took().hasSuffix("say 已清除 撤销"), text)
         }
     }
 
@@ -497,7 +515,7 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertFalse(f.took().contains("say"), "said once the run is over")
         f.answerAll()
         XCTAssertEqual(f.before, "¥0.00")
-        XCTAssertEqual(f.took(), "tell ; say 已清除 恢复")
+        XCTAssertEqual(f.took(), "tell ; say 已清除 撤销")
         // an app that takes no Backspace: given up, nothing to put back twice
         let stuck = Field("a@b.com")
         stuck.app = { $0 }
@@ -528,7 +546,7 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertEqual(f.before, "")
         // the name's length one at a time, the space after the name taking it
         XCTAssertEqual(f.presses, [together] + Array(repeating: 1, count: BackspaceRun.name - 2))
-        XCTAssertTrue(f.took().hasSuffix("say 已清除 恢复"))
+        XCTAssertTrue(f.took().hasSuffix("say 已清除 撤销"))
     }
 
     func testARunStopsWithItsField() {
@@ -561,10 +579,123 @@ final class FieldGesturesTests: XCTestCase {
         wait(for: [untold], timeout: 2)
     }
 
+    // @Uat("KB-520")
+    func testTheWholeFieldIsTakenOnceThePasteboardHasIt() {
+        let f = Field("第一段。\n第二", "段\n😀")
+        f.window = 3
+        let g = FieldGestures(f)
+        g.command("copy")
+        XCTAssertNil(f.clipboard, "nothing before the app told")
+        f.answerSlowly()
+        XCTAssertEqual(f.clipboard, "第一段。\n第二段\n😀")
+        XCTAssertEqual(f.real, "第一段。\n第二", "the cursor where it was")
+        XCTAssertTrue(f.took().hasSuffix("say 已复制"))
+        f.clipboard = nil
+        g.command("cut")
+        f.answerSlowly()
+        XCTAssertEqual(f.clipboard, "第一段。\n第二段\n😀")
+        XCTAssertEqual(f.units, [])
+        XCTAssertTrue(f.took().hasSuffix("tell ; say 已剪切"))
+        g.command("cut")
+        XCTAssertEqual(f.took(), "drop; say 没有内容可以剪切")
+        g.command("copy")
+        XCTAssertEqual(f.took(), "drop; say 没有内容可以复制")
+    }
+
+    // @Uat("KB-520")
+    func testWhatIsNotKnownWholeIsLeftAlone() {
+        // the pasteboard goes away, the user taps, the app has a picture there, or shows no answer
+        for how in 0..<4 {
+            let f = Field(how == 2 ? "字\u{FFFC}" : "字字", "后")
+            let g = FieldGestures(f)
+            f.late = how == 3 ? ("字字", "后") : nil
+            g.command("cut")
+            if how == 1 {
+                f.tick()
+                g.stop(moved: true)
+            }
+            if how == 0 { f.access = false }
+            for _ in 0..<200 where f.waits { f.tick() }
+            XCTAssertEqual(f.units.count, 3, "\(how)")
+            XCTAssertNil(f.clipboard)
+            XCTAssertTrue(f.took().hasSuffix(how == 0 ? "tell" : "say 没有剪切，字都还在"), "\(how)")
+            XCTAssertEqual(f.presses, [])
+        }
+        let secret = Field("密码")
+        secret.password = true
+        secret.selected = "密码"
+        for c in ["copy", "cut", "copy_selected"] { FieldGestures(secret).command(c) }
+        XCTAssertNil(secret.clipboard)
+        XCTAssertFalse(secret.waits)
+        XCTAssertEqual(secret.took(), "")
+        let closed = Field("字")
+        closed.access = false
+        FieldGestures(closed).command("cut")
+        XCTAssertEqual(closed.took(), "say 要在系统设置里给键盘「允许完全访问」才能复制")
+        // a long selection's middle is not shown
+        let page = Field("")
+        page.selected = String(repeating: "字", count: 400)
+        FieldGestures(page).command("cut")
+        XCTAssertEqual(page.took(), "say 没有剪切，字都还在")
+        XCTAssertEqual(page.presses, [])
+    }
+
+    func testAPagesOwnSpaceIsNoText() {
+        for (shown, sure) in [("\n 第二段", "第二段"), ("\n 第", "第"), ("\n ", "\n "), ("\n第二段", "\n第二段"), (" 第", " 第"), ("", "")] {
+            XCTAssertEqual(FieldGestures.sure(shown), sure)
+        }
+        XCTAssertNil(FieldGestures.sure(nil))
+    }
+
+    // @Uat("TB-07")
+    func testAClearAtTheStartTakesWhatFollows() {
+        let f = Field("", "一句。\n两句")
+        let g = FieldGestures(f)
+        g.command("clear")
+        f.answerSlowly()
+        XCTAssertEqual(f.units, [])
+        XCTAssertEqual(f.took(), "drop; tell ; say 已清除 撤销")
+        g.command("restore")
+        XCTAssertEqual(f.before, "", "the cursor before it again")
+        XCTAssertEqual(f.after, "一句。\n两句")
+        let empty = Field("")
+        FieldGestures(empty).command("clear")
+        XCTAssertEqual(empty.took(), "drop")
+    }
+
+    // @Uat("TB-28")
+    func testLines() {
+        let f = Field("第一行字\n二\n第三", "行")
+        let g = FieldGestures(f)
+        g.held(true)
+        for (lines, at) in [(-1, "第一行字\n二"), (-1, "第一"), (-1, "第一"), (2, "第一行字\n二\n第三"), (1, "第一行字\n二\n第三")] {
+            g.moveLines(lines, edge: false)
+            f.answerSlowly()
+            XCTAssertEqual(f.real, at)
+        }
+        // on from there by characters
+        g.moveCursor(-1)
+        XCTAssertEqual(f.real, "第一行字\n二\n第")
+        g.held(false)
+        g.moveLines(1, edge: true)
+        f.answerSlowly()
+        XCTAssertEqual(f.after, "")
+        // ⌫'s swipe, over the lines shown
+        _ = f.took()
+        g.deleteBegin()
+        g.deleteMove(-1)
+        g.deleteLines(-1)
+        XCTAssertTrue(f.took().hasSuffix("hold 松手删除：⏎第三行"), "two characters in line three, one in line two")
+        g.deleteLines(1)
+        g.deleteEnd()
+        XCTAssertEqual(f.real, "第一行字\n二\n第")
+    }
+
     func testCommands() {
         let f = Field("前文")
         let g = FieldGestures(f)
-        g.command("copy")
+        g.command("copy_selected")
+        XCTAssertEqual(f.took(), "say 没有内容可以复制")
         XCTAssertNil(f.clipboard)
         f.selected = "文"
         f.access = false
@@ -581,7 +712,7 @@ final class FieldGesturesTests: XCTestCase {
         // pinyin on the bar stays as the selection is cut
         f.typing = true
         g.command("cut")
-        XCTAssertEqual(f.took(), "")
+        XCTAssertEqual(f.took(), "say 已剪切")
         XCTAssertTrue(f.typing)
         f.selected = ""
         let empty = Field("")
@@ -593,7 +724,7 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertEqual(f.before, "前")
         g.command("clear")
         XCTAssertEqual(f.before, "")
-        XCTAssertEqual(f.took(), "drop; tell ; say 已清除 恢复")
+        XCTAssertEqual(f.took(), "drop; tell ; say 已清除 撤销")
         g.command("restore")
         XCTAssertEqual(f.before, "前")
         _ = f.took()
@@ -601,11 +732,11 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertEqual(f.took(), "say 没有可恢复的内容")
         f.typing = true
         g.command("clear")
-        XCTAssertEqual(f.took(), "clearTyped; say 已清除 恢复")
+        XCTAssertEqual(f.took(), "clearTyped; say 已清除 撤销")
         g.command("restore")
         XCTAssertEqual(f.took(), "retype; say -")
         XCTAssertEqual(f.before, "前")
-        // nothing kept: no 恢复 offered
+        // nothing kept: no 撤销 offered
         f.unkept = true
         f.typing = false
         g.command("clear")

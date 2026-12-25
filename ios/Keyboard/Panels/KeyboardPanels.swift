@@ -637,6 +637,7 @@ final class KeyboardPanels {
         let p = TextEditPanel(look: look) { [weak self] in self?.closeEditing() }
         p.gesture = { [weak self] g in self?.keys.gesture(g) }
         p.tapped = { [weak self] name in self?.keys.tapped(name, nil) }
+        p.busy = { [weak self] in self?.turn.changing ?? false }
         editing = p
         lay(p)
         bar.header = p.header

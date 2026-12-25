@@ -2074,6 +2074,9 @@ case("KB-519", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 withNothingSelectedTheWholeFieldIsCopiedOrCut、"
      "whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard、"
      "aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll")(lambda d: None)
+case("KB-520", platforms="ios",
+     needs="iosunit:iOS harness 的 EditingHarnessTests.testTheWholeFieldIsTaken、testNoTextIsLostInAnyOrder，"
+     "FieldGesturesTests.testTheWholeFieldIsTakenOnceThePasteboardHasIt、testWhatIsNotKnownWholeIsLeftAlone")(lambda d: None)
 case("KB-471", needs="manual:工具栏按钮一个都不勾，横扫看栏变不变；规则由 idle_bar.rs 的测试断言")(lambda d: None)
 case("KB-473", needs="manual:设了字母密码的锁屏，重启后第一次解锁前两指上滑")(lambda d: None)
 case("KB-381", platforms="harmony", needs="manual:鸿蒙设置页的排版，窄屏和大字体看一眼")(lambda d: None)

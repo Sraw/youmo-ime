@@ -708,7 +708,7 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         XCTAssertFalse(app.cells.matching(NSPredicate(format: "label BEGINSWITH '第 1 条'")).firstMatch.exists)
     }
 
-    /// 光标左移 and 右移, a step a swipe.
+    /// 光标左移, 右移, 上移 and 下移, a step a swipe.
     // @Uat("KB-493")
     func testTheCursorAStepASwipe() throws {
         try launch(options: "key_swipes=@1\\nfull/q.down\tcursor_left\\nfull/w.down\tcursor_right\\nfull/e.down\ttext:x")
@@ -720,6 +720,12 @@ final class BoardsUatHarnessTests: UatHarnessCase {
         swipe("w", 0, 50)
         swipe("e", 0, 50)
         wait("你x好x")
+        try launch(["-text", "一二\n三四"], options: "key_swipes=@1\\nfull/q.down\tcursor_up\\nfull/w.down\tcursor_down\\nfull/e.down\ttext:x")
+        for (key, text) in [("q", "一二x\n三四"), ("w", "一二x\n三四x"), ("q", "一二xx\n三四x"), ("q", "x一二xx\n三四x")] {
+            swipe(key, 0, 50)
+            swipe("e", 0, 50)
+            wait(text)
+        }
     }
 
     /// 笔画筛选: what q's own down swipe is set to goes before the line drawn; w's is the line; up is none.

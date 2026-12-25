@@ -9,6 +9,8 @@ final class EditingHarnessTests: HarnessCase {
         XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note): \(fieldText()), not \(text)")
     }
 
+    private var notice: String { app.staticTexts["notice"].exists ? app.staticTexts["notice"].label : "" }
+
     private func waitBarEmpty(_ note: String) {
         let gone = Expect(predicate: NSPredicate(format: "exists == false"), object: app.buttons["cand-0"])
         XCTAssertEqual(waiter([gone], timeout: 5), .completed, note)
@@ -213,5 +215,137 @@ final class EditingHarnessTests: HarnessCase {
         type("ni")
         app.buttons["key-lang"].tap()
         wait("A你好ni", "the pinyin went in as letters")
+    }
+
+    /// 复制 and 剪切 of the whole field, no more of it shown than a real one shows; the cursor after a copy where it was.
+    // @Uat("KB-520")
+    func testTheWholeFieldIsTaken() throws {
+        let text = "第一句。第二句？第三句！第四句。\n第二段\n\n😀第四段。末句"
+        try launch(["-text", text])
+        h.proxy.cut = true
+        h.proxy.tapCursor(at: 9)
+        h.settle()
+        UIPasteboard.general.string = "旧"
+        h.controller.gesture(.command("copy"))
+        XCTAssertTrue(h.until { notice == "已复制" }, notice)
+        XCTAssertEqual(UIPasteboard.general.string, text)
+        XCTAssertEqual(h.proxy.selection, NSRange(location: 9, length: 0))
+        XCTAssertEqual(h.proxy.text, text)
+        // pinyin on the bar goes in first; keys pressed at once come after
+        type("nihao")
+        h.controller.gesture(.command("cut"))
+        type("ni")
+        XCTAssertTrue(h.until { h.proxy.text.isEmpty }, h.proxy.text)
+        XCTAssertEqual(UIPasteboard.general.string, (text as NSString).replacingCharacters(in: NSRange(location: 9, length: 0), with: "你好"))
+        XCTAssertTrue(h.until { preedit == "ni" }, preedit)
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(h.proxy.text, "你")
+        for said in ["已剪切", "没有内容可以剪切"] {
+            h.advance(1)
+            h.controller.gesture(.command("cut"))
+            XCTAssertTrue(h.until { notice == said }, notice)
+        }
+    }
+
+    /// Any order of taps, slides, keys and a 剪切, the app answering soon or late: the field or the pasteboard has it all.
+    // @Uat("KB-520")
+    func testNoTextIsLostInAnyOrder() throws {
+        try launch()
+        app.buttons["key-lang"].tap()
+        XCTAssertEqual(method, "英文")
+        var dice = Seeded(state: 81)
+        var cuts = 0
+        for round in 0..<120 {
+            let count = Int.random(in: 1...30, using: &dice)
+            var text = ""
+            for i in 0..<count {
+                text += Int.random(in: 0..<6, using: &dice) == 0 ? ["。", "\n"].randomElement(using: &dice)! : ""
+                text.unicodeScalars.append(Unicode.Scalar(0x4E00 + i)!)
+            }
+            h.proxy.cut = true
+            h.proxy.late = [0.003, 0.012, 0.05, 0.3].randomElement(using: &dice)!
+            h.proxy.appSets(text)
+            h.settle()
+            h.proxy.tapCursor(at: Int.random(in: 0...text.utf16.count, using: &dice))
+            h.advance(1)
+            UIPasteboard.general.string = ""
+            var letters = Array("bcdfghjk"), typed = "", did: [String] = []
+            let at = Int.random(in: 0..<6, using: &dice)
+            for i in 0..<6 {
+                let act = i == at ? 9 : Int.random(in: 0..<6, using: &dice)
+                did.append("\(act)")
+                switch act {
+                case 9: h.controller.keys.gesture(.command("cut"))
+                case 0, 1:
+                    let c = letters.removeFirst()
+                    typed.append(c)
+                    app.buttons["key-\(c)"].tap()
+                case 2: h.proxy.tapCursor(at: Int.random(in: 0...h.proxy.text.utf16.count, using: &dice))
+                case 3: h.controller.keys.gesture(.cursor(Int.random(in: -3...3, using: &dice)))
+                case 4: h.controller.keys.gesture(.lines(Bool.random(using: &dice) ? 1 : -1))
+                default: h.advance(Double.random(in: 0...0.2, using: &dice))
+                }
+            }
+            h.advance(4)
+            h.settle()
+            let board = UIPasteboard.general.string ?? ""
+            let all = (h.proxy.text + board).lowercased()
+            let lost = (text + typed).filter { !$0.isNewline && $0 != "。" && !all.contains($0) }
+            XCTAssertEqual(lost, "", "round \(round) \(did) of \(text): \(h.proxy.text) and \(board)")
+            if !board.isEmpty { cuts += 1 }
+        }
+        XCTAssertGreaterThan(cuts, 40, "too few were cut at all")
+    }
+
+    /// ⌫ up with the cursor at the start takes what follows, 撤销 puts it back after the cursor.
+    // @Uat("TB-07")
+    func testClearAtTheStart() throws {
+        let text = "一句。两句\n三"
+        try launch(["-text", text])
+        h.proxy.cut = true
+        h.proxy.tapCursor(at: 0)
+        h.settle()
+        h.advance(1)
+        app.buttons["key-backspace"].swipeUp()
+        XCTAssertTrue(h.until { notice == "已清除" }, notice)
+        XCTAssertEqual(h.proxy.text, "")
+        XCTAssertEqual(app.buttons["restore"].label, "已清除，撤销")
+        app.buttons["restore"].tap()
+        XCTAssertTrue(h.until { h.proxy.text == text }, h.proxy.text)
+        XCTAssertEqual(h.proxy.selection.location, 0)
+    }
+
+    /// The edit panel's ↑ ↓ ⇤ ⇥ over lines not shown at once.
+    // @Uat("TB-28")
+    func testEditPanelsLines() throws {
+        let text = "第一行。长\n二\n第三行。长"
+        try launch(["-text", text])
+        h.proxy.cut = true
+        h.proxy.tapCursor(at: 11)
+        h.settle()
+        h.advance(8.5)
+        if app.buttons["drop-predictions"].exists { app.buttons["drop-predictions"].tap() }
+        if !app.buttons["bar-cursor_move"].exists { app.buttons["bar-menu"].tap() }
+        app.buttons["bar-cursor_move"].tap()
+        XCTAssertTrue(app.buttons["edit-up"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["edit-up"].label, "向上移动光标")
+        for (key, at) in [("up", 7), ("up", 1), ("up", 0), ("down", 6), ("end", 13), ("home", 0), ("end", 13), ("up", 7), ("down", 9)] {
+            app.buttons["edit-\(key)"].tap()
+            h.settle()
+            XCTAssertTrue(h.until { h.proxy.selection.location == at }, "\(key): \(h.proxy.selection.location), not \(at)")
+            h.advance(0.5)
+        }
+        app.buttons["edit-cut"].tap()
+        XCTAssertEqual(notice, "没有内容可以剪切")
+        XCTAssertEqual(h.proxy.text, text)
+    }
+}
+
+/// Numbers from a seed, the same each run.
+private struct Seeded: RandomNumberGenerator {
+    var state: UInt64
+    mutating func next() -> UInt64 {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return state ^ (state >> 31)
     }
 }
