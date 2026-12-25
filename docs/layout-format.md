@@ -116,7 +116,7 @@
 | `picker:Emoji`、`picker:Emoticon`、`picker:Symbol` | 打开表情、颜文字、符号面板 |
 | `emoji-search:on`、`emoji-search:off` | 表情面板的搜索打开、关上；自己的布局用不上 |
 | `action:名字` | App 自带键盘的键用的：`zhuyin`、`zhuyin-slot`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`tone-5`（见上面「注音布局」）；笔画键盘的 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`、`stroke-any`、`stroke-split`、`stroke-clear`、`stroke-zero`；展开候选的 `page-up`、`page-down`、`filter-singles`、`filter-kind`、`filter-clear`。除了注音布局，自己的布局用不上 |
-| `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格）；鸿蒙版和 iPhone 版还没有 |
+| `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格） |
 
 ### 按键名
 

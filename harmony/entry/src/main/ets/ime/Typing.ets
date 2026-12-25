@@ -2887,7 +2887,8 @@ export class Typing {
     }
     const sides: FieldSides = Typing.selecting() ? { before: null, after: null } :
       Typing.sides(client, RUN_READ, RUN_READ_AFTER);
-    if (sides.before === null) {
+    // an app that tells no text may say '' past its start, as Android's
+    if (sides.before === null || sides.before === '' && (Typing.cursor(client) ?? 0) > 0) {
       Typing.key('backspace');
       return;
     }

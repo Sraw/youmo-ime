@@ -1310,6 +1310,27 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: sent, object: nil)], timeout: 5), .completed)
     }
 
+    /// Return held in an app's chat whose Return sends: a line, and only a tap sends.
+    // @Uat("KB-370", "KB-512")
+    func testHeldReturnInAChat() {
+        launch(["-chatField", "YES"], methods: "keyboard-us,engine-pinyin", options: "key_swipes=@1\\nfull/q.down\tnew_line")
+        let chat = app.textViews["chatView"]
+        XCTAssertTrue(chat.waitForExistence(timeout: 10))
+        chat.tap()
+        XCTAssertTrue(app.buttons["key-x"].waitForExistence(timeout: 5), app.debugDescription)
+        type("x")
+        app.buttons["key-enter"].press(forDuration: 1)
+        type("a")
+        let q = app.buttons["key-q"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        q.press(forDuration: 0.05, thenDragTo: q.withOffset(CGVector(dx: 0, dy: 50)), withVelocity: .default, thenHoldForDuration: 0.1)
+        type("b")
+        usleep(700_000)
+        XCTAssertEqual("\(chat.value ?? "")".lowercased(), "x\na\nb")
+        app.buttons["key-enter"].tap()
+        let sent = NSPredicate { _, _ in "\(chat.value ?? "")".isEmpty }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: sent, object: nil)], timeout: 5), .completed)
+    }
+
     /// A chat page whose script clears its field after a word, telling the keyboard nothing: the next word as typed,
     /// not joined to the last. What the page did is printed (on the simulator its scripts have not run so far).
     func testEnglishWebSent() throws {

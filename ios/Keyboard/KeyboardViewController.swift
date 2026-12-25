@@ -1102,15 +1102,19 @@ final class KeyboardViewController: UIInputViewController {
         typeText(text)
     }
 
-    /// Long-press Return's 换行. iOS has one Return: a field that sends on it sends here too.
-    func newline() { typeText("\n") }
+    /// Long-press Return's 换行 and the clipboard's: a line break, never a chat's send; as a tap on Return where the field
+    /// takes none (search, done).
+    func newline() {
+        if traits.breaksLines { lineBreak() } else { typeText("\n") }
+    }
 
-    /// The 换行 command's. Marked text let stand: a "\n" typed is Return to a one-line field and to a page (its Enter key),
-    /// however plain the Return they show, and either may send on it.
+    /// 换行 as text. Marked text let stand: a "\n" typed is Return to a one-line field and to a page (its Enter key),
+    /// however plain the Return they show, and either may send on it, as a chat does when asked whether to let it in; marked
+    /// text it is not asked of.
     func lineBreak() {
         breaking = true
         defer { breaking = false }
-        newline()
+        typeText("\n")
     }
 
     private var breaking = false
