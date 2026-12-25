@@ -33,7 +33,6 @@ ios	LS-01 LS-03 LS-04 LS-05 LS-09 LS-10 LS-13 LS-14 LS-15 LS-16 LS-17 LS-18 LS-1
 ios	MN-34 MN-37 MN-38 MN-39 MN-40	宠物不站到键盘上面，只在候选栏一头
 ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-33 LC-34 PY-122 PY-123 PY-132 SP-61 ST-48 ST-49 ST-50 ST-117 ST-118	键盘画不到自己上面，编码行没有「浮在上方」和「输入框里」
 ios	KB-69 KB-85 KB-116 KB-118 KB-395 TB-451	输入法不能选文字
-ios	KB-117	还没做（P26）：长按滑动列里的一项出菜单
 ios	KB-370 KB-470	没有「回车键直接发送」
 ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
 ios	TB-09 TB-09a TB-40 TB-52 TB-450	剪贴板不自动记录：键盘没有后台；刚复制的在栏上提示还没做（P84）

@@ -1483,6 +1483,14 @@ that category with the item at that index, else does nothing. Delete and 移到�
 list is as the change left it). The menu closes on another field (`toStart`), the column's category or items changing
 (`update`), the keyboard detached or the input view finishing (`KeyboardWindow.inputFinished`); outside taps and back
 are the popup's own. 编辑这一列… is `AppUtil.launchMainToScrollList`. Syllables have no menu.
+On iPhone a column is `SlotList`, a scroll view of buttons; `ColumnFingers`, a gesture recognizer that only watches, gives
+its touches to the same `ScrollColumnTouch` (`ffi-ios/src/key_lists_door.rs`: `ColumnTouch`, and `column_menu` over
+`scroll_list_menu.rs`) and mutes the buttons' taps after a menu or a second finger, since UIKit gives each button its own.
+`SceneView.place(column:)` keeps the view of a column drawn again (a drag goes on), and `columnPlaces` its place past a
+visit to 123; `columnsToStart` is another field, the turn, a theme. The menu is `ColumnMenuView`, laid over the keys
+and the bar both (`KeyboardPanels.lay(overBar:)`), so a tap anywhere else only closes it, and any panel laid closes it;
+a keyboard cannot open its app, so 编辑这一列… says the page. Tested by `ColumnListsHarnessTests`, whose
+taps go through the recognizer's own entries (`KeyboardHarness.tap`); the recognizer beside UIKit's drag needs a finger.
 Where a column sits: another field shows every column from its start, the keyboards kept for later too
 (`KeyboardWindow.onStartInput` → `toStart`); the same field keeps it. the board's `field_track::FieldTrack` tells which, the last
 start only (a field in between is a new start): the same EditorInfo, else the same app, view id, input type, field name

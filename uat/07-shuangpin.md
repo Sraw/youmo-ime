@@ -452,6 +452,7 @@
 - **操作**：点 H H，看编码行右边（截图）；点音节条上的 **pa**，看编码行、候选和音节条；按退格，再看；再按一次退格；清空，点 Q H，看音节条；清空，点 CF L，看音节条；清空，点 Zh，看音节条。
 - **预期**：H H 的编码行是 `hua`，音节条依次是 hua、ha、pa（顺序随打过的词会变，编码行那个总在第一）、h、p、H、P（放不下的往左滑出来）；点 pa 后编码行是 `pa`，候选全是 pa 音的字（怕、爬…，没有花、哈），音节条没有了；退格后编码行回到 `hua`，音节条和刚打完时一样，键没删；再退格剩 `h`。Q H 列 a、qia、q、Q；CF L 的声母列 c、f；Zh 只列 zh，没有大写字母。
 - **JVM**：Rust `luan17_offers_the_syllables_two_keys_make_then_the_keys_initials_as_printed`、`a_syllable_tapped_on_luan17s_bar_is_taken_and_backspace_gives_it_back`（过时的音节条点了什么也不做；别的方案的全键盘没有音节条）；App `ShuangpinKeysUatTest.luan17sRowOffersTheSyllablesAndATapSendsTheOneDrawn`；设备上跑。
+- **iOS**：TypingHarnessTests.testLuan17sSyllablesBesideTheCode、KeysUatHarnessTests.testLuan17sTapsHaveTheirPlace（点按带着落点）。
 
 ### SP-102 [P1] [共用] 乱序17 定声母：后一个键仍是它的韵母，一段一段往后定
 - **前提**：同 SP-76。

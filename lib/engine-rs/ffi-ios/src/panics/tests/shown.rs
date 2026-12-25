@@ -6,6 +6,7 @@ use crate::clock_door::*;
 use crate::dictionaries_door::*;
 use crate::fx_door::*;
 use crate::kept_door::*;
+use crate::key_lists_door::*;
 use crate::last_commit_door::*;
 use crate::layouts_door::*;
 use crate::looks_door::*;
@@ -135,7 +136,22 @@ fn of_the_scene() -> Vec<Door> {
     let theme = live_theme();
     let layout = SceneLayout::new(text("<keyboard/>"), HashMap::new());
     let measurer = SceneMeasurer::new();
+    fn lists() -> String {
+        text("@1\nnine\tt|a\tt|b")
+    }
+    let fingers = ColumnTouch::new(8);
+    let menu = column_menu(lists(), text("nine"), 1).unwrap();
+    let change = menu.change(lists(), text("nine"), text("front")).unwrap();
     vec![
+        ("ColumnTouch::down", on(&fingers, |t| assert_eq!(t.down(0, 0.0, 0.0, 0, 0, Some(text("a")), 300), -1))),
+        ("ColumnTouch::moved", on(&fingers, |t| assert!(!t.moved(0.0, 0.0, 0)))),
+        ("ColumnTouch::up", on(&fingers, |t| t.up())),
+        ("ColumnTouch::wake", on(&fingers, |t| assert!(t.wake(300, vec![text("a")]).is_none()))),
+        ("ColumnTouch::menu_opened", on(&fingers, |t| t.menu_opened())),
+        ("ColumnTouch::crowded", on(&fingers, |t| assert!(!t.crowded(0)))),
+        ("column_menu", Box::new(|| assert!(column_menu(lists(), text("nine"), 1).is_none()))),
+        ("ColumnMenu::change", on(&menu, |m| assert!(m.change(lists(), text("nine"), text("front")).is_none()))),
+        ("ColumnChange::undone", on(&change, |c| assert!(c.undone(c.lists()).is_none()))),
         ("SceneTheme::colors", on(&theme, |t| assert!(t.colors().is_empty()))),
         ("SceneTheme::fonts", on(&theme, |t| assert!(t.fonts().is_empty()))),
         ("SceneTheme::icons", on(&theme, |t| assert!(t.icons().is_empty()))),
@@ -189,6 +205,7 @@ fn of_the_scene() -> Vec<Door> {
             "code_magnifier_at",
             Box::new(|| assert_eq!(code_magnifier_at(9.0, vec![1.0; 2], vec![9.0; 2], 0.0, 99.0, 8.0), [0.0, 0.0])),
         ),
+        ("column_list", Box::new(|| assert_eq!(column_list(None, text("text")), ""))),
         (
             "scroll_items",
             Box::new(|| assert!(scroll_items(None, text("text"), text(""), false, HashMap::new()).is_empty())),

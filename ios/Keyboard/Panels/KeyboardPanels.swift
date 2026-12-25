@@ -71,7 +71,7 @@ final class KeyboardPanels {
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
-    private var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
+    var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
 
     init(_ bar: CandidateBar, _ keys: SceneView, turn: ProxyTurn, host: Host) {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
@@ -767,16 +767,21 @@ final class KeyboardPanels {
         keyboardPicker = nil
     }
 
-    private func lay(_ v: UIView) {
+    /// Said above the keys, [undo] beside it.
+    func say(_ text: String, _ undo: (() -> Void)?) { host.say(text, undo) }
+
+    /// [overBar]: the bar too, so that a tap there is [v]'s.
+    func lay(_ v: UIView, overBar: Bool = false) {
         guard let root = keys.superview?.superview else { return }
         // a finger on a key under it is let go of
         keys.letGo()
+        keys.closeColumnMenu()
         v.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(v)
         NSLayoutConstraint.activate([
             v.leadingAnchor.constraint(equalTo: keys.leadingAnchor),
             v.trailingAnchor.constraint(equalTo: keys.trailingAnchor),
-            v.topAnchor.constraint(equalTo: keys.topAnchor),
+            v.topAnchor.constraint(equalTo: overBar ? root.topAnchor : keys.topAnchor),
             v.bottomAnchor.constraint(equalTo: keys.bottomAnchor),
         ])
         UIAccessibility.post(notification: .layoutChanged, argument: v)

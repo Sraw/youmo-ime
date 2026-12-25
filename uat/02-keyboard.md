@@ -293,6 +293,7 @@
 - **操作**：打 hao；从 w 往右划过三个键抬起（横）；从 t 往下划两行（竖）；从 o 往左下划（撇）；从 e 往右下划（点）；从 e 往右划再往下拐（折）；再从 x 往上划两行；接着从 x（最下一行）往下划一个多键高、在 e 上往右下划一个多键高、在 a 上往右划一个多键高（都要超过 **筛选灵敏度** 的距离，默认「中」是 0.48 个键高，约 4mm）；再点一下 q。然后在 **输入法 → 拼音** 里把 **键盘** 选成「14 键」，打 hao，从 GH 往下划两行；再把键盘选成「九键」，点 9 2 6 4，从 2 往右下划。最后键盘换回全键盘，横过手机（分体），打 hao，从 T 和 Y 中间的空白处往下划两行，再在空白处点一下。最后到测试页「网址」框（`url`），切到拼音打 hao，从 w 往右划过三个键。
 - **预期**：划的时候画出手指走过的线，抬手后编码行末尾依次多出 一 丨 丿 丶 乛，候选跟着筛，没有打出字母，也没有滑行出词。往上划不算一笔，编码行不变。短的那三下也各是一笔（竖、点、横），不打出角标（短过灵敏度的距离是点按，见 KB-101）；点一下 q 照常打出 q。14 键、九键上一样能画（14 键上竖、九键上点）。分体时从中间空白处起笔也是一笔（竖），点一下空白处什么也不发生。网址框里也一样是一笔横（0.7.3 起只有密码框不画，见 KB-43）。
 - **JVM**：`StrokeUatTest.aStrokeDrawnWhilePinyinIsTypedIsSentAsOneTheKeysNone`（26 键短的、长的五种笔画都只发笔画键，没有滑行，向上不发，点按照旧；门槛见 Rust `a_stroke_starts_12_dp_on_whatever_the_keys_width`）、`StrokeUatTest.theNineAndFourteenKeysSendAStrokeToo`（拼音九键、14 键、18 键和双拼九键各发一笔，不发别的键）、`StrokeUatTest.aStrokeStartsInTheSplitGapTooATapOrAGlideThereDoNothing`（横屏分体，从中间空白起笔发一笔，点空白不发键，开滑行输入时从空白划不滑行；空白怎么认只由这一条和下面两条查）、`aSecondFingerOnALetterWhileOneRestsInTheGapTypesIt`（一指停在空白、另一指点字母照常打字母）、`aStrokeFromTheGapCancelledSendsNothingAndLeavesNoTrail`（划到一半被取消不发、线消失）、`noOtherLayoutHasAGap` 和 `theSweepFindsTheSplitGap`（不分体的全键盘、单手、14 键、18 键、九键、注音都没有空白，分体的有）、`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（网址、邮箱框发笔画，密码、看得见的密码框不发）；筛候选见 `StrokeFilterUatTest`；设备上不跑。
+- **iOS**：KeysUatHarnessTests.testStrokesOnKeysOfSeveralLetters、testATonesLineOnFourteenKeys（14 键、18 键、双拼九键）。
 
 ### KB-144 [P1] 笔画筛选开着，键上自己设了下滑「笔画：横」：打着拼音往下滑发横，不画竖（GitHub #14）
 - **前提**：B0；**通用输入** 的 **在键上划** 选「笔画/声调筛选」；**按键 → 按键字符和快捷键 → 全键盘**，点 q，**下滑** 选命令「笔画：横」，确定（q 的上滑不动）。
@@ -848,6 +849,7 @@
   9. 菜单里写命令名：**删除「复制」**；删后提示条写「已删除「复制」」带 **撤销**，3 秒后提示条连同撤销一起没了，复制不回来。
   - 一类只剩一项时菜单里没有删除；拼音音节不能长按；菜单开着时这一列被别处改了或换了输入框，菜单关掉，点它的项也什么都不做；撤销前这一列又被改过就不撤；菜单开着时转屏，菜单关掉（这几点只在 JVM 上查）。
 - **JVM**：`ScrollColumnMenuTest.aHeldItemsMenuStaysAfterTheLiftAndMovesToTheFrontUndone`、`.aFingerDriftingAfterTheMenuOpensPicksNothing`、`.removingSaysWhatAndIsUndoneWhereItWas`、`.anUndoAfterTheListChangedElsewhereLeavesIt`、`.aListChangedUnderAnOpenMenuClosesItAndItsPickDoesNothing`、`.theOnlyItemHasNoRemove`、`.anAddressFieldsListIsTheOneChanged`、`.editOpensTheListsCard`、`.aDragHeldStillShowsNoMenu`、`.syllablesAreNotHeld`、`.beforeTheFirstUnlockTheListsAreNotChanged`（重启后第一次解锁前，锁屏上长按一项，菜单三项都在但是灰的；设备上不跑这一点）、`.theMenuClosesWhen`（点键盘上菜单外面不打字、返回只关菜单不收键盘、换输入框、收起键盘、转屏，各一行）；设备上照跑。
+- **iOS**：ColumnListsHarnessTests.testAHeldItemsMenu、testAnItemRemoved、testAnAddressColumnsMenu、testWhatHasNoMenu、testTheColumnStaysWhereItWas、testTwoFingersOnTheColumn（进程内，手指由测试给）。「编辑这一列…」只说在 App 的哪一页改；没有返回键；点 App 那边，键盘不知道，菜单等换输入框或收起键盘才关。
 
 ### KB-118 [P1] 滑动列里的「选中至文首」：点一下从光标选到框的开头
 - **前提**：B0，**按键字符和快捷键 → 滑动列** 里给「数字键盘」那一类 **加命令…** 加上 **选中至文首**。
@@ -994,6 +996,7 @@
 - **操作**：**按键 → 按键字符和快捷键** 的全键盘页把 H 的长按改成 `H ! h`、上滑改成文字 okay；回测试页看乱序17 的 HP 键，长按它；再在乱序17 页把 HP 的长按改成 `P ? p`，换到全键盘（方案换回小鹤）看 H；回到乱序17 页看 D 的列表，删掉 U，保存，回测试页长按 D；再在 D 上点 **恢复此键默认**。
 - **预期**：改全键盘的 H 不影响 HP 键（角标、长按、上滑照旧），改 HP 也不影响全键盘的 H；乱序17 页里 D 的列表是 `+ D ð U`，带框的是 `+`；删了 U 存下后长按 D 没有 U（这块键盘就没有拆字入口），恢复默认后 U 回来。全键盘的 D 一直是 `+ D ð`。JVM 上还有：主题包里自带的旧 `luan17.xml`（键名写的是 `full/*`）读入时当成 `luan17/*`，照样替换内置的；用户自己的布局不能用 `luan17` 这个名字。
 - **JVM**：keyboard-scene `PackLayoutsTest.anOldPacksLuan17IsReadWithItsKeysOwnNames`、`BuiltInLayoutLintTest`；app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（乱序17 页只在双拼开着、方案是乱序17 时有，D 的列表带 U）；设备上手工跑（还没写成脚本：乱序17 页改键、删 U、恢复默认）。
+- **iOS**：KeysUatHarnessTests.testLuan17sKeysHaveTheirOwnSettings（全键盘 H 的上滑不到 HP 键，D 的列表带 U）。
 
 ### KB-143 [P1] 升级时把全键盘改过的设置复制到乱序17 一次
 - **前提**：0.6.3（或 0.7.0 测试包）里在全键盘上改过 H 的长按和上滑、把 D 的长按改成 `+ D`；覆盖装这一版（或恢复那时的备份）。
@@ -1579,6 +1582,20 @@
 - **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。清空邮箱框，双拼（小鹤）打 nihc，点 `;`；方案改成微软，清空邮箱框，打 x，点 `;`。清空网址框，切到五笔打 gg，再打 -；清空，切到笔画打 一丨，再打 -；清空，再打 一丨，点 *。再到 **设置 → 输入法** 里加上二笔和仓颉，在网址框切到二笔打 s，点 ;；清空切到仓颉打 a，点 *；清空切到五笔打 gg，再打 1。切回二笔，到设置里把五笔版本换成另一版，回到网址框（不切输入法）打 s，点 ;。
 - **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 RustKeyRules.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）五笔框里是「gg-」，笔画是「一丨-」（码表只认它自己的键）；笔画的 * 还是通配，框里没字、候选照出。二笔的 ; 和仓颉的 * 是它们自己的键：框里没字、编码接着打；五笔框里是「gg1」。改过设置后二笔的 ; 照样接着打，框里不是「s;」。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes、addressFieldsTablesMarks、addressFieldsTablesMarksAfterASettingChanged。
+
+### KB-522 [P1] 长按 ⇧ 锁定大写
+- **前提**：B0（全拼，全键盘），没在打字。
+- **操作**：按住 ⇧ 半秒再松开；点 q w；再按住 ⇧ 半秒松开，看字母键。
+- **预期**：和双击一样锁定大写：框里是「QW」，打完还锁着；再长按就解开，字母变回小写。正在打拼音时这个键是分词，长按不锁定。
+- **JVM**：`SceneTouchTest.shiftHeldLocks`（按住锁定、打一个字母还锁着、再按住解开）。
+- **iOS**：KeysUatHarnessTests.testShiftHeldLocksCapitals。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.aShiftHeldLocksCapitals`。
+
+### KB-523 [P1] 导入的布局里写明上屏的键照原样打，只在完整数字键盘出现的键看得见
+- **前提**：导入一套布局：全键盘有一个 `commit:;` 的键；数字键盘有一个写着 `pad=full` 的键。打拼音。
+- **操作**：点那个键；点 ⇧，再点那个键，看字母键；打开数字键盘。
+- **预期**：打出「;」，不变成「；」；⇧ 点一下的大写随它用掉，字母变回小写。数字键盘上看得见 `pad=full` 的键。
+- **iOS**：KeysUatHarnessTests.testAUsersLayoutsKeys。
 
 ### KB-519 [P1] 鸿蒙：没选中时复制、剪切对整个输入框做
 - **前提**：B0，鸿蒙；**按键字符和快捷键** 里 c 下滑是 **复制**、x 下滑是 **剪切**（默认）；测试页的多行框、网页里的多行框各做一遍。
