@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
 import { aiTip } from './ai-tip.mjs';
+import { composing, THEME } from './composing.mjs';
 import { newcomer } from './newcomer.mjs';
 import { usability } from './usability.mjs';
 import { late } from './late.mjs';
@@ -854,6 +855,7 @@ async function main() {
     await aiTip({ b, js, check, url, what: '主题' });
     await usability({ b, js, check, url });
     await late({ b, js, check, url });
+    await composing({ b, js, check, url, ...THEME });
   } finally {
     await b.close();
     server.close();

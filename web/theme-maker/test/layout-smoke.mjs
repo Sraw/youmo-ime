@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '../dev/serve.mjs';
 import { aiTip } from './ai-tip.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { composing, LAYOUT } from './composing.mjs';
 import { lateLayout } from './late.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1027,6 +1028,7 @@ async function main() {
 
     await aiTip({ b, js, check, url, what: '键盘' });
     await lateLayout({ b, js, check, url });
+    await composing({ b, js, check, url, ...LAYOUT });
   } finally {
     await b.close();
     server.close();
