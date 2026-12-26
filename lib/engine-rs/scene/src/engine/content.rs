@@ -1,5 +1,5 @@
 //! Kotlin `Content`, `KeyContent`, `MarkDrawn`, `Looks` and `Measured`: what a key shows, measured and placed.
-use super::drawn::{Drawn, Part, PlacedIcon, PlacedText};
+use super::drawn::{Drawn, Part, PlacedIcon, PlacedText, to_ink};
 use super::env::Env;
 use super::expand::{ExpandedKey, shows_nine_ones_marks};
 use super::faces::FaceGeometry;
@@ -150,10 +150,6 @@ fn return_action(icon: &str) -> Option<&'static str> {
 /// Kotlin data class `Box ==`.
 pub fn same_rect(a: &Rect, b: &Rect) -> bool {
     same(a.left, b.left) && same(a.top, b.top) && same(a.right, b.right) && same(a.bottom, b.bottom)
-}
-
-fn to_ink(b: &Rect) -> yield_::Ink {
-    yield_::Ink::new(b.left, b.top, b.right, b.bottom)
 }
 
 #[derive(Clone, Debug)]

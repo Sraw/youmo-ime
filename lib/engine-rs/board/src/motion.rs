@@ -67,8 +67,6 @@ impl Settings {
     }
 }
 
-pub const NOTICE_SLIDE_DP: i32 = 8;
-
 impl Motion {
     /// 0 when animation is off.
     pub fn enter(self, settings: &Settings) -> i64 {

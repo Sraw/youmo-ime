@@ -3,11 +3,13 @@
 
 use super::sentence::{CharSet, Spans};
 use super::words::{BUCKETED, MAX_LOOKED as MAX_LOOKED_WORDS, MIN_LENGTH};
-use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, java_compare};
+use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes};
 use crate::data::NO_WORD;
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
 use crate::learn::habit_ranker::IMPORTS_AFTER;
+use crate::session::pinyin_session::recent_tail;
 use crate::text::code_point_count;
+use crate::util::java_compare;
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -162,8 +164,6 @@ const WHOLE_PLACES: [usize; 2] = [1, 2];
 const WHOLE_WORD_STROKES: usize = 3;
 // the characters of just a part's strokes looked through for one neither held nor blocked
 const WHOLE_LOOKED: usize = 8;
-// PinyinSession's RECENT: the text before a session keeps
-const RECENT: usize = 128;
 
 /// What the 笔画 session ([`StrokeSession`](super::StrokeSession)) lists for a pattern after the text before: one
 /// character's strokes or a 分词 pattern, the user's part through [`StrokeUser`].
@@ -488,13 +488,4 @@ fn with_whole(texts: &[Vec<u16>], whole: &[Vec<u16>]) -> Vec<Vec<u16>> {
         }
     }
     head.into_iter().flatten().chain(rest).collect()
-}
-
-// `recentTail`: the last RECENT units of [text], not starting inside a pair
-fn recent_tail(text: &[u16]) -> &[u16] {
-    if text.len() <= RECENT {
-        return text;
-    }
-    let from = text.len() - RECENT;
-    &text[if (0xDC00..0xE000).contains(&text[from]) { from + 1 } else { from }..]
 }

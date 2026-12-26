@@ -193,24 +193,20 @@ pub fn properties() -> Vec<String> {
     p
 }
 
-/// Kotlin `Values.RESERVED`: later-version properties, read where well-formed and ignored with a warning.
-pub fn reserved(property: &str, raw: &str) -> Option<Option<Vec<ColorExpr>>> {
-    let len_or_percent = |s: &str| {
-        let one = |p: &str| pat::len(p) || pat::percent(p);
-        match s.split_once(' ') {
-            Some((a, b)) => one(a) && one(b),
-            None => one(s),
-        }
+/// Later versions' properties, ignored with a warning where well-formed.
+pub const RESERVED_NAMES: [&str; 4] = ["height", "width", "side-padding", "bottom-padding"];
+
+/// Some where [raw] is well-formed for [property], one of [RESERVED_NAMES].
+pub fn reserved(property: &str, raw: &str) -> Option<()> {
+    let one = |p: &str| pat::len(p) || pat::percent(p);
+    let ok = match (property, raw.split_once(' ')) {
+        ("width", _) => pat::len(raw),
+        (_, Some((a, b))) => one(a) && one(b),
+        _ => one(raw),
     };
-    let ok = match property {
-        "height" | "side-padding" | "bottom-padding" => len_or_percent(raw),
-        "width" => pat::len(raw),
-        _ => return None,
-    };
-    Some(ok.then(Vec::new))
+    ok.then_some(())
 }
 
-pub const RESERVED_NAMES: [&str; 4] = ["height", "width", "side-padding", "bottom-padding"];
 pub const KEYBOARD_SIZES: [&str; 3] = ["height", "side-padding", "bottom-padding"];
 const MIN_HEIGHT: f64 = 20.0;
 const MAX_HEIGHT: f64 = 90.0;

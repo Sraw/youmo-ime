@@ -4,13 +4,9 @@
 //! 筛选方式: strokes or tones, one choice the keys, 展开候选's bar and page, the two-finger swipe and the quick command
 //! all read and change (stored as `expanded_filter_kind`). 笔画 has tones alone, its strokes being what it types.
 
-use youmo_engine::runtime::im;
 use youmo_engine::stroke::FilterAct;
 
 use crate::{stroke_shape, tone_shape};
-
-/// The setting's key, local to the install.
-pub const KEY: &str = "expanded_filter_kind";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FilterKind {
@@ -40,11 +36,6 @@ impl FilterKind {
         }
     }
 
-    /// What [im]'s candidates are filtered by under this choice: 笔画's by tones whatever it is.
-    pub fn in_im(self, im: &str) -> Self {
-        if im == im::STROKE { Self::Tones } else { self }
-    }
-
     /// A line drawn (in key widths, y down) read as this kind's filter; None where it is neither.
     pub fn read(self, path: &[f32]) -> Option<FilterAct> {
         match self {
@@ -66,14 +57,6 @@ mod tests {
         );
         assert_eq!(FilterKind::default().stored(), "Stroke");
         assert_eq!(FilterKind::Tones.flipped().stored(), "Stroke");
-    }
-
-    #[test]
-    fn strokes_are_filtered_by_tones_alone_the_rest_as_chosen() {
-        use FilterKind::{Strokes, Tones};
-        let ims = [im::PINYIN, im::SHUANGPIN, im::T9, im::WUBI, im::CANGJIE, im::STROKE];
-        assert_eq!(ims.map(|i| Tones.in_im(i)), [Tones; 6]);
-        assert_eq!(ims.map(|i| Strokes.in_im(i)), [Strokes, Strokes, Strokes, Strokes, Strokes, Tones]);
     }
 
     #[test]

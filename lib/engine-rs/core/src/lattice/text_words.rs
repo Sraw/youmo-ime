@@ -4,8 +4,9 @@
 use std::borrow::Cow;
 
 use super::WordScorer;
-use crate::data::{NO_WORD, NgramModel, Trigrams, WordIndex, java_max};
+use crate::data::{NO_WORD, NgramModel, Trigrams, WordIndex};
 use crate::text::is_han;
+use crate::util::java_max;
 
 /// The longest word looked for (`TextWords.MAX_WORD`): the model's are shorter, but for a few names.
 pub const MAX_WORD: usize = 8;

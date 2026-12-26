@@ -9,7 +9,7 @@ use std::sync::Arc;
 /// Codes this long or shorter (一、二码, by keys typed) keep the table's order but for habits: no word model places them.
 pub const SHORT: usize = 2;
 
-/// A table input method's behaviour beyond its data (`table/TableOptions.kt`), fcitx's table `.conf` options as
+/// A table input method's behaviour beyond its data, fcitx's table `.conf` options as
 /// libime reads them. A length limit of -1 holds at any length, 0 turns its rule off. Keys are UTF-16 units.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TableOptions {

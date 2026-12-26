@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::float_to_int_bits;
-use crate::data::{CodeTable, PinyinData, WordIndex, java_max};
+use crate::data::{CodeTable, PinyinData, WordIndex};
+use crate::util::{float_to_int_bits, java_max};
 use std::cell::OnceCell;
 use std::collections::HashSet;
 
 /// A character's score by its text, as `EngineAssets.strokes` hands it: the model's unigram, -inf for none.
 pub type CharScore<'a> = Box<dyn Fn(&[u16]) -> f32 + 'a>;
 
-/// Characters by their strokes typed `h s p n z` (点 is 捺), one order each, `Strokes` of `engine/stroke/Strokes.kt`:
+/// Characters by their strokes typed `h s p n z` (点 is 捺), one order each:
 /// those starting so, commonest first by [score], unknown ones after by fewest strokes. The likeliest-first order and
 /// the index by character are made at their first need, as the Kotlin one makes them at the first stroke.
 pub struct Strokes<'a> {

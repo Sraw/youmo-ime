@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.scene.look.KeyFill
 import org.fcitx.fcitx5.android.scene.look.KeyPressed
 import org.fcitx.fcitx5.android.scene.look.Keys
 import org.fcitx.fcitx5.android.scene.look.NineSlice
+import org.fcitx.fcitx5.android.scene.rules.KeyNames
 
 /** Looked up: the key on its board (`qwerty/q`), a function key on every board, its kind. A single key's look covers only what it sets. Unknown names do nothing. */
 object KeyStyleResolver {

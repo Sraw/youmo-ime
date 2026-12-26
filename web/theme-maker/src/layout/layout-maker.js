@@ -13,7 +13,6 @@
     qwerty: '26 键', k14: '14 键', k18: '18 键', nine: '九键', luan17: '乱序17', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', number: '数字键盘', symbols: '符号面板',
   };
   const FAMILY_LABEL = { letters: '字母', grouped: '字母分组', nine: '九键', luan17: '乱序17', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', number: '数字', symbols: '符号' };
-  const PAD_LABEL = { full: '123' };
   const ROLE_LABEL = { symbols: '符', back: '返回', numbers: '123' };
   const SLOT_LABEL = {
     'handwriting-pad': '手写区', 'nine-side': '九键左边的符号列', 'handwriting-candidates': '手写候选栏', 'symbol-categories': '符号面板的分类栏', 'symbol-grid': '符号面板的符号格子',
@@ -28,8 +27,6 @@
     qwerty: '全键盘', k14: '14 键', k18: '18 键', luan17: '乱序17', nine: '九键', zhuyin: '注音全键盘', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbols: '符号面板',
     emoji: '表情', emoticon: '颜文字', 'emoji-search': '表情搜索', 'expanded-side': '展开候选', 'number-row': '数字行', 'expanded-bottom': '展开候选底栏',
   };
-
-  // LayoutCheck.KEYS in words: the test holds the table to the engine's list
 
   const q = (s) => '「' + s + '」';
   // as the app's LayoutTexts.spaced: a space beside a digit or a Latin letter, none beside a Chinese one
@@ -726,7 +723,7 @@
 
   root.YoumoLayoutMaker = {
     PUNCTUATION: M.ZH_PUNCTUATION,
-    BASE_LABEL, FAMILY_LABEL, PAD_LABEL, SLOT_LABEL, SCROLL_LABEL, DIRECTIONS, IMES, SHIFTS, FIELDS, FORMS, AT, ENV, WORDS,
+    BASE_LABEL, FAMILY_LABEL, SLOT_LABEL, SCROLL_LABEL, DIRECTIONS, IMES, SHIFTS, FIELDS, FORMS, AT, ENV, WORDS,
     words, tablesWords, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, withoutGestures, fileName, saveCheck,
     restoreEnv, shape, envJson, check, themeBoards, refusal,
   };

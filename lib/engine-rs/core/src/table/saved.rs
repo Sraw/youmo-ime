@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 /// Saved words by code, in code order, so the codes a prefix starts are a range.
 pub type ByCode = BTreeMap<Text, Vec<Text>>;
 
-/// The words [im]'s table remembered, as the record keeps them (`table/SavedPhrases.kt`): those the table lacks, in
+/// The words [im]'s table remembered, as the record keeps them: those the table lacks, in
 /// saved order; reread as the record's table words change. Without a [log] (habits off) nothing is saved.
 pub struct SavedPhrases<'d> {
     table: Rc<TableDictionary<'d>>,

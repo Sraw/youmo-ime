@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use super::{Listing, LogFile, LogOutput, UserFiles};
+use super::{LogFile, LogOutput, UserFiles};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
 /// User files in a directory of the file system (`JvmFiles`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -71,24 +71,6 @@ impl UserFiles for StdFiles {
 
     fn dirs(&self) -> Vec<String> {
         self.names(|t| t.is_dir())
-    }
-
-    // one listing; a stat that fails reads as neither and is listed as unknown, not dropped
-    fn listing(&self) -> Option<Listing> {
-        let rd = fs::read_dir(&self.dir).ok()?;
-        let mut l = Listing::default();
-        for e in rd.filter_map(Result::ok) {
-            let name = e.file_name().to_string_lossy().into_owned();
-            match e.path().metadata() {
-                Ok(m) if m.is_file() => l.files.push(name),
-                Ok(m) if m.is_dir() => l.dirs.push(name),
-                _ => l.unknown.push(name),
-            }
-        }
-        l.files.sort();
-        l.dirs.sort();
-        l.unknown.sort();
-        Some(l)
     }
 
     fn size(&self) -> u64 {
@@ -176,12 +158,6 @@ impl LogFile for StdFile {
             .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_millis() as i64)
             .unwrap_or(0)
-    }
-
-    fn set_last_modified(&self, time: i64) -> bool {
-        let Ok(f) = File::options().write(true).open(&self.file) else { return false };
-        let at = UNIX_EPOCH + Duration::from_millis(time.max(0) as u64);
-        f.set_modified(at).is_ok() || at == SystemTime::UNIX_EPOCH
     }
 
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {

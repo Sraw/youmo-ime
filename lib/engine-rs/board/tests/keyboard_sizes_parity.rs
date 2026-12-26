@@ -11,10 +11,11 @@ use youmo_board::code_row;
 use youmo_board::im_keyboards::Layout as ImLayout;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::keyboard_sizes::{self, KeyboardSizes, Room, Setting};
-use youmo_board::keyboard_style::{self, KeyboardStyle, Split060, StyleState, Under};
+use youmo_board::keyboard_style::{self, KeyboardStyle, StyleState, Under};
 use youmo_board::shortcut_pages::{self, APP, Page};
 use youmo_board::swipe_slots::SwipeSlots;
 use youmo_scene::engine::env::Env;
+use youmo_scene::engine::expand;
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::{Fragment, Layout};
 use youmo_scene::layout::reader;
@@ -122,11 +123,6 @@ fn style_as_kotlin() {
         states.iter().map(|s| format!("{} {}", constant(s.style()), constant(s.under()))).collect()
     });
     same("panels/keyboard-style-default", |f| said![keyboard_style::default_splits(f[0] == "1", int(f[1]))]);
-    same("panels/keyboard-style-060", |f| {
-        let split = named(&[Split060::Auto, Split060::Always, Split060::Off], f[0]).unwrap();
-        let shapes = keyboard_style::from_060(split, f[1] == "1", f[2] == "1");
-        shapes.into_iter().flat_map(|(s, u)| [or_null(s.map(constant)), or_null(u.map(constant))]).collect()
-    });
 }
 
 fn read(layout: &str, fragment: &str) -> Option<(Layout, OMap<String, Fragment>)> {
@@ -138,7 +134,9 @@ fn read(layout: &str, fragment: &str) -> Option<(Layout, OMap<String, Fragment>)
 fn row_units_as_kotlin() {
     same("panels/row-units", |f| match read(f[0], f[1]) {
         Some((layout, fragments)) => {
-            said![bits(keyboard_sizes::layout_row_units(&layout, &fragments, &Env::new(1080.0, 720.0, 2.625)))]
+            let rows = expand::rows(&layout, &fragments, &Env::new(1080.0, 720.0, 2.625), None).or_null();
+            let heights = rows.iter().flatten().map(|r| r.height).collect::<Vec<_>>();
+            said![bits(keyboard_sizes::row_units(&heights))]
         }
         None => said!["failed"],
     });

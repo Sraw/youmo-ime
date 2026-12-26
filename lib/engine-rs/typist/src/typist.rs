@@ -23,7 +23,7 @@ use youmo_engine::learn::Code;
 pub use youmo_engine::learn::control::TakenBack;
 use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CommonWords, CustomPhrases, Phrase};
-use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
+use youmo_engine::pinyin::{NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::runtime::keyboard::{GLIDE, INK, event};
 use youmo_engine::runtime::learning_ops::shown_keys;
@@ -42,7 +42,7 @@ use youmo_engine_ffi::{
     RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSameCode, RsSpan, RsStart, RsUserWord, RsUserWordKind,
     RustEngine, RustHost, Time, Utf16,
 };
-use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
+use youmo_host::engine_options::{EngineOptions, MODEL_LEVEL, ModelChoice};
 use youmo_host::host_core::HostSetup;
 use youmo_host::ini::ConfigTree;
 use youmo_host::input_context::Capability;
@@ -862,25 +862,10 @@ impl Typist {
         self.listener.offset_ms.store(offset_ms, Ordering::Relaxed);
     }
 
-    /// Which sentence models run by the settings' names: `LOW` none, `MEDIUM` the small one, `HIGH` the large one too
-    /// where the small is unsure; every other setting Android's default, so no 模糊音 pairs.
-    pub fn set_model_level(&self, level: &str) -> Result<(), String> {
-        self.configure(level, &[], true)
-    }
-
-    /// [level] as [Typist::set_model_level], and [fuzzy] the 模糊音 pairs read as one by the engine's names
-    /// (`Z_ZH`, `AN_ANG`, …); every other setting Android's default.
-    pub fn set_settings(&self, level: &str, fuzzy: &[String]) -> Result<(), String> {
-        if let Some(bad) = fuzzy.iter().find(|f| Fuzzy::of_name(f).is_none()) {
-            return Err(format!("no such fuzzy pair: {bad}"));
-        }
-        let on: Vec<_> = fuzzy.iter().map(|f| (format!("{FUZZY}/{f}"), TRUE.to_string())).collect();
-        self.configure(level, &on, true)
-    }
-
     /// The engine's settings by the settings schema's keys (its `Store::Engine`: `ShuangpinProfile`, `WubiVersion`,
     /// `Wubi/Hint`, `Fuzzy/L_N`, `EnglishSuggest`, …), a flag `True` or `False`; each one not in [options] Android's
-    /// default. [level] (as [Typist::set_model_level]) is what `ModelLevel` `Auto` stands for. One whose key or value is
+    /// default. [level] (`LOW` no sentence model, `MEDIUM` the small one, `HIGH` the large one too where the small is
+    /// unsure) is what `ModelLevel` `Auto` stands for. One whose key or value is
     /// not the schema's (a later version's) is the default and logged, the others set. All of them the user's as stored:
     /// 0.7.3's table firsts move by their `OrderPolicy`, once.
     pub fn set_options(&self, level: &str, options: &[(String, String)]) -> Result<(), String> {
@@ -895,12 +880,13 @@ impl Typist {
             "HIGH" => ModelLevel::High,
             _ => return Err(format!("no such model level: {level}")),
         };
-        let options = topped_as_before(options);
         let mut tree = ConfigTree::new();
-        for (key, value) in &options {
+        for (key, value) in options {
             tree.at(key).value.clone_from(value);
         }
         let mut read = EngineOptions::new();
+        // one from before TopOnNext (HarmonyOS, iOS, a backup), as `load` reads it
+        read.topped_as_before(&mut tree);
         // a page's save: partial, so a table's group keeps what is not said
         read.set_page(im::PINYIN, &tree);
         for (key, value) in options.iter().filter(|(k, v)| read.get(k) != Some(v)) {
@@ -1525,20 +1511,6 @@ impl Typist {
         Ok(words.iter().map(|w| LearnedWord { text: w.text.lossy(), pinyin: w.pinyin.lossy() }).collect())
     }
 
-    /// Forgets the learned [text] read as [pinyin] (`removeWords`, as Android's word page deletes); false if it
-    /// is not learned.
-    pub fn forget(&self, text: &str, pinyin: &str) -> Result<bool, String> {
-        let words: Vec<_> = (self.engine.user_words(Some(RsUserWordKind::Learned)).map_err(|e| describe(&e))?)
-            .into_iter()
-            .filter(|w| w.text.lossy() == text && w.pinyin.lossy() == pinyin)
-            .collect();
-        if words.is_empty() {
-            return Ok(false);
-        }
-        self.engine.remove_words(self.time(), words).map_err(|e| describe(&e))?;
-        Ok(true)
-    }
-
     /// The user's words of one [kind] as Android's word page lists them (`userWords(kind)`).
     pub fn user_words(&self, kind: WordKind) -> Result<Vec<WordRow>, String> {
         let words = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
@@ -1601,7 +1573,8 @@ impl Typist {
     }
 
     /// 编辑: [old], listed under [kind], made the added word [text] [pinyin] (blank: the word's own). One that does not
-    /// read, or that the disk refuses, leaves the old as it was.
+    /// read leaves the old as it was; so does a refusing disk, though the answer is still [WordPut::Put]: ask
+    /// [refused](Self::refused).
     pub fn edit_word(&self, kind: WordKind, old: &WordRow, text: &str, pinyin: &str) -> Result<WordPut, String> {
         let text = text.trim();
         let pinyin = match pinyin.trim() {
@@ -1702,7 +1675,7 @@ impl Typist {
     /// The user's custom phrases ([phrases_text]'s text; empty for none, the built-in ones alone), 常用词
     /// ([common_words_text](crate::common_words::common_words_text)'s; empty for none) and 生僻字屏蔽
     /// ([RarePage::updated](crate::rare_chars::RarePage::updated)'s; empty for off), as Android's `reload` with the
-    /// files read again; the platform has no dictionaries yet.
+    /// files read again, no dictionaries among them: [base_dictionaries](crate::base_dictionaries) puts those in.
     pub fn set_additions(&self, phrases: &str, common_words: &str, rare_chars: &str) -> Result<(), String> {
         let additions = RsAdditions {
             phrases: phrases.to_string(),
@@ -2040,44 +2013,4 @@ pub enum WordPut {
 /// Whether [pinyin] reads [text], a syllable a character (`WordLists.entry`), for a page to say so before asking.
 pub fn word_reads(text: &str, pinyin: &str) -> bool {
     word_lists::entry(text, pinyin).is_some()
-}
-
-// a table's AutoSelect without its TopOnNext is from before there was one (HarmonyOS, iOS, a backup): 顶字 as
-// AutoSelect had it, as Android's `load` reads androidengine.conf
-fn topped_as_before(options: &[(String, String)]) -> Vec<(String, String)> {
-    let known = EngineOptions::new();
-    let mut out = options.to_vec();
-    for (key, value) in options {
-        let Some(group) = key.strip_suffix(&format!("/{AUTO_SELECT}")) else { continue };
-        let top = format!("{group}/{TOP_ON_NEXT}");
-        if known.get(&top).is_some() && !options.iter().any(|(k, _)| *k == top) {
-            out.push((top, value.clone()));
-        }
-    }
-    out
-}
-
-#[cfg(test)]
-mod topped_tests {
-    use super::*;
-
-    fn top(options: &[(&str, &str)]) -> Option<String> {
-        let options: Vec<(String, String)> = options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
-        let mut tree = ConfigTree::new();
-        for (key, value) in topped_as_before(&options) {
-            tree.at(&key).value = value;
-        }
-        let mut read = EngineOptions::new();
-        read.set_page(im::PINYIN, &tree);
-        read.get("Wubi/TopOnNext").map(str::to_string)
-    }
-
-    #[test]
-    fn an_auto_select_saved_before_top_on_next_keeps_both_off() {
-        assert_eq!(top(&[("Wubi/AutoSelect", "False")]).as_deref(), Some("False"));
-        assert_eq!(top(&[("Wubi/AutoSelect", "False"), ("Wubi/TopOnNext", "True")]).as_deref(), Some("True"));
-        assert_eq!(top(&[]).as_deref(), Some("True"));
-        // 笔画 has AutoSelect's like of no TopOnNext: nothing made up for it
-        assert!(topped_as_before(&[("Stroke/AutoSelect".into(), "False".into())]).len() == 1);
-    }
 }

@@ -10,7 +10,6 @@ use super::corrections::{Corrections, Made};
 use super::data::{EnglishData, key};
 use super::decoder::{EnglishDecoder, EnglishScorer, MAX_KEYS, Suggestion, TypingCosts};
 use super::glide_decoder::GlideDecoder;
-use super::java_compare;
 use super::nine_key_words::{NineFound, NineKeyWords};
 use super::phrases::EnglishPhrases;
 use super::text::{self as english_text, CONTEXT_CHARS, START, is_word};
@@ -23,6 +22,7 @@ use crate::learn::EnCommit;
 use crate::pinyin::{NineKeyLetters, Touch};
 use crate::session::{Action, Choice, Context, ERASED, GlidePath, Offers, Pager, Session, Snapshot, offer_rules};
 use crate::text::{Text, is_letter, is_letter_or_digit, is_whitespace, marks::is_mark, u16s};
+use crate::util::java_compare;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -231,7 +231,7 @@ struct Scoring<'d> {
     user: Rc<EnglishUser>,
     // sorted, so a search finds an id at once
     user_ids: RefCell<Vec<i32>>,
-    // the user's words the data lacks, each with its keys, sorted, so equal scores rank alike in both engines
+    // the user's words the data lacks, each with its keys, sorted, so equal scores rank alike on every run
     user_only: RefCell<Rc<Vec<(Text, Text)>>>,
     user_seen: Cell<i32>,
     scored_prev: RefCell<Option<Text>>,

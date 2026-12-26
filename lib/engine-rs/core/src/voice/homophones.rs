@@ -8,10 +8,10 @@
 
 use super::{index_of, is_han};
 use crate::data::PinyinData;
-use crate::phrase::java_compare;
 use crate::pinyin::{Fuzzy, split, syllables};
 use crate::runtime::{UserWord, UserWordKind};
 use crate::text::Text;
+use crate::util::java_compare;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;

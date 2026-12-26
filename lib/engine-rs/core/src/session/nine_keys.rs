@@ -5,11 +5,11 @@ use super::Action;
 use super::pressed_keys::{PressedKeys, Run};
 use crate::data::{PinyinData, PinyinDictionary};
 use crate::learn::Take;
-use crate::phrase::java_compare;
 use crate::pinyin::flags::{SWAP_IN, SWAP_OUT};
 use crate::pinyin::{Keyed, Kind, Meant, NineKeyLetters, SEPARATOR, SyllableGraph, split, syllables};
 use crate::text::{Text, u16s};
 use crate::util::LinkedMap;
+use crate::util::java_compare;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 

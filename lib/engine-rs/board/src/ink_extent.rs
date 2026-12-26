@@ -5,29 +5,17 @@
 //! that room round it.
 
 use youmo_scene::kt::{at_least, len16};
-use youmo_scene::scene::{Op, Scene, TextOp};
+use youmo_scene::scene::{Op, TextOp};
 use youmo_scene::shape::Rect;
 
 // a text's ink at most this many times its size above and below its baseline (accents, descenders)
 const TEXT_UP: f64 = 1.5;
 const TEXT_DOWN: f64 = 0.6;
 
-/// For the edges' anti-aliasing.
-pub const EDGE_PX: f64 = 2.0;
-
 /// `bounds` and whatever of `ops` reaches past them (shadow blur, a generous text-ink guess, rotation), `pad` more for
 /// anti-aliasing.
 pub fn extent<'a>(bounds: Rect, ops: impl IntoIterator<Item = &'a Op>, pad: f64) -> Rect {
     grown(&ops.into_iter().fold(bounds, |b, op| b.union(&reach(op))), pad)
-}
-
-/// Round a popup's scene where its shadow reaches: left, top, right and bottom, whole pixels.
-pub fn popup_outset(scene: &Scene) -> [i32; 4] {
-    // a text or an icon stays in its cell, and the guess of a text's ink is wide
-    let ops = scene.base.iter().chain(scene.keys.iter().flat_map(|k| k.ops(false)));
-    let shapes = ops.filter(|op| !matches!(op, Op::Text(_) | Op::Icon { .. }));
-    let e = extent(Rect::new(0.0, 0.0, scene.width, scene.height), shapes, EDGE_PX);
-    [-e.left, -e.top, e.right - scene.width, e.bottom - scene.height].map(|o| o.ceil().max(0.0) as i32)
 }
 
 fn reach(op: &Op) -> Rect {

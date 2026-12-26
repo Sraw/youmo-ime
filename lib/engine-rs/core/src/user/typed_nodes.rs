@@ -120,11 +120,8 @@ impl TypedNodes {
         }
     }
 
-    pub fn forget_readings(&mut self, words: Option<&std::collections::HashSet<i32>>) {
-        match words {
-            None => self.other_readings.clear(),
-            Some(w) => self.other_readings.retain(|k, _| !w.contains(k)),
-        }
+    pub fn forget_readings(&mut self) {
+        self.other_readings.clear();
         self.stale = true;
     }
 

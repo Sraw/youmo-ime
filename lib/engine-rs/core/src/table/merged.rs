@@ -51,7 +51,7 @@ pub(crate) const OUTSIDE_SHIFT: u32 = 32;
 pub(crate) const MAX_LENGTH: i64 = 0xff;
 pub(crate) const POSITION_MASK: i64 = 0xffff_ffff;
 
-/// A code's candidates as ranking positions (`table/Found.kt`): saved phrases, the table's entries (first [coded]
+/// A code's candidates as ranking positions: saved phrases, the table's entries (first [coded]
 /// by code, the rest by pinyin), the shared words, then what the merged order added.
 pub(crate) struct Found {
     pub saved: Vec<Item>,
@@ -145,8 +145,7 @@ impl Found {
     }
 }
 
-/// The table's candidates in sorted order with the merged dictionaries' longer-code words merged in lazily
-/// (`table/MergedOrder.kt`).
+/// The table's candidates in sorted order with the merged dictionaries' longer-code words merged in lazily.
 pub(crate) struct MergedOrder<'s> {
     sorted: Vec<usize>,
     keys: Vec<i64>,

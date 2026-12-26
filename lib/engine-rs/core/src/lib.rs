@@ -30,7 +30,6 @@ pub mod stand_in;
 pub mod store;
 pub mod stroke;
 pub mod table;
-pub mod table_dump;
 pub mod table_session_dump;
 pub mod text;
 pub mod user;

@@ -85,11 +85,6 @@ impl FloatingDragDoor {
         let size = (w as f32, h as f32);
         drag_step(&mut self.0, left as f32, top as f32, dy as f32, size, (room_w as f32, room_h as f32), handle_bottom)
     }
-
-    #[napi(catch_unwind)]
-    pub fn in_zone(&self) -> bool {
-        self.0.in_zone()
-    }
 }
 
 /// The docked strip's grip held for the long-press time floats the keyboard (Android's RustGripPress).

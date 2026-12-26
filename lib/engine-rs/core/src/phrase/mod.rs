@@ -89,15 +89,6 @@ pub(crate) fn len16(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
 }
 
-/// `Float.compareTo`: -0 before 0, NaN after everything.
-pub(crate) fn java_compare(a: f32, b: f32) -> std::cmp::Ordering {
-    let key = |x: f32| if x.is_nan() { f32::NAN.to_bits() as i32 } else { x.to_bits() as i32 };
-    let (ka, kb) = (key(a), key(b));
-    // Java's floatToIntBits order: flipping the negatives' magnitude bits sorts them as numbers
-    let flip = |k: i32| if k < 0 { k ^ i32::MAX } else { k };
-    flip(ka).cmp(&flip(kb))
-}
-
 /// `distinct()`: first of each, in order.
 pub(crate) fn distinct<T: Eq + std::hash::Hash + Clone>(items: impl IntoIterator<Item = T>) -> Vec<T> {
     let mut seen = std::collections::HashSet::new();

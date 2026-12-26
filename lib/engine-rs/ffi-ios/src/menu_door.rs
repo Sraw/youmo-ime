@@ -159,12 +159,6 @@ pub fn expanded_columns(landscape: bool) -> u32 {
     expanded_layout::columns(landscape) as u32
 }
 
-/// The expanded page's bar under the list and keys, the list's rows [row] points high.
-#[uniffi::export]
-pub fn filter_bar_height(row: i32) -> i32 {
-    expanded_layout::filter_bar_height(row)
-}
-
 /// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes, 3 lone characters alone.
 #[uniffi::export]
 pub fn filter_bar(im: String) -> i32 {

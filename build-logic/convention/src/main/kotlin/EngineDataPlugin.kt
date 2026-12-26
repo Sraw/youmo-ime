@@ -283,10 +283,6 @@ class EngineDataPlugin : Plugin<Project> {
             File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
             inputs.files(
                 target.fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "dict/src/**", "host/src/**", "kernel/src/**", "zip/src/**") },
-                // what core reads with include_str!
-                target.fileTree(target.rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) {
-                    include("**/lattice/coarse.txt", "**/english/misspellings.txt")
-                },
             ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sources")
             inputs.property("rustc", target.rustcVersion(cargo, engineRs.asFile))
             outputs.file(engineRs.file("target/android-dev/youmo-dict"))

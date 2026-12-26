@@ -4,10 +4,7 @@
 //! 键盘高度, 两侧边距 and 底部边距 (ime-core's `KeyboardSizes`, `KeyboardHeightLevels`, `KeyboardHeightCap`, `ImeRoom` and
 //! `LevelPick`): at 跟随主题 the theme's where it gives one, else the setting's numbers; [keys_height] comes after.
 
-use youmo_scene::engine::env::Env;
-use youmo_scene::engine::expand;
-use youmo_scene::kt::{OMap, first_min_by, round_int};
-use youmo_scene::layout::model::{Fragment, Layout};
+use youmo_scene::kt::{first_min_by, round_int};
 use youmo_scene::theme::model::KeyboardSizes as ThemeSizes;
 use youmo_scene::theme::values::Twin;
 
@@ -272,12 +269,6 @@ pub fn keys_height(requested: i32, room: &Room) -> i32 {
 pub fn row_units(heights: &[f64]) -> f64 {
     let heights = || heights.iter().copied().filter(|h| *h > 0.0);
     heights().reduce(f64::max).map_or(DEFAULT_ROWS, |tallest| heights().sum::<f64>() / tallest)
-}
-
-/// As the keyboard and settings expand it (注音's five); four where it does not expand.
-pub fn layout_row_units(layout: &Layout, fragments: &OMap<String, Fragment>, env: &Env) -> f64 {
-    let rows = expand::rows(layout, fragments, env, None).or_null();
-    rows.map_or(DEFAULT_ROWS, |rows| row_units(&rows.iter().map(|r| r.height).collect::<Vec<_>>()))
 }
 
 /// Room the docked keyboard and app share: the IME window less the nav bar room the input view keeps. One sum for the first

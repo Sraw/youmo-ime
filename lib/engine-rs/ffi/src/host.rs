@@ -886,6 +886,7 @@ impl RustHost {
         self.act(time, |c| c.trigger_quick_phrase())
     }
 
+    /// For engine-binding's host scripts alone: the app never asks it.
     pub fn refresh_quick_phrase(&self, time: Time) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.refresh_quick_phrase())
     }
@@ -910,7 +911,7 @@ impl RustHost {
     /// [options] the engine options' file text; [stand_in]: not the user's, which are not read (yet) or did not read.
     pub fn configure(&self, time: Time, options: String, stand_in: bool) -> Result<RsHostOut, EngineError> {
         let mut o = EngineOptions::new();
-        o.load(&options, false);
+        o.load(&options);
         o.stand_in = stand_in;
         self.act(time, |c| c.configure(&o))
     }

@@ -9,7 +9,6 @@ pub const MIN_CHANNELS: i32 = 1;
 pub const MAX_CHANNELS: i32 = 2;
 pub const MIN_RATE: i64 = 8000;
 pub const MAX_RATE: i64 = 48000;
-pub const MAX_SOUNDS: usize = 16;
 /// Over all of a theme's files: a player keeps them decoded for as long as the theme is used.
 pub const MAX_FILES: usize = 64;
 pub const MAX_DECODED: i64 = 8 << 20;

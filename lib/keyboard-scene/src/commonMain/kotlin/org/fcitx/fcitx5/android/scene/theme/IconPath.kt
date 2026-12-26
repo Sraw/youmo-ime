@@ -34,30 +34,10 @@ object IconPath {
     /** [d] read, at most [budget] numbers in it. */
     fun parse(d: String, budget: Int = SvgSubset.MAX_NUMBERS): Read = Reader(d, budget).read()
 
-    /** [segments] as absolute path data, what `Path2D` takes. */
-    fun text(segments: List<Segment>): String = buildString {
-        for (s in segments) {
-            if (isNotEmpty()) append(' ')
-            when (s) {
-                is Segment.Move -> append("M").append(n(s.x)).append(' ').append(n(s.y))
-                is Segment.Line -> append("L").append(n(s.x)).append(' ').append(n(s.y))
-                is Segment.Quad -> append("Q").append(n(s.cx)).append(' ').append(n(s.cy)).append(' ').append(n(s.x)).append(' ').append(n(s.y))
-                is Segment.Cubic -> append("C").append(n(s.c1x)).append(' ').append(n(s.c1y)).append(' ').append(n(s.c2x)).append(' ')
-                    .append(n(s.c2y)).append(' ').append(n(s.x)).append(' ').append(n(s.y))
-                Segment.Close -> append("Z")
-            }
-        }
-    }
-
-    // a whole number without ".0"; for the web's Path2D only (jsMain): the JVM writes 1e7 and past, and below 1e-3,
-    // as "1.0E7", which is no path data, where JS writes "10000000" (and 1e-7 as "1e-7", which is)
-    private fun n(v: Double): String = if (v == kotlin.math.floor(v) && abs(v) < WHOLE) v.toLong().toString() else v.toString()
-
     /** Whether [segments] draw anything: some segment past a move (a lone M, or Ms only, fills nothing). */
     fun draws(segments: List<Segment>): Boolean = segments.any { it !is Segment.Move && it != Segment.Close }
 
     private const val COMMANDS = "MmLlHhVvCcSsQqTtAaZz"
-    private const val WHOLE = 1e15
 
     // the arity of each command's argument group
     private fun arity(c: Char): Int = when (c.uppercaseChar()) {

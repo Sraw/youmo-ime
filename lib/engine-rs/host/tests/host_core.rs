@@ -673,7 +673,7 @@ fn the_globe_key_enumerates_the_group_round_english_then_back_to_pinyin() {
 fn engine_options_reach_the_router_and_the_engines() {
     let mut m = Mods::new();
     let mut options = EngineOptions::new();
-    options.load("PageSize=9\n", false);
+    options.load("PageSize=9\n");
     m.core.configure(&options);
     assert_eq!(9, m.core.router.options.page_size);
     assert!(m.core.router.options.english_suggest);
@@ -685,7 +685,7 @@ fn a_new_shuangpin_scheme_tells_shuangpins_keyboard_anew() {
     const SHUANGPIN: &str = youmo_engine::runtime::im::SHUANGPIN;
     let options = |text: &str| {
         let mut o = EngineOptions::new();
-        o.load(text, false);
+        o.load(text);
         o
     };
     let mut m = Mods::new();

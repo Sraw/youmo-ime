@@ -7,6 +7,9 @@ use crate::jtext::{Text, among, replace, trim_end, trim_start_by, u16s};
 
 /// polish-tagger.json's `after` labels' characters.
 pub const TAGGED: &str = "，。？！、…：；“”";
+/// What Fun-ASR writes: [TAGGED], their ASCII forms and quotes, but not ' (don't); and [SEAM]. One of these at a talk's
+/// end the recognizer put there itself, so it stays.
+pub const RECOGNIZED: &str = "，。？！、…：；“”,.?!:;\"‘’\u{2063}";
 /// What the live text trims at a joint and an end.
 pub const JOINING: &str = "，。？！、；：,.?!;:…";
 /// Not 「.」 (3.5), 「：」 (what follows belongs to it) nor 「…」.

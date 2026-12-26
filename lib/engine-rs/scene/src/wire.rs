@@ -428,17 +428,6 @@ pub fn key_lists_of(
         .collect()
 }
 
-/// Kotlin `DefaultMarks` of [l] as EnvJson's `marks` member: its keys' corners with no setting of the user's,
-/// [punctuation] mapping those typed as keys.
-pub fn layout_marks(l: &LayoutText, punctuation: &OMap<String, String>) -> Option<String> {
-    use crate::keys::default_marks;
-    let read = layout_read(l);
-    let (layout, fragments) = read.as_ref().as_ref().ok()?;
-    let variant = default_marks::variant_of(layout, None);
-    let nodes = default_marks::nodes(layout, fragments);
-    Some(default_marks::json(&default_marks::shortcuts(&variant, punctuation, true, &nodes)))
-}
-
 /// Its keys' corners, each way of a key as [way] has it.
 pub fn layout_marks_by(
     l: &LayoutText,

@@ -15,7 +15,7 @@ import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 
 /**
  * Whether a theme leaves a key that typing needs blank, asked of the engine itself ([SceneBuilder.blanks]) so it is what
- * the keyboard would draw. One rule for the app's import (ThemePackCheck) and the theme maker's save (YoumoEngine).
+ * the keyboard would draw. The app's import asks it (ThemePackCheck); the theme maker's save asks scene's `blank_keys`.
  * An image that shows nothing still passes: only its header is read at import.
  */
 object BlankKeys {

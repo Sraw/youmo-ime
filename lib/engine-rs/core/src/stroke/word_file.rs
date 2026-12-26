@@ -4,12 +4,13 @@
 //! [`StrokeWords`](super::StrokeWords)' buckets as a file: in the text pack, or a cache beside the user's where the
 //! pack has none. Scoring every word takes seconds on a phone, which no key may wait for.
 
+use super::Strokes;
 use super::words::{BUCKETED, MAX_LENGTH, MIN_LENGTH};
-use super::{Strokes, float_to_int_bits};
 use crate::data::write::{BitWriter, Container, Sink, meta_bytes, packed, width_for};
-use crate::data::{BitPacked, Bytes, DataError, DataFile, Result, Vocabulary, java_max};
+use crate::data::{BitPacked, Bytes, DataError, DataFile, Result, Vocabulary};
 use crate::platform::LogFile;
 use crate::user::dictionary_file::DictionaryFile;
+use crate::util::{float_to_int_bits, java_max};
 use std::io::{self, Write};
 use std::ops::Range;
 use std::sync::atomic::{AtomicU32, Ordering};

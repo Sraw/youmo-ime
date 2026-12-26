@@ -708,7 +708,7 @@ fn style(
             oput(&mut values, prop, v);
         }
     }
-    reserved += sizes_and_reserved(el, &mut a, colors, sels, &mut values);
+    reserved += sizes_and_reserved(el, &mut a, sels, &mut values);
     reserved += features::old_sticker(&mut values, el.line, a.problems);
     a.done();
     if selectors.is_some() {
@@ -735,7 +735,6 @@ fn style(
 fn sizes_and_reserved(
     el: &XmlElement,
     a: &mut Attributes<'_>,
-    colors: &HashSet<&str>,
     sels: &[Selector],
     values: &mut OMap<String, Value>,
 ) -> i32 {
@@ -775,7 +774,7 @@ fn sizes_and_reserved(
     } else {
         &[]
     };
-    sized + ignored + reserved_props(el, a, colors, skip)
+    sized + ignored + reserved_props(el, a, skip)
 }
 
 fn grip(el: &XmlElement, a: &mut Attributes<'_>, values: &mut OMap<String, Value>) {
@@ -813,9 +812,6 @@ fn frame(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: &mut Pro
 
 // a later version's, or an input method the app lacks (misspelt, a missing table)
 fn selector_warnings(el: &XmlElement, p: &mut Problems, sels: &[Selector]) {
-    for r in distinct(sels.iter().filter_map(Selector::reserved)) {
-        p.warn(el.line, ignored(&r));
-    }
     let ims = distinct(
         sels.iter()
             .flat_map(|s| s.scenes.iter())
@@ -1315,20 +1311,13 @@ fn sizes(el: &XmlElement, a: &mut Attributes<'_>, sels: &[Selector], values: &mu
     ignored_n
 }
 
-fn reserved_props(el: &XmlElement, a: &mut Attributes<'_>, colors: &HashSet<&str>, skip: &[&str]) -> i32 {
+fn reserved_props(el: &XmlElement, a: &mut Attributes<'_>, skip: &[&str]) -> i32 {
     let given: Vec<&str> =
         values::RESERVED_NAMES.iter().copied().filter(|x| el.get(x).is_some() && !skip.contains(x)).collect();
     for prop in &given {
-        let Some(list) = a.value(prop, &format!("a value of {prop}"), |raw| values::reserved(prop, raw).flatten())
-        else {
-            continue;
-        };
-        for r in list.iter().flat_map(ColorExpr::refs) {
-            if !colors.contains(r.as_str()) {
-                a.problem(format!("@{r} is no colour"));
-            }
+        if a.value(prop, &format!("a value of {prop}"), |raw| values::reserved(prop, raw)).is_some() {
+            a.problems.warn(el.line, ignored(&format!("{prop}=")));
         }
-        a.problems.warn(el.line, ignored(&format!("{prop}=")));
     }
     given.len() as i32
 }

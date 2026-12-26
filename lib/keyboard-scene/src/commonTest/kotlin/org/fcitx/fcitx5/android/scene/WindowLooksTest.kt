@@ -226,7 +226,7 @@ class WindowLooksTest {
         for (style in read) assertEquals(emptyList(), warnings(withStyle(style)), style)
         // each a widget now, under a scene too
         for (w in listOf("frame", "handle", "side-button", "split-gap", "navbar")) {
-            assertNull(assertNotNull(Selector.parse("@dark $w"), w).reserved, w)
+            assertNotNull(Selector.parse("@dark $w"), w)
         }
     }
 }

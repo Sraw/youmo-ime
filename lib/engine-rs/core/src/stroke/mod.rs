@@ -24,7 +24,6 @@ mod session;
 pub mod session_dump;
 mod shape;
 mod strokes;
-mod unicode;
 pub mod word_file;
 mod words;
 
@@ -55,7 +54,7 @@ pub type TextTo<'d, T> = Box<dyn Fn(&[u16]) -> T + 'd>;
 /// Told a text (a forgotten prediction's).
 pub type TextSink<'d> = Box<dyn FnMut(&[u16]) + 'd>;
 
-/// 笔画's screen keys as its session reads them, `StrokeKeys` of `engine/stroke/StrokeKeys.kt`: private use, so a
+/// 笔画's screen keys as its session reads them: private use, so a
 /// hardware `h` or `'` stays apart from the screen's.
 pub struct StrokeKeys;
 
@@ -94,24 +93,6 @@ impl StrokeKeys {
     }
 }
 
-/// Java's `Float.compare`, which Kotlin's `Float.compareTo` and its sorts use: -0 below +0, NaN above all.
-#[inline]
-pub(crate) fn java_compare(a: f32, b: f32) -> std::cmp::Ordering {
-    if a < b {
-        std::cmp::Ordering::Less
-    } else if a > b {
-        std::cmp::Ordering::Greater
-    } else {
-        float_to_int_bits(a).cmp(&float_to_int_bits(b))
-    }
-}
-
-/// `Float.floatToIntBits`: every NaN as the one canonical NaN.
-#[inline]
-pub(crate) fn float_to_int_bits(f: f32) -> i32 {
-    if f.is_nan() { 0x7fc0_0000 } else { f.to_bits() as i32 }
-}
-
 /// Text as the Kotlin engine's `String`: UTF-16 units.
 pub(crate) fn utf16(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
@@ -123,13 +104,6 @@ mod session_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn floats_compare_as_javas() {
-        assert!(java_compare(-0.0, 0.0).is_lt());
-        assert!(java_compare(f32::NAN, f32::INFINITY).is_gt());
-        assert!(java_compare(f32::NEG_INFINITY, -1.0).is_lt());
-    }
 
     #[test]
     fn screen_keys_read_as_the_pattern_has_them() {

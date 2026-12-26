@@ -418,8 +418,7 @@ fn a_learned_word_is_listed_and_forgotten_for_the_next_open() {
     // the app's word page: another open of the same directory, as the keyboard has let go
     let mut page = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(page.learned_words().unwrap(), learned, "kept across opens");
-    assert!(page.forget(&w.text, &w.pinyin).unwrap());
-    assert!(!page.forget(&w.text, &w.pinyin).unwrap(), "forgotten already");
+    page.remove_words(WordKind::Learned, &page.user_words(WordKind::Learned).unwrap()).unwrap();
     assert!(page.close(5000).unwrap());
     let t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(t.learned_words().unwrap(), Vec::<LearnedWord>::new());
@@ -508,14 +507,14 @@ fn a_slow_disk_holds_up_no_key_and_another_process_sees_all_or_what_was_written_
     let _slowed = Slowed;
     youmo_engine_ffi::slow_engine_writes(1000);
     let mut first = open(NOW).unwrap();
-    first.set_model_level("LOW").unwrap();
+    first.set_options("LOW", &[]).unwrap();
     let was = log();
     pick(&mut first);
     assert_eq!(log(), was, "not written yet");
     assert_eq!(first.close(0), Ok(false));
     assert_eq!(open(Duration::from_millis(50)).err(), Some(OpenError::Busy), "kept until it is");
     let mut second = open(Duration::from_secs(20)).unwrap();
-    second.set_model_level("LOW").unwrap();
+    second.set_options("LOW", &[]).unwrap();
     assert!(log().len() > was.len() && log().starts_with(&was));
     // to be suspended: what is not written yet is given up, said, and nothing goes over the next one's writes
     let was = log();
@@ -735,11 +734,11 @@ fn keys_by_name() {
 fn the_model_level_is_taken_by_its_names_alone_and_typing_goes_on() {
     let mut t = Typist::open(&pack("level"), None, ZONE, NOW).unwrap();
     for level in ["LOW", "MEDIUM", "HIGH"] {
-        t.set_model_level(level).unwrap();
+        t.set_options(level, &[]).unwrap();
     }
-    assert!(t.set_model_level("high").is_err(), "the engine would read it as HIGH");
-    assert!(t.set_model_level("BOGUS").is_err());
-    t.set_model_level("LOW").unwrap();
+    assert!(t.set_options("high", &[]).is_err(), "the engine would read it as HIGH");
+    assert!(t.set_options("BOGUS", &[]).is_err());
+    t.set_options("LOW", &[]).unwrap();
     assert_eq!(typed(&mut t, "ni").candidates, core_page("ni"));
     assert!(t.mapped().unwrap().iter().any(|m| m.contains("pinyin.data")), "{:?}", t.mapped());
 }
@@ -1026,11 +1025,10 @@ fn fuzzy_pairs_are_taken_by_their_names_and_read_as_the_core_reads_them() {
     let plain = core_page("li");
     let with = core_page_with("li", fuzzy);
     assert_ne!(plain, with, "the fixture reads li apart from ni");
-    t.set_settings("HIGH", &["L_N".to_string()]).unwrap();
+    t.set_options("HIGH", &[("Fuzzy/L_N".into(), "True".into())]).unwrap();
     assert_eq!(typed(&mut t, "li").candidates, with);
     t.reset().unwrap();
-    assert!(t.set_settings("HIGH", &["l_n".to_string()]).is_err(), "the engine would drop it");
-    t.set_settings("HIGH", &[]).unwrap();
+    t.set_options("HIGH", &[]).unwrap();
     assert_eq!(typed(&mut t, "li").candidates, plain);
 }
 
@@ -1048,7 +1046,7 @@ fn a_layouts_own_groups_type_pinyin() {
     assert!(first.candidates.contains(&core_page("ni")[0]), "{first:?}");
     t.reset().unwrap();
     // the settings sent anew keep them
-    t.set_settings("HIGH", &[]).unwrap();
+    t.set_options("HIGH", &[]).unwrap();
     assert!(typed(&mut t, &keys).candidates.contains(&core_page("ni")[0]));
     t.reset().unwrap();
     t.set_own_keys(None).unwrap();

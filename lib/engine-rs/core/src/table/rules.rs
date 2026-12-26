@@ -15,7 +15,7 @@ struct Rule {
     parts: Vec<Part>,
 }
 
-/// A table's 组词规则 as libime reads them (`table/PhraseRules.kt`): `e2=p11+p12+p21+p22` codes a two-character
+/// A table's 组词规则 as libime reads them: `e2=p11+p12+p21+p22` codes a two-character
 /// phrase from the first two keys of each, `a4=p11+p21+p31+n11` one of four or more (`n` counts characters from
 /// the end); a key index may be a letter counting from the code's end (`z` last). The first rule that applies wins.
 pub struct PhraseRules {
@@ -118,12 +118,6 @@ pub fn code_points(text: &[u16]) -> Vec<&[u16]> {
     out
 }
 
-/// `codePointCount` of the whole of [text].
-pub fn code_point_count(text: &[u16]) -> usize {
-    let pairs = text.windows(2).filter(|w| is_high(w[0]) && is_low(w[1])).count();
-    text.len() - pairs
-}
-
 fn is_high(c: u16) -> bool {
     (0xd800..0xdc00).contains(&c)
 }
@@ -220,7 +214,6 @@ mod tests {
     fn counts_code_points() {
         let t = u("𠜎字");
         assert_eq!(code_points(&t).len(), 2);
-        assert_eq!(code_point_count(&t), 2);
-        assert_eq!(code_point_count(&[0xd800, 0xd800]), 2);
+        assert_eq!(code_points(&[0xd800, 0xd800]).len(), 2);
     }
 }

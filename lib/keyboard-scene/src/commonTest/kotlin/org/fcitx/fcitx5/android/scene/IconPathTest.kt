@@ -112,10 +112,5 @@ class IconPathTest {
         assertEquals(IconPath.Read.TooMany, IconPath.parse("M0 0 1 1", budget = 3))
     }
 
-    @Test
-    fun theTextIsWhatTheWebDraws() {
-        assertEquals("M1 2 L3.5 4 Q1 1 2 2 C1 2 3 4 5 6 Z", IconPath.text(ok("M1 2l2.5 2Q1 1 2 2C1 2 3 4 5 6z")))
-    }
-
     private fun r(v: Double) = kotlin.math.round(v * 1e6) / 1e6 + 0.0
 }

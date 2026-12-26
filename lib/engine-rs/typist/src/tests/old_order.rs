@@ -44,8 +44,6 @@ fn an_old_first_stays_till_the_stored_settings_are_told_and_then_goes_by_them() 
     let others = |t: &mut Typist| {
         t.set_method(im::WUBI, true).unwrap();
         t.set_use_habits(true).unwrap();
-        t.set_model_level("LOW").unwrap();
-        t.set_settings("HIGH", &["L_N".to_string()]).unwrap();
     };
     assert_eq!(phone.run(others), as_it_was, "what else a host calls says nothing of 调频");
     let told = phone.run(|t| {

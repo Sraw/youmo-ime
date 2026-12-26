@@ -15,8 +15,8 @@ import org.fcitx.fcitx5.android.scene.layout.Row
 import org.fcitx.fcitx5.android.scene.layout.Text
 
 /**
- * The marks a layout's keys draw with no setting of the user's (C2: the theme maker's, and the app's
- * on a new install): each named key's two slots as [SlotDefaults] has them, a first as its long press's
+ * The marks a layout's keys draw with no setting of the user's. The keyboard's are board's, in Rust; [shortcuts] and [json]
+ * are for this module's tests: each named key's two slots as [SlotDefaults] has them, a first as its long press's
  * ([KeyDefaults]) shown as the punctuation maps it. Keyed as MarkSettings.shortcuts is (`full/q:up`).
  */
 object DefaultMarks {

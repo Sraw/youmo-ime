@@ -98,8 +98,6 @@ pub fn files(theme: &Theme) -> Files {
     }
 }
 
-pub const REQUIRED_ROLES: [&str; 4] = blank_keys::REQUIRED_ROLES;
-
 /// The first found, on the app's and the pack's boards; `blank_keys::find` asks the engine's own drawing.
 pub fn hides_required(theme: &Rc<Theme>, boards: &[Board]) -> Vec<Blank> {
     blank_keys::find(theme, boards, 1)

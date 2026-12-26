@@ -631,6 +631,7 @@ mod tests {
         let readings = include_str!("../../../../harmony/entry/src/main/ets/ime/Readings.ets");
         assert!(readings.contains(&format!("const READING_SCALE = {};", youmo_board::bar_layout::READING_SCALE)));
         assert!(readings.contains(&format!("const READING_LINE = {};", youmo_board::bar_layout::READING_LINE)));
+        assert!(readings.contains(&format!("const HINT_FLOOR = {};", youmo_board::bar_layout::HINT_FLOOR_SP)));
     }
 
     // @Uat("MN-06")

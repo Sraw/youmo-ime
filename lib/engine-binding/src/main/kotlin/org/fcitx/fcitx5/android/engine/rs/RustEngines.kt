@@ -645,8 +645,6 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun importedWords(batch: Int?): List<ImportLayer.Word> = door { rust.importedWords(batch) }.map { ImportLayer.Word(it.text, it.pinyin, it.batch) }
 
-    override fun exportWords(): List<String> = door { rust.exportWords() }
-
     override fun reload() {
         heldOf = null
         holdsNone = null

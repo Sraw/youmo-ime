@@ -1145,7 +1145,6 @@ fn words_of(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings) 
     Some(Words::new(out))
 }
 
-// [word] read along [graph] from [from] to [to], each syllable spelt
 /// `syllableEnds`: where the syllables of [c] end, read from [start] by [read]; a piece no word reads, at its end.
 fn syllable_ends(start: usize, c: &Cand, mut read: impl FnMut(usize, usize, i32) -> Option<Reading>) -> Vec<usize> {
     let mut from = start;

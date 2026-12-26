@@ -15,7 +15,7 @@ use std::rc::Rc;
 use youmo_scene::built_in::{LAYOUTS, THEMES};
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::check::{self, Sources};
-use youmo_scene::layout::{key_data, pack_layouts, reader as layouts};
+use youmo_scene::layout::{key_data, pack_layouts, reader as layouts, user};
 use youmo_scene::parsed::{Parsed, safely};
 use youmo_scene::pet;
 use youmo_scene::theme::blank_keys::Board;
@@ -119,21 +119,16 @@ fn text(file: &Path) -> Result<String, Fault> {
 
 pub struct Checks<'a> {
     app_version: &'a str,
-    sources: OnceCell<Sources>,
     boards: OnceCell<Vec<Board>>,
 }
 
 impl<'a> Checks<'a> {
     pub fn new(app_version: &'a str) -> Self {
-        Checks { app_version, sources: OnceCell::new(), boards: OnceCell::new() }
+        Checks { app_version, boards: OnceCell::new() }
     }
 
-    pub fn sources(&self) -> &Sources {
-        self.sources.get_or_init(|| {
-            let all = LAYOUTS.iter().map(|(n, t)| (n.to_string(), t.to_string()));
-            let (fragments, layouts) = all.partition(|(n, _)| pack_layouts::FRAGMENTS.contains(&n.as_str()));
-            Sources::new(layouts, fragments)
-        })
+    pub fn sources(&self) -> &'static Sources {
+        user::sources()
     }
 
     pub fn boards(&self) -> &[Board] {

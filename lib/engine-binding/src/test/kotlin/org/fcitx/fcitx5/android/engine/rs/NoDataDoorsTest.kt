@@ -108,7 +108,6 @@ class NoDataDoorsTest {
         "dropImport/1" to userData { dropImport(1) },
         "restoreImport/1" to userData { restoreImport(1) },
         "importedWords/1" to userData { importedWords(null) },
-        "exportWords/0" to userData { exportWords() },
         "voiceRemember/1" to userData { voiceRemember(ask) },
         "voiceForget/1" to userData { voiceForget(ask) },
         "rareHeld/2" to userData { rareHeld(listOf("臺")) },

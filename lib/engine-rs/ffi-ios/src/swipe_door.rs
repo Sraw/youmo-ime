@@ -205,8 +205,7 @@ pub fn swipe_commands(stored: Option<String>) -> Vec<String> {
 }
 
 /// The commands a scroll list's 加命令… offers.
-#[uniffi::export]
-pub fn scroll_commands() -> Vec<String> {
+fn scroll_commands() -> Vec<String> {
     offered_here(scroll_list_store::commands(), None)
 }
 

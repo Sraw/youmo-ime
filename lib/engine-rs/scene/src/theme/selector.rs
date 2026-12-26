@@ -159,11 +159,6 @@ impl Selector {
         (a * WEIGHT + b) * WEIGHT + c
     }
 
-    /// Kotlin `reserved`: none reserved in this version.
-    pub fn reserved(&self) -> Option<String> {
-        None
-    }
-
     /// The bar's button `toolbar/<icon name>` selects: spelled as a key, so apps before 0.8.1 take it for a board they lack.
     pub fn tool(&self) -> Option<&str> {
         if self.widget == "key" && self.board.as_deref() == Some(TOOLBAR) { self.key.as_deref() } else { None }

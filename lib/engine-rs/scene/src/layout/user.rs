@@ -3,6 +3,7 @@
 use super::check::{self, Finding, Report, Sources};
 use super::key_data::{self, Mode};
 use super::model::{Fragment, Key, KeyAttrs, Layout, Part, Text};
+use super::pack_layouts::FRAGMENTS;
 use super::reader;
 use crate::built_in;
 use crate::engine::measure::{FixedMeasurer, Material};
@@ -15,9 +16,6 @@ use crate::theme::model::Theme;
 use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::OnceLock;
-
-/// Boards no keyboard is, only included in one.
-const FRAGMENTS: [&str; 1] = ["grouped-bottom"];
 
 /// `CustomLayouts.sources`: the app's boards and fragments.
 pub fn sources() -> &'static Sources {
