@@ -194,7 +194,7 @@ final class QuickInputHarnessTests: HarnessCase {
         XCTAssertEqual(try QuickPhrases(host: XCTUnwrap(ClipStore.host)).list().entries.count, 1)
     }
 
-    /// Nothing to save is said as such, what a paste says of the rest as it says it; a clip history not written is no matter
+    /// Nothing to save is said as such, the rest as a paste says it but for its advice to paste; a clip history not written is no matter
     /// of the phrase's. The list open shows the save and its 撤销.
     // @Uat("QU-331")
     func testAddSaysWhatAPasteSays() throws {
@@ -206,7 +206,7 @@ final class QuickInputHarnessTests: HarnessCase {
             XCTAssertTrue(h.until { self.notice == said }, notice, line: line)
         }
         add("", "没读到：系统没允许，或里面没有文字")
-        add(String(repeating: "字", count: 400_000), "内容太长，键盘不读，请用系统的粘贴")
+        add(String(repeating: "字", count: 400_000), "内容太长，键盘不读，没存")
         // the paste allowed only once 快速输入 is open again
         quick()
         PhraseActs.save("上门取件", sensitive: false, shows: true, KeyboardViewController.clipboardHost(h.controller))

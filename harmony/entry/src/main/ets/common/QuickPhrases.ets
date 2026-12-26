@@ -122,7 +122,7 @@ export function phrasesImportSaid(r: ImportedPhrases): string {
   if (r.overLimit > 0) {
     said += `；另有 ${r.overLimit} 条没导入：最多 ${MAX_ENTRIES} 条`;
   }
-  return r.keyless === 0 ? said : `${said}；其中 ${r.keyless} 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上`;
+  return r.keyless === 0 ? said : `${said}；其中 ${r.keyless} 条没有英文关键词（原来用中文的，旧关键词在注释里），在「待补关键词」里补上`;
 }
 
 // a clip's menu by the names clipActions gives

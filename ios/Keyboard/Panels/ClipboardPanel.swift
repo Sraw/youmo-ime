@@ -55,6 +55,7 @@ final class ClipboardPanel: UIView {
                 return !done ? .failed : kept ? .kept : .refused
             },
             empty: empty,
+            saving: quiet,
             say: { host.say($0, nil) },
             sayOnce: host.sayOnce,
             done: done,
