@@ -660,7 +660,7 @@ final class KeyboardViewController: UIInputViewController {
         if !Shared.readOnly { self?.keys.touches.feedback.press(sound) }
     }
 
-    private static func clipboardHost(_ c: KeyboardViewController?) -> ClipboardPanel.Host {
+    static func clipboardHost(_ c: KeyboardViewController?) -> ClipboardPanel.Host {
         ClipboardPanel.Host(
             type: { [weak c] text, hidden in
                 c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text, paste: true, hidden: hidden) }
@@ -669,6 +669,7 @@ final class KeyboardViewController: UIInputViewController {
             sayOnce: { [weak c] in c?.notices.say($0, lasts: Notices.once) },
             close: { [weak c] in c?.panels.close() },
             changed: { [weak c] in c?.panels.reload() },
+            phrases: { [weak c] in c?.panels.phrasesChanged() },
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
             password: { [weak c] in c?.traits.password ?? true },
             learned: { [weak c] in c?.learning ?? false },
@@ -696,10 +697,12 @@ final class KeyboardViewController: UIInputViewController {
     /// was last copied.
     private func addPhrase(folder: String) {
         guard !Shared.readOnly else { return notices.say(FullAccess.adding) }
+        // a web page's password shown by its eye is no secure field any more
+        guard !password else { return notices.say(PhraseActs.refused["sensitive"] ?? "") }
         guard let text = proxy.selectedText, !text.isEmpty else { return panels.addCopied(folder: folder) }
         // the middle of a long selection is not told
         guard selectionKnown(selected: text), !text.contains("\u{FFFC}") else { return notices.say(PhraseActs.cut) }
-        PhraseActs.save(text, sensitive: false, folder: folder, shows: true, Self.clipboardHost(self).say)
+        PhraseActs.save(text, sensitive: false, folder: folder, shows: true, Self.clipboardHost(self))
     }
 
     func showPicker() {

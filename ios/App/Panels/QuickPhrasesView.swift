@@ -35,9 +35,8 @@ enum PhraseWords {
 
     /// quick_phrase_keyless_banner; nil: every phrase has its keyword.
     static func keyless(_ list: QuickPhraseList) -> String? {
-        let all = list.entries.filter(\.key.isEmpty), n = all.count
-        if all.contains(where: { $0.note == ClipWords.phraseNote }) { return "有 \(n) 条还没有关键词，打字找不到它们。点「待补关键词」给它们补上。" }
-        return n == 0 ? nil : "有 \(n) 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。"
+        let n = list.entries.filter(\.key.isEmpty).count
+        return n == 0 ? nil : "有 \(n) 条没有关键词，打字找不到，条目都还在。原来用中文关键词的，旧关键词在注释里。点「待补关键词」给它们补上。"
     }
 }
 

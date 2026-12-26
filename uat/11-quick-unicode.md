@@ -161,7 +161,7 @@
 ### QU-27 [P0] 升级、旧备份、旧 `.mb`：关键词里的中文转成注释，转不出关键词的列出待补
 - **前提**：0.5.x 存过 `#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`（关键词开头就是中文），用过其中几条。
 - **操作**：装新版覆盖升级（或在新版里恢复 0.5.x 的备份，或导入 0.5.x 导出的 / 电脑上 fcitx5 的 `.mb`）；打开快速输入页；点「待补关键词」，点开「地址」那条补关键词 `dz`；导出。
-- **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条原来的关键词是中文……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
+- **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条没有关键词……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
 - **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` 见 Rust `a_file_of_now_a_build_before_wrote_again_reads_as_it_was_meant_not_with_bars_piled_up`；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」见 Rust `a_key_that_was_a_bar_alone_is_kept_as_its_note_and_one_with_neither_is_no_entry`；5000 字上限和重复见 Rust `version2_keeps_the_content_limit_and_each_entry_once`；设备上的读法见 QU-25。
 
 ### QU-28 [P2] [共用] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
@@ -225,9 +225,9 @@
 
 ### QU-331 [P1] iOS：「＋添加」存选中的字，没选中就存刚复制的
 - **前提**：B0，iOS，开了允许完全访问。
-- **操作**：在备忘录里选中一段两行的字，进快速输入点「＋添加」，点提示旁的「撤销」；取消选中，复制别的一段，再点「＋添加」；同一段再点一次；从密码管理器复制一个密码再点；选中上千字再点；清空剪贴板再点；在列表的一个目录里点。关掉允许完全访问再点一次。
-- **预期**：存的是选中的原文（换行也在），提示「已存为快速输入：」加开头几个字，撤销后没有这条，框里的字不变；没选中时存刚复制的，系统问允许粘贴时点允许；重复的说「快速输入里已经有这一条」，密码说「敏感内容不存成快速输入」，太长的选区说读不全没存，没东西时说先选中或复制；目录里点的进那个目录。App 的快速输入页「待补关键词」里有它，注释是「键盘上存的」。没开完全访问时说「没开「允许完全访问」，键盘存不了快速输入：在 App 里添加」，什么都没变。
-- **iOS**：harness 测试 testAddSavesTheSelectionOrTheCopy、testTheListIsSeenByFolders（QuickInputHarnessTests）、testQuickPhrasesSayWhy（FullAccessHarnessTests）；Rust `youmo-kept` 的 `a_text_is_saved_once_and_not_a_secret_or_too_long`；系统的询问真机手工看。
+- **操作**：在备忘录里选中一段两行的字，进快速输入点「＋添加」，点提示旁的「撤销」；取消选中，复制别的一段，再点「＋添加」；同一段再点一次；从密码管理器复制一个密码再点；选中上千字再点；清空剪贴板再点；系统问允许粘贴时先不点，再进快速输入，点允许，再点「撤销」；复制超过 1 MB 的字再点；在列表的一个目录里点。关掉允许完全访问再点一次。
+- **预期**：存的是选中的原文（换行也在），提示「已存为快速输入：」加开头几个字，撤销后没有这条，框里的字不变；没选中时存刚复制的，系统问允许粘贴时点允许；重复的说「快速输入里已经有这一条」，密码说「敏感内容不存成快速输入」，网页密码框点眼睛显示出来后也这样说，太长的选区说读不全没存，没东西时说先选中或复制；开着的列表里马上有这条，撤销后没了；太大的和系统没允许的，和点「粘贴」说的一样；目录里点的进那个目录。App 的快速输入页「待补关键词」里有它，注释是「键盘上存的」。没开完全访问时说「没开「允许完全访问」，键盘存不了快速输入：在 App 里添加」，什么都没变。
+- **iOS**：harness 测试 testAddSavesTheSelectionOrTheCopy、testAddSaysWhatAPasteSays、testAPasswordShownIsNotSaved、testTheListIsSeenByFolders（QuickInputHarnessTests）、testQuickPhrasesSayWhy（FullAccessHarnessTests）；Rust `youmo-kept` 的 `a_text_is_saved_once_and_not_a_secret_or_too_long`；系统的询问真机手工看。
 
 ### QU-332 [P1] iOS：长按自己的快速输入能删，删了能撤销
 - **前提**：B0，iOS，存了两条快速输入（一条有注释）；开了允许完全访问。
@@ -252,7 +252,7 @@
 ### QU-320 [P0] 鸿蒙：导入旧 `.mb`，关键词里的中文转成注释，转不出关键词的列出待补
 - **前提**：鸿蒙，B0；「下载」里有 `.mb`：`#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`。
 - **操作**：**快速输入 → 导入** 选它；键盘上打开快速输入，什么都不打看候选；回页上点「待补关键词 (1)」，点那一条补 `dz`；键盘上快速输入打 dz。
-- **预期**：目录条上面写着「有 1 条原来的关键词是中文，转不出英文关键词……」；三条都在，关键词 `#wz`、注释「百度」「新浪」，另一条写「（没有关键词）」、注释「地址」；什么都不打时键盘上也列出它；补上后「待补关键词」和上面那句没了，打 dz 第一个是「北京市海淀区」。
+- **预期**：目录条上面写着「有 1 条没有关键词……」；三条都在，关键词 `#wz`、注释「百度」「新浪」，另一条写「（没有关键词）」、注释「地址」；什么都不打时键盘上也列出它；补上后「待补关键词」和上面那句没了，打 dz 第一个是「北京市海淀区」。
 
 ### QU-58 [P1] [共用] 快速输入和 Unicode 输入不会同时开着
 - **前提**：B0；**长按数字键** 设为 Unicode 输入。

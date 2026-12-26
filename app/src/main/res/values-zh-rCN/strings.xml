@@ -1903,7 +1903,7 @@
     <string name="quick_phrase_all">全部</string>
     <string name="quick_phrase_unfiled">未分类</string>
     <string name="quick_phrase_keyless_shelf">待补关键词 (%d)</string>
-    <string name="quick_phrase_keyless_banner">有 %d 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。</string>
+    <string name="quick_phrase_keyless_banner">有 %d 条没有关键词，打字找不到，条目都还在。原来用中文关键词的，旧关键词在注释里。点「待补关键词」给它们补上。</string>
     <string name="quick_phrase_folder">目录：%s</string>
     <string name="quick_phrase_folder_pick">放进目录</string>
     <string name="quick_phrase_folder_new">＋目录</string>

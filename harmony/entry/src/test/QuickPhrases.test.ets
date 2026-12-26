@@ -47,7 +47,7 @@ export default function quickPhrasesTest() {
     // @Uat("QU-320")
     it('phrasesWithoutAKeywordSayWhy', 0, () => {
       expect(keylessSaid(0)).assertEqual('');
-      expect(keylessSaid(2).startsWith('有 2 条原来的关键词是中文，转不出英文关键词：')).assertTrue();
+      expect(keylessSaid(2).startsWith('有 2 条没有关键词，')).assertTrue();
     });
 
     it('aShelfGoneIsAll', 0, () => {

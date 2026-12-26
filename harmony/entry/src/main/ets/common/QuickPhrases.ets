@@ -93,7 +93,7 @@ export function phrasesOn(list: QuickPhraseList, shelf: string, query: string): 
 
 // why some have no keyword and what to do of it, over the list as Android's banner; '' for none
 export function keylessSaid(n: number): string {
-  return n === 0 ? '' : `有 ${n} 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。`;
+  return n === 0 ? '' : `有 ${n} 条没有关键词，打字找不到，条目都还在。原来用中文关键词的，旧关键词在注释里。点「待补关键词」给它们补上。`;
 }
 
 // QuickPhraseFragment.save's, for what wrongPhrase names

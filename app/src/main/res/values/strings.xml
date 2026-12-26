@@ -1940,7 +1940,7 @@
     <string name="quick_phrase_all">All</string>
     <string name="quick_phrase_unfiled">No folder</string>
     <string name="quick_phrase_keyless_shelf">Need a key (%d)</string>
-    <string name="quick_phrase_keyless_banner">%d entries had a key in Chinese, which could not become an ASCII key: the old key is now their note, and they are all still here. Tap “Need a key” to give them one.</string>
+    <string name="quick_phrase_keyless_banner">%d entries have no key, so typing does not find them; they are all still here. One whose key was in Chinese now has it as its note. Tap “Need a key” to give them one.</string>
     <string name="quick_phrase_folder">Folder: %s</string>
     <string name="quick_phrase_folder_pick">Put in folder</string>
     <string name="quick_phrase_folder_new">+ Folder</string>

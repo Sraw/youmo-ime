@@ -194,6 +194,53 @@ final class QuickInputHarnessTests: HarnessCase {
         XCTAssertEqual(try QuickPhrases(host: XCTUnwrap(ClipStore.host)).list().entries.count, 1)
     }
 
+    /// Nothing to save is said as such, what a paste says of the rest as it says it; a clip history not written is no matter
+    /// of the phrase's. The list open shows the save and its 撤销.
+    // @Uat("QU-331")
+    func testAddSaysWhatAPasteSays() throws {
+        try launch()
+        func add(_ copied: String, _ said: String, line: UInt = #line) {
+            UIPasteboard.general.string = copied
+            quick()
+            candidate("＋添加").tap()
+            XCTAssertTrue(h.until { self.notice == said }, notice, line: line)
+        }
+        add("", "没读到：系统没允许，或里面没有文字")
+        add(String(repeating: "字", count: 400_000), "内容太长，键盘不读，请用系统的粘贴")
+        // the paste allowed only once 快速输入 is open again
+        quick()
+        PhraseActs.save("上门取件", sensitive: false, shows: true, KeyboardViewController.clipboardHost(h.controller))
+        XCTAssertTrue(candidate("上门取件").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["undo"].tap()
+        XCTAssertFalse(candidate("上门取件").exists)
+        XCTAssertNil(try saved("上门取件"))
+        app.buttons["key-backspace"].tap()
+        // a directory in the clips' place: neither read nor written
+        let clips = h.home.appendingPathComponent("clipboard/clips.json")
+        try? FileManager.default.removeItem(at: clips)
+        try FileManager.default.createDirectory(at: clips.appendingPathComponent("x"), withIntermediateDirectories: true)
+        add("下楼取件", "已存为快速输入：下楼取件")
+        XCTAssertTrue(app.buttons["undo"].exists)
+        XCTAssertNotNil(try saved("下楼取件"))
+    }
+
+    /// A web page's password shown by its eye is no secure field any more: still not saved, nor shown.
+    // @Uat("QU-331")
+    func testAPasswordShownIsNotSaved() throws {
+        try launch()
+        h.otherField(text: "hunter2")
+        h.proxy.isSecureTextEntry = true
+        XCTAssertFalse(h.controller.learning)
+        h.settle()
+        h.proxy.isSecureTextEntry = false
+        h.proxy.select(NSRange(location: 0, length: 7))
+        h.settle()
+        quick()
+        candidate("＋添加").tap()
+        XCTAssertEqual(notice, "敏感内容不存成快速输入")
+        XCTAssertNil(try saved("hunter2"))
+    }
+
     /// An entry of the user's held: 上屏, 复制, 编辑 (the app's) and 删除, which goes from the open list and the file at once and
     /// is back by 撤销; ＋添加 has no menu.
     // @Uat("QU-332")

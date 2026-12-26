@@ -92,7 +92,7 @@ final class PanelPagesTests: XCTestCase {
         var list = try phrases.list()
         XCTAssertEqual(list.entries.map { [$0.key, $0.note, $0.content] },
                        [["#wz", "百度", "www.baidu.com"], ["#wz", "新浪", "www.sina.com.cn"], ["", "地址", "北京市海淀区"]])
-        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条原来的关键词是中文"), true)
+        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条没有关键词"), true)
         let one = try XCTUnwrap(PhraseShelf.keyless.shows(list, "").first)
         var given = one
         given.key = "dz"
@@ -100,8 +100,6 @@ final class PanelPagesTests: XCTestCase {
         list = try phrases.list()
         XCTAssertEqual(list.entries.count, 3)
         XCTAssertNil(PhraseWords.keyless(list))
-        let saved = QuickPhrase(key: "", content: "周报", note: ClipWords.phraseNote, folder: "")
-        XCTAssertEqual(PhraseWords.keyless(QuickPhraseList(entries: [saved], folders: [], off: []))?.hasPrefix("有 1 条还没有关键词"), true)
         XCTAssertEqual(PhraseShelf.keyless.kept(in: list), .all)
         XCTAssertTrue(try String(contentsOf: host.appendingPathComponent("data/quickphrase.d/mine.mb"), encoding: .utf8)
             .hasPrefix("#youmo-quickphrase-v2\n"))

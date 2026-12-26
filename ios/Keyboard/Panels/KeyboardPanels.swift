@@ -231,12 +231,10 @@ final class KeyboardPanels {
     /// ＋添加 with nothing selected: what was last copied, read as 粘贴 reads it.
     func addCopied(folder: String) {
         copyTake?.drop()
-        var from = host.pasting()
-        let say = from.say
-        from.say = { _, _ in say(PhraseActs.nothing, nil) }
-        let take = ClipboardPanel.take(from, type: {
+        let from = host.pasting()
+        let take = ClipboardPanel.take(from, empty: PhraseActs.nothing, quiet: true, type: {
             // passing: on the pasteboard for a moment, never kept
-            PhraseActs.save($0.cleaned, sensitive: $0.sensitive || $0.passing, folder: folder, shows: true, say)
+            PhraseActs.save($0.cleaned, sensitive: $0.sensitive || $0.passing, folder: folder, shows: true, from)
         }, done: {}, kept: {})
         copyTake = take
         take.tapped()
@@ -1032,7 +1030,7 @@ final class KeyboardPanels {
     }
 
     // the list still open as it is now
-    private func phrasesChanged() {
+    func phrasesChanged() {
         if bar.shown.quick { host.reply(Typing.shared.phrasesChanged()) }
     }
 

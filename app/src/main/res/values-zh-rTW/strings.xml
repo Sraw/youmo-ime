@@ -1903,7 +1903,7 @@
     <string name="quick_phrase_all">全部</string>
     <string name="quick_phrase_unfiled">未分類</string>
     <string name="quick_phrase_keyless_shelf">待補關鍵詞 (%d)</string>
-    <string name="quick_phrase_keyless_banner">有 %d 條原來的關鍵詞是中文，轉不出英文關鍵詞：原來的關鍵詞放進了註釋，條目都還在。點「待補關鍵詞」給它們補上。</string>
+    <string name="quick_phrase_keyless_banner">有 %d 條沒有關鍵詞，打字找不到，條目都還在。原來用中文關鍵詞的，舊關鍵詞在註釋裡。點「待補關鍵詞」給它們補上。</string>
     <string name="quick_phrase_folder">目錄：%s</string>
     <string name="quick_phrase_folder_pick">放進目錄</string>
     <string name="quick_phrase_folder_new">＋目錄</string>

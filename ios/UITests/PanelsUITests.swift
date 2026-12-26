@@ -398,8 +398,11 @@ extension TypingUITests {
         candidate("home").tap()
         wait("home")
         panel("quick_input")
+        UIPasteboard.general.string = "上门取件"
         candidate("＋添加").tap()
-        XCTAssertTrue(notice.contains("存"), notice)
+        allowPaste()
+        XCTAssertEqual(notice, "已存为快速输入：上门取件")
+        app.buttons["undo"].tap()
         app.buttons["key-lang"].tap()
         panel("quick_input")
         XCTAssertTrue(candidate("home").waitForExistence(timeout: 5))
