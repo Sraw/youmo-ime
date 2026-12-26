@@ -5,7 +5,8 @@ import { CLIPBOARD_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../../../main/ets/com
 import { NOT_ONE, openedUri, pageFor, pathOf, linked, SCHEMES_PAGE, VIEW_DATA } from '../../../main/ets/common/OpenedFiles';
 import { kindOf } from '../../../main/ets/common/OpenedKind';
 import { takesPlace } from '../../../main/ets/common/QuickPhrases';
-import { ThemeTasks } from '../../../main/ets/common/ThemeImports';
+import { opened as openedHere } from '../../../main/ets/common/ThemeCodec';
+import { ThemeImport, ThemeTasks } from '../../../main/ets/common/ThemeImports';
 import { ThemeLayouts } from 'libyoumo_ohos.so';
 import { afterCase, harnessCase } from './Strict';
 
@@ -71,22 +72,40 @@ export default function openedHarnessTest() {
       fileIo.writeSync(file.fd, SKIN);
       fileIo.closeSync(file);
       const layouts: ThemeLayouts = { texts: {}, made: {} };
-      // before it began, and as it runs
-      for (const wait of [0, 1]) {
-        let told = '';
-        const opening = ThemeTasks.open(skin, 'my.trime.yaml', themes, layouts).then(() => {
-          told = 'opened';
+      // before it began (the picker or the copy still open), and as it runs
+      const told: string[] = [];
+      for (const wait of [-1, 0, 1]) {
+        const page = new ThemeImport();
+        if (wait < 0) {
+          page.letGo();
+        }
+        const opening = page.open(skin, 'my.trime.yaml', themes, layouts).then(() => {
+          told.push('opened');
         }, () => {
-          told = 'let go';
+          told.push('let go');
         });
         if (wait > 0) {
           await new Promise<void>((done: () => void) => setTimeout(done, wait));
         }
-        ThemeTasks.letGo();
+        page.letGo();
         await opening;
-        expect(told).assertEqual('let go');
       }
-      const kept = await ThemeTasks.open(skin, 'my.trime.yaml', themes, layouts);
+      expect(told.join()).assertEqual('let go,let go,let go');
+      // the conversion itself hears of it
+      const left = new SharedArrayBuffer(4);
+      Atomics.store(new Int32Array(left), 0, 1);
+      let ended = false;
+      try {
+        openedHere(skin, 'my.trime.yaml', themes, false, layouts, left);
+      } catch (e) {
+        ended = true;
+      }
+      expect(ended).assertTrue();
+      // a page left lets go of its own alone
+      const next = new ThemeImport();
+      const opening = next.open(skin, 'my.trime.yaml', themes, layouts);
+      new ThemeImport().letGo();
+      const kept = await opening;
       expect(kept.name).assertEqual('我的同文');
       // the one let go left no files beside the one kept
       const dirs = fileIo.listFileSync(kept.dir.substring(0, kept.dir.lastIndexOf('/')));

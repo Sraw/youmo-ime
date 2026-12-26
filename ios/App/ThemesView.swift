@@ -42,9 +42,8 @@ final class ThemeModel: ObservableObject {
     // one at a time, in order: two would clear each other's files
     private let line = DispatchQueue(label: "themes", qos: .userInitiated)
     private var started = false
-    private var waiting: [(url: URL, given: Bool)] = []
+    private var waiting: [(url: URL, given: Bool, codec: SkinCodec)] = []
     private var listings = 0
-    private var importing: SkinCodec?
     /// Files the system gave are still to be read.
     var reading: Bool { busy || !waiting.isEmpty }
 
@@ -180,15 +179,13 @@ final class ThemeModel: ObservableObject {
     }
 
     /// [given]: from onOpenURL, which may come before the page; the system's copy is then removed once read.
-    func open(_ url: URL, given: Bool = false) {
+    func open(_ url: URL, given: Bool = false, codec: SkinCodec = SkinCodec()) {
         start()
         if busy || opened != nil {
-            waiting.append((url, given))
+            waiting.append((url, given, codec))
             return
         }
         var read: ThemeOpened?, looks: [ThemeSource] = []
-        let codec = SkinCodec()
-        importing = codec
         work {
             // copied first (a clone): converting a skin takes seconds, and its provider waits while it is held
             let own = FileManager.default.temporaryDirectory.appendingPathComponent("theme-\(UUID().uuidString)")
@@ -201,7 +198,6 @@ final class ThemeModel: ObservableObject {
             }
             read = o
         } done: { _ in
-            self.importing = nil
             if codec.letGo() {
                 self.message = nil
                 if let read { self.giveUp(read) }
@@ -211,9 +207,6 @@ final class ThemeModel: ObservableObject {
             self.opened = read
         }
     }
-
-    /// The page is left: an import still converting ends, untold, as Android's.
-    func letGo() { importing?.leave() }
 
     private static func copy(_ url: URL, to own: URL, given: Bool) throws {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -258,7 +251,7 @@ final class ThemeModel: ObservableObject {
     private func next() {
         guard opened == nil, !busy, !waiting.isEmpty else { return }
         let w = waiting.removeFirst()
-        open(w.url, given: w.given)
+        open(w.url, given: w.given, codec: w.codec)
     }
 
     /// Whether the keyboard ended drawing a theme as it is now; a copy since imported anew or deleted is let go unsaid.
@@ -309,7 +302,9 @@ final class ThemeModel: ObservableObject {
 struct ThemesView: View {
     // gone with the page, not with a page shown over it
     private final class Visit: ObservableObject {
-        deinit { DispatchQueue.main.async { ThemeModel.shared.letGo() } }
+        // the files picked on this page: one still converting ends with it, untold, as Android's
+        let codec = SkinCodec()
+        deinit { codec.leave() }
     }
 
     @StateObject private var visit = Visit()
@@ -383,7 +378,7 @@ struct ThemesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.refresh() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
-            if case let .success(url) = result { model.open(url) }
+            if case let .success(url) = result { model.open(url, codec: visit.codec) }
         }
         .confirmationDialog("删除主题", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { c in

@@ -432,6 +432,22 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(try themes.open(path: skin.path, name: "uat-skin.bds", codec: SkinCodec()).name, "UAT 皮肤")
     }
 
+    /// The page left ends what was picked on it, and nothing another app gave.
+    // @Uat("ST-734")
+    func testAPageLeftEndsItsOwnImportsAlone() throws {
+        let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
+        let (m, _) = model()
+        let page = SkinCodec()
+        page.leave()
+        m.open(skin, codec: page)
+        m.open(skin)
+        wait("the other app's") { m.opened != nil }
+        XCTAssertNil(m.message)
+        m.giveUp(try XCTUnwrap(m.opened))
+        wait("given up") { !m.reading }
+        XCTAssertNil(m.opened)
+    }
+
     /// An encrypted Sogou skin is refused as such: this build holds neither Sogou's key nor its cipher.
     // @Uat("ST-406")
     func testAnEncryptedSogouSkinIsRefused() throws {

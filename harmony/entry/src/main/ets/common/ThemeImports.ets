@@ -4,17 +4,12 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   deleteTheme, exportTheme, giveUpTheme, listThemes, placeTheme, sweepThemes, ThemeLayoutMade, ThemeLayouts, ThemeOpened, ThemePacks
 } from 'libyoumo_ohos.so';
-import { opened, themeReads } from './ThemeCodec';
+import { leftNow, opened, themeReads } from './ThemeCodec';
 import { inTurn } from './Turns';
 
 @Concurrent
-function openTask(path: string, name: string, themes: string, layouts: ThemeLayouts): ThemeOpened {
-  const o = opened(path, name, themes, false, layouts);
-  // let go as it was done: no one is told of it
-  if (taskpool.Task.isCanceled()) {
-    giveUpTheme(themes, o.dir);
-  }
-  return o;
+function openTask(path: string, name: string, themes: string, layouts: ThemeLayouts, left: SharedArrayBuffer): ThemeOpened {
+  return opened(path, name, themes, false, layouts, left);
 }
 
 @Concurrent
@@ -95,48 +90,37 @@ async function sweptFirst(themes: string): Promise<void> {
 // the built-in packs' unpacking, from the theme page and a backup's at once
 let builtInLast: Promise<void> = Promise.resolve();
 
-export class ThemeTasks {
-  private static opening: taskpool.Task | undefined = undefined;
+// One page's imports: once it is left, the one running ends and none begins, whatever another page opens.
+export class ThemeImport {
+  // told to the task's thread: a task cancelled would lose what it had unpacked
+  private readonly left: SharedArrayBuffer = new SharedArrayBuffer(4);
 
   // [dir] of what it returns: to be placed or given up
-  static open(path: string, name: string, themes: string, layouts: ThemeLayouts): Promise<ThemeOpened> {
-    const task = new taskpool.Task(openTask, path, name, themes, layouts);
-    ThemeTasks.opening = task;
+  open(path: string, name: string, themes: string, layouts: ThemeLayouts): Promise<ThemeOpened> {
     return inTurn(async () => {
-      try {
-        await sweptFirst(themes);
-        if (ThemeTasks.opening !== task) {
-          throw new Error('let go');
-        }
-        const o = await ran(taskpool.execute(task)) as ThemeOpened;
-        // let go as it ended
-        if (ThemeTasks.opening !== task) {
-          await ran(taskpool.execute(giveUpTask, themes, o.dir));
-          throw new Error('let go');
-        }
-        return o;
-      } finally {
-        if (ThemeTasks.opening === task) {
-          ThemeTasks.opening = undefined;
-        }
+      await sweptFirst(themes);
+      if (this.gone()) {
+        throw new Error('let go');
       }
+      const o = await ran(taskpool.execute(openTask, path, name, themes, layouts, this.left)) as ThemeOpened;
+      if (this.gone()) {
+        await ran(taskpool.execute(giveUpTask, themes, o.dir));
+        throw new Error('let go');
+      }
+      return o;
     });
   }
 
-  // the theme being opened is no longer wanted: its conversion ends, [open] fails
-  static letGo(): void {
-    const task = ThemeTasks.opening;
-    ThemeTasks.opening = undefined;
-    if (task !== undefined) {
-      try {
-        taskpool.cancel(task);
-      } catch (e) {
-        // not begun, or ended
-        hilog.info(0x5970, 'youmo', 'theme open let go: %{public}s', (e as Error).message);
-      }
-    }
+  letGo(): void {
+    Atomics.store(new Int32Array(this.left), 0, 1);
   }
 
+  gone(): boolean {
+    return leftNow(this.left);
+  }
+}
+
+export class ThemeTasks {
   static place(dir: string, themes: string, list: boolean, layouts: ThemeLayouts): Promise<ThemeLayoutMade[]> {
     return inTurn(async () => await ran(taskpool.execute(placeTask, dir, themes, list, layouts)) as ThemeLayoutMade[]);
   }

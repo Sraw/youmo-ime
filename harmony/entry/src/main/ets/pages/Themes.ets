@@ -15,7 +15,7 @@ import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeCh
 import { OpenedFiles } from '../common/OpenedFiles';
 import { importTemp, THEME_IN } from '../common/Restores';
 import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
-import { ThemeTasks } from '../common/ThemeImports';
+import { ThemeImport, ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
@@ -61,7 +61,7 @@ struct ThemesPage {
   @Local cards: ThemeCard[] = [];
   @Local unread: string = '';
   @Local busy: boolean = false;
-  private gone: boolean = false;
+  private readonly imports: ThemeImport = new ThemeImport();
   @Local sheet: Sheet | undefined = undefined;
   @Local withLayouts: boolean = false;
   // the cards showing the version that is not the system's mode
@@ -101,8 +101,7 @@ struct ThemesPage {
 
   aboutToDisappear(): void {
     this.filesShown?.release();
-    this.gone = true;
-    ThemeTasks.letGo();
+    this.imports.letGo();
   }
 
   onBackPress(): boolean {
@@ -328,7 +327,7 @@ struct ThemesPage {
       // .theme has no type of its own: every file is shown, the name decides
       const uris = from !== undefined ? [from] :
         await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
-      if (uris.length === 0) {
+      if (uris.length === 0 || this.imports.gone()) {
         return;
       }
       const name = new fileUri.FileUri(uris[0]).name;
@@ -341,10 +340,10 @@ struct ThemesPage {
       } finally {
         fileIo.closeSync(file);
       }
-      opened = await ThemeTasks.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
+      opened = await this.imports.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', (e as Error).message);
-      if (!this.gone) {
+      if (!this.imports.gone()) {
         this.tell((e as Error).message);
       }
     } finally {
