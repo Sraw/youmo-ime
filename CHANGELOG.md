@@ -29,6 +29,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **长按一个键就能改它的长按**：按住键弹出的字上面多了一条画着铅笔的窄条，手指滑到它上面再松手，就打开 **按键字符和快捷键** 里这个键的编辑框。按住不动松手，打出的还是第一个。安卓、鸿蒙都有；iPhone 不允许键盘打开 App，没有这一条（[帮助](docs/keyboard.md)）。
+- **安卓：长按弹出的字，手指往下滑出去不再直接关掉**：滑出去什么也不选，弹出的字还在，滑回来接着选；在外面松手不打字、收起。长按和滑动弹出的菜单也一样。和鸿蒙、iPhone 一致。
 - **鸿蒙、iPhone 的设置能搜索了**：点右上角的 **🔍**（鸿蒙在 App 的 **设置** 页，iPhone 在 App 首页），打设置的名字、选项、快捷命令或常见的别的叫法，点结果就打开那一页、滚到那一行闪一下；返回时搜的字和结果都还在。和安卓一样。
 - **鸿蒙、iPhone 第一次打开有引导了**：怎么打开键盘、勾要用的输入法、选拼音的键盘和双拼的方案、从备份恢复，再看几页功能介绍，和安卓一样；已经在用的升级后不会再走。升级后介绍这一版的大改动（这次是 0.8.0 的），勾 **以后不再显示** 就不弹；以前的在 **关于 → 版本介绍** 里（[说明](docs/getting-started.md#第一次打开)）。
 - **⋯ 面板里的「简体」「半角」「英文标点」改成固定的名字**：一直叫 **繁体**、**全角**、**中文标点**，亮着就是开着，不会再把「简体」看成点了会变简体。安卓、鸿蒙、iPhone 一样；读屏念「已开」「已关」。
@@ -269,6 +271,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Smaller changes
 
 - **HarmonyOS and iPhone have the first-run guide**: how to turn the keyboard on, which input methods to tick, pinyin's keyboard and Shuangpin's scheme, restoring a backup, and a few pages of features, as on Android; someone already typing with it is not led through it after an update. An update is followed by an introduction of its large changes (0.8.0's this time), until **以后不再显示** is ticked; earlier ones are under **关于 → 版本介绍**.
+- **A key's long press can be changed from the key**: over the characters a held key shows there is now a narrow strip with a pencil. Slide up onto it and let go: the key's editor in **按键字符和快捷键** opens. Letting go without moving still types the first character. On Android and HarmonyOS; iPhone does not let a keyboard open its app, so it has no pencil.
+- **Android: sliding down off a held key no longer closes its characters for good**: nothing is picked and they stay open; slide back to pick again, or let go there to type nothing and close them. The menus a long press or a swipe opens do the same. As on HarmonyOS and iPhone.
 - **iPhone: quick phrases can be saved and deleted on the keyboard**: hold a clip and pick **存为快速输入**, or tap **＋添加** in 快速输入 to save the selected text (with none, what was just copied); hold one of your own to **delete** it. Each can be undone. Keywords and changes to the text are made in the app. Entries far down the list have their notes too.
 - iPhone: **文本编辑** has a clipboard button at its top right; the symbol panel's **lock**, and whether emoji or kaomoji was open last, are kept over a restart.
 - **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.

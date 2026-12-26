@@ -148,6 +148,9 @@ object RustKeyRules {
     /** Whether the settings page offers 按键 on the key of [slotKey]; [letters]: its tab is of a letters layout of the user's. */
     fun offersPress(slotKey: String, letters: Boolean): Boolean = KeyPolicyDoor.ask(OFFERS_PRESS) { text(slotKey).flag(letters) }?.flag() == true
 
+    /** Whether the settings page has the long press of the key [name] to edit; [tabbed]: its board has a tab of its own there. */
+    fun editsList(name: String, tabbed: Boolean): Boolean = KeyPolicyDoor.ask(EDITS_LIST) { text(name).flag(tabbed) }?.flag() == true
+
     /** The place on the bar [command] picks of what is typed; null: none, as of English's words. */
     fun picks(command: KeyCommand, typing: Boolean, english: Boolean): Int? =
         KeyPolicyDoor.ask(PICKS) { text(command.key).flag(typing).flag(english) }?.number()?.takeIf { it >= 0 }
@@ -173,6 +176,7 @@ object RustKeyRules {
     private const val CAPS_MODES = 31
     private const val TABLE_EXTRA = 34
     private const val PICKED_AS_IS = 35
+    private const val EDITS_LIST = 90
     private const val OFFERS_PRESS = 36
     private const val PICKS = 37
     private const val RESOLVE = 14

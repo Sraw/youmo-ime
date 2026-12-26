@@ -37,6 +37,8 @@ object AppUtil {
     fun isLaunchRoute(route: SettingsRoute) = when (route) {
         SettingsRoute.Keys, SettingsRoute.InputMethodList, SettingsRoute.Theme, SettingsRoute.Packs, SettingsRoute.ToolbarButtons,
         is SettingsRoute.InputMethodConfig, is SettingsRoute.QuickPhrase -> true
+        // an unknown one opens the page alone
+        is SettingsRoute.KeyList -> true
         is SettingsRoute.ScrollList -> ScrollDefaults.of(route.id) != null
         else -> false
     }
@@ -58,6 +60,10 @@ object AppUtil {
     /** A scroll list's editor, from its long press menu. */
     fun launchMainToScrollList(context: Context, id: String) =
         launchMainToDest(context, SettingsRoute.ScrollList(id))
+
+    /** The long press of the key [name], from the pencil over it; [layout]: the user's layout it is on. */
+    fun launchMainToKeyList(context: Context, name: String, layout: String?) =
+        launchMainToDest(context, SettingsRoute.KeyList(name, layout))
 
     fun launchMainToThemeList(context: Context) =
         launchMainToDest(context, SettingsRoute.Theme)

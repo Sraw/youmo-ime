@@ -491,6 +491,41 @@ fn a_long_presss_rows_are_drawn_bottom_first_the_one_in_focus_selected() {
     assert_eq!(color("popupText"), t.color);
 }
 
+// half a key high over the panel's whole width, the keys under it as they are without it
+#[test]
+fn the_pencil_is_a_strip_over_the_list_coloured_as_picked_when_it_is() {
+    let e = forms::block();
+    let b = builder(&e, &FixedMeasurer);
+    let labels = strings(&["1", "2", "3"]);
+    let k = keys(&b, &labels, 3, None);
+    let with = |selected: i32| {
+        ok(b.popup(&labels, &[vec![0, 1, 2], vec![popups::EDIT]], keys(&b, &labels, 3, None), selected))
+    };
+    let (plain, off, on) =
+        (ok(b.popup(&labels, &[vec![0, 1, 2]], keys(&b, &labels, 3, None), 0)), with(0), with(popups::EDIT));
+    let strip = f64::from(popups::edit_height(k.height as i32));
+    assert_eq!((off.width, off.height), (plain.width, plain.height + strip));
+    assert_eq!(off.keys.len(), 4);
+    for (a, e) in plain.keys.iter().zip(&off.keys) {
+        let Rect { left, top, right, bottom } = a.bounds;
+        assert_eq!(e.bounds, Rect::new(left, top + strip, right, bottom + strip));
+    }
+    let pencil = |s: &Scene| s.keys.iter().find(|n| n.id == "popup/edit").unwrap().clone();
+    let (o, p) = (pencil(&off), pencil(&on));
+    assert_eq!(o.bounds, Rect::new(0.0, 0.0, off.width, strip));
+    assert_eq!(o.a11y, popups::EDIT_SAID);
+    assert!(fills(&o).is_empty() && !fills(&p).is_empty());
+    // as a picked character is
+    assert_eq!((fills(&p), icon_tint(&p)), (fills(&off.keys[0]), text_colour(&off.keys[0])));
+    assert_eq!(icon_tint(&o), text_colour(&off.keys[1]));
+    assert!(p.states.contains(&KeyState::Selected) && !on.keys[0].states.contains(&KeyState::Selected));
+}
+
+fn text_colour(k: &KeyNode) -> Argb {
+    let colour = |op: &Op| if let Op::Text(t) = op { Some(t.color) } else { None };
+    k.ops(false).iter().find_map(colour).unwrap()
+}
+
 fn edit_cells() -> Vec<MenuCell> {
     [("全选", "select-all"), ("剪切", "cut"), ("复制", "copy")]
         .iter()

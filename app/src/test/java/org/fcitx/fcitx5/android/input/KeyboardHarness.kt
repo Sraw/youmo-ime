@@ -980,7 +980,11 @@ class KeyboardHarness(
         inline fun <reified T : View> find(v: View): T? = all(v).firstNotNullOfOrNull { it as? T }
 
         /** Keys with words, top row first; a menu's icons are [shownIcons]'s; [popupChoices] the ones up now. */
+        /** The one over a long press's list, no choice of it. */
+        const val PENCIL = "popup/edit"
+
         fun sceneChoices(v: PopupSceneView, at: Rect): List<PopupKey> = v.scene?.keys.orEmpty()
+            .filter { it.id != PENCIL }
             .filter { it.kind == "popup" || it.kind == "preview" || (it.kind == "menu" && it.ops(false).none { op -> op is Op.Icon }) }
             .sortedWith(compareBy({ it.bounds.top }, { it.bounds.left }))
             .map { k ->

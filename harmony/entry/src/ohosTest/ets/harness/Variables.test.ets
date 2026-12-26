@@ -105,6 +105,40 @@ export default function variablesHarnessTest() {
       h.settle();
       expect(field.text).assertEqual('06:02');
     }));
+    // @Uat("KB-542")
+    it('aListOfVariablesTurnsUnderItsPencil', 0, async () => harnessCase('VariablesHarness/aListOfVariablesTurnsUnderItsPencil', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, new Map<string, preferences.ValueType>([[KEY_LISTS, '@3\nfull/b\tset\t*\tv|$minute:$second\t|b']]));
+      wallOf(h);
+      LIVE.seen(true);
+      // not q: the pencil has no room over the top row here, with no bar
+      const b = h.key('b').hit.bounds;
+      const x = (b.left + b.right) / 2;
+      const y = (b.top + b.bottom) / 2;
+      const f = h.press('b');
+      h.clock.advance(600);
+      const popup = Array.from(h.acts.popups.values())[0];
+      const go = (to: number): void => h.acts.fingers!.moved([{ id: f, x: x, y: to }], [], h.clock.now());
+      go(y);
+      const first = popup.open.picked();
+      // whether it turned, and what is picked after
+      const turned = (to: number): string => {
+        go(to);
+        const drawn = JSON.stringify(popup.drawn!.scene);
+        h.clock.advance(1000);
+        return `${JSON.stringify(popup.drawn!.scene) !== drawn} ${popup.open.picked()}`;
+      };
+      const pencil = turned(b.top - h.acts.px(6) - h.acts.px(40) * (popup.open.rows().length - 0.9));
+      const off = turned(b.bottom + h.acts.px(60));
+      go(y);
+      const back = popup.open.picked();
+      h.lift(f, 'b');
+      h.settle();
+      expect(pencil).assertEqual('true -2');
+      expect(off).assertEqual('true -1');
+      expect(back).assertEqual(first);
+      expect(field.text).assertEqual('06:02');
+    }));
     // @Uat("ST-692")
     it('aColumnsEditorTakesVariables', 0, async () => harnessCase('VariablesHarness/aColumnsEditorTakesVariables', async () => {
       const door = new SwipePageDoor(storedOf(new Settings()), {}, {});

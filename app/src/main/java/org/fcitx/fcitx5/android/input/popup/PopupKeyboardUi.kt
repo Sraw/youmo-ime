@@ -23,7 +23,6 @@ class PopupKeyboardUi(
     theme: Theme,
     outerBounds: Rect,
     triggerBounds: Rect,
-    onDismissSelf: PopupContainerUi.() -> Unit = {},
     minKeyWidth: Int,
     keyHeight: Int,
     lift: Int,
@@ -34,14 +33,15 @@ class PopupKeyboardUi(
     inRow: Int = -1,
     private val actions: List<KeyAction>? = null,
     opensOn: Int = -1,
+    private val pencil: KeyAction? = null,
     private val onFocusMoved: (View) -> Unit = {},
     private val scenes: PopupScenes,
     private val live: List<LiveText?> = emptyList(),
-) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
+) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds) {
 
     private val builder = scenes.builder()
 
-    private val layout = RustPopupKeys(outerBounds.box, triggerBounds.box, keyHeight, lift, keys.size, split, inRow)
+    private val layout = RustPopupKeys(outerBounds.box, triggerBounds.box, keyHeight, lift, keys.size, split, inRow, pencil != null)
 
     private val sceneKeys: PopupKeys? =
         scenes.made("keys' size", builder?.popupKeys(labels.toList(), layout.columns, layout.room?.toDouble(), minKeyWidth.toDouble(), keyHeight.toDouble()))
@@ -90,12 +90,10 @@ class PopupKeyboardUi(
         if (other) drawScene(focusedIndex)
     }
 
-    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {
-        focusedIndex = it
-        onFocusMoved(root)
-    }
+    override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene, { focusedIndex = it }, onFocusMoved)
 
     override fun onTrigger(): KeyAction? {
+        if (focusedIndex == PopupFocus.PENCIL) return pencil
         actions?.let { return it.getOrNull(focusedIndex) }
         val key = keys.getOrNull(focusedIndex) ?: return null
         return if (asIs) KeyAction.CommitAction(key) else keyAction(key)

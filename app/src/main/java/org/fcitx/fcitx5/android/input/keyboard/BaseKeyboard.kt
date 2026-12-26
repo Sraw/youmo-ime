@@ -297,7 +297,9 @@ abstract class BaseKeyboard(
         override fun swipeText(def: KeyDef) = def.shortcut?.let { resolving.swipe(it, placeholderOf(def)) } ?: SwipeChoice.BuiltIn
         override fun onAction(action: KeyAction, source: KeyActionListener.Source) = this@BaseKeyboard.onAction(action, source)
         override fun onPopupAction(action: PopupAction) = this@BaseKeyboard.onPopupAction(action)
-        override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) = this@BaseKeyboard.onPopupChangeFocus(key, x, y)
+        override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) {
+            this@BaseKeyboard.onPopupChangeFocus(key, x, y)
+        }
         override fun onPopupTrigger(key: KeyRef, cancelled: Boolean) = this@BaseKeyboard.onPopupTrigger(key, cancelled)
         override fun lines(steps: Int) = this@BaseKeyboard.lines(steps)
         override fun marksChanged() = canvas?.invalidateScene() ?: Unit
@@ -514,7 +516,7 @@ abstract class BaseKeyboard(
                     // do not consume this LongClick gesture
                     false
                 }
-                choosesFromPopup(key)
+                choosesFromPopup(key, longPopup)
             }
             is KeyDef.Popup.Keyboard -> {
                 key.onLongClick { k ->
@@ -524,7 +526,7 @@ abstract class BaseKeyboard(
                     // do not consume this LongClick gesture
                     false
                 }
-                choosesFromPopup(key)
+                choosesFromPopup(key, longPopup)
             }
             is KeyDef.Popup.AltPreview -> {
                 val old = key.gestureListener
@@ -563,11 +565,13 @@ abstract class BaseKeyboard(
         }
     }
 
-    private fun choosesFromPopup(key: KeyHandle) {
+    private fun choosesFromPopup(key: KeyHandle, longPopup: LongPopup) {
         val old = key.gestureListener
         key.keyGesture.swipeEnabled = true
         key.gestureListener = { k, event ->
             when (event.type) {
+                GestureType.Down -> false.also { longPopup.shown = false }
+                // the popup's, if one opened: a finger gone far and back would let go of the key's look, as no tap
                 GestureType.Move -> onPopupChangeFocus(k.ref, event.x, event.y)
                 GestureType.Up -> onPopupTrigger(k.ref, event.cancelled)
                 else -> false
@@ -598,7 +602,7 @@ abstract class BaseKeyboard(
         check(canvas == null) { "drawKeysWithScene called twice" }
         val board = SceneBoard(context, theme, layout) { look, read, width, height -> sharedEnv(sceneEnv(look, read, width, height)).also { sceneInput = it.input } }
         sceneBoard = board
-        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) }.orEmpty() }) { onSceneBuilt(it) }
+        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) + listOfNotNull(if (popupActionListener == null) null else editAction(context, resolving, it.ref.id, drawnLayout)) }.orEmpty() }) { onSceneBuilt(it) }
         releaseAllTouchTargets()
         spaceKeys.removeAll { it is SceneKey }
         view.drawsBase = sceneDrawsBase
@@ -770,18 +774,16 @@ abstract class BaseKeyboard(
         if (action is PopupAction.ShowKeyboardAction) {
             val named = resolving.popup(action.key.id)
             if (named != null) {
-                named.keyboard?.let { popupActionListener?.onPopupAction(action.copy(keyboard = it)) }
+                named.keyboard?.let { popupActionListener?.onPopupAction(action.copy(keyboard = it.withPencil(pencilOn(resolving, action.key.id, drawnLayout)))) }
                 return
             }
         }
         popupActionListener?.onPopupAction(action)
     }
 
-    private fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-        val changeFocusAction = PopupAction.ChangeFocusAction(key, x, y)
-        popupActionListener?.onPopupAction(changeFocusAction)
-        return changeFocusAction.outResult
-    }
+    /** Whether a popup is up for [key]. */
+    private fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean =
+        PopupAction.ChangeFocusAction(key, x, y).also { popupActionListener?.onPopupAction(it) }.outShown
 
     private fun onPopupTrigger(key: KeyRef, cancelled: Boolean): Boolean {
         if (cancelled) {
@@ -793,7 +795,7 @@ abstract class BaseKeyboard(
         // ask popup keyboard whether there's a pending KeyAction
         onPopupAction(triggerAction)
         val action = triggerAction.outAction ?: return triggerAction.outConsumed
-        onAction(resolving.output(key.id, action), KeyActionListener.Source.Popup)
+        if (!openedList(context, action)) onAction(resolving.output(key.id, action), KeyActionListener.Source.Popup)
         onPopupAction(PopupAction.DismissAction(key))
         return true
     }

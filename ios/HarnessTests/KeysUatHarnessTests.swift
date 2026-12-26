@@ -876,4 +876,17 @@ final class KeysUatHarnessTests: UatHarnessCase {
         app.buttons["key-numbers"].tap()
         XCTAssertTrue(h.controller.keys.scene?.keys.contains { $0.id == "padkey" } == true, app.debugDescription)
     }
+
+    // @Uat("KB-551")
+    func testOffTheHeldKeyNothingIsPickedAndBackOnItPicksAgain() throws {
+        try launch()
+        let q = at("q")
+        let out: [(CGFloat, CGFloat, Double)] = [(q.x, q.y, 0), (q.x, q.y + 1, 0.7), (q.x, q.y + 80, 0.8), (q.x, q.y + 80, 0.9)]
+        h.touches([out])
+        h.advance(1)
+        XCTAssertEqual(h.proxy.text, "", "let go off the key")
+        h.touches([out + [(q.x, q.y, 1.0), (q.x, q.y, 1.1)]])
+        h.advance(1)
+        XCTAssertEqual(h.proxy.text, "1", "back on it")
+    }
 }

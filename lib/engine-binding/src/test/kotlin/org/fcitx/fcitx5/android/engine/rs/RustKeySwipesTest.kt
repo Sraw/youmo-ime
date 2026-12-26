@@ -141,10 +141,7 @@ class RustKeySwipesTest {
         override fun commandLabel(command: KeyCommand) = "<${command.key}>"
         override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean, live: LiveText?) = tell("preview $key $content $words $shown")
         override fun dismiss(key: KeyRef) = tell("dismiss $key")
-        override fun popupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-            tell("focus $key $x $y")
-            return true
-        }
+        override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = tell("focus $key $x $y")
         override fun popupTrigger(key: KeyRef, cancelled: Boolean): Boolean {
             val triggered = random.nextBoolean()
             acted("trigger $key $cancelled")
