@@ -249,6 +249,8 @@ pub struct LayoutChoices {
     pub now: String,
     /// typed on the nine keys, the app's or a layout of the user's
     pub nine: bool,
+    /// The keyboard it is typed on, as `Layout` names it.
+    pub drawn: String,
 }
 
 /// The files and settings as they were when it was made: one for each listing, question or change, off the main thread.
@@ -386,7 +388,8 @@ impl LayoutPage {
             || {
                 let (all, now) = self.page.keyboards(&im)?;
                 let choices = all.into_iter().map(|(value, name)| LayoutChoice { value, name }).collect();
-                Some(LayoutChoices { choices, now, nine: self.page.nine_drawn(&im) })
+                let drawn = format!("{:?}", self.page.drawn(&im));
+                Some(LayoutChoices { choices, now, nine: self.page.nine_drawn(&im), drawn })
             },
         )
     }

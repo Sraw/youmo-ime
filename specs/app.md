@@ -2110,6 +2110,27 @@ the launcher opens the settings' home, which says the engine failed.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
   emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages, and refuses a `--placeholder` picture (marked in its XMP).
 
+### On HarmonyOS and iPhone
+
+The same rules through `ffi-ohos`' and `ffi-ios`' `guide_door`; the shells hold when to ask and the four keys, in the app's
+settings (`common/Guide.ets`, `pages/Guide.ets`, `pages/Intros.ets`; `App/Guide/GuideModel.swift`, `GuideView.swift`).
+
+- **Pages**: `guide::intros::setup` is each platform's list. No `pack` page: the text pack comes with the app. iPhone has no
+  `select` either (🌐 is how one changes there) and no page of voice (`NOT_ON`).
+- **Used before** is what stands there without the guide: any setting written, words the keyboard answered with, the keyboard
+  on. Judged before the app writes its first setting, so the look at the settings comes first at a start. Such a user is
+  taken to have seen `SEEN_BEFORE_INTROS`: 0.8.0's intro comes, 0.7.0's is under 关于 alone.
+- **When**: at a start and a return to the front, over the home page only (an iPhone's
+  guide stands in the pages' place, as VoiceOver reads what is under a view drawn over them). A page the keyboard asked for
+  and a file opened with the app come first, and nothing pops over them.
+- **iPhone cannot know** whether the keyboard is on or has 允许完全访问: ours seen in the page's own field is the only sign, so
+  outside the guide the step is never said to be missing. The page says what 允许完全访问 gives and that typing works without it.
+- **HarmonyOS** asks `getInputMethodState`: the basic mode does not count as on, as the keyboard does not start in it.
+- **Restore**: 备份全部's file goes to 备份与恢复 and a `.fxlb` to its import, over the guide, which reads the settings anew after.
+- **Images**: `ios/tools/intro-shots.py` (`testIntroPictures`'s screenshots, `ios/App/Guide/pictures`) and
+  `harmony/tools/intro-shots.py` (an emulator, `resources/{base,dark}/media`), with Android's limits. A page added to
+  `intros.rs` needs its picture on each: `GuideTests` fails without, and HarmonyOS's `PICTURES` names each.
+
 ## Settings
 
 Two stores, deliberately:

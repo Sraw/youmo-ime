@@ -3,7 +3,7 @@ import os
 import re
 import time
 
-from uat import IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, gear, import_packs, in_picker, pack_files, to_downloads
+from uat import HARMONY_BUNDLE, IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, gear, import_packs, in_picker, pack_files, to_downloads
 
 
 def newest():
@@ -443,3 +443,55 @@ for gid, why in (
         ("GD-19", "manual:youmo29 上测试页打不开，运行器做不了基线，照 GD-01、GD-02 手工走"),
 ):
     case(gid, needs=why)(lambda d: None)
+
+
+@case("GD-24", base="B0", mutates=True, visual=True, platforms="harmony", covers="GD-01 GD-13 GD-17 GD-20")
+def gd24(d):
+    def go(want):
+        d._tap_node("guide-next")
+        time.sleep(1)
+        said = d._text("guide-title", "引导页")
+        check(said == want, f"这一页是「{said}」，不是「{want}」")
+
+    # not d.settings, which waits for the field the guide covers
+    d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE} "
+             "--ps uat set --ps key guide_pending --ps value true --ps type bool")
+    time.sleep(2)
+    d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+    time.sleep(3)
+    said = d._text("guide-title", "引导页")
+    check(said == "欢迎使用幽默输入法", f"第一页是「{said}」")
+    go("启用输入法")
+    check(d._node("guide-done") and d._node("guide-restore"), "启用页没有 ✓ 或从备份恢复那一行")
+    go("选为默认输入法")
+    d._tap_node("guide-system")
+    time.sleep(2)
+    check(not d._node("guide-title"), "没打开系统的输入法设置")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1.5)
+    check(d._text("guide-title", "引导页") == "选为默认输入法", "返回后不在选为默认那一页")
+    go("选中文输入法")
+    d.shot("full", "选中文输入法")
+    go("笔画/声调筛选")
+    d.shot("full", "竖屏")
+    d.look(dark="on")
+    d.shot("full", "深色")
+    d.turn(True)
+    d.shot("full", "横屏")
+    check(d._text("guide-title", "引导页") == "笔画/声调筛选", "转屏后换了页")
+    d.turn(False)
+    d.look(dark="system")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    check(d._text("guide-title", "引导页") == "选中文输入法", "返回键没有回到上一页")
+    go("笔画/声调筛选")
+    go("拆字")
+    check("部分" in d._text("guide-body", "引导页"), "拆字那页的正文还是上一页的")
+    check(d._node("guide-skip"), "没有跳过介绍")
+    d._tap_node("guide-skip")
+    time.sleep(1.5)
+    check(not d._node("guide-title"), "跳过介绍后没回首页")
+    d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+    time.sleep(3)
+    check(not d._node("guide-title"), "走完以后又出了引导")
+    return "引导走完，横屏、深色、系统设置都对"

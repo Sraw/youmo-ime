@@ -4209,12 +4209,15 @@ export interface GuidePackSays {
  *  there; never the app's own, which a new install has. */
 export function guideClassify(used: boolean, importedPack: boolean): GuideKept;
 
-/** by: what opened the app: launcher, packGate or keyboardRoute. available: guideFeatures'. */
+/** by: what opened the app: launcher or keyboardRoute (a page the keyboard asked for). available: guideFeatures'. */
 export function guideDecide(kept: GuideKept, enabled: boolean, selected: boolean, skipped: boolean, by: string,
   available: string[]): GuideShows;
 
 /** Whether an intro may be due, asked before the input methods are read for guideDecide. */
 export function guideMayShowIntro(kept: GuideKept, by: string): boolean;
+
+/** The full guide's pages before the feature ones, in order. */
+export function guideSetup(): string[];
 
 /** The full guide's feature pages for this user, each or what stands in for it. */
 export function guidePages(available: string[], english: boolean): GuideSaid[];

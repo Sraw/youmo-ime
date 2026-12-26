@@ -1,4 +1,5 @@
 import filesTest from './Files.test';
+import guideHarnessTest from '../harness/Guide.test';
 import harnessSelfTest from '../harness/HarnessSelf.test';
 import keyboardActsTest from '../harness/KeyboardActs.test';
 import typingHarnessTest from '../harness/Typing.test';
@@ -35,6 +36,7 @@ export default function testsuite() {
   methodsHarnessTest();
   dailyHarnessTest();
   searchHarnessTest();
+  guideHarnessTest();
   // last of the harness's: it gives the keyboard's singletons a panel
   panelHarnessTest();
   replayTest();

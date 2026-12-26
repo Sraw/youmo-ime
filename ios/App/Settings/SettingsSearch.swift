@@ -204,6 +204,7 @@ struct SearchOpened: View {
         case "ClipboardHistory": return AnyView(ClipboardView())
         case "Backup": return AnyView(BackupView())
         case "About": return AnyView(AboutView())
+        case "Intros": return AnyView(IntroListView())
         case "Developer": return AnyView(DeveloperView())
         default: return nil
         }

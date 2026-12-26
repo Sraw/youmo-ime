@@ -4,6 +4,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router as routing, uiObserver, window } from '@kit.ArkUI';
 import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
+import { GuideTurn } from '../common/Guide';
 import { CategoryAsk, HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
 import { openJournal } from '../common/Journal';
 import { kindOf } from '../common/OpenedKind';
@@ -51,8 +52,10 @@ export default class EntryAbility extends UIAbility {
   }
 
   private asked(want: Want): void {
+    GuideTurn.opened(false);
     const uri = openedUri(want.action, want.uri, this.context.abilityInfo.bundleName, pathOf, linked);
     if (uri !== undefined) {
+      GuideTurn.opened(true);
       this.context.getGroupDir(GROUP).catch(() => '').then((group: string) => {
         if (inGroup(pathOf(uri), group ?? '')) {
           return;
@@ -70,6 +73,7 @@ export default class EntryAbility extends UIAbility {
       return;
     }
     const page = want.parameters?.['page'];
+    GuideTurn.opened(KEYBOARD_PAGES.some((p: string) => p === page) || want.parameters?.['share'] !== undefined);
     this.page.want(KEYBOARD_PAGES.find((p: string) => p === page) ?? '', new PanelAsk(want.parameters?.['clip'],
       want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder'],
       want.parameters?.['phrase'], want.parameters?.['key'], want.parameters?.['note']));
@@ -114,6 +118,11 @@ export default class EntryAbility extends UIAbility {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'page: %{public}s', (e as Error).message);
     }
+  }
+
+  // back at the front: a start by the keyboard or with a file has said so itself
+  onForeground(): void {
+    GuideTurn.due = true;
   }
 
   onWindowStageDestroy(): void {

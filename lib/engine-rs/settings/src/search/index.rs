@@ -254,6 +254,7 @@ mod tests {
 
     /// Settings marked for a platform (`*`: both) and no row of its pages, and why.
     const NO_ROW: &[(&str, &str, &[&str])] = &[
+        ("*", "ticked on an intro itself", &["intro_never"]),
         (
             "*",
             "kept by the keyboard itself as it is used",
@@ -551,7 +552,7 @@ mod tests {
     #[test]
     fn other_names_lead_somewhere() {
         // Android's own, of rows neither platform has
-        let androids = ["kw_app_language", "kw_version_intros", "kw_old_voice_ask"];
+        let androids = ["kw_app_language", "kw_old_voice_ask"];
         let ids: HashSet<String> = PLATFORMS
             .iter()
             .flat_map(|p| entries(p, &now(Language::Chinese)))
