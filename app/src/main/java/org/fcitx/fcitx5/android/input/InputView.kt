@@ -125,6 +125,7 @@ import splitties.views.dsl.core.wrapContent
 import splitties.views.existingOrNewId
 import splitties.views.imageResource
 import timber.log.Timber
+import kotlin.math.roundToInt
 
 private const val SIDE_BUTTON_DP = SplitKeyboard.ONE_HANDED_MIN_FREE_DP
 
@@ -363,6 +364,7 @@ class InputView(
 
     // turned, a cutout's strip left and right, which the keys keep clear of; before init, which places the board
     private var cutouts = 0 to 0
+    private var cutoutsUnder = 0 to 0
     private val boardMover by lazy { BoardMover(keyboardView, listOf(windowManager.view) + boardFollowers) }
 
     init {
@@ -516,6 +518,17 @@ class InputView(
     private var placed: List<Any?>? = null
     private var placedSide: SplitKeyboard.Dock? = null
 
+    // the view's own width, 0 till measured: the screen's counts a navigation bar at its side, which the window leaves out
+    private var measuredWide = 0
+
+    /** Dp between the side padding and the cutouts, which the side area is placed in. */
+    private fun keysWide(sidePadding: Int): Int {
+        val screen = TextKeyboard.widthDp(context)
+        if (measuredWide == 0) return screen
+        val inside = measuredWide - 2 * sidePadding - cutouts.first - cutouts.second
+        return minOf(screen, (inside / resources.displayMetrics.density).roundToInt())
+    }
+
     private fun updateKeyboardSize(slide: Boolean = false) {
         val sidePadding = if (floating) 0 else keyboardSidePaddingPx
         val placement = if (floating) null else placement()
@@ -531,7 +544,8 @@ class InputView(
         }
         oneHandedPlaced = placement != null && !floatingController.splitsBuilt
         placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
-        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, widePlacing.decide(placement, oneHandedPlaced, windowManager.currentWindow === keyboardWindow))
+        val keysWide = keysWide(sidePadding)
+        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, keysWide, widePlacing.decide(placement, oneHandedPlaced, windowManager.currentWindow === keyboardWindow, keysWide, cutoutsUnder))
         if (placing == placed) return
         boardMover.move(RustFloating.boardMove(slide, placed != null, placedSide, placement?.side))
         placed = placing
@@ -539,7 +553,7 @@ class InputView(
         windowManager.view.updateLayoutParams { height = boardHeight }
         val (cutLeft, cutRight) = if (floating) 0 to 0 else cutouts
         placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
-        widePlacing.place(placement, TextKeyboard.widthDp(context), sidePadding + cutLeft to sidePadding + cutRight, boardHeight, theme) { showSideButtons(null) }
+        widePlacing.place(placement, keysWide, sidePadding + cutLeft to sidePadding + cutRight, boardHeight, theme) { showSideButtons(null) }
         BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding, cutLeft, cutRight)
     }
 
@@ -636,14 +650,22 @@ class InputView(
         // the keys in the window's own room from the first frame: changed here, the measure below already has them (their
         // params' requestLayout costs one more traversal, which changes nothing); not in a layout pass (a measure there comes
         // from layout's cache): the posted check covers that
-        if (!isInLayout && dockedRoom.roomChangedBy(heightMeasureSpec)) updateKeyboardSize()
+        if (!isInLayout) {
+            val wide = MeasureSpec.getSize(widthMeasureSpec)
+            val moved = wide != measuredWide
+            measuredWide = wide
+            if (dockedRoom.roomChangedBy(heightMeasureSpec) || moved) updateKeyboardSize()
+        }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
         roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
-        val cutoutsMoved = cutouts != KeyboardArea.cutoutsBeside(context, compat).also { cutouts = it }
+        val cutoutsWere = cutouts to cutoutsUnder
+        cutouts = KeyboardArea.cutoutsBeside(context, compat)
+        cutoutsUnder = KeyboardArea.cutoutsUnder(context, compat)
+        val cutoutsMoved = cutoutsWere != cutouts to cutoutsUnder
         if (floating) floatingController.insets(floatingBottomInset(insets), roomInset, KeyboardArea.gestureNavigation(context, compat))
         dockedRoom.barTold(getNavBarBottomInset(insets))
         dockedRoom.check()

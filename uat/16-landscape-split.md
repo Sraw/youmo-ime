@@ -279,7 +279,7 @@
 - **前提**：B0，九键，直板手机横拿；**横屏键盘样式** 分体，**分体时其他面板** 靠左，**宽屏时窄键盘旁边** 数字侧区。
 - **操作**：点「普通文本」框；点侧区的 7；点换边箭头；设置里改成两侧符号栏再看；改成空着再看。再打开 **横屏时铺到刘海下面**，用有刘海的手机往两边各横一次；换成三键导航再看。
 - **预期**：九键靠左，右边贴屏边是数字侧区，中间一个换边箭头，7 上屏，箭头把两块一起换边。两侧符号栏时九键居中，左右各一列标点，没有箭头。空着时和以前一样只有箭头。侧区的键看得清、点得准，不压在刘海、摄像头孔和屏幕侧边的导航键下面。剩下的地方太窄（除去键盘和箭头不到 120 dp）时照旧空着。
-- **JVM**：`FoldableUatTest.aPhoneOnItsSideHasThePadToo`、`FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo`；刘海和三键导航在设备上看。
+- **JVM**：`FoldableUatTest.aPhoneOnItsSideHasThePadToo`、`FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo`、`FoldableUatTest.theSideAreaStaysOffANavigationBarBesideIt`、`FoldableUatTest.noSideKeyGoesUnderACutoutTheKeysReachUnder`；真的刘海在设备上看。
 
 ## 竖屏、横屏键盘样式
 

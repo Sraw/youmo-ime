@@ -559,7 +559,8 @@ struct KeyboardPage {
     STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
   }
 
-  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.splits', 'style.wide')
+  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.splits', 'style.wide',
+    'room.underLeft', 'room.underRight')
   splitShownChanged(): void {
     this.placeSplit();
   }

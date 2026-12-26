@@ -174,7 +174,7 @@ export class KeyboardStyle {
   placeSplit(window: string, lettersLast: boolean, narrow: boolean): void {
     const p = !this.splits || this.floating || this.wide <= 0 ? undefined :
       splitPlace(Typing.styleSettings().dock(), Typing.styleSettings().wideSide, window, lettersLast, narrow,
-        Math.floor(this.wide + 1e-6)) ?? undefined;
+        Math.floor(this.wide + 1e-6), PANEL_ROOM.underLeft, PANEL_ROOM.underRight) ?? undefined;
     const was = this.split;
     if (p === undefined ? was !== undefined : was === undefined || JSON.stringify(p) !== JSON.stringify(was)) {
       this.split = p;

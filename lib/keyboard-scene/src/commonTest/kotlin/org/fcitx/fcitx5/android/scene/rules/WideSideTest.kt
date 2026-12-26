@@ -93,4 +93,17 @@ class WideSideTest {
         val p = Placement(Dock.RIGHT, SplitKeyboard.dockWidth(480))
         assertNull(SplitKeyboard.wide(WideSide.PAD, p, true, 480))
     }
+
+    @Test
+    fun noSideKeyGoesUnderACutout() {
+        val w = 851
+        val k = SplitKeyboard.dockWidth(w)
+        val left = SplitKeyboard.wide(WideSide.PAD, docked(Dock.LEFT, w), true, w, 56 to 30)!!
+        assertEquals(0 to w - 30, left.boardXDp to left.area!!.let { it.xDp + it.widthDp })
+        val right = SplitKeyboard.wide(WideSide.PAD, docked(Dock.RIGHT, w), true, w, 56 to 30)!!
+        assertEquals(w - k to 56, right.boardXDp to right.area!!.xDp)
+        val columns = SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, w), true, w, 56 to 30)!!.area!!
+        assertEquals(56 + (w - 86 - columns.widthDp) / 2, columns.xDp)
+        assertNull(SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, 448), true, 448, 1 to 0))
+    }
 }

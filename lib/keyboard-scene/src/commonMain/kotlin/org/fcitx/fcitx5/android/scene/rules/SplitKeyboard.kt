@@ -66,25 +66,28 @@ object SplitKeyboard {
     /**
      * Only for a split's dock (a [placement] with splitting on: never one-handed nor floating), on any screen; null, also
      * where the side area has no room, keeps the dock as it is. Panels ([narrow] false) keep their side under a pad and
-     * sit centred under columns.
+     * sit centred under columns. [cut] is how far a cutout reaches in under the keys from the left and right: no side key
+     * goes under it.
      */
-    fun wide(side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int): Wide? {
+    fun wide(side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int, cut: Pair<Int, Int> = 0 to 0): Wide? {
         val p = dock ?: return null
         val k = p.widthDp
         return when (side) {
             WideSide.NONE -> null
             WideSide.PAD -> {
-                val pad = minOf(k, widthDp - k - SWAP_DP)
-                if (!narrow || pad < DOCK_MIN_FREE_DP) return null
                 val left = p.side == Dock.LEFT
-                Wide(if (left) 0 else widthDp - k, Area(AreaKind.PAD, if (left) widthDp - pad else 0, pad))
+                val clear = if (left) cut.second else cut.first
+                val pad = minOf(k, widthDp - k - SWAP_DP - clear)
+                if (!narrow || pad < DOCK_MIN_FREE_DP) return null
+                Wide(if (left) 0 else widthDp - k, Area(AreaKind.PAD, if (left) widthDp - pad - clear else clear, pad))
             }
             WideSide.COLUMNS -> {
                 val column = (k * COLUMN_SHARE).toInt()
                 val whole = k + 2 * column
-                if (whole > widthDp) return null
-                val area = Area(AreaKind.COLUMNS, (widthDp - whole) / 2, whole).takeIf { narrow }
-                Wide(area?.let { it.xDp + column } ?: ((widthDp - k) / 2), area)
+                val room = widthDp - cut.first - cut.second
+                if (whole > room) return null
+                val area = Area(AreaKind.COLUMNS, cut.first + (room - whole) / 2, whole).takeIf { narrow }
+                Wide(area?.let { it.xDp + column } ?: (cut.first + (room - k) / 2), area)
             }
         }
     }

@@ -3660,10 +3660,11 @@ export interface SplitPlace {
 /**
  * dock Right/Left/Full and side Pad/Columns/None as stored; window Letters, OtherLayout, Picker, Clipboard or
  * ExpandedCandidates (lettersLast: the letters under the expanded candidates); narrow: a narrow keyboard of keys shows.
- * null: the keys take the whole width.
+ * cutLeft, cutRight: how far a cutout reaches in under the keys, which the side area keeps clear of. null: the keys take
+ * the whole width.
  */
 export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean,
-  widthDp: number) => SplitPlace | null;
+  widthDp: number, cutLeft: number, cutRight: number) => SplitPlace | null;
 /** 竖屏键盘样式, 横屏键盘样式 on a screen shortDp by longDp: NORMAL, SPLIT, FLOATING or ONE_HANDED; and what picking one stores. */
 export const keyboardStyleRow: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number) => string;
 export const keyboardStylePicked: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number, to: string) => StoredStyle;
