@@ -1356,6 +1356,33 @@ class PopupOverridesFragmentTest {
 
     @RunWith(RobolectricTestRunner::class)
     @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+    class FromTheKeyboard : EditorDialog() {
+
+        private fun shownDialog() = (ShadowDialog.getLatestDialog() as? AlertDialog)?.takeIf { it.isShowing }
+
+        @Test
+        @Uat("KB-550")
+        fun thePencilsKeyIsOpenOnce() {
+            st.open(SettingsRoute.KeyList("t9/2"))
+            awaitNotes { shownDialog() != null }
+            assertTrue("ABC2".all { it.toString() in shownDialog()!!.characters().joinToString("").uppercase() })
+            shownDialog()!!.dismiss()
+            st.leaveAndReturn()
+            assertNull(shownDialog())
+        }
+
+        // a layout's own, gone since: the page
+        @Test
+        fun aKeyNoTabHasOpensThePageAlone() {
+            st.open(SettingsRoute.KeyList("wubi3/q", "wubi3"))
+            st.idle()
+            assertNull(shownDialog())
+            assertTrue(keyCalled("q").isShown)
+        }
+    }
+
+    @RunWith(RobolectricTestRunner::class)
+    @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
     class ScrollLists : EditorDialog() {
 
         private val decor get() = st.activity.window.decorView

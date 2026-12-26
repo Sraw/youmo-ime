@@ -1291,6 +1291,7 @@
     <string name="scroll_list_edit">Edit this list…</string>
     <string name="a11y_scroll_list_remove">Remove this item</string>
     <string name="a11y_scroll_list_to_front">Move to the front</string>
+    <string name="a11y_edit_key_list">Edit this key’s long press</string>
     <string name="a11y_scroll_list_edit">Edit this list</string>
     <string name="scroll_list_keep_one">Keep at least one item</string>
     <string name="scroll_list_newer">These were set by a newer version</string>

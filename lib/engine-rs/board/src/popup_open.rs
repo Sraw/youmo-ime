@@ -3,6 +3,8 @@
 
 //! A long press's keys or a finger's menu, laid out and followed by [popup_focus](crate::popup_focus) and [popup_layout](crate::popup_layout). All in px of the page.
 
+use youmo_scene::engine::popups::{EDIT, EDIT_SAID};
+
 use crate::notice_place::Frame;
 use crate::popup_focus::PopupFocus;
 use crate::popup_layout::{FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
@@ -32,6 +34,11 @@ impl KeysLayout {
     pub fn new(list: Listed, size: PopupKeysSize, outer: Frame, trigger: Frame) -> Self {
         let (in_row, focus) = list.places();
         KeysLayout(PopupKeysLayout::new(outer, trigger, size, list.count, list.row, in_row), focus)
+    }
+
+    /// [PopupKeysLayout::pencil].
+    pub fn pencil(self, on: bool) -> Self {
+        KeysLayout(self.0.pencil(on), self.1)
     }
 
     pub fn columns(&self) -> usize {
@@ -81,7 +88,16 @@ impl Popup {
         self.selected.filter(|s| !self.disabled.contains(s))
     }
 
-    /// Bottom first.
+    /// What a screen reader is told of where the finger is, `labels` the items'.
+    pub fn said(&self, labels: &[String]) -> String {
+        let on = match self.selected {
+            Some(EDIT) => Some(EDIT_SAID),
+            at => at.and_then(|i| labels.get(usize::try_from(i).ok()?)).map(String::as_str),
+        };
+        crate::a11y_words::popup_said(on, self.picked().is_some())
+    }
+
+    /// Bottom first, the pencil's ([EDIT] alone) last.
     pub fn rows(&self) -> &[Vec<i32>] {
         &self.placed.rows
     }
@@ -111,6 +127,63 @@ mod tests {
         assert!(popup.picked().is_some_and(|i| i != 3));
         assert!(popup.moved(500.0, 600.0));
         assert_eq!(popup.picked(), None);
+    }
+
+    // one row over a key 40 high from its top: the pencil's 25 over it, the list where it was
+    #[test]
+    fn the_pencil_is_a_key_over_the_top_row_wherever_across() {
+        let list = Listed { count: 4, row: 0, first: -1, focus: 0 };
+        let size = || PopupKeysSize { key_height: 50, lift: 10 };
+        let keys = |on: bool, outer: Frame| KeysLayout::new(list, size(), outer, KEY).pencil(on).open(40, KEY);
+        let (mut popup, plain) = (keys(true, OUTER), keys(false, OUTER));
+        assert_eq!((popup.top, popup.left), (plain.top - 25, plain.left));
+        assert_eq!(popup.rows(), [plain.rows(), &[vec![EDIT]]].concat());
+        assert_eq!((popup.selected, popup.picked()), (Some(0), Some(0)));
+        popup.moved(500.0, 540.0);
+        // onto the first as drawn, and to its top edge, 100 from where it was
+        for y in [495.0, 465.0, 440.0] {
+            assert!(!popup.moved(500.0, y), "{y}");
+        }
+        assert!(popup.moved(500.0, 439.0));
+        assert_eq!((popup.picked(), popup.said(&[])), (Some(EDIT), EDIT_SAID.to_string()));
+        assert!(!popup.moved(900.0, 439.0) && !popup.moved(10.0, 300.0) && !popup.moved(500.0, 447.0));
+        assert!(popup.moved(500.0, 448.0));
+        assert_eq!(popup.picked(), Some(0));
+        assert!(popup.moved(500.0, 700.0));
+        assert_eq!(popup.picked(), None);
+
+        let mut without = plain;
+        without.moved(500.0, 540.0);
+        without.moved(500.0, 300.0);
+        assert_eq!(without.picked(), Some(0));
+        // its room to the px: 10 of lift, a row, its own half
+        let above = |top: i32| keys(true, Frame { top, ..OUTER }).rows().len();
+        assert_eq!((above(415), above(416)), (2, 1));
+        assert_eq!(keys(true, Frame { left: 0, top: 0, right: 0, bottom: 0 }).rows().len(), 1, "not laid out yet");
+    }
+
+    #[test]
+    fn over_two_rows_neither_drawn_picks_the_pencil() {
+        let list = Listed { count: 10, row: 7, first: 3, focus: 3 };
+        let mut popup =
+            KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY).pencil(true).open(40, KEY);
+        assert_eq!(popup.rows().len(), 3);
+        popup.moved(500.0, 540.0);
+        for (y, pencil) in [(510.0, false), (465.0, false), (415.0, false), (390.0, false), (389.0, true)] {
+            popup.moved(500.0, y);
+            assert_eq!(popup.picked() == Some(EDIT), pencil, "{y}");
+        }
+    }
+
+    // the finger pressed at the key's very top: a key's height all the same, past the pencil's edge
+    #[test]
+    fn from_the_keys_top_the_pencil_is_a_whole_key_away() {
+        let list = Listed { count: 4, row: 0, first: -1, focus: 0 };
+        let mut popup =
+            KeysLayout::new(list, PopupKeysSize { key_height: 50, lift: 10 }, OUTER, KEY).pencil(true).open(40, KEY);
+        popup.moved(500.0, 480.0);
+        assert!(!popup.moved(500.0, 431.0) && popup.moved(500.0, 429.0));
+        assert_eq!(popup.picked(), Some(EDIT));
     }
 
     // 九键's 1 at the left edge, its digit with it: upright, one-handed, landscape

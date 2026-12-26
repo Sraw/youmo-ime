@@ -66,3 +66,4 @@ android	TB-482	鸿蒙、iPhone 自己的用例：安卓的引擎列候选时就�
 android,ios	TB-484	鸿蒙自己的用例；安卓、iPhone 的「编辑菜单」见各自的键盘用例
 android,ios	AX-44	鸿蒙自己的用例；安卓见 MN-42，iPhone 见 MN-74
 android,ios	LS-82	鸿蒙自己的用例；安卓的导航栏见 ST-261，iPhone 的那一排在键盘外面
+ios	KB-550 AX-45	系统不许键盘打开 App，长按弹出的字上面没有铅笔

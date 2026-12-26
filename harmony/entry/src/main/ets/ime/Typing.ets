@@ -2730,7 +2730,8 @@ export class Typing {
     const want: Want = {
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
       parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
-        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'] }
+        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'],
+        'list': more['list'], 'layout': more['layout'] }
     };
     const started = Typing.pageStarter === undefined ? context.startAbility(want) : Typing.pageStarter(want);
     started.catch((e: BusinessError) => {

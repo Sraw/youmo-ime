@@ -1622,3 +1622,21 @@
 - **操作**：打 ni，按住第一个候选约 0.35 秒松手。改成「长」（0.45 秒），再同样按一次。
 - **预期**：「短」时弹出菜单；「长」时没有菜单，上屏那个候选。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theLongPressDelayIsEveryonesAtTheNextField。
+
+### KB-550 [P1] 长按弹出的字上面有铅笔，滑上去松手打开这个键的编辑
+- **前提**：B0，拼音全键盘。
+- **操作**：
+  1. 按住 `q`，不动，松手；
+  2. 按住 `q`，往上滑到弹出的 `1` 上，再滑到铅笔那一条，再滑回来一点，松手；
+  3. 打 `ni`，按住 `q`，往上滑到铅笔，松手；看完按返回回到输入框；
+  4. 按住最上一行的 `p`、`a`，再换九键按住 `2`；按住回车、按住空格；
+  5. 单手、悬浮、分体、横屏各按住一个键；键盘在很矮的窗口里时按住最上一行的键。
+- **预期**：
+  1. 弹出的字上面有半行高的一条，中间一支铅笔；打出 `1`；
+  2. 手指滑到画着铅笔的那一条上（离最上面一行也有一个键远）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
+  3. 打开 App 的 **按键字符和快捷键**，`q` 的编辑框已经开着；`q` 没有打出来，`ni` 和从键盘打开别的设置页时一样；
+  4. `p`、`a`、`2` 都有；回车和空格的菜单没有；
+  5. 都有，不超出键盘能画的地方；上面放不下时没有铅笔，字还是原来的位置。
+- **JVM**：KeyListPencilTest.aKeyOverTheListOpensItsEditor、letGoWhereItOpenedTheFirstIsTyped、whatHasNoListOfItsOwnHasNoPencil；PopupOverridesFragmentTest.thePencilsKeyIsOpenOnce
+- **Rust**：`popup_open.rs` 的 `the_pencil_is_a_key_over_the_top_row_wherever_across`、`over_two_rows_neither_drawn_picks_the_pencil`；`edited_from_the_keyboard.rs`
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardHarness.thePencilOverAListOpensItsEditor。

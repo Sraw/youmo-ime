@@ -615,7 +615,19 @@ where it is (`PopupFocus` in ime-core: 0.6 of a key a step, held past a row's en
 nearest key, a little hysteresis, only down off the key cancelling). Every layout's keys are laid as the full keyboard's (060-edge-popup, 用户 2026-11-10): the key's own (`PopupKeyboardUi`'s `inRow`, the 14/18 键 corner or 九键 digit; the first otherwise) on the column nearest under the finger, the rest as listed (`PopupFocus.ownFirst`) right, left, right … round it (the board crate's `popup_layout.rs`), so by the screen's edge the key's own is at that end and the finger only slides inward; each new key a buzz under 按键振动
 (`InputFeedbacks.hapticFeedback`). 微软 双拼 gets a `;` key right of L (the board crate's `semicolon_key`, `letter_keys.rs`, which `TextKeyboard.showSemicolonKey` asks through
 `RustKeyRules.semicolonKey`); the split halves have none for them, the row's other keys widen to fill,
-and `;` comes from l's long press. A table's letters keyboard is told by the engine
+and `;` comes from l's long press.
+Over a long press's list a strip half a key high has a pencil that opens the key's editor in the app, as 编辑这一列… does for
+a column (what is being typed stays as it is there). It is the engine's: `popup_layout.rs` puts it on (`PopupKeysLayout::pencil`: `[EDIT]`
+alone in the top one of `Placed.rows`, the list where it was without it, none where the strip has no room), `popup_focus.rs` picks
+it with the finger on or over the strip as drawn and one whole key over the top row (`PENCIL`; a step is 0.6, and neither a flick up nor a finger
+brought onto a character as drawn, further than its step, may leave the app being typed in), wherever across, and
+`engine/popups.rs` draws it (`popup/edit`, the icon `edit`). Which keys have it is `shortcut_pages::edits_list` (the page's: not Return, not the space bar),
+and where it opens `place_of`; the settings' own preview (`menu_editor.rs`) asks for none. Android: `KeyListPencil.kt`
+(also not before the first unlock nor over a later version's `key_lists`), `KeyAction.EditListAction`, `AppUtil.launchMainToKeyList`,
+`SettingsRoute.KeyList`, which `PopupOverridesFragment` opens once; HarmonyOS: `KeyboardActs.listEdited`/`editList`, `PanelAsk.list`,
+`KeySwipes.openAsked`. TalkBack and HarmonyOS's reader get it as an action of the key. iPhone has none: a keyboard may open no app
+(App Review 4.4.1). A change of the rule changes all of these and docs/keyboard.md. Tested by `popup_open.rs`, `edited_from_the_keyboard.rs`,
+`scene/tests/popups.rs`, `KeyListPencilTest` and HarmonyOS's `KeyboardHarness` (KB-550, AX-45). A table's letters keyboard is told by the engine
 (`EngineState.tableKeyboard`, ime-core's `TableKeyboard`, set in `EngineBridge.followed` after each
 answer and context, not for an input method latched unloadable; its code keys once its session is made,
 the roots and 拼 key from the settings alone): a code key of its own that no letter types (`RustKeyRules.tableExtra`: 二笔's `;` in that slot, 仓颉's `*` in the

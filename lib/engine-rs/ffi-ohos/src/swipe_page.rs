@@ -579,6 +579,12 @@ impl SwipeDoor {
         }
     }
 
+    /// Where in [tabs] the key `name` is opened from the keyboard: its tab, row and place there ([shortcut_pages::place_of]).
+    pub fn place_of(&self, name: &str, layout: Option<&str>) -> Option<Vec<u32>> {
+        let (tab, row, key) = shortcut_pages::place_of(&shortcut_pages::all(&self.own), name, layout)?;
+        Some(vec![tab as u32, row as u32, key as u32])
+    }
+
     /// A key's dialog: the editor opened on its long press where it has one to edit.
     pub fn open_key(&mut self, slot_key: &str, long_press: &str, board: &str) -> SwipeKeyOpen {
         let slots = self.page.slots();

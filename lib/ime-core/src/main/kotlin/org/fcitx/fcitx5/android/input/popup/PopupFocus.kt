@@ -9,6 +9,9 @@ object PopupFocus {
     /** No key in focus: the finger went past where it cancels. */
     const val CANCELLED = -1
 
+    /** The pencil over the list, which edits it: alone in the top one of `RustPlaced.rows`. */
+    const val PENCIL = -2
+
     /** Of a key's width, the way the finger moves the focus by one: less than the key's own. */
     const val STEP = 0.6f
 }

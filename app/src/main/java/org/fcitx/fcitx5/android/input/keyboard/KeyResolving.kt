@@ -72,6 +72,11 @@ internal class KeyResolving(private val board: Board) {
         filledIn.remove(ref)
     }
 
+    fun nameOf(ref: String): String? = namesById[ref]
+
+    /** [opens], and on a list: a table's roots are none. */
+    fun lists(ref: String): Boolean = opens(ref) && resolver()?.resolve(KeyId.of(namesById.getValue(ref)), board.state())?.popup is KeyPopup.Items
+
     /** A table's roots count too. Asked as it would fire, a key's long press wired whatever its list. */
     fun opens(ref: String): Boolean {
         val name = namesById[ref] ?: return false

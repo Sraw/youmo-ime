@@ -107,6 +107,9 @@ sealed class KeyAction {
     /** Then [lines] up or down, as the space's slide moves the cursor. */
     class SwipeSelectAction(val steps: Int, val lines: List<SpaceCursor.Line> = emptyList()) : KeyAction()
 
+    /** The pencil over the long press of the key [name]: its editor in the app; [layout], the user's layout it is on. */
+    data class EditListAction(val name: String, val layout: String?) : KeyAction()
+
     data class PickerSwitchAction(val key: PickerWindow.Key? = null) : KeyAction()
 
     /** [pointer]: the finger holding the key, which hold to talk follows */

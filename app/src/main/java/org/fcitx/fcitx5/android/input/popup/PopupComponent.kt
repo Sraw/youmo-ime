@@ -320,6 +320,7 @@ class PopupComponent :
         var inRow = -1
         var focus = -1
         var actions: List<KeyAction>? = null
+        var pencil: KeyAction? = null
         when (keyboard) {
             // a key of no name (a theme's): its character's built-in list, no setting reaches it
             is KeyDef.Popup.Keyboard.Preset -> {
@@ -344,6 +345,7 @@ class PopupComponent :
                 split = keyboard.split
                 inRow = keyboard.inRow
                 focus = keyboard.focus
+                pencil = keyboard.pencil
                 actions = keyboard.actions
             }
             // made as it opens (BaseKeyboard.onPopupAction): none here is no list now
@@ -367,6 +369,7 @@ class PopupComponent :
             inRow,
             actions,
             opensOn = focus,
+            pencil = pencil,
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             scenes = scenes,
         )

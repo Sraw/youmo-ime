@@ -1227,7 +1227,7 @@
   const ICON_LABEL = {
     enter: '换行', go: '前往', search: '搜索', send: '发送', next: '下一项', done: '完成', previous: '上一项',
     backspace: '退格', language: '切换输入法', space: '空格', shift: 'Shift', 'shift-once': 'Shift 按过', 'shift-locked': '大写锁定', 'number-pad': '数字键盘',
-    lock: '锁', 'lock-open': '锁打开', emoji: '表情', voice: '语音', 'arrow-upward': '向上', 'arrow-downward': '向下', 'short-text': '重输',
+    lock: '锁', 'lock-open': '锁打开', emoji: '表情', voice: '语音', 'arrow-upward': '向上', 'arrow-downward': '向下', 'short-text': '重输', edit: '编辑长按',
     'select-all': '全选', 'content-copy': '复制', 'content-cut': '剪切', 'content-paste': '粘贴', undo: '撤销', redo: '重做', 'delete-sweep': '清空', restore: '恢复删掉的',
     'field-start': '到开头', 'field-end': '到结尾', 'select-to-start': '选到开头', 'select-to-end': '选到结尾', 'cursor-move': '移动光标', clipboard: '剪贴板', 'quick-input': '快捷输入',
     'trad-simp': '繁体', 'trad-simp-off': '简体', 'choose-keyboard': '选键盘', 'choose-input-method': '选输入法', 'hide-keyboard': '收起键盘', 'swipe-select': '滑动选字',

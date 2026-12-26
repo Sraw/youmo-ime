@@ -594,7 +594,7 @@ abstract class BaseKeyboard(
         check(canvas == null) { "drawKeysWithScene called twice" }
         val board = SceneBoard(context, theme, layout) { look, read, width, height -> sharedEnv(sceneEnv(look, read, width, height)).also { sceneInput = it.input } }
         sceneBoard = board
-        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) }.orEmpty() }) { onSceneBuilt(it) }
+        val view = board.view(keyImages(theme, themeBoard, layout), ::sceneString, { node -> sceneKey(node) }, { node -> sceneKey(node)?.let { swipes.actions(it.def) + listOfNotNull(if (popupActionListener == null) null else editAction(context, resolving, it.ref.id, drawnLayout)) }.orEmpty() }) { onSceneBuilt(it) }
         releaseAllTouchTargets()
         spaceKeys.removeAll { it is SceneKey }
         view.drawsBase = sceneDrawsBase
@@ -766,7 +766,7 @@ abstract class BaseKeyboard(
         if (action is PopupAction.ShowKeyboardAction) {
             val named = resolving.popup(action.key.id)
             if (named != null) {
-                named.keyboard?.let { popupActionListener?.onPopupAction(action.copy(keyboard = it)) }
+                named.keyboard?.let { popupActionListener?.onPopupAction(action.copy(keyboard = it.withPencil(pencilOn(resolving, action.key.id, drawnLayout)))) }
                 return
             }
         }
@@ -789,7 +789,7 @@ abstract class BaseKeyboard(
         // ask popup keyboard whether there's a pending KeyAction
         onPopupAction(triggerAction)
         val action = triggerAction.outAction ?: return triggerAction.outConsumed
-        onAction(resolving.output(key.id, action), KeyActionListener.Source.Popup)
+        if (!openedList(context, action)) onAction(resolving.output(key.id, action), KeyActionListener.Source.Popup)
         onPopupAction(PopupAction.DismissAction(key))
         return true
     }

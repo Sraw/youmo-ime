@@ -148,6 +148,10 @@ sealed class SettingsRoute : Parcelable {
     @Serializable
     data class ScrollList(val id: String) : SettingsRoute()
 
+    /** 按键字符和快捷键 at one key's editor, by its one name; [layout]: the user's layout it was held on. */
+    @Serializable
+    data class KeyList(val name: String, val layout: String? = null) : SettingsRoute()
+
     /** [uri]: a scheme opened from another app, looked at on arrival. */
     @Serializable
     data class ShuangpinSchemes(val uri: String? = null) : SettingsRoute() {
@@ -245,6 +249,7 @@ sealed class SettingsRoute : Parcelable {
             fragment<PopupOverridesFragment, ScrollList> {
                 label = ctx.getString(R.string.long_press_characters)
             }
+            fragment<PopupOverridesFragment, KeyList> { label = ctx.getString(R.string.long_press_characters) }
             fragment<ShuangpinSchemesFragment, ShuangpinSchemes> { label = ctx.getString(R.string.shuangpin_schemes) }
             fragment<NineKeyLettersFragment, T9Letters> {
                 label = ctx.getString(R.string.t9_letters)

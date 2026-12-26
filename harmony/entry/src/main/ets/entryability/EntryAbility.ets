@@ -72,7 +72,8 @@ export default class EntryAbility extends UIAbility {
     const page = want.parameters?.['page'];
     this.page.want(KEYBOARD_PAGES.find((p: string) => p === page) ?? '', new PanelAsk(want.parameters?.['clip'],
       want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder'],
-      want.parameters?.['phrase'], want.parameters?.['key'], want.parameters?.['note']));
+      want.parameters?.['phrase'], want.parameters?.['key'], want.parameters?.['note'],
+      want.parameters?.['list'], want.parameters?.['layout']));
     const share = want.parameters?.['share'];
     if (typeof share === 'number') {
       shareClip(this.context, share);
@@ -93,7 +94,7 @@ export default class EntryAbility extends UIAbility {
       } else if (OpenedFiles.waits(page) && page === HOME_PAGE) {
         (top === page ? Promise.resolve() : router.pushUrl({ url: page }, routing.RouterMode.Single)).then(() => OpenedFiles.home())
           .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
-      } else if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.phrase !== undefined ||
+      } else if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.list !== undefined || ask.phrase !== undefined ||
         OpenedFiles.waits(page)) {
         const to: routing.RouterOptions = { url: page, params: ask };
         (takesPlace(top, TopPage.changed(), top === page && OpenedFiles.waits(page)) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {

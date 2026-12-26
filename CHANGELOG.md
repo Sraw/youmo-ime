@@ -27,6 +27,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **长按一个键就能改它的长按**：按住键弹出的字上面多了一条画着铅笔的窄条，手指滑到它上面再松手，就打开 **按键字符和快捷键** 里这个键的编辑框。按住不动松手，打出的还是第一个。安卓、鸿蒙都有；iPhone 不允许键盘打开 App，没有这一条（[帮助](docs/keyboard.md)）。
 - **鸿蒙、iPhone 的设置能搜索了**：点右上角的 **🔍**（鸿蒙在 App 的 **设置** 页，iPhone 在 App 首页），打设置的名字、选项、快捷命令或常见的别的叫法，点结果就打开那一页、滚到那一行闪一下；返回时搜的字和结果都还在。和安卓一样。
 - **⋯ 面板里的「简体」「半角」「英文标点」改成固定的名字**：一直叫 **繁体**、**全角**、**中文标点**，亮着就是开着，不会再把「简体」看成点了会变简体。安卓、鸿蒙、iPhone 一样；读屏念「已开」「已关」。
 - **⋯ 面板三排按钮一屏放得下**（安卓）：按钮多于两排时每排收紧一点，不用再往上滑找第三排。
@@ -255,6 +256,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **A key's long press can be changed from the key**: over the characters a held key shows there is now a narrow strip with a pencil. Slide up onto it and let go: the key's editor in **按键字符和快捷键** opens. Letting go without moving still types the first character. On Android and HarmonyOS; iPhone does not let a keyboard open its app, so it has no pencil.
 - **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.
 - **⋯'s toggles keep one name**: **Traditional**, **Full-width** and **Chinese punctuation**, lit while on, where a cell used to turn into Simplified, Half-width or English punctuation. On Android, HarmonyOS and iPhone; screen readers say whether each is on.
 - **⋯'s three rows fit on one screen** (Android): the rows close up a little instead of leaving the third to be scrolled to.

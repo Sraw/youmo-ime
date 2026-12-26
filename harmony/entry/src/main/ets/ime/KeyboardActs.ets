@@ -6,7 +6,7 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
-  SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
+  SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupPencil, sceneTyped, scenePopup,
   scenePopupKeys, scenePreview, pressOf, pressTaps, spaceHeld, strokeKey, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
@@ -18,7 +18,7 @@ import { KEY_MOTION } from './KeyPressMotion';
 import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
-import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
+import { ENGLISH, isTable, KEY_SWIPES_PAGE, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
   separating, shownBoard, strokeBy, strokeLetters, strokesTyped, tapOn, typedBy, typedOf, TypingKey, letterSends,
@@ -1144,7 +1144,7 @@ export class KeyboardActs {
     }
     const popup = this.popups.get(at);
     if (popup !== undefined && popup.open.moved(x, y + this.view.barHeight())) {
-      if (popup.open.selected() >= 0) {
+      if (popup.open.selected() !== -1) {
         KeyFeedback.tick();
       }
       this.remake(popup);
@@ -1166,9 +1166,35 @@ export class KeyboardActs {
     this.popups.delete(at);
     this.view.drawPops();
     const i = popup.open.picked();
-    if (!cancelled && i >= 0) {
+    if (cancelled) {
+      return;
+    }
+    if (i === popupPencil()) {
+      this.editList(popup.name);
+    } else if (i >= 0) {
       this.itemInTurn(popup.items[i], popup.commits[i]);
     }
+  }
+
+  // the board has a tab of its own on 按键字符和快捷键: the user's layout it is, the app's that all its keys are
+  private tabOf(): string | undefined {
+    const own = this.userLayout();
+    if (own !== undefined) {
+      return own.layout?.family === 'number' ? undefined : own.id;
+    }
+    const board = this.shownBoard();
+    return board === 'Luan17' ? 'luan17' : board === 'Stroke' ? 'stroke' : undefined;
+  }
+
+  /** The long press of [key] can be edited in the app: not before its settings were read, nor a later version's lists. */
+  listEdited(key: KeyNode): boolean {
+    const s = Typing.keySettings();
+    return key.shortcut !== undefined && s.appOk && editsList(key.shortcut, this.tabOf() !== undefined) &&
+      !keyListsNewer(s.keyLists ?? '');
+  }
+
+  editList(name: string): void {
+    Typing.openApp(KEY_SWIPES_PAGE, { 'list': name, 'layout': this.tabOf() ?? '' });
   }
 
   // SceneBehavior's long press: a named key's is its list (KeyResolver's, the built-in one here), another's its
@@ -1302,7 +1328,7 @@ export class KeyboardActs {
     const count = list.items.length;
     const keyHeight = this.px(POPUP_KEY_HEIGHT_DP);
     const lift = this.px(POPUP_LIFT_DP);
-    const keys = new PopupKeys(count, list.row, list.first, list.focus, keyHeight, lift, outer, trigger);
+    const keys = new PopupKeys(count, list.row, list.first, list.focus, keyHeight, lift, outer, trigger, menuStart === undefined && this.listEdited(key));
     const sizes = this.ask(() => scenePopupKeys(theme, this.envJson, this.measurer, list.items,
       menuStart === undefined ? keys.columns() : count, this.pxWidth, this.px(POPUP_KEY_MIN_WIDTH_DP), keyHeight))?.numbers ?? [];
     if (sizes.length < 3) {
@@ -1312,7 +1338,7 @@ export class KeyboardActs {
       PopupOpen.menu(count, sizes[0], sizes[1], lift + sizes[1], menuStart, down, outer, trigger, disabled ?? []);
     // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
     const labels = list.items.map((t: string, i: number) => list.commits[i] === 'key' ? this.punctuation[t] ?? t : t);
-    const popup = new OpenPopup(list.items, labels, list.commits, open, sizes);
+    const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes);
     this.bubbles.delete(at);
     if (this.remake(popup)) {
       this.popups.set(at, popup);
@@ -1706,6 +1732,8 @@ export class DrawnPop {
 }
 
 export class OpenPopup {
+  // the key's own, by which its list is edited
+  name: string;
   items: string[];
   labels: string[];
   commits: string[];
@@ -1713,7 +1741,8 @@ export class OpenPopup {
   sizes: number[];
   drawn: DrawnPop | undefined = undefined;
 
-  constructor(items: string[], labels: string[], commits: string[], open: PopupOpen, sizes: number[]) {
+  constructor(name: string, items: string[], labels: string[], commits: string[], open: PopupOpen, sizes: number[]) {
+    this.name = name;
     this.items = items;
     this.labels = labels;
     this.commits = commits;

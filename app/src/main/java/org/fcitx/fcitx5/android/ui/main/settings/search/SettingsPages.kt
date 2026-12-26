@@ -104,6 +104,7 @@ object SettingsPages {
         SettingsRoute.Theme::class.java to Source.Managed(SettingsRoute.Theme, R.string.theme_and_size, { ThemeSettingsFragment.build(it) }, also = ThemeFragment),
         SettingsRoute.OpenedLook::class.java to Source.Elsewhere("外观's settings, with SettingsRoute.Theme"),
         SettingsRoute.Keys::class.java to Source.Managed(SettingsRoute.Keys, R.string.virtual_keyboard, { KeysSettingsFragment.build(it) }),
+        SettingsRoute.KeyList::class.java to Source.Elsewhere("each key's, with 按键字符和快捷键's keyboards"),
         SettingsRoute.ScrollList::class.java to Source.Elsewhere("each category's, with 按键字符和快捷键's cards"),
         SettingsRoute.PopupOverrides::class.java to Source.Hand(
             SettingsRoute.PopupOverrides, R.string.long_press_characters, PopupOverridesFragment, under = listOf(R.string.virtual_keyboard),

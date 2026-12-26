@@ -9,6 +9,8 @@ import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.theme.ThemePackLayouts
+import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.Parsed
 import org.fcitx.fcitx5.android.scene.keys.DefaultMarks
 import org.fcitx.fcitx5.android.scene.keys.NodeFacts
@@ -93,6 +95,12 @@ class SceneLayout(
     private val appBoard: ((String) -> SceneLayout?)? = null,
     val fallback: String = base,
 ) {
+    /** 按键字符和快捷键 has a tab of it: a board of keys all its own, or a layout of the user's an input method is typed on. */
+    val tabbed: Boolean get() = id == KeyNames.STROKE || id == TextKeyboard.LUAN17 || own != null
+
+    /** Such a layout's id. */
+    val own: String? get() = id.takeIf { appBoard != null && layout.family != NUMBER }
+
     /** The env's `base`: none for the app's. Read by SceneBoard and SceneKeyCell both. */
     val stylesOf: String? get() = base.takeIf { it != id }
 
@@ -103,6 +111,10 @@ class SceneLayout(
     val nodes: List<Pair<String, NodeFacts>> by lazy {
         appBoard?.let { board -> DefaultMarks.ownNodes(layout, fragments, base) { id -> board(id)?.let { it.layout to it.fragments } } }
             ?: DefaultMarks.nodes(layout, fragments)
+    }
+
+    private companion object {
+        const val NUMBER = "number"
     }
 }
 
