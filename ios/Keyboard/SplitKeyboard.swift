@@ -80,16 +80,18 @@ final class SplitKeyboard: UIView {
             return
         }
         let v = side ?? made()
-        v.board = place.areaKind == "Pad" ? SceneView.widePad : SceneView.wideColumns
-        v.touches.settings = keys.touches.settings
-        v.touches.password = keys.touches.password
-        v.compact = keys.compact
-        v.keyStyleJson = keys.keyStyleJson
-        v.roomAbove = keys.roomAbove
-        v.punctuation = keys.punctuation
-        v.composing = keys.composing
-        v.method = keys.method
-        v.frame = CGRect(x: CGFloat(place.areaX), y: 0, width: CGFloat(place.areaWidth), height: bounds.height)
+        v.atOnce {
+            v.board = place.areaKind == "Pad" ? SceneView.widePad : SceneView.wideColumns
+            v.touches.settings = keys.touches.settings
+            v.touches.password = keys.touches.password
+            v.compact = keys.compact
+            v.keyStyleJson = keys.keyStyleJson
+            v.roomAbove = keys.roomAbove
+            v.punctuation = keys.punctuation
+            v.composing = keys.composing
+            v.method = keys.method
+            v.frame = CGRect(x: CGFloat(place.areaX), y: 0, width: CGFloat(place.areaWidth), height: bounds.height)
+        }
         if side == nil {
             side = v
             // the columns go behind the keys, which cover their middle

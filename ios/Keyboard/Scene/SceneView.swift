@@ -91,15 +91,17 @@ final class SceneView: UIView {
             guard board != oldValue else { return }
             sentence.changed()
             shift = "none"
-            if board == "Symbol" { symbols.open() }
-            panels?.boardChanged(board)
-            if ["Text", "Number"].contains(board), board != beneath {
-                beneath = board
-                Self.numberPad.shown(numberPad: board == "Number", byUser: true)
+            atOnce {
+                if board == "Symbol" { symbols.open() }
+                panels?.boardChanged(board)
+                if ["Text", "Number"].contains(board), board != beneath {
+                    beneath = board
+                    Self.numberPad.shown(numberPad: board == "Number", byUser: true)
+                }
+                letGo()
+                rebuild()
+                if board == "Text" { lettersBack() }
             }
-            letGo()
-            rebuild()
-            if board == "Text" { lettersBack() }
         }
     }
 
@@ -446,7 +448,26 @@ final class SceneView: UIView {
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
     }
 
+    private var changing = 0
+    // whether a build was asked for in [atOnce], and forced
+    private var wanted: Bool?
+
+    /// Several of the keys' settings changed in [change] and built once, at its end: the scene drawn is the last one till
+    /// then.
+    func atOnce(_ change: () -> Void) {
+        changing += 1
+        change()
+        changing -= 1
+        guard changing == 0, let force = wanted else { return }
+        wanted = nil
+        rebuild(force: force)
+    }
+
     private func rebuild(force: Bool = false) {
+        guard changing == 0 else {
+            wanted = force || wanted == true
+            return
+        }
         split?.arrange()
         let halves = split?.halves == true
         let dark = traitCollection.userInterfaceStyle == .dark
