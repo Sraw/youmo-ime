@@ -10,7 +10,7 @@ import re
 import sys
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 sys.path.insert(0, os.path.join(REPO, "uat/tools"))
@@ -22,6 +22,26 @@ RES = os.path.join(REPO, "harmony/entry/src/main/resources")
 
 def bounds(node):
     return tuple(int(v) for v in re.findall(r"-?\d+", node["bounds"]))
+
+
+def on_ground(im, rows, dark, field=False):
+    """the top rows with their text alone, on the keyboard's own ground: the app shows beside and through the code typed.
+    field: in a field drawn whole, the shot's being cut by the keyboard"""
+    w = im.width
+    top = im.crop((0, 0, w, rows))
+    r, g, b = top.split()
+    lo, hi = ImageChops.darker(ImageChops.darker(r, g), b), ImageChops.lighter(ImageChops.lighter(r, g), b)
+    ink = (lo if dark else hi).point(lambda v: min(255, max(0, round(255 * ((v - 80) / 155 if dark else (225 - v) / 200)))))
+    # the caret and its handle, the only blue there
+    blue = ImageChops.subtract(hi, lo).point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(7))
+    ink = ImageChops.subtract(ink, blue)
+    clean = Image.new("RGB", top.size, im.getpixel((w // 2, rows + 4)))
+    if field:
+        ImageDraw.Draw(clean).rounded_rectangle((w * 0.02, w * 0.01, w * 0.98, w * 0.128), w * 0.03,
+                                                fill=(70, 70, 70) if dark else (255, 255, 255))
+    clean.paste((235, 235, 235) if dark else (25, 25, 25), (0, 0), ink)
+    im.paste(clean, (0, 0))
+    return im
 
 
 def grab(d, pid, dark, swipes=(), field=False):
@@ -41,7 +61,9 @@ def grab(d, pid, dark, swipes=(), field=False):
         both = Image.new("RGB", (im.width, above.height + im.height))
         both.paste(above, (0, 0))
         both.paste(im, (0, above.height))
-        im = both
+        im = on_ground(both, above.height + round(shot.width * 0.024), dark, field=True)
+    else:
+        im = on_ground(im, round(shot.width * (0.078 if d.preedit() else 0.024)), dark)
     save(im, pid, dark, out=os.path.join(RES, "dark" if dark else "base", "media", f"intro_{pid}.webp"))
 
 

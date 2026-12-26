@@ -25,5 +25,6 @@ for pid in ("stroke_filter", "chaizi", "sp_chaizi", "swipe_keys", "long_phrase",
         scale = shot.width / at["width"]
         for a, z in at["swipes"]:
             shot = arrow(shot, [v * scale for v in a], [v * scale for v in z], look == "dark")
-        im = shot.crop((0, round(at["board"][0] * scale), shot.width, round(at["board"][1] * scale)))
+        # the board's first 6 pt are the system's rounded edge, the app behind it
+        im = shot.crop((0, round((at["board"][0] + 6) * scale), shot.width, round(at["board"][1] * scale)))
         save(im, pid, look == "dark", out=os.path.join(out, f"intro_{pid}{'_night' if look == 'dark' else ''}.webp"))
