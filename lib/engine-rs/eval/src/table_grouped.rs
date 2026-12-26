@@ -33,7 +33,7 @@ use youmo_engine::table::{
 use youmo_engine::text::{Text, code_point_count, is_han, lossy, u16s};
 
 /// Keyboards as `--touch`'s boards are written: rows by `/`, keys by `,`, a key's width after `*`.
-const KEYS: [(&str, &str); 5] = [
+pub const KEYS: [(&str, &str); 5] = [
     ("18", "q,we,rt,y,u,io,p/a,sd,fg,h,jk,l/*1.5,z*1.4,xc*1.4,v*1.4,bn*1.4,m*1.4,*1.5"),
     ("17", "qw,er,ty,u,i,op/as,df,gh,j,k,l/*1.5,zx*1.4,c*1.4,v*1.4,bn*1.4,m*1.4,*1.5"),
     ("14", "qw,er,ty,ui,op/as,df,gh,jk,l/*1,zx*2,cv*2,bn*2,m*2,*1"),
@@ -47,7 +47,7 @@ const TIMES: usize = 4;
 const LISTED: i32 = 50;
 const PAGE: usize = 5;
 
-fn groups(spec: &str) -> Vec<&str> {
+pub fn groups(spec: &str) -> Vec<&str> {
     spec.split(['/', ',']).map(|k| k.split('*').next().unwrap_or_default()).filter(|k| !k.is_empty()).collect()
 }
 

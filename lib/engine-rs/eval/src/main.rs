@@ -28,6 +28,7 @@ mod strokes;
 mod table;
 mod table_blind;
 mod table_grouped;
+mod table_sentences;
 mod table_words;
 mod touch;
 mod tuning;
@@ -483,6 +484,13 @@ const COMMANDS: &[Command] = &[
         operands: (3, 3),
         options: "table keys typing tier models picked-char by-place hand learned own merged top half threads misses scan",
         run: table_grouped::command,
+    },
+    Command {
+        name: "table-sentences",
+        usage: "<table.data> <pinyin.data> <set.tsv> --table <preset> [--keys 26|18|17|14|9|<rows by /, keys by ,>] [--codes short,full,chars,mixed] [--tier low|medium|high --models <dir>] [--half tune|held-out] [--limit <n>] [--threads <n>] [--misses <out.tsv>] [--type <codes>]",
+        operands: (3, 3),
+        options: "table keys codes tier models half limit threads misses type",
+        run: table_sentences::command,
     },
     Command {
         name: "table-slips",
