@@ -312,7 +312,7 @@ async function main() {
     // several moves a frame: the board drawn once for them, not at all where nothing changed, and let go at the last one
     const eager = await js(`(async () => {
       const c = document.getElementById('preview'), g = c.getContext('2d'), r = c.getBoundingClientRect(), frame = () => new Promise((q) => requestAnimationFrame(q));
-      const [from, to] = [${JSON.stringify(await at('w'))}, ${JSON.stringify(await at('s', 0.1))}];
+      const [from, to, last] = [${JSON.stringify(await at('w'))}, ${JSON.stringify(await at('s', 0.1))}, ${JSON.stringify(await at('d', 0.1))}];
       let paints = 0;
       const capture = c.setPointerCapture;
       c.setPointerCapture = () => {};
@@ -324,17 +324,43 @@ async function main() {
       await moves(from, 0.5);
       await moves(to, 0.2);
       await moves(to, 0.2);
-      tell('pointermove', from, 20);
-      tell('pointermove', to);
+      tell('pointermove', last);
       delete g.clearRect;
-      tell('pointerup', to);
+      tell('pointerup', last);
       c.setPointerCapture = capture;
       return seen;
     })()`);
     await wait(300);
-    check(String(eager) === '0,1,0' && (await rowIds(1)).startsWith('q a w s'), 'a drag of many moves a frame, the board drawn: ' + eager + ', and dropped at the last: ' + await rowIds(1));
+    check(String(eager) === '0,1,0' && (await rowIds(1)).startsWith('q a s w d'), 'a drag of many moves a frame, the board drawn: ' + eager + ', and dropped at the last: ' + await rowIds(1));
     await js(`document.getElementById('undo').click()`);
     await wait(300);
+    // the key let go of by Escape while its edge is dragged, the pointer moved and lifted before the next frame
+    await click('w');
+    const unwidened = await source();
+    const letGo = await js(`(async () => {
+      const c = document.getElementById('preview'), g = c.getContext('2d'), frame = () => new Promise((q) => requestAnimationFrame(q));
+      const edge = ${JSON.stringify(await at('w', 0.98))}, errors = [];
+      const failed = (e) => { errors.push(e.message); };
+      addEventListener('error', failed);
+      const capture = c.setPointerCapture;
+      c.setPointerCapture = () => {};
+      const tell = (type, dx = 0) => c.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: edge.x + dx, clientY: edge.y }));
+      tell('pointerdown');
+      tell('pointermove', 20);
+      await frame(); await frame();
+      c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      tell('pointermove', 30);
+      tell('pointerup', 30);
+      let paints = 0;
+      g.clearRect = function (...a) { paints++; return CanvasRenderingContext2D.prototype.clearRect.apply(this, a); };
+      tell('pointermove', 60);
+      await frame(); await frame();
+      delete g.clearRect;
+      c.setPointerCapture = capture;
+      removeEventListener('error', failed);
+      return [paints, ...errors];
+    })()`);
+    check(String(letGo) === '0' && (await source()) === unwidened, 'Escape while an edge is dragged: no width written, no drag left on after the lift: ' + letGo);
     await click('q');
     await press('上一行');
     await wait(300);

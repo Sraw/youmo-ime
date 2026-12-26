@@ -568,7 +568,9 @@
     const kw = k.bounds[2] - k.bounds[0];
     const px = Math.max(10, kw + p.x - press.x);
     const pp = parsed();
-    const c = LE.cellAt(pp, sel[0]);
+    const c = sel.length ? LE.cellAt(pp, sel[0]) : null;
+    // Escape or Delete in the middle of the drag: nothing is left to widen
+    if (!c) { press.px = press.units = null; return; }
     const columns = columnsOf(xmlNow());
     const w = parseFloat(LE.widthOf(xmlNow(), pp, c));
     const per = Number.isFinite(w) && kw > 0 ? w / kw : columns / shown.json.width;
@@ -654,15 +656,15 @@
 
   function pointerUp(e) {
     if (!press || e.pointerId !== press.id) return;
-    follow();
     const done = press;
     clearTimeout(done.timer);
-    press = null;
+    // a press left set would go on dragging with no button down
+    try { follow(); } finally { press = null; }
     if (done.mode === 'pending' && done.touch) select(done.key, adding);
     else if (done.mode === 'move' && done.target) {
       const r = LE.move(xmlNow(), done.at, done.target);
       edit(r.xml, r.at);
-    } else if (done.mode === 'width' && done.units != null) {
+    } else if (done.mode === 'width' && done.units != null && sel.length) {
       edit(LE.setAttrs(xmlNow(), sel[0], { width: LE.num(done.units) }));
     }
     paintShown();
