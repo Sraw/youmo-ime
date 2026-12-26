@@ -1128,26 +1128,36 @@
   }
 
 
+  /** [bmp], or its part [rect], drawn [w] × [h]: the canvas, and whether any pixel of it is see-through. */
+  function drawnAt(bmp, w, h, [l, t, r, b] = [0, 0, bmp.width, bmp.height]) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const g = canvas.getContext('2d');
+    g.drawImage(bmp, l, t, r - l, b - t, 0, 0, w, h);
+    const seeThrough = () => {
+      const px = g.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 255) return true;
+      return false;
+    };
+    return { canvas, seeThrough };
+  }
+
+  /** The bytes of [canvas] as [type]; null where the browser does not write it. */
+  async function encoded(canvas, type, quality) {
+    const blob = await new Promise((ok) => canvas.toBlob(ok, type, quality));
+    return blob && blob.type === type ? new Uint8Array(await blob.arrayBuffer()) : null;
+  }
+
   // decoded upright (EXIF); JPEG, or PNG where any pixel is see-through. A bitmap [bytes] stays the caller's to close
   async function encodePicture(bytes, sizeOf, quality, rect = null, jpg = false) {
     const given = bytes instanceof ImageBitmap;
     const bmp = given ? bytes : await createImageBitmap(new Blob([bytes]));
     const opaque = given ? jpg : L.imageType(bytes) === 'jpg';
     try {
-      const [l, t, r, b] = rect || [0, 0, bmp.width, bmp.height];
-      const [w, h] = sizeOf(r - l, b - t);
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const g = c.getContext('2d');
-      g.drawImage(bmp, l, t, r - l, b - t, 0, 0, w, h);
-      let alpha = false;
-      if (!opaque) {
-        const px = g.getImageData(0, 0, w, h).data;
-        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
-      }
+      const from = rect || [0, 0, bmp.width, bmp.height];
+      const { canvas, seeThrough } = drawnAt(bmp, ...sizeOf(from[2] - from[0], from[3] - from[1]), from);
+      const alpha = !opaque && seeThrough();
       const type = alpha ? 'png' : 'jpg';
-      const blob = await new Promise((ok) => c.toBlob(ok, alpha ? 'image/png' : 'image/jpeg', quality));
+      const blob = await new Promise((ok) => canvas.toBlob(ok, alpha ? 'image/png' : 'image/jpeg', quality));
       return { bytes: new Uint8Array(await blob.arrayBuffer()), type };
     } finally {
       if (!given) bmp.close();
@@ -1168,19 +1178,12 @@
     let bmp;
     try { bmp = await createImageBitmap(new Blob([bytes])); } catch (e) { return bytes; }
     try {
-      const blob = (c, t, q) => new Promise((ok) => c.toBlob(ok, t, q)).then((b) => (b && b.type === t ? b.arrayBuffer().then((a) => new Uint8Array(a)) : null));
       let out = bytes;
       for (let s = side; s >= 16; s = Math.floor(s * 0.8)) {
-        const [w, h] = L.resizeInside(bmp.width, bmp.height, s, s);
-        const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-        const g = c.getContext('2d');
-        g.drawImage(bmp, 0, 0, w, h);
-        const px = g.getImageData(0, 0, w, h).data;
-        let alpha = false;
-        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
-        const tries = jpg && !alpha ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
+        const { canvas, seeThrough } = drawnAt(bmp, ...L.resizeInside(bmp.width, bmp.height, s, s));
+        const tries = jpg && !seeThrough() ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
         for (const [t, q] of tries) {
-          const made = await blob(c, t, q);
+          const made = await encoded(canvas, t, q);
           if (made) out = made;
           if (made && made.length <= max) return made;
         }
@@ -1348,14 +1351,9 @@
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
     previewImage: T.during(async (width, bytes = Infinity) => {
       const c = $('preview');
-      const encode = async (w, type, q) => {
+      const encode = (w, type, q) => {
         const k = Math.min(1, w / c.width);
-        const o = document.createElement('canvas');
-        o.width = Math.max(1, Math.round(c.width * k));
-        o.height = Math.max(1, Math.round(c.height * k));
-        o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
-        const blob = await new Promise((ok) => o.toBlob(ok, type, q));
-        return blob && blob.type === type ? new Uint8Array(await blob.arrayBuffer()) : null;
+        return encoded(drawnAt(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))).canvas, type, q);
       };
       let out = await encode(width, 'image/png');
       for (let w = width; out && out.length > bytes && w >= 120; w = Math.round(w * 0.8)) {
