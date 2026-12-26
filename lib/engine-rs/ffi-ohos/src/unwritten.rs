@@ -683,8 +683,9 @@ mod tests {
         let since =
             |typed: &str, deleted, other| Since { typed: typed.into(), deleted, other, stood: true, pending: false };
         let word = Since { pending: true, ..since("", 0, false) };
+        let mut wrong = Vec::new();
         for (why, before, after, since, away) in [
-            ("Return", "今天很好\n", "", since("\n", 0, true), Away::No),
+            ("Return", "今天很好\n", "", since("", 0, true), Away::No),
             ("sent", "", "", since("", 0, true), Away::No),
             ("sent by the app's own button", "", "", since("", 0, false), Away::No),
             ("a word half typed after it", "今天很好hel", "", word.clone(), Away::No),
@@ -699,8 +700,12 @@ mod tests {
             ("the cursor moved, and lacking it", "说", "：", since("", 0, true), Away::Yes),
             ("said before too, and lacking it", "今天很好，他说", "", since("", 0, false), Away::Yes),
         ] {
-            assert_eq!(aside_now("今天很好", Some((before, after)), true, &since), away, "{why}");
+            let got = aside_now("今天很好", Some((before, after)), true, &since);
+            if got != away {
+                wrong.push((why, got));
+            }
         }
+        assert_eq!(wrong, []);
         let far = "说".repeat(ASIDE_READ);
         assert_eq!(aside_now("今天很好", Some((&far, "")), true, &since("", 0, true)), Away::No, "past what is read");
         assert_eq!(aside_now("今天很好", None, false, &since("", 0, true)), Away::No, "another field, none the wiser");

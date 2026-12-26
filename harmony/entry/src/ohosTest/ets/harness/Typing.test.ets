@@ -515,8 +515,12 @@ export default function typingHarnessTest() {
         };
         // [what is done once the app took it, what is said after]
         const rows: [string, (h: KeyboardHarness, field: FakeField) => void][] = [
-          ['Return', () => {
-            Typing.newLine();
+          // told to the app, which puts the line in itself
+          ['Return', (h: KeyboardHarness, field: FakeField) => {
+            h.tap('enter');
+            expect(field.calls.some((c: string) => c.startsWith('keyFunction '))).assertTrue();
+            field.text = '你好\n';
+            field.start = field.end = 3;
           }],
           ['sent', (_h: KeyboardHarness, field: FakeField) => {
             puts(field, '你好');
@@ -531,18 +535,21 @@ export default function typingHarnessTest() {
             field.text = '你好 ';
             field.start = field.end = 3;
           }],
-          ['a character deleted', (h: KeyboardHarness) => {
+          ['a character deleted', (h: KeyboardHarness, field: FakeField) => {
             h.tap('backspace');
-            h.settle();
+            field.text = '你';
+            field.start = field.end = 1;
           }],
-          ['the next talk\'s preview', () => {
+          ['the next talk\'s preview', (_h: KeyboardHarness, field: FakeField) => {
             Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
             Typing.voiceCompose('', '今天');
+            field.text = '你好今天';
+            field.start = field.end = 4;
           }]
         ];
         const said: string[] = [];
         for (const row of rows) {
-          const field = new FakeField(undefined, undefined, '', '', true);
+          const field = new FakeField(undefined, row[0] === 'Return' ? inputMethodEngine.ENTER_KEY_TYPE_SEND : undefined, '', '', true);
           const h = await KeyboardHarness.typing(field);
           Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
           Typing.shown.showing = true;
