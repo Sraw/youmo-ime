@@ -756,10 +756,8 @@ impl Reader<'_, '_> {
                 continue;
             };
             let at = SOUND_EXTENSIONS.iter().find_map(|ext| {
-                self.file(Some(&format!("{name}{ext}"))).or_else(|| {
-                    let d = format!("default/{name}{ext}");
-                    self.f().contains(&d).then_some(d)
-                })
+                self.file(Some(&format!("{name}{ext}")))
+                    .or_else(|| self.f().first(&[&format!("default/{name}{ext}")]).map(str::to_string))
             });
             let Some(at) = at else { continue };
             match sound::convert(&at, self.f().bytes(&at).expect("a file there")) {

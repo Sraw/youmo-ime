@@ -603,11 +603,7 @@ impl Reader<'_, '_> {
     fn board_file(&self) -> Option<&str> {
         let r = &self.r;
         let c = [format!("{r}port/py_26.ini"), format!("{r}port/def_26.ini"), format!("{r}port/en_26.ini")];
-        self.f()
-            .names()
-            .find(|n| *n == c[0])
-            .or_else(|| self.f().names().find(|n| *n == c[1]))
-            .or_else(|| self.f().names().find(|n| *n == c[2]))
+        self.f().first(&[&c[0], &c[1], &c[2]])
     }
 
     // whether this version's letters are [pictures], pixel for pixel

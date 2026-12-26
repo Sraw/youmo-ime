@@ -131,6 +131,17 @@ class SkinLooksTest {
         assertEquals(0xFF333333.toInt(), look.first)
     }
 
+    @Test
+    fun aWordReadOnItsFaceKeepsItsColour() {
+        // the black board shows through the face's margins, which are cut off
+        val files = XunfeiFixtures.store(sizes = listOf(720)) { it.getValue("Style_Keyboard_Key_Fore_2")[0] = "TEXT_COLOR=0xFF555555" }
+        val res = XunfeiFixtures.TOP + "720/res/"
+        files[res + "board.png"] = img(Pixels.filled(720, 600, 0xFF000000.toInt()))
+        files[res + "key.png"] = img(face(99, 144, 24, 0xFFDDDDDD.toInt()))
+        val c = convert(files).also { read(it) }
+        assertTrue("<color name=\"keyText\" value=\"#555555\"/>" in c.themeXml)
+    }
+
     private val scheme = "preset_color_schemes:\n  a:\n    name: A\n    back_color: 0xEEEEEE\n    text_color: 0x333333\n    key_back_color: 0xFFFFFF\n    key_text_color: 0x112233\n"
 
     @Test

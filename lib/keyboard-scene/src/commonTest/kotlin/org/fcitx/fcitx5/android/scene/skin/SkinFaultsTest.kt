@@ -4,12 +4,14 @@
  */
 package org.fcitx.fcitx5.android.scene.skin
 
+import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.baidu
 import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.convert
 import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.face
 import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.img
 import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.read
 import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.sogou
 import org.fcitx.fcitx5.android.scene.skin.SkinFixtures.text
+import org.fcitx.fcitx5.android.scene.skin.XunfeiFixtures.store
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -90,6 +92,23 @@ class SkinFaultsTest {
         val c = convert(files)
         assertTrue(SkinNote.IMAGES !in c.notes)
         assertEquals(convert(sogou()).themeXml, c.themeXml)
+    }
+
+    // whatever case the archive has them in, the same theme
+    private fun shouted(files: Map<String, ByteArray>, vararg names: String): SkinConversion {
+        val inCaps = files.mapKeys { (n, _) -> n.substringAfterLast('/').let { leaf -> if (leaf in names) n.removeSuffix(leaf) + leaf.uppercase() else n } }
+        assertEquals(names.size, (inCaps.keys - files.keys).size)
+        return convert(inCaps)
+    }
+
+    @Test
+    fun aBoardAPictureOrASoundInCapitalsIsFound() {
+        assertEquals(convert(baidu()).themeXml, shouted(baidu(), "py_26.ini").themeXml)
+        val own = store(sizes = listOf(720))
+        assertEquals(convert(own).themeXml, shouted(own, "key.png").themeXml)
+        val sounds = shouted(sogou(), "tick.wav")
+        assertContains(sounds.themeXml, "<sound ")
+        assertEquals(convert(sogou()).themeXml, sounds.themeXml)
     }
 
     @Test

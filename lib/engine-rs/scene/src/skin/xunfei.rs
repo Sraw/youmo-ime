@@ -126,8 +126,7 @@ impl<'f> XunfeiSkin<'f> {
         if s.is_empty() {
             return None;
         }
-        let n = format!("{}res/{s}", self.dir);
-        self.f.contains(&n).then_some(n)
+        self.f.first(&[&format!("{}res/{s}", self.dir)]).map(str::to_string)
     }
 
     // an image section, once however many styles name it (one file written for them all)

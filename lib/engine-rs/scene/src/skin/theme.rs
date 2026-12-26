@@ -871,7 +871,7 @@ fn legible(look: &mut SkinLook) {
     let letters = look.key("key").and_then(|k| k.color);
     for (_, k) in &mut look.keys {
         let Some(c) = k.color.or(letters) else { continue };
-        let ground = on(fill_color(k.fill.as_ref()), board);
+        let ground = on(drawn_color(k.fill.as_ref()), board);
         // one wholly transparent is a word the skin hides
         if !k.drawn && alpha(c) != 0 && !read(c, ground) {
             k.color = Some(seen(ground, letters));
@@ -1113,6 +1113,17 @@ fn fill_color(f: Option<&SkinFill>) -> Option<i32> {
     match f? {
         SkinFill::Color(c) => Some(*c),
         SkinFill::Image(i) => i.pixels.average(true),
+    }
+}
+
+// of what is drawn of it: the transparent margins are cut off a face ([image])
+fn drawn_color(f: Option<&SkinFill>) -> Option<i32> {
+    match f? {
+        SkinFill::Image(i) => {
+            let b = i.pixels.opaque_bounds()?;
+            i.pixels.crop(b.left, b.top, b.width(), b.height())?.average(true)
+        }
+        f => fill_color(Some(f)),
     }
 }
 

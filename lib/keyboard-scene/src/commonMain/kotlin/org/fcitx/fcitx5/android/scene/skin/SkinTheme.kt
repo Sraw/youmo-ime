@@ -72,7 +72,7 @@ class SkinTheme(
         val letters = look.keys["key"]?.color
         for (k in look.keys.values) {
             val c = k.color ?: letters ?: continue
-            val ground = on(fillColor(k.fill), board)
+            val ground = on(drawnColor(k.fill), board)
             // one wholly transparent is a word the skin hides
             if (!k.drawn && c ushr 24 != 0 && !read(c, ground)) k.color = seen(ground, letters)
         }
@@ -575,6 +575,11 @@ class SkinTheme(
         is SkinFill.Color -> f.argb
         is SkinFill.Image -> f.pixels.average()
         null -> null
+    }
+
+    // of what is drawn of it: the transparent margins are cut off a face ([image])
+    private fun drawnColor(f: SkinFill?): Int? = if (f !is SkinFill.Image) fillColor(f) else {
+        f.pixels.opaqueBounds()?.let { f.pixels.crop(it.left, it.top, it.width, it.height)?.average() }
     }
 
     companion object {
