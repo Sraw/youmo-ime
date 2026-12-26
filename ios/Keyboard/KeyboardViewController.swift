@@ -623,7 +623,8 @@ final class KeyboardViewController: UIInputViewController {
         keys.method = SceneView.Method(im: typing.im, scheme: typing.scheme,
                                        hints: typing.im == InputMethod.shuangpin && !t.password ? typing.schemeHints : [:],
                                        letters: letters(password: t.password),
-                                       field: t.kind, table: typing.table(compact: keys.compact))
+                                       field: t.kind, table: keys.tableShown(letters: letters(password: t.password)))
+        keys.letterKeys?.setTableKeys(keys: keys.method.table?.keys ?? "")
         panels.methodShown()
         startSentence()
     }
@@ -1103,7 +1104,7 @@ final class KeyboardViewController: UIInputViewController {
         guard let text = key.plain, !Typing.shared.english, !traits.password, traits.kind != "text" else { return nil }
         let keypad = key.name.hasPrefix("keypad:")
         guard keypad || key.name == text else { return nil }
-        let table = keys.composing ? Typing.shared.table(compact: keys.compact) : nil
+        let table = keys.composing ? keys.tableShown(letters: keys.method.letters) : nil
         // a table's 拼 shows a name there too
         guard !inTempMode || table?.lookingUp == true else { return nil }
         // none of a swipe's or a long press's is a key of the input method's, but the U that begins 拆字

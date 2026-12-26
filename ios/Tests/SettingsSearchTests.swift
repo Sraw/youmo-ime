@@ -48,7 +48,7 @@ final class SettingsSearchTests: XCTestCase {
         _ = try taken.save(bytes: bytes)
         addTeardownBlock { _ = try? LayoutModel.page().delete(id: id) }
         // read anew, the layout among them
-        let puts = try LayoutModel.page().ticked(id: id, asked: ["table"], ticked: ["table"], imported: true)
+        let puts = try LayoutModel.page().ticked(id: id, asked: [InputMethod.wubi], ticked: [InputMethod.wubi], imported: true)
         store(Dictionary(uniqueKeysWithValues: puts.map { ($0.key, .text(text: $0.value)) }))
         XCTAssertNotNil(try LayoutModel.page().keyboards(im: InputMethod.wubi), "not taken for tables: \(id) \(puts)")
         let nine = SettingValue.text(text: "NineKeys")
@@ -59,7 +59,7 @@ final class SettingsSearchTests: XCTestCase {
     // @Uat("ST-168")
     func testEveryResultHasAPageAndARow() throws {
         try showAll()
-        let all = SettingsFinder(english: false, tableLayouts: true).all()
+        let all = SettingsFinder(english: false).all()
         XCTAssertGreaterThan(all.count, 150)
         var seen = Set<String>(), wrong: [String] = []
         for f in all {
@@ -80,7 +80,7 @@ final class SettingsSearchTests: XCTestCase {
     // @Uat("ST-47")
     func testAHiddenRowIsShownByWhatShowsIt() {
         store(["pinyin_keyboard": .text(text: "Full"), "key_drawing": .text(text: "Off")])
-        let all = SettingsFinder(english: false, tableLayouts: false).all()
+        let all = SettingsFinder(english: false).all()
         for (row, by) in ["t9_multi_tap": "pinyin_keyboard", "stroke_lift": "key_drawing", "AuxCodeMode": "AuxCode", "AuxCodeButton": "AuxCode",
                          "AuxCodeDirect": "AuxCode", "FuzzyEven": "Fuzzy"] {
             XCTAssertEqual(all.first { $0.row == row }.flatMap(lit), by)
@@ -103,13 +103,13 @@ final class SettingsSearchTests: XCTestCase {
         for s in [SettingTexts.shared, SettingTexts.keys, SettingTexts.sound, SettingTexts.clipboard, SettingTexts.look] {
             for i in s.flatMap(\.items) { shown[i.searchedAs ?? i.id] = i.title }
         }
-        let all = SettingsFinder(english: false, tableLayouts: true).all().filter { shown[$0.row] != nil && $0.id == "pref:\($0.row)" && $0.page != "Gestures" }
+        let all = SettingsFinder(english: false).all().filter { shown[$0.row] != nil && $0.id == "pref:\($0.row)" && $0.page != "Gestures" }
         XCTAssertGreaterThan(all.count, 40)
         for f in all { XCTAssertEqual(f.title, shown[f.row], f.id) }
     }
 
-    private func find(_ words: String, tableLayouts: Bool = false) -> [FoundSetting] {
-        SettingsFinder(english: false, tableLayouts: tableLayouts).find(query: words, added: ["engine-pinyin", "keyboard-us"])
+    private func find(_ words: String) -> [FoundSetting] {
+        SettingsFinder(english: false).find(query: words, added: ["engine-pinyin", "keyboard-us"])
     }
 
     // @Uat("ST-158")
@@ -135,9 +135,8 @@ final class SettingsSearchTests: XCTestCase {
     }
 
     // @Uat("ST-194")
-    func testTheTablesKeyboardWithALayoutForItAlone() {
-        XCTAssertFalse(find("键盘").contains { $0.row == "table_keyboard_layout" })
-        XCTAssertEqual(find("键盘", tableLayouts: true).filter { $0.row == "table_keyboard_layout" }.count, 5)
+    func testEachTablesKeyboard() {
+        XCTAssertEqual(find("键盘").filter { $0.row == "table_keyboard_layout" }.count, 5)
     }
 
     func testFindingAsTyped() {
@@ -154,7 +153,7 @@ final class SettingsSearchTests: XCTestCase {
 
     /// A letter's results within a frame, the slowest of the queries typed.
     func testTypingDoesNotWait() {
-        let finder = SettingsFinder(english: false, tableLayouts: true)
+        let finder = SettingsFinder(english: false)
         var slowest = 0.0
         for q in ["按", "按键", "按键声", "a", "an", "anj", "anjian", "长按", "滑动", "主题"] {
             let from = Date()
@@ -167,7 +166,7 @@ final class SettingsSearchTests: XCTestCase {
 
     /// 滑动列 is a card of its own there: chosen as the page appears, before anything is pointed at.
     func testThePageKnowsItsRowsFromTheStart() {
-        let f = SettingsFinder(english: false, tableLayouts: false).all().first { $0.row == "keys/board/scroll" }!
+        let f = SettingsFinder(english: false).all().first { $0.row == "keys/board/scroll" }!
         XCTAssertEqual(SearchAim(rows: SearchOpened.rows(f)).rows, ["keys/board/scroll"])
     }
 

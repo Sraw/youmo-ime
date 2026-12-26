@@ -106,9 +106,9 @@ final class SceneTouches {
     private static let addressRoles: Set = ["slash", "at", "dot", "domain", "semicolon", "star"]
     // KeyState::ALL's index of Disabled: a faded key takes no touch
     private static let disabled: UInt8 = 4
-    // pinyin's and 双拼's nine keys; the 14 and 18 keys; where a stroke is drawn (Android: not English's nine keys nor zhuyin's)
-    private static let nines: Set = ["Nine", "ShuangpinNine"]
-    private static let grouped: Set = ["Pinyin14", "Pinyin18", "Shuangpin14", "Shuangpin18"]
+    // pinyin's, 双拼's and the tables' nine keys; the 14 and 18 keys; where a stroke is drawn (Android: not English's nine keys nor zhuyin's)
+    private static let nines: Set = ["Nine", "ShuangpinNine", "TableNine"]
+    private static let grouped: Set = ["Pinyin14", "Pinyin18", "Shuangpin14", "Shuangpin18", "Table14", "Table18"]
     private static let stroked = nines.union(grouped).union(["Text", "Luan17"])
 
     init(_ view: SceneView) {
