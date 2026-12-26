@@ -671,3 +671,111 @@
 - **操作**：点麦克风马上说「今天天气不错」，停一秒多，再说「我们出去走走」，说完等字出齐，点麦克风结束。
 - **预期**：两句都在。以前加载时停顿过的，只剩第一句或第二句开头少字。
 - **JVM**：`cargo test`：`voice/tests/run.rs` 的 `two_sentences_said_while_the_models_load_are_both_typed`。
+
+### VO-122 [P0] 悬浮语音键盘：按住说、松开上屏
+- **前提**：B0-语音；聊天应用的输入框。
+- **操作**：点工具栏 **⋯** 里的 **悬浮语音键盘**，按住 **按住说话** 说「今天天气很好」，松开；换成深色主题、带背景图的主题再各说一句。
+- **预期**：平常的键盘换成浮在应用上的两行，应用没有被顶起；说的时候字出现在输入框里（带下划线），键上写「松开上屏」「上滑取消」；松开后写「识别中…」，框里是「今天天气很好」，麦克风关掉。按键、圆角、阴影、短横条跟着主题，字看得清，背景图不铺在这块键盘上。
+- **JVM**：`VoiceBoardUatTest.heldTalkedAndLiftedItIsTypedAndTheAppIsNotPushedUp`；鸿蒙 harness `VoiceBoardHarness/heldItTalksAndLiftedItsTextIsTyped`；`cargo test`：`board/tests/voice_board.rs`。
+
+### VO-123 [P0] 悬浮语音键盘：密码框和数字框里换成平常的键盘
+- **前提**：同 VO-122，悬浮语音键盘开着。
+- **操作**：依次点进密码框、数字框、电话框、日期框，每次再点回聊天框；在密码框里再滑一次「悬浮语音键盘」的命令。
+- **预期**：这些框里是平常的键盘，命令不起作用；回到聊天框又是悬浮语音键盘。
+- **JVM**：`VoiceBoardUatTest.aPasswordsAndANumbersFieldKeepTheOrdinaryKeyboard`；鸿蒙 harness `VoiceBoardHarness/aPasswordAndANumberKeepTheOrdinaryKeyboard`。
+
+### VO-124 [P0] 悬浮语音键盘外面照常能点
+- **前提**：同 VO-122，悬浮语音键盘开着。
+- **操作**：点聊天内容、发送按钮，滑动列表，点键盘左右两边和下面。
+- **预期**：都有反应，和没有键盘时一样；键之间的缝不会点到后面的应用。
+- **JVM**：`VoiceBoardUatTest.onlyTheBoardTakesTouches`；鸿蒙 harness `VoiceBoardHarness/itsPlaceIsItsOwnSizeAlone`。
+
+### VO-125 [P0] 没有语音包时打不开悬浮语音键盘
+- **前提**：B0，没导入语音包。
+- **操作**：点 **⋯** 里的 **悬浮语音键盘**。
+- **预期**：键盘不变，上方提示先导入语音包。
+- **JVM**：`VoiceBoardUatTest.withoutTheVoicePackItIsNotOpened`；鸿蒙 harness `VoiceBoardHarness/withNothingToTalkWithItIsNotOpened`。
+
+### VO-126 [P1] 悬浮语音键盘：上滑取消、滑回来
+- **前提**：同 VO-122。
+- **操作**：按住说话，手指上滑，看键上的字，松开；再按住说一句，上滑再滑回来，松开。
+- **预期**：上滑后键变红、写「松开手指，取消」，松开什么都不上屏；滑回来的那句照常上屏。
+- **JVM**：`VoiceBoardUatTest.slidUpItTypesNothingAndSlidBackItDoes`；鸿蒙 harness `VoiceBoardHarness/slidUpItIsDroppedAndSlidBackItIsNot`。
+
+### VO-127 [P1] 悬浮语音键盘：点一下开始、再点一下结束
+- **前提**：同 VO-122。
+- **操作**：点一下 **按住说话** 马上说「今天天气很好」，说完再点一下。
+- **预期**：手指抬起后接着听，键上写「正在听…」「再点一下结束」，开头的字不丢；再点一下字上屏。
+- **JVM**：`VoiceBoardUatTest.tappedItTalksOnTillTappedAgain`；鸿蒙 harness `VoiceBoardHarness/tappedItTalksOnTillTappedAgain`；`cargo test`：`voice/tests/run.rs` 的 `a_press_found_a_tap_goes_on_as_a_talk_that_types_as_it_goes`。
+
+### VO-128 [P1] 悬浮语音键盘：说完马上点标点、删除、回车
+- **前提**：同 VO-122，聊天框以外的多行框（句末带「。」）。
+- **操作**：说「我们明天早上八点见」，松开后不等上屏就点 **？**；再说一句，松开马上点删除；再说一句，点回车。
+- **预期**：先出说的字，再做那个键：「我们明天早上八点见。」变成「我们明天早上八点见？」；删掉的是最后一个字；回车在整句之后。
+- **JVM**：`VoiceBoardUatTest.aMarkPressedAfterATalkTakesTheTalksOwnMarksPlace`、`aKeyPressedBesideATalkIsDoneAfterItsText`；鸿蒙 harness `VoiceBoardHarness/aMarkAfterATalkTakesItsOwnMarksPlace`。
+
+### VO-129 [P1] 悬浮语音键盘：撤销刚说的一段
+- **前提**：同 VO-122；框里先有「前面」。
+- **操作**：说一句，点提示条上的 **撤销**；再说一句，把光标挪到开头，点 **撤销**；在 **语音输入 → 悬浮语音键盘** 关掉 **说完后提示撤销**，再说一句。
+- **预期**：提示「打出了 N 个字」，撤销后只剩「前面」；光标挪过的不删，提示「没有可恢复的内容」；关掉后不提示。
+- **JVM**：`VoiceBoardUatTest.undoTakesBackWhatWasSaidAndNothingElse`、`undoIsNotOfferedWhereItsSwitchIsOff`；鸿蒙 harness `VoiceBoardHarness/undoTakesBackWhatWasSaidAlone`、`VoiceBoardHarness/undoIsNotOfferedWithItsSwitchOff`。
+
+### VO-130 [P1] 悬浮语音键盘：四个小格能换
+- **前提**：同 VO-122。
+- **操作**：在 **语音输入 → 悬浮语音键盘** 把第一格写成「收到」、第二格选命令 **全选**，回到框里各点一下；备份、恢复后再看；点 **恢复默认**。
+- **预期**：打出「收到」；全选；恢复后还在；恢复默认后是 ，。？ 和剪贴板。
+- **JVM**：`VoiceBoardUatTest.aSlotTypesItsTextAsItIsAndRunsItsCommand`；鸿蒙 harness `VoiceBoardHarness/aSlotTypesItsTextAndRunsItsCommand`；`cargo test`：`board/tests/voice_board.rs`。
+
+### VO-131 [P1] 悬浮语音键盘：剪贴板粘贴完就回来
+- **前提**：同 VO-122，剪贴板里有内容；**粘贴后回到键盘** 开、关各一次。
+- **操作**：点第四格，点一条粘贴；再点第四格，点返回。
+- **预期**：换成平常的键盘打开剪贴板；粘贴后、返回后都回到悬浮语音键盘。
+- **JVM**：`VoiceBoardUatTest.aPanelOpensInTheOrdinaryKeyboardAndTheBoardComesBackAsItCloses`；鸿蒙 harness `VoiceBoardHarness/aPanelIsTheOrdinaryKeyboardsAndTheBoardComesBack`。
+
+### VO-132 [P1] 悬浮语音键盘：拖动
+- **前提**：同 VO-122。
+- **操作**：拖中间的短横条到上面；转屏，拖到别处，转回来；一直拖到最下面松手；分屏时再拖到最上、最下；点 **键盘放回默认位置**。
+- **预期**：放哪停哪，横竖各记各的，不出屏幕；拖到底不停靠；放回后在底部中间。
+- **JVM**：`VoiceBoardUatTest.draggedItStaysWhereItIsLeftAndNeverDocks`；鸿蒙 harness `VoiceBoardHarness/itsPlaceIsKeptApartFromTheFloatingKeyboards`。
+
+### VO-133 [P1] 悬浮语音键盘：几个入口，换回原来的样式
+- **前提**：B0-语音；键盘样式依次是普通、悬浮、单手。
+- **操作**：从工具栏按钮、一个键的滑动、两指手势、宠物动作各打开一次，每次点键盘图标换回。
+- **预期**：都能打开；换回后是原来的样式，换了输入框也还是平常的键盘。
+- **JVM**：`VoiceBoardUatTest.theToolbarButtonOpensItAndItsKeyboardKeyGoesBackToTheStyleThere`；鸿蒙 harness `VoiceBoardHarness/itsKeyboardKeyGoesBackForGood`。
+
+### VO-134 [P1] 悬浮语音键盘：收起后再点输入框还是它
+- **前提**：同 VO-122。
+- **操作**：点 **⌄** 收起，再点输入框；换一个应用的输入框；接上实体键盘打几个字，拔掉，再点输入框。
+- **预期**：出来的都是悬浮语音键盘；实体键盘打的字照常进去。
+- **JVM**：`VoiceBoardUatTest.putAwayItComesBackInTheNextField`；鸿蒙 harness `VoiceBoardHarness/putAwayItComesBackInTheNextField`。
+
+### VO-135 [P1] 悬浮语音键盘：说着时离开
+- **前提**：同 VO-122。
+- **操作**：说着时分别：点另一个输入框、收起键盘、转屏、来电话；再各来一次，手指停在取消的位置。
+- **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。
+- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`。
+
+### VO-136 [P1] 悬浮语音键盘：第一次要麦克风权限
+- **前提**：B0（导入了语音包），没给过麦克风权限。
+- **操作**：打开悬浮语音键盘，允许麦克风，再按住说话。
+- **预期**：请求页关掉后回到输入框，能说。
+- **JVM**：`VoiceBoardUatTest.withoutTheMicrophonesPermissionItAsksAndOpensNone`。
+
+### VO-137 [P2] 悬浮语音键盘：回车跟着输入框，终端里也能说
+- **前提**：同 VO-122；搜索框，终端应用。
+- **操作**：在搜索框里说一个词，点回车；在终端里说一句，点回车。
+- **预期**：搜索框里回车画着放大镜，点了就搜索；终端里照样上屏，回车执行。
+- **JVM**：`VoiceBoardUatTest.theEnterKeyIsTheFields`、`VoiceBoardUatTest.aTerminalIsTalkedInto`；鸿蒙 harness `VoiceBoardHarness/returnGoesInAfterTheTalkInASearchBoxAndATerminal`。
+
+### VO-138 [P2] 悬浮语音键盘：选中着字说
+- **前提**：框里「明天开会」，选中「明天」。
+- **操作**：说「后天」，松开；点 **撤销**。
+- **预期**：说着时听到的显示在键上，选中的字不动；上屏后是「后天开会」；撤销后是「明天开会」。
+- **JVM**：`VoiceBoardUatTest.overASelectionItsWordsShowOnTheKeyAndUndoPutsTheSelectedTextBack`；鸿蒙 harness `VoiceBoardHarness/overASelectionUndoPutsTheSelectedTextBack`。
+
+### VO-139 [P2] 悬浮语音键盘：读屏
+- **前提**：读屏开着。
+- **操作**：双击「说话」键，说一句，再双击；在短横条的操作菜单里选往上挪、放回默认位置。
+- **预期**：念「说话，双击开始」，说着时念「正在听，双击结束」，双击结束后上屏；键盘挪动、放回。
+- **JVM**：`VoiceBoardUatTest.aScreenReaderStartsAndEndsItWithADoubleTapAndMovesIt`；鸿蒙 harness `VoiceBoardHarness/aScreenReaderStartsEndsAndMovesIt`。
