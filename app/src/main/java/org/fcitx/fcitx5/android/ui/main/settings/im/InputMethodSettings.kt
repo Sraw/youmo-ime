@@ -480,6 +480,8 @@ object InputMethodSettings {
     private fun table(im: String, keys: List<Item> = emptyList()) = listOf(
         sharedLink,
         TableKeyboard(im, AppPrefs.TABLE_KEYBOARD_LAYOUT, R.string.table_keyboard, R.string.table_keyboard_summary),
+        // pressed again a key is the code's next one: no 连按选字母
+        Section(R.string.keyboard_nine, listOf(nineKeyLetters), shown = { drawn(im) == ImKeyboards.Layout.TABLE_NINE }, via = AppPrefs.TABLE_KEYBOARD_LAYOUT),
         Section(
             R.string.im_section_typing, keys + listOf(
                 Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary),

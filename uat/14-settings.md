@@ -580,7 +580,7 @@
 - **操作**：点 🔍，输入「键盘」，点五笔下面那条；换成 18 键，返回看仓颉的 **键盘**。
 - **预期**：五个码表页各有一条「键盘」，点五笔那条打开五笔的设置页，那一行有 全键盘、18 键、14 键、九键；换了五笔的，仓颉还是全键盘。
 - **JVM**：`SettingsIndexTest.eachTablesKeyboardIsFound`；设备上不跑。
-- **iOS、鸿蒙**：iOS：`SettingsSearchTests.testTheTablesKeyboardWithALayoutForItAlone`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
+- **iOS、鸿蒙**：iOS：`SettingsSearchTests.testEachTablesKeyboard`；鸿蒙：`SearchHarness/whatIsFoundByWhichWords`。
 
 ### ST-48 [P0] 编码行浮在键盘上方：打字时出现，点得到，浮条外点到应用
 - **前提**：B0（新装，**外观 → 大小与样式 → 编码行** 是默认的「浮在键盘上方」）。

@@ -362,6 +362,9 @@ export default function layoutsTest() {
       expect(onNineKeys(s, 'english', layouts)).assertFalse();
       s.englishKeyboard = NINE_KEYS;
       expect(onNineKeys(s, 'english', layouts)).assertTrue();
+      expect(onNineKeys(s, WUBI, layouts)).assertFalse();
+      s.tableKeyboards[WUBI] = NINE_KEYS;
+      expect([WUBI, CANGJIE].map((im: string) => onNineKeys(s, im, layouts)).join()).assertEqual('true,false');
     });
 
     it('every码表ChoosesForItselfAnd笔画NotAtAll', 0, () => {

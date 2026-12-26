@@ -16,7 +16,7 @@ import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
-import { idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting } from '../common/Layouts';
+import { idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting, TABLE_IMS } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
@@ -952,6 +952,10 @@ struct SettingsPage {
     .margin({ top: 8 })
   }
 
+  private nineOf(slots: string[]): boolean {
+    return slots.some((slot: string) => onNineKeys(this.s, slot, this.layouts));
+  }
+
   // 输入法: the list, then each input method's own rows as Android's InputMethodSettings
   @Builder
   methods() {
@@ -970,13 +974,16 @@ struct SettingsPage {
     }
     .attributeModifier(CARD)
 
-    if (onNineKeys(this.s, 'pinyin', this.layouts) || onNineKeys(this.s, 'english', this.layouts)) {
+    if (this.nineOf(['pinyin', 'english'].concat(TABLE_IMS.filter((im: string) => this.s.methods.includes(im))))) {
       this.section('九键')
       Column() {
-        this.choiceRow({
-          title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
-          value: this.s.multiTap, offered: true
-        })
+        // a key of a table's code pressed again is its next one
+        if (this.nineOf(['pinyin', 'english'])) {
+          this.choiceRow({
+            title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
+            value: this.s.multiTap, offered: true
+          })
+        }
         if (onNineKeys(this.s, 'english', this.layouts)) {
           this.choiceRow({
             title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按', key: T9_ENGLISH,

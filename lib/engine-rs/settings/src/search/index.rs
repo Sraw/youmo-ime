@@ -515,6 +515,7 @@ mod tests {
         };
         assert_eq!(via(&IOS, "pref:t9_multi_tap@engine-pinyin"), ["pinyin_keyboard"]);
         assert_eq!(via(&IOS, "pref:t9_english_typing@keyboard-us"), ["english_keyboard"]);
+        assert_eq!(via(&IOS, "pref:t9_letters@engine-wubi"), ["table_keyboard_layout"]);
         // under 乱序17 the keyboard's own row is hidden too
         assert_eq!(via(&IOS, "pref:t9_letters@engine-shuangpin"), ["shuangpin_keyboard", "ShuangpinProfile"]);
         assert_eq!(via(&IOS, "pref:light_mode_theme"), ["follow_system_dark_mode"]);
