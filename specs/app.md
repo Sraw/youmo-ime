@@ -3555,7 +3555,7 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
   never calls voiced (a test makes one of noise); the per-block gate drops it.
 
   The VAD for any text (0.7.0; before, silero v4 at 0.2 and the rule for short Latin only) was measured
-  by `dev/design/070-doubao-voice/noise-eval/scripts/xasr_quiet.py` (the app's X-ASR, its endpoints and
+  by `dev/eval/voice-noise/scripts/xasr_quiet.py` (the app's X-ASR, its endpoints and
   segment spans, the rule in Python): 28 talks of pure noise typed 7 (5 「I'm sorry.」, 「哈哈」, 「现在」)
   and now 0; on 150 sentences clean, 30/40 dB softer, in tap water, pink and car noise down to 0 dB no
   sentence was lost and CER stayed or fell (clean 6.31 → 6.12%), with the soft exemption or without; VO-32's
