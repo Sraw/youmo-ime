@@ -8,7 +8,7 @@ import { VoiceHeat } from '../../../main/ets/ime/VoiceHeat';
 import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
-import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
+import { nearestEdge, startThatFits } from '../../../main/ets/ime/CodeEdges';
 import { OverApp } from '../../../main/ets/ime/OverApp';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
@@ -1976,6 +1976,11 @@ export default function typingHarnessTest() {
       measures = 0;
       nearestEdge('a'.repeat(60), 333, width);
       expect(measures <= 7).assertTrue();
+      // "…" is one of the characters measured
+      expect([99, 40, 39, 30, 20, 10, 5].map((room: number) => startThatFits('a𠮷b', room, width)).join()).assertEqual('0,0,1,1,3,4,4');
+      measures = 0;
+      expect(startThatFits('a'.repeat(200), 333, width)).assertEqual(168);
+      expect(measures <= 8).assertTrue();
     }));
   });
 }

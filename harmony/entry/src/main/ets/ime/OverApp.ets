@@ -6,7 +6,7 @@ import {
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
 import { BarIcon, barIconVp, CANDIDATES, CandidateState } from './CandidateBar';
-import { nearestEdge } from './CodeEdges';
+import { nearestEdge, startThatFits } from './CodeEdges';
 import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
@@ -307,9 +307,7 @@ export struct OverApp {
       if (!fills && this.syllables().length > 0 || room <= 0) {
         return [];
       }
-      while (from < text.length && this.codeWide(`…${text.substring(from)}`) > room) {
-        from++;
-      }
+      from = startThatFits(text, room, (rest: string) => this.codeWide(rest));
     }
     return codePieces(this.shown, text, from);
   }
