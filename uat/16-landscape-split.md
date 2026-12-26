@@ -308,7 +308,7 @@
 ### LS-88 [P1] 每个键盘单独设置：这一页列出哪些键盘；备份带上
 - **前提**：两个自己的布局，一个勾了「用在拼音」，一个哪里都没用；拼音用九键。
 - **操作**：打开 **外观 → 大小与样式 → 每个键盘单独设置**；九键横屏选分体，导出备份，改回去，导入。
-- **预期**：先是 App 的八个键盘，再是勾了的那个布局（名字后面「（自定义）」），没用的不列；在用的写「（在用）」；每行默认「跟着总的设置（现在是…）」；写了 `none` 的布局写「这个布局不分体」。导入后九键又是分体。
+- **预期**：先是 App 的八个键盘，再是勾了的那个布局（名字后面「（自定义）」），没用的不列；在用的写「（在用）」；每行默认「跟着总的设置（…）」；写了 `none` 的布局写「这个布局不分体」。导入后九键又是分体。
 - **JVM**：`BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas`、`BoardStylesPageTest.aBackupBringsEachBoardsOwnBack`。
 - **鸿蒙**：`Layouts` 的 `eachKeyboardsOwnStyleListsTheAppsThenTheUsersAnInputMethodHas`、`StyleSettings` 的 `each_boards_own_style_is_kept_as_stored_for_rust_to_read`、`KeyboardActs` 的 `splitLettersInHalvesOthersDock`。
 

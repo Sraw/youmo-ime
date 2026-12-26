@@ -92,7 +92,7 @@ class BoardStylesPageTest {
         assertEquals(listOf("26 键", "九键", "14 键", "18 键", "乱序17", "笔画", "注音全键盘", "注音九键", "17 键（自定义）", "整块（自定义）"), titles.map { it.removeSuffix("（在用）") })
         assertTrue(titles.toString(), "九键（在用）" in titles)
         val turned = groups[1].getPreference(1) as ListPreference
-        assertEquals("跟着总的设置（现在是普通）", turned.summary.toString())
+        assertEquals("跟着总的设置（普通）", turned.summary.toString())
         assertTrue(st.preferences().any { it.summary?.toString() == "这个布局不分体" })
         assertFalse(KeyboardStyles.splitDockOffered(appContext))
         if (turned.callChangeListener("split")) turned.value = "split"

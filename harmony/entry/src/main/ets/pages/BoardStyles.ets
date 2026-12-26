@@ -50,7 +50,7 @@ struct BoardStyles {
   }
 
   private choices(landscape: boolean): string[][] {
-    return [[FOLLOW, `跟着总的设置（现在是${this.general[landscape ? 1 : 0]}）`], ['NORMAL', '普通'], ['SPLIT', '分体']];
+    return [[FOLLOW, `跟着总的设置（${this.general[landscape ? 1 : 0]}）`], ['NORMAL', '普通'], ['SPLIT', '分体']];
   }
 
   private pick(board: string, landscape: boolean, to: string): void {
