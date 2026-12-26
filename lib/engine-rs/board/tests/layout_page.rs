@@ -487,5 +487,7 @@ fn a_nine_key_layout_of_the_users_is_the_nine_keys() {
     assert_eq!(own.keyboards(im::PINYIN).unwrap().1, "custom:my9");
     assert!(own.nine_drawn(im::PINYIN) && !own.nine_drawn(im::ENGLISH));
     assert!(nine(&[("pinyin_keyboard", "NineKeys")]).nine_drawn(im::PINYIN));
+    let named = |page: &Page| format!("{:?}", page.drawn(im::PINYIN));
+    assert_eq!((named(&own), named(&nine(&[]))), ("PinyinNine".into(), "Text".into()));
     assert!(!nine(&[("pinyin_keyboard", "Custom"), ("pinyin_keyboard_layout", "azerty")]).nine_drawn(im::PINYIN));
 }

@@ -822,6 +822,25 @@ impl<'e> HostCore<'e> {
         })
     }
 
+    /// The cursor left where it was: [reset](Self::reset), but with nothing typed the engine is not reset, which would
+    /// have it take the field's text for another's. The host's own state (temp modes, quotes) starts anew all the same.
+    pub fn cursor_left(&mut self) {
+        let typed = |h: &mut Self| {
+            let uid = h.focused_active()?;
+            let ic = h.contexts.get_mut(uid)?;
+            let idle = ic.panel.preedit.is_empty() && (ic.panel.candidate_list.is_none() || KeyRouter::predicting(ic));
+            Some(!idle)
+        };
+        if typed(self) != Some(false) {
+            return self.reset(true);
+        }
+        self.event(|h| {
+            let Some(uid) = h.focused_active() else { return };
+            h.with_router(uid, |r, ic, im, sv| r.drop_predictions(ic, im, sv));
+            KeyStages::reset(h, uid);
+        })
+    }
+
     /// The panel's code committed as Return commits it, no reset; false with none shown.
     pub fn commit_code(&mut self) -> bool {
         self.event(|h| {

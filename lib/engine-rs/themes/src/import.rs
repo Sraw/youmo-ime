@@ -102,6 +102,11 @@ pub struct Opened {
     pub made: Vec<Made>,
     pub not_made: Vec<String>,
     pub no_room: usize,
+    /// the boards drawn as they are while the theme is in use, how many of their actions type a text written there, and
+    /// how much they write of what is the app's to say
+    pub used: Vec<String>,
+    pub commits: usize,
+    pub ignored: usize,
     pub warnings: Vec<String>,
     /// the versions (dark?) whose keys are hard to read
     pub low_contrast: Vec<bool>,
@@ -238,10 +243,13 @@ fn opened(
         return Err(Refused::Font(f.clone()));
     }
 
-    let (made, not_made) = match how.layouts {
+    let (made, mut not_made) = match how.layouts {
         Some(l) => layouts::made(staged, &theme, l, checks.sources())?,
         None => Default::default(),
     };
+    let of: Vec<&str> = made.iter().map(|m| m.board.as_str()).collect();
+    let drawn = layouts::drawn(staged, &of)?;
+    not_made.extend(drawn.refused);
     let there = how.layouts.map_or(0, |l| l.texts.len()) + made.iter().filter(|m| !m.replaces).count();
     let pictures = [&theme.picture, &theme.dark_picture];
     let sounds = theme.sounds();
@@ -263,6 +271,9 @@ fn opened(
         no_room: if made.is_empty() { 0 } else { there.saturating_sub(MAX_USER_LAYOUTS) },
         made,
         not_made,
+        used: drawn.used,
+        commits: drawn.commits,
+        ignored: drawn.ignored,
         warnings,
         low_contrast: pack_check::low_contrast(&theme),
         low_unpictured: low_unpictured(&theme),

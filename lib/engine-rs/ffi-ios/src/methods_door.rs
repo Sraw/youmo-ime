@@ -240,8 +240,20 @@ impl Keyboard {
     }
 
     /// [typist::Typist::field].
-    pub fn field(&self, before: String, started: bool, learning: bool) -> Result<(), TypingError> {
-        self.typist().field(&before, started, learning).map_err(failed)
+    pub fn field(
+        &self,
+        before: String,
+        after: Option<String>,
+        selected: bool,
+        started: bool,
+        learning: bool,
+    ) -> Result<(), TypingError> {
+        self.typist().field(&before, after.as_deref(), selected, started, learning).map_err(failed)
+    }
+
+    /// The cursor moved, and [Keyboard::field] tells at once where to ([typist::Typist::moved]).
+    pub fn moved(&self) -> Result<KeyReply, TypingError> {
+        self.typist().moved().map(Into::into).map_err(failed)
     }
 
     /// [typist::Typist::unseen_field].

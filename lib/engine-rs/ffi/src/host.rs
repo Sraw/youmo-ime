@@ -939,6 +939,10 @@ impl RustHost {
         self.act(time, |c| c.reset(drop))
     }
 
+    pub fn cursor_left(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.cursor_left())
+    }
+
     pub fn commit_code(&self, time: Time) -> Result<RsHostOut, EngineError> {
         self.run(time, |c| c.commit_code())
     }

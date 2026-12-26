@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { checkCommonWord, commonWords, Engine, formatCommonWords } from 'libyoumo_ohos.so';
+import { checkCommonWord, commonWords, Engine, formatCommonWords, putList } from 'libyoumo_ohos.so';
 import { commonWordsImported, withEngine } from '../common/AppEngine';
 import {
   COMMON_WORDS, commonEdited, commonEntry, commonExportName, commonImported, commonImportSaid, CommonItem, commonKeys, CommonMade, commonProblem
@@ -11,7 +11,7 @@ import {
 import { saveBytes, utf8 } from '../common/Files';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
-import { FormSave, ListSaves } from '../common/Phrases';
+import { FormSave, ListSaves, putOver } from '../common/Phrases';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -124,7 +124,11 @@ struct CommonWordsPage {
       const text = formatCommonWords(list, this.file);
       return this.saves.save(this.list, list, (shown: CommonItem[]) => {
         this.list = shown;
-      }, () => store.put(COMMON_WORDS, text)).then(() => true).catch((e: Error) => {
+      }, () => store.put(COMMON_WORDS, text, (home: string) => {
+        putOver(putList(`${home}/host`, true, this.file, text));
+        this.file = text;
+      })).then(() => true).catch((e: Error) => {
+        this.load(store);
         this.failed('没能保存', e);
         return false;
       });

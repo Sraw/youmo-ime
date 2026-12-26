@@ -81,6 +81,20 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// A phrase's line is offered, and says why it does nothing.
+    // @Uat("WD-43")
+    func testAListIsNotChangedWithoutFullAccess() throws {
+        try harness()
+        try WordText.phrases.write("dz,1=北京市海淀区\n", in: h.home)
+        try without()
+        type("dz")
+        hold(candidate("北京市海淀区"))
+        app.buttons["menu-从自定义短语中删除"].tap()
+        XCTAssertEqual(app.staticTexts["notice"].label, FullAccess.unlisting)
+        XCTAssertTrue(candidate("北京市海淀区").exists)
+        XCTAssertEqual(try WordText.phrases.read(in: h.home), "dz,1=北京市海淀区\n")
+    }
+
     /// What the engine is told of a field that holds text, and of it again once the cursor moved there.
     private func told(_ set: (FakeProxy) -> Void) -> [String?] {
         Typing.shared.lastTold = nil

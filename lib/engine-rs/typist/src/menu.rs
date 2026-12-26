@@ -2,6 +2,7 @@
 //! it did said with its undo. A long press's act goes through the host, as a key, so the bar shows what it changed.
 
 use crate::typist::{Reply, Typist, describe, in_host};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use youmo_board::candidate_menu::{self, Act, Line, NOT_DONE, Said};
 use youmo_engine::learn::Code;
@@ -20,12 +21,13 @@ use youmo_engine_ffi::{
 use youmo_host::key::KeySyms;
 
 /// A line of the menu: tapped, [Typist::menu_act] by [id] and [then] in the lines' place, none closing the menu. Not
-/// [enabled]: a line to read.
+/// [enabled]: a line to read. [listed]: it takes the word out of 自定义短语 or 常用词, which writes a file of the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MenuLine {
     pub id: i32,
     pub label: String,
     pub enabled: bool,
+    pub listed: bool,
     pub then: Vec<MenuLine>,
 }
 
@@ -167,7 +169,8 @@ fn menu_of(m: RsMenu) -> Menu {
             "UNPIN" => MenuItem::Unpin,
             "DEMOTE" => MenuItem::Demote,
             "UNDEMOTE" => MenuItem::Undemote,
-            // DELETE_PHRASE and DELETE_COMMON_WORD too: in the app's files, which this keyboard only reads
+            "DELETE_PHRASE" => MenuItem::DeletePhrase,
+            "DELETE_COMMON_WORD" => MenuItem::DeleteCommonWord,
             "NO_PREDICT" => MenuItem::NoPredict,
             "WHY" => MenuItem::Why,
             _ => return None,
@@ -303,8 +306,15 @@ impl Typist {
 
     fn numbered(&mut self, line: Line) -> MenuLine {
         let (id, label, enabled) = (self.menu.first + self.menu.acts.len() as i32, say(&line.label), line.enabled);
+        let listed = matches!(line.label.key, "learning_delete_phrase" | "learning_delete_common_word");
         self.menu.acts.push(line.act);
-        MenuLine { id, label, enabled, then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect() }
+        MenuLine {
+            id,
+            label,
+            enabled,
+            listed,
+            then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect(),
+        }
     }
 
     /// A tap on the line [id] of the menu last asked for; said not done once the list was told anew, as Android's menu has
@@ -323,6 +333,9 @@ impl Typist {
             Some(Act::Phrase(_)) | None => return Ok(none),
         };
         let Some(op) = op_of(op) else { return Ok(none) };
+        if matches!(done.key, "learning_done_delete_phrase" | "learning_done_delete_common_word") {
+            return self.delete_listed(op, done);
+        }
         let refused = self.refused();
         let (result, reply) = self.learn(op)?;
         Ok(match result {
@@ -332,6 +345,23 @@ impl Typist {
             }
             _ => MenuDone { reply, said: not_done(), ..none },
         })
+    }
+
+    // out of the user's own list, no undo; one not written stays in it
+    fn delete_listed(&mut self, op: RsLearningOp, done: &Said) -> Result<MenuDone, String> {
+        let refused = self.listener.lists_refused();
+        let unkept = self.listener.unkept.load(Ordering::Relaxed);
+        let (result, reply) = self.learn(op)?;
+        let said = if self.listener.lists_refused() > refused {
+            // said here, and of no learned word
+            self.listener.unkept.store(unkept, Ordering::Relaxed);
+            UNSAVED.to_string()
+        } else if matches!(result, RsLearningResult::Done { .. }) {
+            say(done)
+        } else {
+            say(&Said { key: NOT_DONE, ..Said::default() })
+        };
+        Ok(MenuDone { reply, said, undo: NO_UNDO, copy: None })
     }
 
     /// 撤销 of the act whose [MenuDone::undo] was [token].
@@ -396,9 +426,7 @@ mod tests {
             why: None,
             scope: BlockScope::Everywhere,
         };
-        // in the app's files, which this keyboard only reads
-        let kept = items.into_iter().filter(|m| !matches!(m, MenuItem::DeletePhrase | MenuItem::DeleteCommonWord));
         let RsLearningResult::Menu { menu } = LearningResult::Menu(menu).into() else { panic!("a menu") };
-        assert_eq!(menu_of(menu).items, kept.collect::<Vec<_>>());
+        assert_eq!(menu_of(menu).items, items);
     }
 }

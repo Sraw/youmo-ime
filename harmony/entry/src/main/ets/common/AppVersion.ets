@@ -13,6 +13,17 @@ export function versionName(): string {
   return ownInfo()?.versionName ?? '';
 }
 
+/** Whether another version was installed before this one; false where it is not read. */
+export function updated(): boolean {
+  const info = ownInfo();
+  return info !== undefined && updatedAt(info.installTime, info.updateTime);
+}
+
+/** In ms. The package's parts go in one after another, the first install's last a second or more after its first. */
+export function updatedAt(install: number, update: number): boolean {
+  return update - install > 60_000;
+}
+
 /** The manual as [version] shipped it; a [debug] build's, or one of no plain version, is the newest (Android's manualUrl). */
 export function manualUrl(version: string, debug: boolean): string {
   const ref = !debug && RELEASE_NAME.test(version) ? `v${version}` : 'HEAD';

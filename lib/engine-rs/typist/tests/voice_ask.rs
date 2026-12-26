@@ -75,7 +75,7 @@ fn u(s: &str) -> Vec<u16> {
 
 // a talk of [text], heard in an empty field
 fn talked(t: &mut Typist, text: &str, hinted: bool, now: Now) {
-    t.field("", true, true).unwrap();
+    t.field("", None, false, true, true).unwrap();
     t.voice_talk_began();
     let talk = t.voice_posting();
     assert_eq!(t.voice_talk_ended(), None, "not in yet");

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.phrase
 
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsPhrase
 import org.fcitx.fcitx5.android.engine.rs.ffi.customPhrasesFormat
+import org.fcitx.fcitx5.android.engine.rs.ffi.customPhrasesMerged
 import org.fcitx.fcitx5.android.engine.rs.ffi.customPhrasesRead
 import org.fcitx.fcitx5.android.engine.rs.wellFormed
 import org.fcitx.fcitx5.android.engine.user.dictionaryCall
@@ -21,5 +22,8 @@ class CustomPhrases private constructor(val all: List<Phrase>) {
 
         fun format(phrases: List<Phrase>): String =
             dictionaryCall { customPhrasesFormat(phrases.map { RsPhrase(it.key.wellFormed(), it.order, it.value.wellFormed()) }) }
+
+        /** [mine]'s changes since [base] over the file as it is now, [theirs]; all the file's text. */
+        fun merged(base: String, mine: String, theirs: String): String = dictionaryCall { customPhrasesMerged(base, mine, theirs) }
     }
 }

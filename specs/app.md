@@ -251,6 +251,9 @@ button in `accentKeyBackgroundColor` kept at 4.5:1 on it (ime-core's `Contrast.l
 toward `popupTextColor`; `UndoChipColourTest` checks every preset) with a rounded
 `keyPressHighlightColor` ripple, a thin line between it and the words. 撤销 takes the chip's end and,
 by a `TouchDelegate`, the line beside it: a near miss is not a tap that lapses the act.
+On HarmonyOS (`OverApp.ets`) the words give way to the button at any text size, wrapping and then ending in …: they lie in a `Flex`
+of width `auto`, as ArkUI's `Row` without a width shrinks nothing in it
+(`TypingHarness/aNoticesButtonIsWholeOnTheScreenAtTheLargestText`).
 
 ### Motion
 
@@ -1325,6 +1328,27 @@ type: a key of a base key's id typing a text that key types is left out, another
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
 
+On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
+names (`ThemeBoards.layout`, `themeBoardLayout`), judged by scene `pack_layouts::own_board`, or nothing, and then the app's is drawn;
+the panels' boards get their panel's place there too, so a pack's emoji board has room for the emoji. The candidates' place
+in `expanded` is there whichever of the side's rows show, as Android's list is a view beside them: a page of rows for each way the rows'
+`when=`s hold, the app's side where they ask more than two things. A theme's files are a stranger's, and iOS ends a keyboard at
+60 to 70 MB: `own_board` takes no board of more than `MAX_BOARD_BYTES` of text, `MAX_BOARD_CELLS` or `MAX_BOARD_SIZE` (`cost`, the
+fragment's rows counted at each include, before anything multiplies them; Android has no such bound), so the import refuses it and a
+keyboard with the theme there already draws the app's. Raise them only with the memory of a keyboard measured. What is drawn of any
+board's texts, the user's own too, is bounded in the scene (`content::share`: 64 characters of one, 500 of a board's
+labels, shared evenly; the app's have 62 of labels at most), since iOS draws each character as its outline; a pressed key's bubble
+and a menu's words are cut at the same 64, and what is read aloud keeps the whole label. The shells read a board
+once, when it is first shown (iPhone `SceneSources.layout(_:of:)`, after the draw guard's `begin` and again for a theme imported anew, whose
+`ThemeSource.key` is another; HarmonyOS `KeyboardActs.ofTheme`); a layout no scene can be made of is left for the app's
+until the theme changes, and the theme stays: HarmonyOS's areas beside the board (side, filter bar, wide) by `KeyboardActs.areaScene`, on
+iPhone by the light and the dark theme apart. A user's own layout comes first. The import's text is themes `layouts::drawn` and `said::confirm`;
+`Shows.no_boards` names the boards a shell has no place for (iPhone: the wide screens' and the number row; HarmonyOS: the number row). A board
+added to one shell comes off its `no_boards` together with a name in `theme_boards`. Key borders off reaches Rust as the env's
+`keyStyle.flat` there; `wire`'s `flat_by_choice` makes of it what Android's `SceneBoard` does (the app's own themes keep the
+space and Return, a pack's keys lose every face). A swipe's bubble (`preview_label::ask`) and the menus' cells
+(`finger_menu::cells`) are Rust's too. Tests: `theme_boards/tests.rs`, themes `tests/import.rs`, `ThemeBoardsHarnessTests`, harness `KeyboardActs`.
+
 A pack's boards of `KeyData.LISTED` become layouts of the user's (061-custom-layout §11, `ThemeLayoutsToList`, app
 `data/layout/`): `PackLayouts.convert` (commonMain, the JS engine's `convertPackLayout` too) judges one as a layout the user
 imports (0.6.3, P9: reads, its includes read, `judge(typable = false)`: id and family; the loose check of §3.2, what it
@@ -2147,8 +2171,9 @@ the launcher opens the settings' home, which says the engine failed.
   36 dp beside the title), the welcome and the system steps from the top, a feature page's under its picture. The text-pack page says the pack in use once: its status line, the import
   results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (`youmo-pack`'s `guide_pack_warns`/`guide_pack_restates` through `RustGuide`).
   Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
-- **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
-  the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
+- **The input method page** reads the engine each time it is entered (a restore may have changed
+  the list): changed since it was last read, it takes the picks' place, touched or not, as they would be written over it; else they are kept,
+  in the `SavedStateHandle` too. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
   list is read and the bar while it is written. A write the engine has not answered in 10 s is said not saved but is finished
   when it answers (the keyboard), and the next 下一步 waits for that one instead of writing again, then writes what was picked since; no read is started while it lands. What is then the
@@ -2156,6 +2181,30 @@ the launcher opens the settings' home, which says the engine failed.
   are built anew. A guide resumed on a feature page lands on it once the list is read.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
   emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages, and refuses a `--placeholder` picture (marked in its XMP).
+
+### On HarmonyOS and iPhone
+
+The same rules through `ffi-ohos`' and `ffi-ios`' `guide_door`; the shells hold when to ask and the four keys, in the app's
+settings (`common/Guide.ets`, `pages/Guide.ets`, `pages/Intros.ets`; `App/Guide/GuideModel.swift`, `GuideView.swift`).
+
+- **Pages**: `guide::intros::setup` is each platform's list. No `pack` page: the text pack comes with the app. iPhone has no
+  `select` either (🌐 is how one changes there) and no page of voice (`NOT_ON`).
+- **Used before** is what stands there without the guide: any setting written, words the keyboard answered with. On
+  HarmonyOS the keyboard on, or having written, says it only in an app updated since it was installed: chosen in the
+  system's settings it writes at once, and a new user may do that first.
+  Judged before the app writes its first setting, so the look at the settings comes first at a start. Such a user is taken to have seen `SEEN_BEFORE_INTROS`: 0.8.0's intro comes, 0.7.0's is under 关于 alone.
+- **When**: at a start and a return to the front, over the home page only (an iPhone's
+  guide stands in the pages' place, as VoiceOver reads what is under a view drawn over them). A page the keyboard asked for
+  and a file opened with the app come first, and nothing pops over them.
+- **iPhone cannot know** whether the keyboard is on or has 允许完全访问: ours seen in the page's own field is the only sign, so
+  outside the guide the step is never said to be missing. The page says what 允许完全访问 gives and that typing works without it.
+- **HarmonyOS** asks `getInputMethodState`: the basic mode does not count as on, as the keyboard does not start in it.
+- **Restore**: 备份全部's file goes to 备份与恢复 and a `.fxlb` to its import, over the guide, which reads the settings anew after, by
+  the rule of Android's input method page. On iPhone, where a backup opened from elsewhere is restored over any page of the guide, none is
+  turned and nothing written while the backup's work runs, whether it ends well or fails.
+- **Images**: `ios/tools/intro-shots.py` (`testIntroPictures`'s screenshots, `ios/App/Guide/pictures`) and
+  `harmony/tools/intro-shots.py` (an emulator, `resources/{base,dark}/media`), with Android's limits. A page added to
+  `intros.rs` needs its picture on each: `GuideTests` fails without, and HarmonyOS's `PICTURES` names each.
 
 ## Settings
 

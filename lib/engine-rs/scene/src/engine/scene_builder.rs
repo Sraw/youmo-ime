@@ -1,13 +1,14 @@
 //! Kotlin `SceneBuilder`: a layout, a theme and an environment made one `Scene` (the board's; popups are Popups').
-use super::content::{Content, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
+use super::content::{self, Content, DRAWN_TEXT, GlyphClass, KeyContent, Looks, MarkDrawn, measure};
 use super::drawn::{Drawn, Part, PlacedIcon, to_box};
 use super::env::{Env, Shift};
 use super::expand::{self, ExpandedKey, ExpandedRow, Item};
 use super::faces::{self, FaceGeometry};
 use super::measure::{IconSizes, TextMeasurer};
+use super::pads;
 use super::paint::Paint;
 use super::place::{self, Placed};
-use super::{pads, popups};
+use super::popups::{self, FitWords};
 use crate::keys::scroll_defaults::{self, ScrollItem};
 use crate::keys::{scroll_lists, slot_defaults};
 use crate::kt::{OMap, oget};
@@ -164,6 +165,11 @@ impl<'a> SceneBuilder<'a> {
         self.safely("preview", |p| p.preview(text, key_width, size))
     }
 
+    /// [preview] of words, made to fit by [fit]; [asked]: how many texts the measurer lacked so far.
+    pub fn preview_words(&self, text: &str, key_width: f64, fit: FitWords, asked: &dyn Fn() -> usize) -> Parsed<Scene> {
+        self.safely("preview", |p| p.preview_words(text, key_width, fit, asked))
+    }
+
     pub fn popup_motion(&self, widget: &str) -> Parsed<Option<popups::PopupMotion>> {
         self.safely("popup motion", |p| p.motion(widget))
     }
@@ -226,6 +232,9 @@ impl<'a> SceneBuilder<'a> {
         let keyed: Vec<(&Placed, &ExpandedKey)> =
             placed.iter().filter_map(|p| if let Item::Key(k) = &p.item { Some((p, &**k)) } else { None }).collect();
         let styled: Vec<Styled> = keyed.iter().map(|(_, k)| self.styled(&layout.id, k)).collect();
+        let labels = keyed.iter().zip(&styled);
+        let labels = labels.map(|((_, k), s)| self.content.label_length(k, &self.looks(s.set(&s.states))));
+        self.content.most.set(content::share(&labels.collect::<Vec<_>>()));
         let shaped: Vec<Vec<(States, FaceGeometry)>> =
             keyed.iter().enumerate().map(|(i, (p, k))| self.shaped(p, k, &styled[i])).collect();
         let mut keys: Vec<Prepared> = keyed
@@ -465,11 +474,9 @@ impl<'a> SceneBuilder<'a> {
             ScrollItem::Text { .. } | ScrollItem::Variables(_) => {
                 let label =
                     scroll_lists::label(id, item, env.input.ime.as_deref(), &env.texts.punctuation).unwrap_or_default();
-                measure(self.measurer, &label, look, look.weight(), size).squeezed(b.width()).at(
-                    b.center_x(),
-                    b.center_y(),
-                    Part::Label,
-                )
+                measure(self.measurer, content::readable(&label, DRAWN_TEXT), look, look.weight(), size)
+                    .squeezed(b.width())
+                    .at(b.center_x(), b.center_y(), Part::Label)
             }
         }
     }

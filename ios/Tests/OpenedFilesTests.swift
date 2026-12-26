@@ -20,7 +20,7 @@ final class OpenedFilesTests: XCTestCase {
         return OpenedFiles.kind(of: url)
     }
 
-    // @Uat("SP-125", "ST-535", "ST-536")
+    // @Uat("SP-125", "ST-535", "ST-536", "GD-23")
     func testAFileFromAnotherAppIsToldByItsContentThenItsName() throws {
         XCTAssertEqual(try kind("mine.txt", "<keyboard id=\"a\"/>"), .layout)
         XCTAssertEqual(try kind("mine", "[方案]\n方案名称=甲\n"), .scheme)

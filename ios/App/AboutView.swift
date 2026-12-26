@@ -99,6 +99,8 @@ struct AboutView: View {
                 Text("有箭头的用浏览器打开。")
             }
             Section("版本") {
+                NavigationLink { IntroListView() } label: { SettingLabel(title: "版本介绍", summary: "每个版本的新功能") }
+                    .accessibilityIdentifier("version_intros")
                 fact("基础数据", Self.data, id: "about-data").searched("engine_data")
                 fact("提交时间", Self.time(Self.committed), id: "about-commit-time")
                 if let page = Self.commitPage(Self.commit) {

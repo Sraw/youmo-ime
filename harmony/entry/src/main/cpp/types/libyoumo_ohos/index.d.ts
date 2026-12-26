@@ -873,7 +873,11 @@ export class Engine {
   tableBoard(): TableBoard | null;
   /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
    *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
-  field(before: string, started: boolean, learning: boolean): void;
+  field(before: string, after: string | null, selected: boolean, started: boolean, learning: boolean): void;
+  /** The cursor moved, and [field] tells at once where to. */
+  moved(): KeyReply;
+  /** 自定义短语 and 常用词 deleted from a held candidate are written under the data group's [host] directory. */
+  keepLists(host: string): void;
   /** Pinyin by the nine keys or by letters; what is typed is dropped. */
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
@@ -1078,6 +1082,9 @@ export function checkCommonWord(text: string, pinyin: string, replacements: stri
 
 /** list as the common words file, the lines file has that are not words kept. Throws for a later version's. */
 export function formatCommonWords(list: CommonWord[], file: string): string;
+/** 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where it is
+ *  no longer [was], what the page read. */
+export function putList(host: string, common: boolean, was: string, text: string): boolean;
 
 /** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
 export function pickedText(bytes: Uint8Array): string;
@@ -1639,6 +1646,15 @@ export class SceneLayout {
   readings(punctuation: Record<string, string>, swipes: string, caps: boolean, letters: boolean, up: boolean, down: boolean): Record<string, string>;
   /** A layout of the user's, its file's text, what it includes the app's. */
   static user(text: string): SceneLayout;
+  /** The app's board `name` with its panel's place; null for a board with none. */
+  static panel(name: string): SceneLayout | null;
+}
+
+/** The boards a theme brings layouts of, each read as it is asked for. */
+export class ThemeBoards {
+  constructor(dir: string);
+  /** Its board `name` or layout of that id; null where the app's is drawn. */
+  layout(name: string): SceneLayout | null;
 }
 
 /** A named key's built-in long-press list: each item's text and how it types (`key`, `as-is`, `keypad:<digit>`,
@@ -1794,6 +1810,16 @@ export function sceneTyped(uniqueName: string, field: string | null): string[];
  *  answer, its tag 0 followed by the popup's own tag (0: a scene). */
 export function scenePreview(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number,
   size: number | null): ArrayBuffer;
+
+/** scenePreview of what a swipe or a long press gives: words fitted, a character large. */
+export function scenePreviewWords(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number): ArrayBuffer;
+
+/** A menu's cells' width, height and text size (tag 2: numbers), each cell its label and what it does. */
+export function sceneMenuKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[]): ArrayBuffer;
+
+/** A menu's cells in one row: order the labels' indices, the disabled faded. */
+export function sceneMenu(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[],
+  order: number[], selected: number, disabled: number[]): ArrayBuffer;
 
 /** A long press's keys' width, height and text size (popup tag 2: numbers) for labels in columns, within room px. */
 export function scenePopupKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[],
@@ -2568,6 +2594,8 @@ export interface ThemeOpened {
   preview?: string;
   fromSkin: boolean;
   layouts: boolean;
+  /** How many of them; fewer made by placeTheme is to be told. */
+  boards: number;
 }
 
 export interface ThemeLayoutMade {
@@ -4306,12 +4334,15 @@ export interface GuidePackSays {
  *  there; never the app's own, which a new install has. */
 export function guideClassify(used: boolean, importedPack: boolean): GuideKept;
 
-/** by: what opened the app: launcher, packGate or keyboardRoute. available: guideFeatures'. */
+/** by: what opened the app: launcher or keyboardRoute (a page the keyboard asked for). available: guideFeatures'. */
 export function guideDecide(kept: GuideKept, enabled: boolean, selected: boolean, skipped: boolean, by: string,
   available: string[]): GuideShows;
 
 /** Whether an intro may be due, asked before the input methods are read for guideDecide. */
 export function guideMayShowIntro(kept: GuideKept, by: string): boolean;
+
+/** The full guide's pages before the feature ones, in order. */
+export function guideSetup(): string[];
 
 /** The full guide's feature pages for this user, each or what stands in for it. */
 export function guidePages(available: string[], english: boolean): GuideSaid[];

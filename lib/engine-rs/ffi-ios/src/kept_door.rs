@@ -12,9 +12,11 @@ use youmo_board::field::{EditorTraits, newline_commits};
 use youmo_board::shortcut::{self, KeyCommand};
 use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
+use youmo_kept::lists::Lists;
 use youmo_kept::panel::{self, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase, SavedPhrase};
 use youmo_kept::trackers;
+use youmo_typist::typist::UserList;
 
 // the texts' bytes at most: an opening holds the file, its texts and the search's copy at once, ~3 times it
 const ROOM: usize = 2 << 20;
@@ -103,6 +105,14 @@ pub struct ImportedPhrases {
 
 fn told<T>(done: io::Result<T>) -> Result<T, TypingError> {
     done.map_err(|e| failed(e.to_string()))
+}
+
+/// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where
+/// it is no longer [was], what the page read.
+#[uniffi::export]
+pub fn put_list(host: String, common: bool, was: String, text: String) -> Result<bool, TypingError> {
+    let list = if common { UserList::CommonWords } else { UserList::Phrases };
+    told(Lists::new(&host).put(list, &was, &text))
 }
 
 /// The user's quick phrases in Android's files under [host]/data/quickphrase.d, for the app's page.

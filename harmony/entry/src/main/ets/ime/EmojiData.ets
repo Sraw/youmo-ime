@@ -36,7 +36,7 @@ export const EMOTICONS: [string, string[]][] = [
 ];
 
 // rows of the panel over the board's own
-const PANELS: Map<string, number> = new Map([['Emoji', 3], ['Emoticon', 3], ['EmojiSearch', 1]]);
+const PANELS: string[] = ['Emoji', 'Emoticon', 'EmojiSearch'];
 
 // the boards the panels are drawn over, by what `picker:` and `emoji-search:` name
 // [last]: the one of the two opened last by its own key
@@ -46,12 +46,7 @@ export function panelBoard(send: string, last: string): string | undefined {
 }
 
 export function isPanel(board: string): boolean {
-  return PANELS.has(board);
-}
-
-// the board's layout with the panel's place over its keys
-export function withPanel(board: string, layout: string): string {
-  return layout.replace('<row>', `<row height="${PANELS.get(board)}"><slot id="grid" kind="symbol-grid" width="fill"/></row>\n  <row>`);
+  return PANELS.includes(board);
 }
 
 export class PanelRow {

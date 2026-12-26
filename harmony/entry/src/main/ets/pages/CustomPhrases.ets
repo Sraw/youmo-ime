@@ -3,10 +3,10 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { customPhrases, formatPhrases, phraseForm, phraseValue, pickedText } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, phraseForm, phraseValue, pickedText, putList } from 'libyoumo_ohos.so';
 import {
   FormSave, Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
-  phrasesImported, phraseSwitched
+  phrasesImported, phraseSwitched, putOver
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
@@ -37,6 +37,8 @@ struct CustomPhrasesPage {
   @Local readable: boolean = false;
   // the file is not there at all (removed from outside): nothing to read again, so it may be started anew
   @Local gone: boolean = false;
+  // the file as read: another's write since is not written over
+  private file: string = '';
   private saves: ListSaves<PhraseItem[]> = new ListSaves<PhraseItem[]>();
   private formSave: FormSave = new FormSave();
   // places in the list
@@ -78,6 +80,7 @@ struct CustomPhrasesPage {
     // picked in the list before
     this.picked = new Set();
     this.readable = s.phrasesOk;
+    this.file = s.phrases;
     this.gone = s.phrasesGone;
     const open: PhraseItem | undefined = this.list[this.at];
     this.list = customPhrases(s.phrases);
@@ -121,10 +124,15 @@ struct CustomPhrasesPage {
     if (store === undefined || !this.readable) {
       return Promise.resolve(false);
     }
+    const text = formatPhrases(list);
     return this.saves.save(this.list, list, (shown: PhraseItem[]) => {
       this.picked = new Set();
       this.list = shown;
-    }, () => store.put(PHRASES, formatPhrases(list))).then(() => true).catch((e: Error) => {
+    }, () => store.put(PHRASES, text, (home: string) => {
+      putOver(putList(`${home}/host`, false, this.file, text));
+      this.file = text;
+    })).then(() => true).catch((e: Error) => {
+      this.load(store);
       hilog.error(DOMAIN, TAG, 'phrases: %{public}s', e.message);
       this.toast(`没能保存：${e.message}`);
       return false;

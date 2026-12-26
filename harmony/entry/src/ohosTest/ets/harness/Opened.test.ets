@@ -19,7 +19,7 @@ function pageOf(name: string, text: string): string {
 
 export default function openedHarnessTest() {
   describe('OpenedHarness', () => {
-    // @Uat("ST-372", "SP-125", "ST-535", "ST-536", "ST-537")
+    // @Uat("ST-372", "SP-125", "ST-535", "ST-536", "ST-537", "GD-23")
     it('aFileOpenedGoesToItsPage', 0, async () => harnessCase('OpenedHarness/aFileOpenedGoesToItsPage', () => {
       expect(pageOf('opened.layout', '<keyboard id="a"/>')).assertEqual('pages/Layouts');
       // by what is in it, whatever its name

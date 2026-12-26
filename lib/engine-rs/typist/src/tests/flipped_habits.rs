@@ -221,7 +221,7 @@ fn english_goes_on_after_its_word_across_a_flip() {
             t.set_options("HIGH", &options(&[("EnglishAutoSpace", "False")])).unwrap();
         }
         if told {
-            t.field("so ", true, true).unwrap();
+            t.field("so ", None, false, true, true).unwrap();
         }
         typed(&mut t, keys);
         if flip {
@@ -249,7 +249,7 @@ fn english_goes_on_after_its_word_across_a_flip() {
 fn a_field_left_is_not_told_after_a_flip() {
     let mut t = Typist::open(&full_pack("flip-left", false), None, ZONE, NOW).unwrap();
     t.set_method(im::ENGLISH, true).unwrap();
-    t.field("the ", true, true).unwrap();
+    t.field("the ", None, false, true, true).unwrap();
     t.reset().unwrap();
     typed(&mut t, "t");
     t.key(Key::Backspace, true).unwrap();

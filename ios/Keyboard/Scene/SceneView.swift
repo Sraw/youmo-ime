@@ -145,6 +145,8 @@ final class SceneView: UIView {
     // by the system's dark; one that cannot be drawn leaves the built-in (brokenTheme)
     private var sources: [Bool: ThemeSource] = [:]
     private var brokenTheme = false
+    // by the system's dark too, whose theme may be another
+    private var brokenBoards: [Bool: Set<String>] = [:]
     private let layouts = SceneSources.shared.layouts
     let painter: ScenePainter
     // the sizes told stay known to it: a later build measures only new texts
@@ -266,6 +268,7 @@ final class SceneView: UIView {
     /// The app changed the theme, or the settings that choose it.
     func themeChanged() {
         brokenTheme = false
+        brokenBoards = [:]
         dropTheme()
         columnsToStart()
         rebuild(force: true)
@@ -422,8 +425,11 @@ final class SceneView: UIView {
         let board = self.board == "Text" ? look.board : self.board
         let composing = self.composing
         let own = UserLayouts.shared.drawn(board, im: method.im)
-        guard bounds.width > 0, bounds.height > 0, let layout = own?.layout ?? layouts[board] else { return }
-        let drawnAs = own.map { "\(board) \($0.key)" } ?? board
+        guard bounds.width > 0, bounds.height > 0, let source = source(systemDark: dark) else { return }
+        guard let apps = own?.layout ?? layouts[board] else { return }
+        // the theme's own board, where it brings one and a scene could be made of it
+        let ofTheme = own == nil && brokenBoards[dark]?.contains(board) != true
+        let drawnAs = own.map { "\(board) \($0.key)" } ?? (ofTheme ? board + " of the theme" : board)
         // out of a window the screen's turn is not known; in one again, didMoveToWindow builds
         guard let screen = window?.screen else {
             if force { built = nil }
@@ -434,7 +440,6 @@ final class SceneView: UIView {
             if force { built = nil }
             return
         }
-        guard let source = source(systemDark: dark) else { return }
         let landscape = landscape
         if !force, let b = built, b.size == bounds.size, b.dark == dark, b.shift == shift, b.returnKey == returnKey,
            b.board == drawnAs, b.locked == locked, b.composing == composing,
@@ -452,6 +457,8 @@ final class SceneView: UIView {
         #if DEBUG
         if source.key != nil, Shared.settings?.bool(forKey: Shared.testThemeEndsKey) == true { _exit(1) }
         #endif
+        let brought = ofTheme ? SceneSources.shared.layout(board, of: source) : nil
+        let layout = brought ?? apps
         // ReturnKeyDrawableComponent: plain Return while something is typed
         let returns = Self.returnLook(composing ? .default : returnKey)
         let s = scale
@@ -547,6 +554,9 @@ final class SceneView: UIView {
             // keys to type with, whatever they look like
             if let own {
                 UserLayouts.shared.refuse(own)
+                rebuild(force: true)
+            } else if brought != nil {
+                brokenBoards[dark, default: []].insert(board)
                 rebuild(force: true)
             } else if source.user != nil, !brokenTheme {
                 brokenTheme = true

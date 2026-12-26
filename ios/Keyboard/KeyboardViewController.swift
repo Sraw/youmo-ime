@@ -519,6 +519,14 @@ final class KeyboardViewController: UIInputViewController {
         tell(started: false)
     }
 
+    /// This field has shown text after its cursor. iOS says nil both at a text's end and where a field does not show what
+    /// follows: taken for the end after a move, that would have the words committed there taken for deleted.
+    private var showsAfter = false
+    /// The text before the cursor where it last stood, nothing selected.
+    private var stood: String?
+    /// The selection ends there: nothing committed follows it, shown or not.
+    private var selectsToEnd = false
+
     /// What is typed dropped with what the engine knows of the text before the cursor, and the text there told it;
     /// English's word stays in the field.
     func drop() {
@@ -526,21 +534,37 @@ final class KeyboardViewController: UIInputViewController {
         if !boardTyping { keys.letterKeys?.reset() }
         endMarks()
         fieldDrop()
-        apply(Typing.shared.moved(), key: nil)
-        tell(started: false)
+        apply(Typing.shared.moved(told: mayLearn && traits.learned && textBefore != nil), key: nil)
+        tell(started: false, moved: true)
     }
 
-    func tell(started: Bool) {
-        guard let before = proxy.documentContextBeforeInput else { return }
-        tell(before, started: started)
+    /// nil also at the field's very front, where what follows or is selected shows that it can be read.
+    private var textBefore: String? {
+        proxy.documentContextBeforeInput ??
+            (proxy.documentContextAfterInput != nil || proxy.selectedText?.isEmpty == false ? "" : nil)
+    }
+
+    func tell(started: Bool, moved: Bool = false) {
+        if started { (showsAfter, stood) = (false, nil) }
+        guard let before = textBefore else { return }
+        tell(before, started: started, moved: moved)
     }
 
     /// Told without 完全访问 too, where nothing is learned, so ranking and quotes follow the text. Not in a field that is
     /// itself kept out of learning (a password, a code, a card number, a username, one that does not say), as Android
     /// reads no sensitive field; the traits asked again, as a field may turn secret while it is typed in.
-    func tell(_ before: String, started: Bool) {
+    /// [moved]: the cursor is not where the last write left it. [selected] nil: as the field says.
+    func tell(_ before: String, started: Bool, moved: Bool = false, selected: Bool? = nil) {
+        let after = proxy.documentContextAfterInput
+        if after != nil { showsAfter = true }
+        let chosen = selected == false ? "" : proxy.selectedText ?? ""
+        selectsToEnd = !chosen.isEmpty && stood == before + chosen
+        if chosen.isEmpty { stood = before }
         guard mayLearn, traits.learned else { return }
-        Typing.shared.tell(before: before, started: started, learning: learning)
+        // the field may not show a gesture's own move yet: what follows is then of elsewhere
+        let here = (proxy.documentContextBeforeInput ?? "") == before
+        Typing.shared.tell(before: before, after: here ? after ?? (moved && !showsAfter ? nil : "") : nil,
+                           selected: !chosen.isEmpty, started: started, learning: learning)
     }
 
     /// English's Shift as the text before the cursor wants it.
@@ -1220,7 +1244,10 @@ final class KeyboardViewController: UIInputViewController {
                 return false
             }
             write(edits)
-            if !r.commit.isEmpty { wentIn(r.commit) }
+            if !r.commit.isEmpty {
+                wentIn(r.commit)
+                stood = proxy.documentContextBeforeInput
+            }
             // between a pair typed together
             if r.cursorBack > 0 {
                 let back = fieldBack(count: r.cursorBack)
@@ -1230,7 +1257,16 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
         if r.handedBack {
-            if key == "backspace" { backspaceField() }
+            if key == "backspace" {
+                // read before, as the field may show its own deletion late: the sides stay
+                let left = proxy.selectedText?.isEmpty == false ? textBefore : nil, toEnd = selectsToEnd
+                backspaceField()
+                if let left, !keys.composing {
+                    tell(left, started: false, moved: !toEnd, selected: false)
+                } else {
+                    stood = stood.map { String($0.dropLast()) }
+                }
+            }
             if key == "enter" { write(fieldEnter(text: "\n", seen: around)) }
         }
         bar.holdsSyllables = keys.rowSyllables

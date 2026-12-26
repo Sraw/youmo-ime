@@ -984,7 +984,11 @@ final class KeyboardPanels {
             self.keys.touches.feedback.buzz(longPress: true)
             let m = CandidateMenu(text, lines, card: card, look: self.look, act: { [weak self] id in
                 self?.turn.run {
-                    if let phrase, id < 0 { self?.phraseAct(phrase, id, index, text, paged: paged) } else { self?.menuAct(id) }
+                    if let phrase, id < 0 {
+                        self?.phraseAct(phrase, id, index, text, paged: paged)
+                    } else {
+                        self?.menuAct(id, listed: lines.contains { $0.id == id && $0.listed })
+                    }
                 }
             }, carded: { [weak self] tap in self?.carded(tap, index, text, paged: paged) },
             closed: { [weak self] in self?.closeMenu() })
@@ -1043,9 +1047,15 @@ final class KeyboardPanels {
         if bar.shown.quick { host.reply(Typing.shared.phrasesChanged()) }
     }
 
-    private func menuAct(_ id: Int32) {
+    // [listed]: it changes a file of the app's lists
+    private func menuAct(_ id: Int32, listed: Bool) {
+        if listed, Shared.readOnly {
+            closeMenu()
+            return host.say(FullAccess.unlisting, nil)
+        }
+        let act = { Typing.shared.menuAct(id) }
         // the candidates were for where the cursor was
-        guard host.stays(), let (shown, done) = Typing.shared.menuAct(id) else {
+        guard host.stays(), let (shown, done) = listed ? (try? ClipStore.change(act)) ?? nil : act() else {
             closeMenu()
             host.say("候选已经变了，没做", nil)
             return

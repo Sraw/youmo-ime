@@ -14,11 +14,21 @@ use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages as pages;
 use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
+use youmo_kept::lists::Lists;
 use youmo_kept::panel::{self, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
+use youmo_typist::typist::UserList;
 
 fn told<T>(done: io::Result<T>) -> Result<T> {
     done.map_err(|e| failed(e.to_string()))
+}
+
+/// 常用词's file ([common]) or 自定义短语's under [host], written over with a page's [text]: false, nothing written, where
+/// it is no longer [was], what the page read.
+#[napi(catch_unwind)]
+pub fn put_list(host: String, common: bool, was: String, text: String) -> Result<bool> {
+    let list = if common { UserList::CommonWords } else { UserList::Phrases };
+    told(Lists::new(&host).put(list, &was, &text))
 }
 
 /// The user's quick phrases under the data group's host directory; in the keyboard one for each engine.

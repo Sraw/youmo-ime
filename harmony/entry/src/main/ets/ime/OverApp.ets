@@ -560,7 +560,7 @@ export struct OverApp {
         .maxLines(1).textAlign(TextAlign.Center)
     }
     .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 49, minHeight: `${this.noticeRoom().least}px` })
-    .padding({ right: 16 }).flexShrink(0)
+    .padding({ right: 16 }).flexShrink(0).alignSelf(ItemAlign.Stretch)
     .accessibilityGroup(true).accessibilityText(this.shown.act).onClick(() => Typing.undoAct()).id('undo-act')
   }
 
@@ -601,12 +601,14 @@ export struct OverApp {
       this.magnifier()
       if (this.told()) {
         Row() {
-          Row() {
+          // a Row as wide as what is in it does not shrink its words, and the button went off the screen
+          Flex({ alignItems: ItemAlign.Center }) {
             this.words()
             if (this.shown.undoable) {
               this.choice()
             }
           }
+          .width('auto')
           // a long notice wraps or ends in … within the screen, its button kept whole on it
           .constraintSize({ minHeight: `${this.noticeRoom().least}px`, maxWidth: '100%' })
           .borderRadius(18)

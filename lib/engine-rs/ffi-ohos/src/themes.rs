@@ -11,8 +11,14 @@ use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
 
-const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "这一版", picture: true, sounds: true, pet: true, effects: true };
+const SHOWS: t::said::Shows = t::said::Shows {
+    keyboard: "这一版",
+    picture: true,
+    sounds: true,
+    pet: true,
+    effects: true,
+    no_boards: &["number-row"],
+};
 
 fn thrown(said: String) -> Error {
     Error::new(Status::GenericFailure, said)
@@ -52,6 +58,8 @@ pub struct ThemeOpened {
     pub from_skin: bool,
     /// boards that may become the user's layouts (一起导入)
     pub layouts: bool,
+    /// how many of them; fewer made by `placeTheme` is to be told
+    pub boards: u32,
 }
 
 /// A board of a theme made a user's layout; `hash` to be kept for the next import's `ThemeLayouts.made`.
@@ -172,6 +180,7 @@ pub fn open_theme(
         preview: o.preview,
         from_skin: o.notes.is_some(),
         layouts: !o.made.is_empty(),
+        boards: o.made.len() as u32,
     })
 }
 
