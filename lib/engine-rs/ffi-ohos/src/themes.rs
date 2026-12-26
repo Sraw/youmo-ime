@@ -11,8 +11,14 @@ use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
 
-const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "这一版", picture: true, sounds: true, pet: true, effects: true };
+const SHOWS: t::said::Shows = t::said::Shows {
+    keyboard: "这一版",
+    picture: true,
+    sounds: true,
+    pet: true,
+    effects: true,
+    no_boards: &["number-row"],
+};
 
 fn thrown(said: String) -> Error {
     Error::new(Status::GenericFailure, said)
@@ -52,6 +58,8 @@ pub struct ThemeOpened {
     pub from_skin: bool,
     /// boards that may become the user's layouts (一起导入)
     pub layouts: bool,
+    /// how many of them; fewer made by `placeTheme` is to be told
+    pub boards: u32,
 }
 
 /// A board of a theme made a user's layout; `hash` to be kept for the next import's `ThemeLayouts.made`.
@@ -172,6 +180,7 @@ pub fn open_theme(
         preview: o.preview,
         from_skin: o.notes.is_some(),
         layouts: !o.made.is_empty(),
+        boards: o.made.len() as u32,
     })
 }
 
@@ -328,17 +337,27 @@ pub fn theme_key_name(key: String) -> String {
 }
 
 /// The keyboard's alone, made once its data directory `home` is found: a mark it finds there is of a keyboard that
-/// ended drawing (in the app it would be of one drawing now).
+/// ended drawing (in the app it would be of one drawing now). `picture`: of the themes' moving pictures.
 #[napi]
 pub struct ThemeGuard {
     guard: Mutex<Guard>,
+    home: String,
+    name: &'static str,
 }
 
 #[napi]
 impl ThemeGuard {
     #[napi(constructor, catch_unwind)]
-    pub fn new(home: String) -> Self {
-        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), guard::KEYBOARD, guard::KEYBOARD_MOST)) }
+    pub fn new(home: String, picture: bool) -> Self {
+        let (name, most) =
+            if picture { (guard::PICTURE, guard::PICTURE_MOST) } else { (guard::KEYBOARD, guard::KEYBOARD_MOST) };
+        ThemeGuard { guard: Mutex::new(Guard::new(Path::new(&home), name, most)), home, name }
+    }
+
+    /// Whether `key` ended the keyboard too often to be begun again.
+    #[napi(catch_unwind)]
+    pub fn stopped(&self, key: String) -> bool {
+        guard::stopped(Path::new(&self.home), self.name).contains(&key)
     }
 
     fn held<T>(&self, f: impl FnOnce(&mut Guard) -> T) -> T {

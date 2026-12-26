@@ -5,12 +5,6 @@ struct SystemPasteboard: Pasteboard {
     var changeCount: Int { UIPasteboard.general.changeCount }
     var types: [[String]] { UIPasteboard.general.types(forItemSet: nil) ?? [] }
 
-    /// Pieces of a marked clip stay marked.
-    static func put(_ text: String, sensitive: Bool) {
-        guard sensitive else { return UIPasteboard.general.string = text }
-        UIPasteboard.general.items = [[UTType.utf8PlainText.identifier: text, ClipTake.concealed: Data()]]
-    }
-
     func looks(_ told: @escaping (ClipTake.Kind) -> Void) {
         let numbers: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.number, \.phoneNumbers]
         let links: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.probableWebURL, \.links, \.emailAddresses]

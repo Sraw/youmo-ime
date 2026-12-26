@@ -1,7 +1,7 @@
 //! What the guide and each version's intro show: Android's `IntroPages`, held to it by a test, for the platforms whose
 //! screens draw from here. The words are Android's strings ([crate::search::words]).
 
-use super::{GuidePage, GuideState, Intro};
+use super::{ENABLE, GuidePage, GuideState, IMS, Intro, SELECT, SETUP, WELCOME};
 use crate::schema::{IOS, OHOS};
 use crate::search::words::{Language, word};
 
@@ -138,6 +138,16 @@ fn guide_page(id: &str) -> Option<GuidePage> {
     Some(GuidePage { id: p.id.into(), feature: p.feature.into(), or_else })
 }
 
+/// The full guide's pages before the feature ones. An iPhone and HarmonyOS bring the text pack with them, and iOS has no
+/// keyboard chosen as the default.
+pub fn setup(platform: &str) -> &'static [&'static str] {
+    match platform {
+        IOS => &[WELCOME, ENABLE, IMS],
+        OHOS => &[WELCOME, ENABLE, SELECT, IMS],
+        _ => &SETUP,
+    }
+}
+
 /// The full guide's feature pages.
 pub fn guide(platform: &str) -> Vec<GuidePage> {
     made(platform, GUIDE)
@@ -263,6 +273,19 @@ mod tests {
         }
         let body = said(IOS, "swipe_keys", Language::Chinese).unwrap().body;
         assert!(!body.contains("全选") && said(OHOS, "swipe_keys", Language::Chinese).unwrap().body.contains("全选"));
+    }
+
+    #[test]
+    fn the_guide_asks_for_no_pack_where_the_app_has_its_own() {
+        assert_eq!(setup(ANDROID), SETUP);
+        for (platform, after_enable) in [(IOS, IMS), (OHOS, SELECT)] {
+            let pages: Vec<String> = setup(platform).iter().map(|p| p.to_string()).collect();
+            assert!(!pages.iter().any(|p| p == super::super::PACK));
+            assert_eq!(pages[2], after_enable);
+            // left on a page this platform does not show: the next one it does
+            let at = super::super::land_on(super::super::PACK, &pages, &guide(platform));
+            assert_eq!(pages[at as usize], IMS);
+        }
     }
 
     #[test]

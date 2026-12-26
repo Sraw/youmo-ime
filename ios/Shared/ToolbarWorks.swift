@@ -8,6 +8,8 @@ enum ToolbarWorks {
         ("cursor_move", "文本编辑"), ("habits", "不用我的输入习惯"), ("clear_recent", "清掉最近"),
         ("cursor_left", "向左移动光标"), ("cursor_right", "向右移动光标"),
         ("key_sound", "按键音"), ("vibration", "振动"), ("globe", "切换输入法"), ("more", "「更多」按钮"),
+        // a password's own, the crate's to place: never on 工具栏按钮
+        ("number_row", "数字行"),
     ]
 
     /// Where a button goes, in the same words on the keyboard and on 工具栏按钮.

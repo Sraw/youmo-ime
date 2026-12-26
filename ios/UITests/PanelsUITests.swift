@@ -486,6 +486,108 @@ extension TypingUITests {
         for _ in 0..<8 where !(e.waitForExistence(timeout: 1) && e.isHittable) { from.press(forDuration: 0.05, thenDragTo: to) }
     }
 
+    /// 分享 in a clip's menu: the system's sheet, in the keyboard's place; a tap beside it goes back to the clips, another
+    /// field to the keys.
+    // @Uat("TB-486")
+    func testClipboardShare() {
+        launch(["-testPanels", "YES", "-fillClips", "2", "-searchField", "YES"])
+        type("nihao")
+        app.buttons["key-space"].tap()
+        panel("clipboard")
+        let copy = app.cells["拷贝"].firstMatch
+        func share() {
+            cell("clip-1").press(forDuration: 0.8)
+            XCTAssertTrue(app.buttons["clip-act-Share"].waitForExistence(timeout: 3), app.debugDescription)
+            app.buttons["clip-act-Share"].tap()
+            XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
+        }
+        share()
+        step("share-sheet")
+        let list = app.descendants(matching: .any)["ActivityListView"].firstMatch.frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: list.midX, dy: list.minY - 8)).tap()
+        XCTAssertTrue(app.buttons["clip-back"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(copy.exists)
+        share()
+        copy.tap()
+        XCTAssertTrue(app.buttons["clip-back"].waitForExistence(timeout: 5), "shared")
+        share()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        XCTAssertTrue(copy.waitForNonExistence(timeout: 5), "the cursor moved")
+        share()
+        app.textFields["searchField"].tap()
+        XCTAssertTrue(app.buttons["key-space"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(copy.exists)
+    }
+
+    /// 拷贝 in the sheet of a clip shown as dots: copied as marked as it was, no second clip that can be read.
+    // @Uat("TB-486")
+    func testClipboardShareMarked() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        app.buttons["copySecret"].tap()
+        panel("clipboard")
+        allowPaste()
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        cell("clip-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Share"].tap()
+        let copy = app.cells["拷贝"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
+        copy.tap()
+        XCTAssertTrue(app.buttons["clip-back"].waitForExistence(timeout: 5))
+        app.buttons["clip-back"].tap()
+        panel("clipboard")
+        allowPaste()
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        XCTAssertFalse(cell("clip-1").exists, "copied without its mark")
+
+        // the app's page shares it alike
+        launch()
+        open("settings-words")
+        open("clipboardPage")
+        let row = cell("clipRow-0")
+        for _ in 0..<3 where !(row.exists && row.isHittable) { app.swipeUp() }
+        XCTAssertEqual(row.label, "敏感内容，已隐藏")
+        row.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["clipAct-Share"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["clipAct-Share"].tap()
+        XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
+        copy.tap()
+        XCTAssertTrue(copy.waitForNonExistence(timeout: 5))
+        launch(["-testPanels", "YES"])
+        panel("clipboard")
+        allowPaste()
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        XCTAssertFalse(cell("clip-1").exists, "copied without its mark in the app")
+    }
+
+    /// A native app's password: hidden it is the system's keyboard's, shown by its eye ours, with 数字行 where the app says
+    /// what the field is for.
+    // @Uat("PR-05")
+    func testAPasswordShownByItsEye() {
+        launch(["-testPanels", "YES", "-eyeField", "password", "-fillClips", "0"])
+        app.buttons["askPassword"].tap()
+        let password = app.descendants(matching: .any)["eyeField"].firstMatch
+        app.buttons["eye"].tap()
+        password.tap()
+        XCTAssertTrue(app.buttons["bar-number_row"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["eye"].tap()
+        XCTAssertTrue(app.buttons["key-space"].waitForNonExistence(timeout: 5), "ours in a hidden one")
+        app.buttons["eye"].tap()
+        XCTAssertTrue(app.buttons["bar-number_row"].waitForExistence(timeout: 5), app.debugDescription)
+        step("number-row-button")
+        app.buttons["bar-number_row"].tap()
+        for c in "120" { app.buttons["key-\(c)"].tap() }
+        XCTAssertEqual(password.value as? String, "120")
+        step("number-row")
+        let five = app.buttons["key-5"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        stepWhile("number-row-held") { five.press(forDuration: 3) }
+        XCTAssertEqual(password.value as? String, "1205")
+        five.press(forDuration: 0.05, thenDragTo: five.withOffset(CGVector(dx: 120, dy: 0)))
+        XCTAssertTrue(app.buttons["bar-number_row"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(password.value as? String, "1205", "the swiped key types nothing")
+    }
+
     /// A password's field, also one shown as typed, is the system's keyboard's (the copies the keyboard does not read:
     /// PanelsHarnessTests.testClipboardPrivate).
     func testClipboardPrivate() {

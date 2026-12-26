@@ -243,12 +243,24 @@ fn told(b: &[Button]) -> Vec<BarButton> {
 }
 
 /// The setting [stored] held to the buttons this keyboard [works] with; the others keep their places in the setting.
-/// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`).
-#[uniffi::export]
-pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, menu_hidden: bool) -> BarSlots {
+/// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`). [digits]: the number row is
+/// offered ([`BarFold::offers_number_row`]).
+#[uniffi::export(default(digits = false))]
+pub fn bar_slots(
+    stored: String,
+    works: Vec<String>,
+    row: i32,
+    preferred: i32,
+    menu_hidden: bool,
+    digits: bool,
+) -> BarSlots {
     calm(BarSlots::default, || {
-        let layout = config(&stored).only(has(&works)).layout(&Situation::everything(!menu_hidden));
+        let now = Situation { number_row: digits, ..Situation::everything(!menu_hidden) };
+        let mut layout = config(&stored).only(has(&works)).layout(&now);
         let s = layout.slots(row, preferred, 0);
+        if s.digits {
+            layout.left.push(Button::NumberRow);
+        }
         BarSlots {
             cell: s.cell_px,
             toolbar: told(&s.toolbar),
@@ -349,7 +361,8 @@ pub struct BarMenu {
 }
 
 /// None for what is no button of the bar's.
-#[uniffi::export]
+#[uniffi::export(default(digits = false))]
+#[allow(clippy::too_many_arguments)]
 pub fn bar_menu(
     stored: String,
     works: Vec<String>,
@@ -358,11 +371,12 @@ pub fn bar_menu(
     preferred: i32,
     menu: bool,
     reserved: i32,
+    digits: bool,
 ) -> Option<BarMenu> {
     calm(
         || None,
         || {
-            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
+            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits };
             let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
             Some(BarMenu {
                 here: m.here.map(|p| p.key().into()),
@@ -395,7 +409,7 @@ fn barred(m: Moved, stored: &str) -> BarMoved {
 
 /// [key] put in [place], there before the [at]th beside it, or with none where the menu puts it
 /// (`ToolbarConfig::moved`); none where the bar has no room.
-#[uniffi::export]
+#[uniffi::export(default(digits = false))]
 #[allow(clippy::too_many_arguments)]
 pub fn bar_moved(
     stored: String,
@@ -407,13 +421,14 @@ pub fn bar_moved(
     preferred: i32,
     menu: bool,
     reserved: i32,
+    digits: bool,
 ) -> Option<BarMoved> {
     calm(
         || None,
         || {
             let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
             let at = at.and_then(|at| usize::try_from(at).ok());
-            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
+            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits };
             config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
         },
     )
@@ -556,6 +571,26 @@ impl BarFold {
         )
     }
 
+    /// The keys' board is the number one, or no more.
+    pub fn layout_switched(&self, number: bool) {
+        calm(|| {}, || held(&self.0).layout_switched(number))
+    }
+
+    /// Whether the toolbar has 数字行: in a password, on a board without digits.
+    pub fn offers_number_row(&self) -> bool {
+        calm(|| false, || held(&self.0).offers_number_row())
+    }
+
+    /// The number row over the bar, or away.
+    pub fn ask_number_row(&self, asked: bool) {
+        calm(|| {}, || held(&self.0).ask_number_row(asked))
+    }
+
+    /// Whether it covers the bar, after [open](Self::open).
+    pub fn number_row_shown(&self) -> bool {
+        calm(|| false, || held(&self.0).shown() == Display::NumberRow)
+    }
+
     /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed
     /// anything.
     pub fn swiped(&self, now: i64) -> bool {
@@ -567,85 +602,6 @@ impl BarFold {
 #[uniffi::export]
 pub fn menu_icon(open: bool) -> String {
     bar_icons::menu(open).name.into()
-}
-
-/// A board's layout [text] with the place of its panel: over the emoji boards' own keys, left of the expanded
-/// candidates' (Android lays these out in views). [backspace_top]: their ⌫ first, as on the board they opened from;
-/// [bar]: the expanded candidates' bar's layout (`expanded-bottom`), a row under them all, none where empty.
-#[uniffi::export]
-pub fn panel_layout(board: String, text: String, backspace_top: bool, bar: String) -> String {
-    let same = text.clone();
-    calm(
-        || same,
-        || {
-            const SLOT: &str = r#"<slot id="grid" kind="symbol-grid""#;
-            let over = |rows: u32| {
-                text.replacen("<row>", &format!("<row height=\"{rows}\">{SLOT} width=\"fill\"/></row>\n  <row>"), 1)
-            };
-            match board.as_str() {
-                "Emoji" | "Emoticon" => over(3),
-                "EmojiSearch" => over(1),
-                "Expanded" => {
-                    let (first, other) = ("<row when=\"backspace-top\">", "<row when=\"!backspace-top\">");
-                    let (kept, gone) = if backspace_top { (first, other) } else { (other, first) };
-                    let mut text =
-                        text.replacen("columns=\"1\"", "columns=\"20\"", 1).replacen("width=\"1\"", "width=\"3\"", 1);
-                    if let Some(from) = text.find(gone)
-                        && let Some(len) = text[from..].find("</row>")
-                    {
-                        text.replace_range(from..from + len + "</row>".len(), "");
-                    }
-                    let text = text.replacen(kept, "<row>", 1).replacen(
-                        "<row>",
-                        &format!("<row>{SLOT} width=\"17\" rows=\"4\"/>"),
-                        1,
-                    );
-                    match bar_row(&bar) {
-                        Some(row) => text.replacen("</keyboard>", &format!("{row}\n</keyboard>"), 1),
-                        None => text,
-                    }
-                }
-                _ => text,
-            }
-        },
-    )
-}
-
-/// The bar's first row in the side column's 20 columns, its keys' widths given, as low as Android's bar is to a row.
-fn bar_row(bar: &str) -> Option<String> {
-    let attr = |tag: &str, name: &str| {
-        let at = tag.find(&format!(" {name}=\""))? + name.len() + 3;
-        tag[at..].split('"').next().map(str::to_string)
-    };
-    let head = &bar[bar.find("<keyboard")?..];
-    let head = &head[..head.find('>')?];
-    let columns: f64 = attr(head, "columns").and_then(|c| c.parse().ok()).unwrap_or(10.0);
-    let defaults = bar.find("<defaults").map(|i| &bar[i..i + bar[i..].find('>').unwrap_or(0)]);
-    let width = defaults.and_then(|d| attr(d, "width")).unwrap_or_else(|| "1".into());
-    let from = bar.find("<row")?;
-    // a malformed tag's '>' past "</row>" gives none, not a slice's panic
-    let inner = bar.get(from + bar[from..].find('>')? + 1..from + bar[from..].find("</row>")?)?;
-    let scale = |w: &str| match w.parse::<f64>() {
-        Ok(n) => format!("{}", n * 20.0 / columns),
-        Err(_) => w.to_string(),
-    };
-    let mut row = String::new();
-    let mut rest = inner;
-    // a gap's width is scaled as a key's
-    while let Some(i) = ["<key", "<gap"].iter().filter_map(|t| rest.find(t)).min() {
-        row.push_str(&rest[..i]);
-        let end = i + rest[i..].find('>')?;
-        let (tag, closed) = rest[i..end].strip_suffix('/').map_or((&rest[i..end], ""), |t| (t, "/"));
-        match attr(tag, "width") {
-            Some(w) => row.push_str(&tag.replacen(&format!(" width=\"{w}\""), &format!(" width=\"{}\"", scale(&w)), 1)),
-            None => row.push_str(&format!("{tag} width=\"{}\"", scale(&width))),
-        }
-        row.push_str(closed);
-        rest = &rest[end..];
-    }
-    row.push_str(rest);
-    let height = youmo_board::expanded_layout::filter_bar_height(1000) as f64 / 1000.0;
-    Some(format!("<row height=\"{height}\">{row}</row>"))
 }
 
 /// What the scene has of a key, for [keys_speech]; [states] as the scene's bytes have them.

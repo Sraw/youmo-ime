@@ -5,16 +5,8 @@
 use crate::search_door::language;
 use youmo_board::guide_picks::{self as picks, Picks};
 use youmo_pack::guide_page;
-use youmo_settings::guide::{self, Decision, GuideState, intros};
+use youmo_settings::guide::{self, Decision, Entry, GuideState, intros};
 use youmo_settings::schema::IOS;
-
-/// What opened the app: its icon, the keyboard's 导入文字包, or the keyboard's way to one page.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
-pub enum GuideEntry {
-    Launcher,
-    PackGate,
-    KeyboardRoute,
-}
 
 /// [intro_seen]: the newest version whose intro was shown, "" for none; nil, the key not there, not judged yet ([guide_classify]).
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -36,9 +28,8 @@ pub struct IntroShown {
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum GuideShows {
     Full { start_at: String },
-    Intro { pages: Vec<IntroShown>, system: bool, newest: String },
-    SystemOnly { seen: Option<String> },
-    Home { seen: Option<String>, by_skip: bool },
+    Intro { pages: Vec<IntroShown>, newest: String },
+    Home { seen: Option<String> },
 }
 
 /// A page's picture (its file's name), words, and what a screen reader says of the picture.
@@ -76,14 +67,6 @@ pub struct GuidePackSays {
     pub restates: bool,
 }
 
-fn entry(e: GuideEntry) -> guide::Entry {
-    match e {
-        GuideEntry::Launcher => guide::Entry::Launcher,
-        GuideEntry::PackGate => guide::Entry::PackGate,
-        GuideEntry::KeyboardRoute => guide::Entry::KeyboardRoute,
-    }
-}
-
 fn state(k: GuideKept) -> GuideState {
     GuideState {
         intro_seen: k.intro_seen,
@@ -115,8 +98,8 @@ fn said(ids: impl IntoIterator<Item = String>, english: bool) -> Vec<GuideSaid> 
 }
 
 /// The state to keep where none is kept: where the key `intro_seen` is not there. An empty text is a state, "seen none".
-/// [used]: typed with before this version. iPhone: `setup_tried`, or learn files in the learning folder (the folder itself is
-/// made when asked for, and an old user without full access has nothing in it).
+/// [used]: typed with before this version. iPhone: `setup_tried`, a setting kept, or learn files in the learning
+/// folder (the folder itself is made when asked for, and an old user without full access has nothing in it).
 /// [imported_pack]: a pack the user imported is there; never the app's own, which a new install has.
 #[uniffi::export]
 pub fn guide_classify(used: bool, imported_pack: bool) -> GuideKept {
@@ -129,34 +112,34 @@ pub fn guide_classify(used: bool, imported_pack: bool) -> GuideKept {
     }
 }
 
-/// [enabled]: `setup_tried`, for iOS tells the app of no keyboard whether it is on; nor whether it is the default: there
-/// is no such step.
+/// [enabled]: `setup_tried`, for iOS tells the app of no keyboard whether it is on, nor whether it is the default: there
+/// is no such step. Not known to be on is not off, so out of the guide its step is never due: 开始使用 on the first page has it.
+/// Only its icon opens the app, as a keyboard may not, and no back leaves the guide: nothing was left in this process.
 #[uniffi::export]
-pub fn guide_decide(
-    kept: GuideKept,
-    enabled: bool,
-    skipped: bool,
-    by: GuideEntry,
-    available: Vec<String>,
-) -> GuideShows {
+pub fn guide_decide(kept: GuideKept, enabled: bool, available: Vec<String>) -> GuideShows {
     let has = |f: &str| available.iter().any(|a| a == f);
     let shown = intros::intros_for(IOS, &has);
-    match guide::decide(&state(kept), enabled, true, skipped, &shown, entry(by), &intros::guide(IOS)) {
+    let enabled = enabled || !kept.guide_pending;
+    match guide::decide(&state(kept), enabled, true, false, &shown, Entry::Launcher, &intros::guide(IOS)) {
         Decision::Full { start_at } => GuideShows::Full { start_at },
-        Decision::Intro { pages, system, newest } => GuideShows::Intro {
+        Decision::Intro { pages, newest, .. } => GuideShows::Intro {
             pages: pages.into_iter().map(|s| IntroShown { id: s.id, version: s.version }).collect(),
-            system,
             newest,
         },
-        Decision::SystemOnly { seen } => GuideShows::SystemOnly { seen },
-        Decision::None { seen, by_skip } => GuideShows::Home { seen, by_skip },
+        Decision::SystemOnly { seen } | Decision::None { seen, .. } => GuideShows::Home { seen },
     }
 }
 
 /// Whether an intro may be due, asked before the input methods are read for [guide_decide].
 #[uniffi::export]
-pub fn guide_may_show_intro(kept: GuideKept, by: GuideEntry) -> bool {
-    guide::may_show_intro(&state(kept), entry(by), &intros::intros(IOS))
+pub fn guide_may_show_intro(kept: GuideKept) -> bool {
+    guide::may_show_intro(&state(kept), Entry::Launcher, &intros::intros(IOS))
+}
+
+/// The full guide's pages before the feature ones, in order.
+#[uniffi::export]
+pub fn guide_setup() -> Vec<String> {
+    intros::setup(IOS).iter().map(|p| p.to_string()).collect()
 }
 
 /// The full guide's feature pages for this user, each or what stands in for it.
@@ -226,7 +209,7 @@ pub fn guide_change(picks: GuidePicks, now: GuidePicks) -> Option<GuideChange> {
 }
 
 /// The features a user of [picks] has, [now] where none is ticked: with [now] for both, the user as they are.
-/// [layout]: pinyin's now, as `ChosenLayouts.letters` names it.
+/// [layout]: pinyin's now, as `LayoutChoices.drawn` names it.
 #[uniffi::export]
 pub fn guide_features(picks: GuidePicks, now: GuidePicks, layout: String) -> Vec<String> {
     let features = picked(picks).features(&picked(now), picks::layout_named(&layout));
@@ -256,29 +239,30 @@ mod tests {
     fn a_new_install_is_led_and_one_updated_is_told_what_is_new() {
         let new = guide_classify(false, false);
         assert!(new.guide_pending);
-        let shows = guide_decide(new.clone(), false, false, GuideEntry::Launcher, Vec::new());
+        let shows = guide_decide(new.clone(), false, Vec::new());
         assert_eq!(shows, GuideShows::Full { start_at: "welcome".into() });
-        assert!(!guide_may_show_intro(new, GuideEntry::Launcher));
+        assert!(!guide_may_show_intro(new));
 
         // a pack the user imported says as much
         assert_eq!(guide_classify(false, true), guide_classify(true, false));
         let old = guide_classify(true, false);
-        assert!(guide_may_show_intro(old.clone(), GuideEntry::Launcher));
+        assert!(guide_may_show_intro(old.clone()));
         let now = user(&["engine-pinyin", "keyboard-us"]);
         let has = guide_features(now.clone(), now, "Text".into());
         assert_eq!(has, ["STROKE_FILTER", "PINYIN_CHAIZI"]);
-        let GuideShows::Intro { pages, system, newest } = guide_decide(old, true, false, GuideEntry::Launcher, has)
-        else {
+        let GuideShows::Intro { pages, newest } = guide_decide(old, false, has) else {
             panic!("no intro");
         };
         let ids: Vec<_> = pages.iter().map(|p| (p.id.as_str(), p.version.as_deref())).collect();
         assert_eq!(ids, [("expanded_zones", None)], "0.7.0's are under 关于 alone");
-        assert_eq!((system, newest.as_str()), (false, "0.8.0"));
+        assert_eq!(newest, "0.8.0");
         // kept as seen: nothing more
         let seen =
             GuideKept { intro_seen: Some(newest), intro_never: false, guide_pending: false, guide_step: String::new() };
-        let shows = guide_decide(seen, true, false, GuideEntry::Launcher, Vec::new());
-        assert_eq!(shows, GuideShows::Home { seen: None, by_skip: false });
+        // whether it is on not known: nothing asked at every opening
+        let shows = guide_decide(seen, false, Vec::new());
+        assert_eq!(shows, GuideShows::Home { seen: None });
+        assert_eq!(guide_setup(), ["welcome", "enable", "ims"]);
     }
 
     #[test]

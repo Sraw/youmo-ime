@@ -65,7 +65,7 @@ final class SceneTouches {
     private var clock: Int64 = 0
     private let trail = CAShapeLayer()
     private var line = CGMutablePath()
-    let feedback = KeyFeedback()
+    var feedback = KeyFeedback()
     var settings = KeySettings() {
         didSet {
             feedback.settings = settings
@@ -83,13 +83,16 @@ final class SceneTouches {
     var password = false
     /// A line break may go into the field.
     var multiLine = false
+    /// The number row put away by a finger that went [far] to the right, as it lifts (Android's NumberRow.checkGesture).
+    var putAway: (far: CGFloat, done: () -> Void)?
+    private var swiping: (id: ObjectIdentifier, from: CGFloat, away: Bool)?
     #if DEBUG
     /// The longest a touch that began took to come here, in ms.
     private(set) var latest = 0
     #endif
 
-    // popups.rs's keys' least width, height and lift (pt)
-    private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0
+    // popups.rs's keys' least width, height and lift, a menu's lift (pt)
+    private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0, menuLift = 52.0
     // Popups.menuKeys' cell of words (pt)
     private static let methodCell: CGFloat = 84
     // GlideInput's line (pt)
@@ -158,6 +161,7 @@ final class SceneTouches {
         #if DEBUG
         for t in touches { latest = max(latest, Int(KeyClock.now() - ms(t.time))) }
         #endif
+        if putAway != nil, swiping?.away != true, let t = touches.first { swiping = (t.id, t.at.x, false) }
         tellTime()
         // whether something is typed is the touches' TypingClock's, told by [typed]
         let drawn = filters && !password && Self.stroked.contains(view.shownBoard)
@@ -173,6 +177,14 @@ final class SceneTouches {
     /// [time]: the event's, which may be later than each finger's.
     func moved(_ touches: [SceneFinger], time event: TimeInterval) {
         guard let fingers, let first = touches.first else { return }
+        if let putAway, let s = swiping {
+            if !s.away, let t = touches.first(where: { $0.id == s.id }), t.at.x - s.from > putAway.far {
+                swiping?.away = true
+                // the key under it types nothing
+                letGo()
+            }
+            if swiping?.away == true { return }
+        }
         let time = ms(event)
         let gliding = live.glide || strokeLift != nil
         if touches.count == 1, !gliding {
@@ -189,6 +201,12 @@ final class SceneTouches {
 
     func ended(_ touches: [SceneFinger]) {
         guard let fingers else { return }
+        if let s = swiping, s.away {
+            guard touches.contains(where: { $0.id == s.id }) else { return }
+            swiping = nil
+            putAway?.done()
+            return
+        }
         // a swipe's variables are typed as they are now
         tellTime()
         for t in touches.sorted(by: { fingers.order($0.id) < fingers.order($1.id) }) {
@@ -198,6 +216,7 @@ final class SceneTouches {
     }
 
     func cancelled(_ touches: [SceneFinger]) {
+        swiping = nil
         for t in touches { fingers?.lost(t.id) }
     }
 
@@ -303,9 +322,9 @@ final class SceneTouches {
             bubble(t.key, k, run ?? bubbleText(k))
         case .bubbleFirst:
             let f = first(of: k)
-            bubble(t.key, k, f.map { previewOf(k, $0.text) }, template: f?.template)
-        case let .bubbleCommand(command): bubble(t.key, k, CommandNames.all[command])
-        case let .bubbleText(text, template): bubble(t.key, k, text, template: template)
+            bubble(t.key, k, f.map { previewOf(k, $0.text) }, words: true, template: f?.template)
+        case let .bubbleCommand(command): bubble(t.key, k, CommandNames.all[command], words: true)
+        case let .bubbleText(text, template): bubble(t.key, k, text, words: true, template: template)
         case .bubbleGone: bubbleGone(t.key)
         case .long: long(t.key, k)
         case let .menu(command, disabled, down):
@@ -528,6 +547,8 @@ final class SceneTouches {
     var shownPopup: (labels: [String], picked: Int?)? {
         popups.values.first.map { p in (p.labels, p.labels.indices.contains(Int(p.open.picked())) ? Int(p.open.picked()) : nil) }
     }
+    /// How wide each key or cell of it is, in px.
+    var shownCell: Double? { popups.values.first?.sizes.first }
     /// The keys whose bubble is up.
     var shownBubbles: Int { bubbles.count }
     var trailShown: Bool { trail.superlayer != nil }
@@ -535,15 +556,17 @@ final class SceneTouches {
 
     // MARK: bubbles and popups, over the keys and the bar
 
-    // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's
-    private func bubble(_ n: UInt32, _ k: KeyNode, _ text: String?, template: String? = nil) {
+    // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's; [words]: what a swipe
+    // gives, fitted where it is more than a character
+    private func bubble(_ n: UInt32, _ k: KeyNode, _ text: String?, words: Bool = false, template: String? = nil) {
         bubbleGone(n)
         let clock = LiveVariables.clock()
         let text = template.map { fillIn(template: $0, clock: clock) } ?? text
         guard let text, !text.isEmpty, let t = view.sceneTheme?.theme else { return }
         let b = k.bounds
         guard case let .scene(bubble)? = view.ask({
-            scenePreview(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width, size: nil)
+            words ? scenePreviewWords(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width)
+                : scenePreview(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width, size: nil)
         }) else { return }
         let width = Double(view.bounds.width * density)
         let left = min(max(b.centerX - bubble.width / 2, 0), max(0, width - bubble.width))
@@ -552,7 +575,7 @@ final class SceneTouches {
         bubbles[n] = l
         quietly { view.popLayer.addSublayer(l) }
         guard let template else { return }
-        view.live.show("bubble \(n)", [template], clock: clock) { [weak self] in self?.bubble(n, k, text, template: template) }
+        view.live.show("bubble \(n)", [template], clock: clock) { [weak self] in self?.bubble(n, k, text, words: words, template: template) }
     }
 
     // a list's [i]th item's, of variables
@@ -604,17 +627,18 @@ final class SceneTouches {
         let keys = PopupKeys(count: count, row: list.row, first: list.first, focus: list.focus, keyHeight: Int32(keyHeight),
                              lift: lift, outer: Self.box(outer), trigger: Self.box(k.bounds))
         guard case let .numbers(sizes)? = view.ask({
-            scenePopupKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels,
-                           columns: menu == nil ? keys.columns() : Int32(count), room: outer.width,
-                           minWidth: px(Self.keyMinWidth), height: keyHeight)
+            menu == nil ? scenePopupKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels,
+                                         columns: keys.columns(), room: outer.width, minWidth: px(Self.keyMinWidth), height: keyHeight)
+                : sceneMenuKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels, commits: list.commits)
         }), sizes.count >= 3 else { return }
         let open = menu.map {
-            PopupOpen.menu(count: count, cellWidth: sizes[0], cellHeight: sizes[1], lift: lift + Int32(sizes[1]), start: $0.start,
+            PopupOpen.menu(count: count, cellWidth: sizes[0], cellHeight: sizes[1], lift: Int32(px(Self.menuLift)), start: $0.start,
                            down: $0.down, outer: Self.box(outer), trigger: Self.box(k.bounds), disabled: $0.disabled)
         } ?? keys.open(keyWidth: sizes[0])
         bubbleGone(n)
         closePopup(n)
-        let p = OpenPopup(items: items, labels: labels, commits: list.commits, templates: list.templates, open: open, sizes: sizes)
+        let p = OpenPopup(items: items, labels: labels, commits: list.commits, templates: list.templates, open: open, sizes: sizes,
+                          off: menu?.disabled)
         // over another finger's bubble
         p.layer.zPosition = 1
         popups[n] = p
@@ -638,8 +662,12 @@ final class SceneTouches {
     @discardableResult
     private func draw(_ p: OpenPopup) -> Bool {
         guard let t = view.sceneTheme?.theme, case let .scene(keys)? = view.ask({
-            scenePopup(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, rows: p.open.rows(),
-                       width: p.sizes[0], height: p.sizes[1], size: p.sizes[2], selected: p.open.picked())
+            if let off = p.off {
+                return sceneMenu(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, commits: p.commits,
+                                 order: p.open.rows().first ?? [], selected: p.open.selected(), disabled: off)
+            }
+            return scenePopup(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, rows: p.open.rows(),
+                              width: p.sizes[0], height: p.sizes[1], size: p.sizes[2], selected: p.open.picked())
         }) else { return false }
         let l = layer(keys, left: Double(p.open.left()), top: Double(p.open.top()))
         quietly {
@@ -682,4 +710,6 @@ private struct OpenPopup {
     var templates: [String]
     var open: PopupOpen
     var sizes: [Double]
+    // a menu's faded cells; nil for a long press's keys
+    var off: [Int32]?
 }

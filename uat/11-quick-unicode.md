@@ -80,6 +80,7 @@
 - **操作**：密码框里长按「符」，点第二条。
 - **预期**：上屏；下次进来顺序没变。
 - **JVM**：`QuickPhraseUatTest.inAPasswordFieldTheOrderIsNotKept`。
+- **iOS**：显示出来的密码框：QuickInputHarnessTests 的 testQuickInputAndUnicodeInAPassword。
 
 ### QU-14 [P1] [共用] 借手机时不列自己的条目
 - **前提**：开「借手机」。

@@ -4898,6 +4898,7 @@ def st655(d):
     return f"q、w 和宠物三样都在，q 上滑「{typed}」；全部恢复默认撤销后再选双击，轻点还在"
 
 
+case("ST-694", platforms="harmony", needs="harmonyunit:CommonHarness 的 imagesAreWholeAfterAPressFadedOne")(lambda d: None)
 case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
 case("ST-660", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceTakesTurnsWithTheFirst")(lambda d: None)
 case("ST-661", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceShowsThePicker")(lambda d: None)
@@ -5727,6 +5728,10 @@ def st581(d):
     return f"可添加 {names}；点了第一个后 {after}"
 
 
+case("ST-682", platforms="harmony",
+     needs="harmonyunit:KeyboardActs 的 aThemesOwnBoardsAreDrawn、anAreaNoSceneCanBeMadeOfIsTheApps；iPhone：ThemeBoardsHarnessTests；导入的那一页手工看")(lambda d: None)
+
+
 @case("ST-680", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的输入法页")
 def st680(d):
     def line(im):
@@ -5864,3 +5869,4 @@ def st681(d):
 case("ST-670", platforms="ios", needs="ios:AppRestUITests 的 testThemeInformation；ThemesTests")(lambda d: None)
 case("ST-671", platforms="ios", needs="ios:AppRestUITests 的 testTheAppTurned")(lambda d: None)
 case("ST-672", platforms="ios", needs="ios:AppRestUITests 的 testDeveloperPage；AboutTests")(lambda d: None)
+case("ST-693", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 BoardsHarness 的 aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs、aMovingPictureIsMarkedThroughItsFirstLoopAndOneThatEndedTheKeyboardIsStill、theKeyboardsMovingPictureFollowsEachFieldsSettingsAndTheSceneShown、whatShowsAMovingPictureOnlyDarkensIt")(lambda d: None)

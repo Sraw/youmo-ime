@@ -18,7 +18,7 @@ use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::{Reason, SkinError, converter, layout_writer, limits};
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::values::{Fill, Value};
-use youmo_scene::theme::{Theme, pack_check};
+use youmo_scene::theme::{Theme, animated_webp, pack_check};
 use youmo_zip::{ZipError, ZipStream};
 
 /// Why a file is not imported; [said::refused] has Android's sentence for it.
@@ -88,7 +88,8 @@ pub struct Opened {
     /// the user has one of this name
     pub replaces: bool,
     pub picture: bool,
-    pub animated: bool,
+    /// one that is to move is past the limits, or does not read
+    pub drawn_still: bool,
     pub sounds: Vec<SoundKey>,
     /// single keys have their own
     pub key_sounds: bool,
@@ -101,6 +102,11 @@ pub struct Opened {
     pub made: Vec<Made>,
     pub not_made: Vec<String>,
     pub no_room: usize,
+    /// the boards drawn as they are while the theme is in use, how many of their actions type a text written there, and
+    /// how much they write of what is the app's to say
+    pub used: Vec<String>,
+    pub commits: usize,
+    pub ignored: usize,
     pub warnings: Vec<String>,
     /// the versions (dark?) whose keys are hard to read
     pub low_contrast: Vec<bool>,
@@ -237,10 +243,13 @@ fn opened(
         return Err(Refused::Font(f.clone()));
     }
 
-    let (made, not_made) = match how.layouts {
+    let (made, mut not_made) = match how.layouts {
         Some(l) => layouts::made(staged, &theme, l, checks.sources())?,
         None => Default::default(),
     };
+    let of: Vec<&str> = made.iter().map(|m| m.board.as_str()).collect();
+    let drawn = layouts::drawn(staged, &of)?;
+    not_made.extend(drawn.refused);
     let there = how.layouts.map_or(0, |l| l.texts.len()) + made.iter().filter(|m| !m.replaces).count();
     let pictures = [&theme.picture, &theme.dark_picture];
     let sounds = theme.sounds();
@@ -253,7 +262,7 @@ fn opened(
         info: said::info(&theme),
         preview: theme.meta.as_ref().and_then(|m| m.preview.clone()),
         picture: pictures.iter().any(|p| p.is_some()),
-        animated: pictures.into_iter().flatten().any(|p| p.animated),
+        drawn_still: pictures.into_iter().flatten().any(|p| p.animated && !plays(&staged.join(&p.src))),
         sounds: SoundKey::ALL.into_iter().filter(|k| sounds.iter().any(|(s, _)| s == k)).collect(),
         key_sounds: !theme.key_sounds.is_empty(),
         pet: theme.pet.is_some(),
@@ -262,12 +271,19 @@ fn opened(
         no_room: if made.is_empty() { 0 } else { there.saturating_sub(MAX_USER_LAYOUTS) },
         made,
         not_made,
+        used: drawn.used,
+        commits: drawn.commits,
+        ignored: drawn.ignored,
         warnings,
         low_contrast: pack_check::low_contrast(&theme),
         low_unpictured: low_unpictured(&theme),
         notes,
         name,
     })
+}
+
+fn plays(file: &Path) -> bool {
+    File::open(file).is_ok_and(|mut f| animated_webp::plays(&mut f).is_some())
 }
 
 /// The versions with a picture whose keys, see-through over the colours left without it, are hard to read.

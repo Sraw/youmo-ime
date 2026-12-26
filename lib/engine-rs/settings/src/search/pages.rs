@@ -49,7 +49,6 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
         "ios",
         &[
             "app_language",
-            "intro_never",
             "split_dock",
             "show_candidates_window",
             "hardware_switch_shortcuts",
@@ -59,7 +58,7 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
             "always_show_floating_handle",
         ],
     ),
-    ("ohos", &["app_language", "intro_never", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
+    ("ohos", &["app_language", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
 ];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
@@ -491,6 +490,7 @@ pub const IOS: Platform = Platform {
                 ],
             )],
         ),
+        under("About", "Intros", "version_intros", "version_intros_summary", &[]),
         by_row(
             "About",
             "Developer",
@@ -732,6 +732,7 @@ pub const OHOS: Platform = Platform {
                 ],
             )],
         ),
+        under("About", "Intros", "version_intros", "version_intros_summary", &[]),
         by_row(
             "About",
             "Developer",

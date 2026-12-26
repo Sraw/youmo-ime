@@ -1620,7 +1620,20 @@ export interface ScenePicture {
   landscape?: string;
   blurDp: number;
   brightness: number;
+  /** The animated file it is cut from, where the theme has it move. */
+  moving?: string;
 }
+
+/** A moving picture's frames: each one's time on the screen (ms), and how many times over they play (0 for ever). */
+export interface MovingFrames {
+  delays: number[];
+  plays: number;
+}
+
+/** The frames of the animated WebP file by its header; null past a theme's limits, and it is drawn still. */
+export function movingFrames(file: string): MovingFrames | null;
+/** How much (%) what shows a moving picture at brightness % darkens the frames under it, themselves at board %. */
+export function seeThroughDarken(board: number, brightness: number): number;
 
 /** A layout and the fragments it includes (by id), each as its file's text. */
 export class SceneLayout {
@@ -1633,6 +1646,15 @@ export class SceneLayout {
   readings(punctuation: Record<string, string>, swipes: string, caps: boolean, letters: boolean, up: boolean, down: boolean): Record<string, string>;
   /** A layout of the user's, its file's text, what it includes the app's. */
   static user(text: string): SceneLayout;
+  /** The app's board `name` with its panel's place; null for a board with none. */
+  static panel(name: string): SceneLayout | null;
+}
+
+/** The boards a theme brings layouts of, each read as it is asked for. */
+export class ThemeBoards {
+  constructor(dir: string);
+  /** Its board `name` or layout of that id; null where the app's is drawn. */
+  layout(name: string): SceneLayout | null;
 }
 
 /** A named key's built-in long-press list: each item's text and how it types (`key`, `as-is`, `keypad:<digit>`,
@@ -1788,6 +1810,16 @@ export function sceneTyped(uniqueName: string, field: string | null): string[];
  *  answer, its tag 0 followed by the popup's own tag (0: a scene). */
 export function scenePreview(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number,
   size: number | null): ArrayBuffer;
+
+/** scenePreview of what a swipe or a long press gives: words fitted, a character large. */
+export function scenePreviewWords(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number): ArrayBuffer;
+
+/** A menu's cells' width, height and text size (tag 2: numbers), each cell its label and what it does. */
+export function sceneMenuKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[]): ArrayBuffer;
+
+/** A menu's cells in one row: order the labels' indices, the disabled faded. */
+export function sceneMenu(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[],
+  order: number[], selected: number, disabled: number[]): ArrayBuffer;
 
 /** A long press's keys' width, height and text size (popup tag 2: numbers) for labels in columns, within room px. */
 export function scenePopupKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[],
@@ -2518,6 +2550,8 @@ export function commandPicks(name: string, typing: boolean, english: boolean): n
 export function plainClipSearch(): ClipSearch;
 /** A clip's long-press menu by Android's names ('Favorite', 'MoveFirst', …). */
 export function clipActions(favorites: boolean, first: boolean): string[];
+/** Whether the panel opens on 收藏: the page kept, unless something was copied since it was left. */
+export function clipOpensFavorites(remembered: string, copiesAtLeave: number, copies: number, listening: boolean): boolean;
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
 /** The kind still chosen (0 全部) once a page's clips hold the kinds `offered`. */
@@ -2562,6 +2596,8 @@ export interface ThemeOpened {
   preview?: string;
   fromSkin: boolean;
   layouts: boolean;
+  /** How many of them; fewer made by placeTheme is to be told. */
+  boards: number;
 }
 
 export interface ThemeLayoutMade {
@@ -2660,7 +2696,10 @@ export const themeKeyName: (key: string) => string;
 
 // the keyboard's alone, made once the data directory is found
 export class ThemeGuard {
-  constructor(home: string);
+  // picture: of the themes' moving pictures, each marked through its first loop
+  constructor(home: string, picture: boolean);
+  // ended the keyboard too often to be begun again
+  stopped(key: string): boolean;
   // before the pack's files are read; true where its frame is to be waited for, then drew
   begin(key: string, landscape: boolean): boolean;
   drew(): void;
@@ -3594,7 +3633,10 @@ export class HardwarePlace {
   alone(cursor: number[], w: number, h: number, area: number[], gap: number): WindowSpot;
   /** Mid-drag: kept on the screen. */
   dragged(x: number, y: number, w: number, h: number, area: number[]): WindowSpot;
-  drop(x: number, y: number, area: number[]): void;
+  /** The place kept for a field that tells no cursor, fractions of the screen; a negative one for none. */
+  kept(x: number, y: number): void;
+  /** null where the drag was this field's alone, else what to keep. */
+  drop(x: number, y: number, area: number[]): WindowSpot | null;
 }
 
 /** A hardware keyboard's shortcuts and keys held: mods 1 Ctrl, 2 Shift, 4 Alt, 8 Meta, 16 Caps Lock, 32 Num Lock, 64 up. */
@@ -4305,12 +4347,15 @@ export interface GuidePackSays {
  *  there; never the app's own, which a new install has. */
 export function guideClassify(used: boolean, importedPack: boolean): GuideKept;
 
-/** by: what opened the app: launcher, packGate or keyboardRoute. available: guideFeatures'. */
+/** by: what opened the app: launcher or keyboardRoute (a page the keyboard asked for). available: guideFeatures'. */
 export function guideDecide(kept: GuideKept, enabled: boolean, selected: boolean, skipped: boolean, by: string,
   available: string[]): GuideShows;
 
 /** Whether an intro may be due, asked before the input methods are read for guideDecide. */
 export function guideMayShowIntro(kept: GuideKept, by: string): boolean;
+
+/** The full guide's pages before the feature ones, in order. */
+export function guideSetup(): string[];
 
 /** The full guide's feature pages for this user, each or what stands in for it. */
 export function guidePages(available: string[], english: boolean): GuideSaid[];

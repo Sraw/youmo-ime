@@ -1,7 +1,7 @@
 /// The clipboard's words, Android's; by the names the Rust rules give.
 enum ClipWords {
     static let lines = ["Favorite": "收藏", "Unfavorite": "取消收藏", "MoveFirst": "移到最前", "Split": "切词", "Edit": "编辑",
-                        "SaveQuickPhrase": "存为快速输入", "Delete": "删除"]
+                        "SaveQuickPhrase": "存为快速输入", "Share": "分享", "Delete": "删除"]
     /// The filter's, by the bits the Rust rules give; 0 for all.
     static let kinds: [(UInt32, String)] = [(0, "全部"), (1, "号码"), (2, "链接"), (4, "地址")]
     static let noFavorites = ["LongPressARecent": "在「最近」里长按一条，选「收藏」",

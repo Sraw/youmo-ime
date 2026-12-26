@@ -27,6 +27,8 @@ final class SceneView: UIView {
     var touching: (Bool) -> Void = { _ in }
     /// Text typed as it is, past the engine: a symbol picked, the number board's keypad, its side column.
     var typed: (String) -> Void = { _ in }
+    /// What a key does, in place of [act]: the bar's number row, whose keys are not this view's to answer for.
+    var acts: ((KeyNode, String, KeyTouch?) -> Void)?
     /// A press of a letter keyboard past the full one ([letterKeys]).
     var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
     /// The nine keys' 1's mark, in place of [boardSent].
@@ -99,6 +101,9 @@ final class SceneView: UIView {
         }
     }
 
+    /// The bar's row of digits in a password, a view of its own ([KeyboardPanels]).
+    static let numberRow = "NumberRow"
+
     /// The keys a panel is over, `Text` or `Number`, which 返回 shows again.
     private(set) var beneath = "Text"
     /// 数字键盘 kept from field to field, and its lock: past this showing.
@@ -145,6 +150,8 @@ final class SceneView: UIView {
     // by the system's dark; one that cannot be drawn leaves the built-in (brokenTheme)
     private var sources: [Bool: ThemeSource] = [:]
     private var brokenTheme = false
+    // by the system's dark too, whose theme may be another
+    private var brokenBoards: [Bool: Set<String>] = [:]
     private let layouts = SceneSources.shared.layouts
     let painter: ScenePainter
     // the sizes told stay known to it: a later build measures only new texts
@@ -266,6 +273,7 @@ final class SceneView: UIView {
     /// The app changed the theme, or the settings that choose it.
     func themeChanged() {
         brokenTheme = false
+        brokenBoards = [:]
         dropTheme()
         columnsToStart()
         rebuild(force: true)
@@ -422,8 +430,11 @@ final class SceneView: UIView {
         let board = self.board == "Text" ? look.board : self.board
         let composing = self.composing
         let own = UserLayouts.shared.drawn(board, im: method.im)
-        guard bounds.width > 0, bounds.height > 0, let layout = own?.layout ?? layouts[board] else { return }
-        let drawnAs = own.map { "\(board) \($0.key)" } ?? board
+        guard bounds.width > 0, bounds.height > 0, let source = source(systemDark: dark) else { return }
+        guard let apps = own?.layout ?? layouts[board] else { return }
+        // the theme's own board, where it brings one and a scene could be made of it
+        let ofTheme = own == nil && brokenBoards[dark]?.contains(board) != true
+        let drawnAs = own.map { "\(board) \($0.key)" } ?? (ofTheme ? board + " of the theme" : board)
         // out of a window the screen's turn is not known; in one again, didMoveToWindow builds
         guard let screen = window?.screen else {
             if force { built = nil }
@@ -434,7 +445,6 @@ final class SceneView: UIView {
             if force { built = nil }
             return
         }
-        guard let source = source(systemDark: dark) else { return }
         let landscape = landscape
         if !force, let b = built, b.size == bounds.size, b.dark == dark, b.shift == shift, b.returnKey == returnKey,
            b.board == drawnAs, b.locked == locked, b.composing == composing,
@@ -452,6 +462,8 @@ final class SceneView: UIView {
         #if DEBUG
         if source.key != nil, Shared.settings?.bool(forKey: Shared.testThemeEndsKey) == true { _exit(1) }
         #endif
+        let brought = ofTheme ? SceneSources.shared.layout(board, of: source) : nil
+        let layout = brought ?? apps
         // ReturnKeyDrawableComponent: plain Return while something is typed
         let returns = Self.returnLook(composing ? .default : returnKey)
         let s = scale
@@ -548,6 +560,9 @@ final class SceneView: UIView {
             if let own {
                 UserLayouts.shared.refuse(own)
                 rebuild(force: true)
+            } else if brought != nil {
+                brokenBoards[dark, default: []].insert(board)
+                rebuild(force: true)
             } else if source.user != nil, !brokenTheme {
                 brokenTheme = true
                 UserLayouts.shared.tryAgain()
@@ -594,7 +609,8 @@ final class SceneView: UIView {
         sceneLayer.sublayers = nil
         let s = Double(scale)
         painter.background = sceneTheme?.theme.colors()["background"] ?? 0
-        painter.add(scene.base, to: sceneLayer, scale: s)
+        // the bar's own ground is under it
+        if board != Self.numberRow { painter.add(scene.base, to: sceneLayer, scale: s) }
         keyLayers = scene.keys.map { k in
             let l = CALayer()
             l.frame = sceneLayer.bounds
@@ -741,6 +757,7 @@ final class SceneView: UIView {
 
     /// What Android's TextKeyboard does with a key's send, for what this board has.
     func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
+        if let acts { return acts(k, send, touch) }
         if send != "1" { otherKey() }
         if board == "Text", let letterKeys {
             let s = Double(scale), b = k.bounds
@@ -800,13 +817,8 @@ final class SceneView: UIView {
             return
         }
         if send.hasPrefix("sym:KP_") {
-            let k = String(send.dropFirst("sym:".count)), text = Self.keypad[k] ?? String(k.dropFirst("KP_".count))
-            // with a word half typed a digit picks, as Android's
-            if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
-                tapped("keypad:" + text, nil)
-            } else {
-                typed(text)
-            }
+            let k = String(send.dropFirst("sym:".count))
+            digit(Self.keypad[k] ?? String(k.dropFirst("KP_".count)))
             return
         }
         if let text = Self.committed(send) {
@@ -824,6 +836,15 @@ final class SceneView: UIView {
         // 分词 in ⇧'s place, drawn before the typing ended, would type the engine's ‘; the 14 and 18 keys' own always does
         if k.role == "apostrophe", name == "'", !composing, scene?.keys.contains(where: { $0.id == "q" }) == true { return }
         tap(name, touch)
+    }
+
+    /// The number board's [text], and the bar's digits: with a word half typed a digit picks, as Android's.
+    func digit(_ text: String) {
+        if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
+            tapped("keypad:" + text, nil)
+        } else {
+            typed(text)
+        }
     }
 
     private func tap(_ name: String, _ touch: KeyTouch?) {

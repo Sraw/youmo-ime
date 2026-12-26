@@ -1774,6 +1774,12 @@
 - **预期**：图片缩小读进来后，四角仍按图片自己的边切，大小和安卓一样。
 - **鸿蒙**：harness `CommonHarness/aPictureDecodedSmallerIsCutAtTheSameCorners`。
 
+### ST-694 [P1] 鸿蒙：主题的按键图片和背景图，按过的键松开后还在
+- **前提**：鸿蒙；主题的按键是图片，键盘背景也是图片，写了松开时的过渡（`transition`）；**键盘动效** 开着。
+- **操作**：九键上快速打几个字，按住一个键再松开，按 ⌫。
+- **预期**：每个键松开后，按键图片和后面的背景图都是原来的样子，不会剩一块纯色的方块；点编码以后整个键盘重画时也不少图。
+- **鸿蒙**：harness `CommonHarness/imagesAreWholeAfterAPressFadedOne`。
+
 ### ST-338 [P1] 鸿蒙：性能档位等选项很长的行，选项放在标题下面
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 通用输入**，看 **性能档位**；点它选 **中档**；再看 **候选词注音**，和 **输入法** 页五笔的 **按键显示**。
@@ -2631,6 +2637,14 @@
 - **鸿蒙**：harness `anAuxCodeTypedStraightOn`、`theTwoWaysIntoTheAuxCodeAreFound`（设置里搜得到、点亮那一行），单测 `Settings.test.ets`（默认值、传给引擎）；那一页手工看。
 - **iPhone**：`testTheTwoWaysIntoTheAuxCodeAreShownWithACodeTable`、`testTheTwoWaysIntoTheAuxCodeAreFoundAndLit`（搜索），harness `testAuxCodeTypedStraightOn`。
 
+### ST-682 [P1] 鸿蒙、iPhone：主题带的笔画、表情、展开候选这些布局，用这个主题时画它的
+- **前提**：鸿蒙或 iPhone；一个主题包，`layouts/` 里有 `stroke.xml`、`emoji.xml`、`expanded-side.xml`（从 App 的布局改了几个键的宽度）和缺 ⌫ 的 `zhuyin.xml`，还有 `qwerty.xml`。
+- **操作**：导入它，看确认的那一页；选用它，切到笔画，打开表情面板，打 ni 展开候选；切到注音。换回内置主题再看笔画。
+- **预期**：确认页写「此主题包含自定义布局：emoji, expanded-side, stroke（…）」，`zhuyin` 在「不会使用的布局」里，26 键在 **一起导入** 那一行；笔画、表情、展开候选的键宽是包里的，注音是自带的那块、照常打字；换回内置主题后都是自带的。太大的一块（超过 64 KB 或 500 个键）也列在「不会使用的布局」里，画自带的。包里的 26 键、九键等没有全部放进 外观 → 布局（iPhone 是 设置 → 布局）时（列表已满）提示一次。
+- **Rust**：board `theme_boards/tests.rs`（候选的位置横竖屏都在、太大的不读）、scene `a_board_that_would_cost_too_much_is_not_the_packs`、`a_board_draws_no_more_characters_than_a_keyboard_has_the_memory_for`（一个键写一万多个字也只画 64 个）、themes `the_boards_a_theme_draws_itself_are_said_and_those_the_keyboard_does_not`、`a_board_that_would_cost_too_much_is_said_not_to_be_used`。
+- **鸿蒙**：harness `KeyboardActs/aThemesOwnBoardsAreDrawn`、`KeyboardActs/anAreaNoSceneCanBeMadeOfIsTheApps`（侧列、底栏、宽屏那块画不出来时是自带的）。
+- **iPhone**：`ThemeBoardsHarnessTests` 的 `testAThemesOwnBoardsAreDrawn`、`testAThemesBoardIsReadOnceShownAndUnderTheGuard`、`testAThemeImportedAgainIsDrawnWithItsNewBoards`、`testABoardRefusedInOneLookIsDrawnInTheOther`。
+
 ### ST-690 [P0] [共用] 以前存的 `$`、`#`、`##`、`【…】` 升级后一个字不变
 - **前提**：0.7.3 和 0.8.0 存的自定义短语、快速输入、滑动列，内容里有 `$year`、`#$year年`、`#标签`、`##`、`【变量】` 这些。
 - **操作**：升级，每一条不改就存一次；再看文件和打出来的字。
@@ -2650,3 +2664,10 @@
 - **JVM**：`PopupOverridesFragmentTest$ScrollLists.everyListTakesATextOfVariablesToldAsItIsNow`；`cargo test`：`board/tests/live_variables.rs` 的 `a_columns_editor_ticks_variables_where_there_are_any`。
 - **鸿蒙**：harness `VariablesHarness/aColumnsEditorTakesVariables`。
 - **iOS**：单测 testAColumnTakesATextOfVariables。
+
+### ST-693 [P1] 鸿蒙：主题的动态背景会动
+- **前提**：B0，鸿蒙；网页示例「背景图」换成一张动画 WebP（720 像素以内、每帧 50 ms 以上）导出的 `.theme`；再导出一个用 1080 像素动图的。
+- **操作**：1. 导入第一个并用上，看键盘；收起再弹出；锁屏再解锁。2. 关掉 **键盘动效**，看键盘；打开它，打开 **禁用动画**，再看；都改回来，开系统的省电模式，换一个框再看。3. 导入第二个，看导入时的提示和键盘。
+- **预期**：1. 键盘和候选栏后面整张图在动，居中铺满，暗度是主题写的；透出背景的键跟着动，字不闪。收起就停，弹出接着动。2. 三次都停在一帧上。3. 提示「动态背景图将显示为静态图：不是动画 WebP，或超过 4 MB、边长 720 像素、300 帧、每秒 20 帧」，画的是裁好的静态图。
+- **JVM**：`cargo test`：`themes/tests/import.rs` 的 `a_moving_picture_past_its_limits_is_said_to_be_drawn_still`，`scene` 的 `theme::animated_webp::tests`；`themes` 的 `a_picture_is_left_still_by_two_ends_and_moves_again_once_imported_anew`。
+- **鸿蒙**：harness `BoardsHarness/aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs`、`aMovingPictureIsMarkedThroughItsFirstLoopAndOneThatEndedTheKeyboardIsStill`、`theKeyboardsMovingPictureFollowsEachFieldsSettingsAndTheSceneShown`、`whatShowsAMovingPictureOnlyDarkensIt`；耗电在真机上手工看。

@@ -10,8 +10,14 @@ use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
 
-const SHOWS: t::said::Shows =
-    t::said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: true, pet: true, effects: true };
+const SHOWS: t::said::Shows = t::said::Shows {
+    keyboard: "iPhone 键盘",
+    picture: false,
+    sounds: true,
+    pet: true,
+    effects: true,
+    no_boards: &["wide-pad", "wide-columns"],
+};
 
 /// An image's pixels, RGBA, not premultiplied, row by row.
 #[derive(uniffi::Record)]
@@ -67,6 +73,8 @@ pub struct ThemeOpened {
     pub said: String,
     /// its boards may become the user's layouts, as [said] tells
     pub layouts: bool,
+    /// How many of them; fewer written ([Themes::place]) is to be told.
+    pub boards: u32,
     /// Another input method's skin: its boards are taken only where the user ticks 一起导入.
     pub skin: bool,
 }
@@ -191,6 +199,7 @@ impl Themes {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
             layouts: !o.made.is_empty(),
+            boards: o.made.len() as u32,
             skin: o.notes.is_some(),
             id: o.id,
             name: o.name,

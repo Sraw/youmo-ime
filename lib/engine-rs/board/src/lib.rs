@@ -140,6 +140,7 @@ pub mod swipe_fates;
 pub mod swipe_selection;
 pub mod swipe_slots;
 pub mod text;
+pub mod theme_boards;
 pub mod theme_layout_switch;
 pub mod tone_shape;
 pub mod toolbar;

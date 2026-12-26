@@ -171,10 +171,10 @@ class SetupActivityTest : SetupActivityFixture() {
         assertEquals(a.getString(R.string.select_ime), button.text)
     }
 
-    /** A restore or the system's settings changed the list meanwhile: picks not touched follow it, touched ones stay. */
+    /** A restore changed the list meanwhile: it takes the picks' place, touched or not, and 下一步 leaves it. */
     @Test
     @Uat("GD-07", "GD-08")
-    fun theListChangedMeanwhileIsReadAgainWhenUntouched() {
+    fun theListChangedMeanwhileTakesThePicksPlace() {
         val a = onIms()
         a.go(GuidePolicy.PACK)
         api.enabledIme = listOf(InputMethodCatalog.WUBI, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
@@ -185,10 +185,14 @@ class SetupActivityTest : SetupActivityFixture() {
         a.go(GuidePolicy.PACK)
         api.enabledIme = listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH).map(::entry).toTypedArray()
         a.go(GuidePolicy.IMS)
+        until(a, "read again") { a.box(InputMethodCatalog.PINYIN).isChecked }
+        assertFalse(a.box(InputMethodCatalog.WUBI).isChecked)
+        assertFalse(a.box(InputMethodCatalog.SHUANGPIN).isChecked)
+        a.box(InputMethodCatalog.WUBI).performClick()
+        a.go(GuidePolicy.PACK)
+        a.go(GuidePolicy.IMS)
         settle(a)
-        assertTrue(a.box(InputMethodCatalog.WUBI).isChecked)
-        assertTrue(a.box(InputMethodCatalog.SHUANGPIN).isChecked)
-        assertFalse(a.box(InputMethodCatalog.PINYIN).isChecked)
+        assertTrue("nothing changed meanwhile: the tick stays", a.box(InputMethodCatalog.WUBI).isChecked)
     }
 
     /** Pinyin's keyboard become a layout of the user's while the page was kept: read again, that one is shown, kept. */

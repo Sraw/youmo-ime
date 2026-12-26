@@ -62,10 +62,10 @@ def arrow(im, a, b, dark):
 PLACEHOLDER_MARK = b"youmo-intro-placeholder"
 
 
-def save(im, pid, dark, mark=False):
-    """720 px wide WebP, its quality lowered from 80 until it fits"""
+def save(im, pid, dark, mark=False, out=None):
+    """720 px wide WebP, its quality lowered from 80 until it fits; out: not Android's (ios/tools/, harmony/tools/)"""
     im = im.resize((WIDTH, max(1, round(im.height * WIDTH / im.width))))
-    out = os.path.join(RES, "drawable-night-nodpi" if dark else "drawable-nodpi", f"intro_{pid}.webp")
+    out = out or os.path.join(RES, "drawable-night-nodpi" if dark else "drawable-nodpi", f"intro_{pid}.webp")
     for q in range(80, 30, -5):
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=q, method=6, **({"xmp": PLACEHOLDER_MARK} if mark else {}))

@@ -3,7 +3,8 @@ import os
 import re
 import time
 
-from uat import IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, gear, import_packs, in_picker, pack_files, to_downloads
+import uat
+from uat import HARMONY_BUNDLE, IME, MAIN, PKG, REPO, Blocked, app_prefs, case, check, gear, import_packs, in_picker, pack_files, to_downloads
 
 
 def newest():
@@ -443,3 +444,128 @@ for gid, why in (
         ("GD-19", "manual:youmo29 上测试页打不开，运行器做不了基线，照 GD-01、GD-02 手工走"),
 ):
     case(gid, needs=why)(lambda d: None)
+
+
+@case("GD-24", base="B0", mutates=True, visual=True, platforms="harmony", covers="GD-01 GD-13 GD-17 GD-20")
+def gd24(d):
+    def go(want):
+        d._tap_node("guide-next")
+        time.sleep(1)
+        said = d._text("guide-title", "引导页")
+        check(said == want, f"这一页是「{said}」，不是「{want}」")
+
+    # not d.settings, which waits for the field the guide covers
+    d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE} "
+             "--ps uat set --ps key guide_pending --ps value true --ps type bool")
+    time.sleep(2)
+    d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+    time.sleep(3)
+    said = d._text("guide-title", "引导页")
+    check(said == "欢迎使用幽默输入法", f"第一页是「{said}」")
+    go("启用输入法")
+    check(d._node("guide-done") and d._node("guide-restore"), "启用页没有 ✓ 或从备份恢复那一行")
+    go("选为默认输入法")
+    d._tap_node("guide-system")
+    time.sleep(2)
+    check(not d._node("guide-title"), "没打开系统的输入法设置")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1.5)
+    check(d._text("guide-title", "引导页") == "选为默认输入法", "返回后不在选为默认那一页")
+    go("选中文输入法")
+    d.shot("full", "选中文输入法")
+    go("笔画/声调筛选")
+    d.shot("full", "竖屏")
+    d.look(dark="on")
+    d.shot("full", "深色")
+    d.turn(True)
+    d.shot("full", "横屏")
+    check(d._text("guide-title", "引导页") == "笔画/声调筛选", "转屏后换了页")
+    d.turn(False)
+    d.look(dark="system")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    check(d._text("guide-title", "引导页") == "选中文输入法", "返回键没有回到上一页")
+    go("笔画/声调筛选")
+    go("拆字")
+    check("部分" in d._text("guide-body", "引导页"), "拆字那页的正文还是上一页的")
+    check(d._node("guide-skip"), "没有跳过介绍")
+    d._tap_node("guide-skip")
+    time.sleep(1.5)
+    check(not d._node("guide-title"), "跳过介绍后没回首页")
+    d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+    time.sleep(3)
+    check(not d._node("guide-title"), "走完以后又出了引导")
+    return "引导走完，横屏、深色、系统设置都对"
+
+
+@case("GD-25", base="B0", mutates=True, platforms="harmony")
+def gd25(d):
+    def opened():
+        d.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+        time.sleep(3)
+
+    def back():
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(1.5)
+
+    def there(id, what):
+        end = time.time() + 10
+        while not d._node(id):
+            if time.time() > end:
+                d.shot("full", what)
+                check(False, what)
+            time.sleep(0.5)
+
+    for _ in range(3):
+        # the app just installed now and then does not take it
+        d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa start -a EntryAbility -b {HARMONY_BUNDLE} "
+                 "--ps uat set --ps key guide_pending --ps value true --ps type bool")
+        time.sleep(4)
+        d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        opened()
+        if d._node("guide-title"):
+            break
+    check(d._text("guide-title", "引导页") == "欢迎使用幽默输入法", "没出引导")
+    for want in ("启用输入法", "选为默认输入法", "选中文输入法"):
+        d._tap_node("guide-next")
+        time.sleep(1)
+        check(d._text("guide-title", "引导页") == want, f"没到「{want}」")
+    said = want
+    # in another app the keyboard's microphone, whose notice opens the home page
+    d.testbed("behavior", "address")
+    if not d._node("bar-voice"):
+        # the first tap now and then comes before the page takes it
+        d._tap_node("address")
+    there("bar-voice", "测试台的框里没弹出键盘")
+    # the notice is gone in 3 s, a look at the page takes most of that: looked at once, tapped at its next showing
+    mic, act = uat._middle(d._node("bar-voice")["bounds"]), None
+    for _ in range(4):
+        d._click(*mic)
+        act = d._node("undo-act")
+        if act:
+            break
+    check(act, "点麦克风没有提示")
+    time.sleep(4)
+    if not d._node("open-settings"):
+        d._click(*mic)
+        time.sleep(0.8)
+        d._click(*uat._middle(act["bounds"]))
+        time.sleep(2)
+    there("open-settings", "没到首页")
+    check(not d._node("guide-title"), "首页还在引导下面")
+    d.hdc.sh("uitest uiInput keyEvent Home")
+    time.sleep(1.5)
+    opened()
+    check(not d._node("guide-title"), "引导上面又出了一个引导")
+    back()
+    check(d._text("guide-title", "引导页") == said, f"返回后不是原来那一页「{said}」")
+    d._tap_node("guide-next")
+    time.sleep(1)
+    d._tap_node("guide-skip")
+    time.sleep(2)
+    check(d._node("open-settings"), "跳过介绍后没到首页")
+    d.hdc.sh("uitest uiInput keyEvent Home")
+    time.sleep(1.5)
+    opened()
+    check(d._node("open-settings"), "走完以后又出了引导")
+    return "首页提到引导上面以后，引导只有一个，关得掉"

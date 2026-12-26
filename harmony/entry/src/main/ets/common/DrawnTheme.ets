@@ -73,12 +73,14 @@ export interface DrawGuard {
   begin(key: string, landscape: boolean): boolean;
   drew(): void;
   hidden(): boolean;
+  stopped(key: string): boolean;
 }
 
 // youmo-themes' doors, each with the data directory
 export interface ThemeDoors {
   shown(home: string, slots: ThemeSlots, systemDark: boolean): ThemeShown;
-  guard(home: string): DrawGuard;
+  // picture: of the packs' moving pictures
+  guard(home: string, picture: boolean): DrawGuard;
   stopped(home: string): string[];
   settle(home: string, keys: string[]): void;
   keyName(key: string): string;
@@ -90,8 +92,8 @@ class NativeDoors implements ThemeDoors {
     return themeShown(home, slots, systemDark);
   }
 
-  guard(home: string): DrawGuard {
-    return new ThemeGuard(home);
+  guard(home: string, picture: boolean): DrawGuard {
+    return new ThemeGuard(home, picture);
   }
 
   stopped(home: string): string[] {
@@ -147,6 +149,7 @@ export class ThemeShelf {
   // the packs' names by their theme.xml: read once
   private readonly read: Map<string, ThemeVersions | null> = new Map();
   private made: DrawGuard | undefined = undefined;
+  private madePicture: DrawGuard | undefined = undefined;
 
   // [keyboard] false in the app, where a mark is of a keyboard that may be drawing now
   constructor(disk: ThemeDisk, keyboard: boolean, doors: ThemeDoors = NATIVE) {
@@ -158,9 +161,17 @@ export class ThemeShelf {
   // made once the data directory is found: a mark there before is of a keyboard that ended drawing
   private guard(): DrawGuard | undefined {
     if (this.made === undefined && this.keyboard && this.disk.ready()) {
-      this.made = this.doors.guard(this.disk.path('.'));
+      this.made = this.doors.guard(this.disk.path('.'), false);
     }
     return this.made;
+  }
+
+  /** The moving pictures', undefined while the data directory is not found. */
+  pictureGuard(): DrawGuard | undefined {
+    if (this.madePicture === undefined && this.keyboard && this.disk.ready()) {
+      this.madePicture = this.doors.guard(this.disk.path('.'), true);
+    }
+    return this.madePicture;
   }
 
   // an imported pair follows the system whatever the setting says, a built-in keeps the setting's version

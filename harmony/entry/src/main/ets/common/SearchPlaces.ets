@@ -48,6 +48,7 @@ const PAGES: Map<string, string[]> = new Map([
   ['Backup', ['pages/Backup']],
   ['Packs', [FIRST_PAGE]],
   ['About', ['pages/About']],
+  ['Intros', ['pages/Intros']],
   ['Developer', ['pages/Developer']]
 ]);
 

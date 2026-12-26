@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.data.clipboard
 
+import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
@@ -628,6 +629,11 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         }
     }
 
+    /** What was last shared, of an entry shown as dots: the chooser's own copy puts it without the mark. */
+    internal var sharedSensitive: String? = null
+
+    private fun ClipData.isMarked() = description.extras?.getBoolean(ClipboardEntry.IS_SENSITIVE) == true
+
     @VisibleForTesting
     internal var lastClipTimestamp = -1L
 
@@ -645,6 +651,12 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
          */
         val timestamp = clip.description.timestamp
         if (timestamp == lastClipTimestamp) return
+        // for the next copy alone: a system that keeps no mark would be told of its own for ever
+        val shared = sharedSensitive
+        sharedSensitive = null
+        if (shared != null && !clip.isMarked() && clip.getItemAt(0)?.text?.toString() == shared) {
+            return clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(shared, true))
+        }
         lastClipTimestamp = timestamp
         launch {
             mutex.withLock {

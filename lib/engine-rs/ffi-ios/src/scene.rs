@@ -3,7 +3,11 @@
 use crate::panics::calm;
 use std::any::Any;
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Arc;
+use youmo_board::finger_menu::cells;
+use youmo_board::preview_label;
+use youmo_board::theme_boards::{self, ThemeBoards};
 use youmo_scene::engine::measure::TextMetrics;
 use youmo_scene::shape::Rect;
 use youmo_scene::theme::Argb;
@@ -167,6 +171,18 @@ pub fn scene_svg(text: String) -> Option<SceneSvg> {
 /// A layout and the fragments it includes, each as its file's text.
 #[derive(uniffi::Object)]
 pub struct SceneLayout(pub(crate) LayoutText);
+
+/// The app's board [name] with its panel's place, the candidates' or the emoji's; nil for a board with none.
+#[uniffi::export]
+pub fn panel_layout(name: String) -> Option<Arc<SceneLayout>> {
+    calm(|| None, || theme_boards::panel(&name).map(|l| Arc::new(SceneLayout(l))))
+}
+
+/// The layout the theme in [dir] brings of the board [name] (`theme_boards`); nil where the app's is drawn.
+#[uniffi::export]
+pub fn theme_board_layout(dir: String, name: String) -> Option<Arc<SceneLayout>> {
+    calm(|| None, || ThemeBoards::of(Path::new(&dir)).layout(&name).map(|l| Arc::new(SceneLayout(l))))
+}
 
 #[uniffi::export]
 impl SceneLayout {
@@ -416,6 +432,47 @@ pub fn scene_preview(
     size: Option<f64>,
 ) -> Vec<u8> {
     wire::popup(&theme.0, &env, &measurer.0, PopupAsk::Preview { text, key_width, size }, &said)
+}
+
+/// [scene_preview] of what a swipe or a long press gives: words fitted (`preview_label`), a character large.
+#[uniffi::export]
+pub fn scene_preview_words(
+    theme: Arc<SceneTheme>,
+    env: String,
+    measurer: Arc<SceneMeasurer>,
+    text: String,
+    key_width: f64,
+) -> Vec<u8> {
+    wire::popup(&theme.0, &env, &measurer.0, preview_label::ask(text, key_width), &said)
+}
+
+/// A menu's cells' width, height and text size (2: numbers), each cell its label and what it does (`finger_menu::cell`).
+#[uniffi::export]
+pub fn scene_menu_keys(
+    theme: Arc<SceneTheme>,
+    env: String,
+    measurer: Arc<SceneMeasurer>,
+    labels: Vec<String>,
+    commits: Vec<String>,
+) -> Vec<u8> {
+    wire::popup(&theme.0, &env, &measurer.0, PopupAsk::MenuKeys { cells: cells(labels, &commits) }, &said)
+}
+
+/// A menu's cells in one row, as [scene_menu_keys] measured them: [order] the labels' indices, the [disabled] faded.
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn scene_menu(
+    theme: Arc<SceneTheme>,
+    env: String,
+    measurer: Arc<SceneMeasurer>,
+    labels: Vec<String>,
+    commits: Vec<String>,
+    order: Vec<i32>,
+    selected: i32,
+    disabled: Vec<i32>,
+) -> Vec<u8> {
+    let ask = PopupAsk::Menu { cells: cells(labels, &commits), order, selected, disabled };
+    wire::popup(&theme.0, &env, &measurer.0, ask, &said)
 }
 
 /// A long press's keys' width, height and text size (2: numbers) for [labels] in [columns], within [room] px.

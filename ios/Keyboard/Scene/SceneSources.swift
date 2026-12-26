@@ -16,6 +16,7 @@ final class SceneSources {
     /// Made before a theme is chosen: one that ended the last processes is not drawn again.
     let drawGuard = Shared.container.map { ThemeGuard.keyboard(home: $0.path, own: Shared.guardDir) }
     private var kept = KeptFiles<ThemeFiles>()
+    private var boards: (theme: String, layouts: [String: SceneLayout?])?
     private var themes: (text: String, filesIn: String?, read: [Bool: SceneTheme])?
 
     private init() {
@@ -28,24 +29,15 @@ final class SceneSources {
         let files = [("Text", "qwerty"), ("Symbol", "symbols"), ("Number", "number"), ("Nine", "nine"), ("Stroke", "stroke"),
                      ("Luan17", "luan17"), ("Pinyin14", "k14"), ("Shuangpin14", "k14"), ("Pinyin18", "k18"),
                      ("Shuangpin18", "k18"), ("ShuangpinNine", "nine"), ("EnglishNine", "nine"), ("ZhuyinNine", "zhuyin-nine"),
-                     ("ZhuyinFull", "zhuyin")]
+                     ("ZhuyinFull", "zhuyin"), (SceneView.numberRow, "number-row")]
         let fragments = text("grouped-bottom").map { ["grouped-bottom": $0] } ?? [:]
         var read: [String: String] = [:]
         for (board, file) in files {
             if read[file] == nil { read[file] = text(file) }
             layouts[board] = read[file].map { SceneLayout(layout: $0, fragments: fragments) }
         }
-        for (board, file) in [("Emoji", "emoji"), ("Emoticon", "emoticon"), ("EmojiSearch", "emoji-search")] {
-            guard let t = text(file) else { continue }
-            layouts[board] = SceneLayout(layout: panelLayout(board: board, text: t, backspaceTop: false, bar: ""), fragments: [:])
-        }
-        // the expanded page with its bar of filters under it, and without where the input method has none (English)
-        let bar = text("expanded-bottom") ?? ""
-        for (name, top) in [("Expanded", false), ("ExpandedTop", true)] {
-            guard let t = text("expanded-side") else { continue }
-            layouts[name] = SceneLayout(layout: panelLayout(board: "Expanded", text: t, backspaceTop: top, bar: bar), fragments: [:])
-            layouts[name + "Plain"] = SceneLayout(layout: panelLayout(board: "Expanded", text: t, backspaceTop: top, bar: ""), fragments: [:])
-        }
+        // the expanded page with its bar of filters under it, and `Plain` where the input method has none (English)
+        for name in ["Emoji", "Emoticon", "EmojiSearch", "Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain"] { layouts[name] = panelLayout(name: name) }
         self.layouts = layouts
         icons = bundle.url(forResource: "youmo-engine-icons", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
@@ -55,8 +47,32 @@ final class SceneSources {
     /// The app changed the theme: its files may be new under the same names.
     func dropThemes() {
         themes = nil
+        boards = nil
         kept.drop()
     }
+
+    #if DEBUG
+    /// Told each board as its theme's file is about to be read, for the harness.
+    static var reading: ((_ board: String) -> Void)?
+    #endif
+
+    /// The layout [source]'s theme brings of [board], its file read once, after [drawGuard]'s `begin`; nil where the
+    /// app's is drawn.
+    func layout(_ board: String, of source: ThemeSource) -> SceneLayout? {
+        guard let dir = source.filesIn else { return nil }
+        let theme = Self.theme(source, dir)
+        if boards?.theme != theme { boards = (theme, [:]) }
+        if let read = boards?.layouts[board] { return read }
+        #if DEBUG
+        Self.reading?(board)
+        #endif
+        let read = themeBoardLayout(dir: dir, name: board)
+        boards?.layouts[board] = .some(read)
+        return read
+    }
+
+    // one imported again under its name is another by its key, though this process was not told
+    private static func theme(_ source: ThemeSource, _ dir: String) -> String { "\(source.key ?? "") \(dir)" }
 
     /// The files of [source], read as [theme]; nil for a built-in theme without any.
     func files(_ source: ThemeSource, _ theme: SceneTheme) -> ThemeFiles? {
@@ -64,7 +80,7 @@ final class SceneSources {
             kept.drop()
             return nil
         }
-        return kept.files("\(source.key ?? "") \(dir)", dark: source.dark) { ThemeFiles(theme, copies: source.copies) }
+        return kept.files(Self.theme(source, dir), dark: source.dark) { ThemeFiles(theme, copies: source.copies) }
     }
 
     /// [text] read for [dark]; another theme's readings are let go.

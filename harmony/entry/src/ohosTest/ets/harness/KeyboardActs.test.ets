@@ -1,17 +1,22 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
+import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase } from './Strict';
+import { harnessCase, present } from './Strict';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_KEYS, PAGE_WIDTH } from './PageKeys';
 import { KeyboardStyle, STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { preferences } from '@kit.ArkData';
+import { LengthMetricsUnit } from '@kit.ArkUI';
+import { fileIo } from '@kit.CoreFileKit';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { FakeField } from './FakeField';
 import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
 import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
 import { BOARD_STYLES, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { Handwriting, TouchAct } from 'libyoumo_ohos.so';
+import { builtInLayout, Handwriting, KeyList, SceneLayout, SceneMeasurer, TouchAct } from 'libyoumo_ohos.so';
 import { Ink } from '../../../main/ets/ime/Ink';
+import { Env } from '../../../main/ets/ime/KeyboardActs';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { Clock } from '../../../main/ets/ime/Touches';
 import { VOICE } from '../../../main/ets/ime/Voice';
@@ -59,6 +64,13 @@ class UnreadInk extends Ink {
 async function heldSpace(field: FakeField, behavior: string, methods: string[]): Promise<KeyboardHarness> {
   return KeyboardHarness.typing(field, new Map<string, preferences.ValueType>([[SPACE_LONG_PRESS, behavior],
     [ENABLED_METHODS, JSON.stringify(methods)]]));
+}
+
+// text measured in px as the page's canvas does it; the harness's own measures in vp
+function pxText(h: KeyboardHarness): void {
+  const ctx = new OffscreenCanvasRenderingContext2D(PAGE_WIDTH, PAGE_HEIGHT, new RenderingContextSettings(true), LengthMetricsUnit.PX);
+  h.view.measure = (t: Lacking) => measured(ctx, t, FAMILY);
+  h.acts.measurer = new SceneMeasurer();
 }
 
 export default function keyboardActsTest() {
@@ -268,6 +280,94 @@ export default function keyboardActsTest() {
       h.close();
       expect(held).assertEqual(`${PINYIN} false`);
       expect(more).assertEqual(held);
+    }));
+    // the boards a theme brings, with keys of another width: drawn while it is in use, the app's again after
+    // @Uat("ST-682")
+    it('aThemesOwnBoardsAreDrawn', 0, async () => harnessCase('KeyboardActs/aThemesOwnBoardsAreDrawn', () => {
+      const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/theme-boards`;
+      fileIo.mkdirSync(`${dir}/layouts`, true);
+      const wider = (id: string, was: string, now: string): boolean => {
+        const text = builtInLayout(id) ?? '';
+        const f = fileIo.openSync(`${dir}/layouts/${id}.xml`, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.WRITE_ONLY);
+        fileIo.writeSync(f.fd, text.replace(was, now));
+        fileIo.closeSync(f);
+        return text.includes(was);
+      };
+      const changed = wider('stroke', '<defaults kind="letter" text-size="26" width="22"/>', '<defaults kind="letter" text-size="26" width="18"/>') &&
+        wider('emoji', 'kind="function" width="15" label="{back}"', 'kind="function" width="30" label="{back}"') &&
+        wider('expanded-side', '<row>', '<row height="2">');
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const widths = (): number[] => [['Stroke', 'h'], ['Emoji', 'back']].map((k: string[]) => {
+        h.acts.board = k[0];
+        h.acts.rebuild();
+        const b = h.key(k[1]).bounds;
+        return b.right - b.left;
+      });
+      const app = widths();
+      h.acts.brings(dir);
+      const side = h.acts.ofTheme('expanded-side') !== undefined;
+      const theirs = widths();
+      h.acts.brings(undefined);
+      const after = widths();
+      h.close();
+      fileIo.rmdirSync(dir);
+      expect(changed && side).assertTrue();
+      expect(theirs[0] < app[0]).assertTrue();
+      expect(theirs[1] > app[1] * 1.5).assertTrue();
+      expect(after.join()).assertEqual(app.join());
+    }));
+    // a side, a bar and a wide area of the theme's with a row of nothing, which makes no scene: the app's keys there, and
+    // theirs not tried again
+    // @Uat("ST-682")
+    it('anAreaNoSceneCanBeMadeOfIsTheApps', 0, async () => harnessCase('KeyboardActs/anAreaNoSceneCanBeMadeOfIsTheApps', () => {
+      const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/theme-areas`;
+      fileIo.mkdirSync(`${dir}/layouts`, true);
+      const areas = ['expanded-side', 'expanded-bottom', 'wide-pad'];
+      areas.forEach((id: string) => {
+        const f = fileIo.openSync(`${dir}/layouts/${id}.xml`, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.WRITE_ONLY);
+        fileIo.writeSync(f.fd, (builtInLayout(id) ?? '').replace('</keyboard>', '<row><gap width="1" when="floating"/></row></keyboard>'));
+        fileIo.closeSync(f);
+      });
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const drawn = (id: string, asked: SceneLayout[]): string | undefined => {
+        const env = new Env(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY, false, 'none', '', false, undefined);
+        env.input.composing = true;
+        return h.acts.areaScene(id, new SceneLayout(builtInLayout(id) ?? '', {}), (layout: SceneLayout) => {
+          asked.push(layout);
+          return env;
+        })?.keys.map((k: KeyNode) => `${k.id} ${k.bounds.left} ${k.bounds.right}`).join();
+      };
+      const app = areas.map((id: string) => drawn(id, []));
+      h.acts.brings(dir);
+      const theirs = areas.map((id: string) => h.acts.ofTheme(id) !== undefined);
+      const first: SceneLayout[] = [];
+      const shown = areas.map((id: string) => drawn(id, first));
+      const again: SceneLayout[] = [];
+      areas.forEach((id: string) => drawn(id, again));
+      h.close();
+      fileIo.rmdirSync(dir);
+      expect(theirs.join()).assertEqual('true,true,true');
+      expect(app.every((k: string | undefined) => k !== undefined && k.length > 0)).assertTrue();
+      expect(shown.join(';')).assertEqual(app.join(';'));
+      expect(first.length).assertEqual(6);
+      expect(again.length).assertEqual(3);
+    }));
+    // a sentence set on a key is cut to fit, and the menu's cells are the icons', not as wide as their words
+    // @Uat("KB-531")
+    it('aLongBubbleFitsAndTheMenuIsIcons', 0, async () => harnessCase('KeyboardActs/aLongBubbleFitsAndTheMenuIsIcons', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      pxText(h);
+      const bubble = present(h.acts.bubbleOf(h.key('a'), '谢谢大家的支持与厚爱'.repeat(6), true), 'bubble').scene.width;
+      const commits = ['select_all', 'cut', 'copy', 'paste', 'undo'].map((c: string) => `command:${c}`);
+      const list: KeyList = { name: 'space', items: ['全选', '剪切', '复制', '粘贴', '撤销'], commits: commits, row: 0, first: -1, focus: 0 };
+      h.acts.openPopup(1, h.key('space'), list, 3, [1]);
+      const menu = present(Array.from(h.acts.popups.values())[0], 'menu');
+      const drawn = JSON.stringify(present(menu.drawn, 'drawn').scene);
+      h.close();
+      expect(bubble > 0 && bubble < PAGE_WIDTH / 2).assertTrue();
+      expect(menu.off?.join()).assertEqual('1');
+      expect(drawn.includes('content_copy') || drawn.includes('copy')).assertTrue();
+      expect(drawn.includes('"text":"复制"')).assertFalse();
     }));
     // the keys built with no page are those the keyboard's page built on the emulator, box for box
     it('sceneIsThePages', 0, async () => harnessCase('KeyboardActs/sceneIsThePages', () => {

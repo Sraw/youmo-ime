@@ -681,8 +681,9 @@ per line.
   `user_dir_ready` once it can be written, to be opened again. A cursor moved by the user is `moved()` and at once `field()`
   with what follows the cursor (nothing where the field does not show it) and whether text is selected, by which the word gone
   back to is found (`CommitJournal`); a shell that cannot tell the field at once calls `reset()` instead, as a journal left
-  verified could take back the wrong word. iOS says nil both for no text after the cursor and for a field that does not show
-  it: after a move nil is the end only where the field has shown such text since it started, or the selection just deleted
+  verified could take back the wrong word. Another field, or the keyboard put away, is `reset()` too: `moved()` with nothing typed
+  resets no engine, and a 双拼 scheme edited in the app is read again only at the engine's reset
+  (`Engines::scheme_again`). iOS says nil both for no text after the cursor and for a field that does not show it: after a move nil is the end only where the field has shown such text since it started, or the selection just deleted
   ended where the cursor last stood; else it is not known, and nothing counts as deleted. `Opener` is the one open-and-retry policy: a pack that
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
   engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a
@@ -710,7 +711,7 @@ per line.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
-  `panel_layout` gives the shared layout a slot for its view.
+  `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/app.md).
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.

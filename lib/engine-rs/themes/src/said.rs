@@ -8,7 +8,7 @@ use youmo_scene::skin::{Reason, format, limits};
 use youmo_scene::theme::blank_keys::Blank;
 use youmo_scene::theme::sound_file::{MAX_DECODED, MAX_FILES, Over};
 use youmo_scene::theme::sound_key::SoundKey;
-use youmo_scene::theme::{Theme, reader};
+use youmo_scene::theme::{Theme, animated_webp, reader};
 
 /// A file may hold any number of problems, or a line of any length; the question must stay readable.
 const LISTED: usize = 5;
@@ -23,6 +23,8 @@ pub struct Shows {
     pub sounds: bool,
     pub pet: bool,
     pub effects: bool,
+    /// the boards a theme may bring that it has no place for
+    pub no_boards: &'static [&'static str],
 }
 
 pub fn io(e: &io::Error) -> String {
@@ -112,12 +114,30 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
         if o.no_room > 0 {
             out.push(format!("外观 → 布局 已满（{MAX_USER_LAYOUTS} 个）：其中 {} 个放不进去。", o.no_room));
         }
-    } else if !o.layouts.is_empty() && o.not_made.is_empty() {
+    } else if !o.layouts.is_empty() && o.not_made.is_empty() && o.used.is_empty() {
         out.push(format!("主题带的布局跟着主题保存，{keyboard}暂时不用。"));
+    }
+    let (kept, used): (Vec<&str>, Vec<&str>) =
+        o.used.iter().map(String::as_str).partition(|b| shows.no_boards.contains(b));
+    if !used.is_empty() {
+        out.push(format!(
+            "此主题包含自定义布局：{}（其中 {} 个动作直接输入布局里写的文字）。",
+            used.join(", "),
+            o.commits
+        ));
+    }
+    if !kept.is_empty() {
+        out.push(format!("主题带的布局跟着主题保存，{keyboard}暂时不用：{}", kept.join(", ")));
+    }
+    if o.ignored > 0 {
+        out.push(format!(
+            "主题自带的布局里有 {} 处长按、角标、滑动的写法不起作用：0.6.1 起主题只管样子，这些由 按键 → 按键字符和快捷键 管。",
+            o.ignored
+        ));
     }
     if !o.not_made.is_empty() {
         let names = o.not_made.join(", ");
-        out.push(format!("不会使用的布局（读不出、缺键盘必需的键，或不是已有的键盘）：{names}"));
+        out.push(format!("不会使用的布局（读不出、太大、缺键盘必需的键，或不是已有的键盘）：{names}"));
     }
     if o.picture && !shows.picture {
         out.push(format!("带背景图：{keyboard}不显示背景图，只用主题的颜色和按键样子。"));
@@ -145,8 +165,14 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
     if !shows.picture && !o.low_unpictured.is_empty() {
         warnings.push(format!("没有背景图时，按键上的字可能看不清（{}版）", versions(&o.low_unpictured)));
     }
-    if shows.picture && o.animated {
-        warnings.push("动态背景图将显示为静态图".into());
+    if shows.picture && o.drawn_still {
+        warnings.push(format!(
+            "动态背景图将显示为静态图：不是动画 WebP，或超过 {} MB、边长 {} 像素、{} 帧、每秒 {} 帧",
+            mb(animated_webp::MAX_BYTES),
+            animated_webp::MAX_SIDE,
+            animated_webp::MAX_FRAMES,
+            1000 / animated_webp::MIN_FRAME_MS
+        ));
     }
     warnings.extend(o.warnings.iter().cloned());
     if !warnings.is_empty() {

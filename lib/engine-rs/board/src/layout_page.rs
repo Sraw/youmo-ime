@@ -708,8 +708,12 @@ impl<'a> Page<'a> {
     /// Whether [im] is typed on the nine keys now, its own or a user's layout of them: 九键's settings are its too.
     pub fn nine_drawn(&self, im: &str) -> bool {
         use im_keyboards::Layout::{EnglishNine, PinyinNine, ShuangpinNine};
-        let layout = im_keyboards::shown(im, &self.chosen, &self.scheme, false).layout;
-        matches!(layout, PinyinNine | ShuangpinNine | EnglishNine)
+        matches!(self.drawn(im), PinyinNine | ShuangpinNine | EnglishNine)
+    }
+
+    /// The keyboard [im] is typed on now, a user's layout by what it stands on.
+    pub fn drawn(&self, im: &str) -> im_keyboards::Layout {
+        im_keyboards::shown(im, &self.chosen, &self.scheme, false).layout
     }
 
     /// A choice of [Page::keyboards] made.
