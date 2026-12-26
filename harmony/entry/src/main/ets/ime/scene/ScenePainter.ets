@@ -278,6 +278,9 @@ export class ScenePainter {
 
   // the alpha of texts, icons and stickers: less on the keys written on
   faded: number = 1;
+  // the alpha a face is drawn in, on the canvas too. Images are given it each time: while a canvas's alpha is not set,
+  // drawImage keeps the last image's, which restore() does not take back
+  alpha: number = 1;
 
   drawAll(ops: Op[]): void {
     for (const op of ops) {
@@ -343,6 +346,7 @@ export class ScenePainter {
       c.save();
       this.trace(op.shape);
       c.clip();
+      c.globalAlpha = this.alpha;
       c.drawImage(p, 0, -this.pictureTop, this.width, whole);
       c.restore();
     } else {
@@ -485,6 +489,7 @@ export class ScenePainter {
     c.save();
     this.trace(op.shape);
     c.clip();
+    c.globalAlpha = this.alpha;
     for (const p of nineSliceCut(picture.width, picture.height, picture.shrunk, op.insets, op.pxPerDp, op.shape.bounds,
       this.density)) {
       const sl = Math.trunc(p.src.left);

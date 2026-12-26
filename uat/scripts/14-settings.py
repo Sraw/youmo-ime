@@ -4898,6 +4898,7 @@ def st655(d):
     return f"q、w 和宠物三样都在，q 上滑「{typed}」；全部恢复默认撤销后再选双击，轻点还在"
 
 
+case("ST-694", platforms="harmony", needs="harmonyunit:CommonHarness 的 imagesAreWholeAfterAPressFadedOne")(lambda d: None)
 case("ST-656", platforms="harmony", needs="harmonyunit:CommonHarness 的 aPictureDecodedSmallerIsCutAtTheSameCorners")(lambda d: None)
 case("ST-660", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceTakesTurnsWithTheFirst")(lambda d: None)
 case("ST-661", needs="jvm:SpaceLongPressNextImTest.holdingTheSpaceShowsThePicker")(lambda d: None)

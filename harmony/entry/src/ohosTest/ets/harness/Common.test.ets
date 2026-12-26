@@ -1,12 +1,14 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
+import { image } from '@kit.ImageKit';
+import { LengthMetricsUnit } from '@kit.ArkUI';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
-import { Box, KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
-import { nineSliceCut } from '../../../main/ets/ime/scene/ScenePainter';
+import { Box, KeyNode, NineSliceOp, PictureOp, Shape } from '../../../main/ets/ime/scene/SceneBytes';
+import { IconData, NoAssets, nineSliceCut, Picture, ScenePainter } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { MenuLine, SceneBarLook, keyStyle, putList, windowScenes } from 'libyoumo_ohos.so';
@@ -22,6 +24,22 @@ const LEFT = -1;
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
+}
+
+// a theme of one red image, its picture too
+class RedAssets extends NoAssets {
+  private readonly red: image.PixelMap = image.createPixelMapSync(new Uint8Array(16 * 16 * 4).map((_v, i) =>
+    i % 4 === 0 || i % 4 === 3 ? 255 : 0).buffer as ArrayBuffer,
+    { size: { width: 16, height: 16 }, srcPixelFormat: image.PixelMapFormat.RGBA_8888, pixelFormat: image.PixelMapFormat.RGBA_8888 });
+
+  image(_file: string): Picture | undefined {
+    return { image: this.red, width: 16, height: 16, shrunk: 1 };
+  }
+
+  picture(_blurDp: number | undefined, _brightness: number | undefined, _width: number, _height: number,
+    _density: number): ImageBitmap | undefined {
+    return new ImageBitmap(this.red);
+  }
 }
 
 function filled(text: string): FakeField {
@@ -84,6 +102,37 @@ export default function commonHarnessTest() {
         expect(named('ed25519-dalek:')?.text.includes('Redistribution and use')).assertTrue();
         expect(named('ed25519-dalek:')?.url.startsWith('https://')).assertTrue();
         expect(named('键盘图标：Material Icons')?.text.includes('Apache License')).assertTrue();
+      }));
+    // @Uat("ST-694")
+    it('imagesAreWholeAfterAPressFadedOne', 0,
+      async () => harnessCase('CommonHarness/imagesAreWholeAfterAPressFadedOne', () => {
+        const ctx = new OffscreenCanvasRenderingContext2D(100, 100, new RenderingContextSettings(true), LengthMetricsUnit.PX);
+        const painter = new ScenePainter(ctx, new Map<string, IconData>(), 1);
+        painter.assets = new RedAssets();
+        painter.width = 30;
+        painter.height = 30;
+        const all = new Shape(new Box(0, 0, 30, 30), undefined, undefined);
+        const cap = new NineSliceOp(all, 'cap.png', [4, 4, 4, 4], 1, undefined);
+        const alphaAt = (): number => ctx.getImageData(15, 15, 1, 1).data[3];
+        // KeyboardPage.drawMoved's last frame of a key let go
+        const fade = (): void => {
+          ctx.clearRect(0, 0, 30, 30);
+          ctx.save();
+          ctx.globalAlpha = 0.1;
+          painter.alpha = 0.1;
+          painter.draw(cap);
+          ctx.restore();
+          painter.alpha = 1;
+        };
+        fade();
+        const faded = alphaAt();
+        ctx.clearRect(0, 0, 30, 30);
+        painter.draw(cap);
+        const capped = alphaAt();
+        fade();
+        ctx.clearRect(0, 0, 30, 30);
+        painter.draw(new PictureOp(all, undefined, undefined, undefined));
+        expect(`${faded > 15 && faded < 40} ${capped} ${alphaAt()}`).assertEqual('true 255 255');
       }));
     // @Uat("ST-656")
     it('aPictureDecodedSmallerIsCutAtTheSameCorners', 0,

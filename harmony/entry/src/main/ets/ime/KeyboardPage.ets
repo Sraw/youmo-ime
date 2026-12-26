@@ -1123,6 +1123,7 @@ struct KeyboardPage {
     painter.height = this.acts.pxHeight;
     painter.pictureTop = this.rowPx() + this.barPxHeight;
     painter.pictureHeight = painter.pictureTop + this.acts.pxHeight;
+    painter.alpha = 1;
     const c = this.ctx;
     const into = (b: Box): boolean => around === undefined ||
       (b.right + MOTION_REACH > around.left && b.left - MOTION_REACH < around.right &&
@@ -1183,9 +1184,11 @@ struct KeyboardPage {
     c.translate(-x, -y);
     c.globalAlpha = m.alpha;
     painter.faded = fade * m.alpha;
+    painter.alpha = m.alpha;
     painter.drawAll(k.ops(true));
     c.restore();
     painter.faded = fade;
+    painter.alpha = 1;
   }
 
   // over the moving picture all that shows it is see-through (Android's PictureHost.play)
