@@ -245,3 +245,94 @@ fn the_last_characters_asked_of_give_what_a_decode_from_nothing_does_key_after_k
         kept = Some(state);
     }
 }
+
+const ALL: Corrections = Corrections { twice: true, missed: true, swapped: true };
+
+// slips read, over words whose keys and codes are each other's
+fn corrected(direct: bool) -> Typist {
+    const WORDS: &str = "容 rong bk\n冰 bing ds\n多 duo xx\n下 xia au\n吃 chi ky\n春 chun rr\n盾 dun tr\n双 shuang yy\n拼 pin fk\n品 pin kk";
+    let rows: Vec<Vec<&str>> = WORDS.lines().map(|l| l.split(' ').collect()).collect();
+    let words: Vec<_> = rows.iter().map(|r| (r[0], -3.0, r[1])).collect();
+    let codes: String = rows.iter().map(|r| format!("{}={}\n", r[0], r[2])).collect();
+    Learner::new(lexicon(&words, &[])).letters(|p| {
+        let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
+        p.segmenter = Keys::Plain(Box::new(ShuangpinSegmenter::new(scheme, &[], true, true).with_corrections(ALL)));
+        p.spell = true;
+        p.direct = direct.then(|| {
+            let table = Rc::new(AuxTable::parse(codes.as_bytes()).unwrap().table);
+            DirectParts { table: Box::new(move || Some(table.clone())), reranker: None }
+        });
+    })
+}
+
+/// What [text] picked puts in, or the row it leaves and what Enter then puts in.
+fn picked(s: &mut Typist, text: &str) -> (String, String) {
+    let page = s.take(text);
+    if page.commit.is_empty() {
+        (row(&page), lossy(&s.act(Action::CommitRaw).commit))
+    } else {
+        (String::new(), lossy(&page.commit))
+    }
+}
+
+#[test]
+fn a_character_picked_over_keys_swapped_leaves_the_keys_after_it() {
+    // 容 is rs and its code bk, 多 do and xx: the keys left are a code of the one picked as well
+    for (keys, text) in [("rbsk", "容"), ("dxox", "多")] {
+        let mut s = corrected(true);
+        let page = s.keys(keys);
+        assert_eq!(hint(&page, text), "", "{keys}: listed without its code");
+        let (off, on) = (picked(&mut corrected(false).typed(keys), text), picked(&mut s, text));
+        assert!(off.1.len() > text.len(), "{keys}: {off:?}");
+        assert_eq!(on.1, off.1, "{keys}");
+    }
+}
+
+// a few keys at random, the same at every run
+fn at_random(n: usize) -> impl Iterator<Item = String> {
+    let mut x = 0x9e37_79b9_7f4a_7c15u64;
+    let mut next = move |of: usize| {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        (x >> 32) as usize % of
+    };
+    let keys: Vec<char> = "rsbkdoxiyulpbtk".chars().collect();
+    (0..n).map(move |_| (0..3 + next(6)).map(|_| keys[next(keys.len())]).collect())
+}
+
+#[test]
+fn a_candidate_without_its_code_takes_the_keys_it_does_with_the_setting_off() {
+    let mut picks = 0;
+    for keys in at_random(150) {
+        let page = corrected(true).keys(&keys);
+        let off = shown(&corrected(false).keys(&keys));
+        for text in shown(&page).iter().filter(|t| hint(&page, t).is_empty() && off.contains(t)) {
+            let [on, off] = [true, false].map(|direct| picked(&mut corrected(direct).typed(&keys), text));
+            assert_eq!(on.1, off.1, "{keys}: {text}, {on:?}, {off:?}");
+            picks += 1;
+        }
+    }
+    assert!(picks > 150, "{picks}");
+}
+
+#[test]
+fn a_syllable_tapped_lists_its_own_characters_or_none() {
+    let said = |s: &Snapshot, i: usize| {
+        let (from, to) = s.preedit_syllables[i];
+        lossy(&s.preedit[from as usize..to as usize])
+    };
+    let mut listed = [0; 2];
+    for keys in ["doiiiydytr".to_owned()].into_iter().chain(at_random(150)) {
+        let page = corrected(true).keys(&keys);
+        for i in 0..page.preedit_syllables.len() {
+            let after = corrected(true).typed(&keys).act(Action::Tap(page.preedit_syllables[i].0 + 1));
+            let at = after.syllable_listed;
+            if at >= 0 {
+                assert_eq!(said(&after, at as usize), said(&page, i), "{keys}: {} and {}", row(&page), row(&after));
+            }
+            listed[usize::from(at >= 0)] += 1;
+        }
+    }
+    assert!(listed[1] > 50, "{listed:?}");
+}

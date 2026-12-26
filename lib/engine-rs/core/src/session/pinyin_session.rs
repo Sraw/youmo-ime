@@ -762,8 +762,12 @@ impl<'d> PinyinSession<'d> {
     fn moved_in_row(&mut self, action: &Action) -> Snapshot {
         self.cursor_moved = true;
         let action = match action {
-            Action::Cursor(at) => Action::Cursor(self.plain_place(*at)),
-            Action::Tap(at) => Action::Tap(self.plain_place(*at)),
+            Action::Cursor(at) => Action::Cursor(self.plain_place(*at).0),
+            Action::Tap(at) => match self.plain_place(*at) {
+                (at, true) => Action::Tap(at),
+                // another syllable may be there: none listed in place of the one tapped
+                (at, false) => Action::Cursor(at),
+            },
             _ => {
                 self.plain_place(0);
                 action.clone()
@@ -1276,7 +1280,8 @@ impl<'d> PinyinSession<'d> {
         // the word goes on into the next syllable: its keys put in order to part them
         if let Some(at) = swapped {
             self.swap_keys(at);
-            self.read();
+            // the aux reading may have the same text, over the keys after it too
+            self.read_plain();
             if let Some(picked) = self.pick_text(&c.text, over.end) {
                 if let Some(p) = self.pieces.last_mut().filter(|p| p.end == at + 1) {
                     p.swapped = Some([self.input[at], self.input[at + 1]]);

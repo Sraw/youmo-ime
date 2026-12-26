@@ -15,7 +15,7 @@ use crate::pinyin::{Kind, SEPARATOR, SyllableGraph, Typed};
 use crate::rerank::SentencePicker;
 use crate::stroke::aux_code::{AuxKeys, AuxTable};
 use crate::stroke::{AUX_SHOWN, AuxSource};
-use crate::text::{Text, u16s};
+use crate::text::{Text, lossy, u16s};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -337,12 +337,18 @@ impl PinyinSession<'_> {
     }
 
     /// The code row's place [at] after the plain reading takes the place of the one it was tapped on: the cursor in
-    /// the row reads every key as pinyin.
-    pub(super) fn plain_place(&mut self, at: i32) -> i32 {
-        let Some(code) = self.last_read.direct.as_ref().map(|d| d.at) else { return at };
+    /// the row reads every key as pinyin. And whether the row before the code is the same in both.
+    pub(super) fn plain_place(&mut self, at: i32) -> (i32, bool) {
+        let Some(code) = self.last_read.direct.as_ref().map(|d| d.at) else { return (at, true) };
         let to = self.last_read.places.input_at(at.max(0) as usize, self.read_from());
+        let before = |s: &Self| {
+            let end = s.last_read.places.preedit_at(code).min(s.last_read.preedit.len());
+            lossy(&s.last_read.preedit[..end]).trim_end().to_owned()
+        };
+        let was = before(self);
         self.read_plain();
-        if to < code { at } else { self.last_read.places.preedit_at(to) as i32 }
+        let same = before(self) == was;
+        (if same && to < code { at } else { self.last_read.places.preedit_at(to) as i32 }, same)
     }
 
     /// The input is over.
