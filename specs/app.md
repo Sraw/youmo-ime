@@ -3138,12 +3138,17 @@ resets it and ends the engine's window.
 - The microphone and the talk's end do not wait for that thread, which may be behind or hang in a model's call. The main
   thread closes the microphone itself (`VoiceModels.closeMicrophone`): at once on a cancel, an interruption or the field
   left, else `MIC_MS` (2.3 s) after the lift or tap, the 0.3 s tail read behind by all the record's 2 s buffer holds; a run
-  that keeps up has closed it by then. Once the user ended the talk, `HUNG_TICKS` (300 of the session's ticks, 15 s) with
-  nothing done there give it up: `Commit` of `leavingText`, `Stop(CutShort)`, or `Stop(RecognitionFailed)` with nothing
-  heard; what the run answers later is dropped. Ticks and not the clock, which runs on while the process is stopped. The
-  next talks run on a new thread (`letGoOf`) with the same models: a second set would hold 400 to 700 MB more while the
-  call hangs, and a recognizer decodes several streams at once; the hung talk stays counted as the models' user, so they
-  are freed only after it comes back. A recognizer that itself is stuck stays so till the process ends.
+  that keeps up has closed it by then. Once the user ended the talk or left the field, `HUNG_LOOKS`
+  (15) looks `LOOK_MS` (1 s) apart with the thread busy and nothing done give it up: `Commit` of `leavingText`,
+  `Stop(CutShort)`, or `Stop(RecognitionFailed)` with nothing heard; nothing at all where the session ended before. The
+  looks are the listener's own, as the session's ticks end with it, and not the clock, which runs on while the process is
+  stopped. The next talks run on a new thread (`letGoOf`); one begun before that waits on the hung one and ends the same way.
+  They use the same models: a second set would hold 400 to 700 MB more while the call hangs, and a recognizer decodes
+  several streams at once. What the hung talk had queued is dropped, and should it come back it only lets go of what it holds.
+  The enhanced voice's native context takes one call at a time: every talk's calls go through `FunCalls` on `FunEngine.thread`,
+  in turn, and an abort reaches the call under way only if it is the talk's own. A call that hangs there keeps the next talk's
+  waiting, which ends with 语音识别出错 if it does not come back in time. The hung talk stays counted as the models' user, so
+  they are freed only after it comes back; till then a voice pack newly imported is not loaded.
   HarmonyOS (`VoiceStopped.ets`): the microphone 1 s after the stop, at once on an interruption or the field left; then
   a look each second at `Voice.beats()`, which goes up as the talk's thread gets on, `HUNG_LOOKS` (15) in a row the same
   give it up (`Voice.ets` `giveUp`: the preview typed, 最后几个字可能没识别完, or 语音识别出错; the floating voice

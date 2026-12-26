@@ -58,6 +58,7 @@ import org.fcitx.fcitx5.android.input.voice.funasr.Tier
 import org.fcitx.fcitx5.android.utils.appContext
 import timber.log.Timber
 import java.util.Locale
+import java.util.concurrent.Executor
 
 /**
  * What a talk asks of the engine, as `youmo-voice` asks it: each answer in time or none, on the asking thread (the
@@ -123,7 +124,7 @@ internal class DeviceVoiceModels(
     @Volatile
     private var models: VoiceEngine.Models? = null
     private var stream: XasrDecoding? = null
-    private var funRecognizer: FunRecognizer? = null
+    private var funCalls: FunCalls? = null
     private var heatWatch: AutoCloseable? = null
     @Volatile
     private var heatRead: VoiceHeat.Reading? = null
@@ -137,10 +138,6 @@ internal class DeviceVoiceModels(
     private var vadWindows = 0
     private var vadNs = 0L
     private var vadMostNs = 0L
-
-    private val funLock = Any()
-    private var funIssued = 0L
-    private var funAbortedUpTo = 0L
 
     @Volatile
     private var recording: AudioRecord? = null
@@ -226,7 +223,7 @@ internal class DeviceVoiceModels(
         currentCoroutineContext().ensureActive()
         val calibration = when (loaded) {
             is VoiceEngine.Models.Fun -> {
-                funRecognizer = FunEngine.Recognizer(loaded.asr, loaded.hints).let { if (slow > 1.0) SlowedRecognizer(it, slow) else it }
+                funCalls = FunEngine.Recognizer(loaded.asr, loaded.hints).let { FunCalls(if (slow > 1.0) SlowedRecognizer(it, slow) else it) }
                 val power = appContext.getSystemService(PowerManager::class.java)
                 val watch = VoiceHeat(power).watch {
                     heatRead = it
@@ -426,41 +423,11 @@ internal class DeviceVoiceModels(
         }
     }
 
-    override fun decodeFun(call: RsFunCall, sink: VoiceSink) {
-        val recognizer = checkNotNull(funRecognizer) { "a Fun call before the enhanced model loaded" }
-        val id = synchronized(funLock) { ++funIssued }
-        FunEngine.thread.asExecutor().execute {
-            try {
-                if (call.partEndFirst) recognizer.partEnd()
-                // under the lock, as the abort is: an abort meant for an earlier call never reaches this one
-                val aborted = synchronized(funLock) {
-                    recognizer.resetAbort()
-                    id <= funAbortedUpTo
-                }
-                if (aborted) {
-                    sink.funText(null, false)
-                    return@execute
-                }
-                val paced = recognizer.pace(call.pace.kt, call.targetMs)
-                val n = call.samples.size
-                val result = when (val kind = call.kind) {
-                    is RsFunCallKind.Tick -> recognizer.tick(call.samples, 0, n, kind.isFinal)
-                    is RsFunCallKind.Whole -> recognizer.whole(call.samples, 0, n, call.draft, call.banned, call.hotwords)
-                    is RsFunCallKind.Seam -> recognizer.seam(call.samples, 0, n, kind.prefix, call.draft, call.banned, call.hotwords)
-                }
-                sink.funText(result?.let { RsFunResult(it.text, it.ms, it.hitCap) }, paced)
-            } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-                sink.funFailed(e)
-            }
-        }
-    }
+    override fun decodeFun(call: RsFunCall, sink: VoiceSink) =
+        checkNotNull(funCalls) { "a Fun call before the enhanced model loaded" }.decode(call, sink)
 
     override fun abortFun() {
-        val recognizer = funRecognizer ?: return
-        synchronized(funLock) {
-            funAbortedUpTo = funIssued
-            recognizer.abort()
-        }
+        funCalls?.abort()
     }
 
     override fun vadLine(): String = String.format(
@@ -565,6 +532,57 @@ private val RsFunPace.kt get() = when (this) {
 private val FunCalibration.State.rs get() = RsCalibration(tickMs0, tickMsPerS, wholeMsPerS, samples)
 
 private val RsCalibration.kt get() = FunCalibration.State(tickMs0, tickMsPerS, wholeMsPerS, samples)
+
+/**
+ * One talk's calls on the recognizer every talk shares, all on [on] one after another: a call that hangs holds the next
+ * talk's back and never runs beside them.
+ */
+internal class FunCalls(private val recognizer: FunRecognizer, private val on: Executor = FunEngine.thread.asExecutor()) {
+    private val lock = Any()
+    private var issued = 0L
+    private var abortedUpTo = 0L
+    private var running = false
+
+    fun decode(call: RsFunCall, sink: VoiceSink) {
+        val id = synchronized(lock) { ++issued }
+        on.execute {
+            try {
+                if (!begin(id, call)) {
+                    sink.funText(null, false)
+                    return@execute
+                }
+                val paced = recognizer.pace(call.pace.kt, call.targetMs)
+                val n = call.samples.size
+                val result = when (val kind = call.kind) {
+                    is RsFunCallKind.Tick -> recognizer.tick(call.samples, 0, n, kind.isFinal)
+                    is RsFunCallKind.Whole -> recognizer.whole(call.samples, 0, n, call.draft, call.banned, call.hotwords)
+                    is RsFunCallKind.Seam -> recognizer.seam(call.samples, 0, n, kind.prefix, call.draft, call.banned, call.hotwords)
+                }
+                sink.funText(result?.let { RsFunResult(it.text, it.ms, it.hitCap) }, paced)
+            } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+                sink.funFailed(e)
+            } finally {
+                synchronized(lock) { running = false }
+            }
+        }
+    }
+
+    // under the lock, as the abort is: an abort meant for an earlier call never reaches this one
+    private fun begin(id: Long, call: RsFunCall): Boolean {
+        if (call.partEndFirst) recognizer.partEnd()
+        return synchronized(lock) {
+            recognizer.resetAbort()
+            running = id > abortedUpTo
+            running
+        }
+    }
+
+    /** This talk's calls, the one under way too; another talk's under way goes on. */
+    fun abort() = synchronized(lock) {
+        abortedUpTo = issued
+        if (running) recognizer.abort()
+    }
+}
 
 /** The base recognizer's stream decoded as far as it is fed: a segment's end reset there, each answered as an event. */
 internal class XasrDecoding(private val recognizer: OnlineRecognizer, val stream: OnlineStream) {

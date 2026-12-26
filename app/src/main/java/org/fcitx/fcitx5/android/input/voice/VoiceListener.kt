@@ -85,20 +85,37 @@ class VoiceListener(
 
     // [thread]'s, but [closed] (under [pushLock])
     private var closed = false
+    @Volatile
     private var stopped = false
     private var funCalls = 0
 
     // under [pushLock]: a panicked run answers each push alike till closed, said once
     private var panicked = false
 
-    // the main thread's: the user or the system ended the talk; since then the run has not got on for so many ticks
+    // the main thread's: the user, the system or the field's leaving ended the talk; [gone]: nothing of it is typed any more
     private var ended = false
+    private var gone = false
+
+    // looks at the run since it last got on
     private val waited = AtomicInteger()
     private val closeMicrophone = Runnable { models.closeMicrophone() }
 
-    // what a run given up answers, should it come back, is no one's
+    // a run given up is told nothing more, should it come back, and asks nothing of the models, the next talk's by then
     @Volatile
     private var givenUp = false
+
+    // this one's own and not the session's ticks, which end with it while the next talk would wait behind the hung call
+    private val look = object : Runnable {
+        override fun run() {
+            when {
+                draining.get() -> if (waited.incrementAndGet() >= HUNG_LOOKS) return giveUp()
+                stopped -> return
+                // nothing to do, not hung
+                else -> waited.set(0)
+            }
+            main.postDelayed(this, LOOK_MS)
+        }
+    }
 
     private val stats = Stats()
 
@@ -113,29 +130,36 @@ class VoiceListener(
     fun push(event: RsVoiceEvent) {
         when (event) {
             is RsVoiceEvent.UserStop, is RsVoiceEvent.UserTypeShown -> {
-                ended = true
+                ended()
                 // its tail is over by then, however far behind the run is
                 main.postDelayed(closeMicrophone, MIC_MS)
             }
             is RsVoiceEvent.Interrupted, is RsVoiceEvent.UserCancel -> {
-                ended = true
+                ended()
+                gone = gone || event is RsVoiceEvent.UserCancel
                 models.closeMicrophone()
             }
-            is RsVoiceEvent.Tick -> if (waited.incrementAndGet() >= HUNG_TICKS && ended) giveUp()
             else -> Unit
         }
         // after: a run that answers at once has its StopMic take the closing back
         serial { pushNow(event) }
     }
 
+    private fun ended() {
+        if (ended) return
+        ended = true
+        waited.set(0)
+        main.postDelayed(look, LOOK_MS)
+    }
+
     // a model's call never coming back holds the run, its own give-up with it: what was heard typed without it
     private fun giveUp() {
-        ended = false
         givenUp = true
         letGoOf(thread)
         Timber.w("voice: the run hung, the talk ended without it")
+        serial { if (!stopped) for (op in LET_GO) runOp(op, ArrayDeque()) }
+        if (gone) return
         val (before, kept) = synchronized(uiLock) { (ui.toList() to keptNow(false)).also { ui.clear() } }
-        serial { pushNow(RsVoiceEvent.UserCancel) }
         val message = if (kept == null) RsMessage.RecognitionFailed else RsMessage.CutShort
         for (op in before + listOfNotNull(kept) + RsVoiceOp.Stop(message)) out.apply(op)
     }
@@ -206,6 +230,8 @@ class VoiceListener(
      */
     fun leave(field: RsVoiceEvent.FieldInfo): Leave {
         val refused = !field.sameField || field.password
+        ended()
+        gone = true
         models.closeMicrophone()
         if (!pushLock.tryLock(LEAVE_WAIT_MS, TimeUnit.MILLISECONDS)) {
             Timber.w("voice leave: the run busy, told later")
@@ -311,8 +337,9 @@ class VoiceListener(
         val pending = ArrayDeque<RsVoiceEvent>()
         var next = first
         while (true) {
-            val ops = pushLock.withLock { if (closed) null else next()?.let(::pushed) } ?: return
+            val ops = pushLock.withLock { if (closed || givenUp) null else next()?.let(::pushed) } ?: return
             for (op in ops) {
+                if (givenUp) return
                 runOp(op, pending)
                 waited.set(0)
             }
@@ -560,6 +587,9 @@ class VoiceListener(
 
         private fun voiceRun(): Executor = Executors.newSingleThreadExecutor { Thread(it, "voice-run").apply { isDaemon = true } }
 
+        // what is left to do of a talk given up
+        private val LET_GO = listOf(RsVoiceOp.StopMic, RsVoiceOp.AbortFun, RsVoiceOp.Stop(null))
+
         // The talks after one that hangs run on another thread. The models are the same ones: a second set would be another
         // 400 to 700 MB for as long as the hung call lasts, while a recognizer decodes several streams at once. The hung
         // talk counts as their user till it comes back, so they are not freed under it; its microphone is its own.
@@ -573,9 +603,11 @@ class VoiceListener(
         @VisibleForTesting
         internal const val MIC_MS = 2300L
 
-        /** 15 s of the session's ticks, as the run's give-up. Each sets the next, so a process stopped a while makes one of it. */
+        /** 15 s, as the run's give-up. Each look sets the next, so a process stopped a while makes one of it. */
         @VisibleForTesting
-        internal const val HUNG_TICKS = 300
+        internal const val HUNG_LOOKS = 15
+        @VisibleForTesting
+        internal const val LOOK_MS = 1000L
         private const val HOT_KEPT = 4096
         private const val NS_PER_US = 1_000L
         private const val MEDIAN = 0.5
