@@ -179,8 +179,8 @@ pub fn open_theme(
     let l = layouts(user_layouts);
     let how = t::Import { layouts: Some(&l), built_in };
     let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec }).map_err(|r| {
-        if let Some(why) = r.logged() {
-            to_sink(Level::Warn, "a skin refused", &why);
+        if let Some((why, detail)) = r.logged() {
+            to_sink(Level::Warn, &format!("a skin refused: {why}"), detail);
         }
         thrown(t::said::refused_with_page(&r, &name))
     })?;

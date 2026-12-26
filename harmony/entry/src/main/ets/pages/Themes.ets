@@ -1,6 +1,7 @@
 // 主题: the themes there as cards, one tapped used at once, as Android's. The app makes none: a file is imported (another
 // input method's skin converted), or the web's theme maker opened.
 import { common } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { LengthMetricsUnit, promptAction } from '@kit.ArkUI';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
@@ -342,7 +343,8 @@ struct ThemesPage {
       }
       opened = await this.imports.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
     } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', (e as Error).message);
+      // its sentence has the file's name; why a skin is refused the engine logs
+      hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', `${(e as BusinessError).code}`);
       if (!this.imports.gone()) {
         this.tell((e as Error).message);
       }

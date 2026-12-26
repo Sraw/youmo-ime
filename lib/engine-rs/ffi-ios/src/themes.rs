@@ -198,8 +198,8 @@ impl Themes {
         let l = crate::layouts_door::theme_layouts(&self.home).map_err(io)?;
         let how = t::Import { layouts: Some(&l), built_in: false };
         let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec)).map_err(|r| {
-            if let Some(why) = r.logged() {
-                to_sink(Level::Warn, "a skin refused", &why);
+            if let Some((why, detail)) = r.logged() {
+                to_sink(Level::Warn, &format!("a skin refused: {why}"), detail);
             }
             failed(t::said::refused(&r, &name))
         })?;

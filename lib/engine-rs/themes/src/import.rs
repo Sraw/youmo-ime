@@ -52,10 +52,11 @@ pub enum Refused {
 }
 
 impl Refused {
-    /// What [said::refused] keeps from the user, for the log: a skin's reason and its detail.
-    pub fn logged(&self) -> Option<String> {
+    /// For the log, what [said::refused] keeps from the user: the reason a skin is refused for, and its detail, which
+    /// may hold names of the user's.
+    pub fn logged(&self) -> Option<(&'static str, &str)> {
         match self {
-            Refused::Skin(e) if !e.detail.is_empty() => Some(format!("{}: {}", e.reason.name(), e.detail)),
+            Refused::Skin(e) => Some((e.reason.name(), &e.detail)),
             _ => None,
         }
     }
@@ -446,7 +447,8 @@ mod tests {
     fn a_skins_unusable_theme_is_told_to_the_log() {
         let r = of_skin(Refused::Font("a.ttf".into()));
         assert!(!said::refused(&r, "x.bds").contains("a.ttf"));
-        assert!(r.logged().is_some_and(|l| l.starts_with("UNUSABLE: ") && l.contains("a.ttf")));
+        assert!(r.logged().is_some_and(|(why, detail)| why == "UNUSABLE" && detail.contains("a.ttf")));
+        assert_eq!(Refused::Skin(SkinError::new(Reason::NotZip)).logged(), Some(("NOT_ZIP", "")));
         assert_eq!(Refused::NotZip.logged(), None);
     }
 }
