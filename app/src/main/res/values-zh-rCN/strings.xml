@@ -1201,6 +1201,10 @@
     <string name="aux_code_imported">导入的码表</string>
     <string name="aux_mode">辅助码方式</string>
     <string name="aux_mode_summary">打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」</string>
+    <string name="aux_button">候选栏显示「形」</string>
+    <string name="aux_button_summary">所有能用辅助码的键盘都管；关掉后实体键盘的 ` 只打标点</string>
+    <string name="aux_direct">双拼直接接着打</string>
+    <string name="aux_direct_summary">双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」</string>
     <string name="aux_code_import">导入辅助码码表</string>
     <string name="aux_code_import_none">还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的</string>
     <string name="aux_code_import_count">已导入 %1$d 个字；再导入一个文件就替换</string>
@@ -1903,7 +1907,7 @@
     <string name="quick_phrase_all">全部</string>
     <string name="quick_phrase_unfiled">未分类</string>
     <string name="quick_phrase_keyless_shelf">待补关键词 (%d)</string>
-    <string name="quick_phrase_keyless_banner">有 %d 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。</string>
+    <string name="quick_phrase_keyless_banner">有 %d 条没有关键词，打字找不到，条目都还在。原来用中文关键词的，旧关键词在注释里。点「待补关键词」给它们补上。</string>
     <string name="quick_phrase_folder">目录：%s</string>
     <string name="quick_phrase_folder_pick">放进目录</string>
     <string name="quick_phrase_folder_new">＋目录</string>
@@ -1915,7 +1919,7 @@
     <string name="quick_phrase_folder_exists">已经有这个目录了</string>
     <string name="quick_phrase_folder_reserved">「%s」是固定的分类，换个名字</string>
     <string name="quick_phrase_folder_invalid">目录名不能为空，最多 %d 个字</string>
-    <string name="quick_phrase_import_keyless">%1$s；其中 %2$d 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上</string>
+    <string name="quick_phrase_import_keyless">%1$s；其中 %2$d 条没有英文关键词（原来用中文的，旧关键词在注释里），在「待补关键词」里补上</string>
     <string name="quick_phrase_built_in">自带的</string>
     <string name="quick_phrase_shown">显示</string>
     <string name="quick_phrase_list">列表：在键盘的位置一条条列出</string>

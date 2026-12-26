@@ -77,6 +77,20 @@ pub use layouts_door::{ChosenLayouts, LayoutPage};
 pub use settings_door::SettingValue;
 pub use touch_door::DONE;
 
+/// What the [index]th of a list's words says now, and the variables text it is filled in from.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LiveWord {
+    pub index: i32,
+    pub text: String,
+    pub template: String,
+}
+
+impl From<youmo_typist::typist::LiveWord> for LiveWord {
+    fn from(w: youmo_typist::typist::LiveWord) -> Self {
+        LiveWord { index: w.index, text: w.text, template: w.template }
+    }
+}
+
 /// What one key or pick does to the field and the bar: delete [delete_before] code points before the cursor, insert
 /// [commit] and move the cursor back by [cursor_back], show [aux], [preedit] and [candidates], each with its one of
 /// [hints] if any; [handed_back]: then do the key's own work in the field (Enter, or a Backspace the engine left).
@@ -106,6 +120,8 @@ pub struct KeyReply {
     pub hints: Vec<String>,
     /// Each candidate's readings, one a code point; none at all where none has.
     pub readings: Vec<Vec<String>>,
+    /// Those of [candidates] of variables; a pick names one by its text in [candidates].
+    pub live: Vec<LiveWord>,
     pub cursor_back: i32,
     pub aux: String,
     /// 快速输入 is open: the preedit is its keyword, the candidates its phrases.
@@ -142,6 +158,7 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
+            live: r.live.into_iter().map(Into::into).collect(),
             cursor_back: r.cursor_back,
             aux: r.aux,
             quick_phrase: r.quick_phrase,

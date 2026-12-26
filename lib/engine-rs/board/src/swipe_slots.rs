@@ -6,7 +6,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use youmo_engine::phrase::TextVariables;
+use youmo_engine::phrase::{Rate, TextVariables};
 use youmo_scene::keys::FUNCTION;
 use youmo_scene::kt::{OBuild, OMap, is_whitespace, oget, oput};
 use youmo_scene::layout::check::NAME_PREFIXES;
@@ -276,9 +276,15 @@ impl SwipeSlots {
         Way::ALL.into_iter().any(|way| oget(&self.later, way_name(key, way).as_str()).is_some())
     }
 
-    /// Then its marks are drawn anew each minute.
-    pub fn fills_in(&self) -> bool {
-        self.table.iter().any(|(_, slot)| matches!(slot, SwipeSlot::Text { variables: true, .. }))
+    /// Of the quickest variable a slot types or shows: how often its marks may be others.
+    pub fn rate(&self) -> Rate {
+        let of = |slot: &SwipeSlot| match slot {
+            SwipeSlot::Text { variables: true, text, label } => {
+                TextVariables::rate(text).max(label.as_deref().map_or(Rate::Still, TextVariables::rate))
+            }
+            _ => Rate::Still,
+        };
+        self.table.iter().map(|(_, slot)| of(slot)).max().unwrap_or_default()
     }
 
     /// `<key>.<way>` of each way set, and the keys a later version's command is kept on, for one who asks of many keys.

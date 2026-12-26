@@ -56,6 +56,10 @@
         <item>平翘舌</item>
         <item>方言</item>
     </string-array>
+    <string-array name="kw_aux_direct">
+        <item>直接辅助码</item>
+        <item>不用点形</item>
+    </string-array>
     <string-array name="kw_fuzzy_even">
         <item>模糊音排序</item>
         <item>模糊音靠前</item>

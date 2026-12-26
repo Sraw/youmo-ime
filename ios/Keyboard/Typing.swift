@@ -52,6 +52,8 @@ final class Typing {
         var hints: [String] = []
         /// Each candidate's readings, one a character, or none at all.
         var readings: [[String]] = []
+        /// Those of [candidates] of variables.
+        var live: [LiveWord] = []
         var cursorBack: Int32 = 0
         /// Before the preedit: a table's 拼.
         var aux = ""
@@ -102,6 +104,7 @@ final class Typing {
             syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
+            live = r.live
             lead = Int(r.lead)
             leadIn = TimeInterval(r.leadIn) / 1000
             cursorBack = r.cursorBack
@@ -646,6 +649,17 @@ final class Typing {
         (try? engine?.menu(index: Int32(index), text: text, paged: paged, learning: learning)) ?? []
     }
 
+    /// 快速输入's entry at [index] of its whole list; nil for ＋添加.
+    func phraseMenu(_ index: Int, _ text: String) -> PhraseMenu? {
+        (try? engine?.phraseMenu(index: Int32(index), text: text)).flatMap { $0 }
+    }
+
+    /// Its entries changed while it is open.
+    func phrasesChanged() -> Shown? {
+        guard let host = ClipStore.host else { return nil }
+        return call { try $0.phrasesChanged(host: host) }
+    }
+
     /// A held candidate's card, asked for or stepped through; nil for none.
     func card(_ ask: (Keyboard) throws -> CardHead?) -> CardHead? { engine.flatMap { try? ask($0) } }
 
@@ -669,6 +683,11 @@ final class Typing {
     /// The whole list's from the [from]th.
     func candidates(from: Int, count: Int) -> [CandidateRead] {
         (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
+    }
+
+    /// What a candidate of variables says now, by its place on the bar's page or in the whole list ([all]).
+    func candidateNow(_ index: Int, all: Bool) -> String? {
+        try? engine?.candidateNow(index: Int32(index), all: all)
     }
 
     /// 快速输入's open list's folders and a folder's candidates, as the engine tells them.

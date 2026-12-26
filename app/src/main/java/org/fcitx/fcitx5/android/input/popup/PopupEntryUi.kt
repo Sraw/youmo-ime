@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.view.View
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupSceneView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import splitties.views.dsl.core.Ui
 
 class PopupEntryUi(override val ctx: Context, val scenes: PopupScenes) : Ui {
@@ -19,6 +20,9 @@ class PopupEntryUi(override val ctx: Context, val scenes: PopupScenes) : Ui {
     val trigger = Rect()
 
     val sceneView: PopupSceneView = scenes.view(ctx)
+
+    /** What its text is filled in from. */
+    var live: LiveText? = null
 
     /** Null size: a character's. What is asked again changes nothing. */
     var sceneText: String? = null

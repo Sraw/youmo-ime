@@ -20,6 +20,8 @@ export default function searchPlacesTest() {
 
     it('the rows go by their pages\' names, the engine\'s options by theirs', 0, () => {
       expect(rowId('SharedInput', 'Prediction')).assertEqual('settings-engine/Prediction');
+      expect(rowId('SharedInput', 'AuxCodeButton')).assertEqual('settings-engine/AuxCodeButton');
+      expect(rowId('SharedInput', 'AuxCodeDirect')).assertEqual('settings-engine/AuxCodeDirect');
       expect(rowId('Keys', 'letter_case')).assertEqual('settings-letter_case');
       expect(rowId('SizeStyle', 'pet_above')).assertEqual('size-pet_above');
       expect(rowId('ClipboardHistory', 'clipboard_enable')).assertEqual('clipboard-clipboard_enable');

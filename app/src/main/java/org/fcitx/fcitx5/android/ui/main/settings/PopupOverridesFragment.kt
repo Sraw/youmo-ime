@@ -1068,6 +1068,7 @@ private class ScrollListsCard(
 
     private fun said(ctx: Context, item: ScrollItem): String = when (item) {
         is ScrollItem.Text -> item.text
+        is ScrollItem.Variables -> "${item.text} · ${ctx.getString(R.string.text_mark_variables)}"
         is ScrollItem.Command -> KeyCommand.ofKey(item.key)?.let { ctx.getString(KeyShortcutLooks.of(it).label) } ?: item.key
     }
 
@@ -1219,9 +1220,9 @@ private fun otherParams(ctx: Context) = FlexboxLayout.LayoutParams(ctx.dp(PopupO
 
 private class Action(@StringRes val text: Int, val enabled: () -> Boolean, val run: () -> Unit)
 
-/** A scroll list's editor: no first, items dragged, commands drawn and added; 不转中文标点 only where [asIs]. */
+/** A scroll list's editor: no first, items dragged, commands drawn and added; 使用变量, and 不转中文标点 only where [asIs]. */
 private class ScrollEditing(asIs: Boolean, private val chooseCommand: ((KeyCommand) -> Unit) -> Unit) {
-    val offered = if (asIs) listOf(ItemMark.AsIs) else emptyList()
+    val offered = listOfNotNull(ItemMark.Variables, ItemMark.AsIs.takeIf { asIs })
     val full = R.string.scroll_list_full
 
     fun addCommandButton(ctx: Context, actions: FlexboxLayout, editor: RustListEditor, field: EditText, render: () -> Unit) {

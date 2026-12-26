@@ -407,7 +407,9 @@ class KotlinHost(
     override suspend fun activateAction(id: Int) = onHost { activateAction(id); Unit }
 
     override suspend fun getCandidates(offset: Int, limit: Int): Array<CandidateWord> =
-        onHost { candidates(offset, limit).map { CandidateWord(it.label, it.text, it.comment, readings = it.readings) }.toTypedArray() }
+        onHost { candidates(offset, limit).map { CandidateWord(it.label, it.text, it.comment, readings = it.readings, now = it.now) }.toTypedArray() }
+
+    override suspend fun candidateNow(index: Int): String? = onHost { candidateNow(index) }
 
     override suspend fun getCandidateActions(idx: Int): Array<CandidateAction> =
         onHost { candidateActions(idx).map { CandidateAction(it.first, it.second, isSeparator = false, icon = "", isCheckable = false, isChecked = false) }.toTypedArray() }
@@ -630,7 +632,7 @@ class KotlinHost(
             Timber.w(e, "quick phrases' use")
             emptyMap()
         }
-        val rs = { e: QuickPhraseEntry -> RsQuickPhraseEntry(e.key, e.content, e.note, e.folder) }
+        val rs = { e: QuickPhraseEntry -> RsQuickPhraseEntry(e.key, e.content, e.note, e.folder, e.variables) }
         return RsModuleFiles(
             punctuation = PunctuationTable.write(table).decodeToString(),
             punctuationEnabled = punctuation.enabled,

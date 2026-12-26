@@ -50,6 +50,8 @@ pub struct StrokeFilterSession<'s, 'a, S: Session> {
     under: Option<Snapshot>,
     pager: Pager,
     aux_source: Option<AuxSource<'s>>,
+    // the session was told 形 is lit
+    lit: bool,
 }
 
 // [session]'s candidates as the list asks for them, each kept by its place
@@ -96,6 +98,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             under: None,
             pager: Pager::new(page_size as i32),
             aux_source: None,
+            lit: false,
         }
     }
 
@@ -498,13 +501,24 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         )
     }
 
-    fn told(&self, s: Snapshot) -> Snapshot {
+    fn told(&mut self, s: Snapshot) -> Snapshot {
+        let s = self.lit_told(s);
         Snapshot {
             singles_only: self.singles_only(),
             aux_code_offered: self.aux_offered(),
             aux_code_on: self.aux_on(),
             ..s
         }
+    }
+
+    // 形 lit or not is the session's to know, which may read a code off the keys itself; [s] as listed after
+    fn lit_told(&mut self, s: Snapshot) -> Snapshot {
+        if self.lit == self.aux_on() {
+            return s;
+        }
+        self.lit = !self.lit;
+        let Some(now) = self.session.aux_by_key(self.lit) else { return s };
+        Snapshot { commit: s.commit, delete_before: s.delete_before, handled: s.handled, ..self.listed(now) }
     }
 
     fn end(&mut self) {
@@ -694,7 +708,15 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.at(index).and_then(|k| self.session.looked_up(k))
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        let at = if self.filtering() { self.at(index)? } else { index };
+        self.session.template(at)
+    }
+
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        if !self.aux_on() {
+            return self.session.codes_over(text, hint);
+        }
         // a candidate's own hint is none of them
         let f = self.filter.as_ref().filter(|f| !hint.is_empty() && u16s(&f.aux_hint(text)) == hint);
         f.map_or_else(Vec::new, |f| f.aux_over(text).iter().map(|c| u16s(c)).collect())

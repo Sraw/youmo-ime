@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.rs.RustKeySwipes
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -58,8 +59,8 @@ internal class KeySwipes(
         override fun endSwipeSelect() = keyboard.onAction(KeyAction.EndSwipeSelectAction)
         override fun runShortcut(shortcut: KeyShortcut) = keyboard.onAction(KeyAction.ShortcutAction(shortcut))
         override fun commandLabel(command: KeyCommand) = board.context.getString(KeyShortcutLooks.of(command).label)
-        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean) =
-            keyboard.onPopupAction(PopupAction.PreviewUpdateAction(key, content, words, shown))
+        override fun previewUpdate(key: KeyRef, content: String, words: Boolean, shown: Boolean, live: LiveText?) =
+            keyboard.onPopupAction(PopupAction.PreviewUpdateAction(key, content, words, shown || live != null, live))
         override fun dismiss(key: KeyRef) = keyboard.onPopupAction(PopupAction.DismissAction(key))
         override fun popupChangeFocus(key: KeyRef, x: Float, y: Float) = keyboard.onPopupChangeFocus(key, x, y)
         override fun popupTrigger(key: KeyRef, cancelled: Boolean) = keyboard.onPopupTrigger(key, cancelled)
@@ -111,7 +112,7 @@ internal class KeySwipes(
 
         override fun typeFirst(first: BaseKeyboard.SwipeChoice) {
             when (first) {
-                is BaseKeyboard.SwipeChoice.Output -> keyboard.onAction(first.fresh?.invoke() ?: first.action, KeyActionListener.Source.Popup)
+                is BaseKeyboard.SwipeChoice.Output -> keyboard.onAction(first.output, KeyActionListener.Source.Popup)
                 else -> builtIn(def)?.let { first.typed(it) }?.let { (action, source) -> keyboard.onAction(action, source) }
             }
         }

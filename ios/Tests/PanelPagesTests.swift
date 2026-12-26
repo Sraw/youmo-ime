@@ -22,7 +22,7 @@ final class PanelPagesTests: XCTestCase {
     }
 
     private func phrase(_ key: String, _ content: String, folder: String = "") -> QuickPhrase {
-        QuickPhrase(key: key, content: content, note: "", folder: folder)
+        QuickPhrase(key: key, content: content, note: "", folder: folder, variables: false)
     }
 
     func testTheShelvesAndTheSearch() {
@@ -92,7 +92,7 @@ final class PanelPagesTests: XCTestCase {
         var list = try phrases.list()
         XCTAssertEqual(list.entries.map { [$0.key, $0.note, $0.content] },
                        [["#wz", "百度", "www.baidu.com"], ["#wz", "新浪", "www.sina.com.cn"], ["", "地址", "北京市海淀区"]])
-        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条原来的关键词是中文"), true)
+        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条没有关键词"), true)
         let one = try XCTUnwrap(PhraseShelf.keyless.shows(list, "").first)
         var given = one
         given.key = "dz"

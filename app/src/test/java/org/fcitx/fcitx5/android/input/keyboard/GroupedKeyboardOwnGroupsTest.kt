@@ -335,11 +335,11 @@ class GroupedKeyboardOwnGroupsTest {
             val bn = { keyboard.shownKeys().map { it.label.orEmpty() }.single { it.startsWith("BN") } }
             assertEquals("BN", bn())
             keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
-            keyboard.catchUpMinute()
+            keyboard.catchUpMoment()
             assertEquals("BN\nin iao", bn())
             // another scheme chosen
             EngineState.shuangpinHints = mapOf("sp-hint:b" to "ou", "sp-hint:n" to "in")
-            keyboard.catchUpMinute()
+            keyboard.catchUpMoment()
             assertEquals("BN\nou in", bn())
         } finally {
             EngineState.shuangpinHints = was

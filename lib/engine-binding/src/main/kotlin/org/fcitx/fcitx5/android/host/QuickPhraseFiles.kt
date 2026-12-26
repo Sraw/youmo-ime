@@ -54,7 +54,7 @@ object QuickPhraseFiles {
 
     fun reservedFolder(name: String): Boolean = quickPhraseReservedFolder(name)
 
-    private fun entry(e: RsQuickPhraseEntry) = QuickPhraseEntry(e.key, e.content, e.note, e.folder)
+    private fun entry(e: RsQuickPhraseEntry) = QuickPhraseEntry(e.key, e.content, e.note, e.folder, e.variables)
 
-    private fun told(e: QuickPhraseEntry) = RsQuickPhraseEntry(e.key, e.content, e.note, e.folder)
+    private fun told(e: QuickPhraseEntry) = RsQuickPhraseEntry(e.key, e.content, e.note, e.folder, e.variables)
 }

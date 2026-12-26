@@ -8,6 +8,7 @@ import { css } from './scene/ScenePainter';
 import { candidateHigh, HARDWARE, HardShown, readingStyle } from './Hardware';
 import { windowColors } from './HardwareLook';
 import { KeyFeedback } from './KeyFeedback';
+import { LIVE, NOW, NowShown } from './LiveVariables';
 import { keptHead } from './OverApp';
 import { ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { Shown, Typing } from './Typing';
@@ -24,6 +25,7 @@ struct HardwarePage {
   @Local menu: MenuLine[] = [];
   @Local card: CardHead | undefined = undefined;
   @Local menuOf: string = '';
+  @Local now: NowShown = NOW;
   private menuCode: string = '';
   private menuAt: number = 0;
 
@@ -43,6 +45,7 @@ struct HardwarePage {
 
   aboutToDisappear(): void {
     HARDWARE.menuOpened(false);
+    LIVE.none('hardware');
   }
 
   @Monitor('shown.theme', 'shown.dark')
@@ -72,6 +75,7 @@ struct HardwarePage {
 
   private measure(): void {
     const px = this.px();
+    NOW.candidates('hardware', this.shown.live, Typing.candidateNow, (i: number, text: string) => this.wide(`${i + 1}.${text}`, px));
     const density = this.getUIContext().vp2px(1);
     const room = new ReadingRoom(px, readingStyle(), candidateHigh(px, density), density);
     this.pieces = this.shown.candidates.map((word: string, i: number): ReadPiece[] => {
@@ -139,7 +143,7 @@ struct HardwarePage {
         this.part(`${i + 1}.`, this.candColor(i))
         ReadWord({ pieces: this.pieces[i], px: this.px(), color: this.candColor(i), readingColor: this.faint() })
       } else {
-        this.part(`${i + 1}.${word}`, this.candColor(i))
+        Text(`${i + 1}.${this.now.word(i, word)}`).fontSize(`${this.px() * this.now.fit(i)}px`).fontColor(this.candColor(i)).maxLines(1)
       }
       if ((this.shown.hints[i] ?? '') !== '') {
         this.part(` ${this.shown.hints[i]}`, this.faint())
@@ -149,7 +153,7 @@ struct HardwarePage {
     .height(`${candidateHigh(this.px(), this.getUIContext().vp2px(1))}px`)
     .alignItems(VerticalAlign.Bottom)
     .accessibilityGroup(true)
-    .accessibilityText(`${i + 1}.${word}${(this.shown.hints[i] ?? '') === '' ? '' : ` ${this.shown.hints[i]}`}`)
+    .accessibilityText(`${i + 1}.${this.now.word(i, word)}${(this.shown.hints[i] ?? '') === '' ? '' : ` ${this.shown.hints[i]}`}`)
     .onClick(() => {
       if (this.hard.menu) {
         this.closeMenu();

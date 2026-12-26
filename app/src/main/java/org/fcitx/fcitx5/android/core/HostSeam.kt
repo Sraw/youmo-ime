@@ -58,6 +58,7 @@ internal interface HostSeam {
     fun statusArea(): List<StatusEntry>
     fun activateAction(id: Int)
     fun candidates(offset: Int, limit: Int): List<CandidateEntry>
+    fun candidateNow(index: Int): String?
     fun candidateActions(index: Int): List<Pair<Int, String>>
     fun triggerCandidateAction(index: Int, id: Int, text: String)
     fun setCandidatePagingMode(mode: Int)
@@ -183,6 +184,7 @@ internal interface HostSeam {
             entry { door.enter { activateAction(it, id) } }
         }
         override fun candidates(offset: Int, limit: Int) = guard(emptyList()) { door.candidates(offset, limit) }
+        override fun candidateNow(index: Int) = guard(null) { door.candidateNow(index) }
         override fun candidateActions(index: Int) = guard(emptyList()) { door.candidateActions(index) }
         override fun triggerCandidateAction(index: Int, id: Int, text: String) {
             entry { door.enterPinned { triggerCandidateAction(it, index, id, text) } }
@@ -249,6 +251,7 @@ internal interface HostSeam {
         override fun statusArea() = emptyList<StatusEntry>()
         override fun activateAction(id: Int) = Unit
         override fun candidates(offset: Int, limit: Int) = emptyList<CandidateEntry>()
+        override fun candidateNow(index: Int): String? = null
         override fun candidateActions(index: Int) = emptyList<Pair<Int, String>>()
         override fun triggerCandidateAction(index: Int, id: Int, text: String) = Unit
         override fun setCandidatePagingMode(mode: Int) = Unit

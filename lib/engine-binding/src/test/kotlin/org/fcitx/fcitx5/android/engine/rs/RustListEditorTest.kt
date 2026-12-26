@@ -135,7 +135,7 @@ class RustListEditorTest {
     @Test
     fun marksTurnedOnAndOffGoWithTheirItemAndNeverTogether() {
         val keys = setOf(",", ".")
-        val e = column("a", ",", ".")
+        val e = column("\$day", ",", ".")
         e.tap(0)
         assertFalse(e.canMark(ItemMark.AsIs, keys))
         assertTrue(e.canMark(ItemMark.Variables, keys))
@@ -145,7 +145,7 @@ class RustListEditorTest {
         // the other one greyed while it is on
         assertFalse(e.canMark(ItemMark.Variables, keys))
         e.moveRight()
-        assertEquals(listOf("a", ".", ","), e.items)
+        assertEquals(listOf("\$day", ".", ","), e.items)
         assertEquals(ItemMark.AsIs, e.selectedMark)
         e.toggle(ItemMark.AsIs)
         assertNull(e.selectedMark)

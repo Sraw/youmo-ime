@@ -38,8 +38,10 @@ import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustScrollMenu
 import org.fcitx.fcitx5.android.engine.rs.RustScrollTouch
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.IconMenu
+import org.fcitx.fcitx5.android.input.LiveVariables
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
@@ -80,6 +82,7 @@ internal class ScrollColumn(
     private val pick: (Int) -> Unit,
     /** TalkBack's actions on an item: the long press menu's. */
     private val actions: (Int) -> List<Pair<String, () -> Unit>> = { emptyList() },
+    private val onScrolled: () -> Unit = {},
 ) {
     /** [icon] 0 for text; [said] what TalkBack reads where it is not the text. */
     data class Label(val text: String, @DrawableRes val icon: Int = 0, val said: String? = null)
@@ -174,6 +177,7 @@ internal class ScrollColumn(
             override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
                 super.onScrollChanged(l, t, oldl, oldt)
                 if (!held) settleLater()
+                onScrolled()
             }
         }.apply { isVerticalScrollBarEnabled = false }
     } else {
@@ -197,6 +201,7 @@ internal class ScrollColumn(
             override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
                 super.onScrollChanged(l, t, oldl, oldt)
                 if (!held) settleLater()
+                onScrolled()
             }
         }.apply { isHorizontalScrollBarEnabled = false }
     }.apply {
@@ -229,6 +234,22 @@ internal class ScrollColumn(
         }
         if (list.toStart(changed)) toStart()
     }
+
+    /** The texts that are others now set anew, nothing else: neither a press nor the place in the list. */
+    fun current() {
+        val now = labels()
+        if (now.size != shown.size) return
+        val was = shown
+        shown = now
+        now.forEachIndexed { i, l ->
+            if (l != was[i]) (items.getChildAt(i) as AutoScaleTextView).inPlace {
+                text = l.text
+                contentDescription = l.said
+            }
+        }
+    }
+
+    fun inSight(i: Int): Boolean = itemSize > 0 && (i + 1) * itemSize > scrolled && i * itemSize < scrolled + show * itemSize
 
     fun toStart() {
         keptItem = -1
@@ -367,6 +388,7 @@ internal class ScrollColumn(
         /** A command drawn as its icon, read as its name. */
         fun label(context: Context, list: String, item: ScrollItem, english: Boolean, marks: Map<String, String>): Label = when (item) {
             is ScrollItem.Text -> Label(text(list, item, english, marks))
+            is ScrollItem.Variables -> Label(item.text)
             is ScrollItem.Command -> KeyCommand.ofKey(item.key)?.let { c -> KeyShortcutLooks.of(c).let { Label("", it.icon, context.getString(it.label)) } } ?: Label(item.key)
         }
 
@@ -430,10 +452,37 @@ internal class ScrollColumns(
 
     private fun add(kind: String, vertical: Boolean, show: Int, at: Int) {
         lateinit var c: Column
-        val view = ScrollColumn(context, theme, vertical, show, { labels(c) }, { pick(c, it) }, { actions(c, it) })
+        val view = ScrollColumn(context, theme, vertical, show, { labels(c) }, { pick(c, it) }, { actions(c, it) }, ::tellLive)
         c = Column(kind, view)
         columns.add(at, c)
         keyboard.addView(view.view, ConstraintLayout.LayoutParams(0, 0))
+    }
+
+    /** Null (a settings page's keyboard): as drawn. */
+    var live: LiveVariables? = null
+        set(value) {
+            close()
+            field = value
+            tellLive()
+        }
+
+    // while the keyboard is in a window
+    private var source: LiveVariables.Source? = null
+
+    private fun close() {
+        source?.close()
+        source = null
+    }
+
+    /** The items of variables in sight, first made what they say now. */
+    fun tellLive(attached: Boolean = keyboard.isAttachedToWindow) {
+        if (!attached) return close()
+        val shown = columns.filter { c -> c.view.view.isVisible && c.items.any { it is ScrollItem.Variables } }
+        if (shown.isEmpty()) return source?.none() ?: Unit
+        val to = source ?: live?.source(::tellLive)?.also { source = it } ?: return
+        val clock = KeyClock.calendar()
+        shown.forEach { it.view.current() }
+        to.show(shown.flatMap { c -> c.items.filterIndexed { i, _ -> c.view.inSight(i) }.mapNotNull { (it as? ScrollItem.Variables)?.text } }, clock)
     }
 
     /** Over the keys: the column takes its touches, the keys' face under it is the slot's. */
@@ -509,6 +558,7 @@ internal class ScrollColumns(
         }
         if (slots.indices.any { columns.getOrNull(it)?.slot !== slots[it].first }) sync(slots.map { it.first })
         columns.forEachIndexed { i, col -> col.view.place(slots.getOrNull(i)?.second?.apply { offset(c.left, c.top) }) }
+        tellLive()
     }
 
     /** What each column shows read again: another list from its start, the same one edited where it was. */
@@ -532,6 +582,7 @@ internal class ScrollColumns(
             if (menuOn === c && list.closesMenu) dismissMenu()
             c.view.refresh(list)
         }
+        tellLive()
     }
 
     /** Another field: every column from its start, a menu open put away. */
@@ -540,15 +591,17 @@ internal class ScrollColumns(
         columns.forEach { it.view.toStart() }
     }
 
+    private fun filled(items: List<ScrollItem>) = ScrollListStore.filled(items) { RustTextVariables.at(it, KeyClock.calendar()) }
+
     private fun labels(c: Column): List<ScrollColumn.Label> = when (val s = c.shown) {
         ScrollLists.Shown.Syllables -> keyboard.columnSaid().let { said -> keyboard.columnSyllables().mapIndexed { i, it -> ScrollColumn.Label(it, said = said.getOrNull(i)) } }
-        is ScrollLists.Shown.Category -> c.items.map { ScrollColumn.label(context, s.id, it, keyboard.columnEnglish, marks()) }
+        is ScrollLists.Shown.Category -> filled(c.items).map { ScrollColumn.label(context, s.id, it, keyboard.columnEnglish, marks()) }
     }
 
     private fun pick(c: Column, i: Int) {
         val action = when (val s = c.shown) {
             ScrollLists.Shown.Syllables -> keyboard.pickSyllable(i)
-            is ScrollLists.Shown.Category -> c.items.getOrNull(i)?.let { ScrollColumn.typed(s.id, it, keyboard.columnEnglish, marks(), keyboard.inPasswordField) }
+            is ScrollLists.Shown.Category -> c.items.getOrNull(i)?.let { ScrollColumn.typed(s.id, filled(listOf(it)).single(), keyboard.columnEnglish, marks(), keyboard.inPasswordField) }
         }
         action?.let(act)
     }
@@ -574,7 +627,7 @@ internal class ScrollColumns(
 
     // as the column shows it: a mark converted, a command by its name
     private fun named(menu: ScrollListMenu): String =
-        ScrollColumn.label(context, menu.list, menu.item, keyboard.columnEnglish, marks()).let { it.said ?: it.text }
+        ScrollColumn.label(context, menu.list, filled(listOf(menu.item)).single(), keyboard.columnEnglish, marks()).let { it.said ?: it.text }
 
     private fun run(c: Column, menu: ScrollListMenu, op: ScrollListMenu.Op) {
         if (op == ScrollListMenu.Op.Edit) {

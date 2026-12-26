@@ -173,6 +173,12 @@ pub mod im {
         grouped || [SHUANGPIN, PINYIN, PINYIN_KEYS, PINYIN_KEYS18, T9].contains(&name)
     }
 
+    /// Whether [name]'s last keys may be an aux code without 形 (双拼直接接着打): 双拼's 26 keys, each letter a key. On
+    /// 乱序17 one code always starts a syllable too and most two spell one.
+    pub fn reads_aux_direct(name: &str, scheme: &str) -> bool {
+        name == SHUANGPIN && scheme != super::settings::LUAN17
+    }
+
     /// Whether [name]'s candidates are filtered, by lone characters and tones at least: every Chinese one.
     pub fn filters_candidates(name: &str) -> bool {
         writes_on_keys(name)

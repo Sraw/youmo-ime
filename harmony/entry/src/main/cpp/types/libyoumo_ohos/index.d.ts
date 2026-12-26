@@ -5,6 +5,15 @@ export interface CandidatePage {
   readings: string[][];
   /** The small text after each word, as KeyReply's; none where no word has one. */
   hints: string[];
+  /** Those of variables, index from the page's start. */
+  live: LiveWord[];
+}
+
+/** What the index-th of a list's words says now, and the variables text it is filled in from. */
+export interface LiveWord {
+  index: number;
+  text: string;
+  template: string;
 }
 
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
@@ -44,6 +53,8 @@ export interface KeyReply {
   hints: string[];
   /** One per code point of each candidate (候选词注音, or a hint's reading), "" for none; [] when none has any. */
   readings: string[][];
+  /** Those of candidates of variables; a pick names one by its text in candidates. */
+  live: LiveWord[];
   /** Before preedit on the code row: 快速输入's name and hint. */
   aux: string;
   /** 快速输入 is open: candidates are its phrases. */
@@ -345,6 +356,8 @@ export interface TouchAct {
   centres?: number[];
   /** A menu's cells not to be picked. */
   disabled?: number[];
+  /** A 'bubble-text''s of variables. */
+  template?: string;
 }
 
 export interface TouchActs {
@@ -857,6 +870,8 @@ export class Engine {
   candidates(from: number, count: number): string[];
   /** candidates with their readings and hints, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
+  /** What the index-th of candidates says now, of variables; null for another. */
+  candidateNow(index: number): string | null;
   /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
   quickListFolders(): string[];
   /** The candidates (of the whole list) of folder's entries, ＋添加 last. */
@@ -874,6 +889,10 @@ export class Engine {
   setOffset(offsetMs: number): void;
   /** Off in a password's, a URL's or an email's field: English's keys type themselves there, the rest as anywhere. */
   setWordHints(on: boolean): void;
+  /** The field is a terminal's (fieldIsTerminal): marks half width till turned there, nothing learned, English as it is. */
+  setTerminal(on: boolean): void;
+  /** Whether a space or a mark may put English's word in place of the one typed. */
+  setCorrects(on: boolean): void;
   /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
    *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
    *  Android's default, and one whose key or value the schema does not have (logged). */
@@ -1640,8 +1659,8 @@ export interface KeysState {
 export class KeyResolving {
   setState(state: KeysState): void;
   lists(): KeyList[];
-  /** The user's lists or slots fill in variables: what they show is the minute's. */
-  fillsIn(): boolean;
+  /** The variables texts of the marks drawn. */
+  drawnTemplates(): string[];
   /** The env's marks, as JSON. */
   marks(): string;
   /** The env's alts. */
@@ -1664,11 +1683,34 @@ export interface ScrollCell {
   /** The list it is in and where in it: its menu's place. */
   list: string;
   index: number;
+  /** The variables text label and text were filled in from, or '': what a tap types is filled in then. */
+  template: string;
 }
+
+/** What is on screen filled in from variables, to redraw as it changes: clock yyyyMMddHHmmss, ms since the epoch. */
+export class LiveTexts {
+  constructor();
+  /** by shows templates from now on, none for nothing of variables; clock as read before they were filled in. */
+  show(by: string, templates: string[], clock: number): void;
+  seen(seen: boolean): void;
+  /** Those to draw again. */
+  turn(clock: number): string[];
+  /** From ms to when a text in sight may change; -1: no timer. */
+  wait(ms: number): number;
+}
+
+/** A custom phrase's value as its editor shows it, 使用变量 ticked or not, and as it is stored again. */
+export interface PhraseForm {
+  text: string;
+  ticked: boolean;
+}
+
+export function phraseForm(value: string): PhraseForm;
+export function phraseValue(text: string, ticked: boolean): string;
 
 /** A scroll column's items from scroll_lists; null for the syllables. kind: scroll or nine-side. */
 export function scrollCells(store: string, kind: string, list: string | undefined, field: string, ime: string,
-  composing: boolean, punctuation: Record<string, string>, password: boolean): ScrollCell[] | null;
+  composing: boolean, punctuation: Record<string, string>, password: boolean, clock: number): ScrollCell[] | null;
 
 /** A scroll column's long press menu: op front, edit or remove; enabled false shown faded. */
 export interface ScrollMenuEntry {
@@ -2282,6 +2324,8 @@ export interface QuickPhrase {
   content: string;
   note: string;
   folder: string;
+  /** 使用变量 ticked: content is filled in as it is shown and typed. */
+  variables: boolean;
 }
 
 /** acts: its lines, 'commit', 'copy', 'edit' and 'delete'. */
@@ -2852,10 +2896,13 @@ export function doubleSpaceText(choice: string, chineseMarks: boolean): string;
 /** 回车键直接发送 in a field whose Return is a new line: the action Return runs instead (EnterKeyType), none to leave it. */
 export function returnSends(pattern: number, app: string, placeholder: string): number | null;
 
+/** Whether a field is a terminal's own, told by its app. */
+export function fieldIsTerminal(pattern: number, app: string, placeholder: string): boolean;
+
 /** Long-press Return's 换行 and the clipboard's ⏎ in a field of pattern whose Return is a new line, or sends: 'key'
  *  Return's key, 'text' '\n' typed (a chat's 发送 never run), each after what is typed is committed; 'return' Return's
- *  own (search, done, go, a field of code). */
-export function newlineBy(pattern: number, returnIsNewline: boolean, sends: boolean): string;
+ *  own (search, done, go, a field of code), a terminal's too. */
+export function newlineBy(pattern: number, returnIsNewline: boolean, sends: boolean, terminal: boolean): string;
 
 /** The action a function key's long press runs (unicode, quickphrase, ime-picker…), as every keyboard's on Android;
  *  '' for a key of none. */
@@ -3801,9 +3848,24 @@ export function voiceSpeedStop(): void;
 /** What a talk whose field went ends with, kept for the next field; partly: some of it is in. */
 export function voiceFieldLeft(partly: boolean): string;
 
-/** A text turnedAway put aside, as a field starts: 'yes', 'no', or 'aside' still; same: the one it was thrown at, now: its
- *  text before the cursor. */
-export function asideNow(text: string, now: string | null, same: boolean): string;
+/** What was done in a field since a text was thrown at it: typed and still there, characters deleted past those, anything
+ *  else (Return, a command, the cursor moved), whether it had some text, then or since, what was thrown at after it, and
+ *  whether the last read found the field without it, and whether the field was emptied or told a Return since. */
+export interface AsideSince {
+  typed: string;
+  deleted: number;
+  other: boolean;
+  stood: boolean;
+  thrown: string[];
+  lacked: boolean;
+  sent: boolean;
+}
+
+/** A text turnedAway put aside, rest of it to be offered: 'yes' where it is sure not to be in, 'no', 'unsure' (say its words, offer nothing), or 'aside'
+ *  still; same: the field it was thrown at, before and after: its text as read, 1000 on each side of the cursor, pending: a preview or a word half typed stands
+ *  in it. */
+export function asideNow(text: string, rest: string, before: string | null, after: string | null, same: boolean, since: AsideSince,
+  pending: boolean): string;
 
 /** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
 export function voiceRestOf(text: string, shown: string): string;
@@ -4000,6 +4062,8 @@ export class Voice {
   noMicrophone(): void;
   /** away, left or gone. */
   taken(how: string): void;
+  /** The phone's ThermalLevel and DevicePowerMode now, below 0 unknown. */
+  heat(level: number, powerMode: number): void;
   field(sameField: boolean, password: boolean, ownsComposing: boolean): void;
   cancel(): void;
   talking(): boolean;

@@ -179,7 +179,7 @@ class RustEngineSmokeTest {
             ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
             englishSentenceCaps = s.englishSentenceCaps,
             candidateReading = s.candidateReading.name,
-            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode, wubi98 = s.wubi98,
+            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, auxMode = s.auxMode, auxButton = s.auxButton, auxDirect = s.auxDirect, toneMode = s.toneMode, wubi98 = s.wubi98,
         )
     }
 }

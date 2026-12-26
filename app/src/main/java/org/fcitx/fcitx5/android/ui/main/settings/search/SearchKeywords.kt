@@ -22,6 +22,7 @@ object SearchKeywords {
         listOf("value:key_drawing=Glide") to R.array.kw_glide,
         listOf("page:RareChars") to R.array.kw_rare_chars,
         listOf("pref:Fuzzy") to R.array.kw_fuzzy,
+        listOf("pref:AuxCodeDirect") to R.array.kw_aux_direct,
         listOf("pref:FuzzyEven") to R.array.kw_fuzzy_even,
         listOf("pref:haptic_on_keypress") to R.array.kw_haptic,
         listOf("pref:sound_on_keypress") to R.array.kw_key_sound,

@@ -25,8 +25,8 @@ data class KeyState(
     /** A character key's left and right swipes' places, drawn by the Rust scene with [ways]' left and right on. */
     val leftAt: KeyMarks.At = KeyMarks.At.Left,
     val rightAt: KeyMarks.At = KeyMarks.At.Right,
-    /** The minute where the user's lists or slots fill in variables, else 0: a new minute is a new state. */
-    val minute: Long = 0,
+    /** The second or the minute, as fast as the user's lists or slots of variables move, else 0: a new one is a new state. */
+    val moment: Long = 0,
     /** A command's short name by the app's language, for a slot drawn as text ([SwipeSlot.Command.asText]); one map kept, compared at once. */
     val commandTexts: Map<KeyCommand, String> = emptyMap(),
     val besideOne: BesideOne = BesideOne(),

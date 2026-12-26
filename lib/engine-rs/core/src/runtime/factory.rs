@@ -40,8 +40,8 @@ use crate::pinyin::{
 use crate::reading::ReadingTable;
 use crate::reading::WordReading;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers, PinyinParts,
-    PinyinSession, Session, Snapshot, UserSide, Why,
+    Action, BlockScope, Choice, Clock, DirectParts, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers,
+    PinyinParts, PinyinSession, Session, Snapshot, UserSide, Why,
 };
 use crate::stroke::aux_code::{AuxKeys, AuxScheme, AuxTable};
 use crate::stroke::lookup::{self, StrokeLookup};
@@ -263,7 +263,7 @@ fn made<'d>(
         let filter = stroke_filter(made, s, parts);
         // 笔画's strokes are what it types
         let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
-        Box::new(match aux_source(im, s, parts) {
+        Box::new(match aux_table(im, s, parts).filter(|_| s.aux_button) {
             Some(source) => filter.with_aux(source, aux_keys(im, s), s.aux_mode),
             None => filter,
         })
@@ -532,10 +532,7 @@ fn asides<'d>(s: &EngineSettings, parts: &Parts<'d>, habits: bool) -> (OfWord<'d
         let book: OnceCell<PhraseBook> = OnceCell::new();
         phrases = Box::new(move |w: &str| {
             let book = book.get_or_init(|| lexicon.borrow().phrases(habits));
-            book.built_ins_of(w, || {
-                let [y, mo, d, h, mi, sec] = clock.now.get();
-                Now::new(y, mo, d, h, mi, sec)
-            })
+            book.built_ins_of(w, || clock.calendar()).into_iter().map(|o| clock.fill(o)).collect()
         });
     }
     (emoji, symbols, phrases)
@@ -642,6 +639,10 @@ impl Session for MadeOnUse<'_> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.made().and_then(|m| m.looked_up(index))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.made().and_then(|m| m.template(index))
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
@@ -771,7 +772,7 @@ pub(super) fn pinyin_of(assets: &EngineAssets<'_>, text: &[u16]) -> Option<Text>
 }
 
 // 辅助码's table as each input starts, where [im]'s keys type it and a scheme is chosen
-fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<AuxSource<'d>> {
+fn aux_table<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<AuxSource<'d>> {
     if !im::takes_aux_code(im, &s.shuangpin) {
         return None;
     }
@@ -1186,6 +1187,10 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));
+    if s.aux_direct && im::reads_aux_direct(im, &s.shuangpin) {
+        p.direct =
+            aux_table(im, s, parts).map(|table| DirectParts { table, reranker: assets.picker(s.model_level, false) });
+    }
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     drop(lexicon);
     drop(learner);
@@ -1368,6 +1373,14 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.lent(|s| s.apply(action))
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.lent(|s| s.aux_by_key(on))
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        self.session.codes_over(text, hint)
+    }
+
     fn reads(&self, c: u16) -> bool {
         self.session.reads(c)
     }
@@ -1422,6 +1435,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.lent(|s| s.looked_up(index))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.lent(|s| s.template(index))
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {

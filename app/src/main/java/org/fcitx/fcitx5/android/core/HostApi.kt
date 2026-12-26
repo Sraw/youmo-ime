@@ -113,6 +113,9 @@ interface TypingApi {
 
     suspend fun triggerQuickPhrase()
 
+    /** What candidate [index] of the whole list says now, of variables; null for another. */
+    suspend fun candidateNow(index: Int): String?
+
     /** Null for ＋添加, or none shown. */
     suspend fun quickPhraseAt(index: Int): QuickPhraseBook.Found?
 

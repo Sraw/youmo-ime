@@ -47,6 +47,10 @@ pub const STROKE_MODE: &str = "StrokeMode";
 /// 辅助码's table; Kotlin's host has it too, its engine reads none.
 pub const AUX_CODE: &str = "AuxCode";
 pub const AUX_MODE: &str = "AuxCodeMode";
+/// 候选栏显示「形」.
+pub const AUX_BUTTON: &str = "AuxCodeButton";
+/// 双拼直接接着打.
+pub const AUX_DIRECT: &str = "AuxCodeDirect";
 pub const TONE_MODE: &str = "ToneMode";
 pub const WUBI_VERSION: &str = "WubiVersion";
 pub const WUBI_86: &str = "86";
@@ -270,6 +274,8 @@ impl EngineOptions {
             Entry::Opt(opt(SYMBOLS, Kind::Flag, FALSE)),
             Entry::Opt(opt(AUX_CODE, names(&AuxScheme::ALL.map(AuxScheme::key)), AuxScheme::Off.key())),
             Entry::Opt(opt(AUX_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::Head.key())),
+            Entry::Opt(opt(AUX_BUTTON, Kind::Flag, TRUE)),
+            Entry::Opt(opt(AUX_DIRECT, Kind::Flag, FALSE)),
             Entry::Opt(opt(TONE_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::PerChar.key())),
             Entry::Opt(opt(FUZZY_EVEN, Kind::Flag, FALSE)),
         ];
@@ -493,6 +499,8 @@ impl EngineOptions {
             stroke_mode: StrokeMode::of(self.value(STROKE_MODE), StrokeMode::Head),
             aux_code: AuxScheme::of(self.value(AUX_CODE)),
             aux_mode: StrokeMode::of(self.value(AUX_MODE), StrokeMode::Head),
+            aux_button: on(AUX_BUTTON),
+            aux_direct: on(AUX_DIRECT),
             tone_mode: StrokeMode::of(self.value(TONE_MODE), StrokeMode::PerChar),
             wubi98: self.value(WUBI_VERSION) == WUBI_98,
             stand_in: self.stand_in,
@@ -568,6 +576,8 @@ impl EngineOptions {
                 STROKE_MODE,
                 AUX_CODE,
                 AUX_MODE,
+                AUX_BUTTON,
+                AUX_DIRECT,
                 TONE_MODE,
                 FUZZY_EVEN,
                 FUZZY,
@@ -704,6 +714,19 @@ mod tests {
         let auto = loaded("ModelLevel=Auto\n").text();
         assert!(auto.lines().any(|l| l == "# ModelLevel=Auto") && !auto.lines().any(|l| l.starts_with("ModelLevel=")));
         assert_eq!(ModelChoice::of("high"), ModelChoice::Auto);
+    }
+
+    // @Uat("PR-148")
+    #[test]
+    fn the_two_ways_into_the_aux_code_are_switched_apart() {
+        let ways = |text: &str| {
+            let s = settings_of(text);
+            (s.aux_button, s.aux_direct)
+        };
+        assert_eq!(ways("AuxCode=Ziranma\n"), (true, false), "a file of before 0.8.1");
+        assert_eq!(ways("AuxCodeDirect=True\n"), (true, true));
+        assert_eq!(ways("AuxCodeButton=False\nAuxCodeDirect=True\n"), (false, true));
+        assert_eq!(ways("AuxCodeButton=False\nAuxCodeDirect=Maybe\n"), (false, false));
     }
 
     #[test]

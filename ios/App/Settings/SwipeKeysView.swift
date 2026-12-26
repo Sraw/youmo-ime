@@ -467,6 +467,7 @@ private struct ItemsEditor: View {
             }
             .font(.footnote).foregroundStyle(.secondary)
         } else {
+            if let at, items[Int(at)].mark == "v" { typedNow(items[Int(at)].text) }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                 Button { act { editor.tap(index: UInt32(i)) } } label: {
@@ -492,12 +493,11 @@ private struct ItemsEditor: View {
                 Button("左移") { step(.left) }.disabled(!can(.left))
                 Button("右移") { step(.right) }.disabled(!can(.right))
                 Button("删除") { act { editor.delete() } }.disabled(at == nil).accessibilityIdentifier("itemDelete")
-                if long {
-                    Toggle("使用变量", isOn: mark("v")).toggleStyle(.button).disabled(!editor.canMark(mark: "v"))
-                    if presses {
-                        Toggle("按键", isOn: mark("k")).toggleStyle(.button).disabled(!editor.canMark(mark: "k"))
-                            .accessibilityHint("等于点这个键，接着打字")
-                    }
+                Toggle("使用变量", isOn: mark("v")).toggleStyle(.button).disabled(!editor.canMark(mark: "v"))
+                    .accessibilityIdentifier("itemMarkVariables")
+                if long, presses {
+                    Toggle("按键", isOn: mark("k")).toggleStyle(.button).disabled(!editor.canMark(mark: "k"))
+                        .accessibilityHint("等于点这个键，接着打字")
                 }
                 if asIs {
                     Toggle("不转中文标点", isOn: mark("r")).toggleStyle(.button).disabled(!editor.canMark(mark: "r"))
@@ -514,15 +514,13 @@ private struct ItemsEditor: View {
             .accessibilityIdentifier("itemAddButton")
         }
         if let left { Text(left).font(.footnote).accessibilityIdentifier("itemLeft") }
-        if long {
-            Toggle("使用变量", isOn: $variables).accessibilityIdentifier("itemVariables")
-            if variables { TextVariableHelp(text: $adding, item: true) }
-        }
+        Toggle("使用变量", isOn: $variables).accessibilityIdentifier("itemVariables")
+        if variables { TextVariableHelp(text: $adding, item: true) }
     }
 
     private func typedNow(_ text: String) -> some View {
-        TimelineView(.periodic(from: .now, by: 1)) { now in
-            Text(TextVariableHelp.now(textFilledIn(text: text, clock: clockNow(now.date), item: true)))
+        TimelineView(VariableTurns(text: text)) { _ in
+            Text(TextVariableHelp.now(textFilledIn(text: text, clock: clockNow(), item: true)))
                 .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("itemNow")
         }
     }

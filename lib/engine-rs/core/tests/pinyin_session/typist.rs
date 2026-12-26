@@ -337,6 +337,12 @@ impl Typist {
         keys.chars().map(|c| self.key(c)).last().expect("a key")
     }
 
+    /// It once [keys] are typed.
+    pub fn typed(mut self, keys: &str) -> Self {
+        self.keys(keys);
+        self
+    }
+
     pub fn context(&mut self, context: Context) -> Snapshot {
         self.act(Action::Context(context))
     }

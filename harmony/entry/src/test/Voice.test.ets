@@ -425,9 +425,9 @@ export default function voiceTest() {
           l.took('很好', true);
         }, '', true],
         ['put aside, then a later text went in', (l: VoiceLost) => {
-          l.took('今天', false, whole, { text: '今天', field: '' });
+          l.took('今天', false, whole, { text: '今天', field: '', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false, sent: false } });
           l.took('很好', true);
-        }, '', false]
+        }, '', true]
       ];
       const wrong = rows.map((r: [string, (l: VoiceLost) => void, string, boolean]) => {
         const l = new VoiceLost();
@@ -538,7 +538,7 @@ export default function voiceTest() {
     // @Uat("VO-121")
     it('eachRefusedPieceIsToldWithWhatIsKnownOfItAlone', 0, () => {
       const aside = (text: string): Aside => {
-        return { text: text, field: 'a' };
+        return { text: text, field: 'a', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false, sent: false } };
       };
       // [why, the talk's turns, the pieces offered: in brackets what each may yet go in as]
       const rows: [string, (l: VoiceLost) => void, string][] = [
@@ -550,15 +550,19 @@ export default function voiceTest() {
           l.took('今天', false, whole, aside('今天'));
           l.took('很好', false);
         }, '今天(今天)+很好'],
-        ['a field that took both late ends in the second', (l: VoiceLost) => {
+        ['two that may go in late, or one of them', (l: VoiceLost) => {
           l.took('今天', false, whole, aside('今天'));
           l.took('很好', false, whole, aside('很好'));
-        }, '今天很好(今天很好)'],
+        }, '今天(今天)+很好(很好)'],
         ['refused before one that went in, and after it', (l: VoiceLost) => {
           l.took('今天', false);
           l.took('天气', true);
           l.took('很好', false);
         }, '今天+很好'],
+        ['one that may go in late before one that went in', (l: VoiceLost) => {
+          l.took('今天', false, whole, aside('今天'));
+          l.took('天气', true);
+        }, '今天(今天)'],
         ['refused before one that went in, the field changed after it', (l: VoiceLost) => {
           l.took('今天', false);
           l.took('天气', true);

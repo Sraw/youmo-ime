@@ -1201,6 +1201,10 @@
     <string name="aux_code_imported">匯入的碼表</string>
     <string name="aux_mode">輔助碼方式</string>
     <string name="aux_mode_summary">打的字母給哪個字。例：逐字打「jb」，j 給第一個字、b 給第二個字，留下「鎮定」</string>
+    <string name="aux_button">候選欄顯示「形」</string>
+    <string name="aux_button_summary">所有能用輔助碼的鍵盤都管；關掉後實體鍵盤的 ` 只打標點</string>
+    <string name="aux_direct">雙拼直接接著打</string>
+    <string name="aux_direct_summary">雙拼 26 鍵打完拼音，接著打一兩個字母，就是最後一個字的輔助碼，不用點「形」。其他鍵盤和亂序17 仍用「形」；「輔助碼方式」只管「形」</string>
     <string name="aux_code_import">匯入輔助碼碼表</string>
     <string name="aux_code_import_none">還沒有匯入：選一個文字檔，每行一個字和它的碼（「字=碼」，或用定位字元、空格隔開），取代上次匯入的</string>
     <string name="aux_code_import_count">已匯入 %1$d 個字；再匯入一個檔案就取代</string>
@@ -1903,7 +1907,7 @@
     <string name="quick_phrase_all">全部</string>
     <string name="quick_phrase_unfiled">未分類</string>
     <string name="quick_phrase_keyless_shelf">待補關鍵詞 (%d)</string>
-    <string name="quick_phrase_keyless_banner">有 %d 條原來的關鍵詞是中文，轉不出英文關鍵詞：原來的關鍵詞放進了註釋，條目都還在。點「待補關鍵詞」給它們補上。</string>
+    <string name="quick_phrase_keyless_banner">有 %d 條沒有關鍵詞，打字找不到，條目都還在。原來用中文關鍵詞的，舊關鍵詞在註釋裡。點「待補關鍵詞」給它們補上。</string>
     <string name="quick_phrase_folder">目錄：%s</string>
     <string name="quick_phrase_folder_pick">放進目錄</string>
     <string name="quick_phrase_folder_new">＋目錄</string>
@@ -1915,7 +1919,7 @@
     <string name="quick_phrase_folder_exists">已經有這個目錄了</string>
     <string name="quick_phrase_folder_reserved">「%s」是固定的分類，換個名字</string>
     <string name="quick_phrase_folder_invalid">目錄名不能為空，最多 %d 個字</string>
-    <string name="quick_phrase_import_keyless">%1$s；其中 %2$d 條沒有英文關鍵詞，原來的關鍵詞放進了註釋，在「待補關鍵詞」裡補上</string>
+    <string name="quick_phrase_import_keyless">%1$s；其中 %2$d 條沒有英文關鍵詞（原來用中文的，舊關鍵詞在註釋裡），在「待補關鍵詞」裡補上</string>
     <string name="quick_phrase_built_in">內建的</string>
     <string name="quick_phrase_shown">顯示</string>
     <string name="quick_phrase_list">列表：在鍵盤的位置一條條列出</string>

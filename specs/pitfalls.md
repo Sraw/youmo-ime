@@ -298,9 +298,17 @@ read back, only then the Backspaces, in the turn the last answer came in. Whatev
 app that tells nothing, two seconds over, more to delete than `PRESSES`, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
 text and says so. News told while the keyboard itself writes is the proxy's guess and no answer: `news` leaves it out.
 
-What was cleared is kept for 撤销 in memory (`clears.rs`), of every field but a password's, and never a text with a picture
-in it. A page's fields share one document identifier and an empty one reads like the next, so `field_told` lets go of all of
-it at any news later than an answer to our own edits (`Editing::others`), whatever the field shows.
+No gesture takes text away that 撤销 cannot give back, a password's apart. 清除 and ⌫'s swipe stop at a picture
+(`clears_reach`) and leave a selection not shown whole; a run given up keeps what it took (`FieldGestures.keptOf`). What a
+selection or a held ⌫ took with a picture comes back without it. Lost: a tap of ⌫ on a long selection, a held ⌫ past
+the text shown as it began, and what a run took before a tap elsewhere stopped it. A chat may keep an @ name as U+FFFC
+too, so the refusals say 图片或特殊内容.
+
+It is kept in memory alone (`clears.rs`), of every field but a password's: also of one that does not say whether it is
+secret (`secret == nil`), where nothing is learned, as it goes back into that field only and is dropped with it. A page's
+fields share one document identifier and an empty one reads like the next, so `field_told` lets go of all of it at any news
+later than an answer to our own edits (`Editing::others`), whatever the field shows; `PRESS_MS` more for each Backspace of a
+run, which the app is slow to take. The notice's 撤销 goes with what it holds (`offersNothing`).
 
 Lines are to the next line break: where the app wraps one is told to no keyboard.
 
@@ -452,3 +460,18 @@ the only other way is to add letters, none replaced; `docs/faq.md` says to long-
 two reads, for more than the two seconds the second one waits, may still delete the new letter. A paste of lines is kept out (`pasteText`): a terminal runs
 each line it is sent, and only its own paste brackets them. Anything of no class counts (remote desktops, emulators,
 old games): there the toolbar's undo only says it can't.
+
+HarmonyOS tells no such type, but the field's app: `board::field::terminal_box` takes for a terminal's own a box of plain
+text with no placeholder in one of `TERMINAL_APPS` (its other boxes, for a host's name or a search, have a placeholder or
+another pattern). `Typing.terminalField` is that, and does there what Android does; the engine is told by `set_terminal`
+(`TERMINAL` and `SENSITIVE`). Nothing before the cursor is read, and a paste is typed in where the clipboard may be read,
+else the app's own paste is asked for. IME Kit has no undo to refuse. A wrong name costs words not learned in that app,
+so only names seen are listed:
+- in the app's AppGallery link in its project's README: `app.hackeris.hish` (HiSH), `com.rssh.app` (RSSH),
+  `top.rwecho.cortexterminal` (云枢终端), `org.electerm.electerm` (Electerm), `com.nashaofu.shell360` (Shell360);
+- in `AppScope/app.json5` of its sources alone: `dev.hackeris.hish` (HiSH self-signed), `je.jia.termony` (Termony),
+  `com.leantty.app` (LeanTTY), `dev.sshairy.sshairy` (Sshairy).
+
+Not listed, their names not found: Xshell and the terminal of HarmonyOS PCs. The app's name of a field is in the editor
+inspector. Tests: `Terminal.test.ets`, `a_terminals_own_box_is_told_by_its_app`, youmo-typist's
+`a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned`.

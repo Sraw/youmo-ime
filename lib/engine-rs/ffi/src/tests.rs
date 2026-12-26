@@ -197,6 +197,8 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
         aux_mode: s.aux_mode.key().into(),
+        aux_button: s.aux_button,
+        aux_direct: s.aux_direct,
         tone_mode: s.tone_mode.key().into(),
     }
 }

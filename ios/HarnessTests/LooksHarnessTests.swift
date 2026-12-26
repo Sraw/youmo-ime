@@ -202,7 +202,7 @@ final class LooksHarnessTests: HarnessCase {
         XCTAssertEqual(recent.titleColor(for: .normal), UIColor(argb: 0xfffafbfc))
         XCTAssertNil(kept.backgroundColor)
 
-        let edit = TextEditPanel(look: PanelLook(colors: [:], theme: bar.theme)) {}
+        let edit = TextEditPanel(look: PanelLook(colors: [:], theme: bar.theme), clipboard: {}, closed: {})
         edit.frame = CGRect(x: 0, y: 0, width: 300, height: 200)
         edit.layoutIfNeeded()
         func button(_ v: UIView, _ id: String) -> UIButton? {

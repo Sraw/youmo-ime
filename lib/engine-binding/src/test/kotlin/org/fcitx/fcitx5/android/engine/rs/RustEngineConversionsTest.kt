@@ -194,6 +194,8 @@ class RustEngineConversionsTest {
             candidateReading = ReadingStyle.ZHUYIN, strokeSingles = 3, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true,
             auxCode = EngineSettings.AUX_ZIRANMA,
             auxMode = EngineSettings.STROKE_PER_CHAR,
+            auxButton = false,
+            auxDirect = true,
             toneMode = EngineSettings.STROKE_ANY,
         )
         val rs = rsSettings(s)
@@ -205,6 +207,7 @@ class RustEngineConversionsTest {
         assertEquals(EngineSettings.STROKE_PER_CHAR, rs.strokeMode)
         assertEquals(EngineSettings.AUX_ZIRANMA, rs.auxCode)
         assertEquals(EngineSettings.STROKE_PER_CHAR, rs.auxMode)
+        assertEquals(false to true, rs.auxButton to rs.auxDirect)
         assertEquals(EngineSettings.STROKE_ANY, rs.toneMode)
     }
 

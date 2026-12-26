@@ -15,10 +15,11 @@ use std::time::UNIX_EPOCH;
 use youmo_board::custom_layouts::valid_id;
 use youmo_board::file_gestures;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
+use youmo_board::key_slots::now_of;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts, Settings};
 use youmo_board::number_pad::NumberPad;
 use youmo_board::panel_layouts::{self, Panel};
-use youmo_board::scroll_list_store::ScrollListStore;
+use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::KeyCommand;
 use youmo_engine::runtime::im;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
@@ -566,6 +567,8 @@ pub struct ColumnItem {
     pub sent: String,
     /// A command not run in a password, which the editor will not give.
     pub reads_field: bool,
+    /// The variables text [label] and [sent] were filled in from: what a tap types is filled in then.
+    pub template: Option<String>,
 }
 
 /// The list of `scroll_lists` a column of [list] shows in [field]: an address's or an email's own there.
@@ -587,10 +590,15 @@ pub fn scroll_items(
     lists: String,
     english: bool,
     marks: HashMap<String, String>,
+    clock: i64,
 ) -> Vec<ColumnItem> {
     let list = &column_list(list, field);
     let (ime, marks) = (english.then_some("english"), marks.into_iter().collect());
-    let shown = |i: ScrollItem| {
+    let shown = |(i, stored): (ScrollItem, ScrollItem)| {
+        let template = match stored {
+            ScrollItem::Variables(t) => Some(t),
+            _ => None,
+        };
         let label = scroll_lists::label(list, &i, ime, &marks).unwrap_or_default();
         let (tap, sent) = match (scroll_lists::typed(list, &i, ime, &marks), i) {
             (Typed::Command(key), _) => (ColumnTap::Command, key),
@@ -600,13 +608,16 @@ pub fn scroll_items(
             (Typed::Commit { text, .. }, _) | (Typed::Keypad(_), ScrollItem::Text { text, .. }) => {
                 (ColumnTap::Text, text)
             }
-            (Typed::Keypad(key), ScrollItem::Command(_)) => (ColumnTap::Command, key),
+            (Typed::Keypad(key), _) => (ColumnTap::Command, key),
         };
         let icon = (tap == ColumnTap::Command).then(|| icon(&sent));
         let reads_field = icon.is_some() && KeyCommand::of_key(&sent).is_some_and(KeyCommand::reads_field);
-        ColumnItem { label, icon, tap, sent, reads_field }
+        ColumnItem { label, icon, tap, sent, reads_field, template }
     };
-    calm(Vec::new, || ScrollListStore::parse(&lists).get(list).into_iter().map(shown).collect())
+    calm(Vec::new, || {
+        let items = ScrollListStore::parse(&lists).get(list);
+        scroll_list_store::filled(&items, &now_of(clock)).into_iter().zip(items).map(shown).collect()
+    })
 }
 
 /// A layout drawn in place of the app's [board]; [key] another once its file is.
@@ -868,6 +879,8 @@ pub(crate) fn keep_theme_layouts(
 mod tests {
     use super::*;
 
+    const CLOCK: i64 = 20_261_225_140_559;
+
     fn example(id: &str) -> Vec<u8> {
         fs::read(format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR")))
             .unwrap()
@@ -1074,7 +1087,7 @@ mod tests {
     #[test]
     fn a_columns_items_are_the_lists_or_the_fields() {
         let items = |list: Option<&str>, field: &str, lists: &str| -> Vec<String> {
-            let of = scroll_items(list.map(Into::into), field.into(), lists.into(), false, HashMap::new());
+            let of = scroll_items(list.map(Into::into), field.into(), lists.into(), false, HashMap::new(), CLOCK);
             of.into_iter().map(|i| i.sent).collect()
         };
         assert_eq!(items(Some("phone"), "text", "")[0], "+");
@@ -1092,7 +1105,7 @@ mod tests {
             [(".", "。"), (",", "，")].map(|(k, v)| (k.to_string(), v.to_string())).into();
         let items = |english: bool| -> Vec<(String, ColumnTap, String)> {
             let lists = "@1\nnine\tt|.\tr|,\tt|https://\tc|paste";
-            let of = scroll_items(None, "text".into(), lists.into(), english, marks.clone());
+            let of = scroll_items(None, "text".into(), lists.into(), english, marks.clone(), CLOCK);
             assert_eq!(of[3].icon.as_deref(), Some("content-paste"));
             assert!(!of[3].reads_field);
             of.into_iter().map(|i| (i.label, i.tap, i.sent)).collect()
