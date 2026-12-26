@@ -15,6 +15,10 @@ use std::rc::Rc;
 const BEAM: usize = 32;
 /// The words kept of runs of keys, past which they are looked up anew.
 const KEPT: usize = 8192;
+/// What a word the user put first after the word before it adds (log10): picked over another twice running, and once.
+/// More, and it parts the sentences it does not belong in.
+const PUT_FIRST: f32 = 2.0;
+const PUT_FIRST_ONCE: f32 = 1.0;
 
 /// The scorer's, after two words.
 type Context = (i64, Trigrams);
@@ -91,6 +95,27 @@ impl Word {
     }
 }
 
+/// The words some keys may be, and which of them the user put first there.
+#[derive(Debug, Default)]
+pub(super) struct Run {
+    pub words: Vec<Word>,
+    /// The one that stands for all of them, wherever the sentence has these keys apart.
+    pub always: Option<usize>,
+    /// After the word told, the one the user put first, and whether twice running; where not, it counts only against
+    /// those that part the keys elsewhere.
+    pub after: Vec<(Text, usize, bool)>,
+}
+
+/// What goes before the keys: the model's last two words, and the last word as learned after.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct Before {
+    pub words: (i32, i32),
+    pub text: Text,
+}
+
+/// A word's text as learned.
+pub(super) type TextOf<'a> = &'a dyn Fn(&Word) -> Text;
+
 /// A key of the sentence, and what is told of the place before it.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Cell {
@@ -111,23 +136,27 @@ struct Sequence {
     from: usize,
     back: usize,
     word: usize,
+    /// The user put the last word first.
+    put_first: bool,
 }
 
 /// The place after some keys, or before them all.
 #[derive(Debug, Default)]
 struct Position {
-    // by how many keys before here a run starts, less one
-    words: Vec<Rc<[Word]>>,
+    // by how many keys before here each starts, less one
+    runs: Vec<Rc<Run>>,
     // best first, and the scorer's context after each
     sequences: Vec<Sequence>,
     contexts: Vec<Context>,
 }
 
 /// A sentence read: its words, each of the keys from the first number to the second.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Reading {
     pub score: f32,
     pub words: Vec<(usize, usize, Word)>,
+    /// The keys of those the user put first.
+    pub put_first: Vec<(usize, usize)>,
 }
 
 impl Reading {
@@ -146,10 +175,10 @@ impl Reading {
 #[derive(Debug, Default)]
 pub(super) struct Graph {
     cells: Vec<Cell>,
-    before: (i32, i32),
+    before: Before,
     positions: Vec<Position>,
     // by a run's keys and taps
-    words: HashMap<Vec<u32>, Rc<[Word]>>,
+    known: HashMap<Vec<u32>, Rc<Run>>,
 }
 
 fn run_of(cells: &[Cell]) -> Vec<u32> {
@@ -166,6 +195,11 @@ impl Graph {
         *self = Graph::default();
     }
 
+    /// Another over the same words.
+    pub fn over_the_same(&self) -> Graph {
+        Graph { known: self.known.clone(), ..Graph::default() }
+    }
+
     // the runs that end at [to] and no choice is made in, one a key longer than the one before
     fn runs(cells: &[Cell], to: usize, longest: usize) -> impl Iterator<Item = &[Cell]> {
         let mut open = true;
@@ -178,21 +212,28 @@ impl Graph {
 
     /// The runs of [cells] whose words are not known yet, to be [told](Self::tell) before they are [read](Self::read).
     pub fn unknown(&mut self, cells: &[Cell], longest: usize) -> Vec<Vec<Cell>> {
-        if self.words.values().map(|w| w.len()).sum::<usize>() > KEPT {
-            self.words.clear();
+        if self.known.values().map(|r| r.words.len()).sum::<usize>() > KEPT {
+            self.known.clear();
         }
         let same = self.cells.iter().zip(cells).take_while(|(a, b)| a == b).count();
         // the shorter first, which the longer go on from
         let runs = (same + 1..=cells.len()).flat_map(|to| Self::runs(cells, to, longest));
-        runs.filter(|r| !self.words.contains_key(&run_of(r))).map(<[Cell]>::to_vec).collect()
+        runs.filter(|r| !self.known.contains_key(&run_of(r))).map(<[Cell]>::to_vec).collect()
     }
 
-    pub fn tell(&mut self, run: &[Cell], words: Vec<Word>) {
-        self.words.insert(run_of(run), words.into());
+    pub fn tell(&mut self, cells: &[Cell], run: Run) {
+        self.known.insert(run_of(cells), Rc::new(run));
     }
 
-    /// Reads [cells] after the two words [before], no word of more than [longest] keys.
-    pub fn read(&mut self, cells: Vec<Cell>, before: (i32, i32), longest: usize, scorer: &impl WordScorer) {
+    /// Reads [cells] after [before], no word of more than [longest] keys.
+    pub fn read(
+        &mut self,
+        cells: Vec<Cell>,
+        before: Before,
+        longest: usize,
+        scorer: &impl WordScorer,
+        text_of: TextOf,
+    ) {
         if self.before != before {
             self.positions.clear();
         }
@@ -200,38 +241,46 @@ impl Graph {
         self.positions.truncate(same + 1);
         (self.cells, self.before) = (cells, before);
         for to in self.positions.len()..=self.cells.len() {
-            let position = if to == 0 { Position::default() } else { self.after(to, longest, scorer) };
+            let position = if to == 0 { Position::default() } else { self.after(to, longest, scorer, text_of) };
             self.positions.push(position);
         }
     }
 
-    fn after(&self, to: usize, longest: usize, scorer: &impl WordScorer) -> Position {
-        let mut words: Vec<Rc<[Word]>> = Vec::with_capacity(longest);
+    fn after(&self, to: usize, longest: usize, scorer: &impl WordScorer, text_of: TextOf) -> Position {
+        let mut runs: Vec<Rc<Run>> = Vec::with_capacity(longest);
         if let Some((from, end, word)) = &self.cells[to - 1].chosen {
             // nothing ends within it
             if *end == to {
-                words.resize(to - from, Rc::new([]));
-                words[to - from - 1] = Rc::new([word.clone()]);
+                runs.resize(to - from, Rc::default());
+                runs[to - from - 1] = Rc::new(Run { words: vec![word.clone()], ..Run::default() });
             }
         } else {
-            let known = |run| self.words.get(&run_of(run)).cloned().unwrap_or_else(|| Rc::new([]));
-            words.extend(Self::runs(&self.cells, to, longest).map(known));
+            let known = |run| self.known.get(&run_of(run)).cloned().unwrap_or_default();
+            runs.extend(Self::runs(&self.cells, to, longest).map(known));
         }
-        let sequences = self.joined(to, &words, scorer);
+        let mut sequences = self.joined(to, &runs, scorer);
+        self.put_first(to, &runs, &mut sequences, scorer, text_of);
         let context = |s: &Sequence| {
             let context = scorer.context(s.words.0, s.words.1);
             (context, scorer.trigrams(context))
         };
         let contexts = sequences.iter().map(context).collect();
-        Position { words, sequences, contexts }
+        Position { runs, sequences, contexts }
     }
 
-    fn joined(&self, to: usize, words: &[Rc<[Word]>], scorer: &impl WordScorer) -> Vec<Sequence> {
+    fn joined(&self, to: usize, runs: &[Rc<Run>], scorer: &impl WordScorer) -> Vec<Sequence> {
         let mut best: Vec<Sequence> = Vec::with_capacity(BEAM + 1);
-        for (k, words) in words.iter().enumerate().filter(|(_, w)| !w.is_empty()) {
+        for (k, run) in runs.iter().enumerate().filter(|(_, r)| !r.words.is_empty()) {
             let from = to - k - 1;
             for (back, (score, last, context)) in self.sequences(from, scorer).into_iter().enumerate() {
-                for (word, w) in words.iter().enumerate() {
+                if let Some(word) = run.always {
+                    // worth what the likeliest there is: the keys are parted here as often as they were
+                    let score = score + most(run, scorer, last, context);
+                    let words = run.words[word].after(last);
+                    put(&mut best, Sequence { score, words, from, back, word, put_first: true });
+                    continue;
+                }
+                for (word, w) in run.words.iter().enumerate() {
                     // no word's own score is above 0
                     if best.len() == BEAM && score + w.extra <= best[BEAM - 1].score {
                         continue;
@@ -240,67 +289,127 @@ impl Graph {
                     if best.len() == BEAM && score <= best[BEAM - 1].score {
                         continue;
                     }
-                    let at = best.partition_point(|b| b.score >= score);
-                    best.insert(at, Sequence { score, words: w.after(last), from, back, word });
-                    best.truncate(BEAM);
+                    put(&mut best, Sequence { score, words: w.after(last), from, back, word, put_first: false });
                 }
             }
         }
         best
     }
 
+    // the words the user put first after the word before them, ahead of [best]
+    fn put_first(
+        &self,
+        to: usize,
+        runs: &[Rc<Run>],
+        best: &mut Vec<Sequence>,
+        scorer: &impl WordScorer,
+        text_of: TextOf,
+    ) {
+        let parted = best.first().map(|b| b.from);
+        for (k, run) in runs.iter().enumerate().filter(|(_, r)| !r.after.is_empty()) {
+            let from = to - k - 1;
+            for (back, (score, last, context)) in self.sequences(from, scorer).into_iter().enumerate() {
+                let before = if from == 0 { self.before.text.clone() } else { text_of(self.word(from, back)) };
+                let Some(&(_, word, sure)) = run.after.iter().find(|a| a.0 == before) else { continue };
+                if !sure && parted == Some(from) {
+                    continue;
+                }
+                let w = &run.words[word];
+                let score = score
+                    + if sure {
+                        // before every other word of these keys, whatever they score
+                        most(run, scorer, last, context) + PUT_FIRST
+                    } else {
+                        w.score_after(scorer, last, context) + PUT_FIRST_ONCE
+                    };
+                best.retain(|b| (b.from, b.back, b.word) != (from, back, word));
+                put(best, Sequence { score, words: w.after(last), from, back, word, put_first: true });
+            }
+        }
+    }
+
+    // the last word of the [nth] sequence up to [to]
+    fn word(&self, to: usize, nth: usize) -> &Word {
+        let p = &self.positions[to];
+        let s = &p.sequences[nth];
+        &p.runs[to - s.from - 1].words[s.word]
+    }
+
     // the sequences up to [at]: before the first key, the words before
     fn sequences(&self, at: usize, scorer: &impl WordScorer) -> Vec<(f32, (i32, i32), Context)> {
         if at == 0 {
-            let context = scorer.context(self.before.0, self.before.1);
-            return vec![(0.0, self.before, (context, scorer.trigrams(context)))];
+            let context = scorer.context(self.before.words.0, self.before.words.1);
+            return vec![(0.0, self.before.words, (context, scorer.trigrams(context)))];
         }
         let p = &self.positions[at];
         p.sequences.iter().zip(&p.contexts).map(|(s, &c)| (s.score, s.words, c)).collect()
     }
 
-    // the words of the [last]th sequence up to [to]
-    fn words_of(&self, mut to: usize, mut last: usize) -> Vec<(usize, usize, Word)> {
-        let mut words = Vec::new();
+    // the [last]th sequence up to [to]
+    fn reading(&self, mut to: usize, mut last: usize) -> Reading {
+        let score = if to == 0 { 0.0 } else { self.positions[to].sequences[last].score };
+        let mut reading = Reading { score, ..Reading::default() };
         while to > 0 {
-            let p = &self.positions[to];
-            let s = &p.sequences[last];
-            words.push((s.from, to, p.words[to - s.from - 1][s.word].clone()));
+            let s = &self.positions[to].sequences[last];
+            reading.words.push((s.from, to, self.word(to, last).clone()));
+            if s.put_first {
+                reading.put_first.push((s.from, to));
+            }
             (to, last) = (s.from, s.back);
         }
-        words.reverse();
-        words
+        reading.words.reverse();
+        reading
     }
 
     /// Up to [limit] sentences of the first [to] keys, each text once, best first.
     pub fn readings(&self, to: usize, limit: usize, table: &TableDictionary) -> Vec<Reading> {
         if to == 0 {
-            return vec![Reading { score: 0.0, words: Vec::new() }];
+            return vec![Reading::default()];
         }
         let mut seen = HashSet::new();
-        let read = |(i, s): (usize, &Sequence)| {
-            let reading = Reading { score: s.score, words: self.words_of(to, i) };
-            seen.insert(reading.text(table)).then_some(reading)
-        };
-        self.positions[to].sequences.iter().enumerate().filter_map(read).take(limit).collect()
+        let read = |i| Some(self.reading(to, i)).filter(|r| seen.insert(r.text(table)));
+        (0..self.positions[to].sequences.len()).filter_map(read).take(limit).collect()
     }
 
     /// The words after the best sentence of the first [at] keys, as the scorer takes them.
     pub fn last_words(&self, at: usize) -> (i32, i32) {
         if at == 0 {
-            return self.before;
+            return self.before.words;
         }
         self.positions[at].sequences.first().map_or((NO_WORD, NO_WORD), |s| s.words)
     }
 
     /// The words of the keys [from] to [to].
     pub fn words_at(&self, from: usize, to: usize) -> &[Word] {
-        self.positions[to].words.get(to - from - 1).map_or(&[], |w| w)
+        self.positions[to].runs.get(to - from - 1).map_or(&[], |r| &r.words)
+    }
+
+    /// Of [words_at](Self::words_at), the one the user put first after the best sentence of the first [from] keys.
+    pub fn first_at(&self, from: usize, to: usize, text_of: TextOf) -> Option<usize> {
+        let run = self.positions[to].runs.get(to - from - 1)?;
+        let before = match from {
+            0 => self.before.text.clone(),
+            _ if self.positions[from].sequences.is_empty() => Text::new(),
+            _ => text_of(self.word(from, 0)),
+        };
+        run.after.iter().find(|a| a.2 && a.0 == before).map(|a| a.1).or(run.always)
     }
 
     pub fn cells(&self) -> &[Cell] {
         &self.cells
     }
+}
+
+// what the likeliest of [run] scores after [last]
+fn most(run: &Run, scorer: &impl WordScorer, last: (i32, i32), context: Context) -> f32 {
+    run.words.iter().map(|w| w.score_after(scorer, last, context)).fold(f32::NEG_INFINITY, f32::max)
+}
+
+// [s] at its place among the best
+fn put(best: &mut Vec<Sequence>, s: Sequence) {
+    let at = best.partition_point(|b| b.score >= s.score);
+    best.insert(at, s);
+    best.truncate(BEAM);
 }
 
 #[cfg(test)]
@@ -377,9 +486,10 @@ mod tests {
     fn read(graph: &mut Graph, cells: &[Cell], words: &Words, scorer: &impl WordScorer) {
         for run in graph.unknown(cells, LONGEST) {
             let keys: Vec<u16> = run.iter().map(|c| c.key).collect();
-            graph.tell(&run, words.get(&keys).cloned().unwrap_or_default());
+            graph.tell(&run, Run { words: words.get(&keys).cloned().unwrap_or_default(), ..Run::default() });
         }
-        graph.read(cells.to_vec(), (NO_WORD, 1), LONGEST, scorer);
+        let before = Before { words: (NO_WORD, 1), text: Text::new() };
+        graph.read(cells.to_vec(), before, LONGEST, scorer, &|_| Text::new());
     }
 
     #[test]

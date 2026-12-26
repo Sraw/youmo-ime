@@ -57,6 +57,18 @@ pub struct Kept {
     pub words: Words,
 }
 
+/// What the user puts first under a code after the word [prev], after any where None: [sure], picked over another twice
+/// running; else once.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PutFirst {
+    pub prev: Option<Text>,
+    pub text: Text,
+    pub sure: bool,
+}
+
+/// [PutFirst]s by the keys of their code.
+pub type Firsts = HashMap<Text, Vec<PutFirst>>;
+
 /// The user's habits (`Habits`). Reads and writes take `&self`: a session shares them with the others.
 pub trait Habits: Send + Sync {
     fn learns(&self) -> bool;
@@ -155,6 +167,10 @@ pub trait Habits: Send + Sync {
     /// Pins under [kind]'s codes and the user's multi-character firsts: what the user's sentences keep.
     fn kept(&self, _kind: &[u16]) -> Arc<Vec<Kept>> {
         Arc::new(Vec::new())
+    }
+    /// The user's firsts under the codes of [kind].
+    fn firsts_of(&self, _kind: &[u16]) -> Arc<Firsts> {
+        Arc::default()
     }
     // no defaults below: a wrapper that forgot one would silently lose the user's blocks or resets
     /// Texts blocked under a table's [code] alone.
@@ -315,6 +331,7 @@ struct Caches {
     from_cache: HashMap<(Text, u16), Arc<Vec<SpelledWord>>>,
     bars: Option<(u64, i64, Arc<Bars>)>,
     kept: Option<(u64, i64, Arc<KeptByKind>)>,
+    firsts: Option<(u64, i64, Text, Arc<Firsts>)>,
     whole: Option<Whole>,
 }
 
@@ -808,6 +825,30 @@ impl Habits for LogHabits {
                 }
             };
             by_kind.get(kind).cloned().unwrap_or_default()
+        })
+    }
+
+    fn firsts_of(&self, kind: &[u16]) -> Arc<Firsts> {
+        self.read(|s| {
+            let mut c = lock(&self.caches);
+            if let Some((id, v, k, firsts)) = &c.firsts
+                && (*id, *v, k.as_slice()) == (s.id, s.version, kind)
+            {
+                return firsts.clone();
+            }
+            let mut firsts = Firsts::new();
+            for (key, f) in s.firsts.iter().filter(|(key, _)| key.code.kind == kind) {
+                if let Some(w) = f.first.as_ref().or(f.set.last()) {
+                    let prev = (key.prev != ANY_PREV).then(|| key.prev.clone());
+                    let put = PutFirst { prev, text: w.text.clone(), sure: f.first.is_some() };
+                    firsts.entry(key.code.keys.clone()).or_default().push(put);
+                }
+            }
+            // a hash map's order is no order
+            firsts.values_mut().for_each(|f| f.sort_by(|a, b| a.prev.cmp(&b.prev)));
+            let firsts = Arc::new(firsts);
+            c.firsts = Some((s.id, s.version, kind.to_vec(), firsts.clone()));
+            firsts
         })
     }
 

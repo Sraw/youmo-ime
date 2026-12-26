@@ -5,24 +5,30 @@
 
 use crate::args::Options;
 use crate::engine::{self, Models, Words, dealt, text_words};
+use crate::learner::EvalUser;
 use crate::metrics::{percent, percentile};
 use crate::sets::{self, HALVES, Sample, of_half};
 use crate::table::{PRESETS, dictionary, session};
 use crate::table_grouped::{KEYS, groups};
 use crate::{Result, ensure, fail, read, write_lines};
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
+use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::session::{Action, Context, Session};
-use youmo_engine::table::{Grouping, NoShared, TableDictionary, TableLanguage, TableOptions, TableSession};
+use youmo_engine::table::{Grouping, NoShared, TableDictionary, TableLanguage, TableOptions, TableSession, TableUser};
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
 /// How a sentence is typed: its words by the shortest code each is first of, by their longest, or a character at a time by
 /// theirs; mixed, every other word as in full, the rest as in short. A word the table lacks is typed in the fewest it has.
 const CODES: [&str; 4] = ["short", "full", "chars", "mixed"];
 const FIVE: usize = 5;
+/// How far a word wanted is looked for among those of its keys.
+const LISTED: i32 = 200;
+const SEPARATOR: u16 = b'\'' as u16;
 /// What placing a table's guesses is told a character is worth, as the app has it.
 const PICKED_CHAR: f32 = 0.4;
 
@@ -95,8 +101,8 @@ impl Typist {
         Some(out)
     }
 
-    /// The codes [text] is typed by; None with a character the table lacks.
-    fn typed(&self, text: &[u16], how: &str) -> Option<Vec<Text>> {
+    /// The words [text] is typed in, each with its code; None with a character the table lacks.
+    fn typed(&self, text: &[u16], how: &str) -> Option<Vec<(Text, Text)>> {
         let words = if how == "chars" {
             self.fewest(text, true)?
         } else {
@@ -105,7 +111,11 @@ impl Typist {
             words.collect::<Option<Vec<_>>>()?.concat()
         };
         let way = |at: usize| if how == "mixed" { CODES[at % 2] } else { how };
-        words.iter().enumerate().map(|(at, w)| self.code(w, way(at)).cloned()).collect()
+        let coded = |(at, w): (usize, Text)| {
+            let code = self.code(&w, way(at))?.clone();
+            Some((w, code))
+        };
+        words.into_iter().enumerate().map(coded).collect()
     }
 
     fn sentence(
@@ -114,9 +124,11 @@ impl Typist {
         letters: Option<&NineKeyLetters>,
         s: &Sample,
         how: &str,
+        puts_in: bool,
     ) -> Option<Went> {
         let expected = u16s(&s.expected);
-        let codes = self.typed(&expected, how)?;
+        let words = self.typed(&expected, how)?;
+        let codes: Vec<Text> = words.iter().map(|w| w.1.clone()).collect();
         session.apply(&Action::Context(Context::of(u16s(&s.context))));
         let mut micros = Vec::new();
         let mut committed = Text::new();
@@ -140,11 +152,67 @@ impl Typist {
             [&lossy(&codes.join(&u16::from(b' '))), &s.expected, &lossy(&row), &lossy(&read.join(&u16::from(b' ')))]
                 .map(String::as_str)
                 .join("\t");
-        let middle = Self::edited(session, &codes, letters);
+        let middle = if puts_in { Vec::new() } else { Self::edited(session, &codes, letters) };
+        if puts_in {
+            Self::put_in(session, &words, letters, s);
+        }
         session.apply(&Action::Reset);
         let five = read.contains(&expected);
         let keys = codes.iter().map(Vec::len).sum();
         Some(Went { chars: code_point_count(&expected), keys, first, five, micros, middle, miss })
+    }
+
+    // the sentence shown put in, as one who wants [words] does: where its keys are parted otherwise they are typed again
+    // with 分词 between the words, and each word that is not the one wanted is changed by a tap; false where one is not
+    // listed, and nothing is put in
+    fn put_in(
+        session: &mut TableSession,
+        words: &[(Text, Text)],
+        letters: Option<&NineKeyLetters>,
+        s: &Sample,
+    ) -> bool {
+        let mut at = 0;
+        let wanted: Vec<(usize, usize, Text)> = words
+            .iter()
+            .map(|(text, code)| {
+                at += code.len();
+                (at - code.len(), at, text.clone())
+            })
+            .collect();
+        let expected = words.iter().flat_map(|w| w.0.clone()).collect::<Text>();
+        let picked = |session: &mut TableSession, text: &Text| {
+            let place = session.candidates(0, LISTED).iter().position(|c| c.text == *text);
+            place.map(|p| session.apply(&Action::Pick(p as i32)))
+        };
+        if session.candidates(0, 1).first().is_some_and(|c| c.text == expected) {
+            session.apply(&Action::Select(0));
+            return true;
+        }
+        if wanted.len() == 1 {
+            return picked(session, &expected).is_some();
+        }
+        let ends = |words: &[(usize, usize, Text)]| words.iter().map(|w| w.1).collect::<Vec<_>>();
+        if ends(&session.sentence_words()) != ends(&wanted) {
+            session.apply(&Action::Reset);
+            session.apply(&Action::Context(Context::of(u16s(&s.context))));
+            for (k, (_, code)) in words.iter().enumerate() {
+                if k > 0 {
+                    session.apply(&Action::key(SEPARATOR));
+                }
+                code.iter().for_each(|&c| _ = session.apply(&Action::key(letters.map_or(c, |l| l.key(c)))));
+            }
+        }
+        for (k, word) in wanted.iter().enumerate() {
+            if session.sentence_words().get(k) != Some(word) {
+                let part = session.apply(&Action::Step(0)).preedit_syllables.get(k).copied();
+                let Some((from, _)) = part else { return false };
+                session.apply(&Action::Tap(from));
+                if picked(session, &word.2).is_none() {
+                    return false;
+                }
+            }
+        }
+        session.apply(&Action::Select(0)).commit == expected
     }
 
     // the times of a key typed in the middle of [codes] and of its Backspace
@@ -171,6 +239,34 @@ fn options_of(table: &str, keys: &str) -> Result<TableOptions> {
         options.grouping = Some(Arc::new(Grouping { letters, by_place: false, picked_char: Some(PICKED_CHAR) }));
     }
     Ok(options)
+}
+
+// a row's figures, from how many there are
+fn figures(went: &[Option<Went>]) -> String {
+    let typed: Vec<&Went> = went.iter().flatten().collect();
+    let count = |f: fn(&Went) -> bool| percent(typed.iter().filter(|w| f(w)).count(), typed.len(), 1);
+    let sum = |f: fn(&Went) -> usize| typed.iter().map(|w| f(w)).sum::<usize>();
+    let times = |f: fn(&Went) -> &[i64]| {
+        let mut micros: Vec<i64> = typed.iter().flat_map(|w| f(w)).copied().collect();
+        micros.sort_unstable();
+        move |p| percentile(&micros, p).unwrap_or(0).to_string()
+    };
+    let (time, middle) = (times(|w| &w.micros), times(|w| &w.middle));
+    let row = [
+        typed.len().to_string(),
+        (went.len() - typed.len()).to_string(),
+        count(|w| w.first),
+        count(|w| w.five),
+        // and the space that puts the sentence in
+        format!("{:.2}", (sum(|w| w.keys) + typed.len()) as f64 / sum(|w| w.chars).max(1) as f64),
+        time(50),
+        time(95),
+        time(99),
+        time(100),
+        middle(95),
+        middle(100),
+    ];
+    row.join("\t")
 }
 
 /// `table-sentences <table.data> <pinyin.data> <set.tsv>`.
@@ -208,51 +304,49 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     println!(
         "table\tkeys\tcodes\ttier\thalf\tsentences\tuntyped\tfirst\tfive\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us\tmiddle p95 us\tmiddle slowest us"
     );
+    let half = o.get("half").unwrap_or("all");
     let mut missed = Vec::new();
+    let mut told = |how: &str, half: &str, went: &[Option<Went>]| {
+        println!("{}", [name, keys, how, tier, half, &figures(went)].join("\t"));
+        let of = went.iter().flatten().filter(|w| !w.first);
+        missed.extend(of.map(|w| format!("{how}\t{half}\t{}", w.miss)));
+    };
+    let letters = options.grouping.as_ref().map(|g| &g.letters);
+    let learns = o.count("learn", 0)?;
+    let other = HALVES.iter().find(|h| **h != half).filter(|_| half != "all");
+    let others = match other {
+        Some(other) if learns > 0 => of_half(sets::parse(&read(&operands[2])?)?, Some(other)),
+        _ => Vec::new(),
+    };
     for how in codes.split(',') {
         ensure!(CODES.contains(&how), "{how}: not one of {}", CODES.join(", "));
-        let went: Vec<Option<Went>> = dealt(&samples, o.threads()?, |mine| {
-            let typist = Typist::new(&operands[0], &operands[1])?;
-            let mut s = session(
-                &typist.dictionary,
-                &options,
-                Some(typist.language(&operands[1], models)?),
-                None,
-                Rc::new(NoShared),
-            );
-            let letters = options.grouping.as_ref().map(|g| &g.letters);
-            Ok(mine.into_iter().map(|sample| typist.sentence(&mut s, letters, sample, how)).collect())
-        })?;
-        let typed: Vec<&Went> = went.iter().flatten().collect();
-        let count = |f: fn(&Went) -> bool| percent(typed.iter().filter(|w| f(w)).count(), typed.len(), 1);
-        let sum = |f: fn(&Went) -> usize| typed.iter().map(|w| f(w)).sum::<usize>();
-        let mut micros: Vec<i64> = typed.iter().flat_map(|w| w.micros.iter().copied()).collect();
-        micros.sort_unstable();
-        let mut middle: Vec<i64> = typed.iter().flat_map(|w| w.middle.iter().copied()).collect();
-        middle.sort_unstable();
-        let of = |times: &[i64], p| percentile(times, p).unwrap_or(0).to_string();
-        let time = |p| of(&micros, p);
-        let row = [
-            name.to_string(),
-            keys.into(),
-            how.into(),
-            tier.into(),
-            o.get("half").unwrap_or("all").into(),
-            typed.len().to_string(),
-            (samples.len() - typed.len()).to_string(),
-            count(|w| w.first),
-            count(|w| w.five),
-            // and the space that puts the sentence in
-            format!("{:.2}", (sum(|w| w.keys) + typed.len()) as f64 / sum(|w| w.chars).max(1) as f64),
-            time(50),
-            time(95),
-            time(99),
-            time(100),
-            of(&middle, 95),
-            of(&middle, 100),
-        ];
-        println!("{}", row.join("\t"));
-        missed.extend(typed.iter().filter(|w| !w.first).map(|w| format!("{how}\t{}", w.miss)));
+        if learns == 0 {
+            let went = dealt(&samples, o.threads()?, |mine| {
+                let typist = Typist::new(&operands[0], &operands[1])?;
+                let language = typist.language(&operands[1], models)?;
+                let mut s = session(&typist.dictionary, &options, Some(language), None, Rc::new(NoShared));
+                Ok(mine.into_iter().map(|sample| typist.sentence(&mut s, letters, sample, how, false)).collect())
+            })?;
+            told(how, half, &went);
+            continue;
+        }
+        let typist = Typist::new(&operands[0], &operands[1])?;
+        let mut language = typist.language(&operands[1], models)?;
+        let data = engine::data(&operands[1])?;
+        let mut user = EvalUser::new(data, engine::index(data));
+        language.user = TableUser::Lent(Rc::new(RefCell::new(user.side.take())));
+        language.scored_by_user = true;
+        language.habits = user.habits.clone();
+        language.kind = kinds::table(&u16s(name));
+        let mut s = session(&typist.dictionary, &options, Some(language), None, Rc::new(NoShared));
+        for pass in 1..=learns {
+            let went: Vec<_> = samples.iter().map(|x| typist.sentence(&mut s, letters, x, how, true)).collect();
+            told(how, &format!("{half} {pass}"), &went);
+        }
+        if let Some(other) = other {
+            let went: Vec<_> = others.iter().map(|x| typist.sentence(&mut s, letters, x, how, false)).collect();
+            told(how, &format!("{other} after"), &went);
+        }
     }
     if let Some(path) = o.get("misses") {
         write_lines(path, missed)?;
@@ -309,7 +403,7 @@ mod tests {
         let mut texts: Vec<&Text> = typist.codes.keys().filter(|t| code_point_count(t) == 1).collect();
         texts.sort();
         let two = [texts[0].clone(), texts[texts.len() / 2].clone()].concat();
-        let codes = typist.typed(&two, "chars").unwrap();
+        let codes: Vec<Text> = typist.typed(&two, "chars").unwrap().into_iter().map(|w| w.1).collect();
         let longest = |t: &Text| typist.codes[t].iter().map(|c| c.0.len()).max();
         assert_eq!(
             codes.iter().map(|c| Some(c.len())).collect::<Vec<_>>(),
@@ -317,7 +411,7 @@ mod tests {
         );
         let mut session = typing(&typist, &options_of("wubi", "26").unwrap().in_sentences());
         let sample = Sample { expected: lossy(&two), ..Sample::default() };
-        let went = typist.sentence(&mut session, None, &sample, "chars").unwrap();
+        let went = typist.sentence(&mut session, None, &sample, "chars", false).unwrap();
         assert_eq!((went.keys, went.chars, went.micros.len()), (codes.concat().len(), 2, codes.concat().len()));
     }
 }

@@ -9,10 +9,13 @@ use super::merged::{Found, Item, MergedOrder};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
 use super::saved::is_saved;
-use super::sentence::{Cell, Graph, Of, Reading, Way, Word};
+use super::sentence::{Before, Cell, Graph, Of, Reading, Run, Way, Word};
 use super::session::{Fixed, TableSession};
 use crate::data::NO_WORD;
 use crate::lattice::{CoarseWords, previous};
+use crate::learn::habits::Firsts;
+use crate::learn::keyed_rows::{self, Pick};
+use crate::learn::{Commit, Row};
 use crate::session::Snapshot;
 use crate::session::preedit_places::{PlacesBuilder, PreeditPlaces};
 use crate::text::{Text, code_point_count};
@@ -53,6 +56,8 @@ struct Piece {
     word: Word,
     /// A code with a wildcard, taken as its first as the next key came.
     guessed: bool,
+    /// An emoji or a phrase of the user's: put in as it reads, nothing learned of it.
+    aside: bool,
 }
 
 /// One part listed alone: the whole input, of which the session has only that part till it is left.
@@ -130,11 +135,11 @@ impl Sentence {
     }
 
     // [word] for the keys [from] to [to], in place of what was chosen of any of them
-    fn choose(&mut self, from: usize, to: usize, word: Word) {
+    fn choose(&mut self, from: usize, to: usize, word: Word, aside: bool) {
         let guessed = self.pieces.iter().any(|p| p.guessed && (p.from, p.to) == (from, to));
         self.pieces.retain(|p| p.to <= from || to <= p.from);
         let place = self.pieces.partition_point(|p| p.from < from);
-        self.pieces.insert(place, Piece { from, to, word, guessed });
+        self.pieces.insert(place, Piece { from, to, word, guessed, aside });
     }
 
     // a key put in at, or ([on] false) taken from, place [at]
@@ -301,6 +306,66 @@ impl<'d> TableSession<'d> {
         words.into_iter().map(word).collect()
     }
 
+    // [words_of](Self::words_of) [cells], and what of them the user put first: as their code alone would list it
+    fn run_of(&mut self, cells: &[Cell], firsts: &Firsts) -> Run {
+        let mut words = self.words_of(cells);
+        let keys: Text = cells.iter().map(|c| c.key).collect();
+        let filed = self.filed(&keys);
+        let pinned = self.habits().pinned(&self.keyed(&filed)).map(|w| w.text);
+        let demoted = self.demoted_here(&filed);
+        if !demoted.is_empty() {
+            let kept = |w: &Word| {
+                let text = w.text(&self.table);
+                pinned.as_ref() == Some(&text) || !demoted.contains(&self.simplify(&text))
+            };
+            // last there, and read where nothing else is
+            if words.iter().any(kept) {
+                words.retain(kept);
+            }
+        }
+        let none = Vec::new();
+        let firsts = firsts.get(&filed).unwrap_or(&none);
+        let mut run = Run { words, ..Run::default() };
+        if let Some(pinned) = pinned {
+            run.always = self.place_of(&pinned, &keys, &filed, &mut run.words);
+            if run.always.is_some() {
+                return run;
+            }
+        }
+        // a word of a shorter code would part the longer codes its keys are in
+        let least = if self.options.grouping.is_some() { 3 } else { 2 };
+        for f in firsts.iter().filter(|_| cells.len() >= least) {
+            let Some(at) = self.place_of(&f.text, &keys, &filed, &mut run.words) else { continue };
+            match &f.prev {
+                Some(prev) => run.after.push((prev.clone(), at, f.sure)),
+                None if f.sure => run.always = Some(at),
+                None => {}
+            }
+        }
+        run
+    }
+
+    // where [text] is among [words] of [keys], put there where the keys only start its code or [WORDS] left it out
+    fn place_of(&self, text: &[u16], keys: &[u16], filed: &[u16], words: &mut Vec<Word>) -> Option<usize> {
+        if let Some(at) = words.iter().position(|w| w.text(&self.table) == text) {
+            return Some(at);
+        }
+        let code = self.table.code_of(text).filter(|c| c.len() >= keys.len())?;
+        let blocked = (self.language.as_ref()?.blocked_under)(&self.keyed(filed));
+        if self.filed(&code[..keys.len()]) != filed || self.hidden(&blocked, text) || self.shared.blocked(text) {
+            return None;
+        }
+        let entry = self.table.table().exact_range(&code).find(|&i| self.table.text(i) == text);
+        let of = match entry {
+            Some(i) => Of::Entry(i as u32),
+            // no word of the table's nor, now, of the user's
+            None if !self.shared.under(std::slice::from_ref(&code)).iter().any(|w| w.1 == text) => return None,
+            None => Of::Outside(Rc::new((code, text.to_vec()))),
+        };
+        words.push(self.word_of(of, text, keys.len(), 0.0));
+        Some(words.len() - 1)
+    }
+
     fn typed_before(&self, text: &[u16]) -> bool {
         self.language.as_ref().is_some_and(|l| l.user.with(|u| u.is_some_and(|u| u.typed_text(text))))
     }
@@ -321,22 +386,9 @@ impl<'d> TableSession<'d> {
     fn rank_sentence(&mut self) -> Ranking<'d> {
         let table = self.table.clone();
         let longest = table.max_length;
-        let cells = self.sentence.cells(&self.input, &self.taps);
-        for run in self.sentence.graph.unknown(&cells, longest) {
-            let words = self.words_of(&run);
-            self.sentence.graph.tell(&run, words);
-        }
-        let l = self.language.as_ref().expect("a language");
-        let before = previous(&l.words.last_two(&self.ranked_before()));
         let mut graph = std::mem::take(&mut self.sentence.graph);
+        self.read_into(&mut graph, self.sentence.cells(&self.input, &self.taps));
         let from = self.sentence.begun(self.input.len());
-        l.user.with(|user| match user.filter(|_| l.scored_by_user) {
-            Some(u) => {
-                let scorer = UserScorer::new(l.words.model(), u, DEFAULT_WEIGHT);
-                graph.read(cells, before, longest, &scorer);
-            }
-            None => graph.read(cells, before, longest, l.words.scorer()),
-        });
         let sentences = self.sentences_of(&graph, &table);
         let mut listed: Vec<Listed> = Vec::new();
         self.sentence.row = sentences.first().map(|s| s.words.clone()).unwrap_or_default();
@@ -362,6 +414,11 @@ impl<'d> TableSession<'d> {
                 scored.sort_by(|a, b| b.0.total_cmp(&a.0));
                 words = scored.into_iter().map(|w| w.1).collect();
             }
+            if let Some(first) = graph.first_at(from, to, &|w| self.said(w)) {
+                let first = &graph.words_at(from, to)[first];
+                words.retain(|w| *w != first);
+                words.insert(0, first);
+            }
             let head = |w: &Word| Listed { text: w.text(&table), to, words: vec![(from, to, w.clone())], left: vec![] };
             listed.extend(words.into_iter().map(head));
         }
@@ -377,15 +434,48 @@ impl<'d> TableSession<'d> {
         Ranking::new(Some(source), HashSet::new(), Text::new(), Vec::new())
     }
 
+    // [cells] read into [graph], after the text before
+    fn read_into(&mut self, graph: &mut Graph, cells: Vec<Cell>) {
+        let longest = self.table.max_length;
+        let unknown = graph.unknown(&cells, longest);
+        if !unknown.is_empty() {
+            let firsts = self.habits().firsts_of(&self.kind());
+            for run in unknown {
+                let known = self.run_of(&run, &firsts);
+                graph.tell(&run, known);
+            }
+        }
+        let text = self.word_before();
+        let l = self.language.as_ref().expect("a language");
+        let before = Before { words: previous(&l.words.last_two(&self.ranked_before())), text };
+        l.user.with(|user| match user.filter(|_| l.scored_by_user) {
+            Some(u) => {
+                let scorer = UserScorer::new(l.words.model(), u, DEFAULT_WEIGHT);
+                graph.read(cells, before, longest, &scorer, &|w| self.said(w));
+            }
+            None => graph.read(cells, before, longest, l.words.scorer(), &|w| self.said(w)),
+        });
+    }
+
+    // [w]'s text as learned
+    fn said(&self, w: &Word) -> Text {
+        self.simplify(&w.text(&self.table))
+    }
+
     // the sentences read, the model's choice first
     fn sentences_of(&mut self, graph: &Graph, table: &TableDictionary) -> Vec<Reading> {
         let mut all = graph.readings(self.input.len(), usize::MAX, table);
         all.iter_mut().for_each(|r| r.score -= MIXED * r.mixed() as f32);
         all.sort_by(|a, b| b.score.total_cmp(&a.score));
+        // the model takes no word of the user's from its place
+        let put_first = all.first().map(|r| r.put_first.clone()).unwrap_or_default();
+        let holds = |r: &Reading| put_first.iter().all(|at| r.put_first.contains(at));
+        all.sort_by_key(|r| !holds(r));
         all.truncate(READ_BY_MODEL);
+        let held = all.iter().filter(|r| holds(r)).count();
         let context = self.read_before();
-        if let Some(picker) = self.language.as_mut().and_then(|l| l.reranker.as_mut()).filter(|_| all.len() > 1) {
-            let texts: Vec<Text> = all.iter().map(|r| r.text(table)).collect();
+        if let Some(picker) = self.language.as_mut().and_then(|l| l.reranker.as_mut()).filter(|_| held > 1) {
+            let texts: Vec<Text> = all[..held].iter().map(|r| r.text(table)).collect();
             let worth = |(r, t): (&Reading, &Text)| r.score + PICKED_CHAR * code_point_count(t) as f32;
             let scores: Vec<f32> = all.iter().zip(&texts).map(worth).collect();
             let first = picker.pick(&context, &texts, &scores);
@@ -435,12 +525,17 @@ impl<'d> TableSession<'d> {
                 let left = table.code(i)[keys.len()..].to_vec();
                 let mut words = start.words.clone();
                 words.push((from, end, word));
-                all.push((Reading { score, words }, left));
+                all.push((Reading { score, words, ..Reading::default() }, left));
             }
         }
         all.sort_by(|a, b| b.0.score.total_cmp(&a.0.score));
         all.truncate(UNFINISHED);
         all
+    }
+
+    /// The words of the sentence shown first, each of the keys from the first number to the second.
+    pub fn sentence_words(&self) -> Vec<(usize, usize, Text)> {
+        self.sentence.row.iter().map(|(from, to, w)| (*from, *to, w.text(&self.table))).collect()
     }
 
     /// The [limit] likeliest sentences of what is typed, first the one shown first.
@@ -482,7 +577,8 @@ impl<'d> TableSession<'d> {
         }
         let first = self.at(0).filter(|i| !i.as_text() && self.cursor == self.input.len());
         let Some(first) = first else { return false };
-        let piece = Piece { from: 0, to: self.input.len(), word: self.word_picked(&first), guessed: true };
+        let piece =
+            Piece { from: 0, to: self.input.len(), word: self.word_picked(&first), guessed: true, aside: false };
         self.sentence.pieces.push(piece);
         true
     }
@@ -547,7 +643,7 @@ impl<'d> TableSession<'d> {
         if let Some(h) = self.sentence.held.take() {
             let item = Item { text: self.filled_now(self.template_of(item), &item.text), ..item.clone() };
             let word = self.word_picked(&item);
-            self.sentence.choose(h.from, h.to, word);
+            self.sentence.choose(h.from, h.to, word, item.as_text());
             self.let_go(h);
             // it may have been left among the keys now one word's
             self.cursor_to(self.cursor, false);
@@ -555,22 +651,100 @@ impl<'d> TableSession<'d> {
             return Text::new();
         }
         let Some(at) = self.sentence.listed.iter().position(|l| l.text == item.text) else { return Text::new() };
+        // as read with no word of it chosen, no place told and none but the first taken
+        let as_read = at == 0 && self.sentence.pieces.is_empty() && self.sentence.cuts.is_empty();
         let listed = self.sentence.listed.swap_remove(at);
         let begun = self.sentence.begun(self.input.len());
         if listed.to < self.input.len() {
             let (from, to, word) = listed.words.into_iter().next().expect("a word");
-            self.sentence.choose(from, to, word);
+            self.sentence.choose(from, to, word, false);
             self.cursor = self.input.len();
             self.update();
             return Text::new();
         }
-        let table = self.table.clone();
         let first = self.sentence.pieces.iter().filter(|p| p.to <= begun);
-        let mut text: Text = first.flat_map(|p| p.word.text(&table)).collect();
-        text.extend(listed.text);
+        let mut words: Vec<(usize, usize, Word)> = first.map(|p| (p.from, p.to, p.word.clone())).collect();
+        words.extend(listed.words);
+        self.put_sentence(&words, as_read)
+    }
+
+    // [words] of all the keys put in, each learned under its own; [as_read]: just as they were read
+    fn put_sentence(&mut self, words: &[(usize, usize, Word)], as_read: bool) -> Text {
+        let table = self.table.clone();
+        let text: Text = words.iter().flat_map(|w| w.2.text(&table)).collect();
+        let learns = self.learning && self.habits().learns();
+        if !learns {
+            self.clear();
+            self.wrote(&text, None, None);
+            return text;
+        }
+        let shown = if as_read { Vec::new() } else { self.read_alone() };
+        let mut prev = self.word_before();
+        let keys = self.keys_pressed();
+        let mut rows = LearnedRows { kind: self.kind(), ..LearnedRows::default() };
+        for (from, to, word) in words {
+            let piece = self.sentence.pieces.iter().find(|p| (p.from, p.to) == (*from, *to));
+            let (guessed, aside) = piece.map_or((false, false), |p| (p.guessed, p.aside));
+            let text = word.text(&table);
+            if aside {
+                rows.end();
+                self.put_in.push((text, std::mem::take(&mut prev)));
+                continue;
+            }
+            // where it was read otherwise, what of the sentence stood over its keys
+            let over = |w: &&(usize, usize, Word)| w.0 < *to && *from < w.1;
+            let stood: Text = shown.iter().filter(over).flat_map(|w| w.2.text(&table)).collect();
+            let stood = if as_read { text.clone() } else { stood };
+            let picked = stood != text;
+            let own = picked && self.own_first(&keys[*from..*to], &prev).as_ref() == Some(&text);
+            let how = if picked { Row::HOW_PICKED } else { Row::HOW_FIRST };
+            let keys = self.filed(&keys[*from..*to]);
+            let pick = Pick { keys, text: text.clone(), how, shown: stood, own, prev: prev.clone() };
+            // the keys of a wildcard's word are not its code
+            let pick = (!guessed).then_some(pick);
+            let said = self.simplify(&text);
+            match self.import_of(&text).filter(|_| matches!(word.of, Of::Outside(_))) {
+                Some(e) => rows.import(pick, crate::learn::Word::new(text.clone(), e.spelled()), &prev),
+                None => rows.word(pick, crate::learn::Word::new(said.clone(), Text::new()), &prev),
+            }
+            self.put_in.push((text, std::mem::replace(&mut prev, said)));
+        }
+        rows.end();
         self.clear();
-        self.wrote(&text, None, None);
+        let commit: Option<Commit> = self.habits().record(rows.all, &[]);
+        for (.., word) in words {
+            let text = word.text(&table);
+            let theirs = matches!(word.of, Of::Outside(_));
+            let entry = self.language.as_ref().and_then(|l| l.entry_of(&text, theirs));
+            self.wrote_text(&text, entry);
+        }
+        self.wrote_down(&text, commit);
         text
+    }
+
+    // the words read of the keys alone: nothing chosen but what a wildcard stands for, no place told
+    fn read_alone(&mut self) -> Vec<(usize, usize, Word)> {
+        let mut cells = self.sentence.cells(&self.input, &self.taps);
+        for (at, c) in cells.iter_mut().enumerate() {
+            c.cut = false;
+            if !self.sentence.pieces.iter().any(|p| p.guessed && (p.from..p.to).contains(&at)) {
+                c.chosen = None;
+            }
+        }
+        let mut graph = self.sentence.graph.over_the_same();
+        self.read_into(&mut graph, cells);
+        let table = self.table.clone();
+        self.sentences_of(&graph, &table).into_iter().next().map(|r| r.words).unwrap_or_default()
+    }
+
+    // what [keys] list first by themselves where nothing was learned
+    fn own_first(&mut self, keys: &[u16], prev: &[u16]) -> Option<Text> {
+        if self.options.grouping.is_some() {
+            return self.grouped_own_first(keys, prev);
+        }
+        let blocked = (self.language.as_ref()?.blocked_under)(&self.keyed(keys));
+        let mut texts = self.table.table().exact_range(keys).map(|i| self.table.text(i));
+        texts.find(|t| !self.hidden(&blocked, t) && !self.shared.blocked(t))
     }
 
     /// Whether every key typed has its word in what is listed first.
@@ -797,5 +971,37 @@ impl<'d> TableSession<'d> {
                 (at, at)
             })
             .collect();
+    }
+}
+
+/// The rows a sentence is learned as: its words' own under their keys, and its words after one another, apart where
+/// what is not learned or an import stands between.
+#[derive(Default)]
+struct LearnedRows {
+    kind: Text,
+    picks: Vec<Pick>,
+    whole: Vec<crate::learn::Word>,
+    prev: Text,
+    all: Vec<Row>,
+}
+
+impl LearnedRows {
+    fn word(&mut self, pick: Option<Pick>, word: crate::learn::Word, prev: &[u16]) {
+        self.picks.extend(pick);
+        if self.whole.is_empty() {
+            self.prev = prev.to_vec();
+        }
+        self.whole.push(word);
+    }
+
+    // one an import has: put in twice it is the user's own, by a row of its own
+    fn import(&mut self, pick: Option<Pick>, word: crate::learn::Word, prev: &[u16]) {
+        self.end();
+        self.all.extend(keyed_rows::of(&self.kind, pick.as_slice(), &[word], prev, Row::IMPORTED));
+    }
+
+    fn end(&mut self) {
+        let (picks, whole) = (std::mem::take(&mut self.picks), std::mem::take(&mut self.whole));
+        self.all.extend(keyed_rows::of(&self.kind, &picks, &whole, &self.prev, Row::DICTIONARY));
     }
 }

@@ -10,6 +10,7 @@ mod following;
 mod grouped;
 mod learning;
 mod sentence;
+mod sentence_learning;
 mod slips;
 
 use super::*;

@@ -7,7 +7,7 @@ use super::*;
 use crate::pinyin::NineKeyLetters;
 use crate::text::code_point_count;
 
-const TABLE: [&str; 18] = [
+pub(super) const TABLE: [&str; 18] = [
     "a 工",
     "aa 式",
     "aaaa 工",
@@ -29,33 +29,33 @@ const TABLE: [&str; 18] = [
 ];
 const NINE: [&str; 9] = ["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wx", "y"];
 
-fn sentences() -> TableOptions {
+pub(super) fn sentences() -> TableOptions {
     TableOptions::wubi().in_sentences()
 }
 
-fn typing(typist: &Typist, options: TableOptions) -> Typing {
+pub(super) fn typing(typist: &Typist, options: TableOptions) -> Typing {
     typist.session(&dictionary(&TABLE), options)
 }
 
-fn listed(t: &mut Typing) -> Vec<String> {
+pub(super) fn listed(t: &mut Typing) -> Vec<String> {
     t.session.candidates(0, 10_000).into_iter().map(|c| lossy(&c.text)).collect()
 }
 
-fn first(t: &mut Typing) -> String {
+pub(super) fn first(t: &mut Typing) -> String {
     listed(t).into_iter().next().unwrap_or_default()
 }
 
-fn row(s: &Snapshot) -> String {
+pub(super) fn row(s: &Snapshot) -> String {
     lossy(&s.preedit)
 }
 
 // lists the word at place [k] of the row
-fn hold(t: &mut Typing, k: usize) -> Snapshot {
+pub(super) fn hold(t: &mut Typing, k: usize) -> Snapshot {
     let shown = t.act(Action::Step(0));
     t.act(Action::Tap(shown.preedit_syllables[k].0))
 }
 
-fn pick(t: &mut Typing, text: &str) -> Snapshot {
+pub(super) fn pick(t: &mut Typing, text: &str) -> Snapshot {
     let at = listed(t).iter().position(|l| l == text).expect("listed");
     t.act(Action::Pick(at as i32))
 }

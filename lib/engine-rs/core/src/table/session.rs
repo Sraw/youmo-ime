@@ -92,8 +92,8 @@ pub struct TableSession<'d> {
     predictor_after: Text,
     journal: FieldJournal,
     words: TableRun,
-    // the word before each commit of the run, by the commit: what a word of it is learned after
-    followed: Vec<(i64, Text)>,
+    // the words of the sentence this action put in, each with the word before it
+    pub(super) put_in: Vec<(Text, Text)>,
     // the last word before worked out, and what of
     word_before: Option<WordBefore>,
     // the commit this action's text was learned as
@@ -118,9 +118,6 @@ struct WordBefore {
     last: Option<Text>,
     word: Text,
 }
-
-// the commits [TableSession::followed] holds at most: a run past it loses the first ones' word before, no more
-const FOLLOWED: usize = 256;
 
 fn letter(c: u16) -> bool {
     (b'a' as u16..=b'z' as u16).contains(&c)
@@ -174,7 +171,7 @@ impl<'d> TableSession<'d> {
             predictor_after: Text::new(),
             journal,
             words: TableRun::default(),
-            followed: Vec::new(),
+            put_in: Vec::new(),
             word_before: None,
             written_by: None,
             predictions_at: 0,
@@ -339,7 +336,7 @@ impl<'d> TableSession<'d> {
         self.predicting(|p, parts, _| p.predict(parts));
     }
 
-    fn wrote_text(&mut self, text: &[u16], entry: Option<Entry>) {
+    pub(super) fn wrote_text(&mut self, text: &[u16], entry: Option<Entry>) {
         let learning = self.learning;
         self.predictions.wrote(text, entry, learning);
     }
@@ -347,6 +344,11 @@ impl<'d> TableSession<'d> {
     // `wrote`: put in, then journaled
     pub(super) fn wrote(&mut self, text: &[u16], entry: Option<Entry>, commit: Option<Commit>) {
         self.wrote_text(text, entry);
+        self.wrote_down(text, commit);
+    }
+
+    // [text], put in already, journaled as [commit]
+    pub(super) fn wrote_down(&mut self, text: &[u16], commit: Option<Commit>) {
         self.written_by = commit.as_ref().map(|c| c.seq);
         let learning = self.learning;
         self.journaled(|j, r| j.committed(r, text, commit, learning, None));
@@ -386,13 +388,21 @@ impl<'d> TableSession<'d> {
     // the run [action] went on or ended, learned from as it ends; [prev]: the word before [action]
     fn ran(&mut self, action: &Action, s: Snapshot, verified: bool, prev: Text) -> Snapshot {
         let composing = !self.input_empty();
-        if let Some(by) = self.written_by {
-            if self.followed.len() >= FOLLOWED {
-                self.followed.remove(0);
-            }
-            self.followed.push((by, prev));
+        let by = self.written_by;
+        let words = std::mem::take(&mut self.put_in);
+        if words.is_empty() {
+            self.words.followed(action, &s, verified, composing, by, by.map(|_| prev).unwrap_or_default());
+            self.learn_runs();
+            return s;
         }
-        self.words.followed(action, &s, verified, composing, self.written_by);
+        let sentence: usize = words.iter().map(|w| w.0.len()).sum();
+        for (word, prev) in words {
+            self.words.word_committed(&word, by, prev);
+            self.learn_runs();
+        }
+        // a mark that put it in
+        let rest = Snapshot { commit: s.commit[sentence..].to_vec(), ..s.clone() };
+        self.words.followed(action, &rest, verified, composing, by, Text::new());
         self.learn_runs();
         s
     }
@@ -405,9 +415,6 @@ impl<'d> TableSession<'d> {
         }
         if let Some(run) = &alone {
             self.learn_run(run, true);
-        }
-        if ended.is_some() {
-            self.followed.clear();
         }
     }
 
@@ -440,10 +447,8 @@ impl<'d> TableSession<'d> {
             if deleted || self.shared.blocked(&word) || self.shared.blocked(&typed) {
                 continue;
             }
-            let start = run[at.start].1;
-            let prev = self.followed.iter().rev().find(|(by, _)| Some(*by) == start).map(|f| f.1.clone());
-            let by = run[at].iter().rev().find_map(|c| c.1);
-            self.learn_word(&word, &typed, mine, &prev.unwrap_or_default(), by);
+            let by = run[at.clone()].iter().rev().find_map(|c| c.1);
+            self.learn_word(&word, &typed, mine, &run[at.start].2, by);
         }
     }
 
@@ -1352,6 +1357,7 @@ impl<'d> TableSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         self.habits().pin(&self.here(), &item.text, &[], on);
+        self.sentence.forget_words();
         // back to the first page, unlike a block or a forget: a pin is first there
         self.update();
         self.snapshot(Text::new(), true)
@@ -1461,14 +1467,7 @@ impl<'d> TableSession<'d> {
             };
             let picks = if guessed { Vec::new() } else { vec![pick] };
             // an import put in twice is the user's own wherever it was typed
-            let imported = if item.in_table() {
-                None
-            } else {
-                let pending = h.pending_reading(&item.text);
-                self.language
-                    .as_ref()
-                    .and_then(|l| l.user.with(|u| u.and_then(|u| u.imported_entry_of(&item.text, pending.as_deref()))))
-            };
+            let imported = if item.in_table() { None } else { self.import_of(&item.text) };
             let word = match &imported {
                 Some(e) => Word::new(item.text.clone(), e.spelled()),
                 None => Word::new(self.simplify(&item.text), Text::new()),
@@ -1481,6 +1480,13 @@ impl<'d> TableSession<'d> {
         // typed again with the same keys, its own row is the correction (形码看键)
         self.wrote(&item.text, entry, commit);
         item.text.clone()
+    }
+
+    // [text], which is not the table's, as an import has it
+    pub(super) fn import_of(&self, text: &[u16]) -> Option<Entry> {
+        let pending = self.habits().pending_reading(text);
+        let l = self.language.as_ref()?;
+        l.user.with(|u| u.and_then(|u| u.imported_entry_of(text, pending.as_deref())))
     }
 
     pub(super) fn clear(&mut self) {
