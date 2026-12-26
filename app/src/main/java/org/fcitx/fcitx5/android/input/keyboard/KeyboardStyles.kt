@@ -7,9 +7,11 @@ package org.fcitx.fcitx5.android.input.keyboard
 import android.content.Context
 import androidx.core.content.edit
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs
 import org.fcitx.fcitx5.android.engine.rs.RustKeyboardStyles
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.scene.layout.OnSplit
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
@@ -108,4 +110,12 @@ object KeyboardStyles {
             putString(underKey(landscape).key, state.under.name)
         }
     }
+}
+
+/** Whether a keyboard draws a layout as split: it stays in place on a screen where it splits. Asked once a layout, as a style changed since makes the keyboard anew. */
+class SplitInPlace(private val context: Context) {
+    private val of = HashMap<String, Boolean>()
+
+    operator fun invoke(layout: SceneLayout): Boolean =
+        of.getOrPut(layout.id) { KeyboardStyles.splits(KeyboardArea.screen(context), layout.id) && KeyboardStyles.inPlace(layout.id) }
 }

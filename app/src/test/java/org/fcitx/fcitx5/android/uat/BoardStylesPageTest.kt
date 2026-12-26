@@ -105,6 +105,7 @@ class BoardStylesPageTest {
     @Test
     @Uat("LS-88")
     fun aBackupBringsEachBoardsOwnBack() {
+        layout("mine", "17 键")
         KeyboardStyles.setOwn(landscape = true, "nine", true)
         KeyboardStyles.setOwn(landscape = false, "mine", false)
         val phone = PhoneSettings(PreferenceManager.getDefaultSharedPreferences(appContext), folder.newFolder("config"))

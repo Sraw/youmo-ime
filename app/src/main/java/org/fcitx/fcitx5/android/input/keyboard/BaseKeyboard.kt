@@ -645,12 +645,7 @@ abstract class BaseKeyboard(
         columns.place()
     }
 
-    /** Drawn as split: [layout] stays in place on a screen where it splits (a style changed since makes the keyboard anew). */
-    protected fun splitInPlace(layout: SceneLayout): Boolean = splitOf.getOrPut(layout.id) {
-        KeyboardStyles.splits(KeyboardArea.screen(context), layout.id) && KeyboardStyles.inPlace(layout.id)
-    }
-
-    private val splitOf by lazy(LazyThreadSafetyMode.NONE) { HashMap<String, Boolean>() }
+    protected val splitInPlace by lazy(LazyThreadSafetyMode.NONE) { SplitInPlace(context) }
 
     protected open fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env =
         SceneEnvs.of(this, look, theme.isDark, width, height, Input(), marks = keyMarks(layout))

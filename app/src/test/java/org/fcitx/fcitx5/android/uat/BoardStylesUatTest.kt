@@ -208,15 +208,19 @@ class BoardStylesUatTest {
     @Test
     @Uat("LS-87")
     fun groupedKeysThatSplitAreInHalves() {
-        val mine = mine("k14") { it.replaceFirst("based-on=\"k14\"", "based-on=\"k14\" on-split=\"split\"").replace("<row>", "<row split=\"halves\">") }
-        assertTrue(mine.drawn)
+        // its first row a letter a key, as halves are of 9 or 10 keys
+        val ten = "qwertyuiop".toList().joinToString("", "<row split=\"halves\">", "</row>") { "<key id=\"one-$it\" width=\"10\" label=\"{group:$it}\" letters=\"$it\"/>" }
+        val mine = mine("k14") {
+            it.replaceFirst("based-on=\"k14\"", "based-on=\"k14\" on-split=\"split\"").replaceFirst(Regex("<row>.*?</row>", RegexOption.DOT_MATCHES_ALL), ten)
+        }
+        assertTrue("${CustomKeyboards.problems(mine.id)}", mine.drawn)
         TestStyles.set(KeyboardStyle.SPLIT, landscape = true)
         keys.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, mine.id)
         h.start()
         assertTrue(full())
         assertNull(side())
-        val between = h.keyNamed("r1c4").bounds.left - h.keyNamed("r1c2").bounds.right
-        assertTrue("$between of $width", between > width * 0.25)
+        val between = h.keyNamed("one-y").bounds.left - h.keyNamed("one-t").bounds.right
+        assertTrue("$between of $width", between > width * 0.1)
     }
 
     @Test

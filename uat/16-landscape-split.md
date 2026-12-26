@@ -302,7 +302,7 @@
 ### LS-87 [P1] 每个键盘单独设置：自己的布局用自己的设置
 - **前提**：导入一个九键的布局，用在拼音；总的样式普通。
 - **操作**：给它的横屏选分体；再只给九键选分体；换一个写了 `on-split="none"` 的；换一个读不出的。
-- **预期**：自己选了分体就靠一边、旁边有侧区，英文照样占满；只给九键选时它不跟；写了 `none` 的分体时也占满；读不出、暂用九键的跟九键的设置。14 键的布局写了 `on-split="split"`、行写了 `split="halves"` 的，分体时占满宽度、分成两半。
+- **预期**：自己选了分体就靠一边、旁边有侧区，英文照样占满；只给九键选时它不跟；写了 `none` 的分体时也占满；读不出、暂用九键的跟九键的设置。自己分组的布局写了 `on-split="split"`、十个键的行写了 `split="halves"` 的，分体时占满宽度、那一行分成两半。
 - **JVM**：`BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull`、`BoardStylesUatTest.aUsersNeverTakesItsBasesOwn`、`BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth`、`BoardStylesUatTest.groupedKeysThatSplitAreInHalves`、`BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn`。
 
 ### LS-88 [P1] 每个键盘单独设置：这一页列出哪些键盘；备份带上

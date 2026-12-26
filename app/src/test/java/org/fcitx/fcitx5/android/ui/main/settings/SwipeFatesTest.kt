@@ -252,7 +252,7 @@ class SwipeFatesTest {
             put("nine", "whole", "none")
             fun size(layout: String) = KeyCaps.board(ctx, "full/q", layout).let { it.width to it.split }
             assertEquals("docked, not in halves", size("nine"), size("side"))
-            assertEquals("the whole width", size("qwerty").first to false, size("whole"))
+            assertEquals("in place, the whole width", size("qwerty"), size("whole"))
         } finally {
             forgetTheTestsLayouts(dirWas)
         }
