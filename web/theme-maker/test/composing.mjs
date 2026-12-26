@@ -18,8 +18,8 @@ export const LAYOUT = {
 };
 
 /**
- * [field] of [tab] is composed in while [edit] changes another control in place, then while [redraw] has the tab drawn
- * anew; [name]: the attribute of the source it is kept in.
+ * [field] of [tab] is composed in while [edit] changes another control in place, then while [redraw] asks for the
+ * tab drawn anew; [name]: the attribute of the source it is kept in.
  */
 export async function composing({ b, js, check, url, what, open, tab, name, field, edit, redraw }) {
   const { until, fresh } = helpers({ b, js, url });
@@ -64,5 +64,7 @@ export async function composing({ b, js, check, url, what, open, tab, name, fiel
   await js(redraw);
   await wait(500);
   const [letters, focused] = await state();
-  check(letters === 'ni' && focused, what + ': the tab drawn anew while composing, the letters and the focus kept: ' + letters + ' ' + focused);
+  check(letters === 'ni' && focused, what + ': the tab to be drawn anew while composing, the letters and the focus kept: ' + letters + ' ' + focused);
+  const last = await end('再见');
+  check(last[0] === '再见' && await js(`(${field}) !== window.__field`) && await kept('再见'), what + ': the word chosen after that, once, and the tab drawn then: ' + last);
 }

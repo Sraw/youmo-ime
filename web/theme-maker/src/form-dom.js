@@ -65,12 +65,20 @@
       if (again) again.focus({ preventScroll: true });
     }
 
+    // an input method's letters not chosen yet are the field's text once it is taken away: the tab waits for the word
+    let composed = null;
+    let waiting = false;
+    edit.addEventListener('compositionstart', (e) => { composed = e.target; });
+    edit.addEventListener('compositionend', () => { composed = null; if (waiting) rebuildSoon(); });
+
     // redrawn a task later: on touch the old field's change fires inside the next tap's mousedown, before focus moves
     let rebuilding = null;
     function rebuildSoon() {
       clearTimeout(rebuilding);
       rebuilding = setTimeout(() => {
         const a = document.activeElement;
+        waiting = !!composed && composed === a;
+        if (waiting) return;
         const typed = typedIn(a) && a === dirty && tab().contains(a) ? { value: a.value, from: a.selectionStart, to: a.selectionEnd, key: controlKey(a) } : null;
         show();
         const b = document.activeElement;
