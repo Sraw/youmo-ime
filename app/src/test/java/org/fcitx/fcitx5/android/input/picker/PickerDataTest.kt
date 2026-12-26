@@ -83,13 +83,32 @@ class PickerDataTest {
             "../ios/Keyboard/Symbols.swift" to Regex("""^ +SymbolCategory\(id: "(\w+)", name: "[^"]+", symbols: \[(.*)]\),?$"""),
             "../harmony/entry/src/main/ets/ime/Symbols.ets" to Regex("""^ +new SymbolCategory\('(\w+)', '[^']+', \[(.*)]\),?$"""),
         ).forEach { (path, line) ->
-            val there = File(path).readLines().mapNotNull { line.find(it) }.map { m ->
-                // each a string in double quotes, of escapes only \" and \\
-                m.groupValues[1] to Regex(""""((?:[^"\\]|\\.)+)"""").findAll(m.groupValues[2])
-                    .map { it.groupValues[1].replace(Regex("""\\(.)"""), "$1") }.toList()
-            }
+            val there = File(path).readLines().mapNotNull { line.find(it) }.map { m -> m.groupValues[1] to strings(m.groupValues[2]) }
             assertEquals("$path: the categories", here.map { it.first }, there.map { it.first })
             here.zip(there).forEach { (a, b) -> assertEquals("$path: ${a.first}", a.second, b.second) }
         }
+    }
+
+    // each in double quotes, of escapes only \" and \\
+    private fun strings(list: String): List<String> = Regex(""""((?:[^"\\]|\\.)+)"""").findAll(list)
+        .map { it.groupValues[1].replace(Regex("""\\(.)"""), "$1") }.toList()
+
+    // kept by hand as the symbols are
+    @Test
+    fun iosAndHarmonyHaveTheSameEmoticonsAndEmojiTabs() {
+        val emoticons = PickerData.Emoticon.map { (category, faces) -> listOf(category.label) + faces }
+        assertEquals(6, emoticons.size)
+        val tabs = listOf(PickerData.RecentlyUsedCategory.id) + PickerData.EmojiCategories.keys
+        val drawn = listOf(
+            "../ios/Keyboard/Panels/EmojiData.swift" to Regex("""^ +EmojiCategory\(id: "(\w+)", name: "([^"]+)", icon: "([^"]+)"\),?$"""),
+            "../harmony/entry/src/main/ets/ime/EmojiData.ets" to Regex("""^ +new EmojiCategory\('(\w+)', '([^']+)', '([^']+)'\),?$"""),
+        ).map { (path, tab) ->
+            val lines = File(path).readLines()
+            val face = Regex("""^ +[(\[]("(?:[^"\\]|\\.)+", \["\S.*"])[)\]],?$""")
+            assertEquals("$path: the emoticons", emoticons, lines.mapNotNull { face.find(it) }.map { strings(it.groupValues[1]) })
+            lines.mapNotNull { tab.find(it) }.map { it.groupValues.drop(1) }
+        }
+        assertEquals("the tabs", tabs, drawn[0].map { it[0] })
+        assertEquals("the tabs' names and pictures", drawn[0], drawn[1])
     }
 }
