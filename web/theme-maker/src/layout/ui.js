@@ -714,6 +714,9 @@
     if ($('selected').textContent !== say) $('selected').textContent = say;
   }
 
+  const { typedIn } = window.YoumoFormDom;
+  const form = window.YoumoFormDom.keeper($('edit'), { tab: () => $('tab-' + tab), show: () => showTab(tab) });
+
   function showTab(t) {
     tab = t;
     for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === t));
@@ -723,10 +726,7 @@
     const el = $('tab-' + t);
     const kids = render(t);
     if (!kids) return;
-    const key = el.contains(document.activeElement) && document.activeElement.matches(CONTROLS) ? controlKey(document.activeElement) : null;
-    el.replaceChildren(...kids);
-    const again = key && [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-    if (again) again.focus({ preventScroll: true });
+    form.redraw(() => el.replaceChildren(...kids));
   }
 
   // nodes kept, values updated, so the field being typed in, its caret and a touch keyboard over it stay
@@ -737,80 +737,7 @@
     tidy();
     const kids = render(tab);
     if (!kids) return;
-    const fresh = h('div', {}, ...kids);
-    const active = document.activeElement;
-    const skip = !external && el.contains(active) && typedIn(active) && active === dirty ? active : null;
-    const key = el.contains(active) && active.matches(CONTROLS) ? controlKey(active) : null;
-    const same = el.childNodes.length === fresh.childNodes.length && [...fresh.childNodes].every((n, i) => sync(el.childNodes[i], n, skip));
-    if (!same) { rebuildSoon(); return; }
-    if (key && !el.contains(document.activeElement)) {
-      const again = [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
-      if (again) again.focus({ preventScroll: true });
-    }
-  }
-
-  let dirty = null;
-  const typedIn = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|range|color|file)$/.test(el.type)));
-  const CONTROLS = 'input, select, textarea, button';
-
-  // a part whose data-key differs is replaced whole, never kept with stale handlers
-  function sync(to, from, skip) {
-    if (to.nodeType !== from.nodeType || to.nodeName !== from.nodeName) return false;
-    if (to.nodeType === Node.TEXT_NODE) { if (to.data !== from.data) to.data = from.data; return true; }
-    if (to.nodeType !== Node.ELEMENT_NODE) return true;
-    if (to.dataset.key !== from.dataset.key) {
-      if (to.contains(skip)) return false;
-      to.replaceWith(from);
-      return true;
-    }
-    const kids = to.childNodes.length === from.childNodes.length;
-    if (!to.matches(CONTROLS) && !to.querySelector(CONTROLS) && !from.querySelector(CONTROLS)) {
-      if (!kids || !to.isEqualNode(from)) to.replaceWith(from);
-      return true;
-    }
-    if (!kids || (to.tagName === 'INPUT' && to.type !== from.type)) return false;
-    // read before the children: an <option> synced across is moved out of [from], and its value with it
-    const value = 'value' in from ? from.value : undefined;
-    const checked = from.checked;
-    for (let i = from.childNodes.length - 1; i >= 0; i--) if (!sync(to.childNodes[i], from.childNodes[i], skip)) return false;
-    if (to.className !== from.className) to.className = from.className;
-    if (to.matches(CONTROLS) && to !== skip) {
-      if (value !== undefined && to.value !== value) to.value = value;
-      if (to.checked !== checked) to.checked = checked;
-      to.disabled = from.disabled;
-      to.title = from.title;
-      for (const name of ['placeholder', 'list']) {
-        if (to.getAttribute(name) !== from.getAttribute(name)) {
-          if (from.hasAttribute(name)) to.setAttribute(name, from.getAttribute(name)); else to.removeAttribute(name);
-        }
-      }
-    }
-    return true;
-  }
-
-  // redrawn a task later: on touch the old field's change fires inside the next tap, before focus moves
-  let rebuilding = null;
-  function rebuildSoon() {
-    clearTimeout(rebuilding);
-    rebuilding = setTimeout(() => {
-      const el = $('tab-' + tab);
-      const a = document.activeElement;
-      const typed = typedIn(a) && a === dirty && el.contains(a) ? { value: a.value, from: a.selectionStart, to: a.selectionEnd, key: controlKey(a) } : null;
-      showTab(tab);
-      const b = document.activeElement;
-      if (typed && typedIn(b) && controlKey(b) === typed.key && b.value !== typed.value) {
-        b.value = typed.value;
-        dirty = b;
-        try { b.setSelectionRange(typed.from, typed.to); } catch (e) { /* a number field has no caret */ }
-      }
-    }, 0);
-  }
-
-  function controlKey(c) {
-    const row = c.closest('.row, li, p');
-    const what = row && row.querySelector('.what');
-    const inRow = row ? [...row.querySelectorAll(CONTROLS)].indexOf(c) : -1;
-    return c.tagName + '|' + (what ? what.textContent : '') + '|' + (c.getAttribute('aria-label') || '') + '|' + inRow + '|' + (what ? '' : c.textContent || c.type);
+    form.update(h('div', {}, ...kids), external);
   }
 
   async function ownBottom(include) {
@@ -1633,12 +1560,6 @@
     });
     $('undo').addEventListener('click', () => { typed(); if (history.canUndo) { history.undo(); changed(true); } });
     $('redo').addEventListener('click', () => { typed(); if (history.canRedo) { history.redo(); changed(true); } });
-    $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
-    $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
-    // typed back to what it was: no change event, so the field is let go on leaving it
-    let focusValue = null;
-    $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
-    $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || !history || document.querySelector('dialog[open]')) return;
       const k = e.key.toLowerCase();

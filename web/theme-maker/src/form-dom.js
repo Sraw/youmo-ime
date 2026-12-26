@@ -6,10 +6,10 @@
 
   /** What finds a control again in a tab drawn anew: its row and place, not its index, as rows added or removed shift that. */
   function controlKey(c) {
-    const row = c.closest('label.row, .group, p, li, tr');
+    const row = c.closest('.row, .group, p, li, tr');
     const what = row && row.querySelector('.what');
     const inRow = row ? [...row.querySelectorAll(CONTROLS)].indexOf(c) : -1;
-    return c.tagName + '|' + (what ? what.textContent : '') + '|' + inRow + '|' + (what ? '' : c.textContent || c.type);
+    return c.tagName + '|' + (what ? what.textContent : '') + '|' + (c.getAttribute('aria-label') || '') + '|' + inRow + '|' + (what ? '' : c.textContent || c.type);
   }
 
   // keeps [to]'s nodes; false where the controls differ (the tab is redrawn); [skip] keeps the field being typed in
@@ -18,7 +18,7 @@
     if (to.nodeType === Node.TEXT_NODE) { if (to.data !== from.data) to.data = from.data; return true; }
     if (to.nodeType !== Node.ELEMENT_NODE) return true;
     // a control's handlers hold what it was drawn for: where that differs the part is replaced, never kept with stale handlers
-    const what = (e) => (e.matches('label.row') ? e.querySelector('.what')?.textContent ?? null : null);
+    const what = (e) => (e.matches('.row') ? e.querySelector('.what')?.textContent ?? null : null);
     if (to.dataset.key !== from.dataset.key || what(to) !== what(from)) {
       if (to.contains(skip)) return false;
       to.replaceWith(from);
@@ -40,6 +40,10 @@
       if (to.checked !== checked) to.checked = checked;
       to.disabled = from.disabled;
       to.title = from.title;
+      for (const name of ['placeholder', 'list']) {
+        if (to.getAttribute(name) === from.getAttribute(name)) continue;
+        if (from.hasAttribute(name)) to.setAttribute(name, from.getAttribute(name)); else to.removeAttribute(name);
+      }
     }
     return true;
   }
