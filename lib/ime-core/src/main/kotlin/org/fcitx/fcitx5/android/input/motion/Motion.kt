@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.motion
 
-/** The keyboard's one motion scale: every animation takes length and curve from here; nothing typed is animated; at most 150 ms. */
+/** The keyboard's one motion scale: every animation is one of these; the lengths are Rust's; nothing typed is animated. */
 enum class Motion {
     /** A long press's characters, a candidate's menu. */
     Short,
