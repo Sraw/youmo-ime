@@ -66,7 +66,7 @@ fn keypad(action: &str) -> bool {
         .is_some_and(|n| (n.len() == 1 && n.as_bytes()[0].is_ascii_digit()) || KEYPAD.contains(&n))
 }
 
-/// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts` and layoutTap.
+/// What the keyboard does of a key it has no name for, as KeyboardActs.ets's `act`.
 fn acts(action: &str) -> bool {
     COMMANDS.contains(&action) || typed(action) || keypad(action) || youmo_board::layout_tap::of(action).is_some()
 }
@@ -402,6 +402,7 @@ fn cell(c: user::Cell) -> LayoutCell {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
     fn example(id: &str) -> String {
         let path = format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR"));
@@ -564,12 +565,15 @@ mod tests {
         );
     }
 
-    // contract: KeyRules.ets's SYMS, KEYPAD, COMMANDS and typedBy's patterns are what the keyboard does; `acts` copies
-    // them, so a key the keyboard learns or drops changes the page's 鸿蒙版还不支持 with it
+    // contract: KeyRules.ets's SYMS, KEYPAD and typedBy's patterns, and the sends KeyboardActs.ets's act names, are what the
+    // keyboard does; `acts` copies them, so a key the keyboard learns or drops changes the page's 鸿蒙版还不支持 with it
     #[test]
     fn the_rules_copied_are_key_rules_own() {
-        let ets = format!("{}/../../../harmony/entry/src/main/ets/ime/KeyRules.ets", env!("CARGO_MANIFEST_DIR"));
-        let ets = fs::read_to_string(ets).unwrap();
+        let source = |name: &str| {
+            let path = format!("{}/../../../harmony/entry/src/main/ets/ime/{name}.ets", env!("CARGO_MANIFEST_DIR"));
+            fs::read_to_string(path).unwrap()
+        };
+        let ets = source("KeyRules");
         let quoted = |name: &str| -> Vec<String> {
             let at = ets.find(&format!("const {name}:")).unwrap();
             let end = at + ets[at..].find(';').unwrap();
@@ -579,7 +583,14 @@ mod tests {
         let keys = |name: &str| -> Vec<String> { quoted(name).into_iter().step_by(2).collect() };
         assert_eq!(keys("SYMS"), SYMS);
         assert_eq!(keys("KEYPAD"), KEYPAD);
-        assert_eq!(quoted("COMMANDS"), COMMANDS);
+        // the nine keys' 1 is the engine's; `layout:` comes with any board
+        let acts = source("KeyboardActs");
+        let act = &acts[acts.find("\n  act(key: KeyNode, send: string)").unwrap()..];
+        let act = &act[..act.find("\n  }\n").unwrap()];
+        let named: BTreeSet<&str> =
+            act.split("send === '").skip(1).filter_map(|s| s.split('\'').next()).filter(|s| *s != "1").collect();
+        assert_eq!(named, COMMANDS.into_iter().filter(|c| !c.starts_with("layout:")).collect());
+        assert!(act.contains("this.showLayout(") && act.contains("send.substring('layout:'.length)"));
         for pattern in [r"/^code:U\+([0-9A-F]{4,6})$/", r"/^(keypad|sym):(\d)$/"] {
             assert!(ets.contains(pattern), "{pattern}");
         }

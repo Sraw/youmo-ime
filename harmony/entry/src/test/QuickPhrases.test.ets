@@ -6,7 +6,7 @@ import { notWhole } from '../main/ets/common/ClipTake';
 import { linesOf } from '../main/ets/common/Lines';
 import { CLIPBOARD_PAGE, HOME_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../main/ets/common/InputMethods';
 import { SCHEMES_PAGE } from '../main/ets/common/OpenedFiles';
-import { keypadItem, keypadKey } from '../main/ets/ime/KeyRules';
+import { keypadKey } from '../main/ets/ime/KeyRules';
 import { QuickRow, rowsAt, rowsUpTo } from '../main/ets/ime/QuickRows';
 import { CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_UNLIMITED, Getter, Settings, settingsAfter } from '../main/ets/common/Settings';
 import { preferences } from '@kit.ArkData';
@@ -134,11 +134,6 @@ export default function quickPhrasesTest() {
     it('aNumberBoardsDigitIsAKeypadsInQuickInput', 0, () => {
       expect(keypadKey('2')).assertEqual('keypad:2');
       expect(keypadKey('.')).assertEqual('.');
-    });
-
-    it('theNumberBoardsColumnHasAKeypadsKeysAndMarksAsTheyAre', 0, () => {
-      expect(['+', '-', '*', '/', ',', '=', '.'].every((c: string) => keypadItem(c))).assertTrue();
-      expect(['%', ':', '(', ')', '#', '2'].some((c: string) => keypadItem(c))).assertFalse();
     });
 
     it('settingsNotReadRecordNothingButAFavouriteStillGoesBackToTheRecent', 0, () => {
