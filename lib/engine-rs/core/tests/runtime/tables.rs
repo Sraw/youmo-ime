@@ -863,8 +863,12 @@ fn wubis_codes_typed_on_end_are_a_sentence_where_told_a_glide_among_them() {
             ("".into(), "fcu b".into(), "去了".into())
         );
         let s = e.sent(WUBI, GLIDE, &glide_of(&[("fcu", "去")]));
-        assert_eq!((text(&s.commit), text(&s.preedit)), ("".into(), "fcu b fcu".into()));
+        assert_eq!((text(&s.commit), text(&s.preedit)), ("".into(), "fcu b'fcu".into()));
         assert_eq!(text(&e.keys(WUBI, " ").commit), "去了去");
+        // after one code too, which would run on into the glide's
+        e.keys(WUBI, "b");
+        let s = e.sent(WUBI, GLIDE, &glide_of(&[("fcu", "去")]));
+        assert_eq!((text(&s.preedit), text(&e.keys(WUBI, " ").commit)), ("b'fcu".into(), "了去".into()));
     });
 }
 

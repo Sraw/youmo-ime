@@ -33,6 +33,8 @@ struct Went {
     first: bool,
     five: bool,
     micros: Vec<i64>,
+    /// A key put in the middle, and its Backspace.
+    middle: Vec<i64>,
     miss: String,
 }
 
@@ -138,10 +140,24 @@ impl Typist {
             [&lossy(&codes.join(&u16::from(b' '))), &s.expected, &lossy(&row), &lossy(&read.join(&u16::from(b' ')))]
                 .map(String::as_str)
                 .join("\t");
+        let middle = Self::edited(session, &codes, letters);
         session.apply(&Action::Reset);
         let five = read.contains(&expected);
         let keys = codes.iter().map(Vec::len).sum();
-        Some(Went { chars: code_point_count(&expected), keys, first, five, micros, miss })
+        Some(Went { chars: code_point_count(&expected), keys, first, five, micros, middle, miss })
+    }
+
+    // the times of a key typed in the middle of [codes] and of its Backspace
+    fn edited(session: &mut TableSession, codes: &[Text], letters: Option<&NineKeyLetters>) -> Vec<i64> {
+        let keys = codes.concat();
+        session.apply(&Action::Step(-((keys.len() / 2) as i32)));
+        let key = Action::key(letters.map_or(keys[0], |l| l.key(keys[0])));
+        let timed = |action: Action| {
+            let started = Instant::now();
+            session.apply(&action);
+            started.elapsed().as_micros() as i64
+        };
+        [key, Action::Backspace].map(timed).into()
     }
 }
 
@@ -190,7 +206,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         return Ok(0);
     }
     println!(
-        "table\tkeys\tcodes\ttier\thalf\tsentences\tuntyped\tfirst\tfive\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us"
+        "table\tkeys\tcodes\ttier\thalf\tsentences\tuntyped\tfirst\tfive\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us\tmiddle p95 us\tmiddle slowest us"
     );
     let mut missed = Vec::new();
     for how in codes.split(',') {
@@ -212,7 +228,10 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         let sum = |f: fn(&Went) -> usize| typed.iter().map(|w| f(w)).sum::<usize>();
         let mut micros: Vec<i64> = typed.iter().flat_map(|w| w.micros.iter().copied()).collect();
         micros.sort_unstable();
-        let time = |p| percentile(&micros, p).unwrap_or(0).to_string();
+        let mut middle: Vec<i64> = typed.iter().flat_map(|w| w.middle.iter().copied()).collect();
+        middle.sort_unstable();
+        let of = |times: &[i64], p| percentile(times, p).unwrap_or(0).to_string();
+        let time = |p| of(&micros, p);
         let row = [
             name.to_string(),
             keys.into(),
@@ -229,6 +248,8 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
             time(95),
             time(99),
             time(100),
+            of(&middle, 95),
+            of(&middle, 100),
         ];
         println!("{}", row.join("\t"));
         missed.extend(typed.iter().filter(|w| !w.first).map(|w| format!("{how}\t{}", w.miss)));

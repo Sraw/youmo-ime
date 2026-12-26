@@ -307,3 +307,64 @@ fn a_sentence_takes_so_many_keys_and_no_more() {
     let put = t.keys(" ");
     assert!(code_point_count(&put.commit) >= 16 && put.preedit.is_empty());
 }
+
+#[test]
+fn a_part_picked_with_the_cursor_left_in_it_is_whole_for_a_key_a_backspace_and_a_space() {
+    let typist = Typist::new();
+    let picked = || {
+        let mut t = typing(&typist, sentences());
+        t.keys("gkihaaaa");
+        t.act(Action::Step(-2));
+        hold(&mut t, 1);
+        let s = pick(&mut t, "恭恭敬敬");
+        assert_eq!((row(&s).as_str(), s.cursor), ("gkih 恭恭敬敬", -1));
+        t
+    };
+    let mut t = picked();
+    assert_eq!((row(&t.keys("g")).as_str(), first(&mut t).as_str()), ("gkih 恭恭敬敬 g", "事恭恭敬敬一"));
+    let mut t = picked();
+    assert_eq!(row(&t.act(Action::Backspace)).replace(' ', ""), "gkihaaaa");
+    assert_eq!(first(&mut t), "事工");
+    assert_eq!(lossy(&picked().keys(" ").commit), "事恭恭敬敬");
+}
+
+#[test]
+fn a_wildcards_word_picked_again_goes_with_its_keys_all_the_same() {
+    let typist = Typist::new();
+    let mut t = typing(&typist, sentences());
+    t.keys("gzihwqvb");
+    hold(&mut t, 0);
+    let s = pick(&mut t, "事");
+    assert_eq!(row(&s), "事 wqvb");
+    hold(&mut t, 0);
+    let s = t.act(Action::Backspace);
+    assert_eq!((row(&s).as_str(), first(&mut t).as_str()), ("wqvb", "你好"));
+}
+
+#[test]
+fn what_no_word_reads_is_put_in_as_typed_before_a_mark_and_by_a_space() {
+    let typist = Typist::new();
+    // q and v start no code here
+    let mut t = typing(&typist, sentences());
+    let s = t.keys("wqvbqqg");
+    assert_eq!((lossy(&s.commit), s.handled), (String::new(), true));
+    let s = t.keys(",");
+    assert_eq!((lossy(&s.commit).as_str(), s.handled, row(&s).as_str()), ("你好qqg", false, ""));
+    // nothing left to choose from
+    let mut t = typing(&typist, sentences());
+    t.keys("gqqgg");
+    pick(&mut t, "一");
+    assert_eq!(listed(&mut t), Vec::<String>::new());
+    let s = t.keys(" ");
+    assert_eq!((lossy(&s.commit).as_str(), row(&s).as_str()), ("一qqgg", ""));
+}
+
+#[test]
+fn a_code_with_a_cut_after_it_goes_on_to_no_longer_one() {
+    let typist = Typist::new();
+    let mut t = typing(&typist, sentences());
+    t.keys("wqvbgki");
+    assert!(listed(&mut t).contains(&"你好事".to_string()));
+    t.keys("'");
+    assert!(!listed(&mut t).contains(&"你好事".to_string()));
+}

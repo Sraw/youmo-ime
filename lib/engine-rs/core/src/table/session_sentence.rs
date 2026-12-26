@@ -129,6 +129,14 @@ impl Sentence {
         input.iter().zip(taps).enumerate().map(cell).collect()
     }
 
+    // [word] for the keys [from] to [to], in place of what was chosen of any of them
+    fn choose(&mut self, from: usize, to: usize, word: Word) {
+        let guessed = self.pieces.iter().any(|p| p.guessed && (p.from, p.to) == (from, to));
+        self.pieces.retain(|p| p.to <= from || to <= p.from);
+        let place = self.pieces.partition_point(|p| p.from < from);
+        self.pieces.insert(place, Piece { from, to, word, guessed });
+    }
+
     // a key put in at, or ([on] false) taken from, place [at]
     fn moved(&mut self, at: usize, on: bool) {
         let to = |place: usize| if on { place + 1 } else { place - 1 };
@@ -390,6 +398,10 @@ impl<'d> TableSession<'d> {
     fn unfinished(&mut self, graph: &Graph, table: &TableDictionary) -> Vec<(Reading, Text)> {
         let end = self.input.len();
         let mut all: Vec<(Reading, Text)> = Vec::new();
+        // a code with 分词 after it is done
+        if self.sentence.cuts.contains(&end) {
+            return all;
+        }
         for from in end.saturating_sub(table.max_length - 1)..end - 1 {
             let run = &graph.cells()[from..];
             if run.iter().any(|c| c.chosen.is_some()) || run[1..].iter().any(|c| c.cut) {
@@ -513,6 +525,9 @@ impl<'d> TableSession<'d> {
                 self.input.remove(from);
                 self.taps.remove(from);
                 self.sentence.moved(from, false);
+                if let Some(s) = self.slips.as_mut() {
+                    s.deleted(from);
+                }
             }
             self.fixed.retain(|f| !(from..to).contains(&f.at));
             self.fixed.iter_mut().filter(|f| f.at >= to).for_each(|f| f.at -= to - from);
@@ -532,11 +547,10 @@ impl<'d> TableSession<'d> {
         if let Some(h) = self.sentence.held.take() {
             let item = Item { text: self.filled_now(self.template_of(item), &item.text), ..item.clone() };
             let word = self.word_picked(&item);
-            self.sentence.pieces.retain(|p| p.to <= h.from || h.to <= p.from);
-            let place = self.sentence.pieces.partition_point(|p| p.from < h.from);
-            let piece = Piece { from: h.from, to: h.to, word, guessed: false };
-            self.sentence.pieces.insert(place, piece);
+            self.sentence.choose(h.from, h.to, word);
             self.let_go(h);
+            // it may have been left among the keys now one word's
+            self.cursor_to(self.cursor, false);
             self.update();
             return Text::new();
         }
@@ -545,10 +559,7 @@ impl<'d> TableSession<'d> {
         let begun = self.sentence.begun(self.input.len());
         if listed.to < self.input.len() {
             let (from, to, word) = listed.words.into_iter().next().expect("a word");
-            // what was chosen of the keys it takes goes with them
-            self.sentence.pieces.retain(|p| p.to <= from || to <= p.from);
-            let place = self.sentence.pieces.partition_point(|p| p.from < from);
-            self.sentence.pieces.insert(place, Piece { from, to, word, guessed: false });
+            self.sentence.choose(from, to, word);
             self.cursor = self.input.len();
             self.update();
             return Text::new();
@@ -557,6 +568,36 @@ impl<'d> TableSession<'d> {
         let first = self.sentence.pieces.iter().filter(|p| p.to <= begun);
         let mut text: Text = first.flat_map(|p| p.word.text(&table)).collect();
         text.extend(listed.text);
+        self.clear();
+        self.wrote(&text, None, None);
+        text
+    }
+
+    /// Whether every key typed has its word in what is listed first.
+    pub(super) fn sentence_read(&self) -> bool {
+        self.sentence.listed.first().is_some_and(|l| l.to == self.input.len())
+    }
+
+    /// What is typed put in where some of its keys have no word: the sentence as far as it reads, then the words chosen
+    /// and the letters of the rest, in the order typed.
+    pub(super) fn sentence_as_is(&mut self) -> Text {
+        let table = self.table.clone();
+        let graph = &self.sentence.graph;
+        let read = (0..=self.input.len()).rev().find_map(|to| Some((to, graph.readings(to, 1, &table).pop()?)));
+        let (mut at, mut text) = read.map_or((0, Text::new()), |(to, r)| (to, r.text(&table)));
+        let letters = self.sentence_letters();
+        while at < self.input.len() {
+            match self.sentence.pieces.iter().find(|p| p.from == at) {
+                Some(p) => {
+                    text.extend(p.word.text(&table));
+                    at = p.to;
+                }
+                None => {
+                    text.push(letters.get(at).copied().unwrap_or(self.input[at]));
+                    at += 1;
+                }
+            }
+        }
         self.clear();
         self.wrote(&text, None, None);
         text

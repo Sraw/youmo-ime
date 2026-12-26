@@ -363,8 +363,8 @@ fn table<'d>(
         }
         Some(BlockScope::UnderCode)
     });
-    // a glide after a typed code picks its first candidate: the next code is the glide's; in a sentence it goes on
-    let between = if sentence { Action::Step(i32::MAX) } else { Action::Pick(0) };
+    // a glide after a typed code picks its first candidate: the next code is the glide's; in a sentence it is parted
+    let between = if sentence { Action::key(SEPARATOR) } else { Action::Pick(0) };
     let g = GlideSession::new(session, between, read).blocked(coarse_held_back(parts)).block_other(block_other);
     Ok(Some(Box::new(g)))
 }

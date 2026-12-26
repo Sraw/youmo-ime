@@ -70,7 +70,7 @@ pub struct TableSession<'d> {
     pub(super) phrases: PhraseBook,
     look_up_mode: Rc<Cell<bool>>,
     look_up: Option<PinyinLookUp<'d>>,
-    slips: Option<TableSlips>,
+    pub(super) slips: Option<TableSlips>,
     pub(super) input: Text,
     // on keys of several letters: what [input] may be, and how each of its taps weighs its key's
     pub(super) search: RefCell<Search>,
@@ -1112,9 +1112,9 @@ impl<'d> TableSession<'d> {
     // the first candidate on the page shown (the first of all where that is an emoji); none where only phrases are
     fn auto_commit(&mut self) -> Text {
         if self.sentence.on {
-            return match self.at(0) {
+            return match self.at(0).filter(|_| self.sentence_read()) {
                 Some(first) => self.sentence_pick(&first),
-                None => self.take(None),
+                None => self.sentence_as_is(),
             };
         }
         let item = if self.has_entry() { self.first_shown() } else { None };
@@ -1172,7 +1172,11 @@ impl<'d> TableSession<'d> {
             self.predictions.last_entry = None;
             return self.snapshot(Text::new(), false);
         }
-        // space on a code with no candidate drops it
+        // space on a code with no candidate drops it, but a sentence is more than a code to lose
+        if self.whole_shown() && self.at(0).is_none() {
+            let text = self.sentence_as_is();
+            return self.snapshot(text, true);
+        }
         if !self.has_entry() {
             let text = self.take(None);
             return self.snapshot(text, true);
