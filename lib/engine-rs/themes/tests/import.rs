@@ -620,9 +620,11 @@ fn an_encrypted_sogou_skin() {
     assert!(matches!(&r, Refused::Skin(e) if e.reason == Reason::SogouEncrypted), "{r:?}");
     assert!(!p.themes().exists() || fs::read_dir(p.themes()).unwrap().count() == 0);
     #[cfg(not(feature = "sealed-skins"))]
-    assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤是加密的，导入不了：请换一个皮肤");
-    let page = said::refused_with_page(&r, "a.ssf");
-    assert_eq!(page, "这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入");
+    {
+        assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤是加密的，导入不了：请换一个皮肤");
+        let page = said::refused_with_page(&r, "a.ssf");
+        assert_eq!(page, "这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入");
+    }
     // with it the codec is asked to open the cipher text past the header (Plain's opens none)
     #[cfg(feature = "sealed-skins")]
     assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）");
