@@ -609,7 +609,7 @@ as `wire.rs`'s bytes, the encoding Android's and HarmonyOS's painters read. The 
 text and sends it each time, the last few read kept in the module, so there is nothing to free. `web/theme-maker/src/engine/`
 is the page's side: `bytes.js` (the encoding), `canvas.js` (`CanvasMeasurer`, measureText's boxes; `CanvasPainter`,
 ScenePainter op for op) and `engine.js` (`YoumoEngine`, which checks the page's values). Skins and themes 3.0 are still
-converted by `lib/keyboard-scene`'s Kotlin/JS (`jsMain`'s `YoumoSkins`, behind `YoumoEngine`'s `convert30` and `skin…`).
+converted by `lib/keyboard-scene`'s Kotlin/JS (`jsMain`'s `YoumoSkins`, behind `YoumoEngine`'s `convert30` and `skin…`), run when one of them is first asked for).
 wasm cannot unwind: a panic traps, that question answers `ok: false` with what it said, and the next has a new instance
 (one is kept made, as an old Chromium makes none at once on the page's thread).
 `./gradlew :lib:keyboard-scene:youmoEngine` (cargo with rustup's `wasm32-unknown-unknown`) writes
