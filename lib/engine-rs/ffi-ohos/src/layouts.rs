@@ -5,6 +5,7 @@ use youmo_board::im_keyboards::{self, Chosen, CustomChoice};
 use youmo_board::{custom_layouts, scene_groups};
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
+use youmo_scene::layout::model::OnSplit;
 use youmo_scene::layout::{check, table_keys, user};
 use youmo_scene::wire::{self, ThemeText};
 
@@ -61,6 +62,8 @@ pub struct UserLayout {
     pub tables: Vec<String>,
     /// The keyboard it is typed as.
     pub typed_as: String,
+    /// What a split does to it: split (in halves), side or none.
+    pub on_split: String,
     /// Its letters' groups where they are no keyboard's of the app's, for the engine.
     pub own_keys: Vec<String>,
 }
@@ -138,6 +141,12 @@ pub fn read(text: &str) -> Option<UserLayout> {
             .map(String::from)
             .collect(),
         typed_as: boards::name(im_keyboards::typed_as(&choice)),
+        on_split: match l.on_split {
+            OnSplit::Split => "split",
+            OnSplit::Side => "side",
+            OnSplit::None => "none",
+        }
+        .into(),
         own_keys: if choice.drawn && l.family == "grouped" { own_keys(&l) } else { Vec::new() },
         author: meta.and_then(|m| shown(&m.author)),
         version: meta.and_then(|m| shown(&m.version)),

@@ -76,7 +76,17 @@ async function launch(shell, name) {
   const send = (method, params = {}, sessionId = undefined) => new Promise((resolve, reject) => {
     const n = ++id;
     waiting.set(n, (m) => (m.error ? reject(new Error(method + ': ' + m.error.message)) : resolve(m.result)));
-    ws.send(JSON.stringify({ id: n, method, params, sessionId }));
+    const ask = () => ws.send(JSON.stringify({ id: n, method, params, sessionId }));
+    ask();
+    if (method !== 'Page.navigate') return;
+    // on a loaded machine a headless Chromium now and then never answers this one, and does when asked again
+    let left = 12;
+    const again = setInterval(() => {
+      if (waiting.has(n) && left-- > 0) return ask();
+      clearInterval(again);
+      if (waiting.delete(n)) reject(new Error('Page.navigate: no answer in 60 s: ' + params.url));
+    }, 5000);
+    again.unref();
   });
   // the profile taken away once Chrome is gone: while it exits it still writes there (ENOTEMPTY now and then)
   const exited = new Promise((r) => proc.once('exit', r));

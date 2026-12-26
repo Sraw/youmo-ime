@@ -575,13 +575,22 @@ when a tab is pressed is in the draft or asked about, and what opens on coming b
   A big file put in within the last half second before closing can still be lost.
 - A page 后退 gives back older than this window's draft is loaded anew. 新建 and the draft's question take `#pages` in while open, so the tabs work over them.
 
+The layout page's preview offers the theme maker's draft (正在做的主题, `making` in `src/layout/ui.js`), its choice until another is made; it only reads that draft.
+- The kept choice is `making` also while there is no draft that draws; the default theme is drawn and shown then. So a theme begun later is taken up, and nothing is asked.
+  A draft's environment says `chosen`; one without it is from before this choice was there, and its Material is read as `making`.
+- The layout does not wait for it: a draft that is damaged, past the format's sizes or never answered leaves the default theme.
+- It is read as the page opens and on coming back to the window, by the draft's id (`draftHead`), and again a second later: the other page writes as it is hidden.
+  A read that fails leaves what is shown and is asked again on the next look.
+- The theme's `<layout>`s are not given to the engine. Its picture is laid under the bar and the keys as one, as the app has it, though this page draws no bar.
+`test/tabs-theme.mjs` (run by `tabs-smoke.mjs`) holds this.
+
 `node web/theme-maker/test/tabs-smoke.mjs` (CI's `web` job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it (`tabs-lost.mjs`: what must not be lost), and holds
 the top parts to one place on both pages at five sizes. Headless Chromium loads a page again on 后退, so a page given back as it was is told by the event alone.
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.
 `src/drawn.js` is what both the theme maker's preview and the skill's `preview` draw around the engine's scenes (the theme's
-picture blurred and dimmed, the toolbar's buttons, a sample pop-up): change it there, never in one of the two. The pet's place in
+picture blurred and dimmed, which the layout page draws too, the toolbar's buttons, a sample pop-up): change it there, never in one of them. The pet's place in
 the skill's picture is still its own, rougher sum.
 `test/skill.test.mjs` (node, needs the built engine; with the others) unpacks that zip and runs it as an agent does: every
 example passes its check, files the app refuses give an error and exit code 1, every element and attribute the readers in

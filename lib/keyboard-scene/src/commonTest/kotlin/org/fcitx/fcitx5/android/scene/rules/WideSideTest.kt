@@ -49,11 +49,11 @@ class WideSideTest {
         val w = 673
         val k = SplitKeyboard.dockWidth(w)
         val pad = minOf(k, w - k - SplitKeyboard.SWAP_DP)
-        assertEquals(Wide(w - k, Area(AreaKind.PAD, 0, pad)), SplitKeyboard.wide(true, WideSide.PAD, docked(Dock.RIGHT, w), true, w))
-        assertEquals(Wide(0, Area(AreaKind.PAD, w - pad, pad)), SplitKeyboard.wide(true, WideSide.PAD, docked(Dock.LEFT, w), true, w))
-        val tablet = SplitKeyboard.wide(true, WideSide.PAD, docked(Dock.RIGHT, 1280), true, 1280)
+        assertEquals(Wide(w - k, Area(AreaKind.PAD, 0, pad)), SplitKeyboard.wide(WideSide.PAD, docked(Dock.RIGHT, w), true, w))
+        assertEquals(Wide(0, Area(AreaKind.PAD, w - pad, pad)), SplitKeyboard.wide(WideSide.PAD, docked(Dock.LEFT, w), true, w))
+        val tablet = SplitKeyboard.wide(WideSide.PAD, docked(Dock.RIGHT, 1280), true, 1280)
         assertEquals(SplitKeyboard.DOCK_MAX_DP, tablet?.area?.widthDp)
-        assertNull(SplitKeyboard.wide(true, WideSide.PAD, docked(Dock.RIGHT, w), false, w))
+        assertNull(SplitKeyboard.wide(WideSide.PAD, docked(Dock.RIGHT, w), false, w))
     }
 
     @Test
@@ -64,25 +64,46 @@ class WideSideTest {
         val x = (w - k - 2 * c) / 2
         assertEquals(
             Wide(x + c, Area(AreaKind.COLUMNS, x, k + 2 * c)),
-            SplitKeyboard.wide(true, WideSide.COLUMNS, docked(Dock.LEFT, w), true, w),
+            SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, w), true, w),
         )
-        assertEquals(Wide((w - k) / 2, null), SplitKeyboard.wide(true, WideSide.COLUMNS, docked(Dock.RIGHT, w), false, w))
+        assertEquals(Wide((w - k) / 2, null), SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.RIGHT, w), false, w))
     }
 
     @Test
-    fun noneFullAPhoneOneHandedAndFloatingKeepTodays() {
+    fun aPhoneOnItsSideHasTheAreaTooWhereThereIsRoom() {
+        val k = SplitKeyboard.dockWidth(780)
+        assertEquals(Area(AreaKind.PAD, 780 - k, k), SplitKeyboard.wide(WideSide.PAD, docked(Dock.LEFT, 780), true, 780)?.area)
+        assertEquals(AreaKind.COLUMNS, SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, 780), true, 780)?.area?.kind)
+        assertNotNull(SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, 448), true, 448))
+        assertNull(SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, 447), true, 447))
+        assertNull(SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, 447), false, 447))
+    }
+
+    @Test
+    fun noneFullOneHandedAndFloatingKeepTodays() {
         val w = 914
-        assertNull(SplitKeyboard.wide(true, WideSide.NONE, docked(Dock.RIGHT, w), true, w))
-        assertNull(SplitKeyboard.wide(false, WideSide.PAD, docked(Dock.RIGHT, w), true, w))
-        assertNull(SplitKeyboard.wide(false, WideSide.COLUMNS, docked(Dock.RIGHT, w), true, w))
-        assertNull(SplitKeyboard.wide(true, WideSide.PAD, docked(Dock.FULL, w), true, w))
-        assertNull(SplitKeyboard.wide(true, WideSide.PAD, null, true, w))
+        assertNull(SplitKeyboard.wide(WideSide.NONE, docked(Dock.RIGHT, w), true, w))
+        assertNull(SplitKeyboard.wide(WideSide.PAD, docked(Dock.FULL, w), true, w))
+        assertNull(SplitKeyboard.wide(WideSide.PAD, null, true, w))
     }
 
     @Test
     fun aPadTooNarrowForItsKeysIsNotDrawn() {
-        assertNotNull(SplitKeyboard.wide(true, WideSide.PAD, docked(Dock.RIGHT, 600), true, 600))
+        assertNotNull(SplitKeyboard.wide(WideSide.PAD, docked(Dock.RIGHT, 600), true, 600))
         val p = Placement(Dock.RIGHT, SplitKeyboard.dockWidth(480))
-        assertNull(SplitKeyboard.wide(true, WideSide.PAD, p, true, 480))
+        assertNull(SplitKeyboard.wide(WideSide.PAD, p, true, 480))
+    }
+
+    @Test
+    fun noSideKeyGoesUnderACutout() {
+        val w = 851
+        val k = SplitKeyboard.dockWidth(w)
+        val left = SplitKeyboard.wide(WideSide.PAD, docked(Dock.LEFT, w), true, w, 56 to 30)!!
+        assertEquals(0 to w - 30, left.boardXDp to left.area!!.let { it.xDp + it.widthDp })
+        val right = SplitKeyboard.wide(WideSide.PAD, docked(Dock.RIGHT, w), true, w, 56 to 30)!!
+        assertEquals(w - k to 56, right.boardXDp to right.area!!.xDp)
+        val columns = SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, w), true, w, 56 to 30)!!.area!!
+        assertEquals(56 + (w - 86 - columns.widthDp) / 2, columns.xDp)
+        assertNull(SplitKeyboard.wide(WideSide.COLUMNS, docked(Dock.LEFT, 448), true, 448, 1 to 0))
     }
 }

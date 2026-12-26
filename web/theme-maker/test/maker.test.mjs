@@ -203,6 +203,8 @@ test('only images the theme names are decoded, each within its role\'s sides, al
   const huge = { ...files, 'src.png': pngHeader(8000, 8000) };
   assert.deepEqual(M.decodableImages(L, FORMAT, M.doc(xml, huge)), ['src.png']);
   assert.deepEqual(M.decodableImages(L, FORMAT, M.doc(xml, huge), ['key']), ['k.png']);
+  // a converted skin's picture is its own cut: a cut where cuts are asked for
+  assert.deepEqual(M.decodableImages(L, FORMAT, M.doc('<theme name="t"><picture src="p.png"><cut orientation="portrait" file="p.png"/></picture></theme>', { 'p.png': pngHeader(1000, 600) }), ['key', 'picture']), ['p.png']);
   // many big images: decoded only while the budget lasts
   const many = Array.from({ length: 10 }, (_, i) => 'p' + i + '.png');
   const all = '<theme name="t">' + many.map((n) => '<style select="qwerty/' + n[1] + '" fill="image(' + n + ', 0 0 0 0, 3x)"/>').join('') + '</theme>';

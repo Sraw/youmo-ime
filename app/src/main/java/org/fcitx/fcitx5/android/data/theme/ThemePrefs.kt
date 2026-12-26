@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.input.keyboard.SplitDock
 import org.fcitx.fcitx5.android.input.keyboard.WideSide
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.input.theme.KeyStyleChoice
+import org.fcitx.fcitx5.android.ui.main.settings.theme.BoardStylesRow
 
 class ThemePrefs(sharedPreferences: SharedPreferences) :
     ManagedPreferenceCategory(R.string.theme, sharedPreferences) {
@@ -175,6 +176,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
     val keyboardStyleUnderPortrait = StyleKey(sharedPreferences, "keyboard_style_portrait_under").apply { register() }
     val keyboardStyleUnderLandscape = StyleKey(sharedPreferences, "keyboard_style_landscape_under").apply { register() }
 
+    /** youmo-board's `board_styles`, 每个键盘单独设置. */
+    val boardStyles = StyleKey(sharedPreferences, "board_styles").apply { register() }
+
     init {
         ManagedPreferenceUi.Choice(
             R.string.keyboard_style_portrait, "keyboard_style_portrait_list", KeyboardStyles.LABELS,
@@ -190,6 +194,7 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
             unset = { KeyboardStyles.unset(landscape = true) },
             watched = listOf(keyboardStyleLandscape, keyboardStyleUnderLandscape),
         ).registerUi()
+        BoardStylesRow(BOARD_STYLES_ROW).registerUi()
     }
 
     // turned, the window covers a cutout either way (no strip of the app beside the keys): on, the keys run under it;
@@ -380,6 +385,8 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         const val SIZES_FOLLOW_MIGRATED = "keyboard_sizes_follow_migrated"
 
         const val KEYBOARD_STYLE_MIGRATED = "keyboard_style_migrated"
+
+        const val BOARD_STYLES_ROW = "board_styles_page"
 
         /** Kept for 0.6.0. */
         const val SPLIT_KEYBOARD_060 = "split_keyboard"

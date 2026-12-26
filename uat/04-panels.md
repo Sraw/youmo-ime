@@ -35,6 +35,12 @@
 - **JVM**：`PanelUatTest.thePanelOpensOnTheRecentlyUsedTillACategoryIsPicked`（三次打开亮的分类）、`PickerDataTest.theEnglishTabHasNoDigitsButTheEnglishCommaAndFullStop`（英文一栏没有数字、有 `,` `.`）、`PanelUatTest.theCategoryPickedIsKeptForTheNextStart`（点过的分类重新建键盘后还在；只是重新打开不算点过；记着的分类已没有时照没点过处理）、`PickerDataTest.everySymbolCategoryIsFoundAgainByItsId`（每个分类按自己的 id 记、按 id 找回原处）；设备上不跑。
 - **iOS**：FlowsUatHarnessTests.testTheCategoryTheSymbolsOpenOn。
 
+### PAN-111 [P1] iPhone：长按符号面板里的符号，弹出别的写法
+- **前提**：iOS，B0。
+- **操作**：点 **符** → 「英文」，长按 `,`，不滑直接松手；再点 **符** → 「英文」，长按 `,`，手指滑到另一个上松手；再长按 `,`，滑到弹出的字外面松手；点 **符**，在「最近」里长按刚打的那个；长按一个没有别的写法的（如「→」）。长按出来后上下滑。
+- **预期**：长按后符号上方弹出同类的（`,` 是 `.` `?` `!` `:` `;` 等，`$` 是 `¢` `€` `£` 等），和安卓的一样、次序一样，没有铅笔；弹出时振一下，滑到别的上轻振一下；松手打出那一个并回到字母（栏上锁着时留在面板里），「最近」里记的是打出的那个；在外面松手不打字、面板还在。「最近」里的和没有别的写法的，长按不弹。弹着时列表不跟着滑。VoiceOver 下这些写法在操作菜单里。
+- **iOS**：MotionHarnessTests.testASymbolHeldGivesItsVariants；手势本身手工。
+
 ### PAN-30 [P0] 符号面板里点的括号成对，⌫ 一起删
 - **前提**：B0（**通用输入 → 括号和引号成对输入，光标停在中间** 开着，默认）。
 - **操作**：点 **符**，点"中文"分类，点「《」；看框和光标；再点 ⌫。换"括号"分类，逐个点 〖 〘 ❨ ❲ ❴ « ‹ ❛ ❝ 「 （ 【，每点一个后点 ⌫。

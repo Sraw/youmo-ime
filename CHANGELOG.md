@@ -29,6 +29,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **手机横屏分体时，九键旁边也有数字侧区了**：以前只有展开的折叠屏和平板有，手机上空着。跟着 **宽屏时窄键盘旁边** 走，不想要就选「空着」，也可以选「两侧符号栏」；14 键、18 键、笔画、注音九键一样。放不下时照旧空着。安卓、鸿蒙。
+- **每个键盘能单独选普通还是分体**：**外观 → 大小与样式** 多了一页 **每个键盘单独设置**，26 键、九键、14 键、18 键、乱序17、笔画、注音全键盘、注音九键，还有自己导入的字母布局，竖屏、横屏各选「跟着总的设置」「普通」「分体」。比如总的选普通、九键横屏选分体：横过来九键旁边有数字区，26 键照样占满、不分成两半。没选过的跟着总的设置，和以前一样。安卓、鸿蒙。
+- **导入的 26 键布局，分体时改成靠一边**：布局文件里没写 `on-split` 的，以前分体时铺满宽度，现在和九键一样靠一边、旁边是数字侧区。想照旧铺满就写 `on-split="none"`，想分成两半写 `on-split="split"`。安卓、鸿蒙。
 - **长按一个键就能改它的长按**：按住键弹出的字上面多了一条画着铅笔的窄条，手指滑到它上面再松手，就打开 **按键字符和快捷键** 里这个键的编辑框。按住不动松手，打出的还是第一个。安卓、鸿蒙都有；iPhone 不允许键盘打开 App，没有这一条（[帮助](docs/keyboard.md)）。
 - **安卓：长按弹出的字，手指往下滑出去不再直接关掉**：滑出去什么也不选，弹出的字还在，滑回来接着选；在外面松手不打字、收起。长按和滑动弹出的菜单也一样。和鸿蒙、iPhone 一致。
 - **鸿蒙、iPhone 的设置能搜索了**：点右上角的 **🔍**（鸿蒙在 App 的 **设置** 页，iPhone 在 App 首页），打设置的名字、选项、快捷命令或常见的别的叫法，点结果就打开那一页、滚到那一行闪一下；返回时搜的字和结果都还在。和安卓一样。
@@ -128,15 +131,21 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone 的候选栏和安卓一样了**：太长的候选（第一个除外）写到半条栏宽就截成「…」，后面的候选看得见，点了、读屏念的还是整个；英文的词三个一排、一样宽；开着 **空格上屏联想词** 时标出空格会上哪一个；长拼音跟着光标滚，也能左右拖着看；展开候选里也有五笔这些的编码提示；在 ⌄ 上往下滑收起键盘；只说一句的提示停 1 秒，不再停 3 秒。
 - **鸿蒙、iPhone：主题带的布局用上了**：主题包里的注音、笔画、乱序17、表情、展开的候选（鸿蒙还有宽屏旁边的数字区、符号栏）按主题的画，以前画的是自带的；导入时写明有哪几块、哪些用不上，26 键、九键这些没有全部放进 外观 → 布局（iPhone 是 设置 → 布局）时也说一声。和安卓一样；只是太大的一块（超过 64 KB 或 500 个键）不用，画自带的。
 - **鸿蒙、iPhone：按键边框选「无边框」时，自带主题的空格、回车和安卓一样还看得见**；滑动弹出的菜单照主题画图标；键上设了很长的字，气泡会缩小、截短，不再比键盘还宽。
+- **做键盘的网页能用正在做的主题预览**：在 **做主题** 里做到一半的主题，换到 **做键盘** 就照它画，深色浅色都有，**主题** 里多一项 **正在做的主题**，随时能换成别的。打开的 `.theme` 也画出背景图和它自己的图标了。
 
 ### 修复
 
 - 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
 - **显示成圆点的内容，从分享面板里复制不再变成能看见的**：剪贴板里长按它点 **分享**，再点系统面板里的「复制」，剪贴板里原来会多出一条不打圆点的；现在照样是圆点、还是一条。
+- **iPhone：长按符号面板里的符号有同类的了**：`$` 弹出 `¢` `€` `£`，`1` 弹出 `¹` `½`，滑过去松手就打出来，和安卓一样。「最近」一栏里的点了就是，长按没有。
+- **鸿蒙、iPhone：长按出的字符框和菜单从按的键上展开**，不再一下子跳出来；主题写了气泡、长按框、菜单的动效时照主题的来，和安卓一样。打字快时气泡不播。**禁用动画** 和系统的减弱动态效果照样管用。
+- iPhone：**单手模式** 换边时键盘滑过去，退出时展开，不再直接跳过去。
+- iPhone：打开剪贴板、表情、⋯ 这些面板时宠物藏起来，和安卓一样；手指刚碰过键盘、候选栏时扫到宠物不算点它；设了双击时，点了宠物马上按键，先做宠物的事再打字；两根手指按着宠物不算；长按拿起宠物时振一下。
 - **鸿蒙：系统字号调大后，键盘上方提示的按钮又点得到了**：提示的字多时，后面的 **去导入**、**撤销** 被挤出屏幕，现在字折行，按钮总是完整的。
 - **鸿蒙：在终端应用里打字和安卓一样了**：HiSH、Termony、RSSH、云枢终端、Electerm、Shell360、LeanTTY、Sshairy 里，中文标点默认半角（切换只管终端），打的命令不学，括号不成对，英文不提示、不改，好几行的内容不粘贴进去、免得当场执行（[说明](docs/faq.md#在终端里)）。
 - **鸿蒙：数字、电话、日期、验证码框里切到英文，也提示单词了**。验证码框里只提示，不改正、不大写，也不学。
 - 鸿蒙：手机发热或开着省电模式时，增强语音说完一段出一段，不再越说越慢。
+- 用增强语音点麦克风说话，手机发热、开着省电模式（安卓）或者识别中途变慢（安卓、鸿蒙）时，说完马上点结束，最后一段（只说一句就是整句）会没了，还提示「没有听清」；现在先识别完再上屏。还没上屏就离开输入框的，会说一声没有上屏。
 - 鸿蒙、安卓：语音说到一半换了框，「两点半」和「2:30」、「三比二」和「3:2」这样写法不同的数字，提示的后半句接得更准。鸿蒙上语音没写进去时又打了字，能确定框里没有的那段会提示，不再丢掉；说不准有没有的只写出来（「可能没上屏：…」），没有 **放到这里**，免得打两遍。
 - **读屏念得出单手模式、悬浮键盘开没开**：鸿蒙的 **⋯** 面板里这两个和 **手写**、**按键音**、**振动**、**单词提示** 都没念状态，iPhone 的 **⋯** 面板和工具栏里单手模式没念。
 - **有的主题选中的格子看不清字**：简蓝、素雅的深色版里，长按弹出的符号选中后是白底白字；现在换成和 **⋯** 面板亮起的按钮一样的颜色。清心、橙风、墨灰、奶油这些主题里太淡的选中格子、首选词、候选编号也加深了一点。安卓、鸿蒙、iPhone 一样。
@@ -245,6 +254,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：在剪贴板面板删掉一条后，候选栏不再提示粘贴它；历史上限设成 0 时，面板写明复制的内容不会留下。
 - 鸿蒙：正在写双拼方案时从别的应用打开文件，写了一半的不再丢；从键盘编辑关键词和内容都一样、只有注释不同的快速输入，打开的是点的那条。
 - 鸿蒙：主题里很大的按键图片，圆角和边不再画歪。
+- 鸿蒙：**宽屏时窄键盘旁边** 选「两侧符号栏」时，中间的九键不再看不见、点不到。
 - 鸿蒙：「刚才没上屏的」提示着时换输入法，提示和那段字都留着；词库没能读出来的提示也不再盖掉它。
 - 鸿蒙：键盘面板上选中的一格、输入法和 **确定**，浅色主题下也看得清；读屏念得出选了哪个输入法、文本编辑的 **选择** 开没开。
 - 鸿蒙：**关于 → 使用说明** 打开的是这一版的说明。
@@ -274,13 +284,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **What a swipe or a long press shows is what it types; only a tap is code**: while Chinese is typed, a letter, digit, `'`, `*` or `;` swiped or picked from a long press goes in as itself, after the first candidate (`woyou`, then 3 swiped, is 我有3). Before, some went into the code, digits picked a candidate and z swiped up split the syllable. U held still opens 拆字, and 注音's nine keys still take the symbols and ˙ held as code. English, hardware keyboards and taps are unchanged.
 - **A swipe or a long press can be another key's tap**: **Key** in **Key characters and shortcuts** takes a letter or `;` `'` `*` `/`. X swiped up as **Key** z looks a word up by pinyin in 五笔.
 - **Repeat the last text** types what last went in again: a word, a sentence, a symbol, an emoji or a paste. Nothing from a password or private field is kept, and it is forgotten as the keyboard is put away.
-- **The cursor one step left, right, up or down** can be a swipe too (left and right alone on iPhone).
+- **The cursor one step left, right, up or down** can be a swipe too.
 - **More commands** for a key's swipe, a scroll list, two fingers or the pet: the **2nd / 3rd candidate**, **Chinese/English**, **switch to a named input method**, **new line** (a line break, not Return), **delete the word before**, **kaomoji**, **clipboard favourites**, **one-handed mode**, **key sound** and **key vibration**. On Android, HarmonyOS and iPhone.
 - iPhone: **hold Return** and let go to break the line, now also where Return is Send (it used to send), as does 换行 in the locked clipboard. An app that itself sends once it sees a line break in the text still does.
 - **HarmonyOS: the toolbar's key sound and vibration buttons work**: a tap did nothing before, the setting never written.
 
 ### Smaller changes
 
+- **The number area beside the nine keys on a phone turned too**: with the split style, only an unfolded foldable or a tablet had it and a phone's other side stayed empty. It follows **宽屏时窄键盘旁边** (**空着** leaves it empty, **两侧符号栏** puts symbol columns either side); the 14 and 18 keys, strokes and zhuyin nine keys too. Where there is no room it stays empty. Android, HarmonyOS.
+- **Each keyboard its own style, normal or split**: **外观 → 大小与样式** has a new page, **每个键盘单独设置**: the 26 keys, the nine, 14 and 18 keys, 乱序17, strokes, zhuyin, zhuyin nine keys and the letter layouts you imported, each upright and turned: follow the general setting, normal or split. With normal in general and split for the nine keys turned, the nine keys have the number area beside them and the 26 keys still fill the width. What you leave alone follows the general setting, as before. Android, HarmonyOS.
+- **Imported 26-key layouts now dock at a side when split**: one whose file has no `on-split` used to fill the width; it now sits at a side as the nine keys do, with the number area beside it. Write `on-split="none"` to fill the width as before, or `on-split="split"` for two halves. Android, HarmonyOS.
 - **HarmonyOS and iPhone have the first-run guide**: how to turn the keyboard on, which input methods to tick, pinyin's keyboard and Shuangpin's scheme, restoring a backup, and a few pages of features, as on Android; someone already typing with it is not led through it after an update. An update is followed by an introduction of its large changes (0.8.0's this time), until **以后不再显示** is ticked; earlier ones are under **关于 → 版本介绍**.
 - **A key's long press can be changed from the key**: over the characters a held key shows there is now a narrow strip with a pencil. Slide up onto it and let go: the key's editor in **按键字符和快捷键** opens. Letting go without moving still types the first character. On Android and HarmonyOS; iPhone does not let a keyboard open its app, so it has no pencil.
 - **Android: sliding down off a held key no longer closes its characters for good**: nothing is picked and they stay open; slide back to pick again, or let go there to type nothing and close them. The menus a long press or a swipe opens do the same. As on HarmonyOS and iPhone.
@@ -351,6 +364,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Words merged into the base dictionary can be typed by strokes**, with **分词**, after the dictionary's own. On HarmonyOS and iPhone, Wubi and the other tables with rules for words could not type them either and now do, as on Android; after the update open the app once and it prepares them in the background.
 - **HarmonyOS, iPhone: the layouts a theme brings are used**: its zhuyin, stroke, Luan17, emoji and expanded-candidate boards (on HarmonyOS the wide screen's number pad and symbol columns too) are drawn instead of the built-in ones; importing says which there are and which are not used, and tells you when its 26-key, nine-key and such boards did not all go into Appearance → Layouts (Settings → Layouts on iPhone). As on Android, except that one too large (over 64 KB or 500 keys) is not used and the built-in one is drawn.
 - **HarmonyOS, iPhone: with borderless keys the built-in themes keep their space bar and Return visible**, as on Android; the menu a swipe opens is drawn with the theme's icons; a very long text set on a key has a bubble made smaller and cut, no longer wider than the keyboard.
+- **The layout page of the website previews in the theme being made**: what is under way on the theme page is drawn there, light and dark, as one more choice (正在做的主题) under 主题. A `.theme` opened there is now drawn with its background picture and its own icons too.
 
 ### Fixes
 
@@ -422,6 +436,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Theme maker page**: on the background tab, checking whether the letters are readable no longer makes the page stall after each change.
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
+- With the phone hot or saving power (Android), or recognition slowed mid-talk (Android, HarmonyOS), the enhanced voice tapped to end right after the last words lost all said since the last pause, a short sentence whole, and said nothing was heard; it is now recognized first, then typed. The field left before any of it is typed, you are told it was not.
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).
 - Restoring a tampered backup no longer makes the HarmonyOS or iPhone keyboard quit as it opens.
@@ -471,6 +486,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - HarmonyOS, iPhone: **清掉最近** also takes what was used in that time out of 最近 in the emoji, emoticon and symbol panels, as on Android; it stayed before.
+- HarmonyOS: with **宽屏时窄键盘旁边** on 两侧符号栏 the nine keys between the columns could not be seen or tapped.
 - HarmonyOS: emoji, emoticons and symbols tapped in the app's own boxes (the settings search, an entry being edited) no longer go into 最近, as on Android.
 - HarmonyOS: opening the **基础词库** page mends a damaged file of the merged dictionaries whose words could not be typed; some damage went unseen before.
 - A character half written by hand in a box of a web page no longer goes on in another box whose text is as long. Android only.

@@ -96,14 +96,14 @@ class PanelActions(
     // bar TalkBack's focus goes back to the new view's button
     fun toggleOneHanded(fromBar: Boolean = false) {
         val s = screen
-        val splitBefore = KeyboardStyles.of(s).splits
+        val madeBefore = KeyboardStyles.madeWith(s)
         if (fromBar) service.focusAfterStyleRebuild = ToolbarButton.OneHanded
         try {
             KeyboardStyles.toggleOneHanded(s)
         } finally {
             service.focusAfterStyleRebuild = null
         }
-        val rebuilt = KeyboardStyles.of(s).splits != splitBefore
+        val rebuilt = KeyboardStyles.madeWith(s) != madeBefore
         if (!fromBar && !rebuilt) windowManager.attachWindow(KeyboardWindow)
     }
 

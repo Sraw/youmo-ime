@@ -217,7 +217,7 @@ class ZhuyinKeyboard(
             // the format as it is: the engine fills its place (getString with no arguments formats nothing)
             a11ySpace = context.getString(R.string.a11y_key_space_with_ime),
         ).withReturn()
-        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, texts = texts, marks = keyMarks(layout))
+        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, split = splitInPlace(layout), texts = texts, marks = keyMarks(layout))
     }
 
     // last: the scene reads the state above

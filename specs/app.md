@@ -262,7 +262,7 @@ Long 150: nothing longer than 150 ms, the owner's rule of 2026-10-23; going is t
 curves' interpolators): no literal durations. Android's 移除动画 or 禁用动画 makes each instant. What
 typing does is never animated: a key's preview, the candidates changing, a layout switched (the
 pickers included), the bar going from idle to candidates. Short: the long-press keys and a
-candidate's menu growing out of what was pressed (`popIn`, `utils/Views.kt`), a notice replaced. Medium: a
+candidate's menu growing out of what was pressed (the board's `popup_motion`, below), a notice replaced. Medium: a
 notice coming, one window for another (`InputWindowManager`, unless the window sets its own), the
 idle bar's views and the ⋯ icon. Long: the candidates expanded (`GridExpandedCandidateWindow`'s
 slide from the top) and the whole keyboard moving.
@@ -349,6 +349,10 @@ sunk, the bar's end), its fade, the keyboard shown or the keys' writing (`Keyboa
 the pet's whole box, so TalkBack exploring over a corner pet's see-through part finds the pet, not the key. A corner or
 bar-end pet decodes its `tap` sheet and cells with no gesture set too, the gestures being settable with the keyboard up;
 `tap` is the first state dropped under the frame budget after `drag`.
+The iPhone's `PetView` (`ios/Keyboard/KeyboardPet.swift`) keeps the same rules by the same owner and gate
+(`ffi-ios/src/pet_door.rs`): `coverPet` hides it with every timer of its own while a panel or the gate has the keys' place,
+`TapFeel` tells it of the fingers that are not its own (`other_finger`), a key or such a finger runs a tap that waits before what
+they do (`tap_now`), and a second finger on it cancels (uat MN-105).
 
 A theme's popups move too (060-render-p3 A2), asked of the engine (`SceneBuilder.popupMotion`, a `PopupMotion`):
 `appear` on `popup`, `preview` or `menu` (`fade`, `scale` from 60% or `rise` 12dp, each faded in, 0–250 ms, the
@@ -356,11 +360,20 @@ app's enter curve) and `transition` on `popup` or `preview`, the fade it goes in
 view's `animate()` (`PopupMoves`: alpha, scale about the key's middle, translation; nothing drawn again); a focus
 moved is a new scene in the same view and plays nothing again, and a finger slides over a long press's keys while
 they come up (focus follows the finger's position, not the view's scale). Without `appear` a long press's keys and a
-menu pop in as ever (`popIn`) and a bubble shows at once; without `transition` a popup goes at once. A bubble
+menu grow from 90% over Short and a bubble shows at once; without `transition` a popup goes at once. A bubble
 replaced by a long press's keys or a menu goes at once. Like keys typed fast, a bubble that comes up sooner after the
 last than its own motion (the longer of its `appear` and `transition`) neither comes up nor goes moving, and a new
 bubble ends any fading out at once. With TalkBack's touch exploration on, a popup goes at once (a fading one would take the hover over it). The engine is asked only where a style sets popup motion (`PopupScenes.moves`, once a theme), and `KeyMotionSwitch` only then; off, everything as before.
 `PopupMotionTest`.
+
+What moves, from where, how long and by which curve is one table for the three platforms (`board/src/popup_motion.rs`,
+over `youmo_scene::wire::popup_motion`, which keeps each theme's by its environment); a platform only plays the `Move` it is
+given on the popup's own layer: Android `RustPopupMotion` → `PopupMoves`, HarmonyOS `popup_moves` → `PopupMotion.ets` and
+`KeyboardActs.ets` (a frame callback while one moves, the popups' canvas alone drawn), iPhone `popup_moves` →
+`Scene/PopupMotion.swift` and `SceneTouches.swift` (Core Animation on the layer as drawn once: the keys' scene is not drawn for a
+frame of it, for the extension's memory). A bubble let go of stays its least time (`popup_layout::preview_left`) and then goes; the next bubble never
+waits for it, and nothing is asked, timed or kept with none up. Change the table and all three move with it; tests: the board's
+`popup_motion::tests`, `PopupMotionTest`, HarmonyOS `KeysHarness`, iPhone `MotionHarnessTests` (uat MN-102, MN-103).
 
 A key's press effect (A3, `effect=` on its pressed look: `ripple-image(file, radius%, ms)`, the radius of the face's half
 diagonal, 10–200%; `particles(file, count ≤ 12, spread ≤ 64dp, ms)`; 1–600 ms; `none`) is the scene's `Motion.effect`
@@ -741,6 +754,16 @@ slides; `ThemeManager` makes nothing anew for them, and the theme's preview rema
 `KeyboardStyleMigration.from060`, the mark `keyboard_style_migrated` copied before the first unlock too; none of
 the three stored, nothing written); their keys stay, for a backup of 0.6.1 brought back into 0.6.0.
 
+Each letter keyboard may have a style of its own, 普通 or 分体, each shape (`board_styles`, a line a board and shape,
+`landscape SPLIT nine`; a board not named follows): the rule is the board crate's `board_styles` alone, asked by the
+layout id a keyboard is drawn with, a user's layout by its own id and never its base's, one that does not read by its
+base's. 悬浮 and 单手 stay one for all. `KeyboardWindow.styleBoard` is the letter keyboard shown or under a panel, so a
+panel goes as the keys it came from; a change of keyboard moves and sizes the same InputView in place, and only another
+set of splits among the settings (`KeyboardStyles.madeWith`) makes a new one. `BoardStylesFragment` lists the boards.
+0.8.0 and the iPhone do not know the key and leave it. A layout deleted keeps its line for when it is imported
+again, and offers nothing meanwhile; no bound on them, as a backup takes 128 KB, some 800 layouts' both shapes. Whether a split leaves
+the letters in place or docks them is `KeyboardStyles.inPlace`: a user's layout by its `on-split`, else the 26 keys alone.
+
 Where the style is 分体 the letters split in two (`TextKeyboard.Split`, sized by
 `SplitKeyboard` in keyboard-scene `scene/rules/`): Gboard's,
 five keys a half, G and V on both (`QWERT|YUIOP`, `ASDFG|GHJKL`, `⇧ZXCV|VBNM⌫`), each half a grid
@@ -770,6 +793,9 @@ decides both). The room beside it has the arrow, which then sets `oneHandedSide`
 drawn as the theme's `side-button` says (060-render-p3 T7a, `SceneWindow.sideButton`; none set: the
 function keys' text colour on nothing, a round ripple of the pressed colour, as before; the ripple
 `side-button:pressed`'s overlay over `side-button`'s), dressed once a placement (`InputView.dressSideButtons`);
+turned to the other side the keys slide and back to both hands they widen, over Long (`floating_switch::board_move`; the
+iPhone's `hand_move`, played by `OneHanded.change` on the scene's board layer, the slots and the bar's line, from where a move
+still on had them; uat MN-104), and a turned screen or another field moves nothing;
 split's room between the halves is filled with the theme's `split-gap` where it sets one (the engine draws it,
 `SceneBuilder`), else it shows the keyboard's own. The window's scenes are the screen's and settings' and the
 board's placement, `@one-handed` and `@split` (`SceneWindow.placement`, as the engine's `Env.scenes` has them):
@@ -3206,7 +3232,8 @@ resets it and ends the engine's window.
   `drop`, `typeNow`. `VoiceHoldSession` adds the held finger (`VoiceHold`'s cancel zone, the lift);
   `VoiceTapOverlay` adds the tap's: what each press does is `VoiceTap` (ime-core's `input/voice/`): the microphone, the mask or a
   press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`, stopping till the run
-  says it is over: at once, but for what the models' load held up, rust-engine.md; no ×: the user's
+  says it is over: at once, but for what the models' load held up, rust-engine.md, and what a hot phone has not shown, `FunTalk::unshown`:
+  part by part nothing shows till a part ends, so both are recognized as after a lift; no ×: the user's
   decision 2026-11-07, what is not wanted is deleted after; no last recognition: 2026-12-04, 071-plan M5, what the
   last recognition would have added is lost, measured in `dev/design/071-work/voice.md`), a press after another
   stop (the quiet minute, an interruption) cuts the tail,

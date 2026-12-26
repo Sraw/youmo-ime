@@ -391,6 +391,11 @@ impl FunTalk {
         c.speech_from.is_some_and(|s| s < to) || c.parts.iter().any(|p| p.from < to && unread(p))
     }
 
+    /// Part by part, no tick shows what is being said: some of it shows only once its part ends.
+    pub fn unshown(&self) -> bool {
+        self.tier != Tier::Stream && self.behind(self.count)
+    }
+
     pub fn calibration_after(&self) -> CalibrationState {
         self.calibrating.after()
     }

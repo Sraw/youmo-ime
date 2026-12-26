@@ -76,7 +76,7 @@ class RustResizedTest {
     fun theDockIsOfferedWhereEitherShapeSplits() {
         val phone = (false to 393) to (true to 851)
         val offered = { portrait: Pair<String, String>, turned: Pair<String, String>, screens: Pair<Pair<Boolean, Int>, Pair<Boolean, Int>> ->
-            RustKeyboardStyles.splitDockOffered(portrait, turned, screens.first, screens.second)
+            RustKeyboardStyles.splitDockOffered(portrait, turned, screens.first, screens.second, "", emptyList())
         }
         assertTrue("a phone on its side splits", offered("" to "", "" to "", phone))
         assertFalse(offered("" to "", "NORMAL" to "NORMAL", phone))
@@ -84,5 +84,17 @@ class RustResizedTest {
         assertFalse("too narrow either way", offered("" to "", "" to "", (false to 320) to (true to 560)))
         assertFalse("a tablet shows 横屏's alone", offered("" to "", "NORMAL" to "NORMAL", (true to 800) to (true to 1280)))
         assertTrue(offered("" to "", "" to "", (true to 800) to (true to 1280)))
+    }
+
+    @Test
+    fun aBoardOfItsOwnStyle() {
+        val normal = RustKeyboardStyles.General("NORMAL", "NORMAL", landscape = true, widthDp = 851)
+        val boards = RustKeyboardStyles.with("", landscape = true, board = "nine", splits = true)
+        assertTrue(RustKeyboardStyles.splits(normal, boards, "nine"))
+        assertFalse(RustKeyboardStyles.splits(normal, boards, "qwerty"))
+        assertFalse(RustKeyboardStyles.splits(normal.copy(landscape = false), boards, "nine"))
+        assertEquals(listOf(true, null), listOf("nine", "k14").map { RustKeyboardStyles.own(boards, landscape = true, board = it) })
+        assertEquals("", RustKeyboardStyles.with(boards, landscape = true, board = "nine", splits = null))
+        assertEquals(RustKeyboardStyles.madeWith(normal, ""), RustKeyboardStyles.madeWith(normal.copy(style = "ONE_HANDED"), ""))
     }
 }

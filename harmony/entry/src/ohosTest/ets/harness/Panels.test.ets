@@ -17,7 +17,7 @@ import { CODE_ROW, CODE_ROW_IN_FIELD } from '../../../main/ets/common/SizeStyle'
 import { CLIPBOARD, SweepScroll } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { EmojiCategory, PanelRow } from '../../../main/ets/ime/EmojiData';
-import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { styleKey } from '../../../main/ets/common/StyleSettings';
 import { CandidateState, cornersOf, hidesKeyboard, holdMs, pressedOver } from '../../../main/ets/ime/CandidateBar';
 import { CodePiece, codePieces } from '../../../main/ets/ime/OverApp';
 import { Shown } from '../../../main/ets/ime/Typing';
@@ -82,6 +82,10 @@ function clip(text: string, at: number): void {
 
 function idOf(text: string): number {
   return present(CLIPBOARD.list.find((c: ClipCard) => c.shown === text), text).id;
+}
+
+function splits(on: boolean): void {
+  [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), on ? 'SPLIT' : 'NORMAL'));
 }
 
 export default function panelsHarnessTest() {
@@ -406,7 +410,7 @@ export default function panelsHarnessTest() {
     it('bothHalvesOfASplitKeyboardType', 0, async () => harnessCase('PanelsHarness/bothHalvesOfASplitKeyboardType', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);
-      STYLE.splits = true;
+      splits(true);
       try {
         h.resize(PAGE_WIDTH * 2, PAGE_HEIGHT);
         const split = rows(h);
@@ -431,7 +435,7 @@ export default function panelsHarnessTest() {
         expect(typed).assertEqual('我们');
         expect(same).assertTrue();
       } finally {
-        STYLE.splits = false;
+        splits(false);
       }
     }));
     // @Uat("LC-03", "LC-04")

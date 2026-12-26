@@ -19,7 +19,7 @@ import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
 import { KEY_MOTION, Moved } from './KeyPressMotion';
 import { MOVING, MovingGround } from './MovingPicture';
-import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene } from './scene/SceneBytes';
+import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene, reachOf } from './scene/SceneBytes';
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
 import { nameOf } from '../common/InputMethods';
@@ -47,7 +47,7 @@ import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
 import { gapItem as columnGapItem, inGap } from './ColumnGap';
-import { DrawnPop, Env, KeyboardActs, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
+import { DrawnPop, Env, KeyboardActs, nowMs, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
 
@@ -61,8 +61,6 @@ const NINE_COLUMN = -1;
 // the wide side area's columns are the menu's sides from here
 const WIDE_COLUMN = 1000;
 const THEME_FRAME_MS = 100;
-// past a key's bounds: its shadow's blur, as far as a moving key's frame is drawn again
-const MOTION_REACH = 24;
 const ICONS = 'scene/youmo-engine-icons.json';
 const BAR_ICONS = 'scene/youmo-bar-icons.json';
 // the expanded candidates' side keys (page up and down, Backspace, Return), as Android's ExpandedCandidateLayout
@@ -516,6 +514,7 @@ struct KeyboardPage {
     Typing.pageGone();
     KEY_MOTION.clear();
     MOVING.end();
+    this.acts.closePopup();
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
@@ -523,7 +522,7 @@ struct KeyboardPage {
     LIVE.gone();
   }
 
-  // a large screen's side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
+  // the side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
   private readonly wideCtx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
   private widePainter: ScenePainter | undefined = undefined;
@@ -541,10 +540,11 @@ struct KeyboardPage {
   private placeSplit(): void {
     const over = this.moreShown() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
     const window = this.acts.splitWindow(this.expanded, this.shown.clipboard, over);
-    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
+    STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window), this.acts.styleBoard());
   }
 
-  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.splits', 'style.wide')
+  @Monitor('expanded', 'shown.clipboard', 'barState.more', 'editing.open', 'shown.quickList', 'style.settled', 'style.wide',
+    'room.underLeft', 'room.underRight')
   splitShownChanged(): void {
     this.placeSplit();
   }
@@ -617,6 +617,12 @@ struct KeyboardPage {
     painter.height = this.widePx[1];
     this.wideCtx.clearRect(0, 0, this.widePx[0], this.widePx[1]);
     painter.drawAll(scene.base);
+    // the columns' middle is the keyboard's, which this canvas lies over
+    const sides = this.wideSides();
+    if (sides.length > 1) {
+      const px = (vp: number): number => this.getUIContext().vp2px(vp);
+      this.wideCtx.clearRect(px(sides[0]), 0, px(sides[1] - sides[0]), this.widePx[1]);
+    }
     for (const k of scene.keys) {
       painter.drawAll(k.ops(k === this.widePressed));
     }
@@ -683,7 +689,7 @@ struct KeyboardPage {
       }
     },
     bare: () => this.columnsBare() && !this.shown.quickList,
-    drawPops: () => this.drawPops(),
+    drawPops: (pops: DrawnPop[]) => this.drawPops(pops),
     clearPop: () => this.clearPop(),
     trail: (line: number[]) => this.trail(line),
     pick: (rows: string[], adds: boolean) => {
@@ -1094,7 +1100,7 @@ struct KeyboardPage {
     this.filterPxHeight = px[1];
   }
 
-  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.splits')
+  @Monitor('style.floating', 'style.textScale', 'style.resize', 'style.settled')
   styleChanged(): void {
     this.acts.rebuild();
   }
@@ -1125,9 +1131,9 @@ struct KeyboardPage {
     painter.pictureHeight = painter.pictureTop + this.acts.pxHeight;
     painter.alpha = 1;
     const c = this.ctx;
-    const into = (b: Box): boolean => around === undefined ||
-      (b.right + MOTION_REACH > around.left && b.left - MOTION_REACH < around.right &&
-        b.bottom + MOTION_REACH > around.top && b.top - MOTION_REACH < around.bottom);
+    const into = (b: Box, reach: number): boolean => around === undefined ||
+      (b.right + reach > around.left && b.left - reach < around.right &&
+        b.bottom + reach > around.top && b.top - reach < around.bottom);
     if (around !== undefined) {
       c.save();
       c.beginPath();
@@ -1142,7 +1148,7 @@ struct KeyboardPage {
     const allowed = KEY_EFFECTS.on(Typing.settingsNow().fx);
     const now = Date.now();
     for (const k of scene.keys) {
-      if (!into(k.bounds)) {
+      if (!into(k.bounds, k.reach())) {
         continue;
       }
       const fade = this.shown.writing && this.acts.writesOn(k) ? this.written?.faded ?? 1 : 1;
@@ -1162,7 +1168,7 @@ struct KeyboardPage {
     }
     painter.faded = 1;
     for (const s of scene.slots) {
-      if (into(s.bounds)) {
+      if (into(s.bounds, reachOf(s.bounds, s.ops))) {
         painter.drawAll(s.ops);
       }
     }
@@ -1406,14 +1412,9 @@ struct KeyboardPage {
   }
 
   // each finger's, as Android's; a popup over another finger's bubble
-  private drawPops(): void {
+  private drawPops(pops: DrawnPop[]): void {
     this.clearPop();
-    this.acts.bubbles.forEach((b: DrawnPop) => this.drawPop(b));
-    this.acts.popups.forEach((p: OpenPopup) => {
-      if (p.drawn !== undefined) {
-        this.drawPop(p.drawn);
-      }
-    });
+    pops.forEach((p: DrawnPop) => this.drawPop(p));
   }
 
   private clearPop(): void {
@@ -1429,11 +1430,24 @@ struct KeyboardPage {
     painter.width = scene.width;
     painter.height = scene.height;
     this.popCtx.save();
-    this.popCtx.translate(pop.left, pop.top + this.room.above);
+    this.popCtx.translate(0, this.room.above);
+    const m = pop.motion;
+    if (m !== undefined) {
+      const at = m.at(Clock.now());
+      this.popCtx.translate(m.x, m.y + this.acts.px(at[1]));
+      this.popCtx.scale(at[0], at[0]);
+      this.popCtx.translate(-m.x, -m.y);
+      this.popCtx.globalAlpha = at[2];
+      painter.faded = at[2];
+      painter.alpha = at[2];
+    }
+    this.popCtx.translate(pop.left, pop.top);
     painter.drawAll(scene.base);
     for (const k of scene.keys) {
       painter.drawAll(k.ops(false));
     }
+    painter.faded = 1;
+    painter.alpha = 1;
     this.popCtx.restore();
   }
 
@@ -2287,7 +2301,7 @@ struct KeyboardPage {
       .width('100%')
       .height('100%')
       .padding({ left: `${this.style.splitLeft()}px`, right: `${this.style.splitRight()}px` })
-      // split: the keys docked at a side (Android's board narrowed), a large screen's side area and the swap button
+      // split: the keys docked at a side (Android's board narrowed), the side area and the swap button
       // beside, over the keys' stack, which spans the room it pads
       if (this.style.split !== undefined) {
         this.splitSide()
@@ -2367,7 +2381,20 @@ struct KeyboardPage {
     return this.style.split ?? NO_SPLIT;
   }
 
-  // Android's WideSidePlacing: the pad beside the keys or the columns under them, its scroll column, the swap button
+  // the columns' inner edges in their area, vp; a pad has none
+  private wideSides(): number[] {
+    const p = this.place();
+    return p.areaKind === 'Columns' ? [p.boardX - p.areaX, p.boardX - p.areaX + p.boardWidth] : [];
+  }
+
+  private wideTouched(): Rectangle[] {
+    const sides = this.wideSides();
+    const whole: Rectangle = { x: 0, y: 0, width: '100%', height: '100%' };
+    return sides.length === 0 ? [whole] : [{ x: 0, y: 0, width: sides[0], height: '100%' },
+      { x: sides[1], y: 0, width: this.place().areaWidth - sides[1], height: '100%' }];
+  }
+
+  // Android's WideSidePlacing: the pad beside the keys or the columns at both sides of them, its scroll column, the swap button
   @Builder
   splitSide() {
     if (this.place().areaWidth > 0) {
@@ -2376,6 +2403,7 @@ struct KeyboardPage {
           .id('wide-side')
           .width('100%')
           .height('100%')
+          .responseRegion(this.wideTouched())
           .onAreaChange((_old: Area, now: Area) => {
             this.wideVp = [now.width as number, now.height as number];
             this.widePx = this.pxOf(this.wideVp);
@@ -2399,6 +2427,7 @@ struct KeyboardPage {
       }
       .width(this.place().areaWidth)
       .height('100%')
+      .hitTestBehavior(HitTestMode.None)
       .position({ x: this.place().areaX, y: 0 })
     }
     if (this.place().swapWidth > 0) {

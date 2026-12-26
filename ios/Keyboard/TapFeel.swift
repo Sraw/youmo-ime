@@ -5,6 +5,12 @@ import UIKit.UIGestureRecognizerSubclass
 /// panels, the lists of a board. It takes no touch and holds none up; the scene's keys feel by their own ([SceneTouches]).
 final class TapFeel: UIGestureRecognizer {
     private let pressed: (KeyFeedback.Sound) -> Void
+    /// Each finger down (true) or up, on the view it came down on, and the views of those down now.
+    var finger: (UIView?, Bool, [UIView?]) -> Void = { _, _, _ in }
+
+    private func down(_ event: UIEvent) -> [UIView?] {
+        (event.touches(for: self) ?? []).filter { $0.phase != .ended && $0.phase != .cancelled }.map(\.view)
+    }
 
     init(_ pressed: @escaping (KeyFeedback.Sound) -> Void) {
         self.pressed = pressed
@@ -15,15 +21,19 @@ final class TapFeel: UIGestureRecognizer {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        for t in touches { began(on: t.view) }
+        for t in touches {
+            began(on: t.view)
+            finger(t.view, true, down(event))
+        }
     }
 
     // left possible while any finger is down: once failed, the next finger's coming down would not be told
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { ended(event) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { ended(touches, event) }
 
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { ended(event) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { ended(touches, event) }
 
-    private func ended(_ event: UIEvent) {
+    private func ended(_ touches: Set<UITouch>, _ event: UIEvent) {
+        for t in touches { finger(t.view, false, down(event)) }
         if event.touches(for: self)?.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) != false { state = .failed }
     }
 

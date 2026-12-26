@@ -43,6 +43,17 @@ pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> Strin
     format!("{layout:?}")
 }
 
+/// The layout id [shown]'s board is drawn with (`board_styles`' boards).
+pub fn board_id(shown: &str) -> &'static str {
+    layout_named(shown).board()
+}
+
+#[cfg(target_env = "ohos")]
+#[napi_derive_ohos::napi(js_name = "boardId", catch_unwind)]
+pub fn board_id_napi(shown: String) -> String {
+    board_id(&shown).into()
+}
+
 fn layout_named(shown: &str) -> Layout {
     Layout::ALL.into_iter().find(|l| format!("{l:?}") == shown).unwrap_or(Layout::Text)
 }

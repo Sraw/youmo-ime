@@ -23,6 +23,7 @@
     "pages/WordFiles",
     "pages/Backup",
     "pages/SizeStyle",
+    "pages/BoardStyles",
     "pages/KeptBackups",
     "pages/BaseDictionaries",
     "pages/EnglishWords",

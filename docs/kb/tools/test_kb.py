@@ -81,7 +81,7 @@ class KnowledgeBundle(unittest.TestCase):
         self.assertTrue(all(c.startswith("有") for c in row("笔画")[1:]), row("笔画"))
         self.assertEqual("没有", row("手写")[3])
         self.assertTrue(row("手写")[1].startswith("有"))
-        self.assertIn("回车键直接发送（通用输入 › 所有输入法）｜有｜没有｜没有", table)
+        self.assertIn("回车键直接发送（通用输入 › 所有输入法）｜有｜有｜没有", table)
         self.assertIn("安卓有；鸿蒙有；iPhone有", self.entities["page:InputMethodConfig/engine-stroke"]["summary"])
         self.assertIn("iPhone没有", self.entities["toolbar:handwriting"]["summary"])
 

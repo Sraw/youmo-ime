@@ -26,6 +26,8 @@ aux_direct	双拼直接接着打	Type the code right after shuangpin
 aux_direct_summary	双拼 26 键打完拼音，接着打一两个字母，就是最后一个字的辅助码，不用点「形」。其他键盘和乱序17 仍用「形」；「辅助码方式」只管「形」	On 26-key shuangpin, a letter or two typed after the pinyin is the last character's code, without 形. Other keyboards and 乱序17 still use 形; the auxiliary code mode is of 形 alone
 aux_mode	辅助码方式	Auxiliary code mode
 aux_mode_summary	打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」	Which character the letters are of. One per character, jb: j the first's, b the second's, keeps 镇定
+board_styles	每个键盘单独设置	Each keyboard on its own
+board_styles_summary	26 键、九键这些各选普通或分体，不跟总的样式	Normal or split for the 26 keys, the nine keys and the rest, apart from the general style
 bottom_padding_hint	最下一排不好按时，选「自己调」把键盘抬高	Bottom keys hard to reach? Choose “Set it yourself” to raise the keyboard
 button_haptic_feedback	按键时振动	Haptic feedback on keypress
 button_sound	按键音	Sound on keypress

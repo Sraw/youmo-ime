@@ -175,8 +175,10 @@ object Place {
 
     private fun split(row: ExpandedRow, sizes: SplitKeyboard.Sizes, columns: Double, warnings: Problems): Laid {
         val letter = sizes.letter * columns
-        fun scaled(w: Width) = if (w is Width.Units) Width.Units(w.units * letter) else w
-        val scale = Laid(row.items.map { Triple(it, 0, scaled(it.width)) }, row.indent * letter, row.endIndent * letter)
+        // a letter of the ten that fill the board is as narrow as one of the halves, whatever the columns
+        val by = sizes.letter * 2 * SplitKeyboard.HALF_KEYS
+        fun scaled(w: Width) = if (w is Width.Units) Width.Units(w.units * by) else w
+        val scale = Laid(row.items.map { Triple(it, 0, scaled(it.width)) }, row.indent * by, row.endIndent * by)
         if (row.split == RowSplit.Scale) return scale
         val after = row.items.filter { it is ExpandedKey && it.attrs.splitAfter == true }
         val halves = row.items.filter { it !in after && it !is ExpandedGap }
