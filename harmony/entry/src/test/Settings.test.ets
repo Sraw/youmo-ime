@@ -626,6 +626,21 @@ export default function settingsTest() {
       done();
     });
 
+    it('phrases_of_the_old_key_stay_while_their_file_cannot_be_looked_at', 0, async (done: Function) => {
+      const disk = new Disk();
+      disk.files.set('group.1516753898738609155/settings', new Map<string, preferences.ValueType>([['written', true], [PHRASES, 'dz,1=北京']]));
+      const side = new Process(disk);
+      side.instant = true;
+      side.locked = true;
+      const app = new SettingsStore(side, Writer.APP, side, unseen());
+      await app.migrate().catch(() => {});
+      expect(disk.files.get('group.1516753898738609155/settings')?.get(PHRASES)).assertEqual('dz,1=北京');
+      side.locked = false;
+      await app.migrate();
+      expect(disk.folder.get('host/pinyin/customphrase')).assertEqual('dz,1=北京');
+      done();
+    });
+
     // @Uat("WD-43")
     it('a_list_written_over_as_its_page_read_it_or_not_at_all', 0, async (done: Function) => {
       const disk = new Disk();

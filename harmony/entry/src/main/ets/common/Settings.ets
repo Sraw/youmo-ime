@@ -1493,9 +1493,12 @@ export class SettingsStore {
         return Promise.resolve();
       }
       const gen = own(mine.gen, 0);
-      // the keyboard's deletion made the phrases' file of the old key's
-      const newer = mine === PHRASES_FILE && !this.gone(mine);
-      return newer || typeof gen === 'number' && gen > 0 ? this.files.put(this.own(), grouped ? GROUP : undefined, mine.key, '') :
+      // the keyboard's deletion made the phrases' file of the old key's; one not to be looked at now waits for the next read
+      const none = mine !== PHRASES_FILE || this.gone(mine);
+      if (!none && this.stamped(mine.file) === undefined) {
+        return Promise.resolve();
+      }
+      return !none || typeof gen === 'number' && gen > 0 ? this.files.put(this.own(), grouped ? GROUP : undefined, mine.key, '') :
         this.put(mine.key, old);
     });
   }
