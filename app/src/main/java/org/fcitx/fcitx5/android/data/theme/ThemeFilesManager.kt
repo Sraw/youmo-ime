@@ -614,7 +614,8 @@ object ThemeFilesManager {
         notes: Map<SkinNote, List<String>>? = null,
         skinThemeXmlWithLayouts: String? = null,
     ): Opened.Pack {
-        val staged = ThemePackFiles.check(temp, names, packChecks)
+        fun check() = ThemePackFiles.check(temp, names, packChecks)
+        val staged = if (notes == null) check() else SkinImport.asSkin(::check)
         packClash(staged, themes)
         val packs = themes.filterIsInstance<Theme.Pack>()
         val folder = File(ThemePackFiles.folder(dir), staged.name)

@@ -1,6 +1,7 @@
 // 主题: the themes there as cards, one tapped used at once, as Android's. The app makes none: a file is imported (another
 // input method's skin converted), or the web's theme maker opened.
 import { common } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { LengthMetricsUnit, promptAction } from '@kit.ArkUI';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
@@ -15,7 +16,7 @@ import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeCh
 import { OpenedFiles } from '../common/OpenedFiles';
 import { importTemp, THEME_IN } from '../common/Restores';
 import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
-import { ThemeTasks } from '../common/ThemeImports';
+import { ThemeImport, ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
@@ -61,6 +62,7 @@ struct ThemesPage {
   @Local cards: ThemeCard[] = [];
   @Local unread: string = '';
   @Local busy: boolean = false;
+  private readonly imports: ThemeImport = new ThemeImport();
   @Local sheet: Sheet | undefined = undefined;
   @Local withLayouts: boolean = false;
   // the cards showing the version that is not the system's mode
@@ -100,6 +102,9 @@ struct ThemesPage {
 
   aboutToDisappear(): void {
     this.filesShown?.release();
+    this.imports.letGo();
+    // another file opened replaces the page: a theme it was asking about is given up
+    this.close(false);
   }
 
   onBackPress(): boolean {
@@ -325,7 +330,7 @@ struct ThemesPage {
       // .theme has no type of its own: every file is shown, the name decides
       const uris = from !== undefined ? [from] :
         await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
-      if (uris.length === 0) {
+      if (uris.length === 0 || this.imports.gone()) {
         return;
       }
       const name = new fileUri.FileUri(uris[0]).name;
@@ -338,10 +343,13 @@ struct ThemesPage {
       } finally {
         fileIo.closeSync(file);
       }
-      opened = await ThemeTasks.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
+      opened = await this.imports.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
     } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', (e as Error).message);
-      this.tell((e as Error).message);
+      // its sentence has the file's name; why a skin is refused the engine logs
+      hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', `${(e as BusinessError).code}`);
+      if (!this.imports.gone()) {
+        this.tell((e as Error).message);
+      }
     } finally {
       this.busy = false;
       if (fileIo.accessSync(copy)) {

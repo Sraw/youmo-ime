@@ -49,7 +49,11 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
             val spans = order.associateWith { hours("START", it) to hours("END", it) }
             fun holds(period: String, hour: Int): Boolean {
                 val (starts, ends) = spans.getValue(period)
-                return starts.withIndex().any { (i, start) -> start <= hour && hour <= (ends.getOrNull(i) ?: -1) }
+                return starts.withIndex().any { (i, start) ->
+                    val end = ends.getOrNull(i) ?: return@any false
+                    // 19 to 5: over midnight
+                    if (start <= end) hour in start..end else hour >= start || hour <= end
+                }
             }
             val day = order.firstOrNull { holds(it, NOON) } ?: order[0]
             roots[Variant.LIGHT] = "$res/$day/"
@@ -58,8 +62,7 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         val general = f.ini("phoneTheme.ini")["General"].orEmpty()
         name = general["skin_name"].orEmpty()
         author = general["skin_author"].orEmpty()
-        val square = general["preview_square"]?.trim()?.takeIf { it.isNotEmpty() && it in f }
-        preview = (square ?: f.names.sorted().firstOrNull { PREVIEW.containsMatchIn(it) })?.let(f::bytes)
+        preview = preview(f, general)
     }
 
     override val variants: Set<Variant> get() = roots.keys
@@ -78,12 +81,15 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
             return f.first(r + n, "$res/$n", "default/$n", "default/res/$n", n)
         }
 
+        // [file] of a picture: one not there is said
+        private fun drawn(name: String): String? = file(name) ?: null.also { f.missing() }
+
         // 'file.png,left,right,top,bottom' (the stretchable band as pixel ranges), or six numbers ('left,right,mode,
         // top,bottom,mode'): the image and its insets
         private fun image(value: String?): SkinFill.Image? {
             val parts = value?.split(',')?.map { it.trim() } ?: return null
             if (!IMAGE.matches(parts[0]) || transparent(parts[0])) return null
-            val px = f.face(file(parts[0])) ?: return null
+            val px = f.face(drawn(parts[0])) ?: return null
             val nums = parts.drop(1)
             val band = when (nums.size) {
                 BAND -> SkinText.ints(nums.joinToString(","), BAND)
@@ -122,7 +128,7 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         }
 
         fun look(main: Boolean): SkinLook {
-            val look = SkinLook(res.toIntOrNull()?.takeIf { it in MIN_WIDTH..MAX_WIDTH } ?: DEFAULT_WIDTH)
+            val look = SkinLook(width(res))
             board(look)
             keys(look)
             look.candidate = textStyle("TextStyle_Candidate").first
@@ -163,23 +169,6 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
             look.barColor = look.barColor ?: look.boardColor
         }
 
-        // the bar's height to the keyboard's width: its picture's to the skin's, never past the width itself
-        private fun barRatio(bar: SkinFill.Image?, look: SkinLook) =
-            if (bar != null) (bar.pixels.height.toDouble() / look.width).coerceAtMost(1.0) else BAR_RATIO
-
-        private fun barHeight(bar: SkinFill.Image?, width: Int, look: SkinLook) = maxOf(1, (width * barRatio(bar, look)).roundToInt())
-
-        private fun under(look: SkinLook, picture: SkinFill.Image, bar: SkinFill.Image?) {
-            val board = Pixels(picture.pixels.width, picture.pixels.height).also { it.paste(picture.pixels, 0, 0) }
-            look.boardColor = board.average(keepAlpha = false)
-            val h = minOf(barHeight(bar, board.width, look), board.height)
-            if (bar != null) {
-                board.over(bar.pixels.nine(bar.insets, board.width, h), 0, 0)
-                look.barColor = board.crop(0, 0, board.width, h)?.average(keepAlpha = false)
-            }
-            look.board = board
-        }
-
         private fun below(look: SkinLook, keyboard: SkinFill.Image, bar: SkinFill.Image?) {
             val kb = SkinPatch.fitted(keyboard.pixels.nine(keyboard.insets, keyboard.pixels.width, keyboard.pixels.height), barRatio(bar, look))
             val colour = kb.average(keepAlpha = false) ?: GREY
@@ -203,13 +192,19 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
                 Kind("key.enter", emptyList(), listOf("Key_Enter_Qwerty", "Key_Enter"), function),
                 Kind("key[role=backspace]", emptyList(), listOf("Key_Backspace_Qwerty", "Key_Backspace"), function),
                 Kind("key[role=shift]", emptyList(), listOf("Key_Shift_Qwerty", "Key_Shift"), function),
-            )) {
+                // the app's 中/英 key is a letter key's to it, Sogou's a function key
+                Kind("key[role=lang]", listOf("KeyBg_Function_Qwerty", "KeyBg_Function"), listOf("Key_SwitchToEN_Qwerty", "Key_SwitchToEN"), function),
+                Kind("key[role=symbols]", emptyList(), listOf("Key_SymbolTable_Qwerty", "Key_SymbolTable"), function),
+                Kind("key[role=numbers]", emptyList(), listOf("Key_Symbols_Qwerty", "Key_Digits"), function),
+                Kind("key[role=comma]", emptyList(), listOf("Key_UDSymbol1_Qwerty"), function),
+                Kind("key[role=period]", emptyList(), listOf("Key_UDSymbol2_Qwerty"), function),
+            ) + NINE_KEYS.map { (id, owner) -> Kind("nine/$id", emptyList(), listOf(owner), if (id in "2".."9") letter else function) }) {
                 val section = kind.owners.firstNotNullOfOrNull(::bgOf) ?: kind.defaults.firstOrNull { it in skin }
                 val (nm, hl) = pair(section)
                 if (nm == null) continue
                 val icon = kind.owners.firstNotNullOfOrNull { image(skin[it]?.get("ICON")) }
                 val color = kind.colors.first ?: icon?.pixels?.glyphColor()
-                look.keys[kind.selector] = SkinKey(nm, hl, color, kind.colors.second, icons = kind.selector != "key", drawn = baked(kind.owners))
+                look.keys[kind.selector] = SkinKey(nm, hl, color, kind.colors.second, icons = kind.selector != "key" && !kind.selector.last().isDigit(), drawn = baked(kind.owners))
             }
             // one letter styled on its own (Key_Q, Key_H_PY): by its name on the 26 keys
             for (section in skin.keys) {
@@ -217,6 +212,7 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
                 val (nm, hl) = pair(bgOf(section))
                 if (nm != null) look.keys["qwerty/" + m.groupValues[1].lowercase()] = SkinKey(nm, hl, null, null, icons = false)
             }
+            if ("key" !in look.keys && look.board != null && skin.keys.none { it.startsWith("KeyBg_") }) return plain(look, letter.first)
             var key = look.keys["key"] ?: throw SkinError(SkinError.Reason.NO_KEYBOARD)
             // letters drawn as pictures (keys.ini FG_IMAGES): their colour for the keys' text where none is given
             if (key.color == null) {
@@ -229,14 +225,16 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
                     look.keys["key"] = key
                 }
             }
-            // Sogou's keys fill their cell: the gap between them is the face's transparent margin, cut off as it is
-            // written (SkinTheme), so the inset, half of it on each side
-            (key.fill as? SkinFill.Image)?.pixels?.let { px ->
-                val box = px.opaqueBounds() ?: return@let
-                val scale = look.width / SkinTheme.DP_ACROSS
-                fun dp(v: Int) = (v / 2.0 / scale).roundToInt().coerceIn(0, MAX_INSET_DP)
-                look.inset = dp(box.top + px.height - box.bottom) to dp(box.left + px.width - box.right)
-            }
+            look.inset = inset(look, key)
+        }
+
+        // a wallpaper with no keys drawn: none here either, but a shade on the one pressed, light under dark letters
+        private fun plain(look: SkinLook, letter: Int?) {
+            val color = letter ?: look.candidate ?: textStyle("TextStyle_Candidate", "TextStyle_Popup_Qwerty").first
+            val shade = if (color == null || SkinTheme.contrast(color, PALE) > SkinTheme.contrast(color, DARK)) PALE else DARK
+            val pressed = SkinFill.Color((PRESSED_ALPHA shl ALPHA_SHIFT) or shade)
+            look.keys["key"] = SkinKey(CLEAR, pressed, color, null, false)
+            look.keys["key.function"] = SkinKey(CLEAR, pressed, color, null, true)
         }
 
         // the keys' font: the one the letters' style names (the phone's own: none), else one another style names or
@@ -284,7 +282,7 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
 
         // a picture's file named in a value ('file.png,band…'), not transparent.png
         private fun picture(value: String?): Pixels? =
-            value?.split(',')?.get(0)?.trim()?.takeIf { IMAGE.matches(it) && !transparent(it) }?.let { f.pixels(file(it)) }
+            value?.split(',')?.get(0)?.trim()?.takeIf { IMAGE.matches(it) && !transparent(it) }?.let { f.pixels(drawn(it)) }
 
         // a letter's picture on the 26 keys (keys.ini FG_IMAGES, or its own ICON=) as a sticker; any other said
         private fun letters(look: SkinLook) {
@@ -334,6 +332,13 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
             "number-pad" to listOf("Key_Symbols_Qwerty", "Key_Digits"),
             "emoji" to listOf("Key_Emotion"),
         )
+
+        // the nine keys with a face of their own, by the app's id: they may differ from the 26 keys' of the same role
+        private val NINE_KEYS = listOf(
+            "backspace" to "Key_Backspace", "enter" to "Key_Enter", "lang" to "Key_SwitchToEN", "symbols" to "Key_SymbolTable",
+            "numbers" to "Key_Digits", "reset" to "Key_Clear_Input", "0" to "Key_Edits", "1" to "Key_PunctPY", "2" to "Key_ABC", "3" to "Key_DEF",
+            "4" to "Key_GHI", "5" to "Key_JKL", "6" to "Key_MNO", "7" to "Key_PQRS", "8" to "Key_TUV", "9" to "Key_WXYZ",
+        )
         private val SHIFT_OWNERS = listOf("Key_Shift_Qwerty", "Key_Shift")
         private val SHIFT_ICONS = listOf("shift", "shift-once", "shift-locked")
         private val FONT_FOLDERS = setOf("res_typeface", "fonts", "default")
@@ -347,7 +352,11 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         private fun systemFont(name: String) = name.substringAfterLast('/').lowercase().let { n -> SYSTEM_FONTS.any(n::startsWith) }
         private const val BAND = 4
         private const val BAND_MODES = 6
-        private val CLEAR = SkinFill.Color(0)
+        internal val CLEAR = SkinFill.Color(0)
+        private const val PALE = 0xFFFFFF
+        private const val DARK = 0x000000
+        private const val PRESSED_ALPHA = 0x59
+        private const val ALPHA_SHIFT = 24
         private const val NOON = 12
 
         // a period's spans read: more than a day has hours says nothing new
@@ -364,8 +373,47 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
             SoundKey.ENTER to listOf("Key_Enter_Qwerty", "Key_Enter"), SoundKey.BACKSPACE to listOf("Key_Backspace_Qwerty", "Key_Backspace"),
         )
 
-        /** Whether [names] are a Sogou phone skin's. */
-        fun accepts(names: Set<String>): Boolean = "phoneTheme.ini" in names
+        // the bar's height to the keyboard's width: its picture's to the skin's, never past the width itself
+        private fun barRatio(bar: SkinFill.Image?, look: SkinLook) =
+            if (bar != null) (bar.pixels.height.toDouble() / look.width).coerceAtMost(1.0) else BAR_RATIO
+
+        private fun barHeight(bar: SkinFill.Image?, width: Int, look: SkinLook) = maxOf(1, (width * barRatio(bar, look)).roundToInt())
+
+        /** [picture] under the bar and the keys, the [bar]'s own laid over its top. */
+        fun under(look: SkinLook, picture: SkinFill.Image, bar: SkinFill.Image?) {
+            val board = Pixels(picture.pixels.width, picture.pixels.height).also { it.paste(picture.pixels, 0, 0) }
+            look.boardColor = board.average(keepAlpha = false)
+            val h = minOf(barHeight(bar, board.width, look), board.height)
+            if (bar != null) {
+                board.over(bar.pixels.nine(bar.insets, board.width, h), 0, 0)
+                look.barColor = board.crop(0, 0, board.width, h)?.average(keepAlpha = false)
+            }
+            look.board = board
+        }
+
+        /** The keyboard's preview the skin's settings name, else a picture named one. */
+        fun preview(f: SkinFiles, general: Map<String, String>): ByteArray? {
+            val square = general["preview_square"]?.trim()?.takeIf { it.isNotEmpty() && it in f }
+            return (square ?: f.names.sorted().firstOrNull { PREVIEW.containsMatchIn(it) })?.let(f::bytes)
+        }
+
+        /** The width a folder's name says, where it may be one. */
+        fun width(folder: String): Int = folder.toIntOrNull()?.takeIf { it in MIN_WIDTH..MAX_WIDTH } ?: DEFAULT_WIDTH
+
+        /**
+         * The gap round [key]'s face, in dp: Sogou's keys fill their cell, the gap between them the face's transparent
+         * margin, cut off as it is written (SkinTheme), so half of it on each side.
+         */
+        fun inset(look: SkinLook, key: SkinKey): Pair<Int, Int>? {
+            val px = (key.fill as? SkinFill.Image)?.pixels ?: return null
+            val box = px.opaqueBounds() ?: return null
+            val scale = look.width / SkinTheme.DP_ACROSS
+            fun dp(v: Int) = (v / 2.0 / scale).roundToInt().coerceIn(0, MAX_INSET_DP)
+            return dp(box.top + px.height - box.bottom) to dp(box.left + px.width - box.right)
+        }
+
+        /** Whether [names] are a Sogou phone skin's, or QQ 输入法's (`.qisx`): the same without `phoneTheme.ini`. */
+        fun accepts(names: Set<String>): Boolean = ("phoneTheme.ini" in names || names.any(SKIN_AT::matches)) && !SogouDiySkin.accepts(names)
 
         /** Whether [names], which no reader takes, are a Sogou computer skin's (`skin.ini`): said so, not just unknown. */
         fun isComputerSkin(names: Set<String>): Boolean = names.any { it.substringAfterLast('/').equals("skin.ini", ignoreCase = true) }
@@ -424,15 +472,15 @@ internal object SogouBoards {
 
     private fun names(v: String?) = v.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-    private fun size(v: String?) = v?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 && it <= MAX_SIZE }
+    private fun size(v: String?) = SkinText.number(v)?.takeIf { it >= 0 && it <= MAX_SIZE }
 
     // a row's keys one after another from its offset, heights as fractions of the width; a V_OFFSET not given (or
     // negative, Sogou's own "none") puts it at [below]
     private fun row(ini: Ini, name: String, left: Double, below: Double, tall: Double, gap: Double): List<SkinKeyBox>? {
         val row = ini[name] ?: return null
         val keys = names(row["KEYS"]).takeIf { it.size in 1..MAX_KEYS } ?: return null
-        val v = row["V_OFFSET"]?.trim()?.toDoubleOrNull()?.takeIf { it >= 0 }
-        val y = if (v == null) below else (v.takeIf { it.isFinite() && it <= MAX_SIZE } ?: return null) * tall
+        val v = SkinText.number(row["V_OFFSET"])?.takeIf { it >= 0 }
+        val y = if (v == null) below else (v.takeIf { it <= MAX_SIZE } ?: return null) * tall
         var x = size(row["H_OFFSET"]) ?: left
         return keys.mapNotNull { key ->
             val kw = size(ini[key]?.get("W") ?: ini["Key"]?.get("W")) ?: return null

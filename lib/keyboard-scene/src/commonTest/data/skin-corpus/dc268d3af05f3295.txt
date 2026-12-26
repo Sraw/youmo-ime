@@ -10,8 +10,7 @@ note	LAYOUT
 note	TEXT_SIZE
 note	INCLUDES	1
 image	l-key-n.png	12	12	2097152	false	982db92d5d4226a5
-image	l-preview-n.png	12	12	2097152	false	982db92d5d4226a5
-xml	7744
+xml	7740
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Ink" variants="light dark" version="4.0">
   <meta author="Cy" version="1" min-app="0.6.0"/>
@@ -89,7 +88,7 @@ xml	7744
   <style select="preedit" color="#333333" cursor-color="@first"/>
   <style select="toolbar" icon-color="@toolbarIcon"/>
   <style select="toolbar:selected" icon-color="@first"/>
-  <style select="preview" fill="image(l-preview-n.png, 4 4 4 4, 3x)" color="@popupText"/>
+  <style select="preview" fill="image(l-key-n.png, 4 4 4 4, 3x)" color="@popupText"/>
   <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
   <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
   <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>

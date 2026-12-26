@@ -32,12 +32,6 @@ const BOARD_RATIO: f64 = 0.78;
 const MAX_BAR_HEIGHT: i32 = 480;
 const MIN_CONTRAST: f64 = 3.0;
 const ANIMATIONS: [SkinNote; 3] = [SkinNote::FrameAnimation, SkinNote::KeyboardAnimation, SkinNote::Animation];
-const LUM_OFFSET: f64 = 0.05;
-
-fn contrast(a: i32, b: i32) -> f64 {
-    let (la, lb) = (theme::lum(a), theme::lum(b));
-    (la.max(lb) + LUM_OFFSET) / (la.min(lb) + LUM_OFFSET)
-}
 
 fn capped(mut ini: Ini) -> Ini {
     ini.truncate(MAX_SECTIONS);
@@ -132,8 +126,7 @@ impl<'f> XunfeiSkin<'f> {
         if s.is_empty() {
             return None;
         }
-        let n = format!("{}res/{s}", self.dir);
-        self.f.contains(&n).then_some(n)
+        self.f.first(&[&format!("{}res/{s}", self.dir)]).map(str::to_string)
     }
 
     // an image section, once however many styles name it (one file written for them all)
@@ -289,7 +282,7 @@ impl SkinSource for XunfeiSkin<'_> {
         let bar_color = look.bar_color;
         look.preedit = self
             .text("Style_Composing_Key_Fixed")
-            .filter(|c| bar_color.is_none_or(|b| contrast(*c, b) >= MIN_CONTRAST));
+            .filter(|c| bar_color.is_none_or(|b| theme::contrast(*c, b) >= MIN_CONTRAST));
         look.hint_fill = self.fill("Style_Balloon_Amplify");
         look.hint_text = self.text("Style_Balloon_Amplify");
         look.notes.add(SkinNote::Layout);

@@ -5,7 +5,13 @@ import { CLIPBOARD_PAGE, PHRASES_PAGE, THEMES_PAGE } from '../../../main/ets/com
 import { NOT_ONE, openedUri, pageFor, pathOf, linked, SCHEMES_PAGE, VIEW_DATA } from '../../../main/ets/common/OpenedFiles';
 import { kindOf } from '../../../main/ets/common/OpenedKind';
 import { takesPlace } from '../../../main/ets/common/QuickPhrases';
+import { opened as openedHere } from '../../../main/ets/common/ThemeCodec';
+import { ThemeImport, ThemeTasks } from '../../../main/ets/common/ThemeImports';
+import { ThemeLayouts } from 'libyoumo_ohos.so';
 import { afterCase, harnessCase } from './Strict';
+
+const SKIN = 'config_version: "1"\nname: 我的同文\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    name: 白天\n' +
+  '    back_color: 0xEEEEEE\n    key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\n';
 
 // the page a file of [name] and [text] is asked about on
 function pageOf(name: string, text: string): string {
@@ -53,6 +59,58 @@ export default function openedHarnessTest() {
       afterCase(() => fileIo.unlinkSync(path));
       afterCase(() => fileIo.closeSync(file));
       expect([path, `/proc/self/fd/${file.fd}`, `${dir}/gone.theme`].map(linked).join()).assertEqual('false,true,false');
+    }));
+
+    // @Uat("ST-734")
+    it('aSkinLetGoLeavesNothing', 0, async () => harnessCase('OpenedHarness/aSkinLetGoLeavesNothing', async () => {
+      const home = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext().filesDir}/let-go`;
+      const themes = `${home}/themes`;
+      fileIo.mkdirSync(themes, true);
+      afterCase(() => fileIo.rmdirSync(home));
+      const skin = `${home}/my.trime.yaml`;
+      const file = fileIo.openSync(skin, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+      fileIo.writeSync(file.fd, SKIN);
+      fileIo.closeSync(file);
+      const layouts: ThemeLayouts = { texts: {}, made: {} };
+      // before it began (the picker or the copy still open), and as it runs
+      const told: string[] = [];
+      for (const wait of [-1, 0, 1]) {
+        const page = new ThemeImport();
+        if (wait < 0) {
+          page.letGo();
+        }
+        const opening = page.open(skin, 'my.trime.yaml', themes, layouts).then(() => {
+          told.push('opened');
+        }, () => {
+          told.push('let go');
+        });
+        if (wait > 0) {
+          await new Promise<void>((done: () => void) => setTimeout(done, wait));
+        }
+        page.letGo();
+        await opening;
+      }
+      expect(told.join()).assertEqual('let go,let go,let go');
+      // the conversion itself hears of it
+      const left = new SharedArrayBuffer(4);
+      Atomics.store(new Int32Array(left), 0, 1);
+      let ended = false;
+      try {
+        openedHere(skin, 'my.trime.yaml', themes, false, layouts, left);
+      } catch (e) {
+        ended = true;
+      }
+      expect(ended).assertTrue();
+      // a page left lets go of its own alone
+      const next = new ThemeImport();
+      const opening = next.open(skin, 'my.trime.yaml', themes, layouts);
+      new ThemeImport().letGo();
+      const kept = await opening;
+      expect(kept.name).assertEqual('我的同文');
+      // the one let go left no files beside the one kept
+      const dirs = fileIo.listFileSync(kept.dir.substring(0, kept.dir.lastIndexOf('/')));
+      expect(dirs.length).assertEqual(1);
+      await ThemeTasks.giveUp(themes, kept.dir);
     }));
 
     // @Uat("ST-653")

@@ -42,7 +42,7 @@ final class ThemeModel: ObservableObject {
     // one at a time, in order: two would clear each other's files
     private let line = DispatchQueue(label: "themes", qos: .userInitiated)
     private var started = false
-    private var waiting: [(url: URL, given: Bool)] = []
+    private var waiting: [(url: URL, given: Bool, codec: SkinCodec)] = []
     private var listings = 0
     /// Files the system gave are still to be read.
     var reading: Bool { busy || !waiting.isEmpty }
@@ -179,10 +179,10 @@ final class ThemeModel: ObservableObject {
     }
 
     /// [given]: from onOpenURL, which may come before the page; the system's copy is then removed once read.
-    func open(_ url: URL, given: Bool = false) {
+    func open(_ url: URL, given: Bool = false, codec: SkinCodec = SkinCodec()) {
         start()
         if busy || opened != nil {
-            waiting.append((url, given))
+            waiting.append((url, given, codec))
             return
         }
         var read: ThemeOpened?, looks: [ThemeSource] = []
@@ -191,13 +191,18 @@ final class ThemeModel: ObservableObject {
             let own = FileManager.default.temporaryDirectory.appendingPathComponent("theme-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: own) }
             try Self.copy(url, to: own, given: given)
-            guard let o = try self.themes?.open(path: own.path, name: url.lastPathComponent, codec: SkinCodec()) else { return }
+            guard let o = try self.themes?.open(path: own.path, name: url.lastPathComponent, codec: codec) else { return }
             do { looks = try ThemePrep.run(URL(fileURLWithPath: o.dir)) } catch {
                 self.themes?.giveUp(dir: o.dir)
                 throw error
             }
             read = o
         } done: { _ in
+            if codec.letGo() {
+                self.message = nil
+                if let read { self.giveUp(read) }
+                return
+            }
             self.openedLooks = looks
             self.opened = read
         }
@@ -246,7 +251,7 @@ final class ThemeModel: ObservableObject {
     private func next() {
         guard opened == nil, !busy, !waiting.isEmpty else { return }
         let w = waiting.removeFirst()
-        open(w.url, given: w.given)
+        open(w.url, given: w.given, codec: w.codec)
     }
 
     /// Whether the keyboard ended drawing a theme as it is now; a copy since imported anew or deleted is let go unsaid.
@@ -295,6 +300,14 @@ final class ThemeModel: ObservableObject {
 
 /// 主题: Android's 外观 list without its maker; themes are made on the web page.
 struct ThemesView: View {
+    // gone with the page, not with a page shown over it
+    private final class Visit: ObservableObject {
+        // the files picked on this page: one still converting ends with it, untold, as Android's
+        let codec = SkinCodec()
+        deinit { codec.leave() }
+    }
+
+    @StateObject private var visit = Visit()
     @ObservedObject private var model = ThemeModel.shared
     @Environment(\.colorScheme) private var scheme
     @State private var importing = false
@@ -365,7 +378,7 @@ struct ThemesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.refresh() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
-            if case let .success(url) = result { model.open(url) }
+            if case let .success(url) = result { model.open(url, codec: visit.codec) }
         }
         .confirmationDialog("删除主题", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { c in

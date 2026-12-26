@@ -1,0 +1,6 @@
+platform	plain	12582912
+file	file
+in	phoneTheme.ini	6766458ad384b55f
+in	1080/phoneSkin.ini	81707539d55ccefe
+===
+error	NO_KEYBOARD	

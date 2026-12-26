@@ -110,7 +110,9 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
             val bar = s.color("smartbar", "background")?.let { SkinFill.Color(it) }
             SkinPatch.board(look, bg, bar)
             keys()
-            (s.value("key", "shape")?.let(CORNER::find)?.groupValues?.get(1)?.toDoubleOrNull())?.let { look.radius = it.coerceIn(0.0, MAX_RADIUS) }
+            s.value("key", "shape")?.let(CORNER::find)?.groupValues?.let { (_, n, unit) ->
+                SkinText.number(n)?.let { look.corner(if (unit == "%") it / PERCENT * BaiduNames.ROW_DP else it) }
+            }
             look.inset = margin(s.value("key", "margin")) ?: (DEFAULT_MARGIN to DEFAULT_MARGIN)
             look.candidate = s.color("candidates-row-item", "foreground") ?: s.color("smartbar", "foreground") ?: s.color("window", "foreground")
             look.preedit = look.candidate
@@ -128,8 +130,10 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
                 s.color("key", "background")?.let { SkinFill.Color(it) }, s.color("key:pressed", "background")?.let { SkinFill.Color(it) },
                 s.color("key", "foreground"), s.color("key:pressed", "foreground"), icons = false,
             )
-            val base = look.keys.getValue("key")
-            for ((kind, k) in byCode()) {
+            val letters = look.keys.getValue("key")
+            // a key's own colours after the function keys', which it takes what it leaves out from
+            for ((kind, k) in byCode().entries.sortedBy { it.key.startsWith("key[") }) {
+                val base = look.keys["key.function"]?.takeIf { kind.startsWith("key[") } ?: letters
                 if (k.any { it != null }) {
                     look.keys[kind] = SkinKey(
                         k[0]?.let { SkinFill.Color(it) } ?: base.fill, k[1]?.let { SkinFill.Color(it) } ?: base.pressed,
@@ -157,6 +161,7 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
         private fun kindOf(codes: Set<String>): String? = when {
             codes == setOf("10") -> "key.enter"
             codes == setOf("32") -> "key.space"
+            codes.size == 1 && codes.first() in ROLE_CODES -> "key[role=${ROLE_CODES[codes.first()]}]"
             codes.all { it in FUNCTION_CODES } -> "key.function"
             else -> null
         }
@@ -187,17 +192,18 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
         private const val MAX_THEMES = 64
         private val VAR = Regex("var\\((--[\\w-]+)\\)")
         private val FLEX_URI = Regex("uri\\(`flex:/([^`]+)`\\)")
-        private val CORNER = Regex("rounded-corner\\(\\s*([\\d.]+)dp")
+        private val CORNER = Regex("rounded-corner\\(\\s*([\\d.]+)(dp|%)")
         private val DP = Regex("([\\d.]+)dp")
         private val BACKTICKS = Regex("`([^`]+)`")
         private val CODE_RULE = Regex("key\\[code=([-\\d,\\s]+)\\](:pressed)?")
 
         // delete, shift, the switches to other boards and the like
         private val FUNCTION_CODES = setOf("-7", "-11", "-201", "-202", "-203", "-204", "-205", "-206", "-212", "-213", "-221", "-301")
+        private val ROLE_CODES = mapOf("-7" to "backspace", "-11" to "shift", "-202" to "symbols")
         private const val FIELDS = 4
         private const val MAX_HOPS = 8
         private const val MAX_INSET = 24
-        private const val MAX_RADIUS = 32.0
+        private const val PERCENT = 100
         private const val DEFAULT_MARGIN = 2
         private const val DARK = 0.2
         private const val ASSUMED_WIDTH = 1080

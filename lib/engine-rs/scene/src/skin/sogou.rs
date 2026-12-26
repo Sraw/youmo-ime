@@ -11,7 +11,8 @@ use super::look::{
 };
 use super::pixels::{Pixels, PxBox};
 use super::text::{self, Ini, sec, to_double, to_int, val};
-use super::{patch, sound};
+use super::theme::contrast;
+use super::{patch, sogou_diy, sound};
 use crate::kt::{OMap, first_max_by, round_int, trim};
 use crate::scene_text::cmp16;
 use crate::theme::sound_key::SoundKey;
@@ -53,9 +54,91 @@ const SOUNDS: [(SoundKey, &[&str]); 4] = [
     (SoundKey::Backspace, &["Key_Backspace_Qwerty", "Key_Backspace"]),
 ];
 
-/// Whether [names] are a Sogou phone skin's.
+// the nine keys with a face of their own, by the app's id: they may differ from the 26 keys' of the same role
+const NINE_KEYS: [(&str, &str); 16] = [
+    ("nine/backspace", "Key_Backspace"),
+    ("nine/enter", "Key_Enter"),
+    ("nine/lang", "Key_SwitchToEN"),
+    ("nine/symbols", "Key_SymbolTable"),
+    ("nine/numbers", "Key_Digits"),
+    ("nine/reset", "Key_Clear_Input"),
+    ("nine/0", "Key_Edits"),
+    ("nine/1", "Key_PunctPY"),
+    ("nine/2", "Key_ABC"),
+    ("nine/3", "Key_DEF"),
+    ("nine/4", "Key_GHI"),
+    ("nine/5", "Key_JKL"),
+    ("nine/6", "Key_MNO"),
+    ("nine/7", "Key_PQRS"),
+    ("nine/8", "Key_TUV"),
+    ("nine/9", "Key_WXYZ"),
+];
+// a wallpaper's keys, none drawn, but a shade on the one pressed: light under dark letters
+const PALE: i32 = 0xFFFFFF;
+const DARK: i32 = 0;
+const PRESSED_ALPHA: i32 = 0x59;
+
+/// Whether [names] are a Sogou phone skin's, or QQ 输入法's (`.qisx`): the same without `phoneTheme.ini`.
 pub fn accepts(names: &[&str]) -> bool {
-    names.contains(&"phoneTheme.ini")
+    (names.contains(&"phoneTheme.ini") || names.iter().any(|n| skin_at(n).is_some())) && !sogou_diy::accepts(names)
+}
+
+/// The keyboard's preview the skin's settings (`phoneTheme.ini`) name, else a picture named one.
+pub fn preview(f: &SkinFiles, theme: &Ini) -> Option<Vec<u8>> {
+    let square = text::get(theme, "General", "preview_square").map(trim).filter(|s| !s.is_empty() && f.contains(s));
+    let mut names: Vec<&str> = f.names().collect();
+    names.sort_by(|a, b| cmp16(a, b));
+    square.or_else(|| names.into_iter().find(|n| preview_name(n))).and_then(|n| f.bytes(n)).map(<[u8]>::to_vec)
+}
+
+/// The width a folder's name says, where it may be one.
+pub fn width(folder: &str) -> i32 {
+    to_int(folder).filter(|w| (MIN_WIDTH..=MAX_WIDTH).contains(w)).unwrap_or(DEFAULT_WIDTH)
+}
+
+/// The gap round [key]'s face, in dp: Sogou's keys fill their cell, the gap between them the face's transparent margin,
+/// cut off as it is written, so half of it on each side.
+pub fn inset(look: &SkinLook, key: &SkinKey) -> Option<(i32, i32)> {
+    let Some(SkinFill::Image(i)) = &key.fill else { return None };
+    let b = i.pixels.opaque_bounds()?;
+    let scale = look.width as f64 / super::theme::DP_ACROSS;
+    let dp = |v: i32| round_int(v as f64 / 2.0 / scale).clamp(0, MAX_INSET_DP);
+    Some((dp(b.top + i.pixels.height - b.bottom), dp(b.left + i.pixels.width - b.right)))
+}
+
+fn pixels_of(fill: &SkinFill) -> &Rc<Pixels> {
+    match fill {
+        SkinFill::Image(i) => &i.pixels,
+        SkinFill::Color(_) => unreachable!("an image read"),
+    }
+}
+
+fn nine_of(fill: &SkinFill, w: i32, h: i32) -> Pixels {
+    match fill {
+        SkinFill::Image(i) => i.pixels.nine(i.insets, w, h),
+        SkinFill::Color(_) => unreachable!("an image read"),
+    }
+}
+
+// the bar's height to the keyboard's width: its picture's to the skin's, never past the width itself
+fn bar_ratio(bar: Option<&SkinFill>, look: &SkinLook) -> f64 {
+    bar.map_or(BAR_RATIO, |b| (pixels_of(b).height as f64 / look.width as f64).min(1.0))
+}
+
+fn bar_height(bar: Option<&SkinFill>, width: i32, look: &SkinLook) -> i32 {
+    1.max(round_int(width as f64 * bar_ratio(bar, look)))
+}
+
+/// [picture] under the bar and the keys, the [bar]'s own laid over its top; both images.
+pub fn under(look: &mut SkinLook, picture: &SkinFill, bar: Option<&SkinFill>) {
+    let mut board = (**pixels_of(picture)).clone();
+    look.board_color = board.average(false);
+    let h = bar_height(bar, board.width, look).min(board.height);
+    if let Some(b) = bar {
+        board.over(&nine_of(b, board.width, h), 0, 0);
+        look.bar_color = board.crop(0, 0, board.width, h).and_then(|c| c.average(false));
+    }
+    look.board = Some(board);
 }
 
 fn leaf(n: &str) -> &str {
@@ -207,7 +290,12 @@ impl<'f> SogouSkin<'f> {
             let spans: Vec<_> = order.iter().map(|p| (p, hours("START", p), hours("END", p))).collect();
             let holds = |period: &str, hour: i32| {
                 let (_, starts, ends) = spans.iter().find(|(p, ..)| *p == period).expect("a period listed");
-                starts.iter().enumerate().any(|(i, &start)| start <= hour && hour <= *ends.get(i).unwrap_or(&-1))
+                starts.iter().enumerate().any(|(i, &start)| {
+                    ends.get(i).is_some_and(|&end| {
+                        // 19 to 5: over midnight
+                        if start <= end { (start..=end).contains(&hour) } else { hour >= start || hour <= end }
+                    })
+                })
             };
             let day = order.iter().find(|p| holds(p, NOON)).unwrap_or(&order[0]).clone();
             roots.push((Variant::Light, format!("{res}/{day}/")));
@@ -221,14 +309,7 @@ impl<'f> SogouSkin<'f> {
         let general = |k: &str| text::get(&theme, "General", k);
         let name = general("skin_name").unwrap_or_default().to_string();
         let author = general("skin_author").unwrap_or_default().to_string();
-        let square = general("preview_square").map(trim).filter(|s| !s.is_empty() && f.contains(s)).map(str::to_string);
-        let preview = square
-            .or_else(|| {
-                let mut names: Vec<&str> = f.names().collect();
-                names.sort_by(|a, b| cmp16(a, b));
-                names.into_iter().find(|n| preview_name(n)).map(str::to_string)
-            })
-            .and_then(|n| f.bytes(&n).map(<[u8]>::to_vec));
+        let preview = preview(f, &theme);
         Ok(SogouSkin { f, res, roots, periods, name, author, preview })
     }
 }
@@ -294,7 +375,16 @@ impl Reader<'_, '_> {
             format!("default/res/{n}"),
             n.to_string(),
         ];
-        c.iter().find(|x| self.f().contains(x)).cloned()
+        self.f().first(&[&c[0], &c[1], &c[2], &c[3], &c[4]]).map(str::to_string)
+    }
+
+    // [file] of a picture: one not there is said
+    fn drawn(&self, name: &str) -> Option<String> {
+        let at = self.file(Some(name));
+        if at.is_none() {
+            self.f().missing();
+        }
+        at
     }
 
     // 'file.png,left,right,top,bottom' (the stretchable band as pixel ranges), or six numbers: the image and its insets
@@ -303,7 +393,7 @@ impl Reader<'_, '_> {
         if !image_name(parts[0]) || transparent(parts[0]) {
             return None;
         }
-        let px = self.f().face(self.file(Some(parts[0])).as_deref())?;
+        let px = self.f().face(self.drawn(parts[0]).as_deref())?;
         let nums = &parts[1..];
         let band = match nums.len() {
             BAND => text::ints(Some(&nums.join(",")), BAND),
@@ -320,13 +410,6 @@ impl Reader<'_, '_> {
         Some(SkinFill::image(px, insets))
     }
 
-    fn pixels_of(fill: &SkinFill) -> &Rc<Pixels> {
-        match fill {
-            SkinFill::Image(i) => &i.pixels,
-            SkinFill::Color(_) => unreachable!("an image read"),
-        }
-    }
-
     // a key face: an image, or none drawn (transparent.png, or an image all transparent: the picture under it shows)
     fn face(&self, value: Option<&str>) -> Option<SkinFill> {
         let name = value.and_then(|v| v.split(',').next()).map(trim).unwrap_or_default();
@@ -334,7 +417,7 @@ impl Reader<'_, '_> {
             return Some(CLEAR);
         }
         let img = self.image(value)?;
-        Some(if Self::pixels_of(&img).opaque_bounds().is_none() { CLEAR } else { img })
+        Some(if pixels_of(&img).opaque_bounds().is_none() { CLEAR } else { img })
     }
 
     // a key whose symbol is in its face: its ICON transparent.png
@@ -364,8 +447,7 @@ impl Reader<'_, '_> {
     }
 
     fn look(&self, main: bool) -> R<SkinLook> {
-        let mut look =
-            SkinLook::new(to_int(&self.s.res).filter(|w| (MIN_WIDTH..=MAX_WIDTH).contains(w)).unwrap_or(DEFAULT_WIDTH));
+        let mut look = SkinLook::new(width(&self.s.res));
         self.board(&mut look);
         self.keys(&mut look)?;
         look.candidate = self.text_style(&["TextStyle_Candidate"]).0;
@@ -411,54 +493,24 @@ impl Reader<'_, '_> {
         }
         let bar = self.reference(self.get("CandidateView", "BG_IMAGE"));
         if let Some(p) = &picture {
-            self.under(look, p, bar.as_ref());
+            under(look, p, bar.as_ref());
         } else if let Some(k) = &keyboard {
             self.below(look, k, bar.as_ref());
         } else if let Some(b) = &bar {
-            look.bar_color = Self::pixels_of(b).average(false);
+            look.bar_color = pixels_of(b).average(false);
         }
         look.bar_color = look.bar_color.or(look.board_color);
     }
 
-    // the bar's height to the keyboard's width: its picture's to the skin's, never past the width itself
-    fn bar_ratio(bar: Option<&SkinFill>, look: &SkinLook) -> f64 {
-        match bar {
-            Some(b) => (Self::pixels_of(b).height as f64 / look.width as f64).min(1.0),
-            None => BAR_RATIO,
-        }
-    }
-
-    fn bar_height(bar: Option<&SkinFill>, width: i32, look: &SkinLook) -> i32 {
-        1.max(round_int(width as f64 * Self::bar_ratio(bar, look)))
-    }
-
-    fn nine_of(fill: &SkinFill, w: i32, h: i32) -> Pixels {
-        match fill {
-            SkinFill::Image(i) => i.pixels.nine(i.insets, w, h),
-            SkinFill::Color(_) => unreachable!("an image read"),
-        }
-    }
-
-    fn under(&self, look: &mut SkinLook, picture: &SkinFill, bar: Option<&SkinFill>) {
-        let mut board = (**Self::pixels_of(picture)).clone();
-        look.board_color = board.average(false);
-        let h = Self::bar_height(bar, board.width, look).min(board.height);
-        if let Some(b) = bar {
-            board.over(&Self::nine_of(b, board.width, h), 0, 0);
-            look.bar_color = board.crop(0, 0, board.width, h).and_then(|c| c.average(false));
-        }
-        look.board = Some(board);
-    }
-
     fn below(&self, look: &mut SkinLook, keyboard: &SkinFill, bar: Option<&SkinFill>) {
-        let px = Self::pixels_of(keyboard);
-        let kb = patch::fitted(&Self::nine_of(keyboard, px.width, px.height), Self::bar_ratio(bar, look));
+        let px = pixels_of(keyboard);
+        let kb = patch::fitted(&nine_of(keyboard, px.width, px.height), bar_ratio(bar, look));
         let colour = kb.average(false).unwrap_or(GREY);
-        let h = Self::bar_height(bar, kb.width, look);
+        let h = bar_height(bar, kb.width, look);
         let mut board = Pixels::filled(kb.width, h + kb.height, colour);
         board.over(&kb, 0, h);
         if let Some(b) = bar {
-            board.over(&Self::nine_of(b, kb.width, h), 0, 0);
+            board.over(&nine_of(b, kb.width, h), 0, 0);
         }
         look.board_color = Some(colour);
         look.bar_color = board.crop(0, 0, kb.width, h).and_then(|c| c.average(false));
@@ -469,14 +521,33 @@ impl Reader<'_, '_> {
         let letters = self.text_style(&["TextStyle_Qwerty", "TextStyle"]);
         let function = self.text_style(&["TextStyle_FuncKey_26char", "TextStyle"]);
         let space = self.text_style(&["TextStyle_Space_Label", "TextStyle"]);
-        let kinds: [KeyKind; 6] = [
+        let mut kinds: Vec<KeyKind> = vec![
             ("key", &["KeyBg_Default_Latin", "KeyBg_Default"], &[], letters),
             ("key.function", &["KeyBg_Function_Qwerty", "KeyBg_Function"], &[], function),
             ("key.space", &["KeyBg_Space_Qwerty", "KeyBg_Space"], &["Key_Space"], space),
             ("key.enter", &[], &["Key_Enter_Qwerty", "Key_Enter"], function),
             ("key[role=backspace]", &[], &["Key_Backspace_Qwerty", "Key_Backspace"], function),
             ("key[role=shift]", &[], &["Key_Shift_Qwerty", "Key_Shift"], function),
+            // the app's 中/英 key is a letter key's to it, Sogou's a function key
+            (
+                "key[role=lang]",
+                &["KeyBg_Function_Qwerty", "KeyBg_Function"],
+                &["Key_SwitchToEN_Qwerty", "Key_SwitchToEN"],
+                function,
+            ),
+            ("key[role=symbols]", &[], &["Key_SymbolTable_Qwerty", "Key_SymbolTable"], function),
+            ("key[role=numbers]", &[], &["Key_Symbols_Qwerty", "Key_Digits"], function),
+            ("key[role=comma]", &[], &["Key_UDSymbol1_Qwerty"], function),
+            ("key[role=period]", &[], &["Key_UDSymbol2_Qwerty"], function),
         ];
+        kinds.extend(NINE_KEYS.iter().map(|(sel, owner)| -> KeyKind {
+            (
+                sel,
+                &[],
+                std::slice::from_ref(owner),
+                if sel.ends_with(|c| ('2'..='9').contains(&c)) { letters } else { function },
+            )
+        }));
         for (selector, defaults, owners, colors) in kinds {
             let section = owners
                 .iter()
@@ -485,8 +556,14 @@ impl Reader<'_, '_> {
             let (nm, hl) = self.pair(section.as_deref());
             let Some(nm) = nm else { continue };
             let icon = owners.iter().find_map(|o| self.image(self.get(o, "ICON")));
-            let color = colors.0.or_else(|| icon.as_ref().and_then(|i| Self::pixels_of(i).glyph_color()));
-            let mut key = SkinKey::new(Some(nm), hl, color, colors.1, selector != "key");
+            let color = colors.0.or_else(|| icon.as_ref().and_then(|i| pixels_of(i).glyph_color()));
+            let mut key = SkinKey::new(
+                Some(nm),
+                hl,
+                color,
+                colors.1,
+                selector != "key" && !selector.ends_with(|c: char| c.is_ascii_digit()),
+            );
             key.drawn = self.baked(owners);
             look.put_key(selector, key);
         }
@@ -501,6 +578,11 @@ impl Reader<'_, '_> {
                 );
             }
         }
+        if look.key("key").is_none() && look.board.is_some() && !self.skin.iter().any(|(s, _)| s.starts_with("KeyBg_"))
+        {
+            self.plain(look, letters.0);
+            return Ok(());
+        }
         let mut key = look.key("key").cloned().ok_or_else(|| SkinError::new(Reason::NoKeyboard))?;
         // letters drawn as pictures (keys.ini FG_IMAGES): their colour for the keys' text where none is given
         if key.color.is_none() {
@@ -514,7 +596,7 @@ impl Reader<'_, '_> {
                 let mut k = SkinKey::new(
                     key.fill.clone(),
                     key.pressed.clone(),
-                    Self::pixels_of(&g).glyph_color(),
+                    pixels_of(&g).glyph_color(),
                     key.pressed_color,
                     key.icons,
                 );
@@ -523,17 +605,18 @@ impl Reader<'_, '_> {
                 look.put_key("key", key.clone());
             }
         }
-        // Sogou's keys fill their cell: the gap between them is the face's transparent margin, cut off as it is written,
-        // so the inset, half of it on each side
-        if let Some(SkinFill::Image(i)) = &key.fill {
-            let px = &i.pixels;
-            if let Some(b) = px.opaque_bounds() {
-                let scale = look.width as f64 / super::theme::DP_ACROSS;
-                let dp = |v: i32| round_int(v as f64 / 2.0 / scale).clamp(0, MAX_INSET_DP);
-                look.inset = Some((dp(b.top + px.height - b.bottom), dp(b.left + px.width - b.right)));
-            }
-        }
+        look.inset = inset(look, &key);
         Ok(())
+    }
+
+    fn plain(&self, look: &mut SkinLook, letter: Option<i32>) {
+        let color = letter.or_else(|| self.text_style(&["TextStyle_Candidate", "TextStyle_Popup_Qwerty"]).0);
+        let light = color.is_none_or(|c| contrast(c, PALE) > contrast(c, DARK));
+        let rgb = if light { PALE } else { DARK };
+        let pressed = SkinFill::Color((PRESSED_ALPHA << 24) | rgb);
+        let key = |icons: bool| SkinKey::new(Some(CLEAR), Some(pressed.clone()), color, None, icons);
+        look.put_key("key", key(false));
+        look.put_key("key.function", key(true));
     }
 
     // the keys' font: the one the letters' style names (the phone's own: none), else one another style names or the
@@ -585,7 +668,7 @@ impl Reader<'_, '_> {
     // an ICON= picture, not transparent.png (the symbol in the face); a name not read is said
     fn icon(&self, value: Option<&str>, look: &mut SkinLook) -> Option<Rc<Pixels>> {
         let name = value.map(trim).filter(|n| !n.is_empty() && !transparent(n))?;
-        let px = self.f().pixels(self.file(Some(name)).as_deref());
+        let px = self.f().pixels(self.drawn(name).as_deref());
         if px.is_none() {
             look.notes.add(SkinNote::KeyIcons);
         }
@@ -673,10 +756,8 @@ impl Reader<'_, '_> {
                 continue;
             };
             let at = SOUND_EXTENSIONS.iter().find_map(|ext| {
-                self.file(Some(&format!("{name}{ext}"))).or_else(|| {
-                    let d = format!("default/{name}{ext}");
-                    self.f().contains(&d).then_some(d)
-                })
+                self.file(Some(&format!("{name}{ext}")))
+                    .or_else(|| self.f().first(&[&format!("default/{name}{ext}")]).map(str::to_string))
             });
             let Some(at) = at else { continue };
             match sound::convert(&at, self.f().bytes(&at).expect("a file there")) {
@@ -751,7 +832,7 @@ pub mod boards {
     }
 
     fn size(v: Option<&str>) -> Option<f64> {
-        to_double(trim(v?)).filter(|d| d.is_finite() && *d >= 0.0 && *d <= MAX_SIZE)
+        to_double(trim(v?)).filter(|d| *d >= 0.0 && *d <= MAX_SIZE)
     }
 
     // the shop's skins have no padding, so how it adds to the offsets is a guess: an offset given stands for it

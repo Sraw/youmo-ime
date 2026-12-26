@@ -79,6 +79,9 @@ object SkinText {
         return if (v.length == RGB_DIGITS) n or OPAQUE else n
     }
 
+    /** A number, finite: `NaN` in a hand-edited file is no number to round. */
+    fun number(s: String?): Double? = s?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() }
+
     /** Whole numbers separated by commas (`0,0,1080,126`), [count] of them, or null. */
     fun ints(value: String?, count: Int): IntArray? {
         val parts = value?.split(',')?.map { it.trim() } ?: return null

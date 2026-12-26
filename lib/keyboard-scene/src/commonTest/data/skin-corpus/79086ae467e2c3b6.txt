@@ -1,0 +1,5 @@
+platform	plain	12582912
+file	a.hskin
+in	light/pinyin_26.yaml	18bb6a82dcbc69f5
+===
+error	UNSUPPORTED	cang

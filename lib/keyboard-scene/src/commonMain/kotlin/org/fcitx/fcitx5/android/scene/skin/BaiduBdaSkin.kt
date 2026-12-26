@@ -128,7 +128,7 @@ class BaiduBdaSkin(private val f: SkinFiles) : SkinSource {
 
         // backspace and shift as the function keys: one style for them all
         private fun asFunction(kind: Kind, back: Ref, key: SkinKey, fn: Pair<Ref, SkinKey>?) =
-            (kind == Kind.BACKSPACE || kind == Kind.SHIFT) && fn != null && fn.first == back && BaiduSkin.same(fn.second, key)
+            kind.function && fn != null && fn.first == back && BaiduSkin.same(fn.second, key)
 
         private fun key(k: Keyed, kind: Kind, sized: List<Keyed>): SkinKey {
             val (nm, hl) = face(k.back)
@@ -170,7 +170,7 @@ class BaiduBdaSkin(private val f: SkinFiles) : SkinSource {
             if (type in FRAMES) frames = true
             if (type != STATIC && type != WEBP) return null
             val id = res.string(2)?.takeIf { it.isNotEmpty() && it.length <= MAX_ID } ?: return null
-            return f.first(root + "res/$id.png", root + "res/$id.webp", root + "res/$id")
+            return f.first(root + "res/$id.png", root + "res/$id.webp", root + "res/$id") ?: null.also { f.missing() }
         }
 
         // a stretch area as the insets around it

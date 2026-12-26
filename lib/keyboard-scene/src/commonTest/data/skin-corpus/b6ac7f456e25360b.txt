@@ -1,0 +1,173 @@
+platform	plain	12582912
+file	file
+in	phoneTheme.ini	7a51cd1cd7588b05
+in	square.png	06d38ecf68d62c29
+in	640/skin.ini	d5c0289b87c1b58c
+in	1080/bg.png	74ae6aff9bad73e2
+in	1080/key.png	87c2a2cecede0f7d
+in	1080/press.png	214c4f10f2f992d5
+in	1080/none.png	bd93463a193be5f4
+in	1080/skin.ini	2fb001d5ec789af9
+in	1080/g.png	da41e4d60dcbddbd
+===
+name	Mine
+note	ANIMATION
+image	board.png	750	564	16777216	true	acd994d430c81a85
+image	preview.png	300	200	512000	true	87b3df3b89a4a9fd
+image	l-key-n.png	105	150	2097152	false	e76c849e1c9089c5
+image	l-key-p.png	105	150	2097152	false	2ac04a758dce7afd
+image	l-key-enter-n.png	105	150	2097152	false	e76c849e1c9089c5
+image	icon-backspace.png	72	72	131072	true	af6ce8026c1b9825
+image	st-a.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-b.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-c.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-d.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-e.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-f.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-g.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-h.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-i.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-j.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-k.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-l.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-m.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-n.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-o.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-p.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-q.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-r.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-s.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-t.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-u.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-v.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-w.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-x.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-y.png	123	168	262144	true	550c958fc8a0b5a5
+image	st-z.png	123	168	262144	true	550c958fc8a0b5a5
+xml	7221
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="Mine" variants="dark" version="4.0">
+  <meta author="Di" version="1" min-app="0.6.3" preview="preview.png"/>
+  <colors>
+    <color name="background" value="#2f3f4f"/>
+    <color name="bar" value="#2f3f4f"/>
+    <color name="keyboard" value="#2f3f4f"/>
+    <color name="key" value="#808890"/>
+    <color name="keyText" value="#ffffff"/>
+    <color name="candidateText" value="#ffffff"/>
+    <color name="candidateLabel" value="alpha(#ffffff, 70%)"/>
+    <color name="candidateComment" value="alpha(#ffffff, 70%)"/>
+    <color name="altKey" value="#2f3f4f"/>
+    <color name="altKeyText" value="#ffffff"/>
+    <color name="accentKey" value="#808890"/>
+    <color name="accentKeyText" value="#ffffff"/>
+    <color name="keyPressHighlight" value="#33ffffff"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#808890"/>
+    <color name="popupText" value="#ffffff"/>
+    <color name="spaceBar" value="#808890"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
+    <color name="clipboardEntry" value="#808890"/>
+    <color name="genericActiveBackground" value="#ffcc00"/>
+    <color name="genericActiveForeground" value="#000000"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
+    <color name="toolbarIcon" value="#ffffff"/>
+    <color name="first" value="#ffcc00"/>
+  </colors>
+  <picture src="board.png">
+    <cut orientation="portrait" file="board.png"/>
+  </picture>
+  <style select="keyboard" fill="picture"/>
+  <style select="bar" fill="picture"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="3dp 3dp"/>
+  <style select="@compact key" inset="1dp 3dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="image(l-key-n.png, 17 32 19 38, 3x)" color="#ffffff"/>
+  <style select="key:pressed" fill="image(l-key-p.png, 17 32 19 38, 3x)" overlay="transparent" color="#000000"/>
+  <style select="key.function" fill="#00000000" color="#ffffff" icon-color="#ffffff"/>
+  <style select="key.function:pressed" fill="#00000000" overlay="@keyPressHighlight"/>
+  <style select="key.enter" fill="image(l-key-enter-n.png, 0 0 0 0, 3x)" color="transparent" icon-color="transparent"/>
+  <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=backspace]" fill="image(l-key-enter-n.png, 0 0 0 0, 3x)" color="#ffffff" icon-color="#ffffff"/>
+  <style select="key[role=backspace]:pressed" fill="image(l-key-enter-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="#00000000" color="#ffffff" icon-color="#ffffff"/>
+  <style select="key[role=lang]:pressed" fill="#00000000" overlay="@keyPressHighlight"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="#eeeeee" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+  <style select="qwerty/a" sticker="st-a.png"/>
+  <style select="qwerty/a label" hidden="true"/>
+  <style select="qwerty/b" sticker="st-b.png"/>
+  <style select="qwerty/b label" hidden="true"/>
+  <style select="qwerty/c" sticker="st-c.png"/>
+  <style select="qwerty/c label" hidden="true"/>
+  <style select="qwerty/d" sticker="st-d.png"/>
+  <style select="qwerty/d label" hidden="true"/>
+  <style select="qwerty/e" sticker="st-e.png"/>
+  <style select="qwerty/e label" hidden="true"/>
+  <style select="qwerty/f" sticker="st-f.png"/>
+  <style select="qwerty/f label" hidden="true"/>
+  <style select="qwerty/g" sticker="st-g.png"/>
+  <style select="qwerty/g label" hidden="true"/>
+  <style select="qwerty/h" sticker="st-h.png"/>
+  <style select="qwerty/h label" hidden="true"/>
+  <style select="qwerty/i" sticker="st-i.png"/>
+  <style select="qwerty/i label" hidden="true"/>
+  <style select="qwerty/j" sticker="st-j.png"/>
+  <style select="qwerty/j label" hidden="true"/>
+  <style select="qwerty/k" sticker="st-k.png"/>
+  <style select="qwerty/k label" hidden="true"/>
+  <style select="qwerty/l" sticker="st-l.png"/>
+  <style select="qwerty/l label" hidden="true"/>
+  <style select="qwerty/m" sticker="st-m.png"/>
+  <style select="qwerty/m label" hidden="true"/>
+  <style select="qwerty/n" sticker="st-n.png"/>
+  <style select="qwerty/n label" hidden="true"/>
+  <style select="qwerty/o" sticker="st-o.png"/>
+  <style select="qwerty/o label" hidden="true"/>
+  <style select="qwerty/p" sticker="st-p.png"/>
+  <style select="qwerty/p label" hidden="true"/>
+  <style select="qwerty/q" sticker="st-q.png"/>
+  <style select="qwerty/q label" hidden="true"/>
+  <style select="qwerty/r" sticker="st-r.png"/>
+  <style select="qwerty/r label" hidden="true"/>
+  <style select="qwerty/s" sticker="st-s.png"/>
+  <style select="qwerty/s label" hidden="true"/>
+  <style select="qwerty/t" sticker="st-t.png"/>
+  <style select="qwerty/t label" hidden="true"/>
+  <style select="qwerty/u" sticker="st-u.png"/>
+  <style select="qwerty/u label" hidden="true"/>
+  <style select="qwerty/v" sticker="st-v.png"/>
+  <style select="qwerty/v label" hidden="true"/>
+  <style select="qwerty/w" sticker="st-w.png"/>
+  <style select="qwerty/w label" hidden="true"/>
+  <style select="qwerty/x" sticker="st-x.png"/>
+  <style select="qwerty/x label" hidden="true"/>
+  <style select="qwerty/y" sticker="st-y.png"/>
+  <style select="qwerty/y label" hidden="true"/>
+  <style select="qwerty/z" sticker="st-z.png"/>
+  <style select="qwerty/z label" hidden="true"/>
+  <style select="key[role=backspace]" icon-color="#ffffff"/>
+  <style select="key[role=backspace]:pressed" icon-color="#ffffff"/>
+  <icon name="backspace" src="icon-backspace.png" tint="true"/>
+</theme>
+

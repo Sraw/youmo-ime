@@ -21,8 +21,8 @@ mod zip;
 mod tests;
 
 pub use checks::{
-    Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
-    ThemeFault, listed,
+    Checked, Checks, OLD_BUILT_IN, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML,
+    THEME_XML_BYTES, ThemeFault, listed,
 };
 pub use data::Favorite;
 pub use disk::{LOCK, TRASH, full};

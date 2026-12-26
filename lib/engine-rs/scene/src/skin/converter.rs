@@ -4,7 +4,9 @@
 use super::files::{Entries, SkinFiles, SkinPlatform};
 use super::look::{Reason, SkinError, SkinSource, format, limits};
 use super::theme::{SkinConversion, SkinTheme};
-use super::{baidu, baidu_bda, floris, sogou, sogou_container, trime, xunfei};
+use super::{baidu, baidu_bda, floris, sogou, sogou_container, sogou_diy, trime, xunfei, xunfei_own};
+use crate::scene_text::cmp16;
+use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 type R<T> = Result<T, SkinError>;
@@ -12,13 +14,15 @@ type Accepts = fn(&[&str]) -> bool;
 type Reader = for<'f> fn(&'f SkinFiles<'f>) -> R<Box<dyn SkinSource + 'f>>;
 
 /// The formats read, the first that takes a skin's file names reading it. A new format is one more line.
-pub const READERS: [(Accepts, Reader); 6] = [
+pub const READERS: [(Accepts, Reader); 8] = [
     (sogou::accepts, |f| Ok(Box::new(sogou::SogouSkin::new(f)?))),
+    (sogou_diy::accepts, |f| Ok(Box::new(sogou_diy::SogouDiySkin::new(f)?))),
     (baidu::accepts, |f| Ok(Box::new(baidu::BaiduSkin::new(f)?))),
     (baidu_bda::accepts, |f| Ok(Box::new(baidu_bda::BaiduBdaSkin::new(f)?))),
     (floris::accepts, |f| Ok(Box::new(floris::FlorisSkin::new(f)?))),
     (trime::accepts, |f| Ok(Box::new(trime::TrimeSkin::new(f)?))),
     (xunfei::accepts, |f| Ok(Box::new(xunfei::XunfeiSkin::new(f)?))),
+    (xunfei_own::accepts, |f| Ok(Box::new(xunfei_own::XunfeiOwnSkin::new(f)?))),
 ];
 
 fn read_by(names: &[&str]) -> Option<Reader> {
@@ -33,7 +37,7 @@ pub fn convert(entries: &Entries, platform: &dyn SkinPlatform, file_name: &str) 
 }
 
 /// [entries] as a reader takes them: without macOS's files, a Sogou container (the one file, or the one `.ssf`) opened in
-/// its place, and the one folder they are all in taken off where no reader takes them as they are.
+/// its place, and the [folder] a skin is in taken for the whole (a repository's), else the one they are all in.
 pub fn open(entries: &Entries, platform: &dyn SkinPlatform) -> R<Entries> {
     let own = without_mac_files(entries);
     let opened = match container(&own) {
@@ -45,7 +49,39 @@ pub fn open(entries: &Entries, platform: &dyn SkinPlatform) -> R<Entries> {
         None => own,
     };
     let names: Vec<&str> = opened.names().collect();
-    Ok(if read_by(&names).is_some() { opened } else { unwrapped(&opened) })
+    let at = folder(&names);
+    Ok(match at.as_deref() {
+        Some("") => opened,
+        Some(at) => opened.renamed(|n| n.strip_prefix(at)),
+        None if read_by(&names).is_some() => opened,
+        None => unwrapped(&opened),
+    })
+}
+
+const MAX_DEPTH: usize = 4;
+
+// a YAML that is only perhaps a theme's is not enough
+fn is_skin(names: &[&str]) -> bool {
+    READERS.iter().any(|(accepts, _)| {
+        accepts(names) && (!std::ptr::fn_addr_eq(*accepts, trime::accepts as Accepts) || trime::is_theme(names))
+    })
+}
+
+/// The folder of [names] (`""` or ending in `/`) a skin is in: the nearest the top, then by name. A YAML that is only
+/// perhaps a theme's makes none. None: in none of them.
+pub fn folder(names: &[&str]) -> Option<String> {
+    if is_skin(names) {
+        return Some(String::new());
+    }
+    let mut inside: HashMap<&str, Vec<&str>> = HashMap::new();
+    for n in names {
+        for (at, _) in n.match_indices('/').take(MAX_DEPTH) {
+            inside.entry(&n[..=at]).or_default().push(&n[at + 1..]);
+        }
+    }
+    let depth = |p: &str| p.matches('/').count();
+    let skins = inside.iter().filter(|(_, names)| is_skin(names)).map(|(p, _)| *p);
+    skins.min_by(|a, b| depth(a).cmp(&depth(b)).then_with(|| cmp16(a, b))).map(str::to_string)
 }
 
 /// [entries] as [open] gave them (not opened again: a folder is taken off once), converted.
@@ -62,7 +98,7 @@ pub fn convert_opened(entries: &Entries, platform: &dyn SkinPlatform, file_name:
     let converted = guarded(|| {
         let source = reader(&files)?;
         let decode = |b: &[u8]| files.decode(Some(b));
-        SkinTheme::new(source.as_ref(), &decode, file_name, platform.layout_sources()).write()
+        SkinTheme::new(source.as_ref(), &decode, file_name, platform).write()
     });
     // whatever came of a look without the pictures it asked for
     if files.too_big() { Err(SkinError::new(Reason::UnpackedTooBig)) } else { converted }
@@ -71,13 +107,6 @@ pub fn convert_opened(entries: &Entries, platform: &dyn SkinPlatform, file_name:
 /// Whether [names], which no reader takes, are a Sogou computer skin's (`skin.ini`): said so, not just unknown.
 pub fn is_computer_skin(names: &[&str]) -> bool {
     names.iter().any(|n| leaf(n).to_lowercase() == "skin.ini")
-}
-
-// a Sogou own-made skin's settings, one for each screen width: Regex("\\d+/skin\\.ini")
-fn sogou_diy(names: &[&str]) -> bool {
-    let diy =
-        |n: &&str| n.strip_suffix("/skin.ini").is_some_and(|d| !d.is_empty() && d.bytes().all(|c| c.is_ascii_digit()));
-    names.contains(&"phoneTheme.ini") && names.iter().any(diy) && !names.iter().any(|n| n.ends_with("phoneSkin.ini"))
 }
 
 // Rboard's packs: each theme a `<name>.zip` beside its `<name>` picture at the top; a skin's own pictures may be zipped too
@@ -117,12 +146,10 @@ pub fn unsupported(file_name: &str, names: &[&str]) -> Option<&'static str> {
         || rboard(names)
     {
         Some(format::GBOARD)
-    } else if has_ext("cskin") || cang(names) {
+    } else if has_ext("cskin") || has_ext("hskin") || cang(names) {
         Some(format::CANG)
     } else if has_ext("apk") || (names.contains(&"AndroidManifest.xml") && names.contains(&"resources.arsc")) {
         Some(format::APK)
-    } else if sogou_diy(names) {
-        Some(format::SOGOU_DIY)
     } else {
         None
     }
@@ -142,11 +169,7 @@ fn container(entries: &Entries) -> Option<&[u8]> {
 
 /// [entries] without what macOS's Finder adds to a ZIP it makes (`__MACOSX/`, `._name`): no file of the skin's.
 pub fn without_mac_files(entries: &Entries) -> Entries {
-    entries
-        .iter()
-        .filter(|(n, _)| !n.starts_with("__MACOSX/") && !leaf(n).starts_with("._"))
-        .map(|(n, b)| (n.to_string(), b.to_vec()))
-        .collect()
+    entries.renamed(|n| (!n.starts_with("__MACOSX/") && !leaf(n).starts_with("._")).then_some(n))
 }
 
 /// [entries] with the one folder they are all in taken off their names (a download of a theme's repository); else as they are.
@@ -163,11 +186,7 @@ pub fn unwrapped(entries: &Entries) -> Entries {
         _ => return entries.clone(),
     };
     let prefix = format!("{folder}/");
-    entries
-        .iter()
-        .map(|(n, b)| (n.strip_prefix(&prefix).unwrap_or(n).to_string(), b.to_vec()))
-        .filter(|(n, _)| !n.is_empty())
-        .collect()
+    entries.renamed(|n| n.strip_prefix(&prefix).filter(|n| !n.is_empty()))
 }
 
 // a skin's numbers past what the readers hold them to (Kotlin's runtime exceptions): no skin, not a crash of the import

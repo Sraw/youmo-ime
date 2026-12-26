@@ -32,6 +32,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **搜狗的自制皮肤和只换壁纸的皮肤能导入了**（`.ssf`）：按键样子、壁纸、字色转过来，键位用 App 自己的。照讯飞规范自己做的 `.it`、QQ 输入法的 `.qisx`、主题放在子文件夹里的 GitHub 仓库也能导入。网页制作页一样。
 - **手机横屏分体时，九键旁边也有数字侧区了**：以前只有展开的折叠屏和平板有，手机上空着。跟着 **宽屏时窄键盘旁边** 走，不想要就选「空着」，也可以选「两侧符号栏」；14 键、18 键、笔画、注音九键一样。放不下时照旧空着。安卓、鸿蒙。
 - **每个键盘能单独选普通还是分体**：**外观 → 大小与样式** 多了一页 **每个键盘单独设置**，26 键、九键、14 键、18 键、乱序17、笔画、注音全键盘、注音九键，还有自己导入的字母布局，竖屏、横屏各选「跟着总的设置」「普通」「分体」。比如总的选普通、九键横屏选分体：横过来九键旁边有数字区，26 键照样占满、不分成两半。没选过的跟着总的设置，和以前一样。安卓、鸿蒙。
 - **导入的 26 键布局，分体时改成靠一边**：布局文件里没写 `on-split` 的，以前分体时铺满宽度，现在和九键一样靠一边、旁边是数字侧区。想照旧铺满就写 `on-split="none"`，想分成两半写 `on-split="split"`。安卓、鸿蒙。
@@ -139,6 +140,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **导入的皮肤更像原来的样子**：百度画成图片的字母不再撑满整个键；中/英键、逗号句号键和搜狗单独画了的键用它自己的样子；百度盖满键盘的那张图不再丢掉；按键图标和原来一样大；同文首选候选的底色、FlorisBoard 单独写的退格、符号键转过来；和底色混在一起看不清的字换成看得清的。
+- 有几类皮肤原来导入不了，或导入后主题不能用：圆角太大、字体文件是坏的、名字全是看不见的字符、图片名大小写不一致。现在能导入，少了的写在「以下没有转过来」里。同文的键盘没有退格或回车时不再当键位导入。
+- 导入很大的皮肤时内存占得少了；鸿蒙、iPhone 上导入到一半离开主题页，转换会停下，不留下东西。
+- 鸿蒙：导入加密的搜狗皮肤时，说明可以先在网页的主题制作页里转。元书的 `.hskin` 说的是暂不支持，不再说没找到键盘。
+- 网页制作页：主题带背景图时，预览里「工具栏」那一条也画出背景图，不再是一块纯色。
 - **鸿蒙：语音说过的话不再留在键盘的内存里**：以前最近说的 4000 字以内一直留着，直到键盘关掉（没有存下来，也没有拿去学）。现在只有会问「要不要记住」的输入框才留，离开输入框就清掉；密码、验证码、数字、电话、日期这些框里说的不留。
 - 分体键盘上用微软双拼，长按 L 选 `;` 现在打得出 ing 了（以前打出的是分号）；什么都没打时还是「；」。
 - 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
@@ -304,6 +310,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **Sogou's self-made skins and those that only change the wallpaper import** (`.ssf`): their keys' looks, wallpaper and text colours, on the app's own layouts. So do an iFlytek `.it` made from its published template, QQ's `.qisx`, and a GitHub repository with its theme in a subfolder. The web maker too.
 - **The number area beside the nine keys on a phone turned too**: with the split style, only an unfolded foldable or a tablet had it and a phone's other side stayed empty. It follows **宽屏时窄键盘旁边** (**空着** leaves it empty, **两侧符号栏** puts symbol columns either side); the 14 and 18 keys, strokes and zhuyin nine keys too. Where there is no room it stays empty. Android, HarmonyOS.
 - **Each keyboard its own style, normal or split**: **外观 → 大小与样式** has a new page, **每个键盘单独设置**: the 26 keys, the nine, 14 and 18 keys, 乱序17, strokes, zhuyin, zhuyin nine keys and the letter layouts you imported, each upright and turned: follow the general setting, normal or split. With normal in general and split for the nine keys turned, the nine keys have the number area beside them and the 26 keys still fill the width. What you leave alone follows the general setting, as before. Android, HarmonyOS.
 - **Imported 26-key layouts now dock at a side when split**: one whose file has no `on-split` used to fill the width; it now sits at a side as the nine keys do, with the number area beside it. Write `on-split="none"` to fill the width as before, or `on-split="split"` for two halves. Android, HarmonyOS.
@@ -382,6 +389,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **Imported skins look more like themselves**: Baidu's letters drawn as pictures no longer fill the key; the 中/英 key, comma and period and Sogou's keys with a picture of their own keep it; a Baidu picture laid over the whole keyboard is no longer dropped; key icons keep their size; Trime's ground under the first candidate and FlorisBoard's own ⌫ and symbols keys come over; words the colour of their ground are made readable.
+- Skins that did not import, or whose theme was refused, do now: corners too large, a broken font file, a name of invisible characters, pictures named in another case; what is missing is listed. A Trime keyboard without ⌫ or ⏎ is no longer imported as a layout.
+- Importing a large skin takes less memory; on HarmonyOS and iPhone, leaving the theme page half-way stops the conversion and leaves nothing behind.
+- HarmonyOS: an encrypted Sogou skin's refusal says it can be converted on the web page first. A 元书 `.hskin` is said to be unsupported, not without a keyboard.
+- Web maker: with a background picture, the preview's toolbar shows it too instead of a plain colour.
 - **HarmonyOS: what you said by voice no longer stays in the keyboard's memory**: the last 4,000 characters or fewer were held until the keyboard closed (never saved, never learned from). They are now held only in a field where it may ask to remember a word, and dropped as you leave it; nothing said in a password, code, number, phone or date field is held.
 - On split keyboards with Microsoft double pinyin, holding L and picking `;` spells ing (it typed a semicolon). With nothing typed it is still ；.
 - HarmonyOS: with a theme that draws its keys or background from images, a key let go lost its image and the picture behind it and stayed a flat rectangle, and at times several keys did. The images now stay.

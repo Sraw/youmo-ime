@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.data.theme
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.fonts.Font
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.input.theme.SkinZip
@@ -22,6 +23,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.nio.ByteBuffer
 import java.security.GeneralSecurityException
 import java.util.zip.Inflater
 import java.util.zip.InflaterInputStream
@@ -84,6 +86,13 @@ internal object AndroidSkinCodec : ThemeFilesManager.SkinCodec {
     }
 
     override fun layoutSources(): LayoutCheck.Sources = CustomLayouts.sources
+
+    override fun fontReads(bytes: ByteArray): Boolean = try {
+        Font.Builder(ByteBuffer.allocateDirect(bytes.size).apply { put(bytes).flip() }).build()
+        true
+    } catch (_: Exception) {
+        false
+    }
 
     /**
      * Read as a stream into one array of the length it gives (no doubling buffer); a byte past it or short of it is no

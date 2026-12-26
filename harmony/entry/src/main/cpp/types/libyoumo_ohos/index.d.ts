@@ -2643,6 +2643,8 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
+  // whether the user has left the import: a skin's conversion ends, and leaves nothing
+  letGo: () => boolean;
 }
 
 export interface ThemeVersions {

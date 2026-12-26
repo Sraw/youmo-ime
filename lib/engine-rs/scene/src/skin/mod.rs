@@ -22,11 +22,13 @@ pub mod proto_wire;
 pub mod rime_compose;
 pub mod sogou;
 pub mod sogou_container;
+pub mod sogou_diy;
 pub mod sound;
 pub mod text;
 pub mod theme;
 pub mod trime;
 pub mod xunfei;
+pub mod xunfei_own;
 pub mod yaml;
 
 pub use look::{Reason, SkinError, format, limits};
