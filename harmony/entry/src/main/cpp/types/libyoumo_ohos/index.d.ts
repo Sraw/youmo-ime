@@ -1709,7 +1709,7 @@ export class KeyResolving {
 }
 
 /** Null for a layout not read; lists undefined where key_lists is unset; semicolon: 双拼's scheme types ;. */
-export function keyResolving(layout: SceneLayout, lists: string | undefined, swipes: string, semicolon: boolean): KeyResolving | null;
+export function keyResolving(layout: SceneLayout, lists: string | undefined, swipes: string, semicolon: boolean, split: boolean): KeyResolving | null;
 
 /** An item of variables' template filled in at clock (yyyyMMddHHmmss) as it is typed. */
 export function fillIn(template: string, clock: number): string;

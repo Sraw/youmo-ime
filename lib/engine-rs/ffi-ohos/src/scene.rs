@@ -184,7 +184,7 @@ pub(crate) fn commit_name(commit: &youmo_scene::keys::Commit) -> String {
 }
 
 pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyList> {
-    wire::key_lists_of(layout, caps, semicolon)
+    wire::key_lists_of(layout, caps, semicolon, false)
         .into_iter()
         .map(|(name, l)| {
             let items = l.items();

@@ -10,7 +10,8 @@ import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { OpenPopup } from '../../../main/ets/ime/KeyboardActs';
-import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
+import { KEY_LISTS, SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
+import { styleKey } from '../../../main/ets/common/StyleSettings';
 import {
   ENABLED_METHODS, ENGLISH, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, WUBI, WUBI_PINYIN
 } from '../../../main/ets/common/InputMethods';
@@ -543,6 +544,46 @@ export default function dailyHarnessTest() {
       h.close();
       expect(seen.join()).assertEqual('ABC,ABC,DEF,');
       expect(`${first} ${field.text}`).assertEqual('abd abd');
+    }));
+    // no key of ; in halves: L's list spells ing with it, a mark with nothing typed; a list of the user's types it
+    // @Uat("LS-29")
+    it('inHalvesLsListSpellsIng', 0, async () => harnessCase('DailyHarness/inHalvesLsListSpellsIng', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
+        [storedAs(SHUANGPIN_SCHEME), 'MS']));
+      const said: string[] = [];
+      const styles = (to: string): void => [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), to));
+      try {
+        styles('SPLIT');
+        h.acts.rebuild();
+        const key = h.scene().keys.some((k: KeyNode) => k.id === 'semicolon');
+        const pick = (): void => {
+          const items = held(h, 'l', 0, 0);
+          empty(h, field);
+          said.push(items.join(' ').includes(';') ? ';' : '；');
+        };
+        pick();
+        const label = said.pop()!;
+        taps(h, ['x']);
+        held(h, 'l', 0, 0, label);
+        const xing = Typing.candidatesFrom(0, 40).words.includes('性');
+        said.push(`${key} ${xing} ${field.text}`);
+        taps(h, ['backspace', 'backspace']);
+        empty(h, field);
+        held(h, 'l', 0, 0, label);
+        said.push(field.text);
+        empty(h, field);
+        await h.put(KEY_LISTS, '@2\nfull/l\tset\t*\tl\t;');
+        h.switchField(field);
+        taps(h, ['x']);
+        const own = held(h, 'l', 0, 0, label);
+        said.push(field.text.endsWith('；') ? 'typed' : `${own.join(' ')}: ${field.text}`);
+      } finally {
+        await h.put(KEY_LISTS, '');
+        styles('NORMAL');
+        h.close();
+      }
+      expect(said.join('|')).assertEqual('false true |；|typed');
     }));
     // @Uat("SP-03", "SP-16")
     it('microsoftsSemicolonIsAFinal', 0, async () => harnessCase('DailyHarness/microsoftsSemicolonIsAFinal', async () => {

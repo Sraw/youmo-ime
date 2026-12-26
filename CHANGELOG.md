@@ -135,6 +135,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- 分体键盘上用微软双拼，长按 L 选 `;` 现在打得出 ing 了（以前打出的是分号）；什么都没打时还是「；」。
 - 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
 - **显示成圆点的内容，从分享面板里复制不再变成能看见的**：剪贴板里长按它点 **分享**，再点系统面板里的「复制」，剪贴板里原来会多出一条不打圆点的；现在照样是圆点、还是一条。
 - **iPhone：长按符号面板里的符号有同类的了**：`$` 弹出 `¢` `€` `£`，`1` 弹出 `¹` `½`，滑过去松手就打出来，和安卓一样。「最近」一栏里的点了就是，长按没有。
@@ -366,6 +367,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- On split keyboards with Microsoft double pinyin, holding L and picking `;` spells ing (it typed a semicolon). With nothing typed it is still ；.
 - HarmonyOS: with a theme that draws its keys or background from images, a key let go lost its image and the picture behind it and stayed a flat rectangle, and at times several keys did. The images now stay.
 - **An entry shown as dots stays so when copied from the share panel**: hold it, **分享**, then the system panel's own copy left a second
   entry that could be read; it is one, and dots, now.

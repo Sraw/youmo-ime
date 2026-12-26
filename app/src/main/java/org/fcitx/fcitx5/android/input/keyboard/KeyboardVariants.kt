@@ -20,18 +20,26 @@ object KeyboardVariants {
         NineKeyLetters.NINE_SP.letters(NineKeyLetters.NINE_SP.codes[d - '2']).lowercase()
     }
 
-    /** [nineLetters]: a user's t9_letters, else the language's. */
-    fun of(layout: Layout, im: String, scheme: ShuangpinScheme, nineLetters: Map<Char, String>? = null, shape: String = layout.id): KeyboardVariant =
+    /** [nineLetters]: a user's t9_letters, else the language's; [split]: the letters are in halves. */
+    fun of(
+        layout: Layout,
+        im: String,
+        scheme: ShuangpinScheme,
+        nineLetters: Map<Char, String>? = null,
+        shape: String = layout.id,
+        split: Boolean = false,
+    ): KeyboardVariant =
         // the app's and a pack's layouts by their own ids, whatever based-on= a pack writes; a layout of the user's by
         // its own family's board (a grouped one on qwerty is k18's), not its based-on=
-        of(DefaultMarks.variantOf(layout, shape).form, im, scheme, nineLetters)
+        of(DefaultMarks.variantOf(layout, shape).form, im, scheme, nineLetters, split)
 
-    fun of(form: Form, im: String, scheme: ShuangpinScheme, nineLetters: Map<Char, String>? = null): KeyboardVariant {
+    fun of(form: Form, im: String, scheme: ShuangpinScheme, nineLetters: Map<Char, String>? = null, split: Boolean = false): KeyboardVariant {
         val shuangpin = isShuangpin(form, im)
         return KeyboardVariant(
             form = form,
             nineLetters = nineLetters ?: if (shuangpin) SHUANGPIN_NINE else KeyboardVariant.STANDARD_NINE,
             semicolon = shuangpin && scheme.types(';'),
+            splitSemicolon = split && shuangpin && scheme.types(';'),
         )
     }
 

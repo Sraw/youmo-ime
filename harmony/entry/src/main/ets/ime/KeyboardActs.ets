@@ -532,7 +532,9 @@ export class KeyboardActs {
     const table = this.shown.plain || this.shownBoard() !== 'Text' ? undefined : this.shown.table;
     const labelled = table !== undefined && Object.keys(table.labels).length > 0;
     const roots = labelled && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
-    const keys = this.resolvings.of(layout, settings, semicolon);
+    // TextKeyboard alone is built split, as Android's; the others are docked by the page
+    const split = this.lettersShown() && STYLE.splitsFor(this.styleBoard());
+    const keys = this.resolvings.of(layout, settings, semicolon, split);
     const state = keysState(settings, caps, punctuation, labelled, roots,
       this.english() || this.shownBoard() === 'EnglishNine', this.shown.field);
     keys?.setState(state);
@@ -547,8 +549,7 @@ export class KeyboardActs {
       envOf.floating = STYLE.textScale;
       envOf.density *= STYLE.resize;
     }
-    // TextKeyboard alone is built split, as Android's; the others are docked by the page
-    envOf.split = this.lettersShown() && STYLE.splitsFor(this.styleBoard());
+    envOf.split = split;
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     // a key set to press `;` or `*` stands for the key of it

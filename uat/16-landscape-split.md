@@ -158,9 +158,10 @@
 ### LS-29 [P1] 分体时双拼没有 `;` 键，ing 用 L 的长按
 - **前提**：B0-横屏，确认是分体键盘；输入法切到双拼，方案选"微软"。
 - **操作**：看右半边第二行 L 的右边；点 x，长按 l，在弹出里选 `;`，看候选。
-- **预期**：分体时没有单独的 `;` 键，L 和这一行其他键加宽补满，行尾没有空隙；长按 l 选 `;` 被当作韵母 ing，候选里有「性」「星」等读 xing 的字，不打出分号。
-- **JVM**：`LandscapeUatTest.splitShuangpinHasNoSemicolonKey`（微软双拼分体时没有 ; 键、L 的右边和上一排对齐、长按 l 的弹出里有分号；分号当 ing 由引擎管（SP 的 A 类））；设备上不跑。
-- **iOS**：harness 的 `SplitHarnessTests.testShuangpinsIngIsOnLInHalves`（只看没有 ; 键、行补满、列表里有分号）。
+- **预期**：分体时没有单独的 `;` 键，L 和这一行其他键加宽补满，行尾没有空隙；长按 l 选 `;` 被当作韵母 ing，候选里有「性」「星」等读 xing 的字，不打出分号。什么都没打时选 `;` 照旧打出「；」；自己改过 L 的列表时，里面的 `;` 照打分号（设成按键的才是 ing）。
+- **JVM**：`LandscapeUatTest.splitShuangpinHasNoSemicolonKey`（微软双拼分体时没有 ; 键、L 的右边和上一排对齐、长按 l 的弹出里有分号）、`LandscapeUatTest.splitShuangpinSpellsIngByLsLongPress`（真的引擎：点 y 再选 `;` 出「应」，测试用的小词库里没有读 xing 的字）；Rust `in_halves_ls_own_list_presses_the_semicolon_and_the_users_types_it`；设备上不跑。
+- **鸿蒙**：harness 的 `DailyHarness/inHalvesLsListSpellsIng`。
+- **iOS**：harness 的 `SplitHarnessTests.testShuangpinsIngIsOnLInHalves`。
 
 ### LS-30 [P1] 14 键在横屏、分体、单手、悬浮下
 - **前提**：B0-横屏。**输入法 → 拼音** 的「键盘」改成「14 键」，回测试页点「普通文本」框。

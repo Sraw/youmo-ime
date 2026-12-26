@@ -302,15 +302,33 @@ final class SplitHarnessTests: UatHarnessCase {
         XCTAssertEqual(bar.beside.right, 0)
     }
 
-    /// 微软双拼: no ; key in halves, the row is filled, and L's list has it.
+    /// 微软双拼: no ; key in halves, the row is filled, and L's list spells ing with it; with nothing typed it is ；.
     // @Uat("LS-29")
     func testShuangpinsIngIsOnLInHalves() throws {
         try launch(methods: "engine-shuangpin,keyboard-us", options: "ShuangpinProfile=MS", key: "key-x")
         XCTAssertGreaterThan(middle, 60)
         XCTAssertTrue(nodes("semicolon").isEmpty)
         XCTAssertEqual(frame("l").maxX, frame("p").maxX, accuracy: 2, "the row is filled")
-        let list = list("l").labels
-        XCTAssertTrue(list.contains { ";；".contains($0) }, "\(list)")
+        app.buttons["key-x"].tap()
+        try pickSemicolon()
+        XCTAssertTrue(candidate("性").waitForExistence(timeout: 5), "\(fieldText()), \(preedit)")
+        XCTAssertEqual(fieldText(), h.proxy.placeholder)
+        h.otherField()
+        try pickSemicolon()
+        wait("；")
+        // a list of the user's types what they put there
+        h.hide()
+        h.settings.set("@2\nfull/l\tset\t*\tl\t;", forKey: "key_lists")
+        h.show()
+        h.otherField()
+        app.buttons["key-x"].tap()
+        try pickSemicolon()
+        XCTAssertTrue(h.until { fieldText().hasSuffix("；") }, "\(fieldText()), \(preedit)")
+    }
+
+    private func pickSemicolon() throws {
+        let labels = list("l").labels
+        pick(try XCTUnwrap(labels.first { ";；".contains($0) }, "\(labels)"), on: "l")
     }
 
     /// The 14 and the 18 keys whole at a side, their code and syllables with them.
@@ -373,6 +391,99 @@ final class SplitHarnessTests: UatHarnessCase {
         XCTAssertLessThan(middle, 20, "one block, with no new process")
     }
 
+    /// An item held in the pad's column opens its menu over it; the change shows at once. It goes with the arrow and a turn.
+    func testThePadsColumnHasItsMenu() throws {
+        try launch(nine: true)
+        func labels() -> [String] {
+            ["+", "-", "*", "/"].filter { app.buttons["scroll-\($0)"].exists }.sorted { app.buttons["scroll-\($0)"].frame.minY < app.buttons["scroll-\($1)"].frame.minY }
+        }
+        let was = labels()
+        XCTAssertEqual(was.count, 4)
+        app.buttons["scroll-*"].press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["column-menu-front"].exists, app.debugDescription)
+        XCTAssertLessThan(app.buttons["column-menu-front"].frame.maxX, keys.convert(keys.bounds, to: h.window).minX, "over the pad")
+        app.buttons["column-menu-front"].tap()
+        h.settle()
+        XCTAssertEqual(labels().first, "*", "moved from \(was)")
+        app.buttons["undo-act"].tap()
+        XCTAssertEqual(labels(), was)
+        app.buttons["scroll--"].press(forDuration: 0.6)
+        app.buttons["split-dock-move"].tap()
+        h.settle()
+        XCTAssertFalse(app.buttons["column-menu-front"].exists, "the arrow")
+        app.buttons["scroll--"].press(forDuration: 0.6)
+        XCTAssertTrue(app.buttons["column-menu-front"].exists)
+        try turn(.portrait)
+        h.settle()
+        XCTAssertNil(split.side)
+        XCTAssertFalse(app.buttons["column-menu-front"].exists, "the turn")
+        XCTAssertEqual(keys.frame, split.bounds)
+    }
+
+    /// 快捷输入 open through a turn: over the whole width each way, the keys where they belong once it goes.
+    func testAPageOpenThroughATurn() throws {
+        try turn(.portrait)
+        try launch(nine: true)
+        h.settings.set(true, forKey: KeyboardPanels.quickListKey)
+        h.controller.panels.act("quick_input")
+        h.advance(0.3)
+        let list = try XCTUnwrap(h.find("quick-list") as? UIView)
+        for way in [UIInterfaceOrientationMask.landscapeRight, .portrait, .landscapeRight] {
+            try turn(way)
+            h.settle()
+            XCTAssertEqual(keys.frame, split.bounds)
+            XCTAssertEqual(list.frame.width, width, accuracy: 1)
+            XCTAssertNil(split.side)
+        }
+        app.buttons["quick-list-back"].tap()
+        h.settle()
+        XCTAssertLessThan(keys.frame.width, width * 0.6)
+        XCTAssertNotNil(split.side)
+    }
+
+    /// Turned to one hand and back, the keys move over the whole keyboard from where they were docked, and not where
+    /// they stay at that side.
+    func testOneHandMovesFromTheDock() throws {
+        try launch(nine: true, options: "disable_animation=false")
+        var moves: [(was: LayerMotion.Span, now: LayerMotion.Span)] = []
+        let slid = keys.hands.slid
+        keys.hands.slid = { slid?($0, $1, $2); moves.append(($1, $2)) }
+        keys.hands.toggle()
+        keys.hands.toggle()
+        XCTAssertTrue(moves.isEmpty, "at the right all along: \(moves)")
+        put("split_dock", "Left")
+        // shown again it is another view
+        let again = keys.hands.slid
+        keys.hands.slid = { again?($0, $1, $2); moves.append(($1, $2)) }
+        let docked = keys.frame.width
+        keys.hands.toggle()
+        let out = try XCTUnwrap(moves.last)
+        XCTAssertEqual(out.was, LayerMotion.Span(left: 0, width: docked))
+        XCTAssertEqual(out.now.left + out.now.width, width, accuracy: 1)
+        h.advance(1)
+        func still(_ l: CALayer) {
+            l.removeAllAnimations()
+            l.sublayers?.forEach(still)
+        }
+        still(keys.layer)
+        keys.hands.toggle()
+        let back = try XCTUnwrap(moves.last)
+        XCTAssertEqual(moves.count, 2)
+        XCTAssertEqual(back.was.left, out.now.left, accuracy: 1, "from where it was, not off the screen")
+        XCTAssertEqual(back.now, LayerMotion.Span(left: 0, width: docked))
+    }
+
+    /// A glide goes over the gap between the halves.
+    func testAGlideCrossesTheGap() throws {
+        try launch(options: "key_drawing=Glide")
+        XCTAssertGreaterThan(middle, 60)
+        for (letters, word) in [("nihao", "你好"), ("women", "我们")] {
+            h.otherField()
+            h.touches([glideLine(letters)])
+            first(word)
+        }
+    }
+
     /// At its tallest sideways the keyboard still leaves the app its lines, and the rows stay high enough to hit.
     // @Uat("LS-27")
     func testTheTallestSidewaysLeavesTheAppRoom() throws {
@@ -407,11 +518,14 @@ final class SplitHarnessTests: UatHarnessCase {
         XCTAssertTrue(pad.contains("id=\"5\""))
         try pad.replacingOccurrences(of: "id=\"5\"", with: "id=\"5\" width=\"14\"")
             .write(to: dir.appendingPathComponent("layouts/wide-pad.xml"), atomically: true, encoding: .utf8)
+        // the keyboard stays up, as when the system goes dark
         h.settings.set("boards", forKey: Shared.testThemeKey)
-        try launch(nine: true)
+        keys.themeChanged()
+        h.settle()
         XCTAssertLessThan(try side("5"), try side("6") * 0.7)
         h.settings.removeObject(forKey: Shared.testThemeKey)
-        try launch(nine: true)
+        keys.themeChanged()
+        h.settle()
         XCTAssertEqual(try side("5"), try side("6"), accuracy: 2, "the app's again")
     }
 }

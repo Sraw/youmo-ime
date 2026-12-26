@@ -220,7 +220,7 @@ fn of_the_scene() -> Vec<Door> {
                 assert!(l.pressed("@1\tfirst-up\nfull/a.up\tpress_z".into(), String::new(), vec![true]).is_empty())
             }),
         ),
-        ("SceneLayout::key_lists", on(&layout, |l| assert!(l.key_lists(false).is_empty()))),
+        ("SceneLayout::key_lists", on(&layout, |l| assert!(l.key_lists(false, false, false).is_empty()))),
         (
             "SceneLayout::user_key_lists",
             on(&layout, |l| assert!(l.user_key_lists(false, text(""), HashMap::new(), 0).is_empty())),

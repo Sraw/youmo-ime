@@ -203,7 +203,7 @@ final class ThemeDrawing {
     /// [board]'s long-press lists, each in a row.
     private func drawLists(_ board: String, env: String, to layer: CALayer) throws {
         for caps in [false, true] {
-            for list in Self.layouts[board]?.keyLists(caps: caps) ?? [] where !list.items.isEmpty {
+            for list in Self.layouts[board]?.keyLists(caps: caps, semicolon: false, split: false) ?? [] where !list.items.isEmpty {
                 let row = (0..<list.items.count).map { Int32($0) }
                 let scene = try popup {
                     scenePopup(theme: theme, env: env, measurer: measurer, labels: list.items, rows: [row], width: 100,

@@ -362,6 +362,7 @@ abstract class BaseKeyboard(
         override val layout get() = drawnLayout
         override val im get() = keysIm
         override val nineLetters get() = keysNineLetters
+        override fun split(layout: SceneLayout) = splitInPlace(layout)
         override fun state() = keyState()
     })
 

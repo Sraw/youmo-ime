@@ -52,11 +52,19 @@ final class OneHanded {
     /// at once.
     private func change() {
         guard let keys else { return }
-        let (from, was) = (dock, keys.drawn(span))
+        // over the whole keyboard: a split docks the keys' own view
+        let (from, was) = (side, keys.drawn(span).moved(by: keys.frame.minX))
         show()
-        guard let m = handMove(was: from, now: dock, still: keys.touches.feedback.fx.still) else { return }
-        keys.slide(m, was: was, now: span)
-        slid?(m, was, span)
+        guard let m = handMove(was: from, now: side, still: keys.touches.feedback.fx.still) else { return }
+        let x = keys.frame.minX
+        keys.slide(m, was: was.moved(by: -x), now: span)
+        slid?(m, was, span.moved(by: x))
+    }
+
+    // where the keys are, one-handed or docked by a split
+    private var side: String {
+        guard dock == "full", let keys, let b = keys.split?.beside, b.left != b.right else { return dock }
+        return b.left < b.right ? "left" : "right"
     }
 
     /// As the settings say for the screen's turn now.

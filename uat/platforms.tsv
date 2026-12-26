@@ -22,7 +22,7 @@ harmony,ios	KB-53 TB-90	没有接系统的自动填充
 harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-406）
 harmony,ios	PR-07 PR-54	认不出无痕的框
 harmony	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
-ios	LS-46	iPhone 横过来都宽过 600，没有这么窄的横屏
+ios	LS-46	横过来不到 600 的只有第一代 iPhone SE（568 pt），模拟器没有这一款；宽度的规则在 board 的 keyboard_style.rs 里断言
 ios	LS-58 LS-59	横屏时系统给键盘留的地方在刘海旁边，铺不过去
 harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-59 VO-67 WD-58 WD-59	还没做（P81）：改错后问要不要记住

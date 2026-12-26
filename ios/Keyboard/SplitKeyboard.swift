@@ -73,6 +73,8 @@ final class SplitKeyboard: UIView {
 
     private func placeSide() {
         guard let place, place.areaWidth > 0 else {
+            side?.letGo()
+            side?.closeColumnMenu()
             side?.removeFromSuperview()
             side = nil
             return
@@ -85,6 +87,7 @@ final class SplitKeyboard: UIView {
         v.keyStyleJson = keys.keyStyleJson
         v.roomAbove = keys.roomAbove
         v.punctuation = keys.punctuation
+        v.composing = keys.composing
         v.method = keys.method
         v.frame = CGRect(x: CGFloat(place.areaX), y: 0, width: CGFloat(place.areaWidth), height: bounds.height)
         if side == nil {
@@ -109,12 +112,15 @@ final class SplitKeyboard: UIView {
         }
         v.gesture = keys.gesture
         v.langHeld = keys.langHeld
+        v.menuPanels = keys.panels
+        v.listsStored = { [weak keys] in keys?.touches.settings = KeySettings(Shared.settings) }
         // as the number board's own keys, the letters' board going where `layout:` says
         v.acts = { [weak keys] k, send, _ in keys?.act(k, send, nil) }
         return v
     }
 
     private func moveOver() {
+        keys.closeColumnMenu()
         store?.set(place?.boardX == 0 ? "Right" : "Left", forKey: SizeStyle.dockKey)
         arrange()
     }

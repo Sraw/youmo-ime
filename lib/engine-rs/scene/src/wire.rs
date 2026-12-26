@@ -359,15 +359,24 @@ pub fn layout_nodes(
 /// Kotlin `KeyResolver`'s lists with no setting of the user's: each named key of [l] and its built-in list (none for
 /// a key of none); [caps] as Shift has the letters.
 pub fn key_lists(l: &LayoutText, caps: bool) -> Vec<(String, crate::keys::DefaultList)> {
-    key_lists_of(l, caps, false)
+    key_lists_of(l, caps, false, false)
 }
 
-/// As [key_lists]; [semicolon]: 双拼's scheme types `;` (微软), on the 18 keys' L.
-pub fn key_lists_of(l: &LayoutText, caps: bool, semicolon: bool) -> Vec<(String, crate::keys::DefaultList)> {
+/// As [key_lists]; [semicolon]: 双拼's scheme types `;` (微软), on the 18 keys' L; [split]: and the board is in halves.
+pub fn key_lists_of(
+    l: &LayoutText,
+    caps: bool,
+    semicolon: bool,
+    split: bool,
+) -> Vec<(String, crate::keys::DefaultList)> {
     use crate::keys::{KeyId, default_marks, key_defaults};
     let read = layout_read(l);
     let Ok((layout, fragments)) = read.as_ref() else { return Vec::new() };
-    let variant = crate::keys::KeyboardVariant { semicolon, ..default_marks::variant_of(layout, None) };
+    let variant = crate::keys::KeyboardVariant {
+        semicolon,
+        split_semicolon: semicolon && split,
+        ..default_marks::variant_of(layout, None)
+    };
     default_marks::nodes(layout, fragments)
         .into_iter()
         .filter_map(|(name, facts)| {

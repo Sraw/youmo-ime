@@ -88,7 +88,7 @@ The iPhone asks the same `shell_style` through ffi-ios's `style_door`, what show
 `ios/Keyboard/SplitKeyboard.swift` holds the keys' `SceneView`: `arrange` gives it its frame before each of its builds,
 so a board docked at a side is built at its own width, as Android's and HarmonyOS's; the letters in place get the env's
 `split`. The side area is a second `SceneView` (`wide-pad`, `wide-columns`), there only while shown, its keys acted on by
-the first's. `CandidateBar.beside` puts the bar over the keys, for 单手 and a dock alike. There is no floating: a
+the first's, which passes on what it is told itself (`themeChanged`, `letGo`, `leaves`, `memoryShort`). `CandidateBar.beside` puts the bar over the keys, for 单手 and a dock alike. There is no floating: a
 backup's shows what is under it (`shell_style::docked`) and stays stored.
 
 ## Processes and threads
