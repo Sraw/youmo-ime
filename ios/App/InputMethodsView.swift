@@ -90,7 +90,7 @@ struct InputMethodSettings: View {
     }
 
     private static let slips = "ShuangpinUnpairedSlips"
-    private static let wubiLabels = [("None", "字母"), ("Names", "键名（王土大木工…）"), ("Roots", "全部字根")]
+    private static let wubiLabels = [("None", "字母"), ("Names", "键名（王土大木工…）"), ("Roots", "全部字根（键盘高度紧凑时显示键名）")]
     private static let tables = [
         InputMethod.wubi: Table(group: "Wubi", labels: wubiLabels),
         InputMethod.wubiPinyin: Table(group: "WubiPinyin", labels: wubiLabels),

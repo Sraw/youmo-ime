@@ -104,6 +104,47 @@ final class QuickInputHarnessTests: HarnessCase {
         }
     }
 
+    /// Its keywords are typed on letters: opened on 注音, 笔画 or 乱序17 the 26 keys show, their own again after.
+    // @Uat("QU-342")
+    func testQuickInputOnKeysWithNoLettersShowsTheTwentySix() throws {
+        let rows = [("engine-pinyin", "pinyin_keyboard=ZhuyinNine", "key-space"), ("engine-pinyin", "pinyin_keyboard=ZhuyinFull", "key-lang"),
+                    ("engine-stroke", "", "key-reset"), ("engine-shuangpin", "ShuangpinProfile=Luan17", "key-lang")]
+        try eachRow(rows, { "\($0.0) \($0.1)" }) { im, options, key in
+            try launch(methods: "\(im),keyboard-us", options: options, key: key)
+            func ids() -> [String] { h.controller.keys.scene?.keys.map(\.id) ?? [] }
+            let own = ids()
+            quick()
+            XCTAssertTrue("qwertyuiopasdfghjklzxcvbnm".allSatisfy { ids().contains(String($0)) }, "\(ids())")
+            type("gh")
+            XCTAssertTrue(preedit.contains("gh"), preedit)
+            for _ in 0..<3 { app.buttons["key-backspace"].tap() }
+            XCTAssertEqual(ids(), own, "its own again")
+            // left by hiding the keyboard, the next field has them too
+            quick()
+            h.otherField()
+            XCTAssertEqual(ids(), own, "another field")
+        }
+    }
+
+    /// Something over a password shown by its eye takes what is typed away, quick input with it: its own keys then.
+    // @Uat("QU-342")
+    func testQuickInputPutAwayOverAShownPasswordGivesTheKeysBack() throws {
+        try launch(methods: "engine-stroke,keyboard-us", key: "key-reset")
+        h.otherField { $0.isSecureTextEntry = true }
+        h.proxy.isSecureTextEntry = false
+        let ids = { self.h.controller.keys.scene?.keys.map(\.id) ?? [] }
+        // a password starts in English
+        app.buttons["key-lang"].tap()
+        let own = ids()
+        XCTAssertFalse(own.contains("g"), "\(own)")
+        quick()
+        type("gh")
+        h.covered()
+        h.uncovered()
+        XCTAssertEqual(preedit, "")
+        XCTAssertEqual(ids(), own)
+    }
+
     /// From the symbol panel the letters too, and ← of the open list gives them, not the numbers.
     // @Uat("QU-33")
     func testQuickInputFromTheSymbolsAndItsListGoBackToTheLetters() throws {

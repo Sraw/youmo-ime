@@ -160,6 +160,12 @@ pub fn board_shown(
     boards::shown(&im, [&pinyin, &shuangpin, &english], &scheme, password)
 }
 
+/// The keyboard [letters] (boardShown's) gives way to while 快速输入 is open; itself where its keys type the keywords.
+#[napi(catch_unwind)]
+pub fn quick_input_letters(letters: String) -> String {
+    boards::in_quick_input(&letters)
+}
+
 /// The letters of 2–9 as `t9_letters` [text] has them, for the nine keys' faces.
 #[napi(catch_unwind)]
 pub fn nine_letters(text: String) -> Vec<String> {

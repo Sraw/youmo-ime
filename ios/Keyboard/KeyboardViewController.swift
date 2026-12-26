@@ -316,12 +316,14 @@ final class KeyboardViewController: UIInputViewController {
             addresses.pause()
             // a password's letters are not to be seen in the app switcher
             if keys.composing, keys.touches.password || seenSecret || !turn.changing && traits.password {
+                let wasQuick = bar.shown.quick
                 _ = Typing.shared.reset()
                 bar.show(Typing.Shown.empty)
                 keys.composing = false
                 turn.run { [weak self] in
                     guard let self, !self.fieldLeft else { return }
                     self.drop()
+                    self.quickTurned(from: wasQuick)
                 }
             }
         }
@@ -609,7 +611,9 @@ final class KeyboardViewController: UIInputViewController {
         keys.touches.filters = typing.filters
         keys.touches.tones = { [weak self] in self.map { $0.panels.tonesShown && Typing.shared.tones } ?? false }
         let t = traits
-        keys.letterKeys = UserLayouts.shared.letterBoard(im: typing.im, password: t.password)
+        // the 26 keys 快速输入 is typed on send letters themselves
+        let own = letters(password: t.password) == UserLayouts.shared.letters(im: typing.im, password: t.password)
+        keys.letterKeys = own ? UserLayouts.shared.letterBoard(im: typing.im, password: t.password) : nil
         // no key of another keyboard sends their codes: left as told there
         if let own = keys.letterKeys?.ownGroups(), !own.isEmpty { typing.ownKeys = own }
         let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)
@@ -618,10 +622,22 @@ final class KeyboardViewController: UIInputViewController {
                                  address: t.kind != "text")
         keys.method = SceneView.Method(im: typing.im, scheme: typing.scheme,
                                        hints: typing.im == InputMethod.shuangpin && !t.password ? typing.schemeHints : [:],
-                                       letters: UserLayouts.shared.letters(im: typing.im, password: t.password),
-                                       field: t.kind, table: typing.table())
+                                       letters: letters(password: t.password),
+                                       field: t.kind, table: typing.table(compact: keys.compact))
         panels.methodShown()
         startSentence()
+    }
+
+    /// The letters' keyboard now: 快速输入's keywords are letters, which not every one types.
+    private func letters(password: Bool) -> String {
+        let own = UserLayouts.shared.letters(im: Typing.shared.im, password: password)
+        return bar.shown.quick ? quickInputLetters(letters: own) : own
+    }
+
+    /// 快速输入 opened or closed: its letters, or the input method's own keyboard again.
+    private func quickTurned(from was: Bool) {
+        guard was != bar.shown.quick, letters(password: traits.password) != keys.method.letters else { return }
+        showMethod()
     }
 
     /// To the input method [change] chooses, false where it chooses none: what was typed in the last goes in, unless the
@@ -889,8 +905,10 @@ final class KeyboardViewController: UIInputViewController {
         Typing.shared.startField(password: t.password, wordHints: !t.code)
         Typing.shared.reopened = { [weak self] in self?.tell(started: false) }
         Typing.shared.dropped = { [weak self] in
+            let wasQuick = self?.bar.shown.quick ?? false
             self?.bar.show(Typing.Shown.empty)
             self?.keys.composing = false
+            self?.quickTurned(from: wasQuick)
             self?.notices.forget()
         }
         Typing.shared.own(self)
@@ -1033,9 +1051,10 @@ final class KeyboardViewController: UIInputViewController {
         case "backspace-bar": if keys.composing { keyTapped("backspace", touch) }
         // 重输: what is typed dropped
         case "retype", "sym:Clear", "sym:Escape": apply(Typing.shared.reset(), key: nil)
-        case "code:U+F0104":
-            press(KeyPress(name: Self.lookUp, plain: ""))
-            showMethod()
+        case _ where name == "lookup" || name.hasPrefix("code:"):
+            guard case let .code(key, plain)? = layoutTap(action: name) else { return }
+            press(KeyPress(name: key, plain: plain))
+            if key == Self.lookUp { showMethod() }
         case _ where name.hasPrefix(KeyPopups.picked):
             let k = String(name.dropFirst(KeyPopups.picked.count))
             press(KeyPress(name: k, plain: k.hasPrefix("keypad:") ? String(k.dropFirst("keypad:".count)) : k, picked: true))
@@ -1084,7 +1103,7 @@ final class KeyboardViewController: UIInputViewController {
         guard let text = key.plain, !Typing.shared.english, !traits.password, traits.kind != "text" else { return nil }
         let keypad = key.name.hasPrefix("keypad:")
         guard keypad || key.name == text else { return nil }
-        let table = keys.composing ? Typing.shared.table() : nil
+        let table = keys.composing ? Typing.shared.table(compact: keys.compact) : nil
         // a table's 拼 shows a name there too
         guard !inTempMode || table?.lookingUp == true else { return nil }
         // none of a swipe's or a long press's is a key of the input method's, but the U that begins 拆字
@@ -1242,8 +1261,10 @@ final class KeyboardViewController: UIInputViewController {
             write(fieldType(text: text, seen: around))
             wentIn(text)
         }
+        let wasQuick = bar.shown.quick
         bar.show(Typing.Shown.empty)
         keys.composing = false
+        quickTurned(from: wasQuick)
         bar.status = Typing.shared.problem
         startSentence()
     }
@@ -1295,6 +1316,7 @@ final class KeyboardViewController: UIInputViewController {
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
+        quickTurned(from: wasQuick)
         keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
         // the engine may open at a key, after the field's first build
         keys.punctuation = Typing.shared.punctuation()

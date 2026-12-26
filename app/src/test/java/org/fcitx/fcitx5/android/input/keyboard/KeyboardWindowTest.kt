@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.theme.TestThemes
@@ -140,6 +141,7 @@ class KeyboardWindowTest {
 
     // quick input is typed in letters: the zhuyin keyboards give way to the full keyboard while it lasts
     @Test
+    @Uat("QU-342")
     fun quickInputShowsTheFullKeyboardInPlaceOfOnesWithoutLetters() {
         for (k in listOf(ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull)) {
             assertEquals(k, TextKeyboard.Name, KeyboardWindow.quickInputStandIn(k))

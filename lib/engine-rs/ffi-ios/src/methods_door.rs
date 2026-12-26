@@ -215,10 +215,10 @@ impl Keyboard {
         )
     }
 
-    /// Nil for an input method that is no table.
-    pub fn table_board(&self) -> Result<Option<TableBoard>, TypingError> {
+    /// Nil for an input method that is no table. [compact]: 紧凑 height.
+    pub fn table_board(&self, compact: bool) -> Result<Option<TableBoard>, TypingError> {
         let by_letter = |v: Vec<(char, String)>| v.into_iter().map(|(c, t)| (c.to_string(), t)).collect();
-        let board = self.typist().table_board().map_err(failed)?;
+        let board = self.typist().table_board(compact).map_err(failed)?;
         Ok(board.map(|b| TableBoard {
             labels: by_letter(b.labels),
             roots: by_letter(b.roots),
@@ -337,6 +337,13 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
             }
         },
     )
+}
+
+/// The keyboard [letters] (`ChosenLayouts.letters`') gives way to while 快速输入 is open; itself where its keys type the
+/// keywords.
+#[uniffi::export]
+pub fn quick_input_letters(letters: String) -> String {
+    calm(|| letters.clone(), || layout_named(&letters).map_or(letters.clone(), |l| format!("{:?}", l.in_quick_input())))
 }
 
 /// Whether [key] goes into a URL's or an email's field as it is (`pending_input::types_as_is`: a digit would pick, `_`

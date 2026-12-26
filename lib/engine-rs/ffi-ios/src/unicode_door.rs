@@ -20,6 +20,30 @@ pub fn function_long_press(id: String) -> String {
     calm(String::new, || function_action(&id).unwrap_or_default().to_string())
 }
 
+/// What a tap runs of a layout's words this keyboard has no key of its own for.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LayoutTap {
+    /// By `KeyGesture.command`'s names.
+    Command { name: String },
+    /// To the engine, whatever Shift is; `plain`: what goes in where no engine takes it.
+    Code { key: String, plain: String },
+}
+
+/// What a tap of [action] runs; nil for an action of the keyboard's own.
+#[uniffi::export]
+pub fn layout_tap(action: String) -> Option<LayoutTap> {
+    use youmo_board::layout_tap::LayoutTap as Tap;
+    calm(
+        || None,
+        || {
+            Some(match youmo_board::layout_tap::of(&action)? {
+                Tap::Command(name) => LayoutTap::Command { name: name.into() },
+                Tap::Code { key, plain } => LayoutTap::Code { key: key.into(), plain },
+            })
+        },
+    )
+}
+
 fn function_action(id: &str) -> Option<&'static str> {
     let id = KeyId::of(id);
     id.is_function().then(|| FUNCTION_ACTIONS.iter().find(|a| a.0 == id.key()).map(|a| a.1)).flatten()

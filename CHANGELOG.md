@@ -275,6 +275,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
 - iPhone、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
 - iPhone：键盘说提示时（如没开「允许完全访问」的那句，停 8 秒），下面的工具栏还在、能点，⋯ 也打得开；以前整条工具栏会不见，要等提示收起。
+- **鸿蒙、iPhone：注音、笔画、乱序17 上打开快速输入，键盘换成 26 键**，能打英文关键词了，退出后换回原来的键盘。和安卓一样。
+- **鸿蒙、iPhone：导入的布局里，这些键点了有反应了**：换输入法、快速输入、Unicode、换行，和原样打出一个字符的键（`code:`，不随 Shift 变）。左右滑的滑动列也照布局画成横的，以前画成竖的。
+- 鸿蒙、iPhone：五笔选了 **全部字根**、键盘高度是 **紧凑** 时，键上改显示键名，字根不再挤成一团；换回别的高度又是全部字根。和安卓一样。
 
 ### Main changes
 
@@ -494,6 +497,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 - iPhone, HarmonyOS: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 - iPhone: while the keyboard says a notice (that Allow Full Access is off, for one, 8 seconds), the toolbar under it stays and is tapped, ⋯ too; it used to go till the notice did.
+- **HarmonyOS, iPhone: quick input opened on Zhuyin, stroke or Luan17 keys changes to the 26 keys**, so its English keywords can be typed, and goes back when you leave it. As on Android.
+- **HarmonyOS, iPhone: more keys of an imported layout work when tapped**: choosing an input method, quick input, Unicode, a new line, and a key that types one character as it is (`code:`, whatever Shift is). A scroll list that goes left and right is drawn that way too, no longer up and down.
+- HarmonyOS, iPhone: Wubi's **全部字根** at the **紧凑** keyboard height shows the key names, where the roots were squeezed together; at any other height the roots are back. As on Android.
 
 ---
 

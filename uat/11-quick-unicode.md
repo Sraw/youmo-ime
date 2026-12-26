@@ -283,3 +283,11 @@
 - **JVM**：`VariablesKeptCurrentUatTest.aCandidateTurnsInItsPlace`；Rust `quick_inputs_entry_of_variables_is_listed_and_typed_as_now_and_one_without_the_tick_as_it_is`。
 - **鸿蒙**：harness `VariablesHarness/quickInputKeepsItsTickAndFillsIn`。
 - **iOS**：harness 测试 testACandidateKeepsItsRoomAndTypesTheMoments、testTheListsRowsTurn。
+
+### QU-342 [P1] 注音、笔画、乱序17 上打开快速输入：换成 26 键打关键词
+- **前提**：同 QU-10（有 `gh`）；拼音的键盘分别选注音九键、注音大千；再切到笔画；再切到双拼的乱序17。
+- **操作**：每一种键盘上打开快速输入，打 g h，看候选；退格删到头退出，看键盘；再打开快速输入，不打字，换一个输入框，看键盘。
+- **预期**：打开后键盘是 26 个字母，打 g h 找到 gh 的网址；退出后、换框后都是原来那种键盘。
+- **JVM**：`KeyboardWindowTest.quickInputShowsTheFullKeyboardInPlaceOfOnesWithoutLetters`；Rust `quick_input_is_typed_on_letters`。
+- **鸿蒙**：harness `BoardsHarness/quickInputOnKeysWithNoLettersShowsTheTwentySix`。
+- **iOS**：harness 测试 testQuickInputOnKeysWithNoLettersShowsTheTwentySix（QuickInputHarnessTests）。

@@ -76,6 +76,9 @@ export interface KeyReply {
 /** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */
 export function boardShown(im: string, pinyin: string, shuangpin: string, english: string, scheme: string, password: boolean): string;
 
+/** The keyboard letters (boardShown's) gives way to while 快速输入 is open; itself where its keys type the keywords. */
+export function quickInputLetters(letters: string): string;
+
 /** The letters of 2–9 as t9_letters has them; anything not eight keys a phone's. */
 export function nineLetters(text: string): string[];
 /** The keyboards im may choose from, as the settings store them. */
@@ -870,7 +873,8 @@ export class Engine {
   /** The input method typed with. */
   method(): string;
   /** The table typed with, as its keyboard shows it; null for another input method. */
-  tableBoard(): TableBoard | null;
+  /** compact: 紧凑 height, which is too low for all the roots. */
+  tableBoard(compact: boolean): TableBoard | null;
   /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
    *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
   field(before: string, after: string | null, selected: boolean, started: boolean, learning: boolean): void;
@@ -2988,6 +2992,17 @@ export function newlineBy(pattern: number, returnIsNewline: boolean, sends: bool
 /** The action a function key's long press runs (unicode, quickphrase, ime-picker…), as every keyboard's on Android;
  *  '' for a key of none. */
 export function functionLongPress(id: string): string;
+
+/** What a tap runs of a layout's words this keyboard has no key of its own for: command by KeyboardActs.command's names,
+ *  else key to the engine whatever Shift is, plain what goes in where no engine takes it. */
+export interface LayoutTap {
+  command: string;
+  key: string;
+  plain: string;
+}
+
+/** null: another action. */
+export function layoutTap(action: string): LayoutTap | null;
 
 /** 性能档位 自动: 'LOW', 'MEDIUM' or 'HIGH', as Android's DeviceProfile decides from the CPU's facts (read once). */
 export function autoModelLevel(): string;

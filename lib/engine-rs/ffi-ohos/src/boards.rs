@@ -43,6 +43,11 @@ pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> Strin
     format!("{layout:?}")
 }
 
+/// The keyboard [letters] ([shown]'s) gives way to while 快速输入 is open; itself where its keys type the keywords.
+pub fn in_quick_input(letters: &str) -> String {
+    format!("{:?}", layout_named(letters).in_quick_input())
+}
+
 /// The layout id [shown]'s board is drawn with (`board_styles`' boards).
 pub fn board_id(shown: &str) -> &'static str {
     layout_named(shown).board()

@@ -112,7 +112,7 @@
 | `shortcut:press_z` | 按键：等于点一下那个键，接着正在打的往下打。能写的有 26 个字母 `press_a`…`press_z`，和 `press_u003b`（`;`）、`press_u0027`（`'`）、`press_u002a`（`*`）、`press_u002f`（`/`）；0.8.1 起认 |
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
-| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字（`ime-picker`、`quickphrase`、`unicode` 在鸿蒙版和 iPhone 版上还没有反应） |
+| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
 | `space-long-press`、`begin-selection-swipe`、`move-selection`、`delete-selection` | 长按空格、⌫ 左滑选字时 App 自己用的，读得进，布局里不用写 |
 | `picker:Emoji`、`picker:Emoticon`、`picker:Symbol` | 打开表情、颜文字、符号面板 |
 | `emoji-search:on`、`emoji-search:off` | 表情面板的搜索打开、关上；自己的布局用不上 |
