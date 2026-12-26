@@ -11,7 +11,7 @@ import { voiceEstimate, VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, 
 import { CategoryAsk, DiagAsk, HOME_PAGE, SETTINGS_PAGE, VOICE_BOARD_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
-  HOLD_TALKS, Settings, SettingsStore, VOICE_END_MARK, VOICE_END_MARKS, VOICE_MARKS_AS_SPACES,
+  HOLD_TALKS, Settings, SettingsStore, VOICE_ASK, VOICE_END_MARK, VOICE_END_MARKS, VOICE_MARKS_AS_SPACES,
   VOICE_PAUSE, VOICE_SENSITIVITIES, VOICE_SENSITIVITY, Writer
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
@@ -499,6 +499,11 @@ struct VoiceSettingsPage {
             .opacity(this.card.length === 0 ? 1 : 0.4)
             .onClick(() => this.getUIContext().getRouter().pushUrl({ url: VOICE_WRITING_PAGE }))
             .id('voice-writing')
+            SwitchLine({
+              title: '改错后问要不要记住', summary: '语音打错的词整个删掉、用拼音或手写重打成读音（连声调）一样的字后，问一次要不要让语音记住；点「记住」才加进用户词库',
+              on: this.s.voiceAsk, offered: this.card.length === 0, name: 'voice-ask',
+              put: (on: boolean) => this.put(VOICE_ASK, on)
+            })
             Row() {
               this.titled({ title: '悬浮语音键盘', summary: '浮在 App 上的两行键盘：四个小格、撤销和位置' })
               Chevron()

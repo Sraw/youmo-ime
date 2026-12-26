@@ -57,7 +57,7 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
             "always_show_floating_handle",
         ],
     ),
-    ("ohos", &["app_language", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
+    ("ohos", &["app_language", "clipboard_mask_sensitive"]),
 ];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
@@ -666,7 +666,10 @@ pub const OHOS: Platform = Platform {
                     "section_voice_talk",
                     &["voice_how_to_talk", "voice_pause_playback", "voice_sensitivity", "voice_sensitivity_test"],
                 ),
-                section("section_voice_text", &["voice_end_mark", "voice_marks_as_spaces"]),
+                section(
+                    "section_voice_text",
+                    &["voice_end_mark", "voice_marks_as_spaces", "learning.voice_ask_remember"],
+                ),
             ],
         ),
         under(

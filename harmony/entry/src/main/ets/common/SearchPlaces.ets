@@ -131,6 +131,7 @@ const ROWS: Map<string, string> = new Map([
   ['Voice/voice_sensitivity_test', 'voice-sensitivity-test'],
   ['Voice/voice_end_mark', 'voice-end-mark'],
   ['Voice/voice_marks_as_spaces', 'voice-marks-as-spaces'],
+  ['Voice/learning.voice_ask_remember', 'voice-ask'],
   ['VoiceWriting/voice_unit_symbols', 'writing-units'],
   ['VoiceBoard/voice_board_slots', 'voice-board-slots'],
   ['VoiceBoard/voice_board_undo', 'voice-board-undo'],
