@@ -17,7 +17,6 @@ ohos	缺口	P87	键盘重启后忘掉：符号锁、剪贴板停在哪页、表�
 ohos	缺口	P88	在幽默自己的框里点的表情也记进「最近」
 ohos	缺口	P89	动图背景画成静止的（先量内存）
 ohos	缺口	P90	没有动态取色（先在真机试 wallpaper.getColors，给不出就写成做不到）
-ohos	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -66,10 +65,6 @@ ios	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 �
 ios	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
 ios	缺口	P79	导入的布局里横着的滑动列画成竖的
 ios	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
-ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
-ios	缺口	P92	单手换边直接跳过去
-ios	缺口	P93	长按符号没有变体
-ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
 ios	缺口	P108	显示明文的密码框：没有数字行；快速输入、Unicode 用不了
 ios	缺口	P109	剪贴板长按没有「分享」（先在真机试键盘里弹不弹得出）
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看

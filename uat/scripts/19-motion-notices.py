@@ -971,6 +971,10 @@ case("MN-66", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePet
 case("MN-73", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePressMotion")(lambda d: None)
 case("MN-74", platforms="ios", needs="manual:iOS 开 VoiceOver 试宠物的动作；逻辑见 ffi-ios pet_door::tests")(lambda d: None)
 case("MN-75", platforms="ios", needs="ios:ffi-ios pet_door::tests 的 a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing")(lambda d: None)
+case("MN-103", platforms="ios", needs="iosunit:MotionHarnessTests 的 testABubbleRisesInFadesOutAndNeverWaitsForTheLast、testALongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce")(lambda d: None)
+case("MN-104", platforms="ios", needs="iosunit:MotionHarnessTests 的 testTheOneHandedKeysSlideOverAndWidenBack，ffi-ios style_door::tests")(lambda d: None)
+case("MN-105", platforms="ios", needs="iosunit:MotionHarnessTests 的 testThePetIsAwayWhileAPanelIsOpen、testAKeyRunsThePetsWaitingTapFirst，ffi-ios pet_door::tests")(lambda d: None)
+case("MN-102", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 KeysHarness 的 aBubbleRisesInAndFadesOutAndNeverWaitsForTheLast、aLongPressGrowsOutOfItsKeyAndStillnessTakesItAtOnce")(lambda d: None)
 case("MN-76", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPetCard，board swipe_editor_tests")(lambda d: None)
 
 
