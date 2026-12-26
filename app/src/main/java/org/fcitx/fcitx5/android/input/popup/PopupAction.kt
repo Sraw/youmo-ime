@@ -66,13 +66,14 @@ sealed class PopupAction {
         override val key: KeyRef,
         val x: Float,
         val y: Float,
-        var outResult: Boolean = false
+        /** Whether a popup is up for [key]: a long press may have none to show. */
+        var outShown: Boolean = false,
     ) : PopupAction()
 
     data class TriggerAction(
         override val key: KeyRef,
         var outAction: KeyAction? = null,
-        /** Let go over a popup with nothing to pick (a table's roots): no key typed either. */
+        /** Let go over a popup with nothing picked, or nothing to pick (a table's roots): no key typed either. */
         var outConsumed: Boolean = false,
     ) : PopupAction()
 }

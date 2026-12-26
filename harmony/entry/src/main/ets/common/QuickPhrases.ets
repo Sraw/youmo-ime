@@ -18,6 +18,9 @@ export class PanelAsk {
   readonly add: boolean;
   // a scroll column's list to edit, from its menu on the keyboard
   readonly scroll: string | undefined;
+  // the key whose long press to edit, by its one name, and the layout it was held on
+  readonly list: string | undefined;
+  readonly layout: string | undefined;
   // the folder the keyboard's list showed as its ＋添加 was tapped
   readonly folder: string | undefined;
   // the phrase to edit, from its menu on the keyboard
@@ -26,10 +29,12 @@ export class PanelAsk {
   readonly note: string;
 
   constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object, folder?: Object,
-    phrase?: Object, key?: Object, note?: Object) {
+    phrase?: Object, key?: Object, note?: Object, list?: Object, layout?: Object) {
     this.clip = typeof clip === 'number' ? clip : undefined;
     this.add = add === true;
     this.scroll = typeof scroll === 'string' ? scroll : undefined;
+    this.list = typeof list === 'string' ? list : undefined;
+    this.layout = typeof layout === 'string' && layout !== '' ? layout : undefined;
     this.folder = typeof folder === 'string' ? folder : undefined;
     this.phrase = typeof phrase === 'string' ? phrase : undefined;
     this.key = typeof key === 'string' ? key : '';

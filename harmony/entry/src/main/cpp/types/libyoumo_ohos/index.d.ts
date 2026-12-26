@@ -425,10 +425,20 @@ export interface PopupFrame {
   bottom: number;
 }
 
-/** A long press's keys (a KeyList's count, row, first and focus) before scenePopupKeys told their width. */
+/** The pencil among a PopupOpen's items: over a long press's list, it edits it. */
+export function popupPencil(): number;
+/** What a screen reader offers it by on its key. */
+export function popupPencilWords(): string;
+/** Whether the page has the long press of the key name to edit; tabbed: its board has a tab of its own there. */
+export function editsList(name: string, tabbed: boolean): boolean;
+/** The lists stored are a later version's, which nothing may change. */
+export function keyListsNewer(lists: string): boolean;
+
+/** A long press's keys (a KeyList's count, row, first and focus) before scenePopupKeys told their width; pencil: with it,
+ *  where there is room. */
 export class PopupKeys {
   constructor(count: number, row: number, first: number, focus: number, keyHeight: number, lift: number,
-    outer: PopupFrame, trigger: PopupFrame);
+    outer: PopupFrame, trigger: PopupFrame, pencil: boolean);
   columns(): number;
   open(keyWidth: number): PopupOpen;
 }
@@ -3248,6 +3258,8 @@ export class SwipePageDoor {
   /** The swipes are a later version's: kept, not changed. */
   swipesNewer(): boolean;
   openKey(slotKey: string, longPress: string, board: string): SwipeKeyOpen;
+  /** Where in tabs the key name, held on the user's layout given, is: its tab, row and place there. */
+  placeOf(name: string, layout?: string): number[] | null;
   openScroll(id: string): boolean;
   closeEditor(): void;
   editorState(): SwipeEditorState | null;

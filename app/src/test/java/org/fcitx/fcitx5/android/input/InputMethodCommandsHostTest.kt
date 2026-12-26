@@ -353,8 +353,10 @@ class InputMethodCommandsHostTest {
         // back up onto the key picks nothing
         finger = held()
         finger.move(h.at(q, ms = 16))
-        assertTrue(shown().isEmpty())
+        assertTrue("the menu is still up", shown().isNotEmpty())
+        assertEquals(emptyList<String>(), h.popupChoices().filter { it.focused }.map { it.text })
         finger.up(h.at(q))
+        assertTrue("gone with the lift", shown().isEmpty())
         host.synced()
         assertEquals(InputMethodCatalog.ENGLISH, im)
         assertEquals("", h.field.text.toString())
@@ -367,7 +369,7 @@ class InputMethodCommandsHostTest {
             finger.move(h.at(q, dy = dy, ms = 16))
         }
         finger.move(h.at(q, ms = 16))
-        assertTrue(shown().isEmpty())
+        assertEquals(emptyList<String>(), h.popupChoices().filter { it.focused }.map { it.text })
         finger.up(h.at(q))
         host.synced()
         assertEquals(InputMethodCatalog.ENGLISH, im)

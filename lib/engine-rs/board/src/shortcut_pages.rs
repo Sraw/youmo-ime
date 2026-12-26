@@ -200,6 +200,38 @@ pub fn shared_with<'a>(page: &Page, name: &str, pages: &'a [Page]) -> Option<&'a
     pages.iter().find(|p| p.form != page.form && p.form != FUNCTION && p.names().any(|n| n == name))
 }
 
+/// Whether the page has the long press of the key `name` to edit, so its popup has the pencil: a function key's own list (，
+/// and 。, not Return's), a key of the app's tabs, or any of a board with a tab of its own, `tabbed` (乱序17's, 笔画's, a
+/// layout of the user's an input method is typed on).
+pub fn edits_list(name: &str, tabbed: bool) -> bool {
+    let id = KeyId::of(name);
+    if id.is_function() {
+        return key_defaults::function(id.key()).is_some();
+    }
+    tabbed || APP.iter().any(|p| p.names().any(|n| n == id.name()))
+}
+
+/// The tab and place the key `name` is edited at, as opened from the keyboard: the tab of the `layout` it was held on first,
+/// else the first that has it.
+pub fn place_of(pages: &[Page], name: &str, layout: Option<&str>) -> Option<(usize, usize, usize)> {
+    let id = KeyId::of(name);
+    let at = |p: &Page| {
+        let is = |k: &Key| {
+            if p.form == FUNCTION {
+                id.is_function() && k.label == id.key()
+            } else {
+                !p.elsewhere(k) && k.name == id.name()
+            }
+        };
+        p.rows.iter().enumerate().find_map(|(r, row)| Some((r, row.iter().position(is)?)))
+    };
+    let found = |own: bool| {
+        let mut all = pages.iter().enumerate().filter(|(_, p)| !own || layout.is_some() && p.layout() == layout);
+        all.find_map(|(i, p)| at(p).map(|(r, k)| (i, r, k)))
+    };
+    found(true).or_else(|| found(false))
+}
+
 /// Keys its tab outlines: a slot set or a user long press; a key counts once however many of its ways are set.
 pub fn edited(page: &Page, slots: &SwipeSlots, lists: &KeyLists) -> usize {
     let set = |key: &str| Way::ALL.into_iter().any(|w| slots.is_set_way(key, w));

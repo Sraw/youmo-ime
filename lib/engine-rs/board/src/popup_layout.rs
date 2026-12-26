@@ -4,13 +4,16 @@
 //! A key's popups over it, in window pixels: where a long press's keys, a menu's cells and the preview bubble go, and which
 //! of them the finger starts on (ime-core's `PopupLayout`).
 
+use youmo_scene::engine::popups::{EDIT, edit_height};
+
 use crate::notice_place::Frame;
 use crate::popup_focus::{Cancel, PopupFocus, own_first};
 
 /// Keys in a row before another is made.
 const ROW: usize = 5;
 
-/// Keys up over the trigger, from its top left; `rows` from the bottom, each slot's key, -1 empty; the finger on
+/// Keys up over the trigger, from its top left; `rows` from the bottom, each slot's key, -1 empty, then the pencil's own row
+/// ([EDIT] alone, [edit_height] high) where it is there; the finger on
 /// `start`'s row and column.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Placed {
@@ -27,7 +30,11 @@ impl Placed {
     }
 
     fn focus(&self, cancel: Cancel) -> PopupFocus {
-        PopupFocus::new(self.rows.clone(), self.start, self.key, cancel)
+        let mut rows = self.rows.clone();
+        if rows.pop_if(|top| *top == [EDIT]).is_some() {
+            return PopupFocus::new(rows, self.start, self.key, cancel).with_pencil(edit_height(self.key.1) as f32);
+        }
+        PopupFocus::new(rows, self.start, self.key, cancel)
     }
 }
 
@@ -41,6 +48,7 @@ pub struct PopupKeysLayout {
     key_height: i32,
     lift: i32,
     in_row: i32,
+    pencil: bool,
     /// Each group's first key, how many and in how many rows, from the bottom.
     groups: Vec<(usize, usize, usize)>,
     pub columns: usize,
@@ -74,7 +82,12 @@ impl PopupKeysLayout {
             columns += 1;
         }
         let groups = parts.iter().map(|&(from, n)| (from, n, n.div_ceil(columns))).collect();
-        Self { outer, trigger, key_height, lift, in_row, groups, columns }
+        Self { outer, trigger, key_height, lift, in_row, pencil: false, groups, columns }
+    }
+
+    /// With `on`, the pencil that edits the list over its keys, where there is room for it above them; they stay as they are.
+    pub fn pencil(self, on: bool) -> Self {
+        Self { pencil: on, ..self }
     }
 
     /// What its keys share, for the engine to size them.
@@ -119,7 +132,12 @@ impl PopupKeysLayout {
         if rows.is_empty() {
             rows.push(vec![-1; *columns]);
         }
-        let y = -self.lift - self.key_height * rows.len() as i32;
+        let mut y = -self.lift - self.key_height * rows.len() as i32;
+        let strip = edit_height(self.key_height);
+        if self.pencil && !is_empty(outer) && trigger.top + y - strip >= outer.top {
+            y -= strip;
+            rows.push(vec![EDIT]);
+        }
         Placed { x, y, rows, start: (start, column), key: (key_width, self.key_height) }
     }
 

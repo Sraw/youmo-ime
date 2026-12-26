@@ -130,7 +130,7 @@ impl SwipePage {
 
     /// A later version's `key_lists`: read as none, never written over; the long presses are read-only.
     pub fn lists_newer(&self) -> bool {
-        self.now.lists.as_deref().is_some_and(|t| KeyLists::parse(t, true).is_none() && !KeyLists::needs_migration(t))
+        self.now.lists.as_deref().is_some_and(KeyLists::newer)
     }
 
     /// A later version's `key_swipes`: read as the preset, never written over.

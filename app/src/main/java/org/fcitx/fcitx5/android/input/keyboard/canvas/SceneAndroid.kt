@@ -134,6 +134,7 @@ object SceneIcons {
         "voice" to R.drawable.ic_baseline_keyboard_voice_24,
         "arrow-upward" to R.drawable.ic_baseline_arrow_upward_24,
         "arrow-downward" to R.drawable.ic_baseline_arrow_downward_24,
+        "edit" to R.drawable.ic_baseline_edit_24,
         "short-text" to R.drawable.ic_baseline_short_text_24,
     ) + KeyCommand.entries.associate { SceneMarks.icon(it) to KeyShortcutLooks.of(it).icon } +
         // a name shared with a key's or a command's is drawn on a key as the key's (hide-keyboard's ⌄, not the bar's ▾)

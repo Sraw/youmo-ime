@@ -42,7 +42,6 @@ class PopupMenuUiTest {
     }
     private val trigger = Rect(480, 500, 520, 550)
     private var moved = 0
-    private var dismissed = false
 
     private fun menu(
         items: Array<KeyDef.Popup.Menu.Item> = this.items,
@@ -55,7 +54,6 @@ class PopupMenuUiTest {
         theme = TestThemes.PixelDark,
         outerBounds = Rect(0, 0, 1000, 600),
         triggerBounds = trigger,
-        onDismissSelf = { dismissed = true },
         items = items,
         onFocusMoved = { moved++ },
         fixed = fixed,
@@ -73,39 +71,45 @@ class PopupMenuUiTest {
         val ui = menu()
         val first = ui.onTrigger()
         // where the finger is as the menu opens is where it starts; the key's own coordinates, as BaseKeyboard passes them
-        assertFalse(ui.changeFocus(20f, 25f))
+        ui.changeFocus(20f, 25f)
         assertEquals(first, ui.onTrigger())
         assertEquals(0, moved)
-        assertFalse(ui.changeFocus(20f + step, 25f))
+        ui.changeFocus(20f + step, 25f)
         assertNotEquals(first, ui.onTrigger())
         assertEquals(1, moved)
-        assertFalse(ui.changeFocus(20f + step + 1, 25f))
+        ui.changeFocus(20f + step + 1, 25f)
         assertEquals(1, moved)
     }
 
     @Test
-    fun downOffTheKeyCancels() {
+    fun downOffTheKeyPicksNothingTillBackUpOnIt() {
         val ui = menu()
         ui.changeFocus(10f, trigger.height() - 5f)
-        assertFalse(ui.changeFocus(10f, trigger.height() - 1f))
-        assertTrue(ui.changeFocus(10f, trigger.height() + 1f))
-        assertTrue(dismissed)
+        ui.changeFocus(10f, trigger.height() - 1f)
+        val first = ui.onTrigger()
+        ui.changeFocus(10f, trigger.height() + 1f)
+        assertEquals(null, ui.onTrigger())
+        assertEquals(0, moved)
+        ui.changeFocus(10f, trigger.height() - 5f)
+        assertEquals(first, ui.onTrigger())
+        assertEquals(1, moved)
     }
 
     // the edit menu or 选输入法 a swipe down opened: the finger below the key, back up onto it cancels
     @Test
-    @Uat("KB-115")
+    @Uat("KB-115", "KB-551")
     fun aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown() {
         val ui = menu(fixed = PopupMenuUi.Fixed(start = 1, down = true))
         val first = ui.onTrigger()
         ui.changeFocus(20f, trigger.height() + 30f)
-        assertFalse(ui.changeFocus(20f, trigger.height() + 300f))
+        ui.changeFocus(20f, trigger.height() + 300f)
         assertEquals(first, ui.onTrigger())
-        assertFalse(ui.changeFocus(20f + step + 10f, trigger.height() + 200f))
+        ui.changeFocus(20f + step + 10f, trigger.height() + 200f)
         assertNotEquals(first, ui.onTrigger())
-        assertFalse(dismissed)
-        assertTrue(ui.changeFocus(20f, trigger.height() - 1f))
-        assertTrue(dismissed)
+        ui.changeFocus(20f, trigger.height() - 1f)
+        assertEquals(null, ui.onTrigger())
+        ui.changeFocus(20f, trigger.height() + 30f)
+        assertEquals(first, ui.onTrigger())
     }
 
     @Test

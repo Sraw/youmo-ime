@@ -156,6 +156,15 @@ object KeyShortcutPages {
     fun sharedWith(page: Page, name: String, pages: List<Page>): Page? =
         pages.firstOrNull { it.form != page.form && it.form != KeyShortcuts.FUNCTION && name in it.names }
 
+    /** Where the key [name] is edited, as opened from the keyboard: the tab of the [layout] it was held on first, else the first that has it. */
+    fun placeOf(pages: List<Page>, name: String, layout: String?): Pair<Page, Key>? {
+        val id = KeyId.of(name)
+        fun at(page: Page) = page.rows.flatten().firstOrNull {
+            if (page.form == KeyShortcuts.FUNCTION) id.isFunction && it.label == id.key else !page.elsewhere(it) && it.name == id.name
+        }?.let { page to it }
+        return pages.firstOrNull { layout != null && it.layout == layout }?.let(::at) ?: pages.firstNotNullOfOrNull(::at)
+    }
+
     /** Keys its tab outlines: a slot set or a user long press; a function key counts once for its two ways. */
     fun edited(page: Page, slots: SwipeSlots, lists: KeyLists): Int = if (page.form == KeyShortcuts.FUNCTION) {
         page.rows.count { row ->
