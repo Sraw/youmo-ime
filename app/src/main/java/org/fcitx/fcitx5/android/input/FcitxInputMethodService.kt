@@ -123,7 +123,6 @@ import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.handwriting.InkKeys
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
-import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyleState
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
@@ -523,7 +522,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun replaceInputView(theme: Theme, start: Boolean = false): InputView = SceneTrace.section("replaceInputView") {
         compactBuilt = keyboardCompact()
-        screenBuilt = KeyboardArea.screen(this).also { styleBuilt = KeyboardStyles.of(it) }
+        screenBuilt = KeyboardArea.screen(this).also { styleBuilt = KeyboardStyles.of(it).floating to KeyboardStyles.madeWith(it) }
         readingBuilt = EngineState.candidateReading.value
         val newInputView = SceneTrace.section("new InputView") { InputView(this, fcitx, theme) }
         val text = PackStore.status(PackKind.TEXT)
@@ -618,7 +617,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     internal var screenBuilt: KeyboardArea.Screen? = null
         private set
-    private var styleBuilt: KeyboardStyleState? = null
+    // floating or not, and what splits
+    private var styleBuilt: Pair<Boolean, String?>? = null
 
     internal var focusAfterStyleRebuild: ToolbarButton? = null
 
@@ -626,11 +626,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val keyboardStyleListener = ManagedPreference.OnChangeListener<String> { key, _ ->
         val landscape = screenBuilt?.landscape ?: return@OnChangeListener
         val built = styleBuilt ?: return@OnChangeListener
-        if (key != KeyboardStyles.styleKey(landscape).key) return@OnChangeListener
+        if (key != KeyboardStyles.styleKey(landscape).key && key != ThemeManager.prefs.boardStyles.key) return@OnChangeListener
         val screen = KeyboardArea.screen(this)
         if (screen.landscape != landscape) return@OnChangeListener
-        val now = KeyboardStyles.of(screen)
-        if (now.floating == built.floating && now.splits == built.splits) return@OnChangeListener
+        if (KeyboardStyles.of(screen).floating to KeyboardStyles.madeWith(screen) == built) return@OnChangeListener
         rebuilding(ViewRebuild.STYLE)
         replaceInputViews(ThemeManager.activeTheme, start = true)
         focusAfterStyleRebuild?.let { inputView?.kawaiiBar?.focusForTalkBack(it) }
@@ -668,7 +667,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val watchedPrefs: List<Pair<ManagedPreference<*>, ManagedPreference.OnChangeListener<Any>>> =
         recreateInputViewPrefs.map { it to recreateInputViewListener } + remakeKeyboardsPrefs.map { it to remakeKeyboardsListener } +
             keyboardHeightPrefs.map { it to keyboardHeightListener }
-    private val keyboardStylePrefs = listOf(ThemeManager.prefs.keyboardStylePortrait, ThemeManager.prefs.keyboardStyleLandscape)
+    private val keyboardStylePrefs = with(ThemeManager.prefs) { listOf(keyboardStylePortrait, keyboardStyleLandscape, boardStyles) }
 
     @Keep
     private val recreateCandidatesViewListener = ManagedPreferenceProvider.OnChangeListener {

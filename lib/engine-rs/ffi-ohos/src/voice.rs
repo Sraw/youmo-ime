@@ -117,7 +117,7 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
-            // over at once, or once what was said while the models loaded is recognized
+            // over at once, or once what was said while the models loaded, or on a hot phone, and shows nowhere is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
@@ -3073,24 +3073,23 @@ mod tests {
         ] {
             assert_eq!(phone_tier(level, mode) == Tier::PartByPart, hot, "{level} {mode}");
         }
-        // half a second of speech and no pause: a cool phone has heard some of it, a hot one waits for its part's end
-        for (level, ticks) in [(1, true), (3, false)] {
-            let loader = Arc::new(FakeLoader::default());
-            let mut v = voice(loader.clone());
+        // three seconds of speech and no pause, the models in before it: a cool phone shows some of it and a tap types
+        // that at once, a hot one shows none and the tap has its part recognized
+        for (level, hot) in [(1, false), (3, true)] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
             v.begin(start(Engine::Fun)).unwrap();
             v.heat(level, 600);
-            let heard = || loader.fun_calls.load(Ordering::SeqCst) > 0;
-            // on a loaded machine the first look comes late
-            let given_up = Instant::now() + Duration::from_secs(20);
-            let mut blocks = 0;
-            while blocks < 60 || ticks && !heard() && Instant::now() < given_up {
-                v.pcm(&tone(true));
-                blocks += 1;
-                std::thread::sleep(Duration::from_millis(10));
+            till_shown(&mut v, &[Turn::Status("准备中…")]);
+            talk(&mut v, 30, true);
+            if !hot {
+                till_shown(&mut v, &[Turn::Show("你好世界".into())]);
             }
-            assert_eq!(heard(), ticks, "{level}");
             v.press(Press::Mic);
-            assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)), "{level}");
+            let turns = till_end_listening(&mut v);
+            assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{level}: {turns:?}");
+            let shows = turns.iter().position(|t| matches!(t, Turn::Show(_)));
+            let mic_closed = turns.iter().position(|t| *t == Turn::StopMic);
+            assert!(!hot || shows > mic_closed, "{level}: {turns:?}");
         }
     }
 

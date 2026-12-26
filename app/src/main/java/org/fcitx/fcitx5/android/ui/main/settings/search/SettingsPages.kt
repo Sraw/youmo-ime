@@ -119,6 +119,7 @@ object SettingsPages {
             SettingsRoute.Gestures, R.string.gestures, GestureSettingsFragment, under = listOf(R.string.virtual_keyboard),
             summary = R.string.gestures_summary,
         ),
+        SettingsRoute.BoardStyles::class.java to Source.Elsewhere("its row, 每个键盘单独设置, with 外观's settings"),
         SettingsRoute.SwipeMarkPlaces::class.java to Source.Elsewhere("its row, 滑动图标位置, with 按键's settings"),
         // its card is no setting: not searched
         SettingsRoute.Voice::class.java to Source.Managed(

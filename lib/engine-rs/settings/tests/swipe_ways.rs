@@ -43,3 +43,10 @@ fn every_keys_swipes_and_lists_take_up_to_128_kb() {
         assert!(kind.accept(&text(&"x".repeat(131_073))).is_none(), "{key}");
     }
 }
+
+// 每个键盘单独设置: a line of up to some 80 bytes for each of the user's layouts, twice
+#[test]
+fn each_keyboards_own_style_takes_as_much() {
+    let defs = youmo_settings::schema();
+    assert!(find(&defs, "board_styles").unwrap().kind.accept(&text(&"x".repeat(131_072))).is_some());
+}

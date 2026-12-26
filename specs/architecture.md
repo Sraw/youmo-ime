@@ -73,15 +73,16 @@ One rule on every platform decides how wide screens are laid out: `screen_class(
 `scene/tests/wide_side.rs` and `WideSideTest`). Large is a short side of 600 dp or more *and* a platform that can split or
 draw a side area (`caps`): Android and HarmonyOS pass both, iOS none, so an iPad stays a phone's layout. It goes by size,
 never by fold state (a window's size is known everywhere, a fold's is not). The rows' large heights go by the short side
-alone (`large_short_side`), caps or not. On a large screen a split docked to a side puts the `wide_side` area beside a
-narrow keyboard (`SplitKeyboard.wide`: the `wide-pad` or `wide-columns` board, ordinary keys); Android places it in
+alone (`large_short_side`), caps or not. A split docked to a side puts the `wide_side` area beside a
+narrow keyboard on any screen, a phone turned too, where there is room, else the dock stays as it is (`SplitKeyboard.wide`: the `wide-pad` or `wide-columns` board, ordinary keys); Android places it in
 `InputView` through `WideSidePlacing` (`decide`, `place`; a `WideSideKeyboard`), HarmonyOS gets the same answers through ffi-ohos
 (`style_door::split_place`: `SplitKeyboard.docks` and `placement` for the window shown, the keys' box, the side area's and
 the swap button's; `split_dock_offered` for the settings; `KeyboardStyle.placeSplit` pads `KeyboardPage`'s keys to the
 box and draws the area as a second canvas with its own fingers, the letters alone built split by the scene as Android's
 `TextKeyboard`). What a size change keeps and ends is `board::resized`; its `Kept` is the one both use, Android's service through engine-binding's
 `RustResizeKept` (`RustResizedTest` holds it to the steps the Kotlin had) and HarmonyOS through `resized_door` (a field there is its app, ability, pattern, Return's kind,
-capitalize mode and placeholder: IME Kit gives no field id nor name). 分体时其他面板's offer is `keyboard_style::split_dock_offered` on both too.
+capitalize mode and placeholder: IME Kit gives no field id nor name). 分体时其他面板's offer is `keyboard_style::split_dock_offered` on both too, and a board's own style (每个键盘单独设置) `board_styles`: `KeyboardActs.styleBoard` names the
+letter keyboard, `KeyboardStyle.splitsFor` asks.
 
 ## Processes and threads
 

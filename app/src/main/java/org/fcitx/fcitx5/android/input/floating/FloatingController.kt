@@ -55,7 +55,7 @@ class FloatingController(
     /** Read once: the view is made anew as it changes. */
     val floating = KeyboardStyles.of(screenBuilt).floating
 
-    val splitsBuilt = KeyboardStyles.of(screenBuilt).splits
+    val madeWith = KeyboardStyles.madeWith(screenBuilt)
 
     private val side = prefs.floatingHandle.getValue()
     val handleAtBottom = side == FloatingHandleSide.Bottom

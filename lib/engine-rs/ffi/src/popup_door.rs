@@ -2,7 +2,7 @@
 //! `popup_focus`, `preview_label`, `picker`, `emoji_tones`) through [crate::policy_door]; the preview's place, asked at every
 //! key, through plain JNI on Kotlin's `RustPreview`. Nothing calls back.
 
-use jni_sys::{JNIEnv, jboolean, jclass, jint, jlong};
+use jni_sys::{JNIEnv, jclass, jint, jlong};
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::ffi::c_void;
@@ -10,15 +10,19 @@ use youmo_board::emoji_tones;
 use youmo_board::key_lists::{ItemMark, UserList};
 use youmo_board::key_resolver::KeyEdit;
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
+use youmo_board::motion::Settings;
 use youmo_board::notice_place::Frame;
 use youmo_board::picker::{self, EmojiSearchQuery, Outcome, PickerSections, RecentItems, SymbolPanel};
 use youmo_board::popup_editor::PopupEditor;
 use youmo_board::popup_focus::PopupFocus;
 use youmo_board::popup_layout::{self as popup, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
+use youmo_board::popup_motion::{self, Move, Popup};
 use youmo_board::preview_label;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::shortcut_pages;
+use youmo_scene::engine::popups::PopupMotion;
 use youmo_scene::keys::{Commit, DefaultList, Item};
+use youmo_scene::theme::{Appear, Transition};
 
 use crate::jni_door::method;
 use crate::policy_door::{In, Out};
@@ -82,11 +86,28 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         87 => o.all(picker::long_press(&i.text()).unwrap_or_default(), |o, s| o.text(s)),
         // whether it draws as one emoji is Kotlin's to see
         88 => o.text(&emoji_tones::preferred(&i.text(), i.number() as usize, |_| true)),
+        91 => {
+            let popup = Popup::of(&i.text()).expect("a popup");
+            let appear = i.maybe().map(|kind| Appear { kind, ms: i.number() as i32 });
+            let going = i.maybe().map(|easing| Transition { ms: i.number() as i32, easing });
+            let motion = PopupMotion { appear, going };
+            let since = i.number();
+            let settings = Settings { system_scale: i.float(), disabled: i.flag() };
+            let moves = popup_motion::shown(popup, Some(&motion), since, &settings);
+            o.motion(moves.coming).motion(moves.going)
+        }
         90 => o.flag(shortcut_pages::edits_list(&i.text(), i.flag())),
         _ => {
             let others = emoji_tones::others(&i.text(), i.number() as usize, |_| true);
             o.all(others.unwrap_or_default(), |o, e| o.text(&e))
         }
+    }
+}
+
+impl Out {
+    fn motion(self, m: Option<Move>) -> Self {
+        let Some(m) = m else { return self.flag(false) };
+        self.flag(true).number(m.ms).all([m.scale, m.rise_dp].into_iter().chain(m.curve), |o, f| o.text(&f.to_string()))
     }
 }
 
@@ -327,19 +348,12 @@ extern "system" fn preview_left(_: *mut JNIEnv, _: jclass, since: jlong) -> jlon
     popup::preview_left(since).unwrap_or(0)
 }
 
-/// Below 0: no such motion.
-extern "system" fn preview_moves(_: *mut JNIEnv, _: jclass, since: jlong, appear: jint, going: jint) -> jboolean {
-    let ms = |ms: jint| (ms >= 0).then_some(ms);
-    popup::preview_moves(since, ms(appear), ms(going))
-}
-
 /// # Safety
 /// As [crate::touch_door::register].
 pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     let door = [
         method(b"place\0", b"(IIIIIII)J\0", preview_at as *mut c_void),
         method(b"rest\0", b"(J)J\0", preview_left as *mut c_void),
-        method(b"moving\0", b"(JII)Z\0", preview_moves as *mut c_void),
     ];
     // SAFETY: as above
     unsafe { bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustPreview", &door).is_some() }

@@ -295,3 +295,16 @@ fn a_split_row_that_cannot_be_halved_is_told() {
     assert!(r.errors.is_empty());
     assert_eq!(vec![line_of(&included, "digits")], scaled(&r).iter().map(|f| f.line).collect::<Vec<_>>());
 }
+
+// five keys a row over k14's 100 columns: told scaled, and scaled it is, no row over the board's width when split
+#[test]
+fn a_grouped_layouts_split_rows_are_told_scaled_alone() {
+    let mine = own("k14")
+        .replacen("based-on=\"k14\"", "based-on=\"k14\" on-split=\"split\"", 1)
+        .replace("<row>", "<row split=\"halves\">");
+    let report = check(&mine);
+    let told: Vec<&str> = report.warnings.iter().map(|w| w.key.as_str()).collect();
+    assert_eq!(3, told.iter().filter(|k| **k == "split-scaled").count(), "{told:?}");
+    assert!(!told.contains(&"row-wide"), "{:?}", report.warnings);
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+}

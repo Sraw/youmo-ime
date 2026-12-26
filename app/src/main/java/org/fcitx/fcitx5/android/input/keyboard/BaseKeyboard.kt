@@ -645,6 +645,8 @@ abstract class BaseKeyboard(
         columns.place()
     }
 
+    protected val splitInPlace by lazy(LazyThreadSafetyMode.NONE) { SplitInPlace(context) }
+
     protected open fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env =
         SceneEnvs.of(this, look, theme.isDark, width, height, Input(), marks = keyMarks(layout))
 

@@ -157,4 +157,10 @@ class FloatingPlacer(
         view.getLocationInWindow(location)
         out.set(location[0], location[1], location[0] + view.width, location[1] + view.height)
     }
+
+    /** Where it may stand, less the insets. */
+    fun screen(out: Rect) {
+        parent.getLocationInWindow(location)
+        out.set(location[0], location[1] + topInset, location[0] + parent.width, location[1] + parent.height - bottomInset)
+    }
 }

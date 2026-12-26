@@ -12,6 +12,7 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { FakeField } from './FakeField';
 import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
 import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
+import { BOARD_STYLES, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { builtInLayout, Handwriting, KeyList, SceneLayout, SceneMeasurer, TouchAct } from 'libyoumo_ohos.so';
 import { Ink } from '../../../main/ets/ime/Ink';
@@ -479,7 +480,8 @@ export default function keyboardActsTest() {
     it('splitLettersInHalvesOthersDock', 0, async () => harnessCase('KeyboardActs/splitLettersInHalvesOthersDock', () => {
       const h = KeyboardHarness.open(PAGE_WIDTH * 2, PAGE_HEIGHT, PAGE_DENSITY);
       const whole = h.key('y').hit.bounds.left - h.key('t').hit.bounds.right;
-      STYLE.splits = true;
+      const styles = (to: string): void => [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), to));
+      styles('SPLIT');
       try {
         h.acts.rebuild();
         const gap = h.key('y').hit.bounds.left - h.key('t').hit.bounds.right;
@@ -487,17 +489,28 @@ export default function keyboardActsTest() {
         h.acts.board = 'Nine';
         h.acts.rebuild();
         const nine = `${h.acts.splitWindow(false, false, false)} ${h.acts.narrowShown('OtherLayout')}`;
+        // the nine keys' own style, both ways up: the letters stay whole
+        styles('NORMAL');
+        Typing.putStyle(BOARD_STYLES, 'portrait SPLIT nine\nlandscape SPLIT nine');
+        const own = `${STYLE.splitsFor('nine')} ${STYLE.splitsFor('qwerty')}`;
+        h.acts.board = 'Text';
+        h.acts.rebuild();
+        const alone = h.key('y').hit.bounds.left - h.key('t').hit.bounds.right;
+        styles('SPLIT');
+        Typing.putStyle(BOARD_STYLES, '');
         h.acts.board = 'Number';
         const number = `${h.acts.splitWindow(false, false, false)} ${h.acts.narrowShown('OtherLayout')}`;
         const panels = `${h.acts.splitWindow(true, false, false)} ${h.acts.splitWindow(false, true, false)} ${h.acts.splitWindow(false, false, true)}`;
         h.close();
         expect(gap > whole + 100).assertTrue();
+        expect(`${own} ${Math.round(alone - whole)}`).assertEqual('true false 0');
         expect(letters).assertEqual('Letters false');
         expect(nine).assertEqual('OtherLayout true');
         expect(number).assertEqual('OtherLayout false');
         expect(panels).assertEqual('ExpandedCandidates Clipboard Other');
       } finally {
-        STYLE.splits = false;
+        styles('NORMAL');
+        Typing.putStyle(BOARD_STYLES, '');
       }
     }));
   });

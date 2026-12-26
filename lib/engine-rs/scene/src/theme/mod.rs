@@ -7,7 +7,7 @@ pub mod values;
 pub mod writer;
 
 pub use colors::{Argb, ColorExpr};
-pub use values::Transition;
+pub use values::{Appear, Transition};
 pub mod cascade;
 pub mod features;
 pub mod icon_path;

@@ -25,7 +25,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnNextLayout
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
@@ -127,6 +126,7 @@ import splitties.views.dsl.core.wrapContent
 import splitties.views.existingOrNewId
 import splitties.views.imageResource
 import timber.log.Timber
+import kotlin.math.roundToInt
 
 private const val SIDE_BUTTON_DP = SplitKeyboard.ONE_HANDED_MIN_FREE_DP
 
@@ -279,15 +279,12 @@ class InputView(
     // this view's bottom less its dispatched inset, as FloatingPlacer keeps. The decor may already fit the
     // bar (API < 35, floating), so raw root insets could count it twice or not at all
     override val undoBottomLimit: Int
-        get() = (voiceBoard.placer ?: floatingPlacer)?.let { placer ->
-            IntArray(2).also { getLocationInWindow(it) }[1] + height - placer.bottomInset
-        } ?: super.undoBottomLimit
+        get() = (voiceBoard.placer ?: floatingPlacer)?.let { Rect().also(it::screen).bottom } ?: super.undoBottomLimit
 
     override fun undoFloating(keyboard: Rect, screen: Rect): Boolean {
         val placer = voiceBoard.placer ?: floatingPlacer ?: return false
         placer.region(keyboard)
-        val at = IntArray(2).also { getLocationInWindow(it) }
-        screen.set(at[0], at[1] + placer.topInset, at[0] + width, undoBottomLimit)
+        placer.screen(screen)
         return true
     }
 
@@ -345,17 +342,12 @@ class InputView(
 
     @Keep
     private val onStyleChangeListener = ManagedPreference.OnChangeListener<Any> { _, _ ->
-        if (KeyboardStyles.of(floatingController.screenBuilt).let { it.floating == floating && it.splits == floatingController.splitsBuilt }) updateKeyboardSize(slide = true)
+        if (KeyboardStyles.of(floatingController.screenBuilt).let { it.floating == floating } && KeyboardStyles.madeWith(floatingController.screenBuilt) == floatingController.madeWith) updateKeyboardSize(slide = true)
     }
 
     val keyboardView: View
 
-    val voiceBoard: VoiceBoard = VoiceBoard(
-        this,
-        listener = { commonKeyActionListener.listener },
-        panelUp = { windowManager.currentWindow !== keyboardWindow || keyboardWindow.numberShown },
-        toKeys = { windowManager.attachWindow(KeyboardWindow) },
-    )
+    val voiceBoard: VoiceBoard = VoiceBoard(this, windowManager, keyboardWindow) { commonKeyActionListener.listener }
 
     private val floatingController: FloatingController = FloatingController(this, theme) { (it as? InputView)?.floatingController }
     private val floating = floatingController.floating
@@ -375,6 +367,7 @@ class InputView(
 
     // turned, a cutout's strip left and right, which the keys keep clear of; before init, which places the board
     private var cutouts = 0 to 0
+    private var cutoutsUnder = 0 to 0
     private val boardMover by lazy { BoardMover(keyboardView, listOf(windowManager.view) + boardFollowers) }
 
     init {
@@ -478,10 +471,7 @@ class InputView(
         }
         SceneTrace.section("updateKeyboardSize") { updateKeyboardSize() }
         scope += DockFollower()
-        keyboardWindow.onLayoutShown = {
-            updateKeyboardSize()
-            voiceBoard.panelChanged()
-        }
+        keyboardWindow.onLayoutShown = ::keysChanged
 
         add(keyboardView, lParams(if (floating) dp(TextKeyboard.widthDp(context)) else matchParent, wrapContent) {
             centerHorizontally()
@@ -505,12 +495,7 @@ class InputView(
         })
         floatingController.keepAbove(popup.root)
         voiceBoard.keepAbove(popup.root)
-        popup.menuRoom = { width, height ->
-            val bar = kawaiiBar.view
-            val at = IntArray(2).also { bar.getLocationInWindow(it) }
-            // the toolbar over the code row too is taller upwards
-            PopupComponent.MenuRoom(noticePlace(width, height), at[1] + bar.height - dp(KawaiiBarComponent.heightDp(context)) / 2)
-        }
+        popup.menuRoom = { width, height -> PopupComponent.menuRoom(kawaiiBar.view, noticePlace(width, height)) }
         popup.onMenuShown = ::noticeCovered
         popup.keyboardWidth = { keyboardView.width }
         popup.onMenuGone = ::noticeUncovered
@@ -521,15 +506,28 @@ class InputView(
         ThemeManager.prefs.oneHandedSide.registerOnChangeListener(onStyleChangeListener)
     }
 
+    private fun keysChanged() {
+        updateKeyboardSize()
+        voiceBoard.panelChanged()
+    }
+
     private inner class DockFollower : TypedComponent<DockFollower>(), InputBroadcastReceiver {
-        override fun onWindowAttached(window: InputWindow) {
-            updateKeyboardSize()
-            voiceBoard.panelChanged()
-        }
+        override fun onWindowAttached(window: InputWindow) = keysChanged()
     }
 
     private var placed: List<Any?>? = null
     private var placedSide: SplitKeyboard.Dock? = null
+
+    // the view's own width, 0 till measured: the screen's counts a navigation bar at its side, which the window leaves out
+    private var measuredWide = 0
+
+    /** Dp between the side padding and the cutouts, which the side area is placed in. */
+    private fun keysWide(sidePadding: Int): Int {
+        val screen = TextKeyboard.widthDp(context)
+        if (measuredWide == 0) return screen
+        val inside = measuredWide - 2 * sidePadding - cutouts.first - cutouts.second
+        return minOf(screen, (inside / resources.displayMetrics.density).roundToInt())
+    }
 
     private fun updateKeyboardSize(slide: Boolean = false) {
         val sidePadding = if (floating) 0 else keyboardSidePaddingPx
@@ -544,9 +542,11 @@ class InputView(
             val handle = if (floatingHandle != null) dp(FloatingHandle.HEIGHT_DP) else 0
             KeyboardArea.keysHeight(context, codeRowDp, handle, dockedRoom.take(), dockedRoom.bar, keyboardWindow.rowUnits())
         }
-        oneHandedPlaced = placement != null && !floatingController.splitsBuilt
-        placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
-        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, widePlacing.decide(placement, oneHandedPlaced, floatingController.screenBuilt.large, windowManager.currentWindow === keyboardWindow))
+        val splits = splits()
+        oneHandedPlaced = placement != null && !splits
+        placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, splits))
+        val keysWide = keysWide(sidePadding)
+        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, keysWide, widePlacing.decide(placement, oneHandedPlaced, windowManager.currentWindow === keyboardWindow, keysWide, cutoutsUnder))
         if (placing == placed) return
         boardMover.move(RustFloating.boardMove(slide, placed != null, placedSide, placement?.side))
         placed = placing
@@ -554,7 +554,7 @@ class InputView(
         windowManager.view.updateLayoutParams { height = boardHeight }
         val (cutLeft, cutRight) = if (floating) 0 to 0 else cutouts
         placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
-        widePlacing.place(placement, TextKeyboard.widthDp(context), sidePadding + cutLeft to sidePadding + cutRight, boardHeight, theme) { showSideButtons(null) }
+        widePlacing.place(placement, keysWide, sidePadding + cutLeft to sidePadding + cutRight, boardHeight, theme) { showSideButtons(null) }
         BoardFollowers.place(boardFollowers, windowManager.view, placement?.side, sidePadding, cutLeft, cutRight)
     }
 
@@ -633,6 +633,9 @@ class InputView(
         }
     }
 
+    // the letter keyboard in use, its panels as it: another shown is placed anew, the view the same
+    private fun splits(): Boolean = KeyboardStyles.splits(floatingController.screenBuilt, keyboardWindow.styleBoard)
+
     private fun placement(): SplitKeyboard.Placement? {
         val letters = keyboardWindow.lettersShown
         val kind = when (windowManager.currentWindow) {
@@ -644,21 +647,29 @@ class InputView(
         }
         val docks = SplitKeyboard.docks(kind, lettersLast = letters)
         val dock = ThemeManager.prefs.splitDock.getValue().dock
-        return SplitKeyboard.placement(KeyboardStyles.oneHandedDock(floatingController.screenBuilt), dock, floatingController.splitsBuilt, lettersShown = !docks, TextKeyboard.widthDp(context))
+        return SplitKeyboard.placement(KeyboardStyles.oneHandedDock(floatingController.screenBuilt), dock, splits(), lettersShown = !docks, TextKeyboard.widthDp(context))
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // the keys in the window's own room from the first frame: changed here, the measure below already has them (their
         // params' requestLayout costs one more traversal, which changes nothing); not in a layout pass (a measure there comes
         // from layout's cache): the posted check covers that
-        if (!isInLayout && dockedRoom.roomChangedBy(heightMeasureSpec)) updateKeyboardSize()
+        if (!isInLayout) {
+            val wide = MeasureSpec.getSize(widthMeasureSpec)
+            val moved = wide != measuredWide
+            measuredWide = wide
+            if (dockedRoom.roomChangedBy(heightMeasureSpec) || moved) updateKeyboardSize()
+        }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
         roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
-        val cutoutsMoved = cutouts != KeyboardArea.cutoutsBeside(context, compat).also { cutouts = it }
+        val cutoutsWere = cutouts to cutoutsUnder
+        cutouts = KeyboardArea.cutoutsBeside(context, compat)
+        cutoutsUnder = KeyboardArea.cutoutsUnder(context, compat)
+        val cutoutsMoved = cutoutsWere != cutouts to cutoutsUnder
         if (floating) floatingController.insets(floatingBottomInset(insets), roomInset, KeyboardArea.gestureNavigation(context, compat))
         voiceBoard.insets(floatingBottomInset(insets), roomInset)
         dockedRoom.barTold(getNavBarBottomInset(insets))
@@ -673,10 +684,7 @@ class InputView(
     private fun paintNavbar() =
         SceneWindow.paintUnderKeys(theme, windowScenes().takeUnless { floating }, listOf(bottomPaddingSpace, leftPaddingSpace, rightPaddingSpace), navbarStrip)
 
-    fun floatingRegion(out: Rect): Boolean {
-        voiceBoard.placer?.region(out) ?: return floatingController.region(out)
-        return true
-    }
+    fun floatingRegion(out: Rect): Boolean = voiceBoard.placer?.region(out)?.let { true } ?: floatingController.region(out)
 
     fun codeStripRegion(out: Rect): Boolean = !voiceBoard.shown && codeStrip?.regionInWindow(out) == true
 
@@ -694,11 +702,6 @@ class InputView(
 
     /** A pet standing above: its touches in the window's region, and the text's cursor followed to fade it. */
     val abovePet: PetHost? get() = pet?.takeIf { it.above && !voiceBoard.shown }
-
-    /** Not over 悬浮语音键盘, which has no edge it stands on. */
-    fun standPet() {
-        pet?.takeIf { it.above }?.view?.isInvisible = voiceBoard.shown
-    }
 
     private fun placeCodeStrip() {
         val strip = codeStrip ?: return

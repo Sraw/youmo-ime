@@ -32,6 +32,7 @@ object CustomLayoutChoices {
             tableKeys = TableKeys.typed(layout, fragments),
             stamp = stamp,
             pads = PanelLayouts.pads(layout),
+            onSplit = layout.onSplit,
         )
         return Read(choice, problems)
     }

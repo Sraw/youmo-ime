@@ -19,5 +19,5 @@ fn the_dock_and_the_side_area_are_carried_on_harmony() {
         .filter(|d| d.carried() && d.platforms.contains(&youmo_settings::schema::OHOS))
         .map(|d| d.key)
         .collect();
-    assert!(carried.contains(&"split_dock") && carried.contains(&"wide_side"), "{carried:?}");
+    assert!(["split_dock", "wide_side", "board_styles"].iter().all(|k| carried.contains(k)), "{carried:?}");
 }

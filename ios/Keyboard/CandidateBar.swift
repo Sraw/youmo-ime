@@ -67,6 +67,7 @@ final class CandidateBar: UIView {
     /// What it shows changed: typed, candidates, a notice, a status.
     var changed: (() -> Void)?
     private weak var covering: UIView?
+    private weak var shows: UIView?
     private var sides: (leading: NSLayoutConstraint, trailing: NSLayoutConstraint)?
     /// The room left on each side, where the keys are one-handed: what it shows is over them.
     var beside: (left: CGFloat, right: CGFloat) = (0, 0) {
@@ -78,6 +79,12 @@ final class CandidateBar: UIView {
             levelMoved?()
         }
     }
+    /// What it shows comes from where it was, as the keys under it.
+    func slide(_ m: HandMove, was: LayerMotion.Span, now: LayerMotion.Span) {
+        layoutIfNeeded()
+        if let shows { LayerMotion.move(shows.layer, m, was: was, now: now) }
+    }
+
     private let content = UIStackView()
     /// A panel's buttons in the candidates' place, the notices above them still said.
     var header: UIView? {
@@ -451,6 +458,7 @@ final class CandidateBar: UIView {
         let sides = (leading: all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
                      trailing: all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4))
         self.sides = sides
+        shows = all
         NSLayoutConstraint.activate([
             tonesSaid.leadingAnchor.constraint(equalTo: line.leadingAnchor),
             tonesSaid.topAnchor.constraint(equalTo: line.topAnchor),

@@ -1510,6 +1510,12 @@
     <string name="landscape_under_cutout">Keys under the cutout in landscape</string>
     <string name="landscape_under_cutout_summary">Turned sideways on a phone with a notch or a camera hole, the keys reach the screen\'s edge on that side; off, they keep clear of it and the keyboard\'s background fills the strip</string>
     <string name="keyboard_style_landscape">Landscape keyboard style</string>
+    <string name="board_styles">Each keyboard on its own</string>
+    <string name="board_styles_summary">Normal or split for the 26 keys, the nine keys and the rest, apart from the general style</string>
+    <string name="board_styles_used">%1$s (in use)</string>
+    <string name="board_styles_follow">As the general style (%1$s)</string>
+    <string name="board_styles_26">26 keys</string>
+    <string name="board_styles_never">This layout does not split</string>
     <string name="keyboard_style_normal">Normal</string>
     <string name="keyboard_style_split">Split</string>
     <string name="keyboard_style_floating">Floating</string>

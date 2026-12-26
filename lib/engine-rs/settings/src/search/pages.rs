@@ -174,6 +174,7 @@ const ADDRESSES: Page = by_row(
 );
 const T9_LETTERS: Page = by_row("InputMethodList", "T9Letters", "t9_letters", &[]);
 const SCHEMES: Page = by_row("InputMethodList", "ShuangpinSchemes", "shuangpin_schemes", &[]);
+const BOARD_STYLES: Page = by_row("Theme", "BoardStyles", "board_styles", &[]);
 const SWIPE_MARK_PLACES: Page = by_row("Keys", "SwipeMarkPlaces", "swipe_mark_places", &[]);
 const LEARNING_BACKUPS: Page =
     by_row("PinyinDict", "LearningBackups", "learning_backups", &[section("", &["learning_revert"])]);
@@ -633,6 +634,7 @@ pub const OHOS: Platform = Platform {
                     &[
                         "keyboard_style_portrait_list",
                         "keyboard_style_landscape_list",
+                        "board_styles_page",
                         "split_dock",
                         "wide_side",
                         "floating_handle",
@@ -653,6 +655,7 @@ pub const OHOS: Platform = Platform {
         KEYS,
         POPUP_OVERRIDES,
         SWIPE_MARK_PLACES,
+        BOARD_STYLES,
         TOOLBAR_BUTTONS,
         GESTURES,
         page(

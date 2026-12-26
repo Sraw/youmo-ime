@@ -7,7 +7,7 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
 import { VOICE_BOARD_SLOTS, VOICE_BOARD_UNDO } from '../../../main/ets/common/Settings';
-import { VOICE_BOARD_ON, voiceSpotKeys } from '../../../main/ets/common/StyleSettings';
+import { styleKey, VOICE_BOARD_ON, voiceSpotKeys } from '../../../main/ets/common/StyleSettings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { BoardTalk, BoardVoice, VOICE } from '../../../main/ets/ime/Voice';
@@ -223,6 +223,30 @@ export default function voiceBoardHarnessTest() {
       const size = STYLE.small?.sizeVp(393) ?? [];
       expect(size[0] < 393 && size[1] < 120).assertTrue();
       expect(STYLE.stripAt(true) || STYLE.stripAt(false)).assertFalse();
+    }));
+    // 分体 of the ordinary keyboard would pad it to the screen's halves
+    // @Uat("VO-133")
+    it('itDoesNotSplitWithTheKeyboardUnderIt', 0, async () => harnessCase('VoiceBoardHarness/itDoesNotSplitWithTheKeyboardUnderIt', async () => {
+      const wide = STYLE.wide;
+      const h = await board(new FakeField(), new FakeVoice());
+      const placed = (): boolean => {
+        const window = h.acts.splitWindow(false, false, false);
+        STYLE.placeSplit(window, h.acts.lettersShown(), h.acts.narrowShown(window), h.acts.styleBoard());
+        return STYLE.splits;
+      };
+      const said: boolean[] = [];
+      try {
+        STYLE.wide = 851;
+        [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), 'SPLIT'));
+        said.push(placed());
+        VOICE_BOARD.told('key', 0, KEYBOARD);
+        said.push(placed());
+      } finally {
+        [false, true].forEach((landscape: boolean) => Typing.putStyle(styleKey(landscape), 'NORMAL'));
+        STYLE.wide = wide;
+        placed();
+      }
+      expect(said.join(' ')).assertEqual('false true');
     }));
     // @Uat("VO-125")
     it('withNothingToTalkWithItIsNotOpened', 0, async () => harnessCase('VoiceBoardHarness/withNothingToTalkWithItIsNotOpened', async () => {

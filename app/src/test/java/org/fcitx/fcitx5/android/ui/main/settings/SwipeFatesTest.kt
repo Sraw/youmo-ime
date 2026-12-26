@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightCap
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.WideSideKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneBoard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKeyCell
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
@@ -233,6 +234,30 @@ class SwipeFatesTest {
         }
     }
 
+    // each as the keyboard places it: by the layout's own on-split, not its base's
+    @Test
+    fun aUsersLayoutIsSizedByItsOwnOnSplit() {
+        prefs.setStyle(KeyboardStyle.SPLIT)
+        val dir = java.io.File(folder.root, "layouts").apply { mkdirs() }
+        val dirWas = CustomKeyboards.dir
+        CustomKeyboards.dir = { dir }
+        try {
+            val ctx = RuntimeEnvironment.getApplication()
+            fun put(base: String, id: String, split: String) {
+                val text = BuiltInLayouts(ctx).text(base)!!.replaceFirst(" on-split=\"split\"", "")
+                java.io.File(dir, "$id.xml").writeText(text.replaceFirst("id=\"$base\"", "id=\"$id\" based-on=\"$base\" on-split=\"$split\""))
+                CustomKeyboards.forget(id)
+            }
+            put("qwerty", "side", "side")
+            put("nine", "whole", "none")
+            fun size(layout: String) = KeyCaps.board(ctx, "full/q", layout).let { it.width to it.split }
+            assertEquals("docked, not in halves", size("nine"), size("side"))
+            assertEquals("in place, the whole width", size("qwerty"), size("whole"))
+        } finally {
+            forgetTheTestsLayouts(dirWas)
+        }
+    }
+
     @Test
     @Config(qualifiers = "w780dp-h380dp-land-440dpi")
     fun turnedZhuyinsNotesAreOfItsFiveRows() {
@@ -245,7 +270,7 @@ class SwipeFatesTest {
         assertEquals(turned.dp(5.0 * KeyboardHeightCap.MIN_ROW_DP), five)
         assertTrue("$four < $five", four < five)
         KeyboardHarness(keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.ZHUYIN_FULL)).start().use { h ->
-            val board = KeyboardHarness.all(h.inputView).filterIsInstance<BaseKeyboard>().first { it.isShown }
+            val board = KeyboardHarness.all(h.inputView).filterIsInstance<BaseKeyboard>().first { it.isShown && it !is WideSideKeyboard }
             assertEquals(5.0, KeyboardWindow.rowUnits(board, ThemeManager.shownLook(ThemeManager.activeTheme)), 0.0)
         }
     }

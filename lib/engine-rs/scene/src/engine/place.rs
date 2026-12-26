@@ -241,13 +241,17 @@ pub fn unhalved(row: &ExpandedRow) -> Option<usize> {
     (n != 2 * split_keyboard::HALF_KEYS && n != ODD_HALVES).then_some(n)
 }
 
+const TEN: f64 = 2.0 * split_keyboard::HALF_KEYS as f64;
+
 fn split(row: &ExpandedRow, sizes: &Sizes, columns: f64, warnings: &mut Problems) -> Laid {
     let letter = sizes.letter * columns;
-    let scaled = |w: Width| if let Width::Units(u) = w { Width::Units(u * letter) } else { w };
+    // a letter of the ten that fill the board is as narrow as one of the halves, whatever the columns
+    let by = sizes.letter * TEN;
+    let scaled = |w: Width| if let Width::Units(u) = w { Width::Units(u * by) } else { w };
     let scale = || Laid {
         items: row.items.iter().map(|it| (it.clone(), 0, scaled(it.width()))).collect(),
-        indent: row.indent * letter,
-        end_indent: row.end_indent * letter,
+        indent: row.indent * by,
+        end_indent: row.end_indent * by,
     };
     if row.split == RowSplit::Scale {
         return scale();

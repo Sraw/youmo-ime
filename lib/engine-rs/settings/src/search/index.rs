@@ -317,6 +317,7 @@ mod tests {
                 "keyboard_style_landscape_under",
             ],
         ),
+        ("*", "a page's whole contents: the page is found", &["board_styles"]),
         ("*", "a page's whole contents: the page is found", &["key_swipes", "key_lists", "scroll_lists"]),
         ("*", "a page's whole contents: the page is found", &["toolbar_buttons", "keyboard_layouts_offered"]),
         (

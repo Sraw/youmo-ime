@@ -10,6 +10,8 @@ export const ONE_HANDED_SIDE = 'one_handed_side';
 // ThemePrefs' splitDock (Right, Left, Full) and wideSide (Pad, Columns, None)
 export const SPLIT_DOCK = 'split_dock';
 export const WIDE_SIDE = 'wide_side';
+// 每个键盘单独设置 (board_styles in Rust)
+export const BOARD_STYLES = 'board_styles';
 // 0.6.0's one place, read where a shape has none of its own
 const OLD_X = 'floating_keyboard_x';
 const OLD_Y = 'floating_keyboard_y';
@@ -57,7 +59,7 @@ export class StyleSettings {
   // [ime]: the keyboard's picks over the app's file
   static from(ime: (key: string, fallback: preferences.ValueType) => preferences.ValueType): StyleSettings {
     const s = new StyleSettings();
-    STYLE_KEYS.forEach((k: string) => {
+    STYLE_KEYS.concat(BOARD_STYLES).forEach((k: string) => {
       const v = ime(k, '');
       if (v !== '') {
         s.values.set(k, v);

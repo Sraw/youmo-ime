@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustInputMethodMenu
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
 import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
+import org.fcitx.fcitx5.android.engine.rs.RustPopupMotion
 import org.fcitx.fcitx5.android.engine.rs.RustPreview
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
@@ -33,6 +34,7 @@ import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
+import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyClock
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
@@ -51,9 +53,8 @@ import org.fcitx.fcitx5.android.scene.engine.Env
 import org.fcitx.fcitx5.android.scene.engine.PopupMotion
 import org.fcitx.fcitx5.android.scene.engine.Popups
 import org.fcitx.fcitx5.android.scene.keys.KeyDefaults
-import org.fcitx.fcitx5.android.scene.theme.Transition
 import org.fcitx.fcitx5.android.scene.engine.TextMeasurer
-import org.fcitx.fcitx5.android.utils.popIn
+import org.fcitx.fcitx5.android.utils.motionSettings
 import org.mechdancer.dependency.Dependent
 import org.mechdancer.dependency.manager.ManagedHandler
 import org.mechdancer.dependency.manager.managedHandler
@@ -85,7 +86,7 @@ class PopupComponent :
     private val showingContainerUi = HashMap<KeyRef, PopupContainerUi>()
 
     // each popup's theme `transition` (null: at once), and the views fading out now with what follows
-    private val goings = HashMap<View, Transition>()
+    private val goings = HashMap<View, RustPopupMotion.Move>()
     private val fading = HashMap<View, () -> Unit>()
 
     // a bubble sooner than its motion after the last does not move (as a key typed fast)
@@ -219,12 +220,11 @@ class PopupComponent :
         val now = SystemClock.uptimeMillis()
         val since = now - lastPreviewAt
         lastPreviewAt = now
-        val m = motionOf("preview") ?: return
-        if (!RustPreview.moves(since, m.appear?.ms, m.going?.ms)) return
+        val m = RustPopupMotion.shown("preview", motionOf("preview") ?: return, since, motionSettings())
         m.going?.let { goings[popup.root] = it }
-        val a = m.appear ?: return
+        val coming = m.coming ?: return
         val lp = popup.root.layoutParams as FrameLayout.LayoutParams
-        PopupMoves.appear(popup.root, a, (bounds.centerX() - lp.leftMargin).toFloat(), (bounds.centerY() - lp.topMargin).toFloat())
+        PopupMoves.come(popup.root, coming, (bounds.centerX() - lp.leftMargin).toFloat(), (bounds.centerY() - lp.topMargin).toFloat())
     }
 
     /** Null where none, or where nothing may move now ([KeyMotionSwitch], asked only of a theme that moves). */
@@ -513,10 +513,9 @@ class PopupComponent :
         // grows out of the key pressed. Focus follows the finger by position, not scale: it slides over as it comes up
         val pivotX = (ui.triggerBounds.width() / 2 - ui.offsetX + out.left).toFloat()
         val pivotY = (ui.triggerBounds.height() / 2 - ui.offsetY + out.top).toFloat()
-        val m = motionOf(widget)
-        m?.going?.let { goings[ui.root] = it }
-        val a = m?.appear
-        if (a != null) PopupMoves.appear(ui.root, a, pivotX, pivotY) else ui.root.popIn(pivotX, pivotY)
+        val m = RustPopupMotion.shown(widget, motionOf(widget), 0L, motionSettings())
+        m.going?.let { goings[ui.root] = it }
+        m.coming?.let { PopupMoves.come(ui.root, it, pivotX, pivotY) }
     }
 
     private fun dismissPopup(key: KeyRef) {
@@ -614,6 +613,12 @@ class PopupComponent :
     }
 
     companion object {
+        fun menuRoom(bar: View, notice: UndoChipPlacement.Place): MenuRoom {
+            val at = IntArray(2).also { bar.getLocationInWindow(it) }
+            // the toolbar over the code row too is taller upwards
+            return MenuRoom(notice, at[1] + bar.height - bar.dp(KawaiiBarComponent.heightDp(bar.context)) / 2)
+        }
+
         internal fun explicitLabels(keyboard: KeyDef.Popup.Keyboard.Explicit, mapped: (String) -> String): Array<String> =
             RustPopupItems.labels(keyboard.items, keyboard.symbolsFrom, keyboard.asIs, mapped)
 

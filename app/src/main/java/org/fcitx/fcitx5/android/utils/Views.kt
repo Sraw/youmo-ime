@@ -26,8 +26,6 @@ import androidx.navigation.navOptions
 import androidx.navigation.toRoute
 import androidx.navigation.ui.R
 import androidx.recyclerview.widget.RecyclerView
-import org.fcitx.fcitx5.android.engine.rs.RustMotion
-import org.fcitx.fcitx5.android.input.motion.Motion
 import splitties.views.bottomPadding
 
 @Suppress("FunctionName")
@@ -99,17 +97,3 @@ fun AlertDialog.onPositiveButtonClick(l: AlertDialog.() -> Boolean?): AlertDialo
     }
     return this
 }
-
-/** Grown from [POP_FROM] about the pivot (its own pixels) and faded in; nothing with animation off; leaving is not animated. */
-fun View.popIn(pivotX: Float, pivotY: Float, settings: Motion.Settings = motionSettings()) {
-    val ms = RustMotion.enter(Motion.Short, settings)
-    if (ms <= 0L) return
-    this.pivotX = pivotX
-    this.pivotY = pivotY
-    alpha = 0f
-    scaleX = POP_FROM
-    scaleY = POP_FROM
-    animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(ms).setInterpolator(Motion.Curve.Enter.interpolator).start()
-}
-
-private const val POP_FROM = 0.9f

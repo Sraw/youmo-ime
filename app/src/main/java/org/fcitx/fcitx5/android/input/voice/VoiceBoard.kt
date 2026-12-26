@@ -9,6 +9,7 @@ import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.CapabilityFlags
@@ -23,8 +24,10 @@ import org.fcitx.fcitx5.android.input.floating.FloatingStore
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.pack.PackKind
 import splitties.dimensions.dp
 
@@ -34,10 +37,9 @@ import splitties.dimensions.dp
  */
 class VoiceBoard(
     private val inputView: InputView,
+    private val windowManager: InputWindowManager,
+    private val keyboardWindow: KeyboardWindow,
     private val listener: () -> KeyActionListener,
-    /** Something other than the letters' keys is open in the ordinary keyboard. */
-    private val panelUp: () -> Boolean,
-    private val toKeys: () -> Unit,
 ) {
     private val context = inputView.context
     private val service = inputView.service
@@ -63,6 +65,9 @@ class VoiceBoard(
     /** Null while the ordinary keyboard is the one shown. */
     val placer: FloatingPlacer? get() = made?.takeIf { shown }
 
+    /** Something other than the letters' keys is open in the ordinary keyboard. */
+    private fun panelUp() = windowManager.currentWindow !== keyboardWindow || keyboardWindow.numberShown
+
     fun open() {
         if (fieldKeepsKeys(service.startedField)) {
             inputView.say(context.getString(R.string.voice_board_not_here))
@@ -74,7 +79,7 @@ class VoiceBoard(
         service.postFcitxJob { with(service) { commitAndReset(address) } }
         prefs.voiceBoardOn.setValue(true)
         aside = false
-        if (panelUp()) toKeys()
+        if (panelUp()) windowManager.attachWindow(KeyboardWindow)
         update()
     }
 
@@ -103,17 +108,21 @@ class VoiceBoard(
             board.follow(info)
         }
         if (show == shown) return
+        // no edge of the board's for a pet to stand on
+        if (show) inputView.abovePet?.view?.isInvisible = true
         shown = show
         inputView.dismissPopups()
         inputView.unsay()
         // kept laid out: it comes back as it was
         inputView.keyboardView.visibility = if (show) View.INVISIBLE else View.VISIBLE
         board.isVisible = show
-        inputView.standPet()
         service.voiceBoardChanged()
         askCursor()
         // told nothing more once the board had its place
-        if (!show) inputView.abovePet?.asksCursorAgain()
+        if (!show) inputView.abovePet?.run {
+            view.isInvisible = false
+            asksCursorAgain()
+        }
     }
 
     // at its first showing: most never open it

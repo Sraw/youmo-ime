@@ -387,13 +387,10 @@ export class ScenePainter {
       return;
     }
     c.save();
-    const m = c.getTransform();
-    const a = m.scaleX ?? 1;
-    const b = m.rotateY ?? 0;
     c.shadowColor = css(color);
-    c.shadowBlur = 2 * sigma(radius) * Math.sqrt(a * a + b * b);
-    c.shadowOffsetX = a * FAR;
-    c.shadowOffsetY = b * FAR;
+    c.shadowBlur = 2 * sigma(radius);
+    // unlike a web canvas's, ArkUI's shadow offset and blur turn and scale with the canvas
+    c.shadowOffsetX = FAR;
     c.translate(-FAR, 0);
     c.fillStyle = OPAQUE;
     c.strokeStyle = OPAQUE;
@@ -430,7 +427,7 @@ export class ScenePainter {
     const shadow = op.shadow;
     if (shadow !== undefined) {
       this.blurred(shadow.blur, shadow.color, () => this.glyphs(op, op.x + shadow.dx, op.baseline + shadow.dy,
-        stroke === undefined ? 0 : stroke.width));
+        stroke === undefined ? 0 : stroke.width, shadow.blur > 0));
     }
     if (stroke !== undefined) {
       c.fillStyle = css(stroke.color);
@@ -446,7 +443,7 @@ export class ScenePainter {
     }
   }
 
-  private glyphs(op: TextOp, x: number, y: number, stroke: number): void {
+  private glyphs(op: TextOp, x: number, y: number, stroke: number, far: boolean = false): void {
     const c = this.c;
     const spacing = op.letterSpacing * op.size;
     c.save();
@@ -459,6 +456,10 @@ export class ScenePainter {
     c.translate(x + spacing * op.scaleX / 2, y);
     if (op.scaleX !== 1) {
       c.scale(op.scaleX, 1);
+      if (far) {
+        // the squeeze shortens the shadow's offset too
+        c.shadowOffsetX = FAR / op.scaleX;
+      }
     }
     const marks = together(c, op.text, op.size);
     const draw = (text: string, at: number): void => {

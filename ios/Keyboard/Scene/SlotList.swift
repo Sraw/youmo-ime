@@ -248,6 +248,11 @@ final class SlotList: UIScrollView {
         return items.indices.contains(i) ? i : nil
     }
 
+    /// A grid's item in sight at [p], and its cell.
+    func cell(at p: CGPoint) -> (item: Int, frame: CGRect)? {
+        shown.first { $0.value.frame.contains(p) }.map { ($0.key, $0.value.frame) }
+    }
+
     func frame(item i: Int) -> CGRect {
         CGRect(x: 0, y: CGFloat(i) * rowHeight, width: bounds.width, height: rowHeight)
     }

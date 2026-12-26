@@ -59,6 +59,7 @@ import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
+import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.input.wm.EssentialWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
@@ -341,17 +342,25 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private fun stripHidden() = syllablesOwned(stripOwned, KawaiiBarComponent.showsStrip(spaceKeys.current?.uniqueName))
 
-    val lettersShown get() = KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name
+    /** One a split leaves where it is, in halves or whole: the 26 keys, and the user's not at a side by its on-split. */
+    val lettersShown get() = splitInPlace.getOrPut(currentKeyboardName) {
+        currentKeyboardName.isNotEmpty() && NumberPad.shownBy(currentKeyboardName) == null && KeyboardStyles.inPlace(boardOf(currentKeyboardName))
+    }
+
+    private val splitInPlace = mutableMapOf<String, Boolean>()
+
+    /** The letter keyboard shown or under a panel or the number pad, whose own style all of them go by ([boardOf]). */
+    val styleBoard get() = boardOf(currentKeyboardName.takeIf { it.isNotEmpty() && NumberPad.shownBy(it) == null } ?: lettersLayout.letters)
 
     /** 数字键盘 opened over the letters. */
     val numberShown get() = currentKeyboard is NumberKeyboard
 
-    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the wide screen's side area goes beside it. */
+    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the side area goes beside it. */
     val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
 
     private var side: BaseKeyboard? = null
 
-    /** A wide screen's side area: its keys type as this window's keyboards do. */
+    /** The side area: its keys type as this window's keyboards do. */
     fun attachSide(keyboard: BaseKeyboard) {
         side = keyboard
         keyboard.keyActionListener = keyActionListener
@@ -701,6 +710,20 @@ internal fun lettersOf(
     scheme: ShuangpinScheme = ShuangpinScheme.XIAOHE,
     password: Boolean = false,
 ): String = RustImKeyboards.shown(ime, chosen, scheme, password).let { KeyboardNames.of(nameOf(it.layout, scheme), it.custom) }
+
+private fun customOf(name: String): String? = KeyboardNames.custom(name)?.substringBeforeLast('@')
+
+/** The layout id of a letter keyboard by its name, the user's its own. */
+internal fun boardOf(name: String): String = customOf(name) ?: when (KeyboardNames.base(name)) {
+    T9Keyboard.Name, T9Keyboard.EnglishName, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName -> T9Keyboard.LAYOUT
+    GroupedKeyboard.Name14, GroupedKeyboard.NameShuangpin14 -> "k14"
+    GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NamePinyin18 -> "k18"
+    TextKeyboard.NameLuan17 -> TextKeyboard.LUAN17
+    ZhuyinKeyboard.NameNine -> "zhuyin-nine"
+    ZhuyinKeyboard.NameFull -> "zhuyin"
+    StrokeKeyboard.Name -> "stroke"
+    else -> KeyNames.QWERTY
+}
 
 internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = ShuangpinScheme.XIAOHE): String = when (layout) {
     ImKeyboards.Layout.TEXT -> TextKeyboard.Name
