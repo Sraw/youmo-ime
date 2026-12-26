@@ -2168,15 +2168,18 @@ predicted; one an app put there by `setSelection` reads the same and is taken al
 arrows move the engine's cursor first and are predicted. `code_row::field_tap_lists` (board; both platforms) decides:
 before the code's end the syllable is listed (`tapCode`), at it the whole code comes back (`moveCursor`), as nothing
 tells a tap past the end from one at it. A second tap where the cursor stands moves none and is not reported:
-`onViewClicked` is what tells of it (`codeClicked`), which WebView and Compose do not send, so there the end, another
+`onViewClicked` is what tells of it (`codeClicked`, at the row's own cursor: the strip may have moved it since), which WebView and Compose do not send, so there the end, another
 syllable or the strip lets go. The syllable listed has the highlight's background in the field
 (`FormattedText.highlighted`), which `EditText` and WebView draw and Compose and Flutter do not, so the strip shows
 the code beside the field's while one is listed (`forStrip`). HarmonyOS's preview text takes no styles, and its cursor
-goes to the end as it is written: `Editing::code_tapped` tells a tap from the places the previews left, the preview is
-written anew after it (a read before the cursor and the next tap want it at the end), and the strip shows the code for
+goes to the end as it is written: `Editing::code_tap` tells a tap from the places the previews left, the code's start
+where a commit just before it may be told after it, and the places predicted; the same place told again before the
+rewritten end is the same tap (all for 1 s, 6 s while the last end is untold: an app held up). An app that empties its
+field tells such a place too, so `Editing::code_tapped` takes the tap only where the code is still read around it. The
+preview is written anew after it (a read before the cursor and the next tap want it at the end), and the strip shows the code for
 the cursor amid it too (`code_row::beside_field`, `Editing::code_on_strip`). iOS has no `InField`: a tap in marked
 text removes it all and tells the keyboard nothing.
-Tests: `code_row`, `code_in_field` (board), `field_code` (ffi-ohos), `CodeInFieldUatTest`, `CoreTypesTest`, `PanelsHarness/aTapInTheFieldsCodeListsItsSyllable`.
+Tests: `code_row`, `code_in_field` (board), `field_code` (ffi-ohos), `CodeInFieldUatTest`, `CoreTypesTest`, `PanelsHarness` (`aTapInTheFieldsCodeListsItsSyllable` and the three after it).
 
 Pinyin's 18 keys (`Keys18`) are the grouped keyboard over `G18`, sending `Keyboard.pinyin18Key(code)`, a tap
 `Keyboard.pinyin18Tap(code, at)` (a key of one letter too, its place for a slip from it; L; is just L on pinyin); 双拼's 18 keys (`shuangpinKeyboard == Keys18`) the same keyboard with 双拼's

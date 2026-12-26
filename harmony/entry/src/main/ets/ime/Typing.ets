@@ -1731,12 +1731,8 @@ export class Typing {
   // the cursor or selection moved: what is typed is dropped unless the keyboard's own commit put it there
   static selectionChanged(newBegin: number, newEnd: number): void {
     Typing.heard++;
-    if (newBegin === newEnd && Typing.editing.codeInField()) {
-      const at = Typing.editing.codeTapped(newBegin);
-      if (at >= 0) {
-        Typing.tapCode(at);
-        return;
-      }
+    if (newBegin === newEnd && Typing.voiceTalk === undefined && Typing.codeTapped(newBegin)) {
+      return;
     }
     if (BAR_FOLD.sumCursor(newBegin, newEnd)) {
       SUMS.turns++;
@@ -2791,6 +2787,22 @@ export class Typing {
       }
       Typing.tellWriting();
     }
+  }
+
+  // the code in the field tapped at [place]
+  private static codeTapped(place: number): boolean {
+    const client = Typing.client;
+    const at = Typing.editing.codeInField() && client !== undefined ? Typing.editing.codeTap(place) : -1;
+    if (at < 0 || client === undefined) {
+      return false;
+    }
+    const units = Typing.shown.preedit.length + CHECK_READ;
+    const sides = Typing.sides(client, units, units);
+    if (!Typing.editing.codeTapped(place, `${sides.before ?? ''}${sides.after ?? ''}`)) {
+      return false;
+    }
+    Typing.tapCode(at);
+    return true;
   }
 
   private static codeOnStrip(): boolean {

@@ -1247,8 +1247,13 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn code_tapped(&mut self, at: i32) -> i32 {
-        self.inner.code_tapped(at)
+    pub fn code_tap(&mut self, at: i32) -> i32 {
+        self.inner.code_tap(at)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn code_tapped(&mut self, at: i32, around: Utf16String) -> bool {
+        self.inner.code_tapped(at, &lossy(Some(around)).unwrap_or_default())
     }
 
     #[napi(catch_unwind)]

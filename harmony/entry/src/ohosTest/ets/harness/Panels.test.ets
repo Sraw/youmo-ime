@@ -526,6 +526,56 @@ export default function panelsHarnessTest() {
         expect(seen.join('; ')).assertEqual('ni hao 1 ni hao 好; ni hao -1  你好; ni hao 0 ni hao 你');
         expect(`${at > 0} ${changed} ${written}`).assertEqual('true 泥 hao 泥好 泥好|');
       }));
+    // a commit and the next code in one turn: the field tells the word's end only then, which is the new code's start
+    // @Uat("PY-430")
+    it('aCommitToldAfterTheNextCodeIsNoTap', 0, async () => harnessCase('PanelsHarness/aCommitToldAfterTheNextCodeIsNoTap',
+      async () => {
+        const seen: string[] = [];
+        const cases: string[][] = [[WUBI, 'ggll', 'g', 'g'], [PINYIN, 'nihao', ' n', 'i']];
+        for (const row of cases) {
+          const field = previewing();
+          const h = await KeyboardHarness.typing(field,
+            settings([CODE_ROW, CODE_ROW_IN_FIELD], [ENABLED_METHODS, JSON.stringify([row[0], ENGLISH])]));
+          h.type(row[1]);
+          h.clock.advance(5000);
+          row[2].split('').forEach((c: string) => h.tap(c === ' ' ? 'space' : c));
+          h.settle();
+          h.type(row[3]);
+          seen.push(`${field.text.length} ${field.preview} ${Typing.shown.syllableListed} ${h.preedit()}`);
+          h.close();
+        }
+        expect(seen.join('; ')).assertEqual('1 gg -1 ; 2 ni -1 ');
+      }));
+    // @Uat("PY-430")
+    it('aTapToldTwiceIsOne', 0, async () => harnessCase('PanelsHarness/aTapToldTwiceIsOne', async () => {
+      const h = await KeyboardHarness.typing(previewing(), settings([CODE_ROW, CODE_ROW_IN_FIELD]));
+      h.type('nihao');
+      h.clock.advance(2000);
+      ImeEvents.selectionChanged(4, 4);
+      ImeEvents.selectionChanged(4, 4);
+      h.settle();
+      const once = Typing.shown.syllableListed;
+      ImeEvents.selectionChanged(4, 4);
+      h.settle();
+      const again = Typing.shown.syllableListed;
+      h.close();
+      expect(`${once} ${again}`).assertEqual('1 -1');
+    }));
+    // an app that sends as it is typed: what it emptied is not filled again
+    // @Uat("PY-430")
+    it('aFieldTheAppEmptiedIsNotTapped', 0, async () => harnessCase('PanelsHarness/aFieldTheAppEmptiedIsNotTapped', async () => {
+      const field = previewing();
+      const h = await KeyboardHarness.typing(field, settings([CODE_ROW, CODE_ROW_IN_FIELD]));
+      h.type('ni');
+      h.clock.advance(2000);
+      field.preview = '';
+      const calls = field.calls.length;
+      ImeEvents.selectionChanged(0, 0);
+      h.settle();
+      const now = `${field.preview}|${field.calls.length - calls}|${Typing.shown.syllableListed}`;
+      h.close();
+      expect(now).assertEqual('|0|-1');
+    }));
     // @Uat("LC-22")
     it('whatIsSelectedStaysWhileTyping', 0, async () => harnessCase('PanelsHarness/whatIsSelectedStaysWhileTyping', async () => {
       const field = previewing();

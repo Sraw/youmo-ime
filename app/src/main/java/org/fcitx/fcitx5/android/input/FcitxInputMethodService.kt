@@ -2258,15 +2258,18 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         pet?.cursorAt(petCursorPoints[0] - decorLocation[0], petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
     }
 
-    // where the code in the field was last tapped
-    private var codeTap = -1
     private var codeClick: Job? = null
 
-    /** As on the row: a key still queued that changed the code leaves the place nowhere meant. */
-    private fun tapCodeInField() {
-        val at = codeTap
+    /**
+     * As on the row: a key still queued that changed the code leaves the place [at] nowhere meant, and so does a later
+     * report of the field's cursor.
+     */
+    private fun tapCodeInField(at: Int) {
+        val index = editingSession.cursorUpdateIndex
         val tapped = placedPanel.preedit.toString()
-        postFcitxJob { if (inputPanelCached.preedit.toString() == tapped) tapCode(at) }
+        postFcitxJob {
+            if (index == editingSession.cursorUpdateIndex && inputPanelCached.preedit.toString() == tapped) tapCode(at)
+        }
     }
 
     /**
@@ -2279,7 +2282,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val panel = placedPanel
         codeClick = lifecycleScope.launch {
             delay(CODE_CLICK_MS)
-            if (placedPanel === panel && editingSession.codeInField) tapCodeInField()
+            if (placedPanel !== panel || !editingSession.codeInField) return@launch
+            val code = panel.preedit.toString()
+            // where the panel put the field's cursor: the syllable may have been tapped on the strip
+            tapCodeInField(code.codePointCount(0, panel.preedit.cursor.coerceIn(0, code.length)))
         }
     }
 
@@ -2298,8 +2304,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is RustEditing.CursorUpdate.MovePreeditCursor -> {
                 // only then is a hop back here worth the keys queued behind it on fcitx's thread
                 val codeInField = editingSession.codeInField
-                codeTap = update.codePointPosition
-                if (update.lists) tapCodeInField()
+                if (update.lists) tapCodeInField(update.codePointPosition)
                 postFcitxJob {
                     // onUpdateSelection lags behind fast typing (long-press backspace): only the latest report moves the cursor
                     if (update.updateIndex != editingSession.cursorUpdateIndex) return@postFcitxJob

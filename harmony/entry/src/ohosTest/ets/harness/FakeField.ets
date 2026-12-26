@@ -116,7 +116,8 @@ export class FakeField implements Field {
     if (!this.readable) {
       throw new Error('input method client error');
     }
-    const before = this.stale ?? this.text.substring(0, this.start);
+    // the preview shown is read too
+    const before = this.stale ?? this.text.substring(0, this.start) + this.preview;
     return this.untold ? '' : before.substring(Math.max(0, before.length - length));
   }
 

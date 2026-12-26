@@ -297,6 +297,25 @@ class CodeInFieldUatTest {
         )
     }
 
+    // the strip's tap moves the field's cursor too: a tap there is that syllable's, not the one last tapped in the field
+    @Test
+    @Uat("PY-430")
+    fun aTapAtTheFieldsCursorIsWhereTheStripPutIt() {
+        open()
+        typed("ni hao ma")
+        h.field.setSelection(4)
+        h.idle()
+        val syllables = listOf(0..1, 3..5, 7..8)
+        h.emit(panel("ni hao ma").copy(preedit = FormattedText(arrayOf("ni hao ma"), intArrayOf(0), 4), codeSyllables = syllables, syllableListed = 1))
+        h.emit(panel("ni hao ma").copy(preedit = FormattedText(arrayOf("ni hao ma"), intArrayOf(0), 8), codeSyllables = syllables, syllableListed = 2))
+        h.idle()
+        h.api.calls.clear()
+        h.service.onViewClicked(false)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
+        h.idle()
+        assertEquals(8 to listOf("tapCode(8)"), h.field.selectionStart to h.api.calls.filter { it.startsWith("tapCode") })
+    }
+
     @Test
     @Uat("PY-430")
     fun aTapAtTheCodesEndIsTheWholeCodes() {

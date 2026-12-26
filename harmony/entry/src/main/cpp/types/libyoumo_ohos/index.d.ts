@@ -623,8 +623,10 @@ export class Editing {
   codeInField(): boolean;
   /** The strip shows the code: none is in the field, or it cannot show there the syllable [listed] or the [cursor] (-1: at its end). */
   codeOnStrip(listed: number, cursor: number): boolean;
-  /** The field told [at], collapsed: the code point of the code in it tapped, or -1. */
-  codeTapped(at: number): number;
+  /** The field told [at], collapsed: the code point of the code there where only a tap puts the cursor, or -1. */
+  codeTap(at: number): number;
+  /** That tap taken: false where the field no longer has the code [around] it (an app emptied it). */
+  codeTapped(at: number, around: string): boolean;
   /** A preview the field would not take: the code floats till the next field. */
   codeFellBack(): void;
   /** What the field gives before its cursor, without the code at its end. */
