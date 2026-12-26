@@ -182,9 +182,10 @@ class MotionNoticeUatTest {
         h.waitFor("the notice") { h.notice() != null }
         h.noticeTexts().let { assertTrue(it.toString(), h.service.resources.getString(R.string.num_items_deleted, 1) in it) }
         deleteByMenu("公园")
+        // before the notice is read: each look at it is half a second of the test's clock, past which the first one goes
+        h.waitFor("both gone") { h.entry("公园") == null && h.entry("散步") == null }
         h.waitFor("2 deleted") { h.service.resources.getString(R.string.num_items_deleted, 2) in h.noticeTexts() }
         h.noticeTexts().let { assertTrue(it.toString(), h.service.resources.getString(R.string.num_items_deleted, 2) in it) }
-        h.waitFor("both gone") { h.entry("公园") == null && h.entry("散步") == null }
         undo()
         h.waitFor("both back") { h.entry("公园") != null && h.entry("散步") != null }
     }

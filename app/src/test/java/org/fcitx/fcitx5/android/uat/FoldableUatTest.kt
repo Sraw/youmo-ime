@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.view.View
 import android.widget.TextView
 import androidx.core.graphics.Insets
+import androidx.core.view.DisplayCutoutCompat
 import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -268,7 +269,9 @@ class FoldableUatTest {
     fun noSideKeyGoesUnderACutoutTheKeysReachUnder() {
         prefs.set(ThemeManager.prefs.landscapeUnderCutout, true)
         val cut = 150
-        val turned = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(cut, 0, 0, 0)).build().toWindowInsets()!!
+        // before Android 11 a cutout is told as itself alone, from it on as the insets of its type
+        val turned = WindowInsetsCompat.Builder().setDisplayCutout(DisplayCutoutCompat(Rect(cut, 0, 0, 0), null))
+            .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(cut, 0, 0, 0)).build().toWindowInsets()!!
         h.start()
         h.inputView.dispatchApplyWindowInsets(turned)
         h.relayout()
