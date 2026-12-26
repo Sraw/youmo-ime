@@ -18,7 +18,7 @@ use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::{KeyCommand, KeyShortcut, press_key};
 use youmo_board::space_cursor::{Line, LineRush, sendable, to_edge, vertical};
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, types_a_char};
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, Rate};
 use youmo_scene::built_in;
 use youmo_scene::engine::mark_content::MarkContent;
 use youmo_scene::keys::default_marks;
@@ -92,7 +92,7 @@ fn state(f: &[i32]) -> KeyState {
         ways: ways(f[4]),
         spots: Spots { symbol: at(f[5]), shortcut: at(f[6]) },
         side_spots: (At::Left, At::Right),
-        minute: f[7].into(),
+        moment: f[7].into(),
         command_texts: if f[9] == 1 { Arc::new(texts.map(|(c, t)| (c, t.into())).into()) } else { Arc::default() },
         beside_one: Default::default(),
     }
@@ -159,7 +159,7 @@ fn key_resolver_as_kotlin() {
             out.push(names.iter().map(|n| drawn(n, "up") + &drawn(n, "down")).collect::<Vec<_>>().join(" "));
             out.push(format!("{} {}", m.shortcuts.len(), readings.len()));
         }
-        out.push(r.fills_in().to_string());
+        out.push((r.rate() != Rate::Still).to_string());
         out.extend(names.iter().map(|name| {
             let e = r.edit(&KeyId::of(name));
             format!("{} {} {}", e.items.join(" "), or_null(e.first), e.user.is_some())

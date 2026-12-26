@@ -28,6 +28,8 @@ final class CandidateFace: UIButton {
     private var words: CandidateWords
     var look: Look { words.look }
     private lazy var ownWidth = words.width
+    // of its words now; as laid out for but where they changed with time
+    private lazy var drawnWidth = words.width
     private let blockLayer = CAShapeLayer(), pressLayer = CAShapeLayer()
     /// The fill goes on this far past the word, under the hint beside it.
     var reach: CGFloat = 0
@@ -49,10 +51,20 @@ final class CandidateFace: UIButton {
     /// The same word as [look] has it.
     func relook(_ look: Look) {
         words = words.looking(look)
-        ownWidth = words.width
+        (ownWidth, drawnWidth) = (words.width, words.width)
         showBlock()
         invalidateIntrinsicContentSize()
         setNeedsLayout()
+        setNeedsDisplay()
+    }
+
+    /// Its text is another, in the same room: drawn smaller where it has not enough.
+    func turn(_ words: CandidateWords, said: String) {
+        // the room is what it was listed with
+        _ = ownWidth
+        self.words = words
+        drawnWidth = words.width
+        accessibilityLabel = said
         setNeedsDisplay()
     }
 
@@ -93,11 +105,11 @@ final class CandidateFace: UIButton {
     }
 
     override func draw(_ rect: CGRect) {
-        guard bounds.width < ownWidth - 0.5, let c = UIGraphicsGetCurrentContext() else { return words.draw(in: bounds) }
-        let fit = bounds.width / ownWidth
+        guard bounds.width < drawnWidth - 0.5, let c = UIGraphicsGetCurrentContext() else { return words.draw(in: bounds) }
+        let fit = bounds.width / drawnWidth
         c.translateBy(x: 0, y: bounds.midY)
         c.scaleBy(x: fit, y: fit)
-        words.draw(in: CGRect(x: 0, y: -bounds.height / 2, width: ownWidth, height: bounds.height))
+        words.draw(in: CGRect(x: 0, y: -bounds.height / 2, width: drawnWidth, height: bounds.height))
     }
 }
 

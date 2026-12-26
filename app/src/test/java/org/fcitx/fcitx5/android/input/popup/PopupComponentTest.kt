@@ -19,6 +19,8 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.InputMethodQuickSwitch
+import org.fcitx.fcitx5.android.input.InputView
+import org.fcitx.fcitx5.android.input.LiveVariables
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
@@ -49,6 +51,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import timber.log.Timber
+
+/** The input view as the popups ask of it: what keeps their variables current. */
+internal fun viewOfVariables(): InputView = mockk { every { live } returns LiveVariables() }
 
 /** Each preview update laid the input view out again, changed or not. A long press's keys float over the key alone, the bubble gone. */
 @RunWith(RobolectricTestRunner::class)
@@ -81,6 +86,7 @@ class PopupComponentTest {
         scope += service.wrapToUniqueComponent()
         // off (no engine here): a symbol shown as it is
         scope += PunctuationComponent()
+        scope += viewOfVariables().wrapToUniqueComponent()
         scope += popup
         layOut()
     }

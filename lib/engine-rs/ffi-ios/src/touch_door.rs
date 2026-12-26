@@ -267,8 +267,10 @@ pub enum TouchAct {
     BubbleCommand {
         command: String,
     },
+    /// [template]: of variables, what [text] is filled in from.
     BubbleText {
         text: String,
+        template: Option<String>,
     },
     BubbleGone,
     Long,
@@ -389,7 +391,8 @@ impl Inner {
             Act::Bubble => TouchAct::Bubble,
             Act::BubbleFirst => TouchAct::BubbleFirst,
             Act::BubbleCommand(command) => TouchAct::BubbleCommand { command: command.into() },
-            Act::BubbleText(text) => TouchAct::BubbleText { text },
+            Act::BubbleText(text) => TouchAct::BubbleText { text, template: None },
+            Act::BubbleVariables { text, template } => TouchAct::BubbleText { text, template: Some(template) },
             Act::BubbleGone => TouchAct::BubbleGone,
             Act::Long => TouchAct::Long,
             Act::PopupMove(x, y) => TouchAct::PopupMove { x, y },

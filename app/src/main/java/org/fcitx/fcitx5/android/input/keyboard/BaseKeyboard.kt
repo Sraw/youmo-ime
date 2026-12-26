@@ -45,6 +45,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTouch
 import org.fcitx.fcitx5.android.input.keys.KeyState
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
@@ -337,14 +338,17 @@ abstract class BaseKeyboard(
             override val kind get() = SwipeFirst.Kind.None
         }
 
-        data class Output(val action: KeyAction, val shown: String, val fresh: (() -> KeyAction)? = null) : SwipeChoice {
+        data class Output(val action: KeyAction, val shown: String, override val live: LiveText? = null) : SwipeChoice {
             override val kind get() = SwipeFirst.Kind.Output
+
+            // filled in as the swipe lifts, not as it began
+            val output: KeyAction get() = live?.let { KeyAction.CommitAction(it.now()) } ?: action
         }
 
         fun typed(builtIn: KeyAction): Pair<KeyAction, KeyActionListener.Source>? = when (this) {
             BuiltIn -> builtIn to KeyActionListener.Source.Keyboard
             None -> null
-            is Output -> (fresh?.invoke() ?: action) to KeyActionListener.Source.Popup
+            is Output -> output to KeyActionListener.Source.Popup
         }
 
         override fun preview(alternative: String): String = when (this) {
@@ -645,13 +649,13 @@ abstract class BaseKeyboard(
         SceneEnvs.of(this, look, theme.isDark, width, height, Input(), marks = keyMarks(layout))
 
     internal fun shownAs(look: ThemeLook, width: Int, height: Int): Pair<SceneLayout, Env>? =
-        // nothing is drawn here: put back the minute [keyMarks] took as drawn, else [catchUpMinute] skips stale keys
-        drawnLayout?.let { val drawn = minuteDrawn; (it to sharedEnv(sceneEnv(look, it, width, height))).also { minuteDrawn = drawn } }
+        // nothing is drawn here: put back what [keyMarks] took as drawn, else [catchUpMoment] skips stale keys
+        drawnLayout?.let { val drawn = marks.drawn; (it to sharedEnv(sceneEnv(look, it, width, height))).also { marks.drawn = drawn } }
 
     protected open val sceneDrawsBase: Boolean get() = true
 
     @CallSuper
-    internal open fun onSceneBuilt(scene: Scene?) = columns.built(scene)
+    internal open fun onSceneBuilt(scene: Scene?) = columns.built(scene).also { marks.built() }
 
     protected open fun sceneString(name: String): String? = null
 
@@ -818,7 +822,7 @@ abstract class BaseKeyboard(
         SceneEnvs.watch(onTyping)
         typingChanged()
         showSwipeMarks()
-        catchUpMinute()
+        catchUpMoment()
         keyWriting?.attached()
     }
 
@@ -836,15 +840,12 @@ abstract class BaseKeyboard(
         private set
 
     protected open fun keyState(): KeyState =
-        KeyState(punctuation = keysPunctuation, ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), minute = minuteOfVariables(), commandTexts = KeyShortcutLooks.markTexts(context))
+        KeyState(punctuation = keysPunctuation, ways = swipeWays(), spots = swipeSpots(), leftAt = swipeLeftAt(), rightAt = swipeRightAt(), moment = marks.moment(), commandTexts = KeyShortcutLooks.markTexts(context))
 
-    // lists filling in variables are made anew each minute; with none, one state for good
-    private fun minuteOfVariables(): Long = if (resolving.resolver()?.fillsIn == true) KeyClock.now() / MINUTE_MS else 0
+    internal val marks = LiveMarks(this, { resolving.resolver() }) { canvas?.invalidateScene() }
 
-    private var minuteDrawn = 0L
-
-    fun catchUpMinute() {
-        if (minuteOfVariables() != minuteDrawn || schemeTexts.moved(keysIm)) canvas?.invalidateScene()
+    fun catchUpMoment() {
+        if (marks.stale || schemeTexts.moved(keysIm)) canvas?.invalidateScene()
     }
 
     protected val schemeTexts = SchemeTexts()
@@ -855,8 +856,9 @@ abstract class BaseKeyboard(
      */
     protected fun keyMarks(layout: SceneLayout): MarkSettings {
         keysLayout = layout
-        val state = keyState().also { minuteDrawn = it.minute }
+        val (clock, state) = KeyClock.calendar() to keyState()
         val resolver = resolving.resolver(layout) ?: return SceneBoard.marks(layout, charShortcutMarks, keysIm, state, keysNineLetters)
+        marks.drawn = LiveMarks.Drawn(state.moment, resolver.drawnTemplates(state), clock)
         return SceneBoard.marks(resolver, charShortcutMarks, state)
     }
 
@@ -919,8 +921,6 @@ private fun withHold(action: KeyAction, hold: RustBackspaceHold): KeyAction =
     if (isBackspace(action)) (action as KeyAction.SymAction).copy(hold = hold) else action
 
 private fun isBackspace(action: KeyAction) = action is KeyAction.SymAction && action.sym.sym == FcitxKeyMapping.FcitxKey_BackSpace
-
-private const val MINUTE_MS = 60_000L
 
 internal fun customLayout(context: Context, custom: String): SceneLayout? =
     SceneLayouts.custom(context, custom.substringBeforeLast('@'), custom.substringAfterLast('@'))

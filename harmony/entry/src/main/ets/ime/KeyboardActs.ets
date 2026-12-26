@@ -12,7 +12,8 @@ import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
-import { filledIn, KeyResolvings, keysState } from './KeyResolvings';
+import { CornerTurns, filledIn, KeyResolvings, keysState, nowTyped } from './KeyResolvings';
+import { LIVE, LiveVariables } from './LiveVariables';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KEY_MOTION } from './KeyPressMotion';
 import { bubbles, keyMenu } from './KeyPopups';
@@ -92,9 +93,12 @@ const DOWN_AGE_MOST_MS = 1000;
 export interface ActsView {
   /** A scene was built: its slots, the screen reader's keys, the keys and the bar drawn. */
   built: (scene: Scene, settings: Settings, ime: string, punctuation: Record<string, string>) => void;
-  draw: () => void;
+  /** The keys, or those in [around] alone. */
+  draw: (around?: Box) => void;
   drawPops: () => void;
   clearPop: () => void;
+  /** Whether no panel is over the keys. */
+  bare: () => boolean;
   /** A glide's trail, cleared where [line] is empty. */
   trail: (line: number[]) => void;
   /** 选择输入法, the input methods and the other apps' keyboards; [adds]: with no other to go to, that is said instead. */
@@ -174,8 +178,8 @@ export class KeyboardActs {
   holdAt: number = -1;
   private holdY: number | undefined = undefined;
   readonly popups: Map<number, OpenPopup> = new Map();
-  // the minute the keys' variables were filled in at, 0 where none are
-  builtMinute: number = 0;
+  // the scene's corners of variables; undefined while no layout's settings are read
+  private turns: CornerTurns | undefined = undefined;
   // SymbolPanel.returnsAfterPick: one symbol is what is wanted most often, unless locked
   locked: boolean = false;
   // the board the symbols were opened over, which their back key gives back
@@ -468,9 +472,9 @@ export class KeyboardActs {
     const labelled = table !== undefined && Object.keys(table.labels).length > 0;
     const roots = labelled && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
     const keys = this.resolvings.of(layout, settings, semicolon);
-    keys?.setState(keysState(settings, caps, punctuation, labelled, roots,
-      this.english() || this.shownBoard() === 'EnglishNine', this.shown.field));
-    this.builtMinute = keys?.fillsIn() ? minuteNow() : 0;
+    const state = keysState(settings, caps, punctuation, labelled, roots,
+      this.english() || this.shownBoard() === 'EnglishNine', this.shown.field);
+    keys?.setState(state);
     this.lists = new Map();
     keys?.lists().forEach((l: KeyList) => this.lists.set(l.name, l));
     const corners = keys === null ? undefined : JSON.parse(keys.marks()) as Marks;
@@ -548,6 +552,8 @@ export class KeyboardActs {
       return;
     }
     this.scene = built.scene;
+    this.turns = keys === null ? undefined : new CornerTurns(keys, state, envOf,
+      (json: string) => buildScene(theme, layout, json, this.measurer, (t: Lacking) => this.measure(t)).scene);
     const on = `${this.shownBoard()}:${this.pxWidth}`;
     if (on !== this.inkOn) {
       this.inkOn = on;
@@ -564,6 +570,7 @@ export class KeyboardActs {
     }
     const builtAt = nowMs();
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
+    this.tellCorners();
     const shown = this.shownBoard();
     if (shown !== this.zhuyinAsked) {
       this.zhuyinAsked = shown.startsWith('Zhuyin') && Typing.tellZhuyin() ? shown : '';
@@ -572,6 +579,25 @@ export class KeyboardActs {
     if (BuildProfile.DEBUG) {
       hilog.info(DOMAIN, TAG, 'scene: %{public}d keys built in %{public}s ms, drawn in %{public}s ms',
         built.scene.keys.length, (builtAt - started).toFixed(2), (nowMs() - builtAt).toFixed(2));
+    }
+  }
+
+  /** The corners' variables are kept current while the keys are in sight. */
+  tellCorners(): void {
+    const turns = this.turns;
+    LIVE.show('keys', this.view.bare() ? turns?.templates() ?? [] : [], turns?.clock ?? 0, () => this.turnCorners());
+  }
+
+  // only the keys whose corners changed are drawn again
+  private turnCorners(): void {
+    const scene = this.scene;
+    if (scene === undefined) {
+      return;
+    }
+    try {
+      this.turns?.turned(scene, (env: string) => this.envJson = env).forEach((k: KeyNode) => this.view.draw(k.bounds));
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'corners: %{public}s', (e as Error).message);
     }
   }
 
@@ -801,13 +827,13 @@ export class KeyboardActs {
           this.bubbleText(key));
         break;
       case 'bubble-first':
-        this.bubble(act.key, key, first === undefined ? undefined : this.firstShown(key, first));
+        this.bubble(act.key, key, first === undefined ? undefined : this.firstShown(key, first), first?.template);
         break;
       case 'bubble-command':
         this.bubble(act.key, key, commandName(act.text));
         break;
       case 'bubble-text':
-        this.bubble(act.key, key, act.text);
+        this.bubble(act.key, key, act.text, act.template);
         break;
       case 'bubble-gone':
         this.bubbleGone(act.key);
@@ -1056,7 +1082,7 @@ export class KeyboardActs {
     }
   }
 
-  bubble(at: number, key: KeyNode, text: string | undefined): void {
+  bubble(at: number, key: KeyNode, text: string | undefined, template: string = ''): void {
     // the menu its swipe opened is there instead, as Android's PopupComponent keeps it
     if (this.popups.has(at)) {
       return;
@@ -1068,14 +1094,32 @@ export class KeyboardActs {
     }
     const shown = this.bubbleOf(key, text);
     if (shown !== undefined) {
+      shown.again = template === '' ? undefined : () => this.bubbleOf(key, nowTyped('', template))?.scene;
+      shown.templates = template === '' ? [] : [template];
       this.bubbles.set(at, shown);
     }
+    this.drawPops();
+  }
+
+  // each says what its variables do now
+  private drawPops(): void {
     this.view.drawPops();
+    const shown: DrawnPop[] = Array.from(this.bubbles.values());
+    this.popups.forEach((p: OpenPopup) => {
+      if (p.drawn !== undefined) {
+        shown.push(p.drawn);
+      }
+    });
+    const live = shown.filter((p: DrawnPop) => p.templates.length > 0);
+    LIVE.show('popups', live.reduce((all: string[], p: DrawnPop) => all.concat(p.templates), []), LiveVariables.clock(), () => {
+      live.forEach((p: DrawnPop) => p.scene = p.again?.() ?? p.scene);
+      this.view.drawPops();
+    });
   }
 
   bubbleGone(at: number): void {
     if (this.bubbles.delete(at)) {
-      this.view.drawPops();
+      this.drawPops();
     }
   }
 
@@ -1148,7 +1192,7 @@ export class KeyboardActs {
         KeyFeedback.tick();
       }
       this.remake(popup);
-      this.view.drawPops();
+      this.drawPops();
     }
   }
 
@@ -1164,7 +1208,7 @@ export class KeyboardActs {
       return;
     }
     this.popups.delete(at);
-    this.view.drawPops();
+    this.drawPops();
     const i = popup.open.picked();
     if (cancelled) {
       return;
@@ -1172,7 +1216,7 @@ export class KeyboardActs {
     if (i === popupPencil()) {
       this.editList(popup.name);
     } else if (i >= 0) {
-      this.itemInTurn(popup.items[i], popup.commits[i]);
+      this.itemInTurn(nowTyped(popup.items[i], popup.templates[i]), popup.commits[i]);
     }
   }
 
@@ -1220,7 +1264,8 @@ export class KeyboardActs {
     if (key.shortcut !== undefined) {
       const got = this.lists.get(key.shortcut);
       const l = got === undefined ? undefined : filledIn(got);
-      return l === undefined || l.first < 0 ? undefined : new Item(l.items[l.first], l.commits[l.first]);
+      return l === undefined || l.first < 0 ? undefined :
+        new Item(l.items[l.first], l.commits[l.first], l.templates?.[l.first]);
     }
     return undefined;
   }
@@ -1338,12 +1383,12 @@ export class KeyboardActs {
       PopupOpen.menu(count, sizes[0], sizes[1], lift + sizes[1], menuStart, down, outer, trigger, disabled ?? []);
     // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
     const labels = list.items.map((t: string, i: number) => list.commits[i] === 'key' ? this.punctuation[t] ?? t : t);
-    const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes);
+    const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes, list.templates ?? []);
     this.bubbles.delete(at);
     if (this.remake(popup)) {
       this.popups.set(at, popup);
     }
-    this.view.drawPops();
+    this.drawPops();
   }
 
   remake(p: OpenPopup): boolean {
@@ -1351,10 +1396,14 @@ export class KeyboardActs {
     if (theme === undefined) {
       return false;
     }
-    const scene = this.ask(() => scenePopup(theme, this.envJson, this.measurer, p.labels, p.open.rows(), p.sizes[0],
-      p.sizes[1], p.sizes[2], p.open.picked()))?.scene;
+    const again = (): Scene | undefined => this.ask(() => scenePopup(theme, this.envJson, this.measurer,
+      p.labels.map((t: string, i: number) => nowTyped(t, p.templates[i])), p.open.rows(), p.sizes[0], p.sizes[1], p.sizes[2],
+      p.open.picked()))?.scene;
+    const scene = again();
     if (scene !== undefined) {
       p.drawn = new DrawnPop(scene, p.open.left(), p.open.top());
+      p.drawn.again = again;
+      p.drawn.templates = p.templates.filter((t: string) => t !== '');
     }
     if (scene !== undefined && TouchGuide.on()) {
       TouchGuide.announce(p.open.said(p.labels));
@@ -1365,6 +1414,7 @@ export class KeyboardActs {
   closePopup(): void {
     this.popups.clear();
     this.bubbles.clear();
+    LIVE.none('popups');
     this.view.clearPop();
   }
 
@@ -1612,10 +1662,6 @@ export function nowMs(): number {
   return Clock.now();
 }
 
-export function minuteNow(): number {
-  return Math.floor(Date.now() / 60000);
-}
-
 export function textOf(res: resourceManager.ResourceManager, path: string): string {
   return util.TextDecoder.create('utf-8').decodeToString(res.getRawFileContentSync(path));
 }
@@ -1711,10 +1757,13 @@ export class EnvTexts {
 export class Item {
   text: string;
   commit: string;
+  // of variables: what [text] is filled in from
+  template: string | undefined;
 
-  constructor(text: string, commit: string) {
+  constructor(text: string, commit: string, template?: string) {
     this.text = text;
     this.commit = commit;
+    this.template = template;
   }
 }
 
@@ -1723,6 +1772,9 @@ export class DrawnPop {
   scene: Scene;
   left: number;
   top: number;
+  // of variables: those it shows, and it drawn with what they say now
+  templates: string[] = [];
+  again: (() => Scene | undefined) | undefined = undefined;
 
   constructor(scene: Scene, left: number, top: number) {
     this.scene = scene;
@@ -1739,10 +1791,13 @@ export class OpenPopup {
   commits: string[];
   open: PopupOpen;
   sizes: number[];
+  // by item, the text of variables it is filled in from
+  templates: string[];
   drawn: DrawnPop | undefined = undefined;
 
-  constructor(name: string, items: string[], labels: string[], commits: string[], open: PopupOpen, sizes: number[]) {
+  constructor(name: string, items: string[], labels: string[], commits: string[], open: PopupOpen, sizes: number[], templates: string[]) {
     this.name = name;
+    this.templates = templates;
     this.items = items;
     this.labels = labels;
     this.commits = commits;

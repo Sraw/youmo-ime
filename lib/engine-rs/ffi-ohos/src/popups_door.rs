@@ -205,8 +205,8 @@ pub fn return_sends(pattern: i32, app: String, placeholder: String) -> Option<i3
 
 /// Long-press Return's 换行 and the clipboard's ⏎: [crate::newline::by].
 #[napi(catch_unwind)]
-pub fn newline_by(pattern: i32, return_is_newline: bool, sends: bool) -> String {
-    crate::newline::by(pattern, return_is_newline, sends).into()
+pub fn newline_by(pattern: i32, return_is_newline: bool, sends: bool, terminal: bool) -> String {
+    crate::newline::by(pattern, return_is_newline, sends, terminal).into()
 }
 
 #[napi(object)]
@@ -228,4 +228,10 @@ pub fn method_menu(enabled: Vec<String>, current: String, fit: i32, toward: Opti
     let menu = youmo_board::finger_menu::InputMethodMenu::of(&enabled, &current, fit.max(0) as usize)
         .toward(toward.as_deref());
     MethodMenu { methods: menu.methods, start: menu.start as i32, current: menu.current.map(|c| c as i32) }
+}
+
+/// [crate::newline::terminal].
+#[napi(catch_unwind)]
+pub fn field_is_terminal(pattern: i32, app: String, placeholder: String) -> bool {
+    crate::newline::terminal(pattern, &app, &placeholder)
 }

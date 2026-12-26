@@ -3,7 +3,7 @@
 # case needs and lacks fails it, and the run passes only when every case expected logged both its HARNESS-RAN and its
 # HARNESS-DONE (hypium has no "skipped": a case returning early passes). No case run is a failure, nor may the app or the
 # keyboard crash or freeze meanwhile.
-# harness.sh [unit|<Class>/<case>]: all the harness's cases, or one, which must be among them.
+# harness.sh [unit|<Class>|<Class>/<case>]: all the harness's cases, a class's, or one, which must be among them.
 # HDC_SERIAL: the device (default hdc's only one); HARNESS_NO_BUILD=1 installs the HAPs as last built; the rest as for
 # build-hap.sh (TEXT_PACK, YOUMO_ORT_DIR). Each case's outcome goes to entry/build/harness-results.tsv, which
 # uat.py harmony-unit records against the cases' // @Uat.
@@ -32,7 +32,8 @@ case "${1:-unit}" in
     expected="$1"
     classes="$(echo "$1" | tr / '#')" ;;
   *)
-    echo "usage: harness.sh [unit|<Class>/<case>]" >&2; exit 2 ;;
+    expected="$(echo "$expected" | grep "^$1/")" || { echo "usage: harness.sh [unit|<Class>|<Class>/<case>]" >&2; exit 2; }
+    classes="$1" ;;
 esac
 if [ "${HARNESS_NO_BUILD:-}" != 1 ]; then
   "$here/build-hap.sh"
@@ -56,10 +57,11 @@ $hdc shell hilog -G 16M >/dev/null
 $hdc shell hilog -r >/dev/null
 report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTestRunner -s class "$classes" \
   -s youmoStrict 1 -s timeout 300000)"
-echo "$report" | grep -E 'stream=|Tests run' | grep -v 'stream=$' || true
-log="$($hdc shell hilog -x -D 0x5970 | grep -o 'HARNESS-[A-Z]* [A-Za-z0-9/]*' || true)"
-ran="$(echo "$log" | sed -n 's/^HARNESS-RAN //p' | sort)"
-done_="$(echo "$log" | sed -n 's/^HARNESS-DONE //p' | sort)"
+echo "$report" | grep -E 'stream=|Tests run' | grep -v -e 'stream=$' -e HARNESS- || true
+# the cases' marks from the report and from the log: a busy device drops lines of its log without a word
+log="$({ echo "$report"; $hdc shell hilog -x -D 0x5970; } | grep -o 'HARNESS-[A-Z]* [A-Za-z0-9/]*' || true)"
+ran="$(echo "$log" | sed -n 's/^HARNESS-RAN //p' | sort -u)"
+done_="$(echo "$log" | sed -n 's/^HARNESS-DONE //p' | sort -u)"
 count="$(echo "$expected" | wc -l | tr -d ' ')"
 fail=0
 # each case's outcome for uat.py harmony-unit: <Class>/<case>, 通过/失败/阻塞, why

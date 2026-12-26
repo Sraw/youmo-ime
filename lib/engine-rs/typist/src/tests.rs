@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+use youmo_board::toolbar::Button;
 use youmo_engine::PinyinData;
 use youmo_engine::data::Level;
 use youmo_engine::pinyin::{Fuzzy, ZhuyinKeys};
@@ -903,6 +904,66 @@ fn english_types_its_own_marks_and_words_and_itself_where_it_may_not_suggest() {
     as_is(&mut t);
     t.set_options("HIGH", &[]).unwrap();
     assert_eq!(typed(&mut t, "th").preedit, "th");
+}
+
+// @Uat("EN-62")
+#[test]
+fn english_is_offered_but_put_in_as_typed_where_it_may_not_correct() {
+    let mut t = Typist::open(&full_pack("no-corrects", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    let goes = |t: &mut Typist, key: Key| {
+        let offered = !typed(t, "recieve").candidates.is_empty();
+        (offered, t.key(key, true).unwrap().commit)
+    };
+    assert_eq!(goes(&mut t, Key::Space), (true, "receive ".into()));
+    t.set_corrects(false);
+    assert_eq!(goes(&mut t, Key::Space), (true, "recieve ".into()));
+    assert_eq!(goes(&mut t, Key::Char(',')), (true, "recieve,".into()));
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+    // a hardware keyboard's space or mark corrects nowhere, and is the app's to type
+    for corrects in [true, false] {
+        t.set_corrects(corrects);
+        for mark in [' ', ','] {
+            assert_eq!(typed(&mut t, "recieve").preedit, "recieve");
+            let (r, taken) = t.hardware_key(mark as i32, 0, false, true).unwrap();
+            assert_eq!((r.commit.as_str(), taken), ("recieve", false), "{mark:?}, corrects: {corrects}");
+        }
+    }
+    // a code's field learns nothing either
+    t.field("", true, false).unwrap();
+    let r = "hel".chars().map(|c| t.key(Key::Char(c), false).unwrap()).last().unwrap();
+    assert!(!r.candidates.is_empty(), "offered though not learned");
+}
+
+// @Uat("TM-04", "TM-05", "TM-12")
+#[test]
+fn a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned() {
+    let mut t = Typist::open(&full_pack("terminal", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::PINYIN, true).unwrap();
+    let comma = |t: &mut Typist| t.key(Key::Char(','), true).unwrap().commit;
+    let shown = |t: &Typist| t.bar_toggles().unwrap().into_iter().find(|b| b.0 == Button::Punctuation).unwrap().1;
+    assert_eq!(comma(&mut t), "，");
+    t.set_terminal(true).unwrap();
+    assert!(!shown(&t) && t.punctuation_keys().is_empty(), "before a key");
+    assert_eq!(comma(&mut t), ",");
+    t.flip(Button::Punctuation).unwrap();
+    assert_eq!(comma(&mut t), "，");
+    t.flip(Button::Punctuation).unwrap();
+    t.set_terminal(false).unwrap();
+    assert!(shown(&t));
+    assert_eq!(comma(&mut t), "，", "every other field's stays");
+    t.set_terminal(true).unwrap();
+    assert_eq!(comma(&mut t), ",");
+    t.set_method(im::ENGLISH, true).unwrap();
+    assert_eq!(t.key(Key::Char('l'), true).unwrap().commit, "l");
+
+    // a caller that says it learns learns nothing there, and as before past it
+    let mut t = Typist::open(&pack("terminal-words"), Some(&scratch("terminal-words-user")), ZONE, NOW).unwrap();
+    for (terminal, learned) in [(true, 0), (false, 1)] {
+        t.set_terminal(terminal).unwrap();
+        make_a_word(&mut t);
+        assert_eq!(t.learned_words().unwrap().len(), learned, "terminal: {terminal}");
+    }
 }
 
 #[test]
@@ -2406,6 +2467,29 @@ fn aux_pack_of(name: &str, codes: [&str; 4]) -> (PathBuf, Vec<String>) {
 
 fn filter(t: &mut Typist, act: FilterAct) -> Reply {
     t.key(Key::Filter(act), true).unwrap()
+}
+
+// @Uat("SP-133")
+#[test]
+fn shuangpins_last_keys_are_the_code_without_the_form_key_where_the_setting_says() {
+    let (p, lone) = aux_pack("aux-direct");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    for (button, direct) in [("True", "True"), ("True", "False"), ("False", "True"), ("False", "False")] {
+        t.reset().unwrap();
+        let set = [
+            ("ShuangpinProfile", "Ziranma"),
+            ("AuxCode", "Ziranma"),
+            ("AuxCodeButton", button),
+            ("AuxCodeDirect", direct),
+        ];
+        t.set_options("HIGH", &options(&set)).unwrap();
+        // hk is 自然码's hao, ab the second of its lone characters
+        let r = typed(&mut t, "hkab");
+        assert_eq!(r.aux_code_offered, button == "True", "{set:?}: {r:?}");
+        let first = (r.candidates[0].as_str(), r.preedit.as_str());
+        assert_eq!(first == (lone[1].as_str(), "hao ·ab"), direct == "True", "{set:?}: {r:?}");
+    }
 }
 
 // 辅助码 on pinyin: 形 offered while typing, letters typed into the code keep the first characters whose code fits,

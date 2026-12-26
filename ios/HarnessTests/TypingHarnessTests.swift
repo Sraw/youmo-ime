@@ -547,6 +547,17 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit, "zhen ding ·jb")
     }
 
+    /// 双拼直接接着打 with 形 taken off the bar.
+    // @Uat("ST-681")
+    func testAuxCodeTypedStraightOn() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Xiaohe,AuxCode=Hexing,AuxCodeButton=False,AuxCodeDirect=True",
+                   key: "key-lang")
+        type("ulpbf")
+        waitFirst("双拼")
+        XCTAssertEqual(preedit, "shuang pin ·f")
+        XCTAssertFalse(app.buttons["aux-code"].exists)
+    }
+
     /// 乱序17's syllables beside the code, each wide enough for a finger and the row as tall: one tapped is taken, ⌫
     /// gives it back; the nine keys' stay in their column.
     // @Uat("SP-108")
@@ -901,9 +912,12 @@ final class TypingHarnessTests: HarnessCase {
 
     private func press(_ key: String) {
         openPanel()
-        let was = app.buttons["more-\(key)"].label
-        app.buttons["more-\(key)"].tap()
-        waitFor(app.buttons["more-\(key)"], "label != '\(was)'", key)
+        // a switch says itself on or off, 用我的输入习惯 changes its name
+        let button = app.buttons["more-\(key)"], said = { "\(button.label) \(button.value ?? "")" }
+        let was = said()
+        button.tap()
+        let changed = Expect(predicate: NSPredicate { _, _ in said() != was }, object: nil)
+        XCTAssertEqual(waiter([changed], timeout: 5), .completed, "\(key): \(was)")
         // what is said takes the preedit's place
         if app.staticTexts["notice"].exists { h.advance(8.5) }
     }
@@ -961,7 +975,7 @@ final class TypingHarnessTests: HarnessCase {
     func testClearOverQuickInputFromEnglish() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
         let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
-        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: "", variables: false),
                                    now: ClipStore.now))
         app.buttons["key-lang"].tap()
         h.controller.gesture(.command("quick_input"))

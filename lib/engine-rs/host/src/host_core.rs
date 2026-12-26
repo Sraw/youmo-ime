@@ -17,7 +17,7 @@ use crate::chinese_modules::{ChineseModules, ModuleFiles};
 use crate::chttrans::CurrentIm;
 use crate::engine_options::EngineOptions;
 use crate::formatted_text::{FormattedText, TextFormatFlag};
-use crate::host_events::{CandidateEntry, HostEvent, Persist};
+use crate::host_events::{CandidateEntry, CandidateNow, HostEvent, Persist};
 use crate::input_context::{Capability, InputContext};
 use crate::input_contexts::{DEFAULT_CAPACITY, InputContexts, Switch, SwitchReason};
 use crate::key::{ForwardKeyEvent, InvokeAction, InvokeActionEvent, Key, KeyEvent, KeyStates, KeySyms, UNICODE};
@@ -123,7 +123,7 @@ struct Overlay {
 #[derive(Clone, Debug)]
 enum Word {
     Engine(EngineWord),
-    Temp { owner: TempOwner, index: usize, text: Text, comment: Text, as_is: bool },
+    Temp { owner: TempOwner, index: usize, text: Text, comment: Text, as_is: bool, template: Option<String> },
 }
 
 impl Word {
@@ -143,6 +143,13 @@ impl Word {
 
     fn as_is(&self) -> bool {
         matches!(self, Word::Temp { as_is: true, .. })
+    }
+
+    fn template(&self) -> Option<&String> {
+        match self {
+            Word::Engine(w) => w.template.as_ref(),
+            Word::Temp { template, .. } => template.as_ref(),
+        }
     }
 
     fn readings(&self) -> &[Text] {
@@ -910,6 +917,25 @@ impl<'e> HostCore<'e> {
         self.entries(uid, &words)
     }
 
+    /// What candidate `index` says now, of variables; none for another.
+    pub fn candidate_now(&mut self, index: i32) -> Option<Text> {
+        let uid = self.contexts.active()?;
+        let word = self.candidate_at(uid, index)?;
+        self.word_now(uid, word)
+    }
+
+    /// As [Self::candidate_now], `index` as [Self::candidates] counts whatever is paged.
+    pub fn candidate_of_all_now(&mut self, index: i32) -> Option<Text> {
+        let uid = self.contexts.active()?;
+        let word = self.of_all(uid, index)?;
+        self.word_now(uid, word)
+    }
+
+    fn word_now(&mut self, uid: i32, word: Word) -> Option<Text> {
+        word.template()?;
+        self.entries(uid, &[(Text::new(), word)]).pop()?.now.map(|now| now.text)
+    }
+
     /// `getCandidateAction`: `(id, label)`s.
     pub fn candidate_actions(&mut self, index: i32) -> Vec<(i32, String)> {
         let Some(uid) = self.contexts.active() else { return Vec::new() };
@@ -1303,7 +1329,8 @@ impl<'e> HostCore<'e> {
             }
             (list.candidate(index), list.global(index))
         };
-        Some(Word::Temp { owner, index: global as usize, text: c.text.clone(), comment: c.comment(), as_is: c.as_is })
+        let (text, template) = (c.text.clone(), c.template.clone());
+        Some(Word::Temp { owner, index: global as usize, text, comment: c.comment(), as_is: c.as_is, template })
     }
 
     fn of_all(&mut self, uid: i32, index: i32) -> Option<Word> {
@@ -1435,7 +1462,19 @@ impl<'e> HostCore<'e> {
                 let readings = if w.readings().len() == points { w.readings().to_vec() } else { Vec::new() };
                 let label = if label.is_empty() { Text::new() } else { self.s.filter_text(uid, &im, label) };
                 let comment = self.s.filter_text(uid, &im, w.comment());
-                CandidateEntry { label, text, comment, readings }
+                let now = w.template().map(|t| {
+                    let text = match w {
+                        Word::Engine(_) => {
+                            let filled = self.s.engine.filled(t).map(|f| u16s(&f));
+                            filled.map_or_else(|| text.clone(), |f| self.s.filter_text(uid, &im, &f))
+                        }
+                        Word::Temp { .. } => {
+                            self.s.modules.as_ref().map_or_else(|| text.clone(), |m| m.quick_phrase.listed(t))
+                        }
+                    };
+                    CandidateNow { text, template: t.clone() }
+                });
+                CandidateEntry { label, text, comment, readings, now }
             })
             .collect();
         if ahead {

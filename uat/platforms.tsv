@@ -1,7 +1,7 @@
 # 哪些用例在哪个平台上没有这个功能（docs/platforms.md 说的，或那个平台给输入法的接口做不到）：`uat.py counts` 按它把这些算作「没有这个功能」，不算缺。
 # 每行：平台（逗号隔开）<Tab>用例（空格隔开，* 是任意字符）<Tab>为什么。先写到的那行算数。功能做出来了就把它从这里拿掉。还没做的写上缺口的号（P 几，lib/engine-rs/platforms/platforms.tsv 里要有它那一行），补上了号就没了，这里还写着就报错。
 harmony,ios	GD-*	还没做（P110）：引导和版本介绍
-harmony	TM-*	还没做（P37）：认出终端
+harmony	TM-09	ConnectBot 只有安卓版；鸿蒙的终端应用按名字认（TM-14）
 ios	TM-*	认不出终端：系统不告诉键盘是哪个应用，和普通的框一样
 harmony,ios	HK-24 HW-16 PAN-18 PAN-27 PR-03 PR-04 PR-05 PR-106 PR-107 PR-109 PR-110 PR-111 T9-45 VO-11	密码框由系统换成它自己的键盘
 harmony,ios	ST-159	界面只有简体中文
@@ -67,3 +67,4 @@ android,ios	TB-484	鸿蒙自己的用例；安卓、iPhone 的「编辑菜单」
 android,ios	AX-44	鸿蒙自己的用例；安卓见 MN-42，iPhone 见 MN-74
 android,ios	LS-82	鸿蒙自己的用例；安卓的导航栏见 ST-261，iPhone 的那一排在键盘外面
 ios	KB-550 AX-45	系统不许键盘打开 App，长按弹出的字上面没有铅笔
+android,harmony	QU-330 QU-331 QU-332 TB-470 TB-471 PAN-190	iPhone 自己的用例；安卓、鸿蒙的快速输入、剪贴板见 QU-20 一类用例，鸿蒙的锁和表情页是 P87

@@ -213,6 +213,16 @@ class EngineOptionsTest {
         assertEquals(EngineSettings.STROKE_ANY, EngineOptions().apply { load("AuxCodeMode=Any\n") }.toSettings(ModelLevel.HIGH).auxMode)
     }
 
+    // a file of before 0.8.1 has neither line: 形 as it was, 双拼's last keys pinyin alone
+    @Test
+    fun theTwoWaysIntoTheAuxCodeAreSwitchedApart() {
+        fun ways(text: String) = EngineOptions().apply { load(text) }.toSettings(ModelLevel.HIGH).run { auxButton to auxDirect }
+        assertEquals(true to false, ways("AuxCode=Ziranma\n"))
+        assertEquals(true to true, ways("AuxCodeDirect=True\n"))
+        assertEquals(false to true, ways("AuxCodeButton=False\nAuxCodeDirect=True\n"))
+        assertEquals(false to false, ways("AuxCodeButton=False\nAuxCodeDirect=Maybe\n"))
+    }
+
     // 首页至少几个单字: 2 till set (a 0.6.0 file has no line), 0 to 5 as stored, anything else 2
     @Test
     fun strokeSinglesAreTwoTillSetAndAValueOutOfRangeIsTwo() {

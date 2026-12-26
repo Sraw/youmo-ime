@@ -1,5 +1,5 @@
 import {
-  ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, correctionsSaid, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
+  ABBREVIATIONS, addable, AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, correctionsSaid, EMOJI, FUZZY_EVEN, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
   PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, ENGLISH_SUGGEST, methodsOf, movedTo, movedUp, putBack, optionIn, removed, storedAs, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
@@ -301,10 +301,11 @@ export default function settingsTest() {
 
     it('通用输入 goes to the engine by the schema\'s keys, each default as docs/settings.md says', 0, () => {
       const defaults = [PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, LATIN_WORDS,
-        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, FUZZY_EVEN].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
+        CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, AUX_BUTTON, AUX_DIRECT,
+        FUZZY_EVEN].map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' ');
       expect(defaults).assertEqual('Prediction=True SpacePicksPrediction=False Emoji=True Symbols=False BuiltInPhrases=True ModelLevel=Auto ' +
         'CandidateReading=Off Fuzzy/NG_GN=True Fuzzy/KEY_TWICE=False Fuzzy/KEY_MISSED=False Fuzzy/KEYS_SWAPPED=False LatinWords=True Chaizi=True Abbreviations=True StrokeSingles=2 ShuangpinUnpairedSlips=False ' +
-        'StrokeMode=Head ToneMode=PerChar AuxCode=Off AuxCodeMode=Head FuzzyEven=False');
+        'StrokeMode=Head ToneMode=PerChar AuxCode=Off AuxCodeMode=Head AuxCodeButton=True AuxCodeDirect=False FuzzyEven=False');
       expect(correctionsSaid([])).assertEqual('错拼和按偏的键');
       expect(correctionsSaid([[KEYS_SWAPPED.key, 'True'], [KEY_TWICE.key, 'True']])).assertEqual('错拼和按偏的键，连按了两下的键，按反的键');
       expect(correctionsSaid([[TYPOS.key, 'False'], [KEY_MISSED.key, 'True']])).assertEqual('漏按的键');

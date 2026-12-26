@@ -22,6 +22,7 @@ use crate::settings_door::*;
 use crate::sizes_door::*;
 use crate::sticky_door::*;
 use crate::style_door::*;
+use crate::text_variables_door::*;
 use crate::themes::*;
 use crate::toggles_door::*;
 use crate::unicode_door::*;
@@ -151,7 +152,22 @@ fn of_the_scene() -> Vec<Door> {
     let fingers = ColumnTouch::new(8);
     let menu = column_menu(lists(), text("nine"), 1).unwrap();
     let change = menu.change(lists(), text("nine"), text("front")).unwrap();
+    let live = Arc::new(LiveTexts::new());
+    live.show(text("keys"), vec![text("$second")], 20_261_225_134_502);
+    live.seen(true);
     vec![
+        ("LiveTexts::new", Box::new(|| assert!(LiveTexts::new().wait(0).is_none()))),
+        ("LiveTexts::show", on(&live, |l| l.show(text("bar"), vec![text("$minute")], 20_261_225_134_502))),
+        ("LiveTexts::seen", on(&live, |l| l.seen(true))),
+        ("LiveTexts::turn", on(&live, |l| assert!(l.turn(20_261_225_134_503).is_empty()))),
+        ("LiveTexts::wait", on(&live, |l| assert!(l.wait(0).is_none()))),
+        ("fill_in", Box::new(|| assert_eq!(fill_in(text("$year"), 20_261_225_134_502), ""))),
+        (
+            "SceneLayout::drawn_templates",
+            on(&layout, |l| {
+                assert!(l.drawn_templates(text(""), text(""), vec![true, true]).is_empty());
+            }),
+        ),
         ("ColumnTouch::down", on(&fingers, |t| assert_eq!(t.down(0, 0.0, 0.0, 0, 0, Some(text("a")), 300), -1))),
         ("ColumnTouch::moved", on(&fingers, |t| assert!(!t.moved(0.0, 0.0, 0)))),
         ("ColumnTouch::up", on(&fingers, |t| t.up())),
@@ -217,7 +233,7 @@ fn of_the_scene() -> Vec<Door> {
         ("column_list", Box::new(|| assert_eq!(column_list(None, text("text")), ""))),
         (
             "scroll_items",
-            Box::new(|| assert!(scroll_items(None, text("text"), text(""), false, HashMap::new()).is_empty())),
+            Box::new(|| assert!(scroll_items(None, text("text"), text(""), false, HashMap::new(), 0).is_empty())),
         ),
         ("nine_letters", Box::new(|| assert!(nine_letters(text("")).is_empty()))),
         ("function_long_press", Box::new(|| assert_eq!(function_long_press(text("fn/numbers")), ""))),

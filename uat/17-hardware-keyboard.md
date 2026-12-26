@@ -400,9 +400,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-70 [P2] 实体键盘按 ` 进出辅码；没打拼音时 ` 还是原来的标点
 - **前提**：B0-实体；辅助码选「自然码」。
-- **操作**：没在打字时按 `` ` ``；按 Esc；打 zhen 按 `` ` ``，再打 j v；按 `` ` `` 一下。
-- **预期**：没打字时和以前一样，候选栏给 `` 「`」「·」 `` 两个标点可选。打着 zhen 按 `` ` `` 等于点 **形**：编码行 `zhen ·`，打 j v 后「镇」第一；再按 `` ` `` 退出辅码，候选回到原样，编码行 `zhen`。
-- **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（cargo test）。
+- **操作**：没在打字时按 `` ` ``；按 Esc；打 zhen 按 `` ` ``，再打 j v；按 `` ` `` 一下。在 **通用输入** 里关掉 **候选栏显示「形」**，打 zhen 按 `` ` ``。
+- **预期**：没打字时和以前一样，候选栏给 `` 「`」「·」 `` 两个标点可选。打着 zhen 按 `` ` `` 等于点 **形**：编码行 `zhen ·`，打 j v 后「镇」第一；再按 `` ` `` 退出辅码，候选回到原样，编码行 `zhen`。关掉后按 `` ` `` 是标点：先上屏第一个候选，再打标点。
+- **Rust**：`each_way_into_the_code_is_switched_for_itself`（关掉以后）、`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（cargo test）。
 - **设备**：脚本。
 
 ### HK-71 [P2] 乱序17 的辅码用实体键盘：按键名的第一个字母；键盘上没有的字母就是它自己

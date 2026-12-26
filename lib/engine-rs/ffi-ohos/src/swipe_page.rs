@@ -648,7 +648,7 @@ impl SwipeDoor {
             can_left: can(Toward::Left),
             can_right: can(Toward::Right),
             can_delete: ed.selected().is_some(),
-            can_variables: scroll.is_none() && ed.can_mark(ItemMark::Variables, &CONVERTIBLE),
+            can_variables: e.editor.can_mark(ItemMark::Variables, &CONVERTIBLE),
             can_as_is: scroll.is_none_or(scroll_list_store::keeps_as_is) && ed.can_mark(ItemMark::AsIs, &CONVERTIBLE),
             can_press: scroll.is_none() && ed.can_mark(ItemMark::Press, &CONVERTIBLE),
             max: if scroll.is_some() { scroll_list_store::MAX_ITEMS } else { key_lists::MAX_ITEMS } as u32,
@@ -718,11 +718,12 @@ impl SwipeDoor {
         if let Some(code) = popup_editor::key_code_in(text) {
             return SwipeAdded { code: shown_code(code), long: String::new(), full: false };
         }
-        if let Some(long) = popup_editor::too_long_in(text, mark_of(mark)) {
+        let mark = mark_of(mark);
+        if let Some(long) = self.editing.as_ref().and_then(|e| e.editor.too_long_in(text, mark)) {
             return SwipeAdded { code: String::new(), long: long.into(), full: false };
         }
         let fits = match self.editor() {
-            Some(e) => e.add(text, mark_of(mark), &CONVERTIBLE),
+            Some(e) => e.add(text, mark, &CONVERTIBLE),
             None => true,
         };
         SwipeAdded { code: String::new(), long: String::new(), full: !fits }
@@ -796,10 +797,7 @@ impl SwipeDoor {
                 items: store
                     .get(id)
                     .iter()
-                    .map(|i| {
-                        let as_is = matches!(i, ScrollItem::Text { as_is: true, .. });
-                        item_of_editor(&scroll_list_store::editor_item(i), as_is.then_some(ItemMark::AsIs))
-                    })
+                    .map(|i| item_of_editor(&scroll_list_store::editor_item(i), scroll_list_store::mark_of(i)))
                     .collect(),
             })
             .collect()

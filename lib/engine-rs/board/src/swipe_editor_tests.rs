@@ -385,11 +385,11 @@ fn an_emptied_scroll_list_is_not_saved_and_a_newer_one_never() {
     let mut p = page(fresh());
     let e = PopupEditor::new(&[], None, &[], MAX_ITEMS);
     assert!(!p.save_scroll(scroll_defaults::URL, &e));
-    let mut p = page(Stored { scroll: "@2\nurl\tt|x".into(), ..fresh() });
+    let mut p = page(Stored { scroll: "@3\nurl\tt|x".into(), ..fresh() });
     let e = PopupEditor::new(&strings(&["a"]), None, &[], MAX_ITEMS);
     assert!(!p.save_scroll(scroll_defaults::URL, &e));
     assert!(!p.reset_scroll(scroll_defaults::URL));
-    assert_eq!("@2\nurl\tt|x", p.stored().scroll);
+    assert_eq!("@3\nurl\tt|x", p.stored().scroll);
     assert_eq!(ResetAllSays::LongPresses, p.reset_all_says());
 }
 

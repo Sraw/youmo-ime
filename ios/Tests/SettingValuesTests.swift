@@ -36,6 +36,21 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(ticked?.value, .bool(on: true))
     }
 
+    // @Uat("ST-681")
+    func testTheTwoWaysIntoTheAuxCodeAreShownWithACodeTable() {
+        let ways = ["AuxCodeButton", "AuxCodeDirect"]
+        func rows(_ stored: [String: SettingValue]) -> [SettingRow] {
+            let rows = settingRows(stored: stored, facts: [])
+            return ways.compactMap { rows[$0] }
+        }
+        XCTAssertEqual(rows([:]).map(\.shown), [false, false])
+        let chosen = rows(["AuxCode": .text(text: "Hexing")])
+        XCTAssertEqual(chosen.map(\.shown), [true, true])
+        XCTAssertEqual(chosen.map(\.value), [.bool(on: true), .bool(on: false)])
+        let listed = SettingTexts.shared.flatMap(\.items).map(\.id)
+        XCTAssertTrue(ways.allSatisfy(listed.contains), "\(listed)")
+    }
+
     func testNowIsWhatIsStoredOrTheKeyboardsDefault() {
         XCTAssertEqual(SettingValues.now("Cangjie/KeyLabels", in: settings), .text(text: "Names"))
         XCTAssertEqual(["Wubi/Hint", "Cangjie/Hint"].map { SettingValues.now($0, in: settings) }, [.bool(on: true), .bool(on: false)])

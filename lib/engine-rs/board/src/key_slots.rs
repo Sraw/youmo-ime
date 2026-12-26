@@ -129,7 +129,7 @@ pub fn listed(
         nodes.iter().map(|(name, _)| name.clone()).filter(|n| lists.get(&KeyId::of(n)).is_some()).collect();
     let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(""), nodes, Box::new(move || now_of(clock)));
     let punctuation = Arc::new(punctuation.iter().map(|(k, v)| (k.clone(), v.clone())).collect());
-    let state = KeyState { caps, punctuation, minute: clock / 100, ..Default::default() };
+    let state = KeyState { caps, punctuation, moment: clock, ..Default::default() };
     set.into_iter().map(|name| (name.clone(), keys.resolve(&KeyId::of(&name), &state))).collect()
 }
 
@@ -154,6 +154,15 @@ pub fn pressed(layout: &LayoutText, swipes: &str, lists: &str, on: [bool; 4]) ->
     let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(swipes), nodes, Box::new(|| now_of(0)));
     let [up, down, left, right] = on;
     keys.pressed(&KeyState { ways: Ways { up, down, left, right }, ..KeyState::default() })
+}
+
+/// The variables texts drawn on them ([KeyResolver::drawn_templates]), `on` as [pressed]'s.
+pub fn drawn_templates(layout: &LayoutText, swipes: &str, lists: &str, on: [bool; 4]) -> Vec<String> {
+    let Some((variant, nodes)) = wire::layout_nodes(layout) else { return Vec::new() };
+    let lists = KeyLists::parse(lists, true).unwrap_or_default();
+    let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(swipes), nodes, Box::new(|| now_of(0)));
+    let [up, down, left, right] = on;
+    keys.drawn_templates(&KeyState { ways: Ways { up, down, left, right }, ..KeyState::default() })
 }
 
 /// What the nine keys' 1 shows and types ([KeyResolver::nine_one]) with the user's `lists`, for a keyboard that keeps no
@@ -230,6 +239,15 @@ mod tests {
 
     const DONE: [KeyCommand; 2] = [KeyCommand::Copy, KeyCommand::SwipeSelect];
     const BOTH: (bool, bool) = (true, true);
+
+    #[test]
+    fn a_variables_text_is_drawn_only_where_its_way_is_on() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        let own = "@1\tfirst-up\nfull/a.down\tvtext:$minute\nfull/s.down\ttext:$minute\nfull/d.right\tvtext:$5";
+        assert_eq!(drawn_templates(&l, own, "", [true; 4]), ["$minute"]);
+        assert!(drawn_templates(&l, own, "", [true, false, true, true]).is_empty());
+        assert!(drawn_templates(&l, "", "", [true; 4]).is_empty());
+    }
 
     #[test]
     fn the_users_swipes_draw_theirs() {

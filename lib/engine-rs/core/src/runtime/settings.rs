@@ -118,6 +118,10 @@ pub struct EngineSettings {
     pub aux_code: AuxScheme,
     /// The way of its letters.
     pub aux_mode: StrokeMode,
+    /// 候选栏显示「形」, and `` ` `` with it.
+    pub aux_button: bool,
+    /// 双拼直接接着打.
+    pub aux_direct: bool,
     /// Typed with till the platform read the user's: no word of what 0.7.3's 调频 was. In no equality, changing nothing
     /// typed.
     pub stand_in: bool,
@@ -157,6 +161,8 @@ impl Default for EngineSettings {
             wubi98: false,
             aux_code: AuxScheme::Off,
             aux_mode: StrokeMode::Head,
+            aux_button: true,
+            aux_direct: false,
             stand_in: false,
         }
     }
@@ -203,6 +209,8 @@ impl PartialEq for EngineSettings {
             && self.wubi98 == o.wubi98
             && self.aux_code == o.aux_code
             && self.aux_mode == o.aux_mode
+            && self.aux_button == o.aux_button
+            && self.aux_direct == o.aux_direct
     }
 }
 

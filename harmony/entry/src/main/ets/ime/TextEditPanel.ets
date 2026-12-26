@@ -83,6 +83,8 @@ function act(key: string): void {
   } else if (key === 'home' || key === 'end') {
     Typing.command(selected || s.selecting ? (key === 'home' ? 'select_to_start' : 'select_to_end') :
       (key === 'home' ? 'field_start' : 'field_end'));
+  } else if (key === 'select' && Typing.inTerminal()) {
+    Typing.command('select_all');
   } else if (key === 'select') {
     if (selected) {
       s.selecting = false;
@@ -91,10 +93,14 @@ function act(key: string): void {
       s.selecting = !s.selecting;
     }
   } else if (key === 'select_all') {
-    s.selecting = true;
+    s.selecting = !Typing.inTerminal();
     Typing.command('select_all');
   } else if (key === 'cut' || key === 'copy') {
     // the selection alone: with none, the clipboard kept
+    if (Typing.inTerminal()) {
+      Typing.takeOut(key === 'cut');
+      return;
+    }
     if (!selected) {
       Typing.tell(key === 'cut' ? '没有内容可以剪切' : '没有内容可以复制');
       return;

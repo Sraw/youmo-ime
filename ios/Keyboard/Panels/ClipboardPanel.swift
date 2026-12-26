@@ -12,6 +12,8 @@ final class ClipboardPanel: UIView {
         var close: () -> Void
         /// The clips changed, maybe after this panel closed: the one open now shows them.
         var changed: () -> Void
+        /// The quick phrases changed: the list open shows them.
+        var phrases: () -> Void
         /// [f] once the field may be asked.
         var turn: (_ f: @escaping () -> Void) -> Void
         var password: () -> Bool
@@ -37,8 +39,9 @@ final class ClipboardPanel: UIView {
     private lazy var taking = Self.take(host, type: { [host] in host.type($0.text, $0.sensitive) }, done: { [weak self] in self?.pastedOne() },
                                         kept: { [weak self] in self?.copied() })
 
-    /// The system's pasteboard read into the clips, for the panel and the bar's offer.
-    static func take(_ host: Host, type: @escaping (ClipTake.Taken) -> Void, done: @escaping () -> Void, kept: @escaping () -> Void) -> ClipTake {
+    /// The system's pasteboard read into the clips, for the panel, the bar's offer and 快速输入's ＋添加; [empty] said of one
+    /// with no text, [quiet]: nothing of a history not written, as something else was asked for.
+    static func take(_ host: Host, empty: String = "剪贴板里没有文字", quiet: Bool = false, type: @escaping (ClipTake.Taken) -> Void, done: @escaping () -> Void, kept: @escaping () -> Void) -> ClipTake {
         ClipTake(SystemPasteboard(), ClipTake.Host(
             password: host.password,
             keeps: { ClipSettings().keeps && host.learned() },
@@ -46,11 +49,13 @@ final class ClipboardPanel: UIView {
             type: type,
             keep: { taken in
                 var kept = false
-                let done = change(ClipStore.clips, host) {
+                let done = change(ClipStore.clips, quiet ? nil : host) {
                     kept = try $0.take(text: taken.cleaned, sensitive: taken.sensitive, now: ClipStore.now, limit: Int32(ClipSettings().limit))
                 }
                 return !done ? .failed : kept ? .kept : .refused
             },
+            empty: empty,
+            saving: quiet,
             say: { host.say($0, nil) },
             sayOnce: host.sayOnce,
             done: done,
@@ -164,14 +169,14 @@ final class ClipboardPanel: UIView {
     private func change(_ f: (Clips) throws -> Void) -> Bool { Self.change(clips, host, f) }
 
     /// What could not be done is said; nothing is written then.
-    private static func change(_ clips: Clips?, _ host: Host, _ f: (Clips) throws -> Void) -> Bool {
+    private static func change(_ clips: Clips?, _ host: Host?, _ f: (Clips) throws -> Void) -> Bool {
         do {
             guard let clips else { throw CocoaError(.fileReadNoPermission) }
             try ClipStore.change { try f(clips) }
             return true
         } catch {
             Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
-            host.say("剪贴板现在读不出或存不下，过一会儿再试", nil)
+            host?.say("剪贴板现在读不出或存不下，过一会儿再试", nil)
             return false
         }
     }
@@ -304,12 +309,12 @@ final class ClipboardPanel: UIView {
     private func act(_ name: String, _ clip: Menu) {
         // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
         let id = name == "Unfavorite" ? clip.favorite ?? clip.id : clip.id
-        guard self.clip(id) != nil else { return }
+        guard let kept = self.clip(id) else { return }
         let now = ClipStore.now
         switch name {
         case "Split": startSplit(id)
         case "Edit": host.say("在幽默输入法 App 的「剪贴板」里编辑", nil)
-        case "SaveQuickPhrase": host.say("在幽默输入法 App 的「剪贴板」里存为快速输入", nil)
+        case "SaveQuickPhrase": PhraseActs.save(kept.text, sensitive: kept.sensitive, host)
         case "Favorite":
             change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
             reload()

@@ -183,7 +183,7 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
         8 => {
             let mark = i.item_mark();
             let keys: HashSet<String> = i.texts().into_iter().collect();
-            return o.flag(mark.is_some_and(|m| list.editor().can_mark(m, &keys)));
+            return o.flag(mark.is_some_and(|m| list.can_mark(m, &keys)));
         }
         9 => {
             let key = i.menu_key();

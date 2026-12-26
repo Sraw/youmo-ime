@@ -229,6 +229,9 @@ export const STROKE_MODE: EngineOption = { key: 'StrokeMode', values: ['Head', '
 export const TONE_MODE: EngineOption = { key: 'ToneMode', values: ['PerChar', 'Head', 'Any'] };
 export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Moran', 'Moqi', 'Hexing', 'Huma', 'Wubi86', 'Wubi98', 'Imported'] };
 export const AUX_MODE: EngineOption = { key: 'AuxCodeMode', values: ['Head', 'PerChar', 'Any'] };
+// 候选栏显示「形」, and 双拼's last keys as the code without it
+export const AUX_BUTTON: EngineOption = { key: 'AuxCodeButton', values: ON_FIRST };
+export const AUX_DIRECT: EngineOption = { key: 'AuxCodeDirect', values: OFF_FIRST };
 export const AUX_IMPORTED = 'Imported';
 
 export const MODEL_LEVELS: string[][] = [['Low', '低档：只按词频和搭配，最省电'], ['Medium', '中档：每次按键按整句通顺程度重排'],
@@ -252,7 +255,8 @@ export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: [
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
   PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, KEY_TWICE, KEY_MISSED, KEYS_SWAPPED, LATIN_WORDS,
-  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, FUZZY_EVEN, PAGE_SIZE]
+  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, AUX_BUTTON,
+  AUX_DIRECT, FUZZY_EVEN, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 
 // where the app keeps an engine option

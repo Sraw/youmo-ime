@@ -4,7 +4,7 @@
 //! The user's custom phrases among English candidates (`EnglishPhrases`).
 
 use super::chars::lowercase;
-use crate::phrase::{CustomPhrases, Now, Phrase, PhraseBook};
+use crate::phrase::{CustomPhrases, Now, Phrase, PhraseBook, TextVariables};
 use crate::pinyin::NineKeyLetters;
 use crate::text::{Text, u16s};
 use std::collections::HashMap;
@@ -87,6 +87,12 @@ impl EnglishPhrases {
             return None;
         }
         self.placed.get(&(index as usize))
+    }
+
+    /// What the phrase at [index] types now; None where that is what it was listed as, or it has nothing to say.
+    pub fn typed(&self, candidates: &Rc<Vec<Text>>, index: i32) -> Option<Text> {
+        let (template, now) = (self.at(candidates, index)?.template()?, (self.clock)());
+        (!TextVariables::lacks_value(template, &now)).then(|| u16s(&TextVariables::expand(template, &now)))
     }
 
     /// `noWord`.

@@ -296,7 +296,7 @@ impl<'a> PhraseDump<'a> {
 
     fn built_ins(&self, word: &str) -> Vec<String> {
         let now = self.now;
-        self.book.built_ins_of(word, || now)
+        self.book.built_ins_of(word, || now).into_iter().map(|o| o.text).collect()
     }
 
     fn phrase(&mut self, f: &[&str], out: &mut String) {

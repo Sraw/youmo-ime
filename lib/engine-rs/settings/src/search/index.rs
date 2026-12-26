@@ -113,7 +113,13 @@ pub fn entries(platform: &'static Platform, now: &Now) -> Vec<Entry<Place>> {
 /// The row a setting hidden by another leads to, as the schema says it.
 fn vias() -> Vec<(&'static str, &'static str)> {
     // 辅助码's own, which the schema has as conditions alone, or as no setting
-    let aux = [("AuxCodeMode", "AuxCode"), ("aux_code_import", "AuxCode"), ("FuzzyEven", "Fuzzy")];
+    let aux = [
+        ("AuxCodeButton", "AuxCode"),
+        ("AuxCodeMode", "AuxCode"),
+        ("AuxCodeDirect", "AuxCode"),
+        ("aux_code_import", "AuxCode"),
+        ("FuzzyEven", "Fuzzy"),
+    ];
     // the panels' side only while a way up of this screen splits. 乱序17 has a keyboard of its own alone; a theme for each only while the system's dark mode is followed
     let choices = [
         ("shuangpin_keyboard", "ShuangpinProfile"),
@@ -512,6 +518,10 @@ mod tests {
             assert_eq!(via(p, "pref:pet_spots_reset"), ["pet_actions"]);
             assert_eq!(via(p, "value:AuxCodeMode=Any"), ["AuxCode"]);
             assert_eq!(via(p, "pref:FuzzyEven"), ["Fuzzy"]);
+            assert_eq!(
+                (via(p, "pref:AuxCodeButton"), via(p, "pref:AuxCodeDirect")),
+                (vec!["AuxCode"], vec!["AuxCode"])
+            );
         }
         let of_a_method = |e: &Entry<Place>| !e.target.im.is_empty() && !e.target.row.is_empty();
         let ohos = entries(&OHOS, &now(Language::Chinese));

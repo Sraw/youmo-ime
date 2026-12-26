@@ -466,7 +466,21 @@ keys show. 使用变量's help, 插入变量, 现在打出 and what is not fille
 Swift): the table and the mistakes are the engine's `TextVariables`, only the words for each variable are the platform's, in
 the table's order.
 
-The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followKeyboardEditsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
+What the keyboard shows of variables is kept current (N67): corners and labels, the popup under a finger, a swipe's bubble, the
+scroll column, the bar's and the expanded candidates, quick input's list, the hardware keyboard's window, 现在打出. When a turn is due
+and which shown texts it changes is `youmo-board`'s `LiveTexts` (`live_texts.rs`) on all three: a place says what it shows
+(`show`), a template with `second` turns each second, any other variable each minute, `$$` or an unknown name never. A platform
+keeps one one-shot timer and sets it again as it goes off (Android `LiveVariables.kt`, HarmonyOS `LiveVariables.ets`, iPhone
+`LiveVariables.swift`; `wakeups` and `waits` are for the tests), because a timer that runs with no variable in sight, or while the
+keyboard is hidden, costs battery for nothing. A turn redraws the texts that differ and moves nothing: a cell keeps its width until
+the next key and the text narrows into it, a popup its count, order and what is picked (the pencil, or nothing off the key), a column its place, or a finger on its way down picks another
+one than it saw. It says nothing to a screen reader; what is under the finger is read as at that moment. Whatever is picked is filled
+in again from its template then, never read off the screen. The page's own drawn keyboard (按键字符和快捷键) does not turn. What
+changes together: a new place that shows a template tells `LiveTexts`, stops telling as it goes out of sight, and fills in at the
+pick. Tests: `live_texts.rs`, `board/tests/live_variables.rs`, `VariablesKeptCurrentUatTest`, HarmonyOS's `Variables.test.ets`,
+`VariablesHarnessTests.swift`.
+
+The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c|v>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key, `v` a text of variables, and the head is `@2` while there is any, `@1` again without: 0.8.0 reads `@2` as a later version's, its defaults, never written over), at most 24 items, a text 16 code points (of variables 64), a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@3`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, 使用变量 on all five; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followKeyboardEditsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
 (060-swipe-slots; `SwipeSlots` in ime-core, `KeyDef.shortcut` naming the key, `fn/<name>` a function
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
 each the long press's first, a command, 按键 (`press_<letter>`, `press_u003b` and the like: another key's tap, code and all, `SwipeSlot.Press`; no key shared with the nine keys offers it), a text or nothing (left and right empty in every preset). A character a swipe or a long press picks is sent with `KeyState.Picked` (iOS and HarmonyOS name it `picked:`): while typing, letters, digits and marks go in after the first candidate, no code and no pick, but 注音's symbols and tones (`Typist`'s rule; English as before); 滑动方向 (`SwipeWaysRow`, one multi-select over `swipe_up`, `swipe_down`, `swipe_left`, `swipe_right`, the last two off by default)
@@ -649,6 +663,15 @@ its Shift Shift (drawn, read, tapped, locked and swiped as ever). 快速输入 r
 where the user's entries are in more than one folder: the host's `quick_list_folders` (none while a key is typed) and
 `quick_list_rows(folder)`, the candidates of a folder's entries and ＋添加, which a tap and a long press go by. ＋添加 in a
 folder opens the editor in it, as the settings page's ＋ does (`HostApi.quickListShown`, HarmonyOS's `Typing.quickListFolder`).
+A held entry's menu is `candidate_menu::phrase_lines`, for HarmonyOS and iOS by youmo-kept's `panel::phrase_menu`.
+
+An iPhone's keyboard may not open its app, so nothing there has an editor (`ios/Keyboard/Panels/PhraseActs.swift`): ＋添加
+saves the selection, else the pasteboard's text (read by `ClipTake` as 粘贴 reads it, since the newest clip may be older than
+the last copy), and 存为快速输入 the clip, by `Phrases::save_text`; 删除 is `Phrases::remove`. Each is one change under the
+files' lock (youmo-kept's `Kept::locked`) to what they hold then, the app's page doing the same, and has its 撤销; the open
+list is told anew by `Keyboard::phrases_changed`. One saved so has no keyword and must have a note: `mine.mb` keeps no
+entry with neither. Without 完全访问 nothing is written and that is said. Tests: `kept/src/phrases.rs`,
+`QuickInputHarnessTests`, `PanelsHarnessTests`, `FullAccessHarnessTests`.
 The keyboard's height (0.6.1, 061-landscape-height): upright the level's percent of the screen's height; 横屏 four rows
 of the level's dp (`KeyboardSizes.heightPx`, `keyboard_sizes.rs`'s `landscape_row_dp`: a phone's 34/41/48/54/59, a large
 screen's 48/52/56/60/64, a value between two levels between their rows), a large screen one whose display's short
@@ -2978,6 +3001,22 @@ resets it and ends the engine's window.
   Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`, by youmo-voice's `taken.rs`, HarmonyOS's too: marks and
   spaces told apart from words once, so what is left never starts with the mark that stands in the field); one whose field went before
   fcitx's turn is offered, and goes into the same field restarted. HarmonyOS drops and counts them in `Voice::turn`.
+  Where a preview and the text write a number differently (两点半, 2:30), `rest_of` ends the cut at the whole number,
+  never inside it; where the preview has only its hour, the number is kept whole: doubled is seen, lost is not.
+  A number said digit by digit goes on inside it (一三八, 138…), from two digits on: 二 may be 二十五.
+  A text HarmonyOS's `insertTextSync` threw at may be in yet. `aside_now` offers it only where it is sure not to be in,
+  as a doubled text is worse than one not offered: with typing alone since (`AsideSince.typed`), the end before it is
+  looked at; after a Return, a command, a deletion or the cursor moved, both sides are searched, 1000 characters each,
+  and past those it is not known; a field emptied since was sent; a preview or a word half typed is waited out. Marks
+  and spaces, case and width are left out of the comparing, as apps change them. Of several thrown at, each is looked for alone
+  (`AsideSince.thrown`). Not known (`unsure`: done something in and left before it was ever read, a cursor moved in a
+  long text, the field emptied since (`sent`), two characters or more of its start alone there): its words are said (可能没上屏：…) with no button, so none is
+  lost unawares or put in twice; a field once read without it (`lacked`) has it offered. In a
+  field that stays two reads a second apart must lack it, as a busy app may read as it was. One that cannot be read is
+  asked after 1, 2, 4 … 30 s, and soon once it tells its cursor. An offer on show goes once its text turns up, and is
+  looked for again at the tap. Left as it is: 好 not taken where 你好 stood already reads as in, and is not offered.
+  One-time codes: `Typing.codeField` offers English's words, and `set_corrects(false)` puts in what was typed; IME Kit
+  tells them, Android does not, where they are any number's. Tests: `taken.rs`, `unwritten.rs`, `Typing.test.ets`, `Voice.test.ets`.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
   `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;
   each push timed with the `leavingText` asked after it).
@@ -3220,7 +3259,10 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
   is neither learnt from nor slow, nor breaks a run of slow calls (`FunCalibration.tick`'s `pacedMs`): its speed is the
   one asked for. At a target no wider than the line (a slow phone's, the interval stretched) it is learnt as any. No setting; below API 31 nothing changes.
 - Tier: `VoiceHeat` reads the thermal status (listener), the headroom (API 30, polled every 10 s) and battery saver into
-  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
+  `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk. HarmonyOS's `VoiceHeat.ets` reads the thermal
+  level (callback, and every 10 s) and the power mode, which tells no change; `voice.rs`'s `phone_tier` gives them to the
+  same rule: `HOT` and above is Android's MODERATE, as both are where an app is to lower what is not critical, and the
+  three saving modes are battery saver. It has no headroom.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
   device-protected prefs) and passed to the next talk. 语音输入's 语音包 row estimates from it: an 8 s part's tick
   within 1 s is 说话时就出字 (`CalibrationState::streams`, both platforms'). HarmonyOS keeps the calibration in the data

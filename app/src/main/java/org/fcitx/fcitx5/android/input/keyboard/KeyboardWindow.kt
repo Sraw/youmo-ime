@@ -46,6 +46,7 @@ import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
 import org.fcitx.fcitx5.android.input.candidates.QuickPhraseListWindow
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
+import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.fieldIdentity
@@ -151,6 +152,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
 
     private val service by manager.inputMethodService()
+    private val inputView by manager.inputView()
 
     private val autoCapsPref = AppPrefs.getInstance().keyboard.englishAutoCaps
 
@@ -303,6 +305,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.writesChanged = { writesChanged?.invoke() }
             it.keyActionListener = keyActionListener
             it.popupActionListener = popupActionListener
+            it.marks.live = inputView.live
             it.say = { message, undo -> service.say(message, undo) }
             it.typingTouches.clock = typingClock
             it.inPasswordField = service.inPasswordField
@@ -350,6 +353,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         side = keyboard
         keyboard.keyActionListener = keyActionListener
         keyboard.popupActionListener = popupActionListener
+        keyboard.marks.live = inputView.live
         keyboard.say = { message, undo -> service.say(message, undo) }
         keyboard.typingTouches.clock = typingClock
         keyboard.onPunctuationUpdate(punctuation.mapping)
@@ -506,7 +510,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         fieldCapabilities = capFlags.toLong()
         currentKeyboard?.inPasswordField = service.inPasswordField
         (currentKeyboard as? T9Keyboard)?.fieldCapabilities = fieldCapabilities
-        currentKeyboard?.catchUpMinute()
+        currentKeyboard?.catchUpMoment()
         val traits = info.toEditorTraits()
         service.stickyInfo = info
         // those kept for later too: a number keyboard shown next must not open where another field's was left

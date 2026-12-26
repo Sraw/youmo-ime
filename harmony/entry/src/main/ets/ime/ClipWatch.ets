@@ -189,6 +189,9 @@ export function clipWatchHidden(): void {
 /** The hint tapped: its text goes in, as a paste from 最近 would. */
 export function takeClipHint(): void {
   const id = CLIP_HINT.id;
+  if (Typing.runsLines(CLIP_HINT.text)) {
+    return;
+  }
   const wrote = Typing.text(CLIP_HINT.text, '', false, CLIP_HINT.masked);
   // none of it in, the hint stays to be tapped again; part of it, another tap would put that in twice
   if (wrote !== 'none') {

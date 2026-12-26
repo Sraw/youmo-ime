@@ -8,7 +8,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   readLayout, SceneLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeCommandGroup, SwipeSlotData, SwipeStored,
-  SizeSettings, keyboardRoom, keyStyle, boardShown, codeStripDp, SwipeLayoutTab, SwipeTab, swipeVariablesNow, TextVariableRow, textVariableRows, PetActionsRead,
+  SizeSettings, keyboardRoom, keyStyle, boardShown, codeStripDp, SwipeLayoutTab, SwipeTab, PetActionsRead,
   petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet, pressOffered
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
@@ -29,8 +29,9 @@ import { PanelAsk } from '../common/QuickPhrases';
 import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
   addedSaid, capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedIn,
-  storedOf, FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
+  storedOf, FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, waysSaid
 } from '../common/KeySwipes';
+import { VariableRows, VariablesNow } from '../common/VariableHelp';
 import { clockOf } from '../ime/KeyRules';
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
 import { SearchAim } from '../common/SearchAim';
@@ -90,11 +91,6 @@ class CapRoom {
   turnedCompact: boolean = false;
 }
 const PET_GESTURES: string[] = ['轻点', '双击', '划一下'];
-// Android's text_variable_descriptions, in TextVariables.NAMES' order
-const VARIABLE_WORDS: string[] = ['年', '两位年', '月', '两位月', '日', '两位日', '星期（数字，周日是 0）', '24 小时制的时', '12 小时制的时',
-  '上午还是下午（AM/PM）', '上午还是下午', '分', '秒', '中文年', '中文两位年', '中文月', '中文日', '中文星期', '中文时（24 小时制）',
-  '中文时（12 小时制）', '中文分', '中文秒', '农历年（干支）', '生肖', '农历月', '农历日'];
-
 // what 按键 may be on a letters' keyboard
 const PRESS_KEYS: string[] = pressOffered('full/', false);
 
@@ -1504,9 +1500,7 @@ struct KeySwipesPage {
       Text('插入变量').fontSize(14).fontColor(BLUE).padding({ top: 6, bottom: 6 })
         .onClick(() => this.mode = `vars-${id}`)
         .id(`${id}-insert`)
-      ForEach(variablesSaid(swipeVariablesNow(text(), clockOf(new Date()), item)), (line: string, i: number) => {
-        Text(line).fontSize(13).fontColor(i === 0 ? GREY : RED).id(i === 0 ? id : `${id}-${i}`)
-      }, (line: string, i: number) => `${i}:${line}`)
+      VariablesNow({ text: text(), item: item, name: id })
     }
     .alignItems(HorizontalAlign.Start)
     .padding({ left: 32 })
@@ -1708,12 +1702,10 @@ struct KeySwipesPage {
         this.door?.editorDelete();
         this.edited();
       })
-      if (!scroll) {
-        this.button('使用变量', 'swipes-mark-v', () => this.edNow().canVariables, () => {
-          this.door?.editorToggle('v');
-          this.edited();
-        })
-      }
+      this.button('使用变量', 'swipes-mark-v', () => this.edNow().canVariables, () => {
+        this.door?.editorToggle('v');
+        this.edited();
+      })
       if (!scroll && (this.presses() || this.edNow().items.some((i: SwipeItem) => i.mark === 'k'))) {
         this.button('按键', 'swipes-mark-k', () => this.edNow().canPress, () => {
           this.door?.editorToggle('k');
@@ -1750,16 +1742,14 @@ struct KeySwipesPage {
     if (this.fieldError.length > 0) {
       Text(this.fieldError).fontSize(13).fontColor(RED).margin({ top: 4 })
     }
-    if (!scroll && this.addMark === 'v' && this.field.trim().length > 0) {
+    if (this.addMark === 'v' && this.field.trim().length > 0) {
       this.variablesHelp(() => this.field, true, 'swipes-add-variables-now')
     }
     Row({ space: 16 }) {
-      if (!scroll) {
-        Row({ space: 4 }) {
-          Checkbox({ name: 'add-variables' }).select(this.addMark === 'v')
-            .onChange((on: boolean) => this.addMark = on ? 'v' : (this.addMark === 'v' ? '' : this.addMark))
-          Text('使用变量').fontSize(14)
-        }
+      Row({ space: 4 }) {
+        Checkbox({ name: 'add-variables' }).select(this.addMark === 'v')
+          .onChange((on: boolean) => this.addMark = on ? 'v' : (this.addMark === 'v' ? '' : this.addMark))
+        Text('使用变量').fontSize(14)
       }
       if (!scroll || this.keepsAsIs()) {
         Row({ space: 4 }) {
@@ -1981,25 +1971,14 @@ struct KeySwipesPage {
   variablesForm() {
     Column() {
       Text('插入变量').fontSize(22).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
-      ForEach(textVariableRows(clockOf(new Date())), (r: TextVariableRow, i: number) => {
-        Row({ space: 12 }) {
-          Text(`\${${r.name}}`).fontSize(15)
-          Text(VARIABLE_WORDS[i] ?? '').fontSize(14).fontColor(GREY).layoutWeight(1)
-          Text(r.now).fontSize(14).fontColor(GREY)
-        }
-        .width('100%')
-        .padding({ top: 12, bottom: 12 })
-        .onClick(() => this.insertVariable(r.name))
-        .id(`swipes-variable-${r.name}`)
-      }, (r: TextVariableRow) => r.name)
+      VariableRows({ name: 'swipes', put: (written: string) => this.insertVariable(written) })
     }
     .alignItems(HorizontalAlign.Start)
     .padding(24)
     .width('100%')
   }
 
-  private insertVariable(name: string): void {
-    const written = `\${${name}}`;
+  private insertVariable(written: string): void {
     const id = this.mode.substring(5);
     if (id === 'swipes-add-variables-now') {
       this.field = this.field + written;

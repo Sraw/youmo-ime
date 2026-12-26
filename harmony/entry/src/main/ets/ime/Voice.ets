@@ -2,7 +2,6 @@
 // samples to the Rust talk (libyoumo_ohos.so's Voice), and what the talk says to do done on the field, the layer over
 // the keys and the notice bar.
 import { audio } from '@kit.AudioKit';
-import { power, thermal } from '@kit.BasicServicesKit';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
@@ -17,6 +16,7 @@ import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { VoiceLost } from './VoiceLost';
+import { heatNow, powerModeNow, VoiceHeat } from './VoiceHeat';
 import { VoiceWait } from './VoiceWait';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
@@ -85,6 +85,7 @@ class VoiceInput {
   private typedAt: number = 0;
   private lost: VoiceLost = new VoiceLost();
   private wait: VoiceWait = new VoiceWait();
+  private readonly heat: VoiceHeat = new VoiceHeat();
   private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
@@ -393,7 +394,7 @@ class VoiceInput {
     };
     try {
       // a preview would take the place of what is selected, gone though the talk is cancelled: the layer alone shows it
-      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), !Typing.selecting(), talk)) {
+      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), !Typing.selecting() && !Typing.inTerminal(), talk)) {
         Typing.tell(NO_PACK);
         return;
       }
@@ -402,6 +403,7 @@ class VoiceInput {
       Typing.tell(NO_ENGINE);
       return;
     }
+    this.heat.watch((level: number, mode: number) => voice.heat(level, mode));
     // in first: the preview's own cursor ends what is typed
     if (Typing.composing()) {
       Typing.commitFirst();
@@ -409,7 +411,8 @@ class VoiceInput {
     const hooks: VoiceHooks = {
       field: '',
       restarted: (same: boolean, owns: boolean, started: boolean) => this.fieldChanged(same, owns, started),
-      taken: (gone: boolean) => this.taken(gone)
+      taken: (gone: boolean) => this.taken(gone),
+      asideWaits: () => this.lost.waits
     };
     Typing.voiceBegan(hooks);
     this.held.began(hold > 0);
@@ -587,6 +590,7 @@ class VoiceInput {
   // the layer gone and the microphone closed, [said] on the notice bar; of what a hidden keyboard cannot say only the
   // field left is kept for the next
   private ended(said: string): void {
+    this.heat.close();
     this.closeMicrophone();
     if (this.wait.over()) {
       this.staysIn();
@@ -684,19 +688,7 @@ function writeLast(root: string, lines: string[]): void {
 }
 
 function phoneNow(): string {
-  let mode = -1;
-  let heat = -1;
-  try {
-    mode = power.getPowerMode();
-  } catch (e) {
-    hilog.warn(DOMAIN, TAG, 'power: %{public}s', JSON.stringify(e));
-  }
-  try {
-    heat = thermal.getLevel();
-  } catch (e) {
-    hilog.warn(DOMAIN, TAG, 'heat: %{public}s', JSON.stringify(e));
-  }
-  return phoneLine(mode, heat);
+  return phoneLine(powerModeNow(), heatNow());
 }
 
 function basicMode(): boolean {

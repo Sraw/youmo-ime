@@ -83,7 +83,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
             typePairedTogether = false,
             chttransEnabled = chttrans,
             quickPhraseDirs = listOf(File(repo, "lib/ime-core/src/test/resources/host/quickphrase-fixture/user"), pkg).map(HostData::dir),
-            mine = if (mine) listOf("https://www.baidu.com" to "百度", "https://www.sina.com.cn" to "新浪").map { RsQuickPhraseEntry("wz", it.first, it.second, "") } else emptyList(),
+            mine = if (mine) listOf("https://www.baidu.com" to "百度", "https://www.sina.com.cn" to "新浪").map { RsQuickPhraseEntry("wz", it.first, it.second, "", false) } else emptyList(),
             used = emptyList(),
         )
     }

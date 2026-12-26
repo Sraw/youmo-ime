@@ -18,6 +18,14 @@ final class SlotList: UIScrollView {
         var said: String?
         /// Drawn in the text's place.
         var icon: UIImage?
+        /// Its text is another as time goes on.
+        var live = false
+
+        func same(as item: Item) -> Bool {
+            var now = item
+            if live { now.text = text }
+            return self == now
+        }
     }
 
     var picked: (Int) -> Void = { _ in }
@@ -114,7 +122,10 @@ final class SlotList: UIScrollView {
 
     func show(_ items: [Item], keepOffset: Bool = false) {
         // the same items keep a finger's press
-        if keepOffset, items == self.items { return }
+        if keepOffset, items.count == self.items.count, zip(items, self.items).allSatisfy({ $0.same(as: $1) }) {
+            for (i, item) in items.enumerated() where item.live { retitle(i, item.text) }
+            return
+        }
         let offset = contentOffset
         self.items = items
         (laneOf, rowStarts) = ([], [])
@@ -132,9 +143,34 @@ final class SlotList: UIScrollView {
         place(anew: true)
     }
 
+    /// The [i]th says [text]: nothing moves, and a finger on it stays.
+    func retitle(_ i: Int, _ text: String) {
+        guard items.indices.contains(i), items[i].text != text else { return }
+        items[i].text = text
+        guard let b = shown[i] else { return }
+        UIView.performWithoutAnimation {
+            b.setTitle(text, for: .normal)
+            b.layoutIfNeeded()
+        }
+    }
+
+    /// The rows in sight changed.
+    var scrolled: () -> Void = {}
+    private var told = 0..<0
+    /// A column's items in sight.
+    var inSight: Range<Int> {
+        guard rowHeight > 0 else { return 0..<0 }
+        let first = min(items.count, max(0, Int(((contentOffset.y + 1) / rowHeight).rounded(.down))))
+        return first..<min(items.count, max(first, Int(((contentOffset.y + bounds.height - 1) / rowHeight).rounded(.up))))
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         place(anew: false)
+        if lanes == 1, inSight != told {
+            told = inSight
+            scrolled()
+        }
     }
 
     // a column is short: all of it. A grid (a hundred symbols and more) has buttons for the rows in sight and one

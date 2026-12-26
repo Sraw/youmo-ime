@@ -44,6 +44,76 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertEqual(cell("clip-0").label, "hush", "隐藏敏感信息 off")
     }
 
+    /// 存为快速输入 of a clip, from the cards and from a search's hit: as it is, once; undone by 撤销.
+    // @Uat("TB-470")
+    func testAClipIsSavedAsAQuickPhrase() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "0"])
+        let book = try QuickPhrases(host: XCTUnwrap(ClipStore.host))
+        UIPasteboard.general.string = "gongyuan 三点\n门口见 "
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        func save(_ id: String) {
+            hold(cell(id))
+            app.buttons["clip-act-SaveQuickPhrase"].tap()
+        }
+        save("clip-0")
+        XCTAssertEqual(notice, "已存为快速输入")
+        XCTAssertEqual(try book.list().entries.map(\.content), ["gongyuan 三点\n门口见 "])
+        app.buttons["undo"].tap()
+        XCTAssertEqual(try book.list().entries, [])
+        app.buttons["clip-search"].tap()
+        for c in "gong" { app.buttons["clip-key-\(c)"].tap() }
+        XCTAssertTrue(cell("clip-hit-0").waitForExistence(timeout: 5), app.debugDescription)
+        save("clip-hit-0")
+        XCTAssertEqual(notice, "已存为快速输入")
+        save("clip-hit-0")
+        XCTAssertEqual(notice, "快速输入里已经有这一条")
+        XCTAssertEqual(try book.list().entries.count, 1)
+    }
+
+    /// 剪贴板 at the right of 文本编辑's row opens it in its place.
+    // @Uat("TB-471")
+    func testTheEditPanelOpensTheClipboard() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "2"])
+        h.controller.panels.act("cursor_move")
+        XCTAssertTrue(app.buttons["edit-back"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["edit-clipboard"].tap()
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["edit-back"].exists)
+        app.buttons["clip-back"].tap()
+        XCTAssertTrue(app.buttons["key-n"].isHittable)
+    }
+
+    /// The symbol panel's lock and the emoji page shown last are the same in the next process.
+    // @Uat("PAN-190")
+    func testTheLockAndTheEmojiPageAreKept() throws {
+        try launch()
+        app.buttons["key-symbols"].tap()
+        app.buttons["key-lock"].tap()
+        h.controller.panels.openKaomoji()
+        XCTAssertEqual(h.controller.keys.board, "Emoticon")
+        h.relaunch()
+        app.buttons["key-symbols"].tap()
+        XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["category-ascii"].tap()
+        for _ in 0..<2 { app.buttons["symbol-@"].tap() }
+        XCTAssertEqual(fieldText(), "@@", "locked still")
+        app.buttons["key-lock"].tap()
+        h.controller.panels.act("emoji")
+        XCTAssertEqual(h.controller.keys.board, "Emoticon")
+        h.controller.keys.board = "Emoji"
+        h.relaunch()
+        app.buttons["key-symbols"].tap()
+        app.buttons["category-ascii"].tap()
+        app.buttons["symbol-@"].tap()
+        XCTAssertNotEqual(h.controller.keys.board, "Symbol", "unlocked")
+        h.controller.panels.act("emoji")
+        XCTAssertEqual(h.controller.keys.board, "Emoji")
+        // a restored value of another board's
+        h.settings.set("Symbol", forKey: "last_picker_type")
+        XCTAssertEqual(EmojiPanel.last, "Emoji")
+    }
+
     private func until(_ what: String, line: UInt = #line, _ done: () -> Bool) {
         XCTAssertTrue(h.until(5, done), "\(what): \(app.debugDescription)", line: line)
     }

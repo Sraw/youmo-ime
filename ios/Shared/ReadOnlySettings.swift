@@ -13,7 +13,7 @@ final class ReadOnlySettings: UserDefaults {
     }
 
     // remembered by the keyboard by itself, not the user's change of a setting
-    private static let quiet: Set = ["last_other_input_method", "expanded_zones_hint_seen", "symbol_panel_category",
+    private static let quiet: Set = ["last_other_input_method", "expanded_zones_hint_seen", "symbol_panel_category", "last_picker_type",
                                      "key_lists", "key_swipes"]
 
     private let group: UserDefaults?

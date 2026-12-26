@@ -284,12 +284,11 @@ fn scroll_items(mut m: Members) -> R<OMap<String, Vec<ScrollItem>>> {
             let command = i.nullable_string("command", None)?;
             let o = match command {
                 Some(c) => ScrollItem::Command(c),
-                None => {
-                    let Some(text) = i.nullable_string("text", None)? else {
-                        return fail(item.line(), "an item is {\"text\"} or {\"command\"}");
-                    };
-                    ScrollItem::Text { text, as_is: i.bool("asIs", false)? }
-                }
+                None => match (i.nullable_string("text", None)?, i.nullable_string("variables", None)?) {
+                    (Some(text), None) => ScrollItem::Text { text, as_is: i.bool("asIs", false)? },
+                    (None, Some(template)) => ScrollItem::Variables(template),
+                    _ => return fail(item.line(), "an item is {\"text\"}, {\"variables\"} or {\"command\"}"),
+                },
             };
             i.done()?;
             list.push(o);

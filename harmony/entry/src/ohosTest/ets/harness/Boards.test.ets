@@ -13,7 +13,7 @@ import { afterCase, harnessCase, present } from './Strict';
 import { keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { AUX_CODE, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
+import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
@@ -273,6 +273,15 @@ export default function boardsHarnessTest() {
       const said = `${Typing.shown.candidates[0]}:${h.preedit()}`;
       h.close();
       expect(said).assertEqual('镇定:zhen ding ·jb');
+    }));
+    // @Uat("ST-681")
+    it('anAuxCodeTypedStraightOn', 0, async () => harnessCase('BoardsHarness/anAuxCodeTypedStraightOn', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN])],
+        [storedAs(SHUANGPIN_SCHEME), 'Xiaohe'], [storedAs(AUX_CODE), 'Hexing'], [storedAs(AUX_BUTTON), 'False'], [storedAs(AUX_DIRECT), 'True']));
+      taps(h, ['u', 'l', 'p', 'b', 'f']);
+      const said = `${Typing.shown.candidates[0]}:${h.preedit()}:${Typing.shown.auxCodeOffered}`;
+      h.close();
+      expect(said).assertEqual('双拼:shuang pin ·f:false');
     }));
     // @Uat("SP-108")
     it('luan17sSyllablesBesideTheCode', 0, async () => harnessCase('BoardsHarness/luan17sSyllablesBesideTheCode', async () => {
@@ -610,7 +619,7 @@ export default function boardsHarnessTest() {
       // in the way of the file that takes the times' place
       fileIo.mkdirSync(`${dir}/mine.used.new`, true);
       const files = new QuickPhrases(host);
-      const put = files.put(null, { key: 'dz', content: '北京', note: '', folder: '' }, 1);
+      const put = files.put(null, { key: 'dz', content: '北京', note: '', folder: '', variables: false }, 1);
       expect(put).assertTrue();
       expect(files.list().entries.map((e: QuickPhrase) => e.content).join()).assertEqual('北京');
       expect(fileIo.accessSync(`${dir}/mine.used`)).assertFalse();
@@ -621,7 +630,7 @@ export default function boardsHarnessTest() {
         const h = await KeyboardHarness.typing(new FakeField());
         const files = new QuickPhrases(`${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/host`);
         for (let i = 0; i < 20; i++) {
-          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '' }, i + 1);
+          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '', variables: false }, i + 1);
         }
         Typing.quickPhrase();
         h.settle();

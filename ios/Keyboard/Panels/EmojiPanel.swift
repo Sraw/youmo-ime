@@ -15,11 +15,11 @@ final class EmojiPanel: NSObject, UICollectionViewDataSource, UICollectionViewDe
     /// `Emoji`, `Emoticon` or `EmojiSearch` while shown.
     private(set) var board: String?
     /// The one of the two the emoji key opens: the last opened.
-    private(set) static var last = "Emoji"
-
-    #if DEBUG
-    static func resetForTests() { last = "Emoji" }
-    #endif
+    private(set) static var last: String {
+        get { Shared.settings?.string(forKey: lastKey) == "Emoticon" ? "Emoticon" : "Emoji" }
+        set { if newValue != last { Shared.settings?.set(newValue, forKey: lastKey) } }
+    }
+    private static let lastKey = "last_picker_type"
     private static let boards = ["Emoji", "Emoticon", "EmojiSearch"]
 
     let view = UIView()

@@ -117,8 +117,16 @@ private fun filterWay(
 
 private val auxMode = filterWay(
     EngineSettings.AUX_MODE, R.string.aux_mode, R.string.aux_mode_summary, EngineSettings.STROKE_HEAD, auxCode.notFor,
-    shown = { it[EngineSettings.AUX_CODE].let { on -> on != null && on != EngineSettings.AUX_OFF } }, via = EngineSettings.AUX_CODE,
+    shown = SettingConditions.shown(EngineSettings.AUX_MODE), via = EngineSettings.AUX_CODE,
 )
+
+private fun auxToggle(key: String, @StringRes title: Int, @StringRes summary: Int, notFor: List<String> = emptyList()) = InputMethodSettings.Toggle(
+    key, { it.getString(title) }, summary, notFor = notFor, shown = SettingConditions.shown(key), via = EngineSettings.AUX_CODE,
+)
+
+private val auxButton = auxToggle(EngineSettings.AUX_BUTTON, R.string.aux_button, R.string.aux_button_summary, auxCode.notFor)
+
+private val auxDirect = auxToggle(EngineSettings.AUX_DIRECT, R.string.aux_direct, R.string.aux_direct_summary)
 
 private val auxCodeImport = FileImport(
     AUX_CODE_IMPORT, R.string.aux_code_import, R.string.aux_code_import_none,
@@ -380,7 +388,9 @@ object InputMethodSettings {
                 Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = zhuyin),
                 Toggle(EngineSettings.ABBREVIATIONS, text(R.string.im_abbreviations), R.string.im_abbreviations_summary),
                 auxCode,
+                auxButton,
                 auxMode,
+                auxDirect,
                 auxCodeImport,
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),

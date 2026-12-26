@@ -22,6 +22,7 @@ mod pinyin;
 mod text;
 
 mod corrections;
+mod direct_aux;
 mod hints;
 mod learn_log;
 mod learning;

@@ -84,6 +84,7 @@ class PopupMotionTest {
         val ime: CoroutineScope = MainScope().also { imes += it }
         scope += ime.wrapToUniqueComponent()
         scope += PunctuationComponent()
+        scope += viewOfVariables().wrapToUniqueComponent()
         scope += popup
         val exactly = { size: Int -> View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY) }
         popup.root.measure(exactly(150), exactly(600))

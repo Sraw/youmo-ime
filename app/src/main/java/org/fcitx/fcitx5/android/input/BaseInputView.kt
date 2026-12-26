@@ -523,7 +523,10 @@ abstract class BaseInputView(
         var removed: QuickPhraseStore.Removed? = null
         fun act(act: CandidateMenu.Act) = when (act) {
             CandidateMenu.Phrase.COMMIT -> service.postFcitxJob { select(idx, text) }
-            CandidateMenu.Phrase.COPY -> copy(found.content)
+            CandidateMenu.Phrase.COPY -> service.lifecycleScope.launch {
+                // a phrase of variables as it is now
+                copy(fcitx.runOnReady { candidateNow(idx) } ?: found.content)
+            }
             CandidateMenu.Phrase.EDIT -> AppUtil.launchQuickPhraseEditor(context, found.entry)
             CandidateMenu.Phrase.DELETE -> quickPhraseChange { removed = QuickPhraseManager.remove(found.entry) }
             // after the deletion: an equal entry added meanwhile is kept as it is
@@ -608,8 +611,24 @@ abstract class BaseInputView(
     /** A menu of the keyboard's, unfocusable as the candidate menu is: closed by the touch gone down at [downTime], which then only closes it. */
     protected open fun keyboardMenuTakes(downTime: Long): Boolean = false
 
+    val live = LiveVariables()
+
+    private var screenOn = true
+
+    override fun onScreenStateChanged(screenState: Int) {
+        super.onScreenStateChanged(screenState)
+        screenOn = screenState == SCREEN_STATE_ON
+        live.seen(screenOn && windowVisibility == VISIBLE)
+    }
+
+    // a value drawn anew is no news to a screen reader
+    override fun notifySubtreeAccessibilityStateChanged(child: View, source: View, changeType: Int) {
+        if (!live.quiet) super.notifySubtreeAccessibilityStateChanged(child, source, changeType)
+    }
+
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
+        live.seen(screenOn && visibility == VISIBLE)
         if (visibility != VISIBLE) {
             candidateActionMenu?.dismiss()
             if (holdsUndo) service.offerHides()

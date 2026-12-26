@@ -18,10 +18,12 @@ import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayoutManager
+import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.LayoutHint
 import org.fcitx.fcitx5.android.input.candidates.CandidateViewHolder
+import org.fcitx.fcitx5.android.input.candidates.LiveCandidates
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.recyclerview.recyclerView
@@ -43,7 +45,16 @@ class PagedCandidatesUi(
     private var isVertical = false
 
     sealed class UiHolder(open val ui: Ui) : RecyclerView.ViewHolder(ui.root) {
-        class Candidate(override val ui: LabeledCandidateItemUi) : UiHolder(ui)
+        class Candidate(override val ui: LabeledCandidateItemUi) : UiHolder(ui), LiveCandidates.Cell {
+            override var at = -1
+            override var word = CandidateWord.Empty
+            var active = false
+
+            override fun current(word: CandidateWord) {
+                this.word = word
+                ui.current(word, active)
+            }
+        }
         class Pagination(override val ui: PaginationUi) : UiHolder(ui)
     }
 
@@ -81,6 +92,9 @@ class PagedCandidatesUi(
             when (holder) {
                 is UiHolder.Candidate -> {
                     val candidate = data.candidates[position]
+                    holder.at = position
+                    holder.word = candidate
+                    holder.active = position == data.cursorIndex
                     // the first is what space commits: the cursor's, already drawn selected
                     holder.ui.update(candidate, active = position == data.cursorIndex, first = position == data.cursorIndex)
                     holder.ui.root.setOnClickListener {
@@ -107,6 +121,7 @@ class PagedCandidatesUi(
 
         override fun onViewRecycled(holder: UiHolder) {
             if (holder is UiHolder.Candidate) {
+                holder.at = -1
                 holder.ui.root.setOnClickListener(null)
                 holder.ui.root.setOnLongClickListener(null)
             }

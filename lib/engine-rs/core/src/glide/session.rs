@@ -368,6 +368,14 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.shown(s)
     }
 
+    fn aux_by_key(&mut self, on: bool) -> Option<Snapshot> {
+        self.session.aux_by_key(on)
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        self.session.codes_over(text, hint)
+    }
+
     fn reads(&self, c: u16) -> bool {
         self.session.reads(c)
     }
@@ -439,6 +447,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         if self.other(index).is_some() { None } else { self.session.looked_up(self.inner(index)) }
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        if self.other(index).is_some() { None } else { self.session.template(self.inner(index)) }
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {

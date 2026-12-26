@@ -262,9 +262,10 @@ class InputMethodSettingsScreenTest {
     }
 
     @Test
-    @Uat("ST-515")
+    @Uat("ST-515", "ST-681")
     fun theAuxCodeImportShowsForAnImportedTable() {
-        val page = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.AUX_CODE to EngineSettings.AUX_OFF, EngineSettings.STROKE_SINGLES to "2"))
+        val page = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.AUX_CODE to EngineSettings.AUX_OFF, EngineSettings.STROKE_SINGLES to "2",
+            EngineSettings.AUX_BUTTON to "True", EngineSettings.AUX_DIRECT to "False"))
         val aux = page.findPreference<ListPreference>(EngineSettings.AUX_CODE)!!
         val import = page.findPreference<Preference>(AUX_CODE_IMPORT)!!
         val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
@@ -274,10 +275,13 @@ class InputMethodSettingsScreenTest {
         val tones = page.findPreference<ListPreference>(EngineSettings.TONE_MODE)!!
         assertEquals(mode.entries.map { it.toString() }, tones.entries.map { it.toString() })
         assertEquals("逐字 where nothing is stored", placeholder(R.string.filter_way_per_char), tones.entries[tones.findIndexOfValue(tones.value)].toString())
-        assertFalse(import.isVisible || mode.isVisible)
+        // two ways into the code, each switched for itself: both shown with a table
+        val (button, direct) = listOf(EngineSettings.AUX_BUTTON, EngineSettings.AUX_DIRECT).map { page.findPreference<SwitchPreferenceCompat>(it)!! }
+        assertTrue(button.isChecked && !direct.isChecked)
+        assertFalse(import.isVisible || mode.isVisible || button.isVisible || direct.isVisible)
         assertTrue(singles.isVisible)
         assertTrue(aux.callChangeListener(EngineSettings.AUX_ZIRANMA))
-        assertTrue(!import.isVisible && mode.isVisible)
+        assertTrue(!import.isVisible && mode.isVisible && button.isVisible && direct.isVisible)
         assertTrue(singles.isVisible)
         assertTrue(aux.callChangeListener(EngineSettings.AUX_IMPORTED))
         assertTrue(import.isVisible && singles.isVisible)

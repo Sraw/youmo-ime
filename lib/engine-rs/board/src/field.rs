@@ -133,6 +133,27 @@ fn marked_as_chat(traits: &EditorTraits, package: &str) -> Option<bool> {
     }
 }
 
+/// Apps that are a terminal, where the platform does not say so of the field but names its app (HarmonyOS; Android's
+/// field of no input class says it itself, whatever the app). Each name is of the app's page in AppGallery or of its own
+/// sources' `app.json5` (specs/pitfalls.md, Terminals, says which).
+const TERMINAL_APPS: [&str; 9] = [
+    "app.hackeris.hish",
+    "com.leantty.app",
+    "com.nashaofu.shell360",
+    "com.rssh.app",
+    "dev.hackeris.hish",
+    "dev.sshairy.sshairy",
+    "je.jia.termony",
+    "org.electerm.electerm",
+    "top.rwecho.cortexterminal",
+];
+
+/// Whether a box of [package] is a terminal's own: of plain text and with no placeholder, which its boxes for a host's
+/// name or a search have.
+pub fn terminal_box(package: &str, plain_text: bool, placeholder: &str) -> bool {
+    plain_text && placeholder.is_empty() && TERMINAL_APPS.contains(&package)
+}
+
 /// 回车键直接发送: how Return sends in a box of several lines of plain text whose Return types a new line, of the app
 /// [package]; `None` keeps [on_return]'s. A send the field declares or a known chat box takes, else a hardware Return in
 /// a short message's box; never a terminal's. The keyboard's 换行 ([newline_commits]) still breaks the line there.
@@ -206,6 +227,16 @@ impl ContextReads {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // @Uat("TM-14")
+    #[test]
+    fn a_terminals_own_box_is_told_by_its_app() {
+        let named = |package, plain, placeholder| terminal_box(package, plain, placeholder);
+        assert!(TERMINAL_APPS.iter().all(|app| named(app, true, "")));
+        assert!(!named("je.jia.termony", false, ""), "a password's or a number's");
+        assert!(!named("je.jia.termony", true, "主机"), "its box for a host");
+        assert!(!named("com.tencent.wechat", true, "") && !named("", true, ""));
+    }
 
     // @Uat("KB-370")
     #[test]

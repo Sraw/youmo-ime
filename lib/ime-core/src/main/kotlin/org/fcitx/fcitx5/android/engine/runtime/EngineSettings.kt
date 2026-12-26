@@ -67,6 +67,10 @@ data class EngineSettings(
     val auxCode: String = AUX_OFF,
     /** Its letters' way, as [strokeMode]. */
     val auxMode: String = STROKE_HEAD,
+    /** 候选栏显示「形」, and a hardware keyboard's ` with it. */
+    val auxButton: Boolean = true,
+    /** 双拼直接接着打: 双拼's last keys are the aux code too, without 形. */
+    val auxDirect: Boolean = false,
     /** The tones' way. */
     val toneMode: String = STROKE_PER_CHAR,
 ) {
@@ -107,6 +111,8 @@ data class EngineSettings(
             AUX_OFF, AUX_ZIRANMA, AUX_MORAN, AUX_MOQI, AUX_HEXING, AUX_HUMA, AUX_WUBI86, AUX_WUBI98, AUX_IMPORTED,
         )
         const val AUX_MODE = "AuxCodeMode"
+        const val AUX_BUTTON = "AuxCodeButton"
+        const val AUX_DIRECT = "AuxCodeDirect"
         const val TONE_MODE = "ToneMode"
 
         /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
