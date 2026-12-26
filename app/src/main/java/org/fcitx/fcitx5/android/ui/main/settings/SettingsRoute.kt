@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragm
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SwipeMarkPlacesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceBoardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodConfigFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
@@ -182,6 +183,9 @@ sealed class SettingsRoute : Parcelable {
     data object VoiceWriting : SettingsRoute()
 
     @Serializable
+    data object VoiceBoard : SettingsRoute()
+
+    @Serializable
     data object Search : SettingsRoute()
 
     companion object {
@@ -263,9 +267,8 @@ sealed class SettingsRoute : Parcelable {
             fragment<GestureSettingsFragment, Gestures> {
                 label = ctx.getString(R.string.gestures)
             }
-            fragment<VoiceWritingFragment, VoiceWriting> {
-                label = ctx.getString(R.string.voice_writing)
-            }
+            fragment<VoiceWritingFragment, VoiceWriting> { label = ctx.getString(R.string.voice_writing) }
+            fragment<VoiceBoardFragment, VoiceBoard> { label = ctx.getString(R.string.voice_board) }
             fragment<AddressSettingsFragment, Addresses> {
                 label = ctx.getString(R.string.address_suggestions)
             }

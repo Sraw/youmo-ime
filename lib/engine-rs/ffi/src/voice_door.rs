@@ -284,6 +284,7 @@ pub enum RsVoiceEvent {
     UserStop {
         now: i64,
     },
+    GoesOn,
     UserTypeShown {
         now: i64,
     },
@@ -630,6 +631,7 @@ fn voice_event(e: RsVoiceEvent) -> VoiceEvent {
         }
         RsVoiceEvent::Tick { now } => VoiceEvent::Tick { now },
         RsVoiceEvent::UserStop { now } => VoiceEvent::UserStop { now },
+        RsVoiceEvent::GoesOn => VoiceEvent::GoesOn,
         RsVoiceEvent::UserTypeShown { now } => VoiceEvent::UserTypeShown { now },
         RsVoiceEvent::UserCancel => VoiceEvent::UserCancel,
         RsVoiceEvent::Interrupted { now } => VoiceEvent::Interrupted { now },

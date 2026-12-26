@@ -166,9 +166,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private lateinit var decorView: View
     private lateinit var contentView: FrameLayout
     private var inputView: InputView? = null
+
+    /** A panel is open in 悬浮语音键盘's stead: it comes back as the panel closes. */
+    val overVoiceBoard get() = inputView?.voiceBoard?.aside == true
     private var candidatesView: CandidatesView? = null
 
-    private val navbarMgr = NavigationBarManager()
+    private val navbarMgr = NavigationBarManager { inputView?.voiceBoard?.shown == true }
 
     // a keyboard unplugged: on a device reporting a built-in keyboard the configuration stays the same
     @VisibleForTesting
@@ -269,6 +272,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     fun boardPlaced(placement: Set<String>) {
         window.window?.let { navbarMgr.place(it, placement) }
+    }
+
+    /** 悬浮语音键盘 came or went: what is under the bar is the app, or the keys. */
+    fun voiceBoardChanged() {
+        window.window?.let { navbarMgr.evaluate(it, inputDeviceMgr.isVirtualKeyboard) }
     }
 
     /** The system may paint the bar under the keys itself (NavbarTint.systemPaints): told what they end on. */
@@ -1339,6 +1347,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun wentIn(text: String, hidden: Boolean = dotted) {
         lastCommit.told(text, voiceAsk.putting, hidden || keepsNothing)
+        inputView?.voiceBoard?.wentIn(text, voice = voiceAsk.putting != null)
     }
 
     /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. */
@@ -2218,14 +2227,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val petCursorPoints = FloatArray(4)
 
     private fun petCursor(info: CursorAnchorInfo) {
-        val pet = inputView?.abovePet ?: return
+        val pet = inputView?.abovePet
+        val board = inputView?.voiceBoard?.takeIf { it.asksCursor }
+        if (pet == null && board == null) return
         petCursorPoints[0] = info.insertionMarkerHorizontal
         petCursorPoints[1] = info.insertionMarkerTop
         petCursorPoints[2] = info.insertionMarkerHorizontal
         petCursorPoints[3] = info.insertionMarkerBottom
-        if (petCursorPoints.any(Float::isNaN)) return pet.cursorAt(Float.NaN, Float.NaN, Float.NaN)
+        if (petCursorPoints.any(Float::isNaN)) return pet?.cursorAt(Float.NaN, Float.NaN, Float.NaN) ?: Unit
         info.matrix.mapPoints(petCursorPoints)
-        pet.cursorAt(petCursorPoints[0] - decorLocation[0], petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
+        board?.cursorAt(petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
+        pet?.cursorAt(petCursorPoints[0] - decorLocation[0], petCursorPoints[1] - decorLocation[1], petCursorPoints[3] - decorLocation[1])
     }
 
     private fun handleCursorUpdate(update: RustEditing.CursorUpdate) {
@@ -2372,7 +2384,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
-        if (!inputDeviceMgr.isVirtualKeyboard) return null
+        // nowhere on 悬浮语音键盘 for them
+        if (!inputDeviceMgr.isVirtualKeyboard || inputView?.voiceBoard?.shown == true) return null
         return InlineSuggestionsUi.request(this, ThemeManager.activeTheme)
     }
 

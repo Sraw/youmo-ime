@@ -170,6 +170,8 @@ pub enum VoiceEvent {
     Tick {
         now: i64,
     },
+    /// Begun by a press not known yet to be a tap: it was one, and the talk goes on as [RunConfig::as_it_goes].
+    GoesOn,
     /// Lifted, or tapped to end: the tail is heard out, what was said typed once recognized.
     UserStop {
         now: i64,
@@ -559,6 +561,13 @@ impl VoiceRun {
             VoiceEvent::Tick { now } => {
                 self.now = now;
                 self.tick(now);
+            }
+            VoiceEvent::GoesOn => {
+                // the talk is made anew by it as the models come in
+                self.config.as_it_goes = true;
+                if self.config.composes {
+                    self.talk.goes_on();
+                }
             }
             VoiceEvent::UserStop { now } => self.finish(now),
             VoiceEvent::UserTypeShown { now } => self.type_shown(now),

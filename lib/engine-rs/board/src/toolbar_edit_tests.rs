@@ -34,7 +34,7 @@ fn a_bar_never_arranged_has_the_panel_it_always_had_and_the_rest_hidden() {
     let page = ToolbarConfig::parse("").page(room(10), ALL);
     assert_eq!(keys(&page.slots.toolbar), ["undo", "redo", "cursor_move", "clipboard", "more"]);
     assert_eq!(keys(&page.slots.overflow), ["globe"]);
-    let panel = "theme input_method_settings key_settings keyboard one_handed floating habits clear_recent trad_simp \
+    let panel = "theme input_method_settings key_settings keyboard one_handed floating voice_board habits clear_recent trad_simp \
                  punctuation full_width";
     assert_eq!(keys(&page.layout.panel), panel.split_whitespace().collect::<Vec<_>>());
     let hidden = ["quick_input", "word_hint", "cursor_left", "cursor_right", "key_sound", "vibration"];
@@ -61,7 +61,7 @@ fn a_list_of_0_7_3_keeps_its_bar_and_what_it_took_off_is_hidden_unless_the_panel
 // @Uat("TB-392")
 #[test]
 fn till_the_user_moves_one_the_panel_repeats_its_own_that_are_on_the_bar() {
-    let own = "theme input_method_settings key_settings keyboard one_handed floating habits clear_recent trad_simp \
+    let own = "theme input_method_settings key_settings keyboard one_handed floating voice_board habits clear_recent trad_simp \
                punctuation full_width";
     let panel = |c: &ToolbarConfig, slots: i32| {
         let layout = c.layout(&Situation::everything(true));
@@ -72,7 +72,7 @@ fn till_the_user_moves_one_the_panel_repeats_its_own_that_are_on_the_bar() {
     assert_eq!(panel(&c, 9), format!("globe {own}"));
     assert_eq!(panel(&ToolbarConfig::parse(ARRANGED_073), 20), own);
     let moved = c.moved(Button::Undo, Place::Left, None, room(12), ALL).unwrap().config;
-    let one = "input_method_settings key_settings one_handed clear_recent trad_simp punctuation full_width";
+    let one = "input_method_settings key_settings one_handed voice_board clear_recent trad_simp punctuation full_width";
     assert_eq!(panel(&moved, 20), one, "the first change gives each one home, though it moved none of these");
     let stored = moved.serialize();
     assert!(stored.ends_with(",keyboard,undo,+"), "{stored}");
@@ -99,7 +99,7 @@ fn a_panel_may_have_some_of_its_own_first_and_repeat_only_some() {
 
 // what 0.7.3 reads: names after `-` or bare, any other token skipped
 fn read_073(raw: &str) -> Vec<(String, bool)> {
-    let known = |b: &&Button| ![Button::Globe, Button::KeySettings, Button::More].contains(b);
+    let known = |b: &&Button| ![Button::Globe, Button::KeySettings, Button::VoiceBoard, Button::More].contains(b);
     let mut missing: Vec<&str> = Button::settable().collect::<Vec<_>>().iter().filter(known).map(|b| b.key()).collect();
     let mut out = vec![];
     for token in raw.split(',') {

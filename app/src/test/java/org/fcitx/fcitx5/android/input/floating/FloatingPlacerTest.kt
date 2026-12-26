@@ -36,7 +36,7 @@ class FloatingPlacerTest {
         val context = RuntimeEnvironment.getApplication()
         val parent = View(context).apply { layout(0, 0, 1000, 2000) }
         val view = View(context).apply { layout(0, 1600, 1000, 2000) }
-        return FloatingPlacer(parent, view, landscape = false).also { it.onZone = { inZone -> zone += inZone } }
+        return FloatingPlacer(parent, view, FloatingStore.places(false)).also { it.onZone = { inZone -> zone += inZone } }
     }
 
     private val view = View(RuntimeEnvironment.getApplication())
@@ -47,7 +47,7 @@ class FloatingPlacerTest {
         view.layout(300, 1600, 700, 2000)
         view.translationX = 0f
         view.translationY = 0f
-        return FloatingPlacer(parent, view, landscape = false)
+        return FloatingPlacer(parent, view, FloatingStore.places(false))
     }
 
     @Test

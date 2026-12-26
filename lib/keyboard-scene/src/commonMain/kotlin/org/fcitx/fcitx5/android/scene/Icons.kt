@@ -23,7 +23,7 @@ object Icons {
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
         "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "singles", "tone-1", "tone-2", "tone-3", "tone-4",
         "candidate-2", "candidate-3", "new-line", "delete-word", "kaomoji", "clipboard-favorites", "switch-language", "switch-to-method",
-        "one-handed", "key-sound", "vibration",
+        "one-handed", "key-sound", "vibration", "voice-board",
     )
 
     /** A key's own (a layout's `icon=`, the keys the app draws an icon on). */
@@ -164,6 +164,7 @@ object Icons {
         "trad-simp-off" to Ink(3.11, 3.56, 20.89, 20.89),
         "undo" to Ink(2.0, 7.0, 22.47, 16.0),
         "voice" to Ink(5.0, 3.0, 19.0, 22.0),
+        "voice-board" to Ink(2.0, 4.0, 22.0, 20.0),
         "word-hint" to Ink(2.46, 3.0, 23.0, 22.5),
         "word-hint-off" to Ink(0.75, 8.25, 23.25, 15.75),
     )
@@ -186,7 +187,7 @@ object Icons {
         "trad-simp-off", "full-width", "full-width-off", "punctuation", "punctuation-off", "prediction", "prediction-off", "floating",
         "one-handed", "habits-off", "clear-recent", "theme", "input-method-settings", "choose-keyboard", "quick-input", "handwriting",
         "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right", "key-sound", "key-sound-off", "vibration",
-        "vibration-off", "language", "keyboard-settings", "more", "candidates-expand", "candidates-collapse", "predictions-close",
+        "vibration-off", "language", "keyboard-settings", "voice-board", "more", "candidates-expand", "candidates-collapse", "predictions-close",
         "app-settings", "clipboard-search", "lock", "lock-open",
     )
 

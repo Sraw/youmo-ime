@@ -147,6 +147,7 @@ pub mod two_finger;
 pub mod typing;
 pub mod view_rebuild;
 pub mod voice_ask;
+pub mod voice_board;
 pub mod watched;
 pub mod word_before;
 pub mod written;

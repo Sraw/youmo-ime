@@ -245,6 +245,11 @@ class VoiceSession(
         tell(RsVoiceEvent.UserStop(at))
     }
 
+    /** Begun held, found a tap: typed as it is said from here. */
+    fun goesOn() {
+        if (!over && !stopped && composes) tell(RsVoiceEvent.GoesOn)
+    }
+
     /**
      * Tapped to end: what shows is typed now, nothing more recorded or recognized, and what the talk still had on its way
      * dropped; but what was said while the models loaded is recognized first, as after a lift. [at]: uptime ms of the tap.

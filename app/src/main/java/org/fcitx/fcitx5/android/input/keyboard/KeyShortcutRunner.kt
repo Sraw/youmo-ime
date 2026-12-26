@@ -154,7 +154,7 @@ class KeyShortcutRunner(
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
             KeyCommand.FilterKind, KeyCommand.Toolbar, KeyCommand.Panel,
             KeyCommand.CursorLeft, KeyCommand.CursorRight, KeyCommand.CursorUp, KeyCommand.CursorDown,
-            KeyCommand.OneHanded, KeyCommand.KeySound, KeyCommand.KeyVibration,
+            KeyCommand.OneHanded, KeyCommand.KeySound, KeyCommand.KeyVibration, KeyCommand.VoiceBoard,
             KeyCommand.Kaomoji, KeyCommand.ClipboardFavorites, KeyCommand.NewLine,
             // CommonKeyActionListener's, on the engine's thread
             KeyCommand.Chaizi, KeyCommand.RepeatCommit, KeyCommand.Candidate2, KeyCommand.Candidate3, KeyCommand.DeleteWord,
@@ -216,6 +216,7 @@ class KeyShortcutRunner(
             KeyCommand.OneHanded to ToolbarButton.OneHanded,
             KeyCommand.KeySound to ToolbarButton.KeySound,
             KeyCommand.KeyVibration to ToolbarButton.Vibration,
+            KeyCommand.VoiceBoard to ToolbarButton.VoiceBoard,
         )
 
         /** What was typed is typed again on the same alone, as the host does it. */

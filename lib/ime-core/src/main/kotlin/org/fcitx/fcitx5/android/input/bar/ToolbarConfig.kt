@@ -58,7 +58,10 @@ enum class ToolbarButton(val key: String) {
     Globe("globe"),
 
     /** 按键: its settings page. */
-    KeySettings("key_settings");
+    KeySettings("key_settings"),
+
+    /** 悬浮语音键盘. */
+    VoiceBoard("voice_board");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }

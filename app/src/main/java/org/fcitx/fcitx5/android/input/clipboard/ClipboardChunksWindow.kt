@@ -88,7 +88,7 @@ class ClipboardChunksWindow(
             if (!service.pasteText(it, sensitive)) return@ClipboardChunksUi
             // now, not when it closes as the panel's: no list here to shift under the finger
             if (moveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(id)) }
-            if (ClipboardWindow.returnsAfterPaste(returnAfterPaste)) windowManager.attachWindow(KeyboardWindow)
+            if (ClipboardWindow.returnsAfterPaste(returnAfterPaste || service.overVoiceBoard)) windowManager.attachWindow(KeyboardWindow)
         }
     }
 

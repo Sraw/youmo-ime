@@ -139,7 +139,7 @@ abstract class BaseInputView(
     }
 
     // the events that close the menu are no longer collected: its index would age unchecked, the chip's undo with it
-    protected fun dismissPopups() {
+    fun dismissPopups() {
         candidateActionMenu?.dismiss()
         undoChip?.dismiss()
     }
@@ -162,6 +162,9 @@ abstract class BaseInputView(
     private var undoChip: UndoChip? = null
 
     protected open val undoAnchor: View get() = this
+
+    /** Shown whenever a notice may be. */
+    protected open val noticeHost: View get() = undoAnchor
 
     /** Used instead when over [undoAnchor] it would hide candidates. */
     protected open val undoAbove: View get() = this
@@ -243,7 +246,7 @@ abstract class BaseInputView(
         // said twice, which crossfades in the same chip and looks like one
         Timber.i("say")
         chipTyping.chipShown()
-        val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
+        val chip = undoChip ?: UndoChip(noticeHost, theme, ::undoPlace).also {
             it.placed = ::noticePlaced
             undoChip = it
         }

@@ -171,7 +171,10 @@ enum class KeyCommand(
     /* This and the two after it are the toolbar's. */
     OneHanded("one_handed", Group.Keyboard),
     KeySound("key_sound", Group.Switch),
-    KeyVibration("vibration", Group.Switch);
+    KeyVibration("vibration", Group.Switch),
+
+    /** 悬浮语音键盘 opened, or closed again. */
+    VoiceBoard("voice_board", Group.Keyboard);
 
     /** The board crate's `shortcut::Group`: what a command is, listed under it in this order; [key] its door's. */
     enum class Group(val key: String) { Edit("edit"), Cursor("cursor"), Panel("panel"), Keyboard("keyboard"), Switch("switch"), Stroke("stroke") }

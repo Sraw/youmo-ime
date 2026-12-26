@@ -1287,3 +1287,40 @@ fn what_follows_a_number_typed_in_digits_is_typed_once() {
         assert_eq!(Some(t(rest)), talk.rest(Some(&t(raw)), true), "{typed}");
     }
 }
+
+// 悬浮语音键盘: a press opens the microphone before it is known to be a tap; told before the models come in or after,
+// the talk types what is settled as one begun so
+// @Uat("VO-127")
+#[test]
+fn a_press_found_a_tap_goes_on_as_a_talk_that_types_as_it_goes() {
+    #[derive(Clone, Copy)]
+    enum Told {
+        FromTheStart,
+        BeforeLoaded,
+        AfterLoaded,
+        Never,
+    }
+    let typed_as_said = |told: Told| {
+        let mut x = executor(Field::Other);
+        x.run = run_as(Field::Other, false, true, matches!(told, Told::FromTheStart));
+        if matches!(told, Told::BeforeLoaded) {
+            x.push(VoiceEvent::GoesOn);
+        }
+        x.push(loaded(Engine::Base));
+        if matches!(told, Told::AfterLoaded) {
+            x.push(VoiceEvent::GoesOn);
+        }
+        x.talk(20);
+        for s in ["今天天气很好。", "我们去公园"] {
+            let result = SegmentResult { text: t(s), first_time: Some(0.1) };
+            x.push(VoiceEvent::Endpoint { result, heard: Heard { nbest: vec![t(s)], scores: vec![0.0], text: t(s) } });
+        }
+        let typed = |o: &VoiceOp| if let VoiceOp::Compose { typed, .. } = o { Some(typed.clone()) } else { None };
+        x.log.iter().filter_map(typed).collect::<Vec<_>>().concat()
+    };
+    let begun_so = typed_as_said(Told::FromTheStart);
+    assert!(!begun_so.is_empty());
+    assert_eq!(begun_so, typed_as_said(Told::BeforeLoaded));
+    assert_eq!(begun_so, typed_as_said(Told::AfterLoaded));
+    assert!(typed_as_said(Told::Never).is_empty(), "held, all of it goes in at the lift");
+}

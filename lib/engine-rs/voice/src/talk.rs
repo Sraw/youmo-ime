@@ -68,6 +68,11 @@ impl VoiceTalk {
         }
     }
 
+    /// A press let go of at once goes on with no finger: what is settled is typed as it is said from here.
+    pub fn goes_on(&mut self) {
+        self.as_it_goes = true;
+    }
+
     /// 标点换成空格: what it gives out has a space for each run of marks, none at its end.
     pub fn spaced(mut self, on: bool) -> Self {
         self.spaces = on;

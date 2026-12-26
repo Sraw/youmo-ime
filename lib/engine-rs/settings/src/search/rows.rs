@@ -497,6 +497,9 @@ pub const ROWS: &[Row] = &[
     ),
     row("voice_marks_as_spaces", "voice_marks_as_spaces", "voice_marks_as_spaces_summary", &[]),
     row("voice_unit_symbols", "voice_unit_symbols", "voice_unit_symbols_summary", &[]),
+    row("voice_board_slots", "voice_board_slots", "", &[]),
+    row("voice_board_undo", "voice_board_undo", "", &[]),
+    row("voice_board_place_reset", "voice_board_place_reset", "", &[]),
     // 声音与振动
     row(
         "haptic_on_keypress",
@@ -642,6 +645,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("one_handed", "one_handed"),
     ("key_sound", "toolbar_key_sound"),
     ("vibration", "toolbar_vibration"),
+    ("voice_board", "voice_board"),
 ];
 
 /// Five alike would fill the list.

@@ -12,7 +12,18 @@ import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard.Spot
 import splitties.dimensions.dp
 
 /** Laid out at the bottom and moved by translation, so a drag lays nothing out again. */
-class FloatingPlacer(private val parent: View, private val view: View, private val landscape: Boolean) {
+class FloatingPlacer(
+    private val parent: View,
+    private val view: View,
+    private val places: Places,
+    /** Dragged on down past the bottom, let go docks it. */
+    private val docks: Boolean = true,
+) {
+
+    interface Places {
+        fun spot(): Spot
+        fun keep(spot: Spot)
+    }
 
     // a share of its room each way: no object a move of the finger
     private var spotX = 0f
@@ -25,7 +36,7 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
         }
 
     init {
-        spot = FloatingStore.spot(landscape)
+        spot = places.spot()
     }
 
     var bottomInset = 0
@@ -54,7 +65,7 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
     private val dock = RustFloatingDrag(view.context.dp(DOCK_SLOP_DP).toFloat())
 
     // the docking zone's mark shows there
-    private val markHeight = view.context.dp(DOCK_MARK_DP)
+    private val markHeight = if (docks) view.context.dp(DOCK_MARK_DP) else 0
 
     var onZone: (Boolean) -> Unit = {}
 
@@ -69,6 +80,13 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
     fun place() {
         val (left, top) = RustFloating.place(spot, view.width.toFloat(), view.height.toFloat(), parent.width.toFloat(), room)
         placeAt(left, top, null)
+    }
+
+    /** Not kept: where it goes till dragged. */
+    fun placeAt(spot: Spot) {
+        this.spot = spot
+        // the first layout's listeners are told before it counts as laid out
+        if (view.width > 0) place()
     }
 
     private fun placeAt(left: Float, top: Float, growsDown: Boolean?) {
@@ -99,7 +117,7 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
         // Kept, no finger is down: the next drag starts afresh, else it stuck for the slack
         dock.start(slack = if (keep) 0f else fingerY - (view.top + view.translationY + gripY))
         moved = !keep
-        if (keep) FloatingStore.keepSpot(landscape, spot)
+        if (keep) places.keep(spot)
     }
 
     /**
@@ -108,14 +126,14 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
      */
     fun drop(lifted: Boolean): Boolean {
         val inZone = dock.inZone
-        val docks = lifted && inZone
+        val docked = docks && lifted && inZone
         dock.start()
         if (inZone) onZone(false)
-        if (moved && !docks) FloatingStore.keepSpot(landscape, spot)
+        if (moved && !docked) places.keep(spot)
         moved = false
         // the floating code strip, hidden while dragged, shows again on one (InputView)
         view.invalidate()
-        return docks
+        return docked
     }
 
     /** In the room: from [topInset]. */
@@ -123,7 +141,7 @@ class FloatingPlacer(private val parent: View, private val view: View, private v
         spot = RustFloating.spot(left, top, w, h, parent.width.toFloat(), room)
     }
 
-    fun keep() = FloatingStore.keepSpot(landscape, spot)
+    fun keep() = places.keep(spot)
 
     companion object {
         /** At the bottom when a drag began, how far on down it goes into the docking zone. */

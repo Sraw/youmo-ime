@@ -675,6 +675,13 @@ pub const OHOS: Platform = Platform {
             "voice_writing_summary",
             &[section("", &["voice_unit_symbols"])],
         ),
+        under(
+            "Voice",
+            "VoiceBoard",
+            "voice_board",
+            "voice_board_summary",
+            &[section("", &["voice_board_slots", "voice_board_undo", "voice_board_place_reset"])],
+        ),
         SOUND,
         CLIPBOARD,
         under(

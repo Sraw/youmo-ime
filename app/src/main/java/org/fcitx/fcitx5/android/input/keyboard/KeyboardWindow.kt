@@ -343,6 +343,9 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     val lettersShown get() = KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name
 
+    /** 数字键盘 opened over the letters. */
+    val numberShown get() = currentKeyboard is NumberKeyboard
+
     /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the wide screen's side area goes beside it. */
     val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
 

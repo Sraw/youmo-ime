@@ -97,6 +97,7 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.OneHanded -> KeyShortcutLooks(R.string.one_handed, R.drawable.ic_baseline_pan_tool_24, R.string.shortcut_mark_one_handed)
             KeyCommand.KeySound -> KeyShortcutLooks(R.string.toolbar_key_sound, R.drawable.ic_baseline_volume_up_24, R.string.shortcut_mark_key_sound)
             KeyCommand.KeyVibration -> KeyShortcutLooks(R.string.toolbar_vibration, R.drawable.ic_baseline_vibration_24, R.string.shortcut_mark_key_vibration)
+            KeyCommand.VoiceBoard -> KeyShortcutLooks(R.string.voice_board, R.drawable.ic_voice_board, R.string.shortcut_mark_voice_board)
         }
 
         // SwipeFates reads it off the main thread: a list swapped whole, at worst a map made twice

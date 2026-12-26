@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.HardwareKeyboardFragme
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceBoardFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.ShuangpinSchemesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
@@ -137,6 +138,10 @@ object SettingsPages {
         SettingsRoute.VoiceWriting::class.java to Source.Hand(
             SettingsRoute.VoiceWriting, R.string.voice_writing, VoiceWritingFragment, under = listOf(R.string.voice_settings, R.string.section_voice_text),
             summary = R.string.voice_writing_summary,
+        ),
+        SettingsRoute.VoiceBoard::class.java to Source.Hand(
+            SettingsRoute.VoiceBoard, R.string.voice_board, VoiceBoardFragment, under = listOf(R.string.voice_settings, R.string.section_voice_talk),
+            summary = R.string.voice_board_summary,
         ),
         SettingsRoute.SoundAndVibration::class.java to Source.Managed(SettingsRoute.SoundAndVibration, R.string.section_sound_and_vibration, { SoundSettingsFragment.build(it) }),
         SettingsRoute.Clipboard::class.java to Source.Managed(SettingsRoute.Clipboard, R.string.clipboard_and_emoji, { ClipboardSettingsFragment.build(it) }),

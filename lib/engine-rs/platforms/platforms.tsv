@@ -27,6 +27,11 @@ ohos	设置	button_vibration_long_press_amplitude	经由 harmony/entry/src/main/
 ohos	设置	keyboard_style_portrait	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
 ohos	设置	keyboard_style_landscape	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
 ohos	设置	toolbar_buttons	经由 harmony/entry/src/main/ets/common/Settings.ets text(chosen(app, ime), TOOLBAR_BUTTONS)
+ohos	设置	voice_board_on	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets flag(VOICE_BOARD_ON)
+ohos	设置	voice_board_portrait_x	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	voice_board_portrait_y	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	voice_board_landscape_x	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
+ohos	设置	voice_board_landscape_y	经由 harmony/entry/src/main/ets/ime/VoiceBoard.ets voiceSpotKeys(landscape).map(
 ohos	设置	floating_portrait_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
 ohos	设置	floating_landscape_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
 ohos	设置	floating_portrait_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])
@@ -106,6 +111,12 @@ ios	设置	landscape_under_cutout	缺 P111
 ios	设置	split_dock	缺 P111
 ios	设置	wide_side	缺 P111
 ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_slots	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_undo	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_portrait_x	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_portrait_y	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_landscape_x	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_board_landscape_y	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_end_mark	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_marks_as_spaces	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_pause_playback	做不到 键盘扩展用不了麦克风，没有语音输入
@@ -133,10 +144,12 @@ ios	命令	redo	做不到 键盘扩展不能叫应用撤销
 ios	命令	voice	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	命令	handwriting	做不到 iPhone 不做手写（用户定）
 ios	命令	floating	做不到 键盘扩展画不到自己的框外面，没有悬浮键盘
+ios	命令	voice_board	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	按钮	undo	做不到 键盘扩展不能叫应用撤销
 ios	按钮	redo	做不到 键盘扩展不能叫应用撤销
 ios	按钮	voice	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	按钮	handwriting	做不到 iPhone 不做手写（用户定）
+ios	按钮	voice_board	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	按钮	floating	做不到 键盘扩展画不到自己的框外面，没有悬浮键盘
 ios	按钮	theme	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
 ios	按钮	input_method_settings	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
