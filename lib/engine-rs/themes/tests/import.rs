@@ -759,16 +759,20 @@ fn a_skin_let_go_stops_and_leaves_nothing() {
         ("backgrounds/c.png", b"3"),
     ];
     let file = p.file("a.zip", &files);
-    let open = |after| {
+    let open_file = |file: &Path, after| {
         let codec = LetGo { after, asked: Default::default() };
-        let o = open(&file, "a.zip", &p.themes(), Import::default(), &codec);
+        let o = open(file, "a.zip", &p.themes(), Import::default(), &codec);
         (o, codec.asked.into_inner())
     };
-    let (o, all) = open(usize::MAX);
+    let (o, all) = open_file(&file, usize::MAX);
     assert!(all >= 3, "{all}");
     give_up(&p.themes(), &o.unwrap().dir);
-    let (o, asked) = open(1);
+    let (o, asked) = open_file(&file, 1);
     assert!(matches!(o, Err(Refused::Skin(e)) if e.reason == Reason::Broken));
     assert_eq!(asked, 1);
+    let own = ["a.png", "b.png", "c.png"].iter().fold(yaml.to_string(), |y, n| y.replace(n, "0x808080"));
+    let colours = p.file("b.zip", &[("a.trime.yaml", own.as_bytes())]);
+    give_up(&p.themes(), &open_file(&colours, 1).0.unwrap().dir);
+    assert!(open_file(&colours, 0).0.is_err());
     assert_eq!(fs::read_dir(p.themes()).unwrap().count(), 0);
 }

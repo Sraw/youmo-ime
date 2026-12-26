@@ -37,7 +37,8 @@ fn fail<T>(reason: Reason, detail: &str) -> R<T> {
 pub fn convert(bytes: &[u8], file_name: &str, codec: &dyn Codec, until: Instant, scratch: &Path) -> R<SkinConversion> {
     let platform = Platform { codec, until, stopped: Cell::new(false), scratch };
     let converted = converter::convert(&entries(bytes, file_name)?, &platform, file_name);
-    if platform.stopped.get() { fail(Reason::Broken, "timed out") } else { converted }
+    // asked once more: one of colours alone reads no picture
+    if platform.stopped.get() || platform.late() { fail(Reason::Broken, "timed out") } else { converted }
 }
 
 /// An image as PNG, halved till within its bytes where it may be (a picture, the preview).
