@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.core.putPunctuationTable
 import org.fcitx.fcitx5.android.core.startedHost
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
 import org.fcitx.fcitx5.android.host.ModuleConfigs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
@@ -47,9 +46,7 @@ class PunctuationMapUatTest {
         if (::h.isInitialized) h.close()
         if (::fcitx.isInitialized) fcitx.stop()
         home.deleteRecursively()
-        // cached for the process
-        PunctuationManager.forget()
-        // kept for the process too: else a later InputView reads this test's comma
+        // kept for the process: else a later InputView reads this test's comma
         PunctuationStartKeys.forget(appContext)
     }
 
@@ -68,7 +65,7 @@ class PunctuationMapUatTest {
         runBlocking {
             // the built-in one is not among the test's assets
             fcitx.putPunctuationTable(home, listOf(PunctuationMapEntry(",", "、", "")))
-            assertEquals(listOf(PunctuationMapEntry(",", "、", "")), fcitx.punctuationMap("zh_CN"))
+            assertEquals(mapOf("," to "、"), fcitx.punctuationCached)
         }
         h = KeyboardHarness(host = fcitx)
         h.service.postFcitxJob { activate(1, "org.example.app") }
@@ -84,7 +81,6 @@ class PunctuationMapUatTest {
     fun afterALetterTheCommaShowsTheHalfWidthItTypes() {
         for (on in listOf(true, false)) {
             home.deleteRecursively()
-            PunctuationManager.forget()
             File(home, "config/" + ModuleConfigs.PUNCTUATION).apply { parentFile!!.mkdirs() }
                 .writeText("HalfWidthPuncAfterLetterOrNumber=" + (if (on) "True" else "False") + "\n")
             fcitx = startedHost(TinyEngine(home))

@@ -41,7 +41,7 @@ struct ClipboardView: View {
             Section {
                 flag("记录剪贴板历史", "打开键盘的剪贴板面板时，把刚复制的文字记进「最近」", ClipSettings.onKey, settings.on)
                 HStack {
-                    PanelLabel(title: "剪贴板历史记录上限", summary: settings.limit == ClipSettings.unlimited ?
+                    SettingLabel(title: "剪贴板历史记录上限", summary: settings.limit == ClipSettings.unlimited ?
                         "无上限。条数太多可能会影响性能" : "留空是无上限，0 是不留")
                     TextField("无上限", text: $limit)
                         .keyboardType(.numberPad)
@@ -140,7 +140,7 @@ struct ClipboardView: View {
             settings = ClipSettings()
             // the dots
             load()
-        })) { PanelLabel(title: title, summary: summary) }
+        })) { SettingLabel(title: title, summary: summary) }
         .accessibilityIdentifier("setting-\(key)")
         .searched(key)
     }

@@ -9,7 +9,4 @@ object HardwareShortcuts {
     enum class Key { SHIFT, CTRL, SPACE, OTHER }
 
     enum class Action { TOGGLE, NEXT }
-
-    /** fcitx's ModifierOnlyKeyTimeout. */
-    const val TAP_MS = 250L
 }

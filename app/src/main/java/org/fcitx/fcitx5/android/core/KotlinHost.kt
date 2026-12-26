@@ -267,7 +267,6 @@ class KotlinHost(
     override suspend fun voiceRemember(ask: VoiceEdits.Ask) = withContext(dispatcher) { bridge.engines.voiceRemember(ask) }
     override suspend fun voiceForget(ask: VoiceEdits.Ask) = withContext(dispatcher) { bridge.engines.voiceForget(ask) }
     override suspend fun blockUserWord(text: String, pinyin: String) = withContext(dispatcher) { bridge.engines.blockWord(text, pinyin) }
-    override suspend fun removeUserWords(words: List<UserWord>) = withContext(dispatcher) { bridge.engines.removeWords(words) }
     override suspend fun englishWords() = withContext(dispatcher) { bridge.engines.englishWords() }
     override suspend fun addEnglishWord(text: String) = withContext(dispatcher) { bridge.engines.addEnglishWord(text) }
     override suspend fun importUserWords(lines: Sequence<String>, fileName: String) = withContext(dispatcher) { bridge.engines.importWords(lines, fileName) }
@@ -378,10 +377,6 @@ class KotlinHost(
         val text = options.text()
         writer?.write(EngineOptions.PATH) { text }
         configure(options, standIn = !optionsRead)
-    }
-
-    override suspend fun punctuationMap(lang: String) = withContext(dispatcher) {
-        if (lang != ZH_CN) emptyList() else punctuationMaps.load(ZH_CN)
     }
 
     override suspend fun triggerQuickPhrase() = onHost {

@@ -276,15 +276,4 @@ final class WordPagesTests: XCTestCase {
         let merged = MergedSeen(path: "/d/merged.ymd", stamp: "1", token: "t", stale: false)
         XCTAssertTrue(told(KeyboardSettings(level: "", merged: merged), was: .opened) == (["texts"], true), "并入基础词库's file")
     }
-
-    func testLongPress() {
-        let suite = "WordPagesTests"
-        let settings = UserDefaults(suiteName: suite)!
-        defer { settings.removePersistentDomain(forName: suite) }
-        XCTAssertEqual(Shared.longPressAfter(in: settings), 0.3)
-        for (ms, s) in [(200, 0.2), (0, 0.1), (5000, 1)] {
-            settings.set(ms, forKey: "keyboard_long_press_delay")
-            XCTAssertEqual(Shared.longPressAfter(in: settings), s)
-        }
-    }
 }

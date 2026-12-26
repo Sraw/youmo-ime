@@ -24,6 +24,8 @@ import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPreset
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.scene.Op
 import org.fcitx.fcitx5.android.scene.rules.KeyMarkYield
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -314,7 +316,7 @@ class ZhuyinSceneGesturesTest {
                     assertEquals(20, grid.size)
                     val rows = grid.groupBy { it.bounds.top }.toSortedMap().values.map { r -> r.sortedBy { it.bounds.left }.joinToString(" ") { "${it.id}=${it.label}" } }
                     ZhuyinKeys.GROUP_SYMBOLS.forEachIndexed { g, symbols ->
-                        assertEquals(ZhuyinShortcutNames.nineKey("${g + 1}"), (h.key(symbols) as SceneShownKey).node.shortcut)
+                        assertEquals(KeyShortcuts.charKey(KeyShortcutPreset.ZHUYIN_NINE, "${g + 1}"), (h.key(symbols) as SceneShownKey).node.shortcut)
                     }
                     val slot = h.keyNamed("r4c4")
                     rows + listOf("ㄅㄉㄚ", "ˇ", "?").map { "$it ${h.key(it).textSize(it)}" } + "slot ${slot.textSize(slot.label)}"
@@ -363,7 +365,7 @@ class ZhuyinSceneGesturesTest {
             keys.forEach { assertEquals(DACHEN_QWERTY.getValue(it.id!!.single()).toString(), it.label) }
             val rows = keys.groupBy { it.bounds.top }.toSortedMap().values.map { r -> r.sortedBy { it.bounds.left }.joinToString("") { it.id!! } }
             assertEquals(listOf("1234567890-", "qwertyuiop", "asdfghjkl;", "zxcvbnm,./"), rows)
-            keys.forEach { assertEquals(ZhuyinShortcutNames.fullKey(it.id!!.single()), (it as SceneShownKey).node.shortcut) }
+            keys.forEach { assertEquals(KeyShortcuts.charKey(KeyShortcutPreset.ZHUYIN_FULL, it.id!!.lowercase()), (it as SceneShownKey).node.shortcut) }
             h.api.calls.clear()
             for (face in listOf("ㄅ", "ˊ", "˙", "ㄥ")) h.tap(h.key(face))
             val sent = h.api.calls.mapNotNull { Regex("sendKey\\(sym=(\\d+),.*up=false").find(it)?.groupValues?.get(1)?.toInt() }

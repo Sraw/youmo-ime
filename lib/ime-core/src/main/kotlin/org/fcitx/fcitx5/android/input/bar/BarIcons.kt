@@ -169,7 +169,7 @@ object BarIcons {
 
     val menuStates: List<Icon> get() = listOf(TOOLBAR_EXPAND, TOOLBAR_COLLAPSE)
 
-    /** By fcitx's icon name (chinese-addons' four, on and off); null for unikey's, absent here, or unknown. */
+    /** By fcitx's icon name (chinese-addons' four, on and off; no engine gives 联想's any more, but themes have its pictures); null for another. */
     fun engine(icon: String): Icon? = ENGINE[icon]
 
     private val ENGINE = mapOf(

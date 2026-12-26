@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
@@ -194,7 +195,7 @@ class EngineReplay(
         engines.learning(im, op, core::shownText) { event, index, text -> core.actOnCandidate(index, event, text).also { flush() } }.also { pause() }
 
     /** A glide across [keys]' centres on [layout], as the keyboard hands it to the engine (UatEngines.glide). */
-    fun glide(keys: String, layout: GlideLayout = GlideLayout.QWERTY, shift: Boolean = false) {
+    fun glide(keys: String, layout: GlideLayout = GlideLayouts.QWERTY, shift: Boolean = false) {
         key(symOf(Keyboard.GLIDE), virtual = true, payload = UatEngines.glide(engines, im, keys, layout, shift))
         pause()
     }

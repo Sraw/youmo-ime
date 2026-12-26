@@ -4,15 +4,10 @@
  */
 package org.fcitx.fcitx5.android.data.pinyin
 
-import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.core.HostConfigDir
-import org.fcitx.fcitx5.android.core.InUse
 import org.fcitx.fcitx5.android.core.withEngineLibrary
+import org.fcitx.fcitx5.android.data.UserFile
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
-import org.fcitx.fcitx5.android.engine.platform.jvm.replaceFile
-import org.fcitx.fcitx5.android.host.ConfigHome
-import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -20,24 +15,14 @@ import java.io.OutputStream
 /** Where fcitx5-chinese-addons kept them and the engine reads them. */
 object CustomPhraseManager {
 
-    // in fcitx's data, the app's own once an older build's is moved in
-    private fun file() = file(HostConfigDir.inUse(ConfigHome.DATA))
-
-    private fun file(home: InUse) = File(home.dir, "pinyin/customphrase")
-
-    // none while fcitx's data is unsettled: a save then would be lost at the next start
-    private fun fileToSave(): File {
-        val home = HostConfigDir.inUse(ConfigHome.DATA)
-        if (!home.writable) throw IOException(appContext.getString(R.string.user_data_not_settled))
-        return file(home)
-    }
+    private val saved = UserFile("pinyin/customphrase")
 
     /**
      * Turned off too; none if there is no file. Waits for a [saveOver] under way, so a recreated page reads the last save.
      * @throws IOException if there is one that cannot be read
      */
     @Synchronized
-    fun load(from: File = file()): List<PinyinCustomPhrase> =
+    fun load(from: File = saved.inUse()): List<PinyinCustomPhrase> =
         // no file asks the library all the same: the page is left at once rather than crash at its first edit
         withEngineLibrary { items(CustomPhrases.parse(if (from.isFile) from.readText() else "")) }
 
@@ -45,7 +30,7 @@ object CustomPhraseManager {
 
     /** Whole or not at all. */
     fun save(items: List<PinyinCustomPhrase>, to: File? = null) {
-        val target = to ?: fileToSave()
+        val target = to ?: saved.toSave()
         write(phrases(items), target)
     }
 
@@ -60,7 +45,7 @@ object CustomPhraseManager {
      */
     @Synchronized
     fun saveOver(base: List<PinyinCustomPhrase>, mine: List<PinyinCustomPhrase>, to: File? = null): List<PinyinCustomPhrase> {
-        val target = to ?: fileToSave()
+        val target = to ?: saved.toSave()
         val theirs = load(target)
         if (theirs == base) {
             save(mine, target)
@@ -84,17 +69,16 @@ object CustomPhraseManager {
      */
     @Synchronized
     fun saveKeysOver(base: List<PinyinCustomPhrase>, mine: List<PinyinCustomPhrase>, to: File? = null) {
-        val target = to ?: fileToSave()
+        val target = to ?: saved.toSave()
         fun text(items: List<PinyinCustomPhrase>) = CustomPhrases.format(phrases(items))
         write(CustomPhrases.merged(text(base), text(mine), text(load(target))), target)
     }
 
     /** Whole or not at all; one writer at a time, sharing the file next to it. */
     @Synchronized
-    fun write(phrases: List<CustomPhrases.Phrase>, to: File? = null) = write(CustomPhrases.format(phrases), to ?: fileToSave())
+    fun write(phrases: List<CustomPhrases.Phrase>, to: File? = null) = write(CustomPhrases.format(phrases), to ?: saved.toSave())
 
     private fun write(text: String, target: File) {
-        target.parentFile?.mkdirs()
-        replaceFile(target, File(target.path + ".new")) { it.writeText(text) }
+        UserFile.replace(target, text)
     }
 }

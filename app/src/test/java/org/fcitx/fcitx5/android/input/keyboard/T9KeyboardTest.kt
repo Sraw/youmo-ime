@@ -64,11 +64,11 @@ class T9KeyboardTest {
     @Test
     fun whileTypingTheColumnOffersTheSyllablesOfItsList() {
         val state = T9State(composing = true, syllables = listOf("ni", "mi", "o"), id = 3)
-        assertEquals(listOf("ni", "mi", "o"), T9Keyboard.labels(state))
+        assertEquals(listOf("ni", "mi", "o"), T9Side.labels(state))
         // fcitx's key for a Unicode character: 0x01000000 plus its code point
         assertEquals(
             KeyAction.SymAction(KeySym(0x01000000 + Keyboard.syllableKey(1, 3).code), KeyStates.Virtual),
-            T9Keyboard.pick(state, 1)
+            T9Side.pick(state, 1)
         )
     }
 
@@ -203,13 +203,13 @@ class T9KeyboardTest {
         val zh = ChinesePunctuation.map
         listOf(T9State(), T9State(composing = true)).forEach { state ->
             // as the punctuation maps it, shown as typed
-            assertEquals(listOf("，", "。", "？", "！", "…"), T9Keyboard.labels(state, marks = zh).take(5))
-            assertEquals(listOf(",", ".", "?", "!", "…"), T9Keyboard.labels(state).take(5))
-            assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Keyboard.pick(state, 0, marks = zh))
-            assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Keyboard.pick(state, 0))
+            assertEquals(listOf("，", "。", "？", "！", "…"), T9Side.labels(state, marks = zh).take(5))
+            assertEquals(listOf(",", ".", "?", "!", "…"), T9Side.labels(state).take(5))
+            assertEquals(KeyAction.CommitAction("，", punctuation = true), T9Side.pick(state, 0, marks = zh))
+            assertEquals(KeyAction.CommitAction(",", punctuation = true), T9Side.pick(state, 0))
             // … and 、 no key's mark: as they are, not held back
-            assertEquals(KeyAction.CommitAction("…"), T9Keyboard.pick(state, 4, marks = zh))
-            assertEquals(KeyAction.CommitAction("@", punctuation = true), T9Keyboard.pick(state, T9Keyboard.labels(state).lastIndex))
+            assertEquals(KeyAction.CommitAction("…"), T9Side.pick(state, 4, marks = zh))
+            assertEquals(KeyAction.CommitAction("@", punctuation = true), T9Side.pick(state, T9Side.labels(state).lastIndex))
         }
     }
 
@@ -224,9 +224,9 @@ class T9KeyboardTest {
             val items = (0 until keyboard.childCount).map { keyboard.getChildAt(it) }.filterIsInstance<ScrollView>().single().getChildAt(0) as ViewGroup
             fun column() = (0 until items.childCount).map { items.getChildAt(it) as TextView }.filter { it.isVisible }.map { it.text.toString() }
             keyboard.onPunctuationUpdate(ChinesePunctuation.map)
-            assertEquals(T9Keyboard.labels(T9State(), marks = ChinesePunctuation.map), column())
+            assertEquals(T9Side.labels(T9State(), marks = ChinesePunctuation.map), column())
             items.getChildAt(0).performClick()
-            assertEquals(T9Keyboard.pick(T9State(), 0, marks = ChinesePunctuation.map), sent.last())
+            assertEquals(T9Side.pick(T9State(), 0, marks = ChinesePunctuation.map), sent.last())
             // the user's list, which the defaults' labels and pick never read
             pref.setValue(ScrollListStore.Empty.with(ScrollDefaults.NINE, listOf(ScrollItem.Text("!"), ScrollItem.Text("x"))).serialize())
             assertEquals(listOf("！", "x"), column())
@@ -288,7 +288,7 @@ class T9KeyboardTest {
         assertEquals(emptyList<KeyAction>(), picked)
         tap(keyboard.columnItem(0))
         looper.idle()
-        assertEquals(listOf(T9Keyboard.pick(next, 0)), picked)
+        assertEquals(listOf(T9Side.pick(next, 0)), picked)
     }
 
     private class Owner : LifecycleOwner {
@@ -502,8 +502,8 @@ class T9KeyboardTest {
         val labels = english.shownKeys().map { it.label }
         assertTrue(labels.toString(), "ghi" in labels && "重输" !in labels)
         assertTrue(english.shownKeyWithId(R.id.button_caps) != null)
-        assertEquals(listOf(",", ".", "?", "!", "'"), T9Keyboard.labels(T9State(composing = true), english = true).take(5))
-        assertEquals(KeyAction.HostKeyAction(","), T9Keyboard.pick(T9State(composing = true), 0, english = true))
+        assertEquals(listOf(",", ".", "?", "!", "'"), T9Side.labels(T9State(composing = true), english = true).take(5))
+        assertEquals(KeyAction.HostKeyAction(","), T9Side.pick(T9State(composing = true), 0, english = true))
     }
 
     @Test
@@ -552,12 +552,12 @@ class T9KeyboardTest {
             pickFirst()
             assertEquals(KeyAction.CommitAction("@"), sent.last())
             keyboard.address = AddressKeys.NONE
-            assertEquals(T9Keyboard.labels(T9State(), english), column())
+            assertEquals(T9Side.labels(T9State(), english), column())
         }
         val typing = T9State(composing = true, syllables = listOf("ni", "mi"))
-        assertEquals(listOf("ni", "mi"), T9Keyboard.labels(typing, address = AddressKeys.URL))
-        assertEquals(KeyAction.CommitAction(".com"), T9Keyboard.pick(T9State(), 2, address = AddressKeys.URL))
-        assertEquals(KeyAction.CommitAction(".com"), T9Keyboard.pick(T9State(composing = true), 2, english = true, address = AddressKeys.URL))
+        assertEquals(listOf("ni", "mi"), T9Side.labels(typing, address = AddressKeys.URL))
+        assertEquals(KeyAction.CommitAction(".com"), T9Side.pick(T9State(), 2, address = AddressKeys.URL))
+        assertEquals(KeyAction.CommitAction(".com"), T9Side.pick(T9State(composing = true), 2, english = true, address = AddressKeys.URL))
     }
 
     @Test
@@ -589,7 +589,7 @@ class T9KeyboardTest {
         try {
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, composing = true, syllables = listOf("bu", "nu"), id = 1)
             looper.idle()
-            assertEquals(T9Keyboard.labels(T9State()), column())
+            assertEquals(T9Side.labels(T9State()), column())
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN, composing = true, syllables = listOf("ni", "mi"), id = 2)
             looper.idle()
             assertEquals(listOf("ni", "mi"), column())
@@ -598,7 +598,7 @@ class T9KeyboardTest {
             EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, composing = true, syllables = listOf("bu"), id = 3)
             activity.setContentView(keyboard)
             looper.idle()
-            assertEquals(T9Keyboard.labels(T9State()), column())
+            assertEquals(T9Side.labels(T9State()), column())
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()
         }

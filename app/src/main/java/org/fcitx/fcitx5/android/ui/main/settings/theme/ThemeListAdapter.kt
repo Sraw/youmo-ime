@@ -80,8 +80,6 @@ abstract class ThemeListAdapter : RecyclerView.Adapter<ThemeListAdapter.ViewHold
         else -> index
     }
 
-    fun removeTheme(name: String) = removeAt(entries.indexOfFirst { it.name == name })
-
     /** A pack and a 3.0 theme of the same name are two cards. */
     fun removeTheme(theme: Theme) = removeAt(
         entries.indexOfFirst {

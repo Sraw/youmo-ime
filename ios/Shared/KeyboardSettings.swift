@@ -54,21 +54,10 @@ extension Shared {
     /// 自动备份.
     static var autoBackup: Bool { settings?.object(forKey: autoBackupKey) as? Bool ?? true }
 
-    /// 按键时弹出显示字符.
-    static var bubbles: Bool { settings?.object(forKey: "popup_on_key_press") as? Bool ?? true }
-
     /// 中文键盘字母大小写, as the scene names it.
     static var letterCase: String {
         let set = settings?.string(forKey: "letter_case")?.lowercased() ?? ""
         return ["lower", "upper"].contains(set) ? set : "shift"
-    }
-
-    /// 长按延迟, in seconds; one no page sets is kept to what a finger can do.
-    static var longPressAfter: Double { longPressAfter(in: settings) }
-
-    static func longPressAfter(in settings: UserDefaults?) -> Double {
-        let ms = settings?.object(forKey: "keyboard_long_press_delay") as? Int ?? 300
-        return Double(min(max(ms, 100), 1000)) / 1000
     }
 }
 

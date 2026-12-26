@@ -104,11 +104,10 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   The golden `lib/engine-rs/parity/editing/session.tsv` drives Rust's own (`youmo-board`'s `fake`) at random against the code in the field.
   `FakeHostApi` (app test sources) cannot be held to the real host (`KotlinHost` needs the engine's data), so keep it dumb:
   store config, record calls, simulate no input.
-- The engine's user files: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
+- The files `ConfigHome` moves: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
   behaves as a disk does (a write needs its directory, a rename replaces, an appender on a file
   renamed over writes no more). Use a `TemporaryFolder` with `JvmFiles` only where the bytes on the
-  disk, a symbolic link or a directory the disk refuses to write are what is tested: the record's
-  byte golden, the upgrade tests, `RecordStore`, `CodedIndex`, `DictionaryFile`.
+  disk, a symbolic link or a directory the disk refuses to write are what is tested.
 - `unitTests.isReturnDefaultValues = false` on purpose: a JVM test that reaches an android.jar stub
   fails loudly. Anything needing the framework runs under Robolectric.
 - Android 10 (API 29, minSdk) must keep working. Every debug Robolectric test runs at SDK 29 and 35

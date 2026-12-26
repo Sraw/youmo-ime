@@ -128,9 +128,8 @@ class KotlinHostTest {
     }
 
     @Test
-    fun anInputMethodWithNoPageHasNoOptionsAndALanguageWithNoMapNoPunctuation() = runBlocking {
+    fun anInputMethodWithNoPageHasNoOptions() = runBlocking {
         assertNull(fcitx.imOptions("keyboard-xx"))
-        assertEquals(emptyList<PunctuationMapEntry>(), fcitx.punctuationMap("ja_JP"))
     }
 
     // the built-in table is an app asset, not on the JVM classpath: a user's file is what is read
@@ -138,7 +137,7 @@ class KotlinHostTest {
     fun theUsersTableIsTheMapRead() = runBlocking {
         val table = listOf(PunctuationMapEntry("(", "（", ""), PunctuationMapEntry(",", "，", ""))
         fcitx.putPunctuationTable(home, table)
-        assertEquals("（", fcitx.punctuationMap(ZH_CN).first { it.key == "(" }.mapping)
+        assertEquals("（", fcitx.punctuationCached?.get("("))
     }
 
     // contract: the host's files as 0.3.2 and 0.4.0 wrote them (uat/fixtures/upgrade/*/README.md), read in place: the format
@@ -155,7 +154,7 @@ class KotlinHostTest {
             assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodNames.KEYBOARD, InputMethodCatalog.SHUANGPIN), fcitx.enabledIme().map { it.uniqueName })
             assertEquals("Medium", fcitx.imOptions(InputMethodCatalog.PINYIN)!![EngineSettings.MODEL_LEVEL])
             assertEquals("Medium", engine.settings.modelLevel.key)
-            assertEquals("、", fcitx.punctuationMap(ZH_CN).first { it.key == "," }.mapping)
+            assertEquals("、", fcitx.punctuationCached?.get(","))
             fcitx.activateIme(InputMethodCatalog.PINYIN)
             fcitx.activate(1, "org.example")
             fcitx.focus(true)
@@ -215,7 +214,7 @@ class KotlinHostTest {
             Unreadable(
                 "an edited punctuation table: the built-in one typed with (an app asset not on the JVM's classpath: none here), the file kept as it is",
                 { File(home, "data/punctuation/punc.mb.zh_CN") }, ", 、\n", R.string.user_data_unreadable,
-                shown = { assertEquals(emptyList<PunctuationMapEntry>(), punctuationMap("zh_CN")) },
+                shown = { assertEquals(emptyMap<String, String>(), pinyinsMarks()) },
             ),
         ),
         { it.why },
@@ -279,7 +278,7 @@ class KotlinHostTest {
                         override fun data() = HostConfig(File(home, "data"), writable = false, ConfigHome.Problem.EXTERNAL_AWAY)
                     }
                 },
-                check = { assertEquals(listOf(PunctuationMapEntry(",", "、", "")), punctuationMap("zh_CN")) },
+                check = { assertEquals(mapOf("," to "、"), pinyinsMarks()) },
             ),
         ),
         { it.why },
@@ -763,7 +762,6 @@ class KotlinHostTest {
 
     private companion object {
         const val WAIT_MILLIS = 10_000L
-        const val ZH_CN = "zh_CN"
     }
 
     @Test

@@ -508,7 +508,6 @@ abstract class BaseKeyboard(
 
     private fun wirePopup(key: KeyHandle, def: KeyDef, popup: KeyDef.Popup, longPopup: LongPopup) {
         when (popup) {
-            // TODO: gesture processing middleware
             is KeyDef.Popup.Menu -> {
                 key.onLongClick { k ->
                     val bounds = k.bounds ?: return@onLongClick false
