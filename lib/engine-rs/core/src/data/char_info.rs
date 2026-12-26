@@ -48,7 +48,7 @@ fn char_string(cp: i32) -> String {
 }
 
 impl<'a> CharInfo<'a> {
-    /// `DataFile.KIND_CHAR_INFO`.
+    /// The kind of this `DataFile`, in its header.
     pub const KIND: u32 = 5;
     /// `CharInfo.VERSION`.
     pub const VERSION: u32 = 3;

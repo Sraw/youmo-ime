@@ -3,6 +3,7 @@ import { GuideKept, GuidePicks, GuideShows, introVersions } from 'libyoumo_ohos.
 import { updatedAt } from '../../../main/ets/common/AppVersion';
 import { GuideAsk, guideKept, guideOpens, GuideTurn, GuideWalk, picksNow } from '../../../main/ets/common/Guide';
 import { ENABLED_METHODS, ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, STROKE, WUBI } from '../../../main/ets/common/InputMethods';
+import { PINYIN_KEYBOARD } from '../../../main/ets/common/Layouts';
 import { Settings } from '../../../main/ets/common/Settings';
 import { harnessCase } from './Strict';
 
@@ -100,7 +101,8 @@ export default function guideHarnessTest() {
     it('theTicksAreWrittenInTheirOrder', 0, async () => harnessCase('GuideHarness/theTicksAreWrittenInTheirOrder', () => {
       const ask: GuideAsk = { shows: opens(judged(new Settings(), false), false, false) };
       const walk = walked(ask);
-      expect(walk.writes().length).assertEqual(0);
+      const choose = (k: string): [string, string][] => [[PINYIN_KEYBOARD, k]];
+      expect(walk.writes(choose).length).assertEqual(0);
       walk.toggle(SHUANGPIN);
       walk.picks.scheme = 'Shoudao';
       walk.toggle(PINYIN);
@@ -108,15 +110,15 @@ export default function guideHarnessTest() {
       walk.page = 'ims';
       expect(`${walk.heard()} ${walk.tickSays(WUBI)} ${walk.tickSays(PINYIN)}`)
         .assertEqual(`第 4 页，共 ${walk.pages().length} 页，选中文输入法 已选，第 2 个 `);
-      expect(JSON.stringify(walk.writes())).assertEqual(JSON.stringify([[ENABLED_METHODS, JSON.stringify([SHUANGPIN, WUBI, ENGLISH])],
+      expect(JSON.stringify(walk.writes(choose))).assertEqual(JSON.stringify([[ENABLED_METHODS, JSON.stringify([SHUANGPIN, WUBI, ENGLISH])],
         [storedAs(SHUANGPIN_SCHEME), 'Shoudao']]));
       const nine = walked(ask);
       nine.picks.keyboard = 'NineKeys';
-      expect(JSON.stringify(nine.writes())).assertEqual('[["pinyin_keyboard","NineKeys"]]');
+      expect(JSON.stringify(nine.writes(choose))).assertEqual('[["pinyin_keyboard","NineKeys"]]');
       expect(nine.pages().includes('f:chaizi_keys')).assertTrue();
       const none = walked(ask);
       none.toggle(PINYIN);
-      expect(none.writes().length).assertEqual(0);
+      expect(none.writes(choose).length).assertEqual(0);
     }));
 
     // @Uat("GD-08")
@@ -136,7 +138,7 @@ export default function guideHarnessTest() {
       [touched, walked(ask)].forEach((walk: GuideWalk) => {
         walk.read(restored, 'full');
         expect(`${walk.picks.ims.join()} ${walk.picks.keyboard} ${walk.picks.scheme}`).assertEqual(`${STROKE},${PINYIN} NineKeys Shoudao`);
-        expect(walk.writes().length).assertEqual(0);
+        expect(walk.writes(() => []).length).assertEqual(0);
       });
     }));
 

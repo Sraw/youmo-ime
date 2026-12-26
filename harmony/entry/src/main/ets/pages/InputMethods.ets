@@ -1,11 +1,11 @@
 // 输入法: the input methods 🌐 goes round, in order; adding, moving and removing them, as Android's page of that name.
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { readLayout } from 'libyoumo_ohos.so';
+import { LayoutPage } from 'libyoumo_ohos.so';
 import { BaseShelf } from '../common/BaseShelf';
 import { aboutOf, addable, ENABLED_METHODS, movedTo, movedUp, nameOf, putBack, removed } from '../common/InputMethods';
-import { keyboardLine, keyboardOf, keyboardsOf, slotOf } from '../common/KeyboardChoices';
-import { LayoutEntry, layoutsIn } from '../common/Layouts';
+import { keyboardLine, layoutPageOf } from '../common/KeyboardChoices';
+import { schemeRead } from '../common/Schemes';
 import { QUICK_SWITCH, Settings, SettingsStore, Writer } from '../common/Settings';
 import { TouchGuide } from '../ime/Speech';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, SwitchLine } from '../common/Look';
@@ -20,7 +20,8 @@ struct InputMethodsPage {
   private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
-  @Local layouts: LayoutEntry[] = [];
+  // as the page showed; undefined where the layouts do not list
+  private layouts: LayoutPage | undefined = undefined;
   @Local adding: boolean = false;
   // the one just removed and where it was, while 撤销 is offered; empty: none
   @Local gone: string = '';
@@ -29,12 +30,14 @@ struct InputMethodsPage {
 
   onPageShow(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
-    this.s = this.store.read();
+    const s = this.store.read();
     try {
-      this.layouts = layoutsIn(this.store.dataFiles, readLayout);
+      schemeRead(this.store, s.scheme);
+      this.layouts = layoutPageOf(this.store.dataFiles.home(), s);
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
     }
+    this.s = s;
     TouchGuide.look();
   }
 
@@ -44,8 +47,7 @@ struct InputMethodsPage {
 
   // the keyboard an input method is typed on, and that there are others
   private keyboard(im: string): string {
-    const slot = slotOf(im);
-    return slot === undefined ? '' : keyboardLine(keyboardsOf(this.s, slot, this.layouts), keyboardOf(this.s, slot, this.layouts)[0]);
+    return keyboardLine(this.layouts?.keyboards(im) ?? null);
   }
 
   private remove(im: string): void {

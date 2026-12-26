@@ -83,7 +83,7 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 | `english-data-*` | 英文词表和语言模型 | `engine/english.data` |
 | `handwriting-models-*` | 手写识别模型（ORT 格式）、字表和字频 | `handwriting/*` |
 
-第一次构建，文字包约下载 500 MB，语音包只下载几个小文件，模型取自本机目录（拼音语言模型解开后占 1 GB 磁盘）。编译拼音数据大约要 2 分钟、5 GB 内存。
+第一次构建，文字包约下载 500 MB，语音包只下载几个小文件，模型取自本机目录（拼音语言模型解开后占 1 GB 磁盘）。编译拼音数据大约要 2 分钟、4 GB 内存（连同 Gradle）。
 
 每个数据 release 里都有 `manifest.txt`，写明它从哪些数据、用什么命令生成。重新生成的方法见
 [specs/data-and-build.md](specs/data-and-build.md)：拼音语言模型用 `lib/ime-dict-tool/engine-data.sh`，英文用
@@ -108,11 +108,15 @@ signKeyPwd=...
 
 | 位置 | 内容 |
 |---|---|
-| `lib/ime-core` | 纯 JVM 模块，不依赖 Android：拼音与码表引擎、解码器、句子模型推理，以及各种决策逻辑 |
-| `lib/ime-core` 的 `host/` | 输入法框架：按 Fcitx5 的代码用 Kotlin 重写（输入上下文、按键管线、标点、全角、简繁、快速输入、Unicode） |
+| `lib/engine-rs` | Rust 写的核心，安卓、鸿蒙、iPhone 和网页制作页共用：`core`（拼音、码表引擎，解码器，句子模型推理）、`host`（输入法框架，按 Fcitx5 的代码重写）、`board`（各种决策逻辑）、`scene`（键盘怎么画）、`voice`、`themes`、`backup` 等；`ffi`、`ffi-ohos`、`ffi-ios` 是三个平台调用它的接口 |
+| `lib/engine-binding` | 安卓一侧的 Kotlin 绑定，把 `lib/engine-rs` 编成 App 里的 so |
+| `lib/ime-core` | 纯 JVM 模块：和 Rust 之间传递的值，以及只有安卓才需要的判断 |
 | `app` | Android 部分：界面、`InputMethodService`、设置，以及在一个线程上运行框架的 `KotlinHost` |
 | `lib/sherpa-onnx` | 语音识别运行库（sherpa-onnx 的源码，有本项目的改动） |
-| `lib/keyboard-scene` | 0.6.0 的键盘画法引擎（Kotlin 多平台，App 和网页主题制作页共用） |
+| `lib/funasr` | 增强语音包的识别运行库（Fun-ASR，llama.cpp） |
+| `harmony/` | 鸿蒙 App，构建方法见 [harmony/README.md](harmony/README.md) |
+| `ios/` | iPhone App 和键盘，用 `ios/tools/build.sh` 构建 |
+| `lib/keyboard-scene` | 布局、主题文件和旧皮肤的读写（Kotlin 多平台）：安卓 App 用；网页只用它转换 3.0 主题和皮肤，画键盘用的是 `lib/engine-rs/scene` 编成的 wasm |
 | `web/theme-maker` | 网页主题制作页；推到 `main` 且改了 `web/`、`lib/keyboard-scene/` 等时，`.github/workflows/pages.yml` 把它发布到 GitHub Pages（仓库 Pages 来源要设为 GitHub Actions） |
 | `lib/handwriting` | 手写识别的运行库（onnxruntime 和一个小 JNI）和处理器的核心、指令探测（`libyoumo-cpu`） |
 | `lib/ime-eval` | 评测：用测试集模拟打字，算首选正确率等指标 |
@@ -121,7 +125,9 @@ signKeyPwd=...
 
 | 做什么 | 命令 |
 |---|---|
-| 核心逻辑测试、API 级别检查、覆盖率门槛 | `./gradlew :lib:ime-core:check` |
+| Rust 核心的测试 | 在 `lib/engine-rs` 里 `cargo test` |
+| 核心能不能给三个平台编译 | `tools/check-platforms.sh` |
+| `lib/ime-core` 的测试、API 级别检查、覆盖率门槛 | `./gradlew :lib:ime-core:check` |
 | 应用的 JVM 测试 | `./gradlew :app:testDebugUnitTest` |
 | 静态检查 | `./gradlew detekt` |
 | 拼音准确率（README 里的表） | `lib/ime-eval/release-report.sh` |
@@ -210,7 +216,7 @@ The build downloads its data and checks the SHA-256 of each file:
 | `english-data-*` | English words and language model | `engine/english.data` |
 | `handwriting-models-*` | The handwriting recognizers in ORT format, their characters and frequencies | `handwriting/*` |
 
-The first build downloads about 500 MB for the text pack; the voice pack only a few small files, its models coming from a local directory (the pinyin model takes 1 GB of disk unpacked). Compiling the pinyin data takes about 2 minutes and 5 GB of memory.
+The first build downloads about 500 MB for the text pack; the voice pack only a few small files, its models coming from a local directory (the pinyin model takes 1 GB of disk unpacked). Compiling the pinyin data takes about 2 minutes and 4 GB of memory, Gradle's included.
 
 Each data release has a `manifest.txt` saying what it was made from and by which command. How to make them again is in
 [specs/data-and-build.md](specs/data-and-build.md): the pinyin model by `lib/ime-dict-tool/engine-data.sh`, English by
@@ -235,11 +241,15 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 
 | Where | What |
 |---|---|
-| `lib/ime-core` | Plain JVM, no Android: the pinyin and table engines, the decoder, sentence-model inference, and the decision logic |
-| `lib/ime-core`'s `host/` | The input method framework, ported from Fcitx5's code to Kotlin (input contexts, key pipeline, punctuation, full width, simplified/traditional, quick input, Unicode) |
+| `lib/engine-rs` | The core in Rust, shared by Android, HarmonyOS, iPhone and the web makers: `core` (the pinyin and table engines, the decoder, sentence-model inference), `host` (the input method framework, ported from Fcitx5's code), `board` (the decision logic), `scene` (how a keyboard is drawn), `voice`, `themes`, `backup` and more; `ffi`, `ffi-ohos` and `ffi-ios` are the platforms' doors to it |
+| `lib/engine-binding` | Android's Kotlin binding, which builds `lib/engine-rs` into the app's library |
+| `lib/ime-core` | Plain JVM: the values that pass to and from the Rust, and what only Android decides |
 | `app` | The Android part: views, the `InputMethodService`, preferences, and `KotlinHost`, which runs the framework on one thread |
 | `lib/sherpa-onnx` | The speech recognition runtime (sherpa-onnx's source, with this project's changes) |
-| `lib/keyboard-scene` | 0.6.0's keyboard drawing engine (Kotlin Multiplatform, shared by the app and the web theme maker) |
+| `lib/funasr` | The enhanced voice pack's recognizer runtime (Fun-ASR on llama.cpp) |
+| `harmony/` | The HarmonyOS app; [harmony/README.md](harmony/README.md) says how it is built |
+| `ios/` | The iPhone app and keyboard, built by `ios/tools/build.sh` |
+| `lib/keyboard-scene` | Layout and theme files and other keyboards' skins, read and written (Kotlin Multiplatform), for the Android app; the web pages only convert themes 3.0 and skins with it, and draw with `lib/engine-rs/scene` as wasm |
 | `web/theme-maker` | The web theme maker; a push to `main` touching `web/`, `lib/keyboard-scene/` and the like publishes it to GitHub Pages through `.github/workflows/pages.yml` (the repository's Pages source set to GitHub Actions) |
 | `lib/handwriting` | The handwriting recognizers' runtime (onnxruntime and a small JNI) and the CPU's cores and instructions probed (`libyoumo-cpu`) |
 | `lib/ime-eval` | Evaluation: types the test sets and measures top-1 accuracy and more |
@@ -248,7 +258,9 @@ A change to what users see or to a setting updates the [user's manual](docs/READ
 
 | To | Run |
 |---|---|
-| Test the core logic, check the API level and coverage floors | `./gradlew :lib:ime-core:check` |
+| Test the Rust core | `cargo test` in `lib/engine-rs` |
+| Check that the core compiles for the three platforms | `tools/check-platforms.sh` |
+| Test `lib/ime-core`, check the API level and coverage floors | `./gradlew :lib:ime-core:check` |
 | Run the app's JVM tests | `./gradlew :app:testDebugUnitTest` |
 | Run static analysis | `./gradlew detekt` |
 | Measure pinyin accuracy (the README's table) | `lib/ime-eval/release-report.sh` |

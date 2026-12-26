@@ -407,7 +407,6 @@
 - **JVM**：`ThemeLayoutsToListTest.aBackupOf060sPacksIsListedAtTheStartAfterItsRestoreItsChoicesSwitched`（0.6.0 的记下要换、0.6.1 的转过的不记、没转过的只放进列表、测试版的（有布局没有 `#l7`）要换、0.6.1 没有布局的只放进列表、两次恢复之间没启动时有一次要换就换、下次启动放进列表并换上、只动备份带来的主题）、`ThemeLayoutsToListTest.aRestoreOf061sPacksListsThemAndChoosesNone`、`onePackImportedUntickedIsRecordedNotListed`（没勾一起导入的记下、不放进列表）、`aRestoreAsTheStartListsDropsItsSwitchOnlyPastItsChecks`（升级后第一次启动还在后台转换时恢复：等转换做完；过了检查的不再换，恢复记下的留给下次启动；被拒的照样换上、提示照样出）、`aRestoreWaitsForASwitchBegunBeforeIt`（换已经开始时来的恢复等它换完，备份的设置盖过换的）；要 0.6.0 的备份，设备上不跑。
 
 ### PR-69 [P1] 收藏进备份，敏感的收藏不进
-<!-- dev/design/063-clipboard-favorites -->
 - **前提**：B0，复制「公园」并收藏；按 PR-08 的前提放上标为敏感的「mima1234」并收藏。
 - **操作**：**备份与恢复 → 备份全部**；重置应用（README「重置」）；从这个文件恢复；打开剪贴板面板点 **收藏** 标签。
 - **预期**：收藏页只有「公园」（敏感的不进备份）。

@@ -1,25 +1,24 @@
 // 选键盘 in the keyboard (Android's KeyboardPicker): the input method's keyboards, the one in use marked; a pick is
 // written as the settings page writes it (KeyboardPicks) and the keys are drawn anew.
+// A layout chosen that does not read is listed and marked as the settings do; Android's ticks its base there.
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { readLayout } from 'libyoumo_ohos.so';
-import { keyboardOf, keyboardsOf, slotOf } from '../common/KeyboardChoices';
-import { keyboardPicked, LayoutEntry, layoutsIn } from '../common/Layouts';
-import { Settings } from '../common/Settings';
+import { boardChoices, KeyboardChoice, LayoutPage, LayoutPut } from 'libyoumo_ohos.so';
+import { layoutPageOf, slotOf } from '../common/KeyboardChoices';
+import { layoutSettings, LayoutWrite } from '../common/Layouts';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 
-function listed(): LayoutEntry[] {
-  const files = Typing.dataFiles();
-  if (files === undefined) {
-    throw new Error('no data directory');
+// undefined where the layouts cannot be listed: nothing is then to be changed
+function pageNow(): LayoutPage | undefined {
+  try {
+    const files = Typing.dataFiles();
+    return files === undefined ? undefined : layoutPageOf(files.home(), Typing.settingsNow());
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+    return undefined;
   }
-  return layoutsIn(files, readLayout);
-}
-
-function unlisted(e: Error): void {
-  hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', e.message);
 }
 
 @ObservedV2
@@ -27,28 +26,20 @@ export class KeyboardPickerState {
   // each its value and name; none: closed
   @Trace rows: string[][] = [];
   @Trace current: string = '';
-  slot: string = '';
+  private im: string = '';
   // as opened
-  private s: Settings = new Settings();
+  private page: LayoutPage | undefined = undefined;
 
-  // null where the input method has no choice
   open(): void {
-    const slot = slotOf(Typing.shown.im);
-    const files = Typing.dataFiles();
-    if (slot === undefined || Typing.shown.plain || files === undefined) {
+    const page = Typing.shown.plain ? undefined : pageNow();
+    const all = page?.keyboards(Typing.shown.im) ?? null;
+    if (all === null) {
       return;
     }
-    const s = Typing.settingsNow();
-    let layouts: LayoutEntry[] = [];
-    try {
-      layouts = listed();
-    } catch (e) {
-      unlisted(e as Error);
-    }
-    this.slot = slot;
-    this.s = s;
-    this.current = keyboardOf(s, slot, layouts)[0];
-    this.rows = keyboardsOf(s, slot, layouts);
+    this.im = Typing.shown.im;
+    this.page = page;
+    this.current = all.now;
+    this.rows = all.choices.map((k: KeyboardChoice) => [k.value, k.name]);
   }
 
   close(): void {
@@ -57,7 +48,7 @@ export class KeyboardPickerState {
 
   pick(value: string): void {
     this.close();
-    const puts = keyboardPicked(this.s, this.slot, this.current, value);
+    const puts = value === this.current ? [] : (this.page?.choose(this.im, value) ?? []).map((w: LayoutPut): LayoutWrite => [w.key, w.value]);
     if (puts.length > 0) {
       // ViewRebuild::Setting: none of it goes in, nor is one keyboard's code read by the next's; after what is still
       // being read of a character written
@@ -71,9 +62,30 @@ export class KeyboardPickerState {
 
 export const KEYBOARD_PICKER: KeyboardPickerState = new KeyboardPickerState();
 
+// of 双拼 under 乱序17, whose only choice is the user's layouts: what it was asked of, and the answer, as their files are not to
+// be read each time the bar is laid out
+let asked17: string = '';
+let offered17: boolean = false;
+
 // the input method has keyboards to choose from here
 export function keyboardsOffered(im: string, plain: boolean): boolean {
-  return !plain && slotOf(im) !== undefined;
+  if (plain || slotOf(im) === undefined) {
+    return false;
+  }
+  const s = Typing.settingsNow();
+  if (boardChoices(im, s.scheme).length > 0) {
+    return true;
+  }
+  const of = JSON.stringify([layoutSettings(s), s.layoutsGen]);
+  if (of !== asked17) {
+    const page = pageNow();
+    if (page === undefined) {
+      return false;
+    }
+    offered17 = page.keyboards(im) !== null;
+    asked17 = of;
+  }
+  return offered17;
 }
 
 @ComponentV2

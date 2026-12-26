@@ -10,12 +10,12 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { drawnOf } from './Offered';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
-import { keyboardOf, keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
+import { layoutPageOf } from '../../../main/ets/common/KeyboardChoices';
 import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, keyboardPicked, keyboardPuts, LAYOUTS_GEN, layoutSettings, LayoutWrite, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
+import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, keyboardPuts, LAYOUTS_GEN, LayoutWrite, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY, Settings } from '../../../main/ets/common/Settings';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
@@ -27,7 +27,7 @@ import { KEYBOARD_MOTION } from '../../../main/ets/common/FxSettings';
 import { ThemeFiles } from '../../../main/ets/ime/scene/ThemeFiles';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
-import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
+import { KeyboardChoice, LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
 
 interface OnKeys {
   keyboard: string;
@@ -366,7 +366,8 @@ export default function boardsHarnessTest() {
     // contract: a keyboard the page offers and the keys do not draw is a choice that changes nothing
     it('everyKeyboardOfferedForPinyinIsDrawn', 0, async () => harnessCase('BoardsHarness/everyKeyboardOfferedForPinyinIsDrawn', async () => {
       const h = await KeyboardHarness.typing(new FakeField());
-      const offered = keyboardsOf(Typing.settingsNow(), 'pinyin', []).map((k: string[]) => k[0]);
+      const files = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir;
+      const offered = present(layoutPageOf(`${files}/none`, Typing.settingsNow()).keyboards(PINYIN), 'keyboards').choices.map((k: KeyboardChoice) => k.value);
       const drawn = await drawnOf(h, PINYIN_KEYBOARD, offered);
       h.close();
       expect(drawn.join('; ')).assertEqual('Full Text; Keys18 Pinyin18; Keys14 Pinyin14; NineKeys PinyinNine; ZhuyinNine ZhuyinNine; ZhuyinFull ZhuyinFull');
@@ -380,14 +381,18 @@ export default function boardsHarnessTest() {
           });
           return Settings.from((key, fallback) => app.get(key) ?? fallback, (key, fallback) => fallback);
         };
-        const listed = (s: Settings): string => keyboardsOf(s, WUBI, []).map((k: string[]) => k[0]).join();
+        const files = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir;
+        const page = (s: Settings): LayoutPage => layoutPageOf(`${files}/none`, s);
+        const listed = (s: Settings): string => present(page(s).keyboards(WUBI), 'keyboards').choices.map((k: KeyboardChoice) => k.value).join();
         const own = listed(after([]));
         const gone = after(keyboardPuts(WUBI, CUSTOM, 'gone'));
-        const shown = keyboardOf(gone, WUBI, []);
-        const picked = keyboardOf(after(keyboardPicked(gone, WUBI, shown[0], FULL)), WUBI, [])[0];
+        const shown = present(page(gone).keyboards(WUBI), 'keyboards');
+        const name = shown.choices.find((k: KeyboardChoice) => k.value === shown.now)?.name;
+        const full = after(page(gone).choose(WUBI, FULL).map((w: LayoutPut): LayoutWrite => [w.key, w.value]));
+        const picked = page(full).keyboards(WUBI)?.now;
         expect(own).assertEqual('Full,Keys18,Keys14,NineKeys');
-        expect(shown.join()).assertEqual(`${CUSTOM} gone,gone（读不出，暂用内置的）`);
-        expect(listed(gone)).assertEqual(`${own},${CUSTOM} gone`);
+        expect(`${shown.now},${name}`).assertEqual('custom:gone,gone（读不出，暂用 全键盘）');
+        expect(listed(gone)).assertEqual(`${own},custom:gone`);
         expect(picked).assertEqual(FULL);
       }));
     // @Uat("KB-132", "KB-133", "KB-137")
@@ -601,7 +606,7 @@ export default function boardsHarnessTest() {
       // q and p in each other's place, as the 布局 page takes a file
       const text = rawText('qwerty').split(q).join('@Q@').split(p).join(q).split('@Q@').join(p)
         .replace(/id="qwerty" name="[^"]*"/, 'id="my-table" name="我的" based-on="qwerty"');
-      const page = (): LayoutPage => new LayoutPage(home, layoutSettings(Typing.settingsNow()), 'Xiaohe');
+      const page = (): LayoutPage => layoutPageOf(home, Typing.settingsNow());
       const store = async (puts: LayoutPut[], gen: number): Promise<void> => {
         for (const w of puts) {
           await h.put(w.key, w.value);
@@ -636,7 +641,7 @@ export default function boardsHarnessTest() {
       const after = `${keyboardsOffered(WUBI, false)} ${keyboardOfSlot(Typing.settingsNow(), WUBI)}`;
       h.close();
       expect(`${none} ${asked.filter((s: string) => s.startsWith('engine-')).length} ${wubi} ${said}; ${cangjie}; ${english}; ${offered} ${rows}; ${back} ${after}`)
-        .assertEqual(`true 7 true 你好; false 手; false; true 全键盘,18 键,14 键,九键,我的 ${CUSTOM} my-table; false true ${FULL}`);
+        .assertEqual(`true 7 true 你好; false 手; false; true 全键盘,18 键,14 键,九键,我的（自定义） custom:my-table; false true ${FULL}`);
     }));
     // @Uat("TBL-462")
     it('aCodeTableTypesOnKeysOfSeveralLetters', 0, async () => harnessCase('BoardsHarness/aCodeTableTypesOnKeysOfSeveralLetters', async () => {

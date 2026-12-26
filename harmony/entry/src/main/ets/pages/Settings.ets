@@ -1,4 +1,4 @@
-// The settings a test build has, under Android's names and defaults (docs/settings.md); the keyboard reads them at
+// The settings, under Android's names and defaults (docs/settings.md); the keyboard reads them at
 // the next field it opens on.
 import { common } from '@kit.AbilityKit';
 import { taskpool } from '@kit.ArkTS';
@@ -7,7 +7,7 @@ import { ALWAYS_HANDLE, BOARD_STYLES, FLOATING_HANDLE, SPLIT_DOCK, styleKey, STY
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, Engine, nearestLevel, RareChars, readLayout, SchemeRow,
+  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, Engine, KeyboardChoice, KeyboardChoices, LayoutPage, LayoutPut, nearestLevel, RareChars, SchemeRow,
   keyboardStylePicked, keyboardStyleRow, splitDockOffered, StoredStyle
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -15,13 +15,13 @@ import { readWhole } from '../common/Files';
 import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
-import { keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
-import { idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting, TABLE_IMS } from '../common/Layouts';
+import { layoutPageOf } from '../common/KeyboardChoices';
+import { layoutSettings, LayoutWrite, TABLE_IMS } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
   CategoryAsk, CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
-  ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, PINYIN, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
@@ -134,7 +134,8 @@ interface OptionRow extends RowText {
 
 // an input method's keyboards, by its layouts' slot
 interface KeyboardRow extends RowText {
-  slot: string;
+  im: string;
+  id: string;
 }
 
 // whether the text pack has 五笔 98, once asked: asking opens an engine
@@ -166,7 +167,10 @@ struct SettingsPage {
   @Local s: Settings = new Settings();
   // which page of the settings this is: '' the home
   @Local cat: string = '';
-  @Local layouts: LayoutEntry[] = [];
+  // the user's layouts and what each input method may choose, and what they were read for
+  private layoutsOf: string = '';
+  private layoutsRead: LayoutPage | undefined = undefined;
+  private readonly keyboardsRead: Map<string, KeyboardChoices | null> = new Map();
   private readonly read: ListsRead = new ListsRead();
   // 生僻字屏蔽's summary, and the file it counts
   @Local rare: string = '';
@@ -309,6 +313,7 @@ struct SettingsPage {
     if (this.store === undefined) {
       return;
     }
+    this.layoutsOf = '';
     this.s = this.store.read();
     if (this.cat === 'words') {
       if (this.store.shared && this.s.appOk) {
@@ -340,7 +345,6 @@ struct SettingsPage {
       }
       this.wubi98 = hasWubi98 ?? false;
       this.readSchemes();
-      this.readLayouts(this.store);
     }
   }
 
@@ -430,12 +434,32 @@ struct SettingsPage {
     }
   }
 
-  private keyboardsOf(slot: string): string[][] {
-    return keyboardsOf(this.s, slot, this.layouts);
+  // read anew where the settings it goes by change, and each time the page shows; undefined where the layouts do not list
+  private layouts(): LayoutPage | undefined {
+    const of = JSON.stringify([layoutSettings(this.s), this.s.scheme]);
+    if (of !== this.layoutsOf) {
+      this.layoutsOf = of;
+      this.keyboardsRead.clear();
+      this.layoutsRead = undefined;
+      try {
+        this.layoutsRead = this.store === undefined ? undefined : layoutPageOf(this.store.dataFiles.home(), this.s);
+      } catch (e) {
+        hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+        this.layoutsOf = '';
+      }
+    }
+    return this.layoutsRead;
   }
 
-  private keyboardOf(slot: string): string[] {
-    return keyboardOf(this.s, slot, this.layouts);
+  private keyboardsOf(im: string): KeyboardChoices | null {
+    const page = this.layouts();
+    const read = this.keyboardsRead.get(im);
+    if (read !== undefined) {
+      return read;
+    }
+    const all = page?.keyboards(im) ?? null;
+    this.keyboardsRead.set(im, all);
+    return all;
   }
 
   // 双拼方案's choices, and which is typed with where the one chosen does not read
@@ -445,27 +469,26 @@ struct SettingsPage {
     this.schemes = schemesOf(this.store, stored).filter((r: SchemeRow) => r.reads).map((r: SchemeRow) => [r.stored, r.name]);
   }
 
-  private readLayouts(store: SettingsStore): void {
-    try {
-      this.layouts = layoutsIn(store.dataFiles, readLayout);
-    } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
-    }
-  }
-
   // a user's layout may have a long name
   @Builder
   keyboards(r: KeyboardRow) {
     pickRow({
-      title: r.title, summary: r.summary, choices: this.keyboardsOf(r.slot), value: this.keyboardOf(r.slot)[0],
-      said: this.keyboardOf(r.slot)[1], id: `settings-${r.slot}-keyboard`, offered: true, wide: this.long(this.keyboardsOf(r.slot)),
-      pick: (i: number) => this.pickKeyboard(r.slot, i)
+      title: r.title, summary: r.summary, choices: this.keyboardRows(r.im), value: this.keyboardsOf(r.im)?.now ?? '',
+      said: this.keyboardsOf(r.im) === null ? '读不出布局' : '',
+      id: `settings-${r.id}-keyboard`, offered: this.keyboardsOf(r.im) !== null, wide: this.long(this.keyboardRows(r.im)),
+      pick: (i: number) => this.pickKeyboard(r.im, i)
     })
   }
 
-  private pickKeyboard(slot: string, i: number): void {
-    keyboardPicked(this.s, slot, this.keyboardOf(slot)[0], this.keyboardsOf(slot)[i][0])
-      .forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+  private keyboardRows(im: string): string[][] {
+    return (this.keyboardsOf(im)?.choices ?? []).map((k: KeyboardChoice) => [k.value, k.name]);
+  }
+
+  private pickKeyboard(im: string, i: number): void {
+    const all = this.keyboardsOf(im);
+    if (all !== null && all.choices[i].value !== all.now) {
+      (this.layouts()?.choose(im, all.choices[i].value) ?? []).forEach((w: LayoutPut) => this.put(w.key, w.value));
+    }
   }
 
   private long(choices: string[][]): boolean {
@@ -685,7 +708,7 @@ struct SettingsPage {
     try {
       const vp = this.screenVp();
       return splitDockOffered(this.storedStyle(false), this.storedStyle(true), vp[0], vp[1], this.s.style.text(BOARD_STYLES),
-        idLines(splitting(this.layouts)));
+        (this.layouts()?.splitting() ?? []).join('\n'));
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', (e as Error).message);
       return false;
@@ -730,8 +753,18 @@ struct SettingsPage {
     }
     this.put(storedAs(o), value);
     if (o === SHUANGPIN_SCHEME) {
-      schemeChosen(this.store, this.s, this.layouts).forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+      this.keepKeyboard();
       this.readSchemes();
+    }
+  }
+
+  // the scheme chosen may not offer 双拼's keyboard
+  private keepKeyboard(): void {
+    try {
+      schemeChosen(this.store, this.s)
+        .forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'scheme: %{public}s', (e as Error).message);
     }
   }
 
@@ -740,7 +773,7 @@ struct SettingsPage {
   tableRows(t: TableSettings, options: string[][]) {
     this.section(nameOf(t.im))
     Column() {
-      this.keyboards({ title: '键盘', summary: '屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。', slot: t.im })
+      this.keyboards({ title: '键盘', summary: '屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。', im: t.im, id: t.im })
       if (t.im === WUBI || t.im === WUBI_PINYIN) {
         this.optionRow({
           title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打', option: WUBI_VERSION, choices: this.wubiVersions(),
@@ -952,8 +985,8 @@ struct SettingsPage {
     .margin({ top: 8 })
   }
 
-  private nineOf(slots: string[]): boolean {
-    return slots.some((slot: string) => onNineKeys(this.s, slot, this.layouts));
+  private nineOf(ims: string[]): boolean {
+    return ims.some((im: string) => this.keyboardsOf(im)?.nine === true);
   }
 
   // 输入法: the list, then each input method's own rows as Android's InputMethodSettings
@@ -970,21 +1003,21 @@ struct SettingsPage {
 
     this.section('拼音')
     Column() {
-      this.keyboards({ title: '拼音键盘', summary: '', slot: 'pinyin' })
+      this.keyboards({ title: '拼音键盘', summary: '', im: PINYIN, id: 'pinyin' })
     }
     .attributeModifier(CARD)
 
-    if (this.nineOf(['pinyin', 'english'].concat(TABLE_IMS.filter((im: string) => this.s.methods.includes(im))))) {
+    if (this.nineOf([PINYIN, ENGLISH].concat(TABLE_IMS.filter((im: string) => this.s.methods.includes(im))))) {
       this.section('九键')
       Column() {
         // a key of a table's code pressed again is its next one
-        if (this.nineOf(['pinyin', 'english'])) {
+        if (this.nineOf([PINYIN, ENGLISH])) {
           this.choiceRow({
             title: '连按选字母', summary: '快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键', key: T9_MULTI_TAP, choices: MULTI_TAPS,
             value: this.s.multiTap, offered: true
           })
         }
-        if (onNineKeys(this.s, 'english', this.layouts)) {
+        if (this.nineOf([ENGLISH])) {
           this.choiceRow({
             title: '九键英文打法', summary: '预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按', key: T9_ENGLISH,
             choices: T9_ENGLISH_TYPINGS, value: this.s.ninePredicts ? 'Predictive' : 'MultiTap', offered: true
@@ -1001,9 +1034,9 @@ struct SettingsPage {
       this.section('双拼')
       Column() {
         // 乱序17 has its own keyboard alone
-        if (this.keyboardsOf('shuangpin').length > 1) {
+        if (this.keyboardsOf(SHUANGPIN) !== null) {
           this.keyboards({
-            title: '双拼键盘', summary: '屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。', slot: 'shuangpin'
+            title: '双拼键盘', summary: '屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。', im: SHUANGPIN, id: 'shuangpin'
           })
         }
         this.optionRow({
@@ -1025,7 +1058,7 @@ struct SettingsPage {
     }, (t: TableSettings) => `${t.im} ${this.refused} ${this.wubi98} ${JSON.stringify(this.s.options)}`)
     this.section('英文')
     Column() {
-      this.keyboards({ title: '英文键盘', summary: '', slot: 'english' })
+      this.keyboards({ title: '英文键盘', summary: '', im: ENGLISH, id: 'english' })
       if (this.s.methods.includes(ENGLISH)) {
         this.optionSwitch({
           title: '单词提示', summary: '显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏', option: ENGLISH_SUGGEST,
