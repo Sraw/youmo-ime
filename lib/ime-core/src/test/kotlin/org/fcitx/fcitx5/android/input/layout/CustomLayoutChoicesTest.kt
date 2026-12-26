@@ -44,18 +44,18 @@ class CustomLayoutChoicesTest {
     @Test
     @Uat("KB-495")
     fun aTableIsTypedOnALayoutWithEveryKeyOfItsCodes() {
-        val bare = own("qwerty").replace(Regex("<key id=\"star\"[^>]*/>"), "")
+        val bare = own("qwerty").replace(Regex("<key id=\"semicolon\"[^>]*/>"), "")
         fun lacks(text: String) = TableKeys.TABLES.keys.associateWith { ImKeyboards.tableLacks(it, read(text).choice) }.filterValues { it.isNotEmpty() }
-        assertEquals(mapOf(InputMethodCatalog.CANGJIE to "*", InputMethodCatalog.ERBI to "*"), lacks(bare))
+        assertEquals(mapOf(InputMethodCatalog.ERBI to ";"), lacks(bare))
         assertEquals(emptyMap<String, String>(), lacks(own("qwerty")))
         val noZ = own("qwerty").replace("send=\"z\"", "send=\"commit:z\"")
         assertEquals(setOf(InputMethodCatalog.CANGJIE, InputMethodCatalog.ZIRANMA, InputMethodCatalog.ERBI), lacks(noZ).keys)
         val noC = own("qwerty").replace("send=\"c\"", "send=\"commit:c\"")
         assertEquals(TableKeys.TABLES.mapValues { "c" }, lacks(noC))
-        // a key whose tap is 按键 * types it, what the file writes for a swipe does not
-        fun with(key: String) = bare.replaceFirst("<key id=\"semicolon\"", "$key<key id=\"semicolon\"")
-        assertEquals(emptyMap<String, String>(), lacks(with("<key id=\"s1\" label=\"*\" send=\"shortcut:press_u002a\"/>")))
-        assertEquals("*", lacks(with("<key id=\"s1\" label=\"1\" send=\"1\" shortcut=\"mine/s1\" swipe-down=\"shortcut:press_u002a\"/>"))[InputMethodCatalog.CANGJIE])
+        // a key whose tap is 按键 ; types it, what the file writes for a swipe does not
+        fun with(key: String) = bare.replaceFirst("<key id=\"star\"", "$key<key id=\"star\"")
+        assertEquals(emptyMap<String, String>(), lacks(with("<key id=\"s1\" label=\";\" send=\"shortcut:press_u003b\"/>")))
+        assertEquals(";", lacks(with("<key id=\"s1\" label=\"1\" send=\"1\" shortcut=\"mine/s1\" swipe-down=\"shortcut:press_u003b\"/>"))[InputMethodCatalog.ERBI])
     }
 
     @Test

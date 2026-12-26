@@ -2,14 +2,18 @@
 # the app's board<Tab>what is put for what in its file, `from => to`, apart by ` | `<Tab>the keys lacked by 五笔, 仓颉, 自然码, 二笔, 五笔拼音, - for none, or `none` for no table at all
 qwerty		- - - - -
 qwerty	send="c" => send="commit:c"	c c c c c
-k14		- * - ;* -
-k18		- * - ;* -
-k18	letters="l;" => letters="l"	- * - ;* -
-k18	letters="l;" => letters="l" | letters="a" => letters="a;"	- * - * -
-k18	letters="xc" => letters="x"	c c* c c* c
-nine		- - - ; -
-nine	send="9" => send="commit:9"	wxy wxyz wxyz wxyz; wxy
-nine	send="1" => send=";"	- * - * -
+qwerty	send="*" => send="commit:*"	- - - - -
+qwerty	send="," => send="commit:,"	- - - , -
+k14		- - - ; -
+k18		- - - ; -
+k18	letters="l;" => letters="l"	- - - ; -
+k18	letters="l;" => letters="l" | letters="a" => letters="a;"	- - - - -
+k18	letters="we" => letters="ew"	- - - - -
+k18	letters="xc" => letters="x"	c c c c c
+nine		- - - ;,. -
+nine	send="9" => send="commit:9"	wxy wxyz wxyz wxyz;,. wxy
+nine	send="9" => send="shortcut:press_u0039"	wxy wxyz wxyz wxyz;,. wxy
+nine	send="1" => send=";"	- - - ,. -
 zhuyin		none
 zhuyin-nine		none
 number		none

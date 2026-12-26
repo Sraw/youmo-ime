@@ -34,7 +34,7 @@ use youmo_themes::guard::{self, Guard};
 const GUARD: &str = "layout";
 
 const HERE: Here = Here {
-    each_table: false,
+    each_table: table_keys::EACH_TABLE,
     keyboard: "iPhone 键盘",
     // every keyboard the app has: the letter keyboards through `boards_door`
     has: |_, _| true,
@@ -800,7 +800,7 @@ impl ChosenLayouts {
                         "Text" => "letters",
                         _ => return None,
                     };
-                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, &s.scheme))
+                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(s.chosen.slot(&im), c, &s.scheme))
                 })
             },
         )

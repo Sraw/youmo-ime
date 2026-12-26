@@ -632,7 +632,7 @@ class LayoutCheckTest {
     fun aLettersBoardIsToldWhichKeyOfWhichTableItLacks() {
         fun lacks(text: String) = check(text).warnings.filter { it.key.startsWith("table-") }.map { "${it.key} ${it.args.joinToString(" ")}" }
         assertEquals(emptyList(), lacks(qwerty))
-        assertEquals(listOf("table-some engine-cangjie *", "table-some engine-erbi ;*"), lacks(replaceKey(replaceKey(qwerty, "semicolon", ""), "star", "")))
+        assertEquals(listOf("table-some engine-erbi ;"), lacks(replaceKey(replaceKey(qwerty, "semicolon", ""), "star", "")))
         assertEquals(listOf("table-none c"), lacks(qwerty.replace("send=\"c\"", "send=\"commit:c\"")))
         assertEquals(emptyList(), lacks(own("nine")))
     }

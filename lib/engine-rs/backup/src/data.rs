@@ -416,6 +416,7 @@ pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use youmo_engine::runtime::im;
     use youmo_settings::schema::{IOS, OHOS, Store, schema};
 
     fn take(json: &str, platform: &str) -> Result<(String, Vec<(SkipReason, String)>), SkipReason> {
@@ -501,6 +502,8 @@ mod tests {
 
     #[test]
     fn a_backup_says_of_every_table_what_it_is_typed_on() {
+        let tables = im::TABLES.map(|t| format!("{}_keyboard", t.trim_start_matches("engine-")));
+        assert_eq!(TABLE_KEYBOARDS.map(String::from), tables, "every table there is");
         let all = |old: &str, own: &str| {
             let json = format!(r#"{{"v":1,"values":{{{old}{own}}}}}"#);
             let (mut v, _) = settings(json.as_bytes(), &schema(), "android", &|_, t| Some(t.into())).unwrap();

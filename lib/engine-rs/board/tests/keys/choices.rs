@@ -32,7 +32,7 @@ pub fn choice(s: &str) -> CustomChoice {
         based_on: Some(p[2].to_owned()).filter(|b| !b.is_empty()),
         groups: list(p[3], ','),
         drawn: p[4] == "1",
-        table_keys: if p[5] == "1" { "abcdefghijklmnopqrstuvwxyz;*".into() } else { String::new() },
+        table_keys: if p[5] == "1" { "abcdefghijklmnopqrstuvwxyz;,.".into() } else { String::new() },
         stamp: p[6].into(),
         pads: list(p[7], ','),
     }

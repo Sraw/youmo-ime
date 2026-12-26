@@ -82,7 +82,9 @@ pub fn undone(settings_json: &str, from: &str, layouts: &Path, does: &Does) -> U
         let (pet, own) = (PetActions::parse(stored), PetActions::default());
         commands.extend(Gesture::ALL.into_iter().filter(|g| pet.get(*g) != own.get(*g)).filter_map(|g| pet.get(g)));
     }
-    for id in layout_page::KEYS.into_iter().filter(|k| k.ends_with("_layout")).filter_map(text) {
+    for id in
+        layout_page::KEYS.into_iter().chain(layout_page::TABLE_KEYS).filter(|k| k.ends_with("_layout")).filter_map(text)
+    {
         commands.extend(layout_commands(layouts, id));
     }
     let mut keys: BTreeSet<&str> = commands.iter().filter(|c| !does.commands.contains(c)).map(|c| c.key()).collect();
@@ -228,7 +230,8 @@ mod tests {
             r#"<key id="undo" label="撤" send="shortcut:undo"/><key id="paste" label="贴" send="shortcut:paste"/>"#;
         let layout = format!("{}{own}{}", &text[..at], &text[at..]);
         fs::write(dir.path().join("mine.xml"), layout).unwrap();
-        for key in ["pinyin_keyboard_layout", "table_keyboard_layout", "number_keyboard_layout"] {
+        for key in ["pinyin_keyboard_layout", "table_keyboard_layout", "number_keyboard_layout", "erbi_keyboard_layout"]
+        {
             assert_eq!(told_in(dir.path(), &[(key, json!("mine"))]), ["undo"], "{key}");
         }
         assert!(told_in(dir.path(), &[]).is_empty(), "not chosen");

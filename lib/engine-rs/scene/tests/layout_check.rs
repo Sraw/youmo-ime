@@ -635,37 +635,32 @@ fn a_letters_board_is_told_which_key_of_which_table_it_lacks() {
         assert!(["pinyin", "shuangpin", "english"].iter().all(|im| r.ims.contains(&im.to_string())));
         told.iter().map(|w| w.args.join(" ")).collect()
     };
-    let both = ["engine-cangjie *", "engine-erbi ;*"];
+    let semicolon = vec!["engine-erbi ;"];
     assert!(lacks(&q).is_empty());
-    let neither = replace_key(&replace_key(&q, "semicolon", ""), "star", "");
-    assert_eq!(both.to_vec(), lacks(&neither));
-    assert_eq!(vec!["engine-erbi ;"], lacks(&replace_key(&q, "semicolon", "")));
-    assert_eq!(vec!["engine-cangjie *", "engine-erbi *"], lacks(&replace_key(&q, "star", "")));
+    assert_eq!(semicolon, lacks(&replace_key(&q, "semicolon", "")));
+    assert_eq!(vec!["engine-erbi ,"], lacks(&replace_key(&q, "comma", "")));
+    assert!(lacks(&replace_key(&q, "star", "")).is_empty(), "a wildcard is in no code");
     // 五笔 is typed without a z, 仓颉, 自然码 and 二笔 not; none without a c
     assert_eq!(
         vec!["engine-cangjie z", "engine-ziranma z", "engine-erbi z"],
         lacks(&q.replace("send=\"z\"", "send=\"commit:z\""))
     );
     assert_eq!(vec!["c"], lacks(&q.replace("send=\"c\"", "send=\"commit:c\"")));
-    let with = |keys: &str| replace_key(&replace_key(&q, "semicolon", keys), "star", "");
+    let with = |keys: &str| replace_key(&q, "semicolon", keys);
     let key = |id: &str, send: &str, more: &str| {
         format!("<key id=\"{id}\" label=\"1\" send=\"{send}\" width=\"0.5\" split=\"after\" {more}/>")
     };
     // tapped, the mark's key or 按键 as its tap, always there: not 微软's alone, nor in a row that is not
-    let star = key("x2", "shortcut:press_u002a", "");
-    assert!(lacks(&with(&(key("x1", ";", "") + &star))).is_empty());
-    let semicolon = vec!["engine-erbi ;"];
-    assert_eq!(semicolon, lacks(&with(&star)));
+    assert!(lacks(&with(&key("x1", ";", ""))).is_empty());
+    assert!(lacks(&with(&key("x1", "shortcut:press_u003b", ""))).is_empty());
     let some = "when=\"ime=shuangpin scheme-types=semicolon\"";
-    assert_eq!(semicolon, lacks(&with(&(key("x1", ";", some) + &star))));
+    assert_eq!(semicolon, lacks(&with(&key("x1", ";", some))));
     let row = format!("<row {some}>{}</row>\n</keyboard>", key("x1", ";", ""));
-    assert_eq!(semicolon, lacks(&with(&star).replace("</keyboard>", &row)));
+    assert_eq!(semicolon, lacks(&with("").replace("</keyboard>", &row)));
     // no swipe or long press of the file's counts, on a key of any name
-    let swiped = "swipe-up=\"shortcut:press_u003b\" swipe-down=\"shortcut:press_u002a\"";
-    let held = "long-press=\"shortcut:press_u003b\" swipe-up=\"shortcut:press_u002a\"";
-    for ways in [swiped, held] {
-        assert_eq!(both.to_vec(), lacks(&with(&key("x1", "1", ways))));
-        assert_eq!(both.to_vec(), lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
+    for ways in ["swipe-up=\"shortcut:press_u003b\"", "long-press=\"shortcut:press_u003b\""] {
+        assert_eq!(semicolon, lacks(&with(&key("x1", "1", ways))));
+        assert_eq!(semicolon, lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
     }
     assert!(!check(&own("nine")).warnings.iter().any(|w| w.key.starts_with("table-")));
 }

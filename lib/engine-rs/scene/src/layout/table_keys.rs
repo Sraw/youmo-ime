@@ -6,13 +6,17 @@ use crate::kt::{OMap, oget};
 
 const LETTERS: &str = "abcdefghijklmnopqrstuvwxyz";
 
-/// The keys each table's codes are typed with, by its input method: 二笔 has codes with `;`, and `*` stands for any key
-/// of a 仓颉 or 二笔 code. The first's are in every other's.
+/// Whether each table has a keyboard of its own on HarmonyOS and iPhone (board's `Here::each_table`), as the layout
+/// maker's page then says of layouts of several letters a key.
+pub const EACH_TABLE: bool = false;
+
+/// The keys each table's codes are typed with, by its input method. No key is asked for that no code has (仓颉's and 二笔's
+/// wildcard `*`), nor one no board of the app's has (二笔's `/` and `'`). The first's are in every other's.
 pub const TABLES: [(&str, &str); 5] = [
     ("engine-wubi", "abcdefghijklmnopqrstuvwxy"),
-    ("engine-cangjie", "abcdefghijklmnopqrstuvwxyz*"),
+    ("engine-cangjie", LETTERS),
     ("engine-ziranma", LETTERS),
-    ("engine-erbi", "abcdefghijklmnopqrstuvwxyz;*"),
+    ("engine-erbi", "abcdefghijklmnopqrstuvwxyz;,."),
     ("engine-wubipinyin", "abcdefghijklmnopqrstuvwxy"),
 ];
 
@@ -24,19 +28,10 @@ const G18: [&str; 18] =
     ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m"];
 
 // a digit's as on a phone; which the user gave it is no matter of the layout's
-const NINE: [(char, &str); 9] = [
-    ('1', "*"),
-    ('2', "abc"),
-    ('3', "def"),
-    ('4', "ghi"),
-    ('5', "jkl"),
-    ('6', "mno"),
-    ('7', "pqrs"),
-    ('8', "tuv"),
-    ('9', "wxyz"),
-];
+const NINE: [(&str, &str); 8] =
+    [("2", "abc"), ("3", "def"), ("4", "ghi"), ("5", "jkl"), ("6", "mno"), ("7", "pqrs"), ("8", "tuv"), ("9", "wxyz")];
 
-/// The letters, `;` and `*` a tap types on `layout` while a table is on, one of a key's several too; a swipe or a long
+/// The letters, `;`, `,` and `.` a tap types on `layout` while a table is on, one of a key's several too; a swipe or a long
 /// press is no code. None on a family no table is typed on.
 pub fn typed(layout: &Layout, fragments: &OMap<String, Fragment>) -> String {
     if !FAMILIES.contains(&layout.family.as_str()) {
@@ -58,20 +53,17 @@ pub fn typed(layout: &Layout, fragments: &OMap<String, Fragment>) -> String {
     };
     let several: String = match layout.family.as_str() {
         "grouped" => grouped(&check::groups_of(layout, fragments)),
-        "nine" => NINE.iter().filter(|(digit, _)| sent(*digit)).map(|(_, letters)| *letters).collect(),
+        // 按键 of a digit is none: only a letter and a mark have one
+        "nine" => NINE.iter().filter(|(digit, _)| sends.iter().any(|s| s == digit)).map(|(_, l)| *l).collect(),
         _ => String::new(),
     };
-    LETTERS.chars().chain([';', '*']).filter(|c| sent(*c) || several.contains(*c)).collect()
+    LETTERS.chars().chain([';', ',', '.']).filter(|c| sent(*c) || several.contains(*c)).collect()
 }
 
 fn grouped(groups: &[String]) -> String {
-    let sorted = |g: &str| {
-        let mut letters: Vec<char> = g.chars().filter(|c| *c != ' ').collect();
-        letters.sort_unstable();
-        letters.into_iter().collect::<String>()
-    };
-    let mut on: Vec<String> = groups.iter().map(|g| sorted(g)).collect();
-    let mut app: Vec<String> = G18.iter().map(|g| sorted(g)).collect();
+    // as NineKeyLetters::custom tells the app's: the groups in any order, a group's letters in theirs
+    let mut on: Vec<String> = groups.iter().map(|g| g.replace(' ', "")).collect();
+    let mut app = G18.map(String::from);
     on.sort_unstable();
     app.sort_unstable();
     if on == app { LETTERS.into() } else { on.concat() }

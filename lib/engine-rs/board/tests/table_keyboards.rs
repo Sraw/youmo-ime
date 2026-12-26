@@ -19,10 +19,9 @@ fn example(id: &str) -> String {
     std::fs::read_to_string(path).unwrap()
 }
 
-/// 17 键, with keys for `;` and `*` where a table has them.
-fn k17_whole() -> String {
-    let more = r#"<key id="semicolon" send=";" label=";"/><key id="star" send="*" label="*"/></row>"#;
-    example("k17").replacen("id=\"k17\"", "id=\"whole\"", 1).replacen("</row>", more, 1)
+/// 17 键 without the `;` beside its L.
+fn k17_plain() -> String {
+    example("k17").replacen("id=\"k17\"", "id=\"plain\"", 1).replacen("letters=\"l;\"", "letters=\"l\"", 1)
 }
 
 fn entry(id: &str, text: &str) -> Entry {
@@ -32,7 +31,7 @@ fn entry(id: &str, text: &str) -> Entry {
 }
 
 fn entries() -> Vec<Entry> {
-    vec![entry("azerty", &example("azerty")), entry("k17", &example("k17")), entry("whole", &k17_whole())]
+    vec![entry("azerty", &example("azerty")), entry("k17", &example("k17")), entry("plain", &k17_plain())]
 }
 
 fn settings(set: &[(&str, &str)]) -> Settings {
@@ -125,12 +124,13 @@ fn asked(p: &Page, id: &str) -> Vec<(&'static str, String)> {
 fn a_layout_is_offered_each_table_it_has_the_keys_of_and_says_what_it_lacks_for_the_others() {
     let p = page(&Settings::new());
     let ok = |slots: &[&'static str]| slots.iter().map(|s| (*s, String::new())).collect::<Vec<_>>();
-    let mut k17 = ok(&[im::PINYIN, im::SHUANGPIN, WUBI, ZIRANMA, WUBI_PINYIN]);
-    k17.extend([(CANGJIE, "缺 * 键".to_string()), (ERBI, "缺 * 键".into())]);
-    assert_eq!(asked(&p, "k17"), k17);
-    assert_eq!(asked(&p, "whole"), ok(&EACH.into_iter().filter(|s| *s != im::ENGLISH).collect::<Vec<_>>()));
+    let mut plain = ok(&[im::PINYIN, im::SHUANGPIN, WUBI, CANGJIE, ZIRANMA, WUBI_PINYIN]);
+    plain.push((ERBI, "缺 ; 键".to_string()));
+    assert_eq!(asked(&p, "plain"), plain);
+    assert_eq!(asked(&p, "k17"), ok(&EACH.into_iter().filter(|s| *s != im::ENGLISH).collect::<Vec<_>>()));
     assert_eq!(asked(&p, "azerty"), ok(&EACH));
-    assert!(p.info("k17").1.contains("能用在：拼音、双拼、五笔、自然码、五笔拼音的键盘"), "{}", p.info("k17").1);
+    let info = p.info("plain").1;
+    assert!(info.contains("能用在：拼音、双拼、五笔、仓颉、自然码、五笔拼音的键盘"), "{info}");
     // the platforms till they draw them: the tables alike, on layouts for letters alone, nothing said of grouped ones
     let p = Page::new(entries(), Settings::new(), "XIAOHE", "0.8.1", &ALIKE);
     assert_eq!(asked(&p, "k17"), ok(&[im::PINYIN, im::SHUANGPIN]));
@@ -174,12 +174,12 @@ fn the_layouts_listed_are_each_tables_own_and_an_older_versions_line_stays() {
     let old = "@1\npinyin k17\ntable azerty";
     let mut o = OfferedLayouts::parse(old).unwrap();
     assert_eq!(o.serialize(), old);
-    o.add(CANGJIE, "whole");
+    o.add(CANGJIE, "plain");
     o.remove(WUBI, "azerty");
     assert_eq!((o.of(WUBI).len(), o.of(ERBI)), (0, &["azerty".to_string()][..]));
     let text = o.serialize();
-    assert_eq!(text, "@1\npinyin k17\ntable azerty\nwubi\ncangjie azerty whole");
+    assert_eq!(text, "@1\npinyin k17\ntable azerty\nwubi\ncangjie azerty plain");
     assert_eq!(OfferedLayouts::parse(&text).unwrap(), o, "an empty list of its own is not the tables'");
     o.remove_anywhere("azerty");
-    assert_eq!(o.serialize(), "@1\npinyin k17\nwubi\ncangjie whole");
+    assert_eq!(o.serialize(), "@1\npinyin k17\nwubi\ncangjie plain");
 }

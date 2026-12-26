@@ -222,8 +222,9 @@
     'scroll-tight': () => '滑动列太挤：一项不到 20 dp，减少 show= 或加宽',
   };
 
-  /** Which code tables the checked layout types, and the keys it lacks for the others; '' for a board no table is typed on. */
+  /** Which code tables the checked layout types, and the keys it lacks for the others; '' for a board the apps type no table on. */
   function tablesWords(report) {
+    if (report && report.family !== 'letters' && !report.eachTable) return '';
     const all = Object.entries((report && report.tables) || {}).map(([im, lacks]) => [TABLES[im] || im, lacks]);
     const typed = all.filter(([, lacks]) => !lacks).map(([name]) => name);
     const not = all.filter(([, lacks]) => lacks).map(([name, lacks]) => name + '缺 ' + keysOf(lacks) + ' 键');

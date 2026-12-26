@@ -13,12 +13,12 @@ use youmo_board::custom_layouts::valid_id;
 use youmo_board::file_gestures;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
 use youmo_board::panel_layouts::Panel;
-use youmo_scene::layout::{pack_layouts, user};
+use youmo_scene::layout::{pack_layouts, table_keys, user};
 use youmo_scene::wire::{self, ThemeText};
 use youmo_themes::APP_VERSION;
 
 const HERE: Here = Here {
-    each_table: false,
+    each_table: table_keys::EACH_TABLE,
     keyboard: "鸿蒙版",
     // every keyboard the app has
     has: |slot, _| boards::SLOTS.iter().any(|(_, s)| *s == slot),
