@@ -18,7 +18,8 @@ final class TypingUITests: XCTestCase {
     /// [setUp]: 开始使用 folded, whatever the app kept.
     func start(_ args: [String], setUp: Bool = true) {
         app = XCUIApplication()
-        app.launchArguments = args + (setUp ? ["-setup_tried", "YES"] : [])
+        // the first page, not the guide of a new install over it, but for the guide's own tests
+        app.launchArguments = args + (args.contains("-guide") ? [] : ["-guide", "NO"]) + (setUp ? ["-setup_tried", "YES"] : [])
         app.launch()
     }
 

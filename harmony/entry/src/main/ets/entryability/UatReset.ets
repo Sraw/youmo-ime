@@ -9,10 +9,10 @@ import { preferences } from '@kit.ArkData';
 import BuildProfile from 'BuildProfile';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { window } from '@kit.ArkUI';
-import { learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
+import { introVersions, learningFree, themeShown, voiceImport } from 'libyoumo_ohos.so';
 import { PACK_NAME } from '../common/Packs';
 import { WORDS } from '../common/Words';
-import { GROUP, IME_FILE, SettingsStore, Writer, WRITTEN } from '../common/Settings';
+import { APP_FILE, GROUP, IME_FILE, INTRO_SEEN, SettingsStore, Writer, WRITTEN } from '../common/Settings';
 
 const WAIT_MS = 5000;
 const STEP_MS = 100;
@@ -141,6 +141,10 @@ async function uatReset(context: common.Context): Promise<void> {
   const ime = preferences.getPreferencesSync(context, { name: IME_FILE, dataGroupId: GROUP });
   ime.putSync(WRITTEN, true);
   await ime.flush();
+  // no intro over the pages the cases open
+  const app = preferences.getPreferencesSync(context, { name: APP_FILE, dataGroupId: GROUP });
+  app.putSync(INTRO_SEEN, introVersions().pop() ?? '');
+  await app.flush();
 }
 
 async function uatVoice(context: common.Context, what: string): Promise<string> {

@@ -566,6 +566,8 @@ two_finger_up	两指上滑	Two fingers up
 url_suffixes	网址后缀	Web address endings
 user_data	备份与恢复	Backup and restore
 verbose_log	详细记录日志	Verbose logging
+version_intros	版本介绍	Version intros
+version_intros_summary	每个版本的新功能	What each version brought
 vertical	纵向	Vertical
 vibration_strength	振动强度	Vibration strength
 virtual_keyboard	按键	Keys

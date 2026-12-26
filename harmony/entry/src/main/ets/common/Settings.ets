@@ -35,7 +35,7 @@ const TAG = 'youmo';
 export const GROUP = 'group.1516753898738609155';
 // one file for each process to write: a flush writes back the whole of this process's copy of a file, so a key the
 // other process wrote in the same file would be put back to what this one last read
-const APP_FILE = 'settings';
+export const APP_FILE = 'settings';
 export const IME_FILE = 'settings-ime';
 // preferences' error: the signing profile names no such group
 const NO_GROUP = 15501002;
@@ -44,6 +44,11 @@ const NO_GROUP = 15501002;
 export const NO_SHARED_DATA = '读不到和键盘共用的数据（设置、学到的词）：请重启手机；还不行再从应用市场重新安装，没备份的词会丢';
 // in a preferences file once its process has put anything there (SeenFiles)
 export const WRITTEN = 'written';
+// the first-run guide and the versions' intros (Guide.ets)
+export const INTRO_SEEN = 'intro_seen';
+export const INTRO_NEVER = 'intro_never';
+export const GUIDE_PENDING = 'guide_pending';
+export const GUIDE_STEP = 'guide_step';
 const SEEN_FILE = 'settings-seen.json';
 // the keyboard's own file not loading this many reads in a row is lost, and begun anew: all in it is made again
 // (DoneNotes, the lists). The app's is the user's to give up (restart)
@@ -415,6 +420,14 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ZONES_HINT's hint since ZONES_HINT_AGAIN
   zonesHint: string = '';
   zonesHintAgain: number = 0;
+  /** The newest version whose intro was shown; undefined: not judged yet. */
+  introSeen: string | undefined = undefined;
+  introNever: boolean = false;
+  guidePending: boolean = false;
+  guideStep: string = '';
+  /** The app has written a setting before; the keyboard has, which being chosen is enough for. */
+  written: boolean = false;
+  imeWritten: boolean = false;
   zhuyinTold: boolean = false;
   // SYSTEM_ROWS, -1 where the keyboard was not told yet
   systemRows: number[] = [-1, -1];
@@ -615,6 +628,13 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.fieldInspector = app(FIELD_INSPECTOR, false) === true;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
     s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
+    const seen = app(INTRO_SEEN, 0);
+    s.introSeen = typeof seen === 'string' ? seen : undefined;
+    s.introNever = app(INTRO_NEVER, false) === true;
+    s.guidePending = app(GUIDE_PENDING, false) === true;
+    s.guideStep = text(app, GUIDE_STEP);
+    s.written = app(WRITTEN, false) === true;
+    s.imeWritten = ime(WRITTEN, false) === true;
     s.systemRows = SYSTEM_ROWS.map((key: string) => {
       const row = ime(key, -1);
       return typeof row === 'number' ? row : -1;

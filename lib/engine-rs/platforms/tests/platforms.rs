@@ -658,8 +658,15 @@ fn a_setting_search_leaves_out_is_on_no_page() {
 }
 
 /// What a page notes of itself, or was told, and shows as no row.
-const NOTES: [&str; 4] =
-    ["symbol_panel_category", "clipboard_page", "expanded_zones_hint_seen", "zhuyin_traditional_told"];
+const NOTES: [&str; 7] = [
+    "symbol_panel_category",
+    "clipboard_page",
+    "expanded_zones_hint_seen",
+    "zhuyin_traditional_told",
+    "guide_pending",
+    "guide_step",
+    "intro_seen",
+];
 
 /// A switch of this device alone (`local`), which youmo-settings' test passes over, that a page offers is found there.
 #[test]
