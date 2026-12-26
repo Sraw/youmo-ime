@@ -386,8 +386,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
         const val KEYBOARD_STYLE_MIGRATED = "keyboard_style_migrated"
 
-        /** Kept for 0.6.0. */
         const val BOARD_STYLES_ROW = "board_styles_page"
+
+        /** Kept for 0.6.0. */
         const val SPLIT_KEYBOARD_060 = "split_keyboard"
         const val ONE_HANDED_060 = "one_handed"
         const val FLOATING_KEYBOARD_060 = "floating_keyboard"

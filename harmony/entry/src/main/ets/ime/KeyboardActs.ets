@@ -328,8 +328,10 @@ export class KeyboardActs {
 
   /** KeyboardWindow.lettersShown: one a split leaves where it is, in halves or whole, where the others dock. */
   lettersShown(): boolean {
-    const own = this.userLayout()?.layout;
-    return own === undefined ? this.shownBoard() === 'Text' : own.onSplit !== 'side';
+    const board = this.shownBoard();
+    // a user's number pad or symbols dock as the app's do, whatever they say of a split
+    const own = board === 'Number' || board === 'Symbol' ? undefined : this.userLayout()?.layout;
+    return own === undefined ? board === 'Text' : own.onSplit !== 'side';
   }
 
   /** KeyboardWindow.styleBoard: the letter keyboard shown or under a panel, by whose own style all of them go. */

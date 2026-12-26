@@ -82,11 +82,13 @@ class BoardStylesUatTest {
 
     private fun own(board: String, splits: Boolean) = KeyboardStyles.setOwn(landscape = true, board, splits)
 
-    private fun nine(edit: (String) -> String): CustomChoice {
-        val text = BuiltInLayouts(RuntimeEnvironment.getApplication()).text("nine")!!
-        File(dir, "my-nine.xml").writeText(edit(text.replaceFirst("id=\"nine\"", "id=\"my-nine\" based-on=\"nine\"")))
-        CustomKeyboards.forget("my-nine")
-        return CustomKeyboards.choice("my-nine")!!
+    private fun nine(edit: (String) -> String) = mine("nine", edit)
+
+    private fun mine(base: String, edit: (String) -> String): CustomChoice {
+        val text = BuiltInLayouts(RuntimeEnvironment.getApplication()).text(base)!!
+        File(dir, "my-$base.xml").writeText(edit(text.replaceFirst("id=\"$base\"", "id=\"my-$base\" based-on=\"$base\"")))
+        CustomKeyboards.forget("my-$base")
+        return CustomKeyboards.choice("my-$base")!!
     }
 
     private fun board(): Rect = h.box(h.board)
@@ -205,6 +207,20 @@ class BoardStylesUatTest {
 
     @Test
     @Uat("LS-87")
+    fun groupedKeysThatSplitAreInHalves() {
+        val mine = mine("k14") { it.replaceFirst("based-on=\"k14\"", "based-on=\"k14\" on-split=\"split\"").replace("<row>", "<row split=\"halves\">") }
+        assertTrue(mine.drawn)
+        TestStyles.set(KeyboardStyle.SPLIT, landscape = true)
+        keys.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, mine.id)
+        h.start()
+        assertTrue(full())
+        assertNull(side())
+        val between = h.keyNamed("r1c4").bounds.left - h.keyNamed("r1c2").bounds.right
+        assertTrue("$between of $width", between > width * 0.25)
+    }
+
+    @Test
+    @Uat("LS-87")
     fun aLayoutNotReadGoesByItsBasesOwn() {
         val mine = nine { it.replace("send=\"4\" shortcut=\"t9/4\"", "send=\"lang\" shortcut=\"t9/4\"") }
         assertFalse(mine.drawn)
@@ -222,5 +238,22 @@ class BoardStylesUatTest {
         assertFalse(KeyboardStyles.splitDockOffered(RuntimeEnvironment.getApplication()))
         own("nine", true)
         assertTrue(KeyboardStyles.splitDockOffered(RuntimeEnvironment.getApplication()))
+    }
+
+    @Test
+    @Uat("LS-88")
+    fun aLayoutDeletedOffersNothingAndItsLineGoes() {
+        val offered = { KeyboardStyles.splitDockOffered(RuntimeEnvironment.getApplication()) }
+        val mine = nine { it }
+        own(mine.id, true)
+        assertTrue(offered())
+        nine { it.replaceFirst("based-on=\"nine\"", "based-on=\"nine\" on-split=\"none\"") }
+        assertFalse("it says it does not split", offered())
+        nine { it }
+        assertTrue(offered())
+        File(dir, "my-nine.xml").delete()
+        assertFalse(offered())
+        own("k14", false)
+        assertEquals("landscape NORMAL k14", ThemeManager.prefs.boardStyles.getValue())
     }
 }

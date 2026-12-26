@@ -142,7 +142,7 @@ object SwipeFates {
                 s.keyboard.onPunctuationUpdate(punctuation)
                 val rows = KeyboardWindow.rowUnits(s.keyboard, look)
                 listOf(upright, turned).mapNotNull { screen ->
-                    val size = size(screen, s.keyboard.themeBoard, s.codeRow, rows, s.own)
+                    val size = size(screen, s.own, s.codeRow, rows)
                     val (layout, env) = s.keyboard.shownAs(look, size.width, size.height) ?: return@mapNotNull null
                     // as the keyboard's resolver makes them
                     val marks = SceneBoard.resolver(layout, s.ime?.uniqueName.orEmpty(), KeyCaps.nineLetters(), slots)
@@ -178,9 +178,9 @@ object SwipeFates {
     @VisibleForTesting
     internal data class Size(val width: Int, val height: Int, val floating: Double?, val split: Boolean, val resize: Double = 1.0)
 
-    // as InputView.updateKeyboardSize places it
+    // as InputView.updateKeyboardSize places it; [board] the layout's own id
     @VisibleForTesting
-    internal fun size(s: KeyboardArea.Screen, board: String?, codeRow: ImKeyboards.Layout, rows: Double = KeyboardHeightCap.DEFAULT_ROWS, own: String? = board): Size {
+    internal fun size(s: KeyboardArea.Screen, board: String, codeRow: ImKeyboards.Layout, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Size {
         val prefs = ThemeManager.prefs
         // each screen by its own shape's 键盘样式
         val style = KeyboardStyles.of(s)
@@ -190,8 +190,8 @@ object SwipeFates {
         }
         val handle = if (prefs.alwaysShowHandle.getValue()) s.dp(FloatingHandle.HEIGHT_DP.toDouble()) else 0
         val height = KeyboardArea.keysHeight(s, RustCodeRowHeight.keyboardDp(codeRow, KawaiiBarComponent.codeRowFloats()), handle, rows = rows)
-        val letters = board == KeyNames.QWERTY
-        val splitting = KeyboardStyles.splits(s, own.orEmpty())
+        val letters = KeyboardStyles.inPlace(board)
+        val splitting = KeyboardStyles.splits(s, board)
         val widthDp = KeyboardArea.widthDp(s, floating = false)
         val placed = SplitKeyboard.placement(KeyboardStyles.oneHandedDock(s), prefs.splitDock.getValue().dock, splitting, letters, widthDp)
         return when {

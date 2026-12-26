@@ -65,11 +65,12 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             o.all(cells, |o, c| o.number(c.left).number(c.top).number(c.right).number(c.bottom))
         }
         // KeyboardStyles.splitDockOffered: each shape's stored style and under, the upright and the turned screen, then
-        // the boards' own styles
+        // the boards' own styles and the user's layouts that split
         108 => {
             let (style, under, turned, turned_under) = (i.text(), i.text(), i.text(), i.text());
             let screens = [(i.flag(), i.number() as i32), (i.flag(), i.number() as i32)];
-            o.flag(keyboard_style::split_dock_offered((&style, &under), (&turned, &turned_under), screens, &i.text()))
+            let boards = BoardStyles::read(&i.text()).only(&i.text()).write();
+            o.flag(keyboard_style::split_dock_offered((&style, &under), (&turned, &turned_under), screens, &boards))
         }
         // board_styles over a shape's stored style and under on a screen: whether a board splits
         109 => {
@@ -88,7 +89,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let mut boards = BoardStyles::read(&i.text());
             let (landscape, board, own) = (i.flag(), i.text(), i.number());
             boards.set(landscape, &board, (own > 0).then_some(own == 2));
-            o.text(&boards.write())
+            // the layouts there are
+            o.text(&boards.only(&i.text()).write())
         }
         _ => {
             use Action::*;

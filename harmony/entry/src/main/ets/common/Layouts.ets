@@ -379,12 +379,22 @@ export interface BoardStyleGroup {
 const STYLED_BOARDS: string[][] = [['qwerty', '26 键'], ['nine', '九键'], ['k14', '14 键'], ['k18', '18 键'], ['luan17', '乱序17'],
   ['stroke', '笔画'], ['zhuyin', '注音全键盘'], ['zhuyin-nine', '注音九键']];
 
+/** The ids [all] has, as Rust reads them. */
+export function idLines(all: LayoutEntry[]): string {
+  return all.map((e: LayoutEntry) => e.id).join('\n');
+}
+
+/** The user's layouts whose own style a split goes by. */
+export function splitting(all: LayoutEntry[]): LayoutEntry[] {
+  return all.filter((e: LayoutEntry) => e.layout?.problems.length === 0 && e.layout.onSplit !== 'none');
+}
+
 /** The app's boards, then the user's layouts an input method has, those of [used] marked. One that does not read is drawn
  * as its base, by whose own style it goes meanwhile. */
 export function boardStyleGroups(c: LayoutChoice, all: LayoutEntry[], used: string[]): BoardStyleGroup[] {
   const offered = Offered.of(c);
   const named = (id: string, name: string): string => used.includes(id) ? `${name}（在用）` : name;
-  const own = all.filter((e: LayoutEntry) => e.layout !== undefined && (used.includes(e.id) || SLOTS.some((s: string) => offered.ids(s).includes(e.id) || (layoutOf(c, s) === e.id))));
+  const own = all.filter((e: LayoutEntry) => e.layout?.problems.length === 0 && (used.includes(e.id) || SLOTS.some((s: string) => offered.ids(s).includes(e.id) || (layoutOf(c, s) === e.id))));
   return STYLED_BOARDS.map((b: string[]): BoardStyleGroup => ({ board: b[0], name: named(b[0], b[1]), splits: true }))
     .concat(own.map((e: LayoutEntry): BoardStyleGroup => ({ board: e.id, name: named(e.id, `${e.name}（自定义）`), splits: e.layout?.onSplit !== 'none' })));
 }

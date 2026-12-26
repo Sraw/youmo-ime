@@ -76,7 +76,7 @@ class RustResizedTest {
     fun theDockIsOfferedWhereEitherShapeSplits() {
         val phone = (false to 393) to (true to 851)
         val offered = { portrait: Pair<String, String>, turned: Pair<String, String>, screens: Pair<Pair<Boolean, Int>, Pair<Boolean, Int>> ->
-            RustKeyboardStyles.splitDockOffered(portrait, turned, screens.first, screens.second, "")
+            RustKeyboardStyles.splitDockOffered(portrait, turned, screens.first, screens.second, "", emptyList())
         }
         assertTrue("a phone on its side splits", offered("" to "", "" to "", phone))
         assertFalse(offered("" to "", "NORMAL" to "NORMAL", phone))

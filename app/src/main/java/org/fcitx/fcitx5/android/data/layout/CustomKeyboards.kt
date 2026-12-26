@@ -80,6 +80,9 @@ object CustomKeyboards {
     /** Reads each new or changed file (thumbnail made, checked): off the main thread where many. */
     fun all(): List<CustomChoice> = CustomLayouts.list(dir()).mapNotNull { choice(it.id) }
 
+    /** Those that do not read too. */
+    fun ids(): List<String> = CustomLayouts.list(dir()).map { it.id }
+
     /** No file touched: what each input start asks. Empty till first listed, which this starts; relisted on [changed]. */
     fun listed(): List<CustomChoice> = listed ?: emptyList<CustomChoice>().also { relist() }
 

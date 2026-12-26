@@ -234,6 +234,30 @@ class SwipeFatesTest {
         }
     }
 
+    // each as the keyboard places it: by the layout's own on-split, not its base's
+    @Test
+    fun aUsersLayoutIsSizedByItsOwnOnSplit() {
+        prefs.setStyle(KeyboardStyle.SPLIT)
+        val dir = java.io.File(folder.root, "layouts").apply { mkdirs() }
+        val dirWas = CustomKeyboards.dir
+        CustomKeyboards.dir = { dir }
+        try {
+            val ctx = RuntimeEnvironment.getApplication()
+            fun put(base: String, id: String, split: String) {
+                val text = BuiltInLayouts(ctx).text(base)!!.replaceFirst(" on-split=\"split\"", "")
+                java.io.File(dir, "$id.xml").writeText(text.replaceFirst("id=\"$base\"", "id=\"$id\" based-on=\"$base\" on-split=\"$split\""))
+                CustomKeyboards.forget(id)
+            }
+            put("qwerty", "side", "side")
+            put("nine", "whole", "none")
+            fun size(layout: String) = KeyCaps.board(ctx, "full/q", layout).let { it.width to it.split }
+            assertEquals("docked, not in halves", size("nine"), size("side"))
+            assertEquals("the whole width", size("qwerty").first to false, size("whole"))
+        } finally {
+            forgetTheTestsLayouts(dirWas)
+        }
+    }
+
     @Test
     @Config(qualifiers = "w780dp-h380dp-land-440dpi")
     fun turnedZhuyinsNotesAreOfItsFiveRows() {

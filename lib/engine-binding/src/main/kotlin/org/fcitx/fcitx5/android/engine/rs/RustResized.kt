@@ -31,13 +31,13 @@ class RustResizeKept(withinMs: Long) {
 object RustKeyboardStyles {
     /**
      * Either shape splits by its stored style and under ([portrait], [turned]; "" none stored), or a board of its own
-     * style does ([boards], as stored), so 键盘停靠 means something. [upright], [other]: each screen's `ScreenShape.landscape` and width in dp. False where the library did
-     * not load.
+     * style does ([boards], as stored; [users]: the user's layouts that split), so 键盘停靠 means something. [upright],
+     * [other]: each screen's `ScreenShape.landscape` and width in dp. False where the library did not load.
      */
-    fun splitDockOffered(portrait: Pair<String, String>, turned: Pair<String, String>, upright: Pair<Boolean, Int>, other: Pair<Boolean, Int>, boards: String): Boolean =
+    fun splitDockOffered(portrait: Pair<String, String>, turned: Pair<String, String>, upright: Pair<Boolean, Int>, other: Pair<Boolean, Int>, boards: String, users: List<String>): Boolean =
         KeyPolicyDoor.ask(108) {
             text(portrait.first).text(portrait.second).text(turned.first).text(turned.second)
-            flag(upright.first).number(upright.second).flag(other.first).number(other.second).text(boards)
+            flag(upright.first).number(upright.second).flag(other.first).number(other.second).text(boards).text(users.joinToString("\n"))
         }?.flag() == true
 
     /** A shape's 键盘样式: its [style] and [under] as stored ("" none), the screen's width in dp. */
@@ -63,7 +63,7 @@ object RustKeyboardStyles {
             else -> null
         }
 
-    /** [boards] with [board]'s own style set, or following again. */
-    fun with(boards: String, landscape: Boolean, board: String, splits: Boolean?): String =
-        KeyPolicyDoor.ask(112) { text(boards).flag(landscape).text(board).number(if (splits == null) 0 else if (splits) 2 else 1) }?.text() ?: boards
+    /** [boards] with [board]'s own style set, or following again; the lines of layouts not among [users] go. */
+    fun with(boards: String, landscape: Boolean, board: String, splits: Boolean?, users: List<String>): String =
+        KeyPolicyDoor.ask(112) { text(boards).flag(landscape).text(board).number(if (splits == null) 0 else if (splits) 2 else 1).text(users.joinToString("\n")) }?.text() ?: boards
 }

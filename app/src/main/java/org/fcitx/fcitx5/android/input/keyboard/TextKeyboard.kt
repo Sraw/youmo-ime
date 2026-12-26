@@ -57,7 +57,6 @@ class TextKeyboard(
 ) : BaseKeyboard(context, theme, board), AutoCapsKeys, TypingKeys {
 
     // split, 双拼's ing is L's long press, and a table's code key has a key of its own
-    private val isSplit = splits(context, custom?.substringBeforeLast('@') ?: board)
 
     enum class CapsState { None, Once, Lock }
 
@@ -169,7 +168,7 @@ class TextKeyboard(
         return SceneEnvs.of(
             this, look, theme.isDark, width, height,
             input = state.input(),
-            split = isSplit,
+            split = splitInPlace(layout),
             shift = shift(),
             texts = texts,
             marks = marks,

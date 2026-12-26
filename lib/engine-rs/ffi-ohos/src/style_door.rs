@@ -163,25 +163,31 @@ pub fn own_style(boards: &str, landscape: bool, board: &str) -> String {
     own.map_or("", |split| if split { "SPLIT" } else { "NORMAL" }).to_string()
 }
 
-/// [boards] with [board]'s own style [to] ("" follows again).
-pub fn own_styled(boards: &str, landscape: bool, board: &str, to: &str) -> String {
+/// [boards] with [board]'s own style [to] ("" follows again), without the lines of layouts not among [users]' ids, a line each.
+pub fn own_styled(boards: &str, landscape: bool, board: &str, to: &str, users: &str) -> String {
     let mut all = BoardStyles::read(boards);
     all.set(landscape, board, (!to.is_empty()).then_some(to == "SPLIT"));
-    all.write()
+    all.only(users).write()
 }
 
 /// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it;
-/// [boards]: `board_styles` as stored.
+/// [boards]: `board_styles` as stored; [users]: the ids of the user's layouts that split, a line each.
 pub fn split_dock_offered(
     portrait: (&str, &str),
     turned: (&str, &str),
     short_dp: i32,
     long_dp: i32,
     boards: &str,
+    users: &str,
 ) -> bool {
     use youmo_scene::rules::screen_shape::landscape;
     let screens = [(landscape(false, short_dp), short_dp), (landscape(true, long_dp), long_dp)];
-    youmo_board::keyboard_style::split_dock_offered(portrait, turned, screens, boards)
+    youmo_board::keyboard_style::split_dock_offered(
+        portrait,
+        turned,
+        screens,
+        &BoardStyles::read(boards).only(users).write(),
+    )
 }
 
 /// The width the settings page's row for the keyboard upright or in [landscape] goes by, on a screen [short_dp] by
@@ -253,8 +259,10 @@ pub fn split_dock_offered_napi(
     short_dp: i32,
     long_dp: i32,
     boards: String,
+    users: String,
 ) -> bool {
-    split_dock_offered((&portrait.style, &portrait.under), (&turned.style, &turned.under), short_dp, long_dp, &boards)
+    let (portrait, turned) = ((&*portrait.style, &*portrait.under), (&*turned.style, &*turned.under));
+    split_dock_offered(portrait, turned, short_dp, long_dp, &boards, &users)
 }
 
 #[cfg(target_env = "ohos")]
@@ -271,8 +279,8 @@ pub fn own_style_napi(boards: String, landscape: bool, board: String) -> String 
 
 #[cfg(target_env = "ohos")]
 #[napi(js_name = "boardOwnStyled", catch_unwind)]
-pub fn own_styled_napi(boards: String, landscape: bool, board: String, to: String) -> String {
-    own_styled(&boards, landscape, &board, &to)
+pub fn own_styled_napi(boards: String, landscape: bool, board: String, to: String, users: String) -> String {
+    own_styled(&boards, landscape, &board, &to, &users)
 }
 
 object! {
@@ -518,7 +526,7 @@ mod tests {
     #[test]
     fn a_board_goes_by_its_own_style_and_the_rest_by_the_shapes() {
         let normal = ("NORMAL", "NORMAL");
-        let boards = own_styled("", true, "nine", "SPLIT");
+        let boards = own_styled("", true, "nine", "SPLIT", "");
         assert!(board_splits(normal, true, 851, &boards, "nine"));
         assert!(!board_splits(normal, true, 851, &boards, "qwerty"));
         assert!(!board_splits(("ONE_HANDED", "NORMAL"), true, 851, &boards, "nine"));
@@ -526,8 +534,13 @@ mod tests {
             ("SPLIT", ""),
             (own_style(&boards, true, "nine").as_str(), own_style(&boards, false, "nine").as_str())
         );
-        assert!(split_dock_offered(normal, normal, 393, 851, &boards));
-        assert_eq!("", own_styled(&boards, true, "nine", ""));
+        assert!(split_dock_offered(normal, normal, 393, 851, &boards, ""));
+        // a layout deleted since: its line offers nothing and goes with the next pick
+        let mine = own_styled("", true, "mine", "SPLIT", "mine");
+        assert!(split_dock_offered(normal, normal, 393, 851, &mine, "mine"));
+        assert!(!split_dock_offered(normal, normal, 393, 851, &mine, ""));
+        assert_eq!("landscape NORMAL k14", own_styled(&mine, true, "k14", "NORMAL", ""));
+        assert_eq!("", own_styled(&boards, true, "nine", "", ""));
     }
 
     #[test]
@@ -535,11 +548,14 @@ mod tests {
         assert_eq!(shown("", "", true, 673), KeyboardStyle::Split, "unfolded upright is laid out turned");
         assert_eq!(shown("", "", false, 393), KeyboardStyle::Normal);
         assert_eq!(shown("", "", true, 599), KeyboardStyle::Normal);
-        assert!(split_dock_offered(("", ""), ("", ""), 393, 851, ""), "a phone on its side splits");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851, ""));
-        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851, ""), "floating over split");
-        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560, ""), "too narrow either way");
-        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841, ""), "unfolded: 竖屏's is never shown");
+        assert!(split_dock_offered(("", ""), ("", ""), 393, 851, "", ""), "a phone on its side splits");
+        assert!(!split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 393, 851, "", ""));
+        assert!(split_dock_offered(("", ""), ("FLOATING", "SPLIT"), 393, 851, "", ""), "floating over split");
+        assert!(!split_dock_offered(("", ""), ("", ""), 320, 560, "", ""), "too narrow either way");
+        assert!(
+            !split_dock_offered(("", ""), ("NORMAL", "NORMAL"), 673, 841, "", ""),
+            "unfolded: 竖屏's is never shown"
+        );
     }
 
     #[test]

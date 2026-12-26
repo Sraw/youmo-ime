@@ -302,17 +302,23 @@
 ### LS-87 [P1] 每个键盘单独设置：自己的布局用自己的设置
 - **前提**：导入一个九键的布局，用在拼音；总的样式普通。
 - **操作**：给它的横屏选分体；再只给九键选分体；换一个写了 `on-split="none"` 的；换一个读不出的。
-- **预期**：自己选了分体就靠一边、旁边有侧区，英文照样占满；只给九键选时它不跟；写了 `none` 的分体时也占满；读不出、暂用九键的跟九键的设置。
-- **JVM**：`BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull`、`BoardStylesUatTest.aUsersNeverTakesItsBasesOwn`、`BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth`、`BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn`。
+- **预期**：自己选了分体就靠一边、旁边有侧区，英文照样占满；只给九键选时它不跟；写了 `none` 的分体时也占满；读不出、暂用九键的跟九键的设置。14 键的布局写了 `on-split="split"`、行写了 `split="halves"` 的，分体时占满宽度、分成两半。
+- **JVM**：`BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySixStayFull`、`BoardStylesUatTest.aUsersNeverTakesItsBasesOwn`、`BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth`、`BoardStylesUatTest.groupedKeysThatSplitAreInHalves`、`BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn`。
 
 ### LS-88 [P1] 每个键盘单独设置：这一页列出哪些键盘；备份带上
 - **前提**：两个自己的布局，一个勾了「用在拼音」，一个哪里都没用；拼音用九键。
 - **操作**：打开 **外观 → 大小与样式 → 每个键盘单独设置**；九键横屏选分体，导出备份，改回去，导入。
-- **预期**：先是 App 的八个键盘，再是勾了的那个布局（名字后面「（自定义）」），没用的不列；在用的写「（在用）」；每行默认「跟着总的设置（…）」；写了 `none` 的布局写「这个布局不分体」。导入后九键又是分体。
-- **JVM**：`BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas`、`BoardStylesPageTest.aBackupBringsEachBoardsOwnBack`。
+- **预期**：先是 App 的八个键盘，再是勾了的那个布局（名字后面「（自定义）」），没用的不列；在用的写「（在用）」；每行默认「跟着总的设置（…）」；写了 `none` 的布局写「这个布局不分体」。导入后九键又是分体。布局删掉后，它选过的不再让 **分体时其他面板** 能改，下次在这页改时一起清掉。
+- **JVM**：`BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas`、`BoardStylesPageTest.aBackupBringsEachBoardsOwnBack`、`BoardStylesUatTest.aLayoutDeletedOffersNothingAndItsLineGoes`。
 - **鸿蒙**：`Layouts` 的 `eachKeyboardsOwnStyleListsTheAppsThenTheUsersAnInputMethodHas`、`StyleSettings` 的 `each_boards_own_style_is_kept_as_stored_for_rust_to_read`、`KeyboardActs` 的 `splitLettersInHalvesOthersDock`。
 
 ## 竖屏、横屏键盘样式
+
+### LS-89 [P1] 鸿蒙：两侧符号栏中间的九键看得见、点得到
+- **前提**：鸿蒙，B0-九键，手机横拿；**横屏键盘样式** 分体，**宽屏时窄键盘旁边** 两侧符号栏。
+- **操作**：点中间的 5；清掉，点左列最上面的「，」。
+- **预期**：5 打出编码；「，」上屏。两列之间的键不被两列盖住。
+- **脚本**：`uat/scripts/16-landscape-split.py`。
 
 ### LS-39 [P1] 默认：竖屏普通、横屏分体
 - **前提**：B0（竖屏、横屏键盘样式都没设过），手机横屏宽 ≥ 600 dp。

@@ -345,8 +345,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     /** One a split leaves where it is, in halves or whole: the 26 keys, and the user's not at a side by its on-split. */
     val lettersShown get() = splitInPlace.getOrPut(currentKeyboardName) {
-        val custom = customOf(currentKeyboardName)?.let { keyboardPrefs.imKeyboards().customs[it] }
-        custom?.let { it.onSplit != OnSplit.Side } ?: (KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name)
+        currentKeyboardName.isNotEmpty() && NumberPad.shownBy(currentKeyboardName) == null && KeyboardStyles.inPlace(boardOf(currentKeyboardName))
     }
 
     private val splitInPlace = mutableMapOf<String, Boolean>()

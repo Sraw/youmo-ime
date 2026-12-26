@@ -16,7 +16,7 @@ import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
-import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
+import { CUSTOM, idLines, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, splitting, TABLE } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_BUTTON, AUX_CODE, AUX_CODES, AUX_DIRECT, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, Correction, CORRECTIONS, correctionsSaid, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE,
@@ -684,7 +684,8 @@ struct SettingsPage {
   private splitDockOffered(): boolean {
     try {
       const vp = this.screenVp();
-      return splitDockOffered(this.storedStyle(false), this.storedStyle(true), vp[0], vp[1], this.s.style.text(BOARD_STYLES));
+      return splitDockOffered(this.storedStyle(false), this.storedStyle(true), vp[0], vp[1], this.s.style.text(BOARD_STYLES),
+        idLines(splitting(this.layouts)));
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', (e as Error).message);
       return false;

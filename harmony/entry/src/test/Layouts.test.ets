@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
   afterScheme, BoardStyleGroup, boardStyleGroups, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
-  layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, sweepLayouts, TABLE
+  layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, splitting, sweepLayouts, TABLE
 } from '../main/ets/common/Layouts';
 import { ENGLISH, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, TABLE_SETTINGS, TableSettings } from '../main/ets/common/InputMethods';
 import { hasKeyboards, keyboardLine, keyboardOf, KeyboardsOffered, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
@@ -253,6 +253,8 @@ export default function layoutsTest() {
       expect(groups.filter((g: BoardStyleGroup) => !g.splits).map((g: BoardStyleGroup) => g.board).join()).assertEqual('whole');
       // drawn as its base, by whose own style it goes
       expect(boardStyleGroups(s, [waits], []).length).assertEqual(8);
+      expect(boardStyleGroups(s, [entry('a', 'nine!')], []).length).assertEqual(8);
+      expect(splitting([...all, entry('off', 'nine!'), waits]).map((e: LayoutEntry) => e.id).join()).assertEqual('a,b');
     });
 
     it('aKeyboardChoiceListsTheLayoutsTurnedOnForItsInputMethod', 0, () => {

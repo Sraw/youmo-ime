@@ -15,7 +15,7 @@ import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/Sty
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { CUSTOM, LAYOUTS_GEN, layoutSettings, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
@@ -465,11 +465,20 @@ export default function boardsHarnessTest() {
         // one that does not read is drawn as its base and goes by the base's
         await ownSwapped(h, 'nine', backspace, zero, 3, (text: string) => text.replace('send="4" shortcut="t9/4"', 'send="lang" shortcut="t9/4"'));
         said.push(h.acts.styleBoard());
+        // a number pad docks as the app's, whatever its file says
+        await ownSwapped(h, 'number', /<key id="1"[^>]*\/>/, /<key id="2"[^>]*\/>/, 4, (text: string) => text.replace('id="number" ', 'on-split="none" id="number" '));
+        await h.put(NUMBER_LAYOUT, 'my-number');
+        await h.put(LAYOUTS_GEN, 5);
+        h.switchField(new FakeField());
+        h.acts.board = 'Number';
+        said.push(`${h.acts.userLayout()?.id} ${h.acts.lettersShown()}`);
+        h.acts.board = 'Text';
       } finally {
+        await h.put(NUMBER_LAYOUT, '');
         Typing.putStyle(BOARD_STYLES, '');
         h.close();
       }
-      expect(said.join('; ')).assertEqual('my-nine false false; true false; my-nine true Letters; nine');
+      expect(said.join('; ')).assertEqual('my-nine false false; true false; my-nine true Letters; nine; my-number false');
     }));
     // @Uat("KB-135")
     it('sideFollowsAnOwnLayout', 0, async () => harnessCase('BoardsHarness/sideFollowsAnOwnLayout', async () => {

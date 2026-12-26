@@ -10,6 +10,8 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs
 import org.fcitx.fcitx5.android.engine.rs.RustKeyboardStyles
+import org.fcitx.fcitx5.android.input.theme.KeyNames
+import org.fcitx.fcitx5.android.scene.layout.OnSplit
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 
 /**
@@ -49,7 +51,11 @@ object KeyboardStyles {
     fun own(landscape: Boolean, board: String): Boolean? = RustKeyboardStyles.own(prefs.boardStyles.getValue(), landscape, board)
 
     fun setOwn(landscape: Boolean, board: String, splits: Boolean?) =
-        prefs.boardStyles.setValue(RustKeyboardStyles.with(prefs.boardStyles.getValue(), landscape, board, splits))
+        prefs.boardStyles.setValue(RustKeyboardStyles.with(prefs.boardStyles.getValue(), landscape, board, splits, CustomKeyboards.ids()))
+
+    /** Whether a split leaves the letter keyboard of layout id [board] where it is, in halves or whole; else it docks at a side. */
+    fun inPlace(board: String): Boolean =
+        CustomKeyboards.choice(board)?.takeIf { it.drawn }?.let { it.onSplit != OnSplit.Side } ?: (board == KeyNames.QWERTY)
 
     fun of(ctx: Context): KeyboardStyleState = of(KeyboardArea.screen(ctx))
 
@@ -89,7 +95,9 @@ object KeyboardStyles {
     fun splitDockOffered(ctx: Context): Boolean {
         val (upright, turned) = KeyboardArea.screens(ctx)
         val stored = { landscape: Boolean -> styleKey(landscape).getValue() to underKey(landscape).getValue() }
-        return RustKeyboardStyles.splitDockOffered(stored(false), stored(true), upright.landscape to upright.widthDp, turned.landscape to turned.widthDp, prefs.boardStyles.getValue())
+        val boards = prefs.boardStyles.getValue()
+        val users = if (boards.isEmpty()) emptyList() else CustomKeyboards.all().filter { it.drawn && it.onSplit != OnSplit.None }.map { it.id }
+        return RustKeyboardStyles.splitDockOffered(stored(false), stored(true), upright.landscape to upright.widthDp, turned.landscape to turned.widthDp, boards, users)
     }
 
     // one edit: the service and the input view read both as either changes

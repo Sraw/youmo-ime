@@ -50,6 +50,13 @@ impl BoardStyles {
         self.0.iter().map(line).collect::<Vec<_>>().join("\n")
     }
 
+    /// Without the lines of layouts gone: the app's boards and `users`' ids, a line each.
+    #[must_use]
+    pub fn only(mut self, users: &str) -> Self {
+        self.0.retain(|(_, board), _| BOARDS.contains(&board.as_str()) || users.lines().any(|u| u == board));
+        self
+    }
+
     /// None: follows the general style.
     pub fn own(&self, landscape: bool, board: &str) -> Option<bool> {
         self.0.get(&(landscape, board.to_string())).copied()
@@ -150,6 +157,13 @@ mod tests {
         s.set(true, "nine", None);
         s.set(false, "a b", None);
         assert_eq!("", s.write(), "all following: as never set");
+    }
+
+    #[test]
+    fn a_layout_gone_leaves_no_line() {
+        let s = BoardStyles::read("landscape SPLIT gone\nlandscape SPLIT nine\nportrait NORMAL a b");
+        assert_eq!("portrait NORMAL a b\nlandscape SPLIT nine", s.clone().only("a b\nother").write());
+        assert!(!BoardStyles::read("landscape SPLIT gone").only("a b").any_splits());
     }
 
     #[test]
