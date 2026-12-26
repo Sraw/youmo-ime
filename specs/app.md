@@ -1477,21 +1477,20 @@ which command a layout's word is and what `code:` types on HarmonyOS and iOS: yo
 else logged and doing nothing: `code:` a scalar value (U+10FFFF at most, no surrogate), `layout:` a name,
 `emoji-search:` on or off, the reader and `SceneAction.of` the same test; a `send=` that reads as nothing
 is no tap, not its group's code). A key that does the same in a scene made anew keeps its `SceneKey`.
-A group key writes its letters (`letters="qw"`, 060-render-v2 §15): its tap is its group's code (the
-keyboard's `sceneTable.group`, as `wire` sends it, its place added by `pressed`), its long press the resolver's by the key's name
+A group key writes its letters (`letters="qw"`, 060-render-v2 §15): its tap is its group's code (youmo-board's
+`LetterBoard`, asked by the keyboard's `sceneTable.group`, and with where the tap fell by `pressed`), its long press the resolver's by the key's name
 (`g14/…`, `g18/…`: `KeyDefaults.grouped`, Q W 1 q w, the letters' built-in symbols above); a theme's group of no name gets the same built-in list, none the user can change (`SceneKeyDef.grouped`). The
 app collects a layout's groups (`SceneGroups.of`, row by row, a fragment's where included) into a
 `NineKeyLetters` and takes it as the keyboard is made (`GroupedKeyboard.grouping`, `SceneGroups.taken`,
 060-render-p3 T9b): the keyboard's own groups (G14, G18), in any order (061-custom-layout L4: drawn as the layout
-has them, each key its group's code, on 双拼's keyboards too), as always, their codes, `wire` and learning
-unchanged, the `Grouping`'s letters equal to them with each key's letters as the layout writes them (`NineKeyLetters.rowsOf`:
-across, or stacked down; `pressed` hands them `tapped` for where a tap falls, review L4 S1; the engine's G14/G18 read a
-place along a key's letters: across, or down a key the layout stacks, `tapped` sending that as the place and
-`stackedKeys` marking the keys around a tap (`Near.stacked`) so a slip onto one is placed down it too, T9Segmenter.placeOn,
-and the key tapped (`Touch.stacked`), whose height 双拼 weighs such a place by; marked by `LetterBoard::typing_mark` on all three); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
+has them, each key its group's code, on 双拼's keyboards too), their codes and learning
+unchanged, with each key's letters as the layout writes them, across, or stacked down (`LetterBoard::press` takes the place
+of a tap along them; the engine's G14/G18 read a place along a key's letters: across, or down a key the layout stacks; `LetterBoard::typing_mark`, which `typingKeys` asks,
+marks the stacked keys around a tap (`Near.stacked`), so a slip onto one is placed down it too, T9Segmenter.placeOn,
+and the key tapped (`Touch.stacked`), whose height 双拼 weighs such a place by; the same on all three); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
 keyboard (`NineKeyLetters.custom` over `SceneGroups.written`, engine.md) is typed as such: each key's code
-its key's place among the keyboard's groups (`SceneGroups.ids`, by the node's id; `CUSTOM_BLOCK`, sent as
-it is, no `wire`, on 双拼's keyboards `Keyboard.shuangpinOwnKey`; a letter, or the same letters, on two keys each key its own), a leaning tap `Keyboard.tapKey(code, x, y)` (双拼's `shuangpinOwnTap`) with where across and down its scene cell the
+its key's place among the keyboard's groups (by the node's id; `CUSTOM_BLOCK`,
+on 双拼's keyboards `SHUANGPIN_OWN`; a letter, or the same letters, on two keys each key its own), a leaning tap a code of `PLACES` (双拼's `SHUANGPIN_PLACES`) with where across and down its scene cell the
 finger came down (`KeyGesture.clickAt`, `clickDown`; a click no touch made, the code alone), and the groups
 told the engine as the keyboard is shown, not as it is made (`onAttach`, `EngineState.ownKeys`; the bridge's `syncOwnKeys` before
 each key sets `NineKeyLetters.inUse` and `EngineSettings.ownKeys`, `configure` and `reload` keep them: `configure` the ones
@@ -1508,7 +1507,7 @@ Anything else is refused, logged with why, and the app's own layout drawn instea
 groups that make no keyboard, the other built-in keyboard's groups, and on 双拼's keyboards a grouping without every
 key its scheme types (`GroupedKeyboardOwnGroupsTest`). The theme's board stays `k14`/`k18`.
 A layout of the user's refused so (a file of an older build's rules; a pack's in the tests, `SceneLayouts.of` still taking one) is drawn as its base, the app's own (`SceneBoard.ownLayout`), and typed as it: the built-in groups'
-letters, codes, `wire` and leaning (`GroupedKeyboard` by the layout drawn, `BaseKeyboard.drawnLayout`, the settings
+letters, codes and leaning (`GroupedKeyboard` by the layout drawn, `BaseKeyboard.drawnLayout`, the settings
 preview's `shownAs` too); the pack's groups are not told the engine (`onAttach` only where the pack's own is drawn;
 a fallback found after attaching takes back what it told, `ownKeys` null; `PackLayoutRefusedTest`).
 The refusal is remembered per layout (one pack's and id) and what of the env its rows are placed by: the size, the form,

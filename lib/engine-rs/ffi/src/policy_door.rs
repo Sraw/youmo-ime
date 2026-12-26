@@ -407,8 +407,8 @@ impl Kept {
             Self::Popup(p) => p.call(op, i),
             Self::Floating(f) => f.call(),
             Self::Panel(p) => p.call(op, i),
-            // RustVoiceAsk's
             Self::Board(b) => letter_door::call(b, op, i),
+            // RustVoiceAsk's
             Self::Ask(a) => match op {
                 0 => o.units(a.ended().as_deref()),
                 1 => o.units(a.landed(i.number() as i32, i.flag()).as_deref()),

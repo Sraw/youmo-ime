@@ -17,9 +17,18 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
+import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
 import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.scene.Box
+import org.fcitx.fcitx5.android.scene.KeyNode
+import org.fcitx.fcitx5.android.scene.Parsed
+import org.fcitx.fcitx5.android.scene.Point
+import org.fcitx.fcitx5.android.scene.Shape
+import org.fcitx.fcitx5.android.scene.layout.LayoutReader
+import org.fcitx.fcitx5.android.scene.layout.Letters
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
 import org.junit.Assert.assertEquals
@@ -50,10 +59,12 @@ class LetterBoardParityTest {
     fun theSharedLetterBoardSendsWhatTheAppsKeyboardsDo() {
         val kinds = rows.groupBy { it[0] }
         assertEquals(setOf("group", "own", "run", "pick", "zhuyin", "typing", "table", "table-pick"), kinds.keys)
-        for (row in rows.filterNot { it[0] == "group" || it[0] == "own" || it[0] == "pick" && it[1] == "Own" }) {
+        for (row in rows) {
             val sent = when (row[0]) {
+                "group" -> said(onGroups(row[1]).tapped(row[2], row[3]))
+                "own" -> own.written.joinToString(",")
                 "run" -> run(row[1], row[2])
-                "pick" -> said(board(row[1]).picked(row[2].single(), row[3] == "s"))
+                "pick" -> said((if (row[1] == "Own") onGroups("Own") else board(row[1])).picked(row[2].single(), row[3] == "s"))
                 "zhuyin" -> said(board(row[1]).press(row[2], row[3], now = RustLetterBoard.Now(composing = row[4] == "c")))
                 "typing" -> typing(row[1])
                 "table" -> onTable(row[1], composing = row[3] == "c").tapped(row[2])
@@ -61,6 +72,32 @@ class LetterBoardParityTest {
             }
             assertEquals(row.toString(), row.last(), sent)
         }
+    }
+
+    private val own = RustSceneGroups(read(LayoutReader.layout(File("../lib/keyboard-scene/src/commonTest/data/k17.xml").readText())), bottom())
+
+    private val onGroups = HashMap<String, RustLetterBoard>()
+
+    /** The board of the layout drawn, "Own" of one whose groups are its own. */
+    private fun onGroups(board: String) = onGroups.getOrPut(board) {
+        val drawn = if (board == "Own") own else SceneLayouts.builtIn(RuntimeEnvironment.getApplication(), if (board.endsWith("14")) "k14" else "k18")!!
+            .let { RustSceneGroups(it.layout, it.fragments) }
+        RustLetterBoard(if (board == "Own") ImKeyboards.Layout.PINYIN14 else KINDS.getValue(board), semicolon = board == "Shuangpin18", groups = drawn)
+    }
+
+    private fun bottom() = SceneLayouts.builtIn(RuntimeEnvironment.getApplication(), "k14")!!.fragments
+
+    private fun <T> read(parsed: Parsed<T>): T = (parsed as Parsed.Ok).value
+
+    private fun RustLetterBoard.tapped(group: String, at: String): RustLetterBoard.Sent? {
+        val box = Box(0.0, 0.0, 1.0, 1.0)
+        val node = KeyNode(
+            "", 0, "", null, Shape.Rect(box), box, Shape.Rect(box), Point(0.0, 0.0), Point(0.0, 0.0), emptySet(), emptyMap(), "", emptyMap(),
+            letters = Letters.of(group),
+        )
+        if (at == "-") return press(node)
+        val (x, y) = at.split(' ').map(String::toFloat)
+        return press(node, x, y)
     }
 
     private fun said(sent: RustLetterBoard.Sent?): String = said(sent?.action())
