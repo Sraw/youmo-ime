@@ -31,7 +31,8 @@ impl Placed {
 
     fn focus(&self, cancel: Cancel) -> PopupFocus {
         let mut rows = self.rows.clone();
-        if rows.pop_if(|top| *top == [EDIT]).is_some() {
+        if rows.last().is_some_and(|top| *top == [EDIT]) {
+            rows.pop();
             return PopupFocus::new(rows, self.start, self.key, cancel).with_pencil(edit_height(self.key.1) as f32);
         }
         PopupFocus::new(rows, self.start, self.key, cancel)

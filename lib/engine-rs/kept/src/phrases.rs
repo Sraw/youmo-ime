@@ -77,14 +77,12 @@ pub fn wrong(e: &QuickPhrase) -> Option<&'static str> {
     }
 }
 
-object! {
-    /// A text saved from the keyboard, or why not. `said`: `saved`, `already` (one has this content), `blank`, `long` or
-    /// `sensitive`; `phrase` the one saved, for its undo.
-    #[derive(Clone, Debug, PartialEq, Eq)]
-    pub struct SavedPhrase {
-        pub said: String,
-        pub phrase: Option<QuickPhrase>,
-    }
+/// A text saved from the keyboard, or why not. `said`: `saved`, `already` (one has this content), `blank`, `long` or
+/// `sensitive`; `phrase` the one saved, for its undo.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedPhrase {
+    pub said: String,
+    pub phrase: Option<QuickPhrase>,
 }
 
 /// [files]' bytes by their paths under the host's directory.
