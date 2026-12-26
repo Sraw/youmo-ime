@@ -1316,6 +1316,27 @@ type: a key of a base key's id typing a text that key types is left out, another
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
 
+On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
+names (`ThemeBoards.layout`, `themeBoardLayout`), judged by scene `pack_layouts::own_board`, or nothing, and then the app's is drawn;
+the panels' boards get their panel's place there too, so a pack's emoji board has room for the emoji. The candidates' place
+in `expanded` is there whichever of the side's rows show, as Android's list is a view beside them: a page of rows for each way the rows'
+`when=`s hold, the app's side where they ask more than two things. A theme's files are a stranger's, and iOS ends a keyboard at
+60 to 70 MB: `own_board` takes no board of more than `MAX_BOARD_BYTES` of text, `MAX_BOARD_CELLS` or `MAX_BOARD_SIZE` (`cost`, the
+fragment's rows counted at each include, before anything multiplies them; Android has no such bound), so the import refuses it and a
+keyboard with the theme there already draws the app's. Raise them only with the memory of a keyboard measured. What is drawn of any
+board's texts, the user's own too, is bounded in the scene (`content::share`: 64 characters of one, 500 of a board's
+labels, shared evenly; the app's have 62 of labels at most), since iOS draws each character as its outline; a pressed key's bubble
+and a menu's words are cut at the same 64, and what is read aloud keeps the whole label. The shells read a board
+once, when it is first shown (iPhone `SceneSources.layout(_:of:)`, after the draw guard's `begin` and again for a theme imported anew, whose
+`ThemeSource.key` is another; HarmonyOS `KeyboardActs.ofTheme`); a layout no scene can be made of is left for the app's
+until the theme changes, and the theme stays: HarmonyOS's areas beside the board (side, filter bar, wide) by `KeyboardActs.areaScene`, on
+iPhone by the light and the dark theme apart. A user's own layout comes first. The import's text is themes `layouts::drawn` and `said::confirm`;
+`Shows.no_boards` names the boards a shell has no place for (iPhone: the wide screens' and the number row; HarmonyOS: the number row). A board
+added to one shell comes off its `no_boards` together with a name in `theme_boards`. Key borders off reaches Rust as the env's
+`keyStyle.flat` there; `wire`'s `flat_by_choice` makes of it what Android's `SceneBoard` does (the app's own themes keep the
+space and Return, a pack's keys lose every face). A swipe's bubble (`preview_label::ask`) and the menus' cells
+(`finger_menu::cells`) are Rust's too. Tests: `theme_boards/tests.rs`, themes `tests/import.rs`, `ThemeBoardsHarnessTests`, harness `KeyboardActs`.
+
 A pack's boards of `KeyData.LISTED` become layouts of the user's (061-custom-layout §11, `ThemeLayoutsToList`, app
 `data/layout/`): `PackLayouts.convert` (commonMain, the JS engine's `convertPackLayout` too) judges one as a layout the user
 imports (0.6.3, P9: reads, its includes read, `judge(typable = false)`: id and family; the loose check of §3.2, what it

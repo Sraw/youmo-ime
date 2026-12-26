@@ -710,7 +710,7 @@ per line.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
-  `panel_layout` gives the shared layout a slot for its view.
+  `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/app.md).
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.

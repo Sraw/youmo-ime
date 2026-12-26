@@ -3,9 +3,9 @@
 //! and told in batches. Each binding (uniffi, N-API) wraps these, so the bytes are one encoding.
 use crate::canvas::cell_layout;
 use crate::engine::bar_look::{BarLook, Base, over};
-use crate::engine::env::Env;
+use crate::engine::env::{Env, KeyStyleOver};
 use crate::engine::measure::{Material, TextMeasurer, TextMetrics};
-use crate::engine::popups::{MenuCell, PopupKeys, PopupMotion};
+use crate::engine::popups::{FitWords, MenuCell, PopupKeys, PopupMotion};
 use crate::engine::scene_builder::SceneBuilder;
 use crate::json::env_json;
 use crate::kt::{OMap, oget};
@@ -65,6 +65,8 @@ enum LayoutSource {
     Text { layout: String, fragments: HashMap<String, String> },
     // a file of the user's, drawn as `layout::user` holds it
     User(String),
+    // read already: a theme's board with the app's key data on it, or a panel's rows put together
+    Read(Box<LayoutRead>),
     // made, not read: no file could say a literal `{` or a size of many decimals, which a grid's cell may have
     Cell(Box<Result<KeyAttrs, Vec<Problem>>>),
 }
@@ -77,6 +79,12 @@ impl LayoutText {
     /// A layout of the user's, its file's text.
     pub fn user(text: String) -> Self {
         LayoutText { id: NEXT_ID.fetch_add(1, Ordering::Relaxed), source: LayoutSource::User(text) }
+    }
+
+    /// One read already, with the fragments it includes.
+    pub fn read(layout: Layout, fragments: OMap<String, Fragment>) -> Self {
+        let source = LayoutSource::Read(Box::new((layout, fragments)));
+        LayoutText { id: NEXT_ID.fetch_add(1, Ordering::Relaxed), source }
     }
 
     /// Kotlin `SceneKeyCell.build`'s layout of [attrs].
@@ -392,6 +400,8 @@ fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {
     match &l.source {
         // not kept: a grid's cells, each its own, would push the boards' out
         LayoutSource::Cell(attrs) => Rc::new(attrs.as_ref().clone().map(|a| (cell_layout(a), Vec::new()))),
+        // nor these, read once already: a second of each board would stay after its first
+        LayoutSource::Read(read) => Rc::new(Ok(read.as_ref().clone())),
         LayoutSource::User(text) => kept(&LAYOUTS, l.id, KEPT_LAYOUTS, || {
             let none = || vec![Problem { line: 0, message: "no layout of the user's".into() }];
             user::read(text).as_ref().and_then(user::held).ok_or_else(none)
@@ -433,15 +443,50 @@ pub fn scene_bytes(scene: &Scene) -> Vec<u8> {
 
 /// What Kotlin `SceneBuilder`'s popup methods are asked, each answered as its own value (see [Bytes::popup]).
 pub enum PopupAsk {
-    Preview { text: String, key_width: f64, size: Option<f64> },
-    Motion { widget: String },
+    Preview {
+        text: String,
+        key_width: f64,
+        size: Option<f64>,
+    },
+    Motion {
+        widget: String,
+    },
     WordsSize,
     Padding,
-    PreviewWidth { text: String, size: f64 },
-    Keys { labels: Vec<String>, columns: i32, room: Option<f64>, min_width: f64, height: f64 },
-    Popup { labels: Vec<String>, rows: Vec<Vec<i32>>, width: f64, height: f64, size: f64, selected: i32 },
-    MenuKeys { cells: Vec<MenuCell> },
-    Menu { cells: Vec<MenuCell>, order: Vec<i32>, selected: i32, disabled: Vec<i32> },
+    PreviewWidth {
+        text: String,
+        size: f64,
+    },
+    /// The bubble of words, made to fit it by [fit].
+    Words {
+        text: String,
+        key_width: f64,
+        fit: FitWords,
+    },
+    Keys {
+        labels: Vec<String>,
+        columns: i32,
+        room: Option<f64>,
+        min_width: f64,
+        height: f64,
+    },
+    Popup {
+        labels: Vec<String>,
+        rows: Vec<Vec<i32>>,
+        width: f64,
+        height: f64,
+        size: f64,
+        selected: i32,
+    },
+    MenuKeys {
+        cells: Vec<MenuCell>,
+    },
+    Menu {
+        cells: Vec<MenuCell>,
+        order: Vec<i32>,
+        selected: i32,
+        disabled: Vec<i32>,
+    },
 }
 
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [build] answers.
@@ -455,6 +500,9 @@ pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicke
             PopupAsk::Padding => b.preview_padding().map(|p| PopupAnswer::Numbers(vec![p])),
             PopupAsk::PreviewWidth { text, size } => {
                 b.preview_width(&text, size).map(|w| PopupAnswer::Numbers(vec![w]))
+            }
+            PopupAsk::Words { text, key_width, fit } => {
+                b.preview_words(&text, key_width, fit, &|| asking.lacking.borrow().len()).map(PopupAnswer::Scene)
             }
             PopupAsk::Keys { labels, columns, room, min_width, height } => b
                 .popup_keys(&labels, columns, room, min_width, height)
@@ -470,6 +518,19 @@ pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicke
             }
         })
     })
+}
+
+/// 按键边框 无边框, where the host says it by `keyStyle` alone: the theme's `@flat` styles hold. An app's own theme says all
+/// of its flat keys with them (Android's `LookTheme`: the space a strip, Return a circle); a pack's lose their faces too.
+fn flat_by_choice(env: &mut Env, pack: bool) {
+    if env.flat || !env.key_style.as_ref().is_some_and(|k| k.flat) {
+        return;
+    }
+    env.flat = true;
+    if !pack {
+        env.key_style =
+            env.key_style.take().map(|k| KeyStyleOver { flat: false, radius_dp: None, ..k }).filter(|k| !k.none());
+    }
 }
 
 enum PopupAnswer {
@@ -494,7 +555,8 @@ fn answered<T>(
         let built = catch_unwind(AssertUnwindSafe(|| -> Result<T, Vec<Problem>> {
             let t = theme_read(theme);
             let t = t.as_ref().as_ref().map_err(Clone::clone)?;
-            let env: Env = problems(env_json::read(env))?;
+            let mut env: Env = problems(env_json::read(env))?;
+            flat_by_choice(&mut env, theme.files_in.is_some());
             make(t, env, &asking)
         }))
         .unwrap_or_else(|p| Err(vec![Problem::new(0, format!("the scene could not be built: {}", panicked(&*p)))]));
@@ -976,6 +1038,37 @@ mod tests {
         let out = scene_build(t, l, env, &m);
         assert_eq!(out[..2], [FORMAT, 0]);
         out
+    }
+
+    // Android's SceneBoard: `flat` in the env, and the key style over a pack alone
+    #[test]
+    fn no_border_told_by_the_key_style_alone_is_drawn_as_androids() {
+        let over = |flat: bool, radius: &str| {
+            format!(
+                r#""keyStyle":{{"across":{{"portrait":2,"landscape":2}},"upDown":null,"radiusDp":{radius},"flat":{flat}}}"#
+            )
+        };
+        let env = |more: &str| ENV.replacen('{', &format!("{{{more},"), 1);
+        let pack = |pack: bool| {
+            let dir = pack.then(|| "/pack".to_string());
+            ThemeText::new(built_in::theme("material").unwrap().into(), false, SystemColors::default(), dir)
+        };
+        let l = qwerty().1;
+        let told = env(&over(true, "10"));
+        assert_eq!(
+            built(&pack(false), &l, &told),
+            built(&pack(false), &l, &env(&format!(r#""flat":true,{}"#, over(false, "null")))),
+            "the app's own: the space a strip, Return a circle"
+        );
+        let whole = format!(r#""flat":true,{}"#, over(true, "10"));
+        assert_eq!(built(&pack(true), &l, &told), built(&pack(true), &l, &env(&whole)), "a pack's: no face on any key");
+        assert_ne!(built(&pack(true), &l, &told), built(&pack(false), &l, &told));
+        let kept = env(&over(false, "10"));
+        assert_ne!(
+            built(&pack(false), &l, &kept),
+            built(&pack(false), &l, ENV),
+            "and with borders its corners are set"
+        );
     }
 
     #[test]

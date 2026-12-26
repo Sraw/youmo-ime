@@ -6,8 +6,9 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
-  SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupPencil, sceneTyped, scenePopup,
-  scenePopupKeys, scenePreview, pressOf, pressTaps, spaceHeld, strokeKey, tableExtra } from 'libyoumo_ohos.so';
+  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupPencil,
+  sceneMenu, sceneMenuKeys, sceneTyped, scenePopup, scenePopupKeys, scenePreview, scenePreviewWords, pressOf, pressTaps, spaceHeld, strokeKey,
+  tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
@@ -31,7 +32,7 @@ import { commandName } from '../common/KeySwipes';
 import { slotOf } from '../common/KeyboardChoices';
 import { LayoutEntry } from '../common/Layouts';
 import { KEYBOARD_PICKER } from './KeyboardPicker';
-import { isPanel, panelBoard, withPanel } from './EmojiData';
+import { isPanel, panelBoard } from './EmojiData';
 import { EMOJI_PANEL } from './EmojiPanel';
 import { LetterKeys } from './LetterKeys';
 import { Ink } from './Ink';
@@ -86,6 +87,7 @@ const EDIT_MENU: string[] = ['select_all', 'cut', 'copy', 'paste'];
 const POPUP_KEY_MIN_WIDTH_DP = 34;
 const POPUP_KEY_HEIGHT_DP = 40;
 const POPUP_LIFT_DP = 6;
+const MENU_LIFT_DP = 52;
 // a touch waits in the queue some frames at most
 const DOWN_AGE_MOST_MS = 1000;
 
@@ -127,6 +129,9 @@ export class KeyboardActs {
   density: number = 1;
   theme: SceneTheme | undefined = undefined;
   readonly layouts: Map<string, SceneLayout> = new Map();
+  /** The boards the theme in use brings, and those of them this keyboard could not make a scene of. */
+  private themeBoards: ThemeBoards | undefined = undefined;
+  private readonly themed: Map<string, SceneLayout | undefined> = new Map();
   fragments: Record<string, string> = {};
   // the user's, by the file read
   private readonly userLayouts: Map<LayoutEntry, SceneLayout> = new Map();
@@ -218,7 +223,7 @@ export class KeyboardActs {
     FRAGMENTS.forEach((id: string) => fragments[id] = textOf(res, `scene/${id}.xml`));
     this.fragments = fragments;
     LAYOUTS.forEach((path: string, name: string) => this.layouts.set(name,
-      new SceneLayout(isPanel(name) ? withPanel(name, textOf(res, path)) : textOf(res, path), fragments)));
+      SceneLayout.panel(name) ?? new SceneLayout(textOf(res, path), fragments)));
     this.board = this.fieldBoard();
   }
 
@@ -415,6 +420,20 @@ export class KeyboardActs {
     return this.shown.im === ENGLISH;
   }
 
+  /** Another theme; dir: a pack's, undefined for the app's own. */
+  brings(dir: string | undefined): void {
+    this.themeBoards = dir === undefined ? undefined : new ThemeBoards(dir);
+    this.themed.clear();
+  }
+
+  /** The theme's layout of the board or of that id; undefined where the app's is drawn. */
+  ofTheme(name: string): SceneLayout | undefined {
+    if (!this.themed.has(name)) {
+      this.themed.set(name, this.themeBoards?.layout(name) ?? undefined);
+    }
+    return this.themed.get(name);
+  }
+
   // the user's layout drawn for the board shown
   userLayout(): LayoutEntry | undefined {
     const board = this.shownBoard();
@@ -442,11 +461,39 @@ export class KeyboardActs {
     return env;
   }
 
+  // a layout no scene could be made of: the app's in its place, until it or the theme is another
   refuse(own: LayoutEntry | undefined): void {
     if (own !== undefined) {
       this.refused.add(own);
       this.rebuild();
+    } else if (this.refusesThemes(this.shownBoard())) {
+      this.rebuild();
     }
+  }
+
+  private refusesThemes(name: string): boolean {
+    const was = this.ofTheme(name) !== undefined;
+    this.themed.set(name, undefined);
+    return was;
+  }
+
+  /** The scene of the keys beside the board: the theme's layout of the id `name`, the app's where it brings none or no
+   * scene can be made of it. */
+  areaScene(name: string, apps: SceneLayout | undefined, envOf: (layout: SceneLayout) => Env): Scene | undefined {
+    const theme = this.theme;
+    const layout = this.ofTheme(name) ?? apps;
+    if (theme === undefined || layout === undefined) {
+      return undefined;
+    }
+    let scene: Scene | undefined = undefined;
+    try {
+      const built = buildScene(theme, layout, JSON.stringify(envOf(layout)), this.measurer, (t: Lacking) => this.measure(t));
+      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, '%{public}s refused: %{public}d %{public}s', name, p.line, p.message));
+      scene = built.scene;
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, '%{public}s: %{public}s', name, (e as Error).message);
+    }
+    return scene === undefined && this.refusesThemes(name) ? this.areaScene(name, apps, envOf) : scene;
   }
 
   // the canvas in px, as Android's: the scene's sizes and the theme's dp are the engine's to work out from density
@@ -454,7 +501,8 @@ export class KeyboardActs {
     Typing.boardShown(writtenOn(this.shownBoard()));
     const theme = this.theme;
     const own = this.userLayout();
-    const layout = own === undefined ? this.layouts.get(this.shownBoard()) : this.userLayouts.get(own);
+    const layout = own !== undefined ? this.userLayouts.get(own) :
+      this.ofTheme(this.shownBoard()) ?? this.layouts.get(this.shownBoard());
     if (!this.ready || this.pxWidth <= 0 || this.pxHeight <= 0 || theme === undefined || layout === undefined) {
       return;
     }
@@ -827,13 +875,13 @@ export class KeyboardActs {
           this.bubbleText(key));
         break;
       case 'bubble-first':
-        this.bubble(act.key, key, first === undefined ? undefined : this.firstShown(key, first), first?.template);
+        this.bubble(act.key, key, first === undefined ? undefined : this.firstShown(key, first), true, first?.template);
         break;
       case 'bubble-command':
-        this.bubble(act.key, key, commandName(act.text));
+        this.bubble(act.key, key, commandName(act.text), true);
         break;
       case 'bubble-text':
-        this.bubble(act.key, key, act.text, act.template);
+        this.bubble(act.key, key, act.text, true, act.template);
         break;
       case 'bubble-gone':
         this.bubbleGone(act.key);
@@ -1082,7 +1130,7 @@ export class KeyboardActs {
     }
   }
 
-  bubble(at: number, key: KeyNode, text: string | undefined, template: string = ''): void {
+  bubble(at: number, key: KeyNode, text: string | undefined, words: boolean = false, template: string = ''): void {
     // the menu its swipe opened is there instead, as Android's PopupComponent keeps it
     if (this.popups.has(at)) {
       return;
@@ -1092,9 +1140,9 @@ export class KeyboardActs {
     if (!Typing.keySettings().popupOnKeyPress) {
       return;
     }
-    const shown = this.bubbleOf(key, text);
+    const shown = this.bubbleOf(key, text, words);
     if (shown !== undefined) {
-      shown.again = template === '' ? undefined : () => this.bubbleOf(key, nowTyped('', template))?.scene;
+      shown.again = template === '' ? undefined : () => this.bubbleOf(key, nowTyped('', template), words)?.scene;
       shown.templates = template === '' ? [] : [template];
       this.bubbles.set(at, shown);
     }
@@ -1335,13 +1383,15 @@ export class KeyboardActs {
   }
 
   // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's
-  bubbleOf(key: KeyNode, text: string | undefined): DrawnPop | undefined {
+  // [words]: what a swipe gives, fitted where it is more than a character
+  bubbleOf(key: KeyNode, text: string | undefined, words: boolean = false): DrawnPop | undefined {
     const theme = this.theme;
     if (text === undefined || text.length === 0 || theme === undefined) {
       return undefined;
     }
     const b = key.bounds;
-    const a = this.ask(() => scenePreview(theme, this.envJson, this.measurer, text, b.right - b.left, null));
+    const a = this.ask(() => words ? scenePreviewWords(theme, this.envJson, this.measurer, text, b.right - b.left) :
+      scenePreview(theme, this.envJson, this.measurer, text, b.right - b.left, null));
     const scene = a?.scene;
     if (scene === undefined) {
       return undefined;
@@ -1374,16 +1424,18 @@ export class KeyboardActs {
     const keyHeight = this.px(POPUP_KEY_HEIGHT_DP);
     const lift = this.px(POPUP_LIFT_DP);
     const keys = new PopupKeys(count, list.row, list.first, list.focus, keyHeight, lift, outer, trigger, menuStart === undefined && this.listEdited(key));
-    const sizes = this.ask(() => scenePopupKeys(theme, this.envJson, this.measurer, list.items,
-      menuStart === undefined ? keys.columns() : count, this.pxWidth, this.px(POPUP_KEY_MIN_WIDTH_DP), keyHeight))?.numbers ?? [];
+    const sizes = this.ask(() => menuStart === undefined ?
+      scenePopupKeys(theme, this.envJson, this.measurer, list.items, keys.columns(), this.pxWidth, this.px(POPUP_KEY_MIN_WIDTH_DP), keyHeight) :
+      sceneMenuKeys(theme, this.envJson, this.measurer, list.items, list.commits))?.numbers ?? [];
     if (sizes.length < 3) {
       return;
     }
     const open = menuStart === undefined ? keys.open(sizes[0]) :
-      PopupOpen.menu(count, sizes[0], sizes[1], lift + sizes[1], menuStart, down, outer, trigger, disabled ?? []);
+      PopupOpen.menu(count, sizes[0], sizes[1], this.px(MENU_LIFT_DP), menuStart, down, outer, trigger, disabled ?? []);
     // PopupComponent.explicitLabels: a key's mark as the engine types it (letters and digits are in no map)
     const labels = list.items.map((t: string, i: number) => list.commits[i] === 'key' ? this.punctuation[t] ?? t : t);
-    const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes, list.templates ?? []);
+    const popup = new OpenPopup(key.shortcut ?? '', list.items, labels, list.commits, open, sizes, list.templates ?? [],
+      menuStart === undefined ? undefined : disabled ?? []);
     this.bubbles.delete(at);
     if (this.remake(popup)) {
       this.popups.set(at, popup);
@@ -1396,10 +1448,11 @@ export class KeyboardActs {
     if (theme === undefined) {
       return false;
     }
+    const off = p.off;
     const labels = (): string[] => p.labels.map((t: string, i: number) => nowTyped(t, p.templates[i]));
-    const again = (): Scene | undefined => this.ask(() => scenePopup(theme, this.envJson, this.measurer,
-      labels(), p.open.rows(), p.sizes[0], p.sizes[1], p.sizes[2],
-      p.open.picked()))?.scene;
+    const again = (): Scene | undefined => this.ask(() => off === undefined ?
+      scenePopup(theme, this.envJson, this.measurer, labels(), p.open.rows(), p.sizes[0], p.sizes[1], p.sizes[2], p.open.picked()) :
+      sceneMenu(theme, this.envJson, this.measurer, p.labels, p.commits, p.open.rows()[0], p.open.selected(), off))?.scene;
     const scene = again();
     if (scene !== undefined) {
       p.drawn = new DrawnPop(scene, p.open.left(), p.open.top());
@@ -1794,9 +1847,12 @@ export class OpenPopup {
   sizes: number[];
   // by item, the text of variables it is filled in from
   templates: string[];
+  // a menu's faded cells; undefined for a long press's keys
+  off: number[] | undefined;
   drawn: DrawnPop | undefined = undefined;
 
-  constructor(name: string, items: string[], labels: string[], commits: string[], open: PopupOpen, sizes: number[], templates: string[]) {
+  constructor(name: string, items: string[], labels: string[], commits: string[], open: PopupOpen, sizes: number[], templates: string[],
+    off?: number[]) {
     this.name = name;
     this.templates = templates;
     this.items = items;
@@ -1804,5 +1860,6 @@ export class OpenPopup {
     this.commits = commits;
     this.open = open;
     this.sizes = sizes;
+    this.off = off;
   }
 }

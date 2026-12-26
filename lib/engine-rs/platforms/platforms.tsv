@@ -18,7 +18,6 @@ ohos	缺口	P88	在幽默自己的框里点的表情也记进「最近」
 ohos	缺口	P89	动图背景画成静止的（先量内存）
 ohos	缺口	P90	没有动态取色（先在真机试 wallpaper.getColors，给不出就写成做不到）
 ohos	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
-ohos	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -48,7 +47,7 @@ ohos	设置	learning.voice_ask_remember	缺 P81
 ohos	设置	learning.voice_ask_shown	缺 P81
 ohos	设置	learning.voice_ask_taken	缺 P81
 ohos	设置	learning.voice_ask_hint_shown	缺 P81
-ohos	设置	theme_layouts_unseen	缺 P105
+ohos	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
 ohos	命令	redo	做不到 系统不让输入法叫应用撤销
 ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
@@ -71,9 +70,6 @@ ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 ios	缺口	P92	单手换边直接跳过去
 ios	缺口	P93	长按符号没有变体
 ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
-ios	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
-ios	缺口	P106	按键边框「平铺」时，有些主题的键色和安卓不同
-ios	缺口	P107	主题的菜单不照主题画；键上设了长词时气泡比键盘还宽
 ios	缺口	P108	显示明文的密码框：没有数字行；快速输入、Unicode 用不了
 ios	缺口	P109	剪贴板长按没有「分享」（先在真机试键盘里弹不弹得出）
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
@@ -137,7 +133,7 @@ ios	设置	swipe_up_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)
 ios	设置	swipe_down_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_left_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_right_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
-ios	设置	theme_layouts_unseen	缺 P105
+ios	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
 ios	命令	select_all	做不到 键盘扩展不能选文字
 ios	命令	select_to_start	做不到 键盘扩展不能选文字
 ios	命令	select_to_end	做不到 键盘扩展不能选文字

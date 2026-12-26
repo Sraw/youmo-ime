@@ -23,10 +23,13 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use youmo_board::finger_menu::cells;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
+use youmo_board::preview_label;
 use youmo_board::shortcut::KeyCommand;
+use youmo_board::theme_boards;
 use youmo_engine::user::word_lists;
 use youmo_kept::lists::Lists;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
@@ -2772,6 +2775,12 @@ impl SceneLayout {
         SceneLayout(LayoutText::user(text))
     }
 
+    /// The app's board [name] with its panel's place; null for a board with none.
+    #[napi(catch_unwind)]
+    pub fn panel(name: String) -> Option<SceneLayout> {
+        theme_boards::panel(&name).map(SceneLayout)
+    }
+
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
     /// [semicolon]: 双拼's scheme types `;`.
     #[napi(catch_unwind)]
@@ -2822,6 +2831,25 @@ impl SceneLayout {
             letters,
             youmo_board::glide::Ways::vertical(up, down),
         )
+    }
+}
+
+/// The boards a theme brings layouts of (`theme_boards`), each read as it is asked for.
+#[napi]
+pub struct ThemeBoards(theme_boards::ThemeBoards);
+
+#[napi]
+impl ThemeBoards {
+    /// Of the theme in [dir].
+    #[napi(constructor, catch_unwind)]
+    pub fn new(dir: String) -> Self {
+        ThemeBoards(theme_boards::ThemeBoards::of(Path::new(&dir)))
+    }
+
+    /// Its board [name] or layout of that id; null where the app's is drawn.
+    #[napi(catch_unwind)]
+    pub fn layout(&self, name: String) -> Option<SceneLayout> {
+        self.0.layout(&name).map(SceneLayout)
     }
 }
 
@@ -2923,6 +2951,53 @@ pub fn scene_preview<'e>(
         env,
         scene::popup(&theme.0, &env_json, &measurer.0, PopupAsk::Preview { text, key_width, size }),
     )
+}
+
+/// [scene_preview] of what a swipe or a long press gives: words fitted (`preview_label`), a character large.
+#[napi(catch_unwind)]
+pub fn scene_preview_words<'e>(
+    env: &'e Env,
+    theme: &SceneTheme,
+    env_json: String,
+    measurer: &SceneMeasurer,
+    text: String,
+    key_width: f64,
+) -> Result<ArrayBuffer<'e>> {
+    ArrayBuffer::from_data(env, scene::popup(&theme.0, &env_json, &measurer.0, preview_label::ask(text, key_width)))
+}
+
+/// A menu's cells' width, height and text size (2: numbers), each cell its label and what it does (`finger_menu::cell`).
+#[napi(catch_unwind)]
+pub fn scene_menu_keys<'e>(
+    env: &'e Env,
+    theme: &SceneTheme,
+    env_json: String,
+    measurer: &SceneMeasurer,
+    labels: Vec<String>,
+    commits: Vec<String>,
+) -> Result<ArrayBuffer<'e>> {
+    ArrayBuffer::from_data(
+        env,
+        scene::popup(&theme.0, &env_json, &measurer.0, PopupAsk::MenuKeys { cells: cells(labels, &commits) }),
+    )
+}
+
+/// A menu's cells in one row, as [scene_menu_keys] measured them: [order] the labels' indices, the [disabled] faded.
+#[napi(catch_unwind)]
+#[allow(clippy::too_many_arguments)]
+pub fn scene_menu<'e>(
+    env: &'e Env,
+    theme: &SceneTheme,
+    env_json: String,
+    measurer: &SceneMeasurer,
+    labels: Vec<String>,
+    commits: Vec<String>,
+    order: Vec<i32>,
+    selected: i32,
+    disabled: Vec<i32>,
+) -> Result<ArrayBuffer<'e>> {
+    let ask = PopupAsk::Menu { cells: cells(labels, &commits), order, selected, disabled };
+    ArrayBuffer::from_data(env, scene::popup(&theme.0, &env_json, &measurer.0, ask))
 }
 
 /// A long press's keys' width, height and text size (2: numbers) for [labels] in [columns], within [room] px.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { choiceUnder, PanelRow, panelBoard, rowsOf, startOf, withPanel } from '../main/ets/ime/EmojiData';
+import { choiceUnder, PanelRow, panelBoard, rowsOf, startOf } from '../main/ets/ime/EmojiData';
 
 export default function emojiPanelTest() {
   describe('EmojiPanel', () => {
@@ -13,11 +13,10 @@ export default function emojiPanelTest() {
       expect(startOf([], 1)).assertEqual(0);
     });
 
-    it('a_key_names_its_panel_and_the_panels_place_is_put_over_the_keys', 0, () => {
+    it('a_key_names_its_panel', 0, () => {
       expect(panelBoard('picker:')).assertEqual('Emoji');
       expect(panelBoard('emoji-search:on')).assertEqual('EmojiSearch');
       expect(panelBoard('layout:Text')).assertUndefined();
-      expect(withPanel('EmojiSearch', '<keyboard>\n  <row>a</row>\n  <row>b</row>').split('<row height="1">').length).assertEqual(2);
     });
 
     it('a_slide_over_the_tones_picks_the_one_under_the_finger_either_way', 0, () => {

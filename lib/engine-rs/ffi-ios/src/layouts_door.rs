@@ -903,6 +903,7 @@ mod tests {
     fn a_themes_boards_written_before_one_that_was_not_keep_their_hashes() {
         let d = tempfile::tempdir().unwrap();
         let made = |id: &str| youmo_themes::Made {
+            board: "qwerty".into(),
             id: id.into(),
             name: id.into(),
             text: "<keyboard/>".into(),
