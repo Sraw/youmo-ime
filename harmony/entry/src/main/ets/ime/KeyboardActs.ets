@@ -574,7 +574,7 @@ export class KeyboardActs {
       Object.keys(this.shown.schemeHints).sort().forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
     }
     const typing = this.shown.preedit.length > 0;
-    envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing);
+    envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing, this.shown.table?.keys ?? '');
     if (this.shownBoard() === 'Stroke') {
       envOf.input.ime = 'stroke';
       envOf.input.composing = strokesTyped(this.shown.preedit, this.shown.inking);
@@ -1831,7 +1831,7 @@ export class KeyboardActs {
   private separatorTook(shift: KeyNode): boolean {
     this.preeditChanged();
     const keys = this.scene?.keys ?? [];
-    return separating(this.shown.im, this.shown.preedit, false) && keys.some((k: KeyNode) => k.id === 'apostrophe') &&
+    return separating(this.shown.im, this.shown.preedit, false, this.shown.table?.keys ?? '') && keys.some((k: KeyNode) => k.id === 'apostrophe') &&
       !keys.some((k: KeyNode) => k.id === shift.id);
   }
 

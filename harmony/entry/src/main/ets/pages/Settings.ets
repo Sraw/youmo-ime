@@ -795,6 +795,9 @@ struct SettingsPage {
       this.optionSwitch({
         title: '再按接不上的键时顶第一个上屏', summary: '编码打满或下一个键接不上时，先把第一个候选上屏（顶字）', option: t.topOnNext, value: topOnNextIn(options, t)
       })
+      if (t.sentence !== undefined) {
+        this.optionSwitch({ title: '整句连打', summary: '一路打下去，自己断字，空格上屏整句；打满四码不自动上屏', option: t.sentence, value: optionIn(options, t.sentence) })
+      }
       this.optionSwitch({ title: '显示编码提示', summary: '在每个候选旁显示还要按的键', option: t.hint, value: optionIn(options, t.hint) })
     }
     .attributeModifier(CARD)

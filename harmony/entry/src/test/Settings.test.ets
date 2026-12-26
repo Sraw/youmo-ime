@@ -266,7 +266,7 @@ export default function settingsTest() {
 
     it('table_settings_are_the_engines_keys_and_defaults', 0, () => {
       const keys = TABLE_SETTINGS.map((t: TableSettings) => t.options().map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' '));
-      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/TopOnNext=True Wubi/Hint=True Wubi/OrderPolicy=No');
+      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/TopOnNext=True Wubi/Sentence=False Wubi/Hint=True Wubi/OrderPolicy=No');
       expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/TopOnNext=True Cangjie/Hint=False Cangjie/OrderPolicy=No');
       expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/TopOnNext=True Erbi/Hint=False Erbi/OrderPolicy=No');
       const set: Map<string, preferences.ValueType> = new Map([['engine/Wubi/KeyLabels', 'Roots'], ['engine/Cangjie/KeyLabels', 'None']]);

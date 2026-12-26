@@ -1175,6 +1175,8 @@
     <string name="im_auto_select_summary">关掉后不自动上屏，等打下一码时再上屏</string>
     <string name="im_top_on_next">再按接不上的键时顶第一个上屏</string>
     <string name="im_top_on_next_summary">编码打满或下一个键接不上时，先把第一个候选上屏（顶字）</string>
+    <string name="im_sentence">整句连打</string>
+    <string name="im_sentence_summary">一路打下去，自己断字，空格上屏整句；打满四码不自动上屏</string>
     <string name="im_hint">显示编码提示</string>
     <string name="im_hint_summary">在每个候选旁显示还要按的键</string>
     <string name="im_cangjie_roots">字根键盘</string>

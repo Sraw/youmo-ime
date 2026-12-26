@@ -477,7 +477,7 @@ object InputMethodSettings {
         ),
     )
 
-    private fun table(im: String, keys: List<Item> = emptyList()) = listOf(
+    private fun table(im: String, keys: List<Item> = emptyList(), sentences: List<Item> = emptyList()) = listOf(
         sharedLink,
         TableKeyboard(im, AppPrefs.TABLE_KEYBOARD_LAYOUT, R.string.table_keyboard, R.string.table_keyboard_summary),
         // pressed again a key is the code's next one: no 连按选字母
@@ -486,13 +486,14 @@ object InputMethodSettings {
             R.string.im_section_typing, keys + listOf(
                 Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary),
                 Toggle(TableSettings.TOP_ON_NEXT, text(R.string.im_top_on_next), R.string.im_top_on_next_summary),
-                Toggle(TableSettings.HINT, text(R.string.im_hint), R.string.im_hint_summary),
-            )
+            ) + sentences + Toggle(TableSettings.HINT, text(R.string.im_hint), R.string.im_hint_summary)
         ),
     )
 
     // its own keyboard, no 自动上屏 or 提示: a stroke code is no table's
     private val stroke = listOf(sharedLink)
+
+    private val sentences = Toggle(TableSettings.SENTENCE, text(R.string.im_sentence), R.string.im_sentence_summary)
 
     private val cangjie = table(
         InputMethodCatalog.CANGJIE,
@@ -592,7 +593,8 @@ object InputMethodSettings {
         InputMethodCatalog.SHUANGPIN -> shuangpin
         InputMethodNames.KEYBOARD -> english
         InputMethodCatalog.CANGJIE -> cangjie
-        InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> table(uniqueName, wubi)
+        InputMethodCatalog.WUBI -> table(uniqueName, wubi, listOf(sentences))
+        InputMethodCatalog.WUBI_PINYIN -> table(uniqueName, wubi)
         InputMethodCatalog.STROKE -> stroke
         // a retired route: no input method now, so no page
         InputMethodCatalog.HANDWRITING_RETIRED -> null

@@ -76,6 +76,34 @@ final class BoardsHarnessTests: HarnessCase {
         }
     }
 
+    /// 整句连打: codes typed on end are a sentence, a part of it changed by a tap, 分词 in Shift's place (拼's on the 14 keys).
+    // @Uat("TBL-464")
+    func testWubiTypedInSentences() throws {
+        try launch(methods: "engine-wubi", options: "Wubi/Sentence=True", key: "key-q")
+        XCTAssertTrue(app.buttons["key-shift"].exists)
+        taps("itdutkbyijgsknyetr".map(String.init))
+        let shown = { try XCTUnwrap(self.bar(in: self.h.controller.view)).shown }
+        let sentence = "不知道啊就是可以用的"
+        XCTAssertTrue(candidate(sentence).waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(try shown().preedit, "i tdut kb yijg skny et r")
+        XCTAssertTrue(app.buttons["key-apostrophe"].exists)
+        XCTAssertFalse(app.buttons["key-shift"].exists)
+        app.buttons["code-syllable-3"].tap()
+        XCTAssertTrue(candidate("就是").waitForExistence(timeout: 5), app.debugDescription)
+        let second = try shown().candidates[1]
+        candidate(second).tap()
+        let changed = sentence.replacingOccurrences(of: "就是", with: second)
+        XCTAssertTrue(candidate(changed).waitForExistence(timeout: 5), app.debugDescription)
+        taps(["space"])
+        until(field, "value == '\(changed)'")
+        taps(["w", "q", "apostrophe", "v"])
+        XCTAssertEqual(try shown().preedit, "wq'v")
+        try launch(methods: "engine-wubi", options: "Wubi/Sentence=True,wubi_keyboard=Keys14", key: "key-r1c1")
+        taps(["r1c1", "r1c1", "apostrophe", "r3c2"])
+        XCTAssertTrue(try shown().preedit.contains("'"))
+        XCTAssertNotEqual(h.controller.keys.method.table?.lookingUp, true)
+    }
+
     /// 二笔's `;` is a key of its own on each, 五笔's keyboards without one.
     // @Uat("TBL-463")
     func testErbisMarksOnKeysOfSeveralLetters() throws {

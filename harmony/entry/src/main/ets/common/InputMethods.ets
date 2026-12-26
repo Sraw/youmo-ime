@@ -161,6 +161,8 @@ export class TableSettings {
   readonly labels: EngineOption | undefined;
   readonly autoSelect: EngineOption;
   readonly topOnNext: EngineOption;
+  // 整句连打, 五笔's alone
+  readonly sentence: EngineOption | undefined;
   readonly hint: EngineOption;
   readonly order: EngineOption;
 
@@ -169,13 +171,14 @@ export class TableSettings {
     this.labels = labels.length > 0 ? { key: `${group}/KeyLabels`, values: labels } : undefined;
     this.autoSelect = { key: `${group}/AutoSelect`, values: ON_FIRST };
     this.topOnNext = { key: `${group}/TopOnNext`, values: ON_FIRST };
+    this.sentence = im === WUBI ? { key: `${group}/Sentence`, values: ['False', 'True'] } : undefined;
     this.hint = { key: `${group}/Hint`, values: hint };
     // 0.7.3's 调频, on no page now: told the engine so it keeps the old firsts of a table it was on for
     this.order = { key: `${group}/OrderPolicy`, values: ['No', 'Freq', 'Fast'] };
   }
 
   options(): EngineOption[] {
-    return [this.labels, this.autoSelect, this.topOnNext, this.hint, this.order]
+    return [this.labels, this.autoSelect, this.topOnNext, this.sentence, this.hint, this.order]
       .filter((o: EngineOption | undefined) => o !== undefined) as EngineOption[];
   }
 }
