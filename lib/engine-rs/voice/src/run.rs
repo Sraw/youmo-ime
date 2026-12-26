@@ -1179,7 +1179,8 @@ impl VoiceRun {
         if self.stopped {
             return;
         }
-        if self.unheard() {
+        let unshown = self.models.as_ref().and_then(|m| m.fun.as_ref()).is_some_and(FunTalk::unshown);
+        if self.unheard() || unshown {
             return self.finish(now);
         }
         self.stopped = true;

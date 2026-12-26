@@ -454,6 +454,61 @@ fn a_tap_past_what_the_load_held_up_types_what_shows() {
     }
 }
 
+// a hot phone, its models at hand: nothing shows till a part ends, so a tap would type nothing of the last one
+// @Uat("VO-62", "VO-78")
+#[test]
+fn a_tap_on_a_hot_phone_recognizes_the_part_that_shows_nowhere_yet() {
+    let hot = || {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, true);
+        x.push(loaded(Engine::Fun));
+        x.push(VoiceEvent::Heat(Tier::PartByPart));
+        x
+    };
+    let mut x = hot();
+    x.finish_with = t("你好世界");
+    x.talk(10);
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    assert!(x.log.contains(&VoiceOp::Hint(Hint::Recognizing)));
+    x.tail();
+    x.till_over();
+    assert_eq!(vec![t("你好世界")], x.committed());
+
+    // a sentence that shows, and another after it
+    let mut x = hot();
+    x.finish_with = t("今天下雨。");
+    x.talk(20);
+    x.speaking = false;
+    x.talk(15);
+    assert!(x.log.contains(&VoiceOp::Show(t("今天下雨。"))));
+    x.speaking = true;
+    x.talk(10);
+    // a pause short enough: recognized together with the one before
+    x.finish_with = t("今天下雨。明天天晴。");
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    x.tail();
+    x.till_over();
+    assert!(matches!(x.fun_calls.last(), Some(FunCallKind::Seam { .. })), "{:?}", x.fun_calls);
+    assert_eq!(vec![t("今天下雨。明天天晴。")], x.committed());
+
+    // all of it shows: typed at once
+    let mut x = hot();
+    x.finish_with = t("你好世界");
+    x.talk(20);
+    x.speaking = false;
+    x.talk(15);
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    assert!(x.run.over());
+    assert_eq!(vec![t("你好世界")], x.committed());
+
+    // nothing said: over at once
+    let mut x = hot();
+    x.speaking = false;
+    x.talk(10);
+    x.push(VoiceEvent::UserTypeShown { now: x.now });
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::Nothing))), x.log.last());
+}
+
 // @Uat("VO-96")
 #[test]
 fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
