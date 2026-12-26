@@ -84,10 +84,8 @@ object AppLanguage {
         // first: below Android 13 appcompat takes the application's resources for the phone's languages
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) FcitxApplication.getInstance().languagePicked()
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-        // fcitx names its input methods and config pages in the language it starts in;
-        // one not running starts in this one anyway
-        Locales.onLocalesPicked(appContext)
-        // a host still starting is waited for (else it keeps the old names): off the main thread
+        // the host names its input methods and config pages in the language it starts in; one not running starts in this
+        // one anyway, a host still starting is waited for (else it keeps the old names): off the main thread
         if (HostDaemon.hasClient()) {
             FcitxApplication.getInstance().coroutineScope.launch(Dispatchers.IO) {
                 // a restart still starting may or may not take the new language, which the wait cannot tell: said either way

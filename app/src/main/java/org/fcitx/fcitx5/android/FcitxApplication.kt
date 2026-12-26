@@ -45,7 +45,6 @@ import org.fcitx.fcitx5.android.ui.main.AppLanguage
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.KeyboardPages
-import org.fcitx.fcitx5.android.utils.Locales
 import org.fcitx.fcitx5.android.utils.setupForest
 import org.fcitx.fcitx5.android.utils.startActivity
 import org.fcitx.fcitx5.android.utils.userManager
@@ -196,7 +195,6 @@ class FcitxApplication : Application() {
         }
         ClipboardManager.init(ctx)
         ThemeManager.init(resources.configuration)
-        Locales.onLocaleChange(super.getResources().configuration)
         registerReceiver(shutdownReceiver, IntentFilter(Intent.ACTION_SHUTDOWN))
         // the keyboard's first ask would wait on it on the main thread
         thread(name = "packs-load") {
@@ -237,7 +235,6 @@ class FcitxApplication : Application() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         ThemeManager.onSystemPlatteChange(newConfig)
-        Locales.onLocaleChange(newConfig)
     }
 
     companion object {
