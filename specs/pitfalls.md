@@ -298,9 +298,15 @@ read back, only then the Backspaces, in the turn the last answer came in. Whatev
 app that tells nothing, two seconds over, more to delete than `PRESSES`, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
 text and says so. News told while the keyboard itself writes is the proxy's guess and no answer: `news` leaves it out.
 
-What was cleared is kept for 撤销 in memory (`clears.rs`), of every field but a password's, and never a text with a picture
-in it. A page's fields share one document identifier and an empty one reads like the next, so `field_told` lets go of all of
-it at any news later than an answer to our own edits (`Editing::others`), whatever the field shows.
+No gesture takes text away that 撤销 cannot give back, a password's apart. 清除 and ⌫'s swipe stop at a picture
+(`clears_reach`) and leave a selection not shown whole; a run given up keeps what it took (`FieldGestures.keptOf`). What a
+selection or a held ⌫ took with a picture comes back without it. Only a tap of ⌫ on a long selection is lost.
+
+It is kept in memory alone (`clears.rs`), of every field but a password's: also of one that does not say whether it is
+secret (`secret == nil`), where nothing is learned, as it goes back into that field only and is dropped with it. A page's
+fields share one document identifier and an empty one reads like the next, so `field_told` lets go of all of it at any news
+later than an answer to our own edits (`Editing::others`), whatever the field shows; `PRESS_MS` more for each Backspace of a
+run, which the app is slow to take. The notice's 撤销 goes with what it holds (`offersNothing`).
 
 Lines are to the next line break: where the app wraps one is told to no keyboard.
 
