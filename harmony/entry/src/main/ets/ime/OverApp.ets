@@ -560,7 +560,7 @@ export struct OverApp {
         .maxLines(1).textAlign(TextAlign.Center)
     }
     .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 49, minHeight: `${this.noticeRoom().least}px` })
-    .padding({ right: 16 }).flexShrink(0)
+    .padding({ right: 16 }).flexShrink(0).alignSelf(ItemAlign.Stretch)
     .accessibilityGroup(true).accessibilityText(this.shown.act).onClick(() => Typing.undoAct()).id('undo-act')
   }
 
