@@ -365,10 +365,9 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
 `drawImage` on an ArkUI canvas takes `globalAlpha` only where it has been set; where it has not, it draws with the alpha of
 the image drawn before, and `restore()` does not take that back (the brush for images is not among the states saved;
 OpenHarmony's `canvas_paint_method.cpp`, 5.0 to 6.1). Paths and texts are not affected. A pressed key's face fades out at
-less and less alpha, so the keys and the picture drawn after it were all but invisible. So whatever draws an image sets
-`globalAlpha` for it: `ScenePainter` gives each image its `alpha` (1, or a moving face's, which `KeyboardPage.drawMoved`
-sets beside the canvas's own); stickers, raster icons and `KeyEffects` set theirs. A new `drawImage` on a canvas that
-anything fades on does the same. Held by `CommonHarness/imagesAreWholeAfterAPressFadedOne`, which reads the pixels.
+less and less alpha, so the keys and the picture drawn after it were all but invisible. So on a canvas anything fades on, whatever
+draws an image sets `globalAlpha` for it: `ScenePainter` gives each image its `alpha` (1, or a moving face's, which `KeyboardPage.drawMoved`
+sets beside the canvas's own); stickers, raster icons and `KeyEffects` set theirs. A new `drawImage` there does the same. Held by `CommonHarness/imagesAreWholeAfterAPressFadedOne`, which reads the pixels.
 
 ## Device testing
 

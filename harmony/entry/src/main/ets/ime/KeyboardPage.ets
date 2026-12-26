@@ -1118,6 +1118,7 @@ struct KeyboardPage {
     painter.height = this.acts.pxHeight;
     painter.pictureTop = this.rowPx() + this.barPxHeight;
     painter.pictureHeight = painter.pictureTop + this.acts.pxHeight;
+    painter.alpha = 1;
     const c = this.ctx;
     const into = (b: Box): boolean => around === undefined ||
       (b.right + MOTION_REACH > around.left && b.left - MOTION_REACH < around.right &&
