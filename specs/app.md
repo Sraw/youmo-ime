@@ -251,6 +251,9 @@ button in `accentKeyBackgroundColor` kept at 4.5:1 on it (ime-core's `Contrast.l
 toward `popupTextColor`; `UndoChipColourTest` checks every preset) with a rounded
 `keyPressHighlightColor` ripple, a thin line between it and the words. 撤销 takes the chip's end and,
 by a `TouchDelegate`, the line beside it: a near miss is not a tap that lapses the act.
+On HarmonyOS (`OverApp.ets`) the words give way to the button at any text size, wrapping and then ending in …: they lie in a `Flex`
+of width `auto`, as ArkUI's `Row` without a width shrinks nothing in it
+(`TypingHarness/aNoticesButtonIsWholeOnTheScreenAtTheLargestText`).
 
 ### Motion
 

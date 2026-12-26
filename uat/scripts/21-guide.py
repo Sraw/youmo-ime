@@ -545,9 +545,6 @@ def gd25(d):
         if act:
             break
     check(act, "点麦克风没有提示")
-    # cut by the screen's edge
-    if int(re.findall(r"-?\d+", act["bounds"])[2]) >= 1320:
-        raise Blocked("系统字号调大了，提示的按钮出了屏，点不到")
     time.sleep(4)
     if not d._node("open-settings"):
         d._click(*mic)
