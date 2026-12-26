@@ -186,8 +186,8 @@ fn marks(mut m: Members) -> R<MarkSettings> {
         Some(mut s) => {
             let mut out = Vec::new();
             for (name, v) in s.all() {
-                let c = mark(Members::new(&v)?)?;
-                oput(&mut out, mark_name(&name), c);
+                let c = mark(Members::new(v)?)?;
+                oput(&mut out, mark_name(name), c);
             }
             out
         }
@@ -261,7 +261,7 @@ fn states(mut m: Members) -> R<OMap<String, States>> {
     let mut out = Vec::new();
     for (id, v) in m.all() {
         let mut set = States::new();
-        for s in string_list(&v)? {
+        for s in string_list(v)? {
             match KeyState::of(&s) {
                 Some(k) => {
                     set.insert(k);
@@ -269,7 +269,7 @@ fn states(mut m: Members) -> R<OMap<String, States>> {
                 None => return fail(v.line(), format!("no key state \"{s}\"")),
             }
         }
-        oput(&mut out, id, set);
+        oput(&mut out, id.clone(), set);
     }
     Ok(out)
 }
@@ -277,7 +277,7 @@ fn states(mut m: Members) -> R<OMap<String, States>> {
 fn scroll_items(mut m: Members) -> R<OMap<String, Vec<ScrollItem>>> {
     let mut out = Vec::new();
     for (id, v) in m.all() {
-        let JsonValue::Array(items, _) = &v else { return fail(v.line(), "a list is to be here") };
+        let JsonValue::Array(items, _) = v else { return fail(v.line(), "a list is to be here") };
         let mut list = Vec::new();
         for item in items {
             let mut i = Members::new(item)?;
@@ -293,7 +293,7 @@ fn scroll_items(mut m: Members) -> R<OMap<String, Vec<ScrollItem>>> {
             i.done()?;
             list.push(o);
         }
-        oput(&mut out, id, list);
+        oput(&mut out, id.clone(), list);
     }
     Ok(out)
 }
@@ -319,7 +319,7 @@ fn level(m: Option<Members>) -> R<Option<Level>> {
 fn strings(mut m: Members) -> R<OMap<String, String>> {
     let mut out = Vec::new();
     for (name, v) in m.all() {
-        oput(&mut out, name, string(&v)?);
+        oput(&mut out, name.clone(), string(v)?);
     }
     Ok(out)
 }
@@ -348,15 +348,15 @@ fn string_list(v: &JsonValue) -> R<Vec<String>> {
 }
 
 /// Kotlin `Members`: an object's members, each taken once; one left over is refused.
-struct Members {
+struct Members<'a> {
     line: i32,
-    left: OMap<String, JsonValue>,
+    left: Vec<&'a (String, JsonValue)>,
 }
 
-impl Members {
-    fn new(v: &JsonValue) -> R<Members> {
+impl<'a> Members<'a> {
+    fn new(v: &'a JsonValue) -> R<Members<'a>> {
         match v {
-            JsonValue::Object(members, line) => Ok(Members { line: *line, left: members.clone() }),
+            JsonValue::Object(members, line) => Ok(Members { line: *line, left: members.iter().collect() }),
             _ => fail(v.line(), "an object is to be here"),
         }
     }
@@ -365,14 +365,14 @@ impl Members {
         self.left.iter().any(|(k, _)| k == name)
     }
 
-    fn take(&mut self, name: &str) -> Option<JsonValue> {
+    fn take(&mut self, name: &str) -> Option<&'a JsonValue> {
         let at = self.left.iter().position(|(k, _)| k == name)?;
-        Some(self.left.remove(at).1)
+        Some(&self.left.remove(at).1)
     }
 
     fn number(&mut self, name: &str) -> R<f64> {
         match self.take(name) {
-            Some(v) => number(&v),
+            Some(v) => number(v),
             None => fail(self.line, format!("\"{name}\" is to be given")),
         }
     }
@@ -381,21 +381,21 @@ impl Members {
         match self.take(name) {
             None => Ok(default),
             Some(JsonValue::Null(_)) => Ok(None),
-            Some(v) => number(&v).map(Some),
+            Some(v) => number(v).map(Some),
         }
     }
 
     fn bool(&mut self, name: &str, default: bool) -> R<bool> {
         match self.take(name) {
             None => Ok(default),
-            Some(JsonValue::Bool(b, _)) => Ok(b),
+            Some(JsonValue::Bool(b, _)) => Ok(*b),
             Some(v) => fail(v.line(), format!("\"{name}\" is to be true or false")),
         }
     }
 
     fn string(&mut self, name: &str, default: &str) -> R<String> {
         match self.take(name) {
-            Some(v) => string(&v),
+            Some(v) => string(v),
             None => Ok(default.to_string()),
         }
     }
@@ -404,7 +404,7 @@ impl Members {
         match self.take(name) {
             None => Ok(default),
             Some(JsonValue::Null(_)) => Ok(None),
-            Some(v) => string(&v).map(Some),
+            Some(v) => string(v).map(Some),
         }
     }
 
@@ -412,7 +412,7 @@ impl Members {
         match self.take(name) {
             None => Ok(default),
             Some(JsonValue::Null(_)) => Ok(None),
-            Some(v) => string_list(&v).map(Some),
+            Some(v) => string_list(v).map(Some),
         }
     }
 
@@ -420,7 +420,7 @@ impl Members {
         match self.take(name) {
             None => Ok(default),
             Some(v) => {
-                let s = string(&v)?;
+                let s = string(v)?;
                 match of.iter().find(|(k, _)| *k == s) {
                     Some((_, t)) => Ok(*t),
                     None => fail(
@@ -435,14 +435,14 @@ impl Members {
         }
     }
 
-    fn obj(&mut self, name: &str) -> R<Option<Members>> {
+    fn obj(&mut self, name: &str) -> R<Option<Members<'a>>> {
         match self.take(name) {
             None | Some(JsonValue::Null(_)) => Ok(None),
-            Some(v) => Members::new(&v).map(Some),
+            Some(v) => Members::new(v).map(Some),
         }
     }
 
-    fn all(&mut self) -> OMap<String, JsonValue> {
+    fn all(&mut self) -> Vec<&'a (String, JsonValue)> {
         std::mem::take(&mut self.left)
     }
 

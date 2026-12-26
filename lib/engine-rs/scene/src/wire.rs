@@ -158,8 +158,10 @@ type Kept<T> = RefCell<Vec<(u64, Rc<Result<T, Vec<Problem>>>)>>;
 thread_local! {
     static THEMES: Kept<ThemeRead> = const { RefCell::new(Vec::new()) };
     static LAYOUTS: Kept<LayoutRead> = const { RefCell::new(Vec::new()) };
+    // the environment last asked of, as text and whether a pack's theme is drawn: each key's bubble asks of its board's
+    static LAST_ENV: RefCell<Option<(String, bool, Rc<Env>)>> = const { RefCell::new(None) };
     // the theme and environment last asked of, and its popups' motions in [POPUPS]' order
-    static MOTIONS: RefCell<Option<(u64, String, PopupMotions)>> = const { RefCell::new(None) };
+    static MOTIONS: RefCell<Option<(u64, Rc<Env>, PopupMotions)>> = const { RefCell::new(None) };
 }
 
 const POPUPS: [&str; 3] = ["preview", "popup", "menu"];
@@ -189,6 +191,21 @@ fn kept<T>(
         v.push((id, r.clone()));
     });
     r
+}
+
+fn env_read(text: &str, pack: bool) -> Result<Rc<Env>, Vec<Problem>> {
+    let last = |last: &Option<(String, bool, Rc<Env>)>| match last {
+        Some((of, p, env)) if *p == pack && of == text => Some(env.clone()),
+        _ => None,
+    };
+    if let Some(env) = LAST_ENV.with_borrow(last) {
+        return Ok(env);
+    }
+    let mut env = problems(env_json::read(text))?;
+    flat_by_choice(&mut env, pack);
+    let env = Rc::new(env);
+    LAST_ENV.set(Some((text.to_owned(), pack, env.clone())));
+    Ok(env)
 }
 
 fn problems<T>(p: Parsed<T>) -> Result<T, Vec<Problem>> {
@@ -438,7 +455,8 @@ pub type Panicked<'a> = &'a dyn Fn(&(dyn Any + Send)) -> String;
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …).build(layout, fragments)`: [env] as EnvJson's; the
 /// scene's bytes (SceneBytes), the problems that refused it, or the texts [sizes] is to be told first.
 pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, panicked: Panicked<'_>) -> Vec<u8> {
-    answered(theme, env, sizes, panicked, Bytes::scene, |t, mut env, asking| {
+    answered(theme, env, sizes, panicked, Bytes::scene, |t, env, asking| {
+        let mut env = Env::clone(env);
         let l = layout_read(layout);
         let (built, fragments) = l.as_ref().as_ref().map_err(Clone::clone)?;
         // where the env names none: the layout's own name, and for a user's its based-on's too
@@ -507,7 +525,7 @@ pub enum PopupAsk {
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [build] answers.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicked: Panicked<'_>) -> Vec<u8> {
     answered(theme, env, sizes, panicked, Bytes::popup, |t, env, asking| {
-        let b = SceneBuilder::new(t.theme.clone(), &env, asking, &Material, Some(&t.cascades));
+        let b = SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades));
         problems(match ask {
             PopupAsk::Preview { text, key_width, size } => b.preview(&text, key_width, size).map(PopupAnswer::Scene),
             PopupAsk::Motion { widget } => b.popup_motion(&widget).map(PopupAnswer::Motion),
@@ -546,18 +564,18 @@ pub fn popup_motion(theme: &ThemeText, env: &str, widget: &str, panicked: Panick
         if !t.theme.styles.iter().any(|s| moves(s) && popup(s)) {
             return None;
         }
+        let e = env_read(env, theme.files_in.is_some()).ok()?;
         if let Some(m) = MOTIONS.with_borrow(|kept| {
             let (id, of, motions) = kept.as_ref()?;
-            (*id == theme.id && of == env).then(|| motions.clone())
+            (*id == theme.id && Rc::ptr_eq(of, &e)).then(|| motions.clone())
         }) {
             return Some(m);
         }
-        let mut e: Env = env_json::read(env).or_null()?;
-        flat_by_choice(&mut e, theme.files_in.is_some());
         let asking = Asking { known: &Sizes::default(), lacking: RefCell::new(Vec::new()) };
         let b = SceneBuilder::new(t.theme.clone(), &e, &asking, &Material, Some(&t.cascades));
         let motions = POPUPS.map(|w| b.popup_motion(w).or_null().flatten());
-        MOTIONS.set(Some((theme.id, env.into(), motions.clone())));
+        drop(b);
+        MOTIONS.set(Some((theme.id, e, motions.clone())));
         Some(motions)
     };
     let motions = catch_unwind(AssertUnwindSafe(read)).unwrap_or_else(|p| {
@@ -594,7 +612,7 @@ fn answered<T>(
     measurer: &Sizes,
     panicked: Panicked<'_>,
     write: fn(&mut Bytes, &T),
-    make: impl FnOnce(&ThemeRead, Env, &Asking<'_>) -> Result<T, Vec<Problem>>,
+    make: impl FnOnce(&ThemeRead, &Env, &Asking<'_>) -> Result<T, Vec<Problem>>,
 ) -> Vec<u8> {
     // the encoding too: a panic anywhere is a refusal, never one through the binding
     catch_unwind(AssertUnwindSafe(|| {
@@ -602,9 +620,7 @@ fn answered<T>(
         let built = catch_unwind(AssertUnwindSafe(|| -> Result<T, Vec<Problem>> {
             let t = theme_read(theme);
             let t = t.as_ref().as_ref().map_err(Clone::clone)?;
-            let mut env: Env = problems(env_json::read(env))?;
-            flat_by_choice(&mut env, theme.files_in.is_some());
-            make(t, env, &asking)
+            make(t, &*env_read(env, theme.files_in.is_some())?, &asking)
         }))
         .unwrap_or_else(|p| Err(vec![Problem::new(0, format!("the scene could not be built: {}", panicked(&*p)))]));
         let mut out = Bytes(Vec::with_capacity(16 * 1024));
@@ -1056,6 +1072,45 @@ mod tests {
         assert_eq!(None, appear(ENV, "menu"));
         let wide = ENV.replace("}", r#","landscape":true}"#);
         assert_eq!(Some(("fade".to_string(), 40)), appear(&wide, "preview"));
+    }
+
+    #[test]
+    fn a_boards_popups_read_its_environment_once_and_another_is_read_anew() {
+        fn asked(t: &ThemeText, env: &str) -> Vec<u8> {
+            let ask =
+                PopupAsk::Keys { labels: vec!["q".into()], columns: 1, room: None, min_width: 40.0, height: 60.0 };
+            popup(t, env, &Sizes::default(), ask, &|_| "panic".into())
+        }
+        let of = |files_in: Option<&str>| {
+            let text = built_in::theme("pixel").unwrap().into();
+            ThemeText::new(text, false, SystemColors::default(), files_in.map(String::from))
+        };
+        let with = |more: &str| ENV.replace('}', &format!(",{more}}}"));
+        let flat = with(r#""keyStyle":{"flat":true}"#);
+        let envs = [
+            ENV.into(),
+            with(r#""floating":0.8"#),
+            with(r#""compact":true"#),
+            ENV.replace("2.625", "3.0"),
+            flat.clone(),
+        ];
+        let kept = || LAST_ENV.with_borrow(|e| e.as_ref().map(|(_, _, env)| env.clone()).unwrap());
+        for files_in in [None, Some("/pack")] {
+            let t = of(files_in);
+            for env in envs.iter().chain(envs.iter().rev()) {
+                let one = asked(&t, env);
+                let read = kept();
+                assert_eq!(asked(&t, env), one);
+                assert!(Rc::ptr_eq(&read, &kept()), "read again: {env}");
+                // nothing is kept yet on a thread of its own
+                let anew = std::thread::scope(|s| s.spawn(|| asked(&of(files_in), env)).join().unwrap());
+                assert_eq!(anew, one, "{env}");
+            }
+        }
+        // 无边框 by the setting is the app's own themes' flat keys, and a pack's as its text says
+        let styled = |pack| env_read(&flat, pack).unwrap().key_style.is_some();
+        assert_eq!((styled(false), styled(true), styled(false)), (false, true, false));
+        assert!(env_read("{", false).is_err() && env_read("{", false).is_err());
     }
 
     #[test]
