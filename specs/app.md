@@ -1388,8 +1388,7 @@ refuses (a key's, a variant's, a `<defaults>`' of the layout, a row, a pack frag
 renamed `<id>/<key id>`, a group key of one of the app's names writing letters other than that key's (`appKeys`, as
 LayoutCheck's held finds it) `<id>/<its letters>` (0.6.0's 17 keys' HJK on `g18/h`: a key of its own, its long press
 its letters' as 0.6.0 drew it, since a user's layout's key of the app's name is the app's key), and the user's
-`key_lists`/`key_swipes` under the old copied under the new (`RenamedKeys`,
-ime-core); not made where its own `<meta min-app>` is newer than the app; a number board's pads as above (`forPads`:
+`key_lists`/`key_swipes` under the old copied under the new (`RustKeySettings.renamedLists`); not made where its own `<meta min-app>` is newer than the app; a number board's pads as above (`forPads`:
 without `pads=` written for `LayoutReader.PADS` but those it lacks a key of, none of them: `full`; with `pads=` as
 written; what a pad lacks a warning); `Done.commits` its new `commit:` texts (§13, counted in the import's confirmation). Where it goes:
 `CustomLayoutFiles.target` (ime-core, pure; L7 review S2) over the layout the pack's last conversion of the board made
@@ -1848,7 +1847,7 @@ rebuilt at once. No entry where there is no choice (a table with no usable layou
 乱序17 (`ImKeyboards.ownKeyboard(scheme)`) has no choice: `choices` is empty, `layoutOf` is `Layout.SHUANGPIN17`
 whatever is stored, `fallback` null so nothing is written and the keyboard chosen before comes back with another
 scheme; `KeyboardWindow.nameOf` makes it `TextKeyboard(board = "luan17")`, the scene layout `luan17.xml` (keys
-sending the full keyboard's letters, its keys named `luan17/h` with their own key lists and swipes, D's list `+ D ð U`; `RenamedKeys.luan17` copies the user's `full/*` ones over once at start, after `migrateKeyLists`, never over a `luan17/*` set, marking `#copied\tluan17` in both texts, a line 0.6.x skips, written on a new install too; theme styles by board `luan17`; a pack may carry its own `luan17.xml` as for 注音 (`PackLayouts.replaces`, an old one's `full/*` names read as `luan17/*` by `PackLayouts.aliased`; `judge` asks it for the letters the app's has, its 17),
+sending the full keyboard's letters, its keys named `luan17/h` with their own key lists and swipes, D's list `+ D ð U`; `RustKeySettings.copied` (youmo-board's `renamed_keys`) copies the user's `full/*` ones over once at start, after `migrateKeyLists`, never over a `luan17/*` set, marking `#copied\tluan17` in both texts, a line 0.6.x skips, written on a new install too; theme styles by board `luan17`; a pack may carry its own `luan17.xml` as for 注音 (`PackLayouts.replaces`, an old one's `full/*` names read as `luan17/*` by `PackLayouts.aliased`; `judge` asks it for the letters the app's has, its 17),
 no user layout stands for it: `ThemeLayoutSwitch.boardOf` null), no glide; the settings row hides where nothing is offered. The settings pages
 show a section 「九键」 (`InputMethodSettings.NINE_KEYS`: 连按, 按键字母, one pref each, shared by
 pinyin's and English's nine keys; English's 九键英文打法 first in it; 双拼 has no such section, its
@@ -1878,12 +1877,12 @@ takes the set; `groupedAs` asks `SceneGroups.letters`, the one rule). The
 picker's `offered()` and the settings' lists add the usable ones as `Custom:<id>` 「17 键（自定义）」, the chosen one
 that is not usable 「17 键（读不出，暂用 18 键）」 where its file is gone, does not read or is refused, 「17 键（这里用不了，暂用
 18 键）」 where it reads (`drawn`) but this input method cannot use it (`keyboard_custom_unusable`). Only the layouts
-turned on for a slot are among them (0.6.3, `dev/design/063-picker-opt-in.md`): ime-core `OfferedLayouts`, stored whole in
+turned on for a slot are among them (0.6.3, `dev/design/063-picker-opt-in.md`): engine-binding's `OfferedLayouts`, by Rust's rules (youmo-board's `offered_layouts`), stored whole in
 `keyboard_layouts_offered` (Keyboard category, so the direct-boot copy has it) as `@1` then a line a slot (`pinyin id id…`;
 a later head or slot read as not stored or kept as written), `listed(im, chosen, all)` those on plus the current one,
 never hidden. Invariant: `setImKeyboard(…, CUSTOM, id)` (the one writer of the current one: the picker, the settings
 rows, 用在…, the 0.6.1 switch-in) turns `id` on for that slot; a keyboard of the app's chosen leaves the group as it is.
-Nothing stored ("", a key missing, a later head): each slot's current one alone (`migrate`), written by `dropRetired`
+Nothing stored ("", a key missing, a later head): each slot's current one alone, written by `dropRetired`
 (the first start of 0.6.3, the first after an older backup's restore); a direct boot reads it, writing nothing. A theme's
 boards (`ThemeListFragment`, `Put.NEW`) and a `.layout` new under its id are taken off every slot
 (`withoutAnywhere`: a restore may leave an id on whose file it could not bring); a delete too. 外观 → 布局: a card of
@@ -1904,7 +1903,7 @@ the user's shows them.
 
 The number keyboard's and the symbol panel's layout of the user's (061-custom-layout §7, §8, L5): one string pref
 each, for every input method (`number_keyboard_layout`, `symbols_panel_layout`, "" the app's; `panelLayout(Panel)`,
-`panelLayouts()`). ime-core's `PanelLayouts` decides: `drawn(panel, choice)` takes a `CustomChoice` of the panel's
+`panelLayouts()`). engine-binding's `PanelLayouts` (youmo-board's `panel_layouts`) decides: `drawn(panel, choice)` takes a `CustomChoice` of the panel's
 family that is `drawn`, else the app's, the pref left as it is (`unread`: 读不出，暂用内置的); a number board is for
 the pad `full` (`CustomChoice.pads`, `full` where it names none or only merged pads, 0.7.0's `phone`/`datetime` among them; `draws`). `AppPrefs.drawnPanelLayout`
 reads it through `CustomKeyboards.choice` (a stat while unchanged). `KeyboardWindow.onStartInput` gives it to
@@ -2868,7 +2867,7 @@ zip and Android's own `.youmobackup` by the old rules as steps (`RestorePlan` in
 its settings and input methods by `PhoneSettings`. `RestoreAtStart` finishes a committed one before the settings are read;
 `Restores` undoes, gives up, and drops the undo when the clipboard or the learning is cleared.
 
-Android's start copies the 26 keys' settings to 乱序17's own keys and the nine keys' to 笔画's, once (`RenamedKeys`), where
+Android's start copies the 26 keys' settings to 乱序17's own keys and the nine keys' to 笔画's, once (youmo-board's `renamed_keys`), where
 `key_lists` and `key_swipes` have no `#copied` mark; a phone from before those keys were named needs it. HarmonyOS and iPhone
 never had that phone, copy nothing at start, and 0.8.0 wrote no mark there. So youmo-backup's `data::settle_keys` goes by the
 platform the backup is from: another platform's is marked, uncopied, as it is restored and, for an Android of 0.8.0, as it is

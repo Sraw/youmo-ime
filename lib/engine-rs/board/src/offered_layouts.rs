@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Which of the user's layouts each slot's keyboard choice lists (ime-core's `OfferedLayouts`: ⋯ → 切键盘, an input method's
+//! Which of the user's layouts each slot's keyboard choice lists (⋯ → 切键盘, an input method's
 //! 键盘): those 用在… turned on for it, its current one whatever is stored. Stored as [HEADER] then a line a slot, `pinyin id
 //! id…`; a table's own line, `cangjie id…`, once it differs from the tables' one.
 

@@ -1002,7 +1002,7 @@
 - **前提**：0.6.3（或 0.7.0 测试包）里在全键盘上改过 H 的长按和上滑、把 D 的长按改成 `+ D`；覆盖装这一版（或恢复那时的备份）。
 - **操作**：打开键盘，**方案** 选乱序17，看 HP、D；在全键盘上再改一次 H 的长按，重启输入法，看 HP。
 - **预期**：HP 的长按、上滑是全键盘改过的样子；D 的长按是 `+ D`，没有 U（照原样复制，不补）；之后在全键盘上再改 H，HP 不跟着变（只复制一次）。乱序17 上已经改过的键不被覆盖。新装的也写上「已复制」的标记，以后全键盘的改动不会被当成旧设置复制过去。降回 0.6.x 时全键盘的设置一个不丢；在 0.6.x 存过一次再升上来，乱序17 上还没改过的键会再复制一次，改过的不动。
-- **JVM**：ime-core `RenamedKeysTest.theOneTimeCopiesKeepTheUsersOwnAndAreMadeOnce`（复制一次、不盖掉你设过的）、`.aMarkLostTo060sSaveCopiesOnlyTheKeysStillUnset`（0.6.x 保存过后再复制只补没设的）、`.aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied`、`.theMarkOutlivesEveryChangeAndARenamedPack`；app `KeyListsUpgradeTest.aNewInstallHasTheEmptyLists`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`、`.directBootReadsTheOldOnesMigratedInMemory`；设备上不跑（发版时从 0.6.3 覆盖装手工看一次）。
+- **JVM**：engine-binding `RenamedKeysTest.theOneTimeCopiesKeepTheUsersOwnAndAreMadeOnce`（复制一次、不盖掉你设过的）、`.aMarkLostTo060sSaveCopiesOnlyTheKeysStillUnset`（0.6.x 保存过后再复制只补没设的）、`.aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied`、`.theMarkOutlivesEveryChangeAndARenamedPack`；app `KeyListsUpgradeTest.aNewInstallHasTheEmptyLists`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`、`.directBootReadsTheOldOnesMigratedInMemory`；设备上不跑（发版时从 0.6.3 覆盖装手工看一次）。
 
 ## 鸿蒙的按键手势
 

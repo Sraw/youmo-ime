@@ -30,6 +30,7 @@ use crate::board_touch_door::{boxed, release};
 use crate::floating_door;
 use crate::jni_door::method;
 use crate::keys_door;
+use crate::layouts_door;
 use crate::notice_door;
 use crate::panel_door;
 use crate::popup_door;
@@ -77,7 +78,7 @@ impl In<'_> {
         [Full, Keys18, Keys14, NineKeys, ZhuyinNine, ZhuyinFull, Custom][self.number() as usize]
     }
 
-    fn custom(&mut self) -> Option<CustomChoice> {
+    pub(crate) fn custom(&mut self) -> Option<CustomChoice> {
         let id = self.maybe()?;
         Some(CustomChoice {
             id,
@@ -92,11 +93,11 @@ impl In<'_> {
         })
     }
 
-    fn customs(&mut self) -> Vec<CustomChoice> {
+    pub(crate) fn customs(&mut self) -> Vec<CustomChoice> {
         self.many(|i| i.custom().expect("a layout"))
     }
 
-    fn chosen(&mut self) -> Chosen {
+    pub(crate) fn chosen(&mut self) -> Chosen {
         Chosen {
             pinyin: self.keyboard(),
             shuangpin: self.keyboard(),
@@ -242,7 +243,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             let text = i.text().encode_utf16().collect::<Vec<_>>();
             o.flag(auto_pairs::types_as_key(&text)).flag(auto_pairs::is_pair(&text))
         }
-        20..40 => keys_door::answer(op, i),
+        20..40 | 550 => keys_door::answer(op, i),
         40..60 => bar_door::answer(op, i),
         60..80 => notice_door::answer(op, i),
         80..100 => popup_door::answer(op, i),
@@ -252,6 +253,7 @@ fn answer(op: jint, i: &mut In) -> Out {
         530..540 => bar_door::zones_answer(op, i),
         // RustVoiceAsk's, off the main thread too: nothing kept is read
         540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
+        541..550 => layouts_door::answer(op, i),
         _ => panel_door::answer(op, i),
     }
 }

@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.input.layout
 
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
-import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts
+import org.fcitx.fcitx5.android.input.keyboard.NumberPad
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.fcitx.fcitx5.android.scene.layout.Include
 import org.fcitx.fcitx5.android.scene.layout.Layout
@@ -31,7 +31,7 @@ object CustomLayoutChoices {
             drawn = problems.isEmpty(),
             tableKeys = TableKeys.typed(layout, fragments),
             stamp = stamp,
-            pads = PanelLayouts.pads(layout),
+            pads = if (layout.family == "number") layout.pads ?: listOf(NumberPad.FULL.id) else emptyList(),
             onSplit = layout.onSplit,
         )
         return Read(choice, problems)

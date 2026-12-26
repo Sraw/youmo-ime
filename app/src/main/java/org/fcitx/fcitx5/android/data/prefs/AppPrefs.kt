@@ -50,7 +50,6 @@ import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
-import org.fcitx.fcitx5.android.input.layout.RenamedKeys
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.EmojiModifier
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -455,12 +454,13 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** On the main thread alone: read, changed and written whole. */
         fun setOfferedLayouts(offered: OfferedLayouts) {
             val text = offered.serialize()
-            if (text != storedOffered()) keyboardLayoutsOffered.setValue(text)
+            if (text != storedOffered().orEmpty()) keyboardLayoutsOffered.setValue(text)
         }
 
         /** Before any change is stored: at the first start of this version, and the first after an older backup's restore. */
         fun migrateOfferedLayouts() {
-            if (storedOffered().isNullOrEmpty()) setOfferedLayouts(offeredLayouts())
+            if (!storedOffered().isNullOrEmpty()) return
+            runCatching { setOfferedLayouts(offeredLayouts()) }.onFailure { Timber.w(it, "the layouts offered not stored") }
         }
 
         /**
@@ -963,9 +963,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         settleMarkPositions()
         migrateKeyLists()
         // after: a new install's key_lists is written by the migration, and the mark must be in it
-        copyOnce(RenamedKeys::luan17)
-        copyOnce(RenamedKeys::stroke)
-        copyOnce(RenamedKeys::strokeZero)
+        RustKeySettings.KeyCopy.entries.forEach(::copyOnce)
         keyboard.migrateOfferedLayouts()
         moveLayoutGestures()
     }
@@ -1014,9 +1012,10 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         sp.edit { putString(KEY_LISTS, moved.text) }
     }
 
-    private fun copyOnce(copy: (String?, String?) -> Pair<String?, String?>) {
+    private fun copyOnce(copy: RustKeySettings.KeyCopy) {
         val swipes = runCatching { sharedPreferences.getString(KEY_SWIPES, null) }.getOrNull()
-        val (lists, slots) = copy(storedKeyLists(), swipes)
+        val (lists, slots) = runCatching { RustKeySettings.copied(copy, storedKeyLists(), swipes) }
+            .onFailure { Timber.w(it, "a renamed key's settings not copied") }.getOrNull() ?: return
         if (lists == null && slots == null) return
         sharedPreferences.edit {
             lists?.let { putString(KEY_LISTS, it) }

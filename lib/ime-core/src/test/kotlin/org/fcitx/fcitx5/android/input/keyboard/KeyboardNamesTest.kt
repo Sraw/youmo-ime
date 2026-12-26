@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.assertParity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -30,5 +31,12 @@ class KeyboardNamesTest {
         assertTrue(KeyboardNames.stale("T9|my-num@4-9", "my-num@5-9"))
         assertFalse(KeyboardNames.stale("Number|other@4-9", "my-num@5-9"))
         assertFalse(KeyboardNames.stale("Number", "my-num@5-9"))
+    }
+
+    @Test
+    fun aNameIsReadAsTheRustCrateReadsIt() = assertParity("keys/key-policies") { f ->
+        if (f[0] != "name") return@assertParity null
+        val (name, other) = f.drop(1)
+        listOf(KeyboardNames.base(name), KeyboardNames.custom(name), KeyboardNames.sameLayout(name, other), KeyboardNames.stale(name, other), NumberPad.shownBy(name))
     }
 }

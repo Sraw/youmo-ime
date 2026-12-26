@@ -64,6 +64,9 @@ tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.file("lib/keyboard-scene/src/commonMain/themes")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("sceneThemes")
     inputs.dir(rootProject.file("uat/fixtures/layouts")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("uatFixtures")
     inputs.file(rootProject.file("docs/words.md")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("wordsDoc")
+    for (tables in listOf("keys", "panels")) {
+        inputs.dir(rootProject.file("lib/engine-rs/parity/$tables")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("parity-$tables")
+    }
     testLogging {
         events("failed")
     }
