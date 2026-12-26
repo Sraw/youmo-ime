@@ -174,7 +174,8 @@ pub enum VoiceEvent {
     UserStop {
         now: i64,
     },
-    /// Tapped to end at once: what shows is typed now; what was said while the models loaded is recognized first.
+    /// Tapped to end at once: what shows is typed now; what was said while the models loaded, or on a hot phone, and
+    /// shows nowhere yet is recognized first.
     UserTypeShown {
         now: i64,
     },
@@ -1166,13 +1167,15 @@ impl VoiceRun {
         }
     }
 
-    // some of what was said while the models loaded is not recognized yet, so it does not show
+    // some of what was said while the models loaded, or on a hot phone, is not recognized yet, so it does not show
     fn unheard(&self) -> bool {
         let Some(m) = &self.models else { return true };
-        self.waited.is_some_and(|to| match &m.fun {
-            Some(fun) => fun.behind(to),
-            None => m.segments.fed() < to + TAIL_PADDING as i64,
-        })
+        let unshown = m.fun.as_ref().is_some_and(FunTalk::unshown);
+        unshown
+            || self.waited.is_some_and(|to| match &m.fun {
+                Some(fun) => fun.behind(to),
+                None => m.segments.fed() < to + TAIL_PADDING as i64,
+            })
     }
 
     fn type_shown(&mut self, now: i64) {
