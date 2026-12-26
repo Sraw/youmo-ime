@@ -415,8 +415,6 @@ class EngineReplay(
     companion object {
         // X keysyms (fcitx's FcitxKey_*)
         const val SPACE = 0x20
-        const val MINUS = 0x2d
-        const val EQUAL = 0x3d
         const val DELETE = 0x7f
         const val BACKSPACE = 0xff08
         const val TAB = 0xff09
@@ -427,7 +425,6 @@ class EngineReplay(
         const val RIGHT = 0xff53
         const val PAGE_UP = 0xff55
         const val PAGE_DOWN = 0xff56
-        const val END = 0xff57
         const val KP_ENTER = 0xff8d
 
         /** The named keys the cases press, by fcitx's names; [EngineReplayContractTest] holds them to KeySyms. */

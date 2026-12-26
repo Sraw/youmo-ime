@@ -10,7 +10,7 @@ use crate::learner::{StepClock, silent};
 use crate::metrics::{percent, percentile};
 use crate::random::Random;
 use crate::sets::{self, HALVES, Sample, of_half};
-use crate::table::{PRESETS, TableRun, dictionary, session, texts};
+use crate::table::{PRESETS, TableRun, codes_of, dictionary, session, texts};
 use crate::touch::{TouchSim, with_places};
 use crate::{Result, ensure, fail, read, write_lines};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -228,14 +228,7 @@ fn made_words(n: usize, table: &TableDictionary, known: &HashMap<Text, Vec<Text>
 impl<'s> Typist<'s> {
     fn new(setup: &'s Setup<'s>) -> Result<Self> {
         let dictionary = dictionary(setup.table)?;
-        let mut codes: HashMap<Text, Vec<Text>> = HashMap::new();
-        for i in 0..dictionary.size() {
-            let code = dictionary.code(i);
-            if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
-                codes.entry(dictionary.text(i)).or_default().push(code);
-            }
-        }
-        codes.values_mut().for_each(|c| c.sort_by_key(Vec::len));
+        let codes = codes_of(&dictionary);
         let longest = codes.keys().map(Vec::len).max().unwrap_or(0);
         let data = engine::data(setup.pinyin)?;
         let words = text_words(data, engine::index(data));

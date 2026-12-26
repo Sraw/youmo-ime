@@ -121,7 +121,7 @@ pub struct TableRun<'r> {
     options: TableOptions,
     /// The word model the app's tables weigh by; None: the table's order.
     language: Option<&'r Words>,
-    /// A text to its codes, shortest first; entries under a marker (拼音, 构词) are not typed.
+    /// [codes_of] the table.
     codes: HashMap<Text, Vec<Text>>,
     longest: usize,
     // a word is typed by the same code wherever it is, as is whether a key after it commits it
@@ -148,16 +148,22 @@ pub struct Planned {
     follow: Option<u16>,
 }
 
+/// A text to its codes, shortest first; entries under a marker (拼音, 构词) are not typed.
+pub fn codes_of(dictionary: &TableDictionary) -> HashMap<Text, Vec<Text>> {
+    let mut codes: HashMap<Text, Vec<Text>> = HashMap::new();
+    for i in 0..dictionary.size() {
+        let code = dictionary.code(i);
+        if !code.is_empty() && code.iter().all(|&c| dictionary.keys.contains(c)) {
+            codes.entry(dictionary.text(i)).or_default().push(code);
+        }
+    }
+    codes.values_mut().for_each(|c| c.sort_by_key(Vec::len));
+    codes
+}
+
 impl<'r> TableRun<'r> {
     pub fn new(dictionary: Rc<TableDictionary<'static>>, options: TableOptions, language: Option<&'r Words>) -> Self {
-        let mut codes: HashMap<Text, Vec<Text>> = HashMap::new();
-        for i in 0..dictionary.size() {
-            let code = dictionary.code(i);
-            if code.iter().all(|&c| dictionary.keys.contains(c)) {
-                codes.entry(dictionary.text(i)).or_default().push(code);
-            }
-        }
-        codes.values_mut().for_each(|c| c.sort_by_key(Vec::len));
+        let codes = codes_of(&dictionary);
         let longest = codes.keys().map(|t| code_point_count(t)).max().unwrap_or(0);
         let (cheapest, commits) = Default::default();
         TableRun { dictionary, options, language, codes, longest, cheapest, commits, times: Times::default() }

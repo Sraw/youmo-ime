@@ -9,6 +9,7 @@ use crate::engine::{self, Data, Models, Words, dealt, text_words};
 use crate::learner::{EvalUser, type_out};
 use crate::metrics::percent;
 use crate::sets::{self, HALVES, Sample, of_half};
+use crate::typist::characters;
 use crate::{Result, ensure, fail, read, write_lines};
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -129,10 +130,6 @@ struct Written {
     positions: Vec<Rc<InkReading>>,
 }
 
-fn characters(text: &str) -> Vec<Text> {
-    text.chars().map(|c| u16s(&c.to_string())).collect()
-}
-
 fn written(path: &str) -> Result<Vec<Written>> {
     let mut out = Vec::new();
     for line in read(path)?.lines() {
@@ -155,7 +152,7 @@ fn written(path: &str) -> Result<Vec<Written>> {
         };
         let positions: Option<Vec<_>> = f[3..].iter().map(position).collect();
         let Some(positions) = positions else { return fail(format!("{path}: no character:score pairs: {line}")) };
-        let characters = characters(f[2]);
+        let characters = characters(&u16s(f[2]));
         if characters.len() != positions.len() {
             return fail(format!("{path}: {} characters, {} written: {line}", characters.len(), positions.len()));
         }
@@ -225,7 +222,7 @@ impl Reader {
                 ink.as_written += text.ends_with(c) as usize;
                 ink.in_ten += decoding.sentences().iter().take(IN_TEN).any(|s| s.ends_with(c)) as usize;
             }
-            let read = characters(&lossy(&text));
+            let read = characters(&text);
             ink.chars += row.characters.len();
             ink.last += row.characters.iter().zip(&read).filter(|(a, b)| a == b).count();
         }
