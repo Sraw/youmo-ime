@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { FxSettings, PET_SPOTS } from '../main/ets/common/FxSettings';
-import { appPuts, chosen, KEYBOARDS_GEN, KEYBOARDS_SEEN, pickPuts, pickRemoves, withPicks } from '../main/ets/common/KeyboardPicks';
+import { appPuts, BUTTON_X, BUTTON_Y, chosen, KEYBOARDS_GEN, KEYBOARDS_SEEN, pickPuts, pickRemoves, SYMBOLS_LOCKED, withPicks } from '../main/ets/common/KeyboardPicks';
 import { ENGLISH_KEYBOARD, PINYIN_KEYBOARD, PINYIN_LAYOUT, TABLE_LAYOUT } from '../main/ets/common/Layouts';
+import { Settings } from '../main/ets/common/Settings';
 import { spotKeys, styleKey } from '../main/ets/common/StyleSettings';
 
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
@@ -50,6 +51,20 @@ export default function keyboardPicksTest() {
       // a restore's spots are the keyboard's from then on
       appWrites(app, ime, [[PET_SPOTS, '@1']]);
       expect(FxSettings.from(chosen(app.get, ime.get)).petSpots).assertEqual('@1');
+    });
+
+    it('the_symbol_panels_lock_and_the_hardware_buttons_place_go_into_a_backup_and_come_back', 0, () => {
+      const app = new File();
+      const ime = new File();
+      keyboardPicks(app, ime, [[SYMBOLS_LOCKED, true], [BUTTON_X, 0.25], [BUTTON_Y, 0.5]]);
+      const read = Settings.from(app.get, ime.get);
+      expect(`${read.symbolsLocked} ${read.buttonX} ${read.buttonY}`).assertEqual('true 0.25 0.5');
+      const all = new Map<string, preferences.ValueType>(app.values);
+      withPicks(all, ime.get);
+      expect(`${all.get(SYMBOLS_LOCKED)} ${all.get(BUTTON_X)} ${all.get(BUTTON_Y)}`).assertEqual('true 0.25 0.5');
+      appWrites(app, ime, [[SYMBOLS_LOCKED, false], [BUTTON_X, -1], [BUTTON_Y, -1]]);
+      const restored = Settings.from(app.get, ime.get);
+      expect(`${restored.symbolsLocked} ${restored.buttonX} ${restored.buttonY}`).assertEqual('false -1 -1');
     });
 
     it('the_keyboards_pick_stands_until_the_app_writes_one_of_these_keys', 0, () => {

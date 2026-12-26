@@ -14,9 +14,12 @@ export default function emojiPanelTest() {
     });
 
     it('a_key_names_its_panel_and_the_panels_place_is_put_over_the_keys', 0, () => {
-      expect(panelBoard('picker:')).assertEqual('Emoji');
-      expect(panelBoard('emoji-search:on')).assertEqual('EmojiSearch');
-      expect(panelBoard('layout:Text')).assertUndefined();
+      expect(panelBoard('picker:', 'Emoji')).assertEqual('Emoji');
+      expect(panelBoard('picker:', 'Emoticon')).assertEqual('Emoticon');
+      expect(panelBoard('picker:Emoji', 'Emoticon')).assertEqual('Emoji');
+      expect(panelBoard('emoji-search:off', 'Emoticon')).assertEqual('Emoji');
+      expect(panelBoard('emoji-search:on', 'Emoji')).assertEqual('EmojiSearch');
+      expect(panelBoard('layout:Text', 'Emoji')).assertUndefined();
       expect(withPanel('EmojiSearch', '<keyboard>\n  <row>a</row>\n  <row>b</row>').split('<row height="1">').length).assertEqual(2);
     });
 

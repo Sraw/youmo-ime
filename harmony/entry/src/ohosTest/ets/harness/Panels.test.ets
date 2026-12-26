@@ -258,6 +258,55 @@ export default function panelsHarnessTest() {
       expect(field.text).assertEqual('🐱');
       expect(board).assertEqual('Emoji');
     }));
+    // @Uat("PAN-191")
+    it('whatWasLeftOpenIsThereForTheNextProcess', 0, async () => harnessCase('PanelsHarness/whatWasLeftOpenIsThereForTheNextProcess', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      // the settings as a new process has them: its files' alone
+      const again = (): void => {
+        const s = Typing.settingsNow();
+        s.symbolsLocked = false;
+        s.lastPicker = 'Emoji';
+        s.clipboardPage = 'Recent';
+        CLIPBOARD.favorites = false;
+        h.switchField(new FakeField());
+        h.settle();
+      };
+      const opened = (): string => {
+        let to = '';
+        act('emoji', (board: string) => {
+          to = board;
+        });
+        return to;
+      };
+      h.acts.act(h.scene().keys[0], 'panel-lock');
+      h.acts.act(h.scene().keys[0], 'picker:Emoticon');
+      EMOJI_PANEL.close();
+      CLIPBOARD.open();
+      CLIPBOARD.show(true);
+      CLIPBOARD.leave();
+      again();
+      const kept = `${h.acts.locked} ${opened()}`;
+      CLIPBOARD.open();
+      const page = CLIPBOARD.favorites;
+      CLIPBOARD.leave();
+      CLIPBOARD.copies++;
+      CLIPBOARD.open();
+      const copied = CLIPBOARD.favorites;
+      CLIPBOARD.leave();
+      const backup = h.store().appValues();
+      const carried = `${backup?.get('symbol_panel_locked')} ${backup?.has('last_picker_type')} ${backup?.has('clipboard_page')}`;
+      // a command opens its own and leaves the emoji key's as it was
+      h.acts.command('emoji');
+      again();
+      const after = opened();
+      EMOJI_PANEL.close();
+      h.close();
+      expect(kept).assertEqual('true Emoticon');
+      expect(page).assertTrue();
+      expect(copied).assertFalse();
+      expect(carried).assertEqual('true false false');
+      expect(after).assertEqual('Emoticon');
+    }));
     // @Uat("TB-77")
     it('theClipboardLockedStaysForMore', 0, async () => harnessCase('PanelsHarness/theClipboardLockedStaysForMore', async () => {
       const field = new FakeField();

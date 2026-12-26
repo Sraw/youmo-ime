@@ -8,7 +8,7 @@ import { clipRecent } from 'libyoumo_ohos.so';
 import { CLIP_ON_AT, ClipMarks, ClipRead } from '../common/ClipRead';
 import { notWhole } from '../common/ClipTake';
 import { pasteboardGranted } from '../common/PasteboardGrant';
-import { cleaned, clipsChanged, pasteboardCopied, splitClip } from './ClipboardPanel';
+import { cleaned, CLIPBOARD, clipsChanged, pasteboardCopied, splitClip } from './ClipboardPanel';
 import { BAR_FOLD, SUMS } from './SumOffer';
 import { Typing } from './Typing';
 
@@ -60,6 +60,7 @@ export function clipsDeleted(ids: number[]): void {
 
 // as the panel's paste button keeps one; the id of the kept clip
 function keep(text: string): number | undefined {
+  CLIPBOARD.copies++;
   const s = Typing.settingsNow();
   const kept = s.clipboardClearUrls ? cleaned(text) : text;
   try {

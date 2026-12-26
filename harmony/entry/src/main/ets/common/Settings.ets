@@ -7,7 +7,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
-import { appPuts, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, withPicks } from './KeyboardPicks';
+import { appPuts, BUTTON_X, BUTTON_Y, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, SYMBOLS_LOCKED, withPicks } from './KeyboardPicks';
 import { NO_FILE, noFile, unlocked, utf8, writeWhole } from './Files';
 import { HardSettings } from './HardwareSettings';
 import { StyleSettings } from './StyleSettings';
@@ -124,6 +124,9 @@ const HANDWRITING_RESTORED = 'handwriting_restored';
 export const ZONES_HINT = 'expanded_zones_hint_seen';
 // 注音's word on 繁体字 was said, once ever
 export const ZHUYIN_TOLD = 'zhuyin_traditional_told';
+// the clipboard's page last open and the emoji key's panel (Emoji, Emoticon): the keyboard's, in no backup
+export const CLIP_PAGE_LEFT = 'clipboard_page';
+export const LAST_PICKER = 'last_picker_type';
 export const ZONES_HINT_AGAIN = 'expanded_zones_hint_again';
 // the system's row under the keyboard upright and turned, vp, as the keyboard was last told: 大小与样式's sliders start over it
 export const SYSTEM_ROWS: string[] = ['system_row', 'system_row_landscape'];
@@ -201,7 +204,8 @@ export const WORDS_GEN = 'words_gen';
 export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT, ZHUYIN_TOLD].concat(SYSTEM_ROWS);
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT, ZHUYIN_TOLD,
+  CLIP_PAGE_LEFT, LAST_PICKER].concat(SYSTEM_ROWS);
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -355,6 +359,12 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   nineLetters: string = '';
   // READING_LAST's; empty: none
   readingLast: string = '';
+  clipboardPage: string = 'Recent';
+  lastPicker: string = 'Emoji';
+  symbolsLocked: boolean = false;
+  // the lone hardware keyboard button's place where no cursor is told, fractions of the screen; negative for none
+  buttonX: number = -1;
+  buttonY: number = -1;
   handwriting: boolean = false;
   handwritingRestored: number = 0;
   // of PAUSES
@@ -554,6 +564,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.nineLetters = text(app, NINE_LETTERS);
     s.letterCase = LETTER_CASES.find((c: string[]) => c[0] === text(app, LETTER_CASE))?.[0] ?? 'Shift';
     s.readingLast = text(ime, READING_LAST);
+    s.clipboardPage = text(ime, CLIP_PAGE_LEFT) === 'Favorites' ? 'Favorites' : 'Recent';
+    s.lastPicker = text(ime, LAST_PICKER) === 'Emoticon' ? 'Emoticon' : 'Emoji';
     s.handwritingRestored = time(app, HANDWRITING_RESTORED);
     s.handwriting = [true, false].find((on: boolean) => ime(HANDWRITING_OPEN, '') === s.handwritingKept(on)) ??
       app(HANDWRITING_OPEN, false) === true;
@@ -580,6 +592,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.followDark = app(FOLLOW_DARK, true) !== false;
     // the keyboard's 选键盘 over the app's
     const keys = chosen(app, ime);
+    s.symbolsLocked = keys(SYMBOLS_LOCKED, false) === true;
+    s.buttonX = fractionOf(keys(BUTTON_X, -1));
+    s.buttonY = fractionOf(keys(BUTTON_Y, -1));
     // the keyboard's column menu writes it too
     s.scrollLists = text(keys, SCROLL_LISTS);
     s.style = StyleSettings.from(keys);
@@ -667,6 +682,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.clearNot = text(ime, CLEAR_NOT);
     return s;
   }
+}
+
+function fractionOf(v: preferences.ValueType): number {
+  return typeof v === 'number' && v >= 0 && v <= 1 ? v : -1;
 }
 
 // the keyboard's settings after [read], [last] those before: the app's file not read is not the user's settings, so the

@@ -39,9 +39,10 @@ export const EMOTICONS: [string, string[]][] = [
 const PANELS: Map<string, number> = new Map([['Emoji', 3], ['Emoticon', 3], ['EmojiSearch', 1]]);
 
 // the boards the panels are drawn over, by what `picker:` and `emoji-search:` name
-export function panelBoard(send: string): string | undefined {
+// [last]: the one of the two opened last by its own key
+export function panelBoard(send: string, last: string): string | undefined {
   return send === 'picker:Emoticon' ? 'Emoticon' : send === 'emoji-search:on' ? 'EmojiSearch' :
-    send === 'picker:Emoji' || send === 'picker:' || send === 'emoji-search:off' ? 'Emoji' : undefined;
+    send === 'picker:' ? last : send === 'picker:Emoji' || send === 'emoji-search:off' ? 'Emoji' : undefined;
 }
 
 export function isPanel(board: string): boolean {

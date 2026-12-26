@@ -2865,6 +2865,23 @@ the iPhone's picker gives one coordinated to be there whole, HarmonyOS's one of 
 Tests: `base_dictionaries_tests.rs`, `RestoresHarness/theBasesPageMakesADamagedFileAgain`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
 testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
 
+### Where the keyboard was last at
+
+A system stops the keyboard's process often, so where a panel was left is a setting, not a field of the panel: the symbol
+panel's lock (`symbol_panel_locked`) and category (`symbol_panel_category`), the clipboard's page (`clipboard_page`), which
+of emoji and emoticons the emoji button opens (`last_picker_type`: moved by a key that names its panel, `picker:Emoticon`,
+not by the 表情 and 颜文字 commands), and the lone hardware keyboard button's place where no cursor is told
+(`keyboard_button_x`, `_y`, fractions of the screen). Each is written as the user changes it, never at a key, and says
+nothing of what was typed, so any field may write it. The lock and the button's place are the user's choice and are in a
+backup; the others are this install's own (`plain.rs`'s `LOCAL`), 展开候选's filter kind with them.
+
+The clipboard opens on the page kept unless something was copied since it was left (`clipboard_pages::opening`; both counts
+begin again with the process): Android and HarmonyOS. iPhone turns to 最近 as it reads a new copy.
+
+HarmonyOS's two processes each write a file of their own: the lock and the button go by `KeyboardPicks` (the app takes them
+over as it writes one of those keys, a backup reads them through), the page and the panel are the keyboard's file's alone
+(`IME_KEYS`). Tests: `KeyboardPicks.test.ets`, `float_door.rs`, PAN-190, PAN-191.
+
 ## Permissions and privacy
 
 The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); Google Play's build also for the five

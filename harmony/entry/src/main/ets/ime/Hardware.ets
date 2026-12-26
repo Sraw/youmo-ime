@@ -343,7 +343,10 @@ export class Hardware {
   dragEnd(): void {
     if (this.dragFrom.length > 0) {
       this.dragFrom = [];
-      this.where.drop(this.spot[0], this.spot[1], this.area());
+      const kept = this.where.drop(this.spot[0], this.spot[1], this.area());
+      if (kept !== null) {
+        Typing.keepButton(kept.x, kept.y);
+      }
     }
   }
 
@@ -393,6 +396,7 @@ export class Hardware {
     }
     const area = this.area();
     const alone = this.alone();
+    this.where.kept(Typing.settingsNow().buttonX, Typing.settingsNow().buttonY);
     const size = alone ? [vp2px(BUTTON), vp2px(BUTTON)] : this.windowSize(area[0], area[1]);
     const at = alone ? this.where.alone(this.cursor, size[0], size[1], area, vp2px(BESIDE)) :
       this.where.typing(this.cursor, size[0], size[1], area, vp2px(EDGE));

@@ -2499,6 +2499,8 @@ export function commandPicks(name: string, typing: boolean, english: boolean): n
 export function plainClipSearch(): ClipSearch;
 /** A clip's long-press menu by Android's names ('Favorite', 'MoveFirst', …). */
 export function clipActions(favorites: boolean, first: boolean): string[];
+/** Whether the panel opens on 收藏: the page kept, unless something was copied since it was left. */
+export function clipOpensFavorites(remembered: string, copiesAtLeave: number, copies: number, listening: boolean): boolean;
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
 /** The kind still chosen (0 全部) once a page's clips hold the kinds `offered`. */
@@ -3573,7 +3575,10 @@ export class HardwarePlace {
   alone(cursor: number[], w: number, h: number, area: number[], gap: number): WindowSpot;
   /** Mid-drag: kept on the screen. */
   dragged(x: number, y: number, w: number, h: number, area: number[]): WindowSpot;
-  drop(x: number, y: number, area: number[]): void;
+  /** The place kept for a field that tells no cursor, fractions of the screen; a negative one for none. */
+  kept(x: number, y: number): void;
+  /** null where the drag was this field's alone, else what to keep. */
+  drop(x: number, y: number, area: number[]): WindowSpot | null;
 }
 
 /** A hardware keyboard's shortcuts and keys held: mods 1 Ctrl, 2 Shift, 4 Alt, 8 Meta, 16 Caps Lock, 32 Num Lock, 64 up. */
