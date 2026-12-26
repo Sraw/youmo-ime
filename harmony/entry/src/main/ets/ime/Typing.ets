@@ -3213,7 +3213,8 @@ export class Typing {
   private static askVoiceWord(window: number): void {
     const client = Typing.client;
     const engine = Typing.engine;
-    if (client === undefined || engine === undefined || !Typing.voiceAsks()) {
+    // not over a letter just typed: 记住 would drop it
+    if (client === undefined || engine === undefined || !Typing.voiceAsks() || Typing.composing()) {
       return;
     }
     const before = Typing.before(client, FIELD_READ);
@@ -4249,6 +4250,10 @@ export class Typing {
     }
     store.put(key, value).then(() => {
       Typing.readSettings();
+      // 用我的输入习惯 off: the engine forgets what was said as it is told, the last question and its timer go here
+      if (!Typing.voiceAsks()) {
+        Typing.voiceAskReset();
+      }
       Typing.settler?.settle(Typing.mailbox);
       Typing.tell(said);
       done();

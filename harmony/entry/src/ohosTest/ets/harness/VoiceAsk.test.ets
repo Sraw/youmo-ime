@@ -79,6 +79,12 @@ function picks(h: KeyboardHarness, letters: string, word: string): void {
   }
 }
 
+// ⋯'s 不用我的输入习惯, or back
+async function flipped(h: KeyboardHarness): Promise<void> {
+  await new Promise<void>((done: () => void) => Typing.flipHabits(done));
+  h.settle();
+}
+
 // the notice, with its button
 function notice(): string {
   return Typing.shown.said.length === 0 ? '' : `${Typing.shown.said} ${Typing.shown.undoable ? Typing.shown.act : ''}`.trimEnd();
@@ -180,6 +186,37 @@ export default function voiceAskHarnessTest() {
       expect(retyped(h, SAID, 'xujing', '徐婧')).assertEqual(ASKS);
     }));
     // @Uat("VO-46")
+    it('theHabitsTurnedOffHalfWayEndIt', 0, async () => harnessCase('VoiceAskHarness/theHabitsTurnedOffHalfWayEndIt', async () => {
+      const h = await typing();
+      says(h, SAID);
+      taken(h, 2);
+      await flipped(h);
+      picks(h, 'xujing', '徐婧');
+      h.clock.advance(READ_MS);
+      expect(notice().startsWith('让语音记住')).assertFalse();
+      await flipped(h);
+      // off and on again before the word is typed: what was said is gone all the same
+      h.switchField(new FakeField());
+      says(h, SAID);
+      taken(h, 2);
+      await flipped(h);
+      await flipped(h);
+      picks(h, 'xujing', '徐婧');
+      h.clock.advance(READ_MS);
+      expect(notice().startsWith('让语音记住')).assertFalse();
+      expect(counts()).assertEqual('0 0');
+    }));
+    // @Uat("VO-41")
+    it('aLetterTypedBeforeItAsksIsKept', 0, async () => harnessCase('VoiceAskHarness/aLetterTypedBeforeItAsksIsKept', async () => {
+      const h = await typing();
+      says(h, SAID);
+      taken(h, 2);
+      picks(h, 'xujing', '徐婧');
+      h.type('h');
+      h.clock.advance(READ_MS);
+      expect(`${notice()}|${Typing.shown.preedit}|${counts()}`).assertEqual('|h|0 0');
+    }));
+    // @Uat("VO-46")
     it('aFieldLeftOrTurnedAPasswordsIsAskedAboutNoMore', 0, async () => harnessCase('VoiceAskHarness/aFieldLeftOrTurnedAPasswordsIsAskedAboutNoMore', async () => {
       const h = await typing();
       const other = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, '', '', false, 'other');
@@ -258,6 +295,10 @@ export default function voiceAskHarnessTest() {
       const h = await typing();
       Typing.engineNow()?.putWord('徐婧', 'xu jing', false);
       expect(retyped(h, SAID, 'xujing', '徐婧').startsWith('让语音记住')).assertFalse();
+      Typing.engineNow()?.removeWords('added', Typing.engineNow()?.userWords('added') ?? []);
+      Typing.engineNow()?.putWord('徐婧', 'xu jing', true);
+      h.switchField(new FakeField());
+      expect(`${retyped(h, SAID, 'xujing', '徐婧')}|${h.field?.text}`).assertEqual('|麻烦你去找一下徐婧');
     }));
     // @Uat("VO-49")
     it('aWordInTheMiddleTypedAgainOrOverTheSelectionIsAskedAbout', 0, async () => harnessCase('VoiceAskHarness/aWordInTheMiddleTypedAgainOrOverTheSelectionIsAskedAbout', async () => {
