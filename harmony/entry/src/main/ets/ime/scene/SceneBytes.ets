@@ -319,7 +319,7 @@ export class KeyNode {
   /** How far past [bounds] any of its faces is drawn (px): [reachOf]. */
   reach(): number {
     if (this.far === undefined) {
-      let far = 0;
+      let far = REACH_LEAST;
       this.faces.forEach((ops: Op[]) => {
         far = Math.max(far, reachOf(this.bounds, ops));
       });

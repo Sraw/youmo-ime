@@ -1182,11 +1182,9 @@ struct KeyboardPage {
     c.translate(-x, -y);
     c.globalAlpha = m.alpha;
     painter.faded = fade * m.alpha;
-    painter.grown = m.scale;
     painter.drawAll(k.ops(true));
     c.restore();
     painter.faded = fade;
-    painter.grown = 1;
   }
 
   // over the moving picture all that shows it is see-through (Android's PictureHost.play)
@@ -1431,7 +1429,6 @@ struct KeyboardPage {
       this.popCtx.translate(-m.x, -m.y);
       this.popCtx.globalAlpha = at[2];
       painter.faded = at[2];
-      painter.grown = at[0];
     }
     this.popCtx.translate(pop.left, pop.top);
     painter.drawAll(scene.base);
@@ -1439,7 +1436,6 @@ struct KeyboardPage {
       painter.drawAll(k.ops(false));
     }
     painter.faded = 1;
-    painter.grown = 1;
     this.popCtx.restore();
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { Want } from '@kit.AbilityKit';
+import { LengthMetricsUnit } from '@kit.ArkUI';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { AddressOffer, SceneTheme } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
@@ -10,7 +11,7 @@ import { afterCase, harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { barNow } from '../../../main/ets/ime/ClipWatch';
-import { LIVE } from '../../../main/ets/ime/LiveVariables';
+import { LIVE, LiveVariables } from '../../../main/ets/ime/LiveVariables';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { DrawnPop, OpenPopup, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, TextOp, TextShadow } from '../../../main/ets/ime/scene/SceneBytes';
@@ -203,22 +204,27 @@ export default function keysHarnessTest() {
       harnessCase('KeysHarness/aFadingBubblesVariablesAreNoLongerFollowed', async () => {
         const h = await KeyboardHarness.typing(new FakeField(), settings(['popup_on_key_press', true]));
         movingTheme(h);
+        const from = h.clock.now();
+        LiveVariables.wall = () => new Date(2026, 11, 25, 14, 5, 0, h.clock.now() - from);
+        afterCase(() => {
+          LIVE.gone();
+          LiveVariables.wall = () => new Date();
+        });
         LIVE.seen(true);
         h.clock.advance(1000);
-        h.acts.bubble(0, h.key('q'), undefined, false, '$minute:$second');
+        h.acts.bubble(0, h.key('q'), '05:00', true, '$minute:$second');
         h.clock.advance(300);
         const shown = LIVE.waits;
         h.acts.bubbleGone(0);
         const fading = `${h.view.pops.length} ${LIVE.waits}`;
         h.close();
-        expect(shown).assertTrue();
-        expect(fading).assertEqual('1 false');
+        expect(`${shown} ${fading}`).assertEqual('true 1 false');
       }));
     // @Uat("MN-102")
     it('aTurnedTextsShadowStaysWithItAsItGrows', 0, async () =>
       harnessCase('KeysHarness/aTurnedTextsShadowStaysWithItAsItGrows', async () => {
         const inked = (rotation: number, grown: number): number => {
-          const ctx = new OffscreenCanvasRenderingContext2D(200, 200, new RenderingContextSettings(true));
+          const ctx = new OffscreenCanvasRenderingContext2D(200, 200, new RenderingContextSettings(true), LengthMetricsUnit.PX);
           const painter = new ScenePainter(ctx, new Map(), 1);
           const t = new TextOp();
           t.text = '国';
@@ -227,7 +233,6 @@ export default function keysHarnessTest() {
           t.size = 60;
           t.rotation = rotation;
           t.shadow = new TextShadow(0, 0, 4, 0xFF000000 | 0);
-          painter.grown = grown;
           ctx.save();
           ctx.scale(grown, grown);
           painter.drawAll([t]);
@@ -241,8 +246,7 @@ export default function keysHarnessTest() {
         };
         const straight = inked(0, 0.9);
         const turned = [90, 180, 270].map((r: number) => inked(r, 0.9));
-        expect(straight > 100).assertTrue();
-        expect(turned.every((n: number) => n > straight / 2)).assertTrue();
+        expect(`${straight > 100} ${turned.every((n: number) => n > straight / 2)}`).assertEqual('true true');
       }));
     // @Uat("KB-01", "KB-18", "TB-01")
     it('lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', 0, async () =>
