@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, MAX_PHRASES, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited, phrasesImported
+  escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited
 } from '../main/ets/common/Phrases';
 import { Getter, Settings } from '../main/ets/common/Settings';
 import { preferences } from '@kit.ArkData';
@@ -84,12 +84,9 @@ export default function phrasesTest() {
       expect(closed.join()).assertEqual('second');
     });
 
-    it('aPhraseIsSwitchedBySignAndOneOnOrOffIsImportedOnce', 0, () => {
+    it('aPhraseIsSwitchedBySign', 0, () => {
       expect(phraseSwitched(p('dz', 3, '北京'), false).order).assertEqual(-3);
       expect(phraseSwitched(p('dz', -3, '北京'), true).order).assertEqual(3);
-      const done = phrasesImported([p('dz', -1, '北京')], [p('dz', 1, '北京')]);
-      expect(done.added).assertEqual(0);
-      expect(done.list.length).assertEqual(1);
     });
 
     it('keysAreLettersInLowerCaseAndOrdersNeverZero', 0, () => {
@@ -121,20 +118,10 @@ export default function phrasesTest() {
       expect(texts(list)).assertEqual('a,1=A|b,1=B');
     });
 
-    it('anImportAddsOnlyWhatIsNewUpToTheLimit', 0, () => {
-      const list = [p('a', 1, 'A')];
-      const done = phrasesImported(list, [p('a', 1, 'A'), p('b', 1, 'B'), p('b', 1, 'B')]);
-      expect(texts(done.list)).assertEqual('a,1=A|b,1=B');
-      expect(done.added).assertEqual(1);
-      expect(importSaid(done)).assertEqual('导入了 1 条短语');
-      const full: PhraseItem[] = [];
-      for (let i = 0; i < MAX_PHRASES - 1; i++) {
-        full.push(p('k', i + 1, `${i}`));
-      }
-      const over = phrasesImported(full, [p('x', 1, 'X'), p('y', 1, 'Y'), p('z', 1, 'Z')]);
-      expect(over.added).assertEqual(1);
-      expect(over.over).assertEqual(2);
-      expect(importSaid(over)).assertEqual(`导入了 1 条短语；另有 2 条没导入：导入最多加到 ${MAX_PHRASES} 条`);
+    it('anImportSaysWhatItAddedAndWhatHadNoRoom', 0, () => {
+      expect(importSaid({ added: [p('b', 1, 'B')], over: 0, most: 5000 })).assertEqual('导入了 1 条短语');
+      expect(importSaid({ added: [p('x', 1, 'X')], over: 2, most: 5000 }))
+        .assertEqual('导入了 1 条短语；另有 2 条没导入：导入最多加到 5000 条');
     });
 
     it('settingsReadThePhraseTextFromTheAppsFile', 0, () => {

@@ -24,12 +24,13 @@ import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import {
-  addedSaid, capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf, FatesOf,
+  addedSaid, capRowHeight, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf, FatesOf,
   fateNote, layoutTabsOf, titleOf, waysSaid
 } from '../common/KeySwipes';
 import { SwipeEdits } from '../common/SwipeEdits';
 import { VariableRows, VariablesNow } from '../common/VariableHelp';
 import { clockOf } from '../ime/KeyRules';
+import { commandMark, commandName } from '../common/CommandNames';
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
 import { SearchAim } from '../common/SearchAim';
 import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, scrollAt, SOFT, TEXT } from '../common/Look';

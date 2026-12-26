@@ -1,6 +1,7 @@
-import { describe, expect, it } from '@ohos/hypium';
+import { beforeAll, describe, expect, it } from '@ohos/hypium';
 import type { SwipeCommandGroup, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { addedSaid, FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { addedSaid, FatesOf, capRowHeight, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, storedIn, storedOf, swipeWrites, tabOfCommand, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { commandGroupName, commandMark, nameCommands } from '../main/ets/common/CommandNames';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
 import { Settings } from '../main/ets/common/Settings';
@@ -26,11 +27,25 @@ function slot(kind: string, text: string, command: string): SwipeSlotData {
 
 export default function keySwipesTest() {
   describe('KeySwipes', () => {
+    // the library, whose table it is, does not load here
+    beforeAll(() => {
+      nameCommands({
+        commands: [
+          { key: 'panel', name: '打开 ⋯ 面板', mark: '面板' }, { key: 'toolbar', name: '展开/收起工具栏', mark: '工具' },
+          { key: 'undo', name: '撤销', mark: '撤销' }, { key: 'select_all', name: '全选', mark: '全选' },
+          { key: 'copy', name: '复制', mark: '复制' }
+        ],
+        groups: [{ key: 'cursor', name: '光标', mark: '' }, { key: 'keyboard', name: '键盘', mark: '' }]
+      });
+    });
+
     it('names the commands\' tabs by the keys the engine gives them', 0, () => {
       expect(commandGroupName('cursor')).assertEqual('光标');
       expect(commandGroupName('keyboard')).assertEqual('键盘');
       // one a later engine adds is shown by its key, not left out
       expect(commandGroupName('later')).assertEqual('later');
+      expect(commandMark('toolbar')).assertEqual('工具');
+      expect(commandMark('later')).assertEqual('');
     });
 
     it('opens the commands on the chosen one\'s tab', 0, () => {

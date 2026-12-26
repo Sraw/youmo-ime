@@ -41,7 +41,7 @@ import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { otherWork } from '../common/TrialLists';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
-import { commandName } from '../common/KeySwipes';
+import { commandName } from '../common/CommandNames';
 import { Field } from './Field';
 import { EmojiShows } from './EmojiShows';
 import { FontGaps, FontGapsMemory } from './FontGaps';

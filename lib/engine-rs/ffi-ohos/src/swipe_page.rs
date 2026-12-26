@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::{self, ItemMark};
 use youmo_board::key_resolver::{BesideOne, KeyEdit, KeyResolver, KeyState};
-use youmo_board::key_slots::{self, now_of};
+use youmo_board::key_slots::now_of;
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::popup_editor::{self, PopupEditor};
 use youmo_board::scroll_list_store;
@@ -466,7 +466,7 @@ impl SwipeDoor {
                 at_of(sides.left_at.as_deref().unwrap_or_default(), At::Left),
                 at_of(sides.right_at.as_deref().unwrap_or_default(), At::Right),
             ),
-            command_texts: std::sync::Arc::new(key_slots::NAMES.map(|(c, name)| (c, name.into())).into()),
+            command_texts: std::sync::Arc::new(KeyCommand::marks()),
             beside_one: BesideOne { lists: s.scroll.as_str().into(), ..BesideOne::default() },
             ..KeyState::default()
         };

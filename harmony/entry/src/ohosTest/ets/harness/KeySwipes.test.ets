@@ -12,9 +12,10 @@ import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { SymbolStore } from '../../../main/ets/ime/Symbols';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
-import { BarToggle, petActionsRead, petActionsSet, SwipePageDoor, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
+import { BarToggle, petActionsRead, petActionsSet, SwipeCommandGroup, SwipePageDoor, SwipeSlotData, SwipeStored, twoFingerOffered } from 'libyoumo_ohos.so';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { PET_ACTIONS } from '../../../main/ets/common/FxSettings';
+import { commandGroupName, commandKnown, commandMark, commandName } from '../../../main/ets/common/CommandNames';
 import { storedOf } from '../../../main/ets/common/KeySwipes';
 import { KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings } from '../../../main/ets/common/Settings';
 import { SwipeEdits } from '../../../main/ets/common/SwipeEdits';
@@ -42,6 +43,18 @@ function saysText(text: string): SwipeSlotData {
 
 export default function keySwipesHarnessTest() {
   describe('KeySwipesHarness', () => {
+    it('everyCommandAndTabOfferedHasItsNames', 0, async () => harnessCase('KeySwipesHarness/everyCommandAndTabOfferedHasItsNames', () => {
+      const door = new SwipePageDoor(storedOf(new Settings()), {}, {});
+      const groups = door.commandGroups(false).concat(door.commandGroups(true), twoFingerOffered());
+      const unnamed = groups.filter((g: SwipeCommandGroup) => commandGroupName(g.group) === g.group).map((g: SwipeCommandGroup) => g.group);
+      groups.forEach((g: SwipeCommandGroup) => unnamed.push(
+        ...g.commands.filter((c: string) => !commandKnown(c) || commandName(c) === c || commandMark(c).length === 0)));
+      expect(unnamed.join()).assertEqual('');
+      expect(`${commandName('toolbar')} ${commandMark('toolbar')} ${commandGroupName('stroke')}`).assertEqual('展开/收起工具栏 工具 笔画声调');
+      // another platform's has its name here too, a later version's is said by its key
+      expect(`${commandName('undo')} ${commandName('later')} ${commandKnown('later')}`).assertEqual('撤销 later false');
+    }));
+
     // the page's settings, its door and what it stores stay one: over the pet's gestures too, which open the door again
     // @Uat("ST-655")
     it('theSwipePagesSettingsFollowItsDoor', 0, async () => harnessCase('KeySwipesHarness/theSwipePagesSettingsFollowItsDoor', () => {

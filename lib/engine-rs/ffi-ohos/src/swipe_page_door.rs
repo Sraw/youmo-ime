@@ -7,6 +7,7 @@ use std::sync::Mutex;
 use napi_derive_ohos::napi;
 use youmo_board::menu_editor::MenuKey;
 use youmo_board::popup_layout::PopupKeysSize;
+use youmo_board::shortcut::{Group, KeyCommand};
 use youmo_board::swipe_editor::Step;
 use youmo_scene::wire::LayoutText;
 
@@ -16,6 +17,33 @@ use crate::swipe_page::{
     SwipeAdded, SwipeCommandGroup, SwipeDoor, SwipeEditorState, SwipeKeyOpen, SwipeMenuGrid, SwipeScrollRow,
     SwipeSlotData, SwipeStored, SwipeTab, SwipeVariables,
 };
+
+/// Of a command its key, name and short mark; of a group of them its key and name, no mark.
+#[napi(object)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct CommandName {
+    pub key: String,
+    pub name: String,
+    pub mark: String,
+}
+
+#[napi(object)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct CommandNames {
+    pub commands: Vec<CommandName>,
+    pub groups: Vec<CommandName>,
+}
+
+/// Every command there is, those not done here too, and the groups.
+#[napi(catch_unwind)]
+pub fn command_names() -> CommandNames {
+    let named =
+        |key: &str, name: &str, mark: &str| CommandName { key: key.into(), name: name.into(), mark: mark.into() };
+    CommandNames {
+        commands: KeyCommand::ALL.iter().map(|(_, key, _, name, mark)| named(key, name, mark)).collect(),
+        groups: Group::ALL.iter().map(|g| named(g.key(), g.name(), "")).collect(),
+    }
+}
 
 fn menu_key(outer: PopupFrame, trigger: PopupFrame, key_height: i32, lift: i32) -> MenuKey {
     MenuKey { outer: outer.into(), trigger: trigger.into(), size: PopupKeysSize { key_height, lift } }

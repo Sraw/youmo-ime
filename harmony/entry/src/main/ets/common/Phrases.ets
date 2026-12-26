@@ -1,10 +1,9 @@
 // The custom phrase page's list edits, as Android's PinyinCustomPhraseFragment makes them; reading and writing the
-// file are the engine's (customPhrases, formatPhrases), so this holds no format of its own.
+// file are the engine's (customPhrases, formatPhrases, importCustomPhrases), so this holds no format of its own.
+import type { CustomPhrasesImport } from 'libyoumo_ohos.so';
 
 // the app's file key: the phrase file's text, absent while the user has none (the built-in phrases alone)
 export const PHRASES = 'custom_phrases';
-// the whole list is written at each save and read by the keyboard at each change
-export const MAX_PHRASES = 5000;
 
 // whether a list's file was still as the page read it, and so written ([putList]): the keyboard deletes from it too
 export function putOver(written: boolean): void {
@@ -94,35 +93,10 @@ export function phrasesEdited(list: PhraseItem[], index: number, item: PhraseIte
   return out;
 }
 
-export class Imported {
-  list: PhraseItem[] = [];
-  added: number = 0;
-  over: number = 0;
-}
-
-// the read file's phrases the list does not have yet, after the list, up to MAX_PHRASES
-export function phrasesImported(list: PhraseItem[], read: PhraseItem[]): Imported {
-  const have = new Set<string>(list.map(serialized));
-  const fresh = read.filter((p: PhraseItem) => {
-    const s = serialized(p);
-    if (have.has(s)) {
-      return false;
-    }
-    have.add(s);
-    return true;
-  });
-  const kept = fresh.slice(0, Math.max(0, MAX_PHRASES - list.length));
-  const out = new Imported();
-  out.list = list.concat(kept);
-  out.added = kept.length;
-  out.over = fresh.length - kept.length;
-  return out;
-}
-
 // Android's import_phrases_done and import_over_limit
-export function importSaid(i: Imported): string {
-  const done = `导入了 ${i.added} 条短语`;
-  return i.over === 0 ? done : `${done}；另有 ${i.over} 条没导入：导入最多加到 ${MAX_PHRASES} 条`;
+export function importSaid(i: CustomPhrasesImport): string {
+  const done = `导入了 ${i.added.length} 条短语`;
+  return i.over === 0 ? done : `${done}；另有 ${i.over} 条没导入：导入最多加到 ${i.most} 条`;
 }
 
 // a page's saves of its whole list, each shown at once: one that fails shows the list before it again (what the file
