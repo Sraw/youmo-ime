@@ -218,6 +218,8 @@ test('of several .flex files in a ZIP the first with a theme is opened', async (
   const theme = zipOf([['extension.json', enc(about)], ['stylesheets/a.json', enc(sheet)]]);
   const opened = await openSkin('repo.zip', zipOf([['repo/dist/a.flex', keys], ['repo/dist/b.flex', theme], ['repo/pnpm-lock.yaml', enc('a: 1')]]));
   assert.match(opened.doc.xml, /Moss/);
+  const broken = await openSkin('repo.zip', zipOf([['a.flex', theme.slice(0, 40)], ['b.flex', enc('no zip')], ['c.flex', theme]]));
+  assert.match(broken.doc.xml, /Moss/, 'a broken one refuses none of the others');
   await refused(openSkin('repo.zip', zipOf([['a.flex', keys], ['b.flex', keys]])), 'NOT_THEME');
 });
 

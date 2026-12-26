@@ -1131,8 +1131,9 @@
     // several: a FlorisBoard repository's theme beside its keyboard layouts
     if (inners.length > 8 || inners.some((e) => extension(e.name) !== 'flex')) return entries;
     for (const e of [...inners].sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      const inside = await L.readSkinZip(e.bytes, lim, left);
-      if (E.skinTaken(inside.map((x) => x.name))) return inside;
+      // a broken one is passed over for the next
+      const inside = await L.readSkinZip(e.bytes, lim, left).catch((x) => { if (x instanceof L.SkinError) return null; throw x; });
+      if (inside && E.skinTaken(inside.map((x) => x.name))) return inside;
     }
     return entries;
   }

@@ -155,7 +155,8 @@ pub fn entries(b: &[u8], file_name: &str) -> R<Entries> {
     if inner.len() <= MAX_INNER && inner.iter().all(|n| names::extension(n) == "flex") {
         inner.sort_by(|a, b| cmp16(a, b));
         for n in inner {
-            let inside = unzip(bytes(n), left)?;
+            // a broken one is passed over for the next
+            let Ok(inside) = unzip(bytes(n), left) else { continue };
             if converter::folder(&inside.names().collect::<Vec<_>>()).is_some() {
                 return Ok(inside);
             }
@@ -390,6 +391,9 @@ mod tests {
         let theme = zip(&[("extension.json", b"{}"), ("stylesheets/a.json", b"{}")]);
         let e = entries(&zip(&[("dist/a.flex", &keys), ("dist/b.flex", &theme)]), "x.zip").unwrap();
         assert!(e.contains("stylesheets/a.json"));
+        let broken = &theme[..theme.len() / 2];
+        let e = entries(&zip(&[("a.flex", broken), ("b.flex", b"no zip"), ("c.flex", &theme)]), "x.zip").unwrap();
+        assert!(e.contains("stylesheets/a.json"), "a broken one refuses none of the others");
         let e = entries(&zip(&[("a.flex", &keys), ("b.flex", &keys)]), "x.zip").unwrap();
         assert!(e.contains("a.flex") && e.contains("b.flex"));
     }

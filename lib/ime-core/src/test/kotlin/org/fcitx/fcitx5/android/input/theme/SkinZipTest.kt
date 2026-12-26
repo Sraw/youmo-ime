@@ -60,6 +60,9 @@ class SkinZipTest {
         val keys = zip("extension.json" to "{}".toByteArray(), "layouts/a.json" to "{}".toByteArray())
         val two = zip("dist/a.flex" to keys, "dist/b.flex" to flex)
         assertEquals(setOf("extension.json", "stylesheets/a.json"), SkinZip.readSkin(two.inputStream(), "x.zip").keys)
+        // a broken one refuses none of the others
+        val broken = zip("a.flex" to flex.copyOf(flex.size / 2), "b.flex" to byteArrayOf(1), "c.flex" to flex)
+        assertEquals(setOf("extension.json", "stylesheets/a.json"), SkinZip.readSkin(broken.inputStream(), "x.zip").keys)
         val none = zip("a.flex" to keys, "b.flex" to keys)
         assertEquals(setOf("a.flex", "b.flex"), SkinZip.readSkin(none.inputStream(), "x.zip").keys)
     }

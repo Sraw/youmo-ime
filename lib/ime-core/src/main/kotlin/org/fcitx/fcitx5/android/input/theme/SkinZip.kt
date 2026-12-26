@@ -49,7 +49,15 @@ object SkinZip {
         if (one != null) return if (SogouContainer.isContainer(entries.getValue(one))) entries else read(entries.getValue(one), left)
         // several: a FlorisBoard repository's theme beside its keyboard layouts
         if (inner.size > MAX_INNER || inner.any { !it.endsWith(".flex", ignoreCase = true) }) return entries
-        return inner.sorted().firstNotNullOfOrNull { n -> read(entries.getValue(n), left).takeIf { SkinConverter.folder(it.keys) != null } } ?: entries
+        return inner.sorted().firstNotNullOfOrNull { n -> whole(entries.getValue(n), left)?.takeIf { SkinConverter.folder(it.keys) != null } } ?: entries
+    }
+
+    // a broken one is passed over for the next
+    @Suppress("SwallowedException")
+    private fun whole(b: ByteArray, budget: Long): Map<String, ByteArray>? = try {
+        read(b, budget)
+    } catch (e: SkinError) {
+        null
     }
 
     // a skin's own file that is a ZIP; not a 仓, 手心 or APK one, whose name says it is not supported
