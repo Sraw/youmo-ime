@@ -13,7 +13,7 @@ import {
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME, mailWaits,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, TextRead, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
-  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
+  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, VOICE_ASK, VOICE_ASK_HINTED, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES, putOver } from '../main/ets/common/Phrases';
@@ -1286,6 +1286,16 @@ export default function settingsTest() {
       clearLearnedFor(s, () => true, clear, 12);
       expect(clears).assertEqual(1);
       expect(clearStatus(s, true).startsWith('已清空')).assertTrue();
+    });
+
+    // @Uat("WD-58")
+    it('voice_asks_to_remember_unless_turned_off_the_counts_the_keyboards_own', 0, () => {
+      expect(settingsOf(new Map()).voiceAsk).assertTrue();
+      const app = new Map<string, preferences.ValueType>([[VOICE_ASK, false], [VOICE_ASK_SHOWN, 9]]);
+      const ime = new Map<string, preferences.ValueType>([[VOICE_ASK_SHOWN, 3], [VOICE_ASK_TAKEN, 2], [VOICE_ASK_HINTED, true]]);
+      const s = Settings.from((key: string, no: preferences.ValueType) => app.get(key) ?? no,
+        (key: string, no: preferences.ValueType) => ime.get(key) ?? no);
+      expect(`${s.voiceAsk} ${s.voiceAskShown} ${s.voiceAskTaken} ${s.voiceAskHinted}`).assertEqual('false 3 2 true');
     });
 
     it('voice_settings_read_as_androids_and_the_writing_has_a_file_of_its_own', 0, () => {

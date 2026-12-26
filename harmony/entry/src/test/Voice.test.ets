@@ -10,6 +10,7 @@ import {
 import { Clock, KeyClock } from '../main/ets/ime/Touches';
 import { Aside, Piece, VoiceLost } from '../main/ets/ime/VoiceLost';
 import { turnedBack } from '../main/ets/common/ListUndo';
+import { HUNG_LOOKS, MIC_MS, VoiceStopped } from '../main/ets/ime/VoiceStopped';
 import { VoiceWait } from '../main/ets/ime/VoiceWait';
 import {
   linesOf, rulesOf, writingDeleteAllSaid, writingEntry, writingExportName, writingRowKey, writingRows, WritingRule, writingUnreadSaid
@@ -335,6 +336,38 @@ export default function voiceTest() {
       expect(voiceDoneSaid(done('already', 'base', 4))).assertEqual('基础语音包 v4 已经导入过了');
       expect(voiceDoneSaid(done('cancelled', '', 0))).assertEqual('已取消，原来的语音包没动');
       expect(voiceDoneSaid(done('refused', '', 0, '空间不够'))).assertEqual('导入失败：空间不够');
+    });
+
+    it('a_stopped_talks_microphone_closes_by_itself_and_a_hung_one_is_given_up_once', 0, () => {
+      const was = Clock.current;
+      const clock = new OneTimer();
+      Clock.current = clock;
+      const did: string[] = [];
+      let beats = 7;
+      const stopped = new VoiceStopped();
+      stopped.began(() => {
+        did.push('closed');
+      }, () => beats, () => {
+        did.push('gave up');
+      });
+      expect(did.length).assertEqual(0);
+      for (let i = 1; i < HUNG_LOOKS; i++) {
+        clock.run();
+      }
+      expect(did.join()).assertEqual('closed');
+      // the first look after a process stopped a while found it no further, the next one does
+      beats++;
+      for (let i = 0; i < HUNG_LOOKS; i++) {
+        clock.run();
+      }
+      expect(did.join()).assertEqual('closed');
+      clock.run();
+      expect(did.join()).assertEqual('closed,gave up');
+      expect(clock.asked.every((ms: number) => ms === MIC_MS)).assertTrue();
+      const asked = clock.asked.length;
+      clock.run();
+      expect(clock.asked.length).assertEqual(asked);
+      Clock.current = was;
     });
 
     it('one_voice_import_runs_at_a_time_and_no_delete_meanwhile', 0, async (end: Function) => {

@@ -85,6 +85,8 @@ struct Developer {
               put: (on: boolean) => this.put(VERBOSE_LOG, on)
             })
             Text(`引擎出错（panic）${this.panics} 次`).fontSize(16).fontColor(TEXT).padding({ top: 12, bottom: 12 }).id('dev-panics')
+            Text(`语音改字：问过 ${this.s.voiceAskShown} 次，记住 ${this.s.voiceAskTaken} 次`).fontSize(16).fontColor(TEXT)
+              .padding({ top: 12, bottom: 12 }).id('dev-voice-asks')
           }
           .attributeModifier(CARD)
 

@@ -10,6 +10,7 @@ use napi_derive_ohos::napi;
 use napi_ohos::bindgen_prelude::{ArrayBuffer, AsyncTask, Function};
 use napi_ohos::threadsafe_function::{ThreadsafeFunctionCallMode, UnknownReturnValue};
 use napi_ohos::{Env, Result, Task};
+use youmo_board::voice_ask::Now;
 use youmo_engine_ffi::RsVoiceSet;
 use youmo_typist::typist::{Level, Typist};
 use youmo_voice::end::{self, FieldTraits};
@@ -20,6 +21,7 @@ use youmo_voice::run::{Engine as VoiceEngine, Failure, RunConfig, Taken};
 use crate::ohos::{Engine, borrowed, failed, hilog};
 use crate::packs::{Stopped, Watch};
 use crate::voice::{self, Answer, Ask, Calibrations, Press, Start, Turn, pack, writing_page};
+use crate::voice_ask_door::VoiceAskNow;
 use crate::voice_models::{PackLoader, SileroOdds};
 use crate::voice_room::{Measuring, ROOM, Unmeasured};
 
@@ -888,11 +890,18 @@ impl Voice {
         self.inner.talking()
     }
 
+    /// How far the talk's thread has got: the same looked at again and again, it hangs in a model's call and would never
+    /// end the talk by itself.
+    #[napi(catch_unwind)]
+    pub fn beats(&self) -> u32 {
+        self.inner.beats()
+    }
+
     /// The field about to be let go (inputStop): the talk told to type what shows, and its turns up to that commit
     /// waited for here, a while at most, so they are written before the field goes (`VoiceSession.typeNow`). One turn
     /// "dropped" alone: the talk went with the field (held in the cancel zone), nothing of it typed.
     #[napi(catch_unwind)]
-    pub fn leave(&mut self, engine: Option<&Engine>) -> Vec<VoiceTurn> {
+    pub fn leave(&mut self, engine: Option<&Engine>, now: VoiceAskNow) -> Vec<VoiceTurn> {
         if self.inner.leave() {
             return vec![VoiceTurn {
                 kind: "dropped".into(),
@@ -901,10 +910,11 @@ impl Voice {
                 level: 0.0,
             }];
         }
+        let now = now.into();
         let end = std::time::Instant::now() + LEAVE_WAIT;
         let mut out = Vec::new();
         loop {
-            let turns = self.turn(engine);
+            let turns = self.turns(engine, now);
             let done = turns.iter().any(|t| t.kind == "commit" || t.kind == "end");
             out.extend(turns);
             if done || !self.inner.talking() || std::time::Instant::now() >= end {
@@ -952,17 +962,24 @@ impl Voice {
         self.inner.clip(samples).map_err(|e| failed(e.to_string()))
     }
 
-    /// What to do now, the talk's questions answered by [engine]'s language meanwhile.
+    /// What to do now, the talk's questions answered by [engine]'s language meanwhile; what was said handed to it only
+    /// where the field asks [now].
     #[napi(catch_unwind)]
-    pub fn turn(&mut self, engine: Option<&Engine>) -> Vec<VoiceTurn> {
+    pub fn turn(&mut self, engine: Option<&Engine>, now: VoiceAskNow) -> Vec<VoiceTurn> {
+        self.turns(engine, now.into())
+    }
+}
+
+impl Voice {
+    fn turns(&mut self, engine: Option<&Engine>, now: Now) -> Vec<VoiceTurn> {
         let typist = engine.map(|e| &e.typist);
         let set = &mut self.set;
-        let turns = self.inner.turn(&mut |ask| answer(typist, set, ask));
+        let turns = self.inner.turn(&mut |ask| answer(typist, set, ask, now));
         turns.into_iter().map(VoiceTurn::from).collect()
     }
 }
 
-fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, ask: &Ask) -> Answer {
+fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, ask: &Ask, now: Now) -> Answer {
     let Some(t) = typist else { return Answer::None };
     match ask {
         Ask::Boundaries(texts) => Answer::Boundaries(t.voice_boundaries(texts)),
@@ -977,7 +994,7 @@ fn answer(typist: Option<&Typist>, set: &mut Option<(usize, Arc<RsVoiceSet>)>, a
         }
         Ask::Alike(text) => Answer::Alike(t.voice_alike(text)),
         Ask::Stretches(texts) => {
-            t.voice_stretches(texts);
+            t.voice_stretches(texts, now);
             Answer::None
         }
     }

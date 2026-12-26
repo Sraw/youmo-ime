@@ -44,6 +44,8 @@ fn live(composing: bool) -> TouchLive {
         nine: l.nine,
         composing,
         password: l.password,
+        multi_line: l.multi_line,
+        in_field: l.in_field,
     }
 }
 

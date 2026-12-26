@@ -15,7 +15,6 @@ harmony	PR-05	密码框由系统换成它自己的键盘
 harmony,ios	ST-159	界面只有简体中文
 harmony,ios	ST-165 ST-166 ST-169 ST-223	搜索只列到页和行：一块键盘、生僻字的一组、滑动列的一类、内置主题不单独是结果
 harmony,ios	LC-20 ST-25	界面只有简体中文
-harmony	ST-119	还没做（P81）：改错后问要不要记住，没有次数可看
 ios	ST-199	没有「本机处理器」那一栏：iPhone 都是高档
 harmony,ios	TB-03	系统不让输入法叫应用撤销、重做
 harmony,ios	KB-53 TB-90	没有接系统的自动填充
@@ -25,7 +24,6 @@ harmony	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
 ios	LS-46	横过来不到 600 的只有第一代 iPhone SE（568 pt），模拟器没有这一款；宽度的规则在 board 的 keyboard_style.rs 里断言
 ios	LS-58 LS-59	横屏时系统给键盘留的地方在刘海旁边，铺不过去
 harmony,ios	VO-37 VO-90 VO-136	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
-harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-59 VO-67 WD-58 WD-59	还没做（P81）：改错后问要不要记住
 ios	WD-58 WD-59	没有语音输入，也就没有「改错后问要不要记住」
 harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版：文字包由 Play 送
 harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本

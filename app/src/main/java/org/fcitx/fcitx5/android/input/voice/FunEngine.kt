@@ -32,7 +32,7 @@ object FunEngine {
     private val THREADS = minOf(3, CPUS - 1).coerceAtLeast(1)
 
     /**
-     * Every talk's recognizing, one call at a time on one native context; apart from [VoiceListener.THREAD], which
+     * Every talk's recognizing, one call at a time on one native context; apart from [VoiceListener.executor], which
      * polishes and shows the text meanwhile.
      */
     val thread: CoroutineDispatcher = Executors.newSingleThreadExecutor { Thread(it, "voice-fun").apply { isDaemon = true } }

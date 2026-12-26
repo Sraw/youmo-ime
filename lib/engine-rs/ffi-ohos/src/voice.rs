@@ -938,6 +938,14 @@ struct Talk {
     shows: usize,
     // none once the talk is over
     watch: Option<Watch>,
+    beat: Beat,
+}
+
+// goes up as the talk's thread gets on with something; no time, which a stopped process's clock runs on through
+type Beat = Arc<std::sync::atomic::AtomicU32>;
+
+fn beats(beat: &Beat) {
+    beat.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// What is kept between talks: the models with Fun's thread, a while after the last.
@@ -1033,6 +1041,7 @@ impl Talk {
         }
         let mut tick = now_ms() + TICK_MS;
         while !self.run.over() {
+            beats(&self.beat);
             let wait = Duration::from_millis((tick - now_ms()).max(0) as u64);
             match self.inbox.recv_timeout(wait) {
                 // no record position read on HarmonyOS yet: the tail counts from the read
@@ -1186,6 +1195,7 @@ impl Talk {
         while let Some(e) = events.pop_front() {
             for op in self.run.push(e) {
                 self.op(op, &mut events);
+                beats(&self.beat);
             }
         }
     }
@@ -1364,12 +1374,26 @@ struct TalkDoor {
     took: String,
     // the last of it left in the field as text, not sent: no caller says so yet, [PreviewWatch] knows gone and away alone
     left: bool,
+    beat: Beat,
 }
 
 impl TalkDoor {
     fn new(to: Sender<In>, from: Receiver<Out>, answers: Sender<(u64, Answer)>) -> Self {
         let (pcm, dropped, composed, took) = Default::default();
-        TalkDoor { to, from, answers, pcm, over: false, seen: 0, takes: 0, dropped, composed, took, left: false }
+        TalkDoor {
+            to,
+            from,
+            answers,
+            pcm,
+            over: false,
+            seen: 0,
+            takes: 0,
+            dropped,
+            composed,
+            took,
+            left: false,
+            beat: Beat::default(),
+        }
     }
 
     // [text] the talk ends on, without what the app took before the talk heard of it
@@ -1433,6 +1457,12 @@ impl Voice {
     /// none); empty when none was ended by a press.
     pub fn talked(&self, to_text: f64) -> String {
         self.talked.as_ref().map(|t| t.said(to_text)).unwrap_or_default()
+    }
+
+    /// How far the talk's thread has got: no further look after look, it hangs in a model's call, and nothing told it is
+    /// heard.
+    pub fn beats(&self) -> u32 {
+        self.talk.as_ref().map_or(0, |t| t.beat.load(std::sync::atomic::Ordering::Relaxed))
     }
 
     /// A talk is on.
@@ -1500,6 +1530,8 @@ impl Voice {
         };
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let room = self.room;
+        let beat = Beat::default();
+        let heard = beat.clone();
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
             // silero, the base stream and the polish run here
             let _busy = crate::VoiceBusy::new();
@@ -1531,6 +1563,7 @@ impl Voice {
                 last_heard: now_ms(),
                 shows: 0,
                 watch: None,
+                beat: heard,
             };
             // as Android's door latches a panic: the talk ends as failed, the microphone closed, not left on
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| talk.run(first))).is_err() {
@@ -1548,7 +1581,7 @@ impl Voice {
             load_over(&self.shelf, id);
         }
         spawned?;
-        self.talk = Some(TalkDoor::new(to, from, answers));
+        self.talk = Some(TalkDoor { beat, ..TalkDoor::new(to, from, answers) });
         self.holding = hold.map(Holding::new);
         Ok(())
     }
@@ -2333,11 +2366,13 @@ mod tests {
         // a decode failing once this much is fed, or panicking
         breaks_at: Option<usize>,
         panics: bool,
+        ms: u64,
     }
 
     impl Stream for FakeStream {
         fn feed(&mut self, samples: &[f32], said: &mut Vec<VoiceEvent>) -> Result<(), String> {
             self.fed += samples.len();
+            std::thread::sleep(Duration::from_millis(self.ms));
             if self.fed >= SAMPLE_RATE / 2 {
                 said.push(VoiceEvent::Partial(self.says.clone()));
             }
@@ -2363,13 +2398,14 @@ mod tests {
         lists: Arc<Mutex<Vec<(String, String)>>>,
         breaks_at: Option<usize>,
         panics: bool,
+        ms: u64,
     }
 
     impl Recognizer for FakeRecognizer {
         fn stream(&mut self, hotwords: &str, blocked: &str) -> Result<Box<dyn Stream>, String> {
             self.lists.lock().unwrap().push((hotwords.into(), blocked.into()));
-            let (breaks_at, panics) = (self.breaks_at, self.panics);
-            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界"), breaks_at, panics }))
+            let (breaks_at, panics, ms) = (self.breaks_at, self.panics, self.ms);
+            Ok(Box::new(FakeStream { fed: 0, says: t("你好世界"), breaks_at, panics, ms }))
         }
     }
 
@@ -2414,6 +2450,8 @@ mod tests {
         load_ms: u64,
         breaks_at: Option<usize>,
         panics: bool,
+        // each decode this slow
+        feed_ms: u64,
         // silero failing after this many windows
         vad_fails_after: Option<usize>,
         loads: AtomicUsize,
@@ -2439,7 +2477,7 @@ mod tests {
                 pack: pack.clone(),
                 recognizer: base.then(|| {
                     let (lists, breaks_at, panics) = (self.lists.clone(), self.breaks_at, self.panics);
-                    Box::new(FakeRecognizer { lists, breaks_at, panics }) as Box<dyn Recognizer>
+                    Box::new(FakeRecognizer { lists, breaks_at, panics, ms: self.feed_ms }) as Box<dyn Recognizer>
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
@@ -2936,6 +2974,27 @@ mod tests {
         let turns = till_end_listening(&mut v);
         assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
         assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn a_talks_beats_go_on_till_its_thread_hangs() {
+        let gets_on = |v: &Voice| {
+            let before = v.beats();
+            std::thread::sleep(Duration::from_millis(500));
+            v.beats() != before
+        };
+        let mut v = voice(Arc::new(FakeLoader { feed_ms: 1_500, ..Default::default() }));
+        v.begin(start(Engine::Base)).unwrap();
+        // the thread ticks on with nothing told it
+        assert!(gets_on(&v));
+        talk(&mut v, 40, true);
+        let mut waited = 0;
+        while gets_on(&v) {
+            waited += 1;
+            assert!(waited < 40, "it never came to the recognizer's call");
+        }
+        v.cancel();
+        assert_eq!(0, v.beats());
     }
 
     // @Uat("VO-96")

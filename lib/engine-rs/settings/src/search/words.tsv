@@ -350,6 +350,8 @@ learning_revert	退回恢复前	Undo the last restore
 learning_revert_summary	整份换回上次恢复前的样子	Everything back to how it was before the last restore
 learning_use_habits	用我的输入习惯	Use my typing habits
 learning_use_habits_summary	关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关	Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯
+learning_voice_ask	改错后问要不要记住	Ask to remember after a fix
+learning_voice_ask_summary	语音打错的词整个删掉、用拼音或手写重打成读音（连声调）一样的字后，问一次要不要让语音记住；点「记住」才加进用户词库	A word voice got wrong, deleted whole and typed again in pinyin or handwriting as one that reads the same, tones and all: asked once whether voice should remember it. Only “Remember” adds it to your words
 letter_case	中文键盘字母大小写	Letter case on Chinese keys
 letter_case_lower	总是小写	Always lowercase
 letter_case_shift	跟随 Shift	Follow Shift

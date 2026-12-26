@@ -70,6 +70,7 @@ pub fn screen_landscape(width_dp: i32, height_dp: i32) -> bool {
 }
 
 #[cfg(target_env = "ohos")]
+#[allow(clippy::too_many_arguments)]
 #[napi(js_name = "splitPlace", catch_unwind)]
 pub fn split_place_napi(
     dock: String,
