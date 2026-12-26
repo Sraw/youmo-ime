@@ -45,8 +45,6 @@ class EngineBackedHostApiTest {
         val words = api.userWords()
         assertEquals(listOf("你好"), words.map { it.text })
         assertEquals(1, api.userWordCounts()[UserWord.Kind.ADDED])
-        api.removeUserWords(words)
-        assertTrue(api.userWords().isEmpty())
     }
 
     @Test

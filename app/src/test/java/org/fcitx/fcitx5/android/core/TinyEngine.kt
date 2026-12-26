@@ -89,3 +89,13 @@ class HostLog<T> {
 
     fun list(): List<T> = synchronized(items) { items.toList() }
 }
+
+/** The punctuation in pinyin: a host with no profile starts in the keyboard, which has none. */
+internal suspend fun KotlinHost.pinyinsMarks(): Map<String, String>? {
+    setEnabledIme(arrayOf(InputMethodCatalog.PINYIN))
+    activate(1, "org.example")
+    focus(true)
+    activateIme(InputMethodCatalog.PINYIN)
+    isEmpty()
+    return punctuationCached
+}

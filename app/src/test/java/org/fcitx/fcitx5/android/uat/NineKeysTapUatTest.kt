@@ -23,7 +23,6 @@ import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.core.putPunctuationTable
 import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.engine.assertRows
@@ -297,7 +296,6 @@ class NineKeysTapUatTest {
             h = null
             fcitx.stop()
             home.deleteRecursively()
-            PunctuationManager.forget()
             PunctuationStartKeys.forget(appContext)
         }
     }

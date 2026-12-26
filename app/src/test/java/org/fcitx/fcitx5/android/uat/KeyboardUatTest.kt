@@ -9,7 +9,6 @@ import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.HorizontalScrollView
 import android.widget.TextView
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -21,8 +20,6 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationManager
-import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -179,14 +176,9 @@ class KeyboardUatTest {
     @Uat("KB-06")
     fun cornersShowChinesePunctuationWhileChinese() {
         val h = harness().start()
-        val entries = listOf("\\" to "、", "?" to "？").map { (k, v) ->
-            PunctuationMapEntry(k, v, "")
-        }
-        runBlocking { h.api.setPunctuationMap("zh_CN", entries) }
-        PunctuationManager.forget()
         val active = listOf(StatusEntry(1, "punctuation", "fcitx-punc-active", "", true))
         h.api.statusAreaCached = active
-        h.emit(HostEvent.StatusArea(active, KeyboardHarness.PINYIN, entries.groupBy { it.key }.mapValues { it.value.first().mapping }))
+        h.emit(HostEvent.StatusArea(active, KeyboardHarness.PINYIN, mapOf("\\" to "、", "?" to "？")))
         assertEquals("、", corner(h, "m"))
         assertEquals("？", corner(h, "v"))
         val inactive = listOf(StatusEntry(1, "punctuation", "fcitx-punc-inactive", "", false))
@@ -194,7 +186,6 @@ class KeyboardUatTest {
         h.emit(HostEvent.StatusArea(inactive, KeyboardHarness.ENGLISH, emptyMap()))
         assertEquals("\\", corner(h, "m"))
         assertEquals("?", corner(h, "v"))
-        PunctuationManager.forget()
     }
 
     @Test

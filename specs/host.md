@@ -388,7 +388,7 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
 - **The `HostApi`, by part.** `HostApi` is the host's cached state (`eventFlow`, the input method,
   status area, preedit and panel as last told), `save` and `reloadConfig`, over one interface per
   part: `TypingApi` (keys, candidates, the field, the status area, the engine's typing-time calls),
-  `InputMethodsApi`, `EngineSettingsApi`, `PunctuationApi`, `LexiconApi` (the user's words) and
+  `InputMethodsApi`, `EngineSettingsApi`, `LexiconApi` (the user's words) and
   `LearningApi`. Every call is `suspend` and runs on the host thread.
 - **The `EngineSide` seam.** `KotlinHost` owns its `EngineBridge` (`bridge`, made with it: one per
   host) and takes an `EngineSide`: the engine host, `data()` (fcitx's data directory and whether it is written, `HostConfigDir.settle(DATA)`), `config()` (the config's
