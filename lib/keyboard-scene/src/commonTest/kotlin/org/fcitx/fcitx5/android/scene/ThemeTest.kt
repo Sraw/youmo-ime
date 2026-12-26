@@ -370,7 +370,6 @@ class ThemeTest {
         assertTrue(problems(withStyle("<style select=\"key\" shape=\"blob\"/>")).isNotEmpty())
         assertTrue(problems(withStyle("<style select=\"key\" effect=\"ripple-image(a.png, 50%)\"/>")).isNotEmpty())
         assertEquals(listOf("<style>: @keyShadw is no colour"), problems(withStyle("<style select=\"preedit\" cursor-color=\"@keyShadw\"/>")))
-        assertTrue(ThemeReader.RESERVED_ELEMENTS.isEmpty())
         assertTrue(problems(source.replace("</theme>", "<noises/>\n</theme>")).single().contains("<noises> is not allowed"))
     }
 
@@ -521,12 +520,11 @@ class ThemeTest {
     fun scenesPartsAndWidgetsOfLaterStages() {
         fun s(t: String) = assertNotNull(Selector.parse(t), t)
         assertEquals(setOf("im=wubi", "field=password"), s("@im=wubi @field=password key").scenes)
-        assertNull(s("@keyboard=nine key.letter").reserved)
+        s("@keyboard=nine key.letter")
         assertNull(Selector.parse("@field=phone key"))
         assertNull(Selector.parse("@im=Wubi key"))
         assertNull(Selector.parse("@colour=red key"))
-        for (w in Selector.RESERVED_WIDGETS) assertEquals(w, s(w).reserved)
-        for (w in Selector.WINDOW_WIDGETS + Selector.PANEL_WIDGETS + Selector.BAR_WIDGETS) assertNull(s(w).reserved, w)
+        for (w in Selector.WINDOW_WIDGETS + Selector.PANEL_WIDGETS + Selector.BAR_WIDGETS) s(w)
         assertEquals("categories", s("picker:selected categories").part)
         // the state after the part, as the format documents it, is the same selector
         assertEquals(s("picker:selected categories"), s("picker categories:selected"))
@@ -539,13 +537,13 @@ class ThemeTest {
         assertNull(Selector.parse("picker mic"), "a voice mask's part")
         assertNull(Selector.parse("clipboard label"), "a key's part")
         assertNull(Selector.parse("frame categories"))
-        assertNull(s("candidate comment").reserved)
-        assertNull(s("candidate:first label").reserved)
+        s("candidate comment")
+        s("candidate:first label")
         assertNull(Selector.parse("candidate mark"))
         assertNull(Selector.parse("toolbar label"))
         assertNull(Selector.parse("key:first"), ":first is a candidate's")
-        assertNull(s("key:pressed").reserved)
-        assertNull(s("@dark key").reserved)
+        s("key:pressed")
+        s("@dark key")
         val src = withStyle("<style select=\"toolbar, preedit\" fill=\"#123456\"/>")
         assertTrue(warnings(src).single().contains("fill= on preedit does nothing"), "${warnings(src)}")
         val t = ThemeReader.theme(src).getOr { error("$it") }

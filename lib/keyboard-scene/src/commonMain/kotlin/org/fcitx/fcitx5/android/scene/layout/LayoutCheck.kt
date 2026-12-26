@@ -570,14 +570,14 @@ object LayoutCheck {
     )
 
     data class Screen(val widthDp: Int, val turned: Boolean, val tallDp: Int) {
-        val large: Boolean get() = minOf(widthDp, tallDp) >= LARGE_SHORT_SIDE_DP
+        val large: Boolean get() = minOf(widthDp, tallDp) >= ScreenShape.LARGE_SHORT_SIDE_DP
     }
 
     val SCREENS = listOf(
         Screen(360, false, 780), Screen(412, false, 915), Screen(800, true, 360), Screen(600, false, 841), Screen(344, false, 882),
     )
 
-    /** The numbers are ime-core's (KeyboardSizes, KeyboardHeightLevels), which this module cannot read: LayoutCheckHeightsTest keeps them in step. */
+    /** The numbers are ime-core's (KeyboardSizes, KeyboardHeightLevels), which this module cannot read: engine-binding's LayoutCheckHeightsTest keeps them in step. */
     fun keysDp(s: Screen, compact: Boolean): Int = when {
         !ScreenShape.landscape(s.turned, s.widthDp) -> s.tallDp * (if (compact) COMPACT_PERCENT else NORMAL_PERCENT) / PERCENT
         else -> ROWS * if (s.large) (if (compact) LARGE_COMPACT_ROW_DP else LARGE_ROW_DP) else if (compact) COMPACT_ROW_DP else ROW_DP
@@ -594,7 +594,6 @@ object LayoutCheck {
     private const val COMPACT_ROW_DP = 34
     private const val LARGE_ROW_DP = 56
     private const val LARGE_COMPACT_ROW_DP = 48
-    private const val LARGE_SHORT_SIDE_DP = 600
 
     private const val DENSITY = 2.625
 

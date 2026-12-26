@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.scene.look.KeyOverride
 import org.fcitx.fcitx5.android.scene.look.KeyPressed
 import org.fcitx.fcitx5.android.scene.look.KindStyle
 import org.fcitx.fcitx5.android.scene.look.LookDefaults
+import org.fcitx.fcitx5.android.scene.rules.KeyNames as SceneKeyNames
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -37,7 +38,7 @@ class KeyNamesTest {
     fun aBoardDecodesItsOwnImagesOnly() {
         assertEquals(
             setOf(slice("fn-down.png"), slice("bs.png"), slice("q.png")),
-            KeyStyleResolver.imagesOn(keys, "qwerty", KeyNames.POSITIONS.getValue("qwerty") + KeyNames.ROLES),
+            KeyStyleResolver.imagesOn(keys, "qwerty", KeyNames.POSITIONS.getValue("qwerty") + SceneKeyNames.ROLES),
         )
         assertEquals(setOf(slice("fn-down.png"), slice("zq.png")), KeyStyleResolver.imagesOn(keys, "zhuyin", listOf("q")))
         // a name no board has does nothing to the others
