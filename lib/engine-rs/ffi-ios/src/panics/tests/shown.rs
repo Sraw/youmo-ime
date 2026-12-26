@@ -124,7 +124,7 @@ fn of_the_panels(home: &str) -> Vec<Door> {
         ("BarFold::drop_clip", on(&fold, |f| f.drop_clip())),
         ("BarFold::field_started", on(&fold, |f| f.field_started(false))),
         ("BarFold::swiped", on(&fold, |f| assert!(!f.swiped(0)))),
-        ("theme_board_layouts", Box::new(|| assert!(theme_board_layouts(text("/"), vec![text("Emoji")]).is_empty()))),
+        ("theme_board_layout", Box::new(|| assert!(theme_board_layout(text("/"), text("Emoji")).is_none()))),
         ("panel_layout", Box::new(|| assert!(panel_layout(text("Emoji")).is_none()))),
         ("bar_icon", Box::new(|| assert_eq!(bar_icon(text("word_hint"), true), ""))),
         ("feedback_flipped", Box::new(|| assert_eq!(feedback_flipped(text("Enabled"), None), "Enabled"))),

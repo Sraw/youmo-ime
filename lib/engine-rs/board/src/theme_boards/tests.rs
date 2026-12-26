@@ -90,7 +90,7 @@ fn a_board_lacking_a_key_the_apps_has_and_one_the_user_lists_are_the_apps() {
         ],
     );
     assert!(theme.boards().read("Stroke").is_none());
-    assert!(theme.boards().is_empty() || theme.boards().read("Text").is_none());
+    assert!(theme.boards().read("qwerty").is_none() && theme.boards().read("Text").is_none());
 }
 
 #[test]
@@ -149,6 +149,55 @@ fn the_expanded_page_has_the_bar_under_the_list_and_its_keys() {
         assert!(key(s, "singles").bounds.left < 1.0 && key(s, "clear").bounds.right > 999.0);
     }
     assert_eq!(scene(&read, "{}").keys.len(), 4, "predicting: no key to filter by");
+}
+
+// Android's list is a view beside the keys: there whichever of their rows show
+#[test]
+fn the_list_has_its_place_whichever_of_the_sides_rows_show() {
+    let side = built_in::layout("expanded-side").unwrap();
+    let row = "<row><key id=\"page-up\"";
+    let near = side.split_whitespace().collect::<Vec<_>>().join(" ").replace("> <", "><");
+    assert!(near.contains(row), "{near}");
+    let upright = near.replace(row, &row.replace("<row>", "<row when=\"landscape\">"));
+    let theme = Theme::new("turned", &[("expanded-side", upright)]);
+    for (name, input) in [("ExpandedPlain", "{}"), ("ExpandedTopPlain", "{}"), ("Expanded", r#"{"composing":true}"#)] {
+        let read = theme.boards().read(name).expect(name);
+        for (more, keys) in [("", 3), (r#","landscape":true"#, 4)] {
+            let s = scene(&read, &format!("{input}{more}"));
+            let place = s.slots.iter().find(|s| s.kind == "symbol-grid").expect(name).bounds;
+            let side = s.keys.iter().filter(|k| k.bounds.left >= place.right - 1.0).count();
+            let low = if name == "Expanded" { 600.0 } else { 780.0 };
+            assert!(side == keys && place.height() > low && (place.width() - 850.0).abs() < 5.0, "{name} {place:?}");
+        }
+    }
+
+    let asks = ["landscape", "compact", "one-handed"].map(|a| format!("<row when=\"{a}\"><gap width=\"1\"/></row>"));
+    let much = near.replace("</keyboard>", &format!("{}</keyboard>", asks.concat()));
+    assert!(Theme::new("asks", &[("expanded-side", much)]).boards().read("Expanded").is_none(), "the app's");
+}
+
+// the files a theme of 0.8.0 left, never asked at an import what they cost
+#[test]
+fn a_board_there_already_that_costs_too_much_is_not_read() {
+    let asks = |n: usize| (0..n).map(|i| format!("ime=a{i}")).collect::<Vec<_>>().join(", ");
+    let included = format!("<include src=\"grouped-bottom\" when=\"{}\"/></keyboard>", asks(1500));
+    let theme = Theme::new(
+        "costs",
+        &[
+            ("emoji", app_text("emoji", "</keyboard>", &included)),
+            ("grouped-bottom", app_text("grouped-bottom", "<row", &format!("<row when=\"{}\"", asks(1500)))),
+            ("stroke", app_text("stroke", "label=\"一\"", "label=\"横\"")),
+        ],
+    );
+    assert!(theme.boards().read("Emoji").is_none());
+    assert!(theme.boards().read("Stroke").is_some(), "alone");
+
+    // a fragment too large is not the app's instead, as the import says
+    let long = app_text("grouped-bottom", "</fragment>", &format!("<!--{}--></fragment>", "字".repeat(30_000)));
+    let zhuyin = built_in::layout("zhuyin").unwrap().to_string();
+    let theme = Theme::new("long", &[("zhuyin", zhuyin.clone()), ("grouped-bottom", long)]);
+    assert!(theme.boards().read("ZhuyinFull").is_none());
+    assert!(Theme::new("short", &[("zhuyin", zhuyin)]).boards().read("ZhuyinFull").is_some());
 }
 
 #[test]

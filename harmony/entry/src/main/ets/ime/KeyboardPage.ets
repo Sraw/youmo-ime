@@ -304,10 +304,7 @@ struct KeyboardPage {
   }
 
   private buildFilters(): void {
-    const theme = this.acts.theme;
-    const layout = this.acts.ofTheme('expanded-bottom') ?? this.filterLayout;
-    if (!this.expanded || this.filters === 0 || theme === undefined || layout === undefined || this.filterPxWidth <= 0 ||
-      this.filterPxHeight <= 0) {
+    if (!this.expanded || this.filters === 0 || this.acts.theme === undefined || this.filterPxWidth <= 0 || this.filterPxHeight <= 0) {
       return;
     }
     const env = new Env(this.filterPxWidth, this.filterPxHeight, this.getUIContext().vp2px(1), this.shown.dark, 'none',
@@ -317,15 +314,9 @@ struct KeyboardPage {
     env.input.filterStrokes = true;
     env.input.filterTones = this.tonesShown();
     env.input.filterSingles = this.shown.singlesOnly;
-    try {
-      const built = buildScene(theme, layout, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
-      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'filter bar refused: %{public}d %{public}s', p.line, p.message));
-      this.filterScene = built.scene;
-      const keys = built.scene?.keys ?? [];
-      this.filterFingers?.keys(keys, keys.map((k: KeyNode) => this.acts.touchKey(k, '', undefined)));
-    } catch (e) {
-      hilog.error(DOMAIN, TAG, 'filter bar: %{public}s', (e as Error).message);
-    }
+    this.filterScene = this.acts.areaScene('expanded-bottom', this.filterLayout, () => env);
+    const keys = this.filterScene?.keys ?? [];
+    this.filterFingers?.keys(keys, keys.map((k: KeyNode) => this.acts.touchKey(k, '', undefined)));
     this.speak();
     this.drawFilters();
   }
@@ -387,21 +378,13 @@ struct KeyboardPage {
 
   // ExpandedCandidateLayout.Keyboard: its page keys faded where the grid goes no further that way
   private buildSide(): void {
-    const theme = this.acts.theme;
-    const layout = this.acts.ofTheme('expanded-side') ?? this.sideLayout;
-    if (!this.expanded || theme === undefined || layout === undefined || this.sidePxWidth <= 0 || this.sidePxHeight <= 0) {
+    if (!this.expanded || this.acts.theme === undefined || this.sidePxWidth <= 0 || this.sidePxHeight <= 0) {
       return;
     }
     const env = this.acts.sideEnv(this.sidePxWidth, this.sidePxHeight, this.getUIContext().vp2px(1), this.gridPages);
-    try {
-      const built = buildScene(theme, layout, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
-      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'side refused: %{public}d %{public}s', p.line, p.message));
-      this.sideScene = built.scene;
-      const keys = built.scene?.keys ?? [];
-      this.sideFingers?.keys(keys, keys.map((k: KeyNode) => this.acts.touchKey(k, k.role === 'backspace' ? 'backspace' : '', undefined)));
-    } catch (e) {
-      hilog.error(DOMAIN, TAG, 'side: %{public}s', (e as Error).message);
-    }
+    this.sideScene = this.acts.areaScene('expanded-side', this.sideLayout, () => env);
+    const keys = this.sideScene?.keys ?? [];
+    this.sideFingers?.keys(keys, keys.map((k: KeyNode) => this.acts.touchKey(k, k.role === 'backspace' ? 'backspace' : '', undefined)));
     this.speak();
     this.drawSide();
   }
@@ -574,39 +557,34 @@ struct KeyboardPage {
 
   private buildWide(): void {
     const p = this.style.split;
-    const theme = this.acts.theme;
     const name = p?.areaKind === 'Pad' ? WIDE_PAD : p?.areaKind === 'Columns' ? WIDE_COLUMNS : '';
-    const layout = this.acts.ofTheme(name) ?? this.acts.layouts.get(name);
-    if (layout === undefined || theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
+    const apps = this.acts.layouts.get(name);
+    if (apps === undefined || this.acts.theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
       this.wideScene = undefined;
       this.wideColumns = [];
       return;
     }
     const settings = Typing.keySettings();
     const punctuation = this.acts.punctuation;
-    // its keys' marks and the user's swipes on them, as any board's (num/7 is the number pad's 7)
-    const keys = this.wideResolvings.of(layout, settings, false);
-    keys?.setState(keysState(settings, false, punctuation, false, undefined));
-    const env = new Env(this.widePx[0], this.widePx[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
-      nameOf(this.shown.im), false, keys === null ? undefined : JSON.parse(keys.marks()) as Object);
-    env.texts.shows(punctuation);
-    env.texts.alts = keys?.readings() ?? {};
-    env.compact = PANEL_ROOM.compact;
-    try {
-      const built = buildScene(theme, layout, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
-      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'wide refused: %{public}d %{public}s', p.line, p.message));
-      this.wideScene = built.scene;
-      const nodes = built.scene?.keys ?? [];
-      this.wideTouches?.setSwipes(settings.keySwipes);
-      this.wideFingers?.keys(nodes, nodes.map((k: KeyNode) => this.acts.touchKey(k, '', k.shortcut)));
-      const ui = this.getUIContext();
-      const vp = (b: Box): Box => new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
-      this.wideColumns = (built.scene?.slots ?? []).filter((s) => s.kind === 'scroll')
-        .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(nodes)), scrollShown(settings, 'scroll', s.list,
-          this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
-    } catch (e) {
-      hilog.error(DOMAIN, TAG, 'wide: %{public}s', (e as Error).message);
-    }
+    this.wideScene = this.acts.areaScene(name, apps, (layout: SceneLayout) => {
+      // its keys' marks and the user's swipes on them, as any board's (num/7 is the number pad's 7)
+      const keys = this.wideResolvings.of(layout, settings, false);
+      keys?.setState(keysState(settings, false, punctuation, false, undefined));
+      const env = new Env(this.widePx[0], this.widePx[1], this.getUIContext().vp2px(1), this.shown.dark, 'none',
+        nameOf(this.shown.im), false, keys === null ? undefined : JSON.parse(keys.marks()) as Object);
+      env.texts.shows(punctuation);
+      env.texts.alts = keys?.readings() ?? {};
+      env.compact = PANEL_ROOM.compact;
+      return env;
+    });
+    const nodes = this.wideScene?.keys ?? [];
+    this.wideTouches?.setSwipes(settings.keySwipes);
+    this.wideFingers?.keys(nodes, nodes.map((k: KeyNode) => this.acts.touchKey(k, '', k.shortcut)));
+    const ui = this.getUIContext();
+    const vp = (b: Box): Box => new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
+    this.wideColumns = (this.wideScene?.slots ?? []).filter((s) => s.kind === 'scroll')
+      .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(nodes)), scrollShown(settings, 'scroll', s.list,
+        this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
     this.speak();
     this.drawWide();
   }

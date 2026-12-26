@@ -185,6 +185,55 @@ fn a_packs_board_is_drawn_only_where_the_app_would_draw_it() {
     }
 }
 
+// Android's judge asks a pack's emoticon.xml for its file's name, whatever the app's own file says
+#[test]
+fn a_packs_emoticons_are_of_their_own_id() {
+    let app = youmo_scene::built_in::layout("emoticon").unwrap();
+    assert!(app.contains("id=\"emoji\""));
+    let taken = |text: String| pack_layouts::own_board("emoticon", &vec![("emoticon".into(), text)]).is_some();
+    assert!(taken(app.replacen("id=\"emoji\"", "id=\"emoticon\"", 1)));
+    assert!(!taken(app.into()));
+}
+
+// what a board may cost: far over any of the app's, and one over it is the app's
+#[test]
+fn a_board_that_would_cost_too_much_is_not_the_packs() {
+    let text = |id: &str| youmo_scene::built_in::layout(id).unwrap().to_string();
+    let most = youmo_scene::built_in::LAYOUTS
+        .iter()
+        .filter(|(id, _)| pack_layouts::replaces(id) && !pack_layouts::FRAGMENTS.contains(id))
+        .map(|(id, t)| {
+            let b = pack_layouts::app_board(id).unwrap();
+            let (cells, size) = pack_layouts::cost(&b.layout, &b.fragments).expect(id);
+            [t.len() * 7, cells * 7, size * 7]
+        })
+        .reduce(|a, b| [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])])
+        .unwrap();
+    assert!(most[0] < pack_layouts::MAX_BOARD_BYTES && most[1] < pack_layouts::MAX_BOARD_CELLS, "{most:?}");
+    assert!(most[2] < pack_layouts::MAX_BOARD_SIZE, "{most:?}");
+
+    let taken = |emoji: String, bottom: String| {
+        let own = vec![("emoji".to_string(), emoji), ("grouped-bottom".to_string(), bottom)];
+        pack_layouts::own_board("emoji", &own).is_some()
+    };
+    let more = |with: &str| text("emoji").replace("</keyboard>", &format!("{with}</keyboard>"));
+    let asks = |n: usize| (0..n).map(|i| format!("ime=a{i}")).collect::<Vec<_>>().join(", ");
+    let bottom = |n: usize| text("grouped-bottom").replacen("<row", &format!("<row when=\"{}\"", asks(n)), 1);
+    let included = |n: usize| more(&format!("<include src=\"grouped-bottom\" when=\"{}\"/>", asks(n)));
+    assert!(taken(included(20), bottom(20)));
+    assert!(!taken(included(1500), bottom(1500)), "every alternative of the include with every one of the row");
+    let gaps = |n: usize| more(&format!("<row>{}</row>", "<gap width=\"0\"/>".repeat(n)));
+    assert!(taken(gaps(400), text("grouped-bottom")));
+    assert!(!taken(gaps(600), text("grouped-bottom")), "too many keys");
+    let row = "<row when=\"landscape\"><gap width=\"1\"/></row>".repeat(100);
+    let label = |n: usize| more(&row).replacen("<row", &format!("<defaults label=\"{}\"/><row", "a".repeat(n)), 1);
+    assert!(taken(label(100), text("grouped-bottom")));
+    assert!(!taken(label(40_000), text("grouped-bottom")), "a long text on every key");
+    let long = |n: usize| more(&format!("<!--{}-->", "a".repeat(n)));
+    assert!(taken(long(60_000), text("grouped-bottom")));
+    assert!(!taken(long(pack_layouts::MAX_BOARD_BYTES), text("grouped-bottom")));
+}
+
 #[test]
 fn a_packs_luan17_is_judged_by_the_apps_seventeen_letters() {
     let app = layout(&test_data("luan17.xml"));

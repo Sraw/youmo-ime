@@ -178,13 +178,10 @@ pub fn panel_layout(name: String) -> Option<Arc<SceneLayout>> {
     calm(|| None, || theme_boards::panel(&name).map(|l| Arc::new(SceneLayout(l))))
 }
 
-/// Those of the boards [names] that the theme in [dir] brings a layout of, by name (`theme_boards`).
+/// The layout the theme in [dir] brings of the board [name] (`theme_boards`); nil where the app's is drawn.
 #[uniffi::export]
-pub fn theme_board_layouts(dir: String, names: Vec<String>) -> HashMap<String, Arc<SceneLayout>> {
-    calm(HashMap::new, || {
-        let own = ThemeBoards::of(Path::new(&dir));
-        names.into_iter().filter_map(|n| own.layout(&n).map(|l| (n, Arc::new(SceneLayout(l))))).collect()
-    })
+pub fn theme_board_layout(dir: String, name: String) -> Option<Arc<SceneLayout>> {
+    calm(|| None, || ThemeBoards::of(Path::new(&dir)).layout(&name).map(|l| Arc::new(SceneLayout(l))))
 }
 
 #[uniffi::export]

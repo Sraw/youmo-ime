@@ -1601,7 +1601,7 @@ export class SceneLayout {
   static panel(name: string): SceneLayout | null;
 }
 
-/** The boards a theme brings layouts of, read as it is taken into use. */
+/** The boards a theme brings layouts of, each read as it is asked for. */
 export class ThemeBoards {
   constructor(dir: string);
   /** Its board `name` or layout of that id; null where the app's is drawn. */

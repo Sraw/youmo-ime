@@ -11,6 +11,7 @@ use crate::theme::blank_keys::Board;
 use crate::theme::model::Meta;
 use crate::theme::reader::newer;
 use std::collections::HashSet;
+use std::fmt::{Debug, Write};
 
 const BOM: char = '\u{FEFF}';
 
@@ -24,6 +25,16 @@ pub fn replaces(id: &str) -> bool {
 
 /// A layout file's most bytes.
 pub const MAX_BYTES: usize = 128 * 1024;
+
+// what a board in the app's place may hold, its fragment's rows counted at each include: a theme is a stranger's, and iOS
+// ends a keyboard at 60 to 70 MB
+/// A board's or a fragment's most bytes; the app's longest has 5613 (zhuyin).
+pub const MAX_BOARD_BYTES: usize = 64 * 1024;
+/// The most keys, gaps, places and variants; the app's have 53 at most (zhuyin).
+pub const MAX_BOARD_CELLS: usize = 500;
+/// The most of [size] with each key's defaults written out and each `when=` of an include met with its rows'; the app's
+/// come to 70,000 at most.
+pub const MAX_BOARD_SIZE: usize = 512 * 1024;
 
 /// Any other is not the pack's: the app's own is drawn in its place.
 pub fn readable(files: &OMap<String, String>, has: impl Fn(&str) -> bool) -> OMap<String, String> {
@@ -120,18 +131,71 @@ pub fn pack_board(
     own: &OMap<String, String>,
     app_text: &dyn Fn(&str) -> Option<String>,
 ) -> Option<Board> {
+    let (layout, fragments) = pack_read(text, own, app_text)?;
+    pack_judged(app, layout, fragments)
+}
+
+type Read = (Layout, OMap<String, Fragment>);
+
+fn pack_read(text: &str, own: &OMap<String, String>, app_text: &dyn Fn(&str) -> Option<String>) -> Option<Read> {
     let layout = reader::layout(text).or_null()?;
     let mut fragments: OMap<String, Fragment> = Vec::new();
     for src in include_srcs(&layout) {
         let t = oget(own, src.as_str()).cloned().or_else(|| app_text(&src))?;
         oput(&mut fragments, src, reader::fragment(&t).or_null()?);
     }
+    Some((layout, fragments))
+}
+
+fn pack_judged(app: &Board, layout: Layout, fragments: OMap<String, Fragment>) -> Option<Board> {
     judge(&app.id, &layout, &fragments, Some(&app.layout), &app.fragments, true).is_none().then(|| Board {
         layout,
         fragments,
         id: app.id.clone(),
         base: None,
     })
+}
+
+/// How many cells and what size a board comes to; None past [MAX_BOARD_CELLS] or [MAX_BOARD_SIZE], counted no further.
+pub fn cost(layout: &Layout, fragments: &OMap<String, Fragment>) -> Option<(usize, usize)> {
+    let alternatives = |c: Option<&Condition>| c.map_or(1, |c| c.any_of.len());
+    let (mut cells, mut all) = (0, 0);
+    for part in &layout.parts {
+        let (rows, when, defaults) = match part {
+            Part::Row(r) => (std::slice::from_ref(r), None, 0),
+            Part::Include(i) => {
+                let f = oget(fragments, i.src.as_str())?;
+                (&f.rows[..], i.condition.as_ref(), size(&f.defaults))
+            }
+        };
+        for r in rows {
+            let of = |c: &Cell| if let Cell::Key(k) = c { 1 + k.variants.len() } else { 1 };
+            let own: usize = r.cells.iter().map(of).sum();
+            cells += own;
+            all += size(r)
+                + (own + 1) * (size(&layout.defaults) + defaults + size(&r.defaults))
+                + alternatives(when) * size(&r.condition)
+                + alternatives(r.condition.as_ref()) * size(&when);
+            if cells > MAX_BOARD_CELLS || all > MAX_BOARD_SIZE {
+                return None;
+            }
+        }
+    }
+    Some((cells, all))
+}
+
+/// About the bytes [of] takes held in memory: as long as it is written out with its fields' names.
+fn size(of: &impl Debug) -> usize {
+    struct Count(usize);
+    impl Write for Count {
+        fn write_str(&mut self, s: &str) -> std::fmt::Result {
+            self.0 += s.len();
+            Ok(())
+        }
+    }
+    let mut n = Count(0);
+    _ = write!(n, "{of:?}");
+    n.0
 }
 
 /// The app's own board [id], read.
@@ -142,13 +206,20 @@ pub fn app_board(id: &str) -> Option<Board> {
         all.push((id.to_string(), reader::fragment(built_in::layout(id)?).or_null()?));
     }
     let fragments = key_data::includes(&layout, &all);
-    Some(Board { fragments, ..Board::new(layout) })
+    // its file may be of another's id: emoticon.xml is a board `emoji`
+    Some(Board { id: id.into(), fragments, layout, base: None })
 }
 
 /// The pack's board [id] as it is drawn, what its keys do held or swiped the app's (主题只管外观); None where the app's
-/// stands for it. [own]: the pack's [readable] files.
+/// stands for it, as for one that would cost too much ([MAX_BOARD_BYTES], [cost]; Android draws that too). [own]: the
+/// pack's [readable] files.
 pub fn own_board(id: &str, own: &OMap<String, String>) -> Option<KeyDataResult> {
-    let b = pack_board(&app_board(id)?, oget(own, id)?, own, &|src| built_in::layout(src).map(Into::into))?;
+    let light: OMap<String, String> = own.iter().filter(|(_, t)| t.len() <= MAX_BOARD_BYTES).cloned().collect();
+    // one of the pack's too large is not the app's instead
+    let app = |src: &str| oget(own, src).is_none().then(|| built_in::layout(src).map(Into::into)).flatten();
+    let (layout, fragments) = pack_read(oget(&light, id)?, &light, &app)?;
+    cost(&layout, &fragments)?;
+    let b = pack_judged(&app_board(id)?, layout, fragments)?;
     Some(key_data::of(id, &b.layout, &b.fragments, Mode::Pack, None, None))
 }
 
@@ -533,7 +604,8 @@ fn clip(text: &str, max: usize) -> &str {
     text
 }
 
-fn both(a: Option<&Condition>, b: Option<&Condition>) -> Option<Condition> {
+/// `when=`s that must both hold, as one.
+pub fn both(a: Option<&Condition>, b: Option<&Condition>) -> Option<Condition> {
     match (a, b) {
         (None, b) => b.cloned(),
         (a, None) => a.cloned(),

@@ -6,10 +6,10 @@ use std::fs;
 use std::io;
 use std::path::Path;
 use youmo_backup::PACK_LAYOUTS;
-use youmo_scene::kt::OMap;
+use youmo_scene::kt::{OMap, oget, oput};
 use youmo_scene::layout::check::{self, Sources};
 use youmo_scene::layout::key_data::LISTED;
-use youmo_scene::layout::model::{Layout, Part, Row};
+use youmo_scene::layout::model::{Fragment, Part, Row};
 use youmo_scene::layout::pack_layouts::{self, Converted};
 use youmo_scene::layout::reader;
 use youmo_scene::parsed::{Parsed, safely};
@@ -132,14 +132,14 @@ pub(crate) struct Drawn {
 pub(crate) fn drawn(dir: &Path, listed: &[&str]) -> io::Result<Drawn> {
     let (boards, _) = boards(dir)?;
     let own = pack_layouts::readable(&boards, pack_layouts::replaces);
-    let (mut out, mut included, mut ignored) = (Drawn::default(), Vec::new(), HashSet::new());
+    let (mut out, mut ignored) = (Drawn::default(), HashSet::new());
+    // the fragments the user's layouts took in, and those of the boards drawn, as they are drawn
+    let (mut taken, mut included): (Vec<String>, OMap<String, Fragment>) = Default::default();
     let is_row = |id: &str| pack_layouts::FRAGMENTS.contains(&id);
     for (id, text) in &boards {
-        let includes = |l: &Layout| -> Vec<String> {
-            l.parts.iter().filter_map(|p| if let Part::Include(i) = p { Some(i.src.clone()) } else { None }).collect()
-        };
         if listed.contains(&id.as_str()) {
-            included.extend(reader::layout(text).or_null().iter().flat_map(includes));
+            let parts = reader::layout(text).or_null().map(|l| l.parts).unwrap_or_default();
+            taken.extend(parts.into_iter().filter_map(|p| if let Part::Include(i) = p { Some(i.src) } else { None }));
         }
         if LISTED.contains(&id.as_str()) || !pack_layouts::replaces(id) || is_row(id) {
             continue;
@@ -152,16 +152,15 @@ pub(crate) fn drawn(dir: &Path, listed: &[&str]) -> io::Result<Drawn> {
         let rows: Vec<&Row> =
             b.layout.parts.iter().filter_map(|p| if let Part::Row(r) = p { Some(r) } else { None }).collect();
         out.commits += pack_layouts::commits(&b.layout.defaults, &rows);
-        included.extend(includes(&b.layout));
+        b.fragments.into_iter().for_each(|(id, f)| oput(&mut included, id, f));
         ignored.extend(b.ignored);
         out.used.push(id.clone());
     }
-    for (id, text) in own.iter().filter(|(id, _)| is_row(id)) {
-        match reader::fragment(text).or_null() {
-            Some(f) if included.contains(id) => {
-                out.commits += pack_layouts::commits(&f.defaults, &f.rows.iter().collect::<Vec<_>>());
-            }
-            _ => out.refused.push(id.clone()),
+    for (id, _) in own.iter().filter(|(id, _)| is_row(id)) {
+        match oget(&included, id.as_str()) {
+            Some(f) => out.commits += pack_layouts::commits(&f.defaults, &f.rows.iter().collect::<Vec<_>>()),
+            None if taken.contains(id) => {}
+            None => out.refused.push(id.clone()),
         }
     }
     out.ignored = ignored.len();

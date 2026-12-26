@@ -5728,7 +5728,7 @@ def st581(d):
 
 
 case("ST-682", platforms="harmony",
-     needs="harmonyunit:KeyboardActs 的 aThemesOwnBoardsAreDrawn；iPhone：ThemeBoardsHarnessTests；导入的那一页手工看")(lambda d: None)
+     needs="harmonyunit:KeyboardActs 的 aThemesOwnBoardsAreDrawn、anAreaNoSceneCanBeMadeOfIsTheApps；iPhone：ThemeBoardsHarnessTests；导入的那一页手工看")(lambda d: None)
 
 
 @case("ST-680", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的输入法页")

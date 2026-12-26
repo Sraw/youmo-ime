@@ -59,6 +59,92 @@ final class ThemeBoardsHarnessTests: HarnessCase {
         XCTAssertGreaterThan(try XCTUnwrap(theirs["emoji"]), try XCTUnwrap(own["emoji"]) + 30)
     }
 
+    // a theme of the user's, chosen by the settings and so one the draw guard marks
+    private func users(_ id: String, stroke: (was: String, now: String)) throws {
+        let new = h.home.appendingPathComponent("themes/\(id)-new", isDirectory: true)
+        try FileManager.default.createDirectory(at: new.appendingPathComponent("layouts"), withIntermediateDirectories: true)
+        let pixel = try XCTUnwrap(ThemeSource.builtIn("pixel", dark: false, packs: nil)).text
+        try pixel.replacingOccurrences(of: "name=\"pixel\"", with: "name=\"\(id)\"")
+            .write(to: new.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
+        let text = try XCTUnwrap(builtInLayoutText(id: "stroke"))
+        XCTAssertTrue(text.contains(stroke.was))
+        for (board, text) in [("stroke", text.replacingOccurrences(of: stroke.was, with: stroke.now)),
+                              ("emoji", try XCTUnwrap(builtInLayoutText(id: "emoji")))] {
+            try text.write(to: new.appendingPathComponent("layouts/\(board).xml"), atomically: true, encoding: .utf8)
+        }
+        let dir = h.home.appendingPathComponent("themes/\(id)", isDirectory: true)
+        try? FileManager.default.removeItem(at: dir)
+        try FileManager.default.moveItem(at: new, to: dir)
+        try themeReady(dir: dir.path, light: true, dark: true, copies: [])
+    }
+
+    private func pick(light: String, dark: String) {
+        h.settings.removeObject(forKey: Shared.testThemeKey)
+        h.settings.set(true, forKey: ThemeStore.followKey)
+        h.settings.set("user:\(light)", forKey: ThemeStore.lightKey)
+        h.settings.set("user:\(dark)", forKey: ThemeStore.darkKey)
+    }
+
+    private static let narrow = (was: "width=\"22\"", now: "width=\"19\"")
+    private static let same = (was: "width=\"22\"", now: "width=\"22\"")
+    // a row with nothing on it on a phone: it reads, and no scene can be made of it
+    private static let empty = (was: "</keyboard>", now: "<row><gap width=\"1\" when=\"floating\"/></row></keyboard>")
+
+    /// A board is read when it is shown, and the theme is marked by then: an end while reading counts against it.
+    // @Uat("ST-682")
+    func testAThemesBoardIsReadOnceShownAndUnderTheGuard() throws {
+        try harness()
+        try users("narrow", stroke: Self.narrow)
+        pick(light: "narrow", dark: "narrow")
+        let mark = h.home.appendingPathComponent("theme-drawing")
+        var read: [String] = [], marked: [Bool] = []
+        SceneSources.reading = { board in
+            read.append(board)
+            marked.append(((try? String(contentsOf: mark, encoding: .utf8)) ?? "").contains("narrow"))
+        }
+        defer { SceneSources.reading = nil }
+        try launch(methods: "engine-stroke,engine-pinyin", key: "key-h")
+        XCTAssertEqual(marked.first, true, "\(read)")
+        XCTAssertFalse(read.contains("Emoji"), "\(read)")
+        XCTAssertEqual(read.filter { $0 == "Stroke" }.count, 1, "\(read)")
+        h.controller.keys.board = "Emoji"
+        h.settle()
+        XCTAssertEqual(read.last, "Emoji")
+    }
+
+    /// Imported again under its name while no keyboard is up to be told: the next showing in this process has its new keys.
+    // @Uat("ST-682")
+    func testAThemeImportedAgainIsDrawnWithItsNewBoards() throws {
+        try harness()
+        try users("again", stroke: Self.narrow)
+        pick(light: "again", dark: "again")
+        try launch(methods: "engine-stroke,engine-pinyin", key: "key-h")
+        let was = width("h")
+        h.hide()
+        try users("again", stroke: Self.same)
+        h.show()
+        h.settle()
+        XCTAssertGreaterThan(width("h"), was + 5)
+    }
+
+    /// The light theme's board that makes no scene leaves the dark theme's alone.
+    // @Uat("ST-682")
+    func testABoardRefusedInOneLookIsDrawnInTheOther() throws {
+        try launch(methods: "engine-stroke,engine-pinyin", key: "key-h")
+        let own = width("h")
+        try users("empty", stroke: Self.empty)
+        try users("narrow", stroke: Self.narrow)
+        pick(light: "empty", dark: "narrow")
+        try launch(methods: "engine-stroke,engine-pinyin", key: "key-h")
+        h.window.overrideUserInterfaceStyle = .light
+        h.settle()
+        let light = width("h")
+        h.window.overrideUserInterfaceStyle = .dark
+        h.settle()
+        XCTAssertEqual(light, own, accuracy: 0.5, "the app's own")
+        XCTAssertLessThan(width("h"), own - 5)
+    }
+
     private var popped: CGRect {
         func all(_ l: CALayer, _ at: CGPoint) -> CGRect {
             let o = CGPoint(x: at.x + l.frame.minX, y: at.y + l.frame.minY)

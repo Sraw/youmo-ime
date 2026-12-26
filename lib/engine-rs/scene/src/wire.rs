@@ -400,7 +400,8 @@ fn layout_read(l: &LayoutText) -> Rc<Result<LayoutRead, Vec<Problem>>> {
     match &l.source {
         // not kept: a grid's cells, each its own, would push the boards' out
         LayoutSource::Cell(attrs) => Rc::new(attrs.as_ref().clone().map(|a| (cell_layout(a), Vec::new()))),
-        LayoutSource::Read(read) => kept(&LAYOUTS, l.id, KEPT_LAYOUTS, || Ok(read.as_ref().clone())),
+        // nor these, read once already: a second of each board would stay after its first
+        LayoutSource::Read(read) => Rc::new(Ok(read.as_ref().clone())),
         LayoutSource::User(text) => kept(&LAYOUTS, l.id, KEPT_LAYOUTS, || {
             let none = || vec![Problem { line: 0, message: "no layout of the user's".into() }];
             user::read(text).as_ref().and_then(user::held).ok_or_else(none)

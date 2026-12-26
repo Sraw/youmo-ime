@@ -7,12 +7,14 @@
 
 use crate::expanded_layout::filter_bar_height;
 use std::fs;
-use std::path::Path;
+use std::io::Read as _;
+use std::path::{Path, PathBuf};
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::{
-    Cell, Condition, DEFAULT_SHOW, Direction, Face, Fragment, Gap, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Width,
+    Cell, Condition, DEFAULT_SHOW, Direction, Face, Facts, Fragment, Gap, KeyAttrs, Layout, Part, Row, RowSplit, Slot,
+    Term, Width,
 };
-use youmo_scene::layout::pack_layouts::{self, MAX_BYTES};
+use youmo_scene::layout::pack_layouts::{self, FRAGMENTS, MAX_BOARD_BYTES, both};
 use youmo_scene::wire::LayoutText;
 
 /// The shells' names of the boards a theme may bring, by the layout's id; any other name is the id itself.
@@ -23,32 +25,34 @@ const BAR: &str = "expanded-bottom";
 
 type Read = (Layout, OMap<String, Fragment>);
 
-/// The layouts in a theme's directory that stand for the app's, by id.
-#[derive(Default)]
-pub struct ThemeBoards(OMap<String, String>);
+/// The layouts in a theme's directory that stand for the app's: each file read as its board is asked for.
+pub struct ThemeBoards(PathBuf);
 
 impl ThemeBoards {
-    /// Of the theme in [dir]; none where it brings none.
+    /// Of the theme in [dir], where it brings any.
     pub fn of(dir: &Path) -> ThemeBoards {
-        let mut own: OMap<String, String> = Vec::new();
-        for f in fs::read_dir(dir.join("layouts")).into_iter().flatten().flatten() {
-            let name = f.file_name().to_string_lossy().into_owned();
-            let Some(id) = name.strip_suffix(".xml").filter(|id| pack_layouts::replaces(id)) else { continue };
-            if f.metadata().is_ok_and(|m| m.is_file() && m.len() <= MAX_BYTES as u64)
-                && let Ok(text) = fs::read_to_string(f.path())
-            {
-                own.push((id.to_string(), text));
-            }
-        }
-        ThemeBoards(pack_layouts::readable(&own, |_| true))
+        ThemeBoards(dir.join("layouts"))
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+    // one too large is cut just past the most (a BOM not counted), for `own_board` to refuse
+    fn text(&self, id: &str) -> Option<(String, String)> {
+        let mut read = Vec::new();
+        let file = fs::File::open(self.0.join(format!("{id}.xml"))).ok()?;
+        file.take(MAX_BOARD_BYTES as u64 + 4).read_to_end(&mut read).ok()?;
+        let whole = read.len() <= MAX_BOARD_BYTES;
+        let text = String::from_utf8(read);
+        let text =
+            if whole { text.ok()? } else { text.unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into()) };
+        Some((id.to_string(), text))
     }
 
     fn board(&self, id: &str) -> Option<Read> {
-        pack_layouts::own_board(id, &self.0).map(|b| (b.layout, b.fragments))
+        if !pack_layouts::replaces(id) {
+            return None;
+        }
+        let own: OMap<String, String> =
+            [self.text(id)?].into_iter().chain(FRAGMENTS.iter().filter_map(|f| self.text(f))).collect();
+        pack_layouts::own_board(id, &pack_layouts::readable(&own, |_| true)).map(|b| (b.layout, b.fragments))
     }
 
     /// What a shell draws as its board [name] in this theme; none where the app's own is drawn.
@@ -57,19 +61,16 @@ impl ThemeBoards {
     }
 
     fn read(&self, name: &str) -> Option<Read> {
-        if self.is_empty() {
-            return None;
-        }
         let (side, bar) = (|| self.board(SIDE), || self.board(BAR));
         Some(match Panel::of(name) {
             Some(Panel::Over { id, share }) => over(self.board(id)?, share),
-            Some(Panel::Expanded { backspace_top, bar: false }) => expanded(side()?, None, backspace_top),
+            Some(Panel::Expanded { backspace_top, bar: false }) => expanded(side()?, None, backspace_top)?,
             Some(Panel::Expanded { backspace_top, bar: true }) => {
                 let (own_side, own_bar) = (side(), bar());
                 if own_side.is_none() && own_bar.is_none() {
                     return None;
                 }
-                expanded(own_side.or_else(|| app(SIDE))?, own_bar.or_else(|| app(BAR)), backspace_top)
+                expanded(own_side.or_else(|| app(SIDE))?, own_bar.or_else(|| app(BAR)), backspace_top)?
             }
             None => self.board(NAMED.iter().find(|(n, _)| *n == name).map_or(name, |(_, id)| id))?,
         })
@@ -84,7 +85,7 @@ pub fn panel(name: &str) -> Option<LayoutText> {
 fn app_panel(name: &str) -> Option<Read> {
     Some(match Panel::of(name)? {
         Panel::Over { id, share } => over(app(id)?, share),
-        Panel::Expanded { backspace_top, bar } => expanded(app(SIDE)?, bar.then(|| app(BAR)).flatten(), backspace_top),
+        Panel::Expanded { backspace_top, bar } => expanded(app(SIDE)?, bar.then(|| app(BAR)).flatten(), backspace_top)?,
     })
 }
 
@@ -173,39 +174,72 @@ fn over(board: Read, share: f64) -> Read {
 const ACROSS: f64 = 20.0;
 const LIST: f64 = 17.0;
 
-fn expanded(side: Read, bar: Option<Read>, backspace_top: bool) -> Read {
-    let mut keys: Vec<Row> = rows(&side).into_iter().filter_map(|r| shown(r, backspace_top)).collect();
-    let share = (ACROSS - LIST) / side.0.columns;
-    keys.iter_mut().for_each(|r| scale(r, share));
-    let count = keys.len();
-    if let Some(first) = keys.first_mut() {
-        first.cells.insert(0, place(Width::Units(LIST), count as i32));
+// what a side's rows may ask beside `backspace-top`: a page is made of each way they hold
+const MOST_ASKED: usize = 2;
+
+// The list's place is Android's view beside the keys, whichever rows show: a page of its own rows for each way the side's
+// `when=`s hold. None where they ask too much.
+fn expanded(side: Read, bar: Option<Read>, backspace_top: bool) -> Option<Read> {
+    let (keys, low) = (rows(&side), bar.as_ref().map(|b| (rows(b), b.0.columns)));
+    let mut asked: Vec<Term> = Vec::new();
+    for t in keys.iter().filter_map(|r| r.condition.as_ref()).flat_map(|c| c.any_of.iter().flatten()) {
+        let t = Term { negated: false, ..t.clone() };
+        if t.name != BACKSPACE_TOP && !asked.contains(&t) {
+            asked.push(t);
+        }
     }
-    if let Some(bar) = bar {
-        let mut low = rows(&bar);
-        let row = high(&keys) / count.max(1) as f64;
+    if asked.len() > MOST_ASKED {
+        return None;
+    }
+    let pages = (0..1usize << asked.len()).flat_map(|n| {
+        let terms: Vec<Term> =
+            asked.iter().enumerate().map(|(i, t)| Term { negated: n >> i & 1 == 0, ..t.clone() }).collect();
+        let case = Case { terms: &terms, backspace_top };
+        let shown = |r: &&Row| r.condition.as_ref().is_none_or(|c| c.holds(&case));
+        let shown = keys.iter().filter(shown).map(|r| Row { condition: None, ..r.clone() }).collect();
+        let when = (!terms.is_empty()).then(|| Condition { any_of: vec![terms.clone()] });
+        let page = page(shown, side.0.columns, low.clone());
+        page.into_iter().map(move |r| Row { condition: both(when.as_ref(), r.condition.as_ref()), ..r })
+    });
+    let parts = pages.map(Part::Row).collect();
+    let whole = Layout { columns: ACROSS, defaults: KeyAttrs::default(), parts, ..side.0.clone() };
+    pack_layouts::cost(&whole, &Vec::new()).map(|_| (whole, Vec::new()))
+}
+
+const BACKSPACE_TOP: &str = "backspace-top";
+
+struct Case<'a> {
+    terms: &'a [Term],
+    backspace_top: bool,
+}
+
+impl Facts for Case<'_> {
+    fn has(&self, name: &str, values: Option<&[String]>) -> bool {
+        name == BACKSPACE_TOP && self.backspace_top
+            || self.terms.iter().any(|t| !t.negated && t.name == name && t.values.as_deref() == values)
+    }
+}
+
+// [keys], of a side [columns] wide, right of the list, and the bar's rows under both
+fn page(mut keys: Vec<Row>, columns: f64, bar: Option<(Vec<Row>, f64)>) -> Vec<Row> {
+    let count = keys.len();
+    // no list either: such a page is no scene, and the app's stands for it
+    if count == 0 {
+        return keys;
+    }
+    let share = (ACROSS - LIST) / columns;
+    keys.iter_mut().for_each(|r| scale(r, share));
+    keys[0].cells.insert(0, place(Width::Units(LIST), count as i32));
+    if let Some((mut low, columns)) = bar {
+        let row = high(&keys) / count as f64;
         let tall = row * f64::from(filter_bar_height(1000)) / 1000.0 / high(&low);
         for r in &mut low {
-            scale(r, ACROSS / bar.0.columns);
+            scale(r, ACROSS / columns);
             r.height *= tall;
         }
         keys.extend(low);
     }
-    let parts = keys.into_iter().map(Part::Row).collect();
-    let layout = Layout { columns: ACROSS, defaults: KeyAttrs::default(), parts, ..side.0 };
-    (layout, Vec::new())
-}
-
-// a row the board under it decides on, decided; one of another condition as it is
-fn shown(r: Row, backspace_top: bool) -> Option<Row> {
-    let decided = |c: &Condition| c.any_of.iter().flatten().all(|t| t.name == "backspace-top");
-    match &r.condition {
-        Some(c) if decided(c) => {
-            let holds = c.any_of.iter().any(|g| g.iter().all(|t| t.negated != backspace_top));
-            holds.then_some(Row { condition: None, ..r })
-        }
-        _ => Some(r),
-    }
+    keys
 }
 
 // its widths times [by]; what stands before its keys a gap, for the list to come before it

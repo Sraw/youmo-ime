@@ -590,5 +590,5 @@ struct ThemeImportSheet: View {
 
 /// Fewer of a theme's layouts are the user's than it brought: Android's import_theme_layouts.
 private struct NotAll: Error, CustomStringConvertible {
-    let description = "它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。"
+    let description = "它的布局没有全部放进 设置 → 布局（列表已满，或有的没能转成）。"
 }

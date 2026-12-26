@@ -461,10 +461,34 @@ export class KeyboardActs {
     if (own !== undefined) {
       this.refused.add(own);
       this.rebuild();
-    } else if (this.ofTheme(this.shownBoard()) !== undefined) {
-      this.themed.set(this.shownBoard(), undefined);
+    } else if (this.refusesThemes(this.shownBoard())) {
       this.rebuild();
     }
+  }
+
+  private refusesThemes(name: string): boolean {
+    const was = this.ofTheme(name) !== undefined;
+    this.themed.set(name, undefined);
+    return was;
+  }
+
+  /** The scene of the keys beside the board: the theme's layout of the id `name`, the app's where it brings none or no
+   * scene can be made of it. */
+  areaScene(name: string, apps: SceneLayout | undefined, envOf: (layout: SceneLayout) => Env): Scene | undefined {
+    const theme = this.theme;
+    const layout = this.ofTheme(name) ?? apps;
+    if (theme === undefined || layout === undefined) {
+      return undefined;
+    }
+    let scene: Scene | undefined = undefined;
+    try {
+      const built = buildScene(theme, layout, JSON.stringify(envOf(layout)), this.measurer, (t: Lacking) => this.measure(t));
+      built.problems.forEach((p) => hilog.error(DOMAIN, TAG, '%{public}s refused: %{public}d %{public}s', name, p.line, p.message));
+      scene = built.scene;
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, '%{public}s: %{public}s', name, (e as Error).message);
+    }
+    return scene === undefined && this.refusesThemes(name) ? this.areaScene(name, apps, envOf) : scene;
   }
 
   // the canvas in px, as Android's: the scene's sizes and the theme's dp are the engine's to work out from density

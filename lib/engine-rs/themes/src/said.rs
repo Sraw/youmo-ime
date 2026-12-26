@@ -137,7 +137,7 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
     }
     if !o.not_made.is_empty() {
         let names = o.not_made.join(", ");
-        out.push(format!("不会使用的布局（读不出、缺键盘必需的键，或不是已有的键盘）：{names}"));
+        out.push(format!("不会使用的布局（读不出、太大、缺键盘必需的键，或不是已有的键盘）：{names}"));
     }
     if o.picture && !shows.picture {
         out.push(format!("带背景图：{keyboard}不显示背景图，只用主题的颜色和按键样子。"));

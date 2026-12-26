@@ -13,8 +13,9 @@ import { FakeField } from './FakeField';
 import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common/InputMethods';
 import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { builtInLayout, Handwriting, KeyList, SceneMeasurer, TouchAct } from 'libyoumo_ohos.so';
+import { builtInLayout, Handwriting, KeyList, SceneLayout, SceneMeasurer, TouchAct } from 'libyoumo_ohos.so';
 import { Ink } from '../../../main/ets/ime/Ink';
+import { Env } from '../../../main/ets/ime/KeyboardActs';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { Clock } from '../../../main/ets/ime/Touches';
 import { VOICE } from '../../../main/ets/ime/Voice';
@@ -313,6 +314,42 @@ export default function keyboardActsTest() {
       expect(theirs[0] < app[0]).assertTrue();
       expect(theirs[1] > app[1] * 1.5).assertTrue();
       expect(after.join()).assertEqual(app.join());
+    }));
+    // a side, a bar and a wide area of the theme's with a row of nothing, which makes no scene: the app's keys there, and
+    // theirs not tried again
+    // @Uat("ST-682")
+    it('anAreaNoSceneCanBeMadeOfIsTheApps', 0, async () => harnessCase('KeyboardActs/anAreaNoSceneCanBeMadeOfIsTheApps', () => {
+      const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/theme-areas`;
+      fileIo.mkdirSync(`${dir}/layouts`, true);
+      const areas = ['expanded-side', 'expanded-bottom', 'wide-pad'];
+      areas.forEach((id: string) => {
+        const f = fileIo.openSync(`${dir}/layouts/${id}.xml`, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.WRITE_ONLY);
+        fileIo.writeSync(f.fd, (builtInLayout(id) ?? '').replace('</keyboard>', '<row><gap width="1" when="floating"/></row></keyboard>'));
+        fileIo.closeSync(f);
+      });
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const drawn = (id: string, asked: SceneLayout[]): string | undefined => {
+        const env = new Env(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY, false, 'none', '', false, undefined);
+        env.input.composing = true;
+        return h.acts.areaScene(id, new SceneLayout(builtInLayout(id) ?? '', {}), (layout: SceneLayout) => {
+          asked.push(layout);
+          return env;
+        })?.keys.map((k: KeyNode) => `${k.id} ${k.bounds.left} ${k.bounds.right}`).join();
+      };
+      const app = areas.map((id: string) => drawn(id, []));
+      h.acts.brings(dir);
+      const theirs = areas.map((id: string) => h.acts.ofTheme(id) !== undefined);
+      const first: SceneLayout[] = [];
+      const shown = areas.map((id: string) => drawn(id, first));
+      const again: SceneLayout[] = [];
+      areas.forEach((id: string) => drawn(id, again));
+      h.close();
+      fileIo.rmdirSync(dir);
+      expect(theirs.join()).assertEqual('true,true,true');
+      expect(app.every((k: string | undefined) => k !== undefined && k.length > 0)).assertTrue();
+      expect(shown.join(';')).assertEqual(app.join(';'));
+      expect(first.length).assertEqual(6);
+      expect(again.length).assertEqual(3);
     }));
     // a sentence set on a key is cut to fit, and the menu's cells are the icons', not as wide as their words
     // @Uat("KB-531")

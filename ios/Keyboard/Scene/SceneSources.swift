@@ -12,14 +12,11 @@ final class SceneSources {
     #endif
 
     let layouts: [String: SceneLayout]
-    /// The boards a theme may bring a layout of (`theme_boards`), those with a panel first.
-    private static let panels = ["Emoji", "Emoticon", "EmojiSearch", "Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain"]
-    private static let themed = panels + ["Stroke", "Luan17", "ZhuyinNine", "ZhuyinFull"]
     let icons: [String: SceneIcon]
     /// Made before a theme is chosen: one that ended the last processes is not drawn again.
     let drawGuard = Shared.container.map { ThemeGuard.keyboard(home: $0.path, own: Shared.guardDir) }
     private var kept = KeptFiles<ThemeFiles>()
-    private var boards: (filesIn: String, layouts: [String: SceneLayout])?
+    private var boards: (theme: String, layouts: [String: SceneLayout?])?
     private var themes: (text: String, filesIn: String?, read: [Bool: SceneTheme])?
 
     private init() {
@@ -40,7 +37,7 @@ final class SceneSources {
             layouts[board] = read[file].map { SceneLayout(layout: $0, fragments: fragments) }
         }
         // the expanded page with its bar of filters under it, and `Plain` where the input method has none (English)
-        for name in Self.panels { layouts[name] = panelLayout(name: name) }
+        for name in ["Emoji", "Emoticon", "EmojiSearch", "Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain"] { layouts[name] = panelLayout(name: name) }
         self.layouts = layouts
         icons = bundle.url(forResource: "youmo-engine-icons", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
@@ -54,12 +51,28 @@ final class SceneSources {
         kept.drop()
     }
 
-    /// The layout [source]'s theme brings of [board]; nil where the app's is drawn.
+    #if DEBUG
+    /// Told each board as its theme's file is about to be read, for the harness.
+    static var reading: ((_ board: String) -> Void)?
+    #endif
+
+    /// The layout [source]'s theme brings of [board], its file read once, after [drawGuard]'s `begin`; nil where the
+    /// app's is drawn.
     func layout(_ board: String, of source: ThemeSource) -> SceneLayout? {
         guard let dir = source.filesIn else { return nil }
-        if boards?.filesIn != dir { boards = (dir, themeBoardLayouts(dir: dir, names: Self.themed)) }
-        return boards?.layouts[board]
+        let theme = Self.theme(source, dir)
+        if boards?.theme != theme { boards = (theme, [:]) }
+        if let read = boards?.layouts[board] { return read }
+        #if DEBUG
+        Self.reading?(board)
+        #endif
+        let read = themeBoardLayout(dir: dir, name: board)
+        boards?.layouts[board] = .some(read)
+        return read
     }
+
+    // one imported again under its name is another by its key, though this process was not told
+    private static func theme(_ source: ThemeSource, _ dir: String) -> String { "\(source.key ?? "") \(dir)" }
 
     /// The files of [source], read as [theme]; nil for a built-in theme without any.
     func files(_ source: ThemeSource, _ theme: SceneTheme) -> ThemeFiles? {
@@ -67,7 +80,7 @@ final class SceneSources {
             kept.drop()
             return nil
         }
-        return kept.files("\(source.key ?? "") \(dir)", dark: source.dark) { ThemeFiles(theme, copies: source.copies) }
+        return kept.files(Self.theme(source, dir), dark: source.dark) { ThemeFiles(theme, copies: source.copies) }
     }
 
     /// [text] read for [dark]; another theme's readings are let go.

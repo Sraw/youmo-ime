@@ -2751,7 +2751,7 @@ impl SceneLayout {
     }
 }
 
-/// The boards a theme brings layouts of (`theme_boards`), read as the theme is taken into use.
+/// The boards a theme brings layouts of (`theme_boards`), each read as it is asked for.
 #[napi]
 pub struct ThemeBoards(theme_boards::ThemeBoards);
 
