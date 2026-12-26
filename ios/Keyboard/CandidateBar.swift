@@ -337,6 +337,10 @@ final class CandidateBar: UIView {
     // the theme's colours by name (none yet: the system's) and its ground, bottom-aligned, reaching above the bar
     private var colors: [String: UInt32] = [:]
     private var lookedIn: UIUserInterfaceStyle?
+    #if DEBUG
+    /// How often the look was put on, for the tests.
+    private(set) var looks = 0
+    #endif
     private var ground: CALayer?
     private(set) var shown = Typing.Shown.empty
 
@@ -502,6 +506,9 @@ final class CandidateBar: UIView {
         let system = traitCollection.userInterfaceStyle
         guard colors != self.colors || system != lookedIn else { return }
         (self.colors, lookedIn) = (colors, system)
+        #if DEBUG
+        looks += 1
+        #endif
         colorCode()
         syllables.pressed = color("keyPressHighlight") ?? .systemGray4
         switchKey.tintColor = color("candidateText") ?? tintColor

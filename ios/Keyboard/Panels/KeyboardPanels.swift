@@ -405,6 +405,7 @@ final class KeyboardPanels {
     /// Memory is short: the emoji let go of.
     func warned() {
         if emoji.board != nil { keys.board = keys.beneath }
+        toolbar.row?.memoryShort()
     }
 
     func fingerDown() { emoji.fingerDown() }

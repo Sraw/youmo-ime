@@ -95,7 +95,7 @@ backup's shows what is under it (`shell_style::docked`) and stays stored.
 back and forth between two or three. One is known by its theme, its layout, its measurer (on the iPhone the theme holds the sizes) and its
 env's text, its maps written in one order: whatever else the keys come to be drawn of goes into the env. The time in a key's corner is
 in the env's marks; as it turns only those keys are changed (`turnCorners`), on HarmonyOS in place, so the kept ones go then. Memory
-running short drops them on the iPhone. There `SceneView.atOnce` builds once for several settings (a field's start, another input method, an
+running short drops them, the password's number row's too; HarmonyOS lets them go with their theme or layout as well. On the iPhone `SceneView.atOnce` builds once for several settings (a field's start, another input method, an
 engine's reply): in it the scene is still the last one.
 
 ## Processes and threads

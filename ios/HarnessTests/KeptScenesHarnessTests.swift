@@ -49,8 +49,10 @@ final class KeptScenesHarnessTests: HarnessCase {
                 there()
                 let other = drawn()
                 XCTAssertNotEqual(other, first, name)
+                let made = keys.counts.made
                 back()
                 XCTAssertEqual(drawn(), first, name)
+                XCTAssertEqual(keys.counts.made, made, "\(name): made again")
                 there()
                 XCTAssertEqual(drawn(), other, name)
                 XCTAssertEqual(anew(), other, name)
@@ -72,5 +74,41 @@ final class KeptScenesHarnessTests: HarnessCase {
         }
         app.buttons["key-n"].tap()
         XCTAssertEqual(drawn(), anew())
+    }
+
+    func testAWordAndASwitchMakeNothingTwice() throws {
+        try launch()
+        func find(_ v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(find).first }
+        let bar = try XCTUnwrap(find(h.window))
+        let word = { for c in ["n", "i", "space"] { self.app.buttons["key-\(c)"].tap() } }
+        word()
+        let (made, looks) = (keys.counts.made, bar.looks)
+        word()
+        XCTAssertEqual(keys.counts.made, made)
+        XCTAssertEqual(bar.looks, looks)
+        for _ in 0..<2 {
+            let built = keys.counts.built
+            app.buttons["key-lang"].tap()
+            XCTAssertEqual(keys.counts.built, built + 1)
+        }
+        XCTAssertEqual(bar.looks, looks)
+        h.window.overrideUserInterfaceStyle = .dark
+        h.layout()
+        XCTAssertEqual(bar.looks, looks + 1)
+    }
+
+    func testAMemoryWarningReachesTheNumberRow() throws {
+        try launch()
+        h.otherField { $0.isSecureTextEntry = true }
+        app.buttons["bar-number_row"].tap()
+        func find(_ v: UIView) -> Toolbar? { v as? Toolbar ?? v.subviews.lazy.compactMap(find).first }
+        let row = try XCTUnwrap(find(h.window)?.row)
+        let made = row.counts.made
+        row.statesChanged()
+        XCTAssertEqual(row.counts.made, made)
+        h.controller.didReceiveMemoryWarning()
+        row.statesChanged()
+        XCTAssertEqual(row.counts.made, made + 1)
+        PetView.lowMemory = false
     }
 }

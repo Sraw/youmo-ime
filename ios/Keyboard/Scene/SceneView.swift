@@ -452,6 +452,11 @@ final class SceneView: UIView {
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
     }
 
+    #if DEBUG
+    /// The builds, and the scenes made for them rather than kept, for the tests.
+    private(set) var counts = (built: 0, made: 0)
+    #endif
+
     private var changing = 0
     // whether a build was asked for in [atOnce], and forced
     private var wanted: Bool?
@@ -583,7 +588,15 @@ final class SceneView: UIView {
         guard let t = sceneTheme?.theme else { built = nil; return }
         self.envJson = envJson
         do {
-            let scene = try scenesKept.scene(t, layout, envJson) { try made(t, layout, envJson) }
+            let scene = try scenesKept.scene(t, layout, envJson) {
+                #if DEBUG
+                counts.made += 1
+                #endif
+                return try made(t, layout, envJson)
+            }
+            #if DEBUG
+            counts.built += 1
+            #endif
             // a finger still on a key types it when lifted
             self.scene = scene
             typingChars = chars(scene)

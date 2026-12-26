@@ -281,6 +281,7 @@ targets:
       - path: Keyboard/Scene/SceneRounds.swift
         group: UnitTests
       - path: Keyboard/Scene/ThemeCache.swift
+        group: UnitTests
       - path: Keyboard/Scene/KeptScenes.swift
         group: UnitTests
       - path: Keyboard/KeyFingers.swift
