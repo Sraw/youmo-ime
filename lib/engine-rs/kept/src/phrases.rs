@@ -205,7 +205,8 @@ impl Phrases {
                 return (not("already"), false, true);
             }
             let folder = all.mine.folders.iter().find(|f| *f == folder).cloned().unwrap_or_default();
-            let phrase = QuickPhrase { key: String::new(), content: text.into(), note: note.into(), folder, variables: false };
+            let phrase =
+                QuickPhrase { key: String::new(), content: text.into(), note: note.into(), folder, variables: false };
             let saved = all.put(None, phrase.clone().into(), now);
             (SavedPhrase { said: "saved".into(), phrase: Some(phrase) }, saved, true)
         })
