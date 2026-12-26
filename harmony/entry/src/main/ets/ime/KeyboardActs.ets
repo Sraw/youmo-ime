@@ -23,6 +23,7 @@ import { PopFrames, PopMotion } from './PopupMotion';
 import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
+import { inOrder, KeptScenes } from './scene/KeptScenes';
 import { ENGLISH, isTable, KEY_SWIPES_PAGE, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
@@ -152,6 +153,7 @@ export class KeyboardActs {
   private readonly autoCaps: ShiftRules = new ShiftRules();
   // the sizes told stay known to it: a later build measures only new texts
   measurer: SceneMeasurer = new SceneMeasurer();
+  private readonly kept: KeptScenes = new KeptScenes();
   scene: Scene | undefined = undefined;
   // by TouchAct.key: a split keyboard's two G's have one id
   readonly pressed: Map<number, KeyNode> = new Map();
@@ -547,19 +549,19 @@ export class KeyboardActs {
     this.nineOne = corners?.nineOne ?? [];
     const envOf = new Env(this.pxWidth, this.pxHeight, this.density, this.shown.dark, this.shift,
       nameOf(this.shown.im), this.board === 'Number' ? Typing.numbers.locked() : this.locked, corners);
-    envOf.texts.shows(punctuation);
+    envOf.texts.shows(inOrder(punctuation));
     if (STYLE.floating) {
       envOf.floating = STYLE.textScale;
       envOf.density *= STYLE.resize;
     }
     envOf.split = split;
-    envOf.texts.alts = keys?.readings() ?? {};
+    envOf.texts.alts = inOrder(keys?.readings() ?? {});
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     // a key set to press `;` or `*` stands for the key of it
     const pressed = this.shownBoard() === 'Text' && (semicolon || table !== undefined) ? keys?.pressed() ?? '' : '';
     envOf.input.schemeTypes = semicolon && !pressed.includes(';') ? ['semicolon'] : [];
     if (this.shown.im === SHUANGPIN && !this.shown.plain) {
-      Object.keys(this.shown.schemeHints).forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
+      Object.keys(this.shown.schemeHints).sort().forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
     }
     const typing = this.shown.preedit.length > 0;
     envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing);
@@ -576,7 +578,7 @@ export class KeyboardActs {
       envOf.input.lookingUp = table?.lookingUp ?? false;
       envOf.input.tableExtra = tableExtra(table?.keys ?? '', pressed) ?? undefined;
       if (table !== undefined) {
-        Object.keys(table.labels).forEach((c: string) => envOf.texts.other[`root:${c}`] = table.labels[c]);
+        Object.keys(table.labels).sort().forEach((c: string) => envOf.texts.other[`root:${c}`] = table.labels[c]);
       }
     }
     if (this.shownBoard() === 'EnglishNine') {
@@ -605,7 +607,8 @@ export class KeyboardActs {
     const started = nowMs();
     let built: Built;
     try {
-      built = buildScene(theme, layout, env, this.measurer, (t: Lacking) => this.measure(t));
+      built = this.kept.built(theme, layout, this.measurer, env,
+        () => buildScene(theme, layout, env, this.measurer, (t: Lacking) => this.measure(t)));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
       this.refuse(own);
@@ -661,6 +664,8 @@ export class KeyboardActs {
     if (scene === undefined) {
       return;
     }
+    // its keys are changed in place: no longer those of the env it is kept by
+    this.kept.clear();
     try {
       this.turns?.turned(scene, (env: string) => this.envJson = env).forEach((k: KeyNode) => this.view.draw(k.bounds));
     } catch (e) {
