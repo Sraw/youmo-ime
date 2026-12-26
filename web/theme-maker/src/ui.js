@@ -1109,6 +1109,14 @@
         bmp.close();
       }
     },
+    async fontReads(bytes) {
+      try {
+        await new FontFace('skin-font', bytes).load();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
     async png(img) {
       const c = new OffscreenCanvas(img.width, img.height);
       c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.rgba), img.width, img.height), 0, 0);

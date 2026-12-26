@@ -997,7 +997,7 @@
   // ---- another input method's skin, converted by the engine (SkinConverter), its files unpacked and decoded here ----
 
   /** ThemeFileName.SKIN_EXTENSIONS: what is opened as another input method's skin. */
-  const SKIN_EXTENSIONS = ['bds', 'bdi', 'bda', 'ssf', 'it', 'flex', 'yaml', 'yml', 'zip', 'cskin', 'sxi', 'apk', 'pack'];
+  const SKIN_EXTENSIONS = ['bds', 'bdi', 'bda', 'ssf', 'it', 'flex', 'yaml', 'yml', 'zip', 'qisx', 'cskin', 'hskin', 'sxi', 'apk', 'pack'];
   // SkinZip.INNER: a skin's own file that is a ZIP
   const INNER = ['flex', 'bds', 'bdi', 'bda', 'ssf', 'it'];
   const extension = (name) => {
@@ -1013,8 +1013,7 @@
 
   /** SkinFormat's ids in the app's words (SkinImport.FORMATS). */
   const SKIN_FORMATS = {
-    shouxin: '手心输入法的皮肤', gboard: 'Gboard 的主题', cang: '仓输入法的皮肤', apk: '安装包（APK）里的主题',
-    'sogou-diy': '搜狗的自制皮肤（只有图片和颜色，没有键盘布局）',
+    shouxin: '手心输入法的皮肤', gboard: 'Gboard 的主题', cang: '仓、元书输入法的皮肤', apk: '安装包（APK）里的主题',
   };
 
   /** A SkinError (the page's or the engine's) in the app's words (SkinImport.refused); BROWSER the page's own. */
@@ -1045,7 +1044,7 @@
     KEYBOARD_ANIMATION: '键盘出现时的动画',
     FRAME_ANIMATION: '帧动画、GIF、Lottie 和视频',
     TEXT_SIZE: '单个按键的字号（已就近调整）',
-    FONT: '字体（只有字体名、没有字体文件，或字体文件太大）',
+    FONT: '字体（只有字体名、没有字体文件，或字体文件读不出、太大）',
     KEY_ICONS: '部分按键图标（读不出或太大，用了本输入法自带的）',
     LETTER_IMAGES: '部分画成图片的字母（只取了颜色）',
     SOUND: '格式或长度不合要求的按键音',
@@ -1114,7 +1113,7 @@
     return s && s[0] > 0 && s[1] > 0 ? s : null;
   }
 
-  // SkinZip.readSkin: a lone YAML or Sogou container as itself; a ZIP holding one skin file and nothing a reader takes of its own, that one unpacked
+  // SkinZip.readSkin: a lone YAML or Sogou container as itself; a ZIP holding one skin file and nothing a reader takes of its own, that one unpacked; of several .flex, the first with a theme
   async function readSkin(E, L, lim, bytes, fileName) {
     if (bytes.length > lim.archiveBytes) throw new L.SkinError('TOO_BIG');
     const name = fileName.slice(fileName.lastIndexOf('/') + 1);
@@ -1126,9 +1125,16 @@
     const entries = await L.readSkinZip(bytes, lim);
     const files = entries.filter((e) => !macFile(e.name));
     const inners = files.filter((e) => INNER.includes(extension(e.name)));
-    const own = files.some((e) => e.name.slice(e.name.lastIndexOf('/') + 1) === 'extension.json') || E.skinTaken(files.map((e) => e.name));
-    if (inners.length !== 1 || own || isContainer(inners[0].bytes)) return entries;
-    return L.readSkinZip(inners[0].bytes, lim, lim.totalBytes - entries.reduce((n, e) => n + e.bytes.length, 0));
+    if (!inners.length || files.some((e) => e.name === 'extension.json') || E.skinTaken(files.map((e) => e.name))) return entries;
+    const left = lim.totalBytes - entries.reduce((n, e) => n + e.bytes.length, 0);
+    if (inners.length === 1) return isContainer(inners[0].bytes) ? entries : L.readSkinZip(inners[0].bytes, lim, left);
+    // several: a FlorisBoard repository's theme beside its keyboard layouts
+    if (inners.length > 8 || inners.some((e) => extension(e.name) !== 'flex')) return entries;
+    for (const e of [...inners].sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const inside = await L.readSkinZip(e.bytes, lim, left);
+      if (E.skinTaken(inside.map((x) => x.name))) return inside;
+    }
+    return entries;
   }
 
   // SkinConverter.open's container: the one file, or the one .ssf, where it is Sogou's
@@ -1142,7 +1148,7 @@
   /**
    * Another input method's skin ([bytes], its file's name [fileName]) as a document: `{doc, notes, skin}`, the notes'
    * `{kind: 'skin', lines, layouts}`; [skin] what skinLayouts takes to add its layouts or take them out. [io]: the
-   * browser's `{decode(bytes) → {width, height, data} | null, png({width, height, rgba}) → bytes}`, null where it has
+   * browser's `{decode(bytes) → {width, height, data} | null, png({width, height, rgba}) → bytes, fontReads(bytes) → bool}`, null where it has
    * none (BROWSER). Throws a SkinError.
    */
   async function openSkin(E, L, bytes, fileName, io) {
@@ -1165,19 +1171,26 @@
       if (!r.ok) throw new L.SkinError(r.reason || 'BROKEN', r.detail || '');
       entries = r.entries;
     }
+    const byName = new Map(entries.map((e) => [e.name, e.bytes]).reverse());
     const decoded = Object.create(null);
     let spent = 0;
-    for (const e of entries) {
-      const size = skinImageSize(L, e.bytes);
-      if (!size || size[0] * size[1] > lim.imagePixels || spent + size[0] * size[1] > SKIN_PIXELS) continue;
+    const read = async (name) => {
+      const b = byName.get(name);
+      if (['ttf', 'otf', 'ttc'].includes(extension(name))) return { font: io.fontReads ? await io.fontReads(b) : true };
+      const size = skinImageSize(L, b);
+      if (!size || size[0] * size[1] > lim.imagePixels || spent + size[0] * size[1] > SKIN_PIXELS) return null;
       let img = null;
-      try { img = await io.decode(e.bytes); } catch (x) { /* read as one not decoded: the IMAGES note */ }
-      if (!img) continue;
+      try { img = await io.decode(b); } catch (x) { /* read as one not decoded: the IMAGES note */ }
+      if (!img || spent + img.width * img.height > SKIN_PIXELS) return null;
       spent += img.width * img.height;
-      if (spent > SKIN_PIXELS) break;
-      decoded[e.name] = img;
+      return img;
+    };
+    // what the conversion asks for, no more: a skin's other pictures would take the room of those it is drawn with
+    let c = E.convertSkin(entries, decoded, fileName);
+    while (c.wanted) {
+      for (const n of c.wanted) decoded[n] = await read(n);
+      c = E.convertSkin(entries, decoded, fileName);
     }
-    const c = E.convertSkin(entries, decoded, fileName);
     if (!c.ok) throw new L.SkinError(c.reason || 'BROKEN', c.detail || '');
     const files = Object.create(null);
     for (const f of c.files) {

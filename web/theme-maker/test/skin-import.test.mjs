@@ -137,7 +137,7 @@ test("every note and error has the app's words, the layouts' lacking ones the la
   assert.equal(M.skinError({ reason: 'TOO_MANY_FILES' }), string('exception_theme_entries').replace('%1$s', '5000'));
   assert.equal(M.skinError({ reason: 'UNSAFE_NAME', detail: '../x' }), string('exception_skin_unsafe_name').replace('%1$s', '../x'));
   assert.equal(M.skinError({ reason: 'NOT_THEME', detail: 'a.zip' }), string('exception_theme_filename').replace('%1$s', 'a.zip'));
-  const formats = { shouxin: 'shouxin', gboard: 'gboard', cang: 'cang', apk: 'apk', 'sogou-diy': 'sogou_diy' };
+  const formats = { shouxin: 'shouxin', gboard: 'gboard', cang: 'cang', apk: 'apk' };
   for (const [id, s] of Object.entries(formats)) assert.equal(M.skinError({ reason: 'UNSUPPORTED', detail: id }), string('exception_skin_unsupported').replace('%1$s', string('skin_format_' + s)));
   const limits = E.skinFormat();
   assert.equal(limits.archiveBytes, 64 << 20, 'the words say 64 MB');
@@ -195,7 +195,8 @@ test('a file picked that is neither a theme nor a skin is refused in words the t
 
 test('a file no skin is refused in the words the app has; a 仓 skin is not converted, said so', async () => {
   await refused(openSkin('lotus.cskin'), 'UNSUPPORTED');
-  assert.equal(M.openError(await openSkin('lotus.cskin').catch((e) => e)), '仓输入法的皮肤 暂不支持导入');
+  assert.equal(M.openError(await openSkin('lotus.cskin').catch((e) => e)), '仓、元书输入法的皮肤 暂不支持导入');
+  await refused(openSkin('x.hskin', zipOf([['light/a.yaml', enc('a: 1')]])), 'UNSUPPORTED');
   await refused(openSkin('x.bds', enc('not a zip')), 'NOT_ZIP');
   await refused(openSkin('x.bds', zipOf([['readme.txt', enc('hi')]])), 'UNKNOWN');
   await refused(openSkin('x.zip', zipOf([['readme.txt', enc('hi')]])), 'NOT_THEME');
@@ -207,6 +208,17 @@ test('a file no skin is refused in the words the app has; a 仓 skin is not conv
   // a .theme or a 3.0 .zip opens as before
   const theme = M.save(L, M.fromBuiltin(E, 'nord'));
   assert.ok((await M.open(E, L, FORMAT, theme.bytes, 'nord-mine.zip', nodeIo)).doc.xml.includes('nord-mine'));
+});
+
+// @Uat("ST-731")
+test('of several .flex files in a ZIP the first with a theme is opened', async () => {
+  const sheet = JSON.stringify({ keyboard: { background: '#102030' }, key: { background: '#ffffff', foreground: '#111111' } });
+  const about = JSON.stringify({ meta: { id: 'x', title: 'Moss' }, themes: [{ id: 'a', label: 'Moss', isNight: false, stylesheet: 'stylesheets/a.json' }] });
+  const keys = zipOf([['extension.json', enc('{}')], ['layouts/a.json', enc('{}')]]);
+  const theme = zipOf([['extension.json', enc(about)], ['stylesheets/a.json', enc(sheet)]]);
+  const opened = await openSkin('repo.zip', zipOf([['repo/dist/a.flex', keys], ['repo/dist/b.flex', theme], ['repo/pnpm-lock.yaml', enc('a: 1')]]));
+  assert.match(opened.doc.xml, /Moss/);
+  await refused(openSkin('repo.zip', zipOf([['a.flex', keys], ['b.flex', keys]])), 'NOT_THEME');
 });
 
 test('ZIPs as skin tools write them: no directory (sizes after the data), GB18030 names, stored files, macOS extras', async () => {
@@ -227,17 +239,6 @@ test('ZIPs as skin tools write them: no directory (sizes after the data), GB1803
   await refused(L.readSkinZip(enc('Skin....'), lim), 'SOGOU_ENCRYPTED');
   const { doc } = await openSkin('mac.zip');
   assert.equal(doc.xml, (await openSkin('sea.bds')).doc.xml, 'the Finder\'s files and the one folder taken off');
-});
-
-test('past the pixels all the images may take together, the rest are not decoded: said as unread', async () => {
-  // three images ahead of the skin's own taking nearly all of them (each within one image's)
-  const big = png(pixels(3500, 3500));
-  const filler = png(pixels(1775, 1775));
-  const files = [['a1.png', big], ['a2.png', big], ['a3.png', big], ['a4.png', filler], ...Object.entries(baidu())];
-  const { notes } = await openSkin('full.bds', zipOf(files));
-  assert.ok(notes[0].lines.includes(M.SKIN_NOTES.IMAGES), notes[0].lines.join('\n'));
-  assert.ok(!(await openSkin('sea.bds')).notes[0].lines.includes(M.SKIN_NOTES.IMAGES));
-  assert.equal(M.SKIN_PIXELS, 40e6);
 });
 
 test("a picture past its bytes is halved till within them, as the app's SkinImport.png", async () => {
@@ -312,4 +313,33 @@ test("bytes after a deflated stream's end are let be, as the app's Inflater does
 test('the fixtures are made afresh, none is kept in the repository', () => {
   assert.ok(Object.keys(skinFixtures()).length >= 9);
   assert.ok(!readdirSync(join(here, 'testdata')).some((n) => /\.(bds|bdi|bda|ssf|it|cskin|flex)$/.test(n)));
+});
+
+test('only the pictures the skin is drawn with are decoded', async () => {
+  // four ahead of the skin's own, past what all may take together
+  const big = png(pixels(3500, 3500));
+  const spare = ['a1.png', 'a2.png', 'a3.png', 'a4.png'].map((n) => [n, big]);
+  let bigs = 0;
+  const io = { ...nodeIo, decode: (b) => { if (b.length === big.length) bigs++; return nodeIo.decode(b); } };
+  const { doc, notes } = await openSkin('sea.bds', zipOf([...spare, ...Object.entries(baidu())]), io);
+  const plain = await openSkin('sea.bds');
+  assert.equal(doc.xml, plain.doc.xml);
+  assert.deepEqual(notes, plain.notes);
+  assert.equal(bigs, 0);
+});
+
+test('a font the browser does not open is left out and said', async () => {
+  const io = { ...nodeIo, fontReads: async () => false };
+  const files = sogou();
+  for (const i of [1, 2]) {
+    const ini = `1080/status${i}/phoneSkin.ini`;
+    files[ini] = enc(new TextDecoder().decode(files[ini]).replace('[TextStyle_Qwerty]\n', '[TextStyle_Qwerty]\nTYPEFACE=letters.ttf\n'));
+    files[`1080/status${i}/letters.ttf`] = new Uint8Array(readFileSync(join(here, 'testdata', 'tiny.ttf')));
+  }
+  const skin = zipOf(Object.entries(files));
+  const kept = await openSkin('font.ssf', skin);
+  assert.match(kept.doc.xml, /<font/);
+  const { doc, notes } = await openSkin('font.ssf', skin, io);
+  assert.doesNotMatch(doc.xml, /<font|font="skin"/);
+  assert.ok(notes[0].lines.includes(M.SKIN_NOTES.FONT));
 });
