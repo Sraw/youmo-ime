@@ -21,6 +21,7 @@ use char_readings::ReadingSource;
 use pinyin::PinyinBuilder;
 use std::time::Duration;
 use youmo_board::voice_ask::Now;
+use youmo_engine::handwriting::InkReading;
 use youmo_engine::pinyin::syllables;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_typist::typist::{Key, Typist, WordKind};
@@ -52,10 +53,14 @@ const READINGS: [(char, &str, i32); 9] = [
 ];
 
 fn open(name: &str) -> Typist {
+    open_with(name, &[])
+}
+
+fn open_with(name: &str, more: &[(&str, f32, &str)]) -> Typist {
     let id = |s: &str| syllables().id(s);
     let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
     b.model.unigram("<unk>", -7.0, 0.0).unwrap();
-    for (word, p, reading) in WORDS {
+    for &(word, p, reading) in WORDS.iter().chain(more) {
         b.model.unigram(word, p, 0.0).unwrap();
         b.entry(word, reading.split(' ').map(id).collect(), 0.0, 0).unwrap();
     }
@@ -144,6 +149,26 @@ fn one_character_typed_again_is_told_how_to_have_the_word_remembered_once() {
     assert_eq!(retyped(&mut t, "jing", "婧"), None);
 }
 
+// @Uat("VO-45")
+#[test]
+fn a_word_written_by_hand_over_voices_is_asked_about() {
+    let mut t = open("voice-ask-ink");
+    talked(&mut t, "我找徐静", false, NOW);
+    for _ in 0..2 {
+        assert!(t.key(Key::Backspace, true).unwrap().handed_back);
+    }
+    let mut asks = None;
+    for (piece, c) in [(1, "徐"), (2, "婧")] {
+        let written = t.ink(piece, InkReading::new(vec![u(c)], vec![0.9]), true).unwrap().unwrap();
+        assert_eq!(written.candidates[0], c);
+        t.ink_ended().unwrap();
+        assert_eq!(t.pick(0, c, true).unwrap().commit, c);
+        asks = t.voice_ask_put(&u(c), NOW).unwrap();
+    }
+    let ask = t.voice_asks(asks.unwrap(), Some(&u("我找徐婧")), Some(&[]), false, NOW).unwrap().unwrap();
+    assert_eq!(ask.said, "让语音记住『徐婧』？");
+}
+
 #[test]
 fn a_field_that_reads_otherwise_or_was_left_is_not_asked_over() {
     let mut t = open("voice-ask-left");
@@ -164,6 +189,46 @@ fn where_it_does_not_ask_the_engine_follows_nothing() {
     for now in [Now { on: false, ..NOW }, Now { sensitive: true, ..NOW }] {
         talked(&mut t, "我找徐静", false, now);
         assert_eq!(retyped(&mut t, "xujing", "徐婧"), None);
+    }
+}
+
+// @Uat("VO-46")
+#[test]
+fn a_field_that_became_a_passwords_has_nothing_of_it_followed() {
+    let mut t = open("voice-ask-password");
+    talked(&mut t, "我找徐静", false, NOW);
+    let password = Now { sensitive: true, ..NOW };
+    assert_eq!(t.voice_ask_put(&u("hunter2"), password).unwrap(), None);
+    assert_eq!(retyped(&mut t, "xujing", "徐婧"), None, "ended there, asked nowhere after");
+}
+
+#[test]
+fn the_notice_of_a_field_left_does_nothing() {
+    let mut t = open("voice-ask-gone");
+    let ask = asked(&mut t, "我找徐静", "我找徐婧", "xujing", "徐婧");
+    t.voice_ask_reset().unwrap();
+    assert_eq!(t.voice_remember(ask.id).unwrap(), None);
+    assert!(added(&t).is_empty());
+}
+
+// what voice kept apart is judged apart, told only where it asks: whole, 徐静 is part of a longer word
+#[test]
+fn a_talks_stretches_are_kept_only_where_it_asks() {
+    for (i, (now, asks)) in [
+        (NOW, Some("让语音记住『徐婧』？".to_string())),
+        (Now { on: false, ..NOW }, None),
+        (Now { sensitive: true, ..NOW }, None),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut t = open_with(&format!("voice-ask-stretches-{i}"), &[("找徐静", -3.0, "zhao xu jing")]);
+        t.field("", None, false, true, true).unwrap();
+        t.voice_stretches(&[u("我找"), u("徐静")], now);
+        talked(&mut t, "我找徐静", false, NOW);
+        let said = retyped(&mut t, "xujing", "徐婧")
+            .and_then(|w| t.voice_asks(w, Some(&u("我找徐婧")), Some(&[]), false, NOW).unwrap());
+        assert_eq!(said.map(|a| a.said), asks);
     }
 }
 

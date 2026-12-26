@@ -844,7 +844,7 @@ export class Engine {
   /** The button of the ask id, and its 撤销; null where another ask took its place. */
   voiceRemember(id: number): VoiceRemembered | null;
   voiceForget(id: number): void;
-  /** Input finished in the field. */
+  /** Input finished in the field, or it became one that does not ask. */
   voiceAskReset(): void;
   /** A tap on the line id of the menu last asked for. */
   menuAct(id: number): MenuDone;
@@ -4220,7 +4220,7 @@ export class Voice {
   /** The field about to be let go: the talk told to type what shows, its turns up to that commit waited for here a
    *  while at most, to be applied before the field goes. One turn "dropped" alone: the talk went with the field
    *  (held in the cancel zone), nothing of it typed. */
-  leave(engine: Engine | null): VoiceTurn[];
+  leave(engine: Engine | null, now: VoiceAskNow): VoiceTurn[];
   /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift, again, or dropped (the touch taken away). */
   press(press: string): void;
   /** The press the talk began by was a tap. */
@@ -4248,8 +4248,9 @@ export class Voice {
   /** The tests' recording (16 kHz mono WAV) in place of the microphone, then the talk stopped as the
    *  quiet stops it. */
   clip(path: string): void;
-  /** What to do now, the talk's questions answered by engine meanwhile. */
-  turn(engine: Engine | null): VoiceTurn[];
+  /** What to do now, the talk's questions answered by engine meanwhile; what was said handed to it only where the field
+   *  asks now. */
+  turn(engine: Engine | null, now: VoiceAskNow): VoiceTurn[];
 }
 
 /** An import's outcome: failure `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept. */

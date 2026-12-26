@@ -364,7 +364,7 @@ class VoiceInput implements BoardVoice {
       dropped = true;
       this.lost.dropped();
     }
-    for (const t of dropped ? [] : voice.leave(Typing.voiceEngine())) {
+    for (const t of dropped ? [] : voice.leave(Typing.voiceEngine(), Typing.voiceAskNow())) {
       if (t.kind === 'dropped') {
         dropped = true;
         this.lost.dropped();
@@ -725,7 +725,7 @@ class VoiceInput implements BoardVoice {
     if (voice === undefined) {
       return;
     }
-    for (const t of voice.turn(Typing.voiceEngine())) {
+    for (const t of voice.turn(Typing.voiceEngine(), Typing.voiceAskNow())) {
       this.apply(t);
     }
   }

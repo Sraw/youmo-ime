@@ -190,6 +190,11 @@ export const VOICE_SENSITIVITY = 'voice_sensitivity';
 export const VOICE_SENSITIVITIES: string[][] = [['Normal', '标准', '标准'], ['High', '高', '高：小声说话也能听到'],
   ['Higher', '很高', '很高：很小声时用，适合安静的地方']];
 export const VOICE_MARKS_AS_SPACES = 'voice_marks_as_spaces';
+export const VOICE_ASK = 'learning.voice_ask_remember';
+// how often it asked and was told to remember, and the once-only hint was said: the keyboard's, in no backup
+export const VOICE_ASK_SHOWN = 'learning.voice_ask_shown';
+export const VOICE_ASK_TAKEN = 'learning.voice_ask_taken';
+export const VOICE_ASK_HINTED = 'learning.voice_ask_hint_shown';
 export const VOICE_BOARD_SLOTS = 'voice_board_slots';
 export const VOICE_BOARD_UNDO = 'voice_board_undo';
 // 语音写法's file (VoiceWritingManager's voice/writing.txt under the host's data): never a preferences key
@@ -212,7 +217,7 @@ export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
   IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT, ZHUYIN_TOLD,
-  CLIP_PAGE_LEFT, LAST_PICKER].concat(SYSTEM_ROWS);
+  CLIP_PAGE_LEFT, LAST_PICKER, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, VOICE_ASK_HINTED].concat(SYSTEM_ROWS);
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -474,6 +479,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   voiceUnitSymbols: boolean = false;
   voiceSensitivity: string = 'Normal';
   voiceMarksAsSpaces: boolean = false;
+  voiceAsk: boolean = true;
+  voiceAskShown: number = 0;
+  voiceAskTaken: number = 0;
+  voiceAskHinted: boolean = false;
   voiceBoardSlots: string = '';
   voiceBoardUndo: boolean = true;
   voiceWriting: string = '';
@@ -684,6 +693,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;
     s.voiceSensitivity = VOICE_SENSITIVITIES.find((m: string[]) => m[0] === text(app, VOICE_SENSITIVITY))?.[0] ?? 'Normal';
     s.voiceMarksAsSpaces = app(VOICE_MARKS_AS_SPACES, false) === true;
+    s.voiceAsk = app(VOICE_ASK, true) !== false;
+    s.voiceAskShown = ime(VOICE_ASK_SHOWN, 0) as number;
+    s.voiceAskTaken = ime(VOICE_ASK_TAKEN, 0) as number;
+    s.voiceAskHinted = ime(VOICE_ASK_HINTED, false) === true;
     s.voiceBoardSlots = text(app, VOICE_BOARD_SLOTS);
     s.voiceBoardUndo = app(VOICE_BOARD_UNDO, true) !== false;
     s.voiceWritingGen = time(app, VOICE_WRITING_GEN);

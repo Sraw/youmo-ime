@@ -4,6 +4,7 @@
 use crate::typist::{Typist, describe};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
+use youmo_board::voice_ask::Now;
 use youmo_engine::text::Text;
 use youmo_engine::voice::homophones::{CharTable, VoiceHomophones};
 use youmo_engine::voice::is_han_script;
@@ -181,8 +182,12 @@ impl Typist {
         self.engine.voice_alike(Utf16(text.to_vec())).map(|v| v.into_iter().map(|t| t.0).collect()).unwrap_or_default()
     }
 
-    /// Kept by the engine where 用我的输入习惯 is on, for 记住 to judge a word where voice did.
-    pub fn voice_stretches(&self, texts: &[Text]) {
+    /// Kept by the engine where 用我的输入习惯 is on, for 记住 to judge a word where voice did; where [now] does not ask it
+    /// has no use for them and holds no spoken text.
+    pub fn voice_stretches(&self, texts: &[Text], now: Now) {
+        if !now.asks() {
+            return;
+        }
         let _ = self.engine.voice_stretches(texts.iter().cloned().map(Utf16).collect());
     }
 }

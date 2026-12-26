@@ -1,10 +1,11 @@
 // A talk's end as Voice.ets does it where the talk itself does not answer: on the engine, the field and 悬浮语音键盘 as they
 // run, the talk's thread and the microphone stood in for.
 import { describe, expect, it } from '@ohos/hypium';
-import { Voice, VoiceTurn } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
+import { FakeTalk, turn } from './FakeTalk';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
+import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { VOICE_BOARD_ON } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { BoardTalk, BoardVoice, VOICE, VOICE_SHOWN } from '../../../main/ets/ime/Voice';
@@ -13,48 +14,6 @@ import { VOICE_BOARD } from '../../../main/ets/ime/VoiceBoard';
 // just past the 15 s of looks: what is said then stays a second
 const GIVEN_UP_MS = 15100;
 const LONG_MS = 20000;
-
-function turn(kind: string, text: string, composing: string = ''): VoiceTurn {
-  return { kind: kind, text: text, composing: composing, level: 0 };
-}
-
-// a talk whose thread does as the case says
-class FakeTalk extends Voice {
-  on: boolean = true;
-  // its thread gets on
-  runs: boolean = false;
-  private beat: number = 0;
-  private said: VoiceTurn[] = [];
-
-  constructor() {
-    super(new ArrayBuffer(0), () => {});
-  }
-
-  says(turns: VoiceTurn[]): void {
-    this.said = turns;
-    VOICE.turns();
-  }
-
-  turn(): VoiceTurn[] {
-    const said = this.said;
-    this.said = [];
-    this.on = this.on && !said.some((t: VoiceTurn) => t.kind === 'end');
-    return said;
-  }
-
-  talking(): boolean {
-    return this.on;
-  }
-
-  beats(): number {
-    this.beat += this.runs ? 1 : 0;
-    return this.beat;
-  }
-
-  cancel(): void {
-    this.on = false;
-  }
-}
 
 // 悬浮语音键盘's voice, its talk the case's
 class StoodIn implements BoardVoice {
@@ -118,6 +77,37 @@ export default function voiceHarnessTest() {
       const talk = stoppedTalk('');
       h.clock.advance(GIVEN_UP_MS);
       expect(`${talk.on} ${h.field?.text} ${Typing.shown.said}`).assertEqual('false  语音识别出错');
+    }));
+    // @Uat("VO-12")
+    it('whatWasHeardBeforeAnotherFieldGoesIntoTheFirst', 0, async () => harnessCase('VoiceHarness/whatWasHeardBeforeAnotherFieldGoesIntoTheFirst', async () => {
+      const h = await field();
+      const first = h.field;
+      const talk = new FakeTalk();
+      VOICE.began(talk, 1);
+      talk.says([turn('show', '你好'), turn('compose', '', '你好')]);
+      ImeEvents.inputStop();
+      const other = new FakeField();
+      h.switchField(other);
+      talk.says([turn('commit', '你好吗'), turn('end', '')]);
+      h.settle();
+      expect(`${first?.text}|${other.text}|${other.preview}`).assertEqual('你好||');
+    }));
+    // @Uat("VO-16")
+    it('heldAgainWithNothingHeardStillSaidItListensAsEver', 0, async () => harnessCase('VoiceHarness/heldAgainWithNothingHeardStillSaidItListensAsEver', async () => {
+      const h = await field();
+      const nothing = new FakeTalk();
+      VOICE.began(nothing, 1);
+      nothing.says([turn('end', '没有听清')]);
+      expect(`${VOICE_SHOWN.on} ${Typing.shown.said}`).assertEqual('false 没有听清');
+      const talk = new FakeTalk();
+      VOICE.began(talk, 1);
+      expect(`${VOICE_SHOWN.on} ${VOICE_SHOWN.status}`).assertEqual('true 松开 上屏 · 上滑 取消');
+      // the notice's own end is none of the talk's
+      h.clock.advance(4000);
+      expect(`${VOICE_SHOWN.on} ${Typing.shown.said}`).assertEqual('true ');
+      talk.says([turn('commit', '你好'), turn('end', '')]);
+      h.settle();
+      expect(`${VOICE_SHOWN.on} ${h.field?.text}`).assertEqual('false 你好');
     }));
     // @Uat("VO-161")
     it('aTalkFarBehindIsNotGivenUp', 0, async () => harnessCase('VoiceHarness/aTalkFarBehindIsNotGivenUp', async () => {

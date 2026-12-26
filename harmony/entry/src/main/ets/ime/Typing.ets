@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, AsideSince, capsWanted, CardHe
   FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, quickInputLetters, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, fieldIsTerminal, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, fieldIsTerminal, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs, pickedAsIs, VoiceAskNow, VoiceRemembered } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { undrawnFound } from '../common/AppEngine';
@@ -29,7 +29,7 @@ import {
   CLIP_PAGE_LEFT, DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, LAST_PICKER, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   SYSTEM_ROWS,
   ZHUYIN_TOLD,
-  ZONES_HINT,
+  VOICE_ASK_HINTED, VOICE_ASK_SHOWN, VOICE_ASK_TAKEN, ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
 import { BUTTON_X, BUTTON_Y, SYMBOLS_LOCKED } from '../common/KeyboardPicks';
@@ -111,6 +111,8 @@ const ORDER_CHANGED_MS = 8000;
 const STRAY_MS = 300;
 // the field's text read lags what was put by some 20 ms (measured)
 const STRAY_READ_MS = 50;
+// a word typed back over voice's to the field read for 记住: past the key, the app done with it
+const ASK_READ_MS = 100;
 // an app hides the keyboard as its →| submits, and focuses the next field some 20 ms later
 const REFOCUS_MS = 500;
 const NEXT_SAID_MS = 5 * 60 * 1000;
@@ -1659,6 +1661,7 @@ export class Typing {
   // [goesOn]: the same field's, a finger or ink on the keys, which are told of no new field
   private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined, goesOn: boolean = false): void {
     const same = attribute !== undefined && Typing.resizedField(Typing.attribute) === Typing.resizedField(attribute);
+    const was = Typing.fieldIdentity();
     Typing.attribute = attribute;
     Typing.sumAt = -1;
     TouchGuide.look();
@@ -1672,6 +1675,10 @@ export class Typing {
         Typing.hush();
       }
       Typing.unwritten = [];
+    }
+    // two alike are told apart by the engine, from their text
+    if (was !== Typing.fieldIdentity() || !Typing.voiceAsks()) {
+      Typing.voiceAskReset();
     }
     Typing.addressField = fieldAmong(attribute?.inputPattern, ADDRESS_PATTERNS);
     Typing.emailInEnglish(dropsChinese(attribute));
@@ -1692,6 +1699,10 @@ export class Typing {
     Typing.shown.numbersKept = Typing.numbers.started(attribute?.bundleName ?? '', !Typing.asTypedField && !Typing.addressField && !Typing.terminalField,
       Typing.shown.numberField, same);
     Typing.tellAction();
+    // never told its text (tellNow): that it learns nothing, else the engine goes by the field before
+    if (Typing.plainField && !Typing.writtenInto()) {
+      Typing.edit(() => Typing.engine?.field('', null, false, true, false));
+    }
     if (!goesOn) {
       Typing.shown.fieldStarts++;
     }
@@ -2107,6 +2118,7 @@ export class Typing {
   // the field went away: as on a cursor move; one a fold finishes keeps its code for its return
   static detach(): void {
     Typing.voicePreviewed = false;
+    Typing.voiceAskReset();
     Typing.endAddresses();
     if (!(Typing.kept?.finishing(Clock.now()) ?? false)) {
       Typing.leaving();
@@ -3086,6 +3098,10 @@ export class Typing {
   private static voicePreviewText: string = '';
   private static voicePreviewPut: number = 0;
   private static voiceTalk: VoiceHooks | undefined = undefined;
+  // 记住's read of the field, waiting for the key's end
+  private static voiceAsking: number = -1;
+  // the notice that asks, or says it was done, by its timer (saying)
+  private static voiceNotice: number | undefined = undefined;
   // what the selection says of the preview, decided in Rust; made at the first talk
   private static voiceWatch: VoicePreviewWatch | undefined = undefined;
 
@@ -3109,6 +3125,7 @@ export class Typing {
     Typing.voiceReturn = Typing.enterKeyType;
     Typing.voiceApart = false;
     Typing.aside = undefined;
+    Typing.edit(() => Typing.engine?.voiceTalkBegan());
     Typing.voiceWatch = Typing.voiceWatch ?? new VoicePreviewWatch();
     Typing.voiceWatch.begin(hooks.field);
   }
@@ -3122,7 +3139,7 @@ export class Typing {
       const owns = Typing.voiceOwns();
       Typing.voicePreview(client, '');
       if (types && owns) {
-        Typing.text(text, '', false, false, Typing.talk);
+        Typing.saidText(text);
       }
     }
     Typing.voiceTalk = undefined;
@@ -3148,6 +3165,118 @@ export class Typing {
 
   static voiceEnded(): void {
     Typing.voiceTalk = undefined;
+    Typing.edit(() => {
+      Typing.voiceTold(Typing.engine?.voiceTalkEnded() ?? null);
+    });
+  }
+
+  /** 改错后问要不要记住's field, as it is now: a number's, a phone's, a date's and a one-time code's ask as little as a
+   *  password's, their keys going past the engine. */
+  static voiceAskNow(): VoiceAskNow {
+    return {
+      on: Typing.settings.voiceAsk,
+      sensitive: Typing.privateField() || !Typing.learns(),
+      started: Typing.client !== undefined && !Typing.stopping
+    };
+  }
+
+  private static voiceAsks(): boolean {
+    const now = Typing.voiceAskNow();
+    return now.on && !now.sensitive;
+  }
+
+  // a talk's [text], all of it in: the engine follows it from here, where the field asks
+  private static voiceTold(text: string | null): void {
+    const client = Typing.client;
+    if (text === null || client === undefined || Typing.stopping) {
+      return;
+    }
+    const before = Typing.voiceAsks() ? Typing.before(client, FIELD_READ) : null;
+    Typing.edit(() => Typing.engine?.voiceTold(text, before, Typing.settings.voiceAskHinted, Typing.voiceAskNow()));
+  }
+
+  // [text] not of the talk's own went in: what the engine has to ask of it is asked once the key is done
+  private static voiceAskPut(text: string): void {
+    const engine = Typing.engine;
+    if (engine === undefined) {
+      return;
+    }
+    Typing.edit(() => {
+      const window = engine.voiceAskPut(text, Typing.voiceAskNow());
+      if (window !== null) {
+        Clock.stop(Typing.voiceAsking);
+        Typing.voiceAsking = Clock.later(() => Typing.askVoiceWord(window), ASK_READ_MS);
+      }
+    });
+  }
+
+  private static askVoiceWord(window: number): void {
+    const client = Typing.client;
+    const engine = Typing.engine;
+    if (client === undefined || engine === undefined || !Typing.voiceAsks()) {
+      return;
+    }
+    const before = Typing.before(client, FIELD_READ);
+    const after = Typing.after(client, FIELD_READ * 2);
+    Typing.edit(() => {
+      const ask = engine.voiceAsks(window, before, after, Typing.settings.voiceAskHinted, Typing.voiceAskNow());
+      if (ask === null) {
+        return;
+      }
+      if (ask.hint) {
+        Typing.settings.voiceAskHinted = true;
+        Typing.leftOf(VOICE_ASK_HINTED, true);
+        Typing.tell(ask.said, undefined, undefined, ONCE_MS);
+        return;
+      }
+      Typing.settings.voiceAskShown++;
+      Typing.leftOf(VOICE_ASK_SHOWN, Typing.settings.voiceAskShown);
+      Typing.tell(ask.said, () => Typing.rememberVoiceWord(ask.id), ask.action);
+      Typing.voiceNotice = Typing.saying;
+    });
+  }
+
+  private static rememberVoiceWord(id: number): void {
+    const engine = Typing.engine;
+    if (engine === undefined || Typing.client === undefined) {
+      return;
+    }
+    let done: VoiceRemembered | null = null;
+    Typing.edit(() => {
+      done = engine.voiceRemember(id);
+    });
+    const d = done as VoiceRemembered | null;
+    if (d === null) {
+      return;
+    }
+    Typing.run('', () => d.reply);
+    if (!d.undo) {
+      Typing.tell(d.said);
+      return;
+    }
+    Typing.voiceTaken(1);
+    Typing.tell(d.said, () => {
+      Typing.voiceTaken(-1);
+      Typing.edit(() => engine.voiceForget(id));
+    });
+    Typing.voiceNotice = Typing.saying;
+  }
+
+  private static voiceTaken(by: number): void {
+    Typing.settings.voiceAskTaken = Math.max(0, Typing.settings.voiceAskTaken + by);
+    Typing.leftOf(VOICE_ASK_TAKEN, Typing.settings.voiceAskTaken);
+  }
+
+  // input ended, or the field became one that does not ask: nothing of what voice typed is kept
+  private static voiceAskReset(): void {
+    Clock.stop(Typing.voiceAsking);
+    Typing.voiceAsking = -1;
+    // its word, over a password now
+    if (Typing.voiceNotice === Typing.saying) {
+      Typing.unsaid(true);
+    }
+    Typing.voiceNotice = undefined;
+    Typing.edit(() => Typing.engine?.voiceAskReset());
   }
 
   // [started]: the field started again, which ends its preview; else its attributes changed
@@ -3276,8 +3405,19 @@ export class Typing {
   // what the field takes nothing of, the talk itself offers
   private static saidText(text: string): Wrote {
     Typing.aside = undefined;
-    const wrote = Typing.text(text, '', false, false, Typing.talk);
-    return wrote === 'none' && !Typing.turnedAway(text) ? 'all' : wrote;
+    const engine = Typing.engine;
+    let talk = 0;
+    Typing.edit(() => {
+      talk = engine?.voicePosting() ?? 0;
+    });
+    let wrote = Typing.text(text, '', false, false, Typing.talk);
+    if (wrote === 'none' && !Typing.turnedAway(text)) {
+      wrote = 'all';
+    }
+    Typing.edit(() => {
+      Typing.voiceTold(engine?.voiceLanded(talk, wrote === 'all' ? text : null) ?? null);
+    });
+    return wrote;
   }
 
   // a talk's text typed in the place of the preview that was at [at] (-1: none, or the field did not take it all)
@@ -4269,6 +4409,9 @@ export class Typing {
   // told to 重复上屏; [hidden]: a clip shown as dots
   private static wentIn(text: string, hidden: boolean = false, talk?: number): void {
     Typing.last.told(text, talk, hidden || Typing.closedField || Typing.ownField());
+    if (talk === undefined) {
+      Typing.voiceAskPut(text);
+    }
   }
 
   /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. English's word is the field's: it ends there. */
@@ -4737,6 +4880,8 @@ export class Typing {
     Typing.voicePreviewAt = -1;
     Typing.voicePreviewText = '';
     Typing.voicePreviewPut = 0;
+    Typing.voiceAsking = -1;
+    Typing.voiceNotice = undefined;
     Typing.voiceReturn = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
     Typing.voiceApart = false;
     Typing.offering = false;
@@ -4773,6 +4918,10 @@ export class Typing {
   }
 
   private static left(key: string, value: string): void {
+    Typing.leftOf(key, value);
+  }
+
+  private static leftOf(key: string, value: string | number | boolean): void {
     Typing.store?.put(key, value).catch((e: Error) => hilog.error(DOMAIN, TAG, '%{public}s: %{public}s', key, e.message));
   }
 
