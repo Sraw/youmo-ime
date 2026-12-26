@@ -33,6 +33,9 @@ pub trait ThemeCodec: Send + Sync {
 
     /// nil: no image, or one past [most] pixels (by its header, before decoding).
     fn image(&self, bytes: Vec<u8>, most: u64) -> Option<ThemePixels>;
+
+    /// Whether the user has left the import: a skin's conversion ends, and leaves nothing.
+    fn let_go(&self) -> bool;
 }
 
 struct Codec(Arc<dyn ThemeCodec>);
@@ -45,6 +48,10 @@ impl t::Codec for Codec {
 
     fn font_reads(&self, file: &Path) -> bool {
         self.0.font_reads(file.to_string_lossy().into_owned())
+    }
+
+    fn let_go(&self) -> bool {
+        self.0.let_go()
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
@@ -518,6 +525,9 @@ mod layout_tests {
         fn image_opens(&self, _: String) -> bool {
             false
         }
+        fn let_go(&self) -> bool {
+            false
+        }
         fn font_reads(&self, _: String) -> bool {
             false
         }
@@ -591,6 +601,9 @@ mod layout_tests {
     impl ThemeCodec for Short {
         fn image_opens(&self, _: String) -> bool {
             true
+        }
+        fn let_go(&self) -> bool {
+            false
         }
         fn font_reads(&self, _: String) -> bool {
             false

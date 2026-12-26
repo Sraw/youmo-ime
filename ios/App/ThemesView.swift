@@ -44,6 +44,7 @@ final class ThemeModel: ObservableObject {
     private var started = false
     private var waiting: [(url: URL, given: Bool)] = []
     private var listings = 0
+    private var importing: SkinCodec?
     /// Files the system gave are still to be read.
     var reading: Bool { busy || !waiting.isEmpty }
 
@@ -186,22 +187,33 @@ final class ThemeModel: ObservableObject {
             return
         }
         var read: ThemeOpened?, looks: [ThemeSource] = []
+        let codec = SkinCodec()
+        importing = codec
         work {
             // copied first (a clone): converting a skin takes seconds, and its provider waits while it is held
             let own = FileManager.default.temporaryDirectory.appendingPathComponent("theme-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: own) }
             try Self.copy(url, to: own, given: given)
-            guard let o = try self.themes?.open(path: own.path, name: url.lastPathComponent, codec: SkinCodec()) else { return }
+            guard let o = try self.themes?.open(path: own.path, name: url.lastPathComponent, codec: codec) else { return }
             do { looks = try ThemePrep.run(URL(fileURLWithPath: o.dir)) } catch {
                 self.themes?.giveUp(dir: o.dir)
                 throw error
             }
             read = o
         } done: { _ in
+            self.importing = nil
+            if codec.letGo() {
+                self.message = nil
+                if let read { self.giveUp(read) }
+                return
+            }
             self.openedLooks = looks
             self.opened = read
         }
     }
+
+    /// The page is left: an import still converting ends, untold, as Android's.
+    func letGo() { importing?.leave() }
 
     private static func copy(_ url: URL, to own: URL, given: Bool) throws {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -295,6 +307,12 @@ final class ThemeModel: ObservableObject {
 
 /// 主题: Android's 外观 list without its maker; themes are made on the web page.
 struct ThemesView: View {
+    // gone with the page, not with a page shown over it
+    private final class Visit: ObservableObject {
+        deinit { DispatchQueue.main.async { ThemeModel.shared.letGo() } }
+    }
+
+    @StateObject private var visit = Visit()
     @ObservedObject private var model = ThemeModel.shared
     @Environment(\.colorScheme) private var scheme
     @State private var importing = false

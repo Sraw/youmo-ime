@@ -1,6 +1,7 @@
 // What an imported theme is read with, the system's image and font calls behind youmo-themes' Codec. A file of its
 // own: a task's function may call only what it imports.
 import { drawing } from '@kit.ArkGraphics2D';
+import { taskpool } from '@kit.ArkTS';
 import { image } from '@kit.ImageKit';
 import { openTheme, themeFileNames, ThemeCodec, ThemeImageSize, ThemeLayouts, ThemeOpened, ThemePixels } from 'libyoumo_ohos.so';
 
@@ -57,6 +58,7 @@ function codec(): ThemeCodec {
   return {
     imageSize: imageReads,
     fontReads: fontReads,
+    letGo: () => taskpool.Task.isCanceled(),
     pixels: (bytes: Uint8Array, max: number) =>
       withSource(() => image.createImageSource(bytes.slice().buffer), (s: image.ImageSource) => pixelsOf(s, max))
   };

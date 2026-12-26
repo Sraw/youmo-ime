@@ -419,6 +419,19 @@ final class ThemesTests: XCTestCase {
         XCTAssertThrowsError(try themes.open(path: skin.path, name: "uat-skin.txt", codec: SkinCodec()))
     }
 
+    // @Uat("ST-734")
+    func testASkinLetGoLeavesNothing() throws {
+        let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
+        let themes = Themes(home: dir.path)
+        let files = { FileManager.default.enumerator(atPath: self.dir.path)?.compactMap { $0 as? String }.filter { !$0.hasSuffix("import") } ?? [] }
+        let before = files()
+        let codec = SkinCodec()
+        codec.leave()
+        XCTAssertThrowsError(try themes.open(path: skin.path, name: "uat-skin.bds", codec: codec))
+        XCTAssertEqual(files(), before)
+        XCTAssertEqual(try themes.open(path: skin.path, name: "uat-skin.bds", codec: SkinCodec()).name, "UAT 皮肤")
+    }
+
     /// An encrypted Sogou skin is refused as such: this build holds neither Sogou's key nor its cipher.
     // @Uat("ST-406")
     func testAnEncryptedSogouSkinIsRefused() throws {

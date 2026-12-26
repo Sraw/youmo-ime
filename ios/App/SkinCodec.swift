@@ -4,6 +4,14 @@ import ImageIO
 
 /// What an import in Rust asks of the system, as Android's AndroidSkinCodec.
 final class SkinCodec: ThemeCodec {
+    private let lock = NSLock()
+    private var left = false
+
+    /// The user has left the import: asked from Rust's thread, set from the main one.
+    func leave() { lock.withLock { left = true } }
+
+    func letGo() -> Bool { lock.withLock { left } }
+
     func imageOpens(path: String) -> Bool { Bitmaps.size(path) != nil }
 
     func fontReads(path: String) -> Bool { autoreleasepool { ThemePrep.reads(font: URL(fileURLWithPath: path)) } }

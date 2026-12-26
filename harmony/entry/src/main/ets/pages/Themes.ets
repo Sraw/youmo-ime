@@ -61,6 +61,7 @@ struct ThemesPage {
   @Local cards: ThemeCard[] = [];
   @Local unread: string = '';
   @Local busy: boolean = false;
+  private gone: boolean = false;
   @Local sheet: Sheet | undefined = undefined;
   @Local withLayouts: boolean = false;
   // the cards showing the version that is not the system's mode
@@ -100,6 +101,8 @@ struct ThemesPage {
 
   aboutToDisappear(): void {
     this.filesShown?.release();
+    this.gone = true;
+    ThemeTasks.letGo();
   }
 
   onBackPress(): boolean {
@@ -341,7 +344,9 @@ struct ThemesPage {
       opened = await ThemeTasks.open(copy, name, this.data(THEMES_DIR), this.userLayouts());
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'theme import: %{public}s', (e as Error).message);
-      this.tell((e as Error).message);
+      if (!this.gone) {
+        this.tell((e as Error).message);
+      }
     } finally {
       this.busy = false;
       if (fileIo.accessSync(copy)) {

@@ -9,7 +9,12 @@ import { inTurn } from './Turns';
 
 @Concurrent
 function openTask(path: string, name: string, themes: string, layouts: ThemeLayouts): ThemeOpened {
-  return opened(path, name, themes, false, layouts);
+  const o = opened(path, name, themes, false, layouts);
+  // let go as it was done: no one is told of it
+  if (taskpool.Task.isCanceled()) {
+    giveUpTheme(themes, o.dir);
+  }
+  return o;
 }
 
 @Concurrent
@@ -91,12 +96,45 @@ async function sweptFirst(themes: string): Promise<void> {
 let builtInLast: Promise<void> = Promise.resolve();
 
 export class ThemeTasks {
+  private static opening: taskpool.Task | undefined = undefined;
+
   // [dir] of what it returns: to be placed or given up
   static open(path: string, name: string, themes: string, layouts: ThemeLayouts): Promise<ThemeOpened> {
+    const task = new taskpool.Task(openTask, path, name, themes, layouts);
+    ThemeTasks.opening = task;
     return inTurn(async () => {
-      await sweptFirst(themes);
-      return await ran(taskpool.execute(openTask, path, name, themes, layouts)) as ThemeOpened;
+      try {
+        await sweptFirst(themes);
+        if (ThemeTasks.opening !== task) {
+          throw new Error('let go');
+        }
+        const o = await ran(taskpool.execute(task)) as ThemeOpened;
+        // let go as it ended
+        if (ThemeTasks.opening !== task) {
+          await ran(taskpool.execute(giveUpTask, themes, o.dir));
+          throw new Error('let go');
+        }
+        return o;
+      } finally {
+        if (ThemeTasks.opening === task) {
+          ThemeTasks.opening = undefined;
+        }
+      }
     });
+  }
+
+  // the theme being opened is no longer wanted: its conversion ends, [open] fails
+  static letGo(): void {
+    const task = ThemeTasks.opening;
+    ThemeTasks.opening = undefined;
+    if (task !== undefined) {
+      try {
+        taskpool.cancel(task);
+      } catch (e) {
+        // not begun, or ended
+        hilog.info(0x5970, 'youmo', 'theme open let go: %{public}s', (e as Error).message);
+      }
+    }
   }
 
   static place(dir: string, themes: string, list: boolean, layouts: ThemeLayouts): Promise<ThemeLayoutMade[]> {

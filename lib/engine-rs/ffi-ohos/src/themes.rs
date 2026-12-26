@@ -106,6 +106,8 @@ pub struct ThemeCodec<'a> {
     pub font_reads: Function<'a, String, bool>,
     /// The image's bytes, and the most pixels it may have.
     pub pixels: Function<'a, FnArgs<(Uint8Array, f64)>, Option<ThemePixels>>,
+    /// Whether the user has left the import: a skin's conversion ends, and leaves nothing.
+    pub let_go: Function<'a, (), bool>,
 }
 
 struct Codec<'a> {
@@ -133,6 +135,10 @@ impl t::Codec for Codec<'_> {
 
     fn font_reads(&self, file: &Path) -> bool {
         self.asked(&self.of.font_reads, file.to_string_lossy().into_owned(), Some).unwrap_or(false)
+    }
+
+    fn let_go(&self) -> bool {
+        self.asked(&self.of.let_go, (), Some).unwrap_or(false)
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
@@ -172,7 +178,7 @@ pub fn open_theme(
     let l = layouts(user_layouts);
     let how = t::Import { layouts: Some(&l), built_in };
     let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec })
-        .map_err(|r| thrown(t::said::refused(&r, &name)))?;
+        .map_err(|r| thrown(t::said::refused_with_page(&r, &name)))?;
     Ok(ThemeOpened {
         said: t::said::confirm(&o, &SHOWS),
         dir: o.dir.to_string_lossy().into_owned(),
