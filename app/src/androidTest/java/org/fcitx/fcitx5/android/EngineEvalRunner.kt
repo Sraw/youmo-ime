@@ -220,7 +220,7 @@ class EngineEvalRunner {
         }
     }
 
-    // what grouped keyboard [board] sends for code [c] tapped [at] across its key (NaN: no place), as GroupedKeyboard.tapped
+    // what grouped keyboard [board] sends for code [c] tapped [at] across its key (NaN: no place), as LetterBoard has it
     private fun wired(board: String, c: Char, at: Float): Int = when (board) {
         "18" -> if (at.isNaN()) Keyboard.pinyin18Key(c) else Keyboard.pinyin18Tap(c, at)
         "14" -> if (at.isNaN()) c.code else Keyboard.tapKey(c, at)

@@ -19,7 +19,7 @@ import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy.Resolution
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 
-private fun Packed.scheme(scheme: ShuangpinScheme) = text(scheme.name)
+internal fun Packed.scheme(scheme: ShuangpinScheme) = text(scheme.name)
 
 // its name decides nothing
 internal fun Packed.custom(custom: CustomChoice?) {
@@ -28,12 +28,12 @@ internal fun Packed.custom(custom: CustomChoice?) {
     text(custom.family).text(custom.basedOn).texts(custom.groups).flag(custom.drawn).text(custom.tableKeys).text(custom.stamp).texts(custom.pads)
 }
 
-private fun Packed.customs(customs: Collection<CustomChoice>) {
+internal fun Packed.customs(customs: Collection<CustomChoice>) {
     number(customs.size)
     customs.forEach(::custom)
 }
 
-private fun Packed.chosen(chosen: Chosen) {
+internal fun Packed.chosen(chosen: Chosen) {
     for (k in listOf(chosen.pinyin, chosen.shuangpin, chosen.english, chosen.table)) number(k.ordinal)
     number(chosen.tables.size)
     chosen.tables.forEach { (table, k) -> text(table).number(k.ordinal) }
@@ -43,7 +43,7 @@ private fun Packed.chosen(chosen: Chosen) {
     customs(chosen.customs.values)
 }
 
-private fun Packed.Reader.keyboard() = text()?.let { ImKeyboard.entries[it.toInt()] }
+internal fun Packed.Reader.keyboard() = text()?.let { ImKeyboard.entries[it.toInt()] }
 
 /**
  * Which keyboards each input method offers and which is shown for it, decided by the board crate's `im_keyboards`; on any thread. Where the library did not load everything is the full keyboard.

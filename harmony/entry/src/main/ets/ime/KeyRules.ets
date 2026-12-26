@@ -157,11 +157,6 @@ export function keypadKey(text: string): string {
   return /^\d$/.test(text) ? `keypad:${text}` : text;
 }
 
-/** Whether the number board's column types [item] as a keypad's key (ScrollLists.Typed.Keypad), not as it is. */
-export function keypadItem(item: string): boolean {
-  return Array.from(KEYPAD.values()).includes(item);
-}
-
 /** The number board's `sym:KP_` keys, the engine's in 快速输入 alone. */
 export function keypadBy(action: string): string | undefined {
   if (!action.startsWith('sym:KP_')) {
@@ -169,15 +164,6 @@ export function keypadBy(action: string): string | undefined {
   }
   const name = action.substring('sym:KP_'.length);
   return /^\d$/.test(name) ? name : KEYPAD.get(name);
-}
-
-const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Clear', 'sym:Escape', 'layout:Text', 'layout:Number',
-  'layout:Symbol'];
-
-/** Whether this keyboard does [action] on a tap by itself. KeyboardActs.act also does layoutTap's words, which the native
- *  library alone reads: the 布局 page's `acts` (ffi-ohos layout_page.rs) is this and layoutTap, change both together. */
-export function acts(action: string): boolean {
-  return COMMANDS.includes(action) || typedBy(action) !== undefined || keypadBy(action) !== undefined;
 }
 
 // a layout's file may write thousands, all measured and drawn at each move of the finger

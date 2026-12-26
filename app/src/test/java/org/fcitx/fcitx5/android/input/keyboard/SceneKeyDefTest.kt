@@ -13,7 +13,6 @@ import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeMakerTestdata
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.RustSceneBehavior
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
@@ -256,7 +255,7 @@ class SceneKeyDefTest {
             sources(Counted("pack") { "<keyboard/>" }, Counted(BuiltInLayouts.KEY) { "<keyboard/>" }) {
                 val keyboards = listOf(
                     GroupedKeyboard(context, TestThemes.PixelLight).laidOut(),
-                    GroupedKeyboard(context, TestThemes.PixelLight, NineKeyLetters.G18).laidOut(),
+                    GroupedKeyboard(context, TestThemes.PixelLight, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).laidOut(),
                     TextKeyboard(context, TestThemes.PixelLight).laidOut(),
                     TextKeyboard(context, TestThemes.PixelLight).laidOut(),
                     // a theme not the built-in: no scene is no theme's fault, the built-in's not tried (no warning)

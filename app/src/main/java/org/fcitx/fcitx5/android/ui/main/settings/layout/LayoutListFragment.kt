@@ -222,7 +222,7 @@ class LayoutListFragment : Fragment() {
             val panel = PanelLayouts.listedUnder(e.family, e.id, panels)
             val used = panel != null && panels[panel] == e.id
             val unread = panel != null && used && PanelLayouts.unread(panel, e.id, CustomKeyboards.choice(e.id))
-            val usedBy = offered.usedBy(chosen, e.id, e.layout?.let { CustomKeyboards.choice(e.id) }, scheme, RustImKeyboards)
+            val usedBy = offered.usedBy(chosen, e.id, e.layout?.let { CustomKeyboards.choice(e.id) }, scheme)
             Item.Card(e.id, e.name, e, scene, e.cells, usedBy, panel, used, unread)
         }
         // the app's: where none is chosen, or the chosen one is no card of it (file gone, another family now): said so
@@ -442,7 +442,7 @@ class LayoutListFragment : Fragment() {
         }
         val scheme = EngineState.shuangpinScheme
         val prefs = AppPrefs.getInstance().keyboard
-        val on = prefs.imKeyboards().let { prefs.offeredLayouts(it).usedBy(it, layout.id, layout, scheme, RustImKeyboards) }
+        val on = prefs.imKeyboards().let { prefs.offeredLayouts(it).usedBy(it, layout.id, layout, scheme) }
         val usable = RustImKeyboards.usableBy(layout, scheme)
         val slots = if (ask) usable - on.toSet() else usable
         if (slots.isEmpty()) {
@@ -454,7 +454,7 @@ class LayoutListFragment : Fragment() {
         val names = slots.map { imName(ctx, it) }
         fun done(ticked: List<String>) {
             val chosen = prefs.imKeyboards()
-            val after = prefs.offeredLayouts(chosen).afterTicks(chosen, layout, scheme, slots, ticked, ask, RustImKeyboards)
+            val after = prefs.offeredLayouts(chosen).afterTicks(chosen, layout, scheme, slots, ticked, ask)
             prefs.setOfferedLayouts(after.offered)
             after.keyboards.forEach { (slot, k) -> prefs.setImKeyboard(slot, k, layout.id) }
             reload()

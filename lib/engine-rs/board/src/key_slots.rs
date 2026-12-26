@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::glide::Ways;
 use crate::key_lists::KeyLists;
-use crate::key_resolver::{BesideOne, KeyResolver, KeyState, ResolvedKey};
+use crate::key_resolver::{BesideOne, KeyResolver, KeyState, ResolvedKey, on_a_letter};
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way as SlotWay};
@@ -144,7 +144,7 @@ pub fn marks(
     ways: (bool, bool),
     done: &[KeyCommand],
 ) -> Option<String> {
-    marks_listed(layout, punctuation, swipes, "", clock, ways, done)
+    marks_listed(layout, punctuation, swipes, "", clock, false, ways, done)
 }
 
 /// What the keys of `layout` are set to press ([KeyResolver::pressed]), `on` the ways up, down, left and right.
@@ -186,13 +186,15 @@ fn nine_ones_key(lists: &str) -> KeyResolver {
     KeyResolver::new(KeyboardVariant::new(Form::Nine), lists, SwipeSlots::default(), vec![node], clock)
 }
 
-/// As [marks], a key's first as the user's `lists` has it where they set one.
+/// As [marks], a key's first as the user's `lists` has it where they set one; with `letter_corners` a letter key's is the
+/// letter ([KeyState::letter_corners]).
 pub fn marks_listed(
     layout: &LayoutText,
     punctuation: HashMap<String, String>,
     swipes: &str,
     lists: &str,
     clock: i64,
+    letter_corners: bool,
     (up, down): (bool, bool),
     done: &[KeyCommand],
 ) -> Option<String> {
@@ -208,6 +210,7 @@ pub fn marks_listed(
         up,
         done,
     ) {
+        SwipeSlot::First if letter_corners && on_a_letter(id) => Way::Mark(slot_marks::symbol(id.key())),
         SwipeSlot::First => match corners.get(id) {
             None => Way::First,
             Some(Some(corner)) => Way::Mark(slot_marks::symbol(corner)),
@@ -271,17 +274,30 @@ mod tests {
     fn the_users_lists_draw_their_firsts() {
         let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
         let lists = "@2\nfull/q\tset\t:Q\tq\tQ\nfull/w\toff";
-        let drawn = marks_listed(&l, HashMap::new(), "", lists, 0, BOTH, &DONE).unwrap();
+        let drawn = marks_listed(&l, HashMap::new(), "", lists, 0, false, BOTH, &DONE).unwrap();
         for mark in [r#""full/q:up": {"symbol": "Q"}"#, r#""full/w:up": {}"#, r#""full/e:up": {"symbol": "3"}"#] {
             assert!(drawn.contains(mark), "{mark} in {drawn}");
         }
         assert_eq!(
-            marks_listed(&l, HashMap::new(), "", "", 0, BOTH, &DONE),
+            marks_listed(&l, HashMap::new(), "", "", 0, false, BOTH, &DONE),
             marks(&l, HashMap::new(), "", 0, BOTH, &DONE)
         );
         let q = listed(&l, lists, false, &HashMap::new(), 0);
         assert_eq!(q.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["full/q", "full/w"]);
         assert!(q[1].1.popup.is_none());
+    }
+
+    #[test]
+    fn a_letters_corner_is_the_letter_where_the_face_is_not() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        // Q's up presses /, W's first is off
+        let own = "@1\tfirst-up\nfull/q.up\tpress_u002f";
+        let drawn = marks_listed(&l, HashMap::new(), own, "@2\nfull/w\toff", 0, true, BOTH, &DONE).unwrap();
+        for mark in
+            [r#""full/q:up": {"symbol": "/"}"#, r#""full/w:up": {"symbol": "w"}"#, r#""full/e:up": {"symbol": "e"}"#]
+        {
+            assert!(drawn.contains(mark), "{mark} in {drawn}");
+        }
     }
 
     #[test]

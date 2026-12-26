@@ -196,13 +196,15 @@ impl SceneLayout {
 
     /// Its keys' corners as the env's `marks` with the user's `key_swipes` and `key_lists` ([lists]) at [clock]
     /// (yyyyMMddHHmmss), [punctuation] mapping those typed as keys; [on]: up, down, left, right as they take effect
-    /// (none drawn for a way off), [positions] their `swipe_*_position` values in that order; none for a layout not read.
+    /// (none drawn for a way off), [positions] their `swipe_*_position` values in that order, [letter_corners] a
+    /// table's names or roots on the keys; none for a layout not read.
     pub fn marks(
         &self,
         punctuation: HashMap<String, String>,
         swipes: String,
         lists: String,
         clock: i64,
+        letter_corners: bool,
         on: Vec<bool>,
         positions: Vec<String>,
     ) -> Option<String> {
@@ -217,6 +219,7 @@ impl SceneLayout {
                     &swipes,
                     &lists,
                     clock,
+                    letter_corners,
                     (is(0), is(1)),
                     done,
                 )?;
@@ -652,10 +655,18 @@ mod tests {
         };
         assert_eq!(("key", "action:shortcut:press_u003b"), (&*ing(false), &*ing(true)));
         let two = || vec![true, true, false, false];
-        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, two(), vec![]).unwrap();
+        let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, false, two(), vec![]).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");
         let chinese = l
-            .marks(HashMap::from([("?".to_string(), "？".to_string())]), String::new(), String::new(), 0, two(), vec![])
+            .marks(
+                HashMap::from([("?".to_string(), "？".to_string())]),
+                String::new(),
+                String::new(),
+                0,
+                false,
+                two(),
+                vec![],
+            )
             .unwrap();
         assert!(chinese.contains("\"full/v:up\": {\"symbol\": \"？\"}"), "{chinese}");
         assert!(!marks.contains(":left") && marks.contains("\"leftOn\": false"), "{marks}");
@@ -669,7 +680,8 @@ mod tests {
         slots.set_way("full/q", Way::Left, SwipeSlot::text("左".into(), false, None));
         let swipes = slots.serialize();
         let at = vec!["TopLeft".to_string(), "Left".to_string(), "Right".to_string(), "Top".to_string()];
-        let marks = l.marks(HashMap::new(), swipes, String::new(), 0, vec![true, false, true, true], at).unwrap();
+        let marks =
+            l.marks(HashMap::new(), swipes, String::new(), 0, false, vec![true, false, true, true], at).unwrap();
         assert!(marks.contains("\"full/q:left\": {\"text\": \"左\""), "{marks}");
         assert!(marks.contains("\"full/q:right\": {}") && !marks.contains("fn/space:left"), "{marks}");
         assert!(marks.contains("\"user\": [\"full/q:left\"]"), "{marks}");

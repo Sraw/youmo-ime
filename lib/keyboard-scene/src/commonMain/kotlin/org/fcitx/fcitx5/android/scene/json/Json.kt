@@ -29,8 +29,8 @@ sealed interface JsonValue {
  * JSON (RFC 8259) as a theme file 3.0 is written, read as [org.fcitx.fcitx5.android.scene.xml.Xml]
  * reads XML: a file comes from anywhere, so it is [MAX_CHARS] at most, [MAX_DEPTH] deep, a string
  * [MAX_STRING] characters, and anything else is a problem with its line, never a crash. A name given
- * twice in one object is refused (which of the two is meant?). For the web's theme maker, which has no
- * kotlinx.serialization; the app reads its themes with that.
+ * twice in one object is refused (which of the two is meant?). The app reads the themes 3.0
+ * its users have with it (ThemeLookReader), and the web converts them with it.
  */
 object Json {
     const val MAX_CHARS = 1_000_000

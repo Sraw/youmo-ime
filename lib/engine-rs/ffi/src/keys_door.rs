@@ -13,6 +13,7 @@ use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
 use youmo_board::letter_keys::table_extra;
 use youmo_board::quick_switch::QuickSwitch;
+use youmo_board::renamed_keys::KeyCopy;
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
 use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::{self, KeyCommand, KeyShortcuts};
@@ -156,6 +157,11 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         }
         21 => o.maybe(renamed_keys::key_lists(&i.text(), &i.many(|i| (i.text(), i.text()))).as_deref()),
         22 => o.maybe(renamed_keys::key_swipes(&i.text(), &i.many(|i| (i.text(), i.text()))).as_deref()),
+        // one keyboard's keys' settings copied once: the lists, none where none are stored, and the swipes
+        550 => {
+            let copy = KeyCopy::ALL[i.number() as usize];
+            o.maybe(i.maybe().and_then(|t| copy.lists(&t)).as_deref()).maybe(copy.swipes(&i.text()).as_deref())
+        }
         23 => {
             let layer = |i: &mut In| [Layer::Symbol, Layer::Shortcut, Layer::Off][i.number() as usize];
             let layers = i.flag().then(|| SwipeLayers { up: layer(i), down: layer(i) });

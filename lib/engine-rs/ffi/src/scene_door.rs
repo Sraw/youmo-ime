@@ -23,7 +23,7 @@ use crate::convert::{RsNineKeys, nine_keys};
 use crate::policy_door::{In, Out};
 
 impl In<'_> {
-    fn pairs(&mut self) -> Vec<(String, String)> {
+    pub(crate) fn pairs(&mut self) -> Vec<(String, String)> {
         self.many(|i| (i.text(), i.text()))
     }
 
@@ -97,7 +97,7 @@ impl In<'_> {
     }
 
     /// Kotlin's `NineKeyLetters`: built in by its name, else its groups and whether a layout's own.
-    fn nine_keys(&mut self) -> youmo_engine::pinyin::NineKeyLetters {
+    pub(crate) fn nine_keys(&mut self) -> youmo_engine::pinyin::NineKeyLetters {
         nine_keys(&match self.maybe() {
             Some(name) => RsNineKeys::Named { name },
             None if self.flag() => RsNineKeys::Custom { groups: self.texts() },
@@ -105,7 +105,7 @@ impl In<'_> {
         })
     }
 
-    fn groups(&mut self) -> Vec<Group> {
+    pub(crate) fn groups(&mut self) -> Vec<Group> {
         self.many(|i| Group { id: i.text(), letters: i.text(), written: i.text(), leans: i.flag() })
     }
 

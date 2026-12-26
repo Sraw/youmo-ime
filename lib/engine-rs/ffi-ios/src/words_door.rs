@@ -9,6 +9,7 @@ use std::io::Read;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_engine::learn::backup::learn_backup;
+use youmo_engine::phrase::CustomPhrases;
 use youmo_typist::common_words::{self, CommonWord};
 use youmo_typist::import_work::Step;
 use youmo_typist::phrases;
@@ -647,6 +648,12 @@ pub fn import_phrases(list: Vec<CustomPhrase>, bytes: Vec<u8>) -> Result<Phrases
     let added = made.added.len() as u64;
     list.extend(made.added);
     Ok(PhrasesImport { list: list.into_iter().map(Into::into).collect(), added, over: made.over as u64 })
+}
+
+/// What of [typed] in a phrase's 输入码 is kept.
+#[uniffi::export]
+pub fn phrase_key_typed(typed: String) -> String {
+    CustomPhrases::key_typed(&typed)
 }
 
 #[uniffi::export]

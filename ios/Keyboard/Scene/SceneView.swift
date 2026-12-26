@@ -570,9 +570,10 @@ final class SceneView: UIView {
         let marks = { (clock: Int64) -> Any? in
             var marks: Any?
             if let text = layout.marks(punctuation: punctuation, swipes: keys.keySwipes, lists: keys.keyLists, clock: clock,
-                                       on: on, positions: keys.places)?.data(using: .utf8) {
+                                       letterCorners: labelled && letters, on: on, positions: keys.places)?.data(using: .utf8) {
                 marks = try? JSONSerialization.jsonObject(with: text)
-                if labelled, letters { marks = Self.labelled(marks, all: allRoots) }
+                // its roots on them, no other corner
+                if labelled, letters { marks = (marks as? [String: Any])?.merging(["charShortcuts": !allRoots]) { $1 } }
             }
             return ones.isEmpty ? marks : (marks as? [String: Any] ?? [:]).merging(["nineOne": ones]) { _, one in one }
         }
@@ -641,19 +642,6 @@ final class SceneView: UIView {
                 built = nil
             }
         }
-    }
-
-    // the keys' corners where a table's names or roots are on them: the letter itself, and with [all] its roots no other
-    private static func labelled(_ marks: Any?, all: Bool) -> Any? {
-        guard var marks = marks as? [String: Any], var shortcuts = marks["shortcuts"] as? [String: [String: Any]] else { return marks }
-        for c in "abcdefghijklmnopqrstuvwxyz" {
-            for way in ["up", "down"] where shortcuts["full/\(c):\(way)"]?["symbol"] != nil {
-                shortcuts["full/\(c):\(way)"] = ["symbol": String(c)]
-            }
-        }
-        marks["shortcuts"] = shortcuts
-        marks["charShortcuts"] = !all
-        return marks
     }
 
     // the field's return key kinds by Android's ReturnKeyAppearance (an icon of the scene's, HarmonyOS's labels)

@@ -1,11 +1,9 @@
-//! 自定义短语's import, as Android's `PinyinCustomPhraseFragment` has it.
+//! 自定义短语's import: the core's rule over a file as it was picked.
 
-use crate::typist::{PhraseLine, phrases_of};
-use std::collections::HashSet;
+use crate::typist::PhraseLine;
+pub use youmo_engine::phrase::MAX_PHRASES;
+use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::user::word_lists;
-
-/// The whole list is written at each save and read by the engine at each start.
-pub const MAX_PHRASES: usize = 5000;
 
 /// A file's phrases to go after the list, and how many more had no room.
 #[derive(Debug, PartialEq, Eq)]
@@ -14,17 +12,13 @@ pub struct PhraseImport {
     pub over: usize,
 }
 
-/// [bytes], a user's file, as far as [list] does not have its phrases yet, on or off alike; an error for one that is no
-/// text.
+/// [bytes], a user's file, as far as [list] does not have its phrases yet; an error for one that is no text.
 pub fn import_phrases(list: &[PhraseLine], bytes: &[u8]) -> Result<PhraseImport, String> {
-    let same = |p: &PhraseLine| (p.key.clone(), p.order.unsigned_abs(), p.value.clone());
-    let mut have: HashSet<_> = list.iter().map(same).collect();
-    let mut added: Vec<PhraseLine> =
-        phrases_of(&word_lists::picked_text(bytes)?).into_iter().filter(|p| have.insert(same(p))).collect();
-    let room = MAX_PHRASES.saturating_sub(list.len());
-    let over = added.len().saturating_sub(room);
-    added.truncate(room);
-    Ok(PhraseImport { added, over })
+    let text = word_lists::picked_text(bytes)?;
+    let phrase = |p: &PhraseLine| Phrase { key: p.key.clone(), order: p.order, value: p.value.clone() };
+    let made = CustomPhrases::imported(&list.iter().map(phrase).collect::<Vec<_>>(), &text);
+    let line = |p: Phrase| PhraseLine { key: p.key, order: p.order, value: p.value };
+    Ok(PhraseImport { added: made.added.into_iter().map(line).collect(), over: made.over })
 }
 
 #[cfg(test)]

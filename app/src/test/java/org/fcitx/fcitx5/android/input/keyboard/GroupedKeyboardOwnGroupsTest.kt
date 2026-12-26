@@ -10,6 +10,8 @@ import android.view.MotionEvent
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import java.io.File
+import java.time.Duration
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
@@ -46,8 +48,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.Duration
 
 /**
  * A theme's own letter groups in place of pinyin's 14 keys (k17.xml): each tap its group's code with its place,
@@ -124,11 +124,11 @@ class GroupedKeyboardOwnGroupsTest {
 
     private fun grouped() = GroupedKeyboard(context, TestThemes.PixelDark).wired()
 
-    private fun shuangpin14(typist: SceneGroups.Typist = SceneGroups.Typist.SHUANGPIN) =
-        GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key, typist = typist).wired()
+    private fun shuangpin14(semicolon: Boolean = false) =
+        GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN14, semicolon).wired()
 
     private fun pinyin18() =
-        GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false).wired()
+        GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.PINYIN18).wired()
 
     private fun symOf(action: KeyAction) = (action as KeyAction.SymAction).sym.sym - UNICODE
 
@@ -169,14 +169,13 @@ class GroupedKeyboardOwnGroupsTest {
     // the key list's U is 拆字 of the session the keyboard types in
     @Test
     fun theKeyListsUIsChaiziOfTheOwnGroupsSession() {
-        val pinyin = InputMethodEntry(InputMethodCatalog.PINYIN, InputMethodCatalog.PINYIN, "", InputMethodCatalog.PINYIN, "zh_CN")
-        fun chaiziU(keyboard: GroupedKeyboard) = keyboard.also { it.onInputMethodUpdate(pinyin) }.chaiziU
+        fun u(keyboard: GroupedKeyboard) = symOf(keyboard.board.picked('U')!!.action())
         assertRows(
             "a layout's own groups: their session's, not the 14 keys' they stand in for" to {
-                assertEquals(Keyboard.chaiziU(InputMethodCatalog.PINYIN_KEYS_OWN), chaiziU(grouped()))
+                assertEquals(Keyboard.chaiziU(InputMethodCatalog.PINYIN_KEYS_OWN), u(grouped()))
             },
             "the app's 18 keys, no own groups of theirs: the 18 keys' session's" to {
-                assertEquals(Keyboard.chaiziU(InputMethodCatalog.PINYIN_KEYS18), chaiziU(pinyin18()))
+                assertEquals(Keyboard.chaiziU(InputMethodCatalog.PINYIN_KEYS18), u(pinyin18()))
             },
         )
     }
@@ -203,7 +202,7 @@ class GroupedKeyboardOwnGroupsTest {
         k18Text = twice
         val k14 = grouped()
         val k18 = pinyin18()
-        val refused = shuangpin14(SceneGroups.Typist.SHUANGPIN_SEMICOLON)
+        val refused = shuangpin14(semicolon = true)
         val shuangpin = shuangpin14()
         assertNull(EngineState.ownKeys)
         k14.onAttach()
@@ -321,7 +320,7 @@ class GroupedKeyboardOwnGroupsTest {
         assertEquals(listOf(Keyboard.shuangpinOwnTap(codeOf("pq rs"), 0.75f, 0.25f), Keyboard.shuangpinOwnTap(codeOf("bn"), 0.1f, 0.5f)), sent.map(::symOf))
         assertEquals(listOf("pq rs", "bn").map(::codeOf), sent.map { Keyboard.tappedCode(symOf(it)) })
         keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
-        assertEquals(Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_KEYS_OWN), keyboard.chaiziU)
+        assertEquals(Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_KEYS_OWN), symOf(keyboard.board.picked('U')!!.action()))
     }
 
     @Test
@@ -357,7 +356,7 @@ class GroupedKeyboardOwnGroupsTest {
         }
         timber.log.Timber.plant(tree)
         try {
-            val keyboard = shuangpin14(SceneGroups.Typist.SHUANGPIN_SEMICOLON)
+            val keyboard = shuangpin14(semicolon = true)
             val labels = keyboard.shownKeys().map { it.label }
             assertTrue(labels.toString(), "PQRS" !in labels && "BN" in labels)
             keyboard.onAttach()
@@ -416,7 +415,7 @@ class GroupedKeyboardOwnGroupsTest {
         k18Text = app.replace(q, "@@").replace(we, q).replace("@@", we)
         // 双拼's the code; pinyin's its own code (Keyboard.pinyin18Key) or, leaning, a tap with its place
         val wq = listOf(NineKeyLetters.G18.key('w'), NineKeyLetters.G18.key('q'))
-        for (keyboard in listOf(GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18).wired(), pinyin18())) {
+        for (keyboard in listOf(GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).wired(), pinyin18())) {
             sent.clear()
             val labels = keyboard.shownKeys().map { it.label }
             assertTrue(labels.toString(), labels.indexOf("WE") in 0 until labels.indexOf("Q"))

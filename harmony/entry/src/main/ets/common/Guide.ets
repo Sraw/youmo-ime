@@ -5,7 +5,7 @@ import {
   GuidePicks, guideSaid, GuideSaid, guideSetup, GuideShows, guideToggled, IntroShown, introVersions, versionIntro
 } from 'libyoumo_ohos.so';
 import { ENABLED_METHODS, SHUANGPIN_SCHEME, storedAs } from './InputMethods';
-import { CUSTOM, keyboardPuts, LayoutWrite } from './Layouts';
+import { CUSTOM } from './Layouts';
 import { INTRO_SEEN, GUIDE_PENDING, GUIDE_STEP, INTRO_NEVER, Settings } from './Settings';
 import { listsOf } from './Words';
 
@@ -189,8 +189,8 @@ export class GuideWalk {
     this.layout = layout;
   }
 
-  /** What leaving 选中文输入法 forwards writes, taken as written; empty for nothing. */
-  writes(): Put[] {
+  /** What leaving 选中文输入法 forwards writes, taken as written; empty for nothing. [choose]: what pinyin's keyboard picked stores. */
+  writes(choose: (keyboard: string) => Put[]): Put[] {
     const change = guideChange(this.picks, this.now);
     if (change === null || change === undefined) {
       return [];
@@ -203,7 +203,7 @@ export class GuideWalk {
       puts.push([storedAs(SHUANGPIN_SCHEME), change.scheme]);
     }
     if (change.keyboard) {
-      puts.push(...keyboardPuts('pinyin', change.keyboard, '').map((w: LayoutWrite): Put => [w[0], w[1] as string]));
+      puts.push(...choose(change.keyboard));
     }
     return puts;
   }

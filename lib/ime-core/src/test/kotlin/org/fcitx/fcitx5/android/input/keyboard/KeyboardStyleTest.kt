@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertParity
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle.FLOATING
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle.NORMAL
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle.ONE_HANDED
@@ -157,5 +158,19 @@ class KeyboardStyleTest {
         // 横屏 floating over its width's default: docked on a wide screen, split again
         val read = KeyboardStyleState.of(FLOATING, null, KeyboardStyleState.default(landscape = true, widthDp = 841))
         assertState(SPLIT, Under.SPLIT, read.floatingOff())
+    }
+
+    @Test
+    fun theStatesAndTheDefaultAreTheRustCratesToo() {
+        fun said(s: KeyboardStyleState) = "${s.style} ${s.under}"
+        assertParity("panels/keyboard-style") { (style, under, fallback) ->
+            val state = KeyboardStyleState.of(
+                KeyboardStyle.entries.firstOrNull { it.name == style }, Under.entries.firstOrNull { it.name == under }, KeyboardStyle.valueOf(fallback),
+            )
+            (listOf(state) + KeyboardStyle.entries.map(state::set) + state.floatingOff() + state.oneHandedOff()).map(::said)
+        }
+        assertParity("panels/keyboard-style-default") { (landscape, width) ->
+            listOf(KeyboardStyleState.default(landscape == "1", width.toInt()) == SPLIT)
+        }
     }
 }

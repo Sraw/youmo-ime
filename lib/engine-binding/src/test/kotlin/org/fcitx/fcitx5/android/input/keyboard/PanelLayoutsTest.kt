@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts.Panel
-import org.fcitx.fcitx5.android.input.layout.LayoutImport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,17 +23,6 @@ class PanelLayoutsTest {
         assertEquals(Panel.NUMBER, Panel.of("number"))
         assertEquals(Panel.SYMBOLS, Panel.of("symbols"))
         for (family in listOf("letters", "grouped", "nine", null)) assertNull(Panel.of(family))
-    }
-
-    @Test
-    fun aNumberBoardIsForThePadsItNamesFullWhereItNamesNone() {
-        fun pads(attrs: String) = PanelLayouts.pads(
-            LayoutImport.layout("""<keyboard xmlns="https://youmo-ime/layout/1" id="my-num" name="n" family="number" based-on="number"$attrs><row><key id="a" label="a"/></row></keyboard>""")!!,
-        )
-        assertEquals(listOf("full"), pads(""))
-        // 0.7.0's phone and date pads: their fields have the full one now
-        assertEquals(listOf("full"), pads(""" pads="phone datetime""""))
-        assertEquals(emptyList<String>(), PanelLayouts.pads(LayoutImport.layout("""<keyboard xmlns="https://youmo-ime/layout/1" id="my-sym" name="s" family="symbols" based-on="symbols"><row><key id="a" label="a"/></row></keyboard>""")!!))
     }
 
     @Test

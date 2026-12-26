@@ -52,6 +52,16 @@ impl Phrase {
     }
 }
 
+/// The whole list is written at each save and read by the engine at each start.
+pub const MAX_PHRASES: usize = 5000;
+
+/// A file's phrases to go after the user's list, and how many more had no room.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImportedPhrases {
+    pub added: Vec<Phrase>,
+    pub over: usize,
+}
+
 impl std::fmt::Display for Phrase {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(f, "{},{}={}", self.key, self.order, self.value)
@@ -461,6 +471,29 @@ impl CustomPhrases {
         out
     }
 
+    /// The phrases of [text], a file, that [list] has not yet, on or off alike.
+    pub fn imported(list: &[Phrase], text: &str) -> ImportedPhrases {
+        let same = |p: &Phrase| (p.key.clone(), p.order.unsigned_abs(), p.value.clone());
+        let mut have: HashSet<_> = list.iter().map(same).collect();
+        let mut added: Vec<Phrase> = Self::parse(text).all().into_iter().filter(|p| have.insert(same(p))).collect();
+        let over = added.len().saturating_sub(MAX_PHRASES.saturating_sub(list.len()));
+        added.truncate(added.len() - over);
+        ImportedPhrases { added, over }
+    }
+
+    /// What of [typed] in a key's field is kept: letters alone, lower case, as they are matched.
+    pub fn key_typed(typed: &str) -> String {
+        typed.chars().filter(char::is_ascii_alphabetic).map(|c| c.to_ascii_lowercase()).collect()
+    }
+
+    /// The place [typed] in its field, in full-width digits too: 1 for no number, and for 0, which would be neither on
+    /// (positive) nor off.
+    pub fn order_typed(typed: &str) -> i32 {
+        let half = |c| if matches!(c, '０'..='９') { char::from(b'0' + (c as u32 - '０' as u32) as u8) } else { c };
+        let typed: String = typed.trim().chars().map(half).collect();
+        typed.parse::<i32>().ok().filter(|n| !matches!(*n, 0 | i32::MIN)).unwrap_or(1)
+    }
+
     /// `isKey`: letters only: `'` or `;` would end it.
     pub fn is_key(key: &str) -> bool {
         !key.is_empty() && key.chars().all(is_ascii_letter)
@@ -692,6 +725,38 @@ mod tests {
         assert!(phrases.contains("dh") && !without.contains("dh"));
         assert!(CustomPhrases::is_key("nihao") && !CustomPhrases::is_key("xi'an") && !CustomPhrases::is_key(""));
         assert!(std::panic::catch_unwind(|| CustomPhrases::empty().pinned("xi'an", "西安")).is_err());
+    }
+
+    fn phrase(key: &str, order: i32, value: &str) -> Phrase {
+        Phrase { key: key.into(), order, value: value.into() }
+    }
+
+    #[test]
+    fn an_import_adds_what_the_list_lacks_up_to_the_limit() {
+        let list = [phrase("ni", -1, "泥")];
+        let made = CustomPhrases::imported(&list, "ni,1=泥\nni,2=你\nni,2=你\nNI,-3=\"a b\"\n");
+        assert_eq!(made.added, [phrase("ni", -3, "a b"), phrase("ni", 2, "你")], "one turned off is there");
+        assert_eq!(made.over, 0);
+        let long = |n: usize| (1..=n as i32).map(|i| phrase("a", i, "x")).collect::<Vec<_>>();
+        let made = CustomPhrases::imported(&long(MAX_PHRASES - 1), "b,1=1\nb,2=2\nb,3=3\n");
+        assert_eq!((made.added, made.over), (vec![phrase("b", 1, "1")], 2));
+        let full = CustomPhrases::imported(&long(MAX_PHRASES + 5), "b,1=1\n");
+        assert_eq!((full.added, full.over), (vec![], 1));
+    }
+
+    #[test]
+    fn a_key_is_typed_as_letters_and_a_place_as_a_number() {
+        // the Kelvin sign's lower case is k
+        assert_eq!(["Ni Hao1", "xi'an", "\u{212a}你"].map(CustomPhrases::key_typed), ["nihao", "xian", ""]);
+        let typed = ["3", " 12 ", "-2", "+4", "150", "", "0", "2abc", "9999999999", "-2147483648", "１２", "-３0"];
+        assert_eq!(typed.map(CustomPhrases::order_typed), [3, 12, -2, 4, 150, 1, 1, 1, 1, 1, 12, -30]);
+    }
+
+    // the least i32 has no opposite to turn it on with
+    #[test]
+    fn a_files_place_has_its_opposite() {
+        let read = CustomPhrases::parse("a,-2147483648=x\na,2147483648=x\na,-2147483647=y\na,0=z\n");
+        assert_eq!(read.all(), [phrase("a", -i32::MAX, "y")]);
     }
 
     // a table's code leads on to a phrase's key, not to one turned off

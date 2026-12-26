@@ -1,6 +1,6 @@
 name: Emulator Tests
 
-# Instrumented tests on an emulator: HostTest (the Kotlin host and engine on the device) and SoftKeyboardTest
+# Instrumented tests on an emulator: HostTest (the host and engine on the device) and SoftKeyboardTest
 # (typing on the real keyboard into a real EditText). The app carries no dictionaries or models: the
 # text pack (test-key signed, which debug builds trust) is imported through the debug build's shell-only
 # provider first, as uat/tools/uat.py's `packs --no-voice` does. CI cannot build the voice pack (its models come

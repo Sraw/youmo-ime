@@ -153,7 +153,7 @@ final class ThemeDrawing {
         let places = [settings.upAt, settings.downAt, store?.string(forKey: "swipe_left_position") ?? "Left",
                       store?.string(forKey: "swipe_right_position") ?? "Right"]
         if let text = layout.marks(punctuation: punctuation, swipes: swipes, lists: settings.lists ?? "", clock: clockNow(),
-                                   on: [ways.up, ways.down, ways.left && !ways.glide, ways.right && !ways.glide], positions: places),
+                                   letterCorners: labelled, on: [ways.up, ways.down, ways.left && !ways.glide, ways.right && !ways.glide], positions: places),
            var marks = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] {
             if labelled, labels == "Roots", !room.compact { marks["charShortcuts"] = false }
             marks["nineOne"] = nineOne(punctuation: punctuation, lists: settings.lists ?? "", scroll: settings.scroll, english: english, field: "")

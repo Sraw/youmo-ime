@@ -244,11 +244,11 @@ class TextKeyboard(
     }
 
     // both copies of a split row's, and 微软 双拼's `;`
-    override fun typingKeys(): List<Pair<Char, KeyRef>> {
+    override fun typingKeys(): List<TypingKey> {
         val semicolon = RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme)
         return canvas?.shownKeys.orEmpty().mapNotNull { node ->
             val typed = letterSent(node) ?: node.actions["send"]?.singleOrNull()?.takeIf { semicolon && it == ';' }
-            typed?.let { it to KeyRef(node.id, node.copy == 1) }
+            typed?.let { TypingKey(it, KeyRef(node.id, node.copy == 1)) }
         }
     }
 
