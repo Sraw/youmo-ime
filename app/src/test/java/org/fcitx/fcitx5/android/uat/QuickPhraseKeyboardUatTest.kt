@@ -387,6 +387,7 @@ class QuickPhraseKeyboardUatTest {
     @Test
     @Uat("QU-340")
     fun aPhraseOfVariablesIsCopiedAsItIsNow() {
+        h.start()
         val clipboard = h.service.getSystemService(ClipboardManager::class.java)
         for ((now, copied) in listOf("12:30:07" to "12:30:07", null to "\$hour:\$minute:\$second")) {
             h.api.candidateSays = { now }

@@ -77,8 +77,9 @@ class RustScenesTest {
     private val layouts = File(src, "commonMain/layouts").listFiles()!!.sorted()
         .filter { it.readText().contains("<keyboard") }.map { layout(it.nameWithoutExtension) }
 
+    // flat beside the key style's own, as Android says both: told by that alone, Rust draws for iPhone and HarmonyOS
     private val rich = Env(
-        1080.0, 760.0, 2.625, dark = true, shift = Shift.Once, oneHanded = SplitKeyboard.Dock.LEFT,
+        1080.0, 760.0, 2.625, dark = true, flat = true, shift = Shift.Once, oneHanded = SplitKeyboard.Dock.LEFT,
         input = Input(ime = "shuangpin", scheme = "Ziranma", schemeTypes = setOf("a", "b"), field = "email", voice = true, composing = true),
         texts = Texts(imeName = "双拼", returnLabel = "发送", letterCase = LetterCase.Upper, alts = mapOf("a" to "\"á\"\\\n"), other = mapOf("x" to "y")),
         marks = MarkSettings(
