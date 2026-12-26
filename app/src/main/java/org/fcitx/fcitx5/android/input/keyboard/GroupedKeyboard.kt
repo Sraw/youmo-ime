@@ -200,6 +200,8 @@ class GroupedKeyboard private constructor(
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val state = TextBoardState(
             semicolonScheme = groupsOf(if (ownOn(layout)) grouping.letters else gridOf(kind), semicolonOn(layout)).any { ';' in it },
+            // read of a table alone: 拼 is 分词 while a code is typed
+            composing = returnAppearance.composing,
             address = address,
             langKey = showLangSwitchKey.getValue(),
             holdVoice = holdsToTalk,

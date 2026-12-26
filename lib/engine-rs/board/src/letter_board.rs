@@ -12,6 +12,7 @@ use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 
 use crate::im_keyboards::Layout;
+use crate::letter_keys::table_separates;
 use crate::multi_tap::MultiTap;
 use crate::scene_groups::{self, Group, Taken, Typist};
 
@@ -212,7 +213,8 @@ impl LetterBoard {
 
     /// The marks the table typed reads (its `TableKeyboard::keys`), sent as its own.
     pub fn set_table_keys(&mut self, keys: &str) {
-        self.table_keys = keys.into();
+        // 分词 is typed as pinyin's is
+        self.table_keys = if table_separates(keys) { String::new() } else { keys.into() };
     }
 
     fn grouped(&self) -> bool {

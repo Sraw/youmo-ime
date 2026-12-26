@@ -127,6 +127,7 @@ pub const ROWS: &[Row] = &[
     row("Cangjie/KeyLabels", "im_cangjie_roots", "im_cangjie_roots_summary", &[]),
     row("Wubi/AutoSelect", "im_auto_select", "im_auto_select_summary", &[]),
     row("Wubi/TopOnNext", "im_top_on_next", "im_top_on_next_summary", &[]),
+    row("Wubi/Sentence", "im_sentence", "im_sentence_summary", &[]),
     row("Wubi/Hint", "im_hint", "im_hint_summary", &[]),
     row("Cangjie/AutoSelect", "im_auto_select", "im_auto_select_summary", &[]),
     row("Cangjie/TopOnNext", "im_top_on_next", "im_top_on_next_summary", &[]),

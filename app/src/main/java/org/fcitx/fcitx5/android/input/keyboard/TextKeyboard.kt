@@ -286,7 +286,7 @@ class TextKeyboard(
     }
 
     // written on, Shift stays: a stroke may start there with the character half read
-    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes)
+    private fun separates(s: EngineState.SyllableState) = RustKeyRules.shiftSeparates(imeName, s.im, s.composing && !writes, table?.keys.orEmpty())
 
     override fun onWritesChanged() = showSeparator(separates(EngineState.syllables.value))
 

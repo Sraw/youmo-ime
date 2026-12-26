@@ -465,7 +465,9 @@ fn number062() -> String {
 }
 
 fn qwerty062() -> String {
-    qwerty().replace(", table !table-lookup", "").replace(" table-lookup", "")
+    qwerty()
+        .replace(", table !table-lookup !composing, table !table-lookup !table-extra", "")
+        .replace(" table-lookup", "")
 }
 
 #[test]

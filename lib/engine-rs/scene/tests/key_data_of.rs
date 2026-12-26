@@ -552,7 +552,10 @@ fn shown(l: &Layout, input: Input) -> Vec<String> {
 #[test]
 fn an_older_packs_look_up_key_shows_where_the_apps_does() {
     let text = writer::write(&forms::layout("qwerty"))
-        .replace("!table !composing, table !table-lookup", "!table !composing")
+        .replace(
+            "!table !composing, table !table-lookup !composing, table !table-lookup !table-extra",
+            "!table !composing",
+        )
         .replace("table table-lookup ", "table ");
     assert!(!text.contains("table-lookup"));
     let l = pack("qwerty", &text).layout;
@@ -574,7 +577,10 @@ fn an_older_packs_look_up_key_shows_where_the_apps_does() {
 #[test]
 fn a_look_up_key_named_by_its_fragments_defaults_is_found() {
     let text = writer::write(&forms::layout("qwerty"))
-        .replace("!table !composing, table !table-lookup", "!table !composing")
+        .replace(
+            "!table !composing, table !table-lookup !composing, table !table-lookup !table-extra",
+            "!table !composing",
+        )
         .split('\n')
         .filter(|l| !l.contains("U+F0104") && !l.contains("id=\"lookup"))
         .collect::<Vec<_>>()

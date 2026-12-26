@@ -133,7 +133,7 @@
 
 空格分开的几项都满足才算；逗号加空格（`, `）分开的几组满足一组就算；`!` 取反。带值的写 `名字=值`，几个值用 `|` 分开：
 
-- 带值（只写名字不写值表示「有任何值」）：`ime`（`pinyin`、`shuangpin`、`english`、`table`……）、`scheme`（双拼方案）、`scheme-types`（双拼方案要的键，如 `semicolon`）、`table`、`table-extra`（码表要的额外键：`semicolon`、`star`）、`field`（`url`、`email`……）、`pad`（数字键盘的那种：`full`；以前的 `digits`、`signed`、`decimal`、`signed-decimal`、`phone`、`datetime` 照样读，但不再有这几种，写着它们的键不显示，网页编辑器提示一句）、`action`。
+- 带值（只写名字不写值表示「有任何值」）：`ime`（`pinyin`、`shuangpin`、`english`、`table`……）、`scheme`（双拼方案）、`scheme-types`（双拼方案要的键，如 `semicolon`）、`table`、`table-extra`（码表要的额外键：`semicolon`、`star`，五笔整句连打时的 `apostrophe`）、`field`（`url`、`email`……）、`pad`（数字键盘的那种：`full`；以前的 `digits`、`signed`、`decimal`、`signed-decimal`、`phone`、`datetime` 照样读，但不再有这几种，写着它们的键不显示，网页编辑器提示一句）、`action`。
 - `split-side=`（`left`、`right`）只在分体后的半边用，`on-split="split"` 的键盘里写它是错误。
 - 开关：`roots`（码表显示字根且没按 ⇧：按着 ⇧ 时字母键打字母本身，写 `when="roots"` 的键和变体这时不显示）、`compact`、`landscape`、`split`、`floating`、`one-handed`、`voice`、`hold-voice`、`lang-key`、`composing`、`looking-up`、`table-lookup`（当前码表把拼音反查放在查字键上：二笔、仓颉、自然码等有，五笔、五笔拼音没有，0.6.3 起认）、`shifted`、`caps-lock`、`backspace-top`（只在展开候选右边那一列成立：打开它的那块键盘 ⌫ 在最上一行，比如九键；只有主题包的 `layouts/expanded-side.xml` 用得上，写在别的键盘布局里一直不成立，保存时给警告；0.7.0 起认）、`filter-tones`（展开候选底栏这时显示声调，不显示笔画）、`filter-kinds`（底栏有 **调/笔** 键：拼音和码表有，笔画没有，打的就是笔画；0.8.0 及以前码表也没有）、`filter-strokes`（底栏有声调或笔画键：0.8.1 起总是成立；以前笔画输入法不成立）、`filter-singles`（底栏的 **单** 点上了；这四个只在 `expanded-bottom.xml` 里成立，0.7.3 起认；底栏里 `composing` 是正在打字、不是联想，联想时 App 自带的底栏一个键都不显示）。
 

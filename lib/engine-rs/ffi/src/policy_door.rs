@@ -231,7 +231,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             Resolution::None => 3,
         }),
         15 => o.flag(pending_input::types_as_is(&i.text(), true, |_| false)),
-        16 => o.flag(shift_separates(&i.text(), &i.text(), true)),
+        16 => o.flag(shift_separates(&i.text(), &i.text(), true, &i.text())),
         17 => o.flag(semicolon_key(&i.text(), &i.text())),
         18 => {
             let traits = EditorTraits { is_uri: i.flag(), is_email: i.flag(), ..EditorTraits::default() };

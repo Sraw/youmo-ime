@@ -187,7 +187,7 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     keyTwice = s.keyTwice, keyMissed = s.keyMissed, keysSwapped = s.keysSwapped, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
     emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
     latinWords = s.latinWords, abbreviations = s.abbreviations,
-    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext) },
+    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext, t.sentence) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
@@ -220,7 +220,7 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
     spacePicksPrediction = s.spacePicksPrediction, emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases,
     pageSize = s.pageSize, modelLevel = ModelLevel.valueOf(s.modelLevel), latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) ->
-        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.topOnNext)
+        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.topOnNext, t.sentence)
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     englishSentenceCaps = s.englishSentenceCaps,

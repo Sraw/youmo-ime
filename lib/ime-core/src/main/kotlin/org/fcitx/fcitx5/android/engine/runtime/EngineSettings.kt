@@ -195,6 +195,8 @@ data class TableSettings(
     val keyLabels: KeyLabels? = null,
     /** 顶字: a key that cannot go on commits the first candidate. */
     val topOnNext: Boolean? = null,
+    /** 整句连打: codes typed on end are a sentence. 五笔's alone. */
+    val sentence: Boolean? = null,
 ) {
     companion object {
         const val AUTO_SELECT = "AutoSelect"
@@ -203,6 +205,7 @@ data class TableSettings(
 
         const val KEY_LABELS = "KeyLabels"
         const val TOP_ON_NEXT = "TopOnNext"
+        const val SENTENCE = "Sentence"
 
         /** [ORDER_POLICY] on (Fast orders by use too). */
         const val ORDER_BY_USE = "Freq"

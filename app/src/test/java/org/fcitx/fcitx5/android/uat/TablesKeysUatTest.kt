@@ -17,11 +17,13 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.rs.RustTables
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -155,6 +157,59 @@ class TablesKeysUatTest {
         h.tap(h.keyWithId(R.id.button_caps)!!)
         assertEquals("A", letterKey(h, "a").label)
         h.capture("TablesKeysUatTest/wubi_shifted", h.inputView)
+    }
+
+    @Test
+    @Uat("TBL-464")
+    fun wubiTypedInSentencesHasSeparatorInShiftsPlace() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", TableKeyboard(InputMethodCatalog.WUBI, setOf('\''), false, KeyLabels.NONE, null, lookUpKey = false))
+        fun leftKey() = h.keys().map { it.id }.filter { it == "shift" || it == "apostrophe" }
+        try {
+            assertEquals(listOf("shift"), leftKey())
+            h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("wqvb"), intArrayOf(0), 4), FormattedText.Empty, FormattedText.Empty)
+            EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI, composing = true)
+            h.typed("wqvb")
+            h.idle()
+            assertEquals(listOf("apostrophe"), leftKey())
+            val from = h.api.calls.size
+            h.tap(h.keyNamed("apostrophe"))
+            h.idle()
+            assertTrue(h.api.calls.drop(from).toString(), h.api.calls.drop(from).any { it.startsWith("sendKey") && "'" in it })
+            // 整句连打 off again: ⇧ stays while a code is typed
+            h.told(TableKeyboard(InputMethodCatalog.WUBI, emptySet(), false, KeyLabels.NONE, null, lookUpKey = false))
+            assertEquals(listOf("shift"), leftKey())
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
+    }
+
+    @Test
+    @Uat("TBL-464")
+    fun wubiTypedInSentencesHasSeparatorInTheLookUpKeysPlaceOnKeysOfSeveralLetters() {
+        val rows = listOf(
+            Triple(ImKeyboard.KEYS14, TableBoard.KEYS14, "apostrophe"),
+            Triple(ImKeyboard.KEYS18, TableBoard.KEYS18, "apostrophe"),
+            Triple(ImKeyboard.NINE_KEYS, TableBoard.NINE, "lookup"),
+        )
+        try {
+            assertRows(rows, { "${it.first}" }) { (keyboard, board, id) ->
+                h?.close()
+                AppPrefs.getInstance().keyboard.setImKeyboard(InputMethodCatalog.WUBI, keyboard)
+                val h = harness(InputMethodCatalog.WUBI, "五笔", null)
+                fun told(vararg keys: Char) = h.told(TableKeyboard(InputMethodCatalog.WUBI, keys.toSet(), false, KeyLabels.NONE, null, board = board))
+                fun leftKey() = h.keyNamed(id).label
+                EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI)
+                told('\'')
+                assertEquals("拼", leftKey())
+                EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.WUBI, composing = true)
+                h.typed("wqvb")
+                assertEquals("分词", leftKey())
+                told()
+                assertEquals("整句连打 off", "拼", leftKey())
+            }
+        } finally {
+            EngineState.syllablesState.value = EngineState.SyllableState()
+        }
     }
 
     @Test

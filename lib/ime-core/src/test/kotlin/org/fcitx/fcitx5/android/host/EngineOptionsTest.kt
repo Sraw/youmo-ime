@@ -36,7 +36,7 @@ class EngineOptionsTest {
         assertFalse(settings.typos)
         assertTrue(settings.spacePicksPrediction)
         assertFalse(settingsOf("").spacePicksPrediction)
-        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, topOnNext = true), settings.tables["Wubi"])
+        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, topOnNext = true, sentence = false), settings.tables["Wubi"])
         // every table's settings are pushed, defaults too, and 笔画's
         assertEquals(InputMethodCatalog.TABLES.values.map { it.group }.toSet() + EngineSettings.STROKE_GROUP, settings.tables.keys)
         assertEquals(TableSettings(orderByUse = true), settings.tables[EngineSettings.STROKE_GROUP])

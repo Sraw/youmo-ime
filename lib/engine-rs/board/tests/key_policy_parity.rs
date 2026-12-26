@@ -32,7 +32,7 @@ fn key_policies_as_kotlin() {
         match f[0] {
             "resolve" => vec![format!("{:?}", resolve(f[1], b(2), b(3)))],
             "as-is" => said![types_as_is(f[1], b(2), |_| b(3))],
-            "separator" => said![shift_separates(f[1], f[2], b(3)), letter_keys::SEPARATOR],
+            "separator" => said![shift_separates(f[1], f[2], b(3), ""), letter_keys::SEPARATOR],
             "semicolon" => said![semicolon_key(f[1], f[2])],
             "address" => {
                 vec![constant(AddressKeys::of(&EditorTraits { is_uri: b(1), is_email: b(2), ..Default::default() }))]

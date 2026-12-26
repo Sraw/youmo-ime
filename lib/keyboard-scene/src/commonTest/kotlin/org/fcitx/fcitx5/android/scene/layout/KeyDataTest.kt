@@ -383,7 +383,7 @@ class KeyDataTest {
     @Test
     fun anOlderPacksLookUpKeyShowsWhereTheAppsDoes() {
         val text = LayoutWriter.write(Forms.layout("qwerty"))
-            .replace("!table !composing, table !table-lookup", "!table !composing")
+            .replace("!table !composing, table !table-lookup !composing, table !table-lookup !table-extra", "!table !composing")
             .replace("table table-lookup ", "table ")
         check("table-lookup" !in text)
         val l = pack("qwerty", text).layout
@@ -404,7 +404,7 @@ class KeyDataTest {
     @Test
     fun aLookUpKeyNamedByItsFragmentsDefaultsIsFound() {
         val text = LayoutWriter.write(Forms.layout("qwerty"))
-            .replace("!table !composing, table !table-lookup", "!table !composing")
+            .replace("!table !composing, table !table-lookup !composing, table !table-lookup !table-extra", "!table !composing")
             .lines().filterNot { "U+F0104" in it || "id=\"lookup" in it }.joinToString("\n")
         val fragment = LayoutReader.fragment(
             "<fragment xmlns=\"https://youmo-ime/layout/1\" id=\"mine\"><defaults role=\"lookup\"/>" +

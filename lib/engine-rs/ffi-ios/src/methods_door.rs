@@ -329,7 +329,7 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
                 board,
                 ime: ime.into(),
                 semicolon,
-                composing: if told { composing } else { shift_separates(&im, &im, composing) },
+                composing: if told { composing } else { shift_separates(&im, &im, composing, "") },
                 row_syllables: code_row::holds_syllables(layout),
             }
         },

@@ -1287,7 +1287,7 @@ cursor then the pinyin's);
 letter: the pinyin first, then what the wildcard finds, and picks, pins and blocks go under the keys typed). The keyboard's 拼 key (`Action.LookUp`,
 `Keyboard.LOOKUP`) turns a lookup mode on and off for a table with `TableOptions.lookUpKey` (二笔, 仓颉,
 自然码: the scene's `table-lookup` flag puts 拼 in ⇧'s place; 五笔 keeps `z` alone and 五笔拼音, whose pinyin
-mixes in anyway, none, both showing ⇧, whose capitals go in as they are and end a code by 顶字; each
+mixes in anyway, none, both showing ⇧ (分词 while a code is typed with 整句连打 on, on the grouped and nine keys in 拼's place: `TableKeyboard.keys` is `'` then, which `table_extra` answers `apostrophe` to), whose capitals go in as they are and end a code by 顶字; each
 table's pinyin session is made as it first looks up: `SessionFactory.MadeOnUse`): on, every letter looks up
 (`PinyinLookUp.start(first =)`), a pick leaving it on; a code of letters typed when it is pressed goes
 into a lookup (one with a wildcard or `;` stays a code), a lookup it started back into a code (`drop`:
@@ -1453,7 +1453,7 @@ deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lo
 takes the keys over. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
 A run typed a character at a time is ranked, to see what its keys list first, after the word before the run and without the sentence model, which would cost the key that ends it.
 
-*整句连打* (`TableOptions::in_sentences`; `TableSettings.sentence`, 五笔's 86 and 98 alone, off unless told, and no config key yet). Codes are typed on end with no space, on the 26 keys and on keys of several letters.
+*整句连打* (`TableOptions::in_sentences`; `TableSettings.sentence`, 五笔's 86 and 98 alone: `Wubi/Sentence`, off by default; 自动上屏 and 顶字 keep their values and do nothing meanwhile). Codes are typed on end with no space, on the 26 keys and on keys of several letters.
 Nothing commits itself and nothing is topped. One code lists exactly what it lists with 自动上屏 and 顶字 off; past the longest code, parted by 分词, or leading nowhere, what is typed is a sentence (`TableSession::reads_sentence`).
 `table/sentence.rs` is its word graph: the words of every run of keys up to the longest code, joined by the word model in a beam of 32, each key going on from the last, a change in the middle from there.
 A run's words (`session_sentence.rs`, `words_of`) are the table's and the user's of that very code, those blocked, hidden or withheld left out, the likeliest 64. A word costs 2 (log10) more by a code that lists another first where it has a longer one; one the model has no word for is its parts;

@@ -137,9 +137,9 @@ object RustKeyRules {
     fun typesAsIs(key: String, address: Boolean, reads: (Int) -> Boolean): Boolean =
         address && KeyPolicyDoor.ask(TYPES_AS_IS) { text(key) }?.flag() == true && !reads(key.codePointAt(0))
 
-    /** Shift is 分词 ([ShiftSeparator]) on what is [shown] and what the engine last [answered]. */
-    fun shiftSeparates(shown: String, answered: String, composing: Boolean): Boolean =
-        composing && KeyPolicyDoor.ask(SHIFT_SEPARATES) { text(shown).text(answered) }?.flag() == true
+    /** Shift is 分词 ([ShiftSeparator]) on what is [shown] and what the engine last [answered], a table's with its code [keys]. */
+    fun shiftSeparates(shown: String, answered: String, composing: Boolean, keys: Set<Char> = emptySet()): Boolean =
+        composing && KeyPolicyDoor.ask(SHIFT_SEPARATES) { text(shown).text(answered).text(keys.joinToString("")) }?.flag() == true
 
     /** Whether the letters show a `;` key. */
     fun semicolonKey(ime: String, scheme: ShuangpinScheme): Boolean = KeyPolicyDoor.ask(SEMICOLON) { text(ime).scheme(scheme) }?.flag() == true
