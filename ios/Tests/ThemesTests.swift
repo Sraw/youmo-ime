@@ -423,7 +423,7 @@ final class ThemesTests: XCTestCase {
     func testASkinLetGoLeavesNothing() throws {
         let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
         let themes = Themes(home: dir.path)
-        let files = { FileManager.default.enumerator(atPath: self.dir.path)?.compactMap { $0 as? String }.filter { !$0.hasSuffix("import") } ?? [] }
+        let files = { FileManager.default.enumerator(atPath: self.dir.path)?.compactMap { $0 as? String }.filter { !$0.hasSuffix("themes") } ?? [] }
         let before = files()
         let codec = SkinCodec()
         codec.leave()
