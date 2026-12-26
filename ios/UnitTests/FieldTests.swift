@@ -65,6 +65,7 @@ final class FieldTests: XCTestCase {
         XCTAssertFalse(FieldTraits(f).numbersFirst)
     }
 
+    // @Uat("EN-62")
     func testOnlyAPasswordAUrlOrAnEmailIsCode() {
         let f = UITextField()
         f.autocorrectionType = .no
@@ -77,6 +78,11 @@ final class FieldTests: XCTestCase {
         for c in [UITextContentType.password, .newPassword] {
             f.textContentType = c
             XCTAssertTrue(FieldTraits(f).code, c.rawValue)
+        }
+        for k in [UIKeyboardType.numberPad, .decimalPad, .asciiCapableNumberPad, .numbersAndPunctuation] {
+            let f = UITextField()
+            f.keyboardType = k
+            XCTAssertFalse(FieldTraits(f).code, "\(k.rawValue): English's words are offered in a number's")
         }
         for k in [UIKeyboardType.URL, .emailAddress, .webSearch] {
             let f = UITextField()

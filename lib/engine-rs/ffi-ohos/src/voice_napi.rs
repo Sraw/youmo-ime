@@ -856,6 +856,12 @@ impl Voice {
         self.inner.taken(t);
     }
 
+    /// thermal.getLevel and power.getPowerMode as they are now, below 0 where they could not be read.
+    #[napi(catch_unwind)]
+    pub fn heat(&self, level: i32, power_mode: i32) {
+        self.inner.heat(level, power_mode);
+    }
+
     /// The field now: another one, a password, or what composes there not the talk's own.
     #[napi(catch_unwind)]
     pub fn field(&self, same_field: bool, password: bool, owns_composing: bool) {

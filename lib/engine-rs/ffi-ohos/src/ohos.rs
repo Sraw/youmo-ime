@@ -597,6 +597,18 @@ impl Engine {
         self.typist.set_word_hints(on);
     }
 
+    /// [Typist::set_corrects].
+    #[napi(catch_unwind)]
+    pub fn set_corrects(&mut self, on: bool) {
+        self.typist.set_corrects(on);
+    }
+
+    /// [Typist::set_terminal].
+    #[napi(catch_unwind)]
+    pub fn set_terminal(&mut self, on: bool) -> Result<()> {
+        self.typist.set_terminal(on).map_err(failed)
+    }
+
     /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run where `ModelLevel` is `Auto`) and [options] by the
     /// settings schema's keys (`Fuzzy/Z_ZH`, `ShuangpinProfile`, `Wubi/Hint`, `EnglishSuggest`, …), a flag `True` or
     /// `False`; every other setting Android's default. Throws on a key or a value the schema does not have.
@@ -1136,15 +1148,42 @@ fn away(away: editing::Away) -> String {
     match away {
         editing::Away::No => "no",
         editing::Away::Aside => "aside",
+        editing::Away::Unsure => "unsure",
         editing::Away::Yes => "yes",
     }
     .into()
 }
 
-/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text.
+/// [editing::Since].
+#[napi(object)]
+pub struct AsideSince {
+    pub typed: String,
+    pub deleted: i32,
+    pub other: bool,
+    pub stood: bool,
+    pub thrown: Vec<String>,
+    pub lacked: bool,
+    pub sent: bool,
+}
+
+/// A text [Editing::turned_away] put aside, `rest` of it to be offered: `same` the field it was thrown at, `before` and `after` its text as read (1000
+/// on each side), [since] what was done there, [pending] a preview or a word half typed stands in it.
 #[napi(catch_unwind)]
-pub fn aside_now(text: String, now: Option<Utf16String>, same: bool) -> String {
-    away(editing::aside_now(&text, lossy(now).as_deref(), same))
+pub fn aside_now(
+    text: String,
+    rest: String,
+    before: Option<Utf16String>,
+    after: Option<Utf16String>,
+    same: bool,
+    since: AsideSince,
+    pending: bool,
+) -> String {
+    let (before, after) = (lossy(before), lossy(after));
+    let field = before.as_deref().zip(after.as_deref());
+    let AsideSince { typed, deleted, other, stood, thrown, lacked, sent } = since;
+    let since =
+        editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending, thrown, lacked, sent, rest };
+    away(editing::aside_now(&text, field, same, &since))
 }
 
 #[napi]

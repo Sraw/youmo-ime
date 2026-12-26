@@ -14,6 +14,7 @@ import keysHarnessTest from '../harness/Keys.test';
 import panelsHarnessTest from '../harness/Panels.test';
 import methodsHarnessTest from '../harness/Methods.test';
 import dailyHarnessTest from '../harness/Daily.test';
+import terminalHarnessTest from '../harness/Terminal.test';
 import panelHarnessTest from '../harness/Panel.test';
 import searchHarnessTest from '../harness/Search.test';
 import inkTest from './Ink.test';
@@ -36,6 +37,7 @@ export default function testsuite() {
   panelsHarnessTest();
   methodsHarnessTest();
   dailyHarnessTest();
+  terminalHarnessTest();
   searchHarnessTest();
   // last of the harness's: it gives the keyboard's singletons a panel
   panelHarnessTest();

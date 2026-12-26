@@ -14,3 +14,5 @@ case("TM-09", needs="manual:ConnectBot 的 local 主机里打中文、半角逗�
 case("TM-10", needs="jvm:TerminalUatTest.linesAreNotPastedIn、TerminalUatTest.theBarsClipOfLinesIsNotPastedIn")(lambda d: None)
 case("TM-11", needs="jvm:TerminalUatTest.voiceComposesNothingInATerminal")(lambda d: None)
 case("TM-12", needs="jvm:CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut")(lambda d: None)
+case("TM-14", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TerminalHarness 的 marksAreHalfWidthAndABracketGoesInAlone")(lambda d: None)

@@ -1,4 +1,4 @@
-//! 重复上屏: board's `last_commit`. IME Kit tells of no private field and no terminal.
+//! 重复上屏: board's `last_commit`. IME Kit tells of no private field; a terminal is known by its app.
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 
