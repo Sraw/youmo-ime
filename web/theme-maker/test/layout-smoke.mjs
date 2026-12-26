@@ -309,6 +309,33 @@ async function main() {
     check((await rowIds(0)).startsWith('w q e'), '→ moves it right: ' + await rowIds(0));
     await drag(await at('q'), await at('a', 0.1));
     check((await rowIds(1)).startsWith('q a s') && (await rowIds(0)).startsWith('w e'), 'Q dragged before A: ' + await rowIds(1));
+    // several moves a frame: the board drawn once for them, not at all where nothing changed, and let go at the last one
+    const eager = await js(`(async () => {
+      const c = document.getElementById('preview'), g = c.getContext('2d'), r = c.getBoundingClientRect(), frame = () => new Promise((q) => requestAnimationFrame(q));
+      const [from, to] = [${JSON.stringify(await at('w'))}, ${JSON.stringify(await at('s', 0.1))}];
+      let paints = 0;
+      const capture = c.setPointerCapture;
+      c.setPointerCapture = () => {};
+      const tell = (type, p, dx = 0) => c.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: p.x + dx, clientY: p.y }));
+      tell('pointerdown', from);
+      g.clearRect = function (...a) { paints++; return CanvasRenderingContext2D.prototype.clearRect.apply(this, a); };
+      const seen = [];
+      const moves = async (p, step) => { paints = 0; for (let i = 0; i < 5; i++) tell('pointermove', p, i * step); await frame(); await frame(); seen.push(paints); };
+      await moves(from, 0.5);
+      await moves(to, 0.2);
+      await moves(to, 0.2);
+      tell('pointermove', from, 20);
+      tell('pointermove', to);
+      delete g.clearRect;
+      tell('pointerup', to);
+      c.setPointerCapture = capture;
+      return seen;
+    })()`);
+    await wait(300);
+    check(String(eager) === '0,1,0' && (await rowIds(1)).startsWith('q a w s'), 'a drag of many moves a frame, the board drawn: ' + eager + ', and dropped at the last: ' + await rowIds(1));
+    await js(`document.getElementById('undo').click()`);
+    await wait(300);
+    await click('q');
     await press('上一行');
     await wait(300);
     check((await rowIds(0)).endsWith('p q'), '上一行: at the end of the row above: ' + await rowIds(0));

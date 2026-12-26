@@ -628,15 +628,33 @@
     const far = Math.hypot(p.x - press.x, p.y - press.y) / p.scale;
     if (press.mode === 'pending') {
       if (press.touch && far > 10) { clearTimeout(press.timer); press = null; return; }
-      if (!press.touch && far > 6) press.mode = 'move';
+      if (press.touch || far <= 6) return;
+      press.mode = 'move';
     }
-    if (press.mode === 'move') press.target = dropTarget(p);
-    else if (press.mode === 'width') widthAt(p);
-    paintShown();
+    press.to = p;
+    // a mouse may move several times a frame
+    following = following || requestAnimationFrame(() => { following = 0; if (follow()) paintShown(); });
+  }
+
+  let following = 0;
+  /** The drag brought to where the pointer is; whether what is drawn of it changed. */
+  function follow() {
+    const p = press && press.to;
+    if (!p) return false;
+    press.to = null;
+    if (press.mode === 'width') {
+      const was = press.px;
+      widthAt(p);
+      return press.px !== was;
+    }
+    const was = press.target;
+    press.target = dropTarget(p);
+    return !was !== !press.target || !!was && ['row', 'index', 'x', 'y0'].some((k) => was[k] !== press.target[k]);
   }
 
   function pointerUp(e) {
     if (!press || e.pointerId !== press.id) return;
+    follow();
     const done = press;
     clearTimeout(done.timer);
     press = null;
