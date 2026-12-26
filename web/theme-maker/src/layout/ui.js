@@ -10,6 +10,7 @@
   const LM = window.YoumoLayoutMaker;
   const LE = window.YoumoLayoutEdit;
   const F = window.YoumoForm;
+  const D = window.YoumoDrawn;
   const $ = (id) => document.getElementById(id);
   const ICONS = JSON.parse($('youmo-engine-icons').textContent);
   const EXAMPLES = JSON.parse($('youmo-layout-examples').textContent);
@@ -18,16 +19,22 @@
   const TFORMAT = JSON.parse($('youmo-format').textContent);
   // not one of E.themes(), so a draft kept with it restores the default
   const OPENED = 'opened';
+  const MAKING = 'making'; // the theme maker's draft, the default theme where there is none
+  // `chosen`: a draft without it is from before 正在做的主题, its Material never told from a choice
+  const newEnv = () => Object.assign({}, LM.ENV, { theme: MAKING, chosen: true });
 
   let FORMAT = null; // the engine's layoutFormat()
   let history = null; // a document: M.doc(the layout's text)
-  let env = Object.assign({}, LM.ENV);
+  let env = newEnv();
   const untouched = new WeakSet(); // the documents nothing has been made of yet: never written over the kept draft
   let keeping = null;
   let measurer = null; // {key: its fonts, m}
-  let opened = null; // a .theme opened: {name, theme, images, fonts}, its bitmaps and font faces let go when another is
+  let opened = null; // a .theme opened, as drawable() gives it, let go when another is
+  let making = null; // the theme maker's draft, the same way
   const themes = new Map(); // a built-in theme read, by id
   let store = (() => { try { return M.idbStore(window.indexedDB, 'youmo-layout-maker'); } catch (e) { return null; } })();
+
+  const themeStore = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
   const OLD_GROUPS = (keys) => (keys ? '；' + keys + ' 个分组键显示的字改成了大写字母（旧版页面写的 {group:…} 超过两个字母，App 读不了）' : '');
 
@@ -170,8 +177,12 @@
   }
 
 
+  const themeShown = () => (env.theme === MAKING && !making ? LM.ENV.theme : env.theme);
+  const ownTheme = () => (env.theme === OPENED ? opened : env.theme === MAKING ? making : null);
+
   function themeOf(id) {
     if (id === OPENED) return opened && opened.theme;
+    if (id === MAKING) return making ? making.theme : themeOf(LM.ENV.theme);
     if (!themes.has(id)) {
       const r = E.readTheme(E.themeSource(id), null, null);
       themes.set(id, r.ok ? r.theme : null);
@@ -346,17 +357,18 @@
     $('env-field').value = env.field;
     $('env-up').value = env.upAt;
     $('env-down').value = env.downAt;
-    $('env-theme').value = env.theme;
+    $('env-theme').value = themeShown();
     $('dark').setAttribute('aria-pressed', String(env.dark));
     $('dark').textContent = env.dark ? '深色' : '浅色';
   }
 
   function readEnv() {
     const dev = M.DEVICES.find((x) => x.id === $('env-device').value) || M.DEVICES[0];
+    const theme = $('env-theme').value;
     Object.assign(env, {
       device: dev.id, w: dev.w, h: dev.h, density: dev.density, turned: $('env-turned').value === 'turned', form: $('env-form').value,
       ime: $('env-ime').value, composing: !!$('env-composing').value, shift: $('env-shift').value, field: $('env-field').value,
-      upAt: $('env-up').value, downAt: $('env-down').value, theme: $('env-theme').value,
+      upAt: $('env-up').value, downAt: $('env-down').value, theme: theme === themeShown() ? env.theme : theme,
     });
     $('env-composing').disabled = env.ime === 'english';
     keep();
@@ -482,13 +494,25 @@
   }
 
 
+  /** The part of [own]'s picture under the keys: the app lays it under the candidate bar and the keys as one. */
+  function pictureOf(own) {
+    const p = own.theme.info(env.dark).picture;
+    const cut = p && own.images[D.cutOf(p, LM.shape(E, env).landscape)];
+    if (!cut) return null;
+    if (!own.pictures.has(cut.image)) own.pictures.set(cut.image, new Map());
+    const { width, height } = shown.scene;
+    const above = E.buildBar(themeOf(LM.ENV.theme), LM.envJson(E, env), E.fixedMeasurer()).scene.height;
+    return D.pictureAt(D.picture(p, cut.image, width, height + above, env.density, own.pictures.get(cut.image)), 0, above, width, height);
+  }
+
   function paintShown() {
     const canvas = $('preview');
     if (!shown) return;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const own = env.theme === OPENED && opened;
-    E.paint(shown.scene, ctx, { pressed: null, icons: ICONS, images: own ? opened.images : {}, fonts: fontsNow() });
+    const own = ownTheme();
+    const picture = own && pictureOf(own);
+    E.paint(shown.scene, ctx, Object.assign({ pressed: null, icons: own ? own.icons : ICONS, images: own ? own.images : {}, fonts: fontsNow() }, picture && { picture }));
     const p = parsed();
     const ids = new Set(sel.map((at) => LE.cellAt(p, at)).filter(Boolean).map((c) => c.a.id));
     if (fragmentKey) ids.add(fragmentKey.id);
@@ -1245,7 +1269,10 @@
   }
 
   function fontsNow() {
-    return Object.assign({}, FONTS, env.theme === OPENED && opened ? opened.fonts : {});
+    const own = ownTheme();
+    const fonts = Object.assign({}, FONTS);
+    for (const [font, file] of Object.entries((own && own.theme.info(env.dark).fonts) || {})) if (own.families[file]) fonts[font] = own.families[file];
+    return fonts;
   }
 
   let opening = 0;
@@ -1286,12 +1313,11 @@
     return true;
   }
 
-  // only the images the app would take are decoded; its picture is not drawn here
-  async function useTheme(d, theme, current) {
+  /** [theme], the one of [d], with what it is painted with. Only the images the app would take are decoded. */
+  async function drawable(d, theme) {
     const images = {};
-    const fonts = {};
     const faces = [];
-    const safe = new Set(M.decodableImages(L, TFORMAT, d, ['key']));
+    const safe = new Set(M.decodableImages(L, TFORMAT, d, ['key', 'picture', 'icon']));
     const families = {};
     for (const [name, bytes] of Object.entries(d.files)) {
       try {
@@ -1309,25 +1335,71 @@
       } catch (e) {
       }
     }
+    return { theme, images, faces, families, icons: M.iconsOf(E, ICONS, d, new Map(), images, TFORMAT.limits.iconBytes), pictures: new Map() };
+  }
+
+  function letGo(own) {
+    if (!own) return;
+    for (const i of Object.values(own.images)) i.image.close();
+    for (const face of own.faces) document.fonts.delete(face);
+  }
+
+  function offer(id, label, first) {
+    const sel = $('env-theme');
+    for (const o of [...sel.options]) if (o.value === id) o.remove();
+    if (label) sel.add(new Option(label, id), first ? 0 : null);
+    fillEnv();
+  }
+
+  async function useTheme(d, theme, current) {
+    const next = await drawable(d, theme);
     if (!current()) {
-      for (const i of Object.values(images)) i.image.close();
-      for (const face of faces) document.fonts.delete(face);
+      letGo(next);
       return false;
     }
-    for (const [font, file] of Object.entries(theme.info(env.dark).fonts || {})) if (families[file]) fonts[font] = families[file];
-    if (opened) {
-      for (const i of Object.values(opened.images)) i.image.close();
-      for (const face of opened.faces) document.fonts.delete(face);
-    }
-    opened = { name: theme.name, theme, images, fonts, faces };
-    const sel = $('env-theme');
-    for (const o of [...sel.options]) if (o.value === OPENED) o.remove();
-    sel.add(new Option(theme.name + '（打开的 .theme）', OPENED));
+    letGo(opened);
+    opened = next;
     env.theme = OPENED;
-    fillEnv();
+    offer(OPENED, theme.name + '（打开的 .theme）');
     keep();
     if (history) preview();
     return true;
+  }
+
+  // null for a draft that does not draw: it is no file checked on opening, so its sizes are looked at here
+  async function draftTheme(d) {
+    try {
+      const { themeXmlBytes, totalBytes } = TFORMAT.limits;
+      if (new Blob([d.xml]).size > themeXmlBytes || Object.values(d.files).reduce((n, b) => n + b.length, 0) > totalBytes) return null;
+      const r = E.readTheme(d.xml, null, null);
+      return r.ok ? await drawable(d, r.theme) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let makingKey = null;
+  let looking = 0;
+  /** The theme maker's draft taken up where it is another than the one here. */
+  async function lookAtMaking() {
+    if (!themeStore) return;
+    const mine = ++looking;
+    let key;
+    let kept = null;
+    try {
+      const head = await M.draftHead(themeStore);
+      key = head && head.key;
+      if (mine !== looking || key === makingKey) return;
+      kept = key && await M.firstDraft(themeStore);
+    } catch (e) {
+      return; // not answered: what is here stays, and the next look asks again
+    }
+    const next = kept && await draftTheme(kept.doc);
+    if (mine !== looking) return letGo(next);
+    letGo(making);
+    [making, makingKey] = [next, key];
+    offer(MAKING, making && '正在做的主题', true);
+    if (history && env.theme === MAKING) preview();
   }
 
   async function save() {
@@ -1395,7 +1467,7 @@
       if (!s.ok) continue;
       big.width = s.scene.width;
       big.height = s.scene.height;
-      E.paint(s.scene, big.getContext('2d'), { pressed: null, icons: ICONS, images: {}, fonts: fontsNow() });
+      E.paint(s.scene, big.getContext('2d'), { pressed: null, icons: ICONS, images: {}, fonts: FONTS });
       small.width = 320;
       small.height = Math.round(320 * big.height / big.width);
       const ctx = small.getContext('2d');
@@ -1451,6 +1523,11 @@
     options($('env-down'), LM.AT);
     options($('env-theme'), E.themes().map((t) => [t, THEME_LABEL[t] || t]));
     $('env-bar').addEventListener('change', readEnv);
+    // the theme maker writes its draft as its tab is hidden, maybe a moment after this one shows
+    const back = () => { if (document.visibilityState === 'visible') { lookAtMaking(); setTimeout(lookAtMaking, 1000); } };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) back(); });
     const more = (open) => {
       $('env-rest').hidden = !open;
       $('env-more').setAttribute('aria-expanded', String(open));
@@ -1606,6 +1683,7 @@
     }
     FORMAT = E.layoutFormat();
     wire();
+    lookAtMaking(); // not waited for: the layout opens whatever becomes of it
     try {
       await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
     } catch (e) {
@@ -1618,7 +1696,8 @@
       unread = true;
     }
     const restore = (from) => {
-      env = LM.restoreEnv(from, [...E.themes()]);
+      env = Object.assign(LM.restoreEnv(from, [...E.themes(), MAKING]), { chosen: true });
+      if (from && !from.chosen && from.theme === LM.ENV.theme) env.theme = MAKING;
       fillEnv();
       const read = M.oldGroupFaces(kept.doc.xml);
       const d = M.doc(read.xml);
@@ -1634,7 +1713,7 @@
     };
     const unrestored = () => {
       history = keptKey = keptDoc = null;
-      env = Object.assign({}, LM.ENV);
+      env = newEnv();
       $('top').inert = $('main').inert = true;
     };
     // the draft gone, the one it stood over the draft again: null where there was none

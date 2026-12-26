@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
 import { lost } from './tabs-lost.mjs';
+import { themed } from './tabs-theme.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEME = 'theme';
@@ -307,6 +308,7 @@ async function main() {
     await wait(500);
     check(await a.tab(LAYOUT) === 'on' && /接着做上次的「我的排法」/.test(await a.js(`document.getElementById('toast').textContent`)), 'the first time to the other tab in this window: on with its draft, said so');
 
+    await themed({ b, a, check, second, front, first, STORE, URLS, shot });
     await lost({ b, a, check, second, front, first, STORE, URLS });
     await a.start();
 
