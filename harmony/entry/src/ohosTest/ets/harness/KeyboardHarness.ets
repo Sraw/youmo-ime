@@ -13,6 +13,7 @@ import { Clock } from '../../../main/ets/ime/Touches';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeLine } from '../../../main/ets/ime/OverApp';
+import { MOVING } from '../../../main/ets/ime/MovingPicture';
 import { FakeField } from './FakeField';
 import { MemoryPrefs } from './MemoryPrefs';
 import { FIELD_START } from './ClientCases';
@@ -494,6 +495,7 @@ export class KeyboardHarness {
     Typing.shown.showing = false;
     Typing.shown.hides++;
     Typing.hidden();
+    MOVING.hidden();
     this.settle();
   }
 

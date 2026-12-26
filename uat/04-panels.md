@@ -375,3 +375,15 @@
 - **操作**：点 **符**，点 **锁**；打开表情面板，点到颜文字；重启手机（或连开几个大 App 让系统收掉键盘）；点 **符**，连点两个符号；点工具栏的表情。再点一次 **锁**，表情停在表情页，重来一遍。
 - **预期**：锁还锁着，选完符号留在面板里；表情打开的是颜文字。第二遍锁开着，打开的是表情。没开完全访问时锁只在这次管用，会提示改动不保存。
 - **iOS**：harness 测试 testTheLockAndTheEmojiPageAreKept（PanelsHarnessTests）、testQuickPhrasesSayWhy（FullAccessHarnessTests）。
+
+### PAN-191 [P1] 鸿蒙：键盘重启后，符号锁、表情页、剪贴板停的那页都还在
+- **前提**：B0，鸿蒙。
+- **操作**：1. 点 **符**，点 **锁**；打开表情面板，点到颜文字；打开剪贴板，点 **收藏**。2. 重启手机（或连开几个大 App 让系统收掉键盘）；点 **符**，连点两个符号；点工具栏的表情；打开剪贴板。3. 在别的 App 里复制一段字，再打开剪贴板。4. 在 App 里存一份备份，回来点开 **锁**，再恢复这份备份，点 **符**。
+- **预期**：2. 锁还锁着，选完符号留在面板里；表情打开的是颜文字；剪贴板打开的是 **收藏**。3. 打开的是 **最近**，刚复制的在最前面。4. 又锁上了。
+- **鸿蒙**：harness 的 whatWasLeftOpenIsThereForTheNextProcess（PanelsHarness）；拖过的按钮是 theLoneButtonsPlaceDraggedToIsThereForTheNextProcess（PanelHarness）；备份见 `KeyboardPicks.test.ets`；剪贴板打开哪一页是 Rust 的 `clipboard_pages::opening`，和安卓同一条。
+
+### PAN-192 [P1] 鸿蒙：在幽默自己的框里点的表情、符号不进「最近」
+- **前提**：B0，鸿蒙；设置里 **用我的输入习惯** 开着。
+- **操作**：打开幽默输入法 App，在设置搜索框里打开表情面板点 🐙，再打开看 **最近使用**；换成备忘录的框，同样点 🐙，再打开看；符号面板点「※」照样来一遍。
+- **预期**：两次都打出来。App 自己的框里点过后 **最近使用** 里没有它，备忘录里点过后排在第一个。
+- **鸿蒙**：harness 的 whatIsPickedInTheAppsOwnBoxesIsNotAmongTheRecentlyUsed（PanelsHarness）。UAT 包里自己的框当别的应用用，要用平常的包看。

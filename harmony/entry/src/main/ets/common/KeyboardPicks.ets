@@ -18,8 +18,12 @@ export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits
 export const COLUMN_KEYS: string[] = ['scroll_lists'];
 // a toolbar button's long press arranges the bar the same way (Settings' TOOLBAR_BUTTONS)
 export const TOOLBAR_KEYS: string[] = ['toolbar_buttons'];
+// the symbol panel's lock, and where the lone hardware keyboard button was dragged
+export const SYMBOLS_LOCKED = 'symbol_panel_locked';
+export const BUTTON_X = 'keyboard_button_x';
+export const BUTTON_Y = 'keyboard_button_y';
 export const KEYBOARD_KEYS: string[] = [PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, ENGLISH_KEYBOARD,
-  ENGLISH_LAYOUT, TABLE_LAYOUT, PET_SPOTS].concat(BAR_KEYS, COLUMN_KEYS, TOOLBAR_KEYS, STYLE_KEYS);
+  ENGLISH_LAYOUT, TABLE_LAYOUT, PET_SPOTS, SYMBOLS_LOCKED, BUTTON_X, BUTTON_Y].concat(BAR_KEYS, COLUMN_KEYS, TOOLBAR_KEYS, STYLE_KEYS);
 // the app's, moved on as it writes any of them
 export const KEYBOARDS_GEN = 'keyboards_gen';
 // the keyboard's: the app's generation as it picked

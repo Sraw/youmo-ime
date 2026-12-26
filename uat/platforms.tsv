@@ -29,7 +29,7 @@ harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版�
 harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本
 harmony,ios	EN-36 HK-17 HK-30 HK-72 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LS-55 LS-80 LS-81 MN-26 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65 WD-133	安卓系统或安卓版自己的做法
 ios	KB-145 LC-52	安卓系统或安卓版自己的做法
-harmony	ST-78	还没做（P90）：主题的「动态取色」
+harmony	ST-78	还没做（P90）：主题的「动态取色」，先在真机上试系统给不给壁纸的颜色
 ios	ST-78	主题没有「动态取色」：系统不把壁纸的颜色告诉应用
 ios	VO-*	没有语音输入：键盘扩展用不了麦克风
 ios	ST-69 ST-119 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
@@ -76,4 +76,6 @@ android,harmony	MN-103 MN-104 MN-105 PAN-111	iPhone 自己的用例；鸿蒙的�
 android,ios	AX-44	鸿蒙自己的用例；安卓见 MN-42，iPhone 见 MN-74
 android,ios	LS-82	鸿蒙自己的用例；安卓的导航栏见 ST-261，iPhone 的那一排在键盘外面
 ios	KB-550 AX-45	系统不许键盘打开 App，长按弹出的字上面没有铅笔
-android,harmony	QU-330 QU-331 QU-332 TB-470 TB-471 PAN-190	iPhone 自己的用例；安卓、鸿蒙的快速输入、剪贴板见 QU-20 一类用例，鸿蒙的锁和表情页是 P87
+android,harmony	QU-330 QU-331 QU-332 TB-470 TB-471 PAN-190	iPhone 自己的用例；安卓、鸿蒙的快速输入、剪贴板见 QU-20 一类用例，鸿蒙的锁和表情页见 PAN-191
+android,ios	PAN-191 PAN-192	鸿蒙自己的用例；iPhone 见 PAN-190、PAN-60
+android,ios	ST-693	鸿蒙自己的用例；安卓的动态背景见 ST-93；iPhone 不显示背景图

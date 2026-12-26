@@ -681,8 +681,9 @@ per line.
   `user_dir_ready` once it can be written, to be opened again. A cursor moved by the user is `moved()` and at once `field()`
   with what follows the cursor (nothing where the field does not show it) and whether text is selected, by which the word gone
   back to is found (`CommitJournal`); a shell that cannot tell the field at once calls `reset()` instead, as a journal left
-  verified could take back the wrong word. iOS says nil both for no text after the cursor and for a field that does not show
-  it: after a move nil is the end only where the field has shown such text since it started, or the selection just deleted
+  verified could take back the wrong word. Another field, or the keyboard put away, is `reset()` too: `moved()` with nothing typed
+  resets no engine, and a 双拼 scheme edited in the app is read again only at the engine's reset
+  (`Engines::scheme_again`). iOS says nil both for no text after the cursor and for a field that does not show it: after a move nil is the end only where the field has shown such text since it started, or the selection just deleted
   ended where the cursor last stood; else it is not known, and nothing counts as deleted. `Opener` is the one open-and-retry policy: a pack that
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
   engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a

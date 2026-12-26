@@ -5,7 +5,7 @@
 import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, ClipHit, clipKindKept, ClipKinds, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
+  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, ClipHit, clipKindKept, ClipKinds, clipOpensFavorites, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
   EmojiQuery, plainClipPieces, plainClipSearch, QueryOutcome, sweepScrolls, sweepStarts, TouchPoint, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
@@ -61,6 +61,9 @@ const BACKSPACE_FINGER = 900;
 @ObservedV2
 class ClipboardState {
   @Trace favorites: boolean = false;
+  // what was copied in this process, and how much of it as the panel was last left
+  copies: number = 0;
+  private copiesAtLeave: number = 0;
   // those shown: the page's, or of the kind chosen alone
   @Trace list: ClipCard[] = [];
   @Trace page: ClipCard[] = [];
@@ -181,16 +184,26 @@ class ClipboardState {
     this.chosen = 0;
     this.offered = 0;
     this.told = undefined;
-    if (this.favoritesNext) {
-      this.favoritesNext = false;
-      this.favorites = true;
-    }
+    const s = Typing.settingsNow();
+    this.favorites = this.favoritesNext || clipOpensFavorites(s.clipboardPage, this.copiesAtLeave, this.copies, s.clipboardOn);
+    this.favoritesNext = false;
+    this.keepPage();
     this.load();
     const next = this.splitNext;
     this.splitNext = undefined;
     if (next !== undefined) {
       this.splitText(next.text, next.id);
     }
+  }
+
+  private keepPage(): void {
+    Typing.keepClipPage(this.favorites ? 'Favorites' : 'Recent');
+  }
+
+  /** The panel closed. */
+  leave(): void {
+    this.close();
+    this.copiesAtLeave = this.copies;
   }
 
   private favoritesNext: boolean = false;
@@ -227,6 +240,7 @@ class ClipboardState {
       this.told = undefined;
     }
     this.favorites = favorites;
+    this.keepPage();
     this.load();
   }
 
@@ -877,7 +891,7 @@ export struct ClipboardPanel {
   }
 
   aboutToDisappear(): void {
-    this.s.close();
+    this.s.leave();
   }
 
   private color(name: string): string {

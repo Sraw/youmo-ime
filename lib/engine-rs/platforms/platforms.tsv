@@ -13,10 +13,7 @@ ohos	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、ne
 ohos	缺口	P79	导入的布局里横着的滑动列画成竖的
 ohos	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
 ohos	缺口	P81	语音打错改过来后，不问要不要记住
-ohos	缺口	P87	键盘重启后忘掉：符号锁、剪贴板停在哪页、表情还是颜文字、实体键盘小图标的位置；筛选种类不进备份
-ohos	缺口	P88	在幽默自己的框里点的表情也记进「最近」
-ohos	缺口	P89	动图背景画成静止的（先量内存）
-ohos	缺口	P90	没有动态取色（先在真机试 wallpaper.getColors，给不出就写成做不到）
+ohos	缺口	P90	没有动态取色：应用能用的只有作废的 wallpaper.getColors，模拟器上没有这个模块；先在真机试，给不出就写成做不到
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -29,11 +26,6 @@ ohos	设置	button_vibration_long_press_amplitude	经由 harmony/entry/src/main/
 ohos	设置	keyboard_style_portrait	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
 ohos	设置	keyboard_style_landscape	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
 ohos	设置	toolbar_buttons	经由 harmony/entry/src/main/ets/common/Settings.ets text(chosen(app, ime), TOOLBAR_BUTTONS)
-ohos	设置	clipboard_page	缺 P87
-ohos	设置	symbol_panel_locked	缺 P87
-ohos	设置	last_picker_type	缺 P87
-ohos	设置	keyboard_button_x	缺 P87
-ohos	设置	keyboard_button_y	缺 P87
 ohos	设置	floating_portrait_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
 ohos	设置	floating_landscape_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
 ohos	设置	floating_portrait_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])

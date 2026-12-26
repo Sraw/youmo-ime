@@ -6,7 +6,7 @@ import { router as routing, UIContext, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { describe, expect, it } from '@ohos/hypium';
 import { FoundSetting, SettingsFinder } from 'libyoumo_ohos.so';
-import { ENABLED_METHODS, INPUT_METHODS } from '../../../main/ets/common/InputMethods';
+import { ENABLED_METHODS, HOME_PAGE, INPUT_METHODS } from '../../../main/ets/common/InputMethods';
 import { LIT_KEY, SearchAim } from '../../../main/ets/common/SearchAim';
 import { askOf, FIRST_PAGE, pageUrl, rowId } from '../../../main/ets/common/SearchPlaces';
 import { SettingsStore, Writer } from '../../../main/ets/common/Settings';
@@ -73,7 +73,8 @@ class App {
 
   static async open(puts: [string, preferences.ValueType][]): Promise<App> {
     const delegator = abilityDelegatorRegistry.getAbilityDelegator();
-    await delegator.startAbility({ bundleName: BUNDLE, abilityName: 'EntryAbility' });
+    // as the keyboard asks for the first page, which no guide of a new install then covers
+    await delegator.startAbility({ bundleName: BUNDLE, abilityName: 'EntryAbility', parameters: { 'page': HOME_PAGE } });
     let seen: UIAbility | undefined = undefined;
     for (let i = 0; i < 100 && seen?.context.abilityInfo.name !== 'EntryAbility'; i++) {
       await pause(100);

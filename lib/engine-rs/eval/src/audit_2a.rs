@@ -221,7 +221,7 @@ impl Bench {
         let options: Vec<(String, String)> = options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
         said(t.set_options(&self.level, &options));
         said(t.show_whole_list());
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
     }
 
     /// Two-character words and how they are typed, likeliest first.
@@ -395,12 +395,12 @@ struct Doc(String);
 
 impl Doc {
     fn new(t: &mut Typist) -> Doc {
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
         Doc(String::new())
     }
 
     fn told(&self, t: &mut Typist) {
-        said(t.field(&self.0, false, true));
+        said(t.field(&self.0, None, false, false, true));
     }
 
     fn word(&mut self, t: &mut Typist, w: &(String, String)) -> usize {
@@ -485,7 +485,7 @@ fn run(b: &mut Bench) -> Result<()> {
         for round in 0..b.rounds.div_ceil(20) {
             let mut t = b.typist(rec, &[("Prediction", "False")]);
             said(t.set_method(im::WUBI, true));
-            said(t.field("", true, true));
+            said(t.field("", None, false, true, true));
             for line in lines.iter().cycle().skip(round).take(lines.len()) {
                 for c in line.chars() {
                     let c = c.to_string();
@@ -595,7 +595,7 @@ fn grouped(b: &mut Bench) -> Result<()> {
             warm(&t);
             if nine {
                 said(t.set_nine(true));
-                said(t.field("", true, true));
+                said(t.field("", None, false, true, true));
             }
             let c = |code: i32| Key::Char(char::from_u32(code as u32).expect("a code"));
             // letters first, so the models and the index are no part of it
@@ -631,7 +631,7 @@ fn stroke(b: &mut Bench) -> Result<()> {
     said(t.reset());
     for _ in 0..b.rounds.div_ceil(4) {
         b.sheet.of("to 笔画", || said(t.set_method(im::STROKE, true)));
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
         b.sheet.of("stroke 1", || said(t.key(k("h"), true)));
         b.sheet.of("stroke 2", || said(t.key(k("s"), true)));
         b.sheet.of("the first 分词", || said(t.key(k("split"), true)));
@@ -644,7 +644,7 @@ fn stroke(b: &mut Bench) -> Result<()> {
         b.sheet.of("the second 分词", || said(t.key(k("split"), true)));
         said(t.reset());
         said(t.set_method(im::PINYIN, true));
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
     }
     let data = engine::data(&b.pinyin())?;
     let index = engine::index(data);
@@ -679,7 +679,7 @@ fn table(b: &mut Bench) -> Result<()> {
         for i in 0..b.rounds.div_ceil(4) + 1 {
             let nth = if i == 0 { ", the first time" } else { "" };
             b.sheet.of(format!("{rec}: to 五笔{nth}"), || said(t.set_method(im::WUBI, true)));
-            b.sheet.of(format!("{rec}: the field told{nth}"), || said(t.field("", false, true)));
+            b.sheet.of(format!("{rec}: the field told{nth}"), || said(t.field("", None, false, false, true)));
             b.sheet.of(format!("{rec}: key 1{nth}"), || said(t.key(Key::Char('w'), true)));
             b.sheet.of(format!("{rec}: key 2{nth}"), || said(t.key(Key::Char('q'), true)));
             said(t.reset());
@@ -732,7 +732,7 @@ fn merged(b: &mut Bench) -> Result<()> {
         let none = Merged { dictionary: None, token: String::new(), stale: false, pending: false, unindexed: false };
         said(t.set_additions_merged("", "", "", if with { &seen } else { &none }));
         said(t.set_method(im::STROKE, true));
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
         warm(&t);
         for round in 0..b.rounds {
             for (i, key) in ["h", "s", "split", "p", "n", "split", "s"].into_iter().enumerate() {
@@ -750,7 +750,7 @@ fn table_keys(b: &mut Bench) -> Result<()> {
     for rec in ["rec0", "rec5k", "imp10k", "imp100k"] {
         let mut t = b.typist(if rec == "rec0" { "" } else { rec }, &[]);
         said(t.set_method(im::WUBI, true));
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
         for round in 0..b.rounds.div_ceil(20) + 1 {
             for a in b'a'..=b'y' {
                 for (i, c) in [a, b'a' + (a * 7 + 3) % 25, b'a' + (a * 3 + 11) % 25].into_iter().enumerate() {
@@ -907,7 +907,7 @@ fn glide(b: &mut Bench) -> Result<()> {
             }
         }
         path.extend([points[points.len() - 1].0, points[points.len() - 1].1]);
-        said(t.field("今天", true, true));
+        said(t.field("今天", None, false, true, true));
         let n = spelled.len();
         let of = match n {
             ..=5 => "3-5 keys",
@@ -924,7 +924,7 @@ fn glide(b: &mut Bench) -> Result<()> {
         b.sheet.of(format!("{level} {of}: the path read"), || said(e.glide(time(), im::PINYIN.into(), g)));
         b.sheet.of(format!("{level} {of}: the glide, all"), || said(t.glide(path, &centres, (false, false), true)));
         said(t.reset());
-        said(t.field("今天", true, true));
+        said(t.field("今天", None, false, true, true));
         let mut before = Took::default();
         for (i, c) in spelled.chars().enumerate() {
             let (_, one) = took(|| said(t.key(Key::Char(c), true)));
@@ -949,7 +949,7 @@ fn phrases(b: &mut Bench) -> Result<()> {
         let mut t = b.typist("rec5k", &[]);
         said(t.set_additions(&text, "", ""));
         said(t.set_nine(true));
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
         warm(&t);
         for (i, (_, s)) in words.iter().take(b.rounds + 3).enumerate() {
             for (k, c) in s.chars().enumerate() {
@@ -1083,7 +1083,7 @@ fn english(b: &mut Bench) -> Result<()> {
         }
         if block {
             said(t.set_method(im::ENGLISH, true));
-            said(t.field("", true, true));
+            said(t.field("", None, false, true, true));
             let mut done = 0;
             for w in ["the", "information", "about", "international", "should", "probably", "something", "different"] {
                 let shown = keys(&mut t, &w[..w.len() - 1]);
@@ -1105,7 +1105,7 @@ fn english(b: &mut Bench) -> Result<()> {
         }
         let name = format!("{added} words added{}", if block { ", 8 common ones blocked" } else { "" });
         said(t.set_method(im::ENGLISH, true));
-        said(t.field("", true, true));
+        said(t.field("", None, false, true, true));
         for (keyboard, round) in
             ["full", "nine"].iter().flat_map(|k| (0..b.rounds.div_ceil(5) + 1).map(move |r| (*k, r)))
         {
@@ -1217,7 +1217,7 @@ fn whose(b: &mut Bench) -> Result<()> {
         warm(&t);
         if nine_on {
             said(t.set_nine(true));
-            said(t.field("", true, true));
+            said(t.field("", None, false, true, true));
         }
         let mut n = 0;
         let mut total = 0;

@@ -300,6 +300,18 @@ take it from the board's brightness to its own (`PictureWindow.seeThroughDarken`
 `AnimatedWebp`), or not decoded as an animation, is drawn as a still picture (its cuts, as any picture), a warning as the
 pack is imported (`theme_pack_animated_still`). Elsewhere (the settings' preview, thumbnails, the voice glass, the
 floating code strip) it is still. `AnimatedPictureTest`.
+HarmonyOS (`ime/MovingPicture.ets`): `MovingGround` lies under the bar and the keys, whose canvases draw nothing of the picture
+but the darkening (`ThemeFiles.seeThrough`) once a frame is there. One frame at a time is decoded by the file's own times
+(`animated_webp.rs`: Kotlin's limits and `seeThroughDarken`, the delays and the loop count besides), on the system's image
+threads, and only while the keyboard shows and the scene's own ground is the picture (`KeyboardActs.rebuild` tells it each
+scene built, so at each field too, its settings just read: `@floating` or `@landscape` may give another ground); it stops and
+starts as `KEY_EFFECTS.on` allows. The theme's guard (`themes/src/guard.rs`) trusts a theme at its first frame, seconds before
+the last one here is decoded, so the picture has a mark of its own (`theme-moving-drawing`) through its first loop, taken away as
+the keyboard hides or its page goes (`YoumoIme`); two starts in a row that find one leave that file still (`theme-moving-stopped`) till the
+theme is imported anew, and nobody is told. Measured on
+the emulator, 2026-12-25, the keyboard's process with 720x600: 152–153 MB with the still picture, 158–162 MB with 24 frames,
+162–166 MB with 300; 17–60 % of a core while shown, against none, and none hidden or with the screen off. ArkUI's own `Image` of the file took the same, but cannot be stopped.
+`BoardsHarness`, `guard.rs`'s tests, `Themes.test.ets`.
 
 A theme's `<pet>` (063, `input/pet/`, docs/theme-pet.md): `PetHost` puts a `PetView` of its own box over a corner of the keys or at the bar's end (the bar given the room by a margin), told each key through `CommonKeyActionListener.pet` (`PetTriggers`); `PetFrames` decodes the sheets once off the main thread within 6 MB (3 MB on `LowMemory`), `PetMachine` (keyboard-scene) picks each frame, and it stands still with `KeyMotionSwitch` off, hidden over other windows, with the keyboard (the window visibility told, pitfalls.md "A hidden keyboard is told GONE by hand") and as input finishes (not between fields), and till the next start: a keys' window remade with the keyboard down (a setting changed) leaves it hidden. No `<pet>`, nothing made.
 
@@ -2503,6 +2515,14 @@ not saved leaves its slot and every setting for the next start. A Monet theme in
 (`ThemeLookMigration.MONET_KEY`), and Monet's look (`Theme.Builtin.followsSystem`) is the defaults with them
 (`ThemeLookMigration.monetLook`). The page's 按键样式 has four settings of its own, new keys (`key_border_choice`, `key_h_spacing_choice`, `key_v_spacing_choice`, `key_radius_choice`; not 0.5.0's, which the migration reads): each 跟随主题 (the default) or a value over the theme's `blocks`, the across or the up-and-down half of `gap` (`h`/`hLand`, `v`/`vLand`), `radiusDp` (ime-core's `KeyStyleChoice`; a block theme made flat gets a transparent bar's colour, as `LegacyLook.applyTo`); then a line on what following means (标点位置 moved to 按键). 0.5.2 had one spacing, `key_spacing_choice`: `ThemePrefs.migrateKeySpacing` (from `ThemeManager.prefs`, at every start, so a restored backup's too) moves it into both, each the same level by name, a stored one kept, the old key dropped (`KeySpacingMigrationTest`). The levels are stored by enum name, so one added keeps the others' meaning: 纵向's 很紧凑 (`VeryCompact`, 0.6.1, `KeyStyleChoice.V_VERY_COMPACT`, 2 dp upright and on its side, as 横向's 紧凑) is up and down only, and a version without it reads it as following and writes 跟随主题 back over it (`readOrReset`): reset there, not kept. At the keyboard height 紧凑 the room above and below a key is `Gap.vCompact`/`vLandCompact` (keyboard-scene, `Gap.COMPACT_V_PERCENT` of it), which `LookTheme` writes as `@compact key` and `@compact @landscape key` insets, so it holds for the theme's gap and a chosen level alike, and the keys get the room (the board's height is the level's); the built-in theme files carry the two lines (`BuiltinThemeEquivalenceTest`). A 4.0 pack gets the key style settings key by key in the scene (`Env.keyStyle`, below), the vertical level shrunk at 紧凑 by `Gap.compact` there too; at 跟随主题 it is drawn as its file says and its author writes `@compact key`.
 
+HarmonyOS has no Monet theme, and `system()` in a theme takes its fallback (gap P90). Looked into 2026-12-25: an app may call
+only `wallpaper.getColors` (no permission, deprecated since API 9); its successor `getColorsSync` is the system apps' alone. In
+OpenHarmony's source the old call has no such check and gives one colour, the wallpaper's main one. The emulator (6.1.0.126, API
+24) cannot tell what a phone does: `canIUse` says the wallpaper is there, but the module is undefined and a call throws, so any
+use has to be guarded or the keyboard crashes. To be tried on a phone: whether the module is there, whether `getColors` answers a
+third-party keyboard, whether the colour is the wallpaper's or a constant, and whether `on('colorChange')` tells of a new one. No
+answer there, and the gap becomes 做不到.
+
 ### Drawing a theme
 
 All the keyboard draws reads `ThemeManager.shownLook(theme)`: the theme's look under the 按键样式 settings (the theme's own when all follow it; one cached look, the same object while the theme's look and the settings stay, as `ThemeAssets` keys on it). Every reader under `input/` and the theme page's preview use it, even those that read colours only, so a guard test (`KeyStyleThemeTest`) can forbid `.look` there. A theme's thumbnail, export, save and the migration read `Theme.look`, the theme's own.
@@ -2941,6 +2961,26 @@ nothing of 正在更新, a start of the app or a restore does only what is owed.
 the iPhone's picker gives one coordinated to be there whole, HarmonyOS's one of its file system, neither a pipe as an Android provider may. `-importBase` and `-holdImport <file>` (Debug) are the UI test's.
 Tests: `base_dictionaries_tests.rs`, `RestoresHarness/theBasesPageMakesADamagedFileAgain`, `tests/word_pages.rs`, `import_work.rs`, `WordPagesTests`, and SettingsUITests'
 testEnglishWords, testPhrasesPickedDeletedAndTakenBack, testWordFiles, testABaseImportCancelled.
+
+### Where the keyboard was last at
+
+A system stops the keyboard's process often, so where a panel was left is a setting, not a field of the panel: the symbol
+panel's lock (`symbol_panel_locked`) and category (`symbol_panel_category`), the clipboard's page (`clipboard_page`), which
+of emoji and emoticons the emoji button opens (`last_picker_type`: moved by a key that names its panel, `picker:Emoticon`,
+not by the 表情 and 颜文字 commands), and the lone hardware keyboard button's place where no cursor is told
+(`keyboard_button_x`, `_y`, fractions of the screen). Each is written as the user changes it, never at a key, and says
+nothing of what was typed, so any field may write it. The lock and the button's place are the user's choice and are in a
+backup; the others are this install's own (`plain.rs`'s `LOCAL`), 展开候选's filter kind with them.
+
+The clipboard opens on the page kept unless something was copied since it was left (`clipboard_pages::opening`; both counts
+begin again with the process): Android and HarmonyOS. iPhone turns to 最近 as it reads a new copy.
+
+HarmonyOS's two processes each write a file of their own: the lock and the button go by `KeyboardPicks` (the app takes them
+over as it writes one of those keys, a backup reads them through), the page and the panel are the keyboard's file's alone
+(`IME_KEYS`). Tests: `KeyboardPicks.test.ets`, `float_door.rs`, PAN-190, PAN-191.
+
+What is picked in this app's own boxes is not among the recently used (`CapabilityFlags.forField`, HarmonyOS's
+`Typing.keepsRecent`), as nothing there is learned.
 
 ## Permissions and privacy
 

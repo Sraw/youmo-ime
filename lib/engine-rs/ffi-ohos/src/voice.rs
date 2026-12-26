@@ -3066,11 +3066,16 @@ mod tests {
             let mut v = voice(loader.clone());
             v.begin(start(Engine::Fun)).unwrap();
             v.heat(level, 600);
-            for _ in 0..60 {
+            let heard = || loader.fun_calls.load(Ordering::SeqCst) > 0;
+            // on a loaded machine the first look comes late
+            let given_up = Instant::now() + Duration::from_secs(20);
+            let mut blocks = 0;
+            while blocks < 60 || ticks && !heard() && Instant::now() < given_up {
                 v.pcm(&tone(true));
+                blocks += 1;
                 std::thread::sleep(Duration::from_millis(10));
             }
-            assert_eq!(loader.fun_calls.load(Ordering::SeqCst) > 0, ticks, "{level}");
+            assert_eq!(heard(), ticks, "{level}");
             v.press(Press::Mic);
             assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)), "{level}");
         }

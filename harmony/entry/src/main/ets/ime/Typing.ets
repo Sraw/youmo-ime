@@ -26,12 +26,13 @@ import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import { withLayoutGestures } from '../common/LayoutGestures';
 import { schemeRead } from '../common/Schemes';
 import {
-  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
+  CLIP_PAGE_LEFT, DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, LAST_PICKER, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   SYSTEM_ROWS,
   ZHUYIN_TOLD,
   ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
+import { BUTTON_X, BUTTON_Y, SYMBOLS_LOCKED } from '../common/KeyboardPicks';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';
 import { onStoreWanted } from '../common/StoreCalls';
@@ -813,9 +814,9 @@ export class Typing {
     return Typing.passwordField || Typing.terminalField;
   }
 
-  /** Whether what is picked here may stand among the recently used. */
+  /** Whether what is picked here may stand among the recently used: not this app's own boxes, as on Android. */
   static keepsRecent(): boolean {
-    return !Typing.closedField;
+    return !Typing.closedField && !Typing.ownField();
   }
 
   static inTerminal(): boolean {
@@ -1748,7 +1749,7 @@ export class Typing {
       Typing.endMarks();
     }
     if (moved || (slid && !Typing.composing())) {
-      Typing.endInput(moved && newBegin === newEnd && Typing.writtenFor.moved());
+      Typing.endInput(moved && newBegin === newEnd && Typing.writtenFor.moved(), true);
       Typing.sayUnwritten();
     } else {
       Typing.writtenFor.told(Typing.editing.settled());
@@ -1897,8 +1898,9 @@ export class Typing {
     Typing.shown.capsTold++;
   }
 
-  // what is written on the keys goes in where it may, else is offered; what is typed is dropped
-  private static endInput(goesIn: boolean): void {
+  // what is written on the keys goes in where it may, else is offered; what is typed is dropped. [moved]: by the cursor, in
+  // the same field; another field starts the engine anew, which reads an edited 双拼 scheme then
+  private static endInput(goesIn: boolean, moved: boolean = false): void {
     const engine = Typing.engine;
     if (Typing.ink !== undefined && engine !== undefined && Typing.client !== undefined && !Typing.english() &&
       !Typing.passwordField && Typing.composing()) {
@@ -1923,7 +1925,7 @@ export class Typing {
         }
       }
     }
-    Typing.clear(true);
+    Typing.clear(moved);
   }
 
   /** A key goes to the app itself, whose Return may send: what waits is not judged. */
@@ -4723,6 +4725,42 @@ export class Typing {
     Typing.settings.zonesHint = hint;
     Typing.store?.put(ZONES_HINT, Typing.settings.zonesHintKept(hint))
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'zones hint: %{public}s', e.message));
+  }
+
+  private static left(key: string, value: string): void {
+    Typing.store?.put(key, value).catch((e: Error) => hilog.error(DOMAIN, TAG, '%{public}s: %{public}s', key, e.message));
+  }
+
+  /** The clipboard's page last open, by its name. */
+  static keepClipPage(page: string): void {
+    if (page !== Typing.settings.clipboardPage) {
+      Typing.settings.clipboardPage = page;
+      Typing.left(CLIP_PAGE_LEFT, page);
+    }
+  }
+
+  /** The panel a key of its own opened: the emoji key's from then on. */
+  static keepPicker(board: string): void {
+    if (board !== Typing.settings.lastPicker) {
+      Typing.settings.lastPicker = board;
+      Typing.left(LAST_PICKER, board);
+    }
+  }
+
+  private static leftPicks(puts: LayoutWrite[]): void {
+    Typing.store?.keyboards(puts).catch((e: Error) => hilog.error(DOMAIN, TAG, '%{public}s: %{public}s', puts[0][0], e.message));
+  }
+
+  static lockSymbols(on: boolean): void {
+    Typing.settings.symbolsLocked = on;
+    Typing.leftPicks([[SYMBOLS_LOCKED, on]]);
+  }
+
+  /** Where the lone hardware keyboard button was let go of, fractions of the screen. */
+  static keepButton(x: number, y: number): void {
+    Typing.settings.buttonX = x;
+    Typing.settings.buttonY = y;
+    Typing.leftPicks([[BUTTON_X, x], [BUTTON_Y, y]]);
   }
 
   // SYSTEM_ROWS, as the panel is told of it
