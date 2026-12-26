@@ -608,6 +608,20 @@ async function main() {
     await js(`document.getElementById('undo').click()`);
     await wait(300);
     check(/字体「cut\.ttf」读不出来/.test(cutShort) && !/读不出来/.test(await js(`document.getElementById('problems').textContent`)), 'a font that does not read: said, and gone with it: ' + cutShort);
+    // the theme's own icon: its picture made once, not again at every key tapped
+    await put('换…', 'mine.png', 'window.__red');
+    const thumb = `document.querySelector('#tab-text [data-icon] img.icon-thumb')`;
+    const reddened = await js(`${thumb}?.src`);
+    await js(`(() => { window.__drawn = 0; const to = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (...a) { window.__drawn++; return to.apply(this, a); }; })()`);
+    await touchKey(0.25, 0.4);
+    await touchKey(0.65, 0.4);
+    const drawnAgain = await js(`window.__drawn`);
+    await put('换…', 'mine.png', 'window.__blue');
+    const blued = await js(`${thumb}?.src`);
+    check(/^data:image/.test(reddened) && drawnAgain === 0 && /^data:image/.test(blued) && blued !== reddened, '换图标: the picture beside it not encoded again at a tap (' + drawnAgain + '), another picture shown for it');
+    await js(`document.getElementById('undo').click(); document.getElementById('undo').click()`);
+    await wait(300);
+    check(await source() === unlettered, 'and both taken back');
 
     await js(`document.querySelector('[data-tab=keys]').click()`);
     await range('all');
