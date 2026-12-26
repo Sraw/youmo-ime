@@ -394,7 +394,7 @@ final class FullAccessHarnessTests: HarnessCase {
     func testQuickPhrasesSayWhy() throws {
         try launch()
         let book = try QuickPhrases(host: XCTUnwrap(ClipStore.host))
-        let mine = QuickPhrase(key: "yi", content: "甲甲", note: "", folder: "")
+        let mine = QuickPhrase(key: "yi", content: "甲甲", note: "", folder: "", variables: false)
         _ = try book.put(old: nil, phrase: mine, now: ClipStore.now)
         h.hide()
         try group(writable: false)
