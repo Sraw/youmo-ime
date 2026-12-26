@@ -91,6 +91,13 @@ so a board docked at a side is built at its own width, as Android's and HarmonyO
 the first's, which passes on what it is told itself (`themeChanged`, `letGo`, `leaves`, `memoryShort`). `CandidateBar.beside` puts the bar over the keys, for 单手 and a dock alike. There is no floating: a
 backup's shows what is under it (`shell_style::docked`) and stays stored.
 
+`SceneView` and HarmonyOS's `KeyboardActs` keep the last four scenes built, as Android's `SceneBoard` (`KeptScenes` on both): typing goes
+back and forth between two or three. One is known by its theme, its layout, its measurer (on the iPhone the theme holds the sizes) and its
+env's text, its maps written in one order: whatever else the keys come to be drawn of goes into the env. The time in a key's corner is
+in the env's marks; as it turns only those keys are changed (`turnCorners`), on HarmonyOS in place, so the kept ones go then. Memory
+running short drops them on the iPhone. There `SceneView.atOnce` builds once for several settings (a field's start, another input method, an
+engine's reply): in it the scene is still the last one.
+
 ## Processes and threads
 
 One process. Inside it:
