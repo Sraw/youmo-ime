@@ -296,7 +296,9 @@ abstract class BaseKeyboard(
         override fun swipeText(def: KeyDef) = def.shortcut?.let { resolving.swipe(it, placeholderOf(def)) } ?: SwipeChoice.BuiltIn
         override fun onAction(action: KeyAction, source: KeyActionListener.Source) = this@BaseKeyboard.onAction(action, source)
         override fun onPopupAction(action: PopupAction) = this@BaseKeyboard.onPopupAction(action)
-        override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) = this@BaseKeyboard.onPopupChangeFocus(key, x, y)
+        override fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) {
+            this@BaseKeyboard.onPopupChangeFocus(key, x, y)
+        }
         override fun onPopupTrigger(key: KeyRef, cancelled: Boolean) = this@BaseKeyboard.onPopupTrigger(key, cancelled)
         override fun lines(steps: Int) = this@BaseKeyboard.lines(steps)
         override fun marksChanged() = canvas?.invalidateScene() ?: Unit
@@ -565,8 +567,8 @@ abstract class BaseKeyboard(
         key.gestureListener = { k, event ->
             when (event.type) {
                 GestureType.Down -> false.also { longPopup.shown = false }
-                // the popup's: a finger gone far and back would let go of the key's look, as no tap
-                GestureType.Move -> longPopup.shown.also { onPopupChangeFocus(k.ref, event.x, event.y) }
+                // the popup's, if one opened: a finger gone far and back would let go of the key's look, as no tap
+                GestureType.Move -> onPopupChangeFocus(k.ref, event.x, event.y)
                 GestureType.Up -> onPopupTrigger(k.ref, event.cancelled)
                 else -> false
             } || old?.invoke(k, event) ?: false
@@ -775,9 +777,9 @@ abstract class BaseKeyboard(
         popupActionListener?.onPopupAction(action)
     }
 
-    private fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float) {
-        popupActionListener?.onPopupAction(PopupAction.ChangeFocusAction(key, x, y))
-    }
+    /** Whether a popup is up for [key]. */
+    private fun onPopupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean =
+        PopupAction.ChangeFocusAction(key, x, y).also { popupActionListener?.onPopupAction(it) }.outShown
 
     private fun onPopupTrigger(key: KeyRef, cancelled: Boolean): Boolean {
         if (cancelled) {

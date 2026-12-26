@@ -459,6 +459,8 @@ class PopupComponent :
     }
 
     private fun showPopupContainer(key: KeyRef, ui: PopupContainerUi, widget: String) {
+        // a second finger held on the key opens its own
+        showingContainerUi.remove(key)?.let { goAway(it.root, atOnce = true) {} }
         // a scene's room round it for its shadow: its box where the views' would be
         val out = (ui.root as? PopupSceneView)?.outset ?: NO_OUTSET
         root.apply {
@@ -553,7 +555,10 @@ class PopupComponent :
     val listener = PopupActionListener { action ->
         with(action) {
             when (this) {
-                is PopupAction.ChangeFocusAction -> showingContainerUi[key]?.changeFocus(x, y)
+                is PopupAction.ChangeFocusAction -> showingContainerUi[key]?.let {
+                    it.changeFocus(x, y)
+                    outShown = true
+                }
                 is PopupAction.DismissAction -> dismissPopup(key)
                 is PopupAction.PreviewAction -> showPopup(key, content, bounds)
                 is PopupAction.PreviewUpdateAction -> updatePopup(key, content, words)

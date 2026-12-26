@@ -170,6 +170,17 @@ class PopupComponentTest {
         assertEquals(keys.sceneWidth + out.left + out.right, keys.width)
     }
 
+    @Test
+    fun aSecondFingerHeldOnTheKeyLeavesNoListBehind() {
+        send(PopupAction.ShowKeyboardAction(SCENE, five, key))
+        send(PopupAction.ShowKeyboardAction(SCENE, five, key))
+        assertEquals(1, popup.root.childCount)
+        send(PopupAction.ShowMenuAction(SCENE, menu, key))
+        assertEquals(1, popup.root.childCount)
+        popup.dismissAll()
+        assertEquals(0, popup.root.childCount)
+    }
+
     // what the engine cannot make (logged) is no popup, never one not drawn that a lift still types
     @Test
     fun aPopupTheEngineCannotMakeIsNoneAndALiftTypesNothing() {
@@ -187,7 +198,7 @@ class PopupComponentTest {
             send(PopupAction.ShowKeyboardAction(SCENE, five, key))
             send(PopupAction.ShowMenuAction(SCENE, menu, key))
             assertEquals(0, popup.root.childCount)
-            send(PopupAction.ChangeFocusAction(SCENE, 200f, 0f))
+            assertFalse(PopupAction.ChangeFocusAction(SCENE, 200f, 0f).also { send(it) }.outShown)
             val lift = PopupAction.TriggerAction(SCENE).also { send(it) }
             assertEquals(null, lift.outAction)
             assertFalse(lift.outConsumed)

@@ -64,6 +64,8 @@ sealed class PopupAction {
         override val key: KeyRef,
         val x: Float,
         val y: Float,
+        /** Whether a popup is up for [key]: a long press may have none to show. */
+        var outShown: Boolean = false,
     ) : PopupAction()
 
     data class TriggerAction(

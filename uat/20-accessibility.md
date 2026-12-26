@@ -194,4 +194,4 @@
 - **操作**：摸到 `2`，在读屏的操作里选「编辑这个键的长按」；再摸回车、空格、退格看它们的操作。
 - **预期**：打开 **按键字符和快捷键** 里 `2` 的编辑框；回车、空格、退格没有这一项。
 - **JVM**：KeyListPencilTest.aScreenReaderEditsItFromTheKey
-- **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardHarness.theReaderEditsAListFromItsKey。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeysHarness.theReaderEditsAListFromItsKey。

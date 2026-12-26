@@ -627,7 +627,7 @@ and where it opens `place_of`; the settings' own preview (`menu_editor.rs`) asks
 `SettingsRoute.KeyList`, which `PopupOverridesFragment` opens once; HarmonyOS: `KeyboardActs.listEdited`/`editList`, `PanelAsk.list`,
 `KeySwipes.openAsked`. TalkBack and HarmonyOS's reader get it as an action of the key. iPhone has none: a keyboard may open no app
 (App Review 4.4.1). A change of the rule changes all of these and docs/keyboard.md. Tested by `popup_open.rs`, `edited_from_the_keyboard.rs`,
-`scene/tests/popups.rs`, `KeyListPencilTest` and HarmonyOS's `KeyboardHarness` (KB-550, AX-45). A table's letters keyboard is told by the engine
+`scene/tests/popups.rs`, `KeyListPencilTest` and HarmonyOS's `KeysHarness` (KB-550, AX-45). A table's letters keyboard is told by the engine
 (`EngineState.tableKeyboard`, ime-core's `TableKeyboard`, set in `EngineBridge.followed` after each
 answer and context, not for an input method latched unloadable; its code keys once its session is made,
 the roots and 拼 key from the settings alone): a code key of its own that no letter types (`RustKeyRules.tableExtra`: 二笔's `;` in that slot, 仓颉's `*` in the

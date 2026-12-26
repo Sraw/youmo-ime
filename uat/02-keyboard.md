@@ -1639,7 +1639,7 @@
   5. 都有，不超出键盘能画的地方；上面放不下时没有铅笔，字还是原来的位置。
 - **JVM**：KeyListPencilTest.aKeyOverTheListOpensItsEditor、letGoWhereItOpenedTheFirstIsTyped、whatHasNoListOfItsOwnHasNoPencil；PopupOverridesFragmentTest.thePencilsKeyIsOpenOnce
 - **Rust**：`popup_open.rs` 的 `the_pencil_is_a_key_over_the_top_row_wherever_across`、`over_two_rows_neither_drawn_picks_the_pencil`；`edited_from_the_keyboard.rs`
-- **鸿蒙**：`harmony/tools/harness.sh` 的 KeyboardHarness.thePencilOverAListOpensItsEditor。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeysHarness.thePencilOverAListOpensItsEditor。
 
 ### KB-551 [P1] 长按弹出后往下滑出这个键：不选但还开着，滑回来接着选
 

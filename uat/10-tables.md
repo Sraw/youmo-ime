@@ -234,9 +234,9 @@
 
 ### TBL-50 [P1] 二笔码表里的 ; 键在键盘上
 - **前提**：B0-二笔。
-- **操作**：看 L 右边（截图）；点 h l，点那个 `;` 键。
-- **预期**：L 右边有 `;` 键（二笔的编码里有 ;，原来只能按实体键盘）；点 `;` 后「号」直接上屏（hl; 是「号」唯一的编码）。五笔、拼音的键盘没有这个键。
-- **JVM**：`TablesKeysUatTest.erbisSemicolonHasAKey`（; 键出现、点它发出 ;；五笔没有，Roborazzi 金图）+ `TablesUatTest.erbisSemicolonTypesItsCode`（:lib:ime-eval:uatTest，真数据，hl; 上屏「号」）；设备上不跑。
+- **操作**：看 L 右边（截图）；点 h l，点那个 `;` 键；再按住它一会儿，手指轻轻动一下，松手。
+- **预期**：L 右边有 `;` 键（二笔的编码里有 ;，原来只能按实体键盘）；点 `;` 后「号」直接上屏（hl; 是「号」唯一的编码）；按住的那次没有字可弹，松手也打出 `;`。五笔、拼音的键盘没有这个键。
+- **JVM**：`TablesKeysUatTest.erbisSemicolonHasAKey`（; 键出现、点它发出 ;；五笔没有，Roborazzi 金图）、`aKeyOfNoListHeldTypesItself` + `TablesUatTest.erbisSemicolonTypesItsCode`（:lib:ime-eval:uatTest，真数据，hl; 上屏「号」）；设备上不跑。
 - **iOS**：BoardsUatHarnessTests.testErbisSemicolon。
 
 ### TBL-51 [P2] 紧凑高度时五笔「全部字根」显示成键名
