@@ -297,6 +297,13 @@ take it from the board's brightness to its own (`PictureWindow.seeThroughDarken`
 `AnimatedWebp`), or not decoded as an animation, is drawn as a still picture (its cuts, as any picture), a warning as the
 pack is imported (`theme_pack_animated_still`). Elsewhere (the settings' preview, thumbnails, the voice glass, the
 floating code strip) it is still. `AnimatedPictureTest`.
+HarmonyOS (`ime/MovingPicture.ets`): `MovingGround` lies under the bar and the keys, whose canvases draw nothing of the picture
+but the darkening (`ThemeFiles.seeThrough`) once a frame is there. One frame at a time is decoded by the file's own times
+(`animated_webp.rs`: Kotlin's limits and `seeThroughDarken`, the delays and the loop count besides), on the system's image
+threads; it stops and starts as `KEY_EFFECTS.on` allows, read with each field, and as the keyboard hides and shows. Measured on
+the emulator, 2026-12-25, the keyboard's process with 720x600: 152–153 MB with the still picture, 158–162 MB with 24 frames,
+162–166 MB with 300; 17–60 % of a core while shown, against none, and none hidden or with the screen off. ArkUI's own `Image` of the file took the same, but cannot be stopped.
+`BoardsHarness`.
 
 A theme's `<pet>` (063, `input/pet/`, docs/theme-pet.md): `PetHost` puts a `PetView` of its own box over a corner of the keys or at the bar's end (the bar given the room by a margin), told each key through `CommonKeyActionListener.pet` (`PetTriggers`); `PetFrames` decodes the sheets once off the main thread within 6 MB (3 MB on `LowMemory`), `PetMachine` (keyboard-scene) picks each frame, and it stands still with `KeyMotionSwitch` off, hidden over other windows, with the keyboard (the window visibility told, pitfalls.md "A hidden keyboard is told GONE by hand") and as input finishes (not between fields), and till the next start: a keys' window remade with the keyboard down (a setting changed) leaves it hidden. No `<pet>`, nothing made.
 

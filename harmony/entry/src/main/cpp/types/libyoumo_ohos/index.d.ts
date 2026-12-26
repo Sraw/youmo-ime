@@ -1603,7 +1603,20 @@ export interface ScenePicture {
   landscape?: string;
   blurDp: number;
   brightness: number;
+  /** The animated file it is cut from, where the theme has it move. */
+  moving?: string;
 }
+
+/** A moving picture's frames: each one's time on the screen (ms), and how many times over they play (0 for ever). */
+export interface MovingFrames {
+  delays: number[];
+  plays: number;
+}
+
+/** The frames of the animated WebP file by its header; null past a theme's limits, and it is drawn still. */
+export function movingFrames(file: string): MovingFrames | null;
+/** How much (%) what shows a moving picture at brightness % darkens the frames under it, themselves at board %. */
+export function seeThroughDarken(board: number, brightness: number): number;
 
 /** A layout and the fragments it includes (by id), each as its file's text. */
 export class SceneLayout {

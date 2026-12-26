@@ -8,7 +8,7 @@ use youmo_scene::layout::pack_layouts;
 use youmo_scene::skin::Reason;
 use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::pixels::Pixels;
-use youmo_scene::theme::{raster_icon, reader};
+use youmo_scene::theme::{animated_webp, raster_icon, reader};
 use youmo_themes::png::png;
 use youmo_themes::{
     APP_VERSION, Codec, Copy, Drawn, Import, Layouts, Opened, Refused, delete, drawn, export, file_names, give_up,
@@ -221,6 +221,26 @@ fn what_the_keyboard_leaves_out_is_said() {
     let o =
         p.open(&p.file("b.theme", &[("theme.xml", effect.as_bytes()), ("r.png", &png(&Pixels::new(4, 4)))])).unwrap();
     assert!(o.effects && !o.pet);
+}
+
+// @Uat("ST-693")
+#[test]
+fn a_moving_picture_past_its_limits_is_said_to_be_drawn_still() {
+    let p = Phone::new();
+    let said = |name: &str, moving: &[u8]| {
+        let picture =
+            "<picture src=\"b.webp\" animated=\"true\"><cut orientation=\"portrait\" file=\"s.png\"/></picture>\n";
+        let (theme, still) = (pixel(name, picture), png(&Pixels::new(4, 4)));
+        let files: &[(&str, &[u8])] = &[("theme.xml", theme.as_bytes()), ("b.webp", moving), ("s.png", &still)];
+        let o = p.open(&p.file(&format!("{name}.theme"), files)).unwrap();
+        said::confirm(&o, &said::Shows { picture: true, ..IPHONE })
+    };
+    assert!(!said("a", &animated_webp::sample(720, 480, &[50, 50], 0)).contains("动态背景图"));
+    let past = said("b", &animated_webp::sample(1080, 720, &[50, 50], 0));
+    assert!(
+        past.contains("动态背景图将显示为静态图：不是动画 WebP，或超过 4 MB、边长 720 像素、300 帧、每秒 20 帧"),
+        "{past}"
+    );
 }
 
 #[test]

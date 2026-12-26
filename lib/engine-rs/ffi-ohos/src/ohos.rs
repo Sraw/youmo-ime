@@ -1667,6 +1667,27 @@ pub struct ScenePicture {
     pub landscape: Option<String>,
     pub blur_dp: f64,
     pub brightness: f64,
+    /// the animated file it is cut from, where the theme has it move
+    pub moving: Option<String>,
+}
+
+/// A moving picture's frames: each one's time on the screen (ms), and how many times over they play (0 for ever).
+#[napi(object)]
+pub struct MovingFrames {
+    pub delays: Vec<u32>,
+    pub plays: u32,
+}
+
+/// The frames of the animated WebP [file] by its header; null past a theme's limits, and it is drawn still.
+#[napi(catch_unwind)]
+pub fn moving_frames(file: String) -> Option<MovingFrames> {
+    scene::moving_frames(&file).map(|h| MovingFrames { delays: h.delays, plays: h.plays })
+}
+
+/// How much (%) what shows a moving picture at [brightness] % darkens the frames under it, themselves at [board] %.
+#[napi(catch_unwind)]
+pub fn see_through_darken(board: f64, brightness: f64) -> f64 {
+    youmo_scene::theme::animated_webp::darken(board, brightness)
 }
 
 /// The bar's ground: [color] alone, or, [picture] set, the picture's part (blur in dp, brightness in %, [over] laid on
@@ -2674,6 +2695,7 @@ impl SceneTheme {
             landscape,
             blur_dp,
             brightness,
+            moving: scene::moving_picture(&self.0),
         })
     }
 

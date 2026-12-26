@@ -18,7 +18,7 @@ use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::{Reason, SkinError, converter, layout_writer, limits};
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::values::{Fill, Value};
-use youmo_scene::theme::{Theme, pack_check};
+use youmo_scene::theme::{Theme, animated_webp, pack_check};
 use youmo_zip::{ZipError, ZipStream};
 
 /// Why a file is not imported; [said::refused] has Android's sentence for it.
@@ -88,7 +88,8 @@ pub struct Opened {
     /// the user has one of this name
     pub replaces: bool,
     pub picture: bool,
-    pub animated: bool,
+    /// one that is to move is past the limits, or does not read
+    pub drawn_still: bool,
     pub sounds: Vec<SoundKey>,
     /// single keys have their own
     pub key_sounds: bool,
@@ -253,7 +254,7 @@ fn opened(
         info: said::info(&theme),
         preview: theme.meta.as_ref().and_then(|m| m.preview.clone()),
         picture: pictures.iter().any(|p| p.is_some()),
-        animated: pictures.into_iter().flatten().any(|p| p.animated),
+        drawn_still: pictures.into_iter().flatten().any(|p| p.animated && !plays(&staged.join(&p.src))),
         sounds: SoundKey::ALL.into_iter().filter(|k| sounds.iter().any(|(s, _)| s == k)).collect(),
         key_sounds: !theme.key_sounds.is_empty(),
         pet: theme.pet.is_some(),
@@ -268,6 +269,10 @@ fn opened(
         notes,
         name,
     })
+}
+
+fn plays(file: &Path) -> bool {
+    File::open(file).is_ok_and(|mut f| animated_webp::plays(&mut f).is_some())
 }
 
 /// The versions with a picture whose keys, see-through over the colours left without it, are hard to read.

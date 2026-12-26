@@ -4,7 +4,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { Want } from '@kit.AbilityKit';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
-import { UIUtils } from '@kit.ArkUI';
+import { display, LengthMetricsUnit, UIUtils } from '@kit.ArkUI';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { drawnOf } from './Offered';
@@ -19,6 +19,8 @@ import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
+import { MovingPicture } from '../../../main/ets/ime/MovingPicture';
+import { ThemeFiles } from '../../../main/ets/ime/scene/ThemeFiles';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
 import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
@@ -49,6 +51,22 @@ function pick(h: KeyboardHarness, field: FakeField, word: string, within: number
 function english(h: KeyboardHarness): void {
   h.tap('lang');
   h.settle();
+}
+
+// animated WebPs, a red frame and a blue one of 60 ms each: for ever, once, and past a theme's 720 px
+const RED_BLUE = 'UklGRoQAAABXRUJQVlA4WAoAAAACAAAADwAADwAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAAAAAAAAA8AAA8AADwAAAJWUDhMDwAAAC8PwAMABx' +
+  'D9j/4HIqL/AQBBTk1GKAAAAAAAAAAAAA8AAA8AADwAAABWUDhMDwAAAC8PwAMABxDR//4HIqL/AQA=';
+const RED_BLUE_ONCE = 'UklGRoQAAABXRUJQVlA4WAoAAAACAAAADwAADwAAQU5JTQYAAAAAAAAAAQBBTk1GKAAAAAAAAAAAAA8AAA8AADwAAAJWUDhMDwAAAC8PwAMABx' +
+  'D9j/4HIqL/AQBBTk1GKAAAAAAAAAAAAA8AAA8AADwAAABWUDhMDwAAAC8PwAMABxDR//4HIqL/AQA=';
+const RED_BLUE_WIDE = 'UklGRoQAAABXRUJQVlA4WAoAAAACAAAA0AIADwAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAAAAAAAANACAA8AADwAAAJWUDhMDwAAAC/QwgMABx' +
+  'D9j/4HIqL/AQBBTk1GKAAAAAAAAAAAANACAA8AADwAAABWUDhMDwAAAC/QwgMABxDR//4HIqL/AQA=';
+
+function webpFile(name: string, base64: string): string {
+  const file = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().cacheDir}/${name}.webp`;
+  const f = fileIo.openSync(file, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.WRITE_ONLY);
+  fileIo.writeSync(f.fd, buffer.from(base64, 'base64').buffer);
+  fileIo.closeSync(f);
+  return file;
 }
 
 const ON_TOP = 'backspace page-up page-down enter';
@@ -802,5 +820,73 @@ export default function boardsHarnessTest() {
         expect(kept).assertEqual('Number Number Number Number');
         expect(later).assertEqual('Text');
       }));
+
+    // @Uat("ST-693")
+    it('aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs', 0, async () => harnessCase('BoardsHarness/aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs',
+      async () => {
+        const wait = (ms: number): Promise<void> => new Promise<void>((done: () => void) => {
+          setTimeout(done, ms);
+        });
+        // each frame shown, by its colour, in [ms]; the last one stands
+        const seen = async (webp: string, may: () => boolean, ms: number, then: (p: MovingPicture) => Promise<string>): Promise<string> => {
+          const p = new MovingPicture();
+          p.allowed = may;
+          p.use('t', webpFile('moving', webp), 80);
+          const shown = await colours(p, ms);
+          const after = await then(p);
+          p.end();
+          return `${shown} ${after} ${p.on}`;
+        };
+        const colours = async (p: MovingPicture, ms: number): Promise<string> => {
+          let out = '';
+          const until = Date.now() + ms;
+          while (Date.now() < until) {
+            if (p.frame !== undefined) {
+              const px = new ArrayBuffer(4);
+              p.frame.readPixelsSync({ pixels: px, offset: 0, stride: 4, region: { size: { width: 1, height: 1 }, x: 4, y: 4 } });
+              // BGRA
+              const c = new Uint8Array(px)[2] > 128 ? 'r' : 'b';
+              out += out.endsWith(c) ? '' : c;
+            }
+            await wait(5);
+          }
+          return out.length > 4 ? `${out.substring(0, 4)}…` : out;
+        };
+        let may = true;
+        const on = await seen(RED_BLUE, () => may, 1500, async (p: MovingPicture) => {
+          may = false;
+          await wait(200);
+          const stopped = await colours(p, 300);
+          may = true;
+          p.resume();
+          return `${stopped.length} ${(await colours(p, 1000)).length > 2}`;
+        });
+        const never = await seen(RED_BLUE, () => false, 400, async () => '');
+        const once = await seen(RED_BLUE_ONCE, () => true, 600, async () => '');
+        const wide = await seen(RED_BLUE_WIDE, () => true, 300, async () => '');
+        expect(on).assertEqual('rbrb… 1 true false');
+        expect(never).assertEqual('r  false');
+        expect(once).assertEqual('rb  false');
+        expect(wide).assertEqual('  false');
+      }));
+
+    // @Uat("ST-693")
+    it('whatShowsAMovingPictureOnlyDarkensIt', 0, async () => harnessCase('BoardsHarness/whatShowsAMovingPictureOnlyDarkensIt', async () => {
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const files = new ThemeFiles({}, {}, () => {});
+      files.show({ portrait: webpFile('still', RED_BLUE), blurDp: 0, brightness: 80 });
+      const alpha = (blurDp: number, brightness: number): number => {
+        // its size is in vp whatever unit it draws in
+        const g = new OffscreenCanvasRenderingContext2D(4 / density, 4 / density, new RenderingContextSettings(true), LengthMetricsUnit.PX);
+        g.drawImage(present(files.picture(blurDp, brightness, 40, 80, density), 'the picture'), 0, 0, 4, 4);
+        return Math.round(g.getImageData(1, 1, 1, 1).data[3] / 255 * 100);
+      };
+      const still = alpha(0, 40);
+      files.seeThrough(true);
+      const over = [alpha(10, 40), alpha(0, 80), alpha(0, 100)];
+      files.release();
+      expect(still).assertEqual(100);
+      expect(over.join()).assertEqual('50,0,0');
+    }));
   });
 }

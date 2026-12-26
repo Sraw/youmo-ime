@@ -9,6 +9,7 @@ use youmo_board::shortcut::KeyCommand;
 use youmo_scene::engine::measure::TextMetrics;
 use youmo_scene::shape::Rect;
 use youmo_scene::theme::Argb;
+use youmo_scene::theme::animated_webp;
 use youmo_scene::theme::model::SystemColors;
 use youmo_scene::wire::{self, LayoutText, Sizes, ThemeText};
 use youmo_typist::typist::{self, Level};
@@ -119,6 +120,15 @@ pub fn colors(theme: &ThemeText) -> HashMap<String, u32> {
 pub fn picture(theme: &ThemeText) -> Option<(Option<String>, Option<String>, f64, f64)> {
     let cut = |cuts: &[(String, String)], o: &str| cuts.iter().find(|(k, _)| k == o).map(|(_, f)| f.clone());
     wire::theme_picture(theme).map(|p| (cut(&p.cuts, "portrait"), cut(&p.cuts, "landscape"), p.blur_dp, p.brightness))
+}
+
+/// The animated file that picture is cut from, where the theme has it move.
+pub fn moving_picture(theme: &ThemeText) -> Option<String> {
+    wire::theme_picture(theme).filter(|p| p.animated).map(|p| p.src)
+}
+
+pub fn moving_frames(file: &str) -> Option<animated_webp::Header> {
+    animated_webp::plays(&mut std::fs::File::open(file).ok()?)
 }
 
 /// The bar's own ground, as Android's SceneBar.background: a colour, or the picture's part under it (blur in dp,
@@ -538,6 +548,21 @@ mod tests {
         assert_eq!(picture(&t), Some((Some("/d/p.png".into()), None, 4.0, 80.0)));
         let none = theme(pixel, false, HashMap::new(), HashMap::new(), None);
         assert_eq!(picture(&none), None);
+    }
+
+    // @Uat("ST-693")
+    #[test]
+    fn a_moving_picture_is_its_own_file_in_the_themes_directory() {
+        let pixel: String = built_in::theme("pixel").unwrap().into();
+        let of = |animated: &str| {
+            let picture = format!(
+                "<picture src=\"b.webp\"{animated}><cut orientation=\"portrait\" file=\"p.png\"/></picture>\n  <style"
+            );
+            let t = pixel.replacen("<style", &picture, 1);
+            moving_picture(&theme(t, false, HashMap::new(), HashMap::new(), Some("/d/".into())))
+        };
+        assert_eq!(of(" animated=\"true\""), Some("/d/b.webp".into()));
+        assert_eq!(of(""), None);
     }
 
     #[test]

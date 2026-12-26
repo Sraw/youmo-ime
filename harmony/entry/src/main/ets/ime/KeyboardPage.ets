@@ -18,6 +18,7 @@ import { ColumnMenu, ColumnMenuView, runColumnMenu } from './ScrollMenu';
 import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
 import { KEY_MOTION, Moved } from './KeyPressMotion';
+import { MOVING, MovingGround } from './MovingPicture';
 import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene } from './scene/SceneBytes';
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
@@ -531,6 +532,7 @@ struct KeyboardPage {
     Typing.menuOpen = false;
     Typing.pageGone();
     KEY_MOTION.clear();
+    MOVING.end();
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
@@ -839,6 +841,9 @@ struct KeyboardPage {
     });
     Typing.inkDrawn = () => this.drawInk();
     KEY_MOTION.redraw = (around: Box) => this.draw(around);
+    MOVING.allowed = () => this.shown.showing && KEY_EFFECTS.on(Typing.settingsNow().fx);
+    MOVING.behind = () => this.acts.scene?.base.some((op) => op instanceof PictureOp) ?? true;
+    MOVING.changed = () => this.pictureMoves();
     const res = Typing.resourcesOf();
     if (res === undefined) {
       hilog.error(DOMAIN, TAG, 'scene: no resources');
@@ -1015,7 +1020,9 @@ struct KeyboardPage {
       this.readySoundsDrawn();
       KEY_EFFECTS.stop();
     }
-    this.themeAssets?.show(theme.picture());
+    const picture = theme.picture();
+    this.themeAssets?.show(picture);
+    MOVING.use(drawn.key, picture?.moving, picture?.brightness ?? 100);
     const named = new Map<string, IconData>();
     this.icons.forEach((icon: IconData, name: string) =>
       named.set(name, this.themeAssets?.outline(name) ?? this.barOnly.get(name) ?? icon));
@@ -1202,6 +1209,16 @@ struct KeyboardPage {
     painter.faded = fade;
   }
 
+  // over the moving picture all that shows it is see-through (Android's PictureHost.play)
+  private pictureMoves(): void {
+    this.themeAssets?.seeThrough(MOVING.on);
+    this.drawBar();
+    this.draw();
+    this.drawSide();
+    this.drawFilters();
+    this.drawWide();
+  }
+
   // Android's bar over its board: the keyboard's picture where the scene fills the keyboard with it (else the
   // background colour), then the bar's own ground over that, if any
   private drawBar(): void {
@@ -1216,8 +1233,10 @@ struct KeyboardPage {
       return;
     }
     c.clearRect(0, 0, w, h);
-    c.fillStyle = css(this.colors['background'] ?? 0);
-    c.fillRect(0, 0, w, h);
+    if (!MOVING.on) {
+      c.fillStyle = css(this.colors['background'] ?? 0);
+      c.fillRect(0, 0, w, h);
+    }
     const board = this.acts.scene?.base.find((op) => op instanceof PictureOp) as PictureOp | undefined;
     if (board !== undefined) {
       this.drawPicture(c, top, h, [board.blurDp, board.brightness, board.over]);
@@ -2130,6 +2149,7 @@ struct KeyboardPage {
           Stack() {
             // one-handed, all of it at a side (STYLE's hand room), the side buttons beside it
             Stack() {
+              MovingGround()
               this.keyboard()
             }
             .width('100%')

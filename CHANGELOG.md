@@ -38,6 +38,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone 键盘里面板的字跟着系统字号变大**：剪贴板、⋯、选键盘、长按菜单这些；按键和候选不变。
 - **鸿蒙：横屏时按键让开刘海、挖孔，也能铺过去**：**外观 → 大小与样式** 里多了 **横屏时铺到刘海下面**，和安卓一样，默认关。
 - **鸿蒙：键盘被系统关掉再打开，停在哪儿都记得**：符号面板的锁、表情还是颜文字、剪贴板的 **最近** 还是 **收藏**、实体键盘的小图标拖到的位置，以前重启手机就忘；锁和小图标的位置也跟着备份走，和安卓一样。剪贴板上次停在 **收藏**，之后又复制了东西的，打开还是先看 **最近**。
+- **鸿蒙：主题的动态背景会动了**：以前画成静止的。**键盘动效** 关着、**禁用动画** 开着、省电时停住，和安卓一样；动图太大时照旧画静止的，导入时写明限制。动态背景耗电，和安卓差不多。
 - **鸿蒙：键盘下面系统那一排跟着主题的颜色**：底色接着键盘，按钮在深色底上是白的、浅色底上是黑的（要鸿蒙 6.0.2 以上）。
 - **鸿蒙：读屏时能挪宠物**：读屏的操作菜单里有往左、往右、往上、往下挪和放回主题定的位置，挪完念出它在哪（要鸿蒙 6.1 以上）。
 - **鸿蒙：第一次用注音键盘时提示注音一般配繁体字**：和安卓、iPhone 一样，只提示一次。
@@ -339,6 +340,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: with Wubi's **按键显示** at every root, the page of key characters and shortcuts no longer has a line for each key you never changed.
 - **HarmonyOS: turned sideways, the keys keep clear of a notch or camera hole, or go under it**: **外观 → 大小与样式** has **横屏时铺到刘海下面**, off by default, as on Android.
 - **HarmonyOS: the keyboard remembers where it was after the system stops and starts it**: the symbol panel's lock, emoji or emoticons, the clipboard's 最近 or 收藏, and where the hardware keyboard's small icon was dragged; a restart of the phone forgot them. The lock and the icon's place are in a backup too, as on Android. Left on 收藏, the clipboard still opens on 最近 once something new was copied.
+- **HarmonyOS: a theme's animated background moves**: it was drawn still. It stops with **键盘动效** off, **禁用动画** on or power saving, as on Android; one past the limits is still drawn still, and importing it says what they are. It takes power, about as on Android.
 - **HarmonyOS: the system's row under the keyboard takes the theme's colours**: its ground goes on from the keyboard's, its buttons white on a dark one and black on a light one (HarmonyOS 6.0.2 and later).
 - **HarmonyOS: a screen reader can move the pet**: its actions have left, right, up, down and back where the theme puts it, and where it now is is read out (HarmonyOS 6.1 and later).
 - **HarmonyOS: 注音 says once, as you first use it, that it usually goes with traditional characters**, as on Android and iPhone.

@@ -5864,3 +5864,4 @@ def st681(d):
 case("ST-670", platforms="ios", needs="ios:AppRestUITests 的 testThemeInformation；ThemesTests")(lambda d: None)
 case("ST-671", platforms="ios", needs="ios:AppRestUITests 的 testTheAppTurned")(lambda d: None)
 case("ST-672", platforms="ios", needs="ios:AppRestUITests 的 testDeveloperPage；AboutTests")(lambda d: None)
+case("ST-693", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 BoardsHarness 的 aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs、whatShowsAMovingPictureOnlyDarkensIt")(lambda d: None)
