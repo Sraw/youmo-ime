@@ -1131,8 +1131,10 @@
       return;
     }
     // any file can be picked: a video is refused by its size, not read whole first
-    if (f.size > Math.max(FORMAT.limits.fileBytes, FORMAT.limits.totalBytes, E.skinFormat().archiveBytes)) {
-      toast('打不开这个文件：' + M.openError(new L.ThemeError('limit', 'fileBytes')));
+    try {
+      if (f.size > Math.max(FORMAT.limits.fileBytes, FORMAT.limits.totalBytes, E.skinFormat().archiveBytes)) throw new L.ThemeError('limit', 'fileBytes');
+    } catch (e) {
+      toast('打不开这个文件：' + M.openError(e));
       return;
     }
     busy = true;

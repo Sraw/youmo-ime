@@ -518,6 +518,11 @@ async function main() {
     await js(`(() => { window.__reads = 0; const r = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { window.__reads++; return r.call(this); }; })()`);
     const video = await pickOpen('video.mp4', 'new Uint8Array((64 << 20) + 1)');
     check(video === '打不开这个文件：文件太大或文件太多，超过了 App 的限制' && await js(`window.__reads`) === 0, 'a video picked through 打开文件…: refused unread: ' + video + ' ' + await js(`window.__reads`));
+    // the skin converter not starting: said, not nothing at all
+    await js(`(() => { const E = window['youmo-engine'].YoumoEngine; window.__format = E.skinFormat; E.skinFormat = () => { throw new Error('试'); }; })()`);
+    const unstarted = await pickOpen('a.theme', 'new Uint8Array(10)');
+    await js(`void (window['youmo-engine'].YoumoEngine.skinFormat = window.__format)`);
+    check(/^打不开这个文件：/.test(unstarted), 'a file opened where the converter does not start: said: ' + unstarted);
     const pickAny = async (tab, button, name, bytesExpr) => {
       await js(`document.getElementById('toast').textContent = ''`);
       await js(`document.querySelector('[data-tab=${tab}]').click()`);
@@ -612,13 +617,16 @@ async function main() {
     await put('换…', 'mine.png', 'window.__red');
     const thumb = `document.querySelector('#tab-text [data-icon] img.icon-thumb')`;
     const reddened = await js(`${thumb}?.src`);
-    await js(`(() => { window.__drawn = 0; const to = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (...a) { window.__drawn++; return to.apply(this, a); }; })()`);
+    await js(`(() => { window.__drawn = 0; const to = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (...a) { window.__drawn++; return to.apply(this, a); };
+      window.__checked = 0; const M = window.YoumoMaker, of = M.rasterProblem; M.rasterProblem = (...a) => { window.__checked++; return of(...a); }; })()`);
     await touchKey(0.25, 0.4);
     await touchKey(0.65, 0.4);
-    const drawnAgain = await js(`window.__drawn`);
+    const [drawnAgain, checkedAgain] = await js(`[window.__drawn, window.__checked]`);
     await put('换…', 'mine.png', 'window.__blue');
     const blued = await js(`${thumb}?.src`);
-    check(/^data:image/.test(reddened) && drawnAgain === 0 && /^data:image/.test(blued) && blued !== reddened, '换图标: the picture beside it not encoded again at a tap (' + drawnAgain + '), another picture shown for it');
+    // once as it is picked, once by its row
+    const checkedNew = await js(`window.__checked`);
+    check(/^data:image/.test(reddened) && drawnAgain === 0 && checkedAgain === 0 && checkedNew === 2 && /^data:image/.test(blued) && blued !== reddened, '换图标: the picture beside it neither encoded nor checked again at a tap (' + [drawnAgain, checkedAgain, checkedNew] + '), another picture shown for it');
     await js(`document.getElementById('undo').click(); document.getElementById('undo').click()`);
     await wait(300);
     check(await source() === unlettered, 'and both taken back');
