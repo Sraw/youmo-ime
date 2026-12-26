@@ -18,7 +18,7 @@ import { ColumnMenu, ColumnMenuView, runColumnMenu } from './ScrollMenu';
 import { ThemeSounds } from './ThemeSounds';
 import { KEY_EFFECTS, KeyEffectsLayer } from './KeyEffects';
 import { KEY_MOTION, Moved } from './KeyPressMotion';
-import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene } from './scene/SceneBytes';
+import { Box, KeyNode, Lacking, PictureOp, Scene, buildScene, reachOf } from './scene/SceneBytes';
 import { FAMILY, IconData, NoAssets, ScenePainter, css, font, measured } from './scene/ScenePainter';
 import { ThemeFiles } from './scene/ThemeFiles';
 import { nameOf } from '../common/InputMethods';
@@ -60,8 +60,6 @@ const NINE_COLUMN = -1;
 // the wide side area's columns are the menu's sides from here
 const WIDE_COLUMN = 1000;
 const THEME_FRAME_MS = 100;
-// past a key's bounds: its shadow's blur, as far as a moving key's frame is drawn again
-const MOTION_REACH = 24;
 const ICONS = 'scene/youmo-engine-icons.json';
 const BAR_ICONS = 'scene/youmo-bar-icons.json';
 // the expanded candidates' side keys (page up and down, Backspace, Return), as Android's ExpandedCandidateLayout
@@ -514,6 +512,7 @@ struct KeyboardPage {
     Typing.menuOpen = false;
     Typing.pageGone();
     KEY_MOTION.clear();
+    this.acts.closePopup();
     this.acts.fingers?.cancel();
     this.sideFingers?.cancel();
     this.filterFingers?.cancel();
@@ -1119,9 +1118,9 @@ struct KeyboardPage {
     painter.pictureTop = this.rowPx() + this.barPxHeight;
     painter.pictureHeight = painter.pictureTop + this.acts.pxHeight;
     const c = this.ctx;
-    const into = (b: Box): boolean => around === undefined ||
-      (b.right + MOTION_REACH > around.left && b.left - MOTION_REACH < around.right &&
-        b.bottom + MOTION_REACH > around.top && b.top - MOTION_REACH < around.bottom);
+    const into = (b: Box, reach: number): boolean => around === undefined ||
+      (b.right + reach > around.left && b.left - reach < around.right &&
+        b.bottom + reach > around.top && b.top - reach < around.bottom);
     if (around !== undefined) {
       c.save();
       c.beginPath();
@@ -1136,7 +1135,7 @@ struct KeyboardPage {
     const allowed = KEY_EFFECTS.on(Typing.settingsNow().fx);
     const now = Date.now();
     for (const k of scene.keys) {
-      if (!into(k.bounds)) {
+      if (!into(k.bounds, k.reach())) {
         continue;
       }
       const fade = this.shown.writing && this.acts.writesOn(k) ? this.written?.faded ?? 1 : 1;
@@ -1156,7 +1155,7 @@ struct KeyboardPage {
     }
     painter.faded = 1;
     for (const s of scene.slots) {
-      if (into(s.bounds)) {
+      if (into(s.bounds, reachOf(s.bounds, s.ops))) {
         painter.drawAll(s.ops);
       }
     }

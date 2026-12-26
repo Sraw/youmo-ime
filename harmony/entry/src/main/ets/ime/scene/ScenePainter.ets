@@ -280,6 +280,8 @@ export class ScenePainter {
   faded: number = 1;
   /** The scale its caller drew it at, exact: getTransform gives two decimals, a shadow hundreds of px off at FAR. */
   grown: number = 1;
+  // the turn of the text being drawn
+  private turned: number = 0;
 
   drawAll(ops: Op[]): void {
     for (const op of ops) {
@@ -386,8 +388,8 @@ export class ScenePainter {
     }
     c.save();
     const m = c.getTransform();
-    const a = this.grown !== 1 ? this.grown : m.scaleX ?? 1;
-    const b = this.grown !== 1 ? 0 : m.rotateY ?? 0;
+    const a = this.grown !== 1 ? this.grown * Math.cos(this.turned) : m.scaleX ?? 1;
+    const b = this.grown !== 1 ? this.grown * Math.sin(this.turned) : m.rotateY ?? 0;
     c.shadowColor = css(color);
     c.shadowBlur = 2 * sigma(radius) * Math.sqrt(a * a + b * b);
     c.shadowOffsetX = a * FAR;
@@ -419,9 +421,10 @@ export class ScenePainter {
     const c = this.c;
     const rotated = op.rotation !== 0;
     if (rotated) {
+      this.turned = op.rotation * Math.PI / HALF_TURN;
       c.save();
       c.translate(op.x, op.baseline);
-      c.rotate(op.rotation * Math.PI / HALF_TURN);
+      c.rotate(this.turned);
       c.translate(-op.x, -op.baseline);
     }
     const stroke = op.stroke;
@@ -440,6 +443,7 @@ export class ScenePainter {
       this.glyphs(op, op.x, op.baseline, 0);
     }
     if (rotated) {
+      this.turned = 0;
       c.restore();
     }
   }

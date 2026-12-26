@@ -259,6 +259,28 @@ export class StickerOp extends Op {
 // youmo-scene's KeyState::ALL order
 const PRESSED = 0;
 
+// anti-aliasing, a border, a letter's overhang
+const REACH_LEAST = 24;
+
+/** How far past [bounds] (px) [ops] draw: their shadows, whose blur is gone within twice its radius. */
+export function reachOf(bounds: Box, ops: Op[]): number {
+  let far = REACH_LEAST;
+  for (const op of ops) {
+    if (op instanceof ShadowOp) {
+      const s = op as ShadowOp;
+      const b = s.shape.bounds;
+      const out = Math.max(bounds.left - b.left, bounds.top - b.top, b.right - bounds.right, b.bottom - bounds.bottom);
+      far = Math.max(far, out + 2 * s.blur + 2);
+    } else if (op instanceof TextOp) {
+      const s = (op as TextOp).shadow;
+      if (s !== undefined) {
+        far = Math.max(far, Math.hypot(s.dx, s.dy) + 2 * s.blur + 2);
+      }
+    }
+  }
+  return Math.ceil(far);
+}
+
 export class KeyNode {
   id: string = '';
   copy: number = 0;
@@ -291,6 +313,20 @@ export class KeyNode {
   effect: KeyEffect | undefined = undefined;
   // the theme's press motion, where it has one
   press: PressMotion | undefined = undefined;
+
+  private far: number | undefined = undefined;
+
+  /** How far past [bounds] any of its faces is drawn (px): [reachOf]. */
+  reach(): number {
+    if (this.far === undefined) {
+      let far = 0;
+      this.faces.forEach((ops: Op[]) => {
+        far = Math.max(far, reachOf(this.bounds, ops));
+      });
+      this.far = far;
+    }
+    return this.far;
+  }
 
   /** The face drawn for the key's states, pressed or not. */
   ops(pressed: boolean): Op[] {

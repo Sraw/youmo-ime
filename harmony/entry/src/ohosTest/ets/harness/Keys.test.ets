@@ -10,10 +10,11 @@ import { afterCase, harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { barNow } from '../../../main/ets/ime/ClipWatch';
+import { LIVE } from '../../../main/ets/ime/LiveVariables';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { DrawnPop, OpenPopup, textOf } from '../../../main/ets/ime/KeyboardActs';
-import { KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
-import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
+import { KeyNode, Lacking, TextOp, TextShadow } from '../../../main/ets/ime/scene/SceneBytes';
+import { FAMILY, ScenePainter, measured } from '../../../main/ets/ime/scene/ScenePainter';
 
 const UP = -1.5;
 // held past the long press's 按多久才算长按
@@ -184,13 +185,64 @@ export default function keysHarnessTest() {
           h.clock.advance(1);
         }
         h.clock.advance(10);
-        const alpha = (): number => h.view.pops[0].motion?.at(h.clock.now())[2] ?? 1;
-        const coming = alpha();
+        const now = (): number[] => h.view.pops[0].motion?.at(h.clock.now()) ?? [];
+        const coming = now();
         h.lift(f, 'q');
-        const leaving = alpha();
+        const leaving = now();
+        h.clock.advance(50);
+        const later = now();
         h.close();
-        expect(coming > 0 && coming < 1).assertTrue();
-        expect(leaving).assertClose(coming, 0.001);
+        expect(coming[0] > 0.6 && coming[0] < 1).assertTrue();
+        expect(coming[2] > 0 && coming[2] < 1).assertTrue();
+        expect(leaving.join()).assertEqual(coming.join());
+        expect(later[0]).assertEqual(coming[0]);
+        expect(later[2] < coming[2]).assertTrue();
+      }));
+    // @Uat("MN-102")
+    it('aFadingBubblesVariablesAreNoLongerFollowed', 0, async () =>
+      harnessCase('KeysHarness/aFadingBubblesVariablesAreNoLongerFollowed', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['popup_on_key_press', true]));
+        movingTheme(h);
+        LIVE.seen(true);
+        h.clock.advance(1000);
+        h.acts.bubble(0, h.key('q'), undefined, false, '$minute:$second');
+        h.clock.advance(300);
+        const shown = LIVE.waits;
+        h.acts.bubbleGone(0);
+        const fading = `${h.view.pops.length} ${LIVE.waits}`;
+        h.close();
+        expect(shown).assertTrue();
+        expect(fading).assertEqual('1 false');
+      }));
+    // @Uat("MN-102")
+    it('aTurnedTextsShadowStaysWithItAsItGrows', 0, async () =>
+      harnessCase('KeysHarness/aTurnedTextsShadowStaysWithItAsItGrows', async () => {
+        const inked = (rotation: number, grown: number): number => {
+          const ctx = new OffscreenCanvasRenderingContext2D(200, 200, new RenderingContextSettings(true));
+          const painter = new ScenePainter(ctx, new Map(), 1);
+          const t = new TextOp();
+          t.text = '国';
+          t.x = 100;
+          t.baseline = 100;
+          t.size = 60;
+          t.rotation = rotation;
+          t.shadow = new TextShadow(0, 0, 4, 0xFF000000 | 0);
+          painter.grown = grown;
+          ctx.save();
+          ctx.scale(grown, grown);
+          painter.drawAll([t]);
+          ctx.restore();
+          const data = ctx.getImageData(0, 0, 200, 200).data;
+          let n = 0;
+          for (let i = 3; i < data.length; i += 4) {
+            n += data[i] > 60 ? 1 : 0;
+          }
+          return n;
+        };
+        const straight = inked(0, 0.9);
+        const turned = [90, 180, 270].map((r: number) => inked(r, 0.9));
+        expect(straight > 100).assertTrue();
+        expect(turned.every((n: number) => n > straight / 2)).assertTrue();
       }));
     // @Uat("KB-01", "KB-18", "TB-01")
     it('lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', 0, async () =>

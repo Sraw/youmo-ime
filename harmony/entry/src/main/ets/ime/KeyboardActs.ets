@@ -1243,7 +1243,7 @@ export class KeyboardActs {
     if (moving(shown)) {
       this.popFrames.run(() => this.popFrame());
     }
-    const live = shown.filter((p: DrawnPop) => p.templates.length > 0);
+    const live = shown.filter((p: DrawnPop) => p.templates.length > 0 && !this.leaving.has(p));
     LIVE.show('popups', live.reduce((all: string[], p: DrawnPop) => all.concat(p.templates), []), LiveVariables.clock(), () => {
       live.forEach((p: DrawnPop) => p.scene = p.again?.() ?? p.scene);
       this.view.drawPops(this.popsDrawn());
