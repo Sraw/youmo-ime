@@ -213,7 +213,7 @@ pub fn coarse_alone() -> &'static [String] {
 const ALONE: &str = "= ";
 
 fn coarse_lines() -> impl Iterator<Item = &'static str> {
-    include_str!("../../../../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt")
+    include_str!("coarse.txt")
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
