@@ -508,12 +508,13 @@ impl Editing {
 
     /// The field tells its selection: true where the user or the app moved it, not an edit made here.
     pub fn moved(&mut self, begin: i32, end: i32) -> bool {
+        // first, as code_told goes by the edits still waited for
+        self.expire();
         let (begin, end) = match (begin == end).then(|| self.code_told(begin)).flatten() {
             Some(Some(before)) => (before, before),
             Some(None) => return false,
             None => (begin, end),
         };
-        self.expire();
         self.since = (self.session.clock)();
         self.told = true;
         self.told_at = begin;

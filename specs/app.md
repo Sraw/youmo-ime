@@ -2174,13 +2174,14 @@ WebView and Compose do not send, so there the end, another syllable or the strip
 highlight's background in the field (`FormattedText.highlighted`), which `EditText` and WebView draw and Compose and
 Flutter do not, so the strip shows the code beside the field's while one is listed (`forStrip`). HarmonyOS's preview
 text takes no styles, and its cursor goes to the end as it is written: `Editing::code_tap` tells a tap from the places
-the writes passed and those predicted. The field may tell a place passed till 1 s after it told where the writes left
-the cursor, 6 s after a write it has told nothing of (an app held up); the place last tapped, told again within 1 s
-and before the rewritten end, is the same tap. An app that empties its field tells such a place too, so
-`Editing::code_tapped` takes the tap only where the code is still read around it. The preview is written anew after it
-(a read before the cursor and the next tap want it at the end), and the strip shows the code for the cursor amid it
-too (`code_row::beside_field`, `Editing::code_on_strip`). iOS has no `InField`: a tap in marked text removes it all
-and tells the keyboard nothing.
+the writes passed. The field tells each once, in order (measured in ArkUI's fields and a web page; ArkUI's skip the
+code's start at a commit), so one told tells of all before it and is free for a tap at once; one not told is waited
+for 6 s (an app held up), and the place told last is the same telling for 1 s more. No place of the code's end is a
+move of the user's till 1 s after it was told; where no code is and a commit left the cursor, it is the commit's. An
+app that empties its field tells such a place too, so `Editing::code_tapped` takes the tap only where the code is
+still read around it. The preview is written anew after it (a read before the cursor and the next tap want it at the
+end), and the strip shows the code for the cursor amid it too (`code_row::beside_field`, `Editing::code_on_strip`).
+iOS has no `InField`: a tap in marked text removes it all and tells the keyboard nothing.
 Tests: `code_row`, `code_in_field` (board), `field_code` (ffi-ohos), `CodeInFieldUatTest`, `CoreTypesTest`, `PanelsHarness` (`aTapInTheFieldsCodeListsItsSyllable` and the three after it).
 
 Pinyin's 18 keys (`Keys18`) are the grouped keyboard over `G18`, sending `Keyboard.pinyin18Key(code)`, a tap
