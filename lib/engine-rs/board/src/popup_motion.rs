@@ -65,9 +65,11 @@ pub fn moves(popup: Popup, motion: Option<&PopupMotion>, settings: &Settings) ->
         (popup != Popup::Preview && ms > 0).then(|| enter(ms, POP_FROM, 0.0))
     };
     let going = motion.and_then(|m| m.going.as_ref());
+    // a theme's 0 ms is at once: Core Animation takes a time of 0 for its own quarter second
+    let timed = |m: &Move| m.ms > 0;
     Moves {
-        coming: themes.or_else(own),
-        going: going.map(|t| Move { ms: t.ms, scale: 1.0, rise_dp: 0.0, curve: easing(&t.easing) }),
+        coming: themes.or_else(own).filter(timed),
+        going: going.map(|t| Move { ms: t.ms, scale: 1.0, rise_dp: 0.0, curve: easing(&t.easing) }).filter(timed),
     }
 }
 
@@ -111,6 +113,13 @@ mod tests {
             off.iter().for_each(|s| assert_eq!(moves(popup, None, s), Moves::default()));
         }
         assert_eq!(moves(Popup::Preview, None, &Settings::default()), Moves::default());
+    }
+
+    #[test]
+    fn a_theme_whose_times_are_0_has_its_popups_there_and_gone_at_once() {
+        for popup in [Popup::Preview, Popup::Keys, Popup::Menu] {
+            assert_eq!(moves(popup, Some(&motion("fade", 0, 0)), &Settings::default()), Moves::default());
+        }
     }
 
     #[test]
