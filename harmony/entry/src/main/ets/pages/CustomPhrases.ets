@@ -3,9 +3,9 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { customPhrases, formatPhrases, importCustomPhrases, phraseForm, phraseValue, putList } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, importCustomPhrases, phraseForm, phraseOrderTyped, phraseValue, putList } from 'libyoumo_ohos.so';
 import {
-  FormSave, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
+  FormSave, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, PhraseItem, phraseTyped, phrasesEdited,
   phraseSwitched, putOver
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
@@ -163,7 +163,7 @@ struct CustomPhrasesPage {
       this.error = wrong;
       return;
     }
-    const item = phraseTyped(this.at >= 0 ? this.list[this.at] : undefined, this.code, phraseOrder(this.order),
+    const item = phraseTyped(this.at >= 0 ? this.list[this.at] : undefined, this.code, phraseOrderTyped(this.order),
       phraseValue(this.value, this.variables));
     this.formSave.run(() => this.save(phrasesEdited(this.list, this.at, item)), () => {
       this.editing = false;

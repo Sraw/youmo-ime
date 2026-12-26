@@ -1878,6 +1878,12 @@ pub fn import_custom_phrases(list: Vec<CustomPhrase>, bytes: Uint8Array) -> Resu
     Ok(CustomPhrasesImport { added, over: made.over as u32, most: phrases::MAX_PHRASES as u32 })
 }
 
+/// The place [typed] in the phrase page's field: 1 for no number and for 0.
+#[napi(catch_unwind)]
+pub fn phrase_order_typed(typed: String) -> i32 {
+    youmo_engine::phrase::CustomPhrases::order_typed(&typed)
+}
+
 /// [phrases] as the phrase file, for [custom_phrases] and `Engine.setAdditions`.
 #[napi(catch_unwind)]
 pub fn format_phrases(phrases: Vec<CustomPhrase>) -> String {

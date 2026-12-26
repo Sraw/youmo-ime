@@ -53,14 +53,6 @@ export function keyTyped(typed: string): string {
   return typed.replace(/[^A-Za-z]/g, '').toLowerCase();
 }
 
-// a negative order is a phrase turned off; 0 or none would be neither, and vanish
-export function phraseOrder(typed: string): number {
-  // Android's toIntOrNull: a number and nothing else, so '2abc' is none
-  const t = typed.trim();
-  const n = /^[+-]?\d+$/.test(t) && Math.abs(Number(t)) <= 2147483647 ? Number(t) : 0;
-  return n === 0 ? 1 : n;
-}
-
 // what is wrong with the dialog's fields, in the order Android checks them; undefined when it can be saved
 export function phraseError(key: string, value: string): string | undefined {
   if (key.trim().length === 0) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited
+  escapeValue, FormSave, importSaid, keyTyped, ListSaves, phraseSwitched, phraseAt, PHRASES, phraseTyped, phraseEntry, phraseError, PhraseItem, phrasesEdited
 } from '../main/ets/common/Phrases';
 import { Getter, Settings } from '../main/ets/common/Settings';
 import { preferences } from '@kit.ArkData';
@@ -89,16 +89,8 @@ export default function phrasesTest() {
       expect(phraseSwitched(p('dz', -3, '北京'), true).order).assertEqual(3);
     });
 
-    it('keysAreLettersInLowerCaseAndOrdersNeverZero', 0, () => {
+    it('keysAreLettersInLowerCase', 0, () => {
       expect(keyTyped("D'z1;x")).assertEqual('dzx');
-      expect(phraseOrder('3')).assertEqual(3);
-      expect(phraseOrder('-2')).assertEqual(-2);
-      expect(phraseOrder('0')).assertEqual(1);
-      expect(phraseOrder('')).assertEqual(1);
-      expect(phraseOrder('2abc')).assertEqual(1);
-      // Android's Int: ten digits up to its largest
-      expect(phraseOrder('1000000000')).assertEqual(1000000000);
-      expect(phraseOrder('2147483648')).assertEqual(1);
     });
 
     it('emptyKeyOrPhraseIsRefusedKeyFirst', 0, () => {

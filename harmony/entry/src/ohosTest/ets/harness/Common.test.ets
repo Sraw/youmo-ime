@@ -11,7 +11,7 @@ import { Box, KeyNode, NineSliceOp, PictureOp, Shape } from '../../../main/ets/i
 import { IconData, NoAssets, nineSliceCut, Picture, ScenePainter } from '../../../main/ets/ime/scene/ScenePainter';
 import { barIconVp } from '../../../main/ets/ime/CandidateBar';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
-import { customPhrases, formatPhrases, importCustomPhrases, MenuLine, SceneBarLook, keyStyle, putList, windowScenes } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, importCustomPhrases, phraseOrderTyped, MenuLine, SceneBarLook, keyStyle, putList, windowScenes } from 'libyoumo_ohos.so';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { Credit, creditsOf } from '../../../main/ets/common/Credits';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
@@ -429,6 +429,7 @@ export default function commonHarnessTest() {
       const made = importCustomPhrases(list, file);
       expect(formatPhrases(made.added)).assertEqual('dz,2=上海\nml,-1="一\\n二"\n');
       expect(importSaid(made)).assertEqual('导入了 2 条短语');
+      expect(['3', '-2', '１２', '0', '2abc'].map((t: string) => phraseOrderTyped(t)).join()).assertEqual('3,-2,12,1,1');
       const full: PhraseItem[] = [];
       for (let i = 1; i < made.most; i++) {
         full.push({ key: 'a', order: i, value: 'x' });

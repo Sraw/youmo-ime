@@ -1102,6 +1102,9 @@ export interface CustomPhrasesImport {
 /** bytes, a file the user picked, as far as list does not have its phrases yet. Throws for one that is no text. */
 export function importCustomPhrases(list: CustomPhrase[], bytes: Uint8Array): CustomPhrasesImport;
 
+/** The place typed in the phrase page's field: 1 for no number and for 0. */
+export function phraseOrderTyped(typed: string): number;
+
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 
