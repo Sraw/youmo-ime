@@ -471,7 +471,6 @@ impl CustomPhrases {
         out
     }
 
-    /// `isKey`: letters only: `'` or `;` would end it.
     /// The phrases of [text], a file, that [list] has not yet, on or off alike.
     pub fn imported(list: &[Phrase], text: &str) -> ImportedPhrases {
         let same = |p: &Phrase| (p.key.clone(), p.order.unsigned_abs(), p.value.clone());
@@ -487,11 +486,15 @@ impl CustomPhrases {
         typed.chars().filter(char::is_ascii_alphabetic).map(|c| c.to_ascii_lowercase()).collect()
     }
 
-    /// The place [typed] in its field: 1 for no number, and for 0, which would be neither on (positive) nor off.
+    /// The place [typed] in its field, in full-width digits too: 1 for no number, and for 0, which would be neither on
+    /// (positive) nor off.
     pub fn order_typed(typed: &str) -> i32 {
-        typed.trim().parse::<i32>().ok().filter(|n| !matches!(*n, 0 | i32::MIN)).unwrap_or(1)
+        let half = |c| if matches!(c, '０'..='９') { char::from(b'0' + (c as u32 - '０' as u32) as u8) } else { c };
+        let typed: String = typed.trim().chars().map(half).collect();
+        typed.parse::<i32>().ok().filter(|n| !matches!(*n, 0 | i32::MIN)).unwrap_or(1)
     }
 
+    /// `isKey`: letters only: `'` or `;` would end it.
     pub fn is_key(key: &str) -> bool {
         !key.is_empty() && key.chars().all(is_ascii_letter)
     }
@@ -745,8 +748,15 @@ mod tests {
     fn a_key_is_typed_as_letters_and_a_place_as_a_number() {
         // the Kelvin sign's lower case is k
         assert_eq!(["Ni Hao1", "xi'an", "\u{212a}你"].map(CustomPhrases::key_typed), ["nihao", "xian", ""]);
-        let typed = ["3", " 12 ", "-2", "+4", "150", "", "0", "2abc", "9999999999", "-2147483648"];
-        assert_eq!(typed.map(CustomPhrases::order_typed), [3, 12, -2, 4, 150, 1, 1, 1, 1, 1]);
+        let typed = ["3", " 12 ", "-2", "+4", "150", "", "0", "2abc", "9999999999", "-2147483648", "１２", "-３0"];
+        assert_eq!(typed.map(CustomPhrases::order_typed), [3, 12, -2, 4, 150, 1, 1, 1, 1, 1, 12, -30]);
+    }
+
+    // the least i32 has no opposite to turn it on with
+    #[test]
+    fn a_files_place_has_its_opposite() {
+        let read = CustomPhrases::parse("a,-2147483648=x\na,2147483648=x\na,-2147483647=y\na,0=z\n");
+        assert_eq!(read.all(), [phrase("a", -i32::MAX, "y")]);
     }
 
     // a table's code leads on to a phrase's key, not to one turned off

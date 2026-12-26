@@ -20,6 +20,9 @@ struct DataFile: FileDocument {
 }
 
 enum PhraseEdits {
+    /// Where [order] puts a phrase, on or off; not abs, which traps on the least Int32.
+    static func place(_ order: Int32) -> Int32 { Int32(clamping: order.magnitude) }
+
     /// Where the phrases at the places [picked] of [old] are in [new], the nth of several alike the nth still.
     static func followed(_ picked: Set<Int>, from old: [CustomPhrase], to new: [CustomPhrase]) -> Set<Int> {
         guard !picked.isEmpty, old != new else { return picked }
@@ -58,7 +61,7 @@ struct PhrasesView: View {
                     // beside the switch, not its label: VoiceOver reads a Toggle with its label as the switch alone
                     HStack {
                         Button { editing = Editing(isNew: false, phrase: p) } label: {
-                            SettingLabel(title: form.text, summary: "\(p.key) · 第 \(abs(p.order)) 位\(form.ticked ? " · 变量" : "")").lineLimit(2)
+                            SettingLabel(title: form.text, summary: "\(p.key) · 第 \(PhraseEdits.place(p.order)) 位\(form.ticked ? " · 变量" : "")").lineLimit(2)
                                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -68,7 +71,7 @@ struct PhrasesView: View {
                         .accessibilityIdentifier("phrase-\(p.key)")
                         Toggle("启用「\(form.text)」", isOn: Binding(get: { p.order > 0 }, set: { on in
                             var next = list
-                            next[at].order = (on ? 1 : -1) * abs(p.order)
+                            next[at].order = (on ? 1 : -1) * PhraseEdits.place(p.order)
                             problem = save(next)
                         }))
                         .labelsHidden()
@@ -204,7 +207,7 @@ private struct PhraseEditor: View {
                     .changed(phrase.key) { typed in phrase.key = phraseKeyTyped(typed: typed) }
             }
             Section("候选位置") {
-                Stepper("第 \(abs(phrase.order)) 位", value: Binding(get: { Int(abs(phrase.order)) }, set: {
+                Stepper("第 \(PhraseEdits.place(phrase.order)) 位", value: Binding(get: { Int(PhraseEdits.place(phrase.order)) }, set: {
                     phrase.order = (phrase.order < 0 ? -1 : 1) * Int32($0)
                 }), in: 1...Int(Int32.max))
             }
