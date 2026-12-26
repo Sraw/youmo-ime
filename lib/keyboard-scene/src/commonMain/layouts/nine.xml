@@ -17,8 +17,8 @@
       <!-- 微软双拼：输入中 1 打 ;（声母后是 ing，别处分词，T9Keyboard.resolveShuangpin），键面写出来（060-s6-review L3） -->
       <variant when="scheme-types=semicolon composing" label="分词;"/>
       <!-- 码表：输入中 1 是万能键；自然码没有万能，打出 1（session.one_guesses） -->
-      <variant when="table=ziranma composing" label="1"/>
-      <variant when="table composing" label="万能"/>
+      <variant when="table=ziranma composing !looking-up" label="1"/>
+      <variant when="table composing !looking-up" label="万能"/>
       <variant when="composing" label="分词"/>
       <popup from="nine"/>
     </key>

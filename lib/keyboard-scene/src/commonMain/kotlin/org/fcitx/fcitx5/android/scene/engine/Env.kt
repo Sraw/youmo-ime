@@ -60,7 +60,7 @@ data class Env(
                 addAll(typed)
             } else {
                 input.ime?.let { add("im=$it") }
-                input.table?.let { add("im=$it") }
+                input.table?.let { addAll(listOf("im=table", "im=$it")) }
                 input.field?.takeIf { it in Selector.FIELDS }?.let { add("field=$it") }
             }
             board?.let { add("keyboard=$it") }
