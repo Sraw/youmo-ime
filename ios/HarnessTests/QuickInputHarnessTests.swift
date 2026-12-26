@@ -104,6 +104,28 @@ final class QuickInputHarnessTests: HarnessCase {
         }
     }
 
+    /// Its keywords are typed on letters: opened on 注音, 笔画 or 乱序17 the 26 keys show, their own again after.
+    // @Uat("QU-342")
+    func testQuickInputOnKeysWithNoLettersShowsTheTwentySix() throws {
+        let rows = [("engine-pinyin", "pinyin_keyboard=ZhuyinNine", "key-space"), ("engine-pinyin", "pinyin_keyboard=ZhuyinFull", "key-lang"),
+                    ("engine-stroke", "", "key-reset"), ("engine-shuangpin", "ShuangpinProfile=Luan17", "key-lang")]
+        try eachRow(rows, { "\($0.0) \($0.1)" }) { im, options, key in
+            try launch(methods: "\(im),keyboard-us", options: options, key: key)
+            func ids() -> [String] { h.controller.keys.scene?.keys.map(\.id) ?? [] }
+            let own = ids()
+            quick()
+            XCTAssertTrue("qwertyuiopasdfghjklzxcvbnm".allSatisfy { ids().contains(String($0)) }, "\(ids())")
+            type("gh")
+            XCTAssertTrue(preedit.contains("gh"), preedit)
+            for _ in 0..<3 { app.buttons["key-backspace"].tap() }
+            XCTAssertEqual(ids(), own, "its own again")
+            // left by hiding the keyboard, the next field has them too
+            quick()
+            h.otherField()
+            XCTAssertEqual(ids(), own, "another field")
+        }
+    }
+
     /// From the symbol panel the letters too, and ← of the open list gives them, not the numbers.
     // @Uat("QU-33")
     func testQuickInputFromTheSymbolsAndItsListGoBackToTheLetters() throws {

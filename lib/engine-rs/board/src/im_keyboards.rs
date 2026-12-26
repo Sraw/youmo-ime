@@ -77,6 +77,15 @@ impl Layout {
         Self::EnglishNine,
         Self::Stroke,
     ];
+
+    /// The keyboard shown while 快速输入 is open: its keywords are letters, which the 注音 and 笔画 ones send none of and
+    /// 乱序17 only 17 of. The app's 26 keys then, no layout of the user's.
+    pub fn in_quick_input(self) -> Self {
+        match self {
+            Self::ZhuyinNine | Self::ZhuyinFull | Self::Stroke | Self::Shuangpin17 => Self::Text,
+            other => other,
+        }
+    }
 }
 
 /// [ImKeyboard::Full] where never chosen; the tables share one choice `table`; a custom id missing from `customs` does
@@ -410,6 +419,16 @@ pub fn spells_words(predictive: bool, suggests: bool, code: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // @Uat("QU-342")
+    #[test]
+    fn quick_input_is_typed_on_letters() {
+        let to_letters = [Layout::ZhuyinNine, Layout::ZhuyinFull, Layout::Stroke, Layout::Shuangpin17];
+        for l in Layout::ALL {
+            let shown = if to_letters.contains(&l) { Layout::Text } else { l };
+            assert_eq!(l.in_quick_input(), shown, "{l:?}");
+        }
+    }
 
     #[test]
     fn what_was_typed_on_a_layouts_own_groups_goes_by_its_name_while_it_has_them() {

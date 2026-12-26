@@ -518,6 +518,11 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             Box::new(|| assert!(crate::settings_door::setting_rows(HashMap::new(), Vec::new()).is_empty())),
         ),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
+        ("layout_tap", Box::new(|| assert!(crate::unicode_door::layout_tap("newline".into()).is_none()))),
+        (
+            "quick_input_letters",
+            Box::new(|| assert_eq!(crate::methods_door::quick_input_letters("Stroke".into()), "Stroke")),
+        ),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
         // nowhere to keep it: the other tests' lines are not to go to a file
         ("journal_open", Box::new(|| crate::journal_door::journal_open("/dev/null/none".into(), true, false))),

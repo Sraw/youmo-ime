@@ -262,7 +262,7 @@ class CustomKeyboardTest {
     }
 
     @Test
-    @Uat("ST-221")
+    @Uat("ST-221", "ST-721")
     fun aTouchInTheColumnIsItsAloneAndTheSpaceStillMovesTheCursor() {
         File(dir, "uat-qwerty-scroll.xml").writeText(fixture("layouts/uat-qwerty-scroll.layout").readText())
         CustomKeyboards.forget("uat-qwerty-scroll")

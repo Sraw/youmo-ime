@@ -53,13 +53,10 @@ fn one_character(text: &str) -> bool {
 
 // KeyRules.ets's typedBy: whether a key's action types something here
 fn typed(action: &str) -> bool {
-    let code = action.strip_prefix("code:U+").is_some_and(|h| {
-        (4..=6).contains(&h.len()) && h.bytes().all(|b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b))
-    });
     let digit = ["keypad:", "sym:"]
         .iter()
         .any(|p| action.strip_prefix(p).is_some_and(|d| d.len() == 1 && d.as_bytes()[0].is_ascii_digit()));
-    SYMS.contains(&action) || action.starts_with("commit:") || code || digit || one_character(action)
+    SYMS.contains(&action) || action.starts_with("commit:") || digit || one_character(action)
 }
 
 // KeyRules.ets's keypadBy
@@ -71,7 +68,7 @@ fn keypad(action: &str) -> bool {
 
 /// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts`.
 fn acts(action: &str) -> bool {
-    COMMANDS.contains(&action) || typed(action) || keypad(action)
+    COMMANDS.contains(&action) || typed(action) || keypad(action) || youmo_board::layout_tap::of(action).is_some()
 }
 
 fn dir(home: &Path) -> PathBuf {
@@ -521,9 +518,10 @@ mod tests {
             ("sym:KP_Add", true, "the number board's keypad keys"),
             ("😀", true, "one character, a surrogate pair too, types itself"),
             ("layout:Symbol", true, "a command the keyboard has"),
+            ("quickphrase", true, "a layout's word this keyboard runs by layout_tap"),
             ("sym:Tab", false, "a sym: key the engine has no use for here"),
             ("ab", false, "more than one character is no key's text"),
-            ("code:U+62fc", false, "KeyRules.ets's code: takes upper-case hex alone"),
+            ("code:U+62fc", false, "code: takes upper-case hex alone"),
         ];
         let wrong: Vec<_> = rows.iter().filter(|(a, yes, _)| acts(a) != *yes).collect();
         assert!(wrong.is_empty(), "{wrong:?}");

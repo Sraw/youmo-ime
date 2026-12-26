@@ -823,18 +823,18 @@ fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
 #[test]
 fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
     let mut t = Typist::open(&full_pack("boards", true), None, ZONE, NOW).unwrap();
-    assert_eq!(t.table_board().unwrap(), None);
+    assert_eq!(t.table_board(false).unwrap(), None);
     let label =
-        |t: &Typist, c: char| t.table_board().unwrap().unwrap().labels.into_iter().find(|l| l.0 == c).map(|l| l.1);
+        |t: &Typist, c: char| t.table_board(false).unwrap().unwrap().labels.into_iter().find(|l| l.0 == c).map(|l| l.1);
     t.set_method(im::CANGJIE, true).unwrap();
     assert_eq!(label(&t, 'a').as_deref(), Some("日"));
     let look_up = Key::Char('\u{F0104}');
-    let before = t.table_board().unwrap().unwrap();
+    let before = t.table_board(false).unwrap().unwrap();
     assert!(before.look_up_key && !before.looking_up && before.keys.contains('*') && before.roots.is_empty());
     t.key(look_up, true).unwrap();
-    assert!(t.table_board().unwrap().unwrap().looking_up);
+    assert!(t.table_board(false).unwrap().unwrap().looking_up);
     t.set_method(im::WUBI, true).unwrap();
-    assert_eq!((label(&t, 'x'), t.table_board().unwrap().unwrap().look_up_key), (None, false));
+    assert_eq!((label(&t, 'x'), t.table_board(false).unwrap().unwrap().look_up_key), (None, false));
     let set = |t: &Typist, version: &str, labels: &str| {
         t.set_options("HIGH", &options(&[("WubiVersion", version), ("Wubi/KeyLabels", labels)])).unwrap();
     };
@@ -842,7 +842,13 @@ fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
     assert_eq!((label(&t, 'x').as_deref(), label(&t, 'z').as_deref()), (Some("纟"), Some("")));
     set(&t, "98", "Roots");
     assert_eq!(label(&t, 'x').as_deref(), Some("幺弓\n匕母"));
-    assert_eq!(t.table_board().unwrap().unwrap().roots.iter().find(|r| r.0 == 'x').unwrap().1, "幺 弓 匕 母");
+    assert_eq!(t.table_board(false).unwrap().unwrap().roots.iter().find(|r| r.0 == 'x').unwrap().1, "幺 弓 匕 母");
+    // 紧凑: too low for two lines of roots
+    let low = t.table_board(true).unwrap().unwrap();
+    assert_eq!(low.labels.iter().find(|l| l.0 == 'x').unwrap().1, "幺");
+    assert_eq!(low.roots, []);
+    set(&t, "98", "Letters");
+    assert_eq!(t.table_board(true).unwrap().unwrap().labels, []);
 }
 
 #[test]

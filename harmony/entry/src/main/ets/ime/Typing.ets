@@ -8,7 +8,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, AsideSince, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, FieldTaken, Handwriting, HardwareReply, handwritingOffered, LiveWord, handwritingWritable, tempMode, InputMethods, KeyReply, KeyTap, LearnedItem,
   FontTexts, learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
-  UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
+  UserWord, Asks, boardShown, quickInputLetters, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, fieldIsTerminal, newlineBy, plainWordBefore, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, returnSends, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
@@ -1599,12 +1599,23 @@ export class Typing {
     }
   }
 
+  // the height it was last asked for
+  private static tableCompact: boolean = false;
+
+  /** The keys are built at another height: a table's may show something else. */
+  static tableAtHeight(): void {
+    if (Typing.tableCompact !== PANEL_ROOM.compact) {
+      Typing.tellTable();
+    }
+  }
+
   // what the table's keyboard shows, where it changed
   private static tellTable(): void {
+    Typing.tableCompact = PANEL_ROOM.compact;
     let board: TableBoard | undefined = undefined;
     if (isTable(Typing.methods.current())) {
       Typing.edit(() => {
-        board = Typing.engine?.tableBoard() ?? undefined;
+        board = Typing.engine?.tableBoard(Typing.tableCompact) ?? undefined;
       });
     }
     if (JSON.stringify(board) !== JSON.stringify(Typing.shown.table)) {
@@ -2740,8 +2751,12 @@ export class Typing {
       Typing.shown.quickList = true;
     }
     if (quick !== Typing.shown.quick || temp !== Typing.temp) {
+      const turned = quick !== Typing.shown.quick;
       Typing.shown.quick = quick;
       Typing.temp = temp;
+      if (turned) {
+        Typing.tellBoard();
+      }
       Typing.tellWriting();
     }
   }
@@ -3331,8 +3346,9 @@ export class Typing {
 
   // where keys type themselves (a password's, a one-time code's) they are on English's keyboard, as Android's are
   private static tellBoard(): void {
-    Typing.shown.letters = boardShown(Typing.shown.plain ? ENGLISH : Typing.shown.im, Typing.layouts.pinyinKeyboard,
+    const letters = boardShown(Typing.shown.plain ? ENGLISH : Typing.shown.im, Typing.layouts.pinyinKeyboard,
       Typing.layouts.shuangpinKeyboard, Typing.layouts.englishKeyboard, Typing.shown.scheme, Typing.passwordField);
+    Typing.shown.letters = Typing.shown.quick ? quickInputLetters(letters) : letters;
     PANEL_ROOM.coded(Typing.shown.letters);
   }
 
@@ -4358,7 +4374,7 @@ export class Typing {
       // no keys of its own
       let keys = '';
       Typing.edit(() => {
-        keys = Typing.engine?.tableBoard()?.keys ?? '';
+        keys = Typing.engine?.tableBoard(false)?.keys ?? '';
       });
       return keys.includes(c);
     }

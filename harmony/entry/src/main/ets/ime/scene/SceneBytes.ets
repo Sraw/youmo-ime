@@ -339,6 +339,8 @@ export class SlotNode {
   // a scroll slot's list and how many of its items are in view at once
   list: string | undefined = undefined;
   show: number = 0;
+  // a scroll slot's items go side by side, scrolled left and right
+  across: boolean = false;
 
   // a list over it shows its items here, not in the keys' gap around it, as Android's ScrollColumn padded by the gap:
   // its fills (the look's face and depth), else its border line, else the slot inset by the gap [keys] are inset by
@@ -774,7 +776,7 @@ export class SceneBytes {
       this.f64();
     }
     s.list = this.optStr();
-    this.u8(); // direction
+    s.across = this.u8() === 1;
     s.show = this.i32();
     return s;
   }

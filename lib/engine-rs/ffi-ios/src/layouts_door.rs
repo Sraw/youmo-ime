@@ -48,7 +48,8 @@ const HERE: Here = Here {
 /// What SceneView does of a key it has no name for.
 fn acts(action: &str) -> bool {
     let text = action.starts_with("commit:") || action.chars().count() == 1;
-    text || action.starts_with("layout:")
+    text || youmo_board::layout_tap::of(action).is_some()
+        || action.starts_with("layout:")
         || action.starts_with("sym:KP_")
         || ["lang", "caps", "caps:lock", "panel-lock", "panel-back", "sym:BackSpace", "sym:space", "sym:Return"]
             .contains(&action)

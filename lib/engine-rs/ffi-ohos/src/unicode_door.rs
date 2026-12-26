@@ -26,6 +26,28 @@ pub fn function_long_press(id: String) -> String {
     function_action(&id).unwrap_or_default().to_string()
 }
 
+/// What a tap of [action] runs of a layout's words this keyboard has no key of its own for; null for another.
+#[cfg(target_env = "ohos")]
+#[napi(object)]
+pub struct LayoutTap {
+    /// By KeyboardActs.command's names; empty for a character.
+    pub command: String,
+    /// To the engine, whatever Shift is.
+    pub key: String,
+    /// What goes in where no engine takes the key.
+    pub plain: String,
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(catch_unwind)]
+pub fn layout_tap(action: String) -> Option<LayoutTap> {
+    use youmo_board::layout_tap::LayoutTap as Tap;
+    Some(match youmo_board::layout_tap::of(&action)? {
+        Tap::Command(name) => LayoutTap { command: name.into(), key: String::new(), plain: String::new() },
+        Tap::Code { key, plain } => LayoutTap { command: String::new(), key: key.into(), plain },
+    })
+}
+
 fn function_action(id: &str) -> Option<&'static str> {
     let id = KeyId::of(id);
     id.is_function().then(|| FUNCTION_ACTIONS.iter().find(|a| a.0 == id.key()).map(|a| a.1)).flatten()

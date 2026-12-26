@@ -514,8 +514,6 @@ pub const IOS: Platform = Platform {
         ("keyboard_style_landscape_list", "2"),
     ],
     said: &[
-        ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
-        ("WubiPinyin/KeyLabels=Roots", "own_key_labels_roots", ""),
         ("page:Theme", "", "own_look_summary"),
         ("page:Backup", "", "own_backup_summary"),
         ("page:QuickPhrase", "", "own_quick_phrases_summary"),
@@ -746,8 +744,6 @@ pub const OHOS: Platform = Platform {
         ("keyboard_bottom_padding_level", "flush"),
     ],
     said: &[
-        ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
-        ("WubiPinyin/KeyLabels=Roots", "own_key_labels_roots", ""),
         ("section:section_space", "a11y_key_space", ""),
         ("default_emoji_skin_tone=Type_1_2", "own_tone_1_2", ""),
         ("default_emoji_skin_tone=Type_3", "own_tone_3", ""),

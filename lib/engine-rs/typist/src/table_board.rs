@@ -22,13 +22,15 @@ pub struct TableBoard {
 }
 
 impl Typist {
-    /// The table typed with, as its keyboard shows it; None for another input method.
-    pub fn table_board(&self) -> Result<Option<TableBoard>, String> {
+    /// The table typed with, as its keyboard shows it; None for another input method. [compact]: 紧凑 height, where two
+    /// lines of roots are unreadable: names instead, the setting kept.
+    pub fn table_board(&self, compact: bool) -> Result<Option<TableBoard>, String> {
         let Some(k) = self.engine.table_keyboard(self.method().to_string()).map_err(|e| describe(&e))? else {
             return Ok(None);
         };
+        let labels = if compact && k.labels == "ROOTS" { "NAMES" } else { &*k.labels };
         let roots = match self.method() {
-            _ if k.labels == "NONE" || !k.has_roots => None,
+            _ if labels == "NONE" || !k.has_roots => None,
             im::CANGJIE => Some(TableRoots::cangjie()),
             _ if self.wubi98.load(Ordering::Relaxed) => Some(TableRoots::wubi98()),
             _ => Some(TableRoots::wubi86()),
@@ -42,7 +44,7 @@ impl Typist {
         let Some(roots) = roots else { return Ok(Some(board)) };
         for letter in 'a'..='z' {
             let all: Vec<String> = roots.all.get(&(letter as u16)).into_iter().flatten().map(|r| lossy(r)).collect();
-            let label = if k.labels == "NAMES" {
+            let label = if labels == "NAMES" {
                 roots.names.get(&(letter as u16)).map(|n| lossy(n)).unwrap_or_default()
             } else if all.len() <= ROOTS_A_LINE {
                 all.concat()
@@ -50,7 +52,7 @@ impl Typist {
                 all.chunks(all.len().div_ceil(2)).map(|line| line.concat()).collect::<Vec<_>>().join("\n")
             };
             board.labels.push((letter, label));
-            if k.labels == "ROOTS" && !all.is_empty() {
+            if labels == "ROOTS" && !all.is_empty() {
                 board.roots.push((letter, all.join(" ")));
             }
         }
