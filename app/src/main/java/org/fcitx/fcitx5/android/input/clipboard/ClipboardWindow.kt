@@ -547,6 +547,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
     }
 
     override fun onAttached() {
+        ClipboardManager.sharedSensitive = null
         empty[ClipboardPage.Recent] = ClipboardManager.recentCount == 0
         empty[ClipboardPage.Favorites] = ClipboardManager.favoriteCount == 0
         val remembered = ClipboardPage.entries.firstOrNull { it.name == internal.clipboardPage.getValue() } ?: ClipboardPage.Recent

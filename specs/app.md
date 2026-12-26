@@ -2400,12 +2400,14 @@ Rules for settings, all decided:
   kind is the same). One whose app sets no content type is any field to us. The rules are Android's hidden password's, since here it is the
   only one there is: `IdleBar` through ffi-ios `BarFold` (`offers_number_row`, `ask_number_row`), `bar_slots(digits)`. The row is a second
   `SceneView` on `Toolbar` (board `SceneView.numberRow`, layout `number-row.xml`, the theme's where it brings one), made as it is asked for and dropped as it goes; its
-  digits go as the number board's (`SceneView.digit`), so the nine keys do not take them for codes, and `SceneTouches.putAway` is
+  digits go as the number board's (`SceneView.digit`), so the nine keys do not take them for codes,; a theme's
+  other keys there act as the keyboard's (`SceneView.acts`). `SceneTouches.putAway` is
   Android's `checkGesture`. 快速输入 and Unicode open there; the use of a phrase is not kept (typist, by `learning`). Tests:
   `panels_door/tests.rs`, `BarUatHarnessTests`, `QuickInputHarnessTests`, uat PR-05, QU-13.
 - **iPhone's 分享** (`KeyboardViewController.share`): `UIActivityViewController` presented by the keyboard's controller, which iOS draws
   in the keyboard's frame. Nothing of the keyboard's is under a finger meanwhile; another field, or the text around the cursor changed, dismisses it (`endShare`). The sheet's own 拷贝 puts plain text, so a marked clip's is put
-  again with its mark as the sheet tells that it copied. Test: uat TB-486.
+  again with its mark as the sheet tells that it copied. The app's page uses the same sheet
+  (`SystemPasteboard.sheet`). Android's chooser tells nothing: `ClipboardManager.sharedSensitive`, for the next copy alone. Test: uat TB-486.
 - **iPhone's clipboard** (`ClipOffer`, `ClipTake`, `SystemPasteboard`, `PasteMarks`): iOS tells the user of each read of the pasteboard,
   so it is read only as the panel opens and at a tap (粘贴, the bar's offer). The offer asks what the system answers unsaid, off the main
   thread: `changeCount`, `types`, `detectPatterns` (which match; never `detectValues`, a read). It looks as a field starts; another app's copy

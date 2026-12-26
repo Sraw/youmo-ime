@@ -11,6 +11,15 @@ struct SystemPasteboard: Pasteboard {
         UIPasteboard.general.items = [[UTType.utf8PlainText.identifier: text, ClipTake.concealed: Data()]]
     }
 
+    /// The share sheet of [text]. Its own 拷贝 leaves the mark out: a marked clip's is put again with it.
+    static func sheet(_ text: String, sensitive: Bool) -> UIActivityViewController {
+        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { to, done, _, _ in
+            if sensitive, done, to == .copyToPasteboard { put(text, sensitive: true) }
+        }
+        return sheet
+    }
+
     func looks(_ told: @escaping (ClipTake.Kind) -> Void) {
         let numbers: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.number, \.phoneNumbers]
         let links: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.probableWebURL, \.links, \.emailAddresses]

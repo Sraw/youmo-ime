@@ -63,6 +63,27 @@ final class ThemeBoardsHarnessTests: HarnessCase {
         XCTAssertGreaterThan(try XCTUnwrap(theirs["row"]), try XCTUnwrap(own["row"]) + 30)
     }
 
+    /// Keys other than digits in a theme's own number row do what they do on the keyboard.
+    // @Uat("ST-682")
+    func testAThemesNumberRowHasKeysOfOtherKinds() throws {
+        try harness()
+        try boards()
+        let file = h.home.appendingPathComponent("test-themes/boards/layouts/number-row.xml")
+        let row = try String(contentsOf: file, encoding: .utf8), last = "<key id=\"0\" label=\"0\" send=\"sym:0\"/>"
+        XCTAssertTrue(row.contains(last), row)
+        try row.replacingOccurrences(of: last, with: last + """
+        <key id="gone" label="⌫" send="sym:BackSpace"/><key id="mail" label="@" send="commit:@a.com"/><key id="pad" label="5" send="sym:KP_5"/>
+        """).write(to: file, atomically: true, encoding: .utf8)
+        try launch()
+        h.otherField { $0.textContentType = .password }
+        app.buttons["bar-number_row"].tap()
+        for (key, now) in [("0", "0"), ("pad", "05"), ("mail", "05@a.com"), ("gone", "05@a.co"), ("1", "05@a.co1")] {
+            app.buttons["key-" + key].tap()
+            XCTAssertEqual(h.proxy.text, now, key)
+        }
+        XCTAssertTrue(app.buttons["key-pad"].exists, "the row stays")
+    }
+
     // a theme of the user's, chosen by the settings and so one the draw guard marks
     private func users(_ id: String, stroke: (was: String, now: String)) throws {
         let new = h.home.appendingPathComponent("themes/\(id)-new", isDirectory: true)

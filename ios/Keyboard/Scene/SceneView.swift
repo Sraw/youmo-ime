@@ -27,6 +27,8 @@ final class SceneView: UIView {
     var touching: (Bool) -> Void = { _ in }
     /// Text typed as it is, past the engine: a symbol picked, the number board's keypad, its side column.
     var typed: (String) -> Void = { _ in }
+    /// What a key does, in place of [act]: the bar's number row, whose keys are not this view's to answer for.
+    var acts: ((KeyNode, String, KeyTouch?) -> Void)?
     /// A press of a letter keyboard past the full one ([letterKeys]).
     var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
     /// The nine keys' 1's mark, in place of [boardSent].
@@ -755,6 +757,7 @@ final class SceneView: UIView {
 
     /// What Android's TextKeyboard does with a key's send, for what this board has.
     func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
+        if let acts { return acts(k, send, touch) }
         if send != "1" { otherKey() }
         if board == "Text", let letterKeys {
             let s = Double(scale), b = k.bounds

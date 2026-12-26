@@ -323,9 +323,18 @@ final class KeyboardPanels {
         row.compact = keys.compact
         row.keyStyleJson = keys.keyStyleJson
         row.board = SceneView.numberRow
-        row.otherKey = keys.otherKey
         row.touching = keys.touching
-        row.tapped = { [weak keys] send, _ in keys?.digit(String(send.dropFirst("sym:".count))) }
+        row.tapped = keys.tapped
+        row.typed = keys.typed
+        row.gesture = keys.gesture
+        row.langHeld = keys.langHeld
+        row.acts = { [weak keys] k, send, _ in
+            guard let keys else { return }
+            let digits = (0...9).map { "sym:\($0)" }
+            guard let digit = digits.firstIndex(of: send) else { return keys.act(k, send, nil) }
+            keys.otherKey()
+            keys.digit(String(digit))
+        }
         row.touches.putAway = (bar.lineHeight, { [weak self] in
             Self.fold.askNumberRow(asked: false)
             self?.toolbar.setNeedsLayout()

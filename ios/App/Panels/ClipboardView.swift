@@ -10,6 +10,11 @@ struct ClipboardView: View {
         var text = ""
     }
 
+    private struct Sharing: Identifiable {
+        let id = UUID()
+        let clip: Clip
+    }
+
     private struct Phrase: Identifiable {
         let id = UUID()
         let content: String
@@ -23,6 +28,7 @@ struct ClipboardView: View {
     @State private var unread = false
     @State private var editing: Editing?
     @State private var phrase: Phrase?
+    @State private var sharing: Sharing?
     /// How many a smaller limit deletes, and the limit.
     @State private var trimming: (over: Int, limit: Int)?
     @State private var clearing = false
@@ -95,6 +101,7 @@ struct ClipboardView: View {
                 said = Said(text: "已存为快速输入")
             }
         }
+        .sheet(item: $sharing) { ShareClip(clip: $0.clip) }
         .confirmationDialog("将删除 \(trimming?.over ?? 0) 条，收藏的不受影响",
                             isPresented: Binding(get: { trimming != nil }, set: { if !$0 { trimming = nil } }), titleVisibility: .visible) {
             if let t = trimming { Button("删除", role: .destructive) { keep(limit: t.limit) } }
@@ -154,11 +161,7 @@ struct ClipboardView: View {
         }
         .contextMenu {
             ForEach(clipActions(favorites: favorites, card: c, first: i == 0).filter { $0 != "Split" }, id: \.self) { a in
-                if a == "Share" {
-                    ShareClip(id: c.id)
-                } else {
-                    Button(ClipWords.lines[a] ?? "") { act(a, c.id) }.accessibilityIdentifier("clipAct-\(a)")
-                }
+                Button(ClipWords.lines[a] ?? "") { act(a, c.id) }.accessibilityIdentifier("clipAct-\(a)")
             }
         }
     }
@@ -189,21 +192,22 @@ struct ClipboardView: View {
         load()
     }
 
-    private func text(_ id: Int64) -> String? {
-        if let clip = try? ClipStore.clips?.get(id: id) { return clip.text }
+    private func clip(_ id: Int64) -> Clip? {
+        if let clip = try? ClipStore.clips?.get(id: id) { return clip }
         said = Said(text: "这一条已经删除，或现在读不出")
         load()
         return nil
     }
 
     private func open(_ id: Int64) {
-        if let text = text(id) { editing = Editing(clip: id, text: text) }
+        if let clip = clip(id) { editing = Editing(clip: id, text: clip.text) }
     }
 
     private func act(_ name: String, _ id: Int64) {
         switch name {
         case "Edit": open(id)
-        case "SaveQuickPhrase": if let text = text(id) { phrase = Phrase(content: text) }
+        case "SaveQuickPhrase": if let clip = clip(id) { phrase = Phrase(content: clip.text) }
+        case "Share": if let clip = clip(id) { sharing = Sharing(clip: clip) }
         case "Favorite": change { said = Said(text: ClipWords.favorited[try $0.favorite(id: id, now: ClipStore.now)] ?? "") }
         case "Unfavorite": unfavorite(id)
         case "MoveFirst": change { try $0.moveFirst(id: id, now: ClipStore.now) }
@@ -256,14 +260,12 @@ struct ClipboardView: View {
     }
 }
 
-/// A view of its own: the menu's lines are made with each row, the text read only as they show.
-private struct ShareClip: View {
-    let id: Int64
+/// Shared as the keyboard shares it.
+private struct ShareClip: UIViewControllerRepresentable {
+    let clip: Clip
 
-    var body: some View {
-        // iOS 15 has no ShareLink: no 分享 there
-        if #available(iOS 16, *), let clip = try? ClipStore.clips?.get(id: id) { ShareLink(item: clip.text) { Text("分享") } }
-    }
+    func makeUIViewController(context: Context) -> UIActivityViewController { SystemPasteboard.sheet(clip.text, sensitive: clip.sensitive) }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 /// One clip added or edited, as Android's ClipboardEditActivity.

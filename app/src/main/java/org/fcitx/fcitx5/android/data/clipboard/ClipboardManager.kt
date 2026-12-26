@@ -651,7 +651,9 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
          */
         val timestamp = clip.description.timestamp
         if (timestamp == lastClipTimestamp) return
+        // for the next copy alone: a system that keeps no mark would be told of its own for ever
         val shared = sharedSensitive
+        sharedSensitive = null
         if (shared != null && !clip.isMarked() && clip.getItemAt(0)?.text?.toString() == shared) {
             return clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(shared, true))
         }

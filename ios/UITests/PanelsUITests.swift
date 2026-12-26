@@ -540,6 +540,24 @@ extension TypingUITests {
         XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
         XCTAssertFalse(cell("clip-1").exists, "copied without its mark")
+
+        // the app's page shares it alike
+        launch()
+        open("settings-clipboard")
+        let row = app.descendants(matching: .any)["clipRow-0"].firstMatch
+        reveal(row)
+        XCTAssertEqual(row.label, "敏感内容，已隐藏")
+        row.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["clipAct-Share"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["clipAct-Share"].tap()
+        XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
+        copy.tap()
+        XCTAssertTrue(copy.waitForNonExistence(timeout: 5))
+        launch(["-testPanels", "YES"])
+        panel("clipboard")
+        allowPaste()
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        XCTAssertFalse(cell("clip-1").exists, "copied without its mark in the app")
     }
 
     /// A native app's password: hidden it is the system's keyboard's, shown by its eye ours, with 数字行 where the app says

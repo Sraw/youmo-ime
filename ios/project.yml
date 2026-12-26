@@ -97,6 +97,11 @@ targets:
       # the theme page draws a theme as the keyboard does
       - path: Keyboard/Scene/Bitmaps.swift
         group: Scene
+      # a marked clip shared as the keyboard shares it
+      - path: Keyboard/Panels/ClipTake.swift
+        group: Panels
+      - path: Keyboard/Panels/SystemPasteboard.swift
+        group: Panels
       # 大小与样式's preview is sized as the keyboard is
       - path: Keyboard/SizeStyle.swift
         group: Scene
