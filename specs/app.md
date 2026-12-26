@@ -2973,9 +2973,9 @@ resets it and ends the engine's window.
   as a doubled text is worse than one not offered: with typing alone since (`AsideSince.typed`), the end before it is
   looked at; after a Return, a command, a deletion or the cursor moved, both sides are searched, 1000 characters each,
   and past those it is not known; a field emptied since was sent; a preview or a word half typed is waited out. Marks
-  and spaces are left out of the comparing, as apps change them. Of several thrown at, each is looked for alone
+  and spaces, case and width are left out of the comparing, as apps change them. Of several thrown at, each is looked for alone
   (`AsideSince.thrown`). Not known (`unsure`: done something in and left before it was ever read, a cursor moved in a
-  long text, two characters or more of its start alone there): its words are said (可能没上屏：…) with no button, so none is
+  long text, the field emptied since (`sent`), two characters or more of its start alone there): its words are said (可能没上屏：…) with no button, so none is
   lost unawares or put in twice; a field once read without it (`lacked`) has it offered. In a
   field that stays two reads a second apart must lack it, as a busy app may read as it was. One that cannot be read is
   asked after 1, 2, 4 … 30 s, and soon once it tells its cursor. An offer on show goes once its text turns up, and is

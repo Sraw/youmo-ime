@@ -1447,6 +1447,10 @@ export class Typing {
       Typing.settleAside(Typing.client);
     }
     Typing.aside = undefined;
+    Typing.takeBack();
+    // taken since it was last read without it, the panel hidden
+    Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => Typing.client === undefined ||
+      Typing.lateIn(Typing.client, l) !== 'no');
     for (const l of Typing.unwritten) {
       if (l.aside !== undefined) {
         Typing.settled(l, l.aside, asideNow(l.aside.text, l.text, null, null, false, l.aside.since, false));
@@ -1714,6 +1718,7 @@ export class Typing {
       s.stood = s.stood || newBegin > 0;
       // at the start of one never seen to have any: still empty
       s.other = s.other || (s.stood && (moved || slid));
+      s.sent = s.sent || (s.stood && newBegin === 0 && newEnd === 0 && Typing.seemsEmpty());
     }
     Typing.takeBack();
     Typing.awaitAsideAnew();
@@ -1946,6 +1951,12 @@ export class Typing {
       Typing.halfTyped());
   }
 
+  private static seemsEmpty(): boolean {
+    const client = Typing.client;
+    const sides = client === undefined ? undefined : Typing.sides(client, 1, 1);
+    return ((sides?.before ?? '') + (sides?.after ?? '')).length === 0;
+  }
+
   // a preview or a word half typed stands in the field
   private static halfTyped(): boolean {
     return Typing.voicePreviewed || (Typing.wordInField() && Typing.composing());
@@ -1977,7 +1988,7 @@ export class Typing {
     if (away === 'aside') {
       const at = Typing.editing.selected();
       const since: AsideSince = { typed: '', deleted: 0, other: false, stood: at !== null && at[0] > 0,
-        thrown: [], lacked: false };
+        thrown: [], lacked: false, sent: false };
       Typing.sinces.push(since);
       Typing.asideMs = ASIDE_MS;
       Typing.aside = { text: text, field: Typing.fieldIdentity(), since: since };
@@ -4511,6 +4522,9 @@ export class Typing {
           Typing.endPreview(client);
         } else {
           Typing.did('');
+          Typing.sinces.forEach((s: AsideSince) => {
+            s.sent = true;
+          });
           client.sendKeyFunction(e.count).catch((e: Object) => {
             hilog.warn(DOMAIN, TAG, 'enter: %{public}s', messageOf(e));
           });

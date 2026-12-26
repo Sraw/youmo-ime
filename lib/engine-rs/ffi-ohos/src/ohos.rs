@@ -1140,6 +1140,7 @@ pub struct AsideSince {
     pub stood: bool,
     pub thrown: Vec<String>,
     pub lacked: bool,
+    pub sent: bool,
 }
 
 /// A text [Editing::turned_away] put aside, `rest` of it to be offered: `same` the field it was thrown at, `before` and `after` its text as read (1000
@@ -1156,8 +1157,9 @@ pub fn aside_now(
 ) -> String {
     let (before, after) = (lossy(before), lossy(after));
     let field = before.as_deref().zip(after.as_deref());
-    let AsideSince { typed, deleted, other, stood, thrown, lacked } = since;
-    let since = editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending, thrown, lacked, rest };
+    let AsideSince { typed, deleted, other, stood, thrown, lacked, sent } = since;
+    let since =
+        editing::Since { typed, deleted: deleted.max(0) as usize, other, stood, pending, thrown, lacked, sent, rest };
     away(editing::aside_now(&text, field, same, &since))
 }
 

@@ -3810,7 +3810,7 @@ export function voiceFieldLeft(partly: boolean): string;
 
 /** What was done in a field since a text was thrown at it: typed and still there, characters deleted past those, anything
  *  else (Return, a command, the cursor moved), whether it had some text, then or since, what was thrown at after it, and
- *  whether the last read found the field without it. */
+ *  whether the last read found the field without it, and whether the field was emptied or told a Return since. */
 export interface AsideSince {
   typed: string;
   deleted: number;
@@ -3818,6 +3818,7 @@ export interface AsideSince {
   stood: boolean;
   thrown: string[];
   lacked: boolean;
+  sent: boolean;
 }
 
 /** A text turnedAway put aside, rest of it to be offered: 'yes' where it is sure not to be in, 'no', 'unsure' (say its words, offer nothing), or 'aside'

@@ -612,6 +612,28 @@ export default function typingHarnessTest() {
               h.clock.advance(1000);
             }
           }, '可能没上屏：你好|false'],
+          // taken late and sent, then something else there before the next read
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            for (const now of ['你好', '', '嗯']) {
+              has(field, now);
+              ImeEvents.selectionChanged(now.length, now.length);
+            }
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+          }, '可能没上屏：你好|false'],
+          // offered, then taken with the keyboard hidden, and its box come back to
+          [['你好'], (h: KeyboardHarness, field: FakeField) => {
+            has(field, '说');
+            for (let i = 0; i < 4; i++) {
+              h.clock.advance(1000);
+            }
+            expect(Typing.shown.said).assertEqual('刚才没上屏的：你好');
+            h.hide();
+            has(field, '说你好');
+            ImeEvents.inputStop();
+            h.switchField(field);
+          }, '|false'],
           // two of them, both taken, or the first alone
           [['今天', '很好'], (h: KeyboardHarness, field: FakeField) => {
             has(field, '今天，很好');

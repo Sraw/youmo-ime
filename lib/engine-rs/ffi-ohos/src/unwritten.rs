@@ -4,6 +4,7 @@
 //! no longer kept, so a tap does not type it twice.
 use super::{Editing, FieldEdit, HELD_UP_MS, Read};
 use youmo_board::commit_check::CommitCheck;
+use youmo_settings::search::norm;
 
 /// On the notice's one line.
 const SHOWN: usize = 24;
@@ -75,16 +76,18 @@ pub struct Since {
     pub thrown: Vec<String>,
     /// The last read found the field without it.
     pub lacked: bool,
+    /// The field was emptied, or told a Return, since: it may have been sent.
+    pub sent: bool,
     /// What of it is to be offered, a preview having left its start there; empty: all of it.
     pub rest: String,
 }
 
 /// [text] put aside: [same] the field it was thrown at, [field] its text on each side of the cursor. Yes only where it is
-/// sure not to be in: offered then, it would else go in twice. Marks and spaces, which an app may change or drop, count
-/// for nothing.
+/// sure not to be in: offered then, it would else go in twice. What an app may change, marks and spaces, case and width,
+/// counts for nothing.
 pub fn aside_now(text: &str, field: Option<(&str, &str)>, same: bool, since: &Since) -> Away {
-    let done = since.other || since.deleted > 0 || !since.typed.is_empty();
-    let unread = if since.lacked { Away::Yes } else { Away::Unsure };
+    let done = since.other || since.sent || since.deleted > 0 || !since.typed.is_empty();
+    let unread = if since.lacked && !since.sent { Away::Yes } else { Away::Unsure };
     if !same {
         return if done { unread } else { Away::Yes };
     }
@@ -93,7 +96,7 @@ pub fn aside_now(text: &str, field: Option<(&str, &str)>, same: bool, since: &Si
         return Away::No;
     }
     let marks = !text.chars().any(char::is_alphanumeric);
-    let words = |t: &str| t.chars().filter(|c| marks || c.is_alphanumeric()).collect::<Vec<char>>();
+    let words = |t: &str| norm(t).chars().filter(|c| marks || c.is_alphanumeric()).collect::<Vec<char>>();
     let left = text.chars().count().saturating_sub(since.deleted);
     let whole = words(&text.chars().take(left).collect::<String>());
     if whole.is_empty() {
@@ -123,8 +126,8 @@ pub fn aside_now(text: &str, field: Option<(&str, &str)>, same: bool, since: &Si
     };
     match (has, maybe) {
         (true, _) => Away::No,
-        (false, true) => Away::Unsure,
-        (false, false) => Away::Yes,
+        (false, maybe) if maybe || since.sent => Away::Unsure,
+        (false, _) => Away::Yes,
     }
 }
 
@@ -768,8 +771,16 @@ mod tests {
             ("the cursor moved", since("", true, false), Away::Unsure),
             ("a letter typed, read without it", since("a", false, true), Away::Yes),
             ("the cursor moved, read without it", since("", true, true), Away::Yes),
+            ("emptied, read without it before", Since { sent: true, ..since("", true, true) }, Away::Unsure),
         ] {
             assert_eq!(aside_now("今天很好", None, false, &since), away, "{why}");
+        }
+        for (now, away) in [("嗯", Away::Unsure), ("今天很好", Away::No), ("", Away::No)] {
+            let sent = Since { sent: true, stood: true, ..since("", true, true) };
+            assert_eq!(aside_now("今天很好", Some((now, "")), true, &sent), away, "emptied, then {now}");
+        }
+        for (text, now) in [("hello", "Hello"), ("三点15分", "三点１５分"), ("？", "?")] {
+            assert_eq!(aside_now(text, Some((now, "")), true, &Since::default()), Away::No, "{text} as {now}");
         }
     }
 

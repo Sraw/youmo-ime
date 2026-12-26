@@ -425,7 +425,7 @@ export default function voiceTest() {
           l.took('很好', true);
         }, '', true],
         ['put aside, then a later text went in', (l: VoiceLost) => {
-          l.took('今天', false, whole, { text: '今天', field: '', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false } });
+          l.took('今天', false, whole, { text: '今天', field: '', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false, sent: false } });
           l.took('很好', true);
         }, '', true]
       ];
@@ -538,7 +538,7 @@ export default function voiceTest() {
     // @Uat("VO-121")
     it('eachRefusedPieceIsToldWithWhatIsKnownOfItAlone', 0, () => {
       const aside = (text: string): Aside => {
-        return { text: text, field: 'a', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false } };
+        return { text: text, field: 'a', since: { typed: '', deleted: 0, other: false, stood: false, thrown: [], lacked: false, sent: false } };
       };
       // [why, the talk's turns, the pieces offered: in brackets what each may yet go in as]
       const rows: [string, (l: VoiceLost) => void, string][] = [
