@@ -222,7 +222,10 @@ final class ThemeModel: ObservableObject {
     func place(_ o: ThemeOpened, layouts: Bool? = nil) {
         opened = nil
         let layouts = layouts ?? ThemeModel.with(o)
-        work { _ = try self.themes?.place(dir: o.dir, layouts: layouts) } done: { _ in Shared.themeChanged() }
+        work {
+            let made = try self.themes?.place(dir: o.dir, layouts: layouts) ?? []
+            if layouts, made.count < o.boards { throw NotAll() }
+        } done: { _ in Shared.themeChanged() }
     }
 
     /// A theme's layouts were made for it; a skin's keys are another input method's.
@@ -583,4 +586,9 @@ struct ThemeImportSheet: View {
         // its buttons alone answer it
         .interactiveDismissDisabled()
     }
+}
+
+/// Fewer of a theme's layouts are the user's than it brought: Android's import_theme_layouts.
+private struct NotAll: Error, CustomStringConvertible {
+    let description = "它的布局没有全部放进 设置 → 布局（列表已满，或有的没能转成）。"
 }

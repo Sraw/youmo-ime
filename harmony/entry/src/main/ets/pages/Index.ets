@@ -1,7 +1,7 @@
 // The app's home page: whether the keyboard is on and in use, the way to the system's settings, the two packs, a field to
 // try it in, and the way to 设置.
 import { common } from '@kit.AbilityKit';
-import { KeyboardAvoidMode, promptAction } from '@kit.ArkUI';
+import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { inputMethod } from '@kit.IMEKit';
 import BuildProfile from 'BuildProfile';
 import { batteryInfo } from '@kit.BasicServicesKit';
@@ -11,7 +11,9 @@ import {
   dataStale, journalNote, PackImport, PackImported, packKind, packReplacing, verifyPacks, voiceDelete, VoiceImport, VoiceImportDone,
   voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
-import { SYSTEM_KEYBOARDS } from '../common/SystemKeyboards';
+import { updated } from '../common/AppVersion';
+import { GuideAsk, guideKept, guideOpens, GuideTurn, GUIDE_PAGE, picksNow } from '../common/Guide';
+import { imeCurrent, imeReady, pickKeyboard, Ready, turnOnKeyboard } from '../common/ImeReady';
 import { dropFieldInfo } from '../common/Journal';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
@@ -22,7 +24,8 @@ import { HOME_PAGE } from '../common/InputMethods';
 import { OpenedFiles } from '../common/OpenedFiles';
 import { lookForPack, PACK_NAME, PACK_PAGES, PackFound, packLine } from '../common/Packs';
 import { keepLayoutGestures } from '../common/LayoutGestures';
-import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { pinyinLayout } from '../common/GuideLayout';
+import { INTRO_SEEN, NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { Restores } from '../common/Restores';
 import { SystemPacks } from '../common/SystemPacks';
 import { SearchAim } from '../common/SearchAim';
@@ -34,14 +37,6 @@ import { BLUE, CARD, Chevron, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, OK,
 // the picker opens here: the browser puts the packs it downloads in Download
 const DOWNLOADS = 'file://docs/storage/Users/currentUser/Download';
 
-// how far the keyboard is set up: turned on in the system's settings, and the one in use
-enum Ready {
-  UNKNOWN,
-  OFF,
-  BASIC,
-  ON,
-  CURRENT
-}
 
 class LibraryRun implements PackRun {
   private readonly made: PackImport = new PackImport();
@@ -101,11 +96,15 @@ struct Index {
   @Local stale: boolean = false;
   private store: SettingsStore | undefined = undefined;
   private finding: boolean = false;
+  // what is there of an earlier version was looked at
+  private looked: boolean = false;
   private verifying: boolean = false;
   // asked while it ran: the second of two packs picked may have come in behind it
   private verifyAgain: boolean = false;
   // the system's picker and the keyboard's own switch change the input method without the page being shown again
-  private readonly imeChanged = (): void => this.lookReady();
+  private readonly imeChanged = (): void => {
+    this.lookReady();
+  };
   private readonly scroller: Scroller = new Scroller();
   private aim: SearchAim | undefined = undefined;
   // when the search last sent here: the page's params stay as they were
@@ -150,11 +149,15 @@ struct Index {
         this.finding = false;
         this.look();
         if (store.dataReady) {
-          keepLayoutGestures(store);
-          this.sweepVoice();
-          dropFieldInfo(store);
-          this.themeCrashed(store);
-          this.verify();
+          this.looked = true;
+          // a new install is told by nothing written yet: before anything is
+          this.lookReady().finally(() => {
+            keepLayoutGestures(store);
+            this.sweepVoice();
+            dropFieldInfo(store);
+            this.themeCrashed(store);
+            this.verify();
+          });
         }
       });
   }
@@ -192,38 +195,51 @@ struct Index {
   }
 
   // asked anew at each showing: the user comes back from the system's settings or its picker
-  private lookReady(): void {
-    try {
-      const own = this.context().abilityInfo.bundleName;
-      const current = inputMethod.getCurrentInputMethod()?.name === own;
-      this.current = current;
-      inputMethod.getSetting().getInputMethodState().then((st: inputMethod.EnabledState) => {
-        this.ready = st === inputMethod.EnabledState.BASIC_MODE ? Ready.BASIC : current ? Ready.CURRENT :
-          st === inputMethod.EnabledState.FULL_EXPERIENCE_MODE ? Ready.ON : Ready.OFF;
-      }).catch((e: Error) => {
-        hilog.warn(0x5970, 'youmo', 'ime state: %{public}s', e.message);
-        this.ready = current ? Ready.CURRENT : Ready.UNKNOWN;
-      });
-    } catch (e) {
-      hilog.warn(0x5970, 'youmo', 'ime state: %{public}s', (e as Error).message);
-    }
-  }
-
-  private openSystemSettings(): void {
-    this.context().startAbility(SYSTEM_KEYBOARDS).then(() => {
-      this.getUIContext().getPromptAction().showToast({
-        message: '打开幽默输入法；页面是空的就返回，到「设置 → 系统 → 输入法」', showMode: promptAction.ToastShowMode.TOP_MOST
-      });
-    }).catch((e: Error) => {
-      hilog.warn(0x5970, 'youmo', 'system settings: %{public}s', e.message);
-      this.getUIContext().getPromptAction().showToast({ message: '打不开系统设置：请自己到「设置 → 系统 → 输入法」' });
+  private lookReady(): Promise<void> {
+    const own = this.context().abilityInfo.bundleName;
+    this.current = imeCurrent(own);
+    return imeReady(own).then((ready: Ready) => {
+      this.ready = ready;
+      this.lead();
     });
   }
 
-  // the system's own list of the input methods turned on: an app may not switch by itself
-  private pickKeyboard(): void {
-    inputMethod.getSetting().showOptionalInputMethods()
-      .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'picker: %{public}s', e.message));
+  // the guide or an intro, once an opening; not over another page opened meanwhile
+  private lead(): void {
+    const store = this.store;
+    const router = this.getUIContext().getRouter();
+    if (store === undefined || !store.dataReady || !this.looked || !GuideTurn.due || router.getState().path + router.getState().name !== HOME_PAGE) {
+      return;
+    }
+    // this page brought up over the guide by the keyboard: that one waits under it
+    if (router.getStateByUrl(GUIDE_PAGE).length > 0) {
+      return;
+    }
+    const s = store.read();
+    // not judged by settings that did not read
+    if (!s.appOk || !s.imeOk) {
+      return;
+    }
+    const by = GuideTurn.take();
+    const enabled = this.ready === Ready.ON || this.ready === Ready.CURRENT;
+    if (s.introSeen === undefined) {
+      hilog.info(0x5970, 'youmo', 'guide: judged, written %{public}s, by the keyboard %{public}s, keyboard on %{public}s, updated %{public}s',
+        `${s.written}`, `${s.imeWritten}`, `${enabled}`, `${updated()}`);
+    }
+    const puts = (all: [string, string | boolean][]): void => all.forEach((p: [string, string | boolean]) => {
+      store.put(p[0], p[1]).catch((e: Error) => hilog.warn(0x5970, 'youmo', 'guide: %{public}s', e.message));
+    });
+    const kept = guideKept(s, enabled, updated(), this.there, puts);
+    const shows = guideOpens(kept, picksNow(s), enabled, this.current, GuideTurn.skipped, by, () => pinyinLayout(store, s));
+    hilog.info(0x5970, 'youmo', 'guide: %{public}s, by %{public}s', shows.kind, by);
+    if (shows.kind === 'none') {
+      if (shows.seen !== undefined && shows.seen !== null) {
+        puts([[INTRO_SEEN, shows.seen]]);
+      }
+      return;
+    }
+    const ask: GuideAsk = { shows: shows, enabled: enabled };
+    router.pushUrl({ url: GUIDE_PAGE, params: ask }).catch((e: Error) => hilog.error(0x5970, 'youmo', 'guide: %{public}s', e.message));
   }
 
   @Monitor('imports.packs')
@@ -687,14 +703,14 @@ struct Index {
       if (this.ready !== Ready.ON && this.ready !== Ready.CURRENT) {
         Button('去系统设置', { controlSize: ControlSize.SMALL })
           .margin({ left: 36, bottom: 8 })
-          .onClick(() => this.openSystemSettings())
+          .onClick(() => turnOnKeyboard(this.getUIContext()))
           .id('home-system-settings')
       }
       this.step(3)
       if (this.ready === Ready.ON) {
         Button('换输入法', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
           .margin({ left: 36, bottom: 8 })
-          .onClick(() => this.pickKeyboard())
+          .onClick(() => pickKeyboard())
           .id('home-pick-keyboard')
       }
     }

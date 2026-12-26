@@ -3,7 +3,9 @@ mod common;
 use common::*;
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
-use youmo_scene::engine::content::{ROOTS_INSET_DP, ROOTS_LINES_SCALE, SHORTCUT_ICON_COMPACT_DP, SYMBOL_DP};
+use youmo_scene::engine::content::{
+    DRAWN_TEXT, ROOTS_INSET_DP, ROOTS_LINES_SCALE, SHORTCUT_ICON_COMPACT_DP, SYMBOL_DP,
+};
 use youmo_scene::engine::drawn::to_ink;
 use youmo_scene::engine::env::{Env, Input, MarkSettings};
 use youmo_scene::engine::mark_content::MarkContent;
@@ -1030,4 +1032,38 @@ fn a_keys_marks_stay_apart_where_its_icon_is_laid_out_on_whole_pixels() {
         assert_eq!(2, inks.len(), "{share}: both drawn");
         assert!(!to_ink(&inks[0]).meets(&to_ink(&inks[1]), 0.0), "{share}: {:?} meets {:?}", inks[0], inks[1]);
     }
+}
+
+fn long_labels(labels: &[String]) -> youmo_scene::layout::model::Layout {
+    let key = |(i, l): (usize, &String)| format!("<key id=\"p{i}\" width=\"1\" label=\"{l}\"/>");
+    let keys: Vec<String> = labels.iter().enumerate().map(key).collect();
+    let rows: String = keys.chunks(10).map(|r| format!("<row>{}</row>", r.concat())).collect();
+    layout(&format!(
+        "<keyboard xmlns=\"{NAMESPACE}\" id=\"my-long\" name=\"n\" family=\"symbols\" columns=\"10\">{rows}</keyboard>"
+    ))
+}
+
+// a layout, a theme's or the user's, may be a stranger's: iOS draws a character as its outline, tens of KB each
+#[test]
+fn a_board_draws_no_more_characters_than_a_keyboard_has_the_memory_for() {
+    let drawn = |labels: &[String]| -> Vec<String> {
+        let s = scene_of(&portrait(), &long_labels(labels), &material_light());
+        (0..labels.len()).map(|i| texts(&s, &format!("p{i}")).iter().map(|t| t.text.as_str()).collect()).collect()
+    };
+    let one = drawn(&["龘".repeat(18_000), "拼".into()]);
+    assert_eq!(one, ["龘".repeat(DRAWN_TEXT), "拼".into()]);
+    // the most a layout of the user's may write on a key, on thirty
+    let phrases = vec!["空".repeat(16); 30];
+    assert_eq!(drawn(&phrases), phrases);
+    let mut many = vec!["龘".repeat(1000); 90];
+    many.push("拼音".into());
+    let many = drawn(&many);
+    assert_eq!((many[0].chars().count(), many[90].as_str()), (5, "拼音"));
+    assert!(many.concat().chars().count() <= 500);
+    // an emoji of several characters whole or not at all, and one letter under a thousand accents
+    let family = "👨‍👩‍👧".repeat(30);
+    assert_eq!(drawn(&[family]), ["👨‍👩‍👧".repeat(DRAWN_TEXT / 5)]);
+    assert_eq!(drawn(&[format!("a{}", "\u{301}".repeat(1000))])[0].chars().count(), DRAWN_TEXT);
+    let lines = drawn(&["龘\n".repeat(1000)]);
+    assert!(lines[0].chars().count() <= DRAWN_TEXT, "{}", lines[0].len());
 }

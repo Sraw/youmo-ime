@@ -16,8 +16,14 @@ use youmo_themes::{
 };
 use youmo_zip::{ZipWriter, crc32_update};
 
-const IPHONE: said::Shows =
-    said::Shows { keyboard: "iPhone 键盘", picture: false, sounds: false, pet: false, effects: false };
+const IPHONE: said::Shows = said::Shows {
+    keyboard: "iPhone 键盘",
+    picture: false,
+    sounds: false,
+    pet: false,
+    effects: false,
+    no_boards: &["wide-pad"],
+};
 
 /// Images by their headers, fonts by their first byte, a cipher that is none.
 struct Plain;
@@ -429,6 +435,81 @@ fn a_themes_boards_become_the_users_layouts_and_never_write_over_a_changed_one()
 
     l.texts.extend((0..99).map(|i| (format!("l{i}"), String::new())));
     assert!(take(&l).is_empty(), "no room");
+}
+
+#[test]
+fn the_boards_a_theme_draws_itself_are_said_and_those_the_keyboard_does_not() {
+    let p = Phone::new();
+    let app = |id: &str| youmo_scene::built_in::layout(id).unwrap().to_string();
+    let held = app("zhuyin").replacen("<key ", "<key long-press=\"commit:no\" ", 1);
+    let lacks = app("stroke").replace("role=\"backspace\"", "role=\"reset\"");
+    let files = [
+        ("theme.xml", pixel("a", "")),
+        ("layouts/emoji.xml", app("emoji").replacen("send=\".\"", "send=\"commit:.\"", 1)),
+        ("layouts/grouped-bottom.xml", app("grouped-bottom")),
+        ("layouts/stroke.xml", lacks),
+        ("layouts/wide-pad.xml", app("wide-pad")),
+        ("layouts/zhuyin.xml", held),
+    ];
+    let files: Vec<(&str, &[u8])> = files.iter().map(|(n, t)| (*n, t.as_bytes())).collect();
+    let file = p.file("a.theme", &files);
+    let l = Layouts::default();
+    let o = open_here(&file, "a.theme", &p.themes(), Import { layouts: Some(&l), built_in: false }, &Plain).unwrap();
+    assert_eq!(o.used, ["emoji", "wide-pad", "zhuyin"]);
+    assert_eq!(o.not_made, ["stroke"], "keys lacking; the bottom row is zhuyin's");
+    assert!(o.made.is_empty() && o.ignored > 0, "{o:?}");
+    let said = said::confirm(&o, &IPHONE);
+    for line in [
+        "此主题包含自定义布局：emoji, zhuyin（其中 5 个动作直接输入布局里写的文字）。",
+        "主题带的布局跟着主题保存，iPhone 键盘暂时不用：wide-pad",
+        "主题自带的布局里有 1 处长按、角标、滑动的写法不起作用",
+        "不会使用的布局（读不出、太大、缺键盘必需的键，或不是已有的键盘）：stroke",
+    ] {
+        assert!(said.contains(line), "{line}: {said}");
+    }
+    let alone = p.file("b.theme", &[files[0], files[2]]);
+    let o = open_here(&alone, "b.theme", &p.themes(), Import { layouts: Some(&l), built_in: false }, &Plain).unwrap();
+    assert_eq!((o.used.len(), o.not_made), (0, vec!["grouped-bottom".to_string()]), "a row no board includes");
+}
+
+#[test]
+fn a_board_that_would_cost_too_much_is_said_not_to_be_used() {
+    let p = Phone::new();
+    let asks = (0..1500).map(|i| format!("ime=a{i}")).collect::<Vec<_>>().join(", ");
+    let app = |id: &str| youmo_scene::built_in::layout(id).unwrap();
+    let included = format!("<include src=\"grouped-bottom\" when=\"{asks}\"/></keyboard>");
+    let emoji = app("emoji").replace("</keyboard>", &included);
+    let bottom = app("grouped-bottom").replacen("<row", &format!("<row when=\"{asks}\""), 1);
+    let theme = pixel("a", "");
+    let files = [("theme.xml", &theme), ("layouts/emoji.xml", &emoji), ("layouts/grouped-bottom.xml", &bottom)];
+    let file = p.file("a.theme", &files.map(|(n, t)| (n, t.as_bytes())));
+    let l = Layouts::default();
+    let o = open_here(&file, "a.theme", &p.themes(), Import { layouts: Some(&l), built_in: false }, &Plain).unwrap();
+    assert_eq!((o.used.len(), &o.not_made[..]), (0, &["emoji".to_string(), "grouped-bottom".into()][..]));
+    assert!(said::confirm(&o, &IPHONE).contains("太大"), "{o:?}");
+}
+
+// as they are drawn: what a held key writes is the app's to say, in a fragment too, and a fragment of the user's
+// layouts alone is told with those
+#[test]
+fn a_fragments_texts_are_counted_as_they_are_drawn() {
+    let p = Phone::new();
+    let app = |id: &str| youmo_scene::built_in::layout(id).unwrap().to_string();
+    let bottom = app("grouped-bottom").replacen("<key ", "<key long-press=\"commit:no\" ", 1);
+    let l = Layouts::default();
+    let commits = |board: &str, bottom: &str| {
+        let theme = pixel("a", "");
+        let name = format!("layouts/{board}.xml");
+        let (text, bottom) = (app(board), bottom.to_string());
+        let files = [("theme.xml", &theme), (&name, &text), ("layouts/grouped-bottom.xml", &bottom)];
+        let file = p.file("a.theme", &files.map(|(n, t)| (n, t.as_bytes())));
+        let how = Import { layouts: Some(&l), built_in: false };
+        let o = open_here(&file, "a.theme", &p.themes(), how, &Plain).unwrap();
+        assert!(o.not_made.is_empty(), "{o:?}");
+        o.commits
+    };
+    assert_eq!(commits("zhuyin", &bottom), commits("zhuyin", &app("grouped-bottom")));
+    assert_eq!(commits("k18", &app("grouped-bottom")), 0);
 }
 
 #[test]

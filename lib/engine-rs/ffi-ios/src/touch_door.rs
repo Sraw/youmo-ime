@@ -700,11 +700,7 @@ impl PopupOpen {
 
     /// What to announce of it, [labels] its items'.
     pub fn said(&self, labels: Vec<String>) -> String {
-        calm(String::new, || {
-            let popup = lock(&self.0);
-            let on = popup.selected.and_then(|i| labels.get(i as usize));
-            a11y_words::popup_said(on.map(String::as_str), popup.picked().is_some())
-        })
+        calm(String::new, || lock(&self.0).said(&labels))
     }
 }
 

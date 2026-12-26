@@ -19,6 +19,7 @@ use crate::scene::{KeyState, MarkFate};
 use crate::shape::{Rect, Shape, kmax, kmin};
 use crate::theme::cascade::TextLook;
 use crate::theme::values::{self, Shown};
+use std::cell::Cell;
 
 #[derive(Clone, Debug)]
 pub struct UserWay {
@@ -252,6 +253,26 @@ impl Measured {
     }
 }
 
+// A layout, a theme and a backup may be a stranger's, and iOS draws each character as its outline, up to 54 KB of a
+// keyboard's 60 to 70 MB. The app's own boards have 62 characters of labels at most; one squeezed past these is a smudge.
+const DRAWN: usize = 500;
+/// The most characters drawn of one text.
+pub const DRAWN_TEXT: usize = 64;
+
+/// The most characters of each of a board's labels, by their lengths, that together come to no more than [DRAWN]; one at
+/// least. Marks are not counted: they are a few characters, and one without room is not drawn.
+pub fn share(labels: &[usize]) -> usize {
+    let all = |most: usize| labels.iter().map(|n| *n.min(&most)).sum::<usize>();
+    (1..=DRAWN_TEXT).rev().find(|most| all(*most) <= DRAWN).unwrap_or(1)
+}
+
+/// [text] to its [most]th character, an emoji of several whole where another stands before it.
+pub fn readable(text: &str, most: usize) -> &str {
+    let Some((end, next)) = text.char_indices().nth(most) else { return text };
+    let cut = &text[..end + next.len_utf8()];
+    &text[..cluster_ends(cut).into_iter().rev().find(|e| *e <= end).unwrap_or(end)]
+}
+
 /// Kotlin `Content.measure`: a text cut in runs by script, each measured in its font.
 pub fn measure(measurer: &dyn TextMeasurer, text: &str, look: &TextLook<'_>, weight: i32, size: f64) -> Measured {
     let spacing = look.letter_spacing();
@@ -375,6 +396,8 @@ pub struct Content<'a> {
     pub measurer: &'a dyn TextMeasurer,
     pub icons: &'a dyn IconSizes,
     pub themed: Vec<String>,
+    /// The most characters drawn of a text, for a board's labels to come to no more than [DRAWN] ([share]).
+    pub most: Cell<usize>,
     d: f64,
     text_scale: f64,
 }
@@ -391,6 +414,7 @@ impl<'a> Content<'a> {
             measurer,
             icons,
             themed,
+            most: Cell::new(DRAWN_TEXT),
             d: env.density,
             text_scale: screen_shape::text_scale(env.compact, env.floating),
         }
@@ -730,7 +754,7 @@ impl<'a> Content<'a> {
     }
 
     fn measure(&self, text: &str, look: &TextLook<'_>, weight: i32, size: f64) -> Measured {
-        measure(self.measurer, text, look, weight, size)
+        measure(self.measurer, readable(text, self.most.get()), look, weight, size)
     }
 
     fn shortcut_size(&self) -> f64 {
@@ -875,6 +899,11 @@ impl<'a> Content<'a> {
             }
             _ => 0.0,
         }
+    }
+
+    /// How long [key]'s label is, as [looks] shows it.
+    pub fn label_length(&self, key: &ExpandedKey, looks: &Looks<'_>) -> usize {
+        self.shows(key, looks).label.map_or(0, |l| l.chars().count())
     }
 
     fn ways(&self, name: Option<&str>, char: bool, looks: &Looks<'_>, hidden: bool) -> Vec<Way> {

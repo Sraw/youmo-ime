@@ -4,6 +4,10 @@ import UniformTypeIdentifiers
 @main
 struct YoumoApp: App {
     init() {
+        if let settings = Shared.settings {
+            GuideKeys.judge(settings, tried: UserDefaults.standard.bool(forKey: Setup.triedKey),
+                            learning: Shared.container?.appendingPathComponent("engine"), importedPack: PackImport.imported)
+        }
         FieldInSight.watch()
         EngineLog.start()
         Journal.open(keyboard: false)
@@ -18,6 +22,7 @@ struct YoumoApp: App {
         }
         // 开始使用 as on a new phone: `-newUser YES`
         if UserDefaults.standard.bool(forKey: "newUser") { UserDefaults.standard.removeObject(forKey: Setup.triedKey) }
+        if let state = UserDefaults.standard.string(forKey: "guide"), let settings = Shared.settings { GuideModel.set(settings, state) }
         // and the pinyin keyboard: `-pinyinKeyboard Full|NineKeys`
         if let keyboard = UserDefaults.standard.string(forKey: "pinyinKeyboard") {
             Shared.settings?.set(keyboard, forKey: Shared.pinyinKeyboardKey)
@@ -74,6 +79,7 @@ struct YoumoApp: App {
 
 struct HomeView: View {
     @ObservedObject private var backup = BackupModel.shared
+    @ObservedObject private var guide = GuideModel.shared
     @State private var status = PackImport.status()
     @State private var imported = PackImport.imported
     // why the last import or delete failed, apart from what is installed (which a failed import leaves)
@@ -118,6 +124,79 @@ struct HomeView: View {
     }
 
     var body: some View {
+        // under the notices, which a restore in the guide says too; in the pages' place, which a screen reader reads through
+        // whatever is drawn over them
+        Group {
+            if guide.shown != nil { GuideView(tried: tried) } else { home }
+        }
+        .modifier(ThemeNotices())
+        .modifier(BackupNotices())
+        .modifier(LayoutNotices())
+        .modifier(SchemeQuestions(outside: true))
+        .modifier(LayoutQuestions(outside: true))
+        .modifier(OpenedQuestions { importPack($0, opened: true) })
+        // the system's document picker (UIDocumentPickerViewController): Files, iCloud Drive, other providers
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
+            guard case .success(let url) = result else { return }
+            importPack(url)
+        }
+        .confirmationDialog("删除文字包？", isPresented: $deleting, titleVisibility: .visible) {
+            Button("删除", role: .destructive) {
+                failure = PackImport.delete()
+                refresh()
+            }
+                .accessibilityIdentifier("confirmDelete")
+        } message: {
+            Text(Shared.bundledPack == nil ? "删除后键盘不能打字，直到再导入文字包。学到的词不删。"
+                : "删除后用 App 自带的文字包。学到的词不删。")
+        }
+        // 用其他应用打开 and the share sheet: the system's copy in the app's container, removed once read
+        .onOpenURL { url in
+            guard url.isFileURL else { return }
+            // a provider's file may have to come down first
+            DispatchQueue.global(qos: .userInitiated).async {
+                let kind = OpenedFiles.kind(of: url)
+                DispatchQueue.main.async { OpenedModel.shared.open(url, kind) }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Shared.keyboardShownNote)) { _ in
+            guard !tried else { return }
+            tried = true
+            UserDefaults.standard.set(true, forKey: Setup.triedKey)
+        }
+        .changed(phase) { p in
+            if p == .background { left = true }
+            if p == .active, left {
+                left = false
+                guide.decide(tried: tried)
+            }
+            if p == .background && !busy && !OpenedModel.shared.asking && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
+        }
+        .onAppear {
+            // a `.part` is an import's while it runs, else one cut short
+            if !busy {
+                PackImport.dropPartial()
+                refresh()
+                if !Self.looked {
+                    Self.looked = true
+                    OpenedFiles.dropKept()
+                    LearnedWords.inTurn("text pack", PackImport.look) { refresh() }
+                    guide.decide(tried: tried)
+                }
+            }
+            #if DEBUG
+            // the tests' path past the picker: `-importPack <file>`, the same import after the pick
+            if !busy, let path = UserDefaults.standard.string(forKey: "importPack") {
+                importPack(URL(fileURLWithPath: path))
+            }
+            // the field's text to start from: `-text <text>`
+            if let start = UserDefaults.standard.string(forKey: "text"), text.isEmpty { text = start }
+            if ProcessInfo.processInfo.arguments.contains("-focusField") { focused = true }
+            #endif
+        }
+    }
+
+    private var home: some View {
         Pages {
             ScrollViewReader { at in
             Form {
@@ -265,67 +344,8 @@ struct HomeView: View {
             }
         }
         // a page open behind a backup's question would write what it read before the restore
-        .id(backup.homes)
+        .id("\(backup.homes) \(guide.homes)")
         .changed(backup.homes) { _ in searching = nil }
-        .modifier(ThemeNotices())
-        .modifier(BackupNotices())
-        .modifier(LayoutNotices())
-        .modifier(SchemeQuestions(outside: true))
-        .modifier(LayoutQuestions(outside: true))
-        .modifier(OpenedQuestions { importPack($0, opened: true) })
-        // the system's document picker (UIDocumentPickerViewController): Files, iCloud Drive, other providers
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
-            guard case .success(let url) = result else { return }
-            importPack(url)
-        }
-        .confirmationDialog("删除文字包？", isPresented: $deleting, titleVisibility: .visible) {
-            Button("删除", role: .destructive) {
-                failure = PackImport.delete()
-                refresh()
-            }
-                .accessibilityIdentifier("confirmDelete")
-        } message: {
-            Text(Shared.bundledPack == nil ? "删除后键盘不能打字，直到再导入文字包。学到的词不删。"
-                : "删除后用 App 自带的文字包。学到的词不删。")
-        }
-        // 用其他应用打开 and the share sheet: the system's copy in the app's container, removed once read
-        .onOpenURL { url in
-            guard url.isFileURL else { return }
-            // a provider's file may have to come down first
-            DispatchQueue.global(qos: .userInitiated).async {
-                let kind = OpenedFiles.kind(of: url)
-                DispatchQueue.main.async { OpenedModel.shared.open(url, kind) }
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: Shared.keyboardShownNote)) { _ in
-            guard !tried else { return }
-            tried = true
-            UserDefaults.standard.set(true, forKey: Setup.triedKey)
-        }
-        .changed(phase) { p in
-            if p == .background && !busy && !OpenedModel.shared.asking && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
-        }
-        .onAppear {
-            // a `.part` is an import's while it runs, else one cut short
-            if !busy {
-                PackImport.dropPartial()
-                refresh()
-                if !Self.looked {
-                    Self.looked = true
-                    OpenedFiles.dropKept()
-                    LearnedWords.inTurn("text pack", PackImport.look) { refresh() }
-                }
-            }
-            #if DEBUG
-            // the tests' path past the picker: `-importPack <file>`, the same import after the pick
-            if !busy, let path = UserDefaults.standard.string(forKey: "importPack") {
-                importPack(URL(fileURLWithPath: path))
-            }
-            // the field's text to start from: `-text <text>`
-            if let start = UserDefaults.standard.string(forKey: "text"), text.isEmpty { text = start }
-            if ProcessInfo.processInfo.arguments.contains("-focusField") { focused = true }
-            #endif
-        }
     }
 
     #if DEBUG
@@ -341,6 +361,9 @@ struct HomeView: View {
         }
     }
     #endif
+
+    // gone from the screen: a picker or the system's own question is no leaving
+    @State private var left = false
 
     // the packs, once in a process: it opens an engine
     private static var looked = false

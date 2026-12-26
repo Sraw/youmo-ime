@@ -76,7 +76,15 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
     ),
     (
         "caught within: youmo-scene's wire answers a panic as the scene's problem",
-        &["scene_build", "scene_popup", "scene_popup_keys", "scene_preview"],
+        &[
+            "scene_build",
+            "scene_menu",
+            "scene_menu_keys",
+            "scene_popup",
+            "scene_popup_keys",
+            "scene_preview",
+            "scene_preview_words",
+        ],
     ),
     (
         "constants, or a copy of a field: nothing in it can panic, though a key asks it",
@@ -445,6 +453,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("InputMethods::switch_named", m(|m| assert!(m.switch_named("im_wubi".into()).is_none()))),
         ("InputMethods::quick_target", m(|m| assert!(m.quick_target(0, true).is_none()))),
         ("InputMethods::previous", m(|m| assert!(m.previous().is_none()))),
+        ("Keyboard::keep_lists", k(|k| k.keep_lists("/nowhere".into()))),
         ("Keyboard::set_word_hints", k(|k| k.set_word_hints(true))),
         ("Keyboard::font_asks", k(|k| assert!(k.font_asks().emoji.is_empty()))),
         ("Keyboard::punctuation_keys", k(|k| assert!(k.punctuation_keys().is_empty()))),

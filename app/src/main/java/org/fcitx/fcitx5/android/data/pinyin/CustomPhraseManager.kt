@@ -85,26 +85,16 @@ object CustomPhraseManager {
     @Synchronized
     fun saveKeysOver(base: List<PinyinCustomPhrase>, mine: List<PinyinCustomPhrase>, to: File? = null) {
         val target = to ?: fileToSave()
-        val theirs = load(target)
-        if (theirs == base) return save(mine, target)
-        val before = base.groupBy { it.key }
-        val now = theirs.groupBy { it.key }
-        val wanted = mine.groupBy { it.key }
-        save((now.keys + wanted.keys).flatMap { key ->
-            val b = before[key].orEmpty()
-            val t = now[key].orEmpty()
-            val m = wanted[key].orEmpty()
-            if (m == b) t else m.filter { it !in b || it in t } + t.filter { it !in b && it !in m }
-        }, target)
+        fun text(items: List<PinyinCustomPhrase>) = CustomPhrases.format(phrases(items))
+        write(CustomPhrases.merged(text(base), text(mine), text(load(target))), target)
     }
 
     /** Whole or not at all; one writer at a time, sharing the file next to it. */
     @Synchronized
-    fun write(phrases: List<CustomPhrases.Phrase>, to: File? = null) {
-        val target = to ?: fileToSave()
+    fun write(phrases: List<CustomPhrases.Phrase>, to: File? = null) = write(CustomPhrases.format(phrases), to ?: fileToSave())
+
+    private fun write(text: String, target: File) {
         target.parentFile?.mkdirs()
-        replaceFile(target, File(target.path + ".new")) {
-            it.writeText(CustomPhrases.format(phrases))
-        }
+        replaceFile(target, File(target.path + ".new")) { it.writeText(text) }
     }
 }

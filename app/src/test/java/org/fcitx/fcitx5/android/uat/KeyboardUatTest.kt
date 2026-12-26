@@ -357,7 +357,8 @@ class KeyboardUatTest {
         assertEquals(h.api.calls.toString() + h.field.text, ".", typed())
         val step = h.service.resources.displayMetrics.density * 25
         val b = h.box(comma)
-        val got = listOf(step to 0f, 0f to -step, 0f to -b.height() * 6f).map { (dx, dy) ->
+        // past the upper row it stays there; over the list is the pencil (KeyListPencilTest)
+        val got = listOf(step to 0f, 0f to -step, 0f to -step * 2f).map { (dx, dy) ->
             h.field.setText("")
             h.api.calls.clear()
             h.drag(comma, b.exactCenterX() + dx, b.exactCenterY() + dy, holdMs = 700, steps = 4)

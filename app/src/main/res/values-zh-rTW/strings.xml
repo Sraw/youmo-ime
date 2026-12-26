@@ -1266,6 +1266,7 @@
     <string name="scroll_list_edit">編輯這一列…</string>
     <string name="a11y_scroll_list_remove">刪除這一項</string>
     <string name="a11y_scroll_list_to_front">移到最前</string>
+    <string name="a11y_edit_key_list">編輯這個鍵的長按</string>
     <string name="a11y_scroll_list_edit">編輯這一列</string>
     <string name="scroll_list_keep_one">至少留一項</string>
     <string name="scroll_list_newer">這是新版本的設定</string>

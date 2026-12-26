@@ -75,10 +75,13 @@ open class KeyDef(
                 }
             }
 
-            /** Made as it opens ([BaseKeyboard.onPopupAction]); wired as [Named]. [live]: by item, null for one of no variable. */
+            /**
+             * Made as it opens ([BaseKeyboard.onPopupAction]); wired as [Named]. [live]: by item, null for one of no variable.
+             * [pencil]: what the one over the list does, null for none.
+             */
             class Resolved(
                 val actions: List<KeyAction>, val labels: List<String>, val split: Int, val inRow: Int, val focus: Int = -1,
-                val live: List<LiveText?> = emptyList(),
+                val live: List<LiveText?> = emptyList(), val pencil: KeyAction? = null,
             ) : Keyboard()
 
             data class Named(val name: String) : Keyboard()

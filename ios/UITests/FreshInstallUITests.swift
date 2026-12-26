@@ -7,10 +7,16 @@ final class FreshInstallUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func opens() {
+    private func opens(first: Bool) {
         app.launch()
+        // the first opening's guide, left here; the second opening has none
+        if first {
+            XCTAssertTrue(app.staticTexts["欢迎使用幽默输入法"].waitForExistence(timeout: 10), app.debugDescription)
+            app.buttons["guide-skip"].tap()
+        }
         let status = app.staticTexts["packStatus"]
         XCTAssertTrue(status.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["guide-next"].exists)
         XCTAssertTrue(status.label.hasPrefix("自带 v"), status.label)
         XCTAssertFalse(app.buttons["deletePack"].exists)
         let field = app.descendants(matching: .any)["field"].firstMatch
@@ -34,7 +40,7 @@ final class FreshInstallUITests: XCTestCase {
     }
 
     func testWithoutFullAccess() {
-        opens()
+        opens(first: true)
         XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.staticTexts["notice"].label.contains("不学新词"), app.staticTexts["notice"].label)
         // the keyboard's coming up reaches the app without 完全访问
@@ -50,7 +56,7 @@ final class FreshInstallUITests: XCTestCase {
 
     /// After testWithoutFullAccess, the app not opened since its keyboard first came up.
     func testWithFullAccess() {
-        opens()
+        opens(first: false)
         XCTAssertTrue(app.descendants(matching: .any)["setup-done"].firstMatch.exists, "the steps folded")
         XCTAssertFalse(app.staticTexts["notice"].waitForExistence(timeout: 2))
         typesASentence()

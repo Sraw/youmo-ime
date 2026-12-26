@@ -281,6 +281,16 @@ struct KeySwipesPage {
       this.form = SCROLL_FORM;
       this.openScroll(ask.scroll);
     }
+    if (ask?.list !== undefined && !this.askDone) {
+      this.askDone = true;
+      // the pencil over a key's long press; a key no tab has opens the page alone
+      const at = this.door?.placeOf(ask.list, ask.layout) ?? undefined;
+      const tab = at === undefined ? undefined : this.tabs[at[0]];
+      if (at !== undefined && tab !== undefined) {
+        this.form = tab.form;
+        this.tapKey(tab.rows[at[1]][at[2]]);
+      }
+    }
   }
 
   onBackPress(): boolean {

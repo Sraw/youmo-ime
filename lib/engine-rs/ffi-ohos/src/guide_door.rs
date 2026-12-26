@@ -79,10 +79,9 @@ pub struct GuidePackSays {
     pub restates: bool,
 }
 
-// `launcher`: its icon; `packGate`: the keyboard's 导入文字包; `keyboardRoute`: the keyboard's way to one page
+// `launcher`: its icon; `keyboardRoute`: the keyboard's way to one page, its 导入文字包 too: the guide has no page for a pack
 fn entry(by: &str) -> guide::Entry {
     match by {
-        "packGate" => guide::Entry::PackGate,
         "keyboardRoute" => guide::Entry::KeyboardRoute,
         _ => guide::Entry::Launcher,
     }
@@ -133,7 +132,7 @@ pub fn guide_classify(used: bool, imported_pack: bool) -> GuideKept {
     }
 }
 
-/// [by]: what opened the app: `launcher`, `packGate` (the keyboard's 导入文字包) or `keyboardRoute` (its way to one page).
+/// [by]: what opened the app: `launcher` or `keyboardRoute` (the keyboard's way to one page).
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn guide_decide(
     kept: GuideKept,
@@ -164,6 +163,12 @@ pub fn guide_decide(
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn guide_may_show_intro(kept: GuideKept, by: String) -> bool {
     guide::may_show_intro(&state(kept), entry(&by), &intros::intros(OHOS))
+}
+
+/// The full guide's pages before the feature ones, in order.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn guide_setup() -> Vec<String> {
+    intros::setup(OHOS).iter().map(|p| p.to_string()).collect()
 }
 
 /// The full guide's feature pages for this user, each or what stands in for it.
@@ -266,7 +271,8 @@ mod tests {
         assert_eq!((shows.kind.as_str(), shows.start_at.as_str()), ("full", "welcome"));
         let later = GuideKept { guide_step: "ims".into(), ..new.clone() };
         assert_eq!(guide_decide(later, true, false, false, "launcher".into(), Vec::new()).start_at, "select");
-        assert_eq!(guide_decide(new, true, true, false, "packGate".into(), Vec::new()).start_at, "pack");
+        assert_eq!(guide_decide(new, true, true, false, "keyboardRoute".into(), Vec::new()).kind, "none");
+        assert_eq!(guide_setup(), ["welcome", "enable", "select", "ims"]);
 
         // a pack the user imported says as much
         assert_eq!(guide_classify(false, true), guide_classify(true, false));

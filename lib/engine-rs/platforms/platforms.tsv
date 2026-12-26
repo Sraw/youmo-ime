@@ -3,13 +3,11 @@
 # Each: platform<Tab>kind<Tab>name<Tab>answer. The kinds: 设置 (its key), 命令, 按钮, 组合 (an input method/its keyboard, or a slot/a user's layout's family), 缺口.
 # 缺口 P<n>: a gap still to be filled and what the user meets. Filled: delete its line, and every line naming it, here and in uat/platforms.tsv.
 # The answers: 缺 P<n> (left for that gap); 做不到 <why>; 只带着 (does nothing there, kept for a backup's way back to Android);
-# 只在应用 <why> (the app alone obeys it, the keyboard has nothing to; none now);
+# 只在应用 <why> (the app alone obeys it, the keyboard has nothing to);
 # 部分 <values> P<n>, or 部分 <values> 做不到 <why> (read, but these values do nothing); 经由 <file> <text> (read by a name put together or a shared rule: where, and the text that does it).
 
 ohos	缺口	P17	五笔「全部字根」在紧凑高度时照样画字根，安卓换成键名
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
-ohos	缺口	P75	长按候选不能删自定义短语、常用词
-ohos	缺口	P76	光标挪回去改错的词，不当作改选来学
 ohos	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 键，打不出英文关键词
 ohos	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
 ohos	缺口	P79	导入的布局里横着的滑动列画成竖的
@@ -20,8 +18,6 @@ ohos	缺口	P88	在幽默自己的框里点的表情也记进「最近」
 ohos	缺口	P89	动图背景画成静止的（先量内存）
 ohos	缺口	P90	没有动态取色（先在真机试 wallpaper.getColors，给不出就写成做不到）
 ohos	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
-ohos	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
-ohos	缺口	P110	没有引导页：不问用哪种输入法和键盘，不提从备份恢复；更新后和「关于」里没有版本介绍
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -47,15 +43,11 @@ ohos	设置	floating_portrait_width_dp	经由 harmony/entry/src/main/ets/ime/Key
 ohos	设置	floating_landscape_width_dp	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[0])
 ohos	设置	keyboard_style_portrait_under	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(underKey(landscape))
 ohos	设置	keyboard_style_landscape_under	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(underKey(landscape))
-ohos	设置	guide_pending	缺 P110
-ohos	设置	guide_step	缺 P110
-ohos	设置	intro_never	缺 P110
-ohos	设置	intro_seen	缺 P110
 ohos	设置	learning.voice_ask_remember	缺 P81
 ohos	设置	learning.voice_ask_shown	缺 P81
 ohos	设置	learning.voice_ask_taken	缺 P81
 ohos	设置	learning.voice_ask_hint_shown	缺 P81
-ohos	设置	theme_layouts_unseen	缺 P105
+ohos	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
 ohos	命令	redo	做不到 系统不让输入法叫应用撤销
 ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
@@ -70,8 +62,6 @@ ios	缺口	P25	长按 ⇧ 不锁大写
 ios	缺口	P26	长按滑动列里的一项没有菜单
 ios	缺口	P27	滑动列一重画就回到最上面；两指同按会各打一项
 ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字键盘 pad=full 的键不出现
-ios	缺口	P75	长按候选不能删自定义短语、常用词
-ios	缺口	P76	光标挪回去改错的词，不当作改选来学
 ios	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 键，打不出英文关键词
 ios	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
 ios	缺口	P79	导入的布局里横着的滑动列画成竖的
@@ -80,10 +70,6 @@ ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 ios	缺口	P92	单手换边直接跳过去
 ios	缺口	P93	长按符号没有变体
 ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
-ios	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
-ios	缺口	P106	按键边框「平铺」时，有些主题的键色和安卓不同
-ios	缺口	P107	主题的菜单不照主题画；键上设了长词时气泡比键盘还宽
-ios	缺口	P110	没有引导页：不问用哪种输入法和键盘，不提从备份恢复；更新后和「关于」里没有版本介绍
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
 ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
 ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
@@ -106,9 +92,12 @@ ios	设置	candidates_window_orientation	只带着
 ios	设置	show_candidates_window	只带着
 ios	设置	hardware_switch_shortcuts	只带着
 ios	设置	keyboard_button_x	只带着
+ios	设置	guide_pending	只在应用 引导和版本介绍是 App 的
+ios	设置	guide_step	只在应用 引导和版本介绍是 App 的
+ios	设置	intro_never	只在应用 引导和版本介绍是 App 的
+ios	设置	intro_seen	只在应用 引导和版本介绍是 App 的
 ios	设置	keyboard_button_y	只带着
 ios	设置	code_row_style	部分 InField 做不到 网页清空输入框后会丢字（模拟器上实测）
-ios	设置	pinyin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	shuangpin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	english_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	pinyin_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
@@ -119,10 +108,6 @@ ios	设置	number_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.
 ios	设置	symbols_panel_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	keyboard_layouts_offered	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
 ios	设置	enter_sends	做不到 键盘扩展没有「执行回车键动作」的接口
-ios	设置	guide_pending	缺 P110
-ios	设置	guide_step	缺 P110
-ios	设置	intro_never	缺 P110
-ios	设置	intro_seen	缺 P110
 ios	设置	handwriting_open	做不到 iPhone 不做手写（用户定）
 ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
 ios	设置	landscape_under_cutout	缺 P111
@@ -146,7 +131,7 @@ ios	设置	swipe_up_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)
 ios	设置	swipe_down_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_left_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_right_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
-ios	设置	theme_layouts_unseen	缺 P105
+ios	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
 ios	命令	select_all	做不到 键盘扩展不能选文字
 ios	命令	select_to_start	做不到 键盘扩展不能选文字
 ios	命令	select_to_end	做不到 键盘扩展不能选文字

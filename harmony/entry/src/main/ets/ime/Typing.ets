@@ -449,6 +449,10 @@ export class Typing {
   private static capsMode: number = 0;
   // the engine is to be told the text before the cursor: not put there by it (undefined: it is not; true: a field started)
   private static untold: boolean | undefined = undefined;
+  // the engine left the cursor's place ([Engine.moved]) and is to be told the new one before anything else, or to start anew
+  private static movedOn: boolean = false;
+  // some of the field's text is selected, as it last said
+  private static selects: boolean = false;
   private static saying: number = -1;
   private static nextSaid: string = '';
   // offered in the order they were typed, till put in, or their notice went by itself
@@ -1091,7 +1095,17 @@ export class Typing {
   private static tellField(started: boolean | undefined): void {
     if (started !== undefined) {
       Typing.untold = started || Typing.untold === true;
+      // another field's
+      Typing.selects = Typing.selects && !started;
     }
+    Typing.tellNow();
+    if (Typing.movedOn) {
+      Typing.movedOn = false;
+      Typing.edit(() => Typing.engine?.reset());
+    }
+  }
+
+  private static tellNow(): void {
     const client = Typing.client;
     if (Typing.untold === undefined || client === undefined || Typing.engine === undefined ||
       Typing.plainField && !Typing.writtenInto() || Typing.composing() || !Typing.editing.settled()) {
@@ -1106,7 +1120,11 @@ export class Typing {
       if (cursor !== null) {
         Typing.editing.saw(before, cursor);
       }
-      Typing.engineCall((e: Engine) => e.field(before, first, Typing.learns()));
+      const after = Typing.terminalField ? null : Typing.after(client, FIELD_READ * 2);
+      Typing.engineCall((e: Engine) => {
+        e.field(before, after, Typing.selects, first, Typing.learns());
+        Typing.movedOn = false;
+      });
     }
   }
 
@@ -1694,6 +1712,7 @@ export class Typing {
     }
     const written = !Typing.editing.settled();
     let moved = true;
+    Typing.selects = newBegin !== newEnd;
     const client = Typing.client;
     Typing.edit(() => {
       if (client !== undefined && Typing.editing.mayLand(newBegin, newEnd)) {
@@ -1904,7 +1923,7 @@ export class Typing {
         }
       }
     }
-    Typing.clear();
+    Typing.clear(true);
   }
 
   /** A key goes to the app itself, whose Return may send: what waits is not judged. */
@@ -2210,6 +2229,7 @@ export class Typing {
     }
     Typing.engine = engine;
     Typing.tellWordHints();
+    Typing.edit(() => Typing.engine?.keepLists(store.dataFiles.path('host')));
     const phrases = QuickPhrases.withConfs(store.dataFiles.path('host'), store.dataFiles.path('config'));
     Typing.phrases = phrases;
     Typing.engineIm = PINYIN;
@@ -2606,6 +2626,10 @@ export class Typing {
         Typing.wentIn(reply.commit);
       }
       if (reply.handedBack) {
+        // what a selection was is told by the field without it
+        if (Typing.selects && Typing.untold === undefined) {
+          Typing.untold = false;
+        }
         Typing.plain(plain, deletes === 0 && reply.commit.length === 0 ? read : undefined);
       }
     }
@@ -2643,13 +2667,18 @@ export class Typing {
   }
 
   // the engine's state and the bar emptied; English's word stays in the field
-  private static clear(): void {
+  private static clear(moved: boolean = false): void {
     Typing.changes++;
     Typing.edit(() => Typing.editing.leave());
     const engine = Typing.engine;
     if (engine !== undefined) {
       try {
-        engine.reset();
+        if (moved) {
+          engine.moved();
+        } else {
+          engine.reset();
+        }
+        Typing.movedOn = moved;
       } catch (e) {
         hilog.error(DOMAIN, TAG, 'reset: %{public}s', messageOf(e));
       }
@@ -2971,7 +3000,8 @@ export class Typing {
     const want: Want = {
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
       parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
-        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'] }
+        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'],
+        'list': more['list'], 'layout': more['layout'] }
     };
     const started = Typing.pageStarter === undefined ? context.startAbility(want) : Typing.pageStarter(want);
     started.catch((e: BusinessError) => {
@@ -4230,10 +4260,10 @@ export class Typing {
     return Typing.settings.autoPairs && !Typing.closedField && Typing.attribute?.inputPattern !== inputMethodEngine.PATTERN_PHONE;
   }
 
-  private static after(client: Field): string | null {
+  private static after(client: Field, units: number = 2): string | null {
     let text: string | null = null;
     Typing.edit(() => {
-      text = client.getBackwardSync(2);
+      text = client.getBackwardSync(units);
     });
     return text;
   }
@@ -4616,6 +4646,8 @@ export class Typing {
     Typing.previousMethod = undefined;
     Typing.capsMode = 0;
     Typing.untold = undefined;
+    Typing.movedOn = false;
+    Typing.selects = false;
     Typing.saying = -1;
     Typing.leading = -1;
     Typing.waited = { at: null, time: 0 };

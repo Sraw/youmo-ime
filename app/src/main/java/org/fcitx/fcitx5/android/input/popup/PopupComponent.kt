@@ -348,6 +348,7 @@ class PopupComponent :
         var inRow = -1
         var focus = -1
         var actions: List<KeyAction>? = null
+        var pencil: KeyAction? = null
         var texts = emptyList<LiveText?>()
         when (keyboard) {
             // a key of no name (a theme's): its character's built-in list, no setting reaches it
@@ -374,6 +375,7 @@ class PopupComponent :
                 split = keyboard.split
                 inRow = keyboard.inRow
                 focus = keyboard.focus
+                pencil = keyboard.pencil
                 actions = keyboard.actions
             }
             // made as it opens (BaseKeyboard.onPopupAction): none here is no list now
@@ -386,7 +388,6 @@ class PopupComponent :
             theme,
             rootBounds,
             bounds,
-            { dismissPopup(key) },
             scenes.px(Popups.KEY_MIN_WIDTH_DP),
             scenes.px(Popups.KEY_HEIGHT_DP),
             scenes.px(Popups.LIFT_DP),
@@ -397,6 +398,7 @@ class PopupComponent :
             inRow,
             actions,
             opensOn = focus,
+            pencil = pencil,
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             scenes = scenes,
             live = texts,
@@ -417,7 +419,6 @@ class PopupComponent :
             theme,
             rootBounds,
             bounds,
-            { dismissPopup(key) },
             menu.items,
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             scenes = scenes,
@@ -471,7 +472,6 @@ class PopupComponent :
             theme,
             rootBounds,
             bounds,
-            { dismissPopup(key) },
             items.toTypedArray(),
             onFocusMoved = { InputFeedbacks.hapticFeedback(it) },
             fixed = PopupMenuUi.Fixed(fixed.start, at, fixed.down),
@@ -491,6 +491,8 @@ class PopupComponent :
     }
 
     private fun showPopupContainer(key: KeyRef, ui: PopupContainerUi, widget: String) {
+        // a second finger held on the key opens its own
+        showingContainerUi.remove(key)?.let { goAway(it.root, atOnce = true) {} }
         // a scene's room round it for its shadow: its box where the views' would be
         val out = (ui.root as? PopupSceneView)?.outset ?: NO_OUTSET
         root.apply {
@@ -515,14 +517,6 @@ class PopupComponent :
         m?.going?.let { goings[ui.root] = it }
         val a = m?.appear
         if (a != null) PopupMoves.appear(ui.root, a, pivotX, pivotY) else ui.root.popIn(pivotX, pivotY)
-    }
-
-    private fun changeFocus(key: KeyRef, x: Float, y: Float): Boolean {
-        return showingContainerUi[key]?.changeFocus(x, y) ?: false
-    }
-
-    private fun triggerFocused(key: KeyRef): KeyAction? {
-        return showingContainerUi[key]?.onTrigger()
     }
 
     private fun dismissPopup(key: KeyRef) {
@@ -596,7 +590,10 @@ class PopupComponent :
     val listener = PopupActionListener { action ->
         with(action) {
             when (this) {
-                is PopupAction.ChangeFocusAction -> outResult = changeFocus(key, x, y)
+                is PopupAction.ChangeFocusAction -> showingContainerUi[key]?.let {
+                    it.changeFocus(x, y)
+                    outShown = true
+                }
                 is PopupAction.DismissAction -> dismissPopup(key)
                 is PopupAction.PreviewAction -> showPopup(key, content, bounds)
                 is PopupAction.PreviewUpdateAction -> updatePopup(key, content, words, live)
@@ -604,7 +601,14 @@ class PopupComponent :
                 is PopupAction.ShowMenuAction -> showMenu(key, menu, bounds)
                 is PopupAction.ShowEditMenuAction -> outShown = showEditMenu(key, bounds, password, down)
                 is PopupAction.ShowInputMethodMenuAction -> outShown = showInputMethodMenu(key, bounds, down)
-                is PopupAction.TriggerAction -> outAction = triggerFocused(key)
+                is PopupAction.TriggerAction -> showingContainerUi[key]?.let {
+                    outAction = it.onTrigger()
+                    // nothing picked: gone with the lift, which types nothing
+                    if (outAction == null) {
+                        dismissPopup(key)
+                        outConsumed = true
+                    }
+                }
             }
         }
     }

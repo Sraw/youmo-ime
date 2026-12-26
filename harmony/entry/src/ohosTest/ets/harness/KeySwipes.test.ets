@@ -69,6 +69,15 @@ export default function keySwipesHarnessTest() {
       storedIn(s, second.stored());
       expect(`${s.swipeUpAt} ${s.swipeDownAt}`).assertEqual(`${second.stored().upAt} ${second.stored().downAt}`);
     }));
+    // @Uat("KB-550")
+    it('aKeyHeldOnTheKeyboardIsFoundOnThePage', 0, async () => harnessCase('KeySwipesHarness/aKeyHeldOnTheKeyboardIsFoundOnThePage', async () => {
+      const door = new SwipePageDoor(storedOf(new Settings()), {}, {});
+      const named = (name: string): string => {
+        const at = door.placeOf(name);
+        return at === null ? '' : door.tabs()[at[0]].rows[at[1]][at[2]].slotKey;
+      };
+      expect(['full/s', 'fn/comma', 'full/none'].map(named).join()).assertEqual('full/s,fn/comma,');
+    }));
     // 展开候选's 全/单: the folded bar lists lone characters, one switch with the page's key; English keeps its word
     // @Uat("KB-486")
     it('singlesIsTheExpandedBarsKey', 0, async () => harnessCase('KeySwipesHarness/singlesIsTheExpandedBarsKey', async () => {

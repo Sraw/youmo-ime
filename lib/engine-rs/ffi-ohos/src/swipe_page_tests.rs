@@ -458,3 +458,12 @@ fn a_way_and_an_item_set_to_press_a_key_are_kept() {
     let state = door.editor_state().unwrap();
     assert!(state.can_press && state.items.iter().any(|i| i.text == "z" && i.mark == "k"), "{:?}", state.items);
 }
+
+#[test]
+fn a_key_edited_from_the_keyboard_is_found_in_the_tabs() {
+    let door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
+    let at = door.place_of("full/q", None).unwrap();
+    assert_eq!(at.len(), 3);
+    assert_ne!(door.place_of("full/w", None).unwrap(), at);
+    assert_eq!(door.place_of("no such key", None), None);
+}

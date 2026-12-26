@@ -502,10 +502,10 @@
 - **预期**：菜单弹在编辑菜单的位置：拼音（灰）、英文、双拼、更多…，手指对着英文，每挪一格轻振一下；直接松开换到英文；右挪一格松开换到双拼；滑回键上松开不换、不打出 q；在灰的那格上松开不换。挪到 **更多…** 松开弹出输入法选择框（下面列着别的应用的键盘）。悬浮时菜单在键盘朝屏幕中间那侧，格数按悬浮键盘的宽（393 dp 手机上是现在的、下一个和 **更多…** 三格），直接松开换到下一个。只启用一个输入法时菜单是它（灰）和 **更多…**，手指对着 **更多…**（JVM 上断言，设备上不跑）。菜单弹不出来时（没有画菜单的地方、放不下），松开弹出输入法选择框，和长按地球键一样（JVM 上断言，设备上不跑）。
 - **JVM**：`InputMethodCommandsHostTest.aSwipeOfChooseInputMethodPicksFromItsMenu`、`withOneInputMethodItsMenuIsItAndMore`、`aMenuThatCannotOpenIsTheGlobesLongPress`（菜单建不出时改成长按地球键的输入法选择框）、`aPickWhilePinyinIsTypedIsTheGlobesTapToo`、`aPickBecomesTheDefault`（选中的成为默认、存下来，和地球键一样）；`PopupComponentTest.aMenuTheEngineCannotMakeIsToldAsNotShown`（引擎画不出菜单时报没弹出，上滑才会改成长按地球键）；格子、起始格、放不下时的取法、行的左右位置见 Rust `finger_menus_as_kotlin`。设备截图见报告。
 
-### KB-115 [P1] 下滑弹出的菜单：往下走不取消，滑回键上取消
+### KB-115 [P1] 下滑弹出的菜单：往下走照样选，滑回键上不选
 - **前提**：B0，输入法里再添加双拼。
 - **操作**：先把 q 的下滑设成 **编辑菜单**，下滑后接着往下走，看菜单；再下滑，一下滑回 q 上。再把 q 的下滑设成 **选输入法**：q 下滑不松手，直接松开；切回拼音再下滑，手指接着往下走到键盘下面再松开；切回拼音再下滑，右挪一格松开；再下滑，一下滑回 q 上松开。
-- **预期**：直接松开换到英文；接着往下走菜单一直在，松开照样换到英文；右挪一格换到双拼（和上滑一样按挪了多远算）；滑回 q 上菜单收起，松开不换、不打出 q。编辑菜单也一样：往下走不收起，滑回键上收起。上滑弹出的菜单照旧（KB-114）。
+- **预期**：直接松开换到英文；接着往下走菜单一直在，松开照样换到英文；右挪一格换到双拼（和上滑一样按挪了多远算）；滑回 q 上菜单还在、没有一项亮着，松开收起，不换、不打出 q。编辑菜单也一样：往下走不收起，滑回键上不选。上滑弹出的菜单照旧（KB-114）。
 - **JVM**：`InputMethodCommandsHostTest.aMenuOpenedByASwipeDownCancelsBackUpOnTheKeyNotGoingOnDown`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`。设备截图见报告。
 
 ### KB-145 [P1] 长按地球键的选择输入法框：去系统输入法设置
@@ -1623,6 +1623,14 @@
 - **预期**：「短」时弹出菜单；「长」时没有菜单，上屏那个候选。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theLongPressDelayIsEveryonesAtTheNextField。
 
+### KB-531 [P2] 鸿蒙、iPhone：滑动弹出的菜单照主题画图标；键上设了长字，气泡不比键盘宽；「无边框」留着空格和回车
+- **前提**：B0，鸿蒙或 iPhone；A 的上滑设成一段 60 个字的文字。
+- **操作**：在 A 上上滑停住，看气泡；在空格上上滑停住，看弹出的一排；**按键边框** 选「无边框」，看自带主题和一个 4.0 主题包。
+- **预期**：气泡最多约五个字宽，字缩小、放不下的用省略号；空格上弹出全选、剪切、复制、粘贴、撤销五个图标（iPhone 只有剪切、复制、粘贴），用不了的变淡；自带主题的空格是一条、回车是个圆，主题包的键都没有键面。
+- **Rust**：board `a_long_words_bubble_is_no_wider_than_five_characters_or_the_key`、`every_edit_cell_has_an_icon_the_app_draws_and_a_method_its_name`；scene `no_border_told_by_the_key_style_alone_is_drawn_as_androids`。
+- **鸿蒙**：harness `KeyboardActs/aLongBubbleFitsAndTheMenuIsIcons`。
+- **iPhone**：`ThemeBoardsHarnessTests` 的 `testALongWordsBubbleIsNoWiderThanTheKeyboard`、`testTheEditMenuIsTheThemes`。
+
 ### KB-540 [P1] 看得见的地方没有变量时，键盘不定时醒来
 - **前提**：B0，全键盘；w 的下滑设成文字「$minute」、不勾 **使用变量**。再设一次，勾上。
 - **操作**：两次都开着键盘放 10 分钟；勾上那次再收起键盘放 10 分钟。
@@ -1641,8 +1649,43 @@
 
 ### KB-542 [P1] 手指下的时间变了，选中的还是那一项
 - **前提**：B0；q 的长按列表第一项是用变量的 `$minute:$second`；**滑动列 → 九键** 第一项也是它。
-- **操作**：长按 q，手指停在第一项上过两秒，松手。九键没打字时，按住左列第一项过一秒，松手。
-- **预期**：气泡和列里的时间每秒换，项的位置、大小、次序都不变；打出的是松手那一刻的时间。
-- **JVM**：`VariablesKeptCurrentUatTest.aPopupsItemTurnsUnderTheFinger`、`.aColumnsItemTurnsUnderTheFinger`；Rust `a_columns_item_types_what_it_says_in_every_column`。
+- **操作**：长按 q，手指停在第一项上过两秒，松手；再长按 q，滑到铅笔上过一秒，往下滑出键过一秒，滑回来松手。九键没打字时，按住左列第一项过一秒，松手。
+- **预期**：气泡和列里的时间每秒换，项的位置、大小、次序都不变；铅笔一直选中着，滑出键时没有一个亮着，时间照样换；打出的是松手那一刻的时间。
+- **JVM**：`VariablesKeptCurrentUatTest.aPopupsItemTurnsUnderTheFinger`、`.aListOfVariablesTurnsUnderItsPencil`、`.aColumnsItemTurnsUnderTheFinger`；Rust `a_columns_item_types_what_it_says_in_every_column`。
 - **iOS**：harness 测试 testAPopupsItemTurnsWhereItIsAndTypesTheMoments、testAColumnsItemTurnsUnderAFinger。
-- **鸿蒙**：harness `VariablesHarness/aPopupsItemTurnsUnderTheFinger`；滑动列手工照做。
+- **鸿蒙**：harness `VariablesHarness/aPopupsItemTurnsUnderTheFinger`、`/aListOfVariablesTurnsUnderItsPencil`；滑动列手工照做。
+
+### KB-550 [P1] 长按弹出的字上面有铅笔，滑上去松手打开这个键的编辑
+- **前提**：B0，拼音全键盘。
+- **操作**：
+  1. 按住 `q`，不动，松手；
+  2. 按住 `q`，往上滑到弹出的 `1` 上，再滑到铅笔那一条，再滑回来一点，松手；
+  3. 打 `ni`，按住 `q`，往上滑到铅笔，松手；看完按返回回到输入框；
+  4. 按住最上一行的 `p`、`a`，再换九键按住 `2`；按住回车、按住空格；
+  5. 单手、悬浮、分体、横屏各按住一个键；键盘在很矮的窗口里时按住最上一行的键。
+- **预期**：
+  1. 弹出的字上面有半行高的一条，中间一支铅笔；打出 `1`；
+  2. 手指滑到画着铅笔的那一条上（离最上面一行也有一个键远）时铅笔变成选中的颜色、振一下，字都不亮了；滑回来字又亮，松手打出 `1`；
+  3. 打开 App 的 **按键字符和快捷键**，`q` 的编辑框已经开着；`q` 没有打出来，`ni` 和从键盘打开别的设置页时一样；
+  4. `p`、`a`、`2` 都有；回车和空格的菜单没有；
+  5. 都有，不超出键盘能画的地方；上面放不下时没有铅笔，字还是原来的位置。
+- **JVM**：KeyListPencilTest.aKeyOverTheListOpensItsEditor、letGoWhereItOpenedTheFirstIsTyped、whatHasNoListOfItsOwnHasNoPencil；PopupOverridesFragmentTest.thePencilsKeyIsOpenOnce
+- **Rust**：`popup_open.rs` 的 `the_pencil_is_a_key_over_the_top_row_wherever_across`、`over_two_rows_neither_drawn_picks_the_pencil`；`edited_from_the_keyboard.rs`
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeysHarness.thePencilOverAListOpensItsEditor。
+
+### KB-551 [P1] 长按弹出后往下滑出这个键：不选但还开着，滑回来接着选
+
+- **前提**：B0，拼音全键盘。
+- **操作**：
+  1. 按住 `q` 弹出字后，往下滑出这个键，松手；
+  2. 同上往下滑出，再滑回 `q` 上，松手；
+  3. 逗号键照 1、2 各做一次；
+  4. 设成下滑弹编辑菜单的键，下滑弹出菜单后往上滑回键上，松手；再来一次，滑回键上后再往下滑，松手。
+- **预期**：
+  1. 滑出去时弹出的字还在、没有一个亮着、不振动；松手什么也不打，弹出的字收起；
+  2. 滑回来又亮起 `1`，轻振一下，松手打出 `1`；
+  3. 和 `q` 一样；
+  4. 滑回键上时菜单还在、没有一项亮着，松手什么也不做；再往下滑又亮起，松手是亮着的那一项。
+- **JVM**：`KeyListPencilTest.offTheKeyTheListStaysAndTheLiftTypesNothing`、`KeyListPencilTest.anEmojisTonesLeftTypeNoEmoji`、`PopupKeyboardUiTest.backUpOnTheKeyPicksAgainFeltOnce`、`PopupMenuUiTest.aFixedMenuOpenedDownCancelsBackUpOnTheKeyNotGoingOnDown`；设备上不跑。
+- **iOS**：KeysUatHarnessTests.testOffTheHeldKeyNothingIsPickedAndBackOnItPicksAgain（进程内，手指由测试给）。
+- **鸿蒙**：KeysHarness.offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain（同上）。

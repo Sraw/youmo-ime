@@ -212,8 +212,8 @@ extension KeyboardViewController: GestureField {
     }
 
     func tell(before: String?) {
-        guard let before else { return tell(started: false) }
-        tell(before, started: false)
+        guard let before else { return tell(started: false, moved: true) }
+        tell(before, started: false, moved: true)
     }
 
     func reset() { apply(Typing.shared.reset(), key: nil) }

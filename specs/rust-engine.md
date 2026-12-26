@@ -678,7 +678,12 @@ per line.
   the engine leaves, as the host's punctuation's default table, after a digit too), over a `DataSource`. Its user
   directory is locked (`<dir>.lock`, `flock`) while the engine is on it; one that cannot be written at the open (el2
   before the first unlock, an App Group without 完全访问) is not handed to the engine, which learns in memory and says
-  `user_dir_ready` once it can be written, to be opened again. `Opener` is the one open-and-retry policy: a pack that
+  `user_dir_ready` once it can be written, to be opened again. A cursor moved by the user is `moved()` and at once `field()`
+  with what follows the cursor (nothing where the field does not show it) and whether text is selected, by which the word gone
+  back to is found (`CommitJournal`); a shell that cannot tell the field at once calls `reset()` instead, as a journal left
+  verified could take back the wrong word. iOS says nil both for no text after the cursor and for a field that does not show
+  it: after a move nil is the end only where the field has shown such text since it started, or the selection just deleted
+  ended where the cursor last stood; else it is not known, and nothing counts as deleted. `Opener` is the one open-and-retry policy: a pack that
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
   engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a
   refusal, `refused` counted around one act (a menu's act says it was not saved, an app's word op ends `unsaved`), and
@@ -705,7 +710,7 @@ per line.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
-  `panel_layout` gives the shared layout a slot for its view.
+  `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/app.md).
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.
@@ -745,7 +750,11 @@ per line.
   and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
   for a change alone on iOS, nothing written over what did not read. A restore leaves a backup's favourites beside the
   clips (`TO_MERGE`); the next read takes them in under the lock, the newest first while there is room (2 MB of text on
-  iOS), and counts those left out for the app's page. `panel`: 快速输入 opened with the files as they are,
+  iOS), and counts those left out for the app's page. `lists`: 自定义短语 and 常用词 (`host/pinyin/`), one lock for both: a page
+  writes over only what it read (`put_list`; else it says so and reads again), and what the keyboard deletes from a held
+  candidate is taken out of the file as it is then (`Typist::keep_lists`, `list_merged`); with no file yet, what each had read
+  (HarmonyOS's old preferences key) is all there is. HarmonyOS reads the phrases' file at generation 0 too: a built-in date
+  deleted before the app saved any made it. `panel`: 快速输入 opened with the files as they are,
   the clipboard's 切词 and search by the engine's words and readings. What a clip holds for the panel's 号码 链接 地址 is `board`'s
   `clipboard_kinds`, told anew each time the panel opens and kept nowhere. What is in
   doubt is told: one missed has to be hunted for, one too many is passed over. Its sets of made-up examples

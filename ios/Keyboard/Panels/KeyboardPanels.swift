@@ -49,6 +49,8 @@ final class KeyboardPanels {
     private let expanded = ExpandedCandidates()
     // open or shut as the user left it, past this showing
     private static var fold = BarFold()
+    // the keyboard the bar is of: what one put away asked the pasteboard may be answered only now
+    private static weak var showing: KeyboardPanels?
 
     #if DEBUG
     static func resetForTests() {
@@ -294,6 +296,7 @@ final class KeyboardPanels {
     }
 
     func fieldStarted(password: Bool) {
+        Self.showing = self
         offers.drop()
         remove(leaving: false)
         Self.fold.layoutSwitched(number: keys.board == "Number")
@@ -336,7 +339,7 @@ final class KeyboardPanels {
     func lookAtCopied() {
         let settings = ClipSettings()
         copied.look(allowed: !Shared.readOnly && settings.offers && !keys.touches.password && host.learning(), masks: settings.masks) { [weak self] ago in
-            guard let self else { return }
+            guard let self, Self.showing === self else { return }
             if let ago { self.showCopied(ago: ago) } else { self.dropCopied() }
             self.update()
         }
@@ -353,9 +356,10 @@ final class KeyboardPanels {
             return
         }
         copyTimer = KeyClock.after(Double(at - KeyClock.now()) / 1000) { [weak self] in
-            self?.copied.forget()
-            self?.dropCopied()
-            self?.update()
+            guard let self, Self.showing === self else { return }
+            self.copied.forget()
+            self.dropCopied()
+            self.update()
         }
     }
 
@@ -1013,7 +1017,11 @@ final class KeyboardPanels {
             self.keys.touches.feedback.buzz(longPress: true)
             let m = CandidateMenu(text, lines, card: card, look: self.look, act: { [weak self] id in
                 self?.turn.run {
-                    if let phrase, id < 0 { self?.phraseAct(phrase, id, index, text, paged: paged) } else { self?.menuAct(id) }
+                    if let phrase, id < 0 {
+                        self?.phraseAct(phrase, id, index, text, paged: paged)
+                    } else {
+                        self?.menuAct(id, listed: lines.contains { $0.id == id && $0.listed })
+                    }
                 }
             }, carded: { [weak self] tap in self?.carded(tap, index, text, paged: paged) },
             closed: { [weak self] in self?.closeMenu() })
@@ -1072,9 +1080,15 @@ final class KeyboardPanels {
         if bar.shown.quick { host.reply(Typing.shared.phrasesChanged()) }
     }
 
-    private func menuAct(_ id: Int32) {
+    // [listed]: it changes a file of the app's lists
+    private func menuAct(_ id: Int32, listed: Bool) {
+        if listed, Shared.readOnly {
+            closeMenu()
+            return host.say(FullAccess.unlisting, nil)
+        }
+        let act = { Typing.shared.menuAct(id) }
         // the candidates were for where the cursor was
-        guard host.stays(), let (shown, done) = Typing.shared.menuAct(id) else {
+        guard host.stays(), let (shown, done) = listed ? (try? ClipStore.change(act)) ?? nil : act() else {
             closeMenu()
             host.say("候选已经变了，没做", nil)
             return

@@ -9,6 +9,8 @@ import { FontGapsMemory } from '../../../main/ets/ime/FontGaps';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
+import { OverApp } from '../../../main/ets/ime/OverApp';
+import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { ENGLISH } from '../../../main/ets/common/InputMethods';
 import type { AddressOffer } from 'libyoumo_ohos.so';
@@ -56,6 +58,11 @@ struct BareToolbar {
 @Builder
 function bareAlone(_of: Object) {
   BareToolbar()
+}
+
+@Builder
+function noticeAlone(_of: Object) {
+  OverApp()
 }
 
 // the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
@@ -1747,6 +1754,48 @@ export default function typingHarnessTest() {
       expect(Math.abs(wide[0] - wide[2]) <= 1 && wide[1] > wide[0]).assertTrue();
       expect(wide[0] + wide[1] + wide[2] > ui.vp2px(300)).assertTrue();
     }));
+    // @Uat("MN-100")
+    it('aNoticesButtonIsWholeOnTheScreenAtTheLargestText', 0, async () => harnessCase('TypingHarness/aNoticesButtonIsWholeOnTheScreenAtTheLargestText',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const app = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext();
+        const room = [PANEL_ROOM.density, PANEL_ROOM.above, PANEL_ROOM.code];
+        afterCase(() => {
+          app.setFontSizeScale(1);
+          PANEL_ROOM.density = room[0];
+          PANEL_ROOM.above = room[1];
+          PANEL_ROOM.code = room[2];
+        });
+        Typing.tell('已删除', () => {
+        }, undefined, 60_000);
+        const ui = await drawOver(h, wrapBuilder<[Object]>(noticeAlone), 'undo-act');
+        PANEL_ROOM.density = ui.vp2px(1);
+        PANEL_ROOM.above = ui.vp2px(120);
+        PANEL_ROOM.code = 0;
+        const wide = ui.px2vp((await window.getLastWindow(ui.getHostContext() as Context)).getWindowProperties().windowRect.width);
+        const seen: string[] = [];
+        const whole: boolean[] = [];
+        for (const scale of [1, 1.75, 3.2]) {
+          app.setFontSizeScale(scale);
+          for (const said of ['已删除', '导入语音包后才能使用语音输入', '刚才没上屏的：今天下午三点在公司楼下的咖啡馆见面，记得带上电脑和充电器']) {
+            Typing.tell(said, () => {
+            }, '去导入', 60_000);
+            let looks = 0;
+            await h.until(() => ++looks > 10, 5000);
+            const act = ui.getFrameNodeById('undo-act');
+            const words = ui.getFrameNodeById('said');
+            const left = act?.getPositionToWindow().x ?? -1;
+            const right = left + ui.px2vp(act?.getMeasuredSize().width ?? 0);
+            const from = words?.getPositionToWindow().x ?? -1;
+            const to = from + ui.px2vp(words?.getMeasuredSize().width ?? 0);
+            seen.push(`${scale} ${said.length}: ${Math.round(from)}-${Math.round(to)} ${Math.round(left)}-${Math.round(right)} of ${Math.round(wide)}`);
+            whole.push(from >= 15 && to <= left + 1 && right <= wide - 15 && right - left >= 3 * 14 * Math.min(scale, 1.75));
+          }
+        }
+        h.close();
+        // where they stood, in the failure
+        expect(whole.every((w: boolean) => w) ? '' : seen.join('; ')).assertEqual('');
+      }));
     // put away by the arrow, the addresses stay so while their field only changes its Return key; another field's cover the bar
     // @Uat("TB-396")
     it('addressesPutAwayStaySoInTheirField', 0, async () => harnessCase('TypingHarness/addressesPutAwayStaySoInTheirField', async () => {

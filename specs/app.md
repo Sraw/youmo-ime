@@ -251,6 +251,9 @@ button in `accentKeyBackgroundColor` kept at 4.5:1 on it (ime-core's `Contrast.l
 toward `popupTextColor`; `UndoChipColourTest` checks every preset) with a rounded
 `keyPressHighlightColor` ripple, a thin line between it and the words. 撤销 takes the chip's end and,
 by a `TouchDelegate`, the line beside it: a near miss is not a tap that lapses the act.
+On HarmonyOS (`OverApp.ets`) the words give way to the button at any text size, wrapping and then ending in …: they lie in a `Flex`
+of width `auto`, as ArkUI's `Row` without a width shrinks nothing in it
+(`TypingHarness/aNoticesButtonIsWholeOnTheScreenAtTheLargestText`).
 
 ### Motion
 
@@ -473,7 +476,7 @@ and which shown texts it changes is `youmo-board`'s `LiveTexts` (`live_texts.rs`
 keeps one one-shot timer and sets it again as it goes off (Android `LiveVariables.kt`, HarmonyOS `LiveVariables.ets`, iPhone
 `LiveVariables.swift`; `wakeups` and `waits` are for the tests), because a timer that runs with no variable in sight, or while the
 keyboard is hidden, costs battery for nothing. A turn redraws the texts that differ and moves nothing: a cell keeps its width until
-the next key and the text narrows into it, a popup its count and order, a column its place, or a finger on its way down picks another
+the next key and the text narrows into it, a popup its count, order and what is picked (the pencil, or nothing off the key), a column its place, or a finger on its way down picks another
 one than it saw. It says nothing to a screen reader; what is under the finger is read as at that moment. Whatever is picked is filled
 in again from its template then, never read off the screen. The page's own drawn keyboard (按键字符和快捷键) does not turn. What
 changes together: a new place that shows a template tells `LiveTexts`, stops telling as it goes out of sight, and fills in at the
@@ -629,7 +632,19 @@ where it is (`PopupFocus` in ime-core: 0.6 of a key a step, held past a row's en
 nearest key, a little hysteresis, only down off the key cancelling). Every layout's keys are laid as the full keyboard's (060-edge-popup, 用户 2026-11-10): the key's own (`PopupKeyboardUi`'s `inRow`, the 14/18 键 corner or 九键 digit; the first otherwise) on the column nearest under the finger, the rest as listed (`PopupFocus.ownFirst`) right, left, right … round it (the board crate's `popup_layout.rs`), so by the screen's edge the key's own is at that end and the finger only slides inward; each new key a buzz under 按键振动
 (`InputFeedbacks.hapticFeedback`). 微软 双拼 gets a `;` key right of L (the board crate's `semicolon_key`, `letter_keys.rs`, which `TextKeyboard.showSemicolonKey` asks through
 `RustKeyRules.semicolonKey`); the split halves have none for them, the row's other keys widen to fill,
-and `;` comes from l's long press. A table's letters keyboard is told by the engine
+and `;` comes from l's long press.
+Over a long press's list a strip half a key high has a pencil that opens the key's editor in the app, as 编辑这一列… does for
+a column (what is being typed stays as it is there). It is the engine's: `popup_layout.rs` puts it on (`PopupKeysLayout::pencil`: `[EDIT]`
+alone in the top one of `Placed.rows`, the list where it was without it, none where the strip has no room), `popup_focus.rs` picks
+it with the finger on or over the strip as drawn and one whole key over the top row (`PENCIL`; a step is 0.6, and neither a flick up nor a finger
+brought onto a character as drawn, further than its step, may leave the app being typed in), wherever across, and
+`engine/popups.rs` draws it (`popup/edit`, the icon `edit`). Which keys have it is `shortcut_pages::edits_list` (the page's: not Return, not the space bar),
+and where it opens `place_of`; the settings' own preview (`menu_editor.rs`) asks for none. Android: `KeyListPencil.kt`
+(also not before the first unlock nor over a later version's `key_lists`), `KeyAction.EditListAction`, `AppUtil.launchMainToKeyList`,
+`SettingsRoute.KeyList`, which `PopupOverridesFragment` opens once; HarmonyOS: `KeyboardActs.listEdited`/`editList`, `PanelAsk.list`,
+`KeySwipes.openAsked`. TalkBack and HarmonyOS's reader get it as an action of the key. iPhone has none: a keyboard may open no app
+(App Review 4.4.1). A change of the rule changes all of these and docs/keyboard.md. Tested by `popup_open.rs`, `edited_from_the_keyboard.rs`,
+`scene/tests/popups.rs`, `KeyListPencilTest` and HarmonyOS's `KeysHarness` (KB-550, AX-45). A table's letters keyboard is told by the engine
 (`EngineState.tableKeyboard`, ime-core's `TableKeyboard`, set in `EngineBridge.followed` after each
 answer and context, not for an input method latched unloadable; its code keys once its session is made,
 the roots and 拼 key from the settings alone): a code key of its own that no letter types (`RustKeyRules.tableExtra`: 二笔's `;` in that slot, 仓颉's `*` in the
@@ -1300,6 +1315,27 @@ each by `LayoutLacks`, a number board's digits by what they type; such a file is
 type: a key of a base key's id typing a text that key types is left out, another text or a key of its own listed; `LayoutWriter` writes a layout back as canonical text, `writeLayout` on the page); a
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
+
+On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
+names (`ThemeBoards.layout`, `themeBoardLayout`), judged by scene `pack_layouts::own_board`, or nothing, and then the app's is drawn;
+the panels' boards get their panel's place there too, so a pack's emoji board has room for the emoji. The candidates' place
+in `expanded` is there whichever of the side's rows show, as Android's list is a view beside them: a page of rows for each way the rows'
+`when=`s hold, the app's side where they ask more than two things. A theme's files are a stranger's, and iOS ends a keyboard at
+60 to 70 MB: `own_board` takes no board of more than `MAX_BOARD_BYTES` of text, `MAX_BOARD_CELLS` or `MAX_BOARD_SIZE` (`cost`, the
+fragment's rows counted at each include, before anything multiplies them; Android has no such bound), so the import refuses it and a
+keyboard with the theme there already draws the app's. Raise them only with the memory of a keyboard measured. What is drawn of any
+board's texts, the user's own too, is bounded in the scene (`content::share`: 64 characters of one, 500 of a board's
+labels, shared evenly; the app's have 62 of labels at most), since iOS draws each character as its outline; a pressed key's bubble
+and a menu's words are cut at the same 64, and what is read aloud keeps the whole label. The shells read a board
+once, when it is first shown (iPhone `SceneSources.layout(_:of:)`, after the draw guard's `begin` and again for a theme imported anew, whose
+`ThemeSource.key` is another; HarmonyOS `KeyboardActs.ofTheme`); a layout no scene can be made of is left for the app's
+until the theme changes, and the theme stays: HarmonyOS's areas beside the board (side, filter bar, wide) by `KeyboardActs.areaScene`, on
+iPhone by the light and the dark theme apart. A user's own layout comes first. The import's text is themes `layouts::drawn` and `said::confirm`;
+`Shows.no_boards` names the boards a shell has no place for (iPhone: the wide screens' and the number row; HarmonyOS: the number row). A board
+added to one shell comes off its `no_boards` together with a name in `theme_boards`. Key borders off reaches Rust as the env's
+`keyStyle.flat` there; `wire`'s `flat_by_choice` makes of it what Android's `SceneBoard` does (the app's own themes keep the
+space and Return, a pack's keys lose every face). A swipe's bubble (`preview_label::ask`) and the menus' cells
+(`finger_menu::cells`) are Rust's too. Tests: `theme_boards/tests.rs`, themes `tests/import.rs`, `ThemeBoardsHarnessTests`, harness `KeyboardActs`.
 
 A pack's boards of `KeyData.LISTED` become layouts of the user's (061-custom-layout §11, `ThemeLayoutsToList`, app
 `data/layout/`): `PackLayouts.convert` (commonMain, the JS engine's `convertPackLayout` too) judges one as a layout the user
@@ -2123,8 +2159,9 @@ the launcher opens the settings' home, which says the engine failed.
   36 dp beside the title), the welcome and the system steps from the top, a feature page's under its picture. The text-pack page says the pack in use once: its status line, the import
   results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (`youmo-pack`'s `guide_pack_warns`/`guide_pack_restates` through `RustGuide`).
   Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
-- **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
-  the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
+- **The input method page** reads the engine each time it is entered (a restore may have changed
+  the list): changed since it was last read, it takes the picks' place, touched or not, as they would be written over it; else they are kept,
+  in the `SavedStateHandle` too. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
   list is read and the bar while it is written. A write the engine has not answered in 10 s is said not saved but is finished
   when it answers (the keyboard), and the next 下一步 waits for that one instead of writing again, then writes what was picked since; no read is started while it lands. What is then the
@@ -2132,6 +2169,30 @@ the launcher opens the settings' home, which says the engine failed.
   are built anew. A guide resumed on a feature page lands on it once the list is read.
 - **Images**: `uat/tools/intro_shots.py` makes `intro_<id>.webp` in `drawable-nodpi` and `drawable-night-nodpi` from an
   emulator (720 px wide, WebP 80), committed; `IntroPagesTest` holds each at 60 KB at most and a version at three pages, and refuses a `--placeholder` picture (marked in its XMP).
+
+### On HarmonyOS and iPhone
+
+The same rules through `ffi-ohos`' and `ffi-ios`' `guide_door`; the shells hold when to ask and the four keys, in the app's
+settings (`common/Guide.ets`, `pages/Guide.ets`, `pages/Intros.ets`; `App/Guide/GuideModel.swift`, `GuideView.swift`).
+
+- **Pages**: `guide::intros::setup` is each platform's list. No `pack` page: the text pack comes with the app. iPhone has no
+  `select` either (🌐 is how one changes there) and no page of voice (`NOT_ON`).
+- **Used before** is what stands there without the guide: any setting written, words the keyboard answered with. On
+  HarmonyOS the keyboard on, or having written, says it only in an app updated since it was installed: chosen in the
+  system's settings it writes at once, and a new user may do that first.
+  Judged before the app writes its first setting, so the look at the settings comes first at a start. Such a user is taken to have seen `SEEN_BEFORE_INTROS`: 0.8.0's intro comes, 0.7.0's is under 关于 alone.
+- **When**: at a start and a return to the front, over the home page only (an iPhone's
+  guide stands in the pages' place, as VoiceOver reads what is under a view drawn over them). A page the keyboard asked for
+  and a file opened with the app come first, and nothing pops over them.
+- **iPhone cannot know** whether the keyboard is on or has 允许完全访问: ours seen in the page's own field is the only sign, so
+  outside the guide the step is never said to be missing. The page says what 允许完全访问 gives and that typing works without it.
+- **HarmonyOS** asks `getInputMethodState`: the basic mode does not count as on, as the keyboard does not start in it.
+- **Restore**: 备份全部's file goes to 备份与恢复 and a `.fxlb` to its import, over the guide, which reads the settings anew after, by
+  the rule of Android's input method page. On iPhone, where a backup opened from elsewhere is restored over any page of the guide, none is
+  turned and nothing written while the backup's work runs, whether it ends well or fails.
+- **Images**: `ios/tools/intro-shots.py` (`testIntroPictures`'s screenshots, `ios/App/Guide/pictures`) and
+  `harmony/tools/intro-shots.py` (an emulator, `resources/{base,dark}/media`), with Android's limits. A page added to
+  `intros.rs` needs its picture on each: `GuideTests` fails without, and HarmonyOS's `PICTURES` names each.
 
 ## Settings
 
@@ -2338,7 +2399,7 @@ Rules for settings, all decided:
   (nothing learned in the rest of the page, as iOS does not tell its fields apart; the number row, `inPassword`, only while the field's
   kind is the same). One whose app sets no content type is any field to us. The rules are Android's hidden password's, since here it is the
   only one there is: `IdleBar` through ffi-ios `BarFold` (`offers_number_row`, `ask_number_row`), `bar_slots(digits)`. The row is a second
-  `SceneView` on `Toolbar` (board `SceneView.numberRow`, layout `number-row.xml`), made as it is asked for and dropped as it goes; its
+  `SceneView` on `Toolbar` (board `SceneView.numberRow`, layout `number-row.xml`, the theme's where it brings one), made as it is asked for and dropped as it goes; its
   digits go as the number board's (`SceneView.digit`), so the nine keys do not take them for codes, and `SceneTouches.putAway` is
   Android's `checkGesture`. 快速输入 and Unicode open there; the use of a phrase is not kept (typist, by `learning`). Tests:
   `panels_door/tests.rs`, `BarUatHarnessTests`, `QuickInputHarnessTests`, uat PR-05, QU-13.

@@ -1,5 +1,5 @@
 //! What the app and the keyboard both write where they are two processes (iOS, HarmonyOS): the quick phrases
-//! (`phrases`, Android's files) and the clipboard's items (`clips`), one lock file a directory (`files`); `panel` is what
+//! (`phrases`, Android's files), 自定义短语 and 常用词 (`lists`) and the clipboard's items (`clips`), one lock file a directory (`files`); `panel` is what
 //! the keyboard's panels ask the engine; `confs` the host's settings files its toggles write (iOS and HarmonyOS); `journal` 开发者's
 //! log. The
 //! bindings convert only.
@@ -17,6 +17,7 @@ pub mod clips;
 pub mod confs;
 pub mod files;
 pub mod journal;
+pub mod lists;
 pub mod panel;
 pub mod phrases;
 pub mod trackers;

@@ -1,10 +1,11 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
+import { Want } from '@kit.AbilityKit';
 import { AddressOffer } from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase, present } from './Strict';
+import { afterCase, harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { BAR_FOLD } from '../../../main/ets/ime/SumOffer';
 import { barNow } from '../../../main/ets/ime/ClipWatch';
@@ -51,6 +52,18 @@ function heldList(h: KeyboardHarness, id: string): string {
     popup.labels.map((l: string, i: number) => i === popup.open.picked() ? `[${l}]` : l).join(' ');
   h.lift(f, id);
   return shown;
+}
+
+// the app's pages asked for: which, the key's name and the layout it is on
+function asked(): string[] {
+  const pages: string[] = [];
+  afterCase(() => {
+    Typing.pageStarter = undefined;
+  });
+  Typing.pageStarter = async (want: Want) => {
+    pages.push(`${want.parameters?.['page']} ${want.parameters?.['list']} ${want.parameters?.['layout']}`);
+  };
+  return pages;
 }
 
 // swiped up by its own height: the nine keys have no q and w for h.swipe to measure by
@@ -228,6 +241,94 @@ export default function keysHarnessTest() {
       expect(at >= 0).assertTrue();
       expect(own.length > 0).assertTrue();
       expect(`${field.text} ${field.start} ${field.end}`).assertEqual('（） 1 1');
+    }));
+    // @Uat("KB-550")
+    it('thePencilOverAListOpensItsEditor', 0, async () => harnessCase('KeysHarness/thePencilOverAListOpensItsEditor', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const pages = asked();
+      const at = (id: string, up: number, lift: boolean): string => {
+        const b = h.key(id).hit.bounds;
+        const x = (b.left + b.right) / 2;
+        const y = (b.top + b.bottom) / 2;
+        const f = h.press(id);
+        h.clock.advance(HELD_MS);
+        const popup = present(Array.from(h.acts.popups.values())[0], 'popup');
+        const key = h.acts.px(40);
+        // up: keys over the key's top, the list's rows and then the pencil
+        const to = b.top - h.acts.px(6) - key * (popup.open.rows().length - 2 + up);
+        const fingers = present(h.acts.fingers, 'fingers');
+        const go = (to: number): void => fingers.moved([{ id: f, x: x, y: to }], [], h.clock.now());
+        go(y);
+        go(to);
+        const seen = `${popup.open.rows().slice(-1).join()} ${popup.open.picked() === -2}`;
+        if (!lift) {
+          go(y);
+        }
+        fingers.up({ id: f, x: x, y: lift ? to : y }, h.clock.now());
+        h.settle();
+        return seen;
+      };
+      const short = at('b', 0.95, false);
+      const first = field.text;
+      const back = at('b', 1.1, false);
+      const twice = field.text;
+      const picked = at('b', 1.1, true);
+      const opened = pages.join();
+      const f = h.press('enter');
+      h.clock.advance(HELD_MS);
+      const other = Array.from(h.acts.popups.values()).some((p: OpenPopup) => p.open.rows().slice(-1).join() === '-2');
+      h.lift(f, 'enter');
+      h.close();
+      expect(short).assertEqual('-2 false');
+      expect(back).assertEqual('-2 true');
+      expect(twice).assertEqual(first + first);
+      expect(picked).assertEqual('-2 true');
+      expect(field.text.startsWith(twice)).assertTrue();
+      expect(opened).assertEqual('pages/KeySwipes full/b ');
+      expect(other).assertFalse();
+    }));
+    // @Uat("KB-551")
+    it('offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain', 0, async () => harnessCase('KeysHarness/offTheHeldKeyNothingIsPickedAndBackOnItPicksAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const held = (back: boolean): string => {
+        const b = h.key('b').hit.bounds;
+        const x = (b.left + b.right) / 2;
+        const y = (b.top + b.bottom) / 2;
+        const f = h.press('b');
+        h.clock.advance(HELD_MS);
+        const popup = present(Array.from(h.acts.popups.values())[0], 'popup');
+        const fingers = present(h.acts.fingers, 'fingers');
+        const seen: number[] = [popup.open.selected()];
+        for (const to of [y, b.bottom + h.acts.px(60)].concat(back ? [y] : [])) {
+          fingers.moved([{ id: f, x: x, y: to }], [], h.clock.now());
+          seen.push(popup.open.selected());
+        }
+        const up = h.acts.popups.size;
+        fingers.up({ id: f, x: x, y: back ? y : b.bottom + h.acts.px(60) }, h.clock.now());
+        h.settle();
+        return `${seen.map((i: number) => i < 0 ? '-' : 'x').join('')} ${up} ${h.acts.popups.size}`;
+      };
+      const out = held(false);
+      const none = field.text;
+      const again = held(true);
+      const one = field.text;
+      h.close();
+      expect(out).assertEqual('xx- 1 0');
+      expect(none).assertEqual('');
+      expect(again).assertEqual('xx-x 1 0');
+      expect(one.length).assertEqual(1);
+    }));
+    // @Uat("AX-45")
+    it('theReaderEditsAListFromItsKey', 0, async () => harnessCase('KeysHarness/theReaderEditsAListFromItsKey', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const pages = asked();
+      const offered = ['q', 'enter', 'space', 'backspace'].map((id: string) => h.acts.listEdited(h.key(id))).join(' ');
+      h.acts.editList('full/q');
+      h.close();
+      expect(offered).assertEqual('true false false false');
+      expect(pages.join()).assertEqual('pages/KeySwipes full/q ');
     }));
     // @Uat("KB-44", "KB-45")
     it('anEmailFieldOffersItsSuffixes', 0, async () => harnessCase('KeysHarness/anEmailFieldOffersItsSuffixes', async () => {

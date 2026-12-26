@@ -24,9 +24,11 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyClock
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.NumberKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupSceneView
 import org.fcitx.fcitx5.android.input.keys.ItemMark
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.scene.KeyState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -144,6 +146,42 @@ class VariablesKeptCurrentUatTest {
         f.up(h.at(h.key("q")))
         h.idle()
         assertTrue(h.field.text.toString(), h.field.text.toString() > later[0].text)
+    }
+
+    // the time goes on under a finger on the pencil and one off the key, and picks nothing for them
+    @Test
+    @Uat("KB-542", "KB-550", "KB-551")
+    fun aListOfVariablesTurnsUnderItsPencil() {
+        val second = "\$minute:\$second"
+        prefs.setList("full/q", listOf(second, "1"), marks = mapOf(second to ItemMark.Variables))
+        h.start()
+        val q = h.key("q")
+        val f = h.finger(q, h.at(q))
+        h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+        val pencil = { KeyboardHarness.all(h.inputView).filterIsInstance<PopupSceneView>().filter { h.shown(it) }
+            .flatMap { it.scene?.keys.orEmpty() }.single { it.id == KeyboardHarness.PENCIL }.let { KeyState.Selected in it.states } }
+        f.move(h.at(q))
+        assertFalse(pencil())
+        val opened = h.popupChoices()
+        val dp = h.service.resources.displayMetrics.density
+        fun turns(where: String, at: KeyboardHarness.Touch, onPencil: Boolean) {
+            f.move(at)
+            val before = h.popupChoices()
+            h.after(1_000)
+            val later = h.popupChoices()
+            assertTrue("$where: ${before[0].text} then ${later[0].text}", later[0].text > before[0].text)
+            assertEquals(where, opened.map { it.box }, later.map { it.box })
+            assertTrue(where, later.none { it.focused })
+            assertEquals(where, onPencil, pencil())
+        }
+        turns("on the pencil", h.at(q).copy(y = opened.minOf { it.box.top } - q.bounds.top - 15 * dp), onPencil = true)
+        turns("off the key", h.at(q).copy(y = q.height + 60 * dp), onPencil = false)
+        f.move(h.at(q))
+        val said = h.popupChoices().single { it.focused }.text
+        h.after(1_000)
+        f.up(h.at(q))
+        h.idle()
+        assertTrue("$said then ${h.field.text}", h.field.text.toString() > said)
     }
 
     // the finger on it as it turns picks it still

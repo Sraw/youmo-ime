@@ -930,7 +930,7 @@ fn english_is_offered_but_put_in_as_typed_where_it_may_not_correct() {
         }
     }
     // a code's field learns nothing either
-    t.field("", true, false).unwrap();
+    t.field("", None, false, true, false).unwrap();
     let r = "hel".chars().map(|c| t.key(Key::Char(c), false).unwrap()).last().unwrap();
     assert!(!r.candidates.is_empty(), "offered though not learned");
 }

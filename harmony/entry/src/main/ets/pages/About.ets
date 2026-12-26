@@ -99,6 +99,8 @@ struct About {
           .attributeModifier(CARD)
 
           Column() {
+            this.link('版本介绍', '每个版本的新功能', 'about-version_intros',
+              () => this.getUIContext().getRouter().pushUrl({ url: 'pages/Intros' }))
             this.fact('基础数据', BuildProfile.DATA_RELEASES, 'about-data')
             this.fact('本机处理器', this.processor, 'about-processor')
             this.fact('提交时间', BuildProfile.COMMIT_TIME > 0 ? dateText(BuildProfile.COMMIT_TIME) : '不知道', 'about-commit-time')

@@ -35,7 +35,7 @@ const TAG = 'youmo';
 export const GROUP = 'group.1516753898738609155';
 // one file for each process to write: a flush writes back the whole of this process's copy of a file, so a key the
 // other process wrote in the same file would be put back to what this one last read
-const APP_FILE = 'settings';
+export const APP_FILE = 'settings';
 export const IME_FILE = 'settings-ime';
 // preferences' error: the signing profile names no such group
 const NO_GROUP = 15501002;
@@ -44,6 +44,11 @@ const NO_GROUP = 15501002;
 export const NO_SHARED_DATA = '读不到和键盘共用的数据（设置、学到的词）：请重启手机；还不行再从应用市场重新安装，没备份的词会丢';
 // in a preferences file once its process has put anything there (SeenFiles)
 export const WRITTEN = 'written';
+// the first-run guide and the versions' intros (Guide.ets)
+export const INTRO_SEEN = 'intro_seen';
+export const INTRO_NEVER = 'intro_never';
+export const GUIDE_PENDING = 'guide_pending';
+export const GUIDE_STEP = 'guide_step';
 const SEEN_FILE = 'settings-seen.json';
 // the keyboard's own file not loading this many reads in a row is lost, and begun anew: all in it is made again
 // (DoneNotes, the lists). The app's is the user's to give up (restart)
@@ -224,9 +229,12 @@ const MOVED: string[][] = [['custom_phrases.txt', PHRASES_FILE.file], ['commonwo
 export class TextRead {
   gen: number;
   text: string;
+  // the file's as it was read ([DataFiles.stamp])
+  stamp: string;
 
-  constructor(gen: number, text: string) {
+  constructor(gen: number, text: string, stamp: string) {
     this.gen = gen;
+    this.stamp = stamp;
     this.text = text;
   }
 }
@@ -412,6 +420,14 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ZONES_HINT's hint since ZONES_HINT_AGAIN
   zonesHint: string = '';
   zonesHintAgain: number = 0;
+  /** The newest version whose intro was shown; undefined: not judged yet. */
+  introSeen: string | undefined = undefined;
+  introNever: boolean = false;
+  guidePending: boolean = false;
+  guideStep: string = '';
+  /** The app has written a setting before; the keyboard has, which being chosen is enough for. */
+  written: boolean = false;
+  imeWritten: boolean = false;
   zhuyinTold: boolean = false;
   // SYSTEM_ROWS, -1 where the keyboard was not told yet
   systemRows: number[] = [-1, -1];
@@ -612,6 +628,13 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.fieldInspector = app(FIELD_INSPECTOR, false) === true;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
     s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
+    const seen = app(INTRO_SEEN, 0);
+    s.introSeen = typeof seen === 'string' ? seen : undefined;
+    s.introNever = app(INTRO_NEVER, false) === true;
+    s.guidePending = app(GUIDE_PENDING, false) === true;
+    s.guideStep = text(app, GUIDE_STEP);
+    s.written = app(WRITTEN, false) === true;
+    s.imeWritten = ime(WRITTEN, false) === true;
     s.systemRows = SYSTEM_ROWS.map((key: string) => {
       const row = ime(key, -1);
       return typeof row === 'number' ? row : -1;
@@ -948,6 +971,8 @@ export interface DataFiles extends MailFiles, LayoutFiles {
   find(grouped: boolean | undefined): Promise<void>;
   // the file's text; throws where it does not read (not there, the directory not found yet)
   read(name: string): string;
+  // what changes with the file, whichever process writes it; throws as [read] does
+  stamp(name: string): string;
   // the whole text into a temporary file then renamed over the file, so a read has the old text or the new
   write(name: string, text: string): void;
   // whether the directory is found, so read and write can work
@@ -1036,6 +1061,11 @@ export class SystemData implements DataFiles {
       }
       throw e as Error;
     }
+  }
+
+  stamp(name: string): string {
+    const s = fs.statSync(this.path(name));
+    return `${s.ino} ${s.size} ${s.mtime}`;
   }
 
   remove(name: string): void {
@@ -1388,21 +1418,24 @@ export class SettingsStore {
     return s;
   }
 
-  // [file]'s text at generation [gen] (0: [old], its preferences key's); undefined where it does not read, which
-  // is not kept, so the next read tries again
+  // [file]'s text at generation [gen] (0: [old], its preferences key's, but for the phrases the keyboard wrote first, a
+  // built-in one deleted there); undefined where it does not read, which is not kept, so the next read tries again
   private text(file: TextFile, gen: number, old: string): string | undefined {
-    if (gen === 0) {
+    if (gen === 0 && (file !== PHRASES_FILE || !this.data.ready() || this.gone(file))) {
       return old;
     }
     const last = this.texts.get(file.file);
     try {
-      if (last !== undefined && last.gen === gen && (this.found.has(file.file) || this.there(file.file))) {
+      // the keyboard deletes from the app's lists, whose generation it cannot write; before the read, so one written
+      // meanwhile is read again
+      const stamp = this.stamped(file.file);
+      if (last !== undefined && last.gen === gen && (stamp === undefined || stamp === last.stamp)) {
         this.found.add(file.file);
         return last.text;
       }
       const text = this.data.read(file.file);
       this.found.add(file.file);
-      this.texts.set(file.file, new TextRead(gen, text));
+      this.texts.set(file.file, new TextRead(gen, text, stamp ?? ''));
       return text;
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'settings: %{public}s: %{public}s', file.file, (e as Error).message);
@@ -1410,15 +1443,22 @@ export class SettingsStore {
     }
   }
 
-  private there(name: string): boolean {
-    const cut = name.lastIndexOf('/');
-    return (cut < 0 ? this.data.list() : this.data.list(name.substring(0, cut))).includes(name.substring(cut + 1));
+  // undefined for one that does not say now, though this store found it before
+  private stamped(name: string): string | undefined {
+    try {
+      return this.data.stamp(name);
+    } catch (e) {
+      if (this.found.has(name)) {
+        return undefined;
+      }
+      throw e as Error;
+    }
   }
 
   // whether [file] is not there at all, rather than not readable for now
   private gone(file: TextFile): boolean {
     try {
-      this.data.read(file.file);
+      this.data.stamp(file.file);
       return false;
     } catch (e) {
       return noFile(e as Error, () => this.data.probe());
@@ -1453,7 +1493,9 @@ export class SettingsStore {
         return Promise.resolve();
       }
       const gen = own(mine.gen, 0);
-      return typeof gen === 'number' && gen > 0 ? this.files.put(this.own(), grouped ? GROUP : undefined, mine.key, '') :
+      // the keyboard's deletion made the phrases' file of the old key's
+      const newer = mine === PHRASES_FILE && !this.gone(mine);
+      return newer || typeof gen === 'number' && gen > 0 ? this.files.put(this.own(), grouped ? GROUP : undefined, mine.key, '') :
         this.put(mine.key, old);
     });
   }
@@ -1597,7 +1639,8 @@ export class SettingsStore {
 
   // into this process's own file, written through for the other process's next read; refused where that file did not
   // load, as a flush would write the empty copy over it
-  put(key: string, value: preferences.ValueType): Promise<void> {
+  // [over]: how a list the keyboard changes too is written, given the data directory
+  put(key: string, value: preferences.ValueType, over?: (home: string) => void): Promise<void> {
     if (KEYBOARD_KEYS.includes(key)) {
       return this.keyboards([[key, value]]);
     }
@@ -1621,7 +1664,7 @@ export class SettingsStore {
       }
       const file = [PHRASES_FILE, COMMON_FILE, RARE_FILE, WORDS_FILE, VOICE_FILE].find((f: TextFile) => f.key === key);
       return file === undefined ? this.files.put(this.own(), group, key, value) :
-        this.putText(file, typeof value === 'string' ? value : String(value), group);
+        this.putText(file, typeof value === 'string' ? value : String(value), group, over);
     } catch (e) {
       return Promise.reject(e);
     }
@@ -1629,12 +1672,16 @@ export class SettingsStore {
 
   // the file first, then its generation: a read never has a generation whose file is not there yet; the old key
   // emptied (a build before the files)
-  private putText(file: TextFile, text: string, group: string | undefined): Promise<void> {
-    this.data.write(file.file, text);
+  private putText(file: TextFile, text: string, group: string | undefined, over?: (home: string) => void): Promise<void> {
+    if (over !== undefined) {
+      over(this.data.home());
+    } else {
+      this.data.write(file.file, text);
+    }
     const own = this.files.getter(this.own(), group, false);
     const last = own(file.gen, 0);
     const gen = Math.max((typeof last === 'number' ? last : 0) + 1, Date.now());
-    this.texts.set(file.file, new TextRead(gen, text));
+    this.texts.set(file.file, new TextRead(gen, text, this.data.stamp(file.file)));
     const flushed: Promise<void>[] = [this.files.put(this.own(), group, file.gen, gen)];
     const old = own(file.key, '');
     if (typeof old === 'string' && old.length > 0) {

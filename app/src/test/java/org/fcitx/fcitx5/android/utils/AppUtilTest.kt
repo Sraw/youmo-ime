@@ -20,6 +20,7 @@ class AppUtilTest {
             SettingsRoute.Theme,
             SettingsRoute.InputMethodConfig("Pinyin", "pinyin"),
             SettingsRoute.ScrollList("url"),
+            SettingsRoute.KeyList("full/q", "wubi3"),
         ).forEach { assertTrue("$it", AppUtil.isLaunchRoute(it)) }
     }
 
