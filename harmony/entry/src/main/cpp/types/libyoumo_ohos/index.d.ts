@@ -73,8 +73,9 @@ export interface KeyReply {
   inking: boolean;
 }
 
-/** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */
-export function boardShown(im: string, pinyin: string, shuangpin: string, english: string, scheme: string, password: boolean): string;
+/** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin, english and a 码表's own as the settings store
+ *  them. */
+export function boardShown(im: string, pinyin: string, shuangpin: string, english: string, table: string, scheme: string, password: boolean): string;
 
 /** The keyboard letters (boardShown's) gives way to while 快速输入 is open; itself where its keys type the keywords. */
 export function quickInputLetters(letters: string): string;
@@ -121,6 +122,8 @@ export interface BoardSent {
 export class LetterBoard {
   /** layout: the user's drawn for it, its file's text; nineLetters: t9_letters, the nine keys' letters ('' a phone's). */
   static of(kind: string, scheme: string, multiTapMs: number, layout: string | undefined, nineLetters: string): LetterBoard | null;
+  /** The marks the table typed reads (TableBoard's keys). */
+  setTableKeys(keys: string): void;
   press(key: BoardKey, x: number, y: number, now: BoardNow): BoardSent | null;
   picked(text: string, spells: boolean): BoardSent | null;
   peek(send: string, time: number): string | null;
@@ -874,7 +877,7 @@ export class Engine {
   method(): string;
   /** The table typed with, as its keyboard shows it; null for another input method. */
   /** compact: 紧凑 height, which is too low for all the roots. */
-  tableBoard(compact: boolean): TableBoard | null;
+  tableBoard(compact: boolean, shown: string, own: boolean): TableBoard | null;
   /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
    *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
   field(before: string, after: string | null, selected: boolean, started: boolean, learning: boolean): void;
@@ -4314,10 +4317,9 @@ export interface FoundSetting {
   hint: string;
 }
 
-/** Made as the search page opens. autoLevel: autoModelLevel's. tableLayouts: the user has a layout of letters, so code
- *  tables' keyboard is a choice. */
+/** Made as the search page opens. autoLevel: autoModelLevel's. */
 export class SettingsFinder {
-  constructor(english: boolean, autoLevel: string, tableLayouts: boolean);
+  constructor(english: boolean, autoLevel: string);
   /** The best first; none for a blank query. added: the user's input methods, null while not known. */
   find(query: string, added: string[] | null): FoundSetting[];
   /** Every result there can be, for the tests, which open each. */

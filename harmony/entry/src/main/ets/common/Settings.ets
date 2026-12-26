@@ -14,7 +14,7 @@ import { StyleSettings } from './StyleSettings';
 import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
 import {
   CUSTOM, ENGLISH_KEYBOARD, ENGLISH_LAYOUT, FULL, LayoutChoice, LayoutFiles, LAYOUTS_DIR, LAYOUTS_GEN, LAYOUTS_OFFERED, NINE_KEYS, NUMBER_LAYOUT,
-  PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, SYMBOLS_LAYOUT, TABLE_LAYOUT
+  PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, SYMBOLS_LAYOUT, TABLE_IMS, TABLE_LAYOUT, tableKeyboardKey, tableLayoutKey
 } from './Layouts';
 import { PHRASES } from './Phrases';
 import { RARE_CHARS } from './RareChars';
@@ -406,6 +406,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   doubleSpace: string = 'Off';
   englishLayout: string = '';
   tableLayout: string = '';
+  tableKeyboards: Record<string, string> = {};
+  tableLayouts: Record<string, string> = {};
   numberLayout: string = '';
   symbolsLayout: string = '';
   layoutsOffered: string = '';
@@ -627,6 +629,13 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.doubleSpace = text(app, DOUBLE_SPACE) || 'Off';
     s.englishLayout = text(keys, ENGLISH_LAYOUT);
     s.tableLayout = text(keys, TABLE_LAYOUT);
+    TABLE_IMS.forEach((im: string) => {
+      // one never chosen for stays unsaid: it is on what the tables shared
+      if (text(keys, tableKeyboardKey(im)).length > 0) {
+        s.tableKeyboards[im] = keyboard(tableKeyboardKey(im), ['Keys18', 'Keys14', NINE_KEYS, CUSTOM]);
+        s.tableLayouts[im] = text(keys, tableLayoutKey(im));
+      }
+    });
     s.numberLayout = text(app, NUMBER_LAYOUT);
     s.symbolsLayout = text(app, SYMBOLS_LAYOUT);
     s.layoutsOffered = text(app, LAYOUTS_OFFERED);

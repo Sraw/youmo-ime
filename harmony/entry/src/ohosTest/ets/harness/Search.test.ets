@@ -19,8 +19,8 @@ const ALL_SHOWN: [string, preferences.ValueType][] = [
   [ENABLED_METHODS, JSON.stringify(INPUT_METHODS.map((m: string[]) => m[0]))], ['pinyin_keyboard', 'NineKeys'], ['english_keyboard', 'NineKeys'],
   ['key_drawing', 'StrokeFilter'], ['engine/AuxCode', 'Imported'], ['fuzzy', '["IN_ING"]']
 ];
-// there with a layout for 码表, or once some are blocked: the row that shows it is lit
-const KEPT_OFF: string[] = ['table_keyboard_layout', 'table_blocks'];
+// there once some are blocked: the row that shows it is lit
+const KEPT_OFF: string[] = ['table_blocks'];
 // drawn with the group's shared data alone, which a build without the AGC profile has not
 const SHARED_ONLY: string[] = ['learning_clear_learned', 'learning_backups', 'export_user_data', 'import_user_data', 'restore_undo'];
 
@@ -135,24 +135,23 @@ export default function searchHarnessTest() {
   describe('SearchHarness', () => {
     // @Uat("ST-158", "ST-167", "ST-194")
     it('whatIsFoundByWhichWords', 0, async () => harnessCase('SearchHarness/whatIsFoundByWhichWords', () => {
-      const find = (words: string, tables: boolean = false): FoundSetting[] =>
-        new SettingsFinder(false, 'MEDIUM', tables).find(words, ['engine-pinyin', 'keyboard-us']);
+      const find = (words: string): FoundSetting[] =>
+        new SettingsFinder(false, 'MEDIUM').find(words, ['engine-pinyin', 'keyboard-us']);
       expect(`${find('震动')[0].row} ${find('震动')[0].said.includes('也叫 震动')}`).assertEqual('haptic_on_keypress true');
       expect(`${find('罕见字')[0].page} ${find('夜间模式')[0].row} ${find('键盘高度')[0].row}`)
         .assertEqual('RareChars follow_system_dark_mode keyboard_height_level');
       // 全部字根's own words name it
       expect(find('键盘高度').some((f: FoundSetting) => f.id.startsWith('value:') && !f.id.includes('/KeyLabels=Roots'))).assertFalse();
-      const reset = present(new SettingsFinder(false, 'MEDIUM', false).all().find((f: FoundSetting) => f.id === 'pref:toolbar/reset'), 'the reset');
+      const reset = present(new SettingsFinder(false, 'MEDIUM').all().find((f: FoundSetting) => f.id === 'pref:toolbar/reset'), 'the reset');
       expect(`${reset.row}|${reset.said.endsWith('右上角')}`).assertEqual('|true');
-      const tables = (on: boolean): number => find('键盘', on).filter((f: FoundSetting) => f.row === 'table_keyboard_layout').length;
-      expect(`${tables(false)} ${tables(true)}`).assertEqual('0 1');
+      expect(find('键盘').filter((f: FoundSetting) => f.row === 'table_keyboard_layout').length).assertEqual(5);
     }));
 
     // @Uat("ST-168")
     it('everyResultHasAPageAndARow', 0, async () => harnessCase('SearchHarness/everyResultHasAPageAndARow', async () => {
       const app = await App.open(ALL_SHOWN);
       const shared = SettingsStore.of(app.ability.context, Writer.APP).shared;
-      const all = new SettingsFinder(false, 'MEDIUM', true).all();
+      const all = new SettingsFinder(false, 'MEDIUM').all();
       expect(all.length > 150).assertTrue();
       const seen: Set<string> = new Set();
       const wrong: string[] = [];
@@ -237,7 +236,7 @@ export default function searchHarnessTest() {
       const app = await App.open([['engine/AuxCode', 'Hexing']]);
       const seen: string[] = [];
       for (const words of ['候选栏显示', '双拼直接接着打']) {
-        seen.push(await app.opened(new SettingsFinder(false, 'MEDIUM', false).find(words, ['engine-pinyin'])[0]));
+        seen.push(await app.opened(new SettingsFinder(false, 'MEDIUM').find(words, ['engine-pinyin'])[0]));
       }
       expect(seen.join(' ')).assertEqual('settings-engine/AuxCodeButton settings-engine/AuxCodeDirect');
     }));
@@ -245,7 +244,7 @@ export default function searchHarnessTest() {
     // @Uat("ST-156")
     it('thePackIsOnTheFirstPage', 0, async () => harnessCase('SearchHarness/thePackIsOnTheFirstPage', async () => {
       const app = await App.open([]);
-      const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.page === 'Packs'), 'the pack');
+      const f = present(new SettingsFinder(false, 'MEDIUM').all().find((x: FoundSetting) => x.page === 'Packs'), 'the pack');
       const router = app.ui.getRouter();
       await router.pushUrl({ url: 'pages/Settings' });
       await router.pushUrl({ url: 'pages/SettingsSearch' });
@@ -275,7 +274,7 @@ export default function searchHarnessTest() {
       await reach('the first page', () => router.getState().name === 'Index', 5000);
       await reach('its row lit', () => lit() === 'pack-state', 8000);
       for (const row of ['pack_download_GitHub', 'pack_download_Share123']) {
-        const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.row === row), row);
+        const f = present(new SettingsFinder(false, 'MEDIUM').all().find((x: FoundSetting) => x.row === row), row);
         AppStorage.setOrCreate(LIT_KEY, '');
         await router.pushUrl({ url: 'pages/SettingsSearch' });
         await pause(600);
@@ -287,7 +286,7 @@ export default function searchHarnessTest() {
     it('aPageOverTheRowsEndsTheLook', 0, async () => harnessCase('SearchHarness/aPageOverTheRowsEndsTheLook', async () => {
       const app = await App.open([]);
       const router = app.ui.getRouter();
-      const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.row === 'address_email_suffixes'), 'the row');
+      const f = present(new SettingsFinder(false, 'MEDIUM').all().find((x: FoundSetting) => x.row === 'address_email_suffixes'), 'the row');
       AppStorage.setOrCreate(LIT_KEY, '');
       await router.pushUrl({ url: pageUrl(f), params: askOf(f, Date.now()) });
       await pause(100);
@@ -313,7 +312,7 @@ export default function searchHarnessTest() {
     it('theRowOfThePageOnTopIsLit', 0, async () => harnessCase('SearchHarness/theRowOfThePageOnTopIsLit', async () => {
       const app = await App.open([]);
       const router = app.ui.getRouter();
-      const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.row === 'address_email_suffixes'), 'the row');
+      const f = present(new SettingsFinder(false, 'MEDIUM').all().find((x: FoundSetting) => x.row === 'address_email_suffixes'), 'the row');
       await router.pushUrl({ url: pageUrl(f) });
       await pause(800);
       const under = ['addresses-email', 'row-addresses-email'].map((id: string) => app.ui.getFrameNodeById(id)?.getUniqueId() ?? -2);
@@ -330,7 +329,7 @@ export default function searchHarnessTest() {
     // @Uat("ST-157")
     it('aCommandSaysHowAKeyIsGivenIt', 0, async () => harnessCase('SearchHarness/aCommandSaysHowAKeyIsGivenIt', async () => {
       const app = await App.open([]);
-      const f = present(new SettingsFinder(false, 'MEDIUM', false).all().find((x: FoundSetting) => x.id.startsWith('cmd:')), 'a command');
+      const f = present(new SettingsFinder(false, 'MEDIUM').all().find((x: FoundSetting) => x.id.startsWith('cmd:')), 'a command');
       expect(f.hint.length > 0).assertTrue();
       const router = app.ui.getRouter();
       await router.pushUrl({ url: pageUrl(f), params: askOf(f, Date.now()) });

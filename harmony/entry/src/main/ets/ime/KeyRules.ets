@@ -9,7 +9,7 @@ export function shownBoard(board: string, letters: string): string {
 
 /** Handwriting writes on the letters typed with: not on the emoji search's nor English's nine keys (as Android's). */
 export function writtenOn(board: string): boolean {
-  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinNine', 'ZhuyinFull',
+  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'Table14', 'Table18', 'TableNine', 'ZhuyinNine', 'ZhuyinFull',
     'Stroke'].includes(board);
 }
 

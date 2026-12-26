@@ -60,6 +60,7 @@ const LAYOUTS: Map<string, string> = new Map([
   ['Luan17', 'scene/luan17.xml'], ['Stroke', 'scene/stroke.xml'], ['Emoji', 'scene/emoji.xml'], ['Emoticon', 'scene/emoticon.xml'],
   ['EmojiSearch', 'scene/emoji-search.xml'], ['Pinyin14', 'scene/k14.xml'], ['Pinyin18', 'scene/k18.xml'],
   ['Shuangpin14', 'scene/k14.xml'], ['Shuangpin18', 'scene/k18.xml'], ['ShuangpinNine', 'scene/nine.xml'],
+  ['Table14', 'scene/k14.xml'], ['Table18', 'scene/k18.xml'], ['TableNine', 'scene/nine.xml'],
   ['EnglishNine', 'scene/nine.xml'], ['ZhuyinNine', 'scene/zhuyin-nine.xml'], ['ZhuyinFull', 'scene/zhuyin.xml'],
   [WIDE_PAD, 'scene/wide-pad.xml'], [WIDE_COLUMNS, 'scene/wide-columns.xml']
 ]);
@@ -76,8 +77,8 @@ const CURSOR_WAYS: Map<string, number> = new Map([
 // what a function key's long press runs here (123's, 符's and ⇧'s)
 const HELD_RUNS: string[] = ['unicode', 'quickphrase', 'caps:lock'];
 // pinyin's and 双拼's nine keys; the 14 and 18 keys; where 笔画筛选 draws (Android: not English's nine keys nor zhuyin's)
-const NINES: string[] = ['Nine', 'ShuangpinNine'];
-const GROUPED: string[] = ['Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18'];
+const NINES: string[] = ['Nine', 'ShuangpinNine', 'TableNine'];
+const GROUPED: string[] = ['Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'Table14', 'Table18'];
 const STROKED: string[] = ['Text', 'Luan17', ...NINES, ...GROUPED];
 const NINE_LETTERS: Map<string, string> = new Map([['2', 'abc'], ['3', 'def'], ['4', 'ghi'], ['5', 'jkl'], ['6', 'mno'],
   ['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz']]);
@@ -452,7 +453,7 @@ export class KeyboardActs {
   // the user's layout drawn for a board, the one shown
   userLayout(board: string = this.shownBoard()): LayoutEntry | undefined {
     const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
-    const own = Typing.layouts.drawn(board, slot, this.shown.im);
+    const own = Typing.layouts.drawn(board, slot);
     if (own === undefined || this.refused.has(own)) {
       return undefined;
     }
@@ -531,11 +532,13 @@ export class KeyboardActs {
       this.touches?.setSwipes(swipes);
     }
     Typing.tableAtHeight();
-    const table = this.shown.plain || this.shownBoard() !== 'Text' ? undefined : this.shown.table;
+    const table = this.shown.plain ? undefined : this.shown.table;
     const labelled = table !== undefined && Object.keys(table.labels).length > 0;
-    const roots = labelled && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
+    // the corners' are the full keyboard's: a key of several letters has its names under them
+    const cornered = labelled && this.shownBoard() === 'Text';
+    const roots = cornered && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
     const keys = this.resolvings.of(layout, settings, semicolon);
-    const state = keysState(settings, caps, punctuation, labelled, roots,
+    const state = keysState(settings, caps, punctuation, cornered, roots,
       this.english() || this.shownBoard() === 'EnglishNine', this.shown.field);
     keys?.setState(state);
     this.lists = new Map();
@@ -567,7 +570,7 @@ export class KeyboardActs {
     }
     if (isTable(this.shown.im) && !this.shown.plain) {
       envOf.input.ime = 'table';
-      envOf.input.table = 'table';
+      envOf.input.table = this.shown.im.replace('engine-', '');
       envOf.input.composing = typing;
       envOf.input.roots = labelled;
       envOf.input.tableLookUp = table?.lookUpKey ?? false;
