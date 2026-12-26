@@ -72,6 +72,27 @@ fn a_touch_is_told_by_its_key_and_the_keys_around() {
     assert!(Tap { keys: &keys, hit: 99, x: 0.0, y: 0.0 }.touch().is_none());
 }
 
+// ime-core's KeyBoxes is held to the same table; the numbers are ten-thousandths
+#[test]
+fn where_a_tap_fell_is_told_as_android_tells_it() {
+    let dir = repo("lib/engine-rs/parity/touch");
+    youmo_golden::hold_fields(dir.to_str().unwrap(), "key-boxes", |f| {
+        let of = |s: &str| s.parse::<f32>().unwrap();
+        let key = |s: &str| {
+            let k: Vec<&str> = s.split(' ').collect();
+            let char = k[0].parse().unwrap();
+            KeyBox { char, left: of(k[1]), top: of(k[2]), right: of(k[3]), bottom: of(k[4]), stacked: false }
+        };
+        let keys: Vec<KeyBox> = f[0].split(';').map(key).collect();
+        let Some(t) = (Tap { keys: &keys, hit: f[1].parse().unwrap(), x: of(f[2]), y: of(f[3]) }).touch() else {
+            return vec!["-".into()];
+        };
+        let said = |vs: [f32; 4]| vs.map(|v| ((f64::from(v) * 10_000.0).round() as i64).to_string()).join(" ");
+        let near = t.near.iter().map(|n| format!("{} {}", n.char as u8 as char, said([n.nx, n.ny, n.nw, n.nh])));
+        std::iter::once(said([t.dx, t.dy, t.width_dp, t.height_dp])).chain(near).collect()
+    });
+}
+
 #[test]
 fn a_letter_touched_by_its_neighbour_is_read_as_that_too() {
     let mut t = open("touch", None);
