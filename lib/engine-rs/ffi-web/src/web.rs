@@ -737,6 +737,7 @@ fn check_layout(text: &str, app: &str, theme: Option<&Rc<Theme>>) -> String {
         ("warnings", findings(&r.warnings)),
         ("family", json::opt(r.family.as_deref())),
         ("ims", json::texts(&r.ims)),
+        ("tables", json::obj(r.tables.iter().map(|(im, lacks)| (*im, json::text(lacks))))),
         ("pads", json::texts(&r.pads)),
         ("commits", json::texts(&r.commits)),
         ("minApp", json::text(&r.min_app)),

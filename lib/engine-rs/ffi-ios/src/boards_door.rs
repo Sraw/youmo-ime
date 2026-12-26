@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
-use youmo_board::im_keyboards::{self, ImKeyboard, Layout, spells_words};
+use youmo_board::im_keyboards::{Chosen, ImKeyboard, Layout, spells_words};
 use youmo_board::key_resolver::BesideOne;
 use youmo_board::key_slots;
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
@@ -221,7 +221,7 @@ pub fn letter_keys(kind: String, scheme: String, multi_tap: String, nine_letters
 pub fn board_choices(im: String, scheme: String) -> Vec<String> {
     crate::panics::calm(Vec::new, || {
         let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
-        im_keyboards::choices(&im, scheme_name(&scheme)).iter().filter_map(name).collect()
+        Chosen::default().choices(&im, scheme_name(&scheme)).iter().filter_map(name).collect()
     })
 }
 

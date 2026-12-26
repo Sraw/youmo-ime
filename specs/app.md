@@ -1950,6 +1950,21 @@ are in all the others', so one line, `table-none`, says a layout is no table's, 
 for. `im_keyboards::table_lacks` is what 用在… greys and says; a table chosen on a layout lacking its key draws the
 full keyboard (`effective`).
 
+**A keyboard for each table** (N44; decided in Rust, no platform offers it yet). Every table has the full, 18, 14 and nine keys (`im_keyboards::choices`) and the user's
+layouts of `letters`, `grouped` and `nine` with all its keys: a group's letters count (the app's 18 keys' `;` beside l not, `NineKeyLetters::for_table`), a nine-key digit is
+its phone letters and 1 the wildcard `*`. One rule for every keyboard, in no way marked as worse on one. `Report.tables` has each table and the keys it lacks; `ims` and the
+warnings of a grouped board do not speak of tables till the platforms draw them, the web page does (`LM.tablesWords`). `layout-check/tables.tsv` holds the Rust check, the Kotlin
+one and the page to the same answers: a change of `TableKeys` is one of `table_keys.rs` and of that file.
+*Stored*: `wubi_keyboard`, `cangjie_…`, `ziranma_…`, `erbi_…`, `wubipinyin_…` (`Full`, `Keys18`, `Keys14`, `NineKeys`, `Custom`) and each with `_layout` after it, free text, so a later
+version's value is carried. "" or none stored: the table never chose, and is on `table_keyboard_layout`, the one all of them shared to 0.8.0, which is never rewritten, so that
+0.8.0 finds what it had; nothing is moved over at an upgrade. A value not known, or `Custom` of no valid id, is the full keyboard (`layout_page::chosen`). `keyboard_layouts_offered` keeps its
+`table` line and has a line for a table whose list differs (`cangjie id…`, of no id for none), which 0.8.0 keeps as it is. A backup that says anything of the tables' keyboards
+says it of each (`settle_tables`): one of 0.8.0 puts them all on its `table_keyboard_layout` again. 五笔 86 and 98 are one choice.
+*Turned on* a platform at a time: `Here::each_table` (布局's page and 键盘 of HarmonyOS and iPhone, their doors then reading `TABLE_KEYS` with `KEYS`) and `Chosen.tables` (`Some`, those with a choice of their own); `Chosen`'s own
+`choices`, `usable`, `effective`, `customs`, `offers`, `slots` answer as the platform has it: with `None` the tables are one slot, `table`, typed on layouts for letters alone.
+`shown` then answers `Layout::Table18`, `Table14` or `TableNine` (a layout's own groups: `Table14` and the layout), which Kotlin's `Layout` has not yet; the engine's keys: engine.md,
+"On keys of several letters". Tests: board's `tests/table_keyboards.rs`, `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`.
+
 Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):
 300 keys, 300 texts typed, 128 KB (`PackLayouts.MAX_BYTES`), 10 scroll columns of at most 20 items shown. A row wider than its board
 is narrowed to it, indents and keys alike (`place.rs` `squeeze`, `Place.kt`), and told (`row-wide`). A file using what 0.8.0 refuses gets

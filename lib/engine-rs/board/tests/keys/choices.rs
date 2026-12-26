@@ -52,6 +52,7 @@ pub fn chosen(kinds: &str, layouts: &str, all: &[CustomChoice]) -> Chosen {
     let kinds: Vec<ImKeyboard> = kinds.split(' ').map(keyboard).collect();
     let layouts = SLOTS.into_iter().zip(layouts.split(' ')).filter(|l| l.1 != "-");
     Chosen {
+        tables: None,
         pinyin: kinds[0],
         shuangpin: kinds[1],
         english: kinds[2],

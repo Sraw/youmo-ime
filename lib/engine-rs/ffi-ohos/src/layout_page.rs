@@ -18,6 +18,7 @@ use youmo_scene::wire::{self, ThemeText};
 use youmo_themes::APP_VERSION;
 
 const HERE: Here = Here {
+    each_table: false,
     keyboard: "鸿蒙版",
     // every keyboard the app has
     has: |slot, _| boards::SLOTS.iter().any(|(_, s)| *s == slot),

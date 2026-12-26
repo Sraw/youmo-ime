@@ -287,6 +287,18 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("keyboard_layouts_offered", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("number_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("symbols_panel_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        // a table's own keyboard, "" where it never chose one: then `table_keyboard_layout`, which 0.8.0 had for all of them
+        // and still reads, says it (board's `layout_page::chosen`)
+        plain("wubi_keyboard", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("cangjie_keyboard", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("ziranma_keyboard", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("erbi_keyboard", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("wubipinyin_keyboard", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("wubi_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("cangjie_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("ziranma_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("erbi_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
+        plain("wubipinyin_keyboard_layout", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("english_auto_caps", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("auto_pairs", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("enter_sends", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),

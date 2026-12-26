@@ -437,7 +437,7 @@ const YoumoEngine = {
   /** Whether app [version] is newer than [app] (false where either is not three numbers). */
   newer: (version, app) => value('newer', (w) => w.text(text(version, 'version')).text(text(app, 'app'))),
 
-  /** `{ok, errors, warnings, family, ims, pads, commits, minApp}`, each finding `{line, key, args}`. */
+  /** `{ok, errors, warnings, family, ims, tables, pads, commits, minApp}`, each finding `{line, key, args}`; `tables`: each code table's keys the layout lacks. */
   checkLayout: (xml, appVersion, theme) => checked(() => {
     const t = theme == null ? null : themeOf(theme);
     const [layout, app] = [text(xml, 'layout'), text(appVersion, 'appVersion')];

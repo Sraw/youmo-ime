@@ -1,7 +1,7 @@
 //! Kotlin LayoutCheckTest: one check for the app's import and the layout maker's page, its reports byte for byte.
 use std::path::PathBuf;
 use youmo_scene::layout::check::{self, Finding, Report, Sources};
-use youmo_scene::layout::{pack_layouts, reader};
+use youmo_scene::layout::{pack_layouts, reader, table_keys};
 
 fn src() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src")
@@ -1159,5 +1159,24 @@ fn the_category_table_is_unicodes() {
     ];
     for (c, cat) in cases {
         assert_eq!(cat, of(c), "{:04X}", u32::from(c));
+    }
+}
+
+/// The same file holds the Kotlin check and the web page.
+#[test]
+fn each_table_is_told_the_keys_a_layout_lacks_the_same_everywhere() {
+    for line in test_data("layout-check/tables.tsv").lines().filter(|l| !l.starts_with('#')) {
+        let [board, puts, lacks] = line.split('\t').collect::<Vec<_>>()[..] else { panic!("{line}") };
+        let mut text = own(board);
+        for (from, to) in puts.split(" | ").filter_map(|p| p.split_once(" => ")) {
+            assert!(text.contains(from), "{line}");
+            text = text.replace(from, to);
+        }
+        let r = check(&text);
+        let said: Vec<&str> =
+            r.tables.iter().map(|(_, lacks)| if lacks.is_empty() { "-" } else { lacks.as_str() }).collect();
+        assert_eq!(lacks, if said.is_empty() { "none".into() } else { said.join(" ") }, "{line} {:?}", r.errors);
+        let ims: Vec<&str> = r.tables.iter().map(|(im, _)| *im).collect();
+        assert!(said.is_empty() || ims == table_keys::TABLES.map(|(im, _)| im));
     }
 }

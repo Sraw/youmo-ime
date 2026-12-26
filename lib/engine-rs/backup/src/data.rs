@@ -144,6 +144,20 @@ fn never_saved(d: &SettingDef, v: &Value) -> bool {
     d.key == "keyboard_layouts_offered" && matches!(v, Value::Text(t) if t.is_empty())
 }
 
+const TABLE_KEYBOARDS: [&str; 5] =
+    ["wubi_keyboard", "cangjie_keyboard", "ziranma_keyboard", "erbi_keyboard", "wubipinyin_keyboard"];
+
+/// A backup that says what the tables are typed on says it of each: a table it has no keyboard of its own for (none in
+/// one of 0.8.0) is on the tables' one there, whatever this phone had chosen for it.
+pub(crate) fn settle_tables(values: &mut BTreeMap<&'static str, Value>) {
+    if !values.contains_key("table_keyboard_layout") && !TABLE_KEYBOARDS.iter().any(|k| values.contains_key(k)) {
+        return;
+    }
+    for key in TABLE_KEYBOARDS {
+        values.entry(key).or_insert_with(|| Value::Text(String::new()));
+    }
+}
+
 /// The settings of a settings.json that `platform` has, by key. `theme`: the value of the theme setting of a key as
 /// this phone writes it, None for a theme or a version it has not.
 pub(crate) fn settings(
@@ -483,6 +497,25 @@ mod tests {
             assert!(left.is_empty(), "{platform}: {left:?}");
             assert!(!values.contains("OfferWords"), "{values}");
         }
+    }
+
+    #[test]
+    fn a_backup_says_of_every_table_what_it_is_typed_on() {
+        let all = |old: &str, own: &str| {
+            let json = format!(r#"{{"v":1,"values":{{{old}{own}}}}}"#);
+            let (mut v, _) = settings(json.as_bytes(), &schema(), "android", &|_, t| Some(t.into())).unwrap();
+            settle_tables(&mut v);
+            TABLE_KEYBOARDS.map(|k| match v.get(k) {
+                Some(Value::Text(t)) => t.clone(),
+                _ => "unset".into(),
+            })
+        };
+        // 0.8.0's: each table on the tables' one, whatever it was here
+        assert_eq!(all(r#""table_keyboard_layout":"abc""#, ""), ["", "", "", "", ""]);
+        assert_eq!(all("", r#""english_auto_caps":true"#), ["unset"; 5], "it says nothing of them");
+        let own = r#""wubi_keyboard":"Keys14","erbi_keyboard":"Keys99""#;
+        assert_eq!(all("", own), ["Keys14", "", "", "Keys99", ""], "a later version's is kept");
+        assert_eq!(all(r#""table_keyboard_layout":"abc","#, own), ["Keys14", "", "", "Keys99", ""]);
     }
 
     // @Uat("ST-599")

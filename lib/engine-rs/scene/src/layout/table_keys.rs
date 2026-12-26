@@ -1,4 +1,4 @@
-//! Kotlin `TableKeys`: which code tables a layout for letters has every key of.
+//! Kotlin `TableKeys`: which code tables a layout has every key of.
 use super::check;
 use super::model::*;
 use crate::engine::expand::{self, Item};
@@ -16,8 +16,32 @@ pub const TABLES: [(&str, &str); 5] = [
     ("engine-wubipinyin", "abcdefghijklmnopqrstuvwxy"),
 ];
 
-/// The letters, `;` and `*` a tap types on `layout` while a table is on; a swipe or a long press is no code.
+/// The families a table is typed on.
+pub const FAMILIES: [&str; 3] = ["letters", "grouped", "nine"];
+
+// the 18 keys': 双拼's `;` beside their l, which a table does not read there
+const G18: [&str; 18] =
+    ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m"];
+
+// a digit's as on a phone; which the user gave it is no matter of the layout's
+const NINE: [(char, &str); 9] = [
+    ('1', "*"),
+    ('2', "abc"),
+    ('3', "def"),
+    ('4', "ghi"),
+    ('5', "jkl"),
+    ('6', "mno"),
+    ('7', "pqrs"),
+    ('8', "tuv"),
+    ('9', "wxyz"),
+];
+
+/// The letters, `;` and `*` a tap types on `layout` while a table is on, one of a key's several too; a swipe or a long
+/// press is no code. None on a family no table is typed on.
 pub fn typed(layout: &Layout, fragments: &OMap<String, Fragment>) -> String {
+    if !FAMILIES.contains(&layout.family.as_str()) {
+        return String::new();
+    }
     let mut sends: Vec<String> = Vec::new();
     for env in check::table_envs() {
         for row in expand::rows(layout, fragments, &env, None).or_null().unwrap_or_default() {
@@ -25,14 +49,42 @@ pub fn typed(layout: &Layout, fragments: &OMap<String, Fragment>) -> String {
             sends.extend(keys.filter_map(|k| oget(&k.attrs.actions, "send").cloned()));
         }
     }
-    let types = |c: &char| {
+    let sent = |c: char| {
         sends.iter().any(|s| {
             *s == c.to_string()
-                || s.strip_prefix(check::PRESS) == Some(&format!("u{:04x}", u32::from(*c)))
+                || s.strip_prefix(check::PRESS) == Some(&format!("u{:04x}", u32::from(c)))
                 || s.strip_prefix(check::PRESS) == Some(&c.to_string())
         })
     };
-    LETTERS.chars().chain([';', '*']).filter(types).collect()
+    let several: String = match layout.family.as_str() {
+        "grouped" => grouped(&check::groups_of(layout, fragments)),
+        "nine" => NINE.iter().filter(|(digit, _)| sent(*digit)).map(|(_, letters)| *letters).collect(),
+        _ => String::new(),
+    };
+    LETTERS.chars().chain([';', '*']).filter(|c| sent(*c) || several.contains(*c)).collect()
+}
+
+fn grouped(groups: &[String]) -> String {
+    let sorted = |g: &str| {
+        let mut letters: Vec<char> = g.chars().filter(|c| *c != ' ').collect();
+        letters.sort_unstable();
+        letters.into_iter().collect::<String>()
+    };
+    let mut on: Vec<String> = groups.iter().map(|g| sorted(g)).collect();
+    let mut app: Vec<String> = G18.iter().map(|g| sorted(g)).collect();
+    on.sort_unstable();
+    app.sort_unstable();
+    if on == app { LETTERS.into() } else { on.concat() }
+}
+
+/// Each table and those of its keys `layout` lacks, empty where it may be typed there; none for a family no table is
+/// typed on.
+pub fn of(layout: &Layout, fragments: &OMap<String, Fragment>) -> Vec<(&'static str, String)> {
+    if !FAMILIES.contains(&layout.family.as_str()) {
+        return Vec::new();
+    }
+    let typed = typed(layout, fragments);
+    TABLES.iter().map(|(im, _)| (*im, missing(im, &typed))).collect()
 }
 
 /// The keys of table `im` that are not among the `typed`.

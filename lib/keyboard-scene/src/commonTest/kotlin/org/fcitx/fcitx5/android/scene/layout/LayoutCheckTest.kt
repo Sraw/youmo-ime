@@ -611,6 +611,21 @@ class LayoutCheckTest {
         }
     }
 
+    /** The same file holds the Rust check and the web page. */
+    @Test
+    fun eachTableIsToldTheKeysALayoutLacksTheSameEverywhere() {
+        for (line in testData("layout-check/tables.tsv").lines().filter { it.isNotEmpty() && !it.startsWith("#") }) {
+            val (board, puts, lacks) = line.split('\t')
+            val text = puts.split(" | ").filter { " => " in it }.map { it.split(" => ") }.fold(own(board)) { t, (from, to) ->
+                assertTrue(from in t, line)
+                t.replace(from, to)
+            }
+            val tables = check(text).tables
+            assertEquals(lacks, tables.values.joinToString(" ") { it.ifEmpty { "-" } }.ifEmpty { "none" }, line)
+            assertTrue(tables.isEmpty() || tables.keys.toList() == TableKeys.TABLES.keys.toList(), line)
+        }
+    }
+
     // youmo-scene's layout_check.rs has every table
     @Test
     @Uat("KB-495")

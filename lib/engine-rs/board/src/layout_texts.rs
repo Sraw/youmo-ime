@@ -182,7 +182,7 @@ fn words(f: &Finding, own: &OwnLacks) -> String {
     }
 }
 
-fn table_name(im: &str) -> &str {
+pub(crate) fn table_name(im: &str) -> &str {
     match im {
         im::WUBI => "五笔",
         im::CANGJIE => "仓颉",
@@ -196,6 +196,11 @@ fn table_name(im: &str) -> &str {
 /// Said of the tables' greyed row in 用在… too.
 pub fn table_none(lacks: &str) -> String {
     filled(TABLE_NONE, &[&table_keys::said(lacks)])
+}
+
+/// Said of one table's greyed row in 用在….
+pub(crate) fn table_lacks(lacks: &str) -> String {
+    format!("缺 {} 键", table_keys::said(lacks))
 }
 
 /// The tables' row in 用在…, naming those that keep the full keyboard and what they lack.

@@ -6,7 +6,7 @@
 
 use youmo_scene::kt::{OMap, oget};
 
-use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, Layout, SLOTS, im_of};
+use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, Layout, im_of};
 use crate::panel_layouts::Panel;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -35,7 +35,7 @@ pub fn board_of(im: &str, chosen: &Chosen, scheme: &str) -> Option<&'static str>
     if choice == ImKeyboard::Custom || own_17 {
         return None;
     }
-    match im_keyboards::effective(im, choice, scheme, None) {
+    match chosen.effective(im, choice, scheme, None) {
         ImKeyboard::Full => Some("qwerty"),
         ImKeyboard::Keys18 => Some("k18"),
         ImKeyboard::Keys14 => Some("k14"),
@@ -44,7 +44,7 @@ pub fn board_of(im: &str, chosen: &Chosen, scheme: &str) -> Option<&'static str>
     }
 }
 
-/// The shown pack's board where it has one, else the other slot's; switched only where [im_keyboards::usable]. A pack in
+/// The shown pack's board where it has one, else the other slot's; switched only where [Chosen::usable]. A pack in
 /// neither slot changes nothing. `panels`: what each panel (by family) chose.
 pub fn plan<'a>(
     chosen: &Chosen,
@@ -67,10 +67,10 @@ pub fn plan<'a>(
     }
     plan.aside = boards.into_iter().filter(|b| mine(b).is_some()).filter_map(theirs).collect();
     let mut uses: Vec<(&Made, &'static str)> = Vec::new();
-    for slot in SLOTS {
+    for &slot in chosen.slots() {
         let im = im_of(slot);
         let m = board_of(im, chosen, scheme).and_then(by_board);
-        if let Some(m) = m.filter(|m| im_keyboards::usable(im, &m.choice, scheme)) {
+        if let Some(m) = m.filter(|m| chosen.usable(im, &m.choice, scheme)) {
             plan.slots.push((slot, &m.choice.id));
             uses.push((m, slot));
         }

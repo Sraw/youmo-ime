@@ -40,6 +40,16 @@ ohos	设置	learning.voice_ask_shown	缺 P81
 ohos	设置	learning.voice_ask_taken	缺 P81
 ohos	设置	learning.voice_ask_hint_shown	缺 P81
 ohos	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
+ohos	设置	wubi_keyboard	只带着
+ohos	设置	cangjie_keyboard	只带着
+ohos	设置	ziranma_keyboard	只带着
+ohos	设置	erbi_keyboard	只带着
+ohos	设置	wubipinyin_keyboard	只带着
+ohos	设置	wubi_keyboard_layout	只带着
+ohos	设置	cangjie_keyboard_layout	只带着
+ohos	设置	ziranma_keyboard_layout	只带着
+ohos	设置	erbi_keyboard_layout	只带着
+ohos	设置	wubipinyin_keyboard_layout	只带着
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
 ohos	命令	redo	做不到 系统不让输入法叫应用撤销
 ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
@@ -124,6 +134,16 @@ ios	设置	swipe_down_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(wa
 ios	设置	swipe_left_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_right_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	theme_layouts_unseen	做不到 只有安卓从 0.6.0 升上来时才写它
+ios	设置	wubi_keyboard	只带着
+ios	设置	cangjie_keyboard	只带着
+ios	设置	ziranma_keyboard	只带着
+ios	设置	erbi_keyboard	只带着
+ios	设置	wubipinyin_keyboard	只带着
+ios	设置	wubi_keyboard_layout	只带着
+ios	设置	cangjie_keyboard_layout	只带着
+ios	设置	ziranma_keyboard_layout	只带着
+ios	设置	erbi_keyboard_layout	只带着
+ios	设置	wubipinyin_keyboard_layout	只带着
 ios	命令	select_all	做不到 键盘扩展不能选文字
 ios	命令	select_to_start	做不到 键盘扩展不能选文字
 ios	命令	select_to_end	做不到 键盘扩展不能选文字

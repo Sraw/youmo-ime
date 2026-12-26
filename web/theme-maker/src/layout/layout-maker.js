@@ -222,6 +222,14 @@
     'scroll-tight': () => '滑动列太挤：一项不到 20 dp，减少 show= 或加宽',
   };
 
+  /** Which code tables the checked layout types, and the keys it lacks for the others; '' for a board no table is typed on. */
+  function tablesWords(report) {
+    const all = Object.entries((report && report.tables) || {}).map(([im, lacks]) => [TABLES[im] || im, lacks]);
+    const typed = all.filter(([, lacks]) => !lacks).map(([name]) => name);
+    const not = all.filter(([, lacks]) => lacks).map(([name, lacks]) => name + '缺 ' + keysOf(lacks) + ' 键');
+    return all.length ? '码表：' + [typed.length ? typed.join('、') + '能用' : '', ...not].filter(Boolean).join('，') : '';
+  }
+
   function words(f) {
     const say = WORDS[f.key];
     return say ? say(Array.from(f.args || [])) : f.key + (f.args && f.args.length ? '：' + Array.from(f.args).join(' ') : '');
@@ -719,7 +727,7 @@
   root.YoumoLayoutMaker = {
     PUNCTUATION: M.ZH_PUNCTUATION,
     BASE_LABEL, FAMILY_LABEL, PAD_LABEL, SLOT_LABEL, SCROLL_LABEL, DIRECTIONS, IMES, SHIFTS, FIELDS, FORMS, AT, ENV, WORDS,
-    words, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, withoutGestures, fileName, saveCheck,
+    words, tablesWords, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, withoutGestures, fileName, saveCheck,
     restoreEnv, shape, envJson, check, themeBoards, refusal,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

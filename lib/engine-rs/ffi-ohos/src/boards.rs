@@ -61,7 +61,7 @@ pub fn syllable_strip_dp(shown: &str) -> i32 {
 /// The keyboards [im] may choose from, as the settings store them.
 pub fn choices(im: &str, scheme: &str) -> Vec<String> {
     let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
-    im_keyboards::choices(im, scheme_in_app(scheme)).iter().filter_map(name).collect()
+    Chosen::default().choices(im, scheme_in_app(scheme)).iter().filter_map(name).collect()
 }
 
 /// The keyboard stored for 双拼 once [scheme] no longer offers the one chosen; none while it does.

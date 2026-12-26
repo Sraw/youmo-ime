@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.scene.engine.Expand
 import org.fcitx.fcitx5.android.scene.engine.ExpandedKey
 import org.fcitx.fcitx5.android.scene.rules.KeyNames
 
-/** Which code tables a layout for letters has every key of. */
+/** Which code tables a layout has every key of. */
 object TableKeys {
     private val LETTERS = KeyNames.LETTERS.joinToString("")
 
@@ -24,12 +24,38 @@ object TableKeys {
         "engine-wubipinyin" to LETTERS.dropLast(1),
     )
 
-    /** The letters, `;` and `*` a tap types on [layout] while a table is on; a swipe or a long press is no code. */
+    /** The families a table is typed on. */
+    val FAMILIES = setOf("letters", "grouped", "nine")
+
+    // the 18 keys': 双拼's `;` beside their l, which a table does not read there
+    private val G18 = listOf("q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m").map(::sorted).sorted()
+
+    // a digit's as on a phone; which the user gave it is no matter of the layout's
+    private val NINE = mapOf("1" to "*", "2" to "abc", "3" to "def", "4" to "ghi", "5" to "jkl", "6" to "mno", "7" to "pqrs", "8" to "tuv", "9" to "wxyz")
+
+    /**
+     * The letters, `;` and `*` a tap types on [layout] while a table is on, one of a key's several too; a swipe or a long press is
+     * no code. None on a family no table is typed on.
+     */
     fun typed(layout: Layout, fragments: Map<String, Fragment>): String {
+        if (layout.family !in FAMILIES) return ""
         val sends = LayoutCheck.tableEnvs().flatMap { env -> Expand.rows(layout, fragments, env).orNull().orEmpty() }
             .flatMap { it.items }.filterIsInstance<ExpandedKey>().mapNotNull { it.attrs.actions["send"] }.toSet()
-        return "$LETTERS;*".filter { "$it" in sends || LayoutCommands.press(it) in sends }
+        val several = when (layout.family) {
+            "grouped" -> grouped(LayoutCheck.groups(layout, fragments))
+            "nine" -> NINE.filterKeys { it in sends }.values.joinToString("")
+            else -> ""
+        }
+        return "$LETTERS;*".filter { "$it" in sends || LayoutCommands.press(it) in sends || it in several }
     }
+
+    private fun sorted(group: String) = group.filter { it != ' ' }.toList().sorted().joinToString("")
+
+    private fun grouped(groups: List<String>): String = groups.map(::sorted).sorted().let { if (it == G18) LETTERS else it.joinToString("") }
+
+    /** Each table and those of its keys [layout] lacks, empty where it may be typed there; none for a family no table is typed on. */
+    fun of(layout: Layout, fragments: Map<String, Fragment>): Map<String, String> =
+        if (layout.family in FAMILIES) typed(layout, fragments).let { typed -> TABLES.mapValues { missing(it.key, typed) } } else emptyMap()
 
     /** The keys of table [im] that are not among the [typed]. */
     fun missing(im: String, typed: String): String = TABLES[im].orEmpty().filter { it !in typed }

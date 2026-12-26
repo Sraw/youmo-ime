@@ -1182,6 +1182,22 @@ const drawn = (l, input) => {
   return s.scene.json().keys;
 };
 
+test('码表: each table told the keys a layout lacks as the app\'s check has it, by the same file', () => {
+  const data = join(here, '..', '..', '..', 'lib/keyboard-scene/src/commonTest/data/layout-check/tables.tsv');
+  const said = new Set();
+  for (const line of readFileSync(data, 'utf8').split('\n').filter((l) => l && !l.startsWith('#'))) {
+    const [board, puts, lacks] = line.split('\t');
+    const own = readFileSync(join(here, '..', '..', '..', 'lib/keyboard-scene/src/commonMain/layouts', board + '.xml'), 'utf8')
+      .replace(`id="${board}"`, `id="my-${board}" based-on="${board}"`);
+    const xml = puts.split(' | ').filter((p) => p.includes(' => ')).map((p) => p.split(' => ')).reduce((t, [from, to]) => t.replaceAll(from, to), own);
+    const r = E.checkLayout(xml, '0.8.1', null);
+    assert.equal(Object.values(r.tables).map((l) => l || '-').join(' ') || 'none', lacks, line);
+    said.add(LM.tablesWords(r));
+  }
+  for (const words of ['', '码表：五笔、仓颉、自然码、二笔、五笔拼音能用', '码表：五笔、自然码、五笔拼音能用，仓颉缺 * 键，二笔缺 ;、* 键',
+    '码表：五笔缺 C 键，仓颉缺 C、* 键，自然码缺 C 键，二笔缺 C、;、* 键，五笔拼音缺 C 键']) assert.ok(said.has(words), words + '\n' + [...said].join('\n'));
+});
+
 test('the examples: 17 键, 小鹤 17 键, AZERTY, 大按键数字键盘, each its name its label, checked clean where it says it is used', () => {
   assert.deepEqual(EXAMPLES.map((x) => [x.id, x.label]), [['k17', '17 键'], ['xiaohe17', '小鹤 17 键'], ['azerty', 'AZERTY'], ['big-number', '大按键数字键盘']]);
   const used = { k17: [['pinyin', 'shuangpin'], []], xiaohe17: [['pinyin', 'shuangpin'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };

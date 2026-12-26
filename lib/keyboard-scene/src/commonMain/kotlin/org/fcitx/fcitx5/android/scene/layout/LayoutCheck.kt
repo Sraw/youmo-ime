@@ -44,6 +44,8 @@ object LayoutCheck {
         val pads: List<String>,
         val commits: List<String>,
         val minApp: String,
+        /** [TableKeys.of]. */
+        val tables: Map<String, String> = emptyMap(),
     ) {
         val ok: Boolean get() = errors.isEmpty()
     }
@@ -179,7 +181,7 @@ object LayoutCheck {
             gapLooks(source).forEach { warnings += it }
             shown.bottomLeft?.let { warnings += it }
         }
-        return Report(errors, warnings, layout.family, ims, pads, commits, minAppWithWarnings(minApp, warnings, layout.basedOn != null))
+        return Report(errors, warnings, layout.family, ims, pads, commits, minAppWithWarnings(minApp, warnings, layout.basedOn != null), TableKeys.of(layout, fragments))
     }
 
     // a board lacking keys, one blank somewhere or with a row too wide, an older app refuses: the file says so. A theme's
