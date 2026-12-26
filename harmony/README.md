@@ -3,7 +3,7 @@
 An ArkTS project: the app (`EntryAbility`: the text pack's import, the settings, how to turn the keyboard on) and the input method
 (`InputMethodExtensionAbility` `YoumoIme`, one soft keyboard panel: docked `FLG_FIXED`, or `FLG_FLOATING` while the keyboard floats, `ime/KeyboardStyle.ets`). Typing goes to the Rust engine through
 `libyoumo_ohos.so` (`lib/engine-rs/ffi-ohos`, N-API by napi-ohos): one call a key, a reply with what to delete,
-commit and show. The design and the test plan: `dev/design/port-ohos.md` in the main clone.
+commit and show.
 
 What it does: Android's keyboard on the same engine; what differs is in `docs/platforms.md` (the system's limits). Email, URL, number, phone, date and one-time-code fields type keys as they are (`,` `.`), as password
 fields do: email and URL fields get their keyboards and the bar's address suffixes (TB-314, TB-326), number, phone
@@ -27,11 +27,11 @@ Fun-ASR's calibration is kept in the data group (`voice-calibration.txt`).
 | `entry/src/main/ets/ime/KeyboardPage.ets` | the keyboard: the bar, and the Rust engine's scene on a canvas (taps hit-test its keys) |
 | `entry/src/main/ets/ime/Speech.ets` | the drawn keys for the screen reader: a transparent node a key over the canvas, there only while touches explore (`TouchGuide`), its words from youmo-board's `a11y_tree` (`keysSaid`); a double tap held reaches the canvas as a finger |
 | `entry/src/main/ets/ime/scene/` | the scene's bytes read (`SceneBytes`, as engine-binding's) and drawn (`ScenePainter`, as web/theme-maker's `CanvasPainter`) |
-| `entry/src/main/resources/rawfile/scene/` | the built-in themes (all but monet), layout (qwerty) and app icons, copied by `tools/build-hap.sh`, not committed |
+| `entry/src/main/resources/rawfile/scene/` | the built-in themes (all but monet), layouts (`tools/build-hap.sh` names them) and app icons, copied by `tools/build-hap.sh`, not committed |
 | `entry/src/main/ets/pages/Index.ets`, `common/PackImports.ets` | the app's home page: how to turn the input method on, the text pack in use (the app's own, or a newer one imported, which can be deleted), the voice pack's import |
 | `textpack/` | the module (HSP) that carries the text pack, installed with the app: `rawfile/text.youmopack`, stored, not committed, put there by `tools/build-hap.sh` (`TEXT_PACK`). Both processes map it where it lies in the .hsp: one copy on the phone. A release without it does not build |
 | `entry/src/main/ets/common/Packs.ets`, `SystemPacks.ets` | which text pack is used: `textpack`'s, or `text.youmopack` in the data group, beside the learning (`engine/`), where one imported is newer; one no newer is deleted by the keyboard once its engine has opened on the app's own; the keyboard compares the file at each field (`PackWatch`) and shows its gate where there is none, or one that fails its checks; a good one that does not open leaves the letters typing and is tried at the next field (`ime/PackSession.ets`, which also reads the settings again before an engine opens, and opens it again once a busy learning directory is free). Before the first unlock the group's directory does not read: letters type as they are, and the pack is looked for again at each field and key |
-| `entry/src/main/ets/pages/Settings.ets`, `About.ets`, `Licenses.ets` | the settings a test build has, 关于, and 开源软件许可 with each licence's text (`rawfile/licenses.json`, which `tools/build-hap.sh` has `app/licenses/licenses.py` write; not committed) |
+| `entry/src/main/ets/pages/Settings.ets`, `About.ets`, `Licenses.ets` | the settings, under Android's names and defaults (the keyboard reads them at the next field), 关于, and 开源软件许可 with each licence's text (`rawfile/licenses.json`, which `tools/build-hap.sh` has `app/licenses/licenses.py` write; not committed) |
 | `entry/src/main/ets/pages/Developer.ets`, `Logs.ets`, `common/Journal.ets`, `common/FieldInfo.ets` | 开发者: the log both processes keep (`ffi-ohos/src/journal.rs`: event names and numbers, no text), its export, 编辑器信息检查器, the engine's panics |
 | `entry/src/main/ets/pages/CustomPhrases.ets`, `common/Phrases.ets` | 自定义短语: the user's phrase file (read and written by the engine's `customPhrases`/`formatPhrases`) in `host/pinyin/customphrase`, where a backup finds it; the keyboard hands it to its engine (`setAdditions`) at the next field |
 | `entry/src/main/ets/pages/QuickPhrases.ets`, `common/QuickPhrases.ets` | 快速输入: Android's `data/quickphrase.d/*.mb` and use order, kept by the engine's `QuickPhrases`; the keyboard and the app both write them, each under the directory's `.lock`, and the keyboard reads them anew when quick input opens |
@@ -55,6 +55,14 @@ Fun-ASR's calibration is kept in the data group (`voice-calibration.txt`).
 | `entry/src/main/ets/common/Settings.ets` | the settings' preferences, in the app data group `group.1516753898738609155` (the extension's `dataGroupIds`): the only place the extension's sandbox shares with the app, so the keyboard sees them only when the signing profile has that group; two files, `settings` the app's to write and `settings-ime` the keyboard's (a flush writes a process's whole copy back). Preferences that fail to load read as empty: each file holds `written`, each process notes in its own sandbox the files it read it in (`settings-seen.json`), and one of those without it was not read, so it is not written; the settings page then offers to begin the app's anew. A build without the group keeps settings and learning in each process's own sandbox; neither build reads the other's. Before the first unlock a directory has none of its files and takes no new one, so "no such file" counts only where a file can be made (`Files.ets`), and "no data group" only then too; with no pack in the HAP either, the keyboard asks for the group again at each field, letters typing meanwhile |
 | `entry/src/main/ets/common/Settle.ets` | what a field's start gives the engine (用我的输入习惯 first, off while the settings do not read) and does of the app's requests: export, clear, words, import. The last clear and word request done are also noted in `requests-done.json` beside the learning, so preferences lost or put back do not have them done again |
 | `entry/src/main/ets/ime/Hardware.ets`, `ime/HardwarePage.ets` | a hardware keyboard (`KeyboardDelegate`'s `keyEvent`): each key to the engine as itself (`Engine.hardwareKey`, `ffi-ohos/src/hard_keys.rs` for the codes, Shift and Ctrl+Space for 中/英, Ctrl+Shift for the next input method); a key it leaves is answered false, so the app has it. While it types, the panel turns into a window at the cursor (`FLAG_CANDIDATE`, `HardwarePage`: the code, the page's candidates numbered, a keyboard icon that brings the touch keyboard back) |
+| `entry/src/main/ets/ime/Pet.ets` | a theme's pet: its pictures decoded, its place, its frames and what a touch on it does, by youmo-board's rules |
+| `entry/src/main/ets/ime/KeyResolvings.ets`, `ime/KeyRules.ets`, `ime/ScrollMenu.ets` | the keys' long presses, swipes and corners from the user's settings; the choices of board and key sends that need no canvas; a scroll column item's menu |
+| `entry/src/main/ets/ime/KeyPressMotion.ets`, `ime/KeyPopups.ets`, `ime/PopupMotion.ets` | how a pressed key, its bubble and its lists move |
+| `entry/src/main/ets/ime/StyleViews.ets`, `ime/TextEditPanel.ets`, `ime/VoiceBoard.ets` | the floating keyboard's strip and the one-handed keys' buttons; 文本编辑; 悬浮语音键盘 |
+| `entry/src/main/ets/pages/SizeStyle.ets`, `pages/BoardStyles.ets`, `common/SizeStyle.ets` | 大小与样式 and 每个键盘单独设置, stored under Android's keys |
+| `entry/src/main/ets/pages/SwipeBoards.ets`, `pages/SwipeCaps.ets`, `pages/SwipeMarkPlaces.ets`, `pages/KeySwipes.ets`, `pages/NineLetters.ets` | 按键字符和快捷键, its keys' drawing and 滑动图标位置; 按键字母 |
+| `entry/src/main/ets/pages/EnglishWords.ets`, `pages/BaseDictionaries.ets`, `pages/KeptBackups.ets` | 英文词库 and 学习备份, asked of the keyboard as the word lists are; 基础词库, compiled in the app |
+| `entry/src/main/ets/common/OpenedFiles.ets`, `common/RestoreTurn.ets`, `common/ThemeTrial.ets` | the page a file opened from another app goes to; the order of a restore's steps; a new theme drawn once in the app before it is taken, so that a crafted picture ends the app and not the keyboard |
 | `entry/src/main/ets/ime/KeyFeedback.ets` | a key's vibration and click by the settings |
 | `entry/src/main/cpp/types/libyoumo_ohos/` | the library's `.d.ts`, by hand (napi-ohos writes none without its CLI) |
 | `entry/libs/arm64-v8a/libyoumo_ohos.so` | built by `tools/build-so.sh`, not committed |
@@ -69,8 +77,9 @@ Fun-ASR's calibration is kept in the data group (`voice-calibration.txt`).
 
 ## Build (no Huawei login needed)
 
-Needs DevEco Studio (its SDK, node, ohpm and hvigor; `DEVECO` if not in /Applications) and rustup's stable with
-`rustup target add aarch64-unknown-linux-ohos`.
+Needs DevEco Studio (its SDK, node, ohpm and hvigor; `DEVECO` if not in /Applications) and the Rust that
+`lib/engine-rs/rust-toolchain.toml` pins (`tools/rust.sh` takes no other), with
+`rustup target add --toolchain <that version> aarch64-unknown-linux-ohos`.
 
 Once, and again when `ort/` or the script changes: `harmony/tools/build-ort.sh` builds the onnxruntime of handwriting and voice
 (some 10 minutes, 2 GB while it runs, 100 MB after). Several worktrees share one by `YOUMO_ORT_DIR`.
