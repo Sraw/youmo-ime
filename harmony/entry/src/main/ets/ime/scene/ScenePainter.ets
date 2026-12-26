@@ -278,6 +278,8 @@ export class ScenePainter {
 
   // the alpha of texts, icons and stickers: less on the keys written on
   faded: number = 1;
+  /** The scale its caller drew it at, exact: getTransform gives two decimals, a shadow hundreds of px off at FAR. */
+  grown: number = 1;
 
   drawAll(ops: Op[]): void {
     for (const op of ops) {
@@ -384,8 +386,8 @@ export class ScenePainter {
     }
     c.save();
     const m = c.getTransform();
-    const a = m.scaleX ?? 1;
-    const b = m.rotateY ?? 0;
+    const a = this.grown !== 1 ? this.grown : m.scaleX ?? 1;
+    const b = this.grown !== 1 ? 0 : m.rotateY ?? 0;
     c.shadowColor = css(color);
     c.shadowBlur = 2 * sigma(radius) * Math.sqrt(a * a + b * b);
     c.shadowOffsetX = a * FAR;

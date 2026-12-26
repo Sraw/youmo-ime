@@ -11,6 +11,8 @@ export class PopMotion {
   readonly y: number;
   private readonly cameAt: number;
   private leftAt: number | undefined = undefined;
+  // its alpha as it left, still coming or not
+  private leftFrom: number = 1;
 
   constructor(moves: PopupMoves, x: number, y: number, now: number) {
     this.moves = moves;
@@ -21,6 +23,7 @@ export class PopMotion {
 
   /** Whether it fades from [now]; false: gone at once. */
   leaves(now: number): boolean {
+    this.leftFrom = this.at(now)[2];
     this.leftAt = now;
     return this.runs(now);
   }
@@ -37,7 +40,7 @@ export class PopMotion {
       return this.leftAt === undefined ? [1, 0, 1] : [1, 0, 0];
     }
     const f = onCurve(m.curve, (now - this.start()) / m.ms);
-    return this.leftAt === undefined ? [m.scale + (1 - m.scale) * f, m.riseDp * (1 - f), f] : [1, 0, 1 - f];
+    return this.leftAt === undefined ? [m.scale + (1 - m.scale) * f, m.riseDp * (1 - f), f] : [1, 0, this.leftFrom * (1 - f)];
   }
 
   private move(): PopupMove | undefined {

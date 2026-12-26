@@ -173,6 +173,25 @@ export default function keysHarnessTest() {
         expect(themeOff).assertEqual(plain);
         expect(still).assertEqual('1.00/0.00/1.00 1.00/0.00/1.00 0');
       }));
+    // @Uat("MN-102")
+    it('aPopupLetGoWhileItComesFadesFromWhereItWas', 0, async () =>
+      harnessCase('KeysHarness/aPopupLetGoWhileItComesFadesFromWhereItWas', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['popup_on_key_press', false]));
+        movingTheme(h);
+        h.clock.advance(1000);
+        const f = h.press('q');
+        for (let i = 0; i < HELD_MS && h.view.pops.length === 0; i++) {
+          h.clock.advance(1);
+        }
+        h.clock.advance(10);
+        const alpha = (): number => h.view.pops[0].motion?.at(h.clock.now())[2] ?? 1;
+        const coming = alpha();
+        h.lift(f, 'q');
+        const leaving = alpha();
+        h.close();
+        expect(coming > 0 && coming < 1).assertTrue();
+        expect(leaving).assertClose(coming, 0.001);
+      }));
     // @Uat("KB-01", "KB-18", "TB-01")
     it('lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', 0, async () =>
       harnessCase('KeysHarness/lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', async () => {
