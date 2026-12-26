@@ -20,7 +20,7 @@ if present). Check with `javap`/`dexdump` that the delegate has the method.
 ### The engine data rebuilds
 
 Editing anything under `build-logic` changes the data task's implementation, so the next build
-compiles `pinyin.data` and the tables again (minutes, ~4 GB). So does a change to the Rust
+compiles `pinyin.data` and the tables again (minutes; memory: data-and-build.md). So does a change to the Rust
 engine that reaches `youmo-dict`'s binary (`cargoDataTool`). Expected, not a bug.
 
 ### Memory
@@ -92,7 +92,7 @@ into the app as composing text; pinyin and a table's code show above the candida
 not be added to `composesText`.
 
 编码行 输入框里 (实验性, 0.6.1) writes the code into the field all the same, as the user's choice, under
-one rule (dev/design/061-code-in-field.md §0): nothing the keyboard cannot prove it wrote is deleted or
+one rule: nothing the keyboard cannot prove it wrote is deleted or
 replaced. A code in the field (`EditingSession.Kind.CODE`, `FieldCode`) ends one of two ways only: taken
 away once read back character for character where it was written, else let go of as text
 (`finishComposingText`). The read and the delete are both around the editor's own cursor
@@ -293,7 +293,7 @@ proves a field whole, and 剪切 of what is shown would lose the rest. What was 
 `ProxyTurn.next`, the keys pressed meanwhile behind it), a state taken only where it is as expected and not as before the
 move. An edge is known by a step past it that did nothing and one back that did. 复制 and 剪切 of the whole field, 清除 after a
 cursor at the start, ⇤ ⇥ and the lines (↑ ↓, the space's slide) all go through it; a new one belongs there too, never on
-one read of `documentContext…`. The order for 剪切 (`FieldGestures.takeOut`): both edges known, the pasteboard written and
+one read of `documentContextBeforeInput` and `documentContextAfterInput`. The order for 剪切 (`FieldGestures.takeOut`): both edges known, the pasteboard written and
 read back, only then the Backspaces, in the turn the last answer came in. Whatever else happens (a tap, another field, an
 app that tells nothing, two seconds over, more to delete than `PRESSES`, a picture's U+FFFC, two blank lines, which look the same from either) leaves the
 text and says so. News told while the keyboard itself writes is the proxy's guess and no answer: `news` leaves it out.
@@ -484,3 +484,11 @@ so only names seen are listed:
 Not listed, their names not found: Xshell and the terminal of HarmonyOS PCs. The app's name of a field is in the editor
 inspector. Tests: `Terminal.test.ets`, `a_terminals_own_box_is_told_by_its_app`, youmo-typist's
 `a_terminals_marks_are_half_width_by_a_toggle_of_their_own_and_nothing_is_learned`.
+
+### The keyboard does not come up after an update
+
+Android's, not ours: an input method killed by an install over it is bound again only by the system, as another field
+starts input. On Android 16 (before QPR2) a field in front during the install, or come back to within 3 s of it, stays
+without a keyboard whatever is tapped; an empty input method and Gboard do the same. Another field, another app or the
+screen off and on brings it back. The app cannot ask for it: a receiver of `MY_PACKAGE_REPLACED` and a changed subtype, both
+tried, do nothing. A test that installs goes to another field after it, not the same one.

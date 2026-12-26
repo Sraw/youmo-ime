@@ -190,6 +190,16 @@ fn mb(bytes: u64) -> u64 {
     bytes >> 20
 }
 
+/// [refused] where the web page that converts an encrypted Sogou skin may be told of.
+pub fn refused_with_page(r: &Refused, name: &str) -> String {
+    match r {
+        Refused::Skin(e) if e.reason == Reason::SogouEncrypted && !cfg!(feature = "sealed-skins") => {
+            "这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入".into()
+        }
+        _ => refused(r, name),
+    }
+}
+
 /// Why `name` is not imported.
 pub fn refused(r: &Refused, name: &str) -> String {
     use Refused::*;
@@ -215,14 +225,14 @@ pub fn refused(r: &Refused, name: &str) -> String {
             Reason::SogouEncrypted => "这个搜狗皮肤是加密的，导入不了：请换一个皮肤".into(),
             Reason::SogouPc => "这是搜狗电脑版的皮肤：里面没有键盘可以转换".into(),
             Reason::NoKeyboard => "皮肤里没找到键盘".into(),
+            Reason::Unusable => "这个皮肤转换出来的主题不能用".into(),
             Reason::Unsupported => format!(
                 "{} 暂不支持导入",
                 match e.detail.as_str() {
                     format::SHOUXIN => "手心输入法的皮肤",
                     format::GBOARD => "Gboard 的主题",
-                    format::CANG => "仓输入法的皮肤",
+                    format::CANG => "仓、元书输入法的皮肤",
                     format::APK => "安装包（APK）里的主题",
-                    format::SOGOU_DIY => "搜狗的自制皮肤（只有图片和颜色，没有键盘布局）",
                     other => other,
                 }
             ),
@@ -295,7 +305,7 @@ fn note(n: SkinNote, args: &[String], checks: &Checks) -> String {
         SkinNote::KeyboardAnimation => "键盘出现时的动画".into(),
         SkinNote::FrameAnimation => "帧动画、GIF、Lottie 和视频".into(),
         SkinNote::TextSize => "单个按键的字号（已就近调整）".into(),
-        SkinNote::Font => "字体（只有字体名、没有字体文件，或字体文件太大）".into(),
+        SkinNote::Font => "字体（只有字体名、没有字体文件，或字体文件读不出、太大）".into(),
         SkinNote::ToolbarIcons => count.map_or("部分工具栏和候选栏的图标".into(), |c| {
             format!("部分工具栏和候选栏的图标（{c} 个没对上）")
         }),

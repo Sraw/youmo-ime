@@ -12,7 +12,7 @@ use youmo_board::pet_stores::Gesture;
 use youmo_board::popup_editor::{PopupEditor, key_code_in};
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
-use youmo_board::shortcut::{self, KeyCommand, offers_press, press_keys};
+use youmo_board::shortcut::{self, Group, KeyCommand, offers_press, press_keys};
 use youmo_board::shortcut_pages;
 use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage};
 use youmo_board::swipe_fates;
@@ -215,6 +215,24 @@ fn scroll_commands() -> Vec<String> {
 pub struct CommandGroup {
     pub group: String,
     pub commands: Vec<String>,
+}
+
+/// Of a command its key and name, or of a group of them.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct CommandName {
+    pub key: String,
+    pub name: String,
+}
+
+/// Every command there is, those not done here too.
+#[uniffi::export]
+pub fn command_names() -> Vec<CommandName> {
+    calm(Vec::new, || KeyCommand::ALL.iter().map(|c| CommandName { key: c.1.into(), name: c.3.into() }).collect())
+}
+
+#[uniffi::export]
+pub fn command_group_names() -> Vec<CommandName> {
+    calm(Vec::new, || Group::ALL.iter().map(|g| CommandName { key: g.key().into(), name: g.name().into() }).collect())
 }
 
 pub(crate) fn groups_of(keys: Vec<String>) -> Vec<CommandGroup> {

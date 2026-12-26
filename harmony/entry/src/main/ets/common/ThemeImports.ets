@@ -4,12 +4,12 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   deleteTheme, exportTheme, giveUpTheme, listThemes, placeTheme, sweepThemes, ThemeLayoutMade, ThemeLayouts, ThemeOpened, ThemePacks
 } from 'libyoumo_ohos.so';
-import { opened, themeReads } from './ThemeCodec';
+import { leftNow, opened, themeReads } from './ThemeCodec';
 import { inTurn } from './Turns';
 
 @Concurrent
-function openTask(path: string, name: string, themes: string, layouts: ThemeLayouts): ThemeOpened {
-  return opened(path, name, themes, false, layouts);
+function openTask(path: string, name: string, themes: string, layouts: ThemeLayouts, left: SharedArrayBuffer): ThemeOpened {
+  return opened(path, name, themes, false, layouts, left);
 }
 
 @Concurrent
@@ -90,15 +90,37 @@ async function sweptFirst(themes: string): Promise<void> {
 // the built-in packs' unpacking, from the theme page and a backup's at once
 let builtInLast: Promise<void> = Promise.resolve();
 
-export class ThemeTasks {
+// One page's imports: once it is left, the one running ends and none begins, whatever another page opens.
+export class ThemeImport {
+  // told to the task's thread: a task cancelled would lose what it had unpacked
+  private readonly left: SharedArrayBuffer = new SharedArrayBuffer(4);
+
   // [dir] of what it returns: to be placed or given up
-  static open(path: string, name: string, themes: string, layouts: ThemeLayouts): Promise<ThemeOpened> {
+  open(path: string, name: string, themes: string, layouts: ThemeLayouts): Promise<ThemeOpened> {
     return inTurn(async () => {
       await sweptFirst(themes);
-      return await ran(taskpool.execute(openTask, path, name, themes, layouts)) as ThemeOpened;
+      if (this.gone()) {
+        throw new Error('let go');
+      }
+      const o = await ran(taskpool.execute(openTask, path, name, themes, layouts, this.left)) as ThemeOpened;
+      if (this.gone()) {
+        await ran(taskpool.execute(giveUpTask, themes, o.dir));
+        throw new Error('let go');
+      }
+      return o;
     });
   }
 
+  letGo(): void {
+    Atomics.store(new Int32Array(this.left), 0, 1);
+  }
+
+  gone(): boolean {
+    return leftNow(this.left);
+  }
+}
+
+export class ThemeTasks {
   static place(dir: string, themes: string, list: boolean, layouts: ThemeLayouts): Promise<ThemeLayoutMade[]> {
     return inTurn(async () => await ran(taskpool.execute(placeTask, dir, themes, list, layouts)) as ThemeLayoutMade[]);
   }

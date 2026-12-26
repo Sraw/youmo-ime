@@ -18,13 +18,18 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceManager
+import java.io.File
+import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.core.fixture
 import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
@@ -36,7 +41,9 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.materialPack
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.SceneShownKey
@@ -70,8 +77,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
-import kotlin.math.roundToInt
 
 /** A user's layout as an input method's keyboard: drawn in place of the app's, its base where its file is refused or gone, put back on its base when deleted. */
 @RunWith(RobolectricTestRunner::class)
@@ -156,7 +161,14 @@ class CustomKeyboardTest {
         assertEquals("ㄅ", labelOf(drawn, "q"))
         assertEquals("ㄅ", labelOf(ZhuyinKeyboard(context, TestThemes.PixelDark, nine = false).laidOut(), "1"))
         // a key types the symbol it shows
-        assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄆ", nine = false), ZhuyinKeyboard.placeholder("zhuyin", labelOf(drawn, "1"), nine = false))
+        fun typed(keyboard: ZhuyinKeyboard, id: String): KeyAction {
+            val sent = ArrayList<KeyAction>()
+            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += action }
+            keyboard.shownKeys().first { it.id == id }.click()
+            return sent.single()
+        }
+        fun sym(code: Int) = KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual)
+        assertEquals(sym(Keyboard.zhuyinKey('ㄆ')), typed(drawn, "1"))
         // 注音九键's first two groups swapped: each key types the group it shows
         val nine = own("my-zhuyin-nine", base = "zhuyin-nine") {
             it.replace("<key id=\"r1c2\" label=\"ㄅㄉㄚ\"", "<key id=\"r1c2\" label=\"@\"").replace("<key id=\"r1c3\" label=\"ㄍㄐㄞ\"", "<key id=\"r1c3\" label=\"ㄅㄉㄚ\"")
@@ -166,7 +178,7 @@ class CustomKeyboardTest {
         val mine = ZhuyinKeyboard(context, TestThemes.PixelDark, nine = true, custom = "${nine.id}@${nine.stamp}").laidOut()
         assertEquals("ㄅㄉㄚ", labelOf(ZhuyinKeyboard(context, TestThemes.PixelDark, nine = true).laidOut(), "r1c2"))
         assertEquals(listOf("ㄍㄐㄞ", "ㄅㄉㄚ"), listOf(labelOf(mine, "r1c2"), labelOf(mine, "r1c3")))
-        assertEquals(ZhuyinKeyboard.placeholder("zhuyin", "ㄍㄐㄞ", nine = true), ZhuyinKeyboard.placeholder("zhuyin", labelOf(mine, "r1c2"), nine = true))
+        assertEquals(sym(Keyboard.zhuyinNineKey(ZhuyinKeys.GROUP_SYMBOLS.indexOf("ㄍㄐㄞ"))), typed(mine, "r1c2"))
     }
 
     // ST-360's layout: 乱序17 with its first two keys swapped, drawn on 乱序17's board under that scheme alone

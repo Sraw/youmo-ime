@@ -128,6 +128,10 @@ final class WordPagesTests: XCTestCase {
         XCTAssertEqual(try WordText.phrases.read(in: dir), "c,1=d\n")
     }
 
+    func testAPlaceIsShownWhetherOnOrOff() {
+        XCTAssertEqual([3, -3, .max, -.max, .min].map(PhraseEdits.place), [3, 3, .max, .max, .max])
+    }
+
     // @Uat("WD-135")
     func testPicksFollowTheirPhrases() {
         let of = { (keys: String) in keys.map { CustomPhrase(key: String($0), order: 1, value: "值") } }

@@ -190,8 +190,7 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
                         } else {
                             keyField.error = null
                         }
-                        // a negative order is a phrase turned off; 0 would be neither, and vanish
-                        val order = orderField.str.toIntOrNull()?.takeIf { it != 0 } ?: 1
+                        val order = CustomPhrases.orderTyped(orderField.str)
                         val phrase = phraseField.str
                         if (phrase.isEmpty()) {
                             phraseField.error = getString(R.string._cannot_be_empty, phraseLabel)
@@ -216,7 +215,7 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
     // lower case, as the engine matches; null when unchanged, so the IME's composing span is kept
     private fun keyTyped(source: CharSequence, start: Int, end: Int): CharSequence? {
         val typed = source.subSequence(start, end)
-        val kept = typed.filter { it.code in 'A'.code..'Z'.code || it.code in 'a'.code..'z'.code }.toString().lowercase()
+        val kept = CustomPhrases.keyTyped(typed.toString())
         return when {
             kept == typed.toString() -> null
             // without the composing span, an IME that composes then appends would type the letters twice
@@ -248,16 +247,12 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
 
     @VisibleForTesting
     internal fun importPhrases(uri: Uri) = kept.import(uri) { text ->
-        val have = ui.entries.mapTo(HashSet()) { it.serialize() }
+        val list = ui.entries.map { CustomPhrases.Phrase(it.key, it.order, it.value) }
         // thousands of phrases would hold the main thread for seconds
-        val phrases = withContext(Dispatchers.Default) {
-            CustomPhraseManager.items(CustomPhrases.parse(text)).filter { have.add(it.serialize()) }
-        }
-        // the whole list is written at each save and read by the engine at each start
-        val taken = phrases.take((MAX_PHRASES - ui.entries.size).coerceAtLeast(0))
+        val made = withContext(Dispatchers.Default) { CustomPhrases.imported(list, text) }
+        val taken = made.added.map { PinyinCustomPhrase(it.key, it.order, it.value) }
         val done = getString(R.string.import_phrases_done, taken.size)
-        val over = phrases.size - taken.size
-        val said = if (over == 0) done else getString(R.string.import_over_limit, done, over, MAX_PHRASES)
+        val said = if (made.over == 0) done else getString(R.string.import_over_limit, done, made.over, made.most)
         // one bar with the count and this import's undo (a toast went unseen under it)
         if (taken.isEmpty()) requireContext().toast(said) else ui.addItems(taken, said)
     }
@@ -290,8 +285,6 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
 
         @VisibleForTesting
         internal var load: () -> List<PinyinCustomPhrase> = { CustomPhraseManager.load() }
-
-        const val MAX_PHRASES = 5000
     }
 
 }

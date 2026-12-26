@@ -522,7 +522,7 @@ class ShuangpinUatTest {
     @Test
     @Uat("SP-22")
     fun onTheNineKeysOneSeparatesTheSyllablesWhileTyping() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
-        // 6 4, 1 (the keyboard's ' while typing: T9Keyboard.resolveShuangpin), 4 3
+        // 6 4, 1 (the keyboard's ' while typing), 4 3
         type(on(NineKeyLetters.NINE_SP, "ni") + "'" + on(NineKeyLetters.NINE_SP, "hd"))
         assertTrue(preedit, '\'' in preedit)
     }

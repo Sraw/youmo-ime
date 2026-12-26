@@ -291,8 +291,7 @@ impl KeyResolver {
             has_first: first.is_some(),
         };
         // looking up roots, the corner is the letter the roots are of
-        let letter_corner = roots.is_some()
-            || state.letter_corners && [FULL, LUAN17].contains(&id.form()) && letter.is_some_and(is_letter);
+        let letter_corner = roots.is_some() || state.letter_corners && on_a_letter(id);
         let corner = if letter_corner {
             Some(id.key().to_string())
         } else {
@@ -574,6 +573,11 @@ fn of_a_letter(id: &KeyId) -> bool {
     id.form() == FULL || id.own_letter().is_some()
 }
 const LUAN17: &str = "luan17";
+
+/// Whose corner [KeyState::letter_corners] makes the letter.
+pub fn on_a_letter(id: &KeyId) -> bool {
+    [FULL, LUAN17].contains(&id.form()) && single(id.key()).is_some_and(is_letter)
+}
 
 fn of_variables(list: &UserList) -> bool {
     list.marks.iter().any(|(_, m)| *m == ItemMark::Variables)

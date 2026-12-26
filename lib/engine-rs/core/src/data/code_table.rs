@@ -134,7 +134,7 @@ const MAX_META_BYTES: usize = 64 * 1024;
 impl<'a> CodeTable<'a> {
     /// `CodeTable.VERSION`.
     pub const VERSION: u32 = 1;
-    /// `DataFile.KIND_TABLE`.
+    /// The kind of this `DataFile`, in its header.
     pub const KIND: u32 = 2;
 
     /// `CodeTable.load`.

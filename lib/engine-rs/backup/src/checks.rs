@@ -319,7 +319,7 @@ fn plain(f: &str) -> bool {
 }
 
 /// Themes' names before 0.6.0, still the built-ins' in the app's settings (`BuiltinThemeFiles.LEGACY`).
-const OLD_BUILT_IN: [&str; 11] = [
+pub const OLD_BUILT_IN: [&str; 11] = [
     "MaterialLight",
     "MaterialDark",
     "PixelLight",

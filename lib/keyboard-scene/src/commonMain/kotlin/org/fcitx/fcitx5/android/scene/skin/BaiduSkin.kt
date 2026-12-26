@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.scene.skin
 import org.fcitx.fcitx5.android.scene.skin.BaiduNames.Kind
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
 import org.fcitx.fcitx5.android.scene.theme.Values
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -71,7 +72,9 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             if (parts.size < 2 || parts[0].isEmpty()) return null
             val key = parts[0] + "," + parts[1]
             if (key in tiles) return tiles[key]
-            val atlas = f.image(f.first(r + "res/" + parts[0] + ".png", r + "port/res/" + parts[0] + ".png"))
+            val file = f.first(r + "res/" + parts[0] + ".png", r + "port/res/" + parts[0] + ".png")
+            if (file == null) f.missing()
+            val atlas = f.image(file)
             val til = f.ini(f.first(r + "res/" + parts[0] + ".til", r + "port/res/" + parts[0] + ".til"))["IMG" + parts[1]].orEmpty()
             val src = SkinText.ints(til["SOURCE_RECT"], RECT)?.takeIf { it[2] > 0 && it[3] > 0 }
             val out = if (atlas == null || src == null) {
@@ -123,6 +126,9 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             return SkinIcon(nm, tile(style(styles(fore).firstOrNull())["HL_IMG"])?.pixels)
         }
 
+        // the section of the key [backdrop] took
+        private var backdrop: String? = null
+
         fun look(): SkinLook {
             val gen = f.ini(r + GEN)
             val size = SkinText.ints(gen["PANEL"]?.get("SIZE"), 2)
@@ -131,7 +137,8 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             val look = SkinLook(pw)
             val cand = f.ini(r + "port/" + (gen["CAND"]?.get("LAYOUT_NAME") ?: "cand1") + ".cnd")
             val ch = SkinText.ints(gen["CAND"]?.get("VIEW_RECT"), RECT)?.get(3)?.takeIf { it in 1..MAX_SIDE / 2 } ?: (pw * BAR_RATIO).roundToInt()
-            lay(look, face(gen["PANEL"]?.get("BACK_STYLE")?.split(',')?.firstOrNull()).first, face(cand["CAND"]?.get("BACK_STYLE")).first, pw, ph, ch)
+            val panel = face(gen["PANEL"]?.get("BACK_STYLE")?.split(',')?.firstOrNull()).first
+            lay(look, backdrop(panel, pw, ph) ?: panel, face(cand["CAND"]?.get("BACK_STYLE")).first, pw, ph, ch)
             look.candidate = label(cand["CAND"]?.get("FORE_STYLE")).first
             look.first = label(cand["CAND"]?.get("FIRST_FORE")).first ?: look.candidate
             look.preedit = label(gen["INPUT"]?.get("FORE_STYLE")).first
@@ -157,7 +164,7 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             val keys = ini.mapNotNull { (section, key) -> keyed(look, section, key) }
             if (primary) for (k in keys) BaiduNames.icon(k.action)?.let { icon(look, it, k, ini) }
             val letters = keys.filter { it.kind == Kind.LETTER }
-            letterPictures(look, letters.mapNotNull { k -> BaiduNames.letter(k.action)?.let { it to styles(k.fore).firstOrNull() } }.distinctBy { it.first }.toMap())
+            letterPictures(look, letters.mapNotNull { k -> BaiduNames.letter(k.action)?.let { it to k } }.distinctBy { it.first }.toMap())
             styleKinds(look, keys.groupBy { it.kind }, pw)
             val base = look.keys[KEY] ?: throw SkinError(SkinError.Reason.NO_KEYBOARD)
             if (LETTER in look.keys) look.keys[KEY] = without(base)
@@ -169,7 +176,7 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             if (!section.startsWith("KEY")) return null
             val back = key["BACK_STYLE"]?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
             val action = key["CENTER"]?.trim().orEmpty()
-            if (action.isEmpty() && style(back)["NM_IMG"] != null) look.notes += SkinNote.DECORATION
+            if (action.isEmpty() && section != backdrop && style(back)["NM_IMG"] != null) look.notes += SkinNote.DECORATION
             val kind = BaiduNames.kind(action) ?: return null
             return Keyed(back, key["FORE_STYLE"].orEmpty(), key, action, kind)
         }
@@ -222,7 +229,8 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
         }
 
         // 26 letters each its own picture: stickers; a picture letters share is a glyph's (its colour taken), not a letter's
-        private fun letterPictures(look: SkinLook, pictures: Map<Char, String?>) {
+        private fun letterPictures(look: SkinLook, letters: Map<Char, Keyed>) {
+            val pictures = letters.mapValues { styles(it.value.fore).firstOrNull() }
             val refs = pictures.values.map { style(it)["NM_IMG"] }
             if (refs.all { it == null }) return
             val own = pictures.size == LETTERS && refs.all { it != null } && refs.toSet().size == refs.size
@@ -237,7 +245,43 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
                 letterImages = true
                 return
             }
-            for ((c, id) in pictures) picture(id)?.let { look.letterImage(c, it.normal, it.pressed) }
+            val offsets = f.ini(r + GEN)
+            for ((c, k) in letters) {
+                val at = offsets["OFFSET" + styles(k.key["POS_TYPE"]).firstOrNull()]?.get("POS")
+                picture(pictures[c])?.let { look.letterImage(c, onKey(it.normal, k.key, at), it.pressed?.let { p -> onKey(p, k.key, at) }) }
+            }
+        }
+
+        // a picture where the skin draws it on its key: at its own size, from the key's middle [offset]. Alone the theme's
+        // sticker of it would fill the key
+        private fun onKey(p: Pixels, key: Map<String, String>, offset: String?): Pixels {
+            val view = rect(key["VIEW_RECT"]) ?: return p
+            val (dx, dy) = SkinText.ints(offset, 2)?.map { it.coerceIn(-MAX_KEY, MAX_KEY) } ?: listOf(0, 0)
+            val w = maxOf(view[2], p.width + 2 * abs(dx))
+            val h = maxOf(view[3], p.height + 2 * abs(dy))
+            if (w > MAX_KEY || h > MAX_KEY) return p
+            return Pixels(w, h).also { it.paste(p, (w - p.width) / 2 + dx, (h - p.height) / 2 + dy) }
+        }
+
+        // the panel with the picture some skins lay over it whole, as a key of no action before the others; none where there is none
+        private fun backdrop(panel: SkinFill?, pw: Int, ph: Int): SkinFill? {
+            val first = f.ini(board()).entries.firstOrNull { it.key.startsWith("KEY") }?.takeIf { it.value["CENTER"].isNullOrBlank() } ?: return null
+            val at = rect(first.value["VIEW_RECT"]) ?: return null
+            val across = minOf(pw, at[0] + at[2].coerceAtMost(MAX_SIDE)) - maxOf(0, at[0])
+            val down = minOf(ph, at[1] + at[3].coerceAtMost(MAX_SIDE)) - maxOf(0, at[1])
+            if (across <= 0 || down <= 0 || across.toDouble() * down < pw.toDouble() * ph * BACKDROP) return null
+            val over = face(first.value["BACK_STYLE"]?.split(',')?.firstOrNull()).first as? SkinFill.Image ?: return null
+            backdrop = first.key
+            val s = minOf(1.0, MAX_BACKDROP.toDouble() / maxOf(pw, ph))
+            fun scaled(v: Int) = (v * s).roundToInt()
+            val out = Pixels(maxOf(1, scaled(pw)), maxOf(1, scaled(ph)))
+            when (panel) {
+                is SkinFill.Image -> out.paste(panel.pixels.nine(panel.insets, out.width, out.height), 0, 0)
+                is SkinFill.Color -> out.paste(Pixels.filled(out.width, out.height, panel.argb), 0, 0)
+                null -> Unit
+            }
+            out.over(over.pixels.nine(over.insets, maxOf(1, scaled(at[2].coerceAtMost(MAX_SIDE))), maxOf(1, scaled(at[3].coerceAtMost(MAX_SIDE)))), scaled(at[0]), scaled(at[1]))
+            return SkinFill.Image(out, null)
         }
 
         private fun board(): String? = f.first(r + "port/py_26.ini", r + "port/def_26.ini", r + "port/en_26.ini")
@@ -424,6 +468,11 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
         private const val DEFAULT_WIDTH = 1080
         private const val MIN_WIDTH = 100
         private const val MAX_SIDE = 4096
+
+        // a key's side at most, for a picture laid on it; a panel's with one laid over it; how much of the panel that covers
+        private const val MAX_KEY = 1024
+        private const val MAX_BACKDROP = 2048
+        private const val BACKDROP = 0.9
         private const val PANEL_RATIO = 0.56
         private const val BAR_RATIO = 0.11
         private const val GREY = 0xFF808080.toInt()
@@ -435,9 +484,9 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
         private val STATE = Regex("S(\\d{1,4})_(\\d{1,4})")
         private val SHIFT_STATES = mapOf(1 to "shift-once", 2 to "shift-locked")
 
-        // backspace and shift as the other function keys: one style for them all
+        // backspace, shift and the marks as the other function keys: one style for them all
         private fun asFunction(kind: Kind, back: String, key: SkinKey, fn: Pair<String, SkinKey>?) =
-            (kind == Kind.BACKSPACE || kind == Kind.SHIFT) && fn != null && fn.first == back && same(fn.second, key)
+            kind.function && fn != null && fn.first == back && same(fn.second, key)
 
         // a kind's style that is the function keys' but for what only it says
         internal fun same(a: SkinKey, b: SkinKey) = a.color == b.color && a.markColor == b.markColor && a.pressedMarkColor == b.pressedMarkColor &&

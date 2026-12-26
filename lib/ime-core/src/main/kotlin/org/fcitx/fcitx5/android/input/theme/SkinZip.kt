@@ -26,7 +26,7 @@ import java.util.zip.Inflater
 object SkinZip {
     /**
      * A lone YAML theme (Trime's) or Sogou container as itself; a ZIP holding one skin file ([INNER]: one zipped
-     * itself) and nothing a reader takes of its own as that one's. [budget]: outer and inner together.
+     * itself) and nothing a reader takes of its own as that one's; of several `.flex`, the first with a theme. [budget]: outer and inner together.
      */
     fun readSkin(input: InputStream, fileName: String, budget: Long = SkinLimits.MAX_TOTAL_BYTES): Map<String, ByteArray> {
         val b = bytes(input)
@@ -40,18 +40,39 @@ object SkinZip {
         val entries = read(b, budget)
         // macOS Finder's `__MACOSX/` and `._name` are no files of the skin's (the same rule as SkinConverter's)
         val files = entries.keys.filterNot { it.startsWith("__MACOSX/") || it.substringAfterLast('/').startsWith("._") }
-        val inner = files.singleOrNull { it.substringAfterLast('.', "").lowercase() in INNER }
-        // the ZIP a skin itself: a reader takes it, or it has an extension's own file
-        val names = files.toSet()
-        val own = files.any { it.substringAfterLast('/') == "extension.json" } || SkinConverter.READERS.any { it.first(names) }
-        // a Sogou container in it is opened by the converter, as one alone is
-        if (inner == null || own || SogouContainer.isContainer(entries.getValue(inner))) return entries
+        val inner = files.filter { it.substringAfterLast('.', "").lowercase() in INNER }
+        // the ZIP a skin or an extension itself, or none in it; a Sogou container in it is opened by the converter, as one alone is
+        if (inner.isEmpty() || "extension.json" in files || SkinConverter.folder(files.toSet()) != null) return entries
         // the inner one unpacked within what the outer's files left of the one budget: both are held at once
-        return read(entries.getValue(inner), budget - entries.values.sumOf { it.size.toLong() })
+        val left = budget - entries.values.sumOf { it.size.toLong() }
+        val one = inner.singleOrNull()
+        if (one != null) return if (SogouContainer.isContainer(entries.getValue(one))) entries else read(entries.getValue(one), left)
+        // several: a FlorisBoard repository's theme beside its keyboard layouts
+        if (inner.size > MAX_INNER || inner.any { !it.endsWith(".flex", ignoreCase = true) }) return entries
+        return theme(inner.sorted().map(entries::getValue), left) ?: entries
+    }
+
+    // the first with a theme: a broken one is passed over for the next, and told where none opens
+    private fun theme(flexes: List<ByteArray>, budget: Long): Map<String, ByteArray>? {
+        var opened = false
+        var first: SkinError? = null
+        for (b in flexes) {
+            try {
+                val inside = read(b, budget)
+                if (SkinConverter.folder(inside.keys) != null) return inside
+                opened = true
+            } catch (e: SkinError) {
+                first = first ?: e
+            }
+        }
+        if (!opened) first?.let { throw it }
+        return null
     }
 
     // a skin's own file that is a ZIP; not a 仓, 手心 or APK one, whose name says it is not supported
     private val INNER = setOf("flex", "bds", "bdi", "bda", "ssf", "it")
+
+    private const val MAX_INNER = 8
 
     private fun bytes(input: InputStream): ByteArray {
         val out = ByteArrayOutputStream()

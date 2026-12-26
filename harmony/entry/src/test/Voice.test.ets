@@ -38,7 +38,7 @@ class Run implements VoiceRun {
 }
 
 function done(outcome: string, engine: string, version: number, said: string = ''): VoiceDone {
-  return { outcome: outcome, engine: engine, version: version, replaced: '', said: said };
+  return { outcome: outcome, engine: engine, version: version, said: said };
 }
 
 function speed(threads: number, decode: number, mhz: number, asked: boolean = false): VoiceSpeed {

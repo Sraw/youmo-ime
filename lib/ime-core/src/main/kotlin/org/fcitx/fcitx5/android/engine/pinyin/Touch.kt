@@ -71,9 +71,9 @@ class KeyBoxes(private val keys: Map<Char, Box>) {
         return Near(d, (o.cx - k.cx) / k.w, (o.cy - k.cy) / k.h, o.w / k.w, o.h / k.h)
     }
 
-    /** Null if no key types [hit]. */
+    /** Null if no key types [hit], or one of no size. */
     fun touch(hit: Char, x: Float, y: Float): Touch? {
-        val k = keys[hit] ?: return null
+        val k = keys[hit]?.takeIf { it.w > 0 && it.h > 0 } ?: return null
         return Touch((x - k.cx) / k.w, (y - k.cy) / k.h, k.w, k.h, aroundOf(hit))
     }
 

@@ -177,7 +177,7 @@ class KeysEverywhereUatTest {
             val bubble = h.popupChoices().map { it.text }.filter { it.isNotEmpty() }
             finger.up(h.at(k, dy = -k.height * 1.5f))
             h.idle()
-            // sent as a key on the full keyboard, committed as it is on 14 键 (GroupedKeyboard.resolve)
+            // sent as a key on the full keyboard, committed as it is on 14 键
             return bubble to (h.sent().lastOrNull() ?: "committed ${h.field.text}")
         }
         prefs.set(internal.keyLists, keyLists(mapOf(KeyId("full/q") to UserList(false, listOf("1", "Q"), First.Literal("Q")))).serialize())

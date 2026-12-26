@@ -4,53 +4,15 @@ import { preferences } from '@kit.ArkData';
 import type {
   SwipeAdded, SwipeCommandGroup, SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
 } from 'libyoumo_ohos.so';
+import { commandKnown, commandName } from './CommandNames';
 import { SHUANGPIN, STROKE } from './InputMethods';
 import { LayoutEntry } from './Layouts';
 import { PET_ACTIONS } from './FxSettings';
 import { DRAWS_GLIDE, KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings, SWIPE_DOWN, SWIPE_DOWN_AT, SWIPE_UP, SWIPE_UP_AT } from './Settings';
 
-// KeyShortcutLooks' names and short marks, by KeyCommand's keys in its order
-export const COMMANDS: string[][] = [
-  ['select_all', '全选', '全选'], ['copy', '复制', '复制'], ['cut', '剪切', '剪切'], ['paste', '粘贴', '粘贴'],
-  ['undo', '撤销', '撤销'], ['redo', '重做', '重做'], ['clear', '清除', '清除'], ['restore', '恢复刚删除的', '恢复'],
-  ['repeat_commit', '重复上屏', '重复'], ['cursor_left', '光标左移', '左移'], ['cursor_right', '光标右移', '右移'],
-  ['cursor_up', '光标上移', '上移'], ['cursor_down', '光标下移', '下移'],
-  ['field_start', '光标到开头', '开头'], ['field_end', '光标到结尾', '结尾'], ['select_to_start', '选中至文首', '选首'],
-  ['select_to_end', '选中至文尾', '选尾'], ['edit_menu', '编辑菜单', '编辑'], ['swipe_select', '滑选', '滑选'],
-  ['panel', '打开 ⋯ 面板', '面板'], ['clipboard', '剪贴板', '剪贴'], ['quick_input', '快速输入', '快速'], ['emoji', '表情', '表情'], ['voice', '语音输入', '语音'],
-  ['symbols', '符号面板', '符号'], ['number_pad', '数字键盘', '数字'], ['chaizi', '拆字', '拆字'],
-  ['trad_simp', '切简繁', '简繁'], ['full_width', '全角', '全角'], ['punctuation', '中英文标点', '标点'],
-  ['candidate_reading', '候选词注音', '注音'], ['handwriting', '手写', '手写'], ['floating', '悬浮键盘', '悬浮'],
-  ['choose_keyboard', '切键盘', '键盘'], ['switch_input_method', '切输入法', '切换'],
-  ['choose_input_method', '选输入法', '输入法'], ['hide_keyboard', '收起键盘', '收起'],
-  ['stroke_h', '笔画：横', '横'], ['stroke_s', '笔画：竖', '竖'], ['stroke_p', '笔画：撇', '撇'], ['stroke_n', '笔画：点', '点'],
-  ['stroke_z', '笔画：折', '折'], ['filter_kind', '切换笔画/声调筛选', '调笔'],
-  ['singles', '全/单（只列单字）', '单'], ['tone_1', '一声', 'ˉ'], ['tone_2', '二声', 'ˊ'],
-  ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具'],
-  ['candidate_2', '选第二个候选', '第二'], ['candidate_3', '选第三个候选', '第三'], ['new_line', '换行', '换行'],
-  ['delete_word', '删除前一个词', '删词'], ['kaomoji', '颜文字', '颜文'], ['clipboard_favorites', '剪贴板收藏', '收藏'],
-  ['switch_language', '中英切换', '中英'], ['im_pinyin', '切到拼音', '拼音'], ['im_shuangpin', '切到双拼', '双拼'],
-  ['im_wubi', '切到五笔', '五笔'], ['im_cangjie', '切到仓颉', '仓颉'], ['im_ziranma', '切到自然码', '自然'],
-  ['im_erbi', '切到二笔', '二笔'], ['im_wubi_pinyin', '切到五笔拼音', '五拼'], ['im_stroke', '切到笔画', '笔画'],
-  ['im_english', '切到英文', '英文'], ['one_handed', '单手模式', '单手'], ['key_sound', '按键音', '按键音'],
-  ['vibration', '振动', '振动'], ['voice_board', '悬浮语音键盘', '语音盘']
-];
-
-// the commands' picker's tabs, by KeyCommand's groups' keys
-const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标'], ['panel', '面板'],
-  ['keyboard', '键盘'], ['switch', '开关'], ['stroke', '笔画声调']]);
-
-export function commandGroupName(key: string): string {
-  return COMMAND_GROUPS.get(key) ?? key;
-}
-
 // the tab [command] is on; -1: on none
 export function tabOfCommand(groups: SwipeCommandGroup[], command: string): number {
   return groups.findIndex((g: SwipeCommandGroup) => g.commands.includes(command));
-}
-
-export function commandName(key: string): string {
-  return COMMANDS.find((c: string[]) => c[0] === key)?.[1] ?? key;
 }
 
 // a two-finger gesture's command as its page says it: [offered] what the keyboard does here, another platform's noted
@@ -58,14 +20,10 @@ export function gestureSaid(key: string, offered: string[]): string {
   if (key === 'none') {
     return '无';
   }
-  if (!COMMANDS.some((c: string[]) => c[0] === key)) {
+  if (!commandKnown(key)) {
     return '新版本的命令';
   }
   return offered.includes(key) ? commandName(key) : `${commandName(key)}（鸿蒙上用不了）`;
-}
-
-export function commandMark(key: string): string {
-  return COMMANDS.find((c: string[]) => c[0] === key)?.[2] ?? '';
 }
 
 const TITLES: Map<string, string> = new Map([['full', '全键盘'], ['t9', '九键'], ['g14', '14 键'], ['g18', '18 键'],

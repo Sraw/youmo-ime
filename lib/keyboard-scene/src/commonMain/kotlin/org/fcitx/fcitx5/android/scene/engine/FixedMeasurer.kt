@@ -12,9 +12,8 @@ import org.fcitx.fcitx5.android.scene.Box
  * in from each side, cap height 0.7, descenders 0.2; the font's extent 1.05 above, 0.3 below. Widths go by
  * UTF-16 unit: a character past the BMP (😀, 𠀀) counts twice; no test measures one.
  *
- * The engine's tests' (their snapshots are of it), and what the theme maker's library measures by where
- * its caller has no canvas (node: the library's own tests, which hold its scenes to those snapshots and
- * its drawing to the app's): one measurer, so the three draw the same scenes.
+ * The engine's tests' (their snapshots are of it), and what the app measures by where it has no
+ * canvas: a layout's thumbnail, and the checks of a layout or theme being imported.
  */
 object FixedMeasurer : TextMeasurer {
     override fun measure(text: String, font: String, weight: Int, size: Double): TextMetrics {

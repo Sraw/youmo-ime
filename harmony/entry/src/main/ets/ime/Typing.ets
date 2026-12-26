@@ -1,5 +1,5 @@
 // The keyboard's side of typing: keys to the Rust engine (libyoumo_ohos.so), its reply applied to the field. The
-// engine is made on this thread at the first key and used on it alone (the binding refuses other threads).
+// engine is made on this thread as a field opens and used on it alone (the binding refuses other threads).
 import BuildProfile from 'BuildProfile';
 import { deviceInfo, pasteboard } from '@kit.BasicServicesKit';
 import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@kit.IMEKit';
@@ -41,7 +41,7 @@ import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
 import { otherWork } from '../common/TrialLists';
 import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
-import { commandName } from '../common/KeySwipes';
+import { commandName } from '../common/CommandNames';
 import { Field } from './Field';
 import { EmojiShows } from './EmojiShows';
 import { FontGaps, FontGapsMemory } from './FontGaps';
@@ -2337,8 +2337,8 @@ export class Typing {
     return true;
   }
 
-  /** name as the engine takes it; plain what it types without one; tap where the finger touched it. */
-  /** [picked]: a swipe's or a long press's, which Chinese types as it is, no key of its code. */
+  /** name as the engine takes it; plain what it types without one; tap where the finger touched it.
+   *  [picked]: a swipe's or a long press's, which Chinese types as it is, no key of its code. */
   static key(name: string, plain: string = name, tap?: KeyTap, picked: boolean = false): void {
     // between fields: the engine would learn what no field takes
     if (Typing.client === undefined) {
@@ -4688,12 +4688,12 @@ export class Typing {
     return Typing.opened();
   }
 
-  /** The app's clipboard page (the clip's editor with id), or its new quick phrase filled in with the clip. */
   /** 分享: the app shows the system's panel, which the keyboard may not. */
   static shareClip(id: number): void {
     Typing.openApp('', { 'share': id });
   }
 
+  /** The app's clipboard page (the clip's editor with id), or its new quick phrase filled in with the clip. */
   static openClip(id?: number, asPhrase: boolean = false): void {
     Typing.openApp(asPhrase ? PHRASES_PAGE : CLIPBOARD_PAGE, id === undefined ? {} : { 'clip': id });
   }

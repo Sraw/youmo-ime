@@ -1,8 +1,8 @@
 //! Kotlin `ThemeFileName`: which picked files are themes, and which skins.
 
-/// `cskin`, `sxi`, `apk`, `pack` only to be told they are not supported, not "no theme file".
-const SKINS: [&str; 13] =
-    ["bds", "bdi", "bda", "ssf", "it", "flex", "yaml", "yml", "zip", "cskin", "sxi", "apk", "pack"];
+/// `cskin`, `hskin`, `sxi`, `apk`, `pack` only to be told they are not supported, not "no theme file".
+const SKINS: [&str; 15] =
+    ["bds", "bdi", "bda", "ssf", "it", "flex", "yaml", "yml", "zip", "qisx", "cskin", "hskin", "sxi", "apk", "pack"];
 
 /// Lowered; "" for none.
 pub fn extension(name: &str) -> String {

@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.scene.skin.Pixels
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +40,12 @@ class AndroidSkinCodecTest {
         // refused from its size alone
         assertNull(AndroidSkinCodec.image(header(5000, 5000)))
         assertNull(AndroidSkinCodec.image("not an image".toByteArray()))
+    }
+
+    @Test
+    fun whatIsNoFontDoesNotRead() {
+        assertFalse(AndroidSkinCodec.fontReads("not a font".toByteArray()))
+        assertFalse(AndroidSkinCodec.fontReads(ByteArray(0)))
     }
 
     @Test

@@ -402,6 +402,16 @@ class ThemeSkinImportTest : ThemePackFixture() {
         return ThemeFilesManager.converted(conversion, ThemeManager.getAllThemes())
     }
 
+    // "line 3: no such colour" tells one who gave a skin nothing
+    @Test
+    fun aThemeRefusedOfASkinIsSaidOfTheSkin() {
+        val c = SkinImport.convert(baidu().inputStream(), "sea.bds", FakeCodec)
+        val broken = SkinConversion(c.name, c.themeXml.replace("<style", "<style what"), c.files, c.notes, emptyMap(), "")
+        val e = runCatching { ThemeFilesManager.converted(broken, ThemeManager.getAllThemes()) }.exceptionOrNull()!!
+        assertEquals(appContext.getString(R.string.exception_skin_unusable), e.message)
+        assertFalse(unpacking.listFiles().orEmpty().any { it.list().orEmpty().isNotEmpty() })
+    }
+
     @Test
     fun aSkinsLayoutsAreLeftOutUnlessTaken() {
         ThemeFilesManager.versionName = "0.6.3"
@@ -461,5 +471,9 @@ class ThemeSkinImportTest : ThemePackFixture() {
     fun aSkinNamedAsABuiltInThemeIsToldApart() {
         assertEquals("nord（皮肤）", skin(baidu(name = "nord")).getOrThrow().staged.name)
         assertEquals("sea", skin(baidu(name = "sea")).getOrThrow().staged.name)
+        for (old in BuiltinThemeFiles.LEGACY.keys) {
+            val name = skin(baidu(name = old)).getOrThrow().staged.name
+            assertTrue(old, name == old || name == "$old（皮肤）")
+        }
     }
 }

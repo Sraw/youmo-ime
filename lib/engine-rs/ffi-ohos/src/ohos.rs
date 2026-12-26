@@ -39,6 +39,7 @@ use youmo_typist::common_words;
 use youmo_typist::menu;
 use youmo_typist::methods::{self, Named};
 use youmo_typist::opener::Opener as Policy;
+use youmo_typist::phrases;
 use youmo_typist::rare_chars::{Level as RareLevel, RarePage, Row, Search};
 use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::typist::{
@@ -1857,6 +1858,30 @@ pub fn format_common_words(list: Vec<CommonWord>, file: String) -> Result<String
 #[napi(catch_unwind)]
 pub fn picked_text(bytes: Uint8Array) -> Result<String> {
     word_lists::picked_text(&bytes).map_err(failed)
+}
+
+/// An import's phrases to go after the list, how many more had no room, and the most a list is filled to.
+#[napi(object)]
+pub struct CustomPhrasesImport {
+    pub added: Vec<CustomPhrase>,
+    pub over: u32,
+    pub most: u32,
+}
+
+/// [bytes], a file the user picked, as far as [list] does not have its phrases yet; throws for one that is no text.
+#[napi(catch_unwind)]
+pub fn import_custom_phrases(list: Vec<CustomPhrase>, bytes: Uint8Array) -> Result<CustomPhrasesImport> {
+    let list: Vec<PhraseLine> =
+        list.into_iter().map(|p| PhraseLine { key: p.key, order: p.order, value: p.value }).collect();
+    let made = phrases::import_phrases(&list, &bytes).map_err(failed)?;
+    let added = made.added.into_iter().map(|p| CustomPhrase { key: p.key, order: p.order, value: p.value }).collect();
+    Ok(CustomPhrasesImport { added, over: made.over as u32, most: phrases::MAX_PHRASES as u32 })
+}
+
+/// The place [typed] in the phrase page's field: 1 for no number and for 0.
+#[napi(catch_unwind)]
+pub fn phrase_order_typed(typed: String) -> i32 {
+    youmo_engine::phrase::CustomPhrases::order_typed(&typed)
 }
 
 /// [phrases] as the phrase file, for [custom_phrases] and `Engine.setAdditions`.

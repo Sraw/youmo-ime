@@ -1092,6 +1092,19 @@ export function putList(host: string, common: boolean, was: string, text: string
 /** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
 export function pickedText(bytes: Uint8Array): string;
 
+/** An import's phrases to go after the list, how many more had no room, and the most a list is filled to. */
+export interface CustomPhrasesImport {
+  added: CustomPhrase[];
+  over: number;
+  most: number;
+}
+
+/** bytes, a file the user picked, as far as list does not have its phrases yet. Throws for one that is no text. */
+export function importCustomPhrases(list: CustomPhrase[], bytes: Uint8Array): CustomPhrasesImport;
+
+/** The place typed in the phrase page's field: 1 for no number and for 0. */
+export function phraseOrderTyped(typed: string): number;
+
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 
@@ -2332,13 +2345,22 @@ export interface KeyboardChoice {
 export interface KeyboardChoices {
   choices: KeyboardChoice[];
   now: string;
+  /** Typed on the nine keys, the app's or a layout of the user's. */
+  nine: boolean;
+}
+
+/** A keyboard of 每个键盘单独设置: board its id in board_styles; splits: false for one that takes no split. */
+export interface StyleBoard {
+  board: string;
+  name: string;
+  splits: boolean;
 }
 
 /** 布局's page over the data directory's layouts/<id>.xml and the settings as they were when it was made: one for each
  *  listing, question or change. Writes go through <id>.xml.tmp, as DataFiles' do. */
 export class LayoutPage {
   /** home the data directory; settings the stored text of each of the page's keys (the keyboards, the layouts,
-   *  keyboard_layouts_offered), those not set left out; scheme 双拼's by the engine's name. Throws where the files cannot
+   *  keyboard_layouts_offered), those not set left out; scheme 双拼's as stored. Throws where the files cannot
    *  be listed. */
   constructor(home: string, settings: Record<string, string>, scheme: string);
   /** The app's boards first, then the user's by name. */
@@ -2362,6 +2384,10 @@ export class LayoutPage {
   /** im an input method: its 键盘's choices; null where there is nothing to choose. */
   keyboards(im: string): KeyboardChoices | null;
   choose(im: string, value: string): LayoutPut[];
+  /** 每个键盘单独设置's keyboards, those the input methods `methods` are typed on marked. */
+  styleBoards(methods: string[]): StyleBoard[];
+  /** The ids of the user's layouts that take a split. */
+  splitting(): string[];
 }
 
 export interface QuickPhrase {
@@ -2630,6 +2656,8 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
+  // whether the user has left the import: a skin's conversion ends, and leaves nothing
+  letGo: () => boolean;
 }
 
 export interface ThemeVersions {
@@ -3255,6 +3283,21 @@ export interface SwipeAdded {
   long: string;
   full: boolean;
 }
+
+/** Of a command its key, name and short mark; of a group of them its key and name, no mark. */
+export interface CommandName {
+  key: string;
+  name: string;
+  mark: string;
+}
+
+export interface CommandNames {
+  commands: CommandName[];
+  groups: CommandName[];
+}
+
+/** Every command there is, those not done here too, and the groups. */
+export function commandNames(): CommandNames;
 
 /** KeyCommand's group (its key: 'edit', 'cursor', 'panel', 'keyboard', 'switch', 'stroke') and its commands' keys. */
 export interface SwipeCommandGroup {

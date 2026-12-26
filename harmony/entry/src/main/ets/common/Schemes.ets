@@ -1,9 +1,9 @@
 // The user's 双拼 schemes as this side reads them: the files are the keyboard's own (`shuangpin` beside its learning), and
 // what they say is the engine's library's (scheme_page).
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { boardFallback, schemeDelete, SchemeInUse, schemeInUse, SchemeKept, schemeName, SchemeRow, schemeRows } from 'libyoumo_ohos.so';
+import { boardFallback, readLayout, schemeDelete, SchemeInUse, schemeInUse, SchemeKept, schemeName, SchemeRow, schemeRows } from 'libyoumo_ohos.so';
 import { optionIn, SEMICOLON_SCHEMES, SHUANGPIN_SCHEME } from './InputMethods';
-import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, LayoutWrite } from './Layouts';
+import { afterScheme, CUSTOM, keyboardPuts, layoutsIn, LayoutWrite } from './Layouts';
 import { Settings, SettingsStore } from './Settings';
 
 const DOMAIN = 0x5970;
@@ -57,8 +57,17 @@ export function schemeRemoved(dir: string, r: SchemeRow, use: (stored: string) =
 }
 
 /** Once a scheme is chosen or its keys changed: what it does not offer is stored as the keyboard drawn for it, as Android does. */
-export function schemeChosen(store: SettingsStore | undefined, s: Settings, layouts: LayoutEntry[]): LayoutWrite[] {
+export function schemeChosen(store: SettingsStore | undefined, s: Settings): LayoutWrite[] {
   schemeRead(store, optionIn(s.options, SHUANGPIN_SCHEME));
   const back = s.shuangpinKeyboard === CUSTOM ? null : boardFallback(s.shuangpinKeyboard, s.scheme);
-  return back !== null ? keyboardPuts('shuangpin', back, '') : afterScheme(s, layouts);
+  if (back !== null || store === undefined) {
+    return back === null ? [] : keyboardPuts('shuangpin', back, '');
+  }
+  try {
+    return afterScheme(s, layoutsIn(store.dataFiles, readLayout));
+  } catch (e) {
+    // not listed now: the user's stays chosen
+    hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+    return [];
+  }
 }

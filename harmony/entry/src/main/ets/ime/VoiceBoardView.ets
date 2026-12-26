@@ -4,7 +4,7 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 import { LengthMetricsUnit } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { KeyTouches, keyStyle, SceneLayout, TouchAct, TouchPoint, voiceBoardIcon } from 'libyoumo_ohos.so';
-import { commandName } from '../common/KeySwipes';
+import { commandName } from '../common/CommandNames';
 import { BarIcon } from './CandidateBar';
 import { Env, KeyboardActs } from './KeyboardActs';
 import { KeyFeedback, pressFeel } from './KeyFeedback';

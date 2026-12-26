@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::glide::Ways;
 use crate::key_lists::KeyLists;
-use crate::key_resolver::{BesideOne, KeyResolver, KeyState, ResolvedKey};
+use crate::key_resolver::{BesideOne, KeyResolver, KeyState, ResolvedKey, on_a_letter};
 use crate::shortcut::KeyCommand;
 use crate::slot_marks;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way as SlotWay};
@@ -20,79 +20,6 @@ use youmo_scene::keys::{Form, KeyId, KeyboardVariant, nine_one};
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::model::Popup;
 use youmo_scene::wire::{self, LayoutText};
-
-/// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 69] = [
-    (KeyCommand::SelectAll, "全选"),
-    (KeyCommand::Copy, "复制"),
-    (KeyCommand::Cut, "剪切"),
-    (KeyCommand::Paste, "粘贴"),
-    (KeyCommand::Undo, "撤销"),
-    (KeyCommand::Redo, "重做"),
-    (KeyCommand::Clear, "清除"),
-    (KeyCommand::Restore, "恢复"),
-    (KeyCommand::RepeatCommit, "重复"),
-    (KeyCommand::CursorLeft, "左移"),
-    (KeyCommand::CursorRight, "右移"),
-    (KeyCommand::CursorUp, "上移"),
-    (KeyCommand::CursorDown, "下移"),
-    (KeyCommand::FieldStart, "开头"),
-    (KeyCommand::FieldEnd, "结尾"),
-    (KeyCommand::SelectToStart, "选首"),
-    (KeyCommand::SelectToEnd, "选尾"),
-    (KeyCommand::EditMenu, "编辑"),
-    (KeyCommand::SwipeSelect, "滑选"),
-    (KeyCommand::Panel, "面板"),
-    (KeyCommand::Clipboard, "剪贴"),
-    (KeyCommand::QuickInput, "快速"),
-    (KeyCommand::Emoji, "表情"),
-    (KeyCommand::Voice, "语音"),
-    (KeyCommand::Symbols, "符号"),
-    (KeyCommand::NumberPad, "数字"),
-    (KeyCommand::Chaizi, "拆字"),
-    (KeyCommand::TradSimp, "简繁"),
-    (KeyCommand::FullWidth, "全角"),
-    (KeyCommand::Punctuation, "标点"),
-    (KeyCommand::CandidateReading, "注音"),
-    (KeyCommand::Handwriting, "手写"),
-    (KeyCommand::Floating, "悬浮"),
-    (KeyCommand::ChooseKeyboard, "键盘"),
-    (KeyCommand::SwitchInputMethod, "切换"),
-    (KeyCommand::ChooseInputMethod, "输入法"),
-    (KeyCommand::HideKeyboard, "收起"),
-    (KeyCommand::StrokeHeng, "横"),
-    (KeyCommand::StrokeShu, "竖"),
-    (KeyCommand::StrokePie, "撇"),
-    (KeyCommand::StrokeDian, "点"),
-    (KeyCommand::StrokeZhe, "折"),
-    (KeyCommand::FilterKind, "调笔"),
-    (KeyCommand::Singles, "单"),
-    (KeyCommand::Tone1, "ˉ"),
-    (KeyCommand::Tone2, "ˊ"),
-    (KeyCommand::Tone3, "ˇ"),
-    (KeyCommand::Tone4, "ˋ"),
-    (KeyCommand::Toolbar, "工具"),
-    (KeyCommand::Candidate2, "第二"),
-    (KeyCommand::Candidate3, "第三"),
-    (KeyCommand::NewLine, "换行"),
-    (KeyCommand::DeleteWord, "删词"),
-    (KeyCommand::Kaomoji, "颜文"),
-    (KeyCommand::ClipboardFavorites, "收藏"),
-    (KeyCommand::SwitchLanguage, "中英"),
-    (KeyCommand::ImPinyin, "拼音"),
-    (KeyCommand::ImShuangpin, "双拼"),
-    (KeyCommand::ImWubi, "五笔"),
-    (KeyCommand::ImCangjie, "仓颉"),
-    (KeyCommand::ImZiranma, "自然"),
-    (KeyCommand::ImErbi, "二笔"),
-    (KeyCommand::ImWubiPinyin, "五拼"),
-    (KeyCommand::ImStroke, "笔画"),
-    (KeyCommand::ImEnglish, "英文"),
-    (KeyCommand::OneHanded, "单手"),
-    (KeyCommand::KeySound, "按键音"),
-    (KeyCommand::KeyVibration, "振动"),
-    (KeyCommand::VoiceBoard, "语音盘"),
-];
 
 /// yyyyMMddHHmmss, the local time.
 pub fn now_of(clock: i64) -> Now {
@@ -144,7 +71,7 @@ pub fn marks(
     ways: (bool, bool),
     done: &[KeyCommand],
 ) -> Option<String> {
-    marks_listed(layout, punctuation, swipes, "", clock, ways, done)
+    marks_listed(layout, punctuation, swipes, "", clock, false, ways, done)
 }
 
 /// What the keys of `layout` are set to press ([KeyResolver::pressed]), `on` the ways up, down, left and right.
@@ -186,18 +113,20 @@ fn nine_ones_key(lists: &str) -> KeyResolver {
     KeyResolver::new(KeyboardVariant::new(Form::Nine), lists, SwipeSlots::default(), vec![node], clock)
 }
 
-/// As [marks], a key's first as the user's `lists` has it where they set one.
+/// As [marks], a key's first as the user's `lists` has it where they set one; with `letter_corners` a letter key's is the
+/// letter ([KeyState::letter_corners]).
 pub fn marks_listed(
     layout: &LayoutText,
     punctuation: HashMap<String, String>,
     swipes: &str,
     lists: &str,
     clock: i64,
+    letter_corners: bool,
     (up, down): (bool, bool),
     done: &[KeyCommand],
 ) -> Option<String> {
     let slots = SwipeSlots::parse(swipes);
-    let texts: OMap<KeyCommand, String> = NAMES.map(|(c, name)| (c, name.into())).into();
+    let texts: OMap<KeyCommand, String> = KeyCommand::marks();
     let corners: HashMap<KeyId, Option<String>> = listed(layout, lists, false, &punctuation, clock)
         .into_iter()
         .map(|(name, key)| (KeyId::of(&name), key.corner.clone()))
@@ -208,6 +137,7 @@ pub fn marks_listed(
         up,
         done,
     ) {
+        SwipeSlot::First if letter_corners && on_a_letter(id) => Way::Mark(slot_marks::symbol(id.key())),
         SwipeSlot::First => match corners.get(id) {
             None => Way::First,
             Some(Some(corner)) => Way::Mark(slot_marks::symbol(corner)),
@@ -271,17 +201,30 @@ mod tests {
     fn the_users_lists_draw_their_firsts() {
         let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
         let lists = "@2\nfull/q\tset\t:Q\tq\tQ\nfull/w\toff";
-        let drawn = marks_listed(&l, HashMap::new(), "", lists, 0, BOTH, &DONE).unwrap();
+        let drawn = marks_listed(&l, HashMap::new(), "", lists, 0, false, BOTH, &DONE).unwrap();
         for mark in [r#""full/q:up": {"symbol": "Q"}"#, r#""full/w:up": {}"#, r#""full/e:up": {"symbol": "3"}"#] {
             assert!(drawn.contains(mark), "{mark} in {drawn}");
         }
         assert_eq!(
-            marks_listed(&l, HashMap::new(), "", "", 0, BOTH, &DONE),
+            marks_listed(&l, HashMap::new(), "", "", 0, false, BOTH, &DONE),
             marks(&l, HashMap::new(), "", 0, BOTH, &DONE)
         );
         let q = listed(&l, lists, false, &HashMap::new(), 0);
         assert_eq!(q.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["full/q", "full/w"]);
         assert!(q[1].1.popup.is_none());
+    }
+
+    #[test]
+    fn a_letters_corner_is_the_letter_where_the_face_is_not() {
+        let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
+        // Q's up presses /, W's first is off
+        let own = "@1\tfirst-up\nfull/q.up\tpress_u002f";
+        let drawn = marks_listed(&l, HashMap::new(), own, "@2\nfull/w\toff", 0, true, BOTH, &DONE).unwrap();
+        for mark in
+            [r#""full/q:up": {"symbol": "/"}"#, r#""full/w:up": {"symbol": "w"}"#, r#""full/e:up": {"symbol": "e"}"#]
+        {
+            assert!(drawn.contains(mark), "{mark} in {drawn}");
+        }
     }
 
     #[test]

@@ -654,7 +654,7 @@ mod tests {
     // @Uat("KB-393")
     #[test]
     fn every_command_is_read_back_as_stored() {
-        for (command, key, _) in KeyCommand::ALL {
+        for (command, key, ..) in KeyCommand::ALL {
             let stored = format!("@1\tfirst-up\nfull/q.up\t{key}\nfull/q.up.look\ttext\nfull/w.down\t{key}");
             let slots = SwipeSlots::parse(&stored);
             assert_eq!(slots.resolve("full/q", true), SwipeSlot::Command { command, as_text: true, label: None });

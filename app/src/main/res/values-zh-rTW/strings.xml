@@ -188,12 +188,12 @@
     <string name="exception_skin_sogou_encrypted">這個搜狗皮膚讀不出來（檔案可能不完整或是新的格式）</string>
     <string name="exception_skin_sogou_pc">這是搜狗電腦版的皮膚：裡面沒有鍵盤可以轉換</string>
     <string name="exception_skin_no_keyboard">皮膚裡沒找到鍵盤</string>
+    <string name="exception_skin_unusable">這個皮膚轉換出來的主題不能用</string>
     <string name="exception_skin_unsupported">%1$s 暫不支援匯入</string>
     <string name="skin_format_shouxin">手心輸入法的皮膚</string>
     <string name="skin_format_gboard">Gboard 的主題</string>
-    <string name="skin_format_cang">倉輸入法的皮膚</string>
+    <string name="skin_format_cang">倉、元書輸入法的皮膚</string>
     <string name="skin_format_apk">安裝包（APK）裡的主題</string>
-    <string name="skin_format_sogou_diy">搜狗的自製皮膚（只有圖片和顏色，沒有鍵盤佈局）</string>
     <string name="theme_pack_skin_notes">從其他輸入法的皮膚轉換而來。以下沒有轉過來：</string>
     <string name="theme_pack_skin_note_layout">按鍵的位置和大小（用本輸入法自己的佈局）</string>
     <string name="theme_pack_skin_note_decoration">蓋在鍵盤上的裝飾圖</string>
@@ -213,7 +213,7 @@
     <string name="theme_pack_skin_note_layout_extra">皮膚裡有、本輸入法沒有的鍵（%1$s：數字列、工具列等）</string>
     <string name="theme_pack_skin_note_keyboard_animation">鍵盤出現時的動畫</string>
     <string name="theme_pack_skin_note_frame_animation">影格動畫、GIF、Lottie 和影片</string>
-    <string name="theme_pack_skin_note_font">字型（只有字型名稱、沒有字型檔案，或字型檔案太大）</string>
+    <string name="theme_pack_skin_note_font">字型（只有字型名稱、沒有字型檔案，或字型檔案讀不出、太大）</string>
     <string name="theme_pack_skin_note_toolbar_icons_count">部分工具列和候選列的圖示（%1$d 個沒對上）</string>
     <string name="theme_pack_skin_note_key_icons">部分按鍵圖示（讀不出或太大，用了本輸入法內建的）</string>
     <string name="theme_pack_skin_note_no_dark">深色版（皮膚只有一套，深色版用它的顏色）</string>

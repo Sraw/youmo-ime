@@ -51,7 +51,7 @@ image	d-key-function-n.png	98	148	2097152	false	fb2576ead0328df5
 image	d-key-enter-n.png	98	148	2097152	false	b58bf1e32c9e1ba5
 image	d-qwerty-q-n.png	98	148	2097152	false	69aa5176e8a629a5
 image	board-dark.png	1080	700	16777216	true	277a5925a19f9fb5
-xml	8222
+xml	9071
 <?xml version="1.0" encoding="UTF-8"?>
 <theme xmlns="https://youmo-ime/theme/4" name="Warm Orange" variants="light dark" version="4.0">
   <meta author="Bo" version="1" min-app="0.6.3" preview="preview.png"/>
@@ -87,10 +87,16 @@ xml	8222
     <color name="bar" value="#93918f"/>
     <color name="keyboard" value="#4f3720"/>
     <color name="key" value="#444444"/>
+    <color name="keyText" value="#ffffff"/>
     <color name="keyPressHighlight" value="#33ffffff"/>
     <color name="popupBackground" value="#444444"/>
+    <color name="popupText" value="#ffffff"/>
     <color name="spaceBar" value="#444444"/>
+    <color name="divider" value="alpha(#ffffff, 12%)"/>
     <color name="clipboardEntry" value="#444444"/>
+    <color name="genericActiveBackground" value="#222222"/>
+    <color name="keyHint" value="alpha(#ffffff, 60%)"/>
+    <color name="first" value="#222222"/>
   </colors>
   <picture src="board.png">
     <cut orientation="portrait" file="board.png"/>
@@ -111,6 +117,8 @@ xml	8222
   <style select="key.function:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="key.enter" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="key.enter:pressed" fill="image(l-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
+  <style select="key[role=lang]" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="key[role=lang]:pressed" fill="image(l-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight"/>
   <style select="qwerty/q" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="qwerty/q:pressed" fill="image(l-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
@@ -140,12 +148,14 @@ xml	8222
   <style select="@dark key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="1dp 1dp"/>
   <style select="@dark @compact key" inset="1dp 1dp"/>
   <style select="@dark key:pressed" overlay="@keyPressHighlight"/>
-  <style select="@dark key" fill="image(d-key-n.png, 16 16 16 16, 3x)" color="#331100"/>
+  <style select="@dark key" fill="image(d-key-n.png, 16 16 16 16, 3x)" color="#ffffff"/>
   <style select="@dark key:pressed" fill="image(d-key-p.png, 16 16 16 16, 3x)" overlay="transparent" color="#ffffff"/>
   <style select="@dark key.function" fill="image(d-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="@dark key.function:pressed" fill="image(d-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight" color="#553311" icon-color="#553311"/>
   <style select="@dark key.enter" fill="image(d-key-enter-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
   <style select="@dark key.enter:pressed" fill="image(d-key-enter-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight" color="#553311" icon-color="#553311"/>
+  <style select="@dark key[role=lang]" fill="image(d-key-function-n.png, 16 16 16 16, 3x)" color="#553311" icon-color="#553311"/>
+  <style select="@dark key[role=lang]:pressed" fill="image(d-key-function-n.png, 16 16 16 16, 3x)" overlay="@keyPressHighlight" color="#553311" icon-color="#553311"/>
   <style select="@dark qwerty/q" fill="image(d-qwerty-q-n.png, 0 0 0 0, 3x)"/>
   <style select="@dark qwerty/q:pressed" fill="image(d-qwerty-q-n.png, 0 0 0 0, 3x)" overlay="@keyPressHighlight"/>
   <style select="@dark key mark, @dark key shortcut" color="@keyHint" icon-color="@keyHint"/>

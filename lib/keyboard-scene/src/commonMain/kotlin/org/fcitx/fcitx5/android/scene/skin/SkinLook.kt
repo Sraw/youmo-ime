@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.scene.skin
 
 import org.fcitx.fcitx5.android.scene.theme.SoundKey
+import org.fcitx.fcitx5.android.scene.theme.Values
+import kotlin.math.roundToInt
 
 /** A skin format the converter reads; a new format is one more of these and a line in [SkinConverter.READERS]. */
 interface SkinSource {
@@ -34,7 +36,8 @@ sealed interface SkinFill {
 class SkinKey(
     val fill: SkinFill?,
     val pressed: SkinFill?,
-    val color: Int?,
+    /** Made another where it could not be read on [fill] ([SkinTheme]). */
+    var color: Int?,
     val pressedColor: Int?,
     val icons: Boolean,
     val drawn: Boolean = false,
@@ -83,13 +86,26 @@ class SkinLook(val width: Int) {
     var inset: Pair<Int, Int>? = null
     var candidate: Int? = null
     var first: Int? = null
+
+    /** The first candidate's own ground, where it has one. */
+    var firstFill: Int? = null
     var preedit: Int? = null
     var hintFill: SkinFill? = null
     var hintText: Int? = null
     val sounds = LinkedHashMap<SoundKey, Pair<String, ByteArray>>()
     var font: Pair<String, ByteArray>? = null
 
+    /** The keys' corners in dp, at most a theme's; [capsule]: a theme's `50%`, whatever [radius] is. Set by [corner]. */
     var radius: Double? = null
+        private set
+    var capsule = false
+        private set
+
+    /** Corners of [dp] on the app's key: past half its height they are the ends of a capsule. */
+    fun corner(dp: Double) {
+        capsule = dp >= BaiduNames.ROW_DP / 2
+        radius = dp.coerceIn(0.0, Values.MAX_LENGTH_DP)
+    }
 
     private val iconsByName = LinkedHashMap<String, SkinIcon>()
     private val letters = LinkedHashMap<Char, SkinIcon>()
@@ -114,7 +130,9 @@ class SkinLook(val width: Int) {
 
     /** Kept made small ([SkinIcons.fit]) where [name] is one of the app's; another only told of ([SkinNote.KEY_ICONS]). */
     fun icon(name: String, normal: Pixels, pressed: Pixels?) {
-        if (name in SkinIcons.NAMES) iconsByName[name] = SkinIcon(SkinIcons.fit(normal), pressed?.let { SkinIcons.fit(it) }) else notes += SkinNote.KEY_ICONS
+        if (name !in SkinIcons.NAMES) return notes.plusAssign(SkinNote.KEY_ICONS)
+        val own = SkinIcons.close(SkinIcon(normal, pressed), (SkinIcons.BOX_DP * width / SkinTheme.DP_ACROSS).roundToInt())
+        iconsByName[name] = SkinIcon(SkinIcons.fit(own.normal), own.pressed?.let { SkinIcons.fit(it) })
     }
 
     /** Kept made small, for a letter of a to z (either case, the first given); another left out. */
@@ -204,6 +222,9 @@ class SkinError(val reason: Reason, val detail: String = "", cause: Throwable? =
 
         NO_KEYBOARD,
 
+        /** The theme it became is none this build takes: the detail says why, for the log. */
+        UNUSABLE,
+
         BROKEN,
 
         /** A format told apart and not converted: [detail] is one of [SkinFormat]'s ids. */
@@ -225,10 +246,7 @@ object SkinFormat {
     /** A theme inside an APK. */
     const val APK = "apk"
 
-    /** Sogou's own-made skin: pictures and colours by key kind, no keys' places. */
-    const val SOGOU_DIY = "sogou-diy"
-
-    val ALL = listOf(SHOUXIN, GBOARD, CANG, APK, SOGOU_DIY)
+    val ALL = listOf(SHOUXIN, GBOARD, CANG, APK)
 }
 
 /** All of it is in memory at once, in the input method's process. */

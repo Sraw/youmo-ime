@@ -2,8 +2,8 @@
 
 ## Product rules (decided; do not reopen without the owner)
 
-- **Offline, always.** No network permission, no cloud features, no analytics or crash upload. Two
-  builds only: with the text pack, or with the voice pack too. No on-phone LLM layer beyond the two sentence models.
+- **Offline, always.** No network permission, no cloud features, no analytics or crash upload. One
+  app; the dictionaries and models are signed packs, the text pack and an optional voice pack (basic or enhanced). No on-phone LLM layer beyond the two sentence models.
 - **Accuracy over size.** A 1–2 GB app is acceptable; spend size on accuracy, not on slimming.
 - **The user's words come first.** What the user typed, added or blocked outranks the dictionary:
   a word they keep picking must not stay below one they never picked; a word they typed is theirs
@@ -21,7 +21,7 @@
   dataset's README/data card as well as its LICENSE, and a model's training data. One exception,
   disclosed: the voice packs' polish tagger is trained from non-commercial data, so a
   voice pack is licensed for non-commercial use only (data-and-build.md "Licences of what ships").
-- **Privacy.** Nothing is read from or learned in sensitive fields (`FieldPolicy`; the address bar
+- **Privacy.** Nothing is read from or learned in sensitive fields (the board crate's `policy.rs`; the address bar
   reads around the cursor to suggest and keeps nothing, app.md "Permissions and privacy"); a backup is a
   plain zip, so what an app marks sensitive stays out of it.
 
@@ -58,22 +58,18 @@
 
 ## Comments and KDoc
 
-The code's comments are a large part of its documentation and are written with care:
-
-- **Explain why**, not what: the bug that bit, the Android quirk, the measurement that decided ("on
-  the evaluation set, replacing the decoder's order lost 2.2 points; adding gained 3 to 5").
-- **Class KDoc** says what the thing is and the decisions in it, in plain sentences, naming the
-  classes it works with in `[brackets]`. Read the KDoc of a class before changing it; update it when
-  the change makes it wrong.
-- **Plain English**, short words, concrete examples from the domain (`xiaoxue` 小学 / 小雪) rather
-  than abstractions. Match the density around you: a terse file stays terse.
-- No commented-out code, no TODOs left as placeholders, no changelog in comments (that is git's).
+- **Why only**, never what: the bug that bit, the Android quirk, the hidden coupling. One sentence, two at most.
+- No history, dates, review or design-page numbers, nor what the code or the name already says: git and `dev/` keep the
+  stories, these pages the design and its measurements.
+- A comment the change makes wrong is corrected in the same change.
+- Plain English, short words, an example from the domain (`xiaoxue` 小学 / 小雪) where it helps.
+- No commented-out code, no TODOs left as placeholders.
 
 ## Strings
 
 User-facing text says what the user gets, in their words, not how it works ("错拼和按偏的键", not
 "enable typo model"). Chinese is the first language: write `values-zh-rCN` with care, then
-`values-zh-rTW` and English `values`. Keep the three in step; other locales may lag.
+`values-zh-rTW` and English `values`. Keep the three in step: there are no others.
 
 ## Commits
 
@@ -86,7 +82,8 @@ User-facing text says what the user gets, in their words, not how it works ("错
 - One concern per commit; review fixes may be their own commit (`Review fixes: …`).
 - Commit email `15711730+Sraw@users.noreply.github.com`. Agent-made commits end with the agent's
   `Co-Authored-By:` (and session) trailer.
-- Branch: work lands on `main`; there are no long-lived branches.
+- Branch: a version's work is on `dev/<x.y.z>`, each feature on `feat/<xyz>-<name>`, merged into it once reviewed and deleted
+  after. `main` is what is released: the dev branch goes there with the release, and a push there publishes the web makers.
 
 ## Review
 

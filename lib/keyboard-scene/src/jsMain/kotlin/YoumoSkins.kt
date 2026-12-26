@@ -65,7 +65,7 @@ object YoumoSkins {
     fun skinUnsupported(fileName: dynamic, names: dynamic): String? = SkinConverter.unsupported(text(fileName, "fileName"), names(names))
 
     /** Whether a reader takes the files [names] as they are: a ZIP that is a skin, not one holding one (SkinZip.readSkin). */
-    fun skinTaken(names: dynamic): Boolean = names(names).let { n -> SkinConverter.READERS.any { it.first(n) } }
+    fun skinTaken(names: dynamic): Boolean = SkinConverter.folder(names(names)) != null
 
     /**
      * [entries] (`[{name, bytes}]`, a skin's files) as SkinConverter.open gives a reader them: `{ok, entries}`, else
@@ -94,25 +94,35 @@ object YoumoSkins {
     }
 
     /**
-     * [entries] as [skinOpen] gave them, converted ([SkinConverter.convertOpened]); [decoded] `{name: {width, height,
-     * data}}` (RGBA not premultiplied, ImageData's) its images the page decoded, [fileName] the file's own name,
-     * [layoutSources] the app's boards and fragments (`{layouts, fragments}`, each text by id).
+     * [entries] as [skinOpen] gave them, converted ([SkinConverter.convertOpened]); [decoded] by name what the page read
+     * of its files: an image as `{width, height, data}` (RGBA not premultiplied, ImageData's), a font as `{font: whether
+     * it opens}`, null what reads as neither; [fileName] the file's own name, [layoutSources] the app's boards and
+     * fragments (`{layouts, fragments}`, each text by id). Files asked for that [decoded] does not tell of are all that
+     * is answered, `{ok: false, wanted: [name]}`: to be read and asked again, so a skin's other pictures never are.
      * `{ok, name, themeXml, themeXmlWithLayouts, files: [{name, bytes} | {name, width, height, rgba, maxBytes, shrink}],
      * layouts: [{id, xml}], notes: [{id, args}]}`, else `{ok: false, reason, detail}`.
      */
     fun convertSkin(entries: dynamic, decoded: dynamic, fileName: dynamic, layoutSources: dynamic): dynamic = skinChecked {
         val (files, names) = skinEntries(entries)
+        val wanted = LinkedHashSet<String>()
+
+        fun read(bytes: ByteArray): dynamic {
+            val name = names.get(bytes) as? String ?: return null
+            if (decoded[name] === undefined) wanted += name
+            return member(decoded, name)
+        }
         val platform = object : SkinPlatform {
-            override fun image(bytes: ByteArray): SkinImage? {
-                val name = names.get(bytes) as? String ?: return null
-                return pixels(member(decoded, name))?.let(::PixelsImage)
-            }
+            override fun image(bytes: ByteArray): SkinImage? = pixels(read(bytes))?.let(::PixelsImage)
+
+            override fun fontReads(bytes: ByteArray): Boolean = member(read(bytes), "font") != false
 
             override fun legacyText(bytes: ByteArray): String = gb18030(bytes)
 
             override fun layoutSources(): LayoutCheck.Sources = LayoutCheck.Sources(texts(layoutSources.layouts), texts(layoutSources.fragments))
         }
-        val c = SkinConverter.convertOpened(files, platform, text(fileName, "fileName"))
+        val converted = runCatching { SkinConverter.convertOpened(files, platform, text(fileName, "fileName")) }
+        if (wanted.isNotEmpty()) return@skinChecked obj("ok" to false, "wanted" to wanted.toTypedArray())
+        val c = converted.getOrThrow()
         obj(
             "ok" to true, "problems" to emptyArray<dynamic>(), "warnings" to emptyArray<dynamic>(),
             "name" to c.name, "themeXml" to c.themeXml, "themeXmlWithLayouts" to c.themeXmlWithLayouts,

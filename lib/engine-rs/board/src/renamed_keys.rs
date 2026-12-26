@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A pack's key settings copied from old to new names as its layout is converted, the old kept (ime-core's
-//! `RenamedKeys`); never over the user's; None where nothing changes or the text is not this version's.
+//! A pack's key settings copied from old to new names as its layout is converted, the old kept; never over the user's; None where nothing changes or the text is not this version's.
 
 use youmo_scene::keys::KeyId;
 
@@ -150,7 +149,6 @@ pub fn swipes_as_they_are(text: &str) -> Option<String> {
 mod tests {
     use super::*;
 
-    // as ime-core's
     #[test]
     fn a_later_versions_command_goes_along_to_the_new_name() {
         let renames = vec![("full/q".to_string(), "own/q".to_string())];

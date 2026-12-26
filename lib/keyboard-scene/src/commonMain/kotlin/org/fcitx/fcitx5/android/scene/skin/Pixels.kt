@@ -252,6 +252,12 @@ interface SkinPlatform {
     /** The app's own layouts and fragments, which a skin's keys are placed on ([SkinLayoutWriter]); null: none written. */
     fun layoutSources(): LayoutCheck.Sources? = null
 
+    /** Whether [bytes], a font's, are one the system opens: a theme with one it does not is refused whole. */
+    fun fontReads(bytes: ByteArray): Boolean = true
+
+    /** Whether the import is to end (out of time, or let go): no more is drawn, and what came of it is the asker's to refuse. */
+    fun stopped(): Boolean = false
+
     companion object {
         // AES-256-CBC, from the MIT-licensed unSSF project
         const val SOGOU_KEY = "5236461AD38503669045162879033623DDBE6F03FF04E3CAD57FFCA350E49ED9"

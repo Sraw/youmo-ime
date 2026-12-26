@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.scene.theme.RasterIcon
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** A skin's icons as the app's: their names, whether they are one colour, how their pressed one differs. */
@@ -116,6 +117,31 @@ object SkinIcons {
         val s = side.toDouble() / m
         return p.resized(max(1, (p.width * s).roundToInt()), max(1, (p.height * s).roundToInt()))
     }
+
+    /**
+     * [icon], drawn by the skin in the middle of a picture as large as its key, in one that the app's box for an icon
+     * ([side] of the skin's pixels) draws at the skin's own size: the app fits the whole picture into that box.
+     */
+    fun close(icon: SkinIcon, side: Int): SkinIcon {
+        val n = icon.normal
+        val p = icon.pressed
+        val box = n.opaqueBounds() ?: return icon
+        val held = p?.opaqueBounds()
+        // the two of one size stay in line
+        val both = held?.takeIf { p?.width == n.width && p.height == n.height }?.let {
+            Pixels.Box(min(box.left, it.left), min(box.top, it.top), max(box.right, it.right), max(box.bottom, it.bottom))
+        }
+        return SkinIcon(close(n, both ?: box, side), p?.let { close(it, both ?: held ?: return@let it, side) })
+    }
+
+    private fun close(p: Pixels, box: Pixels.Box, side: Int): Pixels {
+        val s = max(side, max(box.width, box.height))
+        if (s >= max(p.width, p.height)) return p
+        return Pixels(s, s).also { it.paste(p.crop(box.left, box.top, box.width, box.height)!!, (s - box.width) / 2, (s - box.height) / 2) }
+    }
+
+    /** The app's box for a key's icon. */
+    const val BOX_DP = 24
 
     private const val ALPHA_SHIFT = 24
     private const val RED = 16

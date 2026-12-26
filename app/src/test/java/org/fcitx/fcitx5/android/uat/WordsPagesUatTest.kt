@@ -538,7 +538,7 @@ class WordsPagesUatTest : SettingsPageUat() {
     @Test
     @Uat("WD-37a")
     fun anImportFillsTheCustomPhrasesToTheirLimitAndSaysTheRest() {
-        val max = PinyinCustomPhraseFragment.MAX_PHRASES
+        val max = 5000
         // one with a digit is not a phrase's line, and the page would read none
         CustomPhraseManager.save((1 until max).map { PinyinCustomPhrase("k", 1, "词$it") })
         try {

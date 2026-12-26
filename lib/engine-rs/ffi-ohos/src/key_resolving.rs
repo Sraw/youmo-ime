@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use youmo_board::glide::Ways;
 use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{BesideOne, KeyPopup, KeyResolver, KeyState};
-use youmo_board::key_slots::{self, NAMES};
+use youmo_board::key_slots;
 use youmo_board::scroll_list_store::{self, ScrollListStore};
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::swipe_slots::{SwipeSlots, Way};
@@ -120,7 +120,7 @@ impl Keys {
             moment: self.keys.rate().moment(clock),
             // made once: the same Arc compares equal at once, as every redraw asks
             command_texts: if self.state.command_texts.is_empty() {
-                Arc::new(NAMES.map(|(c, name)| (c, name.to_string())).into())
+                Arc::new(KeyCommand::marks())
             } else {
                 self.state.command_texts.clone()
             },
@@ -265,10 +265,7 @@ pub fn scroll_cells(
     let filled = scroll_list_store::filled(&items, &key_slots::now_of(clock));
     let cells = filled.into_iter().enumerate().filter_map(|(index, item)| {
         let label = match &item {
-            ScrollItem::Command(key) => {
-                let c = KeyCommand::of_key(key)?;
-                NAMES.iter().find(|(n, _)| *n == c).map_or(key.clone(), |(_, name)| name.to_string())
-            }
+            ScrollItem::Command(key) => KeyCommand::of_key(key)?.mark().into(),
             _ => scroll_lists::label(&id, &item, english, &marks).unwrap_or_default(),
         };
         let plain = match &item {

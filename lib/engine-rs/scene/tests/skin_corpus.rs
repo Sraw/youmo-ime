@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use youmo_scene::layout::check::Sources;
+use youmo_scene::parsed::Parsed;
 use youmo_scene::skin::files::{Entries, SkinPlatform};
 use youmo_scene::skin::json::Json;
 use youmo_scene::skin::look::{SkinAction, SkinBoard, SkinKeyBox};
@@ -14,6 +15,8 @@ use youmo_scene::skin::theme::{SkinConversion, SkinOutput};
 use youmo_scene::skin::yaml::{self, Node, Y};
 use youmo_scene::skin::{Reason, SkinError};
 use youmo_scene::skin::{converter, json, layout_writer};
+use youmo_scene::theme::model::SystemColors;
+use youmo_scene::theme::reader;
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src/commonTest/data/skin-corpus")
@@ -206,7 +209,14 @@ fn run(case: &str) -> (String, String) {
     let converted = converter::convert(&entries, &platform, &file);
     CONVERTING.set(false);
     let got = match converted {
-        Ok(c) => result(&c),
+        Ok(c) => {
+            // what the import's check would refuse is no conversion
+            for xml in [&c.theme_xml, &c.theme_xml_with_layouts].into_iter().filter(|x| !x.is_empty()) {
+                let read = reader::theme(xml, &SystemColors::default(), None, reader::PACK_MAX_STYLES);
+                assert!(matches!(&read, Parsed::Ok { .. }), "{xml}\n{read:?}");
+            }
+            result(&c)
+        }
         // a panic the converter caught, as Kotlin's runtime exception caught, says only that: the messages are each
         // language's own (one the layout writer caught before a deliberate BROKEN is no such panic)
         Err(e) if e.reason == Reason::Broken && PANICS.get() > panics && LAST_PANIC.with_borrow(|m| *m == e.detail) => {
@@ -217,6 +227,7 @@ fn run(case: &str) -> (String, String) {
     (expected.to_string(), got)
 }
 
+// @Uat("ST-730", "ST-731", "ST-732", "ST-733")
 #[test]
 fn every_case_converts_as_kotlin() {
     count_panics();

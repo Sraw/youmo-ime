@@ -13,6 +13,7 @@ use youmo_board::field_track::{Field, FieldTrack};
 use youmo_board::handwriting::Writes;
 use youmo_board::im_keyboards::{self as im, Chosen, CustomChoice, ImKeyboard};
 use youmo_board::layout_switch::{LayoutSwitch, LettersLayout, Target};
+use youmo_board::letter_board::{LetterBoard, ones_marks};
 use youmo_board::letter_keys::{AddressKeys, semicolon_key, shift_separates};
 use youmo_board::multi_tap::MultiTap;
 use youmo_board::number_pad::{FieldPad, NumberPad};
@@ -30,6 +31,8 @@ use crate::board_touch_door::{boxed, release};
 use crate::floating_door;
 use crate::jni_door::method;
 use crate::keys_door;
+use crate::layouts_door;
+use crate::letter_door;
 use crate::notice_door;
 use crate::panel_door;
 use crate::popup_door;
@@ -77,7 +80,7 @@ impl In<'_> {
         [Full, Keys18, Keys14, NineKeys, ZhuyinNine, ZhuyinFull, Custom][self.number() as usize]
     }
 
-    fn custom(&mut self) -> Option<CustomChoice> {
+    pub(crate) fn custom(&mut self) -> Option<CustomChoice> {
         let id = self.maybe()?;
         Some(CustomChoice {
             id,
@@ -92,11 +95,11 @@ impl In<'_> {
         })
     }
 
-    fn customs(&mut self) -> Vec<CustomChoice> {
+    pub(crate) fn customs(&mut self) -> Vec<CustomChoice> {
         self.many(|i| i.custom().expect("a layout"))
     }
 
-    fn chosen(&mut self) -> Chosen {
+    pub(crate) fn chosen(&mut self) -> Chosen {
         Chosen {
             pinyin: self.keyboard(),
             shuangpin: self.keyboard(),
@@ -242,7 +245,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             let text = i.text().encode_utf16().collect::<Vec<_>>();
             o.flag(auto_pairs::types_as_key(&text)).flag(auto_pairs::is_pair(&text))
         }
-        20..40 => keys_door::answer(op, i),
+        20..40 | 550 => keys_door::answer(op, i),
         40..60 => bar_door::answer(op, i),
         60..80 => notice_door::answer(op, i),
         80..100 => popup_door::answer(op, i),
@@ -252,6 +255,8 @@ fn answer(op: jint, i: &mut In) -> Out {
         530..540 => bar_door::zones_answer(op, i),
         // RustVoiceAsk's, off the main thread too: nothing kept is read
         540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
+        541..550 => layouts_door::answer(op, i),
+        551 => o.all(ones_marks(&i.text(), &i.texts(), &i.pairs()), |o, m| o.text(&m)),
         _ => panel_door::answer(op, i),
     }
 }
@@ -275,6 +280,7 @@ enum Kept {
     Panel(panel_door::Kept),
     Resize(resized::Kept),
     Ask(VoiceAsk),
+    Board(Box<LetterBoard>),
 }
 
 impl Kept {
@@ -300,6 +306,7 @@ impl Kept {
             50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
             70 => Self::Resize(resized::Kept::new(i.number())),
             71 => Self::Ask(VoiceAsk::default()),
+            72 => Self::Board(Box::new(letter_door::new(i))),
             _ => Self::Panel(panel_door::Kept::new(kind, i)),
         }
     }
@@ -400,6 +407,7 @@ impl Kept {
             Self::Popup(p) => p.call(op, i),
             Self::Floating(f) => f.call(),
             Self::Panel(p) => p.call(op, i),
+            Self::Board(b) => letter_door::call(b, op, i),
             // RustVoiceAsk's
             Self::Ask(a) => match op {
                 0 => o.units(a.ended().as_deref()),

@@ -29,7 +29,7 @@ import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
-import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.engine.rs.RustNineKeyShift
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableBoard
@@ -80,89 +80,12 @@ class T9Keyboard(
 
         const val LAYOUT = "nine"
 
-        internal val ONES = listOf(",", ".", "?", "!")
-
-        /**
-         * What 1 types, as it is drawn ([label]): [nineOne], or ，。？！ as [marks] map them (no column of them beside it, a
-         * theme's picture or a layout's own label).
-         */
-        internal fun ones(label: String?, nineOne: List<String>, marks: Map<String, String>): List<String> =
-            nineOne.takeIf { it.isNotEmpty() && (label == it.joinToString("") || label != null && COMPOSING_ONE.any(label::startsWith)) } ?: ONES.map { marks[it] ?: it }
-
-        private const val PLACES = "0123"
-
-        // typed before the frame that takes it off the key
-        private val COMPOSING_ONE = listOf("分词", "万能")
-
-        private const val APOSTROPHE = "'"
-
-        internal const val ENGLISH_TAP_MILLIS = 600L
+        private const val LOOK_UP = "code:U+F0104"
 
         private fun T9State.offersSyllables() = composing && syllables.isNotEmpty()
 
         // the list's id: a pick shown before a key replaced the list is dropped
         private fun syllable(state: T9State, i: Int) = KeyAction.SymAction(KeySym(UNICODE + Keyboard.syllableKey(i, state.id).code), KeyStates.Virtual)
-
-        /**
-         * 1 while [composing] is the separator, or with [semicolon] (微软's) `;`, which the engine reads as
-         * ing after an initial and as the separator elsewhere.
-         */
-        internal fun resolveShuangpin(
-            action: KeyAction,
-            source: KeyActionListener.Source,
-            tap: RustMultiTap,
-            time: Long,
-            composing: Boolean,
-            semicolon: Boolean,
-            ones: List<String> = ONES,
-        ): KeyAction {
-            val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
-            if (source == KeyActionListener.Source.Popup || key == null || key !in '1'..'9') {
-                return resolve(action, source, tap, time, composing, chaiziU = Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_NINE))
-            }
-            if (key == '1') {
-                if (!composing) return resolve(action, source, tap, time, composing = false, ones = ones)
-                tap.reset()
-                if (semicolon) return KeyAction.SymAction(KeySym(UNICODE + NineKeyLetters.NINE_SP_SEMICOLON.code), KeyStates.Virtual)
-                // the engine's 双拼 separates with ', a digit being no key of it
-                return KeyAction.HostKeyAction("'")
-            }
-            tap.reset()
-            return codeOf(key, (action as KeyAction.HostKeyAction).touch)
-        }
-
-        /**
-         * While [typing] every digit is its code, 1 the separator; 0 and a key with no letters end the input
-         * (first candidate, then the digit). A digit sent as itself would pick its numbered candidate.
-         */
-        internal fun coded(action: KeyAction, typing: Boolean, letters: NineKeyLetters): KeyAction {
-            val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
-            val code = key.isDigit() && typing || key in '2'..'9' && letters.letters(key).isNotEmpty()
-            return if (code) KeyAction.SymAction(KeySym(UNICODE + Keyboard.pinyinNineKey(key)), KeyStates.Virtual, (action as KeyAction.HostKeyAction).touch) else action
-        }
-
-        /**
-         * A 码表's: 1 while [typing] is a key of the code, the wildcard but in 自然码; a digit with no letters then ends the code, the first
-         * candidate and the digit typed.
-         */
-        internal fun tableCoded(action: KeyAction, typing: Boolean, letters: NineKeyLetters, table: TableOnKeys): KeyAction {
-            val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
-            return when {
-                key in '2'..'9' && letters.letters(key).isNotEmpty() -> {
-                    val at = (action as KeyAction.HostKeyAction).touch?.let { it.dx + 0.5f } ?: 0.5f
-                    KeyAction.SymAction(KeySym(UNICODE + Keyboard.tableTap(TableBoard.NINE, key, at)), KeyStates.Virtual, action.touch)
-                }
-                key == '1' && typing -> table.asItself(key)
-                key.isDigit() && typing -> chosen(key)
-                else -> action
-            }
-        }
-
-        internal fun codeOf(digit: Char, touch: Touch? = null) =
-            NineKeyLetters.NINE_SP.codes[digit - '2'].let { code ->
-                val sent = touch?.let { Keyboard.shuangpinTap(code, it.dx + 0.5f) } ?: code.code
-                KeyAction.SymAction(KeySym(UNICODE + sent), KeyStates.Virtual, touch)
-            }
 
         internal fun lettersOn(d: Char, letters: NineKeyLetters, english: Boolean, shuangpin: Boolean) = when {
             shuangpin -> NineKeyLetters.NINE_SP.letters(NineKeyLetters.NINE_SP.codes[d - '2']).uppercase()
@@ -170,117 +93,12 @@ class T9Keyboard(
             else -> letters.letters(d).uppercase()
         }
 
-        /** A long press's symbols go to the engine as the full keyboard's do (first candidate, then the mapped punctuation). */
-        internal fun resolve(
-            action: KeyAction,
-            source: KeyActionListener.Source,
-            tap: RustMultiTap,
-            time: Long,
-            composing: Boolean = false,
-            letters: NineKeyLetters = NineKeyLetters.STANDARD,
-            ones: List<String> = ONES,
-            chaiziU: Int = Keyboard.chaiziU(InputMethodCatalog.T9),
-        ): KeyAction {
-            val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
-            if (key == '1' && source != KeyActionListener.Source.Popup && !composing) return one(tap, time, ones)
-            asIs(key, source)?.let {
-                tap.reset()
-                // the key list's U: 拆字, or the letter where the engine has it off; its u the letter
-                return if (it == 'U') KeyAction.SymAction(KeySym(UNICODE + chaiziU), KeyStates.Virtual) else chosen(it)
-            }
-            if (key == null || key !in '2'..'9') {
-                tap.reset()
-                return action
-            }
-            val letter = tap.press(key, letters.letters(key), time) ?: return action
-            return letter(letter, again = true)
-        }
-
-        private fun asIs(key: Char?, source: KeyActionListener.Source): Char? =
-            key?.takeIf { source == KeyActionListener.Source.Popup && (it in '0'..'9' || it.isAsciiLetter()) }
-
-        private fun Char.isAsciiLetter() = this in 'a'..'z' || this in 'A'..'Z'
-
-        // what is typed goes in first (the first candidate); never read as a key or a candidate pick
-        private fun chosen(c: Char) = KeyAction.CommitAction(c.toString())
-
-        private fun pinned(c: Char) = KeyAction.SymAction(KeySym(UNICODE + Keyboard.nineLetter(c)), KeyStates.Virtual)
-
-        private fun letter(c: Char, again: Boolean) =
-            KeyAction.SymAction(KeySym(UNICODE + Keyboard.letterKey(c, again)), KeyStates.Virtual)
-
-        internal fun resolveEnglish(
-            action: KeyAction,
-            source: KeyActionListener.Source,
-            tap: RustMultiTap,
-            time: Long,
-            composing: Boolean,
-            spells: Boolean,
-            upper: Boolean,
-            runUpper: Boolean = upper,
-            letters: NineKeyLetters = NineKeyLetters.STANDARD,
-            ones: List<String> = ONES,
-        ): KeyAction {
-            val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
-            if (key == '1' && source != KeyActionListener.Source.Popup) {
-                if (!composing) return one(tap, time, ones)
-                tap.reset()
-                return KeyAction.HostKeyAction(APOSTROPHE)
-            }
-            asIs(key, source)?.let {
-                tap.reset()
-                // a letter goes into the spelled word pinned, the rest still guessed: so a word the data lacks is learned
-                return if (spells && it.isAsciiLetter()) pinned(it) else chosen(it)
-            }
-            if (key == null || key !in '2'..'9') {
-                tap.reset()
-                return action
-            }
-            val keyLetters = letters.letters(key).lowercase()
-            if (keyLetters.isEmpty()) {
-                tap.reset()
-                return action
-            }
-            if (spells) {
-                tap.reset()
-                // with where it fell, for English to read it as a neighbouring digit key
-                return KeyAction.SymAction(KeySym(UNICODE + Keyboard.nineKey(key, upper)), KeyStates.Virtual, (action as KeyAction.HostKeyAction).touch)
-            }
-            val next = tap.press(key, keyLetters, time)
-            return cycled(tap, next, keyLetters) { cased(it, if (next == null) upper else runUpper) }
-        }
-
-        // the run's letters are its marks' places, a mark being more than a character where it is ……
-        private fun one(tap: RustMultiTap, time: Long, ones: List<String>): KeyAction.CommitAction {
-            // nothing to go round to: each press types its own
-            if (tap.marks.size < 2) tap.reset()
-            val next = tap.press('1', PLACES.take(tap.marks.size), time)
-            if (next == null) tap.marks = ones
-            val run = tap.marks
-            return cycled(tap, next, PLACES, punctuation = true) { run[it - PLACES[0]] }
-        }
-
-        // [next] replaces what the run's last press committed ([RustMultiTap.typed]), not the letter before mapped anew
-        private fun cycled(tap: RustMultiTap, next: Char?, run: String, punctuation: Boolean = false, text: (Char) -> String): KeyAction.CommitAction {
-            val action = if (next == null) {
-                KeyAction.CommitAction(text(run[0]), punctuation = punctuation)
-            } else {
-                KeyAction.CommitAction(text(next), replacing = tap.typed, punctuation = punctuation)
-            }
-            tap.typed = action.text
-            return action
-        }
-
-        private fun cased(c: Char, upper: Boolean) = if (upper) c.uppercase() else c.toString()
-
         internal fun startsLetter(action: KeyAction): Boolean = when (action) {
             is KeyAction.SymAction -> action.sym.sym - UNICODE in Keyboard.NINE_DIGITS || action.sym.sym - UNICODE in Keyboard.NINE_LETTERS
             is KeyAction.HostKeyAction -> action.act.singleOrNull()?.isLetter() == true
             is KeyAction.CommitAction -> action.replacing.isEmpty() && action.text.singleOrNull()?.isLetter() == true
             else -> false
         }
-
-        internal fun multiTapOf(setting: T9MultiTap) = RustMultiTap(setting.timeout)
     }
 
     override fun scrollInput() = Input(ime = if (english) "english" else "pinyin", composing = !english && columnState.offersSyllables())
@@ -295,12 +113,7 @@ class T9Keyboard(
 
     override fun pickSyllable(i: Int): KeyAction = syllable(columnState, i)
 
-    override fun typingKeys(): List<Pair<Char, KeyRef>> =
-        if (shuangpin) {
-            ('2'..'9').map { NineKeyLetters.NINE_SP.codes[it - '2'] to KeyRef(it.toString()) }
-        } else {
-            ('2'..'9').filter { letters.letters(it).isNotEmpty() }.map { it to KeyRef(it.toString()) }
-        }
+    override fun typingKeys(): List<TypingKey> = board.typingKeys(canvas?.shownKeys.orEmpty())
 
     private val sceneLetters: List<Pair<Char, ScenePlace>> = ('2'..'9').flatMap { d ->
         scenePlace(d.toString()).let { at -> letters.letters(d).map { it.lowercaseChar() to at } }
@@ -316,7 +129,7 @@ class T9Keyboard(
             writesAlso = { it.id == "1" },
         ) { path, layout ->
             // a key pressed soon after a glide is a press of its own, not 连按's next letter
-            multiTap.reset()
+            board.reset()
             onAction(KeyAction.GlideAction(Glide(path, layout)))
         }
     }
@@ -325,33 +138,29 @@ class T9Keyboard(
 
     private val multiTapPref = AppPrefs.getInstance().keyboard.t9MultiTap
 
-    private fun tapOf(setting: T9MultiTap) =
-        if (english) RustMultiTap(setting.timeout.takeIf { it > 0 } ?: ENGLISH_TAP_MILLIS) else multiTapOf(setting)
+    private val kind = when {
+        forTable -> ImKeyboards.Layout.TABLE_NINE
+        english -> ImKeyboards.Layout.ENGLISH_NINE
+        shuangpin -> ImKeyboards.Layout.SHUANGPIN_NINE
+        else -> ImKeyboards.Layout.PINYIN_NINE
+    }
 
-    private var multiTap = tapOf(multiTapPref.getValue())
+    private fun boardOf(setting: T9MultiTap) = RustLetterBoard(kind, semicolon, setting.timeout).letters(letters)
+
+    private var board = boardOf(multiTapPref.getValue())
 
     @Keep
     private val multiTapListener = ManagedPreference.OnChangeListener<T9MultiTap> { _, v ->
-        multiTap = tapOf(v)
+        board = boardOf(v)
     }
 
     private val englishTyping = AppPrefs.getInstance().keyboard.t9EnglishTyping
 
     private val shift = RustNineKeyShift()
 
-    private var runUpper = false
-
     private var columnState = T9State()
 
     private var typing = false
-
-    private fun isTypingKey(action: KeyAction) = when (action) {
-        is KeyAction.HostKeyAction -> action.act.singleOrNull()?.let { it in '2'..'9' && letters.letters(it).isNotEmpty() } == true
-        is KeyAction.SymAction -> (action.sym.sym - UNICODE).let { c ->
-            c in Keyboard.LETTERS || c in Keyboard.TABLE_TAPS_NINE || shuangpin && (c in Keyboard.SHUANGPIN_TAPS_NINE || c in NineKeyLetters.NINE_SP_BLOCK)
-        }
-        else -> false
-    }
 
     override val ownsSyllables: Boolean get() = !english
 
@@ -394,7 +203,7 @@ class T9Keyboard(
         // what was typed gone (a candidate picked on the bar): the next press is a key of its own. Only then:
         // 1's punctuation resets the engine, and its next press must still be the next symbol
         val was = columnState.composing
-        if (!state.composing && was) multiTap.reset()
+        if (!state.composing && was) board.reset()
         columnState = state
         typing = state.composing
         columns.update()
@@ -404,7 +213,21 @@ class T9Keyboard(
     // the marks of the last scene's env, so as the finger saw the key
     private var nineOne: List<String> = emptyList()
 
-    private fun shownOnes() = ones(canvas?.shownKeys?.firstOrNull { it.actions["send"] == "1" }?.label, nineOne, keysPunctuation)
+    // [key] as pressed or picked; null: not a key of these, sent as it is
+    private fun sent(key: Char, source: KeyActionListener.Source, time: Long, touch: Touch?, spells: Boolean = false): KeyAction? {
+        if (source == KeyActionListener.Source.Popup) return board.picked(key, spells)?.action()
+        val one = key == '1'
+        val now = RustLetterBoard.Now(
+            time, typing, if (one) keysPunctuation else emptyMap(), if (one) nineOne else emptyList(), upper = english && shift.upper, spells = spells,
+        )
+        val label = if (one) canvas?.shownKeys?.firstOrNull { it.actions["send"] == "1" }?.label.orEmpty() else ""
+        val (across, down) = touch?.run { dx + 0.5f to dy + 0.5f } ?: (Float.NaN to Float.NaN)
+        val told = board.press(key.toString(), label, across, down, now)
+        // a letter pressed again is that one, wherever it fell
+        val again = (told as? RustLetterBoard.Sent.Key)?.code?.let { it in Keyboard.LETTERS } == true
+        val sent = told?.action(touch.takeIf { key in '2'..'9' && !again })
+        return if (one && sent is KeyAction.CommitAction) sent.copy(punctuation = true, marks = keysPunctuation) else sent
+    }
 
     override fun keyState() = super.keyState().copy(
         besideOne = BesideOne(AppPrefs.getInstance().internal.scrollLists.getValue(), english, ScrollColumn.fieldOf(address)),
@@ -415,35 +238,33 @@ class T9Keyboard(
         canvas?.invalidateScene()
     }
 
-    private fun offering(key: Char?, out: KeyAction, source: KeyActionListener.Source) =
-        if (key == '1' && source != KeyActionListener.Source.Popup && out is KeyAction.CommitAction) out.copy(marks = keysPunctuation) else out
-
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) {
         val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
         val time = pressed?.takeIf { it.digit == key }?.time ?: SystemClock.uptimeMillis()
         pressed = null
         if (english) return onEnglish(action, key, source, time)
-        table?.sent(action, source)?.let {
-            multiTap.reset()
-            return super.onAction(it, source)
-        }
-        val ones = shownOnes()
-        val out = if (shuangpin) {
-            resolveShuangpin(action, source, multiTap, time, typing, semicolon, ones)
-        } else {
-            resolve(action, source, multiTap, time, typing, letters, ones).let { if (table == null) it else tableCoded(it, typing, letters, table) }
+        table?.let { board.tableKeys = it.keys }
+        val touch = (action as? KeyAction.HostKeyAction)?.touch
+        val out = when {
+            key != null -> sent(key, source, time, touch)
+            table != null && (action as? KeyAction.SymAction)?.sym?.sym == UNICODE + Keyboard.LOOKUP -> board.press(LOOK_UP)?.action()
+            else -> null.also { board.reset() }
         }
         // 1 right after it is the separator, though the engine has not told of the typing yet
-        if (isTypingKey(out)) typing = true
-        super.onAction(offering(key, if (shuangpin || table != null) out else coded(out, typing, letters), source), source)
+        if (source != KeyActionListener.Source.Popup && key in '2'..'9' && out is KeyAction.SymAction) typing = true
+        super.onAction(out.unlessItself(key, action), source)
     }
+
+    // a digit sent as itself keeps what it was pressed with
+    private fun KeyAction?.unlessItself(key: Char?, action: KeyAction) =
+        if (this == null || key != null && (this as? KeyAction.HostKeyAction)?.act == key.toString()) action else this
 
     /** As the host is told: `CapabilityFlags`. */
     var fieldCapabilities = 0L
 
     private fun onEnglish(action: KeyAction, key: Char?, source: KeyActionListener.Source, time: Long) {
         if (action is KeyAction.CapsAction) {
-            multiTap.reset()
+            board.reset()
             shift.pressed(action.lock)
             canvas?.invalidateScene()
             super.onAction(action, source)
@@ -454,14 +275,15 @@ class T9Keyboard(
             suggests = EngineState.englishSuggests.value,
             capabilities = fieldCapabilities,
         )
-        val out = resolveEnglish(action, source, multiTap, time, typing, spells, shift.upper, runUpper, letters, shownOnes())
+        if (key == null) board.reset()
+        val out = key?.let { sent(it, source, time, (action as KeyAction.HostKeyAction).touch, spells) }.unlessItself(key, action)
         if (startsLetter(out)) {
-            runUpper = shift.typed()
+            shift.typed()
             canvas?.invalidateScene()
             // 1 right after it is an apostrophe, though the engine has not told of the word yet
             if (out !is KeyAction.CommitAction) typing = true
         }
-        super.onAction(offering(key, out, source), source)
+        super.onAction(out, source)
     }
 
     override val capsLocked: Boolean get() = shift.caps == AutoCaps.Caps.LOCK
@@ -484,7 +306,7 @@ class T9Keyboard(
     }
 
     /** Not by this keyboard's commit: 1 next is a symbol of its own, not one replacing a ， before the cursor. */
-    fun cursorMoved() = multiTap.reset()
+    fun cursorMoved() = board.reset()
 
     private class Pressed(val digit: Char, val time: Long)
 
@@ -492,10 +314,9 @@ class T9Keyboard(
 
     private var previewing: Previewing? = null
 
-    private fun previewCase(letter: Char): String = LetterCaseRule.shown(
-        letter.toString(),
-        if (english) runUpper else LetterCaseRule.upper(letterCase.case, Shift.None, shiftless = true),
-    )
+    // English's as the run is typed
+    private fun previewCase(letter: String): String =
+        if (english) letter else LetterCaseRule.shown(letter, LetterCaseRule.upper(letterCase.case, Shift.None, shiftless = true))
 
     private var pressed: Pressed? = null
 
@@ -505,7 +326,7 @@ class T9Keyboard(
                 val digit = action.key.id.singleOrNull()?.takeIf { it in '1'..'9' }
                 val now = SystemClock.uptimeMillis()
                 pressed = digit?.let { Pressed(it, now) }
-                val letter = digit?.takeUnless { shuangpin }?.let { multiTap.peek(it, letters.letters(it), now) }
+                val letter = digit?.let { board.peek(it, now) }
                 previewing = letter?.let { Previewing(action.key, action.content, previewCase(it)) }
                 previewing?.let { action.copy(content = it.letter) }
             }

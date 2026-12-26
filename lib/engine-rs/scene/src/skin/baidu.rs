@@ -44,6 +44,10 @@ const DEFAULT_WIDTH: i32 = 1080;
 const MIN_WIDTH: i32 = 100;
 const MAX_SIDE: i32 = 4096;
 const PANEL_RATIO: f64 = 0.56;
+// a key's side at most, for a picture laid on it; a panel's with one laid over it; how much of the panel that covers
+const MAX_KEY: i32 = 1024;
+const MAX_BACKDROP: i32 = 2048;
+const BACKDROP: f64 = 0.9;
 const BAR_RATIO: f64 = 0.11;
 const GREY: i32 = 0xFF808080u32 as i32;
 const BOARDS: [&str; 4] = ["py_26.ini", "py_9.ini", "py_18.ini", "py_14.ini"];
@@ -101,6 +105,21 @@ fn rect(v: Option<&str>) -> Option<Vec<i32>> {
     text::ints(v, RECT).filter(|r| r[2] > 0 && r[3] > 0)
 }
 
+// a picture where the skin draws it on its key: at its own size, from the key's middle [offset]. Alone the theme's sticker
+// of it would fill the key
+fn on_key(p: Pixels, key: &Sec, offset: Option<&str>) -> Pixels {
+    let Some(view) = rect(val(key, "VIEW_RECT")) else { return p };
+    let at = text::ints(offset, 2).unwrap_or_else(|| vec![0, 0]);
+    let (dx, dy) = (at[0].clamp(-MAX_KEY, MAX_KEY), at[1].clamp(-MAX_KEY, MAX_KEY));
+    let (w, h) = (view[2].max(p.width + 2 * dx.abs()), view[3].max(p.height + 2 * dy.abs()));
+    if w > MAX_KEY || h > MAX_KEY {
+        return p;
+    }
+    let mut out = Pixels::filled(w, h, 0);
+    out.paste(&p, (w - p.width) / 2 + dx, (h - p.height) / 2 + dy);
+    out
+}
+
 pub struct BaiduSkin<'f> {
     f: &'f SkinFiles<'f>,
     roots: OMap<Variant, String>,
@@ -154,6 +173,7 @@ impl<'f> BaiduSkin<'f> {
             letter_images: Cell::new(false),
             text_size: Cell::new(false),
             press_used: RefCell::new(HashSet::new()),
+            backdrop: RefCell::new(None),
         }
     }
 }
@@ -213,6 +233,8 @@ struct Reader<'a, 'f> {
     text_size: Cell<bool>,
     // the press animations carried over as a key's press-scale or press-sink
     press_used: RefCell<HashSet<String>>,
+    // the section of the key [Reader::backdrop] took
+    backdrop: RefCell<Option<String>>,
 }
 
 impl Reader<'_, '_> {
@@ -249,7 +271,11 @@ impl Reader<'_, '_> {
         let r = &self.r;
         let f = self.f();
         let (p1, p2) = (format!("{r}res/{}.png", parts[0]), format!("{r}port/res/{}.png", parts[0]));
-        let atlas = f.image(f.first(&[&p1, &p2]));
+        let file = f.first(&[&p1, &p2]);
+        if file.is_none() {
+            f.missing();
+        }
+        let atlas = f.image(file);
         let (t1, t2) = (format!("{r}res/{}.til", parts[0]), format!("{r}port/res/{}.til", parts[0]));
         let til = f.ini(f.first(&[&t1, &t2]));
         let til = sec(&til, &format!("IMG{}", parts[1]));
@@ -342,6 +368,7 @@ impl Reader<'_, '_> {
             .unwrap_or_else(|| round_int(pw as f64 * BAR_RATIO));
         let panel = self.face(g("PANEL", "BACK_STYLE").and_then(|b| b.split(',').next())).0;
         let bar = self.face(c("BACK_STYLE")).0;
+        let panel = self.backdrop(panel.as_ref(), pw, ph).or(panel);
         lay(&mut look, panel.as_ref(), bar.as_ref(), pw, ph, ch);
         look.candidate = self.label(c("FORE_STYLE")).0;
         look.first = self.label(c("FIRST_FORE")).0.or(look.candidate);
@@ -387,11 +414,11 @@ impl Reader<'_, '_> {
             }
         }
         let letters: Vec<&Keyed> = keys.iter().filter(|k| k.kind == Kind::Letter).collect();
-        let mut pictures: Vec<(char, Option<&str>)> = Vec::new();
+        let mut pictures: Vec<(char, &Keyed)> = Vec::new();
         for k in &letters {
             if let Some(c) = names::letter(&k.action) {
                 if !pictures.iter().any(|(p, _)| *p == c) {
-                    pictures.push((c, styles(Some(k.fore)).first().copied()));
+                    pictures.push((c, k));
                 }
             }
         }
@@ -413,7 +440,8 @@ impl Reader<'_, '_> {
         }
         let back = val(key, "BACK_STYLE").and_then(|b| b.split(',').next()).map(trim).filter(|b| !b.is_empty())?;
         let action = val(key, "CENTER").map(trim).unwrap_or_default();
-        if action.is_empty() && self.has(Some(back), "NM_IMG") {
+        let under = self.backdrop.borrow().as_deref() == Some(section);
+        if action.is_empty() && !under && self.has(Some(back), "NM_IMG") {
             look.notes.add(SkinNote::Decoration);
         }
         let kind = names::kind(action)?;
@@ -509,7 +537,9 @@ impl Reader<'_, '_> {
     }
 
     // 26 letters each its own picture: stickers; a picture letters share is a glyph's (its colour taken), not a letter's
-    fn letter_pictures(&self, look: &mut SkinLook, pictures: &[(char, Option<&str>)]) {
+    fn letter_pictures(&self, look: &mut SkinLook, letters: &[(char, &Keyed)]) {
+        let pictures: Vec<(char, Option<&str>)> =
+            letters.iter().map(|(c, k)| (*c, styles(Some(k.fore)).first().copied())).collect();
         let refs: Vec<Option<&str>> = pictures.iter().map(|(_, id)| self.sv(*id, "NM_IMG")).collect();
         if refs.iter().all(Option::is_none) {
             return;
@@ -529,21 +559,51 @@ impl Reader<'_, '_> {
             self.letter_images.set(true);
             return;
         }
-        for (c, id) in pictures {
+        let offsets = self.f().ini(Some(&format!("{}{GEN}", self.r)));
+        for ((c, id), (_, k)) in pictures.iter().zip(letters) {
+            let at =
+                styles(val(k.key, "POS_TYPE")).first().and_then(|t| text::get(&offsets, &format!("OFFSET{t}"), "POS"));
             if let Some(p) = self.picture(*id) {
-                look.letter_image(*c, &p.normal, p.pressed.as_ref());
+                let pressed = p.pressed.map(|p| on_key(p, k.key, at));
+                look.letter_image(*c, &on_key(p.normal, k.key, at), pressed.as_ref());
             }
         }
+    }
+
+    // the panel with the picture some skins lay over it whole, as a key of no action before the others; none where there is none
+    fn backdrop(&self, panel: Option<&SkinFill>, pw: i32, ph: i32) -> Option<SkinFill> {
+        let ini = self.f().ini(self.board_file());
+        let (section, key) = ini.iter().find(|(s, _)| s.starts_with("KEY"))?;
+        if !val(key, "CENTER").map(trim).unwrap_or_default().is_empty() {
+            return None;
+        }
+        let at = rect(val(key, "VIEW_RECT"))?;
+        let across = pw.min(at[0] + at[2].min(MAX_SIDE)) - 0.max(at[0]);
+        let down = ph.min(at[1] + at[3].min(MAX_SIDE)) - 0.max(at[1]);
+        if across <= 0 || down <= 0 || across as f64 * (down as f64) < pw as f64 * ph as f64 * BACKDROP {
+            return None;
+        }
+        let Some(SkinFill::Image(over)) = self.face(val(key, "BACK_STYLE").and_then(|b| b.split(',').next())).0 else {
+            return None;
+        };
+        *self.backdrop.borrow_mut() = Some(section.clone());
+        let s = 1f64.min(MAX_BACKDROP as f64 / pw.max(ph) as f64);
+        let scaled = |v: i32| round_int(v as f64 * s);
+        let (w, h) = (1.max(scaled(pw)), 1.max(scaled(ph)));
+        let mut out = match panel {
+            Some(SkinFill::Image(i)) => i.pixels.nine(i.insets, w, h),
+            Some(SkinFill::Color(c)) => Pixels::filled(w, h, *c),
+            None => Pixels::filled(w, h, 0),
+        };
+        let (ow, oh) = (1.max(scaled(at[2].min(MAX_SIDE))), 1.max(scaled(at[3].min(MAX_SIDE))));
+        out.over(&over.pixels.nine(over.insets, ow, oh), scaled(at[0]), scaled(at[1]));
+        Some(SkinFill::image(Rc::new(out), None))
     }
 
     fn board_file(&self) -> Option<&str> {
         let r = &self.r;
         let c = [format!("{r}port/py_26.ini"), format!("{r}port/def_26.ini"), format!("{r}port/en_26.ini")];
-        self.f()
-            .names()
-            .find(|n| *n == c[0])
-            .or_else(|| self.f().names().find(|n| *n == c[1]))
-            .or_else(|| self.f().names().find(|n| *n == c[2]))
+        self.f().first(&[&c[0], &c[1], &c[2]])
     }
 
     // whether this version's letters are [pictures], pixel for pixel
@@ -842,7 +902,7 @@ fn inset(rects: &[Vec<i32>], fill: Option<&SkinFill>, pw: i32) -> Option<(i32, i
 
 // backspace and shift as the other function keys: one style for them all
 pub fn as_function(kind: Kind, back: &str, key: &SkinKey, function: Option<&(String, SkinKey)>) -> bool {
-    (kind == Kind::Backspace || kind == Kind::Shift) && function.is_some_and(|(b, k)| b == back && same(k, key))
+    kind.function() && function.is_some_and(|(b, k)| b == back && same(k, key))
 }
 
 /// A kind's style that is the function keys' but for what only it says.

@@ -225,7 +225,7 @@ class NineKeysUatTest {
         assertTrue("fengh $part", "奉化" in part.take(3))
     }
 
-    /** The digit keys under 连按 at [timeout] ms, read as T9Keyboard.resolve does on the replay's [HostReplay.uptimeMillis]. */
+    /** The digit keys under 连按 at [timeout] ms, read as the letter board does on the replay's [HostReplay.uptimeMillis]. */
     private class Presses(val replay: HostReplay, timeout: Long = 600) {
         private val tap = RustMultiTap(timeout)
 
