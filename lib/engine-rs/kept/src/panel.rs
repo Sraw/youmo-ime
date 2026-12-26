@@ -3,11 +3,12 @@
 
 use crate::clips::{Clip, Clips};
 use crate::confs::Confs;
-use crate::phrases::{Files, Phrases};
+use crate::phrases::{Files, Phrases, QuickPhrase};
 use std::collections::HashMap;
 use std::io;
 use std::ops::Range;
 use std::sync::Arc;
+use youmo_board::candidate_menu::{self, Act, Line, Phrase};
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
 use youmo_board::clipboard_pages::{self as pages, ClipboardAction, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
@@ -95,6 +96,36 @@ impl UsedPhrases {
     pub fn write(&self) -> io::Result<()> {
         self.files.keep(&self.changed)
     }
+}
+
+object! {
+    /// `acts`: its lines, `commit`, `copy`, `edit` and `delete`.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct PhraseMenu {
+        pub phrase: QuickPhrase,
+        pub acts: Vec<String>,
+    }
+}
+
+/// The menu of 快速输入's entry at [index] of its whole list; none for ＋添加.
+pub fn phrase_menu(typist: &Typist, index: i32) -> Result<Option<PhraseMenu>, String> {
+    let act = |l: Line| match l.act {
+        Some(Act::Phrase(Phrase::Commit)) => Some("commit"),
+        Some(Act::Phrase(Phrase::Copy)) => Some("copy"),
+        Some(Act::Phrase(Phrase::Edit)) => Some("edit"),
+        Some(Act::Phrase(Phrase::Delete)) => Some("delete"),
+        _ => None,
+    };
+    Ok(typist.quick_phrase_at(index)?.map(|f| PhraseMenu {
+        acts: candidate_menu::phrase_lines(f.mine).into_iter().filter_map(act).map(Into::into).collect(),
+        phrase: QuickPhrase {
+            key: f.key,
+            content: f.content,
+            note: f.note,
+            folder: f.folder,
+            variables: f.variables,
+        },
+    }))
 }
 
 /// 删除前一个词's, by the engine's words; with none a 汉字.
@@ -255,6 +286,23 @@ mod tests {
         assert_eq!(mine(given.changed(&typist).unwrap()), left);
         assert!(phrases.restore(removed).unwrap());
         assert_eq!(mine(given.changed(&typist).unwrap()), all);
+    }
+
+    #[test]
+    fn a_held_entry_of_the_users_can_be_deleted_and_add_has_no_menu() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut typist = typist(dir.path());
+        let host = dir.path().join("host").to_str().unwrap().to_string();
+        let (phrases, mut given) = (Phrases::new(&host), GivenPhrases::new(&host));
+        let mine =
+            QuickPhrase { key: "a".into(), content: "第一条".into(), note: "注".into(), ..Default::default() };
+        assert!(phrases.put(None, mine.clone(), 0).unwrap());
+        let shown = given.open(&mut typist, true).unwrap().candidates;
+        let at = |text: &str| shown.iter().position(|c| c == text).unwrap() as i32;
+        let menu = phrase_menu(&typist, at("第一条")).unwrap().unwrap();
+        assert_eq!((menu.phrase, menu.acts.join(" ")), (mine, "commit copy edit delete".into()));
+        assert!(phrase_menu(&typist, at("＋添加")).unwrap().is_none());
+        assert!(phrase_menu(&typist, 9999).unwrap().is_none());
     }
 
     #[test]

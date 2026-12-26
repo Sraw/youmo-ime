@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
@@ -25,6 +26,9 @@ interface SwipeFirst {
     enum class Kind { BuiltIn, None, Output }
 
     val kind: Kind
+
+    /** Where [preview] is filled in from variables. */
+    val live: LiveText? get() = null
 
     /** The bubble's: [alternative], the key's own swipe's. */
     fun preview(alternative: String): String
@@ -61,7 +65,7 @@ object KeySwipeTouch {
         fun runShortcut(shortcut: KeyShortcut)
 
         fun commandLabel(command: KeyCommand): String
-        fun previewUpdate(key: KeyRef, content: String, words: Boolean = false, shown: Boolean = false)
+        fun previewUpdate(key: KeyRef, content: String, words: Boolean = false, shown: Boolean = false, live: LiveText? = null)
         fun dismiss(key: KeyRef)
         fun popupChangeFocus(key: KeyRef, x: Float, y: Float): Boolean
         fun popupTrigger(key: KeyRef, cancelled: Boolean): Boolean

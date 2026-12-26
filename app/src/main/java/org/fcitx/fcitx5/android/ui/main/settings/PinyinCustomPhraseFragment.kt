@@ -16,6 +16,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.ScrollView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
@@ -30,6 +31,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pinyin.CustomPhraseManager
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
+import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
 import org.fcitx.fcitx5.android.ui.common.HoldsTyped
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
@@ -107,14 +109,12 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
             }
 
             override fun showEntry(x: PinyinCustomPhrase): String {
-                val s = x.serialize()
+                val (text, variables) = RustTextVariables.phraseForm(x.value)
+                val s = x.copy(value = text).serialize()
                 val firstLF = s.indexOf('\n')
                 val endIndex = min(if (firstLF > 0) firstLF else s.length, 20)
-                return if (endIndex == s.length) {
-                    s
-                } else {
-                    s.take(endIndex) + "…"
-                }
+                val start = if (endIndex == s.length) s else s.take(endIndex) + "…"
+                return if (variables) "$start · ${getString(R.string.text_mark_variables)}" else start
             }
 
             override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -153,20 +153,25 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
                     isSingleLine = false
                     maxLines = 8
                 }
+                val help = TextVariableHelp(requireContext(), phraseField)
                 entry?.apply {
                     keyField.setText(key)
                     orderField.setText(order.absoluteValue.toString(10))
-                    phraseField.setText(value)
+                    val (text, variables) = RustTextVariables.phraseForm(value)
+                    phraseField.setText(text)
+                    help.tick.isChecked = variables
                 }
                 val layout = verticalLayout {
                     setPaddingDp(20, 10, 20, 0)
                     add(keyLayout, lParams(matchParent))
                     add(orderLayout, lParams(matchParent))
                     add(phraseLayout, lParams(matchParent))
+                    add(help.tick, lParams())
+                    add(help.view, lParams(matchParent))
                 }
                 val dialog = AlertDialog.Builder(requireContext())
                     .setTitle(title)
-                    .setView(layout)
+                    .setView(ScrollView(requireContext()).apply { addView(layout) })
                     .setPositiveButton(android.R.string.ok, null)
                     .setNegativeButton(android.R.string.cancel, null)
                     .apply {
@@ -195,7 +200,7 @@ class PinyinCustomPhraseFragment : Fragment(), HoldsTyped {
                         } else {
                             phraseField.error = null
                         }
-                        val edited = PinyinCustomPhrase(key, order, phrase)
+                        val edited = PinyinCustomPhrase(key, order, RustTextVariables.phraseValue(phrase, help.tick.isChecked))
                         // one turned off stays off: the field shows no sign
                         block(if (entry?.enabled == false) edited.copyEnabled(false) else edited)
                         return@onClick true

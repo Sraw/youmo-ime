@@ -3,8 +3,13 @@
 /// Kotlin `ScrollItem`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ScrollItem {
-    Text { text: String, as_is: bool },
+    Text {
+        text: String,
+        as_is: bool,
+    },
     Command(String),
+    /// A text with 使用变量: filled in (`youmo_board::scroll_list_store::filled`) before it is shown or typed.
+    Variables(String),
 }
 
 pub const NINE: &str = "nine";

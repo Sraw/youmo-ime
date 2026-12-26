@@ -51,6 +51,7 @@ pub fn typed(category: &str, item: &ScrollItem, ime: Option<&str>, marks: &OMap<
     let commit = |t: &str| Typed::Commit { text: t.into(), punctuation: false };
     match item {
         ScrollItem::Command(k) => Typed::Command(k.clone()),
+        ScrollItem::Variables(text) => commit(text),
         ScrollItem::Text { text, as_is } => {
             if marked(category) {
                 if ime == Some(ENGLISH) {
@@ -80,6 +81,7 @@ pub fn typed(category: &str, item: &ScrollItem, ime: Option<&str>, marks: &OMap<
 pub fn label(category: &str, item: &ScrollItem, ime: Option<&str>, marks: &OMap<String, String>) -> Option<String> {
     match item {
         ScrollItem::Command(_) => None,
+        ScrollItem::Variables(text) => Some(text.clone()),
         ScrollItem::Text { text, as_is } => Some(if marked(category) && ime != Some(ENGLISH) && !as_is {
             oget(marks, text.as_str()).cloned().unwrap_or_else(|| text.clone())
         } else {

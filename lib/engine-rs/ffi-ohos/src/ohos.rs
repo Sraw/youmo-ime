@@ -88,6 +88,18 @@ pub struct FontTexts {
     pub text: Vec<String>,
 }
 
+/// What the `index`th of a list's words says now, and the variables text it is filled in from.
+#[napi(object)]
+pub struct LiveWord {
+    pub index: i32,
+    pub text: String,
+    pub template: String,
+}
+
+fn live(words: Vec<typist::LiveWord>) -> Vec<LiveWord> {
+    words.into_iter().map(|w| LiveWord { index: w.index, text: w.text, template: w.template }).collect()
+}
+
 /// What one key or pick does to the field and the bar (`Reply`), with JS's names.
 #[napi(object)]
 pub struct KeyReply {
@@ -114,6 +126,8 @@ pub struct KeyReply {
     pub syllables_said: Vec<String>,
     pub hints: Vec<String>,
     pub readings: Vec<Vec<String>>,
+    /// Those of [candidates] of variables; a pick names one by its text in [candidates].
+    pub live: Vec<LiveWord>,
     pub aux: String,
     pub quick_phrase: bool,
     pub add_phrase: bool,
@@ -152,6 +166,8 @@ pub struct CandidatePage {
     pub readings: Vec<Vec<String>>,
     /// The small text after each word, as [KeyReply]'s; none where no word has one.
     pub hints: Vec<String>,
+    /// Those of variables, `index` from the page's start.
+    pub live: Vec<LiveWord>,
 }
 
 /// A line of a candidate's menu ([menu::MenuLine]).
@@ -222,6 +238,7 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
+            live: live(r.live),
             aux: r.aux,
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
@@ -549,7 +566,13 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn candidates_read(&self, from: i32, count: i32) -> Result<CandidatePage> {
         let page = self.typist.candidates_read(from, count).map_err(failed)?;
-        Ok(CandidatePage { words: page.words, readings: page.readings, hints: page.hints })
+        Ok(CandidatePage { words: page.words, readings: page.readings, hints: page.hints, live: live(page.live) })
+    }
+
+    /// What the [index]th of [candidates] says now, of variables; null for another.
+    #[napi(catch_unwind)]
+    pub fn candidate_now(&self, index: i32) -> Result<Option<String>> {
+        self.typist.candidate_now(index).map_err(failed)
     }
 
     #[napi(catch_unwind)]

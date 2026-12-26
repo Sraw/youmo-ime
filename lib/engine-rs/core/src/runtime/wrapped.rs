@@ -78,6 +78,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).looked_up(index)
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        (**self).template(index)
+    }
+
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
         (**self).codes_over(text, hint)
     }

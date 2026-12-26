@@ -167,6 +167,7 @@ object FacadeShots {
                                 when (it) {
                                     is ScrollItem.Text -> obj("text" to str(it.text), "asIs" to bool(it.asIs, false))
                                     is ScrollItem.Command -> obj("command" to str(it.key))
+                                    is ScrollItem.Variables -> obj("variables" to str(it.text))
                                 }
                             },
                         )

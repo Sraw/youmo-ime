@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
 import org.fcitx.fcitx5.android.engine.rs.RustPopupKeys
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PopupScenes
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.scene.engine.PopupKeys
 import kotlin.math.min
 
@@ -35,6 +36,7 @@ class PopupKeyboardUi(
     opensOn: Int = -1,
     private val onFocusMoved: (View) -> Unit = {},
     private val scenes: PopupScenes,
+    private val live: List<LiveText?> = emptyList(),
 ) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
 
     private val builder = scenes.builder()
@@ -72,6 +74,20 @@ class PopupKeyboardUi(
         val view = sceneView ?: return true
         view.scene = made(sceneKeys ?: return false, focus) ?: return false
         return true
+    }
+
+    /** Of the variables shown. */
+    val templates: List<String> get() = live.mapNotNull { it?.template }
+
+    /** Each item of variables as it is now, in the key it has. */
+    fun current() {
+        var other = false
+        live.forEachIndexed { i, text ->
+            val now = text?.now() ?: return@forEachIndexed
+            other = other || labels[i] != now
+            labels[i] = now
+        }
+        if (other) drawScene(focusedIndex)
     }
 
     override fun onChangeFocus(x: Float, y: Float) = moveFocus(placed, x, y, focusedIndex, ::drawScene) {

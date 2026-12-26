@@ -175,6 +175,11 @@ pub enum Act {
     /// A command's key.
     BubbleCommand(&'static str),
     BubbleText(String),
+    /// Of variables: [text] what it says now.
+    BubbleVariables {
+        text: String,
+        template: String,
+    },
     BubbleGone,
     Long,
     PopupMove(f32, f32),
@@ -1013,8 +1018,9 @@ impl Held<'_> {
                         Preview::Symbol => Act::BubbleFirst,
                         Preview::Shortcut(KeyShortcut::Command(command)) => Act::BubbleCommand(command.key()),
                         Preview::Shortcut(KeyShortcut::Press(c)) => Act::BubbleText(c.into()),
-                        Preview::Shortcut(KeyShortcut::Text { text, variables }) => {
-                            Act::BubbleText(typed(&text, variables, &self.out.now()))
+                        Preview::Shortcut(KeyShortcut::Text { text, variables: false }) => Act::BubbleText(text),
+                        Preview::Shortcut(KeyShortcut::Text { text, .. }) => {
+                            Act::BubbleVariables { text: typed(&text, true, &self.out.now()), template: text }
                         }
                     })),
                 }

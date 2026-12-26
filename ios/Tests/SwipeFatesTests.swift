@@ -100,6 +100,19 @@ final class SwipeFatesTests: XCTestCase {
         XCTAssertEqual(TextVariableHelp.inserting("${year}", into: "今", at: NSRange(location: 4, length: 0)), "今${year}")
     }
 
+    // @Uat("ST-692")
+    func testAColumnTakesATextOfVariables() {
+        let editor = SwipeEditor(now: SwipeKeysView.read(), undo: nil, boards: [], layouts: [])
+        let list = editor.scrollEditor(id: "number")
+        XCTAssertFalse(list.items().contains { $0.mark == "v" })
+        _ = list.add(text: "$year年 $month月", mark: "v")
+        XCTAssertTrue(editor.saveScroll(id: "number", editor: list))
+        XCTAssertTrue(editor.settings().scroll.hasPrefix("@2\n"))
+        let again = editor.scrollEditor(id: "number")
+        XCTAssertEqual(again.items().last?.text, "$year年 $month月")
+        XCTAssertEqual(again.items().last?.mark, "v")
+    }
+
     // @Uat("ST-360")
     func testLuan17AndStrokesHaveTabsWhileTypedOn() {
         let editor = SwipeEditor(now: SwipeKeysView.read(), undo: nil, boards: ["luan17", "stroke"], layouts: [])

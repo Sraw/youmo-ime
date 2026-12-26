@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.ffi.EngineException
@@ -151,6 +152,9 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 
     fun candidates(offset: Int, limit: Int): List<CandidateEntry> = ask { candidates(it, offset, limit) }.map(::candidateOf)
 
+    /** What candidate [index] says now, of variables; null for another. */
+    fun candidateNow(index: Int): String? = ask { candidateNow(it, index) }
+
     /** Id and text of each. */
     fun candidateActions(index: Int): List<Pair<Int, String>> = ask { candidateActions(it, index) }.map { it.id to it.text }
 
@@ -165,7 +169,7 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     fun shownText(text: String): String = ask { shownText(it, text) }
 
     fun quickPhraseAt(index: Int): QuickPhraseBook.Found? =
-        host.quickPhraseAt(index)?.let { QuickPhraseBook.Found(it.key, it.content, it.mine, it.note, it.folder) }
+        host.quickPhraseAt(index)?.let { QuickPhraseBook.Found(it.key, it.content, it.mine, it.note, it.folder, it.variables) }
 
     /** The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one. */
     fun quickListFolders(): List<String> = host.quickListFolders()
@@ -225,7 +229,7 @@ internal fun answeredOf(a: RsAnswered, thrown: (EngineException) -> Exception) =
     HostAnswered(a.im, a.failure != null, a.typing, a.predicting, a.syllables, a.syllablesId, a.syllablesSaid, a.singlesOnly, a.auxCodeOffered, a.auxCodeOn, a.inking, a.failure?.let(thrown))
 
 internal fun toldOf(e: RsHostEvent): HostTold = when (e) {
-    is RsHostEvent.QuickPhraseUsed -> e.entry.let { HostTold.QuickPhraseUsed(QuickPhraseEntry(it.key, it.content, it.note, it.folder), e.at) }
+    is RsHostEvent.QuickPhraseUsed -> e.entry.let { HostTold.QuickPhraseUsed(QuickPhraseEntry(it.key, it.content, it.note, it.folder, it.variables), e.at) }
     is RsHostEvent.QuickPhraseAdd -> HostTold.QuickPhraseAdd
     is RsHostEvent.ProfileChanged -> HostTold.ProfileChanged(e.text)
     is RsHostEvent.ConfChanged -> HostTold.ConfChanged(e.path)
@@ -259,7 +263,7 @@ private fun statusOf(s: RsStatusEntry) = StatusEntry(s.id, s.name, s.icon, s.sho
 
 private fun formattedOf(f: RsFormattedText) = FormattedText(f.strings.toTypedArray(), f.flags.toIntArray(), f.cursor)
 
-private fun candidateOf(c: RsCandidateEntry) = CandidateEntry(c.label, c.text, c.comment, readings = c.readings)
+private fun candidateOf(c: RsCandidateEntry) = CandidateEntry(c.label, c.text, c.comment, readings = c.readings, now = c.now?.let { CandidateWord.Now(it.text, it.template) })
 
 private fun layoutHintOf(h: RsLayoutHint) = when (h) {
     RsLayoutHint.NOT_SET -> LayoutHint.NotSet

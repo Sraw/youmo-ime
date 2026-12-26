@@ -245,6 +245,8 @@ pub struct EngineWord {
     pub text: Text,
     pub comment: Text,
     pub readings: Vec<Text>,
+    /// The variables text it was filled in from.
+    pub template: Option<String>,
 }
 
 /// `EngineCandidateList`: a snapshot's candidates as one scrolling list, the rest fetched in chunks as asked;
@@ -280,6 +282,7 @@ impl EngineCandidateList {
                 text: text.clone(),
                 comment: s.hints.get(i).cloned().unwrap_or_default(),
                 readings: s.readings.get(i).cloned().unwrap_or_default(),
+                template: None,
             })
             .collect();
         let size = words.len();
@@ -370,7 +373,9 @@ impl EngineCandidateList {
             // asked once: a failed fetch is not retried for each index
             if self.before.is_none() {
                 let fetched = engine.fetch(host, &self.im, 0, self.offset);
-                self.before = Some(fetched.into_iter().enumerate().map(|(i, c)| word(i as i32, c)).collect());
+                let mut before: Vec<_> = fetched.into_iter().enumerate().map(|(i, c)| word(i as i32, c)).collect();
+                engine.fill_templates(host, &self.im, &mut before);
+                self.before = Some(before);
             }
             return self.before.as_ref().and_then(|b| b.get(index as usize).cloned());
         }
@@ -381,10 +386,12 @@ impl EngineCandidateList {
             if (more.len() as i32) < count {
                 self.total = from + more.len() as i32;
             }
+            let had = self.words.len();
             for c in more {
                 let at = self.offset + self.words.len() as i32;
                 self.words.push(word(at, c));
             }
+            engine.fill_templates(host, &self.im, &mut self.words[had..]);
             if self.total >= 0 && index >= self.total {
                 return None;
             }
@@ -414,7 +421,7 @@ impl EngineCandidateList {
 }
 
 fn word(index: i32, c: Choice) -> EngineWord {
-    EngineWord { index, text: c.text, comment: c.hint, readings: c.readings }
+    EngineWord { index, text: c.text, comment: c.hint, readings: c.readings, template: None }
 }
 
 /// A punctuation key's marks on offer: the list, each word's `(mark, after, key pushed again)`.
@@ -476,6 +483,19 @@ impl Engine {
             self.failed("candidates", im_name, -1);
             Vec::new()
         })
+    }
+
+    // `words`, one after another in the list, each told the variables text it was filled in from
+    fn fill_templates(&mut self, host: &mut dyn EngineHost, im_name: &str, words: &mut [EngineWord]) {
+        let Some(first) = words.first() else { return };
+        let asked = AssertUnwindSafe(|| host.templates(im_name, first.index, words.len() as i32));
+        let found = catch_unwind(asked).unwrap_or_else(|_| {
+            self.failed("templates", im_name, -1);
+            Vec::new()
+        });
+        for (w, t) in words.iter_mut().zip(found) {
+            w.template = t;
+        }
     }
 
     /// Where the engine has `text` now: `index` if still there, else its first place up to a chunk past it, -1 if gone.
@@ -870,7 +890,9 @@ impl KeyRouter {
             ic.panel.aux_up = temp_keys::text(u16s(LOOKING_UP), 0, -1);
         }
         if !s.candidates.is_empty() {
-            *ic.property::<EngineCandidateList>() = EngineCandidateList::new(im_name, &s);
+            let mut list = EngineCandidateList::new(im_name, &s);
+            self.engine.fill_templates(sv.engine(), im_name, &mut list.words);
+            *ic.property::<EngineCandidateList>() = list;
             ic.panel.candidate_list = Some(PanelList::Engine);
         }
         sv.update_preedit(ic);

@@ -49,10 +49,11 @@ pub use crate::handwriting::InkReading;
 use crate::lattice::Candidate;
 use crate::learn::Commit;
 pub use crate::learn::control::learning_op::{BlockScope, Why};
+use crate::phrase::{Now, Offered, TextVariables};
 use crate::pinyin::Touch;
 use crate::reading::WordReading;
 use crate::text::Text;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
@@ -95,11 +96,40 @@ pub struct Clock {
     pub uptime: Cell<i64>,
     /// The wall clock for the phrases' variables: year, month, day, hour, minute, second.
     pub now: Cell<[i32; 6]>,
+    /// What the built-in phrases beside a word (时间's 09:05) were last filled in as, by what from: there they are texts
+    /// among emoji, so a pick finds here what to fill in anew.
+    filled: RefCell<Vec<(String, String)>>,
 }
 
 impl Clock {
     pub fn shared() -> Rc<Clock> {
-        Rc::new(Clock { uptime: Cell::new(0), now: Cell::new([2026, 1, 1, 0, 0, 0]) })
+        Rc::new(Clock { uptime: Cell::new(0), now: Cell::new([2026, 1, 1, 0, 0, 0]), filled: RefCell::default() })
+    }
+
+    pub fn calendar(&self) -> Now {
+        let [year, month, day, hour, minute, second] = self.now.get();
+        Now::new(year, month, day, hour, minute, second)
+    }
+
+    /// [o]'s text, its variables text kept for [Self::template].
+    pub fn fill(&self, o: Offered) -> String {
+        if let Some(t) = o.phrase.template() {
+            let mut filled = self.filled.borrow_mut();
+            filled.retain(|(of, _)| of != t);
+            filled.push((t.to_string(), o.text.clone()));
+        }
+        o.text
+    }
+
+    /// What [text], one that stands beside a word, was filled in from.
+    pub fn template(&self, text: &str) -> Option<String> {
+        self.filled.borrow().iter().find(|(_, t)| t == text).map(|(of, _)| of.clone())
+    }
+
+    /// [template] as it is now; None where it has nothing to say now (a lunar year past the table).
+    pub fn typed(&self, template: &str) -> Option<String> {
+        let now = self.calendar();
+        (!TextVariables::lacks_value(template, &now)).then(|| TextVariables::expand(template, &now))
     }
 }
 
@@ -155,6 +185,12 @@ pub trait Session {
     }
 
     fn looked_up(&mut self, _index: i32) -> Option<Text> {
+        None
+    }
+
+    /// The variables text the candidate was filled in from: its text is what it said when it was listed, a pick types what
+    /// it says then.
+    fn template(&mut self, _index: i32) -> Option<String> {
         None
     }
 

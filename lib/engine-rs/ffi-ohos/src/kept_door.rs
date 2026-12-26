@@ -10,12 +10,11 @@ use std::io;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError, RwLock};
-use youmo_board::candidate_menu::{self, Act, Line, Phrase};
 use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages as pages;
 use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
-use youmo_kept::panel::{self, GivenPhrases, page};
+use youmo_kept::panel::{self, GivenPhrases, PhraseMenu, page};
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
 
 fn told<T>(done: io::Result<T>) -> Result<T> {
@@ -110,24 +109,6 @@ pub fn wrong_folder(name: String) -> Option<String> {
     (!files::valid_folder(&name)).then(|| why.into())
 }
 
-/// `acts`: its lines, `commit`, `copy`, `edit` and `delete`.
-#[napi(object)]
-pub struct PhraseMenu {
-    pub phrase: QuickPhrase,
-    pub acts: Vec<String>,
-}
-
-fn phrase_acts(mine: bool) -> Vec<String> {
-    let act = |l: Line| match l.act {
-        Some(Act::Phrase(Phrase::Commit)) => Some("commit"),
-        Some(Act::Phrase(Phrase::Copy)) => Some("copy"),
-        Some(Act::Phrase(Phrase::Edit)) => Some("edit"),
-        Some(Act::Phrase(Phrase::Delete)) => Some("delete"),
-        _ => None,
-    };
-    candidate_menu::phrase_lines(mine).into_iter().filter_map(act).map(str::to_string).collect()
-}
-
 #[napi]
 impl Engine {
     /// 快速输入 opened with the files as they are now; those it was last given where they do not read.
@@ -139,11 +120,7 @@ impl Engine {
     /// The menu of 快速输入's entry at `index` of its whole list; none for ＋添加.
     #[napi(catch_unwind)]
     pub fn phrase_menu(&self, index: i32) -> Result<Option<PhraseMenu>> {
-        let found = self.typist.quick_phrase_at(index).map_err(failed)?;
-        Ok(found.map(|f| PhraseMenu {
-            acts: phrase_acts(f.mine),
-            phrase: QuickPhrase { key: f.key, content: f.content, note: f.note, folder: f.folder },
-        }))
+        panel::phrase_menu(&self.typist, index).map_err(failed)
     }
 
     /// One of [phrases] deleted or put back from its open list: the list as it is now.

@@ -708,6 +708,11 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.at(index).and_then(|k| self.session.looked_up(k))
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        let at = if self.filtering() { self.at(index)? } else { index };
+        self.session.template(at)
+    }
+
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
         if !self.aux_on() {
             return self.session.codes_over(text, hint);

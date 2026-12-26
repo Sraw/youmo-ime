@@ -72,7 +72,7 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
         val label = SceneBar.label(bar?.labelStyle, position + offset).let { if (it.isEmpty()) 0f else labelPaint.measureText(it) / TEXT_SIZE * textScale }
         if (candidate.readings.isEmpty()) return label + measuredWidths[candidate.textWithComment()] * textScale
         val hint = EngineState.candidateReading.value == ReadingStyle.OFF
-        val key = listOf(hint, candidate.text, candidate.readings.joinToString("\u0001"), candidate.comment, candidate.spaceBetweenComment)
+        val key = listOf(hint, candidate.shown, candidate.readings.joinToString("\u0001"), candidate.comment, candidate.spaceBetweenComment)
             .joinToString("\u0000")
         return label + (annotatedWidths[key] ?: annotatedWidth(candidate, hint).also { annotatedWidths.put(key, it) })
     }
@@ -100,9 +100,9 @@ abstract class GridPagingCandidateViewAdapter(theme: Theme) : PagingCandidateVie
             val fm = paint.fontMetrics
             val bar = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, RustBar.heightDp(textSp, ReadingStyle.OFF, barPercent()).toFloat(), metrics)
             val baseline = (bar - (fm.bottom - fm.top)) / 2 - fm.top
-            ReadingSpan.annotate(annotated, candidate.text, candidate.readings, 0, ReadingSpan.hintSize(paint, baseline, floor), baseline)
+            ReadingSpan.annotate(annotated, candidate.shown, candidate.readings, 0, ReadingSpan.hintSize(paint, baseline, floor), baseline)
         } else {
-            ReadingSpan.annotate(annotated, candidate.text, candidate.readings, 0, floor = floor)
+            ReadingSpan.annotate(annotated, candidate.shown, candidate.readings, 0, floor = floor)
         }
         if (candidate.comment.isNotBlank()) annotated.append(if (candidate.spaceBetweenComment) " " else "").append(candidate.comment)
         return Layout.getDesiredWidth(annotated, paint) / paint.textSize * textScale

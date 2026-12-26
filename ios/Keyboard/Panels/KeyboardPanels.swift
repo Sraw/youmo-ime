@@ -84,6 +84,8 @@ final class KeyboardPanels {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
         bar.changed = { [weak self] in self?.update() }
         bar.held = { [weak self] i, text in self?.hold(i, text, paged: true) }
+        bar.live = (keys.live, { Typing.shared.candidateNow($0, all: false) })
+        expanded.live = (keys.live, { Typing.shared.candidateNow($0, all: true) })
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
         bar.inEnglish = { Typing.shared.english }
@@ -133,7 +135,7 @@ final class KeyboardPanels {
         emoji.open = { board in keys.board = board }
         expanded.fetch = { from, count in
             let marks = KeyboardViewController.barMarks.words
-            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "") } }
+            guard marks.isEmpty else { return marks.dropFirst(from).prefix(count).map { CandidateRead(text: $0, readings: [], hint: "", live: nil) } }
             return Typing.shared.candidates(from: from, count: count)
         }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -208,7 +210,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
+                p.show(expanded.fetch, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -220,12 +222,26 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
+            p.live = expanded.live
+            p.show(expanded.fetch, engine: Typing.shared.quickFolders)
             update()
         }
     }
 
-    private func phrases(from: Int, count: Int) -> [String] { expanded.fetch(from, count).map(\.text) }
+    /// The folder 快速输入's open list shows: its ＋添加 adds there, as Android's.
+    var quickFolder: String { quickList?.folder ?? "" }
+
+    /// ＋添加 with nothing selected: what was last copied, read as 粘贴 reads it.
+    func addCopied(folder: String) {
+        copyTake?.drop()
+        let from = host.pasting()
+        let take = ClipboardPanel.take(from, empty: PhraseActs.nothing, quiet: true, type: {
+            // passing: on the pasteboard for a moment, never kept
+            PhraseActs.save($0.cleaned, sensitive: $0.sensitive || $0.passing, folder: folder, shows: true, from)
+        }, done: {}, kept: {})
+        copyTake = take
+        take.tapped()
+    }
 
     static let quickListKey = "quick_phrase_list"
 
@@ -234,6 +250,7 @@ final class KeyboardPanels {
         quickList = nil
         bar.header = nil
         p.removeFromSuperview()
+        keys.live.none("quick")
         update()
     }
 
@@ -475,6 +492,7 @@ final class KeyboardPanels {
         offers.look = look
         // not the panel's accessibilityViewIsModal: its 返回 and tabs are in the bar
         keys.accessibilityElementsHidden = clipboard != nil || editing != nil || quickList != nil
+        keys.covered = keys.accessibilityElementsHidden
         listTold()
         if clipboard != nil || editing != nil || quickList != nil {
             bar.cover(nil)
@@ -749,7 +767,10 @@ final class KeyboardPanels {
     private func showEditing() {
         closeMore()
         closeEditing()
-        let p = TextEditPanel(look: look) { [weak self] in self?.closeEditing() }
+        let p = TextEditPanel(look: look, clipboard: { [weak self] in
+            self?.closeEditing()
+            self?.act("clipboard")
+        }, closed: { [weak self] in self?.closeEditing() })
         p.gesture = { [weak self] g in self?.keys.gesture(g) }
         p.tapped = { [weak self] name in self?.keys.tapped(name, nil) }
         p.busy = { [weak self] in self?.turn.changing ?? false }
@@ -951,13 +972,16 @@ final class KeyboardPanels {
             // another's: the engine keeps the last one's alone
             self.closeMenu()
             guard self.host.stays() else { return }
-            let lines = Typing.shared.menu(index, text, paged: paged, learning: self.host.acts())
+            let phrase = self.bar.shown.quick ? Typing.shared.phraseMenu(index, text) : nil
+            let lines = phrase.map(PhraseActs.lines) ?? Typing.shared.menu(index, text, paged: paged, learning: self.host.acts())
             let card = Typing.shared.card { try $0.card(index: Int32(index), text: text, paged: paged) }
             guard !lines.isEmpty || card != nil else { return }
             // as a held key buzzes: by 按键时振动, Android's long click by the system's touch feedback
             self.keys.touches.feedback.buzz(longPress: true)
             let m = CandidateMenu(text, lines, card: card, look: self.look, act: { [weak self] id in
-                self?.turn.run { self?.menuAct(id) }
+                self?.turn.run {
+                    if let phrase, id < 0 { self?.phraseAct(phrase, id, index, text, paged: paged) } else { self?.menuAct(id) }
+                }
             }, carded: { [weak self] tap in self?.carded(tap, index, text, paged: paged) },
             closed: { [weak self] in self?.closeMenu() })
             self.menu = m
@@ -974,17 +998,45 @@ final class KeyboardPanels {
         case .back: return Typing.shared.card { $0.cardBack() }
         case .commit:
             closeMenu()
-            let learning = host.learning()
-            turn.run { [weak self] in
-                guard let self, self.host.stays() else { return }
-                self.host.reply(paged ? Typing.shared.pick(index, text, learning: learning)
-                                      : Typing.shared.pickAt(index, text, learning: learning))
-            }
+            turn.run { [weak self] in self?.commit(index, text, paged: paged) }
         case let .copy(copied):
             closeMenu()
             copy(copied)
         }
         return nil
+    }
+
+    private func commit(_ index: Int, _ text: String, paged: Bool) {
+        let learning = host.learning()
+        guard host.stays() else { return }
+        host.reply(paged ? Typing.shared.pick(index, text, learning: learning)
+                         : Typing.shared.pickAt(index, text, learning: learning))
+    }
+
+    /// A line of 快速输入's entry (Android's quickPhraseLines).
+    private func phraseAct(_ menu: PhraseMenu, _ id: Int32, _ index: Int, _ text: String, paged: Bool) {
+        closeMenu()
+        switch menu.acts[Int(-1 - id)] {
+        case "commit": commit(index, text, paged: paged)
+        case "copy": copy(Typing.shared.candidateNow(index, all: true) ?? menu.phrase.content)
+        case "edit": host.say(PhraseActs.edit, nil)
+        case "delete":
+            guard !Shared.readOnly else { return host.say(FullAccess.deleting, nil) }
+            var gone: RemovedPhrase?
+            guard PhraseActs.change(host.say, { gone = try $0.remove(phrase: menu.phrase) }) else { return }
+            phrasesChanged()
+            host.say("已删除", gone.map { gone in
+                { [weak self, host] in
+                    if PhraseActs.change(host.say, { _ = try $0.restore(removed: gone) }) { self?.phrasesChanged() }
+                }
+            })
+        default: break
+        }
+    }
+
+    // the list still open as it is now
+    func phrasesChanged() {
+        if bar.shown.quick { host.reply(Typing.shared.phrasesChanged()) }
     }
 
     private func menuAct(_ id: Int32) {

@@ -41,6 +41,9 @@ final class ClipTake {
         var clean: (String) -> String
         var type: (Taken) -> Void
         var keep: (Taken) -> Keeping
+        var empty: String
+        /// For a phrase, which the system's own paste would not save.
+        var saving = false
         var say: (String) -> Void
         /// Said once, some seconds more.
         var sayOnce: (String) -> Void
@@ -297,11 +300,12 @@ final class ClipTake {
         } else {
             read(typing: true, only: only) { [host] found, count in
                 guard !host.password() else { return }
+                let instead = host.saving ? "，没存" : "，请用系统的粘贴"
                 switch found {
-                case .notText: host.say("剪贴板里没有文字")
-                case .changed: host.say("剪贴板刚变了，请再粘贴一次")
-                case .copy(.long): host.say("内容太长，键盘不读，请用系统的粘贴")
-                case .copy(.slow): host.say("剪贴板一直没读出，请用系统的粘贴")
+                case .notText: host.say(host.empty)
+                case .changed: host.say("剪贴板刚变了，请再点一次")
+                case .copy(.long): host.say("内容太长，键盘不读" + instead)
+                case .copy(.slow): host.say("剪贴板一直没读出" + instead)
                 case .copy: host.say("没读到：系统没允许，或里面没有文字")
                 case .taken(let taken):
                     host.type(taken)

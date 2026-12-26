@@ -36,7 +36,7 @@ final class ClipTakeTests: XCTestCase {
                 if $0.sensitive { self.marked.append($0.text) }
                 return self.keeping
             },
-            say: { self.said.append($0) }, sayOnce: { self.said.append("once: \($0)") }, done: {}, kept: { self.shown += 1 }, seen: { self.seen }, saw: { self.seen = $0 },
+            empty: "剪贴板里没有文字", say: { self.said.append($0) }, sayOnce: { self.said.append("once: \($0)") }, done: {}, kept: { self.shown += 1 }, seen: { self.seen }, saw: { self.seen = $0 },
             trying: { self.trying }, tries: { self.trying = $0 }),
             away: { $0() }, back: { self.waiting.append($0) })
     }

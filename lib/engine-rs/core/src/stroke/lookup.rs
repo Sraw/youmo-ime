@@ -384,6 +384,10 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         }
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        if self.looking { None } else { self.pinyin.template(index) }
+    }
+
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         if !self.looking {
             return self.pinyin.block_scope(index);

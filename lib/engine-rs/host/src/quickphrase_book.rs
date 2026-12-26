@@ -4,10 +4,11 @@
 //! `QuickPhraseBook.kt`: the user's quick phrases (`QuickPhraseEntry`, `QuickPhraseMine`), their files
 //! (`QuickPhraseFiles`), the book that orders and finds them with the app's tables, and `QuickPhraseExcerpt`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_engine::user::source_text::{is_blank, is_whitespace, trim};
 
 use crate::ini::{escape_for_value, unescape_for_value};
@@ -42,6 +43,8 @@ pub struct QuickPhraseEntry {
     pub content: String,
     pub note: String,
     pub folder: String,
+    /// 使用变量: `content` is filled in as it is shown and typed.
+    pub variables: bool,
 }
 
 impl QuickPhraseEntry {
@@ -58,7 +61,12 @@ impl QuickPhraseEntry {
         self
     }
 
-    /// The same entry to the user: key case and folder aside (a move is no new entry).
+    /// 使用变量 `ticked`: of variables only where they change what it types.
+    pub fn ticked(self, ticked: bool) -> Self {
+        Self { variables: ticked && TextVariables::fills_in(&self.content), ..self }
+    }
+
+    /// The same entry to the user: key case, folder and 使用变量 aside (a move is no new entry).
     pub fn same_as(&self, other: &Self) -> bool {
         self.identity() == other.identity()
     }
@@ -67,9 +75,9 @@ impl QuickPhraseEntry {
         (folded(&self.key), &self.note, &self.content)
     }
 
-    /// Out of any folder: what `mine.used` keys its time by, and what finds it again after a move.
+    /// Out of any folder, 使用变量 aside: what `mine.used` keys its time by, and what finds it again after a move.
     pub fn unfiled(&self) -> Self {
-        Self { folder: String::new(), ..self.clone() }
+        Self { folder: String::new(), variables: false, ..self.clone() }
     }
 
     /// No key: an old Chinese-first key moved into `note` on read ([`files::split`]); listed with nothing typed.
@@ -92,6 +100,7 @@ pub struct Found {
     pub mine: bool,
     pub note: String,
     pub folder: String,
+    pub variables: bool,
 }
 
 impl Found {
@@ -101,7 +110,13 @@ impl Found {
             content: self.content.clone(),
             note: self.note.clone(),
             folder: self.folder.clone(),
+            variables: self.variables,
         }
+    }
+
+    /// What picking it at `now` types.
+    pub fn typed(&self, now: &Now) -> String {
+        if self.variables { TextVariables::expand(&self.content, now) } else { self.content.clone() }
     }
 
     pub fn of(e: &QuickPhraseEntry) -> Self {
@@ -111,6 +126,7 @@ impl Found {
             mine: true,
             note: e.note.clone(),
             folder: e.folder.clone(),
+            variables: e.variables,
         }
     }
 }
@@ -212,6 +228,7 @@ impl QuickPhraseBook {
             mine: false,
             note: String::new(),
             folder: String::new(),
+            variables: false,
         }));
         out
     }
@@ -277,6 +294,8 @@ fn starts(key: &str, typed: &[HashSet<u32>], ignore_case: bool) -> bool {
 /// ｜地址 "北京市海淀区\n3 号楼"
 /// 【目录】网址
 /// gh https://github.com
+/// 【变量】
+/// rq｜今天 $year年$month月$day日
 /// ```
 ///
 /// [`HEADER`](files::HEADER) has no whitespace, so fcitx skips it. A key ends at its first ASCII whitespace, so notes'
@@ -289,6 +308,8 @@ pub mod files {
     pub const USED_HEADER: &str = "#youmo-quickphrase-used-v2";
     pub const NOTE_MARK: char = '｜';
     pub const FOLDER_MARK: &str = "【目录】";
+    /// A line of its own before an entry of variables: skipped where it is not known, the entry then typed as it is.
+    pub const VARIABLES_MARK: &str = "【变量】";
     const NBSP: char = '\u{a0}';
     const BOM: &[u8] = b"\xEF\xBB\xBF";
 
@@ -350,11 +371,13 @@ pub mod files {
         let text = bytes.strip_prefix(BOM).unwrap_or(bytes);
         let folder = RefCell::new(String::new());
         let folders = RefCell::new(Vec::<String>::new());
+        let variables = Cell::new(false);
         let mut v2 = false;
         let mut lines = Vec::new();
         QuickPhraseTable::parse_with_bare(
             text,
             |line| {
+                variables.set(line == VARIABLES_MARK);
                 if line == HEADER {
                     v2 = true;
                 } else if let Some(name) = line.strip_prefix(FOLDER_MARK) {
@@ -368,14 +391,15 @@ pub mod files {
                     *folder.borrow_mut() = name;
                 }
             },
-            |kv| lines.push((folder.borrow().clone(), kv)),
+            |kv| lines.push((folder.borrow().clone(), variables.take(), kv)),
         );
         // a key field with no key char is a note alone, kept keyless; blank too, nothing to write it back by
         let entries = lines
             .into_iter()
-            .filter_map(|(f, (k, content))| {
+            .filter_map(|(f, ticked, (k, content))| {
                 let (key, note) = split(&k);
-                (!(key.is_empty() && is_blank(&note))).then_some(QuickPhraseEntry { key, content, note, folder: f })
+                let entry = QuickPhraseEntry { key, content, note, folder: f, variables: false };
+                (!(entry.key.is_empty() && is_blank(&entry.note))).then(|| entry.ticked(ticked))
             })
             .collect();
         Parsed { entries, folders: folders.into_inner(), v2 }
@@ -420,6 +444,10 @@ pub mod files {
         let mut out = format!("{HEADER}\n");
         let line = |out: &mut String, f: &str| {
             for e in mine.entries.iter().filter(|e| e.folder == f) {
+                if e.variables {
+                    out.push_str(VARIABLES_MARK);
+                    out.push('\n');
+                }
                 out.push_str(&joined(e));
                 out.push(' ');
                 out.push_str(&escape_for_value(&e.content));
@@ -451,7 +479,7 @@ pub mod files {
             let (Ok(at), Some(content)) = (parts[0].parse::<i64>(), unescape_for_value(parts[2])) else { continue };
             let (key, note) = split(parts[1]);
             if !key.is_empty() || !is_blank(&note) {
-                out.insert(QuickPhraseEntry { key, content, note, folder: String::new() }, at);
+                out.insert(QuickPhraseEntry { key, content, note, ..Default::default() }, at);
             }
         }
         out

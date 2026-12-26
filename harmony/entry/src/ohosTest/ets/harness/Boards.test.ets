@@ -619,7 +619,7 @@ export default function boardsHarnessTest() {
       // in the way of the file that takes the times' place
       fileIo.mkdirSync(`${dir}/mine.used.new`, true);
       const files = new QuickPhrases(host);
-      const put = files.put(null, { key: 'dz', content: '北京', note: '', folder: '' }, 1);
+      const put = files.put(null, { key: 'dz', content: '北京', note: '', folder: '', variables: false }, 1);
       expect(put).assertTrue();
       expect(files.list().entries.map((e: QuickPhrase) => e.content).join()).assertEqual('北京');
       expect(fileIo.accessSync(`${dir}/mine.used`)).assertFalse();
@@ -630,7 +630,7 @@ export default function boardsHarnessTest() {
         const h = await KeyboardHarness.typing(new FakeField());
         const files = new QuickPhrases(`${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/host`);
         for (let i = 0; i < 20; i++) {
-          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '' }, i + 1);
+          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '', variables: false }, i + 1);
         }
         Typing.quickPhrase();
         h.settle();

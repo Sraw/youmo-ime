@@ -329,6 +329,11 @@ class FakeHostApi : HostApi {
         return idx in candidates.indices && (text == null || candidates[idx].text == text)
     }
 
+    /** What candidate [Int] of variables says now. */
+    var candidateSays: (Int) -> String? = { null }
+
+    override suspend fun candidateNow(index: Int): String? = candidateSays(index)
+
     override suspend fun commitFirst() {
         calls += "commitFirst()"
     }

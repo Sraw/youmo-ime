@@ -70,6 +70,7 @@ object RustKeySettings {
 private fun Packed.item(item: ScrollItem) = when (item) {
     is ScrollItem.Text -> flag(item.asIs).text(item.text)
     is ScrollItem.Command -> number(2).text(item.key)
+    is ScrollItem.Variables -> number(3).text(item.text)
 }
 
 private fun Packed.menu(menu: ScrollListMenu, store: ScrollListStore, readOnly: Boolean) =

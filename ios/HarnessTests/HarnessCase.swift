@@ -170,6 +170,48 @@ class HarnessCase: XCTestCase {
         for c in letters { app.buttons["key-\(c)"].tap() }
     }
 
+    /// A long press a gesture recognizer sees, which no touch of the harness reaches: a candidate's, a list's row, a clip's.
+    func hold(_ e: HElement) {
+        guard let o = e.object as? UIView else { return XCTFail("nothing to hold:\n\(app.debugDescription)") }
+        // into sight first, as for a tap
+        if !h.reaches(o), let list = sequence(first: o, next: \.superview).first(where: { $0 is UIScrollView }) as? UIScrollView {
+            list.scrollRectToVisible(o.convert(o.bounds, to: list), animated: false)
+            h.settle()
+        }
+        guard h.reaches(o) else {
+            let f = h.frame(of: o), hit = h.window.hitTest(CGPoint(x: f.midX, y: f.midY), with: nil)
+            return XCTFail("\(o) at \(f) is not where a finger reaches it: \(hit.map { "\($0)" } ?? "nothing") is")
+        }
+        let g = HeldPress(on: o)
+        var v: UIResponder? = o
+        while let r = v {
+            for s in ["pressed:", "press:", "held:"].map(NSSelectorFromString) where r.responds(to: s) {
+                _ = r.perform(s, with: g)
+                h.settle()
+                return h.advance(0.3)
+            }
+            v = r.next
+        }
+        XCTFail("\(o) takes no long press")
+    }
+
+    private final class HeldPress: UILongPressGestureRecognizer {
+        private let on: UIView
+
+        init(on: UIView) {
+            self.on = on
+            super.init(target: nil, action: nil)
+        }
+
+        override var view: UIView? { on }
+        override var state: UIGestureRecognizer.State {
+            get { .began }
+            set {}
+        }
+
+        override func location(in v: UIView?) -> CGPoint { on.convert(CGPoint(x: on.bounds.midX, y: on.bounds.midY), to: v) }
+    }
+
     /// The candidate shown as [text].
     func candidate(_ text: String) -> HElement {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cand-' AND label == %@", text)).firstMatch
@@ -339,7 +381,7 @@ final class HElement: NSObject {
         isField = field
     }
 
-    private var object: NSObject? { resolve()?.object }
+    fileprivate var object: NSObject? { resolve()?.object }
 
     /// The element for a test's own read: one not there fails the test, as XCUIElement's does, so a read of nothing
     /// cannot pass for an empty label or an unselected button. A predicate's reads come by [value(forKey:)] instead.

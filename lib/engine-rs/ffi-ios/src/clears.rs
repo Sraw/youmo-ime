@@ -3,6 +3,7 @@
 //! ([crate::field_walk]).
 
 use crate::field_door::Around;
+use crate::field_walk::{HALF, OBJECT};
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::cell::RefCell;
 use unicode_segmentation::UnicodeSegmentation;
@@ -49,9 +50,21 @@ pub fn selection_known(selected: String) -> bool {
     crate::panics::calm(|| false, || selected.encode_utf16().count() < SHOWN)
 }
 
-/// Whether [text] can be put back: not a picture, nor half a character.
-fn puts_back(text: &str) -> bool {
-    !text.contains([crate::field_walk::OBJECT, crate::field_walk::HALF])
+/// How many of the last characters of [before], as the proxy shows it, 清除 and ⌫'s swipe may take, for 撤销 to give back:
+/// those after a picture, which no text can, nor half a character the proxy cut its text in.
+#[uniffi::export]
+pub fn clears_reach(before: String) -> u32 {
+    crate::panics::calm(|| 0, || reach(&before).graphemes(true).count() as u32)
+}
+
+fn reach(before: &str) -> &str {
+    let text = before.rfind(OBJECT).map_or(before, |i| &before[i + OBJECT.len_utf8()..]);
+    text.strip_prefix(HALF).filter(|rest| !rest.is_empty()).unwrap_or(text)
+}
+
+/// [text] as it can be put in again: its pictures are gone (a selection's, or a held ⌫'s).
+fn puts_back(text: &str) -> String {
+    text.strip_prefix(HALF).unwrap_or(text).replace(OBJECT, "")
 }
 
 fn units(text: &str) -> Vec<u16> {
@@ -68,11 +81,16 @@ impl Clears {
         self.kept.deleting(self.field, selection, |_, _| Some(Read { field: seen, at: Some(PROXY) }));
     }
 
-    /// How many Backspaces clear what [seen] shows; none of a [password]'s text is kept.
-    fn clear(&mut self, seen: Context, password: bool) -> ClearsCleared {
+    /// How many Backspaces clear what [seen] shows, none where nothing of it could be put back; none of a [password]'s
+    /// text is kept.
+    fn clear(&mut self, mut seen: Context, password: bool) -> ClearsCleared {
+        if !password {
+            seen.before = units(reach(&String::from_utf16_lossy(&seen.before)));
+        }
         let selected = seen.selected.len() as i32;
         let presses = match selected {
             0 => String::from_utf16_lossy(&seen.before).graphemes(true).count() as u32,
+            _ if !password && selected >= SHOWN as i32 => 0,
             _ => 1,
         };
         // what is after the cursor is walked to first
@@ -80,9 +98,8 @@ impl Clears {
             return ClearsCleared { presses, kept: false };
         }
         let read = edit_plan::Read { field: seen, before_given: false, after_given: true };
-        let whole = selected < SHOWN as i32;
         let taken = if selected > 0 { &read.field.selected } else { &read.field.before };
-        let keep = !password && whole && puts_back(&String::from_utf16_lossy(taken));
+        let keep = !password && !puts_back(&String::from_utf16_lossy(taken)).is_empty();
         let cleared = edit_plan::clear(read, 0, selected, i32::MAX, !keep).cleared;
         let kept = cleared.is_some();
         self.kept.remember(self.field, cleared);
@@ -111,7 +128,7 @@ impl Clears {
             let cut = text.grapheme_indices(true).rev().nth(count.max(1) - 1).map_or(0, |(i, _)| i);
             (units(&text[..cut]), units(&text[cut..]))
         };
-        let known = selected_len < SHOWN && puts_back(&String::from_utf16_lossy(&took));
+        let known = selected_len < SHOWN && !puts_back(&String::from_utf16_lossy(&took)).is_empty();
         let kept = (!password && known && !took.is_empty()).then(|| Cleared {
             whole: false,
             ..Cleared::new(Context { before: left, selected: Vec::new(), after }, vec![Step::Replace(took)])
@@ -135,7 +152,7 @@ impl Clears {
             return ClearsBack { retype: true, ..ClearsBack::default() };
         }
         let text = back.restore.into_iter().find_map(|s| if let Step::Replace(text) = s { Some(text) } else { None });
-        let text = text.map(|t| String::from_utf16_lossy(&t)).filter(|t| puts_back(t));
+        let text = text.map(|t| puts_back(&String::from_utf16_lossy(&t))).filter(|t| !t.is_empty());
         let back = text.as_deref().filter(|_| back.cursor_before).map_or(0, |t| -crate::field_walk::stride_of(t));
         ClearsBack { text, retype: false, back }
     }
@@ -170,6 +187,12 @@ pub fn clears_start() {
 #[uniffi::export]
 pub fn clears_deleting(seen: Around) {
     calm((), |c| c.deleting(seen.context()));
+}
+
+/// Whether there is anything for 撤销 to put back still.
+#[uniffi::export]
+pub fn clears_kept() -> bool {
+    calm(false, |c| c.kept.holds())
 }
 
 /// The field changed by other than a Backspace.
@@ -299,7 +322,7 @@ mod tests {
         for (n, kept) in [(399, true), (400, false)] {
             let long = "字".repeat(n);
             assert_eq!(selection_known(long.clone()), kept);
-            assert_eq!(c.clear(seen("", &long, ""), false), ClearsCleared { presses: 1, kept });
+            assert_eq!(c.clear(seen("", &long, ""), false), ClearsCleared { presses: kept.into(), kept });
             assert_eq!(text(c.restore(&seen("", "", ""), false)).is_some(), kept);
             assert_eq!(c.swiped(seen("", &long, ""), 1, false), kept);
             c.kept.forget();
@@ -310,15 +333,24 @@ mod tests {
 
     // @Uat("TB-07")
     #[test]
-    fn what_no_text_can_put_back_is_not_kept() {
-        for text in ["一\u{fffc}二", "\u{fffd}二"] {
-            let mut c = Clears::default();
-            assert!(!c.clear(seen(text, "", ""), false).kept);
-            assert!(!c.clear(seen("", text, ""), false).kept);
-            assert!(!c.swiped(seen(text, "", ""), 3, false));
-            run(&mut c, &[text, "一", "一"]);
-            assert_eq!(text_of(&mut c), None);
+    fn what_goes_with_a_picture_near_is_put_back() {
+        let mut c = Clears::default();
+        // only what is after the last picture, or after half a character, goes
+        for (before, takes) in [("一\u{fffc}二\u{fffc}三四", "三四"), ("\u{fffd}二", "二"), ("一二", "一二")]
+        {
+            let n = takes.chars().count() as u32;
+            assert_eq!(clears_reach(before.into()), n);
+            assert_eq!(c.clear(seen(before, "", ""), false), ClearsCleared { presses: n, kept: true });
+            assert_eq!(text_of(&mut c).as_deref(), Some(takes));
         }
+        assert_eq!(c.clear(seen("一\u{fffc}", "", ""), false), ClearsCleared { presses: 0, kept: false });
+        assert_eq!(c.clear(seen("一\u{fffc}二", "", ""), true), ClearsCleared { presses: 3, kept: false });
+        // a selection and a held ⌫ take the picture along: the text comes back
+        assert!(c.clear(seen("", "一\u{fffc}二", ""), false).kept);
+        assert_eq!(text_of(&mut c).as_deref(), Some("一二"));
+        assert!(!c.clear(seen("", "\u{fffc}", ""), false).kept);
+        run(&mut c, &["一\u{fffc}二", "一\u{fffc}", "一"]);
+        assert_eq!(text_of(&mut c).as_deref(), Some("一二"));
     }
 
     // @Uat("TB-07")
@@ -339,6 +371,15 @@ mod tests {
         assert_eq!(told(600, crate::field_door::FieldNews::Again).as_deref(), Some("甲框"));
         assert_eq!(told(600, crate::field_door::FieldNews::Text), None);
         assert_eq!(told(600, crate::field_door::FieldNews::Selection), None);
+        assert!(!clears_kept());
+        // a long run, which the app is slow to take
+        clears_start();
+        crate::field_door::field_start(empty());
+        assert!(clears_after("甲框".into(), false));
+        crate::field_door::field_ran(100);
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        crate::field_door::field_told(empty(), crate::field_door::FieldNews::Text);
+        assert!(clears_kept());
     }
 
     fn text_of(c: &mut Clears) -> Option<String> {

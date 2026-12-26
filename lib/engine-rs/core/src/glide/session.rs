@@ -449,6 +449,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
         if self.other(index).is_some() { None } else { self.session.looked_up(self.inner(index)) }
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        if self.other(index).is_some() { None } else { self.session.template(self.inner(index)) }
+    }
+
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         match self.other(index) {
             Some(at) => self.other_scope(at),

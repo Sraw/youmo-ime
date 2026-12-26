@@ -77,6 +77,11 @@ impl<T> ClearedText<T> {
         self.kept.clear();
     }
 
+    /// Whether anything is kept still.
+    pub fn holds(&self) -> bool {
+        !self.kept.is_empty()
+    }
+
     fn into(&mut self, field: FieldId) {
         if self.field != Some(field) {
             self.kept.clear();

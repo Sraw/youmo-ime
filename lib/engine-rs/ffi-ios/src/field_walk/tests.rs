@@ -414,6 +414,11 @@ fn a_picture_after_the_cursor_or_too_much_to_delete_at_once_stays() {
     let most: String = (0..PRESSES as u32).filter_map(|i| char::from_u32(0x4e00 + i)).collect();
     let mut f = Field::new("", &most, true, Shows::Window(500), Some(1));
     assert_eq!(f.walk(Goal::After, |_| {}).presses, PRESSES as u32);
+    let mut f = Field::new("", &most, true, Shows::Window(500), Some(1));
+    assert_eq!(f.cut().text, most);
+    let mut f = Field::new("", &long, true, Shows::Window(500), Some(1));
+    assert!(!f.cut().done);
+    assert!(f.all() == long && f.at == 0, "a cut too long goes nowhere");
     // a copy deletes nothing
     let mut f = Field::new("", &long, true, Shows::Window(500), Some(1));
     assert!(f.walk(Goal::Whole { cut: false }, |_| {}).done);

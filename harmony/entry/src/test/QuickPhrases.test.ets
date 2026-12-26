@@ -13,7 +13,7 @@ import { preferences } from '@kit.ArkData';
 import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
 
 function p(key: string, content: string, note: string, folder: string): QuickPhrase {
-  return { key: key, content: content, note: note, folder: folder };
+  return { key: key, content: content, note: note, folder: folder, variables: false };
 }
 
 function imported(added: number, duplicates: number, tooLong: number, badKey: number, keyless: number,
@@ -47,7 +47,7 @@ export default function quickPhrasesTest() {
     // @Uat("QU-320")
     it('phrasesWithoutAKeywordSayWhy', 0, () => {
       expect(keylessSaid(0)).assertEqual('');
-      expect(keylessSaid(2).startsWith('有 2 条原来的关键词是中文，转不出英文关键词：')).assertTrue();
+      expect(keylessSaid(2).startsWith('有 2 条没有关键词，')).assertTrue();
     });
 
     it('aShelfGoneIsAll', 0, () => {

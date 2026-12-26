@@ -298,6 +298,7 @@ impl Reply {
     fn list(&mut self, candidates: &[RsCandidateEntry]) {
         let page = WordPage::of(candidates);
         (self.hints, self.readings, self.candidates) = (page.hints, page.readings, page.words);
+        self.live = page.live;
     }
 
     /// What stays shown for the next entry: all but what went into the field and was said once.

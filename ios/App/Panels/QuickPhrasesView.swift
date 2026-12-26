@@ -29,14 +29,14 @@ enum PhraseWords {
         if r.tooLong > 0 { said += "、\(r.tooLong) 条超过 \(maxContent) 字" }
         said += bad
         if r.overLimit > 0 { said += "；另有 \(r.overLimit) 条没导入：最多 \(maxEntries) 条" }
-        if r.keyless > 0 { said += "；其中 \(r.keyless) 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上" }
+        if r.keyless > 0 { said += "；其中 \(r.keyless) 条没有英文关键词（原来用中文的，旧关键词在注释里），在「待补关键词」里补上" }
         return said
     }
 
     /// quick_phrase_keyless_banner; nil: every phrase has its keyword.
     static func keyless(_ list: QuickPhraseList) -> String? {
         let n = list.entries.filter(\.key.isEmpty).count
-        return n == 0 ? nil : "有 \(n) 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。"
+        return n == 0 ? nil : "有 \(n) 条没有关键词，打字找不到，条目都还在。原来用中文关键词的，旧关键词在注释里。点「待补关键词」给它们补上。"
     }
 }
 
@@ -155,7 +155,7 @@ struct QuickPhrasesView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button("添加", systemImage: "plus") {
-                    var p = QuickPhrase(key: "", content: "", note: "", folder: "")
+                    var p = QuickPhrase(key: "", content: "", note: "", folder: "", variables: false)
                     if case .folder(let f) = shelf { p.folder = f }
                     editing = Editing(old: nil, phrase: p)
                 }
@@ -227,6 +227,7 @@ struct QuickPhrasesView: View {
             HStack {
                 Text(p.key.isEmpty ? "（没有关键词）" : p.key).foregroundStyle(p.key.isEmpty ? Color.red : .primary)
                 Text(p.note).foregroundStyle(.secondary)
+                if p.variables { Text("变量").font(.footnote).foregroundStyle(Color.accentColor) }
             }
             Text(p.content).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
         }
@@ -321,6 +322,8 @@ struct QuickPhraseEditor: View {
             }
             Section("内容") {
                 GrowingField("内容", text: $phrase.content).lines(3...10).accessibilityIdentifier("quickContent")
+                Toggle("使用变量", isOn: $phrase.variables).accessibilityIdentifier("quickVariables")
+                if phrase.variables { TextVariableHelp(text: $phrase.content) }
             }
             Section("注释（可空，显示在候选里内容旁边）") {
                 TextField("注释", text: $phrase.note).accessibilityIdentifier("quickNote")

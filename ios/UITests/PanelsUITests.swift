@@ -354,7 +354,7 @@ extension TypingUITests {
     /// A copy of 20 MB, over ClipTake.pasteBytes, is told from its size, and the keyboard's process lives; its log says the
     /// memory.
     func testClipboardHuge() {
-        launch(level: "LOW", ["-testPanels", "YES", "-fillClips", "0"])
+        launch(level: "LOW", ["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0"])
         type("ni")
         app.buttons["key-space"].tap()
         let first = opened("preedit")
@@ -365,13 +365,15 @@ extension TypingUITests {
         XCTAssertTrue(app.staticTexts["内容太长，键盘不读，请用系统的粘贴"].waitForExistence(timeout: 20))
         step("61-huge-read")
         app.buttons["clip-back"].tap()
+        // it has the preedit's row while it stays
+        app.staticTexts["notice"].tap()
         XCTAssertEqual(opened("preedit").first, first.first, "the keyboard's process ended")
     }
 
-    /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 tells where.
+    /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 says what it saved or why not.
     // @Uat("QU-31")
     func testQuickInput() {
-        launch(["-testPanels", "YES", "-fillClips", "0"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0"])
         // in 词库与短语, as Android's
         open("settings-words")
         open("quickPhrases")
@@ -396,8 +398,11 @@ extension TypingUITests {
         candidate("home").tap()
         wait("home")
         panel("quick_input")
+        UIPasteboard.general.string = "上门取件"
         candidate("＋添加").tap()
-        XCTAssertEqual(notice, "在幽默输入法 App 的「快速输入」里添加")
+        allowPaste()
+        XCTAssertEqual(notice, "已存为快速输入：上门取件")
+        app.buttons["undo"].tap()
         app.buttons["key-lang"].tap()
         panel("quick_input")
         XCTAssertTrue(candidate("home").waitForExistence(timeout: 5))

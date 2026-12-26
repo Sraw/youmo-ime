@@ -1,7 +1,8 @@
 // The bar's candidates, ⌄ and 联想's ×, as Android's CandidateUi: which show, where and how is the board crate's and the
 // theme's (ffi-ohos/src/bar.rs), drawn here.
-import { barIconSide, BarIconPercent, BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, keyStyle, SceneBarLook,
+import { barIconSide, BarIconPercent, BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, keyStyle, LiveWord, SceneBarLook,
   ScenePickerLook, SceneShellLook, SceneTheme, windowScenes } from 'libyoumo_ohos.so';
+import { NOW, NowShown } from './LiveVariables';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
@@ -215,6 +216,7 @@ export class CandidateState {
       });
       this.slots.slice(row.cells.length).forEach((s: Slot) => s.word = undefined);
       this.faces.laidOut(row.more);
+      NOW.candidates('bar', shown.live.filter((w: LiveWord) => w.index < row.cells.length), Typing.candidateNow, width);
     }
     this.told();
   }
@@ -307,6 +309,7 @@ export struct CandidateCell {
   @Local down: boolean = false;
   @Local s: CandidateState = CANDIDATES;
   @Local shown: Shown = Typing.shown;
+  @Local now: NowShown = NOW;
   // the word the finger came down on: another may be drawn here as it lifts
   private touched: ShownWord | undefined = undefined;
 
@@ -314,6 +317,16 @@ export struct CandidateCell {
     const word = this.touched ?? this.word;
     this.touched = undefined;
     return word;
+  }
+
+  private said(): string {
+    return this.now.word(this.word.index, this.word.text);
+  }
+
+  // cut where the listed text was
+  private drawn(): string {
+    const now = this.said();
+    return now === this.word.text ? this.word.drawn : this.word.cell.cut < 0 ? now : `${now.substring(0, this.word.cell.cut)}…`;
   }
 
   build() {
@@ -382,10 +395,10 @@ export struct CandidateCell {
   // told which alone: a builder's own values are not drawn anew when they change
   @Builder
   part(which: string) {
-    Text(which === 'cand' ? this.word.drawn : which === 'hint' ? this.word.hint : which === 'more' ? '…' : this.word.label)
+    Text(which === 'cand' ? this.drawn() : which === 'hint' ? this.word.hint : which === 'more' ? '…' : this.word.label)
       .id(`${which}-${this.word.index}`)
-      .accessibilityText(which === 'cand' ? this.word.text : '')
-      .fontSize(`${this.s.text.textSp * this.word.cell.scale}vp`)
+      .accessibilityText(which === 'cand' ? this.said() : '')
+      .fontSize(`${this.s.text.textSp * this.word.cell.scale * (which === 'cand' ? this.now.fit(this.word.index) : 1)}vp`)
       .fontColor(css(which === 'cand' || which === 'more' ? this.look.color : which === 'hint' ? this.look.commentColor : this.look.labelColor))
       .fontFamily(this.family)
       .fontWeight(this.look.weight)

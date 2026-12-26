@@ -16,9 +16,10 @@ function texts(list: PhraseItem[]): string {
 export default function phrasesTest() {
   describe('phrases', () => {
     it('rowShowsTheFirstLineUpToTwentyCharacters', 0, () => {
-      expect(phraseEntry(p('dz', 1, '北京'))).assertEqual('dz,1=北京');
-      expect(phraseEntry(p('ml', 1, '第一行\n第二行'))).assertEqual('ml,1="第一行\\n第二行"');
-      expect(phraseEntry(p('long', -2, 'abcdefghijklmnopqrstuvwxyz'))).assertEqual('long,2=abcdefghijklm…');
+      expect(phraseEntry(p('dz', 1, '北京'), '北京', false)).assertEqual('dz,1=北京');
+      expect(phraseEntry(p('ml', 1, '第一行\n第二行'), '第一行\n第二行', false)).assertEqual('ml,1="第一行\\n第二行"');
+      expect(phraseEntry(p('long', -2, 'abcdefghijklmnopqrstuvwxyz'), 'abcdefghijklmnopqrstuvwxyz', false)).assertEqual('long,2=abcdefghijklm…');
+      expect(phraseEntry(p('sj', 1, '#$fullhour'), '$fullhour', true)).assertEqual('sj,1=$fullhour · 变量');
       expect(escapeValue('a "b"\\')).assertEqual('"a \\"b\\"\\\\"');
       expect(escapeValue('北京')).assertEqual('北京');
     });

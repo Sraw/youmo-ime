@@ -222,8 +222,7 @@ impl<'d> TableSession<'d> {
     }
 
     pub(super) fn calendar(&self) -> Now {
-        let [y, mo, d, h, mi, s] = self.clock.now.get();
-        Now::new(y, mo, d, h, mi, s)
+        self.clock.calendar()
     }
 
     pub(super) fn simplify(&self, t: &[u16]) -> Text {
@@ -236,6 +235,19 @@ impl<'d> TableSession<'d> {
     fn env(&self) -> Env<'_, 'd> {
         let grouping = self.options.grouping.as_deref();
         Env { table: &self.table, shared: &*self.shared, language: self.language.as_ref(), grouping }
+    }
+
+    /// The variables text [item] was filled in from: a custom phrase, or a built-in one beside a word.
+    fn template_of(&self, item: &Item) -> Option<String> {
+        match &item.phrase {
+            Some(p) => p.template().map(str::to_string),
+            None if item.emoji => self.clock.template(&lossy(&item.text)),
+            None => None,
+        }
+    }
+
+    fn filled_now(&self, template: Option<String>, text: &[u16]) -> Text {
+        template.and_then(|t| self.clock.typed(&t)).map_or_else(|| text.to_vec(), |t| u16s(&t))
     }
 
     // `ranking[i]`
@@ -504,6 +516,7 @@ impl<'d> TableSession<'d> {
         let Some(emoji) = usize::try_from(index).ok().map(|i| self.self_emoji[i].clone()) else {
             return self.snapshot(Text::new(), true);
         };
+        let emoji = self.filled_now(self.clock.template(&lossy(&emoji)), &emoji);
         // the app deletes code points
         let replaced = code_point_count(&self.self_committed) as i32;
         self.self_emoji.clear();
@@ -1358,8 +1371,9 @@ impl<'d> TableSession<'d> {
         self.clear();
         let Some(item) = item else { return Text::new() };
         if !self.learning || item.as_text() {
-            self.wrote(&item.text, None, None);
-            return item.text.clone();
+            let text = self.filled_now(self.template_of(item), &item.text);
+            self.wrote(&text, None, None);
+            return text;
         }
         let entry = self.language.as_ref().and_then(|l| l.entry_of(&item.text, !item.in_table()));
         let h = self.habits();
@@ -1659,6 +1673,17 @@ impl Session for TableSession<'_> {
         let remembered = self.saved.is_saved(code, &item.text);
         let demoted = self.is_demoted(&item);
         habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text), remembered, demoted)
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        if self.looking_up() {
+            return None;
+        }
+        if self.offering() {
+            let text = usize::try_from(index).ok().and_then(|i| self.self_emoji.get(i))?;
+            return self.clock.template(&lossy(text));
+        }
+        self.template_of(&self.at(index)?)
     }
 
     fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {

@@ -84,10 +84,6 @@ ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
 ios	缺口	P92	单手换边直接跳过去
 ios	缺口	P93	长按符号没有变体
 ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
-ios	缺口	P101	剪贴板里没有「存为快速输入」「＋添加」，不能删自己的条目（改字仍去 App）
-ios	缺口	P102	快速输入往下的条目没有注释
-ios	缺口	P103	编辑面板没有剪贴板键
-ios	缺口	P104	符号面板的锁、上次停的表情页记不住
 ios	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
 ios	缺口	P106	按键边框「平铺」时，有些主题的键色和安卓不同
 ios	缺口	P107	主题的菜单不照主题画；键上设了长词时气泡比键盘还宽
@@ -138,8 +134,6 @@ ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
 ios	设置	landscape_under_cutout	缺 P111
 ios	设置	split_dock	缺 P111
 ios	设置	wide_side	缺 P111
-ios	设置	last_picker_type	缺 P104
-ios	设置	symbol_panel_locked	缺 P104
 ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_end_mark	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_marks_as_spaces	做不到 键盘扩展用不了麦克风，没有语音输入

@@ -12,6 +12,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 主要变化
 
+- **变量能用在更多地方，显示的时间自己走**：快速输入的条目、九键和数字键盘左边的滑动列也能勾 **使用变量** 了，`$year年$month月$day日` 这样的换成当前的日期时间；自定义短语的编辑框也多了同样的勾选框、**插入变量** 和「现在打出：…」，不用再记着在开头写 `#`（以前写的照样认）。候选、键角、长按和滑动的气泡、滑动列里的时间到整分就换成新的，有秒的每秒换，以前要收起键盘再打开；上屏的一律是点下去那一刻的值。以前存的、带 `$` 的内容都不变。安卓、鸿蒙、iPhone 都有（[说明](docs/words.md#自定义短语)）。
 - **能导入自己的双拼方案了**：双拼设置里多了 **我的双拼方案**，可以选文件（fcitx5、百度、搜狗的双拼文件都认）、粘贴「拼音=键」的文字，或者一点就加上智能ABC、拼音加加、紫光、国标、中文之星、搜狗。加好的方案画出每个键的声母和韵母，能改名、修改、分享给别人；全键盘、18 键、14 键、九键和自己分组的键盘都能用，候选顺序单独学，跟着备份走。0.4 时用紫光这些的，升级后自动回来。安卓、鸿蒙、iPhone 都有。
 - **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码** 和 **五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，不用自己找码表导入。乱序17 上除了虎码首末和五笔都能用。码表在新的文字包（v5）里，文字包还是旧的时这几种写着「需要文字包 v5」。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#内置的码表)），只有魔然 iPhone 不带，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除。
 - **双拼能直接接着打辅助码**：打完拼音不用点 **形**，接着打一两个字母，就是最后一个字的辅助码。小鹤双拼配鹤形，打 `ulpbf`，「双拼」第一（「拼」的码是 fk）。那个字母也可能是下一个字的拼音，两种都算，哪种通顺哪种排前面。在 **通用输入 → 拼音 → 辅助码** 下面打开 **双拼直接接着打**，默认关；双拼 26 键能用，自己导入的方案也行（[说明](docs/pinyin.md#双拼直接接着打)）。同一处多了 **候选栏显示「形」**，默认开，不想看到 **形** 可以关掉。安卓、鸿蒙、iPhone 都有。
@@ -47,6 +48,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone：密码管理器复制的密码也收进剪贴板了**，默认画成圆点，不进搜索和备份；以前整条不收。**隐藏敏感信息（如密码）** 能关。被别的 App 标成临时的，点了能粘贴，不记进剪贴板。
 - **iPhone：复制的链接存进剪贴板历史前去掉跟踪参数**：`utm_` 开头的，和一些大网站的，没有安卓版去得全。系统剪贴板不动，**去除链接中的跟踪参数** 能关。
 - **iPhone：点候选、工具栏、⋯、符号、表情和剪贴板也有按键音和振动了**，长按出菜单时重一档，跟着 **声音与振动** 的设置走，和安卓一样。要允许完全访问。
+- **iPhone：键盘上能存、能删快速输入了**：剪贴板里长按一条选 **存为快速输入**，或在快速输入里点 **＋添加** 存选中的字（没选中就存刚复制的），长按自己的一条能 **删除**，都能撤销；关键词到 App 里补，改字也在 App 里（[说明](docs/other-input-methods.md#iphone-上存快速输入)）。列表往下的条目也有注释了。
+- iPhone：**文本编辑** 右上角有剪贴板了；符号面板的 **锁** 和上次停在表情还是颜文字，重启后也记得。
 - **iPhone 的 App 能横过来用了**，**通用输入** 里多了 **每页候选数**（长按候选的 **往后排** 排到第几个之后）；拼音用着自己导入的九键布局时，**输入法** 页也有 **九键** 那一栏。
 - **手写** 按钮在写不了的地方变灰：数字键盘、符号、表情、快速输入、Unicode 里，和开着读屏时。以前那里也亮着，点了没用。按钮不挪位置，点了说为什么。安卓、鸿蒙都有。
 - 鸿蒙：插着实体键盘时，光标旁的小窗里也有编码提示和候选词注音，长按候选弹出和屏幕键盘上一样的菜单。
@@ -127,7 +130,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone：乱序17 点偏了也按落点纠错，和全键盘一样。
 - iPhone：滑动列滑下去以后，键盘重画（比如回车键换了字）不再跳回最上面；两根手指同时按在一列上什么也不打，以前会各打一项。
 - iPhone：导入的布局里写明上屏「,」的键，打中文时不再变成「，」；数字键盘布局里只在完整数字键盘出现的键不再缺。
-- iPhone：选中很长一段（约 400 字以上）再剪切、复制，中间的字会丢：系统只把这样一段的头尾给键盘，所以现在不动它，并说一声；清除照旧，只是不能撤销。
+- iPhone：选中很长一段（约 400 字以上）再剪切、复制，中间的字会丢：系统只把这样一段的头尾给键盘，所以现在不动它，并说一声，⌫ 上滑、左滑也不删它。
+- iPhone：⌫ 上滑、左滑只删到前面的图片为止，删掉的字都能 **撤销**；以前连图片一起删，撤销后图片变成一个方块。
 - iPhone：网页里光标在换行后面时，⌫ 上滑可能多删一个字，不会了。
 - iPhone：清除、删掉的字点 **撤销**，不会再放进网页里的另一个输入框；没开「允许完全访问」时、在用户名和验证码这类框里也能撤销了，密码框除外。
 - **鸿蒙：应用刷新同一个输入框时，按着的键和写了一半的字不再丢**：按住 ⌫ 会接着删，手写的笔画留在原处。换到别的框、密码框照旧重新开始。
@@ -246,6 +250,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Main changes
 
 - **双拼 takes an aux code typed straight on**: after the pinyin, one or two more letters are the code of the last character, with no tap on **形**. With 小鹤 and 鹤形, `ulpbf` puts 「双拼」 first (拼 is fk). The letter may be the next syllable's too, so both are read and the one that reads better leads. Turn on **双拼直接接着打** under **Shared input → Pinyin → 辅助码**; it is off by default, and works on 双拼's 26 keys, with a scheme you imported too. Beside it, **候选栏显示「形」**, on by default, hides **形** when off. On Android, HarmonyOS and iPhone.
+- **Variables in more places, and the time they show moves by itself**: a quick input entry and the sliding column beside the nine keys and the number pad can be ticked **使用变量** too, so `$year年$month月$day日` is today's date; a custom phrase's editor has the same tick, **插入变量** and 现在打出 instead of a `#` to remember (phrases written with it still work). The time in candidates, key corners, bubbles and the column turns with the minute, or each second where it has seconds, without closing the keyboard; what goes in is always the value of the moment you tap. Text with a `$` stored before stays as it is. On Android, HarmonyOS and iPhone.
 - **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, chosen in **Shared input → Pinyin → 辅助码** with no table to find and import. All but 虎码首末 and 五笔 work on 乱序17 too. The tables are in the new text pack (v5); with an older one the six say they need it. On Android, HarmonyOS and iPhone ([help](docs/pinyin.md#内置的码表)), but for 魔然, which the iPhone does not carry and can [import](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音's file and are removed if their authors ask.
 - **What a swipe or a long press shows is what it types; only a tap is code**: while Chinese is typed, a letter, digit, `'`, `*` or `;` swiped or picked from a long press goes in as itself, after the first candidate (`woyou`, then 3 swiped, is 我有3). Before, some went into the code, digits picked a candidate and z swiped up split the syllable. U held still opens 拆字, and 注音's nine keys still take the symbols and ˙ held as code. English, hardware keyboards and taps are unchanged.
 - **A swipe or a long press can be another key's tap**: **Key** in **Key characters and shortcuts** takes a letter or `;` `'` `*` `/`. X swiped up as **Key** z looks a word up by pinyin in 五笔.
@@ -257,6 +262,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **iPhone: quick phrases can be saved and deleted on the keyboard**: hold a clip and pick **存为快速输入**, or tap **＋添加** in 快速输入 to save the selected text (with none, what was just copied); hold one of your own to **delete** it. Each can be undone. Keywords and changes to the text are made in the app. Entries far down the list have their notes too.
+- iPhone: **文本编辑** has a clipboard button at its top right; the symbol panel's **lock**, and whether emoji or kaomoji was open last, are kept over a restart.
 - **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.
 - **⋯'s toggles keep one name**: **Traditional**, **Full-width** and **Chinese punctuation**, lit while on, where a cell used to turn into Simplified, Half-width or English punctuation. On Android, HarmonyOS and iPhone; screen readers say whether each is on.
 - **⋯'s three rows fit on one screen** (Android): the rows close up a little instead of leaving the third to be scrolled to.

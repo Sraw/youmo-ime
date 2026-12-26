@@ -3,13 +3,14 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { customPhrases, formatPhrases, pickedText } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, phraseForm, phraseValue, pickedText } from 'libyoumo_ohos.so';
 import {
   FormSave, Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phraseTyped, phrasesEdited,
   phrasesImported, phraseSwitched
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
 import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
+import { VariablesPart } from '../common/VariableHelp';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
@@ -30,6 +31,7 @@ struct CustomPhrasesPage {
   @Local code: string = '';
   @Local order: string = '';
   @Local value: string = '';
+  @Local variables: boolean = false;
   @Local error: string = '';
   // false when the file did not read (Android's readable): the list is not what it holds, so nothing is saved over it
   @Local readable: boolean = false;
@@ -129,12 +131,19 @@ struct CustomPhrasesPage {
     });
   }
 
+  private entry(p: PhraseItem): string {
+    const form = phraseForm(p.value);
+    return phraseEntry(p, form.text, form.ticked);
+  }
+
   private edit(index: number): void {
     const p: PhraseItem | undefined = index >= 0 ? this.list[index] : undefined;
     this.at = index;
     this.code = p?.key ?? '';
     this.order = p === undefined ? '' : String(Math.abs(p.order));
-    this.value = p?.value ?? '';
+    const form = phraseForm(p?.value ?? '');
+    this.value = form.text;
+    this.variables = form.ticked;
     this.error = '';
     this.formSave.opened();
     this.editing = true;
@@ -146,7 +155,8 @@ struct CustomPhrasesPage {
       this.error = wrong;
       return;
     }
-    const item = phraseTyped(this.at >= 0 ? this.list[this.at] : undefined, this.code, phraseOrder(this.order), this.value);
+    const item = phraseTyped(this.at >= 0 ? this.list[this.at] : undefined, this.code, phraseOrder(this.order),
+      phraseValue(this.value, this.variables));
     this.formSave.run(() => this.save(phrasesEdited(this.list, this.at, item)), () => {
       this.editing = false;
     });
@@ -235,6 +245,10 @@ struct CustomPhrasesPage {
         TextInput({ text: this.order }).onChange((s: string) => this.order = s).id('phrase-order')
         this.label('短语')
         TextArea({ text: this.value }).height(120).onChange((s: string) => this.value = s).id('phrase-value')
+        VariablesPart({
+          text: this.value, ticked: this.variables, name: 'phrase', tick: (on: boolean) => this.variables = on,
+          put: (written: string) => this.value = this.value + written
+        })
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
@@ -355,10 +369,10 @@ struct CustomPhrasesPage {
           Repeat<PhraseItem>(this.list)
             .each((r: RepeatItem<PhraseItem>) => {
               ListItem() {
-                PickLine({ text: phraseEntry(r.item), faint: r.item.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(r.index) }) {
+                PickLine({ text: this.entry(r.item), faint: r.item.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(r.index) }) {
                   // Android's per-row check box: on or off by the order's sign
                   Toggle({ type: ToggleType.Checkbox, isOn: r.item.order > 0 })
-                    .accessibilityText(phraseEntry(r.item))
+                    .accessibilityText(this.entry(r.item))
                     .onChange((on: boolean) => {
                       if (on !== r.item.order > 0) {
                         this.save(phrasesEdited(this.list, r.index, phraseSwitched(r.item, on)));

@@ -13,14 +13,14 @@ null
 null
 null
 #youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\na b\na1 👍\n【目录】家\n【目录】工作\nwz "百度\n二"\n #youmo-quickphrase-used-v2\n1001	wz	百度\n1010	wz	"百度\n二"\n1013	a1	👍\n
-[QuickPhraseEntry(key=a1, content=👍, note=, folder=), 4, 1013]
+[QuickPhraseEntry(key=a1, content=👍, note=, folder=, variables=false), 4, 1013]
 #youmo-quickphrase-v2\nwz 百度\nk 一二三\n#n｜注 内容\na b\n【目录】家\n【目录】工作\nwz "百度\n二"\n #youmo-quickphrase-used-v2\n1001	wz	百度\n1010	wz	"百度\n二"\n
 null
 null
 Imported(added=0, duplicates=0, tooLong=0, badKey=0, keyless=0, overLimit=0)
 null
 #youmo-quickphrase-v2\nk 一二三\n#n｜注 内容\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n
-[QuickPhraseEntry(key=#n, content=内容, note=注, folder=), 1, null]
+[QuickPhraseEntry(key=#n, content=内容, note=注, folder=, variables=false), 1, null]
 #youmo-quickphrase-v2\nk 一二三\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n
 Imported(added=3, duplicates=0, tooLong=0, badKey=0, keyless=1, overLimit=0)
 #youmo-quickphrase-v2\nk 一二三\na b\n｜中文 键\nwz 百度\n【目录】工作\nwz｜注 👍\n #youmo-quickphrase-used-v2\n1002	wz｜注	👍\n
@@ -39,10 +39,10 @@ null
 null
 #youmo-quickphrase-v2\nwz 百度\nk 一二三\nK 👍\n #youmo-quickphrase-used-v2\n1001	K	👍\n
 null
-[QuickPhraseEntry(key=k, content=一二三, note=, folder=), 1, null]
+[QuickPhraseEntry(key=k, content=一二三, note=, folder=, variables=false), 1, null]
 #youmo-quickphrase-v2\nwz 百度\nK 👍\n #youmo-quickphrase-used-v2\n1001	K	👍\n
 null
-[QuickPhraseEntry(key=wz, content=百度, note=, folder=), 0, null]
+[QuickPhraseEntry(key=wz, content=百度, note=, folder=, variables=false), 0, null]
 #youmo-quickphrase-v2\nK 👍\n #youmo-quickphrase-used-v2\n1001	K	👍\n
 Imported(added=3, duplicates=0, tooLong=0, badKey=0, keyless=1, overLimit=0)
 #youmo-quickphrase-v2\nK 👍\na b\n｜中文 键\nwz 百度\n #youmo-quickphrase-used-v2\n1001	K	👍\n
@@ -58,13 +58,13 @@ null
 #youmo-quickphrase-v2\nK 👍\nwz 👍\nwz 百度\nK "百度\n二"\n【目录】旧\n【目录】家\n【目录】工作\n #youmo-quickphrase-used-v2\n1001	K	👍\n1012	wz	👍\n1015	K	"百度\n二"\n
 null
 null
-61-260 ec8b3f80677c0c50
-261-460 e83a622b635073b5
-461-660 df2de67958a7b4b3
-661-860 43834d388ebe2bf1
-861-1060 9e7ea134a581bd1e
-1061-1260 a6aa77f53b7f4483
-1261-1460 c337210c7fd5abf9
-1461-1660 046f7f620d2980ea
-1661-1860 f52d9c04215e6eb5
-1861-1896 f556540cee3dbbd1
+61-260 5b43cd7376c4b415
+261-460 734e994e05531f03
+461-660 b5e9153fd1050b54
+661-860 a2531ad25e01fa61
+861-1060 9560bf0dd801fbaf
+1061-1260 229a98b6c596248c
+1261-1460 53ffcfc128985541
+1461-1660 32afa5e26e2bed65
+1661-1860 8309d4b8381e7072
+1861-1896 abcc4a3cdb5dacb2
