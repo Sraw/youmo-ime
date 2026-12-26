@@ -1748,7 +1748,7 @@ export class Typing {
       Typing.endMarks();
     }
     if (moved || (slid && !Typing.composing())) {
-      Typing.endInput(moved && newBegin === newEnd && Typing.writtenFor.moved());
+      Typing.endInput(moved && newBegin === newEnd && Typing.writtenFor.moved(), true);
       Typing.sayUnwritten();
     } else {
       Typing.writtenFor.told(Typing.editing.settled());
@@ -1897,8 +1897,9 @@ export class Typing {
     Typing.shown.capsTold++;
   }
 
-  // what is written on the keys goes in where it may, else is offered; what is typed is dropped
-  private static endInput(goesIn: boolean): void {
+  // what is written on the keys goes in where it may, else is offered; what is typed is dropped. [moved]: by the cursor, in
+  // the same field; another field starts the engine anew, which reads an edited 双拼 scheme then
+  private static endInput(goesIn: boolean, moved: boolean = false): void {
     const engine = Typing.engine;
     if (Typing.ink !== undefined && engine !== undefined && Typing.client !== undefined && !Typing.english() &&
       !Typing.passwordField && Typing.composing()) {
@@ -1923,7 +1924,7 @@ export class Typing {
         }
       }
     }
-    Typing.clear(true);
+    Typing.clear(moved);
   }
 
   /** A key goes to the app itself, whose Return may send: what waits is not judged. */
