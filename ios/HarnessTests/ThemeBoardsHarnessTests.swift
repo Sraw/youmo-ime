@@ -12,7 +12,7 @@ final class ThemeBoardsHarnessTests: HarnessCase {
         try pixel.text.write(to: dir.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
         let wider = [("stroke", "width=\"22\"", "width=\"19\""), ("stroke", "width=\"16\"", "width=\"25\""),
                      ("emoji", "id=\"back\" role=\"back\" kind=\"function\" width=\"15\"", "id=\"back\" role=\"back\" kind=\"function\" width=\"30\""),
-                     ("expanded-side", "<row>", "<row height=\"2\">")]
+                     ("expanded-side", "<row>", "<row height=\"2\">"), ("number-row", "id=\"1\"", "id=\"1\" width=\"25\"")]
         for (board, was, now) in wider {
             let file = dir.appendingPathComponent("layouts/\(board).xml")
             let text = try (try? String(contentsOf: file, encoding: .utf8)) ?? XCTUnwrap(builtInLayoutText(id: board))
@@ -50,6 +50,9 @@ final class ThemeBoardsHarnessTests: HarnessCase {
             h.settle()
             out["emoji"] = width("back")
             try inBothLooks { try shot("ios-\(from)-emoji-\($0)") }
+            h.otherField { $0.textContentType = .password }
+            app.buttons["bar-number_row"].tap()
+            out["row"] = width("1")
             return out
         }
         let own = try shown("app")
@@ -57,6 +60,31 @@ final class ThemeBoardsHarnessTests: HarnessCase {
         let theirs = try shown("theme")
         XCTAssertLessThan(try XCTUnwrap(theirs["stroke"]), try XCTUnwrap(own["stroke"]) - 5)
         XCTAssertGreaterThan(try XCTUnwrap(theirs["emoji"]), try XCTUnwrap(own["emoji"]) + 30)
+        XCTAssertGreaterThan(try XCTUnwrap(theirs["row"]), try XCTUnwrap(own["row"]) + 30)
+    }
+
+    /// Keys other than digits in a theme's own number row do what they do on the keyboard.
+    // @Uat("ST-682")
+    func testAThemesNumberRowHasKeysOfOtherKinds() throws {
+        try harness()
+        try boards()
+        let file = h.home.appendingPathComponent("test-themes/boards/layouts/number-row.xml")
+        let row = try String(contentsOf: file, encoding: .utf8), last = "<key id=\"0\" label=\"0\" send=\"sym:0\"/>"
+        XCTAssertTrue(row.contains(last), row)
+        try row.replacingOccurrences(of: last, with: last + """
+        <key id="gone" label="⌫" send="sym:BackSpace"/><key id="mail" label="@" send="commit:@a.com"/><key id="pad" label="5" send="sym:KP_5"/>
+        """).write(to: file, atomically: true, encoding: .utf8)
+        try launch()
+        h.otherField { $0.textContentType = .password }
+        app.buttons["bar-number_row"].tap()
+        for (key, now) in [("0", "0"), ("pad", "05"), ("mail", "05@a.com"), ("backspace", "05@a.co"), ("1", "05@a.co1")] {
+            // the keyboard has a ⌫ too
+            let shown = h.elements().filter { $0.id == "key-" + key }.map(\.object)
+            h.tap(try XCTUnwrap(shown.min { h.frame(of: $0).minY < h.frame(of: $1).minY }, key))
+            h.advance(0.3)
+            XCTAssertEqual(h.proxy.text, now, key)
+        }
+        XCTAssertTrue(app.buttons["key-pad"].exists, "the row stays")
     }
 
     // a theme of the user's, chosen by the settings and so one the draw guard marks

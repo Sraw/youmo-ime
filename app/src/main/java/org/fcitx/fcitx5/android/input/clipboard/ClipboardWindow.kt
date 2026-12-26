@@ -200,6 +200,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
             }
 
             override fun onShare(entry: ClipboardEntry) {
+                ClipboardManager.sharedSensitive = entry.text.takeIf { entry.sensitive }
                 val target = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, entry.text)
@@ -546,6 +547,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
     }
 
     override fun onAttached() {
+        ClipboardManager.sharedSensitive = null
         empty[ClipboardPage.Recent] = ClipboardManager.recentCount == 0
         empty[ClipboardPage.Favorites] = ClipboardManager.favoriteCount == 0
         val remembered = ClipboardPage.entries.firstOrNull { it.name == internal.clipboardPage.getValue() } ?: ClipboardPage.Recent

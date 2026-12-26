@@ -49,6 +49,9 @@ final class Toolbar: UIView {
         }
     }
     var backed: () -> Void = {}
+    /// The digits, made as they are asked for; over all of the bar.
+    var digits: () -> SceneView? = { nil }
+    private var row: SceneView?
     /// Where what it shows starts: under the code row, or at the bar's top while it fills that. The buttons' touch is all
     /// the bar's height.
     private var top: CGFloat = 0
@@ -61,6 +64,7 @@ final class Toolbar: UIView {
         case "keyboard": return KeyboardPicker.offered(Typing.shared.im, scheme: Typing.shared.scheme)
         case "trad_simp", "full_width", "punctuation": return toggles.contains { $0.key == key }
         case "word_hint": return Typing.shared.wordHintsHere
+        case "number_row": return fold.offersNumberRow()
         default: return true
         }
     }
@@ -109,7 +113,8 @@ final class Toolbar: UIView {
         let works = Self.names.keys.filter { offered($0, toggles) }.sorted()
         let setting = Shared.settings?.object(forKey: "toolbar_expand_button") as? Bool ?? true
         let menu = barMenuShown(setting: setting, screenReader: UIAccessibility.isVoiceOverRunning)
-        let s = barSlots(stored: stored, works: works, row: Int32(width), preferred: Int32(Self.button), menuHidden: !menu)
+        let s = barSlots(stored: stored, works: works, row: Int32(width), preferred: Int32(Self.button), menuHidden: !menu,
+                         digits: fold.offersNumberRow())
         return (s, stored, works, menu)
     }
 
@@ -150,7 +155,11 @@ final class Toolbar: UIView {
         // of the empty bar, where its buttons leave room
         addresses.folded = over == nil && (covered || !open && !even && s.addresses)
         over?.frame = all
-        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high),\(bar?.iconSizes.all ?? 100),\(bar?.iconSizes.icon ?? 0),\(bar?.iconSizes.onIcon ?? 0),\((bar?.iconSizes.own ?? [:]).sorted { $0.key < $1.key })"
+        let digits = fold.numberRowShown()
+        over?.isHidden = digits
+        if digits { addresses.folded = false }
+        showRow(digits ? CGRect(x: 0, y: top, width: bounds.width, height: high) : nil)
+        let state = "\(open),\(digits),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high),\(bar?.iconSizes.all ?? 100),\(bar?.iconSizes.icon ?? 0),\(bar?.iconSizes.onIcon ?? 0),\((bar?.iconSizes.own ?? [:]).sorted { $0.key < $1.key })"
         let theme = bar?.theme ?? ThemeLooks()
         if let shown, shown == (bounds.width, state, stored, works, lit), dressed == theme { return }
         guard bounds.width > 0 else { return }
@@ -166,6 +175,7 @@ final class Toolbar: UIView {
         let spots = even && !open && !covered
             ? barSpread(row: bounds.width, cell: cell, left: UInt32(s.left.count), right: UInt32(s.pinned.count), petStart: 0, petEnd: 0) : []
         if covered { placed = [(BarButton(key: Self.back, icon: menuIcon(open: false)), 0)] + placed.suffix(s.pinned.isEmpty ? 0 : 1) }
+        if digits { placed = [] }
         let sides = Set((s.left + s.pinned).map(\.key))
         var gone = buttons
         for (i, (b, x)) in placed.enumerated() {
@@ -210,8 +220,30 @@ final class Toolbar: UIView {
         }
         // left to right, whatever was made first
         var read: [UIView] = placed.compactMap { buttons[$0.0.key] }
-        if covered { read.insert(over ?? addresses, at: 1) } else { read.append(addresses) }
+        if let row { read = [row] } else if covered { read.insert(over ?? addresses, at: 1) } else { read.append(addresses) }
         accessibilityElements = read
+    }
+
+    /// The number row is all that is read of the bar.
+    override func accessibilityPerformEscape() -> Bool {
+        guard row != nil else { return super.accessibilityPerformEscape() }
+        fold.askNumberRow(asked: false)
+        setNeedsLayout()
+        return true
+    }
+
+    private func showRow(_ at: CGRect?) {
+        guard let at else {
+            row?.removeFromSuperview()
+            row = nil
+            return
+        }
+        if row == nil, let made = digits() {
+            row = made
+            addSubview(made)
+        }
+        row?.roomAbove = at.minY
+        if row?.frame != at { row?.frame = at }
     }
 
     /// The menu key's tap, there or taken off: the 工具栏 command's.
@@ -251,6 +283,9 @@ final class Toolbar: UIView {
         guard g.state == .ended else { return }
         let t = g.translation(in: self)
         guard barSwipedAcross(x: t.x, y: t.y, threshold: max(Self.button, 40)) else { return }
+        let at = g.location(in: self), from = CGPoint(x: at.x - t.x, y: at.y - t.y)
+        // ⌄ swiped sideways, as Android's
+        if fold.offersNumberRow(), buttons["hide"]?.frame.contains(from) == true { return tapped("number_row") }
         if fold.swiped(now: KeyClock.now()) { setNeedsLayout() }
     }
 
@@ -279,7 +314,7 @@ final class Toolbar: UIView {
                 }
             })
         }
-        if key != Self.menu && key != Self.back && !(Self.arrows.contains(key) && repeats) {
+        if ![Self.menu, Self.back, "number_row"].contains(key) && !(Self.arrows.contains(key) && repeats) {
             hold.on(b) { [weak self] in self?.pressed(key) }
         }
         b.tintColor = tint(lit: false)
@@ -319,7 +354,7 @@ extension Toolbar: UIGestureRecognizerDelegate {
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g === swipe else { return super.gestureRecognizerShouldBegin(g) }
         let t = swipe.translation(in: self)
-        guard over == nil, timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
+        guard over == nil, row == nil, timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
         return addresses.isHidden || !addresses.frame.contains(under(g.location(in: self)))
     }
 }

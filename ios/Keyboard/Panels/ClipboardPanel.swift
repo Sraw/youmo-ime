@@ -10,6 +10,8 @@ final class ClipboardPanel: UIView {
         var say: (_ text: String, _ undo: (() -> Void)?) -> Void
         var sayOnce: (String) -> Void
         var close: () -> Void
+        /// The system's share sheet of the text; true: of a marked clip.
+        var share: (String, Bool) -> Void
         /// The clips changed, maybe after this panel closed: the one open now shows them.
         var changed: () -> Void
         /// The quick phrases changed: the list open shows them.
@@ -315,6 +317,7 @@ final class ClipboardPanel: UIView {
         case "Split": startSplit(id)
         case "Edit": host.say("在幽默输入法 App 的「剪贴板」里编辑", nil)
         case "SaveQuickPhrase": PhraseActs.save(kept.text, sensitive: kept.sensitive, host)
+        case "Share": host.share(kept.text, kept.sensitive)
         case "Favorite":
             change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
             reload()
@@ -640,7 +643,7 @@ final class ClipboardPanel: UIView {
         if let i = item(g), cards.indices.contains(i) { remove(cards[i].id) }
     }
 
-    /// Of the card or the search's hit at [i]. 分享 is not offered: a keyboard has no window for it.
+    /// Of the card or the search's hit at [i].
     private typealias Menu = (id: Int64, favorite: Int64?, actions: [String])
 
     private func menu(_ i: Int) -> Menu? {
@@ -895,7 +898,7 @@ final class ClipboardPanel: UIView {
     /// In 最近 as any copy: read at the panel's next opening. No pieces without 完全访问, which the pasteboard needs.
     private func copyPieces() {
         guard let split, !picked.isEmpty else { return }
-        SystemPasteboard.put(split.pieces.join(picked: picked), sensitive: split.clip.sensitive)
+        MarkedCopy.put(split.pieces.join(picked: picked), sensitive: split.clip.sensitive)
         pick([])
         host.say("已复制", nil)
     }

@@ -684,4 +684,44 @@ class ClipboardFavoritesUatTest {
             h.idle()
         }
     }
+
+    // the system's chooser has a copy of its own, which leaves the mark out
+    @Test
+    @Uat("TB-73")
+    fun aDottedEntryCopiedFromTheChooserStaysDotted() {
+        h.start()
+        copiedSensitive("mima1234")
+        h.clipboard()
+        h.described(s(R.string.a11y_sensitive_hidden)).performLongClick()
+        h.idle()
+        h.menuPick(s(R.string.share))
+        h.idle()
+        ClipboardManager.lastClipTimestamp = -1L
+        ClipboardManager.lastEntry = null
+        val system = h.service.getSystemService(android.content.ClipboardManager::class.java)
+        system.setPrimaryClip(ClipData.newPlainText(null, "mima1234"))
+        h.waitFor("the copy stored") { ClipboardManager.lastEntry?.text == "mima1234" }
+        assertTrue(ClipboardManager.lastEntry!!.sensitive)
+        assertTrue(system.primaryClip!!.description.extras.getBoolean("android.content.extra.IS_SENSITIVE"))
+        assertEquals(listOf("mima1234"), texts(favorites = false))
+
+        // once for a share: the same text copied again, or told of again without its mark, is left as it is
+        fun copiedPlain(text: String) {
+            ClipboardManager.lastClipTimestamp = -1L
+            system.setPrimaryClip(ClipData.newPlainText(null, text))
+            h.idle()
+        }
+        fun marked() = system.primaryClip!!.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
+        copiedPlain("mima1234")
+        assertFalse(marked())
+        ClipboardManager.sharedSensitive = "mima1234"
+        copiedPlain("别的")
+        copiedPlain("mima1234")
+        assertFalse("something else was copied since", marked())
+        ClipboardManager.sharedSensitive = "mima1234"
+        back()
+        h.clipboard()
+        copiedPlain("mima1234")
+        assertFalse("the panel was opened again", marked())
+    }
 }

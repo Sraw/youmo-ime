@@ -27,6 +27,8 @@ final class SceneView: UIView {
     var touching: (Bool) -> Void = { _ in }
     /// Text typed as it is, past the engine: a symbol picked, the number board's keypad, its side column.
     var typed: (String) -> Void = { _ in }
+    /// What a key does, in place of [act]: the bar's number row, whose keys are not this view's to answer for.
+    var acts: ((KeyNode, String, KeyTouch?) -> Void)?
     /// A press of a letter keyboard past the full one ([letterKeys]).
     var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
     /// The nine keys' 1's mark, in place of [boardSent].
@@ -98,6 +100,9 @@ final class SceneView: UIView {
             if board == "Text" { lettersBack() }
         }
     }
+
+    /// The bar's row of digits in a password, a view of its own ([KeyboardPanels]).
+    static let numberRow = "NumberRow"
 
     /// The keys a panel is over, `Text` or `Number`, which 返回 shows again.
     private(set) var beneath = "Text"
@@ -604,7 +609,8 @@ final class SceneView: UIView {
         sceneLayer.sublayers = nil
         let s = Double(scale)
         painter.background = sceneTheme?.theme.colors()["background"] ?? 0
-        painter.add(scene.base, to: sceneLayer, scale: s)
+        // the bar's own ground is under it
+        if board != Self.numberRow { painter.add(scene.base, to: sceneLayer, scale: s) }
         keyLayers = scene.keys.map { k in
             let l = CALayer()
             l.frame = sceneLayer.bounds
@@ -751,6 +757,7 @@ final class SceneView: UIView {
 
     /// What Android's TextKeyboard does with a key's send, for what this board has.
     func act(_ k: KeyNode, _ send: String, _ touch: KeyTouch?) {
+        if let acts { return acts(k, send, touch) }
         if send != "1" { otherKey() }
         if board == "Text", let letterKeys {
             let s = Double(scale), b = k.bounds
@@ -810,13 +817,8 @@ final class SceneView: UIView {
             return
         }
         if send.hasPrefix("sym:KP_") {
-            let k = String(send.dropFirst("sym:".count)), text = Self.keypad[k] ?? String(k.dropFirst("KP_".count))
-            // with a word half typed a digit picks, as Android's
-            if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
-                tapped("keypad:" + text, nil)
-            } else {
-                typed(text)
-            }
+            let k = String(send.dropFirst("sym:".count))
+            digit(Self.keypad[k] ?? String(k.dropFirst("KP_".count)))
             return
         }
         if let text = Self.committed(send) {
@@ -834,6 +836,15 @@ final class SceneView: UIView {
         // 分词 in ⇧'s place, drawn before the typing ended, would type the engine's ‘; the 14 and 18 keys' own always does
         if k.role == "apostrophe", name == "'", !composing, scene?.keys.contains(where: { $0.id == "q" }) == true { return }
         tap(name, touch)
+    }
+
+    /// The number board's [text], and the bar's digits: with a word half typed a digit picks, as Android's.
+    func digit(_ text: String) {
+        if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
+            tapped("keypad:" + text, nil)
+        } else {
+            typed(text)
+        }
     }
 
     private func tap(_ name: String, _ touch: KeyTouch?) {

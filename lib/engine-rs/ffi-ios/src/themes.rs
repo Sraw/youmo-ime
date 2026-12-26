@@ -16,7 +16,7 @@ const SHOWS: t::said::Shows = t::said::Shows {
     sounds: true,
     pet: true,
     effects: true,
-    no_boards: &["wide-pad", "wide-columns", "number-row"],
+    no_boards: &["wide-pad", "wide-columns"],
 };
 
 /// An image's pixels, RGBA, not premultiplied, row by row.

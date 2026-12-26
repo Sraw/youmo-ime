@@ -18,8 +18,13 @@ use youmo_scene::layout::pack_layouts::{self, FRAGMENTS, MAX_BOARD_BYTES, both};
 use youmo_scene::wire::LayoutText;
 
 /// The shells' names of the boards a theme may bring, by the layout's id; any other name is the id itself.
-const NAMED: [(&str, &str); 4] =
-    [("Luan17", "luan17"), ("Stroke", "stroke"), ("ZhuyinNine", "zhuyin-nine"), ("ZhuyinFull", "zhuyin")];
+const NAMED: [(&str, &str); 5] = [
+    ("Luan17", "luan17"),
+    ("Stroke", "stroke"),
+    ("ZhuyinNine", "zhuyin-nine"),
+    ("ZhuyinFull", "zhuyin"),
+    ("NumberRow", "number-row"),
+];
 const SIDE: &str = "expanded-side";
 const BAR: &str = "expanded-bottom";
 

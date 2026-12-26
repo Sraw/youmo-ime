@@ -54,6 +54,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone：复制的链接存进剪贴板历史前去掉跟踪参数**：`utm_` 开头的，和一些大网站的，没有安卓版去得全。系统剪贴板不动，**去除链接中的跟踪参数** 能关。
 - **iPhone：点候选、工具栏、⋯、符号、表情和剪贴板也有按键音和振动了**，长按出菜单时重一档，跟着 **声音与振动** 的设置走，和安卓一样。要允许完全访问。
 - **iPhone：键盘上能存、能删快速输入了**：剪贴板里长按一条选 **存为快速输入**，或在快速输入里点 **＋添加** 存选中的字（没选中就存刚复制的），长按自己的一条能 **删除**，都能撤销；关键词到 App 里补，改字也在 App 里（[说明](docs/other-input-methods.md#iphone-上存快速输入)）。列表往下的条目也有注释了。
+- **iPhone：剪贴板里长按一条能分享了**：选 **分享**，系统的分享面板在键盘的位置弹出。
+- **iPhone：显示出来的密码框里有数字行了**：App 里点「显示密码」后，工具栏上第一个是 **数字行**，和安卓的密码框一样；快速输入和 Unicode 在那里也能用了，打的字不学、不记（[哪些框里有](docs/platforms.md)）。
 - iPhone：**文本编辑** 右上角有剪贴板了；符号面板的 **锁** 和上次停在表情还是颜文字，重启后也记得。
 - **iPhone 的 App 能横过来用了**，**通用输入** 里多了 **每页候选数**（长按候选的 **往后排** 排到第几个之后）；拼音用着自己导入的九键布局时，**输入法** 页也有 **九键** 那一栏。
 - **手写** 按钮在写不了的地方变灰：数字键盘、符号、表情、快速输入、Unicode 里，和开着读屏时。以前那里也亮着，点了没用。按钮不挪位置，点了说为什么。安卓、鸿蒙都有。
@@ -130,6 +132,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 修复
 
 - 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
+- **显示成圆点的内容，从分享面板里复制不再变成能看见的**：剪贴板里长按它点 **分享**，再点系统面板里的「复制」，剪贴板里原来会多出一条不打圆点的；现在照样是圆点、还是一条。
 - **鸿蒙：系统字号调大后，键盘上方提示的按钮又点得到了**：提示的字多时，后面的 **去导入**、**撤销** 被挤出屏幕，现在字折行，按钮总是完整的。
 - **鸿蒙：在终端应用里打字和安卓一样了**：HiSH、Termony、RSSH、云枢终端、Electerm、Shell360、LeanTTY、Sshairy 里，中文标点默认半角（切换只管终端），打的命令不学，括号不成对，英文不提示、不改，好几行的内容不粘贴进去、免得当场执行（[说明](docs/faq.md#在终端里)）。
 - **鸿蒙：数字、电话、日期、验证码框里切到英文，也提示单词了**。验证码框里只提示，不改正、不大写，也不学。
@@ -282,6 +285,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **A key's long press can be changed from the key**: over the characters a held key shows there is now a narrow strip with a pencil. Slide up onto it and let go: the key's editor in **按键字符和快捷键** opens. Letting go without moving still types the first character. On Android and HarmonyOS; iPhone does not let a keyboard open its app, so it has no pencil.
 - **Android: sliding down off a held key no longer closes its characters for good**: nothing is picked and they stay open; slide back to pick again, or let go there to type nothing and close them. The menus a long press or a swipe opens do the same. As on HarmonyOS and iPhone.
 - **iPhone: quick phrases can be saved and deleted on the keyboard**: hold a clip and pick **存为快速输入**, or tap **＋添加** in 快速输入 to save the selected text (with none, what was just copied); hold one of your own to **delete** it. Each can be undone. Keywords and changes to the text are made in the app. Entries far down the list have their notes too.
+- **iPhone: a clip can be shared**: hold it and pick **分享**; the system's share sheet comes up in the keyboard's place.
+- **iPhone: the number row in a password that is shown**: once you tap an app's "show password", **数字行** is first on the toolbar, as in
+  Android's password fields, and 快速输入 and Unicode input work there too; nothing typed there is learned or kept.
 - iPhone: **文本编辑** has a clipboard button at its top right; the symbol panel's **lock**, and whether emoji or kaomoji was open last, are kept over a restart.
 - **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.
 - **⋯'s toggles keep one name**: **Traditional**, **Full-width** and **Chinese punctuation**, lit while on, where a cell used to turn into Simplified, Half-width or English punctuation. On Android, HarmonyOS and iPhone; screen readers say whether each is on.
@@ -349,6 +355,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Fixes
 
 - HarmonyOS: with a theme that draws its keys or background from images, a key let go lost its image and the picture behind it and stayed a flat rectangle, and at times several keys did. The images now stay.
+- **An entry shown as dots stays so when copied from the share panel**: hold it, **分享**, then the system panel's own copy left a second
+  entry that could be read; it is one, and dots, now.
 - **HarmonyOS: a notice's button can be tapped at larger system text**: a long notice over the keyboard pushed its **去导入** or **撤销** off the screen; the words now wrap and the button is always whole.
 - **Screen readers say whether one-handed mode and the floating keyboard are on**: HarmonyOS's ⋯ said no state for these nor for handwriting, key sound, vibration and word hints; the iPhone's ⋯ and toolbar said none for one-handed mode.
 - **The chosen cell could not be read in some themes**: in the dark 简蓝 and 素雅 a long press's chosen character was white on white; it now has the colours of a lit button in ⋯. Chosen cells, first candidates and candidate numbers too faint in 清心, 橙风, 墨灰, 奶油 and a few more are a little darker. On Android, HarmonyOS and iPhone.

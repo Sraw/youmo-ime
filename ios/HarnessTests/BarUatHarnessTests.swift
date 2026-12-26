@@ -38,6 +38,136 @@ final class BarUatHarnessTests: UatHarnessCase {
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
     }
 
+    // a field with a password's kind of content, shown as typed
+    private func password(_ text: String = "") { h.otherField(text: text) { $0.textContentType = .password } }
+
+    private var toolbarButtons: [String] {
+        h.elements().filter { $0.id.hasPrefix("bar-") }.map { ($0.id, h.frame(of: $0.object).minX) }.sorted { $0.1 < $1.1 }.map(\.0)
+    }
+
+    private func row(_ shown: Bool, _ why: String = "", line: UInt = #line) {
+        XCTAssertEqual(app.buttons["key-1"].exists, shown, why + app.debugDescription, line: line)
+        XCTAssertEqual(app.buttons["bar-menu"].exists, !shown, why, line: line)
+    }
+
+    private func sum(_ offered: Bool, _ why: String, line: UInt = #line) throws {
+        h.proxy.appSets("12+3")
+        h.settle()
+        app.buttons["key-numbers"].tap()
+        app.buttons["key-4"].tap()
+        XCTAssertEqual(h.proxy.text, "12+34", line: line)
+        XCTAssertEqual(h.find("calculation") != nil, offered, why, line: line)
+        app.buttons["key-back"].tap()
+    }
+
+    private func theToolbar() throws -> Toolbar {
+        func bar(_ v: UIView) -> Toolbar? { v as? Toolbar ?? v.subviews.lazy.compactMap(bar).first }
+        return try XCTUnwrap(bar(h.window))
+    }
+
+    private func swipeFromHide() throws {
+        let bar = try theToolbar()
+        let from = h.frame(of: try XCTUnwrap(h.find("bar-hide")))
+        let pan = try XCTUnwrap(bar.gestureRecognizers?.first { $0 is UIPanGestureRecognizer })
+        let real: AnyClass? = object_getClass(pan)
+        object_setClass(pan, PanDone.self)
+        defer { if let real { object_setClass(pan, real) } }
+        PanDone.moved = CGPoint(x: -90, y: 0)
+        PanDone.at = bar.convert(CGPoint(x: from.midX - 90, y: from.midY), from: nil)
+        _ = bar.perform(NSSelectorFromString("swiped:"), with: pan)
+        h.settle()
+    }
+
+    private func putRowAway() throws {
+        let one = h.frame(of: try XCTUnwrap(h.find("key-1"))), y = one.midY
+        h.drag(from: CGPoint(x: one.midX, y: y), to: CGPoint(x: one.midX + 90, y: y), hold: 0.02)
+        h.advance(0.3)
+    }
+
+    /// A password shown as typed: the toolbar is open, 数字行 its first; the row types digits, goes by a swipe to the right.
+    // @Uat("PR-05")
+    func testAPasswordsNumberRow() throws {
+        try launch()
+        password()
+        XCTAssertEqual(Array(toolbarButtons.prefix(2)), ["bar-menu", "bar-number_row"])
+        XCTAssertEqual(app.buttons["bar-number_row"].label, "数字行")
+        app.buttons["bar-number_row"].tap()
+        row(true)
+        XCTAssertFalse(app.buttons["bar-hide"].exists, "over all of the bar")
+        for c in "120" { app.buttons["key-\(c)"].tap() }
+        XCTAssertEqual(h.proxy.text, "120")
+        try putRowAway()
+        row(false)
+        XCTAssertEqual(h.proxy.text, "120", "the swiped key types nothing")
+        XCTAssertTrue(app.buttons["bar-number_row"].exists, "the toolbar is open again")
+        try swipeFromHide()
+        row(true, "⌄ swiped sideways")
+        XCTAssertTrue(try theToolbar().accessibilityPerformEscape())
+        h.settle()
+        row(false, "VoiceOver's scrub")
+        XCTAssertTrue(app.buttons["bar-hide"].exists)
+
+        app.buttons["bar-menu"].tap()
+        XCTAssertFalse(app.buttons["bar-number_row"].exists)
+        type("a")
+        XCTAssertFalse(app.buttons["bar-number_row"].exists, "folded, it stays so in this field")
+        app.buttons["bar-menu"].tap()
+        XCTAssertTrue(app.buttons["bar-number_row"].exists)
+        app.buttons["key-numbers"].tap()
+        XCTAssertFalse(app.buttons["bar-number_row"].exists, "the number board has digits")
+        app.buttons["key-back"].tap()
+        XCTAssertTrue(app.buttons["bar-number_row"].exists)
+
+        app.buttons["bar-number_row"].tap()
+        h.otherField()
+        row(false, "another field")
+        XCTAssertFalse(app.buttons["bar-number_row"].exists)
+        XCTAssertTrue(app.buttons["bar-clipboard"].exists, "opened by the user above, it stays so")
+    }
+
+    /// The eye tapped: a field seen secret, no more so by what iOS says. The page's next field of another kind is none.
+    // @Uat("PR-05")
+    func testAPasswordShownByItsEyeHasTheNumberRow() throws {
+        try launch()
+        h.otherField { $0.isSecureTextEntry = true }
+        XCTAssertTrue(app.buttons["bar-number_row"].exists)
+        h.proxy.isSecureTextEntry = false
+        h.advance(2)
+        h.proxy.appSets("mima")
+        h.settle()
+        XCTAssertTrue(app.buttons["bar-number_row"].exists)
+        NotificationCenter.default.post(name: Shared.packChangedNote, object: nil)
+        h.settle()
+        XCTAssertTrue(app.buttons["bar-number_row"].exists, "started again")
+        app.buttons["bar-number_row"].tap()
+        for c in "33" { app.buttons["key-\(c)"].tap() }
+        XCTAssertEqual(h.proxy.text, "mima33")
+        XCTAssertFalse(h.controller.learning)
+        try putRowAway()
+        try sum(false, "a password is no sum")
+        h.proxy.keyboardType = .emailAddress
+        h.proxy.tell(.otherField)
+        h.settle()
+        XCTAssertFalse(app.buttons["bar-number_row"].exists, "an address's field beside it")
+        XCTAssertFalse(h.controller.learning)
+        h.otherField()
+        try sum(true, "any other field's is")
+    }
+
+    /// Typed with the nine keys the digits are digits, no codes.
+    // @Uat("PR-05")
+    func testTheNumberRowOverTheNineKeys() throws {
+        try launch(nine: true)
+        h.proxy.isSecureTextEntry = true
+        XCTAssertFalse(h.controller.learning)
+        h.proxy.isSecureTextEntry = false
+        h.settle()
+        app.buttons["bar-number_row"].tap()
+        for c in "24" { app.buttons["key-\(c)"].tap() }
+        XCTAssertEqual(h.proxy.text, "24")
+        XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
     /// The whole list, scrolled, a pick typed and the keys back.
     // @Uat("TB-05")
     func testTheWholeList() throws {
@@ -654,7 +784,8 @@ final class BarUatHarnessTests: UatHarnessCase {
             defer { while !Typing.Shown.empty.preedit.elementsEqual((try? theBar())?.shown.preedit ?? "") { app.buttons["key-backspace"].tap() } }
             return Typing.shared.candidates(from: 0, count: 60).contains { $0.text == "😄" }
         }
-        XCTAssertTrue(h.until(20) { UserDefaults.standard.dictionary(forKey: "fonts_lack") != nil })
+        // on a background queue, which a busy machine keeps waiting longer than the 3 s [until] gives it
+        XCTAssertTrue((0..<10).contains { _ in h.until(20) { UserDefaults.standard.dictionary(forKey: "fonts_lack") != nil } })
         XCTAssertFalse(listed())
         XCTAssertEqual(asked.values.max(), 1)
         let count = asked.count

@@ -38,6 +38,8 @@ final class KeyboardViewController: UIInputViewController {
     private var mayLearn = true
     // the field was secret as it started or since, or another of its document before it
     private(set) var seenSecret = false
+    // the field is a password's as far as iOS tells: 数字行 is offered; the page's next field, of another kind, is none
+    private var inPassword = false
     /// 重复上屏's, one for the controllers the system makes anew from field to field.
     static let lastCommit = LastCommit()
     static let barMarks = BarMarks()
@@ -57,9 +59,10 @@ final class KeyboardViewController: UIInputViewController {
         guard !seenSecret, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
         mayLearn = false
         seenSecret = true
+        inPassword = true
         // the next field's, not told of yet: the address of the one before stays
         if field == shownField { addresses.unlearn() }
-        panels.lookAtCopied()
+        panels.passwordSeen()
     }
 
     // the field as last seen: another is told apart by these, though the keyboard stayed up
@@ -507,6 +510,7 @@ final class KeyboardViewController: UIInputViewController {
             }
         case .moved:
             gestures.stop(moved: true)
+            endShare()
             drop()
         }
     }
@@ -695,6 +699,7 @@ final class KeyboardViewController: UIInputViewController {
             say: { [weak c] text, undo in c?.notices.say(text, undo: undo.map { ("撤销", "undo", $0) }) },
             sayOnce: { [weak c] in c?.notices.say($0, lasts: Notices.once) },
             close: { [weak c] in c?.panels.close() },
+            share: { [weak c] in c?.share($0, sensitive: $1) },
             changed: { [weak c] in c?.panels.reload() },
             phrases: { [weak c] in c?.panels.phrasesChanged() },
             turn: { [weak c] f in c?.turn.run(.upkeep, f) },
@@ -709,11 +714,17 @@ final class KeyboardViewController: UIInputViewController {
             })
     }
 
+    /// In the keyboard's own frame: iOS gives it no other.
+    private func share(_ text: String, sensitive: Bool) {
+        present(MarkedCopy.sheet(text, sensitive: sensitive), animated: true)
+    }
+
+    /// The share sheet is over the keys till closed.
+    private func endShare() {
+        if presentedViewController is UIActivityViewController { dismiss(animated: false) }
+    }
+
     private func quickInput() {
-        guard !traits.password else {
-            notices.say("密码框里没有快速输入")
-            return
-        }
         guard let host = ClipStore.host, let reply = Typing.shared.quickPhrase(host: host, learning: learning) else { return }
         keys.board = "Text"
         apply(reply, key: nil)
@@ -800,7 +811,7 @@ final class KeyboardViewController: UIInputViewController {
             case .move(let units): proxy.adjustTextPosition(byCharacterOffset: Int(units))
             }
         }
-        panels.wrote(edits, in: proxy)
+        panels.wrote(edits, in: proxy, password: keys.touches.password || seenSecret)
         if !seenSecret { addresses.seen(around) }
     }
 
@@ -841,6 +852,7 @@ final class KeyboardViewController: UIInputViewController {
         if !again {
             panels.close()
             ClipboardPanel.unlock()
+            endShare()
         }
         notices.forget()
         unkeptSaid = false
@@ -853,6 +865,7 @@ final class KeyboardViewController: UIInputViewController {
         let now = shownField
         // a password shown by its eye is one still: iOS does not tell it from the page's next field
         seenSecret = t.password || seenSecret && field != nil && now.document == field?.document
+        inPassword = t.password || seenSecret && inPassword && now.kind == field?.kind
         mayLearn = t.learned && !seenSecret
         field = now
         keys.returnKey = t.returnKey
@@ -899,7 +912,7 @@ final class KeyboardViewController: UIInputViewController {
         apply(Typing.shared.reset(), key: nil)
         showMethod()
         keys.layoutsChanged()
-        panels.fieldStarted(password: t.password)
+        panels.fieldStarted(password: inPassword)
         tell(started: true)
         if brokenPack {
             notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: Notices.once)
