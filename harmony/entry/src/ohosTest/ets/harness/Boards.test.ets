@@ -20,12 +20,12 @@ import { LANG_KEY } from '../../../main/ets/common/Settings';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape } from '../../../main/ets/ime/scene/SceneBytes';
 import { MOVING, MovingPicture } from '../../../main/ets/ime/MovingPicture';
-import { DrawGuard } from '../../../main/ets/common/DrawnTheme';
+import { DrawGuard, NATIVE } from '../../../main/ets/common/DrawnTheme';
 import { KEYBOARD_MOTION } from '../../../main/ets/common/FxSettings';
 import { ThemeFiles } from '../../../main/ets/ime/scene/ThemeFiles';
 import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
 import { buffer } from '@kit.ArkTS';
-import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey, ThemeGuard } from 'libyoumo_ohos.so';
+import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrase, QuickPhrases, SceneLayout, SceneTheme, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -901,7 +901,7 @@ export default function boardsHarnessTest() {
         const file = webpFile('guarded', RED_BLUE);
         // a keyboard's process: its guard reads the mark the last one left
         const start = (key: string, shown: boolean): MovingPicture => {
-          const p = moving(() => true, new ThemeGuard(dir, true));
+          const p = moving(() => true, NATIVE.guard(dir, true));
           p.showing = () => shown;
           p.use(key, file, 80);
           p.built(pictured());
@@ -970,10 +970,10 @@ export default function boardsHarnessTest() {
         });
         STYLE.floating = false;
         const file = webpFile('b', RED_BLUE);
-        const picture = '</colors><picture src="b.webp" animated="true"><cut orientation="portrait" file="b.webp"/></picture>';
+        const picture = '<picture src="b.webp" animated="true"><cut orientation="portrait" file="b.webp"/></picture><style';
         const styles = '<style select="keyboard" fill="picture"/><style select="@floating keyboard" fill="@background"/></theme>';
         const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
-        const theme = new SceneTheme(textOf(context.resourceManager, 'scene/pixel.xml').replace('</colors>', picture)
+        const theme = new SceneTheme(textOf(context.resourceManager, 'scene/pixel.xml').replace('<style', picture)
           .replace('</theme>', styles), false, {}, {}, file.substring(0, file.lastIndexOf('/')));
         const shown = theme.picture();
         Typing.shown.showing = false;
