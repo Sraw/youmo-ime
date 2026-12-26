@@ -240,6 +240,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：恢复 0.7.1 及更早的备份时，没能恢复的自定义布局会说出名字。
 - 恢复备份后不久点 **清掉最近**，会说清楚是从几点起清的（恢复以前学到的分不开，清不掉），以前只说「已清掉」。
 - 鸿蒙、iPhone：点 **清掉最近**，表情、颜文字、符号面板的「最近」里这段时间用过的也清掉，和安卓一样；以前还留着。
+- 鸿蒙：在幽默自己的框（设置搜索、编辑条目）里点的表情、颜文字、符号，不再记进 **最近**，和安卓一样。
 - 鸿蒙：并入基础词库的词因为文件坏了打不出时，打开 **基础词库** 页就会修好；以前有的坏法看不出来。
 - 网页里手写到一半，点到另一个字数一样的输入框，写了一半的字不再跟过去。只有安卓有这个问题。
 - **做主题、做布局的网页**：刚打开、还在读草稿时拖进来的文件，不会再被草稿或新建的盖掉。
@@ -444,6 +445,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Rare characters looked up by strokes or parts (𠮨) show their readings too, and those looked up by parts can be blocked. On Android, HarmonyOS and iPhone.
 - iPhone: an imported Rime dictionary (`.dict.yaml`) is no longer named with `.dict` at its end.
 - HarmonyOS, iPhone: **清掉最近** also takes what was used in that time out of 最近 in the emoji, emoticon and symbol panels, as on Android; it stayed before.
+- HarmonyOS: emoji, emoticons and symbols tapped in the app's own boxes (the settings search, an entry being edited) no longer go into 最近, as on Android.
 - HarmonyOS: opening the **基础词库** page mends a damaged file of the merged dictionaries whose words could not be typed; some damage went unseen before.
 - A character half written by hand in a box of a web page no longer goes on in another box whose text is as long. Android only.
 - **Theme and layout maker pages**: a file dropped in while the page is still reading its draft is no longer replaced by the draft or a new one.

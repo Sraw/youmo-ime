@@ -2882,6 +2882,9 @@ HarmonyOS's two processes each write a file of their own: the lock and the butto
 over as it writes one of those keys, a backup reads them through), the page and the panel are the keyboard's file's alone
 (`IME_KEYS`). Tests: `KeyboardPicks.test.ets`, `float_door.rs`, PAN-190, PAN-191.
 
+What is picked in this app's own boxes is not among the recently used (`CapabilityFlags.forField`, HarmonyOS's
+`Typing.keepsRecent`), as nothing there is learned.
+
 ## Permissions and privacy
 
 The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); Google Play's build also for the five

@@ -258,6 +258,33 @@ export default function panelsHarnessTest() {
       expect(field.text).assertEqual('🐱');
       expect(board).assertEqual('Emoji');
     }));
+    // @Uat("PAN-192")
+    it('whatIsPickedInTheAppsOwnBoxesIsNotAmongTheRecentlyUsed', 0, async () =>
+      harnessCase('PanelsHarness/whatIsPickedInTheAppsOwnBoxesIsNotAmongTheRecentlyUsed', async () => {
+      const box = (app: string): FakeField =>
+        new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, '', app);
+      const own = box(abilityDelegatorRegistry.getAbilityDelegator().getAppContext().applicationInfo.name);
+      const h = await KeyboardHarness.typing(own);
+      const recent = (): string => {
+        EMOJI_PANEL.open('Emoji');
+        return EMOJI_PANEL.rows.filter((r: PanelRow) => r.category === 0).map((r: PanelRow) => r.cells.join('')).join('');
+      };
+      h.acts.openPanel('Emoji');
+      EMOJI_PANEL.pick('🐙');
+      h.settle();
+      const inOwn = recent();
+      const others = box('com.example.chat');
+      h.switchField(others);
+      h.acts.openPanel('Emoji');
+      EMOJI_PANEL.pick('🐙');
+      h.settle();
+      const inOthers = recent();
+      EMOJI_PANEL.close();
+      h.close();
+      expect(`${own.text} ${others.text}`).assertEqual('🐙 🐙');
+      expect(inOwn.includes('🐙')).assertFalse();
+      expect(inOthers.includes('🐙')).assertTrue();
+    }));
     // @Uat("PAN-191")
     it('whatWasLeftOpenIsThereForTheNextProcess', 0, async () => harnessCase('PanelsHarness/whatWasLeftOpenIsThereForTheNextProcess', async () => {
       const h = await KeyboardHarness.typing(new FakeField());

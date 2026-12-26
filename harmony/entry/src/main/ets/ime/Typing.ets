@@ -810,9 +810,9 @@ export class Typing {
     return Typing.passwordField || Typing.terminalField;
   }
 
-  /** Whether what is picked here may stand among the recently used. */
+  /** Whether what is picked here may stand among the recently used: not this app's own boxes, as on Android. */
   static keepsRecent(): boolean {
-    return !Typing.closedField;
+    return !Typing.closedField && !Typing.ownField();
   }
 
   static inTerminal(): boolean {
