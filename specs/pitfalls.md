@@ -300,7 +300,9 @@ text and says so. News told while the keyboard itself writes is the proxy's gues
 
 No gesture takes text away that 撤销 cannot give back, a password's apart. 清除 and ⌫'s swipe stop at a picture
 (`clears_reach`) and leave a selection not shown whole; a run given up keeps what it took (`FieldGestures.keptOf`). What a
-selection or a held ⌫ took with a picture comes back without it. Only a tap of ⌫ on a long selection is lost.
+selection or a held ⌫ took with a picture comes back without it. Lost: a tap of ⌫ on a long selection, a held ⌫ past
+the text shown as it began, and what a run took before a tap elsewhere stopped it. A chat may keep an @ name as U+FFFC
+too, so the refusals say 图片或特殊内容.
 
 It is kept in memory alone (`clears.rs`), of every field but a password's: also of one that does not say whether it is
 secret (`secret == nil`), where nothing is learned, as it goes back into that field only and is dropped with it. A page's

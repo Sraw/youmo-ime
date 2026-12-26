@@ -32,7 +32,11 @@ final class FieldGesturesTests: XCTestCase {
             cursor = before.utf16.count
         }
 
-        var before: String? { late?.0 ?? window.map { String(real.suffix($0)) } ?? shows?(real) ?? real }
+        /// An empty text before the cursor is shown as nil, as the proxy does.
+        var nilWhenEmpty = false
+
+        var before: String? { nilWhenEmpty && shown.isEmpty ? nil : shown }
+        private var shown: String { late?.0 ?? window.map { String(real.suffix($0)) } ?? shows?(real) ?? real }
         /// Before the cursor, whatever the proxy shows.
         var real: String { String(decoding: units[..<cursor], as: UTF16.self) }
         var after: String? {
@@ -82,7 +86,7 @@ final class FieldGesturesTests: XCTestCase {
         private var waiting: [() -> Void] = []
         func backspace(_ times: Int, clearing: Bool) {
             presses.append(times)
-            if answersLate, late == nil { late = (before!, after!) }
+            if answersLate, late == nil { late = (before ?? "", after!) }
             for _ in 0..<times {
                 let b = real
                 let left = app?(b) ?? String(b.dropLast())
@@ -555,11 +559,11 @@ final class FieldGesturesTests: XCTestCase {
         XCTAssertEqual(f.kept, "二三")
         _ = f.took()
         g.command("clear")
-        XCTAssertEqual(f.took(), "drop; say 没有清除，光标前是图片")
+        XCTAssertEqual(f.took(), "drop; say 没有清除，光标前是图片或特殊内容")
         g.deleteBegin()
         g.deleteMove(-1)
         g.deleteEnd()
-        XCTAssertTrue(f.took().hasSuffix("say 没有删除，光标前是图片"))
+        XCTAssertTrue(f.took().hasSuffix("say 没有删除，光标前是图片或特殊内容"))
         g.deleteBegin()
         g.deleteMove(-1)
         g.deleteMove(2)
@@ -593,6 +597,21 @@ final class FieldGesturesTests: XCTestCase {
             XCTAssertNotEqual(f.real, "一二a@b.com")
             XCTAssertTrue(f.took().hasSuffix("say 没能全部清除 撤销"))
             XCTAssertEqual(f.real + (f.kept ?? ""), "一二a@b.com")
+        }
+    }
+
+    func testANameAloneInTheFieldTakenWholeIsKept() {
+        for asNil in [false, true] {
+            let f = Field("@张三 ")
+            f.nilWhenEmpty = asNil
+            f.app = { _ in "" }
+            let g = FieldGestures(f)
+            g.deleteBegin()
+            g.deleteMove(-1)
+            g.deleteEnd()
+            f.answerAll()
+            XCTAssertEqual(f.real, "")
+            XCTAssertEqual(f.kept, "@张三 ", "shown as nil: \(asNil)")
         }
     }
 

@@ -324,7 +324,7 @@ final class FieldGestures {
         if field.password { return s.selected.isEmpty ? s.before.count : 1 }
         if s.selected.isEmpty {
             let most = Int(clearsReach(before: s.before))
-            stuck = most == 0 && !s.before.isEmpty ? "没有删除，光标前是图片" : nil
+            stuck = most == 0 && !s.before.isEmpty ? "没有删除，光标前是图片或特殊内容" : nil
             return most
         }
         let known = selectionKnown(selected: s.selected)
@@ -445,7 +445,7 @@ final class FieldGestures {
         if selected.isEmpty, shown.isEmpty { return clearAfter() }
         let cleared = field.cleared()
         guard cleared.presses > 0 else {
-            return field.say(selected.isEmpty ? "没有清除，光标前是图片" : "没有清除，字都还在", restore: false)
+            return field.say(selected.isEmpty ? "没有清除，光标前是图片或特殊内容" : "没有清除，字都还在", restore: false)
         }
         // up to a picture alone
         let left = selected.isEmpty ? String(shown.dropLast(cleared.presses)) : shown
@@ -461,7 +461,9 @@ final class FieldGestures {
     // a run given up took some of [before], the text shown as it began: that much is kept, or nothing where it is not known
     private func keptOf(_ before: String) -> Bool {
         field.forget()
-        guard !elsewhere, let now = field.before else { return false }
+        guard !elsewhere else { return false }
+        // nil: an empty field
+        let now = field.before ?? ""
         // the proxy may show more before it by now
         let left = now.isEmpty ? 0 : (0...before.count).reversed().first { now.hasSuffix(before.prefix($0)) } ?? 0
         guard left < before.count, left > 0 || now.isEmpty else { return false }
