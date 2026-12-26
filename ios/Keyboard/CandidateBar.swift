@@ -336,6 +336,7 @@ final class CandidateBar: UIView {
     private let nextPage = UIButton(type: .system)
     // the theme's colours by name (none yet: the system's) and its ground, bottom-aligned, reaching above the bar
     private var colors: [String: UInt32] = [:]
+    private var lookedIn: UIUserInterfaceStyle?
     private var ground: CALayer?
     private(set) var shown = Typing.Shown.empty
 
@@ -492,11 +493,15 @@ final class CandidateBar: UIView {
 
     /// The theme's colours by name and the ground under the bar and the room above it.
     func look(colors: [String: UInt32], ground: CALayer) {
-        self.colors = colors
         self.ground?.removeFromSuperlayer()
         self.ground = ground
         layer.insertSublayer(ground, at: 0)
         setNeedsLayout()
+        // told with each scene, at a word's first letter too, just after its candidates were made; a colour the theme
+        // has not is the system's
+        let system = traitCollection.userInterfaceStyle
+        guard colors != self.colors || system != lookedIn else { return }
+        (self.colors, lookedIn) = (colors, system)
         colorCode()
         syllables.pressed = color("keyPressHighlight") ?? .systemGray4
         switchKey.tintColor = color("candidateText") ?? tintColor
