@@ -54,6 +54,10 @@ fn text(t: &str) -> String {
     t.into()
 }
 
+fn style(name: &str) -> StoredStyle {
+    StoredStyle { style: text(name), under: String::new() }
+}
+
 fn picks() -> RecentPicks {
     RecentPicks { texts: vec!["好".into()], times: vec![1] }
 }
@@ -216,7 +220,7 @@ fn of_the_scene() -> Vec<Door> {
                 assert!(l.pressed("@1\tfirst-up\nfull/a.up\tpress_z".into(), String::new(), vec![true]).is_empty())
             }),
         ),
-        ("SceneLayout::key_lists", on(&layout, |l| assert!(l.key_lists(false).is_empty()))),
+        ("SceneLayout::key_lists", on(&layout, |l| assert!(l.key_lists(false, false, false).is_empty()))),
         (
             "SceneLayout::user_key_lists",
             on(&layout, |l| assert!(l.user_key_lists(false, text(""), HashMap::new(), 0).is_empty())),
@@ -245,8 +249,11 @@ fn of_the_scene() -> Vec<Door> {
         ),
         ("nine_letters", Box::new(|| assert!(nine_letters(text("")).is_empty()))),
         ("function_long_press", Box::new(|| assert_eq!(function_long_press(text("fn/numbers")), ""))),
-        ("one_handed", Box::new(|| assert!(!one_handed(text("ONE_HANDED"), text(""))))),
-        ("one_handed_toggled", Box::new(|| assert_eq!(one_handed_toggled(text("NORMAL"), text("")).style, "NORMAL"))),
+        ("one_handed", Box::new(|| assert!(!one_handed(style("ONE_HANDED"), false, 393)))),
+        (
+            "one_handed_toggled",
+            Box::new(|| assert_eq!(one_handed_toggled(style("NORMAL"), false, 393).style, "NORMAL")),
+        ),
         ("hand_move", Box::new(|| assert!(hand_move(text("full"), text("left"), false).is_none()))),
         ("symbol_popup", Box::new(|| assert!(symbol_popup(text("+")).is_empty()))),
         (
@@ -254,6 +261,19 @@ fn of_the_scene() -> Vec<Door> {
             Box::new(|| {
                 let moves = popup_moves(live_theme(), text("{}"), text("popup"), 0, true, false);
                 assert!(moves.coming.is_none() && moves.going.is_none());
+            }),
+        ),
+        ("board_splits", Box::new(|| assert!(!board_splits(style("SPLIT"), true, 852, text(""), text("qwerty"))))),
+        ("board_id", Box::new(|| assert_eq!(board_id(text("Stroke")), "qwerty"))),
+        (
+            "split_showing",
+            Box::new(|| assert_eq!(split_showing(text("Text"), None, false, false, false).window, "Other")),
+        ),
+        (
+            "split_place",
+            Box::new(|| {
+                let nine = SplitShowing { window: text("OtherLayout"), letters: false, narrow: true };
+                assert!(split_place(text("Right"), text("Pad"), nine, false, 852).is_none());
             }),
         ),
         ("one_handed_place", Box::new(|| assert!(one_handed_place(text("Left"), 393).is_none()))),

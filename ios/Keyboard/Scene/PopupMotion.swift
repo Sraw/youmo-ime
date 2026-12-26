@@ -26,6 +26,8 @@ enum LayerMotion {
     struct Span: Equatable {
         var left: CGFloat
         var width: CGFloat
+
+        func moved(by dx: CGFloat) -> Span { Span(left: left + dx, width: width) }
     }
 
     /// Where keys now at [span] are drawn on [layer], in the middle of a move too.

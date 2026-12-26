@@ -87,7 +87,6 @@ ios	缺口	P25	长按 ⇧ 不锁大写
 ios	缺口	P26	长按滑动列里的一项没有菜单
 ios	缺口	P27	滑动列一重画就回到最上面；两指同按会各打一项
 ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字键盘 pad=full 的键不出现
-ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
 ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
 ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
 ios	缺口	P114	码表只有 26 键：不能给每个码表单独选 18 键、14 键、九键，也不能用分组和九键的自定义布局
@@ -128,10 +127,7 @@ ios	设置	keyboard_layouts_offered	经由 ios/Keyboard/UserLayouts.swift chosen
 ios	设置	enter_sends	做不到 键盘扩展没有「执行回车键动作」的接口
 ios	设置	handwriting_open	做不到 iPhone 不做手写（用户定）
 ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
-ios	设置	landscape_under_cutout	缺 P111
-ios	设置	board_styles	缺 P111
-ios	设置	split_dock	缺 P111
-ios	设置	wide_side	缺 P111
+ios	设置	landscape_under_cutout	做不到 横屏时系统给键盘留的地方在刘海里边，铺不过去
 ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_board_slots	做不到 键盘扩展用不了麦克风，没有语音输入
 ios	设置	voice_board_undo	做不到 键盘扩展用不了麦克风，没有语音输入
@@ -148,10 +144,10 @@ ios	设置	keyboard_height_percent_landscape	经由 ios/Keyboard/SizeStyle.swift
 ios	设置	keyboard_side_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_side_padding"
 ios	设置	keyboard_bottom_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_padding"
 ios	设置	keyboard_bottom_over_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_over"
-ios	设置	keyboard_style_portrait	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey) ?? ""
-ios	设置	keyboard_style_portrait_under	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey + "_under") ?? ""
-ios	设置	keyboard_style_landscape	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey) ?? ""
-ios	设置	keyboard_style_landscape_under	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey + "_under") ?? ""
+ios	设置	keyboard_style_portrait	经由 ios/Keyboard/SizeStyle.swift style: store?.string(forKey: key) ?? ""
+ios	设置	keyboard_style_portrait_under	经由 ios/Keyboard/SizeStyle.swift under: store?.string(forKey: key + "_under") ?? ""
+ios	设置	keyboard_style_landscape	经由 ios/Keyboard/SizeStyle.swift style: store?.string(forKey: key) ?? ""
+ios	设置	keyboard_style_landscape_under	经由 ios/Keyboard/SizeStyle.swift under: store?.string(forKey: key + "_under") ?? ""
 ios	设置	swipe_up_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_down_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
 ios	设置	swipe_left_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
