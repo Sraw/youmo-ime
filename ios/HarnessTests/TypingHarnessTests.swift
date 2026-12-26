@@ -901,9 +901,12 @@ final class TypingHarnessTests: HarnessCase {
 
     private func press(_ key: String) {
         openPanel()
-        let was = app.buttons["more-\(key)"].label
-        app.buttons["more-\(key)"].tap()
-        waitFor(app.buttons["more-\(key)"], "label != '\(was)'", key)
+        // a switch says itself on or off, 用我的输入习惯 changes its name
+        let button = app.buttons["more-\(key)"], said = { "\(button.label) \(button.value ?? "")" }
+        let was = said()
+        button.tap()
+        let changed = Expect(predicate: NSPredicate { _, _ in said() != was }, object: nil)
+        XCTAssertEqual(waiter([changed], timeout: 5), .completed, "\(key): \(was)")
         // what is said takes the preedit's place
         if app.staticTexts["notice"].exists { h.advance(8.5) }
     }

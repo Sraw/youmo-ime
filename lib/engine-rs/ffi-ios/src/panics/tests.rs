@@ -326,6 +326,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("field_drop", Box::new(field_drop)),
+        ("field_ran", Box::new(|| field_ran(1))),
         ("field_blind", Box::new(|| assert!(!field_blind()))),
         ("field_told", Box::new(|| assert!(matches!(field_told(seen(), FieldNews::Text), FieldTold::Moved)))),
         (
@@ -381,6 +382,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("clears_deleting", Box::new(|| clears_deleting(seen()))),
         ("clears_edited", Box::new(clears_edited)),
         ("clears_moved", Box::new(clears_moved)),
+        ("clears_kept", Box::new(|| assert!(!clears_kept()))),
+        ("clears_reach", Box::new(|| assert_eq!(clears_reach("字".into()), 0))),
         (
             "clears_clear",
             Box::new(|| assert_eq!(clears_clear(seen(), false), ClearsCleared { presses: 0, kept: false })),

@@ -72,7 +72,7 @@ extension KeyboardViewController {
         let back = o.text.utf16.count - Int(o.cursor)
         if back > 0 { proxy.adjustTextPosition(byCharacterOffset: -back) }
         writing = false
-        clearsEdited()
+        forget()
         // whatever the app tells of it, also late, is no move of the user's
         fieldStart(seen: around)
         addresses.seen(around)

@@ -14,6 +14,13 @@ final class FullAccessHarnessTests: HarnessCase {
         for f in all where !f.hasDirectoryPath && f.lastPathComponent != "text.youmopack" && !f.pathComponents.contains("engine") {
             try FileManager.default.setAttributes([.posixPermissions: writable ? 0o644 : 0o444], ofItemAtPath: f.path)
         }
+        guard !writable else { return }
+        // iOS ends the keyboard as the switch is turned, so its log is never still open to write; the same directory
+        // opened again is left as it is, hence another between
+        let other = FileManager.default.temporaryDirectory.appendingPathComponent("journal-other")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        journalOpen(dir: other.path, keyboard: true, verbose: false)
+        Journal.open(keyboard: true)
     }
 
     private func files() -> Set<String> {
