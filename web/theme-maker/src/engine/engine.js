@@ -1,7 +1,10 @@
 // YoumoEngine, the theme maker's library: the Rust engine (lib/engine-rs/ffi-web, WASM: its module gzipped, in base64)
-// draws and checks, SKINS (lib/keyboard-scene's YoumoSkins) converts skins and 3.0 themes. Here the page's values are
+// draws and checks, skins() (lib/keyboard-scene's YoumoSkins) converts skins and 3.0 themes. Here the page's values are
 // checked and written as the engine's bytes. Fallible answers are `{ok, problems: [{line, message}], warnings, …}`,
 // never a throw: a user's file is data. The plain ones throw only on a wrongly typed value, the page's fault.
+let skinsRun = null;
+// not as the page opens: most who come never open a skin or a 3.0 theme
+const skins = () => (skinsRun ??= skinsModule());
 const DEFAULT_FAMILY = '"Youmo Latin", "Youmo Han", sans-serif';
 
 class NotOfType extends Error {}
@@ -459,13 +462,13 @@ const YoumoEngine = {
   writeLayout: (layout) => value('writeLayout', layoutWriter(layout)),
 
   /** `{ok, problems, xml, name, dark, files: [[path in the 3.0 file, name in the 4.0]]}`. */
-  convert30: (json) => SKINS.convert30(json),
-  skinFormat: () => SKINS.skinFormat(),
-  skinUnsupported: (fileName, names) => SKINS.skinUnsupported(fileName, names),
-  skinTaken: (names) => SKINS.skinTaken(names),
-  skinOpen: (entries, prepared) => SKINS.skinOpen(entries, prepared),
-  convertSkin: (entries, decoded, fileName) => SKINS.convertSkin(entries, decoded, fileName, value('layoutSources')),
-  skinResized: (image, width, height) => SKINS.skinResized(image, width, height),
+  convert30: (json) => skins().convert30(json),
+  skinFormat: () => skins().skinFormat(),
+  skinUnsupported: (fileName, names) => skins().skinUnsupported(fileName, names),
+  skinTaken: (names) => skins().skinTaken(names),
+  skinOpen: (entries, prepared) => skins().skinOpen(entries, prepared),
+  convertSkin: (entries, decoded, fileName) => skins().convertSkin(entries, decoded, fileName, value('layoutSources')),
+  skinResized: (image, width, height) => skins().skinResized(image, width, height),
 };
 
 const engine = { YoumoEngine, ready: null };

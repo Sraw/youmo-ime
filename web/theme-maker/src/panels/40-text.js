@@ -48,6 +48,13 @@
     return svg.ok ? [] : svg.problems.map((p) => (p.line ? '第 ' + p.line + ' 行：' : '') + p.message);
   }
 
+  // by the file's bytes: the tab is drawn again at every tap
+  const checked = new WeakMap();
+  function problemsOf(api, bytes, lim) {
+    if (!checked.has(bytes)) checked.set(bytes, iconProblems(api.engine, api.lib, bytes, lim));
+    return checked.get(bytes);
+  }
+
   // the reader refuses icon(name) where no <icon> nor the app has it: each value naming [name] taken out, a style left bare gone
   function unnamed(xml, name) {
     for (const s of F.styles(xml).reverse()) {
@@ -373,7 +380,7 @@
 
     function iconRow(name, notes) {
       const bytes = own[name] && d.files[own[name]];
-      const problems = bytes ? iconProblems(api.engine, api.lib, bytes, lim) : [];
+      const problems = bytes ? problemsOf(api, bytes, lim) : [];
       const isRaster = !!(bytes && raster(api.lib, bytes));
       const thumb = panels.iconPicture(icons[name]);
       // after the buttons: the row is a label, and a click on it goes to its first control

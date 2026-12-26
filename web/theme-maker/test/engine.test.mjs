@@ -22,6 +22,20 @@ const E = createRequire(import.meta.url)(ENGINE).YoumoEngine;
 const fixed = E.fixedMeasurer();
 const shots = JSON.parse(read(data, 'facade', 'shots.json'));
 
+test("the Kotlin is not run until a skin or a 3.0 theme asks for it", () => {
+  const start = '(function (module, exports, define) {';
+  const text = read(ENGINE);
+  assert.equal(text.split(start).length, 2);
+  const [module, ran] = [{ exports: {} }, []];
+  new Function('module', 'require', 'ran', text.replace(start, () => start + 'ran.push(1);'))(module, createRequire(import.meta.url), ran);
+  const own = module.exports.YoumoEngine;
+  assert.ok(own.readTheme(own.themeSource('nord'), null, null).ok);
+  assert.equal(ran.length, 0, 'run with nothing asked of it');
+  assert.ok(own.skinFormat().archiveBytes > 0);
+  own.skinFormat();
+  assert.equal(ran.length, 1, 'once, when asked');
+});
+
 // Kotlin's replace: every one; a function, so a `$` put in is text
 const themes = new Map();
 function theme(t) {

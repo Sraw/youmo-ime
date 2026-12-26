@@ -568,7 +568,9 @@
     const kw = k.bounds[2] - k.bounds[0];
     const px = Math.max(10, kw + p.x - press.x);
     const pp = parsed();
-    const c = LE.cellAt(pp, sel[0]);
+    const c = sel.length ? LE.cellAt(pp, sel[0]) : null;
+    // Escape or Delete in the middle of the drag: nothing is left to widen
+    if (!c) { press.px = press.units = null; return; }
     const columns = columnsOf(xmlNow());
     const w = parseFloat(LE.widthOf(xmlNow(), pp, c));
     const per = Number.isFinite(w) && kw > 0 ? w / kw : columns / shown.json.width;
@@ -628,23 +630,41 @@
     const far = Math.hypot(p.x - press.x, p.y - press.y) / p.scale;
     if (press.mode === 'pending') {
       if (press.touch && far > 10) { clearTimeout(press.timer); press = null; return; }
-      if (!press.touch && far > 6) press.mode = 'move';
+      if (press.touch || far <= 6) return;
+      press.mode = 'move';
     }
-    if (press.mode === 'move') press.target = dropTarget(p);
-    else if (press.mode === 'width') widthAt(p);
-    paintShown();
+    press.to = p;
+    // a mouse may move several times a frame
+    following = following || requestAnimationFrame(() => { following = 0; if (follow()) paintShown(); });
+  }
+
+  let following = 0;
+  /** The drag brought to where the pointer is; whether what is drawn of it changed. */
+  function follow() {
+    const p = press && press.to;
+    if (!p) return false;
+    press.to = null;
+    if (press.mode === 'width') {
+      const was = press.px;
+      widthAt(p);
+      return press.px !== was;
+    }
+    const was = press.target;
+    press.target = dropTarget(p);
+    return !was !== !press.target || !!was && ['row', 'index', 'x', 'y0'].some((k) => was[k] !== press.target[k]);
   }
 
   function pointerUp(e) {
     if (!press || e.pointerId !== press.id) return;
     const done = press;
     clearTimeout(done.timer);
-    press = null;
+    // a press left set would go on dragging with no button down
+    try { follow(); } finally { press = null; }
     if (done.mode === 'pending' && done.touch) select(done.key, adding);
     else if (done.mode === 'move' && done.target) {
       const r = LE.move(xmlNow(), done.at, done.target);
       edit(r.xml, r.at);
-    } else if (done.mode === 'width' && done.units != null) {
+    } else if (done.mode === 'width' && done.units != null && sel.length) {
       edit(LE.setAttrs(xmlNow(), sel[0], { width: LE.num(done.units) }));
     }
     paintShown();

@@ -1244,15 +1244,21 @@
   /** [name] in words, the name itself for one of the theme's own. */
   const iconLabel = (name) => (Object.hasOwn(ICON_LABEL, name) ? ICON_LABEL[name] : name);
 
+  const pictured = new WeakMap(); // a picture icon's image -> its data URL by size: encoding it is slow
   /** An icon as the page draws them ([icon]: `{vw, vh, vx?, vy?, paths}` or `{image}`), [size] px, in the words' colour. */
   function iconPicture(icon, size = 24) {
     if (!icon) return null;
     if (icon.image) {
-      const c = Object.assign(document.createElement('canvas'), { width: 2 * size, height: 2 * size });
-      const k = Math.min(2 * size / icon.width, 2 * size / icon.height);
-      c.getContext('2d').drawImage(icon.image, size - icon.width * k / 2, size - icon.height * k / 2, icon.width * k, icon.height * k);
+      if (!pictured.has(icon.image)) pictured.set(icon.image, {});
+      const srcs = pictured.get(icon.image);
+      if (!srcs[size]) {
+        const c = Object.assign(document.createElement('canvas'), { width: 2 * size, height: 2 * size });
+        const k = Math.min(2 * size / icon.width, 2 * size / icon.height);
+        c.getContext('2d').drawImage(icon.image, size - icon.width * k / 2, size - icon.height * k / 2, icon.width * k, icon.height * k);
+        srcs[size] = c.toDataURL();
+      }
       // a picture's src is what ui.js's sync can tell apart; a canvas drawn anew it would leave as it was
-      return Object.assign(document.createElement('img'), { src: c.toDataURL(), alt: '', width: size, height: size, className: 'icon-thumb' });
+      return Object.assign(document.createElement('img'), { src: srcs[size], alt: '', width: size, height: size, className: 'icon-thumb' });
     }
     const el = (name, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v); return e; };
     const svg = el('svg', { viewBox: [icon.vx || 0, icon.vy || 0, icon.vw, icon.vh].join(' '), width: size, height: size, class: 'icon-thumb', 'aria-hidden': 'true' });
