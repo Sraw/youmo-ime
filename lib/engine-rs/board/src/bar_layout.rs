@@ -376,6 +376,16 @@ mod tests {
         Fit { width: 1000, trailing: 1, least: 0, english: false, listed: total, total: Some(total), fills: true, most }
     }
 
+    // Swift's own copies, beside its ReadingLine
+    #[test]
+    fn swift_has_the_same_reading_sizes() {
+        let face = include_str!("../../../../ios/Keyboard/CandidateFace.swift");
+        let sizes = [("readingScale", READING_SCALE), ("readingLine", READING_LINE), ("hintFloor", HINT_FLOOR_SP)];
+        for (name, v) in sizes {
+            assert!(face.contains(&format!("{name}: CGFloat = {v}")), "{name}");
+        }
+    }
+
     #[test]
     fn a_cap_shows_at_most_so_many_each_a_share_of_the_bar_wide() {
         let short = |_| 60;
