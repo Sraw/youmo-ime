@@ -87,6 +87,9 @@ struct HomeView: View {
     // as the app was opened: the steps done are folded at the next opening, nothing moving under the finger in this one
     @State private var setUp = UserDefaults.standard.bool(forKey: Setup.triedKey)
     @FocusState private var focused: Bool
+    // one, as `opening` takes an item: the search is open
+    @State private var searching: Int?
+    @StateObject private var aim = SearchAim()
     #if DEBUG
     @State private var other = "12345678"
     @State private var user = ""
@@ -116,6 +119,7 @@ struct HomeView: View {
 
     var body: some View {
         Pages {
+            ScrollViewReader { at in
             Form {
                 if AboutView.outdated { DataOutdated() }
                 if !setUp {
@@ -224,7 +228,7 @@ struct HomeView: View {
                     }
                 }
                 Section("文字包") {
-                    Text(status).font(.footnote).accessibilityIdentifier("packStatus")
+                    Text(status).font(.footnote).accessibilityIdentifier("packStatus").searched("Packs")
                     if let failure {
                         Text(failure).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("packFailure")
                     }
@@ -243,10 +247,26 @@ struct HomeView: View {
                 }
                 SettingsHome()
             }
+            .environment(\.searchAim, aim)
             .navigationTitle("幽默输入法")
+            .toolbar {
+                Button { searching = 1 } label: { Image(systemName: "magnifyingglass") }
+                    .accessibilityLabel("搜索设置")
+                    .accessibilityIdentifier("searchSettings")
+            }
+            .opening($searching) { _ in
+                // the only result here is a page's, 文字包: its section
+                SettingsSearchView { found in
+                    searching = nil
+                    aim.point(at: [found.page]) { at.scrollTo($0, anchor: .center) }
+                }
+                .environment(\.searchAim, .none)
+            }
+            }
         }
         // a page open behind a backup's question would write what it read before the restore
         .id(backup.homes)
+        .changed(backup.homes) { _ in searching = nil }
         .modifier(ThemeNotices())
         .modifier(BackupNotices())
         .modifier(LayoutNotices())

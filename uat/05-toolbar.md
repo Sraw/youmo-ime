@@ -46,6 +46,7 @@
 - **操作**：点 **全选**，点 **剪切**；点左上角 **←**。
 - **预期**：全选选中「你好」；剪切后框里为空；← 回到字母键盘。
 - **JVM**：`ToolbarUatTest.editingPanelSelectAllCutBack`（全选、剪切后框空，返回回到键盘）；设备上不跑。
+- **iOS**：没有 **全选**，先在 App 里选好；剪切后提示「已剪切」。`FieldGesturesTests.testCommands`；⌫ 上滑在光标在开头时清后面的、**撤销** 放回：`EditingHarnessTests.testClearAtTheStart`。
 
 ### TB-08 [P0] 剪贴板：复制过的内容可以点一下粘贴
 - **前提**：B0，「长文本」框里长按选中「公园」并用系统菜单复制。
@@ -58,13 +59,16 @@
 - **前提**：B0，在「长文本」里复制「散步」。
 - **操作**：30 秒内点「普通文本」框，看工具栏；点栏上的「散步」。
 - **预期**：工具栏上直接显示「散步」；点了以后框里是「散步」。
+  iPhone 上提示写「复制的内容」，不写「散步」；复制号码、链接写「复制的号码」「复制的链接」；出现提示时系统不说「幽默输入法已粘贴」，点了才问或才说。密码框里没有提示，换到普通框才有。
 - **JVM**：`ToolbarUatTest.justCopiedOnTheBar`（复制后候选栏出现刚复制的内容，点一下上屏）；设备上不跑。
+- **iOS**：`ClipOfferTests`（只问变过几次、种类和像什么，不读）；harness 的 `ClipOfferHarnessTests`（没读内容就提示，点一下上屏并记下，密码框、关掉设置、没有完全访问时不提示）。系统说不说要在真机上看。
 
 ### TB-40 [P2] 剪贴板提示 30 秒后消失
 - **前提**：B0，在「长文本」里复制「散步」。
 - **操作**：马上点「普通文本」框，看工具栏；等到复制后 30 秒以上再看。
 - **预期**：先是工具栏上显示「散步」；复制超过 30 秒后提示消失。
 - **JVM**：`ToolbarUatTest.justCopiedGoneAfterThirtySeconds`（刚复制的提示 30 秒后从候选栏消失）；设备上不跑。
+- **iOS**：harness 的 `ClipOfferHarnessTests.testTheOfferGoesAfterThirtySeconds`、`testTheArrowPutsTheOfferAway`；从键盘第一次看到这次复制算起。
 
 ### TB-09a [P1] 剪贴板提示：长按打开切词，返回和上屏都回到键盘
 - **前提**：B0，设备是 Android 13 或更新（看打点的那一步）；在「长文本」里复制「发到 li@x.com 看看」。
@@ -101,10 +105,10 @@
 ### TB-13 [P1] 复制的链接去掉跟踪参数
 - **前提**：B0，点「链接」框（预先填好 `https://example.com/a?id=1&utm_source=x`），用文本编辑面板的 **全选**、**复制** 复制它。
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
-- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上面板里也是原样（iPhone 版不带 ClearURLs 规则）。
+- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上一样（用自己的短表，只去常见的）；iPhone 面板上的「粘贴」照原样上屏，点条目和栏上的提示是去掉以后的。
   链接里像跟踪参数、后面却不是一个网址的（比如 `https://www.instagram.com/p/AB1/?igsh=MTc4NQU=` 里的 `U=`）不能把整条链接换成那几个字符：面板里还是一条能打开的链接。Google 的 AMP 链接（`https://www.google.com/amp/s/www.example.com/a`）换成原网页，带 `https://`。
 - **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；`ClearURLsTest.whatARedirectionNamesIsTakenOnlyWhereItIsALink`、Rust 同名用例（鸿蒙）断言不是网址的不换；`aPageAnAmpLinkNamesWithoutItsSchemeIsALink`、Rust 同名用例断言 AMP 链接；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptAsItIs（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 和粘贴板都是原样，带 utm_source；iOS 的文本编辑面板没有全选）；包里没有规则由 `ios/tools/release-check.py` 看；安卓、鸿蒙备份里的这项设置在 iPhone 上跳过由 `youmo-backup` 的 `what_this_phone_has_no_setting_for_is_left` 断言。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkLosesItsTrackers（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 没有 utm_source，粘贴板仍是原样；关掉设置后照原样存；iOS 的文本编辑面板没有全选）、Rust `youmo-kept` 的 `trackers` 用例（短表）；包里没有 ClearURLs 的规则由 `ios/tools/release-check.py` 看。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
 - **前提**：B0-设置，**剪贴板与表情 → 记录剪贴板历史** 关掉。
@@ -218,6 +222,7 @@
 - **操作**：展开工具栏，点光标图标；点 **|<**；点 **选择**（打开，但不移动，没有选区）；点 **复制**；点 →。
 - **预期**：复制后提示「没有内容可以复制」，光标还在开头、没有选区，**选择** 仍是打开的；→ 选中第一个字。（裸 Home/End 键只在不接受文字编辑的原始按键输入框里用到，测试页做不出这种框，不测。）
 - **JVM**：`ToolbarUatTest.copyingNothingLeavesTheCursor`（没选中时复制不动光标，「选择」保持打开）；设备上不跑。
+- **iOS**：没有 **选择**；面板有 **↑ ↓**，按真正的换行走。`EditingHarnessTests.testEditPanelsLines`、`FieldGesturesTests.testLines`；没选中时点复制、剪切只提示。
 
 ### TB-29 [P1] 有候选时长按 ⌄ 收起键盘
 - **前提**：B0，点「普通文本」框。
@@ -621,6 +626,7 @@
 - **操作**：打开剪贴板面板，点放大镜，点 g；点 **返回**；在 **剪贴板与表情** 里关掉"记录剪贴板历史"，回来打开面板点放大镜，点 g。
 - **预期**：第一次找到「公司」「公园」（「公园」两页都有，只列一次），没有圆点那条；关掉记录后只找到收藏的「公园」。
 - **JVM**：`ClipboardSearchUatTest.hiddenSensitiveOnesAndWithTheHistoryOff最近AreNotSearched`；设备上不跑。
+- **iOS**：Rust `youmo-kept` 的 `one_drawn_as_dots_is_not_found_and_shown_it_is_no_quick_phrase`；harness 的 `PanelsHarnessTests.testClipboardPrivate`（圆点、读屏说「敏感内容，已隐藏」、点一下上屏、关掉 **隐藏敏感信息** 后看得见）。
 
 ### TB-84 [P1] 单手、悬浮、横屏时的锁和搜索
 - **前提**：B0，复制「公园」「散步」（「公园散步」复制成两行也行）。

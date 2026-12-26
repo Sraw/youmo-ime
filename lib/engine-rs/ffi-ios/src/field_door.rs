@@ -160,7 +160,14 @@ pub fn field_told(seen: Around, news: FieldNews) -> FieldTold {
         FieldNews::Selection => News::Selection,
         FieldNews::Again => News::Again,
     };
-    match calm(Told::Moved, |f| f.told(&seen.context(), news)) {
+    let (told, others) = calm((Told::Moved, true), |f| {
+        let others = f.others(news);
+        (f.told(&seen.context(), news), others)
+    });
+    if others || told == Told::Moved {
+        crate::clears::left();
+    }
+    match told {
         Told::Own => FieldTold::Own,
         Told::Later(ms) => FieldTold::Later { ms: ms as u32 },
         Told::Moved => FieldTold::Moved,

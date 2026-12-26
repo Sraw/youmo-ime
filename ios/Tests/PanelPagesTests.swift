@@ -70,12 +70,12 @@ final class PanelPagesTests: XCTestCase {
         let clips = try XCTUnwrap(ClipStore.clips)
         try clips.clear(now: 0)
         for (at, t) in ["甲", "乙"].enumerated() { XCTAssertTrue(try clips.add(text: t, now: Int64(at + 1), limit: 9)) }
-        let recent = { try clips.list(favorites: false).map(\.shown) }
+        let recent = { try clips.list(favorites: false, mask: true).map(\.shown) }
         let gone = try clips.deleteRecent(id: nil)
         XCTAssertTrue(try clips.add(text: "甲", now: 5, limit: 9))
         XCTAssertTrue(try clips.undo(undo: gone))
         XCTAssertEqual(try recent().sorted(), ["乙", "甲"])
-        let id = try XCTUnwrap(try clips.list(favorites: false).first { $0.shown == "乙" }).id
+        let id = try XCTUnwrap(try clips.list(favorites: false, mask: true).first { $0.shown == "乙" }).id
         XCTAssertEqual(try clips.setText(id: id, text: "甲"), "saved")
         XCTAssertEqual(try recent(), ["甲"])
     }
@@ -137,7 +137,7 @@ final class PanelPagesTests: XCTestCase {
         let items = [["text": "back", "time": 1], ["text": String(repeating: "x", count: 100_001), "time": 2]]
         let waiting = dir.appendingPathComponent("favorites-to-merge.json")
         try JSONSerialization.data(withJSONObject: ["v": 1, "items": items]).write(to: waiting)
-        XCTAssertEqual(try ClipStore.clips?.list(favorites: true).map(\.shown), ["back"])
+        XCTAssertEqual(try ClipStore.clips?.list(favorites: true, mask: true).map(\.shown), ["back"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: waiting.path))
         XCTAssertEqual(try clips.leftOut(), 1)
         try ClipStore.change { try clips.clear(now: 2) }

@@ -34,6 +34,7 @@ import {
 import { VariableRows, VariablesNow } from '../common/VariableHelp';
 import { clockOf } from '../ime/KeyRules';
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
+import { SearchAim } from '../common/SearchAim';
 import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, scrollAt, SOFT, TEXT } from '../common/Look';
 
 // the canvas' ring takes a CSS colour, not a resource: the system's emphasis blue
@@ -143,7 +144,10 @@ struct KeySwipesPage {
   // what was last written (as the door reads it): only what an action changes since goes back
   private written: SwipeStored | undefined = undefined;
   private snackTimer: number = -1;
+  private readonly pageScroller: Scroller = new Scroller();
   private formScroller: Scroller = new Scroller();
+  // how a key is given the command settings search found, until told
+  @Local hint: string = '';
   // where the form was as a list opened over it, in the one Scroll they share
   private formAt: number = 0;
   @Local s: Settings = new Settings();
@@ -211,6 +215,13 @@ struct KeySwipesPage {
   @Local capsWidth: number = 0;
 
   aboutToAppear(): void {
+    const ask = SearchAim.asked(this.getUIContext());
+    this.hint = ask?.hint ?? '';
+    if (ask?.aim.includes(`swipes-tab-${SCROLL_FORM}`)) {
+      this.form = SCROLL_FORM;
+    } else if (ask?.aim.includes(`swipes-tab-${PET_FORM}`) || ask?.aim.includes('swipes-pet-spots-reset')) {
+      this.form = PET_FORM;
+    }
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
   }
 
@@ -1297,7 +1308,7 @@ struct KeySwipesPage {
   page() {
     Stack({ alignContent: Alignment.Bottom }) {
       Column() {
-        Scroll() {
+        Scroll(this.pageScroller) {
           Column() {
             Row() {
               Blank()
@@ -1349,6 +1360,15 @@ struct KeySwipesPage {
           .borderRadius(8)
           .backgroundColor('#24292F')
           .id('swipes-snack')
+        }
+        if (this.hint.length > 0) {
+          Row({ space: 8 }) {
+            Text(this.hint).fontSize(15).layoutWeight(1).id('swipes-search-hint')
+            Text('知道了').fontSize(15).fontColor(BLUE).padding(8).onClick(() => this.hint = '').id('swipes-search-got-it')
+          }
+          .width('100%')
+          .padding({ left: 16, right: 8, top: 8, bottom: 8 })
+          .backgroundColor(SOFT)
         }
         // under the keys, always in reach: a long tab would push them off the screen
         if (this.s.appOk && !this.s.keySwipesUnread && this.form !== SCROLL_FORM && this.form !== PET_FORM && this.tab() !== undefined) {
@@ -2018,7 +2038,7 @@ struct KeySwipesPage {
 
   build() {
     Column() {
-      PageBar({ title: '按键字符和快捷键', onBack: () => this.onBackPress() })
+      PageBar({ title: '按键字符和快捷键', onBack: () => this.onBackPress(), scroller: this.pageScroller })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.mode === 'page') {

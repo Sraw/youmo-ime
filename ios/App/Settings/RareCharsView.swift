@@ -158,6 +158,7 @@ struct RareCharsView: View {
                     Toggle("屏蔽生僻字", isOn: Binding(get: { model.on }, set: { on in model.change { try $0.setOn(on: on) } }))
                         .disabled(!model.mayChange)
                         .accessibilityIdentifier("rareOn")
+                        .searched("rare/switch")
                 } footer: {
                     Text((model.on ? "已屏蔽 \(model.page?.heldCount().formatted() ?? "") 个字 · 候选、联想里都不出现" : "关") +
                         " · 改动在离开本页后，下次打开键盘时生效")

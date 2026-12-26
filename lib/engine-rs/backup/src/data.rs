@@ -532,7 +532,8 @@ mod tests {
             "dark_mode_theme":"pixel#dark","calculation_replaces_sum":true,"clipboard_clear_urls":false}}"#;
         let (values, left) = take(json, IOS).unwrap();
         assert_eq!(
-            values, "{\"v\":1,\"values\":{\"dark_mode_theme\":\"pixel#dark\",\"floating_portrait_x\":0.3}}\n",
+            values,
+            "{\"v\":1,\"values\":{\"clipboard_clear_urls\":false,\"dark_mode_theme\":\"pixel#dark\",\"floating_portrait_x\":0.3}}\n",
             "an install's own record is never restored"
         );
         let left: Vec<_> = left.iter().map(|(r, k)| (*r, k.as_str())).collect();
@@ -543,7 +544,6 @@ mod tests {
                 (SkipReason::UnknownSetting, "keyboard_height_level"),
                 (SkipReason::SettingHidden, "handwriting_pause"),
                 (SkipReason::ThemeMissing, "light_mode_theme"),
-                (SkipReason::SettingHidden, "clipboard_clear_urls"),
             ]
         );
         let there = take(json, OHOS).unwrap().0;

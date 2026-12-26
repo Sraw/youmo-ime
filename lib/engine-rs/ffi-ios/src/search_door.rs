@@ -3,7 +3,8 @@
 
 use crate::DONE;
 use youmo_settings::device::Level;
-use youmo_settings::search::index::{Now, Search};
+use youmo_settings::search::Found;
+use youmo_settings::search::index::{Now, Place, Search};
 use youmo_settings::search::pages::IOS;
 use youmo_settings::search::words::Language;
 
@@ -43,8 +44,18 @@ impl SettingsFinder {
 
     /// The best first; none for a blank query. [added]: the user's input methods, nil while not known.
     pub fn find(&self, query: String, added: Option<Vec<String>>) -> Vec<FoundSetting> {
+        self.told(self.0.find(&query), added)
+    }
+
+    /// Every result there can be, for the tests, which open each.
+    pub fn all(&self) -> Vec<FoundSetting> {
+        self.told(self.0.all(), None)
+    }
+}
+
+impl SettingsFinder {
+    fn told(&self, found: Vec<Found<'_, Place>>, added: Option<Vec<String>>) -> Vec<FoundSetting> {
         let added: Option<Vec<&str>> = added.as_ref().map(|a| a.iter().map(String::as_str).collect());
-        let found = self.0.find(&query);
         found
             .iter()
             .map(|f| {

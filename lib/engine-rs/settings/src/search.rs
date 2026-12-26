@@ -93,6 +93,10 @@ impl<T> SettingsSearch<T> {
         self.find_some(query, LIMIT)
     }
 
+    pub fn all(&self) -> Vec<Found<'_, T>> {
+        self.entries.iter().map(|e| Found { entry: &e.entry, alias: None }).collect()
+    }
+
     pub fn find_some(&self, query: &str, limit: usize) -> Vec<Found<'_, T>> {
         let normed = norm(query);
         let terms: Vec<&str> = normed.split(is_space).filter(|t| !t.is_empty()).collect();

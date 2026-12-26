@@ -1,5 +1,6 @@
 //! 清除 and 恢复 through a document proxy, by youmo-board's [edit_plan] and [ClearedText]: the text the proxy shows before the
-//! cursor, and no more, is what a clear takes and what is put back.
+//! cursor, and no more, is what a clear takes and what is put back; at the field's start all after it, found by a walk
+//! ([crate::field_walk]).
 
 use crate::field_door::Around;
 use crate::{KeyReply, Keyboard, TypingError, failed};
@@ -27,6 +28,8 @@ pub struct ClearsCleared {
 pub struct ClearsBack {
     pub text: Option<String>,
     pub retype: bool,
+    /// The move that leaves the cursor before [text], as a clear at the field's start had it; 0: after it.
+    pub back: i32,
 }
 
 /// 清除 of what was typed, and whether [Keyboard::retype] can type it again.
@@ -36,12 +39,30 @@ pub struct TypedCleared {
     pub again: bool,
 }
 
+/// Units of a selection the proxy surely shows whole. Of a longer one (900 characters, not 540 units, on the simulator) it
+/// shows the first and last 250 or so joined, some 490 in all, and says nothing of what it left out; one ⌫ takes all.
+const SHOWN: usize = 400;
+
+/// Whether [selected] is surely all that is selected.
+#[uniffi::export]
+pub fn selection_known(selected: String) -> bool {
+    crate::panics::calm(|| false, || selected.encode_utf16().count() < SHOWN)
+}
+
+/// Whether [text] can be put back: not a picture, nor half a character.
+fn puts_back(text: &str) -> bool {
+    !text.contains([crate::field_walk::OBJECT, crate::field_walk::HALF])
+}
+
 fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
 
 impl Clears {
     fn deleting(&mut self, seen: Context) {
+        if seen.selected.len() >= SHOWN {
+            return self.kept.remember(self.field, None);
+        }
         let selection = !seen.selected.is_empty();
         // the proxy's text is cut where it likes: never taken for the whole field's
         self.kept.deleting(self.field, selection, |_, _| Some(Read { field: seen, at: Some(PROXY) }));
@@ -54,21 +75,35 @@ impl Clears {
             0 => String::from_utf16_lossy(&seen.before).graphemes(true).count() as u32,
             _ => 1,
         };
-        // a proxy deletes nothing after the cursor
+        // what is after the cursor is walked to first
         if presses == 0 {
             return ClearsCleared { presses, kept: false };
         }
         let read = edit_plan::Read { field: seen, before_given: false, after_given: true };
-        let cleared = edit_plan::clear(read, 0, selected, i32::MAX, password).cleared;
+        let whole = selected < SHOWN as i32;
+        let taken = if selected > 0 { &read.field.selected } else { &read.field.before };
+        let keep = !password && whole && puts_back(&String::from_utf16_lossy(taken));
+        let cleared = edit_plan::clear(read, 0, selected, i32::MAX, !keep).cleared;
         let kept = cleared.is_some();
         self.kept.remember(self.field, cleared);
         ClearsCleared { presses, kept }
+    }
+
+    /// All the field's text, [text], went from a cursor at its start.
+    fn after(&mut self, text: &str, password: bool) -> bool {
+        let field = Context { after: units(text), ..Context::default() };
+        let read = edit_plan::Read { field, before_given: true, after_given: true };
+        let cleared = edit_plan::clear(read, 0, 0, i32::MAX, password).cleared;
+        let kept = cleared.is_some();
+        self.kept.remember(self.field, cleared);
+        kept
     }
 
     /// ⌫'s swipe took the selection, else the last [count] characters [seen] shows: what it took is known, not told by
     /// what is left.
     fn swiped(&mut self, seen: Context, count: usize, password: bool) -> bool {
         let Context { before, selected, after } = seen;
+        let selected_len = selected.len();
         let (left, took) = if !selected.is_empty() {
             (before, selected)
         } else {
@@ -76,7 +111,8 @@ impl Clears {
             let cut = text.grapheme_indices(true).rev().nth(count.max(1) - 1).map_or(0, |(i, _)| i);
             (units(&text[..cut]), units(&text[cut..]))
         };
-        let kept = (!password && !took.is_empty()).then(|| Cleared {
+        let known = selected_len < SHOWN && puts_back(&String::from_utf16_lossy(&took));
+        let kept = (!password && known && !took.is_empty()).then(|| Cleared {
             whole: false,
             ..Cleared::new(Context { before: left, selected: Vec::new(), after }, vec![Step::Replace(took)])
         });
@@ -96,10 +132,12 @@ impl Clears {
     fn restore(&mut self, seen: &Context, typing: bool) -> ClearsBack {
         let Some(back) = self.kept.take(self.field, seen, typing) else { return ClearsBack::default() };
         if back.typed.is_some() {
-            return ClearsBack { text: None, retype: true };
+            return ClearsBack { retype: true, ..ClearsBack::default() };
         }
         let text = back.restore.into_iter().find_map(|s| if let Step::Replace(text) = s { Some(text) } else { None });
-        ClearsBack { text: text.map(|t| String::from_utf16_lossy(&t)), retype: false }
+        let text = text.map(|t| String::from_utf16_lossy(&t)).filter(|t| puts_back(t));
+        let back = text.as_deref().filter(|_| back.cursor_before).map_or(0, |t| -crate::field_walk::stride_of(t));
+        ClearsBack { text, retype: false, back }
     }
 }
 
@@ -124,6 +162,7 @@ pub fn clears_start() {
     calm((), |c| {
         c.field += 1;
         c.kept.forget();
+        crate::field_walk::forget_stride();
     });
 }
 
@@ -139,6 +178,12 @@ pub fn clears_edited() {
     calm((), |c| c.kept.edited());
 }
 
+/// The cursor went elsewhere, not by the keyboard: maybe to another field of a page, which has the same document and may
+/// read just like the one before.
+pub(crate) fn left() {
+    calm((), |c| c.kept.forget());
+}
+
 #[uniffi::export]
 pub fn clears_moved() {
     calm((), |c| c.kept.moved());
@@ -148,6 +193,12 @@ pub fn clears_moved() {
 #[uniffi::export]
 pub fn clears_clear(seen: Around, password: bool) -> ClearsCleared {
     calm(ClearsCleared { presses: 0, kept: false }, |c| c.clear(seen.context(), password))
+}
+
+/// 清除 at the field's start took all its text, [text]; whether it is kept for 恢复.
+#[uniffi::export]
+pub fn clears_after(text: String, password: bool) -> bool {
+    calm(false, |c| c.after(&text, password))
 }
 
 /// ⌫'s swipe is to delete [count] characters before the cursor, or the selection; whether they are kept for 恢复.
@@ -216,6 +267,22 @@ mod tests {
         assert_eq!(presses(c.clear(seen("", "", "后"), false)), 0);
     }
 
+    // @Uat("TB-07")
+    #[test]
+    fn all_after_a_cursor_at_the_start_is_put_back_after_it() {
+        let mut c = Clears::default();
+        assert!(c.after("一句。\n😀", false));
+        let back = c.restore(&seen("", "", ""), false);
+        assert_eq!((back.text.as_deref(), back.back), (Some("一句。\n😀"), -6));
+        assert!(c.after("一句", false));
+        assert_eq!(c.restore(&seen("字", "", ""), false), ClearsBack::default());
+        assert!(!c.after("secret", true));
+        assert_eq!(c.restore(&seen("", "", ""), false), ClearsBack::default());
+        // before the cursor it is after what is put back
+        c.clear(seen("你好", "", "后"), false);
+        assert_eq!(c.restore(&seen("", "", "后"), false).back, 0);
+    }
+
     #[test]
     fn a_selections_text_is_put_back_and_a_passwords_is_not() {
         let mut c = Clears::default();
@@ -223,6 +290,59 @@ mod tests {
         assert_eq!(text(c.restore(&seen("前", "", "后"), false)).as_deref(), Some("中间"));
         assert_eq!(c.clear(seen("secret", "", ""), true), ClearsCleared { presses: 6, kept: false });
         assert_eq!(text(c.restore(&seen("", "", ""), false)), None);
+    }
+
+    // @Uat("KB-520")
+    #[test]
+    fn a_selection_shown_in_part_is_not_kept() {
+        let mut c = Clears::default();
+        for (n, kept) in [(399, true), (400, false)] {
+            let long = "字".repeat(n);
+            assert_eq!(selection_known(long.clone()), kept);
+            assert_eq!(c.clear(seen("", &long, ""), false), ClearsCleared { presses: 1, kept });
+            assert_eq!(text(c.restore(&seen("", "", ""), false)).is_some(), kept);
+            assert_eq!(c.swiped(seen("", &long, ""), 1, false), kept);
+            c.kept.forget();
+            c.deleting(seen("前", &long, ""));
+            assert_eq!(text(c.restore(&seen("前", "", ""), false)).is_some(), kept);
+        }
+    }
+
+    // @Uat("TB-07")
+    #[test]
+    fn what_no_text_can_put_back_is_not_kept() {
+        for text in ["一\u{fffc}二", "\u{fffd}二"] {
+            let mut c = Clears::default();
+            assert!(!c.clear(seen(text, "", ""), false).kept);
+            assert!(!c.clear(seen("", text, ""), false).kept);
+            assert!(!c.swiped(seen(text, "", ""), 3, false));
+            run(&mut c, &[text, "一", "一"]);
+            assert_eq!(text_of(&mut c), None);
+        }
+    }
+
+    // @Uat("TB-07")
+    #[test]
+    fn nothing_is_put_back_once_the_cursor_went_elsewhere() {
+        let _clock = crate::clock_door::tests_on_the_clock();
+        let empty = || Around { before: String::new(), selected: String::new(), after: String::new() };
+        let told = |ms, news| {
+            clears_start();
+            crate::field_door::field_start(empty());
+            assert!(clears_after("甲框".into(), false));
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+            crate::field_door::field_told(empty(), news);
+            clears_restore(empty(), false).text
+        };
+        // the app's own answer, then a tap into a field that reads just the same
+        assert_eq!(told(20, crate::field_door::FieldNews::Text).as_deref(), Some("甲框"));
+        assert_eq!(told(600, crate::field_door::FieldNews::Again).as_deref(), Some("甲框"));
+        assert_eq!(told(600, crate::field_door::FieldNews::Text), None);
+        assert_eq!(told(600, crate::field_door::FieldNews::Selection), None);
+    }
+
+    fn text_of(c: &mut Clears) -> Option<String> {
+        text(c.restore(&seen("", "", ""), false))
     }
 
     fn run(c: &mut Clears, shown: &[&str]) {
@@ -283,7 +403,7 @@ mod tests {
     fn what_was_typed_is_typed_again_while_the_field_is_as_it_was() {
         let mut c = Clears::default();
         assert!(c.typed(seen("前", "", ""), true));
-        assert_eq!(c.restore(&seen("前", "", ""), false), ClearsBack { text: None, retype: true });
+        assert_eq!(c.restore(&seen("前", "", ""), false), ClearsBack { retype: true, ..ClearsBack::default() });
         assert!(c.typed(seen("前", "", ""), true));
         assert_eq!(c.restore(&seen("前", "", "别的"), false), ClearsBack::default());
         // not to be typed again: what was kept before is not put back for it

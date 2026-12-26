@@ -42,11 +42,12 @@ import { AUTO_BACKUP } from '../common/KeptBackups';
 import { exportFailed, exportReady, exportUnsaved, sweepFiles, working } from '../common/WordFiles';
 import { ITEM_LISTS, ListsRead, TABLE_BLOCKS, WORD_KINDS, WordLists, WORDS_ASKED } from '../common/Words';
 import {
-  BLUE, CARD, Chevron, GREY, HINT, HINT_TEXT, INSETS, LINE, longChoices, MAX_WIDTH, PAGE, PageBar, pickRow, SwitchLine
+  BLUE, CARD, Chevron, GREY, HINT, HINT_TEXT, INSETS, LINE, longChoices, MAX_WIDTH, PAGE, PageBar, pickRow, SwitchLine, TEXT
 } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+const HOME_TITLE = '设置';
 // pickRow's choices of what is kept as a number or a flag
 const LONG_PRESS_CHOICES: string[][] = LONG_PRESS_LEVELS.map((l: [number, string]): string[] => [`${l[0]}`, l[1]]);
 const BUZZ_CHOICES: string[][] = BUZZ_NAMES.map((n: string, i: number): string[] => [`${i}`, n]);
@@ -625,6 +626,7 @@ struct SettingsPage {
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding({ top: 8, bottom: 8 })
+    .id('settings-swipe-ways')
   }
 
   @Builder
@@ -706,9 +708,9 @@ struct SettingsPage {
   }
 
   @Builder
-  optionRow(r: OptionRow) {
+  optionRow(r: OptionRow, id: string = `settings-${storedAs(r.option)}`) {
     pickRow({
-      title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: '', id: `settings-${storedAs(r.option)}`, offered: true,
+      title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: '', id: id, offered: true,
       wide: this.long(r.choices), pick: (i: number) => this.pickOption(r.option, r.choices[i][0])
     })
   }
@@ -741,7 +743,7 @@ struct SettingsPage {
         this.optionRow({
           title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打', option: WUBI_VERSION, choices: this.wubiVersions(),
           value: optionIn(options, WUBI_VERSION)
-        })
+        }, t.im === WUBI ? 'settings-engine/WubiVersion' : 'settings-wubipinyin-version')
         if (t.labels !== undefined) {
           this.optionRow({
             title: '按键显示', summary: '显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图', option: t.labels, choices: KEY_LABELS,
@@ -820,7 +822,11 @@ struct SettingsPage {
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     Stack() {
       Column() {
-        PageBar({ title: this.titleOf(), onBack: () => this.onBackPress() })
+        PageBar({
+          title: this.titleOf(), onBack: () => this.onBackPress(), scroller: this.scroller, end: () => {
+            this.searchButton()
+          }
+        })
         Scroll(this.scroller) {
           Column() {
             this.page()
@@ -861,8 +867,24 @@ struct SettingsPage {
     .backgroundColor(PAGE)
   }
 
+  // on the home alone, as Android's
+  @Builder
+  searchButton() {
+    if (this.titleOf() === HOME_TITLE) {
+      Button({ type: ButtonType.Circle, stateEffect: true }) {
+        SymbolGlyph($r('sys.symbol.magnifyingglass')).fontSize(24).fontColor([TEXT])
+      }
+      .width(40)
+      .height(40)
+      .backgroundColor(Color.Transparent)
+      .accessibilityText('搜索设置')
+      .onClick(() => this.open('pages/SettingsSearch'))
+      .id('settings-search')
+    }
+  }
+
   private titleOf(): string {
-    return CATEGORIES.find((c: Category) => c.key === this.cat)?.title ?? '设置';
+    return CATEGORIES.find((c: Category) => c.key === this.cat)?.title ?? HOME_TITLE;
   }
 
   @Builder

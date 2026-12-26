@@ -62,6 +62,7 @@ function indexed(names: string[]): string[][] {
 @Entry
 @ComponentV2
 struct SizeStylePage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   private heights: SizeLevels = heightLevels(boardHeights());
@@ -249,7 +250,7 @@ struct SizeStylePage {
 
   build() {
     Column() {
-      PageBar({ title: '大小与样式' })
+      PageBar({ title: '大小与样式', scroller: this.scroller })
       if (this.theme !== undefined) {
         Column() {
           SizePreview({
@@ -259,7 +260,7 @@ struct SizeStylePage {
         .width('100%')
         .padding({ top: 4, bottom: 12 })
       }
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           this.section('大小')
           this.levelsRow({

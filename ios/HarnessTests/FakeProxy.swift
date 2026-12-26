@@ -35,6 +35,17 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     private(set) var asked = 0
     /// The app does not say whether the field is secret: the trait is not answered at all.
     var secretUnsaid = false
+    /// Text of several sentences as a simulator's proxy shows it, where set (ProxySmokeUITests.testWholeField): the
+    /// app's own answer, the sentence after the cursor and three before it, told of late; till then a guess that knows
+    /// no more than was shown.
+    var cut = false {
+        didSet { shown = cutAsShown() }
+    }
+    private var shown: (before: String, after: String) = ("", "")
+    /// How late, in seconds.
+    var late = 0.012
+    /// Its guess at a move is told as the move is made, within the keyboard's own call.
+    var echoes = false
     var textContentType: UITextContentType!
 
     init(kind: FieldNewsTable.Kind, text: String = "") {
@@ -71,6 +82,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
 
     var documentContextBeforeInput: String? {
         asked += 1
+        if cut, selection.length == 0 { return shown.before.isEmpty ? nil : shown.before }
         let end = selection.location
         let reach = FieldNewsTable.reach[kind]?.before
         // nothing there is nil, not "", as ProxyCases found
@@ -79,6 +91,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
 
     var documentContextAfterInput: String? {
         asked += 1
+        if cut, selection.length == 0 { return shown.after.isEmpty ? nil : shown.after }
         let start = selection.location + selection.length
         let reach = FieldNewsTable.reach[kind]?.after
         let n = units.count
@@ -124,7 +137,19 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         calls.append("move \(offset)")
         // in UTF-16 units, and a move past either end not made at all: what ProxyCases found the real one does
         let to = selection.location + (offset > 0 ? selection.length : 0) + offset
-        if (0...text.utf16.count).contains(to) { selection = NSRange(location: to, length: 0) }
+        let made = (0...text.utf16.count).contains(to)
+        if made { selection = NSRange(location: to, length: 0) }
+        if cut {
+            // the guess: past what was shown, its end
+            let (b, a) = (Array(shown.before.utf16), Array(shown.after.utf16))
+            let all = b + a, at = min(max(b.count + offset, 0), all.count)
+            shown = (String(decoding: all[..<at], as: UTF16.self), String(decoding: all[at...], as: UTF16.self))
+            if echoes {
+                controller?.textWillChange(nil)
+                controller?.textDidChange(nil)
+            }
+            return tellCut()
+        }
         tell(.keyboardMove)
     }
 
@@ -144,7 +169,35 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         tell(.keyboardInsert)
     }
 
+    private func cutAsShown() -> (before: String, after: String) {
+        let ends = { (c: Character) in "。？！\n".contains(c) }
+        let before = string(0..<selection.location), after = string(selection.location..<units.count)
+        let starts = before.indices.filter { ends(before[$0]) }.suffix(3)
+        let from = starts.count == 3 ? before.index(after: starts.first!) : before.startIndex
+        var to = after.firstIndex(where: ends) ?? after.endIndex
+        if to < after.endIndex, after[to] != "\n" { to = after.index(after: to) }
+        // a page's text cut at a line break has a space of its own after it
+        let page = from > before.startIndex && before[before.index(before: from)] == "\n" && from < before.endIndex
+        return ((page ? "\n " : "") + before[from...], String(after[..<to]))
+    }
+
+    /// The app's answer, [late].
+    private func tellCut() {
+        _ = KeyClock.after(late) { [weak self] in
+            guard let self, let c = controller else { return }
+            c.textWillChange(nil)
+            shown = cutAsShown()
+            c.textDidChange(nil)
+        }
+    }
+
     private func replace(_ r: NSRange, with s: String) {
+        if cut {
+            // an edit shows at once
+            let taken = max(0, selection.location - r.location)
+            let kept = String(decoding: Array(shown.before.utf16).dropLast(taken), as: UTF16.self)
+            defer { shown = (kept + s, shown.after) }
+        }
         text = (text as NSString).replacingCharacters(in: r, with: s)
         selection = NSRange(location: r.location + s.utf16.count, length: 0)
     }
@@ -155,12 +208,14 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     func appSets(_ s: String) {
         text = s
         selection = NSRange(location: s.utf16.count, length: 0)
+        if cut { shown = cutAsShown() }
         tell(.appText)
     }
 
     /// A tap in the field puts the cursor at [at] (UTF-16).
     func tapCursor(at: Int) {
         selection = NSRange(location: min(max(0, at), text.utf16.count), length: 0)
+        if cut { shown = cutAsShown() }
         tell(.tapCursor)
     }
 
@@ -176,6 +231,12 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         self.text = text
         selection = NSRange(location: text.utf16.count, length: 0)
         documentIdentifier = UUID()
+    }
+
+    /// A tap into the page's next field, which has the same document.
+    func nextOnPage(text: String = "") {
+        self.text = text
+        tapCursor(at: 0)
     }
 
     /// What UIKit tells after [act], later on the main queue, as the table says.

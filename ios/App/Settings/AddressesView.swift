@@ -37,10 +37,12 @@ struct AddressesView: View {
                     SettingLabel(title: "邮箱后缀", summary: lists.email.map { "@" + $0 }.joined(separator: "  "))
                 }
                 .accessibilityIdentifier("addressEmail")
+                .searched("address_email_suffixes")
                 NavigationLink { AddressSuffixesView(email: false) } label: {
                     SettingLabel(title: "网址后缀", summary: lists.url.joined(separator: "  "))
                 }
                 .accessibilityIdentifier("addressUrl")
+                .searched("address_url_suffixes")
                 Toggle(isOn: Binding(get: { remember }, set: {
                     remember = $0
                     Shared.settings?.set($0, forKey: Self.rememberKey)
@@ -49,6 +51,7 @@ struct AddressesView: View {
                                  summary: "在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。iPhone 不告诉键盘哪个框是无痕的，那里打的也会记")
                 }
                 .accessibilityIdentifier("addressRemember")
+                .searched("address_remember")
             }
             Section("记住的邮箱地址") {
                 if remembered.isEmpty {

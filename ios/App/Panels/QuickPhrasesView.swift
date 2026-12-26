@@ -145,6 +145,7 @@ struct QuickPhrasesView: View {
                         Shared.settings?.set(on, forKey: "quick_phrase_list")
                     }))
                     .accessibilityIdentifier("quickList")
+                    .searched("quick_phrase_list")
                 }
             }
         }

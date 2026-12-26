@@ -284,6 +284,8 @@ pub const ROWS: &[Row] = &[
     ),
     row("FuzzyEven", "im_fuzzy_even", "im_fuzzy_even_summary", &[]),
     // 网址和邮箱
+    row("pack_download_GitHub", "pack_download_github", "pack_download_summary", &[]),
+    row("pack_download_Share123", "pack_download_123", "pack_download_summary", &[]),
     row("address_email_suffixes", "email_suffixes", "", &[]),
     row("address_url_suffixes", "url_suffixes", "", &[]),
     row("address_remember", "remember_addresses", "remember_addresses_summary", &[]),
@@ -530,6 +532,7 @@ pub const ROWS: &[Row] = &[
     row("clipboard_move_used_first", "clipboard_move_used_first", "clipboard_move_used_first_summary", &[]),
     row("clipboard_suggestion", "clipboard_suggestion", "", &[]),
     row("clipboard_return_after_paste", "clipboard_return_after_paste", "", &[]),
+    row("clipboard_mask_sensitive", "clipboard_mask_sensitive", "", &[]),
     row("clipboard_clear_urls", "clipboard_clear_urls", "clipboard_clear_urls_summary", &[]),
     row(
         "default_emoji_skin_tone",

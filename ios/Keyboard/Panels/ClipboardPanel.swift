@@ -5,8 +5,8 @@ import UIKit.UIGestureRecognizerSubclass
 /// buttons, for the bar's line.
 final class ClipboardPanel: UIView {
     struct Host {
-        /// Typed at the cursor, past the engine.
-        var type: (String) -> Void
+        /// Typed at the cursor, past the engine; [hidden]: a password manager's copy.
+        var type: (_ text: String, _ hidden: Bool) -> Void
         var say: (_ text: String, _ undo: (() -> Void)?) -> Void
         var sayOnce: (String) -> Void
         var close: () -> Void
@@ -18,6 +18,10 @@ final class ClipboardPanel: UIView {
         var learned: () -> Bool
         /// Long-press Return's 换行, the keyboard's one way to break a line.
         var newline: () -> Void
+        /// The newest of 最近 deleted: the bar offers it no more.
+        var forgets: () -> Void
+        /// A finger held where it opens a menu.
+        var buzzes: () -> Void
         /// For the search's readings and 切词's words; nil without a pack.
         var engine: () -> Keyboard?
     }
@@ -29,27 +33,35 @@ final class ClipboardPanel: UIView {
     private let tabs: ScenePickerLook?
     private let clips = Shared.readOnly ? nil : ClipStore.clips
     private var settings = ClipSettings()
-    private lazy var taking = ClipTake(SystemPasteboard(), taken, back: { [turn = host.turn] f in
-        DispatchQueue.main.async { turn(f) }
-    })
-    private lazy var taken = ClipTake.Host(
-        password: host.password,
-        keeps: { [weak self] in self.map { $0.settings.keeps && $0.host.learned() } ?? false },
-        type: host.type,
-        keep: { [weak self] text in
-            guard let self else { return .failed }
-            var kept = false
-            let done = self.change { kept = try $0.add(text: text, now: ClipStore.now, limit: Int32(self.settings.limit)) }
-            return !done ? .failed : kept ? .kept : .refused
-        },
-        say: { [weak self] in self?.host.say($0, nil) },
-        sayOnce: host.sayOnce,
-        done: { [weak self] in self?.pastedOne() },
-        kept: { [weak self] in self?.copied() },
-        seen: { PasteMarks.seen },
-        saw: { PasteMarks.seen = $0 },
-        trying: { PasteMarks.trying },
-        tries: { PasteMarks.trying = $0 })
+    // 粘贴 types what was copied as it is
+    private lazy var taking = Self.take(host, type: { [host] in host.type($0.text, $0.sensitive) }, done: { [weak self] in self?.pastedOne() },
+                                        kept: { [weak self] in self?.copied() })
+
+    /// The system's pasteboard read into the clips, for the panel and the bar's offer.
+    static func take(_ host: Host, type: @escaping (ClipTake.Taken) -> Void, done: @escaping () -> Void, kept: @escaping () -> Void) -> ClipTake {
+        ClipTake(SystemPasteboard(), ClipTake.Host(
+            password: host.password,
+            keeps: { ClipSettings().keeps && host.learned() },
+            clean: { ClipSettings().cleans ? cleanLink(text: $0) : $0 },
+            type: type,
+            keep: { taken in
+                var kept = false
+                let done = change(ClipStore.clips, host) {
+                    kept = try $0.take(text: taken.cleaned, sensitive: taken.sensitive, now: ClipStore.now, limit: Int32(ClipSettings().limit))
+                }
+                return !done ? .failed : kept ? .kept : .refused
+            },
+            say: { host.say($0, nil) },
+            sayOnce: host.sayOnce,
+            done: done,
+            kept: kept,
+            seen: { PasteMarks.seen },
+            saw: { PasteMarks.seen = $0 },
+            trying: { PasteMarks.trying },
+            tries: { PasteMarks.trying = $0 }), back: { f in
+                DispatchQueue.main.async { host.turn(f) }
+            })
+    }
 
     /// Those shown: the page's, or of the kind chosen alone.
     private var cards: [ClipCard] = []
@@ -71,7 +83,7 @@ final class ClipboardPanel: UIView {
     private var foundFor = ""
     // one at a time, off the main thread: a full clipboard is some 700,000 characters to match
     private let finding = OperationQueue()
-    private var split: (pieces: ClipPieces, texts: [String], id: Int64)?
+    private var split: (pieces: ClipPieces, texts: [String], clip: Clip)?
     private var picked: [UInt32] = []
     // moved first as the panel closes: moved at once, another would be under the finger
     private var pasted: [Int64] = []
@@ -169,7 +181,7 @@ final class ClipboardPanel: UIView {
         guard !Shared.readOnly else { return }
         do {
             guard let clips else { throw CocoaError(.fileReadNoPermission) }
-            page = try clips.list(favorites: settings.favorites)
+            page = try clips.list(favorites: settings.favorites, mask: settings.masks)
             unread = false
         } catch {
             Shared.log.error("clipboard: \(String(describing: error), privacy: .public)")
@@ -191,11 +203,11 @@ final class ClipboardPanel: UIView {
     private func tell() {
         guard let clips else { return }
         tellings += 1
-        let (n, favorites) = (tellings, settings.favorites)
+        let (n, favorites, mask) = (tellings, settings.favorites, settings.masks)
         telling.cancelAllOperations()
         telling.addOperation { [weak self] in
             // unread: all of them, no row
-            let told = (try? clips.kinds(favorites: favorites)) ?? ClipKinds(ids: [], kinds: [], offered: 0)
+            let told = (try? clips.kinds(favorites: favorites, mask: mask)) ?? ClipKinds(ids: [], kinds: [], offered: 0)
             DispatchQueue.main.async {
                 guard let self, n == self.tellings else { return }
                 self.took(told)
@@ -267,9 +279,9 @@ final class ClipboardPanel: UIView {
     }
 
     /// nil for one gone or unread, which is said.
-    private func text(_ id: Int64) -> String? {
+    private func clip(_ id: Int64) -> Clip? {
         do {
-            if let clip = try clips?.get(id: id) { return clip.text }
+            if let clip = try clips?.get(id: id) { return clip }
             host.say("这一条已经删除", nil)
             reload()
         } catch {
@@ -279,8 +291,8 @@ final class ClipboardPanel: UIView {
     }
 
     private func paste(_ id: Int64) {
-        guard let text = text(id) else { return }
-        host.type(text)
+        guard let clip = clip(id) else { return }
+        host.type(clip.text, clip.sensitive)
         if settings.usedFirst { pasted.append(id) }
         pastedOne()
     }
@@ -292,7 +304,7 @@ final class ClipboardPanel: UIView {
     private func act(_ name: String, _ clip: Menu) {
         // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
         let id = name == "Unfavorite" ? clip.favorite ?? clip.id : clip.id
-        guard text(id) != nil else { return }
+        guard self.clip(id) != nil else { return }
         let now = ClipStore.now
         switch name {
         case "Split": startSplit(id)
@@ -317,6 +329,7 @@ final class ClipboardPanel: UIView {
 
     /// All of 最近 without one.
     private func remove(_ id: Int64?) {
+        if !settings.favorites, id == nil || id == page.first?.id { host.forgets() }
         change {
             let undo = try $0.deleteRecent(id: id)
             if !undo.clips.isEmpty { host.say("已删除 \(undo.clips.count) 项", undoing(undo)) }
@@ -614,6 +627,7 @@ final class ClipboardPanel: UIView {
 
     @objc private func held(_ g: UILongPressGestureRecognizer) {
         guard g.state == .began, let i = item(g), let clip = menu(i) else { return }
+        host.buzzes()
         ask(nil, clip.actions.map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, clip) }) })
     }
 
@@ -631,7 +645,7 @@ final class ClipboardPanel: UIView {
             offered = (hits[i].id, hits[i].favorite, hits[i].actions)
         } else {
             guard cards.indices.contains(i) else { return nil }
-            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, first: page.first?.id == cards[i].id))
+            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, card: cards[i], first: page.first?.id == cards[i].id))
         }
         return (offered.id, offered.favorite, offered.actions.filter { ClipWords.lines[$0] != nil })
     }
@@ -721,7 +735,7 @@ final class ClipboardPanel: UIView {
 
     private func newSearch() throws -> ClipSearch {
         guard let clips else { throw CocoaError(.fileReadNoPermission) }
-        return try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, engine: host.engine())
+        return try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, mask: settings.masks, engine: host.engine())
     }
 
     /// A command while searching: true where it was the query's.
@@ -812,9 +826,9 @@ final class ClipboardPanel: UIView {
     // MARK: 切词
 
     private func startSplit(_ id: Int64) {
-        guard let text = text(id) else { return }
-        let pieces = ClipPieces(text: text, most: Self.splitChars, engine: host.engine())
-        split = (pieces, pieces.texts() + (pieces.cut() ? ["只切了前 \(Self.splitChars) 字"] : []), id)
+        guard let clip = clip(id) else { return }
+        let pieces = ClipPieces(text: clip.text, most: Self.splitChars, engine: host.engine())
+        split = (pieces, pieces.texts() + (pieces.cut() ? ["只切了前 \(Self.splitChars) 字"] : []), clip)
         picked = []
         show()
     }
@@ -867,16 +881,16 @@ final class ClipboardPanel: UIView {
 
     private func typePieces() {
         guard let split, !picked.isEmpty else { return }
-        host.type(split.pieces.join(picked: picked))
+        host.type(split.pieces.join(picked: picked), split.clip.sensitive)
         pick([])
-        if settings.usedFirst { pasted.append(split.id) }
+        if settings.usedFirst { pasted.append(split.clip.id) }
         pastedOne()
     }
 
     /// In 最近 as any copy: read at the panel's next opening. No pieces without 完全访问, which the pasteboard needs.
     private func copyPieces() {
         guard let split, !picked.isEmpty else { return }
-        UIPasteboard.general.string = split.pieces.join(picked: picked)
+        SystemPasteboard.put(split.pieces.join(picked: picked), sensitive: split.clip.sensitive)
         pick([])
         host.say("已复制", nil)
     }
@@ -927,7 +941,7 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
             let c = cards[at.item]
             cell.label.numberOfLines = 4
             cell.label.text = c.shown
-            cell.say(c.shown, "clip-\(at.item)")
+            cell.say(c.masked ? ClipWords.hidden : c.shown, "clip-\(at.item)")
         }
         // the menu's, which a long press opens for the eye
         cell.accessibilityCustomActions = menu(at.item).map { clip in

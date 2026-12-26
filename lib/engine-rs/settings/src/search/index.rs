@@ -20,6 +20,8 @@ pub struct Place {
     pub via: Vec<&'static str>,
     /// The input method it is of, "" for all.
     pub im: &'static str,
+    /// Where on the page it is where no row can be pointed at ([Platform::in_bar]), "" where one can.
+    pub at: &'static str,
     /// A command's name in the hint said once its page is open ([Search::hint]), "" for no hint.
     pub command: &'static str,
 }
@@ -62,6 +64,11 @@ impl Search {
         self.search.find(query)
     }
 
+    /// Every result there can be: a platform's tests open each.
+    pub fn all(&self) -> Vec<Found<'_, Place>> {
+        self.search.all()
+    }
+
     /// What is under a result's title: where it is and what it is, then its own summary. [added]: the user's input methods,
     /// None while they are not known.
     pub fn said(&self, found: &Found<'_, Place>, added: Option<&[&str]>) -> String {
@@ -75,7 +82,7 @@ impl Search {
         let not_added =
             if !im.is_empty() && added.is_some_and(|a| !a.contains(&im)) { say(NOT_ADDED) } else { String::new() };
         let alias = found.alias.map_or(String::new(), |a| say(ALSO_CALLED).replace("%1$s", a));
-        let at = joined([e.path.join(" › "), kind, not_added, alias], " · ");
+        let at = joined([e.path.join(" › "), kind, say(e.target.at), not_added, alias], " · ");
         joined([at, e.summary.clone()], "\n")
     }
 
@@ -162,7 +169,10 @@ impl Index<'_> {
         // the same row on many pages: each its own id (@name)
         let at = if section.im.is_empty() { String::new() } else { format!("@{}", section.im) };
         let via = self.via(section, id);
-        let place = Place { page: page.id, row: id, via, im: section.im, command: "" };
+        let place = match self.platform.in_bar.iter().find(|r| r.0 == id) {
+            Some((_, at)) => Place { page: page.id, im: section.im, at, ..Place::default() },
+            None => Place { page: page.id, row: id, via, im: section.im, ..Place::default() },
+        };
         let (title, summary) = self.said(id, row.title, row.summary);
         self.add(format!("pref:{id}{at}"), Kind::Setting, title.clone(), summary, path.to_vec(), place.clone());
         for (value, label) in row.choices.iter().filter(|c| !self.platform.without.contains(&(id, c.0))) {
@@ -509,6 +519,19 @@ mod tests {
     }
 
     #[test]
+    fn what_is_in_a_title_bar_says_so_and_points_at_no_row() {
+        let search = Search::new(&IOS, &now(Language::Chinese));
+        let found = search.find("全部恢复默认");
+        assert_eq!((found[0].entry.id.as_str(), found[0].entry.target.row), ("pref:keys/reset_all", ""));
+        assert_eq!(search.said(&found[0], None), "按键 › 按键字符和快捷键 · 右上角 ⋯ 里");
+        let on_the_page = Search::new(&OHOS, &now(Language::Chinese));
+        assert_eq!(on_the_page.find("全部恢复默认")[0].entry.target.row, "keys/reset_all");
+        for p in PLATFORMS {
+            assert!(p.in_bar.iter().all(|r| row(r.0).is_some()), "{}: in the bar what is not there", p.id);
+        }
+    }
+
+    #[test]
     fn a_page_on_the_apps_first_screen_and_a_list_are_found() {
         for p in PLATFORMS {
             for (query, id) in [
@@ -542,6 +565,15 @@ mod tests {
             .collect();
         let unused: Vec<_> = KEYWORDS.iter().chain(MORE_KEYWORDS).map(|k| k.1).filter(|k| !used.contains(k)).collect();
         assert_eq!(unused, androids);
+    }
+
+    #[test]
+    fn the_download_buttons_are_found_where_the_app_has_them() {
+        for (words, id) in [("GitHub 下载", "pref:pack_download_GitHub"), ("123 云盘", "pref:pack_download_Share123")]
+        {
+            assert_eq!(ids(&OHOS, words, Language::Chinese).first().map(String::as_str), Some(id));
+            assert!(!ids(&IOS, words, Language::Chinese).iter().any(|i| i == id));
+        }
     }
 
     #[test]

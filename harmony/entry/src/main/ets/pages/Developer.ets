@@ -11,6 +11,7 @@ import { CARD, Chevron, GREY, INSETS, MAX_WIDTH, PAGE, PageBar, SwitchLine, TEXT
 @Entry
 @ComponentV2
 struct Developer {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local panics: number = 0;
@@ -61,8 +62,8 @@ struct Developer {
 
   build() {
     Column() {
-      PageBar({ title: '开发者' })
-      Scroll() {
+      PageBar({ title: '开发者', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column({ space: 16 }) {
           Column() {
             Row() {

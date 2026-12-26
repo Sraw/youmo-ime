@@ -24,6 +24,7 @@ import wordFilesTest from './WordFiles.test';
 import wordsTest from './Words.test';
 import themeSoundsTest from './ThemeSounds.test';
 import layoutsTest from './Layouts.test';
+import searchPlacesTest from './SearchPlaces.test';
 import rareCharsTest from './RareChars.test';
 import restoreTurnTest from './RestoreTurn.test';
 import sceneBytesTest from './SceneBytes.test';
@@ -79,6 +80,7 @@ export default function testsuite() {
   textWidthsTest();
   themesTest();
   rareCharsTest();
+  searchPlacesTest();
   restoreTurnTest();
   sceneBytesTest();
   feedbackTest();
