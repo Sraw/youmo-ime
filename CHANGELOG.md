@@ -198,6 +198,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **做主题的网页**：背景页调遮罩、模糊时，量字清不清楚不再让页面卡一下。
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - **语音：模型还在加载时连说两句，第二句不再丢**。
+- 语音：两段话接起来的地方不再连着打出两个标点（「，。」）。
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
@@ -439,6 +440,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Theme maker page**: on the background tab, checking whether the letters are readable no longer makes the page stall after each change.
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
+- Voice: two marks no longer stand side by side (「，。」) where two stretches join.
 - With the phone hot or saving power (Android), or recognition slowed mid-talk (Android, HarmonyOS), the enhanced voice tapped to end right after the last words lost all said since the last pause, a short sentence whole, and said nothing was heard; it is now recognized first, then typed. The field left before any of it is typed, you are told it was not.
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).

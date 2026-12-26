@@ -3,7 +3,7 @@
 
 //! Voice input's mark sets in one place (`VoiceMarks`), so a new tagger mark goes into every set it belongs in.
 
-use crate::jtext::{Text, replace, u16s};
+use crate::jtext::{Text, among, replace, trim_end, trim_start_by, u16s};
 
 /// polish-tagger.json's `after` labels' characters.
 pub const TAGGED: &str = "，。？！、…：；“”";
@@ -24,9 +24,46 @@ pub const ASCII: &str = ",?!:;";
 pub const STOPS: &str = ".。？！";
 /// Each of [LIVE_ENDS] among them.
 pub const NUMBER_BREAKS: [&str; 12] = ["，", "。", "？", "！", "、", "…", "：", "；", ",", "?", "!", ";"];
+const WIDE_MARKS: &str = "，。？！、：；…";
 pub const PAUSE_BEFORE: &str = "，、；：";
 /// Where a block's 。 was taken out at a pause inside a sentence: the polish writes its own mark there. Never typed.
 pub const SEAM: u16 = 0x2063;
+
+// written alone or side by side: 真的？！ 等等……？
+const TOGETHER: &str = "？！…";
+
+fn wide(c: u16) -> bool {
+    among(c, WIDE_MARKS)
+}
+
+/// One mark for each run of full-width ones: the recognizer's, the tagger's and a stretch's own each put theirs where
+/// two stretches join. A stop goes before a pause, ？ ！ and … before 。, of two pauses the later.
+pub fn one_each(s: &[u16]) -> Text {
+    let mut out = Text::with_capacity(s.len());
+    let mut i = 0;
+    while i < s.len() {
+        let n = s[i..].iter().take_while(|&&c| wide(c)).count();
+        let run = &s[i..i + n];
+        let stop = u16s("。")[0];
+        if n == 0 {
+            out.push(s[i]);
+        } else if run.iter().any(|&c| among(c, TOGETHER)) {
+            out.extend(run.iter().filter(|&&c| among(c, TOGETHER)));
+        } else if run.contains(&stop) {
+            out.push(stop);
+        } else {
+            out.push(run[n - 1]);
+        }
+        i += n.max(1);
+    }
+    out
+}
+
+/// [text] to follow [field]: with no mark first where [field] ends in one.
+pub fn after_mark<'a>(text: &'a [u16], field: &[u16]) -> &'a [u16] {
+    let ended = trim_end(field).last().is_some_and(|&c| among(c, JOINING));
+    if ended { trim_start_by(text, wide) } else { text }
+}
 
 /// Without [SEAM]: what is typed, or given the recognizer.
 pub fn unseamed(s: &[u16]) -> Text {

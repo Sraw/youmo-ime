@@ -16,6 +16,7 @@ use youmo_voice::fun::talk::{FunCallKind, FunNotice, FunResult};
 use youmo_voice::fun::timing::{CalibrationState, Tier};
 use youmo_voice::jtext::{Text, lossy};
 use youmo_voice::live::VoiceLive;
+use youmo_voice::marks::one_each;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
 use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::*;
@@ -728,7 +729,8 @@ fn the_polish_tagger_asked_of_the_platform_writes_as_it_would_in_process() {
     x.push(VoiceEvent::UserStop { now });
     x.till_over();
     assert!(x.tagged > 0);
-    assert_eq!(vec![expected], x.committed());
+    // the fake's 。 beside another mark
+    assert_eq!(vec![one_each(&expected)], x.committed());
     assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
 }
 
