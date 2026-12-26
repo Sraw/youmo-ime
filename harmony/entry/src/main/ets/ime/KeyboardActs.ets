@@ -163,6 +163,8 @@ export class KeyboardActs {
   readonly sideDown: Set<number> = new Set();
   // the keys' looks changed since they were drawn
   stale: boolean = false;
+  // or no more than these places (px)
+  staleAt: Box[] = [];
   // whether the touch may glide, asked as it comes down
   glides: boolean = false;
   // ms from the last finger's coming down to its being heard
@@ -264,16 +266,12 @@ export class KeyboardActs {
 
   /**
    * A number's field opens on the pad, any other on the letters unless the pad is kept (StickyNumbers). A new field's
-   * kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is).
+   * kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is). The keys are
+   * built after it (rebuild): whether the space's long press talks is the field's and the pack's.
    */
   fieldStarted(): void {
     this.letGo();
     this.holdAt = -1;
-    // whether the space's long press talks is the field's and the pack's
-    if (this.scene !== undefined) {
-      const keys = this.scene.keys;
-      this.fingers?.keys(keys, keys.map((k: KeyNode) => this.touchKeyOf(k)));
-    }
     // another field: nothing typed there
     this.touches?.resetTyping();
     const board = this.fieldBoard();
@@ -373,22 +371,25 @@ export class KeyboardActs {
 
   // KeyboardWindow.updateAutoCaps, for the letters
   capsTold(): void {
-    if (!['Text', 'EnglishNine'].includes(this.shownBoard())) {
-      return;
-    }
-    const next = this.autoCaps.next(this.shift, this.shown.wantsCaps);
+    const next = this.capsNow();
     if (next !== this.shift) {
       this.shift = next;
       this.rebuild();
     }
   }
 
+  private capsNow(): string {
+    return ['Text', 'EnglishNine'].includes(this.shownBoard()) ? this.autoCaps.next(this.shift, this.shown.wantsCaps) : this.shift;
+  }
+
   // a key held would type into the next input method; Android lets go of every touch as the keyboard changes
   methodChanged(): void {
     this.fingers?.cancel();
     this.closePopup();
-    this.setShift('none');
-    this.capsTold();
+    this.autoCaps.changed();
+    this.shift = 'none';
+    this.shift = this.capsNow();
+    this.rebuild();
   }
 
   // a finger held on the old keys would type its key on the new ones
@@ -646,6 +647,7 @@ export class KeyboardActs {
     // first: the view's canvases are see-through over a picture that moves alone
     MOVING.built(built.scene);
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
+    this.drawnAll();
     this.tellCorners();
     const shown = this.shownBoard();
     if (shown !== this.zhuyinAsked) {
@@ -876,7 +878,7 @@ export class KeyboardActs {
         } else {
           this.pressed.delete(act.key);
         }
-        this.stale = true;
+        this.pressDrawn(key);
         this.tellTouched();
         break;
       case 'feel':
@@ -1159,8 +1161,27 @@ export class KeyboardActs {
   acted(): void {
     // the engine answers in turn: what a touch typed is reported before the next touch
     this.touches?.typed(Typing.composing());
-    if (this.stale) {
+    const all = this.stale;
+    const at = this.staleAt;
+    this.drawnAll();
+    if (all) {
       this.view.draw();
+    } else {
+      at.forEach((b: Box) => this.view.draw(b));
+    }
+  }
+
+  private drawnAll(): void {
+    this.stale = false;
+    this.staleAt = [];
+  }
+
+  // the key alone is drawn again; all of them where its motion ends others' (endFades), or it is a scene's since gone
+  private pressDrawn(key: KeyNode): void {
+    if (key.press !== undefined || !(this.scene?.keys.includes(key) ?? false)) {
+      this.stale = true;
+    } else if (!this.staleAt.includes(key.drawnIn())) {
+      this.staleAt.push(key.drawnIn());
     }
   }
 

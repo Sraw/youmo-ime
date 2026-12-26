@@ -262,7 +262,14 @@ const PRESSED = 0;
 // anti-aliasing, a border, a letter's overhang
 const REACH_LEAST = 24;
 
-/** How far past [bounds] (px) [ops] draw: their shadows, whose blur is gone within twice its radius. */
+// what the theme placed or cut past the key's bounds
+function boxOf(op: Op): Box | undefined {
+  return op instanceof FillOp || op instanceof GradientOp || op instanceof NineSliceOp || op instanceof StrokeOp ||
+    op instanceof RippleOp ? op.shape.bounds : op instanceof StickerOp || op instanceof IconOp ? op.box : undefined;
+}
+
+/** How far past [bounds] (px) [ops] draw: their shadows, whose blur is gone within twice its radius, and what is larger
+ *  than the key. */
 export function reachOf(bounds: Box, ops: Op[]): number {
   let far = REACH_LEAST;
   for (const op of ops) {
@@ -275,6 +282,11 @@ export function reachOf(bounds: Box, ops: Op[]): number {
       const s = (op as TextOp).shadow;
       if (s !== undefined) {
         far = Math.max(far, Math.hypot(s.dx, s.dy) + 2 * s.blur + 2);
+      }
+    } else {
+      const b = boxOf(op);
+      if (b !== undefined) {
+        far = Math.max(far, REACH_LEAST + Math.max(bounds.left - b.left, bounds.top - b.top, b.right - bounds.right, b.bottom - bounds.bottom));
       }
     }
   }
@@ -315,6 +327,15 @@ export class KeyNode {
   press: PressMotion | undefined = undefined;
 
   private far: number | undefined = undefined;
+  private within: Box | undefined = undefined;
+
+  /** Where any of its faces is drawn, on whole px: a clip through a pixel would leave a seam. */
+  drawnIn(): Box {
+    const far = this.reach();
+    const b = this.bounds;
+    this.within ??= new Box(Math.floor(b.left) - far, Math.floor(b.top) - far, Math.ceil(b.right) + far, Math.ceil(b.bottom) + far);
+    return this.within;
+  }
 
   /** How far past [bounds] any of its faces is drawn (px): [reachOf]. */
   reach(): number {

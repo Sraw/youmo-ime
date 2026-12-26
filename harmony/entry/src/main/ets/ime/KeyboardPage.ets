@@ -102,8 +102,6 @@ struct KeyboardPage {
   candidatesChanged(): void {
     const typed = this.typing;
     this.typing = this.shown.preedit.length > 0;
-    // the bar as the engine answers: its 单, no key while nothing is typed
-    this.buildFilters();
     // filtered all away, pinyin typed still: the page stays, its bar or ⌫ takes the filter back
     if (typed && !this.typing || this.shown.candidates.length === 0 && (!this.typing || this.filters === 0)) {
       this.expanded = false;
@@ -1135,10 +1133,6 @@ struct KeyboardPage {
     if (scene === undefined || painter === undefined) {
       return;
     }
-    if (this.acts.stale) {
-      around = undefined;
-    }
-    this.acts.stale = false;
     const started = nowMs();
     if (around === undefined) {
       this.awaitThemeFrame();
@@ -1292,7 +1286,11 @@ struct KeyboardPage {
     };
     const nine = scene.slots.find((s) => s.kind === 'nine-side');
     this.categoriesSlot = slot('symbol-categories');
+    const nineCame = this.nineSlot === undefined && nine !== undefined;
     this.nineSlot = slot('nine-side');
+    if (nineCame) {
+      this.nineSideChanged();
+    }
     this.nineFace = nine === undefined ? undefined : vp(nine.face(scene.keys));
     this.gridSlot = slot('symbol-grid');
     CANDIDATES.panel(this.gridSlot !== undefined);
@@ -1602,6 +1600,10 @@ struct KeyboardPage {
   // place
   @Monitor('shown.syllables', 'shown.preedit', 'shown.field', 'shown.im')
   nineSideChanged(): void {
+    // asked again as its slot comes (built)
+    if (this.nineSlot === undefined) {
+      return;
+    }
     const cells = this.nineSideItems();
     const syllables = this.shown.preedit.length > 0 && this.shown.syllables.length > 0;
     const shows = syllables ? `s:${cells.map((c: ScrollCell) => c.label).join('\n')}` : `l:${cells[0]?.list ?? ''}`;

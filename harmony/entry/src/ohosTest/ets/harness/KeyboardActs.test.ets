@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
+import { Box, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
@@ -587,5 +587,55 @@ export default function keyboardActsTest() {
         Typing.putStyle(BOARD_STYLES, '');
       }
     }));
+    it('aPressDrawsNoKeyButItsOwn', 0, async () => harnessCase('KeyboardActs/aPressDrawsNoKeyButItsOwn', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      const draws = h.view.draws;
+      const q = h.key('q');
+      const at = q.drawnIn();
+      h.tap('q');
+      const own = draws.splice(0);
+      // let go once other keys are drawn in its place: all of them
+      const old = h.key('p');
+      h.acts.keyAct(old, { key: 1, kind: 'pressed', x: 0, y: 0, n: 1, text: '' });
+      h.resize(PAGE_WIDTH, PAGE_HEIGHT - 100);
+      h.acts.acted();
+      const built = draws.splice(0);
+      h.acts.keyAct(old, { key: 1, kind: 'pressed', x: 0, y: 0, n: 0, text: '' });
+      h.acts.acted();
+      const after = draws.splice(0);
+      h.close();
+      expect(own.length).assertEqual(2);
+      expect(own.every((b: Box | undefined) => b === at)).assertTrue();
+      expect([at.left, at.top, at.right, at.bottom].every((n: number) => Number.isInteger(n))).assertTrue();
+      expect(at.left <= q.bounds.left - q.reach() && at.right >= q.bounds.right + q.reach()).assertTrue();
+      // the build drew it down
+      expect(built.length).assertEqual(0);
+      expect(after.length === 1 && after[0] === undefined).assertTrue();
+    }));
+    it('anotherInputMethodIsBuiltOnceWithItsCapitals', 0, async () => harnessCase('KeyboardActs/anotherInputMethodIsBuiltOnceWithItsCapitals', () => {
+      const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
+      Typing.shown.wantsCaps = true;
+      const builds = h.view.builds;
+      h.acts.methodChanged();
+      const shift = h.acts.shift;
+      const built = h.view.builds - builds;
+      Typing.shown.wantsCaps = false;
+      h.close();
+      expect(`${shift} ${built}`).assertEqual('once 1');
+    }));
+    it('memoryShortWithNoFieldLetsTheEngineGoTillTheNext', 0,
+      async () => harnessCase('KeyboardActs/memoryShortWithNoFieldLetsTheEngineGoTillTheNext', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.restEngine();
+        const inField = Typing.voiceEngine() !== null;
+        Typing.detach();
+        Typing.restEngine();
+        const gone = Typing.voiceEngine() === null;
+        h.switchField(new FakeField());
+        h.type('ni');
+        const typed = h.preedit();
+        h.close();
+        expect(`${inField} ${gone} ${typed}`).assertEqual('true true ni');
+      }));
   });
 }

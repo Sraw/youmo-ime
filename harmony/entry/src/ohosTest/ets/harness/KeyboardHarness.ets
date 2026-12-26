@@ -140,7 +140,11 @@ class PageRecord implements ActsView {
   built: (scene: Scene) => void = () => {
     this.builds++;
   };
-  draw: (around?: Box) => void = () => {};
+  // each draw asked for besides a build's: its place, none for the whole
+  readonly draws: (Box | undefined)[] = [];
+  draw: (around?: Box) => void = (around?: Box) => {
+    this.draws.push(around);
+  };
   bare: () => boolean = () => true;
   pops: DrawnPop[] = [];
   drawPops: (pops: DrawnPop[]) => void = (pops: DrawnPop[]) => {

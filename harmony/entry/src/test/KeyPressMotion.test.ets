@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { eased, KeyPressMotion } from '../main/ets/ime/KeyPressMotion';
-import { Box, KeyNode, KeyTime, PressMotion, ShadowOp, Shape, TextOp, TextShadow } from '../main/ets/ime/scene/SceneBytes';
+import { Box, FillOp, KeyNode, KeyTime, PressMotion, ShadowOp, Shape, TextOp, TextShadow } from '../main/ets/ime/scene/SceneBytes';
 
 // Android's KeyboardCanvasView.pressMoves: 85%, 4 px down over 80 ms; let go, back over a 600 ms linear fade
 function key(id: string): KeyNode {
@@ -81,6 +81,9 @@ export default function keyPressMotionTest() {
       const text = key('r');
       text.faces.set('', [lit]);
       expect(text.reach() >= 56 + 56 * 1.74).assertTrue();
+      const wide = key('t');
+      wide.faces.set('', [new FillOp(new Shape(new Box(-60, 0, 100, 160), undefined, undefined), 0, undefined)]);
+      expect(wide.drawnIn().left <= -60).assertTrue();
       far.press!.scale = 1.2;
       const s = new KeyPressMotion(false);
       const drawn: Box[] = [];
