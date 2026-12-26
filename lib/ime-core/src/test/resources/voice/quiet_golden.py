@@ -27,7 +27,7 @@ EN = os.environ.get('VOICE_QUIET_EN', f'{CLIPS}/en-short')
 MODELS = f'{HOME}/workspace/models/youmo-voice-060'
 # DEMAND's TCAR (CC BY-SA 3.0; only its window powers are kept here): a quiet car, its energy mostly under 50 Hz
 TCAR = f'{HOME}/workspace/voice-eval/dl/demand/TCAR/ch01.wav'
-NOISE_EVAL = f'{HOME}/workspace/youmo-ime/dev/design/070-doubao-voice/noise-eval'
+NOISE_EVAL = f'{HOME}/workspace/youmo-ime/dev/eval/voice-noise'
 TAIL = SR * 242 // 100
 LOUD, RISE, RANK, SKIP, FLOOR, SHORT = -50.0, 8.0, 3, 3, 10, 12
 
@@ -158,7 +158,7 @@ CASES = [
     ('fan', pad(clip(f'{SETS}/noise/' + sorted(f for f in os.listdir(f'{SETS}/noise') if f.startswith('fan-'))[0]) * np.float32(10 ** (-30 / 20)), 0.3, 0.5, 'white', -66, 3)),
     ('zeroes', np.zeros(SR * 3, np.float32)),
     # a noise at -38 dBFS the recognizer reads as Chinese, silero as no speech
-    ('noise-26', clip(f'{HOME}/workspace/youmo-ime/dev/design/070-doubao-voice/noise-eval/sets/noiseonly/0026.wav')),
+    ('noise-26', clip(f'{HOME}/workspace/youmo-ime/dev/eval/voice-noise/sets/noiseonly/0026.wav')),
     ('loud-english', pad(clip(f'{EN}/0-08.wav', -30), 0.5, 0.8, 'white', -66, 4)),
     ('ok', pad(clip(f'{EN}/0-00.wav', -30), 0.5, 0.8, 'white', -66, 8)),
     ('no', pad(clip(f'{EN}/1-01.wav', -30), 0.5, 0.8, 'white', -66, 9)),
