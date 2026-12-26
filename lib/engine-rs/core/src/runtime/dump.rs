@@ -631,6 +631,7 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
                 match k {
                     "auto" => t.auto_select = Some(on(v)),
                     "top" => t.top_on_next = Some(on(v)),
+                    "sentence" => t.sentence = Some(on(v)),
                     "hint" => t.hint = Some(on(v)),
                     "order" => t.order_by_use = Some(on(v)),
                     "labels" => t.key_labels = Some(v.to_string()),

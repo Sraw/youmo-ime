@@ -442,6 +442,8 @@ impl EngineOptions {
                 TableSettings {
                     auto_select: at(AUTO_SELECT).map(|v| v == TRUE),
                     top_on_next: at(TOP_ON_NEXT).map(|v| v == TRUE),
+                    // no key of the config's yet
+                    sentence: None,
                     hint: at(HINT).map(|v| v == TRUE),
                     order_by_use: Some(at(ORDER_POLICY).expect("every table's") != NO_ORDER),
                     key_labels: at(KEY_LABELS).map(str::to_string),
@@ -544,6 +546,7 @@ mod tests {
         let t = |auto_select: Option<bool>, hint, by_use, labels: Option<&str>| TableSettings {
             auto_select,
             top_on_next: auto_select,
+            sentence: None,
             hint,
             order_by_use: Some(by_use),
             key_labels: labels.map(str::to_string),

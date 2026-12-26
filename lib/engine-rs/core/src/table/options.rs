@@ -37,6 +37,9 @@ pub struct TableOptions {
     pub space_picks_prediction: bool,
     /// The keys of several letters it is typed on; None: a key a letter. No code commits itself on them.
     pub grouping: Option<Arc<Grouping>>,
+    /// 整句连打: codes typed on end are read as a sentence; no code commits itself or is topped then, see
+    /// [in_sentences](Self::in_sentences).
+    pub sentence: bool,
 }
 
 impl Default for TableOptions {
@@ -59,6 +62,7 @@ impl Default for TableOptions {
             look_up_key: true,
             space_picks_prediction: false,
             grouping: None,
+            sentence: false,
         }
     }
 }
@@ -135,6 +139,11 @@ impl TableOptions {
             "DEFAULT" => Self::default(),
             _ => return None,
         })
+    }
+
+    /// Typed in whole sentences: a full code waits, and the key after it is the next one's.
+    pub fn in_sentences(self) -> Self {
+        TableOptions { sentence: true, auto_select: false, top_on_next: false, ..self }
     }
 
     /// `shown`: [code] as the preedit shows it: in roots where the keys are labelled and the roots go there.

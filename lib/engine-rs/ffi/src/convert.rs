@@ -502,6 +502,7 @@ impl From<&RsSettings> for EngineSettings {
                             order_by_use: t.order_by_use,
                             key_labels: t.key_labels.clone(),
                             top_on_next: t.top_on_next,
+                            sentence: None,
                         },
                     )
                 })

@@ -4,10 +4,12 @@
 //! A table session over tables made here: what typing commits, shows and offers.
 
 use super::merged::Coded;
+use super::session_sentence::CUT;
 mod codes;
 mod following;
 mod grouped;
 mod learning;
+mod sentence;
 mod slips;
 
 use super::*;
@@ -33,7 +35,7 @@ const RULES: &str = "rule.e2=p11+p12+p21+p22\nrule.e3=p11+p21+p31+p32\nrule.a4=p
 type Dictionary = Rc<TableDictionary<'static>>;
 
 // [entries] as "code text", under 五笔's 组词规则
-fn dictionary(entries: &[&str]) -> Dictionary {
+pub(crate) fn dictionary(entries: &[&str]) -> Dictionary {
     made(&format!("header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\n{RULES}"), entries)
 }
 

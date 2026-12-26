@@ -1446,6 +1446,16 @@ deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lo
 takes the keys over. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
 A run typed a character at a time is ranked, to see what its keys list first, after the word before the run and without the sentence model, which would cost the key that ends it.
 
+*整句连打* (`TableOptions::in_sentences`; `TableSettings.sentence`, 五笔's 86 and 98 alone, off unless told, and no config key yet). Codes are typed on end with no space, on the 26 keys and on keys of several letters.
+Nothing commits itself and nothing is topped. One code lists exactly what it lists with 自动上屏 and 顶字 off; past the longest code, parted by 分词, or leading nowhere, what is typed is a sentence (`TableSession::reads_sentence`).
+`table/sentence.rs` is its word graph: the words of every run of keys up to the longest code, joined by the word model in a beam of 32, each key going on from the last, a change in the middle from there.
+A run's words (`session_sentence.rs`, `words_of`) are the table's and the user's of that very code, those blocked, hidden or withheld left out, the likeliest 64. A word costs 2 (log10) more by a code that lists another first where it has a longer one; one the model has no word for is its parts;
+a word a sentence never puts in unasked costs `CoarseWords::PENALTY`. Of the beam's sentences each word typed the other way than most, by its whole code among short ones or the reverse, costs 1. The sentence model chooses among the best five, a character worth 0.5: codes of as many keys read as more or fewer characters, and the model leans to the fewer.
+Listed are three sentences, two whose last code is not done yet with what is left of it as the hint, then the words the sentence may start with; one of those picked is chosen, and once every key has its word all goes in. Nothing is learned of a sentence, and its rows offer nothing to a long press.
+The code row is the first sentence's codes apart, a chosen word as itself, 分词 as `'`. A tap on one lists it alone, ranked after the sentence before it, and there a letter is told and a long press pins, blocks or puts last as for one code; a pick changes that part alone, and it stays whatever is typed after. The same tap, a key or Backspace goes back to the sentence.
+`'` is 分词 while something is typed, no word going over it. Backspace takes a cut or a choice before the key. `z` (the nine keys' `1`) is a wildcard in one code and does nothing in a sentence; a code with one becomes the word it shows as the next key comes. No tap is read as the key beside it inside a sentence. It takes 64 keys at most. A glide goes on with it.
+`youmo-eval table-sentences` measures it (specs/testing.md).
+
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
 五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables
 `engine-wubi98` / `engine-wubipinyin98` (`InputMethodCatalog.VERSIONS`). Sessions are made under the resolved

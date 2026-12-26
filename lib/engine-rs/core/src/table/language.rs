@@ -92,6 +92,8 @@ pub struct TableLanguage<'d> {
     pub predictor: Option<TablePredictor<'d>>,
     pub reranker: Option<Box<dyn SentencePicker + 'd>>,
     pub block: Option<BlockHook<'d>>,
+    /// The words a sentence never puts in unasked.
+    pub coarse: Option<CoarseWords>,
     /// Told a forgotten prediction's text.
     pub forgotten: OfText<'d, ()>,
     pub emoji: OfWord<'d>,
@@ -122,6 +124,7 @@ impl<'d> TableLanguage<'d> {
             predictor: None,
             reranker: None,
             block: None,
+            coarse: None,
             forgotten: Box::new(|_| {}),
             emoji: Box::new(|_| Vec::new()),
             symbols: Box::new(|_| Vec::new()),

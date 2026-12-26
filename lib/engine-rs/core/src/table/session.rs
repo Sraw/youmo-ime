@@ -10,6 +10,7 @@ use super::options::TableOptions;
 use super::ranking::{Env, Ranking};
 use super::rules;
 use super::saved::SavedPhrases;
+use super::session_sentence::{CUT, Sentence};
 use super::shared::SharedWords;
 use super::slips::{SlipCosts, SlipHooks, TableSlips};
 use crate::learn::keyed_rows::{self, Pick};
@@ -74,6 +75,7 @@ pub struct TableSession<'d> {
     // on keys of several letters: what [input] may be, and how each of its taps weighs its key's
     pub(super) search: RefCell<Search>,
     pub(super) taps: Taps,
+    pub(super) sentence: Sentence,
     // the keys told as letters, the last told last: what each was, for a Backspace to give back
     pub(super) fixed: Vec<Fixed>,
     // the first key still open, the letters it may be, and which list of them this is
@@ -81,7 +83,7 @@ pub struct TableSession<'d> {
     strip: Vec<Text>,
     strip_id: i32,
     // in a lookup the pinyin's
-    cursor: usize,
+    pub(super) cursor: usize,
     ranking: RefCell<Ranking<'d>>,
     pager: Pager,
     pub(super) learning: bool,
@@ -132,6 +134,12 @@ impl<'d> TableSession<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, mut p: TableParts<'d>) -> Self {
         // what such keys give is a guess: a lone one waits, whole or not
         p.options.auto_select &= p.options.grouping.is_none();
+        // with nothing to weigh words by there is no telling a sentence, nor where pinyin is typed among the codes
+        p.options.sentence &= p.language.is_some() && table.pinyin_marker.is_none();
+        if p.options.sentence {
+            // the codes by text, which a sentence asks for, made here and not as a key waits
+            table.code_of(&[]);
+        }
         if let (Some(g), Some(l)) = (&p.options.grouping, &mut p.language) {
             l.kind = kinds::table_keys(&l.kind, &u16s(&g.letters.tag()));
         }
@@ -153,6 +161,7 @@ impl<'d> TableSession<'d> {
             input: Text::new(),
             search: RefCell::default(),
             taps: Taps::new(),
+            sentence: Sentence::default(),
             fixed: Vec::new(),
             open: None,
             strip: Vec::new(),
@@ -238,7 +247,7 @@ impl<'d> TableSession<'d> {
     }
 
     /// The variables text [item] was filled in from: a custom phrase, or a built-in one beside a word.
-    fn template_of(&self, item: &Item) -> Option<String> {
+    pub(super) fn template_of(&self, item: &Item) -> Option<String> {
         match &item.phrase {
             Some(p) => p.template().map(str::to_string),
             None if item.emoji => self.clock.template(&lossy(&item.text)),
@@ -246,7 +255,7 @@ impl<'d> TableSession<'d> {
         }
     }
 
-    fn filled_now(&self, template: Option<String>, text: &[u16]) -> Text {
+    pub(super) fn filled_now(&self, template: Option<String>, text: &[u16]) -> Text {
         template.and_then(|t| self.clock.typed(&t)).map_or_else(|| text.to_vec(), |t| u16s(&t))
     }
 
@@ -310,6 +319,9 @@ impl<'d> TableSession<'d> {
 
     // asked at every key of a code, the text before it the same
     pub(super) fn word_before(&mut self) -> Text {
+        if let Some((_, word)) = self.sentence.lead().filter(|l| !l.0.is_empty()) {
+            return word.clone();
+        }
         let p = &self.predictions;
         let last = p.last_entry.as_ref().map(|e| &e.text);
         if let Some(w) = &self.word_before
@@ -333,7 +345,7 @@ impl<'d> TableSession<'d> {
     }
 
     // `wrote`: put in, then journaled
-    fn wrote(&mut self, text: &[u16], entry: Option<Entry>, commit: Option<Commit>) {
+    pub(super) fn wrote(&mut self, text: &[u16], entry: Option<Entry>, commit: Option<Commit>) {
         self.wrote_text(text, entry);
         self.written_by = commit.as_ref().map(|c| c.seq);
         let learning = self.learning;
@@ -660,6 +672,10 @@ impl<'d> TableSession<'d> {
 
     fn typed_action(&mut self, action: &Action) -> Snapshot {
         let empty = Text::new();
+        // a part's list goes on being read, picked from and changed; all else is the sentence's
+        if matches!(action, Action::Key { .. } | Action::CommitRaw) {
+            self.leave_part();
+        }
         match action {
             Action::Key { char, glided, at, touch, .. } => self.type_key(*char, *glided, *at, touch.as_ref()),
             Action::Backspace => self.backspace(),
@@ -686,6 +702,9 @@ impl<'d> TableSession<'d> {
                 let handled = !text.is_empty();
                 self.snapshot(text, handled)
             }
+            Action::Tap(at) if self.sentence.on => self.tap_sentence((*at).max(0) as usize),
+            Action::Cursor(at) if self.sentence.on => self.cursor_in_sentence((*at).max(0) as usize),
+            Action::Step(by) if self.sentence.on => self.step_in_sentence(*by),
             Action::Cursor(at) | Action::Tap(at) => self.move_cursor(*at),
             Action::Step(by) => self.move_cursor(Action::step_to(*by, self.cursor, self.input.len()) as i32),
             Action::Reset | Action::Context(_) => {
@@ -804,6 +823,7 @@ impl<'d> TableSession<'d> {
         if self.look_up.is_none() || !self.options.look_up_key {
             return self.snapshot(Text::new(), true);
         }
+        self.leave_part();
         let on = !self.look_up_mode.get();
         self.look_up_mode.set(on);
         if on && !self.looking_up() && !self.input_empty() && self.spells_pinyin() {
@@ -867,6 +887,12 @@ impl<'d> TableSession<'d> {
         let tap = if c == typed { self.tap_on(c, at, touch) } else { Vec::new() };
         let key = c;
         let c = self.plain(self.one_guesses(c));
+        if self.cuts(c) {
+            return self.cut();
+        }
+        if self.options.sentence && self.is_code(c) && !self.input_empty() && !self.sentence_takes(c) {
+            return self.snapshot(Text::new(), true);
+        }
         let starts_look_up = self.starts_look_up(c);
         // a selection key picks while there are candidates, a code key too, as in fcitx
         if !self.input_empty() && self.has_entry() {
@@ -918,6 +944,11 @@ impl<'d> TableSession<'d> {
         self.type_into(c, tap, commit)
     }
 
+    // 分词, while something is typed
+    fn cuts(&self, c: u16) -> bool {
+        c == CUT && self.options.sentence && !self.input_empty() && !self.table.keys.contains(c)
+    }
+
     // the nine keys' 1, no letter's, is the wildcard in a code
     fn one_guesses(&self, c: u16) -> u16 {
         self.options.matching_key.filter(|_| self.one_types(c) && !self.input_empty()).unwrap_or(c)
@@ -940,6 +971,7 @@ impl<'d> TableSession<'d> {
     fn slipped(&mut self, c: u16, touch: &Touch) -> u16 {
         let reads = self.slips.is_some()
             && self.typing_at_end()
+            && !self.sentence.on
             && !self.wild()
             && self.input.len() < self.table.max_length
             && !self.options.end_keys.contains(self.input.last().expect("a key"));
@@ -975,11 +1007,14 @@ impl<'d> TableSession<'d> {
     }
 
     fn topped(&self, marks: bool) -> Option<Text> {
-        if self.options.top_on_next && self.has_entry() && self.tops_on_no_match(marks) {
-            self.first_shown().map(|i| i.text)
-        } else {
-            None
-        }
+        // a key that leads nowhere starts the sentence's next code, as it would commit this one
+        let ends = self.options.top_on_next || self.options.sentence;
+        if ends && self.has_entry() && self.tops_on_no_match(marks) { self.first_shown().map(|i| i.text) } else { None }
+    }
+
+    // the keys read as the one beside them, of [length]
+    pub(super) fn marks_of(&self, length: usize) -> Vec<(i32, i32)> {
+        self.slips.as_ref().map(|r| r.places(length)).unwrap_or_default()
     }
 
     fn marks(&self) -> bool {
@@ -1002,8 +1037,16 @@ impl<'d> TableSession<'d> {
 
     fn type_into(&mut self, c: u16, tap: Vec<f32>, committed: Text) -> Snapshot {
         let mut commit = committed;
+        let past = self.options.sentence && (self.sentence.on || self.input.len() >= self.table.max_length);
+        if past && !self.guess_taken() {
+            return self.snapshot(commit, true);
+        }
         // a full code mended: the key has nowhere to go
-        if self.table.pinyin_marker.is_none() && self.input.len() >= self.table.max_length && !self.typing_at_end() {
+        if !past
+            && self.table.pinyin_marker.is_none()
+            && self.input.len() >= self.table.max_length
+            && !self.typing_at_end()
+        {
             return self.snapshot(commit, true);
         }
         let (cursor, length) = (self.cursor, self.input.len());
@@ -1011,6 +1054,7 @@ impl<'d> TableSession<'d> {
             s.inserted(cursor, length);
         }
         self.fixed.iter_mut().filter(|f| f.at >= cursor).for_each(|f| f.at += 1);
+        self.sentence_moved(cursor, true);
         self.input.insert(self.cursor, c);
         self.taps.insert(self.cursor, tap);
         self.cursor += 1;
@@ -1067,6 +1111,12 @@ impl<'d> TableSession<'d> {
 
     // the first candidate on the page shown (the first of all where that is an emoji); none where only phrases are
     fn auto_commit(&mut self) -> Text {
+        if self.sentence.on {
+            return match self.at(0) {
+                Some(first) => self.sentence_pick(&first),
+                None => self.take(None),
+            };
+        }
         let item = if self.has_entry() { self.first_shown() } else { None };
         self.take(item.as_ref())
     }
@@ -1084,7 +1134,11 @@ impl<'d> TableSession<'d> {
         if self.cursor == 0 {
             return self.snapshot(Text::new(), true);
         }
-        let told = if self.cursor == self.input.len() { self.fixed.pop() } else { None };
+        if self.part_undone() || self.sentence_undone() {
+            self.update();
+            return self.snapshot(Text::new(), true);
+        }
+        let told = if self.cursor == self.input.len() && !self.sentence.on { self.fixed.pop() } else { None };
         if let Some(f) = told {
             self.input[f.at] = f.key;
             self.taps[f.at] = f.tap;
@@ -1097,6 +1151,7 @@ impl<'d> TableSession<'d> {
         self.input.remove(self.cursor);
         self.taps.remove(self.cursor);
         let cursor = self.cursor;
+        self.sentence_moved(cursor, false);
         if let Some(s) = self.slips.as_mut() {
             s.deleted(cursor);
         }
@@ -1127,8 +1182,7 @@ impl<'d> TableSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         let Some(item) = self.at(at) else { return self.snapshot(Text::new(), true) };
-        let text = self.take(Some(&item));
-        self.offering_text(text)
+        self.picked(&item)
     }
 
     fn pick(&mut self, index: i32) -> Snapshot {
@@ -1136,7 +1190,15 @@ impl<'d> TableSession<'d> {
             let handled = !self.input_empty();
             return self.snapshot(Text::new(), handled);
         };
-        let text = self.take(Some(&item));
+        self.picked(&item)
+    }
+
+    fn picked(&mut self, item: &Item) -> Snapshot {
+        let text = if self.sentence.on { self.sentence_pick(item) } else { self.take(Some(item)) };
+        // a sentence with a part chosen is still typed
+        if !self.input_empty() {
+            return self.snapshot(text, true);
+        }
         self.offering_text(text)
     }
 
@@ -1323,6 +1385,7 @@ impl<'d> TableSession<'d> {
         let shown = self.pager.page();
         // the words outside the table may have changed
         self.search.get_mut().clear();
+        self.sentence.forget_words();
         self.update();
         let mut pager = self.pager.clone();
         pager.keep_by(shown, |i| self.at(i).is_some());
@@ -1340,6 +1403,10 @@ impl<'d> TableSession<'d> {
 
     // forget only where something was learned; pin and block under the code typed, never under a wildcard
     fn offers_of(&self, item: &Item, first_page: bool) -> Offers {
+        // of a sentence a part alone has a code to change
+        if self.whole_shown() {
+            return Offers::NONE;
+        }
         let h = self.habits();
         let here = self.here();
         let learned = if item.in_table() {
@@ -1412,12 +1479,13 @@ impl<'d> TableSession<'d> {
         item.text.clone()
     }
 
-    fn clear(&mut self) {
+    pub(super) fn clear(&mut self) {
         self.input.clear();
         self.taps.clear();
         self.fixed.clear();
         self.offer_letters();
         self.search.get_mut().clear();
+        self.sentence.clear();
         self.cursor = 0;
         if let Some(s) = self.slips.as_mut() {
             s.clear();
@@ -1438,7 +1506,7 @@ impl<'d> TableSession<'d> {
 
     pub(super) fn update(&mut self) {
         self.pager.reset();
-        let ranking = if self.input_empty() { Ranking::none() } else { self.rank(&self.input.clone()) };
+        let ranking = if self.input_empty() { Ranking::none() } else { self.ranking_now() };
         *self.ranking.borrow_mut() = ranking;
         self.offer_letters();
     }
@@ -1467,6 +1535,8 @@ impl<'d> TableSession<'d> {
     fn hint(&self, item: &Item, wild: bool) -> Text {
         if item.as_text() {
             Text::new()
+        } else if self.whole_shown() {
+            self.sentence_hint(item)
         } else if item.pinyin {
             self.table.code_of(&item.text).unwrap_or_default()
         } else if wild || self.options.grouping.is_some() {
@@ -1476,7 +1546,7 @@ impl<'d> TableSession<'d> {
         }
     }
 
-    fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
+    pub(super) fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
         if self.offering() && self.input_empty() && !self.looking_up() {
             return self.predicted(commit, handled);
         }
@@ -1512,6 +1582,9 @@ impl<'d> TableSession<'d> {
         s.labels = self.options.selection_keys.clone();
         s.syllables = self.strip.clone();
         s.syllables_id = self.strip_id;
+        if self.sentence.on {
+            self.sentence_shown(&mut s);
+        }
         s
     }
 
@@ -1564,7 +1637,7 @@ impl Session for TableSession<'_> {
     }
 
     fn reads(&self, c: u16) -> bool {
-        if self.may_take_space(c) || c == 0x20 && self.space_takes() {
+        if self.may_take_space(c) || c == 0x20 && self.space_takes() || self.cuts(c) && !self.looking_up() {
             true
         } else if let Some(l) = self.look_up.as_ref().filter(|l| l.on) {
             l.reads(c)
@@ -1667,7 +1740,7 @@ impl Session for TableSession<'_> {
             let has = self.language.as_ref().is_some_and(|l| l.predictor.is_some());
             return self.predictions.why(has, index - self.self_emoji.len() as i32);
         }
-        let item = self.at(index).filter(|i| i.phrase.is_none())?;
+        let item = self.at(index).filter(|i| i.phrase.is_none() && !self.whole_shown())?;
         let here = self.here();
         let code = if self.options.grouping.is_some() { &item.code } else { &self.input };
         let remembered = self.saved.is_saved(code, &item.text);
@@ -1707,7 +1780,7 @@ impl Session for TableSession<'_> {
         if self.looking_up() {
             return self.look().block_scope();
         }
-        let item = self.at(index).filter(|i| !self.offering() && !i.as_text())?;
+        let item = self.at(index).filter(|i| !self.offering() && !i.as_text() && !self.whole_shown())?;
         self.blocked_everywhere(&item.text).map(|_| BlockScope::Everywhere)
     }
 
@@ -1730,15 +1803,18 @@ impl Session for TableSession<'_> {
     }
 
     fn picks_held(&self) -> usize {
-        self.look_up.as_ref().filter(|l| l.on).map_or(0, |l| l.picks_held())
+        self.look_up.as_ref().filter(|l| l.on).map_or_else(|| self.sentence_pieces().0, |l| l.picks_held())
     }
 
     fn keys_held(&self) -> usize {
-        self.look_up.as_ref().filter(|l| l.on).map_or(self.input.len(), |l| l.keys_held())
+        self.look_up.as_ref().filter(|l| l.on).map_or_else(|| self.sentence_keys(), |l| l.keys_held())
     }
 
     fn piece_held(&self) -> Option<usize> {
-        self.look_up.as_ref().filter(|l| l.on).and_then(|l| l.piece_held())
+        match self.look_up.as_ref().filter(|l| l.on) {
+            Some(l) => l.piece_held(),
+            None => self.sentence_pieces().1,
+        }
     }
 
     fn tapped(&mut self, s: Snapshot) -> Snapshot {

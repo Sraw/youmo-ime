@@ -1,0 +1,760 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 整句连打 in a [TableSession]: what is typed past one code is a sentence, its codes shown apart, each changed alone.
+
+use super::dictionary::TableDictionary;
+use super::grouped::{Grouping, Lexicon, Live, Search, Taps, against, exact};
+use super::merged::{Found, Item, MergedOrder};
+use super::options::SHORT;
+use super::ranking::{Ranking, Source};
+use super::saved::is_saved;
+use super::sentence::{Cell, Graph, Of, Reading, Way, Word};
+use super::session::{Fixed, TableSession};
+use crate::data::NO_WORD;
+use crate::lattice::{CoarseWords, previous};
+use crate::session::Snapshot;
+use crate::session::preedit_places::{PlacesBuilder, PreeditPlaces};
+use crate::text::{Text, code_point_count};
+use crate::user::UserScorer;
+use crate::user::scorer::DEFAULT_WEIGHT;
+use std::collections::HashSet;
+use std::ops::Range;
+use std::rc::Rc;
+
+/// 分词, as the pinyin keyboards send it.
+pub(super) const CUT: u16 = b'\'' as u16;
+/// The keys a sentence takes at most.
+pub(super) const LONGEST: usize = 64;
+/// A code few would type: it lists another word first, and this one has a longer code (log10).
+const NOT_FIRST: f32 = -2.0;
+/// What a sentence loses for each of its words typed the other way than most.
+const MIXED: f32 = 1.0;
+/// What a character is worth as the model chooses: codes of as many keys read as more or fewer characters, which pinyin's
+/// syllables never do, and a sum of log probabilities leans to the fewer.
+const PICKED_CHAR: f32 = 0.5;
+/// A character the word model lacks: its `<unk>` is likelier than most words.
+const UNKNOWN: f32 = -10.0;
+/// A run's words read: a code's are 49 at most, those of keys of several letters thousands.
+const WORDS: usize = 64;
+/// The sentences listed, and after them those whose last code is still being typed.
+const SENTENCES: usize = 3;
+const UNFINISHED: usize = 2;
+/// The sentences the model chooses among.
+const READ_BY_MODEL: usize = 5;
+/// The words a last code may go on to are looked at up to this many: past it the keys say too little.
+const LOOKED: usize = 1024;
+
+/// The word chosen for the keys [from] to [to].
+#[derive(Clone, Debug)]
+struct Piece {
+    from: usize,
+    to: usize,
+    word: Word,
+    /// A code with a wildcard, taken as its first as the next key came.
+    guessed: bool,
+}
+
+/// One part listed alone: the whole input, of which the session has only that part till it is left.
+struct Held {
+    from: usize,
+    to: usize,
+    input: Text,
+    taps: Taps,
+    fixed: Vec<Fixed>,
+    cursor: usize,
+    /// The sentence before the part, which its words are ranked after.
+    lead: Text,
+    lead_word: Text,
+}
+
+/// What a candidate of the sentence's list puts in: its words, of the keys up to [to], and what is left to type of
+/// the last one's code.
+struct Listed {
+    text: Text,
+    to: usize,
+    words: Vec<(usize, usize, Word)>,
+    left: Text,
+}
+
+/// What a [TableSession] keeps of a sentence being typed.
+#[derive(Default)]
+pub(super) struct Sentence {
+    /// What is typed is read as one.
+    pub on: bool,
+    // the keys 分词 stands before, ascending
+    cuts: Vec<usize>,
+    pieces: Vec<Piece>,
+    held: Option<Held>,
+    graph: Graph,
+    // one for each place a run may start, of keys of several letters
+    searches: Vec<Search>,
+    listed: Vec<Listed>,
+    // the first sentence's words
+    row: Vec<(usize, usize, Word)>,
+}
+
+impl Sentence {
+    pub fn clear(&mut self) {
+        *self = Sentence::default();
+    }
+
+    /// The words outside the table, or those shown, may have changed.
+    pub fn forget_words(&mut self) {
+        self.graph.clear();
+        self.searches.clear();
+    }
+
+    pub fn held(&self) -> bool {
+        self.held.is_some()
+    }
+
+    /// The sentence before the part listed, and its last word.
+    pub fn lead(&self) -> Option<(&Text, &Text)> {
+        self.held.as_ref().map(|h| (&h.lead, &h.lead_word))
+    }
+
+    // the key after the words chosen from the first on; the first where all of [keys] have theirs, as those are listed
+    fn begun(&self, keys: usize) -> usize {
+        let end = self.pieces.iter().fold(0, |end, p| if p.from == end { p.to } else { end });
+        if end == keys { 0 } else { end }
+    }
+
+    fn cells(&self, input: &[u16], taps: &Taps) -> Vec<Cell> {
+        let cell = |(at, (&key, tap)): (usize, (&u16, &Vec<f32>))| {
+            let chosen = self.pieces.iter().find(|p| (p.from..p.to).contains(&at));
+            let chosen = chosen.map(|p| (p.from, p.to, p.word.clone()));
+            Cell { key, tap: tap.clone(), cut: self.cuts.contains(&at), chosen }
+        };
+        input.iter().zip(taps).enumerate().map(cell).collect()
+    }
+
+    // a key put in at, or ([on] false) taken from, place [at]
+    fn moved(&mut self, at: usize, on: bool) {
+        let to = |place: usize| if on { place + 1 } else { place - 1 };
+        self.cuts.iter_mut().filter(|c| **c > at).for_each(|c| *c = to(*c));
+        self.cuts.dedup();
+        self.cuts.retain(|&c| c > 0);
+        for p in self.pieces.iter_mut().filter(|p| p.from > at || on && p.from == at) {
+            (p.from, p.to) = (to(p.from), to(p.to));
+        }
+    }
+}
+
+impl<'d> TableSession<'d> {
+    /// Whether what is typed is a sentence: past one code, parted, or no code at all.
+    fn reads_sentence(&self) -> bool {
+        self.options.sentence
+            && !self.input.is_empty()
+            && (self.input.len() > self.table.max_length
+                || !self.sentence.cuts.is_empty()
+                || !self.sentence.pieces.is_empty()
+                || !self.wild() && !self.leads_anywhere(&self.input))
+    }
+
+    /// The candidates of what is typed, a sentence's or a part's.
+    pub(super) fn ranking_now(&mut self) -> Ranking<'d> {
+        if self.sentence.held() {
+            return self.rank(&self.input.clone());
+        }
+        self.sentence.on = self.reads_sentence();
+        if self.sentence.on { self.rank_sentence() } else { self.rank(&self.input.clone()) }
+    }
+
+    /// A sentence is typed, and no part of it listed.
+    pub(super) fn whole_shown(&self) -> bool {
+        self.sentence.on && !self.sentence.held()
+    }
+
+    /// The text before, with the sentence before a part listed.
+    pub(super) fn ranked_before(&self) -> Text {
+        self.after_lead(self.predictions.ranked_after())
+    }
+
+    /// What the sentence model reads on from.
+    pub(super) fn read_before(&self) -> Text {
+        self.after_lead(self.predictions.context(self.learning))
+    }
+
+    fn after_lead(&self, mut before: Text) -> Text {
+        if let Some((lead, _)) = self.sentence.lead() {
+            before.extend_from_slice(lead);
+        }
+        before
+    }
+
+    fn word_of(&self, of: Of, text: &[u16], typed: usize, mut extra: f32) -> Word {
+        let l = self.language.as_ref().expect("a language");
+        let id = l.words.id(text);
+        let parts: Box<[i32]> = if id == NO_WORD {
+            l.words.boundaries(text).windows(2).map(|w| l.words.id(&text[w[0]..w[1]])).collect()
+        } else {
+            Box::new([])
+        };
+        let unknown = parts.iter().filter(|&&p| p == NO_WORD).count() as f32;
+        extra += unknown * (UNKNOWN - l.words.model().score1(NO_WORD));
+        let way = self.way_of(&of, typed);
+        Word { of, id, parts, extra, way }
+    }
+
+    fn way_of(&self, of: &Of, typed: usize) -> Way {
+        let Of::Entry(i) = of else { return Way::Only };
+        let (table, i) = (&self.table, *i as usize);
+        let (text, code) = (table.text(i), table.code(i));
+        if table.code_of(&text).is_some_and(|c| c.len() > typed) {
+            return Way::Short;
+        }
+        let first = |n: usize| Some(table.table().exact_range(&code[..n])).filter(|r| !r.is_empty()).map(|r| r.start);
+        let shorter = (1..typed.min(code.len())).any(|n| first(n).is_some_and(|f| table.text(f) == text));
+        if shorter { Way::Whole } else { Way::Only }
+    }
+
+    // the codes [keys] of several letters may be
+    fn live(&mut self, grouping: &Grouping, keys: &[u16]) -> Vec<Live> {
+        let saved = self.saved.by_code();
+        let from = Lexicon {
+            grouping,
+            table: &self.table,
+            wildcard: self.options.matching_key,
+            saved: &saved,
+            shared: &*self.shared,
+        };
+        let searches = &mut self.sentence.searches;
+        let at = if keys.len() > 1 { searches.iter().position(|s| s.leads_to(keys)) } else { None };
+        let mut search = at.map_or_else(Search::default, |at| searches.remove(at));
+        let live = search.of(keys, &from).coded.clone();
+        searches.push(search);
+        if searches.len() > self.table.max_length {
+            searches.remove(0);
+        }
+        live
+    }
+
+    // the words [run]'s keys may be, the likeliest [WORDS]
+    fn words_of(&mut self, run: &[Cell]) -> Vec<Word> {
+        let keys: Text = run.iter().map(|c| c.key).collect();
+        let taps: Taps = run.iter().map(|c| c.tap.clone()).collect();
+        let saved = self.saved.by_code();
+        let mut codes: Vec<Text> = Vec::new();
+        let mut entries: Vec<Range<usize>> = Vec::new();
+        if let Some(grouping) = self.options.grouping.clone() {
+            // of a wildcard nothing: it is none in a sentence
+            if self.options.matching_key.is_some_and(|w| keys.contains(&w)) {
+                return Vec::new();
+            }
+            for live in self.live(&grouping, &keys) {
+                entries.push(exact(&self.table, &live, keys.len()));
+                codes.push(live.code);
+            }
+        } else {
+            entries.push(self.table.table().exact_range(&keys));
+            codes.push(keys.clone());
+        }
+        let here = self.keyed(&self.filed(&keys));
+        let blocked = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
+        let shown = |t: &[u16]| !self.hidden(&blocked, t) && !self.shared.blocked(t);
+        // what is out of the table is under its longest code alone
+        let kept = codes.iter().flat_map(|c| saved.get(c).into_iter().flatten().map(|t| (c.clone(), t.clone())));
+        let others = self.shared.under(&codes).into_iter().filter(|(c, t)| !is_saved(&saved, c, t));
+        let mut words: Vec<(Of, Text, bool)> = kept
+            .chain(others)
+            .filter(|(_, t)| shown(t))
+            .map(|(c, t)| (Of::Outside(Rc::new((c, t.clone()))), t, true))
+            .collect();
+        for entries in entries {
+            let texts = entries.map(|i| (i, self.table.text(i))).filter(|(_, t)| shown(t));
+            words.extend(texts.enumerate().map(|(at, (i, t))| (Of::Entry(i as u32), t, at == 0)));
+        }
+        let l = self.language.as_ref().expect("a language");
+        if words.len() > WORDS {
+            let texts: Vec<Text> = words.iter().map(|w| w.1.clone()).collect();
+            let mut scored: Vec<_> = l.log_probs_alone(&texts).into_iter().zip(words).collect();
+            if keys.len() < self.table.max_length {
+                scored.iter_mut().filter(|(_, w)| !w.2).for_each(|(s, _)| *s += NOT_FIRST);
+            }
+            scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+            scored.truncate(WORDS);
+            words = scored.into_iter().map(|(_, w)| w).collect();
+        }
+        let tapped = taps.iter().any(|t| !t.is_empty());
+        let word = |(of, text, first): (Of, Text, bool)| {
+            let mut extra = 0.0;
+            if !first && self.table.code_of(&text).is_some_and(|c| c.len() > keys.len()) {
+                extra += NOT_FIRST;
+            }
+            if l.coarse.as_ref().is_some_and(|c| c.has_text(&text)) && !self.typed_before(&text) {
+                extra += CoarseWords::PENALTY;
+            }
+            let word = self.word_of(of, &text, keys.len(), extra);
+            let place = self.options.grouping.as_ref().filter(|_| tapped);
+            let off = place.map_or(0.0, |g| against(&g.letters, &keys, &taps, &word.code(&self.table)));
+            Word { extra: word.extra - off, ..word }
+        };
+        words.into_iter().map(word).collect()
+    }
+
+    fn typed_before(&self, text: &[u16]) -> bool {
+        self.language.as_ref().is_some_and(|l| l.user.with(|u| u.is_some_and(|u| u.typed_text(text))))
+    }
+
+    // each of [words] after the two words [after], the user's counted
+    fn scores(&self, words: &[&Word], after: (i32, i32)) -> Vec<f32> {
+        let l = self.language.as_ref().expect("a language");
+        l.user.with(|user| match user.filter(|_| l.scored_by_user) {
+            Some(u) => {
+                let scorer = UserScorer::new(l.words.model(), u, DEFAULT_WEIGHT);
+                words.iter().map(|w| w.score(&scorer, after)).collect()
+            }
+            None => words.iter().map(|w| w.score(l.words.scorer(), after)).collect(),
+        })
+    }
+
+    // reads what is typed and lists it
+    fn rank_sentence(&mut self) -> Ranking<'d> {
+        let table = self.table.clone();
+        let longest = table.max_length;
+        let cells = self.sentence.cells(&self.input, &self.taps);
+        for run in self.sentence.graph.unknown(&cells, longest) {
+            let words = self.words_of(&run);
+            self.sentence.graph.tell(&run, words);
+        }
+        let l = self.language.as_ref().expect("a language");
+        let before = previous(&l.words.last_two(&self.ranked_before()));
+        let mut graph = std::mem::take(&mut self.sentence.graph);
+        let from = self.sentence.begun(self.input.len());
+        l.user.with(|user| match user.filter(|_| l.scored_by_user) {
+            Some(u) => {
+                let scorer = UserScorer::new(l.words.model(), u, DEFAULT_WEIGHT);
+                graph.read(cells, before, longest, &scorer);
+            }
+            None => graph.read(cells, before, longest, l.words.scorer()),
+        });
+        let sentences = self.sentences_of(&graph, &table);
+        let mut listed: Vec<Listed> = Vec::new();
+        self.sentence.row = sentences.first().map(|s| s.words.clone()).unwrap_or_default();
+        let end = self.input.len();
+        let part = |words: &[(usize, usize, Word)]| -> (Text, Vec<_>) {
+            let words: Vec<_> = words.iter().filter(|w| w.0 >= from).cloned().collect();
+            (words.iter().flat_map(|w| w.2.text(&table)).collect(), words)
+        };
+        for s in sentences.into_iter().take(SENTENCES) {
+            let (text, words) = part(&s.words);
+            listed.push(Listed { text, to: end, words, left: Text::new() });
+        }
+        for (reading, left) in self.unfinished(&graph, &table) {
+            let (text, words) = part(&reading.words);
+            listed.push(Listed { text, to: end, words, left });
+        }
+        for to in (from + 1..=(from + longest).min(end)).rev() {
+            let mut words: Vec<&Word> = graph.words_at(from, to).iter().collect();
+            // one or two keys' as they are listed alone
+            if to - from > SHORT || self.options.grouping.is_some() {
+                let after = graph.last_words(from);
+                let mut scored: Vec<_> = self.scores(&words, after).into_iter().zip(words).collect();
+                scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+                words = scored.into_iter().map(|w| w.1).collect();
+            }
+            let head = |w: &Word| Listed { text: w.text(&table), to, words: vec![(from, to, w.clone())], left: vec![] };
+            listed.extend(words.into_iter().map(head));
+        }
+        let mut seen = HashSet::new();
+        listed.retain(|l| seen.insert(l.text.clone()));
+        self.sentence.graph = graph;
+        let items: Vec<Item> = listed.iter().map(|l| Item::outside((Text::new(), l.text.clone()))).collect();
+        self.sentence.listed = listed;
+        let shown = (0..items.len()).collect();
+        let order = MergedOrder::new(Vec::new(), Box::new(std::iter::empty()), true);
+        let found = Found::new(items, Vec::new(), 0, Vec::new());
+        let source = Source { found, order, front: None, shown, shown_at: 0, next: 0, rest: None };
+        Ranking::new(Some(source), HashSet::new(), Text::new(), Vec::new())
+    }
+
+    // the sentences read, the model's choice first
+    fn sentences_of(&mut self, graph: &Graph, table: &TableDictionary) -> Vec<Reading> {
+        let mut all = graph.readings(self.input.len(), usize::MAX, table);
+        all.iter_mut().for_each(|r| r.score -= MIXED * r.mixed() as f32);
+        all.sort_by(|a, b| b.score.total_cmp(&a.score));
+        all.truncate(READ_BY_MODEL);
+        let context = self.read_before();
+        if let Some(picker) = self.language.as_mut().and_then(|l| l.reranker.as_mut()).filter(|_| all.len() > 1) {
+            let texts: Vec<Text> = all.iter().map(|r| r.text(table)).collect();
+            let worth = |(r, t): (&Reading, &Text)| r.score + PICKED_CHAR * code_point_count(t) as f32;
+            let scores: Vec<f32> = all.iter().zip(&texts).map(worth).collect();
+            let first = picker.pick(&context, &texts, &scores);
+            all[..=first].rotate_right(1);
+        }
+        all
+    }
+
+    // sentences whose last code the keys only start, and what is left of it: the likeliest
+    fn unfinished(&mut self, graph: &Graph, table: &TableDictionary) -> Vec<(Reading, Text)> {
+        let end = self.input.len();
+        let mut all: Vec<(Reading, Text)> = Vec::new();
+        for from in end.saturating_sub(table.max_length - 1)..end - 1 {
+            let run = &graph.cells()[from..];
+            if run.iter().any(|c| c.chosen.is_some()) || run[1..].iter().any(|c| c.cut) {
+                continue;
+            }
+            let Some(start) = graph.readings(from, 1, table).pop() else { continue };
+            let keys: Text = run.iter().map(|c| c.key).collect();
+            let codes: Vec<Range<usize>> = match self.options.grouping.clone() {
+                Some(g) => self.live(&g, &keys).into_iter().map(|l| l.range).collect(),
+                None => vec![table.table().prefix_range(&keys)],
+            };
+            let l = self.language.as_ref().expect("a language");
+            if codes.iter().map(ExactSizeIterator::len).sum::<usize>() > LOOKED {
+                continue;
+            }
+            let after = graph.last_words(from);
+            let entries = codes.into_iter().flatten().filter(|&i| table.code_length(i) > keys.len());
+            let mut best: Vec<(f32, usize)> = entries
+                .map(|i| (i, l.words.id(&table.text(i))))
+                .filter(|&(_, id)| id != NO_WORD)
+                .map(|(i, id)| (l.words.model().score1(id), i))
+                .collect();
+            best.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let here = self.keyed(&self.filed(&keys));
+            let blocked = (l.blocked_under)(&here);
+            let coarse = |t: &[u16]| l.coarse.as_ref().is_some_and(|c| c.has_text(t));
+            let shown = |t: &[u16]| !self.hidden(&blocked, t) && !self.shared.blocked(t) && !coarse(t);
+            for (_, i) in best.into_iter().filter(|&(_, i)| shown(&table.text(i))).take(UNFINISHED) {
+                let word = self.word_of(Of::Entry(i as u32), &table.text(i), table.code_length(i), 0.0);
+                let score = start.score + self.scores(&[&word], after)[0];
+                let left = table.code(i)[keys.len()..].to_vec();
+                let mut words = start.words.clone();
+                words.push((from, end, word));
+                all.push((Reading { score, words }, left));
+            }
+        }
+        all.sort_by(|a, b| b.0.score.total_cmp(&a.0.score));
+        all.truncate(UNFINISHED);
+        all
+    }
+
+    /// The [limit] likeliest sentences of what is typed, first the one shown first.
+    pub fn sentences(&mut self, limit: usize) -> Vec<Text> {
+        if !self.whole_shown() {
+            return Vec::new();
+        }
+        let table = self.table.clone();
+        let graph = std::mem::take(&mut self.sentence.graph);
+        let read = self.sentences_of(&graph, &table);
+        self.sentence.graph = graph;
+        read.iter().take(limit).map(|r| r.text(&table)).collect()
+    }
+}
+
+// keys, picks and the code row of a sentence
+impl<'d> TableSession<'d> {
+    /// 分词 at the cursor.
+    pub(super) fn cut(&mut self) -> Snapshot {
+        let at = self.cursor;
+        let beside = self.sentence.pieces.iter().any(|p| p.from <= at && at <= p.to);
+        let guesses = !self.sentence.on && self.wild();
+        if at > 0 && !beside && !self.sentence.cuts.contains(&at) && self.guess_taken() {
+            // a code guessed at is one word already
+            if !guesses {
+                let place = self.sentence.cuts.partition_point(|&c| c < at);
+                self.sentence.cuts.insert(place, at);
+            }
+            self.update();
+        }
+        self.snapshot(Text::new(), true)
+    }
+
+    /// A code with a wildcard is its first candidate once something follows it, a sentence having none; false where it
+    /// has no candidate, or is not left yet.
+    pub(super) fn guess_taken(&mut self) -> bool {
+        if self.sentence.on || !self.wild() {
+            return true;
+        }
+        let first = self.at(0).filter(|i| !i.as_text() && self.cursor == self.input.len());
+        let Some(first) = first else { return false };
+        let piece = Piece { from: 0, to: self.input.len(), word: self.word_picked(&first), guessed: true };
+        self.sentence.pieces.push(piece);
+        true
+    }
+
+    /// Whether a sentence takes [c]: [LONGEST] keys, and no wildcard.
+    pub(super) fn sentence_takes(&self, c: u16) -> bool {
+        let past = self.sentence.on || self.input.len() >= self.table.max_length;
+        !past || self.input.len() < LONGEST && Some(c) != self.options.matching_key
+    }
+
+    /// A key went in at [at], or out of it.
+    pub(super) fn sentence_moved(&mut self, at: usize, on: bool) {
+        self.sentence.moved(at, on);
+        if !on
+            && let [piece] = self.sentence.pieces.as_slice()
+            && piece.guessed
+            && (piece.from, piece.to) == (0, self.input.len())
+        {
+            self.sentence.pieces.clear();
+        }
+    }
+
+    /// What a Backspace takes before a key: 分词, or the choice of the word before the cursor.
+    pub(super) fn sentence_undone(&mut self) -> bool {
+        let at = self.cursor;
+        if let Some(cut) = self.sentence.cuts.iter().position(|&c| c == at) {
+            self.sentence.cuts.remove(cut);
+            return true;
+        }
+        let Some(k) = self.sentence.pieces.iter().position(|p| p.to == at) else { return false };
+        self.release(k);
+        true
+    }
+
+    // the choice of the [k]th piece undone; its wildcard is none among other codes, so a guessed one goes with its keys
+    fn release(&mut self, k: usize) {
+        let Piece { from, to, guessed, .. } = self.sentence.pieces.remove(k);
+        if guessed && self.input.len() > to - from {
+            for _ in from..to {
+                self.input.remove(from);
+                self.taps.remove(from);
+                self.sentence.moved(from, false);
+            }
+            self.fixed.retain(|f| !(from..to).contains(&f.at));
+            self.fixed.iter_mut().filter(|f| f.at >= to).for_each(|f| f.at -= to - from);
+            self.cursor = if self.cursor >= to { self.cursor - (to - from) } else { self.cursor.min(from) };
+        }
+    }
+
+    fn word_picked(&self, item: &Item) -> Word {
+        let of = item
+            .index
+            .map_or_else(|| Of::Outside(Rc::new((item.code.clone(), item.text.clone()))), |i| Of::Entry(i as u32));
+        self.word_of(of, &item.text, item.code.len(), 0.0)
+    }
+
+    /// Takes [item] of a sentence's list, or a part's: what is put in, once every key has its word.
+    pub(super) fn sentence_pick(&mut self, item: &Item) -> Text {
+        if let Some(h) = self.sentence.held.take() {
+            let item = Item { text: self.filled_now(self.template_of(item), &item.text), ..item.clone() };
+            let word = self.word_picked(&item);
+            self.sentence.pieces.retain(|p| p.to <= h.from || h.to <= p.from);
+            let place = self.sentence.pieces.partition_point(|p| p.from < h.from);
+            let piece = Piece { from: h.from, to: h.to, word, guessed: false };
+            self.sentence.pieces.insert(place, piece);
+            self.let_go(h);
+            self.update();
+            return Text::new();
+        }
+        let Some(at) = self.sentence.listed.iter().position(|l| l.text == item.text) else { return Text::new() };
+        let listed = self.sentence.listed.swap_remove(at);
+        let begun = self.sentence.begun(self.input.len());
+        if listed.to < self.input.len() {
+            let (from, to, word) = listed.words.into_iter().next().expect("a word");
+            // what was chosen of the keys it takes goes with them
+            self.sentence.pieces.retain(|p| p.to <= from || to <= p.from);
+            let place = self.sentence.pieces.partition_point(|p| p.from < from);
+            self.sentence.pieces.insert(place, Piece { from, to, word, guessed: false });
+            self.cursor = self.input.len();
+            self.update();
+            return Text::new();
+        }
+        let table = self.table.clone();
+        let first = self.sentence.pieces.iter().filter(|p| p.to <= begun);
+        let mut text: Text = first.flat_map(|p| p.word.text(&table)).collect();
+        text.extend(listed.text);
+        self.clear();
+        self.wrote(&text, None, None);
+        text
+    }
+
+    /// What is left to type of the code of [item], of a sentence's list.
+    pub(super) fn sentence_hint(&self, item: &Item) -> Text {
+        let Some(l) = self.sentence.listed.iter().find(|l| l.text == item.text) else { return Text::new() };
+        match l.words.as_slice() {
+            // on keys of several letters the code says which letters were read
+            [(.., w)] if self.options.grouping.is_some() => w.code(&self.table),
+            _ => l.left.clone(),
+        }
+    }
+
+    fn let_go(&mut self, h: Held) {
+        let part = h.from..h.to;
+        // its letters told are the sentence's
+        let own = std::mem::replace(&mut self.input, h.input);
+        self.input[part.clone()].copy_from_slice(&own);
+        let own = std::mem::replace(&mut self.taps, h.taps);
+        self.taps.splice(part.clone(), own);
+        let told = std::mem::replace(&mut self.fixed, h.fixed);
+        self.fixed.retain(|f| !part.contains(&f.at));
+        self.fixed.extend(told.into_iter().map(|f| Fixed { at: f.at + h.from, ..f }));
+        self.cursor = h.cursor;
+    }
+
+    /// The whole sentence is listed again; whether a part was.
+    pub(super) fn leave_part(&mut self) -> bool {
+        let Some(h) = self.sentence.held.take() else { return false };
+        self.let_go(h);
+        self.update();
+        true
+    }
+
+    /// A Backspace with a part listed: the choice made of it is undone, and the sentence is listed again.
+    pub(super) fn part_undone(&mut self) -> bool {
+        let Some((from, to)) = self.sentence.held.as_ref().map(|h| (h.from, h.to)) else { return false };
+        self.leave_part();
+        if let Some(k) = self.sentence.pieces.iter().position(|p| (p.from, p.to) == (from, to)) {
+            self.release(k);
+        }
+        true
+    }
+
+    // the [k]th word shown alone
+    fn hold(&mut self, k: usize) {
+        let Some(&(from, to, _)) = self.sentence.row.get(k) else { return };
+        let table = self.table.clone();
+        let before = &self.sentence.row[..k];
+        let lead: Text = before.iter().flat_map(|w| w.2.text(&table)).collect();
+        let lead_word = before.last().map(|w| w.2.text(&table)).unwrap_or_default();
+        let input = std::mem::take(&mut self.input);
+        let taps = std::mem::take(&mut self.taps);
+        self.input = input[from..to].to_vec();
+        self.taps = taps[from..to].to_vec();
+        let fixed = std::mem::take(&mut self.fixed);
+        let own = fixed.iter().filter(|f| (from..to).contains(&f.at));
+        self.fixed = own.map(|f| Fixed { at: f.at - from, key: f.key, tap: f.tap.clone() }).collect();
+        let cursor = std::mem::replace(&mut self.cursor, to - from);
+        self.sentence.held = Some(Held { from, to, input, taps, fixed, cursor, lead, lead_word });
+        self.search.get_mut().clear();
+        self.update();
+    }
+
+    /// A tap on place [at] of the row lists the word there; on the one listed, the sentence again.
+    pub(super) fn tap_sentence(&mut self, at: usize) -> Snapshot {
+        let places = self.row_shown().1;
+        let held = self.sentence.held.as_ref().map(|h| h.from);
+        self.leave_part();
+        match places.syllable_at(at) {
+            Some(from) if held != Some(from) => {
+                if let Some(k) = self.sentence.row.iter().position(|w| w.0 == from) {
+                    self.hold(k);
+                }
+            }
+            Some(_) => {}
+            None => return self.cursor_in_sentence(at),
+        }
+        self.snapshot(Text::new(), true)
+    }
+
+    /// The cursor to place [at] of the row.
+    pub(super) fn cursor_in_sentence(&mut self, at: usize) -> Snapshot {
+        self.leave_part();
+        let to = self.row_shown().1.input_at(at, 0).min(self.input.len());
+        self.cursor_to(to, false);
+        self.snapshot(Text::new(), true)
+    }
+
+    // to key [to], over a word chosen whole
+    fn cursor_to(&mut self, to: usize, back: bool) {
+        let inside = self.sentence.pieces.iter().find(|p| p.from < to && to < p.to);
+        self.cursor = inside.map_or(to, |p| if back { p.from } else { p.to });
+    }
+
+    pub(super) fn step_in_sentence(&mut self, by: i32) -> Snapshot {
+        self.leave_part();
+        let to = crate::session::Action::step_to(by, self.cursor, self.input.len());
+        self.cursor_to(to, by < 0);
+        self.snapshot(Text::new(), true)
+    }
+
+    /// How many words are chosen, and which of them is listed.
+    pub(super) fn sentence_pieces(&self) -> (usize, Option<usize>) {
+        let held = self.sentence.held.as_ref();
+        let at = held.and_then(|h| self.sentence.pieces.iter().position(|p| (p.from, p.to) == (h.from, h.to)));
+        (self.sentence.pieces.len(), at)
+    }
+
+    pub(super) fn sentence_keys(&self) -> usize {
+        self.sentence.held.as_ref().map_or(self.input.len(), |h| h.input.len())
+    }
+
+    // a word's keys as the first sentence reads them
+    fn letters_of(&self, from: usize, to: usize, word: &Word, input: &[u16]) -> Text {
+        match &self.options.grouping {
+            Some(_) => word.code(&self.table).into_iter().take(to - from).collect(),
+            None => input[from..to].to_vec(),
+        }
+    }
+
+    /// The letters of all the keys, as the first sentence reads them.
+    pub(super) fn sentence_letters(&self) -> Text {
+        let row = &self.sentence.row;
+        if row.is_empty() {
+            let letter = |&c: &u16| match self.options.grouping.as_ref().and_then(|g| g.letters.letters(c).first()) {
+                Some(&first) => first,
+                None => c,
+            };
+            return self.input.iter().map(letter).collect();
+        }
+        row.iter().flat_map(|(from, to, w)| self.letters_of(*from, *to, w, &self.input)).collect()
+    }
+
+    /// The code row: the first sentence's codes apart, a word chosen as itself, 分词 as `'`.
+    pub(super) fn row_shown(&self) -> (Text, PreeditPlaces) {
+        let s = &self.sentence;
+        let held = s.held.as_ref();
+        let input = held.map_or(&self.input, |h| &h.input);
+        let mut row = PlacesBuilder::default();
+        let mut end = 0;
+        let whole = [(0, input.len())];
+        let parts: Vec<(usize, usize, Option<&Word>)> = if s.row.is_empty() {
+            whole.iter().map(|&(a, b)| (a, b, None)).collect()
+        } else {
+            s.row.iter().map(|(a, b, w)| (*a, *b, Some(w))).collect()
+        };
+        let cut = |at: usize| s.cuts.contains(&at);
+        for (from, to, word) in parts {
+            if from > 0 {
+                row.add(&[if cut(from) { CUT } else { u16::from(b' ') }], end, end, true);
+            }
+            let start = row.text.len();
+            let chosen = s.pieces.iter().find(|p| (p.from, p.to) == (from, to));
+            match (chosen, word) {
+                (Some(p), _) => row.add(&p.word.text(&self.table), from, to, true),
+                (None, Some(word)) => {
+                    let listed = held.filter(|h| h.from == from && !self.fixed.is_empty());
+                    let letters =
+                        listed.map_or_else(|| self.letters_of(from, to, word, input), |_| self.letters_shown());
+                    row.add(&self.options.shown(&letters), from, to, false)
+                }
+                (None, None) => row.add(&self.options.shown(&self.sentence_letters()), from, to, false),
+            };
+            if word.is_some() {
+                row.syllables.push((start, row.text.len() - 1, from));
+            }
+            end = to;
+        }
+        if cut(end) {
+            row.add(&[CUT], end, end, true);
+        }
+        row.places(0, end)
+    }
+
+    /// [s] with the code row of a sentence in it.
+    pub(super) fn sentence_shown(&self, s: &mut Snapshot) {
+        let (text, places) = self.row_shown();
+        let held = self.sentence.held.as_ref();
+        s.preedit = text;
+        s.preedit_syllables = places.syllables.iter().map(|&(a, b, _)| (a as i32, b as i32)).collect();
+        let listed = held.and_then(|h| places.syllables.iter().position(|&(.., from)| from == h.from));
+        s.syllable_listed = listed.map_or(-1, |k| k as i32);
+        s.cursor = match listed {
+            Some(k) => places.syllables[k].1 as i32 + 1,
+            None if self.cursor < self.input.len() => places.preedit_at(self.cursor) as i32,
+            None => -1,
+        };
+        let keys = held.map_or(self.input.len(), |h| h.input.len());
+        let marks = self.marks_of(keys).into_iter().map(|(at, _)| at as usize);
+        let marks = marks.filter(|&at| !self.sentence.pieces.iter().any(|p| (p.from..p.to).contains(&at)));
+        s.preedit_marks = marks
+            .map(|at| {
+                let at = places.preedit_at(at + 1) as i32 - 1;
+                (at, at)
+            })
+            .collect();
+    }
+}

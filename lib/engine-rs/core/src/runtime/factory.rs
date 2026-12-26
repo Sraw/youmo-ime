@@ -239,6 +239,9 @@ fn made<'d>(
     Ok(if im::writes_on_keys(im) { Box::new(ink_over(made, s, parts)) } else { made })
 }
 
+/// 五笔's settings, 86's and 98's.
+const WUBI_GROUP: &str = "Wubi";
+
 /// `tableOptions(method, s)`: as [s] sets them; key labels only where the table has roots.
 pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     let mut o = (method.options)();
@@ -255,7 +258,8 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     if let Some(l) = labels.filter(|_| o.roots.is_some()) {
         o.key_labels = l;
     }
-    o
+    // the two it stands in for keep their values, for when it is off again
+    if t.sentence == Some(true) && method.group == WUBI_GROUP { o.in_sentences() } else { o }
 }
 
 /// What placing a table's guesses is told a character is worth (log10), measured with the sentence model.
@@ -296,7 +300,7 @@ fn table<'d>(
     if let Some(l) = &letters {
         options = on_keys(options, l);
     }
-    let look_up_key = options.look_up_key;
+    let (look_up_key, sentence) = (options.look_up_key, options.sentence);
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
     // 五笔拼音 mixes pinyin in, no lookup; made on first lookup: most tables never do
@@ -308,7 +312,8 @@ fn table<'d>(
         Some(Box::new(MadeOnUse::new(Box::new(make))))
     };
     let home = parts.session_user();
-    let language = table_language(im, s, parts, home.clone(), shelf);
+    let mut language = table_language(im, s, parts, home.clone(), shelf);
+    language.coarse = sentence.then(|| parts.coarse());
     let saved = if habits { t.saved.clone() } else { Rc::new(SavedPhrases::new(t.dictionary.clone(), u16s(im), None)) };
     let shared = Shared::new(t.clone(), parts.clone(), !habits);
     shared.prepare();
@@ -358,8 +363,9 @@ fn table<'d>(
         }
         Some(BlockScope::UnderCode)
     });
-    // a glide after a typed code picks its first candidate: the next code is the glide's
-    let g = GlideSession::new(session, Action::Pick(0), read).blocked(coarse_held_back(parts)).block_other(block_other);
+    // a glide after a typed code picks its first candidate: the next code is the glide's; in a sentence it goes on
+    let between = if sentence { Action::Step(i32::MAX) } else { Action::Pick(0) };
+    let g = GlideSession::new(session, between, read).blocked(coarse_held_back(parts)).block_other(block_other);
     Ok(Some(Box::new(g)))
 }
 
