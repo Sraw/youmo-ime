@@ -75,7 +75,7 @@ extension TypingUITests {
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
     // @Uat("TB-08", "TB-70", "TB-44", "TB-352")
     func testClipboard() {
-        launch(["-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["clip-back"].tap()
@@ -167,7 +167,7 @@ extension TypingUITests {
     /// A search's hit held: its card's menu, and the search stays open with its letters, up to date after each action.
     // @Uat("TB-379")
     func testClipboardSearchMenu() {
-        launch(["-testPanels", "YES", "-fillClips", "2"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "2"])
         panel("clipboard")
         XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5))
         app.buttons["clip-search"].tap()
@@ -210,7 +210,7 @@ extension TypingUITests {
     /// panel's next opening, as any copy, and compared there: the runner reading the pasteboard would be asked 允许粘贴.
     // @Uat("TB-403")
     func testPiecesCopied() {
-        launch(["-testPanels", "YES", "-fillClips", "1"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "1"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
         cell("clip-0").press(forDuration: 0.8)
@@ -305,7 +305,7 @@ extension TypingUITests {
     /// A copy of 20 MB, over ClipTake.pasteBytes, is told from its size, and the keyboard's process lives; its log says the
     /// memory.
     func testClipboardHuge() {
-        launch(level: "LOW", ["-testPanels", "YES", "-fillClips", "0"])
+        launch(level: "LOW", ["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0"])
         type("ni")
         app.buttons["key-space"].tap()
         let first = opened("preedit")
@@ -316,13 +316,15 @@ extension TypingUITests {
         XCTAssertTrue(app.staticTexts["内容太长，键盘不读，请用系统的粘贴"].waitForExistence(timeout: 20))
         step("61-huge-read")
         app.buttons["clip-back"].tap()
+        // it has the preedit's row while it stays
+        app.staticTexts["notice"].tap()
         XCTAssertEqual(opened("preedit").first, first.first, "the keyboard's process ended")
     }
 
     /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 tells where.
     // @Uat("QU-31")
     func testQuickInput() {
-        launch(["-testPanels", "YES", "-fillClips", "0"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0"])
         // in 词库与短语, as Android's
         open("settings-words")
         open("quickPhrases")
