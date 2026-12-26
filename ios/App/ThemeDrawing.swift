@@ -145,7 +145,7 @@ final class ThemeDrawing {
         if let text = layout.marks(punctuation: punctuation, swipes: swipes, lists: settings.lists ?? "", clock: clockNow(),
                                    on: [ways.up, ways.down, ways.left && !ways.glide, ways.right && !ways.glide], positions: places),
            var marks = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] {
-            if labelled, labels == "Roots" { marks["charShortcuts"] = false }
+            if labelled, labels == "Roots", !room.compact { marks["charShortcuts"] = false }
             marks["nineOne"] = nineOne(punctuation: punctuation, lists: settings.lists ?? "", scroll: settings.scroll, english: english, field: "")
             env["marks"] = marks
         }
@@ -156,6 +156,11 @@ final class ThemeDrawing {
         return Dictionary(scene.keys.compactMap { k in
             k.shortcut.map { ($0, KeyFates(up: k.fates[true].map(SwipeFate.init), down: k.fates[false].map(SwipeFate.init))) }
         }) { a, _ in a }
+    }
+
+    /// Whether [screen]'s keys are 紧凑's, which show no roots.
+    func compact(_ screen: CGSize, below: Double, style: SizeStyle) -> Bool {
+        style.room(screen: screen, below: below, theme: theme, syllables: false).compact
     }
 
     /// A long press's keys' width, height and text size, as the keyboard sizes them.

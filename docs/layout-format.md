@@ -112,7 +112,7 @@
 | `shortcut:press_z` | 按键：等于点一下那个键，接着正在打的往下打。能写的有 26 个字母 `press_a`…`press_z`，和 `press_u003b`（`;`）、`press_u0027`（`'`）、`press_u002a`（`*`）、`press_u002f`（`/`）；0.8.1 起认 |
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
-| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字（`ime-picker`、`quickphrase`、`unicode` 在鸿蒙版和 iPhone 版上还没有反应） |
+| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
 | `space-long-press`、`begin-selection-swipe`、`move-selection`、`delete-selection` | 长按空格、⌫ 左滑选字时 App 自己用的，读得进，布局里不用写 |
 | `picker:Emoji`、`picker:Emoticon`、`picker:Symbol` | 打开表情、颜文字、符号面板 |
 | `emoji-search:on`、`emoji-search:off` | 表情面板的搜索打开、关上；自己的布局用不上 |
@@ -178,10 +178,10 @@
 | --- | --- |
 | 五笔、五笔拼音 | a–y |
 | 自然码 | a–z |
-| 仓颉 | a–z、`*` |
-| 二笔 | a–z、`;`、`*` |
+| 仓颉 | a–z |
+| 二笔 | a–z、`;`、`,`、`.` |
 
-键点按打它们才算：`send="c"`，或「按键 `;`」「按键 `*`」（`shortcut:press_u003b`、`shortcut:press_u002a`），`when=` 里写 `table-extra=` 的也算；滑动、长按打出的不算，在 **按键字符和快捷键** 里自己设的也不算。连五笔的键都不全时，「用在…」里码表那一行是灰的，写着缺哪个键；只缺别的码表的键时，那几个码表还用全键盘，检查、导入页和「用在…」都说缺什么。
+键点按打它们才算：`send="c"`，或「按键 `;`」（`shortcut:press_u003b`），`when=` 里写 `table-extra=` 的也算；滑动、长按打出的不算，在 **按键字符和快捷键** 里自己设的也不算。连五笔的键都不全时，「用在…」里码表那一行是灰的，写着缺哪个键；只缺别的码表的键时，那几个码表还用全键盘，检查、导入页和「用在…」都说缺什么。仓颉和二笔的万能键 `*` 不算要的键：布局上没有 `*` 键照样能用，只是在那块键盘上点不出万能键。二笔有些编码里的 `/` 和 `'`，App 自己的键盘上也没有键，不算缺。
 
 主题包里带的键盘布局导入主题时转成自定义布局，规矩和上面一样：缺键只提醒、照样转（0.6.3 起；0.6.1、0.6.2 不转缺键的那块，这样的布局写 `min-app="0.6.3"`）。主题包里替换 App 键盘的注音、注音九键、手写和分组底排片段不是自定义布局，缺了 App 那块必需的键照旧不用，画 App 自带的。
 

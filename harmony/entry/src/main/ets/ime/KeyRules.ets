@@ -174,8 +174,8 @@ export function keypadBy(action: string): string | undefined {
 const COMMANDS: string[] = ['caps', 'caps:lock', 'panel-lock', 'panel-back', 'lang', 'sym:Clear', 'sym:Escape', 'layout:Text', 'layout:Number',
   'layout:Symbol'];
 
-/** Whether this keyboard does [action] on a tap, as KeyboardPage.act does. The 布局 page reads ffi-ohos layout_page.rs's
- *  copy of it (`acts`): change both together. */
+/** Whether this keyboard does [action] on a tap by itself. KeyboardActs.act also does layoutTap's words, which the native
+ *  library alone reads: the 布局 page's `acts` (ffi-ohos layout_page.rs) is this and layoutTap, change both together. */
 export function acts(action: string): boolean {
   return COMMANDS.includes(action) || typedBy(action) !== undefined || keypadBy(action) !== undefined;
 }

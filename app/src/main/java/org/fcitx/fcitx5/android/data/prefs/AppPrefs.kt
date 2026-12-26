@@ -423,6 +423,10 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val englishKeyboardLayout = string(ENGLISH_KEYBOARD_LAYOUT, "")
         val tableKeyboardLayout = string(TABLE_KEYBOARD_LAYOUT, "")
 
+        /** Each table's own keyboard, then its own layout ("": never chosen, [tableKeyboardLayout] says it), carried for backups: no page sets one yet. */
+        val eachTableKeyboard = TABLE_KEYBOARDS.map { string(it, "") }
+        val eachTableKeyboardLayout = TABLE_KEYBOARDS.map { string("${it}_layout", "") }
+
         /**
          * Which of the user's layouts each input method's keyboard choice lists ([OfferedLayouts]; "": never stored). Here, not in
          * [Internal], so the copy a direct boot reads is synced with the rest; read as stored ([offeredLayouts]), never through this.
@@ -1172,6 +1176,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         const val SHUANGPIN_KEYBOARD_LAYOUT = "shuangpin_keyboard_layout"
         const val ENGLISH_KEYBOARD_LAYOUT = "english_keyboard_layout"
         const val TABLE_KEYBOARD_LAYOUT = "table_keyboard_layout"
+        private val TABLE_KEYBOARDS = listOf("wubi_keyboard", "cangjie_keyboard", "ziranma_keyboard", "erbi_keyboard", "wubipinyin_keyboard")
         const val NUMBER_KEYBOARD_LAYOUT = "number_keyboard_layout"
         const val SYMBOLS_PANEL_LAYOUT = "symbols_panel_layout"
         const val KEYBOARD_LAYOUTS_OFFERED = "keyboard_layouts_offered"

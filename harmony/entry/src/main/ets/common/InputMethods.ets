@@ -179,7 +179,7 @@ export class TableSettings {
   }
 }
 
-export const KEY_LABELS: string[][] = [['None', '字母'], ['Names', '键名（王土大木工…）'], ['Roots', '全部字根']];
+export const KEY_LABELS: string[][] = [['None', '字母'], ['Names', '键名（王土大木工…）'], ['Roots', '全部字根（键盘高度紧凑时显示键名）']];
 const WUBI_LABELS: string[] = KEY_LABELS.map((l: string[]) => l[0]);
 export const TABLE_SETTINGS: TableSettings[] = [
   new TableSettings(WUBI, 'Wubi', WUBI_LABELS, ON_FIRST), new TableSettings(CANGJIE, 'Cangjie', ['Names', 'None'], OFF_FIRST),

@@ -329,6 +329,22 @@ mod tests {
         ),
         (
             "*",
+            "carried by backups: no page offers a table a keyboard of its own yet",
+            &[
+                "wubi_keyboard",
+                "cangjie_keyboard",
+                "ziranma_keyboard",
+                "erbi_keyboard",
+                "wubipinyin_keyboard",
+                "wubi_keyboard_layout",
+                "cangjie_keyboard_layout",
+                "ziranma_keyboard_layout",
+                "erbi_keyboard_layout",
+                "wubipinyin_keyboard_layout",
+            ],
+        ),
+        (
+            "*",
             "滑动方向's and 滑动图标的位置's, a row each",
             &[
                 "swipe_up",

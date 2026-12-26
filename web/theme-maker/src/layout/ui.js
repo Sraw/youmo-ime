@@ -203,8 +203,10 @@
     showProblems(r.problems);
     fillShape(r.info && r.info.family);
     const grouped = !!r.info && r.info.family === 'grouped';
-    $('grouped-note').hidden = !grouped;
-    if (grouped) $('grouped-note').textContent = '分组键盘：' + (r.report && [...(r.report.ims || [])].includes('shuangpin') ? (/<key\b[^>]*\sletters="[^"]*;/.test(xml) ? '拼音和双拼能用' : '拼音和双拼能用（微软双拼除外：没有 ; 键）') + '，英文不能用' : LE.MERGED);
+    const tables = r.info && r.info.family !== 'letters' ? LM.tablesWords(r.report) : '';
+    $('grouped-note').hidden = !grouped && !tables;
+    $('grouped-note').textContent = tables;
+    if (grouped) $('grouped-note').textContent = '分组键盘：' + (r.report && [...(r.report.ims || [])].includes('shuangpin') ? (/<key\b[^>]*\sletters="[^"]*;/.test(xml) ? '拼音和双拼能用' : '拼音和双拼能用（微软双拼除外：没有 ; 键）') + '，英文不能用' + (tables && '；' + tables) : LE.MERGED);
     stale = !r.scene;
     $('preview-stage').classList.toggle('stale', stale && !!shown);
     $('preview-stage').classList.toggle('empty', stale && !shown);

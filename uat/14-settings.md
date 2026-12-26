@@ -1780,6 +1780,22 @@
 - **预期**：每个键松开后，按键图片和后面的背景图都是原来的样子，不会剩一块纯色的方块；点编码以后整个键盘重画时也不少图。
 - **鸿蒙**：harness `CommonHarness/imagesAreWholeAfterAPressFadedOne`。
 
+### ST-720 [P1] 导入的布局：键点按写成命令或 code:
+- **前提**：B0-设置；一个 26 键改的布局，把逗号键换成一个自己的键（`id="cmd"`，不写 `shortcut=`；自带的打字键上写命令，这个布局用不了），它的 `send` 依次改成 `ime-picker`、`quickphrase`、`unicode`、`newline`、`shortcut:select_all`、`code:U+00E9`，每次导入都用在拼音上；框里有「字」。
+- **操作**：每个布局上先点 ⇧，再点那个键。
+- **预期**：依次是：弹出选输入法的菜单；进快速输入；进 Unicode；换行；选中「字」；打出 é（⇧ 点亮着也是 é，不是 É）。iPhone 的键盘不能全选，那一个改用 `shortcut:cursor_left`，光标左移。
+- **JVM**：`SceneKeyDefTest.eachWordIsTheActionTheOldKeysHad`；Rust `a_tap_runs_what_the_layout_format_says`。
+- **鸿蒙**：harness `BoardsHarness/anImportedLayoutsCommandsAreTapped`。
+- **iOS**：harness 测试 testAnImportedLayoutsCommandsAreTapped（KeysUatHarnessTests）。
+
+### ST-721 [P2] 导入的布局：横着的滑动列
+- **前提**：B0-设置；数字键盘改的布局，滑动列写 `direction="horizontal"`、`width="40"`、`show="3"`，用在数字键盘上。
+- **操作**：点 **123**，看滑动列；左右拖它；点其中一项；长按一项看菜单。
+- **预期**：几项并排，一次看见三个，左右滑，松手停在整格；点哪项打哪项；长按的菜单开在那一项上。
+- **JVM**：`CustomKeyboardTest.aTouchInTheColumnIsItsAloneAndTheSpaceStillMovesTheCursor`。
+- **鸿蒙**：harness `BoardsHarness/anImportedLayoutsScrollListMayGoAcross`（读得出方向）；画在哪、拖动、点按：`uat.py run --platform harmony --ids ST-721`（模拟器上导入 `uat-qwerty-scroll.layout`）。
+- **iOS**：harness 测试 testAnImportedLayoutsScrollListMayGoAcross（KeysUatHarnessTests）。
+
 ### ST-338 [P1] 鸿蒙：性能档位等选项很长的行，选项放在标题下面
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 通用输入**，看 **性能档位**；点它选 **中档**；再看 **候选词注音**，和 **输入法** 页五笔的 **按键显示**。

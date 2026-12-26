@@ -363,6 +363,18 @@ fn another_platform_skips_what_it_has_none_of_and_clears_by_the_writers_owns() {
 }
 
 #[test]
+fn a_backup_of_080_leaves_no_table_on_a_keyboard_of_its_own() {
+    let ph = phone();
+    let settings = br#"{"v":1,"values":{"table_keyboard_layout":"abc"}}"#;
+    let zip = written("ios", &[], vec![it("settings", "settings.json")], &[("settings.json", settings)]);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    assert_eq!(p.restore, [Restore { kind: ItemKind::Settings, count: 1, how: How::Merge }], "told as the file has it");
+    let json: serde_json::Value = serde_json::from_slice(&fs::read(staged(&ph, 0, "settings.json")).unwrap()).unwrap();
+    assert_eq!(json["values"]["wubi_keyboard"], "");
+    assert_eq!(json["values"]["table_keyboard_layout"], "abc");
+}
+
+#[test]
 fn settings_and_input_methods_are_this_phones_and_no_value_is_told() {
     let secret = "埋下的词";
     let settings = format!(

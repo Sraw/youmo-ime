@@ -1,7 +1,7 @@
 //! Kotlin LayoutCheckTest: one check for the app's import and the layout maker's page, its reports byte for byte.
 use std::path::PathBuf;
 use youmo_scene::layout::check::{self, Finding, Report, Sources};
-use youmo_scene::layout::{pack_layouts, reader};
+use youmo_scene::layout::{pack_layouts, reader, table_keys};
 
 fn src() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../keyboard-scene/src")
@@ -635,37 +635,32 @@ fn a_letters_board_is_told_which_key_of_which_table_it_lacks() {
         assert!(["pinyin", "shuangpin", "english"].iter().all(|im| r.ims.contains(&im.to_string())));
         told.iter().map(|w| w.args.join(" ")).collect()
     };
-    let both = ["engine-cangjie *", "engine-erbi ;*"];
+    let semicolon = vec!["engine-erbi ;"];
     assert!(lacks(&q).is_empty());
-    let neither = replace_key(&replace_key(&q, "semicolon", ""), "star", "");
-    assert_eq!(both.to_vec(), lacks(&neither));
-    assert_eq!(vec!["engine-erbi ;"], lacks(&replace_key(&q, "semicolon", "")));
-    assert_eq!(vec!["engine-cangjie *", "engine-erbi *"], lacks(&replace_key(&q, "star", "")));
+    assert_eq!(semicolon, lacks(&replace_key(&q, "semicolon", "")));
+    assert_eq!(vec!["engine-erbi ,"], lacks(&replace_key(&q, "comma", "")));
+    assert!(lacks(&replace_key(&q, "star", "")).is_empty(), "a wildcard is in no code");
     // 五笔 is typed without a z, 仓颉, 自然码 and 二笔 not; none without a c
     assert_eq!(
         vec!["engine-cangjie z", "engine-ziranma z", "engine-erbi z"],
         lacks(&q.replace("send=\"z\"", "send=\"commit:z\""))
     );
     assert_eq!(vec!["c"], lacks(&q.replace("send=\"c\"", "send=\"commit:c\"")));
-    let with = |keys: &str| replace_key(&replace_key(&q, "semicolon", keys), "star", "");
+    let with = |keys: &str| replace_key(&q, "semicolon", keys);
     let key = |id: &str, send: &str, more: &str| {
         format!("<key id=\"{id}\" label=\"1\" send=\"{send}\" width=\"0.5\" split=\"after\" {more}/>")
     };
     // tapped, the mark's key or 按键 as its tap, always there: not 微软's alone, nor in a row that is not
-    let star = key("x2", "shortcut:press_u002a", "");
-    assert!(lacks(&with(&(key("x1", ";", "") + &star))).is_empty());
-    let semicolon = vec!["engine-erbi ;"];
-    assert_eq!(semicolon, lacks(&with(&star)));
+    assert!(lacks(&with(&key("x1", ";", ""))).is_empty());
+    assert!(lacks(&with(&key("x1", "shortcut:press_u003b", ""))).is_empty());
     let some = "when=\"ime=shuangpin scheme-types=semicolon\"";
-    assert_eq!(semicolon, lacks(&with(&(key("x1", ";", some) + &star))));
+    assert_eq!(semicolon, lacks(&with(&key("x1", ";", some))));
     let row = format!("<row {some}>{}</row>\n</keyboard>", key("x1", ";", ""));
-    assert_eq!(semicolon, lacks(&with(&star).replace("</keyboard>", &row)));
+    assert_eq!(semicolon, lacks(&with("").replace("</keyboard>", &row)));
     // no swipe or long press of the file's counts, on a key of any name
-    let swiped = "swipe-up=\"shortcut:press_u003b\" swipe-down=\"shortcut:press_u002a\"";
-    let held = "long-press=\"shortcut:press_u003b\" swipe-up=\"shortcut:press_u002a\"";
-    for ways in [swiped, held] {
-        assert_eq!(both.to_vec(), lacks(&with(&key("x1", "1", ways))));
-        assert_eq!(both.to_vec(), lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
+    for ways in ["swipe-up=\"shortcut:press_u003b\"", "long-press=\"shortcut:press_u003b\""] {
+        assert_eq!(semicolon, lacks(&with(&key("x1", "1", ways))));
+        assert_eq!(semicolon, lacks(&with(&key("x1", "1", &format!("shortcut=\"mine/x\" {ways}")))));
     }
     assert!(!check(&own("nine")).warnings.iter().any(|w| w.key.starts_with("table-")));
 }
@@ -1159,5 +1154,24 @@ fn the_category_table_is_unicodes() {
     ];
     for (c, cat) in cases {
         assert_eq!(cat, of(c), "{:04X}", u32::from(c));
+    }
+}
+
+/// The same file holds the Kotlin check and the web page.
+#[test]
+fn each_table_is_told_the_keys_a_layout_lacks_the_same_everywhere() {
+    for line in test_data("layout-check/tables.tsv").lines().filter(|l| !l.starts_with('#')) {
+        let [board, puts, lacks] = line.split('\t').collect::<Vec<_>>()[..] else { panic!("{line}") };
+        let mut text = own(board);
+        for (from, to) in puts.split(" | ").filter_map(|p| p.split_once(" => ")) {
+            assert!(text.contains(from), "{line}");
+            text = text.replace(from, to);
+        }
+        let r = check(&text);
+        let said: Vec<&str> =
+            r.tables.iter().map(|(_, lacks)| if lacks.is_empty() { "-" } else { lacks.as_str() }).collect();
+        assert_eq!(lacks, if said.is_empty() { "none".into() } else { said.join(" ") }, "{line} {:?}", r.errors);
+        let ims: Vec<&str> = r.tables.iter().map(|(im, _)| *im).collect();
+        assert!(said.is_empty() || ims == table_keys::TABLES.map(|(im, _)| im));
     }
 }

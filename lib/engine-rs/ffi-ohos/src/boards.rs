@@ -43,6 +43,11 @@ pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> Strin
     format!("{layout:?}")
 }
 
+/// The keyboard [letters] ([shown]'s) gives way to while 快速输入 is open; itself where its keys type the keywords.
+pub fn in_quick_input(letters: &str) -> String {
+    format!("{:?}", layout_named(letters).in_quick_input())
+}
+
 /// The layout id [shown]'s board is drawn with (`board_styles`' boards).
 pub fn board_id(shown: &str) -> &'static str {
     layout_named(shown).board()
@@ -72,7 +77,7 @@ pub fn syllable_strip_dp(shown: &str) -> i32 {
 /// The keyboards [im] may choose from, as the settings store them.
 pub fn choices(im: &str, scheme: &str) -> Vec<String> {
     let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
-    im_keyboards::choices(im, scheme_in_app(scheme)).iter().filter_map(name).collect()
+    Chosen::default().choices(im, scheme_in_app(scheme)).iter().filter_map(name).collect()
 }
 
 /// The keyboard stored for 双拼 once [scheme] no longer offers the one chosen; none while it does.

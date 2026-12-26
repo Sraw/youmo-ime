@@ -998,7 +998,7 @@
     <string name="english_keyboard">鍵盤</string>
     <string name="english_keyboard_summary">螢幕上打英文用的鍵盤。實體鍵盤仍按字母打。</string>
     <string name="table_keyboard">鍵盤</string>
-    <string name="table_keyboard_summary">螢幕上打所有碼表輸入法用的鍵盤：全鍵盤，或帶 ; 和 * 鍵的自訂佈局。</string>
+    <string name="table_keyboard_summary">螢幕上打所有碼表輸入法用的鍵盤：全鍵盤，或給碼表打開的自訂佈局。</string>
     <string name="handwriting">手寫</string>
     <string name="handwriting_not_here">這裡不能手寫：英文和密碼框裡沒有手寫</string>
     <string name="handwriting_not_on_these">這裡不能手寫：數字、符號、表情、快速輸入、Unicode 和反查裡沒有手寫</string>

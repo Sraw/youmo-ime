@@ -63,6 +63,8 @@ pub struct Report {
     pub warnings: Vec<Finding>,
     pub family: Option<String>,
     pub ims: Vec<String>,
+    /// [table_keys::of].
+    pub tables: Vec<(&'static str, String)>,
     pub pads: Vec<String>,
     pub commits: Vec<String>,
     pub min_app: String,
@@ -268,6 +270,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
             warnings,
             family: None,
             ims: Vec::new(),
+            tables: Vec::new(),
             pads: Vec::new(),
             commits: Vec::new(),
             min_app: BASE_VERSION.into(),
@@ -301,6 +304,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
             warnings,
             family: Some(layout.family.clone()),
             ims: Vec::new(),
+            tables: Vec::new(),
             pads,
             commits: Vec::new(),
             min_app,
@@ -359,7 +363,8 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
         warnings.extend(shown.bottom_left);
     }
     let min_app = min_app_with_warnings(min_app, &warnings, layout.based_on.is_some());
-    Report { errors, warnings, family: Some(layout.family.clone()), ims, pads, commits, min_app }
+    let tables = table_keys::of(layout, &fragments);
+    Report { errors, warnings, family: Some(layout.family.clone()), ims, tables, pads, commits, min_app }
 }
 
 // a board lacking keys, one blank somewhere or with a row too wide, an older app refuses: the file says so. A theme's own

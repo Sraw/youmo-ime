@@ -58,23 +58,23 @@
 [[FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL], false, false, [CustomChoice(id=c, name=名 c, family=letters, basedOn=null, groups=[], drawn=true, tableKeys=abcdefghijklmnopqrstuvwxyz, stamp=1, pads=[], onSplit=Side)], true, ZHUYIN_NINE, ZHUYIN_NINE, null, null, [], [], [], [], [CustomChoice(id=c, name=名 c, family=letters, basedOn=null, groups=[], drawn=true, tableKeys=abcdefghijklmnopqrstuvwxyz, stamp=1, pads=[], onSplit=Side)], [], TypedWith(layout=ZHUYIN_NINE, scheme=null, groups=null), Shown(layout=ZHUYIN_NINE, custom=null), ZHUYIN_NINE, false]
 [[FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL], true, true, [CustomChoice(id=a, name=名 a, family=nine, basedOn=qwerty, groups=[qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m], drawn=true, tableKeys=abcdefghijklmnopqrstuvwxyz, stamp=0, pads=[full], onSplit=Side), CustomChoice(id=c, name=名 c, family=grouped, basedOn=k18, groups=[], drawn=true, tableKeys=abcdefghijklmnopqrstuvwxyz;*, stamp=0, pads=[], onSplit=Side)], true, ZHUYIN_FULL, NINE_KEYS, null, null, [table FULL], [table FULL], [table FULL], [table], [], [engine-pinyin], TypedWith(layout=ZHUYIN_FULL, scheme=null, groups=null), Shown(layout=ZHUYIN_FULL, custom=null), ZHUYIN_FULL, false]
 [[FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL], false, true, [CustomChoice(id=a, name=名 a, family=letters, basedOn=k14, groups=[qw, er], drawn=true, tableKeys=, stamp=2, pads=[full], onSplit=Side), CustomChoice(id=b, name=名 b, family=letters, basedOn=k18, groups=[qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m], drawn=true, tableKeys=, stamp=2, pads=[full], onSplit=Side), CustomChoice(id=c, name=名 c, family=grouped, basedOn=k18, groups=[qw, er], drawn=true, tableKeys=abcdefghijklmnopqrstuvwxyz;*, stamp=2, pads=[], onSplit=Side)], true, CUSTOM, FULL, null, null, [engine-shuangpin FULL, keyboard-us FULL], [engine-shuangpin KEYS14, keyboard-us FULL], [], [engine-shuangpin, keyboard-us], [CustomChoice(id=a, name=名 a, family=letters, basedOn=k14, groups=[qw, er], drawn=true, tableKeys=, stamp=2, pads=[full], onSplit=Side)], [engine-pinyin, engine-shuangpin, keyboard-us], TypedWith(layout=TEXT, scheme=null, groups=null), Shown(layout=TEXT, custom=null), TEXT, false]
-61-260 d1ce01018c030ba4
-261-460 3a242f885a61d3c1
-461-660 9d200f8b71673fac
-661-860 549dbdd02eb84e49
-861-1060 c6fe941cb16136bb
-1061-1260 20a6b25242f2cb29
-1261-1460 50492f10ea0192a5
-1461-1660 c591916520a09d5a
-1661-1860 0e25842e7201470a
-1861-2060 cec1fd5178ce9e7e
-2061-2260 247afdb7143b8b20
-2261-2460 4f5dad17a6ddebc3
-2461-2660 0d41299e0a73bf67
-2661-2860 8a203b126378ef34
-2861-3060 eb7800b34bbd08d7
-3061-3260 225a66831de949c8
-3261-3460 64d74e17b3c1a24e
+61-260 b5d27fbd0e03c419
+261-460 969f7b473e9862ca
+461-660 ce7a605cd0adf2e8
+661-860 89d432329dd64f40
+861-1060 2f1b71f2ba8642a5
+1061-1260 4aafdda85ca9981e
+1261-1460 76431f234a1c9ee8
+1461-1660 824e405d865bdc8c
+1661-1860 c39a662609e908dc
+1861-2060 0e6aed9e055dda17
+2061-2260 603657fd0d0f1095
+2261-2460 1bf9fdc092c12ea1
+2461-2660 07860c9841239f2a
+2661-2860 ca0f391206f7537c
+2861-3060 e460d371b5444146
+3061-3260 e006505032a57dc7
+3261-3460 00569000437b08bd
 3461-3660 0cb86d6f7a474c6f
 3661-3860 379c86c02bd63e7a
-3861-4000 b161ae30563ad35f
+3861-4000 c0ef999a880d8c81

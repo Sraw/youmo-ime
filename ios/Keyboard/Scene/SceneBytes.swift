@@ -144,6 +144,8 @@ struct SlotNode {
     // a scroll slot's list and how many of its items are in view at once
     var list: String?
     var show: Int
+    /// A scroll slot's items go side by side, scrolled left and right.
+    var across = false
 
     /// Where a list over it shows its items, not in the keys' gap around it, as Android's ScrollColumn padded by the
     /// gap: its fills (the look's face and depth), else its border line, else the slot inset by the gap [keys] are
@@ -467,9 +469,9 @@ struct SceneBytes {
         let ops = try ops()
         if try u8() != 0 { _ = (try argb(), try f64()) } // ink
         let list = try optStr()
-        _ = try u8() // direction
+        let across = try u8() == 1
         let show = Int(try i32())
-        return SlotNode(kind: kind, id: id, bounds: bounds, ops: ops, list: list, show: show)
+        return SlotNode(kind: kind, id: id, bounds: bounds, ops: ops, list: list, show: show, across: across)
     }
 
     private mutating func problems() throws -> [(line: Int32, message: String)] {

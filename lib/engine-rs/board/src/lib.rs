@@ -82,6 +82,7 @@ pub mod keyboard_style;
 pub mod last_commit;
 pub mod layout_page;
 pub mod layout_switch;
+pub mod layout_tap;
 pub mod layout_texts;
 pub mod letter_board;
 pub mod letter_keys;

@@ -810,6 +810,16 @@ final class SceneView: UIView {
             shortcut(String(send.dropFirst("shortcut:".count)))
             return
         }
+        switch layoutTap(action: send) {
+        case let .command(name):
+            gesture(.command(name))
+            return
+        // as written whatever Shift is
+        case .code:
+            tapped(send, nil)
+            return
+        case nil: break
+        }
         if send == "panel-lock" {
             // a letter layout's locks nothing
             if board == "Number" {
@@ -972,11 +982,12 @@ final class SceneView: UIView {
         }
         for slot in scene.slots where slot.kind == "scroll" {
             guard let at = frame(slot), !columnItems(slot.list).isEmpty else { continue }
-            place(column: slot.list, nine: false, show: Int(max(1, slot.show)), in: face(slot), slot: at, was: lastColumns)
+            place(column: slot.list, nine: false, show: Int(max(1, slot.show)), in: face(slot), slot: at, across: slot.across,
+                  was: lastColumns)
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
             place(column: shownBoard == "EnglishNine" ? "nine-english" : nil, nine: true, show: Self.nineShow, in: face(slot),
-                  slot: at, was: lastColumns)
+                  slot: at, across: false, was: lastColumns)
         }
         for c in lastColumns where !columns.contains(where: { $0.key == c.key }) { live.none("column \(c.key)") }
         if let panel { slotViews = [panel] }
@@ -1053,10 +1064,12 @@ final class SceneView: UIView {
     }
 
     // the same column drawn again is kept, a finger dragging it too
-    private func place(column list: String?, nine: Bool, show: Int, in inside: CGRect, slot: CGRect, was: [Column]) {
+    private func place(column list: String?, nine: Bool, show: Int, in inside: CGRect, slot: CGRect, across: Bool,
+                       was: [Column]) {
         let key = "\(shownBoard) \(columns.count)"
-        let c = was.first { $0.key == key && $0.list == list && $0.view.sits(inside, slot: slot) }
-            ?? made(Column(key, list, nine: nine, SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(show), slot: slot)), show)
+        let c = was.first { $0.key == key && $0.list == list && $0.view.sits(inside, slot: slot, across: across) }
+            ?? made(Column(key, list, nine: nine, SlotList(frame: inside, lanes: 1, rowHeight: (across ? inside.width : inside.height) / CGFloat(show),
+                                                           slot: slot, across: across)), show)
         columns.append(c)
         slotViews.append(c.view)
         fill(c)

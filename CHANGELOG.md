@@ -89,7 +89,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
 - **主题能调工具栏图标的大小**：每个按钮的图标单独设，也能一起设，原来大小的 80%–140%；按钮的位置、点按范围和栏高不变，放不下时自动缩小。主题制作页在 **更多 → 候选栏 → 工具栏按钮** 里拖（[写法](docs/theme-format.md#属性)）。旧版 App 照常导入这样的主题，图标是原来的大小。安卓、鸿蒙、iPhone 都有；iPhone 上要打开 **工具栏占满编码行** 才放得大，调小不用。大小和颜色都能按横屏、紧凑、无边框、深色另写；iPhone 工具栏图标（连同 ⌄ 和 ×）的颜色从此也按主题的 `toolbar` `icon-color`，鸿蒙的候选栏也认横屏、紧凑、无边框的样式。
 - **导入的布局只管键在哪、什么样、点一下打什么**：长按、滑动、双击和角标都在 App 的 **按键字符和快捷键** 里设，布局文件里写的不再起作用，导入时说一句。升级时，你手机上布局里写好的长按、滑动自动存进 App 的设置，恢复 0.8.0 的备份也一样。这几样存不进去，升级后就没有了：没有按键名的键上写的（App 里也设不了，要先在做布局的网页给键起名），长按打开的命令和菜单，双击，还有 App 设置里没有的动作。自己起名的字母键，长按、滑动、角标默认和 App 里同一个字母的键一样。做布局的网页也去掉了这些项。安卓、鸿蒙、iPhone 一样。
-- **缺几个键的布局也能给码表用了**：按每个码表自己要的键算：五笔只要 a–y，自然码 a–z，仓颉再加 `*`，二笔再加 `;` 和 `*`。以前缺 `;` 或 `*` 的，所有码表都不能用。缺哪个键、哪个码表不能用，导入时、**用在…** 里和做布局的网页都写着。
+- **缺几个键的布局也能给码表用了**：按每个码表自己要的键算：五笔只要 a–y，自然码和仓颉 a–z，二笔再加 `;`、`,` 和 `.`；没有 `*` 键也能用，只是点不出万能键。以前缺 `;` 或 `*` 的，所有码表都不能用。缺哪个键、哪个码表不能用，导入时、**用在…** 里和做布局的网页都写着。
 - **布局能放更多键**：一块最多 300 个键、300 个直接打出文字的键（以前 150、100），文件最大 128 KB；滑动列能放多条、每条显示更多项；一行的键加起来太宽时自动压窄，不再拒绝导入。用到这些的布局旧版 App 会说需要更新。
 - **主题写给候选栏、编码行和面板的样子，鸿蒙和 iPhone 也照着画**：候选的底色、圆角、字体、序号，编码的颜色和光标，工具栏按钮的底和亮着的颜色，剪贴板的卡片和「最近」「收藏」、文本编辑、单手模式旁边的按钮，都和安卓一样；鸿蒙的语音面板也是。以前 iPhone 只换颜色，鸿蒙用墨灰、清心、素雅时几乎看不出哪个工具栏按钮开着。主题换的图标，iPhone 的工具栏和面板、鸿蒙的文本编辑也用上了。
 - **iPhone 的第一个候选和别的候选一个颜色**：以前总用强调色；现在和安卓一样，主题写了才不同，想看出空格上屏哪个就打开 **首选加底色**。
@@ -275,6 +275,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：输入引擎没能加载时，首页和 **资源包** 页不再说还没有文字包；资源包页在问要不要替换时去恢复备份，会说先去那里选。
 - iPhone、鸿蒙：打着拼音时滑「收起键盘」「切键盘」，拼音不再丢，先上屏第一个候选。打着字从 ⋯ 里换成九键或换回 26 键，字母不再跑进输入框，和安卓一样清掉（换成别的键盘也一样）。
 - iPhone：键盘说提示时（如没开「允许完全访问」的那句，停 8 秒），下面的工具栏还在、能点，⋯ 也打得开；以前整条工具栏会不见，要等提示收起。
+- **鸿蒙、iPhone：注音、笔画、乱序17 上打开快速输入，键盘换成 26 键**，能打英文关键词了，退出后换回原来的键盘。和安卓一样。
+- **鸿蒙、iPhone：导入的布局里，这些键点了有反应了**：换输入法、快速输入、Unicode、换行，和原样打出一个字符的键（`code:`，不随 Shift 变）。左右滑的滑动列也照布局画成横的，以前画成竖的。
+- 鸿蒙、iPhone：五笔选了 **全部字根**、键盘高度是 **紧凑** 时，键上改显示键名，字根不再挤成一团；换回别的高度又是全部字根。和安卓一样。
 
 ### Main changes
 
@@ -494,6 +497,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: with the input engine not loaded, the home page and **Resource packs** no longer say there is no text pack; a backup restored while that page asks whether to replace a pack says to answer it first.
 - iPhone, HarmonyOS: a swipe for 收起键盘 or 切键盘 over half-typed pinyin puts its first candidate in; it was lost before. Changing between 26 keys and nine from ⋯ mid-word no longer drops the letters into the box: the word is cleared, as on Android, and so for any other keyboard.
 - iPhone: while the keyboard says a notice (that Allow Full Access is off, for one, 8 seconds), the toolbar under it stays and is tapped, ⋯ too; it used to go till the notice did.
+- **HarmonyOS, iPhone: quick input opened on Zhuyin, stroke or Luan17 keys changes to the 26 keys**, so its English keywords can be typed, and goes back when you leave it. As on Android.
+- **HarmonyOS, iPhone: more keys of an imported layout work when tapped**: choosing an input method, quick input, Unicode, a new line, and a key that types one character as it is (`code:`, whatever Shift is). A scroll list that goes left and right is drawn that way too, no longer up and down.
+- HarmonyOS, iPhone: Wubi's **全部字根** at the **紧凑** keyboard height shows the key names, where the roots were squeezed together; at any other height the roots are back. As on Android.
 
 ---
 

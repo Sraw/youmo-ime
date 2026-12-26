@@ -595,7 +595,7 @@ struct KeyboardPage {
     const vp = (b: Box): Box => new Box(ui.px2vp(b.left), ui.px2vp(b.top), ui.px2vp(b.right), ui.px2vp(b.bottom));
     this.wideColumns = (this.wideScene?.slots ?? []).filter((s) => s.kind === 'scroll')
       .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(nodes)), scrollShown(settings, 'scroll', s.list,
-        this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+        this.shown.field, '', false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1), s.across));
     this.speak();
     this.drawWide();
     LIVE.show('wide', this.wideTurns?.templates() ?? [], this.wideTurns?.clock ?? 0, () => {
@@ -1280,7 +1280,7 @@ struct KeyboardPage {
     CANDIDATES.panel(this.gridSlot !== undefined);
     this.scrollColumns = scene.slots.filter((s) => s.kind === 'scroll')
       .map((s) => new ScrollSide(vp(s.bounds), vp(s.face(scene.keys)), scrollShown(settings, 'scroll', s.list,
-        this.shown.field, ime, false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1)));
+        this.shown.field, ime, false, punctuation, Typing.inPassword()) ?? [], Math.max(1, s.show ?? 1), s.across));
     this.tellColumns();
     this.placeSplit();
     this.speak();
@@ -1994,8 +1994,8 @@ struct KeyboardPage {
             .fontColor(this.color('altKeyText'))
             .textAlign(TextAlign.Center)
             .maxLines(1)
-            .width('100%')
-            .height((side.face.bottom - side.face.top) / side.show)
+            .width(side.across ? (side.face.right - side.face.left) / side.show : '100%')
+            .height(side.across ? '100%' : (side.face.bottom - side.face.top) / side.show)
             .stateStyles({
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
@@ -2006,6 +2006,7 @@ struct KeyboardPage {
         }
       }, (cell: ScrollCell, i: number) => `${i}:${cell.template || cell.label}:${cell.how}`)
     }
+    .listDirection(side.across ? Axis.Horizontal : Axis.Vertical)
     .position({ x: side.at.left, y: side.at.top })
     .width(side.at.right - side.at.left)
     .height(side.at.bottom - side.at.top)
@@ -2015,7 +2016,7 @@ struct KeyboardPage {
     .edgeEffect(EdgeEffect.None)
     .onTouchIntercept((e: TouchEvent) => this.gapTouched(at, e))
     .onClick((e: ClickEvent) => {
-      const i = this.gapItem(at, side.cells.length, Math.max(1, side.show), e.y);
+      const i = this.gapItem(at, side.cells.length, Math.max(1, side.show), side.across ? e.x : e.y);
       if (i >= 0) {
         this.columnPicked(side.cells[i]);
       }
@@ -2030,13 +2031,32 @@ struct KeyboardPage {
     if (at === undefined) {
       return;
     }
-    const h = (at.bottom - at.top) / show;
+    const h = this.columnLength(side, at) / show;
     const scroller = this.columnScroller(side);
-    const now = scroller.currentOffset().yOffset;
+    const now = this.columnScrolled(side);
     const to = scrollRestItem(now, h, count, show) * h;
     if (Math.abs(to - now) > 0.5) {
-      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: Typing.settingsNow().fx.lasts(COLUMN_REST_MS) } });
+      const across = this.columnAcross(side);
+      scroller.scrollTo({ xOffset: across ? to : 0, yOffset: across ? 0 : to, animation: { duration: Typing.settingsNow().fx.lasts(COLUMN_REST_MS) } });
     }
+  }
+
+  // a column is one line of items, down or across: its box's start and length that way, and how far it is scrolled
+  private columnAcross(side: number): boolean {
+    return side !== NINE_COLUMN && (this.columnOf(side)?.across ?? false);
+  }
+
+  private columnStart(side: number, b: Box): number {
+    return this.columnAcross(side) ? b.left : b.top;
+  }
+
+  private columnLength(side: number, b: Box): number {
+    return this.columnAcross(side) ? b.right - b.left : b.bottom - b.top;
+  }
+
+  private columnScrolled(side: number): number {
+    const by = this.columnScroller(side).currentOffset();
+    return this.columnAcross(side) ? by.xOffset : by.yOffset;
   }
 
   // a scroll column's item tapped: typed as it is
@@ -2055,19 +2075,20 @@ struct KeyboardPage {
     const at = this.columnAt(side);
     // the finger that came down, not another held on a key
     const t: TouchObject | undefined = e.changedTouches[0] ?? e.touches[0];
-    return face !== undefined && at !== undefined && t !== undefined && inGap(t.y, at.top, face.top, face.bottom - face.top) ?
+    return face !== undefined && at !== undefined && t !== undefined &&
+      inGap(this.columnAcross(side) ? t.x : t.y, this.columnStart(side, at), this.columnStart(side, face), this.columnLength(side, face)) ?
       HitTestMode.Block : HitTestMode.Default;
   }
 
-  // the item a tap at [y] (from the list's top) in a column's gap picks: ColumnGap's gapItem; -1 for none
+  // the item a tap at [y] (from the list's start) in a column's gap picks: ColumnGap's gapItem; -1 for none
   private gapItem(side: number, count: number, show: number, y: number): number {
     const face = this.columnFace(side);
     const at = this.columnAt(side);
     if (face === undefined || at === undefined) {
       return -1;
     }
-    const off = this.columnScroller(side).currentOffset().yOffset;
-    return columnGapItem(y, at.top, face.top, face.bottom - face.top, off, show, count);
+    return columnGapItem(y, this.columnStart(side, at), this.columnStart(side, face), this.columnLength(side, face),
+      this.columnScrolled(side), show, count);
   }
 
   // the nine keys' side column is NINE_COLUMN, the scene's scroll columns from 0, the wide area's from WIDE_COLUMN
@@ -2104,9 +2125,11 @@ struct KeyboardPage {
     if (at === undefined) {
       return;
     }
-    const h = (at.bottom - at.top) / (side === NINE_COLUMN ? NINE_SIDE_SHOW : Math.max(1, this.columnOf(side)?.show ?? 1));
-    const top = at.top + i * h - this.columnScroller(side).currentOffset().yOffset;
-    if (this.columnMenu.open(cell, side, Math.min(Math.max(top, at.top), at.bottom - h))) {
+    const h = this.columnLength(side, at) / (side === NINE_COLUMN ? NINE_SIDE_SHOW : Math.max(1, this.columnOf(side)?.show ?? 1));
+    const start = this.columnStart(side, at);
+    const from = Math.min(Math.max(start + i * h - this.columnScrolled(side), start), start + this.columnLength(side, at) - h);
+    const across = this.columnAcross(side);
+    if (this.columnMenu.open(cell, side, across ? at.top : from, across ? new Box(from, at.top, from + h, at.bottom) : undefined)) {
       KeyFeedback.buzz(true);
     }
   }
@@ -2276,7 +2299,7 @@ struct KeyboardPage {
           if (this.columnMenu.cell !== undefined && this.columnMenu.side < WIDE_COLUMN &&
             this.columnAt(this.columnMenu.side) !== undefined) {
             ColumnMenuView({
-              menu: this.columnMenu, at: this.columnAt(this.columnMenu.side), colors: this.colors,
+              menu: this.columnMenu, at: this.columnMenu.item ?? this.columnAt(this.columnMenu.side), colors: this.colors,
               pick: (op: string) => runColumnMenu(this.columnMenu, op, this.columnShows(this.columnMenu.side), () => this.acts.rebuild())
             })
           }
@@ -2417,7 +2440,7 @@ struct KeyboardPage {
         if (this.columnMenu.cell !== undefined && this.columnMenu.side >= WIDE_COLUMN &&
           this.columnAt(this.columnMenu.side) !== undefined) {
           ColumnMenuView({
-            menu: this.columnMenu, at: this.columnAt(this.columnMenu.side), colors: this.colors,
+            menu: this.columnMenu, at: this.columnMenu.item ?? this.columnAt(this.columnMenu.side), colors: this.colors,
             pick: (op: string) => runColumnMenu(this.columnMenu, op, this.columnShows(this.columnMenu.side), () => {
               this.acts.rebuild();
               this.buildWide();
@@ -2462,8 +2485,8 @@ struct KeyboardPage {
             .fontColor(this.color('altKeyText'))
             .textAlign(TextAlign.Center)
             .maxLines(1)
-            .width('100%')
-            .height((side.face.bottom - side.face.top) / side.show)
+            .width(side.across ? (side.face.right - side.face.left) / side.show : '100%')
+            .height(side.across ? '100%' : (side.face.bottom - side.face.top) / side.show)
             .stateStyles({
               pressed: { .backgroundColor(this.color('keyPressHighlight')) },
               normal: { .backgroundColor(Color.Transparent) }
@@ -2474,6 +2497,7 @@ struct KeyboardPage {
         }
       }, (cell: ScrollCell, i: number) => `${at}:${i}:${cell.template || cell.label}:${cell.how}`)
     }
+    .listDirection(side.across ? Axis.Horizontal : Axis.Vertical)
     .position({ x: side.at.left, y: side.at.top })
     .width(side.at.right - side.at.left)
     .height(side.at.bottom - side.at.top)
@@ -2483,7 +2507,7 @@ struct KeyboardPage {
     .edgeEffect(EdgeEffect.None)
     .onTouchIntercept((e: TouchEvent) => this.gapTouched(WIDE_COLUMN + at, e))
     .onClick((e: ClickEvent) => {
-      const i = this.gapItem(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show), e.y);
+      const i = this.gapItem(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show), side.across ? e.x : e.y);
       if (i >= 0) {
         this.columnPicked(side.cells[i]);
       }
@@ -2502,12 +2526,15 @@ class ScrollSide {
   readonly face: Box;
   readonly cells: ScrollCell[];
   readonly show: number;
+  // side by side, scrolled left and right
+  readonly across: boolean;
 
-  constructor(at: Box, face: Box, cells: ScrollCell[], show: number) {
+  constructor(at: Box, face: Box, cells: ScrollCell[], show: number, across: boolean) {
     this.at = at;
     this.face = face;
     this.cells = cells;
     this.show = show;
+    this.across = across;
   }
 }
 

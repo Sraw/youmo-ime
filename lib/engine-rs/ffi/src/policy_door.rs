@@ -102,6 +102,7 @@ impl In<'_> {
             shuangpin: self.keyboard(),
             english: self.keyboard(),
             table: self.keyboard(),
+            tables: None,
             layouts: self.many(|i| (i.text(), i.text())),
             customs: self.texts().into_iter().zip(self.customs()).collect(),
         }
@@ -174,19 +175,21 @@ impl Out {
 // RustImKeyboards' and RustKeyRules' ops
 fn answer(op: jint, i: &mut In) -> Out {
     let o = Out::default();
+    // the app's tables have no keyboards of their own yet
+    let alike = Chosen::default();
     match op {
-        0 => o.all(im::choices(&i.text(), &i.text()), |o, k| o.number(*k as i32)),
+        0 => o.all(alike.choices(&i.text(), &i.text()), |o, k| o.number(*k as i32)),
         1 => o.flag(im::own_keyboard(&i.text())),
         2 => {
             let (im, scheme, all) = (i.text(), i.text(), i.customs());
-            let usable = (0..all.len()).filter(|n| im::usable(&im, &all[*n], &scheme));
+            let usable = (0..all.len()).filter(|n| alike.usable(&im, &all[*n], &scheme));
             o.all(usable, |o, n| o.number(n as i32))
         }
-        3 => o.flag(im::offers(&i.text(), &i.text(), &i.customs())),
+        3 => o.flag(alike.offers(&i.text(), &i.text(), &i.customs())),
         4 | 5 => {
             let (im, chosen, scheme, custom) = (i.text(), i.keyboard(), i.text(), i.custom());
             if op == 4 {
-                return o.number(im::effective(&im, chosen, &scheme, custom.as_ref()) as i32);
+                return o.number(alike.effective(&im, chosen, &scheme, custom.as_ref()) as i32);
             }
             match im::fallback(&im, chosen, &scheme, custom.as_ref()) {
                 Some(k) => o.number(k as i32),

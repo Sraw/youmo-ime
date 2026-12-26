@@ -34,6 +34,7 @@ use youmo_themes::guard::{self, Guard};
 const GUARD: &str = "layout";
 
 const HERE: Here = Here {
+    each_table: table_keys::EACH_TABLE,
     keyboard: "iPhone 键盘",
     // every keyboard the app has: the letter keyboards through `boards_door`
     has: |_, _| true,
@@ -48,7 +49,8 @@ const HERE: Here = Here {
 /// What SceneView does of a key it has no name for.
 fn acts(action: &str) -> bool {
     let text = action.starts_with("commit:") || action.chars().count() == 1;
-    text || action.starts_with("layout:")
+    text || youmo_board::layout_tap::of(action).is_some()
+        || action.starts_with("layout:")
         || action.starts_with("sym:KP_")
         || ["lang", "caps", "caps:lock", "panel-lock", "panel-back", "sym:BackSpace", "sym:space", "sym:Return"]
             .contains(&action)
@@ -445,9 +447,10 @@ pub fn layout_gestures(home: String, used: Vec<String>, lists: String, swipes: S
 
 /// The user's layouts chosen in [set], as their files are.
 fn used(home: &str, set: &Settings) -> (Vec<Entry>, Chosen) {
-    let ids = page::chosen(set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
+    let ids =
+        page::chosen(set, HERE.each_table, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
     let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(home), &id)).collect();
-    let chosen = page::chosen(set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+    let chosen = page::chosen(set, HERE.each_table, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
     (entries, chosen)
 }
 
@@ -485,9 +488,9 @@ pub fn method_keyboards(
         let (entries, chosen) = used(&home, &set);
         let board = |l: Layout| match l {
             Layout::Text => "qwerty",
-            Layout::PinyinNine | Layout::ShuangpinNine | Layout::EnglishNine => "nine",
-            Layout::Pinyin14 | Layout::Shuangpin14 => "k14",
-            Layout::Pinyin18 | Layout::Shuangpin18 => "k18",
+            Layout::PinyinNine | Layout::ShuangpinNine | Layout::EnglishNine | Layout::TableNine => "nine",
+            Layout::Pinyin14 | Layout::Shuangpin14 | Layout::Table14 => "k14",
+            Layout::Pinyin18 | Layout::Shuangpin18 | Layout::Table18 => "k18",
             Layout::Shuangpin17 => "luan17",
             Layout::ZhuyinNine => "zhuyin-nine",
             Layout::ZhuyinFull => "zhuyin",
@@ -712,7 +715,7 @@ impl ChosenLayouts {
                 let (set, scheme) = set_of(&stored);
                 self.held(|s| {
                     let panels = page::panels(&set);
-                    let mut ids: Vec<String> = page::chosen(&set, |_| None)
+                    let mut ids: Vec<String> = page::chosen(&set, HERE.each_table, |_| None)
                         .layouts
                         .into_iter()
                         .map(|(_, id)| id)
@@ -731,7 +734,7 @@ impl ChosenLayouts {
                     for id in &ids {
                         s.read(&self.home, id, &stopped);
                     }
-                    s.chosen = page::chosen(&set, |id| s.kept.get(id)?.entry.choice.clone());
+                    s.chosen = page::chosen(&set, HERE.each_table, |id| s.kept.get(id)?.entry.choice.clone());
                     (s.panels, s.scheme) = (panels, scheme);
                 });
             },
@@ -798,7 +801,7 @@ impl ChosenLayouts {
                         "Text" => "letters",
                         _ => return None,
                     };
-                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, &s.scheme))
+                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(s.chosen.slot(&im), c, &s.scheme))
                 })
             },
         )

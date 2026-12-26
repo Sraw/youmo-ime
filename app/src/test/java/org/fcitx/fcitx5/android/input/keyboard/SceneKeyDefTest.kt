@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.view.View
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
@@ -64,6 +65,7 @@ class SceneKeyDefTest {
     }
 
     @Test
+    @Uat("ST-720")
     fun eachWordIsTheActionTheOldKeysHad() {
         val placeholders = mapOf("zhuyin" to KeyAction.CommitAction("ㄅ"))
         val words = mapOf(

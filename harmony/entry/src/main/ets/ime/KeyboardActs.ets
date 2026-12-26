@@ -6,7 +6,8 @@ import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, commandPicks, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
-  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyListsNewer, keyStyle, methodMenu, popupMoves, popupPencil,
+  SceneTheme, ShiftRules, ThemeBoards, TouchAct, TouchKey, TouchLive, bubbleStays, editsList, functionLongPress, keyListsNewer, keyStyle, layoutTap,
+  methodMenu, popupMoves, popupPencil,
   sceneMenu, sceneMenuKeys, sceneTyped, scenePopup, scenePopupKeys, scenePreview, scenePreviewWords, pressOf, pressTaps, spaceHeld, strokeKey,
   boardId, tableExtra } from 'libyoumo_ohos.so';
 import { CANDIDATES } from './CandidateBar';
@@ -529,6 +530,7 @@ export class KeyboardActs {
       this.swipes = swipes;
       this.touches?.setSwipes(swipes);
     }
+    Typing.tableAtHeight();
     const table = this.shown.plain || this.shownBoard() !== 'Text' ? undefined : this.shown.table;
     const labelled = table !== undefined && Object.keys(table.labels).length > 0;
     const roots = labelled && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
@@ -777,7 +779,7 @@ export class KeyboardActs {
   }
 
   inkAction(send: string): string {
-    return send === 'sym:BackSpace' ? 'backspace' : typedBy(send)?.key !== undefined || strokeBy(send) !== undefined ? 'engine' : 'other';
+    return send === 'sym:BackSpace' ? 'backspace' : typedBy(send)?.key !== undefined || strokeBy(send) !== undefined || send === 'lookup' ? 'engine' : 'other';
   }
 
   itemInTurn(text: string, commit: string): void {
@@ -979,6 +981,8 @@ export class KeyboardActs {
       Typing.openClipboard();
     } else if (name === 'quick_input') {
       Typing.quickPhrase();
+    } else if (name === 'unicode') {
+      Typing.unicode();
     } else if (name === 'emoji') {
       this.openPanel('Emoji');
     } else if (name === 'newline') {
@@ -1445,7 +1449,11 @@ export class KeyboardActs {
     if (key.kind === 'letter') {
       return key.label;
     }
-    const typed = typedBy(key.actions.get('send') ?? '');
+    const send = key.actions.get('send') ?? '';
+    const typed = typedBy(send);
+    if (send.startsWith('code:')) {
+      return layoutTap(send)?.plain || key.label;
+    }
     return typed === undefined ? key.label : typed.key === undefined ? typed.plain : this.previewOf(key, typed.plain);
   }
 
@@ -1680,6 +1688,16 @@ export class KeyboardActs {
       return;
     }
     if (EMOJI_PANEL.key(send, false) || CLIPBOARD.key(send, false)) {
+      return;
+    }
+    const tap = layoutTap(send);
+    if (tap !== null) {
+      if (tap.command !== '') {
+        this.command(tap.command);
+      } else {
+        // as written whatever Shift is
+        Typing.key(tap.key, tap.plain);
+      }
       return;
     }
     if (send === 'panel-lock') {

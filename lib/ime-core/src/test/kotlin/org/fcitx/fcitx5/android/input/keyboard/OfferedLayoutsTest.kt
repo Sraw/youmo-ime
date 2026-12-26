@@ -24,7 +24,7 @@ class OfferedLayoutsTest {
 
     private val g18 = listOf("q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m")
     private val g14 = listOf("qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m")
-    private val letters = CustomChoice("my-qwerty", "我的", "letters", "qwerty", tableKeys = "abcdefghijklmnopqrstuvwxyz;*")
+    private val letters = CustomChoice("my-qwerty", "我的", "letters", "qwerty", tableKeys = "abcdefghijklmnopqrstuvwxyz;,.")
     private val k18 = CustomChoice("t1a2-k18", "薄荷 · 18 键", "grouped", "k18", g18)
     private val k14 = CustomChoice("my-k14", "14", "grouped", "k14", g14)
     private val all = listOf(letters, k18, k14)

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use youmo_board::custom_layouts;
-use youmo_board::im_keyboards::{self, CustomChoice};
+use youmo_board::im_keyboards::{self, CustomChoice, ImKeyboard};
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::toolbar::Button;
 use youmo_engine::runtime::im;
@@ -535,10 +535,32 @@ fn drawn_for(p: &Platform, choice: &CustomChoice, text: &str, scheme: &str) -> V
     im_keyboards::SLOTS.into_iter().filter(|s| asked.iter().any(|a| a == s) && draws(s)).collect()
 }
 
+/// The [pairs] of each table choosing for itself, as Android may once it has them.
+fn table_pairs(p: &Platform, mut put: impl FnMut(String, bool)) {
+    for table in im::TABLES {
+        let offered = match p.name {
+            "ohos" => youmo_ohos::boards::choices(table, "Xiaohe"),
+            _ => youmo_ios::board_choices(table.into(), "Xiaohe".into()),
+        };
+        for k in im_keyboards::choices(table, "XIAOHE").iter().filter(|k| **k != ImKeyboard::Full) {
+            let name = format!("{k:?}");
+            put(format!("{table}/{name}"), offered.contains(&name));
+        }
+    }
+    for (choice, text) in LAYOUTS.iter() {
+        let drawn = drawn_for(p, choice, text, if p.name == "ohos" { "" } else { "Xiaohe" });
+        for table in im::TABLES.into_iter().filter(|t| im_keyboards::usable(t, choice, "XIAOHE")) {
+            let there = drawn.contains(&table) || drawn.contains(&im_keyboards::TABLE);
+            put(format!("{table}/{}", choice.family), there);
+        }
+    }
+}
+
 /// `{input method}/{keyboard}` and whether `p` offers it; `{slot}/{family}` of a user's layout and whether it is drawn.
 fn pairs(p: &Platform) -> BTreeMap<String, bool> {
     let mut out = BTreeMap::new();
     let mut put = |name: String, there: bool| *out.entry(name).or_insert(true) &= there;
+    table_pairs(p, &mut put);
     // 小鹤, 微软 with its `;`, 乱序17 with its own keys: all that a scheme changes
     for scheme in ["Xiaohe", "MS", "Luan17"] {
         let in_app = youmo_board::scheme_page::board_name(scheme).unwrap();

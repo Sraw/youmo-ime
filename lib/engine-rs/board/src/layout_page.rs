@@ -15,7 +15,7 @@ use youmo_scene::theme::Theme;
 
 use crate::custom_layouts::{self, Installed, MAX_LAYOUTS, SHOWN, Verdict, valid_id};
 use crate::file_gestures;
-use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE, im_of, slot};
+use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE, im_of};
 use crate::layout_texts::{self as texts, OwnLacks};
 use crate::offered_layouts::OfferedLayouts;
 use crate::panel_layouts::{self, Panel};
@@ -32,6 +32,19 @@ pub const KEYS: [&str; 10] = [
     OFFERED,
     "number_keyboard_layout",
     "symbols_panel_layout",
+];
+/// As [KEYS] where each table has a keyboard of its own ([Here::each_table]).
+pub const TABLE_KEYS: [&str; 10] = [
+    "wubi_keyboard",
+    "cangjie_keyboard",
+    "ziranma_keyboard",
+    "erbi_keyboard",
+    "wubipinyin_keyboard",
+    "wubi_keyboard_layout",
+    "cangjie_keyboard_layout",
+    "ziranma_keyboard_layout",
+    "erbi_keyboard_layout",
+    "wubipinyin_keyboard_layout",
 ];
 /// Read alone, not stored here: whether the layouts' gestures wait to be moved ([file_gestures::done]).
 pub const READ: [&str; 2] = ["key_lists", "key_swipes"];
@@ -57,6 +70,8 @@ pub const CUSTOM: &str = "custom:";
 
 /// What the platform's keyboard does, where that is less than Android's.
 pub struct Here {
+    /// Whether each table has a keyboard of its own here, not the tables one alike.
+    pub each_table: bool,
     /// 「iPhone 键盘」
     pub keyboard: &'static str,
     /// Whether it has the board `slot`'s input method is typed on by the app's `keyboard`.
@@ -67,9 +82,14 @@ pub struct Here {
 }
 
 impl Here {
-    /// [im_keyboards::usable], and the board it is typed as is there.
+    /// [Chosen::usable], and the board it is typed as is there.
     pub fn types(&self, slot: &str, c: &CustomChoice, scheme: &str) -> bool {
-        im_keyboards::usable(im_of(slot), c, scheme) && self.board(slot, c)
+        self.rules().usable(im_of(slot), c, scheme) && self.board(slot, c)
+    }
+
+    // nothing chosen: whose the choices are here alone
+    fn rules(&self) -> Chosen {
+        Chosen { tables: self.each_table.then(Vec::new), ..Chosen::default() }
     }
 
     fn board(&self, slot: &str, c: &CustomChoice) -> bool {
@@ -82,6 +102,11 @@ fn layout_key(slot: &str) -> &'static str {
         im::PINYIN => "pinyin_keyboard_layout",
         im::SHUANGPIN => "shuangpin_keyboard_layout",
         im::ENGLISH => "english_keyboard_layout",
+        im::WUBI => "wubi_keyboard_layout",
+        im::CANGJIE => "cangjie_keyboard_layout",
+        im::ZIRANMA => "ziranma_keyboard_layout",
+        im::ERBI => "erbi_keyboard_layout",
+        im::WUBI_PINYIN => "wubipinyin_keyboard_layout",
         _ => "table_keyboard_layout",
     }
 }
@@ -91,6 +116,11 @@ fn keyboard_key(slot: &str) -> Option<&'static str> {
         im::PINYIN => Some("pinyin_keyboard"),
         im::SHUANGPIN => Some("shuangpin_keyboard"),
         im::ENGLISH => Some("english_keyboard"),
+        im::WUBI => Some("wubi_keyboard"),
+        im::CANGJIE => Some("cangjie_keyboard"),
+        im::ZIRANMA => Some("ziranma_keyboard"),
+        im::ERBI => Some("erbi_keyboard"),
+        im::WUBI_PINYIN => Some("wubipinyin_keyboard"),
         _ => None,
     }
 }
@@ -102,26 +132,38 @@ fn panel_key(panel: Panel) -> &'static str {
     }
 }
 
-/// `custom`: a layout as its file reads now; None for one that does not.
-pub fn chosen(set: &Settings, custom: impl Fn(&str) -> Option<CustomChoice>) -> Chosen {
+/// A table's own keyboard as stored, None where it never chose: it is typed on the tables' one then. One not known here,
+/// or a layout of no id, is the full keyboard.
+fn own_keyboard(set: &Settings, table: &str) -> Option<ImKeyboard> {
+    let name = set.get(keyboard_key(table)?).filter(|name| !name.is_empty())?;
+    let keyboard = KEYBOARDS.iter().find(|(_, n)| n == name).map_or(ImKeyboard::Full, |(k, _)| *k);
+    let whole = keyboard != ImKeyboard::Custom || set.get(layout_key(table)).is_some_and(|id| valid_id(id));
+    let offered = im_keyboards::choices(table, "").contains(&keyboard) || keyboard == ImKeyboard::Custom;
+    Some(if whole && offered { keyboard } else { ImKeyboard::Full })
+}
+
+/// `custom`: a layout as its file reads now; None for one that does not. `each_table`: [Here::each_table].
+pub fn chosen(set: &Settings, each_table: bool, custom: impl Fn(&str) -> Option<CustomChoice>) -> Chosen {
     let keyboard = |slot: &str| {
         let name = keyboard_key(slot).and_then(|k| set.get(k));
         KEYBOARDS.iter().find(|(_, n)| name.is_some_and(|s| s == n)).map_or(ImKeyboard::Full, |(k, _)| *k)
     };
-    let layouts: Vec<(String, String)> = SLOTS
-        .iter()
-        .filter_map(|s| Some((s.to_string(), set.get(layout_key(s)).filter(|id| !id.is_empty())?.clone())))
-        .collect();
+    let layout = |s: &str| Some((s.to_string(), set.get(layout_key(s)).filter(|id| !id.is_empty())?.clone()));
+    let mut layouts: Vec<(String, String)> = SLOTS.iter().filter_map(|s| layout(s)).collect();
     let table = layouts.iter().any(|(s, _)| s == TABLE);
+    let own = |t: &&str| Some((t.to_string(), own_keyboard(set, t)?));
+    let tables: Option<Vec<_>> = each_table.then(|| im::TABLES.iter().filter_map(own).collect());
+    layouts.extend(tables.iter().flatten().filter_map(|(t, _)| layout(t)));
     let mut out = Chosen {
         pinyin: keyboard(im::PINYIN),
         shuangpin: keyboard(im::SHUANGPIN),
         english: keyboard(im::ENGLISH),
         table: if table { ImKeyboard::Custom } else { ImKeyboard::Full },
+        tables,
         layouts,
         customs: Vec::new(),
     };
-    let used: Vec<String> = SLOTS.iter().filter_map(|s| out.layout_of(im_of(s))).map(String::from).collect();
+    let used: Vec<String> = out.slots().iter().filter_map(|s| out.layout_of(im_of(s))).map(String::from).collect();
     for id in used {
         if !out.customs.iter().any(|(i, _)| *i == id)
             && let Some(c) = custom(&id)
@@ -247,12 +289,13 @@ pub struct Page<'a> {
 // one not read holds the move of every layout's (file_gestures.rs)
 const UNREAD_HOLDS: &str = "这个布局的文件暂时读不出，稍后再打开这一页。它一直读不出的话，别的布局里写的长按和滑动也存不进 App 的设置；删掉它就能存。";
 
-fn slot_name(slot: &str) -> &'static str {
+fn slot_name(slot: &str) -> &str {
     match slot {
         im::PINYIN => "拼音",
         im::SHUANGPIN => "双拼",
         im::ENGLISH => "英文",
-        _ => "五笔等码表",
+        TABLE => "五笔等码表",
+        table => texts::table_name(table),
     }
 }
 
@@ -285,7 +328,7 @@ impl<'a> Page<'a> {
     pub fn new(mut entries: Vec<Entry>, set: Settings, scheme: &str, app_version: &'a str, here: &'a Here) -> Page<'a> {
         entries.sort_by(|a, b| (a.name(), &a.id).cmp(&(b.name(), &b.id)));
         let choice = |id: &str| entries.iter().find(|e| e.id == id).and_then(|e| e.choice.clone());
-        let chosen = chosen(&set, choice);
+        let chosen = chosen(&set, here.each_table, choice);
         let offered = OfferedLayouts::read(set.get(OFFERED).map_or("", String::as_str), &chosen);
         Page { panels: panels(&set), entries, set, chosen, offered, scheme: scheme.into(), app_version, here }
     }
@@ -299,19 +342,25 @@ impl<'a> Page<'a> {
     }
 
     fn can(&self, c: &CustomChoice) -> Vec<&'static str> {
-        SLOTS.into_iter().filter(|s| self.here.types(s, c, &self.scheme)).collect()
+        self.chosen.slots().iter().copied().filter(|s| self.here.types(s, c, &self.scheme)).collect()
     }
 
-    // the tables', where the keys it lacks alone keep them off
-    fn tables_refused(&self, c: &CustomChoice) -> Option<Slot> {
-        let lacks = im_keyboards::table_lacks(im_of(TABLE), c);
-        let refused = texts::table_none(&lacks);
-        (!lacks.is_empty() && self.here.board(TABLE, c)).then(|| Slot {
-            id: TABLE,
-            name: slot_name(TABLE).into(),
-            on: false,
-            refused,
-        })
+    // the tables, where the keys it lacks alone keep them off
+    fn tables_refused(&self, c: &CustomChoice) -> Vec<Slot> {
+        let each = self.here.each_table;
+        let tables = self.chosen.slots().iter().copied().filter(|s| *s == TABLE || im::is_table(s));
+        let refused = tables.filter(|t| self.here.board(t, c)).filter_map(|t| {
+            let lacks = im_keyboards::table_lacks(im_of(t), c);
+            let refused = if each { texts::table_lacks(&lacks) } else { texts::table_none(&lacks) };
+            // a layout for letters alone is any table's where they choose alike
+            (!lacks.is_empty() && (each || c.family == "letters")).then(|| Slot {
+                id: t,
+                name: slot_name(t).into(),
+                on: false,
+                refused,
+            })
+        });
+        refused.collect()
     }
 
     fn used_by(&self, id: &str, c: Option<&CustomChoice>) -> Vec<&'static str> {
@@ -400,6 +449,7 @@ impl<'a> Page<'a> {
             warnings: Vec::new(),
             family: None,
             ims: Vec::new(),
+            tables: Vec::new(),
             pads: Vec::new(),
             commits: Vec::new(),
             min_app: String::new(),
@@ -437,8 +487,15 @@ impl<'a> Page<'a> {
             None => {
                 const IMS: [(&str, &str); 4] =
                     [("pinyin", im::PINYIN), ("shuangpin", im::SHUANGPIN), ("english", im::ENGLISH), ("table", TABLE)];
+                // each by itself: told by the tables' answers
+                let each = self.here.each_table;
                 let here = |i: &String| IMS.iter().find(|(n, s)| n == i && self.here.board(s, c)).map(|(_, s)| *s);
-                let slots: Vec<&str> = report.ims.iter().filter_map(here).collect();
+                let mut slots: Vec<&str> = report.ims.iter().filter_map(here).collect();
+                if each {
+                    slots.retain(|s| *s != TABLE);
+                    let typed = report.tables.iter().filter(|(t, lacks)| lacks.is_empty() && self.here.board(t, c));
+                    slots.extend(typed.map(|(t, _)| *t));
+                }
                 out.push(match slots.is_empty() {
                     true => format!("{}还没有它的这种键盘，现在用不了", self.here.keyboard),
                     false => format!("能用在：{}的键盘", slot_names(&slots)),
@@ -470,7 +527,7 @@ impl<'a> Page<'a> {
     fn back(&self, by: &CustomChoice) -> Vec<(&'static str, ImKeyboard)> {
         let mut out = im_keyboards::after_replace(&self.chosen, &by.id, by, &self.scheme);
         for (slot, k) in im_keyboards::after_delete(&self.chosen, &by.id, Some(by), &self.scheme) {
-            let usable = im_keyboards::usable(im_of(slot), by, &self.scheme);
+            let usable = self.chosen.usable(im_of(slot), by, &self.scheme);
             if usable && !self.here.board(slot, by) {
                 out.push((slot, k));
             }
@@ -665,8 +722,8 @@ impl<'a> Page<'a> {
 
     /// An input method's 键盘: each choice's value and name, and the one set. None where there is nothing to choose.
     pub fn keyboards(&self, im: &str) -> Option<(Vec<(String, String)>, String)> {
-        let slot = slot(im);
-        let own = im_keyboards::choices(im, &self.scheme);
+        let slot = self.chosen.slot(im);
+        let own = self.chosen.choices(im, &self.scheme);
         // 乱序17's own keyboard, then the user's made from it
         let own_17 = im == im::SHUANGPIN && im_keyboards::own_keyboard(&self.scheme);
         if own.is_empty() && !im::is_table(im) && !own_17 {
@@ -678,7 +735,7 @@ impl<'a> Page<'a> {
             .map(|(k, n)| (n.to_string(), self.keyboard_name(slot, *k).to_string()))
             .collect();
         let all: Vec<CustomChoice> = self.entries.iter().filter_map(|e| e.choice.clone()).collect();
-        let typed = |c: &&CustomChoice| im_keyboards::usable(im, c, &self.scheme) && self.here.board(slot, c);
+        let typed = |c: &&CustomChoice| self.chosen.usable(im, c, &self.scheme) && self.here.board(slot, c);
         let listed: Vec<&CustomChoice> =
             self.offered.listed(im, &self.chosen, &all).into_iter().filter(typed).collect();
         // 乱序17's own keyboard alone is no choice, a layout waiting for another scheme kept as it is
@@ -686,7 +743,7 @@ impl<'a> Page<'a> {
             return None;
         }
         out.extend(listed.iter().map(|c| (format!("{CUSTOM}{}", c.id), format!("{}（自定义）", short(&c.name)))));
-        let effective = im_keyboards::effective(im, self.chosen.of(im), &self.scheme, self.chosen.custom_of(im));
+        let effective = self.chosen.effective(im, self.chosen.of(im), &self.scheme, self.chosen.custom_of(im));
         // under 乱序17 one waiting for another scheme is not listed: 乱序17's own stands for it
         let Some(id) = self.chosen.layout_of(im).filter(|id| !own_17 || listed.iter().any(|c| c.id == *id)) else {
             // one this keyboard has not (a backup's) is typed as the full one
@@ -697,7 +754,7 @@ impl<'a> Page<'a> {
         if listed.iter().all(|c| c.id != id) {
             let c = self.chosen.custom_of(im);
             let name = short(c.map_or(id, |c| &c.name));
-            let instead = im_keyboards::effective(im, im_keyboards::base_of(c), &self.scheme, None);
+            let instead = self.chosen.effective(im, im_keyboards::base_of(c), &self.scheme, None);
             let instead = self.keyboard_name(slot, instead);
             let why = if c.is_some_and(|c| c.drawn) { "这里用不了" } else { "读不出" };
             out.push((format!("{CUSTOM}{id}"), format!("{name}（{why}，暂用 {instead}）")));
@@ -718,7 +775,7 @@ impl<'a> Page<'a> {
 
     /// A choice of [Page::keyboards] made.
     pub fn choose(&self, im: &str, value: &str) -> Puts {
-        let slot = slot(im);
+        let slot = self.chosen.slot(im);
         let mut puts = Puts::new();
         if let Some(id) = value.strip_prefix(CUSTOM).filter(|id| valid_id(id)) {
             let mut offered = self.offered.clone();

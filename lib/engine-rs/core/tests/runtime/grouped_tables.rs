@@ -624,3 +624,19 @@ fn a_run_before_a_mark_that_starts_a_code_is_whole_only_where_nothing_came_of_it
         }
     }
 }
+
+// what the scene crate's table_keys says of a layout goes by this
+#[test]
+fn a_mark_in_a_group_is_a_code_key_but_beside_the_18_keys_l() {
+    let mut w = world();
+    let own: Vec<&str> = OWN.iter().map(|g| if *g == "l" { "l;" } else { g }).collect();
+    w.settings = owned(&own);
+    for (board, reads) in [(TableBoard::Own, true), (TableBoard::Keys18, false)] {
+        w.run(|e| {
+            let letters = board_letters(board, e.settings());
+            let k = &mut On { e, im: ERBI, board, letters };
+            k.type_("la");
+            assert_eq!(k.has("角色"), reads, "{board:?} {:?}", k.listed());
+        });
+    }
+}

@@ -688,7 +688,9 @@ impl Staging<'_> {
                             if self.caps.platform != Platform::Android || m.app.platform != android {
                                 data::settle_keys(&mut v, &m.app.platform, self.caps.platform);
                             }
-                            (v.len() as u64, left, Some(data::settings_json(&v)))
+                            let taken = v.len() as u64;
+                            data::settle_tables(&mut v);
+                            (taken, left, Some(data::settings_json(&v)))
                         },
                     )
                 }

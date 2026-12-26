@@ -1,7 +1,7 @@
 //! 布局's page and the keyboard's user layouts for ArkTS: youmo-scene's `layout::user` with N-API's shapes out (`ohos`
 //! exports them). Plain Rust, so the host's tests run it.
 use crate::boards;
-use youmo_board::im_keyboards::{self, CustomChoice};
+use youmo_board::im_keyboards::{self, Chosen, CustomChoice};
 use youmo_board::{custom_layouts, scene_groups};
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
@@ -90,6 +90,7 @@ pub struct LayoutAction {
 const SCHEMES: [&str; 3] = ["", "MS", "Luan17"];
 
 fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
+    let alike = Chosen::default();
     let of = |scheme: &str, (name, slot): (&str, &str)| {
         let (im, in_app) = (im_keyboards::im_of(slot), boards::scheme_in_app(scheme));
         let base = im_keyboards::base_of(Some(choice));
@@ -97,8 +98,8 @@ fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
         LayoutUse {
             scheme: scheme.into(),
             slot: name.into(),
-            usable: im_keyboards::usable(im, choice, in_app),
-            back: boards::name(if waits { base } else { im_keyboards::effective(im, base, in_app, None) }),
+            usable: alike.usable(im, choice, in_app),
+            back: boards::name(if waits { base } else { alike.effective(im, base, in_app, None) }),
         }
     };
     SCHEMES.iter().flat_map(|scheme| boards::SLOTS.map(|slot| of(scheme, slot))).collect()
@@ -136,7 +137,7 @@ pub fn read(text: &str) -> Option<UserLayout> {
         tables: table_keys::TABLES
             .iter()
             .map(|(im, _)| *im)
-            .filter(|im| im_keyboards::usable(im, &choice, ""))
+            .filter(|im| Chosen::default().usable(im, &choice, ""))
             .map(String::from)
             .collect(),
         typed_as: boards::name(im_keyboards::typed_as(&choice)),

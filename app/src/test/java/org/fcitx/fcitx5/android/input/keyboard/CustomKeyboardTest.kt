@@ -262,7 +262,7 @@ class CustomKeyboardTest {
     }
 
     @Test
-    @Uat("ST-221")
+    @Uat("ST-221", "ST-721")
     fun aTouchInTheColumnIsItsAloneAndTheSpaceStillMovesTheCursor() {
         File(dir, "uat-qwerty-scroll.xml").writeText(fixture("layouts/uat-qwerty-scroll.layout").readText())
         CustomKeyboards.forget("uat-qwerty-scroll")
@@ -493,7 +493,7 @@ class CustomKeyboardTest {
     fun anInputStartAsksTheLayoutsAsLastListed() {
         val wubi = InputMethodCatalog.TABLES.keys.first { InputMethodCatalog.hasTableKeys(it) }
         val picker = KeyboardPicker(context) { wubi }
-        assertEquals("abcdefghijklmnopqrstuvwxyz;*", own("my-qwerty")!!.tableKeys)
+        assertEquals("abcdefghijklmnopqrstuvwxyz;,.", own("my-qwerty")!!.tableKeys)
         // listed off the main thread; an earlier test's listing drained first, so none lands late
         CustomKeyboards.awaitListed()
         CustomKeyboards.relist()

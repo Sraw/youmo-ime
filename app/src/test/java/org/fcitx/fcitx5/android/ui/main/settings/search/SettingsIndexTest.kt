@@ -170,7 +170,7 @@ class SettingsIndexTest {
             val qwerty = BuiltInLayouts(ctx).text("qwerty")!!
             File(dir, "my-qwerty.xml").writeText(qwerty.replaceFirst("id=\"qwerty\"", "id=\"my-qwerty\" based-on=\"qwerty\""))
             CustomKeyboards.forget("my-qwerty")
-            assertEquals("abcdefghijklmnopqrstuvwxyz;*", CustomKeyboards.choice("my-qwerty")!!.tableKeys)
+            assertEquals("abcdefghijklmnopqrstuvwxyz;,.", CustomKeyboards.choice("my-qwerty")!!.tableKeys)
             assertEquals("not turned on for the tables", emptyList<String>(), found())
             val keyboard = AppPrefs.getInstance().keyboard
             keyboard.setOfferedLayouts(keyboard.offeredLayouts().with(ImKeyboards.TABLE, "my-qwerty"))

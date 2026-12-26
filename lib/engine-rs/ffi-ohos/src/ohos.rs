@@ -524,11 +524,11 @@ impl Engine {
         self.typist.method().to_string()
     }
 
-    /// The table typed with, as its keyboard shows it; null for another input method.
+    /// The table typed with, as its keyboard shows it; null for another input method. [compact]: 紧凑 height.
     #[napi(catch_unwind)]
-    pub fn table_board(&self) -> Result<Option<TableBoard>> {
+    pub fn table_board(&self, compact: bool) -> Result<Option<TableBoard>> {
         let each = |l: Vec<(char, String)>| l.into_iter().map(|(c, t)| (c.to_string(), t)).collect();
-        let board = self.typist.table_board().map_err(failed)?;
+        let board = self.typist.table_board(compact).map_err(failed)?;
         Ok(board.map(|b| TableBoard {
             labels: each(b.labels),
             roots: each(b.roots),

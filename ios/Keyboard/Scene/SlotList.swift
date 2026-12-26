@@ -1,7 +1,7 @@
 import UIKit
 
 /// What the scene leaves a slot empty for and the host fills (Android's PickerLayout, ScrollColumn): items in lanes of
-/// one height, scrolled up and down, a tap telling [picked] the item's index.
+/// one height, scrolled up and down (or a row of them left and right), a tap telling [picked] the item's index.
 final class SlotList: UIScrollView {
     struct Item: Equatable {
         var text: String
@@ -47,7 +47,9 @@ final class SlotList: UIScrollView {
         didSet { if pressed != oldValue { for b in shown.values { b.pressed = pressed ?? b.normal } } }
     }
     private let lanes: Int
+    // the way it scrolls: an item's width where the items go across
     private let rowHeight: CGFloat
+    private let across: Bool
     private var items: [Item] = []
     // each item's lane, and the first item of each row
     private var laneOf: [Int] = []
@@ -60,8 +62,10 @@ final class SlotList: UIScrollView {
     private let reach: UIEdgeInsets
     private let places: [CGRect]
 
-    /// [frame]: where it shows its items; [slot]: where a touch is its (none: the frame).
-    init(frame: CGRect, lanes: Int, rowHeight: CGFloat, slot: CGRect? = nil) {
+    /// [frame]: where it shows its items; [slot]: where a touch is its (none: the frame). [across]: one lane, its items side
+    /// by side.
+    init(frame: CGRect, lanes: Int, rowHeight: CGFloat, slot: CGRect? = nil, across: Bool = false) {
+        self.across = across
         self.lanes = lanes
         self.rowHeight = rowHeight
         let o = slot ?? frame
@@ -81,7 +85,11 @@ final class SlotList: UIScrollView {
     }
 
     /// It is where one made of these would be.
-    func sits(_ frame: CGRect, slot: CGRect) -> Bool { places == [frame, slot] }
+    func sits(_ frame: CGRect, slot: CGRect, across: Bool) -> Bool { places == [frame, slot] && self.across == across }
+
+    /// How far it is scrolled, the way it scrolls.
+    var scrolledBy: CGFloat { across ? contentOffset.x : contentOffset.y }
+    private var length: CGFloat { across ? bounds.width : bounds.height }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.inset(by: reach).contains(point)
@@ -92,7 +100,8 @@ final class SlotList: UIScrollView {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard self.point(inside: point, with: event) else { return nil }
         let b = bounds
-        return super.hitTest(CGPoint(x: min(max(point.x, b.minX), b.maxX - 1), y: min(max(point.y, b.minY + 1), b.maxY - 1)),
+        let inset = CGPoint(x: across ? 1 : 0, y: across ? 0 : 1)
+        return super.hitTest(CGPoint(x: min(max(point.x, b.minX + inset.x), b.maxX - 1), y: min(max(point.y, b.minY + inset.y), b.maxY - 1)),
                              with: event)
     }
 
@@ -108,7 +117,7 @@ final class SlotList: UIScrollView {
 
     /// How far it is scrolled, in rows.
     var row: CGFloat {
-        get { rowHeight > 0 ? contentOffset.y / rowHeight : 0 }
+        get { rowHeight > 0 ? scrolledBy / rowHeight : 0 }
         set {
             scroll(to: newValue * rowHeight)
             place(anew: false)
@@ -116,8 +125,9 @@ final class SlotList: UIScrollView {
     }
 
     // not `contentOffset =`, which a fling goes on from
-    private func scroll(to y: CGFloat) {
-        setContentOffset(CGPoint(x: 0, y: min(max(0, y), max(0, contentSize.height - bounds.height))), animated: false)
+    private func scroll(to d: CGFloat) {
+        let to = min(max(0, d), max(0, CGFloat(rowStarts.count) * rowHeight - length))
+        setContentOffset(across ? CGPoint(x: to, y: 0) : CGPoint(x: 0, y: to), animated: false)
     }
 
     func show(_ items: [Item], keepOffset: Bool = false) {
@@ -126,7 +136,7 @@ final class SlotList: UIScrollView {
             for (i, item) in items.enumerated() where item.live { retitle(i, item.text) }
             return
         }
-        let offset = contentOffset
+        let offset = scrolledBy
         self.items = items
         (laneOf, rowStarts) = ([], [])
         var lane = lanes
@@ -138,8 +148,9 @@ final class SlotList: UIScrollView {
             laneOf.append(lane)
             lane += item.span
         }
-        contentSize = CGSize(width: bounds.width, height: CGFloat(rowStarts.count) * rowHeight)
-        scroll(to: keepOffset ? offset.y : 0)
+        let all = CGFloat(rowStarts.count) * rowHeight
+        contentSize = across ? CGSize(width: all, height: bounds.height) : CGSize(width: bounds.width, height: all)
+        scroll(to: keepOffset ? offset : 0)
         place(anew: true)
     }
 
@@ -160,8 +171,8 @@ final class SlotList: UIScrollView {
     /// A column's items in sight.
     var inSight: Range<Int> {
         guard rowHeight > 0 else { return 0..<0 }
-        let first = min(items.count, max(0, Int(((contentOffset.y + 1) / rowHeight).rounded(.down))))
-        return first..<min(items.count, max(first, Int(((contentOffset.y + bounds.height - 1) / rowHeight).rounded(.up))))
+        let first = min(items.count, max(0, Int(((scrolledBy + 1) / rowHeight).rounded(.down))))
+        return first..<min(items.count, max(first, Int(((scrolledBy + length - 1) / rowHeight).rounded(.up))))
     }
 
     override func layoutSubviews() {
@@ -218,7 +229,7 @@ final class SlotList: UIScrollView {
     private func set(_ b: ItemButton, _ i: Int) {
         let item = items[i], w = bounds.width / CGFloat(lanes)
         let row = (rowStarts.firstIndex { $0 > i } ?? rowStarts.count) - 1
-        b.frame = CGRect(x: CGFloat(laneOf[i]) * w, y: CGFloat(row) * rowHeight, width: w * CGFloat(item.span), height: rowHeight)
+        b.frame = across ? frame(item: i) : CGRect(x: CGFloat(laneOf[i]) * w, y: CGFloat(row) * rowHeight, width: w * CGFloat(item.span), height: rowHeight)
         b.setTitle(item.text, for: .normal)
         b.setImage(item.icon, for: .normal)
         b.setTitleColor(item.color, for: .normal)
@@ -243,8 +254,8 @@ final class SlotList: UIScrollView {
 
     /// The item at [p] in sight, as a touch there takes it; nil: past the last.
     func item(at p: CGPoint) -> Int? {
-        let y = min(max(p.y, bounds.minY + 1), bounds.maxY - 1)
-        let i = rowHeight > 0 ? Int(y / rowHeight) : -1
+        let at = across ? min(max(p.x, bounds.minX + 1), bounds.maxX - 1) : min(max(p.y, bounds.minY + 1), bounds.maxY - 1)
+        let i = rowHeight > 0 ? Int(at / rowHeight) : -1
         return items.indices.contains(i) ? i : nil
     }
 
@@ -254,7 +265,8 @@ final class SlotList: UIScrollView {
     }
 
     func frame(item i: Int) -> CGRect {
-        CGRect(x: 0, y: CGFloat(i) * rowHeight, width: bounds.width, height: rowHeight)
+        across ? CGRect(x: CGFloat(i) * rowHeight, y: 0, width: rowHeight, height: bounds.height)
+            : CGRect(x: 0, y: CGFloat(i) * rowHeight, width: bounds.width, height: rowHeight)
     }
 
     /// The press on an item gone, and a drag not begun: nothing is picked by it.
@@ -295,9 +307,10 @@ extension SlotList: UIScrollViewDelegate {
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
                                    targetContentOffset: UnsafeMutablePointer<CGPoint>) {
         guard let shown = resting, rowHeight > 0 else { return }
-        let item = scrollRestItem(scrolled: Float(targetContentOffset.pointee.y), itemSize: Float(rowHeight),
+        let item = scrollRestItem(scrolled: Float(across ? targetContentOffset.pointee.x : targetContentOffset.pointee.y), itemSize: Float(rowHeight),
                                   count: UInt32(rowStarts.count), show: UInt32(shown))
-        targetContentOffset.pointee.y = min(CGFloat(item) * rowHeight, max(0, contentSize.height - bounds.height))
+        let to = min(CGFloat(item) * rowHeight, max(0, CGFloat(rowStarts.count) * rowHeight - length))
+        targetContentOffset.pointee = across ? CGPoint(x: to, y: 0) : CGPoint(x: 0, y: to)
     }
 }
 
@@ -328,7 +341,7 @@ final class ColumnFingers: UIGestureRecognizer {
     }
 
     private var list: SlotList? { view as? SlotList }
-    private var scrolled: Int32 { Int32(list?.contentOffset.y ?? 0) }
+    private var scrolled: Int32 { Int32(list?.scrolledBy ?? 0) }
 
     func began(_ id: ObjectIdentifier, at p: CGPoint) {
         guard let list else { return }

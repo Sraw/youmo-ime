@@ -1016,7 +1016,7 @@ struct SettingsPage {
       this.section('码表')
       Column() {
         this.keyboards({
-          title: '码表键盘', summary: '屏幕上打所有码表输入法用的键盘：全键盘，或带 ; 和 * 键的自定义布局', slot: TABLE
+          title: '码表键盘', summary: '屏幕上打所有码表输入法用的键盘：全键盘，或给码表打开的自定义布局', slot: TABLE
         })
       }
       .attributeModifier(CARD)

@@ -18,9 +18,9 @@ import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, E
 import { CUSTOM, LAYOUTS_GEN, layoutSettings, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { LANG_KEY } from '../../../main/ets/common/Settings';
-import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
-import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape } from '../../../main/ets/ime/scene/SceneBytes';
+import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape, SlotNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { MOVING, MovingPicture } from '../../../main/ets/ime/MovingPicture';
 import { DrawGuard, NATIVE } from '../../../main/ets/common/DrawnTheme';
 import { KEYBOARD_MOTION } from '../../../main/ets/common/FxSettings';
@@ -756,6 +756,103 @@ export default function boardsHarnessTest() {
         expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
           'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
       }));
+    // its keywords are typed on letters: opened on 注音, 笔画 or 乱序17 the 26 keys show, their own again after
+    // @Uat("QU-342")
+    it('quickInputOnKeysWithNoLettersShowsTheTwentySix', 0, async () => harnessCase('BoardsHarness/quickInputOnKeysWithNoLettersShowsTheTwentySix',
+      async () => {
+        const rows: [string, Map<string, preferences.ValueType>][] = [
+          ['注音九键', settings([PINYIN_KEYBOARD, 'ZhuyinNine'])], ['大千', settings([PINYIN_KEYBOARD, 'ZhuyinFull'])],
+          ['笔画', settings([ENABLED_METHODS, JSON.stringify([STROKE, ENGLISH])])],
+          ['乱序17', settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])], [storedAs(SHUANGPIN_SCHEME), 'Luan17'])]];
+        const seen: string[] = [];
+        for (const row of rows) {
+          const h = await KeyboardHarness.typing(new FakeField(), row[1]);
+          const ids = (): string => h.scene().keys.map((k: KeyNode) => k.id).join();
+          const own = ids();
+          Typing.quickPhrase();
+          h.settle();
+          const letters = 'qwertyuiopasdfghjklzxcvbnm'.split('').every((c: string) => h.scene().keys.some((k: KeyNode) => k.id === c));
+          const typed = letters ? ['g', 'h'].map((k: string) => {
+            h.tap(k);
+            h.settle();
+            return k;
+          }).length : 0;
+          const code = Typing.shown.preedit;
+          for (let i = 0; i <= typed; i++) {
+            h.tap('backspace');
+            h.settle();
+          }
+          const left = `${letters} ${code.includes('gh')} ${Typing.shown.quick} ${ids() === own}`;
+          Typing.quickPhrase();
+          h.settle();
+          const again = ids() !== own;
+          h.switchField(new FakeField());
+          h.settle();
+          seen.push(`${row[0]} ${left} ${again} ${ids() === own}`);
+          h.close();
+        }
+        expect(seen.join('; ')).assertEqual(rows.map((r: [string, Map<string, preferences.ValueType>]) => `${r[0]} true true false true true true`).join('; '));
+      }));
+    // docs/layout-format.md's commands as a key's own tap, and code: whatever Shift is
+    // @Uat("ST-720")
+    it('anImportedLayoutsCommandsAreTapped', 0, async () => harnessCase('BoardsHarness/anImportedLayoutsCommandsAreTapped', async () => {
+      const seen: string[] = [];
+      const sends: string[] = ['ime-picker', 'quickphrase', 'unicode', 'newline', 'shortcut:select_all', 'code:U+00E9'];
+      let gen = 0;
+      for (const send of sends) {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const q = /<key id="comma"[^>]*\/>/;
+        await ownSwapped(h, 'qwerty', q, q, ++gen, (text: string) =>
+          text.replace('id="comma" role="comma"', 'id="cmd"').replace('label="{comma}" send="," shortcut="comma"', `label="令" send="${send}"`));
+        const field = present(h.field, 'field');
+        field.insertTextSync('字');
+        h.tap('shift');
+        h.settle();
+        h.tap('cmd');
+        h.settle();
+        seen.push([send, h.view.picker.length > 0, Typing.shown.quick, h.preedit().startsWith('Unicode'), field.text.replace('\n', '|'), field.calls.some((c: string) => c.startsWith('extend'))].join(' '));
+        h.close();
+      }
+      expect(seen.join('; ')).assertEqual('ime-picker true false false 字 false; quickphrase false true false 字 false; ' +
+        'unicode false false true 字 false; newline false false false 字| false; shortcut:select_all false false false 字 true; ' +
+        'code:U+00E9 false false false 字é false');
+    }));
+    // direction="horizontal": its items side by side
+    // @Uat("ST-721")
+    it('anImportedLayoutsScrollListMayGoAcross', 0, async () => harnessCase('BoardsHarness/anImportedLayoutsScrollListMayGoAcross', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const slot = /<slot id="side"[^>]*\/>/;
+      const across = (): string => h.scene().slots.map((s: SlotNode) => `${s.across}`).join();
+      h.tap('numbers');
+      h.settle();
+      const app = across();
+      h.tap('back');
+      await h.put(NUMBER_LAYOUT, 'my-number');
+      await ownSwapped(h, 'number', slot, slot, 1, (text: string) => text.replace('list="number"', 'list="number" direction="horizontal"'));
+      h.tap('numbers');
+      h.settle();
+      const own = across();
+      h.close();
+      expect(`${app} ${own}`).assertEqual('false true');
+    }));
+    // 五笔's 全部字根 at 紧凑: two lines of roots cannot be read, so names, held as names; the roots again at another height
+    // @Uat("TBL-51")
+    it('wubisAllRootsAreItsNamesAtCompact', 0, async () => harnessCase('BoardsHarness/wubisAllRootsAreItsNamesAtCompact', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([WUBI, ENGLISH])], ['engine/Wubi/KeyLabels', 'Roots']));
+      const g = (): string => `${h.key('g').label} ${Object.keys(present(Typing.shown.table, 'table').roots).length}`;
+      const standard = g();
+      afterCase(() => {
+        PANEL_ROOM.compact = false;
+      });
+      PANEL_ROOM.compact = true;
+      h.acts.rebuild();
+      const low = g();
+      PANEL_ROOM.compact = false;
+      h.acts.rebuild();
+      const after = g();
+      h.close();
+      expect(`${low}; ${after === standard}; ${standard.includes('\n')}`).assertEqual('王 0; true; true');
+    }));
     // @Uat("QU-321")
     it('aPhraseIsSavedThoughWhenItWasUsedIsNot', 0, async () => harnessCase('BoardsHarness/aPhraseIsSavedThoughWhenItWasUsedIsNot', () => {
       const host = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness-host`;

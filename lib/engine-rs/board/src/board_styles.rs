@@ -23,9 +23,9 @@ impl Layout {
     pub fn board(self) -> &'static str {
         match self {
             Self::Text => "qwerty",
-            Self::PinyinNine | Self::ShuangpinNine | Self::EnglishNine => "nine",
-            Self::Pinyin14 | Self::Shuangpin14 => "k14",
-            Self::Pinyin18 | Self::Shuangpin18 => "k18",
+            Self::PinyinNine | Self::ShuangpinNine | Self::EnglishNine | Self::TableNine => "nine",
+            Self::Pinyin14 | Self::Shuangpin14 | Self::Table14 => "k14",
+            Self::Pinyin18 | Self::Shuangpin18 | Self::Table18 => "k18",
             Self::Shuangpin17 => "luan17",
             Self::Stroke => "stroke",
             Self::ZhuyinFull => "zhuyin",

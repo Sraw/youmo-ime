@@ -7,6 +7,7 @@ use youmo_board::panel_layouts::Panel;
 use youmo_engine::runtime::im;
 
 const HERE: Here = Here {
+    each_table: false,
     keyboard: "这个键盘",
     has: |slot, k| k == ImKeyboard::Full || (k == ImKeyboard::NineKeys && slot == im::PINYIN),
     acts: |_| true,
@@ -208,7 +209,8 @@ fn a_file_is_named_by_what_a_name_may_hold() {
 #[test]
 fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
     use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout};
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
+    const EVERY: Here =
+        Here { each_table: false, keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     for (id, typed, layout) in [
         ("zhuyin", ImKeyboard::ZhuyinFull, Layout::ZhuyinFull),
         ("zhuyin-nine", ImKeyboard::ZhuyinNine, Layout::ZhuyinNine),
@@ -325,7 +327,8 @@ fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_
 #[test]
 fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
     use youmo_board::im_keyboards::{self, Chosen, Layout};
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
+    const EVERY: Here =
+        Here { each_table: false, keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(app)
         .unwrap()
@@ -355,8 +358,8 @@ fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
         im_keyboards::Shown { layout: Layout::Shuangpin17, custom: Some(&c) },
         im_keyboards::shown(im::SHUANGPIN, &chosen, "LUAN17", false)
     );
-    assert!(im_keyboards::offers(im::SHUANGPIN, "LUAN17", std::slice::from_ref(&c)));
-    assert!(!im_keyboards::offers(im::SHUANGPIN, "LUAN17", &[]));
+    assert!(Chosen::default().offers(im::SHUANGPIN, "LUAN17", std::slice::from_ref(&c)));
+    assert!(!Chosen::default().offers(im::SHUANGPIN, "LUAN17", &[]));
     // under 小鹤 the full keyboard is drawn and nothing stored: it waits for 乱序17
     assert_eq!(
         im_keyboards::Shown { layout: Layout::Text, custom: None },
@@ -399,7 +402,8 @@ fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
 // @Uat("SP-94")
 #[test]
 fn under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it() {
-    const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
+    const EVERY: Here =
+        Here { each_table: false, keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     let app = format!("{}/../../keyboard-scene/src/commonMain/layouts/luan17.xml", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(app)
         .unwrap()
@@ -451,7 +455,8 @@ fn the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored() {
 // @Uat("TBL-135")
 #[test]
 fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
-    const ALL: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
+    const ALL: Here =
+        Here { each_table: false, keyboard: "这个键盘", has: |_, _| true, acts: |_| true, lacks: &[] };
     for (id, text) in [("azerty", example("azerty")), ("k17", example("k17"))] {
         let page = |set: &Settings| Page::new(vec![entry(id, &text)], set.clone(), "XIAOHE", "0.8.1", &ALL);
         let choice = entry(id, &text).choice.unwrap();
@@ -462,7 +467,7 @@ fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
             let mut set = Settings::new();
             let puts = page(&set).ticked(id, &[slot], &[slot], true);
             put(&mut set, puts);
-            let chosen = layout_page::chosen(&set, |_| Some(choice.clone()));
+            let chosen = layout_page::chosen(&set, false, |_| Some(choice.clone()));
             let ims = if slot == im_keyboards::TABLE { im::TABLES.to_vec() } else { vec![slot] };
             for im in ims {
                 let shown = im_keyboards::shown(im, &chosen, "XIAOHE", false);

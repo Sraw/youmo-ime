@@ -59,7 +59,7 @@ class ThemeLayoutSwitchTest {
         assertEquals(mapOf(k17 to listOf(PINYIN), qwerty to listOf(ENGLISH)), plan.uses)
         // the tables on the full keyboard: not on letters without their keys
         assertEquals(emptyList<String>(), plan.aside.map { it.board })
-        val withKeys = made("mint", "qwerty", "letters", tableKeys = "abcdefghijklmnopqrstuvwxyz;*")
+        val withKeys = made("mint", "qwerty", "letters", tableKeys = "abcdefghijklmnopqrstuvwxyz;,.")
         assertEquals(withKeys.choice.id, ThemeLayoutSwitch.plan(Chosen(), xiaohe, emptyMap(), "mint", null, listOf(withKeys), RustImKeyboards).slots[ImKeyboards.TABLE])
     }
 

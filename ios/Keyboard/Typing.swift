@@ -379,10 +379,10 @@ final class Typing {
         Shared.settings?.set(now, forKey: Self.lastOtherKey)
     }
 
-    /// What the table's keyboard shows; nil for an input method that is none.
-    func table() -> TableBoard? {
+    /// What the table's keyboard shows; nil for an input method that is none. [compact]: 紧凑 height.
+    func table(compact: Bool) -> TableBoard? {
         guard isTable(im: im), let engine else { return nil }
-        return try? engine.tableBoard()
+        return try? engine.tableBoard(compact: compact)
     }
 
     /// The text before the cursor told to the engine where it did not put it.

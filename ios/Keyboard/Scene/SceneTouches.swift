@@ -512,7 +512,9 @@ final class SceneTouches {
     private func bubbleText(_ k: KeyNode) -> String? {
         guard settings.bubbles, view.scene?.preview != false, KeyPopups.bubbles(k) else { return nil }
         if k.kind == "letter" { return k.label }
-        if let text = SceneView.committed(k.actions["send"] ?? "") { return text }
+        let send = k.actions["send"] ?? ""
+        if let text = SceneView.committed(send) { return text }
+        if send.hasPrefix("code:"), case let .code(_, plain)? = layoutTap(action: send) { return plain.isEmpty ? k.label : plain }
         return SceneView.name(k).map { previewOf(k, $0) } ?? k.label
     }
 

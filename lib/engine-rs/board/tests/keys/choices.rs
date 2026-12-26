@@ -32,7 +32,7 @@ pub fn choice(s: &str) -> CustomChoice {
         based_on: Some(p[2].to_owned()).filter(|b| !b.is_empty()),
         groups: list(p[3], ','),
         drawn: p[4] == "1",
-        table_keys: if p[5] == "1" { "abcdefghijklmnopqrstuvwxyz;*".into() } else { String::new() },
+        table_keys: if p[5] == "1" { "abcdefghijklmnopqrstuvwxyz;,.".into() } else { String::new() },
         stamp: p[6].into(),
         pads: list(p[7], ','),
     }
@@ -52,6 +52,7 @@ pub fn chosen(kinds: &str, layouts: &str, all: &[CustomChoice]) -> Chosen {
     let kinds: Vec<ImKeyboard> = kinds.split(' ').map(keyboard).collect();
     let layouts = SLOTS.into_iter().zip(layouts.split(' ')).filter(|l| l.1 != "-");
     Chosen {
+        tables: None,
         pinyin: kinds[0],
         shuangpin: kinds[1],
         english: kinds[2],

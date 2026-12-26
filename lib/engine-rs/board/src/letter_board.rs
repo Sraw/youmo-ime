@@ -142,7 +142,7 @@ pub fn marked(marks: &str) -> Vec<(char, bool)> {
 }
 
 impl LetterBoard {
-    /// None for a keyboard with no rules here (the full one, 乱序17's, 笔画's). `drawn` and `fragments`: the layout
+    /// None for a keyboard with no rules here (the full one, 乱序17's, 笔画's, a table's own). `drawn` and `fragments`: the layout
     /// drawn, whose groups a grouped one goes by; [Refused](Taken::Refused) ones are typed as the built-in, which is then
     /// to be drawn ([LetterBoard::refused]).
     pub fn new(
@@ -159,6 +159,7 @@ impl LetterBoard {
             Layout::ZhuyinNine => ZhuyinKeys::nine(),
             Layout::ZhuyinFull => ZhuyinKeys::dachen(),
             Layout::Text | Layout::Shuangpin17 | Layout::Stroke => return None,
+            Layout::Table18 | Layout::Table14 | Layout::TableNine => return None,
         };
         let tap_ms = if kind == Layout::EnglishNine && multi_tap_ms <= 0 { ENGLISH_TAP_MS } else { multi_tap_ms };
         let mut board = LetterBoard {

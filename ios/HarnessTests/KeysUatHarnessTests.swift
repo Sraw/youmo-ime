@@ -849,21 +849,103 @@ final class KeysUatHarnessTests: UatHarnessCase {
         XCTAssertEqual(fieldText(), "QWe")
     }
 
+    private func putLayout(_ board: String, _ change: (String) -> String) throws {
+        let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: board, withExtension: "xml"))
+        var text = change(try String(contentsOf: file, encoding: .utf8))
+        let head = try XCTUnwrap(text.range(of: "id=\"\(board)\" name=\"[^\"]*\"", options: .regularExpression))
+        text.replaceSubrange(head, with: "id=\"my-\(board)\" name=\"我的\" based-on=\"\(board)\"")
+        let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try text.write(to: dir.appendingPathComponent("my-\(board).xml"), atomically: true, encoding: .utf8)
+    }
+
+    /// docs/layout-format.md's commands as a key's own tap, and code: whatever ⇧ is.
+    // @Uat("ST-720")
+    func testAnImportedLayoutsCommandsAreTapped() throws {
+        func shown<V: UIView>(_: V.Type) -> V? {
+            func find(_ v: UIView) -> V? { v as? V ?? v.subviews.lazy.compactMap(find).first }
+            return find(h.controller.view)
+        }
+        let rows: [(String, () -> Bool)] = [
+            ("ime-picker", { shown(MethodPicker.self) != nil }), ("quickphrase", { shown(CandidateBar.self)?.shown.quick == true }), ("unicode", { self.preedit.hasPrefix("Unicode") }),
+            ("newline", { self.h.proxy.text == "字\n" }), ("shortcut:cursor_left", { self.h.proxy.selection.location == 0 }),
+            ("code:U+00E9", { self.h.proxy.text == "字é" }),
+        ]
+        try eachRow(rows, { $0.0 }) { send, done in
+            try harness()
+            try putLayout("qwerty") { 
+                $0.replacingOccurrences(of: #"id="comma" role="comma""#, with: #"id="cmd""#)
+                    .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: "label=\"令\" send=\"\(send)\"")
+            }
+            try launch(["-text", "字"], options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty")
+            app.buttons["key-shift"].tap()
+            app.buttons["key-cmd"].tap()
+            XCTAssertTrue(done(), "\(send): \(h.proxy.text) \(preedit) \(app.debugDescription)")
+        }
+    }
+
+    /// A private code the engine refuses types nothing: the selection stays.
+    // @Uat("ST-720")
+    func testACodeNoEngineTakesLeavesTheSelection() throws {
+        try harness()
+        try putLayout("qwerty") {
+            $0.replacingOccurrences(of: #"id="comma" role="comma""#, with: #"id="cmd""#)
+                .replacingOccurrences(of: #"label="{comma}" send="," shortcut="comma""#, with: #"label="码" send="code:U+E123""#)
+        }
+        try launch(["-text", "字"], options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty")
+        h.proxy.select(NSRange(location: 0, length: 1))
+        // closed for memory, its pack gone since: no engine takes the key
+        h.removePack()
+        Typing.shared.close()
+        app.buttons["key-cmd"].tap()
+        XCTAssertEqual(h.proxy.text, "字")
+        XCTAssertEqual(h.proxy.calls.filter { $0.hasPrefix("insert") }, [])
+    }
+
+    /// `direction="horizontal"`: a scroll list's items side by side, scrolled left and right.
+    // @Uat("ST-721")
+    func testAnImportedLayoutsScrollListMayGoAcross() throws {
+        try harness()
+        try putLayout("number") {
+            $0.replacingOccurrences(of: #"list="number" width="16" rows="3""#, with: #"list="number" direction="horizontal" width="40" show="3""#)
+        }
+        try launch(options: "number_keyboard_layout=my-number,scroll_lists=@1\\nnumber\tt|%\tt|a\tt|b\tt|c\tt|d")
+        app.buttons["key-numbers"].tap()
+        func at(_ t: String) throws -> CGRect { h.frame(of: try XCTUnwrap(h.find("scroll-\(t)"), app.debugDescription)) }
+        let (first, second) = (try at("%"), try at("a"))
+        XCTAssertEqual(first.minY, second.minY)
+        XCTAssertEqual(first.maxX, second.minX, accuracy: 1)
+        // UIKit's own pan is not faked: where it would end, and where the list rests instead
+        let list = try XCTUnwrap((h.find("scroll-a") as? UIView)?.superview as? SlotList)
+        var end = CGPoint(x: first.width * 0.8, y: 0)
+        list.delegate?.scrollViewWillEndDragging?(list, withVelocity: .zero, targetContentOffset: &end)
+        list.contentOffset = end
+        h.settle()
+        XCTAssertEqual(try at("a").minX, first.minX, accuracy: 2, "scrolled by one")
+        let was = h.proxy.text
+        app.buttons["scroll-a"].tap()
+        XCTAssertEqual(h.proxy.text, was + "a")
+    }
+
+    /// 五笔's 全部字根 at 紧凑, where two lines of roots cannot be read: names, held as names are.
+    // @Uat("TBL-51")
+    func testWubisAllRootsAreItsNamesAtCompact() throws {
+        for (upright, turned, compact) in [(20, 34, true), (30, 49, false)] {
+            try launch(methods: "engine-wubi,keyboard-us",
+                       options: "Wubi/KeyLabels=Roots,keyboard_height_follow_theme=false,keyboard_height_percent=\(upright),"
+                        + "keyboard_height_percent_landscape=\(turned)")
+            XCTAssertEqual(h.controller.keys.compact, compact, "\(upright)")
+            XCTAssertEqual(face("g")?.label == "王", compact, "\(upright): \(face("g")?.label ?? "")")
+            XCTAssertEqual(h.controller.keys.method.table?.roots.isEmpty, compact)
+        }
+    }
+
     /// A user's layout: `commit:;` is that mark in Chinese too; a number pad's `pad=full` keys are there.
     // @Uat("KB-523")
     func testAUsersLayoutsKeys() throws {
         try harness()
-        func put(_ board: String, _ change: (String) -> String) throws {
-            let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: board, withExtension: "xml"))
-            var text = change(try String(contentsOf: file, encoding: .utf8))
-            let head = try XCTUnwrap(text.range(of: "id=\"\(board)\" name=\"[^\"]*\"", options: .regularExpression))
-            text.replaceSubrange(head, with: "id=\"my-\(board)\" name=\"我的\" based-on=\"\(board)\"")
-            let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try text.write(to: dir.appendingPathComponent("my-\(board).xml"), atomically: true, encoding: .utf8)
-        }
-        try put("qwerty") { $0.replacingOccurrences(of: #"<key id="q" label="{case:q}" send="q""#, with: #"<key id="q" label="{case:q}" send="commit:;""#) }
-        try put("number") {
+        try putLayout("qwerty") { $0.replacingOccurrences(of: #"<key id="q" label="{case:q}" send="q""#, with: #"<key id="q" label="{case:q}" send="commit:;""#) }
+        try putLayout("number") {
             $0.replacingOccurrences(of: #"<key id="=" kind="letter""#, with: #"<key id="padkey" when="pad=full" kind="letter""#)
         }
         try launch(options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-qwerty,number_keyboard_layout=my-number")

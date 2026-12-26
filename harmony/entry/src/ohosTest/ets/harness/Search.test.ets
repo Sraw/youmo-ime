@@ -140,7 +140,8 @@ export default function searchHarnessTest() {
       expect(`${find('震动')[0].row} ${find('震动')[0].said.includes('也叫 震动')}`).assertEqual('haptic_on_keypress true');
       expect(`${find('罕见字')[0].page} ${find('夜间模式')[0].row} ${find('键盘高度')[0].row}`)
         .assertEqual('RareChars follow_system_dark_mode keyboard_height_level');
-      expect(find('键盘高度').some((f: FoundSetting) => f.id.startsWith('value:'))).assertFalse();
+      // 全部字根's own words name it
+      expect(find('键盘高度').some((f: FoundSetting) => f.id.startsWith('value:') && !f.id.includes('/KeyLabels=Roots'))).assertFalse();
       const reset = present(new SettingsFinder(false, 'MEDIUM', false).all().find((f: FoundSetting) => f.id === 'pref:toolbar/reset'), 'the reset');
       expect(`${reset.row}|${reset.said.endsWith('右上角')}`).assertEqual('|true');
       const tables = (on: boolean): number => find('键盘', on).filter((f: FoundSetting) => f.row === 'table_keyboard_layout').length;
