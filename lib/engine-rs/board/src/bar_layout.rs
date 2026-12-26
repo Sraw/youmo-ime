@@ -361,7 +361,9 @@ mod tests {
     // Swift's own copies, beside its ReadingLine
     #[test]
     fn swift_has_the_same_reading_sizes() {
-        let face = include_str!("../../../../ios/Keyboard/CandidateFace.swift");
+        let face =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../ios/Keyboard/CandidateFace.swift"))
+                .unwrap();
         let sizes = [("readingScale", READING_SCALE), ("readingLine", READING_LINE), ("hintFloor", HINT_FLOOR_SP)];
         for (name, v) in sizes {
             assert!(face.contains(&format!("{name}: CGFloat = {v}")), "{name}");
