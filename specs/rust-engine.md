@@ -52,6 +52,15 @@ What stays on each platform:
   count from the room being the talk's; a room not had 120 s after the stop is given up as no model. The page asks every
   two seconds while it waits, and the keyboard stops between runs once that is silent or the keyboard is hidden
   (`SpeedDesk`).
+- **HarmonyOS's microphone** (`ime/Voice.ets`; the talk is `VoiceRun` as on Android). A press asks in this order, the first
+  that fails said on the notice bar: a password field (silent), the voice pack (去导入 opens the home page), 完整模式 (in basic
+  mode the system lets no input method record), the microphone's permission (never asked by the keyboard: 去允许 opens the
+  app's home page), the models. The space's hold is the talk's only with a pack ready and outside a password, as
+  Android's. 说话时暂停播放 is an audio session (`CONCURRENCY_PAUSE_OTHERS`), let go as the microphone closes; its calls run one
+  after another (`sessionCalls`), as a deactivation run before its activation ends leaves other apps paused. An interrupt
+  that pauses or stops the capturer (a call, an alarm) is `interrupted`. With text selected nothing is composed in the field
+  (a preview would replace it, gone though the talk is cancelled): the layer alone shows what is heard. Another pack is
+  taken up at the next field after a talk, the old one's models let go and its generation swept then.
 - **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
   as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
   recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
@@ -126,13 +135,13 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
     for pinyin's data at the start, `engine-model` for the small sentence model where the start's settings run it); a commit's reading ahead is left to the platform, which calls
     `readAhead(budget)` between keys.
   - On **iOS** the same: `shows` asks CTFont for the glyph, `open` hands a file handle's descriptor from the app's
-    container. The **fcitx5** addon answers `shows` from fontconfig, or says yes to all, and `open` with `open(2)`
-    on the data directory.
-- **Work off the keys** (`BackgroundWork`, `InBackground`: log compactions, automatic backups): the owner drives
+    container. A desktop's (not here yet) answers `shows` from its fonts, or says yes to all, and `open` with
+    `open(2)` on the data directory.
+- **Work off the keys** (`BackgroundWork`, `runtime/background.rs`: log compactions, automatic backups): the owner drives
   it. `Engines` takes a `store::Executor`; `runtime::background::Queued` is one that queues the work and runs it
   when the owner calls `run()`, on whatever thread it picks, `busy()` being UAT's idle signal; with none the work
   runs in place, as the dumps do. So no answer hangs on a thread's
-  timing, and the golden scripts see each step's files as they are. Kotlin's `WarmUp` (making
+  timing, and the golden scripts see each step's files as they are. The warm-up (`Engines.warm_up`, making
   ahead what the first keys would) changes no answer; the binding's `warmUp` door does it a piece at a time on the
   host thread between keys (`RustEngines.warmUp`; *The crate*, `ffi`).
 - **`learn.log` is written off the keys** (`LogOptions::writer`, a `store::Writer`; none: in place, as the dumps and golden
@@ -184,8 +193,8 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   The developer page counts the panics (`RustPanics`), those on the engine's own threads too; they turn nothing
   off.
 - **Bindings**: UniFFI for Kotlin (Android) and Swift (iOS), measured against a hand-written `jni`
-  layer before it ships; a C ABI from cbindgen for the fcitx5 addon and the Windows DLL; napi-ohos for
-  HarmonyOS (rustc's ohos targets). Android gets a `.so` per built ABI from cargo-ndk: arm64-v8a by default,
+  layer before it ships; napi-ohos for
+  HarmonyOS (rustc's ohos targets); wasm for the web makers (`ffi-web`). The desktops' C ABI is not here yet. Android gets a `.so` per built ABI from cargo-ndk: arm64-v8a by default,
   x86_64 too where `-PbuildABI` asks for it (CI's emulator jobs).
 - **Mapped data**: the core borrows `&[u8]` (`PinyinData<'a>`); the binding crate owns the mmap and the
   data together (self_cell), so the core has no `unsafe`.
@@ -243,7 +252,7 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    what the last one showed: strokes typed by letter and screen key, `*` and 分词, pages,
    picks, digits, space and other keys, Backspace, CommitRaw, 联想 after a commit,
    contexts, pins, forgets and blocks taken back, under each setting; each snapshot and the answers to every
-   question (`why`, `lookedUp`, `readingOf`, `blockScope`, the record's uses, pins and blocks). Phrases
+   question (`why`, `looked_up`, `readingOf`, `block_scope`, the record's uses, pins and blocks). Phrases
    (`parity/phrase/`): made-up 拆字, emoji, custom phrases, common words and
    `charinfo.data`, and each lookup's answers: characters' entries, 拆字 on letters, in each 双拼 scheme and on
    grouped keys (`KeyedParts`, weighed by a made-up `pinyin.data`), custom phrases offered, placed, pinned and
@@ -259,16 +268,16 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    corrections' rules one at a time, taken back by Backspace or from the context, the session's own space moved by
    punctuation and quotes, addresses, capitals, pages, picks and the cursor; random typists under each setting; the
    nine keys on two layouts; glides; and the user's words learned, added, restored, forgotten and blocked over days,
-   with every snapshot and answer. The sentence reranker (`parity/rerank/`): two made-up models (int8 and float matrices, odd vocabularies), `expF`, `logF`, `geluF`,
-   `logSumF` and `quantize` on edge and random values, files that do not load with the reason the reader gives,
+   with every snapshot and answer. The sentence reranker (`parity/rerank/`): two made-up models (int8 and float matrices, odd vocabularies), `exp_f`, `log_f`, `gelu_f`,
+   `log_sum_f` and `quantize` on edge and random values, files that do not load with the reason the reader gives,
    and a script of scorers (rooms, kept-step limits, reading ahead), rerankers and gated pickers with each score's
    bits and each pick. Habits (`parity/habits/`): sessions of
-   acts through a `LogHabits` over an in-memory log (commits whose rows `CommitRows` and `KeyedRows` make from
+   acts through a `LogHabits` over an in-memory log (commits whose rows `commit_rows` and `keyed_rows` make from
    generated picks, pins, forgets, per-code blocks, undos, imports, the clock and zone moved, learning failed), and
-   after each act every query over a sample of codes and words, `HabitRanker`'s `rank` and `rest` under every flag,
+   after each act every query over a sample of codes and words, `habit_ranker`'s `rank` and `rest` under every flag,
    and the calendar; `LastWord` over made-up texts (Han runs, letters, URLs, mails, domains, spaces, surrogates; split,
    own words and simplified or not); `Simplifier` over the app's OpenCC tables, each of their characters, mixed
-   texts and `withTraditional`. The user's controls (`parity/learn-control/`): typing on a
+   texts and `with_traditional`. The user's controls (`parity/learn-control/`): typing on a
    log file with a `LearningControl` attached, long-press acts made undoable and taken back, 清掉最近 over each span,
    清空学到的 in part and whole, the older builds' files made, set aside by a killed clear and dropped; after each act
    the file's length and CRC, the state and which files are there.
@@ -326,7 +335,7 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    charsets as word lists read them (UTF-8, GB18030, UTF-16 leniently and strictly over every
    one- and two-byte sequence and telling longer ones, a strict reader's lines about its buffers); made-up files of
    every layout, charset and flaw through `DictionaryFormat`'s analysis (with its guesses and progress),
-   `WordListFiles` and `WordLists`' line readers, and the lists' files changed op by op;
+   `word_list_files` and `WordLists`' line readers, and the lists' files changed op by op;
    other input methods' files: ime-core's zstd frames and libime's 电报码 table, libime
    pinyin dictionaries (the fixtures and generated tries in `tries.bin`) and uat's Sogou `.scel` files, each whole,
    cut and with bytes set, as what they unpack to or the error's message, and list lines' counts.
@@ -349,7 +358,7 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    contexts, `candidates` and `offers`; the management door's `LearningOp`s on what is shown (long-press menus,
    pins, deletes, blocks, 不联想, reports, undo, overview and lists, removals, 清掉最近, 清空学到的, the habits switch)
    and the user's words added, blocked and listed with their counts; glides (`g`) and the handwriting pad's readings
-   (`i`) as the keyboard hands them in. Ten cases: full pinyin with 拆字, 候选词注音,
+   (`i`) as the keyboard hands them in. Cases: full pinyin with 拆字, 候选词注音,
    fuzzy pairs and habits off and on; the 14, 18 and nine keys, a layout's own and 注音's nine through the pair;
    three 双拼 schemes as hardware keys and on the 18 keys; the nine keys alone and 注音; English and back; 笔画查字 by
    full pinyin's u and 双拼's capital U; 笔画 on its keyboard (its order and offers off, habits off) and 笔画筛选's
@@ -359,8 +368,7 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    keyboard and the door with keys sent with the text shown, on pinyin, the nine keys, 双拼 with taps placed (简拼 off
    and the unpaired slips), 五笔, 仓颉, 五笔 98 on and off and 笔画. After each event the snapshot, the first page's candidates and their
    readings; each answer of the management door. `core/tests/engine_parity.rs` holds the Rust `Engines` to them.
-   The pinyin decoders over one user model share their look-ahead (`DecoderExtensions`, Kotlin's
-   `decoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later
+   The pinyin decoders over one user model share their look-ahead (`DecoderExtensions`): made by the first decoder to look ahead, with the scores then, kept for sessions made later
    and dropped when the user's words change, or with a setting once something was learned.
    The management beyond typing (`parity/engine-ops/`, the same dump with
    the same lines): hand-written scripts over `fixture.data`, `parity/rerank/`'s two models as the
@@ -415,6 +423,9 @@ cargo build --release -p youmo-eval -p youmo-dict    # what measures the engine,
 `pinyin.data` is the text pack's `engine/pinyin.data` (unzip the `.youmopack`); an input list is one input
 per line.
 
+Small functions on a key's way stay in Kotlin where they are pure and run many times a key: one crossing costs 1.4–1.8 µs, the
+function itself 7–300 ns.
+
 ## The crate
 
 `lib/engine-rs` is a Cargo workspace, outside Gradle:
@@ -458,7 +469,7 @@ per line.
 - 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
   `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
   drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for
-  HarmonyOS, worded as Android's, through `ffi-ohos/voice_ask_door.rs`, called by `Typing.ets` alone: `voiceAskNow` is the
+  HarmonyOS, worded as Android's, through `ffi-ohos/src/voice_ask_door.rs`, called by `Typing.ets` alone: `voiceAskNow` is the
   switch and the field, `saidText` tells of a talk's text on its way and in (typed as a hung talk is given up or the field is
   left too, so none is counted twice), `voiceEnded` hands the whole over, `wentIn` reports everything else, and the field is
   read for the question by a timer after the key, never on its path. The spoken text leaves the engine as input ends, as
@@ -473,7 +484,7 @@ per line.
   proof that it asks); every command, bar button and keyboard of an input method, the user's layouts too, is there; else
   a line says why, and a line no longer true fails. It sees names, not behaviour: what is read and does something else
   than Android's is for the UAT cases.
-- `board` (`youmo-board`): no dependencies. The keyboard half's editing, ported from ime-core's `input/` (xplat X4b),
+- `board` (`youmo-board`): over `core`, `scene` and `settings`, with `unicode-segmentation` and `unicode-properties`. The keyboard half's editing, ported from ime-core's `input/`,
   text in UTF-16 code units: `text` (code points over code units), `cursor` (`CursorRange`, `CursorTracker`), the
   `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`
   (`EditorTraits`, `EditorKeyPolicy`'s return and arrows, `ContextReads`), `forwarded` (`ForwardedKeys`,
@@ -485,7 +496,7 @@ per line.
   `VoiceOdds`, `VoiceRead`), `quiet`, `segments`, `live`, `talk`, `choice` (`VoiceChoice`, with `Language` for
   what the engine answers), `blocking`, `end`, `numbers`, `polish` (the tagger a trait answering none while its
   labels are not in), `post`, `writing`, `spaces` (标点换成空格), `probe` (灵敏度's 试一试), `marks`, `text`, `session` (`VoiceCommit`, `VoiceHold`, `VoiceStart`,
-  `VoiceTalkLine`); `fun` (`FunCutter`, `FunTalk` as steps: a call handed out, its result taken back; the timing,
+  `talk_line`); `fun` (`FunCutter`, `FunTalk` as steps: a call handed out, its result taken back; the timing,
   `FunBlocking`, `FunHints` over a system trait); `run` (`VoiceRun`: `push(event) -> ops`, the session's and the
   listener's decisions, the tagger's answers asked of the platform and the step replayed). Floats are as the
   JVM's: `fdlibm` ports what `StrictMath` gives (`log10`, `pow`, `tan`), `jmath` Java's `max`/`min`/`round`, NaN
@@ -518,38 +529,38 @@ per line.
   `HandwritingSession`, the readings coming in as the Ink action's, and `InkOver`, handwriting over another
   session's keys; `session_dump`; `features`, the raster, planes and path the recognizer reads, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
-  fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
-  `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,
-  `LexiconView`, `BackupOps`; `backup`: `LearnBackup`, `BackupMerge`, `Backups`, `BackupControl`, `RestoreStash`, the
+  fold; the habits sessions read and learn by: `LogHabits`, `habit_ranker`, `commit_rows`, `keyed_rows`, `LastWord`,
+  `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `log_rewrites`, `LearningOp`, `LearningMenu`,
+  `LexiconView`, `backup_ops`; `backup`: `learn_backup`, `backup_merge`, `Backups`, `BackupControl`, `RestoreStash`, the
   word lists they read coming in through traits, which `user::backup_lists` implements, and SHA-256 by hand), `runtime` (`Engines` behind
   `EngineHost`'s typing door and `LearningOp`'s management door, `EngineAssets` with the files handed in at start,
-  `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `SessionFactory` (the pinyin family, 笔画查字
+  `EngineSettings`, `Keyboard`, `KeyboardPair`, the field's context, `factory` (the pinyin family, 笔画查字
   over it, English, the tables over the owner's shelf (`TableRegistry`, the table language, 五笔拼音's lookup) and
   笔画, with glide, 笔画筛选 and handwriting round them as Kotlin's `make` puts them; `Seams` for an owner without
   a shelf),
-  `Learner` (`LearningFacade`), `Lexicon` (`UserLexicon`, `UserAdditions`, the 生僻字屏蔽 gate), `learning_ops`
-  (`LearningOps`, `UserWord`), `queries` (`LexiconFacade`'s and `EnglishLexicon`'s asks: the dictionary's
-  readings, held texts and the grid, English's list), `voice` (`VoiceEditsGlue`, fed each event's commit and the
+  `Learner` (`Learner`), `Lexicon` (`Lexicon`, `Additions`, the 生僻字屏蔽 gate), `learning_ops`
+  (`learning_ops`, `UserWord`), `queries` (the settings pages' asks: the dictionary's
+  readings, held texts and the grid, English's list), `voice` (`VoiceGlue`, fed each event's commit and the
   context, and `EngineAssets`' voice asks: the user's words read alike, put in, and same-sounding writings),
-  `word_import` (`WordImport`, `ImportLayer`), `upkeep`
-  (backups through the management door, `StashIntake`, the install id), `latin_sync` (`LatinSync`, the user's
+  `word_import` (`word_import`, `ImportLayer`), `upkeep`
+  (backups through the management door, the stash taken in, the install id), `latin_sync` (`LatinSync`, the user's
   Latin words handed in as `UserLatin`), `background` (`Queued`); the sentence models handed in at start
   (`EngineAssets::with_models`, `picker`); `dump` and `dump_more`, the doors driven by script), `store` (the record format, Java's `DataOutputStream` and modified UTF-8, `RecordStore`),
   `user` (`UserModel`, `HabitCounts`, `UserScorer`, `LearningUse`, `DictionaryFile` and `DictionaryCompiler`,
-  `WordText`, `WordPack`, `HistoryLines`, `RareGrid`, `RareChoice`; word lists: `WordLists`, `WordListFiles`,
-  `DictionaryFormat`; other input methods' files: `ImportFiles` with Sogou's `.scel`, and `imports`' `LibimeFiles`,
+  `WordText`, `WordPack`, `history_lines`, `RareGrid`, `RareChoice`; word lists: `WordLists`, `word_list_files`,
+  `DictionaryFormat`; other input methods' files: `import_files` with Sogou's `.scel`, and `imports`' `libime_files`,
   `LibimeTrie` and a `Zstd` decoder of its own; fcitx's quoted values and the JVM's float and
   double text in `source_text`; `DictionaryFormat`'s analysis and `DictionaryCompiler`, which every platform's imports go through),
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
-  share: `Pager`, `Predictions`, `PredictionOrder`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
-  `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `LongPlacing`, `CoarseCandidates`,
-  `OfferRules`, `AsideBlocks`, `TableHabitOrder`, `TableRun`; `PinyinSession` for full pinyin, 双拼, the nine
+  share: `Pager`, `Predictions`, `prediction_order`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
+  `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `long_placing`, `CoarseCandidates`,
+  `offer_rules`, `aside_blocks`, `table_habit_order`, `TableRun`; `PinyinSession` for full pinyin, 双拼, the nine
   keys, grouped keyboards and 注音, with the layer prior and the sentence reranker (候选词注音 is the dump's, as
   `Engines` adds it); time as
   values in a `Clock` the owner sets; `script` and `dump`, the session parity format every session's dump shares),
   `stand_in` (the plain input method under the wrapping sessions' dumps, and the questions they answer),
   `voice` (ime-core's `input/voice` the engine reaches: `VoiceEdits`, 语音先问再记's following of voice text in the
-  field; `VoiceHomophones`, the user's words read alike and put in; `VoiceRerank`; the JVM's character classes
+  field; `VoiceHomophones`, the user's words read alike and put in; `rerank`; the JVM's character classes
   they read, from `tools/VoiceChars.java`),
   `platform` (user files by name, `StdFiles` over `std::fs`), `text` (UTF-16 text as Kotlin's `String` compares
   it, Java's `isLetter` and `isDigit`, from `tools/Letters.java` and `tools/Digits.java`, Kotlin's `isWhitespace`, `isIdeographic`;
@@ -596,7 +607,7 @@ per line.
   `engine-model` thread from the start, which its first ask joins. English's key order is checked as its keys are
   first read, a broken one told through `onError` as Kotlin's data tells it. `warmUp`, between keys after the start and after each field's `context`, makes the engine,
   then the word index, the models the level runs, 笔画's order and word buckets once 笔画 was in a field (let go with
-  its ranks while another input method types, as Kotlin's `dropStrokes`), English's keys once its data was read, the imported words' tree where the
+  its ranks while another input method types, as Kotlin's `drop_strokes`), English's keys once its data was read, the imported words' tree where the
   field types pinyin.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
@@ -615,8 +626,7 @@ per line.
   `VoiceListener` is its executor: it pushes on one thread, does the model ops (`VoiceModels`; the device's
   `DeviceVoiceModels`, the JVM tests' `FakeRecognizer`) and hands the UI's ops to `VoiceSession` on the main thread.
   `scene` binds `scene` (below) for the app's keyboard, key cells and swipe-fates page, the only builder of their
-  scenes (engine-binding's `RustScenes`; Kotlin's `SceneBuilder` stays for the popups,
-  `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
+  scenes (engine-binding's `RustScenes`; `RustPopups` the popups'; `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
   the building thread (a pack's theme as read, with its directory for the paths `ThemePackFiles.drawn` gives its files;
   a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts; one the platform drops on that thread goes at once, a theme drawn being about 1 MB. Android's are dropped by the cleaner, on another, where they stay till later ones push them out), the env as `EnvJson` (the last one read kept too, by its whole text and whether a pack is drawn: every key's bubble asks of the board's), text sizes told in
   batches: a build that met a text `SceneMeasurer` does not know answers the ones it lacked, which Kotlin measures and
@@ -636,6 +646,9 @@ per line.
   against the entries streamed, one to one, counts its `Limits` on the bytes actually read and inflated, and never reads
   file modes; `ZipWriter` writes STORED entries and DEFLATED ones with data descriptors, no zip64, fixed times, the same
   bytes for the same files.
+- An item added to a backup: `ItemKind` and what goes with it in `items.rs` (name, path, how it is put back: replaced or merged),
+  its bound in `limits.rs`, its writing in `export.rs`, its check and count in `inspect.rs`; then its name where a platform
+  lists what a restore brings (`RestoreTexts.kt`, `common/BackupTexts.ets`, `BackupTexts.swift`). An older version skips an item it does not know.
 - `backup` (`youmo-backup`): the portable backup every platform writes and reads, files and bytes only (no engine,
   no platform storage). A zip, `youmo-backup.json` first: the writer's platform and version, the replaced items it has
   an editor for (`owns`), each item with a digest over its entries' paths, lengths and sha256. Names are `/`-separated
@@ -736,12 +749,12 @@ per line.
   still is) are not in ime-core's Kotlin: `GlideInputTouch` and `KeySwipe` keep the 0.7.2 rules, so replay and parity do not see
   them; the board crate's tests and the app's JVM UAT do.
 - The keys' touches past Android are one state machine, `board::key_touches::Touches` (scripted fingers in its tests), with
-  `popup_open` for the open long press: HarmonyOS's `ffi-ohos/touch_door.rs` and iOS's `ffi-ios/touch_door.rs` are its doors.
+  `popup_open` for the open long press: HarmonyOS's `ffi-ohos/src/touch_door.rs` and iOS's `ffi-ios/src/touch_door.rs` are its doors.
   One call per touch event; it answers the time to wake it, and what there is to do is fetched only where there is something.
   A platform names the commands it does (`DONE`): a swipe of any other does nothing, and `key_slots` draws no mark for
   it. iOS's `KeyFingers` hands UIKit's fingers to it, `SceneTouches` shows and does the answers, `FieldGestures` is what
-  the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/clears.rs` keeps 清除's text for
-  恢复, `ffi-ios/field_walk.rs` finds by moving the cursor what the proxy does not show (specs/pitfalls.md). Rust's own time windows on iOS (the field's `editing.rs` windows) read the clock the keyboard gives
+  the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/src/clears.rs` keeps 清除's text for
+  恢复, `ffi-ios/src/field_walk.rs` finds by moving the cursor what the proxy does not show (specs/pitfalls.md). Rust's own time windows on iOS (the field's `editing.rs` windows) read the clock the keyboard gives
   `clock_door::key_clock` (`KeyClock.now`, a test's virtual one in the harness), through board's `ForwardClock` so a
   test's clock starting again never stops them. HarmonyOS's field (`ffi-ohos` `Editing`) reads its own
   `clock_door::now_ms`, the same way through `ForwardClock`: the process's clock, or the time ArkTS gives through
@@ -804,8 +817,8 @@ per line.
   the replay reads changes); HarmonyOS's N-API has no host build, so its replay is checked on an emulator or phone, not in CI.
 - `ffi-web` (`youmo-engine-web`): the Scene for the theme maker's page as a wasm module (specs/testing.md, the engine in
   the page); `skin/`, which must unwind, is left out of a wasm build.
-- `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item
-  (dev/design/xplat.md §3); `SceneText` byte for byte as Kotlin's on the snapshots.
+- `scene` (`youmo-scene`): the keyboard's drawing engine, `lib/keyboard-scene` ported item for item;
+  `SceneText` byte for byte as Kotlin's on the snapshots.
 - `eval` (`youmo-eval`): the measurements: typing the sets on each keyboard, the learning, voice's, the releases' reports
   (its usage lists the commands; lib/ime-eval holds the sets and scripts).
 - `dict` (`youmo-dict`): the engine data's compilers, which the app's build runs.
