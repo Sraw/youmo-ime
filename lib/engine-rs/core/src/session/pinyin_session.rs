@@ -761,19 +761,20 @@ impl<'d> PinyinSession<'d> {
     // the cursor within the row reads every key as pinyin, at its end again as either
     fn moved_in_row(&mut self, action: &Action) -> Snapshot {
         self.cursor_moved = true;
-        let action = match action {
-            Action::Cursor(at) => Action::Cursor(self.plain_place(*at).0),
-            Action::Tap(at) => match self.plain_place(*at) {
-                (at, true) => Action::Tap(at),
-                // another syllable may be there: none listed in place of the one tapped
-                (at, false) => Action::Cursor(at),
-            },
+        let to = match action {
+            Action::Cursor(at) | Action::Tap(at) => self.plain_place(*at),
             _ => {
                 self.plain_place(0);
-                action.clone()
+                None
             }
         };
-        let s = self.act(&action);
+        let s = match to {
+            Some(to) => {
+                self.put_back_read();
+                self.moved(to)
+            }
+            None => self.act(action),
+        };
         if self.predicting || self.held.is_some() || self.input.is_empty() || self.cursor < self.input.len() {
             return s;
         }

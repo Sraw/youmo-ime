@@ -813,6 +813,9 @@ short pieces a line, not every piece of it.
   character has the code. The keys after the last `'` and what is picked decide: odd, from three, the last key is the code;
   even, from four, the last two (`code_at`). The code is a second reading, never typed text: ⌫, Enter and the cursor act
   on keys alone, and with the cursor inside the row or a syllable held as shown over the code's keys (a tap's pick) there is only the pinyin.
+  - *A tap in the code row* (`plain_place`) is read on the pinyin's row. On what is picked, and where both rows are the
+    same up to the code, it does as with the setting off; on the code, or where they differ before it (corrections read
+    otherwise), it only moves the cursor: another syllable may stand there, and none is listed in its place.
   - *Which is first* (`leads`): by the decoder's log10 score, one letter where its text is what the plain first starts
     with or it scores ten times better, two where it scores no worse. A plain first that is no plain decoding (used or pinned under
     these keys, a phrase, a Latin word) stays first. One letter is as likely the next syllable's first key: always first, 58% of keys

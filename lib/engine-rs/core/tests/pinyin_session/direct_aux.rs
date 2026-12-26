@@ -250,7 +250,8 @@ const ALL: Corrections = Corrections { twice: true, missed: true, swapped: true 
 
 // slips read, over words whose keys and codes are each other's
 fn corrected(direct: bool) -> Typist {
-    const WORDS: &str = "容 rong bk\n冰 bing ds\n多 duo xx\n下 xia au\n吃 chi iy\n春 chun dy\n盾 dun tr\n双 shuang pb\n拼 pin fk\n品 pin kk";
+    const WORDS: &str = "容 rong bk\n冰 bing ds\n多 duo xx\n下 xia au\n吃 chi iy\n春 chun dy\n盾 dun tr\n双 shuang pb\n拼 pin fk\n品 pin kk\n\
+        你 ni rx\n我 wo pg\n能 neng sy\n睡 shui mi\n觉 jiao wj\n吗 ma km";
     let rows: Vec<Vec<&str>> = WORDS.lines().map(|l| l.split(' ').collect()).collect();
     // keys are read as swapped between two syllables of a word
     let mut words: Vec<_> = rows.iter().map(|r| (r[0], -4.0, r[1])).collect();
@@ -260,6 +261,7 @@ fn corrected(direct: bool) -> Typist {
         ("吃春", -2.0, "chi chun"),
         ("春盾", -2.0, "chun dun"),
         ("双拼", -2.0, "shuang pin"),
+        ("睡觉", -2.0, "shui jiao"),
     ]);
     let codes: String = rows.iter().map(|r| format!("{}={}\n", r[0], r[2])).collect();
     Learner::new(lexicon(&words, &[])).letters(|p| {
@@ -320,6 +322,11 @@ fn at_random(n: usize) -> impl Iterator<Item = String> {
     })
 }
 
+// a slip in the last syllable and a code: read as pinyin alone, most are other syllables before the code's keys
+fn read_otherwise() -> impl Iterator<Item = String> {
+    ["rs", "bk", "ii", "ul", "ng", "do"].into_iter().flat_map(|a| ["ydtr", "ydt", "bpf"].map(|b| format!("{a}{b}")))
+}
+
 #[test]
 fn a_candidate_without_its_code_takes_the_keys_it_does_with_the_setting_off() {
     let (mut picks, mut over_two) = (0, 0);
@@ -343,7 +350,7 @@ fn a_syllable_tapped_lists_its_own_characters_or_none() {
         lossy(&s.preedit[from as usize..=to as usize])
     };
     let mut listed = [0; 2];
-    for keys in ["doiiiydytr".to_owned()].into_iter().chain(at_random(150)) {
+    for keys in ["doiiiydytr".to_owned()].into_iter().chain(read_otherwise()).chain(at_random(150)) {
         let page = corrected(true).keys(&keys);
         for i in 0..page.preedit_syllables.len() {
             let after = corrected(true).typed(&keys).act(Action::Tap(page.preedit_syllables[i].0 + 1));
@@ -359,4 +366,36 @@ fn a_syllable_tapped_lists_its_own_characters_or_none() {
         }
     }
     assert!(listed[1] > 50, "{listed:?}");
+}
+
+#[test]
+fn a_tap_goes_back_to_the_piece_it_is_on_and_to_none_from_the_pinyin() {
+    let typed = |keys: &str, direct: bool| {
+        let mut s = corrected(direct).typed(&format!("niwo{keys}"));
+        s.take("你");
+        let page = s.take("我");
+        (s, page)
+    };
+    let mut other = 0;
+    for keys in ["doiiiydytr", "gnuvjnmakm"].map(str::to_owned).into_iter().chain(read_otherwise()).chain(at_random(50))
+    {
+        let (_, page) = typed(&keys, true);
+        assert!(row(&page).starts_with("你我"), "{keys}: {}", row(&page));
+        let off = row(&typed(&keys, false).1);
+        other += usize::from(row(&page).split_once(" ·").is_some_and(|(before, _)| !off.starts_with(before)));
+        for at in 0..=page.preedit.len() as i32 {
+            for action in [Action::Tap(at), Action::Cursor(at)] {
+                let after = typed(&keys, true).0.act(action.clone());
+                let back = shown(&after).into_iter().next().filter(|t| t == "你" || t == "我");
+                // a piece's end is its own
+                let on = ["你", "你", "我"].get(at as usize).map(|&t| t.to_owned());
+                assert_eq!(back, on, "{keys}: {action:?} in {}, then {}", row(&page), row(&after));
+                if at <= 2 {
+                    let off = typed(&keys, false).0.act(action);
+                    assert_eq!((row(&after), after.cursor), (row(&off), off.cursor), "{keys}: {at}");
+                }
+            }
+        }
+    }
+    assert!(other > 5, "{other}");
 }

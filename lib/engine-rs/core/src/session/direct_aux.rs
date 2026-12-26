@@ -336,22 +336,23 @@ impl PinyinSession<'_> {
         }
     }
 
-    /// The code row's place [at] after the plain reading takes the place of the one it was tapped on: the cursor in
-    /// the row reads every key as pinyin. And whether the syllable there is the one it was tapped on.
-    pub(super) fn plain_place(&mut self, at: i32) -> (i32, bool) {
-        let Some(code) = self.last_read.direct.as_ref().map(|d| d.at) else { return (at, true) };
-        let to = self.last_read.places.input_at(at.max(0) as usize, self.read_from());
+    /// Reads without the aux reading, for a tap at [at] in the code row. Where the row then differs up to there, the
+    /// place in the input the tap was on: another syllable may stand at [at], so the cursor alone goes there.
+    pub(super) fn plain_place(&mut self, at: i32) -> Option<usize> {
+        let code = self.last_read.direct.as_ref()?.at;
+        let place = at.max(0) as usize;
+        let to = self.last_read.places.input_at(place, self.read_from());
+        // what is picked stands in both
+        let on_picked = self.last_read.places.piece_at(place).is_some();
         let before = |s: &Self| {
             let end = s.last_read.places.preedit_at(code).min(s.last_read.preedit.len());
             lossy(&s.last_read.preedit[..end]).trim_end().to_owned()
         };
         let (row, was) = (self.last_read.preedit.clone(), before(self));
         self.read_plain();
-        let on_code = at > was.encode_utf16().count() as i32;
-        if self.last_read.preedit == row || !on_code && before(self) == was {
-            return (at, true);
-        }
-        (self.last_read.places.preedit_at(to) as i32, false)
+        let on_code = place > was.encode_utf16().count();
+        let same = on_picked || self.last_read.preedit == row || !on_code && before(self) == was;
+        (!same).then_some(to)
     }
 
     /// The input is over.
