@@ -31,16 +31,16 @@ The keyboard's drawing engine of the redraw (`dev/design/060-render-v2.md`, phas
 
 `scene/skin/` converts other input methods' skins to a theme 4.0 pack (`dev/design/060-skin-import.md`,
 `dev/design/063-skin-import/DESIGN.md`): a format is a
-`SkinSource` (`SogouSkin`, `BaiduSkin`, `BaiduBdaSkin` (`.bda`'s protobuf through `ProtoWire`), `XunfeiSkin`, `FlorisSkin`,
+`SkinSource` (`SogouSkin`, `SogouDiySkin` (Sogou's own skin maker: looks only, no keys' places), `BaiduSkin`, `BaiduBdaSkin` (`.bda`'s protobuf through `ProtoWire`), `XunfeiSkin`, `XunfeiOwnSkin` (iFlytek's published template), `FlorisSkin`,
 `TrimeSkin` (`__include`/`__patch` expanded first by `RimeCompose`); `SkinConverter.READERS` picks one by the file names,
-retrying once with a lone top folder taken off them) that gives each of its
+in the folder of them nearest the top, four deep at most, where one surely reads: `SkinConverter.folder`) that gives each of its
 versions as a `SkinLook` in theme terms, and `SkinTheme` writes the looks as `theme.xml` and its files (`SkinOutput`):
-raster icons by `SkinIcons`, letters drawn as pictures as stickers, a dark picture, the skin's boards as layouts by
+raster icons by `SkinIcons`, a word no one could read on its ground made one that can be (`legible`), letters drawn as pictures as stickers, a dark picture, the skin's boards as layouts by
 `SkinLayoutWriter` (the app's built-in board, `SkinPlatform.layoutSources()`, its keys moved to the skin's places), and
 `min-app="0.6.3"` only where one of those is written (`ThemeFeatures`), else 0.6.0. `SkinConverter.open` (the app's and
 the web's alike) takes off macOS's extras, opens Sogou's sealed container (`SogouContainer`) and a ZIP holding one
 skin; `SkinConverter.unsupported` names, by file name and structure, the formats said to be not supported yet
-(手心, Gboard, 仓, an APK, Sogou's DIY). iOS and HarmonyOS import through Rust's `youmo-themes` without its `sealed-skins`
+(手心, Gboard, 仓 and 元书, an APK). iOS and HarmonyOS import through Rust's `youmo-themes` without its `sealed-skins`
 feature: no Sogou key and no decryption in their binaries (export compliance), so a sealed container is refused as
 `SogouEncrypted` in its own words; Android and the web open it.
 It touches no disk and decodes no format: the platform hands it the files unpacked in memory and decodes images through

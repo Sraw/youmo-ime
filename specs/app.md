@@ -2824,9 +2824,9 @@ no keyboard used includes), how many held or swiped settings they write are not 
 `theme_pack_layouts_ignored`, one line), and the warnings; 导入 places it, 取消 (or back) deletes what was unpacked.
 
 Skins of other input methods (`ThemeFilesManager.openSkin`, picked by `ThemeFileName.isSkinFile`: `ThemeFileName.SKIN_EXTENSIONS`,
-`.bds`, `.bdi`, `.bda`, `.ssf`, `.it`, `.flex`, `.yaml`/`.yml`, `.zip`, and `.cskin`, `.sxi`, `.apk`, `.pack` only to be
+`.bds`, `.bdi`, `.bda`, `.ssf`, `.it`, `.flex`, `.yaml`/`.yml`, `.zip`, `.qisx`, and `.cskin`, `.hskin`, `.sxi`, `.apk`, `.pack` only to be
 told they are not supported, an APK by its name before it is read): read whole into memory by `SkinZip.readSkin` (a lone YAML as itself, 1 MB at
-most; a ZIP holding one `.flex` and no `extension.json` as that `.flex`; a `.zip` that is no skin refused with
+most; a ZIP holding one skin file and no skin of its own as that one, of several `.flex` the first with a theme; a `.zip` that is no skin refused with
 `exception_theme_filename`, as a theme exported under the old name most likely is) and unpacked there by `SkinZip` (ime-core; central directory, else a local-header
 scan; `SkinLimits`: 64 MB file, 5000 entries, 32 MB an entry and 128 MB in all as they inflate, a zipped `.flex`'s
 counted with the ZIP's own, ratio 200 past 1 MB, no encrypted entries, a name with `..`, a leading `/` or a drive
