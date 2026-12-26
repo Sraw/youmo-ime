@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.KeyBoxes
@@ -117,7 +117,7 @@ class ShuangpinUatTest {
             assertTrue("「$preedit」 ${candidates.take(3)} 「$text」", (preedit == "wqiy" && candidates.firstOrNull() == "你") || text == "你")
         }
         with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
-            glide("nihao", GlideLayout.nineKeys())
+            glide("nihao", GlideLayouts.NINE_KEYS)
             assertTrue("「$preedit」", preedit.isNotEmpty() && preedit.none(Char::isDigit))
             expectAmong("你好")
         }

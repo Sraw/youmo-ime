@@ -6,17 +6,12 @@ package org.fcitx.fcitx5.android.engine.pinyin
 
 import java.util.concurrent.ConcurrentHashMap
 
-/** Where a key was tapped: [dx], [dy] from its centre in key widths/heights (±0.5 its edges), its size in dp, its neighbours [near], and [stacked] as [Near.stacked], of the key itself (not in [text]); each key carries its own, so any layout reads alike. */
+/** Where a key was tapped: [dx], [dy] from its centre in key widths/heights (±0.5 its edges), its size in dp, its neighbours [near], and [stacked] as [Near.stacked], of the key itself (not in [parse]'s); each key carries its own, so any layout reads alike. */
 data class Touch(val dx: Float, val dy: Float, val widthDp: Float, val heightDp: Float, val near: List<Near> = emptyList(), val stacked: Boolean = false) {
     fun near(c: Char): Near? = near.firstOrNull { it.char == c }
 
-    /** For an evaluation set's column: `dx,dy,w,h`, then `|` and per neighbour its character and `,nx,ny,nw,nh`. */
-    fun text(): String = buildString {
-        append(dx).append(',').append(dy).append(',').append(widthDp).append(',').append(heightDp)
-        for (n in near) append('|').append(n.char).append(',').append(n.nx).append(',').append(n.ny).append(',').append(n.nw).append(',').append(n.nh)
-    }
-
     companion object {
+        /** An evaluation set's column: `dx,dy,w,h`, then `|` and per neighbour its character and `,nx,ny,nw,nh`. */
         fun parse(text: String): Touch? = runCatching {
             val parts = text.split('|')
             val t = fours(parts[0])
@@ -32,7 +27,7 @@ data class Touch(val dx: Float, val dy: Float, val widthDp: Float, val heightDp:
     }
 }
 
-/** A neighbouring key: what it types, its centre and size in the tapped key's units. [stacked]: a layout puts its letters one over another, so places along them run down (not in [Touch.text]). */
+/** A neighbouring key: what it types, its centre and size in the tapped key's units. [stacked]: a layout puts its letters one over another, so places along them run down (not in [Touch.parse]'s). */
 data class Near(val char: Char, val nx: Float, val ny: Float, val nw: Float = 1f, val nh: Float = 1f, val stacked: Boolean = false)
 
 /** A keyboard's keys as dp boxes by what they type, giving a tap's [Touch] with neighbours by geometry (row either side, overlapping keys above and below), so any layout reads alike. */

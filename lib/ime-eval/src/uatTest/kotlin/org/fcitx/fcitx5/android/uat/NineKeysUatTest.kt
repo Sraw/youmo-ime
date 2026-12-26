@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
@@ -386,7 +386,7 @@ class NineKeysUatTest {
     @Uat("T9-74")
     fun lettersGlidedStillReadTheFuzzyPairsOn() {
         for (s in listOf(inIng, EngineSettings())) with(EngineReplay(settings(s), im = InputMethodCatalog.PINYIN)) {
-            glide("jingyu", GlideLayout.nineKeys())
+            glide("jingyu", GlideLayouts.NINE_KEYS)
             assertEquals("glided ${s.fuzzy}: ${candidates.take(FIRST)}", s.fuzzy.isNotEmpty(), "淋浴" in candidates.take(FIRST))
         }
     }

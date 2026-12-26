@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.glide.GlideLayouts
 import org.fcitx.fcitx5.android.engine.rs.RustCodeRow
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
@@ -246,7 +247,7 @@ class HostReplay(
     private var lastPiece = -1
 
     /** A glide across [keys]' centres on [layout], as the keyboard hands it over: the GLIDE key (KotlinHost.offerGlide). */
-    fun glide(keys: String, layout: GlideLayout = GlideLayout.QWERTY, shift: Boolean = false) {
+    fun glide(keys: String, layout: GlideLayout = GlideLayouts.QWERTY, shift: Boolean = false) {
         key(EngineReplay.symOf(Keyboard.GLIDE), HostKeyStates.VIRTUAL, payload = UatEngines.glide(engines, im, keys, layout, shift))
         pause()
     }

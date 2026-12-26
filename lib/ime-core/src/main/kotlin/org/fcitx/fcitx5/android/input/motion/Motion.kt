@@ -5,15 +5,15 @@
 package org.fcitx.fcitx5.android.input.motion
 
 /** The keyboard's one motion scale: every animation takes length and curve from here; nothing typed is animated; at most 150 ms. */
-enum class Motion(private val enterMs: Long) {
+enum class Motion {
     /** A long press's characters, a candidate's menu. */
-    Short(100),
+    Short,
 
     /** A notice, one panel for another, the idle bar and the candidates. */
-    Medium(120),
+    Medium,
 
     /** One-handed to a side, floating and docked, the candidates expanded. */
-    Long(150),
+    Long,
     ;
 
     /** In slows to a stop, out speeds away, a move does both. */
