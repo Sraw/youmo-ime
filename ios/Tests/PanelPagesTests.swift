@@ -100,6 +100,8 @@ final class PanelPagesTests: XCTestCase {
         list = try phrases.list()
         XCTAssertEqual(list.entries.count, 3)
         XCTAssertNil(PhraseWords.keyless(list))
+        let saved = QuickPhrase(key: "", content: "周报", note: ClipWords.phraseNote, folder: "")
+        XCTAssertEqual(PhraseWords.keyless(QuickPhraseList(entries: [saved], folders: [], off: []))?.hasPrefix("有 1 条还没有关键词"), true)
         XCTAssertEqual(PhraseShelf.keyless.kept(in: list), .all)
         XCTAssertTrue(try String(contentsOf: host.appendingPathComponent("data/quickphrase.d/mine.mb"), encoding: .utf8)
             .hasPrefix("#youmo-quickphrase-v2\n"))

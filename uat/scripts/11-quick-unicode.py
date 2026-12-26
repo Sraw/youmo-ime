@@ -264,6 +264,9 @@ def qu33(d):
 
 
 case("QU-310", platforms="harmony", needs="manual:鸿蒙展开候选和快速输入列表里的小字、长按菜单")(lambda d: None)
+case("QU-330", platforms="ios", needs="iosunit:QuickInputHarnessTests 的 testNotesAllTheWayDown")(lambda d: None)
+case("QU-331", platforms="ios", needs="iosunit:QuickInputHarnessTests 的 testAddSavesTheSelectionOrTheCopy、testTheListIsSeenByFolders，FullAccessHarnessTests 的 testQuickPhrasesSayWhy")(lambda d: None)
+case("QU-332", platforms="ios", needs="iosunit:QuickInputHarnessTests 的 testAnEntryHeldIsDeletedAndPutBack，FullAccessHarnessTests 的 testQuickPhrasesSayWhy")(lambda d: None)
 
 
 @case("QU-320", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的快速输入",

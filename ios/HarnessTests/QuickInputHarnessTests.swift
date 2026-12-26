@@ -144,8 +144,125 @@ final class QuickInputHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["quick-tab-0"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(chosen(), ["全部"], "opened anew")
         app.buttons["quick-tab-2"].tap()
+        UIPasteboard.general.string = "周报模板"
         try pick("＋添加")
-        XCTAssertEqual(app.staticTexts["notice"].label, "在幽默输入法 App 的「快速输入」里添加")
+        XCTAssertTrue(h.until { self.notice == "已存为快速输入：周报模板" }, notice)
+        XCTAssertEqual(try saved("周报模板")?.folder, "工作", "the folder shown")
+    }
+
+    private var notice: String { app.staticTexts["notice"].exists ? app.staticTexts["notice"].label : "" }
+
+    private func saved(_ content: String) throws -> QuickPhrase? {
+        try QuickPhrases(host: XCTUnwrap(ClipStore.host)).list().entries.first { $0.content == content }
+    }
+
+    /// ＋添加 opens no page from here: the text selected is saved, else what was last copied, said with its start and its
+    /// undo; what is there, a password manager's and a selection not told whole are not.
+    // @Uat("QU-331")
+    func testAddSavesTheSelectionOrTheCopy() throws {
+        try launch()
+        func add(_ said: String, line: UInt = #line) {
+            quick()
+            candidate("＋添加").tap()
+            XCTAssertTrue(h.until { self.notice == said }, notice, line: line)
+        }
+        h.otherField(text: "寄到幸福路一号\n三单元三零三室")
+        h.proxy.select(NSRange(location: 2, length: 13))
+        UIPasteboard.general.string = "别处复制的"
+        add("已存为快速输入：幸福路一号 三单元三零三…")
+        XCTAssertEqual(try saved("幸福路一号\n三单元三零三室")?.note, "键盘上存的")
+        XCTAssertNil(try saved("别处复制的"))
+        XCTAssertEqual(h.proxy.text, "寄到幸福路一号\n三单元三零三室", "the field as it was")
+        app.buttons["undo"].tap()
+        XCTAssertNil(try saved("幸福路一号\n三单元三零三室"))
+
+        h.otherField()
+        add("已存为快速输入：别处复制的")
+        quick()
+        XCTAssertTrue(candidate("别处复制的").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-backspace"].tap()
+        add("快速输入里已经有这一条")
+        UIPasteboard.general.items = [["public.utf8-plain-text": "hunter2", "org.nspasteboard.ConcealedType": ""]]
+        add("敏感内容不存成快速输入")
+        XCTAssertNil(try saved("hunter2"))
+        UIPasteboard.general.items = []
+        add(PhraseActs.nothing)
+
+        h.otherField(text: String(repeating: "很长的一段字", count: 200))
+        h.proxy.select(NSRange(location: 0, length: 1200))
+        add(PhraseActs.cut)
+        XCTAssertEqual(try QuickPhrases(host: XCTUnwrap(ClipStore.host)).list().entries.count, 1)
+    }
+
+    /// An entry of the user's held: 上屏, 复制, 编辑 (the app's) and 删除, which goes from the open list and the file at once and
+    /// is back by 撤销; ＋添加 has no menu.
+    // @Uat("QU-332")
+    func testAnEntryHeldIsDeletedAndPutBack() throws {
+        try launch()
+        try phrases([("yi", "甲甲", "第一", ""), ("er", "乙乙", "", "")])
+        for list in [false, true] {
+            h.settings.set(list, forKey: KeyboardPanels.quickListKey)
+            quick()
+            func held(_ text: String) throws {
+                if list {
+                    let row = try XCTUnwrap(try listed().firstIndex(of: text)), v = try XCTUnwrap(rows)
+                    v.layoutIfNeeded()
+                    hold(app.descendants(matching: 0)["quick-list-\(row)"].firstMatch)
+                } else {
+                    hold(candidate(text))
+                }
+            }
+            try held("＋添加")
+            XCTAssertFalse(app.buttons["menu-删除"].exists)
+            try held("甲甲")
+            XCTAssertTrue(app.buttons["menu-删除"].waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertTrue(app.buttons["menu-上屏"].exists && app.buttons["menu-复制"].exists)
+            app.buttons["menu-编辑"].tap()
+            XCTAssertEqual(notice, PhraseActs.edit)
+            // the app adds one while the keyboard is up
+            try phrases([("san\(list)", "丙\(list)", "", "")])
+            try held("甲甲")
+            app.buttons["menu-删除"].tap()
+            XCTAssertEqual(notice, "已删除")
+            XCTAssertNil(try saved("甲甲"))
+            XCTAssertNotNil(try saved("丙\(list)"), "the app's stays")
+            if list { XCTAssertFalse(try listed().contains("甲甲")) } else { XCTAssertFalse(candidate("甲甲").exists) }
+            app.buttons["undo-act"].tap()
+            XCTAssertEqual(try saved("甲甲")?.note, "第一")
+            if list { XCTAssertTrue(try listed().contains("甲甲")) } else { XCTAssertTrue(candidate("甲甲").waitForExistence(timeout: 5)) }
+            try held("甲甲")
+            app.buttons["menu-上屏"].tap()
+            XCTAssertEqual(h.proxy.text, "甲甲")
+            h.otherField()
+        }
+    }
+
+    /// Every entry of the list has its note, or its keyword, those far down too; so in a folder.
+    // @Uat("QU-330")
+    func testNotesAllTheWayDown() throws {
+        try launch()
+        try phrases((0..<130).map { ("k\($0)", "内容\($0)", $0 % 2 == 0 ? "注\($0)" : "", $0 % 3 == 0 ? "甲" : "乙") })
+        h.settings.set(true, forKey: KeyboardPanels.quickListKey)
+        quick()
+        func notes() throws {
+            let v = try XCTUnwrap(rows)
+            for _ in 0..<3 {
+                v.scrollToRow(at: IndexPath(row: v.numberOfRows(inSection: 0) - 1, section: 0), at: .bottom, animated: false)
+                v.layoutIfNeeded()
+                h.advance(0.1)
+            }
+            var seen = 0
+            for i in 0..<v.numberOfRows(inSection: 0) {
+                let c = v.dataSource?.tableView(v, cellForRowAt: IndexPath(row: i, section: 0)).contentConfiguration as? UIListContentConfiguration
+                guard let n = c?.text.flatMap({ Int($0.dropFirst(2)) }) else { continue }
+                XCTAssertEqual(c?.secondaryText, n % 2 == 0 ? "注\(n)" : "k\(n)", "\(i)")
+                seen += 1
+            }
+            XCTAssertGreaterThan(seen, 40)
+        }
+        try notes()
+        app.buttons["quick-tab-1"].tap()
+        try notes()
     }
 
     // @Uat("QU-34")

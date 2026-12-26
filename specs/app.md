@@ -637,6 +637,15 @@ its Shift Shift (drawn, read, tapped, locked and swiped as ever). 快速输入 r
 where the user's entries are in more than one folder: the host's `quick_list_folders` (none while a key is typed) and
 `quick_list_rows(folder)`, the candidates of a folder's entries and ＋添加, which a tap and a long press go by. ＋添加 in a
 folder opens the editor in it, as the settings page's ＋ does (`HostApi.quickListShown`, HarmonyOS's `Typing.quickListFolder`).
+A held entry's menu is `candidate_menu::phrase_lines`, for HarmonyOS and iOS by youmo-kept's `panel::phrase_menu`.
+
+An iPhone's keyboard may not open its app, so nothing there has an editor (`ios/Keyboard/Panels/PhraseActs.swift`): ＋添加
+saves the selection, else the pasteboard's text (read by `ClipTake` as 粘贴 reads it, since the newest clip may be older than
+the last copy), and 存为快速输入 the clip, by `Phrases::save_text`; 删除 is `Phrases::remove`. Each is one change under the
+files' lock (youmo-kept's `Kept::locked`) to what they hold then, the app's page doing the same, and has its 撤销; the open
+list is told anew by `Keyboard::phrases_changed`. One saved so has no keyword and must have a note: `mine.mb` keeps no
+entry with neither. Without 完全访问 nothing is written and that is said. Tests: `kept/src/phrases.rs`,
+`QuickInputHarnessTests`, `PanelsHarnessTests`, `FullAccessHarnessTests`.
 The keyboard's height (0.6.1, 061-landscape-height): upright the level's percent of the screen's height; 横屏 four rows
 of the level's dp (`KeyboardSizes.heightPx`, `keyboard_sizes.rs`'s `landscape_row_dp`: a phone's 34/41/48/54/59, a large
 screen's 48/52/56/60/64, a value between two levels between their rows), a large screen one whose display's short

@@ -46,6 +46,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone：密码管理器复制的密码也收进剪贴板了**，默认画成圆点，不进搜索和备份；以前整条不收。**隐藏敏感信息（如密码）** 能关。被别的 App 标成临时的，点了能粘贴，不记进剪贴板。
 - **iPhone：复制的链接存进剪贴板历史前去掉跟踪参数**：`utm_` 开头的，和一些大网站的，没有安卓版去得全。系统剪贴板不动，**去除链接中的跟踪参数** 能关。
 - **iPhone：点候选、工具栏、⋯、符号、表情和剪贴板也有按键音和振动了**，长按出菜单时重一档，跟着 **声音与振动** 的设置走，和安卓一样。要允许完全访问。
+- **iPhone：键盘上能存、能删快速输入了**：剪贴板里长按一条选 **存为快速输入**，或在快速输入里点 **＋添加** 存选中的字（没选中就存刚复制的），长按自己的一条能 **删除**，都能撤销；关键词到 App 里补，改字也在 App 里（[说明](docs/other-input-methods.md#iphone-上存快速输入)）。列表往下的条目也有注释了。
+- iPhone：**文本编辑** 右上角有剪贴板了；符号面板的 **锁** 和上次停在表情还是颜文字，重启后也记得。
 - **iPhone 的 App 能横过来用了**，**通用输入** 里多了 **每页候选数**（长按候选的 **往后排** 排到第几个之后）；拼音用着自己导入的九键布局时，**输入法** 页也有 **九键** 那一栏。
 - **手写** 按钮在写不了的地方变灰：数字键盘、符号、表情、快速输入、Unicode 里，和开着读屏时。以前那里也亮着，点了没用。按钮不挪位置，点了说为什么。安卓、鸿蒙都有。
 - 鸿蒙：插着实体键盘时，光标旁的小窗里也有编码提示和候选词注音，长按候选弹出和屏幕键盘上一样的菜单。
@@ -255,6 +257,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **iPhone: quick phrases can be saved and deleted on the keyboard**: hold a clip and pick **存为快速输入**, or tap **＋添加** in 快速输入 to save the selected text (with none, what was just copied); hold one of your own to **delete** it. Each can be undone. Keywords and changes to the text are made in the app. Entries far down the list have their notes too.
+- iPhone: **文本编辑** has a clipboard button at its top right; the symbol panel's **lock**, and whether emoji or kaomoji was open last, are kept over a restart.
 - **Settings can be searched on HarmonyOS and iPhone**: tap **🔍** at the top right (HarmonyOS: the app's **设置** page; iPhone: the app's home page) and type a setting's name, a choice, a command or another common name. A result opens its page at its row, which lights up for a moment; going back keeps the words and the results. As on Android.
 - **⋯'s toggles keep one name**: **Traditional**, **Full-width** and **Chinese punctuation**, lit while on, where a cell used to turn into Simplified, Half-width or English punctuation. On Android, HarmonyOS and iPhone; screen readers say whether each is on.
 - **⋯'s three rows fit on one screen** (Android): the rows close up a little instead of leaving the third to be scrolled to.

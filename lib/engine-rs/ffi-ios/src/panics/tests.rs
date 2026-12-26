@@ -62,6 +62,7 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "PopupKeys::new",
             "PopupKeys::open",
             "PopupOpen::menu",
+            "QuickPhrases::new",
             "SceneLayout::new",
             "SceneMeasurer::new",
             "SceneTheme::new",

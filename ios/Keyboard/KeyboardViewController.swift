@@ -690,6 +690,16 @@ final class KeyboardViewController: UIInputViewController {
         if Typing.shared.phrasesUnread { notices.say("自己的快速输入这次没读出，过一会儿再打开") }
     }
 
+    /// ＋添加: Android's editor is a page of its app, which a keyboard may not open; the text selected goes in, else what
+    /// was last copied.
+    private func addPhrase(folder: String) {
+        guard !Shared.readOnly else { return notices.say(FullAccess.adding) }
+        guard let text = proxy.selectedText, !text.isEmpty else { return panels.addCopied(folder: folder) }
+        // the middle of a long selection is not told
+        guard selectionKnown(selected: text), !text.contains("\u{FFFC}") else { return notices.say(PhraseActs.cut) }
+        PhraseActs.save(text, sensitive: false, folder: folder, shows: true, Self.clipboardHost(self).say)
+    }
+
     func showPicker() {
         panels.close()
         picker?.removeFromSuperview()
@@ -1217,6 +1227,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         bar.holdsSyllables = keys.rowSyllables
         bar.show(Self.barMarks.over(r))
+        let folder = panels.quickFolder
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
@@ -1227,8 +1238,7 @@ final class KeyboardViewController: UIInputViewController {
         sayUnkept()
         startSentence()
         if wasQuick { Typing.shared.keepPhrases() }
-        // a keyboard may not open its app
-        if r.addPhrase { notices.say("在幽默输入法 App 的「快速输入」里添加") }
+        if r.addPhrase { addPhrase(folder: folder) }
         return true
     }
 }

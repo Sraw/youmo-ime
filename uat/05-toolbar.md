@@ -1216,3 +1216,15 @@
 - **操作**：在 ⌄ 上往下滑过一条栏高；点输入框叫回键盘，在 ⌄ 上横着划。
 - **预期**：往下滑键盘收起；横着划和在栏上别处一样，键盘还在。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.aSwipeDownOnTheArrowIsTheBarsHeight。
+
+### TB-470 [P1] iOS：剪贴板里长按一条，存为快速输入
+- **前提**：B0，iOS，开了允许完全访问，复制过一段字。
+- **操作**：打开剪贴板，长按这条，选「存为快速输入」，点「撤销」；点「搜索」找到它，长按再存，再存一次。
+- **预期**：提示「已存为快速输入」，撤销后快速输入里没有它；从搜索结果存也一样；第二次说「快速输入里已经有这一条」，只有一条；剪贴板里那条不变。
+- **iOS**：harness 测试 testAClipIsSavedAsAQuickPhrase（PanelsHarnessTests）。
+
+### TB-471 [P2] iOS：编辑面板右上角的剪贴板按钮
+- **前提**：B0，iOS。
+- **操作**：点工具栏的 **文本编辑**，点最右边的剪贴板图标，再点返回；浅色、深色、换了工具栏剪贴板图标的主题各看一眼。
+- **预期**：编辑面板换成剪贴板面板；返回后是键盘，不是编辑面板；图标跟着主题。
+- **iOS**：harness 测试 testTheEditPanelOpensTheClipboard（PanelsHarnessTests）；样子手工看。

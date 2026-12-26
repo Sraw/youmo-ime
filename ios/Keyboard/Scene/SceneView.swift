@@ -188,7 +188,10 @@ final class SceneView: UIView {
     private var shownSymbols: (category: Int, items: [String]) = (0, [])
     private var slotColors: [String: UInt32] = [:]
     // the symbol panel's lock: locked, it stays after a pick (SymbolPanel.returnsAfterPick)
-    private var symbolsLocked = false
+    private var symbolsLocked: Bool {
+        get { Shared.settings?.bool(forKey: "symbol_panel_locked") ?? false }
+        set { Shared.settings?.set(newValue, forKey: "symbol_panel_locked") }
+    }
     private var locked: Bool { board == "Number" ? Self.numberPad.locked() : symbolsLocked }
     // the long presses of the board as shifted now, by name; the env the last scene was built in, the popups' too
     private(set) var lists: [String: KeyList] = [:]

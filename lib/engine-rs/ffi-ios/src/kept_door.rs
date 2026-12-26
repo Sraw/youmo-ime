@@ -12,8 +12,8 @@ use youmo_board::field::{EditorTraits, newline_commits};
 use youmo_board::shortcut::{self, KeyCommand};
 use youmo_host::quickphrase_book::files;
 use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
-use youmo_kept::panel::{self, GivenPhrases, page};
-use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
+use youmo_kept::panel::{self, GivenPhrases, PhraseMenu, page};
+use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase, SavedPhrase};
 use youmo_kept::trackers;
 
 // the texts' bytes at most: an opening holds the file, its texts and the search's copy at once, ~3 times it
@@ -79,6 +79,18 @@ pub struct RemovedPhrase {
 }
 
 #[uniffi::remote(Record)]
+pub struct SavedPhrase {
+    pub said: String,
+    pub phrase: Option<QuickPhrase>,
+}
+
+#[uniffi::remote(Record)]
+pub struct PhraseMenu {
+    pub phrase: QuickPhrase,
+    pub acts: Vec<String>,
+}
+
+#[uniffi::remote(Record)]
 pub struct ImportedPhrases {
     pub added: u32,
     pub duplicates: u32,
@@ -110,6 +122,18 @@ impl QuickPhrases {
     /// False for one whose key and content are another's.
     pub fn put(&self, old: Option<QuickPhrase>, phrase: QuickPhrase, now: i64) -> Result<bool, TypingError> {
         told(self.0.put(old, phrase, now))
+    }
+
+    /// [Phrases::save_text].
+    pub fn save_text(
+        &self,
+        text: String,
+        sensitive: bool,
+        note: String,
+        folder: String,
+        now: i64,
+    ) -> Result<SavedPhrase, TypingError> {
+        told(self.0.save_text(&text, sensitive, &note, &folder, now))
     }
 
     pub fn remove(&self, phrase: QuickPhrase) -> Result<Option<RemovedPhrase>, TypingError> {
@@ -173,6 +197,22 @@ impl Keyboard {
         let mut phrases = self.phrases();
         let phrases = phrases.get_or_insert_with(|| GivenPhrases::new(&host));
         phrases.open(&mut self.typist(), learning).map(Into::into).map_err(failed)
+    }
+
+    /// The menu of 快速输入's entry at [index] of its whole list, where it still is [text]; none for ＋添加.
+    pub fn phrase_menu(&self, index: i32, text: String) -> Result<Option<PhraseMenu>, TypingError> {
+        let typist = self.typist();
+        if !typist.shown_now().quick_phrase || typist.candidates(index, 1).map_err(failed)? != [text] {
+            return Ok(None);
+        }
+        panel::phrase_menu(&typist, index).map_err(failed)
+    }
+
+    /// One under [host] added, deleted or put back while 快速输入 is open: its list as it is now.
+    pub fn phrases_changed(&self, host: String) -> Result<KeyReply, TypingError> {
+        let mut phrases = self.phrases();
+        let phrases = phrases.get_or_insert_with(|| GivenPhrases::new(&host));
+        phrases.changed(&self.typist()).map(Into::into).map_err(failed)
     }
 
     /// Whether 快速输入 last opened with none of the user's, as they did not read.

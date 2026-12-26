@@ -11,16 +11,15 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     let header = UIStackView()
 
     private let list = UITableView(frame: .zero, style: .plain)
-    private var items: [String] = []
-    private var notes: [String] = []
+    private var items: [CandidateRead] = []
     private let colors: [String: UInt32]
-    private var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
+    private var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private var engine: QuickFolders = .none
     private let tabs = UIStackView()
     private let tabRow = UIScrollView()
     private var folders: [String] = []
     // nil: 全部; the candidates (of the whole list) of the one chosen
-    private var folder: String?
+    private(set) var folder: String?
     private var rows: [Int]?
     // fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
     private var done = true
@@ -80,12 +79,10 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
 
     private func color(_ name: String, _ system: UIColor) -> UIColor { colors[name].map { UIColor(argb: $0) } ?? system }
 
-    /// The host's candidates as they are now; [hints] the bar's notes for its first ones; [engine] the folders they are
-    /// in. A folder chosen stays while it has any.
-    func show(_ fetch: @escaping (_ from: Int, _ count: Int) -> [String], hints: [String], engine: QuickFolders) {
+    /// The host's candidates as they are now, each with its note; [engine] the folders they are in. A folder chosen stays while it has any.
+    func show(_ fetch: @escaping (_ from: Int, _ count: Int) -> [CandidateRead], engine: QuickFolders) {
         self.fetch = fetch
         self.engine = engine
-        notes = hints
         let now = engine.folders()
         if let f = folder, !now.contains(f) { folder = nil }
         if now != folders {
@@ -148,12 +145,12 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     }
 
     // the whole list's [count] from the [from]th row shown: a folder's by their places in it
-    private func page(_ from: Int, _ count: Int) -> [String] {
+    private func page(_ from: Int, _ count: Int) -> [CandidateRead] {
         guard let rows else { return fetch(from, count) }
-        return rows.dropFirst(from).prefix(count).map { fetch($0, 1).first ?? "" }
+        return rows.dropFirst(from).prefix(count).compactMap { fetch($0, 1).first }
     }
 
-    // a row's place in the whole list, which a tap and the notes go by
+    // a row's place in the whole list, which a tap goes by
     private func index(_ row: Int) -> Int { rows?[row] ?? row }
 
     func tableView(_ v: UITableView, willDisplay cell: UITableViewCell, forRowAt at: IndexPath) {
@@ -174,9 +171,8 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     func tableView(_ v: UITableView, cellForRowAt at: IndexPath) -> UITableViewCell {
         let cell = v.dequeueReusableCell(withIdentifier: "row", for: at)
         var c = cell.defaultContentConfiguration()
-        let i = index(at.row)
-        let note = i < notes.count ? notes[i] : ""
-        c.text = items[at.row]
+        let note = items[at.row].hint
+        c.text = items[at.row].text
         c.textProperties.numberOfLines = 4
         c.textProperties.color = color("keyText", .label)
         c.secondaryText = note.isEmpty ? nil : note
@@ -190,12 +186,12 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ v: UITableView, didSelectRowAt at: IndexPath) {
         v.deselectRow(at: at, animated: false)
-        picked(index(at.row), items[at.row])
+        picked(index(at.row), items[at.row].text)
     }
 
     @objc private func press(_ g: UILongPressGestureRecognizer) {
         guard g.state == .began, let at = list.indexPathForRow(at: g.location(in: list)) else { return }
-        held(index(at.row), items[at.row])
+        held(index(at.row), items[at.row].text)
     }
 }
 

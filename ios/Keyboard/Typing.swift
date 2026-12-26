@@ -646,6 +646,17 @@ final class Typing {
         (try? engine?.menu(index: Int32(index), text: text, paged: paged, learning: learning)) ?? []
     }
 
+    /// 快速输入's entry at [index] of its whole list; nil for ＋添加.
+    func phraseMenu(_ index: Int, _ text: String) -> PhraseMenu? {
+        (try? engine?.phraseMenu(index: Int32(index), text: text)).flatMap { $0 }
+    }
+
+    /// Its entries changed while it is open.
+    func phrasesChanged() -> Shown? {
+        guard let host = ClipStore.host else { return nil }
+        return call { try $0.phrasesChanged(host: host) }
+    }
+
     /// A held candidate's card, asked for or stepped through; nil for none.
     func card(_ ask: (Keyboard) throws -> CardHead?) -> CardHead? { engine.flatMap { try? ask($0) } }
 

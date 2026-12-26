@@ -95,7 +95,6 @@ final class KeyboardHarness {
         SceneSources.resetForTests()
         letGone()
         KeyboardPanels.resetForTests()
-        EmojiPanel.resetForTests()
         ClipboardPanel.unlock()
     }
 

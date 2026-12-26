@@ -304,12 +304,12 @@ final class ClipboardPanel: UIView {
     private func act(_ name: String, _ clip: Menu) {
         // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
         let id = name == "Unfavorite" ? clip.favorite ?? clip.id : clip.id
-        guard self.clip(id) != nil else { return }
+        guard let kept = self.clip(id) else { return }
         let now = ClipStore.now
         switch name {
         case "Split": startSplit(id)
         case "Edit": host.say("在幽默输入法 App 的「剪贴板」里编辑", nil)
-        case "SaveQuickPhrase": host.say("在幽默输入法 App 的「剪贴板」里存为快速输入", nil)
+        case "SaveQuickPhrase": PhraseActs.save(kept.text, sensitive: kept.sensitive, host.say)
         case "Favorite":
             change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
             reload()
