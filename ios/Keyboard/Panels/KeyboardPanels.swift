@@ -49,6 +49,8 @@ final class KeyboardPanels {
     private let expanded = ExpandedCandidates()
     // open or shut as the user left it, past this showing
     private static var fold = BarFold()
+    // the keyboard the bar is of: what one put away asked the pasteboard may be answered only now
+    private static weak var showing: KeyboardPanels?
 
     #if DEBUG
     static func resetForTests() {
@@ -293,6 +295,7 @@ final class KeyboardPanels {
     }
 
     func fieldStarted(password: Bool) {
+        Self.showing = self
         offers.drop()
         remove(leaving: false)
         Self.fold.fieldStarted(password: password)
@@ -309,7 +312,7 @@ final class KeyboardPanels {
     func lookAtCopied() {
         let settings = ClipSettings()
         copied.look(allowed: !Shared.readOnly && settings.offers && !keys.touches.password && host.learning(), masks: settings.masks) { [weak self] ago in
-            guard let self else { return }
+            guard let self, Self.showing === self else { return }
             if let ago { self.showCopied(ago: ago) } else { self.dropCopied() }
             self.update()
         }
@@ -326,9 +329,10 @@ final class KeyboardPanels {
             return
         }
         copyTimer = KeyClock.after(Double(at - KeyClock.now()) / 1000) { [weak self] in
-            self?.copied.forget()
-            self?.dropCopied()
-            self?.update()
+            guard let self, Self.showing === self else { return }
+            self.copied.forget()
+            self.dropCopied()
+            self.update()
         }
     }
 
