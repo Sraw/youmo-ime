@@ -23,7 +23,7 @@ import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
-import org.fcitx.fcitx5.android.input.keyboard.T9Keyboard
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.scene.engine.LetterCaseRule
 import org.fcitx.fcitx5.android.scene.engine.Shift
 import org.fcitx.fcitx5.android.ui.common.HoldsTyped
@@ -110,7 +110,7 @@ class NineKeyLettersFragment : KeyCapsPageFragment(), HoldsTyped {
     private fun one(ctx: Context): String {
         val marks = PunctuationStartKeys.known.orEmpty()
         val nineOne = KeyCaps.nineOne(ctx, marks)
-        return T9Keyboard.ones(nineOne.joinToString(""), nineOne, marks).joinToString("")
+        return RustLetterBoard.ones(nineOne.joinToString(""), nineOne, marks).joinToString("")
     }
 
     private fun key(ctx: Context, digit: Char, current: NineKeyLetters): View {

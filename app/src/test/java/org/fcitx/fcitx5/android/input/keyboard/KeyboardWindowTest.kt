@@ -16,7 +16,6 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
 import org.fcitx.fcitx5.android.engine.rs.RustLettersLayout
@@ -123,7 +122,7 @@ class KeyboardWindowTest {
         assertEquals(true, T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = true).ownsSyllables)
         assertEquals(true, T9Keyboard(context, TestThemes.PixelDark, semicolon = false).ownsSyllables)
         assertEquals(false, T9Keyboard(context, TestThemes.PixelDark, english = true, semicolon = false).ownsSyllables)
-        assertEquals(false, GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18).ownsSyllables)
+        assertEquals(false, GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.SHUANGPIN18, semicolon = true).ownsSyllables)
         assertEquals(false, TextKeyboard(context, TestThemes.PixelDark).ownsSyllables)
     }
 

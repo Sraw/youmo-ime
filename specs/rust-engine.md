@@ -723,8 +723,9 @@ per line.
   typist's and the board crate's rules, and the keys' words for VoiceOver (`a11y_words`, one table for the three platforms). The list a held key opens has no elements: `PopupOpen::said` gives what is announced as it opens and as the finger slides. A panel with keys is a board of the scene's:
   `panel_layout` gives the shared layout a slot for its view, `theme_board_layout` the theme's own of it (specs/app.md).
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
-  keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
-  `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.
+  keyboards send, on all three platforms; `parity/keys/letter-board.tsv` holds each press, and the app's
+  `LetterBoardParityTest` holds Android's keyboards to the same file. Android asks it through `letter_door.rs`
+  (`RustLetterBoard`), HarmonyOS through `ffi-ohos`'s `boards`.
 - Whether typing goes on, as the touches need it, is `board::typing::TypingClock` (all three platforms; Android's through
   `RustTypingClock`, iOS's and HarmonyOS's inside `Touches`, told by `typed(composing)`, a letter by `letter(at)` in the
   touches' clock): `typing(now)` (something typed or a letter's report to come, at most `LETTER_WAIT`, 500ms, where none

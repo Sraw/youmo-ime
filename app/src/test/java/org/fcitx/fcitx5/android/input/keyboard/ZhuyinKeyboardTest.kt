@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
+import android.graphics.Rect
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -12,20 +13,21 @@ import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
-import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import android.graphics.Rect
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.scene.KeyRef
-import org.robolectric.RuntimeEnvironment
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -75,10 +77,26 @@ class ZhuyinKeyboardTest {
         }
     }
 
+    private fun pressed(send: String, label: String? = null, nine: Boolean, typing: Boolean = false) =
+        RustLetterBoard(if (nine) ImKeyboards.Layout.ZHUYIN_NINE else ImKeyboards.Layout.ZHUYIN_FULL)
+            .press("action:$send", label.orEmpty(), now = RustLetterBoard.Now(composing = typing))?.action()
+
     @Test
     fun theSlotIsTheSeparatorWhileTyping() {
-        assertEquals(sym(Keyboard.zhuyinNineTone(0)), ZhuyinKeyboard.slotAction(typing = true))
-        assertEquals(KeyAction.SymAction(KeySym(','.code), KeyStates.Virtual), ZhuyinKeyboard.slotAction(typing = false))
+        assertEquals(sym(Keyboard.zhuyinNineTone(0)), pressed("zhuyin-slot", "，", nine = true, typing = true))
+        EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN)
+        val sent = ArrayList<KeyAction>()
+        val keyboard = ZhuyinKeyboard(RuntimeEnvironment.getApplication(), TestThemes.PixelLight, nine = true).apply {
+            keyActionListener = KeyActionListener { action, _ -> sent += (action as KeyAction.SymAction).copy(touch = null) }
+        }.laidOut()
+        fun tap(id: String) = keyboard.shownKeys().first { it.id == id }.click()
+        val comma = KeyAction.SymAction(KeySym(','.code), KeyStates.Virtual)
+        // a tone with nothing typed types nothing: the slot stays punctuation
+        listOf("r4c4", "r1c1", "r4c4", "r1c2", "r4c4").forEach(::tap)
+        assertEquals(
+            listOf(comma, sym(Keyboard.zhuyinNineTone(1)), comma, sym(Keyboard.zhuyinNineKey(0)), sym(Keyboard.zhuyinNineTone(0))),
+            sent,
+        )
     }
 
     @Test
@@ -87,33 +105,21 @@ class ZhuyinKeyboardTest {
         assertEquals(true, ZhuyinKeyboard.typesSymbol(sym(Keyboard.zhuyinNineKey(ZhuyinKeys.GROUPS - 1))))
         assertEquals(true, ZhuyinKeyboard.typesSymbol(sym(Keyboard.zhuyinNineSymbol('ㄅ'))))
         assertEquals(true, ZhuyinKeyboard.typesSymbol(sym(Keyboard.zhuyinNineSymbol('ㄩ'))))
-        // a tone with nothing typed types nothing: the slot stays punctuation
         (0..ZhuyinKeys.TONES).forEach { assertEquals(false, ZhuyinKeyboard.typesSymbol(sym(Keyboard.zhuyinNineTone(it)))) }
         assertEquals(false, ZhuyinKeyboard.typesSymbol(sym(Keyboard.zhuyinKey('ㄅ'))))
         assertEquals(false, ZhuyinKeyboard.typesSymbol(KeyAction.HostKeyAction(",")))
     }
 
     @Test
-    fun aLongPressTypesTheSymbolOrToneChosen() {
-        val popup = KeyActionListener.Source.Popup
-        assertEquals(sym(Keyboard.zhuyinNineSymbol('ㄉ')), ZhuyinKeyboard.resolve(KeyAction.HostKeyAction("ㄉ"), popup, nine = true))
-        assertEquals(sym(Keyboard.zhuyinNineTone(4)), ZhuyinKeyboard.resolve(KeyAction.HostKeyAction("ˋ"), popup, nine = true))
-        assertEquals(sym(Keyboard.zhuyinTone(2)), ZhuyinKeyboard.resolve(KeyAction.HostKeyAction("ˊ"), popup, nine = false))
-        assertEquals(KeyAction.HostKeyAction("%"), ZhuyinKeyboard.resolve(KeyAction.HostKeyAction("%"), popup, nine = true))
-        val tap = KeyAction.HostKeyAction("ㄉ")
-        assertEquals(tap, ZhuyinKeyboard.resolve(tap, KeyActionListener.Source.Keyboard, nine = true))
-    }
-
-    @Test
     fun theLayoutsPlaceholdersAreTheKeyboardsCodes() {
-        fun full(name: String, label: String?) = ZhuyinKeyboard.placeholder(name, label, nine = false)
-        fun nine(name: String, label: String?) = ZhuyinKeyboard.placeholder(name, label, nine = true)
+        fun full(name: String, label: String?) = pressed(name, label, nine = false)
+        fun nine(name: String, label: String?) = pressed(name, label, nine = true)
         assertEquals(sym(Keyboard.zhuyinKey('ㄅ')), full("zhuyin", "ㄅ"))
         assertEquals(sym(Keyboard.zhuyinKey('ㄩ')), full("zhuyin", "ㄩ"))
         (1..ZhuyinKeys.TONES).forEach { assertEquals(sym(Keyboard.zhuyinTone(it)), full("tone-$it", "x")) }
         (1..ZhuyinKeys.TONES).forEach { assertEquals(sym(Keyboard.zhuyinNineTone(it)), nine("tone-$it", null)) }
         ZhuyinKeys.GROUP_SYMBOLS.forEachIndexed { g, symbols -> assertEquals(sym(Keyboard.zhuyinNineKey(g)), nine("zhuyin", symbols)) }
-        assertEquals(ZhuyinKeyboard.slotAction(typing = false), nine("zhuyin-slot", "，"))
+        assertEquals(KeyAction.HostKeyAction(","), nine("zhuyin-slot", "，"))
         listOf(full("zhuyin", "a"), full("zhuyin", "ㄅㄉ"), full("zhuyin", null), full("tone-0", "ˉ"), full("tone-6", "ˉ"), full("tone-", "ˉ"),
             full("zhuyin-slot", "，"), full("group", "ㄅ"), nine("zhuyin", "ㄅ"), nine("zhuyin", "ㄉㄅㄚ")).forEach { assertEquals(null, it) }
         assertEquals("zhuyin", ZhuyinKeyboard.layoutOf(nine = false))

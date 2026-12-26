@@ -37,7 +37,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustQuickList
 import org.fcitx.fcitx5.android.engine.rs.RustSceneTyping
 import org.fcitx.fcitx5.android.engine.rs.RustTypingClock
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
-import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
@@ -59,7 +58,6 @@ import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
-import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.fcitx.fcitx5.android.input.theme.KeyNames
 import org.fcitx.fcitx5.android.input.wm.EssentialWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindow
@@ -684,25 +682,23 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
         val keyboard = AppPrefs.getInstance().keyboard
         return T9Keyboard(contextOf(), themeOf(), NineKeyLetters.parse(keyboard.t9Letters.getValue()), english = english, semicolon = false, forTable = forTable, custom = custom)
     }
-    fun onTable(board: TableBoard, letters: NineKeyLetters, custom: String?) =
-        GroupedKeyboard(contextOf(), themeOf(), letters, { Keyboard.tableTap(board, it) }, semicolon = false, typist = SceneGroups.Typist.TABLE, custom = custom)
+    fun grouped(kind: ImKeyboards.Layout, semicolon: Boolean = false) =
+        { c: String? -> GroupedKeyboard(contextOf(), themeOf(), kind, semicolon, c) }
     return mapOf(
         TextKeyboard.Name to { c: String? -> TextKeyboard(contextOf(), themeOf(), c) },
         TextKeyboard.NameLuan17 to { c: String? -> TextKeyboard(contextOf(), themeOf(), c, board = TextKeyboard.LUAN17) },
         T9Keyboard.Name to { c: String? -> nineKeys(english = false, c) },
         T9Keyboard.EnglishName to { c: String? -> nineKeys(english = true, c) },
-        GroupedKeyboard.Name14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), custom = c) },
-        GroupedKeyboard.Name18 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G18, typist = SceneGroups.Typist.SHUANGPIN_SEMICOLON, custom = c) },
-        GroupedKeyboard.Name18Plain to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G18, semicolon = false, typist = SceneGroups.Typist.SHUANGPIN, custom = c) },
-        GroupedKeyboard.NamePinyin18 to { c: String? ->
-            GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false, custom = c)
-        },
-        GroupedKeyboard.NameShuangpin14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G14, Keyboard::shuangpin14Key, typist = SceneGroups.Typist.SHUANGPIN, custom = c) },
+        GroupedKeyboard.Name14 to grouped(ImKeyboards.Layout.PINYIN14),
+        GroupedKeyboard.Name18 to grouped(ImKeyboards.Layout.SHUANGPIN18, semicolon = true),
+        GroupedKeyboard.Name18Plain to grouped(ImKeyboards.Layout.SHUANGPIN18),
+        GroupedKeyboard.NamePinyin18 to grouped(ImKeyboards.Layout.PINYIN18),
+        GroupedKeyboard.NameShuangpin14 to grouped(ImKeyboards.Layout.SHUANGPIN14),
         T9Keyboard.ShuangpinName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = true, custom = c) },
         T9Keyboard.ShuangpinPlainName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = false, custom = c) },
         T9Keyboard.TableName to { c: String? -> nineKeys(english = false, c, forTable = true) },
-        GroupedKeyboard.NameTable14 to { c: String? -> onTable(TableBoard.KEYS14, NineKeyLetters.G14, c) },
-        GroupedKeyboard.NameTable18 to { c: String? -> onTable(TableBoard.KEYS18, NineKeyLetters.G18, c) },
+        GroupedKeyboard.NameTable14 to grouped(ImKeyboards.Layout.TABLE14),
+        GroupedKeyboard.NameTable18 to grouped(ImKeyboards.Layout.TABLE18),
         ZhuyinKeyboard.NameNine to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true, custom = c) },
         ZhuyinKeyboard.NameFull to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false, custom = c) },
         StrokeKeyboard.Name to { _: String? -> StrokeKeyboard(contextOf(), themeOf()) },

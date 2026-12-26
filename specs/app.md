@@ -1488,8 +1488,7 @@ unchanged, the `Grouping`'s letters equal to them with each key's letters as the
 across, or stacked down; `pressed` hands them `tapped` for where a tap falls, review L4 S1; the engine's G14/G18 read a
 place along a key's letters: across, or down a key the layout stacks, `tapped` sending that as the place and
 `stackedKeys` marking the keys around a tap (`Near.stacked`) so a slip onto one is placed down it too, T9Segmenter.placeOn,
-and the key tapped (`Touch.stacked`), whose height 双拼 weighs such a place by; HarmonyOS's and iPhone's boards mark theirs in
-`LetterBoard::typing_mark`); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
+and the key tapped (`Touch.stacked`), whose height 双拼 weighs such a place by; marked by `LetterBoard::typing_mark` on all three); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
 keyboard (`NineKeyLetters.custom` over `SceneGroups.written`, engine.md) is typed as such: each key's code
 its key's place among the keyboard's groups (`SceneGroups.ids`, by the node's id; `CUSTOM_BLOCK`, sent as
 it is, no `wire`, on 双拼's keyboards `Keyboard.shuangpinOwnKey`; a letter, or the same letters, on two keys each key its own), a leaning tap `Keyboard.tapKey(code, x, y)` (双拼's `shuangpinOwnTap`) with where across and down its scene cell the
@@ -1813,7 +1812,7 @@ shows is what is typed). With nothing typed 1 shows and types the first of that 
 `face`: at most four marks in four full-width marks' room, `……` two, no `1`, command, variable or text over two characters; of the
 defaults not `.`), its `KeyResolver` leaving it empty where the column's list (`BesideOne`) lacks any of ，。？！ (an address's, the
 user's own), and the scene drawing it only over `{punct:,.?!}` on a `t9/1` beside a nine keys' column whose label no theme
-hides; else ，。？！. What the key is drawn with is what it types: `T9Keyboard.ones` and `letter_board.rs` `ones_marks` go by the drawn
+hides; else ，。？！. What the key is drawn with is what it types: `letter_board.rs` `ones_marks` goes by the drawn
 label. After such a tap the candidate bar offers the rest of the long press, ，。？！ after it (`board/mark_offers.rs`; the glues
 `MarkOffers.kt`, `Typing.offerMarks` in HarmonyOS's `Typing.ets`, `BarMarks.swift`), drawn as 联想 are with their ×: one picked
 goes in place of the mark just typed, through 连按's `replacing`, and may be replaced in its turn; where that is no longer
@@ -1992,10 +1991,10 @@ says it of each (`settle_tables`): one of 0.8.0 puts them all on its `table_keyb
 *Drawn*: `shown` answers `Layout::Table18`, `Table14` or `TableNine` (a layout's own groups: `Table14` and the layout) with the app's `k18`, `k14` and `nine`. In a table (`when="table"`) these draw 拼 in 分词's place (the bottom row on the
 nine keys), and `;`, `*` right of L or `;`, `,`, `.` in the nine keys' bottom row where the table reads them (`table-extra=`); for anyone else the scenes are as they were. While a code is typed the nine keys' 1 reads 万能 (`one_guesses`), or 1 under 自然码, which has no wildcard; while 拼 looks up by pinyin 分词, as pinyin's: the scene's `table` is the table's name (`wubi`, `ziranma`…). Roots or names on: under each `{group:}` and
 `{nine-letters:}` label the engine draws the name of each letter (`expand.rs`, `Expand.kt`), on a user's layout too, never the roots, too many for a key.
-*Typed*: `LetterBoard` (HarmonyOS, iPhone) and Android's `GroupedKeyboard`, `T9Keyboard` with `TableOnKeys` send the core's codes for the board (engine.md, "On keys of several letters"): a tap with its place, a
+*Typed*: `LetterBoard` (Android's `GroupedKeyboard` and `T9Keyboard` through `RustLetterBoard`) sends the core's codes for the board (engine.md, "On keys of several letters"): a tap with its place, a
 held key's lower-case letter and a mark the table reads as itself, 拼, and on the nine keys 1 while a code is typed. A mark is sent so only where the table reads it (`TableKeyboard.keys`, asked of that board's session: `EngineState.tableBoard`):
 as itself it would else be committed as ASCII.
-Tests: board's `tests/table_keyboards.rs`, `letter_board.rs` (its golden rows `table`, which Android's `LetterBoardParityTest` holds its own keyboards to), `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`;
+Tests: board's `tests/table_keyboards.rs`, `letter_board.rs` (its golden rows `table`, which Android's `LetterBoardParityTest` holds its keyboards to), `layout_check.rs`, backup's `a_backup_says_of_every_table_what_it_is_typed_on`;
 the harnesses' `aCodeTableTypesOnKeysOfSeveralLetters` and `testTableOnKeysOfSeveralLetters` (TBL-462, TBL-463).
 
 Limits (`layout/check.rs`, `LayoutCheck.kt`, the reader's in `reader.rs`/`LayoutReader.kt`; the web page takes them from the wasm):

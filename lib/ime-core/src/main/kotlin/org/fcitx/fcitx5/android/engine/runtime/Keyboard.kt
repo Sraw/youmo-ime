@@ -230,16 +230,6 @@ object Keyboard {
         return CHAIZI_U.first + i
     }
 
-    /**
-     * The key list's U on a grouped keyboard of [im] whose keys send codes like [key]: its session's 拆字 code, which the
-     * engine reads as the letter U where 拆字 is off; null under any other input method (英文九键), whose U is the letter.
-     */
-    fun chaiziU(im: String, key: Int): Int? = when (im) {
-        InputMethodCatalog.PINYIN -> KeyedKeyboards.pinyinKeyed(key)
-        InputMethodCatalog.SHUANGPIN -> KeyedKeyboards.shuangpinKeyed(key)
-        else -> null
-    }?.takeIf { it in CHAIZI_SESSIONS }?.let { chaiziU(it) }
-
     /** The session [codePoint] of [CHAIZI_U] is for. */
     fun chaiziSession(codePoint: Int): String = CHAIZI_SESSIONS[codePoint - CHAIZI_U.first]
 
@@ -328,11 +318,6 @@ object Keyboard {
         TableBoard.NINE -> TABLE_TAPS_NINE.first + placed(NINE_LETTERED, code, x)
         TableBoard.OWN -> TABLE_PLACES.first + tapKey(code, x, y) - PLACES.first
     }
-
-    /** ASCII [c] typed as itself on [board]: a held key's letter, a mark, 1. */
-    fun tableAsItself(board: TableBoard, c: Char): Int = TABLE_AS_ITSELF.first + board.ordinal * ASCII + (c.code and 0x7F)
-
-    fun tableLookUp(board: TableBoard): Int = TABLE_LOOKUP.first + board.ordinal
 
     /** A table's keyboard's code, whatever the table. */
     fun isTable(codePoint: Int): Boolean = codePoint in TABLE_AS_ITSELF || codePoint in TABLE_LOOKUP || codePoint in TABLE_PLACES ||

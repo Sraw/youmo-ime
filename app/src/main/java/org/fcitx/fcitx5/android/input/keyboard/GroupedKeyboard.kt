@@ -6,15 +6,15 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.InputMethodEntry
-import org.fcitx.fcitx5.android.core.KeyStates
-import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.rs.RustLetterBoard
 import org.fcitx.fcitx5.android.engine.rs.RustSceneGroups
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableBoard
@@ -44,23 +44,15 @@ import timber.log.Timber
 class GroupedKeyboard private constructor(
     context: Context,
     theme: Theme,
-    private val builtInLetters: NineKeyLetters,
+    private val kind: ImKeyboards.Layout,
     // named apart from the properties below, which an initializer would otherwise not see
-    private val builtInWire: (Char) -> Int,
     private val builtInSemicolon: Boolean,
     private val grouping: Grouping,
-    forTable: Boolean,
-) : BaseKeyboard(context, theme, themeBoard = layoutOf(builtInLetters)), TypingKeys {
+) : BaseKeyboard(context, theme, themeBoard = layoutOf(gridOf(kind))), TypingKeys {
 
-    constructor(
-        context: Context,
-        theme: Theme,
-        letters: NineKeyLetters = NineKeyLetters.G14,
-        wire: (Char) -> Int = Char::code,
-        semicolon: Boolean = true,
-        typist: SceneGroups.Typist = SceneGroups.Typist.PINYIN,
-        custom: String? = null,
-    ) : this(context, theme, letters, wire, semicolon, grouping(context, letters, typist, custom = custom), typist == SceneGroups.Typist.TABLE)
+    /** [semicolon]: 双拼's scheme types `;` on the 18 keys. */
+    constructor(context: Context, theme: Theme, kind: ImKeyboards.Layout = ImKeyboards.Layout.PINYIN14, semicolon: Boolean = false, custom: String? = null) :
+        this(context, theme, kind, semicolon, grouping(context, gridOf(kind), typistOf(kind, semicolon), custom = custom))
 
     // not the app's own of its id, drawn where the engine refused the pack's (SceneBoard.ownLayout): those
     // keys are the built-in groups'
@@ -68,17 +60,7 @@ class GroupedKeyboard private constructor(
 
     private val ownDrawn: Boolean get() = ownOn(drawnLayout)
 
-    // the built-in ones as the drawn layout writes them, with each key's letters where they are on it
-    // (NineKeyLetters.rowsOf, for where a tap falls)
-    private val letters: NineKeyLetters get() = if (ownDrawn || drawnLayout === grouping.layout) grouping.letters else builtInLetters
-
-    private val wire: (Char) -> Int get() = if (ownDrawn) grouping.ownWire else builtInWire
-
     private fun semicolonOn(layout: SceneLayout?): Boolean = builtInSemicolon || ownOn(layout)
-
-    private val groups: List<String> = grouping.letters.tag().split(',')
-
-    private val ownIds: List<String> = grouping.layout?.takeIf { grouping.own != null }?.let { RustSceneGroups(it.layout, it.fragments).ids }.orEmpty()
 
     companion object {
         const val Name14 = "Grouped14"
@@ -95,7 +77,7 @@ class GroupedKeyboard private constructor(
 
         const val NameTable18 = "GroupedTable18"
 
-        internal class Grouping(val letters: NineKeyLetters, val own: List<String>?, val layout: SceneLayout?, val ownWire: (Char) -> Int = Char::code)
+        internal class Grouping(val letters: NineKeyLetters, val own: List<String>?, val layout: SceneLayout?)
 
         internal fun grouping(context: Context, builtIn: NineKeyLetters, typist: SceneGroups.Typist, log: Boolean = true, custom: String? = null): Grouping {
             val id = layoutOf(builtIn)
@@ -103,11 +85,7 @@ class GroupedKeyboard private constructor(
             val groups = RustSceneGroups(shown.layout, shown.fragments)
             return when (val taken = groups.taken(builtIn, typist)) {
                 SceneGroups.Taken.BuiltIn -> Grouping(NineKeyLetters.custom(groups.written), null, shown)
-                is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown, when (typist) {
-                    SceneGroups.Typist.PINYIN -> Char::code
-                    SceneGroups.Typist.TABLE -> { c -> Keyboard.tableTap(TableBoard.OWN, c) }
-                    else -> Keyboard::shuangpinOwnKey
-                })
+                is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown)
                 is SceneGroups.Taken.Refused -> {
                     // a settings page asks on each refresh ([KeyboardLabels]): only the keyboard made logs it
                     if (log) Timber.e("scene layout %s: %s", id, taken.why)
@@ -116,23 +94,15 @@ class GroupedKeyboard private constructor(
             }
         }
 
-        internal fun code(c: Char, wire: (Char) -> Int = Char::code) = KeyAction.SymAction(KeySym(UNICODE + wire(c)), KeyStates.Virtual)
+        private fun gridOf(kind: ImKeyboards.Layout): NineKeyLetters = when (kind) {
+            ImKeyboards.Layout.PINYIN14, ImKeyboards.Layout.SHUANGPIN14, ImKeyboards.Layout.TABLE14 -> NineKeyLetters.G14
+            else -> NineKeyLetters.G18
+        }
 
-        /**
-         * A built-in group the layout stacks (Q over W) goes by [down]: the engine reads a built-in code's place along
-         * its letters, so the top one is first. A click no touch made (NaN) is the code alone.
-         */
-        internal fun tapped(action: KeyAction, at: Float, letters: NineKeyLetters, leaning: Set<String>, down: Float = Float.NaN): KeyAction {
-            val sym = (action as? KeyAction.SymAction)?.sym?.sym ?: return action
-            val wired = sym - UNICODE
-            val c = Keyboard.keyedChar(wired) ?: Keyboard.tappedCode(wired) ?: wired.takeIf { it in 0..Char.MAX_VALUE.code }?.toChar() ?: return action
-            // a one-letter key weighs nothing itself, but where it was tapped weighs a key it slipped from (T9Segmenter)
-            val leans = letters.isCode(c) && (letters.letters(c) in leaning || leaning.isNotEmpty() && !letters.weighs(c))
-            val own = c.code in NineKeyLetters.CUSTOM_BLOCK
-            val along = if (!own && letters.rowsOf(c).size > 1) down else at
-            val untouched = along.isNaN() || own && down.isNaN()
-            if (untouched || !leans) return action
-            return action.copy(sym = KeySym(UNICODE + Keyboard.tapOn(wired, along, down)), states = KeyStates.Virtual)
+        private fun typistOf(kind: ImKeyboards.Layout, semicolon: Boolean) = when (kind) {
+            ImKeyboards.Layout.TABLE14, ImKeyboards.Layout.TABLE18 -> SceneGroups.Typist.TABLE
+            ImKeyboards.Layout.SHUANGPIN14, ImKeyboards.Layout.SHUANGPIN18 -> if (semicolon) SceneGroups.Typist.SHUANGPIN_SEMICOLON else SceneGroups.Typist.SHUANGPIN
+            else -> SceneGroups.Typist.PINYIN
         }
 
         internal fun layoutOf(letters: NineKeyLetters): String = when (letters) {
@@ -144,17 +114,7 @@ class GroupedKeyboard private constructor(
         private fun groupsOf(letters: NineKeyLetters, semicolon: Boolean) =
             letters.tag().split(',').map { if (semicolon) it else it.replace(";", "") }
 
-        /**
-         * A long press's letter or digit is committed as it is (as 九键's): an ASCII letter sent as a key would
-         * be the hardware keyboard's, full pinyin's.
-         */
-        internal fun resolve(action: KeyAction, source: KeyActionListener.Source, chaiziU: Int? = null): KeyAction {
-            if (source != KeyActionListener.Source.Popup) return action
-            val c = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
-            // the capital alone: the list's u is the letter
-            if (chaiziU != null && c == 'U') return KeyAction.SymAction(KeySym(UNICODE + chaiziU), KeyStates.Virtual)
-            return if (c in '0'..'9' || c in 'a'..'z' || c in 'A'..'Z') KeyAction.CommitAction(c.toString()) else action
-        }
+        private const val LOOK_UP = "code:U+F0104"
     }
 
     override fun onAddressChanged() {
@@ -171,26 +131,20 @@ class GroupedKeyboard private constructor(
 
     override val strokesDrawn get() = true
 
-    // the group's code itself, not what [wire] sends: pinyin 18's and 双拼 14's wire is past the BMP, no
-    // key the engine reads as a Char
-    override fun typingKeys(): List<Pair<Char, KeyRef>> = canvas?.shownKeys.orEmpty().mapNotNull { k ->
-        k.letters?.let { l -> codeOf(l.group, k.id)?.let { it to KeyRef(k.id, k.copy == 1) } }
+    // what the drawn layout's keys send: the app's own where the engine refused another's
+    @get:VisibleForTesting
+    internal val board: RustLetterBoard get() {
+        val layout = drawnLayout ?: grouping.layout
+        boardKept?.takeIf { it.first === layout }?.let { return it.second }
+        return RustLetterBoard(kind, builtInSemicolon, groups = layout?.let { RustSceneGroups(it.layout, it.fragments) }).also { boardKept = layout to it }
     }
 
-    // their taps go by where down they fell ([tapped]); a layout's own codes carry both dimensions
-    override fun stackedKeys(): Set<Char> = if (ownDrawn) emptySet() else letters.codes.filter { letters.rowsOf(it).size > 1 }.toSet()
+    private var boardKept: Pair<SceneLayout?, RustLetterBoard>? = null
 
-    // a layout's own: its key's place among the engine's groups (a letter may be on more than one key); a key not
-    // found by id (one of a when=), its group's first place
-    private fun codeOf(group: String, id: String): Char? = if (!ownDrawn) {
-        letters.key(group[0])
-    } else {
-        val place = ownIds.indexOf(id).takeIf { it >= 0 && groups.getOrNull(it) == group } ?: groups.indexOf(group)
-        place.takeIf { it >= 0 }?.let(letters.codes::get)
-    }
+    override fun typingKeys(): List<TypingKey> = board.typingKeys(canvas?.shownKeys.orEmpty())
 
     override val sceneTable = object : SceneKeyDef.Table {
-        override fun group(letters: String, node: KeyNode): KeyAction? = codeOf(letters, node.id)?.let { code(it, wire) }
+        override fun group(letters: String, node: KeyNode): KeyAction? = board.press(node)?.action()
     }
 
     // ， and 。 in Chinese, as keysPunctuation has them (the address keys commit as they are, and say so)
@@ -206,30 +160,28 @@ class GroupedKeyboard private constructor(
         super.onPopupAction(shown)
     }
 
-    private val table: TableOnKeys? = if (!forTable) null else TableOnKeys(
-        board = { if (ownDrawn) TableBoard.OWN else if (builtInLetters == NineKeyLetters.G14) TableBoard.KEYS14 else TableBoard.KEYS18 },
+    private val table: TableOnKeys? = if (kind != ImKeyboards.Layout.TABLE14 && kind != ImKeyboards.Layout.TABLE18) null else TableOnKeys(
+        board = { if (ownDrawn) TableBoard.OWN else if (kind == ImKeyboards.Layout.TABLE14) TableBoard.KEYS14 else TableBoard.KEYS18 },
         changed = { canvas?.invalidateScene() },
     )
 
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) {
-        table?.sent(action, source)?.let { return super.onAction(it, source) }
-        super.onAction(resolve(action, source, chaiziU), source)
+        table?.let { board.tableKeys = it.keys }
+        val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
+        val sent = when {
+            key != null -> if (source == KeyActionListener.Source.Popup) board.picked(key) else board.press(key.toString())
+            table != null && (action as? KeyAction.SymAction)?.sym?.sym == UNICODE + Keyboard.LOOKUP -> board.press(LOOK_UP)
+            else -> null
+        }
+        super.onAction(sent?.action() ?: action, source)
     }
 
-    // any key's code names the session the keys go to
-    internal val chaiziU: Int? get() =
-        Keyboard.chaiziU(keysIm, if (ownDrawn) grouping.ownWire(grouping.letters.codes.first()) else builtInWire(builtInLetters.codes.first()))
-
-    override fun pressed(key: KeyRef, clickAt: Float, clickDown: Float, action: KeyAction): KeyAction = tapped(action, clickAt, letters, leaning, clickDown)
-
-    // the layout's lean= (按落点加权); a layout of other groups, or none read: as built in
-    private val leaning: Set<String> get() {
-        val layout = drawnLayout ?: grouping.layout
-        leaningKept?.takeIf { it.first === layout }?.let { return it.second }
-        return RustSceneGroups.leaning(letters, layout?.let { RustSceneGroups(it.layout, it.fragments) }).also { leaningKept = layout to it }
+    override fun pressed(key: KeyRef, clickAt: Float, clickDown: Float, action: KeyAction): KeyAction {
+        val touch = (action as? KeyAction.SymAction)?.touch
+        // one of a send= is no group's
+        val node = canvas?.keyAt(key.id, if (key.copy) 1 else 0)?.takeIf { it.letters != null && "send" !in it.actions } ?: return action
+        return board.press(node, clickAt, clickDown)?.action(touch) ?: action
     }
-
-    private var leaningKept: Pair<SceneLayout?, Set<String>>? = null
 
     override val keysIm: String get() = imeName
 
@@ -247,7 +199,7 @@ class GroupedKeyboard private constructor(
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val state = TextBoardState(
-            semicolonScheme = groupsOf(if (ownOn(layout)) grouping.letters else builtInLetters, semicolonOn(layout)).any { ';' in it },
+            semicolonScheme = groupsOf(if (ownOn(layout)) grouping.letters else gridOf(kind), semicolonOn(layout)).any { ';' in it },
             address = address,
             langKey = showLangSwitchKey.getValue(),
             holdVoice = holdsToTalk,

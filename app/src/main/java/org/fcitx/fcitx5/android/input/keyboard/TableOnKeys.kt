@@ -10,20 +10,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.core.KeyStates
-import org.fcitx.fcitx5.android.core.KeySym
-import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.input.scene.SceneLetters
 import org.fcitx.fcitx5.android.input.scene.TextBoardState
 
 /**
- * A 码表 on a keyboard of several letters a key ([board]): what its keys show and send past their groups, as letter_board.rs
- * has it for HarmonyOS and iPhone. [changed]: the keys are to be drawn again.
+ * A 码表 on a keyboard of several letters a key ([board]): what its keys show past their groups. [changed]: the keys are to be drawn again.
  */
 internal class TableOnKeys(private val board: () -> TableBoard, private val changed: () -> Unit) {
 
@@ -74,17 +69,6 @@ internal class TableOnKeys(private val board: () -> TableBoard, private val chan
 
     fun names(): Map<String, String> = SceneLetters.roots(table)
 
-    /** 拼, and a mark of its code or a held letter as itself, which alone would be the 26 keys'; null for any other. */
-    fun sent(action: KeyAction, source: KeyActionListener.Source): KeyAction? {
-        if (action is KeyAction.SymAction && action.sym.sym == UNICODE + Keyboard.LOOKUP) return coded(Keyboard.tableLookUp(board()))
-        val c = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return null
-        val held = source == KeyActionListener.Source.Popup
-        // U among them: no 拆字 here
-        if (held && c in 'A'..'Z') return KeyAction.CommitAction(c.toString())
-        return if (held && c in 'a'..'z' || table?.keys?.contains(c) == true) asItself(c) else null
-    }
-
-    fun asItself(c: Char): KeyAction = coded(Keyboard.tableAsItself(board(), c))
-
-    private fun coded(code: Int) = KeyAction.SymAction(KeySym(UNICODE + code), KeyStates.Virtual)
+    /** The marks of its codes, which a key of them sends as its own. */
+    val keys: String get() = table?.keys?.joinToString("").orEmpty()
 }

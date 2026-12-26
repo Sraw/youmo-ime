@@ -13,6 +13,7 @@ use youmo_board::field_track::{Field, FieldTrack};
 use youmo_board::handwriting::Writes;
 use youmo_board::im_keyboards::{self as im, Chosen, CustomChoice, ImKeyboard};
 use youmo_board::layout_switch::{LayoutSwitch, LettersLayout, Target};
+use youmo_board::letter_board::{LetterBoard, ones_marks};
 use youmo_board::letter_keys::{AddressKeys, semicolon_key, shift_separates};
 use youmo_board::multi_tap::MultiTap;
 use youmo_board::number_pad::{FieldPad, NumberPad};
@@ -31,6 +32,7 @@ use crate::floating_door;
 use crate::jni_door::method;
 use crate::keys_door;
 use crate::layouts_door;
+use crate::letter_door;
 use crate::notice_door;
 use crate::panel_door;
 use crate::popup_door;
@@ -254,6 +256,7 @@ fn answer(op: jint, i: &mut In) -> Out {
         // RustVoiceAsk's, off the main thread too: nothing kept is read
         540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
         541..550 => layouts_door::answer(op, i),
+        551 => o.all(ones_marks(&i.text(), &i.texts(), &i.pairs()), |o, m| o.text(&m)),
         _ => panel_door::answer(op, i),
     }
 }
@@ -277,6 +280,7 @@ enum Kept {
     Panel(panel_door::Kept),
     Resize(resized::Kept),
     Ask(VoiceAsk),
+    Board(Box<LetterBoard>),
 }
 
 impl Kept {
@@ -302,6 +306,7 @@ impl Kept {
             50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
             70 => Self::Resize(resized::Kept::new(i.number())),
             71 => Self::Ask(VoiceAsk::default()),
+            72 => Self::Board(Box::new(letter_door::new(i))),
             _ => Self::Panel(panel_door::Kept::new(kind, i)),
         }
     }
@@ -403,6 +408,7 @@ impl Kept {
             Self::Floating(f) => f.call(),
             Self::Panel(p) => p.call(op, i),
             // RustVoiceAsk's
+            Self::Board(b) => letter_door::call(b, op, i),
             Self::Ask(a) => match op {
                 0 => o.units(a.ended().as_deref()),
                 1 => o.units(a.landed(i.number() as i32, i.flag()).as_deref()),

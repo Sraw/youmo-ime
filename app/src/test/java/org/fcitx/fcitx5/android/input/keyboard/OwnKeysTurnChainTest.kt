@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,7 +48,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** Another grouping of the user's shown while one is typed on, through KotlinHost and its real engines; KotlinHostOwnKeysTest has the host's part. */
 @RunWith(RobolectricTestRunner::class)
@@ -146,7 +146,7 @@ class OwnKeysTurnChainTest {
         host.activateIme(InputMethodCatalog.PINYIN)
         assertEquals(InputMethodCatalog.PINYIN, host.currentIme().uniqueName)
         val first = GroupedKeyboard(context, TestThemes.PixelDark).wired()
-        val second = GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false)
+        val second = GroupedKeyboard(context, TestThemes.PixelDark, ImKeyboards.Layout.PINYIN18)
             .wired()
         first.onAttach()
         for (k in listOf("BN", "UI", "GH")) first.touch(first.shownKey(k), 0.8f, 0.5f)

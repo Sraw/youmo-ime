@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the keys of the letter keyboards past the full one send (the app's `GroupedKeyboard`, `T9Keyboard`,
-//! `ZhuyinKeyboard`): the 14 and 18 keys, the nine keys of pinyin, 双拼 and English, and the two zhuyin ones. A code goes
-//! to the input method's engine session, which the code itself names.
+//! What the keys of the letter keyboards past the full one send: the 14 and 18 keys, the nine keys of pinyin, 双拼 and
+//! English, and the two zhuyin ones. A code goes to the input method's engine session, which the code itself names.
 
 use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::im::{self, TableBoard};
@@ -157,6 +156,11 @@ impl LetterBoard {
         multi_tap_ms: i64,
         drawn: Option<(&KeysLayout, &OMap<String, Fragment>)>,
     ) -> Option<(LetterBoard, bool)> {
+        Self::of(kind, semicolon, multi_tap_ms, drawn.map(|(l, f)| scene_groups::of(l, f)).unwrap_or_default())
+    }
+
+    /// [LetterBoard::new] of the drawn layout's `groups`, none where it was not read.
+    pub fn of(kind: Layout, semicolon: bool, multi_tap_ms: i64, groups: Vec<Group>) -> Option<(LetterBoard, bool)> {
         let built_in = match kind {
             Layout::Pinyin14 | Layout::Shuangpin14 | Layout::Table14 => NineKeyLetters::g14(),
             Layout::Pinyin18 | Layout::Shuangpin18 | Layout::Table18 => NineKeyLetters::g18(),
@@ -181,7 +185,6 @@ impl LetterBoard {
         };
         let mut refused = false;
         if board.grouped() {
-            let groups = drawn.map(|(l, f)| scene_groups::of(l, f)).unwrap_or_default();
             let written: Vec<&str> = groups.iter().map(|g| g.written.as_str()).collect();
             let shuangpins = matches!(kind, Layout::Shuangpin14 | Layout::Shuangpin18);
             // whether a table has its keys was asked as the layout was chosen (`table_keys`)
@@ -311,7 +314,7 @@ impl LetterBoard {
         Some(if upper { c.to_ascii_uppercase() } else { c }.to_string())
     }
 
-    /// What a typing key's taps are filed by for the slips between neighbours (the app's `typingKeys`); None for another
+    /// What a typing key's taps are filed by for the slips between neighbours; None for another
     /// key.
     pub fn typing_char(&self, key: Face) -> Option<char> {
         let c = match self.kind {
