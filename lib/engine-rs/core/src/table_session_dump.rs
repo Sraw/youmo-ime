@@ -26,9 +26,9 @@ use crate::session::{
 };
 use crate::table::{
     CodedWords, KeyLabels, SLIPS, SavedPhrases, SharedWords, SlipCosts, TableDictionary, TableLanguage, TableOptions,
-    TableParts, TablePredictor, TableSession, TableUser, code_point_count,
+    TableParts, TablePredictor, TableSession, TableUser,
 };
-use crate::text::{Text, u16s};
+use crate::text::{Text, code_point_count, u16s};
 use crate::user::UserModel;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};

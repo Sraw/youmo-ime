@@ -24,10 +24,6 @@ impl PhraseKeys {
         self.shortest..=self.longest
     }
 
-    pub fn fits(&self, length: usize) -> bool {
-        self.lengths().contains(&length)
-    }
-
     /// `reads`: each place in turn is one of its ways in [key], with nothing of [key] left.
     pub fn reads(&self, key: &str) -> bool {
         if self.slots.is_empty() {
@@ -130,7 +126,7 @@ mod tests {
         let of = |typed: &str| PhraseKeys::of_letters(&u16s(typed), nine);
         let typed = of(&codes(nine, "dz")).expect("a key");
         assert_eq!(["dz", "ew", "dza", "d"].map(|k| typed.reads(k)), [true, true, false, false]);
-        assert_eq!([1, 2, 3].map(|n| typed.fits(n)), [false, true, false]);
+        assert_eq!([1, 2, 3].map(|n| typed.lengths().contains(&n)), [false, true, false]);
         // a letter typed as itself (upper case), a syllable taken off the bar and its separator
         let fixed = of(&format!("ni'{}A{}", codes(nine, "h"), codes(nine, "o"))).expect("a key");
         assert_eq!(["nihao", "mihao", "nihbo"].map(|k| fixed.reads(k)), [true, false, false]);

@@ -8,17 +8,15 @@ use youmo_host::engine_options::{EngineOptions, SHUANGPIN_PROFILE};
 
 // @Uat("SP-27")
 #[test]
-fn a_new_installs_shuangpin_is_xiaohe_with_nothing_to_tell_and_stays_so() {
+fn a_new_installs_shuangpin_is_xiaohe_and_stays_so() {
     let mut options = EngineOptions::new();
-    options.load("", false);
+    options.load("");
     assert_eq!(Some("Xiaohe"), options.get(SHUANGPIN_PROFILE));
-    assert!(options.scheme_migrated().is_none(), "no notice");
     assert_eq!("XIAOHE", options.to_settings(ModelLevel::High).scheme_name());
     // the phone started again
     let mut again = EngineOptions::new();
-    again.load(&options.text(), false);
+    again.load(&options.text());
     assert_eq!(Some("Xiaohe"), again.get(SHUANGPIN_PROFILE));
-    assert!(again.scheme_migrated().is_none());
 }
 
 // @Uat("SP-27")

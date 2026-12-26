@@ -46,24 +46,6 @@ pub enum Change {
     Reset,
 }
 
-/// Kotlin's `String.lines()`: split at `\r\n`, `\n` or `\r`.
-pub(crate) fn kotlin_lines(text: &str) -> Vec<&str> {
-    let mut out = Vec::new();
-    let b = text.as_bytes();
-    let (mut start, mut i) = (0, 0);
-    while i < b.len() {
-        if b[i] == b'\n' || b[i] == b'\r' {
-            out.push(&text[start..i]);
-            i += if b[i] == b'\r' && b.get(i + 1) == Some(&b'\n') { 2 } else { 1 };
-            start = i;
-        } else {
-            i += 1;
-        }
-    }
-    out.push(&text[start..]);
-    out
-}
-
 impl RareChoice {
     /// `VERSION`: bumped only when a line already there changes meaning.
     pub const VERSION: i32 = 1;
@@ -209,7 +191,7 @@ impl RareChoice {
         if is_blank(text) {
             return Self::none();
         }
-        let lines = kotlin_lines(text);
+        let lines = crate::phrase::kt_lines(text);
         let header = trim(lines[0]);
         let headed = header.starts_with(HEADER_PREFIX);
         if headed {

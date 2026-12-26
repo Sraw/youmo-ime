@@ -3,7 +3,6 @@
 
 //! How a [TableSession] ranks a code (`TableSession.rank` and its helpers).
 
-use super::lookup::{java_compare, own_first};
 use super::merged::{Coded, Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
@@ -13,6 +12,7 @@ use crate::lattice::previous;
 use crate::learn::Code;
 use crate::session::table_habit_order as habit_order;
 use crate::text::{Text, lossy, u16s};
+use crate::util::java_compare;
 use std::collections::HashSet;
 use std::rc::Rc;
 
@@ -386,5 +386,17 @@ impl<'d> TableSession<'d> {
             .into_iter()
             .map(|o| (o.index, Item { phrase: Some(o.phrase), ..Item::outside((code.to_vec(), u16s(&o.text))) }))
             .collect()
+    }
+}
+
+// `ownFirst`: a code's own candidate first, if it has one (libime's rule), before what pinyin spelt.
+fn own_first(order: &mut [usize], spelt: impl Fn(usize) -> bool) {
+    if order.is_empty() || !spelt(order[0]) {
+        return;
+    }
+    if let Some(own) = order.iter().position(|&at| !spelt(at))
+        && own > 0
+    {
+        order[..=own].rotate_right(1);
     }
 }

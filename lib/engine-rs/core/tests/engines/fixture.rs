@@ -27,7 +27,6 @@ use youmo_engine::pinyin::{LatinWords, syllables};
 use youmo_engine::platform::{StdFiles, UserFiles};
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{Blobs, EngineAssets, Lazy, MergedFiles, files};
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::im::PINYIN;
 use youmo_engine::runtime::keyboard::{AGAIN, GLIDE, event};
 use youmo_engine::runtime::latin_sync::UserLatin;
@@ -403,7 +402,6 @@ pub fn run<R>(files: &Files, with: With<'_>, f: impl FnOnce(&mut World<'_, '_>) 
         time.clone(),
         Clock::shared(),
         Arc::new(move |e| heard.lock().unwrap().push(e.to_string())),
-        Box::new(NoSeams),
     )
     .started(with.start);
     engines.set_settings(with.settings.unwrap_or_else(shown));

@@ -728,8 +728,6 @@ export class Handwriting {
   constructor(notice: () => void);
   /** An engine was opened, or closed (null): the models are its text pack's, and what was written is dropped. */
   engine(engine: Engine | null): void;
-  /** False once the text pack's recognizer could not load, until another text pack. */
-  loadable(): boolean;
   /** 手写 was turned on, or the keyboard is shown or an engine was opened with it on. What could not load is not tried
    *  again: an 'unloadable' turn, noticed, says so again. */
   warmUp(): void;
@@ -991,8 +989,6 @@ export class Engine {
   /** True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
    *  can be written: close it and open another, which reads the learning there. */
   userDirReady(): boolean;
-  /** The messages since the last take, oldest first; each went to hilog as it came. */
-  takeLogs(): string[];
   /** 快速输入 opened with the files as they are now; those it was last given where they do not read. */
   quickPhrase(phrases: QuickPhrases, learning: boolean): KeyReply;
   /** The menu of 快速输入's entry at index of its whole list; null for ＋添加. */
@@ -1098,9 +1094,6 @@ export function pickedText(bytes: Uint8Array): string;
 
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
-
-/** Whether key may be a phrase's key: letters alone. */
-export function isPhraseKey(key: string): boolean;
 
 /** A word as the word page lists it: lastUsed local days since the epoch and idle typing days since (-2147483648 when
  *  unknown), order larger for later learned, table the input method of a table's word (empty for pinyin's). */
@@ -1859,9 +1852,6 @@ export function scenePopupKeys(theme: SceneTheme, envJson: string, measurer: Sce
 export function scenePopup(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[],
   rows: number[][], width: number, height: number, size: number, selected: number): ArrayBuffer;
 
-/** The scene calls that panicked so far, caught and answered as refusals; each went to hilog with its place and trace. */
-export function scenePanics(): number;
-
 export interface RareGroup {
   level: string;
   total: number;
@@ -2192,9 +2182,6 @@ export class Backups {
   inspect(file: string, caps: BackupCaps, owner: string): BackupPreview;
   /** A staging the platform fills itself (Android's old backups), its files named by `prepare`'s extra steps. */
   begin(owner: string): void;
-  /** `owner`'s directory on each volume, none for one not there. What an inspect read is by its names in the backup
-   *  under `staging/` of the volume it goes to; only all of them together tell what the backup lacks. */
-  tokenDirs(owner: string): (string | null)[];
   /** The App is still there, its preview or dialog open: each minute. */
   heartbeat(owner: string): void;
   /** Cancelled, or refused after the preview: `owner`'s staging let go of, unless committed. */
@@ -2219,13 +2206,8 @@ export class Backups {
   undo(owner: string, local: BackupLocal): BackupPending;
   /** The clipboard or the learning cleared by the user: no undo brings it back. */
   dropUndo(): void;
-  /** The directories of old files that restores given up unread left. */
-  keptAside(): string[];
   dropKept(): void;
 }
-
-/** A theme's id in a backup, by its name. */
-export function backupThemeId(name: string): string;
 
 export interface LayoutFinding {
   line: number;
@@ -2274,21 +2256,6 @@ export interface UserLayout {
   ownKeys: string[];
 }
 
-export interface LayoutReport {
-  errors: LayoutFinding[];
-  warnings: LayoutFinding[];
-  family?: string | null;
-  ims: string[];
-  commits: string[];
-  actions: LayoutAction[];
-}
-
-/** What a key (its label, else its id) does tapped that its base's of its id does not. */
-export interface LayoutAction {
-  key: string;
-  action: string;
-}
-
 /** The app's board id as its file's text, null for none. */
 export function builtInLayout(id: string): string | null;
 /** key_lists and key_swipes as they are to be stored. */
@@ -2301,9 +2268,6 @@ export interface LayoutGestures {
 export function layoutGestures(home: string, used: string[], lists: string, swipes: string): LayoutGestures | null;
 /** The layout of the user's file's text; null where it does not read. */
 export function readLayout(text: string): UserLayout | null;
-/** text checked off the calling thread, every scene of it built: as an import (strict), or as one already taken. theme a
- *  theme's text, told of the keys it leaves blank (dark: in its dark colours). */
-export function checkLayout(text: string, theme: string, dark: boolean, strict: boolean): Promise<LayoutReport>;
 
 /** A setting to store, a text. */
 export interface LayoutPut {
@@ -3160,12 +3124,6 @@ export interface RememberedAddress {
   count: number;
 }
 
-/** A backup's two strings, Android's address.counts and address.remembered. */
-export interface AddressData {
-  counts: string;
-  addresses: string;
-}
-
 /** The keyboard's address suggestions and their learning, the book a file in the shared data directory. */
 export class AddressStrip {
   constructor(dir: string);
@@ -3184,8 +3142,6 @@ export class AddressStrip {
 export function addressesRemembered(dir: string): RememberedAddress[];
 /** One, or all where undefined; not learned again from a field open now. */
 export function forgetAddresses(dir: string, address?: string): void;
-export function addressData(dir: string): AddressData;
-export function putAddressData(dir: string, data: AddressData, merge: boolean): void;
 /** The address book in [dir] rides in the learning backups of the engines on [userDir]: before an engine opens there, in each process. */
 export function backUpAddresses(userDir: string, dir: string): void;
 /** 按键字符和快捷键's settings as stored: lists undefined where key_lists is not; upAt/downAt KeyMarkPosition's names. */
@@ -3540,7 +3496,6 @@ export class ScenePet {
 /** The theme's pet; null where it has none. */
 export function petOf(theme: SceneTheme, petAbove: boolean, barDp: number, density: number, lowMemory: boolean, slop: number,
   longMs: number, doubleMs: number): ScenePet | null;
-export function petTrigger(send: string): string | null;
 export function petSpotIn(spots: string, landscape: boolean, floating: boolean): PetSpot | null;
 export function petSpotSet(spots: string, landscape: boolean, floating: boolean, to: PetSpot | undefined | null): string;
 export function petSaid(spot: PetSpot): PetSaid;
@@ -3858,7 +3813,6 @@ export class FloatingDragDoor {
   constructor(slop: number);
   start(slack: number): void;
   moved(left: number, top: number, dy: number, w: number, h: number, roomW: number, roomH: number, handleBottom: boolean): DragStep;
-  inZone(): boolean;
 }
 
 /** The docked strip's grip held for the long-press time floats the keyboard. */

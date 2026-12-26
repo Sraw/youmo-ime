@@ -27,7 +27,6 @@ use youmo_engine::rerank::SentenceModel;
 use youmo_engine::rerank::kernel::MatrixKernel;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::{Blobs, EngineAssets, Lazy, Mappings, MergedFiles, files};
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::latin_sync::UserLatin;
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::runtime::lexicon::Additions;
@@ -610,7 +609,6 @@ pub fn open(files: Files, pinyin: PinyinFile, made: Made) -> L3 {
             made.learn_clock,
             made.clock,
             made.on_error,
-            Box::new(NoSeams),
         )
         .started(made.start);
         Live { engines }

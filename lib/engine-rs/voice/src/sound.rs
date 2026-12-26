@@ -29,7 +29,6 @@ impl VoiceGain {
     pub const TARGET_DB: f64 = -30.0;
     pub const MAX_DB: f64 = 20.0;
     pub const DECAY_DB_S: f64 = 3.0;
-    pub const SPAN: usize = GAIN_SPAN;
     pub const RANK: usize = 3;
     pub const SKIP: i32 = 3;
     pub const PEAK: f64 = 0.99;
@@ -185,16 +184,6 @@ impl VoiceHighPass {
             self.z1 = self.b1 * x - self.a1 * y + self.z2;
             self.z2 = self.b2 * x - self.a2 * y;
             output[i] = y as f32;
-        }
-    }
-
-    pub fn filter_in_place(&mut self, samples: &mut [f32]) {
-        for s in samples.iter_mut() {
-            let x = f64::from(*s);
-            let y = self.b0 * x + self.z1;
-            self.z1 = self.b1 * x - self.a1 * y + self.z2;
-            self.z2 = self.b2 * x - self.a2 * y;
-            *s = y as f32;
         }
     }
 }

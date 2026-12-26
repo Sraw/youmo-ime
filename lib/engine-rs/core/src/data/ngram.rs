@@ -266,23 +266,10 @@ pub fn java_min0(x: f32) -> f32 {
     if x.is_nan() || x < 0.0 || (x == 0.0 && x.is_sign_negative()) { x } else { 0.0 }
 }
 
-/// Kotlin's `maxOf` on floats, Java's `Math.max`: NaN wins, and +0 is above -0.
-#[inline]
-pub fn java_max(a: f32, b: f32) -> f32 {
-    if a.is_nan() {
-        a
-    } else if a == 0.0 && b == 0.0 && a.is_sign_negative() {
-        b
-    } else if a >= b {
-        a
-    } else {
-        b
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{java_max, java_min0};
+    use super::java_min0;
+    use crate::util::java_max;
 
     // a pinyin file whose bigram runs are zeroed, its checksum made anew so only the runs' walk can tell
     fn zeroed_runs() -> Vec<u8> {

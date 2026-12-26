@@ -28,7 +28,6 @@ use youmo_engine::pinyin::{LatinWords, NineKeyLetters, syllables};
 use youmo_engine::platform::{StdFiles, UserFiles};
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{EngineAssets, Lazy, MemoryBlobs, MergedFiles, files};
-use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::keyboard::{GLIDE, event};
 use youmo_engine::runtime::latin_sync::UserLatin;
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
@@ -346,7 +345,6 @@ impl World {
             self.now.clone(),
             Clock::shared(),
             Arc::new(told),
-            Box::new(NoSeams),
         )
         .started(self.start.take());
         engines.set_settings(self.settings.clone());

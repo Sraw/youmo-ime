@@ -7,7 +7,6 @@ use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
 use youmo_scene::layout::model::OnSplit;
 use youmo_scene::layout::{check, table_keys, user};
-use youmo_scene::wire::{self, ThemeText};
 
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Debug, PartialEq)]
@@ -66,24 +65,6 @@ pub struct UserLayout {
     pub on_split: String,
     /// Its letters' groups where they are no keyboard's of the app's, for the engine.
     pub own_keys: Vec<String>,
-}
-
-#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
-pub struct LayoutReport {
-    pub errors: Vec<LayoutFinding>,
-    pub warnings: Vec<LayoutFinding>,
-    pub family: Option<String>,
-    pub ims: Vec<String>,
-    pub commits: Vec<String>,
-    pub actions: Vec<LayoutAction>,
-}
-
-/// What a key does tapped that its base's does not (`user::KeyAct`): the page says which of them this keyboard has not.
-#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
-#[derive(Debug, PartialEq)]
-pub struct LayoutAction {
-    pub key: String,
-    pub action: String,
 }
 
 /// 微软 types `;`; 乱序17 has its own keys, so a layout waits for another scheme.
@@ -166,24 +147,6 @@ pub fn read(text: &str) -> Option<UserLayout> {
     })
 }
 
-/// [theme]: told of the keys it leaves blank.
-pub fn report(text: &str, theme: Option<&ThemeText>, strict: bool) -> LayoutReport {
-    let r = user::report(text, theme.and_then(wire::theme_of).as_ref(), strict);
-    LayoutReport {
-        errors: findings(r.errors),
-        warnings: findings(r.warnings),
-        family: r.family,
-        ims: r.ims,
-        commits: r.commits,
-        actions: user::read(text)
-            .map(|l| user::new_acts(&l))
-            .unwrap_or_default()
-            .into_iter()
-            .map(|a| LayoutAction { key: a.key, action: a.action })
-            .collect(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,15 +160,13 @@ mod tests {
     }
 
     #[test]
-    fn a_users_layout_is_read_checked_and_drawn() {
+    fn a_users_layout_is_read_and_drawn() {
         let text = example("azerty");
         let l = read(&text).unwrap();
         assert_eq!((l.id.as_str(), l.family.as_str(), l.based_on.as_deref()), ("azerty", "letters", Some("qwerty")));
         assert!(l.problems.is_empty() && l.cells.len() > 26);
         let theme =
             crate::scene::theme(built_in::theme("pixel").unwrap().into(), false, HashMap::new(), HashMap::new(), None);
-        let r = report(&text, Some(&theme), true);
-        assert_eq!((r.errors, r.ims), (vec![], ["pinyin", "shuangpin", "english", "table"].map(String::from).to_vec()));
         let env = r#"{"width":1080.0,"height":720.0,"density":2.625}"#;
         let drawn = |l: &LayoutText| crate::scene::build(&theme, l, env, &Default::default());
         // the texts to be measured, where a refusal is 1
@@ -213,7 +174,6 @@ mod tests {
         assert_eq!(drawn(&LayoutText::user("<keyboard".into()))[1], 1);
         assert_eq!((l.typed_as.as_str(), l.own_keys.len()), ("Full", 0));
         assert!(read("<keyboard").is_none());
-        assert_eq!(report("<keyboard", None, true).errors[0].key, "read");
     }
 
     // @Uat("ST-345")

@@ -3,10 +3,9 @@
 
 //! The table input methods (`engine/table`: 五笔, 仓颉, 二笔, 自然码): a code table read as its header says
 //! ([`TableDictionary`], with its 组词规则, [`PhraseRules`]), a typed code's candidates ranked as the table session
-//! shows them ([`TableLookup`]), keys tapped off-centre read as their neighbours ([`TableSlips`]), and the model's
-//! weights for the 重码 ([`TextWords`](crate::lattice::TextWords)). What the user learned reaches the ranking through
-//! [`UserState`]. The session itself is [`TableSession`]: keys, picks, 顶字, the pinyin lookup ([`PinyinLookUp`]),
-//! habits, 联想, what is learned of characters typed one at a time, and the words an older version remembered
+//! shows them (`session_rank`), keys tapped off-centre read as their neighbours ([`TableSlips`]), and the model's
+//! weights for the 重码 ([`TextWords`](crate::lattice::TextWords)). The session itself is [`TableSession`]: keys, picks,
+//! 顶字, the pinyin lookup ([`PinyinLookUp`]), habits, 联想, what is learned of characters typed one at a time, and the words an older version remembered
 //! ([`SavedPhrases`]). On keys of several letters ([`Grouping`]) the keys typed may be several codes at once: `grouped`
 //! keeps those the table goes on from, `grouped_rank` orders what they give.
 
@@ -17,7 +16,6 @@ mod grouped;
 mod grouped_rank;
 mod language;
 mod look_up;
-mod lookup;
 mod merged;
 mod options;
 mod ranking;
@@ -36,11 +34,10 @@ pub use dictionary::{CharSet, MAX_MATCHES, TableDictionary};
 pub use grouped::Grouping;
 pub use language::{OfWord, TableLanguage, TablePredictor, TableUser};
 pub use look_up::{Looked, PinyinLookUp};
-pub use lookup::{NoUser, Pick, Ranking, TableLookup, UserState, Weighing};
 pub use merged::{Coded, Item, entry_item};
 pub use options::{SHORT, TableOptions};
 pub use roots::{KeyLabels, TableRoots};
-pub use rules::{PhraseRules, code_point_count, code_points};
+pub use rules::{PhraseRules, code_points};
 pub use saved::{ByCode, SavedPhrases};
 pub use session::{TableParts, TableSession};
 pub use shared::{NoShared, SharedWords, longer_first};

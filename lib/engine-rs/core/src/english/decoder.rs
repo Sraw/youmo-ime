@@ -4,9 +4,10 @@
 use super::chars::lower;
 use super::data::{EnglishData, key};
 use super::text::{MAX_WORD, START};
-use super::{java_compare, java_min, kotlin_insertion};
+use super::{java_min, kotlin_insertion};
 use crate::data::{NO_WORD, NgramModel};
 use crate::pinyin::{NineKeyLetters, SlipCost, Touch, key_neighbours};
+use crate::util::java_compare;
 use std::cmp::Ordering;
 
 /// Typing error costs in model log10 (`TypingCosts`): near/far key, missed, extra, swapped, doubled letter

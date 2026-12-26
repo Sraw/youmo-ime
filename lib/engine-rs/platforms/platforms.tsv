@@ -9,8 +9,8 @@
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ohos	缺口	P90	没有动态取色：应用能用的只有作废的 wallpaper.getColors，模拟器上没有这个模块；先在真机试，给不出就写成做不到
 
-ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
-ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
+ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::remembered(
+ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::remembered(
 ohos	设置	app_language	只带着
 ohos	设置	clipboard_mask_sensitive	只带着
 ohos	设置	button_vibration_press_milliseconds	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
@@ -60,8 +60,8 @@ ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字�
 ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
 ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
 
-ios	设置	address.counts	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
-ios	设置	address.remembered	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
+ios	设置	address.counts	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::remembered(
+ios	设置	address.remembered	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::remembered(
 ios	设置	app_language	只带着
 ios	设置	always_show_floating_handle	只带着
 ios	设置	floating_handle	只带着

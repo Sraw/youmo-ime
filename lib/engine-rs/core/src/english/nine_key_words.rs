@@ -6,8 +6,8 @@ use super::data::EnglishData;
 use super::decoder::{
     EnglishDecoder, EnglishScorer, NINE_KEY_COSTS, TypingCosts, is_nine_digit, nine_key_cost, nine_key_tap,
 };
-use super::java_compare;
 use crate::pinyin::{NineKeyLetters, SlipCost};
+use crate::util::java_compare;
 
 const APOSTROPHE: u16 = b'\'' as u16;
 

@@ -36,7 +36,7 @@ fn cases() -> Vec<String> {
 
 fn options(case: &str) -> EngineOptions {
     let mut options = EngineOptions::new();
-    options.load(&text(case, "in.ini").expect("in.ini"), false);
+    options.load(&text(case, "in.ini").expect("in.ini"));
     for line in text(case, "steps.tsv").unwrap_or_default().lines().filter(|l| !l.is_empty()) {
         let (im, page) = line.split_once('\t').expect("a step");
         options.set_page(im, &ini::read(&unescape_golden(page)));
@@ -55,23 +55,9 @@ fn saves_what_fcitx_saves() {
 fn reads_a_file_fcitx_wrote_descriptions_and_all_as_fcitx_does() {
     for case in cases() {
         let mut options = EngineOptions::new();
-        options.load(&text(&case, "fcitx.ini").unwrap(), false);
+        options.load(&text(&case, "fcitx.ini").unwrap());
         assert_eq!(options.text(), text(&case, "saved.ini").unwrap(), "{case}");
     }
-}
-
-#[test]
-fn shows_each_input_methods_page_as_fcitx_does() {
-    let mut pages = 0;
-    for case in cases() {
-        let options = options(&case);
-        for section in text(&case, "pages.ini").unwrap().split("### ").filter(|s| !s.is_empty()) {
-            let (im, expected) = section.split_once('\n').unwrap();
-            assert_eq!(ini::write(&options.page(im).expect("a page")), expected, "{case} {im}");
-            pages += 1;
-        }
-    }
-    assert!(pages > 24, "{pages} pages");
 }
 
 #[test]
@@ -79,7 +65,7 @@ fn writing_what_was_read_changes_nothing() {
     for case in cases() {
         let once = options(&case).text();
         let mut again = EngineOptions::new();
-        again.load(&once, false);
+        again.load(&once);
         assert_eq!(again.text(), once, "{case}");
     }
 }

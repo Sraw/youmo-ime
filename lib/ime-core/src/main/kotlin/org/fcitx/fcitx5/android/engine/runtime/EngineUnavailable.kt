@@ -158,7 +158,6 @@ class EngineUnavailable(val cause: Throwable) : EngineDoors {
 
     override fun importedWords(batch: Int?): List<ImportLayer.Word> = none()
 
-    override fun exportWords(): List<String> = none()
 
     override fun reload() = Unit
 

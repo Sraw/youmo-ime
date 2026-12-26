@@ -4,7 +4,8 @@
 //! Voice input's decisions for every platform, ported from ime-core's `input/voice`: the sound before any model hears
 //! it, the segments, choosing among the recognizer's guesses, the polish and the talk's state. Sans IO: no audio is
 //! read and no model is called here; the platform runs them and hands back what they said. Text is UTF-16 code units
-//! and every float is computed as the JVM computes it, so each part is held to the Kotlin one byte for byte.
+//! and every float is computed as the JVM computes it, the same on every processor; the golden files recorded
+//! of the Kotlin it came from are the standard.
 
 pub mod blocking;
 mod chars;

@@ -5,8 +5,7 @@ use super::{BitPacked, DataFile, Result, ensure};
 use crate::stroke::{StrokeShape, Strokes};
 
 /// A character's radical, strokes, parts and stroke order (`engine/charinfo.data`), `CharInfo` of
-/// `engine/phrase/CharInfo.kt`: its card's [entry](Self::of). The
-/// writer (`CharInfoBuilder`) stays Kotlin: the pack is built on the JVM.
+/// `engine/phrase/CharInfo.kt`: its card's [entry](Self::of). `youmo-dict` writes it (`chars.rs`).
 pub struct CharInfo<'a> {
     chars: BitPacked<'a>,
     radicals: BitPacked<'a>,

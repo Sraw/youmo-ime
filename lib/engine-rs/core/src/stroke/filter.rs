@@ -3,8 +3,8 @@
 
 use super::Strokes;
 use super::aux_code::{AuxKeys, AuxTable, KEPT_LETTERS};
-use super::unicode::{is_ideographic, is_letter_or_digit};
 use crate::reading::{ReadingTable, ToneMark, WordReading};
+use crate::text::{code_points, is_ideographic, is_letter_or_digit};
 use std::collections::HashSet;
 use std::rc::Rc;
 
@@ -93,7 +93,7 @@ enum Tier {
 /// The tones a character is read with, a bit each by [`ToneMark`]'s number; 0 for none known.
 pub type CharTones<'s> = Box<dyn Fn(i32) -> u8 + 's>;
 
-/// 笔画筛选, `StrokeFilter` of `engine/stroke/StrokeFilter.kt`: each stroke drawn keeps the candidates whose
+/// 笔画筛选: each stroke drawn keeps the candidates whose
 /// first character starts so (its order in [strokes], the one `stroke.data` has, as 笔画 types it), in
 /// the source's order; an emoji or mark goes as the candidate before it went. The first [look_ahead] are looked
 /// through, asked a chunk at a time. The first kept stays first and the first [singles] lone characters come
@@ -289,9 +289,8 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     /// every first letter. 任意字: a lone one's codes, a code of each character, or that of the one the letters typed fit.
     pub fn aux_over(&self, text: &[u16]) -> Vec<String> {
         let (Some(t), true, false) = (&self.aux, self.aux_on, text.is_empty()) else { return Vec::new() };
-        let chars = code_points(text);
-        let code =
-            |&c: &i32| t.code_of(c as u32, &self.aux_typed, &self.aux_keys).map(|code| self.aux_keys.shown(code));
+        let chars: Vec<u32> = code_points(text).collect();
+        let code = |&c: &u32| t.code_of(c, &self.aux_typed, &self.aux_keys).map(|code| self.aux_keys.shown(code));
         let or_none = |c: Option<String>| c.unwrap_or_else(|| NO_CODE.into());
         let each: Vec<String> = match self.way(self.aux_mode) {
             StrokeMode::PerChar if chars.len() > 1 => {
@@ -310,7 +309,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             }
             mode => {
                 let most = if mode == StrokeMode::PerChar { 1 } else { KEPT_LETTERS };
-                let codes = t.hint(chars[0] as u32, &self.aux_keys, most);
+                let codes = t.hint(chars[0], &self.aux_keys, most);
                 std::iter::once(codes).chain(chars[1..].iter().map(|_| String::new())).collect()
             }
         };
@@ -323,27 +322,32 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     // the first letter of [c]'s code as shown, of the one its place, the [n]th, was typed by where it was
-    fn letter_of(&self, t: &AuxTable, c: i32, n: usize) -> Option<String> {
+    fn letter_of(&self, t: &AuxTable, c: u32, n: usize) -> Option<String> {
         let typed = self.aux_typed.get(n).map_or(&[][..], std::slice::from_ref);
-        let code = |typed| t.code_of(c as u32, typed, &self.aux_keys);
+        let code = |typed| t.code_of(c, typed, &self.aux_keys);
         code(typed).or_else(|| code(&[])).map(|code| self.aux_keys.shown(&code[..1]))
     }
 
     // what was typed of the aux code as shown: a nine key's letter as the first candidate kept has it, else a key's first
     fn aux_shown(&self) -> String {
         let guessed = matches!(self.aux_keys, AuxKeys::Nine(_));
-        let chars = self.kept.first().or(self.short.first()).filter(|_| guessed).map(|(_, text)| code_points(text));
+        let chars = self
+            .kept
+            .first()
+            .or(self.short.first())
+            .filter(|_| guessed)
+            .map(|(_, text)| code_points(text).collect::<Vec<u32>>());
         let letters: Vec<u8> = match (&self.aux, chars) {
             (Some(t), Some(chars)) if self.aux_per_char() => {
                 let of = |(n, k): (usize, &Vec<u16>)| {
-                    let code = t.code_of(*chars.get(n)? as u32, std::slice::from_ref(k), &self.aux_keys)?;
+                    let code = t.code_of(*chars.get(n)?, std::slice::from_ref(k), &self.aux_keys)?;
                     code.first().copied()
                 };
                 self.aux_typed.iter().enumerate().filter_map(|(n, k)| of((n, k)).or_else(|| first_of(k))).collect()
             }
             (Some(t), Some(chars)) => {
                 let reach = if self.way(self.aux_mode) == StrokeMode::Any { chars.len() } else { 1 };
-                let mut codes = chars[..reach].iter().map(|&c| t.code_of(c as u32, &self.aux_typed, &self.aux_keys));
+                let mut codes = chars[..reach].iter().map(|&c| t.code_of(c, &self.aux_typed, &self.aux_keys));
                 let code = codes.find_map(|c| c).unwrap_or_default();
                 let of = |(n, k): (usize, &Vec<u16>)| code.get(n).copied().or_else(|| first_of(k));
                 self.aux_typed.iter().enumerate().filter_map(of).collect()
@@ -690,7 +694,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         if mark(text) {
             return if self.tones.is_empty() { self.last_kept } else { None };
         }
-        let chars = code_points(text);
+        let chars: Vec<u32> = code_points(text).collect();
         if !self.drawn.is_empty() && !self.strokes_fit(&chars) {
             return None;
         }
@@ -704,18 +708,16 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         Some(if chars.len() < self.per_char() { Tier::Short } else { Tier::Whole })
     }
 
-    fn aux_fits(&self, chars: &[i32]) -> bool {
+    fn aux_fits(&self, chars: &[u32]) -> bool {
         let Some(t) = &self.aux else { return false };
         match self.way(self.aux_mode) {
-            StrokeMode::Head => t.fits(chars[0] as u32, &self.aux_typed),
-            StrokeMode::PerChar => {
-                chars.iter().zip(&self.aux_typed).all(|(&c, k)| t.fits(c as u32, std::slice::from_ref(k)))
-            }
-            StrokeMode::Any => chars.iter().any(|&c| t.fits(c as u32, &self.aux_typed)),
+            StrokeMode::Head => t.fits(chars[0], &self.aux_typed),
+            StrokeMode::PerChar => chars.iter().zip(&self.aux_typed).all(|(&c, k)| t.fits(c, std::slice::from_ref(k))),
+            StrokeMode::Any => chars.iter().any(|&c| t.fits(c, &self.aux_typed)),
         }
     }
 
-    fn strokes_fit(&self, chars: &[i32]) -> bool {
+    fn strokes_fit(&self, chars: &[u32]) -> bool {
         match self.way(self.mode) {
             StrokeMode::Head => self.starts_with(chars[0], &self.drawn),
             StrokeMode::PerChar => chars.iter().zip(&self.drawn).all(|(&c, &d)| self.starts_with(c, &[d])),
@@ -723,11 +725,11 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         }
     }
 
-    fn starts_with(&self, c: i32, strokes: &[u16]) -> bool {
-        self.strokes.is_some_and(|s| s.starts_with(c, strokes))
+    fn starts_with(&self, c: u32, strokes: &[u16]) -> bool {
+        self.strokes.is_some_and(|s| s.starts_with(c as i32, strokes))
     }
 
-    fn toned(&self, chars: &[i32], at: usize, source: &mut dyn CandidateSource) -> bool {
+    fn toned(&self, chars: &[u32], at: usize, source: &mut dyn CandidateSource) -> bool {
         match (source.reading_of(at), &self.char_tones) {
             (Some(words), _) => self.tones_fit(chars, words),
             (None, Some(tones_of)) => self.char_tones_fit(chars, tones_of),
@@ -736,14 +738,14 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     // [tones_fit] by the tones each character may have; one without a reading fits none, as one without strokes
-    fn char_tones_fit(&self, chars: &[i32], tones_of: &CharTones<'s>) -> bool {
+    fn char_tones_fit(&self, chars: &[u32], tones_of: &CharTones<'s>) -> bool {
         if !chars.iter().any(|&c| is_ideographic(c)) {
             return false;
         }
         const ANY: u8 = 1 << ToneMark::NEUTRAL;
-        let has = |c: i32, tone: i32| tones_of(c) & (1 << tone) != 0;
+        let has = |c: u32, tone: i32| tones_of(c as i32) & (1 << tone) != 0;
         let fits = |k: usize, tone: i32| {
-            chars.get(k).is_none_or(|&c| !is_ideographic(c) || tones_of(c) & (ANY | 1 << tone) != 0)
+            chars.get(k).is_none_or(|&c| !is_ideographic(c) || tones_of(c as i32) & (ANY | 1 << tone) != 0)
         };
         let from = |at: usize| self.tones.iter().enumerate().all(|(k, &tone)| fits(at + k, tone));
         let met = |at: usize| {
@@ -757,7 +759,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     // each tone a character's as read now; a lone character's any of its syllable's, a neutral or unknown one any, but
     // 任意字 one of a word's is met by a reading: every word of a neutral character would be kept else
-    fn tones_fit(&self, chars: &[i32], words: Vec<WordReading>) -> bool {
+    fn tones_fit(&self, chars: &[u32], words: Vec<WordReading>) -> bool {
         let Some(table) = self.tone_table else { return true };
         let lone = chars.len() == 1;
         let mut read: Vec<(i32, i32, i32)> = Vec::new();
@@ -790,42 +792,18 @@ fn first_of(key: &[u16]) -> Option<u8> {
 
 // a mark or an emoji: no letter, digit or ideograph (〇 is no letter to Java, but an ideograph)
 fn mark(text: &[u16]) -> bool {
-    let first = code_point_at(text, 0);
-    !is_letter_or_digit(first) && !is_ideographic(first)
+    code_points(text).next().is_some_and(|c| !is_letter_or_digit(c) && !is_ideographic(c))
 }
 
 /// How many characters of [text] are ideographs; 0 for a mark or an emoji.
 fn ideographs(text: &[u16]) -> usize {
-    code_points(text).into_iter().filter(|&c| is_ideographic(c)).count()
+    code_points(text).filter(|&c| is_ideographic(c)).count()
 }
 
 // one character, an ideograph
 fn alone(text: &[u16]) -> bool {
-    if text.is_empty() {
-        return false;
-    }
-    let first = code_point_at(text, 0);
-    (if first >= 0x10000 { 2 } else { 1 }) == text.len() && is_ideographic(first)
-}
-
-fn code_points(text: &[u16]) -> Vec<i32> {
-    let mut out = Vec::new();
-    let mut at = 0;
-    while at < text.len() {
-        let c = code_point_at(text, at);
-        at += if c >= 0x10000 { 2 } else { 1 };
-        out.push(c);
-    }
-    out
-}
-
-/// `String.codePointAt`: a surrogate pair as one code point, a lone surrogate as itself.
-fn code_point_at(text: &[u16], at: usize) -> i32 {
-    let c = text[at];
-    if (0xD800..0xDC00).contains(&c) && at + 1 < text.len() && (0xDC00..0xE000).contains(&text[at + 1]) {
-        return 0x10000 + ((c as i32 - 0xD800) << 10) + (text[at + 1] as i32 - 0xDC00);
-    }
-    c as i32
+    let mut chars = code_points(text);
+    chars.next().is_some_and(is_ideographic) && chars.next().is_none()
 }
 
 #[cfg(test)]

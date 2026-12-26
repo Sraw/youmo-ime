@@ -4,7 +4,6 @@
 //! `Profile`: fcitx's `profile` file, the input method groups, read and written as fcitx's `InputMethodManager`
 //! does.
 
-use crate::handwriting_retire;
 use crate::im_group::{ImGroup, KEYBOARD_US};
 use crate::ini::{self, ConfigTree};
 use std::collections::HashMap;
@@ -53,14 +52,6 @@ pub struct Group {
     pub items: Vec<Item>,
 }
 
-/// `Profile.Retired`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Retired {
-    pub profile: Profile,
-    pub changed: bool,
-    pub moved: bool,
-}
-
 /// `Profile`: the groups, and their order, the first the current one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Profile {
@@ -96,31 +87,6 @@ impl Profile {
         };
         let groups = self.groups.iter().map(|g| if g.name == old.name { updated.clone() } else { g.clone() }).collect();
         Profile { groups, order: self.order.clone() }
-    }
-
-    /// `retireHandwriting`: 0.6.0's handwriting gone from every group, pinyin first where it was first; [load] must
-    /// keep [handwriting_retire::OLD] for this to see it.
-    pub fn retire_handwriting(&self) -> Retired {
-        let mut changed = false;
-        let mut moved = false;
-        let groups = self
-            .groups
-            .iter()
-            .map(|group| {
-                let names: Vec<String> = group.items.iter().map(|i| i.name.clone()).collect();
-                let Some(out) = handwriting_retire::group(&names, &group.default_input_method) else {
-                    return group.clone();
-                };
-                changed = true;
-                moved = moved || out.moved;
-                Group {
-                    default_input_method: out.default_im,
-                    items: items_of(&out.items, &group.items),
-                    ..group.clone()
-                }
-            })
-            .collect();
-        Retired { profile: Profile { groups, order: self.order.clone() }, changed, moved }
     }
 
     /// `text`, `writeAsIni`: a value equal to its default ("" for all) is implicit, written as a comment
@@ -258,8 +224,6 @@ pub fn read(text: &str) -> Vec<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::handwriting_retire::OLD;
-    use youmo_engine::runtime::im::{ENGLISH, PINYIN, WUBI};
 
     fn v(s: &[&str]) -> Vec<String> {
         s.iter().map(|s| s.to_string()).collect()
@@ -361,26 +325,5 @@ mod tests {
         assert!(text.contains("# DefaultIM=\n"));
         assert!(text.contains("# Layout=\n"));
         assert!(text.contains("Name=keyboard-us\n"));
-    }
-
-    #[test]
-    fn a_profile_retires_handwriting_in_every_group_and_reads_back_the_same() {
-        let avail = v(&[PINYIN, ENGLISH, WUBI, OLD]);
-        let text = format!(
-            "[Groups/0]\nName=a\nDefault Layout=us\nDefaultIM={ENGLISH}\n\
-            [Groups/0/Items/0]\nName={OLD}\n[Groups/0/Items/1]\nName={ENGLISH}\n\
-            [Groups/1]\nName=b\nDefault Layout=us\nDefaultIM={OLD}\n\
-            [Groups/1/Items/0]\nName={WUBI}\n[Groups/1/Items/1]\nName={OLD}\n\
-            [GroupOrder]\n0=a\n1=b\n"
-        );
-        let retired = Profile::load(Some(&text), &avail, "D").retire_handwriting();
-        assert!(retired.changed);
-        assert!(retired.moved);
-        assert_eq!(names(&retired.profile, "a"), v(&[PINYIN, ENGLISH]));
-        assert_eq!(names(&retired.profile, "b"), v(&[WUBI]));
-        assert_eq!(retired.profile.groups.iter().find(|g| g.name == "b").unwrap().default_input_method, WUBI);
-        let again = Profile::load(Some(&retired.profile.text()), &avail, "D");
-        assert_eq!(again.text(), retired.profile.text());
-        assert!(!again.retire_handwriting().changed);
     }
 }

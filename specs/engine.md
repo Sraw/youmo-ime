@@ -680,7 +680,7 @@ short pieces a line, not every piece of it.
   (`restoreImport` by batch). With 100k imported: +23–27 MB retained heap, +0.3–0.5 s to open.
   Import records carry no minute; `LearnLog.fold` dates one as the record before it, so a tail of
   imports alone folds.
-- **Coarse words** (`CoarseWords`, list `coarse.txt` beside it): never predicted, `PENALTY` lower in
+- **Coarse words** (`CoarseWords`, list `core/src/runtime/coarse.txt`): never predicted, `PENALTY` lower in
   the decoder, a candidate with one goes past the first page, English never corrects to one. Once
   the user typed one (committed it once) it is theirs and none of this applies: it is ranked and
   predicted as any word. A coarse character chosen for its syllable was asked for too, and is not held back; a coarse word with a

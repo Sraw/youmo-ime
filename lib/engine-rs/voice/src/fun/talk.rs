@@ -373,10 +373,6 @@ impl FunTalk {
         self.cutter.blocks.len()
     }
 
-    pub fn buffered_samples(&self) -> usize {
-        self.audio.len()
-    }
-
     /// Released: the capture's audio all in.
     pub fn released(&self) -> bool {
         self.released_at >= 0

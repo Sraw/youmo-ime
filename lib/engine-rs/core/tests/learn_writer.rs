@@ -130,9 +130,6 @@ impl LogFile for Compacted {
     fn last_modified(&self) -> i64 {
         self.0.last_modified()
     }
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.0.set_last_modified(time)
-    }
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {
         if !self.compacting() {
             return self.0.create();

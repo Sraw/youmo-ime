@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::options::TableOptions;
-use crate::data::java_max;
 use crate::pinyin::{Near, SlipCost, Touch};
+use crate::util::java_max;
 
 /// What reading a tap as another key costs (`TableSlips.Costs`): [cost] where the key leads nowhere,
 /// [topping_floor] where it would commit something.
@@ -35,7 +35,7 @@ pub struct SlipHooks<'h> {
 pub type Score<'h> = &'h dyn Fn(&[u16]) -> f32;
 
 /// A table key tapped off-centre read as a neighbour only where the typed key would lead nowhere (空码, or 顶字
-/// committing the first shown) and the neighbour leads on (`table/TableSlips.kt`): the nearest, then the one whose
+/// committing the first shown) and the neighbour leads on: the nearest, then the one whose
 /// first candidate the word model weighs more. Marks the code places so read.
 pub struct TableSlips {
     costs: SlipCosts,

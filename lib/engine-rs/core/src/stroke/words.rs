@@ -3,18 +3,19 @@
 
 use super::sentence::CharSet;
 use super::word_file::{BASE, Listed, Making, Texts, WordFile};
-use super::{ModelWords, StrokeKeys, Strokes, java_compare};
-use crate::data::{Bytes, NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
+use super::{ModelWords, StrokeKeys, Strokes};
+use crate::data::{Bytes, NO_WORD, PinyinData, Vocabulary, WordIndex};
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
 use crate::text::{code_point_count, code_points};
+use crate::util::{java_compare, java_max};
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashSet;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-/// Words of 2 to 12 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
-/// `engine/stroke/StrokeIndex.kt`: each word of up to [`BUCKETED`] in the bucket of its characters' first strokes
+/// Words of 2 to 12 characters by a pattern a character each (笔画's 分词): each word of up to [`BUCKETED`] in the
+/// bucket of its characters' first strokes
 /// (in several where a character's orders start differently), each bucket likeliest first; and each by its length
 /// and first character, for a first part few characters start. Longer ones are one list, likeliest first. A
 /// [`WordFile`] of them, the text pack's or the cache's ([`WordFiles`]), or one made here at the first need, a piece at

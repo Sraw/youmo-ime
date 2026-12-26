@@ -434,7 +434,8 @@ impl Keyboard {
         })
     }
 
-    /// 编辑: [word], listed of [kind], made the added word [text] [pinyin]; the old one as it was unless Done.
+    /// 编辑: [word], listed of [kind], made the added word [text] [pinyin]; the old one as it was unless Done,
+    /// and on a refusing disk, which answers Done too: the app asks `refused`.
     pub fn edit_word(
         &self,
         kind: UserWordKind,

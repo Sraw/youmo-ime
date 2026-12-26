@@ -230,9 +230,8 @@ with characters of its own must be in `Fonts::asks`, or its boxes come back. Tes
    words listed, blocked and held, priors, 双拼), with the model's state and the decoder's candidates and
    completions over it; words as text (libime lines, word packs, likeliest readings, a typed
    history's rows); merged dictionaries both ways (the compiler's bytes of made-up
-   sources, and what the reader reads in them). The table input methods' lookup (`parity/table/`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
-   prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 重码 by the model,
-   keys read as their neighbours). The table session itself (`parity/table-session/`): on the same four tables, with the decoder's fixture as word model and
+   sources, and what the reader reads in them). The table session
+  (`parity/table-session/`): on four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码 (`parity/table/`), with the decoder's fixture as word model and
    pinyin, a typist driving a live session through scenes of settings (auto-commit and empty codes, wildcards,
    end and label keys, pages of three, space picks, habits off and on, the 拼 key and the lookup,
    shared and merged words, held characters, slips, the sentence picker), and after

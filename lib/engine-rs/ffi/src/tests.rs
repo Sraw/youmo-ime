@@ -887,24 +887,21 @@ fn imported_and_exported_words_answer_as_the_core() {
     let buf = std::fs::read(parity().join("fixture.data")).unwrap();
     let data = PinyinData::open(&buf, true).unwrap();
     let blobs = DumpBlobs(Some(parity().join("engine/files")));
-    let (core_words, core_export) = with_engines(&data, &blobs, |c| {
+    let core_words = with_engines(&data, &blobs, |c| {
         c.import_words(&lines, "list.txt");
-        let w: Vec<(String, String, i32)> = c
-            .imported_words(None)
+        c.imported_words(None)
             .into_iter()
             .map(|w| (String::from_utf16_lossy(&w.text), String::from_utf16_lossy(&w.pinyin), w.batch))
-            .collect();
-        (w, c.export_words())
+            .collect::<Vec<_>>()
     });
     let ours: Vec<(String, String, i32)> = words.iter().map(|w| (w.text.lossy(), w.pinyin.lossy(), w.batch)).collect();
     assert_eq!(ours, core_words);
     assert!(imported.imported > 0 && !ours.is_empty(), "{imported:?}");
     assert_eq!(e.imported_words(batch).unwrap().len(), ours.len());
     assert!(e.imported_words(Some(-1)).unwrap().is_empty());
-    assert_eq!(e.export_words().unwrap().iter().map(Utf16::lossy).collect::<Vec<_>>(), core_export);
     e.restore_english_correction(time(), vec!["teh".into()]).unwrap();
     e.close_engine().unwrap();
-    assert_eq!(e.export_words(), Err(EngineError::Closed));
+    assert_eq!(e.imported_words(None).err(), Some(EngineError::Closed));
 }
 
 fn made(e: &RustEngine) -> bool {
