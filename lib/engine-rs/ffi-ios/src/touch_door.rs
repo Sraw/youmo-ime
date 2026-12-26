@@ -49,9 +49,9 @@ pub fn two_finger_offered() -> Vec<crate::swipe_door::CommandGroup> {
 #[cfg(test)]
 mod tests;
 
-/// What a swipe does here: a document proxy selects nothing and reaches no undo, and knows of no lines; handwriting and a floating
-/// keyboard are not here.
-pub const DONE: [KeyCommand; 57] = [
+/// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating keyboard are
+/// not here.
+pub const DONE: [KeyCommand; 59] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -60,6 +60,8 @@ pub const DONE: [KeyCommand; 57] = [
     KeyCommand::RepeatCommit,
     KeyCommand::CursorLeft,
     KeyCommand::CursorRight,
+    KeyCommand::CursorUp,
+    KeyCommand::CursorDown,
     KeyCommand::FieldStart,
     KeyCommand::FieldEnd,
     KeyCommand::EditMenu,
@@ -218,6 +220,12 @@ pub struct TouchLive {
     pub nine: bool,
     pub composing: bool,
     pub password: bool,
+    /// A line break may go in: slides up and down go by lines.
+    #[uniffi(default = false)]
+    pub multi_line: bool,
+    /// What is typed is in the field, English's word: no code for the lines to leave alone.
+    #[uniffi(default = false)]
+    pub in_field: bool,
     /// 两指手势 as stored (`two_finger_gestures`); nil: none, as with VoiceOver on, which takes two fingers itself.
     #[uniffi(default = None)]
     pub gestures: Option<String>,
@@ -285,6 +293,10 @@ pub enum TouchAct {
     Cursor {
         steps: i32,
     },
+    /// Down, up negative.
+    Lines {
+        lines: i32,
+    },
     Menu {
         command: String,
         disabled: Vec<i32>,
@@ -293,6 +305,9 @@ pub enum TouchAct {
     DeleteBegin,
     DeleteMove {
         steps: i32,
+    },
+    DeleteLines {
+        lines: i32,
     },
     DeleteEnd,
     Reset,
@@ -384,11 +399,11 @@ impl Inner {
             Act::Press(c) => TouchAct::Press { key: c.into() },
             Act::Text(text) => TouchAct::Text { text },
             Act::Cursor(steps) => TouchAct::Cursor { steps },
+            Act::Lines(lines) => TouchAct::Lines { lines },
             // no handwriting on iOS's keys: Live.writes is never on
-            Act::Lines(_) | Act::Ink(_) => return None,
-            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd | Act::DeleteLines(_) => {
-                return None;
-            }
+            Act::Ink(_) => return None,
+            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd => return None,
+            Act::DeleteLines(lines) => TouchAct::DeleteLines { lines },
             Act::Menu { command, disabled, down } => TouchAct::Menu { command: command.into(), disabled, down },
             Act::DeleteBegin => TouchAct::DeleteBegin,
             Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },
@@ -458,8 +473,8 @@ impl KeyTouches {
             guard: live.guard,
             nine: live.nine,
             composing: live.composing,
-            in_field: false,
-            multi_line: false,
+            in_field: live.in_field,
+            multi_line: live.multi_line,
             password: live.password,
             writes: false,
             written: false,

@@ -15,7 +15,9 @@ enum KeyGesture {
     case held(Bool)
     case cancelled
     case cursor(Int)
-    case deleteBegin, deleteMove(Int), deleteEnd
+    /// Down, up negative.
+    case lines(Int)
+    case deleteBegin, deleteMove(Int), deleteLines(Int), deleteEnd
     /// What is typed dropped.
     case reset
     case command(String)
@@ -79,6 +81,8 @@ final class SceneTouches {
     /// 筛选方式 is tones and the input method has them: a line drawn is a tone, its trail in the keys' text colour.
     var tones: () -> Bool = { false }
     var password = false
+    /// A line break may go into the field.
+    var multiLine = false
     #if DEBUG
     /// The longest a touch that began took to come here, in ms.
     private(set) var latest = 0
@@ -136,6 +140,7 @@ final class SceneTouches {
                   left: settings.left, right: settings.right,
                   glideSetting: settings.glide, guard: settings.guardTyping, nine: Self.nines.contains(view.shownBoard),
                   composing: view.composing, password: password,
+                  multiLine: multiLine, inField: Typing.shared.english,
                   // VoiceOver takes two fingers itself
                   gestures: UIAccessibility.isVoiceOverRunning ? nil : settings.gestures)
     }
@@ -301,8 +306,10 @@ final class SceneTouches {
         case let .press(c): view.press(c)
         case let .text(text): type(text, commit: "as-is")
         case let .cursor(steps): view.gesture(.cursor(Int(steps)))
+        case let .lines(lines): view.gesture(.lines(Int(lines)))
         case .deleteBegin: view.gesture(.deleteBegin)
         case let .deleteMove(steps): view.gesture(.deleteMove(Int(steps)))
+        case let .deleteLines(lines): view.gesture(.deleteLines(Int(lines)))
         case .deleteEnd: view.gesture(.deleteEnd)
         case .reset: view.gesture(.reset)
         case .stroke, .tone, .twoFinger, .trail, .trailGone, .glided: break

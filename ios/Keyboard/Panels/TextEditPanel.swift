@@ -1,22 +1,24 @@
 import UIKit
 
-/// 文本编辑 over the keys, as Android's TextEditingWindow for what a document proxy can do: ← → move the cursor (on and
-/// on while held, as the space's slide does), ⇤ ⇥ go to the field's start and end, 剪切 复制 粘贴 take what the user
-/// selected in the app, ⌫. No ↑ ↓, 选择 nor 全选: a keyboard here can neither move by lines nor select (xplat.md §8).
+/// 文本编辑 over the keys, as Android's TextEditingWindow for what a document proxy can do: ← ↑ ↓ → move the cursor (on
+/// and on while held, as the space's slide does), ⇤ ⇥ go to the field's start and end, 剪切 复制 粘贴 take what the user
+/// selected in the app, ⌫. No 选择 nor 全选: a keyboard here cannot select (xplat.md §8).
 final class TextEditPanel: UIView {
     /// The keys' own: their gestures and their taps by key name.
     var gesture: (KeyGesture) -> Void = { _ in }
     var tapped: (String) -> Void = { _ in }
+    /// The last is still on its way: a held arrow leaves out a turn, or it would go on once let go.
+    var busy: () -> Bool = { false }
     /// The bar's row while it is open: 返回 and the title, as Android's bar shows over the window.
     let header = UIStackView()
 
     // TextEditingWindow's: a held arrow or ⌫ goes on as a held key does
     private static let repeatAfter = 0.4, repeatEvery = 0.05
     private static let labels: [String: String] = [
-        "left": "←", "right": "→", "home": "⇤", "end": "⇥", "cut": "剪切", "copy": "复制", "paste": "粘贴", "backspace": "⌫",
+        "left": "←", "up": "↑", "down": "↓", "right": "→", "home": "⇤", "end": "⇥", "cut": "剪切", "copy": "复制", "paste": "粘贴", "backspace": "⌫",
     ]
     private static let said: [String: String] = [
-        "left": "向左移动光标", "right": "向右移动光标", "home": "把光标移动到开头", "end": "把光标移动到结尾", "backspace": "删除",
+        "left": "向左移动光标", "right": "向右移动光标", "up": "向上移动光标", "down": "向下移动光标", "home": "把光标移动到开头", "end": "把光标移动到结尾", "backspace": "删除",
     ]
     private var timer: KeyTimer?
     private var buttons: [UIButton] = []
@@ -42,7 +44,13 @@ final class TextEditPanel: UIView {
         header.addArrangedSubview(title)
         header.spacing = 4
 
-        let arrows = row(["left", "right"], look, alt: false)
+        let lines = UIStackView(arrangedSubviews: ["up", "down"].map { button($0, look, alt: false) })
+        lines.axis = .vertical
+        lines.spacing = 4
+        lines.distribution = .fillEqually
+        let arrows = UIStackView(arrangedSubviews: [button("left", look, alt: false), lines, button("right", look, alt: false)])
+        arrows.spacing = 4
+        arrows.distribution = .fillEqually
         let edges = row(["home", "end"], look, alt: false)
         let left = UIStackView(arrangedSubviews: [arrows, edges])
         left.axis = .vertical
@@ -109,7 +117,7 @@ final class TextEditPanel: UIView {
         buttons.append(b)
         b.accessibilityIdentifier = "edit-\(key)"
         b.accessibilityLabel = Self.said[key] ?? Self.labels[key]
-        if ["left", "right", "backspace"].contains(key) {
+        if ["left", "right", "up", "down", "backspace"].contains(key) {
             b.addAction(UIAction { [weak self] _ in self?.down(key) }, for: .touchDown)
             b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
         } else {
@@ -127,7 +135,10 @@ final class TextEditPanel: UIView {
         }
         act(key)
         timer = KeyClock.after(Self.repeatAfter) { [weak self] in
-            self?.timer = KeyClock.after(Self.repeatEvery, repeats: true) { self?.act(key) }
+            self?.timer = KeyClock.after(Self.repeatEvery, repeats: true) {
+                guard let self, !self.busy() else { return }
+                self.act(key)
+            }
         }
     }
 
@@ -144,10 +155,13 @@ final class TextEditPanel: UIView {
         switch key {
         case "left": gesture(.cursor(-1))
         case "right": gesture(.cursor(1))
+        case "up": gesture(.command("cursor_up"))
+        case "down": gesture(.command("cursor_down"))
         case "home": gesture(.command("field_start"))
         case "end": gesture(.command("field_end"))
         case "backspace": tapped("backspace")
-        default: gesture(.command(key))
+        // the selection alone, as Android's window
+        default: gesture(.command(key == "paste" ? key : key + "_selected"))
         }
     }
 }

@@ -46,6 +46,7 @@
 - **操作**：点 **全选**，点 **剪切**；点左上角 **←**。
 - **预期**：全选选中「你好」；剪切后框里为空；← 回到字母键盘。
 - **JVM**：`ToolbarUatTest.editingPanelSelectAllCutBack`（全选、剪切后框空，返回回到键盘）；设备上不跑。
+- **iOS**：没有 **全选**，先在 App 里选好；剪切后提示「已剪切」。`FieldGesturesTests.testCommands`；⌫ 上滑在光标在开头时清后面的、**撤销** 放回：`EditingHarnessTests.testClearAtTheStart`。
 
 ### TB-08 [P0] 剪贴板：复制过的内容可以点一下粘贴
 - **前提**：B0，「长文本」框里长按选中「公园」并用系统菜单复制。
@@ -221,6 +222,7 @@
 - **操作**：展开工具栏，点光标图标；点 **|<**；点 **选择**（打开，但不移动，没有选区）；点 **复制**；点 →。
 - **预期**：复制后提示「没有内容可以复制」，光标还在开头、没有选区，**选择** 仍是打开的；→ 选中第一个字。（裸 Home/End 键只在不接受文字编辑的原始按键输入框里用到，测试页做不出这种框，不测。）
 - **JVM**：`ToolbarUatTest.copyingNothingLeavesTheCursor`（没选中时复制不动光标，「选择」保持打开）；设备上不跑。
+- **iOS**：没有 **选择**；面板有 **↑ ↓**，按真正的换行走。`EditingHarnessTests.testEditPanelsLines`、`FieldGesturesTests.testLines`；没选中时点复制、剪切只提示。
 
 ### TB-29 [P1] 有候选时长按 ⌄ 收起键盘
 - **前提**：B0，点「普通文本」框。
