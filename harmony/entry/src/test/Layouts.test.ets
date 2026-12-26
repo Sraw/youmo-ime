@@ -5,7 +5,7 @@ import {
   layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, splitting, sweepLayouts, TABLE_IMS, tableKeyboardKey, tableLayoutKey
 } from '../main/ets/common/Layouts';
 import { CANGJIE, ENGLISH, ERBI, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, WUBI } from '../main/ets/common/InputMethods';
-import { keyboardLine, keyboardOf, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
+import { keyboardLine, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -306,7 +306,8 @@ export default function layoutsTest() {
       expect(keyboardPicked(s, 'pinyin', FULL, FULL).length).assertEqual(0);
     });
 
-    // a slot offered and not drawn is a choice that changes nothing: from what the page stores to what the keyboard draws
+    // a slot offered and not drawn is a choice that changes nothing: from what the page stores to what the keyboard draws;
+    // 二笔 is not offered these, which lack its ;
     it('aLayoutIsDrawnForEverySlotItMayBeChosenFor', 0, () => {
       const f = new Files();
       f.write(layoutFile('a'), 'a:letters');
@@ -319,7 +320,7 @@ export default function layoutsTest() {
         k.choose(s, 1, f);
         return `${told} ${SLOTS.filter((other: string) => k.drawn('Text', other)?.id === 'a').join()}`;
       });
-      expect(drawn.join(' ')).assertEqual(SLOTS.map((slot: string) => `true ${slot}`).join(' '));
+      expect(drawn.join(' ')).assertEqual(SLOTS.map((slot: string) => `true ${slot === ERBI ? '' : slot}`).join(' '));
     });
 
     it('each码表HasItsOwnKeyboardAndOneThatNeverChoseTheirOldOne', 0, () => {
@@ -371,18 +372,6 @@ export default function layoutsTest() {
       expect([PINYIN, SHUANGPIN, ENGLISH].map((im: string) => slotOf(im)).join()).assertEqual('pinyin,shuangpin,english');
       expect(TABLE_IMS.map((im: string) => slotOf(im)).join()).assertEqual(TABLE_IMS.join());
       expect(slotOf(STROKE)).assertUndefined();
-    });
-
-    it('a码表sChoiceWhoseFileIsGoneIsStillListedAndAnotherPickedOverIt', 0, () => {
-      const s = new Settings();
-      const own = keyboardsOf(s, WUBI, []).map((k: string[]) => k[0]).join();
-      expect(own).assertEqual('Full,Keys18,Keys14,NineKeys');
-      put(s, keyboardPuts(WUBI, CUSTOM, 'gone'));
-      const shown = keyboardOf(s, WUBI, []);
-      expect(shown.join()).assertEqual(`${CUSTOM} gone,gone（读不出，暂用内置的）`);
-      expect(keyboardsOf(s, WUBI, []).map((k: string[]) => k[0]).join()).assertEqual(`${own},${CUSTOM} gone`);
-      put(s, keyboardPicked(s, WUBI, shown[0], FULL));
-      expect(keyboardOf(s, WUBI, [])[0]).assertEqual(FULL);
     });
 
     it('drawnSaidTellsWhereTheAppsKeyboardIsDrawnInPlaceOfTheChosenLayout', 0, () => {

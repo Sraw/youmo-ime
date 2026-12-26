@@ -10,14 +10,14 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { drawnOf } from './Offered';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
-import { keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
+import { keyboardOf, keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
 import { BOARD_STYLES, SPLIT_DOCK, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_BUTTON, AUX_CODE, AUX_DIRECT, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, ERBI, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, LAYOUTS_GEN, layoutSettings, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { CUSTOM, FULL, keyboardOf as keyboardOfSlot, keyboardPicked, keyboardPuts, LAYOUTS_GEN, layoutSettings, LayoutWrite, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
-import { LANG_KEY } from '../../../main/ets/common/Settings';
+import { LANG_KEY, Settings } from '../../../main/ets/common/Settings';
 import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking, PictureOp, Scene, Shape, SlotNode } from '../../../main/ets/ime/scene/SceneBytes';
@@ -371,6 +371,25 @@ export default function boardsHarnessTest() {
       h.close();
       expect(drawn.join('; ')).assertEqual('Full Text; Keys18 Pinyin18; Keys14 Pinyin14; NineKeys PinyinNine; ZhuyinNine ZhuyinNine; ZhuyinFull ZhuyinFull');
     }));
+    it('aTablesChoiceWhoseFileIsGoneIsStillListedAndAnotherPickedOverIt', 0,
+      async () => harnessCase('BoardsHarness/aTablesChoiceWhoseFileIsGoneIsStillListedAndAnotherPickedOverIt', () => {
+        const app: Map<string, preferences.ValueType> = new Map();
+        const after = (writes: LayoutWrite[]): Settings => {
+          writes.forEach((w: LayoutWrite) => {
+            app.set(w[0], w[1]);
+          });
+          return Settings.from((key, fallback) => app.get(key) ?? fallback, (key, fallback) => fallback);
+        };
+        const listed = (s: Settings): string => keyboardsOf(s, WUBI, []).map((k: string[]) => k[0]).join();
+        const own = listed(after([]));
+        const gone = after(keyboardPuts(WUBI, CUSTOM, 'gone'));
+        const shown = keyboardOf(gone, WUBI, []);
+        const picked = keyboardOf(after(keyboardPicked(gone, WUBI, shown[0], FULL)), WUBI, [])[0];
+        expect(own).assertEqual('Full,Keys18,Keys14,NineKeys');
+        expect(shown.join()).assertEqual(`${CUSTOM} gone,gone（读不出，暂用内置的）`);
+        expect(listed(gone)).assertEqual(`${own},${CUSTOM} gone`);
+        expect(picked).assertEqual(FULL);
+      }));
     // @Uat("KB-132", "KB-133", "KB-137")
     it('sideFollowsTheKeyboardsBackspace', 0, async () => harnessCase('BoardsHarness/sideFollowsTheKeyboardsBackspace', async () => {
       const said: string[] = [];
