@@ -3,34 +3,31 @@
 import { accessibility } from '@kit.AccessibilityKit';
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
-import { display, KeyboardAvoidMode, LengthMetricsUnit, promptAction } from '@kit.ArkUI';
+import { KeyboardAvoidMode, LengthMetricsUnit, promptAction } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  readLayout, SceneLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeCommandGroup, SwipeSlotData, SwipeStored,
-  SizeSettings, keyboardRoom, keyStyle, boardShown, codeStripDp, SwipeLayoutTab, SwipeTab, PetActionsRead,
-  petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet, pressOffered
+  readLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeCommandGroup, SwipeSlotData,
+  SwipeStored, SwipeTab, PetActionsRead, petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet, pressOffered
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { KeyNode } from '../ime/scene/SceneBytes';
 import { css, IconData } from '../ime/scene/ScenePainter';
-import { CapBoard, capBoard, KeyCap } from './SwipeCaps';
+import { CapBoard, KeyCap } from './SwipeCaps';
+import { drawnBoards, FUNCTION_FORM, SwipeBoards } from './SwipeBoards';
 import { MenuStage } from './MenuStage';
 import { menuLine } from '../common/MenuStageRules';
-import { slotOf } from '../common/KeyboardChoices';
 import { ChosenLayouts } from '../common/Layouts';
-import { CANDIDATE_READING, nameOf, optionIn, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
-import { shownBoard } from '../ime/KeyRules';
 import { schemeRead } from '../common/Schemes';
 import { keepLayoutGestures } from '../common/LayoutGestures';
 import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
-import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
-  addedSaid, capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedIn,
-  storedOf, FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, waysSaid
+  addedSaid, capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf, FatesOf,
+  fateNote, layoutTabsOf, titleOf, waysSaid
 } from '../common/KeySwipes';
+import { SwipeEdits } from '../common/SwipeEdits';
 import { VariableRows, VariablesNow } from '../common/VariableHelp';
 import { clockOf } from '../ime/KeyRules';
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
@@ -48,48 +45,12 @@ const SNACK_MS = 4000;
 // a key's 确定 refused (SwipePageDoor.tooLong), as Android and iOS say it
 const TOO_LONG = '所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。';
 const ROW_ITEMS = 6;
-const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
 const SHARED_TAG = '共用';
 const SHARED_TAG_SIZE = '9fp';
-// the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
-const SHOWN_BOARDS: Record<string, string> = {
-  'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'TableNine': 'nine', 'EnglishNine': 'nine',
-  'Luan17': 'layout:luan17', 'Shuangpin17': 'layout:luan17', 'Stroke': 'layout:stroke', 'Pinyin14': 'k14',
-  'Shuangpin14': 'k14', 'Table14': 'k14', 'Table18': 'k18', 'Pinyin18': 'k18', 'Shuangpin18': 'k18', 'ZhuyinNine': 'zhuyin-nine', 'ZhuyinFull': 'zhuyin'
-};
-// SwipeFates.boardName, by the page's board
-const BOARD_LABELS: Record<string, string> = {
-  'qwerty': '全键盘', 'nine': '九键', 'k14': '14 键', 'k18': '18 键', 'zhuyin-nine': '注音九键', 'zhuyin': '注音全键盘'
-};
 // PopupOverridesFragment.NOTE_DELAY_MS: the dialog tells how a way is drawn once typing stops this long
 const NOTE_DELAY_MS = 300;
 
-// a keyboard an input method shows (SwipeFates.Shown): the page's board it is drawn on, its name, its letters' kind
-class ImeBoard {
-  label: string;
-  board: string;
-  letters: string;
-  // a table's 全部字根 on the full keyboard's letters
-  roots: boolean;
-
-  constructor(label: string, board: string, letters: string, roots: boolean = false) {
-    this.label = label;
-    this.board = board;
-    this.letters = letters;
-    this.roots = roots;
-  }
-}
-
-// the boards' room, held upright and turned
-class CapRoom {
-  width: number = 0;
-  height: number = 0;
-  compact: boolean = false;
-  turnedWidth: number = 0;
-  turnedHeight: number = 0;
-  turnedCompact: boolean = false;
-}
 const PET_GESTURES: string[] = ['轻点', '双击', '划一下'];
 // what 按键 may be on a letters' keyboard
 const PRESS_KEYS: string[] = pressOffered('full/', false);
@@ -140,9 +101,6 @@ class WayEdit {
 @ComponentV2
 struct KeySwipesPage {
   private store: SettingsStore | undefined = undefined;
-  private door: SwipePageDoor | undefined = undefined;
-  // what was last written (as the door reads it): only what an action changes since goes back
-  private written: SwipeStored | undefined = undefined;
   private snackTimer: number = -1;
   private readonly pageScroller: Scroller = new Scroller();
   private formScroller: Scroller = new Scroller();
@@ -150,7 +108,7 @@ struct KeySwipesPage {
   @Local hint: string = '';
   // where the form was as a list opened over it, in the one Scroll they share
   private formAt: number = 0;
-  @Local s: Settings = new Settings();
+  @Local edits: SwipeEdits = new SwipeEdits(new Settings());
   @Local tabs: SwipeTab[] = [];
   // each refresh's: a row's keys drawn anew, as its index alone would keep the old ones
   @Local made: number = 0;
@@ -191,10 +149,8 @@ struct KeySwipesPage {
   @Local openCard: string = '';
   // the item a drag started on, -1 for none
   private dragFrom: number = -1;
-  // what the caps are drawn of: the app's boards' files, the layouts given a tab, the keyboard's theme
-  private boardTexts: Record<string, string> = {};
-  private fragments: Record<string, string> = {};
-  private layoutTabs: SwipeLayoutTab[] = [];
+  // what the caps are drawn of
+  private drawing: SwipeBoards | undefined = undefined;
   private theme: SceneTheme | undefined = undefined;
   private dark: boolean = false;
   private icons: Map<string, IconData> = new Map();
@@ -205,7 +161,6 @@ struct KeySwipesPage {
   @Local boards: Map<string, CapBoard> = new Map();
   // every keyboard the input methods show, its keys' fates as stored (SwipeFates.Page)
   @Local fates: FatesOf[] = [];
-  private imeBoards: ImeBoard[] = [];
   // the key dialog's 上滑, 下滑 drawn as it holds them (PopupOverridesFragment.notes)
   @Local upNote: string = '';
   @Local downNote: string = '';
@@ -213,6 +168,14 @@ struct KeySwipesPage {
   @Local rightNote: string = '';
   private noteTimer: number = -1;
   @Local capsWidth: number = 0;
+
+  private get s(): Settings {
+    return this.edits.s;
+  }
+
+  private get door(): SwipePageDoor | undefined {
+    return this.edits.door;
+  }
 
   aboutToAppear(): void {
     const ask = SearchAim.asked(this.getUIContext());
@@ -243,7 +206,7 @@ struct KeySwipesPage {
       return;
     }
     keepLayoutGestures(this.store);
-    this.s = this.store.read();
+    this.edits = new SwipeEdits(this.store.read());
     if (!this.s.appOk || this.s.keySwipesUnread) {
       return;
     }
@@ -259,13 +222,9 @@ struct KeySwipesPage {
       const chosen = new ChosenLayouts(readLayout);
       chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
       const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english].concat(Array.from(chosen.tables.values())), text);
-      this.door = new SwipePageDoor(storedOf(this.s), layouts, fragments, tabs);
-      this.boardTexts = layouts;
-      this.fragments = fragments;
-      this.layoutTabs = tabs;
-      this.imeBoards = this.imeBoardsOf(chosen);
+      this.edits.open((now: SwipeStored) => new SwipePageDoor(now, layouts, fragments, tabs));
+      this.drawing = new SwipeBoards(this.s, layouts, fragments, tabs, chosen, this.measureCtx, this.getUIContext().vp2px(1));
       this.loadTheme(text);
-      this.written = this.door.stored();
       this.refresh();
       this.openAsked();
     } catch (e) {
@@ -339,157 +298,26 @@ struct KeySwipesPage {
     }
   }
 
-  // the board a tab's keys are drawn on (a layout's own; the function keys' each on its own board)
-  private drawnBoards(t: SwipeTab): string[] {
-    if (t.form.startsWith('layout:')) {
-      return [t.form];
-    }
-    const boards: string[] = [];
-    t.rows.forEach((r: SwipeKey[]) => (t.form === FUNCTION_FORM ? r.slice(0, 1) : r).forEach((k: SwipeKey) => {
-      if (k.board.length > 0 && !boards.includes(k.board)) {
-        boards.push(k.board);
-      }
-    }));
-    return t.form === FUNCTION_FORM ? boards : boards.slice(0, 1);
-  }
-
-  private sceneLayout(board: string): SceneLayout | undefined {
-    const tab = this.layoutTabs.find((l: SwipeLayoutTab) => `layout:${l.id}` === board);
-    if (tab !== undefined) {
-      return tab.user ? SceneLayout.user(tab.text) : new SceneLayout(tab.text, this.fragments);
-    }
-    const text = this.boardTexts[board];
-    return text === undefined ? undefined : new SceneLayout(text, this.fragments);
-  }
-
-  // as the panel sizes the keyboard (PanelRoom): 大小与样式 and the theme's bar, the system's row as tall as measured, the
-  // code row in the keyboard as tall as [letters]' kind has it
-  private capRoom(theme: SceneTheme, letters: string): CapRoom {
-    const screen = display.getDefaultDisplaySync();
-    const short = Math.min(screen.width, screen.height);
-    const long = Math.max(screen.width, screen.height);
-    const z = this.s.size;
-    const sizes: SizeSettings = {
-      heightFollow: z.heightFollow, height: z.height, sideFollow: z.sideFollow, side: z.side, bottomFollow: z.bottomFollow,
-      bottom: z.bottom.slice(0, 2), bottomFlush: z.bottom[2] === 1, bottomOver: z.bottomOver,
-      text: { textSp: z.candidateTextSp, reading: optionIn(this.s.options, CANDIDATE_READING) },
-      codeDp: z.codeRow === 'Embedded' ? codeStripDp(letters) : undefined
-    };
-    const look = theme.barLook([], z.candidateFirstBlock) ?? undefined;
-    const below = Math.round(SYSTEM_ROW * screen.densityPixels);
-    const upright = keyboardRoom(short, long, below, screen.densityPixels, look, sizes);
-    const turned = keyboardRoom(long, short, below, screen.densityPixels, look, sizes);
-    const room = new CapRoom();
-    room.width = short - 2 * upright.side;
-    room.height = upright.keys;
-    room.compact = upright.compact;
-    room.turnedWidth = long - 2 * turned.side;
-    room.turnedHeight = turned.keys;
-    room.turnedCompact = turned.compact;
-    return room;
-  }
-
-  // the key_*_choice settings as the keyboard's env reads them
-  private keyStyled(): string | null {
-    const z = this.s.size;
-    return keyStyle(z.keyBorder, z.keyHSpacing, z.keyVSpacing, z.keyRadius);
-  }
-
   // the current tab's boards, built as the keyboard draws them upright; and the input methods' keyboards' fates
   private buildCaps(): void {
     const t = this.tab();
     const door = this.door;
     const theme = this.theme;
-    if (!this.measureReady || t === undefined || door === undefined || theme === undefined) {
+    if (!this.measureReady || t === undefined || door === undefined || theme === undefined || this.drawing === undefined) {
       return;
     }
-    const density = this.getUIContext().vp2px(1);
-    const boards: Map<string, CapBoard> = new Map();
-    this.drawnBoards(t).forEach((b: string) => {
-      const layout = this.sceneLayout(b);
-      if (layout !== undefined) {
-        const room = this.capRoom(theme, this.imeBoards.find((i: ImeBoard) => i.board === b)?.letters ??
-          Object.keys(SHOWN_BOARDS).find((l: string) => SHOWN_BOARDS[l] === b) ?? 'Text');
-        boards.set(b, capBoard(this.measureCtx, theme, layout, door.marks(b, clockOf(new Date())), b === 'number',
-          room.width, room.height, density, this.dark, room.compact, this.keyStyled()));
-      }
-    });
-    this.boards = boards;
-    this.fates = this.imeFates((b: string) => door.marks(b, clockOf(new Date())));
+    const marks = (b: string): string | null => door.marks(b, clockOf(new Date()));
+    this.boards = this.drawing.capsOf(t, theme, this.dark, marks);
+    this.fates = this.fatesNow(marks);
   }
 
-  // every keyboard the input methods show, built upright and turned with [marksOf]'s corners (SwipeFates.Page.jobs)
-  private imeFates(marksOf: (board: string) => string | null): FatesOf[] {
-    const theme = this.theme;
-    if (theme === undefined) {
-      return [];
-    }
-    const density = this.getUIContext().vp2px(1);
-    const fatesOf = (b: CapBoard): Map<string, Map<boolean, string>> => {
-      const m: Map<string, Map<boolean, string>> = new Map();
-      b.keys.forEach((k: KeyNode, name: string) => m.set(name, k.fates));
-      return m;
-    };
-    const out: FatesOf[] = [];
-    this.imeBoards.forEach((i: ImeBoard) => {
-      const layout = this.sceneLayout(i.board);
-      const room = this.capRoom(theme, i.letters);
-      // as SwipeFates: 紧凑 shows no roots
-      const rootsShown = i.roots && !room.compact;
-      let marks = marksOf(i.board);
-      if (rootsShown && marks !== null) {
-        // as the keyboard's resolver with roots on the keys: no character key's ways drawn
-        const m = JSON.parse(marks) as Record<string, Object>;
-        m['charShortcuts'] = false;
-        marks = JSON.stringify(m);
-      }
-      const style = this.keyStyled();
-      const upright = layout === undefined ? new CapBoard(0, 0) : capBoard(this.measureCtx, theme, layout, marks, false,
-        room.width, room.height, density, this.dark, room.compact, style);
-      const turned = layout === undefined ? new CapBoard(0, 0) : capBoard(this.measureCtx, theme, layout, marks, false,
-        room.turnedWidth, room.turnedHeight, density, this.dark, room.turnedCompact, style);
-      const seen: FatesOf = { label: i.label, upright: fatesOf(upright), turned: fatesOf(turned) };
-      if (rootsShown) {
-        // roots shown: character keys' ways drawn nowhere; the function keys keep theirs
-        const roots = new Set<string>();
-        upright.keys.forEach((_k: KeyNode, name: string) => {
-          if (!name.startsWith('fn/')) {
-            roots.add(name);
-          }
-        });
-        const dropped = (): Map<boolean, string> => new Map<boolean, string>([[true, 'dropped'], [false, 'dropped']]);
-        roots.forEach((name: string) => {
-          seen.upright.set(name, dropped());
-          seen.turned.set(name, dropped());
-        });
-        seen.roots = roots;
-      }
-      out.push(seen);
-    });
-    return out;
-  }
-
-  // SwipeFates.Page.shown: each input method on, the keyboard it shows, named by it where two show the same kind
-  private imeBoardsOf(chosen: ChosenLayouts): ImeBoard[] {
-    const made: ImeBoard[] = [];
-    this.s.methods.forEach((im: string) => {
-      const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard,
-        chosen.tableKeyboard(im), this.s.scheme, false);
-      const own = chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '');
-      const board = own !== undefined ? `layout:${own.id}` : SHOWN_BOARDS[letters] ?? 'qwerty';
-      const tab = this.layoutTabs.find((l: SwipeLayoutTab) => `layout:${l.id}` === board);
-      // roots fill only the full keyboard's letters
-      const labels = TABLE_SETTINGS.find((t: TableSettings) => t.im === im)?.labels;
-      const roots = letters === 'Text' && labels !== undefined && optionIn(this.s.options, labels) === 'Roots';
-      made.push(new ImeBoard(tab?.name ?? BOARD_LABELS[board] ?? board, board, letters, roots));
-    });
-    return made.map((m: ImeBoard) => made.filter((o: ImeBoard) => o.label === m.label).length > 1 ?
-      new ImeBoard(`${m.label}（${nameOf(this.s.methods[made.indexOf(m)])}）`, m.board, m.letters, m.roots) : m);
+  private fatesNow(marksOf: (board: string) => string | null): FatesOf[] {
+    return this.theme === undefined ? [] : this.drawing?.fates(this.theme, this.dark, marksOf) ?? [];
   }
 
   private nodeOf(t: SwipeTab, k: SwipeKey, boards: Map<string, CapBoard> = this.boards): KeyNode | undefined {
     const fn = t.form === FUNCTION_FORM;
-    const board = boards.get(fn ? k.board : (this.drawnBoards(t)[0] ?? ''));
+    const board = boards.get(fn ? k.board : (drawnBoards(t)[0] ?? ''));
     return board?.keys.get(fn ? `fn/${k.label}` : k.name);
   }
 
@@ -526,7 +354,7 @@ struct KeySwipesPage {
   }
 
   private boardOf(t: SwipeTab, k: SwipeKey): CapBoard | undefined {
-    return this.boards.get(t.form === FUNCTION_FORM ? k.board : (this.drawnBoards(t)[0] ?? ''));
+    return this.boards.get(t.form === FUNCTION_FORM ? k.board : (drawnBoards(t)[0] ?? ''));
   }
 
   // the tab's keys' span on the board, left and right in its px; undefined where a key is not drawn there
@@ -569,15 +397,11 @@ struct KeySwipesPage {
   }
 
   private write(): void {
-    const door = this.door;
     const store = this.store;
-    if (door === undefined || store === undefined || this.written === undefined) {
+    if (store === undefined) {
       return;
     }
-    const now = door.stored();
-    const w = swipeWrites(this.written, now);
-    this.written = now;
-    storedIn(this.s, now);
+    const w = this.edits.taken();
     if (w.puts.length === 0 && w.removes.length === 0) {
       return;
     }
@@ -728,12 +552,9 @@ struct KeySwipesPage {
   // the keyboard's column menu moves items while an editor is open here: what it stored is what a save changes
   private takeScroll(): void {
     const now = this.store?.read();
-    if (this.door === undefined || this.written === undefined || now === undefined || !now.appOk || !now.imeOk) {
-      return;
+    if (now !== undefined && now.appOk && now.imeOk) {
+      this.edits.scrollMoved(now.scrollLists);
     }
-    this.door.takeScroll(now.scrollLists);
-    this.written.scroll = now.scrollLists;
-    this.s.scrollLists = now.scrollLists;
   }
 
   private stepped(toward: string): void {
@@ -784,7 +605,7 @@ struct KeySwipesPage {
     }
     const up = this.up.data();
     const down = this.down.data();
-    const seen = this.imeFates((b: string) => door.marksTrying(b, clockOf(new Date()), k.slotKey, up, down));
+    const seen = this.fatesNow((b: string) => door.marksTrying(b, clockOf(new Date()), k.slotKey, up, down));
     const name = this.shortcutOf(t, k);
     const set = door.wouldSet(k.slotKey, up, down);
     this.upNote = this.wayShown(true) && set[0] ? fateNote(seen, name, true) ?? '' : '';
@@ -1210,21 +1031,15 @@ struct KeySwipesPage {
     this.mode = `pet-${i}`;
   }
 
-  // the door holds pet_actions too (全部恢复默认 resets it): opened again on what was written, its undo step kept as
-  // Android's page rebuilt after the card's change
   private putPet(key: string, value: string): void {
     if (key === PET_ACTIONS) {
-      this.s.petActions = value;
+      this.edits.petPut(value);
     } else {
       this.s.fx.petSpots = value;
     }
     this.store?.put(key, value).catch((e: Error) => {
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     });
-    if (key === PET_ACTIONS && this.door !== undefined) {
-      this.door = new SwipePageDoor(storedOf(this.s), this.boardTexts, this.fragments, this.layoutTabs);
-      this.written = this.door.stored();
-    }
     this.refresh();
   }
 

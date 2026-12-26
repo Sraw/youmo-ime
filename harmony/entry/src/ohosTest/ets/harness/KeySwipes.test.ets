@@ -3,7 +3,7 @@ import { preferences } from '@kit.ArkData';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase } from './Strict';
+import { harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
@@ -12,10 +12,12 @@ import { CLIPBOARD } from '../../../main/ets/ime/ClipboardPanel';
 import { EMOJI_PANEL } from '../../../main/ets/ime/EmojiPanel';
 import { SymbolStore } from '../../../main/ets/ime/Symbols';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
-import { BarToggle, petActionsRead, petActionsSet, SwipePageDoor, SwipeSlotData } from 'libyoumo_ohos.so';
+import { BarToggle, petActionsRead, petActionsSet, SwipePageDoor, SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
-import { storedIn, storedOf } from '../../../main/ets/common/KeySwipes';
-import { Settings } from '../../../main/ets/common/Settings';
+import { PET_ACTIONS } from '../../../main/ets/common/FxSettings';
+import { storedOf } from '../../../main/ets/common/KeySwipes';
+import { KEY_LISTS, KEY_SWIPES, SCROLL_LISTS, Settings } from '../../../main/ets/common/Settings';
+import { SwipeEdits } from '../../../main/ets/common/SwipeEdits';
 import { CANDIDATE_READING, optionIn, storedAs } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
@@ -40,34 +42,79 @@ function saysText(text: string): SwipeSlotData {
 
 export default function keySwipesHarnessTest() {
   describe('KeySwipesHarness', () => {
-    // the page opens a door again on its settings for the pet's gestures: a key changed before is still in them, an undo too
+    // the page's settings, its door and what it stores stay one: over the pet's gestures too, which open the door again
     // @Uat("ST-655")
     it('theSwipePagesSettingsFollowItsDoor', 0, async () => harnessCase('KeySwipesHarness/theSwipePagesSettingsFollowItsDoor', () => {
       const s = new Settings();
+      const edits = new SwipeEdits(s);
       const none: SwipeSlotData = { kind: 'empty', text: '', variables: false, label: '', command: '', asText: false, key: '' };
-      const change = (door: SwipePageDoor, key: string): void => {
-        door.openKey(`full/${key}`, `full/${key}`, 'qwerty');
-        door.saveKey(`full/${key}`, saysText(`the ${key}`), none);
-        storedIn(s, door.stored());
+      const stored = (): string => edits.taken().puts.map((p: [string, preferences.ValueType]) => p[0]).join();
+      expect(stored()).assertEqual('');
+      edits.open((now: SwipeStored) => new SwipePageDoor(now, {}, {}));
+      const door = (): SwipePageDoor => present(edits.door, 'door');
+      const change = (key: string): void => {
+        door().openKey(`full/${key}`, `full/${key}`, 'qwerty');
+        door().saveKey(`full/${key}`, saysText(`the ${key}`), none);
       };
-      const first = new SwipePageDoor(storedOf(s), {}, {});
-      change(first, 'q');
-      s.petActions = petActionsSet(s.petActions, 0, 'copy');
-      const second = new SwipePageDoor(storedOf(s), {}, {});
-      change(second, 'w');
+      expect(stored()).assertEqual('');
+      change('q');
+      expect(stored()).assertEqual(KEY_SWIPES);
+      expect(stored()).assertEqual('');
+      edits.petPut(petActionsSet(s.petActions, 0, 'copy'));
+      // the card's own to store
+      expect(stored()).assertEqual('');
+      change('w');
+      expect(stored()).assertEqual(KEY_SWIPES);
       expect(s.keySwipes.includes('the q') && s.keySwipes.includes('the w')).assertTrue();
       expect(petActionsRead(s.petActions).commands[0]).assertEqual('copy');
-      second.resetAll();
-      storedIn(s, second.stored());
+      door().resetAll();
+      // the swipes are not of what it resets
+      expect(stored()).assertEqual([KEY_LISTS, SCROLL_LISTS, PET_ACTIONS].join());
       expect(petActionsRead(s.petActions).commands[0]).assertEqual('');
-      second.undo();
-      storedIn(s, second.stored());
-      s.petActions = petActionsSet(s.petActions, 1, 'paste');
+      door().undo();
+      stored();
+      edits.petPut(petActionsSet(s.petActions, 1, 'paste'));
       expect(petActionsRead(s.petActions).commands.join()).assertEqual('copy,paste,');
       // 上下滑 turned round is the page's to say at once
-      second.flipAll();
-      storedIn(s, second.stored());
-      expect(`${s.swipeUpAt} ${s.swipeDownAt}`).assertEqual(`${second.stored().upAt} ${second.stored().downAt}`);
+      door().flipAll();
+      stored();
+      expect(`${s.swipeUpAt} ${s.swipeDownAt}`).assertEqual(`${door().stored().upAt} ${door().stored().downAt}`);
+      // the keyboard's column menu stored a list meanwhile: not the page's to store again
+      const lists = 'number\t+ -';
+      edits.scrollMoved(lists);
+      expect(`${s.scrollLists === lists} ${stored()}`).assertEqual('true ');
+    }));
+    // as the page does: an action stored, the page left and opened on what the files hold, and the keyboard's next field
+    // @Uat("ST-655")
+    it('whatTheSwipePageStoresIsThereWhenItOpensAgain', 0, async () => harnessCase('KeySwipesHarness/whatTheSwipePageStoresIsThereWhenItOpensAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const opened = (): SwipeEdits => {
+        const edits = new SwipeEdits(h.store().read());
+        edits.open((now: SwipeStored) => new SwipePageDoor(now, {}, {}));
+        return edits;
+      };
+      const save = async (edits: SwipeEdits): Promise<void> => {
+        const w = edits.taken();
+        await h.store().change(w.puts, w.removes);
+      };
+      const first = opened();
+      const door = present(first.door, 'door');
+      door.openKey('full/q', 'full/q', 'qwerty');
+      door.saveKey('full/q', saysText('整句'), saysText('下面'));
+      await save(first);
+      const again = opened();
+      const kept = `${present(again.door, 'door').isSet('full/q', true)} ${again.taken().puts.length}`;
+      h.switchField(field);
+      h.settle();
+      h.swipe('q', 0, UP);
+      h.settle();
+      const swiped = field.text;
+      present(again.door, 'door').resetKey('full/q', 'full/q');
+      await save(again);
+      const reset = present(opened().door, 'door').isSet('full/q', true);
+      h.close();
+      expect(`${kept} ${swiped} ${reset}`).assertEqual('true 0 整句 false');
     }));
     // @Uat("KB-550")
     it('aKeyHeldOnTheKeyboardIsFoundOnThePage', 0, async () => harnessCase('KeySwipesHarness/aKeyHeldOnTheKeyboardIsFoundOnThePage', async () => {
@@ -878,6 +925,7 @@ export default function keySwipesHarnessTest() {
         h.type('ni');
       }
       act('keyboard', () => {});
+      KEYBOARD_PICKER.open();
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
       if (typed() !== '你好你好||false') {

@@ -8,7 +8,6 @@ export interface VoiceDone {
   outcome: string;
   engine: string;
   version: number;
-  replaced: string;
   said: string;
 }
 

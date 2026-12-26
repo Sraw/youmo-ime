@@ -66,7 +66,7 @@ fn keypad(action: &str) -> bool {
         .is_some_and(|n| (n.len() == 1 && n.as_bytes()[0].is_ascii_digit()) || KEYPAD.contains(&n))
 }
 
-/// What the keyboard does of a key it has no name for, as KeyRules.ets's `acts` and layoutTap.
+/// What the keyboard does of a key it has no name for, as KeyboardActs.ets's `act`.
 fn acts(action: &str) -> bool {
     COMMANDS.contains(&action) || typed(action) || keypad(action) || youmo_board::layout_tap::of(action).is_some()
 }
@@ -247,6 +247,17 @@ pub struct KeyboardChoice {
 pub struct KeyboardChoices {
     pub choices: Vec<KeyboardChoice>,
     pub now: String,
+    /// Typed on the nine keys, the app's or a layout of the user's.
+    pub nine: bool,
+}
+
+/// A keyboard of 每个键盘单独设置: [board] its id in `board_styles`; [splits]: false for one that takes no split.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Debug, PartialEq)]
+pub struct StyleBoard {
+    pub board: String,
+    pub name: String,
+    pub splits: bool,
 }
 
 /// The files and settings as they were when it was made: one for each listing, question or change.
@@ -265,7 +276,7 @@ pub fn said(e: &io::Error) -> String {
 }
 
 impl LayoutPage {
-    /// [settings]: the stored text of `layout_page::KEYS`' and `READ`'s each; [scheme] 双拼's by the engine's name. Fails where the
+    /// [settings]: the stored text of `layout_page::KEYS`' and `READ`'s each; [scheme] 双拼's as stored. Fails where the
     /// files cannot be listed: nothing is then to be changed.
     pub fn new(home: &str, settings: HashMap<String, String>, scheme: &str) -> io::Result<Self> {
         let home = PathBuf::from(home);
@@ -274,7 +285,7 @@ impl LayoutPage {
             .filter(|(k, _)| page::KEYS.iter().chain(&page::TABLE_KEYS).chain(&page::READ).any(|key| key == k))
             .collect();
         let entries = ids(&home)?.iter().filter_map(|id| entry(&home, id)).collect();
-        Ok(LayoutPage { page: Page::new(entries, set, scheme, APP_VERSION, &HERE), home })
+        Ok(LayoutPage { page: Page::new(entries, set, boards::scheme_in_app(scheme), APP_VERSION, &HERE), home })
     }
 
     pub fn cards(&self) -> Vec<LayoutCard> {
@@ -386,11 +397,20 @@ impl LayoutPage {
     pub fn keyboards(&self, im: &str) -> Option<KeyboardChoices> {
         let (all, now) = self.page.keyboards(im)?;
         let choices = all.into_iter().map(|(value, name)| KeyboardChoice { value, name }).collect();
-        Some(KeyboardChoices { choices, now })
+        Some(KeyboardChoices { choices, now, nine: self.page.nine_drawn(im) })
     }
 
     pub fn choose(&self, im: &str, value: &str) -> Vec<LayoutPut> {
         puts(self.page.choose(im, value))
+    }
+
+    pub fn style_boards(&self, methods: &[String]) -> Vec<StyleBoard> {
+        let rows = self.page.style_boards(methods).into_iter();
+        rows.map(|b| StyleBoard { board: b.board, name: b.name, splits: b.splits }).collect()
+    }
+
+    pub fn splitting(&self) -> Vec<String> {
+        self.page.splitting().into_iter().map(String::from).collect()
     }
 }
 
@@ -402,6 +422,7 @@ fn cell(c: user::Cell) -> LayoutCell {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
     fn example(id: &str) -> String {
         let path = format!("{}/../../../web/theme-maker/examples/layouts/{id}.layout", env!("CARGO_MANIFEST_DIR"));
@@ -445,6 +466,10 @@ mod tests {
         let mine = choices.choices.iter().find(|c| c.value.ends_with("azerty")).unwrap();
         assert!(!choices.now.is_empty() && !mine.name.is_empty());
         assert!(p.choose(pinyin, &mine.value).iter().all(|u| page::KEYS.contains(&u.key.as_str())));
+        assert!(!choices.nine);
+        let styles = page(home.path(), &stored).style_boards(&[pinyin.to_string()]);
+        assert!(styles.iter().any(|b| b.board == "azerty" && !b.name.is_empty()), "{styles:?}");
+        assert_eq!(page(home.path(), &stored).splitting(), ["azerty"]);
         let number = p.cards().into_iter().find(|c| c.id == "number").unwrap();
         assert_eq!((number.panel.as_str(), number.own, number.action.as_str()), ("number", false, "数字键盘用这个"));
         assert!(number.used.starts_with("用在："), "the app's own, none chosen: {}", number.used);
@@ -485,6 +510,21 @@ mod tests {
         let unlisted = tempfile::tempdir().unwrap();
         fs::write(dir(unlisted.path()), "no directory").unwrap();
         assert_eq!(gestures(unlisted.path(), &[], "", ""), None);
+    }
+
+    // the app stores 双拼's scheme by the engine's name, the page's rules go by the board's
+    #[test]
+    fn a_scheme_as_stored_is_the_one_its_keyboards_are_judged_by() {
+        let home = tempfile::tempdir().unwrap();
+        let set = |s: &[(&str, &str)]| s.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        let on14 = [("shuangpin_keyboard", "Keys14")];
+        let now = |scheme: &str| {
+            let p = LayoutPage::new(home.path().to_str().unwrap(), set(&on14), scheme).unwrap();
+            p.keyboards(youmo_engine::runtime::im::SHUANGPIN).map(|k| k.now)
+        };
+        assert_eq!(now("Xiaohe").as_deref(), Some("Keys14"));
+        assert_eq!(now("MS").as_deref(), Some("Keys18"), "its ; is on none of the 14");
+        assert_eq!(now("Luan17"), None, "its own keyboard alone");
     }
 
     // @Uat("KB-495")
@@ -564,12 +604,15 @@ mod tests {
         );
     }
 
-    // contract: KeyRules.ets's SYMS, KEYPAD, COMMANDS and typedBy's patterns are what the keyboard does; `acts` copies
-    // them, so a key the keyboard learns or drops changes the page's 鸿蒙版还不支持 with it
+    // contract: KeyRules.ets's SYMS, KEYPAD and typedBy's patterns, and the sends KeyboardActs.ets's act names, are what the
+    // keyboard does; `acts` copies them, so a key the keyboard learns or drops changes the page's 鸿蒙版还不支持 with it
     #[test]
     fn the_rules_copied_are_key_rules_own() {
-        let ets = format!("{}/../../../harmony/entry/src/main/ets/ime/KeyRules.ets", env!("CARGO_MANIFEST_DIR"));
-        let ets = fs::read_to_string(ets).unwrap();
+        let source = |name: &str| {
+            let path = format!("{}/../../../harmony/entry/src/main/ets/ime/{name}.ets", env!("CARGO_MANIFEST_DIR"));
+            fs::read_to_string(path).unwrap()
+        };
+        let ets = source("KeyRules");
         let quoted = |name: &str| -> Vec<String> {
             let at = ets.find(&format!("const {name}:")).unwrap();
             let end = at + ets[at..].find(';').unwrap();
@@ -579,7 +622,14 @@ mod tests {
         let keys = |name: &str| -> Vec<String> { quoted(name).into_iter().step_by(2).collect() };
         assert_eq!(keys("SYMS"), SYMS);
         assert_eq!(keys("KEYPAD"), KEYPAD);
-        assert_eq!(quoted("COMMANDS"), COMMANDS);
+        // the nine keys' 1 is the engine's; `layout:` comes with any board
+        let acts = source("KeyboardActs");
+        let act = &acts[acts.find("\n  act(key: KeyNode, send: string)").unwrap()..];
+        let act = &act[..act.find("\n  }\n").unwrap()];
+        let named: BTreeSet<&str> =
+            act.split("send === '").skip(1).filter_map(|s| s.split('\'').next()).filter(|s| *s != "1").collect();
+        assert_eq!(named, COMMANDS.into_iter().filter(|c| !c.starts_with("layout:")).collect());
+        assert!(act.contains("this.showLayout(") && act.contains("send.substring('layout:'.length)"));
         for pattern in [r"/^code:U\+([0-9A-F]{4,6})$/", r"/^(keypad|sym):(\d)$/"] {
             assert!(ets.contains(pattern), "{pattern}");
         }

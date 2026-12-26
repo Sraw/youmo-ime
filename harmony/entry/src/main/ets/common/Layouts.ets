@@ -1,6 +1,6 @@
 // The user's own layouts: each a file of the data directory the app writes, read by the keyboard where it is chosen; what
-// the keyboard draws and the 键盘 choice list, with no engine's library, so unit tests load it. The 布局 page's rules and
-// texts are the engine's (LayoutPage).
+// the keyboard draws, with no engine's library, so unit tests load it. The 布局 page's rules and texts, and an input method's
+// 键盘, are the engine's (LayoutPage).
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
@@ -46,7 +46,6 @@ export const CUSTOM = 'Custom';
 
 // CustomLayoutFiles'
 const MAX_ID = 32;
-const OFFERED_HEADER = '@1';
 
 // the slot every 码表 shared, still a line of [LAYOUTS_OFFERED]
 const TABLE = 'table';
@@ -349,130 +348,12 @@ export class ChosenLayouts {
   }
 }
 
-// each slot by its name in the stored text
-const STORED: Map<string, string> = new Map(['pinyin', 'shuangpin', 'english', TABLE].map((s: string): [string, string] => [s, s])
-  .concat(TABLE_IMS.map((im: string): [string, string] => [TABLES.get(im) as string, im])));
-
-// OfferedLayouts: which layouts each input method's keyboard choice lists, as 用在… turned them on
-export class Offered {
-  private readonly slots: Map<string, string[]>;
-  // a later version's slots, written back as they were
-  private readonly unknown: string[];
-
-  constructor(slots: Map<string, string[]>, unknown: string[]) {
-    this.slots = slots;
-    this.unknown = unknown;
-  }
-
-  // nothing stored, or another head: each one's current layout alone
-  static of(c: LayoutChoice): Offered {
-    const lines = c.layoutsOffered.split('\n');
-    const slots: Map<string, string[]> = new Map();
-    const unknown: string[] = [];
-    if (lines[0].trim() !== OFFERED_HEADER) {
-      SLOTS.forEach((s: string) => {
-        if (!shares(c, s)) {
-          slots.set(s, [layoutOf(c, s)].filter(validId));
-        }
-      });
-      slots.set(TABLE, [c.tableLayout].filter(validId));
-      return new Offered(slots, unknown);
-    }
-    lines.slice(1).forEach((line: string) => {
-      const words = line.trim().split(' ').filter((w: string) => w.length > 0);
-      const slot = STORED.get(words[0]);
-      if (slot !== undefined) {
-        slots.set(slot, Array.from(new Set((slots.get(slot) ?? []).concat(words.slice(1).filter(validId)))));
-      } else if (words.length > 0) {
-        unknown.push(line.trim());
-      }
-    });
-    return new Offered(slots, unknown);
-  }
-
-  ids(slot: string): string[] {
-    return this.slots.get(slot) ?? (TABLES.has(slot) ? this.ids(TABLE) : []);
-  }
-
-  turn(slot: string, id: string, on: boolean): void {
-    // a 码表 changed gets a list of its own
-    if (this.ids(slot).includes(id) === on) {
-      return;
-    }
-    const rest = this.ids(slot).filter((i: string) => i !== id);
-    this.slots.set(slot, on ? rest.concat([id]) : rest);
-  }
-
-  // deleted, or new under an id left behind: on nowhere
-  without(id: string): string {
-    Array.from(this.slots.keys()).forEach((s: string) => this.turn(s, id, false));
-    return this.text();
-  }
-
-  text(): string {
-    // a 码表's own list that is empty is not the one they shared
-    return [OFFERED_HEADER].concat(Array.from(STORED.keys())
-      .filter((name: string) => (this.slots.get(STORED.get(name) as string) ?? []).length > 0 || this.slots.has(STORED.get(name) as string) && TABLES.has(STORED.get(name) as string))
-      .map((name: string) => [name].concat(this.ids(STORED.get(name) as string)).join(' ')), this.unknown).join('\n');
-  }
-}
-
-// the layouts [slot]'s keyboard choice lists: turned on for it, or its current one
-export function listedFor(c: LayoutChoice, slot: string, all: LayoutEntry[]): LayoutEntry[] {
-  const on = Offered.of(c).ids(slot);
-  // under 乱序17 only those made from it
-  return all.filter((e: LayoutEntry) => (e.id === layoutOf(c, slot) && !waits(c, slot)) || ((on.includes(e.id) || e.id === layoutOf(c, slot)) && usable(c, slot, e.layout)));
-}
-
-/** One keyboard of 每个键盘单独设置: its layout id, its name, and whether its layout splits at all. */
-export interface BoardStyleGroup {
-  board: string;
-  name: string;
-  splits: boolean;
-}
-
-// the app's boards, by board_styles' ids
-const STYLED_BOARDS: string[][] = [['qwerty', '26 键'], ['nine', '九键'], ['k14', '14 键'], ['k18', '18 键'], ['luan17', '乱序17'],
-  ['stroke', '笔画'], ['zhuyin', '注音全键盘'], ['zhuyin-nine', '注音九键']];
-
-/** The ids [all] has, as Rust reads them. */
-export function idLines(all: LayoutEntry[]): string {
-  return all.map((e: LayoutEntry) => e.id).join('\n');
-}
-
-/** The user's layouts whose own style a split goes by. */
-export function splitting(all: LayoutEntry[]): LayoutEntry[] {
-  return all.filter((e: LayoutEntry) => e.layout?.problems.length === 0 && e.layout.onSplit !== 'none');
-}
-
-/** The app's boards, then the user's layouts an input method has, those of [used] marked. One that does not read is drawn
- * as its base, by whose own style it goes meanwhile. */
-export function boardStyleGroups(c: LayoutChoice, all: LayoutEntry[], used: string[]): BoardStyleGroup[] {
-  const offered = Offered.of(c);
-  const named = (id: string, name: string): string => used.includes(id) ? `${name}（在用）` : name;
-  const own = all.filter((e: LayoutEntry) => e.layout?.problems.length === 0 && (used.includes(e.id) || SLOTS.some((s: string) => offered.ids(s).includes(e.id) || (layoutOf(c, s) === e.id))));
-  return STYLED_BOARDS.map((b: string[]): BoardStyleGroup => ({ board: b[0], name: named(b[0], b[1]), splits: true }))
-    .concat(own.map((e: LayoutEntry): BoardStyleGroup => ({ board: e.id, name: named(e.id, `${e.name}（自定义）`), splits: e.layout?.onSplit !== 'none' })));
-}
-
 export function keyboardPuts(slot: string, keyboard: string, id: string): LayoutWrite[] {
   const keys = TABLES.has(slot) ? [tableLayoutKey(slot), tableKeyboardKey(slot)] : slot === 'english' ? [ENGLISH_LAYOUT, ENGLISH_KEYBOARD] :
     slot === 'shuangpin' ? [SHUANGPIN_LAYOUT, SHUANGPIN_KEYBOARD] : [PINYIN_LAYOUT, PINYIN_KEYBOARD];
   // the layout first: 'Custom' is never there without it
   const layout: LayoutWrite[] = keyboard === CUSTOM ? [[keys[0], id]] : [];
   return layout.concat([[keys[1], keyboard]]);
-}
-
-// what picking [value] among [slot]'s keyboards stores, [shown] the one marked: nothing where it is the one stored, nor
-// for 乱序17's own marked under 乱序17, which stands for what is kept for the other schemes (one of the app's keyboards, or a
-// layout waiting); a keyboard marked in place of a layout whose file is gone is stored
-export function keyboardPicked(c: LayoutChoice, slot: string, shown: string, value: string): LayoutWrite[] {
-  const id = layoutOf(c, slot);
-  if (value === (id.length > 0 ? `${CUSTOM} ${id}` : keyboardOf(c, slot)) || (waits(c, slot) && value === shown)) {
-    return [];
-  }
-  const picked = value.split(' ');
-  return keyboardPuts(slot, picked[0], picked[1] ?? '');
 }
 
 // the input methods on layout [id] that go back to a keyboard of the app's: all once it is deleted ([by] undefined), or
@@ -487,14 +368,4 @@ export function afterScheme(c: LayoutChoice, all: LayoutEntry[]): LayoutWrite[] 
   const l = all.find((e: LayoutEntry) => e.id === layoutOf(c, 'shuangpin'))?.layout;
   return l === undefined || l.problems.length > 0 || goingBack(c, l.id, l).indexOf('shuangpin') < 0 ? [] :
     keyboardPuts('shuangpin', baseOf(c, 'shuangpin', l), '');
-}
-
-/** Said after a layout one of [slots] chose that is not drawn: the app's keyboard is, in its place. */
-export function drawnSaid(c: LayoutChoice, slots: string[], e: LayoutEntry): string {
-  const off = slots.filter((s: string) => layoutOf(c, s) === e.id && !usable(c, s, e.layout) && !waits(c, s));
-  // good in itself: 乱序17's under another scheme, or one without the 码表's keys
-  if (off.length > 0 && e.layout?.problems.length === 0) {
-    return '（这里用不了，暂用内置的）';
-  }
-  return off.length > 0 ? `（${e.waits ? '暂时读不出' : '这个版本读不了'}，暂用内置的）` : '';
 }

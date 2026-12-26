@@ -3,11 +3,9 @@
 import { common } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { boardId, boardOwnStyle, boardOwnStyled, boardShown, keyboardStyleRow, readLayout } from 'libyoumo_ohos.so';
-import { slotOf } from '../common/KeyboardChoices';
-import { boardStyleGroups, BoardStyleGroup, ChosenLayouts, layoutsIn } from '../common/Layouts';
+import { boardOwnStyle, boardOwnStyled, keyboardStyleRow, StyleBoard } from 'libyoumo_ohos.so';
+import { layoutPageOf } from '../common/KeyboardChoices';
 import { CARD, GREY, INSETS, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
-import { shownBoard } from '../ime/KeyRules';
 import { schemeRead } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BOARD_STYLES, styleKey, STYLES, underKey } from '../common/StyleSettings';
@@ -19,7 +17,7 @@ const FOLLOW = '';
 struct BoardStyles {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
-  @Local groups: BoardStyleGroup[] = [];
+  @Local groups: StyleBoard[] = [];
   @Local boards: string = '';
   // what the general style comes to, upright and turned
   @Local general: string[] = [STYLES[0][1], STYLES[0][1]];
@@ -37,13 +35,7 @@ struct BoardStyles {
         return STYLES.find((c: string[]) => c[0] === shown)?.[1] ?? STYLES[0][1];
       });
       schemeRead(this.store, this.s.scheme);
-      const chosen = new ChosenLayouts(readLayout);
-      chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
-      const used = this.s.methods.map((im: string) => {
-        const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, chosen.tableKeyboard(im), this.s.scheme, false);
-        return chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '')?.id ?? boardId(letters);
-      });
-      this.groups = boardStyleGroups(this.s, layoutsIn(this.store.dataFiles, readLayout), used);
+      this.groups = layoutPageOf(this.store.dataFiles.home(), this.s).styleBoards(this.s.methods);
     } catch (e) {
       hilog.error(0x5970, 'youmo', 'board styles: %{public}s', (e as Error).message);
     }
@@ -85,7 +77,7 @@ struct BoardStyles {
       PageBar({ title: '每个键盘单独设置' })
       Scroll() {
         Column() {
-          ForEach(this.groups, (g: BoardStyleGroup) => {
+          ForEach(this.groups, (g: StyleBoard) => {
             Text(g.name).fontSize(14).fontColor(GREY).width('100%').margin({ top: 20, bottom: 8 }).padding({ left: 12, right: 12 })
               .id(`board-name-${g.board}`)
             Column() {
@@ -97,7 +89,7 @@ struct BoardStyles {
               }
             }
             .attributeModifier(CARD)
-          }, (g: BoardStyleGroup) => g.board)
+          }, (g: StyleBoard) => g.board)
         }
         .padding({ left: 16, right: 16, bottom: 24 })
       }

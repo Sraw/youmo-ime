@@ -1,25 +1,11 @@
 # The engine (`lib/engine-rs/core`)
 
 The input methods are this project's own, in Rust, replacing libime and fcitx5-chinese-addons'
-engines (the crates: [rust-engine.md](rust-engine.md)). The types below are the crate's; methods are written as Kotlin
-spells them (`sameCodes` is `same_codes`), and a class that is no type there is the module of its work
-(`HabitRanker` is `learn/habit_ranker.rs`), or, where the names differ:
-
-| Below | In the crate |
-|---|---|
-| `PinyinDecoder` | `Decoder` (`lattice/decoder.rs`) |
-| `SessionFactory`, `ChineseLanguage` | `runtime/factory.rs` |
-| `LearningFacade` | `Learner` (`runtime/learner.rs`), its acts in `learning_ops.rs` |
-| `UserLexicon`, `UserAdditions` | `Lexicon`, `Additions` (`runtime/lexicon.rs`) |
-| `LexiconFacade`, `EnglishLexicon` | `runtime/queries.rs` |
-| `FieldContext` | `runtime/engines.rs` |
-| `InBackground` | `runtime/background.rs` |
-| `VoiceEditsGlue`, `VoiceRerank` | `runtime/voice.rs`, `voice/rerank.rs` |
-| `KeyedSegmenter` | `Keyed` (`pinyin/keyed.rs`) |
-| a row or event of the record (`TableBlockRow`, `RunTyped`) | `learn/records.rs` |
-
- Read an item's doc comment before changing it: most say why they are as
-they are, with the measurement that decided it.
+engines (the crates: [rust-engine.md](rust-engine.md)). Types, functions and modules below are the crate's; a few methods
+are still written as Kotlin spells them (`sameCodes` is `same_codes`), and some fields and methods stand after their type's
+name with a dot. `queries` (`runtime/queries.rs`) is the lexicon as the settings show it, `Learner` (`runtime/learner.rs`) the
+one holder of the learning record, `Lexicon` (`runtime/lexicon.rs`) the user model and the lists. Read an item's doc comment
+before changing it: most say why they are as they are, with the measurement that decided it.
 
 ## What every Chinese input method has
 
@@ -32,16 +18,16 @@ later) has the same six (five decided 2026-10-14, the sixth 0.6.1's); a new one 
 2. **The sentence models** as the 性能档位 has them: none (low), the small one at each key (medium),
    the large one when the small is unsure (high, pinyin only). One setting, shared, on the 通用输入 page (`InputMethodSettings.SHARED`); each input method's page has its own options and a link there.
 3. **Prediction** (联想) after a commit: one setting, shared; a prediction picked is learned.
-4. **Learning** into the one user model (`UserLexicon.user()`), what the user picks; not while
+4. **Learning** into the one user model (`Lexicon.user()`), what the user picks; not while
    `learning` is off (a password).
 5. **The user's lexicon**: their words, added and blocked (`WordLists`), found and ranked as the
    dictionary's are; a blocked word never offered.
-6. **生僻字屏蔽** (0.6.1, `dev/design/061-rare-char-block.md`): a character of a group held back
+6. **生僻字屏蔽** (0.6.1): a character of a group held back
    (`CharLevels`: 三级, 繁体, 其它表外, 扩展区; 一级/二级 never), or held one by one, is never offered,
-   predicted, put in a sentence or committed alone, nor any word with it. One gate on `UserLexicon`
+   predicted, put in a sentence or committed alone, nor any word with it. One gate on `Lexicon`
    (`held()`/`gate()`: `CharGate` by text, `HeldWords` by word id, rebuilt only when the data or the choice
    changed) behind the "is this word blocked?" each input method already asks
-   (`UserModel.blocked*`, `UserLexicon.isBlocked*`), plus the tables, handwriting, strokes, 拆字 and
+   (`UserModel.blocked*`, `Lexicon.is_blocked*`), plus the tables, handwriting, strokes, 拆字 and
    voice by text. Held back is a view: the user's words stay. `RareCharsUatTest` types hold →
    let through → hold on every `LISTED` Chinese input method on the real data (specs/testing.md says
    which covers what); a new input method is not done until it passes there.
@@ -55,23 +41,23 @@ its learning still its own), and handwriting and the tables keep the text before
 
 | Package | Holds |
 |---|---|
-| `session` | `Session` (the host's view: `apply(Action): Snapshot`, `offers`, `candidates`), `PinyinSession` (全拼, 双拼, 九键), `NineKeys`, `CoarseCandidates` (the candidates' coarse first pass), `Predictions` (联想 for every session: pinyin's, a table's, handwriting's), `OfferRules` (what a long press offers, one rule for all: nothing but a phrase's delete where nothing is learned), `Pager` (every session's paging of its candidates) |
-| `pinyin` | Turning keys into syllables: `Syllables` (every syllable, append-only ids), `SpellingIndex`, `PinyinSegmenter` / `ShuangpinSegmenter` / `T9Segmenter` → `SyllableGraph` (the spelling index and the nine keys' tables made once for the settings that shape them, `SettingsMemo`); `Fuzzy`, `Typo`, `KeyNeighbours`, `ShuangpinScheme`, `NineKeyLetters`, `LatinWords` (the dictionary's Latin words) and `UserLatinWords` (English's learned words, its dictionary's aside, which `Engines.syncLatin` lists in the user model spelt by letters before a key of 全拼's or 双拼's: U-31 §3) |
-| `lattice` | Turning syllables into text: `PinyinDecoder` (its `LatticeBuilder` collects the word lattice, `Lattice`, along a `Path`; `BeamSearch` searches it; the first words it ranks itself), `Penalties`, `WordScorer`, `UserWords`, `LayerPrior`, `Predictor` (联想), `TextWords` (the model's words in text the engine did not commit), `CoarseWords` |
+| `session` | `Session` (the host's view: `apply(Action): Snapshot`, `offers`, `candidates`), `PinyinSession` (全拼, 双拼, 九键), `NineKeys`, `CoarseCandidates` (the candidates' coarse first pass), `Predictions` (联想 for every session: pinyin's, a table's, handwriting's), `offer_rules` (what a long press offers, one rule for all: nothing but a phrase's delete where nothing is learned), `Pager` (every session's paging of its candidates) |
+| `pinyin` | Turning keys into syllables: `Syllables` (every syllable, append-only ids), `SpellingIndex`, `PinyinSegmenter` / `ShuangpinSegmenter` / `T9Segmenter` → `SyllableGraph` (the spelling index and the nine keys' tables made once for the settings that shape them, `SettingsMemo`); `Fuzzy`, `Typo`, `key_neighbours`, `ShuangpinScheme`, `NineKeyLetters`, `LatinWords` (the dictionary's Latin words) and `UserLatinWords` (English's learned words, its dictionary's aside, which `Engines.sync_latin` lists in the user model spelt by letters before a key of 全拼's or 双拼's: U-31 §3) |
+| `lattice` | Turning syllables into text: `Decoder` (its `LatticeBuilder` collects the word lattice, `Lattice`, along a `Path`; `BeamSearch` searches it; the first words it ranks itself), `Penalties`, `WordScorer`, `UserWords`, `LayerPrior`, `Predictor` (联想), `TextWords` (the model's words in text the engine did not commit), `CoarseWords` |
 | `rerank` | The sentence models: `SentenceModel` (char-level transformer, int8 safetensors), `Reranker` and `GatedPicker` (`SentencePicker`), `MatrixKernel` (the hot loop, `lib/engine-rs/kernel`'s SIMD), `Safetensors`, `Json` |
-| `user` | Learning: `UserModel` (counts of words and pairs, words made from pieces), `UserScorer` (mixes them into the model), `SyllableTrie` (the learned words by syllables), `LongWords` (entries of 5+ syllables, an int each, sorted by syllables) and `LongCompletions` (the user's and the imported in two of them, for 长句联想: `UserModel.completions`), `Counts`, `HabitCounts` (the counts from the learning record), `WordLists` (added and blocked by hand; the text export (`exportWords`, `WordImport`) writes a blocked word `!text pin'yin`, an emoji's its word's reading read back by `WordLists.blockedEntry`, and English's `!@en word` (`WordListFiles.ENGLISH_BLOCK_MARK`: no reading, and letters alone read as pinyin) into `EnglishBlocks`; a table hides a word blocked everywhere (`UserLexicon.isBlockedWord`) only where it is of Han or of ASCII letters and digits: an emoji blocked in pinyin's reading stays in a code table; `blockedEntry` relaxes the syllable a code point only for a text of no Han nor ASCII letter or digit (ℹ️ too; the edge on purpose: a word of other letters, Cyrillic or accented Latin, is read as an emoji is, its syllables as given, and a table does not hide it); a build before this one reads neither back, and loses a block of an emoji of more or fewer code points than syllables from `words.blocked` too; the user dictionary's export is a learning backup since 0.3.1 (`BackupOp.Copy`, WD-10), which its import restores; an earlier build's text export, which `UserLexicon.exportWords` still writes for the tests, has added words as `词 pin'yin`, blocked ones with a `!` before them, learned ones with a `~` apart before them and their count after them (`~ 词 pin'yin 3.0`: apart, an older version's parser reads the line as two words and skips it, rather than adding a word `~词`; picked into the base, `WordListFiles.baseLines` takes the word without the count, and only from an export: `baseLine` alone drops a `~` line); both imports read `~` only after `WordListFiles.EXPORT_MARK`, the file's first non-blank line (byte order mark and spaces aside), as `WordListFiles.exportMark` tells it for `baseLines`, the user dictionary's import and `isOwnExport` alike; `isOwnExport` and `exportMark(old = true)` also take an older export's header, and say whether the user dictionary's import adds a list's words back (another list's are imported words, below); the default target dictionary asks `isUserExport` (`isOwnExport`, or a `!` line); the user dictionary's import makes those words the user's once each in the learning record (`Mine.TAKEN_IN`), the exported count as uses on the day (`~ 词 pin'yin 3.0` comes back at 3, under one as one), skipping any that are added, blocked or already learned; an older export has no `~`, so its learned words come back as added), `WordPack`, 生僻字屏蔽's `RareChoice` (the user's file `pinyin/rarechars.txt`: groups held, characters let through or held one by one; parsed and written keeping lines and groups it does not know, a later version's read as off and never written), `CharGate` (a text held?), `HeldWords` (the dictionary's words held, a bitmap by id), `RareGrid` (the page's characters with readings, copied off the engine in one call) |
+| `user` | Learning: `UserModel` (counts of words and pairs, words made from pieces), `UserScorer` (mixes them into the model), `SyllableTrie` (the learned words by syllables), `LongWords` (entries of 5+ syllables, an int each, sorted by syllables) and `LongCompletions` (the user's and the imported in two of them, for 长句联想: `UserModel.completions`), `Counts`, `HabitCounts` (the counts from the learning record), `WordLists` (added and blocked by hand; the text export (`exportWords`, `word_import`) writes a blocked word `!text pin'yin`, an emoji's its word's reading read back by `WordLists.blocked_entry`, and English's `!@en word` (`word_list_files::ENGLISH_BLOCK_MARK`: no reading, and letters alone read as pinyin) into `EnglishBlocks`; a table hides a word blocked everywhere (`Lexicon.is_blocked_word`) only where it is of Han or of ASCII letters and digits: an emoji blocked in pinyin's reading stays in a code table; `blocked_entry` relaxes the syllable a code point only for a text of no Han nor ASCII letter or digit (ℹ️ too; the edge on purpose: a word of other letters, Cyrillic or accented Latin, is read as an emoji is, its syllables as given, and a table does not hide it); a build before this one reads neither back, and loses a block of an emoji of more or fewer code points than syllables from `words.blocked` too; the user dictionary's export is a learning backup since 0.3.1 (`BackupOp.Copy`, WD-10), which its import restores; an earlier build's text export, which `Lexicon.exportWords` still writes for the tests, has added words as `词 pin'yin`, blocked ones with a `!` before them, learned ones with a `~` apart before them and their count after them (`~ 词 pin'yin 3.0`: apart, an older version's parser reads the line as two words and skips it, rather than adding a word `~词`; picked into the base, `word_list_files::base_lines` takes the word without the count, and only from an export: `base_line` alone drops a `~` line); both imports read `~` only after `word_list_files::EXPORT_MARK`, the file's first non-blank line (byte order mark and spaces aside), as `word_list_files::export_mark` tells it for `base_lines`, the user dictionary's import and `isOwnExport` alike; `isOwnExport` and `export_mark(old = true)` also take an older export's header, and say whether the user dictionary's import adds a list's words back (another list's are imported words, below); the default target dictionary asks `isUserExport` (`isOwnExport`, or a `!` line); the user dictionary's import makes those words the user's once each in the learning record (`Mine.TAKEN_IN`), the exported count as uses on the day (`~ 词 pin'yin 3.0` comes back at 3, under one as one), skipping any that are added, blocked or already learned; an older export has no `~`, so its learned words come back as added), `WordPack`, 生僻字屏蔽's `RareChoice` (the user's file `pinyin/rarechars.txt`: groups held, characters let through or held one by one; parsed and written keeping lines and groups it does not know, a later version's read as off and never written), `CharGate` (a text held?), `HeldWords` (the dictionary's words held, a bitmap by id), `RareGrid` (the page's characters with readings, copied off the engine in one call) |
 | `table` | Code tables (五笔, 仓颉, 自然码, 二笔, 五笔拼音): `TableDictionary`, `TableSession`, `PinyinLookUp` (拼音反查: a decorator over the pinyin session the table hands every action while it is on), `TableOptions`, `PhraseRules` (组词规则), `SavedPhrases` (the phrases an older build saved, from the learning record), `SharedWords`, `TableLanguage` (the five a table shares with pinyin) |
 | `glide` | Glide typing over Chinese keys: `Glide`, `GlideLayout` (the keys' places), `GlidePath`, `GlideSession`, `PinyinGlide` (a path → pinyin readings, full, 双拼, nine keys), `TableGlide` (→ a table's codes), `GlideReading` |
 | `english` | `EnglishData`, `EnglishDecoder` (keys → words with slips), `GlideDecoder` (a glide's path → words), `EnglishSession` (Gboard-like word-at-a-time typing, autocorrect, glides), `EnglishPhrases` (the custom phrases among its candidates, A1), `EnglishUser` (the user's words, a view of `learn.log`), `Corrections` (a field's last corrections, for a tap back), `EnglishText`, `Misspellings` |
-| `stroke` | `Strokes` (by strokes, and a character's orders, `ordersOf`/`startsWith`), `StrokeLookup` (`u` then `h s p n z` inside pinyin), `StrokeFilter` (笔画筛选: a stroke drawn on the keyboard filters what pinyin shows), and the input method 笔画: `StrokeKeys` (its keys), `StrokeIndex` (characters by a pattern), `StrokeWords` (words by 分词), `StrokeSession` |
-| `handwriting` | `HandwritingSession` (the characters written; made by `SessionFactory` for an `InkOver` and youmo-eval, no input method of its own since 0.6.1), `InkOver` (written on over another input method's keys), `HandwritingDecoder` (the characters written read as a sentence with the pinyin model and the user's words), `InkRecognizer` (engine-binding: the core's `recognizer.rs` and `features.rs`, the character's two recognizers run as their training code runs them, over `InkNet`s the app supplies) |
-| `phrase` | `TextVariables` (the date/time variables `$year`, `${minute}`, `$$`: one scan for `expand`, the editor's `problems` and its help table; a phrase's `#` text, a key's long press item and swipe text of variables alike; Rust's alone fills in, for Kotlin through `RustTextVariables`, Kotlin's has the names and the scan for the editor; the lunar ones, `$lunar_year_cn` to `$lunar_day_cn`, from `Lunar`'s table of 1900 to 2100, empty out of it, where a phrase that names one is not offered: rust-engine.md), `CustomPhrases` (libime's `customphrase` format, its date/time variables `TextVariables`'s; a value after `#` is one of variables, 使用变量 in the editors, and `Phrase::form_of`/`value_of` keep every stored value byte for byte: `#标签`, typed with no variable in it, is stored `##标签`; keys kept lower case; `place`: each phrase a candidate of its own at its order, text, never learned; in a table, a code reached by a phrase alone shows it but commits it only by a tap (space, a selection key, a key no code starts, a key past the longest code drop the code: `TableSession`); a decoder's candidate of the same text stays where it is ranked and learned, the phrase not listed again after it (U-66); `CustomPhrases.BUILT_IN`: the date (the lunar one last), time and weekday under `rq`, `sj`, `xq`, as keys on full pinyin's keyboards only (26, 18, 14, nine: `Segmenter.spellsFullPinyin`), under a key the user file has none of (in 双拼 `sj` and `xq` spell syllables), never in a table nor English; on a keyed keyboard `PhraseKeys` reads the keys (A1: a keyed keyboard's input as the keys' letters, each code any of its key's, an upper-case letter itself, a syllable taken off the bar its letters (`KeyedSegmenter.takenAs`: 双拼's the scheme's keys), separators skipped; 乱序17's letters each also the initials its key is labelled with (`Segmenter.phraseWays`: NR is n and r); `PhraseBook.typed`: what is offered and the keys an input reads, every phrase of them offered by order, then key, then file order); setting `BuiltInPhrases`, on 通用输入, off: none of them, the user's own as before), `PhraseBook` (a delete from the keyboard under such a key first copies that key's built-in phrases into the user file, so a deleted one stays off; a pin goes to the learning record, not here; `builtInsOf`: the words 日期, 时间, 星期 (`WORD_KEYS`) bring the built-in ones still on in every Chinese input method, placed by `EmojiCandidates` before the word's emoji, never twice where the input is the key itself); `CommonWords`/`CommonWordBook` (常用词, dev/design/060-common-words.md: a word, its syllables and up to 9 replacements, the file `pinyin/commonwords.txt` an export's text, `# youmo-common-words 1` then `text[pinyin]` and the replacements tab-separated; keys a word's whole pinyin, its first three syllables' when longer than three, its initials (each syllable's first letter, `zh`/`ch`/`sh` too) when of two or more, each as the session spells a syllable (`Segmenter.typedAs`: 双拼 the scheme's taught keys); `PinyinSession.place` puts the replacements of the words whose key is the input exactly (a keyed keyboard's through `PhraseKeys`) first, before a pin and a phrase of order 1, whole before first three before initials, each text once, as text never learned; only pinyin sessions, zhuyin's two (`Kinds.ZHUYIN_NINE`, `Kinds.ZHUYIN_DACHEN`) not, and only with the habits on (`SessionFactory`), read from `Engines.Additions.commonWords`, saved through `saveCommonWords`); `EmojiData` (`engine/emoji.data`: the emoji panel's groups and the words emoji stand for) and `EmojiCandidates` (a word's emoji after the first two candidates, pinyin's and a table's alike; a table's word alone on its code commits itself as ever, and its emoji and built-in phrases come first in the 联想 after it, `TableSession.pickOffered` replacing the word (`Snapshot.deleteBefore`, in code points) — the offer ends with any other key or pick: setting `Emoji`, those the phone cannot draw left out by `Engines.emojiShows`); `Chaizi` (`engine/chaizi.data`: characters by the pinyin of their parts, full pinyin's after `u`, setting `Chaizi` (one, shared: full 双拼's capital U too), those the phone's font lacks left out by `Engines.textShows`), `KeyedParts` (拆字 on the grouped keyboards: each spelling by every key string it is typed with, 双拼's codes before full pinyin's, then by place in its spelling, then a character's weight; sorted keys searched by halves, a hash map being four times the size; one per letters and scheme in `EngineAssets`' `SettingsMemo`, each built under its own lock, the dictionary's weights walked once per warm-up; one pushed out by another scheme's is warmed up again as the next field starts), `ShuangpinParts` (26 keys' 双拼 and 乱序17 after U: each reading of the keys, their characters merged by place in their spelling) and `AsideCandidates` (where pinyin puts both: the emoji after the first two, the characters first) |
+| `stroke` | `Strokes` (by strokes, and a character's orders, `orders_of`/`startsWith`), `StrokeLookup` (`u` then `h s p n z` inside pinyin), `StrokeFilter` (笔画筛选: a stroke drawn on the keyboard filters what pinyin shows), and the input method 笔画: `StrokeKeys` (its keys), `StrokeIndex` (characters by a pattern), `StrokeWords` (words by 分词), `StrokeSession` |
+| `handwriting` | `HandwritingSession` (the characters written; made by `runtime/factory.rs` for an `InkOver` and youmo-eval, no input method of its own since 0.6.1), `InkOver` (written on over another input method's keys), `HandwritingDecoder` (the characters written read as a sentence with the pinyin model and the user's words), `InkRecognizer` (engine-binding: the core's `recognizer.rs` and `features.rs`, the character's two recognizers run as their training code runs them, over `InkNet`s the app supplies) |
+| `phrase` | `TextVariables` (the date/time variables `$year`, `${minute}`, `$$`: one scan for `expand`, the editor's `problems` and its help table; a phrase's `#` text, a key's long press item and swipe text of variables alike; Rust's alone fills in, for Kotlin through `RustTextVariables`, Kotlin's has the names and the scan for the editor; the lunar ones, `$lunar_year_cn` to `$lunar_day_cn`, from `Lunar`'s table of 1900 to 2100, empty out of it, where a phrase that names one is not offered: rust-engine.md), `CustomPhrases` (libime's `customphrase` format, its date/time variables `TextVariables`'s; a value after `#` is one of variables, 使用变量 in the editors, and `Phrase::form_of`/`value_of` keep every stored value byte for byte: `#标签`, typed with no variable in it, is stored `##标签`; keys kept lower case; `place`: each phrase a candidate of its own at its order, text, never learned; in a table, a code reached by a phrase alone shows it but commits it only by a tap (space, a selection key, a key no code starts, a key past the longest code drop the code: `TableSession`); a decoder's candidate of the same text stays where it is ranked and learned, the phrase not listed again after it (U-66); `CustomPhrases.BUILT_IN`: the date (the lunar one last), time and weekday under `rq`, `sj`, `xq`, as keys on full pinyin's keyboards only (26, 18, 14, nine: `Segmenter.spells_full_pinyin`), under a key the user file has none of (in 双拼 `sj` and `xq` spell syllables), never in a table nor English; on a keyed keyboard `PhraseKeys` reads the keys (A1: a keyed keyboard's input as the keys' letters, each code any of its key's, an upper-case letter itself, a syllable taken off the bar its letters (`Keyed.taken_as`: 双拼's the scheme's keys), separators skipped; 乱序17's letters each also the initials its key is labelled with (`Segmenter.phrase_ways`: NR is n and r); `PhraseBook.typed`: what is offered and the keys an input reads, every phrase of them offered by order, then key, then file order); setting `BuiltInPhrases`, on 通用输入, off: none of them, the user's own as before), `PhraseBook` (a delete from the keyboard under such a key first copies that key's built-in phrases into the user file, so a deleted one stays off; a pin goes to the learning record, not here; `built_ins_of`: the words 日期, 时间, 星期 (`WORD_KEYS`) bring the built-in ones still on in every Chinese input method, placed by `EmojiCandidates` before the word's emoji, never twice where the input is the key itself); `CommonWords`/`CommonWordBook` (常用词 a word, its syllables and up to 9 replacements, the file `pinyin/commonwords.txt` an export's text, `# youmo-common-words 1` then `text[pinyin]` and the replacements tab-separated; keys a word's whole pinyin, its first three syllables' when longer than three, its initials (each syllable's first letter, `zh`/`ch`/`sh` too) when of two or more, each as the session spells a syllable (`Segmenter.typedAs`: 双拼 the scheme's taught keys); `PinyinSession.place` puts the replacements of the words whose key is the input exactly (a keyed keyboard's through `PhraseKeys`) first, before a pin and a phrase of order 1, whole before first three before initials, each text once, as text never learned; only pinyin sessions, zhuyin's two (`Kinds.ZHUYIN_NINE`, `Kinds.ZHUYIN_DACHEN`) not, and only with the habits on (`runtime/factory.rs`), read from `Engines.Additions.commonWords`, saved through `saveCommonWords`); `EmojiData` (`engine/emoji.data`: the emoji panel's groups and the words emoji stand for) and `EmojiCandidates` (a word's emoji after the first two candidates, pinyin's and a table's alike; a table's word alone on its code commits itself as ever, and its emoji and built-in phrases come first in the 联想 after it, `TableSession.pick_offered` replacing the word (`Snapshot.deleteBefore`, in code points) — the offer ends with any other key or pick: setting `Emoji`, those the phone cannot draw left out by `Engines.emojiShows`); `Chaizi` (`engine/chaizi.data`: characters by the pinyin of their parts, full pinyin's after `u`, setting `Chaizi` (one, shared: full 双拼's capital U too), those the phone's font lacks left out by `Engines.textShows`), `KeyedParts` (拆字 on the grouped keyboards: each spelling by every key string it is typed with, 双拼's codes before full pinyin's, then by place in its spelling, then a character's weight; sorted keys searched by halves, a hash map being four times the size; one per letters and scheme in `EngineAssets`' `SettingsMemo`, each built under its own lock, the dictionary's weights walked once per warm-up; one pushed out by another scheme's is warmed up again as the next field starts), `ShuangpinParts` (26 keys' 双拼 and 乱序17 after U: each reading of the keys, their characters merged by place in their spelling) and `AsideCandidates` (where pinyin puts both: the emoji after the first two, the characters first) |
 | `data` | File formats: `DataFile` (the container), `PinyinData`, `CodeTable`, the n-gram tables (`ngram.rs`), `BitPacked`, `EliasFano` (the trigram runs' starts; a lookup costs more, so not for the unigrams'), `Quantizer`, `StringTable`, `WordIndex`, `Misreadings`, `CharLevels` (生僻字屏蔽's levels from the APK's `engine/charlevels.data`, `DataFile` kind 6). What compiles these files is `youmo-dict` (`lib/engine-rs/dict`) |
 | `store` | `RecordFormat` / `RecordStore`: append-only logs with CRC'd records, compacted by rename (over a `LogFile`); a record garbled mid-log is skipped on open where a sound one follows it, whatever is garbled: past a wrong CRC the lengths are followed, past a wrong length the next sound record is looked for byte by byte, so a tail is torn (cut without a word) only where nothing sound is in it (B2, `RecordFormat.read`'s `garbled`, passed by `RecordStore.open` alone; backups stop at the first bad record and a rewrite refuses such a log): the whole file is first kept aside as `learn.log.unreadable[.N]` (`RecordStore.isAside`), then rewritten without the bad records, so the next open sees a clean log; a header not known or damage that cannot be skipped is kept aside and cut as before; each of these is reported as `RecordStore.KeptAside`, which the app tells once (`learning_kept_aside`); `ReplaceFile` (a file written whole, put in place by rename) |
 | `platform` | The ports by which the core reaches the platform, so that nothing in it opens a `java.io.File`, starts a thread or reads the system clock itself: `Blobs` (the data files' bytes by path), `UserFiles` (a directory of the user's: its files and directories, size, delete, rename) and `LogFile` (one file in it: read, map, append, create, truncate, rename; `exists` is a file there, `taken` anything at the path, a directory too), `Clock` (`LearnClock`'s wall time and UTC offset, and uptime for the tables' timings), and an `Executor` for every thread. The bindings hand in the platform's. ime-core keeps the same ports for its own files (`engine/platform`, `JvmFiles`, `replaceFile(File)`), its tests' in `MemoryFiles` |
-| `user.imports` | Words as text (`WordText`: a text's readings, a dictionary line) and libime's `.dict` read without libime (`LibimeFiles.pinyinDictionary`: its `DATrie`, zstd), for importing |
+| `user.imports` | Words as text (`WordText`: a text's readings, a dictionary line) and libime's `.dict` read without libime (`libime_files::pinyin_dictionary`: its trie by `LibimeTrie`, zstd), for importing |
 | (`engine` itself) | `InputMethodCatalog` (the input methods by name, the tables, `LISTED`, the keys each reads, which glide; the data files' names) |
-| `runtime` | `Engines` (the keyboards over the sessions, made on first use; `invalidate()` has them all made anew; a setting, the sessions alone, the decoders' look-ahead kept while the user model's counts are as they were when it was made, `UserModel.countsVersion`), its parts: `SessionFactory` (each input method's session as the settings have it; one `ChineseLanguage` per user model and one list of coarse words per set of words added by hand, shared by the sessions made between two invalidates), `FieldContext` (the field's context and warm-ups: made a piece at a time between keys, `Engines::warm_up`, so the platform decides when), `LearningFacade` (the one holder of `learn.log`, opened at first use: backups, stashes, the user's acts, imports, U-93), `LexiconFacade` (the words as the settings show them), `UserWord`, `EngineAssets`, `EngineSettings` (+ `ModelLevel`), `TableRegistry`, `InBackground` (work handed to `warmUps`, waited on by who needs it), `UserLexicon` (the user model and the lists; its parts `UserAdditions`, the words added from the user's dictionaries, and `WordImport`, another input method's list read in), `EnglishLexicon` (the English page's words, read from `learn.log`), `Keyboard` (the addon's event numbers) |
+| `runtime` | `Engines` (the keyboards over the sessions, made on first use; `invalidate()` has them all made anew; a setting, the sessions alone, the decoders' look-ahead kept while the user model's counts are as they were when it was made, `UserModel.counts_version`), its parts: `factory` (each input method's session as the settings have it; one word model with the user's side per user model and one list of coarse words per set of words added by hand, shared by the sessions made between two invalidates), `Engines::context` and the warm-ups ( made a piece at a time between keys, `Engines::warm_up`, so the platform decides when), `Learner` (the one holder of `learn.log`, opened at first use: backups, stashes, the user's acts, imports, U-93), `queries` (the words as the settings show them), `UserWord`, `EngineAssets`, `EngineSettings` (+ `ModelLevel`), `TableRegistry`, `background` (`Queued`: work handed off the keys, waited on by who needs it), `Lexicon` (the user model and the lists; its parts `Additions`, the words added from the user's dictionaries, and `word_import`, another input method's list read in) (with the English page's words, read from `learn.log`), `Keyboard` (the addon's event numbers) |
 
 ## What voice input gets from the engine
 
@@ -79,13 +65,13 @@ its learning still its own), and handwriting and the tables keep the text before
   (`VoiceHotwords.ofUser`: added at 5, learned at 1.5, blocked none, 3000 at most), bias the
   recognizer; none of theirs while U-93's 「用我的输入习惯」 is off (`habits`).
 - **Blocking**: a blocked word is kept out of a result (youmo-voice's `blocking`), found by the model's word
-  boundaries (`Engines.wordBoundaries`, `TextWords.boundaries` with `splitLong`).
+  boundaries (`Engines.wordBoundaries`, `TextWords.boundaries_split_long`).
 - **生僻字屏蔽**: a hypothesis with a character held back is passed over for the next without
   (`VoiceChoice`; all with one, the first as the recognizer wrote it); a user word with one is
   neither a hotword nor a homophone's target (`Engines.rareHeld`).
 - **Reranking**: the recognizer's hypotheses are rescored by the word model (`Engines.logProbs`,
-  `VoiceRerank`).
-- **Homophones** (dev/design/063-voice-model-replace): on the stretch reranking chose, before the polish, a
+  `voice/rerank.rs`).
+- **Homophones**: on the stretch reranking chose, before the polish, a
   stretch reading exactly as a user's word (toned, char by char, `CharReadings`/`ToneTable`) may become it
   (徐静→徐婧; `VoiceHomophones`): added words, learned ones typed more than 3 times. Never the user's own
   word (a 0.7.3 table word no reading could be found for among them: `UserWord.table` set, nothing writes it now; voice never writes those, not as hotwords, homophones nor in the 「记住」 judgement, but leaves them as heard. A word learned in a table is the user's like any other), one across a common word's edge (unigram log10 P ≥ -5.5: 和瑞 of 和瑞典), nor inside a longer
@@ -104,20 +90,20 @@ its learning still its own), and handwriting and the tables keep the text before
   The stretch, closed, is picked anew (`VoiceChoice.Talk`). The polish sees the user's words. Marks go
   with a deleted word and come back with its undo; one left by an older build's delete is dropped at
   start, so the word added again is not marked.
-- **Asked, then remembered** (0.6.1, dev/design/061-voice-learn-from-edits.md): `VoiceEdits` (ime-core
-  `input/voice/`, pure; `engine/runtime/VoiceEditsGlue` binds it to `Engines`) follows the text of one talk,
+- **Asked, then remembered** (0.6.1): `VoiceEdits` (`core/src/voice/edits.rs`, pure;
+  `VoiceGlue` of `runtime/voice.rs` binds it to `Engines`; ime-core's `VoiceEdits` is only the values that pass, `Ask` and `Reply`) follows the text of one talk,
   told whole by `Engines.voiceSaid(text, before, hinted)` once it is in, with the field's text before the
   cursor then; only where the app asks (its switch on, a field that learns), else it calls `voiceEditsEnd`
   and the engine never sees voice's text (review S6). A window, one per talk: Backspaces the app takes
   (`EngineEvent.BACKSPACE` not handled) and commits of pinyin, 双拼, 九键 and handwriting not picked from
   联想 (r13 U-30; tables, English, 联想, paste, and any commit with a character not Chinese, a mark or a
   digit, end it, Q5) are followed by cells, a pinyin commit with the syllables typed for it
-  (`CommitRecorder`'s record, `VoiceEditsGlue.readingOf`; review S2); what goes in otherwise is reported by
+  (`CommitRecorder`'s record, `reading_of` of `runtime/voice.rs`; review S2); what goes in otherwise is reported by
   the app (`voicePutIn`), and the context (`Engines.context`) ends it where what happened is not sure (the
   field cleared, the cursor elsewhere, text before not as expected). A selection of the window is a gap
   that what is typed next replaces, as Backspaces make one. A stretch of 2+ characters deleted whole and
   typed again, the same length, each character sharing a syllable with the one heard
-  (`EngineAssets.voiceReadings`; Q2), is asked about once a window (Q6); one of another tone (homophones never put it
+  (`voice_word_readings`; Q2), is asked about once a window (Q6); one of another tone (homophones never put it
   in, the recognizers listen for its syllables) always, without 「总是换」, unless added already; else only if voice's own homophones, the
   word added as the settings add it (one this window added at the place left out, review M4), would put
   it in at that place, judged by `voicePick` on the stretch voice judged after the one kept before it (the talk's stretches as
@@ -126,7 +112,7 @@ its learning still its own), and handwriting and the tables keep the text before
   word blocked, inside a longer word or across a common one's edge is not; a common word is). Where only
   「总是换」 would (the word model does not take it there; `Takes.IfAlways`), or a word added already is
   corrected again where voice left it (whatever the model would say now), it asks 「以后总是把『公式』写成『攻势』？」 (`Ask.always`):
-  taken, the word is added if not yet and marked (`UserLexicon.setVoiceAlways`), its 撤销 unmarks it and
+  taken, the word is added if not yet and marked (`Lexicon.set_voice_always`), its 撤销 unmarks it and
   takes it off only if the ask added it (`Ask.added`); a word marked already is not asked about. A sentence's mark
   deleted with it, the stretch is judged once its Chinese is typed again (review S5). A word asked about
   is not asked again that window: one typed at the place after it is, but the first typed back again is
@@ -135,8 +121,8 @@ its learning still its own), and handwriting and the tables keep the text before
   again is asked about where a learned word of the user's covers it (§3 (a)); else it says once how to
   have it remembered (`Ask.hint`, Q3; `hinted`, the app's word that it was said, stops the looking, S7).
   The user's words are read and voice's table built once an edit (S7). `voiceConfirm(before, after)` reads
-  the field again before the notice. `voiceRemember` adds it by hand (`LexiconFacade.addWord`), then takes
-  off one this window added at the place (review M4/S8, `UserLexicon.unAdd`); `voiceForget` (its 撤销) takes
+  the field again before the notice. `voiceRemember` adds it by hand (`Engines.add_word`), then takes
+  off one this window added at the place (review M4/S8, `Lexicon.un_add`); `voiceForget` (its 撤销) takes
   it off the added words only, nothing forgotten in the learning record (review R1), typed again learned as
   if never added (S3). Nothing is followed while U-93 is off (turning it off ends the window, S4), a commit
   is not learned from, or input finished (`voiceEditsEnd`). Memory only, the last 256 characters.
@@ -145,52 +131,51 @@ its learning still its own), and handwriting and the tables keep the text before
 
 1. **Segment.** A `Segmenter` turns the input into a `SyllableGraph`: nodes are positions, each edge
    carries every syllable that stretch may stand for, with `SyllableMatches` flags saying how it
-   strays (fuzzy (a point a syllable, `Penalties.fuzzy`; `FUZZY_EVEN` with 模糊音和精确的一起排), typo, slipped onto a neighbouring key, initial only = 简拼, partial = still being
+   strays (fuzzy (off by default: all 13 pairs on, 2 to 3 points of the sentences typed right are lost; a point a syllable, `Penalties.fuzzy`; `FUZZY_EVEN` with 模糊音和精确的一起排), typo, slipped onto a neighbouring key, initial only = 简拼, partial = still being
    typed, a Latin letter, raw). Unlike libime, every cut is kept and the language model chooses.
    `PinyinSegmenter` (全拼), `ShuangpinSegmenter` (双拼, same graph; where a key and the next make a
    syllable it reads the key alone too, an initial flagged `SyllableMatches.ABBREV`: 简拼 in the
    middle, as Rime's `abbrev`, at `Penalties.abbrev` (−2) on top of the initial's −1, the least that
-   left input in whole syllables reading as before, dev/design/061-shuangpin-abbrev-measure.md;
+   left input in whole syllables reading as before;
    over such a key, there or before on the path, the decoder offers only the words the user typed
    or chose, `UserWords.typed`: a count, which the learning record's 30 typing days give,
-   `chosen`, or pinned under any keys (`LearnState.pins`, `UserModel.setPinned`: typed while pinned); of the dictionary, the merged ones and the imported alike, and none with no user
-   model or the habits off. `UserModel.typedBelow` keeps the dictionary's and the merged file's
+   `chosen`, or pinned under any keys (`LearnState.pins`, `UserModel.set_pinned`: typed while pinned); of the dictionary, the merged ones and the imported alike, and none with no user
+   model or the habits off. `UserModel.typed_below` keeps the dictionary's and the merged file's
    nodes to them (`TypedNodes`), at each reading a word was typed at: a word that comes has its nodes
    marked there and then, and all are marked anew when asked after one went (a count to 0, a forget,
    an unpin), not on the key after each new word's first commit;
    `LatticeBuilder.step` leaves the other nodes be, and looks no word ahead over such a key. A key read
    as its neighbour is no key read alone (`Path.alone` counts the first, `Path.abbreviated` both): a
    slip reads the whole dictionary. The user's decision (DECISIONS.md 「0.6.1
-   双拼中间简拼改 U」, dev/design/061-shuangpin-abbrev-research.md): every word behind a score of
+   双拼中间简拼改 U」): every word behind a score of
    syllables a key doubled a key's time on a phone;
    `youmo-eval pinyin --sp-abbrev off` reads without it, `--history <words.txt>` types words before
    the run (`history` makes a file of the likeliest), without which a run reads no key alone; what asks how the user typed reads the
-   graph without them nor slips onto a neighbouring key, `SyllableGraph.withoutOtherReadings`: whether `;` ends a syllable (`readsAfter`), and whether a code `readsWhole` (`Retype` reads a code
+   graph without them nor slips onto a neighbouring key, `SyllableGraph.without_other_readings`: whether `;` ends a syllable (`reads_after`), and whether a code `reads_whole` (`Retype` reads a code
    so as whole syllables: on purpose, a word typed before read there by keys alone, second, is learned when picked
-   as any pick, but a delete and the same keys again is no correction to it). The words a key alone reads are placed by `HabitOrder` and `HabitRanker` (`Tier.ALONE`,
-   dev/design/061-sp-abbrev.md §3.3): one word typed, read exactly as whole syllables then two or more keys alone
-   (`HabitOrder.aloneShape`), goes first where the code reads no whole syllables to its end (`ufmuh`, `umuh`,
+   as any pick, but a delete and the same keys again is no correction to it). The words a key alone reads are placed by `HabitOrder` and `habit_ranker` (`Tier.ALONE`): one word typed, read exactly as whole syllables then two or more keys alone
+   (`HabitOrder.alone_shape`), goes first where the code reads no whole syllables to its end (`ufmuh`, `umuh`,
    `x'm`) and right after the first where it does (`ky` kuai, `xm` xian), or where a word typed reads whole
    syllables then the last key alone (`yr|y` with 原因 typed: the gate, §3.4, decided once a decode over the
    start's words typed, `HabitOrder.gate`, not by the candidates read so far, so a page further on never swaps the
    first two); up to three, the pins and the first learned here before them, `FLOORED` still second (after the
    first of them, or before them all where the code reads whole), never `LIFTED`, and none past the three lifted
    either (`spellings` leaves a word read alone where it is); such a word takes a slot of the order though
-   `ranksHere` fails (its reading has no slip); `HabitOrder.level` puts the three in at the first read (the user's own
+   `ranks_here` fails (its reading has no slip); `HabitOrder.level` puts the three in at the first read (the user's own
    first, then the decoder's score), else one past the decoder's first 64 words came only as the list was read on. The review's M3 (no word typed under a code read whole) is gone.
-   With the settings' 简拼 off (`EngineSettings.abbreviations`, `Segmenter.initialsAlone` false) no segmenter reads a
+   With the settings' 简拼 off (`EngineSettings.abbreviations`, `Segmenter.initials_alone` false) no segmenter reads a
    key as an initial alone short of the input's end (a separator's end counts as the end), the `ABBREV` keys included;
    a key taken off the bar still reads as taken. The last key alone still reads (`zhongg`), so no word shapes as
-   `Shape.ALONE` (`HabitOrder.aloneShape` says so outright too), 长句联想 reads no initials but the last, and a
+   `Shape.ALONE` (`HabitOrder.alone_shape` says so outright too), 长句联想 reads no initials but the last, and a
    common word's `INITIALS` key goes unread (`CommonWords.Index.found`); 码表's 拼 lookup keeps its own.
-   `GroupedShuangpinSegmenter` reads the keys alone too (§3.1), `T9Segmenter` (digits; with 连按
+   `GroupedShuangpinSegmenter` reads the keys alone too, `T9Segmenter` (digits; with 连按
    on, off by default, a key pressed again soon is its next letter and nothing else, `MultiTap`: the
    session puts it in as a letter typed as itself, upper case, in place of the digit, so `4 4` fast
    is `H`. The 2026-10-12 hybrid, read as keys too with a `Penalties.tapped`, went 2026-10-19: a
    learned 广告 overrode the h the key's preview showed). A syllable or initial taken off the bar and a
    letter typed as itself (连按 or a glide on the nine keys, a symbol long-pressed on 注音九键) still read the fuzzy pairs on, priced
-   fuzzy as typed (DECISIONS.md 「0.6.3 双拼模糊音」, dev/design/063-fuzzy-readings.md): both segmenters build,
-   with the pairs on, what a taken spelling or initial reads (`picked`, `pickedInitial`), and `T9Segmenter` which
+   fuzzy as typed (0.6.3): both segmenters build,
+   with the pairs on, what a taken spelling or initial reads (`picked`, `picked_initial`), and `T9Segmenter` which
    spellings typed each table's keys (`Ways`), a letter typed as itself kept where one of them has it, at the
    fewest flags of those that do (JIN's jing stays fuzzy, JING reads jin~); with all off, the old reading, as
    allocated. As an initial alone, the key of z, c or s stands for zh, ch or sh too (`zg` 中国; nine keys, 14, 18 and own
@@ -199,7 +184,7 @@ its learning still its own), and handwriting and the tables keep the text before
    as well. A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
    segmenter over a grouped layout: see [The 14 keys](#the-14-keys-grouped-keys) below.
 
-   **Keys tapped off-centre** (错拼和按偏的键; dev/design/061-neighbour-correction.md). A typing key's
+   **Keys tapped off-centre** (错拼和按偏的键). A typing key's
    tap carries a `Touch` (pinyin/Touch.kt): where it fell across the key (`dx`, `dy`, ±0.5 its edges),
    the key's size in dp and the keys around it (`Near`: what each types, its centre and size in the
    tapped key's units). Where it fell is where the finger came down (`KeyGesture.fellAt`/`fellDown`),
@@ -237,7 +222,7 @@ its learning still its own), and handwriting and the tables keep the text before
    alone; the others none.
 
    **A key pressed twice, one left out, two swapped** (`Fuzzy/KEY_TWICE`, `KEY_MISSED`, `KEYS_SWAPPED`, off by default;
-   pinyin/corrections.rs; dev/design/081-corrections.md §2). Every pinyin, 双拼 and zhuyin segmenter adds them with
+   pinyin/corrections.rs). Every pinyin, 双拼 and zhuyin segmenter adds them with
    `corrected`, over keys typed by hand only (`Typed::by_hand`: pressed for themselves; not glided, picked from a long
    press, multi-tapped or pinned), with a place or without, so a hardware keyboard's and TalkBack's keys too; tables
    none. Each edge holds one fix and says in its `Slips` which key it was, so it is shown paler, learned as meant and
@@ -255,35 +240,35 @@ its learning still its own), and handwriting and the tables keep the text before
    readings of equal score may change places by it.
    The decoder adds the slip's cost in the arc's score where it scores the
    syllable (`step`,
-   `startWords`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
+   `start_words`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
    a slip is marked `SLIPPED`, apart from one over a key alone (`ALONE`; `Lattice.mark`: `Path.abbreviated` past
-   `Path.alone`), and what reads a code read whole leaves out only the slips (`takes()` where `holdsSlips`, as
-   `withoutSlips` does in the graph: a key alone is the user's 简拼, 061-sp-abbrev §3.6); a code shows the syllable as meant (`Reading.slips`),
+   `Path.alone`), and what reads a code read whole leaves out only the slips (`takes()` where `holds_slips`, as
+   `without_slips` does in the graph: a key alone is the user's 简拼, 061-sp-abbrev §3.6); a code shows the syllable as meant (`Reading.slips`),
    its places read through a slip or a misspelling (not a fuzzy sound) in `Snapshot.preeditMarks`, which the host
    turns into `TextFormatFlag.Corrected` pieces and the bar's code draws in the candidates' comment colour; and a word read
    through a slip is learned under the keys meant (`CommitRecorder`, `PressedKeys.keys(…, slips)`),
    so what the keys typed read as typed is not raised by it (user's N1-A).
-2. **Decode.** `PinyinDecoder` puts every dictionary word along every path into a lattice (`LatticeBuilder`) and beam
+2. **Decode.** `Decoder` puts every dictionary word along every path into a lattice (`LatticeBuilder`) and beam
    searches it (`BeamSearch`), scoring each step by `WordScorer` (the n-gram model, through `UserScorer` with the
    user's counts added; a word of the user's whose text the model has, added by hand or typed at a
    reading of the user's, is that model word to it (one only imported, from a dictionary or a pack,
    is the model's unknown word, plus its pack score, till picked), scored and as context, in every input
-   method: `UserModel.modelWord`; one test, `UserModel.chosen` (added by hand, or owned: the user's word in the learning record), says whether a word is the user's, for
+   method: `UserModel.model_word`; one test, `UserModel.chosen` (added by hand, or owned: the user's word in the learning record), says whether a word is the user's, for
    its score, its layer's prior, the context of 联想 and the words 联想 offers after it, and the
    reading handwriting takes it at) plus the `Penalties` of how the input was read. It keeps whole sequences
    (a real N-best, not trigram-merged), and reuses the beams of the unchanged prefix so a key costs
    only its last syllables; the words collected from a position whose collecting read no edge where
-   the graph changed (`SyllableGraph.sameUntil`) are kept too, which 双拼's 简拼 in the middle needs:
+   the graph changed (`SyllableGraph.same_until`) are kept too, which 双拼's 简拼 in the middle needs:
    every key read alone made collecting from every position grow a key's time with the input. Of a
    position whose collecting did read there, the arcs ending before it are kept and only the steps
-   that crossed it are taken again (`collectOn`, from the steps `collectFrom` and it keep a
+   that crossed it are taken again (`collect_on`, from the steps `collect_from` and it keep a
    position: those onto where the graph changed or past it, at least the last key; not while a tone
    is typed, a word's tones being asked of the whole path).
    The first words keep their scores and order while the arcs from the start are the last decode's
    and none reads to the end. Each state's scorer context (the bigram looked up, the trigram run) is made
    once a beam and kept with a kept beam: arcs from kept positions that reach where the graph changed are
    scored again each key, over 双拼 keys read alone from a dozen positions back.
-   `PinyinDecoder.work` counts what a decode took (arcs; steps, which guard `collectOn`; words scored
+   `Decoder.work` counts what a decode took (arcs; steps, which guard `collect_on`; words scored
    in the search; first words scored anew, which guard the scores kept), the same on any
    machine: `youmo-eval key-work` (run by `:lib:ime-eval:uatTest`) holds a 小鹤 key on the app's data
    under ceilings by it, and each key's reading to a decoder's made afresh, and
@@ -305,14 +290,14 @@ its learning still its own), and handwriting and the tables keep the text before
    it waits for it, so no result hangs on load time. One it cannot read leaves every key with the 4M pick,
    as `MEDIUM`, until the level is changed. Each model reads the text before by one rule, from that text
    alone: all of it if it fits beside `<bos>` and `SentenceModel.ROOM` positions for the readings, else
-   from `SentenceModel.tailStart`: of the starts leaving 1/2 to 3/4 of what fits, the one whose two
+   from `SentenceModel.tail_start`: of the starts leaving 1/2 to 3/4 of what fits, the one whose two
    tokens about it hash highest (murmur3's finaliser, the last of equals). That start is the last tokens'
    alone, whatever came before them, and stays as text is added until it leaves the range or the start just
    let in hashes higher, so most commits read only what they added (the start moved with every commit
    before, re-reading half of what fits each time). A move re-reads at most 3/4; the range was measured:
    one centred on that half (3/8 to 5/8) re-reads at most 5/8 but picked fewer first candidates at both
    tiers, a wider one (up to all that fits) re-reads all of it after a long commit. The session keeps the last 128 code
-   points (`readTail`), the models' tokens, so text of emoji still holds more than they read whole; never
+   points (`read_tail`), the models' tokens, so text of emoji still holds more than they read whole; never
    "from where the last read stopped", which would make a pick depend on what was read before.
    A key's decoding and picking run within the kernel's `CorePin` (`EngineAssets.pin`), so nothing in
    them hands work to another thread. After a commit and as the text before is told, `prewarm` hands
@@ -322,7 +307,7 @@ its learning still its own), and handwriting and the tables keep the text before
    and does one not begun itself, so it scores the same either way. There too, after the read,
    `Scorer.readNext` reads the chain from the start the tail moves to next once that move is due within a
    quarter of what fits (26 tokens at 25M, 10 at 4M): the range being narrower than the shortest tail, that
-   start is already in the text whatever is typed (`SentenceModel.nextStart`). Only pinyin sessions prewarm,
+   start is already in the text whatever is typed (`SentenceModel.next_start`). Only pinyin sessions prewarm,
    so only their text is read ahead. The chain is a second one on its own lock, read `NEXT_STEP` (8) tokens at
    a time. Between steps it waits while a key is scored, and on the lock it looks at two counters that only
    go up: the scorer's, moved by every context a key or read takes, and the `Reranker`'s, moved by every
@@ -399,7 +384,7 @@ its learning still its own), and handwriting and the tables keep the text before
    reducer `LearnState`): rows by code (the keys typed, per input method) and the word before
    (`LastWord`: the last word of the model's reading of the text, `TextWords.boundaries` as 联想 reads
    it, or a word of the user's ending it at one of those starts; the same for a commit and a lookup). The
-   candidates are ranked by them (`HabitRanker`, through `session/HabitOrder`): the user's first
+   candidates are ranked by them (`habit_ranker`, through `session/HabitOrder`): the user's first
    under (code, word before) after two corrections, a word corrected to twice and used more than
    the decoder's first across the words before, then the words used there, the user's own words,
    the decoder's; a pin in front. A glided input (`PressedKeys.glided`) has no keys: its picks are filed under the
@@ -409,17 +394,17 @@ its learning still its own), and handwriting and the tables keep the text before
    `DemoteRow` 50; pinyin's by text and reading under the keys pressed, a table's and the strokes' by the
    simplified text alone) leaves the first page once, as a list is made (`session/Demotions`: what was handed
    out never moves, a custom phrase at its order keeps its place), till a PICK row of it under that code
-   (`LearnState.commit`, `HabitRanker.matches`; undoing that commit demotes it again) or a pin of it there
-   lifts it; the first page alone offers it (`OfferRules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
+   (`LearnState.commit`, `habit_ranker::matches`; undoing that commit demotes it again) or a pin of it there
+   lifts it; the first page alone offers it (`offer_rules`), English, handwriting and a glide's other readings never. Text of none's (2–4 Han characters) committed twice within 30
    typing days becomes the user's word (`Mine`, never expiring). The decoder's and 联想's counts
    are the words' uses in the last 30 typing days (`user/HabitCounts` fills `UserModel`: all anew
    on a new typing day, a forget, a word no longer the user's or a rewrite; a commit's words and a word formed, with
    its pairs, alone; an undo's words and pairs, with whatever else a count from scratch would then change:
    `HabitCounts.undone` keeps `behind`, the words before a pair held to their old count, and the model's ids given since,
-   and counts all anew where an id went). 联想 is ranked the same way, for every input method (`session/PredictionOrder`: the
+   and counts all anew where an id went). 联想 is ranked the same way, for every input method (`session/prediction_order.rs`: the
    predictor's best 30 under the code `pred:<the word before>`, nothing before it), its picks filed
    by their text alone, so they move neither pinyin's order nor the decoder's counts; a word put in
-   right after another 3 times (`Predictor.PAIRS`), any way, is offered after it (`UserModel.forEachPredicted`,
+   right after another 3 times (`Predictor.PAIRS`), any way, is offered after it (`UserModel.for_each_predicted`,
    counted apart from the decoder's pairs, which leave out words of no reading), one turned off
    there (不再联想) never. A whole commit of 3 to 12 letters (`learn/Phrases`) is counted as a phrase
    (`LearnState.phrases`, snapshot row `PhraseRow`, type 49; a 联想 that went on with one counts it through
@@ -431,7 +416,7 @@ its learning still its own), and handwriting and the tables keep the text before
    the words but a word the user put first there; two phrases of the same rest, once (the one used most).
    After a word the model has not (the user's new word, a rare one: `prev` `NO_WORD`), the phrases alone,
    filed after the text put in last (`Predictions` keeps it while the text before ends with it; pinyin its
-   own word), so a pick of one is learned. A backup (`LearnBackup.backedUp`) leaves out a phrase used once
+   own word), so a pick of one is learned. A backup (`learn_backup::backed_up`) leaves out a phrase used once
    (user 2026-11-02, C54): most whole commits are never put in again, and the tables and handwriting kept no
    sentence before (S8), so a file the user hands around holds only those used again; the phone's snapshot
    keeps them, as the count must reach 3 across days and a fold keeps only the snapshot (the tail is the
@@ -452,42 +437,41 @@ its learning still its own), and handwriting and the tables keep the text before
    word, and nothing is recorded. A pinned sentence the model has not as one word is put in as
    the fewest of its words. `Session.why` (为什么排在这, U-81) says a candidate's tier and uses
    under the code of the level that ranked it, a prediction's under its `pred:` code; a candidate
-   no level ranked says nothing, and its menu has no WHY. impl/design-1b.md in
-   `dev/design/learning-ux/` has the rules.
+   no level ranked says nothing, and its menu has no WHY.
 
 ### Sentences of the user's dictionary (长句联想)
 
 The decoder reads no word past the input's end, so a sentence the user added (or owns, or imported) of
-`LongWords.MIN` (5) syllables or more is found apart (dev/design/070-long-phrase.md): `LongCompletions` (`UserModel.longs`) keeps two
+`LongWords.MIN` (5) syllables or more is found apart: `LongCompletions` (`UserModel.longs`) keeps two
 `LongWords`, each an `IntArray` of entries sorted by syllables (a start is a range, the next syllable a narrower one by
 binary search; sorted by the first four packed into a long beside the index, ties by all), the user's own (`chosen`, or a
-dictionary word added by hand, `TypedNodes.addedByHand`; rebuilt only as such an entry comes or goes) and the
+dictionary word added by hand, `TypedNodes.added_by_hand`; rebuilt only as such an entry comes or goes) and the
 imported-only (places alone, the text and reading read back as found; as `ImportedWords.version` moves those come since
 are sorted and merged in and those gone let go, all sorted anew when a gone place is taken again (撤销, a file imported anew); skipping one the dictionary, a merged file or the user has as another
 word, as `ImportTrie`, as found). `UserModel.completions` walks
 both from the graph's start along every edge and match but `RAW`, a slip (`NEIGHBOUR`) and, in the imported one, an
 initial alone (`INITIAL`, `ABBREV`); at the graph's end it takes the entries below the node, not at it (those are the
 decoder's). At least `LongWords.TYPED` (3) syllables, one more where an initial alone came before the last; an import
-on a keyed keyboard 4 (`LongPlacing.importsTyped`; 大千's one symbol a key counts as letters). Each tree's walk is bounded
+on a keyed keyboard 4 (`long_placing::imports_typed`; 大千's one symbol a key counts as letters). Each tree's walk is bounded
 (`MAX_WALKED`, 512 steps; 64 taken, those turned down not counted); 2 000 added and 100 000 imported cost some 10 µs a key
 (random readings of 20 syllables, far denser than real ones), 420 KB, a build of 5.5 ms warm (7.5 cold) and 3–4 ms a
 batch merged in on a desktop (`a_keys_search_for_a_sentence_is_bounded`; at 20 000: 3–6 µs, 100 KB, 3 ms). Both are made or brought
-up to date whenever a pinyin field that learns reports its text (`FieldContext.context`: its start, and the report after a long
+up to date whenever a pinyin field that learns reports its text (`Engines.context`: its start, and the report after a long
 sentence is learned or a list imported; unchanged, they are reused; on the fcitx thread, only where the user model is made
 already: making it reads pinyin's data), not at its first key: 99 583 imported entries of 5–12 syllables cost the first key
 27 ms on an arm64 emulator before, 79 ms at the field start now (medians of 15, the warm-up reading pinyin's data alongside);
 with no model made yet the first key makes them. Each is checked again
-as found: still the user's or imported, not blocked (`blockedEntries`, a dictionary word at its node); one text in two
+as found: still the user's or imported, not blocked (`blocked_entries`, a dictionary word at its node); one text in two
 readings is offered once, the user's or the most used.
 
 `PinyinSession.decode` asks for two where `learning` (none in a field that learns nothing; with the habits off the
-user model is fresh), the keys not glided and `longPhrases` (off for a table's pinyin lookup). `LongPlacing` puts them
+user model is fresh), the keys not glided and `long_phrases` (off for a table's pinyin lookup). `long_placing` puts them
 after the first `HabitOrder.order` read (or its pin), before the custom phrases, emoji and 常用词 replacements are
 placed, so those keep their places; first where `Habits.pinned` or `Habits.first` under the level's code and prev
 names the text (`HabitOrder` cannot walk a reading longer than the graph, so it never ranks one). They are never the
-preedit's reading. `entries`/`entriesAndSlips` give the entry itself, so a pick learns it as any word at its full
+preedit's reading. `entries`/`entries_and_slips` give the entry itself, so a pick learns it as any word at its full
 reading under the keys typed, and pin, forget and block work as on any word; `why` says `Why.long`
-(`LearningMenu.Reason.LONG`), and the copied report (`LearningOps.report`) says it as its length alone.
+(`LearningMenu.Reason.LONG`), and the copied report (`learning_ops::report`) says it as its length alone.
 
 Since a sentence added by hand is read with no pinyin given, `EngineAssets.MAX_WORD_CHARS` is 32; the pieces looked up
 stop at `MAX_PIECE_CHARS` (8, no dictionary word is longer), so an import of thousands of long lines makes some hundred
@@ -497,19 +481,19 @@ short pieces a line, not every piece of it.
 
 - **Kept in sentences** (`session/Enforced`, from `HabitOrder.enforce`): pins and the user's firsts
   of two or more characters (a first only after its word), and a word added by hand that is the only
-  word over its keys (`PinyinDecoder.arcsBetween`; where those keys read whole, 双拼's arcs over a key read alone
+  word over its keys (`Decoder.arcs_between`; where those keys read whole, 双拼's arcs over a key read alone
   are not counted, so a word typed so read leaves the added one alone there), are put into the decoder's sentences where the
-  sentence has word ends at both of theirs; two that overlap, neither. Of `moreSentences` (the beam's),
+  sentence has word ends at both of theirs; two that overlap, neither. Of `more_sentences` (the beam's),
   those that hold one, put in or there already (`Enforced.holding`; the decoder's 张小明|同学 goes as the
   word 张小明同学, the same text, since a commit learns that reading), go first, at most `PUT_FIRST` (2), the
-  beam's first of those split into syllables as the decoder's own first sentence is (`syllableEnds`, the
+  beam's first of those split into syllables as the decoder's own first sentence is (`syllable_ends`, the
   user's 「切分得和解码器第一一样才提前」: guo xi an waits on guoxian where the decoder reads guo xian, and leads
   on guo'xi'an); one put into a sentence and split otherwise goes after the sentence it was made of. The rest
   of those that hold one and those that do not show one follow as one, in the beam's order, each text once
   (the one holding the words where both read the same), as many as there were texts with every sentence put
   in, at most as many as the decoder gave: the first word or character moves down by the two put first, no
   more. Where the decoder's first sentence holds them as it reads, with the same words, and no kept word
-  missing from it goes into another of its sentences (`Enforced.othersGoIn`), `enforce` changes nothing
+  missing from it goes into another of its sentences (`Enforced.others_go_in`), `enforce` changes nothing
   (the user's 「如果解码器本身就会把它排到第一个，那我们为什么还需要加额外的步骤？」). `enforce` returns how
   many go first. A kept word is the user's choice, no ban on its keys' other readings (「油墨后」 added by hand
   once left 「幽默后」 nowhere on youmohou, nor 「幽默后了」 on youmohoule). The two stay ahead of every other
@@ -517,14 +501,14 @@ short pieces a line, not every piece of it.
   (`rerank`; the large model's count and its agreeing with the first go by the whole list), and after the
   habit order, then again after the rare-character hold-back (`CoarseCandidates`), the common words'
   replacements and the aside candidates, the two blocks are put back into the places they hold
-  (`Enforced.inBlocks`), each in its order there; within the rest the habits and the hold-back rank those
+  (`Enforced.in_blocks`), each in its order there; within the rest the habits and the hold-back rank those
   with the word and those without alike. A demotion, the user's word on that very candidate, still moves it
   past the first page. A pin or first over the whole input is not put in (it is first already, however it
   splits: 西安 picked twice on xian is the user's reading of those keys) and its sentence is one of the two.
   A word added by hand over the whole input is put in (U-65: first on its own keys).
 - **Taken back** (`session/CommitJournal`, held by `CommitRecorder`): a session's last 16 commits as
   written, and how much of each is left. A Backspace the app took takes a code point while the
-  journal is verified; a commit gone whole goes to an UNDO (`LearnLog.undoRecent`, the tail only)
+  journal is verified; a commit gone whole goes to an UNDO (`LearnLog.undo_recent`, the tail only)
   at the next action that is no context, and the next commit typed again for it at the same place
   is a correction there (`Retype`). A host context checks the journal: it verifies it if it places
   the cursor exactly, and may show commits deleted whole (a cut, a selection's Backspace, read with
@@ -540,7 +524,7 @@ short pieces a line, not every piece of it.
   its plumbing (dropped on a rewrite or learning off, the UNDO, `simplify` on both the commits and
   the host's text), held by `CommitRecorder`, `HandwritingSession` and `TableSession` alike;
   `FieldJournal.before` is what every action tells it first. A 联想 pick is journalled with its
-  record (`Predictions.picked`). Handwriting's retype is `Retype.matchKeyed`: each deleted commit's
+  record (`Predictions.picked`). Handwriting's retype is `Retype.match_keyed`: each deleted commit's
   pick rows in turn, a character each, taken where it is among what that character's ink read as
   (kept by the commit's record, not its seq), under the deleted code with no word before; a run
   ending inside a deleted commit goes on at the next commit. Tables need no matcher (形码看键): the
@@ -555,26 +539,26 @@ short pieces a line, not every piece of it.
   under 简拼 the first is the model's alone, what was typed in full never moves it (D32). The
   user's own words come next to it there by the ranking, not by the scores. Do not add per-case
   boosts or global penalties for "my word should win" (both were tried and lost on the sets).
-- **Keys read alone** (双拼, all four keyboards, dev/design/061-sp-abbrev.md §3.5, §3.9). An arc carries
+- **Keys read alone** (双拼, all four keyboards). An arc carries
   `ALONE` where its path reads a key alone and `SLIPPED` where it reads a slip too (`Lattice.mark`); `takes()`
   holds back only `SLIPPED` under a code read whole. The words from the start are the best `DEFAULT_WORDS` (64) by
   score and, where the graph reads keys alone, up to `TYPED_SLOTS` (8) more of the words typed read with no slip
-  (`rankedWords`): on the grouped keyboards a word typed is otherwise not among the 64. The slots stay right after
-  the first 64 whatever more is asked, so a list read further (`PinyinSession.readUntil`) begins with the one before. Over a key alone the
-  decoder walks the dictionary node's children that have a word typed below (`LatticeBuilder.collectTyped`,
-  `UserWords.nextTypedBelow`, `TypedNodes.nextBelow`) instead of looking up each of the key's 20–60 syllables;
-  a reading (`Spelt.steps` in Reading.kt) walks a node's children the same way where they are few (`WALKED_PER_MATCH`),
+  (`ranked_words`): on the grouped keyboards a word typed is otherwise not among the 64. The slots stay right after
+  the first 64 whatever more is asked, so a list read further (`PinyinSession.read_until`) begins with the one before. Over a key alone the
+  decoder walks the dictionary node's children that have a word typed below (`LatticeBuilder.collect_typed`,
+  `UserWords.next_typed_below`, `TypedNodes.next_below`) instead of looking up each of the key's 20–60 syllables;
+  a reading (`Spelt.steps` in `session/reading.rs`) walks a node's children the same way where they are few (`WALKED_PER_MATCH`),
   over every edge, each match with its child. The lattice is
   the same either way.
 - **The code row's readings, kept** (`PinyinSession.Shows`, every pinyin, 双拼 and 注音 session). A dictionary
-  word's reading is only the graph before its end (what `SyllableGraph.sameUntil` compares: each edge's end, kind,
-  matches with their flags, slips, the weights against it (`edgeAgainst`) and the input under it) and the session's fixed settings (`keysShown`, `spell`,
+  word's reading is only the graph before its end (what `SyllableGraph.same_until` compares: each edge's end, kind,
+  matches with their flags, slips, the weights against it (`edge_against`) and the input under it) and the session's fixed settings (`keysShown`, `spell`,
   the keyed keyboard), so it is kept from key to key and dropped from where the graph changed on; a user's word,
   read through the user's dictionary, is read anew each time. Whatever `shown()` or `reading()` comes to read
-  `sameUntil` must compare too (`readings_kept_from_key_to_key_read_as_read_anew`: random keys, places, edits, cursor moves and picks
+  `same_until` must compare too (`readings_kept_from_key_to_key_read_as_read_anew`: random keys, places, edits, cursor moves and picks
   on eight keyboards, held to a session reading every word anew).
 - **Across one keyboard's spellings** (U-20, D32 B; the user's rule in docs/pinyin.md 完整拼音和简拼).
-  Not in the scores but in the ranking (`HabitRanker.spellings`): `SpelledForm` tells a code's keys
+  Not in the scores but in the ranking (`habit_ranker::spellings`): `SpelledForm` tells a code's keys
   as the full spelling, the 简拼 (a key a syllable) or a part of a word of two syllables or more, by
   their count alone (fewer keys than syllables: none). A word used ≥2 times spelt in full on the same
   keyboard (`Kinds.keyboard`: 连按 is the nine keys') and not under the code goes up to third under
@@ -582,7 +566,7 @@ short pieces a line, not every piece of it.
   one corrected to under a 简拼 is no lower than second spelt in full or in part (right after a pin),
   the floor before the lift. A word moved so, or held at its place so, shows `Tier.FLOORED` or `Tier.LIFTED` (为什么排在这, and `kept` holds it
   in a sentence's first page). Counted from the STAT rows as they are: `LearnState` keeps them by word
-  and, for full and 简拼 codes, by keyboard and first key (`SpelledForm.filedUnder`: the nine keys by
+  and, for full and 简拼 codes, by keyboard and first key (`SpelledForm.filed_under`: the nine keys by
   the reading's first letter, so 连按's letters and digits meet), so nothing is rebuilt after a commit;
   the map of the rows and the three indexes share one `Arc<StatKey>` a row (each its own copy was most of the record's
   memory); no record of its own, no format change. `HabitOrder` walks in such words the decoder lacks, where
@@ -590,7 +574,7 @@ short pieces a line, not every piece of it.
   Measured (2026-10-24, on the JVM, the Kotlin engine's `ime-eval learn-log-bench`, in v0.7.3 and not ported, 200,000 commits over 365
   days): a key typed with the record 0.81 ms before and after (v0.3.2: 0.81); the words of one first
   key and their counts, as the first key after a commit finds them, 0.13 ms (an index rebuilt per
-  commit, as first written, was 2.2 ms; both timed `spelledFrom` then `spelled` per word). The two indexes hold only rows of words of two syllables or
+  commit, as first written, was 2.2 ms; both timed `spelled_from` then `spelled` per word). The two indexes hold only rows of words of two syllables or
   more spelt in full or by 简拼: on the bench, where every row is one, about 1 MB of heap for 4,865
   rows (state 10.7 MB with them, 9.7 MB without). `youmo-eval learn` held-out was unchanged by the rule (90.3 / 91.1 / 90.7 before and after),
   as it reads only the first, which this never moves; learn-ux `spelled.txt` passes 9 of 9.
@@ -640,32 +624,32 @@ short pieces a line, not every piece of it.
   imports still kept (`ImportLayer.Batch.left`), as its imported words are in the heap. A file
   refused for the base (`Refused`, imported line by line) counts its non-blank, non-comment lines.
 - **Imported words** (U-101, U-102). Another input method's list read into the user dictionary
-  (`WordImport.importWords`, `UserLexicon.wordImport`; the user's own export, `WordListFiles.exportMark` with `old`, is added
+  (`word_import::import_words`, `Lexicon.word_import`; the user's own export, `word_list_files::export_mark` with `old`, is added
   as before) is a batch in the learning record (`ImportBatch`/`Imported`/`ImportUndo`, rows
   `BatchRow`/`ImportedRow`; `ImportedWords` in `LearnState.imports`, `plan` orders a batch by the
-  file's count, `ImportFiles.frequency`, a .scel's by its own via `ImportFiles.Scel`; a list's word
+  file's count, `import_files::frequency`, a .scel's by its own via `import_files::Scel`; a list's word
   the dictionary has in any reading, or a line of no Chinese, is not taken). `ImportedWords` keeps
   them packed (text, syllables, batch and place in arrays; a place never reused, a word taken out
   only marked gone, so 撤销 puts the same places back from the record's own bytes), one instance
-  shared by `LearnState` and `UserModel` (`attachImports`, from `HabitCounts.attach`, so a model made
+  shared by `LearnState` and `UserModel` (`attach_imports`, from `HabitCounts.attach`, so a model made
   again has them). A rewrite of the record (an undo, a clear, a restore) makes them anew, their places
-  numbered again: the model is made again, and the sessions (`LearningFacade.rewriteLearning`, then `Engines.invalidate`; review-G M1). A
-  restore (`BackupMerge`) puts every batch first, the phone's of an id before the backup's (renumbered
+  numbered again: the model is made again, and the sessions (`Engines.invalidate`; review-G M1). A
+  restore (`backup_merge`) puts every batch first, the phone's of an id before the backup's (renumbered
   unless the same file, day and count), then the phone's words, then the backup's. A word more than one
   batch brought has an `Imported` record, and a snapshot row, of each: it counts as the earliest's (its place, `left`), and
   goes only with the last that has it, or as the user deletes it. The batches past a word's first are a list beside the
   places, `imported::MAX_SHARED` in all; past it an import leaves such a word out, and undoing the earlier batch takes it. An
   import tells how many words are new; a file imported again as it is makes no batch. Builds before 0.8.1 read the first
   record of a word alone, so one that folds the log after the earlier batch was undone loses the word till it is imported again. U-86's 全部清空 drops the batches with the rest. Their ids are `UserModel`'s past `vocabulary.size + 2^28`, one per place; they are
-  not in its trie but in `ImportTrie` (`UserWords.startWords`, packed arrays, made again when the
+  not in its trie but in `ImportTrie` (`UserWords.start_words`, packed arrays, made again when the
   imports change: by the warm-up between keys where the field types pinyin, else at the first pinyin key; sorted as the long
   ones are, `long_words::sort`, and the dictionary's words left out in one walk down its nodes, the sorted readings
-  sharing their starts), which `LatticeBuilder.collectStart` walks from the lattice's start alone: arcs
+  sharing their starts), which `LatticeBuilder.collect_start` walks from the lattice's start alone: arcs
   flagged `START_ONLY`, which `BeamSearch.extend` skips, so such a word is never inside a sentence or after a
   word, nor in handwriting's sentences (C19), scored as the model's unknown word and
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
   (`UserModel.settle`) and out of `ImportTrie`; out again as that ends, never dropped while
-  imported. `HabitRanker` puts the `IMPORTED` tier before the dictionary's words of the same length
+  imported. `habit_ranker` puts the `IMPORTED` tier before the dictionary's words of the same length
   (`Item::length`; a table's compare whatever their length) where the keys spell every syllable whole as typed
   (`Item::spelt_out`); one read by a lone key, a fuzzy pair or a typo goes
   after the last dictionary word spelt exactly as the code (`Reading.exact`) among the first `IMPORTS_AFTER` (16)
@@ -675,7 +659,7 @@ short pieces a line, not every piece of it.
   page of them a level. Committed twice it is the user's (`Mine.FORMED_FROM_IMPORT`) and leaves the
   tier. It is no voice hotword (`userWords` leaves it out) and not in the test-only text export (the user's export is the FXLB backup, which carries it and its
   batch); the tables take it
-  as a dictionary's word (`UserModel.listedTexts`, below). `ImportLayer` lists the batches (词库与短语
+  as a dictionary's word (`UserModel.listed_texts`, below). `ImportLayer` lists the batches (词库与短语
   → 导入的词) and undoes one (`dropImport`, the user's words staying), putting it back for 撤销
   (`restoreImport` by batch). With 100k imported: +23–27 MB retained heap, +0.3–0.5 s to open.
   Import records carry no minute; `LearnLog.fold` dates one as the record before it, so a tail of
@@ -704,7 +688,7 @@ short pieces a line, not every piece of it.
   `en`), its other readings as they were.
 - **A character's readings** (`lexicon/char-readings.tsv`): each reading has its own weight (libime's third column,
   log10), added to the character's one frequency in the model, which knows no readings: `LatticeBuilder` puts it on the
-  arc, `PinyinDecoder` adds the model's score after the text before, and the characters of a syllable come in that
+  arc, `Decoder` adds the model's score after the text before, and the characters of a syllable come in that
   order (`youmo-dict` stores each syllable's words by the two summed). The sentence models then put one of the best five first,
   by the character alone: a rare reading of a common character may need a weight that leaves it out of the five (着 zhuo).
   The weights' codebook is fitted to those the dictionaries list, corrected or not, so a correction moves no other
@@ -745,14 +729,14 @@ short pieces a line, not every piece of it.
   character's middle as one gap allows; a line wider than the characters widens the word evenly on both sides and
   stands centred. `ReadingSpan` puts a span on every code point of a read word, sharing one layout, so the padding
   is at the word's ends and a cut word's prefix is laid out again.
-  While it is off, those hints become `readings` instead (`CandidateReadings.ofHint`: a misreading's
+  While it is off, those hints become `readings` instead (`CandidateReadings.of_hint`: a misreading's
   toned syllables as they are, a part's or stroke lookup's toneless one toned by the character's table;
-  a polyphone's several, `xing/hang`, as one: `ordered(cp, Session.lookedUp)`'s first, A5; on or off alike),
+  a polyphone's several, `xing/hang`, as one: `ordered(cp, Session.looked_up)`'s first, A5; on or off alike),
   their hint emptied; the views draw them as pinyin above in the bar's own height (`ReadingSpan`'s hint
   mode, sized by `CandidateBarHeight.hintSize`, floor `HINT_FLOOR_SP`), the baseline unmoved. An emoji's
   or a table's hint, no syllable a Han character, stays a hint.
   Handwriting's candidates of one Han character (not what may follow) show all its readings instead
-  (`CandidateReadings.allOf`): the first `MAX_SHOWN` (2) of `ordered(cp, before)` joined by `SEPARATOR`
+  (`CandidateReadings.all_of`): the first `MAX_SHOWN` (2) of `ordered(cp, before)` joined by `SEPARATOR`
   (`/`), `MORE` (`…`) after them for more; `ordered` is `PinyinData.charReadings`' order (`CharReadings`,
   compiled by `CharReadingsBuilder`), the reading of the word the text before makes with the character
   first (`Predictor.reading`: 银 then 行, háng); a traditional character by its simplified one's. The bar
@@ -764,7 +748,7 @@ short pieces a line, not every piece of it.
   A held candidate's card (`Engines.card(im, index, text, paged, shown)`, a `CandidateCard`; the text checked
   against the candidate as the learning menu checks it, a traditional shown 銀行 taken for the engine's 银行
   and its characters shown): `Looked`, a character's full card at once for a candidate the session
-  says was looked up (`Session.lookedUp`: handwriting's characters, full pinyin's `u` parts and stroke
+  says was looked up (`Session.looked_up`: handwriting's characters, full pinyin's `u` parts and stroke
   lookup, not what was typed nor what may follow; `paged`, the index from the page shown), its readings
   in `ordered(card = true)`'s order with up to two words each (`CharReadings`: a dictionary's words only,
   phrase-pinyin-data's, `lexicon/tones.tsv`'s or `misreadings.tsv`'s, the commonest in the model; the card's alone, the
@@ -779,7 +763,7 @@ short pieces a line, not every piece of it.
   a tap away, `Char` (one character: `CandidateReadings.lineOf`, háng / xíng…, and its card) or `Word`
   (two to `WordCard.MAX_CHARS` = 8 Han characters: `WordCard`, the word in pinyin and zhuyin, a row each
   Han character with its radical and strokes); more than 8, `Line`, the reading alone. The readings are the
-  bar's: `Engines.readingsOf` takes the same two steps as `readingAndHint`, sharing its `above` (a hint
+  bar's: `Engines.readings_of` takes the same two steps as `reading_and_hint`, sharing its `above` (a hint
   that is a reading, drawn above it) and `read` (else the text as the session typed it), in both styles whatever 候选词注音 is; the line in its style (off: zhuyin on the zhuyin
   keyboards, else pinyin). A word's row reads `CardReading` (syllable and tone, null tone where none is
   known); `Engines.charCardOf(char, reading)`, stateless, makes that character's card with the reading first
@@ -836,6 +820,18 @@ short pieces a line, not every piece of it.
   decoder or the penalties. Slips lose next to nothing by it (55.5% of sentences right with a key tapped beside, 55.2% with it on).
   A key takes about twice the time (medium, odd keys, on the Mac: 0.7 to 1.3 ms; with every correction on 1.1 to 2.5), and the second
   state some 4 MB at 中档, 7 MB at 高档. Rust alone: the platforms have the row in their settings and nothing else.
+- **Lone characters only** (展开候选's 单, `FilterAct::Singles`; `Snapshot.singles_only` tells the bar). Keeps the
+  candidates of one character, with the strokes and tones chosen or with none. It looks through up to
+  `SINGLES_LOOK_AHEAD` (30 000), not 2000: one key of a table lists over 20 000 (二笔's z). No lone characters are lifted
+  meanwhile (`singles`). It lasts as long as the input: nothing typed, or a commit (a table's 顶字 too), turns it off,
+  and what is typed next starts with every candidate. × (`FilterAct::Clear`) drops strokes and tones and leaves it on. The
+  bar's keys are codes of their own (`FILTER_STROKES`, `FILTER_TONES`, `FILTER_SINGLES_ON`/`_OFF`, `FILTER_CLEAR`,
+  `FILTER_AUX`, from U+F0120), apart from a drawn stroke's `STROKES`, as 笔画 types with those.
+- **An imported 辅助码 table** (`auxcode.txt`, `AuxTable::parse`) is UTF-8 text, a character and its codes a line
+  (`字=码`, `字 码1 码2`): the fields up to the first that is not 1 to 4 letters, so a weight or the parts' names after them
+  are no codes; of a code the first two letters are kept (`KEPT_LETTERS`), so a third typed filters nothing away. `#` lines,
+  blank ones and a BOM are skipped; other lines that do not read are left out and counted. Refused whole: `TooLarge`,
+  `TooMany`, `NotText`, `Empty`.
 - **候选栏显示「形」** (`AuxCodeButton`) off, `factory` gives the filter no table: nothing is offered and `` ` `` is the mark it is.
 - **Tones without a reading typed.** A session that knows its candidate's reading gives it (`Session::typed_reading`: pinyin's,
   a table's lookup, 五笔拼音's entry spelt in pinyin); any other candidate (a table's, 笔画's, one 笔画查字 or 拆字 found, a phrase) goes by each character's readings
@@ -938,7 +934,8 @@ are offered where nothing is learned (a password field, `Session.learning` false
 - **Codes.** A grouped layout is a `NineKeyLetters` preset (`G14`), not made through `normalize`:
   each key is one code character, U+F8DA + its first letter's place (BMP private use past the
   syllables' and `G18`'s; R16 F4356, ⒜–⒵ before: text a user may type). The three grouped blocks are
-  `G18` U+F8C0–F8D9, `G14` U+F8DA–F8F3, `NINE_SP` U+F8F4–F8FC (`NineKeyLetters.CODES`; U+F8FC its `;`, 微软's ing, which 1 sends while typing), U+F8FD–F8FF free. The eight-key layouts (STANDARD and the user's 按键字母) keep the digits 2–9 and the
+  `G18` U+F8C0–F8D9, `G14` U+F8DA–F8F3, `NINE_SP` U+F8F4–F8FC (`NineKeyLetters.CODES`; U+F8FC its `;`, 微软's ing, which 1 sends while typing), U+F8FD is 拆字's marker on the nine keys
+  (`NineKeyLetters.CHAIZI`, shown as U), U+F8FE–F8FF free. The eight-key layouts (STANDARD and the user's 按键字母) keep the digits 2–9 and the
   separator `'1'`, their `tag`, `serialize`, `parse` byte for byte (a contract test). The touch
   nine keys do not send those digits: `Keyboard.pinyinNineKey(digit)` (plane 15, 0xF0400+,
   `Keyboard.PINYIN_NINE`) for 2–9 and for 1 while typing, which `KeyboardPair` routes to the
@@ -973,7 +970,7 @@ are offered where nothing is learned (a password field, `Session.learning` false
   `g14-strict` alike), the nine keys (`t9-strict`), each on the same subset: the samples
   `youmo-eval t9 --keys 14 --same` keeps): pinyin-chat held out (983 samples) 73.4 / 61.3 / 53.6%;
   pinyin.tsv (429 samples) 97.0 / 94.6 / 88.8%. The 14 keys sit between the nine keys and full pinyin.
-- **Tap position** (design `dev/design/k14-tap-position.md`). A tap on a key of two letters is one
+- **Tap position**. A tap on a key of two letters is one
   character of `Keyboard.TAPS` (U+F0200 on, supplementary private use, after `AGAIN`):
   `tapKey(code, at) = TAPS.first + (code − G14_BLOCK.first) × 17 + round(at × 16)`, `at` clamped to [0, 1] first
   (just past 1 would round into the next code's places), NaN refused (the code itself is sent).
@@ -1105,7 +1102,7 @@ setting either: it reads the codes.
   tag, its scheme after, its keys as letters (`bn io`).
 - **Schemes.** Three since 0.5 (the user's 2026-11-01): 自然码 `Ziranma`, 微软 `MS`, 小鹤 `Xiaohe`
   (`EngineSettings.SCHEMES`, `ShuangpinScheme`'s tables, libime's); 0.7.0 adds 首道 `Shoudao`
-  (dev/design/070-shuangpin-schemes.md), from its public key table, not libime's. Its initial-less
+  from its public key table, not libime's. Its initial-less
   syllables are written out (`ShuangpinScheme`'s third argument: `ay` ang, `ue` e, `uf` eng; `aj`, `ad` taken
   too), as no rule of libime's makes them; its K is en and ia, so `dk` reads den and dia, the code table holding
   both as any code does. 乱序17 `Luan17` too (百度's 新17键乱序双拼, every published copy of its table alike): two
@@ -1157,7 +1154,7 @@ setting either: it reads the codes.
   and the engine, the app and the eval count alike. A key of one letter's place is for a slip from it alone: the key
   slipped onto has its letters weighed by where the tap lies on it (`T9Segmenter.slipAgainst`, `placeOn`; the code
   review's S1). Measured (youmo-eval `--touch k18:…` with `TouchSim.placed`, held-out py18, the then 高档,
-  s0.2/s0.3 × seeds 1–3): dev/design/061-neighbour-18key-impl-report.md.
+  s0.2/s0.3 × seeds 1–3): 58.2% of the slips at s0.2 read as meant, 54.7% at s0.3.
 - **A layout's own groups** (060-render-p3 T9a, the engine part; T9b, the app's: app.md, grouped keys).
   `NineKeyLetters.custom(groups)` (each a key's `letters=`, rows apart by a space): `problem` refuses
   groups that leave a letter of a–z on no key (ü as v), a key of 0 or more than 5 letters (a–z, `;`), a
@@ -1202,7 +1199,8 @@ setting either: it reads the codes.
   other input method's. A leaning tap is `Keyboard.shuangpinOwnTap(code, x, y)` (`SHUANGPIN_PLACES`, U+F2200 on, 16 places
   across and 8 down as `PLACES`; weighed below under Segmenter). A scheme fits where every key it types, a–z and
   微软's `;`, is on the layout (`NineKeyLetters.types_all`), however few the keys (the user's 2026-12-23; five letters a key make six the
-  fewest): the first choice of the chat set in 小鹤 is right 63.6 % on a 17-key layout, 59.0 % on the example `k17`,
+  fewest, and nothing bounds the decoder itself: on three letter keys a key takes 12 ms, 47 at p95, on two 84 and 200 with
+  117 MB, so allowing more letters a key needs a bound there first): the first choice of the chat set in 小鹤 is right 63.6 % on a 17-key layout, 59.0 % on the example `k17`,
   63.4 / 51.1 / 32.1 % on 18 / 14 / nine keys, 29.0 % on 8 and 17.6 % on 6. An initial spelt by another letter and a zero initial need nothing
   more; 乱序17 has its own keyboard. `GroupedShuangpinSegmenter` reads a letter on two keys by each of them. Learned under
   `spk:<scheme>:<tag>`, codes from `CUSTOM_BLOCK` as pinyin's `qk:` rows: a version before 0.8.1 keeps the rows, lists them
@@ -1246,6 +1244,15 @@ setting either: it reads the codes.
 
 ## Tables
 
+A table added is entered in: `TABLES` of `runtime/shelf.rs` (its file, settings group and `TableOptions`) and Kotlin's
+`InputMethodCatalog`; `EngineDataPlugin` (the file made); host's `profile.rs`; board's `offered_layouts.rs` (Kotlin's
+`OfferedLayouts`); the names a theme's `@im=` takes (`theme/selector.rs`, Kotlin's `Selector.IMS`); its keys in `table_keys::TABLES`; a
+command 切到… ([app.md](app.md#the-commands-and-how-one-is-added)); HarmonyOS's `common/InputMethods.ets` and the iPhone's
+`Shared/InputMethods.swift` and `InputMethodsView.swift`; `youmo-eval table`. Its data comes with a new text pack.
+
+No English among a table's keys (中英混输 is pinyin's alone): a key that cannot go on commits by 顶字, so an English word never gets
+to its fifth letter; the owner decided against it.
+
 `TableSession` ranks entries whose code starts with the input: an input of one or two keys (`SHORT`) in the table's
 order, a longer one's shorter codes first, the table's own before the words
 from outside it of a code as long (U-28), then the habits (below). (`no_sort_input_length` says only how many keys of a
@@ -1254,7 +1261,7 @@ lone full code; 顶字 (`topOnNext`, `TopOnNext`) the first candidate when the n
 full code auto-select left too (`waits`: 五码顶字 with auto-select off); 空码 is dropped by the next
 key. A config from before `TopOnNext` (its group saying AutoSelect, not it) reads it as AutoSelect, and
 a save writes it beside an AutoSelect off; iOS and HarmonyOS, which hand the engine only what is set, store
-it as shown before AutoSelect changes. A tap with a place (`Action.Key.touch`, 错拼和按偏的键 on: `SessionFactory` hands it
+it as shown before AutoSelect changes. A tap with a place (`Action.Key.touch`, 错拼和按偏的键 on: `factory` hands it
 `TableSlips.SLIPS`, a `SlipCost` with floor −1.5) is read as a key around it only where the key as
 typed leads nowhere (an empty code, or 顶字) and that one leads on (`TableSlips`, asked by `TableSession.slipped` before
 anything else reads the key: the nearest, then the one whose first entry the word model weighs more;
@@ -1615,7 +1622,7 @@ space commits (each key's first letter) is put first, the phrases after it. A ph
 committed as it is, no space after, not learned.
 Long press: `DELETE_PHRASE` alone.
 
-Glide typing: the keyboard (`GlideInput`, `GlideGesture` in ime-core deciding when a finger glides
+Glide typing: the keyboard (Android's `GlideInput`; `board/src/glide.rs` deciding when a finger glides
 rather than taps, swipes or holds) hands the path, in key widths across and rows down over where
 its letter keys are (`engine/glide/GlideLayout`, a letter on two keys on the split keyboard), to
 `Engines.glide`, which reads it as the input method does (a pinyin's or a table's readings found
@@ -1816,8 +1823,8 @@ everywhere, here, in handwriting's and pinyin's 联想 and in the tables (`Predi
 back at the reading forgotten. The first is not, however put in: the
 readings are often wrong, and a misread word not noticed, learned, would come back.
 The sentence is shown in the field and kept there as the keyboard goes (`KeyRouter.composesText`), as English's word is; pinyin's and a table's codes show above the candidates.
-The pad (`InkPad`, ime-core's
-`input/handwriting`) decides when to read (each stroke ended), when a piece is done (the pen up
+The pad (`InkPad`: ime-core's `input/handwriting` on Android, `board/src/handwriting.rs` on HarmonyOS, the same rules
+written twice, so a change goes in both; iPhone has no handwriting) decides when to read (each stroke ended), when a piece is done (the pen up
 `InkPad.finishMillis`, the app's `handwritingPause` setting, `FINISH_MILLIS` its default: its ink
 wiped, its reading kept), and that backspace takes back a
 stroke. The reading goes to the session with a key: the app sends `Keyboard.INK` carrying it
@@ -1855,7 +1862,7 @@ place. Rules that keep old files and old users working:
   length-prefixed and CRC'd: a record cut short by a kill ends the replay, what came before stands.
   Add a new record type rather than changing an old one; an old build must skip what it does not
   know.
-- **The learning record, `learn.log` (`engine/learn/`, PLAN §2.2, impl/design-1a.md).** FXLR
+- **The learning record, `learn.log` (`core/src/learn/`).** FXLR
   version 1 for good: a change is a new record type or fields appended to a type's end. Type ids are
   never reused; the constants at the top of `learn/records.rs` are the allocation: events 1–20 (`RUN_TYPED` 19,
   `FIRSTS_MOVED` 20) and 28 (`EN_CORRECT`), 21–27 and 29–31 free (next: 21); snapshot rows 32–53 (`RUN_ROW` 51,
@@ -1886,7 +1893,7 @@ place. Rules that keep old files and old users working:
   OpenCC's tables (`assets/learn/`, `Simplifier`): text with a character simplified text never has
   is traditional, and only there are those simplified text has too changed (乾淨 to 干净, 由於 to
   由于; 乾坤, 哪吒 as they are).
-- **The user's controls over learning (`learn/control/`, PLAN §2.8, impl/streams/E-design.md).**
+- **The user's controls over learning (`learn/control/`).**
   One entry, `Engines.learning(im, op)` (`HostApi.learning` in the app), for every `LearningOp`:
   a long press's menu and acts, the undo chip, U-93's switch (`Engines.useHabits`: sessions made
   as installed but for the blocks and the turned-on base dictionaries, a setting, not a habit:
@@ -1932,7 +1939,7 @@ place. Rules that keep old files and old users working:
   Pinyin's 联想 goes on from the user's own word the record has last where the decoder made it of
   several (你好 of 你 好: `PinyinSession.ownWord`), so what was put in after it, keyed by its text,
   is offered and turned off there.
-- **Learning backups (`learn/backup/`, impl/streams/D-design.md, U-100).** `Backups` keeps them,
+- **Learning backups (`learn/backup/`).** `Backups` keeps them,
   `BackupControl` makes, restores and takes a restore back (退回恢复前), `BackupMerge` merges one
   into the phone's record. An FXLB file is a head (70), the record as a snapshot, then the lists
   (71, 72), then always and once, last, an END (74) holding the file's length in bytes, itself
@@ -1952,12 +1959,12 @@ place. Rules that keep old files and old users working:
   backups made where it was on its own days (S5). A backup's import batches new to the phone get
   ids past the live record's last, undone ones included (S3). The lists, `EnWordRow` flags, a
   table's blocks and 不再联想 merge as a union: an older backup brings back a flag removed since
-  (U-100's 合在一起). U-86 (not 全部清空) keeps the ORIGIN rows, as it keeps the table rows they moved; a pin of a text blocked after the merge is dropped from either side, and a word on both of a backup's lists comes back blocked (C9). Automatic backups are kept two newest by typing day, are timed no earlier than the last commit's minute. Rows kept unread are written with the ids of KINDs of the build that wrote
+  (U-100's 合在一起). U-86 (not 全部清空) keeps the ORIGIN rows, as it keeps the table rows they moved; a pin of a text blocked after the merge is dropped from either side, and a word on both of a backup's lists comes back blocked (C9). Automatic backups are kept two newest by typing day, are timed no earlier than the last commit's minute. Rows kept unread are written with the ids of `KIND`s of the build that wrote
   them: a later build must not put kind ids in rows it expects a backup to carry. `TABLE_WORD` rows
   are the phrases an older build saved in a table, as 0.4 converted them: merged, backed up and kept by
   清空, served by `SavedPhrases` (those the table lacks, oldest first); forgetting one writes it removed
   (`LearnLog.dropTableWords`).
-- **`merged.ymd`, version 2** (`DictionaryFile`, `DictionaryCompiler`; `dev/design/dict-size.md` §3).
+- **`merged.ymd`, version 2** (`DictionaryFile`, `DictionaryCompiler`).
   Trie words come in the nodes' breadth-first order, so a node's words are the run between two
   entries of `WORD_START` (nodes + 1); a trie word's syllables are its node's path, read walking up
   (`syllables`, `length`: for a chosen or learned word, never per arc), and only the words kept
@@ -2057,7 +2064,7 @@ candidates and pages the same as the design's prototype at every key. The cost i
 0.39 → 0.63 ms a key) and the code line (0.02 → 0.14), not `HabitOrder` (0.02). The budget was +15% for the
 grouped keyboards; the nine and 14 keys' figures were accepted by the user 2026-11-17, optimisation later.
 `youmo-eval key-work` holds the grouped keyboards' arcs and steps a quarter above what they read with 3000 words
-typed; the 6T is timed against `dev/design/061-sp-abbrev/6t-base.md` (p50, 小鹤, w3000: 18 keys 13.6 ms,
+typed; the 6T is timed against its base (p50, 小鹤, w3000: 18 keys 13.6 ms,
 14 keys 16.0, nine keys 21.3). w3000 is the design's draw of 3000 words by frequency (not in the tree); a history
 from the tree is `youmo-eval history <pinyin.data> 3000 <words.txt>`, the likeliest 3000, typed on a device with
 `EVAL=<youmo-eval> DATA=<pinyin.data> HISTORY=<words.txt> lib/ime-eval/run-on-device.sh` (specs/testing.md).

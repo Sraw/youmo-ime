@@ -8,12 +8,12 @@ import { promptAction } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { systemShare } from '@kit.ShareKit';
 import {
-  readLayout, schemeAddReady, schemeFileName, SchemeKept, schemeKeep, SchemeKey, schemeLook, SchemeLook, SchemeMap,
+  schemeAddReady, schemeFileName, SchemeKept, schemeKeep, SchemeKey, schemeLook, SchemeLook, SchemeMap,
   schemeMap, SchemeNamed, schemeReadyMade, schemeRename, SchemeRow, schemeText
 } from 'libyoumo_ohos.so';
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { SHUANGPIN_SCHEME, storedAs } from '../common/InputMethods';
-import { layoutsIn, LayoutWrite } from '../common/Layouts';
+import { LayoutWrite } from '../common/Layouts';
 import { OpenedFiles, SCHEMES_PAGE } from '../common/OpenedFiles';
 import { TopPage } from '../common/QuickPhrases';
 import { schemeCalled, schemeChosen, schemeRemoved, schemesOf } from '../common/Schemes';
@@ -180,7 +180,7 @@ struct SchemesPage {
       this.s = store.read();
     }
     try {
-      schemeChosen(store, this.s, layoutsIn(store.dataFiles, readLayout))
+      schemeChosen(store, this.s)
         .forEach((w: LayoutWrite) => puts.push(store.put(w[0], w[1])));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'schemes: %{public}s', (e as Error).message);

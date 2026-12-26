@@ -10,7 +10,7 @@ compiled is not done.
 |---|---|---|---|
 | ime-core unit tests | `lib/ime-core/src/test` | `./gradlew :lib:ime-core:check` (tests + animal-sniffer + Kover floors) | every decision Kotlin still makes; milliseconds each |
 | Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (the same tests on the JVM and in node, animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
-| App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `TinyEngine`, is the same) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*SceneWiringTest' --tests '*NineSceneGesturesTest'` |
+| App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `TinyEngine`, is the same) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*TextSceneWiringTest' --tests '*NineSceneGesturesTest'` |
 | App JVM tests at minSdk | `app/src/test` | `./gradlew :app:testDebugUnitTestAt29` | the same tests at SDK 29, Android 10, which must keep working (below) |
 | Engine UAT replay (counted as shared by the three platforms) | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx); each class has the `UserFileErrors` rule, by which an error of the user's files fails the case that made it |
 | Tools | `lib/ime-dict-tool/src/test`, `build-logic/convention/src/test` | `:lib:ime-dict-tool:test`, `./gradlew -p build-logic test` | the corpus tools, build tasks (the data's compilers and the evaluation are crates, tested by `cargo test`) |
@@ -34,9 +34,15 @@ it ends, and the imported packs with it, so install once and run through `am ins
 force-stops the package, and with it the input method's service; `SoftKeyboardTest` binds it again before each run (its
 `@Before`), as without that the field's show request failed on API 36 and no keyboard came up.
 
-Minimum before a commit: `./gradlew :lib:keyboard-scene:check :lib:ime-core:check :app:testDebugUnitTest :app:testDebugUnitTestAt29 :app:lintDebug detekt --continue`,
-and `cd uat/tools && python3 -m unittest test_uat` when `uat/` changed, plus
-the tool or build-logic tests (`./gradlew -p build-logic test`) if those changed. Unit tests need no NDK or CMake.
+Minimum before a commit, by what changed:
+- `lib/engine-rs`: there, `cargo test`, `cargo fmt --check` and `cargo clippy`; then `./gradlew :lib:engine-binding:check :app:testDebugUnitTest`.
+- Kotlin: `./gradlew :lib:keyboard-scene:check :lib:ime-core:check :app:testDebugUnitTest :app:testDebugUnitTestAt29 :app:lintDebug detekt --continue`.
+- `harmony/` or `ios/`: that platform's harness (the table above).
+- `uat/`: `cd uat/tools && python3 -m unittest test_uat`; build-logic: `./gradlew -p build-logic test`; a tool: its own tests.
+- `specs/`, `CLAUDE.md`, or a rename or removal of what they name: `python3 tools/test_specs.py` (*The pages' names*, below).
+
+Before a branch is merged, `tools/check-platforms.sh` too: CI compiles neither the HarmonyOS nor the iPhone app. Unit tests need
+no NDK or CMake, but cargo.
 
 CI's `unit_test.yml` runs `./gradlew verify` in parts, a job each: `verifyCore` (`core`), `verifyScene` (`web`), `verifyApp` with
 `verifyPlay`, `verifyApp29` (`app`). `testDebugUnitTest` goes there in two shards, a job each (`-PtestShard=<k>/<n>`: the classes whose
@@ -88,7 +94,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   (a scene's text's box a guess from its size: compare places, not pixels). A popup's keys are
   `popupChoices()` (`focused`, `cell`, `size`) and a menu's icons `shownIcons()`. The tests that
   compared the scene with the key views keep the scene's side since S8a deleted the views
-  (`*SceneGesturesTest`, `SceneTouchTest`, `SceneSpeechTest`).
+  (the `…SceneGesturesTest`s, `SceneTouchTest`, `SceneSpeechTest`).
 - On a real host (`HostKeyboardRule`, `keyboardOn`) a candidate is tapped with `h.pick(text)`, not a view found by its text:
   the list before the last key stays drawn till the host is done with it and may have the word too, at another
   index, and the host refuses such a tap (`HostCore::select`).
@@ -166,7 +172,7 @@ differed only in their inputs; they became 27 tables.
 - Tests that differ only in inputs (two or more, where the reasons read better as a list) become one
   table: `assertRows("why" to { … }, …)`, or `assertRows(rows, why) { … }` for rows of data (ime-core testFixtures, `AssertRows.kt`: one implementation). Each row keeps its own setup and
   state. The table checks every row, then fails once, naming each failed row by its why.
-- Don't write a test of a bare default (`startsIdle`). Assert the default as the first line of a
+- Don't write a test of a bare default (a case that only says a thing starts idle). Assert the default as the first line of a
   test that uses it, unless it is a default the user sees.
 - A test pinned to a bug says which: its `@Uat("…")`, or the failing scenario in plain words (its name or
   a one-sentence comment); no review or item numbers, no commits (git keeps those). It is never deleted
@@ -304,7 +310,7 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
 A change to `merged.ymd`'s layout or reader is gated per key: `youmo-eval pinyin <pinyin.data> <set.tsv>
 <out.tsv> --merged <source.txt> [--stale]` compiles the text with `DictionaryCompiler.compile` into a
 temp directory (the base split from the eval's own data) and reads it as the app does; `--stale` sets
-`mergedStale`. Old reader against new, same frost source, same idle box, runs alternated, median of
+`merged_stale`. Old reader against new, same frost source, same idle box, runs alternated, median of
 ≥ 3: p95 ms per key within +10%, candidates identical (2026-10-23 v1 → v2: p95 3.2 → 3.3 ms,
 `--stale` 3.2 → 3.5; every sample's ten the same). A table's `.ymc` over it is timed once with it
 (`CodedIndex.build`, wbx over frost, ~1.9M text lookups, 3 runs each): v1 5.0–5.6 s, v2 5.9–6.1 s
@@ -475,6 +481,14 @@ the release APK is upgraded with `install -r`. Gate 5 (start, latency, memory si
 fixtures are the ones it made on 0.3.x/0.4.0, an in-place upgrade this build no longer supports, so gate 2
 is paused till there are 0.5.x fixtures; till then the release's in-place upgrade is the manual cases
 PR-14, ST-64, ST-67, ST-195 and TB-76.
+
+## The pages' names (`tools/test_specs.py`)
+
+What specs/ and CLAUDE.md name in backquotes (files, classes, functions, settings) must be in the committed code, comments
+left out, and their links must open: `python3 tools/test_specs.py`, seconds; CI runs it with the other tests of `tools/`. A name it
+says is gone was renamed or deleted: mend the sentence, not only the name. `ALLOWED` is for names that are not this
+repository's (a system's, a Gradle task's, a script kept elsewhere), each under its reason; one no longer needed fails too.
+It cannot tell a name moved to other code, nor whether a sentence is true.
 
 ## The testbed app (`:testbed`)
 
@@ -719,7 +733,7 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
 `default`, `shift`, `zh` (Chinese punctuation) and `roots` (a table's roots).
 
 - Made once: before the resolver, a throwaway export test on the old code wrote what each key did then,
-  `keys-before.tsv` (kept in `dev/`, not committed with its test); the resolver wrote `keys-golden.tsv`; the two were
+  a file of its own; the resolver wrote `keys-golden.tsv`; the two were
   diffed and every difference tied in the commit message to the design's D1–D9 / I1–I18. A later change to the
   golden table says why in its commit message.
 - The resolver (`youmo-board`'s `key_resolver`) is held to `lib/engine-rs/parity/keys/key-resolver.tsv`, recorded from the
@@ -748,7 +762,7 @@ the number pad, the symbol picker, emoji, kaomoji, emoji search and the expanded
 
 ## Golden files from upstream fcitx
 
-The host is fcitx ported to Kotlin, and the native sources are not in the tree. What fcitx does is kept
+The host is fcitx ported to Rust, and the native sources are not in the tree. What fcitx does is kept
 as golden files, made by scripts that fetch upstream at the commits the host was ported from, so they
 regenerate without a checkout of fcitx:
 
@@ -777,7 +791,7 @@ regenerate without a checkout of fcitx:
 
 While the native fcitx host and the Kotlin one both built (fcitx-replacement §7.2), a device tool
 (`uat/parity`: a test editor app, a recorder, `ime-eval parity-*` to generate, seal and compare key
-sequences, with the engine's fingerprint `ENGINE_BEHAVIOUR` in each file's header) ran the same
+sequences, with the engine's fingerprint in each file's header) ran the same
 sequences on both and compared what the user saw, call by call. The native host is gone (the tag
 `native-last`), its recording can never be made again, and the device side was made for redroid; it
 was deleted in 0.6.1 (the user decided on 2026-11-13 not to keep a device tool no device can run; git history before that has it). What is left is the JVM side's

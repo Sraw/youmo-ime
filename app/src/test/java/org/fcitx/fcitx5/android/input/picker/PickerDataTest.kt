@@ -111,4 +111,14 @@ class PickerDataTest {
             ),
         )
     }
+
+    @Test
+    fun iosAndHarmonyHaveTheSameEmojiTabs() {
+        val drawn = mapOf(
+            "../ios/Keyboard/Panels/EmojiData.swift" to Regex("""^ +EmojiCategory\(id: "(\w+)", name: "([^"]+)", icon: "([^"]+)"\),?$"""),
+            "../harmony/entry/src/main/ets/ime/EmojiData.ets" to Regex("""^ +new EmojiCategory\('(\w+)', '([^']+)', '([^']+)'\),?$"""),
+        ).map { (path, tab) -> File(path).readLines().mapNotNull { tab.find(it) }.map { it.groupValues.drop(1) } }
+        assertEquals("the tabs", listOf(PickerData.RecentlyUsedCategory.id) + PickerData.EmojiCategories.keys, drawn[0].map { it[0] })
+        assertEquals("the tabs' names and pictures", drawn[0], drawn[1])
+    }
 }

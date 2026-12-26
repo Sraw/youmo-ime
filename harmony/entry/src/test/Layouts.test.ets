@@ -1,11 +1,11 @@
 import { describe, expect, it } from '@ohos/hypium';
-import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
+import type { KeyboardChoice, KeyboardChoices, LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
-  afterScheme, BoardStyleGroup, boardStyleGroups, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
-  layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, splitting, sweepLayouts, TABLE_IMS, tableKeyboardKey, tableLayoutKey
+  afterScheme, ChosenLayouts, CUSTOM, FULL, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
+  layoutSettings, LayoutWrite, NINE_KEYS, NUMBER_LAYOUT, SLOTS, sweepLayouts, TABLE_IMS, tableKeyboardKey, tableLayoutKey
 } from '../main/ets/common/Layouts';
 import { CANGJIE, ENGLISH, ERBI, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, WUBI } from '../main/ets/common/InputMethods';
-import { keyboardLine, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
+import { keyboardLine, slotOf } from '../main/ets/common/KeyboardChoices';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -98,10 +98,14 @@ export default function layoutsTest() {
   describe('Layouts', () => {
     // @Uat("ST-680")
     it('the_input_methods_line_says_the_keyboard_in_use_and_the_others', 0, () => {
-      const all = [[FULL, '全键盘'], ['Keys18', '18 键'], [NINE_KEYS, '九键']];
-      expect(keyboardLine(all, FULL)).assertEqual('全键盘，可换 18 键、九键');
-      expect(keyboardLine(all, NINE_KEYS)).assertEqual('九键，可换全键盘、18 键');
-      expect(keyboardLine([all[0]], FULL)).assertEqual('');
+      const all = (now: string, count: number = 3): KeyboardChoices => ({
+        choices: [[FULL, '全键盘'], ['Keys18', '18 键'], [NINE_KEYS, '九键']].slice(0, count)
+          .map((k: string[]): KeyboardChoice => ({ value: k[0], name: k[1] })),
+        now: now, nine: now === NINE_KEYS
+      });
+      expect(keyboardLine(all(FULL))).assertEqual('全键盘，可换 18 键、九键');
+      expect(keyboardLine(all(NINE_KEYS))).assertEqual('九键，可换全键盘、18 键');
+      expect(`${keyboardLine(all(FULL, 1))}${keyboardLine(null)}`).assertEqual('');
     });
 
     it('theFilesAreListedByNameAndOneThatDoesNotReadIsShownSo', 0, () => {
@@ -139,8 +143,8 @@ export default function layoutsTest() {
       const f = new Files();
       f.write(layoutFile('a'), 'a:letters');
       const s = new Settings();
-      put(s, keyboardPicked(s, WUBI, FULL, `${CUSTOM} a`));
-      put(s, keyboardPicked(s, ERBI, FULL, `${CUSTOM} a`));
+      put(s, keyboardPuts(WUBI, CUSTOM, 'a'));
+      put(s, keyboardPuts(ERBI, CUSTOM, 'a'));
       const k = new ChosenLayouts(reader);
       expect(k.choose(s, 0, f)).assertTrue();
       expect(k.drawn('Text', WUBI)?.id).assertEqual('a');
@@ -205,7 +209,7 @@ export default function layoutsTest() {
       s.options = [['ShuangpinProfile', 'Luan17']];
       k.choose(s, 1, f);
       expect(k.shuangpin).assertUndefined();
-      expect(`${afterScheme(s, [g]).length} ${listedFor(s, 'shuangpin', [g]).length}`).assertEqual('0 0');
+      expect(afterScheme(s, [g]).length).assertEqual(0);
       // 微软 types ; which no key of the 14 has
       s.options = [['ShuangpinProfile', 'MS']];
       k.choose(s, 1, f);
@@ -241,69 +245,11 @@ export default function layoutsTest() {
       const k = new ChosenLayouts(reader);
       k.choose(s, 1, f);
       expect(`${k.drawn('Luan17', 'shuangpin')?.id} ${k.drawn('Text', 'shuangpin')?.id}`).assertEqual('m undefined');
-      expect(listedFor(s, 'shuangpin', [m]).map((e: LayoutEntry) => e.id).join()).assertEqual('m');
       // under 小鹤 the full keyboard is drawn and nothing stored: it waits for 乱序17
       s.options = [['ShuangpinProfile', 'Xiaohe']];
       k.choose(s, 2, f);
       expect(k.shuangpin).assertUndefined();
-      expect(`${afterScheme(s, [m]).length} ${drawnSaid(s, ['shuangpin'], m)}`).assertEqual('0 （这里用不了，暂用内置的）');
-    });
-
-    // @Uat("LS-88")
-    it('eachKeyboardsOwnStyleListsTheAppsThenTheUsersAnInputMethodHas', 0, () => {
-      const s = new Settings();
-      s.layoutsOffered = '@1\npinyin a whole';
-      const waits = new LayoutEntry('a', '', undefined);
-      const all = [entry('a', 'nine'), entry('b', 'nine'), entry('whole', 'letters')];
-      const groups = boardStyleGroups(s, all, ['nine', 'a']);
-      expect(groups.map((g: BoardStyleGroup) => g.board).join()).assertEqual('qwerty,nine,k14,k18,luan17,stroke,zhuyin,zhuyin-nine,a,whole');
-      expect(`${groups[1].name} ${groups[8].name} ${groups[9].name}`).assertEqual('九键（在用） 名a（自定义）（在用） 名whole（自定义）');
-      expect(groups.filter((g: BoardStyleGroup) => !g.splits).map((g: BoardStyleGroup) => g.board).join()).assertEqual('whole');
-      // drawn as its base, by whose own style it goes
-      expect(boardStyleGroups(s, [waits], []).length).assertEqual(8);
-      expect(boardStyleGroups(s, [entry('a', 'nine!')], []).length).assertEqual(8);
-      expect(splitting([...all, entry('off', 'nine!'), waits]).map((e: LayoutEntry) => e.id).join()).assertEqual('a,b');
-    });
-
-    it('aKeyboardChoiceListsTheLayoutsTurnedOnForItsInputMethod', 0, () => {
-      const s = new Settings();
-      const a = entry('a', 'letters');
-      const n = entry('n', 'nine');
-      s.layoutsOffered = '@1\npinyin a\ncantonese t';
-      expect(listedFor(s, 'pinyin', [a, n]).map((e: LayoutEntry) => e.id).join()).assertEqual('a');
-      expect(listedFor(s, 'english', [a, n]).length).assertEqual(0);
-      // a later version's slot is written back as it was
-      expect(Offered.of(s).without('a')).assertEqual('@1\ncantonese t');
-    });
-
-    it('under乱序17ALayoutWaitingForAnotherSchemeIsNotListedAnd乱序17PickedKeepsIt', 0, () => {
-      const a = entry('a', 'letters');
-      const m = entry('m', 'luan17');
-      const s = new Settings();
-      put(s, keyboardPuts('shuangpin', CUSTOM, 'a'));
-      s.layoutsOffered = '@1\nshuangpin a m';
-      s.options = [['ShuangpinProfile', 'Luan17']];
-      expect(listedFor(s, 'shuangpin', [a, m]).map((e: LayoutEntry) => e.id).join()).assertEqual('m');
-      // 乱序17's own is marked in its place: picked, nothing is stored
-      expect(keyboardPicked(s, 'shuangpin', FULL, FULL).length).assertEqual(0);
-      // the user's 乱序17 marked: 乱序17's own picked is stored
-      put(s, keyboardPicked(s, 'shuangpin', FULL, `${CUSTOM} m`));
-      put(s, keyboardPicked(s, 'shuangpin', `${CUSTOM} m`, FULL));
-      expect(s.shuangpinKeyboard).assertEqual(FULL);
-      // one of the app's kept for the other schemes
-      put(s, keyboardPuts('shuangpin', 'Keys18', ''));
-      expect(keyboardPicked(s, 'shuangpin', FULL, FULL).length).assertEqual(0);
-    });
-
-    it('theFullKeyboardPickedOverALayoutWhoseFileIsGoneIsStored', 0, () => {
-      const s = new Settings();
-      put(s, keyboardPuts('pinyin', CUSTOM, 'gone'));
-      // marked in its place, the file gone
-      expect(listedFor(s, 'pinyin', []).length).assertEqual(0);
-      put(s, keyboardPicked(s, 'pinyin', FULL, FULL));
-      expect(`${s.pinyinKeyboard}`).assertEqual(FULL);
-      // the one stored picked again stores nothing
-      expect(keyboardPicked(s, 'pinyin', FULL, FULL).length).assertEqual(0);
+      expect(afterScheme(s, [m]).length).assertEqual(0);
     });
 
     // a slot offered and not drawn is a choice that changes nothing: from what the page stores to what the keyboard draws;
@@ -327,79 +273,28 @@ export default function layoutsTest() {
       const f = new Files();
       f.write(layoutFile('a'), 'a:letters');
       f.write(layoutFile('n'), 'n:nine');
-      const all = [entry('a', 'letters'), entry('n', 'nine')];
       const s = new Settings();
       // up to 0.8.0: one layout of the full keyboard for them all
       s.tableLayout = 'a';
-      s.layoutsOffered = '@1\ntable a';
       const k = new ChosenLayouts(reader);
       expect(k.choose(s, 1, f)).assertTrue();
       expect([k.drawn('Text', WUBI)?.id, k.drawn('Text', CANGJIE)?.id, k.drawn('Text', 'pinyin')?.id].join()).assertEqual('a,a,');
-      expect(listedFor(s, WUBI, all).map((e: LayoutEntry) => e.id).join()).assertEqual('a');
       // 五笔 on the 18 keys, 仓颉 as it was
-      put(s, keyboardPicked(s, WUBI, `${CUSTOM} a`, 'Keys18'));
+      put(s, keyboardPuts(WUBI, 'Keys18', ''));
       expect(k.choose(s, 1, f)).assertTrue();
       expect([k.tableKeyboard(WUBI), k.drawn('Text', WUBI)?.id, k.drawn('Text', CANGJIE)?.id].join()).assertEqual('Keys18,,a');
-      put(s, keyboardPicked(s, WUBI, 'Keys18', `${CUSTOM} n`));
+      put(s, keyboardPuts(WUBI, CUSTOM, 'n'));
       expect(k.choose(s, 1, f)).assertTrue();
       expect([k.tableKeyboard(WUBI), k.drawn('Nine', WUBI)?.id, k.drawn('Nine', CANGJIE)?.id].join()).assertEqual('NineKeys,n,');
-      expect(drawnSaid(s, [WUBI], entry('n', 'nine!'))).assertEqual('（这个版本读不了，暂用内置的）');
-      put(s, keyboardPicked(s, CANGJIE, `${CUSTOM} a`, FULL));
+      put(s, keyboardPuts(CANGJIE, FULL, ''));
       k.choose(s, 1, f);
       expect(k.drawn('Text', CANGJIE)).assertUndefined();
-    });
-
-    // 九键's rows, shown while one is
-    it('onNineKeysByTheAppsOrALayoutOfTheirFamily', 0, () => {
-      const s = new Settings();
-      const layouts = [entry('n', 'nine'), entry('l', 'letters')];
-      const on = (keyboard: string, layout: string): boolean => {
-        s.pinyinKeyboard = keyboard;
-        s.pinyinLayout = layout;
-        return onNineKeys(s, 'pinyin', layouts);
-      };
-      expect([on(FULL, ''), on(NINE_KEYS, ''), on('ZhuyinNine', ''), on(CUSTOM, 'n'), on(CUSTOM, 'l'), on(CUSTOM, 'gone')].join())
-        .assertEqual('false,true,false,true,false,false');
-      expect(onNineKeys(s, 'english', layouts)).assertFalse();
-      s.englishKeyboard = NINE_KEYS;
-      expect(onNineKeys(s, 'english', layouts)).assertTrue();
-      expect(onNineKeys(s, WUBI, layouts)).assertFalse();
-      s.tableKeyboards[WUBI] = NINE_KEYS;
-      expect([WUBI, CANGJIE].map((im: string) => onNineKeys(s, im, layouts)).join()).assertEqual('true,false');
     });
 
     it('every码表ChoosesForItselfAnd笔画NotAtAll', 0, () => {
       expect([PINYIN, SHUANGPIN, ENGLISH].map((im: string) => slotOf(im)).join()).assertEqual('pinyin,shuangpin,english');
       expect(TABLE_IMS.map((im: string) => slotOf(im)).join()).assertEqual(TABLE_IMS.join());
       expect(slotOf(STROKE)).assertUndefined();
-    });
-
-    it('drawnSaidTellsWhereTheAppsKeyboardIsDrawnInPlaceOfTheChosenLayout', 0, () => {
-      const a = entry('a', 'letters');
-      const refused = entry('r', 'letters!');
-      const waiting = new LayoutEntry('w', '', undefined, true);
-      // settings where [slot] chose layout [id], under 双拼 scheme [scheme] when there is one
-      const chosen = (slot: string, id: string, scheme?: string): Settings => {
-        const s = new Settings();
-        put(s, keyboardPuts(slot, CUSTOM, id));
-        if (scheme !== undefined) {
-          s.options = [['ShuangpinProfile', scheme]];
-        }
-        return s;
-      };
-      // [why, settings, slot, layout, said]
-      const rows: [string, Settings, string, LayoutEntry, string][] = [
-        ['chosen and refused by this version', chosen('pinyin', 'r'), 'pinyin', refused, '（这个版本读不了，暂用内置的）'],
-        ['its file does not read for now', chosen('english', 'w'), 'english', waiting, '（暂时读不出，暂用内置的）'],
-        ['乱序17 brings its own keys: the choice waits for another scheme, nothing to say',
-          chosen('shuangpin', 'r', 'Luan17'), 'shuangpin', refused, ''],
-        ['refused, but another is chosen', chosen('english', 'w'), 'english', refused, ''],
-        ['chosen and drawn', chosen('pinyin', 'a'), 'pinyin', a, '']
-      ];
-      const said = (r: [string, Settings, string, LayoutEntry, string]): string => drawnSaid(r[1], [r[2]], r[3]);
-      const wrong = rows.filter((r: [string, Settings, string, LayoutEntry, string]) => said(r) !== r[4])
-        .map((r: [string, Settings, string, LayoutEntry, string]) => `${r[0]}: ${said(r)}`);
-      expect(wrong.join('\n')).assertEqual('');
     });
 
     it('theSettingsHoldThem', 0, () => {

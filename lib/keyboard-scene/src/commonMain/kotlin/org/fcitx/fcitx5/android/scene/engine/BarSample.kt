@@ -16,7 +16,7 @@ import kotlin.math.max
 
 /**
  * A candidate bar of fixed sample candidates drawn as a [BarLook] has it (060-render-p3 T6a): what the
- * web shows of a theme's bar, which it has no views to draw. The app draws its own bar with views and
+ * tests' snapshots hold Rust's `bar_sample` to, which the web shows. The app draws its own bar with views and
  * does not use this; a test of the app holds its bar to it (each candidate's box and colours).
  *
  * Laid out as the app's bar lays its words at their natural width (候选栏 不铺满): from the left, each

@@ -463,7 +463,6 @@
 - **JVM**：`SettingsCardsLayoutTest.onItsSide`（横屏一行、三张收起、标题行和「确定」在可见区里）；截图 `KeyShortcutsPageScreenshotTest.landscape`、`KeyShortcutsPageScreenshotTest.theLargestFont`、`RareCharsCardsUatTest.theCardsAtNight`、`RareCharsCardsUatTest.theCardsInTheLargestFont`、`RareCharsCardsUatTest.theCardsOnTheSide`；设备上各看一次。
 
 ### LS-54 [P1] 横屏分体时剪贴板面板靠边，收藏页能粘贴
-<!-- dev/design/063-clipboard-favorites -->
 - **前提**：B0，横屏，键盘是分体（靠右）；复制「横屏收藏」。英文界面再看一次。
 - **操作**：打开剪贴板面板，长按「横屏收藏」选 **收藏**；看栏；点 **收藏** 标签（截图），点「横屏收藏」。再把 **键盘高度** 调到最矮看一次。
 - **预期**：面板在靠边的那一半，栏上 **←**、最近、收藏和垃圾桶都在；收藏页列出它，点了粘贴；矮键盘时也一样；英文界面标签 Recent、Favorites 不截断。
