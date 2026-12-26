@@ -1426,11 +1426,11 @@
 - **iOS**：`BoardsUatHarnessTests.testTheLastWordAgain`。**鸿蒙**：`KeySwipesHarness/theLastWordAgain`。
 
 ### KB-493 [P1] 光标上移、下移、左移、右移
-- **前提**：B0；把 Q W E R 的下滑设成光标的左、右、上、下移（iPhone 只有左移、右移）。
+- **前提**：B0；把 Q W E R 的下滑设成光标的左、右、上、下移。
 - **操作**：在多行框打两行，各滑一次；在终端框再各滑一次；到有两个输入框的页面，在第二个框的最前滑左移、最后滑右移，工具栏和编辑面板的方向键也点；打 `ni` 不选，滑左移。
 - **预期**：每滑一次光标走一格（上下走一行），到头不再动，焦点也不跳到另一个框（从不说自己有什么字的编辑框照发方向键）；终端里等于按方向键。打着字时先按输入法的规矩收好编码再移。
 - **JVM**：`PressAndRepeatHostTest.theCursorMovesOneStepAndTheFirstCandidateGoesInBeforeItUnguarded`、`PressAndRepeatHostTest.atTheFieldsEdgeTheCursorsKeyIsNotSent`；设备上不跑。
-- **iOS**：`BoardsUatHarnessTests.testTheCursorAStepASwipe`。**鸿蒙**：`KeySwipesHarness/theCursorAStepASwipe`。
+- **iOS**：`BoardsUatHarnessTests.testTheCursorAStepASwipe`；上移、下移按真正的换行走，自动折成的几行算一行。**鸿蒙**：`KeySwipesHarness/theCursorAStepASwipe`。
 
 ### KB-495 [P1] [共用] 布局缺码表要的键：检查和「用在…」说缺哪个键
 - **前提**：B0，添加五笔、仓颉、二笔。
@@ -1603,6 +1603,13 @@
 - **预期**：第一次复制了整框，提示「已复制」，「，」写在「今」后面，别的字都在；选中时只复制「开会」，之后没有选区；剪切后框空了，不提示。空框里提示「没有内容可以复制」「没有内容可以剪切」，剪贴板不变。密码框里不提示，框里的字都在，剪贴板和剪贴板面板里没有 abcd。
 - **读不到的框**：不把框里的文字给输入法的应用，网页的框里有图片，或光标一边的字太多（模拟器上三万字行，十万字不行）：提示「没有复制上」「没有剪切，字都还在」，框里不变。
 - **自动**：`harness/Typing.test.ets` 的 `withNothingSelectedTheWholeFieldIsCopiedOrCut`、`whateverComesAfterACopyOrCutTheTextIsInTheFieldOrOnThePasteboard`、`aCopyAskedForBeforeTheFieldTellsWhatWasTypedTakesItAll`；Rust `clears::tests::a_whole_field_is_taken_only_as_it_is_known`。
+
+### KB-520 [P1] iPhone：没选中时复制、剪切对整个输入框做
+- **前提**：B0，iPhone，开了「允许完全访问」；c 下滑是 **复制**、x 下滑是 **剪切**（默认）；备忘录、Safari 网页里的多行框各做一遍。
+- **操作**：打三段字，每段两三句，带一个表情；光标点到中间，在 c 上往下划；在 x 上往下划，马上打 `ni`；长按框粘贴。框空了再在 c、x 上各往下划一次。关掉「允许完全访问」，再在 x 上往下划。
+- **预期**：复制后提示「已复制」，光标还在原处，字都在；剪切后框空了，提示「已剪切」，`ni` 在栏上；粘贴出来是全文，一个字不少。空框里提示「没有内容可以复制」「没有内容可以剪切」。没开完全访问时提示要打开，字都在。
+- **读不全的**：两秒读不完的长文、带图片的、连着空两行以上的：提示「没有复制上」「没有剪切，字都还在」，框里不变。密码框里什么也不做。
+- **自动**：`EditingHarnessTests` 的 `testTheWholeFieldIsTaken`、`testNoTextIsLostInAnyOrder`（点按、移光标、打字、剪切的随机先后，应用答得早或晚）；`FieldGesturesTests`；Rust `field_walk` 的测试；真的输入框 `ProxySmokeUITests.testWholeField`。
 
 ### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏
 - **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后」的都放回面板。

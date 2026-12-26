@@ -51,10 +51,10 @@ final class KeyboardViewController: UIInputViewController {
 
     /// A field may turn secret while it is typed in, and is one till it is left; as last seen while the proxy is not to be
     /// asked ([ProxyTurn]).
-    private func seeSecret() { seeSecret(mayLearn && !turn.changing ? traits : nil) }
+    func seeSecret() { seeSecret(!seenSecret && !turn.changing ? traits : nil) }
 
     private func seeSecret(_ t: FieldTraits?) {
-        guard mayLearn, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
+        guard !seenSecret, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
         mayLearn = false
         seenSecret = true
         // the next field's, not told of yet: the address of the one before stays
@@ -73,6 +73,8 @@ final class KeyboardViewController: UIInputViewController {
     private var field: Field?
     // when a change that may be an edit's told late is to be looked at again
     private var askingAt: Int64?
+    /// How often the app told of the field: FieldGestures' walks tell its answers by it.
+    private(set) var news: UInt32 = 0
     // a change told during a write is the proxy's own guess at it
     var writing = false
     // the writes are the user's deletions, or 恢复's, which 恢复 goes on from
@@ -444,6 +446,8 @@ final class KeyboardViewController: UIInputViewController {
         life("textDidChange")
         newsProbe.count(.did)
         turn.didChange()
+        // told as the keyboard writes it is its own guess, no answer
+        if !writing { news &+= 1 }
         textChanged()
         turn.goOn()
     }
@@ -497,8 +501,6 @@ final class KeyboardViewController: UIInputViewController {
                 }
             }
         case .moved:
-            // a field of a web page may be another with the same document: nothing is put back after a move not ours
-            clearsEdited()
             gestures.stop(moved: true)
             drop()
         }
@@ -720,7 +722,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The field around its cursor, as far as it shows it.
     var around: Around {
         let proxy = self.proxy
-        return Around(before: proxy.documentContextBeforeInput ?? "", selected: proxy.selectedText ?? "",
+        return Around(before: before ?? "", selected: proxy.selectedText ?? "",
                       after: proxy.documentContextAfterInput ?? "")
     }
 
