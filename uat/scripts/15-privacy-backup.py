@@ -1146,3 +1146,6 @@ def pr142(d):
     allowed = {"ohos.permission.VIBRATE", "ohos.permission.READ_PASTEBOARD", "ohos.permission.MICROPHONE"}
     check(got <= allowed, f"多要了权限：{sorted(got - allowed)}")
     return f"要的权限 {sorted(p.rsplit('.', 1)[-1] for p in got)}"
+
+
+case("PR-149", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 keysTypedBeforeTheFieldTellsItsCursorAreKept、keysTypedAsTheEngineIsLetGoAreKeptInOrder")(lambda d: None)

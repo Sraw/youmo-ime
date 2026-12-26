@@ -666,13 +666,7 @@ class VoiceInput implements BoardVoice {
       capturer.on('audioInterrupt', (e: audio.InterruptEvent) => {
         if (opening === this.opening &&
           (e.hintType === audio.InterruptHint.INTERRUPT_HINT_PAUSE || e.hintType === audio.InterruptHint.INTERRUPT_HINT_STOP)) {
-          if (this.board !== undefined) {
-            this.board.interrupted();
-          } else {
-            this.stopping('停下');
-            voice.press('interrupted');
-          }
-          this.closeMicrophone();
+          this.interrupted();
         }
       });
       if (Typing.voiceSettings().voicePause) {
@@ -688,6 +682,17 @@ class VoiceInput implements BoardVoice {
       this.closeMicrophone();
       voice.noMicrophone();
     }
+  }
+
+  /** The system took the microphone during a talk; the harness's is taken here. */
+  interrupted(): void {
+    if (this.board !== undefined) {
+      this.board.interrupted();
+    } else {
+      this.stopping('停下');
+      this.voice?.press('interrupted');
+    }
+    this.closeMicrophone();
   }
 
   // Android's 说话时暂停播放: other apps' playback paused while the talk listens

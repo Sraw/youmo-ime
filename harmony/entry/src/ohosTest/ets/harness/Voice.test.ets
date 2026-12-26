@@ -4,7 +4,9 @@ import { describe, expect, it } from '@ohos/hypium';
 import { FakeField } from './FakeField';
 import { FakeTalk, turn } from './FakeTalk';
 import { KeyboardHarness } from './KeyboardHarness';
-import { afterCase, harnessCase } from './Strict';
+import { afterCase, harnessCase, present } from './Strict';
+import { inputMethodEngine } from '@kit.IMEKit';
+import { VoiceTurn } from 'libyoumo_ohos.so';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { VOICE_BOARD_ON } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
@@ -56,6 +58,14 @@ function stoppedTalk(heard: string): FakeTalk {
     talk.says([turn('show', heard), turn('compose', '', heard)]);
   }
   VOICE.tap();
+  return talk;
+}
+
+// tapped, [heard] in the layer, [shows] of it in the preview
+function talking(heard: string, shows: string): FakeTalk {
+  const talk = new FakeTalk();
+  VOICE.began(talk, 0);
+  talk.says(shows.length > 0 ? [turn('show', heard), turn('compose', '', shows)] : [turn('show', heard)]);
   return talk;
 }
 
@@ -148,6 +158,134 @@ export default function voiceHarnessTest() {
       h.clock.advance(LONG_MS);
       h.settle();
       expect(`${talk.on} ${VOICE_BOARD.state} ${h.field?.text}`).assertEqual('false idle 今天天气？');
+    }));
+    // each row: the talk's turns, the preview it had in the field, what is in the first field and what is said at the next
+    // @Uat("VO-12")
+    it('aTalkWhoseFieldEndedIsKeptThereOrOfferedAtTheNext', 0, async () => harnessCase('VoiceHarness/aTalkWhoseFieldEndedIsKeptThereOrOfferedAtTheNext', async () => {
+      const left = async (shows: string, leaves: VoiceTurn[], gone: boolean = false, heard: string = '你好'): Promise<string> => {
+        const h = await field();
+        const first = present(h.field, 'the field');
+        const talk = talking(heard, shows);
+        talk.leaves = leaves;
+        if (gone) {
+          first.letGo();
+        }
+        ImeEvents.inputStop();
+        const early = Typing.shown.said;
+        const other = new FakeField();
+        h.switchField(other);
+        const row = `${first.text}|${other.text}${early}|${Typing.shown.said}|${talk.told.join()}|${talk.on || VOICE_SHOWN.on}`;
+        // for the next talk
+        talk.on = false;
+        h.close();
+        return row;
+      };
+      const all = [turn('commit', '你好吗'), turn('end', '')];
+      const rows = [
+        await left('你好', all),
+        // its thread too busy to answer: the preview stands for it
+        await left('你好', []),
+        // the field gone first, the preview left in it as text, or none in it
+        await left('你好', all, true),
+        // the talk took it off just before: it is the field's text all the same
+        await left('你好', [turn('compose', '', '')].concat(all), true),
+        await left('', all, true),
+        // heard in the layer alone, the end with nothing typed
+        await left('', [turn('end', '')]),
+        // let go of where a lift would cancel
+        await left('你好', [turn('dropped', '')]),
+        // why it ended is not told over a field that goes
+        await left('', [turn('end', '无法使用麦克风')], false, '')
+      ];
+      expect(rows.join(' / ')).assertEqual(['你好吗|||leave|false', '你好|||leave|true', '你好||刚才没上屏的：吗|leave|false',
+        '你好||刚才没上屏的：吗|leave|false',
+        '||刚才没上屏的：你好吗|leave|false', '||刚才没上屏的：你好|leave|false', '|||leave|false', '|||leave|false'].join(' / '));
+    }));
+    // within a window no inputStop comes between two fields
+    // @Uat("VO-12")
+    it('aTalkLeftForAnotherFieldOfItsWindowIsOfferedThereNotTyped', 0, async () => harnessCase('VoiceHarness/aTalkLeftForAnotherFieldOfItsWindowIsOfferedThereNotTyped', async () => {
+      const left = async (shows: string, pattern: number): Promise<string> => {
+        const h = await field();
+        const talk = talking('你好', shows);
+        // the preview taken off by then stays in the first as text
+        talk.leaves = [turn('compose', '', ''), turn('untyped', '你好吗'), turn('end', '')];
+        h.switchField(new FakeField(pattern));
+        const row = `${h.field?.text}|${Typing.shown.said}|${talk.told.join()}|${talk.on}`;
+        h.close();
+        return row;
+      };
+      const rows = [
+        await left('', inputMethodEngine.PATTERN_EMAIL),
+        await left('你好', inputMethodEngine.PATTERN_EMAIL),
+        await left('', inputMethodEngine.PATTERN_PASSWORD)
+      ];
+      expect(rows.join(' / ')).assertEqual(['|刚才没上屏的：你好吗|another,another,leave|false',
+        '|刚才没上屏的：吗|another,another,leave|false', '||another,another,leave|false'].join(' / '));
+    }));
+    // the attributes told and no field started: the field stays, and what it is not to have is said over it at once
+    // @Uat("VO-12")
+    it('aTalkWhoseFieldBecameAnotherIsOfferedOverIt', 0, async () => harnessCase('VoiceHarness/aTalkWhoseFieldBecameAnotherIsOfferedOverIt', async () => {
+      const became = async (after: (h: KeyboardHarness, talk: FakeTalk, first: FakeField) => void): Promise<string> => {
+        const h = await field();
+        const first = present(h.field, 'the field');
+        const talk = talking('你好', '你好');
+        talk.leaves = [turn('untyped', '你好吗'), turn('end', '')];
+        ImeEvents.attributeChanged(new FakeField(inputMethodEngine.PATTERN_EMAIL).getEditorAttributeSync());
+        h.settle();
+        const early = Typing.shown.said;
+        after(h, talk, first);
+        // before the field tells anything, which would have it said too
+        const row = `${first.text}|${first.preview}|${early}|${Typing.shown.said}|${talk.told.join()}`;
+        talk.on = false;
+        h.close();
+        return row;
+      };
+      const rows = [
+        await became((h: KeyboardHarness) => h.clock.advance(400)),
+        // its own again in time
+        await became((h: KeyboardHarness, talk: FakeTalk, first: FakeField) => {
+          ImeEvents.attributeChanged(first.getEditorAttributeSync());
+          h.clock.advance(400);
+          talk.says([turn('commit', '你好吗'), turn('end', '')]);
+        }),
+        // the talk over, or the keyboard told the field ended, before that is known
+        await became((_h: KeyboardHarness, talk: FakeTalk) => talk.says([turn('untyped', '你好吗'), turn('end', '')])),
+        await became((h: KeyboardHarness) => {
+          ImeEvents.inputStop();
+          h.switchField(new FakeField());
+        })
+      ];
+      const offer = '刚才没上屏的：你好吗';
+      expect(rows.join(' / ')).assertEqual([`|||${offer}|another,leave`, '你好吗||||another,its field', `|||${offer}|another`,
+        `|||${offer}|another,leave`].join(' / '));
+    }));
+    // the field stays: what the talk had is typed there as its thread ends it, none of it offered besides
+    // @Uat("VO-135")
+    it('aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped', 0, async () => harnessCase('VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped', async () => {
+      const ends = async (how: (h: KeyboardHarness) => void, said: string): Promise<string> => {
+        const h = await field();
+        const first = present(h.field, 'the field');
+        const talk = talking('你好', '你好');
+        how(h);
+        h.settle();
+        talk.says([turn('stopMic', ''), turn('commit', '你好吗'), turn('end', said)]);
+        h.settle();
+        const here = `${first.text}|${Typing.shown.said}`;
+        Typing.shown.showing = true;
+        h.switchField(first);
+        const row = `${here}|${Typing.shown.said}|${talk.told.join()}|${VOICE_SHOWN.on}`;
+        h.close();
+        return row;
+      };
+      const rows = [
+        await ends((h: KeyboardHarness) => {
+          VOICE.hidden();
+          h.hide();
+        }, ''),
+        await ends(() => VOICE.interrupted(), ''),
+        await ends(() => {}, '无法使用麦克风')
+      ];
+      expect(rows.join(' / ')).assertEqual('你好吗|||hidden|false / 你好吗|||interrupted|false / 你好吗|无法使用麦克风|||false');
     }));
     it('aTalkThatFailedByItselfEndsNothingOfTheNext', 0, async () => harnessCase('VoiceHarness/aTalkThatFailedByItselfEndsNothingOfTheNext', async () => {
       const h = await field();

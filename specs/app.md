@@ -3086,8 +3086,8 @@ user is told and what is kept must come out as there. At a field's start, in thi
 an export, a clear, 学习备份's requests, the words' (`Words.ets`), the imports.
 The words' lists asked for with no change to make first are written after the keyboard shows (`listLater`): 20,000 words take some
 frames. They wait again while a word is being typed, and are left for the next field when an export or a clear waits. After a clear, a
-restore or an import they are written at once, those there being of before it. A page looks again every second while shown and
-not answered (`AnswerWatch`).
+restore or an import they are written at once, those there being of before it, but where a key was typed as an import ended. A page
+looks again every second while shown and not answered (`AnswerWatch`).
 
 - 学习备份 (`common/KeptBackups.ets`, `pages/KeptBackups.ets`). A request is *waiting* (its id past the keyboard's `done`), then
   *done* (its result beside `done`), then *said* (its line shown on the page), then gone. The page takes the done ones off its
@@ -3101,6 +3101,9 @@ not answered (`AnswerWatch`).
   imported, its result written, its file removed, and only then the next. One that ended the keyboard is not begun again, and
   those after it go on. After one the disk took only part of, the next waits for an engine opened anew. A new request keeps those
   waiting and drops those done, and the results stay until then, a line each. 0.8.0 wrote a single request, not a list, and is read too.
+  An import takes the engine's sessions and what is typed in them, and its marks reach the disk while the keys go on: it begins only
+  with nothing typed, one typed into as its mark is written is let go and tried again (`importLater`, each `LIST_MS`), and what is
+  typed is dropped the moment it is imported (`Imports.run`'s `changed`), so a key after that is the next word's.
 - 清空学到的 with imports waiting drops those it would undo, each named in its question: a plain one the backups (it leaves imported
   words, so word lists go on waiting), 全部清空 all of them. One begun is let go if it is dropped before its mark is on the disk. One
   being imported ends first, the clear coming at the next field: of a backup a plain clear then leaves the imported words, the pinned
@@ -3108,6 +3111,15 @@ not answered (`AnswerWatch`).
   The queue is read anew before each import, so none dropped comes in between.
 
 Tests: `KeptBackups.test.ets`, `WordFiles.test.ets`, `Settle.test.ets` (both processes on one pair of disks).
+
+No key pressed is lost to an engine closed or opened under it. A restore or a backup has the keyboard let go of the learning
+(`StoreCalls.ets`), which it does only with nothing typed and no finger down (`Typing.idle`); so do a closed engine's learning
+being free again (`PackSession.keepSoon`) and the sweep of a pack. A pack replaced, a dictionary and a clear are taken up at a
+field's start, before its keys, and a key where there is no engine opens one before it is typed. Such an opening holds the main
+thread, so a new field's first `selectionChange` may come after its first keys: the first reads the cursor (`Editing::place`), and
+what the field then tells to have selected, that cursor an end of it, is no move that ends the code (`begun_at`). Tests:
+`TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder`, `TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept`,
+`editing.rs`'s `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`.
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.

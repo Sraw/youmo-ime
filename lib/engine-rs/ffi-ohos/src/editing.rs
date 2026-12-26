@@ -141,6 +141,9 @@ pub struct Editing {
     pub(crate) session: EditingSession<Writes>,
     /// Whether the field's cursor was read, or an edit made without it.
     placed: bool,
+    /// Where the cursor was read before the field told any: an end of what it began with selected, which is told yet
+    /// and is no move that ends the code begun meanwhile.
+    begun_at: Option<i32>,
     /// The last edit, or the last the field told after it ([Editing::told]).
     since: i64,
     told: bool,
@@ -196,6 +199,7 @@ impl Default for Editing {
             since: (session.clock)(),
             session,
             placed: false,
+            begun_at: None,
             told: false,
             told_at: -1,
             back_there: false,
@@ -277,6 +281,7 @@ impl Editing {
     fn lost_place(&mut self) {
         self.session.reset_composing_state();
         self.placed = false;
+        self.begun_at = None;
         self.own.clear();
         self.word.clear();
         self.slide = None;
@@ -295,6 +300,7 @@ impl Editing {
     pub fn place(&mut self, at: i32) {
         let told = self.session.selection.latest();
         if at != told.start && at != told.end {
+            self.begun_at = (told.start < 0).then_some(at);
             self.session.selection.reset_to(at, at);
             self.own.clear();
         }
@@ -515,6 +521,10 @@ impl Editing {
             Some(None) => return false,
             None => (begin, end),
         };
+        let begun = self.begun_at.take();
+        if begin != end && begun.is_some_and(|at| at == begin || at == end) && self.settled() {
+            self.session.selection.reset_to(begin.min(end), begin.max(end));
+        }
         self.since = (self.session.clock)();
         self.told = true;
         self.told_at = begin;
@@ -566,6 +576,7 @@ impl Editing {
         self.since = now;
         self.told = false;
         self.placed = true;
+        self.begun_at = None;
         if self.put.is_some() {
             self.forget_pairs();
         }
@@ -946,6 +957,32 @@ mod tests {
         e.start();
         wr(&mut e, "你", 0, None);
         assert!(!e.moved(1, 1));
+    }
+
+    // @Uat("PR-149")
+    #[test]
+    fn what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move() {
+        let mut e = at(3);
+        // read at either end of it, and told twice
+        for end in [0, 4] {
+            e.start();
+            e.place(end);
+            assert!(!e.moved(0, 4) && !e.moved(0, 4));
+            // one made after is the user's
+            assert!(e.moved(0, 2));
+        }
+        // no selection, or a tap before the field told any
+        e.start();
+        e.place(4);
+        assert!(!e.moved(4, 4) && e.moved(0, 4));
+        e.start();
+        e.place(4);
+        assert!(e.moved(1, 1) && e.moved(1, 4));
+        // something was written there since
+        e.start();
+        e.place(4);
+        wr(&mut e, "你", 0, None);
+        assert!(e.moved(0, 4));
     }
 
     #[test]

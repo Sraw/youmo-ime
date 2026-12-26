@@ -84,6 +84,7 @@
 - **操作**：打开测试页的全部输入框（地址不带 `#`），在「普通文本」框长按空格说"你好"，不松手……说完前用另一只手点下面的「句子」框，再松开。
 - **预期**：「你好」不会出现在「句子」框里；松手前已经听到的「你好」上屏到「普通文本」框（和点麦克风说话一样，VO-30）。按住时先上滑到「松开手指，取消输入」再点别的框：两个框都没有。同一个框被应用 restartInput（测试台（uat/TESTBED.md，`./gradlew :testbed:installDebug`）的 `restart_target` 框按住空格说"你好"，另一只手点它的按钮（对它 `restartInput`）后再松开）：语音卡片不关，松开后「你好」上屏一次。按住说"你好"、听到后不松手，用返回键收起键盘（或转屏）：「你好」马上上屏到这个框一次，松手后不再上屏；先上滑到取消区再收起键盘：什么都不上屏。说完松手、还没上屏完就收起键盘：等识别完，整理后的后半段照常上屏一次（和点按说话一样）。
 - **JVM**：`VoiceHoldUatTest.onlyTheFieldItWasSaidForGetsIt`（说完前、还没听到时换到另一个框，松开后两个框都没有「你好」（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；`VoiceHoldUatTest.whatWasHeardBeforeAnotherFieldGoesIntoTheFirst`（按住时已听到「你好」再换框：「你好」上屏到原来的框，新框没有）、`VoiceHoldUatTest.anotherFieldWhileInTheCancelZoneTypesNothing`（上滑到取消区再换框：都没有）、`VoiceHoldUatTest.inputRestartedInTheSameFieldWhileHoldingKeepsWhatIsSaid`（按住时同一个框 restartInput：接着听，松开后上屏一次）、`VoiceHoldUatTest.theViewsMadeAnewWhileHoldingTypeWhatWasHeardOnce`（按住时 View 重建（转屏、换主题）：听到的马上上屏一次，松手后不再上屏）、`VoiceHoldUatTest.theScreenTurnedWhileHoldingTypesWhatWasHeardOnce`（按住时转屏：同上）、`VoiceHoldUatTest.theKeyboardHiddenWhileHoldingTypesWhatWasHeardOnce`（按住时收起键盘：同上）、`VoiceHoldUatTest.theKeyboardHiddenAfterTheLiftStillTypesTheTail`（松手后马上收起：后半段整理后照常上屏）、`VoiceLeaveUatTest.heldAndLeftWhileTheRunIsBusyWhatWasHeardIsTyped`（按住时换框、run 正忙着问引擎：听到的照样上屏到原来的框）；设备上不跑。
+- **鸿蒙**：harness `VoiceHarness/whatWasHeardBeforeAnotherFieldGoesIntoTheFirst`、`VoiceHarness/aTalkWhoseFieldEndedIsKeptThereOrOfferedAtTheNext`、`VoiceHarness/aTalkLeftForAnotherFieldOfItsWindowIsOfferedThereNotTyped`、`VoiceHarness/aTalkWhoseFieldBecameAnotherIsOfferedOverIt`。
 
 ### VO-13 [P1] 改掉空格长按行为
 - **前提**：B0-设置（导入了语音包），**按键 → 长按空格** 改成"显示输入法选择对话框"。
@@ -767,7 +768,7 @@
 - **前提**：同 VO-122。
 - **操作**：说着时分别：点另一个输入框、收起键盘、转屏、来电话；再各来一次，手指停在取消的位置。
 - **预期**：听到的上屏到原来的框，麦克风关掉（系统的麦克风图标没了）；停在取消位置的什么都不上屏。
-- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`。
+- **JVM**：`VoiceBoardUatTest.leftWhileTalkingWhatWasHeardIsTypedAndTheMicrophoneClosed`、`hiddenWhileTalkingWhatWasHeardIsTyped`、`leftWhereALiftWouldCancelNothingIsTyped`、`aCallEndsItAndWhatWasSaidIsTyped`、`turnedWhileTalkingWhatWasHeardIsTypedOnceAndTheMicrophoneClosed`；鸿蒙 harness `VoiceBoardHarness/leftWhereALiftCancelsItIsDroppedElseNot`、`VoiceHarness/aTalkEndedByTheKeyboardHiddenOrTheMicrophoneLostIsTyped`。
 
 ### VO-136 [P1] 悬浮语音键盘：第一次要麦克风权限
 - **前提**：B0（导入了语音包），没给过麦克风权限。
