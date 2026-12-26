@@ -4,25 +4,13 @@ import SwiftUI
 struct PanelLinks: View {
     var body: some View {
         NavigationLink { QuickPhrasesView() } label: {
-            PanelLabel(title: "快速输入", summary: "存好的文字，在键盘上点「快速输入」，打关键词的开头来挑")
+            SettingLabel(title: "快速输入", summary: "存好的文字，在键盘上点「快速输入」，打关键词的开头来挑")
         }
         .accessibilityIdentifier("quickPhrases")
         NavigationLink { ClipboardView() } label: {
-            PanelLabel(title: "剪贴板", summary: "最近复制的和收藏的，键盘的剪贴板面板里也是这些")
+            SettingLabel(title: "剪贴板", summary: "最近复制的和收藏的，键盘的剪贴板面板里也是这些")
         }
         .accessibilityIdentifier("clipboardPage")
-    }
-}
-
-struct PanelLabel: View {
-    let title: String
-    var summary = ""
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            if !summary.isEmpty { Text(summary).font(.footnote).foregroundStyle(.secondary) }
-        }
     }
 }
 
