@@ -23,7 +23,7 @@ harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-
 harmony,ios	PR-07 PR-54	认不出无痕的框
 harmony	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
 ios	LS-58 LS-59	还没做（P111）：横屏时键盘铺到刘海下面
-harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
+harmony,ios	VO-37 VO-90 VO-136	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-59 VO-67 WD-58 WD-59	还没做（P81）：改错后问要不要记住
 ios	WD-58 WD-59	没有语音输入，也就没有「改错后问要不要记住」
 harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版：文字包由 Play 送

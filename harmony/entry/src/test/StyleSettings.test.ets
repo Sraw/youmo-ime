@@ -11,7 +11,7 @@ export default function styleSettingsTest() {
     it('android_s_keys_each_shape_its_own', 0, () => {
       expect(`${styleKey(false)} ${underKey(true)} ${widthKey(false)} ${spotKeys(true).join()}`).assertEqual(
         'keyboard_style_portrait keyboard_style_landscape_under floating_portrait_width_dp floating_landscape_x,floating_landscape_y');
-      expect(STYLE_KEYS.length).assertEqual(14);
+      expect(STYLE_KEYS.length).assertEqual(19);
       expect(STYLE_KEYS.includes('split_dock')).assertTrue();
     });
 

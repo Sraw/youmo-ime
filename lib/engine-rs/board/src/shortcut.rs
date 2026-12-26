@@ -232,10 +232,12 @@ pub enum KeyCommand {
     OneHanded,
     KeySound,
     KeyVibration,
+    /// 悬浮语音键盘 opened, or closed again ([crate::voice_board]).
+    VoiceBoard,
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 68] = [
+    pub const ALL: [(KeyCommand, &str, Group); 69] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -304,6 +306,7 @@ impl KeyCommand {
         (KeyCommand::OneHanded, "one_handed", Group::Keyboard),
         (KeyCommand::KeySound, "key_sound", Group::Switch),
         (KeyCommand::KeyVibration, "vibration", Group::Switch),
+        (KeyCommand::VoiceBoard, "voice_board", Group::Keyboard),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -601,6 +604,7 @@ mod tests {
             "im_stroke",
             "im_english",
             "one_handed",
+            "voice_board",
         ];
         let switch = vec![
             "trad_simp",

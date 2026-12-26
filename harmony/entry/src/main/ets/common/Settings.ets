@@ -190,6 +190,8 @@ export const VOICE_SENSITIVITY = 'voice_sensitivity';
 export const VOICE_SENSITIVITIES: string[][] = [['Normal', '标准', '标准'], ['High', '高', '高：小声说话也能听到'],
   ['Higher', '很高', '很高：很小声时用，适合安静的地方']];
 export const VOICE_MARKS_AS_SPACES = 'voice_marks_as_spaces';
+export const VOICE_BOARD_SLOTS = 'voice_board_slots';
+export const VOICE_BOARD_UNDO = 'voice_board_undo';
 // 语音写法's file (VoiceWritingManager's voice/writing.txt under the host's data): never a preferences key
 export const VOICE_WRITING = 'voice_writing';
 // 清空学到的, asked by the app and done by the keyboard (which holds the learning): each request an id of its own,
@@ -472,6 +474,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   voiceUnitSymbols: boolean = false;
   voiceSensitivity: string = 'Normal';
   voiceMarksAsSpaces: boolean = false;
+  voiceBoardSlots: string = '';
+  voiceBoardUndo: boolean = true;
   voiceWriting: string = '';
   voiceWritingGen: number = 0;
   // the word library's mailbox (Words.ets), each as its JSON or id
@@ -680,6 +684,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.voiceUnitSymbols = app(VOICE_UNIT_SYMBOLS, false) === true;
     s.voiceSensitivity = VOICE_SENSITIVITIES.find((m: string[]) => m[0] === text(app, VOICE_SENSITIVITY))?.[0] ?? 'Normal';
     s.voiceMarksAsSpaces = app(VOICE_MARKS_AS_SPACES, false) === true;
+    s.voiceBoardSlots = text(app, VOICE_BOARD_SLOTS);
+    s.voiceBoardUndo = app(VOICE_BOARD_UNDO, true) !== false;
     s.voiceWritingGen = time(app, VOICE_WRITING_GEN);
     s.wordOps = text(app, WORD_OPS);
     s.wordsAsked = text(app, WORDS_ASKED);

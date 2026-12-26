@@ -4091,7 +4091,69 @@ export interface VoiceTalk {
   writing: string;
   habits: boolean;
   hold: number;
+  /** 悬浮语音键盘's key pressed: the finger's alone to end till goesOn. */
+  pressed?: boolean;
 }
+
+/** 悬浮语音键盘's rules (board's voice_board), one a keyboard. */
+export class VoiceBoardRules {
+  constructor();
+  /** down, tick, moved (dy vp from the press), up, letGo, tapped, quiet, interrupted, key (key), ended, left. What to
+   *  do, in order: 1 start, 2 goes on, 3 into the cancel zone, 4 out of it, 5 finish, 6 type what shows, 7 stop now,
+   *  8 cut the tail, 9 drop; from 100 on a key. */
+  told(event: string, now: number, dy: number, key: number): number[];
+  /** idle, pressed, held, cancel, tapped, ending. */
+  state(): string;
+  began(selected: string): void;
+  wrote(text: string): void;
+  forget(): void;
+  /** The characters to say were typed, -1 with nothing to take back. */
+  count(): number;
+  units(): number;
+  undo(before: string): VoiceBoardUndone | null;
+  mark(slot: string, before: string): boolean;
+}
+
+export interface VoiceBoardUndone {
+  delete: number;
+  put: string;
+}
+
+export interface VoiceBoardSituation {
+  on: boolean;
+  aside: boolean;
+  voicePack: boolean;
+  textPack: boolean;
+  onScreen: boolean;
+  password: boolean;
+  number: boolean;
+}
+
+export function voiceBoardShown(s: VoiceBoardSituation): boolean;
+
+/** The four slots, each its kind (t text, v with variables, c command) and then its text or command. */
+export function voiceBoardSlots(raw: string): string[];
+
+export function voiceBoardWith(raw: string, at: number, slot: string): string;
+
+export function voiceBoardOffered(): SwipeCommandGroup[];
+
+/** The icon the scene names a slot's command by. */
+export function voiceBoardIcon(command: string): string;
+
+export interface VoiceBoardSize {
+  width: number;
+  height: number;
+}
+
+/** vp. */
+export function voiceBoardSize(width: number): VoiceBoardSize;
+
+/** Shares of the room, x and y; px. kept below 0: never dragged. caret: the cursor's top and bottom in the room, or
+ *  empty. */
+export function voiceBoardSpot(kept: number[], size: number[], room: number[], density: number, caret: number[]): number[];
+
+export function voiceBoardStepped(x: number, y: number, dx: number, dy: number): number[];
 
 /** A voice pack imported: its version, or 0 and said why not. */
 export interface VoiceImported {
@@ -4161,6 +4223,8 @@ export class Voice {
   leave(engine: Engine | null): VoiceTurn[];
   /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift, again, or dropped (the touch taken away). */
   press(press: string): void;
+  /** The press the talk began by was a tap. */
+  goesOn(): void;
   /** The space is held for the talk on. */
   holding(): boolean;
   /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */

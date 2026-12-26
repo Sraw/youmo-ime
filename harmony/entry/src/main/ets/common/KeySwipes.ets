@@ -33,7 +33,7 @@ export const COMMANDS: string[][] = [
   ['im_wubi', '切到五笔', '五笔'], ['im_cangjie', '切到仓颉', '仓颉'], ['im_ziranma', '切到自然码', '自然'],
   ['im_erbi', '切到二笔', '二笔'], ['im_wubi_pinyin', '切到五笔拼音', '五拼'], ['im_stroke', '切到笔画', '笔画'],
   ['im_english', '切到英文', '英文'], ['one_handed', '单手模式', '单手'], ['key_sound', '按键音', '按键音'],
-  ['vibration', '振动', '振动']
+  ['vibration', '振动', '振动'], ['voice_board', '悬浮语音键盘', '语音盘']
 ];
 
 // the commands' picker's tabs, by KeyCommand's groups' keys

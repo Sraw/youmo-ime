@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 60] = [
+pub const COMMANDS: [&str; 61] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -63,6 +63,7 @@ pub const COMMANDS: [&str; 60] = [
     "one-handed",
     "key-sound",
     "vibration",
+    "voice-board",
 ];
 pub const KEYS: [&str; 14] = [
     "backspace",
@@ -107,7 +108,7 @@ pub const TOOLBAR: [&str; 22] = [
 pub const PANEL: [&str; 6] =
     ["keyboard-settings", "punctuation-off", "full-width-off", "prediction", "prediction-off", "app-settings"];
 /// The names `toolbar/<name>` sizes: the buttons on the bar and on the title row in its place.
-pub const BAR: [&str; 45] = [
+pub const BAR: [&str; 46] = [
     "toolbar-expand",
     "toolbar-collapse",
     "undo",
@@ -145,6 +146,7 @@ pub const BAR: [&str; 45] = [
     "vibration-off",
     "language",
     "keyboard-settings",
+    "voice-board",
     "more",
     "candidates-expand",
     "candidates-collapse",
@@ -174,7 +176,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 106] = [
+pub const INK: [(&str, Ink); 107] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -279,6 +281,7 @@ pub const INK: [(&str, Ink); 106] = [
     ("vibration", Ink(0.0, 3.0, 24.0, 21.0)),
     ("vibration-off", Ink(2.0, 2.0, 22.0, 22.5)),
     ("voice", Ink(5.0, 3.0, 19.0, 22.0)),
+    ("voice-board", Ink(2.0, 4.0, 22.0, 20.0)),
     ("word-hint", Ink(2.46, 3.0, 23.0, 22.5)),
     ("word-hint-off", Ink(0.75, 8.25, 23.25, 15.75)),
 ];

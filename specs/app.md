@@ -3228,6 +3228,17 @@ resets it and ends the engine's window.
   hidden, takes it away (not finished in place) before its connection goes; a drop, a give-up or nothing to type
   takes it away, in the same field only. A preedit of fcitx's in the field meanwhile (another finger) stops typing as
   it is said till it is gone (`voiceOwnsComposing`): the engine's text is never finished in place by voice.
+- **悬浮语音键盘** (`voice_board_on`): two rows over the app in the keyboard's place. What it is and does is board's `voice_board` (`shown` for a field and
+  its packs, `Talk` the key's finger to a talk, `Said` 撤销 and the mark that takes a talk's own, the slots, its size and first spot), read by both platforms;
+  the talk itself is the voice panel's. A press opens the microphone at once, before it is known to be held or a tap; a tap found by its lift tells the run
+  `VoiceEvent::GoesOn`, which types as it goes from there. A key pressed beside a talk ends it and waits for its text (`queued`), or ⌫ would delete what stood
+  before; the field left or the keyboard put away drops those waiting (`left`), types what was heard, and drops it where a lift would cancel. A touch the
+  system took is a lift, never a tap: no microphone stays on with nobody's finger. Passwords and number, phone and date fields keep the ordinary keyboard. A panel
+  is the ordinary keyboard's: `aside` till it closes, and a paste closes the clipboard even with 粘贴后回到键盘 off, unless locked. What is said is
+  kept for 撤销 in memory alone. Its keys are scenes of one key or row, so a theme's keys are drawn as on its keyboard, and no pack's layout replaces them. Its
+  spot is its own (`voice_board_*_x/y`, -1 never dragged: bottom centre, off the cursor) and it never docks; the style under it is not touched.
+  Android: `VoiceBoard` shows it over the hidden `InputView` keyboard, `onComputeInsets` gives the app all but the board; `VoiceBoardTalk` is
+  the `VoiceSession.Listener`'s hold. HarmonyOS: `ime/VoiceBoard.ets` is `STYLE.small`, a `FLG_FLOATING` panel of its size, drawn by `VoiceBoardView.ets`.
 - One talk is a `VoiceSession` (app `input/voice/`), whatever starts and stops it: the listener, what is composed and
   typed, the 15 s give-up, the end mark, `finish` (stopped: the tail, then the rest typed through fcitx), `typeShown`
   (tapped to end: `VoiceTalk.restShown`, what shows with a stop where it has none, typed through fcitx at once and the

@@ -60,6 +60,7 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.Vibration -> R.string.toolbar_vibration
             ToolbarButton.Globe -> R.string.toolbar_globe
             ToolbarButton.KeySettings -> R.string.toolbar_key_settings
+            ToolbarButton.VoiceBoard -> R.string.voice_board
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -74,6 +75,7 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             BarIcons.Fallback.MoreHoriz -> R.drawable.ic_baseline_more_horiz_24
             BarIcons.Fallback.TagFaces -> R.drawable.ic_baseline_tag_faces_24
             BarIcons.Fallback.Voice -> R.drawable.ic_baseline_keyboard_voice_24
+            BarIcons.Fallback.VoiceBoard -> R.drawable.ic_voice_board
             BarIcons.Fallback.ArrowDropDown -> R.drawable.ic_baseline_arrow_drop_down_24
             BarIcons.Fallback.ChttransTrad -> R.drawable.ic_fcitx_status_chttrans_trad
             BarIcons.Fallback.ChttransSimp -> R.drawable.ic_fcitx_status_chttrans_simp

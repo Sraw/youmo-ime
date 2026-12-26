@@ -7,6 +7,7 @@ import { Field } from './Field';
 import { HARDWARE } from './Hardware';
 import { Typing } from './Typing';
 import { VOICE } from './Voice';
+import { VOICE_BOARD } from './VoiceBoard';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -31,6 +32,7 @@ export class ImeEvents {
       VOICE.fieldStarted();
     }
     clipWatchField();
+    VOICE_BOARD.inputStarted();
   }
 
   /** The field wants a keyboard: after inputStart, or later. A field an app only gives the focus has inputStart alone. */
@@ -43,6 +45,7 @@ export class ImeEvents {
     ImeEvents.told('inputStop');
     Typing.fieldGone();
     VOICE.inputEnded();
+    VOICE_BOARD.inputStopped();
     Typing.detach();
     HARDWARE.fieldStopped();
   }
@@ -50,6 +53,7 @@ export class ImeEvents {
   static attributeChanged(attribute: inputMethodEngine.EditorAttribute): void {
     ImeEvents.told('editorAttributeChanged');
     Typing.attributesChanged(attribute);
+    VOICE_BOARD.inputStarted();
   }
 
   static selectionChanged(newBegin: number, newEnd: number): void {

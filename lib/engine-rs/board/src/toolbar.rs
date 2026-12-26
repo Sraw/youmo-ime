@@ -48,10 +48,12 @@ pub enum Button {
     Globe,
     /// 按键: its settings page.
     KeySettings,
+    /// 悬浮语音键盘. Not on iOS, whose keyboards have no microphone.
+    VoiceBoard,
 }
 
 impl Button {
-    pub const ALL: [Self; 28] = [
+    pub const ALL: [Self; 29] = [
         Self::Undo,
         Self::Redo,
         Self::CursorMove,
@@ -80,6 +82,7 @@ impl Button {
         Self::Vibration,
         Self::Globe,
         Self::KeySettings,
+        Self::VoiceBoard,
     ];
 
     /// Stored: never rename one.
@@ -113,6 +116,7 @@ impl Button {
             Self::Vibration => "vibration",
             Self::Globe => "globe",
             Self::KeySettings => "key_settings",
+            Self::VoiceBoard => "voice_board",
         }
     }
 
@@ -204,6 +208,7 @@ const ANDROIDS: &[Button] = &[
     Button::Keyboard,
     Button::OneHanded,
     Button::Floating,
+    Button::VoiceBoard,
     Button::Habits,
     Button::ClearRecent,
     Button::TradSimp,
@@ -234,6 +239,7 @@ impl Default for ToolbarConfig {
             KeySound,
             Vibration,
             KeySettings,
+            VoiceBoard,
         ];
         Self {
             toolbar: [items(true, &[Undo, Redo, CursorMove, Clipboard, Globe]), items(false, &hidden)].concat(),
@@ -1063,7 +1069,8 @@ mod tests {
 -key_sound,-vibration,|,emoji,handwriting,voice,hide";
 
     fn parsed_073() -> impl Iterator<Item = Button> {
-        Button::settable().filter(|b| ![Button::Globe, Button::KeySettings, Button::More].contains(b))
+        Button::settable()
+            .filter(|b| ![Button::Globe, Button::KeySettings, Button::VoiceBoard, Button::More].contains(b))
     }
 
     // 0.7.3's and dev/0.8.0's parse, word for word: what an older version makes of the new list
@@ -1110,7 +1117,11 @@ mod tests {
 
     // as this version writes what 0.7.3 stored
     fn stored_080() -> String {
-        STORED_073.replacen("clipboard,", "clipboard,globe,", 1).replacen("-vibration,", "-vibration,-key_settings,", 1)
+        STORED_073.replacen("clipboard,", "clipboard,globe,", 1).replacen(
+            "-vibration,",
+            "-vibration,-key_settings,-voice_board,",
+            1,
+        )
     }
 
     // @Uat("TB-377")
