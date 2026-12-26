@@ -13,6 +13,7 @@ import { CANDIDATES } from './CandidateBar';
 import { CLIPBOARD, openFavorites } from './ClipboardPanel';
 import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
+import { MOVING } from './MovingPicture';
 import { CornerTurns, filledIn, KeyResolvings, keysState, nowTyped } from './KeyResolvings';
 import { LIVE, LiveVariables } from './LiveVariables';
 import { KEY_EFFECTS } from './KeyEffects';
@@ -185,10 +186,13 @@ export class KeyboardActs {
   readonly popups: Map<number, OpenPopup> = new Map();
   // the scene's corners of variables; undefined while no layout's settings are read
   private turns: CornerTurns | undefined = undefined;
-  // SymbolPanel.returnsAfterPick: one symbol is what is wanted most often, unless locked
-  locked: boolean = false;
   // the board the symbols were opened over, which their back key gives back
   private under: string = 'Text';
+
+  // SymbolPanel.returnsAfterPick: one symbol is what is wanted most often, unless locked
+  get locked(): boolean {
+    return Typing.settingsNow().symbolsLocked;
+  }
 
   constructor(view: ActsView) {
     this.view = view;
@@ -617,6 +621,8 @@ export class KeyboardActs {
       EMOJI_PANEL.close();
     }
     const builtAt = nowMs();
+    // first: the view's canvases are see-through over a picture that moves alone
+    MOVING.built(built.scene);
     this.view.built(built.scene, settings, envOf.input.ime, punctuation);
     this.tellCorners();
     const shown = this.shownBoard();
@@ -1546,8 +1552,11 @@ export class KeyboardActs {
       this.shortcut(send.substring('shortcut:'.length));
       return;
     }
-    const panel = panelBoard(send);
+    const panel = panelBoard(send, Typing.settingsNow().lastPicker);
     if (panel !== undefined) {
+      if (send.startsWith('picker:')) {
+        Typing.keepPicker(panel);
+      }
       this.openPanel(panel);
       return;
     }
@@ -1559,7 +1568,7 @@ export class KeyboardActs {
         this.lockNumbers();
         return;
       }
-      this.locked = !this.locked;
+      Typing.lockSymbols(!this.locked);
       this.rebuild();
       return;
     }

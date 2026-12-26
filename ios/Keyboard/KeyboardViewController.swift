@@ -716,7 +716,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// In the keyboard's own frame: iOS gives it no other.
     private func share(_ text: String, sensitive: Bool) {
-        present(SystemPasteboard.sheet(text, sensitive: sensitive), animated: true)
+        present(MarkedCopy.sheet(text, sensitive: sensitive), animated: true)
     }
 
     /// The share sheet is over the keys till closed.

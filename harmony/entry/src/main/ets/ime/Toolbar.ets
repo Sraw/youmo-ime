@@ -287,7 +287,7 @@ export function act(key: string, openPanel: (send: string) => void): void {
   if (key === 'keyboard') {
     KEYBOARD_PICKER.open();
   } else if (key === 'emoji') {
-    openPanel('Emoji');
+    openPanel(Typing.settingsNow().lastPicker);
   } else if (key === 'clipboard') {
     Typing.inTurn('other', () => Typing.openClipboard());
   } else if (key === 'quick_input') {

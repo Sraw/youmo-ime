@@ -898,7 +898,7 @@ final class ClipboardPanel: UIView {
     /// In 最近 as any copy: read at the panel's next opening. No pieces without 完全访问, which the pasteboard needs.
     private func copyPieces() {
         guard let split, !picked.isEmpty else { return }
-        SystemPasteboard.put(split.pieces.join(picked: picked), sensitive: split.clip.sensitive)
+        MarkedCopy.put(split.pieces.join(picked: picked), sensitive: split.clip.sensitive)
         pick([])
         host.say("已复制", nil)
     }

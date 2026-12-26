@@ -77,8 +77,11 @@ final class ThemeBoardsHarnessTests: HarnessCase {
         try launch()
         h.otherField { $0.textContentType = .password }
         app.buttons["bar-number_row"].tap()
-        for (key, now) in [("0", "0"), ("pad", "05"), ("mail", "05@a.com"), ("gone", "05@a.co"), ("1", "05@a.co1")] {
-            app.buttons["key-" + key].tap()
+        for (key, now) in [("0", "0"), ("pad", "05"), ("mail", "05@a.com"), ("backspace", "05@a.co"), ("1", "05@a.co1")] {
+            // the keyboard has a ⌫ too
+            let shown = h.elements().filter { $0.id == "key-" + key }.map(\.object)
+            h.tap(try XCTUnwrap(shown.min { h.frame(of: $0).minY < h.frame(of: $1).minY }, key))
+            h.advance(0.3)
             XCTAssertEqual(h.proxy.text, now, key)
         }
         XCTAssertTrue(app.buttons["key-pad"].exists, "the row stays")

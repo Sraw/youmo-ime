@@ -543,9 +543,10 @@ extension TypingUITests {
 
         // the app's page shares it alike
         launch()
-        open("settings-clipboard")
-        let row = app.descendants(matching: .any)["clipRow-0"].firstMatch
-        reveal(row)
+        open("settings-words")
+        open("clipboardPage")
+        let row = cell("clipRow-0")
+        for _ in 0..<3 where !(row.exists && row.isHittable) { app.swipeUp() }
         XCTAssertEqual(row.label, "敏感内容，已隐藏")
         row.press(forDuration: 1)
         XCTAssertTrue(app.buttons["clipAct-Share"].waitForExistence(timeout: 5), app.debugDescription)

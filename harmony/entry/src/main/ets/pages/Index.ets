@@ -98,6 +98,8 @@ struct Index {
   private finding: boolean = false;
   // what is there of an earlier version was looked at
   private looked: boolean = false;
+  // a page opened from here is on its way, this one still the top: no guide over it
+  private leaving: boolean = false;
   private verifying: boolean = false;
   // asked while it ran: the second of two packs picked may have come in behind it
   private verifyAgain: boolean = false;
@@ -176,6 +178,7 @@ struct Index {
   }
 
   onPageShow(): void {
+    this.leaving = false;
     // shrunk over the keyboard, not pushed up: pushed, the title went under the status bar
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     this.look();
@@ -208,7 +211,8 @@ struct Index {
   private lead(): void {
     const store = this.store;
     const router = this.getUIContext().getRouter();
-    if (store === undefined || !store.dataReady || !this.looked || !GuideTurn.due || router.getState().path + router.getState().name !== HOME_PAGE) {
+    if (store === undefined || !store.dataReady || !this.looked || !GuideTurn.due || this.leaving ||
+      router.getState().path + router.getState().name !== HOME_PAGE) {
       return;
     }
     // this page brought up over the guide by the keyboard: that one waits under it
@@ -240,6 +244,14 @@ struct Index {
     }
     const ask: GuideAsk = { shows: shows, enabled: enabled };
     router.pushUrl({ url: GUIDE_PAGE, params: ask }).catch((e: Error) => hilog.error(0x5970, 'youmo', 'guide: %{public}s', e.message));
+  }
+
+  private openSettings(): void {
+    this.leaving = true;
+    this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }).catch((e: Error) => {
+      this.leaving = false;
+      hilog.error(0x5970, 'youmo', 'settings: %{public}s', e.message);
+    });
   }
 
   @Monitor('imports.packs')
@@ -741,7 +753,7 @@ struct Index {
             .height(44)
             .backgroundColor($r('sys.color.comp_background_tertiary'))
             .accessibilityText('设置')
-            .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+            .onClick(() => this.openSettings())
             .id('open-settings')
           }
           .width('100%')
@@ -823,7 +835,7 @@ struct Index {
             }
             .width('100%')
             .constraintSize({ minHeight: 64 })
-            .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+            .onClick(() => this.openSettings())
             .id('home-settings')
           }
           .attributeModifier(CARD)

@@ -338,6 +338,12 @@ pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String 
     format!("{:?}", pages::shows(page(favorites), listening, empty))
 }
 
+/// Whether the panel opens on 收藏: on the page `remembered` (its setting's text), unless something was copied since it was left.
+#[napi(catch_unwind)]
+pub fn clip_opens_favorites(remembered: String, copies_at_leave: i64, copies: i64, listening: bool) -> bool {
+    pages::opening(page(remembered == "Favorites"), copies_at_leave, copies, listening, None) == page(true)
+}
+
 /// The kind still chosen (a bit, 0 for 全部) once a page's clips hold the kinds `offered`.
 #[napi(catch_unwind)]
 pub fn clip_kind_kept(chosen: u32, offered: u32) -> u32 {

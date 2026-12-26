@@ -264,7 +264,7 @@ struct ClipboardView: View {
 private struct ShareClip: UIViewControllerRepresentable {
     let clip: Clip
 
-    func makeUIViewController(context: Context) -> UIActivityViewController { SystemPasteboard.sheet(clip.text, sensitive: clip.sensitive) }
+    func makeUIViewController(context: Context) -> UIActivityViewController { MarkedCopy.sheet(clip.text, sensitive: clip.sensitive) }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 

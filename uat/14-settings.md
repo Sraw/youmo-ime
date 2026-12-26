@@ -2658,3 +2658,10 @@
 - **JVM**：`PopupOverridesFragmentTest$ScrollLists.everyListTakesATextOfVariablesToldAsItIsNow`；`cargo test`：`board/tests/live_variables.rs` 的 `a_columns_editor_ticks_variables_where_there_are_any`。
 - **鸿蒙**：harness `VariablesHarness/aColumnsEditorTakesVariables`。
 - **iOS**：单测 testAColumnTakesATextOfVariables。
+
+### ST-693 [P1] 鸿蒙：主题的动态背景会动
+- **前提**：B0，鸿蒙；网页示例「背景图」换成一张动画 WebP（720 像素以内、每帧 50 ms 以上）导出的 `.theme`；再导出一个用 1080 像素动图的。
+- **操作**：1. 导入第一个并用上，看键盘；收起再弹出；锁屏再解锁。2. 关掉 **键盘动效**，看键盘；打开它，打开 **禁用动画**，再看；都改回来，开系统的省电模式，换一个框再看。3. 导入第二个，看导入时的提示和键盘。
+- **预期**：1. 键盘和候选栏后面整张图在动，居中铺满，暗度是主题写的；透出背景的键跟着动，字不闪。收起就停，弹出接着动。2. 三次都停在一帧上。3. 提示「动态背景图将显示为静态图：不是动画 WebP，或超过 4 MB、边长 720 像素、300 帧、每秒 20 帧」，画的是裁好的静态图。
+- **JVM**：`cargo test`：`themes/tests/import.rs` 的 `a_moving_picture_past_its_limits_is_said_to_be_drawn_still`，`scene` 的 `theme::animated_webp::tests`；`themes` 的 `a_picture_is_left_still_by_two_ends_and_moves_again_once_imported_anew`。
+- **鸿蒙**：harness `BoardsHarness/aThemesMovingPictureMovesWhileItMayAndStopsWhereItIs`、`aMovingPictureIsMarkedThroughItsFirstLoopAndOneThatEndedTheKeyboardIsStill`、`theKeyboardsMovingPictureFollowsEachFieldsSettingsAndTheSceneShown`、`whatShowsAMovingPictureOnlyDarkensIt`；耗电在真机上手工看。

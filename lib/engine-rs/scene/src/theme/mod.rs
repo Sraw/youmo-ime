@@ -1,4 +1,5 @@
 //! Kotlin `scene.theme`: theme format 4.
+pub mod animated_webp;
 pub mod blank_keys;
 pub mod colors;
 pub mod shape_path;
