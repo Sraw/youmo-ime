@@ -383,4 +383,19 @@ class QuickPhraseKeyboardUatTest {
             cm.lastEntry = entryWas
         }
     }
+
+    @Test
+    @Uat("QU-340")
+    fun aPhraseOfVariablesIsCopiedAsItIsNow() {
+        val clipboard = h.service.getSystemService(ClipboardManager::class.java)
+        for ((now, copied) in listOf("12:30:07" to "12:30:07", null to "\$hour:\$minute:\$second")) {
+            h.api.candidateSays = { now }
+            h.api.quickPhrases[0] = QuickPhraseBook.Found("sj", "\$hour:\$minute:\$second", mine = true)
+            candidates("12:30:05")
+            longPress("12:30:05")
+            pick(s(R.string.quick_phrase_copy))
+            h.idle()
+            assertEquals(copied, clipboard.primaryClip!!.getItemAt(0).text.toString())
+        }
+    }
 }

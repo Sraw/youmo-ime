@@ -271,7 +271,7 @@
 - **前提**：B0；自定义短语 `sj` = `$fullhour:$minute:$second`，勾 **使用变量**，排第 1；快速输入 `hy` 内容 `$month月$day日 周会` 勾上，`mb` 内容 `$month` 不勾。
 - **操作**：拼音打 `sj`，过几秒按空格；再打一次，过几秒点候选；再打一次，过几秒按句号。然后 **重复上屏**、**撤销**。快速输入里选 `hy` 和 `mb`。
 - **预期**：每次打出的都是按下那一刻的时分秒，不是刚列出来时的；重复上屏打的、撤销退掉的就是上次真正打出的那串字。`hy` 打出今天的日期，`mb` 打出 `$month`。长按 `hy` 点 **复制**，粘出来的也是日期，不是 `$month月$day日`。
-- **JVM**：`cargo test`：`a_candidate_of_variables_says_and_types_the_moments_value_however_it_is_picked`、`a_phrase_of_variables_is_typed_and_told_as_at_the_pick`、`a_tables_phrase_of_variables_is_typed_as_at_the_pick`；`CandidateMenuUatTest.aPhraseOfVariablesIsCopiedAsItIsNow`。
+- **JVM**：`cargo test`：`a_candidate_of_variables_says_and_types_the_moments_value_however_it_is_picked`、`a_phrase_of_variables_is_typed_and_told_as_at_the_pick`、`a_tables_phrase_of_variables_is_typed_as_at_the_pick`；`QuickPhraseKeyboardUatTest.aPhraseOfVariablesIsCopiedAsItIsNow`。
 - **鸿蒙**：harness `VariablesHarness/aPickOfVariablesTypesThatMoments`。
 - **iOS**：harness 测试 testACandidateKeepsItsRoomAndTypesTheMoments、testAHeldPhraseIsCopiedAsItIsThen。
 
