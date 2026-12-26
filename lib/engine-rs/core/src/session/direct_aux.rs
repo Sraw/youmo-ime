@@ -337,7 +337,7 @@ impl PinyinSession<'_> {
     }
 
     /// The code row's place [at] after the plain reading takes the place of the one it was tapped on: the cursor in
-    /// the row reads every key as pinyin. And whether the row before the code is the same in both.
+    /// the row reads every key as pinyin. And whether the syllable there is the one it was tapped on.
     pub(super) fn plain_place(&mut self, at: i32) -> (i32, bool) {
         let Some(code) = self.last_read.direct.as_ref().map(|d| d.at) else { return (at, true) };
         let to = self.last_read.places.input_at(at.max(0) as usize, self.read_from());
@@ -345,10 +345,13 @@ impl PinyinSession<'_> {
             let end = s.last_read.places.preedit_at(code).min(s.last_read.preedit.len());
             lossy(&s.last_read.preedit[..end]).trim_end().to_owned()
         };
-        let was = before(self);
+        let (row, was) = (self.last_read.preedit.clone(), before(self));
         self.read_plain();
-        let same = before(self) == was;
-        (if same && to < code { at } else { self.last_read.places.preedit_at(to) as i32 }, same)
+        let on_code = at > was.encode_utf16().count() as i32;
+        if self.last_read.preedit == row || !on_code && before(self) == was {
+            return (at, true);
+        }
+        (self.last_read.places.preedit_at(to) as i32, false)
     }
 
     /// The input is over.

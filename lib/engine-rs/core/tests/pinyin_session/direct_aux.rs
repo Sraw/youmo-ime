@@ -250,9 +250,17 @@ const ALL: Corrections = Corrections { twice: true, missed: true, swapped: true 
 
 // slips read, over words whose keys and codes are each other's
 fn corrected(direct: bool) -> Typist {
-    const WORDS: &str = "容 rong bk\n冰 bing ds\n多 duo xx\n下 xia au\n吃 chi ky\n春 chun rr\n盾 dun tr\n双 shuang yy\n拼 pin fk\n品 pin kk";
+    const WORDS: &str = "容 rong bk\n冰 bing ds\n多 duo xx\n下 xia au\n吃 chi iy\n春 chun dy\n盾 dun tr\n双 shuang pb\n拼 pin fk\n品 pin kk";
     let rows: Vec<Vec<&str>> = WORDS.lines().map(|l| l.split(' ').collect()).collect();
-    let words: Vec<_> = rows.iter().map(|r| (r[0], -3.0, r[1])).collect();
+    // keys are read as swapped between two syllables of a word
+    let mut words: Vec<_> = rows.iter().map(|r| (r[0], -4.0, r[1])).collect();
+    words.extend([
+        ("容冰", -2.0, "rong bing"),
+        ("多下", -2.0, "duo xia"),
+        ("吃春", -2.0, "chi chun"),
+        ("春盾", -2.0, "chun dun"),
+        ("双拼", -2.0, "shuang pin"),
+    ]);
     let codes: String = rows.iter().map(|r| format!("{}={}\n", r[0], r[2])).collect();
     Learner::new(lexicon(&words, &[])).letters(|p| {
         let scheme = ShuangpinScheme::named("XIAOHE").unwrap();
@@ -288,7 +296,7 @@ fn a_character_picked_over_keys_swapped_leaves_the_keys_after_it() {
     }
 }
 
-// a few keys at random, the same at every run
+// a word or two with a slip in the first and a key or two after, the same at every run
 fn at_random(n: usize) -> impl Iterator<Item = String> {
     let mut x = 0x9e37_79b9_7f4a_7c15u64;
     let mut next = move |of: usize| {
@@ -297,13 +305,24 @@ fn at_random(n: usize) -> impl Iterator<Item = String> {
         x ^= x << 17;
         (x >> 32) as usize % of
     };
-    let keys: Vec<char> = "rsbkdoxiyulpbtk".chars().collect();
-    (0..n).map(move |_| (0..3 + next(6)).map(|_| keys[next(keys.len())]).collect())
+    const WORDS: [&str; 5] = ["rsbk", "doxx", "iiiy", "iydy", "ulpb"];
+    const CODES: [&str; 8] = ["", "", "", "b", "bk", "x", "xx", "tr"];
+    (0..n).map(move |_| {
+        let mut keys: Vec<u8> = (0..1 + next(2)).flat_map(|_| WORDS[next(WORDS.len())].bytes()).collect();
+        let at = next(4);
+        match next(4) {
+            0 => keys.insert(at, keys[at]),
+            1 => drop(keys.remove(at)),
+            // the last key of one syllable and the first of the next
+            _ => keys.swap(1, 2),
+        }
+        String::from_utf8(keys).unwrap() + CODES[next(CODES.len())]
+    })
 }
 
 #[test]
 fn a_candidate_without_its_code_takes_the_keys_it_does_with_the_setting_off() {
-    let mut picks = 0;
+    let (mut picks, mut over_two) = (0, 0);
     for keys in at_random(150) {
         let page = corrected(true).keys(&keys);
         let off = shown(&corrected(false).keys(&keys));
@@ -311,16 +330,17 @@ fn a_candidate_without_its_code_takes_the_keys_it_does_with_the_setting_off() {
             let [on, off] = [true, false].map(|direct| picked(&mut corrected(direct).typed(&keys), text));
             assert_eq!(on.1, off.1, "{keys}: {text}, {on:?}, {off:?}");
             picks += 1;
+            over_two += usize::from(page.preedit_marks.len() == 2);
         }
     }
-    assert!(picks > 150, "{picks}");
+    assert!(picks > 150 && over_two > 20, "{picks} {over_two}");
 }
 
 #[test]
 fn a_syllable_tapped_lists_its_own_characters_or_none() {
     let said = |s: &Snapshot, i: usize| {
         let (from, to) = s.preedit_syllables[i];
-        lossy(&s.preedit[from as usize..to as usize])
+        lossy(&s.preedit[from as usize..=to as usize])
     };
     let mut listed = [0; 2];
     for keys in ["doiiiydytr".to_owned()].into_iter().chain(at_random(150)) {
@@ -332,6 +352,10 @@ fn a_syllable_tapped_lists_its_own_characters_or_none() {
                 assert_eq!(said(&after, at as usize), said(&page, i), "{keys}: {} and {}", row(&page), row(&after));
             }
             listed[usize::from(at >= 0)] += 1;
+        }
+        if row(&page).contains('·') {
+            let on_code = page.preedit.len() as i32 - 1;
+            assert_eq!(corrected(true).typed(&keys).act(Action::Tap(on_code)).syllable_listed, -1, "{}", row(&page));
         }
     }
     assert!(listed[1] > 50, "{listed:?}");

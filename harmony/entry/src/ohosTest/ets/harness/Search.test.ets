@@ -219,6 +219,16 @@ export default function searchHarnessTest() {
       expect(lit()).assertEqual('settings-pinyin-keyboard');
     }));
 
+    // @Uat("ST-681")
+    it('theTwoWaysIntoTheAuxCodeAreFound', 0, async () => harnessCase('SearchHarness/theTwoWaysIntoTheAuxCodeAreFound', async () => {
+      const app = await App.open([['engine/AuxCode', 'Hexing']]);
+      const seen: string[] = [];
+      for (const words of ['候选栏显示', '双拼直接接着打']) {
+        seen.push(await app.opened(new SettingsFinder(false, 'MEDIUM', false).find(words, ['engine-pinyin'])[0]));
+      }
+      expect(seen.join(' ')).assertEqual('settings-engine/AuxCodeButton settings-engine/AuxCodeDirect');
+    }));
+
     // @Uat("ST-156")
     it('thePackIsOnTheFirstPage', 0, async () => harnessCase('SearchHarness/thePackIsOnTheFirstPage', async () => {
       const app = await App.open([]);

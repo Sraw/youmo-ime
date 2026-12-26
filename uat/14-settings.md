@@ -2628,5 +2628,5 @@
 - **预期**：辅助码关着时下面没有这两行；开了以后 **候选栏显示「形」** 开着、**双拼直接接着打** 关着，中间是 **辅助码方式**。关掉以后打 zhen，候选栏没有 **形**；打开后有。直接接着打后，对得上的候选上方写着码。
 - **JVM**：`InputMethodSettingsScreenTest.theAuxCodeImportShowsForAnImportedTable`（显示条件）、`EngineOptionsTest.theTwoWaysIntoTheAuxCodeAreSwitchedApart`（默认值）。
 - **设备**：脚本。
-- **鸿蒙**：harness `anAuxCodeTypedStraightOn`，单测 `Settings.test.ets`（默认值、传给引擎）；那一页手工看。
-- **iPhone**：`testTheTwoWaysIntoTheAuxCodeAreShownWithACodeTable`，harness `testAuxCodeTypedStraightOn`。
+- **鸿蒙**：harness `anAuxCodeTypedStraightOn`、`theTwoWaysIntoTheAuxCodeAreFound`（设置里搜得到、点亮那一行），单测 `Settings.test.ets`（默认值、传给引擎）；那一页手工看。
+- **iPhone**：`testTheTwoWaysIntoTheAuxCodeAreShownWithACodeTable`、`testTheTwoWaysIntoTheAuxCodeAreFoundAndLit`（搜索），harness `testAuxCodeTypedStraightOn`。
