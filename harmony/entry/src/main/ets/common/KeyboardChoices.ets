@@ -1,54 +1,25 @@
-// An input method's keyboards as the settings page and the keyboard's 选键盘 list them: the app's, then the user's
-// layouts turned on for it; each its value (a layout's id after CUSTOM) and name.
-import { boardChoices } from 'libyoumo_ohos.so';
-import { ENGLISH, optionIn, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME } from './InputMethods';
-import { CUSTOM, drawnSaid, FULL, keyboardOf as storedOf, LayoutEntry, layoutOf, listedFor, NINE_KEYS, OWN_KEYBOARD, TABLES } from './Layouts';
-import { KEYBOARDS, Settings } from './Settings';
-
-const LUAN17_NAME = '乱序17';
+// An input method's 键盘 as the settings page and the keyboard's 选键盘 show it: which there are, the one set and what a
+// choice stores are the engine's library's (LayoutPage), as iOS's.
+import { KeyboardChoice, KeyboardChoices, LayoutPage } from 'libyoumo_ohos.so';
+import { ENGLISH, PINYIN, SHUANGPIN } from './InputMethods';
+import { LayoutChoice, layoutSettings, TABLES } from './Layouts';
 
 // the input method's slot among the layouts' (SLOTS), a 码表 its own; undefined for one with no choice here
 export function slotOf(im: string): string | undefined {
   return im === PINYIN ? 'pinyin' : im === SHUANGPIN ? 'shuangpin' : im === ENGLISH ? 'english' : TABLES.has(im) ? im : undefined;
 }
 
-// 双拼 under 乱序17: no keyboard of the app's to choose but its own
-function own17(s: Settings, slot: string): boolean {
-  return slot === 'shuangpin' && optionIn(s.options, SHUANGPIN_SCHEME) === OWN_KEYBOARD;
-}
-
-export function keyboardsOf(s: Settings, slot: string, layouts: LayoutEntry[]): string[][] {
-  const of = boardChoices(slot === 'pinyin' ? PINYIN : slot === 'shuangpin' ? SHUANGPIN : slot === 'english' ? ENGLISH : slot, optionIn(s.options, SHUANGPIN_SCHEME));
-  const own = listedFor(s, slot, layouts).map((e: LayoutEntry) => [`${CUSTOM} ${e.id}`, e.name + drawnSaid(s, [slot], e)]);
-  // a 码表's own choice stays said where its file is gone, as after a backup without it
-  const chosen = TABLES.has(slot) ? layoutOf(s, slot) : '';
-  if (chosen.length > 0 && !layouts.some((e: LayoutEntry) => e.id === chosen)) {
-    own.push([`${CUSTOM} ${chosen}`, `${chosen}（读不出，暂用内置的）`]);
-  }
-  // 乱序17's own listed only beside a user's made from it
-  const app = own17(s, slot) ? (own.length > 0 ? [[FULL, LUAN17_NAME]] : []) : KEYBOARDS.filter((k: string[]) => of.includes(k[0]));
-  return app.concat(own);
-}
-
-export function keyboardOf(s: Settings, slot: string, layouts: LayoutEntry[]): string[] {
-  const id = layoutOf(s, slot);
-  const value = id.length > 0 ? `${CUSTOM} ${id}` : storedOf(s, slot);
-  // a layout whose file is gone
-  return keyboardsOf(s, slot, layouts).find((k: string[]) => k[0] === value) ?? [FULL, own17(s, slot) ? LUAN17_NAME : '全键盘'];
+/** The 布局 page over the data directory [home] and the settings [s]; throws where the layouts cannot be listed. */
+export function layoutPageOf(home: string, s: LayoutChoice): LayoutPage {
+  return new LayoutPage(home, layoutSettings(s), s.scheme);
 }
 
 /** The keyboard in use and the others to change to; empty where there is no other. */
-export function keyboardLine(all: string[][], now: string): string {
-  const used = all.find((k: string[]) => k[0] === now);
-  if (used === undefined || all.length < 2) {
+export function keyboardLine(k: KeyboardChoices | null): string {
+  const used = k?.choices.find((c: KeyboardChoice) => c.value === k.now);
+  if (k === null || used === undefined || k.choices.length < 2) {
     return '';
   }
-  const others = all.filter((k: string[]) => k[0] !== now).map((k: string[]) => k[1]).join('、');
-  return `${used[1]}，可换${/^[ -~]/.test(others) ? ' ' : ''}${others}`;
-}
-
-/** Whether [slot]'s keyboard is the nine keys, the app's or a user's layout of their family: 九键's rows are for it. */
-export function onNineKeys(s: Settings, slot: string, layouts: LayoutEntry[]): boolean {
-  const id = layoutOf(s, slot);
-  return id.length > 0 ? layouts.find((e: LayoutEntry) => e.id === id)?.layout?.family === 'nine' : storedOf(s, slot) === NINE_KEYS;
+  const others = k.choices.filter((c: KeyboardChoice) => c.value !== k.now).map((c: KeyboardChoice) => c.name).join('、');
+  return `${used.name}，可换${/^[ -~]/.test(others) ? ' ' : ''}${others}`;
 }

@@ -878,6 +878,7 @@ export default function keySwipesHarnessTest() {
         h.type('ni');
       }
       act('keyboard', () => {});
+      KEYBOARD_PICKER.open();
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
       if (typed() !== '你好你好||false') {

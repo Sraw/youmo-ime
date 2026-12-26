@@ -5,12 +5,13 @@ import { common } from '@kit.AbilityKit';
 import { picker } from '@kit.CoreFileKit';
 import { inputMethod } from '@kit.IMEKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { guideKeyboards, guideMethods, GuideSaid, readLayout, SchemeRow } from 'libyoumo_ohos.so';
+import { guideKeyboards, guideMethods, GuideSaid, LayoutPut, readLayout, SchemeRow } from 'libyoumo_ohos.so';
 import { BaseShelf } from '../common/BaseShelf';
 import { GuideAsk, GuideTurn, GuideWalk, neverAgain, picksNow } from '../common/Guide';
 import { pinyinLayout } from '../common/GuideLayout';
 import { imeCurrent, imeReady, pickKeyboard, Ready, turnOnKeyboard } from '../common/ImeReady';
 import { HOME_PAGE, nameOf, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, WUBI, WUBI_PINYIN } from '../common/InputMethods';
+import { layoutPageOf } from '../common/KeyboardChoices';
 import { kindOf } from '../common/OpenedKind';
 import { CUSTOM, layoutsIn, LayoutWrite, OWN_KEYBOARD } from '../common/Layouts';
 import { nameOf as fileName, OpenedFiles, pageFor } from '../common/OpenedFiles';
@@ -164,8 +165,10 @@ struct Guide {
       return;
     }
     if (by > 0 && walk.page === 'ims' && !skipping) {
-      const puts = walk.writes();
+      let puts: [string, string | boolean][] = [];
       try {
+        puts = walk.writes((keyboard: string) => layoutPageOf(store.dataFiles.home(), store.read()).choose(PINYIN, keyboard)
+          .map((w: LayoutPut): [string, string | boolean] => [w.key, w.value]));
         await this.put(puts);
       } catch (e) {
         hilog.error(0x5970, 'youmo', 'guide: %{public}s', (e as Error).message);

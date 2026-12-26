@@ -650,7 +650,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     });
     s.numberLayout = text(app, NUMBER_LAYOUT);
     s.symbolsLayout = text(app, SYMBOLS_LAYOUT);
-    s.layoutsOffered = text(app, LAYOUTS_OFFERED);
+    s.layoutsOffered = text(keys, LAYOUTS_OFFERED);
     s.layoutsGen = time(app, LAYOUTS_GEN);
     s.normalTheme = ThemeChoice.of(text(app, NORMAL_THEME), DEFAULT_NORMAL);
     s.lightTheme = ThemeChoice.of(text(app, LIGHT_THEME), DEFAULT_LIGHT);
