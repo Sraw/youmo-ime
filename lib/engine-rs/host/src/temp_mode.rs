@@ -70,11 +70,17 @@ pub struct TempCandidate {
     comment: TempComment,
     pub selectable: bool,
     pub as_is: bool,
+    /// The variables text `text` was filled in from.
+    pub template: Option<String>,
 }
 
 impl TempCandidate {
     pub fn new(text: Text, comment: TempComment, selectable: bool, as_is: bool) -> Self {
-        Self { text, comment, selectable, as_is }
+        Self { text, comment, selectable, as_is, template: None }
+    }
+
+    pub fn of(self, template: Option<String>) -> Self {
+        Self { template, ..self }
     }
 
     pub fn comment(&self) -> Text {

@@ -81,7 +81,7 @@ impl PopupEditor {
             return false;
         }
         match mark {
-            ItemMark::Variables => true,
+            ItemMark::Variables => command_in(item).is_none(),
             ItemMark::AsIs => can_keep_as_is(item, keys),
             ItemMark::Press => can_press(item),
         }

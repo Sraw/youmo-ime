@@ -219,7 +219,7 @@ class CustomKeyboardTest {
             EngineState.shuangpinHints = mapOf("sp-hint:a" to "a", "sp-hint:b" to "in", "sp-hint:c" to "ao")
             val t9 = T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = false, custom = "${nine.id}@${nine.stamp}").laidOut()
             t9.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
-            t9.catchUpMinute()
+            t9.catchUpMoment()
             assertEquals("ABC\na in ao", labelOf(t9, "2"))
         } finally {
             EngineState.shuangpinHints = was

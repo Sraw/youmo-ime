@@ -13,7 +13,7 @@ final class QuickInputHarnessTests: HarnessCase {
     private func phrases(_ all: [(key: String, content: String, note: String, folder: String)]) throws {
         let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
         for p in all {
-            XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: p.key, content: p.content, note: p.note, folder: p.folder),
+            XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: p.key, content: p.content, note: p.note, folder: p.folder, variables: false),
                                        now: ClipStore.now))
         }
     }

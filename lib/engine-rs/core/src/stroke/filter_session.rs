@@ -694,6 +694,11 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.at(index).and_then(|k| self.session.looked_up(k))
     }
 
+    fn template(&mut self, index: i32) -> Option<String> {
+        let at = if self.filtering() { self.at(index)? } else { index };
+        self.session.template(at)
+    }
+
     fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
         // a candidate's own hint is none of them
         let f = self.filter.as_ref().filter(|f| !hint.is_empty() && u16s(&f.aux_hint(text)) == hint);

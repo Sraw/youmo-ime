@@ -24,8 +24,8 @@ impl KeyResolving {
     }
 
     #[napi(catch_unwind)]
-    pub fn fills_in(&self) -> bool {
-        self.0.fills_in()
+    pub fn drawn_templates(&mut self) -> Vec<String> {
+        self.0.drawn_templates()
     }
 
     #[napi(catch_unwind)]
@@ -75,8 +75,19 @@ pub fn scroll_cells(
     composing: bool,
     punctuation: HashMap<String, String>,
     password: bool,
+    clock: f64,
 ) -> Option<Vec<ScrollCell>> {
-    key_resolving::scroll_cells(&store, &kind, list.as_deref(), &field, &ime, composing, &punctuation, password)
+    key_resolving::scroll_cells(
+        &store,
+        &kind,
+        list.as_deref(),
+        &field,
+        &ime,
+        composing,
+        &punctuation,
+        password,
+        clock as i64,
+    )
 }
 
 /// A scroll column's long press menu on `list`'s item at `index` of [store]: `front`, `edit`, `remove`.

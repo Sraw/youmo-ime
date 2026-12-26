@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.core.CoreLog
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
+import org.fcitx.fcitx5.android.engine.rs.ffi.customPhraseForm
+import org.fcitx.fcitx5.android.engine.rs.ffi.customPhraseValue
 import org.fcitx.fcitx5.android.engine.rs.ffi.textVariablesExpand
 import java.util.Calendar
 
@@ -16,6 +18,12 @@ object RustTextVariables : TextVariables.Fill {
     private var said = false
 
     override fun at(template: String, now: Calendar): String = orAsWritten(template) { textVariablesExpand(template.wellFormed(), clockNumber(now)) }
+
+    /** A custom phrase's [value] as its editor shows it, and whether 使用变量 is ticked. */
+    fun phraseForm(value: String): Pair<String, Boolean> = customPhraseForm(value.wellFormed()).let { it.text to it.ticked }
+
+    /** What the editor's text is stored as. */
+    fun phraseValue(text: String, ticked: Boolean): String = customPhraseValue(text.wellFormed(), ticked)
 
     internal fun orAsWritten(template: String, fill: () -> String): String = try {
         fill()

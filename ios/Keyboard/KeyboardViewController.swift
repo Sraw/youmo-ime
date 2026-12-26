@@ -291,6 +291,7 @@ final class KeyboardViewController: UIInputViewController {
         // put away before: no viewWillDisappear comes to tell it
         if view.window == nil, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), false) }
         panels.hostLeaves(background: background)
+        if background { keys.live.seen(false) }
         // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
         turn.drop([.backspace])
@@ -338,6 +339,7 @@ final class KeyboardViewController: UIInputViewController {
         if let leaving { SceneView.numberPad.hostBack(leaving: leaving.which) }
         leaving = nil
         if Typing.shared.owned(by: self) { addresses.resume() }
+        keys.live.seen(keys.window != nil)
         guard view.window != nil else { return }
         turn.run { [weak self] in
             guard let self, !self.anotherField(), self.fieldLeft else { return }
@@ -362,6 +364,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         // here and not as it is put away: the last controller may hear of that after this one's field started
         SceneView.numberPad.hidden()
+        keys.live.seen(keys.window != nil)
         Self.lastCommit.forget()
         leaving = nil
         turn.run { [weak self] in self?.startField() }

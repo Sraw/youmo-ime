@@ -22,9 +22,9 @@ class QuickPhraseUatTest {
     @get:Rule
     val fileErrors = UserFileErrors()
 
-    private val gh = RsQuickPhraseEntry("gh", "https://github.com/Sraw/youmo-ime", "", "")
-    private val addr = RsQuickPhraseEntry("addr", "北京市海淀区\n3 号楼 502", "", "")
-    private val invoice = RsQuickPhraseEntry("fp", "发票", "", "")
+    private val gh = RsQuickPhraseEntry("gh", "https://github.com/Sraw/youmo-ime", "", "", false)
+    private val addr = RsQuickPhraseEntry("addr", "北京市海淀区\n3 号楼 502", "", "", false)
+    private val invoice = RsQuickPhraseEntry("fp", "发票", "", "", false)
 
     private fun replay(im: String = InputMethodCatalog.PINYIN, vararg mine: RsQuickPhraseEntry = arrayOf(gh, addr)) =
         HostReplay(im = im, quickPhrases = mine.toList())

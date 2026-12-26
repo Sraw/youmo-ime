@@ -40,6 +40,15 @@ pub trait EngineHost {
     /// None if [im] has no session yet.
     fn candidates(&mut self, im: &str, from: i32, count: i32) -> Vec<Choice>;
     fn offers(&mut self, im: &str, index: i32) -> Offers;
+    /// [count] candidates' variables texts from the [from]th (`Session::template`), None for one of none; empty where
+    /// none has any.
+    fn templates(&mut self, _im: &str, _from: i32, _count: i32) -> Vec<Option<String>> {
+        Vec::new()
+    }
+    /// [template] as it is now.
+    fn filled(&mut self, _template: &str) -> Option<String> {
+        None
+    }
     fn settings(&mut self, settings: EngineSettings);
     /// The management door (`Engines.learning`): [op] in [im], the input method in use (None: the settings).
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult;
@@ -954,6 +963,17 @@ impl EngineHost for Engines<'_> {
 
     fn offers(&mut self, im: &str, index: i32) -> Offers {
         Engines::offers(self, im, index)
+    }
+
+    fn templates(&mut self, im: &str, from: i32, count: i32) -> Vec<Option<String>> {
+        let name = self.shown_session(im);
+        let Some(s) = self.desk.sessions.get_mut(&name) else { return Vec::new() };
+        let found: Vec<_> = (0..count).map(|i| s.template(from.saturating_add(i))).collect();
+        if found.iter().any(Option::is_some) { found } else { Vec::new() }
+    }
+
+    fn filled(&mut self, template: &str) -> Option<String> {
+        self.parts.clock.typed(template)
     }
 
     fn settings(&mut self, settings: EngineSettings) {

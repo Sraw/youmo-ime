@@ -11,7 +11,10 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     let header = UIStackView()
 
     private let list = UITableView(frame: .zero, style: .plain)
+    // what each says now is asked only of those of variables in sight
     private var items: [CandidateRead] = []
+    /// What keeps phrases of variables current, and what the [index]th of the list says now.
+    var live: (variables: LiveVariables, now: (_ index: Int) -> String?)?
     private let colors: [String: UInt32]
     private var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private var engine: QuickFolders = .none
@@ -94,6 +97,7 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         done = false
         more(near: -1)
         list.reloadData()
+        tellSoon()
         paintTabs()
     }
 
@@ -141,14 +145,40 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         more(near: -1)
         list.reloadData()
         list.setContentOffset(.zero, animated: false)
+        tellSoon()
         paintTabs()
     }
 
     // the whole list's [count] from the [from]th row shown: a folder's by their places in it
     private func page(_ from: Int, _ count: Int) -> [CandidateRead] {
         guard let rows else { return fetch(from, count) }
-        return rows.dropFirst(from).prefix(count).compactMap { fetch($0, 1).first }
+        return rows.dropFirst(from).prefix(count).map { fetch($0, 1).first ?? CandidateRead(text: "", readings: [], hint: "", live: nil) }
     }
+
+    // the rows are made at the next layout
+    private func tellSoon() {
+        guard items.contains(where: { $0.live != nil }) else { return tellLive() }
+        DispatchQueue.main.async { [weak self] in
+            self?.list.layoutIfNeeded()
+            self?.tellLive()
+        }
+    }
+
+    // the rows in sight said as they are now, none of them moved
+    private func tellLive() {
+        guard let live, window != nil else { return }
+        let clock = LiveVariables.clock()
+        let seen = (list.indexPathsForVisibleRows ?? []).filter { items.indices.contains($0.row) && items[$0.row].live != nil }
+        for at in seen {
+            guard let cell = list.cellForRow(at: at), var c = cell.contentConfiguration as? UIListContentConfiguration,
+                  let text = live.now(index(at.row)), text != c.text else { continue }
+            c.text = text
+            cell.contentConfiguration = c
+        }
+        live.variables.show("quick", seen.compactMap { items[$0.row].live?.template }, clock: clock) { [weak self] in self?.tellLive() }
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) { tellLive() }
 
     // a row's place in the whole list, which a tap goes by
     private func index(_ row: Int) -> Int { rows?[row] ?? row }
@@ -172,7 +202,7 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         let cell = v.dequeueReusableCell(withIdentifier: "row", for: at)
         var c = cell.defaultContentConfiguration()
         let note = items[at.row].hint
-        c.text = items[at.row].text
+        c.text = items[at.row].live == nil ? items[at.row].text : live?.now(index(at.row)) ?? items[at.row].text
         c.textProperties.numberOfLines = 4
         c.textProperties.color = color("keyText", .label)
         c.secondaryText = note.isEmpty ? nil : note

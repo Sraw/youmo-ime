@@ -426,7 +426,7 @@ fn slots(scene: &Scene, env: &Env) -> String {
                 let label = scroll_lists::label(id, item, env.input.ime.as_deref(), &env.texts.punctuation);
                 let command = match item {
                     ScrollItem::Command(key) => Some(key.as_str()),
-                    ScrollItem::Text { .. } => None,
+                    ScrollItem::Text { .. } | ScrollItem::Variables(_) => None,
                 };
                 json::obj([("label", json::opt(label.as_deref())), ("command", json::opt(command))])
             }))
@@ -634,6 +634,8 @@ fn scroll_items() -> String {
                 ScrollItem::Text { text, as_is } => {
                     json::obj([("text", json::text(text)), ("asIs", as_is.to_string())])
                 }
+                // the defaults have none
+                ScrollItem::Variables(text) => json::obj([("text", json::text(text))]),
                 ScrollItem::Command(key) => json::obj([("command", json::text(key))]),
             })),
         )

@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
+import android.view.View
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -15,13 +17,13 @@ import com.google.android.material.button.MaterialButton
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
 import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
+import org.fcitx.fcitx5.android.input.LiveVariables
 import org.fcitx.fcitx5.android.ui.common.TwoLineItem
 import org.fcitx.fcitx5.android.ui.common.showTwoLineItems
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.verticalLayout
 import java.util.Calendar
 
 /** 插入变量, the preview and what is not filled in, while [on]; [shape] makes the text what is stored. */
@@ -40,7 +42,20 @@ class TextVariableHelp(
 
     private val problems = small().apply { setTextColor(ctx.styledColor(android.R.attr.colorError)) }
 
-    val view: LinearLayout = ctx.verticalLayout {
+    /** 使用变量's own tick, for a form of one text; an item's is with its other marks. */
+    val tick: CheckBox by lazy {
+        CheckBox(ctx).apply {
+            setText(R.string.text_variables_use)
+            setOnCheckedChangeListener { _, ticked -> on = ticked }
+        }
+    }
+
+    // 现在打出 goes on with the clock
+    private val live = LiveVariables()
+    private val typed = live.source(::update)
+
+    val view: LinearLayout = Watched().apply {
+        orientation = LinearLayout.VERTICAL
         add(insert, lParams())
         add(preview, lParams(matchParent))
         add(problems, lParams(matchParent))
@@ -70,12 +85,26 @@ class TextVariableHelp(
     }
 
     private fun update() {
-        if (!on) return
+        if (!on) return typed.none()
         val template = shape(field.text.toString())
-        preview.text = typedNow(ctx, template, now())
+        val at = now()
+        preview.text = typedNow(ctx, template, at)
+        typed.show(listOf(template), at)
         val said = problemsOf(ctx, template)
         problems.text = said
         problems.isVisible = said.isNotEmpty()
+    }
+
+    private inner class Watched : LinearLayout(ctx) {
+        override fun onWindowVisibilityChanged(visibility: Int) {
+            super.onWindowVisibilityChanged(visibility)
+            live.seen(visibility == VISIBLE)
+        }
+
+        // the clock's turn is no news to a screen reader
+        override fun notifySubtreeAccessibilityStateChanged(child: View, source: View, changeType: Int) {
+            if (!live.quiet) super.notifySubtreeAccessibilityStateChanged(child, source, changeType)
+        }
     }
 
     private fun choose() {

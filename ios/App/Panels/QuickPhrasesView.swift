@@ -155,7 +155,7 @@ struct QuickPhrasesView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button("添加", systemImage: "plus") {
-                    var p = QuickPhrase(key: "", content: "", note: "", folder: "")
+                    var p = QuickPhrase(key: "", content: "", note: "", folder: "", variables: false)
                     if case .folder(let f) = shelf { p.folder = f }
                     editing = Editing(old: nil, phrase: p)
                 }
@@ -227,6 +227,7 @@ struct QuickPhrasesView: View {
             HStack {
                 Text(p.key.isEmpty ? "（没有关键词）" : p.key).foregroundStyle(p.key.isEmpty ? Color.red : .primary)
                 Text(p.note).foregroundStyle(.secondary)
+                if p.variables { Text("变量").font(.footnote).foregroundStyle(Color.accentColor) }
             }
             Text(p.content).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
         }
@@ -321,6 +322,8 @@ struct QuickPhraseEditor: View {
             }
             Section("内容") {
                 GrowingField("内容", text: $phrase.content).lines(3...10).accessibilityIdentifier("quickContent")
+                Toggle("使用变量", isOn: $phrase.variables).accessibilityIdentifier("quickVariables")
+                if phrase.variables { TextVariableHelp(text: $phrase.content) }
             }
             Section("注释（可空，显示在候选里内容旁边）") {
                 TextField("注释", text: $phrase.note).accessibilityIdentifier("quickNote")

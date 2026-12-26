@@ -16,6 +16,8 @@ object! {
         pub content: String,
         pub note: String,
         pub folder: String,
+        /// 使用变量.
+        pub variables: bool,
     }
 }
 
@@ -53,13 +55,14 @@ object! {
 
 impl From<QuickPhraseEntry> for QuickPhrase {
     fn from(e: QuickPhraseEntry) -> Self {
-        Self { key: e.key, content: e.content, note: e.note, folder: e.folder }
+        Self { key: e.key, content: e.content, note: e.note, folder: e.folder, variables: e.variables }
     }
 }
 
 impl From<QuickPhrase> for QuickPhraseEntry {
     fn from(e: QuickPhrase) -> Self {
-        Self { key: e.key, content: e.content, note: e.note, folder: e.folder }
+        let (key, content, note, folder) = (e.key, e.content, e.note, e.folder);
+        Self { key, content, note, folder, ..Self::default() }.ticked(e.variables)
     }
 }
 
@@ -202,7 +205,7 @@ impl Phrases {
                 return (not("already"), false, true);
             }
             let folder = all.mine.folders.iter().find(|f| *f == folder).cloned().unwrap_or_default();
-            let phrase = QuickPhrase { key: String::new(), content: text.into(), note: note.into(), folder };
+            let phrase = QuickPhrase { key: String::new(), content: text.into(), note: note.into(), folder, variables: false };
             let saved = all.put(None, phrase.clone().into(), now);
             (SavedPhrase { said: "saved".into(), phrase: Some(phrase) }, saved, true)
         })

@@ -532,10 +532,7 @@ fn asides<'d>(s: &EngineSettings, parts: &Parts<'d>, habits: bool) -> (OfWord<'d
         let book: OnceCell<PhraseBook> = OnceCell::new();
         phrases = Box::new(move |w: &str| {
             let book = book.get_or_init(|| lexicon.borrow().phrases(habits));
-            book.built_ins_of(w, || {
-                let [y, mo, d, h, mi, sec] = clock.now.get();
-                Now::new(y, mo, d, h, mi, sec)
-            })
+            book.built_ins_of(w, || clock.calendar()).into_iter().map(|o| clock.fill(o)).collect()
         });
     }
     (emoji, symbols, phrases)
@@ -642,6 +639,10 @@ impl Session for MadeOnUse<'_> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.made().and_then(|m| m.looked_up(index))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.made().and_then(|m| m.template(index))
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
@@ -1422,6 +1423,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.lent(|s| s.looked_up(index))
+    }
+
+    fn template(&mut self, index: i32) -> Option<String> {
+        self.lent(|s| s.template(index))
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {

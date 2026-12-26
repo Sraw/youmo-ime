@@ -8,7 +8,7 @@ use std::cell::LazyCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use youmo_engine::phrase::{Now, TextVariables};
+use youmo_engine::phrase::{Now, Rate, TextVariables};
 use youmo_scene::categories::is_letter;
 use youmo_scene::engine::env::MarkSettings;
 use youmo_scene::engine::mark_content::MarkContent;
@@ -44,9 +44,8 @@ pub struct KeyState {
     pub spots: Spots,
     /// Where left's and right's marks go.
     pub side_spots: (At, At),
-    /// The minute where the user's lists or slots fill in variables ([KeyResolver::fills_in]), else 0: a new minute is a
-    /// new state.
-    pub minute: i64,
+    /// By [KeyResolver::rate]: another moment is a new state.
+    pub moment: i64,
     /// A command's short name by the app's language, for a slot drawn as text.
     pub command_texts: Arc<OMap<KeyCommand, String>>,
     pub beside_one: BesideOne,
@@ -72,6 +71,18 @@ impl BesideOne {
     }
 }
 
+impl KeyState {
+    fn draws(&self, way: Way) -> bool {
+        let at = match way {
+            Way::Up => self.spots.symbol,
+            Way::Down => self.spots.shortcut,
+            Way::Left => self.side_spots.0,
+            Way::Right => self.side_spots.1,
+        };
+        self.ways.on(way) && at != At::None
+    }
+}
+
 impl Default for KeyState {
     fn default() -> Self {
         Self {
@@ -82,7 +93,7 @@ impl Default for KeyState {
             ways: Ways::BOTH,
             spots: Spots { symbol: At::SYMBOL_DEFAULT, shortcut: At::SHORTCUT_DEFAULT },
             side_spots: (At::Left, At::Right),
-            minute: 0,
+            moment: 0,
             command_texts: Arc::default(),
             beside_one: BesideOne::default(),
         }
@@ -137,8 +148,8 @@ pub struct KeyResolver {
     nodes: Arc<[(String, KeyId)]>,
     facts: HashMap<KeyId, NodeFacts>,
     clock: Clock,
-    fills_in: bool,
-    made_minute: i64,
+    rate: Rate,
+    made_moment: i64,
     // by the key, then Shift: fixed while the keyboard shows
     made: HashMap<(KeyId, bool), Option<Arc<Made>>>,
     // what follows is each made again only for another state
@@ -157,14 +168,14 @@ impl KeyResolver {
         clock: Clock,
     ) -> Self {
         Self {
-            fills_in: lists.lists().iter().any(|(_, l)| of_variables(l)) || slots.fills_in(),
+            rate: lists.lists().iter().map(|(_, l)| rate_of(l)).max().unwrap_or_default().max(slots.rate()),
             nodes: nodes.iter().map(|(name, _)| (name.clone(), KeyId::of(name))).collect(),
             facts: nodes.into_iter().map(|(name, facts)| (KeyId::of(&name), facts)).collect(),
             variant,
             lists,
             slots,
             clock,
-            made_minute: 0,
+            made_moment: 0,
             made: HashMap::new(),
             resolved_for: None,
             resolved: HashMap::new(),
@@ -173,9 +184,30 @@ impl KeyResolver {
         }
     }
 
-    /// Then [KeyState::minute] is asked for, each minute's values made anew.
-    pub fn fills_in(&self) -> bool {
-        self.fills_in
+    /// [KeyState::moment] is the second or the minute it is by this, of the user's lists and slots; `Still`: 0 for good.
+    pub fn rate(&self) -> Rate {
+        self.rate
+    }
+
+    /// The variables texts of the marks drawn, each once.
+    pub fn drawn_templates(&mut self, state: &KeyState) -> Vec<String> {
+        let mut drawn: Vec<String> = Vec::new();
+        if self.rate == Rate::Still {
+            return drawn;
+        }
+        for (_, id) in self.nodes.clone().iter() {
+            let r = self.resolve(id, state);
+            for way in Way::ALL.into_iter().filter(|&w| state.draws(w) && (w.vertical() || r.swipe.sideways)) {
+                let template = match r.swipe.slot(way) {
+                    SwipeSlot::First => r.first_template.as_ref().filter(|_| r.corner == r.first_shown),
+                    SwipeSlot::Text { variables: true, text, label } => Some(label.as_ref().unwrap_or(text)),
+                    _ => None,
+                };
+                let live = template.filter(|t| TextVariables::rate(t) != Rate::Still && !drawn.contains(t));
+                drawn.extend(live.cloned());
+            }
+        }
+        drawn
     }
 
     /// With no user setting (the editor's start, [KeyLists::set]'s).
@@ -217,10 +249,10 @@ impl KeyResolver {
     }
 
     fn resolved(&mut self, id: &KeyId, state: &KeyState) -> ResolvedKey {
-        if state.minute != self.made_minute {
+        if state.moment != self.made_moment {
             let lists = &self.lists;
             self.made.retain(|(key, _), _| !lists.get(key).is_some_and(of_variables));
-            self.made_minute = state.minute;
+            self.made_moment = state.moment;
         }
         let m = self.made(id, state.caps && of_a_letter(id));
         let letter = single(id.key());
@@ -303,8 +335,7 @@ impl KeyResolver {
         if let Some((_, readings)) = self.readings.as_ref().filter(|(of, _)| of == state) {
             return readings.clone();
         }
-        let up = state.ways.up && state.spots.symbol != At::None;
-        let down = state.ways.down && state.spots.shortcut != At::None;
+        let (up, down) = (state.draws(Way::Up), state.draws(Way::Down));
         let mut readings = OMap::new();
         for (name, id) in self.nodes.clone().iter() {
             let r = self.resolve(id, state);
@@ -540,6 +571,11 @@ const LUAN17: &str = "luan17";
 
 fn of_variables(list: &UserList) -> bool {
     list.marks.iter().any(|(_, m)| *m == ItemMark::Variables)
+}
+
+fn rate_of(list: &UserList) -> Rate {
+    let marked = list.marks.iter().filter(|(_, m)| *m == ItemMark::Variables);
+    marked.map(|(t, _)| TextVariables::rate(t)).max().unwrap_or_default()
 }
 
 fn position(items: &[Item], item: &Item) -> Option<usize> {

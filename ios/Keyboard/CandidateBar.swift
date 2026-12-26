@@ -41,6 +41,7 @@ final class CandidateBar: UIView {
     /// Over the bar's own content: the buttons of an idle one, or a panel's tabs, which hide it ([alone]).
     func cover(_ v: UIView?, alone: Bool = false) {
         self.alone = alone
+        defer { tellLive() }
         for c in [content, notices] { c.alpha = alone ? 0 : 1 }
         notices.isUserInteractionEnabled = !alone
         notices.accessibilityElementsHidden = alone
@@ -85,6 +86,7 @@ final class CandidateBar: UIView {
             line.alpha = header == nil ? 1 : 0
             line.isUserInteractionEnabled = header == nil
             line.accessibilityElementsHidden = header != nil
+            tellLive()
             guard let header else { return }
             header.translatesAutoresizingMaskIntoConstraints = false
             addSubview(header)
@@ -355,7 +357,10 @@ final class CandidateBar: UIView {
         magnifier.accessibilityIdentifier = "code-magnifier"
         list.axis = .horizontal
         list.spacing = 14
-        scroll.laidOut = { [weak self] in self?.wordsLaidOut() }
+        scroll.laidOut = { [weak self] in
+            self?.wordsLaidOut()
+            self?.tellLive()
+        }
         scroll.addSubview(list)
         codeScroll.laidOut = { [weak self] in self?.reveal() }
         codeScroll.addSubview(preedit)
@@ -778,8 +783,7 @@ final class CandidateBar: UIView {
     // 空格上屏联想词's first moments over: the one space now commits is drawn as the first
     private func light() {
         (shown.leadIn, lit) = (0, shown.lead)
-        let face = list.arrangedSubviews.lazy.compactMap { $0 as? CandidateFace }.first { $0.tag == self.lit }
-        face?.relook(look(of: lit, in: shown))
+        face(lit)?.relook(look(of: lit, in: shown))
     }
 
     private func look(of i: Int, in s: Typing.Shown, first: Bool? = nil) -> CandidateFace.Look {
@@ -901,6 +905,35 @@ final class CandidateBar: UIView {
             own.priority = .required - 1
             own.isActive = true
         }
+    }
+
+    /// What keeps candidates of variables current, and what the [index]th of the page says now.
+    var live: (variables: LiveVariables, now: (_ index: Int) -> String?)?
+
+    // those in sight said as they are now, each in its room
+    private func tellLive() {
+        guard let live else { return }
+        let hidden = alone || header != nil
+        let clock = LiveVariables.clock()
+        // the scroll's layout comes before that of the faces in it, whose frames tell which are in sight
+        if !hidden, !shown.live.isEmpty { list.layoutIfNeeded() }
+        let words = hidden || shown.live.isEmpty ? [] : shown.live.filter { w in
+            guard let f = face(Int(w.index)) else { return false }
+            return f.frame.width > 0 && f.frame.maxX > scroll.contentOffset.x && f.frame.minX < scroll.contentOffset.x + scroll.bounds.width
+        }
+        for w in words {
+            let i = Int(w.index)
+            guard let f = face(i), let text = live.now(i), text != f.accessibilityLabel else { continue }
+            let whole = CandidateWords(text, readings: [], look: f.look)
+            let hint = i < shown.hints.count && !shown.hints[i].isEmpty ? shown.hints[i] : nil
+            let beside = hint.map { Self.hintGap + ($0 as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: Self.hintSize)]).width } ?? 0
+            f.turn(i == 0 || i == shown.lead ? whole : cut(text, whole, beside: beside, room: laidFor), said: text)
+        }
+        live.variables.show("bar", words.map(\.template), clock: clock) { [weak self] in self?.tellLive() }
+    }
+
+    private func face(_ i: Int) -> CandidateFace? {
+        list.arrangedSubviews.lazy.compactMap { $0 as? CandidateFace }.first { $0.tag == i }
     }
 
     private static let hintSize: CGFloat = 13, hintGap: CGFloat = 4

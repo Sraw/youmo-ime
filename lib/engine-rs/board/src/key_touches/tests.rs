@@ -1492,6 +1492,14 @@ fn swipe(b: &mut Board, to: (f32, f32)) -> String {
 }
 
 #[test]
+fn a_bubble_of_variables_says_what_it_is_filled_in_from() {
+    let mut b = sideways(true);
+    b.touches.set_swipes("@1\tfirst-up\nfull/a.right\tvtext:$$1");
+    let took = swipe(&mut b, (1.45, 75.0));
+    assert_eq!(took, "a BubbleVariables { text: \"$1\", template: \"$$1\" }; a Text(\"$1\")");
+}
+
+#[test]
 fn a_right_swipe_types_its_text_while_right_is_on() {
     let mut b = sideways(true);
     assert_eq!(swipe(&mut b, (1.45, 75.0)), "a BubbleText(\"hi\"); a Text(\"hi\")");

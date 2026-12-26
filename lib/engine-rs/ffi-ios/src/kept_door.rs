@@ -62,6 +62,7 @@ pub struct QuickPhrase {
     pub content: String,
     pub note: String,
     pub folder: String,
+    pub variables: bool,
 }
 
 #[uniffi::remote(Record)]

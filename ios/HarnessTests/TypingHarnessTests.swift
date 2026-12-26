@@ -964,7 +964,7 @@ final class TypingHarnessTests: HarnessCase {
     func testClearOverQuickInputFromEnglish() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
         let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
-        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: "", variables: false),
                                    now: ClipStore.now))
         app.buttons["key-lang"].tap()
         h.controller.gesture(.command("quick_input"))

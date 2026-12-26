@@ -1466,8 +1466,8 @@
 ### ST-218 [P1] 「滑动列」卡片：九键列加 `#`、排到第 2 位、标「不转中文标点」，再恢复默认
 <!-- dev/design/063-number-pad-t9 -->
 - **前提**：B0-设置，拼音九键，开着中文标点。
-- **操作**：**按键字符和快捷键**，看卡片的顺序，点 **滑动列**；点「九键」那一行，勾输入框旁的 **不转中文标点**，加 `#`，长按 `#` 拖到第 2 位，确定；在测试 App 里九键没打字时滑左列点 `#`。回来点「九键」那一行，点 **恢复默认**。再点「数字键盘」那一行，看有没有 **不转中文标点** 和 **使用变量**，把项删光；最后打开 14 键的 QW，长按一项。
-- **预期**：**滑动列** 卡片在 **功能键** 前面，大卡片一类一行（九键、九键英文、数字键盘、网址、邮箱，0.7.1 起没有电话、日期时间），每行写名字和前六项；改过九键后那一行描边，卡片右上角写 1（读屏念「改过 1 类」）；键盘上 `#` 在第 2 位，键帽下边写「原样」，中文标点下打出 `#`。恢复默认后描边和角上的数没了，键盘上是 `, . ? ! … 、 : ~ @`。数字键盘那一类没有 **不转中文标点**、**使用变量**，也没有 **设为首选**；删光时 **确定** 是灰的，写「至少留一项」。长按列表（QW）里的项只点不拖。⋮ 的 **全部恢复默认** 连滑动列一起恢复，提示上的 **撤销** 连滑动列一起撤回；多选时滑动列卡片没有勾选条；↶ 不撤滑动列。
+- **操作**：**按键字符和快捷键**，看卡片的顺序，点 **滑动列**；点「九键」那一行，勾输入框旁的 **不转中文标点**，加 `#`，长按 `#` 拖到第 2 位，确定；在测试 App 里九键没打字时滑左列点 `#`。回来点「九键」那一行，点 **恢复默认**。再点「数字键盘」那一行，看有没有 **不转中文标点**、**使用变量** 和 **设为首选**，把项删光；最后打开 14 键的 QW，长按一项。
+- **预期**：**滑动列** 卡片在 **功能键** 前面，大卡片一类一行（九键、九键英文、数字键盘、网址、邮箱，0.7.1 起没有电话、日期时间），每行写名字和前六项；改过九键后那一行描边，卡片右上角写 1（读屏念「改过 1 类」）；键盘上 `#` 在第 2 位，键帽下边写「原样」，中文标点下打出 `#`。恢复默认后描边和角上的数没了，键盘上是 `, . ? ! … 、 : ~ @`。数字键盘那一类有 **使用变量**，没有 **不转中文标点** 和 **设为首选**；删光时 **确定** 是灰的，写「至少留一项」。长按列表（QW）里的项只点不拖。⋮ 的 **全部恢复默认** 连滑动列一起恢复，提示上的 **撤销** 连滑动列一起撤回；多选时滑动列卡片没有勾选条；↶ 不撤滑动列。
 - **JVM**：`PopupOverridesFragmentTest$ScrollLists.theScrollListsAreACardBeforeTheFunctionKeysARowEach`、`.onlyTheNineKeysListsOfferNotConvertingAndNoneLeftCannotBeKept`、`.aLongPressEditorsItemsAreNotHeld`、`.aListIsPutBackAloneOrWithEverythingByResetAll`、`.undoAfterResetAllBringsTheScrollListsBackToo`；拖动本身（`View.startDragAndDrop`）Robolectric 发不出，排序规则见 engine-binding `RustListEditorTest.aDraggedItemGoesWhereItIsDropped`；键盘上打出的样子在设备上看。
 
 ### ST-219 [P1] 数字键盘列加命令「复制」和文字 `copy`
@@ -2621,3 +2621,23 @@
 - **预期**：拼音写「全键盘，可换 18 键、14 键……」，换了以后写「九键，可换全键盘……」；五笔只有一种键盘，不写；双拼用小鹤时写，用乱序17 时不写。
 - **鸿蒙**：设备脚本（双拼那一步手工看）；那一行怎么写由单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others` 断言。
 - **iOS**：单测 testTheKeyboardsLineSaysTheOneInUseAndTheOthers。
+
+### ST-690 [P0] [共用] 以前存的 `$`、`#`、`##`、`【…】` 升级后一个字不变
+- **前提**：0.7.3 和 0.8.0 存的自定义短语、快速输入、滑动列，内容里有 `$year`、`#$year年`、`#标签`、`##`、`【变量】` 这些。
+- **操作**：升级，每一条不改就存一次；再看文件和打出来的字。
+- **预期**：文件一个字节不变，打出来的和以前一样；`#$year年` 算勾了 **使用变量**、`#` 不算在文字里，别的都不勾。
+- **JVM**：`cargo test`：`replay/tests/variables_kept.rs` 的 `quick_input_entries_of_older_versions_stay_as_they_are`、`custom_phrases_of_older_versions_stay_as_they_are_opened_and_saved_in_the_editor`、`sliding_columns_of_older_versions_stay_as_they_are`。
+
+### ST-691 [P1] [共用] 快速输入的「使用变量」：导出、导入、改名目录后还在
+- **前提**：快速输入里一条勾了 **使用变量**，放在一个目录里。
+- **操作**：给目录改名；导出，删掉这一条，再导入；不删再导入一次。
+- **预期**：勾一直在；已经有同样一条时不多出一条，勾照手机上的。
+- **JVM**：`cargo test`：`replay/tests/variables_kept.rs` 的 `an_import_and_a_folder_change_leave_the_tick_and_a_mark_without_its_entry_is_nothing`。
+
+### ST-692 [P1] 滑动列的「使用变量」
+- **前提**：**按键字符和快捷键 → 滑动列**。
+- **操作**：点「数字键盘」，勾 **使用变量**，写 `$year年$month月$day日`，看下面，添加，确定。九键那一类里先勾 **不转中文标点** 再勾 **使用变量**。
+- **预期**：写着「现在打出：…」，加成一项、下面标「变量」；键盘的左列显示今天的日期，点了打出它。两个勾只能勾一个。退回 0.8.0 时五类显示自带的、只能看，升回来都在。
+- **JVM**：`PopupOverridesFragmentTest$ScrollLists.everyListTakesATextOfVariablesToldAsItIsNow`；`cargo test`：`board/tests/live_variables.rs` 的 `a_columns_editor_ticks_variables_where_there_are_any`。
+- **鸿蒙**：harness `VariablesHarness/aColumnsEditorTakesVariables`。
+- **iOS**：单测 testAColumnTakesATextOfVariables。

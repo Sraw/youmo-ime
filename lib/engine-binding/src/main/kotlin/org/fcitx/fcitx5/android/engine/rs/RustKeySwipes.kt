@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.input.keyboard.LongPopup
 import org.fcitx.fcitx5.android.input.keyboard.SpaceCursor
 import org.fcitx.fcitx5.android.input.keyboard.SwipeFirst
 import org.fcitx.fcitx5.android.input.keyboard.SwipeKey
+import org.fcitx.fcitx5.android.input.keys.LiveText
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
@@ -98,8 +99,8 @@ class RustKeySwipes<F : SwipeFirst>(
         when (answer and SHOWS) {
             DISMISS -> port.dismiss(target.ref)
             SHOWS_OWN -> port.previewUpdate(target.ref, content)
-            SHOWS_FIRST -> key.first?.let { port.previewUpdate(target.ref, it.preview(alternative), shown = it.kind == SwipeFirst.Kind.Output) }
-            SHOWS_SHORTCUT -> port.previewUpdate(target.ref, label(shortcut(key, answer shr SHOWS_WAY_SHIFT)), words = true)
+            SHOWS_FIRST -> key.first?.let { port.previewUpdate(target.ref, it.preview(alternative), shown = it.kind == SwipeFirst.Kind.Output, live = it.live) }
+            SHOWS_SHORTCUT -> shortcut(key, answer shr SHOWS_WAY_SHIFT).let { port.previewUpdate(target.ref, label(it), words = true, live = live(it)) }
             SHOWS_SELECT -> port.previewUpdate(target.ref, port.commandLabel(KeyCommand.SwipeSelect), words = true)
         }
     }
@@ -115,6 +116,9 @@ class RustKeySwipes<F : SwipeFirst>(
         is KeyShortcut.Press -> "${shortcut.c}"
         KeyShortcut.None -> ""
     }
+
+    private fun live(shortcut: KeyShortcut): LiveText? =
+        (shortcut as? KeyShortcut.Text)?.takeIf { it.variables }?.let { LiveText(it.text) { filled(it) } }
 
     // the bubble's text with variables, filled in once a second: each Move asks
     private var filledOf: KeyShortcut.Text? = null
