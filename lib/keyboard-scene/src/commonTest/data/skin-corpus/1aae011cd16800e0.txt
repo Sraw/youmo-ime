@@ -16,25 +16,25 @@ xml	3515
     <color name="bar" value="#eeeeee"/>
     <color name="keyboard" value="#eeeeee"/>
     <color name="key" value="#eeeeee"/>
-    <color name="keyText" value="#eeeeee"/>
+    <color name="keyText" value="#111111"/>
     <color name="candidateText" value="#aa0000"/>
     <color name="candidateLabel" value="alpha(#aa0000, 70%)"/>
     <color name="candidateComment" value="alpha(#aa0000, 70%)"/>
     <color name="altKey" value="#eeeeee"/>
-    <color name="altKeyText" value="#eeeeee"/>
+    <color name="altKeyText" value="#111111"/>
     <color name="accentKey" value="#eeeeee"/>
-    <color name="accentKeyText" value="#eeeeee"/>
+    <color name="accentKeyText" value="#111111"/>
     <color name="keyPressHighlight" value="#1f000000"/>
     <color name="keyShadow" value="#33000000"/>
     <color name="popupBackground" value="#eeeeee"/>
     <color name="popupText" value="#eeeeee"/>
     <color name="spaceBar" value="#eeeeee"/>
-    <color name="divider" value="alpha(#eeeeee, 12%)"/>
+    <color name="divider" value="alpha(#111111, 12%)"/>
     <color name="clipboardEntry" value="#eeeeee"/>
     <color name="genericActiveBackground" value="#333333"/>
     <color name="genericActiveForeground" value="#ffffff"/>
     <color name="keyBorder" value="transparent"/>
-    <color name="keyHint" value="alpha(#eeeeee, 60%)"/>
+    <color name="keyHint" value="alpha(#111111, 60%)"/>
     <color name="toolbarIcon" value="#aa0000"/>
     <color name="first" value="#333333"/>
   </colors>
@@ -44,7 +44,7 @@ xml	3515
   <style select="key" radius="5dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="3dp 2dp"/>
   <style select="@compact key" inset="1dp 2dp"/>
   <style select="key:pressed" overlay="@keyPressHighlight"/>
-  <style select="key" fill="#eeeeee" color="#eeeeee"/>
+  <style select="key" fill="#eeeeee" color="#111111"/>
   <style select="key:pressed" fill="#eeeeee" overlay="@keyPressHighlight" color="#333333"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="candidate" color="@candidateText"/>

@@ -108,11 +108,11 @@ class SkinWiringTest {
             assertEquals(direct.layouts, twice.layouts)
             assertEquals(direct.files.map { it.name }, twice.files.map { it.name })
         }
-        // a download's one folder is taken off where no reader takes the names as they are, and only once
+        // a download's folders are taken off where no reader takes the names as they are
         val wrapped = florisFiles().mapKeys { "repo-main/${it.key}" }
         assertEquals(florisFiles().keys, SkinConverter.open(wrapped, platform).keys)
         val twiceWrapped = florisFiles().mapKeys { "a/b/${it.key}" }
-        assertEquals(Reason.UNKNOWN, reason(twiceWrapped))
+        assertEquals(florisFiles().keys, SkinConverter.open(twiceWrapped, platform).keys)
     }
 
     @Test
@@ -140,10 +140,7 @@ class SkinWiringTest {
         assertEquals("Sea Breeze", convert(SkinFixtures.baidu().also { it["x"] = proto; it["x.zip"] = proto }, "a.bds").name)
         assertEquals(Reason.UNSUPPORTED to SkinFormat.APK, unsupported(mapOf("AndroidManifest.xml" to proto, "resources.arsc" to proto)))
         assertEquals(Reason.UNSUPPORTED to SkinFormat.APK, unsupported(mapOf("classes.dex" to proto), "theme.apk"))
-        // a Sogou own-made skin: settings by screen width and no keys' places, said so rather than no keyboard
-        val diy = mapOf("phoneTheme.ini" to text("[General]\n"), "1080/skin.ini" to text("[General]\n"), "1080/0.png" to proto)
-        assertEquals(Reason.UNSUPPORTED to SkinFormat.SOGOU_DIY, unsupported(diy))
-        assertEquals(Reason.NO_KEYBOARD, reason(diy - "1080/skin.ini"))
+        assertEquals(Reason.UNSUPPORTED to SkinFormat.CANG, unsupported(mapOf("light/pinyin_26.yaml" to text("a: 1")), "a.hskin"))
         // by its name alone, before it is read
         assertEquals(SkinFormat.APK, SkinConverter.unsupported("x.apk", emptySet()))
         assertEquals(null, SkinConverter.unsupported("x.zip", emptySet()))
@@ -156,7 +153,13 @@ class SkinWiringTest {
     @Test
     fun theReadersInOrder() {
         val readers = SkinConverter.READERS.map { (accepts, _) -> accepts }
-        val skins = listOf(SkinFixtures.sogou(), SkinFixtures.baidu(), BaiduFixtures.bda(), florisFiles(), mapOf("a.trime.yaml" to text(TrimeFixtures.base)), XunfeiFixtures.store())
+        val none = ByteArray(0)
+        val made = mapOf("phoneTheme.ini" to none, "1080/skin.ini" to none)
+        val template = mapOf("info.ini" to none, "1080/style.ini" to none, "1080/image.ini" to none)
+        val skins = listOf(
+            SkinFixtures.sogou(), made, SkinFixtures.baidu(), BaiduFixtures.bda(), florisFiles(), mapOf("a.trime.yaml" to text(TrimeFixtures.base)),
+            XunfeiFixtures.store(), template,
+        )
         // each skin taken by its own reader only
         for ((i, s) in skins.withIndex()) assertEquals(listOf(i), readers.indices.filter { readers[it](s.keys) }, "skin $i")
         assertContains(convert(BaiduFixtures.bda(), "a.bda").themeXml, "<theme")

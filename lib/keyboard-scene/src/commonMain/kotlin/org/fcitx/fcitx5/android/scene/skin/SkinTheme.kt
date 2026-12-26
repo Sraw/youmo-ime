@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.theme.Values
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -26,6 +27,7 @@ class SkinTheme(
     private val decode: (ByteArray) -> Pixels?,
     private val fallbackName: String,
     private val layoutSources: LayoutCheck.Sources? = null,
+    private val platform: SkinPlatform? = null,
 ) {
     private val files = LinkedHashMap<String, SkinOutput>()
     private var uses063 = false
@@ -33,8 +35,10 @@ class SkinTheme(
     // a key's mark colours, after the shared `key mark` (as specific as `key mark`, they come later)
     private val marks = ArrayList<Pair<String, String>>()
 
-    // written once, whichever keys have it (Baidu's styles share an atlas's tiles)
-    private val written = HashMap<SkinFill.Image, String>()
+    // a picture ([Pixels] by identity: the reader's one copy of it) as it is stretched: written once, whichever keys have it
+    private data class Drawn(val pixels: Pixels, val insets: Pixels.Box?, val px: Double)
+
+    private val written = HashMap<Drawn, String>()
 
     // a second version's board kept only as its dark picture, made small as it is read: two boards in memory at most
     private fun readLooks(): Pair<Map<Variant, SkinLook>, Pixels?> {
@@ -51,9 +55,30 @@ class SkinTheme(
                 }
                 // ⏎ is a function key to every skin's own app; to a theme `key.function` is not it, and `key` would be
                 it.keys["key.function"]?.let { function -> it.keys.getOrPut("key.enter") { function } }
+                legible(it)
             }
         }
         return looks to darkPicture
+    }
+
+    // a word that is all but its ground's colour (a skin whose own app draws it in another): the letters', else black or white
+    private fun legible(look: SkinLook) {
+        val board = look.boardColor?.let(::opaque) ?: DEFAULT_BOARD
+        val bar = look.barColor?.let(::opaque) ?: board
+        fun on(fill: Int?, under: Int) = fill?.let { over(it, under) } ?: under
+        fun read(c: Int, ground: Int) = contrast(over(c, ground), ground) >= MIN_CONTRAST
+        fun seen(ground: Int, vararg colors: Int?): Int =
+            colors.firstOrNull { it != null && read(it, ground) } ?: if (contrast(WHITE, ground) >= contrast(NEAR_BLACK, ground)) WHITE else NEAR_BLACK
+        val letters = look.keys["key"]?.color
+        for (k in look.keys.values) {
+            val c = k.color ?: letters ?: continue
+            val ground = on(fillColor(k.fill), board)
+            // one wholly transparent is a word the skin hides
+            if (!k.drawn && c ushr 24 != 0 && !read(c, ground)) k.color = seen(ground, letters)
+        }
+        val first = look.first ?: return
+        val ground = on(look.firstFill, bar)
+        if (!read(first, ground)) look.first = seen(ground, look.candidate)
     }
 
     // none where it is the board itself; else at most DARK_PICTURE_SIDE and no larger than the board
@@ -66,6 +91,7 @@ class SkinTheme(
         val (looks, darkBoard) = readLooks()
         val first = looks.keys.first()
         val main = looks.getValue(first)
+        fontRead(main)
         val notes = LinkedHashMap<SkinNote, List<String>>()
         looks.values.forEach { l -> l.notes.forEach { (n, args) -> notes.getOrPut(n) { args } } }
         val layouts = layouts(main, notes)
@@ -113,6 +139,13 @@ class SkinTheme(
             name, themeXml, files.values.toList(), notes,
             layouts.mapValues { it.value.text }, if (withLayouts == own) themeXml else xml(name, variants, preview, body, withLayouts),
         )
+    }
+
+    private fun fontRead(look: SkinLook) {
+        if (look.font?.let { platform?.fontReads(it.second) } == false) {
+            look.font = null
+            look.notes += SkinNote.FONT
+        }
     }
 
     // a light skin with a dark board is told as dark
@@ -395,7 +428,7 @@ class SkinTheme(
         }
         st("panel", "fill" to "@keyboard")
         st(
-            "key", "radius" to (look.radius?.let { "${dp(it)}dp" } ?: "0"), "border" to "none", "shadow" to "none", "color" to "@keyText", "icon-color" to "@keyText", "press" to "tint",
+            "key", "radius" to (if (look.capsule) "50%" else look.radius?.let { "${dp(it)}dp" } ?: "0"), "border" to "none", "shadow" to "none", "color" to "@keyText", "icon-color" to "@keyText", "press" to "tint",
             "inset" to look.inset?.let { (v, h) -> "${v}dp ${h}dp" },
         )
         look.inset?.let { (v, h) -> st("@compact key", "inset" to "${Gap.compact(v)}dp ${h}dp") }
@@ -409,7 +442,7 @@ class SkinTheme(
             for (sel in firstKeys - look.keys.keys) {
                 if (base != null) {
                     // one that shows an icon: the first's own, more to the point, would tint it
-                    writeKey(sel, base, prefix, px, again = true, st = ::st, icons = base.icons || ICON_KINDS.any(sel::startsWith))
+                    writeKey(sel, base, prefix, px, again = true, st = ::st, icons = base.icons || showsIcon(sel))
                 } else {
                     st(sel, "fill" to "@key", "color" to "@keyText", "icon-color" to "@keyText")
                     st("$sel:pressed", "fill" to "@key", "overlay" to "@keyPressHighlight", "color" to "@keyText")
@@ -420,7 +453,7 @@ class SkinTheme(
         for ((sel, c) in marks) st(sel, "color" to c)
         marks.clear()
         st("candidate", "color" to "@candidateText")
-        st("candidate:first", "color" to "@first")
+        st("candidate:first", "fill" to look.firstFill?.let(::hex), "color" to "@first")
         st("candidate label", "color" to "@candidateLabel")
         st("candidate comment", "color" to "@candidateComment")
         st("candidates-divider", "fill" to "transparent")
@@ -493,7 +526,9 @@ class SkinTheme(
     private fun fill(f: SkinFill, prefix: String, sel: String, which: String, px: Double): String {
         if (f is SkinFill.Color) return hex(f.argb)
         val img = f as SkinFill.Image
-        return written.getOrPut(img) { image(img, prefix, sel, which, px) }
+        return written.getOrPut(Drawn(img.pixels, img.insets, px)) {
+            if (platform?.stopped() == true) "transparent" else image(img, prefix, sel, which, px)
+        }
     }
 
     private fun image(img: SkinFill.Image, prefix: String, sel: String, which: String, px: Double): String {
@@ -599,7 +634,7 @@ class SkinTheme(
         private fun same(a: Pixels, b: Pixels) = a.width == b.width && a.height == b.height && a.argb.contentEquals(b.argb)
 
         /** [s] with no control character and one space for each run of white space. */
-        fun clean(s: String): String = s.filter { it >= ' ' && it != '\u007F' }.replace(SPACES, " ").trim()
+        fun clean(s: String): String = s.filter { it >= ' ' && it !in '\u007F'..'\u009F' }.replace(SPACES, " ").trim()
 
         /** A PNG's bytes at most: its pixels stored as they are (filter bytes too), with deflate's and the chunks' overhead. */
         internal fun pngBound(width: Int, height: Int): Long {
@@ -609,18 +644,20 @@ class SkinTheme(
 
         /**
          * A skin's name as its theme's: [clean], no `/` nor `\` (a theme's name names its folder), not led by a dot,
-         * not ending as the app's names of a version do (`#dark`), at most [ThemeReader.MAX_NAME].
+         * not ending as the app's names of a version do (`#dark`), at most [ThemeReader.MAX_NAME]; none of one no one could see.
          */
         fun themeName(s: String): String {
             var n = clean(s).replace('/', '-').replace('\\', '-').trimStart('.', ' ')
             while (VARIANT_SUFFIX.containsMatchIn(n)) n = n.replace(VARIANT_SUFFIX, "").trimEnd()
-            return takeWhole(n, ThemeReader.MAX_NAME).trim()
+            return takeWhole(n, ThemeReader.MAX_NAME).trim().takeUnless { name -> name.all { it.isWhitespace() || INVISIBLE.any { r -> it in r } } }.orEmpty()
         }
 
         internal fun toldApart(name: String): String = "${takeWhole(name, ThemeReader.MAX_NAME - APART.length).trim()}$APART"
 
         internal fun header(name: String): String = """ name="${escape(name)}" variants="""
 
+        // the characters that take no room: joiners, directions, the soft hyphen
+        private val INVISIBLE = listOf('\u00AD'..'\u00AD', '\u200B'..'\u200F', '\u202A'..'\u202E', '\u2060'..'\u206F', '\uFEFF'..'\uFEFF')
         private const val APART = "（皮肤）"
 
         // the first [max] UTF-16 units at most, a pair they would split left out: a half is written as `?`
@@ -628,6 +665,9 @@ class SkinTheme(
 
         // a kind of key a skin's first version may tint an icon of, not its letters nor a single one of them
         private val ICON_KINDS = listOf("key.function", "key.enter", "key.space", "key[role=")
+
+        // `nine/2` is letters, `nine/enter` a function key
+        private fun showsIcon(sel: String) = ICON_KINDS.any(sel::startsWith) || sel.startsWith("nine/") && !sel.last().isDigit()
 
         fun hex(argb: Int): String {
             val a = argb ushr 24
@@ -639,6 +679,22 @@ class SkinTheme(
 
         // a face mostly transparent (art drawn on the board): the app's own panels need a solid colour
         private fun solid(argb: Int, board: Int): Int = if (argb ushr 24 == 0xFF) argb else if (argb ushr 24 > SOLID_ALPHA) opaque(argb) else board
+
+        // [c] on [under], an opaque one
+        private fun over(c: Int, under: Int): Int {
+            val a = c ushr 24
+            fun ch(shift: Int) = ((c shr shift and 0xFF) * a + (under shr shift and 0xFF) * (0xFF - a) + 0x7F) / 0xFF
+            return Pixels.argbOf(0xFF, ch(16), ch(8), ch(0))
+        }
+
+        internal fun contrast(a: Int, b: Int): Double {
+            val la = lum(a)
+            val lb = lum(b)
+            return (max(la, lb) + LUM_OFFSET) / (min(la, lb) + LUM_OFFSET)
+        }
+
+        private const val LUM_OFFSET = 0.05
+        private const val MIN_CONTRAST = 2.0
 
         fun lum(argb: Int): Double {
             fun ch(shift: Int) = ((argb shr shift and 0xFF) / 255.0).pow(GAMMA)

@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.scene.skin.SkinLimits
 import org.fcitx.fcitx5.android.scene.skin.SkinOutput
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.errorRuntime
+import timber.log.Timber
 import java.io.InputStream
 
 internal object SkinImport {
@@ -50,8 +51,17 @@ internal object SkinImport {
         }
     }
 
+    /** [check], a converted theme's: what a theme is refused for says nothing to one who gave a skin, so it goes to the log. */
+    fun <T> asSkin(check: () -> T): T = runCatching(check).getOrElse { e ->
+        if (e !is RuntimeException) throw e
+        Timber.w(e, "A skin's theme is refused")
+        refused(SkinError(SkinError.Reason.UNUSABLE, cause = e))
+    }
+
     /** Halved till within its bytes, where it may be (a picture, the preview). */
     fun png(out: SkinOutput.Image, codec: ThemeFilesManager.SkinCodec): ByteArray {
+        // the import let go
+        if (Thread.currentThread().isInterrupted) refused(SkinError(SkinError.Reason.BROKEN))
         var p = out.pixels
         var bytes = codec.png(p)
         fun over() = out.shrink && bytes.size > out.maxBytes
@@ -73,6 +83,7 @@ internal object SkinImport {
         SkinError.Reason.SOGOU_ENCRYPTED -> errorRuntime(R.string.exception_skin_sogou_encrypted)
         SkinError.Reason.SOGOU_PC -> errorRuntime(R.string.exception_skin_sogou_pc)
         SkinError.Reason.NO_KEYBOARD -> errorRuntime(R.string.exception_skin_no_keyboard)
+        SkinError.Reason.UNUSABLE -> errorRuntime(R.string.exception_skin_unusable)
         SkinError.Reason.BROKEN -> errorRuntime(R.string.exception_skin_not_zip)
         SkinError.Reason.UNSUPPORTED -> errorRuntime(R.string.exception_skin_unsupported, FORMATS[e.detail]?.let(appContext::getString) ?: e.detail)
     }
@@ -103,6 +114,11 @@ internal object SkinImport {
             }
         }
 
+        override fun stopped(): Boolean {
+            check()
+            return false
+        }
+
         override fun legacyText(bytes: ByteArray): String {
             check()
             return codec.legacyText(bytes)
@@ -122,7 +138,6 @@ internal object SkinImport {
         SkinFormat.GBOARD to R.string.skin_format_gboard,
         SkinFormat.CANG to R.string.skin_format_cang,
         SkinFormat.APK to R.string.skin_format_apk,
-        SkinFormat.SOGOU_DIY to R.string.skin_format_sogou_diy,
     )
 
     private const val MB = 1024L * 1024

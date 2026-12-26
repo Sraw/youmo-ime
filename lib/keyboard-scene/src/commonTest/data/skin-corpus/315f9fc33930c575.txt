@@ -17,25 +17,25 @@ xml	3887
     <color name="bar" value="#eeeeee"/>
     <color name="keyboard" value="#eeeeee"/>
     <color name="key" value="#ffffff"/>
-    <color name="keyText" value="#eeeeee"/>
+    <color name="keyText" value="#111111"/>
     <color name="candidateText" value="#aa0000"/>
     <color name="candidateLabel" value="alpha(#aa0000, 70%)"/>
     <color name="candidateComment" value="alpha(#aa0000, 70%)"/>
     <color name="altKey" value="#cccccc"/>
-    <color name="altKeyText" value="#eeeeee"/>
+    <color name="altKeyText" value="#111111"/>
     <color name="accentKey" value="#cccccc"/>
-    <color name="accentKeyText" value="#eeeeee"/>
+    <color name="accentKeyText" value="#111111"/>
     <color name="keyPressHighlight" value="#1f000000"/>
     <color name="keyShadow" value="#33000000"/>
     <color name="popupBackground" value="#ffffff"/>
     <color name="popupText" value="#eeeeee"/>
     <color name="spaceBar" value="#ffffff"/>
-    <color name="divider" value="alpha(#eeeeee, 12%)"/>
+    <color name="divider" value="alpha(#111111, 12%)"/>
     <color name="clipboardEntry" value="#ffffff"/>
     <color name="genericActiveBackground" value="#aa0000"/>
     <color name="genericActiveForeground" value="#ffffff"/>
     <color name="keyBorder" value="transparent"/>
-    <color name="keyHint" value="alpha(#eeeeee, 60%)"/>
+    <color name="keyHint" value="alpha(#111111, 60%)"/>
     <color name="toolbarIcon" value="#aa0000"/>
     <color name="first" value="#aa0000"/>
   </colors>
@@ -45,11 +45,11 @@ xml	3887
   <style select="key" radius="5dp" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="3dp 2dp"/>
   <style select="@compact key" inset="1dp 2dp"/>
   <style select="key:pressed" overlay="@keyPressHighlight"/>
-  <style select="key" color="#eeeeee"/>
+  <style select="key" color="#111111"/>
   <style select="key:pressed" fill="#ff6699" overlay="transparent" color="#aa0000"/>
-  <style select="key.function" fill="#cccccc" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="key.function" fill="#cccccc" color="#111111" icon-color="#111111"/>
   <style select="key.function:pressed" fill="#ff6699" overlay="transparent" color="#aa0000" icon-color="#aa0000"/>
-  <style select="key.enter" fill="#cccccc" color="#eeeeee" icon-color="#eeeeee"/>
+  <style select="key.enter" fill="#cccccc" color="#111111" icon-color="#111111"/>
   <style select="key.enter:pressed" fill="#ff6699" overlay="transparent" color="#aa0000" icon-color="#aa0000"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
   <style select="candidate" color="@candidateText"/>

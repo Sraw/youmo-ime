@@ -7,11 +7,14 @@ use crate::{Codec, names};
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
 use std::cell::Cell;
+use std::fs;
+use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use youmo_engine::text::charset::Charset;
 use youmo_scene::layout::check::Sources;
 use youmo_scene::layout::user;
+use youmo_scene::scene_text::cmp16;
 use youmo_scene::skin::files::{Entries, SkinPlatform};
 use youmo_scene::skin::pixels::{PixelsImage, SkinImage};
 use youmo_scene::skin::theme::{SkinConversion, SkinOutput};
@@ -20,18 +23,19 @@ use youmo_scene::skin::{Reason, SkinError, converter, limits, sogou_container};
 type R<T> = Result<T, SkinError>;
 
 /// Past it the conversion stops at its next image or text: a crafted skin must not spin for ever.
-const MOST: Duration = Duration::from_secs(60);
+pub(crate) const MOST: Duration = Duration::from_secs(60);
 
 // a skin's own file that is a ZIP; not a 仓, 手心 or APK one, whose name says it is not supported
 const INNER: [&str; 6] = ["flex", "bds", "bdi", "bda", "ssf", "it"];
+const MAX_INNER: usize = 8;
 
 fn fail<T>(reason: Reason, detail: &str) -> R<T> {
     Err(SkinError::with(reason, detail))
 }
 
-/// The skin `bytes`, a file named `file_name`, as a theme's files.
-pub fn convert(bytes: &[u8], file_name: &str, codec: &dyn Codec) -> R<SkinConversion> {
-    let platform = Platform { codec, until: Instant::now() + MOST, stopped: Cell::new(false) };
+/// The skin `bytes`, a file named `file_name`, as a theme's files, by `until`. `scratch`: a folder of the import's own.
+pub fn convert(bytes: &[u8], file_name: &str, codec: &dyn Codec, until: Instant, scratch: &Path) -> R<SkinConversion> {
+    let platform = Platform { codec, until, stopped: Cell::new(false), scratch };
     let converted = converter::convert(&entries(bytes, file_name)?, &platform, file_name);
     if platform.stopped.get() { fail(Reason::Broken, "timed out") } else { converted }
 }
@@ -55,12 +59,13 @@ struct Platform<'a> {
     codec: &'a dyn Codec,
     until: Instant,
     stopped: Cell<bool>,
+    scratch: &'a Path,
 }
 
 impl Platform<'_> {
     // past its time nothing more is read, and [convert] refuses what came of it
     fn late(&self) -> bool {
-        if Instant::now() > self.until {
+        if Instant::now() > self.until || self.codec.let_go() {
             self.stopped.set(true);
         }
         self.stopped.get()
@@ -105,6 +110,18 @@ impl SkinPlatform for Platform<'_> {
     fn layout_sources(&self) -> Option<&Sources> {
         Some(user::sources())
     }
+
+    // the system reads a font by its file
+    fn font_reads(&self, bytes: &[u8]) -> bool {
+        let at = self.scratch.join(".font");
+        let reads = fs::write(&at, bytes).is_ok() && self.codec.font_reads(&at);
+        let _ = fs::remove_file(&at);
+        reads
+    }
+
+    fn stopped(&self) -> bool {
+        self.late()
+    }
 }
 
 /// A lone YAML theme (Trime's) or Sogou container as itself; a ZIP holding one skin file ([INNER]: one zipped itself)
@@ -124,17 +141,27 @@ pub fn entries(b: &[u8], file_name: &str) -> R<Entries> {
     let out = unzip(b, limits::MAX_TOTAL_BYTES)?;
     let files = converter::without_mac_files(&out);
     let own: Vec<&str> = files.names().collect();
-    let mut inner = own.iter().filter(|n| INNER.contains(&names::extension(n).as_str()));
-    let (Some(one), None) = (inner.next(), inner.next()) else { return Ok(out) };
-    let itself = own.iter().any(|n| n.rsplit('/').next() == Some("extension.json"))
-        || converter::READERS.iter().any(|(accepts, _)| accepts(&own));
-    let bytes = files.get(one).unwrap_or_default();
-    if itself || sogou_container::is_container(bytes) {
+    let mut inner: Vec<&str> = own.iter().copied().filter(|n| INNER.contains(&names::extension(n).as_str())).collect();
+    if inner.is_empty() || own.contains(&"extension.json") || converter::folder(&own).is_some() {
         return Ok(out);
     }
     // within what the outer's files left of the one budget: both are held at once
-    let held: i64 = out.iter().map(|(_, b)| b.len() as i64).sum();
-    unzip(bytes, limits::MAX_TOTAL_BYTES - held)
+    let left = limits::MAX_TOTAL_BYTES - out.iter().map(|(_, b)| b.len() as i64).sum::<i64>();
+    let bytes = |n: &str| files.get(n).unwrap_or_default();
+    if let [one] = inner[..] {
+        return if sogou_container::is_container(bytes(one)) { Ok(out) } else { unzip(bytes(one), left) };
+    }
+    // several: a FlorisBoard repository's theme beside its keyboard layouts
+    if inner.len() <= MAX_INNER && inner.iter().all(|n| names::extension(n) == "flex") {
+        inner.sort_by(|a, b| cmp16(a, b));
+        for n in inner {
+            let inside = unzip(bytes(n), left)?;
+            if converter::folder(&inside.names().collect::<Vec<_>>()).is_some() {
+                return Ok(inside);
+            }
+        }
+    }
+    Ok(out)
 }
 
 const LOCAL: u32 = 0x0403_4b50;
@@ -354,6 +381,17 @@ mod tests {
         assert_eq!(entries(&zip(&[("my.bds", &skin)]), "x.zip").unwrap().names().next(), Some("Info.txt"));
         let own = zip(&[("extension.json", b"{}"), ("my.bds", &skin)]);
         assert!(entries(&own, "x.zip").unwrap().contains("my.bds"));
+    }
+
+    // @Uat("ST-731")
+    #[test]
+    fn a_theme_among_several_flex_files() {
+        let keys = zip(&[("extension.json", b"{}"), ("layouts/a.json", b"{}")]);
+        let theme = zip(&[("extension.json", b"{}"), ("stylesheets/a.json", b"{}")]);
+        let e = entries(&zip(&[("dist/a.flex", &keys), ("dist/b.flex", &theme)]), "x.zip").unwrap();
+        assert!(e.contains("stylesheets/a.json"));
+        let e = entries(&zip(&[("a.flex", &keys), ("b.flex", &keys)]), "x.zip").unwrap();
+        assert!(e.contains("a.flex") && e.contains("b.flex"));
     }
 
     #[test]

@@ -337,10 +337,8 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
             if kind == Kind::Function {
                 function = Some((back, key.clone()));
             }
-            // backspace and shift as the function keys: one style for them all
-            if (kind == Kind::Backspace || kind == Kind::Shift)
-                && function.as_ref().is_some_and(|(b, f)| *b == back && same(f, &key))
-            {
+            // backspace, shift and the marks as the function keys: one style for them all
+            if kind.function() && function.as_ref().is_some_and(|(b, f)| *b == back && same(f, &key)) {
                 continue;
             }
             look.put_key(kind.selector(), key.clone());
@@ -452,7 +450,11 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
         let Some(id) = res.string(2)?.filter(|i| !i.is_empty() && len16(i) <= MAX_ID) else { return Ok(None) };
         let r = &self.s.root;
         let c = [format!("{r}res/{id}.png"), format!("{r}res/{id}.webp"), format!("{r}res/{id}")];
-        Ok(self.f().first(&[&c[0], &c[1], &c[2]]).map(str::to_string))
+        let at = self.f().first(&[&c[0], &c[1], &c[2]]).map(str::to_string);
+        if at.is_none() {
+            self.f().missing();
+        }
+        Ok(at)
     }
 
     // the first image fore that draws something (a 1×1 or empty one holds a place), at rest and pressed

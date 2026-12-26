@@ -396,8 +396,15 @@ fn a_skin_becomes_a_theme_of_its_look_and_of_its_keys_where_they_are_wanted() {
 fn a_skin_of_a_built_ins_name_is_told_apart_and_a_theme_of_it_refused() {
     let p = Phone::new();
     let file = p.0.path().join("my.trime.yaml");
-    for (name, listed) in [("奶油", "奶油（皮肤）"), ("suya", "suya（皮肤）"), ("我的奶油", "我的奶油")]
-    {
+    let old = youmo_backup::OLD_BUILT_IN.map(|n| (n, format!("{n}（皮肤）")));
+    let names = [
+        ("奶油", "奶油（皮肤）"),
+        ("suya", "suya（皮肤）"),
+        ("nord", "nord（皮肤）"),
+        ("我的奶油", "我的奶油"),
+        ("\u{85}a", "a"),
+    ];
+    for (name, listed) in names.into_iter().chain(old.iter().map(|(n, l)| (*n, l.as_str()))) {
         let yaml = format!(
             "name: {name}\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    back_color: 0xEEEEEE\n    \
              key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\n"
@@ -614,6 +621,8 @@ fn an_encrypted_sogou_skin() {
     assert!(!p.themes().exists() || fs::read_dir(p.themes()).unwrap().count() == 0);
     #[cfg(not(feature = "sealed-skins"))]
     assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤是加密的，导入不了：请换一个皮肤");
+    let page = said::refused_with_page(&r, "a.ssf");
+    assert_eq!(page, "这个搜狗皮肤是加密的，这里导入不了。可以先在网页的主题制作页里转成 .theme，再导入");
     // with it the codec is asked to open the cipher text past the header (Plain's opens none)
     #[cfg(feature = "sealed-skins")]
     assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）");
@@ -678,4 +687,86 @@ fn a_themes_single_keys_sounds_come_in_and_too_many_are_refused() {
     assert!(o.key_sounds && o.sounds.is_empty());
     assert!(said::confirm(&o, &IPHONE).contains("带按键音：单个按键"));
     assert_eq!("主题的按键音文件超过 64 个", said::refused(&open(theme(65), "b.theme").unwrap_err(), "b.theme"));
+}
+
+/// A Trime theme of `style`'s lines more, its font of `font`'s bytes.
+fn trime_with(style: &str, font: &[u8]) -> Vec<(String, Vec<u8>)> {
+    let yaml = format!(
+        "name: 甲\nstyle:\n  color_scheme: day\n  key_font: k.ttf\n{style}preset_color_schemes:\n  day:\n    \
+         back_color: 0xEEEEEE\n    key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\n"
+    );
+    vec![("a.trime.yaml".into(), yaml.into_bytes()), ("fonts/k.ttf".into(), font.to_vec())]
+}
+
+#[test]
+fn a_skins_font_the_system_does_not_open_is_left_out() {
+    let p = Phone::new();
+    let open = |font: &[u8]| p.open(&p.file("a.zip", &refs(&trime_with("", font)))).unwrap();
+    let kept = open(&[0]);
+    assert!(kept.dir.join("skin-k.ttf").is_file());
+    let left = open(b"\x01 no font");
+    assert!(left.notes.as_ref().unwrap().iter().any(|(n, _)| *n == SkinNote::Font), "{:?}", left.notes);
+    let files: Vec<_> = fs::read_dir(&left.dir).unwrap().map(|f| f.unwrap().file_name()).collect();
+    assert!(
+        !files.iter().any(|f| f.to_string_lossy().contains("font") || f.to_string_lossy().ends_with(".ttf")),
+        "{files:?}"
+    );
+}
+
+#[test]
+fn a_skin_of_corners_no_theme_may_have_is_a_theme() {
+    let p = Phone::new();
+    for r in ["25", "50", "NaN"] {
+        let files = trime_with(&format!("  round_corner: {r}\n"), &[0]);
+        assert!(p.open(&p.file("a.zip", &refs(&files))).unwrap().light, "{r}");
+    }
+}
+
+/// [Plain], its pictures 8 by 8, that lets the import go at the `after`th picture asked for.
+struct LetGo {
+    after: usize,
+    asked: std::sync::atomic::AtomicUsize,
+}
+
+impl Codec for LetGo {
+    fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
+        Plain.image_size(file)
+    }
+    fn font_reads(&self, file: &Path) -> bool {
+        Plain.font_reads(file)
+    }
+    fn image(&self, _: &[u8], _: u64) -> Option<Pixels> {
+        self.asked.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Some(Pixels::filled(8, 8, -1))
+    }
+    fn let_go(&self) -> bool {
+        self.asked.load(std::sync::atomic::Ordering::Relaxed) >= self.after
+    }
+}
+
+// @Uat("ST-734")
+#[test]
+fn a_skin_let_go_stops_and_leaves_nothing() {
+    let p = Phone::new();
+    let yaml = "name: 乙\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    back_color: a.png\n    \
+                key_back_color: b.png\n    key_text_color: 0x202020\n    hilited_key_back_color: c.png\n";
+    let files: [(&str, &[u8]); 4] = [
+        ("a.trime.yaml", yaml.as_bytes()),
+        ("backgrounds/a.png", b"1"),
+        ("backgrounds/b.png", b"2"),
+        ("backgrounds/c.png", b"3"),
+    ];
+    let file = p.file("a.zip", &files);
+    let open = |after| {
+        let codec = LetGo { after, asked: Default::default() };
+        let o = open(&file, "a.zip", &p.themes(), Import::default(), &codec);
+        (o, codec.asked.into_inner())
+    };
+    let (o, all) = open(usize::MAX);
+    assert!(all >= 3, "{all}");
+    give_up(&p.themes(), &o.unwrap().dir);
+    let (o, asked) = open(1);
+    assert!(matches!(o, Err(Refused::Skin(e)) if e.reason == Reason::Broken));
+    assert_eq!(asked, 1);
+    assert_eq!(fs::read_dir(p.themes()).unwrap().count(), 0);
 }

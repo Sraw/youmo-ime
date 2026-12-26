@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 use youmo_backup::{
     Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
     ThemeFault, listed, theme_id,
@@ -152,8 +153,19 @@ pub fn open_here(
         }
     }
     let dir = Staged { dir: store::staging(themes)?, keep: false };
-    let opened = opened(file, file_name, themes, &dir.dir, how, codec)?;
+    let opened = opened(file, file_name, themes, &dir.dir, how, codec);
+    let opened = if names::is_theme(file_name) { opened? } else { opened.map_err(of_skin)? };
     Ok(dir.kept(opened))
+}
+
+// what a theme is refused for says nothing to one who gave a skin
+fn of_skin(r: Refused) -> Refused {
+    use Refused::*;
+    match r {
+        Theme(_) | XmlSize(_) | FileSize(_) | TotalSize(_) | Entries(_) | Layout(_) | LayoutSize(_) | Font(_)
+        | ThemeName(_) => Skin(SkinError::with(Reason::Unusable, said::refused(&r, ""))),
+        _ => r,
+    }
 }
 
 // gone with a refusal or a panic
@@ -379,10 +391,11 @@ fn convert(
 ) -> Result<Vec<(SkinNote, Vec<String>)>, Refused> {
     let mut bytes = Vec::new();
     File::open(file)?.take(limits::MAX_ARCHIVE_BYTES as u64 + 1).read_to_end(&mut bytes)?;
-    let mut c = skins::convert(&bytes, file_name, codec).map_err(Refused::Skin)?;
+    let until = Instant::now() + skins::MOST;
+    let mut c = skins::convert(&bytes, file_name, codec, until, to).map_err(Refused::Skin)?;
     drop(bytes);
     // its name is in the file, out of the user's reach
-    if taken(&c.name) {
+    if !listed(&c.name) || taken(&c.name) {
         c = c.told_apart();
     }
     fs::write(to.join(THEME_XML), &c.theme_xml)?;
@@ -391,6 +404,9 @@ fn convert(
         let name = name.as_str();
         if name.contains('/') || name.starts_with('.') || name == THEME_XML {
             return Err(Refused::Skin(SkinError::with(Reason::Broken, name)));
+        }
+        if Instant::now() > until || codec.let_go() {
+            return Err(Refused::Skin(SkinError::with(Reason::Broken, "timed out")));
         }
         File::create_new(to.join(name))?.write_all(&skins::bytes_of(f))?;
     }

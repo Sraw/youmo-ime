@@ -140,12 +140,16 @@ pub struct SkinLook {
     pub inset: Option<(i32, i32)>,
     pub candidate: Option<i32>,
     pub first: Option<i32>,
+    /// The first candidate's own ground, where it has one.
+    pub first_fill: Option<i32>,
     pub preedit: Option<i32>,
     pub hint_fill: Option<SkinFill>,
     pub hint_text: Option<i32>,
     pub sounds: OMap<SoundKey, (String, Vec<u8>)>,
     pub font: Option<(String, Vec<u8>)>,
+    /// The keys' corners in dp, at most a theme's; [capsule]: a theme's `50%`, whatever [radius] is. Set by [corner].
     pub radius: Option<f64>,
+    pub capsule: bool,
     /// By the app's icon names, through [SkinLook::icon]; only the first version's are read.
     pub icons: OMap<String, SkinIcon>,
     /// Drawn as stickers on 26 keys' letters, through [SkinLook::letter_image]; only the first version's are read.
@@ -163,6 +167,12 @@ impl SkinLook {
         SkinLook { width, ..SkinLook::default() }
     }
 
+    /// Corners of [dp] on the app's key: past half its height they are the ends of a capsule.
+    pub fn corner(&mut self, dp: f64) {
+        self.capsule = dp >= super::baidu_names::ROW_DP / 2.0;
+        self.radius = Some(dp.clamp(0.0, crate::theme::values::MAX_LENGTH_DP));
+    }
+
     pub fn key(&self, name: &str) -> Option<&SkinKey> {
         crate::kt::oget(&self.keys, name)
     }
@@ -178,9 +188,11 @@ impl SkinLook {
     /// Kept made small ([icons::fit]) where [name] is one of the app's; another only told of ([SkinNote::KeyIcons]).
     pub fn icon(&mut self, name: &str, normal: &Pixels, pressed: Option<&Pixels>) {
         if icons::is_name(name) {
+            let side = crate::kt::round_int(icons::BOX_DP as f64 * self.width as f64 / super::theme::DP_ACROSS);
+            let own = icons::close(normal, pressed, side);
             let icon = SkinIcon {
-                normal: icons::fit(normal, icons::ICON_SIDE),
-                pressed: pressed.map(|p| icons::fit(p, icons::ICON_SIDE)),
+                normal: icons::fit(&own.normal, icons::ICON_SIDE),
+                pressed: own.pressed.map(|p| icons::fit(&p, icons::ICON_SIDE)),
             };
             crate::kt::oput(&mut self.icons, name.to_string(), icon);
         } else {
@@ -316,6 +328,8 @@ pub enum Reason {
     SogouEncrypted,
     SogouPc,
     NoKeyboard,
+    /// The theme it became is none this build takes: the detail says why, for the log.
+    Unusable,
     Broken,
     /// A format told apart and not converted: the detail is one of [format]'s ids.
     Unsupported,
@@ -336,6 +350,7 @@ impl Reason {
             SogouEncrypted => "SOGOU_ENCRYPTED",
             SogouPc => "SOGOU_PC",
             NoKeyboard => "NO_KEYBOARD",
+            Unusable => "UNUSABLE",
             Broken => "BROKEN",
             Unsupported => "UNSUPPORTED",
         }
@@ -377,8 +392,7 @@ pub mod format {
     /// A theme inside an APK.
     pub const APK: &str = "apk";
     /// Sogou's own-made skin: pictures and colours by key kind, no keys' places.
-    pub const SOGOU_DIY: &str = "sogou-diy";
-    pub const ALL: [&str; 5] = [SHOUXIN, GBOARD, CANG, APK, SOGOU_DIY];
+    pub const ALL: [&str; 4] = [SHOUXIN, GBOARD, CANG, APK];
 }
 
 /// All of it is in memory at once, in the input method's process.

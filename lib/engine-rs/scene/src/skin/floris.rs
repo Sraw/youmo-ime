@@ -3,23 +3,27 @@
 //! The first light theme and the first dark one are the two versions; a theme is dark where it says `isNight`, or where
 //! its window's background is dark; where that leaves none light, one that says it is not the night's is the light one. Written from the stylesheet schema (Apache-2.0), none of FlorisBoard's code.
 
+use super::baidu_names::ROW_DP;
 use super::files::SkinFiles;
 use super::json::{self, Json};
 use super::look::{Reason, SkinError, SkinFill, SkinKey, SkinLook, SkinNote, SkinSource, Variant, limits};
 use super::patch;
+use super::text::to_double;
 use crate::kt::{OMap, oget, round_int, trim};
 use std::collections::HashSet;
 use std::rc::Rc;
 
 const EXTENSION: &str = "extension.json";
 // delete, shift, the switches to other boards and the like
+const ROLE_CODES: [(&str, &str); 3] =
+    [("-7", "key[role=backspace]"), ("-11", "key[role=shift]"), ("-202", "key[role=symbols]")];
 const FUNCTION_CODES: [&str; 12] =
     ["-7", "-11", "-201", "-202", "-203", "-204", "-205", "-206", "-212", "-213", "-221", "-301"];
 // the list's themes looked at; a real extension lists under twenty
 const MAX_THEMES: usize = 64;
 const MAX_HOPS: usize = 8;
 const MAX_INSET: i32 = 24;
-const MAX_RADIUS: f64 = 32.0;
+const PERCENT: f64 = 100.0;
 const DEFAULT_MARGIN: i32 = 2;
 const DARK: f64 = 0.2;
 const ASSUMED_WIDTH: i32 = 1080;
@@ -192,14 +196,15 @@ fn decimal_digits(s: &str) -> usize {
 }
 
 // Regex("rounded-corner\\(\\s*([\\d.]+)dp") found
-fn corner(s: &str) -> Option<&str> {
+fn corner(s: &str) -> Option<(&str, bool)> {
     const HEAD: &str = "rounded-corner(";
     let mut from = 0;
     while let Some(i) = s[from..].find(HEAD) {
         let rest = s[from + i + HEAD.len()..].trim_start_matches(regex_space);
         let n = decimal_digits(rest);
-        if n > 0 && rest[n..].starts_with("dp") {
-            return Some(&rest[..n]);
+        let percent = rest[n..].starts_with('%');
+        if n > 0 && (percent || rest[n..].starts_with("dp")) {
+            return Some((&rest[..n], percent));
         }
         from += i + 1;
     }
@@ -231,6 +236,10 @@ fn kind_of(codes: &[&str]) -> Option<&'static str> {
         Some("key.enter")
     } else if codes.iter().all(|c| *c == "32") {
         Some("key.space")
+    } else if let [one] = codes
+        && let Some((_, sel)) = ROLE_CODES.iter().find(|(c, _)| c == one)
+    {
+        Some(sel)
     } else if codes.iter().all(|c| FUNCTION_CODES.contains(c)) {
         Some("key.function")
     } else {
@@ -262,8 +271,10 @@ impl Look<'_> {
         let bar = self.s.color("smartbar", "background").map(SkinFill::Color);
         patch::board(&mut self.look, bg.as_ref(), bar.as_ref());
         self.keys();
-        if let Some(r) = self.s.value("key", "shape").and_then(corner).and_then(|n| n.parse::<f64>().ok()) {
-            self.look.radius = Some(r.clamp(0.0, MAX_RADIUS));
+        if let Some((n, percent)) = self.s.value("key", "shape").and_then(corner)
+            && let Some(r) = to_double(n)
+        {
+            self.look.corner(if percent { r / PERCENT * ROW_DP } else { r });
         }
         self.look.inset = Some(margin(self.s.value("key", "margin")).unwrap_or((DEFAULT_MARGIN, DEFAULT_MARGIN)));
         let s = &self.s;
@@ -293,7 +304,13 @@ impl Look<'_> {
             false,
         );
         self.look.put_key("key", base.clone());
-        for (kind, k) in self.by_code() {
+        let letters = base;
+        // a key's own colours after the function keys', which it takes what it leaves out from
+        let mut kinds = self.by_code();
+        kinds.sort_by_key(|(kind, _)| kind.starts_with("key["));
+        for (kind, k) in kinds {
+            let function = self.look.key("key.function").filter(|_| kind.starts_with("key["));
+            let base = function.unwrap_or(&letters).clone();
             if k.iter().any(Option::is_some) {
                 let key = SkinKey::new(
                     k[0].map(SkinFill::Color).or_else(|| base.fill.clone()),

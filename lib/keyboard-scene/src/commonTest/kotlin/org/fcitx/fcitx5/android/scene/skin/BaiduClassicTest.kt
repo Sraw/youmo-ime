@@ -54,7 +54,7 @@ class BaiduClassicTest {
     fun aSkinWithoutTheNewSettingsIsWrittenAsBefore() {
         assertEquals(ONE_VERSION, convert(baidu()).themeXml)
         val two = convert(baidu(listOf("light/", "dark/"))).themeXml
-        assertEquals(8511 to 0xd66f65408dc8b049uL, two.encodeToByteArray().size to fnv(two))
+        assertEquals(8667 to 0x8ce47d4aad4a3ed8uL, two.encodeToByteArray().size to fnv(two))
         val ios = convert(baidu(ios = true)).themeXml
         assertEquals(4487 to 0x564daec449de481cuL, ios.encodeToByteArray().size to fnv(ios))
     }

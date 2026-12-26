@@ -205,10 +205,10 @@ class SkinConverterTest {
         val files = sogou(periods = 1)
         val r = "1080/status1/"
         files[r + "phoneSkin.ini"] = files.getValue(r + "phoneSkin.ini").decodeToString().replace("TEXT_COLOR=0xFF331100", "X=1").encodeToByteArray()
-        files[r + "a.png"] = img(Pixels(30, 30).also { it.paste(Pixels.filled(10, 20, 0xFF00FF00.toInt()), 10, 5) })
+        files[r + "a.png"] = img(Pixels(30, 30).also { it.paste(Pixels.filled(10, 20, 0xFF006600.toInt()), 10, 5) })
         files[r + "keys.ini"] = text("[Key_A]\nFG_IMAGES=Fg_A\n[Fg_A]\nNORMAL=a.png\n")
         val c = convert(files)
-        assertEquals("#00ff00", hexOf(read(c).colors["keyText"]))
+        assertEquals("#006600", hexOf(read(c).colors["keyText"]))
         // a 26-key letter's picture is a sticker now: nothing said of it
         assertFalse(SkinNote.LETTER_IMAGES in c.notes)
         assertContains(c.themeXml, "sticker=\"st-a.png\"")
