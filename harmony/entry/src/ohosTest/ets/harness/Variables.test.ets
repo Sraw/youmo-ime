@@ -84,7 +84,12 @@ export default function variablesHarnessTest() {
       expect(drawn.join()).assertEqual('q,q,q');
       expect(h.view.builds).assertEqual(builds);
       expect(h.key('q') === q).assertTrue();
-      expect(JSON.stringify(q.ops(false)) === faces).assertFalse();
+      const turned = JSON.stringify(q.ops(false));
+      expect(turned === faces).assertFalse();
+      // the scene turned in place is no longer the one its env was built into: at that time again, made anew
+      LiveVariables.wall = () => new Date(WALL);
+      h.acts.rebuild();
+      expect(JSON.stringify(h.key('q').ops(false))).assertEqual(faces);
     }));
     // @Uat("KB-542")
     it('aPopupsItemTurnsUnderTheFinger', 0, async () => harnessCase('VariablesHarness/aPopupsItemTurnsUnderTheFinger', async () => {

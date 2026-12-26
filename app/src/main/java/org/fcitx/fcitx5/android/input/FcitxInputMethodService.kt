@@ -790,9 +790,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     // the table's 拼, names and marks are its session's for the keyboard shown, not asked of the engine till a key
-    private suspend fun followTableBoard(): Nothing = EngineState.tableBoardState.collect { board ->
-        if (EngineState.tableKeyboard.value?.board != board) postFcitxJob { tableShown() }
-    }
+    private suspend fun followTableBoard(): Nothing = EngineState.tableBoardState.collect { postFcitxJob { tableShown() } }
 
     /**
      * The window's default cutout mode keeps it out of a cutout beside the keys, leaving a strip of the app there. Upright

@@ -1017,7 +1017,7 @@ struct KeyboardPage {
     this.icons.forEach((icon: IconData, name: string) =>
       named.set(name, this.themeAssets?.outline(name) ?? this.barOnly.get(name) ?? icon));
     this.barIcons = named;
-    this.acts.theme = theme;
+    this.acts.useTheme(theme);
     PET.run = (command: string) => this.acts.command(command);
     PET.use(theme, drawn.key, this.landscape());
     this.colors = colors;

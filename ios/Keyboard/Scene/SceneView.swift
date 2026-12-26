@@ -95,15 +95,17 @@ final class SceneView: UIView {
             guard board != oldValue else { return }
             sentence.changed()
             shift = "none"
-            if board == "Symbol" { symbols.open() }
-            panels?.boardChanged(board)
-            if ["Text", "Number"].contains(board), board != beneath {
-                beneath = board
-                Self.numberPad.shown(numberPad: board == "Number", byUser: true)
+            atOnce {
+                if board == "Symbol" { symbols.open() }
+                panels?.boardChanged(board)
+                if ["Text", "Number"].contains(board), board != beneath {
+                    beneath = board
+                    Self.numberPad.shown(numberPad: board == "Number", byUser: true)
+                }
+                letGo()
+                rebuild()
+                if board == "Text" { lettersBack() }
             }
-            letGo()
-            rebuild()
-            if board == "Text" { lettersBack() }
         }
     }
 
@@ -164,6 +166,7 @@ final class SceneView: UIView {
     let painter: ScenePainter
     // the sizes told stay known to it: a later build measures only new texts
     private(set) var measurer = SceneMeasurer()
+    private var scenesKept = KeptScenes<SceneTheme, SceneLayout, Scene>()
     private var themes = ThemeCache<SceneTheme, ThemeFiles>()
     private let drawGuard = SceneSources.shared.drawGuard
     // this view's mark is the guard's, not drawn yet: the guard is shared, and a view going clears its own mark alone
@@ -301,6 +304,7 @@ final class SceneView: UIView {
         themes = ThemeCache()
         // another theme's font of the same name has other sizes
         measurer = SceneMeasurer()
+        scenesKept = KeptScenes()
         SceneSources.shared.dropThemes()
     }
 
@@ -331,6 +335,7 @@ final class SceneView: UIView {
 
     func memoryShort() {
         split?.side?.memoryShort()
+        scenesKept = KeptScenes()
         painter.files?.letGoOfUnshown()
         effects.stop()
         touches.feedback.themeSounds.memoryShort()
@@ -441,7 +446,8 @@ final class SceneView: UIView {
     private static func json(_ env: [String: Any], marks: Any?) -> String? {
         var env = env
         env["marks"] = marks
-        return (try? JSONSerialization.data(withJSONObject: env)).flatMap { String(data: $0, encoding: .utf8) }
+        // in one order: the same env is the same text, which [scenesKept] knows a scene by
+        return (try? JSONSerialization.data(withJSONObject: env, options: .sortedKeys)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
     private func made(_ t: SceneTheme, _ layout: SceneLayout, _ env: String) throws -> Scene {
@@ -450,7 +456,31 @@ final class SceneView: UIView {
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
     }
 
+    #if DEBUG
+    /// The builds, and the scenes made for them rather than kept, for the tests.
+    private(set) var counts = (built: 0, made: 0)
+    #endif
+
+    private var changing = 0
+    // whether a build was asked for in [atOnce], and forced
+    private var wanted: Bool?
+
+    /// Several of the keys' settings changed in [change] and built once, at its end: the scene drawn is the last one till
+    /// then.
+    func atOnce(_ change: () -> Void) {
+        changing += 1
+        change()
+        changing -= 1
+        guard changing == 0, let force = wanted else { return }
+        wanted = nil
+        rebuild(force: force)
+    }
+
     private func rebuild(force: Bool = false) {
+        guard changing == 0 else {
+            wanted = force || wanted == true
+            return
+        }
         split?.arrange()
         let halves = split?.halves == true
         let dark = traitCollection.userInterfaceStyle == .dark
@@ -563,7 +593,15 @@ final class SceneView: UIView {
         guard let t = sceneTheme?.theme else { built = nil; return }
         self.envJson = envJson
         do {
-            let scene = try made(t, layout, envJson)
+            let scene = try scenesKept.scene(t, layout, envJson) {
+                #if DEBUG
+                counts.made += 1
+                #endif
+                return try made(t, layout, envJson)
+            }
+            #if DEBUG
+            counts.built += 1
+            #endif
             // a finger still on a key types it when lifted
             self.scene = scene
             typingChars = chars(scene)

@@ -15,6 +15,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { Typing } from './Typing';
 import { VOICE } from './Voice';
+import { SCENES } from './scene/KeptScenes';
 import { VOICE_BOARD } from './VoiceBoard';
 
 const DOMAIN = 0x5970;
@@ -70,6 +71,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
           Typing.restInk();
           PET.memoryLow();
           VOICE.memoryLow();
+          SCENES.clear();
         }
       }
     });

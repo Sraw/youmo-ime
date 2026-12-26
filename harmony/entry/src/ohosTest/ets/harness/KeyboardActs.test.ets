@@ -14,9 +14,10 @@ import { ENABLED_METHODS, ENGLISH, PINYIN, WUBI } from '../../../main/ets/common
 import { SPACE_LONG_PRESS } from '../../../main/ets/common/Settings';
 import { BOARD_STYLES, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
-import { builtInLayout, Handwriting, KeyList, SceneLayout, SceneMeasurer, TouchAct } from 'libyoumo_ohos.so';
+import { builtInLayout, Handwriting, KeyList, SceneLayout, SceneMeasurer, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { Ink } from '../../../main/ets/ime/Ink';
-import { Env } from '../../../main/ets/ime/KeyboardActs';
+import { SCENES } from '../../../main/ets/ime/scene/KeptScenes';
+import { Env, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { Clock } from '../../../main/ets/ime/Touches';
 import { VOICE } from '../../../main/ets/ime/Voice';
@@ -73,8 +74,81 @@ function pxText(h: KeyboardHarness): void {
   h.acts.measurer = new SceneMeasurer();
 }
 
+// all its keys are drawn of
+function drawn(h: KeyboardHarness): string {
+  const s = h.scene();
+  return JSON.stringify([s.width, s.height, s.base, s.slots]) + s.keys.map((k: KeyNode) =>
+    JSON.stringify([k.id, k.role, k.label, k.a11y, k.bounds, Array.from(k.faces.entries()), Array.from(k.actions.entries())])).join();
+}
+
 export default function keyboardActsTest() {
   describe('KeyboardActs', () => {
+    it('aSceneKeptIsTheOneMadeAnew', 0, async () => harnessCase('KeyboardActs/aSceneKeptIsTheOneMadeAnew', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([[ENABLED_METHODS,
+        JSON.stringify([PINYIN, ENGLISH])]]));
+      // no scene is kept for another measurer
+      const anew = (): string => {
+        h.acts.measurer = new SceneMeasurer();
+        h.acts.rebuild();
+        return drawn(h);
+      };
+      const light = present(h.acts.theme, 'theme');
+      const res = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager;
+      const dark = new SceneTheme(textOf(res, 'scene/pixel.xml'), true, {}, {}, undefined);
+      const to = (run: () => void): () => void => () => {
+        run();
+        h.acts.rebuild();
+      };
+      const width = h.acts.pxWidth;
+      const height = h.acts.pxHeight;
+      const wrong: string[] = [];
+      const row = (name: string, there: () => void, back: () => void): void => {
+        const first = drawn(h);
+        const scene = h.scene();
+        there();
+        const other = drawn(h);
+        back();
+        const again = drawn(h);
+        // the point of it: not built again
+        const kept = h.scene() === scene;
+        there();
+        const same = drawn(h) === other && anew() === other;
+        back();
+        const said = [other !== first, again === first, kept, same, anew() === first];
+        if (said.includes(false)) {
+          wrong.push(`${name} ${said.join()}`);
+        }
+      };
+      row('typing', to(() => { h.type('n'); h.settle(); }), to(() => { h.tap('backspace'); h.settle(); }));
+      row('Shift', to(() => h.acts.shift = 'once'), to(() => h.acts.shift = 'none'));
+      row('board', to(() => h.acts.board = 'Number'), to(() => h.acts.board = 'Text'));
+      row('language', to(() => { h.tap('lang'); h.settle(); }), to(() => { h.tap('lang'); h.settle(); }));
+      row('theme', to(() => h.acts.theme = dark), to(() => h.acts.theme = light));
+      row('width', to(() => h.acts.pxWidth = width - 60), to(() => h.acts.pxWidth = width));
+      row('height', to(() => h.acts.pxHeight = height + 60), to(() => h.acts.pxHeight = height));
+      row('compact', to(() => PANEL_ROOM.compact = true), to(() => PANEL_ROOM.compact = false));
+      expect(wrong.join()).assertEqual('');
+      h.close();
+    }));
+    it('scenesOfAThemeOrLayoutGoneAreLetGo', 0, async () => harnessCase('KeyboardActs/scenesOfAThemeOrLayoutGoneAreLetGo', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const turn = (): number => {
+        ['once', 'none'].forEach((s: string) => {
+          h.acts.shift = s;
+          h.acts.rebuild();
+        });
+        return SCENES.count;
+      };
+      SCENES.clear();
+      const seen: number[] = [turn()];
+      h.acts.useTheme(present(h.acts.theme, 'theme'));
+      seen.push(SCENES.count, turn());
+      // built again at once
+      h.acts.layoutsChanged();
+      seen.push(SCENES.count);
+      expect(seen.join()).assertEqual('2,0,2,1');
+      h.close();
+    }));
     // @Uat("ST-17")
     it('aHeldSpaceGoesToTheNextInputMethod', 0, async () => harnessCase('KeyboardActs/aHeldSpaceGoesToTheNextInputMethod', async () => {
       const field = new FakeField();

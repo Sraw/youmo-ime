@@ -51,7 +51,7 @@ final class Toolbar: UIView {
     var backed: () -> Void = {}
     /// The digits, made as they are asked for; over all of the bar.
     var digits: () -> SceneView? = { nil }
-    private var row: SceneView?
+    private(set) var row: SceneView?
     /// Where what it shows starts: under the code row, or at the bar's top while it fills that. The buttons' touch is all
     /// the bar's height.
     private var top: CGFloat = 0

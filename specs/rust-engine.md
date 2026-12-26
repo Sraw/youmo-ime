@@ -619,7 +619,7 @@ per line.
   scenes (engine-binding's `RustScenes`; Kotlin's `SceneBuilder` stays for the popups,
   `RustScenesTest`): a theme and a layout handed over once each as `ThemeWriter`'s/`LayoutWriter`'s text and read on
   the building thread (a pack's theme as read, with its directory for the paths `ThemePackFiles.drawn` gives its files;
-  a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts), the env as `EnvJson`, text sizes told in
+  a key cell's one key as its `KeyAttrs`, which a layout file could not always say) (kept per thread, the last 4 themes and 16 layouts; one the platform drops on that thread goes at once, a theme drawn being about 1 MB. Android's are dropped by the cleaner, on another, where they stay till later ones push them out), the env as `EnvJson` (the last one read kept too, by its whole text and whether a pack is drawn: every key's bubble asks of the board's), text sizes told in
   batches: a build that met a text `SceneMeasurer` does not know answers the ones it lacked, which Kotlin measures and
   tells before building again (two builds on a new measurer for most boards, ten for the split emoji panel, one
   after; no callback, whose JNA vtable is one class loader's), the `Scene` answered as bytes `SceneBytes` reads into

@@ -282,6 +282,8 @@ targets:
         group: UnitTests
       - path: Keyboard/Scene/ThemeCache.swift
         group: UnitTests
+      - path: Keyboard/Scene/KeptScenes.swift
+        group: UnitTests
       - path: Keyboard/KeyFingers.swift
         group: UnitTests
       - path: Shared/KeyClock.swift

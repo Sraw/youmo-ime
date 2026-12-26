@@ -657,13 +657,15 @@ final class KeyboardViewController: UIInputViewController {
         guard change() else { return false }
         // before the reply, which may say that what is learned is not kept
         notices.forget()
-        if let reply = Typing.shared.useMethod(learning: learning, goesOn: goesOn) {
-            apply(reply, key: nil)
-        } else if Typing.shared.engineIm != left {
-            drop()
+        keys.atOnce {
+            if let reply = Typing.shared.useMethod(learning: learning, goesOn: goesOn) {
+                apply(reply, key: nil)
+            } else if Typing.shared.engineIm != left {
+                drop()
+            }
+            keys.board = keys.beneath
+            showMethod()
         }
-        keys.board = keys.beneath
-        showMethod()
         tell(started: false)
         UIAccessibility.post(notification: .announcement, argument: InputMethod.name(Typing.shared.im))
         if !sayOrderChanged() { sayZhuyin() }
@@ -869,7 +871,9 @@ final class KeyboardViewController: UIInputViewController {
 
     /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
     /// emoji or symbols stay open.
-    private func startField(again: Bool = false) {
+    private func startField(again: Bool = false) { keys.atOnce { fieldStarts(again) } }
+
+    private func fieldStarts(_ again: Bool) {
         fieldLeft = false
         lastSpace = nil
         endMarks()
@@ -1323,14 +1327,17 @@ final class KeyboardViewController: UIInputViewController {
         let folder = panels.quickFolder
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
-        keys.composing = !r.preedit.isEmpty
-        quickTurned(from: wasQuick)
+        keys.atOnce {
+            keys.composing = !r.preedit.isEmpty
+            quickTurned(from: wasQuick)
+            // the engine may open at a key, after the field's first build
+            keys.punctuation = Typing.shared.punctuation()
+            notices.told()
+            sayUnkept()
+            startSentence()
+        }
+        // into the column just built, which starts at its top
         keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
-        // the engine may open at a key, after the field's first build
-        keys.punctuation = Typing.shared.punctuation()
-        notices.told()
-        sayUnkept()
-        startSentence()
         if wasQuick { Typing.shared.keepPhrases() }
         if r.addPhrase { addPhrase(folder: folder) }
         return true
