@@ -215,10 +215,10 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseK
         add(lockButton, lParams(width, height))
     }
 
-    /** As the symbol panel's lock: an open lock while a paste goes back to the keys, read as what a tap does. */
     /** Room for the ⏎ where it may come ([enterRoom]): a field of one line keeps the tabs' padding. */
     private var enterRoom = false
 
+    /** As the symbol panel's lock: an open lock while a paste goes back to the keys, read as what a tap does. */
     fun showLock(shown: Boolean, locked: Boolean, enter: Boolean, enterRoom: Boolean = enter) {
         if (this.enterRoom != enterRoom) {
             this.enterRoom = enterRoom

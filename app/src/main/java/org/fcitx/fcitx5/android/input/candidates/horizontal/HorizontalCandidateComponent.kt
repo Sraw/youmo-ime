@@ -5,9 +5,6 @@
 
 package org.fcitx.fcitx5.android.input.candidates.horizontal
 
-import android.graphics.Color
-import android.graphics.drawable.ShapeDrawable
-import android.graphics.drawable.shapes.RectShape
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,8 +29,6 @@ import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.mechdancer.dependency.manager.must
-import splitties.dimensions.dp
-import kotlin.math.max
 
 class HorizontalCandidateComponent :
     UniqueViewComponent<HorizontalCandidateComponent, RecyclerView>(), InputBroadcastReceiver {
@@ -98,15 +93,7 @@ class HorizontalCandidateComponent :
 
     private val gap by lazy { SceneBar.px(context, barLook.gapDp) }
 
-    private val dividerDrawable by lazy {
-        ShapeDrawable(RectShape()).apply {
-            val intrinsicSize = max(1, context.dp(1))
-            intrinsicWidth = intrinsicSize
-            intrinsicHeight = intrinsicSize
-            // none drawn: its room kept
-            paint.color = barLook.divider?.value ?: Color.TRANSPARENT
-        }
-    }
+    private val dividerDrawable by lazy { SceneBar.divider(context, barLook) }
 
     override val view by lazy {
         RecyclerView(context).apply {

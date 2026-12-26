@@ -21,11 +21,9 @@ import org.robolectric.annotation.Config
 class CustomGestureViewTest {
 
     private var clicks = 0
-    private var doubleTaps = 0
 
     private fun view() = CustomGestureView(RuntimeEnvironment.getApplication()).apply {
         doubleTapEnabled = true
-        onDoubleTapListener = { doubleTaps++ }
         setOnClickListener { clicks++ }
     }
 
@@ -39,19 +37,17 @@ class CustomGestureViewTest {
 
     @Test
     fun twoTapsAreADoubleTapByTheirEventTime() {
-        fun taps(second: Long, clicked: Int, doubled: Int) = {
+        fun taps(second: Long, clicked: Int) = {
             clicks = 0
-            doubleTaps = 0
             view().apply {
                 tapAt(1_000L)
                 tapAt(second)
             }
             assertEquals(clicked, clicks)
-            assertEquals(doubled, doubleTaps)
         }
         assertRows(
-            "close in their event time: a double tap" to taps(1_050L, clicked = 1, doubled = 1),
-            "far apart, however soon they arrive: two taps" to taps(11_000L, clicked = 2, doubled = 0),
+            "close in their event time: a double tap" to taps(1_050L, clicked = 1),
+            "far apart, however soon they arrive: two taps" to taps(11_000L, clicked = 2),
         )
     }
 

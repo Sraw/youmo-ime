@@ -29,11 +29,9 @@ import splitties.views.dsl.constraintlayout.below
 import splitties.views.dsl.constraintlayout.bottomOfParent
 import splitties.views.dsl.constraintlayout.centerHorizontally
 import splitties.views.dsl.constraintlayout.centerInParent
-import splitties.views.dsl.constraintlayout.endOfParent
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.leftOfParent
 import splitties.views.dsl.constraintlayout.matchConstraints
-import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.constraintlayout.topOfParent
 import splitties.views.dsl.core.add
 
@@ -166,22 +164,9 @@ class PickerLayout(
     }
 
     private fun addViews() {
-        if (side != null) {
-            add(side, lParams {
-                topOfParent()
-                startOfParent()
-                above(embeddedKeyboard)
-                matchConstraintPercentWidth = SIDE_WIDTH
-            })
-        }
         add(grid, lParams {
             topOfParent()
-            if (side != null) {
-                after(side)
-                endOfParent()
-            } else {
-                centerHorizontally()
-            }
+            centerHorizontally()
             above(embeddedKeyboard)
         })
         add(embeddedKeyboard, lParams {
@@ -203,8 +188,6 @@ class PickerLayout(
     }
 
     companion object {
-        private const val SIDE_WIDTH = 0.18f
-
         internal const val CATEGORIES_SLOT = "symbol-categories"
         internal const val GRID_SLOT = "symbol-grid"
     }
