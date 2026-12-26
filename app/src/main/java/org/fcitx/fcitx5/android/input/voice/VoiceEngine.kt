@@ -58,13 +58,6 @@ object VoiceEngine {
     // the microphone read 32 ms at a time
     const val WINDOW = 512
 
-    /**
-     * Zeros after the speech so the last chunk (1.92 s) is decoded, plus half a second; shorter lost the
-     * last character more often. Changing it requires raising voice.minVersion (app/packs.properties): it
-     * holds only for the pack's encoder chunk, and an older pack would still be Ready.
-     */
-    const val TAIL_PADDING = SAMPLE_RATE * 242 / 100
-
     private const val DIR = "voice"
     private const val KEEP_MS = 2 * 60 * 1000L
     // the enhanced pack's ~700 MB let go sooner: its reload is ~0.5 s and a few per cent of a talk's CPU

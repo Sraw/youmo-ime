@@ -275,7 +275,8 @@ class VoiceEngineTest {
     private fun result(recognizer: OnlineRecognizer, stream: OnlineStream, samples: FloatArray): OnlineRecognizerResult {
         try {
             stream.acceptWaveform(samples, VoiceEngine.SAMPLE_RATE)
-            stream.acceptWaveform(FloatArray(VoiceEngine.TAIL_PADDING), VoiceEngine.SAMPLE_RATE)
+            // `TAIL_PADDING` of youmo-voice's run.rs
+            stream.acceptWaveform(FloatArray(38_720), VoiceEngine.SAMPLE_RATE)
             stream.inputFinished()
             while (recognizer.isReady(stream)) recognizer.decode(stream)
             return recognizer.getResult(stream)

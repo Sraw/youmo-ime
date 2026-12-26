@@ -28,7 +28,9 @@ use youmo_engine::voice::homophones::{PROMPT_WORDS, VoiceHomophones};
 pub const SAMPLE_RATE: i32 = 16_000;
 /// silero's window at 16 kHz; reads are cut to it here, whatever block the platform pushes.
 pub const WINDOW: usize = 512;
-/// The base recognizer's last word needs this much silence after it to come out.
+/// Zeros after the speech so the base recognizer's last chunk (1.92 s) is decoded, plus half a second; shorter lost the
+/// last character more often. Changing it requires raising `voice.minVersion` (app/packs.properties): it holds only for
+/// the pack's encoder chunk, and an older pack would still be Ready.
 pub const TAIL_PADDING: usize = (SAMPLE_RATE * 242 / 100) as usize;
 /// Windows the base recognizer is fed before its answers are waited for, a read's worth: an endpoint is told without
 /// where it was, so the sound held back while the models loaded, fed at once, would put the next segment's start at its end.
