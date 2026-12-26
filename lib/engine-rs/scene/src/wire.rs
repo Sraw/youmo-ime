@@ -159,10 +159,12 @@ thread_local! {
     static THEMES: Kept<ThemeRead> = const { RefCell::new(Vec::new()) };
     static LAYOUTS: Kept<LayoutRead> = const { RefCell::new(Vec::new()) };
     // the theme and environment last asked of, and its popups' motions in [POPUPS]' order
-    static MOTIONS: RefCell<Option<(u64, String, [Option<PopupMotion>; 3])>> = const { RefCell::new(None) };
+    static MOTIONS: RefCell<Option<(u64, String, PopupMotions)>> = const { RefCell::new(None) };
 }
 
 const POPUPS: [&str; 3] = ["preview", "popup", "menu"];
+
+type PopupMotions = [Option<PopupMotion>; 3];
 
 fn kept<T>(
     of: &'static std::thread::LocalKey<Kept<T>>,
