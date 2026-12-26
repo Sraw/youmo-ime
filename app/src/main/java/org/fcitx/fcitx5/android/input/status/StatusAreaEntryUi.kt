@@ -5,12 +5,9 @@
 package org.fcitx.fcitx5.android.input.status
 
 import android.content.Context
-import android.graphics.Typeface
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.OvalShape
-import android.icu.text.BreakIterator
 import android.util.TypedValue
-import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
@@ -23,7 +20,6 @@ import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import splitties.dimensions.dp
-import splitties.resources.drawable
 import splitties.views.dsl.constraintlayout.above
 import splitties.views.dsl.constraintlayout.below
 import splitties.views.dsl.constraintlayout.centerHorizontally
@@ -52,13 +48,6 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
 
     val icon = imageView {
         scaleType = ImageView.ScaleType.CENTER_INSIDE
-    }
-
-    val textIcon = view(::AutoScaleTextView) {
-        setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20f)
-        // keep original typeface, apply textStyle only
-        // 600 = Semi Bold, 700 = Bold which is too heavy
-        typeface = Typeface.create(typeface, 600, false)
     }
 
     // one line, a long name smaller: the second line of one was cut by the next row
@@ -104,9 +93,6 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
             add(icon, lParams {
                 centerOn(bkg)
             })
-            add(textIcon, lParams(wrapContent, wrapContent) {
-                centerOn(bkg)
-            })
             add(label, lParams(wrapContent, wrapContent) {
                 below(bkg, dp(GAP_DP))
                 centerHorizontally(dp(LABEL_SIDE_DP))
@@ -129,36 +115,13 @@ class StatusAreaEntryUi(override val ctx: Context, private val theme: Theme) : U
         val contentColor =
             if (entry.active) theme.genericActiveForegroundColor else theme.keyTextColor
         shown = entry
-        val named = entry.named
-        if (named != null) {
-            icon.visibility = View.VISIBLE
-            textIcon.visibility = View.GONE
-            icon.imageDrawable = BarIconDrawables.of(ctx, icons, named, contentColor, ctx.dp(ICON_DP)) { if (shown === entry) setEntry(entry) }
-        } else if (entry.icon != 0) {
-            icon.visibility = View.VISIBLE
-            textIcon.visibility = View.GONE
-            icon.imageDrawable = ctx.drawable(entry.icon)!!.apply {
-                setTint(contentColor)
-            }
-        } else {
-            icon.visibility = View.GONE
-            textIcon.visibility = View.VISIBLE
-            textIcon.text = getFirstCharacter(entry.label)
-            textIcon.setTextColor(contentColor)
-        }
+        icon.imageDrawable = BarIconDrawables.of(ctx, icons, entry.icon, contentColor, ctx.dp(ICON_DP)) { if (shown === entry) setEntry(entry) }
         bkgDrawable.paint.color =
             if (entry.active) theme.genericActiveBackgroundColor else theme.keyBackgroundColor
         label.text = entry.label
         root.contentDescription = entry.said?.let(ctx::getString)
         checked = entry.checked
         root.alpha = if (entry.available) 1f else ToolButton.UNAVAILABLE_ALPHA
-    }
-
-    private fun getFirstCharacter(s: String): String {
-        if (s.isEmpty()) return ""
-        val iterator = BreakIterator.getCharacterInstance()
-        iterator.setText(s)
-        return s.substring(iterator.first(), iterator.next())
     }
 
     companion object {
