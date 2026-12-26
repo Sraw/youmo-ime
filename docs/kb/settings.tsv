@@ -31,6 +31,7 @@ VALUE	value:shuangpin_keyboard=Custom@engine-shuangpin	自定义布局		输入�
 SETTING	pref:ShuangpinKeysShown@engine-shuangpin	编码行显示双拼按键	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	输入法 › 双拼 › 输入	拼音行|按键显示|双拼字母
 SETTING	pref:ShuangpinUnpairedSlips@engine-shuangpin	按偏到键中间也纠	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入 → 纠错 里的「错拼和按偏的键」开着时才起作用	输入法 › 双拼 › 输入	纠错|按偏|临键
 PAGE	page:InputMethodConfig/engine-wubi	五笔		输入法	
+SETTING	pref:table_keyboard_layout@engine-wubi	键盘	屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。	输入法 › 五笔	
 SETTING	pref:WubiVersion@engine-wubi	版本	五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打	输入法 › 五笔 › 输入	
 VALUE	value:WubiVersion=86@engine-wubi	86 版		输入法 › 五笔 › 输入 › 版本	
 VALUE	value:WubiVersion=98@engine-wubi	98 版（需要文字包 v2）		输入法 › 五笔 › 输入 › 版本	
@@ -42,19 +43,23 @@ SETTING	pref:AutoSelect@engine-wubi	打满码只有一个字时直接上屏	关�
 SETTING	pref:TopOnNext@engine-wubi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔 › 输入	
 SETTING	pref:Hint@engine-wubi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔 › 输入	
 PAGE	page:InputMethodConfig/engine-cangjie	仓颉		输入法	
+SETTING	pref:table_keyboard_layout@engine-cangjie	键盘	屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。	输入法 › 仓颉	
 SETTING	pref:KeyLabels@engine-cangjie	字根键盘	字母键和输入的码显示字根（日月金…），字母在角上	输入法 › 仓颉 › 输入	
 SETTING	pref:AutoSelect@engine-cangjie	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 仓颉 › 输入	
 SETTING	pref:TopOnNext@engine-cangjie	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 仓颉 › 输入	
 SETTING	pref:Hint@engine-cangjie	显示编码提示	在每个候选旁显示还要按的键	输入法 › 仓颉 › 输入	
 PAGE	page:InputMethodConfig/engine-ziranma	自然码		输入法	
+SETTING	pref:table_keyboard_layout@engine-ziranma	键盘	屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。	输入法 › 自然码	
 SETTING	pref:AutoSelect@engine-ziranma	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 自然码 › 输入	
 SETTING	pref:TopOnNext@engine-ziranma	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 自然码 › 输入	
 SETTING	pref:Hint@engine-ziranma	显示编码提示	在每个候选旁显示还要按的键	输入法 › 自然码 › 输入	
 PAGE	page:InputMethodConfig/engine-erbi	二笔		输入法	
+SETTING	pref:table_keyboard_layout@engine-erbi	键盘	屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。	输入法 › 二笔	
 SETTING	pref:AutoSelect@engine-erbi	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 二笔 › 输入	
 SETTING	pref:TopOnNext@engine-erbi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 二笔 › 输入	
 SETTING	pref:Hint@engine-erbi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 二笔 › 输入	
 PAGE	page:InputMethodConfig/engine-wubipinyin	五笔拼音		输入法	
+SETTING	pref:table_keyboard_layout@engine-wubipinyin	键盘	屏幕上打这个码表用的键盘。实体键盘仍按全键盘打。	输入法 › 五笔拼音	
 SETTING	pref:WubiVersion@engine-wubipinyin	版本	五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打	输入法 › 五笔拼音 › 输入	
 VALUE	value:WubiVersion=86@engine-wubipinyin	86 版		输入法 › 五笔拼音 › 输入 › 版本	
 VALUE	value:WubiVersion=98@engine-wubipinyin	98 版（需要文字包 v2）		输入法 › 五笔拼音 › 输入 › 版本	
@@ -249,6 +254,7 @@ VALUE	value:keyboard_style_landscape_list=0	普通		外观 › 大小 › 横屏
 VALUE	value:keyboard_style_landscape_list=1	分体		外观 › 大小 › 横屏键盘样式	分离键盘
 VALUE	value:keyboard_style_landscape_list=2	悬浮		外观 › 大小 › 横屏键盘样式	
 VALUE	value:keyboard_style_landscape_list=3	单手		外观 › 大小 › 横屏键盘样式	单手模式
+SETTING	pref:board_styles_page	每个键盘单独设置	26 键、九键这些各选普通或分体，不跟总的样式	外观 › 大小	
 SETTING	pref:landscape_under_cutout	横屏时铺到刘海下面	带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上	外观 › 大小	
 SETTING	pref:split_dock	分体时其他面板		外观 › 大小	
 VALUE	value:split_dock=Right	靠右		外观 › 大小 › 分体时其他面板	

@@ -667,11 +667,11 @@
 
 ### TBL-135 [P1] 五笔等码表用导入的字母布局打字
 - **前提**：B0-五笔，再添加「仓颉」。空框。
-- **操作**：看五笔的 **⋯** 里有没有 **切键盘**。**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，「现在就用在」只勾 **五笔等码表**、确定。回到输入框用五笔打 `wqvb`，点「你好」；切到仓颉、英文各看一眼；切回五笔，打开 **⋯ → 切键盘**，点「全键盘」，再打开、点回「UAT 26 键」。在五笔的设置里看 **键盘**（鸿蒙是 **输入法** 页的 **码表键盘**）。最后删掉这个布局。
-- **预期**：没有给码表打开的布局时 **⋯** 里没有 **切键盘**，设置里也没有那一行。勾了以后卡片写「用在：五笔等码表」，五笔的键盘换成导入的（a 打出「哈哈」），`wqvb` 出「你好」；仓颉用同一块，键上是仓颉的字根；英文、拼音还是原来的。选「全键盘」当场换回，选回来又是导入的；设置里写的是同一个。删掉后换回全键盘，照常打字。
+- **操作**：看五笔的 **⋯ → 切键盘** 有哪几个。**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，「现在就用在」只勾 **五笔**、确定。回到输入框用五笔打 `wqvb`，点「你好」；切到仓颉、英文各看一眼；切回五笔，打开 **⋯ → 切键盘**，点「全键盘」，再打开、点回「UAT 26 键」。在五笔的设置里看 **键盘**。最后删掉这个布局。
+- **预期**：没有导入布局时 **切键盘** 里是 全键盘、18 键、14 键、九键。「现在就用在」每个码表一行。勾了以后卡片写「用在：五笔」，五笔的键盘换成导入的（a 打出「哈哈」），`wqvb` 出「你好」；仓颉、英文、拼音还是原来的。选「全键盘」当场换回，选回来又是导入的；设置里写的是同一个。删掉后换回全键盘，照常打字。
 - **JVM**：`KeyboardPickerUatTest`、Rust `a_layout_is_drawn_in_every_slot_it_is_offered_for`（每个能选的地方，选了就画）；设备上手工。
 - **iOS**：BarUatHarnessTests.testATablesKeyboardsAreTheUsersLayouts、Rust `a_layout_is_drawn_in_every_slot_the_page_offers`。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/theCodeTablesTypeOnALayoutImportedAndChosenForThem。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/aCodeTableTypesOnALayoutImportedAndChosenForItAlone。
 
 ### TBL-141 [P1] 码表里在键上画笔画、声调筛候选，不会自己上屏
 - **前提**：B0-五笔；**通用输入** 的 **在键上划** 选 **笔画/声调筛选**，筛选方式是笔画（默认）。
@@ -710,3 +710,19 @@
 - **操作**：点 z，打 nihao，长按「拟好」选 **删除**，看候选；点提示条的 **撤销**，再看。
 - **预期**：删掉后、撤销后，候选旁边都还写着五笔编码，编码栏还是反查的样子；不用重打。
 - **JVM**：Rust `a_look_up_read_again_still_shows_the_codes`；设备上不跑。
+
+### TBL-462 [P1] 五笔在 18 键、14 键、九键和自己分组的键盘上打字
+- **前提**：B0-五笔（98），再添加「仓颉」；**外观 → 布局** 导入 `uat/fixtures/layouts/uat-k17-1.0.layout`，用在 **五笔**。空框，竖屏、横屏各一遍。
+- **操作**：**⋯ → 切键盘** 依次选 18 键、14 键、九键、UAT 17 键；每种都打「你好」（`wqvb`：每一码按它所在的键），看编码行、候选和候选旁的编码，按一次退格再补上，点「你好」。点编码行右边（九键在左列）的一个字母。九键打着编码时按 **重输**，再打一码按 1。点 **中/英** 打一个词再切回来。切到仓颉看一眼。
+- **预期**：键盘当场换，⋯ 和五笔设置页的 **键盘** 写的是同一个。四个键打完不自己上屏，「你好」在前几个（九键上「这么」在前，它也是这四个键），旁边是完整编码；编码行是第一个候选的编码。点定的字母留下，接着列下一个键，退格先退回它。打着编码时 1 键写「万能」，按了代替任何一码。重输清掉编码。中/英来回后还是这块键盘；仓颉还是全键盘。键面开着字根时每个字母只写键名。
+- **JVM**：`LetterBoardParityTest.theSharedLetterBoardSendsWhatTheAppsKeyboardsDo`、`KeyboardWindowTest.eachInputMethodShowsTheKeyboardChosenForIt`；Rust `every_press_sends_what_androids_does`。
+- **iOS**：BoardsHarnessTests.testTableOnKeysOfSeveralLetters。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/aCodeTableTypesOnKeysOfSeveralLetters。
+
+### TBL-463 [P2] 二笔的 `;` 在 18 键、14 键、九键上有自己的键
+- **前提**：添加「二笔」和「五笔」，两个的 **键盘** 都选 18 键（再各试 14 键、九键）。空框。
+- **操作**：二笔打一码，按 `;`；看九键底排的 `;` `,` `.`；切到五笔看同一块键盘；切到拼音 18 键看一眼。
+- **预期**：18 键、14 键上 `;` 在 L 右边，九键的三个在底排，按了进编码、不打出分号。五笔、拼音的同一块键盘上没有这些键，和以前一样。
+- **JVM**：`LetterBoardParityTest.theSharedLetterBoardSendsWhatTheAppsKeyboardsDo`；Rust `every_press_sends_what_androids_does`。
+- **iOS**：BoardsHarnessTests.testErbisMarksOnKeysOfSeveralLetters。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem。
