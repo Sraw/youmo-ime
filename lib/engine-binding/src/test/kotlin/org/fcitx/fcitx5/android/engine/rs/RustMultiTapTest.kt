@@ -2,17 +2,17 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
-package org.fcitx.fcitx5.android.input.keyboard
+package org.fcitx.fcitx5.android.engine.rs
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class MultiTapTest {
+class RustMultiTapTest {
 
     @Test
     fun theSameKeyAgainSoonIsItsNextLetterRoundToTheFirst() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         assertNull(tap.press('4', "ghi", 0))
         assertEquals('h', tap.press('4', "ghi", 100))
         assertEquals('i', tap.press('4', "ghi", 200))
@@ -22,7 +22,7 @@ class MultiTapTest {
 
     @Test
     fun aPauseAnotherKeyOrSomethingElseStartsAgain() {
-        val tap = MultiTap(600)
+        val tap = RustMultiTap(600)
         tap.press('4', "ghi", 0)
         // measured from the last press, the timeout itself still soon
         assertEquals('h', tap.press('4', "ghi", 600))

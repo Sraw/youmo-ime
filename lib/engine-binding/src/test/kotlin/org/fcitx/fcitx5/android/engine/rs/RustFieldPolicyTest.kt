@@ -2,19 +2,20 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
  */
-package org.fcitx.fcitx5.android.input
+package org.fcitx.fcitx5.android.engine.rs
 
-import org.fcitx.fcitx5.android.input.editing.FieldWritten
+import org.fcitx.fcitx5.android.input.editing.FakeEditor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What the service may read of each kind of field, keep of it and tell the engine, as PRIVACY.md promises. */
-class FieldPolicyTest {
+class RustFieldPolicyTest {
 
-    private val written = FieldWritten()
-    private val policy = FieldPolicy(written)
+    private val editing = RustEditing(FakeEditor())
+    private val written = editing.written
+    private val policy = editing.policy
     private val reads = mutableListOf<String>()
 
     private fun told(before: String?, after: String? = "") = checkNotNull(
@@ -85,5 +86,46 @@ class FieldPolicyTest {
         written.committed("hunter2")
         policy.focusAnother("login", password = false, sensitive = false)
         assertEquals("" to false, told(""))
+    }
+
+    // whether something written is held: an empty field told as cleared
+    private fun held() = told("").second
+
+    @Test
+    fun whatIsWrittenIsHeldTillAsManyCodePointsAreDeleted() {
+        policy.focusAnother("chat", password = false, sensitive = false)
+        written.committed("好的😀")
+        written.deleted(1)
+        written.backspace(2, 2)
+        // at the start of the text: nothing before the cursor to take
+        written.backspace(0, 0)
+        assertTrue(held())
+        written.committed("好的")
+        written.deleted(9)
+        assertFalse(held())
+        written.committed("好")
+        assertTrue("deletions past the start are not owed", held())
+    }
+
+    @Test
+    fun aPairCommittedHoldsWhatIsBeforeTheCursor() {
+        policy.focusAnother("chat", password = false, sensitive = false)
+        written.committed("（）", cursor = 1)
+        written.deleted(1)
+        assertFalse(held())
+    }
+
+    @Test
+    fun onlyTheLastFewFieldsAreKept() {
+        val fields = ('a'..'i').map(Char::toString)
+        for (field in fields) {
+            policy.focusAnother(field, password = false, sensitive = false)
+            written.committed("1")
+        }
+        val kept = fields.map {
+            policy.focusAnother(it, password = false, sensitive = false)
+            held()
+        }
+        assertEquals(listOf(false) + List(8) { true }, kept)
     }
 }

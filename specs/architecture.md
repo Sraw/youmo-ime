@@ -4,7 +4,7 @@
 
 | Module | Kind | What it holds |
 |---|---|---|
-| `lib/ime-core` | plain JVM (`java-library`), no Android on the classpath | What Kotlin still holds beside the Rust crates: the values that pass to and from them (`engine/`: settings, snapshots, learning's operations, the `EngineDoors` the app calls; `host/`: keys, options, config files, the profile; `input/`: gestures, layouts, sizes) and a few decisions only Android or the JVM makes (`input/`: `FieldPolicy`, `PasswordField`, editor traits; `input/voice`: the microphone button and the space bar's hold; `pack/`: Play's own pack; the `device/` pinning). No engine and no host: those are `lib/engine-rs`. Tested in milliseconds. |
+| `lib/ime-core` | plain JVM (`java-library`), no Android on the classpath | What Kotlin still holds beside the Rust crates: the values that pass to and from them (`engine/`: settings, snapshots, learning's operations, the `EngineDoors` the app calls; `host/`: keys, options, config files, the profile; `input/`: gestures, layouts, sizes) and a few decisions only Android or the JVM makes (`input/`: `PasswordField`, editor traits; `input/voice`: the microphone button and the space bar's hold; `pack/`: Play's own pack; the `device/` pinning). No engine and no host: those are `lib/engine-rs`. Tested in milliseconds. |
 | `lib/engine-rs` | Cargo workspace, outside Gradle | The engine (`core`), the input method host (`host`), the keyboard's decisions (`board`), the drawing engine (`scene`), voice's (`voice`), the settings, packs, backups and themes every platform shares, and each platform's binding (`ffi` Android, `ffi-ios`, `ffi-ohos`, `ffi-web`). [rust-engine.md](rust-engine.md), [host.md](host.md), [engine.md](engine.md). |
 | `lib/engine-binding` | plain JVM (`java-library`; its tests on the host's build of the library) | `lib/engine-rs/ffi` for Kotlin: the generated bindings and the `Rust…` classes the app calls (`RustHostDoor`, `RustEngines`, `RustKeyGesture`, `RustEditing`, …). |
 | `app` | Android application | The `InputMethodService`, the keyboard's views and windows, the settings UI, file-backed managers (clipboard, themes, dictionaries, backups), `core/`: `KotlinHost` (the `HostApi` over the Rust host, on one thread), `EngineBridge` (the engine's Android side). No native code of its own. |
@@ -60,7 +60,7 @@ voice's in `voice`), once for Android, iOS and HarmonyOS; Android reaches it thr
 Android state and preferences, passes plain values in, and applies what is returned. The pattern to copy is `board`'s
 `pending_input.rs`, `layout_switch.rs`, `sticky_numbers.rs`, `backspace_swipe.rs`: pure functions, preferences as
 arguments. `lib/ime-core` takes the values that pass (`PendingInputPolicy.Resolution`) and what only Android or the
-JVM decides (`FieldPolicy`, `PasswordField`): a pure class, no `AppPrefs`, no `Context`. Measured and deliberately not done: an `ImeHost`
+JVM decides (`PasswordField`): a pure class, no `AppPrefs`, no `Context`. Measured and deliberately not done: an `ImeHost`
 interface over the service, injecting `AppPrefs` everywhere, a DI framework.
 
 `ime-core` is checked against Android's API 29 surface by animal-sniffer (it runs on the phone),
