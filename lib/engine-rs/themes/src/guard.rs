@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 pub const KEYBOARD: &str = "theme";
 pub const KEYBOARD_MOST: u32 = 2;
 /// A theme's moving picture, whose later frames are first decoded long after the theme is trusted: the mark is held
-/// through its first loop, and one end leaves the picture still.
+/// through its first loop.
 pub const PICTURE: &str = "theme-moving";
-pub const PICTURE_MOST: u32 = 1;
+pub const PICTURE_MOST: u32 = KEYBOARD_MOST;
 
 /// The theme a setting names (`user:<id>`, or a built-in's id, without its version) as it is now in `dir`: imported or
 /// unpacked anew, it is another. By the setting's name, a user's `cream` is not the built-in `cream`.
@@ -308,7 +308,7 @@ mod tests {
     }
 
     #[test]
-    fn a_picture_is_left_still_by_one_end_and_moves_again_once_imported_anew() {
+    fn a_picture_is_left_still_by_two_ends_and_moves_again_once_imported_anew() {
         let d = tempfile::tempdir().unwrap();
         let start = || Guard::new(d.path(), PICTURE, PICTURE_MOST);
         for _ in 0..3 {
@@ -319,6 +319,8 @@ mod tests {
         start();
         assert!(stopped(d.path(), PICTURE).is_empty(), "hidden or ended normally in its first loop");
         start().begin("user:a@1 /d/dark b.webp", false);
+        start().begin("user:a@1 /d/dark b.webp", false);
+        assert!(stopped(d.path(), PICTURE).is_empty(), "one end may be the system's doing");
         start();
         assert_eq!(stopped(d.path(), PICTURE), ["user:a@1 /d/dark b.webp"]);
         assert!(stopped(d.path(), KEYBOARD).is_empty(), "the theme itself is still drawn");

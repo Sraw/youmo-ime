@@ -113,7 +113,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     }
     this.offSpeedWanted();
     VOICE.speed('');
-    MOVING.hidden();
+    MOVING.end();
     Typing.closeInk();
     Typing.close();
     if (this.panel !== undefined) {

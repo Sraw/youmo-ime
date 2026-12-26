@@ -307,7 +307,7 @@ threads, and only while the keyboard shows and the scene's own ground is the pic
 scene built, so at each field too, its settings just read: `@floating` or `@landscape` may give another ground); it stops and
 starts as `KEY_EFFECTS.on` allows. The theme's guard (`themes/src/guard.rs`) trusts a theme at its first frame, seconds before
 the last one here is decoded, so the picture has a mark of its own (`theme-moving-drawing`) through its first loop, taken away as
-the keyboard hides or its page goes (`YoumoIme`); one found at a start leaves that file still (`theme-moving-stopped`) till the
+the keyboard hides or its page goes (`YoumoIme`); two starts in a row that find one leave that file still (`theme-moving-stopped`) till the
 theme is imported anew, and nobody is told. Measured on
 the emulator, 2026-12-25, the keyboard's process with 720x600: 152–153 MB with the still picture, 158–162 MB with 24 frames,
 162–166 MB with 300; 17–60 % of a core while shown, against none, and none hidden or with the screen off. ArkUI's own `Image` of the file took the same, but cannot be stopped.

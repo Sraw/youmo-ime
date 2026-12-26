@@ -933,12 +933,17 @@ export default function boardsHarnessTest() {
         p.end();
         const gone = marked();
         // the process ended in it: decoding here goes on, but no loop of 60 ms frames is through yet
-        const dead = start('b@1', true);
-        const mark = fileIo.readTextSync(`${dir}/theme-moving-drawing`);
-        dead.end();
-        const f = fileIo.openSync(`${dir}/theme-moving-drawing`, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
-        fileIo.writeSync(f.fd, mark);
-        fileIo.closeSync(f);
+        const dies = (): void => {
+          const dead = start('b@1', true);
+          const mark = fileIo.readTextSync(`${dir}/theme-moving-drawing`);
+          dead.end();
+          const f = fileIo.openSync(`${dir}/theme-moving-drawing`, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+          fileIo.writeSync(f.fd, mark);
+          fileIo.closeSync(f);
+        };
+        // once may be the system's doing: it is tried again
+        dies();
+        dies();
         p = start('b@1', true);
         await realWait(200);
         const still = `${p.on} ${marked()}`;
