@@ -50,7 +50,8 @@ impl BoardStyles {
         self.0.iter().map(line).collect::<Vec<_>>().join("\n")
     }
 
-    /// Without the lines of layouts gone: the app's boards and `users`' ids, a line each.
+    /// The app's boards' and those of `users`' ids, a line each: a layout deleted keeps its line, for when it is
+    /// imported again, but nothing of it is drawn.
     #[must_use]
     pub fn only(mut self, users: &str) -> Self {
         self.0.retain(|(_, board), _| BOARDS.contains(&board.as_str()) || users.lines().any(|u| u == board));
@@ -160,7 +161,7 @@ mod tests {
     }
 
     #[test]
-    fn a_layout_gone_leaves_no_line() {
+    fn a_layout_gone_counts_for_nothing() {
         let s = BoardStyles::read("landscape SPLIT gone\nlandscape SPLIT nine\nportrait NORMAL a b");
         assert_eq!("portrait NORMAL a b\nlandscape SPLIT nine", s.clone().only("a b\nother").write());
         assert!(!BoardStyles::read("landscape SPLIT gone").only("a b").any_splits());

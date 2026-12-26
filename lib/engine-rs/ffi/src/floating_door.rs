@@ -89,8 +89,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let mut boards = BoardStyles::read(&i.text());
             let (landscape, board, own) = (i.flag(), i.text(), i.number());
             boards.set(landscape, &board, (own > 0).then_some(own == 2));
-            // the layouts there are
-            o.text(&boards.only(&i.text()).write())
+            o.text(&boards.write())
         }
         _ => {
             use Action::*;

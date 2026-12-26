@@ -165,6 +165,20 @@ class PlaceTest {
         assertEquals("space", s.keyAt(e.width / 2, e.height - 1)?.id)
     }
 
+    // k14's 100 columns: a row not halved is as much narrower as ten letters are, not squeezed back over the board's width
+    @Test
+    fun aFiveKeyRowScalesWhateverTheColumns() {
+        val e: Env = Fixtures.landscape
+        val own = testData("k14.xml").replace("id=\"k14\"", "id=\"mine\" on-split=\"split\"")
+            .replace("<row>", "<row split=\"halves\">").replace("<include src=\"grouped-bottom\"/>", "")
+        val s = Fixtures.scene(e, with(Fixtures) { LayoutReader.layout(own).ok() })
+        val by = SplitKeyboard.Sizes(914).letter * 10
+        val left = e.width * (1 - by) / 2
+        span(left, e.width * 0.2 * by, s.key("r1c1").bounds)
+        edge(e.width - left, s.key("r1c5").bounds.right)
+        span(left, e.width * 0.15 * by, s.key("apostrophe").bounds)
+    }
+
     @Test
     fun splitAfterKeysFollowTheRightHalf() {
         val e = Fixtures.landscape.copy(input = Input(ime = "table", table = "wubi", tableExtra = "semicolon"))
@@ -214,8 +228,9 @@ class PlaceTest {
         val e = Fixtures.landscape
         val s = Fixtures.scene(e, l)
         assertTrue(s.warnings.single().message.contains("not 9 or 10"), "${s.warnings}")
-        val letter = e.width * SplitKeyboard.Sizes(914).letter
-        s.keys.forEachIndexed { i, k -> span(e.width / 2 + (i - 4) * letter, letter, k.bounds, k.id) }
+        // the row as wide as ten letters, eight keys of it
+        val wide = e.width * SplitKeyboard.Sizes(914).letter * 10 / 8
+        s.keys.forEachIndexed { i, k -> span(e.width / 2 + (i - 4) * wide, wide, k.bounds, k.id) }
         near(e.width / 2, (s.key("k4").bounds.right + s.key("k5").bounds.left) / 2)
     }
 

@@ -5,7 +5,7 @@ import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { boardId, boardOwnStyle, boardOwnStyled, boardShown, keyboardStyleRow, readLayout } from 'libyoumo_ohos.so';
 import { slotOf } from '../common/KeyboardChoices';
-import { boardStyleGroups, BoardStyleGroup, ChosenLayouts, idLines, layoutsIn } from '../common/Layouts';
+import { boardStyleGroups, BoardStyleGroup, ChosenLayouts, layoutsIn } from '../common/Layouts';
 import { CARD, GREY, INSETS, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
 import { shownBoard } from '../ime/KeyRules';
 import { schemeRead } from '../common/Schemes';
@@ -21,8 +21,6 @@ struct BoardStyles {
   @Local s: Settings = new Settings();
   @Local groups: BoardStyleGroup[] = [];
   @Local boards: string = '';
-  // the user's layouts there are
-  private users: string = '';
   // what the general style comes to, upright and turned
   @Local general: string[] = [STYLES[0][1], STYLES[0][1]];
 
@@ -45,9 +43,7 @@ struct BoardStyles {
         const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, this.s.scheme, false);
         return chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '', im)?.id ?? boardId(letters);
       });
-      const all = layoutsIn(this.store.dataFiles, readLayout);
-      this.users = idLines(all);
-      this.groups = boardStyleGroups(this.s, all, used);
+      this.groups = boardStyleGroups(this.s, layoutsIn(this.store.dataFiles, readLayout), used);
     } catch (e) {
       hilog.error(0x5970, 'youmo', 'board styles: %{public}s', (e as Error).message);
     }
@@ -62,12 +58,12 @@ struct BoardStyles {
     if (!this.s.appOk) {
       return;
     }
-    const was = boardOwnStyle(this.boards, landscape, board);
     // shown at once: another pick before this one is saved keeps it
-    this.boards = boardOwnStyled(this.boards, landscape, board, to, this.users);
+    this.boards = boardOwnStyled(this.boards, landscape, board, to);
     this.store?.put(BOARD_STYLES, this.boards)
       .catch((e: Error) => {
-        this.boards = boardOwnStyled(this.boards, landscape, board, was, this.users);
+        // what is stored: a later pick of the row may be saved
+        this.boards = this.store?.read().style.text(BOARD_STYLES) ?? this.boards;
         hilog.error(0x5970, 'youmo', 'board styles: %{public}s', e.message);
         this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
       });

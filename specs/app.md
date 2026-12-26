@@ -747,7 +747,8 @@ layout id a keyboard is drawn with, a user's layout by its own id and never its 
 base's. 悬浮 and 单手 stay one for all. `KeyboardWindow.styleBoard` is the letter keyboard shown or under a panel, so a
 panel goes as the keys it came from; a change of keyboard moves and sizes the same InputView in place, and only another
 set of splits among the settings (`KeyboardStyles.madeWith`) makes a new one. `BoardStylesFragment` lists the boards.
-0.8.0 and the iPhone do not know the key and leave it. Each write drops the lines of layouts gone. Whether a split leaves
+0.8.0 and the iPhone do not know the key and leave it. A layout deleted keeps its line for when it is imported
+again, and offers nothing meanwhile; no bound on them, as a backup takes 128 KB, some 800 layouts' both shapes. Whether a split leaves
 the letters in place or docks them is `KeyboardStyles.inPlace`: a user's layout by its `on-split`, else the 26 keys alone.
 
 Where the style is 分体 the letters split in two (`TextKeyboard.Split`, sized by

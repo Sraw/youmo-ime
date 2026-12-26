@@ -56,8 +56,6 @@ class TextKeyboard(
     private val board: String = LAYOUT,
 ) : BaseKeyboard(context, theme, board), AutoCapsKeys, TypingKeys {
 
-    // split, 双拼's ing is L's long press, and a table's code key has a key of its own
-
     enum class CapsState { None, Once, Lock }
 
     companion object {

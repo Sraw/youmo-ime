@@ -63,7 +63,7 @@ object RustKeyboardStyles {
             else -> null
         }
 
-    /** [boards] with [board]'s own style set, or following again; the lines of layouts not among [users] go. */
-    fun with(boards: String, landscape: Boolean, board: String, splits: Boolean?, users: List<String>): String =
-        KeyPolicyDoor.ask(112) { text(boards).flag(landscape).text(board).number(if (splits == null) 0 else if (splits) 2 else 1).text(users.joinToString("\n")) }?.text() ?: boards
+    /** [boards] with [board]'s own style set, or following again. */
+    fun with(boards: String, landscape: Boolean, board: String, splits: Boolean?): String =
+        KeyPolicyDoor.ask(112) { text(boards).flag(landscape).text(board).number(if (splits == null) 0 else if (splits) 2 else 1) }?.text() ?: boards
 }

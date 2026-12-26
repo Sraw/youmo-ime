@@ -89,15 +89,12 @@ class RustResizedTest {
     @Test
     fun aBoardOfItsOwnStyle() {
         val normal = RustKeyboardStyles.General("NORMAL", "NORMAL", landscape = true, widthDp = 851)
-        val boards = RustKeyboardStyles.with("", landscape = true, board = "nine", splits = true, users = emptyList())
+        val boards = RustKeyboardStyles.with("", landscape = true, board = "nine", splits = true)
         assertTrue(RustKeyboardStyles.splits(normal, boards, "nine"))
         assertFalse(RustKeyboardStyles.splits(normal, boards, "qwerty"))
         assertFalse(RustKeyboardStyles.splits(normal.copy(landscape = false), boards, "nine"))
         assertEquals(listOf(true, null), listOf("nine", "k14").map { RustKeyboardStyles.own(boards, landscape = true, board = it) })
-        assertEquals("", RustKeyboardStyles.with(boards, landscape = true, board = "nine", splits = null, users = emptyList()))
-        val mine = RustKeyboardStyles.with("", landscape = true, board = "mine", splits = true, users = listOf("other", "mine"))
-        assertEquals("landscape SPLIT mine", mine)
-        assertEquals("a layout gone", "landscape SPLIT nine", RustKeyboardStyles.with(mine, landscape = true, board = "nine", splits = true, users = listOf("other")))
+        assertEquals("", RustKeyboardStyles.with(boards, landscape = true, board = "nine", splits = null))
         assertEquals(RustKeyboardStyles.madeWith(normal, ""), RustKeyboardStyles.madeWith(normal.copy(style = "ONE_HANDED"), ""))
     }
 }

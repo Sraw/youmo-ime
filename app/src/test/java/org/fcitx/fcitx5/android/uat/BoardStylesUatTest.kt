@@ -246,7 +246,7 @@ class BoardStylesUatTest {
 
     @Test
     @Uat("LS-88")
-    fun aLayoutDeletedOffersNothingAndItsLineGoes() {
+    fun aLayoutDeletedOffersNothingAndItsChoiceIsThereWhenImportedAgain() {
         val offered = { KeyboardStyles.splitDockOffered(RuntimeEnvironment.getApplication()) }
         val mine = nine { it }
         own(mine.id, true)
@@ -257,7 +257,10 @@ class BoardStylesUatTest {
         assertTrue(offered())
         File(dir, "my-nine.xml").delete()
         assertFalse(offered())
-        own("k14", false)
-        assertEquals("landscape NORMAL k14", ThemeManager.prefs.boardStyles.getValue())
+        own("nine", false)
+        assertFalse(offered())
+        nine { it }
+        assertEquals(true, KeyboardStyles.own(landscape = true, mine.id))
+        assertTrue(offered())
     }
 }

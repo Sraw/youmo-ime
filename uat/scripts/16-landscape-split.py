@@ -82,7 +82,7 @@ case("LS-87", needs="jvm:BoardStylesUatTest.aUsersNineKeysSplitWhileTheTwentySix
      "BoardStylesUatTest.aLayoutThatDoesNotSplitFillsTheWidth、BoardStylesUatTest.groupedKeysThatSplitAreInHalves、"
      "BoardStylesUatTest.aLayoutNotReadGoesByItsBasesOwn")(lambda d: None)
 case("LS-88", needs="jvm:BoardStylesPageTest.theAppsBoardsThenTheUsersAnInputMethodHas、BoardStylesPageTest.aBackupBringsEachBoardsOwnBack、"
-     "BoardStylesUatTest.aLayoutDeletedOffersNothingAndItsLineGoes")(lambda d: None)
+     "BoardStylesUatTest.aLayoutDeletedOffersNothingAndItsChoiceIsThereWhenImportedAgain")(lambda d: None)
 
 
 @case("LS-89", base="B0-九键", platforms="harmony")

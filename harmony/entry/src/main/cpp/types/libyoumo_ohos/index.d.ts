@@ -3718,10 +3718,9 @@ export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shor
   users: string) => boolean;
 /** Whether the letter keyboard of layout id board splits, by its own style or the shape's; the panels over it as it. */
 export const boardSplits: (stored: StoredStyle, landscape: boolean, widthDp: number, boards: string, board: string) => boolean;
-/** A board's own style, NORMAL or SPLIT, '' for 跟着总的设置; and boards with another, without the lines of layouts not
- * among users' ids, a line each. */
+/** A board's own style, NORMAL or SPLIT, '' for 跟着总的设置; and boards with another. */
 export const boardOwnStyle: (boards: string, landscape: boolean, board: string) => string;
-export const boardOwnStyled: (boards: string, landscape: boolean, board: string, to: string, users: string) => string;
+export const boardOwnStyled: (boards: string, landscape: boolean, board: string, to: string) => string;
 /** The layout id a letter keyboard shown is drawn with (PinyinNine: nine). */
 export const boardId: (shown: string) => string;
 

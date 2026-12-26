@@ -53,7 +53,7 @@ object KeyboardStyles {
     fun own(landscape: Boolean, board: String): Boolean? = RustKeyboardStyles.own(prefs.boardStyles.getValue(), landscape, board)
 
     fun setOwn(landscape: Boolean, board: String, splits: Boolean?) =
-        prefs.boardStyles.setValue(RustKeyboardStyles.with(prefs.boardStyles.getValue(), landscape, board, splits, CustomKeyboards.ids()))
+        prefs.boardStyles.setValue(RustKeyboardStyles.with(prefs.boardStyles.getValue(), landscape, board, splits))
 
     /** Whether a split leaves the letter keyboard of layout id [board] where it is, in halves or whole; else it docks at a side. */
     fun inPlace(board: String): Boolean =

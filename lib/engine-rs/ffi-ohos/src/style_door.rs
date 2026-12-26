@@ -163,11 +163,11 @@ pub fn own_style(boards: &str, landscape: bool, board: &str) -> String {
     own.map_or("", |split| if split { "SPLIT" } else { "NORMAL" }).to_string()
 }
 
-/// [boards] with [board]'s own style [to] ("" follows again), without the lines of layouts not among [users]' ids, a line each.
-pub fn own_styled(boards: &str, landscape: bool, board: &str, to: &str, users: &str) -> String {
+/// [boards] with [board]'s own style [to] ("" follows again).
+pub fn own_styled(boards: &str, landscape: bool, board: &str, to: &str) -> String {
     let mut all = BoardStyles::read(boards);
     all.set(landscape, board, (!to.is_empty()).then_some(to == "SPLIT"));
-    all.only(users).write()
+    all.write()
 }
 
 /// board's `split_dock_offered` for the screen [short_dp] by [long_dp], each shape as `screen_shape::landscape` has it;
@@ -279,8 +279,8 @@ pub fn own_style_napi(boards: String, landscape: bool, board: String) -> String 
 
 #[cfg(target_env = "ohos")]
 #[napi(js_name = "boardOwnStyled", catch_unwind)]
-pub fn own_styled_napi(boards: String, landscape: bool, board: String, to: String, users: String) -> String {
-    own_styled(&boards, landscape, &board, &to, &users)
+pub fn own_styled_napi(boards: String, landscape: bool, board: String, to: String) -> String {
+    own_styled(&boards, landscape, &board, &to)
 }
 
 object! {
@@ -526,7 +526,7 @@ mod tests {
     #[test]
     fn a_board_goes_by_its_own_style_and_the_rest_by_the_shapes() {
         let normal = ("NORMAL", "NORMAL");
-        let boards = own_styled("", true, "nine", "SPLIT", "");
+        let boards = own_styled("", true, "nine", "SPLIT");
         assert!(board_splits(normal, true, 851, &boards, "nine"));
         assert!(!board_splits(normal, true, 851, &boards, "qwerty"));
         assert!(!board_splits(("ONE_HANDED", "NORMAL"), true, 851, &boards, "nine"));
@@ -535,12 +535,13 @@ mod tests {
             (own_style(&boards, true, "nine").as_str(), own_style(&boards, false, "nine").as_str())
         );
         assert!(split_dock_offered(normal, normal, 393, 851, &boards, ""));
-        // a layout deleted since: its line offers nothing and goes with the next pick
-        let mine = own_styled("", true, "mine", "SPLIT", "mine");
+        // a layout deleted: its line offers nothing and stays through another's change, for when it is imported again
+        let mine = own_styled("", true, "mine", "SPLIT");
         assert!(split_dock_offered(normal, normal, 393, 851, &mine, "mine"));
         assert!(!split_dock_offered(normal, normal, 393, 851, &mine, ""));
-        assert_eq!("landscape NORMAL k14", own_styled(&mine, true, "k14", "NORMAL", ""));
-        assert_eq!("", own_styled(&boards, true, "nine", "", ""));
+        let later = own_styled(&mine, true, "nine", "NORMAL");
+        assert_eq!("SPLIT", own_style(&later, true, "mine"));
+        assert_eq!("", own_styled(&boards, true, "nine", ""));
     }
 
     #[test]
