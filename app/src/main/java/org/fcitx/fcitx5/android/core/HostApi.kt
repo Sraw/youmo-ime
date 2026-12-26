@@ -167,6 +167,9 @@ interface TypingApi {
     suspend fun offerGlide(glide: Glide): Boolean
 
     suspend fun tableKeys(im: String): Set<Char>
+
+    /** The keyboard a 码表 is typed on changed ([EngineState.tableBoard]): what its keys show, asked anew. */
+    suspend fun tableShown()
 }
 
 interface InputMethodsApi {

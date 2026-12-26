@@ -600,8 +600,14 @@ class EngineBridge {
         if (InputMethodCatalog.writesOnKeys(im) && im !in unloadable) EngineState.inkEnded.value = engines().inkEnded
         // none for a table that could not be read, whose keys say nothing
         if (im in InputMethodCatalog.TABLES && im !in unloadable) {
-            EngineState.tableKeyboardState.value = engines().tableKeyboard(im + EngineState.tableBoard?.session.orEmpty())?.copy(im = im)
+            val board = EngineState.tableBoard
+            EngineState.tableKeyboardState.value = engines().tableKeyboard(im + board?.session.orEmpty())?.copy(im = im, board = board)
         }
+    }
+
+    /** [im] is on another keyboard now: what its keys show, asked anew. */
+    fun tableShown(im: String) {
+        made?.let { e -> followed(im) { e } }
     }
 
     /** None while the engine is not made; it is not made to answer: the keyboard waits. */

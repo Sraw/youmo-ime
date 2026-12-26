@@ -65,8 +65,9 @@ object EngineState {
     var ownKeys: List<String>? = null
 
     /** The keyboard of several letters a key a 码表 is typed on, null on any other: its 拼 and marks are asked of that session. As [ownKeys] is written and read. */
-    @Volatile
-    internal var tableBoard: TableBoard? = null
+    internal val tableBoardState = MutableStateFlow<TableBoard?>(null)
+
+    internal var tableBoard: TableBoard? by tableBoardState::value
 
     internal val candidateReadingState = MutableStateFlow(ReadingStyle.OFF)
 

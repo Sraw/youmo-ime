@@ -57,7 +57,7 @@ internal class TableOnKeys(private val board: () -> TableBoard, private val chan
 
     private fun show(state: TableKeyboard?) {
         // names alone: all the roots of three letters are too many for a key
-        val shown = state?.takeIf { it.im == im }?.atHeight(compact = true)
+        val shown = state?.takeIf { it.im == im && it.board == board() }?.atHeight(compact = true)
         if (shown == table) return
         table = shown
         changed()
@@ -66,7 +66,7 @@ internal class TableOnKeys(private val board: () -> TableBoard, private val chan
     fun state(state: TextBoardState): TextBoardState = state.copy(
         table = true,
         tableName = im.removePrefix("engine-"),
-        tableLookUp = table?.lookUpKey ?: (im in InputMethodCatalog.TABLES),
+        tableLookUp = table?.lookUpKey ?: (im in InputMethodCatalog.TABLES && im != InputMethodCatalog.WUBI_PINYIN),
         tableExtra = table?.let { RustKeyRules.tableExtra(it.keys, "") },
         lookingUp = table?.lookingUp == true,
         roots = table?.labelled == true,

@@ -20,6 +20,9 @@ import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.TableKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.rs.RustTables
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard as EngineTable
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.menuPopup
@@ -152,7 +155,21 @@ class KeyboardPickerUatTest {
         switchTo(entry(InputMethodCatalog.WUBI))
         // each table's own
         val four = listOf(R.string.pinyin_keyboard_full, R.string.keyboard_18, R.string.pinyin_keyboard_14, R.string.keyboard_nine).map(::s)
+        // what the keys show is asked anew as the keyboard changes: names on these, the 26 keys as told of them alone
+        h.api.tableOn = { im, board ->
+            EngineTable(im, emptySet(), false, if (board != null) KeyLabels.NAMES else KeyLabels.NONE, RustTables.roots(im), lookUpKey = board != null, board = board)
+        }
+        fun shows() = listOf("WE", "人月", "QW", "重输", "拼").filter { it in h.texts() }
         assertEquals(four to s(R.string.pinyin_keyboard_full), picked(R.string.keyboard_18))
+        assertEquals(listOf("WE", "人月", "拼"), shows())
+        picked(R.string.pinyin_keyboard_14)
+        assertEquals(listOf("QW", "拼"), shows())
+        picked(R.string.keyboard_nine)
+        assertEquals(listOf("重输", "拼"), shows())
+        picked(R.string.pinyin_keyboard_full)
+        assertEquals(emptyList<String>(), shows())
+        assertTrue("q" in h.texts())
+        picked(R.string.keyboard_18)
         assertEquals(TableKeyboard.Keys18, keyboard.imKeyboards().let { TableKeyboard.of(it.of(InputMethodCatalog.WUBI)) })
     }
 

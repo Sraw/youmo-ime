@@ -192,7 +192,7 @@ class LetterBoardParityTest {
     private val onTables = HashMap<Pair<String, Boolean>, OnTable>()
 
     private fun onTable(board: String, composing: Boolean) = onTables.getOrPut(board to composing) {
-        EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.ERBI, ";,.".toSet(), lookingUp = false, KeyLabels.NONE, null)
+        EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.ERBI, ";,.".toSet(), lookingUp = false, KeyLabels.NONE, null, board = TABLES.getValue(board).first)
         val keyboard = keyboardMakers({ PlaceholderStrings(RuntimeEnvironment.getApplication()) }, { TestThemes.PixelLight })
             .getValue(TABLES.getValue(board).second)(null)
         keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.ERBI, "二笔", "", "二", "zh_CN"))
