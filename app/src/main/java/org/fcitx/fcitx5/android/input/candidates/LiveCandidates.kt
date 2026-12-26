@@ -35,7 +35,8 @@ class LiveCandidates(
         fun current(word: CandidateWord)
     }
 
-    private val source = live.source(::ask)
+    // while [list] is in a window: each opening of one makes another list
+    private var source: LiveVariables.Source? = null
 
     // the cells of variables, by place, and what they are of
     private var seen = emptyList<Pair<Int, CandidateWord>>()
@@ -47,11 +48,18 @@ class LiveCandidates(
         if (list.isAttachedToWindow) onViewAttachedToWindow(list)
     }
 
-    override fun onViewAttachedToWindow(v: View) = list.viewTreeObserver.addOnGlobalLayoutListener(this)
+    override fun onViewAttachedToWindow(v: View) {
+        source = live.source(::ask)
+        list.viewTreeObserver.addOnGlobalLayoutListener(this)
+    }
 
     override fun onViewDetachedFromWindow(v: View) {
         list.viewTreeObserver.removeOnGlobalLayoutListener(this)
-        look()
+        // the list still says attached and shown here
+        source?.close()
+        source = null
+        seen = emptyList()
+        asking?.cancel()
     }
 
     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = look()
@@ -64,6 +72,7 @@ class LiveCandidates(
     }
 
     private fun look() {
+        val source = source ?: return
         val now = cells().map { it.at to it.word }
         if (now == seen) return
         val more = !seen.containsAll(now)

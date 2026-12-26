@@ -461,22 +461,28 @@ internal class ScrollColumns(
     /** Null (a settings page's keyboard): as drawn. */
     var live: LiveVariables? = null
         set(value) {
-            source?.none()
+            close()
             field = value
-            source = value?.source(::tellLive)
             tellLive()
         }
 
+    // while the keyboard is in a window
     private var source: LiveVariables.Source? = null
+
+    private fun close() {
+        source?.close()
+        source = null
+    }
 
     /** The items of variables in sight, first made what they say now. */
     fun tellLive(attached: Boolean = keyboard.isAttachedToWindow) {
-        val to = source ?: return
-        val live = if (!attached) emptyList() else columns.filter { c -> c.view.view.isVisible && c.items.any { it is ScrollItem.Variables } }
-        if (live.isEmpty()) return to.none()
+        if (!attached) return close()
+        val shown = columns.filter { c -> c.view.view.isVisible && c.items.any { it is ScrollItem.Variables } }
+        if (shown.isEmpty()) return source?.none() ?: Unit
+        val to = source ?: live?.source(::tellLive)?.also { source = it } ?: return
         val clock = KeyClock.calendar()
-        live.forEach { it.view.current() }
-        to.show(live.flatMap { c -> c.items.filterIndexed { i, _ -> c.view.inSight(i) }.mapNotNull { (it as? ScrollItem.Variables)?.text } }, clock)
+        shown.forEach { it.view.current() }
+        to.show(shown.flatMap { c -> c.items.filterIndexed { i, _ -> c.view.inSight(i) }.mapNotNull { (it as? ScrollItem.Variables)?.text } }, clock)
     }
 
     /** Over the keys: the column takes its touches, the keys' face under it is the slot's. */

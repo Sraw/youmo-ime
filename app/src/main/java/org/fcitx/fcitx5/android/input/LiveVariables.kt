@@ -17,7 +17,8 @@ import java.util.Calendar
  */
 class LiveVariables {
     private val texts = RustLiveVariables(KeyClock::calendar)
-    private val sources = mutableListOf<Source>()
+    private val sources = HashMap<Int, Source>()
+    private var made = 0
     private val handler = Handler(Looper.getMainLooper())
     private val turn = Runnable { turned() }
 
@@ -30,6 +31,9 @@ class LiveVariables {
 
     @VisibleForTesting
     internal val waits: Boolean get() = at >= 0
+
+    @VisibleForTesting
+    internal val held: Int get() = sources.size
 
     /** True while a value is drawn anew: nothing a screen reader is to hear of. */
     var quiet = false
@@ -44,7 +48,7 @@ class LiveVariables {
         }
     }
 
-    /** What one part of the keyboard shows; [redraw] as one of its texts says another. */
+    /** What one part of the keyboard shows; [redraw] as one of its texts says another. Held till [close], what draws it too. */
     inner class Source internal constructor(private val by: Int, internal val redraw: () -> Unit) {
         /** From now on, none for nothing of variables; [clock] as read before they were filled in. */
         fun show(templates: List<String>, clock: Calendar = KeyClock.calendar()) {
@@ -53,9 +57,14 @@ class LiveVariables {
         }
 
         fun none() = show(emptyList())
+
+        fun close() {
+            none()
+            sources -= by
+        }
     }
 
-    fun source(redraw: () -> Unit) = Source(sources.size, redraw).also { sources += it }
+    fun source(redraw: () -> Unit) = made++.let { by -> Source(by, redraw).also { sources[by] = it } }
 
     /** Whether the keyboard is on screen, the screen on. */
     fun seen(on: Boolean) {
@@ -71,7 +80,7 @@ class LiveVariables {
         settle()
     }
 
-    private fun redrawn() = texts.turn().forEach { by -> quietly { sources[by].redraw() } }
+    private fun redrawn() = texts.turn().forEach { by -> sources[by]?.let { quietly { it.redraw() } } }
 
     private fun settle() {
         val wait = texts.wait()

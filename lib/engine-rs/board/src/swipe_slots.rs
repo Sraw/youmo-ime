@@ -276,8 +276,7 @@ impl SwipeSlots {
         Way::ALL.into_iter().any(|way| oget(&self.later, way_name(key, way).as_str()).is_some())
     }
 
-    /// Then its marks are drawn anew each minute.
-    /// Of the quickest variable a slot types or shows.
+    /// Of the quickest variable a slot types or shows: how often its marks may be others.
     pub fn rate(&self) -> Rate {
         let of = |slot: &SwipeSlot| match slot {
             SwipeSlot::Text { variables: true, text, label } => {

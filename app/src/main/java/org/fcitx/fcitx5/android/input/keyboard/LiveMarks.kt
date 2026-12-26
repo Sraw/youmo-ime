@@ -11,23 +11,22 @@ import java.util.Calendar
 
 /** A keyboard's marks of variables: what they were drawn for, and drawn again ([redraw]) as they say another; its columns' too. */
 internal class LiveMarks(private val keyboard: BaseKeyboard, private val resolver: () -> RustKeyResolver?, private val redraw: () -> Unit) {
-    /** The moment (0 with no variables) and the texts of variables, made just before they are filled in. */
-    class Drawn(val moment: Long, val templates: List<String>) {
-        val clock: Calendar = KeyClock.calendar()
-    }
+    /** The moment (0 with no variables) and the texts of variables, [clock] read before either was filled in. */
+    class Drawn(val moment: Long, val templates: List<String>, val clock: Calendar)
 
     var drawn: Drawn? = null
 
+    // while the keyboard is in a window: a board swapped out for good is held by nothing
     private var source: LiveVariables.Source? = null
 
     /** Null (a settings page's keyboard): they stay as drawn. */
     var live: LiveVariables? = null
         set(value) {
             if (field === value) return
-            source?.none()
+            close()
             field = value
-            source = value?.source(redraw)
             keyboard.columns.live = value
+            built()
         }
 
     // lists filling in variables are made anew as they move; with none, one state for good
@@ -36,7 +35,14 @@ internal class LiveMarks(private val keyboard: BaseKeyboard, private val resolve
     val stale: Boolean get() = moment() != (drawn?.moment ?: 0)
 
     fun built() {
-        if (keyboard.isAttachedToWindow) drawn?.let { source?.show(it.templates, it.clock) }
+        val shown = drawn?.takeIf { keyboard.isAttachedToWindow } ?: return
+        if (shown.templates.isEmpty()) return source?.none() ?: Unit
+        (source ?: live?.source(redraw)?.also { source = it })?.show(shown.templates, shown.clock)
+    }
+
+    private fun close() {
+        source?.close()
+        source = null
     }
 
     init {
@@ -48,7 +54,7 @@ internal class LiveMarks(private val keyboard: BaseKeyboard, private val resolve
             }
 
             override fun onViewDetachedFromWindow(v: View) {
-                source?.none()
+                close()
                 keyboard.columns.tellLive(false)
             }
         })

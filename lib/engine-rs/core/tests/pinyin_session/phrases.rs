@@ -255,7 +255,7 @@ fn a_phrase_of_variables_is_typed_and_told_as_at_the_pick() {
     assert_eq!(s.s.template(1), None);
     clock.now.set([2026, 12, 25, 14, 6, 1]);
     assert_eq!(lossy(&s.act(Action::Select(0)).commit), "14:06:01");
-    // what is learnt of it is what was typed, never the value listed
-    let told = format!("{:?}", l.commits());
-    assert!(!told.contains("14:05:59"), "{told}");
+    // a time is no word to learn, neither the one listed nor the one typed
+    let learnt = l.commits();
+    assert!(learnt.is_empty(), "{learnt:?}");
 }

@@ -854,9 +854,9 @@ abstract class BaseKeyboard(
      */
     protected fun keyMarks(layout: SceneLayout): MarkSettings {
         keysLayout = layout
-        val state = keyState()
+        val (clock, state) = KeyClock.calendar() to keyState()
         val resolver = resolving.resolver(layout) ?: return SceneBoard.marks(layout, charShortcutMarks, keysIm, state, keysNineLetters)
-        marks.drawn = LiveMarks.Drawn(state.moment, resolver.drawnTemplates(state))
+        marks.drawn = LiveMarks.Drawn(state.moment, resolver.drawnTemplates(state), clock)
         return SceneBoard.marks(resolver, charShortcutMarks, state)
     }
 

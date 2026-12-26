@@ -8,8 +8,11 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.learn.LearnClock
@@ -190,6 +193,68 @@ class VariablesKeptCurrentUatTest {
         h.emit(HostEvent.Candidates(1, h.api.candidates.toList()))
         h.relayout()
         assertFalse(live.waits)
+    }
+
+    // each opening makes another list; what drew it is let go of with it, its timer too
+    @Test
+    @Uat("KB-540")
+    fun aListClosedLeavesNothingBehind() {
+        h.start()
+        EngineState.filterState.value = EngineState.FilterState(typing = true)
+        fun listed(at: Int) = Array(60) { i ->
+            if (i == at) CandidateWord("", "09:04:30", "", now = CandidateWord.Now("09:04:30", "\$fullhour:\$minute:\$second")) else CandidateWord("", "字$i", "")
+        }
+        fun candidates(at: Int) {
+            h.api.candidates = listed(at)
+            h.emit(HostEvent.Candidates(60, h.api.candidates.toList()))
+            h.relayout()
+        }
+        candidates(at = -1)
+        val held = live.held
+        opensAndCloses(held, waits = false, { h.tap(h.described(h.service.getString(R.string.hide_candidates_list))) }) { h.tap(h.described(h.service.getString(R.string.expand_candidates_list))) }
+        // past those the bar has room for
+        candidates(at = 20)
+        assertFalse("not in the bar", live.waits)
+        opensAndCloses(held, waits = true, { h.tap(h.described(h.service.getString(R.string.hide_candidates_list))) }) { h.tap(h.described(h.service.getString(R.string.expand_candidates_list))) }
+    }
+
+    @Test
+    @Uat("KB-540")
+    fun quickInputsListClosedLeavesNothingBehind() {
+        prefs.set(AppPrefs.getInstance().internal.quickPhraseList, true)
+        h.start()
+        val held = live.held
+        for (variables in listOf(false, true)) {
+            opensAndCloses(held, variables, ::quickInputEnds) {
+                val now = CandidateWord.Now("09:04:30", "\$fullhour:\$minute:\$second").takeIf { variables }
+                h.api.candidates = arrayOf(CandidateWord("", "09:04:30", "时间", now = now))
+                h.emit(HostEvent.InputPanel(FormattedText.Empty, FormattedText(arrayOf("快速输入: "), intArrayOf(0), -1), FormattedText.Empty, quickPhrase = true))
+                h.emit(HostEvent.Candidates(1, h.api.candidates.toList()))
+                h.waitFor("the list") { KeyboardHarness.all(h.inputView).any { h.shown(it) && it is TextView && "时间" in it.text } }
+            }
+        }
+    }
+
+    private fun quickInputEnds() {
+        h.api.candidates = emptyArray()
+        h.emit(HostEvent.InputPanel(FormattedText.Empty, FormattedText.Empty, FormattedText.Empty))
+        h.emit(HostEvent.Candidates(0, emptyList()))
+        h.waitFor("the keys") { KeyboardHarness.all(h.inputView).none { h.shown(it) && it is TextView && "时间" in it.text } }
+    }
+
+    private fun opensAndCloses(held: Int, waits: Boolean, close: () -> Unit, open: () -> Unit) {
+        repeat(3) {
+            open()
+            h.relayout()
+            assertEquals(waits, live.waits)
+            close()
+            h.relayout()
+            assertEquals(held, live.held)
+            assertFalse("closed", live.waits)
+            val from = live.wakeups
+            h.after(5_000)
+            assertEquals(from, live.wakeups)
+        }
     }
 
     private companion object {
