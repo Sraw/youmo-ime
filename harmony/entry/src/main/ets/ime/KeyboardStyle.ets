@@ -1,7 +1,7 @@
 // 分体, 悬浮键盘 and 单手模式 as Android's (KeyboardStyles, FloatingController, InputView's side buttons and WideSidePlacing):
 // board's keyboard_style over the settings, each shape its own; floating, the panel FLG_FLOATING at the size
 // floating::size gives, where its strip drags it; one-handed, the keys at a side; split, the letters in halves (the
-// scene's) and the other keys docked at a side, a large screen's side area beside them (split_keyboard's places).
+// scene's) and the other keys docked at a side, the side area beside them (split_keyboard's places).
 import { inputMethodEngine } from '@kit.IMEKit';
 import { curves, display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -45,7 +45,7 @@ export class KeyboardStyle {
   @Trace dock: string = 'full';
   // 分体: the letters split in halves, the other keys docked at a side (split)
   @Trace splits: boolean = false;
-  // the docked keys' place and a large screen's side area, in vp; undefined where the keys take the whole width
+  // the docked keys' place and the side area, in vp; undefined where the keys take the whole width
   @Trace split: SplitPlace | undefined = undefined;
   // the keyboard's whole width in vp, which one-handed narrows
   @Trace wide: number = 0;
@@ -172,11 +172,9 @@ export class KeyboardStyle {
    * candidates, [narrow] a narrow keyboard of keys), as Android's InputView.placement and WideSidePlacing; none else.
    */
   placeSplit(window: string, lettersLast: boolean, narrow: boolean): void {
-    // the display read only where the keys split: most never do, and this runs at every scene's build
-    const vp = !this.splits || this.floating || this.wide <= 0 ? undefined : this.screenVp();
-    const p = vp === undefined ? undefined :
+    const p = !this.splits || this.floating || this.wide <= 0 ? undefined :
       splitPlace(Typing.styleSettings().dock(), Typing.styleSettings().wideSide, window, lettersLast, narrow,
-        Math.floor(this.wide + 1e-6), vp[0], vp[1]) ?? undefined;
+        Math.floor(this.wide + 1e-6)) ?? undefined;
     const was = this.split;
     if (p === undefined ? was !== undefined : was === undefined || JSON.stringify(p) !== JSON.stringify(was)) {
       this.split = p;

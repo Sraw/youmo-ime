@@ -173,7 +173,7 @@
 ### LS-34 [P1] 折叠屏外屏、手机竖拿不变
 - **前提**：B0，外屏（412 dp 宽）或普通手机竖拿。
 - **操作**：回测试页点「普通文本」框，看键盘。
-- **预期**：和 0.6.0 一样：竖屏的高度（标准档屏高 30%）、间距，字母不分体。外屏、手机横拿分体时九键旁边也不出侧区（只在短边 ≥ 600 dp 的大屏上出）。
+- **预期**：和 0.6.0 一样：竖屏的高度（标准档屏高 30%）、间距，字母不分体。外屏竖拿时九键旁边也不出侧区。
 - **JVM**：`WideScreenUatTest.theOuterScreenIsAPhoneUprightAsBefore`（412×891 dp：不是横屏、屏高 30%、没有 `@landscape`、不分体）、`WideScreenUatTest.theOuterScreensExpandedCandidatesTakeTheUprightColumns`（展开候选是竖屏的 6 列）；设备上不跑。
 
 ### LS-35 [P1] 打开键盘时折叠、展开马上重排
@@ -272,8 +272,14 @@
 ### LS-72 [P2] 平板尺寸竖拿、横拿都按大屏；切回手机尺寸按手机排
 - **前提**：Resizable 模拟器，九键。
 - **操作**：在平板、手机尺寸之间切。
-- **预期**：平板两个方向都有侧区，手机尺寸没有。
-- **JVM**：`FoldableUatTest.aTabletTurnedIsLarge`、`FoldableUatTest.theOuterScreenHasNoSideArea`、`FoldableUatTest.aPhoneOnItsSideSplitsWithoutASideArea`。
+- **预期**：平板两个方向都有侧区；手机尺寸横着有（LS-83），竖着没有。
+- **JVM**：`FoldableUatTest.aTabletTurnedIsLarge`、`FoldableUatTest.theOuterScreenHasNoSideArea`。
+
+### LS-83 [P1] 普通手机横屏分体：九键旁边也有数字侧区、两侧符号栏
+- **前提**：B0，九键，直板手机横拿；**横屏键盘样式** 分体，**分体时其他面板** 靠左，**宽屏时窄键盘旁边** 数字侧区。
+- **操作**：点「普通文本」框；点侧区的 7；点换边箭头；设置里改成两侧符号栏再看；改成空着再看。再打开 **横屏时铺到刘海下面**，用有刘海的手机往两边各横一次；换成三键导航再看。
+- **预期**：九键靠左，右边贴屏边是数字侧区，中间一个换边箭头，7 上屏，箭头把两块一起换边。两侧符号栏时九键居中，左右各一列标点，没有箭头。空着时和以前一样只有箭头。侧区的键看得清、点得准，不压在刘海、摄像头孔和屏幕侧边的导航键下面。剩下的地方太窄（除去键盘和箭头不到 120 dp）时照旧空着。
+- **JVM**：`FoldableUatTest.aPhoneOnItsSideHasThePadToo`、`FoldableUatTest.aPhoneOnItsSideHasTheColumnsToo`；刘海和三键导航在设备上看。
 
 ## 竖屏、横屏键盘样式
 

@@ -99,7 +99,7 @@ impl Sizes {
     }
 }
 
-/// `wide_side`: what sits beside a docked narrow keyboard on a large screen.
+/// `wide_side`: what sits beside a narrow keyboard docked by a split.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WideSide {
     Pad,
@@ -132,10 +132,11 @@ pub struct Wide {
     pub area: Option<Area>,
 }
 
-/// Only for a split's dock (`placement` with splitting on: never one-handed nor floating) on a large screen; None keeps
-/// the dock as it is. Panels (`narrow` false) keep their side under a pad and sit centred under columns.
-pub fn wide(large: bool, side: WideSide, dock: Option<Placement>, narrow: bool, width_dp: i32) -> Option<Wide> {
-    let p = dock.filter(|_| large)?;
+/// Only for a split's dock (`placement` with splitting on: never one-handed nor floating), on any screen; None, also
+/// where the side area has no room, keeps the dock as it is. Panels (`narrow` false) keep their side under a pad and sit
+/// centred under columns.
+pub fn wide(side: WideSide, dock: Option<Placement>, narrow: bool, width_dp: i32) -> Option<Wide> {
+    let p = dock?;
     let k = p.width_dp;
     match side {
         WideSide::None => None,
@@ -150,11 +151,10 @@ pub fn wide(large: bool, side: WideSide, dock: Option<Placement>, narrow: bool, 
         WideSide::Columns => {
             let column = (k as f64 * COLUMN_SHARE) as i32;
             let whole = k + 2 * column;
-            let area = (narrow && whole <= width_dp).then(|| Area {
-                kind: AreaKind::Columns,
-                x_dp: (width_dp - whole) / 2,
-                width_dp: whole,
-            });
+            if whole > width_dp {
+                return None;
+            }
+            let area = narrow.then(|| Area { kind: AreaKind::Columns, x_dp: (width_dp - whole) / 2, width_dp: whole });
             Some(Wide { board_x_dp: area.map_or((width_dp - k) / 2, |a| a.x_dp + column), area })
         }
     }

@@ -46,7 +46,7 @@ import { FLOATING, ONE_HANDED, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// a large screen's side areas beside the docked keys (Android's WideSideKeyboard)
+// the side areas beside the docked keys (Android's WideSideKeyboard)
 export const WIDE_PAD = 'wide-pad';
 export const WIDE_COLUMNS = 'wide-columns';
 // in the HAP's rawfile, put there by tools/build-hap.sh from keyboard-scene and the theme maker's icons

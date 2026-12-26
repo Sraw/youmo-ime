@@ -19,7 +19,7 @@ import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 import org.fcitx.fcitx5.android.utils.unset
 import splitties.dimensions.dp
 
-/** The input view's side area on a large screen, laid over its split dock ([InputView.placeBoard]). */
+/** The input view's side area, laid over its split dock ([InputView.placeBoard]). */
 internal class WideSidePlacing(
     private val parent: ConstraintLayout,
     private val bar: View,
@@ -42,11 +42,11 @@ internal class WideSidePlacing(
         })
     }
 
-    /** Only a split's dock on a large screen (Android draws both the split and the side area): never one-handed nor floating. */
-    fun decide(placement: SplitKeyboard.Placement?, oneHanded: Boolean, large: Boolean, keyboardShown: Boolean): SplitKeyboard.Wide? {
+    /** Only a split's dock: never one-handed nor floating. */
+    fun decide(placement: SplitKeyboard.Placement?, oneHanded: Boolean, keyboardShown: Boolean): SplitKeyboard.Wide? {
         val narrow = keyboardShown && keyboards.narrowShown
-        decided = if (placement == null || oneHanded || !large) null
-        else SplitKeyboard.wide(true, ThemeManager.prefs.wideSide.getValue().side, placement, narrow, TextKeyboard.widthDp(parent.context))
+        decided = if (placement == null || oneHanded) null
+        else SplitKeyboard.wide(ThemeManager.prefs.wideSide.getValue().side, placement, narrow, TextKeyboard.widthDp(parent.context))
         return decided
     }
 

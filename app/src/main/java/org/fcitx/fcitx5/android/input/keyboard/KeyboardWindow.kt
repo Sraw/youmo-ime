@@ -343,12 +343,12 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     val lettersShown get() = KeyboardNames.base(currentKeyboardName) == TextKeyboard.Name
 
-    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the wide screen's side area goes beside it. */
+    /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the side area goes beside it. */
     val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
 
     private var side: BaseKeyboard? = null
 
-    /** A wide screen's side area: its keys type as this window's keyboards do. */
+    /** The side area: its keys type as this window's keyboards do. */
     fun attachSide(keyboard: BaseKeyboard) {
         side = keyboard
         keyboard.keyActionListener = keyActionListener

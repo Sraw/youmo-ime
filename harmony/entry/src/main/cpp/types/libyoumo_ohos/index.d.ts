@@ -3644,7 +3644,7 @@ export const screenLandscape: (widthDp: number, heightDp: number) => boolean;
 
 /**
  * A split keyboard's keys docked at a side, in vp from the left (Android's InputView and WideSidePlacing): the keys'
- * place; a large screen's side area (areaKind Pad or Columns, none where areaWidth is 0); the room the swap button is
+ * place; the side area (areaKind Pad or Columns, none where areaWidth is 0); the room the swap button is
  * centred in (none where swapWidth is 0).
  */
 export interface SplitPlace {
@@ -3662,8 +3662,8 @@ export interface SplitPlace {
  * ExpandedCandidates (lettersLast: the letters under the expanded candidates); narrow: a narrow keyboard of keys shows.
  * null: the keys take the whole width.
  */
-export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean, widthDp: number,
-  screenWDp: number, screenHDp: number) => SplitPlace | null;
+export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean,
+  widthDp: number) => SplitPlace | null;
 /** 竖屏键盘样式, 横屏键盘样式 on a screen shortDp by longDp: NORMAL, SPLIT, FLOATING or ONE_HANDED; and what picking one stores. */
 export const keyboardStyleRow: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number) => string;
 export const keyboardStylePicked: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number, to: string) => StoredStyle;

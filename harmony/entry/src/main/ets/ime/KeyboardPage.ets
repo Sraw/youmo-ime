@@ -538,7 +538,7 @@ struct KeyboardPage {
     LIVE.gone();
   }
 
-  // a large screen's side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
+  // the side area beside the docked keys (Android's WideSideKeyboard): a board of its own, its own fingers
   private readonly wideCtx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
   private widePainter: ScenePainter | undefined = undefined;
@@ -2286,7 +2286,7 @@ struct KeyboardPage {
       .width('100%')
       .height('100%')
       .padding({ left: `${this.style.splitLeft()}px`, right: `${this.style.splitRight()}px` })
-      // split: the keys docked at a side (Android's board narrowed), a large screen's side area and the swap button
+      // split: the keys docked at a side (Android's board narrowed), the side area and the swap button
       // beside, over the keys' stack, which spans the room it pads
       if (this.style.split !== undefined) {
         this.splitSide()

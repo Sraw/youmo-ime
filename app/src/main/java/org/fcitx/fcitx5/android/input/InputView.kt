@@ -531,7 +531,7 @@ class InputView(
         }
         oneHandedPlaced = placement != null && !floatingController.splitsBuilt
         placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
-        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, widePlacing.decide(placement, oneHandedPlaced, floatingController.screenBuilt.large, windowManager.currentWindow === keyboardWindow))
+        val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, widePlacing.decide(placement, oneHandedPlaced, windowManager.currentWindow === keyboardWindow))
         if (placing == placed) return
         boardMover.move(RustFloating.boardMove(slide, placed != null, placedSide, placement?.side))
         placed = placing

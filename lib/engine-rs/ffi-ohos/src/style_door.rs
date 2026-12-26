@@ -1,6 +1,6 @@
 //! 分体、悬浮键盘 and 单手模式 for HarmonyOS: board's `keyboard_style` over the settings Android stores it in
 //! (`keyboard_style_portrait`/`_landscape` and `_under`, `one_handed_side`, `split_dock`, `wide_side`), the docked or
-//! one-handed keys' side and width and a large screen's side area (`split_keyboard`, as Android's InputView places them),
+//! one-handed keys' side and width and the side area beside them (`split_keyboard`, as Android's InputView places them),
 //! and the floating keyboard's size and place (`floating`).
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
@@ -8,7 +8,6 @@ use youmo_board::floating::{self, Bounds, Size, Spot};
 use youmo_board::keyboard_style::{
     KeyboardStyle, STYLE_NAMES as STYLES, StyleState, UNDER_NAMES as UNDERS, default_splits,
 };
-use youmo_scene::rules::screen_shape::{Caps, ScreenClass, screen_class};
 use youmo_scene::rules::split_keyboard::{self, Dock};
 
 // [landscape] as screen_shape::landscape has it, [width_dp] the screen's: a wide one splits where nothing is stored
@@ -69,7 +68,7 @@ object! {
 
 object! {
     /// A split keyboard's keys docked at a side (Android's InputView with its WideSidePlacing), in vp from the left: the
-    /// keys' place; a large screen's side area (`area_kind` `Pad` or `Columns`, none where `area_width` is 0); the room
+    /// keys' place; the side area (`area_kind` `Pad` or `Columns`, none where `area_width` is 0); the room
     /// the swap button is centred in (none where `swap_width` is 0).
     pub struct SplitPlace {
         pub board_x: i32,
@@ -97,9 +96,7 @@ fn window_of(name: &str) -> split_keyboard::Window {
 
 /// Split ([dock] `Right`/`Left`/`Full`, [side] `Pad`/`Columns`/`None` as stored), [window] shown (`Letters`, `OtherLayout`,
 /// `Picker`, `Clipboard`, `ExpandedCandidates`; [letters_last] the letters under the expanded candidates) on a keyboard
-/// [width_dp] wide on a screen [screen_w_dp] by [screen_h_dp]; [narrow]: a narrow keyboard of keys shows (not the
-/// number pad, not a panel). None: the keys take the whole width (the letters split in halves by the scene itself).
-#[allow(clippy::too_many_arguments)]
+/// [width_dp] wide; [narrow]: a narrow keyboard of keys shows (not the number pad, not a panel). None: the keys take the whole width (the letters split in halves by the scene itself).
 pub fn split_place(
     dock: &str,
     side: &str,
@@ -107,8 +104,6 @@ pub fn split_place(
     letters_last: bool,
     narrow: bool,
     width_dp: i32,
-    screen_w_dp: i32,
-    screen_h_dp: i32,
 ) -> Option<SplitPlace> {
     use split_keyboard::{AreaKind, WideSide};
     let side = match side {
@@ -123,10 +118,9 @@ pub fn split_place(
     };
     let docks = split_keyboard::docks(window_of(window), letters_last);
     let p = split_keyboard::placement(Dock::Full, dock, true, !docks, width_dp)?;
-    let large = screen_class(screen_w_dp, screen_h_dp, Caps::ALL) == ScreenClass::Large;
     let k = p.width_dp;
     let left = p.side == Dock::Left;
-    let wide = split_keyboard::wide(large, side, Some(p), narrow, width_dp);
+    let wide = split_keyboard::wide(side, Some(p), narrow, width_dp);
     let area = wide.and_then(|w| w.area);
     let board_x = wide.map_or(if left { 0 } else { width_dp - k }, |w| w.board_x_dp);
     // the swap button between the keys and a pad, or in the whole room the keys leave; columns have none
@@ -209,7 +203,6 @@ pub fn screen_landscape(width_dp: i32, height_dp: i32) -> bool {
 
 #[cfg(target_env = "ohos")]
 #[napi(js_name = "splitPlace", catch_unwind)]
-#[allow(clippy::too_many_arguments)]
 pub fn split_place_napi(
     dock: String,
     side: String,
@@ -217,10 +210,8 @@ pub fn split_place_napi(
     letters_last: bool,
     narrow: bool,
     width_dp: i32,
-    screen_w_dp: i32,
-    screen_h_dp: i32,
 ) -> Option<SplitPlace> {
-    split_place(&dock, &side, &window, letters_last, narrow, width_dp, screen_w_dp, screen_h_dp)
+    split_place(&dock, &side, &window, letters_last, narrow, width_dp)
 }
 
 #[cfg(target_env = "ohos")]
@@ -426,20 +417,20 @@ mod tests {
 
     // an unfolded Mate X7 (673 by 841 dp), the nine keys docked right: the pad at the far left, the swap button between
     #[test]
-    fn an_unfolded_screen_is_large_and_its_pad_goes_beside_the_nine_keys() {
-        assert!(split_place("Right", "Pad", "OtherLayout", false, true, 337, 337, 841).is_none(), "folded: a phone");
-        let p = split_place("Right", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
+    fn an_unfolded_screens_pad_goes_beside_the_nine_keys() {
+        assert!(split_place("Right", "Pad", "OtherLayout", false, true, 337).is_none(), "folded: a phone");
+        let p = split_place("Right", "Pad", "OtherLayout", false, true, 673).unwrap();
         assert_eq!(("Pad", 0), (p.area_kind.as_str(), p.area_x));
         assert_eq!((p.board_x, p.board_width), (673 - 320, 320));
         assert_eq!((p.swap_x, p.swap_x + p.swap_width), (p.area_width, p.board_x), "between the pad and the keys");
-        let l = split_place("Left", "Pad", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        let l = split_place("Left", "Pad", "OtherLayout", false, true, 673).unwrap();
         assert_eq!((l.board_x, l.area_x + l.area_width), (0, 673));
         assert_eq!((l.swap_x, l.swap_x + l.swap_width), (320, l.area_x));
-        let c = split_place("Left", "Columns", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        let c = split_place("Left", "Columns", "OtherLayout", false, true, 673).unwrap();
         assert_eq!("Columns", c.area_kind);
         assert_eq!(c.board_x, c.area_x + c.area_width / 7, "centred between the columns");
         assert_eq!(0, c.swap_width, "columns have no swap button");
-        let none = split_place("Right", "None", "OtherLayout", false, true, 673, 673, 841).unwrap();
+        let none = split_place("Right", "None", "OtherLayout", false, true, 673).unwrap();
         assert_eq!(
             ("", 673 - 320, 0, 673 - 320),
             (none.area_kind.as_str(), none.board_x, none.swap_x, none.swap_width)
@@ -449,16 +440,24 @@ mod tests {
     // Android's InputView: the letters split in halves where they are; the panels dock without a pad, centre under columns
     #[test]
     fn what_shows_decides_the_dock() {
-        assert!(split_place("Right", "Pad", "Letters", false, false, 851, 851, 393).is_none());
-        assert!(split_place("Full", "Pad", "OtherLayout", false, true, 851, 851, 393).is_none());
-        let turned = split_place("Right", "Pad", "OtherLayout", false, true, 851, 851, 393).unwrap();
-        assert_eq!(("", 851 - 357), (turned.area_kind.as_str(), turned.board_x), "a phone on its side: no side area");
-        let picker = split_place("Left", "Pad", "Picker", false, false, 673, 673, 841).unwrap();
+        assert!(split_place("Right", "Pad", "Letters", false, false, 851).is_none());
+        assert!(split_place("Full", "Pad", "OtherLayout", false, true, 851).is_none());
+        let turned = split_place("Right", "Pad", "OtherLayout", false, true, 851).unwrap();
+        assert_eq!(
+            ("Pad", 0, 851 - 357),
+            (turned.area_kind.as_str(), turned.area_x, turned.board_x),
+            "a phone on its side"
+        );
+        let columns = split_place("Left", "Columns", "OtherLayout", false, true, 851).unwrap();
+        assert_eq!(("Columns", (851 - 357) / 2, 0), (columns.area_kind.as_str(), columns.board_x, columns.swap_width));
+        let narrow = split_place("Left", "Pad", "OtherLayout", false, true, 480).unwrap();
+        assert_eq!(("", 0, 320), (narrow.area_kind.as_str(), narrow.board_x, narrow.swap_x), "no room for the pad");
+        let picker = split_place("Left", "Pad", "Picker", false, false, 673).unwrap();
         assert_eq!(("", 0, 320), (picker.area_kind.as_str(), picker.board_x, picker.swap_x));
-        let centred = split_place("Left", "Columns", "Clipboard", false, false, 673, 673, 841).unwrap();
+        let centred = split_place("Left", "Columns", "Clipboard", false, false, 673).unwrap();
         assert_eq!(("", (673 - 320) / 2, 0), (centred.area_kind.as_str(), centred.board_x, centred.swap_width));
-        assert!(split_place("Right", "Pad", "ExpandedCandidates", true, false, 673, 673, 841).is_none());
-        assert!(split_place("Right", "Pad", "ExpandedCandidates", false, false, 673, 673, 841).is_some());
+        assert!(split_place("Right", "Pad", "ExpandedCandidates", true, false, 673).is_none());
+        assert!(split_place("Right", "Pad", "ExpandedCandidates", false, false, 673).is_some());
     }
 
     #[test]

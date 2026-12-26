@@ -47,7 +47,7 @@ object SplitKeyboard {
             .takeIf { widthDp - it >= ONE_HANDED_MIN_FREE_DP }?.let { Placement(oneHanded, it) }
     }
 
-    /** `wide_side`: what sits beside a docked narrow keyboard on a large screen. */
+    /** `wide_side`: what sits beside a narrow keyboard docked by a split. */
     enum class WideSide { PAD, COLUMNS, NONE }
 
     /** The swap button between a docked keyboard and its pad, as wide as the side buttons. */
@@ -64,11 +64,12 @@ object SplitKeyboard {
     data class Wide(val boardXDp: Int, val area: Area?)
 
     /**
-     * Only for a split's dock (a [placement] with splitting on: never one-handed nor floating) on a large screen; null
-     * keeps the dock as it is. Panels ([narrow] false) keep their side under a pad and sit centred under columns.
+     * Only for a split's dock (a [placement] with splitting on: never one-handed nor floating), on any screen; null, also
+     * where the side area has no room, keeps the dock as it is. Panels ([narrow] false) keep their side under a pad and
+     * sit centred under columns.
      */
-    fun wide(large: Boolean, side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int): Wide? {
-        val p = dock?.takeIf { large } ?: return null
+    fun wide(side: WideSide, dock: Placement?, narrow: Boolean, widthDp: Int): Wide? {
+        val p = dock ?: return null
         val k = p.widthDp
         return when (side) {
             WideSide.NONE -> null
@@ -81,7 +82,8 @@ object SplitKeyboard {
             WideSide.COLUMNS -> {
                 val column = (k * COLUMN_SHARE).toInt()
                 val whole = k + 2 * column
-                val area = Area(AreaKind.COLUMNS, (widthDp - whole) / 2, whole).takeIf { narrow && whole <= widthDp }
+                if (whole > widthDp) return null
+                val area = Area(AreaKind.COLUMNS, (widthDp - whole) / 2, whole).takeIf { narrow }
                 Wide(area?.let { it.xDp + column } ?: ((widthDp - k) / 2), area)
             }
         }
