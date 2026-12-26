@@ -63,6 +63,11 @@ class SkinZipTest {
         // a broken one refuses none of the others
         val broken = zip("a.flex" to flex.copyOf(flex.size / 2), "b.flex" to byteArrayOf(1), "c.flex" to flex)
         assertEquals(setOf("extension.json", "stylesheets/a.json"), SkinZip.readSkin(broken.inputStream(), "x.zip").keys)
+        // none opens: the first one's fault, not that the ZIP is no skin
+        val all = zip("a.flex" to byteArrayOf(1), "b.flex" to flex.copyOf(40))
+        assertEquals(Reason.NOT_ZIP, assertThrows(SkinError::class.java) { SkinZip.readSkin(all.inputStream(), "x.zip") }.reason)
+        val some = zip("a.flex" to byteArrayOf(1), "b.flex" to keys)
+        assertEquals(setOf("a.flex", "b.flex"), SkinZip.readSkin(some.inputStream(), "x.zip").keys)
         val none = zip("a.flex" to keys, "b.flex" to keys)
         assertEquals(setOf("a.flex", "b.flex"), SkinZip.readSkin(none.inputStream(), "x.zip").keys)
     }

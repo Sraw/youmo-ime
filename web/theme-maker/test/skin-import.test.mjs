@@ -220,6 +220,8 @@ test('of several .flex files in a ZIP the first with a theme is opened', async (
   assert.match(opened.doc.xml, /Moss/);
   const broken = await openSkin('repo.zip', zipOf([['a.flex', theme.slice(0, 40)], ['b.flex', enc('no zip')], ['c.flex', theme]]));
   assert.match(broken.doc.xml, /Moss/, 'a broken one refuses none of the others');
+  await refused(openSkin('repo.zip', zipOf([['a.flex', enc('no zip')], ['b.flex', theme.slice(0, 40)]])), 'NOT_ZIP');
+  await refused(openSkin('repo.zip', zipOf([['a.flex', enc('no zip')], ['b.flex', keys]])), 'NOT_THEME');
   await refused(openSkin('repo.zip', zipOf([['a.flex', keys], ['b.flex', keys]])), 'NOT_THEME');
 });
 

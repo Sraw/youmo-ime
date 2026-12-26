@@ -1130,11 +1130,14 @@
     if (inners.length === 1) return isContainer(inners[0].bytes) ? entries : L.readSkinZip(inners[0].bytes, lim, left);
     // several: a FlorisBoard repository's theme beside its keyboard layouts
     if (inners.length > 8 || inners.some((e) => extension(e.name) !== 'flex')) return entries;
+    let opened = false, first = null;
     for (const e of [...inners].sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      // a broken one is passed over for the next
-      const inside = await L.readSkinZip(e.bytes, lim, left).catch((x) => { if (x instanceof L.SkinError) return null; throw x; });
+      // a broken one is passed over for the next, and told where none opens
+      const inside = await L.readSkinZip(e.bytes, lim, left).catch((x) => { if (!(x instanceof L.SkinError)) throw x; first ??= x; return null; });
       if (inside && E.skinTaken(inside.map((x) => x.name))) return inside;
+      opened ||= inside !== null;
     }
+    if (!opened && first) throw first;
     return entries;
   }
 

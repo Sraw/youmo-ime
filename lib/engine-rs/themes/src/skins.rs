@@ -155,12 +155,17 @@ pub fn entries(b: &[u8], file_name: &str) -> R<Entries> {
     // several: a FlorisBoard repository's theme beside its keyboard layouts
     if inner.len() <= MAX_INNER && inner.iter().all(|n| names::extension(n) == "flex") {
         inner.sort_by(|a, b| cmp16(a, b));
+        let (mut opened, mut first) = (false, None);
         for n in inner {
-            // a broken one is passed over for the next
-            let Ok(inside) = unzip(bytes(n), left) else { continue };
-            if converter::folder(&inside.names().collect::<Vec<_>>()).is_some() {
-                return Ok(inside);
+            // a broken one is passed over for the next, and told where none opens
+            match unzip(bytes(n), left) {
+                Ok(i) if converter::folder(&i.names().collect::<Vec<_>>()).is_some() => return Ok(i),
+                Ok(_) => opened = true,
+                Err(e) => first = first.or(Some(e)),
             }
+        }
+        if let (false, Some(e)) = (opened, first) {
+            return Err(e);
         }
     }
     Ok(out)
@@ -395,6 +400,9 @@ mod tests {
         let broken = &theme[..theme.len() / 2];
         let e = entries(&zip(&[("a.flex", broken), ("b.flex", b"no zip"), ("c.flex", &theme)]), "x.zip").unwrap();
         assert!(e.contains("stylesheets/a.json"), "a broken one refuses none of the others");
+        let none = entries(&zip(&[("a.flex", b"no zip"), ("b.flex", &theme[..40])]), "x.zip");
+        assert_eq!(reason(none), Reason::NotZip, "none opens: the first one's fault, not that the ZIP is no skin");
+        assert!(entries(&zip(&[("a.flex", b"no zip"), ("b.flex", &keys)]), "x.zip").unwrap().contains("b.flex"));
         let e = entries(&zip(&[("a.flex", &keys), ("b.flex", &keys)]), "x.zip").unwrap();
         assert!(e.contains("a.flex") && e.contains("b.flex"));
     }
