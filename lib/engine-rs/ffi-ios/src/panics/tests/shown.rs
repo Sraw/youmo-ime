@@ -210,7 +210,7 @@ fn of_the_scene() -> Vec<Door> {
         (
             "SceneLayout::marks",
             on(&layout, |l| {
-                let marks = l.marks(HashMap::new(), text(""), text(""), 0, vec![true; 4], vec![]);
+                let marks = l.marks(HashMap::new(), text(""), text(""), 0, false, vec![true; 4], vec![]);
                 assert!(marks.is_none());
             }),
         ),

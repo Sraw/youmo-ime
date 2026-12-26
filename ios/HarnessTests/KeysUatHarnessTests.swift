@@ -940,6 +940,14 @@ final class KeysUatHarnessTests: UatHarnessCase {
         }
     }
 
+    /// 五笔's names on the keys: the corner is the letter, but where the user set the swipe.
+    func testALettersCornerUnderItsNameIsWhatTheUserSet() throws {
+        try launch(methods: "engine-wubi,keyboard-us", options: "Wubi/KeyLabels=Names,key_swipes=@1\\nfull/q.up\tpress_u002f")
+        XCTAssertEqual(face("q")?.label, "金")
+        XCTAssertTrue(drawn("q").contains("/"), "\(drawn("q"))")
+        XCTAssertTrue(drawn("w").contains { $0.lowercased() == "w" }, "\(drawn("w"))")
+    }
+
     /// A user's layout: `commit:;` is that mark in Chinese too; a number pad's `pad=full` keys are there.
     // @Uat("KB-523")
     func testAUsersLayoutsKeys() throws {
