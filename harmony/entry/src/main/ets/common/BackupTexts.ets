@@ -2,7 +2,7 @@
 // everything anew as it next opens.
 import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSkip, BackupUndoInfo, RestoredUndone } from 'libyoumo_ohos.so';
 import { UNSURE } from './Files';
-import { commandName } from './KeySwipes';
+import { commandName } from './CommandNames';
 
 const NAMES: Record<string, string> = {
   'Settings': '设置', 'InputMethods': '输入法列表', 'Learning': '学到的词', 'EnglishBlocked': '屏蔽的英文词', 'CustomPhrase': '自定义短语',

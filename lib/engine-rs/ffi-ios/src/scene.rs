@@ -283,8 +283,7 @@ fn with_sides(
     use youmo_scene::keys::default_marks;
     use youmo_scene::rules::key_marks::{self, PLACES_DEFAULT};
     let slots = SwipeSlots::parse(swipes);
-    let texts: youmo_scene::kt::OMap<_, _> =
-        youmo_board::key_slots::NAMES.map(|(c, name)| (c, name.to_string())).into();
+    let texts = youmo_board::shortcut::KeyCommand::marks();
     let now = || youmo_board::key_slots::now_of(clock);
     let mut sides = youmo_scene::kt::OMap::new();
     let mut user = Vec::new();

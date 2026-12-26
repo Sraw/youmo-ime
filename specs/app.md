@@ -444,13 +444,14 @@ HarmonyOS's `SwipePageDoor.commandGroups`. The pet's shows those of them it runs
 
 #### The commands and how one is added
 
-`board/src/shortcut.rs`'s `KeyCommand` with its table `ALL` (stored key, group) is the one list: pickers, checks of what is stored, the
+`board/src/shortcut.rs`'s `KeyCommand` with its table `ALL` (stored key, group, name, the short mark a key draws; a group's name is `Group::name`) is the one list: pickers, checks of what is stored, the
 typing guard (`edits`), the pet's list and 设置's search all read it, and any later door (a voice window's 打开, a keys page) is to.
 A command is added there, then where each platform says and does it, each of which a test or the compiler asks for:
 
-- its mirror in ime-core's `KeyCommand` (same order), its short mark in `key_slots::NAMES`, its icon in `scene/src/icons.rs` and `Icons.kt`
+- its mirror in ime-core's `KeyCommand` (same order), its icon in `scene/src/icons.rs` and `Icons.kt`
   (`slot_defaults::icon` where its name differs), its key in `check.rs`'s and `LayoutCommands.kt`'s newest list, so an older app says which version a layout needs;
-- its name: Android's `KeyShortcutLooks` and strings, HarmonyOS's `KeySwipes.ets`, iOS's `CommandNames.swift`, the web's `layout-edit.js`;
+- its name and mark in Android's `KeyShortcutLooks` and strings, which are English too (`KeyShortcutLooksTest` holds the Chinese to Rust's), and the name in the web's `layout-edit.js`. HarmonyOS (`CommandNames.ets`)
+  and iOS (`CommandNames.swift`) read Rust's once through `command_names`; a key they do not find is a later version's;
 - what it does: `KeyShortcutRunner.passOn` or `CommonKeyActionListener`, `KeyboardActs.command`, `KeyboardGestures.gesture`; then the platform's `DONE`.
   One a platform cannot do stays out of `DONE` and gets a line with why in `platforms/platforms.tsv`.
 

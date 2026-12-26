@@ -32,7 +32,7 @@ import {
 } from './KeyRules';
 import { TouchGuide } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
-import { commandName } from '../common/KeySwipes';
+import { commandName } from '../common/CommandNames';
 import { slotOf } from '../common/KeyboardChoices';
 import { LayoutEntry } from '../common/Layouts';
 import { KEYBOARD_PICKER } from './KeyboardPicker';

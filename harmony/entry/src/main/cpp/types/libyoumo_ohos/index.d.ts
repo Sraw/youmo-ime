@@ -3279,6 +3279,21 @@ export interface SwipeAdded {
   full: boolean;
 }
 
+/** Of a command its key, name and short mark; of a group of them its key and name, no mark. */
+export interface CommandName {
+  key: string;
+  name: string;
+  mark: string;
+}
+
+export interface CommandNames {
+  commands: CommandName[];
+  groups: CommandName[];
+}
+
+/** Every command there is, those not done here too, and the groups. */
+export function commandNames(): CommandNames;
+
 /** KeyCommand's group (its key: 'edit', 'cursor', 'panel', 'keyboard', 'switch', 'stroke') and its commands' keys. */
 export interface SwipeCommandGroup {
   group: string;

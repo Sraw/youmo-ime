@@ -8,7 +8,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { PetBox, PetDecode, PetSize, PetSpot, ScenePet, SceneTheme, petActionsRead, petOf, petSaid, petSpotIn, petSpotSet } from 'libyoumo_ohos.so';
 import { FxSettings, PET_SPOTS } from '../common/FxSettings';
-import { commandName } from '../common/KeySwipes';
+import { commandName } from '../common/CommandNames';
 import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KeyFeedback } from './KeyFeedback';

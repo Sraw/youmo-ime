@@ -11,7 +11,7 @@ use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::offers_door::*;
 use crate::pet_door::*;
-use crate::swipe_door::{press_of, press_taps};
+use crate::swipe_door::{command_group_names, command_names, press_of, press_taps};
 use crate::touch_door::*;
 use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -486,6 +486,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("press_of", Box::new(|| assert!(press_of("press_z".into()).is_none()))),
+        ("command_names", Box::new(|| assert!(command_names().is_empty()))),
+        ("command_group_names", Box::new(|| assert!(command_group_names().is_empty()))),
         ("press_taps", Box::new(|| assert!(!press_taps("full".into())))),
         ("space_held", Box::new(|| assert!(space_held("Enumerate".into()).is_none()))),
         ("picked_as_is", Box::new(|| assert!(!picked_as_is("3".into())))),
