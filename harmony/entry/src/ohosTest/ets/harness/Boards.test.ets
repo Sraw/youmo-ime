@@ -1346,6 +1346,37 @@ export default function boardsHarnessTest() {
       expect(`${kept} ${same} ${anew} ${another}`).assertEqual('true true true true');
     }));
 
+    // the keys docked at a side, the bar over all of it and the side area
+    it('aPictureIsKeptAtEachSizeDrawn', 0, async () => harnessCase('BoardsHarness/aPictureIsKeptAtEachSizeDrawn', () => {
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const files = new ThemeFiles({}, {}, () => {});
+      files.show({ portrait: webpFile('sizes', RED_BLUE), blurDp: 0, brightness: 100 });
+      const at = (wide: number): ImageBitmap => present(files.picture(0, 100, wide, 80, density), 'the picture');
+      const first = [40, 60, 20].map(at);
+      const kept = [40, 60, 20].every((wide: number, i: number) => at(wide) === first[i]);
+      // a fourth takes the place of the one longest not drawn
+      at(50);
+      const after = [60, 20].every((wide: number, i: number) => at(wide) === first[i + 1]) && at(40) !== first[0];
+      files.release();
+      expect(`${kept} ${after}`).assertEqual('true true');
+    }));
+
+    it('aPicturesOwnImageGoesThoughAnotherIsShownSince', 0,
+      async () => harnessCase('BoardsHarness/aPicturesOwnImageGoesThoughAnotherIsShownSince', async () => {
+        const density = display.getDefaultDisplaySync().densityPixels;
+        const light = webpFile('light', RED_BLUE);
+        const files = new ThemeFiles({}, {}, () => {});
+        files.show({ portrait: light, blurDp: 0, brightness: 100 });
+        files.picture(0, 100, 40, 80, density);
+        const own = present(files.image(light), 'its image');
+        files.show({ portrait: webpFile('dark', RED_BLUE), blurDp: 0, brightness: 100 });
+        files.picture(0, 100, 40, 80, density);
+        await realWait(3500);
+        const gone = files.image(light) !== own;
+        files.release();
+        expect(gone).assertTrue();
+      }));
+
     // @Uat("ST-693")
     it('whatShowsAMovingPictureOnlyDarkensIt', 0, async () => harnessCase('BoardsHarness/whatShowsAMovingPictureOnlyDarkensIt', async () => {
       const density = display.getDefaultDisplaySync().densityPixels;
