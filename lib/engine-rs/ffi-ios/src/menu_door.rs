@@ -2,21 +2,24 @@
 
 use crate::{KeyReply, Keyboard, LiveWord, TypingError, failed};
 use youmo_board::expanded_layout::{self, Spans};
+use youmo_kept::lists::Lists;
 use youmo_typist::menu::{MenuDone, MenuLine};
 
 /// A line of the menu: tapped, [Keyboard::menu_act] by [id] and [then] in the lines' place, none closing the menu. Not
-/// [enabled]: a line to read.
+/// [enabled]: a line to read. [listed]: it takes the word out of 自定义短语 or 常用词, a file in the App Group.
 #[derive(uniffi::Record)]
 pub struct HeldLine {
     pub id: i32,
     pub label: String,
     pub enabled: bool,
+    pub listed: bool,
     pub then: Vec<HeldLine>,
 }
 
 impl From<MenuLine> for HeldLine {
     fn from(l: MenuLine) -> Self {
-        HeldLine { id: l.id, label: l.label, enabled: l.enabled, then: l.then.into_iter().map(Into::into).collect() }
+        let then = l.then.into_iter().map(Into::into).collect();
+        HeldLine { id: l.id, label: l.label, enabled: l.enabled, listed: l.listed, then }
     }
 }
 
@@ -89,6 +92,12 @@ impl Keyboard {
     /// Whether learning was set aside unread since the last ask ([Typist::take_kept_aside]).
     pub fn take_kept_aside(&self) -> bool {
         crate::panics::calm(|| false, || self.typist().take_kept_aside())
+    }
+
+    /// 自定义短语 and 常用词 deleted from a held candidate are written under [host]: under a lock, so [Keyboard::menu_act] of a
+    /// [HeldLine::listed] is not to be suspended.
+    pub fn keep_lists(&self, host: String) {
+        crate::panics::calm(|| (), || self.typist().keep_lists(Some(Lists::new(&host).saver())))
     }
 
     /// Whether the disk refused something learned or a list since the last ask ([Typist::take_unkept]).

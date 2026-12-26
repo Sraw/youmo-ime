@@ -6,7 +6,7 @@
 //! `MergedDictionary`, without their threads: the platform runs [Dictionaries::make] where it likes.
 
 use crate::import_work::{ImportWork, Step};
-use crate::typist::{Typist, describe};
+use crate::typist::Typist;
 use miniz_oxide::inflate::stream::{InflateState, inflate};
 use miniz_oxide::{DataFormat, MZFlush, MZStatus};
 use sha2::{Digest, Sha256};
@@ -1143,7 +1143,7 @@ impl Typist {
             indexes_made: true,
             ..Default::default()
         };
-        self.engine.reload(self.time(), Some(additions)).map_err(|e| describe(&e))
+        self.reload(additions)
     }
 }
 

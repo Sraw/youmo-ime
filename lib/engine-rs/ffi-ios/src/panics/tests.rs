@@ -445,6 +445,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("InputMethods::switch_named", m(|m| assert!(m.switch_named("im_wubi".into()).is_none()))),
         ("InputMethods::quick_target", m(|m| assert!(m.quick_target(0, true).is_none()))),
         ("InputMethods::previous", m(|m| assert!(m.previous().is_none()))),
+        ("Keyboard::keep_lists", k(|k| k.keep_lists("/nowhere".into()))),
         ("Keyboard::set_word_hints", k(|k| k.set_word_hints(true))),
         ("Keyboard::font_asks", k(|k| assert!(k.font_asks().emoji.is_empty()))),
         ("Keyboard::punctuation_keys", k(|k| assert!(k.punctuation_keys().is_empty()))),

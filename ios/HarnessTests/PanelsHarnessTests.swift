@@ -198,6 +198,108 @@ final class PanelsHarnessTests: HarnessCase {
         }
     }
 
+    /// Gone at once and from the app's file, with nothing to take it back by, as on Android.
+    // @Uat("WD-43")
+    func testAHeldPhraseOrCommonWordIsDeletedFromItsList() throws {
+        try launch()
+        h.hide()
+        try WordText.phrases.write("dz,1=上海市\nyx,1=邮箱\n", in: h.home)
+        try WordText.commonWords.write("# youmo-common-words 1\n米字旁[mi'zi'pang]\t米\t糸\n", in: h.home)
+        h.show()
+        for (keys, word, line, said) in [("dz", "上海市", "从自定义短语中删除", "已从自定义短语中删除「上海市」"),
+                                         ("mzp", "糸", "从常用词中删除", "已从常用词中删除「糸」")] {
+            type(keys)
+            hold(candidate(word))
+            app.buttons["menu-\(line)"].tap()
+            XCTAssertEqual(app.staticTexts["notice"].label, said)
+            XCTAssertFalse(candidate(word).exists, word)
+            for _ in keys { app.buttons["key-backspace"].tap() }
+        }
+        XCTAssertEqual(try WordText.phrases.read(in: h.home), "yx,1=邮箱\n")
+        XCTAssertEqual(try WordText.commonWords.read(in: h.home), "# youmo-common-words 1\n米字旁[mi'zi'pang]\t米\n")
+        // the lists told anew at the next showing
+        h.hide()
+        h.show()
+        type("dz")
+        XCTAssertFalse(candidate("上海市").exists)
+    }
+
+    // 他, then dl's second candidate and 吗, and [back] done to them twice: whether dl gives that one first after 他 then
+    private func learnt(hidden: Bool = false, _ back: (String) -> Void) -> Bool {
+        var word = ""
+        for n in 0..<2 {
+            h.otherField(text: "他") { $0.hidesAfter = hidden }
+            h.advance(0.6)
+            type("dl")
+            if n == 0 { word = app.buttons["cand-1"].label }
+            candidate(word).tap()
+            type("ma")
+            candidate("吗").tap()
+            h.advance(0.6)
+            back(word)
+        }
+        h.otherField(text: "他") { $0.hidesAfter = false }
+        type("dl")
+        return app.buttons["cand-0"].label == word
+    }
+
+    private func moves(_ f: () -> Void) {
+        f()
+        h.settle()
+        h.advance(0.3)
+    }
+
+    // @Uat("PY-64")
+    func testWhatFollowsNotShownIsNotTakenForDeleted() throws {
+        try launch()
+        XCTAssertTrue(learnt(hidden: true) { _ in
+            moves { h.proxy.tapCursor(at: 1) }
+            type("d")
+            app.buttons["key-backspace"].tap()
+        })
+    }
+
+    // @Uat("PY-64")
+    func testBackspacesAfterASelectionsAreCounted() throws {
+        try launch()
+        XCTAssertFalse(learnt { word in
+            moves { h.proxy.select(NSRange(location: 1 + word.utf16.count, length: 1)) }
+            for _ in 0...word.count { app.buttons["key-backspace"].tap() }
+            XCTAssertEqual(h.proxy.text, "他")
+        })
+    }
+
+    // @Uat("PY-64")
+    func testAWordGoneBackToAndTypedAgainIsLearnedAsChosenThere() throws {
+        try launch()
+        func first() -> String {
+            h.otherField(text: "他")
+            type("dl")
+            let word = app.buttons["cand-0"].label
+            for _ in 0..<2 { app.buttons["key-backspace"].tap() }
+            return word
+        }
+        let wrong = first()
+        XCTAssertNotEqual(wrong, "点了")
+        for _ in 0..<2 {
+            h.otherField(text: "他")
+            h.advance(0.6)
+            type("dl")
+            candidate(wrong).tap()
+            type("ma")
+            candidate("吗").tap()
+            h.advance(0.6)
+            h.proxy.tapCursor(at: 1 + wrong.utf16.count)
+            h.settle()
+            h.advance(0.3)
+            for _ in wrong { app.buttons["key-backspace"].tap() }
+            type("dianle")
+            candidate("点了").tap()
+            XCTAssertEqual(h.proxy.text, "他点了吗")
+        }
+        XCTAssertEqual(first(), "点了")
+    }
+
     /// The host app ended with a panel open, which tells the keyboard nothing: UIKit keeps the controller's root view, so
     /// what is in it has to go with the controller, or every such end leaves a panel behind (a full clipboard's search is
     /// 10 MB, and the system ends a keyboard at 77).
@@ -313,7 +415,7 @@ final class PanelsHarnessTests: HarnessCase {
         let scroll = all(more).compactMap { $0 as? UIScrollView }.first
         XCTAssertGreaterThan(scroll?.contentSize.height ?? 0, scroll?.bounds.height ?? 999, "its cells scroll")
 
-        let lines = (0..<5).map { HeldLine(id: $0, label: "第 \($0) 行", enabled: true, then: []) }
+        let lines = (0..<5).map { HeldLine(id: $0, label: "第 \($0) 行", enabled: true, listed: false, then: []) }
         let menu = lay(CandidateMenu("你好", lines, card: nil, look: look, act: { _ in }, carded: { _ in nil }, closed: {}))
         let last = all(menu).first { $0.accessibilityIdentifier == "menu-第 4 行" }
         let g = last.map { $0.convert($0.bounds, to: menu) } ?? .null

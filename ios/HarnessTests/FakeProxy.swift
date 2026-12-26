@@ -89,8 +89,12 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         return end == 0 ? nil : string(max(0, end - (reach ?? end))..<end)
     }
 
+    /// A field that shows nothing of what follows its cursor.
+    var hidesAfter = false
+
     var documentContextAfterInput: String? {
         asked += 1
+        if hidesAfter { return nil }
         if cut, selection.length == 0 { return shown.after.isEmpty ? nil : shown.after }
         let start = selection.location + selection.length
         let reach = FieldNewsTable.reach[kind]?.after

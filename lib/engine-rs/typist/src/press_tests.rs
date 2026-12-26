@@ -3,8 +3,9 @@
 use crate::common_words::common_words_text;
 use crate::menu::{MenuLine, TABLES, WORDS};
 use crate::touch::{KeyBox, Tap};
-use crate::typist::{ItemList, Key, Reply, Typist};
+use crate::typist::{ItemList, Key, Reply, Typist, UserList, list_merged};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{AGAIN, event};
@@ -130,19 +131,86 @@ fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
     assert_eq!((done.said.as_str(), done.copy), ("候选已经变了，没做", None));
 }
 
-// the app's page deletes them: the phrases reach this keyboard as text it only reads
 // @Uat("WD-43")
 #[test]
-fn no_line_offers_to_delete_a_phrase_or_a_common_word() {
+fn a_phrase_and_a_common_word_are_deleted_from_the_held_candidate() {
     let mut t = open("menu-additions", None);
-    let made = t.import_common_words(&[], "尼尼[ni'ni] 米\n".as_bytes()).unwrap();
-    t.set_additions("dz,1=北京\n", &common_words_text(&made.list, "").unwrap(), "").unwrap();
-    for (keys, word) in [("dz", "北京"), ("nini", "米")] {
+    let made = t.import_common_words(&[], "尼尼[ni'ni] 米 糸\n".as_bytes()).unwrap();
+    let common = common_words_text(&made.list, "").unwrap();
+    t.set_additions("dz,1=北京\nyx,1=邮箱\n", &common, "").unwrap();
+    let saved: Arc<Mutex<Vec<(UserList, String, String)>>> = Arc::default();
+    let to = saved.clone();
+    t.keep_lists(Some(Box::new(move |list, was, now| {
+        to.lock().unwrap().push((list, was.into(), now.into()));
+        Ok(())
+    })));
+    for (keys, word, label, said) in [
+        ("dz", "北京", "从自定义短语中删除", "已从自定义短语中删除「北京」"),
+        ("nini", "米", "从常用词中删除", "已从常用词中删除「米」"),
+    ] {
         assert_eq!(typed(&mut t, keys).candidates[0], word);
-        let lines = t.menu(0, word, true, true).unwrap();
-        assert!(!lines.iter().any(|l| l.label.contains("删除")), "{lines:?}");
+        let l = line(&t.menu(0, word, true, true).unwrap(), label);
+        assert!(l.listed && l.then.is_empty());
+        let done = t.menu_act(l.id).unwrap();
+        assert_eq!((done.said.as_str(), done.undo), (said, 0));
+        t.reset().unwrap();
+        assert!(!typed(&mut t, keys).candidates.contains(&word.to_string()));
         t.reset().unwrap();
     }
+    let rows = saved.lock().unwrap().clone();
+    assert_eq!(rows[0], (UserList::Phrases, "dz,1=北京\nyx,1=邮箱\n".into(), "yx,1=邮箱\n".into()));
+    assert_eq!((rows[1].0, &rows[1].1), (UserList::CommonWords, &common));
+    assert!(!rows[1].2.contains('米') && rows[1].2.contains('糸'), "{}", rows[1].2);
+}
+
+// @Uat("WD-43")
+#[test]
+fn a_built_in_date_is_turned_off_in_a_file_that_was_not_there() {
+    let mut t = open("menu-built-in", None);
+    let saved: Arc<Mutex<Vec<(String, String)>>> = Arc::default();
+    let to = saved.clone();
+    t.keep_lists(Some(Box::new(move |_, was, now| {
+        to.lock().unwrap().push((was.into(), now.into()));
+        Ok(())
+    })));
+    let shown = typed(&mut t, "xq").candidates;
+    let at = shown.iter().position(|c| c.starts_with("星期")).unwrap_or_else(|| panic!("{shown:?}"));
+    let id = line(&t.menu(at as i32, &shown[at], true, true).unwrap(), "从自定义短语中删除").id;
+    t.menu_act(id).unwrap();
+    let off = "xq,-2=#星期$weekday_cn\nxq,3=#周$weekday_cn\n";
+    assert_eq!(*saved.lock().unwrap(), [(String::new(), off.to_string())]);
+    assert_eq!(list_merged(UserList::Phrases, "", off, "").unwrap(), off);
+}
+
+// @Uat("WD-43")
+#[test]
+fn no_line_takes_a_phrase_out_in_a_field_that_keeps_nothing() {
+    let mut t = open("menu-additions-private", None);
+    t.set_additions("dz,1=北京\n", "", "").unwrap();
+    typed(&mut t, "dz");
+    assert!(t.menu(0, "北京", true, false).unwrap().is_empty());
+}
+
+// @Uat("WD-84")
+#[test]
+fn a_phrase_not_written_out_stays_and_is_said() {
+    let mut t = open("menu-additions-refused", None);
+    t.set_additions("dz,1=北京\n", "", "").unwrap();
+    typed(&mut t, "dz");
+    let delete = |t: &mut Typist| {
+        let id = line(&t.menu(0, "北京", true, true).unwrap(), "从自定义短语中删除").id;
+        t.menu_act(id).unwrap()
+    };
+    // no way to write them, then a disk that refuses
+    let done = delete(&mut t);
+    assert_eq!((done.said.as_str(), done.undo), ("没存下：腾出空间，再试一次", 0));
+    t.keep_lists(Some(Box::new(|_, _, _| Err(std::io::ErrorKind::StorageFull.into()))));
+    assert_eq!(delete(&mut t).said, "没存下：腾出空间，再试一次");
+    assert!(!t.take_unkept(), "said once, and of no learned word");
+    t.reset().unwrap();
+    assert_eq!(typed(&mut t, "dz").candidates[0], "北京");
+    t.keep_lists(Some(Box::new(|_, _, _| Ok(()))));
+    assert_eq!(delete(&mut t).said, "已从自定义短语中删除「北京」");
 }
 
 // words.blocked cannot be written while a directory stands where its next version goes
@@ -330,4 +398,148 @@ fn a_picked_character_ends_what_is_typed() {
     let (commit, preedit) = picked(&mut t, "", "picked:'");
     assert!(commit.starts_with(&first) && commit != first && preedit.is_empty(), "{commit} {preedit}");
     assert!(Key::named("picked:space").is_none());
+}
+
+// the field as the app shows it, told where the cursor went
+struct Shown {
+    before: String,
+    after: String,
+}
+
+impl Shown {
+    fn go(&mut self, t: &mut Typist, before: &str, after: &str) {
+        (self.before, self.after) = (before.into(), after.into());
+        t.moved().unwrap();
+        self.tell(t, false);
+    }
+
+    fn tell(&self, t: &mut Typist, selected: bool) {
+        t.field(&self.before, Some(&self.after), selected, false, true).unwrap();
+    }
+
+    fn pick(&mut self, t: &mut Typist, keys: &str, word: &str) {
+        let shown = typed(t, keys);
+        let at = shown.candidates.iter().position(|c| c == word).unwrap_or_else(|| panic!("{word}: {shown:?}"));
+        self.before += &t.pick(at as i32, word, true).unwrap().commit;
+    }
+
+    fn backspace(&mut self, t: &mut Typist) {
+        assert!(t.key(Key::Backspace, true).unwrap().handed_back);
+        self.before.pop();
+    }
+}
+
+// nh, its first picked, then the text after it; gone back to, taken off and typed whole. What nh gives first after that
+fn corrected(name: &str, go_back: impl Fn(&mut Shown, &mut Typist)) -> String {
+    let mut t = open(name, None);
+    // first behind the same text once it was chosen there twice running
+    for _ in 0..2 {
+        t.field("甲", Some(""), false, true, true).unwrap();
+        let mut f = Shown { before: "甲".into(), after: String::new() };
+        f.pick(&mut t, "nh", "乴义");
+        f.pick(&mut t, "w", "京");
+        go_back(&mut f, &mut t);
+        f.pick(&mut t, "nihao", "乲义");
+        t.reset().unwrap();
+    }
+    t.field("甲", Some(""), false, true, true).unwrap();
+    typed(&mut t, "nh").candidates[0].clone()
+}
+
+// @Uat("PY-64")
+#[test]
+fn a_word_gone_back_to_and_typed_again_is_learned_as_chosen_there() {
+    let back = |f: &mut Shown, t: &mut Typist| {
+        f.go(t, "甲乴义", "京");
+        f.backspace(t);
+        f.backspace(t);
+    };
+    assert_eq!(corrected("moved-back", back), "乲义");
+    // selected and taken off by one Backspace, as its sides then show
+    let selected = |f: &mut Shown, t: &mut Typist| {
+        t.moved().unwrap();
+        t.field("甲", Some("京"), true, false, true).unwrap();
+        t.key(Key::Backspace, true).unwrap();
+        f.go(t, "甲", "京");
+    };
+    assert_eq!(corrected("moved-back-selected", selected), "乲义");
+}
+
+// @Uat("PY-64")
+#[test]
+fn a_word_typed_where_the_field_is_not_surely_the_same_is_only_used() {
+    // the field does not read: nothing told of where the cursor went
+    let unread = |f: &mut Shown, t: &mut Typist| {
+        (f.before, f.after) = ("甲乴义".into(), "京".into());
+        t.reset().unwrap();
+        f.backspace(t);
+        f.backspace(t);
+    };
+    assert_eq!(corrected("moved-unread", unread), "乴义");
+    // the app changed what stands after it
+    let changed = |f: &mut Shown, t: &mut Typist| {
+        f.go(t, "甲乴义", "别的");
+        f.backspace(t);
+        f.backspace(t);
+    };
+    assert_eq!(corrected("moved-changed", changed), "乴义");
+    // typed over a selection: what it replaced is not known
+    let over = |_: &mut Shown, t: &mut Typist| {
+        t.moved().unwrap();
+        t.field("甲", Some("京"), true, false, true).unwrap();
+    };
+    assert_eq!(corrected("moved-over", over), "乴义");
+    // the app puts the cursor elsewhere, and what is taken off there is another's
+    let elsewhere = |f: &mut Shown, t: &mut Typist| {
+        f.go(t, "甲乴义京乙", "");
+        f.backspace(t);
+        f.backspace(t);
+    };
+    assert_eq!(corrected("moved-elsewhere", elsewhere), "乴义");
+}
+
+// @Uat("PY-64")
+#[test]
+fn a_word_typed_over_a_selection_and_deleted_is_not_used() {
+    let mut t = open("over-selection", None);
+    for _ in 0..3 {
+        t.field("甲", Some(""), false, true, true).unwrap();
+        t.field("甲", Some(""), true, false, true).unwrap();
+        let mut f = Shown { before: "甲".into(), after: String::new() };
+        f.pick(&mut t, "nh", "乭义");
+        t.drop_predictions().unwrap();
+        // no field told: the keyboard's own write
+        f.backspace(&mut t);
+        f.backspace(&mut t);
+        t.reset().unwrap();
+    }
+    t.field("甲", Some(""), false, true, true).unwrap();
+    assert_eq!(typed(&mut t, "nh").candidates[0], "乴义");
+}
+
+// @Uat("PY-64")
+#[test]
+fn only_the_first_backspace_takes_a_selection() {
+    let mut t = open("selection-once", None);
+    t.field("甲", Some(""), true, false, true).unwrap();
+    assert!(t.key(Key::Backspace, true).unwrap().handed_back);
+    assert!(!t.selected);
+}
+
+#[test]
+fn the_cursor_at_the_front_of_a_text_is_no_field_sent() {
+    let mut t = open("moved-front", None);
+    for _ in 0..2 {
+        t.field("", Some(""), false, true, true).unwrap();
+        let mut f = Shown { before: String::new(), after: String::new() };
+        f.pick(&mut t, "nh", "乴义");
+        f.go(&mut t, "", "乴义");
+        f.go(&mut t, "乴义", "");
+        f.backspace(&mut t);
+        f.backspace(&mut t);
+        f.pick(&mut t, "nihao", "乲义");
+        t.reset().unwrap();
+    }
+    t.field("", Some(""), false, true, true).unwrap();
+    assert_eq!(typed(&mut t, "nh").candidates[0], "乲义");
 }

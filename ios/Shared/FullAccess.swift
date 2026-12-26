@@ -14,6 +14,7 @@ enum FullAccess {
     static let clearing = "没开「允许完全访问」，键盘改不了词库：在 App 里清"
     static let adding = "没开「允许完全访问」，键盘存不了快速输入：在 App 里添加"
     static let deleting = "没开「允许完全访问」，键盘改不了快速输入：在 App 里删"
+    static let unlisting = "没开「允许完全访问」，键盘改不了自定义短语和常用词：在 App 里删"
     static let feedback = "没开「允许完全访问」，iOS 不让键盘振动、出按键音"
     static let unkept = "没开「允许完全访问」，改动不保存"
     static let clipboardTitle = "没开「允许完全访问」，用不了剪贴板"

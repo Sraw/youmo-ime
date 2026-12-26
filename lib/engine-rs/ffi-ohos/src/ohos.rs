@@ -28,6 +28,7 @@ use youmo_board::ink_keys::InkAction;
 use youmo_board::letter_board::marked;
 use youmo_board::shortcut::KeyCommand;
 use youmo_engine::user::word_lists;
+use youmo_kept::lists::Lists;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
 use youmo_typist::menu;
@@ -534,8 +535,28 @@ impl Engine {
 
     /// The text before the cursor where the engine did not put it ([Typist::field]).
     #[napi(catch_unwind)]
-    pub fn field(&mut self, before: Utf16String, started: bool, learning: bool) -> Result<()> {
-        self.typist.field(&lossy(Some(before)).unwrap_or_default(), started, learning).map_err(failed)
+    pub fn field(
+        &mut self,
+        before: Utf16String,
+        after: Option<Utf16String>,
+        selected: bool,
+        started: bool,
+        learning: bool,
+    ) -> Result<()> {
+        let (before, after) = (lossy(Some(before)).unwrap_or_default(), lossy(after));
+        self.typist.field(&before, after.as_deref(), selected, started, learning).map_err(failed)
+    }
+
+    /// The cursor moved, and [field] tells at once where to ([Typist::moved]).
+    #[napi(catch_unwind)]
+    pub fn moved(&mut self) -> Result<KeyReply> {
+        self.typist.moved().map(Into::into).map_err(failed)
+    }
+
+    /// 自定义短语 and 常用词 deleted from a held candidate are written under the data group's [host] directory.
+    #[napi(catch_unwind)]
+    pub fn keep_lists(&self, host: String) {
+        self.typist.keep_lists(Some(Lists::new(&host).saver()));
     }
 
     /// Pinyin by the nine keys or by letters; what is typed is dropped.
