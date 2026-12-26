@@ -89,6 +89,7 @@
 - **前提**：B0，**剪贴板与表情 → 隐藏敏感信息** 开着（默认）；设备是 Android 13 或更新。把一段标为敏感（`ClipDescription.EXTRA_IS_SENSITIVE`）的文字「mima1234」放上剪贴板，就像密码管理器复制密码：模拟器上用调试包的测试宿主 `TypingHostActivity` 带 `--es sensitiveClip mima1234`（见 README"测试宿主"），真机上也可以用 Bitwarden、Google 密码管理工具复制一个密码。
 - **操作**：回测试页点「普通文本」框，看剪贴板提示；打开剪贴板面板。
 - **预期**：提示和面板里那一条都显示成圆点（•），哪里都没有明文「mima1234」。
+- **iOS**：harness 的 `PanelsHarnessTests.testClipboardPrivate`、`ClipOfferHarnessTests.testTheOfferSaysWhatTheCopyLooksLike`（栏上也是圆点）。真机上用密码管理器复制一个密码再看一遍。
 - **JVM**：`ImeSwitchUatTest.aSensitiveClipIsShownAsDots`（标为敏感的剪贴板内容在栏上和面板里都是圆点，没有明文；图）；设备上不跑。
 
 ## 备份与恢复

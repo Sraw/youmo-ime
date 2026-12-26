@@ -119,8 +119,7 @@ fn conditioned() -> Vec<SettingDef> {
             Cond::Fact("amplitude_control"),
         ])
     };
-    let clipboard_switch =
-        |key| on(when(def(key, Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening()), NOT_IOS);
+    let clipboard_switch = |key| when(def(key, Store::App, Kind::Bool, Value::Bool(true), CLIPBOARD, ""), listening());
     let mut volume = def("button_sound_volume", Store::App, int(0, 100), Value::Int(0), KEYBOARD, SOUND);
     volume.enabled_when = Some(sound());
     let mut unpaired = def(

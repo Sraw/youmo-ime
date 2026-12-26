@@ -69,6 +69,8 @@ struct SettingItem: Identifiable {
     var look = Look.plain(names: [])
     /// A [Look.flags]' switches greyed while setting [key] is [value], [note] said under them.
     var held: (flags: [String], key: String, value: String, note: String)?
+    /// Settings search's name for the row, where it is not [id].
+    var searchedAs: String?
 
     /// The choice shown for [stored]: itself, or the first for one this platform does not offer (it stays stored).
     static func offered(_ stored: String, _ names: [(value: String, name: String)]) -> String {
@@ -235,7 +237,9 @@ struct SettingsPage: View {
             ForEach(sections) { s in
                 Section {
                     ForEach(s.items) { item in
-                        if (rows[item.id]?.shown ?? true) && appShows(item) { row(item).disabled(rows[item.id]?.enabled == false) }
+                        if (rows[item.id]?.shown ?? true) && appShows(item) {
+                            row(item).disabled(rows[item.id]?.enabled == false).searched(item.searchedAs ?? item.id)
+                        }
                     }
                 } header: {
                     if !s.title.isEmpty { Text(s.title) }

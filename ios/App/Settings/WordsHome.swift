@@ -15,24 +15,27 @@ struct WordsHome: View {
                 }
                 .changed(habits) { on in Shared.settings?.set(on, forKey: Shared.useHabitsKey) }
                 .accessibilityIdentifier("setting-\(Shared.useHabitsKey)")
+                .searched(Shared.useHabitsKey)
                 Toggle(isOn: $backups) {
                     SettingLabel(title: "自动备份", summary: "每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了")
                 }
                 .changed(backups) { on in Shared.settings?.set(on, forKey: Shared.autoBackupKey) }
                 .accessibilityIdentifier("setting-\(Shared.autoBackupKey)")
+                .searched(Shared.autoBackupKey)
             }
             Section("用户词库") {
-                words(.words(.added), "addedWords")
-                words(.words(.learned), "learnedWords")
-                words(.english, "englishWords")
-                words(.words(.blocked), "blockedWords")
+                words(.words(.added), "addedWords").searched("user_words_added")
+                words(.words(.learned), "learnedWords").searched("user_words_learned")
+                words(.english, "englishWords").searched("english_words")
+                words(.words(.blocked), "blockedWords").searched("user_words_blocked")
                 ForEach([LearnedList.noPredict, .pins, .demoted, .tableBlocks], id: \.self) { l in
-                    NavigationLink(LearnedItemsView.title(l)) { LearnedItemsView(list: l) }
+                    NavigationLink(LearnedItemsView.title(l)) { LearnedItemsView(list: l) }.searched(Self.searched(l))
                 }
                 Button { clearing = true } label: {
                     SettingLabel(title: "清空学到的", summary: cleared).foregroundStyle(Color.primary)
                 }
                 .accessibilityIdentifier("clearLearned")
+                .searched("learning_clear_learned")
             }
             Section("文件") {
                 NavigationLink { WordFilesView() } label: {
@@ -47,6 +50,7 @@ struct WordsHome: View {
                     SettingLabel(title: "学习备份", summary: "恢复学到的词，或退回恢复前")
                 }
                 .accessibilityIdentifier("learningBackups")
+                .searched("learning_backups")
             }
             Section("短语") {
                 NavigationLink { PhrasesView() } label: {
@@ -71,6 +75,15 @@ struct WordsHome: View {
         // the page is made with the home page, before a visit here changed them: read again at each showing
         .onAppear { habits = Shared.useHabits; backups = Shared.autoBackup }
         .sheet(isPresented: $clearing) { ClearLearned { cleared = $0 } }
+    }
+
+    private static func searched(_ l: LearnedList) -> String {
+        switch l {
+        case .noPredict: return "learned_no_predict"
+        case .pins: return "learned_pins"
+        case .demoted: return "learned_demoted"
+        case .tableBlocks: return "table_blocks"
+        }
     }
 
     private func words(_ source: WordSource, _ id: String) -> some View {

@@ -87,18 +87,19 @@ struct AboutView: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                link("使用说明", "每个设置、每种输入法怎么用", "/blob/HEAD/docs/README.md", id: "about-help")
+                link("使用说明", "每个设置、每种输入法怎么用", "/blob/HEAD/docs/README.md", id: "about-help").searched("help")
                 link("隐私政策", "不联网，不收集任何数据",
-                     Self.privacyPolicy(Bundle.main.object(forInfoDictionaryKey: "YoumoPrivacyPolicyURL") as? String), id: "privacyPolicy")
+                     Self.privacyPolicy(Bundle.main.object(forInfoDictionaryKey: "YoumoPrivacyPolicyURL") as? String), id: "privacyPolicy").searched("privacy_policy")
                 NavigationLink { LicensesView() } label: { SettingLabel(title: "开源软件许可", summary: "用到的库、词典和模型") }
                     .accessibilityIdentifier("licenses")
+                    .searched("open_source_licenses")
                 let source = Self.source(Bundle.main.object(forInfoDictionaryKey: "YoumoSourceTag") as? String)
-                link("源代码", source.summary, source.url, id: "about-source")
+                link("源代码", source.summary, source.url, id: "about-source").searched("source_code")
             } footer: {
                 Text("有箭头的用浏览器打开。")
             }
             Section("版本") {
-                fact("基础数据", Self.data, id: "about-data")
+                fact("基础数据", Self.data, id: "about-data").searched("engine_data")
                 fact("提交时间", Self.time(Self.committed), id: "about-commit-time")
                 if let page = Self.commitPage(Self.commit) {
                     link("构建 Git 哈希", Self.commit, page, id: "about-commit")
@@ -107,9 +108,10 @@ struct AboutView: View {
                 }
             }
             Section {
-                link("反馈问题", "写明上面的版本号、iPhone 型号、iOS 版本，和怎样能重现", "/issues", id: "about-feedback")
+                link("反馈问题", "写明上面的版本号、iPhone 型号、iOS 版本，和怎样能重现", "/issues", id: "about-feedback").searched("own_feedback")
                 NavigationLink { DeveloperView() } label: { SettingLabel(title: "开发者", summary: "日志、编辑器信息检查器、引擎出错次数") }
                     .accessibilityIdentifier("developer")
+                    .searched("developer")
             }
             if let icp = Self.icpLine(Self.icpNumber) {
                 Section {

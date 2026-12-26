@@ -425,6 +425,12 @@ impl Editing {
         self.session.quote_left_open()
     }
 
+    /// Whether [news] is of the user's or the app's doing, too late for an answer to the keyboard's own edits, whatever the
+    /// field shows: a tap may lead to text just like this.
+    pub fn others(&mut self, news: News) -> bool {
+        news != News::Again && !self.fresh()
+    }
+
     /// The field shows [seen].
     pub fn told(&mut self, seen: &Context, news: News) -> Told {
         let told = self.looked_at(seen, news);

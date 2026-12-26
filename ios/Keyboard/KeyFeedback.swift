@@ -13,6 +13,11 @@ final class KeyFeedback {
         case letter = 1104, delete = 1155, function = 1156
     }
 
+    #if DEBUG
+    /// What each press sounds like, "buzz" for a held one's alone.
+    static var told: ((String) -> Void)?
+    #endif
+
     var settings = KeySettings() { didSet { readySounds() } }
     var fx = FxSettings() { didSet { readySounds() } }
     let themeSounds = ThemeSounds()
@@ -27,6 +32,9 @@ final class KeyFeedback {
     /// [layoutSound] the key's layout `sound=`, [kind] its kind: which of the theme's sounds it plays, [own] the file it
     /// gives the key alone.
     func press(_ sound: Sound, layoutSound: String = "", kind: String = "", own: String? = nil) {
+        #if DEBUG
+        Self.told?("\(sound)")
+        #endif
         buzz(longPress: false)
         switch settings.sound {
         // by the system's own 按键音 switch, which cannot be read: the theme's sounds only where 启用
@@ -45,6 +53,9 @@ final class KeyFeedback {
 
     /// 跟随系统设置 buzzes not: the system's switch cannot be read, and is off as installed.
     func buzz(longPress: Bool) {
+        #if DEBUG
+        if longPress { Self.told?("buzz") }
+        #endif
         guard settings.haptic == .enabled else { return }
         let strength = longPress ? settings.longStrength : settings.strength
         let ms = longPress ? settings.longBuzzMs : settings.buzzMs

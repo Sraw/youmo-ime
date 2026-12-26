@@ -27,6 +27,7 @@ mod dictionaries_door;
 mod double_space_door;
 mod editing;
 mod field_door;
+mod field_walk;
 mod fx_door;
 mod guide_door;
 mod import_door;

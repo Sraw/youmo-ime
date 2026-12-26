@@ -320,6 +320,7 @@ struct ToolbarButtonsView: View {
         .disabled(edit.expand)
         .padding(.horizontal, 16).padding(.vertical, 6)
         .accessibilityIdentifier("toolbar-even-spacing")
+        .searched("toolbar_even_spacing", inList: false)
     }
 
     private var arrowSwitch: some View {
@@ -331,6 +332,7 @@ struct ToolbarButtonsView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
         .accessibilityIdentifier("toolbar-expand-button")
+        .searched("toolbar_expand_button", inList: false)
     }
 
     // MARK: the menu

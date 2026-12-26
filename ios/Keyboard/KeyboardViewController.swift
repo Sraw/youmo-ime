@@ -32,6 +32,7 @@ final class KeyboardViewController: UIInputViewController {
         quickInput: { [weak self] in self?.quickInput() },
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], look: self?.bar.theme.shell,
                                                        tabs: self?.bar.theme.ownTabs, host: Self.clipboardHost(self)) },
+        pasting: { [weak self] in Self.clipboardHost(self) },
         field: { [weak self] in self?.proxy }))
     private var rows: UIView?
     private var mayLearn = true
@@ -50,14 +51,15 @@ final class KeyboardViewController: UIInputViewController {
 
     /// A field may turn secret while it is typed in, and is one till it is left; as last seen while the proxy is not to be
     /// asked ([ProxyTurn]).
-    private func seeSecret() { seeSecret(mayLearn && !turn.changing ? traits : nil) }
+    func seeSecret() { seeSecret(!seenSecret && !turn.changing ? traits : nil) }
 
     private func seeSecret(_ t: FieldTraits?) {
-        guard mayLearn, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
+        guard !seenSecret, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
         mayLearn = false
         seenSecret = true
         // the next field's, not told of yet: the address of the one before stays
         if field == shownField { addresses.unlearn() }
+        panels.lookAtCopied()
     }
 
     // the field as last seen: another is told apart by these, though the keyboard stayed up
@@ -71,6 +73,8 @@ final class KeyboardViewController: UIInputViewController {
     private var field: Field?
     // when a change that may be an edit's told late is to be looked at again
     private var askingAt: Int64?
+    /// How often the app told of the field: FieldGestures' walks tell its answers by it.
+    private(set) var news: UInt32 = 0
     // a change told during a write is the proxy's own guess at it
     var writing = false
     // the writes are the user's deletions, or 恢复's, which 恢复 goes on from
@@ -203,6 +207,7 @@ final class KeyboardViewController: UIInputViewController {
         view.addSubview(rows)
         addPet(bar)
         newsProbe.attach(to: view)
+        view.addGestureRecognizer(tapFeel)
         turn.lateChange = { [weak self] in _ = self?.anotherField() }
         self.rows = rows
         _ = panels
@@ -441,6 +446,8 @@ final class KeyboardViewController: UIInputViewController {
         life("textDidChange")
         newsProbe.count(.did)
         turn.didChange()
+        // told as the keyboard writes it is its own guess, no answer
+        if !writing { news &+= 1 }
         textChanged()
         turn.goOn()
     }
@@ -494,8 +501,6 @@ final class KeyboardViewController: UIInputViewController {
                 }
             }
         case .moved:
-            // a field of a web page may be another with the same document: nothing is put back after a move not ours
-            clearsEdited()
             gestures.stop(moved: true)
             drop()
         }
@@ -648,10 +653,15 @@ final class KeyboardViewController: UIInputViewController {
         drop()
     }
 
+    /// The bar and the panels feel as keys do; without 允许完全访问 the system lets a keyboard make no sound.
+    private(set) lazy var tapFeel = TapFeel { [weak self] sound in
+        if !Shared.readOnly { self?.keys.touches.feedback.press(sound) }
+    }
+
     private static func clipboardHost(_ c: KeyboardViewController?) -> ClipboardPanel.Host {
         ClipboardPanel.Host(
-            type: { [weak c] text in
-                c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text, paste: true) }
+            type: { [weak c] text, hidden in
+                c?.turn.run(in: c?.field, now: { c?.shownField }, gone: { c?.notices.say("输入框变了，没有粘贴") }) { c?.typeText(text, paste: true, hidden: hidden) }
             },
             say: { [weak c] text, undo in c?.notices.say(text, undo: undo.map { ("撤销", "undo", $0) }) },
             sayOnce: { [weak c] in c?.notices.say($0, lasts: Notices.once) },
@@ -662,6 +672,8 @@ final class KeyboardViewController: UIInputViewController {
             learned: { [weak c] in c?.learning ?? false },
             // in the keys' turn, as long-press Return's: not while the app still tells of the paste before it
             newline: { [weak c] in c?.turn.run(.key) { c?.newline() } },
+            forgets: { [weak c] in c?.panels.copiedGone() },
+            buzzes: { [weak c] in c?.keys.touches.feedback.buzz(longPress: true) },
             engine: { [weak c] in
                 Typing.shared.engineNow { c?.turn.run { c?.tell(started: false) } }
             })
@@ -710,7 +722,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The field around its cursor, as far as it shows it.
     var around: Around {
         let proxy = self.proxy
-        return Around(before: proxy.documentContextBeforeInput ?? "", selected: proxy.selectedText ?? "",
+        return Around(before: before ?? "", selected: proxy.selectedText ?? "",
                       after: proxy.documentContextAfterInput ?? "")
     }
 

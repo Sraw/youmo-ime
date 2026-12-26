@@ -19,3 +19,4 @@ pub mod files;
 pub mod journal;
 pub mod panel;
 pub mod phrases;
+pub mod trackers;

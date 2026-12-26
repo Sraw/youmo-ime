@@ -17,6 +17,7 @@ extension TypingUITests {
 
     private func cell(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
 
+    // a plain one stays 1 s, no longer than a first look takes: read it in tests launched with -testUndoSeconds
     private var notice: String { app.staticTexts["notice"].waitForExistence(timeout: 3) ? app.staticTexts["notice"].label : "" }
 
     /// The system's question about a paste from another app, if it asks, answered.
@@ -36,6 +37,54 @@ extension TypingUITests {
             }
         } while Date() < until
         return false
+    }
+
+    /// What is copied with the keyboard up is offered with no question of the system's, which comes as the offer is tapped.
+    // @Uat("TB-09", "TB-13", "PR-08")
+    func testCopiedOffer() {
+        launch(["-testPanels", "YES", "-fillClips", "0"])
+        let offer = app.buttons["clip-offer"]
+        // the system tells the keyboard nothing of another app's copy: seen as the bar comes to rest
+        func rested() {
+            type("n")
+            app.buttons["key-backspace"].tap()
+        }
+        UIPasteboard.general.string = "https://example.com/a?id=1&utm_source=x"
+        rested()
+        XCTAssertTrue(offer.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(allowPaste(within: 2), "asked for the offer")
+        XCTAssertEqual(offer.label, "粘贴复制的链接")
+        step("92-offer-light")
+        step("93-offer-dark")
+        offer.tap()
+        allowPaste()
+        wait("https://example.com/a?id=1")
+        UIPasteboard.general.items = [["public.utf8-plain-text": "hush", "org.nspasteboard.ConcealedType": Data()]]
+        rested()
+        XCTAssertTrue(offer.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertEqual(offer.label, "粘贴，敏感内容，已隐藏")
+        step("94-offer-dots-dark")
+        step("95-offer-dots-light")
+        // the arrow, then the panel, which reads it
+        app.buttons["bar-menu"].tap()
+        XCTAssertTrue(offer.waitForNonExistence(timeout: 3))
+        panel("clipboard")
+        allowPaste()
+        XCTAssertTrue(cell("clip-1").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, "敏感内容，已隐藏")
+        XCTAssertEqual(cell("clip-1").label, "https://example.com/a?id=1")
+        step("96-clips-light")
+        app.buttons["clip-back"].tap()
+        step("97-keys-dark")
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-1").waitForExistence(timeout: 5), app.debugDescription)
+        step("97-clips-dark")
+        // what turns each of them off
+        launch()
+        open("settings-words")
+        open("clipboardPage")
+        step("98-clip-settings-light")
+        step("99-clip-settings-dark")
     }
 
     /// What is typed over a clip in the app stays through a turn and another app, and is asked about before it goes.
@@ -75,7 +124,7 @@ extension TypingUITests {
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
     // @Uat("TB-08", "TB-70", "TB-44", "TB-352")
     func testClipboard() {
-        launch(["-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-empty").waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["clip-back"].tap()
@@ -167,7 +216,7 @@ extension TypingUITests {
     /// A search's hit held: its card's menu, and the search stays open with its letters, up to date after each action.
     // @Uat("TB-379")
     func testClipboardSearchMenu() {
-        launch(["-testPanels", "YES", "-fillClips", "2"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "2"])
         panel("clipboard")
         XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5))
         app.buttons["clip-search"].tap()
@@ -210,7 +259,7 @@ extension TypingUITests {
     /// panel's next opening, as any copy, and compared there: the runner reading the pasteboard would be asked 允许粘贴.
     // @Uat("TB-403")
     func testPiecesCopied() {
-        launch(["-testPanels", "YES", "-fillClips", "1"])
+        launch(["-testUndoSeconds", "10", "-testPanels", "YES", "-fillClips", "1"])
         panel("clipboard")
         XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
         cell("clip-0").press(forDuration: 0.8)

@@ -3,7 +3,8 @@
 
 use crate::scene::DONE;
 use youmo_settings::device::Level;
-use youmo_settings::search::index::{Now, Search};
+use youmo_settings::search::Found;
+use youmo_settings::search::index::{Now, Place, Search};
 use youmo_settings::search::pages::OHOS;
 use youmo_settings::search::words::Language;
 
@@ -46,8 +47,15 @@ impl Finder {
     }
 
     pub fn find(&self, query: &str, added: Option<&[String]>) -> Vec<FoundSetting> {
+        self.told(self.0.find(query), added)
+    }
+
+    pub fn all(&self) -> Vec<FoundSetting> {
+        self.told(self.0.all(), None)
+    }
+
+    fn told(&self, found: Vec<Found<'_, Place>>, added: Option<&[String]>) -> Vec<FoundSetting> {
         let added: Option<Vec<&str>> = added.map(|a| a.iter().map(String::as_str).collect());
-        let found = self.0.find(query);
         found
             .iter()
             .map(|f| {
@@ -86,6 +94,12 @@ impl SettingsFinder {
     #[napi(catch_unwind)]
     pub fn find(&self, query: String, added: Option<Vec<String>>) -> Vec<FoundSetting> {
         self.0.find(&query, added.as_deref())
+    }
+
+    /// Every result there can be, for the tests, which open each.
+    #[napi(catch_unwind)]
+    pub fn all(&self) -> Vec<FoundSetting> {
+        self.0.all()
     }
 }
 

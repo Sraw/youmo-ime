@@ -173,15 +173,15 @@ struct BackupView: View {
     var body: some View {
         Form {
             KeptAsideNote()
-            row("备份全部", BackupTexts.exportSummary, id: "backup-export", on: model.pending == nil) { model.export() }
-            row(model.pending == nil ? "从备份恢复" : "接着做上次恢复", model.pending.map(BackupTexts.waiting) ?? "", id: "backup-import") {
+            row("备份全部", BackupTexts.exportSummary, id: "backup-export", searched: "export_user_data", on: model.pending == nil) { model.export() }
+            row(model.pending == nil ? "从备份恢复" : "接着做上次恢复", model.pending.map(BackupTexts.waiting) ?? "", id: "backup-import", searched: "import_user_data") {
                 #if DEBUG
                 // the tests' path past the picker, and the share sheet: `-testBackup <file>`
                 if let path = UserDefaults.standard.string(forKey: "testBackup") { return model.open(URL(fileURLWithPath: path)) }
                 #endif
                 if model.pending == nil { picking = true } else { model.goOn() }
             }
-            row("撤销上次恢复", model.pending.map(BackupTexts.waiting) ?? BackupTexts.undoSummary(model.undo), id: "backup-undo",
+            row("撤销上次恢复", model.pending.map(BackupTexts.waiting) ?? BackupTexts.undoSummary(model.undo), id: "backup-undo", searched: "restore_undo",
                 on: model.undo != nil) { undoing = true }
             if model.pending?.canAbandon == true {
                 row("放弃这次恢复，退回恢复前", "", id: "backup-abandon") { abandoning = true }
@@ -213,11 +213,13 @@ struct BackupView: View {
         }
     }
 
-    private func row(_ title: String, _ summary: String, id: String, on: Bool = true, tapped: @escaping () -> Void) -> some View {
+    private func row(_ title: String, _ summary: String, id: String, searched: String = "", on: Bool = true,
+                     tapped: @escaping () -> Void) -> some View {
         Button(action: tapped) { SettingLabel(title: title, summary: summary) }
             .foregroundStyle(on && !model.busy ? Color.primary : Color.secondary)
             .disabled(!on || model.busy)
             .accessibilityIdentifier(id)
+            .searched(searched.isEmpty ? id : searched)
     }
 }
 

@@ -321,11 +321,12 @@ struct ThemesView: View {
                 titled("主题") {
                     Toggle("跟随系统深色模式", isOn: Binding(get: { model.follows }, set: { model.follow($0, systemDark: scheme == .dark) }))
                         .accessibilityIdentifier("themeFollow")
+                        .searched("follow_system_dark_mode", inList: false)
                     if model.follows {
                         Divider()
-                        slot("浅色模式主题", ThemeStore.lightKey, dark: false)
+                        slot("浅色模式主题", ThemeStore.lightKey, dark: false).searched("light_mode_theme", inList: false)
                         Divider()
-                        slot("深色模式主题", ThemeStore.darkKey, dark: true)
+                        slot("深色模式主题", ThemeStore.darkKey, dark: true).searched("dark_mode_theme", inList: false)
                     } else if let s = model.shown(dark: scheme == .dark), !s.user,
                               let c = model.cards.first(where: { !$0.user && $0.id == s.id }), c.light, c.dark {
                         Divider()

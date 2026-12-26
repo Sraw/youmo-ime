@@ -14,6 +14,7 @@ const NONE = 'none';
 @Entry
 @ComponentV2
 struct Gestures {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local shown: TwoFingerShown = twoFingerShown('');
@@ -99,11 +100,11 @@ struct Gestures {
 
   build() {
     Column() {
-      PageBar({ title: this.picking >= 0 ? WAYS[this.picking][1] : '手势', onBack: () => this.onBackPress() })
+      PageBar({ title: this.picking >= 0 ? WAYS[this.picking][1] : '手势', onBack: () => this.onBackPress(), scroller: this.scroller })
       if (this.picking >= 0) {
         this.commandList()
       } else {
-        Scroll() {
+        Scroll(this.scroller) {
           Column() {
             if (!this.s.appOk) {
               Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)

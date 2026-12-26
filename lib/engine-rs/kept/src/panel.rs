@@ -158,6 +158,7 @@ struct Among {
     favorite: Option<i64>,
     // the page it is of, and whether it is its favourites' first
     page: ClipboardPage,
+    sensitive: bool,
     first: bool,
 }
 
@@ -171,17 +172,19 @@ impl ClipSearch {
         Self { matcher: engine.map(Typist::clip_matcher).unwrap_or_default(), among: Vec::new() }
     }
 
-    /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
-    pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> io::Result<()> {
+    /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on; none that
+    /// [mask] draws as dots.
+    pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool, mask: bool) -> io::Result<()> {
         let (recent, kept) = clips.pages()?;
-        let found = pages::searched(page(favorites), listening, &recent, &kept, |_| false, |c| &c.text);
-        let starred: HashMap<&str, i64> = kept.iter().map(|k| (k.text.as_str(), k.id)).collect();
+        let found = pages::searched(page(favorites), listening, &recent, &kept, |c| mask && c.sensitive, |c| &c.text);
+        let starred: HashMap<(&str, bool), i64> = kept.iter().map(|k| ((k.text.as_str(), k.sensitive), k.id)).collect();
         let first = kept.first().map(|k| k.id);
         let among = |c: &Clip| Among {
             id: c.id,
             text: c.text.encode_utf16().collect(),
-            favorite: starred.get(c.text.as_str()).copied(),
+            favorite: starred.get(&(c.text.as_str(), c.sensitive)).copied(),
             page: page(c.favorite),
+            sensitive: c.sensitive,
             first: first == Some(c.id),
         };
         self.among = found.into_iter().map(among).collect();
@@ -193,7 +196,7 @@ impl ClipSearch {
         let hit = |(i, at): (usize, Range<usize>)| {
             let a = &self.among[i];
             let (shown, at) = search::excerpt(&a.text, &at, before, chars);
-            let actions = pages::actions(a.page, false, false, a.first, a.favorite.is_some());
+            let actions = pages::actions(a.page, a.sensitive, false, a.first, a.favorite.is_some());
             Hit { id: a.id, shown, at, favorite: a.favorite, actions }
         };
         hits.into_iter().map(hit).collect()
@@ -289,14 +292,34 @@ mod tests {
         let there = clips.list(false).unwrap()[1].id;
         clips.favorite(there, 1).unwrap();
         let mut s = ClipSearch::of(None);
-        s.begin(&clips, false, true).unwrap();
+        s.begin(&clips, false, true, true).unwrap();
         let hits = s.find("hel", 8, 40);
         assert_eq!(
             hits.iter().map(|h| (h.at.clone(), h.favorite.is_some())).collect::<Vec<_>>(),
             [(4..7, false), (0..3, true)]
         );
-        s.begin(&clips, false, false).unwrap();
+        s.begin(&clips, false, false, true).unwrap();
         assert_eq!(s.find("hel", 8, 40).len(), 1);
+    }
+
+    // @Uat("TB-83")
+    #[test]
+    fn one_drawn_as_dots_is_not_found_and_shown_it_is_no_quick_phrase() {
+        let dir = tempfile::tempdir().unwrap();
+        let clips = Clips::new(dir.path().to_str().unwrap());
+        clips.take("hello".into(), true, 1, UNLIMITED).unwrap();
+        clips.take("help".into(), false, 2, UNLIMITED).unwrap();
+        clips.favorite(clips.list(false).unwrap()[1].id, 3).unwrap();
+        let mut s = ClipSearch::of(None);
+        s.begin(&clips, false, true, true).unwrap();
+        let hits = s.find("hel", 8, 40);
+        assert_eq!(hits.len(), 1);
+        assert!(hits[0].favorite.is_none() && hits[0].actions.contains(&ClipboardAction::SaveQuickPhrase));
+        s.begin(&clips, false, true, false).unwrap();
+        let hits = s.find("hel", 8, 40);
+        assert_eq!(hits.len(), 2);
+        let secret = hits.iter().find(|h| h.favorite.is_some()).unwrap();
+        assert!(!secret.actions.contains(&ClipboardAction::SaveQuickPhrase));
     }
 
     // once the listed copy of 最近 is deleted the favourite is found, with its own page's menu
@@ -313,7 +336,7 @@ mod tests {
         }
         let mut s = ClipSearch::of(None);
         let mut menu = |typed: &str| {
-            s.begin(&clips, false, true).unwrap();
+            s.begin(&clips, false, true, true).unwrap();
             let hit = s.find(typed, 8, 40).remove(0);
             let told =
                 [Favorite, Unfavorite, MoveFirst, Delete].into_iter().filter(|a| hit.actions.contains(a)).collect();
@@ -351,7 +374,7 @@ mod tests {
         clips.add("one".into(), 1, 1).unwrap();
         clips.favorite(clips.list(false).unwrap()[0].id, 2).unwrap();
         let mut s = ClipSearch::of(None);
-        s.begin(&clips, false, true).unwrap();
+        s.begin(&clips, false, true, true).unwrap();
         let hit = s.find("one", 8, 40).remove(0);
         clips.add("two".into(), 3, 1).unwrap();
         assert!(clips.unfavorite(hit.id, 4, true).unwrap().is_none());

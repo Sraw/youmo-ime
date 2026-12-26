@@ -5,6 +5,7 @@ import UIKit
 struct ClipSettings: Equatable {
     static let onKey = "clipboard_enable", limitKey = "clipboard_limit", usedFirstKey = "clipboard_move_used_first"
     static let returnsKey = "clipboard_return_after_paste", pageKey = "clipboard_page"
+    static let offersKey = "clipboard_suggestion", masksKey = "clipboard_mask_sensitive", cleansKey = "clipboard_clear_urls"
     /// 无上限.
     static let unlimited = Int(Int32.max)
 
@@ -13,6 +14,12 @@ struct ClipSettings: Equatable {
     var usedFirst = true
     var returns = true
     var favorites = false
+    /// 显示剪贴板提示, with the history on.
+    var offers = true
+    /// 隐藏敏感信息.
+    var masks = true
+    /// 去除链接中的跟踪参数.
+    var cleans = true
 
     init(_ settings: UserDefaults? = Shared.settings) {
         func flag(_ key: String) -> Bool { settings?.object(forKey: key) as? Bool ?? true }
@@ -20,6 +27,9 @@ struct ClipSettings: Equatable {
         limit = min(max(settings?.object(forKey: Self.limitKey) as? Int ?? 10, 0), Self.unlimited)
         usedFirst = flag(Self.usedFirstKey)
         returns = flag(Self.returnsKey)
+        offers = on && flag(Self.offersKey)
+        masks = flag(Self.masksKey)
+        cleans = flag(Self.cleansKey)
         favorites = settings?.string(forKey: Self.pageKey) == "Favorites"
     }
 
@@ -43,6 +53,16 @@ enum PasteMarks {
     static var trying: Int? {
         get { get("clipboard.trying") }
         set { set("clipboard.trying", newValue) }
+    }
+
+    /// The change the bar offered last and when it first did, by the clock (ms); 0 once used or put away.
+    static var offered: (count: Int, at: Int64)? {
+        get {
+            guard let mark = Shared.settings?.array(forKey: "clipboard.offered"), mark.count == 3, let count = mark[0] as? Int,
+                  let at = mark[2] as? NSNumber, mark[1] as? String == session else { return nil }
+            return (count, at.int64Value)
+        }
+        set { Shared.settings?.set(newValue.map { [$0.count, session, NSNumber(value: $0.at)] as [Any] }, forKey: "clipboard.offered") }
     }
 
     // this boot of the phone: no clock in it, which the user may set and kern.boottime follows

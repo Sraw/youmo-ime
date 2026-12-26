@@ -52,10 +52,12 @@ struct WordFilesView: View {
             Section {
                 Button { picking = true } label: { SettingLabel(title: busy ? "请稍等…" : "导入词库", summary: status) }
                     .accessibilityIdentifier("importWords")
+                    .searched("import_dict")
                 Button { warning = true } label: {
                     SettingLabel(title: "导出", summary: "整个用户词库存成一个文件：你的词、导入的词、固定、屏蔽、学到的顺序；要导回或在别的手机上用，在「导入词库」里选它。")
                 }
                 .accessibilityIdentifier("exportWords")
+                .searched("export_words")
             }
             .foregroundStyle(Color.primary)
             .disabled(busy)

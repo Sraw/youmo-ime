@@ -294,7 +294,8 @@ impl ClipSearch {
     /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
     #[napi(catch_unwind)]
     pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> Result<()> {
-        told(self.0.write().unwrap_or_else(PoisonError::into_inner).begin(&clips.0, favorites, listening))
+        // no copy is marked here: one that came marked is always dots, as in the lists
+        told(self.0.write().unwrap_or_else(PoisonError::into_inner).begin(&clips.0, favorites, listening, true))
     }
 
     #[napi(catch_unwind)]
@@ -385,7 +386,7 @@ impl Task for ClipTelling {
 
     fn compute(&mut self) -> Result<ClipKinds> {
         // a panic here would end the app: on libuv's thread nothing catches it
-        catch_unwind(AssertUnwindSafe(|| told(self.clips.kinds(self.favorites))))
+        catch_unwind(AssertUnwindSafe(|| told(self.clips.kinds(self.favorites, true))))
             .unwrap_or_else(|_| Err(failed("the clips' kinds panicked".into())))
     }
 
@@ -432,7 +433,7 @@ impl Clips {
     /// For a backup: 收藏 alone, nothing of 最近.
     #[napi(catch_unwind)]
     pub fn favorites(&self) -> Result<Vec<BackupFavorite>> {
-        let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: false };
+        let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: c.sensitive };
         told(self.0.list(true)).map(|all| all.into_iter().map(of).collect())
     }
 
@@ -444,7 +445,7 @@ impl Clips {
 
     #[napi(catch_unwind)]
     pub fn list(&self, favorites: bool) -> Result<Vec<ClipCard>> {
-        told(self.0.cards(favorites))
+        told(self.0.cards(favorites, true))
     }
 
     #[napi(catch_unwind)]
@@ -455,7 +456,8 @@ impl Clips {
     /// Its id, the first of 最近; none for one not kept: blank, too long or no room for any.
     #[napi(catch_unwind)]
     pub fn add(&self, text: String, now: i64, limit: i32) -> Result<Option<i64>> {
-        told(self.0.take(text, now, limit))
+        // HarmonyOS marks no copy as sensitive
+        told(self.0.take(text, false, now, limit))
     }
 
     #[napi(catch_unwind)]

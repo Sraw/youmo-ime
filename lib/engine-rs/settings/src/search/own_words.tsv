@@ -16,6 +16,7 @@ own_quick_switch_summary	隔一会儿再按切换键，回到上一个用的输�
 own_look_summary	主题、键盘大小、按键样式	Themes, keyboard size, key style
 own_backup_summary	设置、词和主题存成一个文件	Settings, words and themes in one file
 own_quick_phrases_summary	存好的文字，在键盘上点「快速输入」，打关键词的开头来挑	Text you have saved: tap Quick input on the keyboard and type the start of its keyword
+own_clear_urls_summary	复制的链接存入剪贴板历史前，去掉常见的跟踪参数（utm_ 开头的，和一些大网站的），没有安卓版去得全。不改动系统剪贴板。	Take common tracking parameters (utm_ and some big sites' own) off copied links before they enter clipboard history; fewer than on Android. The system clipboard is left unchanged.
 own_intro_voice_fun_body	更准的增强语音包，在首页导入。语音写法把单位写成符号（50毫克 → 50mg），也能自己定写法。	A more accurate voice pack: import it on the first page. Voice writing turns units into symbols (50毫克 → 50mg), and takes your own rules.
 own_level_auto_high	自动（本机：高档）	Auto (this device: high)
 own_look_summary_ohos	主题、布局、键盘大小，分体、悬浮	Themes, layouts, keyboard size, split, floating
@@ -34,3 +35,4 @@ own_tone_5	🏾 中等深肤色	🏾 Medium-dark skin tone
 own_tone_6	🏿 深肤色	🏿 Dark skin tone
 own_enter_sends_summary	聊天时点回车直接发送。支持 QQ 和微信。长按回车换行	Return sends your message in a chat. Works in QQ and WeChat. Hold Return for a new line
 own_page_size_summary	长按候选的「往后排」把词排到第一页后面，这里定第一页算几个；候选栏左右滑，不分页	Which candidates count as the first page: a word sent back goes after them. The bar itself scrolls and has no pages
+own_where_menu	右上角 ⋯ 里	in ⋯ at the top right

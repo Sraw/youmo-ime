@@ -25,6 +25,7 @@ import { keepLayoutGestures } from '../common/LayoutGestures';
 import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { Restores } from '../common/Restores';
 import { SystemPacks } from '../common/SystemPacks';
+import { SearchAim } from '../common/SearchAim';
 import { BLUE, CARD, Chevron, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
@@ -105,6 +106,10 @@ struct Index {
   private verifyAgain: boolean = false;
   // the system's picker and the keyboard's own switch change the input method without the page being shown again
   private readonly imeChanged = (): void => this.lookReady();
+  private readonly scroller: Scroller = new Scroller();
+  private aim: SearchAim | undefined = undefined;
+  // when the search last sent here: the page's params stay as they were
+  private aimedAt: number = 0;
 
   aboutToAppear(): void {
     try {
@@ -155,6 +160,7 @@ struct Index {
   }
 
   onPageHide(): void {
+    this.aim?.stop();
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
   }
 
@@ -173,6 +179,12 @@ struct Index {
     this.lookReady();
     this.lookAge();
     this.verify();
+    const ask = SearchAim.asked(this.getUIContext());
+    if (ask !== undefined && ask.asked !== this.aimedAt) {
+      this.aimedAt = ask.asked;
+      this.aim = new SearchAim(this.getUIContext(), this.getUniqueId(), this.scroller, false);
+      this.aim.point(ask.aim);
+    }
     // denied as the app started, there again since
     if (this.store?.dataReady === false) {
       this.findData();
@@ -696,7 +708,7 @@ struct Index {
 
   build() {
     Column() {
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           Row({ space: 14 }) {
             Image($r('app.media.app_icon')).width(52).height(52).borderRadius(14).accessibilityLevel('no')

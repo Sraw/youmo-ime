@@ -25,6 +25,7 @@ const TAG = 'youmo';
 @Entry
 @ComponentV2
 struct WordFilesPage {
+  private readonly scroller: Scroller = new Scroller();
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local busy: boolean = false;
@@ -337,8 +338,8 @@ struct WordFilesPage {
 
   build() {
     Column() {
-      PageBar({ title: '导入和导出词库' })
-      Scroll() {
+      PageBar({ title: '导入和导出词库', scroller: this.scroller })
+      Scroll(this.scroller) {
         Column() {
           if (this.store !== undefined && !this.store.shared) {
             Text(NO_SHARED_DATA)

@@ -37,6 +37,7 @@ final class KeyboardPanels {
         let finish: () -> Void
         let quickInput: () -> Void
         let clipboard: () -> ClipboardPanel
+        let pasting: () -> ClipboardPanel.Host
         let field: () -> UITextInputTraits?
     }
 
@@ -57,6 +58,12 @@ final class KeyboardPanels {
     #endif
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
     private let offers = BarOffers()
+    private let copied = ClipOffer(SystemPasteboard())
+    private var copyTake: ClipTake?
+    private var copyTimer: KeyTimer?
+    private var copyWatch: NSObjectProtocol?
+    private var wasIdle = false
+    private lazy var copyButton = ClipOffer.button { [weak self] in self?.pasteCopied() }
     private var menu: CandidateMenu?
     private weak var shade: UIView?
     private var more: MorePanel?
@@ -97,8 +104,20 @@ final class KeyboardPanels {
         toolbar.oneHanded = { [weak self] in self?.keys.hands.dock != "full" }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         toolbar.backed = { [weak self] in
-            self?.offers.drop()
-            self?.update()
+            guard let self else { return }
+            if self.offers.isEmpty {
+                self.copied.done()
+                self.dropCopied()
+            } else {
+                self.offers.drop()
+                // not seen yet, its time anew
+                if self.copied.kind != nil { self.showCopied(ago: 0) }
+            }
+            self.update()
+        }
+        copyWatch = NotificationCenter.default.addObserver(forName: UIPasteboard.changedNotification, object: nil, queue: .main) { [weak self] _ in
+            // one put away is told too
+            if let self, self.keys.window != nil { self.lookAtCopied() }
         }
         offers.picked = { text, replacing in
             turn.run {
@@ -109,6 +128,7 @@ final class KeyboardPanels {
         }
         emoji.picked = { text in turn.run { host.type(text) } }
         emoji.keeps = host.learning
+        emoji.buzzes = { [weak keys] in keys?.touches.feedback.buzz(longPress: true) }
         keys.keepsRecent = host.learning
         emoji.open = { board in keys.board = board }
         expanded.fetch = { from, count in
@@ -125,10 +145,17 @@ final class KeyboardPanels {
         update()
     }
 
+    deinit {
+        copyTimer?.invalidate()
+        copyWatch.map(NotificationCenter.default.removeObserver)
+    }
+
     /// The controller goes, maybe told nothing before (its host app ended): every panel out of the root view.
     /// [leaving]: the host app going; another field or board keeps the keyboard, and what was pasted is moved first.
     func remove(leaving: Bool = true) {
         close(leaving: leaving)
+        copyTake?.drop()
+        copyTake = nil
         closeQuickList()
         closeBarMenu()
         closeMenu()
@@ -216,6 +243,7 @@ final class KeyboardPanels {
     /// The host app is left, in the [background] or only inactive.
     func hostLeaves(background: Bool) {
         if clipboard?.closes(background: background) == true { close(leaving: true) }
+        if background { copyTake?.drop() }
     }
 
     /// The clipboard closed; [leaving]: the keyboard may be suspended at any moment.
@@ -243,6 +271,7 @@ final class KeyboardPanels {
     /// The field of [proxy] told of a change.
     func fieldMoved(in proxy: UITextDocumentProxy) {
         offers.moved(before: proxy.documentContextBeforeInput)
+        if barIdle { askAfterCopied() }
         update()
     }
 
@@ -251,7 +280,63 @@ final class KeyboardPanels {
         remove(leaving: false)
         Self.fold.fieldStarted(password: password)
         toolbar.setNeedsLayout()
+        copied.forget()
+        dropCopied()
+        lookAtCopied()
         update()
+    }
+
+    // MARK: what was just copied
+
+    /// As the field starts and as something is copied under the keyboard.
+    func lookAtCopied() {
+        let settings = ClipSettings()
+        copied.look(allowed: !Shared.readOnly && settings.offers && !keys.touches.password && host.learning(), masks: settings.masks) { [weak self] ago in
+            guard let self else { return }
+            if let ago { self.showCopied(ago: ago) } else { self.dropCopied() }
+            self.update()
+        }
+    }
+
+    private func askAfterCopied() {
+        copied.ask { [weak self] in self?.lookAtCopied() }
+    }
+
+    private func showCopied(ago: Int64) {
+        copyTimer?.invalidate()
+        guard Self.fold.copied(now: KeyClock.now(), ago: ago), let at = Self.fold.clipWakeAt() else {
+            copied.forget()
+            return
+        }
+        copyTimer = KeyClock.after(Double(at - KeyClock.now()) / 1000) { [weak self] in
+            self?.copied.forget()
+            self?.dropCopied()
+            self?.update()
+        }
+    }
+
+    private func dropCopied() {
+        copyTimer?.invalidate()
+        copyTimer = nil
+        Self.fold.dropClip()
+    }
+
+    /// Read only now, the system maybe asking first. As Android's: typed as 最近 keeps it, its link without the trackers.
+    private func pasteCopied() {
+        guard let count = copied.count else { return }
+        copied.done()
+        dropCopied()
+        let host = host.pasting()
+        let take = ClipboardPanel.take(host, type: { host.type($0.cleaned, $0.sensitive) }, done: {}, kept: {})
+        copyTake = take
+        turn.run { take.tapped(only: count) }
+        update()
+    }
+
+    /// The newest clip deleted.
+    func copiedGone() {
+        copied.done()
+        dropCopied()
     }
 
     /// Another input method, or its keyboard: the bar's buttons it has.
@@ -397,8 +482,12 @@ final class KeyboardPanels {
             bar.cover(emoji.tabs, alone: true)
         } else {
             let idle = barIdle
+            // what was typed is done with: something may have been copied since
+            if idle, !wasIdle { askAfterCopied() }
+            wasIdle = idle
             if !idle, moreOver == nil || moreOver != bar.shown.list { closeMore() }
-            toolbar.over = offers.isEmpty ? nil : offers
+            if let kind = copied.kind { ClipOffer.dress(copyButton, kind, look) }
+            toolbar.over = !offers.isEmpty ? offers : copied.kind == nil ? nil : copyButton
             bar.cover(idle ? toolbar : nil)
         }
     }
@@ -466,6 +555,7 @@ final class KeyboardPanels {
             if key == "globe" { keys.gesture(.command("choose_input_method")) }
             return
         }
+        keys.touches.feedback.buzz(longPress: true)
         closeMore()
         showBarMenu(key)
     }
@@ -662,6 +752,7 @@ final class KeyboardPanels {
         let p = TextEditPanel(look: look) { [weak self] in self?.closeEditing() }
         p.gesture = { [weak self] g in self?.keys.gesture(g) }
         p.tapped = { [weak self] name in self?.keys.tapped(name, nil) }
+        p.busy = { [weak self] in self?.turn.changing ?? false }
         editing = p
         lay(p)
         bar.header = p.header
@@ -687,7 +778,11 @@ final class KeyboardPanels {
             cells.append(.init(key: Self.inspector, name: "编辑器信息检查器", icon: "") { [weak self] in self?.showFieldInfo() })
         }
         let panel = MorePanel(cells, look: look, saved: Typing.shared.learningSaved,
-                              held: { [weak self] in if $0 != Self.inspector { self?.showBarMenu($0) } },
+                              held: { [weak self] in
+                                  guard let self, $0 != Self.inspector else { return }
+                                  self.keys.touches.feedback.buzz(longPress: true)
+                                  self.showBarMenu($0)
+                              },
                               closed: { [weak self] in self?.closeMore() })
         let over = moreOver
         closeMore()

@@ -8,8 +8,10 @@ extension KeyboardViewController: GestureField {
         case let .held(down): gestures.held(down)
         case .cancelled: gestures.cancel()
         case let .cursor(steps): gestures.moveCursor(steps)
+        case let .lines(lines): gestures.moveLines(lines, edge: false)
         case .deleteBegin: gestures.deleteBegin()
         case let .deleteMove(steps): gestures.deleteMove(steps)
+        case let .deleteLines(lines): gestures.deleteLines(lines)
         case .deleteEnd: gestures.deleteEnd()
         case .reset: reset()
         case .command("switch_input_method"):
@@ -60,8 +62,11 @@ extension KeyboardViewController: GestureField {
         case let .command(name) where ["cursor_left", "cursor_right"].contains(name):
             typedIn()
             gestures.moveCursor(name == "cursor_left" ? -1 : 1)
-        case .command("field_start"): fieldEdge(start: true)
-        case .command("field_end"): fieldEdge(start: false)
+        case let .command(name) where ["cursor_up", "cursor_down"].contains(name):
+            typedIn()
+            gestures.moveLines(name == "cursor_up" ? -1 : 1, edge: true)
+        case .command("field_start"): gestures.edge(start: true)
+        case .command("field_end"): gestures.edge(start: false)
         case let .command(name) where name.hasPrefix("stroke_"): stroke(String(name.dropFirst("stroke_".count)))
         case let .command(name) where name.hasPrefix("tone_"):
             if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(name.dropFirst("tone_".count))")) }
@@ -100,16 +105,6 @@ extension KeyboardViewController: GestureField {
                 }
             }
         }
-    }
-
-    // Home or End: as far as the field shows that way, then on while it shows more; what is typed goes in first
-    private func fieldEdge(start: Bool, tries: Int = 8) {
-        if typing { commitTyped() }
-        let shown = (start ? before : after) ?? ""
-        guard tries > 0, !shown.isEmpty else { return }
-        let units = shown.utf16.count
-        move(by: start ? -units : units)
-        next { [weak self] in self?.fieldEdge(start: start, tries: tries - 1) }
     }
 
     // 123's long press: characters by code or name; what is typed goes in first, as for 快速输入
@@ -184,13 +179,22 @@ extension KeyboardViewController: GestureField {
         keys.touches.settings = KeySettings(Shared.settings)
         keys.touches.feedback.fx = FxSettings(Shared.settings)
         keys.touches.password = t.password
+        keys.touches.multiLine = t.breaksLines
     }
 
-    var before: String? { proxy.documentContextBeforeInput }
+    var before: String? { FieldGestures.sure(proxy.documentContextBeforeInput) }
     var selected: String? { proxy.selectedText }
     var after: String? { proxy.documentContextAfterInput }
     var typing: Bool { keys.composing }
     var english: Bool { Typing.shared.english }
+
+    var hasText: Bool { proxy.hasText || before != nil || after != nil }
+    var password: Bool {
+        // it may have turned one since the app last told of it
+        seeSecret()
+        return keys.touches.password || seenSecret
+    }
+    var copies: Bool { !Shared.readOnly }
 
     var clipboard: String? {
         get { Shared.readOnly ? nil : UIPasteboard.general.string }
@@ -222,7 +226,7 @@ extension KeyboardViewController: GestureField {
             return false
         }
         apply(cleared.0, key: nil)
-        return clearsTyped(seen: around, again: cleared.1 && learning)
+        return clearsTyped(seen: around, again: cleared.1 && !password)
     }
 
     func retype() -> Bool {
@@ -251,10 +255,9 @@ extension KeyboardViewController: GestureField {
 
     var numbers: Bool { FieldTraits(proxy).number }
 
-    /// The user's Backspace in the field, not one of the engine's; [kept]: for 恢复, but never a password's or a private
-    /// field's.
+    /// The user's Backspace in the field, not one of the engine's; [kept]: for 恢复, but never a password's.
     func backspaceField(kept: Bool = true) {
-        if kept, learning { clearsDeleting(seen: around) }
+        if kept, !password { clearsDeleting(seen: around) }
         deleting = true
         let open = fieldQuoteOpen()
         write(fieldBackspace(seen: around))
@@ -263,16 +266,15 @@ extension KeyboardViewController: GestureField {
     }
 
     func cleared() -> (presses: Int, kept: Bool) {
-        let c = clearsClear(seen: around, password: !learning)
+        let c = clearsClear(seen: around, password: password)
         return (Int(c.presses), c.kept)
     }
 
-    func swiped(_ count: Int) -> Bool { clearsSwiped(seen: around, count: UInt32(count), password: !learning) }
+    func swiped(_ count: Int) -> Bool { clearsSwiped(seen: around, count: UInt32(count), password: password) }
 
-    func restored() -> (text: String?, retype: Bool) {
-        let back = clearsRestore(seen: around, typing: typing)
-        return (back.text, back.retype)
-    }
+    func clearedAfter(_ text: String) -> Bool { clearsAfter(text: text, password: password) }
+
+    func restored() -> ClearsBack { clearsRestore(seen: around, typing: typing) }
 
     func putBack(_ text: String) {
         deleting = true
@@ -281,7 +283,7 @@ extension KeyboardViewController: GestureField {
     }
 
     func say(_ text: String?, restore: Bool) {
-        notices.say(text, undo: restore ? ("恢复", "restore", { [weak self] in self?.gestures.restore() }) : nil)
+        notices.say(text, undo: restore ? ("撤销", "restore", { [weak self] in self?.gestures.restore() }) : nil)
     }
 
     func hold(_ text: String) { notices.say(text, undo: nil, holds: true) }
