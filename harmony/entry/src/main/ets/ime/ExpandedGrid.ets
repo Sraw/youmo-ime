@@ -68,6 +68,7 @@ export class GridState {
     this.hints = [];
     this.live = [];
     this.rows = [];
+    this.grid = undefined;
     this.done = false;
     this.more(measure);
     this.list.scrollToIndex(0);
@@ -94,12 +95,12 @@ export class GridState {
     this.hints = this.hints.concat(hints);
     this.widths = this.widths.concat(more.map((t: string, i: number) =>
       (read[i].length > 0 ? piecesWidth(read[i], t.length) : width(t, px)) + (hints[i].length === 0 ? 0 : width(` ${hints[i]}`, px))));
-    this.grid = new CandidateGrid(this.wide, this.landscape, PANEL_ROOM.density, look, this.widths.map((w: number) => w / px), CANDIDATES.text);
     // the last row alone is laid out otherwise with more after it
     const rows = this.rows.slice(0, -1);
     const first = this.rows.length === 0 ? 0 : this.rows[rows.length].places[0].word.index - this.from;
     const fresh: Place[][] = [];
-    this.grid.places(first).forEach((p: GridPlace, n: number) => {
+    this.grid ??= new CandidateGrid(this.wide, this.landscape, PANEL_ROOM.density, look, CANDIDATES.text);
+    this.grid.goOn(first, this.widths.slice(first).map((w: number) => w / px)).forEach((p: GridPlace, n: number) => {
       const i = first + n;
       if (p.row - rows.length === fresh.length) {
         fresh.push([]);
@@ -278,19 +279,21 @@ export struct ExpandedGrid {
   @Builder
   list() {
     List({ scroller: this.g.list }) {
-      ForEach(this.g.rows, (row: GridRow) => {
+      Repeat<GridRow>(this.g.rows).each((r: RepeatItem<GridRow>) => {
         ListItem() {
           Stack() {
-            ForEach(row.places, (p: Place) => {
+            ForEach(r.item.places, (p: Place) => {
               if (this.s.look !== undefined) {
                 this.cell(p)
               }
-            }, (p: Place) => `${p.word.index}`)
+            }, (p: Place) => `${r.item.key}${p.word.index}`)
           }
           .width('100%')
           .height(`${this.s.row?.height ?? 0}px`)
         }
-      }, (row: GridRow) => row.key)
+      })
+        .key((row: GridRow) => row.key)
+        .virtualScroll()
     }
     .width('100%')
     .height('100%')

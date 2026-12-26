@@ -1500,11 +1500,11 @@ export interface GridPlace {
   divided: boolean;
 }
 
-/** The expanded page's cells; ems: each word's width in its text size. */
+/** The expanded page's cells. */
 export class CandidateGrid {
-  constructor(width: number, landscape: boolean, density: number, look: SceneBarLook, ems: number[], text?: BarText);
-  /** From the from-th on. */
-  places(from: number): GridPlace[];
+  constructor(width: number, landscape: boolean, density: number, look: SceneBarLook, text?: BarText);
+  /** The words from the from-th on, the first of a row, laid out and answered; ems: each one's width in its text size. */
+  goOn(from: number, ems: number[]): GridPlace[];
   /** Whether the page keys, up and down, do something in a view height px tall scrolled by scrolled. */
   pages(scrolled: number, height: number): boolean[];
   /** Where the page key scrolls to. */

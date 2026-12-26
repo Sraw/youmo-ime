@@ -99,49 +99,50 @@ pub struct GridPlace {
     pub divided: bool,
 }
 
-/// The expanded page's cells, [ems] each word's width in its text size.
+/// The expanded page's cells.
 #[napi]
-pub struct CandidateGrid(Grid);
+pub struct CandidateGrid {
+    bar: Bar,
+    width: i32,
+    columns: usize,
+    grid: Grid,
+}
 
 #[napi]
 impl CandidateGrid {
     #[napi(constructor, catch_unwind)]
-    pub fn new(
-        width: i32,
-        landscape: bool,
-        density: f64,
-        look: SceneBarLook,
-        ems: Vec<f64>,
-        text: Option<BarText>,
-    ) -> Self {
+    pub fn new(width: i32, landscape: bool, density: f64, look: SceneBarLook, text: Option<BarText>) -> Self {
         let bar: Bar = bar::bar(width, density, &look, &text.unwrap_or_default(), false, false);
-        let ems: Vec<f32> = ems.into_iter().map(|e| e as f32).collect();
-        CandidateGrid(Grid::of(&bar, width, expanded::columns(landscape), &ems))
+        let columns = expanded::columns(landscape);
+        let grid = Grid::of(&bar, width, columns, &[]);
+        CandidateGrid { bar, width, columns, grid }
     }
 
-    /// From the [from]th cell on.
+    /// The words from the [from]th on, the first of a row, laid out and answered: [ems] each one's width in its text size.
     #[napi(catch_unwind)]
-    pub fn places(&self, from: u32) -> Vec<GridPlace> {
+    pub fn go_on(&mut self, from: u32, ems: Vec<f64>) -> Vec<GridPlace> {
+        let ems: Vec<f32> = ems.into_iter().map(|e| e as f32).collect();
+        self.grid.go_on(from as usize, Grid::of(&self.bar, self.width, self.columns, &ems));
         let place = |c: &expanded::Cell| GridPlace {
             left: c.span.0,
             width: c.span.1 - c.span.0,
             row: c.row as u32,
             divided: c.divided,
         };
-        self.0.cells.iter().skip(from as usize).map(place).collect()
+        self.grid.cells.iter().skip(from as usize).map(place).collect()
     }
 
     /// Whether the page keys, up and down, do something in a view [height] px tall scrolled by [scrolled].
     #[napi(catch_unwind)]
     pub fn pages(&self, scrolled: i32, height: i32) -> Vec<bool> {
-        let (up, down) = self.0.pages(scrolled, height);
+        let (up, down) = self.grid.pages(scrolled, height);
         vec![up, down]
     }
 
     /// Where the page key scrolls to.
     #[napi(catch_unwind)]
     pub fn paged(&self, down: bool, scrolled: i32, height: i32) -> i32 {
-        self.0.paged(down, scrolled, height)
+        self.grid.paged(down, scrolled, height)
     }
 }
 
