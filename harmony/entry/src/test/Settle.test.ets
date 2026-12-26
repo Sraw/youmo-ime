@@ -1020,6 +1020,26 @@ export default function settleTest() {
     });
 
     // @Uat("WD-138")
+    it('an_import_put_off_in_a_field_begun_as_its_mark_was_written_is_done', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      importing(p, '甲.txt');
+      k.field();
+      // it reads the mark
+      k.field();
+      k.typing = true;
+      await written();
+      expect(p.did.join()).assertEqual('');
+      k.typing = false;
+      k.passed();
+      await written();
+      expect(p.did.join()).assertEqual('import,typed dropped');
+      expect(importStatus(p.app.read()).startsWith('甲.txt：导入完成')).assertTrue();
+    });
+
+    // @Uat("WD-138")
     it('a_key_typed_as_an_import_ends_is_kept_and_the_next_waits', 0, async () => {
       const p = new Phone();
       const k = p.keyboard();

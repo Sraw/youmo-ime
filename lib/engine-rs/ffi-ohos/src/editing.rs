@@ -32,6 +32,10 @@ pub use unwritten::{Away, Since, aside_now};
 /// this only where the cursor stays is still the edits', not a user's move back to a place passed.
 const TOLD_WITHIN_MS: i64 = 1000;
 
+/// An app that selects in a field as it is focused has the cursor told first, the selection 18 to 55 ms after
+/// (measured): so long it is no user's.
+const BEGINS_WITHIN_MS: i64 = 300;
+
 /// For edits the field has told nothing of yet: HarmonyOS ends an app held up for 6 s (THREAD_BLOCK_6S).
 const HELD_UP_MS: i64 = 6000;
 
@@ -141,9 +145,11 @@ pub struct Editing {
     pub(crate) session: EditingSession<Writes>,
     /// Whether the field's cursor was read, or an edit made without it.
     placed: bool,
-    /// Where the cursor was read before the field told any: an end of what it began with selected, which is told yet
-    /// and is no move that ends the code begun meanwhile.
+    /// Where the cursor was read as the field began: an end of what it began with selected, which is told yet and is no
+    /// move that ends the code begun meanwhile.
     begun_at: Option<i32>,
+    /// When the field first told its cursor.
+    first_told: Option<i64>,
     /// The last edit, or the last the field told after it ([Editing::told]).
     since: i64,
     told: bool,
@@ -200,6 +206,7 @@ impl Default for Editing {
             session,
             placed: false,
             begun_at: None,
+            first_told: None,
             told: false,
             told_at: -1,
             back_there: false,
@@ -282,6 +289,7 @@ impl Editing {
         self.session.reset_composing_state();
         self.placed = false;
         self.begun_at = None;
+        self.first_told = None;
         self.own.clear();
         self.word.clear();
         self.slide = None;
@@ -300,11 +308,22 @@ impl Editing {
     pub fn place(&mut self, at: i32) {
         let told = self.session.selection.latest();
         if at != told.start && at != told.end {
-            self.begun_at = (told.start < 0).then_some(at);
             self.session.selection.reset_to(at, at);
             self.own.clear();
         }
+        let now = (self.session.clock)();
+        let begins = self.beginning(now) && (self.first_told.is_some() || told.start < 0);
+        self.begun_at = begins.then_some(at);
         self.placed = true;
+    }
+
+    fn beginning(&self, now: i64) -> bool {
+        self.first_told.is_none_or(|t| now - t <= BEGINS_WITHIN_MS)
+    }
+
+    /// Whether a code was begun with the cursor read and nothing told: there may be a selection.
+    pub(crate) fn blind(&self) -> bool {
+        self.begun_at.is_some() && self.first_told.is_none()
     }
 
     /// What the engine's reply deletes, as [reply](Self::reply) makes it: the field is then read first.
@@ -521,10 +540,14 @@ impl Editing {
             Some(None) => return false,
             None => (begin, end),
         };
-        let begun = self.begun_at.take();
-        if begin != end && begun.is_some_and(|at| at == begin || at == end) && self.settled() {
+        let now = (self.session.clock)();
+        if !self.beginning(now) || self.begun_at.is_some_and(|at| at != begin && at != end) {
+            self.begun_at = None;
+        }
+        if begin != end && self.begun_at.take().is_some() && self.settled() && !self.code_in_field() {
             self.session.selection.reset_to(begin.min(end), begin.max(end));
         }
+        self.first_told.get_or_insert(now);
         self.since = (self.session.clock)();
         self.told = true;
         self.told_at = begin;
@@ -971,10 +994,7 @@ mod tests {
             // one made after is the user's
             assert!(e.moved(0, 2));
         }
-        // no selection, or a tap before the field told any
-        e.start();
-        e.place(4);
-        assert!(!e.moved(4, 4) && e.moved(0, 4));
+        // a tap before the field told any
         e.start();
         e.place(4);
         assert!(e.moved(1, 1) && e.moved(1, 4));
@@ -983,6 +1003,31 @@ mod tests {
         e.place(4);
         wr(&mut e, "你", 0, None);
         assert!(e.moved(0, 4));
+    }
+
+    // @Uat("PR-149")
+    #[test]
+    fn what_an_app_selects_as_its_field_is_focused_is_no_move() {
+        for before in [true, false] {
+            let now = Rc::new(Cell::new(0));
+            let mut e = Editing::with_clock(now.clone());
+            // told where the cursor is, then what the app selected; the key before either or between
+            let began = |e: &mut Editing| {
+                e.start();
+                if before {
+                    e.moved(4, 4);
+                }
+                e.place(4);
+                assert!(!e.moved(4, 4));
+            };
+            began(&mut e);
+            now.set(now.get() + 50);
+            assert!(!e.moved(0, 4) && e.moved(0, 2), "{before}");
+            // later it is the user's
+            began(&mut e);
+            now.set(now.get() + BEGINS_WITHIN_MS + 1);
+            assert!(e.moved(0, 4), "{before}");
+        }
     }
 
     #[test]

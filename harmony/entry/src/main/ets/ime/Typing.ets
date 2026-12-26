@@ -2813,7 +2813,12 @@ export class Typing {
   private static placeCode(code: string): void {
     const client = Typing.client;
     const inField = Typing.settings.size.codeRow === 'InField';
-    if (client === undefined || (!Typing.editing.codeInField() && (!inField || code.length === 0))) {
+    if (client === undefined || (!Typing.editing.codeInField() && !inField)) {
+      return;
+    }
+    if (!Typing.editing.codeInField() && code.length === 0) {
+      // one that was on the strip is over: the next is placed anew
+      Typing.edit(() => Typing.editing.placeCode(inField, ''));
       return;
     }
     Typing.edit(() => {

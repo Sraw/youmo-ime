@@ -385,7 +385,7 @@ export default function wordFilesTest() {
       const m = mail(0, 0);
       m.importAsked = importAskedToo(m, ask(5, '甲.txt'));
       m.importAsked = importAskedToo(m, ask(6, '乙.txt'));
-      expect(importStatus(m)).assertEqual('甲.txt：下次打开键盘时导入\n乙.txt：下次打开键盘时导入');
+      expect(importStatus(m)).assertEqual('甲.txt：键盘打开、没在打字时导入\n乙.txt：键盘打开、没在打字时导入');
       expect(strayFiles(['import-4', 'import-5', 'import-6'], m, []).join()).assertEqual('import-4');
       const d = new Doors();
       const p = new Puts();
@@ -393,13 +393,13 @@ export default function wordFilesTest() {
       await imports.run(d, m, d, YES, p.put);
       expect(importToDo(m)?.id).assertEqual(6);
       const said = '导入完成：导入 2 个词，添加 1 个，屏蔽 0 个，3 行没能读懂';
-      expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：下次打开键盘时导入`);
+      expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：键盘打开、没在打字时导入`);
       await imports.run(d, m, d, YES, p.put);
       expect(importStatus(m)).assertEqual(`甲.txt：${said}\n乙.txt：${said}`);
       expect(d.calls.join()).assertEqual('import /d/import-5 甲.txt 2,remove import-5,import /d/import-6 乙.txt 2,remove import-6');
       // the next drops those done, and their results go with them
       m.importAsked = importAskedToo(m, ask(7, '丙.txt'));
-      expect(importStatus(m)).assertEqual('丙.txt：下次打开键盘时导入');
+      expect(importStatus(m)).assertEqual('丙.txt：键盘打开、没在打字时导入');
       await imports.run(d, m, d, YES, p.put);
       expect(importResult(m)?.before?.length).assertEqual(0);
     });

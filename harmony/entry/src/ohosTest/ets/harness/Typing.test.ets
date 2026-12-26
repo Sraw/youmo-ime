@@ -2047,6 +2047,36 @@ export default function typingHarnessTest() {
       }
       expect(rows.join()).assertEqual('dz,,dz,,dz,');
     }));
+    // 编码行「输入框里」: on the strip over a selection, the text selected still there; else in the field
+    // @Uat("PR-149")
+    it('theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField', 0, async () => harnessCase('TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map([['code_row_style', 'InField']]));
+      const field = new FakeField(undefined, undefined, '', '', true);
+      field.text = '你好';
+      field.start = 2;
+      field.end = 2;
+      h.field = field;
+      ImeEvents.attributeChanged(field.getEditorAttributeSync());
+      ImeEvents.inputStart(field);
+      ImeEvents.keyboardShow();
+      h.settle();
+      h.tap('d');
+      // an app that selects as its field is focused has the cursor told before
+      ImeEvents.selectionChanged(2, 2);
+      field.start = 0;
+      ImeEvents.selectionChanged(0, 2);
+      h.settle();
+      h.tap('z');
+      h.settle();
+      const rows: string[] = [h.preedit().replace(/[ |']/g, ''), `${field.text}${field.preview}`];
+      h.tap('space');
+      h.settle();
+      rows.push(`${field.text.length > 0 && !field.text.includes('你好')}`);
+      h.tap('d');
+      h.settle();
+      rows.push(field.preview);
+      expect(rows.join()).assertEqual('dz,你好,true,d');
+    }));
     // a restore asks for the learning each second till it has it
     // @Uat("PR-149")
     it('keysTypedAsTheEngineIsLetGoAreKeptInOrder', 0, async () => harnessCase('TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder', async () => {

@@ -105,7 +105,13 @@ impl Editing {
     pub fn place_code(&mut self, in_field: bool, code: &str) -> Vec<FieldEdit> {
         let typed = code.encode_utf16().collect::<Vec<_>>();
         let selection = self.session.selection.latest();
-        let route = self.code.route.decide(in_field, (!code.is_empty()).then_some(&typed[..]), selection, false);
+        // over a selection the code is on the strip: in the field it would take the selection's place
+        let route = self.code.route.decide(
+            in_field && !self.blind(),
+            (!code.is_empty()).then_some(&typed[..]),
+            selection,
+            false,
+        );
         let now = (self.session.clock)();
         if route == Some(Route::Field) {
             let tapped = std::mem::take(&mut self.code.tapped);
@@ -229,8 +235,26 @@ mod tests {
     fn opened(now: &Rc<Cell<i64>>) -> Editing {
         let mut e = Editing::with_clock(now.clone());
         e.start_code(false, false, true);
+        e.moved(5, 5);
         e.place(5);
         e
+    }
+
+    // @Uat("PR-149")
+    #[test]
+    fn a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip() {
+        let now = Rc::new(Cell::new(0));
+        let mut e = opened(&now);
+        e.start();
+        e.start_code(false, false, true);
+        e.place(4);
+        assert!(e.place_code(true, "d").is_empty());
+        assert!(!e.moved(0, 4) && e.place_code(true, "dz").is_empty());
+        assert_eq!(kinds(&e.write("的")), ["insert 的"]);
+        assert_eq!(e.reckoned(), 1);
+        assert!(!e.moved(1, 1) && e.place_code(true, "").is_empty());
+        // told, the next is in the field
+        assert_eq!(kinds(&e.place_code(true, "d")), ["preview d"]);
     }
 
     #[test]
@@ -563,6 +587,7 @@ mod tests {
         let now = Rc::new(Cell::new(0));
         let mut e = Editing::with_clock(now.clone());
         e.start_code(false, false, true);
+        e.moved(0, 0);
         e.place(0);
         e.place_code(true, "ni");
         assert!(!e.moved(2, 2));

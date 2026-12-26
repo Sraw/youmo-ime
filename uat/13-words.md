@@ -776,4 +776,4 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：鸿蒙，B0；一个上万词的 `.txt` 词库，再备一个小的。
 - **操作**：在 App 里导入这两个，马上点一个输入框打 nihao，慢慢打，不停下；打完选字，等几秒，回 App 看导入结果。
 - **预期**：n i h a o 五个字母都在，候选照常；打着字时不导入，选完字以后两个都写「导入完成」，词打得出。
-- **自动**：harness `TypingHarness/keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter`；`entry/src/test/Settle.test.ets` 的 `a_key_typed_while_an_import_is_begun_puts_it_off`、`a_key_typed_as_an_import_ends_is_kept_and_the_next_waits`。
+- **自动**：harness `TypingHarness/keysTypedAsAWordListIsToBeImportedAreKeptAndItComesAfter`；`entry/src/test/Settle.test.ets` 的 `a_key_typed_while_an_import_is_begun_puts_it_off`、`an_import_put_off_in_a_field_begun_as_its_mark_was_written_is_done`、`a_key_typed_as_an_import_ends_is_kept_and_the_next_waits`。

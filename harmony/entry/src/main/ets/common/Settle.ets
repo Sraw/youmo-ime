@@ -330,6 +330,11 @@ export class Settler {
         this.importNext(now, mail, put);
       }
     }).catch((e: Error) => {
+      // a field begun as the mark was written has it: the import would be taken for one that ended the keyboard
+      const now = this.host.settings();
+      if (now.importTried === first) {
+        now.importTried = s.importTried;
+      }
       if (typed) {
         this.importLater(mail, put);
       } else {

@@ -3102,7 +3102,8 @@ looks again every second while shown and not answered (`AnswerWatch`).
   those after it go on. After one the disk took only part of, the next waits for an engine opened anew. A new request keeps those
   waiting and drops those done, and the results stay until then, a line each. 0.8.0 wrote a single request, not a list, and is read too.
   An import takes the engine's sessions and what is typed in them, and its marks reach the disk while the keys go on: it begins only
-  with nothing typed, one typed into as its mark is written is let go and tried again (`importLater`, each `LIST_MS`), and what is
+  with nothing typed, one typed into as its mark is written is let go and tried again (`importLater`, each `LIST_MS`), its mark
+  taken back in the settings of a field begun meanwhile too (read as begun, it would be given up), and what is
   typed is dropped the moment it is imported (`Imports.run`'s `changed`), so a key after that is the next word's.
 - 清空学到的 with imports waiting drops those it would undo, each named in its question: a plain one the backups (it leaves imported
   words, so word lists go on waiting), 全部清空 all of them. One begun is let go if it is dropped before its mark is on the disk. One
@@ -3117,9 +3118,14 @@ No key pressed is lost to an engine closed or opened under it. A restore or a ba
 being free again (`PackSession.keepSoon`) and the sweep of a pack. A pack replaced, a dictionary and a clear are taken up at a
 field's start, before its keys, and a key where there is no engine opens one before it is typed. Such an opening holds the main
 thread, so a new field's first `selectionChange` may come after its first keys: the first reads the cursor (`Editing::place`), and
-what the field then tells to have selected, that cursor an end of it, is no move that ends the code (`begun_at`). Tests:
+what the field then tells to have selected, that cursor an end of it, is no move that ends the code (`begun_at`). An app that
+selects as its field is focused has the cursor told first and the selection 18 to 55 ms after (measured), so for
+`BEGINS_WITHIN_MS` from the first told that is no move either, but with the code in the field. With 编码行「输入框里」 a code begun
+before anything is told is on the strip (`blind`), as over a selection known: in the field it would take what is selected. Tests:
 `TypingHarness/keysTypedAsTheEngineIsLetGoAreKeptInOrder`, `TypingHarness/keysTypedBeforeTheFieldTellsItsCursorAreKept`,
-`editing.rs`'s `what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`.
+`TypingHarness/theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField`, `editing.rs`'s
+`what_a_new_field_has_selected_told_after_a_code_was_begun_is_no_move`, `what_an_app_selects_as_its_field_is_focused_is_no_move`,
+`field_code.rs`'s `a_code_begun_before_the_field_tells_what_it_has_selected_is_on_the_strip`.
 
 A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
 where a NUL shows it is no text.

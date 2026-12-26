@@ -485,7 +485,8 @@ export function importStatus(m: FileMail): string {
 
 function importSaid(ask: ImportAsk, done: ImportResult | undefined): string {
   if (done === undefined) {
-    return `${ask.name}：下次打开键盘时导入`;
+    // the keyboard may be open, with something typed that it waits for
+    return `${ask.name}：键盘打开、没在打字时导入`;
   }
   const d = done.done;
   const said = d.outcome === 'words' ?

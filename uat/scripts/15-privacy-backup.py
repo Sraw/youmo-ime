@@ -1148,4 +1148,4 @@ def pr142(d):
     return f"要的权限 {sorted(p.rsplit('.', 1)[-1] for p in got)}"
 
 
-case("PR-149", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 keysTypedBeforeTheFieldTellsItsCursorAreKept、keysTypedAsTheEngineIsLetGoAreKeptInOrder")(lambda d: None)
+case("PR-149", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 keysTypedBeforeTheFieldTellsItsCursorAreKept、keysTypedAsTheEngineIsLetGoAreKeptInOrder、theFirstKeyBeforeAFieldTellsItsSelectionIsKeptWithTheCodeInTheField")(lambda d: None)
