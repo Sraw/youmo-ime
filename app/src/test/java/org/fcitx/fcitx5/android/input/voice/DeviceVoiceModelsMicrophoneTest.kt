@@ -153,6 +153,35 @@ class DeviceVoiceModelsMicrophoneTest {
         }
     }
 
+    // the run behind or hung: the main thread closes it, a read blocked in the HAL or not
+    @Test(timeout = 20_000)
+    fun closedWithoutTheRunTheMicrophoneIsStoppedAndNothingMoreIsTold() {
+        val reading = CountDownLatch(1)
+        val letGo = CountDownLatch(1)
+        val microphone = Microphone {
+            reading.countDown()
+            letGo.await(WAIT_S, TimeUnit.SECONDS)
+            it
+        }
+        ShadowAudioRecord.setSourceProvider(microphone)
+        val models = models()
+        try {
+            models.startMicrophone(sink)
+            assertTrue("the microphone was not read", reading.await(WAIT_S, TimeUnit.SECONDS))
+            val record = microphone.opened!!
+            models.closeMicrophone()
+            until { record.recordingState == AudioRecord.RECORDSTATE_STOPPED }
+            assertEquals(AudioRecord.RECORDSTATE_STOPPED, record.recordingState)
+            letGo.countDown()
+            until { record.state == AudioRecord.STATE_UNINITIALIZED }
+            assertEquals(0, reads)
+            assertEquals(emptyList<RsFailure>(), failures)
+        } finally {
+            letGo.countDown()
+            models.close(null)
+        }
+    }
+
     // a read throwing was said as 语音识别出错; it is the microphone's, and the talk decides whether it was in the tail
     @Test(timeout = 20_000)
     @Uat("VO-39")

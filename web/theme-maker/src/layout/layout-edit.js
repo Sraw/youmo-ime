@@ -668,7 +668,7 @@
       ['candidate_2', '选第二个候选'], ['candidate_3', '选第三个候选'], ['new_line', '换行'], ['delete_word', '删除前一个词'], ['kaomoji', '颜文字'], ['clipboard_favorites', '剪贴板收藏'],
       ['switch_language', '中英切换'], ['im_pinyin', '切到拼音'], ['im_shuangpin', '切到双拼'], ['im_wubi', '切到五笔'], ['im_cangjie', '切到仓颉'], ['im_ziranma', '切到自然码'],
       ['im_erbi', '切到二笔'], ['im_wubi_pinyin', '切到五笔拼音'], ['im_stroke', '切到笔画'], ['im_english', '切到英文'], ['one_handed', '单手模式'], ['key_sound', '按键音'],
-      ['vibration', '振动'],
+      ['vibration', '振动'], ['voice_board', '悬浮语音键盘'],
     ],
   };
   const PRESS = 'shortcut:press_';

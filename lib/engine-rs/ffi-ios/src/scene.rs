@@ -241,10 +241,11 @@ impl SceneLayout {
         })
     }
 
-    /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
-    pub fn key_lists(&self, caps: bool) -> Vec<KeyList> {
+    /// Its named keys' built-in long-press lists, the letters' as [caps] has them, `;` pressed where
+    /// a [semicolon] scheme's board is [split]; none for a layout not read.
+    pub fn key_lists(&self, caps: bool, semicolon: bool, split: bool) -> Vec<KeyList> {
         calm(Vec::new, || {
-            wire::key_lists(&self.0, caps)
+            wire::key_lists_of(&self.0, caps, semicolon, split)
                 .into_iter()
                 .map(|(name, l)| {
                     let items = l.items();
@@ -640,10 +641,16 @@ mod tests {
     #[test]
     fn the_letters_keys_have_their_long_press_lists() {
         let l = SceneLayout::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());
-        let lists = l.key_lists(false);
+        let lists = l.key_lists(false, false, false);
         let q = lists.iter().find(|k| k.name == "full/q").expect("q's list");
         assert!(!q.items.is_empty());
         assert_eq!(q.items.len(), q.commits.len());
+        // 微软's ing has no key in halves: L's list presses it
+        let ing = |split| {
+            let l = l.key_lists(false, true, split).into_iter().find(|k| k.name == "full/l").expect("l's list");
+            l.commits[l.items.iter().position(|i| i == ";").expect("its ;")].clone()
+        };
+        assert_eq!(("key", "action:shortcut:press_u003b"), (&*ing(false), &*ing(true)));
         let two = || vec![true, true, false, false];
         let marks = l.marks(HashMap::new(), String::new(), String::new(), 0, two(), vec![]).unwrap();
         assert!(marks.contains("\"full/q:up\": {\"symbol\": \"1\"}"), "{marks}");

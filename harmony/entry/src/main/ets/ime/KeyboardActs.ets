@@ -42,6 +42,7 @@ import { Ink } from './Ink';
 import { Shown, Typing } from './Typing';
 import { DRAWS_GLIDE, HOLD_TALKS, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
+import { VOICE_BOARD } from './VoiceBoard';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { EDITING } from './TextEditPanel';
@@ -537,7 +538,9 @@ export class KeyboardActs {
     // the corners' are the full keyboard's: a key of several letters has its names under them
     const cornered = labelled && this.shownBoard() === 'Text';
     const roots = cornered && Object.keys(table?.roots ?? {}).length > 0 ? table?.roots : undefined;
-    const keys = this.resolvings.of(layout, settings, semicolon);
+    // TextKeyboard alone is built split, as Android's; the others are docked by the page
+    const split = this.lettersShown() && STYLE.splitsFor(this.styleBoard());
+    const keys = this.resolvings.of(layout, settings, semicolon, split);
     const state = keysState(settings, caps, punctuation, cornered, roots,
       this.english() || this.shownBoard() === 'EnglishNine', this.shown.field);
     keys?.setState(state);
@@ -552,8 +555,7 @@ export class KeyboardActs {
       envOf.floating = STYLE.textScale;
       envOf.density *= STYLE.resize;
     }
-    // TextKeyboard alone is built split, as Android's; the others are docked by the page
-    envOf.split = this.lettersShown() && STYLE.splitsFor(this.styleBoard());
+    envOf.split = split;
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     // a key set to press `;` or `*` stands for the key of it
@@ -1071,6 +1073,8 @@ export class KeyboardActs {
     } else if (name.startsWith('im_')) {
       Typing.switchNamed(name);
       this.lettersForSwitch();
+    } else if (name === 'voice_board') {
+      VOICE_BOARD.open();
     } else if (name === 'one_handed') {
       if (STYLE.floating) {
         Typing.tell('悬浮键盘没有单手模式');

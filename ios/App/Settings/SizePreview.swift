@@ -58,6 +58,12 @@ struct SizePreview: View {
         let room: KeyboardRoom
         let size: CGSize
 
+        // the 26 keys', upright
+        private var split: Bool {
+            boardSplits(stored: SizeStyle.stored(Shared.settings, landscape: false), landscape: false, width: Int32(size.width),
+                        boards: Shared.settings?.string(forKey: SizeStyle.boardsKey) ?? "", board: "qwerty")
+        }
+
         func makeUIView(context: Context) -> UIView {
             let v = UIView()
             v.isUserInteractionEnabled = false
@@ -76,7 +82,7 @@ struct SizePreview: View {
             do {
                 let drawing = ThemeDrawing(source)
                 view.layer.backgroundColor = drawing.background
-                try drawing.draw(size: keys.bounds.size, compact: room.compact, keyStyle: style.keyStyleJson, to: keys)
+                try drawing.draw(size: keys.bounds.size, compact: room.compact, split: split, keyStyle: style.keyStyleJson, to: keys)
             } catch {
                 Shared.log.error("size preview: \(String(describing: error), privacy: .private)")
             }
@@ -172,31 +178,5 @@ struct BottomPaddingRows: View {
 
     private func owned(_ set: SizeSettings, _ to: Double, _ turned: Bool) -> [LevelWrite] {
         bottomOwned(theme: theme, set: set, below: ScreenRoom.below, turned: turned, to: Int32(to))
-    }
-}
-
-/// 竖屏键盘样式, 横屏键盘样式: 普通 or 单手, as the toolbar's button turns it on. An iOS keyboard does not float.
-struct KeyboardStyleRow: View {
-    let title: String
-    /// `keyboard_style_portrait` or `_landscape`.
-    let key: String
-    let put: ([LevelWrite]) -> Void
-
-    private var store: UserDefaults? { Shared.settings }
-    private var style: String { store?.string(forKey: key) ?? "" }
-    private var under: String { store?.string(forKey: key + "_under") ?? "" }
-
-    var body: some View {
-        Picker(selection: Binding(get: { oneHanded(style: style, under: under) }, set: pick)) {
-            Text("普通").tag(false)
-            Text("单手").tag(true)
-        } label: { SettingLabel(title: title, summary: "") }
-            .pickedOnItsPage()
-            .accessibilityIdentifier("setting-\(key)_list")
-    }
-
-    private func pick(_ on: Bool) {
-        let s = keyboardStylePicked(style: style, under: under, oneHanded: on)
-        put([LevelWrite(key: key, value: .text(text: s.style)), LevelWrite(key: key + "_under", value: .text(text: s.under))])
     }
 }

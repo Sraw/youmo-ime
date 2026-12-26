@@ -151,7 +151,7 @@ class VoiceSession(
                 if (!over) ui.interrupted()
             }
         }
-        val listener = VoiceListener(run, models, out, timed, thread ?: VoiceListener.THREAD)
+        val listener = VoiceListener(run, models, out, timed, thread ?: VoiceListener.executor)
         this.listener = listener
         language.listener = listener
         tellField(force = true)
@@ -243,6 +243,11 @@ class VoiceSession(
         ui.recognizing()
         tellField()
         tell(RsVoiceEvent.UserStop(at))
+    }
+
+    /** Begun held, found a tap: typed as it is said from here. */
+    fun goesOn() {
+        if (!over && !stopped && composes) tell(RsVoiceEvent.GoesOn)
     }
 
     /**
@@ -486,7 +491,7 @@ class VoiceSession(
         @VisibleForTesting
         internal var told: ((RsVoiceEvent) -> Unit)? = null
 
-        /** The JVM tests' thread for the talk's pushes; null: [VoiceListener.THREAD]. */
+        /** The JVM tests' thread for the talk's pushes; null: [VoiceListener.executor]. */
         @VisibleForTesting
         internal var thread: Executor? = null
 

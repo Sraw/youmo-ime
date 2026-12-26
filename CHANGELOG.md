@@ -21,12 +21,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **重复上屏**：给一个键的滑动（或滚动列、两指手势、宠物）设上它，就把上一次打的词、句子、符号、表情或粘贴的内容再打一遍。密码框、无痕框里打的不记，键盘收起就忘。安卓、鸿蒙、iPhone 都有。
 - **光标左移、右移、上移、下移** 也能设成滑动，滑一次移一格。安卓、鸿蒙、iPhone 都有。
 - **又多了一批命令**：**选第二 / 第三个候选**、**中英切换**、**切到指定的输入法**（拼音、双拼、五笔……）、**换行**（只换行，不按回车）、**删除前一个词**、**颜文字**、**剪贴板收藏**、**单手模式**、**按键音**、**振动**，都能设在键的滑动、滚动列、两指手势、宠物上（[说明](docs/keyboard.md)）。安卓、鸿蒙、iPhone 都有。
+- **iPhone 有分体键盘了，横过来默认就是分体**：26 键分成左右两半，中间留空；九键、14/18 键、笔画、注音九键靠一边，旁边是数字侧区，也可以换成两侧符号栏或空着，箭头换边；数字、符号、表情、剪贴板这些面板跟着靠边。**升级后横拿手机会看到键盘变成这样**（屏幕够宽、没选过 **横屏键盘样式** 的都是，和安卓、鸿蒙一样）；想要原来占满的，在 **外观 → 大小与样式 → 横屏键盘样式** 选「普通」。竖着不变，也能选分体。**每个键盘单独设置**、**分体时其他面板**、**宽屏时窄键盘旁边** 都在同一处（[说明](docs/settings.md#大小与样式)）。
 - iPhone：**长按回车** 松手换一行，聊天框里回车是「发送」时也不再发出去（以前和点回车一样会发送），剪贴板锁着时的「换行」也一样。自己盯着文字、一见换行就发送的 App 除外。
 - **鸿蒙、iPhone：长按空格能选做什么，地球键能关掉**：**按键 → 空格和语言键** 里和安卓一样有 **长按空格**（无、轮换输入法、在当前输入法和第一个输入法之间切换、显示输入法选择对话框、语音输入；iPhone 没有语音输入）和 **显示语言切换键**。带 Home 键的 iPhone 上关掉也还在，系统要求那里有切换键。鸿蒙的空格上长按能说话时画着麦克风角标。
 - **鸿蒙：长按地球键能换到别的应用的键盘**：框里横线下面是系统里打开了的别的键盘，框下多了 **系统输入法设置**。滑动里的「更多…」也一样。
 - **鸿蒙：工具栏的按键音、振动按钮能用了**：以前点了没反应，设置没有改掉。
 - **长句里点一个音节，候选列出这几个键所有读音的字**：九键打「你好吗」点 `hao`，「高」「感」也在候选里，直接点就行，读音跟着变，前后的字不动；以前要先在左边换成 gao 才找得到。画一笔、点声调也对它们一起筛。现在的字排第一，其余按放进这句话通不通顺排。只想看 hao 的字，点左边第一个 hao。九键、18 键、14 键、乱序17、注音九键、自己分组的键盘和这些键盘上的双拼都有，全键盘不变。安卓、鸿蒙、iPhone 都有（[说明](docs/pinyin.md#打字)）。
 - **五笔这些码表也能用 18 键、14 键、九键和自己分组的键盘打了**：在 **输入法 → 五笔 → 键盘** 里选，或打字时点 **⋯ → 切键盘**；五笔、仓颉、自然码、二笔、五笔拼音各选各的，默认还是全键盘。每一码按它所在的键一次，候选旁写着完整编码，编码那一行右边（九键在左列）能点定字母；**拼** 键用同一块键盘打拼音反查，五笔也有。导入的九键、分组布局打开给码表后也能用。安卓、鸿蒙、iPhone 都有（[说明](docs/other-input-methods.md#在-18-键14-键九键上打码表)）。
+- **悬浮语音键盘**：一小块两行的键盘浮在应用上面，应用不会被顶起来，按住说话、松开上屏，旁边照常能点。空格、删除、回车都在；上面四格一开始是标点和剪贴板，能换成别的标点、一句话或快捷命令；说完能一下撤销整段。点工具栏 **⋯** 里的 **悬浮语音键盘** 打开，也能设在键的滑动、两指手势、宠物上；要先有语音包。安卓、鸿蒙都有（[说明](docs/other-input-methods.md#悬浮语音键盘)）。
 
 ### 小改动
 
@@ -45,6 +47,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **iPhone 键盘里面板的字跟着系统字号变大**：剪贴板、⋯、选键盘、长按菜单这些；按键和候选不变。
 - **鸿蒙：横屏时按键让开刘海、挖孔，也能铺过去**：**外观 → 大小与样式** 里多了 **横屏时铺到刘海下面**，和安卓一样，默认关。
 - **鸿蒙：键盘被系统关掉再打开，停在哪儿都记得**：符号面板的锁、表情还是颜文字、剪贴板的 **最近** 还是 **收藏**、实体键盘的小图标拖到的位置，以前重启手机就忘；锁和小图标的位置也跟着备份走，和安卓一样。剪贴板上次停在 **收藏**，之后又复制了东西的，打开还是先看 **最近**。
+- **鸿蒙：改对语音打错的词，也会问要不要记住了**：把打错的词整个删掉、用拼音或手写重打，键盘上方问「让语音记住『徐婧』？」，点 **记住** 就加进手动添加的词，下次说就写对；不点就不记这个词（只在手机上记问过几次）。不想问就关掉 **语音输入 → 改错后问要不要记住**。和安卓一样（[说明](docs/other-input-methods.md#语音输入)）。
 - **鸿蒙：主题的动态背景会动了**：以前画成静止的。**键盘动效** 关着、**禁用动画** 开着、省电时停住，和安卓一样；动图太大时照旧画静止的，导入时写明限制。动态背景耗电，和安卓差不多。
 - **鸿蒙：键盘下面系统那一排跟着主题的颜色**：底色接着键盘，按钮在深色底上是白的、浅色底上是黑的（要鸿蒙 6.0.2 以上）。
 - **鸿蒙：读屏时能挪宠物**：读屏的操作菜单里有往左、往右、往上、往下挪和放回主题定的位置，挪完念出它在哪（要鸿蒙 6.1 以上）。
@@ -84,7 +87,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
 - **鸿蒙、iPhone 也能从别的应用直接打开文件**：在文件管理、聊天应用里点主题、布局、词库、双拼方案、资源包或备份，可以选幽默输入法打开，和在 App 里导入一样检查、一样先问。iPhone 以前就能打开主题、方案、资源包和备份，这次加上布局和词库。
 - **改键盘大小时看得到样子**（鸿蒙、iPhone）：**大小与样式** 上方多了键盘预览，改高度、边距、边框、间距、圆角马上跟着变，拖底部边距的滑块时也跟着动。
-- **「外观」里能选竖屏、横屏的键盘样式**（鸿蒙、iPhone）：鸿蒙有普通、分体、悬浮、单手，iPhone 有普通和单手（在 **大小与样式** 里）。以前只能在键盘的 ⋯ 里换。
+- **「外观」里能选竖屏、横屏的键盘样式**（鸿蒙、iPhone）：鸿蒙有普通、分体、悬浮、单手，iPhone 有普通、分体、单手（在 **大小与样式** 里）。以前只能在键盘的 ⋯ 里换。
 - **iPhone 的底部边距能「自己调」**：横屏、竖屏各一条滑块。以前选的无、少、多位置不变，列表里写着「以前选的」。
 - 鸿蒙：没有用九键的键盘时，**输入法** 页不再列 **九键** 那一栏；折叠屏和平板上，底部边距写明了用哪条滑块。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
@@ -136,6 +139,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **鸿蒙：语音说过的话不再留在键盘的内存里**：以前最近说的 4000 字以内一直留着，直到键盘关掉（没有存下来，也没有拿去学）。现在只有会问「要不要记住」的输入框才留，离开输入框就清掉；密码、验证码、数字、电话、日期这些框里说的不留。
+- 分体键盘上用微软双拼，长按 L 选 `;` 现在打得出 ing 了（以前打出的是分号）；什么都没打时还是「；」。
 - 鸿蒙：用按键图片或背景图的主题，键按过松开后，按键图片和它后面的背景图会没了，剩一块纯色方块，有时整个键盘的图都少几张。现在图一直都在。
 - **显示成圆点的内容，从分享面板里复制不再变成能看见的**：剪贴板里长按它点 **分享**，再点系统面板里的「复制」，剪贴板里原来会多出一条不打圆点的；现在照样是圆点、还是一条。
 - **iPhone：长按符号面板里的符号有同类的了**：`$` 弹出 `¢` `€` `£`，`1` 弹出 `¹` `½`，滑过去松手就打出来，和安卓一样。「最近」一栏里的点了就是，长按没有。
@@ -199,6 +204,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **做主题的网页**：背景页调遮罩、模糊时，量字清不清楚不再让页面卡一下。
 - 给 AI 用的主题技能包：预览图里模糊的背景图，四边不再发虚。
 - **语音：模型还在加载时连说两句，第二句不再丢**。
+- 语音：两段话接起来的地方不再连着打出两个标点（「，。」「？？」）。
+- 语音：识别跟不上时，松手后麦克风也很快关掉（安卓两秒多，鸿蒙一秒）；取消、来电话、离开输入框时马上关。识别卡住回不来时，约 15 秒后把听到的上屏并结束，不再一直停在「识别中…」。
 - **语音也避开带字母的屏蔽词（A股）和屏蔽的整句**：有别的听法就写别的。
 - **两个拇指同时按一个大键，两下都算**（18 键、14 键开着左右滑时）。
 - 恢复动过手脚的备份后，鸿蒙、iPhone 的键盘不会再一打开就退出。
@@ -293,12 +300,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone: **hold Return** and let go to break the line, now also where Return is Send (it used to send), as does 换行 in the locked clipboard. An app that itself sends once it sees a line break in the text still does.
 - **HarmonyOS: the toolbar's key sound and vibration buttons work**: a tap did nothing before, the setting never written.
 - **Wubi and the other code tables can be typed on the 18, 14 and nine keys, and on layouts of your own groups**: choose it in **Input methods → Wubi → Keyboard**, or **⋯ → Switch keyboard** while typing. Wubi, Cangjie, Ziranma, Erbi and Wubi Pinyin each keep their own choice; the full keyboard stays the default. Press the key each letter of the code is on once; the full code is shown beside each candidate, and a letter can be fixed at the right of the code row (in the left column on the nine keys). The **拼** key looks characters up by pinyin on the same keyboard, for Wubi too. Imported nine-key and grouped layouts work for the tables as well. On Android, HarmonyOS and iPhone.
+- **A floating voice keyboard**: two rows over the app, which is not pushed up and takes touches all around it. Hold to talk, lift to type; space, delete and Return are there, four places on top hold marks, words of yours or commands, and one tap takes back all that was just said. Open it with **悬浮语音键盘** in the toolbar's **⋯**, or put it on a key's swipe, a two-finger gesture or the pet; it needs the voice pack. Android and HarmonyOS ([more](docs/other-input-methods.md#悬浮语音键盘)).
 
 ### Smaller changes
 
 - **The number area beside the nine keys on a phone turned too**: with the split style, only an unfolded foldable or a tablet had it and a phone's other side stayed empty. It follows **宽屏时窄键盘旁边** (**空着** leaves it empty, **两侧符号栏** puts symbol columns either side); the 14 and 18 keys, strokes and zhuyin nine keys too. Where there is no room it stays empty. Android, HarmonyOS.
 - **Each keyboard its own style, normal or split**: **外观 → 大小与样式** has a new page, **每个键盘单独设置**: the 26 keys, the nine, 14 and 18 keys, 乱序17, strokes, zhuyin, zhuyin nine keys and the letter layouts you imported, each upright and turned: follow the general setting, normal or split. With normal in general and split for the nine keys turned, the nine keys have the number area beside them and the 26 keys still fill the width. What you leave alone follows the general setting, as before. Android, HarmonyOS.
 - **Imported 26-key layouts now dock at a side when split**: one whose file has no `on-split` used to fill the width; it now sits at a side as the nine keys do, with the number area beside it. Write `on-split="none"` to fill the width as before, or `on-split="split"` for two halves. Android, HarmonyOS.
+- **HarmonyOS asks to remember a word voice got wrong once you fix it**: delete the whole word, type it again in pinyin or by hand, and above the keyboard it asks 「让语音记住『徐婧』？」. Tap **记住** and it goes into your added words, right the next time you say it; leave it and the word is not kept (only how often it asked, on the phone). **语音输入 → 改错后问要不要记住** turns the question off. As on Android.
 - **HarmonyOS and iPhone have the first-run guide**: how to turn the keyboard on, which input methods to tick, pinyin's keyboard and Shuangpin's scheme, restoring a backup, and a few pages of features, as on Android; someone already typing with it is not led through it after an update. An update is followed by an introduction of its large changes (0.8.0's this time), until **以后不再显示** is ticked; earlier ones are under **关于 → 版本介绍**.
 - **A key's long press can be changed from the key**: over the characters a held key shows there is now a narrow strip with a pencil. Slide up onto it and let go: the key's editor in **按键字符和快捷键** opens. Letting go without moving still types the first character. On Android and HarmonyOS; iPhone does not let a keyboard open its app, so it has no pencil.
 - **Android: sliding down off a held key no longer closes its characters for good**: nothing is picked and they stay open; slide back to pick again, or let go there to type nothing and close them. The menus a long press or a swipe opens do the same. As on HarmonyOS and iPhone.
@@ -373,6 +382,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **HarmonyOS: what you said by voice no longer stays in the keyboard's memory**: the last 4,000 characters or fewer were held until the keyboard closed (never saved, never learned from). They are now held only in a field where it may ask to remember a word, and dropped as you leave it; nothing said in a password, code, number, phone or date field is held.
+- On split keyboards with Microsoft double pinyin, holding L and picking `;` spells ing (it typed a semicolon). With nothing typed it is still ；.
 - HarmonyOS: with a theme that draws its keys or background from images, a key let go lost its image and the picture behind it and stayed a flat rectangle, and at times several keys did. The images now stay.
 - **An entry shown as dots stays so when copied from the share panel**: hold it, **分享**, then the system panel's own copy left a second
   entry that could be read; it is one, and dots, now.
@@ -441,6 +452,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Theme maker page**: on the background tab, checking whether the letters are readable no longer makes the page stall after each change.
 - The theme skill for AI agents: a blurred background no longer fades at its edges in the preview.
 - **Voice: two sentences said while the model still loads are both typed.**
+- Voice: two marks no longer stand side by side (「，。」, 「？？」) where two stretches join.
+- Voice: the microphone closes soon after the lift even when recognition is behind (some two seconds on Android, one on HarmonyOS), and at once on a cancel, a call or the field left. When recognition hangs for good, what was heard is typed and the talk ends after some 15 seconds, no longer staying at 「识别中…」.
 - With the phone hot or saving power (Android), or recognition slowed mid-talk (Android, HarmonyOS), the enhanced voice tapped to end right after the last words lost all said since the last pause, a short sentence whole, and said nothing was heard; it is now recognized first, then typed. The field left before any of it is typed, you are told it was not.
 - **Voice avoids a blocked word with letters (A股) or a blocked sentence too**, where it has another reading.
 - **Two thumbs on one wide key are two taps** (18 and 14 keys with the swipes left and right on).

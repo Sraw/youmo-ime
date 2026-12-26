@@ -170,7 +170,7 @@ enum BackupTexts {
 
     /// The bar's buttons Android alone has, by the names of its settings.
     private static let androids = [
-        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮",
+        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮", "voice_board": "悬浮语音键盘按钮",
     ]
 
     private static func command(_ key: String) -> String { CommandNames.all[key] ?? androids[key] ?? ToolbarWorks.name(key) }

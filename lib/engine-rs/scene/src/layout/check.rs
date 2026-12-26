@@ -653,7 +653,7 @@ const COMMANDS_080: [&str; 16] = [
     "shortcut:panel",
 ];
 
-const COMMANDS_081: [&str; 24] = [
+const COMMANDS_081: [&str; 25] = [
     "shortcut:repeat_commit",
     "shortcut:cursor_left",
     "shortcut:cursor_right",
@@ -678,6 +678,7 @@ const COMMANDS_081: [&str; 24] = [
     "shortcut:one_handed",
     "shortcut:key_sound",
     "shortcut:vibration",
+    "shortcut:voice_board",
 ];
 
 /// 按键: another key's tap.

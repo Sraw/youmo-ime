@@ -121,7 +121,7 @@ its learning still its own), and handwriting and the tables keep the text before
   in, the recognizers listen for its syllables) always, without 「总是换」, unless added already; else only if voice's own homophones, the
   word added as the settings add it (one this window added at the place left out, review M4), would put
   it in at that place, judged by `voicePick` on the stretch voice judged after the one kept before it (the talk's stretches as
-  kept, told by `Engines.voiceStretches` at its end, only where voice's text is followed (询问 on, the field not sensitive, 输入习惯 on; `VoiceAsking.asks`; the talks kept in memory only, 4000 characters at most, the oldest dropped, none kept with 输入习惯 off or in a field that does not learn, all forgotten when the window ends or learning is cleared); the clause after what is before it where none is found,
+  kept, told by `Engines.voiceStretches` at its end, only where voice's text is followed (询问 on, the field not sensitive, 输入习惯 on; `VoiceAsking.asks`; the talks kept in memory only, 4000 characters at most, the oldest dropped, none kept with 输入习惯 off or in a field that does not learn, all forgotten when input ends or the field no longer asks (`voiceEditsEnd`; HarmonyOS's `voiceAskReset`), or learning is cleared); the clause after what is before it where none is found,
   as the polish wrote it otherwise) (`Words.takes`; so a
   word blocked, inside a longer word or across a common one's edge is not; a common word is). Where only
   「总是换」 would (the word model does not take it there; `Takes.IfAlways`), or a word added already is

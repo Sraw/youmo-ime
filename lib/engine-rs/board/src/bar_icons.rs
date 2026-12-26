@@ -18,6 +18,7 @@ pub enum Fallback {
     MoreHoriz,
     TagFaces,
     Voice,
+    VoiceBoard,
     ArrowDropDown,
     ChttransTrad,
     ChttransSimp,
@@ -81,6 +82,7 @@ pub const CLIPBOARD: Icon = icon("clipboard", Fallback::Clipboard);
 pub const MORE: Icon = icon("more", Fallback::MoreHoriz);
 pub const EMOJI: Icon = icon("emoji", Fallback::TagFaces);
 pub const VOICE: Icon = icon("voice", Fallback::Voice);
+pub const VOICE_BOARD: Icon = icon("voice-board", Fallback::VoiceBoard);
 pub const HIDE_KEYBOARD: Icon = icon("hide-keyboard", Fallback::ArrowDropDown);
 /// 简繁, traditional on.
 pub const TRAD_SIMP: Icon = icon("trad-simp", Fallback::ChttransTrad);
@@ -171,6 +173,7 @@ pub fn of(button: Button) -> Icon {
         Button::Vibration => VIBRATION,
         Button::Globe => LANGUAGE,
         Button::KeySettings => KEYBOARD_SETTINGS,
+        Button::VoiceBoard => VOICE_BOARD,
     }
 }
 

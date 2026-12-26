@@ -242,6 +242,8 @@ class VoiceEngineTest {
             sink.pcm(FloatArray(BLOCK), now)
         }
 
+        override fun closeMicrophone() = stopMicrophone()
+
         override fun stopMicrophone() {
             micStopped = true
         }

@@ -33,6 +33,8 @@ final class SceneView: UIView {
     var boardSent: (_ sent: BoardSent, _ touch: KeyTouch?) -> Void = { _, _ in }
     /// The nine keys' 1's mark, in place of [boardSent].
     var oneSent: (_ sent: BoardSent) -> Void = { _ in }
+    /// A column's list changed, in place of reading the settings again.
+    var listsStored: (() -> Void)?
     /// A key other than 1 acts.
     var otherKey: () -> Void = {}
     /// The keys of the letters' keyboard where it is one past the full one; nil where its keys type themselves.
@@ -107,6 +109,8 @@ final class SceneView: UIView {
 
     /// The bar's row of digits in a password, a view of its own ([KeyboardPanels]).
     static let numberRow = "NumberRow"
+    /// 宽屏时窄键盘旁边's, views of their own too ([SplitKeyboard]).
+    static let widePad = "wide-pad", wideColumns = "wide-columns"
 
     /// The keys a panel is over, `Text` or `Number`, which 返回 shows again.
     private(set) var beneath = "Text"
@@ -169,7 +173,7 @@ final class SceneView: UIView {
     var nineKeyText: String?
     var sceneTheme: (dark: Bool, theme: SceneTheme)? { themes.shown.map { ($0.dark, $0.theme) } }
     private var built: (size: CGSize, dark: Bool, shift: String, returnKey: UIReturnKeyType, board: String, locked: Bool,
-                        composing: Bool, landscape: Bool, langKey: Bool)?
+                        composing: Bool, landscape: Bool, langKey: Bool, split: Bool)?
     private(set) var scene: Scene?
     /// The fingers on the keys.
     private(set) lazy var touches = SceneTouches(self)
@@ -195,6 +199,8 @@ final class SceneView: UIView {
     var keepsRecent: () -> Bool = { true }
     /// The boards with a panel: their views and their keys' states.
     weak var panels: KeyboardPanels?
+    /// Where a column's menu goes on a view that is no board of the panels': [SplitKeyboard]'s side.
+    weak var menuPanels: KeyboardPanels?
     func statesChanged() { rebuild(force: true) }
     private var shownCategories: [Int] = []
     // the grid's symbols as shown: a pick reorders the recently used, not the grid
@@ -237,6 +243,8 @@ final class SceneView: UIView {
         didSet { if oneHanded != oldValue { rebuild(force: true) } }
     }
     private(set) lazy var hands = OneHanded(self)
+    /// What holds these keys; nil for the keys beside them and the bar's.
+    var split: SplitKeyboard? { (superview as? SplitKeyboard).flatMap { $0.side === self ? nil : $0 } }
     /// 中文键盘字母大小写 (Shared.letterCase).
     var letterCase = "shift" {
         didSet { if letterCase != oldValue { rebuild(force: true) } }
@@ -278,6 +286,7 @@ final class SceneView: UIView {
 
     /// The app changed the theme, or the settings that choose it.
     func themeChanged() {
+        split?.side?.themeChanged()
         brokenTheme = false
         brokenBoards = [:]
         dropTheme()
@@ -316,9 +325,12 @@ final class SceneView: UIView {
         let unmarked = marked && drawGuard?.hidden() == true
         marked = false
         if unmarked || layout { built = nil }
+        // after: whether the user's layouts were hidden is told once
+        split?.side?.leaves()
     }
 
     func memoryShort() {
+        split?.side?.memoryShort()
         painter.files?.letGoOfUnshown()
         effects.stop()
         touches.feedback.themeSounds.memoryShort()
@@ -357,6 +369,14 @@ final class SceneView: UIView {
 
     // the letters' board is the input method's own
     var shownBoard: String { board == "Text" ? look.board : board }
+    /// The letters' board, shown or under a panel.
+    var lettersBoard: String { look.board }
+    /// What a keyboard's ground is drawn of, the lowest first.
+    var groundColors: [CGColor] {
+        var over: Argb?
+        for case let .picture(_, _, _, o?) in scene?.base ?? [] { over = o }
+        return [slotColors["background"], over].compactMap { $0.map { UIColor(argb: $0).cgColor } }
+    }
 
     /// English's Shift at a sentence's start: [wants] the field wants a capital here.
     func startSentence(_ wants: Bool) {
@@ -431,6 +451,8 @@ final class SceneView: UIView {
     }
 
     private func rebuild(force: Bool = false) {
+        split?.arrange()
+        let halves = split?.halves == true
         let dark = traitCollection.userInterfaceStyle == .dark
         let look = look
         let board = self.board == "Text" ? look.board : self.board
@@ -454,14 +476,15 @@ final class SceneView: UIView {
         let landscape = landscape
         if !force, let b = built, b.size == bounds.size, b.dark == dark, b.shift == shift, b.returnKey == returnKey,
            b.board == drawnAs, b.locked == locked, b.composing == composing,
-           b.landscape == landscape, b.langKey == langKey, !board.hasSuffix("Nine") || nineKeyText == Shared.nineLetters { return }
+           b.landscape == landscape, b.langKey == langKey, b.split == halves, !board.hasSuffix("Nine") || nineKeyText == Shared.nineLetters { return }
         // the fingers' places are the last size's
         if let b = built, b.size != bounds.size { letGo() }
         // turned, or in the other colours: as Android's keys made anew
         if let b = built, b.size.width != bounds.width || b.dark != dark { columnsToStart() }
         if built?.size != bounds.size || built?.board != drawnAs { painter.files?.letGoOfTinted() }
-        built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape, langKey)
-        let firstOfLayout = UserLayouts.shared.begin(own)
+        built = (bounds.size, dark, shift, returnKey, drawnAs, locked, composing, landscape, langKey, halves)
+        // keys beside the letters' draw no layout of the user's: the letters' mark is not theirs to clear
+        let firstOfLayout = acts == nil && UserLayouts.shared.begin(own)
         let first = source.key.map { drawGuard?.begin(key: $0, landscape: landscape) ?? false } ?? false
         if source.key == nil, marked { _ = drawGuard?.hidden() }
         marked = first
@@ -474,7 +497,7 @@ final class SceneView: UIView {
         let returns = Self.returnLook(composing ? .default : returnKey)
         let s = scale
         let keys = touches.settings, caps = shift != "none", clock = LiveVariables.clock()
-        lists = Dictionary(layout.keyLists(caps: caps).map { ($0.name, $0) }) { a, _ in a }
+        lists = Dictionary(layout.keyLists(caps: caps, semicolon: board == "Text" && look.semicolon, split: halves).map { ($0.name, $0) }) { a, _ in a }
         for l in layout.userKeyLists(caps: caps, lists: keys.keyLists, punctuation: punctuation, clock: clock) { lists[l.name] = l }
         let table = self.board == "Text" ? method.table : nil
         let labelled = table?.labels.isEmpty == false
@@ -497,7 +520,7 @@ final class SceneView: UIView {
         let punctuation = punctuation, allRoots = table?.roots.isEmpty == false
         var env: [String: Any] = [
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
-            "landscape": landscape, "compact": compact, "oneHanded": oneHanded,
+            "landscape": landscape, "compact": compact, "oneHanded": oneHanded, "split": halves,
             "shift": shift, "input": input,
             // the theme's @im= by the input method itself, as on Android: a table's name, every 双拼 scheme
             "typed": sceneTyped(uniqueName: method.im, field: method.field),
@@ -558,6 +581,7 @@ final class SceneView: UIView {
             corners = templates.isEmpty ? nil : (layout, env, marks, templates, clock)
             tellCorners(clock)
             barLook?(slotColors, barGround(scene, t))
+            split?.look()
             updateAccessibility()
             if first || firstOfLayout { drewAfterCommit() }
             NSLog("youmo scene: %d keys in %.0f ms", scene.keys.count, Date().timeIntervalSince(started) * 1000)
@@ -645,7 +669,7 @@ final class SceneView: UIView {
     // ground over that, if any
     private func barGround(_ scene: Scene, _ t: SceneTheme) -> CALayer {
         let ground = CALayer()
-        ground.frame = CGRect(x: 0, y: 0, width: bounds.width, height: roomAbove)
+        ground.frame = CGRect(x: 0, y: 0, width: split?.bounds.width ?? bounds.width, height: roomAbove)
         ground.masksToBounds = true
         ground.backgroundColor = UIColor(argb: slotColors["background"] ?? 0).cgColor
         for case let .picture(_, _, _, over?) in scene.base {
@@ -704,7 +728,10 @@ final class SceneView: UIView {
     }
 
     /// What a finger holds let go of, unacted: the field under it changed, or the keyboard went.
-    func letGo() { touches.letGo() }
+    func letGo() {
+        split?.side?.letGo()
+        touches.letGo()
+    }
 
     /// Another field: nothing typed there.
     func resetTyping() { touches.resetTyping() }
@@ -1151,7 +1178,7 @@ final class SceneView: UIView {
     private func name(_ item: ColumnItem) -> String { item.icon == nil ? item.label : CommandNames.all[item.sent] ?? item.sent }
 
     private func openMenu(_ c: Column, _ i: Int) -> Bool {
-        guard let panels, c.items.indices.contains(i), let menu = menu(c, i) else { return false }
+        guard let panels = panels ?? menuPanels, c.items.indices.contains(i), let menu = menu(c, i) else { return false }
         let entries = menu.entries(), name = name(c.items[i])
         guard !entries.isEmpty else { return false }
         closeColumnMenu()
@@ -1164,7 +1191,7 @@ final class SceneView: UIView {
             self?.closeColumnMenu()
             self?.run(menu, op, c, named: name)
         }, closed: { [weak self] in self?.closeColumnMenu() })
-        panels.lay(v, overBar: true)
+        panels.lay(v, overBar: true, on: self)
         columnMenuView = v
         columnMenuOn = c
         c.view.held = i
@@ -1172,6 +1199,7 @@ final class SceneView: UIView {
     }
 
     func closeColumnMenu() {
+        split?.side?.closeColumnMenu()
         columnMenuView?.removeFromSuperview()
         columnMenuView = nil
         columnMenuOn?.view.held = nil
@@ -1181,7 +1209,7 @@ final class SceneView: UIView {
     private func run(_ menu: ColumnMenu, _ op: String, _ c: Column, named name: String) {
         if op == "edit" {
             // a keyboard may not open its app: the page is told
-            panels?.say("在幽默输入法 App 的「按键字符和快捷键」里编辑", nil)
+            (panels ?? menuPanels)?.say("在幽默输入法 App 的「按键字符和快捷键」里编辑", nil)
             return
         }
         guard let change = menu.change(now: storedLists, shows: c.shows ?? "", op: op) else {
@@ -1189,7 +1217,7 @@ final class SceneView: UIView {
             return
         }
         store(lists: change.lists())
-        panels?.say(op == "remove" ? "已删除「\(name)」" : "已移到最前") { [weak self] in
+        (panels ?? menuPanels)?.say(op == "remove" ? "已删除「\(name)」" : "已移到最前") { [weak self] in
             guard let self, let back = change.undone(now: storedLists) else { return }
             store(lists: back)
         }
@@ -1197,6 +1225,8 @@ final class SceneView: UIView {
 
     private func store(lists: String) {
         Shared.settings?.set(lists, forKey: Self.scrollLists)
+        // the board beside the keys has theirs
+        if let listsStored { return listsStored() }
         touches.settings = KeySettings(Shared.settings)
     }
 
@@ -1298,7 +1328,8 @@ final class SceneView: UIView {
             e.accessibilityHint = said.held
             e.accessibilityTraits = said.enabled ? [.button, .keyboardKey] : [.button, .keyboardKey, .notEnabled]
             let name = Self.name(k).map { ["." : "period", ",": "comma"][$0] ?? $0 } ?? k.id
-            e.accessibilityIdentifier = "key-\(name)"
+            // the board beside the keys has keys of the same names
+            e.accessibilityIdentifier = (board.hasPrefix("wide-") ? "side-key-" : "key-") + name
             #if DEBUG
             if name == "space" {
                 e.accessibilityValue = "\(shownTheme) \(landscape ? "landscape" : "portrait")" + (painter.files.map(\.imagesDrawn).flatMap { $0 > 0 ? " \($0) images" : nil } ?? "")

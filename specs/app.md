@@ -657,7 +657,9 @@ where it is (`PopupFocus` in ime-core: 0.6 of a key a step, held past a row's en
 nearest key, a little hysteresis, only down off the key cancelling). Every layout's keys are laid as the full keyboard's (060-edge-popup, 用户 2026-11-10): the key's own (`PopupKeyboardUi`'s `inRow`, the 14/18 键 corner or 九键 digit; the first otherwise) on the column nearest under the finger, the rest as listed (`PopupFocus.ownFirst`) right, left, right … round it (the board crate's `popup_layout.rs`), so by the screen's edge the key's own is at that end and the finger only slides inward; each new key a buzz under 按键振动
 (`InputFeedbacks.hapticFeedback`). 微软 双拼 gets a `;` key right of L (the board crate's `semicolon_key`, `letter_keys.rs`, which `TextKeyboard.showSemicolonKey` asks through
 `RustKeyRules.semicolonKey`); the split halves have none for them, the row's other keys widen to fill,
-and `;` comes from l's long press.
+and `;` comes from l's long press, there 按键's press of it, so the scheme reads ing (`KeyboardVariant.split_semicolon`, which each
+platform sets for a board in halves; not `semicolon`, set for whole boards too, where a key pressing `;` hides the `;` key). A list of the user's
+types the character, a list's items being what they made them.
 Over a long press's list a strip half a key high has a pencil that opens the key's editor in the app, as 编辑这一列… does for
 a column (what is being typed stays as it is there). It is the engine's: `popup_layout.rs` puts it on (`PopupKeysLayout::pencil`: `[EDIT]`
 alone in the top one of `Placed.rows`, the list where it was without it, none where the strip has no room), `popup_focus.rs` picks
@@ -762,7 +764,8 @@ layout id a keyboard is drawn with, a user's layout by its own id and never its 
 base's. 悬浮 and 单手 stay one for all. `KeyboardWindow.styleBoard` is the letter keyboard shown or under a panel, so a
 panel goes as the keys it came from; a change of keyboard moves and sizes the same InputView in place, and only another
 set of splits among the settings (`KeyboardStyles.madeWith`) makes a new one. `BoardStylesFragment` lists the boards.
-0.8.0 and the iPhone do not know the key and leave it. A layout deleted keeps its line for when it is imported
+0.8.0 does not know the key and leaves it. The iPhone's page is `BoardStylesView`, listed by the board crate's
+`layout_page::style_boards`. A layout deleted keeps its line for when it is imported
 again, and offers nothing meanwhile; no bound on them, as a backup takes 128 KB, some 800 layouts' both shapes. Whether a split leaves
 the letters in place or docks them is `KeyboardStyles.inPlace`: a user's layout by its `on-split`, else the 26 keys alone.
 
@@ -3125,7 +3128,7 @@ resets it and ends the engine's window.
   no fallback in Kotlin. `VoiceSession` turns
   presses, ticks (every 50 ms) and the field into the run's events and its UI ops into the card and the field.
 - `VoiceListener` is the executor, with no voice state of its own to decide on: every talk's pushes go one at a time
-  on the single-thread executor `voice-run` (`VoiceListener.THREAD`), each push's ops done in order and the events they
+  on the single-thread executor `voice-run` (`VoiceListener.executor`), each push's ops done in order and the events they
   make (the VAD's answers, the stream's segments, the tagger's labels) pushed back before the next queued event. Model
   ops go to `VoiceModels` (on the device `DeviceVoiceModels`: the microphone, silero, sherpa's `XasrDecoding`, Fun-ASR,
   the tagger); UI ops (Show, Compose, Commit, Level, Hint, Stop) are posted to the main thread in order; `Log` ops are
@@ -3135,6 +3138,24 @@ resets it and ends the engine's window.
   one crashes). A model op that throws (an Error too) is pushed as `Failed(RECOGNITION)`; a push that throws (the run's
   panic, the door's or the bindings' error) answers `StopMic`, `AbortFun`, a `Commit` of what leaving would have typed,
   and `Stop(RecognitionFailed)`.
+- The microphone and the talk's end do not wait for that thread, which may be behind or hang in a model's call. The main
+  thread closes the microphone itself (`VoiceModels.closeMicrophone`): at once on a cancel, an interruption or the field
+  left, else `MIC_MS` (2.3 s) after the lift or tap, the 0.3 s tail read behind by all the record's 2 s buffer holds; a run
+  that keeps up has closed it by then. Once the user ended the talk or left the field, `HUNG_LOOKS`
+  (15) looks `LOOK_MS` (1 s) apart with the thread busy and nothing done give it up: `Commit` of `leavingText`,
+  `Stop(CutShort)`, or `Stop(RecognitionFailed)` with nothing heard; nothing at all where the session ended before. The
+  looks are the listener's own, as the session's ticks end with it, and not the clock, which runs on while the process is
+  stopped. The next talks run on a new thread (`letGoOf`); one begun before that waits on the hung one and ends the same way.
+  They use the same models: a second set would hold 400 to 700 MB more while the call hangs, and a recognizer decodes
+  several streams at once. What the hung talk had queued is dropped, and should it come back it only lets go of what it holds.
+  The enhanced voice's native context takes one call at a time: every talk's calls go through `FunCalls` on `FunEngine.thread`,
+  in turn, and an abort reaches the call under way only if it is the talk's own. A call that hangs there keeps the next talk's
+  waiting, which ends with 语音识别出错 if it does not come back in time. The hung talk stays counted as the models' user, so
+  they are freed only after it comes back; till then a voice pack newly imported is not loaded.
+  HarmonyOS (`VoiceStopped.ets`): the microphone 1 s after the stop, at once on an interruption or the field left; then
+  a look each second at `Voice.beats()`, which goes up as the talk's thread gets on, `HUNG_LOOKS` (15) in a row the same
+  give it up (`Voice.ets` `giveUp`: the preview typed, 最后几个字可能没识别完, or 语音识别出错; the floating voice
+  keyboard's waiting keys are done after it). Its next talk waits for the models' room, 2 minutes at most.
 - `leave(field)` (the field being left, its connection about to go; the main thread): waits up to 250 ms for a push under
   way, then pushes the field now (`FieldInfo`) and `Leaving` there; the caller does its UI ops at once, with what was answered before and not yet
   shown, while its model ops (`StopMic` and the like) are queued to `voice-run` behind the tasks already there. When
@@ -3202,7 +3223,9 @@ resets it and ends the engine's window.
   mark (a mark at a pause is the tagger's, its after and num heads: the owner's decision 2026-11-10; the tagger's
   training data, voice-eval `fusion_exp.py`'s `joined`, still has a 「，」 there, retraining is a later task), a
   space between English words or numbers in digits, and a segment that starts with a mark (the recognizer's context
-  outliving the reset) ends the one before with it, not two marks in a row. 语音整理 is always on (no switch; `voice_polish` retired): its
+  outliving the reset) ends the one before with it, not two marks in a row. What `VoiceTalk` gives out has one mark
+  where the recognizer's, the tagger's and the last stretch's meet (`marks::one_each`, `after_mark`; `tests/seams.rs`): ？
+  and ！ before 「……」, that before 。, 。 before a pause, of two pauses the later; 「？！」 and 「……」 stay. 语音整理 is always on (no switch; `voice_polish` retired): its
   `VoicePolishStream` (K = 16, window 64) runs the polish tagger (`VoicePolisher`: ELECTRA-small int8 through
   `OrtModel.runLongs`, its ids and labels by the crate's `VoicePolishVocab`, `voice/polish-tagger.ort` + `.json`; outputs op, after and num) on the text as it grows,
   freezing each character's three labels once 16 characters follow. Numbers are the tagger's: adjacent
@@ -3231,6 +3254,17 @@ resets it and ends the engine's window.
   hidden, takes it away (not finished in place) before its connection goes; a drop, a give-up or nothing to type
   takes it away, in the same field only. A preedit of fcitx's in the field meanwhile (another finger) stops typing as
   it is said till it is gone (`voiceOwnsComposing`): the engine's text is never finished in place by voice.
+- **悬浮语音键盘** (`voice_board_on`): two rows over the app in the keyboard's place. What it is and does is board's `voice_board` (`shown` for a field and
+  its packs, `Talk` the key's finger to a talk, `Said` 撤销 and the mark that takes a talk's own, the slots, its size and first spot), read by both platforms;
+  the talk itself is the voice panel's. A press opens the microphone at once, before it is known to be held or a tap; a tap found by its lift tells the run
+  `VoiceEvent::GoesOn`, which types as it goes from there. A key pressed beside a talk ends it and waits for its text (`queued`), or ⌫ would delete what stood
+  before; the field left or the keyboard put away drops those waiting (`left`), types what was heard, and drops it where a lift would cancel. A touch the
+  system took is a lift, never a tap: no microphone stays on with nobody's finger. Passwords and number, phone and date fields keep the ordinary keyboard. A panel
+  is the ordinary keyboard's: `aside` till it closes, and a paste closes the clipboard even with 粘贴后回到键盘 off, unless locked. What is said is
+  kept for 撤销 in memory alone. Its keys are scenes of one key or row, so a theme's keys are drawn as on its keyboard, and no pack's layout replaces them. Its
+  spot is its own (`voice_board_*_x/y`, -1 never dragged: bottom centre, off the cursor) and it never docks; the style under it is not touched.
+  Android: `VoiceBoard` shows it over the hidden `InputView` keyboard, `onComputeInsets` gives the app all but the board; `VoiceBoardTalk` is
+  the `VoiceSession.Listener`'s hold. HarmonyOS: `ime/VoiceBoard.ets` is `STYLE.small`, a `FLG_FLOATING` panel of its size, drawn by `VoiceBoardView.ets`.
 - One talk is a `VoiceSession` (app `input/voice/`), whatever starts and stops it: the listener, what is composed and
   typed, the 15 s give-up, the end mark, `finish` (stopped: the tail, then the rest typed through fcitx), `typeShown`
   (tapped to end: `VoiceTalk.restShown`, what shows with a stop where it has none, typed through fcitx at once and the
@@ -3434,7 +3468,7 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
 - 说话时暂停播放 (`keyboard.voicePausePlayback`, on, 语音输入): music playing was heard as speech (GitHub #7). `VoiceSession.begin`
   hands `DeviceVoiceModels` the AudioManager, or null with the switch off; `VoiceFocus` takes `AUDIOFOCUS_GAIN_TRANSIENT`
   (`USAGE_ASSISTANT`, speech) in `DeviceVoiceModels.capture`, just before `startRecording`, and gives it back as the capture ends
-  (the tail recorded, a read error; `stopMicrophone`) and in `close()` (cancelled, dropped, the field left, a read blocked in the HAL):
+  (the tail recorded, a read error; `stopMicrophone`, `closeMicrophone`) and in `close()` (cancelled, dropped, the field left, a read blocked in the HAL):
   the focus lasts as long as the microphone, not until the text is in. Not `_MAY_DUCK`: ducked music is still heard.
   A `VoiceFocus` is one talk's: a `take` after its `giveBack` does nothing, so a capture starting after a close never
   holds the focus for good. Refused (during a call; or where the system counts a keyboard as background, the

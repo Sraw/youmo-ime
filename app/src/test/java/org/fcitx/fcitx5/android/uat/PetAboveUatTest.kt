@@ -23,6 +23,7 @@ import androidx.core.view.ViewCompat
 import androidx.test.core.app.ApplicationProvider
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -238,6 +239,30 @@ class PetAboveUatTest {
         h.recreate()
         placed()
         assertEquals(box, petBox())
+    }
+
+    private fun cursorTold(): Boolean {
+        val imm = h.service.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        return imm.javaClass.getMethod("isCursorAnchorInfoEnabled").invoke(imm) as Boolean
+    }
+
+    // the board stops the cursor's places once it has its own: gone, the pet wants them again
+    @Test
+    @Uat("MN-37")
+    fun afterTheFloatingVoiceKeyboardItFollowsTheCursorAgain() {
+        TestShelves.use(text = true, voice = true)
+        prefs.set(internal.voiceBoardOn, true)
+        start()
+        val board = h.inputView.voiceBoard
+        assertTrue(board.shown)
+        assertTrue(cursorTold())
+        board.cursorAt(10f, 60f)
+        assertFalse(cursorTold())
+        h.tap(KeyboardHarness.all(h.inputView).first { h.shown(it) && it.contentDescription == h.service.getString(R.string.voice_board_back) })
+        h.after(100)
+        placed()
+        assertFalse(board.shown)
+        assertTrue(cursorTold())
     }
 
     @Test

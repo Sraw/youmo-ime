@@ -16,6 +16,7 @@ use youmo_voice::fun::talk::{FunCallKind, FunNotice, FunResult};
 use youmo_voice::fun::timing::{CalibrationState, Tier};
 use youmo_voice::jtext::{Text, lossy};
 use youmo_voice::live::VoiceLive;
+use youmo_voice::marks::one_each;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
 use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::*;
@@ -728,7 +729,8 @@ fn the_polish_tagger_asked_of_the_platform_writes_as_it_would_in_process() {
     x.push(VoiceEvent::UserStop { now });
     x.till_over();
     assert!(x.tagged > 0);
-    assert_eq!(vec![expected], x.committed());
+    // the fake's 。 beside another mark
+    assert_eq!(vec![one_each(&expected)], x.committed());
     assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
 }
 
@@ -1370,4 +1372,41 @@ fn what_follows_a_number_typed_in_digits_is_typed_once() {
         assert_eq!(t(typed).len(), talk.heard(&heard(typed, t(typed).len(), false), true).typed.len(), "{typed}");
         assert_eq!(Some(t(rest)), talk.rest(Some(&t(raw)), true), "{typed}");
     }
+}
+
+// 悬浮语音键盘: a press opens the microphone before it is known to be a tap; told before the models come in or after,
+// the talk types what is settled as one begun so
+// @Uat("VO-127")
+#[test]
+fn a_press_found_a_tap_goes_on_as_a_talk_that_types_as_it_goes() {
+    #[derive(Clone, Copy)]
+    enum Told {
+        FromTheStart,
+        BeforeLoaded,
+        AfterLoaded,
+        Never,
+    }
+    let typed_as_said = |told: Told| {
+        let mut x = executor(Field::Other);
+        x.run = run_as(Field::Other, false, true, matches!(told, Told::FromTheStart));
+        if matches!(told, Told::BeforeLoaded) {
+            x.push(VoiceEvent::GoesOn);
+        }
+        x.push(loaded(Engine::Base));
+        if matches!(told, Told::AfterLoaded) {
+            x.push(VoiceEvent::GoesOn);
+        }
+        x.talk(20);
+        for s in ["今天天气很好。", "我们去公园"] {
+            let result = SegmentResult { text: t(s), first_time: Some(0.1) };
+            x.push(VoiceEvent::Endpoint { result, heard: Heard { nbest: vec![t(s)], scores: vec![0.0], text: t(s) } });
+        }
+        let typed = |o: &VoiceOp| if let VoiceOp::Compose { typed, .. } = o { Some(typed.clone()) } else { None };
+        x.log.iter().filter_map(typed).collect::<Vec<_>>().concat()
+    };
+    let begun_so = typed_as_said(Told::FromTheStart);
+    assert!(!begun_so.is_empty());
+    assert_eq!(begun_so, typed_as_said(Told::BeforeLoaded));
+    assert_eq!(begun_so, typed_as_said(Told::AfterLoaded));
+    assert!(typed_as_said(Told::Never).is_empty(), "held, all of it goes in at the lift");
 }

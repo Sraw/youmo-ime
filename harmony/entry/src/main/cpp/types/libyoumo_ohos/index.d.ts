@@ -847,7 +847,7 @@ export class Engine {
   /** The button of the ask id, and its 撤销; null where another ask took its place. */
   voiceRemember(id: number): VoiceRemembered | null;
   voiceForget(id: number): void;
-  /** Input finished in the field. */
+  /** Input finished in the field, or it became one that does not ask. */
   voiceAskReset(): void;
   /** A tap on the line id of the menu last asked for. */
   menuAct(id: number): MenuDone;
@@ -1716,7 +1716,7 @@ export class KeyResolving {
 }
 
 /** Null for a layout not read; lists undefined where key_lists is unset; semicolon: 双拼's scheme types ;. */
-export function keyResolving(layout: SceneLayout, lists: string | undefined, swipes: string, semicolon: boolean): KeyResolving | null;
+export function keyResolving(layout: SceneLayout, lists: string | undefined, swipes: string, semicolon: boolean, split: boolean): KeyResolving | null;
 
 /** An item of variables' template filled in at clock (yyyyMMddHHmmss) as it is typed. */
 export function fillIn(template: string, clock: number): string;
@@ -4094,7 +4094,69 @@ export interface VoiceTalk {
   writing: string;
   habits: boolean;
   hold: number;
+  /** 悬浮语音键盘's key pressed: the finger's alone to end till goesOn. */
+  pressed?: boolean;
 }
+
+/** 悬浮语音键盘's rules (board's voice_board), one a keyboard. */
+export class VoiceBoardRules {
+  constructor();
+  /** down, tick, moved (dy vp from the press), up, letGo, tapped, quiet, interrupted, key (key), ended, left. What to
+   *  do, in order: 1 start, 2 goes on, 3 into the cancel zone, 4 out of it, 5 finish, 6 type what shows, 7 stop now,
+   *  8 cut the tail, 9 drop; from 100 on a key. */
+  told(event: string, now: number, dy: number, key: number): number[];
+  /** idle, pressed, held, cancel, tapped, ending. */
+  state(): string;
+  began(selected: string): void;
+  wrote(text: string): void;
+  forget(): void;
+  /** The characters to say were typed, -1 with nothing to take back. */
+  count(): number;
+  units(): number;
+  undo(before: string): VoiceBoardUndone | null;
+  mark(slot: string, before: string): boolean;
+}
+
+export interface VoiceBoardUndone {
+  delete: number;
+  put: string;
+}
+
+export interface VoiceBoardSituation {
+  on: boolean;
+  aside: boolean;
+  voicePack: boolean;
+  textPack: boolean;
+  onScreen: boolean;
+  password: boolean;
+  number: boolean;
+}
+
+export function voiceBoardShown(s: VoiceBoardSituation): boolean;
+
+/** The four slots, each its kind (t text, v with variables, c command) and then its text or command. */
+export function voiceBoardSlots(raw: string): string[];
+
+export function voiceBoardWith(raw: string, at: number, slot: string): string;
+
+export function voiceBoardOffered(): SwipeCommandGroup[];
+
+/** The icon the scene names a slot's command by. */
+export function voiceBoardIcon(command: string): string;
+
+export interface VoiceBoardSize {
+  width: number;
+  height: number;
+}
+
+/** vp. */
+export function voiceBoardSize(width: number): VoiceBoardSize;
+
+/** Shares of the room, x and y; px. kept below 0: never dragged. caret: the cursor's top and bottom in the room, or
+ *  empty. */
+export function voiceBoardSpot(kept: number[], size: number[], room: number[], density: number, caret: number[]): number[];
+
+export function voiceBoardStepped(x: number, y: number, dx: number, dy: number): number[];
 
 /** A voice pack imported: its version, or 0 and said why not. */
 export interface VoiceImported {
@@ -4161,9 +4223,11 @@ export class Voice {
   /** The field about to be let go: the talk told to type what shows, its turns up to that commit waited for here a
    *  while at most, to be applied before the field goes. One turn "dropped" alone: the talk went with the field
    *  (held in the cancel zone), nothing of it typed. */
-  leave(engine: Engine | null): VoiceTurn[];
+  leave(engine: Engine | null, now: VoiceAskNow): VoiceTurn[];
   /** mic, mask, outside, hidden, inputEnded, interrupted; held: lift, again, or dropped (the touch taken away). */
   press(press: string): void;
+  /** The press the talk began by was a tap. */
+  goesOn(): void;
   /** The space is held for the talk on. */
   holding(): boolean;
   /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */
@@ -4181,11 +4245,15 @@ export class Voice {
   field(sameField: boolean, password: boolean, ownsComposing: boolean): void;
   cancel(): void;
   talking(): boolean;
+  /** How far the talk's thread has got: the same looked at again and again, it hangs in a model's call and would never end
+   *  the talk by itself. 0 with none on. */
+  beats(): number;
   /** The tests' recording (16 kHz mono WAV) in place of the microphone, then the talk stopped as the
    *  quiet stops it. */
   clip(path: string): void;
-  /** What to do now, the talk's questions answered by engine meanwhile. */
-  turn(engine: Engine | null): VoiceTurn[];
+  /** What to do now, the talk's questions answered by engine meanwhile; what was said handed to it only where the field
+   *  asks now. */
+  turn(engine: Engine | null, now: VoiceAskNow): VoiceTurn[];
 }
 
 /** An import's outcome: failure `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept. */

@@ -350,6 +350,8 @@ learning_revert	退回恢复前	Undo the last restore
 learning_revert_summary	整份换回上次恢复前的样子	Everything back to how it was before the last restore
 learning_use_habits	用我的输入习惯	Use my typing habits
 learning_use_habits_summary	关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关	Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯
+learning_voice_ask	改错后问要不要记住	Ask to remember after a fix
+learning_voice_ask_summary	语音打错的词整个删掉、用拼音或手写重打成读音（连声调）一样的字后，问一次要不要让语音记住；点「记住」才加进用户词库	A word voice got wrong, deleted whole and typed again in pinyin or handwriting as one that reads the same, tones and all: asked once whether voice should remember it. Only “Remember” adds it to your words
 letter_case	中文键盘字母大小写	Letter case on Chinese keys
 letter_case_lower	总是小写	Always lowercase
 letter_case_shift	跟随 Shift	Follow Shift
@@ -573,6 +575,11 @@ version_intros_summary	每个版本的新功能	What each version brought
 vertical	纵向	Vertical
 vibration_strength	振动强度	Vibration strength
 virtual_keyboard	按键	Keys
+voice_board	悬浮语音键盘	Floating voice keyboard
+voice_board_place_reset	键盘放回默认位置	Put the keyboard back to its first place
+voice_board_slots	上面的四个小格	The four slots on top
+voice_board_summary	浮在 App 上的两行键盘：四个小格、撤销和位置	Two rows floating over the app: the four slots, undo and its place
+voice_board_undo	说完后提示撤销	Offer to undo after talking
 voice_end_mark	句末句号	Full stop at the end
 voice_end_mark_auto	按输入框：聊天、搜索框和单行输入框里不加	By the field: none in chats, search boxes and one-line fields
 voice_end_mark_drop	都不加	Never

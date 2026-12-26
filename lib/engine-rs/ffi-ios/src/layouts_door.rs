@@ -25,6 +25,7 @@ use youmo_engine::runtime::im;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists::{self, Typed};
 use youmo_scene::keys::slot_defaults::icon;
+use youmo_scene::layout::model::OnSplit;
 use youmo_scene::layout::{pack_layouts, table_keys, user};
 use youmo_scene::wire::{self, LayoutText};
 use youmo_themes::APP_VERSION;
@@ -405,6 +406,19 @@ impl LayoutPage {
         calm(Vec::new, || puts(self.page.choose(&im, &value)))
     }
 
+    /// 每个键盘单独设置's keyboards, those the input methods [methods] are typed on marked.
+    pub fn style_boards(&self, methods: Vec<String>) -> Vec<BoardStyleRow> {
+        calm(Vec::new, || {
+            let rows = self.page.style_boards(&methods).into_iter();
+            rows.map(|b| BoardStyleRow { board: b.board, name: b.name, splits: b.splits }).collect()
+        })
+    }
+
+    /// The ids of the user's layouts that take a split.
+    pub fn splitting(&self) -> Vec<String> {
+        calm(Vec::new, || self.page.splitting().into_iter().map(String::from).collect())
+    }
+
     /// The layouts the keyboard ended drawing, twice in a row each; none for those imported anew or deleted since.
     pub fn ended(&self) -> Option<LayoutsEnded> {
         let now = |k: &String| {
@@ -478,6 +492,34 @@ pub struct MethodKeyboard {
     pub board: String,
     pub name: String,
     pub text: Option<String>,
+    pub own: Option<OwnLayout>,
+}
+
+/// A layout of the user's as 分体 has it: its [id] in `board_styles`; [stays]: a split leaves it in place, where others
+/// dock.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct OwnLayout {
+    pub id: String,
+    pub stays: bool,
+}
+
+fn stays(e: &Entry) -> bool {
+    e.layout.as_ref().is_some_and(|l| l.on_split != OnSplit::Side)
+}
+
+/// The app's letter keyboard [letters] (as `letters` names it) by its id in `board_styles`.
+#[uniffi::export]
+pub fn board_id(letters: String) -> String {
+    let of = || Layout::ALL.into_iter().find(|l| format!("{l:?}") == letters).unwrap_or(Layout::Text).board().into();
+    calm(|| "qwerty".into(), of)
+}
+
+/// A letter keyboard of 每个键盘单独设置: [board] its id in `board_styles`; not [splits]: one that takes no split.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct BoardStyleRow {
+    pub board: String,
+    pub name: String,
+    pub splits: bool,
 }
 
 #[uniffi::export]
@@ -489,22 +531,13 @@ pub fn method_keyboards(
     calm(Vec::new, || {
         let (set, scheme) = set_of(&stored);
         let (entries, chosen) = used(&home, &set);
-        let board = |l: Layout| match l {
-            Layout::Text => "qwerty",
-            Layout::PinyinNine | Layout::ShuangpinNine | Layout::EnglishNine | Layout::TableNine => "nine",
-            Layout::Pinyin14 | Layout::Shuangpin14 | Layout::Table14 => "k14",
-            Layout::Pinyin18 | Layout::Shuangpin18 | Layout::Table18 => "k18",
-            Layout::Shuangpin17 => "luan17",
-            Layout::ZhuyinNine => "zhuyin-nine",
-            Layout::ZhuyinFull => "zhuyin",
-            Layout::Stroke => "stroke",
-        };
         let of = |im: String| {
             let shown = im_keyboards::shown(&im, &chosen, &scheme, false);
             let own = shown.custom.and_then(|c| entries.iter().find(|e| e.id == c.id));
             MethodKeyboard {
                 letters: format!("{:?}", shown.layout),
-                board: board(shown.layout).into(),
+                board: shown.layout.board().into(),
+                own: own.map(|e| OwnLayout { id: e.id.clone(), stays: stays(e) }),
                 name: own.and_then(|e| Some(user::name(&user::read(&e.text)?))).unwrap_or_default(),
                 text: own.map(|e| e.text.clone()),
                 im,
@@ -631,6 +664,7 @@ pub fn scroll_items(
 pub struct DrawnLayout {
     pub key: String,
     pub layout: Arc<SceneLayout>,
+    pub own: OwnLayout,
 }
 
 struct Kept {
@@ -678,7 +712,8 @@ impl Shown {
         self.guard.begin(&now, false);
         if let Some(entry) = entry(home, id).filter(|e| !e.waits) {
             let layout = Arc::new(SceneLayout(LayoutText::user(entry.text.clone())));
-            self.kept.insert(id.into(), Kept { entry, drawn: DrawnLayout { key: now, layout } });
+            let own = OwnLayout { id: id.into(), stays: stays(&entry) };
+            self.kept.insert(id.into(), Kept { entry, drawn: DrawnLayout { key: now, layout, own } });
         }
         self.guard.hidden();
     }
@@ -1027,6 +1062,8 @@ mod tests {
         let first = drawn("Text", im::PINYIN).unwrap();
         assert!(first.starts_with("azerty@") && drawn("Number", im::ENGLISH).is_some() && !k.nine());
         assert!(drawn("Text", im::ENGLISH).is_none() && drawn("Symbol", im::PINYIN).is_none());
+        let own = OwnLayout { id: "azerty".into(), stays: true };
+        assert_eq!(k.drawn("Text".into(), im::PINYIN.into()).map(|d| d.own), Some(own), "its own on-split");
         // over the letters, not in their place: a page drawn as them could not be used
         for page in ["Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain", "Emoji", "Emoticon", "EmojiSearch"]
         {

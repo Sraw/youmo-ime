@@ -105,6 +105,8 @@ impl Typist {
     pub fn voice_ask_put(&mut self, text: &[u16], now: Now) -> Result<Option<i32>, String> {
         match self.voice_ask.rule.put_in(text) {
             Put::Nothing => Ok(None),
+            // a field that became a password's: the engine never sees what goes in there
+            Put::Report if !now.asks() => self.voice_ask_reset().map(|()| None),
             Put::End => self.engine.voice_edits_end().map(|()| None).map_err(|e| describe(&e)),
             Put::Report => {
                 let window = self.voice_ask.rule.window();
@@ -171,9 +173,11 @@ impl Typist {
         self.engine.voice_forget(self.time(), ask).map_err(|e| describe(&e))
     }
 
-    /// Input finished in the field: nothing more is asked of what went into it.
+    /// Input finished in the field, or it became one that does not ask: nothing more is asked of what went into it, and
+    /// nothing of what was said is kept.
     pub fn voice_ask_reset(&mut self) -> Result<(), String> {
         self.voice_ask.rule.reset();
+        self.voice_ask.asked = None;
         self.engine.voice_edits_end().map_err(|e| describe(&e))
     }
 }

@@ -232,6 +232,19 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val floatingPortraitWidthDp = float("floating_portrait_width_dp", -1f)
         val floatingLandscapeWidthDp = float("floating_landscape_width_dp", -1f)
 
+        /** 悬浮语音键盘 open, in the ordinary keyboard's stead wherever it fits; this phone's alone, not in a backup. */
+        val voiceBoardOn = bool("voice_board_on", false)
+
+        /** Its four slots, as `voice_board::with_slot` writes them; empty, the defaults. */
+        val voiceBoardSlots = string("voice_board_slots", "")
+        val voiceBoardUndo = bool("voice_board_undo", true)
+
+        /** As the floating keyboard's; negative: never dragged. */
+        val voiceBoardPortraitX = float("voice_board_portrait_x", -1f)
+        val voiceBoardPortraitY = float("voice_board_portrait_y", -1f)
+        val voiceBoardLandscapeX = float("voice_board_landscape_x", -1f)
+        val voiceBoardLandscapeY = float("voice_board_landscape_y", -1f)
+
         /** U-106's switch, at the lexicon page's top beside 用我的输入习惯 (UserWordsFragment): a backup of the learning every few typing days. */
         val learningAutoBackup = bool("learning.auto_backup", true)
 

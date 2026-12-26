@@ -200,7 +200,9 @@ final class KeyboardViewController: UIInputViewController {
         }
         keys.syllablePicked = syllablePicked
         bar.syllables.picked = syllablePicked
-        rows.addArrangedSubview(keys)
+        let split = SplitKeyboard(keys)
+        split.over = { [weak self] in self?.panels.over ?? (false, false) }
+        rows.addArrangedSubview(split)
         keys.roomAbove = 44 + KeyboardSizing.barTop
         keys.barLook = { [weak self] colors, ground in
             self?.bar.look(colors: colors, ground: ground)
@@ -217,7 +219,10 @@ final class KeyboardViewController: UIInputViewController {
         }
         turn.lateChange = { [weak self] in _ = self?.anotherField() }
         self.rows = rows
-        panels.covering = { [weak self] in self?.coverPet() }
+        panels.covering = { [weak self] in
+            self?.keys.split?.arrange()
+            self?.coverPet()
+        }
         sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
         for name in [Notification.Name.NSExtensionHostWillResignActive, .NSExtensionHostDidEnterBackground] {
             NotificationCenter.default.addObserver(self, selector: #selector(hostLeaves), name: name, object: nil)

@@ -24,6 +24,7 @@ own_quick_phrases_summary_ohos	点键盘栏上的「快速输入」，打关键�
 own_command_hint	点一个键，在「上滑」或「下滑」的「做什么」里选「命令」，再点下面的「命令」，选 %1$s	Tap a key, choose Command as what Swipe up or Swipe down does, then tap Command below it and pick %1$s
 own_kw_packs	资源包|导入文字包|词典和模型	data pack|import the text pack|dictionaries and models
 own_intro_swipe_keys_body	上滑打出键角的小字，下滑是快捷键（c 复制、v 粘贴）。可以在 按键 → 按键字符和快捷键 里改成别的命令、一段文字，或换个显示的字。	Swipe up types the small character in the key's corner, swipe down is a shortcut (c copies, v pastes). Change either under Keys → Key characters and shortcuts to another command, a text of your own, or another label.
+own_section_split	分体和单手	Split and one-handed
 own_section_motion	动效和宠物	Motion and pet
 own_tone_1_2	🏻 浅肤色	🏻 Light skin tone
 own_tone_3	🏼 中等浅肤色	🏼 Medium-light skin tone

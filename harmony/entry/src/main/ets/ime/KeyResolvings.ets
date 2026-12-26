@@ -7,21 +7,24 @@ import { clockOf, Marks } from './KeyRules';
 import { LiveVariables } from './LiveVariables';
 import { KeyNode, Scene } from './scene/SceneBytes';
 
-/** One resolver while the layout, key_lists, key_swipes and 双拼's `;` stay: it keeps what it made for each state. */
+/** One resolver while the layout, key_lists, key_swipes, 双拼's `;` and the halves stay: it keeps what it made for each state. */
 export class KeyResolvings {
   private layout: SceneLayout | undefined = undefined;
   private lists: string | undefined = undefined;
   private swipes: string = '';
   private semicolon: boolean = false;
+  private split: boolean = false;
   private keys: KeyResolving | null = null;
 
-  of(layout: SceneLayout, s: Settings, semicolon: boolean): KeyResolving | null {
-    if (layout !== this.layout || s.keyLists !== this.lists || s.keySwipes !== this.swipes || semicolon !== this.semicolon) {
+  of(layout: SceneLayout, s: Settings, semicolon: boolean, split: boolean): KeyResolving | null {
+    if (layout !== this.layout || s.keyLists !== this.lists || s.keySwipes !== this.swipes || semicolon !== this.semicolon ||
+      split !== this.split) {
       this.layout = layout;
       this.lists = s.keyLists;
       this.swipes = s.keySwipes;
       this.semicolon = semicolon;
-      this.keys = keyResolving(layout, s.keyLists, s.keySwipes, semicolon);
+      this.split = split;
+      this.keys = keyResolving(layout, s.keyLists, s.keySwipes, semicolon, split);
     }
     return this.keys;
   }

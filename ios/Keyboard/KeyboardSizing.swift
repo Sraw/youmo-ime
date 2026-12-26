@@ -31,7 +31,13 @@ final class KeyboardSizing {
         NSLayoutConstraint.activate([leading, trailing, bottom, barHeight, height,
                                      rows.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.barTop)])
         bar.magnifierHost = view
-        keys.hands.moved = { [weak bar] left, right in bar?.beside = (left, right) }
+        // over the keys, wherever 单手 or 分体 puts them
+        let moved = { [weak bar, weak keys] in
+            guard let hands = keys?.hands.beside, let split = keys?.split?.beside else { return }
+            bar?.beside = (hands.left + split.left, hands.right + split.right)
+        }
+        keys.hands.moved = moved
+        keys.split?.moved = moved
         keys.hands.slid = { [weak bar] m, was, now in bar?.slide(m, was: was, now: now) }
         bar.codeGrown = { [weak self] on in
             self?.codeGrown = on
@@ -107,6 +113,7 @@ final class KeyboardSizing {
                                tabs: scenePickerLook(theme: theme, scenes: scenes, side: false), files: keys.painter.files)
         bar?.theme = looks
         keys.hands.theme = looks
+        keys.split?.theme = looks
         bar?.iconSizes = barIconSizes(theme: theme, scenes: scenes)
     }
 }

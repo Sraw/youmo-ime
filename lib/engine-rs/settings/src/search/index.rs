@@ -265,6 +265,10 @@ mod tests {
                 "keyboard_button_y",
                 "floating_keyboard_x",
                 "floating_keyboard_y",
+                "voice_board_portrait_x",
+                "voice_board_portrait_y",
+                "voice_board_landscape_x",
+                "voice_board_landscape_y",
                 "floating_portrait_x",
                 "floating_portrait_y",
                 "floating_landscape_x",
@@ -571,8 +575,8 @@ mod tests {
 
     #[test]
     fn other_names_lead_somewhere() {
-        // Android's own, of rows neither platform has
-        let androids = ["kw_app_language", "kw_old_voice_ask"];
+        // Android's own, of a row neither platform has
+        let androids = ["kw_app_language"];
         let ids: HashSet<String> = PLATFORMS
             .iter()
             .flat_map(|p| entries(p, &now(Language::Chinese)))

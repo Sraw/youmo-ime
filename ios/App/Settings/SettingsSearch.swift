@@ -189,6 +189,7 @@ struct SearchOpened: View {
         case "RareChars": return AnyView(RareCharsView())
         case "QuickPhrase": return AnyView(QuickPhrasesView())
         case "Theme": return AnyView(ThemesView())
+        case "BoardStyles": return AnyView(BoardStylesView())
         case "SizeStyle": return AnyView(SettingsPage(title: "大小与样式", sections: SettingTexts.look, preview: true))
         case "Layouts": return AnyView(LayoutsView())
         case "Keys": return AnyView(SettingsPage(title: "按键", sections: SettingTexts.keys))

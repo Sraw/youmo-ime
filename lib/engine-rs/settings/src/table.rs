@@ -4,7 +4,6 @@
 use crate::schema::{Check, Cond, EVERY, Kind, SettingDef, Store, TextRule, Value};
 
 const FEEDBACK: &[&str] = &["FollowingSystem", "Enabled", "Disabled"];
-const NOT_IOS: &[&str] = &["android", "ohos"];
 
 fn def(
     key: &'static str,
@@ -82,11 +81,6 @@ fn when(mut d: SettingDef, enabled: Cond) -> SettingDef {
 fn shown(mut d: SettingDef, cond: Cond, via: &'static str) -> SettingDef {
     d.shown_when = Some(cond);
     d.via = via;
-    d
-}
-
-fn on(mut d: SettingDef, platforms: &'static [&'static str]) -> SettingDef {
-    d.platforms = platforms;
     d
 }
 
@@ -171,16 +165,13 @@ fn conditioned() -> Vec<SettingDef> {
             def("split_dock", Store::Theme, Kind::Choice(vec!["Right", "Left", "Full"]), text("Right"), THEME, ""),
             Cond::Fact("split_dock_offered"),
         ),
-        on(
-            when(
-                def("wide_side", Store::Theme, Kind::Choice(vec!["Pad", "Columns", "None"]), text("Pad"), THEME, ""),
-                // wide_side_offered: a split's dock to a side; the large screen itself is not kept, so not asked
-                Cond::All(vec![
-                    Cond::Fact("split_dock_offered"),
-                    Cond::Not(Box::new(Cond::Is("split_dock", text("Full")))),
-                ]),
-            ),
-            NOT_IOS,
+        when(
+            def("wide_side", Store::Theme, Kind::Choice(vec!["Pad", "Columns", "None"]), text("Pad"), THEME, ""),
+            // wide_side_offered: a split's dock to a side; the large screen itself is not kept, so not asked
+            Cond::All(vec![
+                Cond::Fact("split_dock_offered"),
+                Cond::Not(Box::new(Cond::Is("split_dock", text("Full")))),
+            ]),
         ),
         when(
             def("toolbar_fills_code_row", Store::Theme, Kind::Bool, Value::Bool(false), THEME, ""),

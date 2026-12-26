@@ -196,7 +196,8 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::ImEnglish
         | KeyCommand::OneHanded
         | KeyCommand::KeySound
-        | KeyCommand::KeyVibration => port.pass(command),
+        | KeyCommand::KeyVibration
+        | KeyCommand::VoiceBoard => port.pass(command),
     }
 }
 

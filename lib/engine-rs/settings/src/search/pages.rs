@@ -49,7 +49,6 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
         "ios",
         &[
             "app_language",
-            "split_dock",
             "show_candidates_window",
             "hardware_switch_shortcuts",
             "candidates_window_orientation",
@@ -58,7 +57,7 @@ pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
             "always_show_floating_handle",
         ],
     ),
-    ("ohos", &["app_language", "learning.voice_ask_remember", "clipboard_mask_sensitive"]),
+    ("ohos", &["app_language", "clipboard_mask_sensitive"]),
 ];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
@@ -223,9 +222,11 @@ const SIZE: Section = section(
         "candidate_first_block",
     ],
 );
-/// iPhone's, whose keyboard neither splits nor floats.
-const ONE_HANDED: Section =
-    section("keyboard_style_one_handed", &["keyboard_style_portrait_list", "keyboard_style_landscape_list"]);
+/// iPhone's, whose keyboard does not float.
+const SPLIT: Section = section(
+    "own_section_split",
+    &["keyboard_style_portrait_list", "keyboard_style_landscape_list", "board_styles_page", "split_dock", "wide_side"],
+);
 const KEY_STYLE: Section = section(
     "section_key_style",
     &["key_border_choice", "key_h_spacing_choice", "key_v_spacing_choice", "key_radius_choice"],
@@ -440,11 +441,12 @@ pub const IOS: Platform = Platform {
             "",
             &[
                 SIZE,
-                ONE_HANDED,
+                SPLIT,
                 KEY_STYLE,
                 section("own_section_motion", &["keyboard_motion", "disable_animation", "pet_above"]),
             ],
         ),
+        by_row("SizeStyle", "BoardStyles", "board_styles", &[]),
         page("Layouts", LAYOUTS, "", &[]),
         KEYS,
         POPUP_OVERRIDES,
@@ -509,9 +511,7 @@ pub const IOS: Platform = Platform {
         ("keyboard_bottom_padding_level", "flush"),
         ("code_row_style", "InField"),
         ("space_long_press_behavior", "Voice"),
-        ("keyboard_style_portrait_list", "1"),
         ("keyboard_style_portrait_list", "2"),
-        ("keyboard_style_landscape_list", "1"),
         ("keyboard_style_landscape_list", "2"),
     ],
     said: &[
@@ -670,7 +670,10 @@ pub const OHOS: Platform = Platform {
                     "section_voice_talk",
                     &["voice_how_to_talk", "voice_pause_playback", "voice_sensitivity", "voice_sensitivity_test"],
                 ),
-                section("section_voice_text", &["voice_end_mark", "voice_marks_as_spaces"]),
+                section(
+                    "section_voice_text",
+                    &["voice_end_mark", "voice_marks_as_spaces", "learning.voice_ask_remember"],
+                ),
             ],
         ),
         under(
@@ -679,6 +682,13 @@ pub const OHOS: Platform = Platform {
             "voice_writing",
             "voice_writing_summary",
             &[section("", &["voice_unit_symbols"])],
+        ),
+        under(
+            "Voice",
+            "VoiceBoard",
+            "voice_board",
+            "voice_board_summary",
+            &[section("", &["voice_board_slots", "voice_board_undo", "voice_board_place_reset"])],
         ),
         SOUND,
         CLIPBOARD,

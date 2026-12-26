@@ -17,6 +17,7 @@ import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { VoiceLost } from './VoiceLost';
 import { heatNow, powerModeNow, VoiceHeat } from './VoiceHeat';
+import { VoiceStopped } from './VoiceStopped';
 import { VoiceWait } from './VoiceWait';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
@@ -40,6 +41,9 @@ const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
 // the voice's own side did not start (silero, the native library): not the microphone's fault
 const NO_ENGINE = '语音模型载入失败';
+// as voice.rs says them of a talk that ends by itself
+const CUT_SHORT = '最后几个字可能没识别完';
+const FAILED = '语音识别出错';
 const HINT = '等字出齐，再点这里或麦克风结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
@@ -62,7 +66,33 @@ export class VoiceShown implements HeldShown {
 
 export const VOICE_SHOWN: VoiceShown = new VoiceShown();
 
-class VoiceInput {
+/** 悬浮语音键盘's side of the talk its key began: told what the talk does by itself. */
+export interface BoardTalk {
+  /** A stretch of it is about to go into the field. */
+  lands(): void;
+  /** It went. */
+  wrote(text: string): void;
+  interrupted(): void;
+  /** It listens no more. */
+  stopped(): void;
+  /** The field or the keyboard goes: whether nothing said is to be typed (the finger where a lift cancels). */
+  drops(): boolean;
+  /** All of it done, [said] on the notice bar. */
+  over(said: string): void;
+}
+
+/** What the board asks of the voice; VOICE, or a test's. */
+export interface BoardVoice {
+  ready: boolean;
+  /** Told why not where it is not to be opened. */
+  boardOpens(): boolean;
+  beginPressed(board: BoardTalk): boolean;
+  /** One of voice_board::Act's, a talk's. */
+  boardDoes(act: number): void;
+}
+
+class VoiceInput implements BoardVoice {
+  private board: BoardTalk | undefined = undefined;
   private voice: Voice | undefined = undefined;
   private capturer: audio.AudioCapturer | undefined = undefined;
   private session: audio.AudioSessionManager | undefined = undefined;
@@ -85,8 +115,64 @@ class VoiceInput {
   private typedAt: number = 0;
   private lost: VoiceLost = new VoiceLost();
   private wait: VoiceWait = new VoiceWait();
+  private stopped: VoiceStopped = new VoiceStopped();
   private readonly heat: VoiceHeat = new VoiceHeat();
   private desk: SpeedDesk = new SpeedDesk();
+
+  /** 悬浮语音键盘 may be opened: a pack to talk with, and the system lets it record; else why not is said. */
+  boardOpens(): boolean {
+    const root = Typing.voiceRoot();
+    if (root === undefined) {
+      Typing.tell(NO_PACK);
+      return false;
+    }
+    if (!this.packReady(root, false)) {
+      return false;
+    }
+    if (basicMode()) {
+      Typing.tell(BASIC_MODE);
+      return false;
+    }
+    this.ready = true;
+    return true;
+  }
+
+  /** Its key pressed: held or tapped is not known yet. */
+  beginPressed(board: BoardTalk): boolean {
+    if (this.talking()) {
+      return false;
+    }
+    this.begin(0, board);
+    return this.talking();
+  }
+
+  /** voice_board::Act's numbers. */
+  boardDoes(act: number): void {
+    const voice = this.voice;
+    if (voice === undefined || !voice.talking()) {
+      return;
+    }
+    if (act === 2) {
+      voice.goesOn();
+    } else if (act === 3 || act === 4) {
+      KeyFeedback.buzz(this.held.zone(VOICE_SHOWN, act === 3));
+    } else if (act === 8) {
+      voice.press('again');
+    } else if (act === 9) {
+      this.stopping('取消');
+      this.dropped(voice);
+    } else {
+      this.stopping(act === 5 ? '松手' : act === 6 ? '点停' : '停下');
+      voice.press(act === 5 ? 'lift' : act === 6 ? 'mic' : 'interrupted');
+      this.held.lift(VOICE_SHOWN);
+    }
+  }
+
+  private dropped(voice: Voice): void {
+    voice.cancel();
+    this.wait.over();
+    this.ended('');
+  }
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
@@ -116,6 +202,7 @@ class VoiceInput {
     if (this.beganAt > 0 && this.stoppedAt === 0) {
       this.stoppedAt = Date.now();
       this.endedBy = by;
+      this.stopped.began(() => this.closeMicrophone(), () => this.voice?.beats() ?? 0, () => this.giveUp());
     }
   }
 
@@ -244,6 +331,10 @@ class VoiceInput {
     }
     if (this.voice?.talking()) {
       this.stopping('停下');
+      if (this.board?.drops() ?? false) {
+        this.dropped(this.voice);
+        return;
+      }
       this.voice.press('hidden');
     }
   }
@@ -264,9 +355,16 @@ class VoiceInput {
       return;
     }
     this.stopping('停下');
+    // no tail is heard: not after what the talk's thread is still at
+    this.closeMicrophone();
     let dropped = false;
     this.lost.leave(stays);
-    for (const t of voice.leave(Typing.voiceEngine())) {
+    if (this.board?.drops() ?? false) {
+      voice.cancel();
+      dropped = true;
+      this.lost.dropped();
+    }
+    for (const t of dropped ? [] : voice.leave(Typing.voiceEngine(), Typing.voiceAskNow())) {
       if (t.kind === 'dropped') {
         dropped = true;
         this.lost.dropped();
@@ -282,6 +380,25 @@ class VoiceInput {
       this.ended('');
     }
     this.lost.leaving = false;
+  }
+
+  // what shows is typed without the talk, which would never answer; the field stays, and the board's keys waiting for the
+  // text with it
+  private giveUp(): void {
+    // what it answered before it hung
+    this.turns();
+    if (!this.talking()) {
+      return;
+    }
+    hilog.warn(DOMAIN, TAG, 'voice: the talk hung, ended without it');
+    this.voice?.cancel();
+    const shows = Typing.voiceShows();
+    if (shows.length > 0) {
+      this.apply({ kind: 'commit', text: shows, composing: '', level: 0 });
+    }
+    // with no preview, what only the layer showed is offered
+    this.lost.leave(true);
+    this.ended(this.lost.typed ? CUT_SHORT : FAILED);
   }
 
   /** The system is short of memory: the models kept for the next talk go now. */
@@ -345,8 +462,25 @@ class VoiceInput {
     return this.voice;
   }
 
-  // [hold]: the held space's cancel distance in px, 0 for a tap
-  private begin(hold: number): void {
+  // true with a pack that runs, else why not told; [talks]: a debug HAP's own pack begins a talk once in
+  private packReady(root: string, talks: boolean): boolean {
+    const pack = voicePackState(root);
+    if (pack.state === 'ready') {
+      return true;
+    }
+    if (pack.state !== 'missing' || !this.importOwn(root, talks)) {
+      // an update of the app is not to be had there
+      if (pack.state === 'needsNewerApp') {
+        Typing.tell(pack.tip);
+      } else {
+        Typing.tell(pack.tip, () => Typing.openApp(HOME_PAGE), '去导入');
+      }
+    }
+    return false;
+  }
+
+  // [hold]: the held space's cancel distance in px, 0 for a tap; [board]: 悬浮语音键盘's, its key pressed
+  private begin(hold: number, board?: BoardTalk): void {
     if (Typing.inPassword()) {
       return;
     }
@@ -355,16 +489,7 @@ class VoiceInput {
       Typing.tell(NO_PACK);
       return;
     }
-    const pack = voicePackState(root);
-    if (pack.state !== 'ready') {
-      if (pack.state !== 'missing' || !this.importOwn(root)) {
-        // an update of the app is not to be had there
-        if (pack.state === 'needsNewerApp') {
-          Typing.tell(pack.tip);
-        } else {
-          Typing.tell(pack.tip, () => Typing.openApp(HOME_PAGE), '去导入');
-        }
-      }
+    if (!this.packReady(root, true)) {
       return;
     }
     const clip = BuildProfile.DEBUG && BuildProfile.UAT ? this.uatClip(root) : '';
@@ -390,7 +515,8 @@ class VoiceInput {
       unitSymbols: settings.voiceUnitSymbols,
       writing: settings.voiceWritingOk ? settings.voiceWriting : '',
       habits: settings.useHabits,
-      hold: hold
+      hold: hold,
+      pressed: board !== undefined
     };
     try {
       // a preview would take the place of what is selected, gone though the talk is cancelled: the layer alone shows it
@@ -403,6 +529,31 @@ class VoiceInput {
       Typing.tell(NO_ENGINE);
       return;
     }
+    this.began(voice, hold, board);
+    const note = voice.note();
+    if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
+      this.unreadTold = settings.voiceWritingGen;
+      Typing.tell(UNREADABLE);
+    } else if (note.length > 0) {
+      Typing.tell(note);
+    }
+    if (clipped) {
+      hilog.info(DOMAIN, TAG, 'voice: the UAT recording in place of the microphone');
+      voice.clip(clip);
+    } else {
+      this.listen(voice);
+    }
+    // the talk's begin stopped the measuring itself
+    if (this.desk.talk()) {
+      tellSpeed(root, this.desk.answer());
+    }
+  }
+
+  /** [voice]'s talk is on, the microphone not open yet: the harness's begins here. */
+  began(voice: Voice, hold: number, board?: BoardTalk): void {
+    this.voice = voice;
+    this.board = board;
+    this.stopped.over();
     this.heat.watch((level: number, mode: number) => voice.heat(level, mode));
     // in first: the preview's own cursor ends what is typed
     if (Typing.composing()) {
@@ -420,34 +571,17 @@ class VoiceInput {
     this.stoppedAt = 0;
     this.typedAt = 0;
     this.lost.began(Typing.privateField());
-    const note = voice.note();
-    if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
-      this.unreadTold = settings.voiceWritingGen;
-      Typing.tell(UNREADABLE);
-    } else if (note.length > 0) {
-      Typing.tell(note);
-    }
     VOICE_SHOWN.heard = '';
     VOICE_SHOWN.level = 0;
     VOICE_SHOWN.hold = hold > 0;
     VOICE_SHOWN.cancelling = false;
     VOICE_SHOWN.status = hold > 0 ? HOLD_HINT : '准备中…';
     VOICE_SHOWN.on = true;
-    if (clipped) {
-      hilog.info(DOMAIN, TAG, 'voice: the UAT recording in place of the microphone');
-      voice.clip(clip);
-    } else {
-      this.listen(voice);
-    }
-    // the talk's begin stopped the measuring itself
-    if (this.desk.talk()) {
-      tellSpeed(root, this.desk.answer());
-    }
   }
 
   // a debug HAP's voice pack (build-hap.sh's VOICE_PACK), for an install without the data group: unpacked into the
   // keyboard's own files, then the talk begins
-  private importOwn(root: string): boolean {
+  private importOwn(root: string, talks: boolean): boolean {
     const resources = Typing.resourcesOf();
     if (!BuildProfile.DEBUG || resources === undefined) {
       return false;
@@ -463,7 +597,9 @@ class VoiceInput {
       hilog.info(DOMAIN, TAG, 'voice: the HAP\'s pack: %{public}d %{public}s', done.version, done.said);
       if (done.version > 0) {
         this.fieldStarted();
-        this.begin(0);
+        if (talks) {
+          this.begin(0);
+        }
       } else {
         Typing.tell(done.said);
       }
@@ -530,7 +666,13 @@ class VoiceInput {
       capturer.on('audioInterrupt', (e: audio.InterruptEvent) => {
         if (opening === this.opening &&
           (e.hintType === audio.InterruptHint.INTERRUPT_HINT_PAUSE || e.hintType === audio.InterruptHint.INTERRUPT_HINT_STOP)) {
-          voice.press('interrupted');
+          if (this.board !== undefined) {
+            this.board.interrupted();
+          } else {
+            this.stopping('停下');
+            voice.press('interrupted');
+          }
+          this.closeMicrophone();
         }
       });
       if (Typing.voiceSettings().voicePause) {
@@ -577,12 +719,13 @@ class VoiceInput {
     }
   }
 
-  private turns(): void {
+  /** The talk has something to say. */
+  turns(): void {
     const voice = this.voice;
     if (voice === undefined) {
       return;
     }
-    for (const t of voice.turn(Typing.voiceEngine())) {
+    for (const t of voice.turn(Typing.voiceEngine(), Typing.voiceAskNow())) {
       this.apply(t);
     }
   }
@@ -607,6 +750,11 @@ class VoiceInput {
       Typing.tell(said);
     }
     this.tellLast();
+    // after: a talk that failed by itself is counted as stopped there, which would close the next one's microphone
+    this.stopped.over();
+    const board = this.board;
+    this.board = undefined;
+    board?.over(said);
   }
 
   // the field took none of it: what was said offered to the next, [said] where there is nothing to offer
@@ -644,6 +792,7 @@ class VoiceInput {
   private took(text: string, taken: boolean): void {
     if (this.lost.took(text, taken, Typing.voiceRest, Typing.voiceAside())) {
       this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
+      this.board?.wrote(text);
     }
   }
 
@@ -657,10 +806,14 @@ class VoiceInput {
     } else if (t.kind === 'level') {
       this.held.level(VOICE_SHOWN, t.level);
     } else if (t.kind === 'compose') {
+      if (t.text.length > 0) {
+        this.board?.lands();
+      }
       this.took(t.text, Typing.voiceCompose(t.text, t.composing));
       this.lost.composes(Typing.voiceShows());
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
+      this.board?.lands();
       this.took(t.text, Typing.voiceCommit(t.text));
     } else if (t.kind === 'untyped') {
       this.lost.untyped(t.text, Typing.voiceRest);
@@ -668,6 +821,7 @@ class VoiceInput {
       // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
       this.stopping('停下');
       this.closeMicrophone();
+      this.board?.stopped();
     } else if (t.kind === 'end') {
       this.ended(t.text);
     }

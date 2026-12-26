@@ -196,7 +196,7 @@ final class ColumnListsHarnessTests: HarnessCase {
         try launch(nine: true, options: Self.own)
         app.buttons["nine-side-1"].press(forDuration: 0.6)
         XCTAssertTrue(app.buttons["column-menu-edit"].exists)
-        let keys = h.controller.keys, root = try XCTUnwrap(keys.superview?.superview)
+        let keys = h.controller.keys, root = try XCTUnwrap(keys.split?.superview?.superview)
         let bar = CGPoint(x: root.bounds.midX, y: root.convert(keys.bounds, from: keys).minY - 10)
         let hit = root.hitTest(bar, with: nil) as? UIButton
         XCTAssertEqual(hit?.accessibilityIdentifier, "menu-outside", "the bar's taps are the menu's")

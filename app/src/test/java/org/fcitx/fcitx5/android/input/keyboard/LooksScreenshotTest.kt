@@ -138,7 +138,8 @@ class LooksScreenshotTest {
     @Test
     fun thePanelInLargeText() {
         RuntimeEnvironment.setFontScale(1.5f)
-        panel("light_large_text", light)
+        // a fourth row at this size is scrolled to
+        panel("light_large_text", light, fits = false)
     }
 
     @Test

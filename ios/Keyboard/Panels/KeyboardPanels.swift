@@ -536,6 +536,9 @@ final class KeyboardPanels {
         clipboard != nil || editing != nil || quickList != nil || more != nil || !["Text", "Number", "EmojiSearch"].contains(keys.board)
     }
 
+    /// What is laid over the keys: a page that takes the whole width, the clipboard.
+    var over: (page: Bool, clipboard: Bool) { (more != nil || editing != nil || quickList != nil, clipboard != nil) }
+
     // a notice is said over the toolbar, in the code row
     private var barIdle: Bool { bar.isEmpty && (bar.status ?? "").isEmpty }
 
@@ -946,19 +949,20 @@ final class KeyboardPanels {
     /// Said above the keys, [undo] beside it.
     func say(_ text: String, _ undo: (() -> Void)?) { host.say(text, undo) }
 
-    /// [overBar]: the bar too, so that a tap there is [v]'s.
-    func lay(_ v: UIView, overBar: Bool = false) {
-        guard let root = keys.superview?.superview else { return }
+    /// Over the keys, or [on], the board beside them; [overBar]: the bar too, so that a tap there is [v]'s.
+    func lay(_ v: UIView, overBar: Bool = false, on: SceneView? = nil) {
+        guard let root = keys.split?.superview?.superview else { return }
         // a finger on a key under it is let go of
         keys.letGo()
         keys.closeColumnMenu()
+        let on = on ?? keys
         v.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(v)
         NSLayoutConstraint.activate([
-            v.leadingAnchor.constraint(equalTo: keys.leadingAnchor),
-            v.trailingAnchor.constraint(equalTo: keys.trailingAnchor),
-            v.topAnchor.constraint(equalTo: overBar ? root.topAnchor : keys.topAnchor),
-            v.bottomAnchor.constraint(equalTo: keys.bottomAnchor),
+            v.leadingAnchor.constraint(equalTo: on.leadingAnchor),
+            v.trailingAnchor.constraint(equalTo: on.trailingAnchor),
+            v.topAnchor.constraint(equalTo: overBar ? root.topAnchor : on.topAnchor),
+            v.bottomAnchor.constraint(equalTo: on.bottomAnchor),
         ])
         UIAccessibility.post(notification: .layoutChanged, argument: v)
     }

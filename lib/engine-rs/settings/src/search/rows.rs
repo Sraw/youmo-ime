@@ -497,7 +497,11 @@ pub const ROWS: &[Row] = &[
         &[("Auto", "voice_end_mark_auto"), ("Keep", "voice_end_mark_keep"), ("Drop", "voice_end_mark_drop")],
     ),
     row("voice_marks_as_spaces", "voice_marks_as_spaces", "voice_marks_as_spaces_summary", &[]),
+    row("learning.voice_ask_remember", "learning_voice_ask", "learning_voice_ask_summary", &[]),
     row("voice_unit_symbols", "voice_unit_symbols", "voice_unit_symbols_summary", &[]),
+    row("voice_board_slots", "voice_board_slots", "", &[]),
+    row("voice_board_undo", "voice_board_undo", "", &[]),
+    row("voice_board_place_reset", "voice_board_place_reset", "", &[]),
     // 声音与振动
     row(
         "haptic_on_keypress",
@@ -643,6 +647,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("one_handed", "one_handed"),
     ("key_sound", "toolbar_key_sound"),
     ("vibration", "toolbar_vibration"),
+    ("voice_board", "voice_board"),
 ];
 
 /// Five alike would fill the list.
@@ -732,6 +737,7 @@ pub const MORE_KEYWORDS: &[(&[&str], &str)] = &[
     (&["page:Themes"], "kw_theme"),
     (&["page:ClipboardHistory"], "kw_clipboard"),
     (&["pref:voice_how_to_talk"], "kw_voice"),
+    (&["pref:learning.voice_ask_remember"], "kw_old_voice_ask"),
     (&["pref:keys/board/scroll"], "kw_scroll_lists"),
     (&["page:Packs"], "own_kw_packs"),
 ];

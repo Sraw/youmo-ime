@@ -22,6 +22,7 @@ import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost } from './Pet';
 import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './ClipWatch';
 import { VOICE } from './Voice';
+import { VOICE_BOARD } from './VoiceBoard';
 import { Clock } from './Touches';
 import { clipPreview } from 'libyoumo_ohos.so';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
@@ -308,6 +309,8 @@ export function act(key: string, openPanel: (send: string) => void): void {
     EDITING.show();
   } else if (key === 'floating') {
     STYLE.toggle(FLOATING);
+  } else if (key === 'voice_board') {
+    VOICE_BOARD.open();
   } else if (key === 'one_handed') {
     STYLE.toggle(ONE_HANDED);
   }
