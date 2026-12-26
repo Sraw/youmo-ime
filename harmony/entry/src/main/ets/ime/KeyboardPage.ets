@@ -44,6 +44,8 @@ import { VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { PET, PetHost, PetLayer } from './Pet';
 import { KeyboardStyle, STYLE } from './KeyboardStyle';
+import { VOICE_BOARD, VoiceBoard } from './VoiceBoard';
+import { VoiceBoardView } from './VoiceBoardView';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
 import { gapItem as columnGapItem, inGap } from './ColumnGap';
@@ -674,8 +676,10 @@ struct KeyboardPage {
 
   // the keys' scene and what they do, drawn here
   private readonly acts: KeyboardActs = new KeyboardActs({
-    built: (scene: Scene, settings: Settings, ime: string, punctuation: Record<string, string>) =>
-      this.built(scene, settings, ime, punctuation),
+    built: (scene: Scene, settings: Settings, ime: string, punctuation: Record<string, string>) => {
+      this.built(scene, settings, ime, punctuation);
+      this.tellPanel();
+    },
     draw: (around?: Box) => {
       this.draw(around);
       if (around !== undefined) {
@@ -714,6 +718,7 @@ struct KeyboardPage {
   private areaVp: number[] = [0, 0];
   @Local pet: PetHost = PET;
   @Local style: KeyboardStyle = STYLE;
+  @Local voiceBoard: VoiceBoard = VOICE_BOARD;
   @Local now: NowShown = NOW;
   private themeText: string = '';
   // the theme themeText is (DrawnTheme.key)
@@ -1054,7 +1059,20 @@ struct KeyboardPage {
     }
   }
 
+  // 悬浮语音键盘 stands aside for whatever opens in the keys' place
+  @Monitor('shown.clipboard', 'shown.quick', 'shown.quickList', 'editing.open', 'barState.more', 'picker', 'keyboardPicker.rows')
+  tellPanel(): void {
+    const board = this.acts.board;
+    VOICE_BOARD.panelChanged(this.shown.clipboard || this.shown.quick || this.shown.quickList || this.editing.open || this.moreShown() ||
+      this.picker.length > 0 || this.keyboardPicker.rows.length > 0 || isPanel(board) || board === 'Symbol' ||
+      board === 'Number' && !this.shown.numberField);
+  }
+
   private sized(): void {
+    // gone under 悬浮语音键盘
+    if (this.areaVp[0] <= 0) {
+      return;
+    }
     const density = this.getUIContext().vp2px(1);
     const anew = density !== this.acts.density && this.painter !== undefined;
     if (anew) {
@@ -2139,6 +2157,13 @@ struct KeyboardPage {
             .padding({ left: `${this.style.handLeft()}px`, right: `${this.style.handRight()}px` })
             .translate({ x: `${this.style.handShift}px` })
             .scale({ x: this.style.handScale, centerX: `${this.style.handPivot}px` })
+            .visibility(this.voiceBoard.shown ? Visibility.None : Visibility.Visible)
+            if (this.voiceBoard.shown) {
+              VoiceBoardView({
+                acts: this.acts, colors: this.colors, icons: this.barIcons, assets: this.themeAssets ?? new NoAssets(),
+                themes: `${this.shown.theme}:${this.shown.dark}`
+              })
+            }
             OneHandedSide({ colors: this.colors, icons: this.barIcons })
           }
           .width('100%')
@@ -2169,7 +2194,7 @@ struct KeyboardPage {
       .onTouch((e: TouchEvent) => PET.keysTouched(e))
       // showing is no traced field: the counts its changes come with are
       PetLayer({
-        visible: this.shown.shows + this.shown.hides > 0 && this.shown.showing && !this.shown.clipboard && !isPanel(this.acts.board) &&
+        visible: this.shown.shows + this.shown.hides > 0 && this.shown.showing && !this.voiceBoard.shown && !this.shown.clipboard && !isPanel(this.acts.board) &&
           this.categoriesSlot === undefined,
         lift: this.filled() ? Math.round(this.rowPx() / 2) : 0
       })

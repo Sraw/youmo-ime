@@ -15,6 +15,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { Typing } from './Typing';
 import { VOICE } from './Voice';
+import { VOICE_BOARD } from './VoiceBoard';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -81,7 +82,10 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     const delegate = inputMethodEngine.getKeyboardDelegate();
     delegate.on('editorAttributeChanged',
       (attribute: inputMethodEngine.EditorAttribute) => ImeEvents.attributeChanged(attribute));
-    delegate.on('cursorContextChange', (x: number, y: number, height: number) => PET.cursorAt(x, y, height));
+    delegate.on('cursorContextChange', (x: number, y: number, height: number) => {
+      PET.cursorAt(x, y, height);
+      VOICE_BOARD.cursorAt(y, y + height);
+    });
     delegate.on('selectionChange', (oldBegin: number, oldEnd: number, newBegin: number, newEnd: number) =>
       ImeEvents.selectionChanged(newBegin, newEnd));
     this.makePanel(ability);

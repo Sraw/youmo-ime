@@ -33,6 +33,7 @@
     "pages/HardwareKeyboard",
     "pages/VoiceSettings",
     "pages/VoiceWriting",
+    "pages/VoiceBoardSettings",
     "pages/Guide",
     "pages/Intros",
     "ime/KeyboardPage",

@@ -26,6 +26,7 @@ export const KEYS_PAGE = 'pages/Settings?keys';
 export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 export const VOICE_PAGE = 'pages/VoiceSettings';
 export const VOICE_WRITING_PAGE = 'pages/VoiceWriting';
+export const VOICE_BOARD_PAGE = 'pages/VoiceBoardSettings';
 export const TOOLBAR_PAGE = 'pages/ToolbarButtons';
 /** SETTINGS_PAGE's params: a category's own page, scrolled to its end if asked: 按键's 空格和语言键 is the last there. */
 export interface CategoryAsk {
