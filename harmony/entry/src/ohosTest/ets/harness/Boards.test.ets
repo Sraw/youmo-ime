@@ -465,6 +465,35 @@ export default function boardsHarnessTest() {
       }
       expect(said.join('; ')).assertEqual('nine full; nine Pad; nine; qwerty full; qwerty full; one-handed false; off true false');
     }));
+    // a table on 18, 14 and nine keys goes by those keys' own style, on the 26 keys by theirs
+    // @Uat("LS-84")
+    it('aTablesKeysGoByTheirBoardsOwn', 0, async () => harnessCase('BoardsHarness/aTablesKeysGoByTheirBoardsOwn', async () => {
+      const said: string[] = [];
+      const wide = STYLE.wide;
+      for (const keyboard of ['Full', 'Keys18', 'Keys14', 'NineKeys']) {
+        const h = await KeyboardHarness.typing(new FakeField(),
+          settings([ENABLED_METHODS, JSON.stringify([WUBI])], ['wubi_keyboard', keyboard]));
+        const placed = (): string => {
+          const window = h.acts.splitWindow(false, false, false);
+          STYLE.placeSplit(window, h.acts.lettersShown(), h.acts.narrowShown(window), h.acts.styleBoard());
+          return STYLE.split === undefined ? 'full' : 'beside';
+        };
+        try {
+          STYLE.wide = 851;
+          splits(false);
+          const before = placed();
+          Typing.putStyle(BOARD_STYLES, 'landscape SPLIT k18\nportrait SPLIT k18\nlandscape SPLIT k14\nportrait SPLIT k14\n' +
+            'landscape SPLIT nine\nportrait SPLIT nine');
+          said.push(`${h.acts.styleBoard()} ${before} ${placed()}`);
+        } finally {
+          Typing.putStyle(BOARD_STYLES, '');
+          STYLE.wide = wide;
+          placed();
+          h.close();
+        }
+      }
+      expect(said.join('; ')).assertEqual('qwerty full full; k18 full beside; k14 full beside; nine full beside');
+    }));
     // 横屏时铺到刘海下面: the keys reach under a cutout, the side area does not
     // @Uat("LS-83")
     it('noSideKeyGoesUnderACutout', 0, async () => harnessCase('BoardsHarness/noSideKeyGoesUnderACutout', async () => {
@@ -603,6 +632,12 @@ export default function boardsHarnessTest() {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field,
           settings([ENABLED_METHODS, JSON.stringify([WUBI, CANGJIE, ENGLISH])], ['wubi_keyboard', o.keyboard]));
+        // 拼 lit as it is pressed, then out
+        const lit: boolean[] = [];
+        for (let i = 0; i < 2; i++) {
+          taps(h, [o.keyboard !== 'NineKeys' ? 'apostrophe' : i === 0 ? 'lookup' : 'lookup-on']);
+          lit.push(Typing.shown.table?.lookingUp === true);
+        }
         taps(h, o.keys);
         const row = codeSyllables(Typing.shown).length > 1 || Typing.shown.syllables.length > 1;
         const typed = pick(h, field, o.word, 5);
@@ -621,10 +656,10 @@ export default function boardsHarnessTest() {
         taps(h, ['backspace']);
         Typing.chooseMethod(CANGJIE);
         h.settle();
-        said.push(`${o.keyboard} ${row} ${typed} ${composing} ${gone} ${letters} ${again} ${h.key('q').label}`);
+        said.push(`${o.keyboard} ${lit.join()} ${row} ${typed} ${composing} ${gone} ${letters} ${again} ${h.key('q').label}`);
         h.close();
       }
-      expect(said.join('; ')).assertEqual(on.map((o: OnKeys) => `${o.keyboard} true ${o.word} true 0 q true 手`).join('; '));
+      expect(said.join('; ')).assertEqual(on.map((o: OnKeys) => `${o.keyboard} true,false true ${o.word} true 0 q true 手`).join('; '));
     }));
     // @Uat("TBL-463")
     it('erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', 0, async () => harnessCase('BoardsHarness/erbisMarksAreKeysOfTheirOwnWhereItsTableReadsThem', async () => {

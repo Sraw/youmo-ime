@@ -51,6 +51,11 @@ final class BoardsHarnessTests: HarnessCase {
             try launch(methods: "engine-wubi,engine-cangjie,keyboard-us", options: "wubi_keyboard=\(keyboard)", key: "key-\(keys[0])")
             step("tables-\(keyboard)")
             XCTAssertTrue(h.elements().contains { $0.object.accessibilityLabel == "拼" }, keyboard)
+            // lit as it is pressed, then out
+            for lit in [true, false] {
+                taps([keyboard != "NineKeys" ? "apostrophe" : lit ? "lookup" : "lookup-on"])
+                XCTAssertEqual(h.controller.keys.method.table?.lookingUp, lit, keyboard)
+            }
             taps(keys)
             XCTAssertTrue(candidate(word).waitForExistence(timeout: 5), "\(keyboard) \(app.debugDescription)")
             XCTAssertGreaterThan(try XCTUnwrap(bar(in: h.controller.view)).shown.syllables.count, 1, "\(keyboard): what the keys may be read as")

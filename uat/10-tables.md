@@ -713,9 +713,9 @@
 
 ### TBL-462 [P1] 五笔在 18 键、14 键、九键和自己分组的键盘上打字
 - **前提**：B0-五笔（98），再添加「仓颉」；**外观 → 布局** 导入 `uat/fixtures/layouts/uat-k17-1.0.layout`，用在 **五笔**。空框，竖屏、横屏各一遍。
-- **操作**：**⋯ → 切键盘** 依次选 18 键、14 键、九键、UAT 17 键；每种都打「你好」（`wqvb`：每一码按它所在的键），看编码行、候选和候选旁的编码，按一次退格再补上，点「你好」。点编码行右边（九键在左列）的一个字母。九键打着编码时按 **重输**，再打一码按 1。点 **中/英** 打一个词再切回来。切到仓颉看一眼。
-- **预期**：键盘当场换，⋯ 和五笔设置页的 **键盘** 写的是同一个。四个键打完不自己上屏，「你好」在前几个（九键上「这么」在前，它也是这四个键），旁边是完整编码；编码行是第一个候选的编码。点定的字母留下，接着列下一个键，退格先退回它。打着编码时 1 键写「万能」，按了代替任何一码。重输清掉编码。中/英来回后还是这块键盘；仓颉还是全键盘。键面开着字根时每个字母只写键名。
-- **JVM**：`LetterBoardParityTest.theSharedLetterBoardSendsWhatTheAppsKeyboardsDo`、`KeyboardWindowTest.eachInputMethodShowsTheKeyboardChosenForIt`；Rust `every_press_sends_what_androids_does`。
+- **操作**：**⋯ → 切键盘** 依次选 18 键、14 键、九键、UAT 17 键；每次选完不点别的，先看键盘再点两次「拼」；每种都打「你好」（`wqvb`：每一码按它所在的键），看编码行、候选和候选旁的编码，按一次退格再补上，点「你好」。点编码行右边（九键在左列）的一个字母。九键打着编码时按 **重输**，再打一码按 1。点 **中/英** 打一个词再切回来。切到仓颉看一眼。
+- **预期**：键盘当场换，⋯ 和五笔设置页的 **键盘** 写的是同一个。四个键打完不自己上屏，「你好」在前几个（九键上「这么」在前，它也是这四个键），旁边是完整编码；编码行是第一个候选的编码。点定的字母留下，接着列下一个键，退格先退回它。打着编码时 1 键写「万能」，按了代替任何一码。点「拼」它亮起来，再点一次灭；亮着时打的是拼音，1 键写「分词」。重输清掉编码。中/英来回后还是这块键盘；仓颉还是全键盘。键面开着字根时每个字母只写键名。
+- **JVM**：`LetterBoardParityTest.theSharedLetterBoardSendsWhatTheAppsKeyboardsDo`、`KeyboardWindowTest.eachInputMethodShowsTheKeyboardChosenForIt`、`KeyboardPickerUatTest.eachInputMethodsKeyboardsPickedFromTheStatusArea`；Rust `every_press_sends_what_androids_does`。
 - **iOS**：BoardsHarnessTests.testTableOnKeysOfSeveralLetters。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/aCodeTableTypesOnKeysOfSeveralLetters。
 

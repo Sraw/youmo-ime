@@ -178,7 +178,8 @@ const INK_REST_MS = 60000;
 // back to a sentence's end, at the cursor
 const CAPS_READ = 64;
 // a table's 拼
-const LOOK_UP = String.fromCodePoint(0xF0104);
+// 拼: the 26 keys', then each board's of several letters a key (keyboard.rs LOOKUP, TABLE_LOOKUP)
+const LOOK_UP: string[] = [0xF0104, 0xF5400, 0xF5401, 0xF5402, 0xF5403].map((c: number) => String.fromCodePoint(c));
 
 @ObservedV2
 export class Shown {
@@ -2366,7 +2367,7 @@ export class Typing {
     if (!Typing.run(name, () => engine.key(picked ? `picked:${name}` : name, Typing.learns(), tap), plain, read)) {
       Typing.plain(plain);
     }
-    if (name === LOOK_UP) {
+    if (LOOK_UP.includes(name)) {
       Typing.tellTable();
     }
   }

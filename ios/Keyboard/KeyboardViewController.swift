@@ -1040,8 +1040,9 @@ final class KeyboardViewController: UIInputViewController {
         notices.say("这次学的词不保存：词库暂时打不开", steady: true)
     }
 
-    // a table's 拼: its characters looked up by pinyin
-    private static let lookUp = "\u{F0104}"
+    // a table's 拼, its characters looked up by pinyin: the 26 keys', then each board's of several letters a key
+    // (keyboard.rs LOOKUP, TABLE_LOOKUP)
+    private static let lookUp: Set = ["\u{F0104}", "\u{F5400}", "\u{F5401}", "\u{F5402}", "\u{F5403}"]
     private static let stroke = "action:stroke-"
 
     func keyTapped(_ name: String, _ touch: KeyTouch?) {
@@ -1060,7 +1061,7 @@ final class KeyboardViewController: UIInputViewController {
         case _ where name == "lookup" || name.hasPrefix("code:"):
             guard case let .code(key, plain)? = layoutTap(action: name) else { return }
             press(KeyPress(name: key, plain: plain))
-            if key == Self.lookUp { showMethod() }
+            if Self.lookUp.contains(key) { showMethod() }
         case _ where name.hasPrefix(KeyPopups.picked):
             let k = String(name.dropFirst(KeyPopups.picked.count))
             press(KeyPress(name: k, plain: k.hasPrefix("keypad:") ? String(k.dropFirst("keypad:".count)) : k, picked: true))
@@ -1150,6 +1151,7 @@ final class KeyboardViewController: UIInputViewController {
         defer { boardTyping = false }
         guard sent.key.isEmpty else {
             press(KeyPress(name: sent.key, plain: sent.plain), touch)
+            if Self.lookUp.contains(sent.key) { showMethod() }
             return
         }
         commitPending()
