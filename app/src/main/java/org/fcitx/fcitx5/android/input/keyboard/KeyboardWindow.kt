@@ -37,6 +37,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustQuickList
 import org.fcitx.fcitx5.android.engine.rs.RustSceneTyping
 import org.fcitx.fcitx5.android.engine.rs.RustTypingClock
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
@@ -676,10 +677,12 @@ private class Frame(context: Context) : FrameLayout(context) {
 internal fun syllablesOwned(owns: Boolean, showsStrip: Boolean): Boolean = owns || !showsStrip
 
 internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map<String, (String?) -> BaseKeyboard> {
-    fun nineKeys(english: Boolean, custom: String?): T9Keyboard {
+    fun nineKeys(english: Boolean, custom: String?, forTable: Boolean = false): T9Keyboard {
         val keyboard = AppPrefs.getInstance().keyboard
-        return T9Keyboard(contextOf(), themeOf(), NineKeyLetters.parse(keyboard.t9Letters.getValue()), english = english, semicolon = false, custom = custom)
+        return T9Keyboard(contextOf(), themeOf(), NineKeyLetters.parse(keyboard.t9Letters.getValue()), english = english, semicolon = false, forTable = forTable, custom = custom)
     }
+    fun onTable(board: TableBoard, letters: NineKeyLetters, custom: String?) =
+        GroupedKeyboard(contextOf(), themeOf(), letters, { Keyboard.tableTap(board, it) }, semicolon = false, typist = SceneGroups.Typist.TABLE, custom = custom)
     return mapOf(
         TextKeyboard.Name to { c: String? -> TextKeyboard(contextOf(), themeOf(), c) },
         TextKeyboard.NameLuan17 to { c: String? -> TextKeyboard(contextOf(), themeOf(), c, board = TextKeyboard.LUAN17) },
@@ -694,6 +697,9 @@ internal fun keyboardMakers(contextOf: () -> Context, themeOf: () -> Theme): Map
         GroupedKeyboard.NameShuangpin14 to { c: String? -> GroupedKeyboard(contextOf(), themeOf(), NineKeyLetters.G14, Keyboard::shuangpin14Key, typist = SceneGroups.Typist.SHUANGPIN, custom = c) },
         T9Keyboard.ShuangpinName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = true, custom = c) },
         T9Keyboard.ShuangpinPlainName to { c: String? -> T9Keyboard(contextOf(), themeOf(), shuangpin = true, semicolon = false, custom = c) },
+        T9Keyboard.TableName to { c: String? -> nineKeys(english = false, c, forTable = true) },
+        GroupedKeyboard.NameTable14 to { c: String? -> onTable(TableBoard.KEYS14, NineKeyLetters.G14, c) },
+        GroupedKeyboard.NameTable18 to { c: String? -> onTable(TableBoard.KEYS18, NineKeyLetters.G18, c) },
         ZhuyinKeyboard.NameNine to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = true, custom = c) },
         ZhuyinKeyboard.NameFull to { c: String? -> ZhuyinKeyboard(contextOf(), themeOf(), nine = false, custom = c) },
         StrokeKeyboard.Name to { _: String? -> StrokeKeyboard(contextOf(), themeOf()) },
@@ -712,9 +718,9 @@ private fun customOf(name: String): String? = KeyboardNames.custom(name)?.substr
 
 /** The layout id of a letter keyboard by its name, the user's its own. */
 internal fun boardOf(name: String): String = customOf(name) ?: when (KeyboardNames.base(name)) {
-    T9Keyboard.Name, T9Keyboard.EnglishName, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName -> T9Keyboard.LAYOUT
-    GroupedKeyboard.Name14, GroupedKeyboard.NameShuangpin14 -> "k14"
-    GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NamePinyin18 -> "k18"
+    T9Keyboard.Name, T9Keyboard.EnglishName, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, T9Keyboard.TableName -> T9Keyboard.LAYOUT
+    GroupedKeyboard.Name14, GroupedKeyboard.NameShuangpin14, GroupedKeyboard.NameTable14 -> "k14"
+    GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NamePinyin18, GroupedKeyboard.NameTable18 -> "k18"
     TextKeyboard.NameLuan17 -> TextKeyboard.LUAN17
     ZhuyinKeyboard.NameNine -> "zhuyin-nine"
     ZhuyinKeyboard.NameFull -> "zhuyin"
@@ -735,6 +741,9 @@ internal fun nameOf(layout: ImKeyboards.Layout, scheme: ShuangpinScheme = Shuang
     ImKeyboards.Layout.ZHUYIN_FULL -> ZhuyinKeyboard.NameFull
     ImKeyboards.Layout.ENGLISH_NINE -> T9Keyboard.EnglishName
     ImKeyboards.Layout.STROKE -> StrokeKeyboard.Name
+    ImKeyboards.Layout.TABLE18 -> GroupedKeyboard.NameTable18
+    ImKeyboards.Layout.TABLE14 -> GroupedKeyboard.NameTable14
+    ImKeyboards.Layout.TABLE_NINE -> T9Keyboard.TableName
 }
 
 /**

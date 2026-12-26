@@ -998,7 +998,7 @@
     <string name="english_keyboard">鍵盤</string>
     <string name="english_keyboard_summary">螢幕上打英文用的鍵盤。實體鍵盤仍按字母打。</string>
     <string name="table_keyboard">鍵盤</string>
-    <string name="table_keyboard_summary">螢幕上打所有碼表輸入法用的鍵盤：全鍵盤，或給碼表打開的自訂佈局。</string>
+    <string name="table_keyboard_summary">螢幕上打這個碼表用的鍵盤。實體鍵盤仍按全鍵盤打。</string>
     <string name="handwriting">手寫</string>
     <string name="handwriting_not_here">這裡不能手寫：英文和密碼框裡沒有手寫</string>
     <string name="handwriting_not_on_these">這裡不能手寫：數字、符號、表情、快速輸入、Unicode 和反查裡沒有手寫</string>
@@ -2310,10 +2310,9 @@
     <string name="layout_finding_gap_look">空位（gap）的 look=、class= 不起作用</string>
     <string name="layout_finding_backspace_top">backspace-top 只在展開候選右邊那一列成立，這塊鍵盤上一直不成立</string>
     <string name="layout_finding_expanded_bottom">filter-… 開關和 action:filter-… 只在展開候選底欄起作用，這塊鍵盤上沒用</string>
-    <string name="layout_finding_table_none">缺 %1$s 鍵，碼表不能用；拼音、雙拼、英文能用</string>
-    <string name="layout_finding_table_some">缺 %2$s 鍵，%1$s不能用，還用全鍵盤</string>
-    <string name="layout_use_tables_part">%1$s（%2$s，還用全鍵盤）</string>
-    <string name="layout_use_table_lacks">%1$s缺 %2$s</string>
+    <string name="layout_finding_table_none">缺 %1$s 鍵，碼表不能用</string>
+    <string name="layout_finding_table_some">缺 %2$s 鍵，%1$s不能用</string>
+    <string name="layout_use_table_lacks">缺 %1$s 鍵</string>
     <string name="layout_finding_row_wide">這一行的鍵加起來比整行寬，按比例壓窄到放得下</string>
     <string name="layout_finding_full_lacks">數字鍵盤缺 %1$s：數字框裡打不出來（比如金額的負號、小數點）</string>
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>

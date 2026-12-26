@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
+import org.fcitx.fcitx5.android.data.prefs.TableKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -62,7 +63,7 @@ class KeyboardPickerUatTest {
 
     private fun start(): KeyboardHarness = KeyboardHarness().also {
         harness = it
-        it.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, entry(InputMethodCatalog.SHUANGPIN), entry(InputMethodCatalog.WUBI))
+        it.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH, entry(InputMethodCatalog.SHUANGPIN), entry(InputMethodCatalog.WUBI), entry(InputMethodCatalog.STROKE))
         it.api.enabledIme = it.api.availableIme
         it.start()
     }
@@ -149,8 +150,10 @@ class KeyboardPickerUatTest {
         assertEquals(ShuangpinKeyboard.Keys18, keyboard.shuangpinKeyboard.getValue())
         h.start()
         switchTo(entry(InputMethodCatalog.WUBI))
-        statusArea()
-        assertFalse(h.texts(h.inputView).toString(), s(R.string.shortcut_choose_keyboard) in h.texts(h.inputView))
+        // each table's own
+        val four = listOf(R.string.pinyin_keyboard_full, R.string.keyboard_18, R.string.pinyin_keyboard_14, R.string.keyboard_nine).map(::s)
+        assertEquals(four to s(R.string.pinyin_keyboard_full), picked(R.string.keyboard_18))
+        assertEquals(TableKeyboard.Keys18, keyboard.imKeyboards().let { TableKeyboard.of(it.of(InputMethodCatalog.WUBI)) })
     }
 
     @Test
@@ -168,7 +171,7 @@ class KeyboardPickerUatTest {
         h.menuPick(s(R.string.keyboard_nine))
         assertEquals(PinyinKeyboard.NineKeys, keyboard.pinyinKeyboard.getValue())
         h.start()
-        switchTo(entry(InputMethodCatalog.WUBI))
+        switchTo(entry(InputMethodCatalog.STROKE))
         h.idle()
         h.relayout()
         assertFalse(KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.shortcut_choose_keyboard) })

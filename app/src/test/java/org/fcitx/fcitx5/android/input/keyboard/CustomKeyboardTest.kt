@@ -106,7 +106,7 @@ class CustomKeyboardTest {
         prefs.pinyinKeyboard.setValue(prefs.pinyinKeyboard.defaultValue)
         prefs.englishKeyboard.setValue(prefs.englishKeyboard.defaultValue)
         prefs.shuangpinKeyboard.setValue(prefs.shuangpinKeyboard.defaultValue)
-        listOf(prefs.pinyinKeyboardLayout, prefs.shuangpinKeyboardLayout, prefs.englishKeyboardLayout, prefs.tableKeyboardLayout).forEach { it.setValue("") }
+        listOf(prefs.pinyinKeyboardLayout, prefs.shuangpinKeyboardLayout, prefs.englishKeyboardLayout, prefs.tableKeyboardLayout).plus(prefs.eachTableKeyboard.values).plus(prefs.eachTableKeyboardLayout.values).forEach { it.setValue("") }
         prefs.keyboardLayoutsOffered.setValue("")
     }
 
@@ -491,18 +491,21 @@ class CustomKeyboardTest {
     // an input start asks the layouts as last listed: no file read for it
     @Test
     fun anInputStartAsksTheLayoutsAsLastListed() {
-        val wubi = InputMethodCatalog.TABLES.keys.first { InputMethodCatalog.hasTableKeys(it) }
-        val picker = KeyboardPicker(context) { wubi }
-        assertEquals("abcdefghijklmnopqrstuvwxyz;,.", own("my-qwerty")!!.tableKeys)
+        assertTrue("五笔's own four", KeyboardPicker(context) { InputMethodCatalog.WUBI }.offers())
+        // 双拼 under 乱序17, whose keyboard is one: the user's alone
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        val picker = KeyboardPicker(context) { InputMethodCatalog.SHUANGPIN }
+        File(dir, "uat-luan17.xml").writeText(fixture("layouts/uat-luan17-1.0.layout").readText())
+        CustomKeyboards.forget("uat-luan17")
         // listed off the main thread; an earlier test's listing drained first, so none lands late
         CustomKeyboards.awaitListed()
         CustomKeyboards.relist()
         CustomKeyboards.awaitListed()
         prefs.setOfferedLayouts(OfferedLayouts.NONE)
-        assertFalse("listed but not turned on for the tables", picker.offers())
-        prefs.setOfferedLayouts(prefs.offeredLayouts().with(ImKeyboards.TABLE, "my-qwerty"))
+        assertFalse("listed but not turned on for 双拼", picker.offers())
+        prefs.setOfferedLayouts(prefs.offeredLayouts().with(InputMethodCatalog.SHUANGPIN, "uat-luan17"))
         assertTrue(picker.offers())
-        File(dir, "my-qwerty.xml").delete()
+        File(dir, "uat-luan17.xml").delete()
         assertTrue("as last listed", picker.offers())
         // the main thread's own listing (⋯ opened) is not what an input start asks
         assertTrue(CustomKeyboards.all().isEmpty())
@@ -523,7 +526,7 @@ class CustomKeyboardTest {
         // as 删除 does: the file, then each one's preference
         File(dir, "my-k18.xml").delete()
         CustomKeyboards.forget(mine.id)
-        after.forEach { (slot, k) -> prefs.setImKeyboard(ImKeyboards.imOf(slot), k) }
+        after.forEach { (slot, k) -> prefs.setImKeyboard(slot, k) }
         val chosen = prefs.imKeyboards()
         assertEquals(ImKeyboard.KEYS18, chosen.of(InputMethodCatalog.PINYIN))
         assertEquals(ImKeyboard.KEYS18, chosen.of(InputMethodCatalog.SHUANGPIN))

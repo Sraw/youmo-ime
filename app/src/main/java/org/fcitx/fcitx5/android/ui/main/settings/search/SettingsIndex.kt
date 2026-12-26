@@ -203,10 +203,7 @@ object SettingsIndex {
         fun text(@StringRes id: Int) = if (id == 0) "" else context.getString(id)
         fun setting(title: String, summary: String, key: String, via: String?) = Row(title, summary, key, via, path, "pref:$key", Kind.SETTING)
         for (item in items) when (item) {
-            // else five 「键盘」 results would open a page without it. Off the main thread, where layouts may be read
-            is InputMethodSettings.TableKeyboard -> if (InputMethodSettings.tableKeyboardShown(context)) {
-                visit(setting(text(item.title), text(item.summary), item.key, item.via ?: via))
-            }
+            is InputMethodSettings.TableKeyboard -> visit(setting(text(item.title), text(item.summary), item.key, item.via ?: via))
             is InputMethodSettings.Toggle -> visit(setting(item.title(context), text(item.summary), item.key, item.via ?: via))
             is InputMethodSettings.Flags -> {
                 visit(setting(text(item.title), "", item.key, via))

@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.OfferedLayouts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.input.keyboard.forgetTheTestsLayouts
@@ -216,7 +217,7 @@ class LayoutListFragmentTest {
                 val keyboard = AppPrefs.getInstance().keyboard
                 assertEquals(st.s(R.string.layout_updated_in_use, "我的 2", st.s(R.string.layout_im_pinyin)), ShadowToast.getTextOfLatestToast())
                 val dialog = shownDialog(st)
-                assertEquals(st.s(R.string.layout_use_now, st.s(R.string.layout_im_shuangpin)), dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+                assertEquals(st.s(R.string.layout_im_shuangpin), dialog.listView.getItemAtPosition(0).toString())
                 press(st, dialog, DialogInterface.BUTTON_NEGATIVE)
                 assertEquals(ImKeyboard.CUSTOM, keyboard.imKeyboards().pinyin)
                 assertEquals(listOf("mine"), keyboard.offeredLayouts().of(InputMethodCatalog.PINYIN))
@@ -256,8 +257,8 @@ class LayoutListFragmentTest {
             assertEquals(OfferedLayouts.NONE, keyboard.offeredLayouts())
             // asked of every input method that can type on it, none ticked
             val dialog = shownDialog(st)
-            assertEquals(4, dialog.listView.count)
-            assertTrue((0 until 4).none { dialog.listView.isItemChecked(it) })
+            assertEquals(ImKeyboards.SLOTS.size, dialog.listView.count)
+            assertTrue(ImKeyboards.SLOTS.indices.none { dialog.listView.isItemChecked(it) })
         }
     }
 

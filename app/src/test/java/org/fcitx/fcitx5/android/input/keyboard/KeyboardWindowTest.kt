@@ -86,6 +86,7 @@ class KeyboardWindowTest {
     }
 
     @Test
+    @Uat("TBL-462")
     fun eachInputMethodShowsTheKeyboardChosenForIt() {
         val sp = ShuangpinScheme.ZIRANMA
         fun py(k: ImKeyboard) = lettersOf(InputMethodCatalog.PINYIN, ImKeyboards.Chosen(pinyin = k), sp)
@@ -109,6 +110,11 @@ class KeyboardWindowTest {
         assertEquals(T9Keyboard.EnglishName, en(ImKeyboard.NINE_KEYS))
         val all = ImKeyboards.Chosen(ImKeyboard.NINE_KEYS, ImKeyboard.KEYS18, ImKeyboard.NINE_KEYS)
         assertEquals(TextKeyboard.Name, lettersOf(InputMethodCatalog.WUBI, all, sp))
+        val tables = all.copy(tables = mapOf(InputMethodCatalog.WUBI to ImKeyboard.KEYS18, InputMethodCatalog.CANGJIE to ImKeyboard.KEYS14, InputMethodCatalog.ERBI to ImKeyboard.NINE_KEYS))
+        assertEquals(
+            listOf(GroupedKeyboard.NameTable18, GroupedKeyboard.NameTable14, T9Keyboard.TableName, TextKeyboard.Name),
+            listOf(InputMethodCatalog.WUBI, InputMethodCatalog.CANGJIE, InputMethodCatalog.ERBI, InputMethodCatalog.ZIRANMA).map { lettersOf(it, tables, sp) },
+        )
         assertEquals(TextKeyboard.Name, lettersOf(InputMethodCatalog.ENGLISH, ImKeyboards.Chosen(pinyin = ImKeyboard.NINE_KEYS), sp))
     }
 
@@ -133,7 +139,7 @@ class KeyboardWindowTest {
     // kept in step with lettersOf
     @Test
     fun theTallCodeRowGoesWithTheGroupedLetters() {
-        val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine, TextKeyboard.NameLuan17)
+        val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine, TextKeyboard.NameLuan17, GroupedKeyboard.NameTable18, GroupedKeyboard.NameTable14)
         for (layout in ImKeyboards.Layout.entries) {
             assertEquals("$layout", nameOf(layout) in grouped, RustCodeRowHeight.showsStrip(layout))
         }

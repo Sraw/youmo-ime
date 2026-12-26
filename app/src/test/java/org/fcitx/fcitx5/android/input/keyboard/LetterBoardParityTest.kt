@@ -7,6 +7,9 @@ package org.fcitx.fcitx5.android.input.keyboard
 import android.os.SystemClock
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
@@ -14,6 +17,9 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.runtime.TableBoard
+import org.fcitx.fcitx5.android.engine.table.KeyLabels
+import org.fcitx.fcitx5.android.engine.table.TableKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener.Source
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.ui.main.settings.PlaceholderStrings
@@ -45,9 +51,10 @@ class LetterBoardParityTest {
     private val own = rows.single { it[0] == "own" }[1].split(',')
 
     @Test
+    @Uat("TBL-462", "TBL-463")
     fun theSharedLetterBoardSendsWhatTheAppsKeyboardsDo() {
         val kinds = rows.groupBy { it[0] }
-        assertEquals(setOf("group", "own", "run", "pick", "zhuyin", "typing"), kinds.keys)
+        assertEquals(setOf("group", "own", "run", "pick", "zhuyin", "typing", "table", "table-pick"), kinds.keys)
         for (row in rows) {
             val sent = when (row[0]) {
                 "group" -> said(tapped(row[1], row[2], row[3]))
@@ -55,6 +62,8 @@ class LetterBoardParityTest {
                 "pick" -> picked(row[1], row[2], row[3] == "s")
                 "zhuyin" -> said(zhuyin(row[1] == "ZhuyinNine", row[2].removePrefix("action:"), row[3], row[4] == "c"))
                 "typing" -> typing(row[1])
+                "table" -> onTable(row[1], composing = row[3] == "c").tapped(row[2])
+                "table-pick" -> said(TableOnKeys({ TABLES.getValue(row[1]).first }) {}.sent(KeyAction.HostKeyAction(row[2]), Source.Popup))
                 else -> continue
             }
             assertEquals(row.toString(), row.last(), sent)
@@ -165,10 +174,36 @@ class LetterBoardParityTest {
         }
     }
 
+    /** 二笔's keyboards themselves, the engine having said its table reads the marks. */
+    private inner class OnTable(val keyboard: BaseKeyboard) {
+        private val sent = ArrayList<String>()
+
+        init {
+            keyboard.keyActionListener = KeyActionListener { action, _ -> sent += said(action) }
+        }
+
+        fun tapped(key: String): String {
+            sent.clear()
+            keyboard.shownKeys().first { it.id == key }.click()
+            return sent.single()
+        }
+    }
+
+    private val onTables = HashMap<Pair<String, Boolean>, OnTable>()
+
+    private fun onTable(board: String, composing: Boolean) = onTables.getOrPut(board to composing) {
+        EngineState.tableKeyboardState.value = TableKeyboard(InputMethodCatalog.ERBI, ";,.".toSet(), lookingUp = false, KeyLabels.NONE, null)
+        val keyboard = keyboardMakers({ PlaceholderStrings(RuntimeEnvironment.getApplication()) }, { TestThemes.PixelLight })
+            .getValue(TABLES.getValue(board).second)(null)
+        keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.ERBI, "二笔", "", "二", "zh_CN"))
+        OnTable(keyboard.laidOut()).also { (keyboard as? T9Keyboard)?.show(T9State(composing = composing)) }
+    }
+
     private fun typing(board: String): String {
         val context = PlaceholderStrings(RuntimeEnvironment.getApplication())
         val theme = TestThemes.PixelLight
         val keyboard: TypingKeys = when (board) {
+            "Table18", "Table14", "TableNine" -> return typed(onTable(board, composing = false).keyboard as TypingKeys)
             "Pinyin14" -> GroupedKeyboard(context, theme).laidOut()
             "Pinyin18" -> GroupedKeyboard(context, theme, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false).laidOut()
             "Shuangpin14" -> GroupedKeyboard(context, theme, NineKeyLetters.G14, Keyboard::shuangpin14Key).laidOut()
@@ -176,6 +211,10 @@ class LetterBoardParityTest {
             "ZhuyinNine", "ZhuyinFull" -> ZhuyinKeyboard(context, theme, nine = board == "ZhuyinNine").laidOut()
             else -> T9Keyboard(context, theme, english = board == "EnglishNine", shuangpin = board == "ShuangpinNine", semicolon = false).laidOut()
         }
+        return typed(keyboard)
+    }
+
+    private fun typed(keyboard: TypingKeys): String {
         return keyboard.typingKeys().map { (c, key) -> "${key.id}=U+%04X".format(c.code) }.distinct().sorted().joinToString(" ")
     }
 
@@ -197,6 +236,11 @@ class LetterBoardParityTest {
         if (name == "zhuyin-slot") ZhuyinKeyboard.slotAction(composing) else ZhuyinKeyboard.placeholder(name, label, nine)
 
     private companion object {
+        val TABLES = mapOf(
+            "Table18" to (TableBoard.KEYS18 to GroupedKeyboard.NameTable18),
+            "Table14" to (TableBoard.KEYS14 to GroupedKeyboard.NameTable14),
+            "TableNine" to (TableBoard.NINE to T9Keyboard.TableName),
+        )
         val SESSIONS = mapOf(
             "Pinyin14" to InputMethodCatalog.PINYIN_KEYS,
             "Pinyin18" to InputMethodCatalog.PINYIN_KEYS18,

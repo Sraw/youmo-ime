@@ -397,7 +397,7 @@ object ThemeLayoutsToList {
         val panels = chosen.entries.associate { (panel, id) -> panel.family to id.takeUnless { PanelLayouts.missing(panel, chosen, listed) }.orEmpty() }
         // the 双拼 scheme was read seconds before as the engine started
         val plan = ThemeLayoutSwitch.plan(keyboard.imKeyboards(), EngineState.shuangpinScheme, panels, shown?.file, other?.file, read.map { it.first }, RustImKeyboards)
-        plan.slots.forEach { (slot, id) -> keyboard.setImKeyboard(ImKeyboards.imOf(slot), ImKeyboard.CUSTOM, id) }
+        plan.slots.forEach { (slot, id) -> keyboard.setImKeyboard(slot, ImKeyboard.CUSTOM, id) }
         plan.panels[ThemeLayoutSwitch.NUMBER]?.let { keyboard.numberKeyboardLayout.setValue(it) }
         plan.panels[ThemeLayoutSwitch.SYMBOLS]?.let { keyboard.symbolsPanelLayout.setValue(it) }
         val own = read.associate { (m, l) -> m to l.done.own }
@@ -423,7 +423,7 @@ object ThemeLayoutsToList {
         val separator = ctx.getString(R.string.layout_list_separator)
         val lines = plan.uses.entries.groupBy { it.key.pack }.map { (pack, uses) ->
             val names = uses.joinToString(separator) { own[it.key] ?: it.key.choice.name }
-            val users = uses.flatMap { it.value }.distinct().joinToString(separator) { userName(ctx, it) }
+            val users = uses.flatMap { it.value }.map { userName(ctx, it) }.distinct().joinToString(separator)
             ctx.getString(R.string.theme_layouts_in_use, pack, names, users)
         }.toMutableList()
         if (lines.isEmpty()) return ""

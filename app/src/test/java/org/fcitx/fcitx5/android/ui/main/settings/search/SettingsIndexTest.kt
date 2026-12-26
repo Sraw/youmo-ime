@@ -40,9 +40,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -54,9 +52,6 @@ import java.util.Locale
 // the real application initialises the AppPrefs the nine keys' and English pages read
 @Config(application = FcitxApplication::class)
 class SettingsIndexTest {
-
-    @get:Rule
-    val folder = TemporaryFolder()
 
     private fun context(): Context = PlaceholderStrings(RuntimeEnvironment.getApplication())
 
@@ -151,40 +146,18 @@ class SettingsIndexTest {
         for (table in InputMethodCatalog.TABLES.keys) {
             val on = all.filter { (it.target.route as? SettingsRoute.InputMethodConfig)?.uniqueName == table }
             assertEquals(table, 1, on.count { it.target.key == null })
-            // the tables' keyboard hidden unless a user layout has the tables' keys: else five results opened a page without it
-            assertEquals(table, keysOn(ctx, table) - InputMethodSettings.SHARED_LINK - AppPrefs.TABLE_KEYBOARD_LAYOUT, on.mapNotNull { it.target.key }.toSet())
+            assertEquals(table, keysOn(ctx, table) - InputMethodSettings.SHARED_LINK, on.mapNotNull { it.target.key }.toSet())
         }
     }
 
     @Test
     @Uat("ST-194")
-    fun theTablesKeyboardIsFoundWhileALayoutOfTheUsersOnForThemHasItsKeys() {
+    fun eachTablesKeyboardIsFound() {
         val ctx = context()
-        val dirWas = CustomKeyboards.dir
-        val dir = File(folder.root, "layouts").apply { mkdirs() }
-        CustomKeyboards.dir = { dir }
-        try {
-            fun found() = entries(ctx).filter { it.target.key == AppPrefs.TABLE_KEYBOARD_LAYOUT }
-                .map { (it.target.route as SettingsRoute.InputMethodConfig).uniqueName }.sorted()
-            assertEquals("none of the user's", emptyList<String>(), found())
-            val qwerty = BuiltInLayouts(ctx).text("qwerty")!!
-            File(dir, "my-qwerty.xml").writeText(qwerty.replaceFirst("id=\"qwerty\"", "id=\"my-qwerty\" based-on=\"qwerty\""))
-            CustomKeyboards.forget("my-qwerty")
-            assertEquals("abcdefghijklmnopqrstuvwxyz;,.", CustomKeyboards.choice("my-qwerty")!!.tableKeys)
-            assertEquals("not turned on for the tables", emptyList<String>(), found())
-            val keyboard = AppPrefs.getInstance().keyboard
-            keyboard.setOfferedLayouts(keyboard.offeredLayouts().with(ImKeyboards.TABLE, "my-qwerty"))
-            assertEquals("the tables' pages", InputMethodCatalog.TABLES.keys.sorted(), found())
-            for (table in InputMethodCatalog.TABLES.keys) {
-                assertTrue(table, AppPrefs.TABLE_KEYBOARD_LAYOUT in keysOn(ctx, table))
-                assertTrue(table, pageOf(ctx, table).findPreference<Preference>(AppPrefs.TABLE_KEYBOARD_LAYOUT)!!.isVisible)
-            }
-            File(dir, "my-qwerty.xml").delete()
-            CustomKeyboards.forget("my-qwerty")
-            assertEquals("gone", emptyList<String>(), found())
-        } finally {
-            AppPrefs.getInstance().keyboard.keyboardLayoutsOffered.setValue("")
-            forgetTheTestsLayouts(dirWas)
+        val found = entries(ctx).filter { it.target.key == AppPrefs.TABLE_KEYBOARD_LAYOUT }.map { (it.target.route as SettingsRoute.InputMethodConfig).uniqueName }
+        assertEquals("one a table's page", InputMethodCatalog.TABLES.keys.sorted(), found.sorted())
+        for (table in InputMethodCatalog.TABLES.keys) {
+            assertTrue(table, pageOf(ctx, table).findPreference<Preference>(AppPrefs.TABLE_KEYBOARD_LAYOUT)!!.isVisible)
         }
     }
 

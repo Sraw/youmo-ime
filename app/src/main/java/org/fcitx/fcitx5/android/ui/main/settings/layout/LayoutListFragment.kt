@@ -41,6 +41,7 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
@@ -63,6 +64,7 @@ import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
 import org.fcitx.fcitx5.android.scene.layout.KeyData
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
+import org.fcitx.fcitx5.android.scene.layout.TableKeys
 import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.settings.exportTo
@@ -349,14 +351,14 @@ class LayoutListFragment : Fragment() {
     internal fun sendBack(read: CustomChoice) {
         val prefs = AppPrefs.getInstance().keyboard
         RustImKeyboards.afterReplace(prefs.imKeyboards(), read.id, read, EngineState.shuangpinScheme).forEach { (slot, k) ->
-            prefs.setImKeyboard(ImKeyboards.imOf(slot), k)
+            prefs.setImKeyboard(slot, k)
         }
     }
 
     // only those still on it after [sendBack]: one sent back stays turned on, yet uses it no more
     private fun updated(ctx: Context, read: CustomChoice, name: String): String {
         val users = RustImKeyboards.usedBy(AppPrefs.getInstance().keyboard.imKeyboards(), read.id)
-            .filter { RustImKeyboards.usable(ImKeyboards.imOf(it), read, EngineState.shuangpinScheme) }
+            .filter { RustImKeyboards.usable(it, read, EngineState.shuangpinScheme) }
         if (users.isEmpty()) return ctx.getString(R.string.layout_updated, name)
         return ctx.getString(R.string.layout_updated_in_use, name, users.joinToString(ctx.getString(R.string.layout_list_separator)) { imName(ctx, it) })
     }
@@ -367,7 +369,7 @@ class LayoutListFragment : Fragment() {
         ctx.getString(
             R.string.layout_import_goes_back,
             it.keys.joinToString(separator) { slot -> imName(ctx, slot) },
-            it.entries.joinToString(separator) { (slot, k) -> ctx.getString(R.string.layout_goes_back, imName(ctx, slot), KeyboardLabels.builtInName(ctx, ImKeyboards.imOf(slot), k)) },
+            it.entries.joinToString(separator) { (slot, k) -> ctx.getString(R.string.layout_goes_back, imName(ctx, slot), KeyboardLabels.builtInName(ctx, slot, k)) },
         )
     }
 
@@ -454,7 +456,7 @@ class LayoutListFragment : Fragment() {
             val chosen = prefs.imKeyboards()
             val after = prefs.offeredLayouts(chosen).afterTicks(chosen, layout, scheme, slots, ticked, ask, RustImKeyboards)
             prefs.setOfferedLayouts(after.offered)
-            after.keyboards.forEach { (slot, k) -> prefs.setImKeyboard(ImKeyboards.imOf(slot), k, layout.id) }
+            after.keyboards.forEach { (slot, k) -> prefs.setImKeyboard(slot, k, layout.id) }
             reload()
         }
         if (ask && slots.size == 1) {
@@ -465,7 +467,7 @@ class LayoutListFragment : Fragment() {
                 .owned()
             return
         }
-        val rows = slots.map { rowName(ctx, it, layout) }
+        val rows = names
         val checked = BooleanArray(slots.size) { !ask && slots[it] in on }
         AlertDialog.Builder(ctx)
             .setTitle(if (ask) ctx.getString(R.string.layout_use_now_many) else ctx.getString(R.string.layout_use_title, layout.name))
@@ -474,22 +476,21 @@ class LayoutListFragment : Fragment() {
             .setNegativeButton(if (ask) R.string.layout_use_no else android.R.string.cancel, null)
             .show()
             .also(::own)
-            .apply { sayTableRefused(listView, layout) }
+            .apply { sayTablesRefused(listView, layout) }
     }
 
-    private fun rowName(ctx: Context, slot: String, layout: CustomChoice): String =
-        if (slot == ImKeyboards.TABLE) LayoutTexts.tablesName(ctx, imName(ctx, slot), layout) else imName(ctx, slot)
-
-    private fun sayTableRefused(list: ListView, layout: CustomChoice) {
-        val lacks = ImKeyboards.tableLacks(ImKeyboards.imOf(ImKeyboards.TABLE), layout)
-        if (lacks.isNotEmpty()) list.addFooterView(refusedRow(list, lacks), null, false)
+    private fun sayTablesRefused(list: ListView, layout: CustomChoice) {
+        for (table in InputMethodCatalog.TABLES.keys) {
+            val lacks = ImKeyboards.tableLacks(table, layout)
+            if (lacks.isNotEmpty()) list.addFooterView(refusedRow(list, table, lacks), null, false)
+        }
     }
 
     // a row that cannot be ticked, with why
-    private fun refusedRow(list: ListView, lacks: String): View =
+    private fun refusedRow(list: ListView, table: String, lacks: String): View =
         (layoutInflater.inflate(android.R.layout.simple_list_item_multiple_choice, list, false) as TextView).apply {
             val ctx = list.context
-            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, ImKeyboards.TABLE), LayoutTexts.tableNone(ctx, lacks))
+            text = ctx.getString(R.string.layout_use_greyed, imName(ctx, table), ctx.getString(R.string.layout_use_table_lacks, TableKeys.said(lacks)))
             isEnabled = false
         }
 
@@ -553,7 +554,7 @@ class LayoutListFragment : Fragment() {
         } else {
             val users = after.keys.joinToString(separator) { imName(ctx, it) }
             val back = after.entries.joinToString(separator) { (slot, k) ->
-                ctx.getString(R.string.layout_goes_back, imName(ctx, slot), KeyboardLabels.builtInName(ctx, ImKeyboards.imOf(slot), k))
+                ctx.getString(R.string.layout_goes_back, imName(ctx, slot), KeyboardLabels.builtInName(ctx, slot, k))
             }
             ctx.getString(R.string.delete_layout_in_use, entry.name, users, back)
         }
@@ -568,7 +569,7 @@ class LayoutListFragment : Fragment() {
                     if (gone) {
                         CustomKeyboards.forget(entry.id)
                         RustImKeyboards.afterDelete(prefs.imKeyboards(), entry.id, null, scheme).keys.forEach { slot ->
-                            after[slot]?.let { prefs.setImKeyboard(ImKeyboards.imOf(slot), it) }
+                            after[slot]?.let { prefs.setImKeyboard(slot, it) }
                         }
                         PanelLayouts.usedBy(prefs.panelLayouts(), entry.id).forEach { prefs.panelLayout(it).setValue("") }
                         prefs.setOfferedLayouts(prefs.offeredLayouts().withoutAnywhere(entry.id))
@@ -583,14 +584,12 @@ class LayoutListFragment : Fragment() {
             .owned()
     }
 
-    private fun imName(ctx: Context, slot: String): String = ctx.getString(
-        when (slot) {
-            InputMethodCatalog.PINYIN -> R.string.layout_im_pinyin
-            InputMethodCatalog.SHUANGPIN -> R.string.layout_im_shuangpin
-            InputMethodCatalog.ENGLISH -> R.string.layout_im_english
-            else -> R.string.layout_im_table
-        },
-    )
+    private fun imName(ctx: Context, slot: String): String = when (slot) {
+        InputMethodCatalog.PINYIN -> ctx.getString(R.string.layout_im_pinyin)
+        InputMethodCatalog.SHUANGPIN -> ctx.getString(R.string.layout_im_shuangpin)
+        InputMethodCatalog.ENGLISH -> ctx.getString(R.string.layout_im_english)
+        else -> InputMethodNames.of(ctx, slot, slot)
+    }
 
     private fun usedBy(ctx: Context, card: Item.Card): String? {
         if (card.panel != null) {

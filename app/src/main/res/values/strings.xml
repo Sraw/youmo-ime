@@ -1024,7 +1024,7 @@
     <string name="english_keyboard">Keyboard</string>
     <string name="english_keyboard_summary">The on-screen keyboard English is typed on. A hardware keyboard still types letters.</string>
     <string name="table_keyboard">Keyboard</string>
-    <string name="table_keyboard_summary">The on-screen keyboard every table input method is typed on: the full keyboard, or a layout of your own turned on for them.</string>
+    <string name="table_keyboard_summary">The on-screen keyboard this table is typed on. A hardware keyboard still types the full keyboard.</string>
     <string name="handwriting">Handwriting</string>
     <string name="handwriting_not_here">Handwriting isn\'t available here: not in English nor a password field</string>
     <string name="handwriting_not_on_these">Handwriting isn\'t available here: not on numbers, symbols or emoji, nor in quick input, Unicode or a pinyin lookup</string>
@@ -2349,10 +2349,9 @@
     <string name="layout_finding_gap_look">look= and class= of a gap do nothing</string>
     <string name="layout_finding_backspace_top">backspace-top holds only in the expanded candidates\' side column: on this board it is always off</string>
     <string name="layout_finding_expanded_bottom">filter-… flags and action:filter-… work only on the expanded candidates\' bar: on this board they do nothing</string>
-    <string name="layout_finding_table_none">no %1$s key: code tables can\'t use it; pinyin, double pinyin and English can</string>
-    <string name="layout_finding_table_some">no %2$s key: %1$s can\'t use it and keeps the full keyboard</string>
-    <string name="layout_use_tables_part">%1$s (%2$s: full keyboard kept)</string>
-    <string name="layout_use_table_lacks">%1$s: no %2$s</string>
+    <string name="layout_finding_table_none">no %1$s key: code tables can\'t use it</string>
+    <string name="layout_finding_table_some">no %2$s key: %1$s can\'t use it</string>
+    <string name="layout_use_table_lacks">no %1$s key</string>
     <string name="layout_finding_row_wide">The keys of this row are wider together than the row: narrowed to fit</string>
     <string name="layout_finding_full_lacks">The number keyboard lacks %1$s: number fields cannot take it (an amount\'s minus, a decimal point)</string>
     <string name="layout_finding_bottom_left">The bottom left is usually %1$s (as in the app’s)</string>

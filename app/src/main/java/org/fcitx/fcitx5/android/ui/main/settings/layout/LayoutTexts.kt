@@ -82,7 +82,7 @@ object LayoutTexts {
             // an app key and its board by the name its key page has
             "held-letters" -> ctx.getString(R.string.layout_finding_held_letters, a.getOrElse(0) { "" }, spaced(ctx, appBoard(ctx, a.getOrElse(1) { "" })))
             "held-popups" -> ctx.getString(R.string.layout_finding_held_popups, spaced(ctx, appBoard(ctx, a.getOrElse(0) { "" })))
-            "table-none" -> tableNone(ctx, a.getOrElse(0) { "" })
+            "table-none" -> ctx.getString(R.string.layout_finding_table_none, TableKeys.said(a.getOrElse(0) { "" }))
             "table-some" -> ctx.getString(R.string.layout_finding_table_some, InputMethodNames.of(ctx, a.getOrElse(0) { "" }, a.getOrElse(0) { "" }), TableKeys.said(a.getOrElse(1) { "" }))
             // [pad, items]: the one pad, every number field's
             "pad-lacks" -> ctx.getString(R.string.layout_finding_full_lacks, a.getOrElse(1) { "" })
@@ -92,19 +92,6 @@ object LayoutTexts {
             else -> string(f.key)?.let { ctx.getString(it, *Array(ARGS) { i -> a.getOrElse(i) { "" } }) }
                 ?: (f.key + a.joinToString("") { " $it" })
         }
-    }
-
-    /** Said of the tables' greyed row in 用在… too. */
-    fun tableNone(ctx: Context, lacks: String): String = ctx.getString(R.string.layout_finding_table_none, TableKeys.said(lacks))
-
-    /** The tables' row in 用在… ([name]), naming those that keep the full keyboard and what they lack. */
-    fun tablesName(ctx: Context, name: String, layout: CustomChoice): String {
-        val lacking = TableKeys.TABLES.keys.map { it to ImKeyboards.tableLacks(it, layout) }.filter { it.second.isNotEmpty() }
-        if (lacking.isEmpty()) return name
-        val each = lacking.joinToString(ctx.getString(R.string.list_separator)) { (im, lacks) ->
-            ctx.getString(R.string.layout_use_table_lacks, InputMethodNames.of(ctx, im, im), TableKeys.said(lacks))
-        }
-        return ctx.getString(R.string.layout_use_tables_part, name, each)
     }
 
     // [what, items]: what the board does without it; one number pad left, so no pad is named

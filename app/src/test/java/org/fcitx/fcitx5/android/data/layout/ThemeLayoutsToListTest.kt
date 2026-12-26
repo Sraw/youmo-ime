@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeFilesManager
 import org.fcitx.fcitx5.android.data.theme.ThemePackFixture
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
@@ -111,7 +112,7 @@ class ThemeLayoutsToListTest : ThemePackFixture() {
         keyboard.shuangpinKeyboard.setValue(keyboard.shuangpinKeyboard.defaultValue)
         keyboard.englishKeyboard.setValue(keyboard.englishKeyboard.defaultValue)
         listOf(keyboard.pinyinKeyboardLayout, keyboard.shuangpinKeyboardLayout, keyboard.englishKeyboardLayout, keyboard.tableKeyboardLayout,
-            keyboard.numberKeyboardLayout, keyboard.symbolsPanelLayout, keyboard.keyboardLayoutsOffered).forEach { it.setValue("") }
+            keyboard.numberKeyboardLayout, keyboard.symbolsPanelLayout, keyboard.keyboardLayoutsOffered).plus(keyboard.eachTableKeyboard.values).plus(keyboard.eachTableKeyboardLayout.values).forEach { it.setValue("") }
         prefs.internal.themeLayoutsUnseen.setValue("")
         prefs.setStoredKeyLists(null)
         // a switch's notice left in EngineNotices' static sets would be dropped or said with another class's
@@ -153,7 +154,7 @@ class ThemeLayoutsToListTest : ThemePackFixture() {
         // 双拼 cannot be typed on 17 keys of other groups: the app's 18 keys, as 0.6.0 drew it
         assertEquals(ImKeyboard.KEYS18 to null, chosen(SHUANGPIN))
         // the tables drew the 26 keys too
-        assertEquals(ids.getValue("mint · 主题 26 键"), keyboard.tableKeyboardLayout.getValue())
+        for (table in InputMethodCatalog.TABLES.keys) assertEquals(table, ImKeyboard.CUSTOM to ids.getValue("mint · 主题 26 键"), chosen(table))
         // those switched in are listed in the keyboard choice; one only listed is not
         val offered = keyboard.offeredLayouts()
         assertEquals(listOf(k17id), offered.of(PINYIN))
