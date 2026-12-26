@@ -1597,6 +1597,15 @@ export class SceneLayout {
   readings(punctuation: Record<string, string>, swipes: string, caps: boolean, letters: boolean, up: boolean, down: boolean): Record<string, string>;
   /** A layout of the user's, its file's text, what it includes the app's. */
   static user(text: string): SceneLayout;
+  /** The app's board `name` with its panel's place; null for a board with none. */
+  static panel(name: string): SceneLayout | null;
+}
+
+/** The boards a theme brings layouts of, read as it is taken into use. */
+export class ThemeBoards {
+  constructor(dir: string);
+  /** Its board `name` or layout of that id; null where the app's is drawn. */
+  layout(name: string): SceneLayout | null;
 }
 
 /** A named key's built-in long-press list: each item's text and how it types (`key`, `as-is`, `keypad:<digit>`,
@@ -1729,6 +1738,16 @@ export function sceneTyped(uniqueName: string, field: string | null): string[];
  *  answer, its tag 0 followed by the popup's own tag (0: a scene). */
 export function scenePreview(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number,
   size: number | null): ArrayBuffer;
+
+/** scenePreview of what a swipe or a long press gives: words fitted, a character large. */
+export function scenePreviewWords(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, text: string, keyWidth: number): ArrayBuffer;
+
+/** A menu's cells' width, height and text size (tag 2: numbers), each cell its label and what it does. */
+export function sceneMenuKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[]): ArrayBuffer;
+
+/** A menu's cells in one row: order the labels' indices, the disabled faded. */
+export function sceneMenu(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[], commits: string[],
+  order: number[], selected: number, disabled: number[]): ArrayBuffer;
 
 /** A long press's keys' width, height and text size (popup tag 2: numbers) for labels in columns, within room px. */
 export function scenePopupKeys(theme: SceneTheme, envJson: string, measurer: SceneMeasurer, labels: string[],
@@ -2499,6 +2518,8 @@ export interface ThemeOpened {
   preview?: string;
   fromSkin: boolean;
   layouts: boolean;
+  /** How many of them; fewer made by placeTheme is to be told. */
+  boards: number;
 }
 
 export interface ThemeLayoutMade {

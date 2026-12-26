@@ -88,8 +88,8 @@ final class SceneTouches {
     private(set) var latest = 0
     #endif
 
-    // popups.rs's keys' least width, height and lift (pt)
-    private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0
+    // popups.rs's keys' least width, height and lift, a menu's lift (pt)
+    private static let keyMinWidth = 34.0, keyHeight = 40.0, lift = 6.0, menuLift = 52.0
     // Popups.menuKeys' cell of words (pt)
     private static let methodCell: CGFloat = 84
     // GlideInput's line (pt)
@@ -286,9 +286,9 @@ final class SceneTouches {
             let run = view.board == "Text" ? view.letterKeys?.peek(send: k.actions["send"] ?? "",
                                                                    time: KeyClock.now()) : nil
             bubble(t.key, k, run ?? bubbleText(k))
-        case .bubbleFirst: bubble(t.key, k, first(of: k).map { previewOf(k, $0.text) })
-        case let .bubbleCommand(command): bubble(t.key, k, CommandNames.all[command])
-        case let .bubbleText(text): bubble(t.key, k, text)
+        case .bubbleFirst: bubble(t.key, k, first(of: k).map { previewOf(k, $0.text) }, words: true)
+        case let .bubbleCommand(command): bubble(t.key, k, CommandNames.all[command], words: true)
+        case let .bubbleText(text): bubble(t.key, k, text, words: true)
         case .bubbleGone: bubbleGone(t.key)
         case .long: long(t.key, k)
         case let .menu(command, disabled, down):
@@ -509,6 +509,8 @@ final class SceneTouches {
     var shownPopup: (labels: [String], picked: Int?)? {
         popups.values.first.map { p in (p.labels, p.labels.indices.contains(Int(p.open.picked())) ? Int(p.open.picked()) : nil) }
     }
+    /// How wide each key or cell of it is, in px.
+    var shownCell: Double? { popups.values.first?.sizes.first }
     /// The keys whose bubble is up.
     var shownBubbles: Int { bubbles.count }
     var trailShown: Bool { trail.superlayer != nil }
@@ -516,13 +518,15 @@ final class SceneTouches {
 
     // MARK: bubbles and popups, over the keys and the bar
 
-    // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's
-    private func bubble(_ n: UInt32, _ k: KeyNode, _ text: String?) {
+    // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's; [words]: what a swipe
+    // gives, fitted where it is more than a character
+    private func bubble(_ n: UInt32, _ k: KeyNode, _ text: String?, words: Bool = false) {
         bubbleGone(n)
         guard let text, !text.isEmpty, let t = view.sceneTheme?.theme else { return }
         let b = k.bounds
         guard case let .scene(bubble)? = view.ask({
-            scenePreview(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width, size: nil)
+            words ? scenePreviewWords(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width)
+                : scenePreview(theme: t, env: view.envJson, measurer: view.measurer, text: text, keyWidth: b.width, size: nil)
         }) else { return }
         let width = Double(view.bounds.width * density)
         let left = min(max(b.centerX - bubble.width / 2, 0), max(0, width - bubble.width))
@@ -553,17 +557,17 @@ final class SceneTouches {
         let keys = PopupKeys(count: count, row: list.row, first: list.first, focus: list.focus, keyHeight: Int32(keyHeight),
                              lift: lift, outer: Self.box(outer), trigger: Self.box(k.bounds))
         guard case let .numbers(sizes)? = view.ask({
-            scenePopupKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels,
-                           columns: menu == nil ? keys.columns() : Int32(count), room: outer.width,
-                           minWidth: px(Self.keyMinWidth), height: keyHeight)
+            menu == nil ? scenePopupKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels,
+                                         columns: keys.columns(), room: outer.width, minWidth: px(Self.keyMinWidth), height: keyHeight)
+                : sceneMenuKeys(theme: t, env: view.envJson, measurer: view.measurer, labels: labels, commits: list.commits)
         }), sizes.count >= 3 else { return }
         let open = menu.map {
-            PopupOpen.menu(count: count, cellWidth: sizes[0], cellHeight: sizes[1], lift: lift + Int32(sizes[1]), start: $0.start,
+            PopupOpen.menu(count: count, cellWidth: sizes[0], cellHeight: sizes[1], lift: Int32(px(Self.menuLift)), start: $0.start,
                            down: $0.down, outer: Self.box(outer), trigger: Self.box(k.bounds), disabled: $0.disabled)
         } ?? keys.open(keyWidth: sizes[0])
         bubbleGone(n)
         closePopup(n)
-        let p = OpenPopup(items: list.items, labels: labels, commits: list.commits, open: open, sizes: sizes)
+        let p = OpenPopup(items: list.items, labels: labels, commits: list.commits, open: open, sizes: sizes, off: menu?.disabled)
         // over another finger's bubble
         p.layer.zPosition = 1
         popups[n] = p
@@ -582,8 +586,12 @@ final class SceneTouches {
     @discardableResult
     private func draw(_ p: OpenPopup) -> Bool {
         guard let t = view.sceneTheme?.theme, case let .scene(keys)? = view.ask({
-            scenePopup(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, rows: p.open.rows(),
-                       width: p.sizes[0], height: p.sizes[1], size: p.sizes[2], selected: p.open.picked())
+            if let off = p.off {
+                return sceneMenu(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, commits: p.commits,
+                                 order: p.open.rows().first ?? [], selected: p.open.selected(), disabled: off)
+            }
+            return scenePopup(theme: t, env: view.envJson, measurer: view.measurer, labels: p.labels, rows: p.open.rows(),
+                              width: p.sizes[0], height: p.sizes[1], size: p.sizes[2], selected: p.open.picked())
         }) else { return false }
         let l = layer(keys, left: Double(p.open.left()), top: Double(p.open.top()))
         quietly {
@@ -623,4 +631,6 @@ private struct OpenPopup {
     var commits: [String]
     var open: PopupOpen
     var sizes: [Double]
+    // a menu's faded cells; nil for a long press's keys
+    var off: [Int32]?
 }

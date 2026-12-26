@@ -1,10 +1,5 @@
 use super::*;
 use youmo_scene::built_in;
-use youmo_scene::engine::measure::{FixedMeasurer, Material};
-use youmo_scene::engine::scene_builder::SceneBuilder;
-use youmo_scene::json::env_json;
-use youmo_scene::layout::reader;
-use youmo_scene::theme::reader::theme_plain;
 
 fn said(id: &str, role: Option<&str>, label: Option<&str>, a11y: &str, states: &[u8]) -> KeySaid {
     KeySaid {
@@ -48,38 +43,6 @@ fn every_name_the_built_in_layouts_say_has_words() {
             let word = text[i + 6..].split('"').next().unwrap();
             let asked = if word == "a11y_key_panel_lock" { "a11y_key_panel_lock_on" } else { word };
             assert!(a11y_words::word(asked, false).is_some(), "{name}: {word}");
-        }
-    }
-}
-
-#[test]
-fn a_panels_layout_has_its_place_beside_all_its_keys() {
-    let pixel = theme_plain(built_in::theme("pixel").unwrap()).or_null().unwrap();
-    let theme = std::rc::Rc::new(pixel.variant(false));
-    let env = env_json::read(r#"{"width":1170.0,"height":780.0,"density":3.0}"#).or_null().unwrap();
-    let boards = [("Emoji", "emoji", 7), ("Emoticon", "emoticon", 7), ("EmojiSearch", "emoji-search", 28)];
-    for (board, file, keys) in boards.into_iter().chain([("Expanded", "expanded-side", 4)]) {
-        for top in [false, true] {
-            let text = panel_layout(board.into(), built_in::layout(file).unwrap().into(), top, String::new());
-            let layout = reader::layout(&text).or_null().expect(board);
-            let scene =
-                SceneBuilder::new(theme.clone(), &env, &FixedMeasurer, &Material, None).build(&layout, &Vec::new());
-            let scene = scene.or_null().expect(board);
-            assert_eq!(scene.keys.len(), keys, "{board}");
-            let place = &scene.slots.iter().find(|s| s.kind == "symbol-grid").expect(board).bounds;
-            let share = (place.width() * place.height()) / (1170.0 * 780.0);
-            let wanted = if board == "EmojiSearch" {
-                0.25
-            } else if board == "Expanded" {
-                0.85
-            } else {
-                0.75
-            };
-            assert!((share - wanted).abs() < 0.1, "{board} {share}");
-            if board == "Expanded" {
-                assert!(place.height() > 700.0 && scene.keys.iter().all(|k| k.bounds.left >= place.right - 1.0));
-                assert_eq!(scene.keys[0].id, if top { "backspace" } else { "page-up" });
-            }
         }
     }
 }
@@ -139,64 +102,4 @@ fn recent_picks_keep_to_the_habits_and_go_with_a_clear() {
     assert_eq!(recent_used(kept(), 2, "👍".into(), 30, true).unwrap().texts, ["🎉", "👍"]);
     assert_eq!(recent_cleared(kept(), 15).texts, ["😀"]);
     assert!(recent_cleared(kept(), 0).texts.is_empty());
-}
-
-// the bar a row across the page under the list and the column, its keys as Android's: tones or strokes by the flags,
-// 全 and × in the same places for each kind of input method, none while not typing
-// @Uat("PY-145")
-#[test]
-fn the_expanded_page_has_the_bar_under_the_list_and_its_keys() {
-    let pixel = theme_plain(built_in::theme("pixel").unwrap()).or_null().unwrap();
-    let theme = std::rc::Rc::new(pixel.variant(false));
-    let bar = built_in::layout("expanded-bottom").unwrap();
-    let text = panel_layout("Expanded".into(), built_in::layout("expanded-side").unwrap().into(), false, bar.into());
-    let layout = reader::layout(&text).or_null().expect("reads");
-    let scene = |input: &str| {
-        let env = env_json::read(&format!(r#"{{"width":1170.0,"height":780.0,"density":3.0,"input":{input}}}"#))
-            .or_null()
-            .unwrap();
-        SceneBuilder::new(theme.clone(), &env, &FixedMeasurer, &Material, None)
-            .build(&layout, &Vec::new())
-            .or_null()
-            .unwrap()
-    };
-    let tones = scene(r#"{"composing":true,"filterKinds":true,"filterStrokes":true,"filterTones":true}"#);
-    let ids = |s: &youmo_scene::scene::Scene| s.keys.iter().map(|k| k.id.clone()).collect::<Vec<_>>();
-    assert_eq!(
-        ids(&tones)[4..],
-        ["singles", "kind", "tone-1", "tone-2", "tone-3", "tone-4", "clear"].map(String::from)
-    );
-    let place = tones.slots.iter().find(|s| s.kind == "symbol-grid").unwrap().bounds;
-    let singles = tones.keys.iter().find(|k| k.id == "singles").unwrap().bounds;
-    let clear = tones.keys.iter().find(|k| k.id == "clear").unwrap().bounds;
-    assert!(singles.top >= place.bottom - 1.0 && singles.left < 1.0 && clear.right > 1169.0, "{singles:?} {clear:?}");
-    let low = singles.height() / place.height() * 4.0;
-    assert!((low - 0.8).abs() < 0.05, "{low}");
-    let ends = |s: &youmo_scene::scene::Scene| {
-        let at = |id: &str| s.keys.iter().find(|k| k.id == id).unwrap().bounds;
-        (at("singles").left < 1.0, at("clear").right > 1169.0)
-    };
-    let table = scene(r#"{"composing":true,"filterKinds":true,"filterStrokes":true,"filterSingles":true}"#);
-    assert_eq!(
-        ids(&table)[4..],
-        ["singles", "kind", "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "clear"].map(String::from)
-    );
-    let stroke = scene(r#"{"composing":true,"filterStrokes":true,"filterTones":true}"#);
-    assert_eq!(ids(&stroke)[4..], ["singles", "tone-1", "tone-2", "tone-3", "tone-4", "clear"].map(String::from));
-    let place = |s: &youmo_scene::scene::Scene| s.keys.iter().find(|k| k.id == "tone-1").unwrap().bounds.left;
-    assert_eq!(place(&stroke), place(&tones), "where they are beside 调/笔");
-    assert_eq!((ends(&table), ends(&stroke)), ((true, true), (true, true)));
-    assert_eq!(ids(&scene("{}")).len(), 4, "predicting: no key to filter by");
-    assert_eq!(
-        panel_layout("Expanded".into(), built_in::layout("expanded-side").unwrap().into(), false, String::new())
-            .matches("<row")
-            .count(),
-        4
-    );
-}
-
-#[test]
-fn a_bar_whose_row_tag_never_closes_is_none() {
-    assert_eq!(bar_row("<keyboard columns=\"10\"><row</row>>"), None);
-    assert!(bar_row("<keyboard columns=\"10\"><row><key width=\"2\"/></row></keyboard>").is_some());
 }

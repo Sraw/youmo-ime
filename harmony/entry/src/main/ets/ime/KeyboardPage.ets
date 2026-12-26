@@ -305,7 +305,7 @@ struct KeyboardPage {
 
   private buildFilters(): void {
     const theme = this.acts.theme;
-    const layout = this.filterLayout;
+    const layout = this.acts.ofTheme('expanded-bottom') ?? this.filterLayout;
     if (!this.expanded || this.filters === 0 || theme === undefined || layout === undefined || this.filterPxWidth <= 0 ||
       this.filterPxHeight <= 0) {
       return;
@@ -388,7 +388,7 @@ struct KeyboardPage {
   // ExpandedCandidateLayout.Keyboard: its page keys faded where the grid goes no further that way
   private buildSide(): void {
     const theme = this.acts.theme;
-    const layout = this.sideLayout;
+    const layout = this.acts.ofTheme('expanded-side') ?? this.sideLayout;
     if (!this.expanded || theme === undefined || layout === undefined || this.sidePxWidth <= 0 || this.sidePxHeight <= 0) {
       return;
     }
@@ -576,7 +576,7 @@ struct KeyboardPage {
     const p = this.style.split;
     const theme = this.acts.theme;
     const name = p?.areaKind === 'Pad' ? WIDE_PAD : p?.areaKind === 'Columns' ? WIDE_COLUMNS : '';
-    const layout = this.acts.layouts.get(name);
+    const layout = this.acts.ofTheme(name) ?? this.acts.layouts.get(name);
     if (layout === undefined || theme === undefined || this.widePx[0] <= 0 || this.widePx[1] <= 0) {
       this.wideScene = undefined;
       this.wideColumns = [];
@@ -989,6 +989,7 @@ struct KeyboardPage {
       });
       before?.release();
       this.themeKey = drawn.key;
+      this.acts.brings(own ? drawn.dir : undefined);
       ThemeSounds.use(drawn.key, () => theme.sounds());
       this.readySoundsDrawn();
       KEY_EFFECTS.stop();

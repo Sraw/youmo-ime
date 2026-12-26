@@ -1622,3 +1622,11 @@
 - **操作**：打 ni，按住第一个候选约 0.35 秒松手。改成「长」（0.45 秒），再同样按一次。
 - **预期**：「短」时弹出菜单；「长」时没有菜单，上屏那个候选。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 PanelsHarness.theLongPressDelayIsEveryonesAtTheNextField。
+
+### KB-531 [P2] 鸿蒙、iPhone：滑动弹出的菜单照主题画图标；键上设了长字，气泡不比键盘宽；「无边框」留着空格和回车
+- **前提**：B0，鸿蒙或 iPhone；A 的上滑设成一段 60 个字的文字。
+- **操作**：在 A 上上滑停住，看气泡；在空格上上滑停住，看弹出的一排；**按键边框** 选「无边框」，看自带主题和一个 4.0 主题包。
+- **预期**：气泡最多约五个字宽，字缩小、放不下的用省略号；空格上弹出全选、剪切、复制、粘贴、撤销五个图标（iPhone 只有剪切、复制、粘贴），用不了的变淡；自带主题的空格是一条、回车是个圆，主题包的键都没有键面。
+- **Rust**：board `a_long_words_bubble_is_no_wider_than_five_characters_or_the_key`、`every_edit_cell_has_an_icon_the_app_draws_and_a_method_its_name`；scene `no_border_told_by_the_key_style_alone_is_drawn_as_androids`。
+- **鸿蒙**：harness `KeyboardActs/aLongBubbleFitsAndTheMenuIsIcons`。
+- **iPhone**：`ThemeBoardsHarnessTests` 的 `testALongWordsBubbleIsNoWiderThanTheKeyboard`、`testTheEditMenuIsTheThemes`。

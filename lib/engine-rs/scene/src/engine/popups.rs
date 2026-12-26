@@ -114,6 +114,10 @@ use crate::theme::selector::Target;
 use crate::theme::shape_path::{TOLERANCE, rounded_outline};
 use crate::theme::values::{BUBBLE, Value};
 
+/// board's `preview_label`: the text and size a bubble has of the text given, the words' size and the least one, the key's
+/// width and the padding (px), as the last measures them.
+pub type FitWords = fn(&str, f64, f64, f64, f64, &mut dyn FnMut(&str, f64) -> f64) -> (String, f64);
+
 /// Kotlin `PopupBuilder`: a key's preview, its long press's keys and a menu, each its own scene.
 pub struct PopupBuilder<'a> {
     pub theme: &'a Theme,
@@ -254,6 +258,17 @@ impl PopupBuilder<'_> {
             vec![node("preview", "preview", face, bounds, States::new(), ops, text)],
             Vec::new(),
         )
+    }
+
+    pub fn preview_words(&self, text: &str, key_width: f64, fit: FitWords, asked: &dyn Fn() -> usize) -> Scene {
+        let (size, least) = self.words_size();
+        let (text, size) = fit(text, size, least, key_width, self.padding(), &mut |t, px| {
+            let before = asked();
+            let width = self.preview_width(t, px);
+            // one not known yet as too wide, so the shorter ones are asked for with it, not a round each
+            if asked() > before { f64::INFINITY } else { width }
+        });
+        self.preview(&text, key_width, Some(size))
     }
 
     fn bubble(&self, head: &Rect, look: &KeyLook<'_>, s: f64, w: f64) -> Shape {

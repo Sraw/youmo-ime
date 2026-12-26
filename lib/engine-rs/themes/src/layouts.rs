@@ -1,7 +1,7 @@
 //! A theme's boards as the user's own layouts (Kotlin `CustomLayouts.fromPack`), for a platform that keeps those.
 
 use crate::APP_VERSION;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -9,7 +9,9 @@ use youmo_backup::PACK_LAYOUTS;
 use youmo_scene::kt::OMap;
 use youmo_scene::layout::check::{self, Sources};
 use youmo_scene::layout::key_data::LISTED;
+use youmo_scene::layout::model::{Layout, Part, Row};
 use youmo_scene::layout::pack_layouts::{self, Converted};
+use youmo_scene::layout::reader;
 use youmo_scene::parsed::{Parsed, safely};
 use youmo_scene::theme::Theme;
 
@@ -27,6 +29,8 @@ pub struct Layouts {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Made {
     pub id: String,
+    /// the board it is of: `qwerty`
+    pub board: String,
     pub name: String,
     pub text: String,
     /// `pack_layouts::hash` of `text`, to be handed back in [Layouts::made]
@@ -100,6 +104,7 @@ pub(crate) fn made(
                 hash: pack_layouts::hash(&text),
                 name: check::plain(&name),
                 commits: commits.len(),
+                board: board.clone(),
                 lacks: problems.iter().filter(|p| p.key == "lacks").count(),
                 id,
                 text,
@@ -108,6 +113,59 @@ pub(crate) fn made(
         }
     }
     Ok((made, not))
+}
+
+/// The theme's boards the user does not pick among their own ([LISTED]), drawn while it is in use.
+#[derive(Debug, Default)]
+pub(crate) struct Drawn {
+    /// their ids, in the files' order
+    pub used: Vec<String>,
+    /// actions in them that type a text written there
+    pub commits: usize,
+    /// what they write of a key held or swiped, which is the app's to say
+    pub ignored: usize,
+    /// those the app's stands for, and a fragment no board includes
+    pub refused: Vec<String>,
+}
+
+/// [listed]: the ids of the boards made the user's layouts.
+pub(crate) fn drawn(dir: &Path, listed: &[&str]) -> io::Result<Drawn> {
+    let (boards, _) = boards(dir)?;
+    let own = pack_layouts::readable(&boards, pack_layouts::replaces);
+    let (mut out, mut included, mut ignored) = (Drawn::default(), Vec::new(), HashSet::new());
+    let is_row = |id: &str| pack_layouts::FRAGMENTS.contains(&id);
+    for (id, text) in &boards {
+        let includes = |l: &Layout| -> Vec<String> {
+            l.parts.iter().filter_map(|p| if let Part::Include(i) = p { Some(i.src.clone()) } else { None }).collect()
+        };
+        if listed.contains(&id.as_str()) {
+            included.extend(reader::layout(text).or_null().iter().flat_map(includes));
+        }
+        if LISTED.contains(&id.as_str()) || !pack_layouts::replaces(id) || is_row(id) {
+            continue;
+        }
+        let read = safely("a pack's layout could not be read", 0, || Parsed::ok(pack_layouts::own_board(id, &own)));
+        let Some(b) = read.or_null().flatten() else {
+            out.refused.push(id.clone());
+            continue;
+        };
+        let rows: Vec<&Row> =
+            b.layout.parts.iter().filter_map(|p| if let Part::Row(r) = p { Some(r) } else { None }).collect();
+        out.commits += pack_layouts::commits(&b.layout.defaults, &rows);
+        included.extend(includes(&b.layout));
+        ignored.extend(b.ignored);
+        out.used.push(id.clone());
+    }
+    for (id, text) in own.iter().filter(|(id, _)| is_row(id)) {
+        match reader::fragment(text).or_null() {
+            Some(f) if included.contains(id) => {
+                out.commits += pack_layouts::commits(&f.defaults, &f.rows.iter().collect::<Vec<_>>());
+            }
+            _ => out.refused.push(id.clone()),
+        }
+    }
+    out.ignored = ignored.len();
+    Ok(out)
 }
 
 /// `made` without the new ones past the user's room.

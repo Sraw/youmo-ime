@@ -5,9 +5,10 @@ use super::env::{Env, Shift};
 use super::expand::{self, ExpandedKey, ExpandedRow, Item};
 use super::faces::{self, FaceGeometry};
 use super::measure::{IconSizes, TextMeasurer};
+use super::pads;
 use super::paint::Paint;
 use super::place::{self, Placed};
-use super::{pads, popups};
+use super::popups::{self, FitWords};
 use crate::keys::scroll_defaults::{self, ScrollItem};
 use crate::keys::{scroll_lists, slot_defaults};
 use crate::kt::{OMap, oget};
@@ -162,6 +163,11 @@ impl<'a> SceneBuilder<'a> {
 
     pub fn preview(&self, text: &str, key_width: f64, size: Option<f64>) -> Parsed<Scene> {
         self.safely("preview", |p| p.preview(text, key_width, size))
+    }
+
+    /// [preview] of words, made to fit by [fit]; [asked]: how many texts the measurer lacked so far.
+    pub fn preview_words(&self, text: &str, key_width: f64, fit: FitWords, asked: &dyn Fn() -> usize) -> Parsed<Scene> {
+        self.safely("preview", |p| p.preview_words(text, key_width, fit, asked))
     }
 
     pub fn popup_motion(&self, widget: &str) -> Parsed<Option<popups::PopupMotion>> {

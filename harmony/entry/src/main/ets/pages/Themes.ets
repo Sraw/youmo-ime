@@ -28,6 +28,8 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/';
 // the hashes of the layouts themes made, so an import writes over none the user changed
+// Android's import_theme_layouts
+const NOT_ALL = '它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。';
 const MADE_LAYOUTS = 'theme-layouts.json';
 const NONE: ThemePacks = { packs: [], unread: [] };
 // the most libyoumo_ohos.so reads of a theme or a skin: a larger file is not copied for it to refuse
@@ -400,10 +402,10 @@ struct ThemesPage {
           store.dataFiles.write(MADE_LAYOUTS, JSON.stringify(layouts.made));
           await store.put(LAYOUTS_GEN, nextId(this.s.layoutsGen, Date.now()));
         }
-        this.toast(`已导入 ${o.name}`);
+        this.toast(this.withLayouts && made.length < o.boards ? NOT_ALL : `已导入 ${o.name}`);
       } catch (e) {
         hilog.warn(DOMAIN, TAG, 'theme layouts: %{public}s', (e as Error).message);
-        this.toast('它的布局没有全部放进 外观 → 布局（列表已满，或有的没能转成）。');
+        this.toast(NOT_ALL);
       }
       await this.load();
     } catch (e) {

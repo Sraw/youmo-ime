@@ -2621,3 +2621,11 @@
 - **预期**：拼音写「全键盘，可换 18 键、14 键……」，换了以后写「九键，可换全键盘……」；五笔只有一种键盘，不写；双拼用小鹤时写，用乱序17 时不写。
 - **鸿蒙**：设备脚本（双拼那一步手工看）；那一行怎么写由单测 `Layouts.test.ets` 的 `the_input_methods_line_says_the_keyboard_in_use_and_the_others` 断言。
 - **iOS**：单测 testTheKeyboardsLineSaysTheOneInUseAndTheOthers。
+
+### ST-682 [P1] 鸿蒙、iPhone：主题带的笔画、表情、展开候选这些布局，用这个主题时画它的
+- **前提**：鸿蒙或 iPhone；一个主题包，`layouts/` 里有 `stroke.xml`、`emoji.xml`、`expanded-side.xml`（从 App 的布局改了几个键的宽度）和缺 ⌫ 的 `zhuyin.xml`，还有 `qwerty.xml`。
+- **操作**：导入它，看确认的那一页；选用它，切到笔画，打开表情面板，打 ni 展开候选；切到注音。换回内置主题再看笔画。
+- **预期**：确认页写「此主题包含自定义布局：emoji, expanded-side, stroke（…）」，`zhuyin` 在「不会使用的布局」里，26 键在 **一起导入** 那一行；笔画、表情、展开候选的键宽是包里的，注音是自带的那块、照常打字；换回内置主题后都是自带的。包里的 26 键、九键等没有全部放进 外观 → 布局 时（列表已满）提示一次。
+- **Rust**：board `theme_boards/tests.rs`、themes `the_boards_a_theme_draws_itself_are_said_and_those_the_keyboard_does_not`。
+- **鸿蒙**：harness `KeyboardActs/aThemesOwnBoardsAreDrawn`。
+- **iPhone**：`ThemeBoardsHarnessTests` 的 `testAThemesOwnBoardsAreDrawn`。

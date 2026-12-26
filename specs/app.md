@@ -1278,6 +1278,17 @@ type: a key of a base key's id typing a text that key types is left out, another
 fragment it includes that the pack has not is the app's, a fragment of the pack's is read only by the pack's own
 keyboards. Block by block: a bad `zhuyin-nine.xml` falls back alone (`ThemePackLayoutsTest`).
 
+On HarmonyOS and iPhone the same rules are Rust's: board `theme_boards` gives a shell the pack's own layout of a board it
+names (`ThemeBoards.layout`, `themeBoardLayouts`), judged by scene `pack_layouts::own_board`, or nothing, and then the app's is drawn;
+the panels' boards get their panel's place there too, so a pack's emoji board has room for the emoji. The shells ask once a
+theme (iPhone `SceneSources.layout(_:of:)`, HarmonyOS `KeyboardActs.ofTheme`); a layout no scene can be made of is left for the app's
+until the theme changes, and the theme stays. A user's own layout comes first. The import's text is themes `layouts::drawn` and `said::confirm`;
+`Shows.no_boards` names the boards a shell has no place for (iPhone: the wide screens' and the number row; HarmonyOS: the number row). A board
+added to one shell comes off its `no_boards` together with a name in `theme_boards`. Key borders off reaches Rust as the env's
+`keyStyle.flat` there; `wire`'s `flat_by_choice` makes of it what Android's `SceneBoard` does (the app's own themes keep the
+space and Return, a pack's keys lose every face). A swipe's bubble (`preview_label::ask`) and the menus' cells
+(`finger_menu::cells`) are Rust's too. Tests: `theme_boards/tests.rs`, themes `tests/import.rs`, `ThemeBoardsHarnessTests`, harness `KeyboardActs`.
+
 A pack's boards of `KeyData.LISTED` become layouts of the user's (061-custom-layout §11, `ThemeLayoutsToList`, app
 `data/layout/`): `PackLayouts.convert` (commonMain, the JS engine's `convertPackLayout` too) judges one as a layout the user
 imports (0.6.3, P9: reads, its includes read, `judge(typable = false)`: id and family; the loose check of §3.2, what it

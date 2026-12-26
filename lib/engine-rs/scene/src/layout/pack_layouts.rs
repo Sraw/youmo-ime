@@ -1,9 +1,10 @@
 //! Kotlin `PackLayouts`: a theme pack's layouts, read as the app reads them and made the user's own.
 use super::check::{self, AppKeys, Finding, Report, Sources};
-use super::key_data;
+use super::key_data::{self, KeyDataResult, Mode};
 use super::model::*;
 use super::reader;
 use super::writer;
+use crate::built_in;
 use crate::keys::key_defaults::NodeFacts;
 use crate::kt::{OMap, len16, oget, oput, trim};
 use crate::theme::blank_keys::Board;
@@ -131,6 +132,41 @@ pub fn pack_board(
         id: app.id.clone(),
         base: None,
     })
+}
+
+/// The app's own board [id], read.
+pub fn app_board(id: &str) -> Option<Board> {
+    let layout = reader::layout(built_in::layout(id)?).or_null()?;
+    let mut all: OMap<String, Fragment> = Vec::new();
+    for id in FRAGMENTS {
+        all.push((id.to_string(), reader::fragment(built_in::layout(id)?).or_null()?));
+    }
+    let fragments = key_data::includes(&layout, &all);
+    Some(Board { fragments, ..Board::new(layout) })
+}
+
+/// The pack's board [id] as it is drawn, what its keys do held or swiped the app's (主题只管外观); None where the app's
+/// stands for it. [own]: the pack's [readable] files.
+pub fn own_board(id: &str, own: &OMap<String, String>) -> Option<KeyDataResult> {
+    let b = pack_board(&app_board(id)?, oget(own, id)?, own, &|src| built_in::layout(src).map(Into::into))?;
+    Some(key_data::of(id, &b.layout, &b.fragments, Mode::Pack, None, None))
+}
+
+/// How many actions on a board, or in a fragment it includes, type a text written there.
+pub fn commits(defaults: &KeyAttrs, rows: &[&Row]) -> usize {
+    let typed = |does: &str| does.starts_with("commit:");
+    let of = |a: &KeyAttrs| a.actions.iter().filter(|(_, does)| typed(does)).count();
+    let key = |k: &Key| {
+        of(&k.attrs)
+            + k.variants.iter().map(|v| of(&v.attrs)).sum::<usize>()
+            + k.menu.iter().filter(|m| typed(&m.action)).count()
+            + k.popup.iter().flat_map(|p| &p.items).filter(|(_, c)| c.as_deref().is_some_and(typed)).count()
+    };
+    let row = |r: &&Row| {
+        let keys = r.cells.iter().filter_map(|c| if let Cell::Key(k) = c { Some(key(k)) } else { None });
+        of(&r.defaults) + keys.sum::<usize>()
+    };
+    of(defaults) + rows.iter().map(row).sum::<usize>()
 }
 
 fn include_srcs(layout: &Layout) -> Vec<String> {

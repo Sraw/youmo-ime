@@ -75,7 +75,15 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
     ),
     (
         "caught within: youmo-scene's wire answers a panic as the scene's problem",
-        &["scene_build", "scene_popup", "scene_popup_keys", "scene_preview"],
+        &[
+            "scene_build",
+            "scene_menu",
+            "scene_menu_keys",
+            "scene_popup",
+            "scene_popup_keys",
+            "scene_preview",
+            "scene_preview_words",
+        ],
     ),
     (
         "constants, or a copy of a field: nothing in it can panic, though a key asks it",

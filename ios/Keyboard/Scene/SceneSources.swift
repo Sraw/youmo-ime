@@ -12,10 +12,14 @@ final class SceneSources {
     #endif
 
     let layouts: [String: SceneLayout]
+    /// The boards a theme may bring a layout of (`theme_boards`), those with a panel first.
+    private static let panels = ["Emoji", "Emoticon", "EmojiSearch", "Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain"]
+    private static let themed = panels + ["Stroke", "Luan17", "ZhuyinNine", "ZhuyinFull"]
     let icons: [String: SceneIcon]
     /// Made before a theme is chosen: one that ended the last processes is not drawn again.
     let drawGuard = Shared.container.map { ThemeGuard.keyboard(home: $0.path, own: Shared.guardDir) }
     private var kept = KeptFiles<ThemeFiles>()
+    private var boards: (filesIn: String, layouts: [String: SceneLayout])?
     private var themes: (text: String, filesIn: String?, read: [Bool: SceneTheme])?
 
     private init() {
@@ -35,17 +39,8 @@ final class SceneSources {
             if read[file] == nil { read[file] = text(file) }
             layouts[board] = read[file].map { SceneLayout(layout: $0, fragments: fragments) }
         }
-        for (board, file) in [("Emoji", "emoji"), ("Emoticon", "emoticon"), ("EmojiSearch", "emoji-search")] {
-            guard let t = text(file) else { continue }
-            layouts[board] = SceneLayout(layout: panelLayout(board: board, text: t, backspaceTop: false, bar: ""), fragments: [:])
-        }
-        // the expanded page with its bar of filters under it, and without where the input method has none (English)
-        let bar = text("expanded-bottom") ?? ""
-        for (name, top) in [("Expanded", false), ("ExpandedTop", true)] {
-            guard let t = text("expanded-side") else { continue }
-            layouts[name] = SceneLayout(layout: panelLayout(board: "Expanded", text: t, backspaceTop: top, bar: bar), fragments: [:])
-            layouts[name + "Plain"] = SceneLayout(layout: panelLayout(board: "Expanded", text: t, backspaceTop: top, bar: ""), fragments: [:])
-        }
+        // the expanded page with its bar of filters under it, and `Plain` where the input method has none (English)
+        for name in Self.panels { layouts[name] = panelLayout(name: name) }
         self.layouts = layouts
         icons = bundle.url(forResource: "youmo-engine-icons", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
@@ -55,7 +50,15 @@ final class SceneSources {
     /// The app changed the theme: its files may be new under the same names.
     func dropThemes() {
         themes = nil
+        boards = nil
         kept.drop()
+    }
+
+    /// The layout [source]'s theme brings of [board]; nil where the app's is drawn.
+    func layout(_ board: String, of source: ThemeSource) -> SceneLayout? {
+        guard let dir = source.filesIn else { return nil }
+        if boards?.filesIn != dir { boards = (dir, themeBoardLayouts(dir: dir, names: Self.themed)) }
+        return boards?.layouts[board]
     }
 
     /// The files of [source], read as [theme]; nil for a built-in theme without any.

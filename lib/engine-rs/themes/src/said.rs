@@ -23,6 +23,8 @@ pub struct Shows {
     pub sounds: bool,
     pub pet: bool,
     pub effects: bool,
+    /// the boards a theme may bring that it has no place for
+    pub no_boards: &'static [&'static str],
 }
 
 pub fn io(e: &io::Error) -> String {
@@ -112,8 +114,26 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
         if o.no_room > 0 {
             out.push(format!("外观 → 布局 已满（{MAX_USER_LAYOUTS} 个）：其中 {} 个放不进去。", o.no_room));
         }
-    } else if !o.layouts.is_empty() && o.not_made.is_empty() {
+    } else if !o.layouts.is_empty() && o.not_made.is_empty() && o.used.is_empty() {
         out.push(format!("主题带的布局跟着主题保存，{keyboard}暂时不用。"));
+    }
+    let (kept, used): (Vec<&str>, Vec<&str>) =
+        o.used.iter().map(String::as_str).partition(|b| shows.no_boards.contains(b));
+    if !used.is_empty() {
+        out.push(format!(
+            "此主题包含自定义布局：{}（其中 {} 个动作直接输入布局里写的文字）。",
+            used.join(", "),
+            o.commits
+        ));
+    }
+    if !kept.is_empty() {
+        out.push(format!("主题带的布局跟着主题保存，{keyboard}暂时不用：{}", kept.join(", ")));
+    }
+    if o.ignored > 0 {
+        out.push(format!(
+            "主题自带的布局里有 {} 处长按、角标、滑动的写法不起作用：0.6.1 起主题只管样子，这些由 按键 → 按键字符和快捷键 管。",
+            o.ignored
+        ));
     }
     if !o.not_made.is_empty() {
         let names = o.not_made.join(", ");
