@@ -83,7 +83,7 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 | `english-data-*` | 英文词表和语言模型 | `engine/english.data` |
 | `handwriting-models-*` | 手写识别模型（ORT 格式）、字表和字频 | `handwriting/*` |
 
-第一次构建，文字包约下载 500 MB，语音包不下载（拼音语言模型解开后占 1 GB 磁盘）。编译拼音数据大约要 2 分钟、5 GB 内存。
+第一次构建，文字包约下载 500 MB，语音包只下载几个小文件，模型取自本机目录（拼音语言模型解开后占 1 GB 磁盘）。编译拼音数据大约要 2 分钟、5 GB 内存。
 
 每个数据 release 里都有 `manifest.txt`，写明它从哪些数据、用什么命令生成。重新生成的方法见
 [specs/data-and-build.md](specs/data-and-build.md)：拼音语言模型用 `lib/ime-dict-tool/engine-data.sh`，英文用
@@ -197,7 +197,7 @@ The build downloads its data and checks the SHA-256 of each file:
 
 - the dictionary and code table text sources published by libime, rime-stroke's stroke table (only to check the cards' stroke orders), and the 98 Wubi group's 98 五笔含词表 from 98wubi-tables (pinned by commit, made fcitx table text at build time: `youmo-dict wubi98`);
 - Unicode's `emoji-test.txt` and CLDR's `annotations/zh.xml` (emoji), kfcd/chaizi's `chaizi-jt.txt` (拆字), 万象's `ZRM-wanxiang.txt` as rime-lua-aux-code keeps it (自然码辅助码, into the APK as it is), 魔然's `moran_chai.txt`, 墨奇码's `moqima_gb18030.txt` and 万象's `aux_code.csv` (the text pack's other 辅助码 tables); the strokes (stroke input, the stroke filter, the cards) are not downloaded but `lexicon/stroke-order.tsv` and `lexicon/stroke-kinds.tsv` in the repository;
-- for the voice pack, X-ASR's original model archive (for its token list) and silero VAD v4 (the packs still carry it; the app no longer reads it); the voice pack's recognizer model, its tokens and the polish tagger (`polish-tagger.ort`, `polish-tagger.json`) are not downloaded but taken from the local directory `youmo.voiceModelDir` names, whose files must be the ones the voice pack's version lists in `gradle/voice-pack-v<N>.sha256` (N: `voice.version` of `app/packs.properties`; the build fails naming the file that differs). The polish tagger is trained on data allowed for non-commercial use only (MagicData-RAMC, RealTalk-CN; README's "Licences and data"), so the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0);
+- for the voice pack, silero VAD v4 (the packs still carry it; the app no longer reads it) and this repository's new-word data for the hotwords; the voice pack's recognizer model, its tokens and the polish tagger (`polish-tagger.ort`, `polish-tagger.json`) are not downloaded but taken from the local directory `youmo.voiceModelDir` names, whose files must be the ones the voice pack's version lists in `gradle/voice-pack-v<N>.sha256` (N: `voice.version` of `app/packs.properties`; the build fails naming the file that differs). The polish tagger is trained on data allowed for non-commercial use only (MagicData-RAMC, RealTalk-CN; README's "Licences and data"), so the voice pack is licensed apart from the app, for non-commercial use only (CC BY-NC-SA 4.0);
 - the enhanced voice pack's two models (`funasr-encoder-q8_0.gguf`, `qwen3-0.6b-q4_k_m-trim20k.gguf`) are not downloaded either but taken from `youmo.voiceFunModelDir`, matching `gradle/voice-fun-pack-v<N>.sha256`; its polish tagger and silero VAD v4 are the voice pack's; llama.cpp's source archive is downloaded, SHA-256 checked by `lib/funasr/src/main/cpp/cmake/llama-cpp.cmake`;
 - the APK's silero VAD v6.3 (MIT, either voice pack's engine): `src/silero_vad/data/silero_vad.onnx` at silero-vad's v6.3 tag (the release has no assets), held to the SHA-256 in `VoiceDataPlugin`;
 - this repository's data releases, one of each kind, their versions pinned in `build-logic`:
@@ -210,7 +210,7 @@ The build downloads its data and checks the SHA-256 of each file:
 | `english-data-*` | English words and language model | `engine/english.data` |
 | `handwriting-models-*` | The handwriting recognizers in ORT format, their characters and frequencies | `handwriting/*` |
 
-The first build downloads about 500 MB for the text pack; the voice pack downloads nothing (the pinyin model takes 1 GB of disk unpacked). Compiling the pinyin data takes about 2 minutes and 5 GB of memory.
+The first build downloads about 500 MB for the text pack; the voice pack only a few small files, its models coming from a local directory (the pinyin model takes 1 GB of disk unpacked). Compiling the pinyin data takes about 2 minutes and 5 GB of memory.
 
 Each data release has a `manifest.txt` saying what it was made from and by which command. How to make them again is in
 [specs/data-and-build.md](specs/data-and-build.md): the pinyin model by `lib/ime-dict-tool/engine-data.sh`, English by
