@@ -205,7 +205,7 @@ struct Guide {
     } catch (e) {
       hilog.error(0x5970, 'youmo', 'guide: scheme: %{public}s', (e as Error).message);
     }
-    walk.read(picksNow(s), pinyinLayout(store, s));
+    walk.wrote(picksNow(s), pinyinLayout(store, s));
     new BaseShelf(this.context()).updateOwed(true)
       .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'base for the input methods: %{public}s', e.message));
   }

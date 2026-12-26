@@ -96,7 +96,7 @@ export default function guideHarnessTest() {
       expect(walked({ shows: opens(back, false, false) }).page).assertEqual('enable');
     }));
 
-    // @Uat("GD-02", "GD-03", "GD-04", "GD-08", "GD-18", "GD-21")
+    // @Uat("GD-02", "GD-03", "GD-04", "GD-18", "GD-21")
     it('theTicksAreWrittenInTheirOrder', 0, async () => harnessCase('GuideHarness/theTicksAreWrittenInTheirOrder', () => {
       const ask: GuideAsk = { shows: opens(judged(new Settings(), false), false, false) };
       const walk = walked(ask);
@@ -117,13 +117,27 @@ export default function guideHarnessTest() {
       const none = walked(ask);
       none.toggle(PINYIN);
       expect(none.writes().length).assertEqual(0);
-      // a restore meanwhile: read again where nothing was ticked, left where it was
-      const restored: GuidePicks = { ims: [STROKE, ENGLISH], keyboard: 'Full', scheme: walk.now.scheme };
-      const untouched = walked(ask);
-      untouched.read(restored, 'full');
-      expect(untouched.picks.ims.join()).assertEqual(STROKE);
-      walk.read(restored, 'full');
-      expect(walk.picks.ims.join()).assertEqual(`${SHUANGPIN},${WUBI}`);
+    }));
+
+    // @Uat("GD-08")
+    it('aRestoreTakesTheTicksPlace', 0, async () => harnessCase('GuideHarness/aRestoreTakesTheTicksPlace', () => {
+      const ask: GuideAsk = { shows: opens(judged(new Settings(), false), false, false) };
+      const before = now();
+      const restored: GuidePicks = { ims: [STROKE, PINYIN, ENGLISH], keyboard: 'NineKeys', scheme: 'Shoudao' };
+      const touched = walked(ask);
+      touched.toggle(SHUANGPIN);
+      // the page come back to, nothing restored
+      touched.read(now(), 'full');
+      expect(touched.picks.ims.join()).assertEqual(`${PINYIN},${SHUANGPIN}`);
+      // the ticks' own write
+      touched.wrote({ ims: [PINYIN, SHUANGPIN, ENGLISH], keyboard: 'Text', scheme: before.scheme }, 'full');
+      touched.toggle(WUBI);
+      expect(touched.picks.ims.join()).assertEqual(`${PINYIN},${SHUANGPIN},${WUBI}`);
+      [touched, walked(ask)].forEach((walk: GuideWalk) => {
+        walk.read(restored, 'full');
+        expect(`${walk.picks.ims.join()} ${walk.picks.keyboard} ${walk.picks.scheme}`).assertEqual(`${STROKE},${PINYIN} NineKeys Shoudao`);
+        expect(walk.writes().length).assertEqual(0);
+      });
     }));
 
     it('aSecondTapDoesNotTurnTwice', 0, async () => harnessCase('GuideHarness/aSecondTapDoesNotTurnTwice', async () => {

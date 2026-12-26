@@ -160,7 +160,7 @@ final class GuideModel: ObservableObject {
     /// The backup page's work began or ended. What it restored replaces the ticks, touched or not: written on the way on,
     /// they would undo it.
     func restore(running: Bool) {
-        guard !running else { return restoring = page == "enable" || page == "ims" }
+        guard !running else { return restoring = shown == .full }
         restoring = false
         guard shown == .full else { return }
         let was = now

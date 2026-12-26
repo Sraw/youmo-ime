@@ -2100,8 +2100,9 @@ the launcher opens the settings' home, which says the engine failed.
   36 dp beside the title), the welcome and the system steps from the top, a feature page's under its picture. The text-pack page says the pack in use once: its status line, the import
   results without the one that only repeats it, and the 「不导入的话…」 note only while the pack is not usable (`youmo-pack`'s `guide_pack_warns`/`guide_pack_restates` through `RustGuide`).
   Each listed input method has its own line (`ImPicksFragment.DESCRIPTIONS`).
-- **The input method page** reads the engine each time it is entered (a restore or the system's settings may have changed
-  the list); picks not touched follow, touched ones are kept in the `SavedStateHandle`. 下一步 writes only what changed
+- **The input method page** reads the engine each time it is entered (a restore may have changed
+  the list): changed since it was last read, it takes the picks' place, touched or not, as they would be written over it; else they are kept,
+  in the `SavedStateHandle` too. 下一步 writes only what changed
   (`ImPicks.after`), after `HostConfigDir` says the config is writable; nothing ticked writes nothing. 下一步 waits while the
   list is read and the bar while it is written. A write the engine has not answered in 10 s is said not saved but is finished
   when it answers (the keyboard), and the next 下一步 waits for that one instead of writing again, then writes what was picked since; no read is started while it lands. What is then the
@@ -2127,7 +2128,9 @@ settings (`common/Guide.ets`, `pages/Guide.ets`, `pages/Intros.ets`; `App/Guide/
 - **iPhone cannot know** whether the keyboard is on or has 允许完全访问: ours seen in the page's own field is the only sign, so
   outside the guide the step is never said to be missing. The page says what 允许完全访问 gives and that typing works without it.
 - **HarmonyOS** asks `getInputMethodState`: the basic mode does not count as on, as the keyboard does not start in it.
-- **Restore**: 备份全部's file goes to 备份与恢复 and a `.fxlb` to its import, over the guide, which reads the settings anew after.
+- **Restore**: 备份全部's file goes to 备份与恢复 and a `.fxlb` to its import, over the guide, which reads the settings anew after, by
+  the rule of Android's input method page. On iPhone, where a backup opened from elsewhere is restored over any page of the guide, none is
+  turned and nothing written while the backup's work runs, whether it ends well or fails.
 - **Images**: `ios/tools/intro-shots.py` (`testIntroPictures`'s screenshots, `ios/App/Guide/pictures`) and
   `harmony/tools/intro-shots.py` (an emulator, `resources/{base,dark}/media`), with Android's limits. A page added to
   `intros.rs` needs its picture on each: `GuideTests` fails without, and HarmonyOS's `PICTURES` names each.

@@ -174,12 +174,17 @@ export class GuideWalk {
     this.picks = guideToggled(this.picks, im);
   }
 
-  /** The user's now, read again: ticks not touched follow it. */
+  /** The user's now, read again. Changed under the guide, by a restore, it takes the ticks' place, touched or not: written
+   * on the way on, they would undo it. */
   read(now: GuidePicks, layout: string): void {
-    const was = guidePicks(this.now);
-    if (JSON.stringify(was) === JSON.stringify(this.picks)) {
+    if (JSON.stringify(now) !== JSON.stringify(this.now)) {
       this.picks = guidePicks(now);
     }
+    this.wrote(now, layout);
+  }
+
+  /** The user's now, by the guide's own hand: the ticks stay. */
+  wrote(now: GuidePicks, layout: string): void {
     this.now = now;
     this.layout = layout;
   }

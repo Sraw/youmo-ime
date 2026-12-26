@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import Youmo
 
@@ -156,6 +157,38 @@ final class GuideTests: XCTestCase {
         model.restore(running: true)
         model.restore(running: false)
         XCTAssertEqual(model.picks.ims, ["engine-wubi", "engine-pinyin", "engine-shuangpin"])
+    }
+
+    /// Begun over any page of the guide, by a file opened from elsewhere; one that fails lets go as well.
+    func testNoPageIsTurnedWhileABackupIsRestored() throws {
+        _ = judged()
+        let model = opened()
+        for page in model.pages {
+            model.go(to: page)
+            model.restore(running: true)
+            model.go(to: page == "ims" ? "enable" : "ims")
+            model.skip()
+            model.end()
+            XCTAssertEqual(model.page, page)
+            XCTAssertEqual(model.shown, .full)
+            model.restore(running: false)
+            XCTAssertFalse(model.restoring)
+        }
+        let dir = home.appendingPathComponent("broken", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = home.appendingPathComponent("broken.youmobackup")
+        try Data("no backup".utf8).write(to: file)
+        let backup = BackupModel(try Restores(dir: dir, settings: settings, launch: Restores.random(), wait: 0, wantStore: {}, pack: { nil }))
+        let busy = backup.$works.map { $0 > 0 }.removeDuplicates().dropFirst().sink { model.restore(running: $0) }
+        defer { busy.cancel() }
+        model.go(to: "welcome")
+        backup.open(file)
+        XCTAssertTrue(model.restoring)
+        let failed = expectation(for: NSPredicate { _, _ in backup.message != nil }, evaluatedWith: nil)
+        wait(for: [failed], timeout: 10)
+        XCTAssertFalse(model.restoring)
+        model.go(to: "enable")
+        XCTAssertEqual(model.page, "enable")
     }
 
     // @Uat("GD-13")
