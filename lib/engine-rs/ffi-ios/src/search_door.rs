@@ -33,12 +33,11 @@ pub struct SettingsFinder(Search);
 
 #[uniffi::export]
 impl SettingsFinder {
-    /// [table_layouts]: the user has a layout of letters, so code tables' 键盘 is a choice.
     #[uniffi::constructor]
-    pub fn new(english: bool, table_layouts: bool) -> Self {
+    pub fn new(english: bool) -> Self {
         let commands: Vec<&str> = DONE.iter().map(|c| c.key()).collect();
         // 自动 is 高 on every iPhone the app runs on
-        let now = Now { language: language(english), level: Level::High, table_layouts, commands: &commands };
+        let now = Now { language: language(english), level: Level::High, commands: &commands };
         SettingsFinder(Search::new(&IOS, &now))
     }
 
@@ -81,7 +80,7 @@ mod tests {
 
     #[test]
     fn a_setting_is_found_with_its_place() {
-        let all = SettingsFinder::new(false, false);
+        let all = SettingsFinder::new(false);
         let found = all.find("模糊音".into(), None);
         let first = &found[0];
         assert_eq!((first.page.as_str(), first.row.as_str(), first.hint.as_str()), ("SharedInput", "Fuzzy", ""));
@@ -94,7 +93,7 @@ mod tests {
 
     #[test]
     fn an_input_method_not_added_says_so_and_a_command_how_it_is_set() {
-        let all = SettingsFinder::new(false, false);
+        let all = SettingsFinder::new(false);
         let wubi = |added: Option<Vec<String>>| all.find("五笔".into(), added)[0].clone();
         assert_eq!(wubi(None).im, "engine-wubi");
         assert!(!wubi(None).said.contains("未添加"));
@@ -107,6 +106,6 @@ mod tests {
 
     #[test]
     fn english_is_searched_in_english() {
-        assert_eq!(SettingsFinder::new(true, false).find("fuzzy pinyin".into(), None)[0].row, "Fuzzy");
+        assert_eq!(SettingsFinder::new(true).find("fuzzy pinyin".into(), None)[0].row, "Fuzzy");
     }
 }

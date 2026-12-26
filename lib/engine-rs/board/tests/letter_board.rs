@@ -32,8 +32,8 @@ fn fragments() -> Vec<(String, Fragment)> {
 
 fn board(kind: Layout, semicolon: bool, tap_ms: i64) -> LetterBoard {
     let file = match kind {
-        Layout::Pinyin14 | Layout::Shuangpin14 => "k14",
-        Layout::Pinyin18 | Layout::Shuangpin18 => "k18",
+        Layout::Pinyin14 | Layout::Shuangpin14 | Layout::Table14 => "k14",
+        Layout::Pinyin18 | Layout::Shuangpin18 | Layout::Table18 => "k18",
         _ => "nine",
     };
     let drawn = layout(youmo_scene::built_in::layout(file).expect("a layout"));
@@ -149,6 +149,31 @@ fn attr(key: &str, name: &str) -> String {
     key.split_once(&format!(" {name}=\"")).map(|(_, v)| v.split('"').next().unwrap().to_string()).unwrap_or_default()
 }
 
+// 二笔, whose table reads the marks: each key while something is typed, and those of its code with nothing typed
+fn tables(out: &mut String, name: &str, kind: Layout, file: &str) {
+    let mut b = board(kind, false, 0);
+    b.set_table_keys(";,.");
+    let text = youmo_scene::built_in::layout(file).expect("a layout");
+    for key in text.split("<key ").skip(1) {
+        let key = format!(" {}", key.split('>').next().unwrap());
+        let (id, send, letters) = (attr(&key, "id"), attr(&key, "send"), attr(&key, "letters"));
+        let digit = send.len() == 1 && send.as_bytes()[0].is_ascii_digit();
+        let code = !letters.is_empty() || matches!(send.as_str(), ";" | "," | "." | "code:U+F0104");
+        for composing in [false, true] {
+            // 拼 lit sends what it does unlit
+            if id == "lookup-on" || !(code || digit && (composing || !matches!(send.as_str(), "0" | "1"))) {
+                continue;
+            }
+            let face = Face { id: &id, send: &send, letters: &letters, ..Face::default() };
+            let sent = said(b.press(face, Some((0.5, 0.5)), Now { composing, ..Now::default() }));
+            *out += &format!("table\t{name}\t{id}\t{}\t{sent}\n", if composing { "c" } else { "-" });
+        }
+    }
+    for c in ['a', 'U'] {
+        *out += &format!("table-pick\t{name}\t{c}\t{}\n", said(b.picked(c, Now::default())));
+    }
+}
+
 // each key's character for the taps between neighbours
 fn typing(out: &mut String, name: &str, b: &LetterBoard, text: &str) {
     let mut keys: Vec<String> = text
@@ -204,6 +229,14 @@ fn every_press_sends_what_androids_does() {
     picks(&mut out, "Own", &mut own);
     zhuyin(&mut out, "ZhuyinNine", Layout::ZhuyinNine, "zhuyin-nine");
     zhuyin(&mut out, "ZhuyinFull", Layout::ZhuyinFull, "zhuyin");
+    for (name, kind, file) in [
+        ("Table18", Layout::Table18, "k18"),
+        ("Table14", Layout::Table14, "k14"),
+        ("TableNine", Layout::TableNine, "nine"),
+    ] {
+        tables(&mut out, name, kind, file);
+        typing(&mut out, name, &board(kind, false, 0), youmo_scene::built_in::layout(file).expect("a layout"));
+    }
     for (name, kind, file) in [
         ("Pinyin14", Layout::Pinyin14, "k14"),
         ("Pinyin18", Layout::Pinyin18, "k18"),

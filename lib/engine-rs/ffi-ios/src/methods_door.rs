@@ -215,10 +215,11 @@ impl Keyboard {
         )
     }
 
-    /// Nil for an input method that is no table. [compact]: 紧凑 height.
-    pub fn table_board(&self, compact: bool) -> Result<Option<TableBoard>, TypingError> {
+    /// Nil for an input method that is no table. [compact]: 紧凑 height; [shown]: the keyboard shown,
+    /// [own]: of a layout's own groups.
+    pub fn table_board(&self, compact: bool, shown: String, own: bool) -> Result<Option<TableBoard>, TypingError> {
         let by_letter = |v: Vec<(char, String)>| v.into_iter().map(|(c, t)| (c.to_string(), t)).collect();
-        let board = self.typist().table_board(compact).map_err(failed)?;
+        let board = self.typist().table_board(compact, &shown, own).map_err(failed)?;
         Ok(board.map(|b| TableBoard {
             labels: by_letter(b.labels),
             roots: by_letter(b.roots),

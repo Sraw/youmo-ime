@@ -89,6 +89,26 @@ fn with_eq(e: &Env) -> BTreeSet<String> {
 // 060-render-p3 T5: the input method, the field and the board as the theme's scenes; the field's kinds
 // past an address's (a password, a number) leave the keys shown as they were
 #[test]
+fn the_nine_keys_1_says_what_it_does_in_a_tables_code() {
+    let nine = ok(reader::layout(&test_data("nine.xml")));
+    let one = |ime: &str, table: Option<&str>, composing: bool| {
+        let input = Input { ime: Some(ime.into()), table: table.map(Into::into), composing, ..Input::default() };
+        ok(rows(&nine, &with_input(input)))[0]
+            .items
+            .iter()
+            .find_map(|i| match i {
+                Item::Key(k) if k.key.id == "1" => k.label.clone(),
+                _ => None,
+            })
+            .unwrap()
+    };
+    assert_eq!(one("pinyin", None, true), "分词");
+    assert_eq!(one("table", Some("wubi"), true), "万能");
+    assert_eq!(one("table", Some("ziranma"), true), "1", "its codes have no wildcard");
+    assert_eq!(one("table", Some("wubi"), false), one("pinyin", None, false));
+}
+
+#[test]
 fn what_is_typed_is_the_themes_scenes() {
     let env = portrait();
     let typed = Env {

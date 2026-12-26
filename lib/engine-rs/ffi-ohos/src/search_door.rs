@@ -40,9 +40,9 @@ fn level(name: &str) -> Level {
 pub struct Finder(Search);
 
 impl Finder {
-    pub fn new(english: bool, auto_level: &str, table_layouts: bool) -> Self {
+    pub fn new(english: bool, auto_level: &str) -> Self {
         let commands: Vec<&str> = DONE.iter().map(|c| c.key()).collect();
-        let now = Now { language: language(english), level: level(auto_level), table_layouts, commands: &commands };
+        let now = Now { language: language(english), level: level(auto_level), commands: &commands };
         Finder(Search::new(&OHOS, &now))
     }
 
@@ -83,11 +83,10 @@ pub struct SettingsFinder(Finder);
 #[cfg(target_env = "ohos")]
 #[napi_derive_ohos::napi]
 impl SettingsFinder {
-    /// [auto_level]: `auto_model_level`'s. [table_layouts]: the user has a layout of letters, so code tables' 键盘 is a
-    /// choice.
+    /// [auto_level]: `auto_model_level`'s.
     #[napi(constructor, catch_unwind)]
-    pub fn new(english: bool, auto_level: String, table_layouts: bool) -> Self {
-        SettingsFinder(Finder::new(english, &auto_level, table_layouts))
+    pub fn new(english: bool, auto_level: String) -> Self {
+        SettingsFinder(Finder::new(english, &auto_level))
     }
 
     /// The best first; none for a blank query. [added]: the user's input methods, null while not known.
@@ -109,7 +108,7 @@ mod tests {
 
     #[test]
     fn a_setting_is_found_with_its_place() {
-        let all = Finder::new(false, "MEDIUM", false);
+        let all = Finder::new(false, "MEDIUM");
         let first = &all.find("模糊音", None)[0];
         assert_eq!((first.page.as_str(), first.row.as_str(), first.hint.as_str()), ("SharedInput", "Fuzzy", ""));
         assert_eq!(all.find("  ", None), []);
@@ -118,17 +117,14 @@ mod tests {
     }
 
     #[test]
-    fn code_tables_keyboard_is_found_with_a_layout_for_them() {
-        let row = |layouts| {
-            let found = Finder::new(false, "LOW", layouts).find("码表键盘", None);
-            found.iter().any(|f| f.row == "table_keyboard_layout")
-        };
-        assert!(row(true) && !row(false));
+    fn each_code_tables_keyboard_is_found() {
+        let found = Finder::new(false, "LOW").find("键盘", None);
+        assert_eq!(found.iter().filter(|f| f.row == "table_keyboard_layout").count(), 5);
     }
 
     #[test]
     fn an_input_method_not_added_says_so_and_a_command_how_it_is_set() {
-        let all = Finder::new(false, "HIGH", false);
+        let all = Finder::new(false, "HIGH");
         let version =
             |added: &[String]| all.find("五笔 版本", Some(added)).into_iter().find(|f| f.row == "WubiVersion");
         assert!(version(&["engine-pinyin".into()]).unwrap().said.contains("未添加"));

@@ -27,18 +27,27 @@ pub fn name(keyboard: ImKeyboard) -> String {
 }
 
 /// Each slot a layout is chosen for as Layouts.ets names it, and as im_keyboards does.
-pub const SLOTS: [(&str, &str); 4] =
-    [("pinyin", im::PINYIN), ("shuangpin", im::SHUANGPIN), ("english", im::ENGLISH), ("table", im_keyboards::TABLE)];
+pub const SLOTS: [(&str, &str); 8] = [
+    ("pinyin", im::PINYIN),
+    ("shuangpin", im::SHUANGPIN),
+    ("english", im::ENGLISH),
+    (im::WUBI, im::WUBI),
+    (im::CANGJIE, im::CANGJIE),
+    (im::ZIRANMA, im::ZIRANMA),
+    (im::ERBI, im::ERBI),
+    (im::WUBI_PINYIN, im::WUBI_PINYIN),
+];
 
 /// The boards' name of a 双拼 scheme as the app's settings call it.
 pub fn scheme_in_app(scheme: &str) -> &str {
     youmo_board::scheme_page::board_name(scheme).unwrap_or(scheme)
 }
 
-/// The keyboard shown for [im] (`Layout`'s name), of pinyin's, 双拼's and English's keyboards [chosen].
-pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> String {
-    let [pinyin, shuangpin, english] = chosen.map(keyboard);
-    let chosen = Chosen { pinyin, shuangpin, english, ..Chosen::default() };
+/// The keyboard shown for [im] (`Layout`'s name), of pinyin's, 双拼's and English's keyboards [chosen], and [im]'s own
+/// where it is a table.
+pub fn shown(im: &str, chosen: [&str; 4], scheme: &str, password: bool) -> String {
+    let [pinyin, shuangpin, english, table] = chosen.map(keyboard);
+    let chosen = Chosen { pinyin, shuangpin, english, table, ..Chosen::default() };
     let Shown { layout, .. } = im_keyboards::shown(im, &chosen, scheme_in_app(scheme), password);
     format!("{layout:?}")
 }
@@ -77,7 +86,7 @@ pub fn syllable_strip_dp(shown: &str) -> i32 {
 /// The keyboards [im] may choose from, as the settings store them.
 pub fn choices(im: &str, scheme: &str) -> Vec<String> {
     let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
-    Chosen::default().choices(im, scheme_in_app(scheme)).iter().filter_map(name).collect()
+    im_keyboards::choices(im, scheme_in_app(scheme)).iter().filter_map(name).collect()
 }
 
 /// The keyboard stored for 双拼 once [scheme] no longer offers the one chosen; none while it does.
@@ -159,15 +168,21 @@ mod tests {
     #[test]
     fn each_input_method_shows_the_keyboard_chosen() {
         let of = |im: &str, chosen, scheme: &str| shown(&format!("engine-{im}"), chosen, scheme, false);
-        assert_eq!(of("pinyin", ["Keys14", "Keys18", "NineKeys"], "Ziranma"), "Pinyin14");
-        assert_eq!(of("shuangpin", ["Keys14", "Keys18", "NineKeys"], "Ziranma"), "Shuangpin18");
-        assert_eq!(shown("keyboard-us", ["Keys14", "Keys18", "NineKeys"], "Ziranma", false), "EnglishNine");
-        assert_eq!(shown("keyboard-us", ["", "", "NineKeys"], "Ziranma", true), "Text");
-        assert_eq!(of("pinyin", ["ZhuyinFull", "", ""], "Ziranma"), "ZhuyinFull");
+        assert_eq!(of("pinyin", ["Keys14", "Keys18", "NineKeys", ""], "Ziranma"), "Pinyin14");
+        assert_eq!(of("shuangpin", ["Keys14", "Keys18", "NineKeys", ""], "Ziranma"), "Shuangpin18");
+        assert_eq!(shown("keyboard-us", ["Keys14", "Keys18", "NineKeys", ""], "Ziranma", false), "EnglishNine");
+        assert_eq!(shown("keyboard-us", ["", "", "NineKeys", ""], "Ziranma", true), "Text");
+        assert_eq!(of("pinyin", ["ZhuyinFull", "", "", ""], "Ziranma"), "ZhuyinFull");
+        assert_eq!(of("wubi", ["Keys14", "", "", ""], "Ziranma"), "Text", "never chosen for");
+        assert_eq!(
+            ["Keys18", "Keys14", "NineKeys", "Custom"].map(|k| of("erbi", ["", "", "", k], "Ziranma")),
+            ["Table18", "Table14", "TableNine", "Text"]
+        );
+        assert_eq!(choices("engine-cangjie", "").len(), 4);
         // 微软 has no 14 keys, 乱序17 its own
-        assert_ne!(of("shuangpin", ["", "Keys14", ""], "MS"), "Shuangpin14");
-        assert_eq!(of("shuangpin", ["", "Keys14", ""], "Luan17"), "Shuangpin17");
-        assert_eq!(of("pinyin", ["??", "", ""], "Ziranma"), "Text");
+        assert_ne!(of("shuangpin", ["", "Keys14", "", ""], "MS"), "Shuangpin14");
+        assert_eq!(of("shuangpin", ["", "Keys14", "", ""], "Luan17"), "Shuangpin17");
+        assert_eq!(of("pinyin", ["??", "", "", ""], "Ziranma"), "Text");
         assert!(!choices("engine-shuangpin", "MS").contains(&"Keys14".to_string()));
         assert_eq!(choices("engine-pinyin", "Ziranma").len(), 6);
         assert_eq!(fallback("Keys14", "MS").as_deref(), Some("Keys18"));

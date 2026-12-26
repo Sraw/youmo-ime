@@ -167,7 +167,9 @@ internal object BuiltInKeyData {
             "at" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
             "domain" to Held(popup = Popup("list", null, listOf(".com" to null, ".cn" to null, ".net" to null, ".org" to null), mapOf("as-is" to "true"))),
             "dot" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+            "semicolon" to NONE,
             "slash" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+            "star" to NONE,
         ),
         places = mapOf("g14/qw" to 0, "g14/er" to 1, "g14/ty" to 2, "g14/ui" to 3, "g14/op" to 4, "g14/as" to 5, "g14/df" to 6, "g14/gh" to 7, "g14/jk" to 8, "g14/l" to 9, "g14/zx" to 10, "g14/cv" to 11, "g14/bn" to 12, "g14/m" to 13),
     )
@@ -207,7 +209,9 @@ internal object BuiltInKeyData {
             "at" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
             "domain" to Held(popup = Popup("list", null, listOf(".com" to null, ".cn" to null, ".net" to null, ".org" to null), mapOf("as-is" to "true"))),
             "dot" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+            "semicolon" to NONE,
             "slash" to Held(popup = Popup("none", null, emptyList(), emptyMap())),
+            "star" to NONE,
         ),
         places = mapOf("g18/q" to 0, "g18/we" to 1, "g18/rt" to 2, "g18/y" to 3, "g18/u" to 4, "g18/io" to 5, "g18/p" to 6, "g18/a" to 7, "g18/sd" to 8, "g18/fg" to 9, "g18/h" to 10, "g18/jk" to 11, "g18/l" to 12, "g18/z" to 13, "g18/xc" to 14, "g18/v" to 15, "g18/bn" to 16, "g18/m" to 17),
     )
@@ -270,6 +274,13 @@ internal object BuiltInKeyData {
             "t9/7" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
             "t9/8" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
             "t9/9" to Held(popup = Popup("nine", null, emptyList(), emptyMap())),
+        ),
+        unnamed = mapOf(
+            "comma" to NONE,
+            "lookup" to NONE,
+            "lookup-on" to NONE,
+            "period" to NONE,
+            "semicolon" to NONE,
         ),
     )
 

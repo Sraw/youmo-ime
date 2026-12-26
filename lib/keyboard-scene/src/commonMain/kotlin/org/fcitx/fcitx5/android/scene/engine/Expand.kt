@@ -173,7 +173,7 @@ object Expand {
             "case" -> cased(arg, env)
             // so a screen reader's text, read under 跟随 Shift, is the same whatever 中文键盘字母大小写 draws
             "root" -> texts.other["root:$arg"]?.takeIf { it.isNotEmpty() } ?: cased(arg, env)
-            "group" -> LetterCaseRule.shown(arg, LetterCaseRule.upper(texts.letterCase, env.shift, shiftless = true))
+            "group" -> named(arg, LetterCaseRule.shown(arg, LetterCaseRule.upper(texts.letterCase, env.shift, shiftless = true)), env)
             Text.SP_KEYS -> spKeys(arg, env)
             // no built-in layout binds it any more; a theme's own written before still reads
             "alt" -> texts.alts?.get("full/$arg").orEmpty()
@@ -184,7 +184,7 @@ object Expand {
             "return" -> texts.returnLabel
             "confirm" -> texts.confirm
             "back" -> texts.back
-            "nine-letters" -> nineLetters(texts.nineLetters[arg].orEmpty(), env)
+            "nine-letters" -> texts.nineLetters[arg].orEmpty().let { named(it, nineLetters(it, env), env) }
             else -> texts.other[if (arg.isEmpty()) name else "$name:$arg"].orEmpty()
         }
     }
@@ -199,6 +199,13 @@ object Expand {
 
     private fun cased(letter: String, env: Env): String =
         LetterCaseRule.shown(letter, LetterCaseRule.upper(env.texts.letterCase, env.shift, keepUppercase = env.texts.keepUppercase))
+
+    // the letters' names in a table under them, where its keys show names
+    private fun named(letters: String, shown: String, env: Env): String {
+        if (!env.input.roots) return shown
+        val names = letters.mapNotNull { env.texts.other["root:${it.lowercaseChar()}"] }.joinToString("")
+        return if (names.isEmpty()) shown else "$shown\n$names"
+    }
 
     private fun nineLetters(letters: String, env: Env): String =
         LetterCaseRule.shown(letters, LetterCaseRule.upper(env.texts.letterCase, env.shift, shiftless = env.input.ime != "english"))

@@ -270,5 +270,3 @@ pinyin_nine_keys	shown			false
 pinyin_nine_keys	shown		pinyin_nine_drawn	true
 english_nine_keys	shown			false
 english_nine_keys	shown		english_nine_drawn	true
-table_keyboard_layout	shown			false
-table_keyboard_layout	shown		user_letter_layouts	true

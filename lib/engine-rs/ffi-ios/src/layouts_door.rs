@@ -34,7 +34,6 @@ use youmo_themes::guard::{self, Guard};
 const GUARD: &str = "layout";
 
 const HERE: Here = Here {
-    each_table: table_keys::EACH_TABLE,
     keyboard: "iPhone 键盘",
     // every keyboard the app has: the letter keyboards through `boards_door`
     has: |_, _| true,
@@ -61,7 +60,12 @@ fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, String) {
         Some(SettingValue::Text { text }) => Some(text.clone()),
         _ => None,
     };
-    let set = page::KEYS.iter().chain(&page::READ).filter_map(|k| Some((k.to_string(), text(k)?))).collect();
+    let set = page::KEYS
+        .iter()
+        .chain(&page::TABLE_KEYS)
+        .chain(&page::READ)
+        .filter_map(|k| Some((k.to_string(), text(k)?)))
+        .collect();
     let scheme = scheme_name(&text("ShuangpinProfile").unwrap_or_default()).to_string();
     (set, scheme)
 }
@@ -447,10 +451,9 @@ pub fn layout_gestures(home: String, used: Vec<String>, lists: String, swipes: S
 
 /// The user's layouts chosen in [set], as their files are.
 fn used(home: &str, set: &Settings) -> (Vec<Entry>, Chosen) {
-    let ids =
-        page::chosen(set, HERE.each_table, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
+    let ids = page::chosen(set, |_| None).layouts.into_iter().map(|(_, id)| id).filter(|id| valid_id(id));
     let entries: Vec<Entry> = ids.filter_map(|id| entry(Path::new(home), &id)).collect();
-    let chosen = page::chosen(set, HERE.each_table, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
+    let chosen = page::chosen(set, |id| entries.iter().find(|e| e.id == id)?.choice.clone());
     (entries, chosen)
 }
 
@@ -715,7 +718,7 @@ impl ChosenLayouts {
                 let (set, scheme) = set_of(&stored);
                 self.held(|s| {
                     let panels = page::panels(&set);
-                    let mut ids: Vec<String> = page::chosen(&set, HERE.each_table, |_| None)
+                    let mut ids: Vec<String> = page::chosen(&set, |_| None)
                         .layouts
                         .into_iter()
                         .map(|(_, id)| id)
@@ -734,7 +737,7 @@ impl ChosenLayouts {
                     for id in &ids {
                         s.read(&self.home, id, &stopped);
                     }
-                    s.chosen = page::chosen(&set, HERE.each_table, |id| s.kept.get(id)?.entry.choice.clone());
+                    s.chosen = page::chosen(&set, |id| s.kept.get(id)?.entry.choice.clone());
                     (s.panels, s.scheme) = (panels, scheme);
                 });
             },
@@ -793,15 +796,15 @@ impl ChosenLayouts {
                     }
                     let c = im_keyboards::shown(&im, &s.chosen, &s.scheme, false).custom?;
                     let family = match board.as_str() {
-                        "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
-                        "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
+                        "Nine" | "ShuangpinNine" | "EnglishNine" | "TableNine" => "nine",
+                        "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" | "Table14" | "Table18" => "grouped",
                         "ZhuyinFull" => "zhuyin",
                         "ZhuyinNine" => "zhuyin-nine",
                         "Luan17" => "luan17",
                         "Text" => "letters",
                         _ => return None,
                     };
-                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(s.chosen.slot(&im), c, &s.scheme))
+                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(&im, c, &s.scheme))
                 })
             },
         )
@@ -938,7 +941,7 @@ mod tests {
         let saved = page(&stored).save(example("k17")).unwrap().puts;
         put(&mut stored, saved);
         let asked: Vec<String> = page(&stored).ask("k17".into(), true).slots.into_iter().map(|s| s.id).collect();
-        assert_eq!(asked, [im::PINYIN, im::SHUANGPIN]);
+        assert_eq!(asked, [&[im::PINYIN, im::SHUANGPIN][..], &im::TABLES].concat());
         let more = page(&stored).ticked("k17".into(), asked.clone(), asked, true);
         put(&mut stored, more);
         let k = ChosenLayouts::new(home(), format!("{}/own", home()));
@@ -992,7 +995,7 @@ mod tests {
         page().save(text.into_bytes()).unwrap();
         let slots = page().ask("azerty".into(), false).slots;
         let greyed: Vec<bool> = slots.iter().map(|s| !s.refused.is_empty()).collect();
-        assert_eq!(greyed, [false, false, false, true]);
+        assert_eq!(greyed, [false, false, false, true, true, true, true, true]);
     }
 
     #[test]
@@ -1083,7 +1086,7 @@ mod tests {
             k.choose(stored.clone());
             for im in [im::PINYIN, im::SHUANGPIN, im::ENGLISH].iter().chain(im::TABLES.iter()) {
                 let drawn = k.drawn("Text".into(), im.to_string()).is_some();
-                assert_eq!(drawn, im_keyboards::slot(im) == slot, "{im} with {slot}'s chosen");
+                assert_eq!(drawn, im == slot, "{im} with {slot}'s chosen");
             }
         }
     }

@@ -415,6 +415,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("LetterKeys::picked", l(|l| assert!(l.picked("g".into(), false).is_none()))),
         ("LetterKeys::peek", l(|l| assert!(l.peek("4".into(), 0).is_none()))),
         ("LetterKeys::typing_chars", l(|l| assert_eq!(l.typing_chars(vec![board_key(), board_key()]), ["", ""]))),
+        ("LetterKeys::set_table_keys", l(|l| l.set_table_keys("abc".into()))),
         ("LetterKeys::own_groups", l(|l| assert!(l.own_groups().is_empty()))),
         ("LetterKeys::reset", l(|l| l.reset())),
         ("double_space_twice", Box::new(|| assert!(!double_space_twice(1, false, false)))),

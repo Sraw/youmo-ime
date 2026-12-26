@@ -32,8 +32,6 @@ pub struct Now<'a> {
     pub language: Language,
     /// The level 自动 stands for here.
     pub level: Level,
-    /// Whether the user has a layout for code tables: 键盘 is no choice without.
-    pub table_layouts: bool,
     /// The commands a key can run here, by key.
     pub commands: &'a [&'a str],
 }
@@ -169,9 +167,6 @@ impl Index<'_> {
 
     fn row(&mut self, page: &Page, section: &Section, id: &'static str, path: &[String]) {
         let Some(row) = row(id) else { return };
-        if id == "table_keyboard_layout" && !self.now.table_layouts {
-            return;
-        }
         // the same row on many pages: each its own id (@name)
         let at = if section.im.is_empty() { String::new() } else { format!("@{}", section.im) };
         let via = self.via(section, id);
@@ -251,7 +246,7 @@ mod tests {
         ["paste", "undo", "trad_simp", "switch_input_method", "stroke_h", "stroke_s", "filter_kind"];
 
     fn now(language: Language) -> Now<'static> {
-        Now { language, level: Level::High, table_layouts: true, commands: &ALL_COMMANDS }
+        Now { language, level: Level::High, commands: &ALL_COMMANDS }
     }
 
     fn ids(platform: &'static Platform, query: &str, language: Language) -> Vec<String> {
@@ -503,11 +498,9 @@ mod tests {
         let has = |p, id: &str| entries(p, &now(Language::Chinese)).iter().any(|e| e.id == id);
         assert!(has(&OHOS, "value:AuxCode=Moran") && !has(&IOS, "value:AuxCode=Moran"));
         assert!(has(&OHOS, "page:Voice") && !has(&IOS, "page:Voice"));
-        let none = Now { commands: &["paste"], table_layouts: false, ..now(Language::Chinese) };
+        let none = Now { commands: &["paste"], ..now(Language::Chinese) };
         let few = entries(&OHOS, &none);
-        assert!(
-            !few.iter().any(|e| e.id == "cmd:undo" || e.id == "cmd:stroke" || e.target.row == "table_keyboard_layout")
-        );
+        assert!(!few.iter().any(|e| e.id == "cmd:undo" || e.id == "cmd:stroke"));
         assert!(few.iter().any(|e| e.id == "cmd:paste"));
     }
 
@@ -530,7 +523,7 @@ mod tests {
         // HarmonyOS shows an input method's rows once it is added
         assert_eq!(via(&OHOS, "pref:shuangpin_keyboard@engine-shuangpin"), ["ShuangpinProfile", "methods"]);
         assert_eq!(via(&OHOS, "pref:WubiVersion@engine-wubi"), ["methods"]);
-        assert_eq!(via(&OHOS, "pref:table_keyboard_layout"), ["methods"]);
+        assert_eq!(via(&OHOS, "pref:table_keyboard_layout@engine-wubi"), ["methods"]);
         for p in PLATFORMS {
             assert_eq!(via(p, "pref:stroke_lift"), ["key_drawing"]);
             assert_eq!(via(p, "pref:pet_spots_reset"), ["pet_actions"]);

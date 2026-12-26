@@ -50,6 +50,12 @@ impl LetterBoard {
         boards::board(&kind, &scheme, multi_tap_ms as i64, layout.as_deref(), &nine_letters).map(LetterBoard)
     }
 
+    /// The marks the table typed reads ([TableBoard]'s keys).
+    #[napi(catch_unwind)]
+    pub fn set_table_keys(&mut self, keys: String) {
+        self.0.set_table_keys(&keys);
+    }
+
     /// Null: not a key of these. [x], [y]: where on the key, 0 to 1.
     #[napi(catch_unwind)]
     pub fn press(&mut self, key: BoardKey, x: f64, y: f64, now: BoardNow) -> Option<BoardSent> {
@@ -154,10 +160,11 @@ pub fn board_shown(
     pinyin: String,
     shuangpin: String,
     english: String,
+    table: String,
     scheme: String,
     password: bool,
 ) -> String {
-    boards::shown(&im, [&pinyin, &shuangpin, &english], &scheme, password)
+    boards::shown(&im, [&pinyin, &shuangpin, &english, &table], &scheme, password)
 }
 
 /// The keyboard [letters] (boardShown's) gives way to while 快速输入 is open; itself where its keys type the keywords.

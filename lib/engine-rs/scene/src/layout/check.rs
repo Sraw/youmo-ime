@@ -355,7 +355,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     if layout.family != EXPANDED_BOTTOM && uses_bar(layout) {
         warnings.push(found(0, "expanded-bottom", &[]));
     }
-    if layout.family == "letters" {
+    if table_keys::FAMILIES.contains(&layout.family.as_str()) {
         warnings.extend(tables_lacking(&table_keys::typed(layout, &fragments)));
     }
     if strict {
@@ -1210,12 +1210,8 @@ pub(crate) fn groups_of(layout: &Layout, fragments: &OMap<String, Fragment>) -> 
 // 双拼 on a grouped board of every letter, as the engine's types_all takes it
 fn ims(layout: &Layout, fragments: &OMap<String, Fragment>, sources: &Sources) -> Vec<String> {
     let list = |l: &[&str]| l.iter().map(|s| s.to_string()).collect();
-    match layout.family.as_str() {
-        "letters" if table_keys::missing(table_keys::TABLES[0].0, &table_keys::typed(layout, fragments)).is_empty() => {
-            list(&["pinyin", "shuangpin", "english", "table"])
-        }
-        "letters" => list(&["pinyin", "shuangpin", "english"]),
-        "nine" => list(&["pinyin", "shuangpin", "english"]),
+    let mut ims: Vec<String> = match layout.family.as_str() {
+        "letters" | "nine" => list(&["pinyin", "shuangpin", "english"]),
         "grouped" => {
             let groups = groups_of(layout, &base_fragments(layout, sources));
             let whole = ('a'..='z').all(|c| groups.iter().any(|g| g.contains(c)));
@@ -1224,7 +1220,13 @@ fn ims(layout: &Layout, fragments: &OMap<String, Fragment>, sources: &Sources) -
         f if ZHUYIN_FAMILIES.contains(&f) => list(&["pinyin"]),
         LUAN17 => list(&["shuangpin"]),
         _ => Vec::new(),
+    };
+    if table_keys::FAMILIES.contains(&layout.family.as_str())
+        && table_keys::missing(table_keys::TABLES[0].0, &table_keys::typed(layout, fragments)).is_empty()
+    {
+        ims.push("table".into());
     }
+    ims
 }
 
 struct Shown {

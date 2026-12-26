@@ -108,9 +108,9 @@ fn every() -> String {
 fn the_apps_boards_made_ones_own_pass() {
     let expected: [(&str, &[&str]); 6] = [
         ("qwerty", &["pinyin", "shuangpin", "english", "table"]),
-        ("k14", &["pinyin", "shuangpin"]),
-        ("k18", &["pinyin", "shuangpin"]),
-        ("nine", &["pinyin", "shuangpin", "english"]),
+        ("k14", &["pinyin", "shuangpin", "table"]),
+        ("k18", &["pinyin", "shuangpin", "table"]),
+        ("nine", &["pinyin", "shuangpin", "english", "table"]),
         ("number", &[]),
         ("symbols", &[]),
     ];
@@ -118,7 +118,7 @@ fn the_apps_boards_made_ones_own_pass() {
         let r = check(&own(id));
         assert_eq!(Vec::<Finding>::new(), r.errors, "{id}");
         assert_eq!(ims.to_vec(), r.ims, "{id}");
-        assert_eq!(if id == "qwerty" || id == "number" { "0.6.3" } else { "0.6.1" }, r.min_app, "{id}");
+        assert_eq!(if id != "symbols" { "0.6.3" } else { "0.6.1" }, r.min_app, "{id}");
     }
     assert_eq!(vec!["full"], check(&own("number")).pads, "a number board with no pads= is for 123's");
     let r = check(&every());
@@ -145,9 +145,9 @@ fn a_grouped_board_of_every_letter_is_shuangpins_however_few_its_keys() {
     let we = key_with(&k18, "we");
     let swapped = k18.replace(&q, "@@").replace(&we, &q).replace("@@", &we);
     assert!(check(&swapped).errors.is_empty());
-    assert_eq!(vec!["pinyin", "shuangpin"], check(&swapped).ims);
+    assert_eq!(vec!["pinyin", "shuangpin", "table"], check(&swapped).ims);
     let twice = k18.replace(&q, &format!("{q}<key id=\"r1c0\" label=\"{{group:q}}\" letters=\"q\"/>"));
-    assert_eq!(vec!["pinyin", "shuangpin"], check(&twice).ims);
+    assert_eq!(vec!["pinyin", "shuangpin", "table"], check(&twice).ims);
     assert_eq!(vec!["pinyin"], check(&k18.replace(&q, "")).ims, "no Q");
     // its rows made one, of [groups]
     let of = |groups: &[&str]| {
@@ -156,7 +156,7 @@ fn a_grouped_board_of_every_letter_is_shuangpins_however_few_its_keys() {
         let keys: String = groups.iter().map(|g| format!("<key id=\"{g}\" label=\"{g}\" letters=\"{g}\"/>")).collect();
         check(&format!("{}<row>{keys}</row>{}", &k18[..start], &k18[end..])).ims
     };
-    assert_eq!(vec!["pinyin", "shuangpin"], of(&["abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"]));
+    assert_eq!(vec!["pinyin", "shuangpin", "table"], of(&["abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"]));
 }
 
 #[test]
@@ -174,7 +174,7 @@ fn the_groups_of_an_included_fragment_are_the_boards_too() {
     let with_top = Sources::new(s.layouts.clone(), fragments);
     let r = check::check(&k18.replace(top, "<include src=\"k18-top\"/>"), &with_top, "0.6.1", None, true);
     assert!(r.errors.iter().all(|e| e.key != "groups"), "{:?}", r.errors);
-    assert_eq!(vec!["pinyin", "shuangpin"], r.ims);
+    assert_eq!(vec!["pinyin", "shuangpin", "table"], r.ims);
 }
 
 #[test]
@@ -584,7 +584,10 @@ fn the_features_table_is_the_readers() {
         let v = check::FEATURES.iter().find(|(f, _)| *f == feature).unwrap().1;
         assert_eq!(v, check::min_app(&layout), "{feature}");
     }
-    for id in BOARDS.iter().filter(|b| !["qwerty", "number", "expanded-side", "expanded-bottom"].contains(b)) {
+    for id in BOARDS
+        .iter()
+        .filter(|b| !["qwerty", "k14", "k18", "nine", "number", "expanded-side", "expanded-bottom"].contains(b))
+    {
         let l = reader::layout(&test_data(&format!("{id}.xml"))).or_null().unwrap();
         assert_eq!(check::BASE_VERSION, check::min_app(&l), "{id}");
     }

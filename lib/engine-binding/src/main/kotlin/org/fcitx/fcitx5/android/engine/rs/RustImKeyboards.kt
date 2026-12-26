@@ -35,6 +35,8 @@ private fun Packed.customs(customs: Collection<CustomChoice>) {
 
 private fun Packed.chosen(chosen: Chosen) {
     for (k in listOf(chosen.pinyin, chosen.shuangpin, chosen.english, chosen.table)) number(k.ordinal)
+    number(chosen.tables.size)
+    chosen.tables.forEach { (table, k) -> text(table).number(k.ordinal) }
     number(chosen.layouts.size)
     chosen.layouts.forEach { (slot, id) -> text(slot).text(id) }
     texts(chosen.customs.keys)

@@ -57,6 +57,7 @@ class TextBoardSceneTest {
 
     @Test
     fun aTablesKeys() {
+        assertEquals("ziranma", TextBoardState(table = true, tableName = "ziranma").input().table)
         val looking = keys(TextBoardState(table = true, tableLookUp = true, lookingUp = true, tableExtra = "star"))
         assertTrue("lookup-on" in looking && "star" in looking)
         assertFalse("shift" in looking || "lookup" in looking)

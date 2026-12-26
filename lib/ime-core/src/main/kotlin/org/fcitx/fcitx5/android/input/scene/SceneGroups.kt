@@ -30,8 +30,8 @@ object SceneGroups {
     /** Null where they make none ([NineKeyLetters.problem]); pure: not in use till the session says so ([NineKeyLetters.inUse]). */
     fun letters(groups: List<String>): NineKeyLetters? = if (NineKeyLetters.problem(groups) != null) null else NineKeyLetters.custom(groups)
 
-    /** Whose keyboard a layout's own groups would be: 双拼's hold every key its scheme types, `;` too for [SHUANGPIN_SEMICOLON]. */
-    enum class Typist { PINYIN, SHUANGPIN, SHUANGPIN_SEMICOLON }
+    /** Whose keyboard a layout's own groups would be: 双拼's hold every key its scheme types, `;` too for [SHUANGPIN_SEMICOLON]; a 码表's were asked as the layout was chosen. */
+    enum class Typist { PINYIN, SHUANGPIN, SHUANGPIN_SEMICOLON, TABLE }
 
     sealed interface Taken {
         /** Its codes, record and wiring as they always were. */

@@ -79,9 +79,9 @@ class LayoutCheckTest {
     fun theAppsBoardsMadeOnesOwnPass() {
         val expected = mapOf(
             "qwerty" to listOf("pinyin", "shuangpin", "english", "table"),
-            "k14" to listOf("pinyin", "shuangpin"),
-            "k18" to listOf("pinyin", "shuangpin"),
-            "nine" to listOf("pinyin", "shuangpin", "english"),
+            "k14" to listOf("pinyin", "shuangpin", "table"),
+            "k18" to listOf("pinyin", "shuangpin", "table"),
+            "nine" to listOf("pinyin", "shuangpin", "english", "table"),
             "number" to emptyList(),
             "symbols" to emptyList(),
         )
@@ -89,7 +89,7 @@ class LayoutCheckTest {
             val r = check(own(id))
             assertEquals(emptyList(), r.errors, id)
             assertEquals(ims, r.ims, id)
-            assertEquals(if (id == "qwerty" || id == "number") "0.6.3" else "0.6.1", r.minApp, "$id: based-on= is 0.6.1's, the lookup key's switch and the scroll column 0.6.3's")
+            assertEquals(if (id != "symbols") "0.6.3" else "0.6.1", r.minApp, "$id: based-on= is 0.6.1's, the lookup key's switch and the scroll column 0.6.3's")
         }
         assertEquals(listOf("full"), check(own("number")).pads, "a number board with no pads= is for 123's")
         val r = check(every)
@@ -108,9 +108,9 @@ class LayoutCheckTest {
         val we = Regex("<key [^>]*letters=\"we\"[^>]*/>").find(k18)!!.value
         val swapped = k18.replace(q, "@@").replace(we, q).replace("@@", we)
         assertEquals(emptyList(), check(swapped).errors)
-        assertEquals(listOf("pinyin", "shuangpin"), check(swapped).ims)
+        assertEquals(listOf("pinyin", "shuangpin", "table"), check(swapped).ims)
         val twice = k18.replace(q, q + "<key id=\"r1c0\" label=\"{group:q}\" letters=\"q\"/>")
-        assertEquals(listOf("pinyin", "shuangpin"), check(twice).ims)
+        assertEquals(listOf("pinyin", "shuangpin", "table"), check(twice).ims)
         assertEquals(listOf("pinyin"), check(k18.replace(q, "")).ims, "no Q")
     }
 
@@ -126,7 +126,7 @@ class LayoutCheckTest {
         )
         val r = LayoutCheck.check(k18.replace(top, "<include src=\"k18-top\"/>"), withTop, "0.6.1")
         assertTrue(r.errors.none { it.key == "groups" }, r.errors.toString())
-        assertEquals(listOf("pinyin", "shuangpin"), r.ims)
+        assertEquals(listOf("pinyin", "shuangpin", "table"), r.ims)
     }
 
     // a file saved with a byte-order mark (Windows' Notepad) reads as the app reads it
@@ -343,7 +343,7 @@ class LayoutCheckTest {
             assertTrue(feature in LayoutCheck.features(layout), feature)
             assertEquals(LayoutCheck.FEATURES.getValue(feature), LayoutCheck.minApp(layout), feature)
         }
-        for (id in boards - "qwerty" - "number" - "expanded-side" - "expanded-bottom") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
+        for (id in boards - "qwerty" - "k14" - "k18" - "nine" - "number" - "expanded-side" - "expanded-bottom") assertEquals(LayoutCheck.BASE_VERSION, LayoutCheck.minApp(LayoutReader.layout(testData("$id.xml")).ok()), id)
         val nine = LayoutReader.layout(testData("nine.xml")).ok()
         assertTrue("rows-middle" !in LayoutCheck.features(nine))
     }

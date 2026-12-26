@@ -859,6 +859,109 @@ zhuyin	ZhuyinFull	action:zhuyin	ㄡ	-	U+F04AC
 zhuyin	ZhuyinFull	action:zhuyin	ㄡ	c	U+F04AC
 zhuyin	ZhuyinFull	action:zhuyin	ㄥ	-	U+F04B0
 zhuyin	ZhuyinFull	action:zhuyin	ㄥ	c	U+F04B0
+table	Table18	r1c1	-	U+F0818
+table	Table18	r1c1	c	U+F0818
+table	Table18	r1c2	-	U+F087E
+table	Table18	r1c2	c	U+F087E
+table	Table18	r1c3	-	U+F0829
+table	Table18	r1c3	c	U+F0829
+table	Table18	r1c4	-	U+F08A0
+table	Table18	r1c4	c	U+F08A0
+table	Table18	r1c5	-	U+F085C
+table	Table18	r1c5	c	U+F085C
+table	Table18	r1c6	-	U+F0790
+table	Table18	r1c6	c	U+F0790
+table	Table18	r1c7	-	U+F0807
+table	Table18	r1c7	c	U+F0807
+table	Table18	r2c1	-	U+F0708
+table	Table18	r2c1	c	U+F0708
+table	Table18	r2c2	-	U+F083A
+table	Table18	r2c2	c	U+F083A
+table	Table18	r2c3	-	U+F075D
+table	Table18	r2c3	c	U+F075D
+table	Table18	r2c4	-	U+F077F
+table	Table18	r2c4	c	U+F077F
+table	Table18	r2c5	-	U+F07A1
+table	Table18	r2c5	c	U+F07A1
+table	Table18	r2c6	-	U+F07C3
+table	Table18	r2c6	c	U+F07C3
+table	Table18	semicolon	-	U+F523B
+table	Table18	semicolon	c	U+F523B
+table	Table18	r3c1	-	U+F08B1
+table	Table18	r3c1	c	U+F08B1
+table	Table18	r3c2	-	U+F088F
+table	Table18	r3c2	c	U+F088F
+table	Table18	r3c3	-	U+F086D
+table	Table18	r3c3	c	U+F086D
+table	Table18	r3c4	-	U+F0719
+table	Table18	r3c4	c	U+F0719
+table	Table18	r3c5	-	U+F07D4
+table	Table18	r3c5	c	U+F07D4
+table-pick	Table18	a	U+F5261
+table-pick	Table18	U	U<
+typing	Table18	r1c1=U+F8D0 r1c2=U+F8D6 r1c3=U+F8D1 r1c4=U+F8D8 r1c5=U+F8D4 r1c6=U+F8C8 r1c7=U+F8CF r2c1=U+F8C0 r2c2=U+F8D2 r2c3=U+F8C5 r2c4=U+F8C7 r2c5=U+F8C9 r2c6=U+F8CB r3c1=U+F8D9 r3c2=U+F8D7 r3c3=U+F8D5 r3c4=U+F8C1 r3c5=U+F8CC
+table	Table14	r1c1	-	U+F0A18
+table	Table14	r1c1	c	U+F0A18
+table	Table14	r1c2	-	U+F094C
+table	Table14	r1c2	c	U+F094C
+table	Table14	r1c3	-	U+F0A4B
+table	Table14	r1c3	c	U+F0A4B
+table	Table14	r1c4	-	U+F0A5C
+table	Table14	r1c4	c	U+F0A5C
+table	Table14	r1c5	-	U+F09F6
+table	Table14	r1c5	c	U+F09F6
+table	Table14	r2c1	-	U+F0908
+table	Table14	r2c1	c	U+F0908
+table	Table14	r2c2	-	U+F093B
+table	Table14	r2c2	c	U+F093B
+table	Table14	r2c3	-	U+F096E
+table	Table14	r2c3	c	U+F096E
+table	Table14	r2c4	-	U+F09A1
+table	Table14	r2c4	c	U+F09A1
+table	Table14	r2c5	-	U+F09C3
+table	Table14	r2c5	c	U+F09C3
+table	Table14	semicolon	-	U+F52BB
+table	Table14	semicolon	c	U+F52BB
+table	Table14	r3c1	-	U+F0AB1
+table	Table14	r3c1	c	U+F0AB1
+table	Table14	r3c2	-	U+F092A
+table	Table14	r3c2	c	U+F092A
+table	Table14	r3c3	-	U+F0919
+table	Table14	r3c3	c	U+F0919
+table	Table14	r3c4	-	U+F09D4
+table	Table14	r3c4	c	U+F09D4
+table-pick	Table14	a	U+F52E1
+table-pick	Table14	U	U<
+typing	Table14	r1c1=U+F8EA r1c2=U+F8DE r1c3=U+F8ED r1c4=U+F8EE r1c5=U+F8E8 r2c1=U+F8DA r2c2=U+F8DD r2c3=U+F8E0 r2c4=U+F8E3 r2c5=U+F8E5 r3c1=U+F8F3 r3c2=U+F8DC r3c3=U+F8DB r3c4=U+F8E6
+table	TableNine	1	c	U+F5331
+table	TableNine	2	-	U+F0B08
+table	TableNine	2	c	U+F0B08
+table	TableNine	3	-	U+F0B19
+table	TableNine	3	c	U+F0B19
+table	TableNine	4	-	U+F0B2A
+table	TableNine	4	c	U+F0B2A
+table	TableNine	5	-	U+F0B3B
+table	TableNine	5	c	U+F0B3B
+table	TableNine	6	-	U+F0B4C
+table	TableNine	6	c	U+F0B4C
+table	TableNine	7	-	U+F0B5D
+table	TableNine	7	c	U+F0B5D
+table	TableNine	8	-	U+F0B6E
+table	TableNine	8	c	U+F0B6E
+table	TableNine	9	-	U+F0B7F
+table	TableNine	9	c	U+F0B7F
+table	TableNine	0	c	0<
+table	TableNine	lookup	-	U+F5402
+table	TableNine	lookup	c	U+F5402
+table	TableNine	semicolon	-	U+F533B
+table	TableNine	semicolon	c	U+F533B
+table	TableNine	comma	-	U+F532C
+table	TableNine	comma	c	U+F532C
+table	TableNine	period	-	U+F532E
+table	TableNine	period	c	U+F532E
+table-pick	TableNine	a	U+F5361
+table-pick	TableNine	U	U<
+typing	TableNine	2=U+0032 3=U+0033 4=U+0034 5=U+0035 6=U+0036 7=U+0037 8=U+0038 9=U+0039
 typing	Pinyin14	r1c1=U+F8EA r1c2=U+F8DE r1c3=U+F8ED r1c4=U+F8EE r1c5=U+F8E8 r2c1=U+F8DA r2c2=U+F8DD r2c3=U+F8E0 r2c4=U+F8E3 r2c5=U+F8E5 r3c1=U+F8F3 r3c2=U+F8DC r3c3=U+F8DB r3c4=U+F8E6
 typing	Pinyin18	r1c1=U+F8D0 r1c2=U+F8D6 r1c3=U+F8D1 r1c4=U+F8D8 r1c5=U+F8D4 r1c6=U+F8C8 r1c7=U+F8CF r2c1=U+F8C0 r2c2=U+F8D2 r2c3=U+F8C5 r2c4=U+F8C7 r2c5=U+F8C9 r2c6=U+F8CB r3c1=U+F8D9 r3c2=U+F8D7 r3c3=U+F8D5 r3c4=U+F8C1 r3c5=U+F8CC
 typing	Shuangpin14	r1c1=U+F8EA r1c2=U+F8DE r1c3=U+F8ED r1c4=U+F8EE r1c5=U+F8E8 r2c1=U+F8DA r2c2=U+F8DD r2c3=U+F8E0 r2c4=U+F8E3 r2c5=U+F8E5 r3c1=U+F8F3 r3c2=U+F8DC r3c3=U+F8DB r3c4=U+F8E6

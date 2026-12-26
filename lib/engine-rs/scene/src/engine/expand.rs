@@ -303,7 +303,9 @@ fn binding(name: &str, arg: &str, env: &Env) -> String {
             .filter(|s| !s.is_empty())
             .cloned()
             .unwrap_or_else(|| cased(arg, env)),
-        "group" => letter_case::shown(arg, letter_case::upper(texts.letter_case, env.shift, true, false)),
+        "group" => {
+            named(arg, letter_case::shown(arg, letter_case::upper(texts.letter_case, env.shift, true, false)), env)
+        }
         SP_KEYS => sp_keys(arg, env),
         "alt" => texts.alts.as_ref().and_then(|a| oget(a, format!("full/{arg}").as_str()).cloned()).unwrap_or_default(),
         "punct" => arg
@@ -316,7 +318,10 @@ fn binding(name: &str, arg: &str, env: &Env) -> String {
         "return" => texts.return_label.clone(),
         "confirm" => texts.confirm.clone(),
         "back" => texts.back.clone(),
-        "nine-letters" => nine_letters(oget(&texts.nine_letters, arg).map_or("", String::as_str), env),
+        "nine-letters" => {
+            let letters = oget(&texts.nine_letters, arg).map_or("", String::as_str);
+            named(letters, nine_letters(letters, env), env)
+        }
         _ => oget(&texts.other, if arg.is_empty() { name.to_string() } else { format!("{name}:{arg}") }.as_str())
             .cloned()
             .unwrap_or_default(),
@@ -350,6 +355,13 @@ fn sp_keys(letters: &str, env: &Env) -> String {
 
 fn cased(letter: &str, env: &Env) -> String {
     letter_case::shown(letter, letter_case::upper(env.texts.letter_case, env.shift, false, env.texts.keep_uppercase))
+}
+
+// the letters' names in a table under them, where its keys show names
+fn named(letters: &str, shown: String, env: &Env) -> String {
+    let name = |c: char| oget(&env.texts.other, format!("root:{}", c.to_ascii_lowercase()).as_str()).cloned();
+    let names: String = letters.chars().filter(|_| env.input.roots).filter_map(name).collect();
+    if names.is_empty() { shown } else { format!("{shown}\n{names}") }
 }
 
 fn nine_letters(letters: &str, env: &Env) -> String {

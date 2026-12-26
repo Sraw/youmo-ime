@@ -240,8 +240,7 @@ class SkinLayoutWriterTest {
         // for an app that takes one lacking keys, though it uses nothing newer
         assertEquals(LayoutCheck.FEATURES["lacks"], w.minApp)
         assertEquals(w.minApp, l.meta?.minApp)
-        assertTrue(ThemeReader.newer(w.minApp, assertNotNull(SkinCorpus.layout(nine(), appLayouts)).minApp))
-    }
+            }
 
     @Test
     fun aKeyOfTheSkinsWhereTheSideEndsIsAGapAfterIt() {

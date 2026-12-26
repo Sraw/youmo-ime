@@ -2,13 +2,13 @@
 family letters ims [pinyin, shuangpin, english, table] pads [] min-app 0.6.3 commits []
 
 # k14
-family grouped ims [pinyin, shuangpin] pads [] min-app 0.6.1 commits []
+family grouped ims [pinyin, shuangpin, table] pads [] min-app 0.6.3 commits []
 
 # k18
-family grouped ims [pinyin, shuangpin] pads [] min-app 0.6.1 commits []
+family grouped ims [pinyin, shuangpin, table] pads [] min-app 0.6.3 commits []
 
 # nine
-family nine ims [pinyin, shuangpin, english] pads [] min-app 0.6.1 commits []
+family nine ims [pinyin, shuangpin, english, table] pads [] min-app 0.6.3 commits []
 
 # number
 family number ims [] pads [full] min-app 0.6.3 commits []
@@ -17,7 +17,7 @@ family number ims [] pads [full] min-app 0.6.3 commits []
 family symbols ims [] pads [] min-app 0.6.1 commits []
 
 # k17
-family grouped ims [pinyin, shuangpin] pads [] min-app 0.6.3 commits []
+family grouped ims [pinyin, shuangpin, table] pads [] min-app 0.6.3 commits []
 W lacks [backspace]
 W line 10: unnamed [r1c1]
 W line 11: unnamed [r1c2]
@@ -36,6 +36,7 @@ W line 27: unnamed [r3c2]
 W line 28: unnamed [r3c3]
 W line 29: unnamed [r3c4]
 W line 30: unnamed [r3c5]
+W table-some [engine-erbi] [;]
 
 # the-app-qwerty
 family letters ims [pinyin, shuangpin, english, table] pads [] min-app 0.6.3 commits []
@@ -43,8 +44,9 @@ E id-built-in [qwerty]
 E based-on []
 
 # nine-big-enter
-family nine ims [pinyin, shuangpin, english] pads [] min-app 0.6.3 commits []
+family nine ims [pinyin, shuangpin, english, table] pads [] min-app 0.6.3 commits []
 W lacks [digits] [0]
+W table-some [engine-erbi] [;,.]
 
 # pack-qwerty
 family letters ims [pinyin, shuangpin, english, table] pads [] min-app 0.6.3 commits []

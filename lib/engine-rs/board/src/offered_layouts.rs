@@ -9,11 +9,14 @@ use youmo_engine::runtime::im;
 use youmo_scene::kt::trim;
 
 use crate::custom_layouts::valid_id;
-use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE, im_of};
+use crate::im_keyboards::{self, Chosen, CustomChoice, ImKeyboard, SLOTS, TABLE};
 
 pub const HEADER: &str = "@1";
 
-// SLOTS' stored names, never the engine's ids, which may be renamed
+/// Whose lists are stored as up to 0.8.0, the tables' one with them; a table's own are beside.
+const LISTS: [&str; 4] = [im::PINYIN, im::SHUANGPIN, im::ENGLISH, TABLE];
+
+// LISTS' stored names, never the engine's ids, which may be renamed
 const NAMES: [&str; 4] = ["pinyin", "shuangpin", "english", "table"];
 
 // a table alone; 0.8.0 keeps such a line as it was written
@@ -27,7 +30,7 @@ const TABLES: [(&str, &str); 5] = [
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OfferedLayouts {
-    // as SLOTS
+    // as LISTS
     slots: [Vec<String>; 4],
     // as TABLES, None: the tables' one
     tables: [Option<Vec<String>>; 5],
@@ -36,7 +39,7 @@ pub struct OfferedLayouts {
 }
 
 fn index(slot: &str) -> Option<usize> {
-    SLOTS.iter().position(|s| *s == slot)
+    LISTS.iter().position(|s| *s == slot)
 }
 
 fn table(slot: &str) -> Option<usize> {
@@ -44,7 +47,7 @@ fn table(slot: &str) -> Option<usize> {
 }
 
 impl OfferedLayouts {
-    /// `slot`: one of either kind ([im_keyboards::SLOTS], [im_keyboards::EACH]).
+    /// `slot`: one of [SLOTS], or [TABLE].
     pub fn of(&self, slot: &str) -> &[String] {
         let Some(i) = table(slot) else { return index(slot).map_or(&[], |i| &self.slots[i]) };
         self.tables[i].as_deref().unwrap_or_else(|| self.of(TABLE))
@@ -86,17 +89,14 @@ impl OfferedLayouts {
     /// [im_keyboards::usable].
     pub fn listed<'a>(&self, im: &str, chosen: &Chosen, all: &'a [CustomChoice]) -> Vec<&'a CustomChoice> {
         let current = chosen.layout_of(im);
-        all.iter().filter(|c| self.lists(chosen.slot(im), &c.id) || current == Some(&c.id)).collect()
+        all.iter().filter(|c| self.lists(im, &c.id) || current == Some(&c.id)).collect()
     }
 
     /// 用在：… under `id`'s card, and 用在…'s ticks: the slots listing it now (`layout` None: one that does not read).
     pub fn used_by(&self, chosen: &Chosen, id: &str, layout: Option<&CustomChoice>, scheme: &str) -> Vec<&'static str> {
-        let usable = |im: &str| layout.is_some_and(|l| chosen.usable(im, l, scheme));
-        let used = |slot: &&str| {
-            let im = im_of(slot);
-            chosen.layout_of(im) == Some(id) || (self.lists(slot, id) && usable(im))
-        };
-        chosen.slots().iter().copied().filter(used).collect()
+        let usable = |im: &str| layout.is_some_and(|l| im_keyboards::usable(im, l, scheme));
+        let used = |im: &&str| chosen.layout_of(im) == Some(id) || (self.lists(im, id) && usable(im));
+        SLOTS.into_iter().filter(used).collect()
     }
 
     /// 用在… confirmed for `layout` over `asked` with `ticked` on: one ticked anew is on and used; one left ticked stays as
@@ -158,7 +158,7 @@ impl OfferedLayouts {
             let Some(name) = words.next() else { continue };
             let ids = words.filter(|id| valid_id(id));
             if let Some(i) = NAMES.iter().position(|n| *n == name) {
-                ids.for_each(|id| out.add(SLOTS[i], id));
+                ids.for_each(|id| out.add(LISTS[i], id));
             } else if let Some(i) = TABLES.iter().position(|(_, n)| *n == name) {
                 let own = out.tables[i].get_or_insert_default();
                 ids.for_each(|id| {
@@ -177,7 +177,7 @@ impl OfferedLayouts {
     pub fn migrate(chosen: &Chosen) -> Self {
         let mut out = Self::default();
         // the tables' one first: a table still on it is listed by it
-        for &slot in SLOTS.iter().chain(chosen.slots()) {
+        for slot in [TABLE].into_iter().chain(SLOTS) {
             if let Some(id) = chosen.layout_of(slot).filter(|id| valid_id(id)) {
                 out.add(slot, id);
             }

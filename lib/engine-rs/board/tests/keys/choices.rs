@@ -1,6 +1,7 @@
 //! Made-up user layouts and what each input method chose (ime-eval's ChoiceParity at the tag v0.7.3).
 
-use youmo_board::im_keyboards::{Chosen, CustomChoice, ImKeyboard, SLOTS};
+use youmo_board::im_keyboards::{Chosen, CustomChoice, ImKeyboard, TABLE};
+use youmo_engine::runtime::im;
 
 pub fn list(s: &str, by: char) -> Vec<String> {
     s.split(by).filter(|p| !p.is_empty()).map(String::from).collect()
@@ -50,9 +51,10 @@ pub fn keyboard(name: &str) -> ImKeyboard {
 /// What the four chose, and their layouts.
 pub fn chosen(kinds: &str, layouts: &str, all: &[CustomChoice]) -> Chosen {
     let kinds: Vec<ImKeyboard> = kinds.split(' ').map(keyboard).collect();
-    let layouts = SLOTS.into_iter().zip(layouts.split(' ')).filter(|l| l.1 != "-");
+    let slots = [im::PINYIN, im::SHUANGPIN, im::ENGLISH, TABLE];
+    let layouts = slots.into_iter().zip(layouts.split(' ')).filter(|l| l.1 != "-");
     Chosen {
-        tables: None,
+        tables: Vec::new(),
         pinyin: kinds[0],
         shuangpin: kinds[1],
         english: kinds[2],

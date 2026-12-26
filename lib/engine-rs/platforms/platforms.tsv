@@ -9,7 +9,6 @@
 ohos	缺口	P22	用户词库页最上面没有「学到的词现在没在保存」这一行（⋯ 里有了）
 ohos	缺口	P81	语音打错改过来后，不问要不要记住
 ohos	缺口	P90	没有动态取色：应用能用的只有作废的 wallpaper.getColors，模拟器上没有这个模块；先在真机试，给不出就写成做不到
-ohos	缺口	P114	码表只有 26 键：不能给每个码表单独选 18 键、14 键、九键，也不能用分组和九键的自定义布局
 
 ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
 ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
@@ -45,30 +44,6 @@ ohos	设置	cangjie_keyboard_layout	只带着
 ohos	设置	ziranma_keyboard_layout	只带着
 ohos	设置	erbi_keyboard_layout	只带着
 ohos	设置	wubipinyin_keyboard_layout	只带着
-ohos	组合	engine-wubi/Keys18	缺 P114
-ohos	组合	engine-wubi/Keys14	缺 P114
-ohos	组合	engine-wubi/NineKeys	缺 P114
-ohos	组合	engine-wubi/grouped	缺 P114
-ohos	组合	engine-wubi/nine	缺 P114
-ohos	组合	engine-cangjie/Keys18	缺 P114
-ohos	组合	engine-cangjie/Keys14	缺 P114
-ohos	组合	engine-cangjie/NineKeys	缺 P114
-ohos	组合	engine-cangjie/grouped	缺 P114
-ohos	组合	engine-cangjie/nine	缺 P114
-ohos	组合	engine-ziranma/Keys18	缺 P114
-ohos	组合	engine-ziranma/Keys14	缺 P114
-ohos	组合	engine-ziranma/NineKeys	缺 P114
-ohos	组合	engine-ziranma/grouped	缺 P114
-ohos	组合	engine-ziranma/nine	缺 P114
-ohos	组合	engine-erbi/Keys18	缺 P114
-ohos	组合	engine-erbi/Keys14	缺 P114
-ohos	组合	engine-erbi/NineKeys	缺 P114
-ohos	组合	engine-erbi/grouped	缺 P114
-ohos	组合	engine-wubipinyin/Keys18	缺 P114
-ohos	组合	engine-wubipinyin/Keys14	缺 P114
-ohos	组合	engine-wubipinyin/NineKeys	缺 P114
-ohos	组合	engine-wubipinyin/grouped	缺 P114
-ohos	组合	engine-wubipinyin/nine	缺 P114
 ohos	命令	undo	做不到 系统不让输入法叫应用撤销
 ohos	命令	redo	做不到 系统不让输入法叫应用撤销
 ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
@@ -85,7 +60,6 @@ ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字�
 ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
 ios	缺口	P112	展开候选里主题的候选底色贴着字，左右边距占大：一个字的候选压窄，也没有序号
 ios	缺口	P113	单手模式时 ⋯ 面板和按钮的菜单仍铺满整个宽度，不在按键上方
-ios	缺口	P114	码表只有 26 键：不能给每个码表单独选 18 键、14 键、九键，也不能用分组和九键的自定义布局
 
 ios	设置	address.counts	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
 ios	设置	address.remembered	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
@@ -156,30 +130,6 @@ ios	设置	cangjie_keyboard_layout	只带着
 ios	设置	ziranma_keyboard_layout	只带着
 ios	设置	erbi_keyboard_layout	只带着
 ios	设置	wubipinyin_keyboard_layout	只带着
-ios	组合	engine-wubi/Keys18	缺 P114
-ios	组合	engine-wubi/Keys14	缺 P114
-ios	组合	engine-wubi/NineKeys	缺 P114
-ios	组合	engine-wubi/grouped	缺 P114
-ios	组合	engine-wubi/nine	缺 P114
-ios	组合	engine-cangjie/Keys18	缺 P114
-ios	组合	engine-cangjie/Keys14	缺 P114
-ios	组合	engine-cangjie/NineKeys	缺 P114
-ios	组合	engine-cangjie/grouped	缺 P114
-ios	组合	engine-cangjie/nine	缺 P114
-ios	组合	engine-ziranma/Keys18	缺 P114
-ios	组合	engine-ziranma/Keys14	缺 P114
-ios	组合	engine-ziranma/NineKeys	缺 P114
-ios	组合	engine-ziranma/grouped	缺 P114
-ios	组合	engine-ziranma/nine	缺 P114
-ios	组合	engine-erbi/Keys18	缺 P114
-ios	组合	engine-erbi/Keys14	缺 P114
-ios	组合	engine-erbi/NineKeys	缺 P114
-ios	组合	engine-erbi/grouped	缺 P114
-ios	组合	engine-wubipinyin/Keys18	缺 P114
-ios	组合	engine-wubipinyin/Keys14	缺 P114
-ios	组合	engine-wubipinyin/NineKeys	缺 P114
-ios	组合	engine-wubipinyin/grouped	缺 P114
-ios	组合	engine-wubipinyin/nine	缺 P114
 ios	命令	select_all	做不到 键盘扩展不能选文字
 ios	命令	select_to_start	做不到 键盘扩展不能选文字
 ios	命令	select_to_end	做不到 键盘扩展不能选文字

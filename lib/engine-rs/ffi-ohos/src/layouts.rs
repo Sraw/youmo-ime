@@ -1,7 +1,7 @@
 //! 布局's page and the keyboard's user layouts for ArkTS: youmo-scene's `layout::user` with N-API's shapes out (`ohos`
 //! exports them). Plain Rust, so the host's tests run it.
 use crate::boards;
-use youmo_board::im_keyboards::{self, Chosen, CustomChoice};
+use youmo_board::im_keyboards::{self, CustomChoice};
 use youmo_board::{custom_layouts, scene_groups};
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
@@ -90,16 +90,15 @@ pub struct LayoutAction {
 const SCHEMES: [&str; 3] = ["", "MS", "Luan17"];
 
 fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
-    let alike = Chosen::default();
-    let of = |scheme: &str, (name, slot): (&str, &str)| {
-        let (im, in_app) = (im_keyboards::im_of(slot), boards::scheme_in_app(scheme));
+    let of = |scheme: &str, (name, im): (&str, &str)| {
+        let in_app = boards::scheme_in_app(scheme);
         let base = im_keyboards::base_of(Some(choice));
         let waits = im == im::SHUANGPIN && im_keyboards::own_keyboard(in_app);
         LayoutUse {
             scheme: scheme.into(),
             slot: name.into(),
-            usable: alike.usable(im, choice, in_app),
-            back: boards::name(if waits { base } else { alike.effective(im, base, in_app, None) }),
+            usable: im_keyboards::usable(im, choice, in_app),
+            back: boards::name(if waits { base } else { im_keyboards::effective(im, base, in_app, None) }),
         }
     };
     SCHEMES.iter().flat_map(|scheme| boards::SLOTS.map(|slot| of(scheme, slot))).collect()
@@ -137,7 +136,7 @@ pub fn read(text: &str) -> Option<UserLayout> {
         tables: table_keys::TABLES
             .iter()
             .map(|(im, _)| *im)
-            .filter(|im| Chosen::default().usable(im, &choice, ""))
+            .filter(|im| im_keyboards::usable(im, &choice, ""))
             .map(String::from)
             .collect(),
         typed_as: boards::name(im_keyboards::typed_as(&choice)),
@@ -244,6 +243,11 @@ mod tests {
         assert!(k17.problems.is_empty());
         assert_eq!((k17.own_keys.len(), k17.typed_as.as_str()), (17, "Keys14"));
         assert!(of(&k17, "", "pinyin").0 && of(&k17, "", "shuangpin").0 && !of(&k17, "", "english").0);
+        assert!([im::WUBI, im::CANGJIE, im::ERBI].iter().all(|t| of(&k17, "", t).0), "{:?}", k17.tables);
+        let mut table = boards::board("Table14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
+        let q = youmo_board::letter_board::Face { letters: "q", ..Default::default() };
+        let sent = boards::press(&mut table, q, (0.5, 0.5), Default::default()).unwrap().key;
+        assert!(youmo_engine::runtime::keyboard::TABLE_PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
         // 微软's ; is on its l; 乱序17 has its own keys
         assert_eq!((of(&k17, "MS", "shuangpin").0, of(&k17, "Luan17", "shuangpin").0), (true, false));
         let mut board = boards::board("Pinyin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();

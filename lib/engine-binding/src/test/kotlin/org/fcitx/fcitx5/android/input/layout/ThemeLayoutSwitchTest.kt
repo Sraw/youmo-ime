@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.layout
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.ENGLISH
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.PINYIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
@@ -12,7 +13,6 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards.Chosen
 import org.fcitx.fcitx5.android.input.layout.ThemeLayoutSwitch.Made
 import org.junit.Assert.assertEquals
@@ -60,7 +60,7 @@ class ThemeLayoutSwitchTest {
         // the tables on the full keyboard: not on letters without their keys
         assertEquals(emptyList<String>(), plan.aside.map { it.board })
         val withKeys = made("mint", "qwerty", "letters", tableKeys = "abcdefghijklmnopqrstuvwxyz;,.")
-        assertEquals(withKeys.choice.id, ThemeLayoutSwitch.plan(Chosen(), xiaohe, emptyMap(), "mint", null, listOf(withKeys), RustImKeyboards).slots[ImKeyboards.TABLE])
+        assertEquals(InputMethodCatalog.TABLES.keys.toList(), ThemeLayoutSwitch.plan(Chosen(), xiaohe, emptyMap(), "mint", null, listOf(withKeys), RustImKeyboards).uses.values.single().filter(InputMethodCatalog::hasTableKeys))
     }
 
     @Test

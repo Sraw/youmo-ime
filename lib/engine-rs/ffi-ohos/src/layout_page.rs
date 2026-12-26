@@ -13,12 +13,11 @@ use youmo_board::custom_layouts::valid_id;
 use youmo_board::file_gestures;
 use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, Page, Puts};
 use youmo_board::panel_layouts::Panel;
-use youmo_scene::layout::{pack_layouts, table_keys, user};
+use youmo_scene::layout::{pack_layouts, user};
 use youmo_scene::wire::{self, ThemeText};
 use youmo_themes::APP_VERSION;
 
 const HERE: Here = Here {
-    each_table: table_keys::EACH_TABLE,
     keyboard: "鸿蒙版",
     // every keyboard the app has
     has: |slot, _| boards::SLOTS.iter().any(|(_, s)| *s == slot),
@@ -270,8 +269,10 @@ impl LayoutPage {
     /// files cannot be listed: nothing is then to be changed.
     pub fn new(home: &str, settings: HashMap<String, String>, scheme: &str) -> io::Result<Self> {
         let home = PathBuf::from(home);
-        let set =
-            settings.into_iter().filter(|(k, _)| page::KEYS.iter().chain(&page::READ).any(|key| key == k)).collect();
+        let set = settings
+            .into_iter()
+            .filter(|(k, _)| page::KEYS.iter().chain(&page::TABLE_KEYS).chain(&page::READ).any(|key| key == k))
+            .collect();
         let entries = ids(&home)?.iter().filter_map(|id| entry(&home, id)).collect();
         Ok(LayoutPage { page: Page::new(entries, set, scheme, APP_VERSION, &HERE), home })
     }
@@ -433,7 +434,8 @@ mod tests {
         assert!(!asked.slots.is_empty(), "a letters layout just imported is offered for its slots: {asked:?}");
         let ids: Vec<String> = asked.slots.iter().map(|s| s.id.clone()).collect();
         let put = p.ticked("azerty", &ids, &ids, true);
-        assert!(put.iter().all(|u| page::KEYS.contains(&u.key.as_str())), "{put:?}");
+        let kept = |u: &LayoutPut| page::KEYS.iter().chain(&page::TABLE_KEYS).any(|k| *k == u.key);
+        assert!(put.iter().all(kept), "{put:?}");
         assert_eq!(p.export_name("azerty"), page::export_name(&card.name));
         assert!(!p.info("azerty").title.is_empty() && !p.delete_asked("azerty").is_empty());
         // the settings stored as ticked: the page made then offers it
@@ -493,7 +495,7 @@ mod tests {
         page(home.path(), &[]).save(text.as_bytes()).unwrap();
         let slots = page(home.path(), &[]).ask("azerty", false).slots;
         let greyed: Vec<bool> = slots.iter().map(|s| !s.refused.is_empty()).collect();
-        assert_eq!(greyed, [false, false, false, true], "{slots:?}");
+        assert_eq!(greyed, [false, false, false, true, true, true, true, true], "{slots:?}");
     }
 
     #[test]
@@ -537,8 +539,15 @@ mod tests {
             let at = ets.find(&format!("export const {name}")).unwrap();
             ets[at..at + ets[at..].find(';').unwrap()].rsplit_once("= ").unwrap().1.replace('\'', "")
         };
-        let slots = named("SLOTS:").replace("TABLE", &named("TABLE ="));
-        assert_eq!(slots.trim_matches(['[', ']']).split(", ").collect::<Vec<_>>(), boards::SLOTS.map(|(n, _)| n));
+        let slots = named("SLOTS:");
+        let slots = slots.strip_suffix(".concat(TABLE_IMS)").unwrap().trim_matches(['[', ']']).split(", ");
+        let tables = named("TABLES:").matches("engine-").count();
+        assert_eq!(slots.count() + tables, boards::SLOTS.len());
+        assert!(boards::SLOTS[3..].iter().all(|(n, _)| ets.contains(&format!("['{n}', '"))), "a table's");
+        for key in page::TABLE_KEYS {
+            let stem = key.trim_end_matches("_layout").trim_end_matches("_keyboard");
+            assert!(ets.contains(&format!(", '{stem}']")), "{key}");
+        }
         for key in page::KEYS {
             assert!(ets.contains(&format!("= '{key}'")), "{key} is stored by the page and not read by Layouts.ets");
         }

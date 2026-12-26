@@ -66,11 +66,10 @@ object ThemeLayoutSwitch {
         }
         val uses = LinkedHashMap<Made, MutableList<String>>()
         val slots = LinkedHashMap<String, String>()
-        for (slot in ImKeyboards.SLOTS) {
-            val im = ImKeyboards.imOf(slot)
+        for (im in ImKeyboards.SLOTS) {
             val m = boardOf(im, chosen, scheme, rules)?.let(byBoard::get)?.takeIf { rules.usable(im, it.choice, scheme) && drawnBy060(im, it.choice) } ?: continue
-            slots[slot] = m.choice.id
-            uses.getOrPut(m) { ArrayList() } += slot
+            slots[im] = m.choice.id
+            uses.getOrPut(m) { ArrayList() } += im
         }
         val panelsOut = LinkedHashMap<String, String>()
         for (panel in listOf(NUMBER, SYMBOLS)) {

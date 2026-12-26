@@ -23,7 +23,7 @@ class GroupedImsTest {
 
     @Test
     fun shuangpinTakesEveryLetterHoweverFewTheKeys() {
-        assertEquals(listOf("pinyin", "shuangpin"), ims("abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"))
+        assertEquals(listOf("pinyin", "shuangpin", "table"), ims("abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"))
         assertEquals(listOf("pinyin"), ims("ab", "cd", "ef", "gh", "ij", "kl", "mn", "op", "rs", "tu", "vw", "xyz"), "no q")
     }
 }

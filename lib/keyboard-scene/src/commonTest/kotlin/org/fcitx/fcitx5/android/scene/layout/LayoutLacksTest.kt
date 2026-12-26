@@ -47,7 +47,7 @@ class LayoutLacksTest {
     fun theNineKeysWithNoZeroAreTakenWithOneWarning() {
         val r = check(testData("layout-check/nine-big-enter.layout"), app = "0.6.3")
         assertEquals(emptyList(), r.errors)
-        assertEquals(listOf(LayoutCheck.Finding(0, "lacks", listOf("digits", "0"))), r.warnings)
+        assertEquals(listOf(LayoutCheck.Finding(0, "lacks", listOf("digits", "0")), LayoutCheck.Finding(0, "table-some", listOf("engine-erbi", ";,."))), r.warnings)
         assertEquals("0.6.3", r.minApp)
     }
 

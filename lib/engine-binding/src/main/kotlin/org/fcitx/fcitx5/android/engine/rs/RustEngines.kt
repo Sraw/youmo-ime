@@ -515,7 +515,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun tableKeyboard(im: String): TableKeyboard? {
         val k = unopened({ null }) { if (jniDoor != null) jniDoor.tableKeyboard(im) else rust.tableKeyboard(im) } ?: return null
-        val roots = if (k.hasRoots) RustTables.roots(im, settings.wubi98) else null
+        val roots = if (k.hasRoots) RustTables.roots(im.substringBefore('#'), settings.wubi98) else null
         lastKeyboard?.let { (rs, r, held) -> if (rs == k && r == roots) return held }
         val made = tableKeyboardOf(k, roots)
         // an equal one made anew keeps the one held (LastTableKeyboard's ===)

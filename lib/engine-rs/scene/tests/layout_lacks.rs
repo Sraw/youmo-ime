@@ -97,7 +97,9 @@ fn thirteen_groups() -> String {
 fn the_nine_keys_with_no_zero_are_taken_with_one_warning() {
     let r = check_with(&test_data("layout-check/nine-big-enter.layout"), true, "0.6.3");
     assert!(r.errors.is_empty());
-    assert_eq!(vec![Finding::new(0, "lacks", vec!["digits".into(), "0".into()])], r.warnings);
+    // 二笔's marks beside
+    let erbi = Finding::new(0, "table-some", vec!["engine-erbi".into(), ";,.".into()]);
+    assert_eq!(vec![Finding::new(0, "lacks", vec!["digits".into(), "0".into()]), erbi], r.warnings);
     assert_eq!("0.6.3", r.min_app);
 }
 

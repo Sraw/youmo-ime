@@ -311,6 +311,36 @@ object Keyboard {
     /** As [PLACES] for 双拼 ([shuangpinOwnTap]): a separate block, as [SHUANGPIN_OWN] is from pinyin's codes. */
     val SHUANGPIN_PLACES = 0xF2200 until 0xF2200 + NineKeyLetters.CUSTOM_MAX * TAP_STEPS * TAP_ROWS
 
+    /** A table's taps by [TableBoard]: apart from pinyin's and 双拼's, so a key typed before the input method changed is not read by the next. */
+    private val TABLE_TAPS_18 = 0xF0700 until 0xF0700 + ALPHABET * TAP_STEPS
+    private val TABLE_TAPS_14 = 0xF0900 until 0xF0900 + ALPHABET * TAP_STEPS
+    val TABLE_TAPS_NINE = 0xF0B00 until 0xF0B00 + 8 * TAP_STEPS
+    private val TABLE_PLACES = 0xF4000 until 0xF4000 + NineKeyLetters.CUSTOM_MAX * TAP_STEPS * TAP_ROWS
+
+    private const val ASCII = 0x80
+    private val TABLE_AS_ITSELF = 0xF5200 until 0xF5200 + TableBoard.entries.size * ASCII
+    private val TABLE_LOOKUP = 0xF5400 until 0xF5400 + TableBoard.entries.size
+
+    /** A tap on [board]'s key [code] (its group's, a digit on the nine keys) at ([x], [y]); [y] is a layout's own keys' alone. */
+    fun tableTap(board: TableBoard, code: Char, x: Float = 0.5f, y: Float = 0.5f): Int = when (board) {
+        TableBoard.KEYS18 -> TABLE_TAPS_18.first + placed(NineKeyLetters.G18_BLOCK, code, x)
+        TableBoard.KEYS14 -> TABLE_TAPS_14.first + placed(NineKeyLetters.G14_BLOCK, code, x)
+        TableBoard.NINE -> TABLE_TAPS_NINE.first + placed(NINE_LETTERED, code, x)
+        TableBoard.OWN -> TABLE_PLACES.first + tapKey(code, x, y) - PLACES.first
+    }
+
+    /** ASCII [c] typed as itself on [board]: a held key's letter, a mark, 1. */
+    fun tableAsItself(board: TableBoard, c: Char): Int = TABLE_AS_ITSELF.first + board.ordinal * ASCII + (c.code and 0x7F)
+
+    fun tableLookUp(board: TableBoard): Int = TABLE_LOOKUP.first + board.ordinal
+
+    /** A table's keyboard's code, whatever the table. */
+    fun isTable(codePoint: Int): Boolean = codePoint in TABLE_AS_ITSELF || codePoint in TABLE_LOOKUP || codePoint in TABLE_PLACES ||
+        codePoint in TABLE_TAPS_18 || codePoint in TABLE_TAPS_14 || codePoint in TABLE_TAPS_NINE
+
+    // 2 to 9
+    private val NINE_LETTERED = '2'.code..'9'.code
+
     // each block of places across a key alone, with its keyboard's codes
     private val TAPS_ACROSS = listOf(
         TAPS to NineKeyLetters.G14_BLOCK,
@@ -318,9 +348,12 @@ object Keyboard {
         SHUANGPIN_TAPS to NineKeyLetters.G14_BLOCK,
         SHUANGPIN_TAPS_18 to NineKeyLetters.G18_BLOCK,
         SHUANGPIN_TAPS_NINE to NineKeyLetters.NINE_SP_BLOCK,
+        TABLE_TAPS_18 to NineKeyLetters.G18_BLOCK,
+        TABLE_TAPS_14 to NineKeyLetters.G14_BLOCK,
+        TABLE_TAPS_NINE to NINE_LETTERED,
     )
 
-    fun isTap(codePoint: Int): Boolean = codePoint in PLACES || codePoint in SHUANGPIN_PLACES || TAPS_ACROSS.any { codePoint in it.first }
+    fun isTap(codePoint: Int): Boolean = codePoint in PLACES || codePoint in TABLE_PLACES || codePoint in SHUANGPIN_PLACES || TAPS_ACROSS.any { codePoint in it.first }
 
     fun shuangpinOwnTap(code: Char, x: Float, y: Float): Int {
         require(code in FIRST_CUSTOM..LAST_CUSTOM) { "tap $code" }
@@ -338,8 +371,11 @@ object Keyboard {
 
     /** A tap at ([x], [y]) on the key that sends [wired] alone. */
     fun tapOn(wired: Int, x: Float, y: Float): Int {
-        val code = keyedChar(wired) ?: wired.toChar()
+        val code = keyedChar(wired) ?: tappedCode(wired) ?: wired.toChar()
         return when (wired) {
+            in TABLE_TAPS_18 -> tableTap(TableBoard.KEYS18, code, x)
+            in TABLE_TAPS_14 -> tableTap(TableBoard.KEYS14, code, x)
+            in TABLE_PLACES -> tableTap(TableBoard.OWN, code, x, y)
             in PINYIN_18 -> pinyin18Tap(code, x)
             in SHUANGPIN_OWN -> shuangpinOwnTap(code, x, y)
             in SHUANGPIN_14, in NineKeyLetters.G18_BLOCK -> shuangpinTap(code, x)
@@ -363,7 +399,7 @@ object Keyboard {
             val n = codePoint - taps.first
             return (codes.first + n / TAP_STEPS).toChar() to (n % TAP_STEPS).toFloat() / (TAP_STEPS - 1)
         }
-        val n = codePoint - (if (codePoint in PLACES) PLACES else SHUANGPIN_PLACES).first
+        val n = codePoint - listOf(PLACES, SHUANGPIN_PLACES, TABLE_PLACES).first { codePoint in it }.first
         val across = (n / TAP_ROWS) % TAP_STEPS
         return (FIRST_CUSTOM + n / (TAP_ROWS * TAP_STEPS)) to
             NineKeyLetters.place(across.toFloat() / (TAP_STEPS - 1), (n % TAP_ROWS).toFloat() / (TAP_ROWS - 1))
@@ -376,6 +412,7 @@ object Keyboard {
         // a code alone has no side: its key's first letter
         if (!isTap(internal)) return NineKeyLetters.ofCode(internal)?.letters(internal.toChar())?.first()
         val (code, place) = untapped(internal)
+        if (code.isDigit()) return code
         val letters = NineKeyLetters.ofCode(code.code) ?: return null
         val group = letters.letters(code).ifEmpty { return null }
         if (code.code !in NineKeyLetters.CUSTOM_BLOCK && !letters.weighs(code)) return group[0]
