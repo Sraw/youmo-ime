@@ -58,7 +58,10 @@ extension TypingUITests {
         open("about")
         XCTAssertTrue(any("about-data").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(any("about-data").label.contains("words-"), any("about-data").label)
-        for id in ["about-commit-time", "about-commit"] { XCTAssertTrue(any(id).exists, id) }
+        for id in ["about-commit-time", "about-commit"] {
+            reveal(any(id))
+            XCTAssertTrue(any(id).exists, id)
+        }
         step("p98-about")
         step("p98-about-dark")
         step("p98-about-light")
