@@ -23,7 +23,7 @@ import { PopFrames, PopMotion } from './PopupMotion';
 import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
-import { inOrder, KeptScenes } from './scene/KeptScenes';
+import { inOrder, SCENES } from './scene/KeptScenes';
 import { ENGLISH, isTable, KEY_SWIPES_PAGE, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, keypadBy, Marks, listShown, returnFace, semicolonKey,
@@ -153,7 +153,6 @@ export class KeyboardActs {
   private readonly autoCaps: ShiftRules = new ShiftRules();
   // the sizes told stay known to it: a later build measures only new texts
   measurer: SceneMeasurer = new SceneMeasurer();
-  private readonly kept: KeptScenes = new KeptScenes();
   scene: Scene | undefined = undefined;
   // by TouchAct.key: a split keyboard's two G's have one id
   readonly pressed: Map<number, KeyNode> = new Map();
@@ -427,7 +426,14 @@ export class KeyboardActs {
     this.rebuild();
   }
 
+  /** The keys drawn in [theme] from the next build on. */
+  useTheme(theme: SceneTheme): void {
+    SCENES.clear();
+    this.theme = theme;
+  }
+
   layoutsChanged(): void {
+    SCENES.clear();
     this.userLayouts.clear();
     this.refused.clear();
     this.closePopup();
@@ -607,7 +613,7 @@ export class KeyboardActs {
     const started = nowMs();
     let built: Built;
     try {
-      built = this.kept.built(theme, layout, this.measurer, env,
+      built = SCENES.built(theme, layout, this.measurer, env,
         () => buildScene(theme, layout, env, this.measurer, (t: Lacking) => this.measure(t)));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'scene: %{public}s %{public}s', (e as Error).message, (e as Error).stack);
@@ -665,7 +671,7 @@ export class KeyboardActs {
       return;
     }
     // its keys are changed in place: no longer those of the env it is kept by
-    this.kept.clear();
+    SCENES.clear();
     try {
       this.turns?.turned(scene, (env: string) => this.envJson = env).forEach((k: KeyNode) => this.view.draw(k.bounds));
     } catch (e) {

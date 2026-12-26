@@ -16,6 +16,7 @@ import { BOARD_STYLES, styleKey } from '../../../main/ets/common/StyleSettings';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { builtInLayout, Handwriting, KeyList, SceneLayout, SceneMeasurer, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
 import { Ink } from '../../../main/ets/ime/Ink';
+import { SCENES } from '../../../main/ets/ime/scene/KeptScenes';
 import { Env, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { Clock } from '../../../main/ets/ime/Touches';
@@ -127,6 +128,25 @@ export default function keyboardActsTest() {
       row('height', to(() => h.acts.pxHeight = height + 60), to(() => h.acts.pxHeight = height));
       row('compact', to(() => PANEL_ROOM.compact = true), to(() => PANEL_ROOM.compact = false));
       expect(wrong.join()).assertEqual('');
+      h.close();
+    }));
+    it('scenesOfAThemeOrLayoutGoneAreLetGo', 0, async () => harnessCase('KeyboardActs/scenesOfAThemeOrLayoutGoneAreLetGo', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const turn = (): number => {
+        ['once', 'none'].forEach((s: string) => {
+          h.acts.shift = s;
+          h.acts.rebuild();
+        });
+        return SCENES.count;
+      };
+      SCENES.clear();
+      const seen: number[] = [turn()];
+      h.acts.useTheme(present(h.acts.theme, 'theme'));
+      seen.push(SCENES.count, turn());
+      // built again at once
+      h.acts.layoutsChanged();
+      seen.push(SCENES.count);
+      expect(seen.join()).assertEqual('2,0,2,1');
       h.close();
     }));
     // @Uat("ST-17")

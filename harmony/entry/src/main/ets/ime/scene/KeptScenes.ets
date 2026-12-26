@@ -53,4 +53,12 @@ export class KeptScenes {
   clear(): void {
     this.kept = [];
   }
+
+  /** How many, for the tests. */
+  get count(): number {
+    return this.kept.length;
+  }
 }
+
+/** The keyboard's: the service lets go of them as memory runs short. */
+export const SCENES: KeptScenes = new KeptScenes();
