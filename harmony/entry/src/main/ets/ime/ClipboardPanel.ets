@@ -21,6 +21,7 @@ import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { Clock, KeyFingers } from './Touches';
 import { KeyNode, Scene } from './scene/SceneBytes';
+import { VOICE_BOARD } from './VoiceBoard';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -288,7 +289,7 @@ class ClipboardState {
   }
 
   private done(): void {
-    if (Typing.settingsNow().clipboardReturn && !this.locked) {
+    if ((Typing.settingsNow().clipboardReturn || VOICE_BOARD.waits()) && !this.locked) {
       Typing.shown.clipboard = false;
     }
   }

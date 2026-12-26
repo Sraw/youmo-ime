@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.input.dependency.imeScope
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.inputView
 import org.fcitx.fcitx5.android.input.dependency.theme
+import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyClock
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
@@ -612,6 +613,12 @@ class PopupComponent :
     }
 
     companion object {
+        fun menuRoom(bar: View, notice: UndoChipPlacement.Place): MenuRoom {
+            val at = IntArray(2).also { bar.getLocationInWindow(it) }
+            // the toolbar over the code row too is taller upwards
+            return MenuRoom(notice, at[1] + bar.height - bar.dp(KawaiiBarComponent.heightDp(bar.context)) / 2)
+        }
+
         internal fun explicitLabels(keyboard: KeyDef.Popup.Keyboard.Explicit, mapped: (String) -> String): Array<String> =
             RustPopupItems.labels(keyboard.items, keyboard.symbolsFrom, keyboard.asIs, mapped)
 

@@ -393,6 +393,7 @@ COMMAND	cmd:im_english	切到英文		按键 › 按键字符和快捷键
 COMMAND	cmd:one_handed	单手模式		按键 › 按键字符和快捷键	
 COMMAND	cmd:key_sound	按键音		按键 › 按键字符和快捷键	
 COMMAND	cmd:vibration	振动		按键 › 按键字符和快捷键	
+COMMAND	cmd:voice_board	悬浮语音键盘		按键 › 按键字符和快捷键	
 COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符和快捷键	笔画筛选|笔顺|横竖撇点折
 PAGE	page:ToolbarButtons	工具栏按钮	直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来	按键	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮
 SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	
@@ -426,6 +427,14 @@ SETTING	view:voicewriting/units	单位写成符号	数字后面的单位：50毫
 SETTING	view:voicewriting/import	导入		语音输入 › 写出来的字 › 语音写法	
 SETTING	view:voicewriting/export	导出		语音输入 › 写出来的字 › 语音写法	
 SETTING	view:voicewriting/delete_all	全部删除		语音输入 › 写出来的字 › 语音写法	
+PAGE	page:VoiceBoard	悬浮语音键盘	浮在 App 上的两行键盘：四个小格、撤销和位置	语音输入 › 说话	
+SETTING	pref:voice_board_slot_0	第一格		语音输入 › 说话 › 悬浮语音键盘	
+SETTING	pref:voice_board_slot_1	第二格		语音输入 › 说话 › 悬浮语音键盘	
+SETTING	pref:voice_board_slot_2	第三格		语音输入 › 说话 › 悬浮语音键盘	
+SETTING	pref:voice_board_slot_3	第四格		语音输入 › 说话 › 悬浮语音键盘	
+SETTING	pref:voice_board_undo	说完后提示撤销		语音输入 › 说话 › 悬浮语音键盘	
+SETTING	pref:voice_board_place	键盘放回默认位置		语音输入 › 说话 › 悬浮语音键盘	
+SETTING	pref:voice_board_reset	恢复默认		语音输入 › 说话 › 悬浮语音键盘	
 PAGE	page:SoundAndVibration	声音与振动	按键音、振动		
 SETTING	pref:haptic_on_keypress	按键时振动		声音与振动	震动|震感|触感
 VALUE	value:haptic_on_keypress=FollowingSystem	跟随系统设置		声音与振动 › 按键时振动	

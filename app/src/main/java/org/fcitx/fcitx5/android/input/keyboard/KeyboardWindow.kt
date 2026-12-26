@@ -352,6 +352,9 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     /** The letter keyboard shown or under a panel or the number pad, whose own style all of them go by ([boardOf]). */
     val styleBoard get() = boardOf(currentKeyboardName.takeIf { it.isNotEmpty() && NumberPad.shownBy(it) == null } ?: lettersLayout.letters)
 
+    /** 数字键盘 opened over the letters. */
+    val numberShown get() = currentKeyboard is NumberKeyboard
+
     /** A keyboard that docks to a side when split (九键, 14/18 键, 笔画, 注音), not a panel: the side area goes beside it. */
     val narrowShown get() = !lettersShown && currentKeyboard.let { it != null && it !is NumberKeyboard }
 

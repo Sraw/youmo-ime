@@ -1572,7 +1572,7 @@ export class Typing {
   }
 
   // [keeps]: what it offers is offered again; else it goes with it, as at a key typed
-  private static hush(keeps: boolean = false): void {
+  static hush(keeps: boolean = false): void {
     if (!keeps) {
       Typing.endMarks();
     }
@@ -2401,7 +2401,7 @@ export class Typing {
   }
 
   /** Into the keyboard's file, and so read here till the settings are read again. */
-  static putStyle(key: string, value: number | string): void {
+  static putStyle(key: string, value: number | string | boolean): void {
     Typing.settings.style.values.set(key, value);
     Typing.store?.put(key, value).catch((e: Error) => hilog.error(DOMAIN, TAG, 'style: %{public}s', e.message));
   }
@@ -2973,6 +2973,34 @@ export class Typing {
     if (engine !== undefined && Typing.client !== undefined && Typing.shown.predicting) {
       Typing.run('', () => engine.dropPredictions());
     }
+  }
+
+  /** What is selected in the field, '' for nothing or where it is not to be read. */
+  static selectedNow(): string {
+    const client = Typing.client;
+    return client === undefined || !Typing.selecting() ? '' : Typing.selectedText(client, Typing.cursor(client));
+  }
+
+  /** The [units] before the cursor, '' where they are not to be read or something is selected. */
+  static textBefore(units: number): string {
+    const client = Typing.client;
+    return client === undefined || units <= 0 || Typing.selecting() ? '' : Typing.before(client, units) ?? '';
+  }
+
+  /** [text] in place of the [units] before the cursor, just read. */
+  static putBefore(units: number, text: string): void {
+    const client = Typing.client;
+    if (client === undefined) {
+      return;
+    }
+    Typing.write(client, () => {
+      Typing.editing.wrotePast(text, units);
+      const edits: FieldEdit[] = [{ kind: 'delete', text: '', count: units, to: 0 }];
+      if (text.length > 0) {
+        edits.push({ kind: 'insert', text: text, count: 0, to: 0 });
+      }
+      return edits;
+    }, true);
   }
 
   static hideKeyboard(): void {

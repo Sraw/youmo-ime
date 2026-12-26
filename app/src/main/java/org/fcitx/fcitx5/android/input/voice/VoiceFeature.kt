@@ -65,7 +65,7 @@ object VoiceFeature {
         PackStatus.Missing -> "missing"
     }
 
-    private fun packReady(context: Context, open: Boolean): Boolean {
+    internal fun packReady(context: Context, open: Boolean): Boolean {
         val status = PackStore.status(PackKind.VOICE)
         // one may well be there, unread: no page to import it
         if (PackStore.unloaded) {
@@ -87,7 +87,7 @@ object VoiceFeature {
         return false
     }
 
-    private fun permitted(inputView: InputView): Boolean {
+    internal fun permitted(inputView: InputView): Boolean {
         val context = inputView.context
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true
         VoicePermissionActivity.start(context, inputView.service.startedField?.fieldIdentity())

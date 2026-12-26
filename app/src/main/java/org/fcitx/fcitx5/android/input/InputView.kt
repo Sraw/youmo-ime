@@ -98,6 +98,7 @@ import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.FloatingCodeStrip
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
 import org.fcitx.fcitx5.android.input.theme.ThemeColors
+import org.fcitx.fcitx5.android.input.voice.VoiceBoard
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.scene.engine.section
@@ -257,6 +258,9 @@ class InputView(
 
     override val undoAnchor: View get() = kawaiiBar.view
 
+    // the bar is hidden with the keys while 悬浮语音键盘 is up
+    override val noticeHost: View get() = this
+
     override val undoAbove: View get() = keyboardView
 
     // a label makes way for the notice, not the notice for it: its buttons would move from under a finger
@@ -268,22 +272,19 @@ class InputView(
         get() = kawaiiBar.view.displayedChild == KawaiiBarStateMachine.State.Candidate.ordinal
 
     // docked, below the keyboard is the screen's edge; floating at the top, there is room below
-    override val undoBelowOk: Boolean get() = floating
+    override val undoBelowOk: Boolean get() = floating || voiceBoard.shown
 
     override val floatingKeyboard: Boolean get() = floating
 
     // this view's bottom less its dispatched inset, as FloatingPlacer keeps. The decor may already fit the
     // bar (API < 35, floating), so raw root insets could count it twice or not at all
     override val undoBottomLimit: Int
-        get() = floatingPlacer?.let { placer ->
-            IntArray(2).also { getLocationInWindow(it) }[1] + height - placer.bottomInset
-        } ?: super.undoBottomLimit
+        get() = (voiceBoard.placer ?: floatingPlacer)?.let { Rect().also(it::screen).bottom } ?: super.undoBottomLimit
 
     override fun undoFloating(keyboard: Rect, screen: Rect): Boolean {
-        val placer = floatingPlacer ?: return false
+        val placer = voiceBoard.placer ?: floatingPlacer ?: return false
         placer.region(keyboard)
-        val at = IntArray(2).also { getLocationInWindow(it) }
-        screen.set(at[0], at[1] + placer.topInset, at[0] + width, undoBottomLimit)
+        placer.screen(screen)
         return true
     }
 
@@ -345,6 +346,8 @@ class InputView(
     }
 
     val keyboardView: View
+
+    val voiceBoard: VoiceBoard = VoiceBoard(this, windowManager, keyboardWindow) { commonKeyActionListener.listener }
 
     private val floatingController: FloatingController = FloatingController(this, theme) { (it as? InputView)?.floatingController }
     private val floating = floatingController.floating
@@ -468,9 +471,7 @@ class InputView(
         }
         SceneTrace.section("updateKeyboardSize") { updateKeyboardSize() }
         scope += DockFollower()
-        keyboardWindow.onLayoutShown = {
-            updateKeyboardSize()
-        }
+        keyboardWindow.onLayoutShown = ::keysChanged
 
         add(keyboardView, lParams(if (floating) dp(TextKeyboard.widthDp(context)) else matchParent, wrapContent) {
             centerHorizontally()
@@ -493,12 +494,8 @@ class InputView(
             centerHorizontally()
         })
         floatingController.keepAbove(popup.root)
-        popup.menuRoom = { width, height ->
-            val bar = kawaiiBar.view
-            val at = IntArray(2).also { bar.getLocationInWindow(it) }
-            // the toolbar over the code row too is taller upwards
-            PopupComponent.MenuRoom(noticePlace(width, height), at[1] + bar.height - dp(KawaiiBarComponent.heightDp(context)) / 2)
-        }
+        voiceBoard.keepAbove(popup.root)
+        popup.menuRoom = { width, height -> PopupComponent.menuRoom(kawaiiBar.view, noticePlace(width, height)) }
         popup.onMenuShown = ::noticeCovered
         popup.keyboardWidth = { keyboardView.width }
         popup.onMenuGone = ::noticeUncovered
@@ -509,10 +506,13 @@ class InputView(
         ThemeManager.prefs.oneHandedSide.registerOnChangeListener(onStyleChangeListener)
     }
 
+    private fun keysChanged() {
+        updateKeyboardSize()
+        voiceBoard.panelChanged()
+    }
+
     private inner class DockFollower : TypedComponent<DockFollower>(), InputBroadcastReceiver {
-        override fun onWindowAttached(window: InputWindow) {
-            updateKeyboardSize()
-        }
+        override fun onWindowAttached(window: InputWindow) = keysChanged()
     }
 
     private var placed: List<Any?>? = null
@@ -671,6 +671,7 @@ class InputView(
         cutoutsUnder = KeyboardArea.cutoutsUnder(context, compat)
         val cutoutsMoved = cutoutsWere != cutouts to cutoutsUnder
         if (floating) floatingController.insets(floatingBottomInset(insets), roomInset, KeyboardArea.gestureNavigation(context, compat))
+        voiceBoard.insets(floatingBottomInset(insets), roomInset)
         dockedRoom.barTold(getNavBarBottomInset(insets))
         dockedRoom.check()
         if (cutoutsMoved) updateKeyboardSize()
@@ -683,9 +684,9 @@ class InputView(
     private fun paintNavbar() =
         SceneWindow.paintUnderKeys(theme, windowScenes().takeUnless { floating }, listOf(bottomPaddingSpace, leftPaddingSpace, rightPaddingSpace), navbarStrip)
 
-    fun floatingRegion(out: Rect): Boolean = floatingController.region(out)
+    fun floatingRegion(out: Rect): Boolean = voiceBoard.placer?.region(out)?.let { true } ?: floatingController.region(out)
 
-    fun codeStripRegion(out: Rect): Boolean = codeStrip?.regionInWindow(out) == true
+    fun codeStripRegion(out: Rect): Boolean = !voiceBoard.shown && codeStrip?.regionInWindow(out) == true
 
     private val barAt = IntArray(2)
     private val keyboardAt = IntArray(2)
@@ -700,7 +701,7 @@ class InputView(
     }
 
     /** A pet standing above: its touches in the window's region, and the text's cursor followed to fade it. */
-    val abovePet: PetHost? get() = pet?.takeIf { it.above }
+    val abovePet: PetHost? get() = pet?.takeIf { it.above && !voiceBoard.shown }
 
     private fun placeCodeStrip() {
         val strip = codeStrip ?: return
@@ -744,10 +745,12 @@ class InputView(
         broadcaster.onStartInput(info, capFlags)
         returnKeyDrawable.updateDrawableOnEditorInfo(info)
         if (!keyboardWindow.keepsTouch) windowManager.attachWindow(KeyboardWindow)
+        voiceBoard.inputStarted(info)
     }
 
     fun finishInput(finishingInput: Boolean) {
         hold?.inputEnded(if (finishingInput) Hold.InputEnd.LEFT else Hold.InputEnd.HIDDEN)
+        voiceBoard.inputFinished()
         if (!finishingInput) keyboardWindow.keyboardHidden()
         // not left to the engine's emptied list: a slow one's menu would take the app's next Back
         dismissCandidateMenu()

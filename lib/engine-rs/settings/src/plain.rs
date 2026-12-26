@@ -39,6 +39,8 @@ pub(crate) const LOCAL: &[&str] = &[
     "intro_seen",
     "guide_pending",
     "guide_step",
+    // another phone may have no voice pack
+    "voice_board_on",
 ];
 
 fn plain(
@@ -264,6 +266,13 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("voice_unit_symbols", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("voice_sensitivity", Store::App, Kind::Choice(vec!["Normal", "High", "Higher"]), text("Normal"), NOT_IOS),
         plain("voice_marks_as_spaces", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
+        plain("voice_board_on", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
+        plain("voice_board_slots", Store::App, Kind::Text(TextRule::Free), text(""), NOT_IOS),
+        plain("voice_board_undo", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
+        plain("voice_board_portrait_x", Store::App, Kind::Float { min: -1.0, max: 1.0 }, Value::Float(-1.0), NOT_IOS),
+        plain("voice_board_portrait_y", Store::App, Kind::Float { min: -1.0, max: 1.0 }, Value::Float(-1.0), NOT_IOS),
+        plain("voice_board_landscape_x", Store::App, Kind::Float { min: -1.0, max: 1.0 }, Value::Float(-1.0), NOT_IOS),
+        plain("voice_board_landscape_y", Store::App, Kind::Float { min: -1.0, max: 1.0 }, Value::Float(-1.0), NOT_IOS),
         plain("t9_english_typing", Store::App, Kind::Choice(vec!["Predictive", "MultiTap"]), text("Predictive"), EVERY),
         plain("t9_letters", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain(

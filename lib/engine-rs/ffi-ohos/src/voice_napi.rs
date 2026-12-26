@@ -462,6 +462,8 @@ pub struct VoiceTalk {
     pub writing: String,
     pub habits: bool,
     pub hold: f64,
+    /// 悬浮语音键盘's: pressed, not known yet to be a tap ([Voice::goes_on]).
+    pub pressed: Option<bool>,
 }
 
 /// A voice pack imported: its version, or 0 and [said] why not.
@@ -765,9 +767,10 @@ impl Voice {
         };
         let package = (!field.package.is_empty()).then_some(field.package.as_str());
         let hold = (talk.hold > 0.0).then_some(talk.hold as f32);
+        let pressed = talk.pressed == Some(true);
         let config = RunConfig {
             // `VoiceHoldSession`: what is held is typed at the lift
-            as_it_goes: composes && hold.is_none(),
+            as_it_goes: composes && hold.is_none() && !pressed,
             composes,
             end_mark: voice::end_mark(&talk.end_mark),
             field: end::field(&traits, package),
@@ -784,7 +787,7 @@ impl Voice {
             }
             _ => String::new(),
         };
-        let start = Start { pack, config, words, writing, hold };
+        let start = Start { pack, config, words, writing, hold, pressed };
         self.set = None;
         self.inner.begin(start).map_err(|e| failed(e.to_string()))?;
         Ok(true)
@@ -866,6 +869,12 @@ impl Voice {
     #[napi(catch_unwind)]
     pub fn field(&self, same_field: bool, password: bool, owns_composing: bool) {
         self.inner.field(same_field, password, owns_composing);
+    }
+
+    /// The press was a tap: what is settled is typed as it is said from here.
+    #[napi(catch_unwind)]
+    pub fn goes_on(&self) {
+        self.inner.goes_on();
     }
 
     /// Slid away or the keyboard gone: nothing typed.

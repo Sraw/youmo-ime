@@ -40,8 +40,15 @@ export function widthKey(landscape: boolean): string {
 export const FLOATING_HANDLE = 'floating_handle';
 export const ALWAYS_HANDLE = 'always_show_floating_handle';
 
+// 悬浮语音键盘: open or not, the keyboard's alone, and its place
+export const VOICE_BOARD_ON = 'voice_board_on';
+
+export function voiceSpotKeys(landscape: boolean): string[] {
+  return landscape ? ['voice_board_landscape_x', 'voice_board_landscape_y'] : ['voice_board_portrait_x', 'voice_board_portrait_y'];
+}
+
 export const STYLE_KEYS: string[] = [STYLE_PORTRAIT, STYLE_LANDSCAPE, STYLE_PORTRAIT + UNDER, STYLE_LANDSCAPE + UNDER, ONE_HANDED_SIDE,
-  SPLIT_DOCK, OLD_X, OLD_Y, widthKey(false), widthKey(true)].concat(spotKeys(false), spotKeys(true));
+  SPLIT_DOCK, OLD_X, OLD_Y, widthKey(false), widthKey(true), VOICE_BOARD_ON].concat(spotKeys(false), spotKeys(true), voiceSpotKeys(false), voiceSpotKeys(true));
 
 export class StyleSettings {
   values: Map<string, preferences.ValueType> = new Map();
@@ -74,6 +81,10 @@ export class StyleSettings {
   number(key: string): number {
     const v = this.values.get(key);
     return typeof v === 'number' && !isNaN(v) ? v : -1;
+  }
+
+  flag(key: string): boolean {
+    return this.values.get(key) === true;
   }
 
   side(): string {

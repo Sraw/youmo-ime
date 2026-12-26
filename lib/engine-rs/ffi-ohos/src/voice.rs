@@ -750,6 +750,8 @@ pub struct Start {
     pub writing: youmo_voice::writing::VoiceWriting,
     /// The space held, its cancel distance; none: tapped.
     pub hold: Option<f32>,
+    /// 悬浮语音键盘's key pressed, the finger's till [Voice::goes_on].
+    pub pressed: bool,
 }
 
 /// The language over the keyboard's thread: each question waits for its answer, or none past [LANGUAGE_MS].
@@ -1044,7 +1046,12 @@ impl Talk {
                         self.push(e);
                     }
                 }
-                Ok(In::Event(e)) => self.push(e),
+                Ok(In::Event(e)) => {
+                    if matches!(e, VoiceEvent::GoesOn) {
+                        self.tap.hold = false;
+                    }
+                    self.push(e);
+                }
                 Ok(In::Taken { how, seen }) => {
                     if self.out.send(Out::Told).is_ok() {
                         (self.notify)();
@@ -1482,7 +1489,7 @@ impl Voice {
             (vad, first, c)
         };
         start.config.polish_hinted = self.polish_hinted();
-        let hold = start.hold;
+        let (hold, pressed) = (start.hold, start.pressed);
         let pack = start.pack.clone();
         let language = Asking {
             out: out.clone(),
@@ -1510,7 +1517,7 @@ impl Voice {
                 loader,
                 room,
                 kept,
-                tap: VoiceTap { hold: hold.is_some(), ..VoiceTap::default() },
+                tap: VoiceTap { hold: hold.is_some() || pressed, ..VoiceTap::default() },
                 status: CardStatus::default(),
                 vad,
                 held: None,
@@ -1607,6 +1614,11 @@ impl Voice {
             Press::Mic | Press::Mask | Press::Outside | Press::Quiet => HoldSaid::Nothing,
         };
         self.held_said(said);
+    }
+
+    /// Begun by a press that was a tap ([VoiceEvent::GoesOn]).
+    pub fn goes_on(&self) {
+        self.send(In::Event(VoiceEvent::GoesOn));
     }
 
     /// The microphone could not be opened or read.
@@ -2462,6 +2474,7 @@ mod tests {
             config,
             words: VoiceWords::none(),
             writing: youmo_voice::writing::VoiceWriting::none(),
+            pressed: false,
             hold: None,
         }
     }
@@ -3681,6 +3694,28 @@ mod tests {
         assert!(!v.talking());
         std::thread::sleep(Duration::from_millis(100));
         assert!(v.turn(&mut none).is_empty());
+    }
+
+    // @Uat("VO-122", "VO-127")
+    #[test]
+    fn a_press_is_the_fingers_till_it_was_a_tap() {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        let pressed = || Start { pressed: true, ..start(Engine::Base) };
+        v.begin(pressed()).unwrap();
+        assert!(!v.holding(), "the space is not what is held");
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(committed(&v.turn(&mut none)).is_empty(), "only the finger ends it");
+        v.press(Press::Lift);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end_listening(&mut v)));
+        // a tap: the next one ends it with what shows
+        v.begin(pressed()).unwrap();
+        v.goes_on();
+        talk(&mut v, 20, true);
+        till_shown(&mut v, &[Turn::Show("你好世界".into())]);
+        v.press(Press::Mic);
+        assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
     }
 
     // @Uat("VO-91")

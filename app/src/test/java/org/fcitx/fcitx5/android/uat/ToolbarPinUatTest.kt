@@ -239,7 +239,7 @@ class ToolbarPinUatTest {
     fun afterTheUpdateThePanelIsAsItWas() {
         val own = listOf(
             R.string.theme, R.string.input_method_options, R.string.toolbar_key_settings, R.string.shortcut_choose_keyboard, R.string.one_handed,
-            R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent,
+            R.string.floating_keyboard, R.string.voice_board, R.string.learning_habits_off, R.string.learning_clear_recent,
         ).map(::s)
         val lists = mapOf(
             "" to listOf(s(R.string.toolbar_globe)) + own,

@@ -42,6 +42,7 @@ import { Ink } from './Ink';
 import { Shown, Typing } from './Typing';
 import { DRAWS_GLIDE, HOLD_TALKS, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
+import { VOICE_BOARD } from './VoiceBoard';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
 import { EDITING } from './TextEditPanel';
@@ -1068,6 +1069,8 @@ export class KeyboardActs {
     } else if (name.startsWith('im_')) {
       Typing.switchNamed(name);
       this.lettersForSwitch();
+    } else if (name === 'voice_board') {
+      VOICE_BOARD.open();
     } else if (name === 'one_handed') {
       if (STYLE.floating) {
         Typing.tell('悬浮键盘没有单手模式');

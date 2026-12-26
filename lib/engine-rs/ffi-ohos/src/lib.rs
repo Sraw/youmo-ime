@@ -173,6 +173,9 @@ mod unicode_door;
 pub mod voice;
 #[cfg(target_env = "ohos")]
 mod voice_ask_door;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod voice_board_door;
 #[cfg(target_env = "ohos")]
 mod voice_models;
 #[cfg(target_env = "ohos")]

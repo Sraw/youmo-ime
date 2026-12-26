@@ -241,6 +241,8 @@ class CommonKeyActionListener :
         typeAsIsOrSend(asIs, { service.postFcitxJob(it) }, { service.commitOverEngine(it, typed = true) }, sent)
 
     /** What is said goes in as the emoji's does (a pinyin being typed committed first, not overwritten). */
+    fun openVoiceBoard() = inputView.voiceBoard.open()
+
     fun voiceTap() = VoiceFeature.tap(inputView) { listener.onKeyAction(CommitAction(it, voice = true), KeyActionListener.Source.Keyboard) }
 
     private fun select(range: CursorRange) {
